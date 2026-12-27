@@ -77,7 +77,9 @@ const save = async (wrapper: Awaited<ReturnType<typeof mountPanel>>, switches: A
   return wrapper.get(MESSAGE)
 }
 
-const SOME: ApplicationConversationSwitches = { switched: 2, waiting: 1, notSwitched: [{ count: 1, reason: 'its run could not be stopped.' }] }
+const SOME: ApplicationConversationSwitches = {
+  switched: 2, notStarted: [], notSwitched: [{ count: 1, reason: 'its run could not be stopped.' }],
+}
 
 describe('ApplicationLaunchSetupPanel: what a Save or Reset did to the conversations', () => {
   beforeEach(() => {
@@ -88,40 +90,54 @@ describe('ApplicationLaunchSetupPanel: what a Save or Reset did to the conversat
 
   it('says "Saved." alone with no conversations, then counts them, one and several', async () => {
     const wrapper = await mountPanel()
-    let message = await save(wrapper, { switched: 0, waiting: 0, notSwitched: [] })
+    let message = await save(wrapper, { switched: 0, notStarted: [], notSwitched: [] })
     expect(message.text()).toBe('Saved.')
     expect(message.classes()).toContain('text-emerald-700')
 
-    message = await save(wrapper, { switched: 1, waiting: 2, notSwitched: [] })
-    expect(message.text()).toBe('Saved. 1 conversation switched. 2 conversations switch when their agent has finished.')
+    message = await save(wrapper, { switched: 1, notStarted: [], notSwitched: [] })
+    expect(message.text()).toBe('Saved. 1 conversation switched.')
     expect(message.classes()).toContain('text-emerald-700')
   })
 
   it('names a failed switch with its reason, and not in the success colour', async () => {
     const wrapper = await mountPanel()
     const message = await save(wrapper, SOME)
-    expect(message.text()).toBe('Saved. 2 conversations switched. 1 conversation switches when its agent has finished. '
-      + '1 conversation could not switch: its run could not be stopped. It is tried again with its next message.')
+    expect(message.text()).toBe('Saved. 2 conversations switched. '
+      + '1 conversation could not switch: its run could not be stopped. Choose the model in its chat to try again.')
     expect(message.classes()).toContain('text-amber-700')
     expect(message.classes()).not.toContain('text-emerald-700')
     // The Save itself succeeded: entry is not blocked by it.
     expect(wrapper.emitted('setup-state-change')!.at(-1)![0]).not.toMatchObject({ phase: 'error' })
   })
 
+  // The launch is saved for these; only their new runtime is down (DEC-011).
+  it('names a new runtime that did not start, apart from the switches that did', async () => {
+    const wrapper = await mountPanel()
+    let message = await save(wrapper, { switched: 1, notStarted: [{ count: 1, reason: 'Claude is not signed in.' }], notSwitched: [] })
+    expect(message.text()).toBe('Saved. 1 conversation switched. 1 conversation switched, but the new runtime could not start: '
+      + 'Claude is not signed in. It tries again with its next message.')
+    expect(message.classes()).toContain('text-amber-700')
+    expect(message.classes()).not.toContain('text-emerald-700')
+
+    message = await save(wrapper, { switched: 0, notStarted: [{ count: 2, reason: 'no runtime' }], notSwitched: [] })
+    expect(message.text()).toBe('Saved. 2 conversations switched, but the new runtime could not start: no runtime. '
+      + 'They try again with their next message.')
+  })
+
   it('says it after Reset to defaults', async () => {
     const wrapper = await mountPanel()
-    node.setConversationSwitches({ switched: 3, waiting: 0, notSwitched: [{ count: 2, reason: 'no runtime' }] })
+    node.setConversationSwitches({ switched: 3, notStarted: [], notSwitched: [{ count: 2, reason: 'no runtime' }] })
     await wrapper.get('[data-testid="application-launch-setup-package-reset-a"]').trigger('click')
     await flushPromises()
     expect(wrapper.get(MESSAGE).text()).toBe('Defaults restored. 3 conversations switched. '
-      + '2 conversations could not switch: no runtime. They are tried again with their next message.')
+      + '2 conversations could not switch: no runtime. Choose the model in their chat to try again.')
   })
 
   it('has the Simplified Chinese texts, without a space after a full stop', async () => {
     locale.zh = true
     const wrapper = await mountPanel()
     const message = await save(wrapper, SOME)
-    expect(message.text()).toBe('已保存。2 个对话已切换。1 个对话会在其智能体完成工作后切换。'
-      + '1 个对话无法切换：its run could not be stopped。发送下一条消息时会再次尝试。')
+    expect(message.text()).toBe('已保存。2 个对话已切换。'
+      + '1 个对话无法切换：its run could not be stopped。可在对话中重新选择模型再试。')
   })
 })

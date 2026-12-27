@@ -141,7 +141,7 @@ export const createFakeNode = (vi: typeof import('vitest').vi, initial: { launch
   const settings = initial.settings
   const log: string[] = []
   const failures: Array<{ route: string; detail: string }> = []
-  let conversationSwitches: ApplicationConversationSwitches = { switched: 0, waiting: 0, notSwitched: [] }
+  let conversationSwitches: ApplicationConversationSwitches = { switched: 0, notStarted: [], notSwitched: [] }
   // A fresh object for every answer, as a real response body parses to.
   const json = (body: unknown) => ({ ok: true, status: 200, json: async () => JSON.parse(JSON.stringify(body)) as unknown })
   const fetch = vi.fn(async (url: string, init?: RequestInit) => {

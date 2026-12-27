@@ -262,11 +262,11 @@ describe("TeamRunService current root lifecycle", () => {
     } as never);
     status("member-run-2", "/Reviewer", "running");
     status("member-run-1", "/Coordinator", "idle");
-    expect(observed).toEqual(["MEMBERS", "ATTACHED", "WORKING", "AGENT_AT_REST"]);
+    expect(observed).toEqual(["MEMBERS", "ATTACHED", "WORKING"]);
     status("member-run-2", "/Reviewer", "idle");
     status("member-run-1", "/Coordinator", "running");
 
-    expect(observed).toEqual(["MEMBERS", "ATTACHED", "WORKING", "AGENT_AT_REST", "WAITING", "AGENT_AT_REST", "WORKING"]);
+    expect(observed).toEqual(["MEMBERS", "ATTACHED", "WORKING", "WAITING", "WORKING"]);
     unsubscribe?.();
   });
 

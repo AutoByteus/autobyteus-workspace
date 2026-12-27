@@ -172,7 +172,7 @@ describe("Application agent communication WebSocket integration", () => {
         }),
       } as never,
       queue: new ApplicationBindingOperationQueue(),
-      continuation: { beforeInput: async () => {} } as never,
+      continuation: {} as never,
     });
     const runtimeSource = new ApplicationAgentStreamRuntimeSource({
       agentRuns: { whenSettled: async () => undefined },

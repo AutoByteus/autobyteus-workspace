@@ -103,14 +103,14 @@ describe("an application binding across replacement of the run", () => {
       expect(previous.events.size).toBe(0);
     }
     await vi.advanceTimersByTimeAsync(2100);
-    expect(h.phases).toEqual(["ATTACHED", ...Array(4).fill(["WORKING", "WAITING", "AGENT_AT_REST"]).flat()]);
+    expect(h.phases).toEqual(["ATTACHED", ...Array(4).fill(["WORKING", "WAITING"]).flat()]);
     expect(h.events).toHaveLength(8);
     h.events.forEach((value, i) => expect(value).toMatchObject({
       sequence: i + 1, event: { type: i % 2 ? "TURN_COMPLETED" : "TURN_STARTED" },
     }));
     live.isActive.mockReturnValue(false);
     await vi.advanceTimersByTimeAsync(2100);
-    expect(h.phases.slice(13)).toEqual(["TERMINATED"]);
+    expect(h.phases.slice(9)).toEqual(["TERMINATED"]);
     off?.();
     await h.subscription.unsubscribe();
     expect(live.events.size).toBe(0);
@@ -132,7 +132,7 @@ describe("an application binding across replacement of the run", () => {
     h.publish().turn("continue");
     await vi.advanceTimersByTimeAsync(2100);
     expect(live.events.size).toBe(0);
-    expect(h.phases).toEqual(["ATTACHED", "FAILED", "ATTACHED", "WORKING", "WAITING", "AGENT_AT_REST"]);
+    expect(h.phases).toEqual(["ATTACHED", "FAILED", "ATTACHED", "WORKING", "WAITING"]);
     expect(h.events).toMatchObject([
       { sequence: 1, event: { type: "TURN_STARTED" } },
       { sequence: 2, event: { type: "TURN_COMPLETED" } },
@@ -154,7 +154,7 @@ describe("an application binding across replacement of the run", () => {
     if (outcome === "restored") h.publish().turn("next");
     else h.fail();
     await vi.advanceTimersByTimeAsync(2100);
-    const after = outcome === "restored" ? ["WORKING", "WAITING", "AGENT_AT_REST"] : outcome === "failed" ? ["TERMINATED"] : [];
+    const after = outcome === "restored" ? ["WORKING", "WAITING"] : outcome === "failed" ? ["TERMINATED"] : [];
     expect(h.phases).toEqual(["ATTACHED", ...after]);
     off?.();
     expect(h.followers.size).toBe(0);

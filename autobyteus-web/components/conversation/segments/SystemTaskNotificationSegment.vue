@@ -69,6 +69,9 @@ const USAGE_LIMIT_NOTICE_SENDER_ID = 'system.usage_limit';
 /** autobyteus-959: the notice that continues a run after an account change: its sender, or its header (Team streams). */
 const ACCOUNT_CHANGE_NOTICE_SENDER_ID = 'system.account_change';
 const ACCOUNT_CHANGE_NOTICE_HEADER = '[Platform notice — account change]';
+/** autobyteus-98: the notice that continues a run stopped for a change of its runtime or model: sender, or header. */
+const RUNTIME_CHANGE_NOTICE_SENDER_ID = 'system.runtime_change';
+const RUNTIME_CHANGE_NOTICE_HEADER = '[Platform notice — agent runtime or model change]';
 /** autobyteus-83: the notice a run receives when the user continues a failed turn, shown as "Continued after an error". */
 const FAILED_TURN_CONTINUE_NOTICE_SENDER_ID = 'system.failed_turn_continue';
 /** The platform's background task notice: its sender, or its header (replayed history, Team streams). */
@@ -113,6 +116,10 @@ const isAccountChange = computed(() =>
   props.segment.senderId === ACCOUNT_CHANGE_NOTICE_SENDER_ID
   || props.segment.content.startsWith(ACCOUNT_CHANGE_NOTICE_HEADER));
 
+const isRuntimeOrModelChange = computed(() =>
+  props.segment.senderId === RUNTIME_CHANGE_NOTICE_SENDER_ID
+  || props.segment.content.startsWith(RUNTIME_CHANGE_NOTICE_HEADER));
+
 const isBackgroundTasksFinished = computed(() =>
   props.segment.senderId === BACKGROUND_TASK_NOTICE_SENDER_ID
   || props.segment.content.startsWith(BACKGROUND_TASK_NOTICE_HEADER));
@@ -125,6 +132,7 @@ const label = computed(() => {
   if (isRuntimeChange.value) return t(`${key}.runtimeChanged`);
   if (isRestartReminder.value) return t(`${key}.applicationRestarted`);
   if (isAccountChange.value) return t(`${key}.accountChange`);
+  if (isRuntimeOrModelChange.value) return t(`${key}.runtimeOrModelChanged`);
   if (isSkillUpdate.value) return t(`${key}.skillUpdated`);
   if (isToolsUpdate.value) return t(`${key}.toolsUpdated`);
   if (isBackgroundTasksFinished.value) return t(`${key}.backgroundTasksFinished`);

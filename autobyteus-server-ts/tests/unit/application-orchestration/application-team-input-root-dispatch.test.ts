@@ -119,7 +119,6 @@ const buildHost = (
           : { kind: "REJECTED", message: result.message ?? null };
       }),
     } as never,
-    continuation: { beforeInput: vi.fn(async () => undefined) } as never,
     agentTargetAuthorizationService: {
       authorizeTarget: vi.fn(async (_nextApplicationId, address) => {
         const selectedMember = address.memberAddress === null

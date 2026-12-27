@@ -45,7 +45,7 @@ export type ApplicationRunAccess = Readonly<{
   }>;
   /** The runtime switch of an application's own agent run (autobyteus-844): the lifecycle's check and switches, in its transition lane. */
   agentRuntimeSwitch: Pick<StandaloneAgentRunLifecycleService,
-    "checkInPlaceRuntimeSwitch" | "switchRuntimeInPlace" | "switchQuietRunAsOwner">;
+    "checkInPlaceRuntimeSwitch" | "switchRuntimeInPlace" | "switchBoundRunAsOwner">;
   /** What a conversation's run is now, and the main product's Continue on its failed turn (autobyteus-844). */
   conversationRuns: ApplicationConversationRuns;
   /** Attaches the Application profile to the one `AgentRunManager`; answers its detach. */

@@ -13,7 +13,6 @@ import { ConversationSwitchOptions, type ConversationSwitchSources } from "../..
 import { ApplicationBindingOperationQueue } from "../../application-orchestration/services/application-binding-operation-queue.js";
 import { ApplicationRunBindingContinuationService } from "../../application-orchestration/services/application-run-binding-continuation-service.js";
 import { ApplicationLaunchSaveService } from "../../application-orchestration/services/application-launch-save-service.js";
-import { ApplicationConversationSwitchStore } from "../../application-orchestration/stores/application-conversation-switch-store.js";
 import { ApplicationAgentEventMapper } from "../../application-agent-streaming/services/application-agent-stream-event-mapper.js";
 import { ApplicationAgentStreamingService } from "../../application-agent-streaming/services/application-agent-streaming-service.js";
 import type { ApplicationBundleService } from "../../application-bundles/services/application-bundle-service.js";
@@ -161,6 +160,15 @@ export const createApplicationOrchestrationServices = (
     ingressService,
     terminalTransitionService,
   });
+  const recoveryService = new ApplicationOrchestrationRecoveryService({
+    applicationBundleService: input.bundleService,
+    platformStateStore: input.platformStateStore,
+    bindingStore: input.bindingStore,
+    lookupStore: input.runLookupStore,
+    runObserverService,
+    ingressService,
+    terminalTransitionService,
+  });
   const executionResourceResolver = new ApplicationExecutionResourceResolver({
     applicationBundleService: input.bundleService,
     agentDefinitionService: input.agentDefinitionService,
@@ -220,7 +228,7 @@ export const createApplicationOrchestrationServices = (
   });
   const bindingOperationQueue = new ApplicationBindingOperationQueue();
   const switchOptions = new ConversationSwitchOptions(input.conversationSwitching);
-  const continuation = new ApplicationRunBindingContinuationService({
+  const continuationService = new ApplicationRunBindingContinuationService({
     queue: bindingOperationQueue,
     bindingStore: input.bindingStore,
     runObserverService,
@@ -228,22 +236,12 @@ export const createApplicationOrchestrationServices = (
     agentExecution: input.agentExecution,
     teamExecution: input.teamExecution,
     conversationRuns: input.conversationRuns,
-    switchStore: new ApplicationConversationSwitchStore({ platformStateStore: input.platformStateStore }),
     agentActivity: runningApplicationsFeed,
-  });
-  const recoveryService = new ApplicationOrchestrationRecoveryService({
-    applicationBundleService: input.bundleService,
-    platformStateStore: input.platformStateStore,
-    bindingStore: input.bindingStore,
-    lookupStore: input.runLookupStore,
-    runObserverService,
-    terminalTransitionService,
-    continuation,
   });
   const launchSaveService = new ApplicationLaunchSaveService({
     configurationService,
     bindingStore: input.bindingStore,
-    continuation,
+    continuation: continuationService,
   });
   const orchestrationHostService = new ApplicationOrchestrationHostService({
     startupGate,
@@ -267,7 +265,7 @@ export const createApplicationOrchestrationServices = (
     conversationRuns: input.conversationRuns,
     switchOptions,
     queue: bindingOperationQueue,
-    continuation,
+    continuation: continuationService,
   });
   const agentStreamingService = new ApplicationAgentStreamingService({
     orchestrationHostService,
@@ -277,7 +275,7 @@ export const createApplicationOrchestrationServices = (
   const agentCommunicationService = new ApplicationAgentCommunicationService({
     streamingService: agentStreamingService,
     orchestrationService: orchestrationHostService,
-    conversationSwitches: continuation,
+    conversationSwitches: continuationService,
   });
   const agentConversationService = new ApplicationAgentConversationService({
     host: orchestrationHostService,
@@ -338,7 +336,7 @@ export const createApplicationOrchestrationServices = (
   const reentryService = new ApplicationReentryService({
     availabilityService,
     recoveryService,
-    continuationService: continuation,
+    continuationService,
     eventDispatchService,
     engineLauncher,
     applicationAgentToolCallLifecycle: input.applicationAgentToolCallLifecycle,
@@ -352,7 +350,6 @@ export const createApplicationOrchestrationServices = (
     artifactDeliveryService,
     runObserverService,
     recoveryService,
-    bindingContinuation: continuation,
     availabilityService,
     definitionRuntimeReadiness,
     orchestrationHostService,

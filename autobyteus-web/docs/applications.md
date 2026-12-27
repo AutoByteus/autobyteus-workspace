@@ -237,15 +237,17 @@ on the page and in the Configure panel). Why the application cannot run shows in
 
 Above the first agent or team, below that notice, one sentence always says which conversations their settings reach
 (autobyteus-86, autobyteus-98): new conversations start with the runtime, model and folder set here; saving another
-runtime or model also switches the conversations already there, an agent that is working after it has finished; a model
-picked in a chat is saved here too; existing conversations keep their folder. It shows once, whether or not the
+runtime or model also switches the conversations already there, and an agent that is working is stopped and goes on with
+the new one; a model picked in a chat is saved here too; existing conversations keep their folder. It shows once, whether or not the
 application runs or anything is unsaved, and not when Configure lists no agent or team. The note "Changes apply to
 <app>'s new work…" is for the application's own Settings only: it shows by their Save while the application runs.
 
 A Save or Reset answers what happened to the conversations (`conversationSwitches`), and the entry says it after
-"Saved." or "Defaults restored.": how many switched, how many switch when their agent has finished, and how many could
-not, with the reason (`utils/application/applicationSaveMessage.ts`). A message with a failed switch is not shown in the
-success colour; the Save itself stands. The phone stays in Configure when there is something to say about
+"Saved." or "Defaults restored.": how many switched, how many switched but whose new runtime could not start, and how
+many could not switch, each failure with its reason (`utils/application/applicationSaveMessage.ts`). A message that names
+a failure is not shown in the success colour; the Save itself stands. What a switch does and what happens when it fails:
+[the standard behavior](../../autobyteus-server-ts/docs/design/runtime_switch.md) and
+[Application orchestration](../../autobyteus-server-ts/docs/modules/application_orchestration.md#a-save-reaches-the-conversations-already-there-autobyteus-98). The phone stays in Configure when there is something to say about
 conversations, and leaving it then does what a Save does.
 
 The agent or team is the one the app's package names (`slot.defaultExecutionResourceRef`); there is no chooser, no

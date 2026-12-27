@@ -57,47 +57,4 @@ describe("ObservedRunLifecycle", () => {
 
     expect(phases()).toEqual(["WORKING", "FAILED", "ATTACHED"]);
   });
-
-  it("tells AGENT_AT_REST once when an agent that worked stops working (autobyteus-98)", () => {
-    const { lifecycle, phases } = setUp();
-    lifecycle.agentActivity("a", "running", 0);
-    lifecycle.agentActivity("a", "idle", 0);
-    lifecycle.agentActivity("a", "idle", 0);
-    lifecycle.agentActivity("a", "running", 0);
-    lifecycle.agentActivity("a", "error", 0);
-
-    expect(phases()).toEqual(["AGENT_AT_REST", "AGENT_AT_REST"]);
-  });
-
-  it("counts an agent as working while a background task of it runs, whatever its turn does", () => {
-    const { lifecycle, phases } = setUp();
-    lifecycle.agentActivity("a", "running", 1);
-    lifecycle.agentActivity("a", "idle", 1);
-    expect(phases()).toEqual([]);
-
-    lifecycle.agentActivity("a", "idle", 0);
-
-    expect(phases()).toEqual(["AGENT_AT_REST"]);
-  });
-
-  it("tells each agent's rest on its own, while another still works", () => {
-    const { lifecycle, phases } = setUp();
-    lifecycle.agentStatus("a", "running");
-    lifecycle.agentActivity("a", "running", 0);
-    lifecycle.agentStatus("b", "running");
-    lifecycle.agentActivity("b", "running", 0);
-    lifecycle.agentStatus("a", "idle");
-    lifecycle.agentActivity("a", "idle", 0);
-
-    expect(phases()).toEqual(["WORKING", "AGENT_AT_REST"]);
-  });
-
-  it("tells no rest for an agent that was only stopped or started", () => {
-    const { lifecycle, phases } = setUp();
-    for (const status of ["offline", "initializing", "idle", "offline", "initializing", "error"]) {
-      lifecycle.agentActivity("a", status, 0);
-    }
-
-    expect(phases()).toEqual([]);
-  });
 });

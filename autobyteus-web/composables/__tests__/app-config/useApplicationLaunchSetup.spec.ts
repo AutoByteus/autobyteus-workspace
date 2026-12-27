@@ -54,7 +54,7 @@ const configurationView = (name: string | null, secretState: 'SET' | 'NOT_SET' =
 
 const json = (body: unknown, status = 200) => ({ ok: status < 400, status, json: async () => body })
 /** A PUT's answer: the view, and what happened to the conversations already there. */
-const afterSave = (slots: unknown[], switched = 0) => json({ ...launchView(slots), conversationSwitches: { switched, waiting: 0, notSwitched: [] } })
+const afterSave = (slots: unknown[], switched = 0) => json({ ...launchView(slots), conversationSwitches: { switched, notStarted: [], notSwitched: [] } })
 
 const mountSetup = async () => {
   let setup!: ReturnType<typeof useApplicationLaunchSetup>

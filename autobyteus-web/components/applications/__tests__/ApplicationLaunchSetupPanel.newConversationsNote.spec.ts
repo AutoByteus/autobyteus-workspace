@@ -32,8 +32,8 @@ vi.mock('~/stores/applicationStore', () => ({
 
 useEnglishTemplateTexts({ beforeAll, afterAll }, config as never)
 
-const SENTENCE = 'New conversations start with the runtime, model and folder set here. When you save another runtime or model, the conversations you already have switch to it and continue; an agent that is working finishes first. A model you pick in a chat is saved here too. Existing conversations keep their folder.'
-const SENTENCE_ZH = '新对话使用此处设置的运行时、模型和文件夹。保存其他运行时或模型后，已有的对话会切换过去并继续；正在工作的智能体会先完成手头的工作。在聊天中选择的模型也会保存到这里。已有的对话保留各自的文件夹。'
+const SENTENCE = 'New conversations start with the runtime, model and folder set here. When you save another runtime or model, the conversations you already have switch to it and continue; an agent that is working is stopped and goes on with the new one. A model you pick in a chat is saved here too. Existing conversations keep their folder.'
+const SENTENCE_ZH = '新对话使用此处设置的运行时、模型和文件夹。保存其他运行时或模型后，已有的对话会切换过去并继续；正在工作的智能体会先停止，然后用新的设置继续工作。在聊天中选择的模型也会保存到这里。已有的对话保留各自的文件夹。'
 const NEW_WORK_NOTE = "Changes apply to Lead Radar's new work. Agents working now keep their current settings."
 const NOTE = '[data-testid="application-new-conversations-note"]'
 const WORK_NOTE = '[data-testid="application-running-changes-note"]'

@@ -275,7 +275,6 @@ export class ApplicationOrchestrationHostService {
     requireApplicationAgentInputWithinLimits(input.input);
     return this.dependencies.queue.run(applicationId, String(input.address?.bindingId), async () => {
       const descriptor = await this.dependencies.agentTargetAuthorizationService.authorizeTarget(applicationId, input.address);
-      await this.dependencies.continuation.beforeInput(applicationId, descriptor.binding.bindingId);
       await this.postAuthorizedRunInputInternal(descriptor.runtime, input.input);
       return structuredClone(descriptor.binding);
     });

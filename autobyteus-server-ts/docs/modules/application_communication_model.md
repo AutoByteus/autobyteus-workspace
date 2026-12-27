@@ -53,7 +53,9 @@ a turn is a run lifecycle event (`RUN_FAILED`). When the runtime or model of a
 conversation changes (autobyteus-98), its open connections get a
 `TURN_COMPLETED` that belongs to no turn, unless a turn is open on the stream or
 an input of the connection is unanswered: the page reads the conversation again,
-which shows the new model. A client must not count it as an answer.
+which shows the new model, or that the conversation has ended because the new runtime of its agent did not start. A
+client must not count it as an answer. An input the node cannot deliver is answered `INPUT_REJECTED`, whose `message`
+says why, at most 500 characters: for example the runtime of a team member that does not start.
 
 `RUN_FAILED` and the binding status `FAILED` are not the run's end. The lifecycle
 report goes on: once the run works again, the binding is `ATTACHED` again with no

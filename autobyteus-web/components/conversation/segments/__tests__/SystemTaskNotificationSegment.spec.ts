@@ -210,6 +210,28 @@ describe('SystemTaskNotificationSegment', () => {
     }
   });
 
+  it('labels the runtime or model change notice by its sender or its header, in both languages (autobyteus-98)', async () => {
+    // The text `buildRuntimeChangeNotice` produces. A Team member's live frame has no sender id at the top level.
+    const notice = [
+      '[Platform notice — agent runtime or model change]',
+      '',
+      'You were stopped because your agent runtime or model was being changed, and now continue.',
+      'If you started any background tasks, they were stopped. Check what you still need: restart it, or continue your work.',
+    ].join('\n');
+    for (const wrapper of [mountSegment(notice, 'system.runtime_change'), mountSegment(notice, 'system')]) {
+      expect(wrapper.get('[data-testid="system-task-notification-label"]').text()).toBe('Agent runtime or model changed');
+      expect(wrapper.text()).toContain('was being changed, and now continue.');
+      expect(wrapper.text()).not.toContain('[Platform notice');
+    }
+    await localizationRuntime.setPreference('zh-CN');
+    try {
+      expect(mountSegment(notice, 'system.runtime_change').get('[data-testid="system-task-notification-label"]').text())
+        .toBe('智能体运行时或模型已更改');
+    } finally {
+      await localizationRuntime.setPreference('en');
+    }
+  });
+
   it('labels the tool list notice in both locales', () => {
     const key = 'workspace.components.conversation.segments.SystemTaskNotificationSegment.toolsUpdated';
     expect(enCatalog[key]).toBe('Tools updated');

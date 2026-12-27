@@ -29,7 +29,7 @@ import { buildAgentRunRestoreRuntimeContext } from "./agent-run-restore-context-
 const logger = console;
 
 /** How long an account change waits for a program to answer the interrupt of its turn. */
-const ACCOUNT_CHANGE_INTERRUPT_LIMIT_MS = 10_000;
+const INTERRUPT_LIMIT_MS = 10_000;
 
 const normalizeRequiredRunId = (runId: string): string => {
   const normalized = runId.trim();
@@ -315,16 +315,19 @@ export class AgentRunManager {
     }
   }
 
-  /** Stops a run whose account changed: its turn is interrupted, then its runtime released, also when the interrupt went unanswered. */
-  async stopForAccountChange(run: AgentRun): Promise<boolean> {
-    await this.interruptForAccountChange(run);
+  /**
+   * Stops a run that is to go on: its turn is interrupted, then its runtime released, also when the interrupt went
+   * unanswered. For an account change, and for a switch of a run at work (autobyteus-98).
+   */
+  async interruptAndRelease(run: AgentRun): Promise<boolean> {
+    await this.interruptWithLimit(run);
     return (await this.releaseExactRun(run)).accepted;
   }
 
   /** Closes the run's input and interrupts its turn; waits a bounded time for the answer of the program. */
-  async interruptForAccountChange(run: AgentRun): Promise<void> {
+  async interruptWithLimit(run: AgentRun): Promise<void> {
     let timer: NodeJS.Timeout | undefined;
-    const limit = new Promise<void>((resolve) => { timer = setTimeout(resolve, ACCOUNT_CHANGE_INTERRUPT_LIMIT_MS); });
+    const limit = new Promise<void>((resolve) => { timer = setTimeout(resolve, INTERRUPT_LIMIT_MS); });
     try {
       await Promise.race([run.fenceInputAndInterruptForRootShutdown().then(() => undefined, () => undefined), limit]);
     } finally { clearTimeout(timer); }

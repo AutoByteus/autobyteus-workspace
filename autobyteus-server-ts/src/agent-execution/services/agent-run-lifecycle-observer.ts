@@ -38,32 +38,26 @@ export const observeRunLifecycle = (
     if (status !== "error") leftError = true;
     lifecycle.agentStatus(runId, status);
   };
-  const noteActivity = ({ status, background_tasks_running }: AgentStatusPayload): void =>
-    lifecycle.agentActivity(runId, status, background_tasks_running);
 
   const follow = (run: AgentRun): void => {
     if (done) return;
     offEvents?.();
     current = run;
     const failures = new AgentRunCanonicalFailureObserver();
-    const tellFailure = (failure: ReturnType<AgentRunCanonicalFailureObserver["observe"]>): void => {
+    offEvents = run.subscribeToEvents((event) => {
+      if (done || current !== run || !isAgentRunEvent(event)) return;
+      if (event.eventType === AgentRunEventType.AGENT_STATUS) {
+        noteStatus((event.payload as AgentStatusPayload).status);
+      }
+      const failure = failures.observe(event);
       if (!failure) return;
       const errorMessage = applicationErrorText(failure.message, failure.keyProblem);
       if (!worked && !(leftError && errorMessage)) return;
       worked = false;
       leftError = false;
       lifecycle.agentFailed(runId, errorMessage);
-    };
-    offEvents = run.subscribeToEvents((event) => {
-      if (done || current !== run || !isAgentRunEvent(event)) return;
-      const status = event.eventType === AgentRunEventType.AGENT_STATUS ? event.payload as AgentStatusPayload : null;
-      if (status) noteStatus(status.status);
-      tellFailure(failures.observe(event));
-      if (status) noteActivity(status);
     });
-    const snapshot = run.getStatusSnapshot();
-    noteStatus(snapshot.status);
-    noteActivity(snapshot);
+    noteStatus(run.getStatusSnapshot().status);
   };
 
   const checkEnd = async (): Promise<void> => {

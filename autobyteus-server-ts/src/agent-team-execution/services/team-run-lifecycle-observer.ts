@@ -99,9 +99,8 @@ export const observeRootTeamRunLifecycle = (
   // The members first: a binding is told ATTACHED with them already stored.
   tellMembers();
   lifecycle.attached();
-  for (const { execution, details } of root.getLeafAgentStatusSnapshots()) {
-    lifecycle.agentStatus(execution.agentRunId, details.status);
-    lifecycle.agentActivity(execution.agentRunId, details.status, details.backgroundTasksRunning);
+  for (const snapshot of root.getLeafAgentStatusSnapshots()) {
+    lifecycle.agentStatus(snapshot.execution.agentRunId, snapshot.details.status);
   }
   const offLifecycle = subscribeToRootLifecycle((snapshot) => {
     if (!snapshot.isActive) lifecycle.terminated();
@@ -110,11 +109,9 @@ export const observeRootTeamRunLifecycle = (
     if (event.eventSourceType === TeamRunEventSourceType.MEMBERSHIP) tellMembers();
     if (event.eventSourceType !== TeamRunEventSourceType.AGENT) return;
     const { agentRunId } = event.execution;
-    const status = event.payload.eventType === "AGENT_STATUS" ? event.payload.details : null;
-    if (status) lifecycle.agentStatus(agentRunId, status.status);
+    if (event.payload.eventType === "AGENT_STATUS") lifecycle.agentStatus(agentRunId, event.payload.details.status);
     const failure = failureToTell(memberOf(agentRunId), event.payload);
     if (failure) lifecycle.agentFailed(agentRunId, failure.errorMessage);
-    if (status) lifecycle.agentActivity(agentRunId, status.status, status.backgroundTasksRunning);
   });
   return () => { offEvents(); offLifecycle(); };
 };

@@ -6,7 +6,6 @@ import type {
 } from "@autobyteus/application-sdk-contracts";
 import type { ApplicationPlatformStateStore } from "../../application-storage/stores/application-platform-state-store.js";
 import { ApplicationRunBindingRecordCodec } from "../domain/application-run-binding-record-codec.js";
-import { deleteBindingConversationSwitches } from "./application-conversation-switch-store.js";
 import { deleteLaunchRequestJournalEvents } from "./application-execution-event-journal-store.js";
 
 export const APPLICATION_AGENT_TEAM_MEMBER_STORAGE_RUNTIME_KIND = "AGENT_TEAM_MEMBER" as const;
@@ -266,9 +265,8 @@ export class ApplicationRunBindingStore {
   }
 
   /**
-   * Deletes one binding with its member rows, its waiting switches and its event journal rows (the journal names a binding
-   * by its launch request ID) in one transaction (autobyteus-80 UC-002). Nothing to delete is a no-op, so a repeated
-   * delete completes.
+   * Deletes one binding with its member rows and its event journal rows (the journal names a binding by its launch
+   * request ID) in one transaction (autobyteus-80 UC-002). Nothing to delete is a no-op, so a repeated delete completes.
    */
   async deleteBinding(applicationId: string, bindingId: string): Promise<void> {
     await this.platformStateStore.withExistingTransaction(applicationId, (db) => {
@@ -277,7 +275,6 @@ export class ApplicationRunBindingStore {
         .get(bindingId) as { launch_request_id: string } | undefined;
       if (!row) return;
       deleteLaunchRequestJournalEvents(db, row.launch_request_id);
-      deleteBindingConversationSwitches(db, bindingId);
       db.prepare(`DELETE FROM __autobyteus_run_binding_members WHERE binding_id = ?`).run(bindingId);
       db.prepare(`DELETE FROM __autobyteus_run_bindings WHERE binding_id = ?`).run(bindingId);
     });

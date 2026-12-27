@@ -3,6 +3,8 @@
 // `--version` prints a Codex version; `app-server` speaks the JSON-RPC the server uses:
 // - initialize, account/read (signed in), model/list (CODEX_FAKE_MODEL), skills/list, thread/start, thread/resume,
 //   thread/unsubscribe, turn/interrupt;
+// - while the state says `"refuseThreads": true`, thread/start and thread/resume fail, so a runtime does not start
+//   (autobyteus-98);
 // - thread/backgroundTerminals/list: empty, unless a turn of the thread had `START_BACKGROUND` in its text; that thread
 //   then lists one running command until the state says `"backgroundEnded": true` (autobyteus-98);
 // - account/rateLimits/read: while the state says `limit`, the 5-hour window is used up until CODEX_FAKE_RESET_AT
@@ -76,6 +78,10 @@ for await (const line of readline.createInterface({ input: process.stdin })) {
   if (method === 'thread/backgroundTerminals/list') {
     const running = backgroundThreads.has(params.threadId) && !state().backgroundEnded;
     result = { data: running ? [{ itemId: `${params.threadId}-command`, processId: 'background-1', command: 'sleep 600' }] : [], nextCursor: null };
+  }
+  if ((method === 'thread/start' || method === 'thread/resume') && state().refuseThreads) {
+    send({ id, error: { code: -32000, message: 'Codex E2E fake: threads are refused.' } });
+    continue;
   }
   if (method === 'thread/start') {
     const threadId = `fake-thread-${process.pid}-${nextThread++}`;

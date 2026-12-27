@@ -24,6 +24,7 @@ import {
   GROK_PROVIDER_TURN_NOTICE_SENDER_ID,
   MODEL_ROUTER_REQUEST_SENDER_ID,
   RESTART_RESUME_NOTICE_SENDER_ID,
+  RUNTIME_CHANGE_NOTICE_SENDER_ID,
   SKILL_UPDATE_NOTICE_SENDER_ID,
   TASK_DELEGATION_NOTICE_SENDER_ID,
   TEAM_CHANGE_NOTICE_SENDER_ID,
@@ -50,6 +51,8 @@ const RECORDED_SYSTEM_NOTICE_SENDER_IDS: ReadonlySet<string> = new Set([
   DELEGATION_NOTICE_SENDER_ID,
   // autobyteus-959: the notice that continues a run after the account of its runtime changed.
   ACCOUNT_CHANGE_NOTICE_SENDER_ID,
+  // autobyteus-98: the notice that continues a run stopped at work for a change of its runtime or model.
+  RUNTIME_CHANGE_NOTICE_SENDER_ID,
 ]);
 
 type SegmentState = {

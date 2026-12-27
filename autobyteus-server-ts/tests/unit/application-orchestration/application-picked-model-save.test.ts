@@ -4,7 +4,6 @@ import path from "node:path";
 import { buildOpenAICompatibleEndpointModelIdentifier } from "autobyteus-ts/llm/openai-compatible-endpoint-model.js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ApplicationLaunchSaveService } from "../../../src/application-orchestration/services/application-launch-save-service.js";
-import { ApplicationConversationSwitchStore } from "../../../src/application-orchestration/stores/application-conversation-switch-store.js";
 import { ApplicationLaunchOverrideStore } from "../../../src/application-orchestration/stores/application-launch-override-store.js";
 import { ApplicationRunBindingStore } from "../../../src/application-orchestration/stores/application-run-binding-store.js";
 import { ApplicationCurrentModelSelectionPolicy } from "../../../src/application-platform/launch-configuration/application-current-model-selection-policy.js";
@@ -46,7 +45,6 @@ describe("ApplicationLaunchSaveService.savePick with a model server that is off 
       applicationBundleService: { getApplicationById: async () => ({ id: APPLICATION_ID, localApplicationId: "picked-model" }) } as never,
     });
     const bindingStore = new ApplicationRunBindingStore({ platformStateStore });
-    const switches = new ApplicationConversationSwitchStore({ platformStateStore });
     const configuration = new ApplicationLaunchConfigurationService({
       applicationBundleService: { getApplicationById: async () => (
         { id: APPLICATION_ID, executionResourceSlots: [{ slotKey: "desk", defaultExecutionResourceRef: TEAM }] }
@@ -81,35 +79,41 @@ describe("ApplicationLaunchSaveService.savePick with a model server that is off 
         createdAt: SAVED, updatedAt: SAVED, terminatedAt: null, lastErrorMessage: null,
       });
     }
+    /** What each conversation was switched to, read as its turn would read it. */
+    const reached: string[] = [];
     const save = new ApplicationLaunchSaveService({
-      configurationService: configuration, bindingStore, continuation: { applyWaitingSwitches: async () => [] },
+      configurationService: configuration, bindingStore,
+      continuation: { switchToSaved: async (_applicationId, bindingId, memberAddresses, launchNow) => {
+        for (const memberAddress of memberAddresses) {
+          reached.push(`${bindingId}${memberAddress}:${(await launchNow(memberAddress))?.llmModelIdentifier}`);
+        }
+        return [];
+      } },
     });
     /** The model Configure shows for each member. */
     const shown = async () => Object.fromEntries((await configuration.getApplicationLaunchConfigurationView(APPLICATION_ID))
       .slots[0]!.effectiveConfiguration!.leaves.map((leaf) => [leaf.memberAddress, leaf.llmModelIdentifier]));
-    const waiting = async (bindingId: string) => (await switches.listForBinding(APPLICATION_ID, bindingId))
-      .map((row) => `${row.memberAddress}:${row.llmModelIdentifier}`);
-    return { save, shown, waiting };
+    return { save, shown, reached };
   };
 
   it.each([
     ["one member's pick, the other member being on that server", ["/writer"], false],
     ["both members' picks, one after the other", ["/writer", "/reader"], false],
     ["a member's pick, the Team's shared default being on that server too", ["/writer"], true],
-  ])("saves %s, and the other conversation gets its waiting switch", async (_case, picks, sharedDefault) => {
+  ])("saves %s, and the other conversation is switched to it", async (_case, picks, sharedDefault) => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
-    const { save, shown, waiting } = await setup(sharedDefault);
+    const { save, shown, reached } = await setup(sharedDefault);
 
     for (const memberAddress of picks) await save.savePick(APPLICATION_ID, { bindingId: "c1", memberAddress }, PICK);
 
     expect(warn).not.toHaveBeenCalled();
     expect(await shown()).toEqual({ "/writer": "gpt-x", "/reader": picks.includes("/reader") ? "gpt-x" : OFF });
-    expect(await waiting("c2")).toEqual(picks.map((memberAddress) => `${memberAddress}:gpt-x`).sort());
-    expect(await waiting("c1")).toEqual([]);
+    await vi.waitFor(() => expect([...reached].sort()).toEqual(
+      ["c1", "c2"].flatMap((bindingId) => picks.map((memberAddress) => `${bindingId}${memberAddress}:gpt-x`)).sort()));
   });
 
   it("still refuses Configure's own Save then, and writes nothing", async () => {
-    const { save, shown, waiting } = await setup(false);
+    const { save, shown, reached } = await setup(false);
 
     await expect(save.save(APPLICATION_ID, "desk", { launchOverride: {
       kind: "AGENT_TEAM", defaults: null,
@@ -117,6 +121,6 @@ describe("ApplicationLaunchSaveService.savePick with a model server that is off 
     } })).rejects.toBeInstanceOf(ApplicationLaunchConfigurationError);
 
     expect(await shown()).toEqual({ "/writer": OFF, "/reader": OFF });
-    expect(await waiting("c2")).toEqual([]);
+    expect(reached).toEqual([]);
   });
 });

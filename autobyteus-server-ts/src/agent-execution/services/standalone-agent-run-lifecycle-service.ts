@@ -2,7 +2,7 @@ import { StandaloneRunTransitions } from "./standalone-run-transitions.js";
 import {
   abortForIndeterminateCommit, abortForRetry, candidateIdentityError, validateCandidateOrAbort,
 } from "./standalone-activation-candidate-checks.js";
-import { switchQuietRunAsOwner, type QuietRunSwitchResult } from "./switch-quiet-run-as-owner.js";
+import { switchBoundRunAsOwner, type BoundRunMayStop, type BoundRunSwitchResult } from "./switch-bound-run-as-owner.js";
 import { isOnOutdatedAccount } from "./outdated-account.js";
 import { getAgentConversationActivityInspector } from "../../agent-memory/services/agent-conversation-activity-inspector.js";
 import { changeRunSelection } from "./change-run-selection.js";
@@ -138,7 +138,7 @@ export class StandaloneAgentRunLifecycleService {
     return new Promise<boolean>((resolve, reject) => {
       this.transitions.run(runId, async () => {
         const active = this.agentRunManager.getActiveRun(runId);
-        const stopped = !active || !isOnOutdatedAccount(active) ? null : await this.agentRunManager.stopForAccountChange(active);
+        const stopped = !active || !isOnOutdatedAccount(active) ? null : await this.agentRunManager.interruptAndRelease(active);
         resolve(stopped ?? true);
         if (!stopped || active!.executionProfileKind !== "application") return;
         await this.resolveInsideTransition(runId, { memberExecutionContext: null }).catch((error) =>
@@ -198,10 +198,10 @@ export class StandaloneAgentRunLifecycleService {
     return this.transitions.run(requiredRunId(input.agentRunId), () => this.inPlaceSwitch.commit(input));
   }
 
-  /** autobyteus-98: an application's bound run switched in one lane turn, so it never ends (steps: switch-quiet-run-as-owner.ts). */
-  switchQuietRunAsOwner(input: InPlaceRuntimeSwitchInput): Promise<QuietRunSwitchResult> {
+  /** autobyteus-98: an application's bound run switched in one lane turn, so it never ends (steps: switch-bound-run-as-owner.ts). */
+  switchBoundRunAsOwner(input: InPlaceRuntimeSwitchInput, mayStop: BoundRunMayStop): Promise<BoundRunSwitchResult> {
     const id = requiredRunId(input.agentRunId);
-    return this.transitions.run(id, () => switchQuietRunAsOwner({ ...input, agentRunId: id }, {
+    return this.transitions.run(id, () => switchBoundRunAsOwner({ ...input, agentRunId: id }, mayStop, {
       agentRunManager: this.agentRunManager, metadataService: this.metadataService,
       historyCatalogService: this.historyCatalogService, inPlaceSwitch: this.inPlaceSwitch,
       quarantineOf: () => this.quarantines.get(id) ?? null,
@@ -227,7 +227,7 @@ export class StandaloneAgentRunLifecycleService {
       let started = await this.activateOnce(runId, input);
       // The account changed while the program was starting: start once more, before anything is posted.
       while (isOnOutdatedAccount(started.run)) {
-        if (!await this.agentRunManager.stopForAccountChange(started.run)) {
+        if (!await this.agentRunManager.interruptAndRelease(started.run)) {
           throw new Error(`Run '${runId}' started on an account that is no longer in use and could not be stopped.`);
         }
         started = await this.activateOnce(runId, input);

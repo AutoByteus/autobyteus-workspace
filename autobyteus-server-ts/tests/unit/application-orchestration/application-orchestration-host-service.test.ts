@@ -415,7 +415,6 @@ describe("ApplicationOrchestrationHostService startAgent", () => {
           return { kind: "ACCEPTED" };
         }),
       } as never,
-      continuation: { beforeInput: vi.fn(async () => undefined) } as never,
       agentTargetAuthorizationService: {
         authorizeTarget: vi.fn(async (_applicationId, address) => ({
           applicationId,
@@ -464,7 +463,6 @@ describe("ApplicationOrchestrationHostService startAgent", () => {
           return { kind: "ACCEPTED" };
         }),
       } as never,
-      continuation: { beforeInput: vi.fn(async () => undefined) } as never,
       agentTargetAuthorizationService: {
         authorizeTarget: vi.fn(async (_applicationId, address) => ({
           applicationId,
@@ -510,7 +508,6 @@ describe("ApplicationOrchestrationHostService startAgent", () => {
           getBinding: vi.fn(async () => cloneBinding(terminalBinding)),
         } as never,
         agentRunService: { resolveAgentRun } as never,
-        continuation: { beforeInput: vi.fn(async () => undefined) } as never,
         agentTargetAuthorizationService: {
           authorizeTarget: vi.fn(async () => {
             throw new Error(`Application binding '${bindingId}' is not live.`);

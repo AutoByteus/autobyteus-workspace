@@ -124,7 +124,7 @@ after a reload, and the person can continue it.
   scans only (the active file, then the complete archive segments newest to oldest, no size cap) it answers: the *latest turn* is the turn of the last
   record that is not a `turn_failure`, a runtime-switch marker (turn id `runtime_switch`) or a `system_instruction`; the *open failure* is that turn's
   latest `turn_failure`; a failed turn is *continued* when the turn after it has a continue sender's notice (`system.failed_turn_continue`,
-  `system.usage_limit` or `system.account_change`) among its records, and *closed* when it has none (a typed message). A failure found afterwards for an older turn updates that
+  `system.usage_limit`, `system.account_change` or `system.runtime_change`) among its records, and *closed* when it has none (a typed message). A failure found afterwards for an older turn updates that
   turn's fields only; it never reopens it. History folds the records by turn id and replays one `TURN_FAILED` in the failed turn's group, so a live
   view and a reloaded one show the same card (`turn-failure-replay-placement.ts`).
 - **`last_turn_failed`.** An agent's latest turn failed and the failure is still open. It travels beside `status` and only where a status goes to a

@@ -104,7 +104,8 @@ const createMixedManager = () => {
   const manager = new FlatTeamExecutionManager(context, { executionFactory: OFFERED_MODEL_EXECUTION_FACTORY,
     agentRunManager: testActivationManager({ newPreparation: prepareNewAgentRun,
       tryPrepareAgentRunTerminationIfQuiescent: (run: ReturnType<typeof createFakeAgentRun>) => run.tryPrepareTerminationIfQuiescent(),
-      // autobyteus-729: a member's user stop releases its exact run.
+      // autobyteus-729: a member's user stop interrupts the run, for a limited time (autobyteus-98), and releases it.
+      interruptWithLimit: async (run: ReturnType<typeof createFakeAgentRun>) => { await run.interrupt(); },
       releaseExactRun: vi.fn(async () => ({ accepted: true as const })) }) as never,
     memoryLocator: {
       getMemoryDir: (_placement: unknown, agentRunId: string) => `/tmp/team-manager-member-interrupt/${agentRunId}`,

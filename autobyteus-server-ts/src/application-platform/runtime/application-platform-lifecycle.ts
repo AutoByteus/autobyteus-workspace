@@ -181,8 +181,6 @@ export class ApplicationPlatformLifecycle {
       }
     };
 
-    // First: quiescing brings runs to rest, which would start the switches that wait for that.
-    await runStep(() => this.dependencies.bindingContinuation.dispose());
     await runStep(() => this.dependencies.executionLifecycle.quiesce());
     await runStep(() => this.dependencies.applicationAgentToolCallLifecycle.quiesceAndDrainAll());
     await runStep(() => this.dependencies.eventDispatchService.stop());

@@ -149,8 +149,7 @@ describe.each(keyProblems)("C11: $problem", (problem) => {
       availabilityService: { requireApplicationActive: async () => undefined },
       runBindingLaunchService: { startAgentRunBinding: start, startAgentTeamRunBinding: start },
       runObserverService: { attachBinding: async () => true },
-      agentTargetAuthorizationService: { authorizeTarget: async () => ({ runtime, binding: { bindingId: "binding" } }) },
-      continuation: { beforeInput: async () => undefined },
+      agentTargetAuthorizationService: { authorizeTarget: async () => ({ runtime }) },
       agentExecution: { postAgentInput: post }, teamExecution: { postTeamInput: post },
     } as never);
     const input = { text: "First work" };

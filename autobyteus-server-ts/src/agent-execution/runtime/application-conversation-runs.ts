@@ -1,12 +1,14 @@
-import { noticePostOutcomeOf } from "../../agent-collaboration/execution/domain/agent-runtime-switch-request.js";
+import { noticePostOutcomeOf, type NoticePostOutcome } from "../../agent-collaboration/execution/domain/agent-runtime-switch-request.js";
 import { FailedTurnContinuation, type AgentNoticeTarget, type ContinueOutcome } from "../../agent-collaboration/execution/services/failed-turn-continuation.js";
 import type { AgentMemoryLocationService } from "../../agent-memory/services/agent-memory-location-service.js";
 import type { TeamRunService } from "../../agent-team-execution/services/team-run-service.js";
 import type { AgentRunMetadataService } from "../../run-history/services/agent-run-metadata-service.js";
 import type { RuntimeKind } from "../../runtime-management/runtime-kind-enum.js";
 import { presentAsNoticePostOptions } from "../input/post-as-notice.js";
+import { buildRuntimeChangeNotice } from "../input/runtime-change-notice.js";
 import type { AgentRunManager } from "../services/agent-run-manager.js";
 import type { AgentRunService } from "../services/agent-run-service.js";
+import { runWorkOf } from "../services/busy-runs.js";
 import type { TurnFailureClaims } from "../turn-failures/turn-failure-claims.js";
 
 /** The agent run behind one conversation of an application: its own agent run, or one member of its Team run. */
@@ -27,8 +29,8 @@ export type ApplicationConversationRunFacts = Readonly<{
 /** Whether a failed turn can be continued now: open and unclaimed, already continued, or nothing to continue. */
 export type ApplicationTurnFailureState = "open" | "already_continued" | "not_continuable";
 
-/** Whether a conversation's agent still runs a command in the background (autobyteus-98); `unknown`: no answer now. */
-export type ApplicationConversationBackgroundWork = "running" | "none" | "unknown";
+/** A conversation's agent at work (autobyteus-98): `interruptedTurn` when it is in a turn, not only in a background task. */
+export type ApplicationConversationWork = Readonly<{ interruptedTurn: boolean }>;
 
 export type ApplicationConversationRuns = Readonly<{
   /** `null` when the run has no stored record. */
@@ -38,11 +40,10 @@ export type ApplicationConversationRuns = Readonly<{
   continuableTurnOf(run: ApplicationConversationRun): Promise<string | null>;
   /** The main product's Continue on the run's current model: one claim per failure, then the continue notice to the live or restored run. */
   continueTurn(run: ApplicationConversationRun, turnId: string): Promise<ContinueOutcome>;
-  /**
-   * Asked of a live run whose runtime does not report its background tasks by itself (Codex). Every other run answers
-   * `none`: one that reports them is busy while they run, one that can't be asked has no answer to wait for.
-   */
-  backgroundWorkOf(run: ApplicationConversationRun): Promise<ApplicationConversationBackgroundWork>;
+  /** Whether the run works now, in a turn or in a background task; `null`: it is at rest, or not live. */
+  workOf(run: ApplicationConversationRun): Promise<ApplicationConversationWork | null>;
+  /** Tells an agent that was stopped at work to go on, by a platform notice, which starts it. It never rejects. */
+  continueStopped(run: ApplicationConversationRun, work: ApplicationConversationWork): Promise<NoticePostOutcome>;
 }>;
 
 const runIdOf = (run: ApplicationConversationRun): string => "agentRunId" in run ? run.agentRunId : run.memberRunId;
@@ -105,10 +106,11 @@ export const createApplicationConversationRuns = (input: Readonly<{
       return continuation.continueTurn({ turnId, switchTo: null,
         target: { agentRunId: runIdOf(run), memoryDir: facts.memoryDir, postNotice: postNoticeTo(run) } });
     },
-    backgroundWorkOf: async (run) => {
-      const view = await input.agentRunManager.getActiveRun(runIdOf(run))?.inspectBackgroundTasks();
-      if (view?.kind === "snapshot") return view.tasks.some((task) => task.status === "running") ? "running" : "none";
-      return view?.kind === "unavailable" && view.reason !== "inactive" ? "unknown" : "none";
+    workOf: async (run) => {
+      const live = input.agentRunManager.getActiveRun(runIdOf(run));
+      return live ? runWorkOf(live) : null;
     },
+    continueStopped: (run, work) => postNoticeTo(run)(buildRuntimeChangeNotice(work))
+      .catch((error: unknown): NoticePostOutcome => ({ accepted: false, reason: error instanceof Error ? error.message : String(error) })),
   });
 };

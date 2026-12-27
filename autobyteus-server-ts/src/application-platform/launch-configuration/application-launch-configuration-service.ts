@@ -12,7 +12,6 @@ import type {
 } from "@autobyteus/application-sdk-contracts";
 import type { ApplicationBundleService } from "../../application-bundles/services/application-bundle-service.js";
 import type { ApplicationExecutionResourceResolver } from "../../application-orchestration/services/application-execution-resource-resolver.js";
-import type { ConversationSwitch } from "../../application-orchestration/domain/conversation-switch.js";
 import type {
   ApplicationLaunchOverrideStore,
   StoredApplicationLaunchOverride,
@@ -51,24 +50,17 @@ type StoredEvaluation = {
   issues: ApplicationLaunchIssue[];
 };
 
-/** One entry's effective launch before and after a Save or Reset (autobyteus-98). */
-export type ApplicationLaunchChange = Readonly<{
-  slot: ApplicationExecutionResourceSlotDeclaration;
-  /** `null`: the launch before can't be read (an invalid saved choice). */
-  before: ApplicationEffectiveLaunchConfiguration | null;
-  after: ApplicationEffectiveLaunchConfiguration;
-}>;
-
-/** The waiting switches a change asks for; they are written with the change, in one transaction. */
-export type ConversationSwitchesOfChange = (change: ApplicationLaunchChange) => readonly ConversationSwitch[];
-
 /** What a save asks of the models. Configure's Save requires that each can be used now; a pick's save does not. */
 export type ApplicationLaunchModelCheck = Readonly<{ requireUsableModels: boolean }>;
 
-/** The view after a Save or Reset, and the bindings it wrote a waiting switch for. */
+/** What a Save or Reset stored: the view after it, and the entry's effective launch before and after (autobyteus-98). */
 export type ApplicationLaunchSaved = Readonly<{
   view: ApplicationLaunchConfigurationView;
-  reachedBindingIds: readonly string[];
+  slot: ApplicationExecutionResourceSlotDeclaration;
+  /** `null`: the launch before can't be read (an invalid saved choice). */
+  before: ApplicationEffectiveLaunchConfiguration | null;
+  /** `null`: there is no launch a conversation could be switched to. */
+  after: ApplicationEffectiveLaunchConfiguration | null;
 }>;
 
 export class ApplicationLaunchConfigurationService {
@@ -162,12 +154,18 @@ export class ApplicationLaunchConfigurationService {
     return structuredClone(slot.effectiveConfiguration);
   }
 
+  /** The launch Configure gives the entry now, or `null` when there is none that can be used (autobyteus-98). */
+  async getEffectiveLaunch(applicationId: string, slotKey: string): Promise<ApplicationEffectiveLaunchConfiguration | null> {
+    const slot = await this.requireDeclaredSlot(applicationId, slotKey);
+    const { baseline } = await this.buildPackageBaseline(applicationId, slot);
+    return baseline ? this.effectiveLaunchOf(applicationId, slot, baseline) : null;
+  }
+
   async upsertOverride(
     applicationId: string,
     slotKey: string,
     input: { launchOverride?: ApplicationLaunchOverride | null },
     modelCheck: ApplicationLaunchModelCheck,
-    switchesOf: ConversationSwitchesOfChange = () => [],
   ): Promise<ApplicationLaunchSaved> {
     const slot = await this.requireDeclaredSlot(applicationId, slotKey);
     const packageResult = await this.buildPackageBaseline(applicationId, slot);
@@ -195,49 +193,36 @@ export class ApplicationLaunchConfigurationService {
     if (modelCheck.requireUsableModels && evaluation.effectiveConfiguration) await requireApplicationCurrentModelSelections(
       this.dependencies.currentModelSelectionPolicy, evaluation.effectiveConfiguration,
     );
-    const after = evaluation.effectiveConfiguration;
-    const switches = after
-      ? switchesOf({ slot, before: await this.effectiveLaunchNow(applicationId, slot, packageResult.baseline), after })
-      : [];
+    const before = await this.effectiveLaunchOf(applicationId, slot, packageResult.baseline);
     await this.dependencies.overrideStore.upsertOverride(applicationId, {
       slotKey: stored.slotKey,
       launchOverride: evaluation.savedOverride?.launchOverride ?? null,
       updatedAt: stored.updatedAt,
-    }, switches);
-    return this.saved(applicationId, switches);
+    });
+    const view = await this.getApplicationLaunchConfigurationView(applicationId);
+    return { view, slot, before, after: evaluation.effectiveConfiguration };
   }
 
-  async removeOverride(
-    applicationId: string,
-    slotKey: string,
-    switchesOf: ConversationSwitchesOfChange = () => [],
-  ): Promise<ApplicationLaunchSaved> {
+  async removeOverride(applicationId: string, slotKey: string): Promise<ApplicationLaunchSaved> {
     const slot = await this.requireDeclaredSlot(applicationId, slotKey);
     // A Reset also works while the package is invalid; there is then no launch to switch a conversation to.
     const { baseline } = await this.buildPackageBaseline(applicationId, slot);
-    let switches: readonly ConversationSwitch[] = [];
-    if (baseline) {
-      const after = (await this.evaluateStoredOverride(applicationId, slot, baseline, null)).effectiveConfiguration;
-      if (after) switches = switchesOf({ slot, before: await this.effectiveLaunchNow(applicationId, slot, baseline), after });
-    }
-    await this.dependencies.overrideStore.removeOverride(applicationId, slot.slotKey, switches);
-    return this.saved(applicationId, switches);
+    const before = baseline ? await this.effectiveLaunchOf(applicationId, slot, baseline) : null;
+    await this.dependencies.overrideStore.removeOverride(applicationId, slot.slotKey);
+    const after = baseline
+      ? (await this.evaluateStoredOverride(applicationId, slot, baseline, null)).effectiveConfiguration
+      : null;
+    return { view: await this.getApplicationLaunchConfigurationView(applicationId), slot, before, after };
   }
 
-  private async effectiveLaunchNow(
+  /** The entry's saved choice over the application's own values, as it is stored now. */
+  private async effectiveLaunchOf(
     applicationId: string,
     slot: ApplicationExecutionResourceSlotDeclaration,
     baseline: ApplicationResolvedResourceLaunchBaseline,
   ): Promise<ApplicationEffectiveLaunchConfiguration | null> {
     const stored = await this.dependencies.overrideStore.getOverride(applicationId, slot.slotKey);
     return (await this.evaluateStoredOverride(applicationId, slot, baseline, stored)).effectiveConfiguration;
-  }
-
-  private async saved(applicationId: string, switches: readonly ConversationSwitch[]): Promise<ApplicationLaunchSaved> {
-    return {
-      view: await this.getApplicationLaunchConfigurationView(applicationId),
-      reachedBindingIds: [...new Set(switches.map((item) => item.bindingId))],
-    };
   }
 
   private async getDeclaredSlots(

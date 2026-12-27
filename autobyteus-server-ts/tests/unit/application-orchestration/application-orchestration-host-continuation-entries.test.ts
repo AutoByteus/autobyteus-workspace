@@ -15,7 +15,6 @@ const setup = () => {
     reopen: vi.fn(async () => { order.push("reopen"); return record("ATTACHED"); }),
     shutDownIfIdle: vi.fn(async () => ({ shutDown: true, binding: record("TERMINATED") })),
     switchModel: vi.fn(async () => ({ outcome: "SWITCHED", reason: null })),
-    beforeInput: vi.fn(async (_applicationId: string, _bindingId: string) => { order.push("before-input"); }),
   };
   const launchSaveService = { save: vi.fn(async () => ({ saved: true })), savePick: vi.fn(async () => undefined) };
   const authorizeConversation = vi.fn(async () => ({ bindingId: "b1", memberRunId: null }));
@@ -105,8 +104,8 @@ describe("ApplicationOrchestrationHostService continuation entries (autobyteus-7
     expect(host.isBindingWorking("b9")).toBe(false);
   });
 
-  it("posts input in the binding's queue, after an operation already queued for it, a waiting switch tried first", async () => {
-    const { host, queue, order, continuation } = setup();
+  it("posts input in the binding's queue, after an operation already queued for it", async () => {
+    const { host, queue, order } = setup();
     let release!: () => void;
     const held = queue.run("app", "b1", () => new Promise<void>((resolve) => { order.push("held"); release = resolve; }));
     const sent = host.sendRunInput("app", { address: { bindingId: "b1", memberAddress: null }, input: { text: "more leads" } });
@@ -115,7 +114,6 @@ describe("ApplicationOrchestrationHostService continuation entries (autobyteus-7
     release();
     await held;
     await sent;
-    expect(order).toEqual(["held", "before-input", "post"]);
-    expect(continuation.beforeInput).toHaveBeenCalledWith("app", "b1");
+    expect(order).toEqual(["held", "post"]);
   });
 });

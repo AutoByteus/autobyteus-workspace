@@ -4,7 +4,8 @@ import { TURN_FAILURE_TRACE_TYPE } from "autobyteus-ts/memory/turn-failure-trace
 import { USAGE_LIMIT_ERROR_KIND } from "../domain/agent-run-error-kind.js";
 import { RUNTIME_SWITCH_MARKER_TURN_ID } from "../domain/runtime-switch.js";
 import {
-  ACCOUNT_CHANGE_NOTICE_SENDER_ID, FAILED_TURN_CONTINUE_SENDER_ID, USAGE_LIMIT_NOTICE_SENDER_ID,
+  ACCOUNT_CHANGE_NOTICE_SENDER_ID, FAILED_TURN_CONTINUE_SENDER_ID, RUNTIME_CHANGE_NOTICE_SENDER_ID,
+  USAGE_LIMIT_NOTICE_SENDER_ID,
 } from "../domain/system-task-notification-senders.js";
 
 /**
@@ -19,8 +20,9 @@ import {
  * - the *open failure* is L's latest `turn_failure` record; a `turn_failure` of another turn, wherever it stands (a usage
  *   limit found afterwards, even in the next runtime's file), only updates that turn's fields;
  * - *the turn after T* is the turn of the first turn record after T's last turn record; T is *continued* when that turn has,
- *   among its records, a notice from a continue sender (the user's Continue, Model Routing's continue or the notice that
- *   continues a run after an account change, autobyteus-959), *closed* when it has none (a typed message, say);
+ *   among its records, a notice from a continue sender (the user's Continue, Model Routing's continue, the notice that
+ *   continues a run after an account change, autobyteus-959, or after a change of its runtime or model, autobyteus-98),
+ *   *closed* when it has none (a typed message, say);
  * - a turn's failure fields come from its latest `turn_failure` record.
  * A run stored before this record existed has none: it has no failures (a tolerant reader, no migration).
  */
@@ -51,7 +53,7 @@ type TraceRecord = Record<string, unknown>;
 /** A turn's records that carry what it was asked or said: a `turn_failure` is written after all of them. */
 const CONVERSATION_TRACE_TYPES: ReadonlySet<string> = new Set(["user", "assistant", "reasoning", "tool_call"]);
 const CONTINUE_SENDER_IDS: ReadonlySet<string> = new Set([
-  FAILED_TURN_CONTINUE_SENDER_ID, USAGE_LIMIT_NOTICE_SENDER_ID, ACCOUNT_CHANGE_NOTICE_SENDER_ID,
+  FAILED_TURN_CONTINUE_SENDER_ID, USAGE_LIMIT_NOTICE_SENDER_ID, ACCOUNT_CHANGE_NOTICE_SENDER_ID, RUNTIME_CHANGE_NOTICE_SENDER_ID,
 ]);
 
 const isText = (value: unknown): value is string => typeof value === "string" && value.trim().length > 0;

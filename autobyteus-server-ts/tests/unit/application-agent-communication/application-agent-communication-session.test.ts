@@ -60,6 +60,40 @@ describe("ApplicationAgentCommunicationSession", () => {
     expect(parse(socket).map((frame) => frame.type)).toEqual(["READY", "INPUT_ACCEPTED"]);
   });
 
+  // autobyteus-98 AR-018: a team member whose new runtime does not start answers over the connection, so the reason is there.
+  it.each([
+    ["the failure's own words", new Error("Claude Agent SDK is not installed."), "Claude Agent SDK is not installed."],
+    ["at most 500 characters of them", new Error("x".repeat(600)), "x".repeat(500)],
+    ["the fixed words for a failure that has none", new Error(""), "Application agent input was rejected."],
+  ])("refuses an input with %s", async (_case, failure, message) => {
+    const socket = new TestSocket();
+    const session = new ApplicationAgentCommunicationSession({
+      sessionId: "session-rejected",
+      applicationId: "app-1",
+      address,
+      socket,
+      streaming: {
+        subscribePaused: vi.fn(async () => ({
+          beginReadyCommit: () => true, enableDrain: () => true, cancelPreReady: vi.fn(), unsubscribe: vi.fn(async () => undefined),
+        })),
+      } as never,
+      orchestration: { sendRunInput: vi.fn(async () => { throw failure; }) } as never,
+      onFinalized: vi.fn(),
+    });
+
+    await session.establish();
+    socket.emit("message", JSON.stringify({
+      protocol: APPLICATION_AGENT_COMMUNICATION_PROTOCOL, type: "INPUT", requestId: "request-1", input: { text: "continue" },
+    }), false);
+    await flush();
+    expect(parse(socket).at(-1)).toEqual({
+      protocol: APPLICATION_AGENT_COMMUNICATION_PROTOCOL,
+      type: "INPUT_REJECTED",
+      requestId: "request-1",
+      error: { code: "INPUT_REJECTED", message, recoverable: true },
+    });
+  });
+
   it("passes a changed conversation to its own open stream only, and not while an input is unanswered (autobyteus-98)", async () => {
     const socket = new TestSocket();
     let resolveInput!: () => void;

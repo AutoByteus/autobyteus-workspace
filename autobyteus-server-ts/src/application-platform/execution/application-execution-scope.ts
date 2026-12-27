@@ -80,9 +80,9 @@ export class ApplicationExecutionScope {
         this.assertAcceptingRuns();
         return this.access.agentRuntimeSwitch.switchRuntimeInPlace(input);
       },
-      switchQuietRunInPlace: async (input) => {
+      switchBoundRunInPlace: async (input, mayStop) => {
         this.assertAcceptingRuns();
-        return this.access.agentRuntimeSwitch.switchQuietRunAsOwner(input);
+        return this.access.agentRuntimeSwitch.switchBoundRunAsOwner(input, mayStop);
       },
       continueFailedTurn: async (runId, turnId) => {
         this.assertAcceptingRuns();
@@ -133,17 +133,17 @@ export class ApplicationExecutionScope {
       saveMemberLaunch: async (teamRunId, memberAddress, launch) => {
         this.assertAcceptingRuns();
         const result = await this.access.teamRuns.updateSelections({
-          teamRunId, mayStop: "idle", launchSource: SETTINGS_LAUNCH_SOURCE,
+          teamRunId, mayStop: "all", launchSource: SETTINGS_LAUNCH_SOURCE,
           selectionPatches: [{
             scopeKind: "CONFIGURED_AGENT", scopeAddress: memberAddress, runtimeKind: launch.runtimeKind as RuntimeKind,
             llmModelIdentifier: launch.llmModelIdentifier, llmConfig: launch.llmConfig,
           }],
         });
+        const interrupted = result.stopped.interruptedAddresses.includes(memberAddress);
         switch (result.outcome) {
-          case "UPDATED": return { kind: "switched" };
-          case "UNCHANGED": return { kind: "unchanged" };
-          case "MEMBERS_RUNNING": case "RUN_ACTIVE": return { kind: "working" };
-          default: return { kind: "refused", reason: result.message };
+          case "UPDATED": return { kind: "switched", interrupted };
+          case "UNCHANGED": return { kind: "unchanged", interrupted };
+          default: return { kind: "refused", reason: result.message, interrupted };
         }
       },
       continueMemberTurn: async (teamRunId, memberRunId, turnId) => {
@@ -181,7 +181,8 @@ export class ApplicationExecutionScope {
       factsOf: (run) => this.access.conversationRuns.factsOf(run),
       failureStateOf: (run, turnId) => this.access.conversationRuns.failureStateOf(run, turnId),
       continuableTurnOf: (run) => this.access.conversationRuns.continuableTurnOf(run),
-      backgroundWorkOf: (run) => this.access.conversationRuns.backgroundWorkOf(run),
+      workOf: (run) => this.access.conversationRuns.workOf(run),
+      continueStopped: (run, work) => this.access.conversationRuns.continueStopped(run, work),
     });
     this.artifacts = Object.freeze<ApplicationPublishedArtifactAccess>({
       getRunPublishedArtifacts: (runId) =>

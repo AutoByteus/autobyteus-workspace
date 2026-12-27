@@ -29,9 +29,7 @@ const setUp = async (subject: ObservedSubject, otherWorks: boolean, runtimeKind:
 const failuresIn = (phases: string[]) => phases.filter((phase) => phase.startsWith("FAILED"));
 /** With another member at work the run is attached again at once: each failure is followed by one `ATTACHED`. */
 const expectAttachedAfterEachFailure = (phases: string[]) => {
-  // The failed member's rest is told between the two (autobyteus-98).
-  const run = phases.filter((phase) => phase !== "AGENT_AT_REST");
-  const after = run.flatMap((phase, index) => phase.startsWith("FAILED") ? [run[index + 1]] : []);
+  const after = phases.flatMap((phase, index) => phase.startsWith("FAILED") ? [phases[index + 1]] : []);
   expect(after).toEqual(after.map(() => "ATTACHED"));
   expect(phases.filter((phase) => phase === "ATTACHED")).toHaveLength(after.length + 1);
 };
@@ -61,8 +59,8 @@ describe.each(KINDS)("failed turns of %s", (_label, subject, otherWorks) => {
     expect(failuresIn(run.phases)).toEqual(["FAILED(limit reached)", "FAILED(limit reached)"]);
     if (otherWorks) expectAttachedAfterEachFailure(run.phases);
     else expect(run.phases).toEqual([
-      "ATTACHED", "WORKING", "WAITING", "FAILED(limit reached)", "AGENT_AT_REST",
-      "ATTACHED", "WORKING", "WAITING", "FAILED(limit reached)", "AGENT_AT_REST",
+      "ATTACHED", "WORKING", "WAITING", "FAILED(limit reached)",
+      "ATTACHED", "WORKING", "WAITING", "FAILED(limit reached)",
     ]);
   });
 

@@ -3,6 +3,7 @@ import { presentAsNoticeMetadata } from "autobyteus-ts/agent/message/present-as-
 import { SYSTEM_TASK_NOTIFICATION_SUPPRESSION_METADATA_KEY } from "autobyteus-ts/agent/message/system-task-notification-metadata.js";
 import { SenderType } from "autobyteus-ts/agent/sender-type.js";
 import { ACCOUNT_CHANGE_NOTICE_SENDER_ID } from "../agent-execution/domain/system-task-notification-senders.js";
+import { stoppedWorkLines } from "../agent-execution/input/runtime-change-notice.js";
 import type { TurnFailureClaims } from "../agent-execution/turn-failures/turn-failure-claims.js";
 import type { ClaimedWakeNotice, WakeNotices, WakeTarget } from "./run-waker.js";
 
@@ -24,11 +25,8 @@ export const buildAccountChangeNoticeText = (input: Readonly<{ interruptedTurn: 
     "[Platform notice — account change]",
     "",
     "The account this agent runs on was switched or signed in again. You were stopped for it and now continue.",
+    ...stoppedWorkLines(input),
   ];
-  if (input.interruptedTurn) {
-    lines.push("Your previous turn did not finish; check the results of any tool calls that were running before you repeat them.");
-  }
-  lines.push("If you started any background tasks, they were stopped. Check what you still need: restart it, or continue your work.");
   if (input.continuedDelegated.length) {
     lines.push(`These runs you delegated continue too and are working: ${input.continuedDelegated.join(", ")}.`);
   }

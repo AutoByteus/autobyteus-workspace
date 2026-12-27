@@ -7,7 +7,7 @@ import type { AgentRuntimeSwitchOutcome } from "../../agent-collaboration/execut
 import type { ContinueOutcome } from "../../agent-collaboration/execution/services/failed-turn-continuation.js";
 import type { ApplicationConversationRun, ApplicationConversationRuns } from "../../agent-execution/runtime/application-conversation-runs.js";
 import type { InPlaceRuntimeSwitchInput, InPlaceRuntimeSwitchResult } from "../../agent-execution/services/standalone-in-place-runtime-switch.js";
-import type { QuietRunSwitchResult } from "../../agent-execution/services/switch-quiet-run-as-owner.js";
+import type { BoundRunMayStop, BoundRunSwitchResult } from "../../agent-execution/services/switch-bound-run-as-owner.js";
 import type { ApplicationRunAccess } from "../../agent-execution/runtime/application-run-access.js";
 import type { AgentRunTerminationResult, CreateAgentRunInput } from "../../agent-execution/services/agent-run-service.js";
 import type { TeamMemberAgentMemoryLocation } from "../../agent-memory/domain/agent-memory-location.js";
@@ -82,10 +82,10 @@ export interface ApplicationAgentExecution {
   /** Switches the stopped run's runtime and model; its next input applies it. */
   switchRuntimeInPlace(input: InPlaceRuntimeSwitchInput): Promise<InPlaceRuntimeSwitchResult>;
   /**
-   * Switches the run and keeps it its owner's live run (autobyteus-98): stopped only when quiet, switched and started
-   * again in one turn of its lane. It resolves when the start is known.
+   * Switches the run and keeps it its owner's live run (autobyteus-98): stopped, switched and started again in one turn
+   * of its lane. With `idle` only a quiet run is stopped. It resolves when the start is known, and tells no agent to go on.
    */
-  switchQuietRunInPlace(input: InPlaceRuntimeSwitchInput): Promise<QuietRunSwitchResult>;
+  switchBoundRunInPlace(input: InPlaceRuntimeSwitchInput, mayStop: BoundRunMayStop): Promise<BoundRunSwitchResult>;
   /** Continues the run's failed turn on its current model, restoring the run when needed. */
   continueFailedTurn(runId: string, turnId: string): Promise<ContinueOutcome>;
   observeAgentRunLifecycle(
@@ -96,9 +96,13 @@ export interface ApplicationAgentExecution {
 
 export type { CreateTeamRunFromRootConfigInput };
 
-export type ApplicationMemberLaunchSaveResult =
-  | Readonly<{ kind: "switched" | "unchanged" | "working" }>
-  | Readonly<{ kind: "refused"; reason: string }>;
+export type ApplicationMemberLaunchSaveResult = Readonly<{
+  /** The save's stop found the member at work: in a turn, or with a background task its runtime reports. */
+  interrupted: boolean;
+}> & (
+  | Readonly<{ kind: "switched" }>
+  | Readonly<{ kind: "unchanged" }>
+  | Readonly<{ kind: "refused"; reason: string }>);
 
 export interface ApplicationTeamExecution {
   createTeamRun(input: CreateTeamRunInput): Promise<ApplicationTeamLaunchResult>;
@@ -129,8 +133,8 @@ export interface ApplicationTeamExecution {
     input: Omit<InPlaceRuntimeSwitchInput, "agentRunId">,
   ): Promise<AgentRuntimeSwitchOutcome>;
   /**
-   * Saves one member's runtime, model and model settings (autobyteus-98): a quiet live member is stopped and uses them from
-   * its next message; a working one is left as it is; a stopped Team is not started.
+   * Saves one member's runtime, model and model settings for an application's Save (autobyteus-98): a live member is
+   * stopped, also one at work, the others run on, and it uses them from its next input. A stopped Team is not started.
    */
   saveMemberLaunch(
     teamRunId: string,
@@ -150,7 +154,7 @@ export type { ApplicationConversationRun, InPlaceRuntimeSwitchInput };
 
 /** What a conversation's run is now, and whether a failed turn of it can be continued (autobyteus-844). */
 export type ApplicationExecutionConversationRuns =
-  Pick<ApplicationConversationRuns, "factsOf" | "failureStateOf" | "continuableTurnOf" | "backgroundWorkOf">;
+  Pick<ApplicationConversationRuns, "factsOf" | "failureStateOf" | "continuableTurnOf" | "workOf" | "continueStopped">;
 
 export interface ApplicationExecutionStreaming {
   /** Resolves when the target's run is not being replaced: its runtime can be attached to, if it is live. */

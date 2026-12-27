@@ -633,7 +633,10 @@ frontend SDK contract 7). Your page shows it and the user can write to it again.
   larger than 256 KiB arrive as `null`.
 - **Turn ends:** every turn that starts (`TURN_STARTED`) ends with exactly one of `TURN_COMPLETED`, `TURN_INTERRUPTED`
   (stopped) or `ERROR { message }` (the turn failed, with the node's reason), on every runtime. `ERROR` is the failed
-  turn's end, not a note within it: no `TURN_COMPLETED` follows it. A failure of the run itself, outside a turn, reaches
+  turn's end, not a note within it: no `TURN_COMPLETED` follows it. A Save in your app's Configure that changes a
+  working agent's runtime or model stops the agent (autobyteus-98): its turn can end as `TURN_INTERRUPTED`, and the work
+  goes on in a new turn that neither you nor your user started (when the new runtime does not start, see *A saved
+  runtime or model reaches your conversations*). A failure of the run itself, outside a turn, reaches
   your backend as `RUN_FAILED` (the binding is `FAILED`). A `TURN_COMPLETED` can also come with no turn before it: the
   conversation's runtime or model changed. Read the conversation again; do not count it as an answer.
 - **A failed run can work again:** `RUN_FAILED` means a real failure, also of a turn (besides the page stream's
@@ -690,10 +693,13 @@ Use the panel below for the default controls. If building your own, the methods 
 ### A saved runtime or model reaches your conversations
 
 The user can save another runtime, model or model settings for your agent or team in Configure. New conversations start
-with them, and the conversations you already have switch to them and keep their history; an agent that is working,
-in a turn or in a command it still runs in the background, finishes first. A conversation that could not switch yet is tried again, at the latest before its next message, which
-it takes either way. Your bindings stay as they are: a switch sends nothing to the agent and no `RUN_TERMINATED` to your
-backend. An open page is told by a `TURN_COMPLETED` with no turn (above). You write no code for it.
+with them, and the conversations you already have switch to them at once and keep their history
+([what a switch does](../autobyteus-server-ts/docs/design/runtime_switch.md)). An agent that is working is stopped and
+goes on with the new one: a hidden notice tells it why, and its interrupted turn ends as `TURN_INTERRUPTED` before a new
+one begins. Your bindings stay as they are and no `RUN_TERMINATED` reaches your backend, with one exception: when the new
+runtime of a single agent does not start, its conversation has ended, like any whose agent stops. You are told
+`RUN_TERMINATED`, and the user's next message opens it again, or shows why it cannot start. An open page is told of a
+switch by a `TURN_COMPLETED` with no turn (above). You write no code for any of it.
 
 ### The chat panel
 

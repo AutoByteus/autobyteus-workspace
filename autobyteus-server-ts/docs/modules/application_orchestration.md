@@ -32,9 +32,9 @@ Owns application-authored runtime orchestration after an application backend is 
 - `src/application-orchestration/services/application-published-artifact-delivery-queue.ts`
 - `src/application-orchestration/services/application-published-artifact-delivery-service.ts`
 - `src/application-orchestration/stores/application-launch-override-store.ts`
-- `src/application-orchestration/stores/application-conversation-switch-store.ts` (waiting switches, autobyteus-98)
 - `src/application-orchestration/services/application-launch-save-service.ts` (Save, Reset and a chat's pick, autobyteus-98)
 - `src/application-orchestration/services/application-run-binding-continuation-service.ts`
+- `src/application-orchestration/services/application-saved-launch-switches.ts` (one conversation's switch for a Save)
 - `src/application-orchestration/stores/application-run-binding-store.ts`
 - `src/application-orchestration/stores/application-run-lookup-store.ts`
 - `src/application-orchestration/stores/application-execution-event-journal-store.ts`
@@ -133,11 +133,11 @@ ATTACHED, the terminal transition service writes TERMINATED.
   and delete as well as model change and continuation one after another, so an idle shutdown never runs between
   an admitted input and its turn.
 - **Model change** checks the observed launch and, for a card, that its failure is still open. A live single agent
-  must be quiet, and is switched without its binding ending (`switchQuietRunInPlace`: stop, commit, start, all in one
-  turn of the run's transition lane; when the new runtime does not start, the launch it had is stored again and
-  started). Its page and the app's backend are told of no end. An ended agent only gets the launch committed. For a
-  Team, reopen if ended and switch only the named member through the Team's own gate. A header change starts no turn.
-  A successful pick is saved in Configure (below).
+  must be quiet, and is switched without its binding ending (`switchBoundRunInPlace` with `idle`: stop, commit, start,
+  all in one turn of the run's transition lane). Its page and the app's backend are told of no end, unless the new
+  runtime does not start: then the binding ends, as after a Save (below). An ended agent only gets the launch committed.
+  For a Team, reopen if ended and switch only the named member through the Team's own gate. A header change starts no
+  turn. A successful pick is saved in Configure (below).
 - **A new session or the same one** is the run's own switch rule. Another agent runtime starts a new session, and so
   does another model of AutoByteus's own runtime that is not known to hold at least the current model's context; only
   such a switch leaves a row ("Agent runtime changed …" or "Model changed …") and gives the next message the hand-over.
@@ -169,47 +169,37 @@ ATTACHED, the terminal transition service writes TERMINATED.
 `ApplicationLaunchSaveService` owns a Save or Reset in Configure and a pick in a chat; the host's
 `upsertApplicationLaunchOverride`, `removeApplicationLaunchOverride` and `switchConversationModel` are thin entries.
 
+What a switch does, who stops an agent that works and what happens when it fails is the platform's
+[standard switch](../design/runtime_switch.md): stop, update, hand over, with no waiting, no way back and nothing
+remembered to try later. What is the application's own:
+
 - **Which conversations:** every binding of the application that is not ORPHANED and runs the entry's agent or team; for
-  a team, each member separately. A conversation gets a **waiting switch** when the effective runtime, model or model
-  settings of its agent or member differ before and after the change; a folder change alone reaches none. The launch
-  configuration service writes the override and the waiting switches in one transaction
-  (`__autobyteus_conversation_switches`, deleted with its binding). A team gets one for every changed member of the
-  entry's configuration, whatever members the conversation has now.
-- **Whose switch it is.** It names the agent it was saved for (`agent_definition_id`) with the member's address: an
-  update can put another agent there, or remove the member (autobyteus-87). In an open Team that agent has then left,
-  and the switch is removed. In an ended one it has yet to join, since a Team follows its definition only when it is
-  restored: the switch is kept (`joins`), the conversation counts as switched, and a reopen or a Continue applies it
-  after the restore, before the agent gets any work. An agent's conversation has one agent for good.
-- **Applying** is `applyWaitingSwitches(applicationId, bindingId)` of the continuation service, one operation of the
-  binding's queue, at most four bindings at once. A live quiet agent switches in place; a stopped one gets the launch
-  committed and starts on it with its next message; a team member is switched through the Team's own gate. An agent
-  that works keeps its waiting switch, and nothing of it is stopped. A switch that fails leaves the conversation on the
-  launch it had, keeps the waiting switch, and is named with its reason.
-- **A command in the background is work too**, as far as the runtime can say so. A runtime that reports its background
-  tasks itself (Claude, Antigravity, AutoByteus) keeps its agent busy while one runs. Codex tells of none, so before a
-  waiting switch the live run is asked (`conversationRuns.backgroundWorkOf`, from
-  `AgentRun.inspectBackgroundTasks()`): a running command keeps the switch waiting. No answer (`unknown`) keeps it
-  waiting too, until it has lasted a minute. A runtime that can't be asked holds nothing up.
-- **A waiting switch is applied** by the same operation, at whichever of these comes first:
-  - an agent of the run comes to rest (`AGENT_AT_REST`, see [Run failure and recovery](#run-failure-and-recovery)). The
-    observer service tells the continuation service (`onAgentAtRest`) after what the run reported before it, a failure
-    included, is stored;
-  - the conversation's next input: `sendRunInput` applies it in its own turn of the queue, then posts. The input is
-    taken either way, on the old model when the switch did not work;
-  - a reopen or a Continue: applied first, so a conversation whose old runtime is gone can still be opened;
-  - the start of AutoByteus, once the application's bindings are observed again, and its return after a replacement
-    or a reload, once its open conversations were taken up again (so no switch starts a run between the two passes).
-    Neither waits for them.
-
-- **A wait that nothing would end is tried again** 2 s after an attempt (`ApplicationWaitingSwitchFollowUp`, one timer a
-  binding): while a conversation waits for its own command in the background, whether or not another member works; and
-  while a quiet check said no although the binding does no work. A member that waits for its own turn while the binding
-  works needs no timer: its rest comes. A refused switch is not repeated; the conversation's next input tries it.
-
-  At shutdown the continuation service stops following the observer before anything is quiesced.
+  a team, each member separately. One is reached when the effective runtime, model or model settings of its agent or
+  member differ before and after the change; a folder change alone reaches none. A saved override that could not be read
+  before counts as every one differing; a change that leaves no usable launch switches nothing.
+- **When, and to what:** once, at the Save, at most four bindings at once, each in one operation of its binding's queue
+  (`switchToSaved` of the continuation service). It reads there what Configure gives that agent or member then, so with
+  a second Save, or a pick, during the first the last choice counts everywhere. A conversation already on it is not
+  stopped. A member is the one at the entry's address, if it still is the entry's agent: after an update of the
+  application it may not be, and a member that joins later starts by the rule for members that join.
+- **An agent that works** is stopped (its turn interrupted, for at most 10 seconds, then its runtime released; Codex's
+  release may take 10 seconds more), switched, and told to go on by the platform notice *agent runtime or model change*
+  (`runtime-change-notice.ts`, sender `system.runtime_change`), which says that its previous turn did not finish, when
+  it was in one, and that its background tasks were stopped. Its pages are told before the notice, so they show the new
+  launch while the continued turn runs. Another runtime's agent gets the hand-over in front of it. It *works* when its
+  status is `initializing` or `running`, or a background task of it runs; Codex reports none, so it is asked for one
+  second (`conversationRuns.workOf`), and no answer counts as none. A single agent's steps are one turn of its run's
+  lane (`switch-bound-run-as-owner.ts`); a member's are one gated Team save (`updateSelections` with `mayStop: "all"`),
+  which stops this member only.
+- **A single agent whose run the switch leaves down** (its new runtime did not start, or nothing was saved and the one
+  it had did not start again) has its binding ended in the same operation, also a FAILED one: observer detached,
+  TERMINATED with reason `runtime_terminated`, then its pages told. Nobody else ends a failed binding, and a chat brings
+  back only an ended conversation. The next message or Continue reopens it and shows why it cannot start. A team's
+  binding is not ended, its Team lives on; neither is one whose run could not be stopped, or was down before a switch
+  that was refused.
 - **The answer** of `PUT` and `DELETE` is the configuration view plus `conversationSwitches`
-  (`ApplicationConversationSwitches` of `@autobyteus/agent-presentation-contracts`): conversations `switched`,
-  `waiting`, and `notSwitched` counted by reason.
+  (`ApplicationConversationSwitches` of `@autobyteus/agent-presentation-contracts`): conversations `switched`, and,
+  counted by reason, `notStarted` (saved for them, but the new runtime did not start) and `notSwitched`.
 - **A pick in a chat** that switched its conversation is saved as the choice of that agent or member, with everything
   else of the saved override kept, and reaches the application's other conversations like a Save. Unlike Configure's
   Save, this save does not check whether the models can be used now: the switch has just accepted the picked one, and
@@ -477,9 +467,6 @@ share, for a single agent (`agent-run-lifecycle-observer.ts`) and for a root tea
   A `diagnostic` `ERROR` is one the runtime mends and is no failure.
 - A single agent's failure is its `error` status, after it worked or after it left an earlier `error` status with a
   reported error.
-- `AGENT_AT_REST` (autobyteus-98) tells that one agent of the run, a member of a team for itself, stopped working: its
-  status is not `running` and no background task of it runs. Once on that change, after a `FAILED` of the same status.
-  It changes nothing of the binding; it is when a waiting switch is applied.
 
 ### Lifecycle dispatch
 

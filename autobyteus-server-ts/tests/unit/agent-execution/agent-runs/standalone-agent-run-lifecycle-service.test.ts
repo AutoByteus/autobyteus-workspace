@@ -1214,7 +1214,7 @@ describe("a run on an outdated account (autobyteus-498)", () => {
     });
     const terminateAgentRun = vi.fn(async () => { live = null; return true; });
     const recordRunTerminated = vi.fn();
-    Object.assign(current.agentRunManager, { getActiveRun: () => live, stopForAccountChange, terminateAgentRun });
+    Object.assign(current.agentRunManager, { getActiveRun: () => live, interruptAndRelease: stopForAccountChange, terminateAgentRun });
     Object.assign(current.historyCatalogService, { recordRunTerminated });
     return { ...current, owner: runServiceFor(current), prepare, stopForAccountChange, terminateAgentRun, recordRunTerminated, helper, live: () => live };
   };

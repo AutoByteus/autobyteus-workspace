@@ -49,8 +49,6 @@ const buildBinding = (): ApplicationAgentBindingRecord => ({
   lastErrorMessage: null,
 });
 
-const noWaitingSwitches = () => ({ applyAllWaitingSwitches: vi.fn(async (_applicationId: string) => undefined) });
-
 describe("ApplicationOrchestrationRecoveryService", () => {
   let tempRoot: string;
   let storageLifecycleService: ApplicationStorageLifecycleService;
@@ -115,7 +113,6 @@ describe("ApplicationOrchestrationRecoveryService", () => {
     });
 
     const recoveryService = new ApplicationOrchestrationRecoveryService({
-      continuation: noWaitingSwitches(),
       applicationBundleService: {
         getCatalogSnapshot: async () => ({
           applications: [{ id: applicationId }],
@@ -126,6 +123,7 @@ describe("ApplicationOrchestrationRecoveryService", () => {
       bindingStore,
       lookupStore,
       runObserverService: runObserverService as never,
+      ingressService: ingressService as never,
       terminalTransitionService,
     });
 
@@ -169,10 +167,7 @@ describe("ApplicationOrchestrationRecoveryService", () => {
 
     const runObserverService = { attachBinding: vi.fn(async () => true) };
     const ingressService = { appendBindingLifecycleEvent: vi.fn() };
-    // Never settles: recovery does not wait for a switch, which starts a runtime.
-    const continuation = { applyAllWaitingSwitches: vi.fn(() => new Promise<undefined>(() => undefined)) };
     const recoveryService = new ApplicationOrchestrationRecoveryService({
-      continuation,
       applicationBundleService: {
         getCatalogSnapshot: async () => ({ applications: [{ id: applicationId }], diagnostics: [] }),
       } as never,
@@ -180,6 +175,7 @@ describe("ApplicationOrchestrationRecoveryService", () => {
       bindingStore,
       lookupStore,
       runObserverService: runObserverService as never,
+      ingressService: ingressService as never,
       terminalTransitionService: new ApplicationRunBindingTerminalTransitionService({
         bindingStore,
         ingressService: ingressService as never,
@@ -187,16 +183,8 @@ describe("ApplicationOrchestrationRecoveryService", () => {
       }),
     });
 
-    // For a replaced application the reentry service starts the switches, after its own pass over the open conversations.
     await recoveryService.resumeApplication(applicationId);
-    expect(continuation.applyAllWaitingSwitches).not.toHaveBeenCalled();
-    runObserverService.attachBinding.mockClear();
 
-    await recoveryService.resumeBindings();
-
-    expect(continuation.applyAllWaitingSwitches).toHaveBeenCalledWith(applicationId);
-    expect(continuation.applyAllWaitingSwitches.mock.invocationCallOrder[0])
-      .toBeGreaterThan(runObserverService.attachBinding.mock.invocationCallOrder[0]!);
     expect(lookupStore.getLookupByRunId("ended-agent-run")).toEqual({
       runId: "ended-agent-run",
       applicationId,
@@ -223,7 +211,6 @@ describe("ApplicationOrchestrationRecoveryService", () => {
     });
 
     const recoveryService = new ApplicationOrchestrationRecoveryService({
-      continuation: noWaitingSwitches(),
       applicationBundleService: {
         getCatalogSnapshot: async () => ({
           applications: [{ id: applicationId }],
@@ -234,6 +221,7 @@ describe("ApplicationOrchestrationRecoveryService", () => {
       bindingStore,
       lookupStore,
       runObserverService: runObserverService as never,
+      ingressService: ingressService as never,
       terminalTransitionService,
     });
 
@@ -273,7 +261,6 @@ describe("ApplicationOrchestrationRecoveryService", () => {
     });
 
     const recoveryService = new ApplicationOrchestrationRecoveryService({
-      continuation: noWaitingSwitches(),
       applicationBundleService: {
         getCatalogSnapshot: async () => ({
           applications: [{ id: applicationId }],
@@ -284,6 +271,7 @@ describe("ApplicationOrchestrationRecoveryService", () => {
       bindingStore,
       lookupStore,
       runObserverService: runObserverService as never,
+      ingressService: ingressService as never,
       terminalTransitionService,
     });
 

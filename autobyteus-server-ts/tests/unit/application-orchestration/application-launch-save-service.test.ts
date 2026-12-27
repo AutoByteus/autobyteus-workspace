@@ -1,8 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
-import type { ConversationSwitch } from "../../../src/application-orchestration/domain/conversation-switch.js";
 import { ApplicationLaunchSaveService } from "../../../src/application-orchestration/services/application-launch-save-service.js";
-import type { WaitingSwitchOutcome } from "../../../src/application-orchestration/services/application-waiting-switches.js";
-import type { ApplicationLaunchChange } from "../../../src/application-platform/launch-configuration/application-launch-configuration-service.js";
+import type { SavedLaunchNow, SavedLaunchOutcome } from "../../../src/application-orchestration/services/application-saved-launch-switches.js";
 
 const agentRef = { source: "bundle", kind: "AGENT", localId: "writer" } as const;
 const teamRef = { source: "bundle", kind: "AGENT_TEAM", localId: "desk" } as const;
@@ -26,29 +24,28 @@ const slotView = (executionResourceRef: unknown, effective: unknown, saved: unkn
   savedOverride: saved ? { launchOverride: saved } : null,
 });
 
+const SWITCHED: SavedLaunchOutcome = { kind: "switched", notStarted: null };
+
 const setup = (input: {
   bindings?: unknown[];
   slotRef?: unknown;
   before?: unknown;
   after?: unknown;
   slots?: unknown[];
-  outcomes?: Record<string, WaitingSwitchOutcome[]>;
+  outcomes?: Record<string, SavedLaunchOutcome[]>;
 } = {}) => {
-  const written: ConversationSwitch[][] = [];
-  const write = (switchesOf: (change: ApplicationLaunchChange) => readonly ConversationSwitch[]) => {
-    const switches = switchesOf({
-      slot: { slotKey: "writer", defaultExecutionResourceRef: input.slotRef ?? agentRef },
-      before: input.before === undefined ? launch(leaf("model-a")) : input.before,
-      after: input.after ?? launch(leaf("model-b")),
-    } as never);
-    written.push([...switches]);
-    return { view: { marker: "view" }, reachedBindingIds: [...new Set(switches.map((item) => item.bindingId))] };
-  };
+  const after = input.after === undefined ? launch(leaf("model-b")) : input.after;
+  const saved = async () => ({
+    view: { marker: "view" },
+    slot: { slotKey: "writer", defaultExecutionResourceRef: input.slotRef ?? agentRef },
+    before: input.before === undefined ? launch(leaf("model-a")) : input.before,
+    after,
+  });
   const configurationService = {
     getApplicationLaunchConfigurationView: vi.fn(async () => ({ slots: input.slots ?? [] })),
-    upsertOverride: vi.fn(async (_app: string, _slot: string, _change: unknown, _modelCheck: unknown,
-      switchesOf: Parameters<typeof write>[0]) => write(switchesOf)),
-    removeOverride: vi.fn(async (_app: string, _slot: string, switchesOf: Parameters<typeof write>[0]) => write(switchesOf)),
+    getEffectiveLaunch: vi.fn(async (_app: string, _slot: string): Promise<unknown> => after),
+    upsertOverride: vi.fn(async (_app: string, _slot: string, _change: unknown, _modelCheck: unknown) => saved()),
+    removeOverride: vi.fn(async (_app: string, _slot: string) => saved()),
   };
   const bindings = (input.bindings ?? [agentBinding("b1")]) as Array<{ bindingId: string }>;
   const bindingStore = {
@@ -56,36 +53,50 @@ const setup = (input: {
     getBinding: vi.fn(async (_app: string, bindingId: string) => bindings.find((binding) => binding.bindingId === bindingId) ?? null),
   };
   const continuation = {
-    applyWaitingSwitches: vi.fn(async (_app: string, bindingId: string): Promise<WaitingSwitchOutcome[]> =>
-      input.outcomes?.[bindingId] ?? [{ kind: "switched" }]),
+    switchToSaved: vi.fn(async (
+      _app: string, bindingId: string, _members: readonly (string | null)[], _launchNow: SavedLaunchNow,
+    ): Promise<SavedLaunchOutcome[]> => input.outcomes?.[bindingId] ?? [SWITCHED]),
   };
   const service = new ApplicationLaunchSaveService({
     configurationService: configurationService as never, bindingStore: bindingStore as never, continuation,
   });
-  return { service, configurationService, bindingStore, continuation, written };
+  /** Each conversation a change reached, with the addresses it is switched at. */
+  const reached = () => continuation.switchToSaved.mock.calls.map(([, bindingId, members]) => [bindingId, members]);
+  return { service, configurationService, bindingStore, continuation, reached };
 };
 
-const conversations = (switches: readonly ConversationSwitch[] | undefined) =>
-  (switches ?? []).map((item) => `${item.bindingId}${item.memberAddress}:${item.llmModelIdentifier}`);
-
 describe("ApplicationLaunchSaveService: Save and Reset (autobyteus-98)", () => {
-  it("writes a switch for every conversation of that agent, the ones at rest included, and switches them", async () => {
-    const { service, written, continuation, configurationService } = setup({ bindings: [
+  it("switches every conversation of that agent, the ones at rest included, and counts them", async () => {
+    const { service, reached, configurationService } = setup({ bindings: [
       agentBinding("b1"), agentBinding("b2", "TERMINATED"), agentBinding("b3", "FAILED"),
       agentBinding("b4", "ORPHANED"), agentBinding("other", "ATTACHED", { source: "bundle", kind: "AGENT", localId: "another" }),
     ] });
 
     const answer = await service.save("app", "writer", { launchOverride: null });
 
-    expect(conversations(written[0])).toEqual(["b1:model-b", "b2:model-b", "b3:model-b"]);
-    expect(continuation.applyWaitingSwitches.mock.calls.map(([, bindingId]) => bindingId)).toEqual(["b1", "b2", "b3"]);
-    expect(answer).toEqual({ marker: "view", conversationSwitches: { switched: 3, waiting: 0, notSwitched: [] } });
+    expect(reached()).toEqual([["b1", [null]], ["b2", [null]], ["b3", [null]]]);
+    expect(answer).toEqual({ marker: "view", conversationSwitches: { switched: 3, notStarted: [], notSwitched: [] } });
     // Configure's own Save keeps its check of the models.
     expect(configurationService.upsertOverride.mock.calls[0]![3]).toEqual({ requireUsableModels: true });
   });
 
+  it("gives each conversation the launch Configure gives its agent when its turn comes, or none", async () => {
+    const { service, continuation, configurationService } = setup();
+    await service.save("app", "writer", { launchOverride: null });
+    const launchNow = continuation.switchToSaved.mock.calls[0]![3];
+
+    // A later Save or pick counts.
+    configurationService.getEffectiveLaunch.mockResolvedValueOnce(launch(leaf("model-c", null, { effort: "low" })));
+    await expect(launchNow(null)).resolves.toEqual({
+      agentDefinitionId: "def-writer", runtimeKind: "autobyteus", llmModelIdentifier: "model-c", llmConfig: { effort: "low" } });
+    expect(configurationService.getEffectiveLaunch).toHaveBeenCalledWith("app", "writer");
+    configurationService.getEffectiveLaunch.mockResolvedValueOnce(null);
+    await expect(launchNow(null)).resolves.toBeNull();
+    await expect(launchNow("/nobody")).resolves.toBeNull();
+  });
+
   it("switches only the Team members whose runtime, model or settings changed", async () => {
-    const { service, written } = setup({
+    const { service, reached } = setup({
       bindings: [teamBinding("t1")], slotRef: teamRef,
       before: launch(leaf("model-a", "/writer", null), leaf("model-a", "/reader")),
       after: launch(leaf("model-a", "/writer", { effort: "high" }), leaf("model-a", "/reader", {})),
@@ -94,91 +105,87 @@ describe("ApplicationLaunchSaveService: Save and Reset (autobyteus-98)", () => {
     await service.save("app", "desk", { launchOverride: null });
 
     // No settings and empty settings are the same: the reader is not switched.
-    expect(conversations(written[0])).toEqual(["t1/writer:model-a"]);
-    expect(written[0]![0]).toMatchObject({ llmConfig: { effort: "high" } });
+    expect(reached()).toEqual([["t1", ["/writer"]]]);
   });
 
-  it("writes a switch for each changed leaf of the entry, whatever members a binding has now, naming the leaf's agent", async () => {
+  it("names every changed leaf of the entry, whatever members a binding has now", async () => {
     const leaves = (model: string) => launch(leaf(model, "/writer"), leaf(model, "/added"));
-    const { service, written } = setup({
+    const { service, reached } = setup({
       bindings: [teamBinding("t1")], slotRef: teamRef, before: leaves("model-a"), after: leaves("model-b"),
     });
 
     await service.save("app", "desk", { launchOverride: null });
 
     // The binding has a writer and a reader; the entry has a writer and a member the update added.
-    expect(written[0]!.map((item) => [item.memberAddress, item.agentDefinitionId]))
-      .toEqual([["/writer", "def-/writer"], ["/added", "def-/added"]]);
+    expect(reached()).toEqual([["t1", ["/writer", "/added"]]]);
   });
 
-  it("names the agent of an agent's binding too", async () => {
-    const { service, written } = setup();
-
-    await service.save("app", "writer", { launchOverride: null });
-
-    expect(written[0]).toMatchObject([{ bindingId: "b1", memberAddress: "", agentDefinitionId: "def-writer" }]);
-  });
-
-  it("writes nothing when the launch stays as it was (only the folder changed)", async () => {
-    const { service, written, continuation } = setup({ after: launch(leaf("model-a")) });
+  it.each([
+    ["the launch stays as it was (only the folder changed)", { after: launch(leaf("model-a")) }],
+    ["there is no launch that could be used after it", { after: null }],
+  ])("reaches nothing when %s", async (_case, input) => {
+    const { service, continuation, bindingStore } = setup(input);
 
     const answer = await service.save("app", "writer", { launchOverride: null });
 
-    expect(written[0]).toEqual([]);
-    expect(continuation.applyWaitingSwitches).not.toHaveBeenCalled();
-    expect(answer.conversationSwitches).toEqual({ switched: 0, waiting: 0, notSwitched: [] });
+    expect(continuation.switchToSaved).not.toHaveBeenCalled();
+    expect(bindingStore.listBindings).not.toHaveBeenCalled();
+    expect(answer.conversationSwitches).toEqual({ switched: 0, notStarted: [], notSwitched: [] });
   });
 
   it("takes every conversation when the launch before can't be read", async () => {
-    const { service, written } = setup({ before: null, after: launch(leaf("model-a")) });
+    const { service, reached } = setup({ before: null, after: launch(leaf("model-a")) });
 
     await service.save("app", "writer", { launchOverride: null });
 
-    expect(conversations(written[0])).toEqual(["b1:model-a"]);
+    expect(reached()).toEqual([["b1", [null]]]);
   });
 
   it("removes the override for Reset and switches the same way", async () => {
-    const { service, configurationService, written } = setup();
+    const { service, configurationService, reached } = setup();
 
     await service.save("app", "writer", null);
 
-    expect(configurationService.removeOverride).toHaveBeenCalledWith("app", "writer", expect.any(Function));
+    expect(configurationService.removeOverride).toHaveBeenCalledWith("app", "writer");
     expect(configurationService.upsertOverride).not.toHaveBeenCalled();
-    expect(conversations(written[0])).toEqual(["b1:model-b"]);
+    expect(reached()).toEqual([["b1", [null]]]);
   });
 
-  it("counts each conversation once: not switched before waiting before switched, unchanged not at all, by reason", async () => {
-    const refused = (reason: string): WaitingSwitchOutcome => ({ kind: "refused", reason });
+  it("counts each conversation once: not switched, then not started, then switched, unchanged not at all, by reason", async () => {
+    const refused = (reason: string): SavedLaunchOutcome => ({ kind: "refused", reason });
+    const down: SavedLaunchOutcome = { kind: "switched", notStarted: "claude is not installed" };
+    const already: SavedLaunchOutcome = { kind: "already" };
     const { service } = setup({
       bindings: ["b1", "b2", "b3", "b4", "b5", "b6", "b7", "b8"].map((bindingId) => agentBinding(bindingId)),
       outcomes: {
-        b1: [{ kind: "switched" }, { kind: "already" }],
-        b2: [{ kind: "switched" }, { kind: "waiting", on: "not_quiet" }],
-        b3: [{ kind: "waiting", on: "background_work" }, refused("can't run now")],
-        b4: [refused("can't run now")],
-        b5: [refused("not signed in")],
-        b6: [{ kind: "already" }],
-        // An agent that joins an ended conversation with its restore counts as switched, as a stopped one does.
-        b7: [{ kind: "joins" }, { kind: "already" }],
-        b8: [{ kind: "joins" }, { kind: "waiting", on: "not_quiet" }],
+        b1: [SWITCHED, already],
+        b2: [down, refused("can't run now")],
+        b3: [refused("can't run now")],
+        b4: [refused("not signed in")],
+        b5: [already],
+        b6: [down, SWITCHED],
+        b7: [down],
+        b8: [],
       },
     });
 
     const { conversationSwitches } = await service.save("app", "writer", { launchOverride: null });
 
     expect(conversationSwitches).toEqual({
-      switched: 2, waiting: 2, notSwitched: [{ count: 2, reason: "can't run now" }, { count: 1, reason: "not signed in" }],
+      switched: 1,
+      notStarted: [{ count: 2, reason: "claude is not installed" }],
+      notSwitched: [{ count: 2, reason: "can't run now" }, { count: 1, reason: "not signed in" }],
     });
   });
 
   it("does not fail the Save when a switch fails", async () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
     const { service, continuation } = setup({ bindings: [agentBinding("b1"), agentBinding("b2")] });
-    continuation.applyWaitingSwitches.mockRejectedValueOnce(new Error("the queue is closed"));
+    continuation.switchToSaved.mockRejectedValueOnce(new Error("the queue is closed"));
 
     const { conversationSwitches } = await service.save("app", "writer", { launchOverride: null });
 
-    expect(conversationSwitches).toEqual({ switched: 1, waiting: 0, notSwitched: [{ count: 1, reason: "the queue is closed" }] });
+    expect(conversationSwitches).toEqual({ switched: 1, notStarted: [], notSwitched: [{ count: 1, reason: "the queue is closed" }] });
     warn.mockRestore();
   });
 
@@ -186,11 +193,11 @@ describe("ApplicationLaunchSaveService: Save and Reset (autobyteus-98)", () => {
     const { service, continuation } = setup({ bindings: Array.from({ length: 7 }, (_, index) => agentBinding(`b${index}`)) });
     let running = 0;
     let most = 0;
-    continuation.applyWaitingSwitches.mockImplementation(async () => {
+    continuation.switchToSaved.mockImplementation(async () => {
       most = Math.max(most, running += 1);
       await new Promise((resolve) => setImmediate(resolve));
       running -= 1;
-      return [{ kind: "switched" }];
+      return [SWITCHED];
     });
 
     const { conversationSwitches } = await service.save("app", "writer", { launchOverride: null });
@@ -204,9 +211,9 @@ describe("ApplicationLaunchSaveService: a model picked in a chat (autobyteus-98)
   const pick = { runtimeKind: "autobyteus", llmModelIdentifier: "model-b", llmConfig: null };
   const picked = { bindingId: "b1", memberAddress: null };
 
-  it("saves the pick for the agent, keeps the rest of its choice, and switches the other conversations only", async () => {
+  it("saves the pick for the agent, keeps the rest of its choice, and reaches its conversations, the picked one too", async () => {
     const saved = { kind: "AGENT", llmModelIdentifier: "model-a", workspaceRootPath: "/kept" };
-    const { service, configurationService, written, continuation } = setup({
+    const { service, configurationService, reached } = setup({
       bindings: [agentBinding("b1"), agentBinding("b2")],
       slots: [slotView(agentRef, launch(leaf("model-a")), saved)],
     });
@@ -214,11 +221,11 @@ describe("ApplicationLaunchSaveService: a model picked in a chat (autobyteus-98)
     await service.savePick("app", picked, pick);
 
     // A pick's save asks nothing of the models.
-    expect(configurationService.upsertOverride.mock.calls[0]!.slice(0, 4)).toEqual(["app", "writer", {
+    expect(configurationService.upsertOverride.mock.calls[0]).toEqual(["app", "writer", {
       launchOverride: { kind: "AGENT", workspaceRootPath: "/kept", runtimeKind: "autobyteus", llmModelIdentifier: "model-b", llmConfig: null },
     }, { requireUsableModels: false }]);
-    expect(conversations(written[0])).toEqual(["b2:model-b"]);
-    await vi.waitFor(() => expect(continuation.applyWaitingSwitches).toHaveBeenCalledWith("app", "b2"));
+    // The picked one is on the pick already, unless an earlier Save reached it meanwhile.
+    await vi.waitFor(() => expect(reached()).toEqual([["b1", [null]], ["b2", [null]]]));
   });
 
   it("saves a Team member's pick for that member only", async () => {
@@ -226,7 +233,7 @@ describe("ApplicationLaunchSaveService: a model picked in a chat (autobyteus-98)
       { memberAddress: "/writer", displayName: "writer", agentDefinitionId: "def-/writer", llmModelIdentifier: "model-a" },
       { memberAddress: "/reader", displayName: "reader", agentDefinitionId: "def-/reader", llmModelIdentifier: "model-c" },
     ] };
-    const { service, configurationService, written } = setup({
+    const { service, configurationService, reached } = setup({
       bindings: [teamBinding("t1"), teamBinding("t2")], slotRef: teamRef,
       before: launch(leaf("model-a", "/writer"), leaf("model-c", "/reader")),
       after: launch(leaf("model-b", "/writer"), leaf("model-c", "/reader")),
@@ -242,19 +249,17 @@ describe("ApplicationLaunchSaveService: a model picked in a chat (autobyteus-98)
           runtimeKind: "autobyteus", llmModelIdentifier: "model-b", llmConfig: null },
       ],
     } });
-    expect(conversations(written[0])).toEqual(["t2/writer:model-b"]);
+    await vi.waitFor(() => expect(reached()).toEqual([["t1", ["/writer"]], ["t2", ["/writer"]]]));
   });
 
-  it("resolves when the Save is stored, not when the other conversations have switched", async () => {
-    const { service, continuation } = setup({
-      bindings: [agentBinding("b1"), agentBinding("b2")], slots: [slotView(agentRef, launch(leaf("model-a")))],
-    });
+  it("resolves when the Save is stored, not when the conversations have switched", async () => {
+    const { service, continuation } = setup({ slots: [slotView(agentRef, launch(leaf("model-a")))] });
     let release!: () => void;
-    continuation.applyWaitingSwitches.mockImplementationOnce(() => new Promise((resolve) => { release = () => resolve([]); }));
+    continuation.switchToSaved.mockImplementationOnce(() => new Promise((resolve) => { release = () => resolve([]); }));
 
     await service.savePick("app", picked, pick);
 
-    expect(continuation.applyWaitingSwitches).toHaveBeenCalledTimes(1);
+    await vi.waitFor(() => expect(continuation.switchToSaved).toHaveBeenCalledTimes(1));
     release();
   });
 

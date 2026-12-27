@@ -15,8 +15,7 @@ import {
 import {
   ApplicationCurrentModelSelectionPolicy,
 } from "../../../src/application-platform/launch-configuration/application-current-model-selection-policy.js";
-import type { ApplicationLaunchChange } from "../../../src/application-platform/launch-configuration/application-launch-configuration-service.js";
-import type { ConversationSwitch } from "../../../src/application-orchestration/domain/conversation-switch.js";
+import type { ApplicationLaunchSaved } from "../../../src/application-platform/launch-configuration/application-launch-configuration-service.js";
 import type {
   ApplicationLaunchOverrideWrite,
   StoredApplicationLaunchOverride,
@@ -265,7 +264,7 @@ describe("ApplicationLaunchConfigurationService (the application's own agent or 
       slotKey: slot.slotKey,
       launchOverride: expect.objectContaining({ kind: "AGENT_TEAM" }),
       updatedAt: expect.any(String),
-    }, []);
+    });
     const firstRow = firstView.slots[0]!;
     expect(firstRow.savedOverride).toEqual({
       slotKey: slot.slotKey,
@@ -390,7 +389,7 @@ describe("ApplicationLaunchConfigurationService (the application's own agent or 
     expect(row.savedOverride?.launchOverride).toEqual(expect.objectContaining({ kind: "AGENT_TEAM" }));
 
     const { view: reset } = await harness.service.removeOverride(applicationId, slot.slotKey);
-    expect(harness.removeOverride).toHaveBeenCalledWith(applicationId, slot.slotKey, []);
+    expect(harness.removeOverride).toHaveBeenCalledWith(applicationId, slot.slotKey);
     expect(reset.readiness).toEqual({ status: "RUNNABLE", issues: [] });
     expect(reset.slots[0]).toEqual(expect.objectContaining({
       savedOverride: null,
@@ -498,56 +497,44 @@ describe("ApplicationLaunchConfigurationService (the application's own agent or 
     expect(broken.upsertOverride).not.toHaveBeenCalled();
   });
 
-  describe("the waiting switches of a Save or Reset (autobyteus-98)", () => {
+  describe("the launches a Save or Reset answers for the conversations already there (autobyteus-98)", () => {
     const writerOn = (llmModelIdentifier: string) => ({ launchOverride: {
       kind: "AGENT_TEAM" as const, defaults: null, memberProfiles: [{ ...identity(DEFAULT_LEAVES[1]!), llmModelIdentifier }],
     } });
-    const row: ConversationSwitch = {
-      bindingId: "b1", memberAddress: "/writer", agentDefinitionId: "def-writer", savedAt: "2026-12-26T10:00:00.000Z",
-      runtimeKind: "codex_app_server", llmModelIdentifier: "gpt-b", llmConfig: null,
-    };
-    const modelsOf = (change: ApplicationLaunchChange) => ({
-      before: change.before?.leaves.map((leaf) => leaf.llmModelIdentifier) ?? null,
-      after: change.after.leaves.map((leaf) => leaf.llmModelIdentifier),
-    });
+    const modelsOf = (launch: ApplicationLaunchSaved["after"]) => launch?.leaves.map((leaf) => leaf.llmModelIdentifier) ?? null;
 
-    it("hands the launch before and after to the caller, writes what it returns with the override and names the reached bindings", async () => {
+    it("answers the entry's launch before and after, and what Configure gives now", async () => {
       const harness = createHarness();
-      const switchesOf = vi.fn((_change: ApplicationLaunchChange) => [row, { ...row, memberAddress: "/researcher" }]);
 
-      const saved = await harness.service.upsertOverride(applicationId, slot.slotKey, writerOn("gpt-b"), CONFIGURE, switchesOf);
+      const saved = await harness.service.upsertOverride(applicationId, slot.slotKey, writerOn("gpt-b"), CONFIGURE);
 
-      expect(switchesOf.mock.calls[0]![0].slot).toEqual(slot);
-      expect(modelsOf(switchesOf.mock.calls[0]![0])).toEqual({ before: ["gpt-5.6-luna", "gpt-5.6-luna"], after: ["gpt-5.6-luna", "gpt-b"] });
-      expect(harness.upsertOverride).toHaveBeenCalledWith(applicationId, expect.objectContaining({ slotKey: slot.slotKey }),
-        [row, { ...row, memberAddress: "/researcher" }]);
-      expect(saved.reachedBindingIds).toEqual(["b1"]);
+      expect(saved.slot).toEqual(slot);
+      expect(modelsOf(saved.before)).toEqual(["gpt-5.6-luna", "gpt-5.6-luna"]);
+      expect(modelsOf(saved.after)).toEqual(["gpt-5.6-luna", "gpt-b"]);
+      expect(modelsOf(await harness.service.getEffectiveLaunch(applicationId, slot.slotKey))).toEqual(["gpt-5.6-luna", "gpt-b"]);
 
-      const reset = await harness.service.removeOverride(applicationId, slot.slotKey, switchesOf);
+      const reset = await harness.service.removeOverride(applicationId, slot.slotKey);
 
-      expect(modelsOf(switchesOf.mock.calls[1]![0])).toEqual({ before: ["gpt-5.6-luna", "gpt-b"], after: ["gpt-5.6-luna", "gpt-5.6-luna"] });
-      expect(harness.removeOverride).toHaveBeenCalledWith(applicationId, slot.slotKey, [row, { ...row, memberAddress: "/researcher" }]);
-      expect(reset.reachedBindingIds).toEqual(["b1"]);
+      expect(modelsOf(reset.before)).toEqual(["gpt-5.6-luna", "gpt-b"]);
+      expect(modelsOf(reset.after)).toEqual(["gpt-5.6-luna", "gpt-5.6-luna"]);
     });
 
     it("says the launch before is unknown when the saved choice can't be read", async () => {
       const harness = createHarness({ initialStored: storedRow({ kind: "AGENT", llmModelIdentifier: "not-a-team-override" }) });
-      const switchesOf = vi.fn((_change: ApplicationLaunchChange) => []);
 
-      await harness.service.upsertOverride(applicationId, slot.slotKey, writerOn("gpt-b"), CONFIGURE, switchesOf);
+      const saved = await harness.service.upsertOverride(applicationId, slot.slotKey, writerOn("gpt-b"), CONFIGURE);
 
-      expect(switchesOf.mock.calls[0]![0].before).toBeNull();
+      expect(saved.before).toBeNull();
     });
 
-    it("asks nothing for a Reset while the package is invalid: there is no launch to switch to", async () => {
+    it("has no launch to switch to after a Reset while the package is invalid", async () => {
       const harness = createHarness({ resolve: () => { throw new Error("the package resource is gone"); } });
-      const switchesOf = vi.fn((_change: ApplicationLaunchChange) => [row]);
 
-      const reset = await harness.service.removeOverride(applicationId, slot.slotKey, switchesOf);
+      const reset = await harness.service.removeOverride(applicationId, slot.slotKey);
 
-      expect(switchesOf).not.toHaveBeenCalled();
-      expect(harness.removeOverride).toHaveBeenCalledWith(applicationId, slot.slotKey, []);
-      expect(reset.reachedBindingIds).toEqual([]);
+      expect([reset.before, reset.after]).toEqual([null, null]);
+      expect(harness.removeOverride).toHaveBeenCalledWith(applicationId, slot.slotKey);
+      await expect(harness.service.getEffectiveLaunch(applicationId, slot.slotKey)).resolves.toBeNull();
     });
   });
 });

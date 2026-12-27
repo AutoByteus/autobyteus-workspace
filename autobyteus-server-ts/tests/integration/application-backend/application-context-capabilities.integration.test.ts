@@ -606,7 +606,7 @@ describe("Application context capability integration", () => {
       // autobyteus-752 SR-004: the deleted binding's run created no computer.
       computers: { removeBindingComputers: async () => [] },
       queue: new ApplicationBindingOperationQueue(),
-      continuation: { beforeInput: async () => {} } as never,
+      continuation: {} as never,
       launchSaveService: {} as never,
     });
 

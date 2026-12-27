@@ -124,8 +124,7 @@ describe("A live Team run follows its definition (reproduction)", () => {
     runs.get("writer_2")!.setStatus("idle");
     await vi.waitFor(() => expect(root.getExecutionTreeSnapshot().rootTeam.formerMembers![0]).not.toHaveProperty("leaving"));
     await vi.waitFor(() => expect(told.at(-1)).toBe("MEMBERS lead_2 former /writer=writer_2"));
-    // It is at rest (autobyteus-98) before the Team has released it.
-    expect(told.slice(4)).toEqual(["WAITING", "AGENT_AT_REST", "MEMBERS lead_2 former /writer=writer_2"]);
+    expect(told.slice(4)).toEqual(["WAITING", "MEMBERS lead_2 former /writer=writer_2"]);
     stopObserving();
   });
 

@@ -20,17 +20,20 @@
  *   TM-01b a Team member: a pick taken back before the next message leaves no trace
  *   TM-02 an ended Team is restored for a member switch
  *   PH-01 a paired phone's application page reads the options, changes the model, reopens and continues (autobyteus-782)
- *   SV-01 a Save in Configure while the agent works waits, and switches it when its turn ends (autobyteus-98)
+ *   SV-01 a Save in Configure while the agent works stops it, switches it and tells it to go on (autobyteus-98)
  *   SV-02 a Save on a failed agent: it answers on the new model, the binding attached again, its open chat told
  *   SV-03 a Save on a Team with a failed member: the same for the member
- *   SV-04 a switch that still waits when AutoByteus restarts is applied when the bindings are resumed
  *   SV-05 two Saves before any message (A, B, C): C answers, with the hand-over
  *   SV-06 with the model server of a Team's shared default off, a member's pick is still saved, and the other
  *         conversation follows
  *   SV-07 a Save for one Team member switches only that member; a Save for the Team switches the other; a folder alone
- *         switches nothing; a working member finishes first while the other switches at once; Reset switches both back
- *   SV-08 a Team member's Codex command that still runs holds its switch while the other member works, until it ends
+ *         switches nothing; a working member is stopped, switched and told to go on; Reset switches both back
+ *   SV-08 a Save stops a member that only has a Codex command in the background, and one in a turn, and tells each
+ *         what happened
  *   SV-09 a conversation nobody has spoken in takes another model or runtime with no hand-over and no chat line
+ *   SV-10 a Save onto a runtime that does not start ends a failed conversation, which says why when reopened and
+ *         answers once a usable model is saved
+ *   SV-11 a Team member saved onto a runtime that does not start refuses a message with the reason
  *
  * Run (in autobyteus-server-ts, after `pnpm build`):
  *   env -i PATH="$PATH" HOME="$(cd "$(mktemp -d)" && pwd -P)" TMPDIR="$TMPDIR" USER="$USER" \
@@ -43,7 +46,7 @@ import os from "node:os";
 import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import WebSocket from "ws";
-import { encodeApplicationAgentTargetUrl } from "@autobyteus/application-sdk-contracts";
+import { APPLICATION_AGENT_COMMUNICATION_PROTOCOL, encodeApplicationAgentTargetUrl } from "@autobyteus/application-sdk-contracts";
 import {
   builtServerEntry,
   removeOwnedTestRuntime,
@@ -62,6 +65,9 @@ const MODEL_KEYS = ["switch-first", "switch-second"] as const;
 const RESET_AT = new Date(Math.ceil((Date.now() + 3 * 3_600_000) / 60_000) * 60_000).toISOString();
 const CONTINUE = "Continue the task where it was left off.";
 const HAND_OVER = /\[System: runtime hand-over\]/;
+const GO_ON = "You were stopped because your agent runtime or model was being changed";
+const TURN_CUT_OFF = "Your previous turn did not finish";
+const TASKS_STOPPED = "If you started any background tasks, they were stopped.";
 const CODEX = { runtimeKind: "codex_app_server", llmModelIdentifier: CODEX_MODEL };
 const MEMBER = "/probe";
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -155,7 +161,7 @@ describeIf("An app chat switches runtime and model and continues its failed turn
   };
   let codexState = "";
   let codexLog = "";
-  const setCodex = (mode: "ok" | "limit") => fs.writeFileSync(codexState, JSON.stringify({ mode }));
+  const setCodex = (mode: "ok" | "limit", more: Json = {}) => fs.writeFileSync(codexState, JSON.stringify({ mode, ...more }));
   const gql = async (query: string, variables: Json = {}) => {
     const reply = await fetch(`${server.serverUrl}/graphql`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ query, variables }) });
     const body = await reply.json() as Json;
@@ -230,7 +236,16 @@ describeIf("An app chat switches runtime and model and continues its failed turn
     socket.on("message", (data) => frames.push(JSON.parse(String(data)) as Json));
     socket.on("error", () => undefined);
     await waitUntil("the chat to be ready", () => frames, (all) => all.some((frame) => frame.type === "READY"), 30_000);
-    return { turnEnds: () => frames.filter((frame) => frame.type === "EVENT" && frame.event.event.type === "TURN_COMPLETED").length };
+    return {
+      turnEnds: () => frames.filter((frame) => frame.type === "EVENT" && frame.event.event.type === "TURN_COMPLETED").length,
+      /** Sends a message as the page does; answers the node's acceptance or refusal of it. */
+      send: async (text: string) => {
+        const requestId = `input-${randomBytes(6).toString("hex")}`;
+        socket.send(JSON.stringify({ protocol: APPLICATION_AGENT_COMMUNICATION_PROTOCOL, type: "INPUT", requestId, input: { text } }));
+        return (await waitUntil(`the answer to '${text}'`, () => frames.find((frame) => frame.requestId === requestId),
+          (found) => found !== undefined, 90_000))!;
+      },
+    };
   };
 
   beforeAll(async () => {
@@ -553,7 +568,7 @@ describeIf("An app chat switches runtime and model and continues its failed turn
     }, 300_000);
   });
 
-  describe("a Save in Configure reaches the conversations that could not switch at once (autobyteus-98)", () => {
+  describe("a Save in Configure reaches the conversations already there (autobyteus-98)", () => {
     const agentLaunch = (llmModelIdentifier: string) => ({ kind: "AGENT", ...to(llmModelIdentifier) });
     const teamLaunch = (llmModelIdentifier: string) => ({ kind: "AGENT_TEAM", defaults: to(llmModelIdentifier), memberProfiles: [] });
     const launchAgent = async (text: string) => await q("launchProbeAgentRun",
@@ -578,23 +593,28 @@ describeIf("An app chat switches runtime and model and continues its failed turn
       return { ...run, chat };
     };
 
-    it("SV-01: a Save while the agent works waits, and switches it when its turn ends", async () => {
+    /** The requests in which an agent that a Save stopped was told to go on. */
+    const toldToGoOn = () => model.requests.filter((entry) => entry.lastUser.includes(GO_ON));
+
+    it("SV-01: a Save while the agent works stops it, switches it and tells it to go on (AC-001, AC-002)", async () => {
       const { bindingId, agentRunId, chat } = await workingAgent("SV01");
+      const before = toldToGoOn().length;
 
       const saved = await configure("probeAgent", agentLaunch(second));
 
-      expect(saved.waiting).toBeGreaterThanOrEqual(1);
+      expect(saved.notStarted).toEqual([]);
       expect(saved.notSwitched).toEqual([]);
-      expect(storedLaunch(agentRunId).llmModelIdentifier).toBe(first);
-      await waitUntil("the switch at rest", () => storedLaunch(agentRunId).llmModelIdentifier, (id) => id === second, 60_000);
-      // The open chat is told twice: the slow turn's end, then that the conversation changed.
+      expect(saved.switched).toBeGreaterThanOrEqual(1);
+      expect(storedLaunch(agentRunId).llmModelIdentifier).toBe(second);
+      const goOn = (await waitUntil("the stopped agent to be told to go on", () => toldToGoOn()[before], (found) => found !== undefined, 60_000))!;
+      expect(second.startsWith(goOn.model)).toBe(true);
+      expect(goOn.all).toMatch(HAND_OVER);
+      expect(goOn.lastUser).toContain(TURN_CUT_OFF);
+      // The open chat is told: that the conversation changed, then the end of the turn that goes on.
       await waitUntil("the open chat to be told", () => chat.turnEnds(), (ends) => ends >= 2, 60_000);
       expect(await status(bindingId)).toBe("ATTACHED");
       expect((await read(bindingId, 2)).model).toMatchObject(autobyteus(second));
       expect(await modelChanges(bindingId)).toBe(1);
-      const next = await answer(bindingId, "SV01 after the switch");
-      expect(second.startsWith(next.model)).toBe(true);
-      expect(next.all).toMatch(HAND_OVER);
     }, 300_000);
 
     it("SV-02: a Save on a failed agent: it answers on the new model, its binding attached again and its open chat told", async () => {
@@ -642,22 +662,6 @@ describeIf("An app chat switches runtime and model and continues its failed turn
       expect((await read(bindingId, 2, MEMBER)).model).toMatchObject(autobyteus(first));
       expect(first.startsWith((await answer(bindingId, "SV03 after the Save")).model)).toBe(true);
     }, 300_000);
-
-    it("SV-04: a switch that still waits when AutoByteus restarts is applied when the bindings are resumed", async () => {
-      const { bindingId, agentRunId } = await workingAgent("SV04");
-      expect((await configure("probeAgent", agentLaunch(second))).waiting).toBeGreaterThanOrEqual(1);
-
-      // The stop ends the slow turn; nothing is switched while the platform stops.
-      await server.stop();
-      expect(storedLaunch(agentRunId).llmModelIdentifier).toBe(first);
-      server = await startServer();
-      await ensureReady();
-
-      await waitUntil("the waiting switch to be applied", () => storedLaunch(agentRunId).llmModelIdentifier, (id) => id === second, 180_000);
-      expect(await status(bindingId)).toBe("ATTACHED");
-      expect((await read(bindingId, 2)).model).toMatchObject(autobyteus(second));
-      expect(second.startsWith((await answer(bindingId, "SV04 after the restart")).model)).toBe(true);
-    }, 600_000);
 
     it("SV-05: two Saves before any message: only the last model answers, with the hand-over", async () => {
       setCodex("ok");
@@ -724,18 +728,22 @@ describeIf("An app chat switches runtime and model and continues its failed turn
 
       // Only the folder: nothing to switch.
       expect(await configure("probeTeam", { kind: "AGENT_TEAM", defaults: { ...to(second), workspaceRootPath: folder("other-ws") }, memberProfiles: [] }))
-        .toEqual({ switched: 0, waiting: 0, notSwitched: [] });
+        .toEqual({ switched: 0, notStarted: [], notSwitched: [] });
 
-      // One member works: it finishes first; the other switches at once.
+      // One member works: the Save stops it, switches it and tells it to go on; the other, at rest, just switches.
       await q("sayProbe", { bindingId, memberAddress: MEMBER, text: "SV07 SLOW lead" });
       await waitUntil("the lead to be working", async () => (await read(bindingId, 1, MEMBER)).working, (working) => working === true, 30_000);
+      const told = toldToGoOn().length;
       const busy = await configure("probeTeam", teamLaunch(first));
-      expect(busy.notSwitched).toEqual([]);
-      expect(busy.waiting).toBeGreaterThanOrEqual(1);
-      await waitUntil("the idle helper to have switched", () => modelOf(HELPER), (now) => now.llmModelIdentifier === first, 30_000);
-      expect(await modelOf(MEMBER)).toMatchObject(autobyteus(second));
-      await waitUntil("the lead to switch after its turn", () => modelOf(MEMBER), (now) => now.llmModelIdentifier === first, 60_000);
+      expect([busy.notStarted, busy.notSwitched]).toEqual([[], []]);
+      for (const member of [MEMBER, HELPER]) {
+        await waitUntil(`${member} to be on the first model`, () => modelOf(member), (now) => now.llmModelIdentifier === first, 30_000);
+      }
+      const goOn = (await waitUntil("the lead to be told to go on", () => toldToGoOn()[told], (found) => found !== undefined, 60_000))!;
+      expect(first.startsWith(goOn.model)).toBe(true);
+      expect(goOn.lastUser).toContain(TURN_CUT_OFF);
       await atRest(MEMBER);
+      expect(toldToGoOn()).toHaveLength(told + 1);
 
       // Reset to defaults: the application's own model, for both.
       expect((await configure("probeTeam", null)).notSwitched).toEqual([]);
@@ -749,7 +757,7 @@ describeIf("An app chat switches runtime and model and continues its failed turn
       expect(await status(bindingId)).toBe("ATTACHED");
     }, 600_000);
 
-    it("SV-08: a member's command still running in the background holds its switch, while the other works, until it ends (AC-003)", async () => {
+    it("SV-08: a Save stops a member with only a command in the background, and one in a turn, and tells each (AC-003)", async () => {
       setCodex("ok");
       const HELPER = "/helper";
       await configure("probeTeam", null);
@@ -760,25 +768,20 @@ describeIf("An app chat switches runtime and model and continues its failed turn
       await waitUntil("the lead to be at rest", () => working(MEMBER), (now) => now === false, 30_000);
       await q("sayProbe", { bindingId, memberAddress: HELPER, text: "SV08 helper HOLD_TURN:45000" });
       await waitUntil("the helper to be working", () => working(HELPER), (now) => now === true, 60_000);
+      const told = toldToGoOn().length;
 
       const saved = await configure("probeTeam", teamLaunch(second));
-      expect(saved.notSwitched).toEqual([]);
-      expect(saved.waiting).toBeGreaterThanOrEqual(1);
-      // Asked again and again meanwhile: the command runs, so the lead keeps its program.
-      await sleep(6_000);
-      expect(await runtimeOf(MEMBER)).toBe(CODEX.runtimeKind);
 
-      fs.writeFileSync(codexState, JSON.stringify({ mode: "ok", backgroundEnded: true }));
-      // Codex tells of no end: the next question finds it, long before the helper's turn ends.
-      await waitUntil("the lead to switch once its command ended", () => runtimeOf(MEMBER), (now) => now === "autobyteus", 15_000);
-      expect(await working(HELPER), "the helper still works").toBe(true);
-      await waitUntil("the helper to switch after its turn", () => runtimeOf(HELPER), (now) => now === "autobyteus", 90_000);
-
-      await q("sayProbe", { bindingId, memberAddress: MEMBER, text: "SV08 after the command" });
-      const request = await waitUntil("the lead's answer", () => model.requests.find((entry) => entry.lastUser.includes("SV08 after the command")),
-        (found) => found !== undefined, 60_000);
-      expect(second.startsWith(request!.model)).toBe(true);
-      expect(request!.all).toMatch(HAND_OVER);
+      expect([saved.notStarted, saved.notSwitched]).toEqual([[], []]);
+      const notices = await waitUntil("both members to be told to go on", () => toldToGoOn().slice(told), (all) => all.length === 2, 90_000);
+      for (const notice of notices) {
+        expect(second.startsWith(notice.model)).toBe(true);
+        expect(notice.all).toMatch(HAND_OVER);
+        expect(notice.lastUser).toContain(TASKS_STOPPED);
+      }
+      // Only the helper was in a turn; the lead had nothing but its command.
+      expect(notices.map((notice) => notice.lastUser.includes(TURN_CUT_OFF)).sort()).toEqual([false, true]);
+      expect([await runtimeOf(MEMBER), await runtimeOf(HELPER)]).toEqual(["autobyteus", "autobyteus"]);
     }, 600_000);
 
     it("SV-09: a conversation nobody has spoken in takes another model, or another runtime, as a new one does (AC-008, AC-016)", async () => {
@@ -803,6 +806,55 @@ describeIf("An app chat switches runtime and model and continues its failed turn
         (found) => found !== undefined, 60_000))!;
       expect(String(turn.text)).not.toMatch(HAND_OVER);
       expect(await notices(otherRuntime.bindingId)).toEqual([]);
+    }, 300_000);
+
+    it("SV-10: a Save onto a runtime that does not start ends the failed conversation, which says why and answers again (AC-023)", async () => {
+      setCodex("ok");
+      await configure("probeAgent", null);
+      const { bindingId, agentRunId } = await launchAgent("SV10 find leads");
+      await waitUntil("the first turn to run", () => codexTurns().some((turn) => String(turn.text).includes("SV10 find leads")), Boolean, 60_000);
+      await waitUntil("the first turn to end", async () => (await read(bindingId, 1)).working, (working) => working === false, 30_000);
+      setCodex("limit");
+      await q("sendProbeInput", { bindingId, text: "SV10 once more" });
+      await waitUntil("the turn to fail", () => status(bindingId), (value) => value === "FAILED");
+
+      setCodex("ok", { refuseThreads: true });
+      const saved = await configure("probeAgent", { kind: "AGENT", ...CODEX, llmConfig: { reasoning_effort: "high" } });
+
+      expect(saved.notSwitched).toEqual([]);
+      expect(saved.notStarted).toEqual([{ count: expect.any(Number), reason: expect.stringContaining("threads are refused") }]);
+      expect(storedLaunch(agentRunId).llmConfig).toEqual({ reasoning_effort: "high" });
+      expect(await status(bindingId)).toBe("TERMINATED");
+      expect((await read(bindingId, 1)).ended).toBe(true);
+      const reopen = async () => rest("POST", `${await pagePath()}/agent-conversations/${encodeURIComponent(bindingId)}/reopen`, {});
+      const refused = await reopen();
+      expect(refused.status, JSON.stringify(refused.body)).toBe(409);
+      expect(refused.body).toMatchObject({ code: "RUN_NOT_RESTORED", message: expect.stringContaining("threads are refused") });
+
+      expect((await configure("probeAgent", agentLaunch(first))).notStarted).toEqual([]);
+      expect((await reopen()).status).toBe(200);
+      expect(await status(bindingId)).toBe("ATTACHED");
+      expect(first.startsWith((await answer(bindingId, "SV10 on the saved model")).model)).toBe(true);
+    }, 300_000);
+
+    it("SV-11: a Team member saved onto a runtime that does not start refuses a message with the reason (AC-023)", async () => {
+      setCodex("ok");
+      await configure("probeTeam", teamLaunch(first));
+      const { bindingId } = await q("launchProbeRun", { launchRequestId: `sv98-member-${randomBytes(4).toString("hex")}`, text: "SV11 find leads" }) as { bindingId: string };
+      await waitUntil("the first turn to run", () => model.requests.some((entry) => entry.lastUser.includes("SV11 find leads")), Boolean, 60_000);
+      await waitUntil("the first turn to end", async () => (await read(bindingId, 1, MEMBER)).working, (working) => working === false, 30_000);
+      const chat = await openChat(bindingId, MEMBER);
+
+      setCodex("ok", { refuseThreads: true });
+      expect((await configure("probeTeam", { kind: "AGENT_TEAM", defaults: toCodex, memberProfiles: [] })).notSwitched).toEqual([]);
+      await expect(chat.send("SV11 after the Save")).resolves.toMatchObject(
+        { type: "INPUT_REJECTED", error: { code: "INPUT_REJECTED", message: expect.stringContaining("threads are refused") } });
+      // A Team is not ended when a member does not start.
+      expect(await status(bindingId)).not.toBe("TERMINATED");
+
+      setCodex("ok");
+      await expect(chat.send("SV11 once it can start")).resolves.toMatchObject({ type: "INPUT_ACCEPTED" });
+      await waitUntil("the member's answer on Codex", () => codexTurns().some((turn) => String(turn.text).includes("SV11 once it can start")), Boolean, 90_000);
     }, 300_000);
 
     it("SV-06: with the model server of the Team's shared default off, a member's pick is saved and followed (AC-012)", async () => {

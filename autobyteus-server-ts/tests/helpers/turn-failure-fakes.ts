@@ -9,7 +9,7 @@ import { FailedTurnContinuation } from "../../src/agent-collaboration/execution/
 import { RUNTIME_SWITCH_MARKER_TURN_ID } from "../../src/agent-execution/domain/runtime-switch.js";
 import { TurnFailureClaims } from "../../src/agent-execution/turn-failures/turn-failure-claims.js";
 import { AgentRunMemoryRecorder } from "../../src/agent-memory/services/agent-run-memory-recorder.js";
-import { ACCOUNT_CHANGE_NOTICE_SENDER_ID, FAILED_TURN_CONTINUE_SENDER_ID, USAGE_LIMIT_NOTICE_SENDER_ID } from "../../src/agent-execution/domain/system-task-notification-senders.js";
+import { ACCOUNT_CHANGE_NOTICE_SENDER_ID, RUNTIME_CHANGE_NOTICE_SENDER_ID, FAILED_TURN_CONTINUE_SENDER_ID, USAGE_LIMIT_NOTICE_SENDER_ID } from "../../src/agent-execution/domain/system-task-notification-senders.js";
 
 /**
  * autobyteus-83 (SR-009..SR-011): a run's failed turns are `turn_failure` records of its raw traces. A test that needs them
@@ -77,9 +77,10 @@ export class RunTraceFixture {
     });
   }
 
-  /** The record a continue leaves in the next turn: the user's Continue, Model Routing's, or an account change's. */
-  continueNotice(turnId: string, sender: "user" | "model_routing" | "account_change" = "user"): this {
-    const senders = { user: FAILED_TURN_CONTINUE_SENDER_ID, model_routing: USAGE_LIMIT_NOTICE_SENDER_ID, account_change: ACCOUNT_CHANGE_NOTICE_SENDER_ID };
+  /** The record a continue leaves in the next turn: the user's Continue, Model Routing's, an account or a runtime change's. */
+  continueNotice(turnId: string, sender: "user" | "model_routing" | "account_change" | "runtime_change" = "user"): this {
+    const senders = { user: FAILED_TURN_CONTINUE_SENDER_ID, model_routing: USAGE_LIMIT_NOTICE_SENDER_ID,
+      account_change: ACCOUNT_CHANGE_NOTICE_SENDER_ID, runtime_change: RUNTIME_CHANGE_NOTICE_SENDER_ID };
     return this.append(turnId, "system_task_notification", {
       content: "Continue the task where it was left off.",
       senderId: senders[sender],

@@ -1,8 +1,6 @@
 import type { DatabaseSync } from "node:sqlite";
 import type { ApplicationLaunchOverride } from "@autobyteus/application-sdk-contracts";
 import type { ApplicationPlatformStateStore } from "../../application-storage/stores/application-platform-state-store.js";
-import type { ConversationSwitch } from "../domain/conversation-switch.js";
-import { writeConversationSwitches } from "./application-conversation-switch-store.js";
 
 export type StoredJsonCell =
   | { state: "absent" }
@@ -110,11 +108,9 @@ export class ApplicationLaunchOverrideStore {
     return result ?? [];
   }
 
-  /** `switches`: the waiting switches this Save asks for, written with it (autobyteus-98). */
   async upsertOverride(
     applicationId: string,
     input: ApplicationLaunchOverrideWrite,
-    switches: readonly ConversationSwitch[] = [],
   ): Promise<StoredApplicationLaunchOverride> {
     return this.platformStateStore.withTransaction(applicationId, (db) => {
       ensureCurrentTableForWrite(db);
@@ -134,7 +130,6 @@ export class ApplicationLaunchOverrideStore {
         null,
         input.updatedAt,
       );
-      writeConversationSwitches(db, switches);
       return {
         slotKey: input.slotKey,
         launchOverride: input.launchOverride
@@ -146,14 +141,12 @@ export class ApplicationLaunchOverrideStore {
     });
   }
 
-  async removeOverride(
-    applicationId: string,
-    slotKey: string,
-    switches: readonly ConversationSwitch[] = [],
-  ): Promise<void> {
+  async removeOverride(applicationId: string, slotKey: string): Promise<void> {
     await this.platformStateStore.withExistingTransaction(applicationId, (db) => {
-      if (hasCurrentTable(db)) db.prepare(`DELETE FROM ${TABLE_NAME} WHERE slot_key = ?`).run(slotKey.trim());
-      writeConversationSwitches(db, switches);
+      if (!hasCurrentTable(db)) {
+        return;
+      }
+      db.prepare(`DELETE FROM ${TABLE_NAME} WHERE slot_key = ?`).run(slotKey.trim());
     });
   }
 }

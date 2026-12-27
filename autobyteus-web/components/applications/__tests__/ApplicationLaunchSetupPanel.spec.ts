@@ -109,7 +109,7 @@ const SlotEditorStub = defineComponent({
 
 const okJson = (payload: unknown) => ({ ok: true, json: vi.fn(async () => JSON.parse(JSON.stringify(payload))) }) as unknown as Response
 /** A PUT's or DELETE's answer: the view, and no conversation to tell of. */
-const afterSave = <T extends object>(view: T) => ({ ...view, conversationSwitches: { switched: 0, waiting: 0, notSwitched: [] } })
+const afterSave = <T extends object>(view: T) => ({ ...view, conversationSwitches: { switched: 0, notStarted: [], notSwitched: [] } })
 
 describe('ApplicationLaunchSetupPanel', () => {
   beforeEach(() => {

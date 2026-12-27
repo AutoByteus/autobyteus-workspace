@@ -1,22 +1,6 @@
 import { isDeepStrictEqual } from "node:util";
 import type { ApplicationAgentModelChoice, ApplicationExecutionResourceRef } from "@autobyteus/application-sdk-contracts";
 
-/** The `memberAddress` of an agent binding's one conversation; a Team binding's conversations are its members'. */
-export const AGENT_CONVERSATION = "";
-
-/**
- * A waiting switch (autobyteus-98): the launch one conversation shall switch to. Written with the Save that asks for it,
- * and removed when the conversation runs on it. A conversation has at most one.
- */
-export type ConversationSwitch = Readonly<ApplicationAgentModelChoice & {
-  bindingId: string;
-  memberAddress: string;
-  /** The agent the Save was for. An update of the application can put another one at the address (autobyteus-87). */
-  agentDefinitionId: string;
-  /** When it was saved: a removal names it, so an older attempt never removes a newer Save's switch. */
-  savedAt: string;
-}>;
-
 /** The same runtime, model and model settings; no settings and empty settings are the same. */
 export const isSameConversationLaunch = (left: ApplicationAgentModelChoice, right: ApplicationAgentModelChoice): boolean =>
   left.runtimeKind === right.runtimeKind && left.llmModelIdentifier === right.llmModelIdentifier

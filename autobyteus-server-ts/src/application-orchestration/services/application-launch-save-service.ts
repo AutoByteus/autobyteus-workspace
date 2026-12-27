@@ -8,21 +8,15 @@ import type {
   ApplicationLaunchSlotView,
 } from "@autobyteus/application-sdk-contracts";
 import type {
-  ApplicationLaunchChange,
   ApplicationLaunchConfigurationService,
+  ApplicationLaunchModelCheck,
   ApplicationLaunchSaved,
 } from "../../application-platform/launch-configuration/application-launch-configuration-service.js";
-import {
-  AGENT_CONVERSATION,
-  isSameConversationLaunch,
-  isSameExecutionResource,
-  type ConversationSwitch,
-} from "../domain/conversation-switch.js";
-import type { ApplicationAgentBindingRecord } from "../domain/models.js";
+import { isSameConversationLaunch, isSameExecutionResource } from "../domain/conversation-switch.js";
 import type { ApplicationRunBindingStore } from "../stores/application-run-binding-store.js";
 import { applicationFailureText } from "./application-run-errors.js";
 import type { ApplicationRunBindingContinuationService } from "./application-run-binding-continuation-service.js";
-import type { WaitingSwitchOutcome } from "./application-waiting-switches.js";
+import type { SavedLaunchNow, SavedLaunchOutcome } from "./application-saved-launch-switches.js";
 
 const logger = { warn: (...args: unknown[]) => console.warn(...args) };
 
@@ -32,8 +26,6 @@ const MAX_BINDINGS_AT_ONCE = 4;
 /** What Save and Reset answer: the configuration view, and what happened to the conversations already there. */
 export type ApplicationLaunchSaveAnswer = ApplicationLaunchConfigurationView
   & Readonly<{ conversationSwitches: ApplicationConversationSwitches }>;
-
-type Conversation = Readonly<{ bindingId: string; memberAddress: string }>;
 
 /** A Save's override, or `null` for Reset. */
 type SlotChange = Readonly<{ launchOverride?: ApplicationLaunchOverride | null }> | null;
@@ -46,14 +38,14 @@ type SlotChange = Readonly<{ launchOverride?: ApplicationLaunchOverride | null }
 export class ApplicationLaunchSaveService {
   constructor(private readonly dependencies: Readonly<{
     configurationService: Pick<ApplicationLaunchConfigurationService,
-      "getApplicationLaunchConfigurationView" | "upsertOverride" | "removeOverride">;
+      "getApplicationLaunchConfigurationView" | "getEffectiveLaunch" | "upsertOverride" | "removeOverride">;
     bindingStore: Pick<ApplicationRunBindingStore, "getBinding" | "listBindings">;
-    continuation: Pick<ApplicationRunBindingContinuationService, "applyWaitingSwitches">;
+    continuation: Pick<ApplicationRunBindingContinuationService, "switchToSaved">;
   }>) {}
 
   async save(applicationId: string, slotKey: string, change: SlotChange): Promise<ApplicationLaunchSaveAnswer> {
-    const saved = await this.write(applicationId, slotKey, change, null);
-    const outcomes = await this.apply(applicationId, saved.reachedBindingIds);
+    const saved = await this.write(applicationId, slotKey, change, { requireUsableModels: true });
+    const outcomes = await this.switchReached(applicationId, saved);
     return { ...saved.view, conversationSwitches: countSwitches(outcomes) };
   }
 
@@ -67,49 +59,69 @@ export class ApplicationLaunchSaveService {
     picked: Readonly<{ bindingId: string; memberAddress: string | null }>,
     launch: ApplicationAgentModelChoice,
   ): Promise<void> {
-    const conversation = { bindingId: picked.bindingId, memberAddress: picked.memberAddress ?? AGENT_CONVERSATION };
     try {
-      const binding = await this.dependencies.bindingStore.getBinding(applicationId, conversation.bindingId);
+      const binding = await this.dependencies.bindingStore.getBinding(applicationId, picked.bindingId);
       if (!binding) return;
       const view = await this.dependencies.configurationService.getApplicationLaunchConfigurationView(applicationId);
       const slots = view.slots.filter((slot) =>
         isSameExecutionResource(slot.slot.defaultExecutionResourceRef, binding.executionResourceRef));
       for (const slot of slots) {
-        const change = pickedChange(slot, conversation.memberAddress, launch);
+        const change = pickedChange(slot, picked.memberAddress, launch);
         if (!change) continue;
-        const saved = await this.write(applicationId, slot.slot.slotKey, change, conversation);
-        void this.apply(applicationId, saved.reachedBindingIds);
+        // No model check: the switch has just accepted the picked one. Another member's, or the team's shared one, may not
+        // be usable just now, which is often why the person picks.
+        const saved = await this.write(applicationId, slot.slot.slotKey, change, { requireUsableModels: false });
+        // The picked conversation is reached like the others, and is on the launch already.
+        void this.switchReached(applicationId, saved).catch((error: unknown) =>
+          logger.warn(`A picked model did not reach the other conversations: ${applicationFailureText(error)}`));
       }
     } catch (error) {
-      logger.warn(`A picked model could not be saved for binding '${conversation.bindingId}': ${applicationFailureText(error)}`);
+      logger.warn(`A picked model could not be saved for binding '${picked.bindingId}': ${applicationFailureText(error)}`);
     }
   }
 
-  private async write(
+  private write(
     applicationId: string,
     slotKey: string,
     change: SlotChange,
-    picked: Conversation | null,
+    modelCheck: ApplicationLaunchModelCheck,
   ): Promise<ApplicationLaunchSaved> {
-    const bindings = (await this.dependencies.bindingStore.listBindings(applicationId))
-      .filter((binding) => binding.status !== "ORPHANED");
-    const savedAt = new Date().toISOString();
-    const switchesOf = (launches: ApplicationLaunchChange) => waitingSwitches(bindings, launches, picked, savedAt);
-    // A pick's save checks no model: the switch has just accepted the picked one. Another member's, or the team's shared
-    // one, may not be usable just now, which is often why the person picks.
     return change === null
-      ? this.dependencies.configurationService.removeOverride(applicationId, slotKey, switchesOf)
-      : this.dependencies.configurationService.upsertOverride(
-        applicationId, slotKey, change, { requireUsableModels: picked === null }, switchesOf);
+      ? this.dependencies.configurationService.removeOverride(applicationId, slotKey)
+      : this.dependencies.configurationService.upsertOverride(applicationId, slotKey, change, modelCheck);
   }
 
-  /** Applies the waiting switches of the reached bindings; one conversation's failure fails nothing else. */
-  private apply(applicationId: string, bindingIds: readonly string[]): Promise<WaitingSwitchOutcome[][]> {
-    return mapAtMost(MAX_BINDINGS_AT_ONCE, bindingIds, async (bindingId) => {
+  /**
+   * Switches the conversations of the entry's agent or team whose launch the change changed, one list of outcomes per
+   * conversation. Each is switched to what Configure says when its turn comes, so the last choice counts everywhere.
+   * One conversation's failure fails nothing else.
+   */
+  private async switchReached(
+    applicationId: string,
+    { slot, before, after }: ApplicationLaunchSaved,
+  ): Promise<SavedLaunchOutcome[][]> {
+    const changed = (after?.leaves ?? []).filter((leaf) => {
+      const was = before ? leafOf(before, leaf.memberAddress ?? null) : undefined;
+      return !was || !isSameConversationLaunch(was, leaf);
+    });
+    if (!changed.length) return [];
+    const bindings = (await this.dependencies.bindingStore.listBindings(applicationId)).filter((binding) =>
+      binding.status !== "ORPHANED"
+      && isSameExecutionResource(binding.executionResourceRef, slot.defaultExecutionResourceRef));
+    const launchNow: SavedLaunchNow = async (memberAddress) => {
+      const configuration = await this.dependencies.configurationService.getEffectiveLaunch(applicationId, slot.slotKey);
+      const leaf = configuration ? leafOf(configuration, memberAddress) : undefined;
+      if (!leaf) return null;
+      const { agentDefinitionId, runtimeKind, llmModelIdentifier, llmConfig } = leaf;
+      return { agentDefinitionId, runtimeKind, llmModelIdentifier, llmConfig };
+    };
+    return mapAtMost(MAX_BINDINGS_AT_ONCE, bindings, async (binding) => {
+      // An ended Team may have other members than the entry's configuration: whoever is at an address is compared.
+      const memberAddresses = binding.runtime.subject === "AGENT_RUN" ? [null] : changed.map((leaf) => leaf.memberAddress!);
       try {
-        return await this.dependencies.continuation.applyWaitingSwitches(applicationId, bindingId);
+        return await this.dependencies.continuation.switchToSaved(applicationId, binding.bindingId, memberAddresses, launchNow);
       } catch (error) {
-        logger.warn(`A waiting switch of binding '${bindingId}' failed: ${applicationFailureText(error)}`);
+        logger.warn(`Binding '${binding.bindingId}' could not be switched: ${applicationFailureText(error)}`);
         return [{ kind: "refused" as const, reason: applicationFailureText(error) }];
       }
     });
@@ -118,45 +130,16 @@ export class ApplicationLaunchSaveService {
 
 const leafOf = (
   configuration: ApplicationEffectiveLaunchConfiguration,
-  memberAddress: string,
-): ApplicationEffectiveLeafLaunchProfile | undefined => memberAddress === AGENT_CONVERSATION
+  memberAddress: string | null,
+): ApplicationEffectiveLeafLaunchProfile | undefined => memberAddress === null
   ? configuration.leaves[0]
   : configuration.leaves.find((leaf) => leaf.memberAddress === memberAddress);
-
-/**
- * The conversations the entry's configuration has in a binding, by member address: whatever members the binding has now,
- * since an ended Team gets those of its definition with its restore.
- */
-const conversationsOf = (
-  binding: ApplicationAgentBindingRecord,
-  { leaves }: ApplicationEffectiveLaunchConfiguration,
-): Array<Readonly<{ memberAddress: string; leaf: ApplicationEffectiveLeafLaunchProfile }>> =>
-  binding.runtime.subject === "AGENT_RUN"
-    ? leaves.slice(0, 1).map((leaf) => ({ memberAddress: AGENT_CONVERSATION, leaf }))
-    : leaves.map((leaf) => ({ memberAddress: leaf.memberAddress!, leaf }));
-
-/** One per binding of the entry's agent or team and each of its leaves whose runtime, model or settings the change changes. */
-const waitingSwitches = (
-  bindings: readonly ApplicationAgentBindingRecord[],
-  { slot, before, after }: ApplicationLaunchChange,
-  picked: Conversation | null,
-  savedAt: string,
-): ConversationSwitch[] => bindings
-  .filter((binding) => isSameExecutionResource(binding.executionResourceRef, slot.defaultExecutionResourceRef))
-  .flatMap((binding) => conversationsOf(binding, after).flatMap(({ memberAddress, leaf }) => {
-    // The picked conversation runs on the pick already.
-    if (picked && picked.bindingId === binding.bindingId && picked.memberAddress === memberAddress) return [];
-    const was = before ? leafOf(before, memberAddress) : undefined;
-    if (was && isSameConversationLaunch(was, leaf)) return [];
-    const { agentDefinitionId, runtimeKind, llmModelIdentifier, llmConfig } = leaf;
-    return [{ bindingId: binding.bindingId, memberAddress, agentDefinitionId, runtimeKind, llmModelIdentifier, llmConfig, savedAt }];
-  }));
 
 /**
  * The entry's saved override with the pick set for its agent, or for its team member, everything else kept. `null` when
  * Configure shows the pick already, or the entry's saved choice can't be read (only Reset replaces that).
  */
-const pickedChange = (slot: ApplicationLaunchSlotView, memberAddress: string, launch: ApplicationAgentModelChoice): SlotChange => {
+const pickedChange = (slot: ApplicationLaunchSlotView, memberAddress: string | null, launch: ApplicationAgentModelChoice): SlotChange => {
   if (slot.savedOverrideState === "INVALID") {
     logger.warn(`A picked model is not saved: the saved choice of '${slot.slot.slotKey}' is invalid.`);
     return null;
@@ -178,26 +161,29 @@ const pickedChange = (slot: ApplicationLaunchSlotView, memberAddress: string, la
     defaults: team?.defaults ?? null,
     memberProfiles: [
       ...(team?.memberProfiles ?? []).filter((member) => member.memberAddress !== memberAddress),
-      { memberAddress, displayName: leaf.displayName, agentDefinitionId: leaf.agentDefinitionId, ...choice },
+      { memberAddress: leaf.memberAddress!, displayName: leaf.displayName, agentDefinitionId: leaf.agentDefinitionId, ...choice },
     ],
   } };
 };
 
 /**
- * A binding counts once: refused if a member was, else waiting if a member works, else switched; an agent that joins an
- * ended conversation counts as switched, as any stopped one does, for it is on the launch from its next message.
+ * A binding counts once: not switched if a member was refused, else not started if a new runtime did not start, else
+ * switched. A binding on which nothing had to change is not counted.
  */
-const countSwitches = (outcomes: readonly WaitingSwitchOutcome[][]): ApplicationConversationSwitches => {
+const countSwitches = (outcomes: readonly SavedLaunchOutcome[][]): ApplicationConversationSwitches => {
   let switched = 0;
-  let waiting = 0;
-  const refused = new Map<string, number>();
+  const notStarted = new Map<string, number>();
+  const notSwitched = new Map<string, number>();
+  const count = (reasons: Map<string, number>, reason: string) => reasons.set(reason, (reasons.get(reason) ?? 0) + 1);
   for (const members of outcomes) {
-    const failure = members.find((outcome) => outcome.kind === "refused");
-    if (failure?.kind === "refused") refused.set(failure.reason, (refused.get(failure.reason) ?? 0) + 1);
-    else if (members.some((outcome) => outcome.kind === "waiting")) waiting += 1;
-    else if (members.some((outcome) => outcome.kind === "switched" || outcome.kind === "joins")) switched += 1;
+    const refused = members.flatMap((member) => member.kind === "refused" ? [member.reason] : [])[0];
+    const down = members.flatMap((member) => member.kind === "switched" && member.notStarted !== null ? [member.notStarted] : [])[0];
+    if (refused !== undefined) count(notSwitched, refused);
+    else if (down !== undefined) count(notStarted, down);
+    else if (members.some((member) => member.kind === "switched")) switched += 1;
   }
-  return { switched, waiting, notSwitched: [...refused].map(([reason, count]) => ({ count, reason })) };
+  const grouped = (reasons: Map<string, number>) => [...reasons].map(([reason, times]) => ({ count: times, reason }));
+  return { switched, notStarted: grouped(notStarted), notSwitched: grouped(notSwitched) };
 };
 
 const mapAtMost = async <T, R>(limit: number, items: readonly T[], work: (item: T) => Promise<R>): Promise<R[]> => {

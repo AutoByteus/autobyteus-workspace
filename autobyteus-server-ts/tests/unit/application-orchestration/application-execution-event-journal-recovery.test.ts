@@ -286,7 +286,6 @@ describe("application execution-event journal recovery", () => {
       backendWebSocketSessionService: { dispose: vi.fn() },
       notificationHub: { closeAll: vi.fn() },
       runObserverService: { dispose: vi.fn(async () => undefined) },
-      bindingContinuation: { dispose: vi.fn() },
       artifactDeliveryService: {
         stopAccepting: vi.fn(),
         awaitDrained: vi.fn(async () => undefined),
@@ -335,7 +334,7 @@ describe("application execution-event journal recovery", () => {
     const reentryService = new ApplicationReentryService({
       availabilityService: availabilityService as never,
       recoveryService: { resumeApplication: vi.fn(async () => undefined) },
-      continuationService: { takeUpOpenConversationsAgain: vi.fn(async () => undefined), applyAllWaitingSwitches: vi.fn(async () => undefined) },
+      continuationService: { takeUpOpenConversationsAgain: vi.fn(async () => undefined) },
       eventDispatchService,
       engineLauncher: { stop: vi.fn(async () => undefined) },
       applicationAgentToolCallLifecycle: {
