@@ -5,7 +5,7 @@
 - Request (the user): after he changes runtime or model in an application's Configure, its existing agents and agent teams do a runtime switch and continue their conversations; and a model picked in a chat is saved in Configure too
 - Requirements: `Approved` by the user, 2026-12-26; DEC-001 and DEC-011 anew 2026-12-27 (requirements, "Approved by and reference", his words)
 - Task size `Medium`, architectural risk `High` (live runs stopped and replaced while turns and inputs arrive, changed REST answer, changed effect of a pick on the binding)
-- Worktree: `/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-98-configure-switches-running`, branch `codex/autobyteus-98-configure-switches-running`, base `origin/personal` `a7fef927d4`, target `origin/personal`. Nothing pushed. Implementation, reviews and API/E2E round 1 are committed (`e7e55ee211`), with `origin/personal` and autobyteus-97 in it
+- Worktree: `autobyteus-98-configure-switches-running`, branch `codex/autobyteus-98-configure-switches-running`, base `origin/personal` `a7fef927d4`, target `origin/personal`. Nothing pushed. Implementation, reviews and API/E2E round 1 are committed (`e7e55ee211`), with `origin/personal` and autobyteus-97 in it
 - Evidence state: the premise of step 2 was run by the Implementation Engineer (`evidence/IMP-01-unspoken-conversation.md`); the rest was read. SR-006 decides what that run showed: a single agent's conversation nobody has spoken in starts plainly, in `restoreStarted`, for every standalone run (DEC-013, DS-002). SR-007: the Model Router's request counts as conversation
 - Order: autobyteus-97 and autobyteus-87 are merged and in the branch. Built and reviewed: SR-013 (`342f52c95c`)
 - Open risks: design, Risks; above all live runs stopped in the middle of work and set going again
@@ -26,8 +26,12 @@ Architecture review of SR-016's difference. The implementation of SR-014 and SR-
 
 ## Documents
 
-In `/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-98-configure-switches-running/tickets/in-progress/configure-switches-running-98/`: `requirements-doc.md`, `investigation-notes.md`, `design-spec.md`, `solution-revision-record.md`, `follow-ups.md`. Supplements: none.
+In `autobyteus-98-configure-switches-running/tickets/in-progress/configure-switches-running-98/`: `requirements-doc.md`, `investigation-notes.md`, `design-spec.md`, `solution-revision-record.md`, `follow-ups.md`. Supplements: none.
 
 ## Route
 
 Rule "Architecture Design Complete with task_size=Large or architectural_risk=High" → `/architecture_reviewer`
+
+## Before the first push (Delivery Engineer)
+
+This repository is public. Some ticket files, and earlier commits of this unpushed branch, hold the absolute path of this computer with its account name. Name the worktree by its folder and branch in the files, and bring the branch in without its earlier commits (one squashed commit), so that the path does not go public.
