@@ -129,7 +129,8 @@ UC-010 to UC-012. New conversations start on Configure's values. A pick in a cha
 - After the merge an AutoByteus **beta** is released as `RELEASE.md` says, and the application SDK too if it changed.
 - The SDK changes (DEC-015): `0.7.1` is released after an AutoByteus beta that carries it, as `RELEASE.md` says (Application SDK packages); it also carries autobyteus-87's SDK additions, merged and not published yet, so the notes name both. The ticket is done when both are out; the release conditions below apply to both.
 - **Releases** (Project Task Manager, 2026-12-27; his release hold of 2026-12-26 is over): after the merge an AutoByteus beta, then the application SDK (planned 0.7.1, with autobyteus-87's additions) as `RELEASE.md` says. No stable. Tell `/project_task_manager` (run `project_task_manager_cc9f793c7e8c4d0ab0f38c5097b48805`) just before each tag, so that two releases do not collide; go on unless he says that one is in progress.
-- The merge hold of 2026-12-27 is over: stable v1.5.21 is tagged (`d6fab8c979`). This ticket may be merged, with the newest `origin/personal` taken in first.
+- No hold is in force: v1.5.22-beta.1 is tagged (`097c173c09`, Project Task Manager, 2026-12-27). The newest `origin/personal` is taken in first.
+- **A new AutoByteus beta is released for this ticket** (the user, 2026-12-27): "We need to release [a] new beta for this ticket write in the requirement"; and: "also waive for codex". He was asked because this computer's Codex account has no usage left until 2027-01-02 23:33. So the Codex rows of the release smoke check (`RELEASE.md`) are waived for this beta only: every other row must pass, and the delivery report and the release notes name the waiver. SDK 0.7.1 follows the beta.
 - Clean up; follow-ups recorded; the Project Task Manager told.
 
 ## UI, Interaction, And Experience Requirements
