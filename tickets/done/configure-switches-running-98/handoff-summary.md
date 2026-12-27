@@ -31,7 +31,8 @@ Judged **sufficient** from the evidence; the criterion table is in `release-depl
 
 - After the merge: an AutoByteus **beta**, then the application **SDK** (planned 0.7.1, with autobyteus-87's additions). **No stable release.**
 - `/project_task_manager` is told just before each tag.
-- **Open:** the Codex rows of the release smoke check cannot pass until Codex has usage again (2027-01-02 23:33). The user's decision was asked through the Solution Designer. It holds the beta and the SDK, not the merge.
+- **Codex waived for this beta only** (the user, 2026-12-27: "And also waive for codex"): the account has no usage left until 2027-01-02 23:33. The release notes name it as a known gap.
+- Merged into `personal` as `d3f1fb284c`.
 
 ## Follow-ups
 

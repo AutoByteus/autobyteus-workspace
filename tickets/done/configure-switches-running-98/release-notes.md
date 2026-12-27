@@ -12,3 +12,6 @@
 
 ## Good to know
 - Applications need no change. In one not yet rebuilt with the newest application SDK, after you pick a model in a single agent's chat, that chat may show the agent's later work only after your next message or a reload.
+
+## Known gap
+- Codex was not checked with a real account for this beta: the account had no usage left.
