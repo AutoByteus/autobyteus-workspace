@@ -286,7 +286,10 @@ changed. The tab names the view, so the picker's and the field's labels are for 
 
 ## Storage Source
 
-Storage is server-owned and identity-opaque:
+Storage is server-owned and identity-opaque. Paths written `memory/…` are inside
+the run's memory home: the node's `<data>/memory/`, or, for an application's run,
+`<data>/applications/<folder>/memory/` (the server's Agent Memory doc, "Memory
+Homes"):
 
 - Standalone runs: `memory/agents/<runId>/...`
 - Direct team members: `memory/agent_teams/<rootTeamRunId>/<memberRunId>/...`
