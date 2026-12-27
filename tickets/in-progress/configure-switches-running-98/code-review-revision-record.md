@@ -11,6 +11,7 @@
 | CRR-005 | `code-review-report.md` | Implementation Review, IR-005 | Fail | Pass | CR-007, CR-008 (resolved) |
 | CRR-006 | `code-review-report.md` | Implementation Review, IR-006 | Pass | Pass | CR-009, CR-010 |
 | CRR-007 | `code-review-report.md` | Implementation Review, IR-007 (merge) | Pass | Pass | CR-009, CR-010 (resolved) |
+| CRR-008 | `api-e2e-test-review-report.md` | API/E2E test-code review, API-REV-004 | Pass (source, CRR-007) | Pass | None |
 
 ## Revision Entries
 
@@ -212,3 +213,28 @@
 - Material score or classification changes: categories 10 and 11 from 9.5 to 10
 - Recommended recipient: `/api_e2e_engineer`; `/implementation_engineer` informed
 - Remaining risks or uncertainty: the report's Residual Risks; the test-code review of API/E2E's rounds 1 to 3 is still due
+
+### CRR-008 — first review of API/E2E's durable tests
+
+- Canonical review report updated: `api-e2e-test-review-report.md` (new)
+- Review entry point and round: Successful API/E2E Test-Code Review, round 1
+- Review scope: the six durable test files API/E2E changed in its rounds 1 to 3
+- Triggering role, report path, and finding or case IDs: `/api_e2e_engineer`, `api-e2e-execution-coverage-report.md`, API-REV-004
+- Relevant solution revision IDs: SR-016, SR-017
+- Relevant architecture-review revision IDs: ARCH-REV-015
+- Relevant implementation revision IDs: IR-007
+- Relevant API/E2E revision IDs: API-REV-001 to API-REV-004
+- Relevant delivery revision IDs: `N/A`
+- Prior authoritative result: none for tests; source review `Pass` (CRR-007)
+- Current authoritative result: `Pass`
+- What changed in the review result and why: first result for the durable tests
+- Supported product scenario / material-premise basis changes: none
+
+#### Prior Finding Resolution
+
+None open.
+
+- New or remaining finding IDs: none
+- Material score or classification changes: none
+- Recommended recipient: `/delivery_engineer`
+- Remaining risks or uncertainty: API/E2E's residual risks; the Solution Designer's hold on push, merge and release
