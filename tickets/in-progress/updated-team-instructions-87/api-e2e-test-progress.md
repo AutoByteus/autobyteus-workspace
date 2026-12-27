@@ -26,3 +26,7 @@
 | 2026-12-27 02:17 | API-09 | Checkpoint | | 28 files pass, application-configuration fails 7: two 5 s timeouts, four on left state, API-26 server start timeout; rerunning that file alone; log /tmp/abt87-api-e2e/api09b.log |
 | 2026-12-27 02:29 | API-09 | Checkpoint | | solo rerun of application-configuration passed 14/14; baseline fix: 60 s limit for API-20c and API-20d; rerunning the file with it; log /tmp/abt87-api-e2e/api09c.log |
 | 2026-12-27 02:39 | API-09 | Completed | Pass | 28 of 29 files pass in the full run; application-configuration 14/14 alone before and after the limit fix (a910f0bb0f) |
+| 2026-12-27 02:49 | API-12 | Started | | fresh clones of a92157442e under /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/abt87-api-e2e-fresh-eJ60kf: SDK verify job, desktop Linux x64 job, server image job |
+| 2026-12-27 02:57 | API-13 | Started | | gates: both typechecks, licensing, artifact hygiene, test catalog, module cycles, secrets |
+| 2026-12-27 03:35 | API-12 | Checkpoint | | SDK verify job: all steps exit 0; desktop Linux x64 job: all steps pass (two reruns for my TMPDIR: socket path length, slow disk); server image job building |
+| 2026-12-27 04:01 | API-12 | Completed | Pass | SDK verify, desktop Linux x64 and server image jobs pass from fresh clones |
