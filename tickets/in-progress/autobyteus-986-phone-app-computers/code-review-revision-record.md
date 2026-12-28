@@ -7,6 +7,7 @@ The latest `code-review-report.md` or `api-e2e-test-review-report.md` is authori
 | Revision ID | Canonical Review Report | Entry Point / Trigger | Prior Result | Current Result | Affected Finding IDs |
 | --- | --- | --- | --- | --- | --- |
 | CRR-001 | `code-review-report.md` | Implementation review, round 1, IR-001 | N/A | `Pass` | CR-001, CR-002 (both `Low`) |
+| CRR-002 | `code-review-report.md` | Failure-origin review, round 2, API-REV-001 | `Pass` | `Fail` | CR-003 (`High`); CR-001, CR-002 open |
 
 ## Revision Entries
 
@@ -34,3 +35,31 @@ None.
 - Material score or classification changes: category 10 at 9.2, all others 10
 - Recommended recipient: `/api_e2e_engineer`
 - Remaining risks or uncertainty: the phone apps, a real computer, a page of the earlier SDK, the desktop Studio app, a connection from outside the home and the live case CFA-10 have not been run.
+
+### CRR-002 — Failure origin of API-08 and API-12: Local Fix
+
+- Canonical review report updated: `code-review-report.md`
+- Review entry point and round: `API/E2E Failure-Origin Review`, round 2
+- Review scope: `N/A` (failure-origin)
+- Triggering role, report path, and finding or case IDs: API/E2E Engineer, `api-e2e-execution-coverage-report.md`, API-08 and API-12
+- Relevant solution revision IDs: `SR-004`
+- Relevant architecture-review revision IDs: `ARCH-REV-002`
+- Relevant implementation revision IDs: `IR-001`
+- Relevant API/E2E revision IDs: `API-REV-001`
+- Relevant delivery revision IDs: `N/A`
+- Prior authoritative result: `Pass`, 9.9 / 10
+- Current authoritative result: `Fail`, 9.7 / 10
+- What changed in the review result and why: API-08 is a real defect. noVNC takes the focus on each touch of the picture, which closes the phone's keyboard; on Android the tap then misses. Round 1 should have caught it: I did not trace a touch while the keyboard is open. API-12 is not a defect of this ticket: the SDK's line holds no page pass, and Android's web view has added the address to every line of an application's page since autobyteus-781.
+- Supported product scenario / material-premise basis changes: UC-005 is contradicted in the code until CR-003 is fixed.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CR-001 | Open, `Low` | Open | - | Not changed yet |
+| CR-002 | Open, `Low` | Open | - | Not changed yet |
+
+- New or remaining finding IDs: CR-003 (`High`); CR-001, CR-002
+- Material score or classification changes: category 1 from 10 to 7; `Local Fix`
+- Recommended recipient: `/implementation_engineer`
+- Remaining risks or uncertainty: the fix must be run on the Android app and the iPhone; O-3 is held for evidence.
