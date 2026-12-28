@@ -1,3 +1,5 @@
+import type { ApplicationComputerViewerRequest, ApplicationComputerViewerUpdate } from "./application-computers.js";
+
 export const APPLICATION_IFRAME_CHANNEL = "autobyteus.application.host" as const;
 export const APPLICATION_IFRAME_CONTRACT_VERSION = "4" as const;
 export const APPLICATION_IFRAME_READY_EVENT = "autobyteus.application.ui.ready" as const;
@@ -122,26 +124,6 @@ export type ApplicationVoiceInputUpdateEnvelope =
   ApplicationIframeEnvelope<ApplicationVoiceInputUpdatePayload> & {
     eventName: typeof APPLICATION_IFRAME_VOICE_INPUT_UPDATE_EVENT;
   };
-
-/** How a page shows a computer's screen: watch it, or operate it too (autobyteus-752). */
-export type ApplicationComputerScreenMode = "view" | "control";
-
-/**
- * What a page asks about its host's viewer. `watch`: tell me that you have one. A view is named by the page's `viewId`
- * from `open` to its end; `computerId` is one of the application's computers, never an address.
- */
-export type ApplicationComputerViewerRequest =
-  | { kind: "watch" }
-  | { kind: "open"; viewId: string; computerId: string; mode: ApplicationComputerScreenMode }
-  | { kind: "close"; viewId: string };
-
-/**
- * What AutoByteus tells a page. `available` answers `watch`. An `open` is followed by exactly one `closed` when the view
- * is over: the user left it, the page closed it, or it could not open. Nothing else about the view reaches the page.
- */
-export type ApplicationComputerViewerUpdate =
-  | { kind: "available" }
-  | { kind: "closed"; viewId: string };
 
 export type ApplicationComputerViewerRequestPayload = {
   applicationId: string;
