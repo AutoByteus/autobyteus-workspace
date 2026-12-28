@@ -76,7 +76,7 @@
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | CAND-01 | Two comments describe the code before the change | Engineering contract: cleanup (Principle 17) | A developer who follows the comment opens the wrong file; no coincidence needed | No behavior; a wrong pointer | `sdk/src/computer-screen-session.ts:77-78`, `sdk/src/application-client.ts:92` | Promote | This ticket | CR-001, `Low` |
 | CAND-02 | Maximize while the screen's code still loads fills the application's page on a phone instead of opening AutoByteus's viewer | SC-02 | Needs an application whose bundler splits code (the devkit makes one file) and a tap within the first load. Two coincidences | The viewer is larger in the page; Restore brings it back, and the next Maximize is right | `computer-viewer.ts:181-184`; the design allows Maximized in every state but ended | Reject | — | No guard is worth adding |
-| CAND-03 | noVNC reads the clipboard when the picture gets the keyboard, now at Take over instead of at the first click | SC-01 | Every Take over | The clipboard goes to the computer as the user types into it; the read is noVNC's and existed at the first click | `core/clipboard.js` `_handleFocus`; `ApplicationIframeHost.vue:6` allows only `clipboard-write` | Reject | — | A consequence of AC-002. What the user sees in a real Studio and browser is a check for API/E2E |
+| CAND-03 | noVNC reads the clipboard when the picture gets the keyboard, now at Take over instead of at the first click | SC-01 | Every Take over | The clipboard goes to the computer as the user types into it; the read is noVNC's and existed at the first click | `core/clipboard.js` `_handleFocus`; `ApplicationIframeHost.vue:6` allows only `clipboard-write` | Reject | — | A consequence of AC-002. What the user sees in a real Studio is a check for API/E2E |
 | CAND-04 | The state texts are written again at every drawing, also when unchanged | SC-01 | A user with a screen reader | At most a repeated short announcement; not observed | `computer-viewer.ts:92-105` | Reject | — | No evidence of a problem and no requirement |
 
 ## Structural / Design Checks
@@ -197,7 +197,7 @@ None.
 ## Residual Risks
 
 - R-001: a real computer and a real phone have not been tried. API/E2E.
-- CAND-03: what Take over does with the clipboard in Studio and in a standalone application's browser has been seen only in a headless browser, which refuses the read. API/E2E.
+- CAND-03: what Take over does with the clipboard in Studio (the desktop app, and Studio opened in a browser) has been seen only in a headless browser, which refuses the read. A standalone application has no computers, so it is not affected. API/E2E.
 - FU-004 and FU-002: the chat's message box probe (6 of 97) and three checks of `others` fail on the base in the same way; they say nothing about this change.
 - For delivery: the ticket's follow-ups name private applications, and this repository is public. The design spec asks to keep such names out of the documents; settle it before the ticket folder is published.
 
