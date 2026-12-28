@@ -151,3 +151,31 @@ None.
 - Material score or classification changes: category 1 from 9.5 (CRR-003) to 10
 - Recommended recipient: `/api_e2e_engineer`
 - Remaining risks or uncertainty: no real iPhone; the changed keyboard code has not run on the iPhone; Back in full screen and after turning on Android not repeated.
+
+### CRR-006 — Test code passes; the package is ready for delivery
+
+- Canonical review report updated: `api-e2e-test-review-report.md`
+- Review entry point and round: `Successful API/E2E Test-Code Review`, round 2
+- Review scope: `N/A` (test-code review)
+- Triggering role, report path, and finding or case IDs: API/E2E Engineer, `api-e2e-execution-coverage-report.md`; API-15, 17, 19
+- Relevant solution revision IDs: `SR-004`
+- Relevant architecture-review revision IDs: `ARCH-REV-002`
+- Relevant implementation revision IDs: `IR-003`
+- Relevant API/E2E revision IDs: `API-REV-003`
+- Relevant delivery revision IDs: `N/A`
+- Prior authoritative result: test review `Fail` (CRR-004); source review `Pass` (CRR-005)
+- Current authoritative result: `Pass`
+- What changed in the review result and why: CR-005 is proven fixed in the iPhone app with a real computer. The round's one test change, the Phone Setup specs moved to `remote-access` (`e7bd801a5d`), is right, and the Group Evaluation agrees with the groups' files.
+- Supported product scenario / material-premise basis changes: none
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CR-005 | Resolved in source | Resolved, proven in the app | API-REV-003 | `API-15-r3-ios-lost-tap.log`: one tap in all six rounds; `API-19-r3-ios-picture-tap-scroll.log` |
+| CR-004 | Resolved in source | Resolved, proven in the app | API-REV-003 | `API-17-r3-android-floating.log` |
+
+- New or remaining finding IDs: none
+- Material score or classification changes: none; `Medium`, architectural risk `High`
+- Recommended recipient: `/delivery_engineer`
+- Remaining risks or uncertainty: no physical phone or real outside network; CR-005 seen fixed on iOS 26.1 only.
