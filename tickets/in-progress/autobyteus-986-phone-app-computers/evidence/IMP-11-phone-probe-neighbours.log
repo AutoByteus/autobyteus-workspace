@@ -1,0 +1,24 @@
+Check: IMP-11
+Command: pnpm -C autobyteus-web build:mobile-web; env -i PATH="$PATH" HOME="$HOME" TMPDIR="$TMPDIR" pnpm -C autobyteus-web test:e2e:mobile-shell --cases=MSP-74,MSP-781-1,MSP-781-2,MSP-781-3,MSP-781-4,MSP-781-5,MSP-781-6,MSP-789-1,MSP-789-2,MSP-39-1,MSP-781-8,MSP-781-7,MSP-986-1,MSP-986-2,MSP-986-3,MSP-986-4,MSP-986-5,MSP-986-6,MSP-986-7 --output-dir=<fresh>
+Commit: a249b63ada
+Environment: macOS (Darwin 25.6.0), Node v22.23.1, pnpm 10.28.2
+Date: 2026-12-28
+This is an excerpt of the run's log.
+---
+
+result of the whole run: Pass
+unknownBrowserErrors: 0
+
+## Cases
+MSP-74: Pass
+MSP-781-1: Pass
+MSP-781-2: Pass
+MSP-781-3: Pass
+MSP-781-4: Pass
+MSP-781-5: Pass
+MSP-781-6: Pass
+MSP-789-1: Pass
+MSP-789-2: Pass
+MSP-39-1: Pass
+MSP-781-8: Pass
+MSP-781-7: Pass

@@ -1,0 +1,51 @@
+Check: IMP-10
+Command: pnpm check:test-catalog; pnpm -C autobyteus-web guard:web-boundary, guard:localization-boundary, audit:localization-literals, icons:check; python3 scripts/check_licensing.py; python3 scripts/check_repository_artifact_hygiene.py (all exit 0); bash scripts/check_secrets.sh; pnpm check:module-cycles --ticket (exit 0)
+Commit: a249b63ada
+Environment: macOS (Darwin 25.6.0), Node v22.23.1, pnpm 10.28.2
+Date: 2026-12-28
+This is an excerpt of the run's log.
+---
+
+## catalog
+> node scripts/test-catalog/check.mjs
+check:test-catalog: 3757 test files in 66 groups, 720 folder lines; OK
+
+## hygiene
+Path-length threshold: 200
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presentation-dto.js
+
+## icons
+> node scripts/build-icon-bundle.mjs --check
+[icons] the bundle is current.
+
+## licensing
+Licensing is consistent.
+Tracked files scanned: 10145
+
+## loc-boundary
+> node ./scripts/guard-localization-boundary.mjs
+[guard:localization-boundary] Passed.
+
+## loc-literals
+> node ./scripts/audit-localization-literals.mjs
+[audit:localization-literals] Passed with zero unresolved findings.
+
+## web-boundary
+> node ./scripts/guard-web-boundary.mjs
+[guard:web-boundary] Passed.
+
+## Secrets (secrets-final.log)
+secret gate: scanning 11 commit(s) in origin/personal..HEAD
+secret gate: PASS (no secrets found)
+
+## Module cycles (cycles.log)
+> autobyteus-workspace@ check:module-cycles /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-986-phone-app-computers
+> node scripts/module-cycles/check.mjs --ticket
+module-cycles: reciprocal folder pairs at depths 1, 2 and 3, committed trees only
+tool:      scripts/module-cycles 44a3c7001612a0df; typescript 5.9.3, vue compiler-sfc 3.5.44
+new reciprocal folder pairs: 0
+review: cyclic groups new, enlarged, merged, or with a new internal edge (membership, not size) (1)
+    new edge inside the group: components/mobile/applications -> components/mobile/views  T/V/D 0/1/0  autobyteus-web/components/mobile/applications/MobileApplicationHost.vue:111 -> autobyteus-web/components/mobile/views/MobileDesktopViewer.vue (V)
+result: no new reciprocal folder pair (exit 0)
+review: 1 finding(s) above need a recorded disposition; they do not change the exit status
+
