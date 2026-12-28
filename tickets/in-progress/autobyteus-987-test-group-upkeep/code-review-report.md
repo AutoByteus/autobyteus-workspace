@@ -3,41 +3,48 @@
 ## Review Round Meta
 
 - Review Entry Point: `Implementation Review`, asked for by Ryan (the Medium / Low route does not select one)
-- Reviewed this round: superrepo `a6ec56f4ba..adc175d3dd`; `autobyteus-agents` `14e4016..4d673bf` (round 1: up to `b847cbc66d` and `14e4016`)
-- Read as context: `requirements-doc.md`, `design-spec.md`, `solution-revision-record.md` (SR-001 to SR-009), `investigation-notes.md`, `implementation-handoff.md`, `follow-ups.md`, `evidence/`
+- Reviewed this round: superrepo `aa940c5904..9264bb0a51`; `autobyteus-agents` `4d673bf..0bdaa71`
+- Earlier rounds: superrepo from `c6f7f8ce80`, `autobyteus-agents` from `a71d375`
+- Read as context: `requirements-doc.md`, `design-spec.md`, `solution-revision-record.md` (SR-001 to SR-010), `implementation-handoff.md`, `follow-ups.md`, `evidence/`
 - Design review, API/E2E and delivery records: `N/A`
-- Code Review Revision Record: `code-review-revision-record.md`. Current: `CRR-002`, round 2, `Targeted Delta Review`: the changes stay within CR-001 to CR-004 and the four corrections of the package team's evaluation
+- Code Review Revision Record: `code-review-revision-record.md`. Current: `CRR-003`, round 3, `Targeted Delta Review`: the changes are the fixes of CR-005 to CR-007 and the FU-005 sentences
 - Task size / risk: `Medium` / `Low`, confirmed. No product source file changed, so there is no source-file size audit and no dependency graph to compare.
 
 ## Prior Findings
 
 | Finding | Result | Checked |
 | --- | --- | --- |
-| CR-001 (`Medium`) | `Resolved` for the ten files named | All ten are in the proposed groups; three files moved, their content is unchanged. Descriptions, `Code:` lines and `package.json` follow. The group sizes in the evaluation table match `pnpm test-catalog:files`. The search for more files like these is CR-005 and CR-006 |
-| CR-002 (`Low`) | `Resolved` | `agent-runtimes-now-probe.mjs`, its script, docs, fixture comment and output folder. No old name outside `tickets/`; one is left in FU-004 (CR-007) |
-| CR-003 (`Low`) | `Resolved` | SD-01, the "300 read" statements and FU-003 |
-| CR-004 (`Low`) | `Resolved` | The row is in the template |
+| CR-001 to CR-004 | `Resolved` in round 2 | - |
+| CR-005 (`Medium`) | `Resolved` | The ten files are in `nodes`: six by catalog line, four moved with unchanged content. Descriptions, `Code:` entries and the evaluation table follow |
+| CR-006 (`Low`) | `Resolved` | Two parts have their own group, two stay with a reason. Step 5 says what `all-folders.py` leaves out |
+| CR-007 (`Low`) | `Resolved` | FU-004 names the new probe; FU-005 is closed |
 
-I did not repeat the runs of the three moved files and the renamed probe. They are recorded as the same on both sides, and only paths changed.
+- The changed lines in the 11 moved files are paths only. No old path is left outside `tickets/`.
+- The group sizes in the evaluation table match the catalog: `nodes` 57, `updates` 42, `web-shell` 62, `skills` 45, `mcp-and-tool-lists` 45, `running-agent-updates` 13.
+- I did not repeat the runs. They are recorded as the same on both sides (55 pass, 8 skip, TLU-001 passes).
 
-## The Role Texts (SR-009)
+## The New Group `running-agent-updates`
 
-`Pass`. E1, E2, E3, E8 and the small corrections are in the files as the evaluation words them. `TESTING.md` and the role texts agree.
+**Right as a group.** I read the case names of all 13 files and counted the merges again.
 
-- **E2 works for me.** A wrong answer now ends as `Fail`, and `team-config.json` has a rule that sends a failed test-code review with an API/E2E-owned correction to that engineer. The template's result line and its row say the same as the skill.
-- **E8 works for me.** The investigation is in the ticket folder, so I can read it on a later source review. The sentence says which answer counts: the API/E2E engineer's, for the groups and moves recorded there. Before any API/E2E round there is no investigation, and the plan alone counts. If the implementation engineer changes such a group again afterwards, the check against the group's files decides.
-- Not proven, as SR-009 says: no fresh agent has run the API/E2E engineer's or the test-code review's new texts.
+- **One feature:** every file proves what a running agent gets or is told when its skills or tools change. Both halves subscribe to the same definition changes and are created together in `platform-notice-sources.ts`.
+- **They change together:** in 5 of the 6 merges that touch `tool-list-updates` (`evidence/code-review/crr-003-running-agent-updates.txt`). Seen from `skill-update-notices` it is 5 of 11, but three of those merges are older than `tool-list-updates` (2026-10-29).
+- **Neither belongs where it was:** 2 of 11 with `skills`, 2 of 6 with `mcp-and-tool-lists`.
+- **Not complete:** two files of `skills` belong to it (CR-008).
+- `agy-skill-update-notice-transport` stays in `antigravity-runtime`: it proves how AGY takes the notice.
 
-## Question 1 Again: Does Each Group Hold One Feature?
+**The two parts kept:** both reasons hold. `agent-package-definitions` reads what a package brings, and no single group owns `server-addressing`. The sentence added to DEC-012 covers the second case and asks for a written reason each time.
 
-**Not yet.** You asked me to look at the judgement on `evidence/all-folders.txt`. It does not hold, for two reasons:
+## The FU-005 Sentences (`0bdaa71`)
 
-- **The script sees only part of each group's code.** It uses a product folder only when all its tests are in one group. That leaves out 52 product folders, and 50 of the 79 groups have fewer than two folders left and are not measured. It gives personal settings 0 of 6 with `agent-definitions`, where the design says 6 of 6, because `agent-definition/` itself is left out.
-- **It printed a real case.** `updates` / `node-update`: own 0 of 6.
+`Pass`. I am their first reviewer.
 
-I measured again with all the code that the catalog's `Code:` lines name (`evidence/code-review/crr-002-all-parts.txt`), then the parts that stood out with their exact files (`crr-002-node-updates.txt`). Result: CR-005 and CR-006.
+- **Severity:** a group the plan left out and a failing catalog check are now `Medium`. This fits the skill, which already calls both a `Local Fix`. "So that nobody judged its tests" gives the reason and keeps a harmless omission out.
+- **Three new rows** in the test-code review report: they ask for the same three things as the skill's list, with the same exception for recorded moves.
+- **"Moved"** is in every place E7 of the evaluation names. A round that only moves tests now counts as a changed test and gets a test-code review.
+- **The direct route** stays without a check of the API/E2E engineer's answer. That is the route's design, and `TESTING.md` says so.
 
-### DEC-014
+## DEC-014
 
 - AC-003 protects against needless splits. I checked all twelve runs of rounds 2 to 4 in the agents' own trees (`/tmp/987blind`): the number of groups never changed. Seven runs moved nothing and five moved single files, as the README says.
 - The criterion assumed groups of exactly one feature. The groups used were not that yet, so a right move counted as a failure. Repeating it would test the groups, not the rule.
@@ -49,61 +56,38 @@ I measured again with all the code that the catalog's `Code:` lines name (`evide
 | UC | Status | Evidence |
 | --- | --- | --- |
 | UC-001 to UC-003 | `Confirmed` | The rule in `TESTING.md` "Keeping the catalog true"; one answer per group in both record templates; a missing answer is `Medium` in the reviewer's scorecard |
-| UC-004 | `Confirmed`, with CR-005 | 79 groups; every `Code:` path in the catalog exists; no folder line ends in the name of a group that does not own it because of this ticket |
+| UC-004 | `Confirmed`, with CR-008 | 80 groups; every `Code:` path in the catalog exists; no folder line ends in the name of a group that does not own it because of this ticket |
 | UC-005 | `Confirmed` | The `N/A — no test catalog` sentences are unchanged; the new bullets start "With a test catalog" |
-| UC-006 | `Confirmed` | `check:test-catalog`: 3749 test files, 79 groups, 762 folder lines, OK. No old path outside `tickets/` except in old logs. All imports in moved files resolve |
+| UC-006 | `Confirmed` | `check:test-catalog`: 3749 test files, 80 groups, 762 folder lines, OK. No old path outside `tickets/` except in old logs. All imports in moved files resolve |
 
-Checked again at `adc175d3dd`: `check:test-catalog` is OK, and neither target branch has moved (`origin/personal` `c6f7f8ce80`, `origin/main` `a71d375`).
+Checked again at `9264bb0a51`: `check:test-catalog` is OK, and neither target branch has moved (`origin/personal` `c6f7f8ce80`, `origin/main` `a71d375`).
 
 ## Candidates
 
 | ID | Observation | Disposition | Result |
 | --- | --- | --- | --- |
-| CAND-9 | Node updates in `updates` | `Promote` | CR-005 |
-| CAND-10 | Four more parts change without their group's other code in more than half of their merges | `Promote` | CR-006 |
-| CAND-11 | `agentRuntimesPresentation.spec.ts` in `runtime-accounts`; its source changes with the Agent Runtimes page in 8 of 8 merges | `Reject` | The spec tests only account names and how an account looks |
-| CAND-12 | Credential proxy and integrations page in one group | `Reject` | The package measured integrations and relays at 50%, which is not under half |
-| CAND-13 | Node desktop in `computers` | `Reject` | 5 of 6 with the full code of `computers` |
-| CAND-14 | The runtimes, `teams` and `orgs`, `run-history`, `ts-*` | `Reject` | They are whole groups that change together, not a second feature inside one |
+| CAND-15 | Two tests of a skill added to a running agent are still in `skills` | `Promote` | CR-008 |
+| CAND-16 | `codex-tool-list-reopen.test.ts` in `codex-runtime` | `Reject` | One runtime's own thread handling, by the design's principle for the runtimes |
+| CAND-17 | `platform-notice-sources.ts` in the new group's `Code:` line also creates background task and team change notices | `Reject` | It is the shared place both halves are created in; the entry misleads nobody |
 
 ## Findings
 
-### CR-005 (`Medium`, category 11): the node update tests are in `updates`, but change with `nodes`
+### CR-008 (`Low`, category 7): two tests of the new group's feature are still in `skills`
 
-Protects REQ-007 and UC-004. Classification: `Local Fix`, owner Solution Designer. I missed this in round 1.
+Protects REQ-007. Owner: Solution Designer.
 
-| Files | With `updates` | With `nodes` |
-| --- | --- | --- |
-| `autobyteus-server-ts/tests/unit/node-update/` (1) | 0 of 6 | 4 of 6 |
-| `autobyteus-web/electron/nodeAutoUpdate/__tests__/` (5) | 1 of 4 | 3 of 4 |
-| `autobyteus-web/components/settings/nodes/__tests__/updates/` (3) | 1 of 5 | 4 of 5 |
-| All nine together | **1 of 11** | **8 of 11** |
+| File in `autobyteus-server-ts/tests/unit/agent-execution/` | Proves |
+| --- | --- |
+| `backends/skills/mid-run-workspace-skills.test.ts` | A skill added to a running agent's definition is linked for the run, on Claude, Codex and Grok |
+| `skills/agent-run-apply-definition-skills.test.ts` | A running agent's changed definition is handed to its runtime |
 
-- They test how a node is brought to another version: the version cell, "Update to <version>" and the automatic switch in the node's row on the Nodes page, and the server route behind them. `updates` is about the desktop app's own updates and the notices.
-- A ticket on the Nodes page that picks `nodes` misses these nine tests today.
-- One more file of the same kind: `autobyteus-web/types/__tests__/web-shell/node.spec.ts` tests the node registry's entries and node IDs. `types/node.ts` changes with `nodes` in 6 of 11 merges.
+- Both test `applyDefinitionSkills`. Its only caller in the product is `skill-update-notice-service.ts`, the new group's code.
+- Their twin for tools, `immediate-tool-list-apply.test.ts`, did move, and it tests `applyDefinitionSkills` too.
+- A ticket that changes how a running agent takes a new skill and picks only `running-agent-updates` misses both.
 
-**Action:** give the ten files to `nodes`. For `tests/unit/node-update/` and `electron/nodeAutoUpdate/` a catalog line is enough. The three web specs and `node.spec.ts` move to a `nodes/` folder, because their folders carry another group's name. Move the `Code:` entries and "node updates" to `nodes`, correct the evaluation table, and run the four moved files once.
+**Why `Low`:** CR-001 and CR-005 were whole features in the wrong group. Here both groups hold one feature, and two single files are left behind.
 
-### CR-006 (`Low`, category 10): the record says no part is left, but four are under the bar
-
-Design step 5 says `all-folders.txt` "shows no further misplaced feature". With the fuller measure, these parts change without their group's other code in more than half of their merges:
-
-| Part | Group | With the group's other code |
-| --- | --- | --- |
-| `skill-update-notices` | `skills` | 2 of 11 |
-| `agent-package-definitions` | `agent-packages` | 2 of 6 |
-| `tool-list-updates` | `mcp-and-tool-lists` | 2 of 6 |
-| `server-addressing` | `node-access` | 2 of 6 |
-
-None of them clearly belongs to another existing group, and many of the merges are wide or touch one file of the part, so I do not call them wrong. The strongest case is `skill-update-notices`: its three real changes (3, 7 and 10 files) all came without other `skills` code.
-
-**Action:** decide each one, split or keep, and write the reason next to DEC-012. Correct step 5 and say what `all-folders.py` leaves out. Keeping all four with a reason is fine.
-
-### CR-007 (`Low`, category 10): two follow-ups to correct before they are sent
-
-- FU-004 names `model-routing-settings-probe`, which no longer exists: it is `agent-runtimes-now-probe`.
-- FU-005 now lists five gaps, and its action says "Close the four gaps".
+**Action:** move them to `backends/running-agent-updates/` (its catalog line exists) and `running-agent-updates/` (this line replaces `tests/unit/agent-execution/skills/`). In `TEST-CATALOG.md`, "Changes that reach other features", item 1 sends Codex thread changes to `skills` because of the first file: name `running-agent-updates` there. Correct the two rows of the evaluation table and run both files once.
 
 ## Structural Checks
 
@@ -111,13 +95,14 @@ None of them clearly belongs to another existing group, and many of the merges a
 | --- | --- | --- |
 | Behavior and approved texts | 1 | `Pass` |
 | Ownership: the rule has one owner, `TESTING.md`; catalog and skills point to it | 4 | `Pass` |
+| Placement of files | 7 | `Pass` with CR-008 (`Low`) |
 | Names | 8 | `Pass` |
 | No old group id or compatibility entry kept | 9 | `Pass` |
-| Records and docs match the result | 10 | `Fail`: CR-006, CR-007 |
-| Test Plan And Placement: every moved test in its group's folder | 11 | `Pass` for the files moved this round |
+| Records and docs match the result | 10 | `Pass` |
+| Test Plan And Placement: every moved test in its group's folder | 11 | `Pass` |
 | Test Plan And Placement: catalog entries and check | 11 | `Pass`: check OK |
-| Group Evaluation borne out by the files | 11 | `Fail`: `updates`, `web-shell` (CR-005) |
-| Data, spines, dependencies, interfaces, file structure | 2, 3, 5, 6, 7 | `N/A`: no product code |
+| Group Evaluation borne out by the files | 11 | `Pass`: each changed group holds one feature; two single files are CR-008 |
+| Data, spines, dependencies, interfaces | 2, 3, 5, 6 | `N/A`: no product code |
 
 - Docs impact: `No`.
 
@@ -131,13 +116,13 @@ None of them clearly belongs to another existing group, and many of the merges a
 | 4 | Ownership | 10 | |
 | 5 | Dependencies | 10 (`N/A`) | |
 | 6 | Interfaces | 10 (`N/A`) | |
-| 7 | Separation and placement of files | 10 | |
+| 7 | Separation and placement of files | 9.5 | CR-008 |
 | 8 | Naming | 10 | |
 | 9 | No legacy | 10 | |
-| 10 | Cleanup | 9.2 | CR-006, CR-007 |
-| 11 | Tests | 8 | CR-005 |
+| 10 | Cleanup | 10 | |
+| 11 | Tests | 10 | |
 
-Overall 9.7. The pass bar is 9.2 in every category; category 11 is below it.
+Overall 10.0 (9.95). The pass bar is 9.2 in every category; every category reaches it.
 
 ## Follow-ups
 
@@ -145,13 +130,14 @@ Overall 9.7. The pass bar is 9.2 in every category; category 11 is below it.
 
 ## Residual Risks
 
-- How often parts change together rests on few merges for small parts.
-- My measure depends on the catalog's `Code:` lines. Where a line names little or no web code, a part can look more separate than it is; I checked by hand only the parts named in this report. Parts with fewer than four merges are not judged.
-- Not run by anyone here: the probes and gated tests listed at the end of `implementation-handoff.md`.
+- How often parts change together rests on few merges for small parts. Parts with fewer than four merges are not judged.
+- For most groups that this ticket did not change I read the description and measured the code, not every test.
+- No fresh agent has run the API/E2E engineer's or the test-code review's new texts.
+- Not run by anyone here: the probes and gated tests listed at the end of `implementation-handoff.md`, and the 8 cases that need real provider accounts.
 
 ## Latest Authoritative Result
 
-- Review Decision: `Fail` (CRR-002)
-- Classification: `Local Fix`, all three findings, owner Solution Designer
-- Recommended Recipient: `/solution_designer`
-- Next round: a `Targeted Delta Review` of CR-005 to CR-007. I know of no other part to raise under question 1.
+- Review Decision: `Pass` (CRR-003), with CR-008 (`Low`) open
+- Recommended Recipient: `/solution_designer`, who finalizes both repositories
+- CR-008 can be fixed before the merge without another review, when the change is only what its action names.
+- Any other change after `9264bb0a51` or `0bdaa71`, such as the three lines in `TESTING.md` that wait for Ryan, needs its own look.

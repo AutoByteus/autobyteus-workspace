@@ -4,6 +4,7 @@
 | --- | --- | --- | --- | --- | --- |
 | CRR-001 | `code-review-report.md` | Ryan's request, sent by `/solution_designer` (SR-007) | N/A | `Fail` | CR-001 to CR-004 |
 | CRR-002 | `code-review-report.md` | Fixes for CRR-001 (SR-008) and the role text corrections (SR-009) | `Fail` | `Fail` | CR-005 to CR-007 |
+| CRR-003 | `code-review-report.md` | Fixes for CRR-002 and the FU-005 sentences (SR-010) | `Fail` | `Pass` | CR-008 (`Low`) |
 
 ## CRR-001: first review (2026-12-28)
 
@@ -33,5 +34,18 @@
   - CR-007 (`Low`): FU-004 names the probe's old name; FU-005 counts four gaps and lists five.
 - Role texts: `Pass`. E2 and E8 work for the code reviewer.
 - Evidence: `evidence/code-review/crr-002-all-parts.txt`, `crr-002-node-updates.txt`, each with its script.
+- Follow-ups added: none.
+- Recommended recipient: `/solution_designer`
+
+## CRR-003: the second fixes, the new group and the FU-005 sentences (2026-12-28)
+
+- Entry point, round, scope: `Implementation Review`, round 3, `Targeted Delta Review`
+- Reviewed: superrepo `aa940c5904..9264bb0a51`, `autobyteus-agents` `4d673bf..0bdaa71`
+- Linked revision: SR-010
+- Prior findings: CR-005 to CR-007 `Resolved`.
+- Result: `Pass`; category 7 at 9.5, all others 10.
+  - CR-008 (`Low`): two tests of a skill added to a running agent are still in `skills`; they belong to `running-agent-updates`.
+- The group `running-agent-updates` is right, and so are the reasons for the two parts kept.
+- The FU-005 sentences: `Pass`.
 - Follow-ups added: none.
 - Recommended recipient: `/solution_designer`
