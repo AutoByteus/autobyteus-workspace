@@ -297,3 +297,7 @@
 - The user named the improvements that matter: the feedback he gave again and again ("the number one question"), where an agent struggled and succeeded only after several tries, and whether agent and skills are well structured without redundant text. REQ-025, REQ-026 changed, AC-024 new. "Work the way I like it" became "Learn from my feedback". With the designer.
 - For the architecture: the package's skill must look for feedback and repeated tries in the journals, and check the text's structure on its own order.
 - Checked: design `ec93c412`, nine pictures seen and clicked in the browser: ideas for creating and improving, a second idea, own words with an idea, another tab and back, choosing another agent. No finding. The designer's own decisions accepted: the card "A weekly task", the name Builder also in Chinese, a link to the ideas in a narrow window, an unchanged idea goes with its agent, open or closed remembered for the Agent Builder alone. The final approval is open.
+
+### SR-041: sample questions, not buttons
+
+- The user about `ec93c412`: the ideas look like buttons instead of questions or ideas. My check above missed it: I compared with my brief, which allowed buttons, not with his words "sample questions". REQ-026, AC-024, DEC-028 changed: whole sentences in the person's own voice, shown as text; what is shown is what is written. With the designer, who shows me variants first.
