@@ -57,3 +57,11 @@
 - To find what the review could still have missed, every folder was measured, not only the suspected ones (`evidence/all-folders.txt`).
 - Also at Ryan's request: the Agent Package Creator Team evaluates the role texts. Nothing is merged before both are done.
 - Approval and classification unchanged. Route: back to `/code_reviewer` for the changes only.
+
+## SR-009: The Agent Package Creator Team's evaluation (2026-12-28)
+
+- Trigger: Ryan asked that team to evaluate the role texts. Verdict: they fit the whole team; the unchanged roles and `team.md` need no change. Four places to correct before the merge (E1, E2, E3, E8), the rest small (`evidence/role-texts-evaluation.md`; its reviewer passed the evaluation).
+- Change: all of it taken over in the team's wording, in 8 role texts and in `TESTING.md`. E8 is the main one: after the API/E2E engineer splits a group, a later source review now also reads that engineer's answer; before, a right split could fail.
+- Not proven: no fresh agent has run the API/E2E engineer's or the test-code reviewer's new texts. Watch the first real tickets.
+- Open, for Ryan: the three lessons on how to judge a group. The team agrees with them and proposes wording. They are not in the texts.
+- Approval: within Ryan's direction; no rule changes who does what. Classification unchanged. Route: `/code_reviewer`, the changes only.

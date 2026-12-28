@@ -1,6 +1,6 @@
 # Handoff to code review: autobyteus-987
 
-- **Result:** `Architecture Design Complete`, SR-008, and implemented. Size `Medium`, risk `Low`. **Ryan asked for this code review** before anything is merged.
+- **Result:** `Architecture Design Complete`, SR-009, and implemented. Size `Medium`, risk `Low`. **Ryan asked for this code review** before anything is merged.
 - **Request:** engineers evaluate and reorganize the test groups themselves in every ticket, and all groups are put in order once, in this ticket. His words are in `requirements-doc.md`.
 - **Approval:** Ryan, 2026-12-28.
 - **Who did what:** the implementation engineer split `runtime-management` and wrote the rule and role texts. The Solution Designer did the rest, so its own work has had no second reader yet.
@@ -10,7 +10,7 @@
 | Repository | Worktree | Base → head | Target |
 | --- | --- | --- | --- |
 | Superrepo | `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-987-test-group-upkeep` | `c6f7f8ce80` → `codex/autobyteus-987-test-group-upkeep` | `personal` |
-| `autobyteus-agents` | `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-agents-987-test-group-upkeep` | `a71d375` → `3861591` | `main` |
+| `autobyteus-agents` | `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-agents-987-test-group-upkeep` | `a71d375` → `4d673bf` | `main` |
 
 Never edit the main checkout of `autobyteus-agents`: running teams read it. Nothing is pushed.
 

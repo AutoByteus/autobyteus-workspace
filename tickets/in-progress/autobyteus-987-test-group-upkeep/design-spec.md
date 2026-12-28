@@ -2,7 +2,7 @@
 
 ## Solution And Approval Basis
 
-- Solution revision: SR-008. Requirements: `requirements-doc.md`, approved by Ryan 2026-12-28. Separate design approval: `Not required`.
+- Solution revision: SR-009. Requirements: `requirements-doc.md`, approved by Ryan 2026-12-28. Separate design approval: `Not required`.
 - Design status: `Ready`. Evidence: `investigation-notes.md`.
 - Authorities read (2026-12-28): `references/design-principles.md`, `references/project-documents.md`, `references/ticket-scope.md`, project `DESIGN.md`. No conflict found.
 
@@ -61,6 +61,8 @@ On the direct route (Small or Medium with Low risk) there is no source review. A
 Overlap check, one pass: the rule's text would otherwise stand in five places; one owner, `TESTING.md`. The skills serve every project, so they state the duty in general words and send the reader to the project's guideline.
 
 ## Texts
+
+The final wording is in the files. It differs from the drafts below where the package team's evaluation corrected it (SR-009).
 
 ### 1. `TESTING.md`, "Keeping the catalog true"
 

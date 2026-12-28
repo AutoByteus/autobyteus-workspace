@@ -221,3 +221,7 @@ By the implementation engineer of the Software Engineering Team, 2026-12-28 (aut
 
 - `agents/code-reviewer/skills/code-reviewer/SKILL.md`: "If no durable test file changed ..." now names the steps in their order: first the Group Evaluation, then `Not Applicable`. In the test-code review list, the Group Evaluation is an item of its own, because one item held two checks.
 - `templates/implementation-handoff-template.md` and `templates/api-e2e-coverage-investigation-template.md`: the line above each table says `None` when the ticket adds, changes or moves no test, as use case M1 of section 6 expects.
+
+- 2026-12-28, by the Solution Designer, after code review finding CR-004: `templates/api-e2e-test-review-report-template.md` (code reviewer) gets one row for the Group Evaluation. `SKILL.md` asks for this check also when no test changed, and the template had no place to record it.
+
+- 2026-12-28, by the Solution Designer: E1 to E6, E8 to E10 of `evaluation-of-committed-texts.md` applied in the wording it proposes. E7 stays a follow-up (FU-005).

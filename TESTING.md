@@ -169,9 +169,10 @@ it runs on every ticket. The catalog is the map for steps 2 and 3 above:
 - **Where the record goes.** The implementation engineer writes it in the implementation handoff's
   "Test Impact Plan" before changing code. The API/E2E engineer picks the groups again on its own
   and records them in its coverage investigation's "Independent Group Pick" before it reads the
-  handoff's plan, then works from the union. The code reviewer compares the picked groups with the
-  diff: a test the ticket changed outside them means the plan or the catalog was wrong; fix the
-  plan, and correct the catalog in the same ticket.
+  handoff's plan, then works from the union. When the ticket has a code review, the code reviewer
+  compares the picked groups with the diff: a test the ticket changed outside them, other than one
+  that a Group Evaluation records as moved or put in a new group, means the plan or the catalog was
+  wrong; fix the plan, and correct the catalog in the same ticket.
 
 **What this can miss.** The catalog and the search find the tests a change reaches through a
 feature or a name. They do not find a failure caused by the environment, a failure already on the
@@ -183,7 +184,7 @@ the rest (autobyteus-823).
 ### Keeping the catalog true
 
 The implementation engineer and the API/E2E engineer are the librarians of every test they add,
-change or move; the code reviewer checks their work.
+change or move; the code reviewer checks their work when the ticket has a code review.
 
 - A new test goes into its group's folder, with a name that says what it proves. A test that
   proves another group's feature moves to that group's folder.
@@ -215,15 +216,16 @@ Signs that a group needs work:
 - Two groups are always needed together because they are one feature.
 
 Never stretch a description to fit a second feature. A test that fits two groups equally well stays
-where it is, so that tickets don't move it back and forth. Move tests without changing what they assert, and
-run the moved ones once. Stay with the groups your ticket touches and the groups that receive their
-files; another group that needs work is a follow-up. `others` is no feature: its rule is that its
-tests read the whole code base.
+where it is, so that tickets don't move it back and forth. Move tests without changing what they
+assert, and run the moved ones once; the API/E2E engineer runs moved API and E2E tests. Stay with
+the groups your ticket touches and the groups that receive their files; another group that needs
+work is a follow-up. `others` is no feature: its rule is that its tests read the whole code base.
 
 Write one answer per group: "still one feature", or what you changed, with the reason. The
 implementation engineer writes it in the Test Impact Plan. The API/E2E engineer judges the same groups
-on its own, after using them, and corrects what was missed. The code reviewer checks the answers
-against the groups' files.
+on its own, after using them, and corrects what was missed or wrong. When the ticket has a code
+review, the code reviewer checks the answers against the groups' files; without one, the API/E2E
+engineer's answer is the last check.
 
 ### Which layer proves the change
 
