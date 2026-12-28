@@ -260,6 +260,10 @@
 //   MSP-98-1 autobyteus-98 AC-001, AC-005, AC-010  Save in an application's Configure with a conversation that exists:
 //                  Configure stays and says it switched, in English and Simplified Chinese; a folder alone leaves at once:
 //                  `mobile-applications-98-cases.mjs` (its own node apps98, scripted AGY with two models).
+//   MSP-986-1…7 autobyteus-986  An application's computers on the phone, with the sample Computer Desk: the picture in the
+//                  page, a tap opening the viewer, two fingers and the keyboard, Back and the browser's Back, control from the
+//                  page, phone access off, the computer removed and the phone removed, and no page pass in a log:
+//                  `mobile-applications-986-cases.mjs` (its own node apps986, a scripted screen; needs the frontend SDK built).
 //   MSP-39-1 autobyteus-39 AC-012  Dictation in an application's agent chat: the microphone notice in the phone's application
 //                  bar, its Cancel, ⋮ and ←: `mobile-applications-39-cases.mjs`, on the 781 stack after MSP-789-2.
 //   MSP-789-1…2 autobyteus-789  Phone Configure for an application's settings (Lead Radar's own: help text, the choice and
@@ -348,6 +352,8 @@ import { MOBILE_APPLICATIONS_39_CASE_IDS } from './mobile-applications-39-cases.
 import { runMobileApplications816Cases } from './mobile-applications-816-cases.mjs';
 import { runMobileApplications72Cases } from './mobile-applications-72-cases.mjs';
 import { runMobileApplications98Cases } from './mobile-applications-98-cases.mjs';
+// MSP-986-1..7 (autobyteus-986): an application's computers on the phone, with the sample application (its own node apps986).
+import { runMobileApplications986Cases } from './mobile-applications-986-cases.mjs';
 // MSP-902-1..15 (autobyteus-902): Accounts on the phone, on its own node golf with stand-in runtime programs.
 import { runAccountsCases } from './mobile-accounts-902-cases.mjs';
 import { createStopWire } from '../fixtures/stop-generation-wire.mjs';
@@ -2876,6 +2882,7 @@ const runCases = async () => {
   await runMobileApplications98Cases({ runCase, serverAt, freePort, chromium, executablePath, outputDir, evidence, waitFor, assert, sleep, redact });
   await runAccountsCases({ runCase, serverAt, freePort, chromium, executablePath, outputDir, evidence, selected, sleep, waitFor, assert, redact, root });
   await runMobileApplications781Cases({ runCase, serverAt, freePort, chromium, executablePath, outputDir, evidence, selected, sleep, waitFor, assert, redact });
+  await runMobileApplications986Cases({ runCase, serverAt, freePort, chromium, executablePath, outputDir, evidence, selected, sleep, waitFor, assert, redact });
 
   await runCase('MSP-32', async () => {
     // autobyteus-435 REQ-010 (c): MSP-13 revoked the open phone (label `phone`), whose Check took it to pairing; the page
