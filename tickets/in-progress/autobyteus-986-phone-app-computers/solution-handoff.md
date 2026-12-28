@@ -13,7 +13,7 @@ The user, away from home, uses an application on his phone. Its agent works on i
 
 - Requirements: `Approved` by the user on 2026-12-28 in his own words (`requirements-doc.md`, Document Status): a paired phone may see **and control** the computers of an open application's own agents (DEC-001, the security decision), in the style of the present Computers viewer (DEC-002, pictures approved).
 - His second message the same day asks that the platform offers this viewer to every application. On the phone this design does that (DEC-006). A ready-made viewer with buttons for applications on the desktop is proposed as its own Task (FU-003); he was told so and may still ask for both together. That would be a requirements change and come back to the Solution Designer.
-- Release (DEC-007, his word of 2026-12-28): after the merge this ticket releases a new beta as `RELEASE.md` says; no stable release. Publishing the SDK to npm after the beta waits for his answer (DEC-008). Then the Project Task Manager tells the Linux computer (FU-002).
+- Release (DEC-007, his word of 2026-12-28): after the merge this ticket releases a new beta as `RELEASE.md` says; no stable release. Right after the beta it publishes the application SDK packages to npm (DEC-008, his word of the same day). Then the Project Task Manager tells the Linux computer (FU-002).
 
 ## Answer to architecture review round 1 (ARCH-REV-001)
 

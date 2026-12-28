@@ -53,3 +53,7 @@
 - Next action: architecture review round 2
 
 **Review result for SR-004:** Pass, `design-review-report.md`, ARCH-REV-002 (2026-12-28). AR-001 to AR-004 resolved. AR-005 (Low) stays open for the next design revision: show the hosted computer screen on DS-001 and name the function that gives it the page's visibility.
+
+**Clarification, 2026-12-28:** the user asked whether the release is in the requirements. It was only in DEC-007; it now also stands in the requirements' Document Status and In Scope. No change of behavior, design or decision.
+
+**Decision, 2026-12-28:** DEC-008 is decided by the user: "this release should not only release our product to the beta but also release different like NPM libraries … whatever should be released, should be released". This ticket releases the beta and then publishes the application SDK to npm. Requirements (Document Status, In Scope, DEC-008), handoff and FU-002 updated. No change of behavior or design.

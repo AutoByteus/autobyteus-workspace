@@ -12,6 +12,7 @@
 - Approved by and reference: `User`, 2026-12-28, in the Solution Designer's conversation, answering DEC-001 and DEC-002 with the prototype pictures in front of him: "Of course, this phone needs to be able to see and control the computers because … we have a job application … a marketing application … the other applications which all need the computer engine … the user needs to be able to … take over and see a screen", and "it would be nice the same style like how the current computers … I mean the UI styling can be like that. … You have like a feed [Fit], you have control, you have maximized stuff like that."
 - The user's second message, same day and conversation: "exactly reuse the current … screen reviewer … is it possible to make it as components offered from the platform? … because currently the platform offers to also provide the chat components … Then any application can use the UI component provided by the platform. It's like reusable." Recorded as DEC-006; it confirms DEC-002 (a) and asks that every application gets it.
 - Exact approved requirements baseline / solution revision: `SR-001`, with DEC-006 (`SR-002`)
+- **Release: required.** After the merge this ticket releases a new beta, as `RELEASE.md` says (the user's word of 2026-12-28, said again the same day; DEC-007). Then it publishes the application SDK packages to npm, as `RELEASE.md`, "Application SDK packages (npm)", says (his word of the same day; DEC-008). The ticket is not finished before both are out. No stable release
 - Behavior-defining supplements: `evidence/prototype/iphone-take-over.png` (approved with SR-001)
 
 ## Problem And Desired Outcome
@@ -50,7 +51,7 @@
 
 ### In Scope
 
-UC-001 to UC-007, UC-009 and UC-013. The phone's one existing screen viewer is reused; its changes (UC-004, UC-005) apply wherever the phone shows it.
+UC-001 to UC-007, UC-009 and UC-013, and after the merge a new beta and the application SDK on npm (DEC-007, DEC-008). The phone's one existing screen viewer is reused; its changes (UC-004, UC-005) apply wherever the phone shows it.
 
 ### Out Of Scope
 
@@ -149,7 +150,7 @@ As the standard of this team: a blocking finding cites a requirement, criterion 
 | DEC-005 | In which mode does the viewer return after the phone was locked? | A forgotten Control | Control or View only | View only, the viewer's existing rule | Solution Designer | Decided |
 | DEC-006 | Is the viewer a part that the platform offers to every application? | The user asked for it, as with the agent chat | (a) on the phone, AutoByteus's own viewer opened by the SDK's existing call: every application has it, and an improvement reaches all of them without a rebuild; (b) also a ready-made viewer with its buttons for an application's page on the desktop, like the agent chat: new look on the desktop, which needs his approval with pictures | (a) in this Task: it is what DEC-002 already does. (b) as its own Task directly after (`FU-003`), so that the phone is not held up. The user was told so on 2026-12-28 and may still ask for both together | Solution Designer; the user may change it | Decided |
 | DEC-007 | What does this ticket deliver at its end? | The user's word is needed for a release | The user, 2026-12-28: "this ticket doesn't just reflect job or other vertical AI application. We just make it possible. … afterwards … this ticket needs to release the new beta. … Project task manager will send a message to the Linux computer." | The platform only, no application. After the merge this ticket releases a new **beta** as `RELEASE.md` says; no stable release. The Project Task Manager then tells the Linux computer | User | Decided |
-| DEC-008 | Is the application SDK published to npm after that beta? | Applications need the new SDK for typing on the phone; `RELEASE.md` ships SDK changes after an AutoByteus release that carries them; a published version cannot be taken back | Publish after the beta, or later | Publish it right after the beta: without it the Linux computer cannot rebuild its applications. Asked on 2026-12-28; holds up nothing before the beta | User | Needs user |
+| DEC-008 | Is the application SDK published to npm after that beta? | Applications need the new SDK for typing on the phone; `RELEASE.md` ships SDK changes after an AutoByteus release that carries them; a published version cannot be taken back | Publish after the beta, or later | Publish it right after the beta: without it the Linux computer cannot rebuild its applications. **The user chose this**, 2026-12-28: "this release should not only release our product to the beta but also release different like NPM libraries … whatever should be released, should be released" | User | Decided |
 | DEC-009 | What happens to the page's small picture when the phone is put away? | It would end with an error each time | Leave it (every application handles it) or bring it back | Bring it back, as the viewer does (UC-008): found by the architecture review; everyday use on a phone | Solution Designer | Decided |
 
 ## Traceability
