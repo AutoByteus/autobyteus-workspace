@@ -1,0 +1,21 @@
+# Check: how the round 2 iPhone tests were run
+# Commit: 299c3266da (code), dff559d2b0 (HEAD)
+# Environment: macOS 26.7.5, temporary harness, not part of the repository
+# Date: 2026-12-28
+#!/bin/bash
+# TEMPORARY (autobyteus-986 API/E2E): run some of Tmp986UITests on my simulator against the journey node.
+# Usage: ios-run.sh <result name> <via lan|https> <app name> <app key> <computer id> <test>...
+NAME=$1; VIA=$2; APPNAME=$3; KEY=$4; COMPUTER=$5; shift 5
+cd /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-986-phone-app-computers || exit 1
+S=/tmp/a986-api/stack; U=$(cat /tmp/a986-api/sim.udid)
+CONTROL=http://127.0.0.1:$(python3 -I -c 'import json;print(json.load(open("/tmp/a986-api/stack/stack-info.json"))["controlPort"])')
+ONLY=(); for t in "$@"; do ONLY+=("-only-testing:AutoByteusMobileUITests/Tmp986UITests/$t"); done
+mkdir -p /tmp/a986-api/ios-results; rm -rf "/tmp/a986-api/ios-results/$NAME.xcresult"
+env -i PATH="$PATH" HOME="$HOME" USER="$USER" TMPDIR=/private/tmp/a986-api/tmp \
+  TEST_RUNNER_A986_CONTROL="$CONTROL" TEST_RUNNER_A986_SECRETS="$S/secrets.json" TEST_RUNNER_A986_VIA="$VIA" \
+  TEST_RUNNER_A986_APP="$APPNAME" TEST_RUNNER_A986_APP_KEY="$KEY" TEST_RUNNER_A986_COMPUTER="$COMPUTER" TEST_RUNNER_A986_O3="http://127.0.0.1:$(cat /tmp/a986-api/o3/port)" \
+  xcodebuild test-without-building -project autobyteus-ios/AutoByteusMobile.xcodeproj -scheme AutoByteusMobile -destination "id=$U" \
+  -derivedDataPath /tmp/a986-api/ios-dd -resultBundlePath "/tmp/a986-api/ios-results/$NAME.xcresult" "${ONLY[@]}" > "/tmp/a986-api/logs/ios-$NAME.log" 2>&1
+code=$?
+grep -E "^MARK |Test Case .*(passed|failed|skipped)|error: |XCTAssert|TEST EXECUTE" "/tmp/a986-api/logs/ios-$NAME.log" | sed -E 's/pp\.[A-Za-z0-9_.-]+/pp.…/g' | cut -c1-420
+echo "xcodebuild exit=$code"

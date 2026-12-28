@@ -1,0 +1,384 @@
+# Check: the round 2 journey node (real server, sample app and its copies, real computers)
+# Commit: 299c3266da (code), dff559d2b0 (HEAD)
+# Environment: macOS 26.7.5, temporary harness, not part of the repository
+# Date: 2026-12-28
+/**
+ * TEMPORARY (autobyteus-986 API/E2E, API-06..API-12): one isolated node with real computers, for the real phone apps and
+ * the desktop app. Not part of the test suite: removed after the run; a copy is kept in the ticket's evidence.
+ *
+ * The node is this worktree's `dist/app.js` on 127.0.0.1 (node access on: every request needs a credential), with a
+ * Computer Engine installed from a test-signed catalog (the test engine VM) and the scripted AGY CLI as the applications'
+ * runtime. Applications: the sample Computer Desk, and a copy of it whose page is built with the published SDK 0.7.1.
+ * Reached by: the Android emulator at 10.0.2.2; the iOS simulator through a forwarder on this computer's LAN address
+ * that accepts connections from this computer only; `https` through a second forwarder that ends TLS and delays.
+ * Control: `http://127.0.0.1:<control>/…`. Pairing links go to a mode-600 file and are never printed.
+ */
+import { execFileSync } from "node:child_process";
+import fs from "node:fs";
+import http from "node:http";
+import { createRequire } from "node:module";
+import net from "node:net";
+import os from "node:os";
+import path from "node:path";
+import tls from "node:tls";
+import { describe, expect, it } from "vitest";
+import {
+  createSanitizedTestEnvironment,
+  removeOwnedTestRuntime,
+  reserveLoopbackPort,
+  startBuiltTestServer,
+  testRuntimeRoot,
+} from "../../test-support/live-e2e/test-runtime-bootstrap.mjs";
+import {
+  TestExtensionCatalog,
+  computerEnginePackageFolder,
+  engineDocker,
+  installStandInEngine,
+  recordingDockerShim,
+  testEngineEndpoint,
+} from "./e2e/computers/helpers/test-engine.js";
+import { disposeHarness } from "./e2e/applications/helpers/listing-harness.js";
+
+type Json = Record<string, any>;
+const STACK = process.env.A986_STACK_DIR ?? "";
+const LAN = process.env.A986_LAN_IP ?? "";
+const repo = path.resolve(import.meta.dirname, "../..");
+const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+const log = (line: string) => fs.appendFileSync(path.join(STACK, "stack.log"), `${new Date().toISOString()} ${line}\n`);
+
+describe.skipIf(!STACK)("autobyteus-986 journey node", () => {
+  it("serves until told to quit", async () => {
+    const ENGINE = testEngineEndpoint()!;
+    const PACKAGE = computerEnginePackageFolder()!;
+    const docker = engineDocker(ENGINE);
+    const runtimeRoot = path.join(testRuntimeRoot, `a986-journey-${process.pid}`);
+    const home = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "a986-home-")));
+    const scratch = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "a986-pkg-")));
+    const toolLogFile = path.join(home, "agy-tool-calls.jsonl");
+    const catalog = new TestExtensionCatalog();
+    const hostDocker = recordingDockerShim(path.join(scratch, "bin"));
+    const port = await reserveLoopbackPort();
+    const lanPort = await reserveLoopbackPort();
+    const tlsPort = await reserveLoopbackPort();
+    const controlPort = await reserveLoopbackPort();
+    const seen = new Set<string>();
+    let server: Awaited<ReturnType<typeof startBuiltTestServer>>;
+    let url = "";
+
+    const start = async () => startBuiltTestServer({
+      runtimeRoot, port, timeoutMs: 240_000,
+      environment: createSanitizedTestEnvironment({
+        HOME: home, PATH: `${hostDocker}:${process.env.PATH ?? "/usr/bin:/bin"}`, ...catalog.nodeEnvironment(),
+        OLLAMA_HOSTS: "http://127.0.0.1:9", LMSTUDIO_HOSTS: "http://127.0.0.1:9", LOG_LEVEL: "DEBUG", AUTOBYTEUS_HTTP_ACCESS_LOG_MODE: "all",
+        ANTIGRAVITY_CLI_COMMAND: path.join(repo, "autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs"),
+        AUTOBYTEUS_NODE_DESKTOP_SOCKET: "/tmp/a986-api/desk.sock", AUTOBYTEUS_STARTER_SOCKET: "/tmp/a986-api/starter-none.sock", RUN_AGY_FAILURE_E2E: "1", AGY_FAKE_CASE: "linked_skills", AGY_FAKE_TOOL_LOG: toolLogFile,
+      }),
+    });
+    /** Everything the node has written, across restarts, in one file (AC-010). */
+    let kept = "";
+    const flushNodeLog = () => fs.writeFileSync(path.join(STACK, "node.log"), kept + server.output(), { mode: 0o600 });
+
+    const gql = async (query: string, variables: Json = {}): Promise<Json> => {
+      const response = await fetch(`${url}/graphql`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ query, variables }) });
+      const body = await response.json() as Json;
+      if (body.errors?.length) throw new Error(`GraphQL: ${body.errors.map((e: Json) => e.message).join(" | ").slice(0, 400)}`);
+      return body.data;
+    };
+    const rest = async (method: string, route: string, body?: unknown, headers: Json = {}) => {
+      const response = await fetch(`${url}/rest${route}`, {
+        method, headers: { ...(body === undefined ? {} : { "content-type": "application/json" }), ...headers },
+        body: body === undefined ? undefined : JSON.stringify(body),
+      });
+      const text = await response.text();
+      let parsed: any = null;
+      try { parsed = text ? JSON.parse(text) : null; } catch { parsed = text.slice(0, 300); }
+      return { status: response.status, body: parsed };
+    };
+
+    await catalog.start();
+    server = await start();
+    url = server.serverUrl;
+    log(`node healthy on ${port}`);
+    await installStandInEngine(url, catalog, ENGINE, PACKAGE);
+    log("computer engine installed");
+
+    // ---- applications ----------------------------------------------------------------------------------------------
+    const desk = path.join(repo, "applications/computer-desk/dist/importable-package");
+    const current = path.join(scratch, "current");
+    fs.cpSync(desk, current, { recursive: true });
+    const earlier = path.join(scratch, "earlier");
+    fs.cpSync(desk, earlier, { recursive: true });
+    const earlierApp = path.join(earlier, "applications/computer-desk");
+    const manifest = JSON.parse(fs.readFileSync(path.join(earlierApp, "application.json"), "utf8"));
+    fs.writeFileSync(path.join(earlierApp, "application.json"), JSON.stringify({ ...manifest, name: "Computer Desk 0.7.1" }, null, 2));
+    const fixture = path.join(repo, "autobyteus-web/tests/e2e/phone/fixtures/application-sdk-0.7.1");
+    const work = path.join(scratch, "sdk071");
+    for (const [name, file] of [
+      ["@autobyteus/application-frontend-sdk", "autobyteus-application-frontend-sdk-0.7.1.tgz"],
+      ["@autobyteus/application-sdk-contracts", "autobyteus-application-sdk-contracts-0.7.1.tgz"],
+    ] as const) {
+      const target = path.join(work, "node_modules", name);
+      fs.mkdirSync(target, { recursive: true });
+      execFileSync("tar", ["-xzf", path.join(fixture, file), "--strip-components=1", "-C", target]);
+    }
+    fs.mkdirSync(path.join(work, "node_modules/@novnc"), { recursive: true });
+    fs.symlinkSync(fs.realpathSync(path.join(repo, "autobyteus-application-frontend-sdk/node_modules/@novnc/novnc")), path.join(work, "node_modules/@novnc/novnc"), "dir");
+    fs.copyFileSync(path.join(fixture, "computer-page.js"), path.join(work, "computer-page.js"));
+    const esbuild = createRequire(path.join(repo, "autobyteus-application-devkit/package.json"))("esbuild");
+    await esbuild.build({ absWorkingDir: work, entryPoints: ["computer-page.js"], bundle: true, format: "esm", platform: "browser",
+      target: "es2022", outfile: path.join(earlierApp, "ui/app.js"), logLevel: "silent" });
+
+    const diagnostics: Array<readonly [string, string]> = [];
+    // TEMPORARY (API-15): writes the touches, clicks and scrolls the application's page receives onto the page itself.
+    const eventLog = `
+;(() => {
+  const box = document.createElement("div");
+  box.style.cssText = "position:fixed;left:0;right:0;bottom:0;z-index:2147483647;background:#000;color:#fff;font:10px monospace;pointer-events:none";
+  const events = []; const t0 = performance.now();
+  const note = (what) => { events.push(what + "@" + Math.round(performance.now() - t0)); box.textContent = "LOG " + events.slice(-14).join(" "); };
+  const name = (t) => (t && t.dataset && t.dataset.mode ? "mode-" + t.dataset.mode : (t && t.nodeName) || "?");
+  for (const type of ["touchstart", "touchend", "touchcancel", "click"]) document.addEventListener(type, (e) => note(type + ":" + name(e.target)), true);
+  document.addEventListener("scroll", () => { if (!String(events[events.length - 1]).startsWith("scroll")) note("scroll"); }, true);
+  document.documentElement.appendChild(box);
+  note("ready");
+})();
+`;
+    for (const [label, name, from, to, append] of [
+      ["passthrough", "Computer Desk layer off", '"position:absolute;inset:0"', '"position:absolute;inset:0;pointer-events:none"', ""],
+      ["nolistener", "Computer Desk no listener", 'layer.addEventListener("click", onTap);', "", ""],
+      ["evlog", "Computer Desk events", 'layer.addEventListener("click", onTap);', 'layer.addEventListener("click", onTap);', eventLog],
+    ] as const) {
+      const copy = path.join(scratch, label);
+      fs.cpSync(desk, copy, { recursive: true });
+      const appDir = path.join(copy, "applications/computer-desk");
+      const js = fs.readFileSync(path.join(appDir, "ui/app.js"), "utf8");
+      expect(js.split(from).length).toBe(2);
+      fs.writeFileSync(path.join(appDir, "ui/app.js"), js.replace(from, to) + append);
+      const own = JSON.parse(fs.readFileSync(path.join(appDir, "application.json"), "utf8"));
+      fs.writeFileSync(path.join(appDir, "application.json"), JSON.stringify({ ...own, name }, null, 2));
+      diagnostics.push([label, copy]);
+    }
+    const apps: Record<string, string> = {};
+    const listIds = async () => (await gql("{ listApplications { id localApplicationId } }")).listApplications as Json[];
+    for (const [label, source] of [["current", current], ["earlier", earlier], ...diagnostics]) {
+      const before = new Set((await listIds()).map((entry) => entry.id));
+      await gql("mutation($input: ImportApplicationPackageInput!) { importApplicationPackage(input: $input) { packageId } }", { input: { sourceKind: "LOCAL_PATH", source } });
+      apps[label] = (await listIds()).find((entry) => !before.has(entry.id))!.id;
+      const configured = await rest("PUT", `/applications/${encodeURIComponent(apps[label]!)}/execution-resource-configurations/deskAgent`,
+        { launchOverride: { kind: "AGENT", runtimeKind: "antigravity_cli", llmModelIdentifier: "gemini-3.8-flash-low", llmConfig: null } });
+      expect(configured.status).toBe(200);
+    }
+    log("applications imported");
+    expect((await rest("PUT", "/remote-access/settings", { phoneAccessEnabled: true })).status).toBe(200);
+
+    // ---- forwarders ------------------------------------------------------------------------------------------------
+    const fromHere = (socket: net.Socket) => [LAN, "127.0.0.1", "::1", `::ffff:${LAN}`].includes(socket.remoteAddress ?? "");
+    const sockets = new Set<net.Socket>();
+    /** Open desktop streams through a forwarder: when each opened and closed. */
+    const streams: Array<{ via: string; openedAt: number; closedAt: number | null; path: string }> = [];
+    const forward = (via: string, delayMs: number) => (client: net.Socket) => {
+      if (!fromHere(client)) { client.destroy(); return; }
+      const upstream = net.connect(port, "127.0.0.1");
+      sockets.add(client); sockets.add(upstream);
+      let stream: (typeof streams)[number] | null = null;
+      const pipe = (from: net.Socket, to: net.Socket, inspect: boolean) => {
+        const later = (run: () => void) => (delayMs ? setTimeout(run, delayMs) : run());
+        from.on("data", (chunk) => {
+          if (inspect && chunk.subarray(0, 4).toString() === "GET ") {
+            const line = chunk.subarray(0, 600).toString().split("\r\n", 1)[0]!;
+            if (/\/desktop(\?|\s)/.test(line) && /upgrade: websocket/i.test(chunk.toString())) {
+              stream = { via, openedAt: Date.now(), closedAt: null, path: line.replace(/pp\.[^/]+/, "pp.…").replace(/access_token=[^&\s]+/, "access_token=…") };
+              streams.push(stream);
+            }
+          }
+          later(() => { if (!to.destroyed) to.write(chunk); });
+        });
+        from.on("end", () => later(() => to.end()));
+        from.on("error", () => to.destroy());
+        from.on("close", () => { if (stream && stream.closedAt === null) stream.closedAt = Date.now(); sockets.delete(from); later(() => to.destroy()); });
+      };
+      pipe(client, upstream, true);
+      pipe(upstream, client, false);
+    };
+    const lanServer = net.createServer(forward("lan", 0));
+    await new Promise<void>((resolve) => lanServer.listen(lanPort, LAN, resolve));
+    const certDir = path.join(STACK, "tls");
+    const tlsServer = tls.createServer({ key: fs.readFileSync(path.join(certDir, "server.key")), cert: fs.readFileSync(path.join(certDir, "server.pem")) },
+      forward("https", Number(process.env.A986_TLS_DELAY_MS ?? "150")));
+    await new Promise<void>((resolve) => tlsServer.listen(tlsPort, LAN, resolve));
+
+    // ---- the application's agent and its computer ------------------------------------------------------------------
+    const pagePath = async (app: string) => (await rest("GET", `/applications/${encodeURIComponent(app)}/page`)).body.pagePath as string;
+    const toolLog = (): Json[] => (fs.existsSync(toolLogFile) ? fs.readFileSync(toolLogFile, "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l)) : []);
+    const ask = async (label: string, name: string, args: Json) => {
+      const from = toolLog().length;
+      const answer = await rest("POST", `${await pagePath(apps[label]!)}/backend/commands/ask`, { input: { text: `CALL_TOOL:${JSON.stringify({ name, arguments: args })}` } });
+      if (answer.status !== 200) return { sent: answer.status, error: answer.body };
+      const deadline = Date.now() + 240_000;
+      while (Date.now() < deadline) {
+        const entry = toolLog().slice(from).find((e) => e.name === name);
+        if (entry) {
+          const mcp = entry.result ?? null;
+          let structured: Json | null = mcp?.structuredContent ?? null;
+          if (!structured && typeof mcp?.content?.[0]?.text === "string") { try { structured = JSON.parse(mcp.content[0].text); } catch { structured = null; } }
+          if (structured?.computerId) seen.add(structured.computerId);
+          return { sent: 200, ok: Boolean(mcp) && !mcp.isError, result: structured, error: entry.error?.message ?? structured?.error ?? null };
+        }
+        await wait(300);
+      }
+      return { sent: 200, error: "no tool result in 240 s" };
+    };
+    const TARGET_PAGE = `<!doctype html><meta charset="utf-8"><title>{}</title><body style="margin:0;background:#fff;font-family:sans-serif">
+<input id="f" autocomplete="off" style="position:fixed;left:480px;top:170px;width:420px;height:80px;font-size:44px;background:#00ff00;border:0;outline:0">
+<button id="b" style="position:fixed;left:480px;top:300px;width:300px;height:100px;background:#ff00ff;border:0;font-size:40px">OK</button>
+<div id="c" style="position:fixed;left:560px;top:440px;width:240px;height:140px;background:#00ffff"></div>
+<script>let presses=0,ok=0,last=null;const show=()=>{document.title=JSON.stringify({f:f.value,ok,presses,last,w:innerWidth,h:innerHeight,x:screenX,y:screenY})};
+addEventListener('mousedown',e=>{presses++;last=[e.clientX,e.clientY,e.target.id||e.target.tagName];show()},true);
+f.addEventListener('input',show);b.addEventListener('click',()=>{ok++;show()});show();</script>`;
+    const inComputer = async (computerId: string, script: string) => docker("exec", `autobyteus-${computerId}`, "bash", "-lc", script);
+    const closeOld = `for t in $(curl -s -m 5 http://127.0.0.1:9222/json/list | python3 -c 'import json,sys; print(" ".join(x["id"] for x in json.load(sys.stdin) if x["url"].startswith("file:///tmp/a986.html")))'); do curl -s -m 5 http://127.0.0.1:9222/json/close/$t >/dev/null; done`;
+    const openTarget = async (computerId: string) => inComputer(computerId,
+      `${closeOld}; echo ${Buffer.from(TARGET_PAGE).toString("base64")} | base64 -d > /tmp/a986.html && curl -s -m 10 -X PUT 'http://127.0.0.1:9222/json/new?file:///tmp/a986.html'`);
+    const targetState = async (computerId: string) => {
+      const listed = await inComputer(computerId, "curl -s -m 5 http://127.0.0.1:9222/json/list");
+      try {
+        const tab = (JSON.parse(listed.stdout) as Json[]).find((entry) => String(entry.url).startsWith("file:///tmp/a986.html"));
+        return tab ? JSON.parse(String(tab.title).replaceAll("&quot;", "\"").replaceAll("&amp;", "&")) : null;
+      } catch { return null; }
+    };
+
+    // ---- control ---------------------------------------------------------------------------------------------------
+    let quit: () => void = () => undefined;
+    const quitted = new Promise<void>((resolve) => { quit = resolve; });
+    const control = http.createServer(async (request, response) => {
+      const route = new URL(request.url!, "http://control");
+      const q = Object.fromEntries(route.searchParams);
+      let out: unknown = { error: "unknown route" };
+      try {
+        flushNodeLog();
+        switch (route.pathname) {
+          case "/pairing": {
+            const origin = q.via === "https" ? `https://${LAN}:${tlsPort}` : q.via === "android" ? `http://10.0.2.2:${port}` : `http://${LAN}:${lanPort}`;
+            const way = q.via === "https" ? "company_address" : "local_network";
+            const session = await rest("POST", "/remote-access/pairing-sessions", { connectionWay: way, serverBaseUrl: origin, serverName: "Computers Node", trustedPrivateHttpAcknowledged: true });
+            if (session.status !== 201 || !session.body?.mobileUrl) { out = { status: session.status, code: session.body?.code ?? null }; break; }
+            const file = path.join(STACK, "secrets.json");
+            fs.rmSync(file, { force: true });
+            fs.writeFileSync(file, JSON.stringify({ pairingLink: session.body.mobileUrl }), { mode: 0o600 });
+            out = { written: true, origin };
+            break;
+          }
+          case "/access-code": {
+            const printed = execFileSync(process.execPath, [path.join(repo, "autobyteus-server-ts/dist/node-access-cli.js"), "access-code", "--data-dir", runtimeRoot, "--address", `${LAN}:${lanPort}`],
+              { encoding: "utf8", env: { PATH: process.env.PATH ?? "/usr/bin:/bin", HOME: home } });
+            const code = /^Access code: (\S+)$/m.exec(printed)?.[1];
+            const file = path.join(STACK, "secrets.json");
+            fs.rmSync(file, { force: true });
+            if (code) fs.writeFileSync(file, JSON.stringify({ accessCode: code }), { mode: 0o600 });
+            out = { written: Boolean(code) };
+            break;
+          }
+          case "/own-computers": {
+            // A computer the user keeps, and one a plain (non-application) run of his made: neither is any application's.
+            const kept = await rest("POST", "/computers", { name: "a986 kept", kind: "plain", folders: [] });
+            const definition = (await gql("mutation($i: CreateAgentDefinitionInput!) { createAgentDefinition(input: $i) { id } }", { i: {
+              name: `a986-user-${Date.now()}`, role: "assistant", description: "a user's own run", instructions: "Use the tools.",
+              category: "test", toolNames: [], skillNames: [], extensionIds: ["computer-engine"] } })).createAgentDefinition.id;
+            const workspace = fs.mkdtempSync(path.join(scratch, "ws-"));
+            const run = (await gql("mutation($i: CreateAgentRunInput!) { createAgentRun(input: $i) { success message runId } }", { i: {
+              agentDefinitionId: definition, workspaceRootPath: workspace, llmModelIdentifier: "gemini-3.8-flash-low", autoExecuteTools: true,
+              runtimeKind: "antigravity_cli", llmConfig: null } })).createAgentRun;
+            const from = toolLog().length;
+            // The `ws` package's socket goes through `http.request`, to which the test setup attaches the owner credential.
+            const { default: NodeSocket } = await import("ws");
+            const socket = new NodeSocket(`${url.replace(/^http/, "ws")}/ws/agent/${run.runId}`);
+            await new Promise((resolve, reject) => { socket.once("open", resolve); socket.once("error", reject); });
+            const id = `a986-${Date.now()}`;
+            socket.send(JSON.stringify({ type: "SEND_MESSAGE", payload: { message_id: id, dedupe_key: `agent_run_input:a986:${id}`, context_file_paths: [], image_urls: [], content: `CALL_TOOL:${JSON.stringify({ name: "create_computer", arguments: {} })}` } }));
+            const deadline = Date.now() + 240_000;
+            let made: Json | null = null;
+            while (Date.now() < deadline && !made) {
+              const entry = toolLog().slice(from).find((e) => e.name === "create_computer");
+              if (entry) { const mcp = entry.result ?? {}; made = mcp.structuredContent ?? JSON.parse(mcp.content?.[0]?.text ?? "{}"); }
+              else await wait(300);
+            }
+            socket.close();
+            if (made?.computerId) seen.add(made.computerId);
+            const keptId = kept.body?.computer?.id ?? kept.body?.computer?.computerId ?? kept.body?.id ?? kept.body?.computerId ?? null;
+            if (keptId) seen.add(keptId);
+            out = { keptStatus: kept.status, keptId, plainRunComputerId: made?.computerId ?? null, runStarted: run.success };
+            break;
+          }
+          case "/phone-credential": {
+            const session = await rest("POST", "/remote-access/pairing-sessions", { connectionWay: "tailscale", serverBaseUrl: "https://desktop.tailnet.ts.net/mobile", serverName: "A986 Node" });
+            const exchange = await rest("POST", "/remote-access/pairing-exchanges", { pairingCode: session.body?.payload?.pairingCode, serverBaseUrl: String(session.body?.mobileUrl).split("?", 1)[0], deviceName: "API-11 Phone" });
+            const file = path.join(STACK, "phone-credential");
+            fs.rmSync(file, { force: true });
+            if (typeof exchange.body?.credential === "string") fs.writeFileSync(file, exchange.body.credential, { mode: 0o600 });
+            out = { written: fs.existsSync(file), exchange: exchange.status };
+            break;
+          }
+          case "/desk-run": {
+            const definition = (await gql("mutation($i: CreateAgentDefinitionInput!) { createAgentDefinition(input: $i) { id } }", { i: {
+              name: "Desk Operator 986", role: "assistant", description: "for the Computers view", instructions: "Use the computer.",
+              category: "test", toolNames: [], skillNames: [] } })).createAgentDefinition.id;
+            const run = (await gql("mutation($i: CreateAgentRunInput!) { createAgentRun(input: $i) { success runId } }", { i: {
+              agentDefinitionId: definition, workspaceRootPath: fs.mkdtempSync(path.join(scratch, "ws-")), llmModelIdentifier: "gemini-3.8-flash-low",
+              autoExecuteTools: true, runtimeKind: "antigravity_cli", llmConfig: null } })).createAgentRun;
+            out = { success: run.success, available: (await rest("GET", "/node-desktop")).body };
+            break;
+          }
+          case "/ask": out = await ask(q.app!, q.tool!, q.args ? JSON.parse(q.args) : {}); break;
+          case "/target": out = { opened: (await openTarget(q.computer!)).code, state: await targetState(q.computer!) }; break;
+          case "/state": out = await targetState(q.computer!); break;
+          case "/exec": out = await inComputer(q.computer!, q.script!); break;
+          case "/computers": out = (await rest("GET", "/computers")).body; break;
+          case "/streams": out = streams; break;
+          case "/devices": out = (await rest("GET", "/remote-access/devices")).body?.devices?.map((d: Json) => ({ id: d.deviceId ?? d.id, name: d.deviceName ?? d.name, revoked: Boolean(d.revokedAt) })) ?? []; break;
+          case "/remove-phones": {
+            const devices = ((await rest("GET", "/remote-access/devices")).body?.devices ?? []) as Json[];
+            out = await Promise.all(devices.filter((d) => !d.revokedAt).map(async (d) => (await rest("DELETE", `/remote-access/devices/${encodeURIComponent(d.deviceId ?? d.id)}`)).status));
+            break;
+          }
+          case "/phone-access": out = await rest("PUT", "/remote-access/settings", { phoneAccessEnabled: q.on === "1" }); break;
+          case "/app": out = await rest("POST", `/applications/${encodeURIComponent(apps[q.app!]!)}/backend/${q.action}`); break;
+          case "/restart-node": {
+            kept += server.output();
+            await server.stop();
+            server = await start();
+            out = { restarted: true };
+            break;
+          }
+          case "/rest": out = await rest(q.method ?? "GET", q.route!, q.body ? JSON.parse(q.body) : undefined, q.bearer ? { authorization: `Bearer ${q.bearer}` } : {}); break;
+          case "/ids": out = { port, lanPort, tlsPort, apps, runtimeRoot }; break;
+          case "/quit": quit(); out = { quitting: true }; break;
+        }
+      } catch (error) { out = { error: String((error as Error)?.message ?? error).slice(0, 500) }; }
+      response.setHeader("content-type", "application/json");
+      response.end(JSON.stringify(out, null, 1));
+    });
+    await new Promise<void>((resolve) => control.listen(controlPort, "127.0.0.1", resolve));
+    fs.writeFileSync(path.join(STACK, "stack-info.json"), JSON.stringify({ port, lanPort, tlsPort, controlPort, lan: LAN, apps }, null, 2));
+    log(`ready: control ${controlPort}`);
+
+    try {
+      await quitted;
+    } finally {
+      kept += server.output();
+      fs.writeFileSync(path.join(STACK, "node.log"), kept, { mode: 0o600 });
+      control.close(); lanServer.close(); tlsServer.close();
+      for (const socket of sockets) socket.destroy();
+      await server.stop().catch(() => server.child.kill("SIGKILL"));
+      const left: string[] = [];
+      for (const id of seen) {
+        const listed = await docker("ps", "-a", "--filter", `name=^/autobyteus-${id}$`, "--format", "{{.Names}}");
+        if (listed.stdout.trim()) { left.push(id); await docker("rm", "-f", "-v", `autobyteus-${id}`); }
+      }
+      log(`cleanup: computers seen ${seen.size}, containers removed ${left.length}`);
+      await catalog.stop().catch(() => undefined);
+      await disposeHarness().catch(() => undefined);
+      await removeOwnedTestRuntime(runtimeRoot);
+      for (const folder of [home, scratch]) fs.rmSync(folder, { recursive: true, force: true });
+    }
+  }, 6 * 60 * 60_000);
+});

@@ -5,6 +5,7 @@
 | Revision ID | Triggering Role / Report / Round | Related Upstream Revision IDs | Prior Result / Confidence | Current Result / Confidence |
 | --- | --- | --- | --- | --- |
 | API-REV-001 | `code_reviewer`, `code-review-report.md`, round 1 | SR-004, ARCH-REV-002, CRR-001 | N/A | Fail / 78% |
+| API-REV-002 | `code_reviewer`, `code-review-report.md`, round 3 (fix for API-08) | CRR-002, IR-002, CRR-003 | Fail / 78% | Pass / 95% |
 
 ## Revision Entries
 
@@ -32,3 +33,33 @@ None.
 - Recommended owner: API-08 `Local Fix`, implementation engineer; API-12 `Unclear`
 - Remaining risks, blocked evidence, or untested scope: physical phones and a real outside network (user checks);
   Marketing and Job Search pages on a phone (API-13, private repositories); Android soft keyboard in the Computers view
+
+### API-REV-002: the fix for API-08 validated
+
+- Triggering role, report path, and round: `code_reviewer`; `code-review-report.md` (pass, CRR-003, round 3); API/E2E round 2
+- Triggering finding or case IDs: API-08 (`Local Fix`, CR-003); CR-004 named as open and not holding
+- Related revision IDs: CRR-002, IR-002, CRR-003; code `299c3266da` (HEAD `dff559d2b0`)
+- Why recorded: completed rerun after the fix
+- Coverage decisions or durable test paths changed: none by me. MSP-986-11 (implementer's) `Still Valid`
+- Cases added, changed, removed, or rechecked: rerun API-02, 06, 08, 09, 12; added API-14, 15, 16; reused API-01, 03, 04,
+  05, 07, 10, 11; API-13 still `Not Tested`
+- Commands, environment, fixture, or broader-validation delta: Android now has Back, full screen, turning and two
+  fingers (through the WebView's debugging port) with the keyboard open; the journey node also offers a node desktop
+  (`AUTOBYTEUS_STARTER_SOCKET`) for the Computers view; iPhone keyboard, Computers view, pinch and lost-tap tests added to the temporary XCUITest; run-time copies of the sample page for the lost-tap check
+
+#### Prior Failure Resolution
+
+| Prior Case / Finding | Round 1 Result | Round 2 Result | How It Was Rechecked |
+| --- | --- | --- | --- |
+| API-08 / AC-002 (Android: tap with the keyboard open missed) | Fail | Pass | the same journey on a real computer; the keyboard stays open and every tap arrives once |
+| API-12 / AC-010 (Android log holds the page pass) | Fail | Pass (in scope) | the lines are still written; CRR-002 rules them outside this ticket (FU-006), AC-010 met. Typed text: none in any log |
+| CR-001, CR-002 (named in round 1's notes) | open, Low | resolved | by the code review (CRR-003) |
+
+- Canonical artifacts and sections updated: coverage investigation (round 2), execution coverage report, test progress
+  log, `evidence/`
+- Prior result and confidence: `Fail`, 78%
+- Current result and confidence: `Pass`, 95%
+- New or remaining failure IDs: none
+- Recommended owner: `None`
+- Remaining risks, blocked evidence, or untested scope: physical phones and a real outside network (user checks);
+  Marketing and Job Search pages on a phone (API-13); Gboard's voice bar (API-16); on iPhone the first tap after a drag from the picture is lost (API-15, Low)

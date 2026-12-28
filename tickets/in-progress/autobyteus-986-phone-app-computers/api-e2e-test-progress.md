@@ -34,3 +34,16 @@
 | 2026-12-28 09:27:37 | API-10 | Completed | Pass | desktop isolated app: both pages view/control/type/press, 16 checks ok, no desktop viewer; instance stopped |
 | 2026-12-28 09:27:37 | API-12 | Completed | Fail | desktop session logs clean; Android logcat still 15 lines with the page pass (AC-010) |
 | 2026-12-28 09:27:37 | API-13 | Completed |  | Not Tested: Marketing and Job Search are private repositories, not on the public list |
+| 2026-12-28 10:40:19 | API-08 | Started |  | round 2 (fix 299c3266da): setting up engine, phone bundle, apps; scratch /tmp/a986-r2 |
+| 2026-12-28 10:40:27 | API-08 | Checkpoint |  | scratch is /tmp/a986-api (not a986-r2); harness restored from evidence; starting engine |
+| 2026-12-28 10:50:17 | API-08 | Checkpoint |  | round 2: journey node and emulator up; running type-then-tap-with-keyboard-open on a real computer |
+| 2026-12-28 10:58:51 | API-08 | Completed | Pass | round 2: Android, real computer: 7/7 type-then-tap with keyboard open, taps zoomed+fitted, two fingers, Back, full screen, sideways, 10 pinch+tap, give back |
+| 2026-12-28 10:58:51 | API-14 | Checkpoint |  | Android Computers view passes (landscape fit, typing, taps and two fingers with keyboard, Back); iPhone next |
+| 2026-12-28 11:10:00 | API-06 | Completed | Pass | round 2, iPhone over LAN: takeover journey + keyboard stays open at taps and two fingers, tick keeps it away, sideways, full screen, give back (first run's 2 failures were my test's: stale field text, rotated screen in full screen) |
+| 2026-12-28 11:10:00 | API-14 | Completed | Pass | Computers view: iPhone and Android, landscape fit, keyboard journey |
+| 2026-12-28 11:10:00 | API-16 | Completed |  | Not Tested: this emulator's Gboard 14.2.09 has no small voice bar; voice typing keeps the full keyboard |
+| 2026-12-28 11:10:00 | API-15 | Started | O-3: minimal Safari page first, then the real page with an event-recording copy |  |
+| 2026-12-28 11:10:00 | API-12 | Checkpoint |  | Android logcat: 0 typed text; 3 page-pass lines = FU-006 (noVNC warning with source URL) |
+| 2026-12-28 11:44:49 | API-09 | Completed | Pass | https run 2 passed; run 1 failed on my pinch-together step |
+| 2026-12-28 11:44:49 | API-12 | Completed | Pass | no typed text in any log; three Android log lines with the page pass are FU-006 |
+| 2026-12-28 11:44:49 | API-15 | Completed |  | finding (Low): tap lost after a drag from the picture, needs the tap layer in the app's web view |

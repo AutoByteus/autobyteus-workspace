@@ -11,12 +11,12 @@
 - Architecture Review Revision Record: `architecture-review-revision-record.md`
 - Implementation Handoff: `implementation-handoff.md`
 - Implementation Revision Record: `implementation-revision-record.md`
-- Code Review Report: `code-review-report.md` (CRR-001, pass)
+- Code Review Report: `code-review-report.md` (CRR-003, round 3, pass; CRR-002 was the failure origin of round 1)
 - Code Review Revision Record: `code-review-revision-record.md`
 - Delivery Revision Record: `N/A`
-- Current API/E2E Revision ID: `N/A` (first round)
-- Current Investigation Round: 1
-- Trigger: `code_reviewer` message, source review passed
+- Current API/E2E Revision ID: `API-REV-002` (round 2 complete: Pass)
+- Current Investigation Round: 2 (see "Round 2" below)
+- Trigger: `code_reviewer` message, the fix of API-08 passed source review (IR-002, `299c3266da`)
 - Task size / architectural risk: `Medium` / `High` (reviewed route)
 - Latest Authoritative Investigation: this file
 
@@ -166,6 +166,9 @@ Union:
 | API-11 | UC-012; AC-006 | UC-*, as written | journey node, real computers | Journey | phone credential and page pass ask for the user's own and a plain run's computer | live refusal |
 | API-12 | UC-001, 002; AC-010 | UC-*, as written | node log at debug, simulator log, logcat, desktop logs | Journey | search for the page pass and the typed text | criterion is about logs |
 | API-13 | UC-009; AC-009 | UC-*, as written | the published Marketing and Job Search pages on the phone bundle, scripted screen | Temporary Probe | install from the public list, open, look at the computer | the two installed applications the requirement names; depends on the public list, so not durable |
+| API-14 | UC-011; AC-012, AC-002 (same viewer) | UC-*, as written | iPhone and Android app, Computers view, a real Linux desktop as the node's desktop | Journey | open a run's Desktop, take control, tap the field, Keyboard, type, tap the button with the keyboard open | the fix is in the viewer both views share |
+| API-15 | UC-001 (O-3) | Passed | iPhone app and simulator Safari | Temporary Probe | the lost tap after a drag: other kinds of drag, a longer wait, the same page with the tap layer switched off, a minimal page in Safari | is it the simulator's drags, or the product? |
+| API-16 | UC-005 (C-15) | Passed | Android app, Gboard's small voice bar | Journey | dictate, make the keyboard small, see whether dictation goes on | the reviewer's open question |
 
 - Test progress log needed: `Yes`
 
@@ -175,6 +178,8 @@ Union:
 | --- | --- | --- | --- | --- | --- |
 | API-07 | The user watches or controls the agent's computer; the agent finishes and destroys it, or the node restarts (update), or he removes the phone on the computer | the agent at the end of its task; the node owner updating; the owner removing a lost phone | 0 (each happens by itself or by the owner while he watches) | the tool call is scripted; restart by signal | Passed |
 | API-09 | He is away from home, takes over, goes back to the page to read something, and takes over again at once | the user, because of what he sees | 1 (network delay) | 150 ms each way added by the proxy, a slow mobile link | Passed |
+| API-15 | He scrolls the application's page with a finger that starts on the computer's picture, then taps Take over or another button | the user, to reach what is lower or higher on the page | 0 | XCUITest's drags; temporary variants of the sample page (diagnostics, never committed) | Passed |
+| API-16 | He dictates into the computer and makes the keyboard small to see more of the picture | a user who dictates | 0 | nothing | Passed |
 
 ## Durable Coverage To Add
 
@@ -223,6 +228,38 @@ Union:
 ## Ambiguities Or Reroute Triggers
 
 None.
+
+## Round 2 (API-REV-002)
+
+**What changed since round 1** (`0f588502d2..dff559d2b0`, outside `tickets/`): the phone viewer keeps the keyboard field's
+focus at a touch (`useVncSession.setScreenTakesFocus`, `MobileDesktopViewer.vue`), lets go of the field when the keyboard
+is put away (`useKeyboardHeight`), a comment in `usePictureZoom.ts`, two documents, specs, and probe case MSP-986-11. No
+server, SDK, contract, sample application or Electron file changed. No base merge.
+
+**Group pick (from the diff):** `phone`, `computers` (`useVncSession`), `user-files` (comment only), `others`. The
+implementer ran these groups' specs (IMP-17) and all phone probe cases (IMP-15) on this code.
+
+**Reused, not rerun:** API-01 (IMP-17 for the web specs, typecheck and guards), API-03 (comment only; IMP-17),
+API-04 (IMP-15: MSP-986-1..11, 11 `Pass`, unexplained browser errors 0), API-05 and API-11 (server unchanged),
+API-07 (the viewer's ended states are unchanged; MSP-986-6 in IMP-15), API-10 (the desktop page's picture is the SDK's,
+unchanged; `useVncSession` keeps noVNC's focusing unless the phone viewer says otherwise).
+
+**Rerun on the fixed build:** API-08 first (the failure), API-06, API-09 (the keyboard journey over `https`), API-12
+(counts after the new journeys). **New:** API-14, API-15, API-16 above.
+
+**Durable coverage:** MSP-986-11 (implementer's) is `Still Valid`: it asserts DS-005 and AC-002 through real routes and
+taps. MSP-986-9, -10 and -7 stay. No durable test can raise a real soft keyboard, so API-06 and API-08 remain the proof
+of AC-002 on the phones.
+
+**Changes to the round-2 plan while running** (all in temporary harness, none in the product):
+
+- The journey node also gets `AUTOBYTEUS_STARTER_SOCKET` (a path nothing listens on): a node offers a node desktop only
+  when a starter started it, so without it the phone shows no Computers entry.
+- API-15 gained a fourth copy of the sample page that writes the touches and clicks it receives onto itself.
+- Three mistakes of my own test, fixed and rerun: the computer's text field still held what Android had typed; in full
+  screen the app turns the iPhone, so the screen image has to be read rotated; on a pinch *together* XCUITest starts one
+  finger outside the picture, on the open keyboard (it typed `m`), so on iPhone only a pinch apart is run with the
+  keyboard open, and zooming out with it open is shown on Android.
 
 ## Investigation Decision
 

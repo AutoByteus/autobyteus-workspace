@@ -1,0 +1,22 @@
+Check: round 2, API-12 (AC-010): page passes and typed text in every log of this round's journeys
+Command: bash api12-scan.sh <log>... (counts only); grep -c for the other typed strings
+Commit: dff559d2b0 (code 299c3266da)
+Environment: journey node log at debug level (two node starts), iOS simulator log (`log show`, app and WebKit processes), Android `logcat -d -b all`, my forwarder's log
+Date: 2026-12-28
+Note: the 3 page-pass lines in logcat are the Android WebView's own log of noVNC's warning with its source address (FU-006, outside this ticket, CRR-002).
+node-run2.log: lines=1629 page-pass-hits=0 typed-text-hits=0 application-page-lines=400
+node-run3.log: lines=606 page-pass-hits=0 typed-text-hits=0 application-page-lines=83
+sim-run2.log: lines=428982 page-pass-hits=0 typed-text-hits=0 application-page-lines=0
+sim-run3.log: lines=973474 page-pass-hits=0 typed-text-hits=0 application-page-lines=0
+android-logcat.log: lines=96811 page-pass-hits=3 typed-text-hits=0 application-page-lines=3
+desk-forward.log: lines=21 page-pass-hits=0 typed-text-hits=0 application-page-lines=0
+typed strings hello986|onetwo|one986|cvhell:
+node-run2.log:0
+node-run3.log:0
+sim-run2.log:0
+sim-run3.log:0
+android-logcat.log:0
+logcat page-pass lines, values replaced:
+I chromium: [INFO:CONSOLE(13647)] "noVNC requires a secure context (TLS). Expect crashes!", source: http://<node>/rest/application-pages/…/pp.…/assets/ui/app.… (13647)
+I chromium: [INFO:CONSOLE(13647)] "noVNC requires a secure context (TLS). Expect crashes!", source: http://<node>/rest/application-pages/…/pp.…/assets/ui/app.… (13647)
+I chromium: [INFO:CONSOLE(13647)] "noVNC requires a secure context (TLS). Expect crashes!", source: http://<node>/rest/application-pages/…/pp.…/assets/ui/app.… (13647)

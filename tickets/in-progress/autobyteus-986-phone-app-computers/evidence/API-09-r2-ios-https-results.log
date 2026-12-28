@@ -1,0 +1,43 @@
+Check: round 2, API-09: the keyboard journey the outside-home way (https through my TLS forwarder that adds 150 ms)
+Command: bash ios-run.sh r2-https https "Computer Desk" current <computer> testAPairsAndShowsTheLivePicture testNKeyboardStaysOpenAndStaysAway
+Commit: dff559d2b0 (code 299c3266da)
+Environment: ENV-3 over https, throwaway CA trusted by this simulator only; real computer
+Date: 2026-12-28
+Note: run r2-https failed on my own step: a pinch together puts one XCUITest finger on the open keyboard, which typed "m". r2-https2 uses one pinch apart and passed.
+
+== r2-https
+MARK 1798456559899 AC-001 page picture; open streams: ["view"]
+Test Case '-[AutoByteusMobileUITests.Tmp986UITests testAPairsAndShowsTheLivePicture]' passed (25.408 seconds).
+MARK 1798456588389 ok a tap on the field, keyboard closed: aimed y=362, arrived on f
+MARK 1798456594322 ok a tap on the button with the keyboard open: aimed y=449, arrived on b
+MARK 1798456594535 cannot aim: a tap on the tap target with the keyboard open
+MARK 1798456597397 ok a tap on the field with the keyboard open: aimed y=362, arrived on f
+MARK 1798456600309 ok the field again, keyboard open: aimed y=362, arrived on f
+MARK 1798456604649 two fingers 0 scale 1.3: field box was Optional((0.0, 337.0, 172.0, 50.0)), now Optional((0.0, 337.0, 172.0, 50.0)), presses 0, keyboard open true
+MARK 1798456608197 two fingers 1 scale 0.75: field box was Optional((0.0, 337.0, 172.0, 50.0)), now Optional((0.0, 337.0, 172.0, 50.0)), presses 0, keyboard open true
+W/autobyteus-ios/AutoByteusMobileUITests/Tmp986UITests.swift:725: error: -[AutoByteusMobileUITests.Tmp986UITests testNKeyboardStaysOpenAndStaysAway] : XCTAssertEqual failed: ("onetwom") is not equal to ("onetwo") - two fingers type nothing
+Test Case '-[AutoByteusMobileUITests.Tmp986UITests testNKeyboardStaysOpenAndStaysAway]' failed (48.391 seconds).
+	 Executed 2 tests, with 1 failure (0 unexpected) in 73.799 (73.800) seconds
+	 Executed 2 tests, with 1 failure (0 unexpected) in 73.799 (73.801) seconds
+
+== r2-https2
+MARK 1798456684393 ok a tap on the field, keyboard closed: aimed y=362, arrived on f
+MARK 1798456690781 ok a tap on the button with the keyboard open: aimed y=449, arrived on b
+MARK 1798456691009 cannot aim: a tap on the tap target with the keyboard open
+MARK 1798456694033 ok a tap on the field with the keyboard open: aimed y=362, arrived on f
+MARK 1798456696982 ok the field again, keyboard open: aimed y=362, arrived on f
+MARK 1798456701785 two fingers 0 scale 1.8: field box was Optional((0.0, 337.0, 172.0, 50.0)), now Optional((0.0, 304.0, 163.0, 67.0)), presses 0, keyboard open true
+MARK 1798456703946 cannot aim: a tap on the tap target after the keyboard was put away
+MARK 1798456706739 ok a tap on the button after the keyboard was put away: aimed y=450, arrived on b
+MARK 1798456711581 ok a tap on the field after the keyboard was put away: aimed y=337, arrived on f
+MARK 1798456721370 cannot aim: a tap on the tap target sideways
+MARK 1798456724222 ok a tap on the button sideways: aimed y=167, arrived on b
+MARK 1798456724236 sideways: keyboard open before the tap=true, after=true, tapped=true
+MARK 1798456727377 upright again: keyboard open=true
+MARK 1798456733210 full screen from the keyboard: keyboard open=false, app (874.0, 402.0)
+MARK 1798456736119 ok a tap on the tap target in full screen: aimed y=233, arrived on c
+MARK 1798456736221 press Show controls at frame (459.0, 0.0, 116.0, 28.0), app (874.0, 402.0)
+Test Case '-[AutoByteusMobileUITests.Tmp986UITests testNKeyboardStaysOpenAndStaysAway]' passed (90.745 seconds).
+	 Executed 1 test, with 0 failures (0 unexpected) in 90.745 (90.746) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 90.745 (90.747) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 90.745 (90.748) seconds

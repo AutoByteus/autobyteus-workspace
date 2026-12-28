@@ -1,0 +1,91 @@
+# Check: API-15: the stand-alone Safari pages and their server
+# Commit: 299c3266da (code), dff559d2b0 (HEAD)
+# Environment: macOS 26.7.5, temporary harness, not part of the repository
+# Date: 2026-12-28
+
+===== o3/index.html
+<!doctype html>
+<!-- TEMPORARY (autobyteus-986 round 2, API-15 / O-3): the smallest page with the parts in question, to see in iOS Safari
+     whether a drag that starts on a block costs the next tap. ?layer=click : a layer with a click listener over the block
+     (as the SDK's tap layer). ?layer=plain : the same layer without a listener. ?layer=none : the block alone. -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>a986 o3</title>
+<style>
+  body { margin: 0; font: 16px -apple-system, sans-serif; }
+  h1 { margin: 0; padding: 40px 16px; background: #eee; }
+  #b { display: block; margin: 16px; height: 60px; width: calc(100% - 32px); font-size: 20px; }
+  #box { position: relative; margin: 16px; height: 260px; background: #0ff; }
+  #layer { position: absolute; inset: 0; }
+  #log { position: fixed; left: 0; right: 0; bottom: 0; background: #000; color: #fff; font: 11px ui-monospace, monospace; padding: 6px; white-space: pre-wrap; }
+  .fill { height: 900px; background: linear-gradient(#fff, #ccc); }
+</style>
+<h1>Screen</h1>
+<button id="b" type="button">Count 0</button>
+<div id="box"></div>
+<div class="fill"></div>
+<div id="log">ready</div>
+<script>
+  const params = new URLSearchParams(location.search);
+  const layer = params.get('layer') || 'click';
+  const box = document.getElementById('box');
+  if (layer !== 'none') {
+    const l = document.createElement('div'); l.id = 'layer'; box.appendChild(l);
+    if (layer === 'click') l.addEventListener('click', () => note('layer-click'));
+  }
+  let count = 0; const events = [];
+  const t0 = performance.now();
+  const note = (what) => { events.push(what + '@' + Math.round(performance.now() - t0)); document.getElementById('log').textContent = 'LOG ' + layer + ' ' + events.slice(-14).join(' '); };
+  document.getElementById('b').addEventListener('click', (e) => { count += 1; e.target.textContent = 'Count ' + count; });
+  for (const type of ['touchstart', 'touchend', 'touchcancel', 'click']) document.addEventListener(type, (e) => note(type + ':' + (e.target.id || e.target.tagName)), true);
+  note('loaded');
+</script>
+
+===== o3/structure.html
+<!doctype html>
+<!-- TEMPORARY (autobyteus-986 round 2, API-15 / O-3): the structure of the application page's picture without any of the
+     product's code, in iOS Safari. ?kind=canvas : a canvas with touch-action:none under a plain layer (noVNC's canvas
+     under the SDK's tap layer). ?kind=plain : the layer over an ordinary block. ?frame=1 : the page inside an iframe.
+     ?listen=1 : with an empty touchstart listener on the document. -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>a986 structure</title>
+<style>
+  body { margin: 0; font: 16px -apple-system, sans-serif; }
+  h1 { margin: 0; height: 220px; background: #eee; }
+  #b { display: block; margin: 16px; height: 60px; width: calc(100% - 32px); font-size: 20px; }
+  #box { position: relative; margin: 16px; height: 210px; overflow: hidden; background: #333; }
+  #c { display: block; width: 100%; height: 100%; }
+  #layer { position: absolute; inset: 0; }
+  #log { font: 11px ui-monospace, monospace; background: #000; color: #fff; padding: 6px; height: 40px; overflow: hidden; }
+  .tail { height: 260px; }
+  iframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; }
+</style>
+<body>
+<script>
+  const params = new URLSearchParams(location.search);
+  const kind = params.get('kind') || 'canvas', listen = params.get('listen') === '1';
+  if (params.get('frame') === '1') {
+    const f = document.createElement('iframe'); f.src = location.pathname + '?kind=' + kind + (listen ? '&listen=1' : ''); document.body.appendChild(f);
+  } else {
+    document.body.innerHTML = '<h1>Screen</h1><button id="b" type="button">Count 0</button><div id="box"></div><div id="log">LOG ready</div><div class="tail"></div>';
+    const box = document.getElementById('box');
+    if (kind === 'canvas') {
+      const c = document.createElement('canvas'); c.id = 'c'; c.width = 1920; c.height = 1080; c.style.touchAction = 'none'; box.appendChild(c);
+      const g = c.getContext('2d'); g.fillStyle = '#0ff'; g.fillRect(0, 0, c.width, c.height);
+    } else box.style.background = '#0ff';
+    const layer = document.createElement('div'); layer.id = 'layer'; box.appendChild(layer);
+    layer.addEventListener('click', () => {});
+    let count = 0;
+    document.getElementById('b').addEventListener('click', (e) => { count += 1; e.target.textContent = 'Count ' + count; });
+    if (listen) document.addEventListener('touchstart', () => {}, { passive: true });
+  }
+</script>
+
+===== o3-serve.mjs
+// TEMPORARY (autobyteus-986 round 2, API-15): serves /tmp/a986-api/o3/index.html on a loopback port; writes the port.
+import fs from 'node:fs';
+import http from 'node:http';
+const read = (name) => fs.readFileSync(`/tmp/a986-api/o3/${name}`);
+const server = http.createServer((request, response) => { response.writeHead(200, { 'content-type': 'text/html', 'cache-control': 'no-store' }); response.end(read(request.url.startsWith('/structure.html') ? 'structure.html' : 'index.html')); });
+server.listen(0, '127.0.0.1', () => { fs.writeFileSync('/tmp/a986-api/o3/port', String(server.address().port)); console.log('listening'); });

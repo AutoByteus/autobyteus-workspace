@@ -1,0 +1,120 @@
+Check: round 2, API-06 (with API-14 on iPhone): takeover journey, the keyboard cases of the fix, the Computers view, pinches with the keyboard open
+Command: bash ios-run.sh <run> lan "Computer Desk" current <computer> <tests> (temporary XCUITest Tmp986UITests: real touches, the iPhone's software keyboard; what arrived is read from the page inside the computer)
+Commit: dff559d2b0 (code 299c3266da)
+Environment: ENV-3, iOS 26.1 simulator, iPhone 17, AutoByteus iOS app built from this worktree; journey node over LAN; real computer
+Date: 2026-12-28
+Note: run r2-journey has two failures of my own test, fixed for r2-journey2: the computer's field still held text typed from Android, and in full screen (which turns the iPhone) the screen image was read unrotated.
+The "m" in the screenshots from r2-journey2 (field reads ...onetwom) was typed by my test: r2-journey2 still had a pinch together
+(scale 0.75), where one XCUITest finger lands on the open keyboard, and it did not check the typed text. That check was added after
+it (API-09-r2-ios-https-results.log failed on it, then passed with one pinch apart). The pinch run below checks that nothing is
+typed at pinches 2.0, 1.6 and 0.5, and passed. So on iPhone, "two fingers type nothing" comes from those two runs, not from r2-journey2.
+The landscape screenshots (34, 35, 41) are saved rotated and half black by XCUITest; the sideways and full-screen steps are shown by the MARK lines.
+
+== r2-journey
+MARK 1798455632586 AC-001 page picture; open streams: ["view"]
+Test Case '-[AutoByteusMobileUITests.Tmp986UITests testAPairsAndShowsTheLivePicture]' passed (22.413 seconds).
+W/autobyteus-ios/AutoByteusMobileUITests/Tmp986UITests.swift:761: error: -[AutoByteusMobileUITests.Tmp986UITests testBTakesOverZoomsTypesTapsAndGivesBack] : XCTAssertTrue failed - the typed text in the field; the computer's page: ["presses": 54, "w": 945, "last": <__NSArrayI 0x600000cfe430>(
+Test Case '-[AutoByteusMobileUITests.Tmp986UITests testBTakesOverZoomsTypesTapsAndGivesBack]' failed (40.873 seconds).
+MARK 1798455692937 ok a tap on the field, keyboard closed: aimed y=379, arrived on f
+MARK 1798455699148 ok a tap on the button with the keyboard open: aimed y=449, arrived on b
+MARK 1798455699358 cannot aim: a tap on the tap target with the keyboard open
+MARK 1798455702146 ok a tap on the field with the keyboard open: aimed y=362, arrived on f
+MARK 1798455705004 ok the field again, keyboard open: aimed y=362, arrived on f
+MARK 1798455709156 two fingers 0 scale 1.3: field was Optional((86.0, 362.0)), now Optional((86.0, 362.0)), presses 0, keyboard open true
+MARK 1798455712623 two fingers 1 scale 0.75: field was Optional((86.0, 362.0)), now Optional((86.0, 362.0)), presses 0, keyboard open true
+MARK 1798455717286 ok a tap on the tap target after the keyboard was put away: aimed y=568, arrived on c
+MARK 1798455722070 ok a tap on the button after the keyboard was put away: aimed y=467, arrived on b
+MARK 1798455726847 ok a tap on the field after the keyboard was put away: aimed y=379, arrived on f
+MARK 1798455736650 cannot aim: a tap on the tap target sideways
+MARK 1798455739427 ok a tap on the button sideways: aimed y=167, arrived on b
+MARK 1798455739443 sideways: keyboard open before the tap=true, after=true, tapped=true
+MARK 1798455742577 upright again: keyboard open=true
+MARK 1798455748397 full screen from the keyboard: keyboard open=false
+W/autobyteus-ios/AutoByteusMobileUITests/Tmp986UITests.swift:761: error: -[AutoByteusMobileUITests.Tmp986UITests testNKeyboardStaysOpenAndStaysAway] : XCTAssertTrue failed - a tap on the tap target in full screen; the computer's page: ["f": hello986cvhellthreetwomoneo986, "w": 945, "presses": 63, "last": <__NSArrayI 0x600000d21b
+Test Case '-[AutoByteusMobileUITests.Tmp986UITests testNKeyboardStaysOpenAndStaysAway]' failed (95.852 seconds).
+<unknown>:0: error: -[AutoByteusMobileUITests.Tmp986UITests testOTheComputersView] : Failed to failed to compute hit point for Button, {{760.0, -1.0}, {48.0, 49.0}}, label: 'Full screen': Activation point invalid and no suggested hit points based on element frame. (Underlying Error: Activation point invalid and no suggested hit 
+Test Case '-[AutoByteusMobileUITests.Tmp986UITests testOTheComputersView]' failed (19.736 seconds).
+	 Executed 4 tests, with 3 failures (0 unexpected) in 178.873 (178.875) seconds
+	 Executed 4 tests, with 3 failures (0 unexpected) in 178.873 (178.876) seconds
+
+== r2-journey2
+MARK 1798455913711 AC-002 field at y=362, keyboard top y=573, screen height 874
+MARK 1798455916809 AC-002 button pressed; keyboard still open at that tap: true
+MARK 1798455962151 AC-005 rounds 0: gesture 0, tap 1 | 1: gesture 0, tap 1 | 2: gesture 0, tap 1 | 3: gesture 0, tap 1 | 4: gesture 0, tap 1 | 5: gesture 0, tap 1 | 6: gesture 0, tap 1 | 7: gesture 0, tap 1 | 8: gesture 0, tap 1 | 9: gesture 0, tap 1
+MARK 1798455969760 AC-003 streams after back: ["view"]
+Test Case '-[AutoByteusMobileUITests.Tmp986UITests testBTakesOverZoomsTypesTapsAndGivesBack]' passed (77.136 seconds).
+MARK 1798455989458 ok a tap on the field, keyboard closed: aimed y=379, arrived on f
+MARK 1798455995394 ok a tap on the button with the keyboard open: aimed y=449, arrived on b
+MARK 1798455995605 cannot aim: a tap on the tap target with the keyboard open
+MARK 1798455998479 ok a tap on the field with the keyboard open: aimed y=362, arrived on f
+MARK 1798456001436 ok the field again, keyboard open: aimed y=362, arrived on f
+MARK 1798456005685 two fingers 0 scale 1.3: field was Optional((86.0, 362.0)), now Optional((86.0, 362.0)), presses 0, keyboard open true
+MARK 1798456009281 two fingers 1 scale 0.75: field was Optional((86.0, 362.0)), now Optional((86.0, 362.0)), presses 0, keyboard open true
+MARK 1798456014050 ok a tap on the tap target after the keyboard was put away: aimed y=568, arrived on c
+MARK 1798456018924 ok a tap on the button after the keyboard was put away: aimed y=467, arrived on b
+MARK 1798456023773 ok a tap on the field after the keyboard was put away: aimed y=379, arrived on f
+MARK 1798456033745 cannot aim: a tap on the tap target sideways
+MARK 1798456036635 ok a tap on the button sideways: aimed y=167, arrived on b
+MARK 1798456036650 sideways: keyboard open before the tap=true, after=true, tapped=true
+MARK 1798456039803 upright again: keyboard open=true
+MARK 1798456045768 full screen from the keyboard: keyboard open=false, app (874.0, 402.0)
+MARK 1798456048726 ok a tap on the tap target in full screen: aimed y=233, arrived on c
+MARK 1798456048823 press Show controls at frame (459.0, 0.0, 116.0, 28.0), app (874.0, 402.0)
+Test Case '-[AutoByteusMobileUITests.Tmp986UITests testNKeyboardStaysOpenAndStaysAway]' passed (89.697 seconds).
+MARK 1798456076862 press Full screen at frame (760.0, -1.0, 48.0, 49.0), app (874.0, 402.0)
+MARK 1798456093577 ok a tap on the field, keyboard closed: aimed y=379, arrived on f
+MARK 1798456099800 ok a tap on the button with the keyboard open: aimed y=449, arrived on b
+MARK 1798456100015 cannot aim: a tap on the tap target with the keyboard open
+MARK 1798456102878 ok a tap on the field with the keyboard open: aimed y=362, arrived on f
+MARK 1798456105784 ok the field again, keyboard open: aimed y=362, arrived on f
+MARK 1798456110024 two fingers 0 scale 1.3: field was Optional((86.0, 362.0)), now Optional((86.0, 362.0)), presses 0, keyboard open true
+MARK 1798456113570 two fingers 1 scale 0.75: field was Optional((86.0, 362.0)), now Optional((86.0, 362.0)), presses 0, keyboard open true
+MARK 1798456118292 ok a tap on the tap target after the keyboard was put away: aimed y=568, arrived on c
+MARK 1798456123150 ok a tap on the button after the keyboard was put away: aimed y=467, arrived on b
+MARK 1798456128033 ok a tap on the field after the keyboard was put away: aimed y=379, arrived on f
+MARK 1798456137843 cannot aim: a tap on the tap target sideways
+MARK 1798456140694 ok a tap on the button sideways: aimed y=167, arrived on b
+MARK 1798456140712 sideways: keyboard open before the tap=true, after=true, tapped=true
+MARK 1798456143869 upright again: keyboard open=true
+MARK 1798456149793 full screen from the keyboard: keyboard open=false, app (874.0, 402.0)
+MARK 1798456152709 ok a tap on the tap target in full screen: aimed y=233, arrived on c
+MARK 1798456152773 press Show controls at frame (459.0, 0.0, 116.0, 28.0), app (874.0, 402.0)
+Test Case '-[AutoByteusMobileUITests.Tmp986UITests testOTheComputersView]' passed (103.825 seconds).
+	 Executed 3 tests, with 0 failures (0 unexpected) in 270.659 (270.661) seconds
+	 Executed 3 tests, with 0 failures (0 unexpected) in 270.659 (270.662) seconds
+	 Executed 3 tests, with 0 failures (0 unexpected) in 270.659 (270.663) seconds
+
+== r2-pinch-safari
+Test Case '-[AutoByteusMobileUITests.Tmp986UITests testQSafariAlone]' passed (188.244 seconds).
+MARK 1798456411731 ok a tap on the tap target: aimed y=532, arrived on c
+MARK 1798456418938 pinch 2.0: tap target box was Optional((120.0, 325.0, 48.0, 28.0)), now Optional((0.0, 156.0, 88.0, 41.0)), presses 0, keyboard open true, Fit true
+MARK 1798456423017 pinch 1.6: tap target box was Optional((0.0, 156.0, 88.0, 41.0)), now Optional((0.0, 156.0, 76.0, 15.0)), presses 0, keyboard open true, Fit true
+MARK 1798456426991 pinch 0.5: tap target box was Optional((0.0, 156.0, 76.0, 15.0)), now Optional((0.0, 156.0, 76.0, 15.0)), presses 0, keyboard open true, Fit true
+MARK 1798456430037 ok a tap after the pinches, keyboard open: aimed y=163, arrived on c
+Test Case '-[AutoByteusMobileUITests.Tmp986UITests testRTwoFingersWithTheKeyboard]' passed (37.610 seconds).
+	 Executed 2 tests, with 0 failures (0 unexpected) in 225.854 (225.856) seconds
+	 Executed 2 tests, with 0 failures (0 unexpected) in 225.854 (225.857) seconds
+	 Executed 2 tests, with 0 failures (0 unexpected) in 225.854 (225.858) seconds
+
+== r2-pinch-safari (the pinch test, testRTwoFingersWithTheKeyboard, LAN)
+MARK 1798456219920 SAFARI layer=click, drag on the block: counted after 1 tap(s); LOG click loaded@1 touchstart:layer@3366 touchend:layer@3569 touchstart:b@8672 touchend:b@8752 click:b@8754
+MARK 1798456231300 SAFARI layer=click, drag on the block, held still: counted after 1 tap(s); LOG click touchstart:layer@3366 touchend:layer@3569 touchstart:b@8672 touchend:b@8752 click:b@8754 touchstart:layer@11156 touchend:layer@11837 touchstart:layer@13447 touchend:layer@14120 touchstart:layer@15757 touchend:layer@16686 touchstart:b@20043 touchend:b@20118 click:b@20120
+MARK 1798456243678 SAFARI layer=click, drag on the title: counted after 1 tap(s); LOG click touchstart:layer@15757 touchend:layer@16686 touchstart:b@20043 touchend:b@20118 click:b@20120 touchstart:layer@22539 touchend:layer@23220 touchstart:layer@24814 touchend:layer@25502 touchstart:H1@27123 touchend:H1@27335 touchstart:b@32419 touchend:b@32485 click:b@32487
+MARK 1798456256006 SAFARI layer=click, drag on the block (2): counted after 1 tap(s); LOG click touchstart:H1@27123 touchend:H1@27335 touchstart:b@32419 touchend:b@32485 click:b@32487 touchstart:layer@34916 touchend:layer@35604 touchstart:layer@37219 touchend:layer@37889 touchstart:layer@39498 touchend:layer@39702 touchstart:b@44753 touchend:b@44835 click:b@44837
+MARK 1798456266123 SAFARI layer=click, no drag: counted after 1 tap(s); LOG click touchstart:layer@37219 touchend:layer@37889 touchstart:layer@39498 touchend:layer@39702 touchstart:b@44753 touchend:b@44835 click:b@44837 touchstart:layer@47276 touchend:layer@47952 touchstart:layer@49555 touchend:layer@50237 touchstart:b@54855 touchend:b@54935 click:b@54937
+MARK 1798456281734 SAFARI layer=plain, drag on the block: counted after 1 tap(s); LOG plain loaded@0 touchstart:layer@2835 touchend:layer@3047 touchstart:b@8097 touchend:b@8180 click:b@8183
+MARK 1798456293161 SAFARI layer=plain, drag on the block, held still: counted after 1 tap(s); LOG plain touchstart:layer@2835 touchend:layer@3047 touchstart:b@8097 touchend:b@8180 click:b@8183 touchstart:layer@10617 touchend:layer@11299 touchstart:layer@12905 touchend:layer@13582 touchstart:layer@15219 touchend:layer@16147 touchstart:b@19497 touchend:b@19580 click:b@19581
+MARK 1798456305546 SAFARI layer=plain, drag on the title: counted after 1 tap(s); LOG plain touchstart:layer@15219 touchend:layer@16147 touchstart:b@19497 touchend:b@19580 click:b@19581 touchstart:layer@21999 touchend:layer@22681 touchstart:layer@24277 touchend:layer@24965 touchstart:H1@26600 touchend:H1@26814 touchstart:b@31897 touchend:b@31963 click:b@31965
+MARK 1798456317931 SAFARI layer=plain, drag on the block (2): counted after 1 tap(s); LOG plain touchstart:H1@26600 touchend:H1@26814 touchstart:b@31897 touchend:b@31963 click:b@31965 touchstart:layer@34394 touchend:layer@35064 touchstart:layer@36680 touchend:layer@37364 touchstart:layer@39008 touchend:layer@39213 touchstart:b@44281 touchend:b@44346 click:b@44348
+MARK 1798456328071 SAFARI layer=plain, no drag: counted after 1 tap(s); LOG plain touchstart:layer@36680 touchend:layer@37364 touchstart:layer@39008 touchend:layer@39213 touchstart:b@44281 touchend:b@44346 click:b@44348 touchstart:layer@46780 touchend:layer@47464 touchstart:layer@49081 touchend:layer@49765 touchstart:b@54424 touchend:b@54496 click:b@54498
+MARK 1798456343709 SAFARI layer=none, drag on the block: counted after 1 tap(s); LOG none loaded@0 touchstart:box@2842 touchend:box@3058 touchstart:b@8192 touchend:b@8258 click:b@8260
+MARK 1798456355074 SAFARI layer=none, drag on the block, held still: counted after 1 tap(s); LOG none touchstart:box@2842 touchend:box@3058 touchstart:b@8192 touchend:b@8258 click:b@8260 touchstart:box@10664 touchend:box@11342 touchstart:box@12959 touchend:box@13641 touchstart:box@15285 touchend:box@16208 touchstart:b@19536 touchend:b@19608 click:b@19609
+MARK 1798456367440 SAFARI layer=none, drag on the title: counted after 1 tap(s); LOG none touchstart:box@15285 touchend:box@16208 touchstart:b@19536 touchend:b@19608 click:b@19609 touchstart:box@22025 touchend:box@22708 touchstart:box@24302 touchend:box@24976 touchstart:H1@26611 touchend:H1@26825 touchstart:b@31909 touchend:b@31974 click:b@31976
+MARK 1798456379824 SAFARI layer=none, drag on the block (2): counted after 1 tap(s); LOG none touchstart:H1@26611 touchend:H1@26825 touchstart:b@31909 touchend:b@31974 click:b@31976 touchstart:box@34396 touchend:box@35077 touchstart:box@36687 touchend:box@37376 touchstart:box@39010 touchend:box@39225 touchstart:b@44309 touchend:b@44374 click:b@44376
+MARK 1798456389941 SAFARI layer=none, no drag: counted after 1 tap(s); LOG none touchstart:box@36687 touchend:box@37376 touchstart:box@39010 touchend:box@39225 touchstart:b@44309 touchend:b@44374 click:b@44376 touchstart:box@46792 touchend:box@47479 touchstart:box@49072 touchend:box@49758 touchstart:b@54389 touchend:b@54474 click:b@54477
+MARK 1798456411731 ok a tap on the tap target: aimed y=532, arrived on c
+MARK 1798456418938 pinch 2.0: tap target box was Optional((120.0, 325.0, 48.0, 28.0)), now Optional((0.0, 156.0, 88.0, 41.0)), presses 0, keyboard open true, Fit true
+MARK 1798456423017 pinch 1.6: tap target box was Optional((0.0, 156.0, 88.0, 41.0)), now Optional((0.0, 156.0, 76.0, 15.0)), presses 0, keyboard open true, Fit true
+MARK 1798456426991 pinch 0.5: tap target box was Optional((0.0, 156.0, 76.0, 15.0)), now Optional((0.0, 156.0, 76.0, 15.0)), presses 0, keyboard open true, Fit true
+MARK 1798456430037 ok a tap after the pinches, keyboard open: aimed y=163, arrived on c
+Test Case '-[AutoByteusMobileUITests.Tmp986UITests testRTwoFingersWithTheKeyboard]' passed (37.610 seconds).
