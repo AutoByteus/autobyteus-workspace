@@ -2,11 +2,11 @@
 
 On the phone, the user sees and takes over a computer that an application's agent created.
 
-`web/` = `autobyteus-web/`, `server/` = `autobyteus-server-ts/`, `sdk/` = `autobyteus-application-frontend-sdk/`, `contracts/` = `autobyteus-application-sdk-contracts/`. Upstream documents are in this ticket folder. Lines are those of commit `299c3266da` for what round 3 changed, else of `0f588502d2`.
+`web/` = `autobyteus-web/`, `server/` = `autobyteus-server-ts/`, `sdk/` = `autobyteus-application-frontend-sdk/`, `contracts/` = `autobyteus-application-sdk-contracts/`. Upstream documents are in this ticket folder. Lines are those of commit `0f588502d2` unless a round is named.
 
 ## Review Round Meta
 
-- Review Entry Point: `Implementation Review` (round 3, after a Local Fix)
+- Review Entry Point: `Implementation Review` (round 4, after a Local Fix)
 - Requirements Doc Reviewed As Context: `requirements-doc.md`
 - Investigation Notes Reviewed As Context: `investigation-notes.md`, only through what the design spec and design review cite from it; not read in full
 - Solution Revision Record Reviewed As Context: `solution-revision-record.md`, by its revision IDs only
@@ -18,32 +18,36 @@ On the phone, the user sees and takes over a computer that an application's agen
 - Relevant Architecture Review Revision IDs: ARCH-REV-002
 - Implementation Handoff Reviewed As Context: `implementation-handoff.md`
 - Implementation Revision Record Reviewed As Context: `implementation-revision-record.md`
-- Relevant Implementation Revision IDs: IR-001, IR-002
+- Relevant Implementation Revision IDs: IR-001 to IR-003
 - Code Review Revision Record: `code-review-revision-record.md`
-- Current Code Review Revision ID: `CRR-003`
-- Current Review Round: 3
-- Review Scope: `Targeted Delta Review`. The fix `299c3266da` (14 files, +262 / -22) stays in the files and behavior of CR-001 to CR-003. No interface between packages, no route and no data shape changed. Rows this round did not touch are carried from round 1
-- Trigger: IR-002, the fix for CRR-002
-- Prior Review Round Reviewed: 2 (CRR-002, Fail)
-- Latest Authoritative Round: 3
+- Current Code Review Revision ID: `CRR-005`
+- Current Review Round: 4
+- Review Scope: `Targeted Delta Review`. `c31068982a` (10 files, +125 / -44) stays in the files and behavior of CR-004 and CR-005; one new module takes the tap layer out of `computer-screen.ts` unchanged, plus the listener. No interface between packages, route or data shape changed. Other rows are carried from earlier rounds
+- Trigger: IR-003, the fix for CRR-004
+- Prior Review Round Reviewed: 3 (CRR-003, Pass), and the test-code review CRR-004 (Fail, `api-e2e-test-review-report.md`)
+- Latest Authoritative Round: 4
 - Coverage Investigation Reviewed: `api-e2e-coverage-investigation.md`, by its case IDs only
 - Execution Coverage Report Reviewed: `api-e2e-execution-coverage-report.md`
 - API/E2E Revision Record Reviewed: `api-e2e-revision-record.md`, by its revision ID only
-- Relevant API/E2E Revision IDs: API-REV-001
+- Relevant API/E2E Revision IDs: API-REV-001, API-REV-002
 - Delivery Revision Record Reviewed: N/A
 - Failing Case IDs: round 2's API-08 and API-12; their origin is in `code-review-revision-record.md`, CRR-002
 
-## The Fix (Round 3)
+## The Fix (Round 4)
 
 | Finding | Result | Verified in the code and evidence |
 | --- | --- | --- |
-| CR-003 (`High`) | Resolved | `useVncSession.setScreenTakesFocus` sets noVNC's `focusOnClick` for the running and every later stream. The viewer turns it off on the keyboard field's focus and on again on its blur, or when the field goes. noVNC reads it on every touch, also on the made-up ones of `cancelTouch`. The desktop tile never calls it, so it keeps noVNC's focusing. In the Android app with Gboard the keyboard stays open and each tap lands on the button (IMP-16); the new case MSP-986-11 failed before the fix and passes after it |
-| CR-001 (`Low`) | Resolved | Both lines now name the paired phone |
-| CR-002 (`Low`) | Resolved | The comment names images as the user without `area`; both test names follow |
+| CR-005 (`High`) | Resolved | While the tap layer is shown, the page's document has an empty, passive `touchstart` listener; it goes with the layer (`sdk/src/computer-tap-layer.ts`). In the iPhone app on the simulator the first tap now works in all six rounds; before, it was lost after every drag on the picture (IMP-18, IMP-20). A tap on the picture still opens the viewer in View only with nothing reaching the computer, and a drag on it still scrolls the page |
+| CR-004 (`Low`) | Resolved | The viewer no longer blurs the field; it lets noVNC take the focus again, and **Keyboard** turns that off although the field kept the focus. After Android's Back the tap lands and no keyboard returns (IMP-21). That a floating keyboard goes on typing without the blur is my measurement of round 3 (`evidence/CRR-003-floating-keyboard.log`) and the changed MSP-986-11 |
 
-**The addition beyond my direction: right problem, one flaw in how it is solved.** After Android's Back the field keeps its focus, and with the fix alone the next tap brought the keyboard back. That is ordinary use, so it had to be handled. No event says that the keyboard went, so the window growing back is a fair sign. `useKeyboardHeight` is the right owner: it already knows the keyboard, and the viewer decides what to do. A rotation, a small change of height and a field without focus are kept apart and tested.
+**Is the listener a fix or a patch?** I asked for the cause first. It was looked for in the app, and I accept the result:
 
-But a keyboard that starts to float looks the same, and the viewer closes it: CR-004.
+- What goes wrong is known. The lost tap reaches the button as a mouse moving over it, with no press and no click: the iPhone takes it for a hover.
+- When it happens is known: noVNC's listeners on the canvas, and a drag from there that scrolls the page. Eleven variants of the page separate the conditions (IMP-19).
+- Where a listener helps is known: only on the path of the tapped element. On the layer, the box or another element it does nothing. The SDK cannot know where the next tap lands, so the document is the right place.
+- My second lead, no layer at all, was tried and lost every tap.
+- Unknown is why Apple's web view behaves so. That is inside WebKit, and nothing in our code depends on the answer.
+- The listener does nothing on other phones or the desktop, and the comment beside it says why it exists. A test fails without it.
 
 ## Routing Classification Review
 
@@ -55,9 +59,10 @@ But a keyboard that starts to float looks the same, and the viewer closes it: CR
 
 ## Review Scope
 
-- Changed implementation and behavior reviewed: round 1, `5de16f128b..0f588502d2`, 86 files, +3900 / -372; round 3, `299c3266da`, 14 files. After it only ticket documents changed.
-- Files / areas reviewed: all changed production source, the changed tests and probe cases, the changed documents, the recorded checks IMP-01 to IMP-17.
+- Changed implementation and behavior reviewed: round 1, `5de16f128b..0f588502d2`, 86 files, +3900 / -372; round 3, `299c3266da`, 14 files; round 4, `c31068982a`, 10 files. After it only ticket documents changed.
+- Files / areas reviewed: all changed production source, the changed tests and probe cases, the changed documents, the recorded checks IMP-01 to IMP-24.
 - Base: `origin/personal` is two commits ahead (`f32754d0d8`, `c6f7f8ce80`), ticket documents of autobyteus-98 only. A trial merge has no conflict.
+- Checks I ran in round 4: `check:test-catalog`, 3758 files, OK (IMP-24's 3759 counted a temporary file). I did not repeat IMP-18 to IMP-24: they ran on the reviewed code.
 - Checks I ran in round 3: the real `useKeyboardHeight` with Gboard on an Android 15 emulator, for a floating keyboard and for Back (`evidence/CRR-003-floating-keyboard.log`). I did not repeat IMP-13 to IMP-17: they ran on the reviewed code.
 - Checks I ran in round 1:
   - the web specs of the phone viewer, the application host, the open view, the two fingers and noVNC's real gesture handler: 73 passed;
@@ -77,10 +82,10 @@ But a keyboard that starts to float looks the same, and the viewer closes it: CR
 | UC ID | Current Status | Current Implementation Path And Lifecycle Evidence | Contradicting Or Newly Discovered Supported Behavior Evidence |
 | --- | --- | --- | --- |
 | UC-001 See the picture in the page | Confirmed | Two entries on the phone list (`server/src/api/security/phone-permissions.ts:64,89`); the page's own route and its owner check are unchanged. MSP-986-1 | |
-| UC-002 Take over | Confirmed | `setMode("control")` closes the page's picture, then asks (`hosted-computer-screen.ts:74,106`) -> `ApplicationIframeHost.vue:191-199` -> `ApplicationSurface.vue:376` -> `useMobileApplicationComputer.handle` -> route entry `computer=1` -> `MobileDesktopViewer` with `firstMode` | |
+| UC-002 Take over | Confirmed; round 4: also as the first tap after a drag on the picture, on the iPhone (CR-005) | `setMode("control")` closes the page's picture, then asks (`hosted-computer-screen.ts:74,106`) -> `ApplicationIframeHost.vue:191-199` -> `ApplicationSurface.vue:376` -> `useMobileApplicationComputer.handle` -> route entry `computer=1` -> `MobileDesktopViewer` with `firstMode` | |
 | UC-003 Give back | Confirmed | The view ends only when its route entry is gone; the page then hears `closed` once and shows its picture in View only | |
 | UC-004 Zoom and two fingers | Confirmed | `useControlTouchGestures` takes the gesture at the second finger; `cancelTouch` (`useVncSession.ts:223`) makes noVNC give its finger up. Proved against noVNC's real handler | |
-| UC-005 Keyboard | Confirmed (round 3) | `useKeyboardHeight` gives the height, `usePictureZoom` keeps the picture's size and brings the touched place into sight; a touch leaves the keyboard open, and one that was put away stays away | A keyboard switched to floating closes once: CR-004 |
+| UC-005 Keyboard | Confirmed (rounds 3 and 4) | `useKeyboardHeight` gives the height, `usePictureZoom` keeps the picture's size and brings the touched place into sight; a touch leaves the keyboard open, one that was put away stays away, and one that floats goes on typing | |
 | UC-006 Tap on the picture | Confirmed | Tap layer only while the host has a viewer; opens in View only | |
 | UC-007 Viewer ends from outside | Confirmed | Stop, restart and reload end the view one step back; a removed phone goes to its pairing screen; with Phone Access off the viewer says "not allowed". MSP-986-6 | |
 | UC-008, UC-010, UC-011, UC-012 passing through | Confirmed | The desktop's host never answers `watch`, so the picture stays in the page as before. `/rest/computers` and `/ws/computer-desktop` stay off the phone list; another application's, a kept, a plain run's and an unknown computer give 4404 (`application-page-phone-pass.test.ts`) | |
@@ -110,18 +115,19 @@ But a keyboard that starts to float looks the same, and the viewer closes it: CR
 | C-8 | `closed` is sent just before the viewer leaves the screen, so two streams may overlap for a moment | AC-008 | - | - | AC-008 allows it; limit is 2 per phone | Reject | - | Approved |
 | C-9 (round 2) | A touch on the picture closes the keyboard, and on Android the tap misses | S-1, AC-002 | The user types a name and taps the button; no coincidence | See `code-review-revision-record.md`, CRR-002. Resolved in round 3 | API-08; my check in Chrome | Promote | This ticket | CR-003 |
 | C-10 (round 2) | Android's system log holds the page pass | AC-010 | Opening the picture is ordinary; reading that log needs a cable and developer mode | None for the user | API-12 | Promote | Follow-up | FU-006 |
-| C-11 (round 2) | O-3: on iPhone, after a drag that starts on the page's picture, the next tap elsewhere does nothing | S-1 | The user scrolls the page with a finger on the picture, then taps Take over: ordinary | The first tap is lost, the second works | 3 of 3 on this page, 0 of 3 on the page without the tap layer; simulator drags only, cause unknown | Hold for Evidence | - | No code for it before the cause is known. Look at it in the iPhone run that CR-003 needs anyway |
+| C-11 (rounds 2 and 4) | O-3: on iPhone, after a drag that starts on the page's picture, the next tap elsewhere does nothing | S-1 | The user scrolls the page with a finger on the picture, then taps Take over: ordinary | The first tap is lost, the second works | API-15, IMP-18, IMP-19 | Promote | This ticket | CR-005, resolved in round 4 |
 | C-12 (round 2) | O-1: a strip of the application's page shows around iOS 26's keyboard bar | UC-005 | Ordinary | Looks only; nothing covered, nothing wrong to tap | Picture `API-06-ios-lan-03b` | Reject as a finding | - | Named as a known flaw |
 | C-13 (round 2) | O-2: the page's scroll place moves when the phone is turned | - | - | Same with no viewer open | `API-06-ios-page-move-and-missed-tap.log` | Reject | - | Not from this change |
 | C-14 (round 3) | A keyboard switched to floating is taken for one put away | S-1 | Someone who prefers Gboard's floating keyboard, or wants to see more of the picture, switches while typing. A choice of the keyboard's own menu; no coincidence | The window grows back, the field loses its focus, the keyboard closes. Tapping **Keyboard** opens it floating, and it stays | Measured: `evidence/CRR-003-floating-keyboard.log` | Promote | This ticket | CR-004 |
-| C-15 (round 3) | Gboard's small voice bar may be closed in the same way | S-1 | Someone who dictates and makes the keyboard small | Dictation would stop | The bar is described on 9to5google.com (2025-02-10); the emulator's Gboard is older and its voice typing did not start | Hold for Evidence | - | Not scored. CR-004's direction would cover it |
+| C-15 (round 3) | Gboard's small voice bar may be closed in the same way | S-1 | Someone who dictates and makes the keyboard small | Dictation would stop | The bar is described on 9to5google.com (2025-02-10); the emulator's Gboard is older and its voice typing did not start | Reject (round 4) | - | The viewer no longer takes the focus off the field, so the reason to expect it is gone |
 | C-16 (round 3) | A tap on the dark area around the picture closes the keyboard | S-1 | Ordinary | Same as tapping outside a field anywhere on a phone; nothing is pressed on the computer | IMP-16, "outside" | Reject | - | Expected |
+| C-17 (round 4) | The listener goes with the layer: if the computer ends or the page changes the picture between such a drag and the next tap, that tap may be lost | S-1 | Needs the computer to end just between a scroll and the next tap: a coincidence | One tap repeated | Implementer's note; not measured | Reject | - | Chance, small effect |
 
 ## Structural / Design Checks
 
 | Check | Category | Result | Evidence | Required Action |
 | --- | --- | --- | --- | --- |
-| Runtime correctness of each use case's changed path | 1 | Pass (round 3) | CR-003 resolved. CR-004, `Low` | CR-004 |
+| Runtime correctness of each use case's changed path | 1 | Pass (round 4) | CR-003, CR-004 and CR-005 resolved | |
 | Matches approved behavior-defining supplemental artifacts | 1 | Pass | Portrait, keyboard and landscape pictures of IMP-08 | |
 | Data contract followed | 2 | Pass | Strict validators, exactly the designed keys; every `open` gets exactly one `closed` | |
 | Persisted-data transition decision | 2 | N/A | Nothing is stored | |
@@ -140,7 +146,7 @@ But a keyboard that starts to float looks the same, and the viewer closes it: CR
 | Visible dependencies | 5 | Pass | The one lookup, client -> viewer line, is set before `onBootstrapped`; no line is a normal case | |
 | Interface clarity | 6 | Pass | - | |
 | Separation of concerns | 7 | Pass | - | |
-| File placement | 7 | Pass — deviation recorded, reason holds | Three viewer types moved to `application-computers.ts`, whose subject they are; the contract file stays under 500 lines (handoff) | |
+| File placement | 7 | Pass — deviation recorded, reason holds | Round 4: the tap layer has its own small module, so that a test can hold its listener without noVNC. Three viewer types moved to `application-computers.ts`, whose subject they are; the contract file stays under 500 lines (handoff) | |
 | Flat-vs-over-split layout | 7 | Pass | - | |
 | Naming | 8 | Pass | "Desktop viewer" and "computer viewer" are used as `GLOSSARY.md` says | |
 | Patch-on-patch complexity | 9 | Pass | - | |
@@ -203,7 +209,7 @@ No new or reclassified premise.
 
 | # | Category | From | Score | Open finding IDs |
 | --- | --- | --- | --- | --- |
-| 1 | `Runtime Correctness And Behavioral Fidelity` | Checks marked 1 | 9.5 (round 2: 7) | CR-004 |
+| 1 | `Runtime Correctness And Behavioral Fidelity` | Checks marked 1 | 10 (round 3: 9.5) | |
 | 2 | `Data Contract And Data-Model Tightness` | Checks marked 2 | 10 | |
 | 3 | `Data-Flow Spine Clarity And Preservation` | Checks marked 3 | 10 | |
 | 4 | `Ownership Clarity And Boundary Encapsulation` | Checks marked 4 | 10 | |
@@ -215,27 +221,20 @@ No new or reclassified premise.
 | 10 | `Cleanup Completeness` | Outdated texts | 10 (round 2: 9.2) | |
 | 11 | `Tests And API/E2E Readiness` | Checks marked 11 | 10 | |
 
-- Categories 1 and 10 were scored again in round 3 on the changed code; the others are carried from CRR-001, with their round 3 rows checked.
-- Pass bar `9.2` in every category: met. Overall: 9.95 / 10.
+- Category 1 was scored again in round 4 on the changed code; the others are carried, with their round 4 rows checked.
+- Pass bar `9.2` in every category: met. Overall: 10 / 10. It means no open finding, not that nothing can go wrong: see Residual Risks.
 
 ## Findings
 
-### CR-004 — Switching to a floating keyboard while typing closes the keyboard once
-
-- Severity: `Low`. Category: 1. Gate record C-14.
-- Protects: UC-005 (what he types arrives).
-- Problem: `web/composables/mobile/useKeyboardHeight.ts:39-41` reports a keyboard put away when the window grows back, and `web/components/mobile/views/MobileDesktopViewer.vue:197` then blurs the field. A keyboard that starts to float gives the window its height back too, but the user is still typing on it.
-- Why `Low`: it costs one more tap on **Keyboard**, once. After that the keyboard floats and stays. No text is lost and no tap goes wrong.
-- Suggested direction: on that report, do not blur; let noVNC take the focus again (`session.setScreenTakesFocus(true)`). A floating keyboard then goes on typing, and after Back the next touch should move the focus to the picture, so no keyboard comes back. Measured with Gboard, without noVNC: typing goes on while floating, and **Keyboard** after Back opens it again without the blur. Not tried: that next touch in the viewer itself. The tests that expect the blur would change with it.
-- Classification and owner: `Local Fix`, Implementation Engineer, with the next change to this branch. It does not hold API/E2E.
+None open. CR-001 to CR-005 are resolved; their history is in `code-review-revision-record.md`.
 
 ## Follow-ups
 
-- Follow-ups this review added: none in round 3; FU-006 in round 2. FU-007 is the implementer's, and rightly outside this ticket: full screen and its orientation are from autobyteus-432.
+- Follow-ups this review added: none in rounds 3 and 4; FU-006 in round 2. FU-007 is the implementer's, and rightly outside this ticket: full screen and its orientation are from autobyteus-432.
 
 ## Classification
 
-`Pass`. CR-004 is `Low` and stays open.
+`Pass`.
 
 ## Recommended Recipient
 
@@ -243,11 +242,12 @@ No new or reclassified premise.
 
 ## Residual Risks
 
-- **iPhone with the fix**: nobody has run it. The keyboard now stays open at each touch, and the user closes it with the tick on its bar; a tap after that must not bring it back.
-- **Android with a real computer**: IMP-16 used a scripted screen on an emulator. API-08 must run again as it failed, and also in the phone's Computers view, which uses the same viewer.
-- **Gboard's small voice bar** (C-15): may be closed like a floating keyboard. Not measured.
-- **O-3** on iPhone: cause unknown (C-11), no code written for it. Look at it in the iPhone run.
-- **O-1** on iPhone: a strip of the page shows around the keyboard bar; looks only.
+- **CR-005 on a real iPhone**: seen and fixed on the simulator with iOS 26.1 only. Another iOS version may behave differently. The user's own finger is the last check.
+- **The iPhone's keyboard with this change**: the change is meant for Android's Back, but the same code runs on the iPhone, which has not run it. The tick, then a tap, must not bring the keyboard back.
+- **Android's Back in full screen and after turning the phone**: proven for the old blur, not repeated for the new way.
+- **A real computer** with this change: not run.
+- **A floating keyboard in the app itself**: not run; measured only with the composable on a test page.
+- O-1 on iPhone: a strip of the page shows around the keyboard bar; looks only.
 - Not run: Marketing and Job Search themselves (private repositories), a real Tailscale connection, a physical phone.
 
 ## Latest Authoritative Result
@@ -256,7 +256,7 @@ No new or reclassified premise.
 - Review Entry Point: `Implementation Review`
 - Supported Product Scenario Gate: `Pass`
 - Material-Premise Gate: `Pass`
-- Score: overall 9.95 / 10; category 1 at 9.5 (CR-004); all others 10
+- Score: overall 10 / 10; all categories 10
 - Failure Origin: N/A in this round
 - Recommended Recipient: `/api_e2e_engineer`
-- Notes: CR-001, CR-002 and CR-003 are resolved. CR-004 (`Low`) is open and does not hold API/E2E.
+- Notes: no open finding.

@@ -10,6 +10,7 @@ The latest `code-review-report.md` or `api-e2e-test-review-report.md` is authori
 | CRR-002 | `code-review-report.md` | Failure-origin review, round 2, API-REV-001 | `Pass` | `Fail` | CR-003 (`High`); CR-001, CR-002 open |
 | CRR-003 | `code-review-report.md` | Implementation review, round 3, IR-002 | `Fail` | `Pass` | CR-001 to CR-003 resolved; CR-004 (`Low`) |
 | CRR-004 | `api-e2e-test-review-report.md` | Test-code review, round 1, API-REV-002 | `Pass` (source) | `Fail` | CR-005 (`High`); CR-004 open |
+| CRR-005 | `code-review-report.md` | Implementation review, round 4, IR-003 | `Fail` | `Pass` | CR-004, CR-005 resolved |
 
 ## Revision Entries
 
@@ -122,3 +123,31 @@ None.
 - Material score or classification changes: no score in this review; `Local Fix`
 - Recommended recipient: `/implementation_engineer`
 - Remaining risks or uncertainty: the cause inside the iPhone's web view is unknown; no real finger has tried it.
+
+### CRR-005 — Review of the lost-tap fix: Pass
+
+- Canonical review report updated: `code-review-report.md`
+- Review entry point and round: `Implementation Review`, round 4
+- Review scope: `Targeted Delta Review`, `c31068982a`
+- Triggering role, report path, and finding or case IDs: Implementation Engineer, `implementation-handoff.md`; CR-005, CR-004
+- Relevant solution revision IDs: `SR-004`
+- Relevant architecture-review revision IDs: `ARCH-REV-002`
+- Relevant implementation revision IDs: `IR-003`
+- Relevant API/E2E revision IDs: `API-REV-002`
+- Relevant delivery revision IDs: `N/A`
+- Prior authoritative result: `Fail` (CRR-004)
+- Current authoritative result: `Pass`, 10 / 10
+- What changed in the review result and why: on the iPhone the first tap after a scroll on the picture now works, and a keyboard that floats is no longer closed. The listener rests on measurements in the app; the reason inside WebKit is unknown, and I accept that.
+- Supported product scenario / material-premise basis changes: UC-002 and UC-005 confirmed. C-15 (Gboard's small voice bar) rejected: the viewer no longer takes the focus away.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CR-005 | Open, `High` | Resolved | IR-003 | `computer-tap-layer.ts` and its test; IMP-18 red, IMP-19 cause, IMP-20 pass |
+| CR-004 | Open, `Low` | Resolved | IR-003 | `MobileDesktopViewer.vue`, MSP-986-11; IMP-21, IMP-23 |
+
+- New or remaining finding IDs: none
+- Material score or classification changes: category 1 from 9.5 (CRR-003) to 10
+- Recommended recipient: `/api_e2e_engineer`
+- Remaining risks or uncertainty: no real iPhone; the changed keyboard code has not run on the iPhone; Back in full screen and after turning on Android not repeated.
