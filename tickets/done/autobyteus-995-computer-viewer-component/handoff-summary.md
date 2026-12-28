@@ -27,7 +27,9 @@ Judged `Sufficient` from the evidence; no user check needed. All 11 acceptance c
 
 ## Release
 
-Approved by the user (DEC-002): a new beta after the merge, then the application SDK on npm (expected 0.9.0). No stable release.
+Approved by the user (DEC-002): a new beta after the merge, then the application SDK on npm. No stable release.
+
+Both are published (2026-12-28): beta `v1.5.22-beta.4`, then the four packages at 0.9.0, which need that beta or later. The user waived Codex in the beta's release smoke check (no usage left). Detail: `release-deployment-report.md`.
 
 ## Changed at delivery
 
