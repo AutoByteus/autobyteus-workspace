@@ -16,6 +16,7 @@ import type {
 } from "./application-bootstrap-provider.js";
 import { createStudioIframeExternalLinks } from "../application-external-links.js";
 import { createStudioIframeVoiceInput } from "../application-voice-input.js";
+import { createStudioIframeComputerViewer } from "../application-computer-viewer.js";
 
 export class StudioIframeBootstrapProvider implements ApplicationBootstrapProvider {
   constructor(
@@ -29,6 +30,10 @@ export class StudioIframeBootstrapProvider implements ApplicationBootstrapProvid
 
   createVoiceInput() {
     return createStudioIframeVoiceInput(this.startupWindow, this.launchHints);
+  }
+
+  createComputerViewer() {
+    return createStudioIframeComputerViewer(this.startupWindow, this.launchHints);
   }
 
   acquire(signal: AbortSignal) {

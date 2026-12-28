@@ -148,3 +148,21 @@ test('a second switch during the wait opens only the last mode', () => {
   assert.equal(streams.length, 2);
   assert.equal(streams[1].url, 'ws://node/computers/cmp_1/desktop?mode=view');
 });
+
+test('a mode listener hears each change once, at once, and none for the same mode or after close (autobyteus-986)', () => {
+  const { screen, streams } = startSession({ mode: 'view' });
+  const modes = [];
+  const other = [];
+  screen.onModeChanged((mode) => modes.push(mode));
+  screen.onModeChanged((mode) => other.push(mode))();
+  screen.setMode('view');
+  screen.setMode('control');
+  assert.deepEqual(modes, ['control'], 'before the old stream has closed');
+  streams[0].end(1000);
+  screen.setMode('view');
+  assert.deepEqual(modes, ['control', 'view']);
+  assert.deepEqual(other, []);
+  screen.close();
+  screen.setMode('control');
+  assert.deepEqual(modes, ['control', 'view']);
+});

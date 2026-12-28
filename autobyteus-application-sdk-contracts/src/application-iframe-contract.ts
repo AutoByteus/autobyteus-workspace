@@ -13,6 +13,13 @@ export const APPLICATION_IFRAME_OPEN_LINK_EVENT = "autobyteus.application.ui.ope
  */
 export const APPLICATION_IFRAME_VOICE_INPUT_REQUEST_EVENT = "autobyteus.application.ui.voice-input" as const;
 export const APPLICATION_IFRAME_VOICE_INPUT_UPDATE_EVENT = "autobyteus.application.host.voice-input" as const;
+/**
+ * The page asks a host that has its own viewer of a computer's screen to show one there (autobyteus-986): the phone's
+ * desktop viewer, with zoom and a keyboard. Additive within contract "4": a side without them ignores them, and a page
+ * whose host never says `available` shows the screen itself.
+ */
+export const APPLICATION_IFRAME_COMPUTER_VIEWER_REQUEST_EVENT = "autobyteus.application.ui.computer-viewer" as const;
+export const APPLICATION_IFRAME_COMPUTER_VIEWER_UPDATE_EVENT = "autobyteus.application.host.computer-viewer" as const;
 export const APPLICATION_IFRAME_QUERY_CONTRACT_VERSION = "autobyteusContractVersion" as const;
 export const APPLICATION_IFRAME_QUERY_APPLICATION_ID = "autobyteusApplicationId" as const;
 export const APPLICATION_IFRAME_QUERY_IFRAME_LAUNCH_ID = "autobyteusIframeLaunchId" as const;
@@ -114,6 +121,48 @@ export type ApplicationVoiceInputUpdatePayload = {
 export type ApplicationVoiceInputUpdateEnvelope =
   ApplicationIframeEnvelope<ApplicationVoiceInputUpdatePayload> & {
     eventName: typeof APPLICATION_IFRAME_VOICE_INPUT_UPDATE_EVENT;
+  };
+
+/** How a page shows a computer's screen: watch it, or operate it too (autobyteus-752). */
+export type ApplicationComputerScreenMode = "view" | "control";
+
+/**
+ * What a page asks about its host's viewer. `watch`: tell me that you have one. A view is named by the page's `viewId`
+ * from `open` to its end; `computerId` is one of the application's computers, never an address.
+ */
+export type ApplicationComputerViewerRequest =
+  | { kind: "watch" }
+  | { kind: "open"; viewId: string; computerId: string; mode: ApplicationComputerScreenMode }
+  | { kind: "close"; viewId: string };
+
+/**
+ * What AutoByteus tells a page. `available` answers `watch`. An `open` is followed by exactly one `closed` when the view
+ * is over: the user left it, the page closed it, or it could not open. Nothing else about the view reaches the page.
+ */
+export type ApplicationComputerViewerUpdate =
+  | { kind: "available" }
+  | { kind: "closed"; viewId: string };
+
+export type ApplicationComputerViewerRequestPayload = {
+  applicationId: string;
+  iframeLaunchId: string;
+  request: ApplicationComputerViewerRequest;
+};
+
+export type ApplicationComputerViewerRequestEnvelope =
+  ApplicationIframeEnvelope<ApplicationComputerViewerRequestPayload> & {
+    eventName: typeof APPLICATION_IFRAME_COMPUTER_VIEWER_REQUEST_EVENT;
+  };
+
+export type ApplicationComputerViewerUpdatePayload = {
+  applicationId: string;
+  iframeLaunchId: string;
+  update: ApplicationComputerViewerUpdate;
+};
+
+export type ApplicationComputerViewerUpdateEnvelope =
+  ApplicationIframeEnvelope<ApplicationComputerViewerUpdatePayload> & {
+    eventName: typeof APPLICATION_IFRAME_COMPUTER_VIEWER_UPDATE_EVENT;
   };
 
 export type ApplicationBootstrapPayload = {
@@ -320,6 +369,65 @@ export const isApplicationVoiceInputUpdateEnvelope = (
   && isApplicationVoiceInputUpdate(value.payload.update)
 );
 
+const isApplicationComputerViewerRequest = (value: unknown): value is ApplicationComputerViewerRequest => {
+  if (!isObjectRecord(value)) {
+    return false;
+  }
+
+  switch (value.kind) {
+    case "watch":
+      return hasOnlyKeys(value, ["kind"]);
+    case "open":
+      return hasOnlyKeys(value, ["kind", "viewId", "computerId", "mode"])
+        && isNonEmptyString(value.viewId)
+        && isNonEmptyString(value.computerId)
+        && (value.mode === "view" || value.mode === "control");
+    case "close":
+      return hasOnlyKeys(value, ["kind", "viewId"]) && isNonEmptyString(value.viewId);
+    default:
+      return false;
+  }
+};
+
+const isApplicationComputerViewerUpdate = (value: unknown): value is ApplicationComputerViewerUpdate => {
+  if (!isObjectRecord(value)) {
+    return false;
+  }
+
+  switch (value.kind) {
+    case "available":
+      return hasOnlyKeys(value, ["kind"]);
+    case "closed":
+      return hasOnlyKeys(value, ["kind", "viewId"]) && isNonEmptyString(value.viewId);
+    default:
+      return false;
+  }
+};
+
+export const isApplicationComputerViewerRequestEnvelope = (
+  value: unknown,
+): value is ApplicationComputerViewerRequestEnvelope => (
+  isApplicationIframeEnvelope(value)
+  && value.contractVersion === APPLICATION_IFRAME_CONTRACT_VERSION
+  && value.eventName === APPLICATION_IFRAME_COMPUTER_VIEWER_REQUEST_EVENT
+  && hasOnlyKeys(value.payload, ["applicationId", "iframeLaunchId", "request"])
+  && isNonEmptyString(value.payload.applicationId)
+  && isNonEmptyString(value.payload.iframeLaunchId)
+  && isApplicationComputerViewerRequest(value.payload.request)
+);
+
+export const isApplicationComputerViewerUpdateEnvelope = (
+  value: unknown,
+): value is ApplicationComputerViewerUpdateEnvelope => (
+  isApplicationIframeEnvelope(value)
+  && value.contractVersion === APPLICATION_IFRAME_CONTRACT_VERSION
+  && value.eventName === APPLICATION_IFRAME_COMPUTER_VIEWER_UPDATE_EVENT
+  && hasOnlyKeys(value.payload, ["applicationId", "iframeLaunchId", "update"])
+  && isNonEmptyString(value.payload.applicationId)
+  && isNonEmptyString(value.payload.iframeLaunchId)
+  && isApplicationComputerViewerUpdate(value.payload.update)
+);
+
 const isApplicationHostTransport = (
   value: unknown,
 ): value is ApplicationHostTransport => {
@@ -409,6 +517,24 @@ export const createApplicationVoiceInputUpdateEnvelope = (
   channel: APPLICATION_IFRAME_CHANNEL,
   contractVersion: APPLICATION_IFRAME_CONTRACT_VERSION,
   eventName: APPLICATION_IFRAME_VOICE_INPUT_UPDATE_EVENT,
+  payload,
+});
+
+export const createApplicationComputerViewerRequestEnvelope = (
+  payload: ApplicationComputerViewerRequestPayload,
+): ApplicationComputerViewerRequestEnvelope => ({
+  channel: APPLICATION_IFRAME_CHANNEL,
+  contractVersion: APPLICATION_IFRAME_CONTRACT_VERSION,
+  eventName: APPLICATION_IFRAME_COMPUTER_VIEWER_REQUEST_EVENT,
+  payload,
+});
+
+export const createApplicationComputerViewerUpdateEnvelope = (
+  payload: ApplicationComputerViewerUpdatePayload,
+): ApplicationComputerViewerUpdateEnvelope => ({
+  channel: APPLICATION_IFRAME_CHANNEL,
+  contractVersion: APPLICATION_IFRAME_CONTRACT_VERSION,
+  eventName: APPLICATION_IFRAME_COMPUTER_VIEWER_UPDATE_EVENT,
   payload,
 });
 

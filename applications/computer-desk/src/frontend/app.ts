@@ -86,6 +86,14 @@ const startDesk = (client: ApplicationClient<typeof backend>, root: HTMLElement)
     element.hidden = !text;
   };
 
+  /** The buttons say the mode the screen is in, which the user can also change on a phone by giving the computer back. */
+  const pressMode = (next: ApplicationComputerScreenMode): void => {
+    mode = next;
+    for (const button of root.querySelectorAll<HTMLButtonElement>("[data-mode]")) {
+      button.setAttribute("aria-pressed", String(button.dataset.mode === next));
+    }
+  };
+
   const closeScreen = (message: string | null): void => {
     shown?.screen.close();
     shown = null;
@@ -102,6 +110,9 @@ const startDesk = (client: ApplicationClient<typeof backend>, root: HTMLElement)
     screen.onEnded((reason) => {
       if (shown?.screen === screen) closeScreen(END_MESSAGES[reason]);
       renderComputers();
+    });
+    screen.onModeChanged((next) => {
+      if (shown?.screen === screen) pressMode(next);
     });
     shown = { computerId, screen };
     renderComputers();
@@ -204,11 +215,9 @@ const startDesk = (client: ApplicationClient<typeof backend>, root: HTMLElement)
 
   for (const button of root.querySelectorAll<HTMLButtonElement>("[data-mode]")) {
     button.addEventListener("click", () => {
-      mode = button.dataset.mode as ApplicationComputerScreenMode;
-      for (const other of root.querySelectorAll<HTMLButtonElement>("[data-mode]")) {
-        other.setAttribute("aria-pressed", String(other === button));
-      }
-      shown?.screen.setMode(mode);
+      const next = button.dataset.mode as ApplicationComputerScreenMode;
+      if (shown) shown.screen.setMode(next);
+      else pressMode(next);
     });
   }
 

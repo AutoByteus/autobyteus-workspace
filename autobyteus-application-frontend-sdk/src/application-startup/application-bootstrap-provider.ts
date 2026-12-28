@@ -1,6 +1,7 @@
 import type { ApplicationRuntimeBootstrap } from "@autobyteus/application-sdk-contracts";
 import type { ApplicationExternalLinks, ApplicationLinksWindow } from "../application-external-links.js";
 import type { ApplicationVoiceInput } from "../application-voice-input.js";
+import type { ApplicationComputerViewer } from "../application-computer-viewer.js";
 
 export type ApplicationBootstrapProvider = {
   acquire: (signal: AbortSignal) => Promise<ApplicationRuntimeBootstrap>;
@@ -8,6 +9,8 @@ export type ApplicationBootstrapProvider = {
   createExternalLinks: () => ApplicationExternalLinks;
   /** After bootstrap: how this page asks its host to dictate (autobyteus-39, app chat voice); `null` without one. */
   createVoiceInput: () => ApplicationVoiceInput | null;
+  /** After bootstrap: how this page asks its host for a viewer of a computer (autobyteus-986); `null` without one. */
+  createComputerViewer: () => ApplicationComputerViewer | null;
 };
 
 export type ApplicationMessageEvent = {
