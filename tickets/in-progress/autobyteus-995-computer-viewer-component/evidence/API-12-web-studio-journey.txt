@@ -1,0 +1,314 @@
+Check: API-12 (and the browser half of API-11)
+Command: steps run by driver.mjs over CDP on headless Google Chrome 159 with its own new profile; Studio's web frontend served by 'nuxt dev' as 'pnpm dev' does (dev proxy, launch owner credential), against the journey node (scripts in evidence/API-08-17-harness/)
+Commit: 86b79c181f (code ee8048cb1a)
+Environment: macOS arm64; journey node from the worktree's server dist on loopback with AUTOBYTEUS_ALLOWED_ORIGINS set to the web frontend; sample Computer Desk; agent runtime = scripted AGY CLI fixture; a real computer in the test engine VM
+Date: 2026-12-28
+
+Look for: clipboard read 'denied' in the application frame; typing without a click arrives (f web995); one Escape at the computer (esc 1); nothing arrives in view; no clipboard line, warning, error or dialog after Take over (the frame's console self-check is heard).
+
+=== 2026-12-28T19:51:10Z step-W0.js
+{
+ "ok": true,
+ "value": {
+  "url": "http://127.0.0.1:47996/applications",
+  "text": "Chat\nAgents\nAgent Teams\nAgent Orgs\nProjects\nApplications\nSkills\nMemory\nNodes\nIntegrations\nWorkspaces\n\nNo runs in any folder yet\n\nA folder is listed here once it has a run. Start one with Chat and choose its folder.\n\nSettings\nApplications\nInstall from file or folder\nRefresh\nInstalled\nComputer Desk\n\nFrom a folder\n\nVery small demo of computers for applications: one agent creates computers, the page lists them and shows their screens, the backend records their ready and removed events.\n\nOpen\nAvailable\nProofline\n\n0.3.1 · by AutoByteus\n\nDrug-target diligence in a minute. An agent researches UniProt,",
+  "errors": []
+ }
+}
+=== Z step-W0.js
+{
+ "ok": true,
+ "value": {
+  "url": "http://127.0.0.1:47996/applications",
+  "text": "Chat\nAgents\nAgent Teams\nAgent Orgs\nProjects\nApplications\nSkills\nMemory\nNodes\nIntegrations\nWorkspaces\n\nNo runs in any folder yet\n\nA folder is listed here once it has a run. Start one with Chat and choose its folder.\n\nSettings\nApplications\nInstall from file or folder\nRefresh\nInstalled\nComputer Desk\n\nFrom a folder\n\nVery small demo of computers for applications: one agent creates computers, the page lists them and shows their screens, the backend records their ready and removed events.\n\nOpen\nAvailable\nProofline\n\n0.3.1 · by AutoByteus\n\nDrug-target diligence in a minute. An agent researches UniProt,",
+  "errors": []
+ }
+}
+=== 2026-12-28T19:51:41Z step-W1.js
+{
+ "ok": true,
+ "value": {
+  "url": "http://127.0.0.1:47996/applications/bundle-app__…",
+  "frame": false,
+  "screen": null,
+  "origin": null
+ }
+}
+new 200 True cmp_6678f79e82 None
+cmp_6678f79e82:ready
+=== 2026-12-28T19:52:52Z step-W2.js
+{
+ "ok": true,
+ "value": {
+  "url": "http://127.0.0.1:47996/applications/bundle-app__…",
+  "frames": [
+   "http://127.0.0.1:47996/applications/bundle-app__…"
+  ],
+  "iframes": [],
+  "buttons": [
+   "Applications",
+   "Stop",
+   "Enter",
+   "CDComputer Desk Agent DonenowCALL_TOOL:{\"name\":\"create_computer\",\"arguments\":{}}",
+   "Gemini testAntigravity CLI",
+   "Reset",
+   "Default folder",
+   "Custom folder",
+   "Reset to defaults"
+  ],
+  "text": "one with Chat and choose its folder.\n\nSettings\nApplications\nComputer Desk\nRunning\n\nVery small demo of computers for applications: one agent creates computers, the page lists them and shows their screens, the backend records their ready and removed events.\n\nStop\nEnter\nAgent activity\nCD\nComputer Desk Agent\nDone\nnow\nCALL_TOOL:{\"name\":\"create_computer\",\"arguments\":{}}\n\nNew conversations start with the runtime, model and folder set here. When you save another runtime or model, the conversations you already have switch to it and continue; an agent that is working is stopped and goes on with the new one. A model you pick in a chat is saved here too. Existing conversations keep their folder.\n\nCD\nAgent:\nComputer Desk Agent\nModel\nGemini test\nAntigravity CLI\nReset\nThinking\nNot available for this model\nFolder\nDefault folder\nCustom folder\n\n/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-9",
+  "lines": [
+   "2026-12-28T19:51:14.617Z debug [vite] connecting... @http://127.0.0.1:47996/_nuxt/@vite/client",
+   "2026-12-28T19:51:14.704Z debug [vite] connected. @http://127.0.0.1:47996/_nuxt/@vite/client",
+   "2026-12-28T19:51:15.351Z log serverStore: Initializing server config @http://127.0.0.1:47996/_nuxt/stores/serverStore.ts",
+   "2026-12-28T19:51:15.351Z log serverStore: Not in Electron environment. Skipping server initialization. @http://127.0.0.1:47996/_nuxt/stores/serverStore.ts",
+   "2026-12-28T19:51:15.360Z info <Suspense> is an experimental feature and its API will likely change. @http://127.0.0.1:47996/_nuxt/@fs/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-995-computer-viewer-component/node_modules/.pnpm/@vue+runtime-core@",
+   "2026-12-28T19:51:25.359Z log Download the Apollo DevTools for a better development experience: %s https://chrome.google.com/webstore/detail/apollo-client-developer-t/jdkknkkbebbapilgoeccciglkfbmbnfm @http://127.0.0.1:47996/_nuxt/node_modules/.cache/vite/client"
+  ]
+ }
+}
+=== 2026-12-28T19:52:59Z step-W3.js
+{
+ "ok": true,
+ "value": {
+  "frame": true,
+  "screen": "Choose a ready computer to see its screen.",
+  "computers": "cmp_6678f79e82\nready desktop\nShow\nRemove",
+  "where": {
+   "origin": "null",
+   "host": "127.0.0.1:47996",
+   "secure": true
+  },
+  "iframe": [
+   {
+    "sandbox": "allow-scripts allow-forms allow-modals",
+    "allow": "clipboard-write",
+    "w": 877,
+    "h": 625
+   }
+  ]
+ }
+}
+=== 2026-12-28T19:53:15Z step-W4.js
+{
+ "opened": 0,
+ "state": {
+  "f": "",
+  "esc": 0,
+  "ok": 0,
+  "presses": 0,
+  "last": null,
+  "w": 945,
+  "h": 973,
+  "focused": "f"
+ }
+}
+{
+ "ok": true,
+ "value": {
+  "view": {
+   "state": "View only",
+   "take": "Take over",
+   "says": null,
+   "focus": "page",
+   "maximized": false,
+   "icon": "Maximize / Maximize",
+   "frame": {
+    "x": 352,
+    "y": 16,
+    "w": 509,
+    "h": 331
+   },
+   "stage": {
+    "x": 353,
+    "y": 61,
+    "w": 507,
+    "h": 285
+   },
+   "canvas": {
+    "x": 353,
+    "y": 61,
+    "w": 507,
+    "h": 285
+   },
+   "streams": [
+    "application page:view"
+   ],
+   "computer": {
+    "f": "",
+    "esc": 0,
+    "ok": 0,
+    "presses": 0
+   }
+  },
+  "clickAndTypeInView": {
+   "computer": {
+    "f": "",
+    "esc": 0,
+    "ok": 0,
+    "presses": 0
+   },
+   "streams": [
+    "application page:view"
+   ]
+  },
+  "clipboardBefore": {
+   "read": "denied",
+   "write": "granted",
+   "api": true,
+   "policyRead": false,
+   "policyWrite": true
+  },
+  "control": {
+   "state": "You have control",
+   "take": "Give back",
+   "says": null,
+   "focus": "picture",
+   "maximized": false,
+   "icon": "Maximize / Maximize",
+   "frame": {
+    "x": 352,
+    "y": 16,
+    "w": 509,
+    "h": 331
+   },
+   "stage": {
+    "x": 353,
+    "y": 61,
+    "w": 507,
+    "h": 285
+   },
+   "canvas": {
+    "x": 353,
+    "y": 61,
+    "w": 507,
+    "h": 285
+   },
+   "streams": [
+    "application page:control"
+   ]
+  },
+  "typedInControlWithoutAClickThenEscape": {
+   "computer": {
+    "f": "web995",
+    "esc": 1,
+    "ok": 0,
+    "presses": 0
+   },
+   "viewer": "You have control",
+   "studioStays": true
+  },
+  "clickInControl": {
+   "computer": {
+    "f": "web995",
+    "esc": 1,
+    "ok": 1,
+    "presses": 1
+   }
+  },
+  "consoleSinceTakeOver": {
+   "selfCheckHeard": 1,
+   "mentioningClipboard": 0,
+   "warningsAndErrors": []
+  },
+  "dialogs": [],
+  "givenBack": {
+   "state": "View only",
+   "take": "Take over",
+   "says": null,
+   "focus": "picture",
+   "maximized": false,
+   "icon": "Maximize / Maximize",
+   "frame": {
+    "x": 352,
+    "y": 16,
+    "w": 509,
+    "h": 331
+   },
+   "stage": {
+    "x": 353,
+    "y": 61,
+    "w": 507,
+    "h": 285
+   },
+   "canvas": {
+    "x": 353,
+    "y": 61,
+    "w": 507,
+    "h": 285
+   },
+   "streams": [
+    "application page:view"
+   ],
+   "computer": {
+    "f": "web995",
+    "esc": 1,
+    "ok": 1,
+    "presses": 1
+   }
+  },
+  "maximized": {
+   "state": "View only",
+   "take": "Take over",
+   "says": null,
+   "focus": "viewer",
+   "maximized": true,
+   "icon": "Restore / Restore (Esc)",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 877,
+    "h": 625
+   },
+   "stage": {
+    "x": 1,
+    "y": 45,
+    "w": 875,
+    "h": 579
+   },
+   "canvas": {
+    "x": 1,
+    "y": 88,
+    "w": 875,
+    "h": 492
+   },
+   "appFrame": {
+    "w": 877,
+    "h": 625
+   }
+  },
+  "escapeRestores": {
+   "state": "View only",
+   "take": "Take over",
+   "says": null,
+   "focus": "viewer",
+   "maximized": false,
+   "icon": "Maximize / Maximize",
+   "frame": {
+    "x": 352,
+    "y": 16,
+    "w": 509,
+    "h": 331
+   },
+   "stage": {
+    "x": 353,
+    "y": 61,
+    "w": 507,
+    "h": 285
+   },
+   "canvas": {
+    "x": 353,
+    "y": 61,
+    "w": 507,
+    "h": 285
+   },
+   "studioStays": true,
+   "computer": {
+    "f": "web995",
+    "esc": 1,
+    "ok": 1,
+    "presses": 1
+   }
+  }
+ }
+}

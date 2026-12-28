@@ -1,0 +1,10 @@
+#!/bin/bash
+# TEMPORARY (autobyteus-995 API/E2E, API-12): Studio's web frontend as `pnpm dev` serves it, against the journey node.
+cd /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-995-computer-viewer-component || exit 1
+FWD=$(python3 -I -c 'import json; print(json.load(open("/private/tmp/a995-api/stack/stack-info.json"))["fwdPort"])')
+H=$(cd "$(mktemp -d /private/tmp/a995-api/tmp/web.XXXXXX)" && pwd -P)
+exec env -i PATH="$PATH" HOME="$H" TMPDIR=/private/tmp/a995-api/tmp \
+  BACKEND_NODE_BASE_URL="http://127.0.0.1:$FWD" \
+  AUTOBYTEUS_DEVELOPMENT_OWNER_CREDENTIAL="$(cat /private/tmp/a995-api/stack/owner.txt)" \
+  AUTOBYTEUS_DEVELOPMENT_FRONTEND_URL=http://127.0.0.1:47996 \
+  pnpm -C autobyteus-web exec nuxt dev --host 127.0.0.1 --port 47996 > /private/tmp/a995-api/logs/web.log 2>&1

@@ -1,0 +1,13 @@
+#!/bin/bash
+# TEMPORARY (autobyteus-995 API/E2E): the journey node, in the foreground (run it in the background).
+cd /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-995-computer-viewer-component || exit 1
+set -a; . /private/tmp/a995-api/engine.env; set +a
+rm -f /private/tmp/a995-api/stack/{stack-info.json,secrets.json,owner.txt,stack.log}
+cp /private/tmp/a995-api/harness/tmp-a995-stack.e2e.test.ts autobyteus-server-ts/tests/tmp-a995-stack.e2e.test.ts
+H=$(cd "$(mktemp -d /private/tmp/a995-api/tmp/h.XXXXXX)" && pwd -P)
+env -i PATH="$PATH" HOME="$H" TMPDIR=/private/tmp/a995-api/tmp A995_STACK_DIR=/private/tmp/a995-api/stack A995_ALLOWED_ORIGINS=http://127.0.0.1:47996 RUN_COMPUTER_LIVE_E2E=1 \
+  COMPUTER_LIVE_E2E_DOCKER_HOST="$COMPUTER_LIVE_E2E_DOCKER_HOST" COMPUTER_LIVE_E2E_DOCKER_COMMAND="$COMPUTER_LIVE_E2E_DOCKER_COMMAND" \
+  COMPUTER_LIVE_E2E_DOCKER_CONFIG="$COMPUTER_LIVE_E2E_DOCKER_CONFIG" COMPUTER_LIVE_E2E_PACKAGE=/Users/normy/autobyteus_org/autobyteus-extensions/computer-engine \
+  pnpm -C autobyteus-server-ts exec vitest run tests/tmp-a995-stack.e2e.test.ts --no-watch > /private/tmp/a995-api/logs/stack.log 2>&1
+echo "stack exit=$?"
+rm -f autobyteus-server-ts/tests/tmp-a995-stack.e2e.test.ts

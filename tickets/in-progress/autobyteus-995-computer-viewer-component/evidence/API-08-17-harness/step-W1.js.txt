@@ -1,0 +1,5 @@
+const page = h.page();
+await page.getByRole('button', { name: 'Open' }).first().click();
+for (let i = 0; i < 120 && !h.frame(); i++) await h.sleep(500);
+await h.sleep(4000);
+return { url: page.url().replace(/bundle-app__[^/?#]+/, 'bundle-app__…'), frame: !!h.frame(), screen: h.frame() ? await h.frame().evaluate(() => document.querySelector('[data-screen]')?.textContent?.trim()) : null, origin: h.frame() ? await h.frame().evaluate(() => [location.protocol, location.host, origin]) : null };

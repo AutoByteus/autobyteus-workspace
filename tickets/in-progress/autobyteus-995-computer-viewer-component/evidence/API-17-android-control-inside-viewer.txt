@@ -1,0 +1,18 @@
+Check: API-17
+Command: node android.mjs emulator-5580 <cdp port> <out dir> <computer id> pair openApp show controlInViewer (script: evidence/API-08-17-harness/android.mjs.txt)
+Commit: 3cefa401fd (code ee8048cb1a)
+Environment: as API-15, on a second journey node, test engine and emulator of this run
+Date: 2026-12-28
+
+Look for: in AutoByteus's viewer after Maximize, Control takes the computer (one control stream, typed text arrives) while the page behind still says View only, as the design's Risks say; after leaving, the page says View only, offers Take over, and only one view stream is open.
+
+MARK 2026-12-28T20:31:20.213Z step pair
+MARK 2026-12-28T20:31:28.751Z step openApp
+MARK 2026-12-28T20:31:33.832Z step show
+MARK 2026-12-28T20:31:34.040Z ok the computer under test is listed ["cmp_719b927602"]
+MARK 2026-12-28T20:31:37.287Z ok AC-001 the page's viewer shows the computer: View only, Take over {"viewer":true,"bar":true,"state":"View only","take":"Take over","says":null,"retry":false,"maximizedInPage":false,"canvases":1}
+MARK 2026-12-28T20:31:37.536Z step controlInViewer
+MARK 2026-12-28T20:31:47.081Z ok control taken inside AutoByteus's viewer after Maximize: a tap and typed text arrive {"pageBehindSays":"View only","streams":["control"],"typed":"inviewer"}
+MARK 2026-12-28T20:31:53.120Z ok back in the page after control inside the viewer: View only, Take over {"viewer":true,"bar":true,"state":"View only","take":"Take over","says":null,"retry":false,"maximizedInPage":false,"canvases":1}
+MARK 2026-12-28T20:31:53.123Z ok control has ended: one view stream and no control stream {"streams":["view"]}
+MARK 2026-12-28T20:31:53.396Z done pair,openApp,show,controlInViewer

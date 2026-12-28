@@ -1,0 +1,38 @@
+Check: API-10, API-12, API-13, API-14, API-15 (server side)
+Command: grep '[application-computer-desktop] stream ended' in the journey node's log, first run (desktop) and second run (web Studio and phone); application ids shortened
+Commit: 86b79c181f (code ee8048cb1a)
+Environment: journey node from the worktree's server dist
+Date: 2026-12-28
+
+=== node-desktop-run.log
+[application-computer-desktop] stream ended mode=view viewer=owner durationMs=12352 toViewer=1638287 fromViewer=1766 reason=viewer-closed applicationId=bundle-app__… computerId=cmp_9246e1955d
+[application-computer-desktop] stream ended mode=control viewer=owner durationMs=18730 toViewer=1695775 fromViewer=2156 reason=viewer-closed applicationId=bundle-app__… computerId=cmp_9246e1955d
+[application-computer-desktop] stream ended mode=view viewer=owner durationMs=25694 toViewer=1636372 fromViewer=1346 reason=viewer-closed applicationId=bundle-app__… computerId=cmp_9246e1955d
+[application-computer-desktop] stream ended mode=control viewer=owner durationMs=5852 toViewer=1655727 fromViewer=1812 reason=viewer-closed applicationId=bundle-app__… computerId=cmp_9246e1955d
+[application-computer-desktop] stream ended mode=view viewer=owner durationMs=138205 toViewer=1668787 fromViewer=6046 reason=viewer-closed applicationId=bundle-app__… computerId=cmp_9246e1955d
+[application-computer-desktop] stream ended mode=control viewer=owner durationMs=2029 toViewer=1644561 fromViewer=1386 reason=viewer-closed applicationId=bundle-app__… computerId=cmp_9246e1955d
+[application-computer-desktop] stream ended mode=view viewer=owner durationMs=2945 toViewer=1791213 fromViewer=1486 reason=viewer-closed applicationId=bundle-app__… computerId=cmp_d2d90d8c6e
+[application-computer-desktop] stream ended mode=view viewer=owner durationMs=41 toViewer=346249 fromViewer=206 reason=viewer-closed applicationId=bundle-app__… computerId=cmp_9246e1955d
+[application-computer-desktop] stream ended mode=view viewer=owner durationMs=4330 toViewer=1798086 fromViewer=1526 reason=viewer-closed applicationId=bundle-app__… computerId=cmp_d2d90d8c6e
+[application-computer-desktop] stream ended mode=view viewer=owner durationMs=19419 toViewer=1649171 fromViewer=1986 reason=viewer-closed applicationId=bundle-app__… computerId=cmp_9246e1955d
+[application-computer-desktop] stream ended mode=view viewer=owner durationMs=1823 toViewer=1795563 fromViewer=1446 reason=desktop-closed applicationId=bundle-app__… computerId=cmp_d2d90d8c6e
+[application-computer-desktop] stream ended mode=view viewer=owner durationMs=1773 toViewer=1640864 fromViewer=1386 reason=viewer-closed applicationId=bundle-app__… computerId=cmp_9246e1955d
+[application-computer-desktop] stream ended mode=control viewer=owner durationMs=67956 toViewer=1657073 fromViewer=3650 reason=viewer-closed applicationId=bundle-app__… computerId=cmp_9246e1955d
+[application-computer-desktop] stream ended mode=view viewer=owner durationMs=1531 toViewer=1642044 fromViewer=1426 reason=viewer-closed applicationId=bundle-app__… computerId=cmp_9246e1955d
+[application-computer-desktop] stream ended mode=view viewer=owner durationMs=1792 toViewer=1788276 fromViewer=1446 reason=viewer-closed applicationId=bundle-app__… computerId=cmp_84497c71b0
+[application-computer-desktop] stream ended mode=control viewer=owner durationMs=3332 toViewer=1789574 fromViewer=1526 reason=desktop-closed applicationId=bundle-app__… computerId=cmp_84497c71b0
+[application-computer-desktop] stream ended mode=view viewer=owner durationMs=2451 toViewer=1643370 fromViewer=1406 reason=viewer-closed applicationId=bundle-app__… computerId=cmp_9246e1955d
+[application-computer-desktop] stream ended mode=control viewer=owner durationMs=1538 toViewer=1643993 fromViewer=1386 reason=viewer-closed applicationId=bundle-app__… computerId=cmp_9246e1955d
+=== node-web-phone-run.log
+[application-computer-desktop] stream ended mode=view viewer=owner durationMs=4543 toViewer=1654434 fromViewer=1706 reason=viewer-closed applicationId=bundle-app__… computerId=cmp_6678f79e82
+[application-computer-desktop] stream ended mode=control viewer=owner durationMs=7786 toViewer=1666413 fromViewer=2052 reason=viewer-closed applicationId=bundle-app__… computerId=cmp_6678f79e82
+[application-computer-desktop] stream ended mode=view viewer=owner durationMs=21855 toViewer=1639449 fromViewer=1346 reason=viewer-closed applicationId=bundle-app__… computerId=cmp_6678f79e82
+[application-computer-desktop] stream ended mode=view viewer=phone durationMs=11631 toViewer=1647110 fromViewer=2186 reason=viewer-closed applicationId=bundle-app__… computerId=cmp_923e0053f0
+[application-computer-desktop] stream ended mode=control viewer=phone durationMs=12871 toViewer=1688341 fromViewer=2712 reason=viewer-closed applicationId=bundle-app__… computerId=cmp_923e0053f0
+[application-computer-desktop] stream ended mode=view viewer=phone durationMs=8659 toViewer=1641379 fromViewer=2026 reason=viewer-closed applicationId=bundle-app__… computerId=cmp_923e0053f0
+[application-computer-desktop] stream ended mode=view viewer=phone durationMs=8117 toViewer=1644191 fromViewer=2006 reason=viewer-closed applicationId=bundle-app__… computerId=cmp_923e0053f0
+[application-computer-desktop] stream ended mode=view viewer=phone durationMs=3553 toViewer=1646000 fromViewer=1456 reason=viewer-closed applicationId=bundle-app__… computerId=cmp_923e0053f0
+[application-computer-desktop] stream ended mode=view viewer=phone durationMs=2050 toViewer=1406910 fromViewer=996 reason=viewer-closed applicationId=bundle-app__… computerId=cmp_923e0053f0
+[application-computer-desktop] stream ended mode=view viewer=phone durationMs=6832 toViewer=1611367 fromViewer=1806 reason=desktop-closed applicationId=bundle-app__… computerId=cmp_923e0053f0
+[application-computer-desktop] stream ended mode=view viewer=phone durationMs=3849 toViewer=1644403 fromViewer=1566 reason=viewer-closed applicationId=bundle-app__… computerId=cmp_6678f79e82
+[application-computer-desktop] stream ended mode=view viewer=phone durationMs=1793 toViewer=968311 fromViewer=886 reason=desktop-closed applicationId=bundle-app__… computerId=cmp_6678f79e82

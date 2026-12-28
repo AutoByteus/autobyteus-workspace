@@ -1,0 +1,119 @@
+src = open('/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-995-computer-viewer-component/tickets/done/autobyteus-986-phone-app-computers/evidence/API-05-harness-journey-node-stack.e2e.test.ts.txt').read()
+body = src[src.index('/**\n * TEMPORARY'):]
+def once(old, new):
+    global body
+    assert body.count(old) == 1, old[:80]
+    body = body.replace(old, new)
+def cut(start, end, new):
+    global body
+    a = body.index(start); b = body.index(end)
+    assert a < b, (start, end)
+    body = body[:a] + new + body[b:]
+
+cut('/**', 'import { execFileSync', '''/**
+ * TEMPORARY (autobyteus-995 API/E2E, API-10..API-15): one isolated node with real computers, for the desktop app, Studio
+ * in a browser and the Android app. Not part of the test suite: removed after the run; a copy is kept in the evidence.
+ * Derived from the autobyteus-986 journey node.
+ *
+ * The node is this worktree's `dist/app.js` on 127.0.0.1 (node access on), with a Computer Engine installed from a
+ * test-signed catalog (the test engine VM) and the scripted AGY CLI as the applications' runtime. Application: the sample
+ * Computer Desk built with this worktree's SDK. Everyone reaches the node through one loopback forwarder that records
+ * when each desktop stream opened and closed (the Android emulator at 10.0.2.2).
+ * Control: `http://127.0.0.1:<control>/...`. Codes and pairing links go to a mode-600 file and are never printed.
+ */
+''')
+once('import { execFileSync } from "node:child_process";\n', '')
+once('import { createRequire } from "node:module";\n', '')
+once('import tls from "node:tls";\n', '')
+once('const STACK = process.env.A986_STACK_DIR ?? "";\nconst LAN = process.env.A986_LAN_IP ?? "";\n', 'const STACK = process.env.A995_STACK_DIR ?? "";\n')
+once('describe.skipIf(!STACK)("autobyteus-986 journey node"', 'describe.skipIf(!STACK)("autobyteus-995 journey node"')
+once('`a986-journey-${process.pid}`', '`a995-journey-${process.pid}`')
+once('"a986-home-"', '"a995-home-"'); once('"a986-pkg-"', '"a995-pkg-"')
+once('''    const lanPort = await reserveLoopbackPort();
+    const tlsPort = await reserveLoopbackPort();
+''', '''    const fwdPort = await reserveLoopbackPort();
+''')
+cut('    const desk = path.join(repo', '    const apps: Record<string, string> = {};', '    const current = path.join(repo, "applications/computer-desk/dist/importable-package");\n\n')
+once('for (const [label, source] of [["current", current], ["earlier", earlier]] as const) {', 'for (const [label, source] of [["current", current]] as const) {')
+cut('    // ---- forwarders', "    // ---- the application's agent and its computer", '''    // ---- the forwarder ----------------------------------------------------------------------------------------------
+    const sockets = new Set<net.Socket>();
+    /** Desktop streams through the forwarder: when each opened and closed. */
+    const streams: Array<{ openedAt: string; closedAt: string | null; who: string; mode: string }> = [];
+    const forwarder = net.createServer((client) => {
+      const upstream = net.connect(port, "127.0.0.1");
+      sockets.add(client); sockets.add(upstream);
+      let stream: (typeof streams)[number] | null = null;
+      client.on("data", (chunk) => {
+        if (chunk.subarray(0, 4).toString() === "GET ") {
+          const line = chunk.subarray(0, 900).toString().split("\\r\\n", 1)[0]!;
+          if (/(\\/desktop|\\/computer-desktop)(\\?|\\s)/.test(line) && /upgrade: websocket/i.test(chunk.toString())) {
+            stream = { openedAt: new Date().toISOString(), closedAt: null, who: /application-pages/.test(line) ? "application page" : "studio or other viewer", mode: /mode=control/.test(line) ? "control" : "view" };
+            streams.push(stream);
+          }
+        }
+        if (!upstream.destroyed) upstream.write(chunk);
+      });
+      upstream.on("data", (chunk) => { if (!client.destroyed) client.write(chunk); });
+      for (const [from, to] of [[client, upstream], [upstream, client]] as const) {
+        from.on("end", () => to.end());
+        from.on("error", () => to.destroy());
+        from.on("close", () => { if (stream && stream.closedAt === null) stream.closedAt = new Date().toISOString(); sockets.delete(from); to.destroy(); });
+      }
+    });
+    await new Promise<void>((resolve) => forwarder.listen(fwdPort, "127.0.0.1", resolve));
+    /** Screens held open as other windows of the owner would hold them (the node counts every viewer). */
+    const held: Array<{ close: () => void; closed: () => number | null }> = [];
+    const hold = async (computerId: string) => {
+      const { default: NodeSocket } = await import("ws");
+      const socket = new NodeSocket(`ws://127.0.0.1:${port}/ws/computer-desktop?computerId=${encodeURIComponent(computerId)}&mode=view`);
+      let code: number | null = null;
+      socket.on("close", (value) => { code = value; });
+      socket.on("error", () => undefined);
+      await new Promise((resolve) => { socket.once("open", resolve); socket.once("close", resolve); });
+      await wait(700);
+      held.push({ close: () => socket.close(), closed: () => code });
+    };
+
+''')
+cut('    const TARGET_PAGE', '    const inComputer = ', '''    const TARGET_PAGE = `<!doctype html><meta charset="utf-8"><title>{}</title><body style="margin:0;background:#fff;font-family:sans-serif">
+<input id="f" autofocus autocomplete="off" style="position:fixed;left:480px;top:170px;width:420px;height:80px;font-size:44px;background:#00ff00;border:0;outline:0">
+<button id="b" style="position:fixed;left:480px;top:300px;width:300px;height:100px;background:#ff00ff;border:0;font-size:40px">OK</button>
+<script>let presses=0,ok=0,esc=0,last=null;const show=()=>{document.title=JSON.stringify({f:f.value,esc,ok,presses,last,w:innerWidth,h:innerHeight,focused:document.activeElement&&document.activeElement.id})};
+addEventListener('keydown',e=>{if(e.key==='Escape'){esc++;show()}},true);addEventListener('mousedown',e=>{presses++;last=[e.clientX,e.clientY,e.target.id||e.target.tagName];setTimeout(show,0)},true);
+f.addEventListener('input',show);f.addEventListener('focus',show);b.addEventListener('click',()=>{ok++;show()});f.focus();show();</script>`;
+''')
+body = body.replace('/tmp/a986.html', '/tmp/a995.html')
+cut('          case "/pairing": {', '          case "/access-code": {', '''          case "/pairing": {
+            const origin = `http://10.0.2.2:${fwdPort}`;
+            const session = await rest("POST", "/remote-access/pairing-sessions", { connectionWay: "local_network", serverBaseUrl: origin, serverName: "Computers Node", trustedPrivateHttpAcknowledged: true });
+            if (session.status !== 201 || !session.body?.mobileUrl) { out = { status: session.status, code: session.body?.code ?? null }; break; }
+            const file = path.join(STACK, "secrets.json");
+            fs.rmSync(file, { force: true });
+            fs.writeFileSync(file, JSON.stringify({ pairingLink: session.body.mobileUrl }), { mode: 0o600 });
+            out = { written: true, origin };
+            break;
+          }
+''')
+# from the access code up to the agent's ask: the access code through the forwarder, and the held screens
+cut('          case "/access-code": {', '          case "/ask":', '''          case "/access-code": {
+            const { formatAccessCode } = await import(path.join(repo, "autobyteus-server-ts/dist/node-access/domain/access-code.js"));
+            const status = await rest("GET", "/remote-access/status");
+            const issued = await rest("POST", "/node-access/setup-codes");
+            const file = path.join(STACK, "secrets.json");
+            fs.rmSync(file, { force: true });
+            if (status.body?.nodeId && issued.body?.setupCode) {
+              const accessCode = formatAccessCode({ nodeId: status.body.nodeId, address: `127.0.0.1:${fwdPort}`, otherAddresses: [], setupCode: issued.body.setupCode, expiresAt: issued.body.expiresAt });
+              fs.writeFileSync(file, JSON.stringify({ accessCode }), { mode: 0o600 });
+            }
+            out = { written: fs.existsSync(file), status: status.status, issued: issued.status };
+            break;
+          }
+          case "/hold": { for (let i = 0; i < Number(q.count ?? "1"); i++) await hold(q.computer!); out = { held: held.map((h) => h.closed()) }; break; }
+          case "/release": { held.shift()?.close(); await wait(700); out = { held: held.map((h) => h.closed()) }; break; }
+          case "/release-all": { for (const one of held.splice(0)) one.close(); await wait(700); out = { held: [] }; break; }
+''')
+cut('          case "/devices":', '          case "/rest": out', '')
+once('case "/ids": out = { port, lanPort, tlsPort, apps, runtimeRoot }; break;', 'case "/ids": out = { port, fwdPort, apps, runtimeRoot }; break;')
+once('fs.writeFileSync(path.join(STACK, "stack-info.json"), JSON.stringify({ port, lanPort, tlsPort, controlPort, lan: LAN, apps }, null, 2));', 'fs.writeFileSync(path.join(STACK, "stack-info.json"), JSON.stringify({ port, fwdPort, controlPort, apps }, null, 2));')
+once('control.close(); lanServer.close(); tlsServer.close();', 'control.close(); forwarder.close();\n      for (const one of held.splice(0)) one.close();')
+open('tmp-a995-stack.e2e.test.ts','w').write(body)
