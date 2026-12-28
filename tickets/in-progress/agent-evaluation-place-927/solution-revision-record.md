@@ -285,4 +285,4 @@
 - Checked: design `06318479`, thirteen pictures seen, an example clicked: fills the field, sends nothing, comes back when the field is empty. REQ-004: the user's words come before the fixed order. Asked for: the analysis ("What I found") as a published result in the example.
 - For the architecture: how the steps tool stays out of the conversation; whether talking to a test copy gets a readable row too (today a command).
 - 2026-12-28, at the user's request: this branch merged with `origin/personal` `c6f7f8ce80`; the design branch with its `origin/personal` `cc9e01d7` (merge `d83229a4`), no conflicts. The designer compared pictures before and after: the Agent Builder pages are unchanged. The final approval is open.
-- For the architecture: since the design's source `8a5a843427` the New chat page changed in its model menu and workspace menu (shared folders); the reference does not show this.
+- For the architecture: since the design's source `8a5a843427` the New chat page changed in its model menu and workspace menu. The reference has shared folders in the workspace menu, but its files differ from the app's; the app's own menus are used as they are.
