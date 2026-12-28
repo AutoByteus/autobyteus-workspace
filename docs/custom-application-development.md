@@ -40,6 +40,7 @@ The four packages always carry the same version. A version records the applicati
 | 0.6.1 | 5 | 7 | 7 | 1 | 1.5.21-beta.5 |
 | 0.7.0 | 5 | 7 | 7 | 1 | 1.5.21-beta.9 |
 | 0.7.1 | 5 | 7 | 7 | 1 | 1.5.22-beta.2 |
+| 0.8.0 | 5 | 7 | 7 | 1 | 1.5.22-beta.3 |
 
 **0.4.1:** The chat panel now shows the result or error of a turn that finishes before the panel connects.
 
@@ -66,6 +67,11 @@ change.
 `applicationMemberOfRun` finds the member behind a run, so that a file or computer from a removed member can still be
 placed. The chat panel connects again after the user picks a model, so it goes on showing the agent's work; an
 application gets that after a rebuild with this SDK and a reinstall. No manifest or contract version change.
+
+**0.8.0:** On a paired phone, an application's computer opens in AutoByteus's own viewer, which zooms, types and
+pastes ([Computers](#computers)), and a computer screen reports its mode with `screen.onModeChanged`. An application
+gets this after a rebuild with this SDK and a reinstall; AutoByteus 1.5.22-beta.3 is the first with computers on the
+phone. No manifest or contract version change.
 
 **Upgrading from frontend contract 6 to 7:** Update the SDK packages and devkit together and use an AutoByteus engine that supports contract 7. Set `ui.frontendSdkContractVersion` to `"7"` in `application.json`, rebuild, validate the package and reinstall it. A contract-7 engine rejects a package that still declares `"6"`. If you handle agent events directly, treat `ERROR` as the end of the turn, not as an event followed by completion.
 
@@ -975,8 +981,8 @@ page and backend. Unlike the other two samples it is AGPL-3.0-only ([`LICENSING.
   `COMPUTERS_UNAVAILABLE` (an AutoByteus without computers for applications, one that cannot be reached, or a refusal).
 - **Trust.** A computer runs what the agent runs; the user can watch and take control of its screen in Studio's
   Computers tab and in your page. Treat what an agent reads on a web page as untrusted input, as everywhere.
-- **Phone versions.** The phone's viewer and `onModeChanged` need an SDK and an AutoByteus with computers on the phone
-  (autobyteus-986). A page built with an earlier SDK shows the picture in itself on the phone too.
+- **Phone versions.** The phone's viewer and `onModeChanged` need SDK 0.8.0 or later and AutoByteus 1.5.22-beta.3 or
+  later. A page built with an earlier SDK shows the picture in itself on the phone too.
 - **Versions.** Computers need SDK 0.1.4 or later and AutoByteus 1.5.16-beta.3 or later
   ([table above](#versions-and-compatibility)). An application built with an older SDK is not affected. A page built with
   the new SDK on an older AutoByteus gets `COMPUTERS_UNAVAILABLE` from `list()` and `connection-failed` from a screen, and an older
