@@ -822,6 +822,10 @@ The Shared File System extension (autobyteus-834,
 - **Screen / desktop stream:** two aspects of one thing. *Screen* is what a person sees and operates of a computer
   (UI, SDK `showComputerScreen`, docs); *desktop stream* is its RFB-over-WebSocket transport (routes ending
   `…/desktop`, `COMPUTER_DESKTOP_*` closes, `DesktopStream`).
+- **Computer viewer:** the application SDK's ready-made part for an application's page: one computer's screen with its
+  controls, the state, Take over / Give back and Maximize (`mountComputerViewer`, entry `computer-viewer`). On a phone it
+  opens AutoByteus's own viewer of the computer (the desktop viewer, `MobileDesktopViewer`), which the SDK's code calls
+  the host's viewer.
 - **Removal reason:** why a temporary computer was removed: `destroyed_by_agent`, `closed_by_user`, `idle`, `removed_by_application`,
   `application_stopped`, `node_restarted`, `computer_engine_stopped` (the Computer Engine was turned off, updated or
   removed) (reported to the application in `COMPUTER_REMOVED` when the computer was ready), `application_removed`, `run_deleted` and `start_failed` (never reported).
