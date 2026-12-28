@@ -191,8 +191,40 @@ change or move; the code reviewer checks their work.
   proves, when it is needed, where its code lives, its folders).
 - A folder line covers a folder whose tests are all one group; lines never nest. A test file in a
   folder no line covers is refused, so a librarian adds the test to a group's folder or adds a line.
-- When a group's description no longer matches what its tests prove, correct it in the ticket
-  that noticed.
+- A description says what the group holds. When it is wrong, first ask whether the group is wrong.
+
+**Evaluate the group every time.** Treat the test groups like code, or like the folders on your
+computer: they are reorganized all the time, so that each one holds exactly what its name says. For
+every group where your ticket adds, changes or moves tests:
+
+1. **Existing or new group?** Put the test in an existing group only when it proves that group's
+   feature. Otherwise make a new group.
+2. **Look at the whole group,** not only at your test: `pnpm test-catalog:files <group>`. Is it still
+   one feature?
+3. **If not, reorganize it in the same ticket.** Split it, merge it with another group, rename it,
+   move files to the group they belong to, or make or rename folders. Change `TEST-CATALOG.md` with
+   the files.
+
+Signs that a group needs work:
+
+- Its description needs an "and" to name a second feature.
+- A change to one part of it would not need the tests of the other part.
+- It has a cluster of files about something its name does not say.
+- It grew a lot, or a ticket that picks it can run only a small part of it. Size is a reason to look,
+  not a reason to split: a large group of one feature is right.
+- Two groups are always needed together because they are one feature.
+
+Never stretch a description to fit a second feature. Move tests without changing what they assert, and
+run the moved ones once. Stay with the groups your ticket touches and the groups that receive their
+files; another group that needs work is a follow-up. `others` is no feature: its rule is that its
+tests read the whole code base.
+
+Write one answer per group: "still one feature", or what you changed, with the reason. The
+implementation engineer writes it in the Test Impact Plan. The API/E2E engineer judges the same groups
+on its own, after using them, and corrects what was missed. The code reviewer checks the answers
+against the groups' files.
+
+### Which layer proves the change
 
 | The change affects… | Prove it with… |
 | --- | --- |
