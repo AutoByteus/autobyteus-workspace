@@ -30,9 +30,11 @@ Judged `Sufficient` from the evidence; no user check needed. All 13 acceptance c
 
 Decided by the user (DEC-007, DEC-008): a new beta after the merge, then the four application SDK packages on npm. No stable release. SDK version 0.8.0: a new feature with no contract version change, as 0.5.0, 0.6.0 and 0.7.0 were (agreed with the Solution Designer).
 
+Both are published (2026-12-28): beta `v1.5.22-beta.3`, then the four packages at 0.8.0, which need that beta or later. The user waived Grok in the beta's release smoke check (xAI overload). Detail: `release-deployment-report.md`.
+
 ## Follow-ups
 
-`follow-ups.md`, FU-001 to FU-007. FU-004 (urgent, a red check on the base) is sent. The others go out with the Solution Designer's result.
+`follow-ups.md`, FU-001 to FU-008. FU-004 (urgent, a red check on the base) is sent. The others go out with the Solution Designer's result. FU-008 (an intermittent devkit test) was found at release time.
 
 ## Documents
 

@@ -1,4 +1,5 @@
 ## What you need to do
+- **Updating from a version before 1.5.14?** Open AutoByteus once with 1.5.21, then update.
 - **To use an application's computer on your phone,** update the computer or Docker node your phone is connected to. The phone apps need no update for this.
 - **In an application that was built before this release,** you see its computer and can tap on it, but to type on it from your phone the application needs an update built with application SDK 0.8.0.
 
@@ -13,5 +14,6 @@
 - While controlling a computer from the phone, press and hold to right-click. A two-finger tap no longer does.
 
 ## Known gaps
+- Grok was only partly checked with a real account for this beta: Grok's service was overloaded during two of its three checks.
 - Tried on iPhone and Android simulators, not yet on a physical phone or over a mobile network.
 - With a floating keyboard on Android, a tap on the computer's picture closes the keyboard. Tap **Keyboard** to open it again.
