@@ -148,7 +148,8 @@ All on Darwin arm64, Node v22.23.1. No gate variable was set, so gated tests ski
 ## The Wide Reorganization (SR-006, SR-007), By The Solution Designer
 
 - Commits after the engineer's: `af8ebbc166` (Agent Runtimes page), `72ba04faef` (all groups, and REQ-008's sentence in `TESTING.md`), `807b6b3134` (one test to `skills`).
-- 294 tests change group; 128 of them move folder. 79 groups, 3749 test files, 762 folder lines. No product file changed. In the moved files only paths changed (checked: no changed line without a path, outside `TESTING.md` and `TEST-CATALOG.md`).
+- After the code review: `35cefb24be` (CR-001, CR-002).
+- 304 tests change group; 131 of them move folder. 79 groups, 3749 test files, 762 folder lines. No product file changed. In the moved files only paths changed (checked: no changed line without a path, outside `TESTING.md` and `TEST-CATALOG.md`).
 - The parts above describe the first split. Where numbers differ, this part is right.
 
 ### Group Evaluation, all groups
@@ -157,7 +158,7 @@ A percentage is how many of that part's changes also touched the old group (603 
 
 | Group | Test Files Before → After | Answer | Reason |
 | --- | --- | --- | --- |
-| `agent-definitions` | 52 → 50 | Still one feature; gave 2 `person-profile` | Agents themselves; the person's picture is no agent feature |
+| `agent-definitions` | 52 → 55 | Still one feature; received 5 `settings`; gave 2 `person-profile` | Agents and the user's own changes to them; the person's picture is no agent feature |
 | `agent-tools` | 48 → 21 | Still one feature; gave 10 `collaboration`, 7 `projects`, 6 `media-tools`, 1 `runtime-availability`, 1 `runtime-accounts`, 1 `memory`, 1 `user-files` | The tool host, browser tools and shared results. It was grouped by layer |
 | `antigravity-runtime` | 67 → 63 | Still one feature; gave 3 `work-journal`, 1 `skills` | How AGY itself behaves |
 | `collaboration` | 157 → 158 | Still one feature; received 10 `agent-tools`, 1 `projects`; gave 10 `team-org-definitions` | Agents working with each other, now with their tools |
@@ -174,24 +175,24 @@ A percentage is how many of that part's changes also touched the old group (603 
 | `memory-sync` | 19 → 20 | Still one feature; received 1 `settings` | The sync and its settings card |
 | `model-routing` | new → 21 | New group; received 21 `llm-providers` | 40% |
 | `node-access` | 68 → 28 | Still one feature; gave 25 `secrets`, 15 `integrations` | Who may reach a node |
-| `nodes` | new → 49 | New group; received 48 `remote-collaboration`, 1 `computers` | The user's nodes and how they reach each other; 38% |
-| `orgs` | 65 → 51 | Still one feature; gave 14 `team-org-definitions` | Running an org |
+| `nodes` | new → 47 | New group; received 46 `remote-collaboration`, 1 `computers` | The user's nodes and how they reach each other; 38% |
+| `orgs` | 65 → 50 | Still one feature; gave 15 `team-org-definitions` | Running an org |
 | `person-profile` | new → 7 | New group; received 5 `settings`, 2 `agent-definitions` | 33% |
 | `projects` | 108 → 114 | Still one feature; received 7 `agent-tools`; gave 1 `collaboration` | Projects and their agent tools |
-| `remote-collaboration` | 97 → 49 | Still one feature; gave 48 `nodes` | Agents working across nodes |
+| `remote-collaboration` | 97 → 49 | Still one feature; gave 46 `nodes`, 2 `user-files` | Agents working across nodes |
 | `run-history` | 152 → 94 | Still one feature; gave 57 `run-list`, 1 `run-settings` | Stored runs |
 | `run-list` | new → 57 | New group; received 57 `run-history` | The list and tree of runs in the web; 41% |
 | `run-settings` | 55 → 59 | Still one feature; received 3 `settings`, 1 `run-history` | Settings of a run |
 | `runtime-accounts` | 14 → 15 | Still one feature; received 1 `agent-tools` | Accounts and the tool that switches them |
 | `runtime-availability` | 17 → 19 | Still one feature; received 1 `agent-tools`, 1 `llm-providers` | What is asked the same way of every runtime |
 | `secrets` | new → 26 | New group; received 25 `node-access`, 1 `settings` | 10% |
-| `settings` | 42 → 25 | Still one feature; gave 6 `desktop-shell`, 5 `person-profile`, 3 `run-settings`, 1 `secrets`, 1 `media-tools`, 1 `memory-sync` | Server and personal settings |
+| `settings` | 42 → 18 | Still one feature; gave 6 `desktop-shell`, 5 `agent-definitions`, 5 `person-profile`, 3 `run-settings`, 1 `secrets`, 1 `media-tools`, 1 `memory-sync`, 2 `updates` | Server settings and the Settings pages |
 | `skills` | 51 → 52 | Still one feature; received 1 `antigravity-runtime` | Skill sources and update notices |
 | `streaming` | 64 → 63 | Still one feature; gave 1 `composer` | Live run streams |
-| `team-org-definitions` | new → 43 | New group; received 19 `teams`, 14 `orgs`, 10 `collaboration` | Definitions of teams and orgs change together (85%) |
+| `team-org-definitions` | new → 44 | New group; received 19 `teams`, 15 `orgs`, 10 `collaboration` | Definitions of teams and orgs change together (85%) |
 | `teams` | 103 → 84 | Still one feature; gave 19 `team-org-definitions` | Running a team |
-| `updates` | 46 → 49 | Still one feature; received 3 `web-shell` | Update notices and the Notification Center |
-| `user-files` | 36 → 35 | Still one feature; received 1 `agent-tools`; gave 2 `media-tools` | Files of a run |
+| `updates` | 46 → 51 | Still one feature; received 3 `web-shell`, 2 `settings` | Update notices, the updater, the About page |
+| `user-files` | 36 → 37 | Still one feature; received 2 `remote-collaboration`, 1 `agent-tools`; gave 2 `media-tools` | Files the user opens or an agent produces |
 | `web-shell` | 66 → 63 | Still one feature; gave 3 `updates` | The app frame |
 | `work-journal` | 24 → 27 | Still one feature; received 3 `antigravity-runtime` | The journal, whatever the runtime |
 
@@ -199,7 +200,7 @@ A percentage is how many of that part's changes also touched the old group (603 
 
 | Check | Commit | Result | Evidence |
 | --- | --- | --- | --- |
-| SD-01: every moved test on both sides, by name and status | `af8ebbc166`, `72ba04faef`, `807b6b3134` | `Pass`: the same 884 server, web and desktop tests (3 need a real GitHub account or Docker and skip on both sides) and the same browser cases, except MRP-01 once | `evidence/regroup-comparison.txt` |
+| SD-01: every test moved after `af8ebbc166` on both sides; the seven that commit moved were run at their new path by the code reviewer (`evidence/code-review/second-commit-moves-run.txt`), by name and status | `af8ebbc166`, `72ba04faef`, `807b6b3134` | `Pass`: the same 884 server, web and desktop tests (3 need a real GitHub account or Docker and skip on both sides) and the same browser cases, except MRP-01 once | `evidence/regroup-comparison.txt` |
 | SD-02: `pnpm check:test-catalog` | `807b6b3134` | `Pass` | this row |
 | SD-03: old paths outside `tickets/` | `807b6b3134` | `Pass`: none | this row |
 | SD-04: both typechecks on a fresh clone | `807b6b3134` | `Pass`, baselines unchanged in size | this row |

@@ -49,3 +49,11 @@
 - Results: every test that can run here gives the same result before and after (`evidence/regroup-comparison.txt`). Both typechecks pass on a fresh clone.
 - Approval: within Ryan's direction ("all groups, in this ticket"). Classification unchanged: Medium, Low.
 - Route: `/code_reviewer`, at Ryan's request, before anything is merged. SR-006's "no independent review" no longer holds.
+
+## SR-008: Code review findings (2026-12-28)
+
+- Trigger: CRR-001, Fail: CR-001 (Medium), CR-002 to CR-004 (Low). All four checked against the files and accepted.
+- Change: ten more tests go to the group they prove; one probe renamed; three wrong statements corrected; one row added to the reviewer's test report template (`autobyteus-agents` `3861591`). Correction to SR-007: of the 300 tests, 19 state no purpose and had not been read.
+- To find what the review could still have missed, every folder was measured, not only the suspected ones (`evidence/all-folders.txt`).
+- Also at Ryan's request: the Agent Package Creator Team evaluates the role texts. Nothing is merged before both are done.
+- Approval and classification unchanged. Route: back to `/code_reviewer` for the changes only.

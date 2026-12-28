@@ -23,7 +23,7 @@ On the finished catalog (79 groups) and with the sentence "A test that fits two 
 
 **Round 3 result:** `r3-agy2` and `r3-routing1` kept the groups and said why. `r3-agy1` moved the two Antigravity CLI tests to `runtime-availability`: that group's description covered them, and `antigravity-runtime` said "and whether its CLI can run". `r3-routing2` moved `model-routing-settings-probe` to `runtime-availability`, rightly: that probe tests only the "Agent runtimes now" list. **AC-003 not passed.**
 
-What changed after it: all 300 tests that import no product code were read for what they say they prove (`evidence/stated-purpose.txt`); nine moved. Both runtime descriptions now say where one runtime's own CLI tests belong.
+What changed after it: the 300 tests that import no product code were read for what they say they prove (`evidence/stated-purpose.txt`; 19 say nothing, see CR-001); nine moved. Both runtime descriptions now say where one runtime's own CLI tests belong.
 
 ## Round 4: what counts, written before the runs started (2026-12-28)
 

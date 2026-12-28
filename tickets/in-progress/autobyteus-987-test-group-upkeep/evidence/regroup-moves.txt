@@ -126,3 +126,7 @@ autobyteus-web/utils/__tests__/run-history/runTreeLiveStatusMerge.spec.ts -> aut
 autobyteus-web/utils/__tests__/run-history/runTreeProjection.spec.ts -> autobyteus-web/utils/__tests__/run-list/runTreeProjection.spec.ts
 autobyteus-web/utils/__tests__/run-history/runTreeSummary.skillRequest.spec.ts -> autobyteus-web/utils/__tests__/run-list/runTreeSummary.skillRequest.spec.ts
 autobyteus-server-ts/tests/e2e/runtime/antigravity-runtime/agy-skill-update-notice-roots.e2e.test.ts -> autobyteus-server-ts/tests/e2e/runtime/skills/agy-skill-update-notice-roots.e2e.test.ts
+autobyteus-web/components/settings/__tests__/settings/AboutSettingsManager.spec.ts -> autobyteus-web/components/settings/__tests__/updates/AboutSettingsManager.spec.ts
+autobyteus-web/components/settings/__tests__/settings/AboutSettingsManager.autoCheck.spec.ts -> autobyteus-web/components/settings/__tests__/updates/AboutSettingsManager.autoCheck.spec.ts
+autobyteus-web/tests/e2e/orgs/agent-org-role-labels-probe.mjs -> autobyteus-web/tests/e2e/team-org-definitions/agent-org-role-labels-probe.mjs
+autobyteus-web/tests/e2e/runtime-availability/model-routing-settings-probe.mjs -> autobyteus-web/tests/e2e/runtime-availability/agent-runtimes-now-probe.mjs

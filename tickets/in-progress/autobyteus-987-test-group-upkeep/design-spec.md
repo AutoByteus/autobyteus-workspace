@@ -2,7 +2,7 @@
 
 ## Solution And Approval Basis
 
-- Solution revision: SR-007. Requirements: `requirements-doc.md`, approved by Ryan 2026-12-28. Separate design approval: `Not required`.
+- Solution revision: SR-008. Requirements: `requirements-doc.md`, approved by Ryan 2026-12-28. Separate design approval: `Not required`.
 - Design status: `Ready`. Evidence: `investigation-notes.md`.
 - Authorities read (2026-12-28): `references/design-principles.md`, `references/project-documents.md`, `references/ticket-scope.md`, project `DESIGN.md`. No conflict found.
 
@@ -169,26 +169,27 @@ The group id `runtime-management` and its emptied folders. Nothing keeps the old
 
 ## All Groups (SR-006)
 
-This section replaces "The Split" where the two differ: `runtime-availability` ends with 19 files, not 28. Result: 79 groups, 3749 test files; 294 change group, 128 of them move (`evidence/regroup-moves.txt`).
+This section replaces "The Split" where the two differ: `runtime-availability` ends with 19 files, not 28. Result: 79 groups, 3749 test files; 304 change group, 131 of them move (`evidence/regroup-moves.txt`).
 
 **How each group was judged** (`evidence/`):
 1. Which product code each of the 3749 test files imports, against the code each group owns (`fit-outliers.txt`). 410 files mainly import another group's code; nearly all of them only build on it.
 2. The file names of all 69 groups, read in full, for a cluster its name does not say.
 3. For each candidate, 603 merges since 2026-10-01: how often the two parts change together (`cochange.txt`). Bar: DEC-012.
-4. 300 browser probes and built-server tests import no product code, so step 1 says nothing about them. Their stated purpose was read instead (`stated-purpose.txt`).
+4. 300 browser probes and built-server tests import no product code, so step 1 says nothing about them. Their stated purpose was read instead (`stated-purpose.txt`). 19 of them state none; the code reviewer read those by case names and found one misplaced.
+5. After the code review, every product folder whose tests are one group was measured against every other group (`all-folders.txt`). It shows no further misplaced feature: what is left are the runtimes, which change together, and folders that nearly every merge touches.
 
 **New groups**
 
 | Group | From | Share of its changes that also touch the old group |
 | --- | --- | --- |
 | `agent-runtimes-page` (11) | `runtime-availability` | 8 of 44 merges touch both |
-| `team-org-definitions` (43) | `teams`, `orgs`, `collaboration` | 5%, 4%, 0%. Team and org definitions change together (85%), so they are one group |
+| `team-org-definitions` (44) | `teams`, `orgs`, `collaboration` | 5%, 4%, 0%. Team and org definitions change together (85%), so they are one group |
 | `secrets` (26) | `node-access`, `settings` | 10% |
 | `integrations` (18), with the credential proxy | `node-access`, `extensions` | 17% |
 | `github-connection` (11) | `extensions` | 33%; 22% with the credential proxy |
 | `model-routing` (21) | `llm-providers` | 40% |
 | `embeddings` (11) | `llm-providers` | 25% |
-| `nodes` (49): node pages, private network, own VPN | `remote-collaboration` | 38%. Node pages and private network change together (62%) |
+| `nodes` (47): node pages, private network, own VPN | `remote-collaboration` | 38%. Node pages and private network change together (62%) |
 | `run-list` (57): the web's run list and tree | `run-history` | 41% |
 | `media-tools` (9) | `agent-tools`, `user-files`, `settings` | 0% |
 | `person-profile` (7) | `settings`, `agent-definitions` | 33% (3 merges) |
@@ -205,6 +206,9 @@ This section replaces "The Split" where the two differ: `runtime-availability` e
 **Ids:** `teams` and `orgs` keep their ids and now say "runs" in their titles. Renaming them would move about 100 more files for no better pick.
 
 **Moves:** files keep their folder depth, so imports of product code stay as they are. Only specifiers of moved helpers and written-out paths change.
+
+- Ten files from the code review (CR-001): personal settings to `agent-definitions` (6 of 6 merges together, 0 of 6 with `settings`), the reading of a node's own files to `user-files` (5 of 6; 1 of 6 with `nodes`), the About page to `updates` (4 of 6; 2 of 6 with `settings`), `agent-org-role-labels-probe` to `team-org-definitions`.
+- `model-routing-settings-probe` is now `agent-runtimes-now-probe`, after what it tests (CR-002).
 
 **One principle for the runtimes:** a runtime's own CLI, sign-in and client tests are in that runtime's group; `runtime-availability` holds what is asked the same way of every runtime. Both descriptions say so.
 

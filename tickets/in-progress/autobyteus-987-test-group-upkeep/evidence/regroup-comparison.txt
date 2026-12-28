@@ -122,3 +122,11 @@ vitest tests: 3 3 {'passed': 3} -> {'passed': 3}
 identical
 
 MRP-01: failed once after the move with 'checked line Checked 12:29 PM'. The check compares that line with the clock. Two reruns at the new path pass. Taken as the minute changing in between; not proved.
+
+## Fixes for CRR-001 (before = a6ec56f4ba, after = 35cefb24be)
+
+- `AboutSettingsManager` specs: 38 tests, the same names, all pass on both sides.
+- `agent-org-role-labels-probe`: all 5 cases pass on both sides (with PLAYWRIGHT_BROWSERS_PATH set; without it no case starts, on both sides).
+- `agent-runtimes-now-probe` (was `model-routing-settings-probe`): 6 pass, MRP-07 fails, on both sides.
+- Personal settings and node files: catalog lines only, no file moved.
+- The seven tests that `af8ebbc166` moved: run at their new path by the code reviewer, `code-review/second-commit-moves-run.txt`.
