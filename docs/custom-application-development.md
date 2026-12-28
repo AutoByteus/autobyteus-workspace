@@ -41,6 +41,7 @@ The four packages always carry the same version. A version records the applicati
 | 0.7.0 | 5 | 7 | 7 | 1 | 1.5.21-beta.9 |
 | 0.7.1 | 5 | 7 | 7 | 1 | 1.5.22-beta.2 |
 | 0.8.0 | 5 | 7 | 7 | 1 | 1.5.22-beta.3 |
+| 0.9.0 | 5 | 7 | 7 | 1 | 1.5.22-beta.4 |
 
 **0.4.1:** The chat panel now shows the result or error of a turn that finishes before the panel connects.
 
@@ -72,6 +73,11 @@ application gets that after a rebuild with this SDK and a reinstall. No manifest
 pastes ([Computers](#computers)), and a computer screen reports its mode with `screen.onModeChanged`. An application
 gets this after a rebuild with this SDK and a reinstall; AutoByteus 1.5.22-beta.3 is the first with computers on the
 phone. No manifest or contract version change.
+
+**0.9.0:** A ready-made [computer viewer](#computers): `mountComputerViewer` shows the agent's computer with its state,
+Take over / Give back, Maximize and what is said when the screen ends, so an application no longer tracks who has
+control. `showComputerScreen` is unchanged. An application gets it after a rebuild with this SDK and a reinstall. No
+manifest or contract version change.
 
 **Upgrading from frontend contract 6 to 7:** Update the SDK packages and devkit together and use an AutoByteus engine that supports contract 7. Set `ui.frontendSdkContractVersion` to `"7"` in `application.json`, rebuild, validate the package and reinstall it. A contract-7 engine rejects a package that still declares `"6"`. If you handle agent events directly, treat `ERROR` as the end of the turn, not as an event followed by completion.
 
@@ -1012,7 +1018,7 @@ page and backend. Unlike the other two samples it is AGPL-3.0-only ([`LICENSING.
   Computers tab and in your page. Treat what an agent reads on a web page as untrusted input, as everywhere.
 - **Phone versions.** The phone's viewer and `onModeChanged` need SDK 0.8.0 or later and AutoByteus 1.5.22-beta.3 or
   later. A page built with an earlier SDK shows the picture in itself on the phone too.
-- **Versions.** Computers need SDK 0.1.4 or later and AutoByteus 1.5.16-beta.3 or later
+- **Versions.** The computer viewer needs SDK 0.9.0 or later. Computers need SDK 0.1.4 or later and AutoByteus 1.5.16-beta.3 or later
   ([table above](#versions-and-compatibility)). An application built with an older SDK is not affected. A page built with
   the new SDK on an older AutoByteus gets `COMPUTERS_UNAVAILABLE` from `list()` and `connection-failed` from a screen, and an older
   backend host does not offer `context.computers`: say which AutoByteus version your application needs.
