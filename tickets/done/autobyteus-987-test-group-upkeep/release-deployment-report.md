@@ -113,4 +113,18 @@ Superrepo: revert `f706355d00` if moved tests stop a suite or a release job that
 
 ## Final Status
 
-In progress: the push of these records, the user's checkout and the superrepo cleanup follow; see "Finalization Record".
+`Completed`. Both repositories are merged, the records are on `personal`, and no release or deployment is required.
+
+- Verification complete: `Yes` (the review covers the merged content; AC-003 is an accepted risk, `DEC-014`).
+- Repository finalization complete: `Yes`.
+- Release/deployment complete or not required: `Not required`.
+- Safe cleanup: skills repository done; superrepo worktree and local branches removed after this record (results in the
+  terminal message).
+- Unresolved blocker: `None`.
+
+## Finalization Record
+
+- Records commit: `2dc2219c22`, pushed to `personal`. Before the push: Secret Gate `PASS`, privacy check 0 findings,
+  hygiene, licensing and `check:test-catalog` (3,749 test files in 80 groups) passed.
+- User's superrepo checkout (`autobyteus-workspace-superrepo`): fast-forwarded on `personal` from `2aeb7975b7` to
+  `2dc2219c22`; its 58 uncommitted entries are the same before and after.
