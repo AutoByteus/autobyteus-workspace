@@ -127,7 +127,7 @@ Please look at these first.
 - Shared structures remain tight: `Yes`
 - Shared design guidance reapplied during implementation: `Yes`
 - Deviations from a design principle: `None`
-- Changed source files within size guardrails: `Yes` (largest 485 non-empty lines; largest changed-line delta 156)
+- Changed source files within size guardrails: `Yes` (largest 485 non-empty lines; largest changed-line delta 165, `usePictureZoom.ts` after CR-002)
 
 ## Persisted Data Transition Check
 
@@ -238,6 +238,7 @@ Written before the first source edit of this round. Groups: `computers` (the VNC
 | `web/composables/__tests__/user-files/usePictureZoom.spec.ts` | user-files | Needs Update | — | CR-002: a test name |
 | `web/tests/e2e/phone/mobile-applications-986-cases.mjs`: new `MSP-986-11` | phone | Add | AC-002, DS-005 | Touch the picture after typing, one finger and two; a keyboard put away takes the focus off the field; noVNC's focusing without it |
 | the other `MSP-986-*` cases | phone | Still Valid | — | Run all |
+| `web/tests/e2e/phone/fixtures/application-sdk-0.7.1/` (API/E2E's, `d35971a1e2`) *added later* | phone | Still Valid | AC-009 | The old-SDK page of `MSP-986-9`; run in IMP-15 |
 | `web/composables/mobile/__tests__/useKeyboardHeight.spec.ts` *(changed later: listed Still Valid above)* | phone | Needs Update | AC-002 | The put-away report |
 | `web/tests/e2e/phone/mobile-shell-probe.mjs` *added later* | phone | Needs Update | — | Its list of cases read `MSP-986-1…8` |
 
