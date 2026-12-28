@@ -287,3 +287,7 @@
 - 2026-12-28, at the user's request: this branch merged with `origin/personal` `c6f7f8ce80`; the design branch with its `origin/personal` `cc9e01d7` (merge `d83229a4`), no conflicts. The designer compared pictures before and after: the Agent Builder pages are unchanged. The final approval is open.
 - For the architecture: since the design's source `8a5a843427` the New chat page changed in its model menu and workspace menu. The reference has shared folders in the workspace menu, but its files differ from the app's; the app's own menus are used as they are.
 - 2026-12-28, at the user's request: the design page is also shared on the home network, `http://<home-network-address>:3927/agent-builder`, by `~/.cache/ev927/lan-forward.mjs`. Cleanup when the design ticket closes: `pkill -f ev927/lan-forward.mjs`.
+
+### SR-039: one additional tab in the app's right side, with ideas
+
+- The user: many people do not know what they can improve or create; ideas belong at the right, and the right side shall be the app's own tabs with one more. Confirmed 2026-12-28. The tab is called Builder: ideas and the list of agents on the main page, ideas for improving when an agent is in the field, steps and results in the conversation. REQ-008, REQ-018, REQ-022, REQ-026, REQ-027, AC-021, AC-022, DEC-028, DEC-030 changed; DEC-031, E-35 new. The panel of its own, the tab Progress and the three buttons below the field go. With the designer.
