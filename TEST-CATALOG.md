@@ -924,14 +924,16 @@ groups listed, because tests there build, assert or read the changed thing:
   - `autobyteus-web/components/settings/__tests__/secrets/`
 
 ### `remote-access`: Remote access and phone pairing
-- Proves: Remote access, phone pairing and access codes.
-- Needed when: Changes to reaching a node from another device.
-- Code: `autobyteus-server-ts/src/remote-access`; autobyteus-web/{components,services,composables,utils,stores}/ named qr, remoteaccess
+- Proves: Remote access, phone pairing and access codes, including the computer's Phone Setup.
+- Needed when: Changes to reaching a node from another device, or to setting that up in Phone Setup.
+- Code: `autobyteus-server-ts/src/remote-access`; autobyteus-web/{components,services,composables,utils,stores}/ named phoneaccess, qr, remoteaccess
 - Folders:
   - `autobyteus-server-ts/tests/e2e/remote-access/`
   - `autobyteus-server-ts/tests/unit/remote-access/`
   - `autobyteus-web/components/settings/phone/`
   - `autobyteus-web/services/qr/`
+  - `autobyteus-web/stores/__tests__/remote-access/`
+  - `autobyteus-web/utils/phoneAccess/`
   - `autobyteus-web/utils/remoteAccess/__tests__/remote-access/`
 
 ### `nodes`: Nodes and the private network
@@ -1134,7 +1136,7 @@ groups listed, because tests there build, assert or read the changed thing:
 ### `phone`: Phone app
 - Proves: The phone shell and its cases: every phone screen, sheet and flow.
 - Needed when: Changes visible on the phone.
-- Code: autobyteus-web/{components,services,composables,utils,stores}/ named phoneaccess; `autobyteus-web/components/mobile`; `autobyteus-web/composables/mobile`; autobyteus-web mobile shell
+- Code: `autobyteus-web/components/mobile`; `autobyteus-web/composables/mobile`; autobyteus-web mobile shell
 - Folders:
   - `autobyteus-web/components/conversation/__tests__/phone/`
   - `autobyteus-web/components/mobile/`
@@ -1149,7 +1151,6 @@ groups listed, because tests there build, assert or read the changed thing:
   - `autobyteus-web/tests/e2e/phone/`
   - `autobyteus-web/utils/__tests__/phone/`
   - `autobyteus-web/utils/mobile/`
-  - `autobyteus-web/utils/phoneAccess/`
   - `autobyteus-web/utils/remoteAccess/__tests__/phone/`
 
 ### `ios-app`: iOS app (native wrapper)
