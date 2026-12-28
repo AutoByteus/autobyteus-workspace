@@ -8,6 +8,7 @@ The latest `code-review-report.md` or `api-e2e-test-review-report.md` is authori
 | --- | --- | --- | --- | --- | --- |
 | CRR-001 | `code-review-report.md` | Implementation review, round 1, IR-001 | N/A | `Pass` | CR-001, CR-002 (both `Low`) |
 | CRR-002 | `code-review-report.md` | Failure-origin review, round 2, API-REV-001 | `Pass` | `Fail` | CR-003 (`High`); CR-001, CR-002 open |
+| CRR-003 | `code-review-report.md` | Implementation review, round 3, IR-002 | `Fail` | `Pass` | CR-001 to CR-003 resolved; CR-004 (`Low`) |
 
 ## Revision Entries
 
@@ -63,3 +64,32 @@ None.
 - Material score or classification changes: category 1 from 10 to 7; `Local Fix`
 - Recommended recipient: `/implementation_engineer`
 - Remaining risks or uncertainty: the fix must be run on the Android app and the iPhone; O-3 is held for evidence.
+
+### CRR-003 — Review of the fix: Pass
+
+- Canonical review report updated: `code-review-report.md`
+- Review entry point and round: `Implementation Review`, round 3
+- Review scope: `Targeted Delta Review`, `299c3266da`
+- Triggering role, report path, and finding or case IDs: Implementation Engineer, `implementation-handoff.md`; CR-003, CR-001, CR-002
+- Relevant solution revision IDs: `SR-004`
+- Relevant architecture-review revision IDs: `ARCH-REV-002`
+- Relevant implementation revision IDs: `IR-002`
+- Relevant API/E2E revision IDs: `API-REV-001`
+- Relevant delivery revision IDs: `N/A`
+- Prior authoritative result: `Fail`, 9.7 / 10
+- Current authoritative result: `Pass`, 9.95 / 10
+- What changed in the review result and why: a touch on the picture no longer closes the phone's keyboard, and taps land. The added rule for a keyboard put away is needed, but also closes one that starts to float (`Low`).
+- Supported product scenario / material-premise basis changes: UC-005 is confirmed again.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CR-003 | Open, `High` | Resolved | IR-002 | `useVncSession.ts` (`setScreenTakesFocus`), `MobileDesktopViewer.vue`; IMP-13 red, IMP-14 to IMP-16 pass |
+| CR-001 | Open, `Low` | Resolved | IR-002 | Both document lines |
+| CR-002 | Open, `Low` | Resolved | IR-002 | `usePictureZoom.ts` comment, two test names |
+
+- New or remaining finding IDs: CR-004 (`Low`)
+- Material score or classification changes: category 1 from 7 to 9.5, category 10 from 9.2 to 10
+- Recommended recipient: `/api_e2e_engineer`
+- Remaining risks or uncertainty: the fix has not run on an iPhone or with a real computer; Gboard's small voice bar was not measured; O-3 is held for evidence.
