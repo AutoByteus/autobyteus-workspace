@@ -309,3 +309,4 @@
 ### SR-042: the sample questions below the message field
 
 - The user about `7073018e`: the questions belong under the input box in the main area, as the examples before, not into the tab. REQ-022, REQ-026, AC-021, DEC-028 changed. The tab Builder on the main page is only the list of agents and teams, and stays when one is in the field. Four sentences seen, "More" for the others. With the designer.
+- Checked: design `489cae6b`, five pictures seen and the page clicked: sentences below the field, "More", replacing, the list stays with the chosen agent marked. No finding. In a low window (1280 x 600) two to three of the four sentences are seen without scrolling; accepted. The final approval is open.
