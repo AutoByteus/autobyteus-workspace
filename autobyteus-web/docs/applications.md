@@ -575,8 +575,11 @@ unsupported notice, and `middleware/mobileFeatureGate.global.ts` sends the deskt
 - **Dictation** (autobyteus-39): an app's chat has the microphone when the node has Voice Input on and the phone app can
   record; the rules and the notice are App chat dictation's above. The notice stands in the application bar between ← (its
   "Applications" label is read but not drawn meanwhile) and ⋮; ⋮ and ← discard a recording.
+- **Computers** (autobyteus-986): the page lists its application's computers and shows their screens, as in Studio. Its
+  Take over, or a tap on the picture, opens the phone's desktop viewer over the application, which zooms, types and pastes
+  ([An application's computer on the phone](./remote_access.md#an-applications-computer-on-the-phone)).
 - **Stays on the computer:** installing, updating and removing applications, Stop, the backend Reload (the phone's Reload page
-  loads the page again and leaves the backend running), link trust settings, the page's computers and keys.
+  loads the page again and leaves the backend running), link trust settings and keys.
 - **Tests:** web specs next to the components; `tests/e2e/phone/mobile-applications-781-cases.mjs` (MSP-781-1..8, part of
   `pnpm test:e2e:mobile-shell`), `mobile-applications-789-cases.mjs` (MSP-789-1..2, and MSP-86-1: Configure's sentence about
   new and existing conversations) and `mobile-applications-39-cases.mjs` (MSP-39-1, dictation in an app's chat; the desktop

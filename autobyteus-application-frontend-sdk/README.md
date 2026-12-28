@@ -18,7 +18,7 @@ Frontend helper package for application UIs running in AutoByteus Studio or the 
   microphone (autobyteus-39): AutoByteus records and the words go into the box; pass the client from startup itself.
   See "Dictating a message" in `docs/custom-application-development.md`
 - re-exported request/notification/context types from `@autobyteus/application-sdk-contracts`
-- `applicationClient.computers.list()` for the application's computers (autobyteus-752), and the separate entry `@autobyteus/application-frontend-sdk/computer-screen` with `showComputerScreen(applicationClient, element, computerId, { mode })`, the only module that imports noVNC
+- `applicationClient.computers.list()` for the application's computers (autobyteus-752), and the separate entry `@autobyteus/application-frontend-sdk/computer-screen` with `showComputerScreen(applicationClient, element, computerId, { mode })`, the only module that imports noVNC. On a paired phone in AutoByteus, Take over (`setMode("control")`) and a tap on the picture open AutoByteus's viewer of the computer; follow `screen.onModeChanged` for your own View/Control switch
 - `applicationClient.requiredExtensions.list()` for what the node has of each extension the application's
   `requiredExtensions` declare (autobyteus-72): `ApplicationRequiredExtension[]` with one `state` each. Read it when the
   part that needs one is used. See "Required extensions" in `docs/custom-application-development.md`
