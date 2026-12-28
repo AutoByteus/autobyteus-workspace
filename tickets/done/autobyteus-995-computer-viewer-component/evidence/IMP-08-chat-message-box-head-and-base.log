@@ -1,0 +1,24 @@
+Check: IMP-08
+Command: pnpm -C autobyteus-web test:e2e:application-chat-message-box --output-dir=<new folder>
+Commit: ee8048cb1a16151f86fe37de3d38fd9d5fc57ca4
+Environment: macOS 26.7.5 (arm64), Node 22.23.1, pnpm 10.28.2
+Date: 2026-12-28
+Note: Fails the same way with and without this change (follow-ups.md FU-004).
+
+--- ticket branch ee8048cb1a16151f86fe37de3d38fd9d5fc57ca4
+Fail MB-06 border-box 1280x850 at 0.91: 6 lines: 1 px higher than the box
+Fail MB-06 content-box 1280x850 at 0.91: 6 lines: 1 px higher than the box
+Fail MB-06 border-box 390x720 at 0.91: 3 lines: 1 px higher than the box; long wrapping line: 1 px higher than the box
+Fail MB-06 content-box 390x720 at 0.91: 3 lines: 1 px higher than the box; long wrapping line: 1 px higher than the box
+Fail MB-06 border-box 320x575 at 0.91: 3 lines: 1 px higher than the box
+Fail MB-06 content-box 320x575 at 0.91: 3 lines: 1 px higher than the box
+6 of 97 cases failed
+
+--- base cd65def0671382f395c59eea48039f82c1f9db2b (fresh clone, same lockfile)
+Fail MB-06 border-box 1280x850 at 0.91: 6 lines: 1 px higher than the box
+Fail MB-06 content-box 1280x850 at 0.91: 6 lines: 1 px higher than the box
+Fail MB-06 border-box 390x720 at 0.91: 3 lines: 1 px higher than the box; long wrapping line: 1 px higher than the box
+Fail MB-06 content-box 390x720 at 0.91: 3 lines: 1 px higher than the box; long wrapping line: 1 px higher than the box
+Fail MB-06 border-box 320x575 at 0.91: 3 lines: 1 px higher than the box
+Fail MB-06 content-box 320x575 at 0.91: 3 lines: 1 px higher than the box
+6 of 97 cases failed

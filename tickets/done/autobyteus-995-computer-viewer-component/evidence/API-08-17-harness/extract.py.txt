@@ -1,0 +1,23 @@
+import json, re, sys
+log = sys.argv[1]
+calls, results = {}, []
+for line in open(log, encoding="utf-8"):
+    try: entry = json.loads(line)
+    except ValueError: continue
+    content = (entry.get("message") or {}).get("content")
+    if not isinstance(content, list): continue
+    for item in content:
+        if item.get("type") == "tool_use" and item.get("name") == "Bash":
+            command = item["input"].get("command", "")
+            if "127.0.0.1:47995/run" in command: calls[item["id"]] = (entry.get("timestamp", ""), command)
+        elif item.get("type") == "tool_result" and item.get("tool_use_id") in calls:
+            body = item.get("content")
+            if isinstance(body, list): body = "".join(part.get("text", "") for part in body)
+            when, command = calls[item["tool_use_id"]]
+            results.append((when, command, body))
+for when, command, body in results:
+    steps = re.findall(r"step-[A-Za-z0-9]+\.js", command)
+    body = body.split("\nShell cwd was reset")[0]
+    body = re.sub(r"bundle-app__[A-Za-z0-9_%.-]+__computer-desk", "bundle-app__…__computer-desk", body)
+    print(f"=== {when[:19]}Z {steps[-1] if steps else 'inline step'}")
+    print(body.strip())

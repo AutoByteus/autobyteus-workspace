@@ -1,0 +1,24 @@
+const A = 'cmp_9246e1955d', B = 'cmp_d2d90d8c6e';
+const row = (id) => frame.locator('[data-computers] li.computer').filter({ hasText: id });
+const count = () => frame.evaluate(() => ({ viewers: document.querySelectorAll('section.acv').length, canvases: document.querySelectorAll('[data-screen] canvas').length, inScreenPlace: document.querySelector('[data-screen]').childElementCount }));
+await page.context().pages();
+for (let i = 0; i < 40 && !(await row(B).count()); i++) await h.sleep(500);
+const out = {};
+out.start = { ...(await h.look()), green: !!(await locate(GREEN)), streams: await streams() };
+await frame.locator('section.acv .acv-take').click(); await h.sleep(2000);
+out.controlOfA = { state: (await h.look()).state, streams: await streams() };
+await row(B).getByRole('button', { name: 'Show' }).click(); await picture(); await h.sleep(2500);
+const onB = await h.look();
+out.shownB = { state: onB.state, take: onB.take, focus: onB.focus, ...(await count()), green: !!(await locate(GREEN)), streams: await streams(), showButtons: { a: await row(A).getByRole('button', { name: 'Show' }).isEnabled(), b: await row(B).getByRole('button', { name: 'Show' }).isEnabled() } };
+await shot('API-10-desktop-7-second-computer');
+// Show one and then the other without waiting for the first picture.
+const before = (await ctl('/streams')).length;
+await row(A).getByRole('button', { name: 'Show' }).click();
+await row(B).getByRole('button', { name: 'Show' }).click();
+await picture(); await h.sleep(4000);
+const quick = await h.look();
+out.quickAThenB = { state: quick.state, says: quick.says, ...(await count()), green: !!(await locate(GREEN)), streams: await streams(), opened: (await ctl('/streams')).length - before };
+await row(A).getByRole('button', { name: 'Show' }).click(); await picture(); await h.sleep(2500);
+out.backToA = { state: (await h.look()).state, ...(await count()), green: !!(await locate(GREEN)), streams: await streams() };
+out.computer = await ctl(`/state?computer=${A}`);
+return out;

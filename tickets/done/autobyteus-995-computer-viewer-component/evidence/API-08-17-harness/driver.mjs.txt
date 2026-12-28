@@ -1,0 +1,85 @@
+// TEMPORARY (autobyteus-995 API/E2E): keeps one CDP session to a browser (the isolated desktop, or a browser this run
+// started) and runs the steps sent to it, so frames attached in the session stay visible between steps.
+// Usage: node driver.mjs <cdpPort> <listenPort>. POST /run with the body of an async function (browser, h) on loopback.
+import fs from 'node:fs';
+import http from 'node:http';
+import { createRequire } from 'node:module';
+
+const W = '/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-995-computer-viewer-component';
+const { chromium } = createRequire(`${W}/autobyteus-web/package.json`)('playwright-core');
+const [cdpPort, listenPort] = process.argv.slice(2);
+const browser = await chromium.connectOverCDP(`http://127.0.0.1:${cdpPort}`);
+const consoleLines = [];
+const dialogs = [];
+const attached = new WeakSet();
+const attach = (page) => {
+  if (attached.has(page)) return;
+  attached.add(page);
+  page.on('console', (m) => consoleLines.push(`${new Date().toISOString()} ${m.type()} ${m.text()} @${m.location().url}`));
+  page.on('pageerror', (e) => consoleLines.push(`${new Date().toISOString()} pageerror ${e.message}`));
+  page.on('dialog', (d) => { dialogs.push(`${d.type()} ${d.message()}`); void d.dismiss(); });
+};
+for (const context of browser.contexts()) { context.pages().forEach(attach); context.on('page', attach); }
+
+/** Secrets and keys never reach output. */
+const hide = (text) => String(text)
+  .replace(/(application-pages\/[^/\s"]+\/)[^/\s?"]+/g, '$1<key>')
+  .replace(/(access_token|pageToken|credential)=[^&\s"]+/g, '$1=<hidden>')
+  .replace(/pp\.[a-z]+_[A-Za-z0-9_.-]{8,}/g, 'pp.…');
+
+const h = {
+  hide,
+  consoleLines,
+  dialogs,
+  sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
+  pages: () => browser.contexts().flatMap((c) => c.pages()),
+  /** The node window: the renderer page that is not the node list. */
+  page: () => {
+    const pages = h.pages();
+    pages.forEach(attach);
+    return pages.find((p) => p.url().includes('/renderer/index.html') && !p.url().endsWith('#/nodes'))
+      ?? pages.find((p) => p.url().startsWith('http')) ?? pages[0];
+  },
+  frame: () => h.page().frames().find((f) => f.url().includes('/application-pages/')),
+  /** What the viewer in the application's page says, where it is and what has the keyboard there. */
+  look: () => h.frame().evaluate(() => {
+    const root = document.querySelector('section.acv');
+    if (!root) return { viewer: false, text: document.querySelector('[data-screen]')?.textContent?.trim() };
+    const rect = (s) => { const e = root.querySelector(s); if (!e) return null; const r = e.getBoundingClientRect(); return { x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width), h: Math.round(r.height) }; };
+    const visible = (e) => !!e && !e.closest('[hidden]');
+    const frame = root.querySelector('.acv-frame');
+    const active = document.activeElement;
+    const icon = root.querySelector('.acv-icon');
+    return {
+      viewer: true,
+      bar: visible(root.querySelector('.acv-bar')),
+      state: root.querySelector('.acv-state').textContent,
+      take: root.querySelector('.acv-take').textContent,
+      takeEnabled: !root.querySelector('.acv-take').disabled,
+      icon: `${icon.getAttribute('aria-label')} / ${icon.title}`,
+      says: visible(root.querySelector('.acv-says')) ? root.querySelector('.acv-says span').textContent : null,
+      retry: visible(root.querySelector('.acv-again')),
+      maximized: frame.matches(':popover-open'),
+      focus: active === document.body ? 'page' : active.tagName === 'CANVAS' ? 'picture' : active === frame ? 'viewer' : active.tagName,
+      frame: rect('.acv-frame'), stage: rect('.acv-stage'), canvas: rect('canvas'),
+      canvases: root.querySelectorAll('canvas').length,
+      window: { w: innerWidth, h: innerHeight }, scrollY: Math.round(scrollY),
+    };
+  }),
+};
+
+const AsyncFunction = Object.getPrototypeOf(async () => {}).constructor;
+http.createServer((request, response) => {
+  const chunks = [];
+  request.on('data', (c) => chunks.push(c));
+  request.on('end', async () => {
+    let out;
+    try {
+      out = { ok: true, value: await new AsyncFunction('browser', 'h', 'fs', Buffer.concat(chunks).toString())(browser, h, fs) };
+    } catch (error) {
+      out = { ok: false, error: hide(error?.message ?? error).slice(0, 900) };
+    }
+    response.setHeader('content-type', 'application/json');
+    response.end(hide(JSON.stringify(out, null, 1)));
+  });
+}).listen(Number(listenPort), '127.0.0.1', () => console.log(`driver on ${listenPort}`));

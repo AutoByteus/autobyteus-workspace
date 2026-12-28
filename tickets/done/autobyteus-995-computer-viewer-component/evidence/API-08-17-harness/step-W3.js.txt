@@ -1,0 +1,5 @@
+const page = h.page();
+await page.getByRole('button', { name: 'Enter', exact: true }).click();
+for (let i = 0; i < 120 && !h.frame(); i++) await h.sleep(500);
+await h.sleep(5000);
+return { frame: !!h.frame(), screen: h.frame() ? await h.frame().evaluate(() => document.querySelector('[data-screen]')?.textContent?.trim()) : null, computers: h.frame() ? await h.frame().evaluate(() => document.querySelector('[data-computers]')?.innerText) : null, where: h.frame() ? await h.frame().evaluate(() => ({ origin, host: location.host, secure: isSecureContext })) : null, iframe: await page.evaluate(() => [...document.querySelectorAll('iframe')].map((e) => ({ sandbox: e.getAttribute('sandbox'), allow: e.getAttribute('allow'), w: Math.round(e.getBoundingClientRect().width), h: Math.round(e.getBoundingClientRect().height) }))) };

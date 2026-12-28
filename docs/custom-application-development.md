@@ -930,8 +930,34 @@ page and backend. Unlike the other two samples it is AGPL-3.0-only ([`LICENSING.
   "autobyteus"` is a computer with AutoByteus (its own node). `agentRunId` is the run that created it (for a team, the
   member's run: find the member with `applicationMemberOfRun(binding, agentRunId)`). A computer being removed is not
   listed.
-- **The page shows a screen** with the separate entry `@autobyteus/application-frontend-sdk/computer-screen` (it bundles
-  noVNC, so import it only where you show a screen):
+- **The page shows a computer** with the computer viewer, the separate entry
+  `@autobyteus/application-frontend-sdk/computer-viewer`: the computer's screen with its state ("View only" or "You have
+  control"), **Take over** / **Give back**, **Maximize**, and what is said when the screen ends, with **Try again** where
+  that can help. Your page keeps no mode, control buttons or screen messages of its own:
+
+  ```ts
+  import { mountComputerViewer } from "@autobyteus/application-frontend-sdk/computer-viewer";
+
+  const viewer = mountComputerViewer({ client: applicationClient, element, computerId: computer.computerId });
+  doneButton.addEventListener("click", () => { viewer.giveBack(); /* then answer the agent */ });
+  viewer.dispose(); // when the user leaves this part of your page, or before you show another computer
+  ```
+
+  - Show a `ready` computer. The viewer is put into `element` and opens in View only; after Take over the user types and
+    points on the computer, which keeps it in use.
+  - `giveBack()` gives the computer back when the user took it over with the viewer; otherwise nothing happens. Call it
+    when a button of your own ends the user's turn.
+  - The viewer is as wide as `element` and shows the screen 16:9. Give `element` a height and the viewer never grows past
+    it.
+  - Maximize fills your application's page. In View only, Escape brings the viewer back; in control, Escape goes to the
+    computer.
+  - Its colours and corners come from your CSS: `--computer-viewer-accent` (#2563eb), `--computer-viewer-surface`
+    (#fff), `--computer-viewer-subtle` (#f1f5f9), `--computer-viewer-border` (#e2e8f0), `--computer-viewer-text`
+    (#0f172a), `--computer-viewer-muted` (#64748b) and `--computer-viewer-radius` (10px). The font is your page's.
+  - It loads the screen library (noVNC) when a viewer is first mounted, so an application whose bundler splits code does
+    not load it before that.
+- **For controls of your own**, show the bare screen with the entry
+  `@autobyteus/application-frontend-sdk/computer-screen` (it bundles noVNC, so import it only where you show a screen):
 
   ```ts
   import { showComputerScreen } from "@autobyteus/application-frontend-sdk/computer-screen";
@@ -947,12 +973,15 @@ page and backend. Unlike the other two samples it is AGPL-3.0-only ([`LICENSING.
   AutoByteus shows 4 screens at a time, Studio's own included. `connection-failed`: anything else, also an AutoByteus
   without computers for applications. A mode switch reconnects.
 - **On a paired phone** the page's picture is too small to work in, so AutoByteus shows the computer in its own viewer,
-  which zooms, types and pastes: `setMode("control")` and a tap on your picture open it, over your page. Your screen's
-  mode is what the viewer was opened with, and when the user leaves it the picture is back in your element in View only:
-  follow `onModeChanged` (a mode you asked for yourself is reported too, when it changes) rather than assuming the mode
-  you set. While your page is hidden the picture is closed and comes back in View only. You write nothing else for the
-  phone. Put the screen in an element with a height and width of its own: on the phone the SDK places its picture in a
-  box filling it.
+  which zooms, types and pastes. It opens over your page on **Take over** and **Maximize** of the computer viewer, on
+  `setMode("control")` of a bare screen, and on a tap on the picture. When the user leaves it, the picture is back in your
+  element in View only. While your page is hidden the picture is closed and comes back in View only.
+  - With the computer viewer you write nothing for this. Control that the user takes inside AutoByteus's own viewer (one
+    opened in View only by Maximize or a tap) is not reported to your page, and `giveBack()` does not end it: it ends
+    when the user leaves that viewer.
+  - With a bare screen, its mode is what AutoByteus's viewer was opened with: follow `onModeChanged` (a mode you asked for
+    yourself is reported too, when it changes) rather than assuming the mode you set. Put the screen in an element with a
+    height and width of its own: on the phone the SDK places its picture in a box filling it.
 - **The backend** has `context.computers.list()` (the same list) and `context.computers.remove(computerId)`, which
   removes one of your computers (`COMPUTER_NOT_FOUND` for an unknown one or another's). Its agent then gets
   `COMPUTER_NOT_FOUND` from the computer tools; a `create_computer` still starting ends with

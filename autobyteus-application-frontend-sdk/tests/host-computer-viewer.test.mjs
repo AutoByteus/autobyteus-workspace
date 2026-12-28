@@ -2,10 +2,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  computerViewerOf,
-  createStudioIframeComputerViewer,
-  offerComputerViewer,
-} from '../dist/application-computer-viewer.js';
+  hostComputerViewerOf,
+  createStudioIframeHostComputerViewer,
+  offerHostComputerViewer,
+} from '../dist/host-computer-viewer.js';
 
 const hints = {
   contractVersion: '4',
@@ -39,7 +39,7 @@ const updateMessage = (update, over = {}) => ({
 
 test('it asks at once whether the host has a viewer, to the host\'s origin only, and is not available until told', () => {
   const win = fakeWindow();
-  const viewer = createStudioIframeComputerViewer(win, hints);
+  const viewer = createStudioIframeHostComputerViewer(win, hints);
   assert.deepEqual(win.posted.map(({ message, targetOrigin }) => [message.eventName, message.contractVersion, message.payload, targetOrigin]), [
     ['autobyteus.application.ui.computer-viewer', '4', { ...ids, request: { kind: 'watch' } }, 'http://localhost:3000'],
   ]);
@@ -50,7 +50,7 @@ test('it asks at once whether the host has a viewer, to the host\'s origin only,
 
 test('each view has its own id; its end calls its own listener once, and closing it again asks nothing', () => {
   const win = fakeWindow();
-  const viewer = createStudioIframeComputerViewer(win, hints);
+  const viewer = createStudioIframeHostComputerViewer(win, hints);
   const closed = [];
   const closeFirst = viewer.open('cmp_a', 'control', () => closed.push('first'));
   const closeSecond = viewer.open('cmp_b', 'view', () => closed.push('second'));
@@ -76,7 +76,7 @@ test('each view has its own id; its end calls its own listener once, and closing
 
 test('only the parent window\'s well-formed updates for this launch are believed', () => {
   const win = fakeWindow();
-  const viewer = createStudioIframeComputerViewer(win, hints);
+  const viewer = createStudioIframeHostComputerViewer(win, hints);
   const available = updateMessage({ kind: 'available' });
   win.deliver(available, { source: {} });
   win.deliver(available, { origin: 'http://evil.example' });
@@ -94,8 +94,8 @@ test('only the parent window\'s well-formed updates for this launch are believed
 
 test('a client has a viewer line only when one was offered to it', () => {
   const client = {};
-  assert.equal(computerViewerOf(client), null);
-  const viewer = createStudioIframeComputerViewer(fakeWindow(), hints);
-  offerComputerViewer(client, viewer);
-  assert.equal(computerViewerOf(client), viewer);
+  assert.equal(hostComputerViewerOf(client), null);
+  const viewer = createStudioIframeHostComputerViewer(fakeWindow(), hints);
+  offerHostComputerViewer(client, viewer);
+  assert.equal(hostComputerViewerOf(client), viewer);
 });

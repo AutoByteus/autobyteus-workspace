@@ -1,0 +1,27 @@
+Check: API-11
+Command: after Take over in Computer Desk in the desktop app: navigator.permissions.query for clipboard-read/-write in the application frame, console lines of every window and frame, dialogs; a console self-check from the frame
+Commit: 86b79c181f (code ee8048cb1a)
+Environment: isolated desktop build of the worktree (macOS arm64), node window on the journey node, real computer
+Date: 2026-12-28
+
+noVNC 1.7.0 reads the clipboard at focus only when both permissions are 'granted' or 'prompt' (core/util/browser.js, browserAsyncClipboardSupport).
+
+{
+ "ok": true,
+ "value": {
+  "heard": 1,
+  "states": {
+   "read": "denied",
+   "write": "denied",
+   "readAllowedByPolicy": false,
+   "sandboxOrigin": "null"
+  },
+  "iframe": {
+   "sandbox": "allow-scripts allow-forms allow-modals",
+   "allow": "clipboard-write"
+  },
+  "allLinesMentioningClipboard": 0,
+  "warningsAndErrorsFromTheFrame": [],
+  "dialogs": []
+ }
+}

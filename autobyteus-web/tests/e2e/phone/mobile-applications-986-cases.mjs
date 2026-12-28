@@ -1,5 +1,6 @@
 // An application's computers on the phone's production bundle (autobyteus-986): the sample application Computer Desk's
-// page lists and shows its computer, and the user takes it over in the phone's desktop viewer. Cases of
+// page lists its computer and shows it in the SDK's computer viewer (autobyteus-995), and the user takes it over in the
+// phone's desktop viewer. Cases of
 // `pnpm -C autobyteus-web test:e2e:mobile-shell`, run by `mobile-shell-probe.mjs` after its other modules
 // (`--cases=MSP-986-1,…,MSP-986-11` runs only these; 9, 10 and 11 also run on their own).
 //
@@ -19,12 +20,14 @@
 // Cases:
 //   MSP-986-1 AC-001, AC-008 (UC-001, UC-012)  The page lists only Computer Desk's computer; Show draws its picture in the
 //             page over one view-only stream. The cases after it need the application it opens.
-//   MSP-986-2 AC-002, AC-003 (UC-002, UC-003, UC-005)  The page's Control opens the viewer over the application, titled
+//   MSP-986-2 AC-002, AC-003 (UC-002, UC-003, UC-005)  The page's Take over opens the viewer over the application, titled
 //             "Computer Desk", in Control, with one stream; a tap arrives once at its place; typed text arrives; with the
 //             window shorter the picture keeps its size and the tapped place stays in view; from full screen Back leaves
-//             full screen first; ← gives the picture back in the page in View.
+//             full screen first; ← gives the picture back in the page, which says View only and offers Take over
+//             (autobyteus-995 AC-005).
 //   MSP-986-3 AC-004 (UC-006)  A tap on the page's picture opens the viewer in View only; taps and two fingers there
-//             reach nothing on the computer; Back returns to the page's picture.
+//             reach nothing on the computer; Back returns to the page's picture. The page's Maximize opens the viewer in View
+//             only too, over one stream, and not over the page (autobyteus-995 AC-006).
 //   MSP-986-4 AC-005 (UC-004)  In Control, two fingers on a fitted picture scroll the computer; ten pinches and two-finger
 //             moves, each followed by one tap: every tap arrives once at its place, and there is no other press.
 //   MSP-986-5 AC-013 (UC-013)  The page's picture closes while the page is hidden and comes back in View when it is shown.
@@ -207,8 +210,9 @@ const buildEarlierSdkPage = async (workDir, uiDir) => {
   await esbuild.build({ absWorkingDir: workDir, entryPoints: ['computer-page.js'], bundle: true, format: 'esm', platform: 'browser',
     target: 'es2022', outfile: path.join(uiDir, 'app.js'), logLevel: 'silent' });
   const bundle = await fs.readFile(path.join(uiDir, 'app.js'), 'utf8');
-  // The earlier SDK has no viewer of the host's to ask for; a bundle that names it is not the earlier SDK.
-  if (bundle.includes('computer-viewer')) throw new Error('the page was not built with the earlier SDK');
+  // The earlier SDK has no viewer of the host's to ask for; a bundle that sends or hears its messages is not the earlier
+  // SDK. The message names, not the words: esbuild writes each module's path into the bundle, the checkout's folder included.
+  if (/autobyteus\.application\.(ui|host)\.computer-viewer/.test(bundle)) throw new Error('the page was not built with the earlier SDK');
 };
 
 // ---- the cases ------------------------------------------------------------------------------------------------------
@@ -341,7 +345,13 @@ export const runMobileApplications986Cases = async (probe) => {
       if (await show.isEnabled()) await show.click();
       await frame.locator('[data-screen] canvas').waitFor();
     };
-    const inlineMode = frame => frame.locator('[data-mode][aria-pressed="true"]').getAttribute('data-mode');
+    /** A button of the application's computer viewer, by its name. */
+    const pageButton = (frame, name) => frame.getByRole('button', { name, exact: true });
+    const pressTakeOver = frame => pageButton(frame, 'Take over').click();
+    /** What the application's computer viewer says of the computer, and what its take button offers. */
+    const pageViewer = async frame => ({ state: await frame.locator('[data-screen] [role="status"]').first().textContent(),
+      offers: await frame.getByRole('button', { name: /^(Take over|Give back)$/ }).textContent() });
+    const watching = shown => shown.state === 'View only' && shown.offers === 'Take over';
     const viewer = page.locator(sel('mobile-desktop-viewer'));
     const viewerFacts = async () => ({ count: await viewer.count(), mode: await viewer.getAttribute('data-mode', { timeout: 1_000 }).catch(() => null),
       title: await viewer.locator(sel('mobile-screen-title')).textContent({ timeout: 1_000 }).catch(() => null),
@@ -393,9 +403,10 @@ export const runMobileApplications986Cases = async (probe) => {
           room: document.querySelector('[data-screen]').getBoundingClientRect().width, pageWidth: document.documentElement.scrollWidth, window: window.innerWidth };
       });
       await shot('MSP-986-1-page-picture');
-      const facts = { listed, streams, drawn, mode: await inlineMode(frame) };
+      const facts = { listed, streams, drawn, page: await pageViewer(frame) };
       assert(listed.join() === COMPUTER, 'AC-001, UC-012: the page lists its application\'s computer only', facts);
       assert(streams === 1 && drawn.width === SCREEN.width && drawn.middle.join() === '255,255,255', 'AC-001 the picture is live in the page over one stream', facts);
+      assert(watching(facts.page), 'autobyteus-995 AC-001 the viewer says View only and offers Take over', facts);
       assert(drawn.shown > 200 && drawn.shown <= drawn.room + 1 && drawn.pageWidth <= drawn.window, 'AC-001 the picture fits the page\'s width', facts);
       return facts;
     });
@@ -406,7 +417,7 @@ export const runMobileApplications986Cases = async (probe) => {
       await showInPage(frame);
       await oneStream('before Control');
       const before = screen.connections.length;
-      await frame.locator('[data-mode="control"]').click();
+      await pressTakeOver(frame);
       await viewer.waitFor();
       await inControl();
       await connected();
@@ -439,16 +450,16 @@ export const runMobileApplications986Cases = async (probe) => {
       await viewer.waitFor({ state: 'detached' });
       await waitFor('the picture back in the page', async () => (await frame.locator('[data-screen] canvas').count()) === 1, 20_000);
       await sleep(1_000);
-      const back = { mode: await inlineMode(frame), streams: await oneStream('back in the page'), query: new URL(page.url()).search };
+      const back = { page: await pageViewer(frame), streams: await oneStream('back in the page'), query: new URL(page.url()).search };
       await shot('MSP-986-2-back-in-page');
       const facts = { opened, streamsOpen, newStreams: screen.connections.length - before, tap, typed, keyboard: { full, small, room, field }, afterFirstBack, back };
-      assert(opened.count === 1 && opened.mode === 'control' && opened.title === 'Computer Desk' && /computer=1/.test(opened.query), 'AC-002 Control opens the viewer over the application, titled with its name', facts);
+      assert(opened.count === 1 && opened.mode === 'control' && opened.title === 'Computer Desk' && /computer=1/.test(opened.query), 'AC-002 Take over opens the viewer over the application, titled with its name', facts);
       assert(streamsOpen === 1, 'AC-008 one stream while the viewer is open', facts);
       assert(tap.presses.length === 1 && near(tap.presses[0], FIELD_MIDDLE, tap.rect), 'AC-002 a tap arrives once at its place', facts);
       assert(typed === 'hello986', 'AC-002 typed text arrives', facts);
       assert(Math.abs(small.width - full.width) < 1 && field.y > room.y && field.y < room.y + room.height, 'AC-002 with the keyboard the picture keeps its size and the tapped place stays in view', facts);
       assert(afterFirstBack.count === 1 && /computer=1/.test(afterFirstBack.query), 'AC-003 from full screen, Back leaves full screen first', facts);
-      assert(back.mode === 'view' && back.streams === 1 && !/computer=1/.test(back.query), 'AC-003 ← gives the picture back in the page in View, over one stream', facts);
+      assert(watching(back.page) && back.streams === 1 && !/computer=1/.test(back.query), 'AC-003 ← gives the picture back in the page in View only, over one stream', facts);
       return facts;
     });
 
@@ -474,11 +485,25 @@ export const runMobileApplications986Cases = async (probe) => {
       await page.goBack();
       await viewer.waitFor({ state: 'detached' });
       await waitFor('the picture back in the page', async () => (await frame.locator('[data-screen] canvas').count()) === 1, 20_000);
-      const facts = { opened, streamsOpen, reached, zoomed: { from: rect.width, to: zoomed.width }, mode: await inlineMode(frame) };
+      const afterTap = await pageViewer(frame);
+      // Maximize does what the tap does: the phone's viewer, not a layer over the application's page.
+      await oneStream('before Maximize');
+      await pageButton(frame, 'Maximize').click();
+      await viewer.waitFor();
+      await connected();
+      const maximized = { viewer: await viewerFacts(), streams: await oneStream('after Maximize'),
+        inPage: await frame.locator('[data-screen] :popover-open').count() };
+      await shot('MSP-986-3-maximize');
+      await page.goBack();
+      await viewer.waitFor({ state: 'detached' });
+      await waitFor('the picture back in the page again', async () => (await frame.locator('[data-screen] canvas').count()) === 1, 20_000);
+      const facts = { opened, streamsOpen, reached, zoomed: { from: rect.width, to: zoomed.width }, afterTap, maximized, page: await pageViewer(frame) };
       assert(opened.mode === 'view' && opened.count === 1, 'AC-004 a tap on the picture opens the viewer in View only', facts);
       assert(reached === 0, 'AC-004 nothing reaches the computer in View only', facts);
       assert(zoomed.width > rect.width * 1.5, 'two fingers zoom the picture in View only', facts);
-      assert(facts.mode === 'view', 'the page\'s picture is back in View', facts);
+      assert(watching(afterTap) && watching(facts.page), 'the page\'s picture is back in View only', facts);
+      assert(maximized.viewer.count === 1 && maximized.viewer.mode === 'view' && maximized.streams === 1 && maximized.inPage === 0,
+        'autobyteus-995 AC-006 Maximize opens the phone\'s viewer in View only, over one stream', facts);
       return facts;
     });
 
@@ -486,7 +511,7 @@ export const runMobileApplications986Cases = async (probe) => {
       currentCase = 'MSP-986-4';
       frame = await frameOf();
       await showInPage(frame);
-      await frame.locator('[data-mode="control"]').click();
+      await pressTakeOver(frame);
       await viewer.waitFor();
       await inControl();
       await connected();
@@ -541,15 +566,16 @@ export const runMobileApplications986Cases = async (probe) => {
       }, state);
       await setVisibility('hidden');
       await waitFor('no stream while hidden', async () => screen.open().length === 0, 20_000).catch(() => undefined);
-      const hidden = { streams: screen.open().length, notice: await frame.locator('[data-screen-notice]').isVisible() };
+      // An end would take the viewer's bar away and say why instead.
+      const hidden = { streams: screen.open().length, ended: !(await pageButton(frame, 'Take over').isVisible()) };
       const before = screen.connections.length;
       await setVisibility('visible');
       await waitFor('the picture again', async () => (await frame.locator('[data-screen] canvas').count()) === 1, 20_000).catch(() => undefined);
       await sleep(1_000);
-      const back = { streams: await oneStream('visible again'), newStreams: screen.connections.length - before, mode: await inlineMode(frame) };
+      const back = { streams: await oneStream('visible again'), newStreams: screen.connections.length - before, page: await pageViewer(frame) };
       const facts = { shown, hidden, back };
-      assert(shown === 1 && hidden.streams === 0 && !hidden.notice, 'AC-013 the picture closes while the page is hidden, with no error', facts);
-      assert(back.streams === 1 && back.newStreams === 1 && back.mode === 'view', 'AC-013 the picture is back in View when the page is shown', facts);
+      assert(shown === 1 && hidden.streams === 0 && !hidden.ended, 'AC-013 the picture closes while the page is hidden, with no error', facts);
+      assert(back.streams === 1 && back.newStreams === 1 && watching(back.page), 'AC-013 the picture is back in View only when the page is shown', facts);
       return facts;
     });
 
@@ -559,7 +585,7 @@ export const runMobileApplications986Cases = async (probe) => {
       try {
         frame = await frameOf();
         await showInPage(frame);
-        await frame.locator('[data-mode="control"]').click();
+        await pressTakeOver(frame);
         await viewer.waitFor();
         await inControl();
         await connected();
@@ -614,7 +640,7 @@ export const runMobileApplications986Cases = async (probe) => {
       await toRunList();
       frame = await openApplication();
       await showInPage(frame);
-      await frame.locator('[data-mode="control"]').click();
+      await pressTakeOver(frame);
       await viewer.waitFor();
       await inControl();
       await connected();
@@ -878,7 +904,7 @@ export const runMobileApplications986Cases = async (probe) => {
       const takeOver = async () => {
         const current = await frameOf();
         await showInPage(current);
-        await current.locator('[data-mode="control"]').click();
+        await pressTakeOver(current);
         await viewer.waitFor();
         await inControl();
       };

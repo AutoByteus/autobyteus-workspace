@@ -68,7 +68,7 @@ export class StandaloneSameOriginBootstrapProvider implements ApplicationBootstr
     return null;
   }
 
-  createComputerViewer() {
+  createHostComputerViewer() {
     return null;
   }
 

@@ -1,0 +1,990 @@
+Check: API-10, API-13, API-14 (and the clipboard state of API-11)
+Command: steps run by driver.mjs over CDP on the isolated desktop app, in a node window on the journey node (scripts in evidence/API-08-17-harness/)
+Commit: 86b79c181f (code ee8048cb1a)
+Environment: isolated desktop build of the worktree (macOS arm64); journey node from the worktree's server dist on loopback with the test Computer Engine; sample Computer Desk built with this worktree's SDK; agent runtime = scripted AGY CLI fixture; real computers in the test engine VM
+Date: 2026-12-28
+
+In each computer, a test page (harness test file, TARGET_PAGE) records in its title what reaches it: f = text typed, esc = Escape keydowns, ok = clicks on OK, presses = mouse presses.
+streams = desktop streams open at the node, as seen by the loopback forwarder.
+
+=== 2026-12-28T19:42:18Z inline step
+{
+ "ok": true,
+ "value": {
+  "url": "/applications/bundle-app__…?view=app",
+  "frame": {
+   "screen": "Choose a ready computer to see its screen.",
+   "computers": "cmp_9246e1955dready desktopShowRemove",
+   "viewer": false,
+   "window": [
+    877,
+    768
+   ],
+   "secure": true,
+   "origin": "null"
+  }
+ }
+}
+=== 2026-12-28T19:42:28Z inline step
+{ "opened": 0, "state": {  "f": "",  "esc": 0,  "ok": 0,  "presses": 0,  "last": null,  "w": 945,  "h": 973,  "focused": "f" }}
+{
+ "ok": true,
+ "value": {
+  "read": "denied",
+  "write": "denied",
+  "hasClipboard": true,
+  "policyRead": false,
+  "policyWrite": true
+ }
+}
+=== 2026-12-28T19:42:49Z step-A.js
+{
+ "ok": true,
+ "value": {
+  "streamsBefore": [],
+  "early": {
+   "viewer": true,
+   "says": null,
+   "takeEnabled": true
+  },
+  "picture": true,
+  "shown": {
+   "viewer": true,
+   "bar": true,
+   "state": "View only",
+   "take": "Take over",
+   "takeEnabled": true,
+   "icon": "Maximize / Maximize",
+   "says": null,
+   "retry": false,
+   "maximized": false,
+   "focus": "page",
+   "frame": {
+    "x": 352,
+    "y": 16,
+    "w": 509,
+    "h": 331
+   },
+   "stage": {
+    "x": 353,
+    "y": 61,
+    "w": 507,
+    "h": 285
+   },
+   "canvas": {
+    "x": 353,
+    "y": 61,
+    "w": 507,
+    "h": 285
+   },
+   "canvases": 1,
+   "window": {
+    "w": 877,
+    "h": 768
+   },
+   "scrollY": 0
+  },
+  "streams": [
+   "application page:view"
+  ],
+  "where": {
+   "screen": [
+    640,
+    466
+   ],
+   "remote": [
+    1920,
+    1080
+   ]
+  },
+  "computerBefore": {
+   "f": "",
+   "presses": 0,
+   "ok": 0
+  },
+  "computerAfterClickAndTyping": {
+   "f": "",
+   "presses": 0,
+   "ok": 0
+  },
+  "console": []
+ }
+}
+=== 2026-12-28T19:43:02Z step-C.js
+{
+ "ok": true,
+ "value": {
+  "before": {
+   "frame": {
+    "x": 352,
+    "y": 16,
+    "w": 509,
+    "h": 331
+   },
+   "scrollY": 0
+  },
+  "taken": {
+   "viewer": true,
+   "bar": true,
+   "state": "You have control",
+   "take": "Give back",
+   "takeEnabled": true,
+   "icon": "Maximize / Maximize",
+   "says": null,
+   "retry": false,
+   "maximized": false,
+   "focus": "picture",
+   "frame": {
+    "x": 352,
+    "y": 16,
+    "w": 509,
+    "h": 331
+   },
+   "stage": {
+    "x": 353,
+    "y": 61,
+    "w": 507,
+    "h": 285
+   },
+   "canvas": {
+    "x": 353,
+    "y": 61,
+    "w": 507,
+    "h": 285
+   },
+   "canvases": 1,
+   "window": {
+    "w": 877,
+    "h": 768
+   },
+   "scrollY": 0
+  },
+  "streams": [
+   "application page:control"
+  ],
+  "computerBeforeTyping": {
+   "f": "",
+   "esc": 0,
+   "presses": 0
+  },
+  "computerAfterKeys": {
+   "f": "desk995",
+   "esc": 1,
+   "presses": 0
+  },
+  "viewerAfterKeys": {
+   "state": "You have control",
+   "take": "Give back",
+   "maximized": false,
+   "focus": "picture",
+   "frame": {
+    "x": 352,
+    "y": 16,
+    "w": 509,
+    "h": 331
+   },
+   "scrollY": 0
+  },
+  "studioPage": "/applications/bundle-app__…?view=app",
+  "computerAfterClick": {
+   "ok": 1,
+   "presses": 1,
+   "last": [
+    626,
+    346,
+    "b"
+   ]
+  },
+  "consoleSinceTakeOver": [
+   "2026-12-28T19:43:07.053Z log serverStore: Server status update received: {status: running, baseUrl: http://127.0.0.1:52405, urls: Object, healthCheckStatus: Healthy, diagnostic: undefined} @file:///Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-995-computer-viewer-component/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/Resources/app.asar/dist/renderer/_nuxt/entry.B-h7QQtu.js",
+   "2026-12-28T19:43:07.053Z log serverStore: Server status update received: {status: running, baseUrl: http://127.0.0.1:52405, urls: Object, healthCheckStatus: Healthy, diagnostic: undefined} @file:///Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-995-computer-viewer-component/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/Resources/app.asar/dist/renderer/_nuxt/entry.B-h7QQtu.js",
+   "2026-12-28T19:43:07.053Z log serverStore: Updating server status with: {status: running, baseUrl: http://127.0.0.1:52405, urls: Object, healthCheckStatus: Healthy, diagnostic: undefined} @file:///Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-995-computer-viewer-component/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/Resources/app.asar/dist/renderer/_nuxt/entry.B-h7QQtu.js",
+   "2026-12-28T19:43:07.054Z log serverStore: Updating server status with: {status: running, baseUrl: http://127.0.0.1:52405, urls: Object, healthCheckStatus: Healthy, diagnostic: undefined} @file:///Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-995-computer-viewer-component/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/Resources/app.asar/dist/renderer/_nuxt/entry.B-h7QQtu.js"
+  ],
+  "dialogs": []
+ }
+}
+=== 2026-12-28T19:43:21Z step-DE.js
+{
+ "ok": true,
+ "value": {
+  "iframeInStudioWindow": {
+   "x": 323,
+   "y": 0,
+   "width": 877,
+   "height": 768
+  },
+  "studioWindow": [
+   1200,
+   768
+  ],
+  "appFrameWindow": {
+   "w": 877,
+   "h": 768
+  },
+  "afterGiveBack": {
+   "state": "View only",
+   "take": "Take over",
+   "streams": [
+    "application page:view"
+   ],
+   "computerBefore": {
+    "f": "desk995",
+    "ok": 1
+   },
+   "computerAfterTypingAndClick": {
+    "f": "desk995",
+    "ok": 1
+   }
+  },
+  "maximized": {
+   "state": "View only",
+   "icon": "Restore / Restore (Esc)",
+   "maximized": true,
+   "focus": "viewer",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 877,
+    "h": 768
+   },
+   "stage": {
+    "x": 1,
+    "y": 45,
+    "w": 875,
+    "h": 722
+   },
+   "canvas": {
+    "x": 1,
+    "y": 160,
+    "w": 875,
+    "h": 492
+   },
+   "fits": true,
+   "scrollY": 0
+  },
+  "afterEscape": {
+   "state": "View only",
+   "icon": "Maximize / Maximize",
+   "maximized": false,
+   "focus": "viewer",
+   "frame": {
+    "x": 352,
+    "y": 16,
+    "w": 509,
+    "h": 331
+   },
+   "stage": {
+    "x": 353,
+    "y": 61,
+    "w": 507,
+    "h": 285
+   },
+   "canvas": {
+    "x": 353,
+    "y": 61,
+    "w": 507,
+    "h": 285
+   },
+   "fits": true,
+   "scrollY": 0
+  },
+  "afterRestore": {
+   "state": "View only",
+   "icon": "Maximize / Maximize",
+   "maximized": false,
+   "focus": "BUTTON",
+   "frame": {
+    "x": 352,
+    "y": 16,
+    "w": 509,
+    "h": 331
+   },
+   "stage": {
+    "x": 353,
+    "y": 61,
+    "w": 507,
+    "h": 285
+   },
+   "canvas": {
+    "x": 353,
+    "y": 61,
+    "w": 507,
+    "h": 285
+   },
+   "fits": true,
+   "scrollY": 0
+  },
+  "streamsAtEnd": [
+   "application page:view"
+  ],
+  "computerEsc": 1
+ }
+}
+=== 2026-12-28T19:43:45Z step-G.js
+{
+ "ok": true,
+ "value": {
+  "maximizedControl": {
+   "state": "You have control",
+   "take": "Give back",
+   "icon": "Restore / Restore",
+   "maximized": true,
+   "focus": "picture",
+   "stage": {
+    "x": 1,
+    "y": 45,
+    "w": 875,
+    "h": 722
+   },
+   "canvas": {
+    "x": 1,
+    "y": 160,
+    "w": 875,
+    "h": 492
+   },
+   "fits": true
+  },
+  "computerBefore": {
+   "f": "desk995",
+   "esc": 1
+  },
+  "computerAfter": {
+   "f": "desk995big",
+   "esc": 2
+  },
+  "afterEscapeInControl": {
+   "state": "You have control",
+   "take": "Give back",
+   "icon": "Restore / Restore",
+   "maximized": true,
+   "focus": "picture",
+   "stage": {
+    "x": 1,
+    "y": 45,
+    "w": 875,
+    "h": 722
+   },
+   "canvas": {
+    "x": 1,
+    "y": 160,
+    "w": 875,
+    "h": 492
+   },
+   "fits": true
+  },
+  "givenBackWhileMaximized": {
+   "state": "View only",
+   "take": "Take over",
+   "icon": "Restore / Restore (Esc)",
+   "maximized": true,
+   "focus": "viewer",
+   "stage": {
+    "x": 1,
+    "y": 45,
+    "w": 875,
+    "h": 722
+   },
+   "canvas": {
+    "x": 1,
+    "y": 160,
+    "w": 875,
+    "h": 492
+   },
+   "fits": true
+  },
+  "afterNextEscape": {
+   "state": "View only",
+   "take": "Take over",
+   "icon": "Maximize / Maximize",
+   "maximized": false,
+   "focus": "viewer",
+   "stage": {
+    "x": 353,
+    "y": 61,
+    "w": 507,
+    "h": 285
+   },
+   "canvas": {
+    "x": 353,
+    "y": 61,
+    "w": 507,
+    "h": 285
+   },
+   "fits": true
+  },
+  "computerEscAfterRestore": 2,
+  "streams": [
+   "application page:view"
+  ]
+ }
+}
+{
+ "ok": true,
+ "value": {
+  "note": "window bounds unavailable: cdpSession.send: Protocol error (Browser.getWindowForTarget): 'Browser.getWindowForTarget' wasn't found",
+  "sizes": [],
+  "streams": [
+   "application page:view"
+  ]
+ }
+}
+=== 2026-12-28T19:44:04Z step-G2.js
+{
+ "ok": true,
+ "value": {
+  "sizes": [
+   {
+    "studio": [
+     1000,
+     700
+    ],
+    "appFrame": {
+     "w": 677,
+     "h": 700
+    },
+    "viewerFrame": {
+     "x": 352,
+     "y": 16,
+     "w": 309,
+     "h": 219
+    },
+    "stage": {
+     "x": 353,
+     "y": 61,
+     "w": 307,
+     "h": 173
+    },
+    "canvas": {
+     "x": 353,
+     "y": 61,
+     "w": 307,
+     "h": 173
+    },
+    "fits": true,
+    "state": "View only",
+    "scrollY": 0
+   },
+   {
+    "studio": [
+     1600,
+     960
+    ],
+    "appFrame": {
+     "w": 1277,
+     "h": 960
+    },
+    "viewerFrame": {
+     "x": 352,
+     "y": 16,
+     "w": 909,
+     "h": 556
+    },
+    "stage": {
+     "x": 353,
+     "y": 61,
+     "w": 907,
+     "h": 510
+    },
+    "canvas": {
+     "x": 353,
+     "y": 61,
+     "w": 907,
+     "h": 510
+    },
+    "fits": true,
+    "state": "View only",
+    "scrollY": 0
+   },
+   {
+    "studio": [
+     900,
+     700
+    ],
+    "appFrame": {
+     "w": 577,
+     "h": 700
+    },
+    "viewerFrame": {
+     "x": 16,
+     "y": 421,
+     "w": 545,
+     "h": 351
+    },
+    "stage": {
+     "x": 17,
+     "y": 466,
+     "w": 543,
+     "h": 305
+    },
+    "canvas": {
+     "x": 17,
+     "y": 466,
+     "w": 543,
+     "h": 305
+    },
+    "fits": true,
+    "state": "View only",
+    "scrollY": 0
+   }
+  ],
+  "restored": {
+   "studio": [
+    1200,
+    768
+   ],
+   "canvas": {
+    "x": 353,
+    "y": 61,
+    "w": 507,
+    "h": 285
+   },
+   "stage": {
+    "x": 353,
+    "y": 61,
+    "w": 507,
+    "h": 285
+   },
+   "fits": true
+  },
+  "streams": [
+   "application page:view"
+  ]
+ }
+}
+=== 2026-12-28T19:44:22Z step-clip.js
+{
+ "ok": true,
+ "value": {
+  "heard": 1,
+  "states": {
+   "read": "denied",
+   "write": "denied",
+   "readAllowedByPolicy": false,
+   "sandboxOrigin": "null"
+  },
+  "iframe": {
+   "sandbox": "allow-scripts allow-forms allow-modals",
+   "allow": "clipboard-write"
+  },
+  "allLinesMentioningClipboard": 0,
+  "warningsAndErrorsFromTheFrame": [],
+  "dialogs": []
+ }
+}
+=== 2026-12-28T19:46:10Z step-H.js
+{
+ "ok": true,
+ "value": {
+  "start": {
+   "viewer": true,
+   "bar": true,
+   "state": "View only",
+   "take": "Take over",
+   "takeEnabled": true,
+   "icon": "Maximize / Maximize",
+   "says": null,
+   "retry": false,
+   "maximized": false,
+   "focus": "viewer",
+   "frame": {
+    "x": 352,
+    "y": 16,
+    "w": 509,
+    "h": 331
+   },
+   "stage": {
+    "x": 353,
+    "y": 61,
+    "w": 507,
+    "h": 285
+   },
+   "canvas": {
+    "x": 353,
+    "y": 61,
+    "w": 507,
+    "h": 285
+   },
+   "canvases": 1,
+   "window": {
+    "w": 877,
+    "h": 768
+   },
+   "scrollY": 0,
+   "green": true,
+   "streams": [
+    "application page:view"
+   ]
+  },
+  "controlOfA": {
+   "state": "You have control",
+   "streams": [
+    "application page:control"
+   ]
+  },
+  "shownB": {
+   "state": "View only",
+   "take": "Take over",
+   "focus": "page",
+   "viewers": 1,
+   "canvases": 1,
+   "inScreenPlace": 1,
+   "green": false,
+   "streams": [
+    "application page:view"
+   ],
+   "showButtons": {
+    "a": true,
+    "b": false
+   }
+  },
+  "quickAThenB": {
+   "state": "View only",
+   "says": null,
+   "viewers": 1,
+   "canvases": 1,
+   "inScreenPlace": 1,
+   "green": false,
+   "streams": [
+    "application page:view"
+   ],
+   "opened": 2
+  },
+  "backToA": {
+   "state": "View only",
+   "viewers": 1,
+   "canvases": 1,
+   "inScreenPlace": 1,
+   "green": true,
+   "streams": [
+    "application page:view"
+   ]
+  },
+  "computer": {
+   "f": "desk995big",
+   "esc": 2,
+   "ok": 1,
+   "presses": 2,
+   "last": [
+    698,
+    208,
+    "f"
+   ],
+   "w": 945,
+   "h": 973,
+   "focused": "f"
+  }
+ }
+}
+=== 2026-12-28T19:46:39Z step-I.js
+{
+ "ok": true,
+ "value": {
+  "watchingB": {
+   "state": "View only",
+   "streams": [
+    "application page:view"
+   ]
+  },
+  "removedInView": {
+   "says": "This computer was removed",
+   "retry": false,
+   "bar": false,
+   "maximized": false,
+   "canvases": 0,
+   "focus": "page",
+   "viewerFrame": {
+    "x": 352,
+    "y": 16,
+    "w": 509,
+    "h": 287
+   },
+   "listed": [
+    "cmp_9246e1955d"
+   ],
+   "events": [
+    "removed (removed_by_application) · cmp_d2d90d8c6e",
+    "ready · cmp_d2d90d8c6e",
+    "ready · cmp_9246e1955d"
+   ],
+   "streams": []
+  },
+  "removedInViewLater": {
+   "says": "This computer was removed",
+   "retry": false,
+   "bar": false,
+   "maximized": false,
+   "canvases": 0,
+   "focus": "page",
+   "viewerFrame": {
+    "x": 352,
+    "y": 16,
+    "w": 509,
+    "h": 287
+   },
+   "listed": [
+    "cmp_9246e1955d"
+   ],
+   "events": [
+    "removed (removed_by_application) · cmp_d2d90d8c6e",
+    "ready · cmp_d2d90d8c6e",
+    "ready · cmp_9246e1955d"
+   ],
+   "streams": []
+  },
+  "controllingA": {
+   "state": "You have control",
+   "maximized": true,
+   "focus": "picture",
+   "streams": [
+    "application page:control"
+   ]
+  },
+  "removedInControl": {
+   "says": null,
+   "retry": false,
+   "bar": true,
+   "maximized": true,
+   "canvases": 1,
+   "focus": "picture",
+   "viewerFrame": {
+    "x": 0,
+    "y": 0,
+    "w": 877,
+    "h": 768
+   },
+   "listed": [
+    "cmp_9246e1955d"
+   ],
+   "events": [
+    "removed (removed_by_application) · cmp_d2d90d8c6e",
+    "ready · cmp_d2d90d8c6e",
+    "ready · cmp_9246e1955d"
+   ],
+   "streams": [
+    "application page:control"
+   ]
+  },
+  "destroyTool": {
+   "sent": 200,
+   "ok": false,
+   "result": {
+    "error": {
+     "code": "COMPUTER_NOT_YOURS",
+     "message": "Computer cmp_9246e1955d was created by another run."
+    }
+   },
+   "error": {
+    "code": "COMPUTER_NOT_YOURS",
+    "message": "Computer cmp_9246e1955d was created by another run."
+   }
+  },
+  "removedInControlLater": {
+   "says": null,
+   "retry": false,
+   "bar": true,
+   "maximized": true,
+   "canvases": 1,
+   "focus": "picture",
+   "viewerFrame": {
+    "x": 0,
+    "y": 0,
+    "w": 877,
+    "h": 768
+   },
+   "listed": [
+    "cmp_9246e1955d"
+   ],
+   "events": [
+    "removed (removed_by_application) · cmp_d2d90d8c6e",
+    "ready · cmp_d2d90d8c6e",
+    "ready · cmp_9246e1955d"
+   ],
+   "streams": [
+    "application page:control"
+   ]
+  },
+  "escapeAfter": {
+   "studioStays": true,
+   "frameStillThere": true,
+   "says": null
+  },
+  "computers": [
+   "cmp_9246e1955d:ready"
+  ],
+  "dialogs": [],
+  "errors": []
+ }
+}
+=== 2026-12-28T19:47:54Z step-I2.js
+{
+ "ok": true,
+ "value": {
+  "restored": {
+   "state": "View only",
+   "maximized": false,
+   "streams": [
+    "application page:view"
+   ]
+  },
+  "controlling": {
+   "state": "You have control",
+   "maximized": true,
+   "focus": "picture",
+   "viewers": 1,
+   "streams": [
+    "application page:control"
+   ]
+  },
+  "removedInControl": {
+   "says": "This computer was removed",
+   "retry": false,
+   "bar": false,
+   "maximized": false,
+   "canvases": 0,
+   "focus": "page",
+   "viewerFrame": {
+    "x": 352,
+    "y": 16,
+    "w": 509,
+    "h": 287
+   },
+   "listed": [
+    "cmp_9246e1955d"
+   ],
+   "events": [
+    "removed (destroyed_by_agent) · cmp_84497c71b0",
+    "ready · cmp_84497c71b0"
+   ],
+   "streams": []
+  },
+  "destroyTool": {
+   "sent": 200,
+   "ok": true,
+   "error": null
+  },
+  "removedInControlLater": {
+   "says": "This computer was removed",
+   "retry": false,
+   "bar": false,
+   "maximized": false,
+   "canvases": 0,
+   "focus": "page",
+   "viewerFrame": {
+    "x": 352,
+    "y": 16,
+    "w": 509,
+    "h": 287
+   },
+   "listed": [
+    "cmp_9246e1955d"
+   ],
+   "events": [
+    "removed (destroyed_by_agent) · cmp_84497c71b0",
+    "ready · cmp_84497c71b0"
+   ],
+   "streams": []
+  },
+  "escapeAfter": {
+   "studioStays": true,
+   "frameStillThere": true,
+   "says": "This computer was removed"
+  },
+  "computers": [
+   "cmp_9246e1955d:ready"
+  ],
+  "dialogs": [],
+  "errors": []
+ }
+}
+=== 2026-12-28T19:48:26Z step-J.js
+{
+ "ok": true,
+ "value": {
+  "held": [
+   null,
+   null,
+   null,
+   null
+  ],
+  "openBefore": [],
+  "fifth": {
+   "says": "Too many screens are open. Close one first.",
+   "retry": true,
+   "bar": false,
+   "canvases": 0,
+   "maximized": false,
+   "viewers": 1,
+   "streams": []
+  },
+  "tryAgainWhileStillFull": {
+   "says": "Too many screens are open. Close one first.",
+   "retry": true,
+   "bar": false,
+   "canvases": 0,
+   "maximized": false,
+   "viewers": 1,
+   "streams": []
+  },
+  "othersStillOpen": [
+   null,
+   null,
+   null,
+   null
+  ],
+  "released": [
+   null,
+   null,
+   null
+  ],
+  "afterFreeingOne": {
+   "says": null,
+   "retry": false,
+   "bar": true,
+   "canvases": 1,
+   "maximized": false,
+   "viewers": 1,
+   "streams": [
+    "application page:view"
+   ],
+   "state": "View only",
+   "take": "Take over",
+   "green": true,
+   "stage": {
+    "x": 353,
+    "y": 61,
+    "w": 507,
+    "h": 285
+   },
+   "canvas": {
+    "x": 353,
+    "y": 61,
+    "w": 507,
+    "h": 285
+   }
+  },
+  "takeOverAfterRetry": {
+   "state": "You have control",
+   "focus": "picture"
+  },
+  "giveBack": {
+   "state": "View only"
+  },
+  "end": [
+   "application page:view"
+  ],
+  "log": [
+   "application page:control closed after 3335ms",
+   "application page:view closed after 5ms",
+   "application page:view closed after 3ms",
+   "application page:view closed after 2455ms",
+   "application page:control closed after 1540ms",
+   "application page:view open"
+  ],
+  "dialogs": [],
+  "errors": [
+   "2026-12-28T19:48:29.980Z error Failed when connecting: Connection closed (code: 4429, reason: COMPUTER_DESKTOP_TOO_MANY_VIEWERS) @http://127.0.0.1:52612/rest/application-pages/bundle-app__…/<key>/assets/ui/app.js",
+   "2026-12-28T19:48:30.366Z error Failed when connecting: Connection closed (code: 4429, reason: COMPUTER_DESKTOP_TOO_MANY_VIEWERS) @http://127.0.0.1:52612/rest/application-pages/bundle-app__…/<key>/assets/ui/app.js"
+  ]
+ }
+}

@@ -1,9 +1,9 @@
 import type { ApplicationComputerScreenMode } from "@autobyteus/application-sdk-contracts";
-import type { ApplicationComputerViewer } from "./application-computer-viewer.js";
-import type { ComputerScreen, ComputerScreenEndReason } from "./computer-screen-session.js";
+import type { HostComputerViewer } from "./host-computer-viewer.js";
+import type { ComputerScreenEndReason, ComputerScreenForViewer, InlineComputerScreen } from "./computer-screen-session.js";
 
 type Shown =
-  | { kind: "inline"; screen: ComputerScreen; removeTapLayer: () => void }
+  | { kind: "inline"; screen: InlineComputerScreen; removeTapLayer: () => void }
   /** The host's viewer shows the computer; `closeView` asks it to close. */
   | { kind: "hosted"; closeView: () => void }
   /** The page is hidden: nothing shows the computer until it is visible again. */
@@ -21,17 +21,18 @@ export const createHostedComputerScreen = (input: {
   computerId: string;
   mode: ApplicationComputerScreenMode;
   /** Read at each opening and each `setMode`: the host says it has a viewer only after the page asked. */
-  viewer: Pick<ApplicationComputerViewer, "available" | "open">;
+  viewer: Pick<HostComputerViewer, "available" | "open">;
   /** The picture in the page, in one mode. */
-  openInline: (mode: ApplicationComputerScreenMode) => ComputerScreen;
+  openInline: (mode: ApplicationComputerScreenMode) => InlineComputerScreen;
   /** Lays a layer over the picture that reports a tap; returns how to take it away. */
   showTapLayer: (onTap: () => void) => () => void;
   pageVisibility: { isHidden: () => boolean; onChange: (listener: () => void) => () => void };
   /** The screen is over: what was put into the page for it goes. */
   release: () => void;
-}): ComputerScreen => {
+}): ComputerScreenForViewer => {
   const endListeners = new Set<(reason: ComputerScreenEndReason) => void>();
   const modeListeners = new Set<(mode: ApplicationComputerScreenMode) => void>();
+  const pictureListeners = new Set<(arrived: boolean) => void>();
   /** The mode the page knows of. */
   let mode = input.mode;
   let shown: Shown = { kind: "away" };
@@ -41,6 +42,10 @@ export const createHostedComputerScreen = (input: {
     if (next === mode) return;
     mode = next;
     for (const listener of [...modeListeners]) listener(next);
+  };
+
+  const tellPicture = (arrived: boolean): void => {
+    for (const listener of [...pictureListeners]) listener(arrived);
   };
 
   const leaveInline = (): void => {
@@ -53,6 +58,7 @@ export const createHostedComputerScreen = (input: {
     shown = { kind: "ended" };
     stopWatchingPage();
     modeListeners.clear();
+    pictureListeners.clear();
     input.release();
   };
 
@@ -62,6 +68,9 @@ export const createHostedComputerScreen = (input: {
   const showInline = (inlineMode: ApplicationComputerScreenMode): void => {
     const screen = input.openInline(inlineMode);
     shown = { kind: "inline", screen, removeTapLayer: tapLayerFor(inlineMode) };
+    // A new picture in the page has not arrived yet; from here on it says so itself.
+    tellPicture(false);
+    screen.onPicture(tellPicture);
     screen.onEnded((reason) => {
       if (shown.kind !== "inline" || shown.screen !== screen) return;
       shown.removeTapLayer();
@@ -133,6 +142,18 @@ export const createHostedComputerScreen = (input: {
     onModeChanged: (listener) => {
       modeListeners.add(listener);
       return () => { modeListeners.delete(listener); };
+    },
+    onPicture: (listener) => {
+      pictureListeners.add(listener);
+      return () => { pictureListeners.delete(listener); };
+    },
+    focus: () => {
+      if (shown.kind === "inline") shown.screen.focus();
+    },
+    openHostViewer: () => {
+      if (shown.kind !== "inline" || !input.viewer.available()) return false;
+      showHosted("view");
+      return true;
     },
   };
 };

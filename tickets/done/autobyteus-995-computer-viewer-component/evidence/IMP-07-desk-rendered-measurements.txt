@@ -1,0 +1,26 @@
+Check: IMP-07
+Command: a one-off harness: Computer Desk's page and styles bundled with the SDK source, a stand-in host and computer, headless Chromium
+Commit: ee8048cb1a16151f86fe37de3d38fd9d5fc57ca4
+Environment: macOS 26.7.5 (arm64), Node 22.23.1, pnpm 10.28.2
+Date: 2026-12-28
+Viewports: wide 1280x800, narrow 700x700, phone 390x780. Boxes are [x, y, width, height] in CSS pixels.
+
+wide empty: viewer None, its holder [352, 16, 912, 768], canvas None, page scroll 1280x800, text: Choose a ready computer to see its screen.
+wide view: viewer [352, 16, 912, 558], its holder [352, 16, 912, 768], canvas [353, 61, 910, 512], page scroll 1280x800, text: View only | Take over
+wide control: viewer [352, 16, 912, 558], its holder [352, 16, 912, 768], canvas [353, 61, 910, 512], page scroll 1280x800, text: You have control | Give back
+wide maximized: viewer [352, 16, 912, 558], its holder [352, 16, 912, 768], canvas [1, 63, 1278, 719], page scroll 1280x800, text: You have control | Give back
+wide removed: viewer [352, 16, 912, 514], its holder [352, 16, 912, 768], canvas None, page scroll 1280x800, text: This computer was removed
+wide streams open: []
+narrow empty: viewer None, its holder [352, 16, 332, 668], canvas None, page scroll 700x700, text: Choose a ready computer to see its screen.
+narrow view: viewer [352, 16, 332, 232], its holder [352, 16, 332, 668], canvas [353, 61, 330, 186], page scroll 700x700, text: View only | Take over
+narrow control: viewer [352, 16, 332, 232], its holder [352, 16, 332, 668], canvas [353, 61, 330, 186], page scroll 700x700, text: You have control | Give back
+narrow maximized: viewer [352, 16, 332, 232], its holder [352, 16, 332, 668], canvas [1, 176, 698, 393], page scroll 700x700, text: You have control | Give back
+narrow removed: viewer [352, 16, 332, 188], its holder [352, 16, 332, 668], canvas None, page scroll 700x700, text: This computer was removed
+narrow streams open: []
+phone empty: viewer None, its holder [16, 423, 358, 15], canvas None, page scroll 390x780, text: Choose a ready computer to see its screen.
+phone view: viewer [16, 423, 358, 254], its holder [16, 423, 358, 254], canvas [17, 476, 356, 200], page scroll 390x780, text: View only | Take over
+phone control: viewer [16, 423, 358, 254], its holder [16, 423, 358, 254], canvas [17, 476, 356, 200], page scroll 390x780, text: You have control | Give back
+phone maximized: viewer [16, 423, 358, 254], its holder [16, 423, 358, 254], canvas [1, 307, 388, 218], page scroll 390x780, text: You have control | Give back
+phone removed: viewer [16, 423, 358, 202], its holder [16, 423, 358, 202], canvas None, page scroll 390x780, text: This computer was removed
+phone streams open: []
+browser errors: []

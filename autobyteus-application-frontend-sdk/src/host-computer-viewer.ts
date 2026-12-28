@@ -12,7 +12,7 @@ import {
  * The page's line to its host's viewer of a computer's screen (autobyteus-986): AutoByteus's desktop viewer on a phone,
  * with zoom and a keyboard. Only a host that has one says it is available; the others never answer.
  */
-export type ApplicationComputerViewer = {
+export type HostComputerViewer = {
   available: () => boolean;
   /** Asks for the viewer; `onClosed` is called once, when that view is over. Returns how to close it. */
   open: (computerId: string, mode: ApplicationComputerScreenMode, onClosed: () => void) => () => void;
@@ -21,17 +21,17 @@ export type ApplicationComputerViewer = {
 
 type ViewerMessageListener = (event: { data: unknown; origin: string; source: unknown }) => void;
 
-export type ApplicationComputerViewerWindow = {
+export type HostComputerViewerWindow = {
   parent: unknown;
   addEventListener: (type: "message", listener: ViewerMessageListener) => void;
   removeEventListener: (type: "message", listener: ViewerMessageListener) => void;
 };
 
 /** Inside AutoByteus (studio-iframe mode, after bootstrap). Only the parent window's updates for this launch count. */
-export const createStudioIframeComputerViewer = (
-  viewerWindow: ApplicationComputerViewerWindow,
+export const createStudioIframeHostComputerViewer = (
+  viewerWindow: HostComputerViewerWindow,
   launchHints: ApplicationIframeLaunchHints,
-): ApplicationComputerViewer => {
+): HostComputerViewer => {
   const targetOrigin = resolveApplicationHostTargetOrigin(launchHints.hostOrigin);
   /** The open views' `onClosed`, by `viewId`. */
   const views = new Map<string, () => void>();
@@ -81,14 +81,14 @@ export const createStudioIframeComputerViewer = (
 };
 
 /**
- * Each client's viewer line, for the `computer-screen` entry only (the client's public shape does not change): kept
- * here, beside the client, so `showComputerScreen` finds it from the client the app passes on.
+ * Each client's viewer line, for the SDK's screen code only (the client's public shape does not change): kept here,
+ * beside the client, so `openComputerScreen` finds it from the client the app passes on.
  */
-const computerViewers = new WeakMap<object, ApplicationComputerViewer>();
+const hostComputerViewers = new WeakMap<object, HostComputerViewer>();
 
-export const offerComputerViewer = (client: object, viewer: ApplicationComputerViewer): void => {
-  computerViewers.set(client, viewer);
+export const offerHostComputerViewer = (client: object, viewer: HostComputerViewer): void => {
+  hostComputerViewers.set(client, viewer);
 };
 
 /** A client's viewer line; `null` when it has none (a standalone page, or a client not from startup). */
-export const computerViewerOf = (client: object): ApplicationComputerViewer | null => computerViewers.get(client) ?? null;
+export const hostComputerViewerOf = (client: object): HostComputerViewer | null => hostComputerViewers.get(client) ?? null;

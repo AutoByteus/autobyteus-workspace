@@ -168,8 +168,8 @@ request; an older host, the desktop and a standalone host never answer it, and t
   `applicationId` and `iframeLaunchId`, and logs the kind and those IDs only. `ApplicationSurface.vue` passes it up only
   for the current bootstrapped page, to the phone's `composables/mobile/useMobileApplicationComputer.ts`, which opens
   the viewer only for the application on screen, with nothing over it, one at a time.
-- The SDK sends these for `showComputerScreen`; what application authors need to know is written once, in
-  [Computers](../../docs/custom-application-development.md#computers).
+- The SDK sends these for `showComputerScreen` and its computer viewer (`mountComputerViewer`); what application authors
+  need to know is written once, in [Computers](../../docs/custom-application-development.md#computers).
 
 The payload intentionally does **not** contain a platform-owned execution id, app session id, or prelaunched runtime summary. `iframeLaunchId` is not a durable app instance, run, or business identity.
 

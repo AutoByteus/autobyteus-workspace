@@ -13,7 +13,8 @@
     "paths": {
       "@autobyteus/application-frontend-sdk": ["../autobyteus-application-frontend-sdk/src/index.ts"],
       "@autobyteus/application-frontend-sdk/computer-screen": ["../autobyteus-application-frontend-sdk/src/computer-screen.ts"],
-      "@autobyteus/application-frontend-sdk/agent-chat": ["../autobyteus-application-frontend-sdk/src/agent-chat/index.ts"]
+      "@autobyteus/application-frontend-sdk/agent-chat": ["../autobyteus-application-frontend-sdk/src/agent-chat/index.ts"],
+      "@autobyteus/application-frontend-sdk/computer-viewer": ["../autobyteus-application-frontend-sdk/src/computer-viewer/index.ts"]
     }
   },
   "include": ["src", "tests"],

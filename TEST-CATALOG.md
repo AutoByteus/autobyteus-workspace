@@ -841,9 +841,9 @@ groups listed, because tests there build, assert or read the changed thing:
   - `autobyteus-web/tests/e2e/app-config/`
 
 ### `app-pages`: Applications: pages and windows
-- Proves: Application pages, the Applications page, full mode, links, running applications, the desktop application window, and how the application SDK's ready-made chat looks and dictates in a page.
+- Proves: Application pages, the Applications page, full mode, links, running applications, the desktop application window, and how the application SDK's ready-made parts behave in a page: the chat's looks and dictation, the computer viewer's controls, keys and Maximize.
 - Needed when: Changes to how applications appear to the user.
-- Code: autobyteus-web/{components,services,composables,utils,stores}/ named application, applications, links, runningapplications; `autobyteus-application-frontend-sdk/src/agent-chat/`
+- Code: autobyteus-web/{components,services,composables,utils,stores}/ named application, applications, links, runningapplications; `autobyteus-application-frontend-sdk/src/agent-chat/`, `…/src/computer-viewer/`
 - Folders:
   - `autobyteus-server-ts/tests/e2e/applications/app-pages/`
   - `autobyteus-server-ts/tests/e2e/runtime/app-pages/`

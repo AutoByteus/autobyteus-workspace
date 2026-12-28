@@ -1,0 +1,27 @@
+const info = JSON.parse(fs.readFileSync('/private/tmp/a995-api/stack/stack-info.json', 'utf8'));
+const ctl = async (route) => (await fetch(`http://127.0.0.1:${info.controlPort}${route}`)).json();
+const streams = async () => (await ctl('/streams')).filter((s) => s.closedAt === null).map((s) => `${s.who}:${s.mode}`);
+const page = h.page();
+const frame = h.frame();
+const EV = '/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-995-computer-viewer-component/tickets/in-progress/autobyteus-995-computer-viewer-component/evidence';
+const shot = (name) => page.screenshot({ path: `${EV}/${name}.png`, scale: 'css' });
+const picture = async () => { for (let i = 0; i < 80; i++) { const ok = await frame.evaluate(() => { const c = document.querySelector('section.acv canvas'); return !!c && c.width > 300; }); if (ok) return true; await h.sleep(250); } return false; };
+/** Where a colour is on the computer's screen, read from the picture; then as a point of the window to click. */
+const locate = (rgb) => frame.locator('section.acv canvas').evaluate((el, [r, g, b]) => { const { width, height } = el; const data = el.getContext('2d').getImageData(0, 0, width, height).data; let n = 0, x = 0, y = 0; for (let i = 0; i < data.length; i += 4) if (Math.abs(data[i] - r) < 30 && Math.abs(data[i + 1] - g) < 30 && Math.abs(data[i + 2] - b) < 30) { n++; x += (i / 4) % width; y += Math.floor(i / 4 / width); } return n > 300 ? { x: x / n, y: y / n, width, height } : null; }, rgb);
+const clickOn = async (rgb) => { const at = await locate(rgb); const box = await frame.locator('section.acv canvas').boundingBox(); const p = { x: box.x + at.x * box.width / at.width, y: box.y + at.y * box.height / at.height }; await page.mouse.click(p.x, p.y); return { screen: [Math.round(at.x), Math.round(at.y)], remote: [at.width, at.height] }; };
+const GREEN = [0, 255, 0], MAGENTA = [255, 0, 255];
+const fits = (l) => l.canvas.w <= l.stage.w + 1 && l.canvas.h <= l.stage.h + 1 && (l.stage.w - l.canvas.w < 2 || l.stage.h - l.canvas.h < 2);
+const session = await page.context().newCDPSession(page);
+const sizes = [];
+for (const [width, height] of [[1000, 700], [1600, 960], [900, 700]]) {
+  await session.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 0, mobile: false });
+  await h.sleep(2500);
+  const l = await h.look();
+  sizes.push({ studio: [width, height], appFrame: l.window, viewerFrame: l.frame, stage: l.stage, canvas: l.canvas, fits: fits(l), state: l.state, scrollY: l.scrollY });
+  if (width === 1600) await shot('API-10-desktop-5-wider-window');
+  if (width === 900) await shot('API-10-desktop-6-narrow-app-page');
+}
+await session.send('Emulation.clearDeviceMetricsOverride');
+await h.sleep(2000);
+const back = await h.look();
+return { sizes, restored: { studio: await page.evaluate(() => [innerWidth, innerHeight]), canvas: back.canvas, stage: back.stage, fits: fits(back) }, streams: await streams() };

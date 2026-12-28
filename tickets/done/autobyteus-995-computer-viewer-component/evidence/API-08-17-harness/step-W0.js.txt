@@ -1,0 +1,4 @@
+const page = h.pages()[0]; h.page();
+await page.goto('http://127.0.0.1:47996/applications', { waitUntil: 'load', timeout: 300000 });
+await h.sleep(20000);
+return { url: page.url(), text: (await page.locator('body').innerText()).slice(0, 600), errors: h.consoleLines.filter((l) => / error |pageerror/.test(l)).slice(-5).map((l) => l.slice(0, 200)) };

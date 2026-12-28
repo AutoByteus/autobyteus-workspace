@@ -8,7 +8,7 @@ import {
   StandaloneSameOriginBootstrapProvider,
 } from '../dist/application-startup/standalone-same-origin-bootstrap-provider.js';
 import { voiceInputOf } from '../dist/application-voice-input.js';
-import { computerViewerOf } from '../dist/application-computer-viewer.js';
+import { hostComputerViewerOf } from '../dist/host-computer-viewer.js';
 
 const APPLICATION_ID = 'bundle-app__pkg__sample-app';
 
@@ -44,7 +44,7 @@ test('startup coordinator acquires one runtime bootstrap and hands off once', as
       value.rootElement.innerHTML = '<main>mounted</main>';
     },
   }, {
-    provider: { acquire: async () => structuredClone(runtimeBootstrap), createExternalLinks: noLinks, createVoiceInput: noVoice, createComputerViewer: noViewer },
+    provider: { acquire: async () => structuredClone(runtimeBootstrap), createExternalLinks: noLinks, createVoiceInput: noVoice, createHostComputerViewer: noViewer },
     render: ({ state }) => states.push(state),
   });
   await flush();
@@ -70,7 +70,7 @@ test('startup coordinator hands the provider\'s openExternalLink to the app and 
       acquire: async () => structuredClone(runtimeBootstrap),
       createExternalLinks: () => ({ openExternalLink: (url) => opened.push(url), dispose: () => { disposedLinks += 1; } }),
       createVoiceInput: noVoice,
-      createComputerViewer: noViewer,
+      createHostComputerViewer: noViewer,
     },
     render: () => undefined,
   });
@@ -89,7 +89,7 @@ test('startup puts the provider\'s voice service beside the client before onBoot
     rootElement: { innerHTML: '' },
     onBootstrapped: ({ applicationClient }) => { found = voiceInputOf(applicationClient); },
   }, {
-    provider: { acquire: async () => structuredClone(runtimeBootstrap), createExternalLinks: noLinks, createVoiceInput: () => voiceInput, createComputerViewer: noViewer },
+    provider: { acquire: async () => structuredClone(runtimeBootstrap), createExternalLinks: noLinks, createVoiceInput: () => voiceInput, createHostComputerViewer: noViewer },
     render: () => undefined,
   });
   await flush();
@@ -105,9 +105,9 @@ test('startup puts the provider\'s viewer line beside the client before onBootst
   let found;
   const handle = startApplicationWithDependencies({
     rootElement: { innerHTML: '' },
-    onBootstrapped: ({ applicationClient }) => { found = computerViewerOf(applicationClient); },
+    onBootstrapped: ({ applicationClient }) => { found = hostComputerViewerOf(applicationClient); },
   }, {
-    provider: { acquire: async () => structuredClone(runtimeBootstrap), createExternalLinks: noLinks, createVoiceInput: noVoice, createComputerViewer: () => viewer },
+    provider: { acquire: async () => structuredClone(runtimeBootstrap), createExternalLinks: noLinks, createVoiceInput: noVoice, createHostComputerViewer: () => viewer },
     render: () => undefined,
   });
   await flush();
@@ -115,7 +115,7 @@ test('startup puts the provider\'s viewer line beside the client before onBootst
   handle.dispose();
   handle.dispose();
   assert.equal(disposed, 1);
-  assert.equal(new StandaloneSameOriginBootstrapProvider({}).createComputerViewer(), null);
+  assert.equal(new StandaloneSameOriginBootstrapProvider({}).createHostComputerViewer(), null);
 });
 
 test('a standalone page has no voice service (autobyteus-39 app chat voice)', async () => {
@@ -125,7 +125,7 @@ test('a standalone page has no voice service (autobyteus-39 app chat voice)', as
     rootElement: { innerHTML: '' },
     onBootstrapped: ({ applicationClient }) => { found = voiceInputOf(applicationClient); },
   }, {
-    provider: { acquire: async () => structuredClone(runtimeBootstrap), createExternalLinks: noLinks, createVoiceInput: noVoice, createComputerViewer: noViewer },
+    provider: { acquire: async () => structuredClone(runtimeBootstrap), createExternalLinks: noLinks, createVoiceInput: noVoice, createHostComputerViewer: noViewer },
     render: () => undefined,
   });
   await flush();
@@ -140,7 +140,7 @@ test('startup coordinator contains business mount failures', async () => {
       throw new Error('Mount failed');
     },
   }, {
-    provider: { acquire: async () => structuredClone(runtimeBootstrap), createExternalLinks: noLinks, createVoiceInput: noVoice, createComputerViewer: noViewer },
+    provider: { acquire: async () => structuredClone(runtimeBootstrap), createExternalLinks: noLinks, createVoiceInput: noVoice, createHostComputerViewer: noViewer },
     render: (input) => rendered.push(input),
   });
   await flush();
@@ -161,7 +161,7 @@ test('startup disposal aborts provider work and is idempotent', async () => {
       },
       createExternalLinks: noLinks,
       createVoiceInput: noVoice,
-      createComputerViewer: noViewer,
+      createHostComputerViewer: noViewer,
     },
     render: () => undefined,
   });

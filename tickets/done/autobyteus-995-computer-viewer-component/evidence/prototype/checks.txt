@@ -1,0 +1,26 @@
+Throwaway prototype, 2026-12-28: the frontend SDK's source plus computer-viewer.ts.txt and sdk-additions.patch,
+bundled with esbuild and run by Playwright in headless Chromium and headless WebKit. The computer is a stand-in:
+a web page served over the same remote-screen protocol. The phone's host viewer is a stand-in that records what it is asked.
+
+Layouts: Computer Desk (viewer beside a list), and a full page with the application's own "Done" button.
+25 checks passed in each engine:
+  Take over: the page does not jump; "You have control"; focus on the picture; typed text arrives; Escape goes to the computer and not to the application
+  Give back: by the viewer's button; by the application's Done; one stream open at a time
+  Maximize: Escape restores and the application is not told; the next Escape is the application's
+  Ended: removed (no Try again); too many screens (Try again reconnects)
+  Removed by the application: no stream left
+  Phone: Take over opens the host viewer in control, with no stream of the page's own; after the host gives back, the button says "Take over"; Maximize opens the host viewer in view
+10 more checks passed in each engine, in an awkward layout (the viewer low in a scrolled page, inside a clipped element
+with a CSS transform, under a fixed header with z-index 9999):
+  Maximize fills the page and lies over the header; a press beside the picture and then Escape restores it, and the application is not told; the page's scroll position is kept
+  In control: Maximize, a press on the bar and a press beside the picture leave typing and Escape with the computer; Restore works; one stream throughout; an end while maximized brings the viewer back
+  In a frame with AutoByteus's sandbox (allow-scripts allow-forms allow-modals): Maximize fills the application's page
+Also in Chromium: 1900x900 with the viewer's element as high as the window: the whole viewer is visible, no page scroll.
+Also in Chromium: bundled into one file with the devkit's esbuild options (no code splitting): the first 25 checks pass; 489 KB.
+Not checked: a real computer, a real phone, Firefox.
+
+After architecture review round 1 (ARCH-REV-001), 14 more checks passed in each engine, and the 35 above again:
+  Maximize and Take over in either order, then Give back by the button or by giveBack(), then Escape at once: the viewer is restored and the application is not told; the next Escape is the application's (6)
+  An end in control, then Try again: "View only", and Take over works again (2); the colour around the picture is the viewer's (1)
+  Phone: giveBack() while the user only watches in the host's viewer leaves it open; closed by the user, the picture is back; giveBack() in control ends it (3)
+  In a modal <dialog>: Escape restores the maximized viewer and leaves the dialog open; the next Escape closes the dialog (2)
