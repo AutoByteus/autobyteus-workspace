@@ -1,18 +1,21 @@
 <template>
-  <!-- The phone's Computers view (autobyteus-407, titled so by autobyteus-739): the paired node's node desktop, View only and fitted by default;
-       zoom, pan and Fit ↔ Fill in View only; Control by a deliberate switch, with a keyboard bridge; full screen
+  <!-- The phone's desktop viewer (autobyteus-407): one desktop, the node's own (the Computers view, titled so by
+       autobyteus-739) or a computer of an open application (autobyteus-986, titled with its name). View only and fitted
+       by default; pinch to zoom in both modes; in View only also pan and Fit ↔ Fill; Control by a deliberate switch (or
+       asked for by the application), with a keyboard bridge and the picture kept above the keyboard; full screen
        (in the Android app also landscape without Android's bars, in a browser its own full screen; autobyteus-432). -->
   <section
     class="fixed inset-0 z-20 flex h-[100dvh] flex-col bg-white text-slate-900"
+    :style="coveredStyle"
     data-testid="mobile-desktop-viewer"
     :data-mode="mode"
     :data-full-screen="fullScreen ? 'true' : 'false'"
   >
     <template v-if="!fullScreen">
-      <MobileScreenBar :title="t('mobile.desktopViewer.title')" @back="$emit('back')">
+      <MobileScreenBar :title="title" @back="$emit('back')">
         <template #actions>
           <button
-            v-if="mode === 'view' && scale > 1"
+            v-if="scale > 1"
             type="button"
             :class="barButtonClass"
             data-testid="mobile-desktop-viewer-fit"
@@ -77,11 +80,12 @@
       </div>
     </template>
 
-    <div class="relative min-h-0 flex-1 overflow-hidden bg-[#1e1e1e]" data-testid="mobile-desktop-viewer-stage">
-      <div class="absolute inset-0 origin-top-left" :style="{ transform: mode === 'view' ? transform : 'none' }" data-testid="mobile-desktop-viewer-picture">
+    <div ref="stage" class="relative min-h-0 flex-1 touch-none select-none overflow-hidden bg-[#1e1e1e]" data-testid="mobile-desktop-viewer-stage">
+      <!-- The picture's own box (not a transform): noVNC fits the desktop into it, so a touch lands where it is seen. -->
+      <div class="absolute" :style="pictureBox" data-testid="mobile-desktop-viewer-picture">
         <div ref="screen" class="desktop-viewer-display absolute inset-0" />
       </div>
-      <!-- View only: gestures transform the picture and never reach the desktop. -->
+      <!-- View only: gestures move the picture and never reach the desktop. -->
       <div
         v-if="mode === 'view'"
         ref="gestureLayer"
@@ -149,37 +153,62 @@ import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import { Icon } from '@iconify/vue';
 import MobileScreenBar from '~/components/mobile/common/MobileScreenBar.vue';
 import MobileDesktopViewerClipboard from '~/components/mobile/views/MobileDesktopViewerClipboard.vue';
+import { useControlTouchGestures } from '~/composables/mobile/useControlTouchGestures';
 import { useDesktopFullScreenDisplay } from '~/composables/mobile/useDesktopFullScreenDisplay';
+import { useKeyboardHeight } from '~/composables/mobile/useKeyboardHeight';
 import { usePictureZoom } from '~/composables/usePictureZoom';
 import { useMobileNavigation } from '~/composables/mobile/useMobileNavigation';
 import { useLocalization } from '~/composables/useLocalization';
 import { useDesktopConnection } from '~/composables/useDesktopConnection';
 import { useVncSession } from '~/composables/useVncSession';
-import { NODE_DESKTOP_TARGET } from '~/utils/desktopStreamClient';
+import type { DesktopMode, DesktopTarget } from '~/utils/desktopStreamClient';
 
+const props = defineProps<{
+  /** Which desktop. Read once: another desktop is another viewer. */
+  target: DesktopTarget;
+  title: string;
+  /** The mode of the first stream (an application that asked to take over); View only without it. */
+  firstMode?: DesktopMode;
+}>();
 defineEmits<{ (event: 'back'): void }>();
 
 const { t } = useLocalization();
 const navigation = useMobileNavigation();
-const session = useVncSession(NODE_DESKTOP_TARGET);
+const session = useVncSession(props.target);
 const { isConnected, isConnecting, mode, streamEnd, typeText, pressKey, remoteClipboardText } = session;
 
+const stage = ref<HTMLElement | null>(null);
 const screen = ref<HTMLElement | null>(null);
 const gestureLayer = ref<HTMLElement | null>(null);
 const keyboardInput = ref<HTMLTextAreaElement | null>(null);
-const { offer, openViewOnly, switchMode } = useDesktopConnection(session, screen);
+const { offer, openViewOnly, switchMode } = useDesktopConnection(session, screen, { firstMode: props.firstMode });
 
 const fullScreen = computed(() => navigation.desktopFullScreen.value);
 const leaveFullScreen = () => { void navigation.back(); };
-const { scale, transform, reset: resetZoom } = usePictureZoom(gestureLayer, {
+const keyboard = useKeyboardHeight(keyboardInput);
+const zoom = usePictureZoom(gestureLayer, {
   // View only, full screen: one tap anywhere shows the controls again.
   onSingleTap: () => { if (fullScreen.value) leaveFullScreen(); },
   picture: () => screen.value?.querySelector('canvas') ?? null,
+  area: { stage, keyboardHeight: () => keyboard.height.value, lastTouched: () => gestures.lastTouched() },
 });
+const { scale, box: pictureBox, reset: resetZoom } = zoom;
+// Control: one finger is the computer's, two are the picture's.
+const gestures = useControlTouchGestures(stage, {
+  active: () => mode.value === 'control',
+  picture: screen,
+  zoom: () => zoom,
+  input: session,
+});
+// iPhone: the keyboard lies over the page; the viewer takes the part still seen.
+const coveredStyle = computed(() => (keyboard.seen.value
+  ? { height: `${keyboard.seen.value.height}px`, top: `${keyboard.seen.value.top}px`, bottom: 'auto' }
+  : undefined));
 
-// The route's full screen decides; the display follows it, also when a page reopens with `full=1`.
+// The route's full screen decides; the display follows it, also when a page reopens with `full=1`. Entering and
+// leaving it return to fit.
 const display = useDesktopFullScreenDisplay({ onBrowserExit: () => { if (fullScreen.value) leaveFullScreen(); } });
-watch(fullScreen, (on) => display.apply(on), { immediate: true });
+watch(fullScreen, (on) => { display.apply(on); resetZoom(); }, { immediate: true });
 onBeforeUnmount(() => display.apply(false));
 
 const barButtonClass = 'h-9 flex-shrink-0 rounded-lg px-3 text-sm font-medium text-slate-700 active:bg-slate-100 disabled:opacity-40';
@@ -202,8 +231,8 @@ const sendToDesktopClipboard = (text: string) => {
   if (session.sendClipboardText(text)) clipboardOpen.value = false;
 };
 
+// The zoom stays: a field zoomed to in View only is still there in Control.
 const toggleMode = () => {
-  resetZoom();
   switchMode(mode.value === 'view' ? 'control' : 'view');
 };
 

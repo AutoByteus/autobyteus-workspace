@@ -49,7 +49,12 @@
       <MobileFiles v-else-if="navigation.screen.value === 'files'" :target="viewTarget" @back="navigation.back()" />
       <MobileMessages v-else-if="navigation.screen.value === 'messages'" :target="viewTarget" @back="navigation.back()" />
       <MobileActivity v-else-if="navigation.screen.value === 'activity'" :target="viewTarget" @back="navigation.back()" />
-      <MobileDesktopViewer v-else-if="navigation.screen.value === 'desktop'" @back="navigation.back()" />
+      <MobileDesktopViewer
+        v-else-if="navigation.screen.value === 'desktop'"
+        :target="NODE_DESKTOP_TARGET"
+        :title="t('mobile.desktopViewer.title')"
+        @back="navigation.back()"
+      />
       <MobileRunSettings
         v-else-if="navigation.screen.value === 'settings'"
         :target="viewTarget"
@@ -130,8 +135,10 @@ import { useMobileRunTree } from '~/composables/mobile/useMobileRunTree';
 import { useMobileSplitLayout } from '~/composables/mobile/useMobileSplitLayout';
 import { useMobileSubjectRestore } from '~/composables/mobile/useMobileSubjectRestore';
 import { useRunHistorySectionLoad } from '~/composables/runHistory/useRunHistorySectionLoad';
+import { useLocalization } from '~/composables/useLocalization';
 import { useActiveContextStore } from '~/stores/activeContextStore';
 import { useMobileNodeSessionStore } from '~/stores/mobileNodeSessionStore';
+import { NODE_DESKTOP_TARGET } from '~/utils/desktopStreamClient';
 import { nodeNameOrDefault } from '~/utils/remoteAccess/nodeName';
 import { agentRunRowKey } from '~/utils/runListProjection';
 import { isDemoSession } from '~/utils/remoteAccess/demoSession';
@@ -151,6 +158,7 @@ const split = useMobileSplitLayout();
 const activeContext = useActiveContextStore();
 const navigation = useMobileNavigation();
 const tree = useMobileRunTree();
+const { t } = useLocalization();
 
 // The page is in front: a phone in the background or asleep polls nothing (E-25, R-002).
 const pageVisible = ref(typeof document === 'undefined' || document.visibilityState !== 'hidden');

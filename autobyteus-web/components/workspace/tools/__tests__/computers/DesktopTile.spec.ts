@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { flushPromises, mount } from '@vue/test-utils';
 import { computed, ref } from 'vue';
 import DesktopTile from '../../DesktopTile.vue';
-import { NODE_DESKTOP_TARGET, type DesktopStreamEnd, type DesktopTarget } from '~/utils/desktopStreamClient';
+import { NODE_DESKTOP_TARGET, type DesktopStreamEnd, type NodeDesktopTarget } from '~/utils/desktopStreamClient';
 
 const session = vi.hoisted(() => ({ current: null as any, target: null as unknown }));
 
@@ -51,7 +51,7 @@ const setVisibility = (state: DocumentVisibilityState) => {
 
 const COMPUTER: DesktopTarget = { kind: 'computer', computerId: 'cmp_0a1b2c3d4e' };
 
-const mountTile = async (target: DesktopTarget = NODE_DESKTOP_TARGET) => {
+const mountTile = async (target: NodeDesktopTarget = NODE_DESKTOP_TARGET) => {
   const wrapper = mount(DesktopTile, {
     props: { target },
     attachTo: document.body,

@@ -1,0 +1,45 @@
+import { onBeforeUnmount, onMounted, ref, type Ref } from 'vue';
+
+/** The part of the screen still seen above a keyboard that lies over the page (iPhone). */
+export type SeenArea = Readonly<{ height: number; top: number }>;
+
+/**
+ * What the soft keyboard takes from the page while `field` has focus, on both phone systems: the tallest window seen at
+ * this width minus the height seen now (autobyteus-986). On Android the window shrinks by itself; on the iPhone it keeps
+ * its height and only the seen part shrinks, so `seen` then says where that part is, for a fixed layer to move into.
+ */
+export function useKeyboardHeight(field: Ref<HTMLElement | null>) {
+  const height = ref(0);
+  const seen = ref<SeenArea | null>(null);
+  const tallestAtWidth = new Map<number, number>();
+
+  const measure = () => {
+    const viewport = window.visualViewport;
+    const now = viewport?.height ?? window.innerHeight;
+    const width = window.innerWidth;
+    const tallest = Math.max(tallestAtWidth.get(width) ?? 0, now);
+    tallestAtWidth.set(width, tallest);
+    const focused = field.value !== null && document.activeElement === field.value;
+    height.value = focused ? Math.round(tallest - now) : 0;
+    // A shrunk window needs nothing more; a covered one has a window taller than what is seen.
+    const covered = height.value > 0 && window.innerHeight - now >= 1;
+    seen.value = covered ? { height: now, top: viewport?.offsetTop ?? 0 } : null;
+  };
+
+  const listen = (on: boolean) => {
+    const change = on ? 'addEventListener' : 'removeEventListener';
+    window[change]('resize', measure);
+    window.visualViewport?.[change]('resize', measure);
+    window.visualViewport?.[change]('scroll', measure);
+    document[change]('focusin', measure);
+    document[change]('focusout', measure);
+  };
+
+  onMounted(() => {
+    measure();
+    listen(true);
+  });
+  onBeforeUnmount(() => listen(false));
+
+  return { height, seen };
+}

@@ -13,9 +13,16 @@ export type DesktopOffer = 'connect' | 'reconnect' | 'retry' | null;
  * is visible, ends the stream when the page is hidden and reconnects in View only when it is visible
  * again (REQ-008, REQ-016), and ends it when the viewer unmounts. Every stream it opens on its own,
  * and every Connect/Reconnect/Retry, starts in View only (REQ-005); only `switchMode` opens Control.
+ * The one exception: the first stream of a viewer opened to take a computer over (`firstMode`, autobyteus-986).
  */
-export function useDesktopConnection(session: VncSession, screen: Ref<HTMLElement | null>) {
+export function useDesktopConnection(
+  session: VncSession,
+  screen: Ref<HTMLElement | null>,
+  options: { firstMode?: DesktopMode } = {},
+) {
   const { isConnected, isConnecting, streamEnd } = session;
+  /** The mode of the next stream opened on its own: the caller's for the first one, then View only. */
+  let ownMode: DesktopMode = options.firstMode ?? 'view';
   /** Open a stream as soon as the screen has a size. */
   let pendingConnect = false;
   /** The page was hidden while a stream was open or opening; reconnect when it is visible. */
@@ -31,8 +38,8 @@ export function useDesktopConnection(session: VncSession, screen: Ref<HTMLElemen
     return null;
   });
 
-  /** Opens a View only stream now, or as soon as the page is visible and the screen has a size. */
-  const openViewOnly = () => {
+  /** Opens a stream now, or as soon as the page is visible and the screen has a size. */
+  const open = () => {
     if (document.visibilityState === 'hidden') {
       reconnectWhenVisible = true;
       pendingConnect = false;
@@ -44,7 +51,14 @@ export function useDesktopConnection(session: VncSession, screen: Ref<HTMLElemen
       return;
     }
     pendingConnect = false;
-    session.connect('view');
+    session.connect(ownMode);
+    ownMode = 'view';
+  };
+
+  /** The user's Connect, Reconnect or Retry: always View only. */
+  const openViewOnly = () => {
+    ownMode = 'view';
+    open();
   };
 
   /** Ends the stream as the user's choice: it does not come back when the page is visible again. */
@@ -67,6 +81,7 @@ export function useDesktopConnection(session: VncSession, screen: Ref<HTMLElemen
     }
     if (reconnectWhenVisible) {
       reconnectWhenVisible = false;
+      // After the phone was locked or the app left, a forgotten Control does not come back.
       openViewOnly();
     }
   };
@@ -76,12 +91,12 @@ export function useDesktopConnection(session: VncSession, screen: Ref<HTMLElemen
     void nextTick(() => {
       if (!screen.value) return;
       session.setContainer(screen.value);
-      openViewOnly();
+      open();
       if (typeof ResizeObserver === 'undefined') return;
       resizeObserver = new ResizeObserver((entries) => {
         const rect = entries[0]?.contentRect;
         if (!rect || rect.width === 0 || rect.height === 0) return;
-        if (pendingConnect && !isConnecting.value && !isConnected.value) openViewOnly();
+        if (pendingConnect && !isConnecting.value && !isConnected.value) open();
         if (isConnected.value) session.refreshViewport();
       });
       resizeObserver.observe(screen.value);

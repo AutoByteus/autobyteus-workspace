@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { flushPromises, mount } from '@vue/test-utils';
 import { computed, ref } from 'vue';
-import type { DesktopStreamEnd } from '~/utils/desktopStreamClient';
+import { NODE_DESKTOP_TARGET, type DesktopMode, type DesktopStreamEnd } from '~/utils/desktopStreamClient';
 
 const session = vi.hoisted(() => ({ current: null as any }));
 vi.mock('~/composables/useVncSession', () => ({ useVncSession: () => session.current }));
@@ -31,13 +31,19 @@ const makeSession = () => {
     pressKey: vi.fn(),
     remoteClipboardText: ref<string | null>(null),
     sendClipboardText: vi.fn(() => true),
+    cancelTouch: vi.fn(),
+    scrollAt: vi.fn(),
   };
 };
 
-const mountView = async (query: Record<string, string> = { screen: 'desktop' }) => {
+const mountView = async (query: Record<string, string> = { screen: 'desktop' }, props: { title?: string; firstMode?: DesktopMode } = {}) => {
   const router = await createMobileTestRouter({ screen: 'run' });
   await router.push({ path: '/mobile', query });
-  const wrapper = mount(MobileDesktopViewer, { attachTo: document.body, global: { plugins: [router], stubs: { Icon: true } } });
+  const wrapper = mount(MobileDesktopViewer, {
+    props: { target: NODE_DESKTOP_TARGET, title: 'Node desktop', ...props },
+    attachTo: document.body,
+    global: { plugins: [router], stubs: { Icon: true } },
+  });
   await flushPromises();
   return { router, wrapper };
 };
@@ -73,6 +79,12 @@ describe('MobileDesktopViewer', () => {
     expect(wrapper.find('[data-testid="mobile-desktop-viewer-keyboard"]').exists()).toBe(false);
     expect(wrapper.find('[data-testid="mobile-desktop-viewer-keyboard-input"]').exists()).toBe(false);
     expect(wrapper.get('[data-testid="mobile-desktop-viewer-status"]').text()).toBe('Connected · View only');
+  });
+
+  it("is titled as told, and opens its first stream in the mode asked for (an application's Take over)", async () => {
+    const { wrapper } = await mountView({ screen: 'desktop' }, { title: 'Computer Desk', firstMode: 'control' });
+    expect(wrapper.get('[data-testid="mobile-screen-title"]').text()).toBe('Computer Desk');
+    expect(session.current.connect).toHaveBeenCalledExactlyOnceWith('control');
   });
 
   it('switches to Control only by the switch: the gesture layer goes, Keyboard comes', async () => {
@@ -404,6 +416,151 @@ describe('MobileDesktopViewer', () => {
       expect(inSheet('mobile-desktop-viewer-clipboard-fallback')!.textContent!.trim()).toBe('Long-press the text to copy it.');
       expect(inSheet('mobile-desktop-viewer-clipboard-remote-text')!.className).toContain('select-text');
       vi.unstubAllGlobals();
+    });
+  });
+
+  // autobyteus-986 DS-004 and DS-005 as the viewer wires them: a phone held sideways, a 1920 x 1080 desktop.
+  describe('zoom, two fingers and the keyboard (autobyteus-986)', () => {
+    const WIDTH = 844;
+    let stageHeight = 289;
+    let windowHeight = 390;
+    let observers: Array<() => void> = [];
+    const viewport = Object.assign(new EventTarget(), { height: 390, offsetTop: 0 });
+
+    beforeEach(() => {
+      stageHeight = 289;
+      windowHeight = 390;
+      viewport.height = 390;
+      observers = [];
+      vi.stubGlobal('ResizeObserver', class {
+        constructor(callback: (entries: unknown[]) => void) { observers.push(() => callback([])); }
+        observe() {}
+        disconnect() {}
+      });
+      vi.stubGlobal('visualViewport', viewport);
+      vi.spyOn(window, 'innerWidth', 'get').mockReturnValue(WIDTH);
+      vi.spyOn(window, 'innerHeight', 'get').mockImplementation(() => windowHeight);
+      vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(WIDTH);
+      vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockImplementation(() => stageHeight);
+    });
+    afterEach(() => vi.unstubAllGlobals());
+
+    const resize = async (height: number) => {
+      stageHeight = height;
+      observers.forEach((notify) => notify());
+      await flushPromises();
+    };
+    /** The viewer with noVNC's canvas in it, its stage watched at `height`. */
+    const withDesktop = async (height = 289) => {
+      const view = await mountView();
+      session.current.connectionStatus.value = 'connected';
+      const canvas = document.createElement('canvas');
+      canvas.width = 1920;
+      canvas.height = 1080;
+      view.wrapper.get('.desktop-viewer-display').element.appendChild(canvas);
+      await resize(height);
+      return { ...view, canvas };
+    };
+    type View = Awaited<ReturnType<typeof withDesktop>>;
+    const picture = ({ wrapper }: View) => (wrapper.get('[data-testid="mobile-desktop-viewer-picture"]').element as HTMLElement).style;
+    const spread = ({ wrapper }: View) => {
+      const layer = wrapper.get('[data-testid="mobile-desktop-viewer-gestures"]').element;
+      const send = (type: string, pointerId: number, clientX: number) =>
+        layer.dispatchEvent(new PointerEvent(type, { pointerId, clientX, clientY: 144, cancelable: true }));
+      send('pointerdown', 1, 372);
+      send('pointerdown', 2, 472);
+      send('pointermove', 1, 322);
+      send('pointermove', 2, 522);
+      send('pointerup', 1, 322);
+      send('pointerup', 2, 522);
+    };
+    const toControl = async () => {
+      session.current.mode.value = 'control';
+      await flushPromises();
+    };
+
+    it('keeps the zoom from View only into Control, where Fit still goes back to fit', async () => {
+      const view = await withDesktop();
+      expect(view.wrapper.find('[data-testid="mobile-desktop-viewer-fit"]').exists()).toBe(false);
+      spread(view);
+      await flushPromises();
+      expect(picture(view).width).toBe('200%');
+
+      await view.wrapper.get('[data-testid="mobile-desktop-viewer-mode"]').trigger('click');
+      await flushPromises();
+      expect(picture(view).width).toBe('200%');
+      await view.wrapper.get('[data-testid="mobile-desktop-viewer-fit"]').trigger('click');
+      expect(picture(view).width).toBe('100%');
+    });
+
+    it('stays fitted when Control connects and the stage gets a few pixels shorter (294 to 289)', async () => {
+      const view = await withDesktop(294);
+      await toControl();
+      await resize(289);
+      expect([picture(view).width, picture(view).left, picture(view).top]).toEqual(['100%', '0px', '0px']);
+    });
+
+    it('is fitted again after leaving full screen (390 to 289), nothing cut off', async () => {
+      const view = await withDesktop();
+      await view.wrapper.get('[data-testid="mobile-desktop-viewer-full-screen"]').trigger('click');
+      await flushPromises();
+      await resize(390);
+      spread(view);
+      await flushPromises();
+      expect(picture(view).width).toBe('200%');
+
+      await view.wrapper.get('[data-testid="mobile-desktop-viewer-handle"]').trigger('click');
+      await new Promise((resolve) => setTimeout(resolve, 20));
+      await flushPromises();
+      await resize(289);
+      expect([picture(view).width, picture(view).left, picture(view).top]).toEqual(['100%', '0px', '0px']);
+    });
+
+    it('in Control gives two fingers to the picture and takes noVNC\'s finger away', async () => {
+      const view = await withDesktop();
+      await toControl();
+      const fingers = new Map<number, { identifier: number; clientX: number; clientY: number; target: Element }>();
+      const send = (type: string, identifier: number, clientX: number) => {
+        fingers.set(identifier, { identifier, clientX, clientY: 144, target: view.canvas });
+        view.canvas.dispatchEvent(Object.assign(new Event(type, { bubbles: true, cancelable: true }), { touches: [...fingers.values()] }));
+      };
+      send('touchstart', 7, 372);
+      send('touchstart', 8, 472);
+      expect(session.current.cancelTouch).toHaveBeenCalledExactlyOnceWith(7);
+      send('touchmove', 7, 322);
+      send('touchmove', 8, 522);
+      await flushPromises();
+      expect(Number.parseFloat(picture(view).width)).toBeGreaterThan(150);
+    });
+
+    /** Touches a field 70 % down the desktop, opens the keyboard from the status row and lets it take 200 px. */
+    const typeThere = async (view: View, system: 'android' | 'iphone') => {
+      await toControl();
+      const finger = { identifier: 1, clientX: 422, clientY: 0.7 * 289, target: view.canvas };
+      view.canvas.dispatchEvent(Object.assign(new Event('touchstart', { bubbles: true, cancelable: true }), { touches: [finger] }));
+      view.canvas.dispatchEvent(Object.assign(new Event('touchend', { bubbles: true, cancelable: true }), { touches: [] }));
+      await view.wrapper.get('[data-testid="mobile-desktop-viewer-keyboard"]').trigger('click');
+      viewport.height = 190;
+      if (system === 'android') windowHeight = 190;
+      viewport.dispatchEvent(new Event('resize'));
+      await flushPromises();
+      await resize(89);
+    };
+
+    it('with the keyboard open keeps the picture its size and lifts the touched place above it (Android)', async () => {
+      const view = await withDesktop();
+      await typeThere(view, 'android');
+      expect(picture(view).height).toBe('calc(100% + 200px)');
+      expect(Number.parseFloat(picture(view).top) + 0.7 * 289).toBeCloseTo(44.5);
+      expect(view.wrapper.get('[data-testid="mobile-desktop-viewer"]').attributes('style')).toBeUndefined();
+    });
+
+    it('on an iPhone, whose keyboard lies over the page, takes the part still seen', async () => {
+      const view = await withDesktop();
+      await typeThere(view, 'iphone');
+      const section = view.wrapper.get('[data-testid="mobile-desktop-viewer"]').element as HTMLElement;
+      expect([section.style.height, section.style.top, section.style.bottom]).toEqual(['190px', '0px', 'auto']);
+      expect(picture(view).height).toBe('calc(100% + 200px)');
     });
   });
 
