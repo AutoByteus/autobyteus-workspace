@@ -15,7 +15,7 @@
 // <output-dir>/result.json with screenshots; owned processes and the temp root are always removed.
 //
 // Prerequisite: a current server build (`pnpm -C autobyteus-server-ts build`, or drop --skip-server-build).
-// Usage: node tests/e2e/runtime-availability/model-routing-settings-probe.mjs [--skip-server-build] [--output-dir=...]
+// Usage: node tests/e2e/runtime-availability/agent-runtimes-now-probe.mjs [--skip-server-build] [--output-dir=...]
 //        [--browser-executable=...] [--timeout-ms=30000]
 import { createWriteStream, existsSync } from 'node:fs';
 import fs from 'node:fs/promises';
@@ -44,7 +44,7 @@ const arg = (name, fallback) => {
   return value ? value.slice(name.length + 3) : fallback;
 };
 // A fresh per-run folder unless --output-dir names one; a non-empty folder is refused, never cleared.
-const outputDir = prepareOutputDir(probeOutputDir(webDir, 'model-routing-settings', arg('output-dir')));
+const outputDir = prepareOutputDir(probeOutputDir(webDir, 'agent-runtimes-now', arg('output-dir')));
 const skipServerBuild = process.argv.includes('--skip-server-build');
 const executablePath = arg('browser-executable', process.env.PLAYWRIGHT_CHROME_EXECUTABLE_PATH)
   || ['/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser'].find(existsSync);

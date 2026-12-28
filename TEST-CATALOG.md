@@ -474,11 +474,12 @@ groups listed, because tests there build, assert or read the changed thing:
   - `autobyteus-server-ts/tests/e2e/runtime/work-journal/`
 
 ### `agent-definitions`: Agent definitions
-- Proves: Agent definitions, customization, built-in agents, avatars, definition problems, definition pages.
-- Needed when: Changes to how agents are defined or edited.
-- Code: `autobyteus-server-ts/src/agent-customization`; `autobyteus-server-ts/src/agent-definition`; `autobyteus-server-ts/src/built-in-agents`; autobyteus-web/{components,services,composables,utils,stores}/ named agents, definitions
+- Proves: Agent definitions, customization, built-in agents, avatars, definition problems, definition pages, and the user's own changes to a package's agent, team or org (personal settings).
+- Needed when: Changes to how agents are defined or edited, or to personal settings.
+- Code: `autobyteus-server-ts/src/agent-customization`; `autobyteus-server-ts/src/agent-definition`; `autobyteus-server-ts/src/built-in-agents`; `autobyteus-server-ts/src/personal-settings`; autobyteus-web/{components,services,composables,utils,stores}/ named agents, definitions
 - Folders:
   - `autobyteus-server-ts/tests/e2e/agent-definitions/agent-definitions/`
+  - `autobyteus-server-ts/tests/e2e/personal-settings/`
   - `autobyteus-server-ts/tests/e2e/prompts/`
   - `autobyteus-server-ts/tests/integration/agent-definition/agent-definitions/`
   - `autobyteus-server-ts/tests/unit/agent-customization/processors/prompt/`
@@ -488,6 +489,7 @@ groups listed, because tests there build, assert or read the changed thing:
   - `autobyteus-server-ts/tests/unit/api/graphql/types/agent-definitions/`
   - `autobyteus-server-ts/tests/unit/api/rest/agent-definitions/`
   - `autobyteus-server-ts/tests/unit/built-in-agents/`
+  - `autobyteus-server-ts/tests/unit/personal-settings/`
   - `autobyteus-web/components/agents/`
   - `autobyteus-web/components/definitions/`
   - `autobyteus-web/composables/__tests__/agent-definitions/`
@@ -673,10 +675,11 @@ groups listed, because tests there build, assert or read the changed thing:
   - `autobyteus-web/utils/contextFiles/__tests__/context-files/`
 
 ### `user-files`: User files and artifacts
-- Proves: File replies, user file routes, published artifacts, run file changes, stored media, file previews.
+- Proves: File replies, user file routes, a file of this node read by its path, published artifacts, run file changes, stored media, file previews.
 - Needed when: Changes to files an agent produces or the user opens.
-- Code: `autobyteus-server-ts/src/agent-tools/published-artifacts`; `autobyteus-server-ts/src/services/media-storage-service.ts`; autobyteus-web/{components,services,composables,utils,stores}/ named download, eventmonitorfilepaths, pdf; `autobyteus-server-ts/src/services/{published-artifacts,run-file-changes,reference-files}`; autobyteus-server-ts/src/api/rest (user files)
+- Code: `autobyteus-server-ts/src/node-files`; `autobyteus-server-ts/src/agent-tools/published-artifacts`; `autobyteus-server-ts/src/services/media-storage-service.ts`; autobyteus-web/{components,services,composables,utils,stores}/ named download, eventmonitorfilepaths, pdf; `autobyteus-server-ts/src/services/{published-artifacts,run-file-changes,reference-files}`; autobyteus-server-ts/src/api/rest (user files)
 - Folders:
+  - `autobyteus-server-ts/tests/e2e/node-files/`
   - `autobyteus-server-ts/tests/e2e/projects/user-files/`
   - `autobyteus-server-ts/tests/integration/api/user-files/`
   - `autobyteus-server-ts/tests/integration/services/user-files/`
@@ -684,6 +687,7 @@ groups listed, because tests there build, assert or read the changed thing:
   - `autobyteus-server-ts/tests/unit/agent-execution/events/user-files/`
   - `autobyteus-server-ts/tests/unit/agent-tools/published-artifacts/`
   - `autobyteus-server-ts/tests/unit/api/rest/user-files/`
+  - `autobyteus-server-ts/tests/unit/node-files/`
   - `autobyteus-server-ts/tests/unit/services/published-artifacts/`
   - `autobyteus-server-ts/tests/unit/services/reference-files/`
   - `autobyteus-server-ts/tests/unit/services/run-file-changes/`
@@ -925,14 +929,12 @@ groups listed, because tests there build, assert or read the changed thing:
   - `autobyteus-web/utils/remoteAccess/__tests__/remote-access/`
 
 ### `nodes`: Nodes and the private network
-- Proves: The user's nodes and how they reach each other: the Nodes page, node list and node switching, the private network, own VPN, files on another node.
-- Needed when: Changes to the Nodes page, connecting a node, the private network or node files.
-- Code: `autobyteus-server-ts/src/private-network`; `autobyteus-server-ts/src/node-files`; `autobyteus-web/components/settings/nodes`; `autobyteus-web/electron/privateNetwork`; autobyteus-web/stores/ named node, ownVpn, privateNetwork
+- Proves: The user's nodes and how they reach each other: the Nodes page, node list and node switching, the private network, own VPN.
+- Needed when: Changes to the Nodes page, connecting a node, or the private network.
+- Code: `autobyteus-server-ts/src/private-network`; `autobyteus-web/components/settings/nodes`; `autobyteus-web/electron/privateNetwork`; autobyteus-web/stores/ named node, ownVpn, privateNetwork
 - Folders:
-  - `autobyteus-server-ts/tests/e2e/node-files/`
   - `autobyteus-server-ts/tests/e2e/private-network/`
   - `autobyteus-server-ts/tests/integration/private-network/`
-  - `autobyteus-server-ts/tests/unit/node-files/`
   - `autobyteus-server-ts/tests/unit/private-network/`
   - `autobyteus-web/components/settings/__tests__/nodes/`
   - `autobyteus-web/components/settings/nodes/__tests__/nodes/`
@@ -1038,15 +1040,13 @@ groups listed, because tests there build, assert or read the changed thing:
   - `autobyteus-web/tests/e2e/embeddings/`
 
 ### `settings`: Settings
-- Proves: Server settings, personal settings, the Settings pages.
+- Proves: Server settings and the Settings pages.
 - Needed when: Changes to settings.
-- Code: `autobyteus-server-ts/src/personal-settings`; `autobyteus-server-ts/src/services/server-settings*`; autobyteus-web/{components,services,composables,utils,stores}/ named settings
+- Code: `autobyteus-server-ts/src/services/server-settings*`; autobyteus-web/{components,services,composables,utils,stores}/ named settings
 - Folders:
-  - `autobyteus-server-ts/tests/e2e/personal-settings/`
   - `autobyteus-server-ts/tests/e2e/server-settings/`
   - `autobyteus-server-ts/tests/integration/services/settings/`
   - `autobyteus-server-ts/tests/unit/api/graphql/types/settings/`
-  - `autobyteus-server-ts/tests/unit/personal-settings/`
   - `autobyteus-server-ts/tests/unit/services/settings/`
   - `autobyteus-web/components/settings/__tests__/settings/`
   - `autobyteus-web/composables/__tests__/settings/`
@@ -1069,9 +1069,9 @@ groups listed, because tests there build, assert or read the changed thing:
   - `autobyteus-web/tests/e2e/person-profile/`
 
 ### `updates`: Updates
-- Proves: Update notifications and the Notification Center, node updates, the desktop updater.
+- Proves: Update notifications and the Notification Center, node updates, the desktop updater, the About page.
 - Needed when: Changes to updates.
-- Code: `autobyteus-server-ts/src/node-update`; `autobyteus-server-ts/src/update-notifications`; autobyteus-web/{components,services,composables,utils,stores}/ named nodeautoupdate, updatenotifications, updater; `autobyteus-web/stores/capabilities`; `autobyteus-web/components/notifications`
+- Code: `autobyteus-server-ts/src/node-update`; `autobyteus-server-ts/src/update-notifications`; autobyteus-web/{components,services,composables,utils,stores}/ named nodeautoupdate, updatenotifications, updater; `autobyteus-web/stores/capabilities`; `autobyteus-web/components/notifications`; `autobyteus-web/components/settings/AboutSettingsManager.vue`
 - Folders:
   - `autobyteus-server-ts/tests/e2e/update-notifications/`
   - `autobyteus-server-ts/tests/unit/api/graphql/updates/`

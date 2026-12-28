@@ -1078,8 +1078,8 @@ read through the GraphQL query
   `localization/messages/{en,zh-CN}/modelRoutingSettings.ts`.
 - Tests: `components/settings/model-routing/__tests__/model-routing/ModelRoutingManager.spec.ts`
   (the page), `AgentRuntimesNowSection.spec.ts`;
-  `tests/e2e/runtime-availability/model-routing-settings-probe.mjs`
-  (`pnpm test:e2e:model-routing-settings`, after a server build) drives the
+  `tests/e2e/runtime-availability/agent-runtimes-now-probe.mjs`
+  (`pnpm test:e2e:agent-runtimes-now`, after a server build) drives the
   section in a real browser against two real nodes on fresh data roots, with
   scripted runtime CLIs and provider endpoints answered inside each node
   (`tests/e2e/fixtures/model-routing-provider-usage.mjs`).
