@@ -45,6 +45,10 @@
     "./agent-chat": {
       "import": "./dist/agent-chat/index.js",
       "types": "./dist/agent-chat/index.d.ts"
+    },
+    "./computer-viewer": {
+      "import": "./dist/computer-viewer/index.js",
+      "types": "./dist/computer-viewer/index.d.ts"
     }
   }
 }
