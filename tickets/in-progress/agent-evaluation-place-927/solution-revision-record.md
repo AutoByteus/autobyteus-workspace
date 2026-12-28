@@ -301,3 +301,4 @@
 ### SR-041: sample questions, not buttons
 
 - The user about `ec93c412`: the ideas look like buttons instead of questions or ideas. My check above missed it: I compared with my brief, which allowed buttons, not with his words "sample questions". REQ-026, AC-024, DEC-028 changed: whole sentences in the person's own voice, shown as text; what is shown is what is written. With the designer, who shows me variants first.
+- The designer showed four ways: only sentences, quotation marks, thin lines, a line at the left. Chosen: only sentences, because the others look like a menu or are restless. Asked for: the questions above them darker (the user on 2026-12-24: grey text cannot be read).
