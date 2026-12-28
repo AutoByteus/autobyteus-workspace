@@ -291,3 +291,8 @@
 ### SR-039: one additional tab in the app's right side, with ideas
 
 - The user: many people do not know what they can improve or create; ideas belong at the right, and the right side shall be the app's own tabs with one more. Confirmed 2026-12-28. The tab is called Builder: ideas and the list of agents on the main page, ideas for improving when an agent is in the field, steps and results in the conversation. REQ-008, REQ-018, REQ-022, REQ-026, REQ-027, AC-021, AC-022, DEC-028, DEC-030 changed; DEC-031, E-35 new. The panel of its own, the tab Progress and the three buttons below the field go. With the designer.
+
+### SR-040: feedback, struggle and clean instructions as the first ideas
+
+- The user named the improvements that matter: the feedback he gave again and again ("the number one question"), where an agent struggled and succeeded only after several tries, and whether agent and skills are well structured without redundant text. REQ-025, REQ-026 changed, AC-024 new. "Work the way I like it" became "Learn from my feedback". With the designer.
+- For the architecture: the package's skill must look for feedback and repeated tries in the journals, and check the text's structure on its own order.
