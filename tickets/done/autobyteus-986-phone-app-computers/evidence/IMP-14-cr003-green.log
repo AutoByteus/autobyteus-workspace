@@ -1,0 +1,17 @@
+Check: IMP-14 (the new case after the fix)
+Command: env -i ... pnpm -C autobyteus-web test:e2e:mobile-shell --cases=MSP-986-1,...,MSP-986-11 --output-dir=<fresh> (the run of IMP-15)
+Commit: 07f7c2aa6c plus the whole IR-002 change (the fix commit; web bundle rebuilt from it)
+Environment: macOS (Darwin 25.6.0), Node v22.23.1, headless Chrome, scripted 1920x1080 screen
+Date: 2026-12-28
+Look for: with the field focused every step reports focus mobile-desktop-viewer-keyboard-input and atPlace true; after the window grows back the field no longer has the focus.
+---
+
+MSP-986-11 Pass
+withoutField {"presses": [{"x": 960, "y": 540}], "atPlace": true, "focus": "canvas"}
+fitted 390
+firstTyped "ab"
+oneFinger {"presses": [{"x": 960, "y": 540}], "atPlace": true, "focus": "mobile-desktop-viewer-keyboard-input", "typed": "cd"}
+twoOfThem {"presses": 0, "zoomedWidth": 1170, "movedBy": 80, "focus": "mobile-desktop-viewer-keyboard-input", "typed": "ef"}
+zoomedTap {"presses": [{"x": 828, "y": 540}], "atPlace": true, "focus": "mobile-desktop-viewer-keyboard-input"}
+putAway "body"
+afterPutAway {"presses": [{"x": 828, "y": 540}], "atPlace": true, "focus": "canvas"}

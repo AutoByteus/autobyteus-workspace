@@ -1,0 +1,22 @@
+// Check: API-10 the node's access code
+// Commit: 0f588502d2 (code), ba01e95da3 (HEAD)
+// Environment: macOS 26.6, temporary harness, not part of the repository
+// Date: 2026-12-28
+// TEMPORARY (autobyteus-986 API-10): the access code the node's CLI would print, made with the product's own formatter
+// (the CLI cannot be used here: the test node's data folder is too deep for its Unix socket). Written 0600, never printed.
+import fs from 'node:fs';
+const W = '/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-986-phone-app-computers';
+const { formatAccessCode } = await import(`${W}/autobyteus-server-ts/dist/node-access/domain/access-code.js`);
+const info = JSON.parse(fs.readFileSync('/tmp/a986-api/stack/stack-info.json', 'utf8'));
+const call = async (method, route) => (await (await fetch(`http://127.0.0.1:${info.controlPort}/rest?${new URLSearchParams({ method, route })}`)).json());
+const health = await call('GET', '/remote-access/status');
+const issued = await call('POST', '/node-access/setup-codes');
+const nodeId = health.body?.nodeId ?? process.argv[2];
+console.log('health status', health.status, 'keys', Object.keys(health.body ?? {}), 'setup status', issued.status, 'has code', Boolean(issued.body?.setupCode), 'node id known', Boolean(nodeId));
+if (nodeId && issued.body?.setupCode) {
+  const accessCode = formatAccessCode({ nodeId, address: `127.0.0.1:${info.port}`, otherAddresses: [], setupCode: issued.body.setupCode, expiresAt: issued.body.expiresAt });
+  const file = '/tmp/a986-api/stack/secrets.json';
+  fs.rmSync(file, { force: true });
+  fs.writeFileSync(file, JSON.stringify({ accessCode }), { mode: 0o600 });
+  console.log('written');
+}

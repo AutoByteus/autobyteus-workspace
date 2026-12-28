@@ -67,7 +67,10 @@ export const useApplicationHostStore = defineStore('applicationHost', () => {
   const screen = typeof document === 'undefined' ? null : createApplicationFullScreen(document)
   /** The shown app's open side panel. */
   const sidePanel = ref<ApplicationSidePanel | null>(null)
-  /** A ⋯ (row) or strip controls menu is open (on the phone also Configure); it covers the page, see `isPageCovered`. */
+  /**
+   * A ⋯ (row) or strip controls menu is open (on the phone also Configure, and the viewer of one of the application's
+   * computers); it covers the page, see `isPageCovered`.
+   */
   const controlsMenuOpen = ref(false)
   /** The app whose Stop confirmation is open, whether its stop is under way, and the last stop failure. */
   const stopRequestApplicationId = ref<string | null>(null)

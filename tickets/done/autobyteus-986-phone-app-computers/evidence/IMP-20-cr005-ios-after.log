@@ -1,0 +1,19 @@
+# autobyteus-986 IR-003, CR-005 after the fix: the final SDK build's Computer Desk page in the iPhone app (simulator,
+# iOS 26.1, stand-in computer). testPWhatEatsTheNextTap is API/E2E's harness; IMP-18 is the same harness before.
+drag starts on the picture at y=585, Control y=395
+TAPS Computer Desk, drag on the picture, lifted moving: opened=true after 1 tap(s), Control y=361
+drag starts on the picture at y=551, Control y=361
+TAPS Computer Desk, drag on the picture, held still before lifting: opened=true after 1 tap(s), Control y=361
+TAPS Computer Desk, drag on the title: opened=true after 1 tap(s), Control y=361
+drag starts on the picture at y=551, Control y=361
+TAPS Computer Desk, drag on the picture, lifted moving (2): opened=true after 1 tap(s), Control y=361
+drag starts on the picture at y=551, Control y=361
+TAPS Computer Desk, drag on the picture, lifted moving, 12 s before the tap: opened=true after 1 tap(s), Control y=361
+TAPS Computer Desk, no drag: opened=true after 1 tap(s), Control y=361
+Test Case '-[AutoByteusMobileUITests.Tmp986UITests testPWhatEatsTheNextTap]' passed (101.449 seconds).
+AC-004 three taps on the page's picture opened the viewer; the computer got presses=0 keys=0
+Test Case '-[AutoByteusMobileUITests.Tmp986UITests testTTapOnThePicture]' passed (37.470 seconds).
+SCROLL from the picture (0): Control y 569, after a drag up 395, after a drag down 569
+SCROLL from the picture (1): Control y 569, after a drag up 395, after a drag down 569
+SCROLL from the picture (2): Control y 569, after a drag up 395, after a drag down 569
+Test Case '-[AutoByteusMobileUITests.Tmp986UITests testUDragOnThePictureScrolls]' passed (31.734 seconds).

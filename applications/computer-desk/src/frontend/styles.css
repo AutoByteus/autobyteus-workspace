@@ -112,6 +112,11 @@ button[aria-pressed="true"] { background: #e0e7ff; border-color: #6366f1; }
   color: #94a3b8;
 }
 
+/* A phone: one column, so that the screen has the page's width. */
+@media (max-width: 640px) {
+  .desk { grid-template-columns: minmax(0, 1fr); }
+}
+
 .notice { color: #b45309; }
 .events { max-height: 220px; overflow: auto; }
 .events li { padding: 4px 0; border-bottom: 1px solid #f1f5f9; }

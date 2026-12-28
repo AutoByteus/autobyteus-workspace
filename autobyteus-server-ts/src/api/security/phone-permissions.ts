@@ -44,7 +44,7 @@ export const PHONE_REST_ROUTES: ReadonlySet<string> = new Set([
   "PUT /rest/applications/:applicationId/execution-resource-configurations/:slotKey",
   "DELETE /rest/applications/:applicationId/execution-resource-configurations/:slotKey",
 
-  // An application's own page; never its computers (autobyteus-752).
+  // An application's own page, with the list of its own computers (autobyteus-986). Never the node's computers.
   "GET /rest/application-pages/:applicationId/:pageToken/assets/*",
   "GET /rest/application-pages/:applicationId/:pageToken/required-extensions",
   "POST /rest/application-pages/:applicationId/:pageToken/backend/queries/:queryName",
@@ -61,6 +61,7 @@ export const PHONE_REST_ROUTES: ReadonlySet<string> = new Set([
   "POST /rest/application-pages/:applicationId/:pageToken/agent-conversations/:bindingId/interrupt",
   "POST /rest/application-pages/:applicationId/:pageToken/agent-conversations/:bindingId/model",
   "POST /rest/application-pages/:applicationId/:pageToken/agent-conversations/:bindingId/reopen",
+  "GET /rest/application-pages/:applicationId/:pageToken/computers",
 
   // Dictation and the node's desktop.
   "GET /rest/voice-input",
@@ -80,10 +81,12 @@ export const PHONE_WEBSOCKET_ROUTES: ReadonlySet<string> = new Set([
   "/ws/agent-package-definitions",
   "/ws/file-explorer/:workspaceId",
   "/ws/node-desktop",
-  // autobyteus-781: an application page's three WebSockets (not its computers' screens) and the running applications.
+  // autobyteus-781: an application page's WebSockets, among them the screens of its own computers (autobyteus-986),
+  // and the running applications.
   "/ws/application-pages/:applicationId/:pageToken/backend/notifications",
   "/ws/application-pages/:applicationId/:pageToken/backend/routes/*",
   "/ws/application-pages/:applicationId/:pageToken/agent-communication/*",
+  "/ws/application-pages/:applicationId/:pageToken/computers/:computerId/desktop",
   "/ws/applications/running",
 ]);
 

@@ -68,6 +68,10 @@ export class StandaloneSameOriginBootstrapProvider implements ApplicationBootstr
     return null;
   }
 
+  createComputerViewer() {
+    return null;
+  }
+
   async acquire(signal: AbortSignal): Promise<ApplicationRuntimeBootstrap> {
     const response = await this.startupWindow.fetch(BOOTSTRAP_PATH, {
       method: "GET",

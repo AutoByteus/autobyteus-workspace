@@ -1,0 +1,126 @@
+Check: API-05 live application computers suite, first run (cold engine: 5 passed, 6 failed)
+Command: env -i PATH HOME=<temp> TMPDIR RUN_COMPUTER_LIVE_E2E=1 COMPUTER_LIVE_E2E_*=<test engine> pnpm -C autobyteus-server-ts exec vitest run tests/e2e/applications/computers/application-computers-live.e2e.test.ts --no-watch
+Commit: ba01e95da3 (code 0f588502d2)
+Environment: built node, real computers in this run's own new test engine VM (desktop image not yet pulled), scripted AGY CLI
+Date: 2026-12-28
+---
+     × CFA-01: the app's agent and team member each create a computer; the page lists them, the backend hears READY, the other app nothing 121836ms
+     × CFA-02: the page's stream shows the screen; View drops keys (no use), Control types (use); another app, an unknown computer and a wrong token are refused 1ms
+     × CFA-10: a paired phone's page, with its page pass, lists its application's computer and watches its screen; another application's pass does not reach it (NAS-70/71) 40ms
+     × CFA-03: a fifth desktop stream on the node closes 4429 6ms
+     × CFA-04: the backend removes a viewed computer (4502, removed_by_application); others' and unknown are COMPUTER_NOT_FOUND; destroy gives destroyed_by_agent 5ms
+     × CFA-05: a user's own run's computer belongs to no application; the second app's computer is its own only (AC-008) 9619ms
+     ✓ CFA-06: Stop removes the app's ready computer (held until Enter); Stop while create_computer starts removes it with no event  67609ms
+     ✓ CFA-11: the backend deletes its binding whose agent has a ready computer; the computer goes at once, with no event (AC-012)  9191ms
+     ✓ CFA-07: an unused computer is removed by the idle sweep and the app hears idle  208364ms
+     ✓ CFA-08: after a node restart the app hears node_restarted; the engine's next start removes the container  18442ms
+     ✓ CFA-09: removing the application's package removes its computer; the other application is untouched  5594ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/e2e/applications/computers/application-computers-live.e2e.test.ts > computers for applications through the built Studio server (autobyteus-752) > CFA-01: the app's agent and team member each create a computer; the page lists them, the backend hears READY, the other app nothing
+AssertionError: MCP_CALL_ERROR: Request timed out: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/e2e/applications/computers/application-computers-live.e2e.test.ts:421:54
+    419|     }, (own) => own?.state === "ready", 180_000, 200);
+    420|     const made = await nextToolResult(from, "create_computer");
+    421|     expect(made.ok, `${made.code}: ${made.message}`).toBe(true);
+       |                                                      ^
+    422|     computerX = made.result!.computerId;
+    423|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/6]⎯
+
+ FAIL  tests/e2e/applications/computers/application-computers-live.e2e.test.ts > computers for applications through the built Studio server (autobyteus-752) > CFA-02: the page's stream shows the screen; View drops keys (no use), Control types (use); another app, an unknown computer and a wrong token are refused
+AssertionError: CFA-01 created the computer: expected '' not to be '' // Object.is equality
+ ❯ tests/e2e/applications/computers/application-computers-live.e2e.test.ts:467:58
+    465|
+    466|   it("CFA-02: the page's stream shows the screen; View drops keys (no …
+    467|     expect(computerX, "CFA-01 created the computer").not.toBe("");
+       |                                                          ^
+    468|     await wait(61_000); // past the once-a-minute use throttle since t…
+    469|     const usedAtStart = lastUsedAt(computerX);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/6]⎯
+
+ FAIL  tests/e2e/applications/computers/application-computers-live.e2e.test.ts > computers for applications through the built Studio server (autobyteus-752) > CFA-10: a paired phone's page, with its page pass, lists its application's computer and watches its screen; another application's pass does not reach it (NAS-70/71)
+Error: RFB: closed 4404 COMPUTER_DESKTOP_UNAVAILABLE
+ ❯ need tests/e2e/applications/computers/application-computers-live.e2e.test.ts:146:43
+    144|   const need = async (n: number) => {
+    145|     while (buffer.length < n) {
+    146|       if (closedWith) throw Object.assign(new Error(`RFB: closed ${clo…
+       |                                           ^
+    147|       await new Promise<void>((resolve, reject) => {
+    148|         waiter = resolve;
+ ❯ openRfb tests/e2e/applications/computers/application-computers-live.e2e.test.ts:162:20
+ ❯ tests/e2e/applications/computers/application-computers-live.e2e.test.ts:517:18
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/6]⎯
+
+ FAIL  tests/e2e/applications/computers/application-computers-live.e2e.test.ts > computers for applications through the built Studio server (autobyteus-752) > CFA-03: a fifth desktop stream on the node closes 4429
+Error: RFB: closed 4404 COMPUTER_DESKTOP_UNAVAILABLE
+ ❯ need tests/e2e/applications/computers/application-computers-live.e2e.test.ts:146:43
+    144|   const need = async (n: number) => {
+    145|     while (buffer.length < n) {
+    146|       if (closedWith) throw Object.assign(new Error(`RFB: closed ${clo…
+       |                                           ^
+    147|       await new Promise<void>((resolve, reject) => {
+    148|         waiter = resolve;
+ ❯ openRfb tests/e2e/applications/computers/application-computers-live.e2e.test.ts:162:20
+ ❯ tests/e2e/applications/computers/application-computers-live.e2e.test.ts:532:49
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/6]⎯
+
+ FAIL  tests/e2e/applications/computers/application-computers-live.e2e.test.ts > computers for applications through the built Studio server (autobyteus-752) > CFA-04: the backend removes a viewed computer (4502, removed_by_application); others' and unknown are COMPUTER_NOT_FOUND; destroy gives destroyed_by_agent
+Error: RFB: closed 4404 COMPUTER_DESKTOP_UNAVAILABLE
+ ❯ need tests/e2e/applications/computers/application-computers-live.e2e.test.ts:146:43
+    144|   const need = async (n: number) => {
+    145|     while (buffer.length < n) {
+    146|       if (closedWith) throw Object.assign(new Error(`RFB: closed ${clo…
+       |                                           ^
+    147|       await new Promise<void>((resolve, reject) => {
+    148|         waiter = resolve;
+ ❯ openRfb tests/e2e/applications/computers/application-computers-live.e2e.test.ts:162:20
+ ❯ tests/e2e/applications/computers/application-computers-live.e2e.test.ts:543:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/6]⎯
+
+ FAIL  tests/e2e/applications/computers/application-computers-live.e2e.test.ts > computers for applications through the built Studio server (autobyteus-752) > CFA-05: a user's own run's computer belongs to no application; the second app's computer is its own only (AC-008)
+AssertionError: expected [ { …(5) } ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   {
++     "agentRunId": "computer_agent_bdde93d06c374598898fcc917f55eefe",
++     "bindingId": "90386916-0551-4f3e-b6e1-d96cb2b7a2cd",
++     "computerId": "cmp_6428061d9d",
++     "kind": "plain",
++     "state": "ready",
++   },
++ ]
+
+ ❯ tests/e2e/applications/computers/application-computers-live.e2e.test.ts:611:19
+    609|     evidence("CFA-05", { userComputerKind: "plain", aList, aBackend, b…
+    610|       studioList: studioList.body, userDestroyed: userDestroyed.ok, aE…
+    611|     expect(aList).toEqual([]);
+       |                   ^
+    612|     expect(aBackend).toEqual([]);
+    613|     expect(bList.map((c) => c.computerId)).toEqual([computerZ]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/6]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  6 failed | 5 passed (11)
+   Start at  08:23:36
+   Duration  449.24s (transform 197ms, setup 198ms, import 77ms, tests 448.01s, environment 0ms)
+

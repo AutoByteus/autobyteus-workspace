@@ -1,0 +1,26 @@
+Check: API-10 (UC-010, AC-009 on the desktop)
+Command: pnpm --silent isolated-app start --build (from the worktree); node desktop-flow.mjs <controlPort> studio986 "Computer Desk=<id>" "Computer Desk 0.7.1=<id>" (temporary, API-10-harness-desktop-flow.mjs.txt)
+Commit: ba01e95da3 (code 0f588502d2)
+Environment: isolated desktop app built from this worktree (macOS arm64, unsigned, own data root), the ENV-2 journey node added by access code at its loopback address
+Date: 2026-12-28
+
+--- Computer Desk cmp_90256ffb8e
+ok  Computer Desk: the page lists its computer {"frames":2}
+ok  Computer Desk: the picture is the computer's screen {"width":1920,"height":1080,"field":{"x":702,"y":327,"n":34768},"button":{"x":640,"y":466,"n":29306}}
+ok  Computer Desk: in View a click reaches nothing {"before":0,"after":0}
+ok  Computer Desk: the desktop opens no viewer of its own {"hostViewers":0}
+ok  Computer Desk: Control, the typed text is in the field {"f":"the typed text","presses":1,"last":[690,209,"f"],"shownWidth":795}
+ok  Computer Desk: the button was pressed once {"ok":1,"presses":2,"last":[630,349,"b"]}
+ok  Computer Desk: still no viewer of the desktop's own
+ok  Computer Desk: back in View a click reaches nothing
+--- Computer Desk 0.7.1 cmp_048520a0d7
+ok  Computer Desk 0.7.1: the page lists its computer {"frames":3}
+ok  Computer Desk 0.7.1: the picture is the computer's screen {"width":1920,"height":1080,"field":{"x":702,"y":327,"n":34768},"button":{"x":640,"y":466,"n":29306}}
+ok  Computer Desk 0.7.1: in View a click reaches nothing {"before":0,"after":0}
+ok  Computer Desk 0.7.1: the desktop opens no viewer of its own {"hostViewers":0}
+ok  Computer Desk 0.7.1: Control, the typed text is in the field {"f":"the typed text","presses":1,"last":[690,208,"f"],"shownWidth":462}
+ok  Computer Desk 0.7.1: the button was pressed once {"ok":1,"presses":2,"last":[628,349,"b"]}
+ok  Computer Desk 0.7.1: still no viewer of the desktop's own
+ok  Computer Desk 0.7.1: back in View a click reaches nothing
+console lines 31, errors 0, noVNC secure-context lines 0, with a page pass 0, with the typed text 0
+API-10 failures 0

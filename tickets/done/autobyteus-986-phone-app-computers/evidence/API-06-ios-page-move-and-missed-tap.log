@@ -1,0 +1,47 @@
+Check: iPhone: does the page stay where it was after giving back; which drag makes the next tap go missing
+Command: ios-run.sh <name> https <app> <key> <computer> testK/testL/testM (temporary Tmp986UITests)
+Commit: ba01e95da3 (code 0f588502d2)
+Environment: ENV-3, iOS 26.1 iPhone 17 simulator, AutoByteus iOS app, journey node over https (150 ms delay)
+Date: 2026-12-28 09:25
+Note: 'page Control y' is the screen position of the page's Control button; a change means the page's scroll place changed.
+
+== K2: after giving back, by what was done in the viewer
+TAPS first: opened=true after 1 tap(s) on Control, page Control y=391
+SCROLL first: page Control y before=391, 3 s after back=391
+TAPS again, no swipe: opened=true after 1 tap(s) on Control, page Control y=391
+SCROLL again, no swipe: page Control y before=391, 3 s after back=391
+TAPS again, after swipes: opened=true after 2 tap(s) on Control, page Control y=391
+SCROLL again, after swipes: page Control y before=391, 3 s after back=391
+TAPS again, no swipe (2): opened=true after 1 tap(s) on Control, page Control y=391
+SCROLL again, no swipe (2): page Control y before=391, 3 s after back=391
+TAPS keyboard: opened=true after 1 tap(s) on Control, page Control y=391
+SCROLL keyboard: page Control y before=391, 3 s after back=391
+TAPS pinch: opened=true after 1 tap(s) on Control, page Control y=391
+SCROLL pinch: page Control y before=391, 3 s after back=391
+TAPS full screen: opened=true after 1 tap(s) on Control, page Control y=391
+SCROLL full screen: page Control y before=391, 3 s after back=749
+
+== L: controls: phone turned with no viewer; drag on or above the picture
+SCROLL phone turned, no viewer: page Control y before=391, after=749
+TAPS swipe on the picture, never taken over: opened=true after 2 tap(s)
+TAPS swipe on the picture, after a give back: opened=true after 2 tap(s)
+TAPS swipe above the picture, after a give back: opened=true after 1 tap(s)
+TAPS no swipe, after a give back: opened=true after 1 tap(s)
+TAPS swipe on the picture, after a give back (2): opened=true after 2 tap(s)
+TAPS swipe above the picture, after a give back (2): opened=true after 1 tap(s)
+
+== M3: current page (tap layer over the picture)
+TAPS Computer Desk, drag on the picture: opened=true after 2 tap(s), page Control y=407
+TAPS Computer Desk, drag on the Screen title: opened=true after 1 tap(s), page Control y=407
+TAPS Computer Desk, drag on the picture (2): opened=true after 2 tap(s), page Control y=407
+TAPS Computer Desk, drag on the Screen title (2): opened=true after 1 tap(s), page Control y=407
+TAPS Computer Desk, drag on the picture (3): opened=true after 2 tap(s), page Control y=407
+TAPS Computer Desk, no drag: opened=true after 1 tap(s), page Control y=407
+
+== M2: page built on the published SDK 0.7.1 (no tap layer)
+TAPS Computer Desk 0.7.1, drag on the picture: opened=true after 1 tap(s), page Control y=186
+TAPS Computer Desk 0.7.1, drag on the Screen title: opened=true after 1 tap(s), page Control y=186
+TAPS Computer Desk 0.7.1, drag on the picture (2): opened=true after 1 tap(s), page Control y=186
+TAPS Computer Desk 0.7.1, drag on the Screen title (2): opened=true after 1 tap(s), page Control y=186
+TAPS Computer Desk 0.7.1, drag on the picture (3): opened=true after 1 tap(s), page Control y=186
+TAPS Computer Desk 0.7.1, no drag: opened=true after 1 tap(s), page Control y=186

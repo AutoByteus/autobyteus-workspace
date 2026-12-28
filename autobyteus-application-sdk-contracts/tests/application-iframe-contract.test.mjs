@@ -2,11 +2,15 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   APPLICATION_IFRAME_BOOTSTRAP_EVENT,
+  APPLICATION_IFRAME_COMPUTER_VIEWER_REQUEST_EVENT,
+  APPLICATION_IFRAME_COMPUTER_VIEWER_UPDATE_EVENT,
   APPLICATION_IFRAME_CONTRACT_VERSION,
   APPLICATION_IFRAME_OPEN_LINK_EVENT,
   APPLICATION_IFRAME_READY_EVENT,
   APPLICATION_IFRAME_VOICE_INPUT_REQUEST_EVENT,
   APPLICATION_IFRAME_VOICE_INPUT_UPDATE_EVENT,
+  createApplicationComputerViewerRequestEnvelope,
+  createApplicationComputerViewerUpdateEnvelope,
   createApplicationHostBootstrapEnvelope,
   createApplicationOpenLinkEnvelope,
   createApplicationUiReadyEnvelope,
@@ -16,6 +20,8 @@ import {
   doesApplicationHostOriginMatch,
   resolveApplicationHostTargetOrigin,
   encodeApplicationAgentTargetUrl,
+  isApplicationComputerViewerRequestEnvelope,
+  isApplicationComputerViewerUpdateEnvelope,
   isApplicationHostBootstrapEnvelope,
   isApplicationOpenLinkEnvelope,
   isApplicationUiReadyEnvelope,
@@ -302,5 +308,51 @@ test('the voice-input update carries only availability, the state of one dictati
     { kind: 'ended', dictationId: 'd1', text: null, error: 'denied' },
   ]) {
     assert.equal(isApplicationVoiceInputUpdateEnvelope({ ...envelope, payload: { ...VOICE_PAGE, update } }), false, JSON.stringify(update));
+  }
+});
+
+test('the computer-viewer request (autobyteus-986) is additive within contract "4" and takes exactly the three requests', () => {
+  assert.equal(APPLICATION_IFRAME_COMPUTER_VIEWER_REQUEST_EVENT, 'autobyteus.application.ui.computer-viewer');
+  const ids = { applicationId: 'bundle-app__pkg__sample-app', iframeLaunchId: IFRAME_LAUNCH_ID };
+  for (const request of [
+    { kind: 'watch' },
+    { kind: 'open', viewId: 'v1', computerId: 'cmp_0a1b2c3d4e', mode: 'view' },
+    { kind: 'open', viewId: 'v1', computerId: 'cmp_0a1b2c3d4e', mode: 'control' },
+    { kind: 'close', viewId: 'v1' },
+  ]) {
+    const envelope = createApplicationComputerViewerRequestEnvelope({ ...ids, request });
+    assert.deepEqual(envelope, {
+      channel: 'autobyteus.application.host',
+      contractVersion: '4',
+      eventName: 'autobyteus.application.ui.computer-viewer',
+      payload: { ...ids, request },
+    });
+    assert.equal(isApplicationComputerViewerRequestEnvelope(envelope), true, JSON.stringify(request));
+    assert.equal(isApplicationComputerViewerRequestEnvelope({ ...envelope, contractVersion: '3' }), false);
+    assert.equal(isApplicationComputerViewerRequestEnvelope({ ...envelope, payload: { ...envelope.payload, url: 'ws://x' } }), false);
+  }
+  const open = { kind: 'open', viewId: 'v1', computerId: 'cmp_1', mode: 'view' };
+  for (const request of [
+    {}, { kind: 'watch', viewId: 'v1' }, { kind: 'close' }, { kind: 'close', viewId: ' ' },
+    { kind: 'open', viewId: 'v1', computerId: 'cmp_1' }, { ...open, mode: 'full' }, { ...open, computerId: '' },
+    { ...open, viewId: 1 }, { ...open, streamUrl: 'ws://elsewhere' },
+  ]) {
+    const envelope = createApplicationComputerViewerRequestEnvelope({ ...ids, request });
+    assert.equal(isApplicationComputerViewerRequestEnvelope(envelope), false, JSON.stringify(request));
+  }
+});
+
+test('the computer-viewer update carries only that the host has a viewer, or that one view is over', () => {
+  assert.equal(APPLICATION_IFRAME_COMPUTER_VIEWER_UPDATE_EVENT, 'autobyteus.application.host.computer-viewer');
+  const ids = { applicationId: 'bundle-app__pkg__sample-app', iframeLaunchId: IFRAME_LAUNCH_ID };
+  for (const update of [{ kind: 'available' }, { kind: 'closed', viewId: 'v1' }]) {
+    const envelope = createApplicationComputerViewerUpdateEnvelope({ ...ids, update });
+    assert.equal(envelope.eventName, 'autobyteus.application.host.computer-viewer');
+    assert.equal(isApplicationComputerViewerUpdateEnvelope(envelope), true, JSON.stringify(update));
+    assert.equal(isApplicationComputerViewerRequestEnvelope(envelope), false);
+  }
+  for (const update of [{}, { kind: 'available', available: false }, { kind: 'closed' }, { kind: 'closed', viewId: 'v1', reason: 'x' }]) {
+    const envelope = createApplicationComputerViewerUpdateEnvelope({ ...ids, update });
+    assert.equal(isApplicationComputerViewerUpdateEnvelope(envelope), false, JSON.stringify(update));
   }
 });

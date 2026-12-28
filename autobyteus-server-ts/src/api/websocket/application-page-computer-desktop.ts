@@ -20,7 +20,7 @@ type Params = { applicationId: string; pageToken: string; computerId: string };
 /**
  * `/ws/application-pages/:applicationId/:pageToken/computers/:computerId/desktop?mode=view|control[&access_token=]`
  * (autobyteus-752, DS-002): an application page's view of one of its computers' screens. Registered inside the page
- * plugin (the page token hook runs first); owner-only, as `/ws/computer-desktop`. Order: the node access gate → the
+ * plugin (the page token hook runs first); the owner's and a paired phone's (autobyteus-986). Order: the node access gate → the
  * page token → validate the query (only `mode` and the gate's token) → the application's ready computer's screen
  * (`desktopOf`: unknown, not ready, removed and another application's are alike 4404) → admit the stream into the
  * node's one viewer count → start it. Control input is use of the computer; watching is not. Close codes:

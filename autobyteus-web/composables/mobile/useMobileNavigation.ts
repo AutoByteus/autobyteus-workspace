@@ -1,5 +1,5 @@
 import { computed } from 'vue';
-import { useRoute, useRouter, type LocationQuery, type LocationQueryRaw } from 'vue-router';
+import { useRoute, useRouter, type LocationQuery, type LocationQueryRaw, type Router } from 'vue-router';
 
 /**
  * The phone's screens (UIS-001…UIS-010); the run list is the entry without a `screen` key. `applications`: the node's
@@ -11,10 +11,11 @@ export type MobileScreen = 'list' | 'run' | 'artifacts' | 'files' | 'messages' |
 export type MobileView = 'artifacts' | 'files' | 'messages' | 'activity' | 'desktop' | 'settings';
 
 const SCREENS: readonly MobileScreen[] = ['run', 'artifacts', 'files', 'messages', 'activity', 'desktop', 'settings', 'new', 'applications', 'app', 'accounts'];
-/** `full=1`: the Computers view's in-page full screen, its own entry, so Back leaves full screen first. */
+/** `full=1`: the desktop viewer's in-page full screen (Computers, or an application's computer), its own entry, so Back leaves full screen first. */
 /** `activityItem`: an Activity row's details (autobyteus-590 D-6), its activity id. */
 /** `app`, `configure=1`: the open application and its Configure, an entry above it (autobyteus-781). */
-const SCREEN_KEYS = ['screen', 'file', 'workspace', 'nodeFile', 'contextFile', 'contextFileName', 'reference', 'message', 'full', 'activityItem', 'app', 'configure'] as const;
+/** `computer=1`: the viewer of one of the open application's computers, an entry above it (autobyteus-986). */
+const SCREEN_KEYS = ['screen', 'file', 'workspace', 'nodeFile', 'contextFile', 'contextFileName', 'reference', 'message', 'full', 'activityItem', 'app', 'configure', 'computer'] as const;
 /** The Org route keys, built only by `agentOrgRouteQuery`; `activeWorkspaceTarget` resolves the open Org from them. */
 const ORG_KEYS = ['rootSubjectKind', 'definitionId', 'orgRunId', 'mode', 'memberAddress', 'agentRunId'] as const;
 /**
@@ -22,6 +23,9 @@ const ORG_KEYS = ['rootSubjectKind', 'definitionId', 'orgRunId', 'mode', 'member
  * (`MobileRunTreeRow.key`, `mobileRunListRows`, autobyteus-435 DS-006), which a reload or Android's restore reopens.
  */
 const SUBJECT_KEYS = [...ORG_KEYS, 'row'] as const;
+
+/** The one walk back from a router's computer viewer that is under way: every caller waits for the same one. */
+const closingComputer = new WeakMap<Router, Promise<void>>();
 
 const one = (value: LocationQuery[string] | undefined): string => String(Array.isArray(value) ? value[0] ?? '' : value ?? '').trim();
 const pick = (query: LocationQuery, keys: readonly string[]): Record<string, string> =>
@@ -57,7 +61,6 @@ export function useMobileNavigation() {
     const locator = screen.value === 'files' ? one(route.query.contextFile) : '';
     return locator ? { locator, name: one(route.query.contextFileName) || locator.split('/').at(-1) || locator } : null;
   });
-  const desktopFullScreen = computed(() => screen.value === 'desktop' && one(route.query.full) === '1');
   const openReference = computed(() => {
     if (screen.value !== 'messages') return null;
     const messageId = one(route.query.message);
@@ -71,6 +74,9 @@ export function useMobileNavigation() {
   /** The open application (autobyteus-781), and whether its Configure is open over it. */
   const openApplicationId = computed(() => (screen.value === 'app' ? one(route.query.app) || null : null));
   const applicationConfigureOpen = computed(() => openApplicationId.value !== null && one(route.query.configure) === '1');
+  const applicationComputerOpen = computed(() => openApplicationId.value !== null && one(route.query.computer) === '1');
+  /** The desktop viewer in full screen: the Computers view's, or an application's computer's. */
+  const desktopFullScreen = computed(() => (screen.value === 'desktop' || applicationComputerOpen.value) && one(route.query.full) === '1');
 
   /** The run list row the route names (an agent run or a Team subject), or null. */
   const openRowKey = computed(() => one(route.query.row) || null);
@@ -79,6 +85,9 @@ export function useMobileNavigation() {
   /** Whether this entry has an entry of this app under it (vue-router's history state; a reload or a link has none). */
   const hasEntryBelow = (): boolean => Boolean(router.options.history.state?.back);
   const push = (query: LocationQueryRaw) => router.push({ path: route.path, query });
+  /** The open application's entries: itself, and its computer viewer over it. */
+  const applicationQuery = (): Record<string, string> => ({ ...subjectKeys(), screen: 'app', app: openApplicationId.value ?? '' });
+  const computerQuery = (): Record<string, string> => ({ ...applicationQuery(), computer: '1' });
 
   /** One step back; a screen entered without an entry under it (a reload, a link) goes to its parent instead. */
   const back = async (): Promise<void> => {
@@ -88,7 +97,8 @@ export function useMobileNavigation() {
     }
     const parent: LocationQueryRaw = openFilePath.value || openNodeFilePath.value || openContextFileEntry.value
       ? { ...subjectKeys(), screen: 'files' }
-      : desktopFullScreen.value ? { ...subjectKeys(), screen: 'desktop' }
+      : desktopFullScreen.value ? (applicationComputerOpen.value ? computerQuery() : { ...subjectKeys(), screen: 'desktop' })
+      : applicationComputerOpen.value ? applicationQuery()
       : openReference.value ? { ...subjectKeys(), screen: 'messages' }
       : openActivityItemId.value ? { ...subjectKeys(), screen: 'activity' }
       : applicationConfigureOpen.value ? { ...subjectKeys(), screen: 'app', app: openApplicationId.value }
@@ -135,8 +145,8 @@ export function useMobileNavigation() {
 
   const openView = (view: MobileView) => push({ ...subjectKeys(), screen: view });
   const openNewRun = () => push({ ...subjectKeys(), screen: 'new' });
-  /** Full screen is an entry above the Computers view; leaving it is `back()`. */
-  const openDesktopFullScreen = () => push({ ...subjectKeys(), screen: 'desktop', full: '1' });
+  /** Full screen is an entry above the desktop viewer; leaving it is `back()`. */
+  const openDesktopFullScreen = () => push({ ...(applicationComputerOpen.value ? computerQuery() : { ...subjectKeys(), screen: 'desktop' }), full: '1' });
   const openFile = (input: { workspaceId: string; path: string }) =>
     push({ ...subjectKeys(), screen: 'files', workspace: input.workspaceId, file: input.path });
   /** Opens a node file by its absolute path on the Files screen (a history entry; Back closes it). */
@@ -150,6 +160,27 @@ export function useMobileNavigation() {
   const openActivityItem = (input: { activityId: string }) =>
     push({ ...subjectKeys(), screen: 'activity', activityItem: input.activityId });
 
+  /** The computer viewer is an entry above the application; `closeApplicationComputer()` is its one way out. */
+  const openApplicationComputer = () => (openApplicationId.value && !applicationComputerOpen.value
+    ? push(computerQuery())
+    : Promise.resolve());
+  const leaveApplicationComputer = async (): Promise<void> => {
+    if (!applicationComputerOpen.value) return;
+    // Full screen is an entry of its own over the viewer's: out of both.
+    if (desktopFullScreen.value && hasEntryBelow()) await backThen();
+    if (hasEntryBelow()) await backThen();
+    else await router.replace({ path: route.path, query: applicationQuery() });
+  };
+  /** Back to the application itself; a call while one walks back gets that walk. */
+  const closeApplicationComputer = (): Promise<void> => {
+    let walk = closingComputer.get(router);
+    if (!walk) {
+      walk = leaveApplicationComputer().finally(() => closingComputer.delete(router));
+      closingComputer.set(router, walk);
+    }
+    return walk;
+  };
+
   /**
    * Applications (autobyteus-781): pushed over the current screen. From an application (the iPad's header button), back
    * to the Applications entry under it, or in its place when it has none (a reload).
@@ -160,6 +191,7 @@ export function useMobileNavigation() {
       await push({ ...subjectKeys(), screen: 'applications' });
       return;
     }
+    if (applicationComputerOpen.value) await closeApplicationComputer();
     if (applicationConfigureOpen.value) {
       if (!hasEntryBelow()) {
         await router.replace({ path: route.path, query: { ...subjectKeys(), screen: 'applications' } });
@@ -180,9 +212,10 @@ export function useMobileNavigation() {
 
   return {
     screen, openRowKey, openFilePath, openFileWorkspaceId, openNodeFilePath, openContextFileEntry, openReference, desktopFullScreen,
-    openActivityItemId, openApplicationId, applicationConfigureOpen,
+    openActivityItemId, openApplicationId, applicationConfigureOpen, applicationComputerOpen,
     back, toList, replaceRowKey, openRun, openView, openNewRun, openFile, openNodeFile, openContextFile, openMessageReference,
     openDesktopFullScreen, openActivityItem, openApplications, openApplication, openApplicationConfigure, openAccounts,
+    openApplicationComputer, closeApplicationComputer,
   };
 }
 

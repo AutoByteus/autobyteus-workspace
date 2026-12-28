@@ -1,0 +1,30 @@
+Check: IMP-08
+Command: pnpm -C autobyteus-web build:mobile-web; env -i PATH="$PATH" HOME="$HOME" TMPDIR="$TMPDIR" pnpm -C autobyteus-web test:e2e:mobile-shell --cases=MSP-986-1,MSP-986-2,MSP-986-3,MSP-986-4,MSP-986-5,MSP-986-8,MSP-986-6,MSP-986-7 --output-dir=<fresh>
+Commit: 0f588502d2
+Environment: macOS (Darwin 25.6.0), Node v22.23.1, pnpm 10.28.2
+Date: 2026-12-28
+This is an excerpt of the run's log.
+---
+
+result of the whole run: Pass
+unknownBrowserErrors: 0
+
+## Cases
+MSP-986-1: Pass
+MSP-986-2: Pass
+MSP-986-3: Pass
+MSP-986-4: Pass
+MSP-986-5: Pass
+MSP-986-8: Pass
+MSP-986-6: Pass
+MSP-986-7: Pass
+
+## MSP-986 case facts (from mobile-shell-probe.json)
+MSP-986-1: {"result": "Pass", "seconds": 2.2, "listed": ["cmp_probe986"], "streams": 1, "drawn": {"width": 1920, "height": 1080, "middle": [255, 255, 255], "shown": 332, "room": 332, "pageWidth": 390, "window": 390}, "mode": "view"}
+MSP-986-2: {"result": "Pass", "seconds": 4.7, "opened": {"count": 1, "mode": "control", "title": "Computer Desk", "fullScreen": "false", "query": "…&computer=1"}, "streamsOpen": 1, "newStreams": 2, "tap": {"rect": {"x": 0, "y": 358.8125, "width": 390, "height": 219.375}, "presses": [{"x": 960, "y": 540}]}, "typed": "hello986", "keyboard": {"full": {"x": 0, "y": 358.8125, "width": 390, "height": 219.375}, "small": {"x": 0, "y": 116.8125, "width": 390, "height": 219.375}, "room": {"x": 0, "y": 93, "width": 390, "height": 267}, "field": {"x": 195, "y": 226.5}}, "afterFirstBack": {"count": 1, "mode": "control", "title": "Computer Desk", "fullScreen": "false", "query": "…&computer=1"}, "back": {"mode": "view", "streams": 1, "query": "…"}}
+MSP-986-3: {"result": "Pass", "seconds": 1.8, "opened": {"count": 1, "mode": "view", "title": "Computer Desk", "fullScreen": "false", "query": "…&computer=1"}, "streamsOpen": 1, "reached": 0, "zoomed": {"from": 390, "to": 1072.5}, "mode": "view"}
+MSP-986-4: {"result": "Pass", "seconds": 22.5, "fitted": 390, "scroll": {"wheels": 2, "presses": 0, "rect": {"x": 0, "y": 358.8125, "width": 390, "height": 219.375}}, "rounds": [{"round": 0, "width": 1170, "gesturePresses": 0, "tapPresses": 1, "atPlace": true}, {"round": 1, "width": 1170, "gesturePresses": 0, "tapPresses": 1, "atPlace": true}, {"round": 2, "width": 390, "gesturePresses": 0, "tapPresses": 1, "atPlace": true}, {"round": 3, "width": 1170, "gesturePresses": 0, "tapPresses": 1, "atPlace": true}, {"round": 4, "width": 1170, "gesturePresses": 0, "tapPresses": 1, "atPlace": true}, {"round": 5, "width": 390, "gesturePresses": 0, "tapPresses": 1, "atPlace": true}, {"round": 6, "width": 1170, "gesturePresses": 0, "tapPresses": 1, "atPlace": true}, {"round": 7, "width": 1170, "gesturePresses": 0, "tapPresses": 1, "atPlace": true}, {"round": 8, "width": 390, "gesturePresses": 0, "tapPresses": 1, "atPlace": true}, {"round": 9, "width": 1170, "gesturePresses": 0, "tapPresses": 1, "atPlace": true}]}
+MSP-986-5: {"result": "Pass", "seconds": 1.2, "shown": 1, "hidden": {"streams": 0, "notice": false}, "back": {"streams": 1, "newStreams": 1, "mode": "view"}}
+MSP-986-8: {"result": "Pass", "seconds": 5.5, "atConnect": {"rect": {"x": 158, "y": 93, "width": 528, "height": 297}, "room": {"x": 0, "y": 93, "width": 844, "height": 297}, "fitted": true, "fitButton": 0}, "tap": {"rect": {"x": 158, "y": 93, "width": 528, "height": 297}, "presses": [{"x": 959, "y": 540}]}, "full": {"rect": {"x": 75.34375, "y": 0, "width": 693.328125, "height": 390}, "room": {"x": 0, "y": 0, "width": 844, "height": 390}, "fitted": true, "fitButton": 0}, "left": {"rect": {"x": 158, "y": 93, "width": 528, "height": 297}, "room": {"x": 0, "y": 93, "width": 844, "height": 297}, "fitted": true, "fitButton": 0}, "zoomed": {"rect": {"x": -370, "y": -204, "width": 1584, "height": 891}, "room": {"x": 0, "y": 93, "width": 844, "height": 297}, "fitted": false, "fitButton": 1}, "again": {"rect": {"x": 158, "y": 93, "width": 528, "height": 297}, "room": {"x": 0, "y": 93, "width": 844, "height": 297}, "fitted": true, "fitButton": 0}}
+MSP-986-6: {"result": "Pass", "seconds": 5.4, "stop": {"status": 200, "viewer": 0, "streams": 0, "query": "…", "title": "Computer Desk was stopped"}, "reload": {"viewer": 0, "query": "…"}, "off": {"streams": 0, "viewer": 1, "status": "This viewer is not allowed on this node"}, "removed": {"status": 200, "streams": 0, "viewer": 0, "pairing": 1}}
+MSP-986-7: {"result": "Pass", "seconds": 0, "consoleLines": 95, "consoleLinesWithPass": [], "nodeLogBytes": 9607, "nodeLogHasPass": false, "nodeLogHasTypedText": false, "screenProblems": []}

@@ -17,7 +17,9 @@ lists them and shows a screen, and the backend records their ready and removed e
   when something is missing, says it there instead of asking the agent.
 - `src/frontend/app.ts`: a prompt box, the list from `applicationClient.computers.list()` (with Show and Remove), the
   screen of the chosen computer from `showComputerScreen` (`@autobyteus/application-frontend-sdk/computer-screen`) with
-  a View/Control switch, and the events the backend received.
+  a View/Control switch, and the events the backend received. The switch follows `screen.onModeChanged`: on a paired
+  phone, Control (or a tap on the picture) opens AutoByteus's viewer of the computer, and leaving it brings the picture
+  back in View.
 
 Computers need AutoByteus Studio on an Apple silicon Mac with the Computer Engine installed (Settings → Extensions).
 Develop it in Studio:

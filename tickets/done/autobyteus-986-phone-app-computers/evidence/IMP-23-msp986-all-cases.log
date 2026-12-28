@@ -1,0 +1,17 @@
+Check: IMP-23 (phone probe, all MSP-986 cases, on the built phone bundle with the final SDK)
+Commit: the change committed as c31068982a (run before the commit)
+Environment: macOS (Darwin 25.6.0), Node v22.23.1, pnpm 10.28.2
+Command: pnpm -C autobyteus-web test:e2e:mobile-shell --cases=MSP-986-1,...,MSP-986-11
+
+[mobile-shell] MSP-986-1 Pass
+[mobile-shell] MSP-986-2 Pass
+[mobile-shell] MSP-986-3 Pass
+[mobile-shell] MSP-986-4 Pass
+[mobile-shell] MSP-986-5 Pass
+[mobile-shell] MSP-986-8 Pass
+[mobile-shell] MSP-986-11 Pass
+[mobile-shell] MSP-986-9 Pass
+[mobile-shell] MSP-986-10 Pass
+[mobile-shell] MSP-986-6 Pass
+[mobile-shell] MSP-986-7 Pass
+exit 0

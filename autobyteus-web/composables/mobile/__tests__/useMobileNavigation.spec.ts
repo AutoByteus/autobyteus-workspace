@@ -283,4 +283,78 @@ describe('useMobileNavigation', () => {
     await nav.back();
     expect(queryOf(router)).toEqual({ row: ROW });
   });
-});
+
+
+  // autobyteus-986 DS-003: the viewer of one of the open application's computers.
+  it('the computer viewer is an entry above the application, with full screen above it; Back leaves one at a time', async () => {
+    const router = await createMobileTestRouter({ row: ROW });
+    const { result: nav } = withSetup(router, useMobileNavigation);
+    await nav.openApplications();
+    await nav.openApplication('app-1');
+    await nav.openApplicationComputer();
+    await nav.openApplicationComputer();
+    expect(queryOf(router)).toEqual({ row: ROW, screen: 'app', app: 'app-1', computer: '1' });
+    expect(nav.applicationComputerOpen.value).toBe(true);
+    expect(nav.desktopFullScreen.value).toBe(false);
+    await nav.openDesktopFullScreen();
+    expect(queryOf(router)).toEqual({ row: ROW, screen: 'app', app: 'app-1', computer: '1', full: '1' });
+    expect(nav.desktopFullScreen.value).toBe(true);
+    await goBack(router);
+    expect(queryOf(router)).toEqual({ row: ROW, screen: 'app', app: 'app-1', computer: '1' });
+    await goBack(router);
+    expect(queryOf(router)).toEqual({ row: ROW, screen: 'app', app: 'app-1' });
+    expect(nav.applicationComputerOpen.value).toBe(false);
+  });
+
+  it('closing the computer viewer walks out of full screen and the viewer once, however often it is asked', async () => {
+    const router = await createMobileTestRouter();
+    const { result: nav } = withSetup(router, useMobileNavigation);
+    const { result: again } = withSetup(router, useMobileNavigation);
+    await nav.openApplications();
+    await nav.openApplication('app-1');
+    await nav.openApplicationComputer();
+    await nav.openDesktopFullScreen();
+    const walk = nav.closeApplicationComputer();
+    expect(again.closeApplicationComputer()).toBe(walk);
+    await walk;
+    await flushPromises();
+    expect(queryOf(router)).toEqual({ screen: 'app', app: 'app-1' });
+    // Not open any more: nothing happens, also not from the Computers view's full screen.
+    await nav.closeApplicationComputer();
+    await flushPromises();
+    expect(queryOf(router)).toEqual({ screen: 'app', app: 'app-1' });
+    await nav.openView('desktop');
+    await nav.openDesktopFullScreen();
+    await nav.closeApplicationComputer();
+    await flushPromises();
+    expect(queryOf(router)).toEqual({ screen: 'desktop', full: '1' });
+  });
+
+  it('a reloaded computer viewer has no entry under it: closing and Back both go to the application in its place', async () => {
+    const router = await createMobileTestRouter({ screen: 'app', app: 'app-1', computer: '1' });
+    const { result: nav } = withSetup(router, useMobileNavigation);
+    await nav.closeApplicationComputer();
+    expect(queryOf(router)).toEqual({ screen: 'app', app: 'app-1' });
+    await nav.back();
+    expect(queryOf(router)).toEqual({ screen: 'applications' });
+
+    const reloaded = await createMobileTestRouter({ screen: 'app', app: 'app-1', computer: '1', full: '1' });
+    const { result: again } = withSetup(reloaded, useMobileNavigation);
+    await again.back();
+    expect(queryOf(reloaded)).toEqual({ screen: 'app', app: 'app-1', computer: '1' });
+    await again.back();
+    expect(queryOf(reloaded)).toEqual({ screen: 'app', app: 'app-1' });
+  });
+
+  it('the header button from the computer viewer returns to Applications', async () => {
+    const router = await createMobileTestRouter();
+    const { result: nav } = withSetup(router, useMobileNavigation);
+    await nav.openApplications();
+    await nav.openApplication('app-1');
+    await nav.openApplicationComputer();
+    await nav.openApplications();
+    await flushPromises();
+    expect(queryOf(router)).toEqual({ screen: 'applications' });
+    await goBack(router);
+    expect(queryOf(router)).toEqual({});
+  });});

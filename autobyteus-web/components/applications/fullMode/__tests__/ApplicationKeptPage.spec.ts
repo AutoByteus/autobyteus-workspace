@@ -23,7 +23,7 @@ vi.mock('~/components/applications/ApplicationSurface.vue', () => ({
   default: defineComponent({
     name: 'ApplicationSurface',
     props: ['application', 'iframeLaunchId', 'presentation'],
-    emits: ['launch-state'],
+    emits: ['launch-state', 'computer-viewer'],
     setup(_props, { expose }) {
       expose({ retry: mocks.surfaceRetry })
       return () => h('div', { 'data-testid': 'surface' })
@@ -68,4 +68,13 @@ describe('ApplicationKeptPage (autobyteus-781)', () => {
     ;(wrapper.vm as unknown as { retry: () => void }).retry()
     expect(mocks.surfaceRetry).toHaveBeenCalledTimes(1)
   })
-})
+
+
+  it('passes the page\'s computer-viewer request up as it is (autobyteus-986)', async () => {
+    mocks.records['app-3'] = { id: 'app-3', name: 'Computer Desk' }
+    const wrapper = mount(ApplicationKeptPage, { props: { applicationId: 'app-3', iframeLaunchId: 'launch-1', presentation: 'phone' } })
+    await flushPromises()
+    const call = { page: { applicationId: 'app-3', iframeLaunchId: 'launch-1', pagePath: '/application-pages/app-3/pass' }, request: { kind: 'watch' }, reply: vi.fn() }
+    await wrapper.getComponent({ name: 'ApplicationSurface' }).vm.$emit('computer-viewer', call)
+    expect(wrapper.emitted('computer-viewer')).toEqual([[call]])
+  })})

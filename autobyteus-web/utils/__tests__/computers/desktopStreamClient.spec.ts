@@ -39,6 +39,14 @@ describe('desktopStreamClient', () => {
       .toBe('ws://node-a.example:8001/ws/computer-desktop?computerId=cmp_0a1b2c3d4e&mode=control&access_token=mra_owner');
   });
 
+  it("adds only the mode to an application computer's address: its page pass in it is the pass (autobyteus-986)", () => {
+    const streamUrl = 'ws://node-a.example:8001/ws/application-pages/app-a/PAGEPASS/computers/cmp_0a1b2c3d4e/desktop';
+    const target = { kind: 'application-computer', streamUrl } as const;
+    const node = endpoints('http://node-a.example:8001');
+    expect(desktopStreamUrl(node, target, 'view', null)).toBe(`${streamUrl}?mode=view`);
+    expect(desktopStreamUrl(node, target, 'control', 'mra_phone')).toBe(`${streamUrl}?mode=control`);
+  });
+
   it('maps the computer route closes: unavailable is gone, disconnected offers Reconnect with its own text', () => {
     const tile = 'workspace.components.workspace.tools.DesktopTile';
     expect(viewerStateForClose({ code: 4404, reason: 'COMPUTER_DESKTOP_UNAVAILABLE' }))

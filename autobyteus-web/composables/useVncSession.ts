@@ -4,7 +4,6 @@ import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore';
 import { useNodeAccessStore } from '~/stores/nodeAccessStore';
 import { isCredentialRefusalClose } from '~/utils/nodeCredentialRefusal';
 import { getActiveRemoteAccessCredential } from '~/utils/remoteAccess/authorizedTransport';
-import { redactRemoteAccessWebSocketUrl } from '~/utils/remoteAccess/websocketAuth';
 import {
   desktopStreamUrl,
   viewerStateForClose,
@@ -21,6 +20,8 @@ export type DesktopKey = 'Enter' | 'Backspace' | 'Tab';
 const KEYSYM_BY_KEY: Readonly<Record<DesktopKey, number>> = { Enter: 0xff0d, Backspace: 0xff08, Tab: 0xff09 };
 /** noVNC gives up waiting for a closing socket after 3 s; a mode switch waits no longer than this. */
 const MODE_SWITCH_CLOSE_WAIT_MS = 3500;
+/** Fingers that are not there, set down and lifted to make noVNC read a touch as no gesture (`cancelTouch`). */
+const MADE_UP_FINGERS = [-1, -2, -3, -4];
 
 /**
  * The X11 keysym of a character: Latin-1 printable characters are their own keysym, every other
@@ -33,8 +34,8 @@ export function keysymForCodepoint(codepoint: number): number | null {
 }
 
 /**
- * One viewer of a screen on the bound node (its node desktop or one computer's): the noVNC session and the WebSocket
- * it runs on.
+ * One viewer of a screen on the bound node (its node desktop or one computer's, also through an application's page):
+ * the noVNC session and the WebSocket it runs on. The only file of the web app that knows noVNC.
  * The composable creates the socket and listens for its close itself (noVNC's own disconnect event
  * carries no close code), then hands the socket to noVNC as its channel. One socket and one RFB
  * per connection; a mode switch reconnects. The node enforces the mode; noVNC's `viewOnly` only
@@ -53,6 +54,8 @@ export function useVncSession(desktop: DesktopTarget) {
   let socketInUse: WebSocket | null = null;
   /** Cancels a mode switch that is still waiting for the old socket to close. */
   let cancelPendingSwitch: (() => void) | null = null;
+  /** Whether a click or touch on the screen moves the keyboard focus to it, as noVNC does by itself. */
+  let screenTakesFocus = true;
 
   const isConnected = computed(() => connectionStatus.value === 'connected');
   const isConnecting = computed(() => connectionStatus.value === 'connecting');
@@ -90,7 +93,8 @@ export function useVncSession(desktop: DesktopTarget) {
 
     const endpoints = useWindowNodeContextStore().getBoundEndpoints();
     const url = desktopStreamUrl(endpoints, desktop, nextMode, getActiveRemoteAccessCredential());
-    console.info('[vncSession] connecting', { url: redactRemoteAccessWebSocketUrl(url), mode: nextMode });
+    // Never the address: an application's page stream carries the page pass in it (autobyteus-986).
+    console.info('[vncSession] connecting', { kind: desktop.kind, mode: nextMode });
 
     let lastClose: { code: number; reason: string } | null = null;
     let session: RFB;
@@ -103,13 +107,15 @@ export function useVncSession(desktop: DesktopTarget) {
       });
       session = new RFB(target, socket, { shared: true });
     } catch (error) {
-      console.error('[vncSession] connection setup failed:', error);
+      // The error's name alone: its text can quote the address.
+      console.error('[vncSession] connection setup failed:', (error as Error | null)?.name ?? 'Error');
       connectionStatus.value = 'disconnected';
       streamEnd.value = viewerStateForClose({ code: 1006, reason: '' });
       return;
     }
     rfb.value = session;
     applyViewportStrategy(session);
+    session.focusOnClick = screenTakesFocus;
 
     session.addEventListener('connect', () => {
       if (rfb.value !== session) return;
@@ -208,6 +214,42 @@ export function useVncSession(desktop: DesktopTarget) {
   /** Presses one key on the screen in Control (no-op in View only). */
   const pressKey = (key: DesktopKey) => sendKeysym(KEYSYM_BY_KEY[key]);
 
+  /**
+   * Says whether a click or touch on the screen may move the keyboard focus to it, for the running stream and every
+   * later one. The phone viewer says no while its keyboard field has the focus (autobyteus-986).
+   */
+  const setScreenTakesFocus = (takes: boolean) => {
+    screenTakesFocus = takes;
+    if (rfb.value) rfb.value.focusOnClick = takes;
+  };
+
+  /** noVNC's canvas, where it listens for touches and the wheel; null when no stream is in Control. */
+  const controlCanvas = (): HTMLCanvasElement | null =>
+    rfb.value && mode.value === 'control' ? container.value?.querySelector('canvas') ?? null : null;
+
+  /**
+   * Makes noVNC give up a finger it was told of, without a click (autobyteus-986: the viewer takes the gesture). Four
+   * made-up fingers join it, which noVNC reads as no gesture, and all five are lifted; a drag already running ends
+   * where it is. Only for a finger noVNC saw start: it throws on the end of one it never saw.
+   */
+  const cancelTouch = (identifier: number) => {
+    const canvas = controlCanvas();
+    if (!canvas) return;
+    const tell = (type: 'touchstart' | 'touchend', identifiers: number[]) => canvas.dispatchEvent(Object.assign(
+      new Event(type, { cancelable: true }),
+      { changedTouches: identifiers.map((id) => ({ identifier: id, clientX: 0, clientY: 0 })) },
+    ));
+    tell('touchstart', MADE_UP_FINGERS);
+    tell('touchend', [identifier, ...MADE_UP_FINGERS]);
+  };
+
+  /** Scrolls the screen at a client point, as a mouse wheel there (no-op in View only). */
+  const scrollAt = (point: { x: number; y: number }, deltaX: number, deltaY: number) => {
+    controlCanvas()?.dispatchEvent(new WheelEvent('wheel', {
+      clientX: point.x, clientY: point.y, deltaX, deltaY, cancelable: true,
+    }));
+  };
+
   /** Re-applies the scale-to-fit strategy after the tile changes size (for example Maximize). */
   const refreshViewport = () => {
     const session = rfb.value;
@@ -231,5 +273,8 @@ export function useVncSession(desktop: DesktopTarget) {
     pressKey,
     remoteClipboardText: readonly(remoteClipboardText),
     sendClipboardText,
+    cancelTouch,
+    scrollAt,
+    setScreenTakesFocus,
   };
 }

@@ -1,0 +1,92 @@
+Check: round 2, API-15 (round 1's O-3): on the iPhone, after a drag that starts on the computer's picture in the application's page, the next tap on the page is lost
+Command: bash ios-run.sh <run> lan "<application>" <key> <computer> testPWhatEatsTheNextTap | testSStructureAloneInSafari | testQSafariAlone (temporary XCUITest; each drag is two 200 pt drags; "after N tap(s)" = taps on Control until the viewer opened)
+Commit: dff559d2b0 (code 299c3266da)
+Environment: ENV-3, iOS 26.1 simulator, iPhone 17; journey node over LAN; real computer. Variants are copies of the built sample page changed at run time (never committed)
+Date: 2026-12-28
+Note: XCUITest drags, not a real finger. Runs in which the drag started on the picture itself (found by its colour) are r2-o3b-*.
+
+== The page as shipped (tap layer with its click listener)
+drag starts on the picture at y=669, Control y=441
+TAPS Computer Desk, drag on the picture, lifted moving: opened=true after 2 tap(s), Control y=407
+drag starts on the picture at y=636, Control y=407
+TAPS Computer Desk, drag on the picture, held still before lifting: opened=true after 2 tap(s), Control y=407
+TAPS Computer Desk, drag on the title: opened=true after 1 tap(s), Control y=407
+drag starts on the picture at y=636, Control y=407
+TAPS Computer Desk, drag on the picture, lifted moving (2): opened=true after 2 tap(s), Control y=407
+drag starts on the picture at y=636, Control y=407
+TAPS Computer Desk, drag on the picture, lifted moving, 12 s before the tap: opened=true after 2 tap(s), Control y=407
+TAPS Computer Desk, no drag: opened=true after 1 tap(s), Control y=407
+
+== Copy 'no listener': the layer is there, without a click listener
+TAPS Computer Desk no listener, drag on the picture, lifted moving: opened=true after 2 tap(s), Control y=407
+TAPS Computer Desk no listener, drag on the picture, held still before lifting: opened=true after 2 tap(s), Control y=407
+TAPS Computer Desk no listener, drag on the title: opened=true after 1 tap(s), Control y=407
+TAPS Computer Desk no listener, drag on the picture, lifted moving (2): opened=true after 2 tap(s), Control y=407
+TAPS Computer Desk no listener, drag on the picture, lifted moving, 12 s before the tap: opened=true after 2 tap(s), Control y=407
+TAPS Computer Desk no listener, no drag: opened=true after 1 tap(s), Control y=407
+
+== Copy 'layer off': the layer has pointer-events:none, so the finger lands on noVNC's canvas (touch-action:none, the page does not scroll)
+drag starts on the picture at y=800, Control y=572
+TAPS Computer Desk layer off, drag on the picture, lifted moving: opened=true after 1 tap(s), Control y=572
+drag starts on the picture at y=800, Control y=572
+TAPS Computer Desk layer off, drag on the picture, held still before lifting: opened=true after 1 tap(s), Control y=572
+TAPS Computer Desk layer off, drag on the title: opened=true after 1 tap(s), Control y=441
+drag starts on the picture at y=669, Control y=441
+TAPS Computer Desk layer off, drag on the picture, lifted moving (2): opened=true after 1 tap(s), Control y=441
+drag starts on the picture at y=669, Control y=441
+TAPS Computer Desk layer off, drag on the picture, lifted moving, 12 s before the tap: opened=true after 1 tap(s), Control y=441
+TAPS Computer Desk layer off, no drag: opened=true after 1 tap(s), Control y=441
+
+== Copy 'events': the page as shipped plus listeners on its document that write the touches onto the page (first five rounds; later rounds of that run tapped the picture, which opens the viewer, and measured my test)
+TAPS Computer Desk events, drag on the picture, lifted moving: opened=true after 1 tap(s), Control y=407
+TAPS Computer Desk events, drag on the picture, held still before lifting: opened=true after 1 tap(s), Control y=407
+TAPS Computer Desk events, drag on the title: opened=true after 1 tap(s), Control y=407
+TAPS Computer Desk events, drag on the picture, lifted moving, 12 s before the tap: opened=true after 1 tap(s), Control y=407
+TAPS Computer Desk events, swipe up on the page's middle: opened=true after 1 tap(s), Control y=407
+
+== The same copy, rerun with drags started on the picture
+TAPS Computer Desk events, drag on the picture, lifted moving: opened=true after 1 tap(s), Control y=407
+TAPS Computer Desk events, drag on the picture, held still before lifting: opened=true after 1 tap(s), Control y=407
+TAPS Computer Desk events, drag on the title: opened=true after 1 tap(s), Control y=407
+TAPS Computer Desk events, drag on the picture, lifted moving (2): opened=true after 1 tap(s), Control y=407
+TAPS Computer Desk events, drag on the picture, lifted moving, 12 s before the tap: opened=true after 1 tap(s), Control y=407
+TAPS Computer Desk events, no drag: opened=true after 1 tap(s), Control y=407
+
+== Stand-alone page in iOS Safari: a layer over a canvas with touch-action:none, or over a plain block; in an iframe or not; with a touchstart listener
+STRUCTURE kind=canvas&frame=1, drag on the block: counted after 1 tap(s); button y=192
+STRUCTURE kind=canvas&frame=1, drag on the title: counted after 1 tap(s); button y=192
+STRUCTURE kind=canvas&frame=1, drag on the block (2): counted after 1 tap(s); button y=192
+STRUCTURE kind=canvas&frame=1, drag on the block (3): counted after 1 tap(s); button y=192
+STRUCTURE kind=canvas&frame=1, no drag: counted after 1 tap(s); button y=192
+STRUCTURE kind=canvas, drag on the block: counted after 1 tap(s); button y=192
+STRUCTURE kind=canvas, drag on the title: counted after 1 tap(s); button y=192
+STRUCTURE kind=canvas, drag on the block (2): counted after 1 tap(s); button y=192
+STRUCTURE kind=canvas, drag on the block (3): counted after 1 tap(s); button y=192
+STRUCTURE kind=canvas, no drag: counted after 1 tap(s); button y=192
+STRUCTURE kind=plain&frame=1, drag on the block: counted after 1 tap(s); button y=192
+STRUCTURE kind=plain&frame=1, drag on the title: counted after 1 tap(s); button y=192
+STRUCTURE kind=plain&frame=1, drag on the block (2): counted after 1 tap(s); button y=192
+STRUCTURE kind=plain&frame=1, drag on the block (3): counted after 1 tap(s); button y=192
+STRUCTURE kind=plain&frame=1, no drag: counted after 1 tap(s); button y=192
+STRUCTURE kind=canvas&frame=1&listen=1, drag on the block: counted after 1 tap(s); button y=192
+STRUCTURE kind=canvas&frame=1&listen=1, drag on the title: counted after 1 tap(s); button y=192
+STRUCTURE kind=canvas&frame=1&listen=1, drag on the block (2): counted after 1 tap(s); button y=192
+STRUCTURE kind=canvas&frame=1&listen=1, drag on the block (3): counted after 1 tap(s); button y=192
+STRUCTURE kind=canvas&frame=1&listen=1, no drag: counted after 1 tap(s); button y=192
+
+== Stand-alone page in iOS Safari, one 60 pt drag (first probe)
+SAFARI layer=click, drag on the block: counted after 1 tap(s)
+SAFARI layer=click, drag on the block, held still: counted after 1 tap(s)
+SAFARI layer=click, drag on the title: counted after 1 tap(s)
+SAFARI layer=click, drag on the block (2): counted after 1 tap(s)
+SAFARI layer=click, no drag: counted after 1 tap(s)
+SAFARI layer=plain, drag on the block: counted after 1 tap(s)
+SAFARI layer=plain, drag on the block, held still: counted after 1 tap(s)
+SAFARI layer=plain, drag on the title: counted after 1 tap(s)
+SAFARI layer=plain, drag on the block (2): counted after 1 tap(s)
+SAFARI layer=plain, no drag: counted after 1 tap(s)
+SAFARI layer=none, drag on the block: counted after 1 tap(s)
+SAFARI layer=none, drag on the block, held still: counted after 1 tap(s)
+SAFARI layer=none, drag on the title: counted after 1 tap(s)
+SAFARI layer=none, drag on the block (2): counted after 1 tap(s)
+SAFARI layer=none, no drag: counted after 1 tap(s)

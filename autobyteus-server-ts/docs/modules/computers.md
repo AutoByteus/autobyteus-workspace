@@ -396,7 +396,8 @@ screen through the same input filter and stream bridge as the node desktop. Clos
 `COMPUTER_DESKTOP_INVALID_REQUEST` / `COMPUTER_DESKTOP_VIEWER_PROTOCOL`, 4404 `COMPUTER_DESKTOP_UNAVAILABLE` (no such
 computer, not ready, or removed), 4429 `COMPUTER_DESKTOP_TOO_MANY_VIEWERS` (one count with the node desktop: 4 on
 the node, 2 per phone), 4502 `COMPUTER_DESKTOP_DISCONNECTED` (the computer went away while viewed). Both routes are
-the owner's: a paired phone is refused (`NODE_ROUTE_NOT_PERMITTED`); phones come later (FU-739-05). Studio's
+the owner's: a paired phone is refused (`NODE_ROUTE_NOT_PERMITTED`). A phone reaches a computer only through an
+application's page ([Computers for applications](#computers-for-applications)). Studio's
 Computers tab shows the viewed run's computers and, in the desktop app, the kept computers (a stopped one as a tile with
 Start) above the node desktop tile; the `create_computer` card offers **Open computer**
 (`autobyteus-web/docs/terminal.md`).
@@ -450,10 +451,13 @@ gets the computer tools by ticking the Computer Engine in its `agent-config.json
   computer no application owns, or the reasons `application_removed`, `run_deleted` and `start_failed`, give none). `producer` is
   the creating run with the team member's name.
 
-Routes (owner-only, behind the page token): `GET /rest/application-pages/:applicationId/:pageToken/computers` and
+Routes (behind the page token; the owner's and, through the phone page pass in the page path, a paired phone's,
+autobyteus-986): `GET /rest/application-pages/:applicationId/:pageToken/computers` and
 `/ws/application-pages/:applicationId/:pageToken/computers/:computerId/desktop?mode=view|control` (the same desktop
 stream, input filter, viewer count and closes as `/ws/computer-desktop`; the closes live in
-`src/api/websocket/computer-desktop-closes.ts`; Control input counts as use). Standalone: `GET /_autobyteus/computers`
+`src/api/websocket/computer-desktop-closes.ts`; Control input counts as use). A phone gets exactly the computers of the
+page's application, never another of the node's; removing the phone or turning Phone Access off closes its open screens
+(node access model NAS-71, NA-11). Standalone: `GET /_autobyteus/computers`
 → `409 COMPUTERS_NEED_STUDIO`. The backend's `context.computers.list()` and `.remove(computerId)` go through the
 engine's `computers` capability. Stopping an application removes its computers (`application_stopped`), after its
 bindings; Stop reports a computer that could not be removed, and **Try again** removes it. Removing a package removes

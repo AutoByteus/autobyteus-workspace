@@ -6,6 +6,7 @@ import type {
   ApplicationRouteResponse,
   ApplicationAgentTargetAddress,
   ApplicationComputer,
+  ApplicationComputerScreenMode,
   ApplicationRequiredExtension,
 } from "@autobyteus/application-sdk-contracts";
 import type { ApplicationAgentConversationClient } from "./application-agent-conversation-client.js";
@@ -18,8 +19,7 @@ import type {
   ApplicationBackendWebSocketConnectOptions,
 } from "./application-backend-websocket-connection.js";
 
-/** How a page shows a computer's screen: watch it, or operate it too (autobyteus-752). */
-export type ApplicationComputerScreenMode = "view" | "control";
+export type { ApplicationComputerScreenMode };
 
 export type ApplicationClientTransport = {
   connectAgentCommunication: (

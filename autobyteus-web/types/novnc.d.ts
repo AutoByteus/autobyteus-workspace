@@ -13,6 +13,8 @@ declare module '@novnc/novnc' {
     clipViewport: boolean;
     scaleViewport: boolean;
     resizeSession: boolean;
+    /** Whether a click or touch on the screen moves the keyboard focus to it; true unless told otherwise. */
+    focusOnClick: boolean;
 
     disconnect(): void;
     /** Sends one key event; `down` omitted sends a press and a release. A no-op while `viewOnly`. */

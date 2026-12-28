@@ -30,3 +30,16 @@ export const buildApplicationHostTransport = (
     agentCommunicationWebSocketBaseUrl: `${websocketBaseUrl}/ws${pagePath}/agent-communication`,
   }
 }
+
+/**
+ * One computer's desktop stream as an application's page reaches it (autobyteus-986), for the host's own viewer: the
+ * address holds the page pass, so it is never logged.
+ */
+export const applicationComputerStreamUrl = (
+  endpoints: NodeEndpoints,
+  pagePath: string,
+  computerId: string,
+): string => {
+  const websocketBaseUrl = toWebsocketBase(normalizeNodeBaseUrl(endpoints.rest.replace(/\/+$/, '')))
+  return `${websocketBaseUrl}/ws${pagePath}/computers/${encodeURIComponent(computerId)}/desktop`
+}

@@ -5,12 +5,20 @@ export type ComputerScreenEndReason = "removed" | "not-available" | "too-many-sc
 
 /** One computer's screen in a page element: switch its mode, close it, hear when it ends. */
 export type ComputerScreen = {
-  /** Reconnects in the other mode (the node fixes the mode per stream). */
+  /**
+   * Reconnects in the other mode (the node fixes the mode per stream). On a phone (autobyteus-986), `control` hands the
+   * computer to AutoByteus's viewer, and `view` takes it back.
+   */
   setMode: (mode: ApplicationComputerScreenMode) => void;
   /** Ends the screen; `onEnded` is not called for it. */
   close: () => void;
   /** Called once when the screen ends by itself; returns the unsubscribe. */
   onEnded: (listener: (reason: ComputerScreenEndReason) => void) => () => void;
+  /**
+   * Called after every mode change, by the page or because the user gave the computer back in AutoByteus's viewer
+   * (autobyteus-986); returns the unsubscribe.
+   */
+  onModeChanged: (listener: (mode: ApplicationComputerScreenMode) => void) => () => void;
 };
 
 /** The desktop stream's closes (the node's `computer-desktop-closes.ts`); any other end is `connection-failed`. */
@@ -61,6 +69,7 @@ export const createComputerScreenSession = (input: {
   mode: ApplicationComputerScreenMode;
 }): ComputerScreen => {
   const listeners = new Set<(reason: ComputerScreenEndReason) => void>();
+  const modeListeners = new Set<(mode: ApplicationComputerScreenMode) => void>();
   let mode = input.mode;
   let current: { socket: SocketLike; viewer: ViewerLike } | null = null;
   let finished = false;
@@ -114,6 +123,27 @@ export const createComputerScreenSession = (input: {
     return stream.socket;
   };
 
+  /** Opens the current mode's stream once the old one has closed (or after a short wait). */
+  const reopenAfter = (closing: SocketLike | null): void => {
+    if (!closing || closing.readyState === SOCKET_CLOSED) return open();
+    let done = false;
+    const reopen = (): void => {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      closing.removeEventListener("close", reopen);
+      cancelSwitch = null;
+      open();
+    };
+    const timer = setTimeout(reopen, MODE_SWITCH_CLOSE_WAIT_MS);
+    closing.addEventListener("close", reopen);
+    cancelSwitch = () => {
+      done = true;
+      clearTimeout(timer);
+      closing.removeEventListener("close", reopen);
+    };
+  };
+
   open();
   return {
     setMode: (next) => {
@@ -121,35 +151,24 @@ export const createComputerScreenSession = (input: {
       mode = next;
       cancelSwitch?.();
       cancelSwitch = null;
-      const closing = drop();
-      if (!closing || closing.readyState === SOCKET_CLOSED) return open();
-      let done = false;
-      const reopen = (): void => {
-        if (done) return;
-        done = true;
-        clearTimeout(timer);
-        closing.removeEventListener("close", reopen);
-        cancelSwitch = null;
-        open();
-      };
-      const timer = setTimeout(reopen, MODE_SWITCH_CLOSE_WAIT_MS);
-      closing.addEventListener("close", reopen);
-      cancelSwitch = () => {
-        done = true;
-        clearTimeout(timer);
-        closing.removeEventListener("close", reopen);
-      };
+      reopenAfter(drop());
+      for (const listener of [...modeListeners]) listener(next);
     },
     close: () => {
       cancelSwitch?.();
       cancelSwitch = null;
       finished = true;
       listeners.clear();
+      modeListeners.clear();
       drop();
     },
     onEnded: (listener) => {
       listeners.add(listener);
       return () => { listeners.delete(listener); };
+    },
+    onModeChanged: (listener) => {
+      modeListeners.add(listener);
+      return () => { modeListeners.delete(listener); };
     },
   };
 };

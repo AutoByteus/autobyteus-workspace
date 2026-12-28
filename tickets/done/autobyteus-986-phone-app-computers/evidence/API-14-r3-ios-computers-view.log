@@ -1,0 +1,26 @@
+Check: round 3, API-14: the phone's Computers view in the iPhone app (keyboard cases as API-06)
+Command: bash ios-run.sh r3-view lan "Computer Desk" current <computer> testOTheComputersView (temporary XCUITest), after the node's /desk-run step created the listed run
+Commit: e373138023 (product code of 11eca44540; fix c31068982a)
+Environment: macOS arm64; iOS 26.1 simulator; journey node over LAN; the node desktop is the screen of a test computer through a temporary socket forwarder
+Date: 2026-12-28
+Note: "cannot aim" = that target was hidden by the keyboard, so no tap was made. AC-012 on the iPhone is asserted, not logged: no "Fit" button after Control connects in landscape and none after full screen is left (screenshots 41a, 41).
+
+press Full screen at frame (760.0, -1.0, 48.0, 49.0), app (874.0, 402.0)
+ok a tap on the field, keyboard closed: aimed y=367, arrived on f
+ok a tap on the button with the keyboard open: aimed y=437, arrived on b
+cannot aim: a tap on the tap target with the keyboard open
+ok a tap on the field with the keyboard open: aimed y=350, arrived on f
+ok the field again, keyboard open: aimed y=350, arrived on f
+two fingers 0 scale 1.8: field box was Optional((0.0, 325.0, 172.0, 50.0)), now Optional((0.0, 288.0, 163.0, 67.0)), presses 0, keyboard open true
+ok a tap on the tap target after the keyboard was put away: aimed y=571, arrived on c
+ok a tap on the button after the keyboard was put away: aimed y=438, arrived on b
+ok a tap on the field after the keyboard was put away: aimed y=321, arrived on f
+cannot aim: a tap on the tap target sideways
+ok a tap on the button sideways: aimed y=167, arrived on b
+sideways: keyboard open before the tap=true, after=true, tapped=true
+upright again: keyboard open=true
+full screen from the keyboard: keyboard open=false, app (874.0, 402.0)
+ok a tap on the tap target in full screen: aimed y=226, arrived on c
+press Show controls at frame (459.0, 0.0, 116.0, 28.0), app (874.0, 402.0)
+Test Case '-[AutoByteusMobileUITests.Tmp986UITests testOTheComputersView]' passed (100.213 seconds).
+** TEST EXECUTE SUCCEEDED **

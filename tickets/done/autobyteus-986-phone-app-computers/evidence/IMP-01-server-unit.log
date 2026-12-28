@@ -1,0 +1,12 @@
+Check: IMP-01
+Command: pnpm -C autobyteus-server-ts exec vitest run tests/unit/node-access/node-route-permissions.test.ts tests/unit/api/rest/app-pages tests/unit/api/websocket/app-pages tests/unit/application-computers tests/unit/api/security --no-watch
+Commit: d533436050
+Environment: macOS (Darwin 25.6.0), Node v22.23.1, pnpm 10.28.2
+Date: 2026-12-28
+This is an excerpt of the run's log.
+---
+
+## Result (tests-server-step5-unit.log)
+ Test Files  13 passed (13)
+      Tests  88 passed (88)
+

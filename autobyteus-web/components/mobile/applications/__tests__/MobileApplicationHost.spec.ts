@@ -47,7 +47,7 @@ const surface = ref<ApplicationSurfaceLaunchState>({ state: 'waiting_for_ready',
 const KeptPageStub = defineComponent({
   name: 'ApplicationKeptPage',
   props: ['applicationId', 'iframeLaunchId', 'presentation'],
-  emits: ['launch-state'],
+  emits: ['launch-state', 'computer-viewer'],
   setup(props, { emit, expose }) {
     expose({ retry: mocks.retry });
     watch(surface, (value) => emit('launch-state', value), { immediate: true });
@@ -55,6 +55,7 @@ const KeptPageStub = defineComponent({
   },
 });
 const ConfigureStub = defineComponent({ name: 'MobileApplicationConfigure', emits: ['back', 'saved'], setup: () => () => h('div', { 'data-testid': 'configure' }) });
+const ViewerStub = defineComponent({ name: 'MobileDesktopViewer', props: ['target', 'title', 'firstMode'], emits: ['back', 'refused'], setup: () => () => h('div', { 'data-testid': 'desktop-viewer' }) });
 
 const feed = (running: string[], stopped: string[] = [], nodeInstanceId = 'node-1') => useRunningApplicationsStore().applyMessage({
   type: 'RUNNING_APPLICATIONS',
@@ -70,7 +71,7 @@ const mountHost = async (query: Record<string, string> = {}) => {
   const router = await createMobileTestRouter(query);
   const wrapper = mount(MobileApplicationHost, {
     props: { nodeName: 'Office Mac', connected: true },
-    global: { plugins: [router], stubs: { ApplicationKeptPage: KeptPageStub, MobileApplicationConfigure: ConfigureStub } },
+    global: { plugins: [router], stubs: { ApplicationKeptPage: KeptPageStub, MobileApplicationConfigure: ConfigureStub, MobileDesktopViewer: ViewerStub } },
   });
   await flushPromises();
   return { router, wrapper };
@@ -275,5 +276,50 @@ describe('MobileApplicationHost', () => {
     await flushPromises();
     expect(wrapper.find('[data-testid="application-microphone-notice"]').exists()).toBe(false);
     expect(back().classes()).not.toContain('sr-only');
+  });
+
+  it('autobyteus-986: the page\'s computer viewer lies over the application and covers the page; its back and the page going each take one step', async () => {
+    enterWithoutNode();
+    feed(['app-1']);
+    surface.value = { state: 'bootstrapped', reason: null };
+    const { wrapper, router } = await mountHost({ screen: 'applications' });
+    await router.push({ path: '/mobile', query: { screen: 'app', app: 'app-1' } });
+    await flushPromises();
+    const host = useApplicationHostStore();
+    const reply = vi.fn();
+    const open = async (viewId: string) => {
+      wrapper.getComponent(KeptPageStub).vm.$emit('computer-viewer', {
+        page: { applicationId: 'app-1', iframeLaunchId: host.getLaunchState('app-1').iframeLaunchId, pagePath: '/application-pages/app-1/pass' },
+        request: { kind: 'open', viewId, computerId: 'pc', mode: 'control' },
+        reply,
+      });
+      await flushPromises();
+    };
+
+    await open('view-1');
+    const viewer = wrapper.getComponent(ViewerStub);
+    expect(viewer.props()).toEqual({
+      target: { kind: 'application-computer', streamUrl: 'ws://127.0.0.1:43123/ws/application-pages/app-1/pass/computers/pc/desktop' },
+      title: 'Signal Desk',
+      firstMode: 'control',
+    });
+    expect(host.isPageCovered).toBe(true);
+    expect(wrapper.find('[data-testid="mobile-application-page-app-1"]').exists()).toBe(true);
+    viewer.vm.$emit('refused');
+    expect(wrapper.emitted('check-session')).toHaveLength(1);
+    viewer.vm.$emit('back');
+    await flushPromises();
+    expect(router.currentRoute.value.query).toEqual({ screen: 'app', app: 'app-1' });
+    expect(wrapper.find('[data-testid="desktop-viewer"]').exists()).toBe(false);
+    expect(host.isPageCovered).toBe(false);
+    expect(reply.mock.calls).toEqual([[{ kind: 'closed', viewId: 'view-1' }]]);
+
+    await open('view-2');
+    feed([], ['app-1']);
+    await flushPromises();
+    expect(router.currentRoute.value.query).toEqual({ screen: 'app', app: 'app-1' });
+    expect(wrapper.find('[data-testid="desktop-viewer"]').exists()).toBe(false);
+    expect(wrapper.get('[data-testid="mobile-application-state-title"]').text()).toBe('Signal Desk was stopped');
+    expect(reply).toHaveBeenLastCalledWith({ kind: 'closed', viewId: 'view-2' });
   });
 });

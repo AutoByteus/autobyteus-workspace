@@ -1,0 +1,27 @@
+Check: IMP-06
+Command: pnpm -C autobyteus-application-sdk-contracts build && test; pnpm -C autobyteus-application-frontend-sdk build && test; pnpm -C applications/computer-desk run typecheck && pnpm -C applications/computer-desk test
+Commit: a249b63ada
+Environment: macOS (Darwin 25.6.0), Node v22.23.1, pnpm 10.28.2
+Date: 2026-12-28
+This is an excerpt of the run's log.
+---
+
+## Contracts (contracts-final.log)
+# tests 27
+# pass 27
+# fail 0
+# skipped 0
+
+## Frontend SDK (tests and type tests) (sdk-final.log)
+> pnpm --filter "@autobyteus/application-frontend-sdk..." run build && node --test tests/application-startup.test.mjs tests/application-connections.test.mjs tests/application-external-links.test.mjs tests/application-computers.test.mjs tests/application-required-extensions.test.mjs tests/computer-screen-session.test.mjs tests/application-agent-conversations.test.mjs tests/agent-chat-controller.tes
+# tests 101
+# pass 101
+# fail 0
+# skipped 0
+
+## Sample application (desk-final.log)
+> autobyteus-app typecheck
+Type check passed.
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+

@@ -1,0 +1,82 @@
+Check: IMP-16 (the Android app with Gboard, CR-003 and the keyboard put away)
+Command: temporary harness outside the repository (adb taps and Gboard key taps, page state over the WebView debug port,
+  what the computer's screen received read from the probe's scripted screen, held up by a temporary uncommitted hook)
+Commit: 07f7c2aa6c plus the whole IR-002 change (web bundle rebuilt from it); debug APK built from the same worktree
+Environment: macOS (Darwin 25.6.0); my own windowless Android 15 (API 35) emulator, 1080x2400, Gboard; load average 20-50
+Date: 2026-12-28
+Look for: "onTheButton" true, "keyboardShown" true and focus in the keyboard field while it is open; after Back,
+  "keyboardShown" false after the tap.
+Screenshot: IMP-16-android-tap-with-keyboard-open.png (after a tap on the button with Gboard open).
+Two fingers were given to the WebView over its debug port: events injected at the emulator's virtual touchscreen
+(`adb emu event send`) made Gboard switch to its hardware-keyboard toolbar and Android offer its stylus sheet.
+---
+
+=== Before the second change (focusOnClick off with the field's focus, nothing done on a keyboard put away) ===
+after Back: {"focus":"mobile-desktop-viewer-keyboard-input","mode":"control","full":"false","fit":false,"innerHeight":842} keyboardShown false
+tap after Back: {"pressMs":0,"aimedAt":[541,1448],"shownAfterAt":[541,1038],"presses":[{"x":960,"y":704,"mask":1}],"onTheButton":[true],"keyboardShown":true,"focus":"mobile-desktop-viewer-keyboard-input"}
+  (the tap landed, and brought the keyboard back up)
+
+=== The fix (driver output) ===
+--- step pair
+--- step open
+opened {"focus":"iframe","mode":"control","full":"false","fit":false,"innerHeight":842} {"x":541,"y":1448,"w":111,"h":50}
+--- step keyboardOpen
+without the keyboard: {"pressMs":0,"aimedAt":[541,1448],"shownAfterAt":[541,1448],"presses":[{"x":960,"y":704,"mask":1}],"onTheButton":[true],"keyboardShown":false,"focus":"canvas"}
+typing: {"typed":"hello","computerGot":"hello","keyboardShown":true,"focus":"mobile-desktop-viewer-keyboard-input"}
+tap after typing: {"pressMs":0,"aimedAt":[541,1038],"shownAfterAt":[541,1038],"presses":[{"x":960,"y":703,"mask":1}],"onTheButton":[true],"keyboardShown":true,"focus":"mobile-desktop-viewer-keyboard-input"}
+typing again, Keyboard not tapped: {"typed":"world","computerGot":"world","keyboardShown":true,"focus":"mobile-desktop-viewer-keyboard-input"}
+a 120 ms tap: {"pressMs":120,"aimedAt":[541,1038],"shownAfterAt":[541,1038],"presses":[{"x":960,"y":703,"mask":1}],"onTheButton":[true],"keyboardShown":true,"focus":"mobile-desktop-viewer-keyboard-input"}
+a long press: {"pressMs":800,"aimedAt":[541,1038],"shownAfterAt":[541,1038],"presses":[{"x":960,"y":703,"mask":1}],"onTheButton":[true],"keyboardShown":true,"focus":"mobile-desktop-viewer-keyboard-input"}
+--- step cdpFingers
+two fingers (CDP): {"presses":[],"focus":"mobile-desktop-viewer-keyboard-input","mode":"control","full":"false","fit":true,"innerHeight":530,"keyboardShown":true,"buttonBefore":{"x":541,"y":1038,"w":111,"h":50},"buttonNow":{"x":620,"y":1225,"w":337,"h":151}}
+tap on the zoomed picture: {"pressMs":0,"aimedAt":[620,1225],"shownAfterAt":[620,1225],"presses":[{"x":960,"y":705,"mask":1}],"onTheButton":[true],"keyboardShown":true,"focus":"mobile-desktop-viewer-keyboard-input"}
+typing after two fingers: {"typed":"again","computerGot":"again","keyboardShown":true,"focus":"mobile-desktop-viewer-keyboard-input"}
+--- step fit
+fitted {"focus":"body","mode":"control","full":"false","fit":false,"innerHeight":842} {"x":541,"y":1448,"w":111,"h":50}
+--- step closeAndReopen
+keyboard open: {"focus":"mobile-desktop-viewer-keyboard-input","mode":"control","full":"false","fit":false,"innerHeight":530}
+after Back: {"focus":"body","mode":"control","full":"false","fit":false,"innerHeight":842} keyboardShown false
+tap after Back: {"pressMs":0,"aimedAt":[541,1448],"shownAfterAt":[541,1448],"presses":[{"x":960,"y":704,"mask":1}],"onTheButton":[true],"keyboardShown":false,"focus":"canvas"}
+Keyboard again: {"focus":"mobile-desktop-viewer-keyboard-input","mode":"control","full":"false","fit":false,"innerHeight":530} keyboardShown true
+typing: {"typed":"more","computerGot":"more","keyboardShown":true,"focus":"mobile-desktop-viewer-keyboard-input"}
+closed with Back, then Keyboard without any touch between: {"focus":"mobile-desktop-viewer-keyboard-input","mode":"control","full":"false","fit":false,"innerHeight":530} keyboardShown true
+--- step outside
+dark room above/below the picture (CSS px): 103 103
+tap outside the picture: {"focus":"body","mode":"control","full":"false","fit":false,"innerHeight":842} keyboardShown false
+--- step rotate
+turned sideways, keyboard open before: {"focus":"mobile-desktop-viewer-keyboard-input","mode":"control","full":"false","fit":false,"innerHeight":127} keyboardShown true
+upright again: {"focus":"mobile-desktop-viewer-keyboard-input","mode":"control","full":"false","fit":false,"innerHeight":530} keyboardShown true
+Back after turning: {"focus":"body","mode":"control","full":"false","fit":false,"innerHeight":842} keyboardShown false
+--- step facts
+facts {"focus":"body","mode":"control","full":"false","fit":false,"innerHeight":842} keyboardShown false
+--- step fullScreen
+FAILED timed out: the strip's Keyboard on screen ("Cannot read properties of undefined (reading 'match')")
+--- step fullScreen
+dismissed Android's first-run full-screen notice
+full screen, keyboard: {"focus":"mobile-desktop-viewer-keyboard-input","mode":"control","full":"true","fit":false,"innerHeight":151} keyboardShown true
+full screen, tap with the keyboard open: the button is not on screen
+full screen, text committed to the focused field: {"computerGot":"side","focus":"mobile-desktop-viewer-keyboard-input","mode":"control","full":"true","fit":false,"innerHeight":151}
+full screen, after Back: {"focus":"body","mode":"control","full":"true","fit":false,"innerHeight":412} keyboardShown false
+full screen, tap after Back: {"pressMs":0,"aimedAt":[1201,706],"shownAfterAt":[1201,706],"presses":[{"x":960,"y":704,"mask":1}],"onTheButton":[true],"keyboardShown":false,"focus":"canvas"}
+left full screen {"focus":"body","mode":"control","full":"false","fit":false,"innerHeight":364}
+--- step facts
+facts {"focus":"body","mode":"control","full":"false","fit":false,"innerHeight":364} keyboardShown false
+--- step fullScreenTap
+full screen, tap on the picture with the keyboard open: {"presses":[{"x":960,"y":705,"mask":1}],"focus":"mobile-desktop-viewer-keyboard-input","mode":"control","full":"true","fit":false,"innerHeight":151,"keyboardShown":true}
+left full screen {"focus":"body","mode":"control","full":"false","fit":false,"innerHeight":364}
+--- step fullScreenOnly
+before {"focus":"body","mode":"control","full":"false","fit":false,"innerHeight":842}
+in full screen {"focus":"body","mode":"control","full":"true","fit":false,"innerHeight":412}
+left full screen {"focus":"body","mode":"control","full":"false","fit":false,"innerHeight":364}
+--- step fullScreenOnly
+before {"focus":"body","mode":"control","full":"false","fit":false,"innerHeight":842}
+in full screen {"focus":"body","mode":"control","full":"true","fit":false,"innerHeight":412}
+left full screen {"focus":"body","mode":"control","full":"false","fit":false,"innerHeight":842}
+
+Notes on this run
+- "full screen, tap with the keyboard open: the button is not on screen": in landscape full screen the button was out of
+  view above Gboard; the tap was done in the next full-screen step on the middle of what showed (press at 960,705).
+- The "fullScreen" step's first try stopped at Android's first-run "Viewing full screen" notice.
+- "left full screen ... innerHeight 364" (still sideways): happens with auto-rotate off on this emulator, with or without
+  a keyboard ("fullScreenOnly"); with auto-rotate on, portrait comes back (842). Not from this change (the ticket's only
+  Android change is a comment). Follow-up FU-007.

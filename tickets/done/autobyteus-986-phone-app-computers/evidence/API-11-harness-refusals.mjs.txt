@@ -1,0 +1,73 @@
+// Check: API-11 AC-006 refusals
+// Commit: 0f588502d2 (code), ba01e95da3 (HEAD)
+// Environment: macOS 26.6, temporary harness, not part of the repository
+// Date: 2026-12-28
+// TEMPORARY (autobyteus-986 API/E2E, API-11 / AC-006): what a paired phone is refused on the journey node with real
+// computers. A process of its own, so nothing but the phone's credential (or the page pass) goes with a request.
+// Usage: node api11.mjs <stack dir>
+import fs from 'node:fs';
+import path from 'node:path';
+import net from 'node:net';
+const [stack] = process.argv.slice(2);
+const info = JSON.parse(fs.readFileSync(path.join(stack, 'stack-info.json'), 'utf8'));
+const hide = text => String(text).replace(/pp\.[^/"?]+/g, 'pp.…').replace(/access_token=[^&\s"]+/g, 'access_token=…').replace(/mra_[A-Za-z0-9_-]+/g, 'mra_…');
+const control = async route => (await fetch(`http://127.0.0.1:${info.controlPort}${route}`, { signal: AbortSignal.timeout(260_000) })).json();
+const node = `http://127.0.0.1:${info.port}`;
+const credential = async () => { await control('/phone-credential'); return fs.readFileSync(path.join(stack, 'phone-credential'), 'utf8'); };
+// The WebSocket upgrade read on the wire: a refusal before the upgrade is an HTTP status, one after it a close frame.
+const ws = (route) => new Promise((resolve) => {
+  let got = Buffer.alloc(0); let finished = false;
+  const socket = net.connect(info.port, '127.0.0.1', () => socket.write(`GET ${route} HTTP/1.1\r\nHost: 127.0.0.1:${info.port}\r\nConnection: Upgrade\r\nUpgrade: websocket\r\nSec-WebSocket-Version: 13\r\nSec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==\r\n\r\n`));
+  const done = (result) => { if (finished) return; finished = true; clearTimeout(timer); socket.destroy(); resolve(result); };
+  const timer = setTimeout(() => done({ opened: false, timeout: true }), 10_000);
+  socket.on('data', (chunk) => {
+    got = Buffer.concat([got, chunk]);
+    const end = got.indexOf('\r\n\r\n'); if (end < 0) return;
+    const status = Number(got.toString('latin1', 9, 12));
+    if (status !== 101) return done({ opened: false, status });
+    const frame = got.subarray(end + 4); if (frame.length < 2 || frame.length < 2 + (frame[1] & 0x7f)) return;
+    const payload = frame.subarray(2, 2 + (frame[1] & 0x7f));
+    if ((frame[0] & 0x0f) === 8) return done({ opened: false, code: payload.readUInt16BE(0), reason: payload.subarray(2).toString() });
+    done({ opened: true, first: payload.toString('latin1').slice(0, 11).trim() });
+  });
+  socket.on('close', () => done({ opened: false, closed: true }));
+  socket.on('error', () => done({ opened: false, error: true }));
+});
+const http = async (route, token) => {
+  const response = await fetch(`${node}${route}`, { headers: token ? { authorization: `Bearer ${token}` } : {} });
+  let body = null; try { body = await response.json(); } catch { /* not JSON */ }
+  return { status: response.status, body };
+};
+const out = {};
+const own = await control('/own-computers');
+out.made = own;
+const app = await control('/ask?app=current&tool=create_computer');
+const appComputer = app.result?.computerId;
+const phone = await credential();
+const token = `access_token=${encodeURIComponent(phone)}`;
+out.noCredential = (await http('/rest/computers', null)).status;
+out.phoneNodeList = (await http('/rest/computers', phone)).status;
+out.phoneKeptStream = await ws(`/ws/computers/${own.keptId}/desktop?mode=view&${token}`);
+out.phonePlainRunStream = await ws(`/ws/computers/${own.plainRunComputerId}/desktop?mode=view&${token}`);
+out.phoneAppComputerOnOwnerRoute = await ws(`/ws/computers/${appComputer}/desktop?mode=view&${token}`);
+const page = await http(`/rest/applications/${encodeURIComponent(info.apps.current)}/page`, phone);
+out.pageStatus = page.status;
+const pass = page.body?.pagePath;
+const listed = await http(`/rest${pass}/computers`, null);
+out.pageList = { status: listed.status, ids: listed.body?.computers?.map(c => c.computerId) };
+out.pageKeptStream = await ws(`/ws${pass}/computers/${own.keptId}/desktop?mode=view`);
+out.pagePlainRunStream = await ws(`/ws${pass}/computers/${own.plainRunComputerId}/desktop?mode=view`);
+out.pageKeptControl = await ws(`/ws${pass}/computers/${own.keptId}/desktop?mode=control`);
+out.pagePlainRunControl = await ws(`/ws${pass}/computers/${own.plainRunComputerId}/desktop?mode=control`);
+out.pageOwnAppStream = await ws(`/ws${pass}/computers/${appComputer}/desktop?mode=view`);
+out.ids = { kept: own.keptId, plainRun: own.plainRunComputerId, app: appComputer };
+console.log(hide(JSON.stringify(out, null, 1)));
+const refused = entry => entry.opened === false && entry.status === 403;
+const ok = Boolean(own.keptId && own.plainRunComputerId && appComputer)
+  && out.noCredential === 401 && out.phoneNodeList === 403
+  && [out.phoneKeptStream, out.phonePlainRunStream, out.phoneAppComputerOnOwnerRoute].every(refused)
+  && out.pageList.status === 200 && out.pageList.ids.includes(appComputer) && !out.pageList.ids.includes(own.keptId) && !out.pageList.ids.includes(own.plainRunComputerId)
+  && [out.pageKeptStream, out.pagePlainRunStream, out.pageKeptControl, out.pagePlainRunControl].every(e => e.code === 4404)
+  && out.pageOwnAppStream.opened === true;
+console.log(`API-11 ${ok ? 'Pass' : 'Fail'}`);
+process.exitCode = ok ? 0 : 1;

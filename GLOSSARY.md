@@ -270,9 +270,11 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
   **desktop stream** in `src/desktop-streams/`). It is not
   the desktop app and not the user's own screen. A **viewer** is one client
   connection showing it; its **mode** is `view` ("View only") or `control`
-  ("Control"), fixed per stream. **Desktop full screen** is the phone
-  viewer's full screen (route `full=1`); in the Android app it also means
-  landscape and hidden system bars (shell-bridge message `desktopFullScreen`).
+  ("Control"), fixed per stream. The phone's **desktop viewer**
+  (`MobileDesktopViewer`) shows the node desktop (the Computers view) or one
+  computer of an open application. **Desktop full screen** is its full screen
+  (route `full=1`); in the Android app it also means landscape and hidden
+  system bars (shell-bridge message `desktopFullScreen`).
 - **Sibling:** a run shown at the same level as another run in the run tree
   (for example two runs one run delegated to). It is not a peer.
 
@@ -782,7 +784,8 @@ The Shared File System extension (autobyteus-834,
   Its screen shows in Studio's **Computers** tab (formerly "VNC Viewer"), one
   tile per computer of the viewed run, and in the desktop app the kept computers, above the node desktop tile
   (`/rest/computers`, `/ws/computer-desktop`, `src/computers/`), and an
-  application's computer also in that application's page (autobyteus-752). Not the user's
+  application's computer also in that application's page (autobyteus-752), on a
+  paired phone too (autobyteus-986). Not the user's
   own machine, which this glossary and the docs also call "this computer"; it
   replaced autobyteus-581's "sandbox" (a word kept only for Chromium's,
   Electron's, the runtimes' and the iframes' sandboxes).

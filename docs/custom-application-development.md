@@ -932,6 +932,7 @@ page and backend. Unlike the other two samples it is AGPL-3.0-only ([`LICENSING.
 
   const screen = showComputerScreen(applicationClient, element, computer.computerId, { mode: "view" });
   screen.setMode("control"); // "view" watches; "control" also types and points, which keeps the computer in use
+  screen.onModeChanged((mode) => { /* keep your View/Control switch in step */ });
   screen.onEnded((reason) => { /* "removed" | "not-available" | "too-many-screens" | "connection-failed" */ });
   screen.close(); // your own close does not call onEnded
   ```
@@ -939,6 +940,13 @@ page and backend. Unlike the other two samples it is AGPL-3.0-only ([`LICENSING.
   Show a `ready` computer. `not-available`: not ready, removed, or not your application's. `too-many-screens`:
   AutoByteus shows 4 screens at a time, Studio's own included. `connection-failed`: anything else, also an AutoByteus
   without computers for applications. A mode switch reconnects.
+- **On a paired phone** the page's picture is too small to work in, so AutoByteus shows the computer in its own viewer,
+  which zooms, types and pastes: `setMode("control")` and a tap on your picture open it, over your page. Your screen's
+  mode is what the viewer was opened with, and when the user leaves it the picture is back in your element in View only:
+  follow `onModeChanged` (a mode you asked for yourself is reported too, when it changes) rather than assuming the mode
+  you set. While your page is hidden the picture is closed and comes back in View only. You write nothing else for the
+  phone. Put the screen in an element with a height and width of its own: on the phone the SDK places its picture in a
+  box filling it.
 - **The backend** has `context.computers.list()` (the same list) and `context.computers.remove(computerId)`, which
   removes one of your computers (`COMPUTER_NOT_FOUND` for an unknown one or another's). Its agent then gets
   `COMPUTER_NOT_FOUND` from the computer tools; a `create_computer` still starting ends with
@@ -967,6 +975,8 @@ page and backend. Unlike the other two samples it is AGPL-3.0-only ([`LICENSING.
   `COMPUTERS_UNAVAILABLE` (an AutoByteus without computers for applications, one that cannot be reached, or a refusal).
 - **Trust.** A computer runs what the agent runs; the user can watch and take control of its screen in Studio's
   Computers tab and in your page. Treat what an agent reads on a web page as untrusted input, as everywhere.
+- **Phone versions.** The phone's viewer and `onModeChanged` need an SDK and an AutoByteus with computers on the phone
+  (autobyteus-986). A page built with an earlier SDK shows the picture in itself on the phone too.
 - **Versions.** Computers need SDK 0.1.4 or later and AutoByteus 1.5.16-beta.3 or later
   ([table above](#versions-and-compatibility)). An application built with an older SDK is not affected. A page built with
   the new SDK on an older AutoByteus gets `COMPUTERS_UNAVAILABLE` from `list()` and `connection-failed` from a screen, and an older

@@ -1,0 +1,37 @@
+Check: iPhone journey over https with 150 ms added delay, every attempt in order; stream overlap
+Command: ios-run.sh <name> https <app> <key> <computer> <tests>; python3 -I overlap.py https
+Commit: ba01e95da3 (code 0f588502d2)
+Environment: ENV-3, journey node over https through a local TLS forwarder (150 ms delay)
+Date: 2026-12-28 09:27
+Note: H9BF testB failed because my test read another computer than the one on screen (API-09-harness-checked-the-wrong-computer.txt). H9B2 failed only at its last check: the picture was below the screen after full screen had turned the phone (see API-06-ios-page-move-and-missed-tap.log). H9B3 is the corrected helper, on a fresh computer.
+
+== run H9A
+MARK 1798444953923 AC-001 page picture; open streams: ["view"]
+Test Case '-[AutoByteusMobileUITests.Tmp986UITests testAPairsAndShowsTheLivePicture]' passed (24.817 seconds).
+** TEST EXECUTE SUCCEEDED **
+
+== run H9BF
+autobyteus-ios/AutoByteusMobileUITests/Tmp986UITests.swift:414: error: -[AutoByteusMobileUITests.Tmp986UITests testBTakesOverZoomsTypesTapsAndGivesBack] : XCTAssertTrue failed - the tap on the field; the computer's page: ["presses": 0, "y": 10, "last": <null>, "h": 973, "f": , "w": 945, "x": 10, "ok": 0]
+Test Case '-[AutoByteusMobileUITests.Tmp986UITests testBTakesOverZoomsTypesTapsAndGivesBack]' failed (45.665 seconds).
+MARK 1798445058789 after quick take overs: page picture drawn=true after 1196 ms, open streams ["view"]
+Test Case '-[AutoByteusMobileUITests.Tmp986UITests testFTakesOverAgainAtOnce]' passed (54.174 seconds).
+** TEST EXECUTE FAILED **
+
+== run H9B2
+MARK 1798445239469 AC-002 field at y=362, keyboard top y=573, screen height 874
+MARK 1798445240648 AC-002 button pressed; keyboard still open at that tap: true
+MARK 1798445287004 AC-005 rounds 0: gesture 0, tap 1 | 1: gesture 0, tap 1 | 2: gesture 0, tap 1 | 3: gesture 0, tap 1 | 4: gesture 0, tap 1 | 5: gesture 0, tap 1 | 6: gesture 0, tap 1 | 7: gesture 0, tap 1 | 8: gesture 0, tap 1 | 9: gesture 0, tap 1
+autobyteus-ios/AutoByteusMobileUITests/Tmp986UITests.swift:131: error: -[AutoByteusMobileUITests.Tmp986UITests testBTakesOverZoomsTypesTapsAndGivesBack] : XCTAssertTrue failed - the picture is back in the page
+Test Case '-[AutoByteusMobileUITests.Tmp986UITests testBTakesOverZoomsTypesTapsAndGivesBack]' failed (114.810 seconds).
+** TEST EXECUTE FAILED **
+
+== run H9B3
+MARK 1798446370819 AC-002 field at y=362, keyboard top y=573, screen height 874
+MARK 1798446371893 AC-002 button pressed; keyboard still open at that tap: true
+MARK 1798446415629 AC-005 rounds 0: gesture 0, tap 1 | 1: gesture 0, tap 1 | 2: gesture 0, tap 1 | 3: gesture 0, tap 1 | 4: gesture 0, tap 1 | 5: gesture 0, tap 1 | 6: gesture 0, tap 1 | 7: gesture 0, tap 1 | 8: gesture 0, tap 1 | 9: gesture 0, tap 1
+MARK 1798446424579 AC-003 streams after back: ["view"]
+Test Case '-[AutoByteusMobileUITests.Tmp986UITests testBTakesOverZoomsTypesTapsAndGivesBack]' passed (84.046 seconds).
+** TEST EXECUTE SUCCEEDED **
+
+== streams over https
+{"via": "https", "streams": 81, "control": 36, "mostAtOnce": 2, "overlaps": 58, "longestOverlapMs": 145, "openNow": 0}
