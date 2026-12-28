@@ -1,0 +1,51 @@
+# Solution Revision Record: autobyteus-987
+
+## SR-001: Analysis answered (2026-12-28)
+
+- Trigger: Project Task autobyteus-987.
+- Result: `report.md`, with evidence in `investigation-notes.md` and `evidence/`.
+- Decision needed from Ryan: DEC-001, which option. Recommended: option 2.
+- Requirements and design: not started; they follow only if he chooses a change.
+
+## SR-002: Ryan's decision, requirements and design (2026-12-28)
+
+- Trigger: Ryan's two messages of 2026-12-28 in the Solution Designer's conversation, quoted in `requirements-doc.md`.
+- Decision: DEC-001, option 2. The engineers evaluate the groups themselves in every ticket; the first split is `runtime-management`.
+- Prior status: analysis only. Current: requirements Approved (REQ-001 to REQ-006, AC-001 to AC-006); design Ready.
+- Added within the direction: DEC-002 to DEC-006. The split also covers the Grok, DeepSeek, ACP and Antigravity tests, and renames the group.
+- Classification: Medium, Low. Route: implementation engineer, without independent design review.
+- Open: FU-001.
+
+## SR-003: One more misplaced test (2026-12-28)
+
+- Trigger: question of the implementation engineer (`implementation_engineer_395d92562d624c78bbc5967ff11a0482`) during implementation.
+- Change: the test in `autobyteus-web/stores/capabilities/` goes to `updates` (DEC-007). `runtime-availability` holds 28 test files, not 29. `autobyteus-web/docs/settings.md` joins the files that name a moved path.
+- Approval: no renewed approval needed; it is within Ryan's direction that a group holds exactly what its name says. Classification and route unchanged.
+
+## SR-004: The role texts go through the package quality check (2026-12-28)
+
+- Trigger: the implementation engineer's question. The pre-commit check of `autobyteus-agents` refuses a change of role texts without a package analysis.
+- Change: DEC-008. The Agent Package Creator Team takes over the texts in `autobyteus-agents`; the implementation engineer keeps the superrepo part. Merge order set: superrepo first, or both together. Text 6 now says "adds, changes or moves", as REQ-004 does.
+- Approval: intended behavior unchanged. Classification and route of the superrepo part unchanged.
+
+## SR-005: Our own team finishes the role texts (2026-12-28)
+
+- Trigger: Ryan stopped the Agent Package Creator Team ("I think it's better to stop it").
+- Change: DEC-009 replaces DEC-008. The implementation engineer applies the texts of the analysis that team left. They close five gaps in the first draft (design, Texts 3 to 6). `TESTING.md` gains one sentence on `others`.
+- Approval: Ryan's intended behavior is unchanged; REQ-003 ("a missing answer is not a pass") is now really enforced. Classification and route unchanged.
+
+## SR-006: All groups, and the Solution Designer finishes (2026-12-28)
+
+- Trigger: Ryan's messages of 2026-12-28 (requirements, quoted), and the blind runs.
+- **AC-003 failed on its first run.** The agent split `runtime-availability` again. It was right: the group still held the Agent Runtimes page. So the criterion rested on a group that was not one feature. The split is adopted, and the check was repeated with a pass bar written down before (`evidence/blind-runs/README.md`).
+- **AC-002 passed but does not show that the new texts help:** the agent with the old texts also made an accounts group. The comparison on the same one-test request does: with the old texts two of two agents changed nothing, with the new ones the agent found the second feature.
+- Change: REQ-007, REQ-008, DEC-010 to DEC-013; design "All Groups".
+- Approval: Ryan widened the scope himself. Classification: Medium, Low (still no product code). Route: the Solution Designer finishes, as Ryan asked. No independent review.
+
+## SR-007: Every group checked, results compared, review requested (2026-12-28)
+
+- Trigger: round 3 of the blind runs showed that tests without product imports had been judged by name only. Ryan then asked for a code review.
+- Change: 300 such tests read; nine more moved, then one found by round 4. Runtime descriptions made clear. DEC-014 records that AC-003 is not met as written.
+- Results: every test that can run here gives the same result before and after (`evidence/regroup-comparison.txt`). Both typechecks pass on a fresh clone.
+- Approval: within Ryan's direction ("all groups, in this ticket"). Classification unchanged: Medium, Low.
+- Route: `/code_reviewer`, at Ryan's request, before anything is merged. SR-006's "no independent review" no longer holds.

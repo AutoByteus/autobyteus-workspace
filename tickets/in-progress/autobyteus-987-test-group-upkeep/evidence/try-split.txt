@@ -1,0 +1,49 @@
+autobyteus-server-ts/tests/e2e/runtime/runtime-management/agent-runtime-node-installs-container.e2e.test.ts -> autobyteus-server-ts/tests/e2e/runtime/runtime-installs/agent-runtime-node-installs-container.e2e.test.ts
+autobyteus-server-ts/tests/e2e/runtime/runtime-management/agent-runtimes-graphql.e2e.test.ts -> autobyteus-server-ts/tests/e2e/runtime/runtime-availability/agent-runtimes-graphql.e2e.test.ts
+autobyteus-server-ts/tests/e2e/runtime/runtime-management/agent-runtimes-running-agents.e2e.test.ts -> autobyteus-server-ts/tests/e2e/runtime/runtime-availability/agent-runtimes-running-agents.e2e.test.ts
+autobyteus-server-ts/tests/e2e/runtime/runtime-management/agent-runtimes-sign-in-before-check.e2e.test.ts -> autobyteus-server-ts/tests/e2e/runtime/runtime-availability/agent-runtimes-sign-in-before-check.e2e.test.ts
+autobyteus-server-ts/tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts -> autobyteus-server-ts/tests/e2e/runtime/runtime-accounts/application-account-switch.e2e.test.ts
+autobyteus-server-ts/tests/e2e/runtime/runtime-management/available-agent-runtimes-graphql.e2e.test.ts -> autobyteus-server-ts/tests/e2e/runtime/runtime-availability/available-agent-runtimes-graphql.e2e.test.ts
+autobyteus-server-ts/tests/e2e/runtime/runtime-management/available-agent-runtimes-live-agents.e2e.test.ts -> autobyteus-server-ts/tests/e2e/runtime/runtime-availability/available-agent-runtimes-live-agents.e2e.test.ts
+autobyteus-server-ts/tests/e2e/runtime/runtime-management/claude-sign-in-with-inherited-api-key.e2e.test.ts -> autobyteus-server-ts/tests/e2e/runtime/runtime-accounts/claude-sign-in-with-inherited-api-key.e2e.test.ts
+autobyteus-server-ts/tests/e2e/runtime/runtime-management/runtime-account-first-sign-in.e2e.test.ts -> autobyteus-server-ts/tests/e2e/runtime/runtime-accounts/runtime-account-first-sign-in.e2e.test.ts
+autobyteus-server-ts/tests/e2e/runtime/runtime-management/runtime-account-switch-agents.e2e.test.ts -> autobyteus-server-ts/tests/e2e/runtime/runtime-accounts/runtime-account-switch-agents.e2e.test.ts
+autobyteus-server-ts/tests/e2e/runtime/runtime-management/runtime-account-switch-by-agent-members.e2e.test.ts -> autobyteus-server-ts/tests/e2e/runtime/runtime-accounts/runtime-account-switch-by-agent-members.e2e.test.ts
+autobyteus-server-ts/tests/e2e/runtime/runtime-management/runtime-account-switch-by-agent-timing.e2e.test.ts -> autobyteus-server-ts/tests/e2e/runtime/runtime-accounts/runtime-account-switch-by-agent-timing.e2e.test.ts
+autobyteus-server-ts/tests/e2e/runtime/runtime-management/runtime-account-switch-by-agent.e2e.test.ts -> autobyteus-server-ts/tests/e2e/runtime/runtime-accounts/runtime-account-switch-by-agent.e2e.test.ts
+autobyteus-server-ts/tests/e2e/runtime/runtime-management/runtime-account-switch-every-runtime.e2e.test.ts -> autobyteus-server-ts/tests/e2e/runtime/runtime-accounts/runtime-account-switch-every-runtime.e2e.test.ts
+autobyteus-server-ts/tests/e2e/runtime/runtime-management/runtime-account-switch-org-units.e2e.test.ts -> autobyteus-server-ts/tests/e2e/runtime/runtime-accounts/runtime-account-switch-org-units.e2e.test.ts
+autobyteus-server-ts/tests/e2e/runtime/runtime-management/runtime-account-switch-restart-built-server.e2e.test.ts -> autobyteus-server-ts/tests/e2e/runtime/runtime-accounts/runtime-account-switch-restart-built-server.e2e.test.ts
+autobyteus-server-ts/tests/e2e/runtime/runtime-management/runtime-accounts-graphql.e2e.test.ts -> autobyteus-server-ts/tests/e2e/runtime/runtime-accounts/runtime-accounts-graphql.e2e.test.ts
+autobyteus-server-ts/tests/e2e/runtime/runtime-management/runtime-capability-graphql.e2e.test.ts -> autobyteus-server-ts/tests/e2e/runtime/runtime-availability/runtime-capability-graphql.e2e.test.ts
+autobyteus-server-ts/tests/unit/runtime-management/agent-runtimes/runtime-accounts.test.ts -> autobyteus-server-ts/tests/unit/runtime-management/runtime-accounts/runtime-accounts.test.ts
+autobyteus-server-ts/tests/unit/runtime-management/agent-runtimes/agent-runtime-status-node-installs.test.ts -> autobyteus-server-ts/tests/unit/runtime-management/agent-runtime-installs/agent-runtime-status-node-installs.test.ts
+autobyteus-server-ts/tests/unit/runtime-management/agent-runtimes/agent-runtime-update-automation.test.ts -> autobyteus-server-ts/tests/unit/runtime-management/agent-runtime-installs/agent-runtime-update-automation.test.ts
+autobyteus-server-ts/tests/unit/runtime-management/agent-runtimes/user-installs.test.ts -> autobyteus-server-ts/tests/unit/runtime-management/agent-runtime-installs/user-installs.test.ts
+autobyteus-server-ts/tests/unit/runtime-management/agent-runtimes/runtime-version.test.ts -> autobyteus-server-ts/tests/unit/runtime-management/agent-runtime-installs/runtime-version.test.ts
+autobyteus-server-ts/tests/unit/runtime-management/agent-runtimes/fake-node-installer.ts -> autobyteus-server-ts/tests/unit/runtime-management/agent-runtime-installs/fake-node-installer.ts
+autobyteus-server-ts/tests/unit/runtime-management/antigravity-cli-capability.test.ts -> autobyteus-server-ts/tests/unit/runtime-management/antigravity/antigravity-cli-capability.test.ts
+autobyteus-server-ts/tests/unit/runtime-management/model-context-capacity.test.ts -> autobyteus-server-ts/tests/unit/llm-management/services/native-model-capacity.test.ts
+autobyteus-server-ts/tests/unit/runtime-management/probe-time-bound.test.ts -> autobyteus-server-ts/tests/unit/runtime-management/runtime-availability/probe-time-bound.test.ts
+autobyteus-server-ts/tests/unit/runtime-management/read-deadline.test.ts -> autobyteus-server-ts/tests/unit/runtime-management/runtime-availability/read-deadline.test.ts
+autobyteus-server-ts/tests/unit/runtime-management/runtime-availability-antigravity-signed-out.test.ts -> autobyteus-server-ts/tests/unit/runtime-management/runtime-availability/runtime-availability-antigravity-signed-out.test.ts
+autobyteus-server-ts/tests/unit/runtime-management/runtime-availability-service.test.ts -> autobyteus-server-ts/tests/unit/runtime-management/runtime-availability/runtime-availability-service.test.ts
+autobyteus-server-ts/tests/unit/api/graphql/runtime-management/agent-runtimes-resolver.test.ts -> autobyteus-server-ts/tests/unit/api/graphql/runtime-availability/agent-runtimes-resolver.test.ts
+autobyteus-web/components/settings/__tests__/runtime-management/ClaudeRuntimeCard.spec.ts -> autobyteus-web/components/settings/__tests__/claude-runtime/ClaudeRuntimeCard.spec.ts
+autobyteus-web/components/settings/__tests__/runtime-management/CodexFullAccessCard.spec.ts -> autobyteus-web/components/settings/__tests__/codex-runtime/CodexFullAccessCard.spec.ts
+autobyteus-web/components/settings/agent-runtimes/__tests__/agentRuntimesPresentation.spec.ts -> autobyteus-web/components/settings/__tests__/runtime-accounts/agentRuntimesPresentation.spec.ts
+autobyteus-web/components/settings/model-routing/__tests__/runtime-management/AgentRuntimesNowSection.spec.ts -> autobyteus-web/components/settings/model-routing/__tests__/runtime-availability/AgentRuntimesNowSection.spec.ts
+autobyteus-web/stores/__tests__/runtime-management/runtimeCapabilitiesStore.spec.ts -> autobyteus-web/stores/__tests__/runtime-availability/runtimeCapabilitiesStore.spec.ts
+autobyteus-web/tests/e2e/runtime-management/agent-runtimes-settings-probe.mjs -> autobyteus-web/tests/e2e/runtime-availability/agent-runtimes-settings-probe.mjs
+autobyteus-web/tests/e2e/runtime-management/account-failure-cases.mjs -> autobyteus-web/tests/e2e/runtime-accounts/account-failure-cases.mjs
+38 files moved
+check:test-catalog: 3749 test files in 68 groups, 735 folder lines; OK
+runtime-availability 29
+runtime-accounts 14
+runtime-installs 10
+claude-runtime 62
+codex-runtime 57
+acp-runtime 17
+grok-runtime 16
+deepseek-runtime 8
+antigravity-runtime 67
