@@ -48,3 +48,7 @@ The user, away from home, uses an application on his phone. Its agent works on i
 ## Next action
 
 Review the revised design (round 2). Changed: DS-003 to DS-006, DS-008 (new), the dependency and interface rows, the file mapping, the walk.
+
+## Receipt (2026-12-28)
+
+`Terminal`. Checked by the Solution Designer: the merge `5c8a0a353e`, the release commit `e8c32305cb`, the SDK merge `51ecff65e1` and the records `3d7308e4b3` are in `origin/personal`; the tags `v1.5.22-beta.3` and `application-sdk-v0.8.0` name the release commit and the SDK merge; the beta contains the merge and is published as a pre-release with 30 assets, and GitHub's latest is still `v1.5.21`; the last runs of all five release workflows succeeded; the four SDK packages are `0.8.0` on npm; worktree and branches are gone. All 13 criteria are proven (`release-deployment-report.md`), on simulators; no physical phone or mobile network was tried. The user waived Grok in the smoke check, for this beta only. The open follow-ups went to `/project_task_manager` with the result. No rule matches a finished ticket.
