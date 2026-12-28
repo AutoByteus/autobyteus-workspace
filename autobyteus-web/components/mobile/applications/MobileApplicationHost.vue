@@ -94,6 +94,7 @@
       :title="appName"
       :first-mode="computer.view.value.mode"
       @back="navigation.back()"
+      @refused="$emit('check-session')"
     />
   </section>
 </template>
@@ -117,7 +118,11 @@ import { useApplicationLinksStore } from '~/stores/applicationLinksStore';
 import { useApplicationStore } from '~/stores/applicationStore';
 
 const props = defineProps<{ nodeName: string; connected: boolean }>();
-defineEmits<{ (event: 'open-connection'): void }>();
+defineEmits<{
+  (event: 'open-connection'): void;
+  /** Check the phone's credential: a removed phone leaves with its viewer (autobyteus-986 AC-007). */
+  (event: 'check-session'): void;
+}>();
 
 const MENU_ITEM = 'flex h-12 w-full items-center gap-3 px-4 text-left text-[0.9375rem] text-slate-800 active:bg-slate-100 focus:outline-none focus-visible:bg-slate-100';
 

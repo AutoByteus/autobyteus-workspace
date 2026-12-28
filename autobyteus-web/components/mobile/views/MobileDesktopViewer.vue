@@ -170,7 +170,11 @@ const props = defineProps<{
   /** The mode of the first stream (an application that asked to take over); View only without it. */
   firstMode?: DesktopMode;
 }>();
-defineEmits<{ (event: 'back'): void }>();
+const emit = defineEmits<{
+  (event: 'back'): void;
+  /** The node refused the stream. */
+  (event: 'refused'): void;
+}>();
 
 const { t } = useLocalization();
 const navigation = useMobileNavigation();
@@ -182,6 +186,8 @@ const screen = ref<HTMLElement | null>(null);
 const gestureLayer = ref<HTMLElement | null>(null);
 const keyboardInput = ref<HTMLTextAreaElement | null>(null);
 const { offer, openViewOnly, switchMode } = useDesktopConnection(session, screen, { firstMode: props.firstMode });
+
+watch(() => streamEnd.value?.state, (state) => { if (state === 'not-allowed') emit('refused'); });
 
 const fullScreen = computed(() => navigation.desktopFullScreen.value);
 const leaveFullScreen = () => { void navigation.back(); };

@@ -127,6 +127,20 @@ describe('MobileDesktopViewer', () => {
     expect(session.current.connect).toHaveBeenCalledWith('view');
   });
 
+  // autobyteus-986 AC-007: who opened the viewer checks the phone's credential then (a removed phone loses its session).
+  it('says when the node refuses the stream, and not when it ends otherwise', async () => {
+    const { wrapper } = await mountView();
+    const end = async (state: DesktopStreamEnd['state']) => {
+      session.current.streamEnd.value = { state, messageKey: 'workspace.components.workspace.tools.DesktopTile.not_allowed' };
+      await flushPromises();
+    };
+    await end('disconnected');
+    await end('gone');
+    expect(wrapper.emitted('refused')).toBeUndefined();
+    await end('not-allowed');
+    expect(wrapper.emitted('refused')).toHaveLength(1);
+  });
+
   describe('keyboard bridge (REQ-S3-2, AR-S3-009)', () => {
     const input = (wrapper: Awaited<ReturnType<typeof inControl>>['wrapper']) =>
       wrapper.get('[data-testid="mobile-desktop-viewer-keyboard-input"]').element as HTMLTextAreaElement;

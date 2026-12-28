@@ -103,6 +103,29 @@ describe('useControlTouchGestures', () => {
     expect(view.input.cancelTouch).toHaveBeenCalledTimes(1);
   });
 
+  it('lets the made-up fingers that tell noVNC to give a finger up reach its canvas', async () => {
+    const view = await mountGestures();
+    const told: string[][] = [];
+    const errors: unknown[] = [];
+    const onError = (event: ErrorEvent) => errors.push(event.error ?? event.message);
+    window.addEventListener('error', onError);
+    // The shape `useVncSession.cancelTouch` sends: a plain event with `changedTouches` alone, which passes the stage's
+    // capture listener on its way to the canvas.
+    view.input.cancelTouch.mockImplementation((identifier: number) => {
+      for (const type of ['touchstart', 'touchend']) {
+        view.canvas.dispatchEvent(Object.assign(new Event(type, { cancelable: true }), { changedTouches: [{ identifier }] }));
+      }
+    });
+    view.canvas.addEventListener('touchstart', (event) => told.push(['touchstart', `${event.defaultPrevented}`]));
+    view.canvas.addEventListener('touchend', (event) => told.push(['touchend', `${event.defaultPrevented}`]));
+    view.press(view.at(7, 100, 100));
+    told.length = 0;
+    view.press(view.at(8, 200, 100));
+    window.removeEventListener('error', onError);
+    expect(told).toEqual([['touchstart', 'false'], ['touchend', 'false']]);
+    expect(errors).toEqual([]);
+  });
+
   it('settles only a finger noVNC was told of: not one on the letterbox, nor two set down at once', async () => {
     const view = await mountGestures();
     view.press(view.at(1, 100, 10, view.element('p')));

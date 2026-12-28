@@ -41,7 +41,9 @@ export const showComputerScreen = <D extends ApplicationBackendCalls>(
   // A host that may have its own viewer: the picture sits in a box of the SDK's, so that a layer can lie over it.
   const page = element.ownerDocument;
   const box = page.createElement("div");
-  box.style.cssText = "position:relative;width:100%;height:100%";
+  // `overflow:hidden` keeps the box sized by `element` alone, as noVNC's own element is (it scrolls): without it the box
+  // is at least as large as its content, and the canvas's full pixel size pushes the application's layout out.
+  box.style.cssText = "position:relative;width:100%;height:100%;overflow:hidden";
   element.appendChild(box);
   return createHostedComputerScreen({
     computerId,

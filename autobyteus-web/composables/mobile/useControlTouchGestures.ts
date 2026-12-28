@@ -91,6 +91,8 @@ export function useControlTouchGestures(
   };
 
   const onTouch = (event: TouchEvent) => {
+    // The made-up fingers of `cancelTouch` pass here on their way to noVNC's canvas: they have no `touches`.
+    if (!event.touches) return;
     const fingers = onStage(event.touches);
     const [first, second] = fingers;
     if (event.type === 'touchstart' && fingers.length === 1 && first) {

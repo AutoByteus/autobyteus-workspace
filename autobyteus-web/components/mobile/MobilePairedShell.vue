@@ -90,6 +90,7 @@
       :node-name="nodeName"
       :connected="connected"
       @open-connection="showConnection = true"
+      @check-session="checkStatus()"
     />
     </div>
 

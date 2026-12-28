@@ -55,7 +55,7 @@ const KeptPageStub = defineComponent({
   },
 });
 const ConfigureStub = defineComponent({ name: 'MobileApplicationConfigure', emits: ['back', 'saved'], setup: () => () => h('div', { 'data-testid': 'configure' }) });
-const ViewerStub = defineComponent({ name: 'MobileDesktopViewer', props: ['target', 'title', 'firstMode'], emits: ['back'], setup: () => () => h('div', { 'data-testid': 'desktop-viewer' }) });
+const ViewerStub = defineComponent({ name: 'MobileDesktopViewer', props: ['target', 'title', 'firstMode'], emits: ['back', 'refused'], setup: () => () => h('div', { 'data-testid': 'desktop-viewer' }) });
 
 const feed = (running: string[], stopped: string[] = [], nodeInstanceId = 'node-1') => useRunningApplicationsStore().applyMessage({
   type: 'RUNNING_APPLICATIONS',
@@ -305,6 +305,8 @@ describe('MobileApplicationHost', () => {
     });
     expect(host.isPageCovered).toBe(true);
     expect(wrapper.find('[data-testid="mobile-application-page-app-1"]').exists()).toBe(true);
+    viewer.vm.$emit('refused');
+    expect(wrapper.emitted('check-session')).toHaveLength(1);
     viewer.vm.$emit('back');
     await flushPromises();
     expect(router.currentRoute.value.query).toEqual({ screen: 'app', app: 'app-1' });
