@@ -286,3 +286,4 @@
 - For the architecture: how the steps tool stays out of the conversation; whether talking to a test copy gets a readable row too (today a command).
 - 2026-12-28, at the user's request: this branch merged with `origin/personal` `c6f7f8ce80`; the design branch with its `origin/personal` `cc9e01d7` (merge `d83229a4`), no conflicts. The designer compared pictures before and after: the Agent Builder pages are unchanged. The final approval is open.
 - For the architecture: since the design's source `8a5a843427` the New chat page changed in its model menu and workspace menu. The reference has shared folders in the workspace menu, but its files differ from the app's; the app's own menus are used as they are.
+- 2026-12-28, at the user's request: the design page is also shared on the home network, `http://<home-network-address>:3927/agent-builder`, by `~/.cache/ev927/lan-forward.mjs`. Cleanup when the design ticket closes: `pkill -f ev927/lan-forward.mjs`.
