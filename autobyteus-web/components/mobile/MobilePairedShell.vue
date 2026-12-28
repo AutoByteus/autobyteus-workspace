@@ -52,7 +52,7 @@
       <MobileDesktopViewer
         v-else-if="navigation.screen.value === 'desktop'"
         :target="NODE_DESKTOP_TARGET"
-        :title="t('mobile.desktopViewer.title')"
+        :title="$t('mobile.desktopViewer.title')"
         @back="navigation.back()"
       />
       <MobileRunSettings
@@ -136,7 +136,6 @@ import { useMobileRunTree } from '~/composables/mobile/useMobileRunTree';
 import { useMobileSplitLayout } from '~/composables/mobile/useMobileSplitLayout';
 import { useMobileSubjectRestore } from '~/composables/mobile/useMobileSubjectRestore';
 import { useRunHistorySectionLoad } from '~/composables/runHistory/useRunHistorySectionLoad';
-import { useLocalization } from '~/composables/useLocalization';
 import { useActiveContextStore } from '~/stores/activeContextStore';
 import { useMobileNodeSessionStore } from '~/stores/mobileNodeSessionStore';
 import { NODE_DESKTOP_TARGET } from '~/utils/desktopStreamClient';
@@ -159,7 +158,6 @@ const split = useMobileSplitLayout();
 const activeContext = useActiveContextStore();
 const navigation = useMobileNavigation();
 const tree = useMobileRunTree();
-const { t } = useLocalization();
 
 // The page is in front: a phone in the background or asleep polls nothing (E-25, R-002).
 const pageVisible = ref(typeof document === 'undefined' || document.visibilityState !== 'hidden');
