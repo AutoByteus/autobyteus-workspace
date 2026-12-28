@@ -149,7 +149,8 @@ All on Darwin arm64, Node v22.23.1. No gate variable was set, so gated tests ski
 
 - Commits after the engineer's: `af8ebbc166` (Agent Runtimes page), `72ba04faef` (all groups, and REQ-008's sentence in `TESTING.md`), `807b6b3134` (one test to `skills`).
 - After the code review: `35cefb24be` (CR-001, CR-002).
-- 304 tests change group; 131 of them move folder. 79 groups, 3749 test files, 762 folder lines. No product file changed. In the moved files only paths changed (checked: no changed line without a path, outside `TESTING.md` and `TEST-CATALOG.md`).
+- After the second round: `a875a4e82c` (CR-005, CR-006).
+- 326 tests change group; 141 of them move folder. 80 groups, 3749 test files, 762 folder lines. No product file changed. In the moved files only paths changed (checked: no changed line without a path, outside `TESTING.md` and `TEST-CATALOG.md`).
 - The parts above describe the first split. Where numbers differ, this part is right.
 
 ### Group Evaluation, all groups
@@ -160,7 +161,7 @@ A percentage is how many of that part's changes also touched the old group (603 
 | --- | --- | --- | --- |
 | `agent-definitions` | 52 → 55 | Still one feature; received 5 `settings`; gave 2 `person-profile` | Agents and the user's own changes to them; the person's picture is no agent feature |
 | `agent-tools` | 48 → 21 | Still one feature; gave 10 `collaboration`, 7 `projects`, 6 `media-tools`, 1 `runtime-availability`, 1 `runtime-accounts`, 1 `memory`, 1 `user-files` | The tool host, browser tools and shared results. It was grouped by layer |
-| `antigravity-runtime` | 67 → 63 | Still one feature; gave 3 `work-journal`, 1 `skills` | How AGY itself behaves |
+| `antigravity-runtime` | 67 → 63 | Still one feature; gave 3 `work-journal`, 1 `running-agent-updates` | How AGY itself behaves |
 | `collaboration` | 157 → 158 | Still one feature; received 10 `agent-tools`, 1 `projects`; gave 10 `team-org-definitions` | Agents working with each other, now with their tools |
 | `composer` | 32 → 33 | Still one feature; received 1 `streaming` | New-chat drafts are composer drafts |
 | `computers` | 59 → 58 | Still one feature; gave 1 `nodes` | Computers and the node desktop |
@@ -175,7 +176,7 @@ A percentage is how many of that part's changes also touched the old group (603 
 | `memory-sync` | 19 → 20 | Still one feature; received 1 `settings` | The sync and its settings card |
 | `model-routing` | new → 21 | New group; received 21 `llm-providers` | 40% |
 | `node-access` | 68 → 28 | Still one feature; gave 25 `secrets`, 15 `integrations` | Who may reach a node |
-| `nodes` | new → 47 | New group; received 46 `remote-collaboration`, 1 `computers` | The user's nodes and how they reach each other; 38% |
+| `nodes` | new → 57 | New group; received 46 `remote-collaboration`, 9 `updates`, 1 `computers`, 1 `web-shell` | The user's nodes, how they reach each other and how they are updated; 38% |
 | `orgs` | 65 → 50 | Still one feature; gave 15 `team-org-definitions` | Running an org |
 | `person-profile` | new → 7 | New group; received 5 `settings`, 2 `agent-definitions` | 33% |
 | `projects` | 108 → 114 | Still one feature; received 7 `agent-tools`; gave 1 `collaboration` | Projects and their agent tools |
@@ -187,13 +188,15 @@ A percentage is how many of that part's changes also touched the old group (603 
 | `runtime-availability` | 17 → 19 | Still one feature; received 1 `agent-tools`, 1 `llm-providers` | What is asked the same way of every runtime |
 | `secrets` | new → 26 | New group; received 25 `node-access`, 1 `settings` | 10% |
 | `settings` | 42 → 18 | Still one feature; gave 6 `desktop-shell`, 5 `agent-definitions`, 5 `person-profile`, 3 `run-settings`, 1 `secrets`, 1 `media-tools`, 1 `memory-sync`, 2 `updates` | Server settings and the Settings pages |
-| `skills` | 51 → 52 | Still one feature; received 1 `antigravity-runtime` | Skill sources and update notices |
+| `running-agent-updates` | new → 13 | New group; received 6 `skills`, 6 `mcp-and-tool-lists`, 1 `antigravity-runtime` | What a running agent is told when its skills or tools change |
+| `skills` | 51 → 45 | Still one feature; gave 6 `running-agent-updates` | Skills and their sources |
+| `mcp-and-tool-lists` | 51 → 45 | Still one feature; gave 6 `running-agent-updates` | MCP and the tools the user manages |
 | `streaming` | 64 → 63 | Still one feature; gave 1 `composer` | Live run streams |
 | `team-org-definitions` | new → 44 | New group; received 19 `teams`, 15 `orgs`, 10 `collaboration` | Definitions of teams and orgs change together (85%) |
 | `teams` | 103 → 84 | Still one feature; gave 19 `team-org-definitions` | Running a team |
-| `updates` | 46 → 51 | Still one feature; received 3 `web-shell`, 2 `settings` | Update notices, the updater, the About page |
+| `updates` | 46 → 42 | Still one feature; received 3 `web-shell`, 2 `settings`; gave 9 `nodes` | Update notices, the updater, the About page |
 | `user-files` | 36 → 37 | Still one feature; received 2 `remote-collaboration`, 1 `agent-tools`; gave 2 `media-tools` | Files the user opens or an agent produces |
-| `web-shell` | 66 → 63 | Still one feature; gave 3 `updates` | The app frame |
+| `web-shell` | 66 → 62 | Still one feature; gave 3 `updates`, 1 `nodes` | The app frame |
 | `work-journal` | 24 → 27 | Still one feature; received 3 `antigravity-runtime` | The journal, whatever the runtime |
 
 ### Checks

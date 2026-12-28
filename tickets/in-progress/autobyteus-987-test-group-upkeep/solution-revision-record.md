@@ -65,3 +65,11 @@
 - Not proven: no fresh agent has run the API/E2E engineer's or the test-code reviewer's new texts. Watch the first real tickets.
 - Open, for Ryan: the three lessons on how to judge a group. The team agrees with them and proposes wording. They are not in the texts.
 - Approval: within Ryan's direction; no rule changes who does what. Classification unchanged. Route: `/code_reviewer`, the changes only.
+
+## SR-010: Second code review round, and FU-005 (2026-12-28)
+
+- Trigger: CRR-002, Fail: CR-005 (Medium), CR-006 and CR-007 (Low), all accepted. The Agent Package Creator Team also passed on Ryan's wish to close FU-005 now.
+- Change: updating a node moves to `nodes`. New group `running-agent-updates` (13 files) instead of a written reason to keep its two halves apart. Two small parts kept with reasons. Design step 5 corrected: my own measurement had covered only 29 of the 79 groups. Role texts: gaps 1 to 3 of FU-005 closed (`0bdaa71`).
+- Results: the moved tests give the same result before and after (`evidence/regroup-comparison.txt`).
+- Not reviewed by the package team's reviewer: the FU-005 sentences. The code reviewer reads them now.
+- Approval and classification unchanged. Route: `/code_reviewer`, the changes only.

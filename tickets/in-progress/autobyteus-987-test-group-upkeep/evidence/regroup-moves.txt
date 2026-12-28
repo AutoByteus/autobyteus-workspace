@@ -130,3 +130,14 @@ autobyteus-web/components/settings/__tests__/settings/AboutSettingsManager.spec.
 autobyteus-web/components/settings/__tests__/settings/AboutSettingsManager.autoCheck.spec.ts -> autobyteus-web/components/settings/__tests__/updates/AboutSettingsManager.autoCheck.spec.ts
 autobyteus-web/tests/e2e/orgs/agent-org-role-labels-probe.mjs -> autobyteus-web/tests/e2e/team-org-definitions/agent-org-role-labels-probe.mjs
 autobyteus-web/tests/e2e/runtime-availability/model-routing-settings-probe.mjs -> autobyteus-web/tests/e2e/runtime-availability/agent-runtimes-now-probe.mjs
+autobyteus-server-ts/tests/e2e/runtime/skills/agy-skill-update-notice-roots.e2e.test.ts -> autobyteus-server-ts/tests/e2e/runtime/running-agent-updates/agy-skill-update-notice-roots.e2e.test.ts
+autobyteus-server-ts/tests/e2e/runtime/skills/live-skill-definition-changes.e2e.test.ts -> autobyteus-server-ts/tests/e2e/runtime/running-agent-updates/live-skill-definition-changes.e2e.test.ts
+autobyteus-server-ts/tests/e2e/runtime/skills/skill-update-notice-live.e2e.test.ts -> autobyteus-server-ts/tests/e2e/runtime/running-agent-updates/skill-update-notice-live.e2e.test.ts
+autobyteus-server-ts/tests/e2e/runtime/mcp-and-tool-lists/live-tool-list-updates.e2e.test.ts -> autobyteus-server-ts/tests/e2e/runtime/running-agent-updates/live-tool-list-updates.e2e.test.ts
+autobyteus-server-ts/tests/e2e/runtime/mcp-and-tool-lists/tool-list-reopen-failure.e2e.test.ts -> autobyteus-server-ts/tests/e2e/runtime/running-agent-updates/tool-list-reopen-failure.e2e.test.ts
+autobyteus-server-ts/tests/unit/agent-execution/backends/mcp-and-tool-lists/immediate-tool-list-apply.test.ts -> autobyteus-server-ts/tests/unit/agent-execution/backends/running-agent-updates/immediate-tool-list-apply.test.ts
+autobyteus-web/tests/e2e/mcp-and-tool-lists/tool-list-update-cases.mjs -> autobyteus-web/tests/e2e/running-agent-updates/tool-list-update-cases.mjs
+autobyteus-web/components/settings/nodes/__tests__/updates/NodeAutoUpdate.spec.ts -> autobyteus-web/components/settings/nodes/__tests__/nodes/NodeAutoUpdate.spec.ts
+autobyteus-web/components/settings/nodes/__tests__/updates/NodeServerUpdate.spec.ts -> autobyteus-web/components/settings/nodes/__tests__/nodes/NodeServerUpdate.spec.ts
+autobyteus-web/components/settings/nodes/__tests__/updates/nodeServerUpdateStore.spec.ts -> autobyteus-web/components/settings/nodes/__tests__/nodes/nodeServerUpdateStore.spec.ts
+autobyteus-web/types/__tests__/web-shell/node.spec.ts -> autobyteus-web/types/__tests__/nodes/node.spec.ts

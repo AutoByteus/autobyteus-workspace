@@ -225,3 +225,5 @@ By the implementation engineer of the Software Engineering Team, 2026-12-28 (aut
 - 2026-12-28, by the Solution Designer, after code review finding CR-004: `templates/api-e2e-test-review-report-template.md` (code reviewer) gets one row for the Group Evaluation. `SKILL.md` asks for this check also when no test changed, and the template had no place to record it.
 
 - 2026-12-28, by the Solution Designer: E1 to E6, E8 to E10 of `evaluation-of-committed-texts.md` applied in the wording it proposes. E7 stays a follow-up (FU-005).
+
+- 2026-12-28, by the Solution Designer: gaps 1 to 3 of FU-005 closed, in the wording the Agent Package Creator Team proposed at the user's wish. Its reviewer has not read these sentences. Gap 4 (direct route) stays as it is.

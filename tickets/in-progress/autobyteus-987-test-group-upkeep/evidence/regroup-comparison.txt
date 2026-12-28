@@ -130,3 +130,10 @@ MRP-01: failed once after the move with 'checked line Checked 12:29 PM'. The che
 - `agent-runtimes-now-probe` (was `model-routing-settings-probe`): 6 pass, MRP-07 fails, on both sides.
 - Personal settings and node files: catalog lines only, no file moved.
 - The seven tests that `af8ebbc166` moved: run at their new path by the code reviewer, `code-review/second-commit-moves-run.txt`.
+
+## Fixes for CRR-002 (before = aa940c5904, after = a875a4e82c)
+
+vitest tests: 63 63 {'skipped': 8, 'passed': 55} -> {'skipped': 8, 'passed': 55}
+same   probe-tlu.log 1 cases, failing: none 
+identical
+The 8 skipped tests need real provider accounts (three live files).

@@ -2,7 +2,7 @@
 
 ## Solution And Approval Basis
 
-- Solution revision: SR-009. Requirements: `requirements-doc.md`, approved by Ryan 2026-12-28. Separate design approval: `Not required`.
+- Solution revision: SR-010. Requirements: `requirements-doc.md`, approved by Ryan 2026-12-28. Separate design approval: `Not required`.
 - Design status: `Ready`. Evidence: `investigation-notes.md`.
 - Authorities read (2026-12-28): `references/design-principles.md`, `references/project-documents.md`, `references/ticket-scope.md`, project `DESIGN.md`. No conflict found.
 
@@ -17,7 +17,7 @@
 - **Superrepo:** `TESTING.md`, `TEST-CATALOG.md`, the moves below, and the files that name a moved path.
 - **`autobyteus-agents`:** three role skills, three of their templates, the testing guideline template, `shared/ticket-scope.md`.
 - **Left alone:** (first split only; all groups are covered by "All Groups" below) `tests/unit/restart-resume/runtime-account-restart.test.ts` (it tests the restart owner in `src/restart-resume`, with that folder's other tests); `tests/unit/agent-tools/agent-runtimes/` (the agent tool); the phone's account cases (phone screens).
-- **Follow-ups:** FU-002 to FU-006.
+- **Follow-ups:** FU-002 to FU-004, FU-006, FU-007. FU-005 is closed in this ticket.
 
 ## Current State
 
@@ -171,14 +171,19 @@ The group id `runtime-management` and its emptied folders. Nothing keeps the old
 
 ## All Groups (SR-006)
 
-This section replaces "The Split" where the two differ: `runtime-availability` ends with 19 files, not 28. Result: 79 groups, 3749 test files; 304 change group, 131 of them move (`evidence/regroup-moves.txt`).
+This section replaces "The Split" where the two differ: `runtime-availability` ends with 19 files, not 28. Result: 80 groups, 3749 test files; 326 change group, 141 of them move (`evidence/regroup-moves.txt`).
 
 **How each group was judged** (`evidence/`):
 1. Which product code each of the 3749 test files imports, against the code each group owns (`fit-outliers.txt`). 410 files mainly import another group's code; nearly all of them only build on it.
 2. The file names of all 69 groups, read in full, for a cluster its name does not say.
 3. For each candidate, 603 merges since 2026-10-01: how often the two parts change together (`cochange.txt`). Bar: DEC-012.
 4. 300 browser probes and built-server tests import no product code, so step 1 says nothing about them. Their stated purpose was read instead (`stated-purpose.txt`). 19 of them state none; the code reviewer read those by case names and found one misplaced.
-5. After the code review, every product folder whose tests are one group was measured against every other group (`all-folders.txt`). It shows no further misplaced feature: what is left are the runtimes, which change together, and folders that nearly every merge touches.
+5. The code reviewer measured every part named in the catalog's *Code* lines (`code-review/crr-002-all-parts.txt`). My own list (`all-folders.txt`) uses a product folder only when all its tests are one group, so it leaves out 52 folders and 50 groups. Parts with fewer than four merges can't be judged this way.
+6. Every part under the bar was then decided by what it is (DEC-012):
+   - **Moved:** updating a node, to `nodes` (8 of 11 merges together, 1 of 11 with `updates`).
+   - **Own group:** `skill-update-notices` (2 of 11 with `skills`) and `tool-list-updates` (2 of 6 with `mcp-and-tool-lists`). They change together in 5 of the 6 merges of the second, and both tell a running agent that its definition changed: `running-agent-updates`.
+   - **Kept:** `agent-package-definitions` in `agent-packages` (2 of 6): it reads what a package brings, and half of its merges are sweeps over all definitions. `server-addressing` in `node-access` (2 of 6): shared address code of four features; no group changes with it in more than 4 of 6 merges, and none owns it.
+   - **Kept:** the runtimes, which change together, and shared or central code that nearly every merge touches.
 
 **New groups**
 
@@ -191,7 +196,8 @@ This section replaces "The Split" where the two differ: `runtime-availability` e
 | `github-connection` (11) | `extensions` | 33%; 22% with the credential proxy |
 | `model-routing` (21) | `llm-providers` | 40% |
 | `embeddings` (11) | `llm-providers` | 25% |
-| `nodes` (47): node pages, private network, own VPN | `remote-collaboration` | 38%. Node pages and private network change together (62%) |
+| `running-agent-updates` (13) | `skills`, `mcp-and-tool-lists` | 18%, 33% |
+| `nodes` (57): node pages, updating a node, private network, own VPN | `remote-collaboration` | 38%. Node pages and private network change together (62%) |
 | `run-list` (57): the web's run list and tree | `run-history` | 41% |
 | `media-tools` (9) | `agent-tools`, `user-files`, `settings` | 0% |
 | `person-profile` (7) | `settings`, `agent-definitions` | 33% (3 merges) |

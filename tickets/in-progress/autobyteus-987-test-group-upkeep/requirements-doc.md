@@ -2,7 +2,7 @@
 
 ## Document Status
 
-- Status: `Approved`. Current solution revision: SR-009
+- Status: `Approved`. Current solution revision: SR-010
 - Requested by: Ryan, in this Solution Designer's conversation; Task delegated by `/project_task_manager` (run `project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`)
 - Approved by: `User`, 2026-12-28. The approach, the rule text shown to him and the first split: "Yeah, exactly. The engineers do themselves every time." The scope of the rule (rename, move, new folder, like tidying folders on a computer): his next message, quoted below.
 - Within that direction, decided by the Solution Designer: DEC-002 to DEC-008.
@@ -87,7 +87,7 @@ Persisted data affected: `No`.
 | DEC-009 | Ryan stopped the Agent Package Creator Team. Who finishes the role texts? | Our own team, with that team's finished but unreviewed analysis. The Solution Designer checked its main claims against the files and adopted its texts. The blind runs (AC-002, AC-003) test them. | Ryan (the stop); Solution Designer (the rest) | Decided |
 | DEC-010 | Who finishes the ticket? | The Solution Designer, from the engineer's commits on: review, blind runs, the wider reorganization, finalization. | Ryan | Decided |
 | DEC-011 | One group fix, or all groups? | All groups, in this ticket. | Ryan | Decided |
-| DEC-012 | When does a group hold a second feature? | When the code of that part changes without the rest in more than half of the merges that touch it. Descriptions alone mislead: turn failures, memory search, messages, application orchestration and the embedded browser look separate, but usually change with their group, so they stay. | Solution Designer | Decided |
+| DEC-012 | When does a group hold a second feature? | When the code of that part changes without the rest in more than half of the merges that touch it. Descriptions alone mislead: turn failures, memory search, messages, application orchestration and the embedded browser look separate, but usually change with their group, so they stay. Shared code under the bar stays when no other group owns it; each such part has its reason in the design, "All Groups", step 6. | Solution Designer | Decided |
 | DEC-013 | Are the Docker launcher and the server image a group of their own? | They pass the bar, but their Python tests are named in a release workflow and in the check script. Follow-up FU-003. | Solution Designer | Decided |
 | DEC-014 | AC-003 failed in all four rounds. Repeat it, or accept? | Accept, and say so. No agent split a group needlessly since round 2. What they did was move single files, and nearly all of those really were in the wrong group: 3 Work Journal tests, the "Agent runtimes now" probe, the skill notice test. The one doubtful move (two Antigravity CLI tests, twice) led to REQ-008 and clearer descriptions, and did not come back. Remaining risk: a ticket sometimes moves a file that could have stayed. | Solution Designer | Decided; Ryan is told |
 
