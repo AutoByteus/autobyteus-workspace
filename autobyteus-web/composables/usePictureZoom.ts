@@ -40,17 +40,18 @@ const ROUNDING_PX = 0.5;
 const IN_SIGHT_MARGIN_PX = 24;
 
 /**
- * Touch zoom of one fitted picture: the phone's Computers view's node desktop (DS-S3-4, view only: a page-level
- * transform, so no input reaches the desktop) and the phone viewer's images (autobyteus-472, moved here from
+ * Touch zoom of one fitted picture: the phone's images and its desktop viewer (autobyteus-472, moved here from
  * `composables/mobile/useNodeDesktopZoom.ts`). On the gesture layer above the picture: a two-finger pinch scales (1×–4×)
  * around the pinch centre, a one-finger drag pans, a double tap toggles Fit ↔ Fill (autobyteus-432:
  * at fit the picture grows, centred and undistorted, until it covers the layer; otherwise back to
  * fit), and a single tap (after the double-tap window) calls `onSingleTap`. Ctrl+wheel (a trackpad
  * pinch in a desktop browser) zooms around the pointer. Along each axis the picture is kept covering
  * the layer when it is larger than the layer, and centred when it is smaller, so no letterbox is panned
- * into view. `picture` gives the picture's own size (noVNC's canvas: the desktop's size), which noVNC
- * fits into the layer and centres; without one the layer is the picture. A resize or rotation returns to fit. While the layer is absent (Control) the picture stays
- * fitted, so noVNC's coordinates stay correct.
+ * into view. `picture` gives the picture's own size (an image's, or noVNC's canvas: the desktop's), fitted
+ * into the layer and centred; without one the layer is the picture.
+ *
+ * Without `area` (images) the caller applies `transform` to the picture, and a resize, a rotation or the layer going
+ * away returns to fit.
  *
  * With `area` (autobyteus-986: the phone's desktop viewer) the caller gives the picture element the box `box` instead
  * of a transform, so noVNC's coordinates follow the zoom and Control zooms too (`startPinch`, `movePinch`). The picture
@@ -117,7 +118,7 @@ export function usePictureZoom(
     y.value = offset(nextY, height, box.top, box.height, scale.value);
   };
 
-  /** Back to fit (double tap, Fit, a resize, a rotation; without a fixed area also Control). */
+  /** Back to fit: a double tap, Fit or a new width (a rotation); without a fixed area any resize or a gone layer too. */
   const reset = () => {
     scale.value = 1;
     x.value = 0;

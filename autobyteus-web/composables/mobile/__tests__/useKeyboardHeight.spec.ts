@@ -7,12 +7,12 @@ import { useKeyboardHeight } from '../useKeyboardHeight';
 const viewport = Object.assign(new EventTarget(), { height: 844, offsetTop: 0 });
 let windowSize = { width: 390, height: 844 };
 
-const mountHeight = async () => {
+const mountHeight = async (onPutAway?: () => void) => {
   let keyboard!: ReturnType<typeof useKeyboardHeight>;
   const wrapper = mount(defineComponent({
     setup() {
       const field = ref<HTMLElement | null>(null);
-      keyboard = useKeyboardHeight(field);
+      keyboard = useKeyboardHeight(field, onPutAway);
       return () => h('div', [h('textarea', { ref: field }), h('input')]);
     },
   }), { attachTo: document.body });
@@ -26,7 +26,14 @@ const mountHeight = async () => {
     if (system === 'android') windowSize = { ...windowSize, height: viewport.height };
     viewport.dispatchEvent(new Event('resize'));
   };
-  return { keyboard, wrapper, field, other, keyboardOpens };
+  /** The window and what is seen of it take this height: the keyboard put away, or changing its own. */
+  const windowBecomes = (height: number) => {
+    windowSize = { ...windowSize, height };
+    viewport.height = height;
+    viewport.offsetTop = 0;
+    viewport.dispatchEvent(new Event('resize'));
+  };
+  return { keyboard, wrapper, field, other, keyboardOpens, windowBecomes };
 };
 
 describe('useKeyboardHeight', () => {
@@ -85,6 +92,54 @@ describe('useKeyboardHeight', () => {
     expect(keyboard.height.value).toBe(0);
     keyboardOpens(200, 'android');
     expect(keyboard.height.value).toBe(200);
+  });
+
+  // autobyteus-986 CR-003: Android's Back puts the keyboard away and leaves the field its focus; the page hears
+  // nothing of it but the window growing back.
+  describe('a keyboard put away while the field keeps the focus', () => {
+    it.each(['android', 'iphone'] as const)('is told once (%s)', async (system) => {
+      const onPutAway = vi.fn();
+      const { field, keyboardOpens, windowBecomes } = await mountHeight(onPutAway);
+      field.focus();
+      keyboardOpens(300, system);
+      expect(onPutAway).not.toHaveBeenCalled();
+      windowBecomes(844);
+      windowBecomes(844);
+      expect(onPutAway).toHaveBeenCalledOnce();
+    });
+
+    it('is told when a bar of the browser came back meanwhile and the window stays a little shorter', async () => {
+      const onPutAway = vi.fn();
+      const { field, keyboardOpens, windowBecomes } = await mountHeight(onPutAway);
+      field.focus();
+      keyboardOpens(300, 'android');
+      windowBecomes(788);
+      expect(onPutAway).toHaveBeenCalledOnce();
+    });
+
+    it('is not told of a keyboard that only changes its height, nor after the field lost the focus', async () => {
+      const onPutAway = vi.fn();
+      const { field, keyboardOpens, windowBecomes } = await mountHeight(onPutAway);
+      field.focus();
+      keyboardOpens(300, 'android');
+      windowBecomes(592);
+      field.blur();
+      windowBecomes(844);
+      expect(onPutAway).not.toHaveBeenCalled();
+    });
+
+    it('is not told of a rotation, and still told when the keyboard goes after one', async () => {
+      const onPutAway = vi.fn();
+      const { field, keyboardOpens, windowBecomes } = await mountHeight(onPutAway);
+      field.focus();
+      keyboardOpens(300, 'android');
+      windowSize = { width: 844, height: 190 };
+      viewport.height = 190;
+      window.dispatchEvent(new Event('resize'));
+      expect(onPutAway).not.toHaveBeenCalled();
+      windowBecomes(390);
+      expect(onPutAway).toHaveBeenCalledOnce();
+    });
   });
 
   it('stops listening when the viewer goes', async () => {

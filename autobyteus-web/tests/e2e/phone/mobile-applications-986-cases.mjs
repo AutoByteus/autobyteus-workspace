@@ -1,7 +1,7 @@
 // An application's computers on the phone's production bundle (autobyteus-986): the sample application Computer Desk's
 // page lists and shows its computer, and the user takes it over in the phone's desktop viewer. Cases of
 // `pnpm -C autobyteus-web test:e2e:mobile-shell`, run by `mobile-shell-probe.mjs` after its other modules
-// (`--cases=MSP-986-1,…,MSP-986-10` runs only these; 9 and 10 also run on their own).
+// (`--cases=MSP-986-1,…,MSP-986-11` runs only these; 9, 10 and 11 also run on their own).
 //
 // Stack (owned by these cases, removed at their end, inside the probe's temp root):
 // - apps986, one more node from this worktree's `autobyteus-server-ts/dist/app.js`, started with the server test fixture
@@ -31,6 +31,10 @@
 //   MSP-986-8 AC-005, AC-012 (UC-004)  The phone on its side: in the viewer the picture stays fitted when Control connects
 //             and when full screen is left; a tap arrives at its place; after two fingers zoom, Fit fits it again. It runs
 //             before MSP-986-6, which removes the phone.
+//   MSP-986-11 AC-002 (UC-004, UC-005)  A touch on the picture while the keyboard field has the focus leaves it there: a
+//             tap arrives once at its place and typing goes on; two fingers zoom and move the picture with the keyboard
+//             open. Without the field's focus a touch focuses the picture, as noVNC does for a real keyboard; so it does
+//             after the keyboard is put away (the window grows back), which takes the focus off the field.
 //   MSP-986-9 AC-009 (UC-009)  An application's page built with the SDK before this change lists its computer and shows
 //             it over one stream; a tap on its picture opens no viewer; in the page's own Control a tap arrives once.
 //   MSP-986-10 AC-012 (UC-011)  The Computers view (the node's own desktop): View reaches nothing; Control taps, types and
@@ -62,7 +66,7 @@ const SCREEN = { width: 1920, height: 1080 };
 /** The field on the fake screen, and its middle. */
 const FIELD = { x: 660, y: 500, width: 600, height: 80 };
 const FIELD_MIDDLE = { x: FIELD.x + FIELD.width / 2, y: FIELD.y + FIELD.height / 2 };
-export const MOBILE_APPLICATIONS_986_CASE_IDS = ['MSP-986-1', 'MSP-986-2', 'MSP-986-3', 'MSP-986-4', 'MSP-986-5', 'MSP-986-8', 'MSP-986-9', 'MSP-986-10', 'MSP-986-6', 'MSP-986-7'];
+export const MOBILE_APPLICATIONS_986_CASE_IDS = ['MSP-986-1', 'MSP-986-2', 'MSP-986-3', 'MSP-986-4', 'MSP-986-5', 'MSP-986-8', 'MSP-986-11', 'MSP-986-9', 'MSP-986-10', 'MSP-986-6', 'MSP-986-7'];
 const sel = id => `[data-testid="${id}"]`;
 const hidePass = text => String(text).replace(/pp\.device_[0-9a-f]+\.[A-Za-z0-9_-]+/g, 'pp.…');
 
@@ -603,6 +607,78 @@ export const runMobileApplications986Cases = async (probe) => {
       await page.goto(`${phoneOrigin}/mobile`, { waitUntil: 'domcontentloaded' });
       await page.locator(sel('mobile-run-list')).waitFor({ timeout: 60_000 });
     };
+
+    await runCase('MSP-986-11', async () => {
+      currentCase = 'MSP-986-11';
+      await toRunList();
+      frame = await openApplication();
+      await showInPage(frame);
+      await frame.locator('[data-mode="control"]').click();
+      await viewer.waitFor();
+      await inControl();
+      await connected();
+      const KEYBOARD_FIELD = 'mobile-desktop-viewer-keyboard-input';
+      const focused = () => page.evaluate(() => document.activeElement?.getAttribute('data-testid') ?? document.activeElement?.tagName.toLowerCase() ?? null);
+      /** Types into whatever has the focus, never by aiming at the keyboard field, which would focus it again. */
+      const type = async (text) => {
+        const from = screen.inputs.length;
+        await page.keyboard.type(text, { delay: 30 });
+        await waitFor('the typed text', async () => typedText(screen.inputs.slice(from)) === text, 5_000).catch(() => undefined);
+        return typedText(screen.inputs.slice(from));
+      };
+      /** A tap on a computer's place: its presses, whether it arrived there, and what has the focus after it. */
+      const tapAndSee = async (computer) => {
+        const tap = await tapComputer(computer);
+        return { presses: tap.presses, atPlace: near(tap.presses[0], computer, tap.rect), focus: await focused() };
+      };
+      const withoutField = await tapAndSee(FIELD_MIDDLE);
+      const fitted = (await canvasRect()).width;
+      await page.locator(sel('mobile-desktop-viewer-keyboard')).click();
+      const firstTyped = await type('ab');
+      let oneFinger = null;
+      let twoOfThem = null;
+      let zoomedTap = null;
+      try {
+        // The keyboard takes room.
+        await page.setViewportSize({ width: viewport.width, height: 360 });
+        await sleep(600);
+        oneFinger = { ...await tapAndSee(FIELD_MIDDLE), typed: await type('cd') };
+        const room = await stageRect();
+        const middle = { x: room.x + room.width / 2, y: room.y + room.height / 2 };
+        const from = screen.inputs.length;
+        await twoFingers([{ x: middle.x - 30, y: middle.y }, { x: middle.x + 30, y: middle.y }], [{ x: middle.x - 90, y: middle.y }, { x: middle.x + 90, y: middle.y }]);
+        await sleep(700);
+        const zoomed = await canvasRect();
+        await twoFingers([{ x: middle.x - 30, y: middle.y }, { x: middle.x + 30, y: middle.y }], [{ x: middle.x + 50, y: middle.y }, { x: middle.x + 110, y: middle.y }]);
+        await sleep(700);
+        const moved = await canvasRect();
+        twoOfThem = { presses: pressesOf(screen.inputs.slice(from)).length, zoomedWidth: zoomed.width, movedBy: moved.x - zoomed.x, focus: await focused(), typed: await type('ef') };
+        // Longer apart than noVNC's double tap (1 s).
+        await sleep(500);
+        zoomedTap = await tapAndSee(computerOf(middle, await canvasRect()));
+      } finally {
+        // The window grows back with the field still focused: the keyboard put away, as Android's Back does it.
+        await page.setViewportSize(viewport);
+      }
+      await shot('MSP-986-11-keyboard-touch');
+      await sleep(1_100);
+      const putAway = await focused();
+      const stage = await stageRect();
+      const afterPutAway = await tapAndSee(computerOf({ x: stage.x + stage.width / 2, y: stage.y + stage.height / 2 }, await canvasRect()));
+      await viewer.locator(sel('mobile-screen-back')).click();
+      await viewer.waitFor({ state: 'detached' });
+      const facts = { withoutField, fitted, firstTyped, oneFinger, twoOfThem, zoomedTap, putAway, afterPutAway };
+      assert(withoutField.presses.length === 1 && withoutField.focus === 'canvas', 'without the keyboard field a touch focuses the picture, as before', facts);
+      assert(firstTyped === 'ab', 'AC-002 typed text arrives', facts);
+      assert(oneFinger.focus === KEYBOARD_FIELD && oneFinger.typed === 'cd', 'AC-002 a tap on the picture leaves the focus in the keyboard field', facts);
+      assert(oneFinger.presses.length === 1 && oneFinger.atPlace, 'AC-002 that tap arrives once at its place', facts);
+      assert(twoOfThem.focus === KEYBOARD_FIELD && twoOfThem.typed === 'ef' && twoOfThem.presses === 0, 'two fingers leave the focus in the keyboard field and press nothing', facts);
+      assert(twoOfThem.zoomedWidth > fitted * 1.5 && twoOfThem.movedBy > 20, 'two fingers zoom and move the picture with the keyboard open', facts);
+      assert(zoomedTap.presses.length === 1 && zoomedTap.atPlace && zoomedTap.focus === KEYBOARD_FIELD, 'a tap on the zoomed picture arrives at its place, the field keeps the focus', facts);
+      assert(putAway !== KEYBOARD_FIELD, 'a keyboard put away takes the focus off the field', facts);
+      assert(afterPutAway.presses.length === 1 && afterPutAway.focus === 'canvas', 'a touch then focuses the picture again, and brings no keyboard back', facts);
+      return facts;
+    });
 
     await runCase('MSP-986-9', async () => {
       currentCase = 'MSP-986-9';

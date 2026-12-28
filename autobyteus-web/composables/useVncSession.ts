@@ -54,6 +54,8 @@ export function useVncSession(desktop: DesktopTarget) {
   let socketInUse: WebSocket | null = null;
   /** Cancels a mode switch that is still waiting for the old socket to close. */
   let cancelPendingSwitch: (() => void) | null = null;
+  /** Whether a click or touch on the screen moves the keyboard focus to it, as noVNC does by itself. */
+  let screenTakesFocus = true;
 
   const isConnected = computed(() => connectionStatus.value === 'connected');
   const isConnecting = computed(() => connectionStatus.value === 'connecting');
@@ -113,6 +115,7 @@ export function useVncSession(desktop: DesktopTarget) {
     }
     rfb.value = session;
     applyViewportStrategy(session);
+    session.focusOnClick = screenTakesFocus;
 
     session.addEventListener('connect', () => {
       if (rfb.value !== session) return;
@@ -211,6 +214,15 @@ export function useVncSession(desktop: DesktopTarget) {
   /** Presses one key on the screen in Control (no-op in View only). */
   const pressKey = (key: DesktopKey) => sendKeysym(KEYSYM_BY_KEY[key]);
 
+  /**
+   * Says whether a click or touch on the screen may move the keyboard focus to it, for the running stream and every
+   * later one. The phone viewer says no while its keyboard field has the focus (autobyteus-986).
+   */
+  const setScreenTakesFocus = (takes: boolean) => {
+    screenTakesFocus = takes;
+    if (rfb.value) rfb.value.focusOnClick = takes;
+  };
+
   /** noVNC's canvas, where it listens for touches and the wheel; null when no stream is in Control. */
   const controlCanvas = (): HTMLCanvasElement | null =>
     rfb.value && mode.value === 'control' ? container.value?.querySelector('canvas') ?? null : null;
@@ -263,5 +275,6 @@ export function useVncSession(desktop: DesktopTarget) {
     sendClipboardText,
     cancelTouch,
     scrollAt,
+    setScreenTakesFocus,
   };
 }

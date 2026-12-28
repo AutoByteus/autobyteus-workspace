@@ -138,6 +138,8 @@
       @input="onKeyboardInput"
       @compositionstart="composing = true"
       @compositionend="onCompositionEnd"
+      @focus="session.setScreenTakesFocus(false)"
+      @blur="session.setScreenTakesFocus(true)"
     />
     <MobileDesktopViewerClipboard
       v-if="clipboardOpen && mode === 'control' && isConnected"
@@ -191,7 +193,8 @@ watch(() => streamEnd.value?.state, (state) => { if (state === 'not-allowed') em
 
 const fullScreen = computed(() => navigation.desktopFullScreen.value);
 const leaveFullScreen = () => { void navigation.back(); };
-const keyboard = useKeyboardHeight(keyboardInput);
+// A keyboard put away leaves the field its focus, and a touch would then bring it back: the field lets go (CR-003).
+const keyboard = useKeyboardHeight(keyboardInput, () => keyboardInput.value?.blur());
 const zoom = usePictureZoom(gestureLayer, {
   // View only, full screen: one tap anywhere shows the controls again.
   onSingleTap: () => { if (fullScreen.value) leaveFullScreen(); },
@@ -254,6 +257,11 @@ const resetKeyboardInput = () => {
   input.setSelectionRange(SENTINEL.length, SENTINEL.length);
   lastValue = SENTINEL;
 };
+
+// While the field has the focus a touch on the picture leaves it there (see the textarea): noVNC would move it to its
+// canvas, which closes the soft keyboard, and the page then moves under the finger (autobyteus-986). A field removed
+// with the focus need not report a blur.
+watch(keyboardInput, (field) => { if (!field) session.setScreenTakesFocus(true); });
 
 /** Must run inside the tap: Android opens the soft keyboard only from a user gesture. */
 const openKeyboard = () => {

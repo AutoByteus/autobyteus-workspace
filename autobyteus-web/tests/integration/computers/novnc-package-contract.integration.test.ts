@@ -59,6 +59,14 @@ describe('noVNC package integration contract', () => {
     expect(rfbSource).toContain('if (this._asyncClipboard.writeClipboard(text)) return');
   });
 
+  it('retains the switch that keeps a click or touch on the screen from taking the focus (autobyteus-986)', () => {
+    const rfbSource = readFileSync(resolvedRfbPath, 'utf8');
+
+    expect(rfbSource).toContain('this.focusOnClick = true');
+    expect(rfbSource).toContain('this._canvas.addEventListener("touchstart", this._eventHandlers.focusCanvas)');
+    expect(rfbSource).toMatch(/_focusCanvas\(event\) \{\s*if \(!this\.focusOnClick\) \{?\s*return;/);
+  });
+
   it('keeps application resolution at the root and the vendored tree absent', () => {
     const sessionSource = readFileSync(path.join(webRoot, 'composables', 'useVncSession.ts'), 'utf8');
     const sessionTestSource = readFileSync(path.join(webRoot, 'composables', '__tests__', 'computers', 'useVncSession.spec.ts'), 'utf8');

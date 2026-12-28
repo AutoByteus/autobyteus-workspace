@@ -34,6 +34,7 @@ interface MockRfb {
   resizeSession: boolean;
   scaleViewport: boolean;
   clipViewport: boolean;
+  focusOnClick: boolean;
   resizeSessionWrites: boolean[];
   disconnect: ReturnType<typeof vi.fn>;
   sendKey: ReturnType<typeof vi.fn>;
@@ -46,6 +47,7 @@ vi.mock('@novnc/novnc', () => {
     viewOnly = true;
     scaleViewport = false;
     clipViewport = true;
+    focusOnClick = true;
     resizeSessionWrites: boolean[] = [];
     private resize = false;
     disconnect = vi.fn();
@@ -424,6 +426,31 @@ describe('useVncSession', () => {
       session.scrollAt({ x: 150, y: 100 }, 0, 50);
       session.cancelTouch(7);
       expect(events).toEqual([]);
+    });
+  });
+
+  describe('whether a touch on the screen takes the keyboard focus (autobyteus-986 CR-003)', () => {
+    it('lets it, as noVNC does by itself, until told otherwise', () => {
+      const { session, rfb } = connectedSession('control');
+      expect(rfb.focusOnClick).toBe(true);
+      session.setScreenTakesFocus(false);
+      expect(rfb.focusOnClick).toBe(false);
+      session.setScreenTakesFocus(true);
+      expect(rfb.focusOnClick).toBe(true);
+    });
+
+    it('keeps what it was told on the running stream and on every later one', () => {
+      const { session, rfb } = connectedSession('control');
+      session.setScreenTakesFocus(false);
+      session.refreshViewport();
+      rfb.emit('connect');
+      expect(rfb.focusOnClick).toBe(false);
+
+      rfb.socket.fireClose(4502, 'NODE_DESKTOP_DISCONNECTED');
+      rfb.emit('disconnect');
+      session.connect('control');
+      expect(rfbs().at(-1)).not.toBe(rfb);
+      expect(rfbs().at(-1)!.focusOnClick).toBe(false);
     });
   });
 

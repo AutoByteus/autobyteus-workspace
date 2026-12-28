@@ -3,15 +3,22 @@ import { onBeforeUnmount, onMounted, ref, type Ref } from 'vue';
 /** The part of the screen still seen above a keyboard that lies over the page (iPhone). */
 export type SeenArea = Readonly<{ height: number; top: number }>;
 
+/** A soft keyboard takes at least this much; the bars and suggestion strips that come and go are smaller. */
+const KEYBOARD_LEAST_PX = 100;
+
 /**
  * What the soft keyboard takes from the page while `field` has focus, on both phone systems: the tallest window seen at
  * this width minus the height seen now (autobyteus-986). On Android the window shrinks by itself; on the iPhone it keeps
  * its height and only the seen part shrinks, so `seen` then says where that part is, for a fixed layer to move into.
+ * `onPutAway` hears of a keyboard put away while the field keeps the focus (Android's Back): no event says so, the
+ * window just grows back.
  */
-export function useKeyboardHeight(field: Ref<HTMLElement | null>) {
+export function useKeyboardHeight(field: Ref<HTMLElement | null>, onPutAway?: () => void) {
   const height = ref(0);
   const seen = ref<SeenArea | null>(null);
   const tallestAtWidth = new Map<number, number>();
+  /** The least seen at this width since the field has had the focus; null without it. */
+  let least: { width: number; seen: number } | null = null;
 
   const measure = () => {
     const viewport = window.visualViewport;
@@ -24,6 +31,15 @@ export function useKeyboardHeight(field: Ref<HTMLElement | null>) {
     // A shrunk window needs nothing more; a covered one has a window taller than what is seen.
     const covered = height.value > 0 && window.innerHeight - now >= 1;
     seen.value = covered ? { height: now, top: viewport?.offsetTop ?? 0 } : null;
+
+    if (!focused) {
+      least = null;
+    } else if (least?.width !== width || now < least.seen) {
+      least = { width, seen: now };
+    } else if (height.value < KEYBOARD_LEAST_PX && now - least.seen >= KEYBOARD_LEAST_PX) {
+      least = { width, seen: now };
+      onPutAway?.();
+    }
   };
 
   const listen = (on: boolean) => {

@@ -41,7 +41,7 @@ const tap = (target: HTMLElement, x: number, y: number) => {
   pointer(target, 'pointerup', 7, x, y);
 };
 
-describe('usePictureZoom (View only)', () => {
+describe('usePictureZoom without a fixed area (images)', () => {
   beforeEach(() => {
     vi.useFakeTimers();
     vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(WIDTH);
@@ -194,7 +194,7 @@ describe('usePictureZoom (View only)', () => {
     expect(zoom.transform.value).toBe('translate(0px, 0px) scale(1)');
   });
 
-  it('returns to fit when the layer goes away (Control)', async () => {
+  it('returns to fit when the layer goes away', async () => {
     const { zoom, layer, present } = await mountZoom();
     pinch(layer(), [150, 150, 250, 150], [100, 150, 300, 150]);
     present.value = false;
