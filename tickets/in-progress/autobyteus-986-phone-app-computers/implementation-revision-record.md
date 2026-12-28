@@ -63,3 +63,24 @@ The code and `implementation-handoff.md` are authoritative. This record locates 
 - Next recipient or routing: Code Review (`get_handoff_rules`, High risk), then API/E2E
 - Remaining limitations or risks: not run on the iPhone; no real computer; a floating keyboard would be taken for a keyboard put away (not tried); a tap on the dark area around the picture still closes the keyboard. FU-007 (seen on the emulator, not from this change)
 
+### IR-003 — Local Fix: the first tap after a scroll on the iPhone, and a floating keyboard
+
+- Triggering role, report path, and round: code reviewer, `api-e2e-test-review-report.md` (CRR-004, test-code review round 1 of API-REV-002); `code-review-report.md` for CR-004
+- Triggering finding IDs: `CR-005` (High), `CR-004` (Low)
+- Classification: `Local Fix`; `Medium`, architectural risk `High`, confirmed. No design change
+- Prior authoritative result: IR-002 passed source review (CRR-003) and API/E2E round 2 (API-REV-002); CRR-004 found a source defect
+- Current authoritative result: fixed; implementation checks pass
+- Related solution revision IDs: `SR-004`
+- Related architecture-review revision IDs: `ARCH-REV-002`
+- Related code-review revision IDs: `CRR-003`, `CRR-004`
+- Related API/E2E revision IDs: `API-REV-002`
+- Related delivery revision IDs: `N/A`
+- Approved behavior or requirement IDs affected: UC-002, UC-006; AC-002, AC-004
+- Implementation delta:
+  - CR-005: on the iPhone a drag that scrolls the page from over noVNC's canvas made the web view take the next tap for a hover. While the tap layer is shown, the page's document has a passive `touchstart` listener. The layer moved to `computer-tap-layer.ts` with a node test. Cause and limits: handoff and IMP-19.
+  - CR-004: the viewer no longer blurs the keyboard field when the window gets the keyboard's room back; noVNC takes the focus again, and **Keyboard** turns that off although the field kept the focus. The callback of `useKeyboardHeight` is renamed `onRoomGivenBack`.
+- Changed files or areas: `c31068982a` (frontend SDK, the phone's desktop viewer, `useKeyboardHeight`, their tests, `MSP-986-11`, web `remote_access.md`, IR-003 evidence)
+- Local validation and result: IMP-18 (red first), IMP-19 (cause), IMP-20 to IMP-24 (pass)
+- Next recipient or routing: Code Review (`get_handoff_rules`, High risk), then API/E2E
+- Remaining limitations or risks: the iPhone result is from the simulator, not a real finger; why WebKit takes the tap for a hover is unknown; no floating keyboard tried; no real computer
+

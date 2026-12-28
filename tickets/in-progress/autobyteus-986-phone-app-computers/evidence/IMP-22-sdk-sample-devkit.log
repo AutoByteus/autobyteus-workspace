@@ -1,0 +1,22 @@
+Check: IMP-22 (SDK, sample application and devkit after the CR-005 fix)
+Commit: the change committed as c31068982a (run before the commit)
+Environment: macOS (Darwin 25.6.0), Node v22.23.1, pnpm 10.28.2
+
+## pnpm --filter @autobyteus/application-frontend-sdk test (build, node tests, type tests): exit 0
+# tests 103
+# pass 103
+# fail 0
+
+## The new test against the built module with the touchstart line removed: it fails
+ok 1 - the layer over the picture reports a tap and goes when it is removed
+not ok 2 - the document hears touches while the layer is shown, so an iPhone does not take the next tap for a hover
+# pass 1
+# fail 1
+
+## pnpm -C applications/computer-desk test (run with the fix before the layer moved to its own module): exit 0
+      Tests  3 passed (3)
+
+## pnpm --filter @autobyteus/application-devkit test: exit 0
+# tests 127
+# pass 127
+# fail 0
