@@ -305,3 +305,7 @@
 - Checked: design `74c2b236`, the page itself seen and clicked, team and Chinese pictures seen. The sentences read as what people say; a click writes exactly the sentence and sends nothing. No finding. The final approval is open.
 - For the architecture: the builder's skill has to take a question from this list ("Do the members work well together?") as an order to answer it and to improve; only "How good is it? Only test it, change nothing." changes nothing.
 - The reference starts with the five example conversations (`7073018e`); before, a fresh browser had none and the user could not open Documentation Writer. Checked in the browser.
+
+### SR-042: the sample questions below the message field
+
+- The user about `7073018e`: the questions belong under the input box in the main area, as the examples before, not into the tab. REQ-022, REQ-026, AC-021, DEC-028 changed. The tab Builder on the main page is only the list of agents and teams, and stays when one is in the field. Four sentences seen, "More" for the others. With the designer.
