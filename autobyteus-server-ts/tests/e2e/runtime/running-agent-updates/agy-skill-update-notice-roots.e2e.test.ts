@@ -33,7 +33,7 @@ import { historyEntriesOfFrames } from "../../../helpers/history-entries.js";
 // Run (about 3 minutes):
 //   env -u AUTOBYTEUS_AGENT_PACKAGE_ROOTS -u AUTOBYTEUS_SKILLS_PATHS -u AUTOBYTEUS_APPLICATION_PACKAGE_ROOTS \
 //   RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND=$PWD/autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs \
-//   pnpm -C autobyteus-server-ts exec vitest run tests/e2e/runtime/skills/agy-skill-update-notice-roots.e2e.test.ts --no-watch
+//   pnpm -C autobyteus-server-ts exec vitest run tests/e2e/runtime/running-agent-updates/agy-skill-update-notice-roots.e2e.test.ts --no-watch
 // SKILL_NOTICE_ROOTS_E2E_EVIDENCE_DIR keeps a JSON receipt.
 const cli = process.env.ANTIGRAVITY_CLI_COMMAND ?? "";
 const enabled = process.env.RUN_AGY_FAILURE_E2E === "1" && spawnSync(cli, ["--version"], { stdio: "ignore" }).status === 0;

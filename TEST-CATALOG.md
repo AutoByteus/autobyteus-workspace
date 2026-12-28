@@ -52,7 +52,7 @@ groups listed, because tests there build, assert or read the changed thing:
    `app-runtime` (standalone application hosts, application orchestration), `run-history`.
    For Codex thread configuration include `skills`: mid-run workspace skill tests also build it.
 2. **The tools a run gets** (exposure rules, default or platform-given tools, collaboration
-   tools): every runtime group (`*-runtime`), `agent-tools`, `mcp-and-tool-lists`, `collaboration`, `projects`,
+   tools): every runtime group (`*-runtime`), `agent-tools`, `mcp-and-tool-lists`, `running-agent-updates`, `collaboration`, `projects`,
    `app-runtime`; tests assert exact tool lists.
 3. **A behavior removed or replaced** (a limit, refusal, status, error code, default, route,
    or the shape of a field): every group with a test that asserts the old behavior. For a
@@ -76,7 +76,6 @@ groups listed, because tests there build, assert or read the changed thing:
     or an account is chosen.
 
 ## Groups
-
 
 ### `autobyteus-runtime`: AutoByteus native runtime
 - Proves: The native agent runtime in the server: turns, tools, long turns, output limits, prompt caching, native tool search.
@@ -389,40 +388,47 @@ groups listed, because tests there build, assert or read the changed thing:
   - `autobyteus-server-ts/tests/unit/agent-tools/mcp/`
 
 ### `mcp-and-tool-lists`: MCP and tool lists
-- Proves: MCP servers and gateway, tool management, live tool-list updates.
-- Needed when: Changes to MCP, tool management or tool-list updates.
-- Code: `autobyteus-server-ts/src/mcp-gateway`; `autobyteus-server-ts/src/mcp-server-management`; `autobyteus-server-ts/src/tool-list-updates`; autobyteus-web/{components,services,composables,utils,stores}/ named mcp
+- Proves: MCP servers and gateway, and the list of tools the user manages.
+- Needed when: Changes to MCP or tool management; for the tools of a running agent pick `running-agent-updates`.
+- Code: `autobyteus-server-ts/src/mcp-gateway`; `autobyteus-server-ts/src/mcp-server-management`; autobyteus-web/{components,services,composables,utils,stores}/ named mcp
 - Folders:
   - `autobyteus-server-ts/tests/e2e/mcp/`
   - `autobyteus-server-ts/tests/e2e/runtime/mcp-and-tool-lists/`
   - `autobyteus-server-ts/tests/e2e/tool-management/`
   - `autobyteus-server-ts/tests/integration/mcp-gateway/`
   - `autobyteus-server-ts/tests/integration/mcp-server-management/`
-  - `autobyteus-server-ts/tests/integration/tool-list-updates/`
-  - `autobyteus-server-ts/tests/unit/agent-execution/backends/mcp-and-tool-lists/`
   - `autobyteus-server-ts/tests/unit/api/graphql/converters/mcp-and-tool-lists/`
   - `autobyteus-server-ts/tests/unit/mcp-gateway/`
   - `autobyteus-server-ts/tests/unit/mcp-server-management/`
-  - `autobyteus-server-ts/tests/unit/tool-list-updates/`
   - `autobyteus-web/components/tools/__tests__/mcp-and-tool-lists/`
   - `autobyteus-web/stores/__tests__/mcp-and-tool-lists/`
-  - `autobyteus-web/tests/e2e/mcp-and-tool-lists/`
   - `autobyteus-web/utils/mcp/`
 
+### `running-agent-updates`: Running agents: skill and tool updates
+- Proves: What a running agent gets and is told when its skills or its tool list change: noticing the change, one notice per message, the new tools on every runtime, after a restart.
+- Needed when: Changes to skill update notices, tool list updates, or how a runtime takes a new tool list.
+- Code: `autobyteus-server-ts/src/skill-update-notices`; `autobyteus-server-ts/src/tool-list-updates`; `autobyteus-server-ts/src/compositions/platform-notice-sources.ts`
+- Folders:
+  - `autobyteus-server-ts/tests/e2e/runtime/running-agent-updates/`
+  - `autobyteus-server-ts/tests/integration/skill-update-notices/`
+  - `autobyteus-server-ts/tests/integration/tool-list-updates/`
+  - `autobyteus-server-ts/tests/unit/agent-execution/backends/running-agent-updates/`
+  - `autobyteus-server-ts/tests/unit/skill-update-notices/`
+  - `autobyteus-server-ts/tests/unit/tool-list-updates/`
+  - `autobyteus-web/tests/e2e/running-agent-updates/`
+
 ### `skills`: Skills
-- Proves: Skill definitions, sources, linking, on-demand loading, skill update notices.
-- Needed when: Changes to skills.
-- Code: `autobyteus-server-ts/src/skills`; `autobyteus-server-ts/src/skill-update-notices`; autobyteus-web/{components,services,composables,utils,stores}/ named skills
+- Proves: Skill definitions, sources, linking, on-demand loading.
+- Needed when: Changes to skills; for what running agents are told pick `running-agent-updates`.
+- Code: `autobyteus-server-ts/src/skills`; autobyteus-web/{components,services,composables,utils,stores}/ named skills
 - Folders:
   - `autobyteus-server-ts/tests/e2e/runtime/skills/`
   - `autobyteus-server-ts/tests/e2e/skills/`
-  - `autobyteus-server-ts/tests/integration/skill-update-notices/`
   - `autobyteus-server-ts/tests/integration/skills/`
   - `autobyteus-server-ts/tests/unit/agent-execution/backends/shared/skills/`
   - `autobyteus-server-ts/tests/unit/agent-execution/backends/skills/`
   - `autobyteus-server-ts/tests/unit/agent-execution/skills/`
   - `autobyteus-server-ts/tests/unit/api/graphql/errors/`
-  - `autobyteus-server-ts/tests/unit/skill-update-notices/`
   - `autobyteus-server-ts/tests/unit/skills/`
   - `autobyteus-web/components/skills/`
   - `autobyteus-web/composables/chat/__tests__/skills/`
@@ -929,22 +935,25 @@ groups listed, because tests there build, assert or read the changed thing:
   - `autobyteus-web/utils/remoteAccess/__tests__/remote-access/`
 
 ### `nodes`: Nodes and the private network
-- Proves: The user's nodes and how they reach each other: the Nodes page, node list and node switching, the private network, own VPN.
-- Needed when: Changes to the Nodes page, connecting a node, or the private network.
-- Code: `autobyteus-server-ts/src/private-network`; `autobyteus-web/components/settings/nodes`; `autobyteus-web/electron/privateNetwork`; autobyteus-web/stores/ named node, ownVpn, privateNetwork
+- Proves: The user's nodes and how they reach each other: the Nodes page, node list and node switching, the private network, own VPN, updating a node.
+- Needed when: Changes to the Nodes page, connecting or updating a node, or the private network.
+- Code: `autobyteus-server-ts/src/private-network`; `autobyteus-server-ts/src/node-update`; `autobyteus-web/electron/nodeAutoUpdate`; `autobyteus-web/types/node.ts`; `autobyteus-web/components/settings/nodes`; `autobyteus-web/electron/privateNetwork`; autobyteus-web/stores/ named node, ownVpn, privateNetwork
 - Folders:
   - `autobyteus-server-ts/tests/e2e/private-network/`
   - `autobyteus-server-ts/tests/integration/private-network/`
+  - `autobyteus-server-ts/tests/unit/node-update/`
   - `autobyteus-server-ts/tests/unit/private-network/`
   - `autobyteus-web/components/settings/__tests__/nodes/`
   - `autobyteus-web/components/settings/nodes/__tests__/nodes/`
   - `autobyteus-web/electron/application/__tests__/nodes/`
+  - `autobyteus-web/electron/nodeAutoUpdate/`
   - `autobyteus-web/electron/privateNetwork/`
   - `autobyteus-web/pages/__tests__/nodes/`
   - `autobyteus-web/services/__tests__/nodes/`
   - `autobyteus-web/stores/__tests__/nodes/`
   - `autobyteus-web/tests/e2e/nodes/`
   - `autobyteus-web/tests/integration/nodes/`
+  - `autobyteus-web/types/__tests__/nodes/`
   - `autobyteus-web/utils/__tests__/nodes/`
 
 ### `remote-collaboration`: Remote collaboration
@@ -1069,19 +1078,16 @@ groups listed, because tests there build, assert or read the changed thing:
   - `autobyteus-web/tests/e2e/person-profile/`
 
 ### `updates`: Updates
-- Proves: Update notifications and the Notification Center, node updates, the desktop updater, the About page.
-- Needed when: Changes to updates.
-- Code: `autobyteus-server-ts/src/node-update`; `autobyteus-server-ts/src/update-notifications`; autobyteus-web/{components,services,composables,utils,stores}/ named nodeautoupdate, updatenotifications, updater; `autobyteus-web/stores/capabilities`; `autobyteus-web/components/notifications`; `autobyteus-web/components/settings/AboutSettingsManager.vue`
+- Proves: Update notifications and the Notification Center, the desktop updater, the About page.
+- Needed when: Changes to updates of the app; for updating a node pick `nodes`.
+- Code: `autobyteus-server-ts/src/update-notifications`; autobyteus-web/{components,services,composables,utils,stores}/ named updatenotifications, updater; `autobyteus-web/stores/capabilities`; `autobyteus-web/components/notifications`; `autobyteus-web/components/settings/AboutSettingsManager.vue`
 - Folders:
   - `autobyteus-server-ts/tests/e2e/update-notifications/`
   - `autobyteus-server-ts/tests/unit/api/graphql/updates/`
-  - `autobyteus-server-ts/tests/unit/node-update/`
   - `autobyteus-server-ts/tests/unit/update-notifications/`
   - `autobyteus-web/components/notifications/`
   - `autobyteus-web/components/settings/__tests__/updates/`
-  - `autobyteus-web/components/settings/nodes/__tests__/updates/`
   - `autobyteus-web/electron/application/__tests__/updates/`
-  - `autobyteus-web/electron/nodeAutoUpdate/`
   - `autobyteus-web/electron/updater/`
   - `autobyteus-web/services/updateNotifications/`
   - `autobyteus-web/stores/__tests__/updates/`
@@ -1205,7 +1211,6 @@ groups listed, because tests there build, assert or read the changed thing:
   - `autobyteus-web/plugins/`
   - `autobyteus-web/stores/__tests__/web-shell/`
   - `autobyteus-web/tests/e2e/web-shell/`
-  - `autobyteus-web/types/__tests__/web-shell/`
   - `autobyteus-web/utils/__tests__/web-shell/`
   - `autobyteus-web/utils/layout/`
 

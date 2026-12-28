@@ -54,7 +54,7 @@ import { historyEntriesOfFrames } from "../../../helpers/history-entries.js";
  * live-skill-definition-claude-approval.json).
  * Command: AUTOBYTEUS_TEST_VAULT=https://127.0.0.1:29780 RUN_LIVE_SKILL_DEFINITION_E2E=1 \
  *   LIVE_SKILL_DEFINITION_RUNTIMES=<runtimes> \
- *   pnpm -C autobyteus-server-ts exec vitest run tests/e2e/runtime/skills/live-skill-definition-changes.e2e.test.ts --no-watch
+ *   pnpm -C autobyteus-server-ts exec vitest run tests/e2e/runtime/running-agent-updates/live-skill-definition-changes.e2e.test.ts --no-watch
  */
 type RuntimeKind = "claude_agent_sdk" | "autobyteus" | "codex_app_server" | "grok_build" | "deepseek_harness";
 type Frame = { type: string; payload: Record<string, any> };
