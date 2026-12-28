@@ -12,7 +12,8 @@
  * - CFA-02 (AC-002, AC-003): the page's desktop stream of a ready computer shows the screen; View drops keys (Chromium's
  *   tabs unchanged) and is not use (`lastUsedAt` unchanged), Control types into Chromium and is use; another
  *   application's page, an unknown computer and a wrong page token are refused (4404, 4404, 404).
- * - CFA-10 (NAS-70/71): a paired phone is refused both page routes (the list and the desktop stream).
+ * - CFA-10 (NAS-70/71, autobyteus-986): a paired phone's page, with its page pass alone, lists its application's computer
+ *   and watches its screen; with another application's pass that computer is not there (4404).
  * - CFA-03 (AC-002 limit): a fifth desktop stream on the node closes 4429.
  * - CFA-04 (AC-005, AC-006): the backend removes the member's computer while a page views it (the stream ends 4502;
  *   `computerRemoved` reason `removed_by_application`); another application's and an unknown computer are refused
@@ -502,16 +503,28 @@ describe.skipIf(!READY)("computers for applications through the built Studio ser
     expect(badMode).toMatchObject({ opened: false, closeCode: 4400 });
   }, CASE_TIMEOUT);
 
-  it("CFA-10: a paired phone is refused the page's list and its desktop stream (NAS-70/71)", async () => {
+  it("CFA-10: a paired phone's page, with its page pass, lists its application's computer and watches its screen; another application's pass does not reach it (NAS-70/71)", async () => {
     const phone = await pairedPhone();
-    const list = await pageList(appA, { authorization: `Bearer ${phone}` });
-    const stream = await refusalOf(await screenUrl(appA, computerX, "view", phone));
-    const ownerStill = await pageList(appA);
-    evidence("CFA-10", { phoneList: { status: list.status, code: list.body?.code ?? null }, phoneStream: stream, ownerList: ownerStill.status });
-    expect(list).toMatchObject({ status: 403, body: { code: "NODE_ROUTE_NOT_PERMITTED" } });
-    expect(stream.opened).toBe(false);
-    expect([403, 4403]).toContain((stream as Refusal).status ?? (stream as Refusal).closeCode);
-    expect(ownerStill.status).toBe(200);
+    const passPathOf = async (applicationId: string): Promise<string> => {
+      const page = await rest("GET", `/applications/${encodeURIComponent(applicationId)}/page`, undefined, { authorization: `Bearer ${phone}` });
+      expect(page.status, JSON.stringify(page.body)).toBe(200);
+      expect(page.body.pagePath).toMatch(/\/pp\./);
+      return page.body.pagePath as string;
+    };
+    const passScreenUrl = (passPath: string) => `${url.replace(/^http/, "ws")}/ws${passPath}/computers/${encodeURIComponent(computerX)}/desktop?mode=view`;
+    const passA = await passPathOf(appA);
+    const list = await rest("GET", `${passA}/computers`, undefined, { origin: "null" });
+    const view = await openRfb(passScreenUrl(passA));
+    await waitUntil("a framebuffer update for the phone", () => view.framebufferBytes(), (bytes) => bytes > 10_000, 30_000);
+    view.close();
+    const otherApp = await refusalOf(passScreenUrl(await passPathOf(appB)));
+    const ownerList = await pageList(appA);
+    evidence("CFA-10", { phoneList: { status: list.status, computers: list.body?.computers ?? null }, phoneScreen: { width: view.width, height: view.height }, otherApp });
+    expect(list.status).toBe(200);
+    expect(list.body).toEqual(ownerList.body);
+    expect((list.body.computers as Json[]).map((c) => c.computerId)).toContain(computerX);
+    expect(view.width).toBeGreaterThan(0);
+    expect(otherApp).toMatchObject({ opened: false, closeCode: 4404 });
   }, CASE_TIMEOUT);
 
   it("CFA-03: a fifth desktop stream on the node closes 4429", async () => {

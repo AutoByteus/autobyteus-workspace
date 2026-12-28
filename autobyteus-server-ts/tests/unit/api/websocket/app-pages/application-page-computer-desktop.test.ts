@@ -70,13 +70,13 @@ const settle = () => new Promise((resolve) => setImmediate(resolve));
 afterEach(() => { vi.restoreAllMocks(); });
 
 describe("an application page's computer desktop stream", () => {
-  it("a refused upgrade (a phone) is closed with the gate's code before the route reads anything", async () => {
+  it("a refused upgrade (a revoked phone's page pass) is closed with the gate's code before the route reads anything", async () => {
     const computers = desktopWith({ host: "127.0.0.1", port: 47_581 });
     const socket = new FakeSocket();
     const request = { url: `/ws/application-pages/a/${TOKEN}/computers/cmp_1/desktop?mode=view`, raw: {}, params: { applicationId: APP, pageToken: TOKEN, computerId: "cmp_1" } };
-    setWebSocketRefusal(request as never, NODE_ACCESS_REFUSALS.phoneRouteRefused);
+    setWebSocketRefusal(request as never, NODE_ACCESS_REFUSALS.deviceRevoked);
     (await routes(computers)).page(socket, request);
-    expect(socket.close).toHaveBeenCalledWith(4403, "PHONE_ACCESS_ROUTE_REFUSED");
+    expect(socket.close).toHaveBeenCalledWith(4403, "REMOTE_ACCESS_DEVICE_REVOKED");
     expect(computers.desktopOf).not.toHaveBeenCalled();
   });
 

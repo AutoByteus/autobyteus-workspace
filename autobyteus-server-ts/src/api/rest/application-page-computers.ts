@@ -23,7 +23,7 @@ export const sendApplicationComputerList = async (
 
 /**
  * `GET /rest/application-pages/:applicationId/:pageToken/computers` (autobyteus-752, DS-001): registered inside the
- * page plugin, so the page token hook runs first; owner-only (`node-route-permissions.ts`).
+ * page plugin, so the page token hook runs first; the owner's and a paired phone's (`node-route-permissions.ts`).
  */
 export async function registerApplicationPageComputerRoutes(
   app: FastifyInstance,

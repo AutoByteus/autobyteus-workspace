@@ -105,7 +105,7 @@ describe("route permissions", () => {
     expect(permitted(http("GET", "/rest/node-files/content"))).toEqual(["owner", "phone"]);
   });
 
-  it("NAS-68, NAS-69 (autobyteus-739): a run's computers and their screens are the owner's only; a phone is refused (no phone screen shows computers yet)", () => {
+  it("NAS-68, NAS-69 (autobyteus-739): a run's computers and their screens are the owner's only; a phone is refused", () => {
     expect(permitted(http("GET", "/rest/computers"))).toEqual(["owner"]);
     expect(permitted(upgrade("/ws/computer-desktop"))).toEqual(["owner"]);
     expect(PHONE_WEBSOCKET_ROUTES.has("/ws/computer-desktop")).toBe(false);
@@ -123,13 +123,15 @@ describe("route permissions", () => {
     }
   });
 
-  it("NAS-70, NAS-71 (autobyteus-752): an application page's computer list and computer screens are the owner's only; a phone is refused", () => {
-    expect(permitted(http("GET", "/rest/application-pages/:applicationId/:pageToken/computers"))).toEqual(["owner"]);
+  it("NAS-70, NAS-71 (autobyteus-986): an application page's computer list and computer screens are the owner's and a phone's; no other computer route is a phone's", () => {
+    expect(permitted(http("GET", "/rest/application-pages/:applicationId/:pageToken/computers"))).toEqual(["owner", "phone"]);
     const screen = "/ws/application-pages/:applicationId/:pageToken/computers/:computerId/desktop";
-    expect(permitted(upgrade(screen))).toEqual(["owner"]);
-    expect(PHONE_WEBSOCKET_ROUTES.has(screen)).toBe(false);
-    // The page's other routes keep their access.
-    expect(permitted(http("POST", "/rest/application-pages/:applicationId/:pageToken/backend/queries/:queryName"))).toEqual(["owner", "phone"]);
+    expect(permitted(upgrade(screen))).toEqual(["owner", "phone"]);
+    const computerRoutes = [...PHONE_REST_ROUTES, ...PHONE_WEBSOCKET_ROUTES].filter((route) => route.includes("computer"));
+    expect(computerRoutes).toEqual(["GET /rest/application-pages/:applicationId/:pageToken/computers", screen]);
+    // A page creates and removes computers through its backend only: no phone route for another method on the list.
+    expect(permitted(http("DELETE", "/rest/application-pages/:applicationId/:pageToken/computers"))).toEqual(["owner"]);
+    expect(permitted(http("POST", "/rest/application-pages/:applicationId/:pageToken/computers"))).toEqual(["owner"]);
   });
 
   it("autobyteus-789, autobyteus-844: an application page's agent conversation (read, reopen, interrupt, switch, continue) is the page's, so a phone's page uses it too", () => {
