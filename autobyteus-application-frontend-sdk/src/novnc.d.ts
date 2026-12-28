@@ -1,4 +1,4 @@
-// noVNC ships no types; this declares the part the `computer-screen` entry uses (as autobyteus-web's `types/novnc.d.ts`).
+// noVNC ships no types; this declares the part the SDK's computer screen uses (as autobyteus-web's `types/novnc.d.ts`).
 declare module "@novnc/novnc" {
   interface RfbOptions {
     shared?: boolean;
@@ -12,7 +12,11 @@ declare module "@novnc/novnc" {
     clipViewport: boolean;
     scaleViewport: boolean;
     resizeSession: boolean;
+    /** The CSS background around the picture. */
+    background: string;
 
+    /** Gives the picture's canvas the keyboard. */
+    focus(options?: FocusOptions): void;
     disconnect(): void;
   }
 }

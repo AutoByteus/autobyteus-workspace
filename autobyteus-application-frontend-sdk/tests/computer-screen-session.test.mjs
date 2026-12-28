@@ -15,6 +15,8 @@ const createStream = (url, onClose) => {
   const stream = {
     url,
     disconnects: 0,
+    /** The options of each `focus` call on this stream's viewer. */
+    focused: [],
     socket: {
       readyState: 1,
       addEventListener: (_type, listener) => socketListeners.add(listener),
@@ -24,6 +26,7 @@ const createStream = (url, onClose) => {
       viewOnly: false, scaleViewport: false, clipViewport: true, resizeSession: true,
       addEventListener: (type, listener) => viewerListeners.set(type, [...(viewerListeners.get(type) ?? []), listener]),
       disconnect: () => { stream.disconnects += 1; },
+      focus: (options) => { stream.focused.push(options); },
     },
     closeSocket: (code) => {
       stream.socket.readyState = 3;
@@ -165,4 +168,40 @@ test('a mode listener hears each change once, at once, and none for the same mod
   screen.close();
   screen.setMode('control');
   assert.deepEqual(modes, ['control', 'view']);
+});
+
+test('a picture listener hears the arrival and each new stream, only of the current one (autobyteus-995)', () => {
+  const { screen, streams } = startSession({ mode: 'view' });
+  const pictures = [];
+  const other = [];
+  screen.onPicture((arrived) => pictures.push(arrived));
+  screen.onPicture((arrived) => other.push(arrived))();
+  streams[0].emit('connect');
+  assert.deepEqual(pictures, [true]);
+  screen.setMode('control');
+  assert.deepEqual(pictures, [true, false], 'before the new stream is open');
+  streams[0].emit('connect');
+  assert.deepEqual(pictures, [true, false], 'the dropped stream is not heard');
+  streams[0].end(1000);
+  streams[1].emit('connect');
+  assert.deepEqual(pictures, [true, false, true]);
+  assert.deepEqual(other, []);
+  screen.close();
+  streams[1].emit('connect');
+  assert.deepEqual(pictures, [true, false, true]);
+});
+
+test('focus() gives the current picture the keyboard without scrolling the page (autobyteus-995)', () => {
+  const { screen, streams } = startSession({ mode: 'control' });
+  screen.focus();
+  assert.deepEqual(streams[0].focused, [{ preventScroll: true }]);
+  screen.setMode('view');
+  screen.focus();
+  assert.equal(streams[0].focused.length, 1, 'not the stream that is closing');
+  streams[0].end(1000);
+  screen.focus();
+  assert.equal(streams[1].focused.length, 1);
+  screen.close();
+  screen.focus();
+  assert.equal(streams[1].focused.length, 1);
 });

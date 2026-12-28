@@ -24,12 +24,17 @@ const setup = ({ mode = 'view', available = true } = {}) => {
     },
     openInline: (inlineMode) => {
       const listeners = new Set();
+      const pictureListeners = new Set();
       const picture = {
         open: true,
         modes: [inlineMode],
+        focused: 0,
+        arrive: () => { for (const listener of [...pictureListeners]) listener(true); },
+        onPicture: (listener) => { pictureListeners.add(listener); return () => pictureListeners.delete(listener); },
+        focus: () => { picture.focused += 1; },
         end: (reason) => { picture.open = false; for (const listener of [...listeners]) listener(reason); },
         setMode: (next) => { if (next !== picture.modes.at(-1)) picture.modes.push(next); },
-        close: () => { picture.open = false; listeners.clear(); },
+        close: () => { picture.open = false; listeners.clear(); pictureListeners.clear(); },
         onEnded: (listener) => { listeners.add(listener); return () => listeners.delete(listener); },
         onModeChanged: () => () => undefined,
       };
@@ -167,4 +172,44 @@ test('a viewer that the host has only just announced is used from the next openi
   assert.equal(page.tapLayers(), 0);
   page.screen.setMode('control');
   assert.deepEqual([page.streams(), page.views[0].mode], [0, 'control']);
+});
+
+test("the current picture's arrival and keyboard are passed on, starting over with each new picture (autobyteus-995)", () => {
+  const page = setup();
+  const pictures = [];
+  page.screen.onPicture((arrived) => pictures.push(arrived));
+  page.inline[0].arrive();
+  assert.deepEqual(pictures, [true]);
+  page.screen.focus();
+  assert.equal(page.inline[0].focused, 1);
+
+  page.screen.setMode('control');
+  page.screen.focus();
+  assert.equal(page.inline[0].focused, 1, 'no picture in the page while the viewer shows the computer');
+  page.views[0].over();
+  assert.deepEqual(pictures, [true, false]);
+  page.inline[1].arrive();
+  assert.deepEqual(pictures, [true, false, true]);
+  page.screen.focus();
+  assert.equal(page.inline[1].focused, 1);
+
+  page.screen.close();
+  page.inline[1].arrive();
+  assert.deepEqual(pictures, [true, false, true]);
+});
+
+test('openHostViewer() opens the viewer in View only when the host has one, and says whether it did (autobyteus-995)', () => {
+  const without = setup({ available: false });
+  assert.equal(without.screen.openHostViewer(), false);
+  assert.deepEqual([without.views.length, without.streams()], [0, 1]);
+
+  const page = setup();
+  assert.equal(page.screen.openHostViewer(), true);
+  assert.deepEqual([page.streams(), page.tapLayers()], [0, 0]);
+  assert.deepEqual(page.views.map(({ mode }) => mode), ['view']);
+  assert.equal(page.screen.openHostViewer(), false, 'the viewer already shows the computer');
+  assert.equal(page.views.length, 1);
+  page.views[0].over();
+  assert.equal(page.streams(), 1);
+  assert.deepEqual(page.modes, []);
 });
