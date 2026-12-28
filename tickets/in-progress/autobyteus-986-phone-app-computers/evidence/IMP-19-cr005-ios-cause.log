@@ -1,0 +1,27 @@
+# autobyteus-986 IR-003, CR-005: what decides whether the next tap is lost (iPhone app on the simulator, iOS 26.1,
+# stand-in computer). Each row is the shipped Computer Desk page with one change. After a drag that starts on the
+# picture, the page's Control is tapped until the viewer opens: 2 taps = the first tap was lost.
+shipped page                                                   0: 2 tap(s) | 1: 2 tap(s) | 2: 2 tap(s) | 3: 2 tap(s) | 4: 2 tap(s) | 5: 2 tap(s)
+all canvas listeners dropped                                   0: 1 tap(s) | 1: 1 tap(s) | 2: 1 tap(s) | 3: 1 tap(s) | 4: 1 tap(s) | 5: 1 tap(s)
+canvas touch listeners dropped                                 0: 2 tap(s) | 1: 2 tap(s) | 2: 2 tap(s)
+canvas touch listeners passive                                 0: 2 tap(s) | 1: 2 tap(s) | 2: 2 tap(s)
+noVNC screen overflow hidden                                   0: 2 tap(s) | 1: 2 tap(s) | 2: 2 tap(s)
+no layer, picture pointer-events none, box hears the click     0: 2 tap(s) | 1: 2 tap(s) | 2: 2 tap(s)
+no layer, finger on the canvas, events stopped at the box      0: 2 tap(s) | 1: 2 tap(s) | 2: 2 tap(s)
+passive touchstart on the layer                                0: 2 tap(s) | 1: 2 tap(s) | 2: 2 tap(s)
+passive touchstart on the box                                  0: 2 tap(s) | 1: 2 tap(s) | 2: 2 tap(s)
+passive touchstart on an unrelated element                     0: 2 tap(s) | 1: 2 tap(s) | 2: 2 tap(s)
+passive mouseover on the tapped button                         0: 2 tap(s) | 1: 2 tap(s) | 2: 2 tap(s)
+passive touchstart on the tapped button                        0: 1 tap(s) | 1: 1 tap(s) | 2: 1 tap(s)
+passive touchstart on the document                             0: 1 tap(s) | 1: 1 tap(s) | 2: 1 tap(s)
+
+# What the page's document hears on the lost tap (mouse events only recorded, shipped page).
+# 'PAGELOG 0 before the tap' is an ordinary tap on Show before any drag: mousedown, mouseup and click arrive.
+# The 'after the lost tap' lines are the lost taps: mouseover and mousemove only, so the web view took them for a hover.
+PAGELOG 0 before the tap: LOG hooked mouseover:BUTTON mousemove:BUTTON mousedown:BUTTON mouseup:BUTTON click:BUTTON
+PAGELOG 0 after the lost tap: LOG mouseover:control mousemove:control mousemove:control
+PAGELOG 1 before the tap: LOG mouseout:control
+PAGELOG 1 after the lost tap: LOG mouseover:control mousemove:control mousemove:control
+
+# The app's own Applications (back) button, outside the application's page, after the same drag (shipped page).
+SHELLBACK Computer Desk: 0: 1 tap(s) | 1: 1 tap(s)

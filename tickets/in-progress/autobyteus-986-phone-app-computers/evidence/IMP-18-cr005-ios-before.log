@@ -1,0 +1,18 @@
+Check: IMP-18, CR-005 before the fix: API/E2E's testPWhatEatsTheNextTap in the iPhone app (the page as shipped)
+Command: temporary UI test outside the commit (testPWhatEatsTheNextTap and its helpers copied from API-06-r2-harness-ios-ui-tests.swift.txt), xcodebuild test-without-building
+Commit: 662a10f5da; page built from 299c3266da's SDK
+Environment: macOS 26.7.5, Xcode 26.1.1, iOS 26.1 simulator (iPhone 17, my own, not shown on screen), test node with a stand-in computer (scripted screen), over the LAN address; load average about 100
+Date: 2026-12-28
+Look for: "after N tap(s)" = taps on the page's Control until the viewer opened; 1 is right. "LOG" lines are empty here (this page has no touch log).
+---
+drag starts on the picture at y=631, Control y=441
+TAPS Computer Desk, drag on the picture, lifted moving: opened=true after 2 tap(s), Control y=407
+drag starts on the picture at y=597, Control y=407
+TAPS Computer Desk, drag on the picture, held still before lifting: opened=true after 2 tap(s), Control y=407
+TAPS Computer Desk, drag on the title: opened=true after 1 tap(s), Control y=407
+drag starts on the picture at y=597, Control y=407
+TAPS Computer Desk, drag on the picture, lifted moving (2): opened=true after 2 tap(s), Control y=407
+drag starts on the picture at y=597, Control y=407
+TAPS Computer Desk, drag on the picture, lifted moving, 12 s before the tap: opened=true after 2 tap(s), Control y=407
+TAPS Computer Desk, no drag: opened=true after 1 tap(s), Control y=407
+Test Case '-[AutoByteusMobileUITests.Tmp986UITests testPWhatEatsTheNextTap]' passed (136.226 seconds).

@@ -10,10 +10,10 @@ const KEYBOARD_LEAST_PX = 100;
  * What the soft keyboard takes from the page while `field` has focus, on both phone systems: the tallest window seen at
  * this width minus the height seen now (autobyteus-986). On Android the window shrinks by itself; on the iPhone it keeps
  * its height and only the seen part shrinks, so `seen` then says where that part is, for a fixed layer to move into.
- * `onPutAway` hears of a keyboard put away while the field keeps the focus (Android's Back): no event says so, the
- * window just grows back.
+ * `onRoomGivenBack` hears of a keyboard that stops taking room while the field keeps the focus: one put away (Android's
+ * Back) or switched to floating. No event says which, the window just grows back.
  */
-export function useKeyboardHeight(field: Ref<HTMLElement | null>, onPutAway?: () => void) {
+export function useKeyboardHeight(field: Ref<HTMLElement | null>, onRoomGivenBack?: () => void) {
   const height = ref(0);
   const seen = ref<SeenArea | null>(null);
   const tallestAtWidth = new Map<number, number>();
@@ -38,7 +38,7 @@ export function useKeyboardHeight(field: Ref<HTMLElement | null>, onPutAway?: ()
       least = { width, seen: now };
     } else if (height.value < KEYBOARD_LEAST_PX && now - least.seen >= KEYBOARD_LEAST_PX) {
       least = { width, seen: now };
-      onPutAway?.();
+      onRoomGivenBack?.();
     }
   };
 

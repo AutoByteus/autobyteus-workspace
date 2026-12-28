@@ -219,7 +219,8 @@ describe('MobileDesktopViewer', () => {
     it('keeps a touch on the picture from taking the focus while the field has it, and not otherwise', async () => {
       const { wrapper } = await inControl();
       expect(session.current.setScreenTakesFocus).not.toHaveBeenCalled();
-      await wrapper.get('[data-testid="mobile-desktop-viewer-keyboard"]').trigger('click');
+      // However the field gets the focus: from Keyboard, or given back when the app returns to the front.
+      input(wrapper).focus();
       expect(session.current.setScreenTakesFocus.mock.calls).toEqual([[false]]);
       input(wrapper).blur();
       expect(session.current.setScreenTakesFocus.mock.calls).toEqual([[false], [true]]);
@@ -589,17 +590,23 @@ describe('MobileDesktopViewer', () => {
       expect(view.wrapper.get('[data-testid="mobile-desktop-viewer"]').attributes('style')).toBeUndefined();
     });
 
-    it('lets the field go when the keyboard is put away under it, as Android Back does (CR-003)', async () => {
+    it('lets a touch focus the picture when the keyboard gives its room back under the focused field (CR-003, CR-004)', async () => {
       const view = await withDesktop();
       await typeThere(view, 'android');
       const field = view.wrapper.get('[data-testid="mobile-desktop-viewer-keyboard-input"]').element;
       expect(document.activeElement).toBe(field);
+      // The keyboard put away (Android's Back) or switched to floating: the window is whole again.
       windowHeight = 390;
       viewport.height = 390;
       viewport.dispatchEvent(new Event('resize'));
       await flushPromises();
-      expect(document.activeElement).not.toBe(field);
       expect(session.current.setScreenTakesFocus).toHaveBeenLastCalledWith(true);
+      // A floating keyboard goes on typing: the field keeps the focus.
+      expect(document.activeElement).toBe(field);
+      // Keyboard again, on the field that never lost the focus: no focus event, and touches leave it the focus again.
+      await view.wrapper.get('[data-testid="mobile-desktop-viewer-keyboard"]').trigger('click');
+      expect(document.activeElement).toBe(field);
+      expect(session.current.setScreenTakesFocus).toHaveBeenLastCalledWith(false);
     });
 
     it('on an iPhone, whose keyboard lies over the page, takes the part still seen', async () => {

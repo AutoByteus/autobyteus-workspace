@@ -1,0 +1,25 @@
+Check: IMP-21 (the Android app with Gboard after CR-004: a keyboard put away no longer blurs the field)
+Commit: 662a10f5da plus the whole IR-003 change (web bundle rebuilt from it); debug APK built from the same worktree
+Environment: my own windowless Android 15 (API 35) emulator, 1080x2400, Gboard; stand-in computer with a scripted screen; temporary driver outside the repository.
+Look for: after Back 'keyboardShown false' on the tap, with the press on the button; 'Keyboard again' shows the keyboard.
+Not tried: a floating keyboard.
+
+--- step pair
+--- step open
+opened {"focus":"iframe","mode":"control","full":"false","fit":false,"innerHeight":867} {"x":541,"y":1415,"w":111,"h":50}
+--- step keyboardOpen
+without the keyboard: {"pressMs":0,"aimedAt":[541,1415],"shownAfterAt":[541,1415],"presses":[{"x":960,"y":703,"mask":1}],"onTheButton":[true],"keyboardShown":false,"focus":"canvas"}
+typing: {"typed":"hello","computerGot":"hello","keyboardShown":true,"focus":"mobile-desktop-viewer-keyboard-input"}
+tap after typing: {"pressMs":0,"aimedAt":[541,1005],"shownAfterAt":[541,1005],"presses":[{"x":960,"y":704,"mask":1}],"onTheButton":[true],"keyboardShown":true,"focus":"mobile-desktop-viewer-keyboard-input"}
+typing again, Keyboard not tapped: {"typed":"world","computerGot":"world","keyboardShown":true,"focus":"mobile-desktop-viewer-keyboard-input"}
+a 120 ms tap: {"pressMs":120,"aimedAt":[541,1005],"shownAfterAt":[541,1005],"presses":[{"x":960,"y":704,"mask":1}],"onTheButton":[true],"keyboardShown":true,"focus":"mobile-desktop-viewer-keyboard-input"}
+a long press: {"pressMs":800,"aimedAt":[541,1005],"shownAfterAt":[541,1005],"presses":[{"x":960,"y":704,"mask":1}],"onTheButton":[true],"keyboardShown":true,"focus":"mobile-desktop-viewer-keyboard-input"}
+--- step fit
+fitted {"focus":"mobile-desktop-viewer-keyboard-input","mode":"control","full":"false","fit":false,"innerHeight":554} {"x":541,"y":1005,"w":111,"h":50}
+--- step closeAndReopen
+keyboard open: {"focus":"mobile-desktop-viewer-keyboard-input","mode":"control","full":"false","fit":false,"innerHeight":554}
+after Back: {"focus":"mobile-desktop-viewer-keyboard-input","mode":"control","full":"false","fit":false,"innerHeight":867} keyboardShown false
+tap after Back: {"pressMs":0,"aimedAt":[541,1415],"shownAfterAt":[541,1415],"presses":[{"x":960,"y":703,"mask":1}],"onTheButton":[true],"keyboardShown":false,"focus":"canvas"}
+Keyboard again: {"focus":"mobile-desktop-viewer-keyboard-input","mode":"control","full":"false","fit":false,"innerHeight":554} keyboardShown true
+typing: {"typed":"more","computerGot":"more","keyboardShown":true,"focus":"mobile-desktop-viewer-keyboard-input"}
+closed with Back, then Keyboard without any touch between: {"focus":"mobile-desktop-viewer-keyboard-input","mode":"control","full":"false","fit":false,"innerHeight":554} keyboardShown true

@@ -5,6 +5,7 @@ import { computerDesktopUrlOf } from "./application-client.js";
 import { computerViewerOf } from "./application-computer-viewer.js";
 import { createComputerScreenSession, type ComputerScreen } from "./computer-screen-session.js";
 import { createHostedComputerScreen } from "./hosted-computer-screen.js";
+import { showComputerTapLayer } from "./computer-tap-layer.js";
 
 export type { ComputerScreen, ComputerScreenEndReason } from "./computer-screen-session.js";
 export type { ApplicationComputerScreenMode } from "./application-client-transport.js";
@@ -50,14 +51,7 @@ export const showComputerScreen = <D extends ApplicationBackendCalls>(
     mode: options.mode,
     viewer,
     openInline: (mode) => openIn(box, mode),
-    showTapLayer: (onTap) => {
-      // Over noVNC's canvas, which keeps clicks to itself. No text or name: the page's own Take over is the named way.
-      const layer = page.createElement("div");
-      layer.style.cssText = "position:absolute;inset:0";
-      layer.addEventListener("click", onTap);
-      box.appendChild(layer);
-      return () => layer.remove();
-    },
+    showTapLayer: (onTap) => showComputerTapLayer(page, box, onTap),
     pageVisibility: {
       isHidden: () => page.visibilityState === "hidden",
       onChange: (listener) => {

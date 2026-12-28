@@ -33,8 +33,9 @@
 //             before MSP-986-6, which removes the phone.
 //   MSP-986-11 AC-002 (UC-004, UC-005)  A touch on the picture while the keyboard field has the focus leaves it there: a
 //             tap arrives once at its place and typing goes on; two fingers zoom and move the picture with the keyboard
-//             open. Without the field's focus a touch focuses the picture, as noVNC does for a real keyboard; so it does
-//             after the keyboard is put away (the window grows back), which takes the focus off the field.
+//             open. Without the field's focus a touch focuses the picture, as noVNC does for a real keyboard. A keyboard that
+//             gives its room back (put away, or switched to floating: the window grows back) leaves the field its focus and
+//             its typing, and the next touch focuses the picture; Keyboard again keeps the focus through a touch.
 //   MSP-986-9 AC-009 (UC-009)  An application's page built with the SDK before this change lists its computer and shows
 //             it over one stream; a tap on its picture opens no viewer; in the page's own Control a tap arrives once.
 //   MSP-986-10 AC-012 (UC-011)  The Computers view (the node's own desktop): View reaches nothing; Control taps, types and
@@ -657,17 +658,22 @@ export const runMobileApplications986Cases = async (probe) => {
         await sleep(500);
         zoomedTap = await tapAndSee(computerOf(middle, await canvasRect()));
       } finally {
-        // The window grows back with the field still focused: the keyboard put away, as Android's Back does it.
+        // The window grows back with the field still focused: a keyboard put away (Android's Back), or switched to floating.
         await page.setViewportSize(viewport);
       }
       await shot('MSP-986-11-keyboard-touch');
       await sleep(1_100);
-      const putAway = await focused();
+      // A floating keyboard goes on typing until the picture is touched.
+      const grownBack = { focus: await focused(), typed: await type('gh') };
       const stage = await stageRect();
-      const afterPutAway = await tapAndSee(computerOf({ x: stage.x + stage.width / 2, y: stage.y + stage.height / 2 }, await canvasRect()));
+      const stageMiddle = async () => computerOf({ x: stage.x + stage.width / 2, y: stage.y + stage.height / 2 }, await canvasRect());
+      const afterGrownBack = await tapAndSee(await stageMiddle());
+      await page.locator(sel('mobile-desktop-viewer-keyboard')).click();
+      await sleep(1_100);
+      const keyboardAgain = { ...await tapAndSee(await stageMiddle()), typed: await type('ij') };
       await viewer.locator(sel('mobile-screen-back')).click();
       await viewer.waitFor({ state: 'detached' });
-      const facts = { withoutField, fitted, firstTyped, oneFinger, twoOfThem, zoomedTap, putAway, afterPutAway };
+      const facts = { withoutField, fitted, firstTyped, oneFinger, twoOfThem, zoomedTap, grownBack, afterGrownBack, keyboardAgain };
       assert(withoutField.presses.length === 1 && withoutField.focus === 'canvas', 'without the keyboard field a touch focuses the picture, as before', facts);
       assert(firstTyped === 'ab', 'AC-002 typed text arrives', facts);
       assert(oneFinger.focus === KEYBOARD_FIELD && oneFinger.typed === 'cd', 'AC-002 a tap on the picture leaves the focus in the keyboard field', facts);
@@ -675,8 +681,9 @@ export const runMobileApplications986Cases = async (probe) => {
       assert(twoOfThem.focus === KEYBOARD_FIELD && twoOfThem.typed === 'ef' && twoOfThem.presses === 0, 'two fingers leave the focus in the keyboard field and press nothing', facts);
       assert(twoOfThem.zoomedWidth > fitted * 1.5 && twoOfThem.movedBy > 20, 'two fingers zoom and move the picture with the keyboard open', facts);
       assert(zoomedTap.presses.length === 1 && zoomedTap.atPlace && zoomedTap.focus === KEYBOARD_FIELD, 'a tap on the zoomed picture arrives at its place, the field keeps the focus', facts);
-      assert(putAway !== KEYBOARD_FIELD, 'a keyboard put away takes the focus off the field', facts);
-      assert(afterPutAway.presses.length === 1 && afterPutAway.focus === 'canvas', 'a touch then focuses the picture again, and brings no keyboard back', facts);
+      assert(grownBack.focus === KEYBOARD_FIELD && grownBack.typed === 'gh', 'a keyboard that gives its room back leaves the field its focus and its typing (a floating one)', facts);
+      assert(afterGrownBack.presses.length === 1 && afterGrownBack.focus === 'canvas', 'the next touch then focuses the picture, so a keyboard put away does not come back', facts);
+      assert(keyboardAgain.focus === KEYBOARD_FIELD && keyboardAgain.presses.length === 1 && keyboardAgain.typed === 'ij', 'Keyboard again keeps the focus in the field through a touch', facts);
       return facts;
     });
 

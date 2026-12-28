@@ -193,8 +193,10 @@ watch(() => streamEnd.value?.state, (state) => { if (state === 'not-allowed') em
 
 const fullScreen = computed(() => navigation.desktopFullScreen.value);
 const leaveFullScreen = () => { void navigation.back(); };
-// A keyboard put away leaves the field its focus, and a touch would then bring it back: the field lets go (CR-003).
-const keyboard = useKeyboardHeight(keyboardInput, () => keyboardInput.value?.blur());
+// A keyboard put away leaves the field its focus, and a touch would then bring it back: noVNC takes the focus again
+// (CR-003). The field keeps it until such a touch, because a keyboard switched to floating gives the window its height
+// back too and is still typed on.
+const keyboard = useKeyboardHeight(keyboardInput, () => session.setScreenTakesFocus(true));
 const zoom = usePictureZoom(gestureLayer, {
   // View only, full screen: one tap anywhere shows the controls again.
   onSingleTap: () => { if (fullScreen.value) leaveFullScreen(); },
@@ -267,6 +269,8 @@ watch(keyboardInput, (field) => { if (!field) session.setScreenTakesFocus(true);
 const openKeyboard = () => {
   resetKeyboardInput();
   keyboardInput.value?.focus();
+  // A field that kept the focus while its keyboard was put away reports no focus event now.
+  session.setScreenTakesFocus(false);
 };
 
 /**
