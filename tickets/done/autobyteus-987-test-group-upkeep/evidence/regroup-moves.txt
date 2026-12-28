@@ -141,3 +141,5 @@ autobyteus-web/components/settings/nodes/__tests__/updates/NodeAutoUpdate.spec.t
 autobyteus-web/components/settings/nodes/__tests__/updates/NodeServerUpdate.spec.ts -> autobyteus-web/components/settings/nodes/__tests__/nodes/NodeServerUpdate.spec.ts
 autobyteus-web/components/settings/nodes/__tests__/updates/nodeServerUpdateStore.spec.ts -> autobyteus-web/components/settings/nodes/__tests__/nodes/nodeServerUpdateStore.spec.ts
 autobyteus-web/types/__tests__/web-shell/node.spec.ts -> autobyteus-web/types/__tests__/nodes/node.spec.ts
+autobyteus-server-ts/tests/unit/agent-execution/backends/skills/mid-run-workspace-skills.test.ts -> autobyteus-server-ts/tests/unit/agent-execution/backends/running-agent-updates/mid-run-workspace-skills.test.ts
+autobyteus-server-ts/tests/unit/agent-execution/skills/agent-run-apply-definition-skills.test.ts -> autobyteus-server-ts/tests/unit/agent-execution/running-agent-updates/agent-run-apply-definition-skills.test.ts

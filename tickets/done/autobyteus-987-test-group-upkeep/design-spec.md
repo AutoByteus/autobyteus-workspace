@@ -2,7 +2,7 @@
 
 ## Solution And Approval Basis
 
-- Solution revision: SR-010. Requirements: `requirements-doc.md`, approved by Ryan 2026-12-28. Separate design approval: `Not required`.
+- Solution revision: SR-011. Requirements: `requirements-doc.md`, approved by Ryan 2026-12-28. Separate design approval: `Not required`.
 - Design status: `Ready`. Evidence: `investigation-notes.md`.
 - Authorities read (2026-12-28): `references/design-principles.md`, `references/project-documents.md`, `references/ticket-scope.md`, project `DESIGN.md`. No conflict found.
 
@@ -171,7 +171,7 @@ The group id `runtime-management` and its emptied folders. Nothing keeps the old
 
 ## All Groups (SR-006)
 
-This section replaces "The Split" where the two differ: `runtime-availability` ends with 19 files, not 28. Result: 80 groups, 3749 test files; 326 change group, 141 of them move (`evidence/regroup-moves.txt`).
+This section replaces "The Split" where the two differ: `runtime-availability` ends with 19 files, not 28. Result: 80 groups, 3749 test files; 328 change group, 143 of them move (`evidence/regroup-moves.txt`).
 
 **How each group was judged** (`evidence/`):
 1. Which product code each of the 3749 test files imports, against the code each group owns (`fit-outliers.txt`). 410 files mainly import another group's code; nearly all of them only build on it.
@@ -196,7 +196,7 @@ This section replaces "The Split" where the two differ: `runtime-availability` e
 | `github-connection` (11) | `extensions` | 33%; 22% with the credential proxy |
 | `model-routing` (21) | `llm-providers` | 40% |
 | `embeddings` (11) | `llm-providers` | 25% |
-| `running-agent-updates` (13) | `skills`, `mcp-and-tool-lists` | 18%, 33% |
+| `running-agent-updates` (15) | `skills`, `mcp-and-tool-lists` | 18%, 33% |
 | `nodes` (57): node pages, updating a node, private network, own VPN | `remote-collaboration` | 38%. Node pages and private network change together (62%) |
 | `run-list` (57): the web's run list and tree | `run-history` | 41% |
 | `media-tools` (9) | `agent-tools`, `user-files`, `settings` | 0% |

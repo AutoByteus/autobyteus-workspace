@@ -137,3 +137,8 @@ vitest tests: 63 63 {'skipped': 8, 'passed': 55} -> {'skipped': 8, 'passed': 55}
 same   probe-tlu.log 1 cases, failing: none 
 identical
 The 8 skipped tests need real provider accounts (three live files).
+
+## Fix for CRR-003 (before = 2c46ee092c, after = 06e428a09a)
+
+vitest tests: 8 8 {'passed': 8} -> {'passed': 8}
+identical

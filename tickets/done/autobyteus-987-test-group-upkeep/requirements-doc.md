@@ -2,7 +2,7 @@
 
 ## Document Status
 
-- Status: `Approved`. Current solution revision: SR-010
+- Status: `Approved`. Current solution revision: SR-011
 - Requested by: Ryan, in this Solution Designer's conversation; Task delegated by `/project_task_manager` (run `project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`)
 - Approved by: `User`, 2026-12-28. The approach, the rule text shown to him and the first split: "Yeah, exactly. The engineers do themselves every time." The scope of the rule (rename, move, new folder, like tidying folders on a computer): his next message, quoted below.
 - Within that direction, decided by the Solution Designer: DEC-002 to DEC-008.

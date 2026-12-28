@@ -73,3 +73,10 @@
 - Results: the moved tests give the same result before and after (`evidence/regroup-comparison.txt`).
 - Not reviewed by the package team's reviewer: the FU-005 sentences. The code reviewer reads them now.
 - Approval and classification unchanged. Route: `/code_reviewer`, the changes only.
+
+## SR-011: Review passed, last finding fixed, finalized (2026-12-28)
+
+- Trigger: CRR-003, Pass, with CR-008 (Low) open.
+- Change: two more tests to `running-agent-updates` (`06e428a09a`), only what the finding lists, so no further review is needed. 8 tests, the same before and after.
+- Not in this ticket: the three lessons on how to judge a group. Ryan has not decided; the wording is in `evidence/role-texts-evaluation.md`.
+- Finalization: the superrepo first, then `autobyteus-agents`. No release.

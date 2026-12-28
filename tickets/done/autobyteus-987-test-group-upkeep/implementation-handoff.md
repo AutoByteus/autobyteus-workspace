@@ -150,7 +150,8 @@ All on Darwin arm64, Node v22.23.1. No gate variable was set, so gated tests ski
 - Commits after the engineer's: `af8ebbc166` (Agent Runtimes page), `72ba04faef` (all groups, and REQ-008's sentence in `TESTING.md`), `807b6b3134` (one test to `skills`).
 - After the code review: `35cefb24be` (CR-001, CR-002).
 - After the second round: `a875a4e82c` (CR-005, CR-006).
-- 326 tests change group; 141 of them move folder. 80 groups, 3749 test files, 762 folder lines. No product file changed. In the moved files only paths changed (checked: no changed line without a path, outside `TESTING.md` and `TEST-CATALOG.md`).
+- After the third round: `06e428a09a` (CR-008).
+- 328 tests change group; 143 of them move folder. 80 groups, 3749 test files, 762 folder lines. No product file changed. In the moved files only paths changed (checked: no changed line without a path, outside `TESTING.md` and `TEST-CATALOG.md`).
 - The parts above describe the first split. Where numbers differ, this part is right.
 
 ### Group Evaluation, all groups
@@ -188,8 +189,8 @@ A percentage is how many of that part's changes also touched the old group (603 
 | `runtime-availability` | 17 → 19 | Still one feature; received 1 `agent-tools`, 1 `llm-providers` | What is asked the same way of every runtime |
 | `secrets` | new → 26 | New group; received 25 `node-access`, 1 `settings` | 10% |
 | `settings` | 42 → 18 | Still one feature; gave 6 `desktop-shell`, 5 `agent-definitions`, 5 `person-profile`, 3 `run-settings`, 1 `secrets`, 1 `media-tools`, 1 `memory-sync`, 2 `updates` | Server settings and the Settings pages |
-| `running-agent-updates` | new → 13 | New group; received 6 `skills`, 6 `mcp-and-tool-lists`, 1 `antigravity-runtime` | What a running agent is told when its skills or tools change |
-| `skills` | 51 → 45 | Still one feature; gave 6 `running-agent-updates` | Skills and their sources |
+| `running-agent-updates` | new → 15 | New group; received 8 `skills`, 6 `mcp-and-tool-lists`, 1 `antigravity-runtime` | What a running agent is told when its skills or tools change |
+| `skills` | 51 → 43 | Still one feature; gave 8 `running-agent-updates` | Skills and their sources |
 | `mcp-and-tool-lists` | 51 → 45 | Still one feature; gave 6 `running-agent-updates` | MCP and the tools the user manages |
 | `streaming` | 64 → 63 | Still one feature; gave 1 `composer` | Live run streams |
 | `team-org-definitions` | new → 44 | New group; received 19 `teams`, 15 `orgs`, 10 `collaboration` | Definitions of teams and orgs change together (85%) |
