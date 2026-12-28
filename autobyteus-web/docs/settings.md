@@ -972,7 +972,7 @@ below).
   identities stay on the node; Settings and failed-turn cards look up
   emails there. The terminal keeps only recent output in memory for
   reconnecting windows, never a saved transcript.
-- `tests/e2e/runtime-availability/agent-runtimes-settings-probe.mjs`
+- `tests/e2e/agent-runtimes-page/agent-runtimes-settings-probe.mjs`
   (`pnpm test:e2e:agent-runtimes-settings`) drives the section in a real
   browser against a real server on a fresh data root, with scripted runtime
   CLIs and vendor sources (`tests/e2e/fixtures/agent-runtimes-vendor-sources.mjs`).

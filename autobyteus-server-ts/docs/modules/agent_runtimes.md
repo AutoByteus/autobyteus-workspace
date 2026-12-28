@@ -550,22 +550,23 @@ used-up limits covering it). AutoByteus providers are read by
   order, a user's own installs, the update offer and automatic updates),
   `tests/unit/update-notifications/agent-runtime-rollback-notifications.test.ts`
   (C-11 with the real update pass),
-  `tests/unit/runtime-management/agent-runtimes/` (including
-  `usage-limits/`, from the recorded answers in
-  `tests/fixtures/usage-limits/`),
+  `tests/unit/runtime-management/agent-runtimes/` (the page's status service,
+  its sign-in terminal and vendor processes),
   `tests/unit/runtime-management/runtime-accounts/`,
   `tests/unit/runtime-management/runtime-availability/` (the availability
-  service, the probe time bound and read deadlines),
+  service, the probe time bound, read deadlines, each runtime's strategy, and
+  `usage-limits/`, from the recorded answers in
+  `tests/fixtures/usage-limits/`),
   `tests/unit/available-agent-runtimes/`
   (service, concurrency, matching, dependency direction),
-  `tests/unit/api/graphql/runtime-availability/agent-runtimes-resolver.test.ts`,
+  `tests/unit/api/graphql/agent-runtimes-page/agent-runtimes-resolver.test.ts`,
   `tests/unit/application-platform/`.
 - E2E on a real studio server with scripted CLIs
   (`tests/fixtures/agent-runtimes-fake-cli.mjs`, selected through
   `CODEX_APP_SERVER_COMMAND`, `CLAUDE_CODE_EXECUTABLE_PATH`,
   `ANTIGRAVITY_CLI_COMMAND`, `GROK_BUILD_COMMAND`):
-  `tests/e2e/runtime/runtime-availability/agent-runtimes-graphql.e2e.test.ts` and
-  `tests/e2e/runtime/runtime-availability/agent-runtimes-running-agents.e2e.test.ts` (the latter
+  `tests/e2e/runtime/agent-runtimes-page/agent-runtimes-graphql.e2e.test.ts` and
+  `tests/e2e/runtime/agent-runtimes-page/agent-runtimes-running-agents.e2e.test.ts` (the latter
   needs `pnpm test:integration:prepare` for Brief Studio), and
   `tests/e2e/runtime/runtime-availability/available-agent-runtimes-graphql.e2e.test.ts` (AAR-01…06:
   the `availableAgentRuntimes` answer with 0 tokens, sign-in and install rules,

@@ -70,9 +70,10 @@ groups listed, because tests there build, assert or read the changed thing:
 8. **A runtime's system prompt**: every runtime group (`*-runtime`) and `agent-runs`.
 9. **Startup order, migrations run at start, or the server composition**: `server-lifecycle`,
    `migrations`, `projects`, `remote-collaboration` (startup e2e), `app-runtime`.
-10. **Runtime availability, registration or readiness**: `runtime-availability`, every runtime
-    group (`*-runtime`), `app-config` (launch readiness), and `runtime-accounts` when it changes how
-    a sign-in is read or an account is chosen.
+10. **Runtime availability, registration or readiness**: `runtime-availability`,
+    `agent-runtimes-page` (it shows the same readings), every runtime group (`*-runtime`),
+    `app-config` (launch readiness), and `runtime-accounts` when it changes how a sign-in is read
+    or an account is chosen.
 
 ## Groups
 
@@ -156,21 +157,28 @@ groups listed, because tests there build, assert or read the changed thing:
   - `autobyteus-web/utils/__tests__/deepseek-runtime/`
 
 ### `runtime-availability`: Runtimes: availability, sign-in and models
-- Proves: Which runtimes are available and signed in, the models and usage limits they report, launch checks, and the Agent Runtimes page.
-- Needed when: Adding a runtime, or changing availability, sign-in checks, model lists, usage limits or that page.
-- Code: `autobyteus-server-ts/src/available-agent-runtimes`; `autobyteus-server-ts/src/launch-preferences`; `autobyteus-server-ts/src/runtime-management` (its own files and `agent-runtimes`); autobyteus-web/{components,composables,stores}/ named agent-runtimes, useAgentRuntimes, runtimeCapabilities
+- Proves: What can run on a node now: which runtimes are installed and signed in, read from each runtime within its time bounds, the models and usage limits they report, and whether a launch can use them.
+- Needed when: Adding a runtime, or changing availability, how a runtime's version, sign-in, models or usage limits are read, or the launch check.
+- Code: `autobyteus-server-ts/src/available-agent-runtimes`; `autobyteus-server-ts/src/launch-preferences`; `autobyteus-server-ts/src/runtime-management` (its own files, and `strategies`, `usage-limits`, `runtime-version.ts` and `runtime-command-runner.ts` in `agent-runtimes`); `autobyteus-web/components/settings/model-routing/AgentRuntimesNowSection.vue`; `autobyteus-web/stores/runtimeAvailabilityStore.ts`
 - Folders:
   - `autobyteus-server-ts/tests/e2e/runtime/runtime-availability/`
-  - `autobyteus-server-ts/tests/unit/api/graphql/runtime-availability/`
   - `autobyteus-server-ts/tests/unit/available-agent-runtimes/`
   - `autobyteus-server-ts/tests/unit/launch-preferences/`
-  - `autobyteus-server-ts/tests/unit/runtime-management/agent-runtimes/`
   - `autobyteus-server-ts/tests/unit/runtime-management/runtime-availability/`
-  - `autobyteus-web/components/settings/agent-runtimes/`
   - `autobyteus-web/components/settings/model-routing/__tests__/runtime-availability/`
-  - `autobyteus-web/composables/settings/`
   - `autobyteus-web/stores/__tests__/runtime-availability/`
-  - `autobyteus-web/tests/e2e/runtime-availability/`
+
+### `agent-runtimes-page`: Agent Runtimes page
+- Proves: Settings → Agent Runtimes: each runtime's row and its checks, and the row's actions (Sign in, Update, channel switch) with their terminal, progress and refusals.
+- Needed when: Changes to that page, its GraphQL API, its status service, or the vendor processes it runs; pick `runtime-installs` too for how an update installs, `runtime-accounts` for its accounts.
+- Code: `autobyteus-server-ts/src/runtime-management/agent-runtimes` (the status service, vendor processes and sign-in terminal); `autobyteus-server-ts/src/api/graphql/types/agent-runtimes.ts`; `autobyteus-web/components/settings/agent-runtimes`; `autobyteus-web/composables/settings/useAgentRuntimes.ts`
+- Folders:
+  - `autobyteus-server-ts/tests/e2e/runtime/agent-runtimes-page/`
+  - `autobyteus-server-ts/tests/unit/api/graphql/agent-runtimes-page/`
+  - `autobyteus-server-ts/tests/unit/runtime-management/agent-runtimes/`
+  - `autobyteus-web/components/settings/agent-runtimes/`
+  - `autobyteus-web/composables/settings/`
+  - `autobyteus-web/tests/e2e/agent-runtimes-page/`
 
 ### `runtime-accounts`: Runtime accounts
 - Proves: Several accounts per runtime, their sign-ins, Switch, and what running agents, teams and applications do at a Switch.

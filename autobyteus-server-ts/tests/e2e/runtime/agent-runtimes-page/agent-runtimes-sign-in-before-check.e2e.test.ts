@@ -13,7 +13,7 @@
  *
  * Command (resolved temp HOME, TESTING.md):
  *   env -i PATH="$PATH" HOME="$(cd "$(mktemp -d)" && pwd -P)" TMPDIR="$TMPDIR" \
- *     pnpm -C autobyteus-server-ts exec vitest run tests/e2e/runtime/runtime-availability/agent-runtimes-sign-in-before-check.e2e.test.ts --no-watch
+ *     pnpm -C autobyteus-server-ts exec vitest run tests/e2e/runtime/agent-runtimes-page/agent-runtimes-sign-in-before-check.e2e.test.ts --no-watch
  */
 import "reflect-metadata";
 import fs from "node:fs";

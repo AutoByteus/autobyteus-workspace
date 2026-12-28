@@ -13,7 +13,7 @@
 // in <output-dir>/result.json with screenshots; owned processes and the temp root are always removed.
 //
 // Prerequisite: a current server build (`pnpm -C autobyteus-server-ts build`, or drop --skip-server-build).
-// Usage: node tests/e2e/runtime-availability/agent-runtimes-settings-probe.mjs [--skip-server-build] [--output-dir=...]
+// Usage: node tests/e2e/agent-runtimes-page/agent-runtimes-settings-probe.mjs [--skip-server-build] [--output-dir=...]
 //        [--browser-executable=...] [--timeout-ms=30000]
 import { accountFailureCase } from '../runtime-accounts/account-failure-cases.mjs';
 import { createWriteStream, existsSync } from 'node:fs';
