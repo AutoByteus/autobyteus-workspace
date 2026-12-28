@@ -6,7 +6,7 @@ import type { DesktopStreamEnd } from '~/utils/desktopStreamClient';
 const session = vi.hoisted(() => ({ current: null as any }));
 vi.mock('~/composables/useVncSession', () => ({ useVncSession: () => session.current }));
 
-import MobileNodeDesktop from '../MobileNodeDesktop.vue';
+import MobileDesktopViewer from '../MobileDesktopViewer.vue';
 import { createMobileTestRouter } from '~/composables/mobile/__tests__/mobileTestRouter';
 import { DOUBLE_TAP_MS } from '~/composables/usePictureZoom';
 
@@ -37,7 +37,7 @@ const makeSession = () => {
 const mountView = async (query: Record<string, string> = { screen: 'desktop' }) => {
   const router = await createMobileTestRouter({ screen: 'run' });
   await router.push({ path: '/mobile', query });
-  const wrapper = mount(MobileNodeDesktop, { attachTo: document.body, global: { plugins: [router], stubs: { Icon: true } } });
+  const wrapper = mount(MobileDesktopViewer, { attachTo: document.body, global: { plugins: [router], stubs: { Icon: true } } });
   await flushPromises();
   return { router, wrapper };
 };
@@ -50,7 +50,7 @@ const inControl = async () => {
   return view;
 };
 
-describe('MobileNodeDesktop', () => {
+describe('MobileDesktopViewer', () => {
   beforeEach(() => {
     session.current = makeSession();
     vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('visible');
@@ -68,23 +68,23 @@ describe('MobileNodeDesktop', () => {
     expect(session.current.connect).toHaveBeenCalledWith('view');
     session.current.connectionStatus.value = 'connected';
     await flushPromises();
-    expect(wrapper.get('[data-testid="mobile-node-desktop"]').attributes('data-mode')).toBe('view');
-    expect(wrapper.find('[data-testid="mobile-node-desktop-gestures"]').exists()).toBe(true);
-    expect(wrapper.find('[data-testid="mobile-node-desktop-keyboard"]').exists()).toBe(false);
-    expect(wrapper.find('[data-testid="mobile-node-desktop-keyboard-input"]').exists()).toBe(false);
-    expect(wrapper.get('[data-testid="mobile-node-desktop-status"]').text()).toBe('Connected · View only');
+    expect(wrapper.get('[data-testid="mobile-desktop-viewer"]').attributes('data-mode')).toBe('view');
+    expect(wrapper.find('[data-testid="mobile-desktop-viewer-gestures"]').exists()).toBe(true);
+    expect(wrapper.find('[data-testid="mobile-desktop-viewer-keyboard"]').exists()).toBe(false);
+    expect(wrapper.find('[data-testid="mobile-desktop-viewer-keyboard-input"]').exists()).toBe(false);
+    expect(wrapper.get('[data-testid="mobile-desktop-viewer-status"]').text()).toBe('Connected · View only');
   });
 
   it('switches to Control only by the switch: the gesture layer goes, Keyboard comes', async () => {
     const { wrapper } = await mountView();
     session.current.connectionStatus.value = 'connected';
     await flushPromises();
-    await wrapper.get('[data-testid="mobile-node-desktop-mode"]').trigger('click');
+    await wrapper.get('[data-testid="mobile-desktop-viewer-mode"]').trigger('click');
     expect(session.current.switchMode).toHaveBeenCalledWith('control');
     await flushPromises();
-    expect(wrapper.find('[data-testid="mobile-node-desktop-gestures"]').exists()).toBe(false);
-    expect(wrapper.find('[data-testid="mobile-node-desktop-keyboard"]').exists()).toBe(true);
-    expect(wrapper.get('[data-testid="mobile-node-desktop-mode"]').attributes('aria-pressed')).toBe('true');
+    expect(wrapper.find('[data-testid="mobile-desktop-viewer-gestures"]').exists()).toBe(false);
+    expect(wrapper.find('[data-testid="mobile-desktop-viewer-keyboard"]').exists()).toBe(true);
+    expect(wrapper.get('[data-testid="mobile-desktop-viewer-mode"]').attributes('aria-pressed')).toBe('true');
   });
 
   // autobyteus-525 DEC-008: in Control, Keyboard and Clipboard sit at the status row's end, after the status text; the
@@ -95,11 +95,11 @@ describe('MobileNodeDesktop', () => {
     session.current.mode.value = 'control';
     await flushPromises();
     const ids = (selector: string) => wrapper.get(selector).findAll('[data-testid]').map((element) => element.attributes('data-testid'));
-    expect(ids('[data-testid="mobile-node-desktop-status-bar"]')).toEqual(
-      ['mobile-node-desktop-status', 'mobile-node-desktop-keyboard', 'mobile-node-desktop-clipboard-open']);
+    expect(ids('[data-testid="mobile-desktop-viewer-status-bar"]')).toEqual(
+      ['mobile-desktop-viewer-status', 'mobile-desktop-viewer-keyboard', 'mobile-desktop-viewer-clipboard-open']);
     expect(ids('[data-testid="mobile-screen-bar"]')).toEqual(
-      ['mobile-screen-back', 'mobile-screen-title', 'mobile-node-desktop-mode', 'mobile-node-desktop-full-screen']);
-    expect(wrapper.get('[data-testid="mobile-node-desktop-status"]').classes()).toEqual(expect.arrayContaining(['min-w-0', 'flex-1', 'truncate']));
+      ['mobile-screen-back', 'mobile-screen-title', 'mobile-desktop-viewer-mode', 'mobile-desktop-viewer-full-screen']);
+    expect(wrapper.get('[data-testid="mobile-desktop-viewer-status"]').classes()).toEqual(expect.arrayContaining(['min-w-0', 'flex-1', 'truncate']));
   });
 
   it('shows "too many viewers" with Retry, which opens View only (AC-021)', async () => {
@@ -107,8 +107,8 @@ describe('MobileNodeDesktop', () => {
     session.current.connectionStatus.value = 'disconnected';
     session.current.streamEnd.value = { state: 'too-many', messageKey: 'workspace.components.workspace.tools.DesktopTile.too_many_viewers' };
     await flushPromises();
-    expect(wrapper.get('[data-testid="mobile-node-desktop-status"]').text()).toBe('Too many viewers on this node right now');
-    const retry = wrapper.get('[data-testid="mobile-node-desktop-connect"]');
+    expect(wrapper.get('[data-testid="mobile-desktop-viewer-status"]').text()).toBe('Too many viewers on this node right now');
+    const retry = wrapper.get('[data-testid="mobile-desktop-viewer-connect"]');
     expect(retry.text()).toBe('Retry');
     session.current.connect.mockClear();
     await retry.trigger('click');
@@ -117,7 +117,7 @@ describe('MobileNodeDesktop', () => {
 
   describe('keyboard bridge (REQ-S3-2, AR-S3-009)', () => {
     const input = (wrapper: Awaited<ReturnType<typeof inControl>>['wrapper']) =>
-      wrapper.get('[data-testid="mobile-node-desktop-keyboard-input"]').element as HTMLTextAreaElement;
+      wrapper.get('[data-testid="mobile-desktop-viewer-keyboard-input"]').element as HTMLTextAreaElement;
     const type = async (element: HTMLTextAreaElement, value: string, caret = value.length) => {
       element.value = value;
       element.setSelectionRange(caret, caret);
@@ -127,7 +127,7 @@ describe('MobileNodeDesktop', () => {
 
     it('opens the keyboard on the hidden input, reset to the sentinel with the caret at its end', async () => {
       const { wrapper } = await inControl();
-      await wrapper.get('[data-testid="mobile-node-desktop-keyboard"]').trigger('click');
+      await wrapper.get('[data-testid="mobile-desktop-viewer-keyboard"]').trigger('click');
       const element = input(wrapper);
       expect(document.activeElement).toBe(element);
       expect(element.value).toBe(SENTINEL);
@@ -138,7 +138,7 @@ describe('MobileNodeDesktop', () => {
 
     it('sends typed text and Enter, then Backspace after a reset, and repeated Backspace', async () => {
       const { wrapper } = await inControl();
-      await wrapper.get('[data-testid="mobile-node-desktop-keyboard"]').trigger('click');
+      await wrapper.get('[data-testid="mobile-desktop-viewer-keyboard"]').trigger('click');
       const element = input(wrapper);
       await type(element, `${SENTINEL}abc`);
       expect(session.current.typeText).toHaveBeenLastCalledWith('abc');
@@ -155,7 +155,7 @@ describe('MobileNodeDesktop', () => {
 
     it('follows the caret when the keyboard leaves it inside the sentinel after a reset (Gboard)', async () => {
       const { wrapper } = await inControl();
-      await wrapper.get('[data-testid="mobile-node-desktop-keyboard"]').trigger('click');
+      await wrapper.get('[data-testid="mobile-desktop-viewer-keyboard"]').trigger('click');
       const element = input(wrapper);
       // Backspace; the keyboard then puts the caret at 31 of the reset sentinel.
       await type(element, SENTINEL.slice(0, -1));
@@ -172,7 +172,7 @@ describe('MobileNodeDesktop', () => {
 
     it('sends a composition letter by letter as it grows, corrects a replaced word, and resets when it ends', async () => {
       const { wrapper } = await inControl();
-      await wrapper.get('[data-testid="mobile-node-desktop-keyboard"]').trigger('click');
+      await wrapper.get('[data-testid="mobile-desktop-viewer-keyboard"]').trigger('click');
       const element = input(wrapper);
       element.dispatchEvent(new CompositionEvent('compositionstart'));
       await type(element, `${SENTINEL}h`);
@@ -194,10 +194,10 @@ describe('MobileNodeDesktop', () => {
       const { router, wrapper } = await mountView();
       session.current.connectionStatus.value = 'connected';
       await flushPromises();
-      await wrapper.get('[data-testid="mobile-node-desktop-full-screen"]').trigger('click');
+      await wrapper.get('[data-testid="mobile-desktop-viewer-full-screen"]').trigger('click');
       await flushPromises();
-      expect(wrapper.find('[data-testid="mobile-node-desktop-gestures"]').exists()).toBe(true);
-      await wrapper.get('[data-testid="mobile-node-desktop-handle"]').trigger('click');
+      expect(wrapper.find('[data-testid="mobile-desktop-viewer-gestures"]').exists()).toBe(true);
+      await wrapper.get('[data-testid="mobile-desktop-viewer-handle"]').trigger('click');
       await new Promise((resolve) => setTimeout(resolve, 20));
       await flushPromises();
       expect(router.currentRoute.value.query).toEqual({ screen: 'desktop' });
@@ -213,10 +213,10 @@ describe('MobileNodeDesktop', () => {
       try {
         const { wrapper } = await mountView();
         expect(posted).toEqual([{ type: 'desktopFullScreen', on: false }]);
-        await wrapper.get('[data-testid="mobile-node-desktop-full-screen"]').trigger('click');
+        await wrapper.get('[data-testid="mobile-desktop-viewer-full-screen"]').trigger('click');
         await flushPromises();
         expect(posted.at(-1)).toEqual({ type: 'desktopFullScreen', on: true });
-        await wrapper.get('[data-testid="mobile-node-desktop-handle"]').trigger('click');
+        await wrapper.get('[data-testid="mobile-desktop-viewer-handle"]').trigger('click');
         await new Promise((resolve) => setTimeout(resolve, 20));
         await flushPromises();
         expect(posted.at(-1)).toEqual({ type: 'desktopFullScreen', on: false });
@@ -237,13 +237,13 @@ describe('MobileNodeDesktop', () => {
       const { router, wrapper } = await mountView();
       session.current.connectionStatus.value = 'connected';
       await flushPromises();
-      await wrapper.get('[data-testid="mobile-node-desktop-full-screen"]').trigger('click');
+      await wrapper.get('[data-testid="mobile-desktop-viewer-full-screen"]').trigger('click');
       await flushPromises();
       expect(router.currentRoute.value.query).toEqual({ screen: 'desktop', full: '1' });
       expect(wrapper.find('[data-testid="mobile-screen-bar"]').exists()).toBe(false);
 
       vi.useFakeTimers();
-      const layer = wrapper.get('[data-testid="mobile-node-desktop-gestures"]').element as HTMLElement;
+      const layer = wrapper.get('[data-testid="mobile-desktop-viewer-gestures"]').element as HTMLElement;
       vi.spyOn(layer, 'getBoundingClientRect').mockReturnValue({ left: 0, top: 0, width: 400, height: 225 } as DOMRect);
       layer.dispatchEvent(new PointerEvent('pointerdown', { pointerId: 1, clientX: 100, clientY: 100, cancelable: true }));
       layer.dispatchEvent(new PointerEvent('pointerup', { pointerId: 1, clientX: 100, clientY: 100, cancelable: true }));
@@ -256,20 +256,20 @@ describe('MobileNodeDesktop', () => {
 
     it('in Control full screen the strip opens the keyboard and the clipboard without leaving full screen (AC-005)', async () => {
       const { router, wrapper } = await inControl();
-      await wrapper.get('[data-testid="mobile-node-desktop-full-screen"]').trigger('click');
+      await wrapper.get('[data-testid="mobile-desktop-viewer-full-screen"]').trigger('click');
       await flushPromises();
       expect(wrapper.find('[data-testid="mobile-screen-bar"]').exists()).toBe(false);
-      const strip = wrapper.get('[data-testid="mobile-node-desktop-full-screen-strip"]');
+      const strip = wrapper.get('[data-testid="mobile-desktop-viewer-full-screen-strip"]');
       expect(strip.element.closest('canvas')).toBeNull();
 
-      await wrapper.get('[data-testid="mobile-node-desktop-strip-keyboard"]').trigger('click');
-      const input = wrapper.get('[data-testid="mobile-node-desktop-keyboard-input"]').element as HTMLTextAreaElement;
+      await wrapper.get('[data-testid="mobile-desktop-viewer-strip-keyboard"]').trigger('click');
+      const input = wrapper.get('[data-testid="mobile-desktop-viewer-keyboard-input"]').element as HTMLTextAreaElement;
       expect(document.activeElement).toBe(input);
       expect(input.value).toBe(SENTINEL);
 
-      await wrapper.get('[data-testid="mobile-node-desktop-strip-clipboard"]').trigger('click');
+      await wrapper.get('[data-testid="mobile-desktop-viewer-strip-clipboard"]').trigger('click');
       await flushPromises();
-      expect(document.body.querySelector('[data-testid="mobile-node-desktop-clipboard"]')).not.toBeNull();
+      expect(document.body.querySelector('[data-testid="mobile-desktop-viewer-clipboard"]')).not.toBeNull();
       expect(router.currentRoute.value.query).toEqual({ screen: 'desktop', full: '1' });
     });
 
@@ -277,19 +277,19 @@ describe('MobileNodeDesktop', () => {
       const { wrapper } = await mountView();
       session.current.connectionStatus.value = 'connected';
       await flushPromises();
-      await wrapper.get('[data-testid="mobile-node-desktop-full-screen"]').trigger('click');
+      await wrapper.get('[data-testid="mobile-desktop-viewer-full-screen"]').trigger('click');
       await flushPromises();
-      expect(wrapper.find('[data-testid="mobile-node-desktop-handle"]').exists()).toBe(true);
-      expect(wrapper.find('[data-testid="mobile-node-desktop-strip-keyboard"]').exists()).toBe(false);
-      expect(wrapper.find('[data-testid="mobile-node-desktop-strip-clipboard"]').exists()).toBe(false);
+      expect(wrapper.find('[data-testid="mobile-desktop-viewer-handle"]').exists()).toBe(true);
+      expect(wrapper.find('[data-testid="mobile-desktop-viewer-strip-keyboard"]').exists()).toBe(false);
+      expect(wrapper.find('[data-testid="mobile-desktop-viewer-strip-clipboard"]').exists()).toBe(false);
     });
 
     it('in Control a tap is the desktop\'s, so a handle outside the canvas shows the controls', async () => {
       const { router, wrapper } = await inControl();
-      await wrapper.get('[data-testid="mobile-node-desktop-full-screen"]').trigger('click');
+      await wrapper.get('[data-testid="mobile-desktop-viewer-full-screen"]').trigger('click');
       await flushPromises();
-      expect(wrapper.find('[data-testid="mobile-node-desktop-gestures"]').exists()).toBe(false);
-      const handle = wrapper.get('[data-testid="mobile-node-desktop-handle"]');
+      expect(wrapper.find('[data-testid="mobile-desktop-viewer-gestures"]').exists()).toBe(false);
+      const handle = wrapper.get('[data-testid="mobile-desktop-viewer-handle"]');
       expect(handle.element.closest('canvas')).toBeNull();
       await handle.trigger('click');
       await new Promise((resolve) => setTimeout(resolve, 20));
@@ -300,22 +300,22 @@ describe('MobileNodeDesktop', () => {
   });
 
   describe('clipboard (autobyteus-426 REQ-005, AC-005)', () => {
-    const sheet = () => document.body.querySelector('[data-testid="mobile-node-desktop-clipboard"]');
+    const sheet = () => document.body.querySelector('[data-testid="mobile-desktop-viewer-clipboard"]');
     const inSheet = (testId: string) => document.body.querySelector<HTMLElement>(`[data-testid="${testId}"]`);
 
     it('offers Clipboard next to Keyboard in Control only while connected', async () => {
       const { wrapper } = await mountView();
       session.current.connectionStatus.value = 'connected';
       await flushPromises();
-      expect(wrapper.find('[data-testid="mobile-node-desktop-clipboard-open"]').exists()).toBe(false);
+      expect(wrapper.find('[data-testid="mobile-desktop-viewer-clipboard-open"]').exists()).toBe(false);
 
       session.current.mode.value = 'control';
       await flushPromises();
-      expect(wrapper.get('[data-testid="mobile-node-desktop-clipboard-open"]').text()).toBe('Clipboard');
+      expect(wrapper.get('[data-testid="mobile-desktop-viewer-clipboard-open"]').text()).toBe('Clipboard');
 
       session.current.connectionStatus.value = 'connecting';
       await flushPromises();
-      expect(wrapper.find('[data-testid="mobile-node-desktop-clipboard-open"]').exists()).toBe(false);
+      expect(wrapper.find('[data-testid="mobile-desktop-viewer-clipboard-open"]').exists()).toBe(false);
     });
 
     it('opens the sheet without touching the phone clipboard; Copy waits for the desktop', async () => {
@@ -323,13 +323,13 @@ describe('MobileNodeDesktop', () => {
       const writeText = vi.fn();
       vi.stubGlobal('navigator', { ...navigator, clipboard: { readText, writeText } });
       const { wrapper } = await inControl();
-      await wrapper.get('[data-testid="mobile-node-desktop-clipboard-open"]').trigger('click');
+      await wrapper.get('[data-testid="mobile-desktop-viewer-clipboard-open"]').trigger('click');
       await flushPromises();
 
       expect(sheet()).not.toBeNull();
-      expect(inSheet('mobile-node-desktop-clipboard-empty')!.textContent).toBe('Copy something on the desktop first.');
-      expect(inSheet('mobile-node-desktop-clipboard-copy-button')!.hasAttribute('disabled')).toBe(true);
-      expect(inSheet('mobile-node-desktop-clipboard-send')!.hasAttribute('disabled')).toBe(true);
+      expect(inSheet('mobile-desktop-viewer-clipboard-empty')!.textContent).toBe('Copy something on the desktop first.');
+      expect(inSheet('mobile-desktop-viewer-clipboard-copy-button')!.hasAttribute('disabled')).toBe(true);
+      expect(inSheet('mobile-desktop-viewer-clipboard-send')!.hasAttribute('disabled')).toBe(true);
       expect(readText).not.toHaveBeenCalled();
       expect(writeText).not.toHaveBeenCalled();
       vi.unstubAllGlobals();
@@ -337,13 +337,13 @@ describe('MobileNodeDesktop', () => {
 
     it('sends pasted text to the desktop clipboard and closes', async () => {
       const { wrapper } = await inControl();
-      await wrapper.get('[data-testid="mobile-node-desktop-clipboard-open"]').trigger('click');
+      await wrapper.get('[data-testid="mobile-desktop-viewer-clipboard-open"]').trigger('click');
       await flushPromises();
-      const input = inSheet('mobile-node-desktop-clipboard-paste-input') as HTMLTextAreaElement;
+      const input = inSheet('mobile-desktop-viewer-clipboard-paste-input') as HTMLTextAreaElement;
       input.value = 'from my phone';
       input.dispatchEvent(new Event('input'));
       await flushPromises();
-      inSheet('mobile-node-desktop-clipboard-send')!.click();
+      inSheet('mobile-desktop-viewer-clipboard-send')!.click();
       await flushPromises();
 
       expect(session.current.sendClipboardText).toHaveBeenCalledWith('from my phone');
@@ -354,16 +354,16 @@ describe('MobileNodeDesktop', () => {
     // field there, and the field's row is kept in view while the keyboard opens. Portrait keeps the column (AC-006-2).
     it('in a short viewport Send sits beside a one-line field; the field\'s row is kept in view on focus and while the page resizes', async () => {
       const { wrapper } = await inControl();
-      await wrapper.get('[data-testid="mobile-node-desktop-clipboard-open"]').trigger('click');
+      await wrapper.get('[data-testid="mobile-desktop-viewer-clipboard-open"]').trigger('click');
       await flushPromises();
-      const row = inSheet('mobile-node-desktop-clipboard-paste-row')!;
+      const row = inSheet('mobile-desktop-viewer-clipboard-paste-row')!;
       expect([...row.classList]).toEqual(expect.arrayContaining(['flex-col', '[@media(max-height:320px)]:flex-row']));
-      expect([...inSheet('mobile-node-desktop-clipboard-paste-input')!.classList]).toEqual(expect.arrayContaining(['[@media(max-height:320px)]:h-11', '[@media(max-height:320px)]:flex-1']));
-      expect([...inSheet('mobile-node-desktop-clipboard-send')!.classList]).toEqual(expect.arrayContaining(['w-full', '[@media(max-height:320px)]:w-auto']));
+      expect([...inSheet('mobile-desktop-viewer-clipboard-paste-input')!.classList]).toEqual(expect.arrayContaining(['[@media(max-height:320px)]:h-11', '[@media(max-height:320px)]:flex-1']));
+      expect([...inSheet('mobile-desktop-viewer-clipboard-send')!.classList]).toEqual(expect.arrayContaining(['w-full', '[@media(max-height:320px)]:w-auto']));
 
       const scrollIntoView = vi.fn();
       row.scrollIntoView = scrollIntoView;
-      const input = inSheet('mobile-node-desktop-clipboard-paste-input')!;
+      const input = inSheet('mobile-desktop-viewer-clipboard-paste-input')!;
       input.dispatchEvent(new FocusEvent('focus'));
       expect(scrollIntoView).toHaveBeenCalledWith({ block: 'nearest' });
       window.dispatchEvent(new Event('resize'));
@@ -379,15 +379,15 @@ describe('MobileNodeDesktop', () => {
       Object.defineProperty(document, 'execCommand', { configurable: true, value: execCommand });
       const { wrapper } = await inControl();
       session.current.remoteClipboardText.value = 'copied on the desktop';
-      await wrapper.get('[data-testid="mobile-node-desktop-clipboard-open"]').trigger('click');
+      await wrapper.get('[data-testid="mobile-desktop-viewer-clipboard-open"]').trigger('click');
       await flushPromises();
-      expect(inSheet('mobile-node-desktop-clipboard-remote-text')!.textContent).toBe('copied on the desktop');
+      expect(inSheet('mobile-desktop-viewer-clipboard-remote-text')!.textContent).toBe('copied on the desktop');
       expect(execCommand).not.toHaveBeenCalled();
 
-      inSheet('mobile-node-desktop-clipboard-copy-button')!.click();
+      inSheet('mobile-desktop-viewer-clipboard-copy-button')!.click();
       await flushPromises();
       expect(execCommand).toHaveBeenCalledWith('copy');
-      expect(inSheet('mobile-node-desktop-clipboard-copy-button')!.textContent!.trim()).toBe('Copied');
+      expect(inSheet('mobile-desktop-viewer-clipboard-copy-button')!.textContent!.trim()).toBe('Copied');
       vi.unstubAllGlobals();
     });
 
@@ -396,13 +396,13 @@ describe('MobileNodeDesktop', () => {
       Object.defineProperty(document, 'execCommand', { configurable: true, value: vi.fn(() => false) });
       const { wrapper } = await inControl();
       session.current.remoteClipboardText.value = 'secret-free text';
-      await wrapper.get('[data-testid="mobile-node-desktop-clipboard-open"]').trigger('click');
+      await wrapper.get('[data-testid="mobile-desktop-viewer-clipboard-open"]').trigger('click');
       await flushPromises();
-      inSheet('mobile-node-desktop-clipboard-copy-button')!.click();
+      inSheet('mobile-desktop-viewer-clipboard-copy-button')!.click();
       await flushPromises();
 
-      expect(inSheet('mobile-node-desktop-clipboard-fallback')!.textContent!.trim()).toBe('Long-press the text to copy it.');
-      expect(inSheet('mobile-node-desktop-clipboard-remote-text')!.className).toContain('select-text');
+      expect(inSheet('mobile-desktop-viewer-clipboard-fallback')!.textContent!.trim()).toBe('Long-press the text to copy it.');
+      expect(inSheet('mobile-desktop-viewer-clipboard-remote-text')!.className).toContain('select-text');
       vi.unstubAllGlobals();
     });
   });

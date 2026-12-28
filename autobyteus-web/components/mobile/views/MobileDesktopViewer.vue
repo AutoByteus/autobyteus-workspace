@@ -4,46 +4,46 @@
        (in the Android app also landscape without Android's bars, in a browser its own full screen; autobyteus-432). -->
   <section
     class="fixed inset-0 z-20 flex h-[100dvh] flex-col bg-white text-slate-900"
-    data-testid="mobile-node-desktop"
+    data-testid="mobile-desktop-viewer"
     :data-mode="mode"
     :data-full-screen="fullScreen ? 'true' : 'false'"
   >
     <template v-if="!fullScreen">
-      <MobileScreenBar :title="t('mobile.nodeDesktop.title')" @back="$emit('back')">
+      <MobileScreenBar :title="t('mobile.desktopViewer.title')" @back="$emit('back')">
         <template #actions>
           <button
             v-if="mode === 'view' && scale > 1"
             type="button"
             :class="barButtonClass"
-            data-testid="mobile-node-desktop-fit"
+            data-testid="mobile-desktop-viewer-fit"
             @click="resetZoom"
           >
-            {{ t('mobile.nodeDesktop.fit') }}
+            {{ t('mobile.desktopViewer.fit') }}
           </button>
           <button
             type="button"
             :class="[barButtonClass, mode === 'control' ? 'bg-amber-100 text-amber-900' : 'bg-emerald-50 text-emerald-800']"
             :aria-pressed="mode === 'control'"
             :disabled="!isConnected"
-            data-testid="mobile-node-desktop-mode"
+            data-testid="mobile-desktop-viewer-mode"
             @click="toggleMode"
           >
-            {{ mode === 'control' ? t('mobile.nodeDesktop.control') : t('mobile.nodeDesktop.view_only') }}
+            {{ mode === 'control' ? t('mobile.desktopViewer.control') : t('mobile.desktopViewer.view_only') }}
           </button>
           <button
             type="button"
             class="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full text-slate-600 active:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
-            :aria-label="t('mobile.nodeDesktop.full_screen')"
-            data-testid="mobile-node-desktop-full-screen"
+            :aria-label="t('mobile.desktopViewer.full_screen')"
+            data-testid="mobile-desktop-viewer-full-screen"
             @click="navigation.openDesktopFullScreen()"
           >
             <Icon icon="heroicons:arrows-pointing-out-20-solid" class="h-5 w-5" aria-hidden="true" />
           </button>
         </template>
       </MobileScreenBar>
-      <div class="flex min-h-[2.5rem] flex-shrink-0 items-center gap-2 border-b border-slate-200 px-4 py-1" data-testid="mobile-node-desktop-status-bar">
+      <div class="flex min-h-[2.5rem] flex-shrink-0 items-center gap-2 border-b border-slate-200 px-4 py-1" data-testid="mobile-desktop-viewer-status-bar">
         <span class="h-2.5 w-2.5 flex-shrink-0 rounded-full" :class="statusDotClass" aria-hidden="true" />
-        <span class="min-w-0 flex-1 truncate text-sm text-slate-600" role="status" data-testid="mobile-node-desktop-status">{{ statusText }}</span>
+        <span class="min-w-0 flex-1 truncate text-sm text-slate-600" role="status" data-testid="mobile-desktop-viewer-status">{{ statusText }}</span>
         <!-- Control, connected: Keyboard and Clipboard sit here, at the row's end, at every Text size; the bar above keeps
              back, the title, the mode switch and full screen (autobyteus-525 DEC-008: all four did not fit a 360 px
              phone at Large and Largest). The status text gives way with an ellipsis. -->
@@ -51,25 +51,25 @@
           v-if="mode === 'control' && isConnected"
           type="button"
           :class="barButtonClass"
-          data-testid="mobile-node-desktop-keyboard"
+          data-testid="mobile-desktop-viewer-keyboard"
           @click="openKeyboard"
         >
-          {{ t('mobile.nodeDesktop.keyboard') }}
+          {{ t('mobile.desktopViewer.keyboard') }}
         </button>
         <button
           v-if="mode === 'control' && isConnected"
           type="button"
           :class="barButtonClass"
-          data-testid="mobile-node-desktop-clipboard-open"
+          data-testid="mobile-desktop-viewer-clipboard-open"
           @click="clipboardOpen = true"
         >
-          {{ t('mobile.nodeDesktop.clipboard') }}
+          {{ t('mobile.desktopViewer.clipboard') }}
         </button>
         <button
           v-if="offer"
           type="button"
           class="h-9 flex-shrink-0 rounded-lg bg-blue-600 px-3 text-sm font-medium text-white active:bg-blue-700"
-          data-testid="mobile-node-desktop-connect"
+          data-testid="mobile-desktop-viewer-connect"
           @click="openViewOnly"
         >
           {{ t(`workspace.components.workspace.tools.DesktopTile.${offer}`) }}
@@ -77,16 +77,16 @@
       </div>
     </template>
 
-    <div class="relative min-h-0 flex-1 overflow-hidden bg-[#1e1e1e]" data-testid="mobile-node-desktop-stage">
-      <div class="absolute inset-0 origin-top-left" :style="{ transform: mode === 'view' ? transform : 'none' }" data-testid="mobile-node-desktop-picture">
-        <div ref="screen" class="node-desktop-display absolute inset-0" />
+    <div class="relative min-h-0 flex-1 overflow-hidden bg-[#1e1e1e]" data-testid="mobile-desktop-viewer-stage">
+      <div class="absolute inset-0 origin-top-left" :style="{ transform: mode === 'view' ? transform : 'none' }" data-testid="mobile-desktop-viewer-picture">
+        <div ref="screen" class="desktop-viewer-display absolute inset-0" />
       </div>
       <!-- View only: gestures transform the picture and never reach the desktop. -->
       <div
         v-if="mode === 'view'"
         ref="gestureLayer"
         class="absolute inset-0 touch-none select-none"
-        data-testid="mobile-node-desktop-gestures"
+        data-testid="mobile-desktop-viewer-gestures"
       />
       <!-- Full screen: a small strip outside noVNC's canvas (in Control a tap on the desktop is a click). Show controls
            brings the bars back in both modes (in View only a tap also works); in Control, Keyboard and Clipboard
@@ -94,25 +94,25 @@
       <div
         v-if="fullScreen"
         class="absolute left-1/2 top-0 z-10 flex -translate-x-1/2 divide-x divide-white/20 overflow-hidden rounded-b-lg bg-slate-900/70 text-xs font-medium text-white"
-        data-testid="mobile-node-desktop-full-screen-strip"
+        data-testid="mobile-desktop-viewer-full-screen-strip"
       >
         <template v-if="mode === 'control' && isConnected">
-          <button type="button" class="h-7 px-3 active:bg-slate-900" data-testid="mobile-node-desktop-strip-keyboard" @click="openKeyboard">
-            {{ t('mobile.nodeDesktop.keyboard') }}
+          <button type="button" class="h-7 px-3 active:bg-slate-900" data-testid="mobile-desktop-viewer-strip-keyboard" @click="openKeyboard">
+            {{ t('mobile.desktopViewer.keyboard') }}
           </button>
-          <button type="button" class="h-7 px-3 active:bg-slate-900" data-testid="mobile-node-desktop-strip-clipboard" @click="clipboardOpen = true">
-            {{ t('mobile.nodeDesktop.clipboard') }}
+          <button type="button" class="h-7 px-3 active:bg-slate-900" data-testid="mobile-desktop-viewer-strip-clipboard" @click="clipboardOpen = true">
+            {{ t('mobile.desktopViewer.clipboard') }}
           </button>
         </template>
-        <button type="button" class="h-7 px-4 active:bg-slate-900" data-testid="mobile-node-desktop-handle" @click="leaveFullScreen">
-          {{ t('mobile.nodeDesktop.show_controls') }}
+        <button type="button" class="h-7 px-4 active:bg-slate-900" data-testid="mobile-desktop-viewer-handle" @click="leaveFullScreen">
+          {{ t('mobile.desktopViewer.show_controls') }}
         </button>
       </div>
       <p
         v-if="fullScreen && !isConnected"
         class="absolute inset-x-0 top-1/2 -translate-y-1/2 px-6 text-center text-sm text-slate-200"
         role="status"
-        data-testid="mobile-node-desktop-full-screen-status"
+        data-testid="mobile-desktop-viewer-full-screen-status"
       >
         {{ statusText }}
       </p>
@@ -129,13 +129,13 @@
       autocapitalize="off"
       spellcheck="false"
       inputmode="text"
-      :aria-label="t('mobile.nodeDesktop.keyboard_input')"
-      data-testid="mobile-node-desktop-keyboard-input"
+      :aria-label="t('mobile.desktopViewer.keyboard_input')"
+      data-testid="mobile-desktop-viewer-keyboard-input"
       @input="onKeyboardInput"
       @compositionstart="composing = true"
       @compositionend="onCompositionEnd"
     />
-    <MobileNodeDesktopClipboard
+    <MobileDesktopViewerClipboard
       v-if="clipboardOpen && mode === 'control' && isConnected"
       :remote-text="remoteClipboardText"
       @send="sendToDesktopClipboard"
@@ -148,7 +148,7 @@
 import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import { Icon } from '@iconify/vue';
 import MobileScreenBar from '~/components/mobile/common/MobileScreenBar.vue';
-import MobileNodeDesktopClipboard from '~/components/mobile/views/MobileNodeDesktopClipboard.vue';
+import MobileDesktopViewerClipboard from '~/components/mobile/views/MobileDesktopViewerClipboard.vue';
 import { useDesktopFullScreenDisplay } from '~/composables/mobile/useDesktopFullScreenDisplay';
 import { usePictureZoom } from '~/composables/usePictureZoom';
 import { useMobileNavigation } from '~/composables/mobile/useMobileNavigation';
@@ -256,7 +256,7 @@ const onCompositionEnd = () => {
 </script>
 
 <style scoped>
-:deep(.node-desktop-display canvas) {
+:deep(.desktop-viewer-display canvas) {
   max-width: 100%;
   object-fit: contain;
 }
