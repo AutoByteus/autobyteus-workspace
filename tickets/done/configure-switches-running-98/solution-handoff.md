@@ -35,3 +35,7 @@ Rule "Architecture Design Complete with task_size=Large or architectural_risk=Hi
 SR-016, 2026-12-27: `Architecture Design Complete`, High risk, sent to `/architecture_reviewer` (round 14): Fail, AR-017 to AR-020.
 
 SR-017, 2026-12-27: `Architecture Design Complete`, High risk, sent to `/architecture_reviewer` (round 15).
+
+## Receipt (2026-12-27)
+
+`Terminal`. Checked by the Solution Designer: the merge `d3f1fb284c`, the release commit `dae3383076`, the SDK merge `5de16f128b` and the records `f32754d0d8` are in `origin/personal`; the tags `v1.5.22-beta.2` and `application-sdk-v0.7.1` name the release commit and the SDK merge; the beta is published as a pre-release with 30 assets; contracts, frontend and backend SDK are `0.7.1`, `latest`, on npm; worktree and branches are gone. All 20 current criteria are proven (`release-deployment-report.md`). Codex was waived in the smoke check by the user, for this beta only. The open follow-ups went to `/project_task_manager` with the result. No rule matches a finished ticket.

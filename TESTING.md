@@ -169,9 +169,10 @@ it runs on every ticket. The catalog is the map for steps 2 and 3 above:
 - **Where the record goes.** The implementation engineer writes it in the implementation handoff's
   "Test Impact Plan" before changing code. The API/E2E engineer picks the groups again on its own
   and records them in its coverage investigation's "Independent Group Pick" before it reads the
-  handoff's plan, then works from the union. The code reviewer compares the picked groups with the
-  diff: a test the ticket changed outside them means the plan or the catalog was wrong; fix the
-  plan, and correct the catalog in the same ticket.
+  handoff's plan, then works from the union. When the ticket has a code review, the code reviewer
+  compares the picked groups with the diff: a test the ticket changed outside them, other than one
+  that a Group Evaluation records as moved or put in a new group, means the plan or the catalog was
+  wrong; fix the plan, and correct the catalog in the same ticket.
 
 **What this can miss.** The catalog and the search find the tests a change reaches through a
 feature or a name. They do not find a failure caused by the environment, a failure already on the
@@ -183,7 +184,7 @@ the rest (autobyteus-823).
 ### Keeping the catalog true
 
 The implementation engineer and the API/E2E engineer are the librarians of every test they add,
-change or move; the code reviewer checks their work.
+change or move; the code reviewer checks their work when the ticket has a code review.
 
 - A new test goes into its group's folder, with a name that says what it proves. A test that
   proves another group's feature moves to that group's folder.
@@ -191,8 +192,42 @@ change or move; the code reviewer checks their work.
   proves, when it is needed, where its code lives, its folders).
 - A folder line covers a folder whose tests are all one group; lines never nest. A test file in a
   folder no line covers is refused, so a librarian adds the test to a group's folder or adds a line.
-- When a group's description no longer matches what its tests prove, correct it in the ticket
-  that noticed.
+- A description says what the group holds. When it is wrong, first ask whether the group is wrong.
+
+**Evaluate the group every time.** Treat the test groups like code, or like the folders on your
+computer: they are reorganized all the time, so that each one holds exactly what its name says. For
+every group where your ticket adds, changes or moves tests:
+
+1. **Existing or new group?** Put the test in an existing group only when it proves that group's
+   feature. Otherwise make a new group.
+2. **Look at the whole group,** not only at your test: `pnpm test-catalog:files <group>`. Is it still
+   one feature?
+3. **If not, reorganize it in the same ticket.** Split it, merge it with another group, rename it,
+   move files to the group they belong to, or make or rename folders. Change `TEST-CATALOG.md` with
+   the files.
+
+Signs that a group needs work:
+
+- Its description needs an "and" to name a second feature.
+- A change to one part of it would not need the tests of the other part.
+- It has a cluster of files about something its name does not say.
+- It grew a lot, or a ticket that picks it can run only a small part of it. Size is a reason to look,
+  not a reason to split: a large group of one feature is right.
+- Two groups are always needed together because they are one feature.
+
+Never stretch a description to fit a second feature. A test that fits two groups equally well stays
+where it is, so that tickets don't move it back and forth. Move tests without changing what they
+assert, and run the moved ones once; the API/E2E engineer runs moved API and E2E tests. Stay with
+the groups your ticket touches and the groups that receive their files; another group that needs
+work is a follow-up. `others` is no feature: its rule is that its tests read the whole code base.
+
+Write one answer per group: "still one feature", or what you changed, with the reason. The
+implementation engineer writes it in the Test Impact Plan. The API/E2E engineer judges the same groups
+on its own, after using them, and corrects what was missed or wrong. When the ticket has a code
+review, the code reviewer checks the answers against the groups' files; without one, the API/E2E
+engineer's answer is the last check.
+
+### Which layer proves the change
 
 | The change affects… | Prove it with… |
 | --- | --- |
@@ -209,7 +244,7 @@ change or move; the code reviewer checks their work.
 | The tools a run gets: the shared exposure rule (`autobyteus-server-ts/src/agent-execution/shared/runtime-agent-tool-exposure.ts`), the native default tools, the automatic collaboration tools, or the tool units a host registers at start | Search unit, integration and E2E tests, including gated files, for exact tool lists (`toolInstances`, `enabledTools`, `tools/list`, `requestedToolNames`): run the affected cases in each layer, including the host registrations and runtime variants that consume the changed list. On the native runtime the tools a run *has* and the tools a provider request *carries* differ (tool search, GLOSSARY "Listed tool"): a request holds the base tools plus `search_tools` and `call_tool`, so a test that asserts a native request's `tools` asserts that set, and a test that needs another tool reaches it through search and `call_tool`. A test that asserts a run's exact tool list and is not about the platform-given tools spreads `PLATFORM_GIVEN_TOOL_NAMES` instead of naming them, and registers the tool units a server start registers |
 | A required input of a server owner that tests construct directly: a manager, supervisor, root run, host or delivery class that now refuses or dereferences a missing collaborator or option | Search unit, integration and E2E files and shared helpers for the owner's constructions (`new <Owner>(`, its factory, its `require…Input`) and give each test the no-op collaborator the source provides (for example `NO_PEER_CHANNEL`). The server typecheck does not catch these: test-file errors up to `typecheck-baseline.json` pass, so a stale construction type-checks and fails only when it runs (often as `TypeError: Cannot read properties of undefined`). Run the cases that exercise those constructions, including callers outside the changed module |
 | A behavior removed or replaced: a limit, a refusal, a status or error code, a default, a route, the shape of a field a test pins | Find every test that asserts the old behavior in every layer (unit, `tests/integration`, `tests/e2e`, gated files included) by what it asserts, not only by the name, route or setting that was removed: a refusal listed among other invalid cases, a status code, a message, a fixture sized to the old limit. Rewrite each to the new behavior, or delete it (DESIGN.md rule 11). Run the updated cases and their affected callers in each layer: `test:unit` does not include `tests/integration` or `tests/e2e` |
-| Where data is stored, or which run or owner it belongs to (data moved into another run's log or folder, a view composed from several stores) | Every read path of that data, each through its real route and for every owner kind and form (standalone, Team, Org, a delegated agent, a delegated team): lists, attachments and reference files, counts, links, live updates. Assert the property over everything a view lists (every listed item opens), not one example. A case where the old location still holds a copy does not count, and "expected to work" in a coverage plan is a gap to close in the same ticket. Example: `autobyteus-server-ts/tests/e2e/projects/projects/message-references-every-view.e2e.test.ts` |
+| Where data is stored, or which run or owner it belongs to (data moved into another run's log or folder, a view composed from several stores) | Every read path of that data, each through its real route and for every owner kind and form (standalone, Team, Org, a delegated agent, a delegated team): lists, attachments and reference files, counts, links, live updates. Assert the property over everything a view lists (every listed item opens), not one example. A case where the old location still holds a copy does not count, and "expected to work" in a coverage plan is a gap to close in the same ticket. Example: `autobyteus-server-ts/tests/e2e/projects/collaboration/message-references-every-view.e2e.test.ts` |
 | A runtime's system prompt: the composer or a section in `autobyteus-server-ts/src/agent-execution/prompt/` | The prompt unit tests (`tests/unit/agent-execution/prompt`, the backends' bootstrapper and factory tests), plus every test in any layer, gated suites included, that reads a run's composed prompt (search `promptOf`, `processedSystemPrompt`, `carpenterSystemPrompt`, `systemPrompt`, `baseInstructions`, `_meta.rules`, `match(/^## `, prompt snapshots). Run each file found, not only those that list headings: a test that checks how a prompt ends, or cuts the prompt at a heading, goes stale too, and reading it does not show that |
 
 **Both typechecks, whatever the change touches.** A change to TypeScript in any workspace package runs `pnpm -C autobyteus-web typecheck` and `pnpm -C autobyteus-server-ts typecheck`, not only the typecheck of the package it changed. Each reads beyond its own package: the web typecheck, which the desktop build runs, compiles the server's source and server test fixtures through its cross-package tests, and the server typecheck builds and reads `autobyteus-ts` and the shared packages. A server-only change that a web test calls passes the server typecheck and still stops every desktop build.

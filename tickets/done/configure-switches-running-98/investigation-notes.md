@@ -124,4 +124,4 @@ Reproduced in autobyteus-86 (`tickets/done/app-agent-model-change-86`): a Save r
 
 - New: autobyteus-979 (an agent switches the account on the user's word) and autobyteus-204 (old migrations removed). Neither changes this design; no migration of this ticket exists any more.
 - 979 stops the asking agent last, after its turn or 60 s, and continues it also after a failed turn. Its stop goes through `stopNotingWork`, where this branch uses `runWorkOf`: both stay, `BACKGROUND_WORK_BUDGET_MS` goes from this file.
-- Conflicts: `GLOSSARY.md`, `runtime-account-restart.ts`, `application-account-switch.e2e.test.ts`, `docs/design-cases.md`. 979 took design cases 87 and 88; this ticket's is 89 now.
+- Conflicts: `GLOSSARY.md`, `runtime-account-restart.ts`, `application-account-switch.e2e.test.ts`, `docs/design-cases.md`. 979 took design cases 87 and 88; this ticket's is 91 since the merge (978 took two more).

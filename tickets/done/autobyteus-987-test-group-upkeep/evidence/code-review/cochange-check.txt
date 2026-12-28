@@ -1,0 +1,65 @@
+
+settings / personal settings: first only 41, second only 6, both 0 -> 0%
+   second 2026-12-26 Merge autobyteus-965: tools set on a Team are given to every member
+   second 2026-12-26 Merge codex/extension-tools-and-skills: extensions bring their own tools and skills, contr
+   second 2026-11-28 merge(agent-avatars-669): agent, team and org packages can carry a picture, shown on every
+   second 2026-11-20 Merge semantic-memory-for-every-agent: semantic memory is on for every agent with no switc
+   second 2026-11-10 Merge agent-semantic-memory (an agent can have its own semantic memory: one private folder
+   second 2026-11-09 Merge package-personal-settings stage 1 (personal tools, skills, avatar and runtime/model 
+
+agent-definitions / personal settings: first only 12, second only 0, both 6 -> 100%
+   both   2026-12-26 Merge autobyteus-965: tools set on a Team are given to every member
+   both   2026-12-26 Merge codex/extension-tools-and-skills: extensions bring their own tools and skills, contr
+   both   2026-11-28 merge(agent-avatars-669): agent, team and org packages can carry a picture, shown on every
+   both   2026-11-20 Merge semantic-memory-for-every-agent: semantic memory is on for every agent with no switc
+   both   2026-11-10 Merge agent-semantic-memory (an agent can have its own semantic memory: one private folder
+   both   2026-11-09 Merge package-personal-settings stage 1 (personal tools, skills, avatar and runtime/model 
+
+team-org-definitions / personal settings: first only 10, second only 3, both 3 -> 50%
+   both   2026-12-26 Merge autobyteus-965: tools set on a Team are given to every member
+   both   2026-11-28 merge(agent-avatars-669): agent, team and org packages can carry a picture, shown on every
+   both   2026-11-09 Merge package-personal-settings stage 1 (personal tools, skills, avatar and runtime/model 
+   second 2026-12-26 Merge codex/extension-tools-and-skills: extensions bring their own tools and skills, contr
+   second 2026-11-20 Merge semantic-memory-for-every-agent: semantic memory is on for every agent with no switc
+   second 2026-11-10 Merge agent-semantic-memory (an agent can have its own semantic memory: one private folder
+
+nodes / node files: first only 25, second only 5, both 1 -> 16%
+   both   2026-11-30 Merge small-followups-654: many small fixes and polish: read_file refuses a text file over
+   second 2026-12-27 Merge autobyteus-978: each application keeps its agents' memory in its own folder
+   second 2026-12-23 Merge autobyteus-782: a paired phone may do only what the phone list names
+   second 2026-11-24 merge(phone-video-574): the phone apps play node videos in their own player, by range, wit
+   second 2026-11-20 Merge chat-media-path-playback: tapping a video or audio path in chat on the phone no long
+   second 2026-11-09 Merge phone-registered-folders-436 (the phone opens any file a conversation names, read-on
+
+user-files / node files: first only 21, second only 1, both 5 -> 83%
+   both   2026-12-23 Merge autobyteus-782: a paired phone may do only what the phone list names
+   both   2026-11-30 Merge small-followups-654: many small fixes and polish: read_file refuses a text file over
+   both   2026-11-24 merge(phone-video-574): the phone apps play node videos in their own player, by range, wit
+   both   2026-11-20 Merge chat-media-path-playback: tapping a video or audio path in chat on the phone no long
+   both   2026-11-09 Merge phone-registered-folders-436 (the phone opens any file a conversation names, read-on
+   second 2026-12-27 Merge autobyteus-978: each application keeps its agents' memory in its own folder
+
+settings / About page: first only 31, second only 4, both 2 -> 33%
+   both   2026-12-21 Merge autobyteus-779: Key Vault, shared keys and runtime authentication
+   both   2026-10-24 Merge update-checks-and-auto-updates (quota-free update checks, per-kind intervals, agent 
+   second 2026-11-21 Merge idle-aware automatic restart for managed Ubuntu (autobyteus-15)
+   second 2026-11-19 Merge protected Ubuntu AppImage startup and authenticated managed updates (autobyteus-5)
+   second 2026-11-08 Merge small-follow-ups-batch-426 round 1 (phone credential check and Phone-access-off stat
+   second 2026-11-02 Merge branch 'codex/automatic-app-node-updates' into personal (autobyteus-356: Update auto
+
+updates / About page: first only 27, second only 2, both 4 -> 66%
+   both   2026-11-21 Merge idle-aware automatic restart for managed Ubuntu (autobyteus-15)
+   both   2026-11-19 Merge protected Ubuntu AppImage startup and authenticated managed updates (autobyteus-5)
+   both   2026-11-02 Merge branch 'codex/automatic-app-node-updates' into personal (autobyteus-356: Update auto
+   both   2026-10-24 Merge update-checks-and-auto-updates (quota-free update checks, per-kind intervals, agent 
+   second 2026-12-21 Merge autobyteus-779: Key Vault, shared keys and runtime authentication
+   second 2026-11-08 Merge small-follow-ups-batch-426 round 1 (phone credential check and Phone-access-off stat
+
+agent-tools host / browser tools: first only 35, second only 1, both 0 -> 0%
+   second 2026-11-17 Merge remote-tracking branch 'origin/personal' into finalize/release-v1.5.13-beta.8
+
+user-files / published artifacts: first only 25, second only 4, both 0 -> 0%
+   second 2026-12-26 Merge autobyteus-961: the Computer Engine brings its own agent tools and skill
+   second 2026-12-12 Merge Round 1: check module cycles and use SDK execution context types directly (autobyteu
+   second 2026-12-09 Merge branch autobyteus-80-application-run-lifecycle into personal: application runs delet
+   second 2026-11-20 Merge semantic-memory-for-every-agent: semantic memory is on for every agent with no switc

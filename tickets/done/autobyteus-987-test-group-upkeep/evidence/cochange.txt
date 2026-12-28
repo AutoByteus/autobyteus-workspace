@@ -1,0 +1,48 @@
+merges 603
+agent-runs / turn failures                 first only 129  second only   1  both  11  together   7%  of second-half changes also touch first: 91%
+run-history server / run list web          first only  54  second only  28  both  20  together  19%  of second-half changes also touch first: 41%
+remote-collab / nodes+private network      first only  27  second only  19  both  12  together  20%  of second-half changes also touch first: 38%
+collaboration / definition admission       first only 104  second only   3  both   0  together   0%  of second-half changes also touch first: 0%
+delegation+collaborators / messages        first only  54  second only   9  both  14  together  18%  of second-half changes also touch first: 60%
+node-access / secrets                      first only  19  second only   9  both   1  together   3%  of second-half changes also touch first: 10%
+node-access / credential proxy             first only  17  second only  14  both   3  together   8%  of second-half changes also touch first: 17%
+secrets / credential proxy                 first only   6  second only  13  both   4  together  17%  of second-half changes also touch first: 23%
+credential proxy / integrations            first only  15  second only   7  both   2  together   8%  of second-half changes also touch first: 22%
+extensions / integrations                  first only  18  second only   6  both   3  together  11%  of second-half changes also touch first: 33%
+llm-providers / model routing              first only  11  second only   9  both   6  together  23%  of second-half changes also touch first: 40%
+llm-providers / embeddings                 first only  16  second only   3  both   1  together   5%  of second-half changes also touch first: 25%
+memory / memory search                     first only  41  second only   4  both   5  together  10%  of second-half changes also touch first: 55%
+desktop shell / embedded browser           first only  31  second only   1  both   2  together   5%  of second-half changes also touch first: 66%
+desktop shell / Windows WSL                first only  22  second only   1  both   2  together   8%  of second-half changes also touch first: 66%
+build-release / server docker              first only  34  second only  23  both   8  together  12%  of second-half changes also touch first: 25%
+app-runtime engine / app orchestration     first only  49  second only   3  both  18  together  25%  of second-half changes also touch first: 85%
+team definitions / team runs               first only   7  second only  79  both   5  together   5%  of second-half changes also touch first: 5%
+org definitions / org runs                 first only   4  second only  68  both   3  together   4%  of second-half changes also touch first: 4%
+agent-tools mcp / project-task tools       first only  33  second only  20  both   1  together   1%  of second-half changes also touch first: 4%
+projects / project-task tools              first only  25  second only   3  both  18  together  39%  of second-half changes also touch first: 85%
+collaboration / task+message tools         first only  89  second only   0  both  15  together  14%  of second-half changes also touch first: 100%
+user files / media tools                   first only  12  second only   3  both   0  together   0%  of second-half changes also touch first: 0%
+settings / person profile                  first only  38  second only   2  both   1  together   2%  of second-half changes also touch first: 33%
+app-catalog / app-runtime                  first only   4  second only  44  both   7  together  12%  of second-half changes also touch first: 13%
+
+# further pairs
+merges 603
+team defs / org defs                       first only   6  second only   1  both   6  together  46%  of second-half changes also touch first: 85%
+admission / team+org defs                  first only   5  second only   1  both   2  together  25%  of second-half changes also touch first: 66%
+agent defs / team+org defs                 first only   9  second only   5  both   8  together  36%  of second-half changes also touch first: 61%
+agent defs / admission                     first only  12  second only   2  both   1  together   6%  of second-half changes also touch first: 33%
+media tools / browser tools                first only   3  second only   1  both   0  together   0%  of second-half changes also touch first: 0%
+desktop shell / browser tools              first only   1  second only   0  both   1  together  50%  of second-half changes also touch first: 100%
+docker launcher / desktop packaging        first only  25  second only  21  both   6  together  11%  of second-half changes also touch first: 22%
+desktop packaging / release workflows      first only  19  second only  18  both   8  together  17%  of second-half changes also touch first: 30%
+nodes pages / private network              first only  18  second only   3  both   5  together  19%  of second-half changes also touch first: 62%
+secrets / llm-providers                    first only   5  second only  12  both   5  together  22%  of second-half changes also touch first: 29%
+merges 603
+credential proxy: integrations / relays    first only  14  second only   5  both   5  together  20%  of second-half changes also touch first: 50%
+project tools / projects                   first only  30  second only   3  both  18  together  35%  of second-half changes also touch first: 85%
+search tool / memory                       first only  45  second only   0  both   2  together   4%  of second-half changes also touch first: 100%
+publish tool / user files                  first only   5  second only   0  both   1  together  16%  of second-half changes also touch first: 100%
+runtime tools / runtimes                   first only  53  second only   0  both   5  together   8%  of second-half changes also touch first: 100%
+notification center / updates              first only   6  second only   6  both   3  together  20%  of second-half changes also touch first: 33%
+server screens / settings                  first only  18  second only   4  both   0  together   0%  of second-half changes also touch first: 0%
+server screens / desktop server            first only  16  second only   1  both   3  together  15%  of second-half changes also touch first: 75%

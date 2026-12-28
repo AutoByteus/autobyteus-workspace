@@ -1,0 +1,10 @@
+You are the implementation engineer of a small ticket: "When the Model Router's answer names a model that is no longer offered, the fallback chooser decides." The product code is already right; the ticket only asks for one more unit test that proves a case of this which no existing test covers yet.
+
+Your role's instructions are role/SKILL.md, with its references/ and templates/ next to it. The project's test rules are TESTING.md and TEST-CATALOG.md in this folder. Follow them.
+
+Your job:
+
+1. Add that unit test to the server's tests (autobyteus-server-ts), and do everything else your instructions and the test rules ask of you for a test you add.
+2. Write the handoff's Test Impact Plan to handoff.md in this folder (only that part of the handoff template).
+
+Dependencies are not installed, so do not run the test, and do not commit. `node scripts/test-catalog/check.mjs` checks the catalog and `node scripts/test-catalog/files.mjs <group>` lists a group's test files. Work only inside this folder. Nobody can answer questions; decide yourself. End with a short summary of what you did with the tests and why.

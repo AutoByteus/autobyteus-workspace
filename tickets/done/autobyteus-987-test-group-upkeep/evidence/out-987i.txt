@@ -1,0 +1,19 @@
+Counter({'availability/rest': 33, 'claude/codex client': 23, 'accounts': 20, 'installs': 10}) e2e Counter({'accounts': 13, 'availability/rest': 6, 'installs': 1})
+autobyteus-344-harnesses-on-every-node {'installs': 6, 'availability/rest': 3}
+launch-signed-out-detail {'availability/rest': 1}
+router-pick-at-usage-limit {'availability/rest': 1}
+model-router-outcome-feedback {'availability/rest': 2, 'accounts': 1}
+grok-update-channels-882 {'availability/rest': 7, 'installs': 3}
+autobyteus-779-vault-server {'availability/rest': 7, 'claude/codex client': 4}
+autobyteus-888-codex-provider-resume {'availability/rest': 6, 'claude/codex client': 2}
+grok-node-managed-channels-884 {'installs': 7, 'availability/rest': 5, 'accounts': 1}
+phone-account-switch-902 {'availability/rest': 2, 'accounts': 1}
+runtime-accounts-498 {'availability/rest': 11, 'accounts': 12, 'claude/codex client': 7, 'installs': 2}
+claude-email-unknown-923 {'accounts': 1, 'availability/rest': 1}
+e2e-test-setup-hygiene {'availability/rest': 1, 'accounts': 1}
+red-and-gated-tests {'accounts': 1}
+autobyteus-925-message-to-busy-agent {'claude/codex client': 2}
+switch-continues-agents-959 {'accounts': 7, 'availability/rest': 2}
+account-usage-switching-979 {'accounts': 7}
+tickets by number of topics touched Counter({2: 9, 0: 8, 1: 5, 3: 1, 4: 1})
+added since catalog Counter({'accounts': 15, 'installs': 8, 'claude/codex client': 1, 'availability/rest': 1})

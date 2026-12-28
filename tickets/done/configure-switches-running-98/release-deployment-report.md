@@ -7,13 +7,13 @@ Finalization into `personal`, then an AutoByteus beta, then the application SDK 
 ## Project Release Guide
 
 - Release guide path and revision: `RELEASE.md` at `origin/personal` `2aeb7975b7` (the ticket does not change it).
-- Deviations from the guide: the ticket branch is named `codex/autobyteus-98-configure-switches-running`.
+- Deviations from the guide: the ticket branch is named `codex/autobyteus-98-configure-switches-running`; the beta's notes carry the tickets' notes besides the "What you need to do" lines, as `v1.5.22-beta.1`'s did; the SDK merge was made on a branch named `merge/application-sdk-0.7.1`.
 - Proposed guide fixes: none.
 
 ## Handoff Summary
 
 - Handoff summary artifact: `handoff-summary.md`, `Updated`.
-- Delivery revision record: `delivery-revision-record.md`, current revision `DR-001`.
+- Delivery revision record: `delivery-revision-record.md`, current revision `DR-003`.
 
 ## Initial Delivery Integration Refresh
 
@@ -78,15 +78,37 @@ Finalization into `personal`, then an AutoByteus beta, then the application SDK 
 - Merge into target: `finalize/configure-switches-running-98` from `origin/personal` `2aeb7975b7`, merge `d3f1fb284c` (second parent `c7ce2b6f87`, the ticket tip; same tree). Secret Gate `PASS` (111 commits).
 - Target advanced after verification: `No`.
 - Push target branch: `Completed` (`2aeb7975b7..d3f1fb284c`).
-- User's checkout (`/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-workspace`): `Updated to d3f1fb284c`, fast-forward only; later record commits are taken in the same way.
+- User's checkout (`/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-workspace`): `Updated to d3f1fb284c` after the merge and again after each later push (last release push `5de16f128b`, then the records commit), fast-forward only; its untracked folders were left alone.
 - Repository finalization status: `Completed`.
 
 ## Release / Publication / Deployment
 
 - Applicable: `Yes`. Method: `Project Release Guide`.
 - SDK dry run before the merge (`release-application-sdk.yml`, run `52151394157` on the ticket branch, `b5aefadf81`): `success` (`Publish to npm` skipped, as for a branch).
-- Beta and SDK: in progress; recorded in a later commit.
+- After the merge push, `verify` also ran on `personal` (`d3f1fb284c`, run `52152173457`): `success`.
+- Beta: `v1.5.22-beta.2`, release commit `dae3383076` (version, and the released migration `20261227_application_memory_folders` of autobyteus-978), tag object `46e0bc830f`; pushed to `personal` and as a tag. `/project_task_manager` was told just before. It carries autobyteus-978 and autobyteus-98. Cut with `scripts/desktop-release.sh beta --no-push` on `finalize/configure-switches-running-98`.
+- Workflows: Desktop `52154689288`, Android `52154689372`, iOS `52154689285`, Server Docker `52154689399`: all four `success`.
+- Pipeline failures (all the platform's: "The job was not acquired by Runner of type hosted even after multiple attempts", no step run):
+
+| Failed Run And Job | Classification | Action | Result |
+| --- | --- | --- | --- |
+| Desktop `52154689288`, "Build macOS Intel x64" (job `161274225343`) | `Platform` | rerun of the failed job | `success` |
+| iOS `52154689285`, "Archive And Upload To App Store Connect" (jobs `161286386496`, `161292471440`, `161298374184`) | `Platform` | rerun of the failed job, three times | `success` on the fourth attempt |
+
+- Published artifacts: pre-release with 30 assets (macOS arm64 and x64, Windows, Linux x64 and arm64 with signed release records, the WSL archive and its two parts, Android APK and checksum, six server package files, four `latest*.yml`). Every `latest*.yml` is newer than all six server files.
+- Release notes on the release: the "What you need to do" lines (the oldest-version line and autobyteus-978's), this ticket's notes, autobyteus-978's improvements, a "Going back" line that `RELEASE.md` (Rollback) asks for because of 978's migration, the Codex known gap, and one changelog link.
+- Application SDK 0.7.1: version commit `d239644a87` (dry run `52154890987` `success`), merged as `5de16f128b`, tag `application-sdk-v0.7.1` (tag object `037b8a7983`); `/project_task_manager` was told just before. Run `52164391916`: `verify` and `Publish to npm` `success`.
+- npm: `@autobyteus/application-sdk-contracts`, `-frontend-sdk`, `-backend-sdk` and `-devkit` are at `0.7.1` and `latest`; each registry `dist.integrity` equals the sha512 of the tarball `verify` uploaded. It carries this ticket's chat reconnect and autobyteus-87's `formerMembers` and `applicationMemberOfRun`; minimum AutoByteus `1.5.22-beta.2`.
+- `pnpm application-sdk:verify-packed --registry` from the tagged commit: `PASS` (the published packages install, create a starter, typecheck, test, pack, validate and release with npm, pnpm 10, 11 and 12). A first try minutes after publishing failed with `ETARGET` while the registry was still catching up.
 - Build-only release run: not required (no workflow, Dockerfile, package manifest, script or packaging change).
+
+## Post-Finalization Cleanup
+
+- Dedicated ticket worktree (`/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-98-configure-switches-running`): removed and pruned. It held only dependencies, build output and test scratch besides tracked files.
+- Local branches: `codex/autobyteus-98-configure-switches-running`, `finalize/configure-switches-running-98`, `finalize/application-sdk-0.7.1`, `merge/application-sdk-0.7.1` deleted (all merged).
+- Remote branches: `codex/autobyteus-98-configure-switches-running` and `codex/autobyteus-98-application-sdk-0.7.1` deleted (both merged).
+- Delivery's own temporary folders (`~/hdd_drive/t98-release.1n7gZF`, `/tmp/t98-rel`): removed.
+- Left as they are, made by earlier roles and not looked after by delivery: `~/hdd_drive/t98p` and `~/hdd_drive/t98r2` (16 MB each; API/E2E kept scripts and run outputs there for a rerun), `/tmp/ab98*` and a few `/tmp` scratch files.
 
 ## Environment Or Persisted-Data Transition Notes
 
@@ -99,13 +121,38 @@ Finalization into `personal`, then an AutoByteus beta, then the application SDK 
 - Pre-tag checks on the merged tree (`d3f1fb284c`): licensing `PASS`; artifact hygiene `PASS`; Secret Gate `v1.5.22-beta.1..HEAD` `PASS` (145 commits); desktop signing readiness `PASS`; extensions catalog and applications listing keys equal the repository keys, both fixed releases hold their files, the catalog lists `voice-input`; Grok usage headroom `ok` before the smoke check.
 - No private application's name in added lines, commit messages or file names. Commit identities on the branch are neutral.
 
+### Release smoke check (on `d92cf66616`, before the tag)
+
+| Runtime | Rows | Result |
+| --- | --- | --- |
+| Claude (`haiku`) | new run + restore, brand-new team member, different same-named skill | 3 `PASS` |
+| Codex (`gpt-5.6-luna`) | the same three | 3 `FAIL`, each "You've hit your usage limit": **waived for this beta by the user** |
+| Grok 2.0.25 (`grok-4.7`) | the same three | 3 `PASS` |
+| Grok 1.0.116 and 2.0.25 | real CLI, local model, tool call | 2 `PASS` |
+| Antigravity | brand-new run, brand-new team member | 2 `PASS` |
+| AutoByteus | brand-new run, brand-new team member | 2 `PASS` |
+
+- Script result: `FAIL` (exit 1) because of the three waived rows only; all 12 other rows passed.
+- Separate signed-in Grok 2.0.25 turn: 1 test passed; instruction marker present, `list_available_agents` passed, turn completed, recorded tokens equal to Grok's total.
+- Grok usage before and after: status ok, at most 80% used, reset time present, no partial failure, on-demand use unchanged.
+
+
+## Release Notes Summary
+
+- Release notes artifact created before verification / acceptance: `release-notes.md` (this ticket's notes).
+- Archived release notes artifact used for release/publication: `release-notes.md`, combined on the release with autobyteus-978's (see Release / Publication / Deployment).
+- Release notes status: `Updated`.
+
 ## Rollback Criteria
 
-- A Save stops or switches a conversation it should not, loses a conversation, or stored conversations no longer read: install the previous beta (`v1.5.22-beta.1`) and fix forward with a new version. Published tags are not moved.
+- A Save stops or switches a conversation it should not, loses a conversation, or stored conversations no longer read: fix forward with a newer version. Do not tell users to install an older one: this beta also carries autobyteus-978's migration, after which an older version does not show the moved application runs (`RELEASE.md`, Rollback). Published tags are not moved.
 
 ## Final Status
 
 - Verification complete: `Yes`
 - Repository finalization complete: `Yes`
-- Release complete: `No`
-- Terminal package sent to the Solution Designer: `No`
+- Release complete: `Yes`
+- Applicable safe cleanup complete: `Yes`
+- Unresolved blocker: `None`
+- Successful terminal package eligible for return: `Yes`
+- Terminal package sent to the Solution Designer: right after this commit
