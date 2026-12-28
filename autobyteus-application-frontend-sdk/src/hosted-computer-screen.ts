@@ -1,5 +1,5 @@
 import type { ApplicationComputerScreenMode } from "@autobyteus/application-sdk-contracts";
-import type { ApplicationComputerViewer } from "./application-computer-viewer.js";
+import type { HostComputerViewer } from "./host-computer-viewer.js";
 import type { ComputerScreen, ComputerScreenEndReason } from "./computer-screen-session.js";
 
 type Shown =
@@ -21,7 +21,7 @@ export const createHostedComputerScreen = (input: {
   computerId: string;
   mode: ApplicationComputerScreenMode;
   /** Read at each opening and each `setMode`: the host says it has a viewer only after the page asked. */
-  viewer: Pick<ApplicationComputerViewer, "available" | "open">;
+  viewer: Pick<HostComputerViewer, "available" | "open">;
   /** The picture in the page, in one mode. */
   openInline: (mode: ApplicationComputerScreenMode) => ComputerScreen;
   /** Lays a layer over the picture that reports a tap; returns how to take it away. */
