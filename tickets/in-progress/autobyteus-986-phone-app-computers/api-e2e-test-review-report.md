@@ -67,7 +67,7 @@ The two packages in the fixture are the published ones: their sha512 equals npm'
 - Protects: UC-002 ("he taps **Take over** … the viewer opens"), REQ-004.
 - Reality check: the user opens the application's page on his phone, scrolls it with a finger that happens to be on the picture, and taps **Take over**. The picture fills much of a phone's screen. No coincidence.
 - Problem: that tap does nothing, also 12 seconds later. A second tap works.
-- Origin: the layer this ticket puts over the picture (`autobyteus-application-frontend-sdk/src/computer-screen.ts:71-79`, `showTapLayer`).
+- Origin: the layer this ticket puts over the picture (`autobyteus-application-frontend-sdk/src/computer-screen.ts:53-60`, `showTapLayer`).
 
   | Page in the iPhone app | Drag on the picture | Tap lost |
   | --- | --- | --- |
