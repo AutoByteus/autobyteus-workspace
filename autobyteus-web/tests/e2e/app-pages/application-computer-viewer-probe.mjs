@@ -454,6 +454,7 @@ try {
     await shot(page, 'CV-05-maximized');
     await press(frame, 'Restore');
     await says(frame, 'maximized', false);
+    await fills(frame); // the picture shrinks back with its place
     const restored = await rects(frame);
     measured.restored = restored;
     equal([restored.viewer, restored.scrollY], [before.viewer, before.scrollY], 'after Restore');
@@ -640,6 +641,7 @@ try {
     assert(stage.y + stage.height <= size.height, 'the picture is cut off');
     await shot(page, 'CV-13-window-height');
     await frame.evaluate(() => { const where = document.getElementById('where'); where.style.height = ''; where.style.margin = '0'; where.style.width = '390px'; });
+    await fills(frame); // the picture follows its element when that changes
     measured.narrow = await rects(frame);
     assert(Math.abs(measured.narrow.stage.height - measured.narrow.stage.width * 9 / 16) < 1,
       `the picture is ${measured.narrow.stage.width}x${measured.narrow.stage.height}`);
