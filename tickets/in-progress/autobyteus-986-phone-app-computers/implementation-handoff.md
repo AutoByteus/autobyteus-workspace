@@ -4,7 +4,7 @@ On the phone, the user sees and takes over a computer that an application's agen
 
 - Worktree: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-986-phone-app-computers`
 - Branch: `codex/autobyteus-986-phone-app-computers`, base `origin/personal` `5de16f128b`
-- Code HEAD: `0f588502d2` (12 commits, 86 files, +3900 / -372). The ticket documents are committed on top of it.
+- Code HEAD: `299c3266da`. 14 commits change files outside `tickets/` (95 files, +4836 / -726): 12 of IR-001, API/E2E's probe cases `d35971a1e2`, and the IR-002 fix `299c3266da`. The ticket documents are committed on top.
 - Ticket folder (all paths below are relative to it): `tickets/in-progress/autobyteus-986-phone-app-computers/`
 
 ## Upstream Artifact Package
@@ -17,7 +17,7 @@ On the phone, the user sees and takes over a computer that an application's agen
 - Supplemental task artifacts: `evidence/prototype/` (approved look; throwaway patch)
 - Design review report: `design-review-report.md`
 - Architecture review revision record: `architecture-review-revision-record.md`
-- Triggering rework report: N/A
+- Triggering rework report: `code-review-report.md` (CRR-002, round 2), on `api-e2e-execution-coverage-report.md` (API-08)
 
 ## Current Implementation Summary
 
@@ -28,22 +28,24 @@ All six steps of the design's Change / Refactor Sequence are built.
 - The phone's application host opens that viewer as a route entry over the kept page.
 - A paired phone may now use the two computer routes of an open application's page. Nothing else about what a phone may reach changes.
 
-- Implementation cycle: `Initial`
+**IR-002 (Local Fix).** CR-003: while the viewer's keyboard field has the focus, a touch on the picture no longer takes it (noVNC's `focusOnClick` is off for that time), so the keyboard stays open and the tap lands where it is seen. A keyboard put away with the field still focused (Android's Back) takes the focus off the field, or the next touch would bring the keyboard back. CR-001 and CR-002 (outdated wording) are corrected.
+
+- Implementation cycle: `Rework`
 - Implementation revision record: `implementation-revision-record.md`
-- Current implementation revision ID: `IR-001`
+- Current implementation revision ID: `IR-002`
 - Related solution revision IDs: `SR-004`
 - Related architecture-review revision IDs: `ARCH-REV-002`
-- Related code-review revision IDs: `N/A`
-- Related API/E2E revision IDs: `N/A`
+- Related code-review revision IDs: `CRR-001`, `CRR-002`
+- Related API/E2E revision IDs: `API-REV-001`
 - Related delivery revision IDs: `N/A`
-- Triggering finding IDs: `N/A`. Open AR-005 (Low) is built as the reviewer asked: `hosted-computer-screen.ts` contains no `window` or `document`, and gets the page's visibility as functions from `computer-screen.ts`.
+- Triggering finding IDs: `CR-003` (High), `CR-001`, `CR-002` (Low). AR-005 (Low) is built as the reviewer asked: `hosted-computer-screen.ts` contains no `window` or `document`, and gets the page's visibility as functions from `computer-screen.ts`.
 
 ## Routing Classification (Mandatory)
 
 - Task size: `Medium`
 - Architecture risk: `High`
 - Design classification section: `design-spec.md`, "Task Size And Architectural Risk"
-- Classification confirmed or changed: `Confirmed`
+- Classification confirmed or changed: `Confirmed` (again for IR-002, which changes the web viewer only)
 - Evidence and rationale: the diff stays in the four packages, the sample application and documents the design named. It widens a phone's reach (node access model) and extends the published page contract and SDK.
 - Selected route: `Code Review`
 - Lightweight implementation self-review completed for the direct route: `Not Applicable`
@@ -58,14 +60,14 @@ All six steps of the design's Change / Refactor Sequence are built.
 | UC-001 | The page on the phone lists and shows its computer | `server/src/api/security/phone-permissions.ts` (two entries); the existing page routes and ownership service | Built |
 | UC-002 | Take over opens the phone's viewer in Control | `sdk/src/hosted-computer-screen.ts` → `application-computer-viewer.ts` → `ApplicationIframeHost` → `ApplicationSurface` → `ApplicationKeptPage` → `MobileApplicationHost` → `useMobileApplicationComputer` → `useMobileNavigation` → `MobileDesktopViewer` | Built |
 | UC-003 | Back returns the picture to the page in View | The route entry ends, the host sends `closed`, the SDK reopens the picture and calls `onModeChanged` | Built |
-| UC-004 | Two fingers zoom or scroll, never click | `useControlTouchGestures.ts`, `usePictureZoom.ts`, `useVncSession.ts` (`cancelTouch`, `scrollAt`) | Built |
-| UC-005 | The keyboard does not cover the field | `useKeyboardHeight.ts` → `usePictureZoom` (the DS-005 table) | Built |
+| UC-004 | Two fingers zoom or scroll, never click | `useControlTouchGestures.ts`, `usePictureZoom.ts`, `useVncSession.ts` (`cancelTouch`, `scrollAt`) | Built. IR-002: also with the keyboard open, which now stays open |
+| UC-005 | The keyboard does not cover the field, and typing goes on while the user touches the picture | `useKeyboardHeight.ts` → `usePictureZoom` (the DS-005 table); IR-002: `MobileDesktopViewer` → `useVncSession.setScreenTakesFocus` from the field's focus and blur; `useKeyboardHeight`'s put-away report → blur | Built (CR-003 fixed) |
 | UC-006 | A tap on the page's picture opens the viewer in View only | The tap layer in the SDK's box (`computer-screen.ts`) | Built |
 | UC-007 | The viewer goes with its page or access | `useMobileApplicationComputer`, the host's step back, the server's existing access gate | Built, with one addition for the removed phone (below) |
 | UC-008 | Hidden viewer comes back in View only | `useDesktopConnection` (first mode used once) | Preserved |
-| UC-009 | A page with the present SDK works on the phone | Only the server routes; such a page sends no `watch` and gets no message | Built; no run with such a page (see Not run) |
+| UC-009 | A page with the present SDK works on the phone | Only the server routes; such a page sends no `watch` and gets no message | Built; API/E2E's `MSP-986-9` runs an SDK 0.7.1 page (IMP-15) |
 | UC-010 | Desktop or older host: inline as before | No answer to `watch`: no tap layer, no hidden-page closing; `setMode` reconnects inline | Built; see the wrapper box under Known Risks |
-| UC-011 | Computers view works as before, plus UC-004 and UC-005 | The same `MobileDesktopViewer`, node target | Built; unit specs only, not rendered |
+| UC-011 | Computers view works as before, plus UC-004 and UC-005 | The same `MobileDesktopViewer`, node target | Built; API/E2E's `MSP-986-10` renders it in Chrome (IMP-15), not in an app |
 | UC-012 | Every other computer stays refused | No change to ownership; new node-access and phone-pass tests | Preserved |
 | UC-013 | The page's picture comes back after the phone was locked | `hosted-computer-screen.ts` (`away` state) | Built |
 
@@ -74,6 +76,8 @@ All six steps of the design's Change / Refactor Sequence are built.
 ## Where The Build Adds To Or Differs From The Design
 
 Please look at these first.
+
+**IR-002, one thing beyond the review's direction.** `useKeyboardHeight` now reports a keyboard put away while the field keeps the focus, and the viewer blurs the field then. With `focusOnClick` off and nothing else, a closed keyboard comes back: on the Android app, after Back, the next tap on the picture opened it again (IMP-16, first block). The page gets no event for that, so it is read from the window: at the same width it grew back by 100 px or more from the least seen, and less than 100 px is still taken. To judge: switching Gboard or an iPad to a floating keyboard grows the window too, so it would close it (not tried). A rotation is not taken for it (unit test and IMP-16).
 
 1. **A removed phone needed wiring.** The design expects the paired shell, and the viewer with it, to go when the phone is removed. The shell shows the pairing screen only at the phone's next read or check, so the viewer stayed, saying "not allowed", against AC-007. Now `MobileDesktopViewer` emits `refused` when its stream ends not-allowed, `MobileApplicationHost` emits `check-session`, and `MobilePairedShell` runs `checkStatus()`. With Phone Access off the check changes nothing and the viewer stays with its message, as AC-007 says. Only the application viewer is wired; Computers keeps today's behaviour.
 2. **The SDK's box clips (`overflow:hidden`).** Without it the box grew to the canvas's 1920×1080 and pushed the application's layout out. That would have hit every AutoByteus host, desktop included.
@@ -86,6 +90,7 @@ Please look at these first.
 ## Key Files Or Areas
 
 - New: `web/composables/mobile/{useControlTouchGestures,useKeyboardHeight,useMobileApplicationComputer}.ts`; `sdk/src/{application-computer-viewer,hosted-computer-screen}.ts`
+- IR-002: `web/composables/useVncSession.ts`, `web/composables/mobile/useKeyboardHeight.ts`, `web/components/mobile/views/MobileDesktopViewer.vue`, `web/types/novnc.d.ts`
 - Renamed: `MobileNodeDesktop*` → `MobileDesktopViewer*` (component, clipboard sheet, spec, locale modules, test IDs)
 - Changed: `web/composables/{usePictureZoom,useVncSession,useDesktopConnection}.ts`, `web/utils/desktopStreamClient.ts`, the application host chain, `contracts/src/application-iframe-contract.ts`, `sdk/src/computer-screen.ts`, `server/src/api/security/phone-permissions.ts`
 - Documents: `node_access_model.md`, server `remote_access.md` and `computers.md`, web `application-bundle-iframe-contract.md`, `applications.md`, `remote_access.md`, `docs/custom-application-development.md`, the SDK and sample READMEs, `GLOSSARY.md`
@@ -101,6 +106,8 @@ Please look at these first.
 - **The host's answer is read when a picture opens,** as designed. A picture opened before it arrives would have no tap layer until the next `setMode`. An application normally learns a computer's id over the network, and the answer (a message inside the phone) should arrive first. Not observed.
 - The two-finger workaround depends on how noVNC's gesture handler reacts to made-up touches. `novnc-gesture-cancel.integration.test.ts` runs against the real handler and MSP-986-4 runs the whole path.
 - A hand-over can briefly hold two streams and meet the node's limit of four (accepted in the design).
+- The CR-003 fix stands on noVNC's `focusOnClick`; `novnc-package-contract.integration.test.ts` pins it.
+- A tap on the dark area around the picture still closes the keyboard, as tapping outside a field does on a phone (IMP-16, `outside`). CR-003's required result is about the picture.
 
 ## Task Design Health Assessment Implementation Check
 
@@ -217,6 +224,26 @@ Written 2026-12-28 from `TEST-CATALOG.md` at `5de16f128b`, before any code chang
 
 - Selected to run: IMP-01 to IMP-12
 
+### IR-002 (Local Fix: CR-003, CR-001, CR-002)
+
+Written before the first source edit of this round. Groups: `computers` (the VNC session and noVNC), `phone` (the viewer, the probe), `user-files` (a test name), `others`. No other group: the change is in `useVncSession`, the viewer, one comment and two documents.
+
+| Test Path Or Case | Group | Decision | Behavior / AC IDs | Reason |
+| --- | --- | --- | --- | --- |
+| `web/composables/__tests__/computers/useVncSession.spec.ts` | computers | Needs Update | AC-002 | The new focus switch holds for the current and every later stream; noVNC's default otherwise |
+| `web/components/mobile/views/__tests__/MobileDesktopViewer.spec.ts` | phone | Needs Update | AC-002, AC-012 | Field focus turns noVNC's focusing off; blur and a field that goes turn it on |
+| `web/tests/integration/computers/novnc-package-contract.integration.test.ts` | computers | Needs Update | AC-002 | The fix depends on noVNC's `focusOnClick`: pin it |
+| `web/components/workspace/tools/__tests__/computers/DesktopTile.spec.ts`, `ComputersPanel.spec.ts` | computers | Still Valid | — | The tiles never use the switch; run |
+| `novnc-gesture-cancel.integration.test.ts`, `useControlTouchGestures.spec.ts`, `useKeyboardHeight.spec.ts`, `usePictureZoomArea.spec.ts` | computers, phone | Still Valid | AC-005 | Gesture and zoom code unchanged; run |
+| `web/composables/__tests__/user-files/usePictureZoom.spec.ts` | user-files | Needs Update | — | CR-002: a test name |
+| `web/tests/e2e/phone/mobile-applications-986-cases.mjs`: new `MSP-986-11` | phone | Add | AC-002, DS-005 | Touch the picture after typing, one finger and two; a keyboard put away takes the focus off the field; noVNC's focusing without it |
+| the other `MSP-986-*` cases | phone | Still Valid | — | Run all |
+| `web/composables/mobile/__tests__/useKeyboardHeight.spec.ts` *(changed later: listed Still Valid above)* | phone | Needs Update | AC-002 | The put-away report |
+| `web/tests/e2e/phone/mobile-shell-probe.mjs` *added later* | phone | Needs Update | — | Its list of cases read `MSP-986-1…8` |
+
+- The plan grew during the round: the Android run showed a closed keyboard coming back, which added `useKeyboardHeight` and its spec.
+- Selected to run: IMP-13 to IMP-17
+
 ## Checks Run
 
 Environment for all: macOS (Darwin 25.6.0), Node v22.23.1, pnpm 10.28.2. Commands are in each evidence file's header.
@@ -235,8 +262,15 @@ Environment for all: macOS (Darwin 25.6.0), Node v22.23.1, pnpm 10.28.2. Command
 | IMP-10 | Catalog, boundary, localization, icons, licensing, hygiene, secrets, module cycles | `a249b63ada` | repository | — | Pass | `evidence/IMP-10-guards.log` | `PASS (no secrets found)`; `new reciprocal folder pairs: 0` |
 | IMP-11 | Phone probe, neighbouring cases MSP-74, 781-1 to 8, 39-1, 789-1 and 2 | `a249b63ada` | the phone shell and applications | preserved behaviour | Pass | `evidence/IMP-11-phone-probe-neighbours.log` | 12 × `Pass` |
 | IMP-12 | The application page in its two-column layout (900 px frame), picture measured; observed, temporary step | `0f588502d2` | SDK box and sample layout | AC-009 | Pass | `evidence/IMP-12-wide-page-picture.log`, `.png` | canvas 506×285 inside room 506×655; `pageWidth` 900 = `window` |
+| IMP-13 | `MSP-986-11` before the fix, and its put-away step before that change | `07f7c2aa6c` plus the case | the built phone bundle | AC-002 | Fail, as expected | `evidence/IMP-13-cr003-red-before-fix.log` | one finger lands at y=1075, not 540; `a keyboard put away takes the focus off the field` |
+| IMP-14 | `MSP-986-11` after the fix | `299c3266da` (source, run before the commit) | viewer, VNC session, keyboard height | AC-002, DS-005 | Pass | `evidence/IMP-14-cr003-green.log` | focus stays in the field at each touch; `atPlace` true |
+| IMP-15 | Phone probe, all `MSP-986-1` to `11` | `299c3266da` (same) | the whole flow on the built phone bundle and node | AC-001 to 005, 007 to 010, 012, 013 | Pass | `evidence/IMP-15-msp986-all-cases.log` | 11 × `Pass`, unexplained browser errors 0 |
+| IMP-16 | The Android app with Gboard on my own emulator, stand-in computer with a scripted screen: tap, long press, two fingers, typing, Back, turning, full screen | `299c3266da` (same; debug APK of the worktree) | the app, the viewer | AC-002, AC-005, DS-005 | Pass | `evidence/IMP-16-android-keyboard.log`, `.png` | `onTheButton` true with `keyboardShown` true; after Back, `keyboardShown` false after the tap |
+| IMP-17 | Web specs that import a changed file (50 files); computers and phone groups; `others` (web folders); web typecheck; guards, secrets, module cycles | `299c3266da` | `web/`, repository | — | Pass | `evidence/IMP-17-web-checks.log` | `521 passed`, `422 passed`, `18 passed`; `production errors: 0`, test-file errors 84 (the baseline); `new reciprocal folder pairs: 0` |
 
 Results older than `0f588502d2` stand: since `a249b63ada` only the MSP-986 case module and a probe comment changed; since `380f4c5fea` a type-only move in contracts, one web template line, one web spec and those probe files; since `d533436050` no server source or server test has changed (documents and the probe fixtures only).
+
+After IR-002: IMP-04, 05, 08 and 10 were reached and are replaced by IMP-17 and IMP-15. These stand: IMP-01 to 03 (no server source or test changed, one server document), 06 and 07 (SDK, contracts, sample, devkit and Electron unchanged), 09's server part (no server file it reads changed), 11 (those applications and shell cases use nothing changed here; `useKeyboardHeight` serves the viewer only, and the desktop tile never turns noVNC's focusing off) and 12 (SDK box and sample layout unchanged).
 
 - Base merged this round: `No`. `origin/personal` moved by two commits since the base, ticket documents of autobyteus-98 only.
 
@@ -248,13 +282,14 @@ Red on the base, none from this ticket:
 
 Not run:
 
-- Anything in the **iPhone app or Android app**, and the `android-app` tests (one comment changed).
+- Anything in the **iPhone app**, with or without the IR-002 fix, by me.
+- The **Android app** beyond IMP-16's keyboard steps (API/E2E's journeys), and the `android-app` tests (one comment changed).
 - A **real computer** or Computer Engine, and a computer created by an agent.
+- Switching to a **floating keyboard** while typing.
 - A connection from **outside the home network** (AC-011).
 - The `application-computers-live` suite (CFA-10, rewritten here): it needs the test engine VM, the extensions repository and a multi-GB desktop image. It type-checks.
-- A page built with the **present (old) SDK** (AC-009 asks for an automated test with one; the design lists none). What holds it today: such a page sends no `watch`, the host only answers, and the routes are tested.
 - The **desktop Studio app** showing an application's computer (IMP-12 is the same page in the phone shell at a wide window, not Studio).
-- The phone's **Computers view** rendered in a browser (node desktop target).
+- The phone's **Computers view** in an app (rendered in Chrome by `MSP-986-10`).
 - The page's and the viewer's look when the **computer itself ends** (the SDK test covers the reason reaching the page).
 
 ## Frontend Rendered-Result Check
@@ -265,13 +300,17 @@ Not run:
 - Rendered surface: the production phone bundle served by a test node, headless Chrome at 390×844 and 844×390 with touch, through `test:e2e:mobile-shell`.
 - Inspected (screenshots read): the picture in the page; the viewer in Control; the keyboard (window shortened to 360 px); View only zoomed, with **Fit**; after ten two-finger gestures; landscape, fitted and zoomed; "This viewer is not allowed on this node"; the pairing screen after removal; the two-column page.
 - Found and corrected: the screen column 0 px wide on a phone; the canvas's full size pushing the layout out; page errors on every cancelled two-finger gesture (the gesture layer read the made-up touches sent to noVNC); a removed phone left on a "not allowed" viewer. The last two are each pinned by a unit test that failed first.
-- Unverified: the apps' web views, a real soft keyboard (stood in for by a shorter window), Android's full screen in the app, the Computers view, desktop Studio.
+- Unverified in IR-001: the apps' web views, a real soft keyboard (stood in for by a shorter window), Android's full screen in the app, the Computers view, desktop Studio.
+- IR-002: Chrome (`MSP-986-11` and the other MSP-986 cases) and the Android app with Gboard on an emulator: taps and two fingers with the keyboard open, Back and Keyboard again, a tap outside the picture, turning, full screen (screenshots read). Found and corrected there: a closed keyboard came back on the next tap. Still unverified: the iPhone, a phone in the hand, desktop Studio.
+- Seen there and not part of this fix: with auto-rotate off, leaving full screen left the emulator sideways, with or without a keyboard (FU-007 in `follow-ups.md`).
 
 ## Downstream Coverage Hints / Suggested Scenarios
 
 In order of what a user meets first:
 
-1. Take over on a real computer in the iPhone and Android apps: pinch, tap a field, keyboard, type, press a button (AC-001, 002, 005). The primary use; no app has run it. Scripts: design spec, "For the whole flow later".
+1. Take over on a real computer in the iPhone and Android apps: pinch, tap a field, keyboard, type, press a button with the keyboard open (AC-001, 002, 005). API-08 failed here; IMP-16 covers the keyboard part on Android against a scripted screen. Scripts: design spec, "For the whole flow later".
+   - iPhone with the fix: the keyboard stays open while the picture is touched and closes with the tick on its bar; a tap then must not bring it back. O-3 is still open; no code was written for it.
+   - `adb emu event send` for two fingers made Gboard switch to its hardware-keyboard toolbar and Android show a stylus sheet on my emulator (IMP-16's header). Keyboard-open two-finger steps need another way of giving the touches.
 2. Tap on the page's picture inside both apps (AC-004), then lock the phone for a minute and come back (AC-013). Everyday use.
 3. The same over the node's Tailscale or HTTPS way (AC-011).
 4. An application with the old SDK on the phone, picture and taps (AC-009): Marketing and Job Search are in this state until rebuilt.
@@ -282,6 +321,5 @@ In order of what a user meets first:
 ## API / E2E / Executable Coverage Investigation And Execution Still Required
 
 - All of "Not run" above that applies to validation.
-- AC-008's "at most two streams during a hand-over" is not measured; one stream is, with the viewer open and closed.
-- AC-010's node-log check read a 9.6 kB log at the test node's WARN level; a more verbose level was not scanned. `useVncSession` logging kind and mode only is unit-tested.
-- Release notes for delivery: after the merge this ticket releases a beta (DEC-007). Publishing the SDK still waits for the user (DEC-008).
+- AC-008 (streams at a hand-over) and AC-010 (the node's log at DEBUG) are measured by API/E2E's `MSP-986-7`, run again in IMP-15.
+- Release notes for delivery: after the merge this ticket releases a beta (DEC-007); the SDK's publishing follows DEC-008 as the requirements doc now records it.

@@ -1,0 +1,47 @@
+Check: IMP-17 (web specs, web type check, static gates, secrets for IR-002)
+Commit: 07f7c2aa6c plus the whole IR-002 change (the fix commit)
+Environment: macOS (Darwin 25.6.0), Node v22.23.1, pnpm 10.28.2; load average 14-36
+Date: 2026-12-28
+---
+
+=== Specs that import a changed file, directly or through components (50 files) ===
+Command: pnpm -C autobyteus-web exec vitest run <the 50 files>
+ Test Files  50 passed (50)
+      Tests  521 passed (521)
+
+=== Computers, phone and picture-zoom groups ===
+Command: pnpm -C autobyteus-web exec vitest run composables/__tests__/computers components/mobile tests/integration/computers composables/__tests__/user-files/usePictureZoom.spec.ts
+ Test Files  35 passed (35)
+      Tests  422 passed (422)
+
+(pnpm exec vitest related --run <the 4 changed source files> exits 1 here before running a test: it cannot load the web folder "graphql" while following imports. The importers were followed by a script instead.)
+
+=== pnpm -C autobyteus-web typecheck ===
+[typecheck] Nuxt app (tsconfig.json): 58 errors, exit 2, 55.5s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 2.3s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 0.7s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 29.6s
+[typecheck] production errors: 0; test-file errors: 84 in 34 files (baseline 84 in 34 files)
+[typecheck] PASS
+
+=== Static gates ===
+catalog: check:test-catalog: 3757 test files in 66 groups, 720 folder lines; OK
+web-boundary: [guard:web-boundary] Passed.
+loc-boundary: [guard:localization-boundary] Passed.
+loc-literals: (Use `node --trace-warnings ...` to show where the warning was created)
+icons: [icons] the bundle is current.
+licensing: Tracked files scanned: 10149
+hygiene: Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/
+secrets: secret gate: PASS (no secrets found)
+
+=== pnpm check:module-cycles --ticket (committed trees) ===
+Commit: 299c3266da
+new reciprocal folder pairs: 0
+    new edge inside the group: components/mobile/applications -> components/mobile/views  T/V/D 0/1/0  autobyteus-web/components/mobile/applications/MobileApplicationHost.vue:111 -> autobyteus-web/components/mobile/views/MobileDesktopViewer.vue (V)
+result: no new reciprocal folder pair (exit 0)
+
+=== The web folders of the catch-all group "others" ===
+Commit: 299c3266da
+Command: pnpm -C autobyteus-web exec vitest run tests/integration/others scripts/__tests__/others
+ Test Files  6 passed (6)
+      Tests  18 passed (18)
