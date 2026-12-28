@@ -304,3 +304,4 @@
 - The designer showed four ways: only sentences, quotation marks, thin lines, a line at the left. Chosen: only sentences, because the others look like a menu or are restless. Asked for: the questions above them darker (the user on 2026-12-24: grey text cannot be read).
 - Checked: design `74c2b236`, the page itself seen and clicked, team and Chinese pictures seen. The sentences read as what people say; a click writes exactly the sentence and sends nothing. No finding. The final approval is open.
 - For the architecture: the builder's skill has to take a question from this list ("Do the members work well together?") as an order to answer it and to improve; only "How good is it? Only test it, change nothing." changes nothing.
+- The reference starts with the five example conversations (`7073018e`); before, a fresh browser had none and the user could not open Documentation Writer. Checked in the browser.
