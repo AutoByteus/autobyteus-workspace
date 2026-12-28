@@ -1,0 +1,37 @@
+Architecture review ARCH-REV-001, 2026-12-28. Run on a copy of the designer's prototype (computer-viewer.ts.txt and
+sdk-additions.patch, unchanged unless said), with its stand-in computer, in headless Chromium and headless WebKit.
+
+1. Escape after giving back while maximized (AR-001). Both orders, both engines, the same result:
+   Maximize -> Take over -> Give back -> Escape      and      Take over -> Maximize -> Give back -> Escape
+     in control:   focus CANVAS
+     gave back:    "View only", focus BODY, tooltip "Restore (Esc)"
+     Escape:       still maximized: 1, the application got Escape: 1
+   Cause: noVNC removes its canvas when it disconnects (core/rfb.js:634), so the focus falls to the page's body, outside
+   the viewer. The viewer takes the focus only on Maximize.
+   With one added line (when the mode is reported as view while maximized, focus the frame without scrolling):
+     gave back:    focus DIV.acv-frame;  Escape: still maximized 0, the application got Escape 0. Both engines, both orders.
+
+2. giveBack() while the host's viewer is open in view (AR-002), stand-in host, both engines:
+     Maximize on the phone -> host viewer open in view, the page says "View only", streams of the page 0
+     giveBack()            -> the host viewer is asked to close; the page's own stream is back (1)
+
+3. Try again after an end in control, with the viewer's copy of the mode written only by onModeChanged, as the design's
+   invariant says (AR-003; the prototype resets it itself), Chromium:
+     ended in control:     "This computer can't be shown"
+     after Try again:      the page says "You have control", the stream is view
+     press "Give back":    the page still says "You have control", the stream is view (setMode("view") changes nothing)
+
+4. The colour around the picture (AR-004): noVNC writes rgb(40, 40, 40) on its own element; the prototype overrides it with
+   `.acv-screen > div, .acv-screen > div > div { background: transparent !important }`.
+
+5. Module cycles: the planned files and imports as stubs, committed in a throwaway clone,
+   node scripts/module-cycles/check.mjs --base cd65def067 -> new reciprocal folder pairs: 0, exit 0.
+
+Round 2, ARCH-REV-002, 2026-12-28, on a copy of the designer's revised prototype (the same file as computer-viewer.ts.txt),
+headless Chromium and headless WebKit, the same result in both. The designer's 14 new checks were run again: all ok.
+The reviewer's own cases (items 1 to 4 above are round 1, before the revision):
+  Maximize and Take over in either order, given back by the button or by giveBack(), then Escape, in one order after a
+  press on the picture:                        still maximized 0, the application got Escape 0 (4 cases)
+  An end in control, then Try again:           the page says "View only", the stream is view
+  The colour around the picture:               noVNC's own dark colour is gone (transparent)
+  giveBack() while the host's viewer is open in view: the page opens no stream, so the host's viewer stays open

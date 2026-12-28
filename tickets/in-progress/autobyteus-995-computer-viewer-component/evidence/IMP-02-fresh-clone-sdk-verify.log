@@ -1,0 +1,70 @@
+Check: IMP-02
+Command: git clone --no-local <worktree> <new dir>; checkout; then the verify job of .github/workflows/release-application-sdk.yml, step by step, with an empty npm user config
+Commit: ee8048cb1a16151f86fe37de3d38fd9d5fc57ca4
+Environment: macOS 26.7.5 (arm64), Node 22.23.1, pnpm 10.28.2
+Date: 2026-12-28
+Note: Excerpt. The full log is not committed (about 2,500 lines of build output).
+
+=== STEP: clone ee8048cb1a
+node v22.23.1, pnpm 10.28.2, npm 10.9.8
+=== STEP: licensing and hygiene from the clone root
+Repository artifact hygiene check passed.
+Licensing is consistent.
+=== STEP: publish step test, runner npm
+Ran 11 tests in 7.463s
+OK
+=== STEP: publish step test, the publish job's npm
+Ran 11 tests in 7.978s
+OK
+=== STEP: pnpm install --frozen-lockfile
+=== STEP: build the four packages
+> @autobyteus/application-sdk-contracts@0.8.0 build <clone>/autobyteus-application-sdk-contracts
+> @autobyteus/application-frontend-sdk@0.8.0 build <clone>/autobyteus-application-frontend-sdk
+> @autobyteus/application-backend-sdk@0.8.0 build <clone>/autobyteus-application-backend-sdk
+> @autobyteus/application-devkit@0.8.0 build <clone>/autobyteus-application-devkit
+=== STEP: test the four packages
+> @autobyteus/application-sdk-contracts@0.8.0 test <clone>/autobyteus-application-sdk-contracts
+> @autobyteus/application-sdk-contracts@0.8.0 build <clone>/autobyteus-application-sdk-contracts
+# tests 27
+# pass 27
+# fail 0
+> @autobyteus/application-frontend-sdk@0.8.0 test <clone>/autobyteus-application-frontend-sdk
+# tests 107
+# pass 107
+# fail 0
+> @autobyteus/application-backend-sdk@0.8.0 test <clone>/autobyteus-application-backend-sdk
+ Test Files  3 passed (3)
+      Tests  14 passed (14)
+> @autobyteus/application-devkit@0.8.0 test <clone>/autobyteus-application-devkit
+# tests 127
+# pass 127
+# fail 0
+# tests 13
+# pass 13
+# fail 0
+=== STEP: application-sdk:verify
+=== STEP: application-sdk:verify-packed --keep
+=== STEP: npm publish --dry-run per tarball
+npm notice name: @autobyteus/application-backend-sdk
+npm notice version: 0.8.0
+npm notice total files: 19
++ @autobyteus/application-backend-sdk@0.8.0
+npm notice name: @autobyteus/application-devkit
+npm notice version: 0.8.0
+npm notice total files: 223
++ @autobyteus/application-devkit@0.8.0
+npm notice name: @autobyteus/application-frontend-sdk
+npm notice version: 0.8.0
+npm notice total files: 179
++ @autobyteus/application-frontend-sdk@0.8.0
+npm notice name: @autobyteus/application-sdk-contracts
+npm notice version: 0.8.0
+npm notice total files: 79
++ @autobyteus/application-sdk-contracts@0.8.0
+=== STEP: the viewer entry in the packed frontend SDK
+package/dist/computer-viewer/computer-viewer-styles.js
+package/dist/computer-viewer/computer-viewer.js
+package/dist/computer-viewer/index.js
+package/dist/open-computer-screen.js
+package/dist/page-style.js
+=== STEP: DONE

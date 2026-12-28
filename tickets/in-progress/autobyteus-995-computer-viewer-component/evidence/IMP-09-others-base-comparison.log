@@ -1,0 +1,91 @@
+Check: IMP-09
+Command: the catalog group `others`, one layer at a time; then the three failing checks on the base commit in a fresh clone
+Commit: ee8048cb1a16151f86fe37de3d38fd9d5fc57ca4
+Environment: macOS 26.7.5 (arm64), Node 22.23.1, pnpm 10.28.2
+Date: 2026-12-28
+Note: The first two base attempts at conversation-order did not start (no .nuxt, no built autobyteus-ts in the fresh clone); the last one is the comparison: 8 failed, 77 passed, as on the branch.
+
+--- ticket branch ee8048cb1a16151f86fe37de3d38fd9d5fc57ca4
+=== scripts-node
+# tests 116
+# pass 116
+# fail 0
+exit 0
+=== harness:conversation-order
+ FAIL  ../test-support/conversation-order/history-frames-writers.integration.test.ts > Step 1 writer gate: each runtime's stored history folds to its live rows > Grok/ACP (its session over the recorded prompt traffic): tools, replies
+ FAIL  ../test-support/conversation-order/history-frames-writers.integration.test.ts > Step 1 writer gate: each runtime's stored history folds to its live rows > Grok/ACP (its session over the recorded mcp2 traffic): tools, replies
+ FAIL  ../test-support/conversation-order/history-frames-writers.integration.test.ts > Step 1 writer gate: each runtime's stored history folds to its live rows > Antigravity (its stream converter over the recorded CLI capture multi_turn)
+ FAIL  ../test-support/conversation-order/history-frames-writers.integration.test.ts > Step 1 writer gate: each runtime's stored history folds to its live rows > Antigravity (its stream converter over the recorded CLI capture run_command_allowed)
+ FAIL  ../test-support/conversation-order/history-frames-writers.integration.test.ts > Step 1 writer gate: each runtime's stored history folds to its live rows > Antigravity (its stream converter over the recorded CLI capture run_command_nonzero)
+ FAIL  ../test-support/conversation-order/history-frames-writers.integration.test.ts > Step 1 writer gate: each runtime's stored history folds to its live rows > Antigravity (its stream converter over the recorded CLI capture run_command_denied)
+ FAIL  ../test-support/conversation-order/history-frames-writers.integration.test.ts > Step 1 writer gate: each runtime's stored history folds to its live rows > Antigravity (its stream converter over the recorded CLI capture file_write_allowed)
+ FAIL  ../test-support/conversation-order/history-frames-writers.integration.test.ts > Step 1 writer gate: each runtime's stored history folds to its live rows > Antigravity (its stream converter over the recorded CLI capture view_file)
+ Test Files  1 failed | 2 passed (3)
+      Tests  8 failed | 77 passed (85)
+exit 1
+=== harness:native-input-history
+ FAIL  ../test-support/native-input-history/native-accepted-input-history.integration.test.ts [ ../test-support/native-input-history/native-accepted-input-history.integration.test.ts ]
+Error: Failed to resolve import "~/services/agentCollaboration/agentRunCollaborationChildHydration" from "../test-support/native-input-history/native-accepted-input-history.integration.test.ts". Does the file exist?
+ Test Files  1 failed (1)
+      Tests  no tests
+exit 1
+=== package:autobyteus-ts
+ Test Files  2 passed (2)
+      Tests  4 passed (4)
+exit 0
+=== server-unit
+ FAIL  tests/unit/e2e-helpers/team-stream-clients-wait-for-connected.test.ts > Team and Org stream test clients wait for CONNECTED before sending > every E2E and integration test source waits
++   "tests/e2e/runtime/runtime-accounts/runtime-account-switch-by-agent-members.e2e.test.ts: opens a Team or Org stream and sends a command without waiting for CONNECTED",
+ Test Files  1 failed | 36 passed (37)
+      Tests  1 failed | 184 passed (185)
+exit 1
+=== server-integration
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+exit 0
+=== web-nuxt
+ Test Files  6 passed (6)
+      Tests  18 passed (18)
+exit 0
+others status 1
+
+--- base cd65def0671382f395c59eea48039f82c1f9db2b
+=== server-unit: team-stream clients
+ FAIL  tests/unit/e2e-helpers/team-stream-clients-wait-for-connected.test.ts > Team and Org stream test clients wait for CONNECTED before sending > every E2E and integration test source waits
++   "tests/e2e/runtime/runtime-accounts/runtime-account-switch-by-agent-members.e2e.test.ts: opens a Team or Org stream and sends a command without waiting for CONNECTED",
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 passed (4)
+exit 1
+=== harness:conversation-order
+ FAIL  ../test-support/conversation-order/compaction-card.integration.test.ts [ ../test-support/conversation-order/compaction-card.integration.test.ts ]
+ FAIL  ../test-support/conversation-order/conversation-order.integration.test.ts [ ../test-support/conversation-order/conversation-order.integration.test.ts ]
+ FAIL  ../test-support/conversation-order/history-frames-writers.integration.test.ts [ ../test-support/conversation-order/history-frames-writers.integration.test.ts ]
+ Test Files  3 failed (3)
+      Tests  no tests
+exit 1
+=== harness:native-input-history
+ FAIL  ../test-support/native-input-history/native-accepted-input-history.integration.test.ts [ ../test-support/native-input-history/native-accepted-input-history.integration.test.ts ]
+ Test Files  1 failed (1)
+      Tests  no tests
+exit 1
+=== harness:conversation-order (base, after nuxt prepare)
+ FAIL  ../test-support/conversation-order/compaction-card.integration.test.ts [ ../test-support/conversation-order/compaction-card.integration.test.ts ]
+ FAIL  ../test-support/conversation-order/conversation-order.integration.test.ts [ ../test-support/conversation-order/conversation-order.integration.test.ts ]
+Error: Failed to resolve import "../../autobyteus-ts/dist/agent/message/agent-input-user-message.js" from "../test-support/conversation-order/syntheticRunHistory.ts". Does the file exist?
+ FAIL  ../test-support/conversation-order/history-frames-writers.integration.test.ts [ ../test-support/conversation-order/history-frames-writers.integration.test.ts ]
+Error: Failed to resolve import "../../autobyteus-ts/dist/agent/message/agent-input-user-message.js" from "../test-support/conversation-order/history-frames-writers.integration.test.ts". Does the file exist?
+ Test Files  3 failed (3)
+      Tests  no tests
+exit 1
+=== harness:conversation-order (base, after building autobyteus-ts)
+ FAIL  ../test-support/conversation-order/history-frames-writers.integration.test.ts > Step 1 writer gate: each runtime's stored history folds to its live rows > Grok/ACP (its session over the recorded prompt traffic): tools, replies
+ FAIL  ../test-support/conversation-order/history-frames-writers.integration.test.ts > Step 1 writer gate: each runtime's stored history folds to its live rows > Grok/ACP (its session over the recorded mcp2 traffic): tools, replies
+ FAIL  ../test-support/conversation-order/history-frames-writers.integration.test.ts > Step 1 writer gate: each runtime's stored history folds to its live rows > Antigravity (its stream converter over the recorded CLI capture multi_turn)
+ FAIL  ../test-support/conversation-order/history-frames-writers.integration.test.ts > Step 1 writer gate: each runtime's stored history folds to its live rows > Antigravity (its stream converter over the recorded CLI capture run_command_allowed)
+ FAIL  ../test-support/conversation-order/history-frames-writers.integration.test.ts > Step 1 writer gate: each runtime's stored history folds to its live rows > Antigravity (its stream converter over the recorded CLI capture run_command_nonzero)
+ FAIL  ../test-support/conversation-order/history-frames-writers.integration.test.ts > Step 1 writer gate: each runtime's stored history folds to its live rows > Antigravity (its stream converter over the recorded CLI capture run_command_denied)
+ FAIL  ../test-support/conversation-order/history-frames-writers.integration.test.ts > Step 1 writer gate: each runtime's stored history folds to its live rows > Antigravity (its stream converter over the recorded CLI capture file_write_allowed)
+ FAIL  ../test-support/conversation-order/history-frames-writers.integration.test.ts > Step 1 writer gate: each runtime's stored history folds to its live rows > Antigravity (its stream converter over the recorded CLI capture view_file)
+ Test Files  1 failed | 2 passed (3)
+      Tests  8 failed | 77 passed (85)
+exit 1

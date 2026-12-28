@@ -1,0 +1,75 @@
+import type { ComputerScreen, ComputerScreenEndReason } from "../computer-screen-session.js";
+const STYLE = `
+.acv { display:flex; flex-direction:column; min-width:0; min-height:0; max-height:100%; }
+.acv-frame { min-height:0; padding:0; display:flex; flex-direction:column; min-width:0; box-sizing:border-box; border:1px solid var(--computer-viewer-border,#e2e8f0); border-radius:var(--computer-viewer-radius,10px); overflow:hidden; background:var(--computer-viewer-surface,#fff); color:var(--computer-viewer-text,#0f172a); font:inherit; font-size:14px; outline:none; }
+.acv[data-mode=control] .acv-frame { border-color:var(--computer-viewer-accent,#2563eb); box-shadow:0 0 0 1px var(--computer-viewer-accent,#2563eb); }
+.acv-bar { flex:none; display:flex; align-items:center; gap:8px; height:44px; padding:0 6px 0 14px; }
+.acv-state { flex:1; min-width:0; display:flex; align-items:center; gap:8px; color:var(--computer-viewer-muted,#64748b); font-size:13px; white-space:nowrap; }
+.acv[data-mode=control] .acv-state { color:var(--computer-viewer-text,#0f172a); font-weight:600; }
+.acv-btn { height:32px; padding:0 14px; border:0; border-radius:8px; background:color-mix(in srgb, var(--computer-viewer-accent,#2563eb) 10%, transparent); color:var(--computer-viewer-accent,#2563eb); font:inherit; font-size:14px; font-weight:600; cursor:pointer; white-space:nowrap; }
+.acv-btn:hover { filter:brightness(.97); }
+.acv-icon { display:grid; place-items:center; width:32px; height:32px; padding:0; border:0; border-radius:8px; background:transparent; color:var(--computer-viewer-muted,#64748b); cursor:pointer; }
+.acv-icon:hover { background:var(--computer-viewer-subtle,#f1f5f9); }
+.acv button:focus-visible { outline:2px solid var(--computer-viewer-accent,#2563eb); outline-offset:1px; }
+.acv [hidden] { display:none !important; }
+.acv-stage { position:relative; flex:0 1 auto; min-height:0; width:100%; aspect-ratio:16/9; background:var(--computer-viewer-subtle,#f1f5f9); overflow:hidden; }
+@media (pointer:coarse) { .acv-bar { height:52px; } .acv-btn { height:40px; } .acv-icon { width:40px; height:40px; } }
+.acv-screen { position:absolute; inset:0; }
+.acv-says { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; padding:16px; text-align:center; color:var(--computer-viewer-text,#0f172a); background:var(--computer-viewer-subtle,#f1f5f9); font-size:15px; }
+.acv-frame:popover-open { position:fixed; inset:0; width:100%; height:100%; margin:0; border-radius:0; }
+.acv-frame:popover-open .acv-stage { flex:1; aspect-ratio:auto; min-height:0; }
+`;
+const OUT = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg>`;
+const IN = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10h-6V4M14 10l7-7M4 14h6v6M10 14l-7 7"/></svg>`;
+const ENDS: Record<ComputerScreenEndReason, { text: string; again: boolean }> = {
+  removed: { text: "This computer was removed", again: false },
+  "not-available": { text: "This computer can't be shown", again: true },
+  "too-many-screens": { text: "Too many screens are open. Close one first.", again: true },
+  "connection-failed": { text: "This computer can't be shown", again: true },
+};
+export const mountComputerViewer = ({ client, element, computerId }: { client: any; element: HTMLElement; computerId: string }) => {
+  const doc = element.ownerDocument;
+  if (!doc.getElementById("acv-style")) { const st = doc.createElement("style"); st.id = "acv-style"; st.textContent = STYLE; doc.head.append(st); }
+  const root = doc.createElement("section"); root.className = "acv"; root.setAttribute("aria-label", "The agent's computer");
+  root.innerHTML = `<div class="acv-frame" tabindex="-1"><div class="acv-bar"><span class="acv-state" role="status"></span><button type="button" class="acv-btn" data-take></button><button type="button" class="acv-icon" data-large></button></div><div class="acv-stage"><div class="acv-screen"></div><div class="acv-says"><span role="status"></span><button type="button" class="acv-btn" data-again>Try again</button></div></div></div>`;
+  const $ = <T extends HTMLElement>(q: string) => root.querySelector<T>(q)!;
+  const state = $(".acv-state"), take = $<HTMLButtonElement>("[data-take]"), large = $<HTMLButtonElement>("[data-large]"), says = $(".acv-says"), again = $("[data-again]");
+  let screen: ComputerScreen | null = null, mode: "view" | "control" = "view", connected = false, end: ComputerScreenEndReason | null = null, isLarge = false, gone = false, slow = false, timer: any = 0;
+  const frame = $(".acv-frame");
+  /** Maximized and in view, the viewer has the keyboard, so that Escape restores it. */
+  const holdFocus = () => { if (isLarge && mode === "view") frame.focus({ preventScroll: true }); };
+  const setLarge = (on: boolean) => {
+    if (on === isLarge) return; isLarge = on;
+    if (on) { root.style.height = `${root.offsetHeight}px`; frame.popover = "manual"; frame.showPopover(); }
+    else { frame.hidePopover(); frame.removeAttribute("popover"); root.style.height = ""; }
+    draw(); holdFocus();
+  };
+  const draw = () => {
+    root.dataset.mode = mode; take.disabled = !screen;
+    state.textContent = end ? "" : mode === "control" ? "You have control" : "View only";
+    $(".acv-bar").hidden = end !== null;
+    take.textContent = mode === "control" ? "Give back" : "Take over";
+    large.innerHTML = isLarge ? IN : OUT; large.title = isLarge ? (mode === "control" ? "Restore" : "Restore (Esc)") : "Maximize"; large.setAttribute("aria-label", isLarge ? "Restore" : "Maximize");
+    says.hidden = !end && (connected || !slow); says.querySelector("span")!.textContent = end ? ENDS[end].text : "Connecting…"; again.hidden = !end || !ENDS[end].again;
+  };
+  /** "Connecting…" only when it takes long enough to be read. */
+  const waitFor = (c: boolean) => { connected = c; slow = false; clearTimeout(timer); if (!c) timer = setTimeout(() => { slow = true; draw(); }, 600); };
+  const open = async () => {
+    end = null; mode = "view"; waitFor(false); draw();
+    try {
+      const { showComputerScreen } = await import("../computer-screen.js");
+      if (gone) return;
+      const next = showComputerScreen(client, $(".acv-screen"), computerId, { mode: "view", background: "transparent" }); screen = next; draw();
+      next.onConnected?.((c) => { waitFor(c); draw(); if (c && mode === "control") next.focus?.(); });
+      next.onModeChanged((m) => { mode = m; draw(); holdFocus(); });
+      next.onEnded((r) => { screen = null; end = r; mode = "view"; setLarge(false); draw(); });
+    } catch { end = "connection-failed"; draw(); }
+  };
+  take.onclick = () => { screen?.setMode(mode === "view" ? "control" : "view"); };
+  large.onclick = () => { if (!isLarge && screen?.enlarge?.()) return; setLarge(!isLarge); };
+  again.onclick = () => void open();
+  root.addEventListener("keydown", (e) => { if (e.key !== "Escape" || (mode !== "control" && !isLarge)) return; e.stopPropagation(); e.preventDefault(); if (mode !== "control") setLarge(false); });
+  root.addEventListener("mousedown", (e) => { if (mode === "control" && (e.target as Element).tagName !== "CANVAS") e.preventDefault(); });
+  element.append(root); void open();
+  return { giveBack: () => { if (mode === "control") screen?.setMode("view"); }, dispose: () => { gone = true; clearTimeout(timer); screen?.close(); root.remove(); } };
+};
