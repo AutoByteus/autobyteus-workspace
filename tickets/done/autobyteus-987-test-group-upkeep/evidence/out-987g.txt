@@ -1,0 +1,97 @@
+runtime-management 86 {'installs/updates': 10, 'other': 31, 'accounts/sign-in': 20, 'codex/claude client': 21, 'acp plumbing': 4}
+collaboration 157 {'other': 44, 'messages': 27, 'delegation/tree': 52, 'collaborators/launch': 24, 'definition writes/admission': 10}
+projects 108 {'delegation inside projects': 14, 'projects/tasks': 94}
+run-history 152 {'server projection/reads': 83, 'web run list/tree': 69}
+agent-runs 129 {'lifecycle rest': 91, 'turn failure/usage limit': 21, 'open/continue on web': 17}
+extensions 51 {'all': 51}
+   - Proves: Extensions, what an extension gives agents (its tools on both tool routes and its skills, for the agents that have it ticked), integrations, GitHub connection, the voice input extension.
+   [('autobyteus-server-ts/tests/unit/extensions', 13), ('autobyteus-server-ts/tests/unit/integrations/github', 5), ('autobyteus-web/tests/e2e/extensions', 5), ('autobyteus-server-ts/tests/e2e/extensions', 4), ('autobyteus-server-ts/tests/e2e/integrations', 4), ('autobyteus-web/components/settings/extensions/__tests__', 4), ('autobyteus-web/stores/__tests__/extensions', 3), ('autobyteus-server-ts/tests/unit/api/rest/extensions', 2), ('autobyteus-web/services/extensions/__tests__', 2), ('autobyteus-web/tests/integration/extensions', 2), ('autobyteus-server-ts/tests/integration/extensions', 1), ('autobyteus-server-ts/tests/real-release', 1), ('autobyteus-web/components/github/__tests__', 1), ('autobyteus-web/components/integrations/__tests__', 1)]
+app-pages 83 {'all': 83}
+   - Proves: Application pages, the Applications page, full mode, links, running applications, the desktop application window, and how the application SDK's ready-made chat looks and dictates in a page.
+   [('autobyteus-server-ts/tests/e2e/applications/app-pages', 17), ('autobyteus-web/components/applications/__tests__', 17), ('autobyteus-web/utils/application/__tests__', 10), ('autobyteus-server-ts/tests/unit/api/rest/app-pages', 7), ('autobyteus-web/tests/e2e/app-pages', 6), ('autobyteus-web/components/applications/fullMode/__tests__', 5), ('autobyteus-web/components/applications/setup/__tests__', 5), ('autobyteus-web/stores/__tests__/app-pages', 4), ('autobyteus-server-ts/tests/unit/api/websocket/app-pages', 2), ('autobyteus-web/composables/applications/__tests__', 2), ('autobyteus-server-ts/tests/e2e/runtime/app-pages', 1), ('autobyteus-server-ts/tests/unit/api/graphql/app-pages', 1), ('autobyteus-server-ts/tests/unit/api/graphql/types/app-pages', 1), ('autobyteus-server-ts/tests/unit/api/security', 1)]
+erver-ts/tests/e2e/runtime/runtime-management/agent-runtime-node-installs-container.e2e.test.ts
+autobyteus-server-ts/tests/e2e/runtime/runtime-management/agent-runtimes-graphql.e2e.test.ts
+byteus-server-ts/tests/e2e/runtime/runtime-management/agent-runtimes-running-agents.e2e.test.ts
+-server-ts/tests/e2e/runtime/runtime-management/agent-runtimes-sign-in-before-check.e2e.test.ts
+utobyteus-server-ts/tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts
+eus-server-ts/tests/e2e/runtime/runtime-management/available-agent-runtimes-graphql.e2e.test.ts
+server-ts/tests/e2e/runtime/runtime-management/available-agent-runtimes-live-agents.e2e.test.ts
+erver-ts/tests/e2e/runtime/runtime-management/claude-sign-in-with-inherited-api-key.e2e.test.ts
+byteus-server-ts/tests/e2e/runtime/runtime-management/runtime-account-first-sign-in.e2e.test.ts
+byteus-server-ts/tests/e2e/runtime/runtime-management/runtime-account-switch-agents.e2e.test.ts
+ver-ts/tests/e2e/runtime/runtime-management/runtime-account-switch-by-agent-members.e2e.test.ts
+rver-ts/tests/e2e/runtime/runtime-management/runtime-account-switch-by-agent-timing.e2e.test.ts
+teus-server-ts/tests/e2e/runtime/runtime-management/runtime-account-switch-by-agent.e2e.test.ts
+server-ts/tests/e2e/runtime/runtime-management/runtime-account-switch-every-runtime.e2e.test.ts
+eus-server-ts/tests/e2e/runtime/runtime-management/runtime-account-switch-org-units.e2e.test.ts
+ts/tests/e2e/runtime/runtime-management/runtime-account-switch-restart-built-server.e2e.test.ts
+autobyteus-server-ts/tests/e2e/runtime/runtime-management/runtime-accounts-graphql.e2e.test.ts
+utobyteus-server-ts/tests/e2e/runtime/runtime-management/runtime-capability-graphql.e2e.test.ts
+ver-ts/tests/integration/runtime-management/claude/client/claude-sdk-client.integration.test.ts
+integration/runtime-management/codex/client/codex-app-server-client-manager.integration.test.ts
+s/tests/integration/runtime-management/codex/client/codex-app-server-client.integration.test.ts
+tegration/runtime-management/codex/client/codex-native-multi-agent-disabled.integration.test.ts
+autobyteus-server-ts/tests/unit/api/graphql/runtime-management/agent-runtimes-resolver.test.ts
+obyteus-server-ts/tests/unit/available-agent-runtimes/available-agent-runtimes-accounts.test.ts
+teus-server-ts/tests/unit/available-agent-runtimes/available-agent-runtimes-concurrency.test.ts
+eus-server-ts/tests/unit/available-agent-runtimes/available-agent-runtimes-dependencies.test.ts
+tobyteus-server-ts/tests/unit/available-agent-runtimes/available-agent-runtimes-service.test.ts
+autobyteus-server-ts/tests/unit/available-agent-runtimes/usage-limit-model-matching.test.ts
+autobyteus-server-ts/tests/unit/launch-preferences/launch-usability-check.test.ts
+autobyteus-server-ts/tests/unit/runtime-management/acp/acp-agent-capabilities.test.ts
+autobyteus-server-ts/tests/unit/runtime-management/acp/acp-client-connection.test.ts
+autobyteus-server-ts/tests/unit/runtime-management/acp/acp-discovery-handshake.test.ts
+autobyteus-server-ts/tests/unit/runtime-management/acp/acp-layer-neutrality.test.ts
+ver-ts/tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts
+erver-ts/tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-policy.test.ts
+yteus-server-ts/tests/unit/runtime-management/agent-runtime-installs/grok-node-channels.test.ts
+teus-server-ts/tests/unit/runtime-management/agent-runtime-installs/home-script-install.test.ts
+teus-server-ts/tests/unit/runtime-management/agent-runtime-installs/node-installs-files.test.ts
+rver-ts/tests/unit/runtime-management/agent-runtimes/agent-runtime-status-node-installs.test.ts
+eus-server-ts/tests/unit/runtime-management/agent-runtimes/agent-runtime-status-service.test.ts
+obyteus-server-ts/tests/unit/runtime-management/agent-runtimes/agent-runtime-strategies.test.ts
+-server-ts/tests/unit/runtime-management/agent-runtimes/agent-runtime-update-automation.test.ts
+autobyteus-server-ts/tests/unit/runtime-management/agent-runtimes/runtime-accounts.test.ts
+byteus-server-ts/tests/unit/runtime-management/agent-runtimes/runtime-process-operation.test.ts
+obyteus-server-ts/tests/unit/runtime-management/agent-runtimes/runtime-sign-in-terminal.test.ts
+autobyteus-server-ts/tests/unit/runtime-management/agent-runtimes/runtime-version.test.ts
+eus-server-ts/tests/unit/runtime-management/agent-runtimes/sign-in-browser-availability.test.ts
+server-ts/tests/unit/runtime-management/agent-runtimes/usage-limits/usage-limit-parsers.test.ts
+autobyteus-server-ts/tests/unit/runtime-management/agent-runtimes/user-installs.test.ts
+autobyteus-server-ts/tests/unit/runtime-management/antigravity-cli-capability.test.ts
+autobyteus-server-ts/tests/unit/runtime-management/claude/claude-prompt-cache-setting.test.ts
+tobyteus-server-ts/tests/unit/runtime-management/claude/claude-shell-time-limit-setting.test.ts
+autobyteus-server-ts/tests/unit/runtime-management/claude/client/claude-sdk-client.test.ts
+tobyteus-server-ts/tests/unit/runtime-management/claude/client/claude-sdk-control-query.test.ts
+yteus-server-ts/tests/unit/runtime-management/claude/client/claude-sdk-model-normalizer.test.ts
+-ts/tests/unit/runtime-management/claude/client/claude-sdk-model-selection-presentation.test.ts
+tobyteus-server-ts/tests/unit/runtime-management/claude/client/claude-sdk-process-owner.test.ts
+yteus-server-ts/tests/unit/runtime-management/claude/client/claude-sdk-real-child-retry.test.ts
+byteus-server-ts/tests/unit/runtime-management/claude/client/claude-sdk-session-opening.test.ts
+byteus-server-ts/tests/unit/runtime-management/claude/client/claude-sdk-setting-sources.test.ts
+teus-server-ts/tests/unit/runtime-management/claude/client/claude-sdk-spawn-environment.test.ts
+teus-server-ts/tests/unit/runtime-management/claude/client/claude-sdk-streaming-session.test.ts
+autobyteus-server-ts/tests/unit/runtime-management/claude/live-claude-provider.test.ts
+us-server-ts/tests/unit/runtime-management/codex/client/codex-app-server-client-manager.test.ts
+autobyteus-server-ts/tests/unit/runtime-management/codex/client/codex-app-server-client.test.ts
+eus-server-ts/tests/unit/runtime-management/codex/client/codex-app-server-launch-config.test.ts
+autobyteus-server-ts/tests/unit/runtime-management/codex/codex-sandbox-mode-setting.test.ts
+yteus-server-ts/tests/unit/runtime-management/deepseek-harness/deepseek-harness-runtime.test.ts
+autobyteus-server-ts/tests/unit/runtime-management/grok/grok-build-capability.test.ts
+autobyteus-server-ts/tests/unit/runtime-management/grok/grok-build-launch-profile.test.ts
+autobyteus-server-ts/tests/unit/runtime-management/grok/grok-usage-limits-acp.test.ts
+autobyteus-server-ts/tests/unit/runtime-management/model-context-capacity.test.ts
+autobyteus-server-ts/tests/unit/runtime-management/probe-time-bound.test.ts
+autobyteus-server-ts/tests/unit/runtime-management/read-deadline.test.ts
+eus-server-ts/tests/unit/runtime-management/runtime-availability-antigravity-signed-out.test.ts
+autobyteus-server-ts/tests/unit/runtime-management/runtime-availability-service.test.ts
+autobyteus-web/components/settings/__tests__/runtime-management/ClaudeRuntimeCard.spec.ts
+autobyteus-web/components/settings/__tests__/runtime-management/CodexFullAccessCard.spec.ts
+autobyteus-web/components/settings/agent-runtimes/__tests__/AgentRuntimesManager.spec.ts
+autobyteus-web/components/settings/agent-runtimes/__tests__/agentRuntimesPresentation.spec.ts
+/components/settings/model-routing/__tests__/runtime-management/AgentRuntimesNowSection.spec.ts
+autobyteus-web/composables/settings/__tests__/useAgentRuntimes.readOnly.spec.ts
+autobyteus-web/stores/__tests__/runtime-management/runtimeCapabilitiesStore.spec.ts
+autobyteus-web/stores/capabilities/__tests__/createBoundNodeCapabilityStore.spec.ts
+autobyteus-web/tests/e2e/runtime-management/account-failure-cases.mjs
+autobyteus-web/tests/e2e/runtime-management/agent-runtimes-settings-probe.mjs

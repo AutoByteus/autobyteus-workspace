@@ -265,4 +265,4 @@ delegation E2E under `tests/e2e/remote-collaboration/` for the delegation card.
 The usage-limit suite includes the opt-in Sonnet cases UL-16, UL-23 and UL-31
 and separate timing checks (`RUN_ROUTING_WINDOW_E2E=1`). Web: MSP-771-1 in
 `tests/e2e/phone/mobile-shell-probe.mjs`, the switch settings cases and
-`autobyteus-web/tests/e2e/llm-providers/model-routing-decisions-probe.mjs`.
+`autobyteus-web/tests/e2e/model-routing/model-routing-decisions-probe.mjs`.

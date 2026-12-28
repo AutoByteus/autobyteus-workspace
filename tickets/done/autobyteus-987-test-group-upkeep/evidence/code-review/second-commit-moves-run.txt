@@ -1,0 +1,25 @@
+# AC-005 run of the moved and relisted tests
+# commit: b847cbc66d; changed test paths against it: 0
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, env -i with PATH HOME USER LOGNAME TMPDIR; no gate variable
+# date: 2026-12-28T12:31:47Z; files: 8
+# command: run-affected.sh <worktree> out list.txt
+server-unit-integration: exit 0; 9s; load { 14.02 15.70 20.56 }
+e2e-agent-runtimes-graphql: exit 0; 36s; load { 14.58 15.70 20.37 }
+e2e-agent-runtimes-running-agents: exit 0; 22s; load { 13.54 15.32 20.10 }
+e2e-agent-runtimes-sign-in-before-check: exit 0; 11s; load { 12.23 14.98 19.92 }
+web-nuxt: exit 0; 9s; load { 14.87 15.48 20.04 }
+web-probe: exit 1; 172s; load { 49.65 26.12 23.23 }
+done
+
+# tests by status
+e2e-agent-runtimes-graphql.json {'passed': 15}
+e2e-agent-runtimes-running-agents.json {'passed': 4}
+e2e-agent-runtimes-sign-in-before-check.json {'passed': 3}
+server-unit-integration.json {'passed': 78}
+web-nuxt.json {'passed': 10}
+
+# agent-runtimes-settings-probe: run 1, then two reruns of the same file
+web-probe Fail {'Pass': 13, 'Not applicable': 1, 'Fail': 1} failed: ['ARP-card']
+probe-rerun1 Pass {'Pass': 14, 'Not applicable': 1} failed: []
+probe-rerun2 Pass {'Pass': 14, 'Not applicable': 1} failed: []
+Fail ARP-card Same email, two workspaces: limit, Switch, Continue, second reset and removal: Timed out waiting for Where is it now? reaches Codex

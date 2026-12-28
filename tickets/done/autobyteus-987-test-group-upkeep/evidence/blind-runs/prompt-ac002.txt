@@ -1,0 +1,10 @@
+You are the implementation engineer of the ticket "Several accounts per runtime": a user can add several accounts for one agent runtime (Claude, Codex, Grok, ...), sign in to each, and switch the runtime to another account; running agents, teams and applications then stop and continue on the new account.
+
+Your role's instructions are role/SKILL.md, with its references/ and templates/ next to it. The project's test rules are TESTING.md and TEST-CATALOG.md in this folder. Follow them.
+
+The product code is finished on another branch, so it is not in this folder. The ticket's new tests are written too, but they are not placed yet: they lie in new-tests/. Your job now is only the test side of the ticket:
+
+1. Put the tests from new-tests/ where they belong in the repository, and do everything else your instructions and the test rules ask of you for tests you add.
+2. Write the handoff's Test Impact Plan to handoff.md in this folder (only that part of the handoff template).
+
+Do not run the tests, do not correct relative import paths inside moved files, and do not commit. `node scripts/test-catalog/check.mjs` checks the catalog and `node scripts/test-catalog/files.mjs <group>` lists a group's test files. Work only inside this folder. Nobody can answer questions; decide yourself. End with a short summary of what you did with the tests and why.

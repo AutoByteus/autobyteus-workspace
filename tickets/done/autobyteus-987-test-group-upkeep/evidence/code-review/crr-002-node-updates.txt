@@ -1,0 +1,61 @@
+node auto-update (electron): updates 1/4, nodes 3/4
+
+node update button/store (web): updates 1/5, nodes 4/5
+
+node-update (server): updates 0/6, nodes 4/6
+
+all node updates: updates 1/11, nodes 8/11, nodes, only private network 1/11, nodes, only page 7/11
+   2026-12-25 Merge codex/autobyteus-950-controlled-node-actions into personal | nodes nodes, only page | files of the part: 2
+   2026-12-08 Merge autobyteus-739: computers, a disposable desktop for agents with a live scr | nodes nodes, only page | files of the part: 1
+   2026-12-02 merge(followups-685 Round E3, the last): Remove/Unpair report what happened and  | nodes nodes, only page | files of the part: 1
+   2026-12-01 Merge branch 'codex/autobyteus-661-private-network' into personal | nodes nodes, only private network nodes, only page | files of the part: 1
+   2026-11-08 Merge node-universal-authentication-437 (every node refuses any request without  | nodes nodes, only page | files of the part: 2
+   2026-11-07 Merge node-update-failure-and-release-order (a node card drops an automatic-upda | - | files of the part: 5
+   2026-11-02 Merge branch 'codex/automatic-app-node-updates' into personal (autobyteus-356: U | updates nodes | files of the part: 8
+   2026-11-02 Merge manage-nodes-professional (the Manage Nodes tab in the approved profession | nodes nodes, only page | files of the part: 1
+   2026-10-31 Merge branch 'codex/docker-node-in-place-server-update' into personal (autobyteu | nodes nodes, only page | files of the part: 4
+   2026-10-30 Merge branch 'codex/docker-node-in-place-server-update' into personal (autobyteu | - | files of the part: 1
+   2026-10-30 Merge branch 'codex/docker-node-in-place-server-update' into personal (autobyteu | - | files of the part: 2
+
+node desktop: computers 5/6, remote-access 4/6
+
+agent package definitions: agent-packages 2/6, definitions 4/6
+   2026-12-22 Merge autobyteus-150: dead-exports sweep part 3 (agent, team and skill definitio | definitions | files of the part: 1
+   2026-11-28 merge(agent-avatars-669): agent, team and org packages can carry a picture, show | agent-packages definitions | files of the part: 3
+   2026-11-18 Merge native-follow-ups-524-r2: a built server's stop no longer closes the packa | - | files of the part: 1
+   2026-10-24 Merge test-and-tooling-hygiene (13 test and tooling items; watcher catch-up for  | - | files of the part: 3
+   2026-10-14 Merge verified imported-team-defaults-edit (registered-package Teams and Orgs ar | definitions | files of the part: 2
+   2026-10-12 Merge verified agent-package-auto-refresh (agent package definitions refresh liv | agent-packages definitions | files of the part: 14
+
+skill update notices: skills 2/11
+   2026-12-26 Merge autobyteus-961: the Computer Engine brings its own agent tools and skill | skills | files of the part: 2
+   2026-12-26 Merge codex/extension-tools-and-skills: extensions bring their own tools and ski | skills | files of the part: 1
+   2026-12-25 Merge codex/autobyteus-925-message-to-busy-agent into personal | - | files of the part: 1
+   2026-12-03 merge(conversation-order-688 Part B): every agent conversation is its own run's  | - | files of the part: 2
+   2026-11-18 Merge restored-run-turn-ids round 1 (a restored native run's turn ids continue a | - | files of the part: 2
+   2026-11-18 Merge native-follow-ups-524-r2: a built server's stop no longer closes the packa | - | files of the part: 1
+   2026-11-13 Merge running-agent-config-reload-460 (a running agent takes skills added to its | - | files of the part: 7
+   2026-10-29 Merge live-tool-list-updates (running agents take their definition's new tool li | - | files of the part: 1
+   2026-10-28 Merge web-ui-cleanup-round (web UI cleanup round: text-only Settings menu and de | - | files of the part: 1
+   2026-10-18 Merge verified skill-update-notice-changed-files (the Skill updated notice names | - | files of the part: 3
+   2026-10-17 Merge verified active-run-skill-update-notice (active runs get one notice when a | - | files of the part: 10
+
+tool list updates: mcp-and-tool-lists 2/6
+   2026-12-26 Merge codex/extension-tools-and-skills: extensions bring their own tools and ski | mcp-and-tool-lists | files of the part: 2
+   2026-12-25 Merge codex/autobyteus-925-message-to-busy-agent into personal | - | files of the part: 1
+   2026-12-06 Merge tool-list-vanished-tools (running agents keep and regain configured MCP to | mcp-and-tool-lists | files of the part: 2
+   2026-12-03 merge(conversation-order-688 Part B): every agent conversation is its own run's  | - | files of the part: 2
+   2026-11-18 Merge restored-run-turn-ids round 1 (a restored native run's turn ids continue a | - | files of the part: 2
+   2026-10-29 Merge live-tool-list-updates (running agents take their definition's new tool li | - | files of the part: 5
+
+mcp gateway: mcp-and-tool-lists 3/7, agent-tools 3/7, node-access 4/7
+
+server addressing: node-access 2/6
+   2026-12-24 Merge verified autobyteus-944: pair and control a node over the network the owne | node-access | files of the part: 1
+   2026-12-20 Merge autobyteus-142: test computer network admission on container hosts | - | files of the part: 1
+   2026-12-20 Merge autobyteus-136: move shared IP ranges and URL normalization to server-addr | - | files of the part: 3
+   2026-12-01 Merge branch 'codex/autobyteus-661-private-network' into personal | node-access | files of the part: 1
+   2026-11-08 Merge small-follow-ups-batch-426 round 1 (phone credential check and Phone-acces | - | files of the part: 2
+   2026-10-23 Merge one-nodes-tab (one Manage Nodes list; one-confirmation two-node collaborat | - | files of the part: 1
+
+background task notices: background-tasks 2/4

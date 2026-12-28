@@ -307,16 +307,16 @@ user connects GitHub from the **GitHub connection line** in the import box
 (GraphQL `githubConnection`, `connectGitHub`, `disconnectGitHub`; see
 [Credential Proxy](credential_proxy.md)).
 
-Tests: `tests/unit/integrations/github/github-access-rule.test.ts` (every case
+Tests: `tests/unit/github-connection/github/github-access-rule.test.ts` (every case
 above, the header per host, the archive), `github-request-credentials.test.ts`
-(the header per redirect hop), `tests/e2e/integrations/github-private-repository-graphql.e2e.test.ts`
+(the header per redirect hop), `tests/e2e/github-connection/github-private-repository-graphql.e2e.test.ts`
 (connect, a private import and check through GraphQL with a faked GitHub, and the
 custody scan) and the gated live check
-`tests/e2e/integrations/github-private-repository-live.e2e.test.ts`
+`tests/e2e/github-connection/github-private-repository-live.e2e.test.ts`
 (`RUN_GITHUB_PRIVATE_REPOSITORY_E2E=1` with the test vault's `test.github.token`),
-`tests/e2e/integrations/github-private-repository-built-server.e2e.test.ts` (a built server against real
+`tests/e2e/github-connection/github-private-repository-built-server.e2e.test.ts` (a built server against real
 GitHub, and a private package's install, update and revocation against an emulated GitHub; the same gate)
-and `tests/e2e/integrations/github-private-repository-docker-node.e2e.test.ts` (a test-owned Docker node
+and `tests/e2e/github-connection/github-private-repository-docker-node.e2e.test.ts` (a test-owned Docker node
 with this worktree's server package: `RUN_GITHUB_PRIVATE_REPOSITORY_DOCKER_E2E=1` and
 `GITHUB_PRIVATE_DOCKER_SERVER_PACKAGE=<folder>`).
 

@@ -4,7 +4,7 @@ import { UpdateNotificationService } from "../../../src/update-notifications/ser
 import { runtimeUpdateSource } from "../../../src/update-notifications/services/runtime-update-source.js";
 import type { UpdateNotificationRecord } from "../../../src/update-notifications/domain/update-notification.js";
 import { AGY, build, CLAUDE, CODEX, GROK, settle } from "../runtime-management/agent-runtimes/agent-runtime-status-fixtures.js";
-import { FakeNodeInstaller } from "../runtime-management/agent-runtimes/fake-node-installer.js";
+import { FakeNodeInstaller } from "../runtime-management/agent-runtime-installs/fake-node-installer.js";
 
 /**
  * autobyteus-344 DS-005 (AR-001, C-11): what the notification of an agent runtime says after the node rolled back a

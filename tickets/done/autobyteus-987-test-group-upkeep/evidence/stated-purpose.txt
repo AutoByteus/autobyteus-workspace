@@ -1,0 +1,361 @@
+300
+## acp-runtime
+  acp-layer-neutrality — D: shared ACP layer neutrality (AC-016) | contains no xAI/Grok names, | is not imported by other runtimes
+## agent-definitions
+  definition-avatars-probe — autobyteus-669 (agent-avatars-669) probe: a definition's package picture on every surface, desktop and phone. Test-owned data only (never a user's data or a copy of it); synthetic pictures only (plain coloured squares with one let
+  internal-agents-probe — Real-stack run of internal agents (autobyteus-308): one disposable backend node (`autobyteus-server-ts/dist/app.js`) on a fresh data root and a Nuxt frontend bound to it, driven in headless Chrome. The node has a synthesized inter
+## agent-packages
+  unreadable-package-root — D: an unreadable registered package folder | does not block population: other packages, admission and Teams stay available | keeps the folder
+## agent-runs
+  desktop-stopped-call-trace-cases — A stopped tool call and the earlier-trace cards, on a real stack (autobyteus-609 AC-D, AC-E). A case of `pnpm -C autobyteus-web test:e2e:mobile-shell`, run by `mobile-shell-probe.mjs` after the activity details cases (`--cases=MSP
+  hand-started-run-refusal — D: WDR-1 delegate_task on an agent run and a team run the user started is refused with the pre-adoption text, and nothing is written
+  lost-session-renewal-built-server — D: a lost runtime session on the built server: standalone run and Team member | LS-01: a standalone run continues in a fresh session behind the marker; after a restart the renewed session is restored | LS-04: the same on agy 1.5.2
+  lost-session-renewal-live — D: a lost Claude session with the real Claude CLI on the built server (AC-007, RSK-003) | LC-01: the removed Claude session continues in a new session with the line and the notice; an auth failure does not renew (AC-007, AC-003, A
+  platform-notice-identity — One identity per platform notice on every route (autobyteus-526 SR-002). A background command of an agent ends while the agent is idle; the platform tells the agent in a notice ("[Platform notice — background tasks finished]"). Ea
+  run-stream-early-command — D: RSE-1 org and agent-collaboration streams: every command sent on open is refused SESSION_NOT_READY or acknowledged
+  runtime-error-transport-probe — Invoked by the real-server AGY suite; TESTING.md browser dev-path probe, not a full packaged-product test. Prerequisites: pnpm install; NUXT_TEST=true pnpm exec nuxt prepare; server-suite owned manifest. RUN_AGY_ERROR_BROWSER=1 RU
+  standalone-agent-error-stop-probe — D: 
+  standalone-root-inherited-launch — D: a registered root follows the saved edit of its stopped run | the launch base after the refresh is the saved one; before it, the one the root was loaded with
+  stop-nothing-to-stop — D: standalone agent run | Team member
+  stopped-run-edit-root-built-server — D: a registered Agent root follows the saved edit of its stopped host | SRE-01..03: copies delegated from the registered root after a saved edit of the crashed host carry the saved launch; a runtime change is pen
+  turn-failure-continue-built-server — D: A failed turn and the user | TFC-01 a Team member, the Team running: one failure, Error on the status frames, Continue accepted once without replaying the failed request | TFC-02 the Team stopped, the server restarted: the list
+  turn-failure-demo-probe — The failed-turn card, Continue and the Error status on the phone (autobyteus-83, UI spec UXJ-001, UXJ-002, UXJ-007, UXJ-008; the U-001 case: a stopped Team's failed member read "Stopped"). The demo build (`pnpm build:mobile-web --
+  turn-failure-desktop-probe — Browser + server probe for a failed turn on the desktop (autobyteus-83): the card, the Error status and Continue, on the real stack. A test-owned server built from this worktree runs a Codex run on the scripted app-server (`autoby
+  usage-limit-switch-peer-run — A run another node delegated here switches runtime on its own node when it reaches a usage limit (autobyteus-646 R-11, DEC-003, CM-10). Two built servers (`dist/app.js`), "alpha" and "beta", each with its own data root, ports and 
+## agent-runtimes-page
+  agent-runtimes-settings-probe — Real-stack run of Settings → Agent Runtimes (ticket runtime-lifecycle-review): one disposable backend node (`autobyteus-server-ts/dist/app.js`) on a fresh data root and a Nuxt frontend bound to it, driven in headless Chrome. The f
+## agent-tools
+  read-file-large-built-server — read_file on a real agent run (autobyteus-654 K1, REQ-K1): a native AutoByteus agent on the BUILT server (`dist/app.js`, a test-owned data root) reads a large log and a CRLF file with the real `read_file` tool. The model is script
+## antigravity-runtime
+  agy-actual-solution-designer-skill-org-probe — Opt-in, isolated real AGY Org first-turn regression for the mounted Solution Designer skill. Browser sends the first member turn; the owned backend/data/workspace are removed afterwards.
+  agy-capsule-tool-registry — D: the capsule allowlist against the CLI | ${title}: ${missing.length ? | the capsule the server writes starts the real agy with its tools (live)
+  agy-failure-transport — D: retains native-image denial privacy without fabricating tool success | retains the existing credential-only terminal-error negative without fabricated completion | restores a normally stopped failed Agent with the exact provide
+  agy-large-org-launch-health-probe — Opt-in, real Nuxt/GraphQL/SQLite/Chrome journey for SR-023. Owns and removes its isolated processes/data.
+  agy-native-tool-result-content-live — D: LIVE Antigravity native tool results recovered from the CLI | LN-01: a ranged read_file records the lines read; the journal shows them as cat -n lines | LN-02: 30 read_file steps in one turn, twice, all recovered; the miss shar
+  agy-process-restart-focus-continuation-probe — Real AGY Team + Org browser continuation across two separate backend OS processes. Opt in explicitly: RUN_AGY_E2E=1 node autobyteus-web/tests/e2e/antigravity-runtime/agy-process-restart-focus-continuation-probe.mjs
+  agy-stop-waiting-messages — D: starts the waiting messages as turns, in order, in the same conversation; after a Stop with nothing waiting it is idle and works | keeps a Team member | leaves no program, and starts nothing, when the agent is ended right after
+## app-catalog
+  application-listing-lifecycle — The application listing's owner gate, data, restart, busy, refusal, offline and limit behavior on a real node (autobyteus-46, AC-003, AC-004, AC-005, AC-006, AC-008, AC-009, AC-013, QR-001, QR-002, QR-003, QR-004; REQ-006, REQ-007
+  application-listing-probe — The Applications page on a real node (autobyteus-774; AC-001..AC-010): a probe-owned node started as the desktop's own node, with the retired `ENABLE_APPLICATIONS=false` line in its data folder's `.env`; a signed application list 
+  application-listing — Install, update and remove an application from the signed application listing, and install one from a file, through the BUILT Studio server (autobyteus-46, AC-002, AC-003, AC-004, AC-005, AC-006, AC-007, AC-012, AC-015). Purpose: 
+  isolated-app-lifecycle-probe — Executable probe for the `pnpm isolated-app` lifecycle against a real packaged build. It runs the real CLI process from a caller environment that looks like an agent shell inside a production AutoByteus (inherited ELECTRON_RUN_AS_
+## app-config
+  application-configuration-probe — Application configuration in a real browser against a real node (autobyteus-37, AC-002, AC-003, AC-004, AC-006, AC-007). A probe-owned built node (own data root, own database vault) imports the configuration fixture application (`
+  application-configuration — Application configuration through the BUILT Studio server (autobyteus-37, AC-001…AC-008). Purpose: the whole feature through its real entry points, with a unique dummy secret and a byte search of everything the server and the work
+  application-launch-settings — What an application's team actually launches with after its Configure settings are saved (autobyteus-774, API/E2E). The Configure panel decides WHAT to save (web rules W1–W6, `utils/application/applicationRunSettings.ts`); the nod
+  application-required-extensions-probe — An application that requires an extension, as the desktop user meets it (autobyteus-72, AC-003 to AC-007, AC-010). A probe-owned built node (own data root) reads a signed stand-in extension catalog on loopback through the develope
+  application-setup-without-default-runtime-probe — Configure on the run settings card (autobyteus-774; AC-013, AC-014, AC-015, AC-017, AC-018), in a real browser against a real node. A probe-owned built node runs Codex App Server through the scripted Codex CLI (`autobyteus-server-
+  standalone-application-configuration — Standalone application host with a package that declares configuration fields (autobyteus-37, AC-009, REQ-011). Purpose: the standalone host (`startStandaloneApplicationHost`, a child process on the server build) starts an applica
+## app-pages
+  application-agent-conversation-claude-background-task — D: CONV-C02: shutDownIfIdle answers false while the background command runs; Claude
+  application-agent-conversation-codex-failure — A failed turn on the Codex runtime as an application sees it, through the BUILT Studio server (autobyteus-789, framework contract 7 "Turn ends", SR-009; API-05 on Codex). Codex ends a failed turn with one turn-terminal failure and
+  application-agent-conversation-switch — Switching an app chat's runtime and model, and continuing its failed turn, through the BUILT Studio server (autobyteus-844). The application is the configuration probe (its single agent, and its Team with a second member added for
+  application-agent-conversation — An application's agent conversation through the BUILT Studio server (autobyteus-789, framework contract 7, API-05). Purpose: what an application's backend and page do with an agent run, on the real node: the tool events of its eve
+  application-chat-message-box-probe — The message box of the application SDK's ready-made agent chat (`@autobyteus/application-frontend-sdk/agent-chat`) in a real browser with visible scrollbars (autobyteus-59; AC-001 and AC-002, and the buttons beside the box). The p
+  application-full-mode-probe — An entered application beside the navigation, in a real browser against a real node (autobyteus-732 AC-001…AC-007, AC-011; API/E2E). Updated for autobyteus-749 (REQ-001, REQ-002): there is no AutoByteus bar above the application a
+  application-header-and-links-probe — The application header and outside links in a real browser against a real node (autobyteus-749, REQ-001…REQ-007, AC-001…AC-006; API/E2E; from the implementation's probe, kept as durable coverage). Hidden: headless Chromium only (A
+  application-listing-contract-cut — API-816-1: the signed listing must update an installed package even after a contract cut removes it from the runnable catalog. Uses a built test node, its own registry, encrypted configuration, a paired phone and loopback TLS. API
+  application-owner-actions-and-link-trust — Owner-only application actions and link trust through the BUILT Studio server (autobyteus-749, API/E2E). Purpose: - OA-01 (749 AC-007, NAS-63; autobyteus-781 NAS-75): a paired phone's credential, obtained the way a person gets one
+  application-page-isolation-probe — Application page isolation in a real browser against a real node (autobyteus-39 Round A, AC-001, AC-003, AC-005, AC-007). A probe-owned built node (own data root) imports the configuration fixture package with two applications; on
+  application-page-isolation — Application page isolation through the BUILT Studio server (autobyteus-39 Round A, AC-001, AC-003, AC-004, AC-007, QR-001). Purpose: the node itself, not the browser, is the barrier. A page runs in an opaque origin, so its request
+  application-removed-never-started-restart — A node starts again after the user removed an application package whose app was never opened (autobyteus-732, AF-002). This build gives an imported application its short folder at once (`applications/<local id>/` with `runtime/` a
+  application-run-control — Running, stopping and entering an application through the BUILT Studio server (autobyteus-732, API/E2E). Purpose: the node side of "leave it running, stop it on purpose" through the transports the desktop uses, with a real applica
+  application-run-deletion — An application deletes the runs it started, sees its team runs live, and keeps an attached run across a restart, through a BUILT Studio server (autobyteus-80, API/E2E). - ARD-01 (UC-002, REQ-001, AC-005; QR-002): an application de
+  application-run-request — Agent activity's "what it was asked" for the runs an application starts (autobyteus-732, SR-010, record E `request`). - An app-started single-agent run and an app-started team run each show the text the app sent as their first inp
+  application-runs-outside-collaboration — An application's runs stay outside the node's collaboration (autobyteus-80 REQ-011, AC-015, AC-014), on BUILT nodes. Written before the run machinery merge (DEC-007) and run on the code before it, where the application platform's 
+  application-update-reaches-agents — Updated instructions and members reach the agents without a restart of AutoByteus, through the BUILT Studio server (autobyteus-87). An invented application is replaced by newer package files while the node runs, and a team of the 
+  application-update-skill-folders — A replaced application whose new version moved skills to other folders, through the BUILT Studio server (autobyteus-87, UC-014, AC-002). Agents that are alive hold the workspace's skill folders; a new run that wants a skill of the
+  application-voice-input-probe — Voice Input in an application's agent chat, in a real browser against a real node (autobyteus-39; the browser parts of AC-001 and AC-003…AC-011; from the implementation's probe). Hidden: headless Chromium only, a probe-owned built
+  standalone-conversation-switch — Standalone app conversation (autobyteus-844 AC-012). Scripted Codex limit, AGY echo; no login or provider. The run and its knowledge folders lie in the application's own memory in the host's data folder (autobyteus-978 UC-012, AC-
+## app-runtime
+  application-native-run-failure-reporting — What an application is told when a native (AutoByteus) agent stops without its turn completing (autobyteus-97 AC-010, AC-011), for a team member and for a single agent: a compaction that pauses, and a turn that an internal error e
+  application-team-member-leaving — A member of an application's team that the user replaces or removes while it works (autobyteus-87, AC-004), on one built Studio server. The application works with a team of the user's own, the only kind he can edit while its conve
+  application-tools-after-error — An application's tools after an error, on a real node (autobyteus-97: AC-001 to AC-005, AC-010, AC-011), for a single agent and a team on the native AutoByteus runtime. The host is the built standalone host (`dist/index.js`) runni
+  brief-studio-agent-prompt-contract — D: Brief Studio maintained Codex Agent contract | keeps Codex/Luna and selects only honest routed capabilities | makes the researcher complete the business artifact, relative publication, and bounded handoff
+  brief-studio-team-config — D: Brief Studio team package config | ships source and packaged team configs with the research-first coordinator handoff | ships source and packaged agent configs with the intended research-first tool split
+## autobyteus-runtime
+  autobyteus-native-long-turn-live-built-server — D: native long turns on the built server (autobyteus-90, live Anthropic) | LT90-E2E-001: a tool loop that crosses the trigger is compacted inside the running turn; Anthropic accepts the next request; the card is in | LT90-E2E-002:
+  native-application-tool-search — An application's tools on the native AutoByteus runtime, through a real application host (autobyteus-54: AC-001, AC-003, AC-006, QR-001, QR-002; SCN-001, SCN-002, DEC-002). The host is the built standalone host (`dist/index.js`) r
+## background-tasks
+  background-task-status-count — A run's running background task count on every status route (autobyteus-448 part 2, REQ-006/REQ-007, DEC-004/005), through the real studio server in process, driven as the desktop app drives it (GraphQL, the agent and team WebSock
+  background-tasks-panel-probe — Browser dev-path probe: the Activity tab's Background Tasks section. Starts its own Nuxt dev server on a free port (no backend), installs a probe page that renders the production ProgressPanel at right-panel width, answers the pan
+## claude-runtime
+  claude-agent-auth-marker-reply — D: 
+  claude-agent-background-task — D: 
+  claude-agent-effort-only-live — D: 
+  claude-busy-agent-message-loopback — A message for a busy Claude agent, end to end (autobyteus-925). The built server runs the real `claude` CLI through the real Claude Agent SDK; commands are real processes. Only inference is scripted: an Anthropic Messages server o
+  claude-keyed-session-restore — D: 
+## codex-runtime
+  codex-app-server-lost-process-live — D: a Codex app-server that dies under two runs in one folder (autobyteus-43, AC-007, AC-008) | execve form (the default on this Node) | LP-01: after 
+  codex-command-failure-detail-probe — D: 
+  codex-keyed-session-restore — D: 
+## collaboration
+  collaboration-contract-stories — D: §5.1 S0 … S27: a standalone agent delegates on its node and to a peer node | §5.2 U0 … U11: a team the user starts delegates | §5.3 O0 … O9: an org the user starts delegates
+  collaboration-prompt-wording — D: CPW-P1 Agent root: the host is a standalone agent; a task agent delegated to an outside agent, and a task agent team, get theirs | CPW-P2 Team root: members of a user-started team (with and without handoff rules); a task agent 
+  cross-scope-agent-mentions-live-probe — Live probe for `@` in a live run (cross-scope-agent-mentions, updated by mention-delegation-dismissal SR-003/SR-005): sending with `@X` adds nothing to the run (no collaborator entry, no row); the stored message carries a note tel
+  delegated-copies-large-hub-probe — delegated-copies-slow-open REQ-008 / AC-008 regression check: a standalone run (the hub) with many delegated Team copies must show its copy rows, open, and open one copy in time independent of the number of copies (QR-001, QR-002)
+  delegated-copy-own-file-cases — Delegated copies restore from their own file (ticket delegated-copy-restore-from-own-file, autobyteus-197). Registered by delegated-launch-defaults-probe.mjs (same owned stack: real Chrome → Nuxt dev → built backend with the scrip
+  delegated-launch-defaults-probe — Delegated launch defaults probe (ticket delegated-launch-config-defaults, SR-002). Real browser (Chrome via playwright-core) → real Nuxt dev → real backend (`dist/app.js`) with scripted runtimes only, no inference and no credentia
+  delegated-run-outlives-delegator-live — D: LIVE-1 an Agent child | LIVE-2 a Team child
+  delegated-team-default-collapse-probe — REQ-B1 / AC-001..006: standalone delegated Teams collapsed by default. pnpm -C autobyteus-web test:e2e:delegated-team-default-collapse --output-dir <fresh dir> Prereqs: pnpm install, server prebuild/build and nuxt prepare; Chromiu
+  delegation-runtime-choice — D: Local launch choices with a scripted Codex app-server | refuses a live block with its reset, then honors high and omitted effort on the first turn with paid credits | uses a linked skill for a named choice, retaining each launc
+  delegator-view-follows-child — D: 
+  message-sender-probe — autobyteus-677 (message-sender-677) probe: who wrote each message, desktop and phone. Test-owned data only (never a user's data or a copy of it); synthetic pictures only (a plain coloured square with one letter, drawn here). Stack
+  mixed-task-delegation-approval-and-team — D: 
+  mixed-task-delegation — D: 
+  result-catalogue — D: result and refusal catalogue (wording §7.3, SR-014) | lists M-01 to M-50 once each, without the withdrawn M-43, M-16, M-17, M-30, M-37, M-06 (autobyteus-492) and M-15
+  send-message-json-text-reference-files-built-server — A native agent's `send_message_to` with `reference_files` written as JSON text delivers its files, on the BUILT server (autobyteus-88: AC-005, AC-003, REQ-001, REQ-002; UC-001, UC-002, UC-004). The recorded failure: the Product de
+  stopped-delegator-org-lookups-cases — SDV-08 of `stopped-delegator-views-probe.mjs` (autobyteus-704, from autobyteus-696 FU-001): an Org's lookups of its member's and workers' runs, on the Workspace page (desktop). Its manager delegated an Agent worker and a Team work
+  stopped-delegator-views-probe — A stopped delegator's open view (autobyteus-461 SCN-005 / AC-007, REQ-002, REQ-004; design DS-8 "A view's stream lives with the open view", SR-045, SR-046, SR-048; code review C3-06): real Nuxt dev frontend + built backend + fresh
+  task-agent-sibling-sidebar-probe — Run from autobyteus-web: node tests/e2e/collaboration/task-agent-sibling-sidebar-probe.mjs Optional: --output-dir <path> --browser-executable <path> --ledger <absolute path>. Production selection and member streams, emulated Graph
+  task-closure-tree-probe — Task closure in the Workspaces tree: real Nuxt dev frontend + built backend + fresh headless Chrome. Run from the repository root: pnpm -C autobyteus-web test:e2e:task-closure-tree --output-dir <fresh dir> Optional: --browser-exec
+## compaction
+  agent-run-compaction-races — D: supported recovery lifecycle races with native runtime and server FIFO | root shutdown fences queued input and interrupts held A before quiescence, without consuming a retry
+  agent-run-compaction-recovery — D: AgentRun with real native backend and recovery gate (synthetic LLM) | keeps held A and queued B; standalone admission authorizes once, duplicate B does not replay; reconnect is exact | does not use an agent reservation release 
+  native-compaction-terminal-drain — D: actual AgentRun/native shutdown queue ordering | drains stopped through the real dispatch queue before returning, without late commit or cancelled dispatch
+## composer
+  chat-composer-menus-open-upward-probe — New-chat composer menus open upward probe (ticket chat-composer-menus-open-upward). Real browser (Chrome via playwright-core) → real Nuxt dev → real backend (`dist/app.js`) → the real runtime model catalogs. Everything runs in an 
+  chat-composer-polish-probe — New-chat composer polish probe (ticket chat-composer-polish). Real browser (Chrome via playwright-core) → real Nuxt dev → real backend (`dist/app.js`) → the real Claude Agent SDK model catalog. Everything runs in an owned temp dat
+  chat-entry-live-probe — Live Chat entry probe (ticket chat-interface-entry). Real browser (Chrome via playwright-core) → real Nuxt dev → real backend (`dist/app.js`) → a real runtime. Everything runs in an owned temp data root on free ports with a saniti
+  composer-mention-discoverability-probe — composer-mention-discoverability REQ-001–004 / AC-001–005, native renderer dev-path probe. Prerequisites: pnpm install, nuxt prepare, built workspace contract dist, Chrome/Chromium. Starts owned Nuxt + HTTP candidate/upload double
+  composerFontSize — autobyteus-738 D-1 (REQ-005, REQ-008, AC-006, AC-011, QR-003): the composer and its mention mirror take their font size from one custom property whose default is the desktop's 15 px; only the `/mobile` root sets it (16 px, so WebK
+  send-delivery-probe — A message the user sends is never lost silently, in the real desktop renderer against a real node (autobyteus-540 REQ-001…REQ-004, AC-002…AC-004, QR-001), and the message box sends to a working run without stopping it (autobyteus-
+  stop-generation-probe — Stop generation is harmless to repeat, in the real desktop renderer against a real node (autobyteus-533 REQ-001…REQ-006, AC-002, AC-006…AC-010, QR-001, QR-003). It replaces the scratch reproduction `interrupt-twice-repro-scratch.m
+  stop-generation-wire — D: stop-generation wire log | logs a root execution event by its type and event kind only, and still delivers it whole | logs the counted frames as before: a Stop up and its answer down
+## computers
+  application-computers-live — Computers for applications through the BUILT Studio server with real computers (autobyteus-752, API/E2E). Purpose: what an application sees of its agents' computers, end to end through the routes its page and backend use, with rea
+  computer-engine-linux-folders-live — Linux SKL companion (autobyteus-27 DEC-013 / 808 AC-012). Real signed catalog, current package, no node-image archive. Same opt-in, package and downloads as CEL plus COMPUTER_ENGINE_LIVE_E2E_FIXTURES, an owned secondary-disk paren
+  computer-engine-relay-keyless-live — Computers With AutoByteus in the real Computer Engine, with no provider key (autobyteus-27 API-13; DEC-010, DEC-017): a test-owned BUILT host node (this worktree's `dist/app.js`, its own data root and HOME) installs the Computer E
+  computer-engine-shared-kept-live — Shared folders and kept computers in the real Computer Engine on this Mac (autobyteus-808): a test-owned BUILT node (this worktree's `dist/app.js`, its own data root and a test HOME without `AutoByteus-Shared`) installs the Comput
+  computer-live — D: computers with AutoByteus end to end (autobyteus-739) | CMP-01 (AC-003, QR-002): create, peer role, network, sign-ins, one relayed turn per runtime, direct turns on the host | CMP-02 (581 QR-002): the relay adds at most 1 s to 
+  computers-panel-probe — autobyteus-739: the Computers tab as a user sees it. A fixture page (`fixtures/computers-panel.page.vue`, invented runs) renders the Computers panel at the right panel's width beside a successful and a running create_computer card
+  nodes-docker-address-probe — Browser + server probe for the addresses nodes use for each other when one of them runs in Docker (one-nodes-tab AC-704, AC-707, REQ-708, REQ-713). It drives the Nodes page in a real browser, first in a window bound to a node on t
+  remove-docker-desktop-computers-live — The upgrade from computers in Docker Desktop, live (autobyteus-770 AC-011, REQ-012; design C-4): a test-owned data folder seeded with what a released 739/752 node left (its node identity, a records file with a plain and a node-kin
+  sandboxes-migration-live — The upgrade from autobyteus-581's sandboxes, live (autobyteus-739 AC-010, DS-007): a test-owned data folder seeded with what a released node left (a records file naming two sandboxes, their two result folders, a `sandbox: true` pe
+  vnc-live-probe — Live node desktop probe: the web app's Computers tab (its node desktop tile) against a test-owned Docker node, through the node's own server (`/ws/node-desktop`). Prerequisites: a web app at --base-url whose bound node is the test
+## context-files
+  composer-context-file-removal-probe — Composer context-file removal: real Nuxt dev frontend + built backend + fresh headless Chrome. Run from the repository root: pnpm -C autobyteus-web test:e2e:composer-context-file-removal --output-dir <fresh dir> Optional: --browse
+  context-file-size-limits-built-server — Context-file uploads on the built production server with no size limit (autobyteus-673 SR-004): the real `dist/app.js`, its real multipart registration, node-access gate and settings storage, over real HTTP. The in-process integra
+  context-file-startup-recovery — D: preserves incomplete roots while missing historical references fail only at requested access in both hosts | starts both hosts when all historical roots are excluded and executes genuinely new work
+  context-file-storage-runtime — D: rejects uncontained and cross-owner final-file symlinks at HTTP access without blocking valid attachments | uploads, previews and removes Team drafts before launch, then binds remaining bytes to the returned exact execution
+## conversation-view
+  earlier-page-notice-cases — A notice on an earlier trace page, desktop and phone (autobyteus-685 D1, 677 FU-001). A case of `pnpm -C autobyteus-web test:e2e:mobile-shell`, run by `mobile-shell-probe.mjs` (`--cases=MSP-685-1` runs only it). On alpha (scripted
+  interrupt-result-presentation-probe — Interrupt result presentation (autobyteus-533 D-W3, D-W7; was SR008): after a press the composer shows "Stopping…" (busy, disabled) and a second press sends nothing; an accepted Stop shows nothing and Stopping ends with the run's 
+  notice-row-presentation-probe — Desktop browser probe (autobyteus-585 AC-005): a platform notice is its own light, labelled row in the conversation, never inside the agent's message. The fixture page (`fixtures/notice-row-presentation.page.vue`) draws the founde
+  response-blocks-probe — autobyteus-681 (response-blocks-681) probe: one agent response is one block, live and after a load, desktop and phone. Test-owned data only (never a user's data or a copy of it); synthetic pictures only (plain coloured squares wit
+  standalone-messages-probe — Browser + server probe for the Messages of a standalone run on the desktop (autobyteus-565): what the owner sees in the window's right panel, against test-owned servers built from this worktree (the scripted AGY CLI, no model). Se
+  system-instruction-activity-probe — D: 
+## deepseek-runtime
+  deepseek-harness-standalone-host — DeepSeek Harness in the standalone application host: a real host from the current `dist/` runs the credential proxy (autobyteus-779), so dsh is available there; without a DeepSeek key an application's dsh launch is refused, naming
+## desktop-shell
+  browser-file-document-request.electron — autobyteus-416 D6 in real Electron: the Browser session policy (BrowserSessionProfile, transpiled from source) runs in the Electron binary this package pins. A `file://` page and every document it creates make each request form th
+  browser-screenshot-capture.electron — autobyteus-507 in real Electron: the screenshot tool's capture path (BrowserTabManager, BrowserTabPageOperations and WorkspaceShellWindow, transpiled from source) runs in the Electron binary this package pins. Chromium copies only
+  dev-proxy-websockets-probe — `pnpm dev` WebSockets through the dev frontend (autobyteus-437 CR-003, API-15). Purpose: the window of `pnpm dev` uses the frontend origin (http://127.0.0.1:3000) as its node, and the Nuxt dev server's proxy adds the development l
+  embedded-browser-history-probe — Native Browser history regression: real worktree Electron UI/preload/IPC/WebContentsView. Prerequisites: current packaged worktree build, Node 22, pnpm install, graphical desktop. No providers/accounts; ephemeral loopback HTML and
+## embeddings
+  embedding-index — D: EmbeddingIndex | prepares the model on first use, indexes in the background and then answers meaning matches best-first | reports downloading only when the model files are missing, and loading while present files are verified
+  embedding-nearest — D: EmbeddingIndex.nearest | answers notSynced without creating a job, preparing a model or downloading when nothing synced the collection | ranks every fresh vector by similarity, best first, with its score only (no relevance rule
+  embedding-settings-probe — Isolated real-stack run of Settings → Server Settings → Embedding: one disposable backend node on a fresh data root (real model downloads from huggingface.co, real indexing) and a Nuxt frontend bound to it, driven in headless Chro
+## extensions
+  composer-voice-lifetime-probe — Durable renderer regression. Prerequisites: installed dependencies, built workspace contracts, `pnpm exec nuxt prepare`, and Chrome. Owns Nuxt/Chrome/page; never uses an installed app/data. Native getUserMedia + AudioContext + pro
+  computer-engine-extensions-page-probe — Settings → Extensions on a real node (autobyteus-27 item 5, API-15; AC-001, AC-013; DEC-016): a probe-owned node started as the desktop's own node, a development catalog signed with a throwaway key and served on loopback, the real
+  extension-agent-kit-application-runs — What an application's agents get from their ticked extensions, on a real node (autobyteus-961; AC-006, REQ-004): the BUILT server (`dist/app.js`, a test-owned data root) installs two extensions from a test-signed catalog, each wit
+  extension-agent-kit-built-server — What an extension gives agents, on a real node (extension contract 8; AC-001 to AC-006, AC-013): the BUILT server (`dist/app.js`, a test-owned data root) installs an extension that declares one tool and holds one skill from a test
+  extension-agent-kit-live — The real Claude and the real Codex take an extension's tool and skill (extension contract 8; AC-002, with AC-003 and AC-004 on the runtimes themselves). The BUILT server installs a test extension from a test-signed catalog: one to
+  extensions-page-probe — Settings → Extensions on a real node (autobyteus-516; VIS-V*, AC-001, AC-002, AC-003, AC-005, AC-007): a probe-owned node started as the desktop's own node, a development catalog signed with a throwaway key and served on loopback,
+## file-explorer
+  file-explorer-pending-save-draft-probe — File Explorer pending-Save draft preservation against REAL Monaco, real renderer, real server. Ticket: file-explorer-pending-save-draft-preservation (AC-001..AC-006, AC-008, RSK-001). Prerequisites: installed deps, server prebuild
+## github-connection
+  github-connection-line-probe — autobyteus-627: the GitHub connection line and a private repository import, in the real web frontend against a built backend with its own data dir and vault, in fresh headless Chrome. Only outbound GitHub is emulated (fixtures/git
+  github-private-repository-built-server — Private GitHub repositories on the BUILT server (autobyteus-627), through its public GraphQL surface, on a test-owned data root (`startBuiltStudio`). BS-L1 (live, real GitHub; AC-001, AC-002, AC-005, AC-007): the user's steps on a
+## integrations
+  integrations-graphql — The Integrations page's GraphQL on a real built server with its own data dir and vault (autobyteus-337): a fresh node shows nothing; a folder is imported (cards with name, icon, state, skill, source and tools); every folder refusa
+  integrations-page-probe — Isolated real-stack run of the Integrations page (autobyteus-337) against the approved r2 design: one disposable backend node on a fresh data root and a Nuxt frontend bound to it, driven in headless Chromium. An integration folder
+## llm-providers
+  gemini-3-8-catalog-http — D: Gemini 3.8 built-server catalog HTTP E2E | projects one exact current Flash row and schema through the built HTTP GraphQL boundary
+  model-list-journeys-probe — Model-list journeys of autobyteus-9 (model-settings-reality), cases API-11, API-12, API-14, API-14b: the Claude Code CLI changes while the app runs and the model pickers follow it. Real browser (Chromium via playwright-core) -> re
+  on-demand-stored-models-startup — D: ODM-1 LM Studio and Ollama models start after a restart; a host that is down is not a refusal; read and missing is refused; a removed agent 
+  provider-api-key-save-probe — Isolated, synthetic-key browser/API regression for the Settings credential return path.
+## mcp-and-tool-lists
+  mcp-bulk-import — MCP bulk import through the real built server (mcp-bulk-import-errors, autobyteus-190; MCP secrets, autobyteus-244). Purpose: - a mixed import reports each failed entry with its server id and reason, and no env, header or token va
+  mcp-gateway-addresses — The https addresses the built server lists for other nodes (autobyteus-916 REQ-001, REQ-006, UC-003): each names the certificate the node's own https port answers with, at the server's own port and the gateway's path, so another n
+  mcp-github-remote-live — Live check (DS-005, autobyteus-244): GitHub's remote MCP server through a real built server, with its token stored as an MCP secret in that server's own vault. Purpose: the real store → resolve path against GitHub. The test reads 
+  mcp-http-auth-remote-server — Remote (streamable HTTP) MCP server credentials through the real built server. Purpose: a server configured with a fixed `Authorization` header or with the token receives that credential on every request AutoByteus makes: GraphQL 
+  mcp-http-error-status — The HTTP status of a remote MCP server's error answer, through the real built server. Purpose: a remote (streamable HTTP) MCP server that answers every request with 401, 403, 404 or 500 makes GraphQL preview fail with `Failed to p
+  mcp-http-redirect-and-transport — Remote MCP redirects and unsupported transports through the real built server. Purpose: - A remote (streamable HTTP) MCP endpoint that redirects to another origin is not followed: GraphQL preview and discover fail with "HTTP 307 T
+  mcp-secrets-in-vault — MCP server secrets in the vault through the real built server (autobyteus-244), with the tiny MCP test server (Node, autobyteus-189) over stdio and streamable HTTP. Purpose: - a `mcps.json` written before this change (plain values
+  tool-list-update-cases — Live tool list updates (ticket live-tool-list-updates, autobyteus-324). Registered by delegated-launch-defaults-probe.mjs (same owned stack: real Chrome → Nuxt dev → built backend with the scripted AGY CLI, which calls the real Ag
+## memory
+  episodic-catalog — D: EC-01: every kind of run of one agent is in its one catalog, oldest first, exactly the contract | EC-02: a turn updates its entry within 60 s; a new run | EC-03: archive changes no catalog file; a refused delete changes nothing
+  memory-layout-cleanup-regression — D: memory layout cleanup regression | keeps removed run-specific layout symbols out of source and tests
+  memory-search-probe — Memory page probe (work-journal-search): the real server and the real page against a probe-written memory folder (never a user's data). It builds the memory index by the user's click, searches, opens a result at its lines in the W
+  semantic-memory-view-probe — Memory page probe (autobyteus-554, semantic-memory-view-554): the real server and the real page against a probe-written data root (never a user's data). Browse by owner, an agent's page (Episodic, Semantic), a team page (Members),
+## memory-sync
+  memory-sync-large-files — D: Memory Sync large files between two real servers | syncs a 40 MiB attachment, two 20 MiB files and many small files in one run, every request within the limits (AC-001, AC-002) | imports the same attachment under two runs and u
+  memory-sync-multiprocess — D: Memory Sync multi-process backend e2e | syncs fake source memory from one real backend server process into another
+## migrations
+  app-data-migration-summary-schema-migration — D: app-data migration summary Prisma schema migration | rewrites a large released summary in place and preserves nullable and scalar evidence | applies cleanly to a fresh database
+  application-memory-folders-two-nodes — D: an application | the released node received the file into the run in the platform | opens the received file from the old conversation after the update (UC-013, AC-008)
+  boundaries — D: client-data-migrations boundaries | current code imports only the two runners, at their two call sites | migrations import only frozen/ and their own folder; frozen/ imports nothing; no area file imports current code
+## model-routing
+  blocked-router-live — D: Live blocked working agent → Model Router | AC-021 classified usage limit: Grok on the manual card, then an automatic switch
+  model-routing-decisions-probe — Model Routing with real routed data (autobyteus-32 API-14): two disposable backend nodes (`autobyteus-server-ts/dist/app.js`) on fresh data roots, a Nuxt frontend bound to the first ("alpha"), driven in headless Chrome. The runtim
+  model-routing-settings-probe — Real-stack run of Settings → Model Routing → "Agent runtimes now" (autobyteus-303): two disposable backend nodes (`autobyteus-server-ts/dist/app.js`) on fresh data roots and a Nuxt frontend bound to the first, driven in headless C
+  stored-router-launch — AC-018 / ASM-001: exercise the save itself, not just the next router request. Built Studio, real owner Stop/switch, scripted persistent AGY and Codex processes. env -i PATH="$PATH" HOME=<private-temp> TMPDIR="$TMPDIR" RUN_STORED_R
+## nodes
+  node-vocabulary-probe — Browser + server probe for autobyteus-290 (node vocabulary): what the window shows and keeps when a node and the window itself are upgraded over released data. Real servers built from this worktree, `nuxt dev` against alpha, headl
+  nodes-sections-layout-probe — autobyteus-661 F-PC-01: Manage Nodes' private- and local-network parts follow their card's width, not the window's. A fixture page (`fixtures/nodes-sections-layout.page.vue`, invented data, server calls stubbed) renders This node 
+  remote-nodes-page-probe — Browser + server probe for Nodes → Manage Nodes with the approved sections (autobyteus-661 T-6: extensions-ui-516 and private-network-661; FU-661-02 rewrote it from one-nodes-tab's collaboration switch, removed in T-3). It drives 
+## orgs
+  agent-org-draft-retention-probe — D: 
+  agent-org-role-labels-probe — D: 
+  agent-org-task-team-disclosure-probe — Run from autobyteus-web: pnpm test:e2e:agent-org-task-team-disclosure Optional: --output-dir <path> --browser-executable <path> --port <n> --ledger <absolute path>. Proves delegated (task) Team rows in the Agent Org history tree d
+  controlled-org-publication-http — D: keeps delegated-run/task identities, communication references, checkpoint and conversation through fresh reads, reconnect and Stop/restore
+  desktop-org-composer-cases — A fresh Org started from its own view keeps a usable composer on the desktop (autobyteus-684 AC-003, REQ-003). A case of `pnpm -C autobyteus-web test:e2e:mobile-shell`, run by `mobile-shell-probe.mjs` with its stack and desktop de
+  org-container-live — D: OCL-01 (AC-003, REQ-003): a Codex agent unit and an AutoByteus Team member hand off to each other by Org address; both runs | OCL-02 (AC-002, REQ-002): a Codex writer removed while its command waits for approval is tagged leavi
+  org-container-package — D: OC-01 (AC-001, REQ-001, REQ-006): started from the package, the Org is a container of an agent run and a Team run; members Offline; units ar | OC-02 (AC-003, REQ-003): the concierge hands off to /team/writer and the writer hand
+  org-follows-definition — D: OF-01 (REQ-001, AC-001): the Org is a container; its direct agent and its Team are runs of their own, members Offline | OF-02 (REQ-003, AC-003): the direct agent messages a Team member by its Org address; the message is in both
+  scoped-org-history-graphql — D: scoped Org history real HTTP lifecycle | reads one admitted root with collection parity, distinguishes null from errors, and preserves unrelated stored bytes and identities across S
+  stopped-org-workspace-graphql — D: stopped Org workspace real GraphQL lifecycle | atomically saves every configured child, preserves other scopes, and reads the same current (version-less Org tree) package after restart
+## person-profile
+  person-avatar-built-server — D: the person | PA-E2E-001: an uploaded picture is saved, read back, kept in person-profile.json, served with its bytes and kept over a restart; | PA-E2E-002: with a picture set, an agent
+  person-avatar-probe — autobyteus-674 (person-avatar-674) probe: the person's picture beside their messages, desktop and phone. Test-owned data only (never a user's data or a copy of it); synthetic pictures only (a plain coloured square with one letter,
+## projects
+  background-step-stop-own-view — D: BSV the copy
+  closed-run-attachments — D: CRA-1 a reference of a message with the closed run opens through the top run (also after a restart); the run
+  closed-task-input-fence — D: FENCE-1 an agent run: refused with base | FENCE-2 a member of a team run: refused with base | FENCE-3 a run whose Task was deleted is not fenced: it takes the user
+  delegated-copy-project-folder-live — D: 
+  delegated-copy-project-folder — D: DCF-01: an Agent copy of a saved Task of P runs in F; the manager stays in G | DCF-02: a Team copy | DCF-03: a worker of that Task delegates without task_id: the sub-work runs in F, with the manager in G
+  get-project-task-worker-scope — D: SCP-E2E-001 AC-015: each saved Task | SCP-E2E-002 AC-012, AC-013 MCP route: workers read only their own Task; the manager reads any; unknown and other-Project keys are not found | SCP-E2E-003 AC-012, AC-013 native route: the na
+  message-references-every-view — D: MRV-1 standalone, Team and Org roots with a delegated task agent and task team: each view
+  project-manager-ux-probe — Live Projects pages (project-manager-ux): real Nuxt dev frontend + built backend + fresh headless Chrome. Run from the repository root: node autobyteus-web/tests/e2e/projects/project-manager-ux-probe.mjs --output-dir <fresh dir> O
+  project-manager-ux-task-locator-cases — PMU-020..PMU-025 for project-manager-ux-probe.mjs (delegated-copy-task-locator): Task summaries under delegated copy rows in the Workspaces tree, and "Show Task in Projects" from a summary. Same owned stack as the other PMU cases:
+  project-run-history — D: PRH-01: an Agent prepared under P is recorded in P | PRH-02: an unknown Project is refused on prepare, create and Team create ( | PRH-03: a Team created under P lists in P
+  projects-feature-probe — Isolated browser/API regression for the always-available Projects module: the Projects slice Current ordinary-page/continuous-row/context/Refresh contract: PROJ-TASK-MANAGER-20261002-001. Replaces obsolete overlay/card assertions;
+  projects-left-navigation-probe — Projects mode in the left panel (projects-left-navigation, autobyteus-347; a Project lists exactly the runs started under it since projects-tree-one-place, autobyteus-353): real Nuxt dev frontend + built backend + fresh headless C
+  projects-primary-navigation-probe — Renderer-only regression. Own free-port Nuxt, fresh Chrome and temporary fixture pages. Real default layout, both consumers, capability stores, Projects pages and Vue Router; GraphQL/status reads emulated (no backend, database, pr
+  projects-voice-cases — Opt-in journeys for projects-feature-probe.mjs --voice-input. Production routes/components/stores/native media/worklet/HTTP/database are real. Only this computer's Voice Input (its availability read, N-1, and its dictation route, 
+## remote-collaboration
+  list-running-agents-native-and-mcp — D: LRN-1 Studio: both routes list this node | LRN-2 application host: on each route an application
+  pairing-requests-real-servers — D: pairing by request across real servers (autobyteus-661 contract §3 case 2, NAS-49, NAS-50, NAS-53) | PRQ-01 AC-005/AC-007, NAS-49: Pair by plain address waits for the other owner; Accept pairs both as teammates with each other 
+  peer-background-task-status — A peer run's running background task count reaches its delegator's node (autobyteus-448 part 2, REQ-006, the peer route). Two built servers (`dist/app.js`), "alpha" and "beta", each with its own data root, ports and HOME, turn rem
+  peer-runtime-switch-two-server — A run a peer node delegated here switches its agent runtime like a local run (autobyteus-18: REQ-001 … REQ-003; AC-001 … AC-004; TESTING.md Rule 10, there and back with a restart between the Save and the message of the return). Tw
+  remote-run-title-probe — Browser + server probe for run titles in the history sidebar (autobyteus-269 SR-004, the window title rule): a run's stored title wins whenever it has a value; the live first user message only fills in while it is empty. Servers (
+  remote-runs-in-tree-probe — Browser + server probe for remote delegated runs in the run tree (autobyteus-278): what the delegating node's owner sees and does in the window, against test-owned servers built from this worktree (the scripted AGY CLI, no model).
+## restart-resume
+  configured-mcp-tools-after-restart — D: configured MCP tools across a restart and later changes (scripted AGY) | CMR-01: a restored run gets its configured MCP tool after the background load, with no false removal; a new run hears it came | CMR-02: a server that fail
+  delegation-forest-restore — D: DF-1 Team root: a member delegates a task team that delegates a task team that delegates a task agent; restored after Stop | DF-2 Agent root: the agent the user started heads the same forest; restored after Stop | DF-3 Org root
+  restart-reminder-built-server — The restart reminder across real restarts of the BUILT server (autobyteus-448 part 1). Each case runs `dist/app.js` as its own process on a test-owned data root, drives runs through GraphQL and the agent WebSocket as the desktop a
+  running-runs-built-server — A restart keeps a person's runs running (autobyteus-638, AC-001, AC-002, AC-003), across real restarts of the BUILT server. Each case runs `dist/app.js` as its own process on a test-owned data root, drives runs through GraphQL and
+  running-runs-external-runtimes — D: a restart keeps an Antigravity run running (scripted AGY) | RUN-X-AGY-TERM: graceful restart | RUN-X-AGY-KILL: kill
+  unclean-shutdown-delegated-team-restore — D: USR-1 AC-005: 1,241 zero bytes after the coordinator | USR-2 AC-005 variant: a torn last record without a newline | USR-3 AC-005 variant: a torn last record whose newline landed
+## run-history
+  history-list-read-timing — D: times the two list reads before and after many delegations under listed Teams and Orgs
+  large-run-activation-timing — D: records restore, stream-open and first-turn times for a small and a several-MB run
+  open-task-tree-upgrade-startup — D: OT-1 a closure removes the run from the tree (never stored in the tree file); token total and Memory page keep it | OT-2 an upgraded data root: admitted at start; trees hold open runs only; a read writes nothing; a load reads n
+  operationDocuments — D: GraphQL operations | use every fragment they carry | ask for every figure of a usage row wherever they ask for rows: a field left out would read as not known (autobyteus-687)
+  removed-remote-provider-saved-selection-graphql — Saved model selections that name the removed remote AutoByteus provider. Purpose: identifiers such as `gpt-4o:autobyteus@host:8000` were valid while the remote AutoByteus LLM provider existed and may remain in saved work. After th
+  run-history-read-budget-probe — Run-history poll read budget (workspace-tree-vs-chooser, autobyteus-385, design "Tests → API/E2E" and "Risks"). The run section polls the history every 5 s with two GraphQL reads in parallel: `listWorkspaceRunHistory(limitPerAgent
+  standalone-unreadable-tree-containment — D: UC-1 the other runs work, the bad run reports that its data cannot be read, a warning names it, no file changes | UC-2 a new server process starts with the unreadable run file present and the same holds
+  stopped-run-model-config-graphql — D: stopped run model-config GraphQL lifecycle | updates only a stopped standalone run config and restores the same current package after restart | updates exact stopped Team scopes and preserves the current V2 package across resta
+## run-list
+  large-runs-load-less-cases — Large runs load less (ticket large-runs-load-less, autobyteus-358). Registered by delegated-launch-defaults-probe.mjs (same owned stack: real Chrome → Nuxt dev → built backend with the scripted AGY CLI, whose agents call the real 
+  run-expand-motion-live-cases — Runs view expand and collapse on a live run (run-expand-motion, autobyteus-390): opt-in cases of delegated-launch-defaults-probe.mjs (real Chrome → Nuxt dev → this worktree's dist/app.js, scripted AGY, owned data root). The live c
+  run-expand-motion-probe — autobyteus-390 (REQ-001, REQ-002, REQ-004; AC-001, AC-002, AC-005, AC-006): rows of the Runs view never slide. Against the product RunListPanel in real headless Chrome, an Agent run's delegated rows: - expand shows them complete (
+  unlisted-open-run-probe — What an open run shows while the Workspaces run list does not hold it (autobyteus-69 AC-001…AC-008; API/E2E). The web app reads the run list every 5 s. An application's runs are not in it while "Show application runs" is off (the 
+## run-settings
+  existing-run-model-config-probe — Optional --ledger-file <existing path> records each case after evidence persistence.
+  fresh-run-auto-approval-probe — Frontend-only approval regression: real New chat (target switcher, model/workspace menus, Team member settings drawer) → first-send GraphQL transport. Own Nuxt/Chrome and deterministic reads. Launch mutations intentionally return 
+  run-settings-live-probe — Live run-settings probe (ticket run-settings-ui-unification). Real browser (Chrome via playwright-core) → real Nuxt dev → real backend (`dist/app.js`) → real runtimes (Claude Agent SDK `haiku` for the run roots; a Codex App Server
+  settings-model-drill-in-cases — autobyteus-863 AC-002–004, QR-001. Reuse the members probe's stopped Team, real workspace and owned stack. Requires Chrome and pnpm -C autobyteus-server-ts build. No live gate: scripted Codex discovery only. pnpm -C autobyteus-web
+  stored-model-not-offered-cases — Stored model no longer offered (autobyteus-500 G-5: REQ-016, AC-012, D-12), registered by delegated-launch-defaults-probe.mjs. Real browser → real Nuxt dev → the built backend with the probe's scripted AGY, whose `agy models` answ
+## runtime-accounts
+  account-failure-cases — test-catalog-run: (none) #498: one run, real Settings switches, synthetic accounts with the same email but different Codex workspaces. Reopen from history after every switch. #959: the run that stopped at the usage limit, and late
+  claude-sign-in-with-inherited-api-key — autobyteus-923: the node's settings hold an Anthropic API key, and Claude reports an inherited key instead of its sign-in, without email or organization. The check asks Claude as agents are started, without the key. A real HTTP no
+  runtime-account-first-sign-in — autobyteus-498 (AC-015): Sign in on a runtime nobody signed in to yet, and again after that sign-in ended, the same for each of the four runtimes. A real HTTP node, the page's terminal, stand-in vendor programs and synthetic sign-
+  runtime-account-switch-by-agent-members — autobyteus-979 (AC-003, AC-005, AC-006): the agent that switches the account is a Team's member, an Agent directly in an Org, or an agent with a delegated agent at work. The others on the runtime are stopped and continued while it
+  runtime-account-switch-by-agent-timing — autobyteus-979 (AC-005, AC-006, design E-10): the asking agent's turn does not simply end. It is still working a minute after it asked; it has a background command running when its turn ends; a person writes to it while it still a
+  runtime-account-switch-by-agent — autobyteus-979 (AC-001, AC-003, AC-004, AC-005, AC-006, AC-008, QR-002): an agent lists every account with its limits and switches a runtime's account with `switch_agent_runtime_account`, over the Agent Tools MCP server of its own
+  runtime-account-switch-every-runtime — autobyteus-498: one conversation through Switch, Switch back and Remove, the same for each of the four runtimes (AC-005, AC-006, AC-014). A real HTTP node with stand-in vendor programs and synthetic sign-ins. From autobyteus-serve
+  runtime-account-switch-restart-built-server — autobyteus-498 (AC-005, AC-014; TESTING.md rule 10): the server is restarted between a Switch and the next message, there and back, for each runtime: what was chosen and which account began the conversation are read from disk. aut
+## runtime-availability
+  available-agent-runtimes-dependencies — D: available-agent-runtimes dependency direction | is imported by neither runtime-management nor llm-management
+## runtime-installs
+  grok-node-channels — D: Grok node copies and channels | uses unified for a missing program, and re-reads the active channel for a stale Update | does not mistake unreadable output for stable or require an optional offer
+## runtime-switch
+  agy-switch-back-built-server — D: switching back to Antigravity: Org member, delegated copy and Team member | SB-01: an Org member Antigravity -> native -> Antigravity: restart before the third era, a start that fails after the capsule was made, then | SB-02: a
+  agy-switch-back-live — D: LIVE switch back to Antigravity on a Team member | LV-01: a Team member, Antigravity -> other runtime -> Antigravity
+  native-model-handover-built-server — D: native model hand-over of a stopped run on the built server | MH-01: a stopped native run whose model was removed: the menu lists the offered models, Save is a pending model hand-over, the next message | MH-02: re-edits of a na
+  runtime-switch-members-built-server — D: agent runtime switch of Team and Org members on the built server | MS-01: a Team member native -> Antigravity: the save marks that member only, the first message archives exactly the native agent | MS-02: a Team member Antigrav
+  runtime-switch-members-extended-built-server — D: agent runtime switch of Org members and delegated copies: failed starts, restarts, Grok and native targets | EX-01: Org members: a native target whose start fails after its instruction was written and is retried, and a Grok tar
+  runtime-switch-members-live — D: LIVE agent runtime switch of members and a copy between Claude Agent SDK and Codex App Server | LV-01: a Team member, Claude -> Codex -> Claude | LV-02: Org members, a direct Agent and an Agent of a mounted Team, Claude -> Code
+  runtime-switch-members-probe — Agent runtime switch of Team members, Org members and delegated copies in the real app surface (autobyteus-348: REQ-001..REQ-004, the rendered rows and the open runtime menu on nested rows). Real browser (Chrome via playwright-cor
+  runtime-switch-native-built-server — D: agent runtime switch, native runtime and stopped-run settings on the built server | RS-01: native -> Antigravity -> native on one run: each archived segment holds the previous agent | RS-09 (autobyteus-440): Antigravity -> nati
+  runtime-switch-probe — Agent runtime switch of a stopped standalone Agent run in the real app surface (autobyteus-316: REQ-001, REQ-002, REQ-011, REQ-014; AC-001, AC-002, AC-010). Real browser (Chrome via playwright-core) -> real Nuxt dev -> real built 
+## secrets
+  environment-key-source — D: autobyteus-ts environment key source (built packages) | a plain script without the variable gets MissingApiKeyError and loads no node:sqlite | a plain script with only AUTOBYTEUS_TEST_VAULT set gets the key from the test vault 
+  provider-secret-lifecycle-graphql — D: provider and Gemini one-vault GraphQL E2E | saves and replaces a provider key without value readback | exposes only the approved ordinary-provider and Gemini configuration commands
+  removed-remote-provider-leftover-startup — D: upgrade start with removed remote AutoByteus provider leftovers | starts normally, keeps other providers working, lists the host key as deletable custom data, and leaves the vault row inert
+  secret-vault-independent-process-initialization — D: secret vault independent-process initialization | serializes two package compositions on one SQLite target and publishes one key/domain
+  server-restart-secret-lifecycle — D: server restart one-database secret-vault lifecycle | materializes the immutable template, migrates, and reopens value-free
+  shared-node-outage — AC-006–008. Two built nodes, real native SDK transport to a loopback provider, no real keys. */
+  test-vault-module-graph — D: test-vault module graph | detects Prisma where it is loaded (control: the vault runtime) | keeps the shared-vault client free of Prisma, migrations and the importer
+  test-vault-selection — D: Key Vault: built sharing node and connected node | C8: a test address fixes the source; a save, Use, sharing or replacing the connection cannot change it | C2/C4, NAS-87: a local choice survives restart; off and revocation clea
+## server-lifecycle
+  busy-run-stop-now — Stop-now regressions for busy runs, on real processes (autobyteus-284: REQ-001 to REQ-003, BEH-007, DEC-005). - server: a real `dist/app.js` server process. A busy native run is Terminated through GraphQL (returns within 10 s, its
+  data-folder-state-locations — D: a built server | ignores DATABASE_URL, AUTOBYTEUS_MEMORY_DIR and AUTOBYTEUS_LOG_DIR from its environment and its .env
+  native-standalone-host-shutdown — Full standalone host ownership regression (AC-004/005). The first run is ended by its application: its commands stop at run end (autobyteus-338 REQ-009); the second run is live at host close, which drains its commands. Prerequisit
+  prisma-query-log-policy — D: repository_prisma installed package policy | installs exact unpatched 1.0.10 entrypoints without dotenv acquisition code
+## settings
+  agent-settings-focused-cases — Settings of the focused agent (ticket agent-settings-focused, autobyteus-366). Registered by delegated-launch-defaults-probe.mjs (same owned stack: real Chrome → Nuxt dev → built backend with the scripted AGY CLI, whose argv log s
+  settings-saved-model-refresh-cases — Saved Settings regressions. Used by delegated-launch-defaults-probe (same public setup, no persistence edits). Run: pnpm -C autobyteus-web test:e2e:settings-saved-model-refresh --output-dir <fresh absolute dir> Builds current isol
+  switch-settings-cases — autobyteus-820. After build:mobile-web and server build, from autobyteus-web: node tests/e2e/agent-runs/turn-failure-desktop-probe.mjs --settings=all --output-dir=<fresh> Filter: --settings=agent,team,org,copy,dirty,draft,crew. On
+## skills
+  github-skill-sources-probe — Real web frontend + built backend + fresh Chrome. Only outbound GitHub is controlled. Run from repo root: node autobyteus-web/tests/e2e/skills/github-skill-sources-probe.mjs <fresh-output-dir> [ledger] Prerequisites: normal server
+  skill-improvement-removal-cases — Skill Improvement removed (ticket remove-skill-improvement, autobyteus-205). Registered by delegated-launch-defaults-probe.mjs (same owned stack: real Chrome → Nuxt dev → built backend with the scripted AGY CLI, whose argv log sho
+  source-update-state — D: GitHub skill source update state | projects ACTIVE sources with the known latest revision, kept after a failed check | tells the listener after import, check, update (also a failed one) and removal
+## streaming
+  background-agent-renderer-contention-probe — D: 
+  chat-draft-rows-live-probe — Live probe: New chat Draft rows under the Chat row (ticket chat-new-draft-kept-on-navigation). Real browser (Chrome via playwright-core) → real Nuxt dev → real backend (`dist/app.js`) → a real runtime. Everything runs in an owned 
+  own-stream-turns-read-once — D: OST-1 / OST-2: a delegated run opened from its tree row, reconnected, stopped, restored and interrupted shows each turn once | OST-3: an error-ended turn reads the same live, in a reconnect
+## team-org-definitions
+  agent-team-detail-probe — Renderer composition/preservation regression. Prerequisites: pnpm install, nuxt prepare, Chrome. Run: pnpm -C autobyteus-web test:e2e:agent-team-detail --output-dir <fresh path> Options: --browser-executable <path>, --ledger-file 
+  application-team-tools — The tools set on an application's own Team reach the members of the runs the application starts (autobyteus-965, REQ-006), on the BUILT server with a real application worker: the probe application package (`tests/fixtures/applicat
+  team-tools-in-runs — The tools set on a Team reach every member that runs, and nobody else (autobyteus-965), on the BUILT server with a real restart: the definition services, run launch and restore, delegation, an Org, live tool-list updates, each run
+## teams
+  team-activity-presentation-probe — D: 
+  team-group-icon-probe — Renderer-only Team identity regression (restore-team-group-icon AC-001/002/003/005). Prerequisites: pnpm --filter 'autobyteus^...' build; pnpm -C autobyteus-web exec nuxt prepare; installed Chrome (or PLAYWRIGHT_CHROME_EXECUTABLE_
+  team-reload-member-freshness-probe — Real product regression: completed local source edit -> Team Reload -> member inspection. Prerequisites: installed workspace dependencies, graphical macOS/Linux, isolated-launch support. Builds this worktree by default. --skip-bui
+  team-root-ensure-agent-ready — D: RootTeamRun.ensureAgentReady | starts only that member | refuses an agent that is not a member with RUN_NOT_FOUND, starting nothing
+  team-run-config-graphql — D: TeamRun configuration GraphQL and V2 lifecycle | persists the team and exact-Agent configurations and restores them after process restart
+  team-run-follows-definition-live — D: TFL-01 (AC-001, AC-006, DEC-005): the lead hands off to a member added while the team runs; it starts on AutoByteus, does the work and answe | TFL-02 (AC-003, AC-010): a writer removed while its command waits for approval is st
+  team-run-follows-definition — D: TF-01 (AC-001, AC-006): an added member and rule reach the running team; the lead is told, the new member starts on its first message | TF-02 (AC-002, AC-010, AC-006): a removed idle member is refused by address and run ID, lea
+  team-status-live-probe — Universal Team status in the Workspaces tree, live: real Nuxt dev frontend + built backend + fresh headless Chrome. Run from the repository root: pnpm -C autobyteus-web test:e2e:team-status-live --output-dir <fresh dir> Optional: 
+  team-tab-subtree-messages — D: TT-1 / TT-2: a two-hop message in the top run
+  team-task-event-current-contract — D: current Team delegated-execution stream contract (the view | parses the tree snapshot and a change carrying a delegated Agent and a delegated Team under its delegator | rejects the retired per-execution events and malformed tre
+## token-usage
+  token-meter-tps-probe — Durable TPS browser regression (output-tps-precision AC-001,005–008). Owns temporary route, Nuxt and Chromium. Prerequisites: pnpm install, web dependency builds, nuxt prepare; Chromium or --browser-executable. Run: pnpm -C autoby
+  token-statistics-ui-probe — D: 
+  token-usage-record-restart-graphql — D: token usage current-record process restart | reopens unchanged standalone and exact team-member records through built-server GraphQL
+## updates
+  electronUpdaterCachedDownload — D: electron-updater 6.8.9: a cached download emits update-downloaded again | skips the download task and emits update-downloaded for the cached file
+  windowsInstallerUpdate — D: Windows installer of an app update | makes itself silent first when it is an update, and nowhere else | is built with the include that holds the hook
+## user-files
+  diagram-zoom-viewer-probe — D: 
+  event-monitor-file-preview-probe — Current-worktree packaged Electron regression; graphical macOS/Linux + pnpm dependencies. Builds by default. --skip-build requires this worktree's source-current packaged artifact. The saved Team copy's GraphQL reads and initial m
+  owner-scoped-file-reads-probe — run-file-change-owner-scoped-reads (FU-3 of autobyteus-93): every file-change read names its owner. This probe checks it on a probe-owned real stack (this worktree's server dist/app.js + Nuxt dev + headless Chrome), on test-owned 
+  owner-scoped-member-file-changes — D: Team root: configured member, team task agent and a pending file, read through the team run; running, then stopped | Org root: direct agents, a member-team member, an org-root and a member-team task agent, read through the org 
+  search-pdf-preview-probe — AC-001–003 web-equivalent Files journey with real GraphQL/REST/WebSocket/renderer. Prerequisites: installed dependencies, server prebuild + CURRENT build, nuxt prepare, headless Chromium. No RUN gate, providers, credentials or use
+## web-shell
+  AppLeftPanel — D: AppLeftPanel | delegates shell primary navigation policy to the shared owner | keeps the target Nodes/Media policy in the shared shell primary navigation owner
+  default — D: default layout source | does not render redundant current node labels in layout chrome | suppresses the outer shell while application Full screen is active or the page asks for no navigation (Settings)
+  display-size-text-probe — autobyteus-654 M: the desktop's small text follows Settings → Display size. Its classes are rem (`text-[0.625rem]`, `text-[0.6875rem]`, `text-[0.8125rem]`, once 10, 11 and 13 px), so at Default they measure exactly the old pixels 
+  pageLayouts — D: page layouts | lists every page with its layout: only the first-load redirect and /mobile are outside the default layout | has no layout but the default one
+## work-journal
+  neutral-vocabulary — D: neutral vocabulary: ${name} | has converted cases to check | gives every converted case the expected neutral line (AC-001…006)
+  unchanged-lines — D: lines this revision does not change | ${name}: conversation records and built-in tools render byte-identically
+## workspaces
+  workspace-folder-picker-probe — Source-current packaged workspace-input regression. Graphical macOS/Linux, pnpm installed. Default builds and owns an isolated app; --skip-build ONLY reuses this worktree's current build. --native-assisted pauses at real OS dialog
+  workspace-responsive-probe — D: 
+  workspace-views-chooser-cases — Run section views and the chat chooser's Remove (workspace-tree-vs-chooser, autobyteus-385): opt-in cases of delegated-launch-defaults-probe.mjs (real Chrome → Nuxt dev → this worktree's dist/app.js, scripted AGY, owned data root)
+  workspaces-sidebar-dock-probe — R1 / SR-002, AC-001..005 + renderer preservation of AC-006. pnpm -C autobyteus-web test:e2e:workspaces-sidebar-dock --output-dir <fresh dir> [--ledger-file <path>] Prereqs: pnpm install, contract builds, nuxt prepare, Chromium/pla
