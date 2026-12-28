@@ -9,6 +9,7 @@ The latest `code-review-report.md` or `api-e2e-test-review-report.md` is authori
 | CRR-001 | `code-review-report.md` | Implementation review, round 1, IR-001 | N/A | `Pass` | CR-001, CR-002 (both `Low`) |
 | CRR-002 | `code-review-report.md` | Failure-origin review, round 2, API-REV-001 | `Pass` | `Fail` | CR-003 (`High`); CR-001, CR-002 open |
 | CRR-003 | `code-review-report.md` | Implementation review, round 3, IR-002 | `Fail` | `Pass` | CR-001 to CR-003 resolved; CR-004 (`Low`) |
+| CRR-004 | `api-e2e-test-review-report.md` | Test-code review, round 1, API-REV-002 | `Pass` (source) | `Fail` | CR-005 (`High`); CR-004 open |
 
 ## Revision Entries
 
@@ -93,3 +94,31 @@ None.
 - Material score or classification changes: category 1 from 7 to 9.5, category 10 from 9.2 to 10
 - Recommended recipient: `/api_e2e_engineer`
 - Remaining risks or uncertainty: the fix has not run on an iPhone or with a real computer; Gboard's small voice bar was not measured; O-3 is held for evidence.
+
+### CRR-004 — Test code passes; the lost tap on the iPhone is a source defect: Local Fix
+
+- Canonical review report updated: `api-e2e-test-review-report.md`
+- Review entry point and round: `Successful API/E2E Test-Code Review`, round 1
+- Review scope: `N/A` (test-code review)
+- Triggering role, report path, and finding or case IDs: API/E2E Engineer, `api-e2e-execution-coverage-report.md`, API-15
+- Relevant solution revision IDs: `SR-004`
+- Relevant architecture-review revision IDs: `ARCH-REV-002`
+- Relevant implementation revision IDs: `IR-002`
+- Relevant API/E2E revision IDs: `API-REV-001`, `API-REV-002`
+- Relevant delivery revision IDs: `N/A`
+- Prior authoritative result: source review `Pass` (CRR-003); no earlier test review
+- Current authoritative result: `Fail`
+- What changed in the review result and why: the changed test code has no finding. C-11, held for evidence since CRR-002, is now a finding: on the iPhone the tap layer of this ticket makes the next tap fail after a drag on the picture.
+- Supported product scenario / material-premise basis changes: UC-002 fails at the first tap after such a drag, on the iPhone only.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CR-003 | Resolved | Resolved | API-REV-002 | API-06, 08, 09 and 14 pass in both apps |
+| CR-004 | Open, `Low` | Open | - | Not changed yet |
+
+- New or remaining finding IDs: CR-005 (`High`), CR-004 (`Low`)
+- Material score or classification changes: no score in this review; `Local Fix`
+- Recommended recipient: `/implementation_engineer`
+- Remaining risks or uncertainty: the cause inside the iPhone's web view is unknown; no real finger has tried it.
