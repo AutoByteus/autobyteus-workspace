@@ -15,7 +15,7 @@
 // <output-dir>/result.json with screenshots; owned processes and the temp root are always removed.
 //
 // Prerequisite: a current server build (`pnpm -C autobyteus-server-ts build`, or drop --skip-server-build).
-// Usage: node tests/e2e/llm-providers/model-routing-settings-probe.mjs [--skip-server-build] [--output-dir=...]
+// Usage: node tests/e2e/runtime-availability/model-routing-settings-probe.mjs [--skip-server-build] [--output-dir=...]
 //        [--browser-executable=...] [--timeout-ms=30000]
 import { createWriteStream, existsSync } from 'node:fs';
 import fs from 'node:fs/promises';

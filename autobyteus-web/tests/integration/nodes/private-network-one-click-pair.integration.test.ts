@@ -18,7 +18,7 @@
  *
  * Gated: `RUN_PRIVATE_NETWORK_E2E=1`, after `pnpm -C autobyteus-server-ts build`; macOS or Linux. Run:
  *   env -i PATH="$PATH" HOME="$(cd "$(mktemp -d)" && pwd -P)" TMPDIR="$TMPDIR" RUN_PRIVATE_NETWORK_E2E=1 \
- *     pnpm -C autobyteus-web exec vitest run tests/integration/remote-collaboration/private-network-one-click-pair.integration.test.ts
+ *     pnpm -C autobyteus-web exec vitest run tests/integration/nodes/private-network-one-click-pair.integration.test.ts
  */
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'

@@ -21,7 +21,7 @@
 //   MRD-07 no browser errors.
 // Every case records Pass/Fail in <output-dir>/result.json with screenshots; owned processes and the temp root are removed.
 // Prerequisite: a current server build (`pnpm -C autobyteus-server-ts build`).
-// Usage: node tests/e2e/llm-providers/model-routing-decisions-probe.mjs [--output-dir=...] [--browser-executable=...]
+// Usage: node tests/e2e/model-routing/model-routing-decisions-probe.mjs [--output-dir=...] [--browser-executable=...]
 import { createWriteStream, existsSync } from 'node:fs';
 import fs from 'node:fs/promises';
 import net from 'node:net';

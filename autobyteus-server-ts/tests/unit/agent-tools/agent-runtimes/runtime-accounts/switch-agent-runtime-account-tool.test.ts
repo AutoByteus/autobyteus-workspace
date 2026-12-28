@@ -7,25 +7,25 @@ import fs from "node:fs";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { defaultToolRegistry } from "autobyteus-ts/tools/registry/tool-registry.js";
-import { registerAgentRuntimesTools } from "../../../../src/agent-tools/agent-runtimes/register-agent-runtimes-tools.js";
+import { registerAgentRuntimesTools } from "../../../../../src/agent-tools/agent-runtimes/register-agent-runtimes-tools.js";
 import {
   SWITCH_AGENT_RUNTIME_ACCOUNT_FAILED, SWITCH_AGENT_RUNTIME_ACCOUNT_TOOL_DESCRIPTION, SWITCH_AGENT_RUNTIME_ACCOUNT_TOOL_NAME,
   SWITCH_AGENT_RUNTIME_ACCOUNT_UNAVAILABLE,
-} from "../../../../src/agent-tools/agent-runtimes/switch-agent-runtime-account-contract.js";
-import { AgentToolMcpCatalog } from "../../../../src/agent-tools/mcp/agent-tool-mcp-catalog.js";
-import { buildDefaultAgentToolMcpAdapterProviders } from "../../../../src/agent-tools/mcp/providers/default-agent-tool-mcp-adapter-providers.js";
-import { SwitchAgentRuntimeAccountMcpAdapterProvider } from "../../../../src/agent-tools/mcp/providers/switch-agent-runtime-account-mcp-adapter-provider.js";
-import { resolveAutoByteusAgentTools } from "../../../../src/agent-execution/backends/autobyteus/autobyteus-agent-tool-resolver.js";
-import { automaticCollaborationToolNames, buildRuntimeAgentToolExposure } from "../../../../src/agent-execution/shared/runtime-agent-tool-exposure.js";
+} from "../../../../../src/agent-tools/agent-runtimes/switch-agent-runtime-account-contract.js";
+import { AgentToolMcpCatalog } from "../../../../../src/agent-tools/mcp/agent-tool-mcp-catalog.js";
+import { buildDefaultAgentToolMcpAdapterProviders } from "../../../../../src/agent-tools/mcp/providers/default-agent-tool-mcp-adapter-providers.js";
+import { SwitchAgentRuntimeAccountMcpAdapterProvider } from "../../../../../src/agent-tools/mcp/providers/switch-agent-runtime-account-mcp-adapter-provider.js";
+import { resolveAutoByteusAgentTools } from "../../../../../src/agent-execution/backends/autobyteus/autobyteus-agent-tool-resolver.js";
+import { automaticCollaborationToolNames, buildRuntimeAgentToolExposure } from "../../../../../src/agent-execution/shared/runtime-agent-tool-exposure.js";
 import {
   AgentRuntimeStatusService, configureAgentRuntimeStatusService,
-} from "../../../../src/runtime-management/agent-runtimes/agent-runtime-status-service.js";
-import type { SignInReading } from "../../../../src/runtime-management/agent-runtimes/agent-runtime-sign-in-reader.js";
-import { UserInstalls } from "../../../../src/runtime-management/agent-runtimes/user-installs.js";
-import { testMemberExecutionContext } from "../../../fixtures/current-team-run-fixtures.js";
-import { ownRuntimeAccounts } from "../../../helpers/runtime-account-fixtures.js";
-import { OFF_DISCOVERY } from "../../../helpers/explicit-host-collaborators.js";
-import { CLAUDE, strategy } from "../../runtime-management/agent-runtimes/agent-runtime-status-fixtures.js";
+} from "../../../../../src/runtime-management/agent-runtimes/agent-runtime-status-service.js";
+import type { SignInReading } from "../../../../../src/runtime-management/agent-runtimes/agent-runtime-sign-in-reader.js";
+import { UserInstalls } from "../../../../../src/runtime-management/agent-runtimes/user-installs.js";
+import { testMemberExecutionContext } from "../../../../fixtures/current-team-run-fixtures.js";
+import { ownRuntimeAccounts } from "../../../../helpers/runtime-account-fixtures.js";
+import { OFF_DISCOVERY } from "../../../../helpers/explicit-host-collaborators.js";
+import { CLAUDE, strategy } from "../../../runtime-management/agent-runtimes/agent-runtime-status-fixtures.js";
 
 const CHANGED_NOTHING = " Nothing was changed.";
 

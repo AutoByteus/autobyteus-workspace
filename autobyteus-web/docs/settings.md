@@ -852,7 +852,7 @@ states.
   (download bytes or loading), Not downloaded with **Download** (which prepares
   it; no Cancel), or Unavailable with the reason and **Retry**. While the model
   is unavailable every Project shows Unavailable without actions.
-- `tests/e2e/llm-providers/embedding-settings-probe.mjs` (`pnpm test:e2e:embedding-settings`)
+- `tests/e2e/embeddings/embedding-settings-probe.mjs` (`pnpm test:e2e:embedding-settings`)
   drives the section against a real node on a fresh data root, with real
   downloads of the small LEAF-IR model.
 
@@ -1076,9 +1076,9 @@ read through the GraphQL query
   `graphql/queries/modelRoutingQueries.ts`, `graphql/mutations/modelRoutingMutations.ts`;
   types `types/modelRouting.ts`. Copy:
   `localization/messages/{en,zh-CN}/modelRoutingSettings.ts`.
-- Tests: `components/settings/model-routing/__tests__/llm-providers/ModelRoutingManager.spec.ts`
+- Tests: `components/settings/model-routing/__tests__/model-routing/ModelRoutingManager.spec.ts`
   (the page), `AgentRuntimesNowSection.spec.ts`;
-  `tests/e2e/llm-providers/model-routing-settings-probe.mjs`
+  `tests/e2e/runtime-availability/model-routing-settings-probe.mjs`
   (`pnpm test:e2e:model-routing-settings`, after a server build) drives the
   section in a real browser against two real nodes on fresh data roots, with
   scripted runtime CLIs and provider endpoints answered inside each node

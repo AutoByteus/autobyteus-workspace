@@ -9,7 +9,7 @@
 // autobyteus-736 (UI/UX spec own-vpn-736): the same rules for Your VPN's This node states (one VPN found, several, a
 // different VPN, the VPN app off, no VPN, in use) and Found on your VPN, and the provider switch dialog both ways fits
 // the window.
-// Usage: node tests/e2e/remote-collaboration/nodes-sections-layout-probe.mjs [--output-dir=...] [--browser-executable=...]
+// Usage: node tests/e2e/nodes/nodes-sections-layout-probe.mjs [--output-dir=...] [--browser-executable=...]
 import { createWriteStream, existsSync } from 'node:fs';
 import fs from 'node:fs/promises';
 import net from 'node:net';

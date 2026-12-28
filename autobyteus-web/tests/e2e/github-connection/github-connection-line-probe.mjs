@@ -6,7 +6,7 @@
 // WEB-627-02 connect refuses a wrong token, then saves the accepted one; WEB-627-03 the import completes;
 // WEB-627-04 the Skill sources dialog shows the same connection and disconnects it; WEB-627-05 the line in zh-CN.
 // Custody: the token is in no page text, backend log or data-dir file.
-// Run from repo root: node autobyteus-web/tests/e2e/extensions/github-connection-line-probe.mjs <fresh-output-dir>
+// Run from repo root: node autobyteus-web/tests/e2e/github-connection/github-connection-line-probe.mjs <fresh-output-dir>
 // Prerequisites: a current server build (`pnpm -C autobyteus-server-ts build`), installed workspace deps, Chrome.
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';

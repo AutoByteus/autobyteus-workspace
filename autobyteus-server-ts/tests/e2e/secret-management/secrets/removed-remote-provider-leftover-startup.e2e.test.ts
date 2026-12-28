@@ -18,7 +18,7 @@ import { vaultRequest } from '../../helpers/key-vault.js';
  * a custom provider's discovery sends, proving vault resolution still works.
  *
  * Prerequisites: `pnpm -C autobyteus-server-ts build` for the current worktree.
- * Run: `pnpm -C autobyteus-server-ts exec vitest run tests/e2e/secret-management/node-access/removed-remote-provider-leftover-startup.e2e.test.ts --no-watch`
+ * Run: `pnpm -C autobyteus-server-ts exec vitest run tests/e2e/secret-management/secrets/removed-remote-provider-leftover-startup.e2e.test.ts --no-watch`
  * (a clean environment such as `env -i PATH="$PATH" HOME=<temp> TMPDIR="$TMPDIR"` is recommended).
  */
 import fs from 'node:fs';

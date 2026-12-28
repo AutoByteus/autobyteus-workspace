@@ -8,7 +8,7 @@
 // used. INT-007 renders the connected state from an intercepted response (the real connect is covered by the gated
 // live server test `github-credential-proxy-live.e2e.test.ts`). GitHub-repository rows (Update) are covered by the
 // component specs and the live test.
-// Usage: node tests/e2e/extensions/integrations-page-probe.mjs [--skip-server-build] [--output-dir=...]
+// Usage: node tests/e2e/integrations/integrations-page-probe.mjs [--skip-server-build] [--output-dir=...]
 //        [--browser-executable=...] [--timeout-ms=30000]
 import { createWriteStream, existsSync } from 'node:fs';
 import fs from 'node:fs/promises';

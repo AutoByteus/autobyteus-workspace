@@ -25,7 +25,7 @@
 //   B-001 AC-002  A broken address (a file that does not exist): the desktop and the phone show the default icon.
 //   R-001 AC-001, AC-002  Settings → Remove: the default icon in Settings and in the conversation; the node keeps none.
 //
-// Run: node autobyteus-web/tests/e2e/agent-definitions/person-avatar-probe.mjs --output-dir <fresh dir> [--keep]
+// Run: node autobyteus-web/tests/e2e/person-profile/person-avatar-probe.mjs --output-dir <fresh dir> [--keep]
 import fs from 'node:fs';
 import fsp from 'node:fs/promises';
 import net from 'node:net';

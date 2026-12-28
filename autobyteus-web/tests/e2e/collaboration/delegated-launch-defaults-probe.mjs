@@ -93,14 +93,14 @@
 // --skip-build requires this worktree's verified-current bundle.
 // Focused SSR-001..004 cases are opt-in via test:e2e:settings-saved-model-refresh (see its case-module header).
 import { desktopAdapter } from '../fixtures/settings-refresh-desktop.mjs'
-import { registerSavedRefreshCases } from '../settings/settings-saved-model-refresh-cases.mjs'
+import { registerSavedRefreshCases } from '../run-settings/settings-saved-model-refresh-cases.mjs'
 import { registerDelegatedCopyOwnFileCases } from './delegated-copy-own-file-cases.mjs'
 import { registerSkillImprovementRemovalCases } from '../skills/skill-improvement-removal-cases.mjs'
 import { registerToolListUpdateCases } from '../mcp-and-tool-lists/tool-list-update-cases.mjs'
-import { registerAgentSettingsFocusedCases } from '../settings/agent-settings-focused-cases.mjs'
-import { registerLargeRunsLoadLessCases } from '../run-history/large-runs-load-less-cases.mjs'
+import { registerAgentSettingsFocusedCases } from '../run-settings/agent-settings-focused-cases.mjs'
+import { registerLargeRunsLoadLessCases } from '../run-list/large-runs-load-less-cases.mjs'
 import { registerWorkspaceViewsChooserCases } from '../workspaces/workspace-views-chooser-cases.mjs'
-import { registerRunExpandMotionLiveCases } from '../run-history/run-expand-motion-live-cases.mjs'
+import { registerRunExpandMotionLiveCases } from '../run-list/run-expand-motion-live-cases.mjs'
 import { registerStoredModelNotOfferedCases } from '../run-settings/stored-model-not-offered-cases.mjs'
 import { agentRuntimeName } from '@autobyteus/agent-presentation-contracts'
 import { spawn } from 'node:child_process'

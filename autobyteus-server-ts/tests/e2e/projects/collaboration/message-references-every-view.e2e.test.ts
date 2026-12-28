@@ -25,7 +25,7 @@ import {
 // Prerequisite: `pnpm -C autobyteus-server-ts build` for the current worktree (a stale dist is not proof).
 // Run: env -i PATH="$PATH" HOME="$(cd "$(mktemp -d)" && pwd -P)" TMPDIR="$TMPDIR" RUN_AGY_FAILURE_E2E=1 \
 //   ANTIGRAVITY_CLI_COMMAND=$PWD/autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs \
-//   pnpm -C autobyteus-server-ts exec vitest run tests/e2e/projects/projects/message-references-every-view.e2e.test.ts --no-watch
+//   pnpm -C autobyteus-server-ts exec vitest run tests/e2e/projects/collaboration/message-references-every-view.e2e.test.ts --no-watch
 const cli = process.env.ANTIGRAVITY_CLI_COMMAND ?? "";
 const enabled = process.env.RUN_AGY_FAILURE_E2E === "1" && spawnSync(cli, ["--version"], { stdio: "ignore" }).status === 0;
 const suite = enabled ? describe : describe.skip;

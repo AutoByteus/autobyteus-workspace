@@ -1,18 +1,18 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import * as browserServices from "../../../src/agent-tools/browser/browser-tool-service.js";
-import type { BrowserToolService } from "../../../src/agent-tools/browser/browser-tool-service.js";
-import { openTab } from "../../../src/agent-tools/browser/open-tab.js";
-import { listTabs } from "../../../src/agent-tools/browser/list-tabs.js";
-import { BrowserToolsMcpAdapterProvider } from "../../../src/agent-tools/mcp/providers/browser-tools-mcp-adapter-provider.js";
-import { MediaToolsMcpAdapterProvider } from "../../../src/agent-tools/mcp/providers/media-tools-mcp-adapter-provider.js";
-import * as mediaServices from "../../../src/agent-tools/media/media-generation-service.js";
-import type { MediaGenerationService } from "../../../src/agent-tools/media/media-generation-service.js";
-import { buildMediaToolDefinition } from "../../../src/agent-tools/media/media-autobyteus-tools.js";
-import { getMediaToolManifestEntry } from "../../../src/agent-tools/media/media-tool-manifest.js";
-import { agentDiscoveryToolText } from "../../../src/agent-tools/agent-discovery/agent-discovery-refusal.js";
-import { toAgentDiscoveryMcpResult } from "../../../src/agent-tools/mcp/providers/agent-discovery-mcp-result.js";
-import { toAgentToolsMcpStructuredJsonResult } from "../../../src/agent-tools/mcp/agent-tools-mcp-structured-json-result.js";
-import { serializeSendMessageToResult, sendMessageToRejection } from "../../../src/agent-communication/services/send-message-to-tool-result-contract.js";
+import * as browserServices from "../../../../src/agent-tools/browser/browser-tool-service.js";
+import type { BrowserToolService } from "../../../../src/agent-tools/browser/browser-tool-service.js";
+import { openTab } from "../../../../src/agent-tools/browser/open-tab.js";
+import { listTabs } from "../../../../src/agent-tools/browser/list-tabs.js";
+import { BrowserToolsMcpAdapterProvider } from "../../../../src/agent-tools/mcp/providers/browser-tools-mcp-adapter-provider.js";
+import { MediaToolsMcpAdapterProvider } from "../../../../src/agent-tools/mcp/providers/media-tools-mcp-adapter-provider.js";
+import * as mediaServices from "../../../../src/agent-tools/media/media-generation-service.js";
+import type { MediaGenerationService } from "../../../../src/agent-tools/media/media-generation-service.js";
+import { buildMediaToolDefinition } from "../../../../src/agent-tools/media/media-autobyteus-tools.js";
+import { getMediaToolManifestEntry } from "../../../../src/agent-tools/media/media-tool-manifest.js";
+import { agentDiscoveryToolText } from "../../../../src/agent-tools/agent-discovery/agent-discovery-refusal.js";
+import { toAgentDiscoveryMcpResult } from "../../../../src/agent-tools/mcp/providers/agent-discovery-mcp-result.js";
+import { toAgentToolsMcpStructuredJsonResult } from "../../../../src/agent-tools/mcp/agent-tools-mcp-structured-json-result.js";
+import { serializeSendMessageToResult, sendMessageToRejection } from "../../../../src/agent-communication/services/send-message-to-tool-result-contract.js";
 
 /**
  * autobyteus-260 AC-001: each platform tool family applies the one result rule on both routes: a field with no value

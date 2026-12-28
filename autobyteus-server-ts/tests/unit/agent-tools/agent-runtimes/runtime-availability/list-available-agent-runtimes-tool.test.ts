@@ -5,22 +5,22 @@ import { defaultToolRegistry } from "autobyteus-ts/tools/registry/tool-registry.
 import {
   LIST_AVAILABLE_AGENT_RUNTIMES_TOOL_DESCRIPTION, LIST_AVAILABLE_AGENT_RUNTIMES_TOOL_NAME, LIST_AVAILABLE_AGENT_RUNTIMES_UNAVAILABLE,
   listAvailableAgentRuntimesFor,
-} from "../../../../src/agent-tools/agent-runtimes/list-available-agent-runtimes-contract.js";
-import type { PeerDiscoveryChannel } from "../../../../src/agent-collaboration/execution/remote/peer-discovery-channel.js";
-import { registerAgentRuntimesTools } from "../../../../src/agent-tools/agent-runtimes/register-agent-runtimes-tools.js";
-import { ListAvailableAgentRuntimesMcpAdapterProvider } from "../../../../src/agent-tools/mcp/providers/list-available-agent-runtimes-mcp-adapter-provider.js";
-import { buildDefaultAgentToolMcpAdapterProviders } from "../../../../src/agent-tools/mcp/providers/default-agent-tool-mcp-adapter-providers.js";
-import { AgentToolMcpCatalog } from "../../../../src/agent-tools/mcp/agent-tool-mcp-catalog.js";
-import { automaticCollaborationToolNames, buildRuntimeAgentToolExposure } from "../../../../src/agent-execution/shared/runtime-agent-tool-exposure.js";
-import { resolveAutoByteusAgentTools } from "../../../../src/agent-execution/backends/autobyteus/autobyteus-agent-tool-resolver.js";
-import { AvailableAgentRuntimesResolver } from "../../../../src/api/graphql/types/available-agent-runtimes.js";
+} from "../../../../../src/agent-tools/agent-runtimes/list-available-agent-runtimes-contract.js";
+import type { PeerDiscoveryChannel } from "../../../../../src/agent-collaboration/execution/remote/peer-discovery-channel.js";
+import { registerAgentRuntimesTools } from "../../../../../src/agent-tools/agent-runtimes/register-agent-runtimes-tools.js";
+import { ListAvailableAgentRuntimesMcpAdapterProvider } from "../../../../../src/agent-tools/mcp/providers/list-available-agent-runtimes-mcp-adapter-provider.js";
+import { buildDefaultAgentToolMcpAdapterProviders } from "../../../../../src/agent-tools/mcp/providers/default-agent-tool-mcp-adapter-providers.js";
+import { AgentToolMcpCatalog } from "../../../../../src/agent-tools/mcp/agent-tool-mcp-catalog.js";
+import { automaticCollaborationToolNames, buildRuntimeAgentToolExposure } from "../../../../../src/agent-execution/shared/runtime-agent-tool-exposure.js";
+import { resolveAutoByteusAgentTools } from "../../../../../src/agent-execution/backends/autobyteus/autobyteus-agent-tool-resolver.js";
+import { AvailableAgentRuntimesResolver } from "../../../../../src/api/graphql/types/available-agent-runtimes.js";
 import {
   configureAvailableAgentRuntimesService, type AvailableAgentRuntimesService,
-} from "../../../../src/available-agent-runtimes/available-agent-runtimes-service.js";
-import type { AccountsReport, AvailableAgentRuntimesReport } from "../../../../src/available-agent-runtimes/available-agent-runtimes-report.js";
-import { SWITCH_AGENT_RUNTIME_ACCOUNT_TOOL_NAME } from "../../../../src/agent-tools/agent-runtimes/switch-agent-runtime-account-contract.js";
-import { testMemberExecutionContext } from "../../../fixtures/current-team-run-fixtures.js";
-import { OFF_DISCOVERY } from "../../../helpers/explicit-host-collaborators.js";
+} from "../../../../../src/available-agent-runtimes/available-agent-runtimes-service.js";
+import type { AccountsReport, AvailableAgentRuntimesReport } from "../../../../../src/available-agent-runtimes/available-agent-runtimes-report.js";
+import { SWITCH_AGENT_RUNTIME_ACCOUNT_TOOL_NAME } from "../../../../../src/agent-tools/agent-runtimes/switch-agent-runtime-account-contract.js";
+import { testMemberExecutionContext } from "../../../../fixtures/current-team-run-fixtures.js";
+import { OFF_DISCOVERY } from "../../../../helpers/explicit-host-collaborators.js";
 
 const REPORT: AvailableAgentRuntimesReport = {
   checkedAt: "2026-10-25T10:00:00.000Z",

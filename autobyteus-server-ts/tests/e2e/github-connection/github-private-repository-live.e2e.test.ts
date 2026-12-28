@@ -14,7 +14,7 @@
  * fails instead). The token expires 2026-11-25; after that GitHub refuses it (renew the token).
  * Prerequisites: network access to api.github.com, codeload.github.com and github.com; the token can read at least one
  * private repository.
- * Command: AUTOBYTEUS_TEST_VAULT=https://127.0.0.1:29780 RUN_GITHUB_PRIVATE_REPOSITORY_E2E=1 pnpm -C autobyteus-server-ts exec vitest run tests/e2e/integrations/github-private-repository-live.e2e.test.ts --no-watch
+ * Command: AUTOBYTEUS_TEST_VAULT=https://127.0.0.1:29780 RUN_GITHUB_PRIVATE_REPOSITORY_E2E=1 pnpm -C autobyteus-server-ts exec vitest run tests/e2e/github-connection/github-private-repository-live.e2e.test.ts --no-watch
  */
 import fs from "node:fs";
 import os from "node:os";

@@ -5,7 +5,7 @@
 // approved visual references (VIS-*). Owned processes and the temp root are always cleaned up.
 //
 // Downloads: MongoDB LEAF-IR (≈ 24 MB) is downloaded, cancelled and downloaded again; nothing else is downloaded.
-// Usage: node tests/e2e/llm-providers/embedding-settings-probe.mjs [--skip-server-build] [--output-dir=...]
+// Usage: node tests/e2e/embeddings/embedding-settings-probe.mjs [--skip-server-build] [--output-dir=...]
 //        [--browser-executable=...] [--timeout-ms=30000]
 import { createWriteStream, existsSync } from 'node:fs';
 import fs from 'node:fs/promises';
