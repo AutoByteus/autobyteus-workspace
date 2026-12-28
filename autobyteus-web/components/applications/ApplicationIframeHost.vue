@@ -14,15 +14,20 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import {
   APPLICATION_IFRAME_CHANNEL,
+  APPLICATION_IFRAME_COMPUTER_VIEWER_REQUEST_EVENT,
   APPLICATION_IFRAME_CONTRACT_VERSION,
   APPLICATION_IFRAME_OPEN_LINK_EVENT,
   APPLICATION_IFRAME_READY_EVENT,
   APPLICATION_IFRAME_VOICE_INPUT_REQUEST_EVENT,
+  createApplicationComputerViewerUpdateEnvelope,
   createApplicationVoiceInputUpdateEnvelope,
+  isApplicationComputerViewerRequestEnvelope,
   isApplicationIframeEnvelope,
   isApplicationOpenLinkEnvelope,
   isApplicationUiReadyEnvelope,
   isApplicationVoiceInputRequestEnvelope,
+  type ApplicationComputerViewerRequest,
+  type ApplicationComputerViewerUpdate,
   type ApplicationHostBootstrapEnvelope,
   type ApplicationIframeReadySignal,
   type ApplicationVoiceInputRequest,
@@ -47,6 +52,11 @@ const emit = defineEmits<{
   openLink: [url: string]
   /** autobyteus-39 (app chat voice): this page asks to dictate; `useApplicationDictation` decides. */
   voiceInput: [request: ApplicationVoiceInputRequest]
+  /**
+   * autobyteus-986: this page asks about, or for, the host's viewer of one of its computers. `reply` answers this
+   * frame's launch only, and does nothing once it is gone. Only the phone's application host answers.
+   */
+  computerViewer: [request: ApplicationComputerViewerRequest, reply: (update: ApplicationComputerViewerUpdate) => void]
 }>()
 
 /** A sandboxed page has an opaque origin: its messages come from `"null"`, and the host posts to it with `"*"`. */
@@ -123,6 +133,10 @@ const handleIframeMessage = (event: MessageEvent): void => {
     handleVoiceInput(payload)
     return
   }
+  if (payload.eventName === APPLICATION_IFRAME_COMPUTER_VIEWER_REQUEST_EVENT) {
+    handleComputerViewer(payload)
+    return
+  }
   if (payload.eventName !== APPLICATION_IFRAME_READY_EVENT) {
     return
   }
@@ -172,6 +186,20 @@ const handleVoiceInput = (payload: unknown): void => {
   if (payload.payload.iframeLaunchId !== props.descriptor.iframeLaunchId) return
   logIframeHost(`received voice-input request kind=${payload.payload.request.kind} applicationId=${payload.payload.applicationId} iframeLaunchId=${payload.payload.iframeLaunchId}`)
   emit('voiceInput', payload.payload.request)
+}
+
+/** A computer-viewer request (autobyteus-986), with the same checks as the open-link event. */
+const handleComputerViewer = (payload: unknown): void => {
+  if (!isApplicationComputerViewerRequestEnvelope(payload)) return
+  const { applicationId, iframeLaunchId } = props.descriptor
+  if (payload.payload.applicationId !== applicationId) return
+  if (payload.payload.iframeLaunchId !== iframeLaunchId) return
+  logIframeHost(`received computer-viewer request kind=${payload.payload.request.kind} applicationId=${applicationId} iframeLaunchId=${iframeLaunchId}`)
+  const frame = iframeRef.value?.contentWindow
+  emit('computerViewer', payload.payload.request, (update) => {
+    if (!frame || iframeRef.value?.contentWindow !== frame || props.descriptor.iframeLaunchId !== iframeLaunchId) return
+    frame.postMessage(createApplicationComputerViewerUpdateEnvelope({ applicationId, iframeLaunchId, update }), '*')
+  })
 }
 
 /** Tells this frame's page about dictation. The words go to this window only and are never logged. */

@@ -4,7 +4,8 @@
          hidden while another screen shows, so its one kept page stays as it was left (DS-008). The 48 px bar
          ("← Applications", ⋮ with Configure and Reload page while the page is there), the "Can't reach" banner, then the
          application's page or, while it is not there, its state. While the page dictates, the bar also holds the
-         microphone notice (autobyteus-39 app chat voice), and "Applications" is read but not drawn, to make room. -->
+         microphone notice (autobyteus-39 app chat voice), and "Applications" is read but not drawn, to make room.
+         Over all of it, when the page asks, the desktop viewer of one of the application's computers (autobyteus-986). -->
     <header class="flex h-12 flex-shrink-0 items-center border-b border-slate-200 bg-white pl-1 pr-1" data-testid="mobile-application-bar">
       <button
         type="button"
@@ -64,6 +65,7 @@
         presentation="phone"
         :data-testid="`mobile-application-page-${currentId}`"
         @launch-state="surfaceState = $event"
+        @computer-viewer="computer.handle"
       />
       <MobileApplicationState
         v-if="stateView"
@@ -84,6 +86,15 @@
       @back="navigation.back()"
       @saved="onConfigured"
     />
+
+    <MobileDesktopViewer
+      v-if="computer.view.value"
+      :key="computer.view.value.viewId"
+      :target="computer.view.value.target"
+      :title="appName"
+      :first-mode="computer.view.value.mode"
+      @back="navigation.back()"
+    />
   </section>
 </template>
 
@@ -96,6 +107,8 @@ import ApplicationKeptPage from '~/components/applications/fullMode/ApplicationK
 import MobileApplicationConfigure from '~/components/mobile/applications/MobileApplicationConfigure.vue';
 import MobileApplicationLinkConfirm from '~/components/mobile/applications/MobileApplicationLinkConfirm.vue';
 import MobileApplicationState from '~/components/mobile/applications/MobileApplicationState.vue';
+import MobileDesktopViewer from '~/components/mobile/views/MobileDesktopViewer.vue';
+import { useMobileApplicationComputer } from '~/composables/mobile/useMobileApplicationComputer';
 import { useMobileApplicationOpening } from '~/composables/mobile/useMobileApplicationOpening';
 import { useMobileNavigation } from '~/composables/mobile/useMobileNavigation';
 import { getRunningApplicationsFeed } from '~/services/runningApplications/runningApplicationsFeed';
@@ -121,6 +134,7 @@ const opening = useMobileApplicationOpening({
   retryPage: () => keptPage.value?.retry(),
 });
 const { currentId, launch, stateView, stateId } = opening;
+const computer = useMobileApplicationComputer({ currentId, launch, stateId });
 
 const appEntry = computed(() => ({
   name: currentId.value ? applicationStore.getCatalogEntryById(currentId.value)?.name ?? '' : '',
@@ -143,7 +157,8 @@ watch([shown, currentId], ([isShown, id]) => {
   host.setShownApplication(isShown ? id : null);
   if (!isShown) menuOpen.value = false;
 }, { immediate: true });
-watch(() => menuOpen.value || navigation.applicationConfigureOpen.value, (open) => host.setControlsMenuOpen(open), { immediate: true });
+watch(() => menuOpen.value || navigation.applicationConfigureOpen.value || computer.view.value !== null,
+  (open) => host.setControlsMenuOpen(open), { immediate: true });
 const pendingLinkUrl = computed(() => (links.pending && links.pending.applicationId === currentId.value ? links.pending.url : null));
 
 // DS-005: the node's running list while Applications or an application shows, or a page is kept (restart and stop facts).
