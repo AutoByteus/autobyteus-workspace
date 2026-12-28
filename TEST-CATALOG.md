@@ -50,7 +50,7 @@ groups listed, because tests there build, assert or read the changed thing:
    class, its factory or its options) is added, removed or now enforced: every group whose
    tests construct that owner. Typically `agent-runs`, `teams`, `orgs`, `collaboration`,
    `app-runtime` (standalone application hosts, application orchestration), `run-history`.
-   For Codex thread configuration include `skills`: mid-run workspace skill tests also build it.
+   For Codex thread configuration include `running-agent-updates`: mid-run workspace skill tests also build it.
 2. **The tools a run gets** (exposure rules, default or platform-given tools, collaboration
    tools): every runtime group (`*-runtime`), `agent-tools`, `mcp-and-tool-lists`, `running-agent-updates`, `collaboration`, `projects`,
    `app-runtime`; tests assert exact tool lists.
@@ -413,6 +413,7 @@ groups listed, because tests there build, assert or read the changed thing:
   - `autobyteus-server-ts/tests/integration/skill-update-notices/`
   - `autobyteus-server-ts/tests/integration/tool-list-updates/`
   - `autobyteus-server-ts/tests/unit/agent-execution/backends/running-agent-updates/`
+  - `autobyteus-server-ts/tests/unit/agent-execution/running-agent-updates/`
   - `autobyteus-server-ts/tests/unit/skill-update-notices/`
   - `autobyteus-server-ts/tests/unit/tool-list-updates/`
   - `autobyteus-web/tests/e2e/running-agent-updates/`
@@ -427,7 +428,6 @@ groups listed, because tests there build, assert or read the changed thing:
   - `autobyteus-server-ts/tests/integration/skills/`
   - `autobyteus-server-ts/tests/unit/agent-execution/backends/shared/skills/`
   - `autobyteus-server-ts/tests/unit/agent-execution/backends/skills/`
-  - `autobyteus-server-ts/tests/unit/agent-execution/skills/`
   - `autobyteus-server-ts/tests/unit/api/graphql/errors/`
   - `autobyteus-server-ts/tests/unit/skills/`
   - `autobyteus-web/components/skills/`
