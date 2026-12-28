@@ -522,7 +522,7 @@ migrated.
   from `tests/fixtures/grok-acp/*.jsonl` through the ACP layer and the Grok
   profile. Two e2e tests use the fake CLIs (`fake-acp-agent.mjs`,
   `fake-grok-cli.mjs`, `tests/e2e/helpers/grok-fake-cli.ts`):
-  `tests/e2e/runtime/runtime-management/runtime-capability-graphql.e2e.test.ts` covers all five
+  `tests/e2e/runtime/runtime-availability/runtime-capability-graphql.e2e.test.ts` covers all five
   runtime kinds, and `tests/e2e/runtime/grok-runtime/grok-build-runtime-replay.e2e.test.ts`
   covers the catalog, stream and per-call usage, approve, deny→completed,
   mid-turn exit, and unauthenticated start, and the turns Grok starts itself

@@ -14,7 +14,8 @@ path", "Using the test catalog") says how a ticket uses this catalog and where e
   layer key; TESTING.md "Test layers" gives the command of each key.
 - **Keep it true.** `pnpm check:test-catalog` (seconds) refuses a test file that no folder line covers, and every
   malformed line or group. A new test goes into its group's folder, with a name that says what it proves; a new feature
-  gets a new group in the same ticket.
+  gets a new group in the same ticket. Each time you add, change or move a test, evaluate its group: does it still hold
+  exactly one feature? If not, split, merge, rename or move in the same ticket (TESTING.md, "Keeping the catalog true").
 
 **A test file** is any of these, outside `tickets/` and any `/tickets/` folder: a `*.test.*` or `*.spec.*` file
 (`js`, `jsx`, `ts`, `tsx`, `mjs`, `mts`); a `*.type-test.ts` (compiled by its package's `test`); a `*.node-test.mjs`
@@ -69,8 +70,9 @@ groups listed, because tests there build, assert or read the changed thing:
 8. **A runtime's system prompt**: every runtime group (`*-runtime`) and `agent-runs`.
 9. **Startup order, migrations run at start, or the server composition**: `server-lifecycle`,
    `migrations`, `projects`, `remote-collaboration` (startup e2e), `app-runtime`.
-10. **Runtime availability, registration or readiness**: `runtime-management`, every runtime
-    group (`*-runtime`), `app-config` (launch readiness).
+10. **Runtime availability, registration or readiness**: `runtime-availability`, every runtime
+    group (`*-runtime`), `app-config` (launch readiness), and `runtime-accounts` when it changes how
+    a sign-in is read or an account is chosen.
 
 ## Groups
 
@@ -85,82 +87,108 @@ groups listed, because tests there build, assert or read the changed thing:
   - `autobyteus-server-ts/tests/unit/agent-execution/backends/autobyteus/`
 
 ### `codex-runtime`: Codex runtime
-- Proves: The Codex app-server runtime: sign-in, turns, interrupts, compaction, history titles, teams on Codex.
+- Proves: The Codex app-server runtime: sign-in, turns, interrupts, compaction, history titles, teams on Codex, its app-server client and its settings.
 - Needed when: Changes to Codex integration or anything all runtimes share that Codex implements.
-- Code: `autobyteus-server-ts/src/agent-execution/backends/codex`
+- Code: `autobyteus-server-ts/src/agent-execution/backends/codex`; `autobyteus-server-ts/src/runtime-management/codex`
 - Folders:
   - `autobyteus-server-ts/tests/e2e/runtime/codex-runtime/`
   - `autobyteus-server-ts/tests/integration/agent-execution/codex-runtime/`
   - `autobyteus-server-ts/tests/integration/runtime-execution/`
+  - `autobyteus-server-ts/tests/integration/runtime-management/codex/`
   - `autobyteus-server-ts/tests/integration/services/codex-runtime/`
   - `autobyteus-server-ts/tests/unit/agent-execution/backends/codex/`
+  - `autobyteus-server-ts/tests/unit/runtime-management/codex/`
+  - `autobyteus-web/components/settings/__tests__/codex-runtime/`
   - `autobyteus-web/tests/e2e/codex-runtime/`
   - `autobyteus-web/tests/integration/codex-runtime/`
 
 ### `claude-runtime`: Claude Agent SDK runtime
-- Proves: The Claude runtime: sessions, streaming, interrupts, self-started turns, monitor tool, teams on Claude.
+- Proves: The Claude runtime: sessions, streaming, interrupts, self-started turns, monitor tool, teams on Claude, its SDK client and its settings.
 - Needed when: Changes to Claude integration or shared runtime behaviour.
-- Code: `autobyteus-server-ts/src/agent-execution/backends/claude`
+- Code: `autobyteus-server-ts/src/agent-execution/backends/claude`; `autobyteus-server-ts/src/runtime-management/claude`
 - Folders:
   - `autobyteus-server-ts/tests/e2e/runtime/claude-runtime/`
   - `autobyteus-server-ts/tests/integration/agent-execution/claude-runtime/`
+  - `autobyteus-server-ts/tests/integration/runtime-management/claude/`
   - `autobyteus-server-ts/tests/integration/services/claude-runtime/`
   - `autobyteus-server-ts/tests/unit/agent-execution/backends/claude/`
   - `autobyteus-server-ts/tests/unit/agent-execution/input/claude-runtime/`
+  - `autobyteus-server-ts/tests/unit/runtime-management/claude/`
+  - `autobyteus-web/components/settings/__tests__/claude-runtime/`
 
 ### `antigravity-runtime`: Antigravity (AGY) runtime
-- Proves: The AGY runtime: transport, tools, skills, images, compaction rotation, failures, teams on AGY.
+- Proves: The AGY runtime: transport, tools, skills, images, compaction rotation, failures, teams on AGY, and whether its CLI can run.
 - Needed when: Changes to AGY integration or shared runtime behaviour.
-- Code: `autobyteus-server-ts/src/agent-execution/backends/antigravity`
+- Code: `autobyteus-server-ts/src/agent-execution/backends/antigravity`; `autobyteus-server-ts/src/runtime-management/antigravity-*.ts`
 - Folders:
   - `autobyteus-server-ts/tests/agent-work-journal/rendering/antigravity-runtime/`
   - `autobyteus-server-ts/tests/e2e/runtime/antigravity-runtime/`
   - `autobyteus-server-ts/tests/unit/agent-execution/backends/antigravity/`
+  - `autobyteus-server-ts/tests/unit/runtime-management/antigravity/`
   - `autobyteus-web/tests/e2e/antigravity-runtime/`
 
 ### `acp-runtime`: ACP runtime protocol
-- Proves: The Agent Client Protocol layer that the ACP-based runtimes share: sessions, self-started turns, tool calls.
+- Proves: The Agent Client Protocol layer that the ACP-based runtimes share: the connection, agent capabilities, sessions, self-started turns, tool calls.
 - Needed when: Changes to the ACP layer, or to a runtime built on it.
-- Code: `autobyteus-server-ts/src/agent-execution/backends/acp`
+- Code: `autobyteus-server-ts/src/agent-execution/backends/acp`; `autobyteus-server-ts/src/runtime-management/acp`
 - Folders:
   - `autobyteus-server-ts/tests/unit/agent-execution/backends/acp/`
+  - `autobyteus-server-ts/tests/unit/runtime-management/acp/`
 
 ### `grok-runtime`: Grok Build runtime
-- Proves: The Grok Build runtime: live runtime, replay, compaction and real stable and unified agents against a local model (see the header of `grok-build-real-versions.e2e.test.ts`).
+- Proves: The Grok Build runtime: live runtime, launch profile, usage limits, replay, compaction and real stable and unified agents against a local model (see the header of `grok-build-real-versions.e2e.test.ts`).
 - Needed when: Changes to Grok integration, offered versions or channels, or shared runtime behaviour.
-- Code: `autobyteus-server-ts/src/agent-execution/backends/grok`
+- Code: `autobyteus-server-ts/src/agent-execution/backends/grok`; `autobyteus-server-ts/src/runtime-management/grok`
 - Folders:
   - `autobyteus-server-ts/tests/e2e/runtime/grok-runtime/`
   - `autobyteus-server-ts/tests/unit/agent-execution/backends/grok/`
+  - `autobyteus-server-ts/tests/unit/runtime-management/grok/`
   - `autobyteus-web/utils/__tests__/grok-runtime/`
 
 ### `deepseek-runtime`: DeepSeek harness runtime
 - Proves: The DeepSeek harness runtime, standalone and in collaboration.
 - Needed when: Changes to the DeepSeek harness or shared runtime behaviour.
-- Code: `autobyteus-server-ts/src/agent-execution/backends/deepseek-harness`
+- Code: `autobyteus-server-ts/src/agent-execution/backends/deepseek-harness`; `autobyteus-server-ts/src/runtime-management/deepseek-harness`
 - Folders:
   - `autobyteus-server-ts/tests/e2e/runtime/deepseek-runtime/`
   - `autobyteus-server-ts/tests/unit/agent-execution/backends/deepseek-harness/`
+  - `autobyteus-server-ts/tests/unit/runtime-management/deepseek-harness/`
   - `autobyteus-web/utils/__tests__/deepseek-runtime/`
 
-### `runtime-management`: Runtimes: availability and capabilities
-- Proves: Which runtimes are available, signed in, offered models, runtime capabilities, the Agent Runtimes settings; on image nodes, the node's own installs and updates of the agent runtimes (store, shims, rollback, the automatic switch; on a real image node in the gated `agent-runtime-node-installs-container.e2e.test.ts`).
-- Needed when: Adding a runtime, changing availability, sign-in checks, model lists, how a node installs or updates agent runtimes, or the image's agent runtimes.
-- Code: `autobyteus-server-ts/src/available-agent-runtimes`; `autobyteus-server-ts/src/runtime-management`; `autobyteus-server-ts/src/launch-preferences`; autobyteus-web/{components,services,composables,utils,stores}/ named capabilities
+### `runtime-availability`: Runtimes: availability, sign-in and models
+- Proves: Which runtimes are available and signed in, the models and usage limits they report, launch checks, and the Agent Runtimes page.
+- Needed when: Adding a runtime, or changing availability, sign-in checks, model lists, usage limits or that page.
+- Code: `autobyteus-server-ts/src/available-agent-runtimes`; `autobyteus-server-ts/src/launch-preferences`; `autobyteus-server-ts/src/runtime-management` (its own files and `agent-runtimes`); autobyteus-web/{components,composables,stores}/ named agent-runtimes, useAgentRuntimes, runtimeCapabilities
 - Folders:
-  - `autobyteus-server-ts/tests/e2e/runtime/runtime-management/`
-  - `autobyteus-server-ts/tests/integration/runtime-management/`
-  - `autobyteus-server-ts/tests/unit/api/graphql/runtime-management/`
+  - `autobyteus-server-ts/tests/e2e/runtime/runtime-availability/`
+  - `autobyteus-server-ts/tests/unit/api/graphql/runtime-availability/`
   - `autobyteus-server-ts/tests/unit/available-agent-runtimes/`
   - `autobyteus-server-ts/tests/unit/launch-preferences/`
-  - `autobyteus-server-ts/tests/unit/runtime-management/`
-  - `autobyteus-web/components/settings/__tests__/runtime-management/`
+  - `autobyteus-server-ts/tests/unit/runtime-management/agent-runtimes/`
+  - `autobyteus-server-ts/tests/unit/runtime-management/runtime-availability/`
   - `autobyteus-web/components/settings/agent-runtimes/`
-  - `autobyteus-web/components/settings/model-routing/__tests__/runtime-management/`
+  - `autobyteus-web/components/settings/model-routing/__tests__/runtime-availability/`
   - `autobyteus-web/composables/settings/`
-  - `autobyteus-web/stores/__tests__/runtime-management/`
-  - `autobyteus-web/stores/capabilities/`
-  - `autobyteus-web/tests/e2e/runtime-management/`
+  - `autobyteus-web/stores/__tests__/runtime-availability/`
+  - `autobyteus-web/tests/e2e/runtime-availability/`
+
+### `runtime-accounts`: Runtime accounts
+- Proves: Several accounts per runtime, their sign-ins, Switch, and what running agents, teams and applications do at a Switch.
+- Needed when: Changes to accounts, signing in to one, or switching; pick `restart-resume` too when the stops or continuations change.
+- Code: `autobyteus-server-ts/src/runtime-management/runtime-accounts`
+- Folders:
+  - `autobyteus-server-ts/tests/e2e/runtime/runtime-accounts/`
+  - `autobyteus-server-ts/tests/unit/runtime-management/runtime-accounts/`
+  - `autobyteus-web/components/settings/__tests__/runtime-accounts/`
+  - `autobyteus-web/tests/e2e/runtime-accounts/`
+
+### `runtime-installs`: Runtime installs and updates
+- Proves: Installing and updating the agent runtimes, version order, the update offer, and a node's own installs (store, shims, rollback, the automatic switch; on a real image node in the gated `agent-runtime-node-installs-container.e2e.test.ts`).
+- Needed when: Changes to how runtimes are installed or updated, or to the image's agent runtimes.
+- Code: `autobyteus-server-ts/src/runtime-management/agent-runtime-installs`
+- Folders:
+  - `autobyteus-server-ts/tests/e2e/runtime/runtime-installs/`
+  - `autobyteus-server-ts/tests/unit/runtime-management/agent-runtime-installs/`
 
 ### `runtime-switch`: Runtime switch and handover
 - Proves: Switching a run's or team members' runtime and model, handover notices, switch-back.
@@ -949,7 +977,7 @@ groups listed, because tests there build, assert or read the changed thing:
 ### `updates`: Updates
 - Proves: Update notifications, node updates, the desktop updater.
 - Needed when: Changes to updates.
-- Code: `autobyteus-server-ts/src/node-update`; `autobyteus-server-ts/src/update-notifications`; autobyteus-web/{components,services,composables,utils,stores}/ named nodeautoupdate, updatenotifications, updater
+- Code: `autobyteus-server-ts/src/node-update`; `autobyteus-server-ts/src/update-notifications`; autobyteus-web/{components,services,composables,utils,stores}/ named nodeautoupdate, updatenotifications, updater; `autobyteus-web/stores/capabilities`
 - Folders:
   - `autobyteus-server-ts/tests/e2e/update-notifications/`
   - `autobyteus-server-ts/tests/unit/api/graphql/updates/`
@@ -962,6 +990,7 @@ groups listed, because tests there build, assert or read the changed thing:
   - `autobyteus-web/electron/updater/`
   - `autobyteus-web/services/updateNotifications/`
   - `autobyteus-web/stores/__tests__/updates/`
+  - `autobyteus-web/stores/capabilities/`
 
 ### `migrations`: Data migrations
 - Proves: App data migrations and client data migrations, their order and upgrade paths.

@@ -21,7 +21,7 @@
   "tests/e2e/runtime/claude-runtime/claude-team-inter-agent-roundtrip.e2e.test.ts": 1,
   "tests/e2e/runtime/codex-runtime/codex-team-inter-agent-roundtrip.e2e.test.ts": 1,
   "tests/e2e/runtime/grok-runtime/grok-build-compaction-live.e2e.test.ts": 2,
-  "tests/e2e/runtime/runtime-management/available-agent-runtimes-graphql.e2e.test.ts": 3,
+  "tests/e2e/runtime/runtime-availability/available-agent-runtimes-graphql.e2e.test.ts": 3,
   "tests/e2e/runtime/skills/configured-skill-on-demand-loading.e2e.test.ts": 2,
   "tests/e2e/runtime/skills/skill-update-notice-live.e2e.test.ts": 6,
   "tests/e2e/runtime/teams/mixed-team-runtime-graphql.e2e.test.ts": 3,

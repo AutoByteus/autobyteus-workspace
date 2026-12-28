@@ -107,7 +107,7 @@
     "test:e2e:internal-agents": "node tests/e2e/agent-definitions/internal-agents-probe.mjs",
     "test:e2e:model-routing-settings": "node tests/e2e/llm-providers/model-routing-settings-probe.mjs",
     "test:e2e:model-routing-decisions": "node tests/e2e/llm-providers/model-routing-decisions-probe.mjs",
-    "test:e2e:agent-runtimes-settings": "node tests/e2e/runtime-management/agent-runtimes-settings-probe.mjs",
+    "test:e2e:agent-runtimes-settings": "node tests/e2e/runtime-availability/agent-runtimes-settings-probe.mjs",
     "test:e2e:project-manager-ux": "node tests/e2e/projects/project-manager-ux-probe.mjs",
     "test:e2e:chat-entry-live": "node tests/e2e/composer/chat-entry-live-probe.mjs",
     "test:e2e:chat-draft-rows-live": "node tests/e2e/streaming/chat-draft-rows-live-probe.mjs",
