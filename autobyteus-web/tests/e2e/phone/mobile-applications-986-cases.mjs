@@ -1,7 +1,7 @@
 // An application's computers on the phone's production bundle (autobyteus-986): the sample application Computer Desk's
 // page lists and shows its computer, and the user takes it over in the phone's desktop viewer. Cases of
 // `pnpm -C autobyteus-web test:e2e:mobile-shell`, run by `mobile-shell-probe.mjs` after its other modules
-// (`--cases=MSP-986-1,…,MSP-986-7` runs only these).
+// (`--cases=MSP-986-1,…,MSP-986-8` runs only these).
 //
 // Stack (owned by these cases, removed at their end, inside the probe's temp root):
 // - apps986, one more node from this worktree's `autobyteus-server-ts/dist/app.js`, started with the server test fixture
@@ -16,7 +16,7 @@
 //
 // Cases:
 //   MSP-986-1 AC-001, AC-008 (UC-001, UC-012)  The page lists only Computer Desk's computer; Show draws its picture in the
-//             page over one view-only stream.
+//             page over one view-only stream. The cases after it need the application it opens.
 //   MSP-986-2 AC-002, AC-003 (UC-002, UC-003, UC-005)  The page's Control opens the viewer over the application, titled
 //             "Computer Desk", in Control, with one stream; a tap arrives once at its place; typed text arrives; with the
 //             window shorter the picture keeps its size and the tapped place stays in view; from full screen Back leaves
@@ -26,6 +26,9 @@
 //   MSP-986-4 AC-005 (UC-004)  In Control, two fingers on a fitted picture scroll the computer; ten pinches and two-finger
 //             moves, each followed by one tap: every tap arrives once at its place, and there is no other press.
 //   MSP-986-5 AC-013 (UC-013)  The page's picture closes while the page is hidden and comes back in View when it is shown.
+//   MSP-986-8 AC-005, AC-012 (UC-004)  The phone on its side: in the viewer the picture stays fitted when Control connects
+//             and when full screen is left; a tap arrives at its place; after two fingers zoom, Fit fits it again. It runs
+//             before MSP-986-6, which removes the phone.
 //   MSP-986-6 AC-007 (UC-007)  With the viewer open: the application stopped on the computer closes it; a reload of the
 //             phone on the viewer's entry shows the application; Phone Access off ends the stream and the viewer says it is
 //             not allowed; removing the phone ends the stream and the viewer: the phone is on its pairing screen.
@@ -48,7 +51,7 @@ const SCREEN = { width: 1920, height: 1080 };
 /** The field on the fake screen, and its middle. */
 const FIELD = { x: 660, y: 500, width: 600, height: 80 };
 const FIELD_MIDDLE = { x: FIELD.x + FIELD.width / 2, y: FIELD.y + FIELD.height / 2 };
-export const MOBILE_APPLICATIONS_986_CASE_IDS = ['MSP-986-1', 'MSP-986-2', 'MSP-986-3', 'MSP-986-4', 'MSP-986-5', 'MSP-986-6', 'MSP-986-7'];
+export const MOBILE_APPLICATIONS_986_CASE_IDS = ['MSP-986-1', 'MSP-986-2', 'MSP-986-3', 'MSP-986-4', 'MSP-986-5', 'MSP-986-8', 'MSP-986-6', 'MSP-986-7'];
 const sel = id => `[data-testid="${id}"]`;
 const hidePass = text => String(text).replace(/pp\.device_[0-9a-f]+\.[A-Za-z0-9_-]+/g, 'pp.…');
 
@@ -463,6 +466,56 @@ export const runMobileApplications986Cases = async (probe) => {
       assert(shown === 1 && hidden.streams === 0 && !hidden.notice, 'AC-013 the picture closes while the page is hidden, with no error', facts);
       assert(back.streams === 1 && back.newStreams === 1 && back.mode === 'view', 'AC-013 the picture is back in View when the page is shown', facts);
       return facts;
+    });
+
+    await runCase('MSP-986-8', async () => {
+      currentCase = 'MSP-986-8';
+      await page.setViewportSize({ width: viewport.height, height: viewport.width });
+      try {
+        frame = await frameOf();
+        await showInPage(frame);
+        await frame.locator('[data-mode="control"]').click();
+        await viewer.waitFor();
+        await inControl();
+        await connected();
+        /** Whether the whole picture is inside its room, as large as one of the room's sides allows. */
+        const fit = async () => {
+          await sleep(600);
+          const rect = await canvasRect();
+          const room = await stageRect();
+          const inside = rect.width <= room.width + 1 && rect.height <= room.height + 1;
+          const fills = Math.abs(rect.width - room.width) < 2 || Math.abs(rect.height - room.height) < 2;
+          return { rect, room, fitted: inside && fills, fitButton: await viewer.locator(sel('mobile-desktop-viewer-fit')).count() };
+        };
+        const atConnect = await fit();
+        await shot('MSP-986-8-landscape-control');
+        const tap = await tapComputer(FIELD_MIDDLE);
+        await page.locator(sel('mobile-desktop-viewer-full-screen')).click();
+        await waitFor('full screen', async () => (await viewerFacts()).fullScreen === 'true', 10_000);
+        const full = await fit();
+        await page.goBack();
+        await waitFor('out of full screen', async () => (await viewerFacts()).fullScreen === 'false', 10_000);
+        await inControl();
+        const left = await fit();
+        const { room } = left;
+        const middle = { x: room.x + room.width / 2, y: room.y + room.height / 2 };
+        await twoFingers([{ x: middle.x - 30, y: middle.y }, { x: middle.x + 30, y: middle.y }], [{ x: middle.x - 90, y: middle.y }, { x: middle.x + 90, y: middle.y }]);
+        const zoomed = await fit();
+        await shot('MSP-986-8-landscape-zoomed');
+        await viewer.locator(sel('mobile-desktop-viewer-fit')).click();
+        const again = await fit();
+        await viewer.locator(sel('mobile-screen-back')).click();
+        await viewer.waitFor({ state: 'detached' });
+        const facts = { atConnect, tap, full, left, zoomed, again };
+        assert(atConnect.fitted && atConnect.fitButton === 0, 'AC-012 on its side a fitted picture stays fitted when Control connects', facts);
+        assert(tap.presses.length === 1 && near(tap.presses[0], FIELD_MIDDLE, tap.rect), 'on its side a tap arrives once at its place', facts);
+        assert(full.fitted && left.fitted && left.fitButton === 0, 'AC-012 the picture is fitted in full screen and stays fitted when it is left', facts);
+        assert(zoomed.rect.width > left.rect.width * 1.5 && zoomed.fitButton === 1, 'AC-005 two fingers zoom in Control', facts);
+        assert(again.fitted && Math.abs(again.rect.width - left.rect.width) < 1, 'Fit fits the picture again', facts);
+        return facts;
+      } finally {
+        await page.setViewportSize(viewport);
+      }
     });
 
     await runCase('MSP-986-6', async () => {
