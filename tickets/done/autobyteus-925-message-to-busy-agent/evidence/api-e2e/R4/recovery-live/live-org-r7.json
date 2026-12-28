@@ -1,0 +1,9 @@
+{
+  "case": "LIVE-ORG-R7",
+  "model": "gemini-4-hydrogen-medium",
+  "orgRunId": "agy_recovery_org_919f2ffd_1d50_4aa8_bd89_d9fe5558b29f_586ad5ec40614679b6eb05eb2041ab8b",
+  "directorRunId": "agy_recovery_director_919f2ffd_1d50_4aa8_bd89_d9_1f1e394e0183423dbc21da243806d279",
+  "workerRunId": "agy_recovery_worker_919f2ffd_1d50_4aa8_bd89_d9fe_d0ea0f82798045078090f3e289dddbe3",
+  "result": "Fail",
+  "error": "AssertionError: expected null to be 'TURN_COMPLETED' // Object.is equality"
+}

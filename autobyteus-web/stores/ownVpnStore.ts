@@ -31,8 +31,14 @@ export interface SwitchPreview {
   /** The VPN the routed side uses: to a routed provider, the connected VPNs (one, or several to choose from); back from one, the VPN in use. */
   vpn: { connected: boolean; address: string | null; range: string | null; several: number; offers: { address: string; range: string | null }[] } | null
   pairedOver: { nodeId: string; name: string }[]
+  /** autobyteus-945: a network its owner still has to set up: the switch is done at once. */
+  needsSetup: boolean
+  /** autobyteus-945: the devices for which the present network ends, when this computer is its server. */
+  endsFor: string[]
 }
-export type SwitchOutcome = { ok: true } | { ok: false; message: string }
+/** autobyteus-945: why a switch to a network the owner runs went back; the dialog holds the sentence. */
+export interface SwitchCause { code: 'noAnswer' | 'portInUse' | 'notStarted'; server: string | null; port: number | null }
+export type SwitchOutcome = { ok: true } | { ok: false; message: string; cause?: SwitchCause | null }
 
 type ServerVpn = {
   state: 'noVpn' | 'vpnOff' | 'offer' | 'vpnChanged' | 'inUse' | 'container' | 'notRouted'
@@ -46,8 +52,10 @@ type ServerPreview = {
   pairedOverFrom: { nodeId: string; name: string }[]
   needsChoice: boolean
   blocked: 'VPN_NOT_CONNECTED' | null
+  needsSetup: boolean
+  endsFor: string[]
   switching: boolean
-  lastSwitch: { to: string; outcome: 'switched' | 'failed'; reason: string | null; at: string } | null
+  lastSwitch: { to: string; outcome: 'switched' | 'failed'; reason: string | null; cause: SwitchCause | null; at: string } | null
 }
 
 const STATE_OF: Record<ServerVpn['state'], OwnVpnState> = {
@@ -100,8 +108,8 @@ export const useOwnVpnStore = defineStore('ownVpn', () => {
     if (status.value?.state !== 'using') { found.value = []; lookState.value = null; return }
     looking.value = true
     try {
-      const data = await query<{ foundNodes: { privateNetwork: { state: string; nodes: FoundOnVpn[] } } }>(GetVpnFoundNodes)
-      const answer = data?.foundNodes.privateNetwork
+      const data = await query<{ foundOnPrivateNetwork: { state: string; nodes: FoundOnVpn[] } }>(GetVpnFoundNodes)
+      const answer = data?.foundOnPrivateNetwork
       found.value = answer?.nodes.map((node) => ({ nodeId: node.nodeId, name: node.name, address: node.address })) ?? []
       lookState.value = answer?.state === 'tooLarge' || answer?.state === 'rangeUnknown' ? answer.state : 'using'
     } catch {
@@ -150,7 +158,8 @@ export const useOwnVpnStore = defineStore('ownVpn', () => {
     } else if (inUse) {
       vpn = { connected: true, address: inUse.address, range: inUse.range, several: 0, offers: [] }
     }
-    return { from: preview.from, toRouted, vpn, pairedOver: preview.pairedOverFrom.map((peer) => ({ ...peer })) }
+    return { from: preview.from, toRouted, vpn, pairedOver: preview.pairedOverFrom.map((peer) => ({ ...peer })),
+      needsSetup: preview.needsSetup, endsFor: [...preview.endsFor] }
   }
   /**
    * Switches this node's provider: the node answers once the switch has started and finishes it by itself (it may wait up
@@ -177,7 +186,7 @@ export const useOwnVpnStore = defineStore('ownVpn', () => {
       if (preview === undefined) return { ok: true }
       if (!preview || preview.switching) continue
       const last = preview.lastSwitch
-      if (last && last.at !== before) return last.outcome === 'switched' ? { ok: true } : { ok: false, message: last.reason ?? '' }
+      if (last && last.at !== before) return last.outcome === 'switched' ? { ok: true } : { ok: false, message: last.reason ?? '', cause: last.cause }
     }
     return { ok: true }
   }

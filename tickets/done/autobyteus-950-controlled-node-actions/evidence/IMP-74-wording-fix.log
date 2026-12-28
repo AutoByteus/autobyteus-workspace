@@ -1,0 +1,28 @@
+==== excerpt of /private/tmp/ab950.WbG2F3/logs/IMP-74-a-webunits.log
+# check: IMP-74
+# command: (cd <repository root>; caffeinate -i pnpm -C autobyteus-web test:nuxt components/settings/__tests__/remote-collaboration/NodeManager.spec.ts components/settings/nodes/__tests__/node-access/NodeAccessNotice.spec.ts components/settings/nodes/__tests__/remote-collaboration/AddNodePanel.spec.ts components/settings/nodes/__tests__/remote-collaboration/NodeChangeDialog.spec.ts components/settings/nodes/__tests__/remote-collaboration/NodeRow.spec.ts components/settings/nodes/__tests__/remote-collaboration/NodeSections.spec.ts components/settings/nodes/__tests__/remote-collaboration/NodeTakeControl.spec.ts components/settings/nodes/__tests__/remote-collaboration/OwnVpn.spec.ts components/settings/nodes/__tests__/remote-collaboration/OwnerRunVpn.spec.ts components/settings/nodes/__tests__/remote-collaboration/PrivateNetworkCard.spec.ts components/settings/nodes/__tests__/remote-collaboration/ThisNodeCard.spec.ts components/settings/nodes/__tests__/updates/NodeAutoUpdate.spec.ts components/settings/nodes/__tests__/updates/NodeServerUpdate.spec.ts components/settings/nodes/__tests__/updates/nodeServerUpdateStore.spec.ts composables/__tests__/computers/useControlledComputerNodes.spec.ts composables/__tests__/computers/useDesktopConnection.spec.ts composables/__tests__/computers/useNodeDesktopAvailability.spec.ts composables/__tests__/computers/useVncSession.spec.ts composables/__tests__/node-access/useAddWithAccessCode.spec.ts localization/messages/__tests__/agentOrgTicketSurfaceCatalog.spec.ts localization/messages/__tests__/agentRuntimesSettingsCatalog.spec.ts localization/messages/__tests__/backgroundTaskPanelCatalog.spec.ts localization/messages/__tests__/engineUpdateStepsCatalog.spec.ts localization/messages/__tests__/eventMonitorFeedCatalog.spec.ts localization/messages/__tests__/flatTeamAgentOrgCatalog.spec.ts localization/messages/__tests__/mobileSettingsCatalog.spec.ts localization/messages/__tests__/projectsCatalog.spec.ts localization/messages/__tests__/runSettingsCatalog.spec.ts localization/messages/__tests__/sendNotDeliveredCatalog.spec.ts localization/messages/__tests__/shellCatalog.spec.ts localization/messages/__tests__/stopInterruptCatalog.spec.ts localization/messages/__tests__/zhCnActionLabelConsistency.spec.ts localization/messages/__tests__/zhCnGlossaryConsistency.spec.ts pages/__tests__/remote-collaboration/nodes.spec.ts services/nodeCollaboration/__tests__/nodeCollaborationApi.spec.ts services/nodeCollaboration/__tests__/nodeCollaborationConnector.spec.ts stores/__tests__/computers/managedComputersStore.spec.ts stores/__tests__/computers/sharedFoldersStore.spec.ts stores/__tests__/computers/windowsSharedFoldersStore.spec.ts stores/__tests__/remote-collaboration/nodeChangeDialogStore.spec.ts stores/__tests__/remote-collaboration/nodeListStore.spec.ts stores/__tests__/remote-collaboration/nodeRowStatus.spec.ts stores/__tests__/remote-collaboration/nodeStore.spec.ts stores/__tests__/remote-collaboration/ownVpnStore.spec.ts stores/__tests__/remote-collaboration/privateNetworkNodesStore.spec.ts stores/__tests__/remote-collaboration/remoteCollaborationOffersStore.spec.ts stores/__tests__/remote-collaboration/remoteCollaborationStore.spec.ts stores/__tests__/remote-collaboration/windowNodeContextStore.spec.ts stores/__tests__/updates/appUpdateStore.autoCheck.spec.ts stores/__tests__/updates/appUpdateStore.automatic.spec.ts stores/__tests__/updates/appUpdateStore.spec.ts stores/__tests__/updates/updateAutomationStore.spec.ts stores/__tests__/updates/updateNotificationsStore.spec.ts --run --maxWorkers=2)
+# commit: c862383ffd
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-25 19:28 CET, load 7.13 10.53 11.75
+ Test Files  53 passed (53)
+      Tests  465 passed (465)
+   Duration  55.21s (transform 5.57s, setup 85.46s, collect 3.50s, tests 1.70s, environment 7.29s, prepare 4.32s)
+exit 0
+
+==== excerpt of /private/tmp/ab950.WbG2F3/logs/IMP-74-b-localization-boundary.log
+# check: IMP-74
+# command: (cd <repository root>; pnpm -C autobyteus-web guard:localization-boundary)
+# commit: c862383ffd
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-25 19:29 CET, load 12.23 11.19 11.91
+[guard:localization-boundary] Passed.
+exit 0
+
+==== excerpt of /private/tmp/ab950.WbG2F3/logs/IMP-74-c-localization-literals.log
+# check: IMP-74
+# command: (cd <repository root>; pnpm -C autobyteus-web audit:localization-literals)
+# commit: c862383ffd
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-25 19:29 CET, load 12.23 11.19 11.91
+[audit:localization-literals] Passed with zero unresolved findings.
+exit 0

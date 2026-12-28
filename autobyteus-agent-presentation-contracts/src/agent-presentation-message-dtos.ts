@@ -9,7 +9,7 @@ import {
   nullableNonEmptyStringSchema,
   serverTimeSchema,
 } from "./schema-helpers.js";
-import { agentTokenUsageRunSummarySchema } from "./token-usage-presentation-dto.js";
+import { agentTokenUsageUpdateSchema } from "./token-usage-presentation-dto.js";
 
 const turnId = nullableNonEmptyStringSchema;
 const segmentType = z.enum(["text", "tool_call", "write_file", "edit_file", "run_bash", "reasoning", "media"]);
@@ -54,43 +54,6 @@ export const backgroundTaskEndReasonSchema = z.enum(["time_limit", "low_memory",
 export type BackgroundTaskKind = z.infer<typeof backgroundTaskKindSchema>;
 export type BackgroundTaskStatus = z.infer<typeof backgroundTaskStatusSchema>;
 export type BackgroundTaskEndReason = z.infer<typeof backgroundTaskEndReasonSchema>;
-
-/** One model call's TPS as its runtime measured it; null when the call has none (DEC-003). */
-const outputThroughput = z.object({
-  method: z.enum(["generation", "end_to_end"]),
-  output_tokens: z.number().int().nonnegative(),
-  duration_ms: z.number().int().nonnegative(),
-}).strict();
-
-const token = {
-  usage_event_id: nonEmptyStringSchema, idempotency_key: nonEmptyStringSchema, observed_at: nonEmptyStringSchema,
-  turn_id: turnId, llm_call_id: nullableNonEmptyStringSchema, model_provider: nullableNonEmptyStringSchema,
-  model_identifier: nullableNonEmptyStringSchema, model_value: nullableNonEmptyStringSchema,
-  usage_scope: z.enum(["per_call", "per_turn", "cumulative_snapshot"]),
-  input_token_semantic: z.enum(["gross_includes_cache", "base_excludes_cache", "unknown"]),
-  standard_input_tokens: nullableFiniteNumberSchema, cache_miss_input_tokens: nullableFiniteNumberSchema,
-  cache_read_input_tokens: nullableFiniteNumberSchema, cache_creation_input_tokens: nullableFiniteNumberSchema,
-  cache_creation_5m_input_tokens: nullableFiniteNumberSchema, cache_creation_1h_input_tokens: nullableFiniteNumberSchema,
-  cache_state: z.enum(["positive", "zero_reported", "not_reported", "unsupported_or_local", "unknown"]),
-  reasoning_output_tokens: nullableFiniteNumberSchema, billable_output_tokens: nullableFiniteNumberSchema,
-  meter_delta_input_tokens: nullableFiniteNumberSchema, meter_delta_output_tokens: nullableFiniteNumberSchema,
-  meter_delta_total_tokens: nullableFiniteNumberSchema, input_price_per_million: nullableFiniteNumberSchema,
-  output_price_per_million: nullableFiniteNumberSchema, cached_input_read_price_per_million: nullableFiniteNumberSchema,
-  cached_input_write_price_per_million: nullableFiniteNumberSchema, cached_input_write_5m_price_per_million: nullableFiniteNumberSchema,
-  cached_input_write_1h_price_per_million: nullableFiniteNumberSchema, estimated_api_input_cost: nullableFiniteNumberSchema,
-  estimated_api_standard_input_cost: nullableFiniteNumberSchema, estimated_api_cache_read_input_cost: nullableFiniteNumberSchema,
-  estimated_api_cache_creation_input_cost: nullableFiniteNumberSchema, estimated_api_cache_creation_5m_input_cost: nullableFiniteNumberSchema,
-  estimated_api_cache_creation_1h_input_cost: nullableFiniteNumberSchema, estimated_api_output_cost: nullableFiniteNumberSchema,
-  estimated_api_reasoning_output_cost: nullableFiniteNumberSchema, estimated_api_total_cost: nullableFiniteNumberSchema,
-  currency: nullableNonEmptyStringSchema,
-  api_cost_status: z.enum(["estimated", "price_missing", "partial_price_missing", "mixed", "local_no_api_bill"]),
-  missing_price_dimensions: z.array(nonEmptyStringSchema), pricing_policy_key: nullableNonEmptyStringSchema,
-  selected_pricing_tier_id: nullableNonEmptyStringSchema, latest_prompt_tokens: nullableFiniteNumberSchema,
-  effective_context_window_tokens: nullableFiniteNumberSchema, context_window_usage_percent: nullableFiniteNumberSchema,
-  context_compaction_threshold_tokens: nullableFiniteNumberSchema, reports_model_call: z.boolean(),
-  output_throughput: outputThroughput.nullable(),
-  run_summary_after_event: agentTokenUsageRunSummarySchema.nullable(), quality_flags: z.array(nonEmptyStringSchema),
-};
 
 const compaction = {
   phase: nullableNonEmptyStringSchema, kind: nullableNonEmptyStringSchema, status: nullableNonEmptyStringSchema,
@@ -145,7 +108,7 @@ export const agentPresentationPayloadSchemas = {
   COMPACTION_BLOCKED: compactionRecoveryEventSchema,
   COMPACTION_RESUMED: compactionRecoveryEventSchema,
   AGENT_INPUT_STATE: agentInputStateSchema,
-  TOKEN_USAGE_UPDATED: z.object(token).strict(),
+  TOKEN_USAGE_UPDATED: agentTokenUsageUpdateSchema,
   ASSISTANT_COMPLETE: z.object({ content: z.string().nullable(), reasoning: z.string().nullable(), usage: jsonValueSchema.nullable(), image_urls: z.array(nonEmptyStringSchema), audio_urls: z.array(nonEmptyStringSchema), video_urls: z.array(nonEmptyStringSchema) }).strict(),
   TOOL_APPROVAL_REQUESTED: z.object({ ...toolCore, arguments: jsonValueSchema, ...occurredAt }).strict(),
   TOOL_APPROVED: z.object({ ...toolCore, reason: nullableNonEmptyStringSchema, ...occurredAt }).strict(),

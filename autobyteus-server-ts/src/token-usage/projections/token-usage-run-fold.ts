@@ -7,6 +7,7 @@ import {
   readCumulativeSnapshotSourceTokens,
   type CumulativeSnapshotTokenRecord,
 } from "./cumulative-snapshot-reconciliation-metadata.js";
+import type { TokenUsageRuntimeModelRow } from "../domain/runtime-model.js";
 import type { TokenUsageRunRecord } from "../domain/token-usage-run-record.js";
 import {
   MAX_CUMULATIVE_SERIES_PER_RUN,
@@ -21,14 +22,18 @@ import {
   type SnapshotSeriesCheckpoint,
 } from "../domain/token-usage-snapshot-checkpoint.js";
 import {
+  addToRuntimeModelRow,
   applyTokenUsageContribution,
   createEmptyRunRecord,
+  tokenUsageObservationContributes,
 } from "./token-usage-run-record-state.js";
 import { reconcileClaudeSdkResult, recordClaudeSdkCall } from "./claude-sdk-model-usage-reconciler.js";
 
 export type TokenUsageRunFoldResult = Readonly<{
   kind: "SUPPRESSED" | "CHANGED";
   record: TokenUsageRunRecord | null;
+  /** The runtime model's row with this contribution added; null when it adds nothing. */
+  changedRow: TokenUsageRuntimeModelRow | null;
   authoritativePayload: TokenUsageUpdatedPayload;
 }>;
 
@@ -98,6 +103,8 @@ const markerFor = (payload: TokenUsageUpdatedPayload, ordinal: bigint): Admissio
 
 export const foldTokenUsageObservation = (input: {
   current: TokenUsageRunRecord | null;
+  /** The run's rows as stored. */
+  rows: readonly TokenUsageRuntimeModelRow[];
   payload: TokenUsageUpdatedPayload;
   pricingPolicy: ResolvedTokenPricingPolicy | null;
   componentResolver?: TokenUsageComponentBasisResolver;
@@ -111,7 +118,7 @@ export const foldTokenUsageObservation = (input: {
     payload.usage_event_id,
     payload.idempotency_key,
   )) {
-    return { kind: "SUPPRESSED", record: input.current, authoritativePayload: zeroTokenUsageContribution(payload) };
+    return { kind: "SUPPRESSED", record: input.current, changedRow: null, authoritativePayload: zeroTokenUsageContribution(payload) };
   }
 
   let record = input.current;
@@ -165,7 +172,7 @@ export const foldTokenUsageObservation = (input: {
         } else if (!advancement.advanced) {
           // A non-advancing update is saved only for its context reading (Codex compaction, D-6).
           if (payload.latest_prompt_tokens === null) {
-            return { kind: "SUPPRESSED", record, authoritativePayload: zeroTokenUsageContribution(payload) };
+            return { kind: "SUPPRESSED", record, changedRow: null, authoritativePayload: zeroTokenUsageContribution(payload) };
           }
           authoritative = { ...zeroTokenUsageContribution(payload), reports_model_call: false };
         } else {
@@ -226,7 +233,10 @@ export const foldTokenUsageObservation = (input: {
       ordinal: record.revision,
     }),
   };
-  return { kind: "CHANGED", record, authoritativePayload: authoritative };
+  const changedRow = tokenUsageObservationContributes(authoritative)
+    ? addToRuntimeModelRow({ runId: record.runId, rows: input.rows, payload: authoritative })
+    : null;
+  return { kind: "CHANGED", record, changedRow, authoritativePayload: authoritative };
 };
 
 export const sourceTokensFromPayload = (payload: TokenUsageUpdatedPayload): CumulativeSnapshotTokenRecord | null =>

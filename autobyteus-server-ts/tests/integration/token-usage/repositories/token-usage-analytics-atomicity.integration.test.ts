@@ -13,7 +13,10 @@ import {
 const PREFIX = "analytics-atomicity-";
 
 const cleanup = async () => {
-  await rootPrismaClient.tokenUsageRunRecord.deleteMany({ where: { runId: { startsWith: PREFIX } } });
+  const runs = { where: { runId: { startsWith: PREFIX } } };
+  await rootPrismaClient.tokenUsageRunRecord.deleteMany(runs);
+  await rootPrismaClient.tokenUsageRunRuntimeModel.deleteMany(runs);
+  await rootPrismaClient.tokenUsageRunDay.deleteMany(runs);
   await rootPrismaClient.tokenUsageAnalyticsDailyFacet.deleteMany({
     where: { modelIdentifier: { startsWith: PREFIX } },
   });
@@ -73,9 +76,36 @@ describe("token usage analytics real SQLite atomicity and contention", () => {
 
     expect(analyticsWriter.record).toHaveBeenCalledTimes(1);
     expect(await rootPrismaClient.tokenUsageRunRecord.findUnique({ where: { runId } })).toBeNull();
+    expect(await rootPrismaClient.tokenUsageRunRuntimeModel.count({ where: { runId } })).toBe(0);
+    expect(await rootPrismaClient.tokenUsageRunDay.count({ where: { runId } })).toBe(0);
     expect(await rootPrismaClient.tokenUsageAnalyticsDailyFacet.count({
       where: { modelIdentifier: `${PREFIX}shared-model` },
     })).toBe(0);
+  });
+
+  it("writes a call's row, day and daily figures under one identity; a second call on the row adds to it", async () => {
+    const runId = `${PREFIX}rows`;
+    const accumulator = new TokenUsageRunAccumulator(new SqlTokenUsageRunRepository(rootPrismaClient), passthroughTokenCostCalculator as never);
+    const paid = (event: number, observedAt: string, keyId: string) =>
+      ({ ...payload(runId, event, observedAt), billing: "per_token" as const, key_id: keyId });
+
+    await accumulator.recordObservation(paid(1, "2026-08-20T23:59:59.000Z", "key-a"));
+    await accumulator.recordObservation(paid(2, "2026-08-21T00:00:01.000Z", "key-a"));
+    await accumulator.recordObservation(paid(3, "2026-08-21T10:00:00.000Z", "key-b"));
+
+    const rows = await rootPrismaClient.tokenUsageRunRuntimeModel.findMany({ where: { runId }, orderBy: { firstObservedAt: "asc" } });
+    expect(rows.map(({ keyId, billing, modelCallCount, accountingInputTokens }) => [keyId, billing, modelCallCount, accountingInputTokens]))
+      .toEqual([["key-a", "per_token", 2n, 2n], ["key-b", "per_token", 1n, 1n]]);
+    const days = await rootPrismaClient.tokenUsageRunDay.findMany({ where: { runId }, orderBy: { day: "asc" } });
+    expect(days.map(({ day }) => day.toISOString())).toEqual(["2026-08-20T00:00:00.000Z", "2026-08-21T00:00:00.000Z"]);
+    const facets = await rootPrismaClient.tokenUsageAnalyticsDailyFacet.findMany({
+      where: { modelIdentifier: `${PREFIX}shared-model` }, orderBy: [{ bucketStart: "asc" }, { keyId: "asc" }],
+    });
+    expect(facets.map(({ keyId, billing, identityKey, usageReportCount }) => [keyId, billing, identityKey, usageReportCount])).toEqual([
+      ["key-a", "per_token", rows[0]!.runtimeModelKey, 1n],
+      ["key-a", "per_token", rows[0]!.runtimeModelKey, 1n],
+      ["key-b", "per_token", rows[1]!.runtimeModelKey, 1n],
+    ]);
   });
 
   it("does not invoke the projection writer for an exact suppressed cumulative replay", async () => {
@@ -111,13 +141,13 @@ describe("token usage analytics real SQLite atomicity and contention", () => {
     await accumulator.recordObservation(cumulative);
 
     expect(analyticsWriter.record).toHaveBeenCalledTimes(1);
-    const run = await rootPrismaClient.tokenUsageRunRecord.findUniqueOrThrow({ where: { runId } });
+    const row = await rootPrismaClient.tokenUsageRunRuntimeModel.findFirstOrThrow({ where: { runId } });
     const facet = await rootPrismaClient.tokenUsageAnalyticsDailyFacet.findFirstOrThrow({
       where: { modelIdentifier: `${PREFIX}shared-model` },
     });
-    expect(run.usageReportCount).toBe(1n);
+    expect(row.modelCallCount).toBe(1n);
     expect(facet.usageReportCount).toBe(1n);
-    expect(facet.accountingTotalTokens).toBe(15n);
+    expect([facet.accountingInputTokens, facet.accountingOutputTokens]).toEqual([10n, 5n]);
   });
 
   it("keeps committed runs and the shared facet exact when SQLite surfaces bounded contention failures", async () => {
@@ -136,7 +166,7 @@ describe("token usage analytics real SQLite atomicity and contention", () => {
     const committed = results.flatMap((result) => result.status === "fulfilled" ? [result.value] : []);
     const rejected = results.flatMap((result) => result.status === "rejected" ? [result.reason] : []);
 
-    const runs = await rootPrismaClient.tokenUsageRunRecord.findMany({
+    const rows = await rootPrismaClient.tokenUsageRunRuntimeModel.findMany({
       where: { runId: { startsWith: `${PREFIX}concurrent-` } },
     });
     const facets = await rootPrismaClient.tokenUsageAnalyticsDailyFacet.findMany({
@@ -148,14 +178,13 @@ describe("token usage analytics real SQLite atomicity and contention", () => {
       expect(reason).toBeInstanceOf(Error);
       expect(reason).toMatchObject({ code: "P1008" });
     }
-    expect(runs).toHaveLength(committed.length);
-    expect(new Set(runs.map((run) => run.runId))).toEqual(new Set(committed.map((result) => result.run_id)));
-    expect(runs.every((run) => run.accountingTotalTokens === 2n && run.usageReportCount === 1n)).toBe(true);
+    expect(rows).toHaveLength(committed.length);
+    expect(new Set(rows.map((row) => row.runId))).toEqual(new Set(committed.map((result) => result.run_id)));
+    expect(rows.every((row) => row.accountingInputTokens === 1n && row.accountingOutputTokens === 1n && row.modelCallCount === 1n)).toBe(true);
     expect(facets).toHaveLength(1);
     expect(facets[0]).toMatchObject({
       accountingInputTokens: BigInt(committed.length),
       accountingOutputTokens: BigInt(committed.length),
-      accountingTotalTokens: BigInt(committed.length * 2),
       usageReportCount: BigInt(committed.length),
       latestObservedAt: new Date(Math.max(...committed.map((result) => Date.parse(result.observed_at)))),
     });

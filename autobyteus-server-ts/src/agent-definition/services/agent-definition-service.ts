@@ -15,11 +15,7 @@ import {
 import { FileAgentDefinitionProvider } from "../providers/file-agent-definition-provider.js";
 import { filterOptionalProcessorNames } from "../utils/processor-defaults.js";
 import { normalizeDefaultLaunchConfigInput } from "../../launch-preferences/default-launch-config.js";
-import { parseTeamLocalDefinitionId } from "../../agent-team-definition/utils/team-local-definition-id.js";
-import {
-  parseCanonicalApplicationOwnedAgentId,
-  parseCanonicalApplicationOwnedTeamId,
-} from "../../application-bundles/utils/application-bundle-identity.js";
+import { applicationIdOfDefinition } from "../../application-bundles/utils/application-of-definition.js";
 import {
   getProcessAgentPackageDefinitions,
   type AgentPackageDefinitions,
@@ -62,7 +58,7 @@ type AgentDefinitionFileStore = Pick<
 >;
 
 /** The settings that are personal for package and built-in agents (the rest goes to the files). */
-const PERSONAL_FIELDS: ReadonlySet<string> = new Set(["toolNames", "skillNames", "avatarUrl", "defaultLaunchConfig"]);
+const PERSONAL_FIELDS: ReadonlySet<string> = new Set(["toolNames", "skillNames", "extensionIds", "avatarUrl", "defaultLaunchConfig"]);
 
 /** A stored definition with where it was read from (null for an application-owned agent). */
 type BaseRead = Readonly<{ definition: AgentDefinition | null; sourceClass: PersonalSettingsSourceClass | null }>;
@@ -75,11 +71,7 @@ type AgentLoadIssueEntry = Readonly<{
 }>;
 
 /** Application-package definitions are read from their application package, not from the agent package definitions. */
-const isApplicationOwnedAgentId = (definitionId: string): boolean => {
-  if (parseCanonicalApplicationOwnedAgentId(definitionId)) return true;
-  const teamLocal = parseTeamLocalDefinitionId(definitionId);
-  return Boolean(teamLocal && parseCanonicalApplicationOwnedTeamId(teamLocal.ownerTeamId));
-};
+const isApplicationOwnedAgentId = (definitionId: string): boolean => applicationIdOfDefinition(definitionId) !== null;
 
 type AgentDefinitionCreateInput = {
   name: string;
@@ -96,6 +88,7 @@ type AgentDefinitionCreateInput = {
   lifecycleProcessorNames?: string[];
   skillNames?: string[];
   skillScope?: AgentSkillScope;
+  extensionIds?: string[];
   defaultLaunchConfig?: AgentDefinitionDefaultLaunchConfig | null;
 };
 
@@ -226,6 +219,7 @@ export class AgentDefinitionService {
       ),
       skillNames: data.skillNames ?? [],
       skillScope: normalizeAgentSkillScope(data.skillScope),
+      extensionIds: data.extensionIds ?? [],
       defaultLaunchConfig: normalizeDefaultLaunchConfigInput(data.defaultLaunchConfig) ?? null,
     });
 

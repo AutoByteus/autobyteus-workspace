@@ -1,4 +1,6 @@
 import type { AgentOperationResult } from "../../agent-execution/domain/agent-operation-result.js";
+import { SETTINGS_LAUNCH_SOURCE } from "../../agent-collaboration/domain/launch-configuration-source.js";
+import type { RuntimeKind } from "../../runtime-management/runtime-kind-enum.js";
 import type { ApplicationRunAccess } from "../../agent-execution/runtime/application-run-access.js";
 import type { ApplicationAgentConversationHistory } from "../../application-agent-communication/domain/application-agent-conversation-history.js";
 import type { ScopedAgentToolMcpSessionAuthority } from "../../agent-tools/mcp/agent-tool-mcp-session-authority.js";
@@ -78,6 +80,10 @@ export class ApplicationExecutionScope {
         this.assertAcceptingRuns();
         return this.access.agentRuntimeSwitch.switchRuntimeInPlace(input);
       },
+      switchBoundRunInPlace: async (input, mayStop) => {
+        this.assertAcceptingRuns();
+        return this.access.agentRuntimeSwitch.switchBoundRunAsOwner(input, mayStop);
+      },
       continueFailedTurn: async (runId, turnId) => {
         this.assertAcceptingRuns();
         return this.access.conversationRuns.continueTurn({ agentRunId: runId }, turnId);
@@ -110,11 +116,35 @@ export class ApplicationExecutionScope {
       interruptTeamMember: async (teamRunId, memberRunId) => {
         await this.access.teamRunReads.getActiveTeamRun(teamRunId)?.executeAgentCommand(memberRunId, { kind: "interrupt" });
       },
+      interruptTeam: async (teamRunId) => {
+        const root = this.access.teamRunReads.getActiveTeamRun(teamRunId);
+        if (!root) return;
+        // A former member without the mark has stopped and is not asked.
+        const { members, formerMembers = [] } = this.rootTeamOf(root);
+        await Promise.all([...members, ...formerMembers.filter((member) => member.leaving)]
+          .map((member) => root.executeAgentCommand(member.agentRunId, { kind: "interrupt" })));
+      },
       switchMemberRuntime: async (teamRunId, memberRunId, input) => {
         this.assertAcceptingRuns();
         const root = this.access.teamRuns.getActiveTeamRun(teamRunId);
         if (!root) return { kind: "failed", reason: "its Team run is not running" };
         return root.switchAgentRuntime(memberRunId, { ...input, notice: null });
+      },
+      saveMemberLaunch: async (teamRunId, memberAddress, launch) => {
+        this.assertAcceptingRuns();
+        const result = await this.access.teamRuns.updateSelections({
+          teamRunId, mayStop: "all", launchSource: SETTINGS_LAUNCH_SOURCE,
+          selectionPatches: [{
+            scopeKind: "CONFIGURED_AGENT", scopeAddress: memberAddress, runtimeKind: launch.runtimeKind as RuntimeKind,
+            llmModelIdentifier: launch.llmModelIdentifier, llmConfig: launch.llmConfig,
+          }],
+        });
+        const interrupted = result.stopped.interruptedAddresses.includes(memberAddress);
+        switch (result.outcome) {
+          case "UPDATED": return { kind: "switched", interrupted };
+          case "UNCHANGED": return { kind: "unchanged", interrupted };
+          default: return { kind: "refused", reason: result.message, interrupted };
+        }
       },
       continueMemberTurn: async (teamRunId, memberRunId, turnId) => {
         this.assertAcceptingRuns();
@@ -151,6 +181,8 @@ export class ApplicationExecutionScope {
       factsOf: (run) => this.access.conversationRuns.factsOf(run),
       failureStateOf: (run, turnId) => this.access.conversationRuns.failureStateOf(run, turnId),
       continuableTurnOf: (run) => this.access.conversationRuns.continuableTurnOf(run),
+      workOf: (run) => this.access.conversationRuns.workOf(run),
+      continueStopped: (run, work) => this.access.conversationRuns.continueStopped(run, work),
     });
     this.artifacts = Object.freeze<ApplicationPublishedArtifactAccess>({
       getRunPublishedArtifacts: (runId) =>
@@ -240,11 +272,16 @@ export class ApplicationExecutionScope {
     return disposition;
   }
 
+  /** The scope's one reach into a Team run's tree. */
+  private rootTeamOf(run: Pick<Awaited<ReturnType<ApplicationRunAccess["teamRuns"]["createTeamRun"]>>, "getExecutionTreeSnapshot">) {
+    return run.getExecutionTreeSnapshot().rootTeam;
+  }
+
   private projectTeamLaunch(
     run: Awaited<ReturnType<ApplicationRunAccess["teamRuns"]["createTeamRun"]>>,
   ): ApplicationTeamLaunchResult {
     const members: ApplicationTeamLaunchMember[] = [];
-    for (const node of run.getExecutionTreeSnapshot().rootTeam.members) {
+    for (const node of this.rootTeamOf(run).members) {
       members.push(Object.freeze({ memberAddress: node.address, agentRunId: node.agentRunId }));
     }
     return Object.freeze({ teamRunId: run.teamRunId, members: Object.freeze(members) });

@@ -81,5 +81,5 @@ agentStore.runs.set('probe-agent', contexts.agent as AgentContext);
 useAgentRunStore().sendUserInputAndSubscribe = async () => { await target.value.send(); };
 watch(current, (kind) => { if (kind === 'agent') selectionStore.selectRunWithoutShellNavigation('probe-agent', 'agent'); }, { immediate: true });
 const skills = { skills: [{ name: 'review', description: 'Review a draft' }], allInstalled: true, placeholder: 'Use / skills' };
-const snapshot = () => ({ kind: current.value, scope: target.value.mentionScope, text: ctx.value.requirement, chosen: ctx.value.requestedMentions, active: toCollaboratorMentionDtos(ctx.value.requirement, ctx.value.requestedMentions), attachments: ctx.value.contextFilePaths, skills: ctx.value.requestedSkillNames, messages: ctx.value.state.conversation.messages, failure: ctx.value.collaboratorAddFailure, sends });
+const snapshot = () => ({ kind: current.value, scope: target.value.mentionScope, text: ctx.value.requirement, chosen: ctx.value.requestedMentions, active: toCollaboratorMentionDtos(ctx.value.requirement, ctx.value.requestedMentions), attachments: ctx.value.contextFilePaths, skills: ctx.value.requestedSkillNames, messages: ctx.value.state.conversation.messages, queued: ctx.value.state.pendingMessages, failure: ctx.value.collaboratorAddFailure, sends });
 </script>

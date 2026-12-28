@@ -1,0 +1,23 @@
+Check: IMP-05
+Command: node probes/app-run-status-repro.mjs ; node probes/app-run-status-end-reopen.mjs ; the latter again with --only=R9 and --only=R11
+Commit: c2a7a99784 content (run before the commit, on the identical tree)
+Environment: Linux 7.0.0-48 x86_64, Node v22.23.2, env -i with scratch HOME and TMPDIR, umask 022
+Date: 2026-12-25
+----
+The restart cases below come from the two --only runs (R9 with the node's own run state, R11); the full run of the second probe held an earlier R9 without that field.
+== probe-after browserErrors [] cleanup {'frontend': 'stopped', 'backend': 'stopped'} error None
+R1 samples={'Running/WORKING': 21} {}
+R2 samples={'Running/WORKING': 21} {}
+R3 samples={'Idle/DONE': 21} {'afterSecondInput': {'shown': 'Running', 'truth': 'WORKING', 'markerInView': True}}
+R5 samples={'Running/running': 21} {'listed': True}
+R4 samples={'Running/running': 21} {'listed': False}
+R6 samples={'Running/WORKING': 21} {'listed': True}
+== probe2-after browserErrors [] cleanup {'frontend': 'stopped', 'backend': 'stopped'} error None
+R7 samples={'Running/WORKING': 21} afterEnd={'Offline/STOPPED': 10} {'listed': False, 'ended': {'success': True, 'message': 'Agent run terminated successfully.'}}
+R8 samples={'Running/WORKING': 21} reopened={'Running/WORKING': 20} {'listed': False, 'samePageSession': True}
+R9 samples={'None/WORKING': 2, 'Running/WORKING': 6} whileDown={'Offline/-': 6} afterRestart={'Offline/DONE': 4, 'Idle/DONE': 26} {'listed': False, 'stoppedAs': 'stopped'}
+R10 samples={'Running/WORKING': 21} down={'Running/WORKING': 20} restored={'Running/WORKING': 20} {'closed': 1, 'openWhileDown': 0, 'openAfter': 1}
+== probe2-after-r9 browserErrors [] cleanup {'frontend': 'stopped', 'backend': 'stopped'} error None
+R9 samples={'None/WORKING': 2, 'Running/WORKING': 6} whileDown={'Running/-': 6} afterRestart={'Running/DONE': 4, 'Idle/DONE': 26} {'listed': False, 'stoppedAs': 'stopped', 'nodeAfter': {'isActive': True}}
+== probe2-after-r11 browserErrors [] cleanup {'frontend': 'stopped', 'backend': 'stopped'} error None
+R11 samples={'Running/running': 21} afterRestart={'Offline/offline': 30} {'listed': False, 'stoppedAs': 'stopped', 'nodeAfter': {'isActive': False}}

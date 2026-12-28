@@ -1,0 +1,209 @@
+import { ApplicationAgentTargetAuthorizationService } from "../../../src/application-orchestration/services/application-agent-target-authorization-service.js";
+import { ApplicationOrchestrationHostService } from "../../../src/application-orchestration/services/application-orchestration-host-service.js";
+import { ApplicationBoundRunLifecycleGateway } from "../../../src/application-orchestration/services/application-bound-run-lifecycle-gateway.js";
+import { ApplicationRunObserverService } from "../../../src/application-orchestration/services/application-run-observer-service.js";
+import { ApplicationRunOwnershipService } from "../../../src/application-orchestration/services/application-run-ownership-service.js";
+import fs from "node:fs/promises";
+import os from "node:os";
+import path from "node:path";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { createTeamRootExecutionIdentity } from "../../../src/agent-collaboration/execution/domain/root-execution-identity.js";
+import { ActiveCollaborationRootDirectory } from "../../../src/agent-collaboration/execution/services/active-collaboration-root-directory.js";
+import { AgentMemoryLayout } from "../../../src/agent-memory/store/agent-memory-layout.js";
+import { TeamBackendKind } from "../../../src/agent-team-execution/domain/team-backend-kind.js";
+import { TeamRunContext } from "../../../src/agent-team-execution/domain/team-run-context.js";
+import { TeamRunEventSourceType } from "../../../src/agent-team-execution/domain/team-run-event.js";
+import { TeamRun } from "../../../src/agent-team-execution/domain/team-run.js";
+import { FlatTeamExecutionFactory } from "../../../src/agent-team-execution/local/flat-team-execution-factory.js";
+import { FlatTeamExecutionContext } from "../../../src/agent-team-execution/local/flat-team-execution-context.js";
+import { TeamChangeNoticeSource } from "../../../src/agent-team-execution/membership/team-change-notice-source.js";
+import { TeamDefinitionChangeListener } from "../../../src/agent-team-execution/membership/team-definition-change-listener.js";
+import { TeamMembershipPlanner } from "../../../src/agent-team-execution/membership/team-membership-planner.js";
+import { AgentTeamRunManager } from "../../../src/agent-team-execution/services/agent-team-run-manager.js";
+import { AgentRunEventType, stampForDelivery } from "../../../src/agent-execution/domain/agent-run-event.js";
+import { observeRootTeamRunLifecycle } from "../../../src/agent-team-execution/services/team-run-lifecycle-observer.js";
+import { AgentRunMemoryLocator } from "../../../src/agent-collaboration/execution/services/agent-run-memory-locator.js";
+import { AgentInputUserMessage } from "autobyteus-ts/agent/message/agent-input-user-message.js";
+import { AgentTeamDefinition, TeamMember } from "../../../src/agent-team-definition/domain/agent-team-definition.js";
+import type { RunModelSelectionValidator } from "../../../src/llm-management/services/run-model-selection-service.js";
+import { RuntimeKind } from "../../../src/runtime-management/runtime-kind-enum.js";
+import { testAgentNode, testMemberExecutionContext, testTeamRunConfig } from "../../fixtures/current-team-run-fixtures.js";
+import { noDelegations, openTaskRecords } from "../../helpers/no-delegations.js";
+import { testViewStreams } from "../../helpers/view-streams.js";
+import {
+  NO_FILES_RECEIVED, NO_OUTGOING_FILES, NO_PEER_CHANNEL, NO_PEER_RUN_PORTS, OFFERED_MODEL_EXECUTION_FACTORY,
+} from "../../helpers/explicit-host-collaborators.js";
+import { testActivationManager } from "../../fixtures/agent-run-preparation-fixtures.js";
+import { GlobalAgentRunMessageRouter } from "../../../src/agent-communication/services/global-agent-run-message-router.js";
+import { NO_APPLICATION_RUNS_RUNNING } from "../../helpers/run-routing-fakes.js";
+import { buildAgentRunMessageSenderContext } from "../../../src/agent-communication/domain/agent-run-message-sender.js";
+
+/**
+ * The ticket's reproduction (design § Guidance For Implementation): a live Team run of a definition that gains a member
+ * and a rule. Before this change the run kept its members (the sender's rules omitted the new one and a message to it
+ * was refused); now the run follows the definition: the member joins, the sender's live rules list the rule, the change
+ * is on disk, the open view is told, and a removed member is refused by run ID with the exact text.
+ */
+const tempDirs: string[] = [];
+afterEach(async () => { await Promise.all(tempDirs.splice(0).map((dir) => fs.rm(dir, { recursive: true, force: true }))); });
+
+/** Every stored model is offered: these runs' launches are not what this test is about. */
+const modelSelectionValidator = Object.freeze({
+  validateMany: async (inputs: Parameters<RunModelSelectionValidator["validateMany"]>[0]) => inputs.map(({ selection }) => ({ kind: "valid" as const, selection })),
+  validate: async ({ selection }: Parameters<RunModelSelectionValidator["validate"]>[0]) => ({ kind: "valid" as const, selection }),
+}) as unknown as RunModelSelectionValidator;
+
+/** A fake flat backend: `live` names the members with a running execution; a leaving member stops when the test says. */
+const factory = () => {
+  const live = new Set<string>();
+  let stopped: ((agentRunId: string) => void) | null = null;
+  const followMembership = vi.fn((_ids: readonly string[], onStopped: (agentRunId: string) => void) => { stopped = onStopped; });
+  const removeStoppedHandle = vi.fn();
+  const state = { active: true };
+  const contexts: TeamRunContext[] = [];
+  const beginMaterialization = (request: Parameters<FlatTeamExecutionFactory["beginMaterialization"]>[0]) => {
+    const runtimeContext = new FlatTeamExecutionContext({ configuredMemberActivationMode: request.activationMode });
+    const context = new TeamRunContext({
+      physicalScope: request.physicalScope, teamRunId: request.membership.teamNode.teamRunId, teamBackendKind: TeamBackendKind.MIXED,
+      membership: request.membership, applicationBinding: request.applicationBinding, runtimeContext,
+    });
+    contexts.push(context);
+    const backend = {
+      teamRunId: context.teamRunId, teamBackendKind: TeamBackendKind.MIXED, getTeamRunContext: () => context, getRuntimeContext: () => runtimeContext,
+      isActive: () => state.active, isTerminated: () => !state.active, getLeafAgentStatusSnapshots: () => [], hasOpenExecutionWork: () => false,
+      followMembership, removeStoppedHandle, liveExecutionIds: () => new Set(live),
+    };
+    const attempt = Promise.resolve(Object.freeze({ teamRun: new TeamRun(context, backend as never), commitAfterDurability: vi.fn(), abort: vi.fn(async () => undefined) }));
+    return { prepare: () => attempt, cancel: vi.fn(), release: vi.fn(async () => ({ accepted: true })) };
+  };
+  return { factory: { beginMaterialization } as unknown as FlatTeamExecutionFactory, followMembership, removeStoppedHandle, contexts, state, live,
+    stop: (agentRunId: string) => { live.delete(agentRunId); stopped!(agentRunId); } };
+};
+
+const definition = (members: string[], handoffs: Array<{ from: string; to: string; rules: string[] }>) => new AgentTeamDefinition({
+  id: "team-root", name: "Root Team", description: "d", instructions: "x",
+  nodes: members.map((name) => new TeamMember({ memberName: name, ref: `agent-${name}`, refScope: "shared" })),
+  coordinatorMemberName: "lead",
+  handoffs,
+});
+
+/** A member's run whose status the test sets; it tells each change to its subscribers as a real AgentRun does. */
+const drivenAgentRun = (runId: string) => {
+  let status = "idle";
+  const listeners = new Set<(event: unknown) => void>();
+  const quiet = () => ({ cancel: vi.fn(), commit: () => ({ finish: async () => ({ accepted: true as const }) }) });
+  return {
+    runId,
+    bindExecutionAdmissionFence: vi.fn(),
+    isActive: () => true,
+    getPlatformAgentRunId: () => null,
+    getStatusSnapshot: () => ({ status }),
+    subscribeToEvents: (listener: (event: unknown) => void) => { listeners.add(listener); return () => listeners.delete(listener); },
+    setStatus(next: "idle" | "running") {
+      status = next;
+      const event = stampForDelivery({ eventType: AgentRunEventType.AGENT_STATUS, runId, statusHint: null, payload: { status } });
+      listeners.forEach((listener) => listener(event));
+    },
+    interrupt: vi.fn(async () => ({ accepted: true as const })),
+    postUserMessage: vi.fn(async () => ({ accepted: true as const })),
+    prepareTermination: async () => quiet(),
+    tryPrepareTerminationIfQuiescent: async () => status === "running" ? null : quiet(),
+  };
+};
+
+/** The real flat Team factory; only the members' agent runs are stand-ins. */
+const realFactory = (memoryDir: string) => {
+  const runs = new Map<string, ReturnType<typeof drivenAgentRun>>();
+  const factory = new FlatTeamExecutionFactory({
+    executionFactory: OFFERED_MODEL_EXECUTION_FACTORY,
+    agentRunManager: testActivationManager({
+      newPreparation: async ({ config, runId }: { config: { runtimeKind: RuntimeKind }; runId: string }) => {
+        const run = drivenAgentRun(runId);
+        runs.set(runId, run);
+        return { runId, runtimeKind: config.runtimeKind, platformAgentRunId: `platform-${runId}`,
+          commitPublication: () => run, abort: async () => ({ kind: "aborted" as const }) };
+      },
+      tryPrepareAgentRunTerminationIfQuiescent: (run: ReturnType<typeof drivenAgentRun>) => run.tryPrepareTerminationIfQuiescent(),
+      releaseExactRun: async () => ({ accepted: true as const }),
+    }) as never,
+    memoryLocator: new AgentRunMemoryLocator({ memoryDir }),
+    activityInspector: { inspect: () => ({ kind: "none" }) } as never,
+  });
+  return { factory, runs };
+};
+
+
+const withRefs = (members: Array<[string, string]>) => new AgentTeamDefinition({
+  id: "team-root", name: "Root Team", description: "d", instructions: "x",
+  nodes: members.map(([name, ref]) => new TeamMember({ memberName: name, ref, refScope: "shared" })),
+  coordinatorMemberName: "lead", handoffs: [],
+});
+describe("CRR-001 probe: the application tool call of a member that is finishing its turn", () => {
+  it.each([
+    ["the team is not edited", [["lead", "agent-lead"], ["writer", "agent-writer"]]],
+    ["the member is removed", [["lead", "agent-lead"]]],
+    ["another agent takes its address", [["lead", "agent-lead"], ["writer", "agent-writer-two"]]],
+  ] as Array<[string, Array<[string, string]>]>)("%s", async (_label, after) => {
+    const memoryDir = await fs.mkdtemp(path.join(os.tmpdir(), "crr87-")); tempDirs.push(memoryDir);
+    let current = withRefs([["lead", "agent-lead"], ["writer", "agent-writer"]]);
+    const planner = new TeamMembershipPlanner({
+      teamDefinitions: { getDefinitionById: async () => current, listLoadIssues: async () => [] },
+      agentDefinitions: { getAgentDefinitionById: async () => null },
+      usability: { check: async (input: { inherited: unknown }) => ({ verdicts: [], inherited: { usable: true, launch: input.inherited } }) } as never,
+      agentRunIds: { allocateForAgentDefinition: async (id: string) => `${id}-run` },
+    });
+    const { factory: flat, runs } = realFactory(memoryDir);
+    const manager = new AgentTeamRunManager({
+      membershipPlanner: planner, changeNotices: new TeamChangeNoticeSource(),
+      delegationIndex: noDelegations(), viewStreams: testViewStreams(), taskRecords: openTaskRecords(), memoryDir,
+      flatTeamExecutionFactory: flat,
+      memberExecutionContextBuilder: { build: vi.fn(async ({ teamContext, agentNode }) => testMemberExecutionContext({
+        rootTeamRunId: teamContext.rootIdentity.rootRunId, memberAddress: agentNode.address, agentRunId: agentNode.agentRunId,
+      })) } as never,
+      activeRootDirectory: new ActiveCollaborationRootDirectory(), modelSelectionValidator,
+      remoteChannel: NO_PEER_CHANNEL, receivedFiles: NO_FILES_RECEIVED,
+    });
+    const root = await manager.createTeamRun({ teamDefinitionName: "Root Team", config: testTeamRunConfig({
+      rootTeamRunId: "team_9", rootTeamDefinitionId: "team-root", coordinatorAddress: "/lead", handoffs: [],
+      children: [testAgentNode("/lead", { agentRunId: "lead_9", agentDefinitionId: "agent-lead" } as never),
+        testAgentNode("/writer", { agentRunId: "writer_9", agentDefinitionId: "agent-writer" } as never)],
+    }) });
+    let binding = { applicationId: "app", bindingId: "b", launchRequestId: "r", status: "ATTACHED",
+      executionResourceRef: { source: "bundle", kind: "AGENT_TEAM", localId: "t" },
+      runtime: { subject: "TEAM_RUN", teamRunId: "team_9", definitionId: "team-root", members: [
+        { memberAddress: "/lead", displayName: "lead", agentRunId: "lead_9" }, { memberAddress: "/writer", displayName: "writer", agentRunId: "writer_9" }] },
+      createdAt: "", updatedAt: "", terminatedAt: null, lastErrorMessage: null } as never as any;
+    const bindingStore = { getBinding: async () => binding, persistBinding: async (next: unknown) => { binding = next; } } as never;
+    const observer = new ApplicationRunObserverService({
+      lifecycleGateway: new ApplicationBoundRunLifecycleGateway({ agentExecution: {} as never, teamExecution: {
+        observeTeamRunLifecycle: async (_id: string, listener: never) =>
+          observeRootTeamRunLifecycle(root, (l) => manager.subscribeToLifecycle(root.teamRunId, l), listener) } as never }),
+      bindingStore, lookupStore: { replaceBindingLookups: vi.fn() } as never,
+      ingressService: { appendBindingLifecycleEvent: async () => undefined } as never, terminalTransitionService: {} as never,
+    });
+    await observer.attachBinding(binding, { awaitInitialAttached: true });
+    const gate = new ApplicationRunOwnershipService({ startupGate: { awaitReady: async () => undefined } as never, lookupStore: {} as never,
+      bindingStore, teamExecution: { requireLiveTeamMember: async (identity: never) => root.authorizeIdentity(identity) } as never });
+
+    await root.postMessage(new AgentInputUserMessage("write"), "writer_9");
+    runs.get("writer_9")!.setStatus("running");
+    current = withRefs(after);
+    await new TeamDefinitionChangeListener({ liveRuns: () => manager.listActiveTeamRuns(), planner }).definitionsChanged();
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    console.log(_label, JSON.stringify({ members: binding.runtime.members, former: binding.runtime.formerMemberRunIds,
+      tree: root.getExecutionTreeSnapshot().rootTeam.formerMembers?.map((m: any) => [m.agentRunId, m.leaving]) }));
+    // The page's Stop for the whole team: the real authorization and the host's own interruptRun; each interrupt goes to the real root.
+    const interrupted: string[] = [];
+    const authorization = new ApplicationAgentTargetAuthorizationService({ startupGate: { awaitReady: async () => undefined } as never,
+      availabilityService: { requireApplicationActive: async () => undefined } as never, bindingStore,
+      lifecycleHub: {} as never });
+    const accepted = await root.executeAgentCommand("writer_9", { kind: "interrupt" }).then((r: any) => r?.accepted ?? "called", (e: Error) => e.message);
+    await ApplicationOrchestrationHostService.prototype.interruptRun.call({ dependencies: { agentTargetAuthorizationService: authorization,
+      teamExecution: { interruptTeamMember: async (_team: string, id: string) => { interrupted.push(id); } } } } as never, "app", { bindingId: "b", memberAddress: null });
+    console.log(_label, "whole-team interrupt reaches:", interrupted.join(","), "| the root takes writer_9's own interrupt:", accepted);
+    expect.soft(interrupted, "the working member is interrupted").toContain("writer_9");
+    await expect(gate.requireLiveApplicationToolProducer({ applicationId: "app", bindingId: "b",
+      producer: { kind: "team_member", rootTeamRunId: "team_9", memberAddress: "/writer" as never, agentRunId: "writer_9" } }))
+      .resolves.toMatchObject({ agentRunId: "writer_9" });
+  });
+});

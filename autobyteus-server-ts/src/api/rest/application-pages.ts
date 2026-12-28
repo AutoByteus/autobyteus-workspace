@@ -5,12 +5,14 @@ import type {
   ApplicationAssetRestContract,
   ApplicationBackendRestContract,
   ApplicationPlatformLifecycleReadiness,
+  ApplicationPlatformRestContracts,
 } from "../../application-platform/runtime/application-platform-runtime-contracts.js";
 import { APPLICATION_PAGE_ROUTE_BASE } from "../security/application-page-origin.js";
 import { getClientIdentity, getWebSocketRefusal } from "../security/node-access-gate.js";
 import { refuseRequest, type RequestRefusal } from "../security/request-refusal.js";
 import { registerApplicationBackendRoutes } from "./application-backends.js";
 import { registerApplicationPageComputerRoutes } from "./application-page-computers.js";
+import { registerApplicationPageRequiredExtensionRoutes } from "./application-required-extensions.js";
 import { registerApplicationPageAgentConversationRoutes, type ApplicationAgentConversationRestContract } from "./application-page-agent-conversations.js";
 import type { ApplicationComputerService } from "../../application-computers/application-computer-service.js";
 import { sendApplicationUiAsset } from "./application-bundles.js";
@@ -49,6 +51,8 @@ export async function registerApplicationPageRestRoutes(
     lifecycle: ApplicationPlatformLifecycleReadiness;
     /** The page's computer list (autobyteus-752). */
     computers: Pick<ApplicationComputerService, "list">;
+    /** The application's required extensions (autobyteus-72). */
+    requiredExtensions: ApplicationPlatformRestContracts["requiredExtensions"];
     /** The page's agent conversation: history read, reopen, interrupt (autobyteus-789). */
     agentConversations: ApplicationAgentConversationRestContract;
   },
@@ -82,6 +86,9 @@ export async function registerApplicationPageRestRoutes(
       lifecycle: dependencies.lifecycle,
     });
     await registerApplicationPageComputerRoutes(pages, { computers: dependencies.computers, lifecycle: dependencies.lifecycle });
+    await registerApplicationPageRequiredExtensionRoutes(pages, {
+      requiredExtensions: dependencies.requiredExtensions, lifecycle: dependencies.lifecycle,
+    });
     await registerApplicationPageAgentConversationRoutes(pages, {
       conversations: dependencies.agentConversations, lifecycle: dependencies.lifecycle,
     });

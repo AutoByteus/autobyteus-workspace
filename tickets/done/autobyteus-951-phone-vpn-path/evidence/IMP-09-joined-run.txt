@@ -1,0 +1,48 @@
+IMP-09  The built parts joined: program, extension, node, web app, Android app and the real WireGuard app
+Commit: workspace 1623e3391a (node dist from the server sources of e88aea7451, web dev server, debug APK from
+43070e0317); autobyteus-extensions 59f9159 (packed, in a test catalog signed with a test key);
+autobyteus-tailscale 00d00b5, built for darwin-arm64 with its two address services set to http://127.0.0.1:9.
+Date: 2026-12-26. Harness and how to run it: probes/joined-run/.
+Environment: macOS 26.7.5; one test-owned node with its own data folder on 127.0.0.1, run under env -i, with a
+made-up computer name and LAN address; VPN on UDP 52981, then 52982, address 10.0.2.2. Emulator API 35,
+-read-only, WireGuard 1.0.20260315 from download.wireguard.com (signer "WireGuard LLC", APK SHA-256
+f92971bc804f4c448e8845ae97e426095eab06ec09a2473a3fa2cfe7288e3298). Headless Chrome with a stand-in for the
+desktop shell. Codes were read from screenshots of them into owner-only files, imported or shared, and deleted.
+
+Steps and results (all passed)
+ 1. Extensions: AutoByteus VPN 1.1.0, Not installed -> Install -> Not set up -> Start.
+ 2. "This computer's internet address was not found" -> Save 10.0.2.2; Change the port -> 52981.
+ 3. Phone Setup, AutoByteus VPN, no phone: "No phone is on your VPN yet." + Add a phone.
+ 4. Add a phone -> the VPN's page opens "Step 1 of 2" with the code at once; add=phone leaves the address.
+ 5. The code holds Address 10.94.0.2/32, AllowedIPs 10.94.0.0/24, Endpoint 10.0.2.2:52981, keepalive 25.
+    WireGuard imported it; switch on -> phone has 10.94.0.2 -> page: "The phone is on your VPN." + Next.
+ 6. The same text given to AutoByteus (Phone Access off): "One more code to scan".
+ 7. Next -> Phone Setup: "Now connect AutoByteus on it." + Turn on and show QR code -> "Step 2 of 2" with a
+    link to http://10.94.0.1:<node port>/mobile -> the app: "Home Mac, Connected"; page: "sdk_gphone64_arm64
+    is connected to Home Mac.", Connected phones: "Connects through your VPN".
+ 8. Tunnel off, app opened: "Can't reach Home Mac / Turn on the switch in WireGuard. / Open WireGuard".
+    Open WireGuard -> switch on -> back: the app connected by itself.
+ 9. Remove on the VPN's page (the confirm names what ends) -> Add a phone -> import -> the app with cleared
+    data: "Home Mac is on your VPN / Connect only if this is your computer." -> Connect -> connected; the
+    page's panel went from "on your VPN" to "... is connected to Home Mac."
+10. Change the port -> the phone's row "Old address - New code"; Phone Setup: "... needs a new WireGuard
+    code." + New code -> panel "New code for ..." -> import, switch on -> "... is back on your VPN."
+11. Tunnel off, some minutes later Phone Setup: "... is not on your VPN now. Turn on the switch in
+    WireGuard on it."
+12. 390 px wide, English and Chinese: no sideways scrolling; the Phone Access switch lines up with the card.
+13. VPN turned off: Phone Setup does not offer the AutoByteus VPN tab (one private network per node), as before.
+14. Another program holding UDP 52982, VPN turned on: the tab says "The VPN is not running." + Open AutoByteus
+    VPN. The program keeps that state after the port is free, as 0.1.0 did; turned off and on again, the tab
+    (reloaded) shows the phone again. A tab left open while another window did the off and on kept the list of
+    ways it had and did not move back to the VPN by itself within 90 s; that list is built as before this change.
+Keys: node console, server.log, extension.log, web log and logcat hold no line with a configuration or a key
+name. No script error on the pages.
+
+Pictures: IMP-09-web-1.png, IMP-09-web-2.png, IMP-09-web-narrow.png, IMP-09-phone.png. Codes are painted over.
+The two red notes on some web pictures are the stand-in shell's update check.
+
+Seen, not from this change: with a VPN on, this emulator cuts off the lower half of its status bar, on its home
+screen too.
+Not covered: a camera scanning a code; the iPhone app (a simulator has no VPN of its own); phone app 1.5.20
+(AC-004); a router, NAT or cloud firewall; a joined computer; a domain name; updating an installed 1.0.0.
+The 5 s of AC-001 was not timed.

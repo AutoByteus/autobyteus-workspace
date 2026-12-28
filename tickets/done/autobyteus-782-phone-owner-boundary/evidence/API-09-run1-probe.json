@@ -1,0 +1,580 @@
+{
+  "startedAt": "2026-12-23T11:40:51.104Z",
+  "result": "Fail",
+  "node": "v22.23.1",
+  "servers": {
+    "alpha": {
+      "port": 50799,
+      "nodeId": "srv_Y-BNX89JngptOmrcE_KHbyRg3-feYOPo",
+      "statusFields": [
+        "nodeId",
+        "pairingAvailable",
+        "phoneAccessEnabled"
+      ]
+    },
+    "beta": {
+      "port": 50800,
+      "nodeId": "srv_uGqwrCHJPvLLN5QDqvNw9cub0FI4dSVP",
+      "statusFields": [
+        "nodeId",
+        "pairingAvailable",
+        "phoneAccessEnabled"
+      ]
+    },
+    "lambda": {
+      "port": 51061,
+      "nodeId": "srv_LudvQiJ5mdJ2Ul8DoD4hVz6AtP9xxsqe",
+      "statusFields": [
+        "nodeId",
+        "pairingAvailable",
+        "phoneAccessEnabled"
+      ]
+    },
+    "nu": {
+      "port": 51225,
+      "nodeId": "srv_YkepMvvjmLfMRzeK2c8vHhoFugWJ7bL2",
+      "statusFields": [
+        "nodeId",
+        "pairingAvailable",
+        "phoneAccessEnabled"
+      ]
+    }
+  },
+  "runs": {
+    "ptm": "project_task_manager_f78467509e1347afb3b48961fbd6db8e",
+    "writerRun": "release_notes_writer_741e536ae0f8433ebedd3a270e05fc53",
+    "squadRun": "docs_review_team_93cbc936b59e409eb974a9d3be085913",
+    "reviewer": "release_notes_writer_0fe5e849a2334f4aa13d5b7c35cbd447",
+    "memberDelegated": "fact_checker_74549a057a8e4cd791bdf587483bf09d",
+    "remoteAgentRun": "publisher_7827ca38c2924729924f72044028fda6",
+    "remoteTeamRun": "studio_team_6eb9eab30b4b4a83825d5159d9e513f1",
+    "plain": [
+      "fact_checker_4e483501111040f7b1847eb317ca5364",
+      "fact_checker_3cfb98addf9b4166889758b204495aea",
+      "fact_checker_e7f0b147e36c4b1da116e77cf84bf649"
+    ],
+    "org": "delivery_org_e6d6506022a544ca9f5441412e3f9a2d",
+    "orgPlanner": "release_notes_writer_4d0ba888639d494a8f85dd78cbdc7188",
+    "reviewOrg": "review_org_f5b21e1568a94693b33e5851f2ff6f74",
+    "reviewOrgCoordinator": {
+      "address": "/squad/reviewer",
+      "agentRunId": "release_notes_writer_28e6ea50b060461a8b07a2655f467f1d",
+      "teamRunId": null
+    },
+    "delivery": "delivery_team_ef7d75920b7843379b420b7b9f7f0398",
+    "deliveryLead": "fact_checker_9b707fea483a4b3d89ad2896e8b6a5a2",
+    "deliveryMate": "release_notes_writer_0086e2baaf9642c08d606fb2fe48edaf",
+    "leadDelegated": "changelog_helper_34dc0286518b463087f3bff851e16c43",
+    "approver": "approver_8af1969904a247e6aad2af4d3465e3d2",
+    "taskA": "launch-6da45f-1",
+    "taskB": "launch-6da45f-2"
+  },
+  "cases": {
+    "MSP-98": {
+      "result": "Pass",
+      "seconds": 23.6,
+      "run": "activity_probe_e8cbeacb78664b3eaaf18fc986effa1a",
+      "model": "gpt-5.4-mini",
+      "runningStatus": "Running",
+      "linesWhileRunning": [
+        "[TOOL_CALL] Agent_ID: activity_probe_e8cbeacb78664b3eaaf18fc986effa1a, Tool: run_bash, Invocation_ID: call_0426ffc37a36484cb5f78332e8c668ba, Arguments: command: for i in 1 2 3 4 5 6 7 8 9 10; do echo tick $i; sleep 1; done; echo LOGS-590-DONE",
+        "timeout_seconds: 30",
+        "run_in_background: false"
+      ],
+      "endStatus": "Success",
+      "linesAfter": [
+        "[TOOL_CALL] Agent_ID: activity_probe_e8cbeacb78664b3eaaf18fc986effa1a, Tool: run_bash, Invocation_ID: call_0426ffc37a36484cb5f78332e8c668ba, Arguments: command: for i in 1 2 3 4 5 6 7 8 9 10; do echo tick $i; sleep 1; done; echo LOGS-590-DONE",
+        "timeout_seconds: 30",
+        "run_in_background: false",
+        "[TOOL_RESULT] exitCode: 0",
+        "effectiveCwd: /private/tmp/782e-mine/tmp/mobile-shell-probe-xwCoui/lambda/workspace",
+        "stdout:",
+        "  tick 1",
+        "  tick 2",
+        "  tick 3",
+        "  tick 4",
+        "  tick 5",
+        "  tick 6",
+        "  tick 7",
+        "  tick 8",
+        "  tick 9",
+        "  tick 10",
+        "  LOGS-590-DONE",
+        "[TOOL_RESULT_SUCCESS_PROCESSED] Agent_ID: activity_probe_e8cbeacb78664b3eaaf18fc986effa1a, Tool: run_bash, Invocation_ID: call_0426ffc37a36484cb5f78332e8c668ba, Result: exitCode: 0",
+        "effectiveCwd: /private/tmp/782e-mine/tmp/mobile-shell-probe-xwCoui/lambda/workspace",
+        "stdout:",
+        "  tick 1",
+        "  tick 2",
+        "  tick 3",
+        "  tick 4",
+        "  tick 5",
+        "  tick 6",
+        "  tick 7",
+        "  tick 8",
+        "  tick 9",
+        "  tick 10",
+        "  LOGS-590-DONE"
+      ],
+      "summary": "{\"command\":\"for i in 1 2 3 4 5 6 7 8 9 10; do echo tick $i; sleep 1; done; echo LOGS-590-DONE\",\"timeout_seconds\":30,\"run_in_background\":false}",
+      "sections": [
+        "arguments",
+        "logs",
+        "result"
+      ]
+    },
+    "MSP-106": {
+      "result": "Fail",
+      "seconds": 40.9,
+      "error": "MSP-106-behind-sends: live, the phone keeps the node's times for the message and the reply (AC-006); MSP-106-behind-sends: reopened, the phone keeps the node's times (AC-006); MSP-106-ahead-sends: live, the phone keeps the node's times for the message and the reply (AC-006); MSP-106-ahead-sends: reopened, the phone keeps the node's times (AC-006); MSP-106-behind-watches: live, the phone keeps the node's times for the message and the reply (AC-006); MSP-106-behind-watches: reopened, the phone keeps the node's times (AC-006)",
+      "details": {
+        "model": "haiku",
+        "team": "live_order_team_8d796aa08b1b4393aba895d0a76e804c",
+        "lead": "live_order_lead_fde196fe24f540509c0b9708e1eef564",
+        "rounds": [
+          {
+            "label": "MSP-106-behind-sends",
+            "offsetMs": -2000,
+            "clockOffsetMs": -2000,
+            "marker": "LIVE-628-41795156",
+            "live": {
+              "message": 2,
+              "before": {
+                "speaker": "agent",
+                "notice": null,
+                "text": "L lead lead API Error: 400 You have reached your specified API usage limits. You will regain access on 2027-01-01 at 00:"
+              },
+              "next": {
+                "speaker": "system",
+                "notice": "Tools updated",
+                "text": "Tools updated Now available: list_project_tasks."
+              },
+              "after": {
+                "speaker": "agent",
+                "notice": null,
+                "text": "L lead lead API Error: 400 You have reached your specified API usage limits. You will regain access on 2027-01-01 at 00:"
+              },
+              "ok": true
+            },
+            "reopened": {
+              "message": 2,
+              "before": {
+                "speaker": "agent",
+                "notice": null,
+                "text": "L lead lead API Error: 400 You have reached your specified API usage limits. You will regain access on 2027-01-01 at 00:"
+              },
+              "next": {
+                "speaker": "system",
+                "notice": "Tools updated",
+                "text": "Tools updated Now available: list_project_tasks."
+              },
+              "after": {
+                "speaker": "agent",
+                "notice": null,
+                "text": "L lead lead API Error: 400 You have reached your specified API usage limits. You will regain access on 2027-01-01 at 00:"
+              },
+              "ok": true
+            },
+            "node": {
+              "at": 2,
+              "kinds": [
+                "message:user",
+                "system_task_notification",
+                "message:assistant"
+              ],
+              "user": null,
+              "next": "system_task_notification",
+              "notice": null,
+              "reply": null
+            },
+            "afterSend": [
+              {
+                "type": "user",
+                "t": 1798026140426
+              },
+              {
+                "type": "ai",
+                "t": 1798026140427
+              }
+            ],
+            "liveTimes": {
+              "user": 1798026140426,
+              "reply": 1798026140427,
+              "nodeUser": null,
+              "nodeNotice": null,
+              "nodeReply": null,
+              "userIsNodeTime": false,
+              "replyIsNodeTime": false
+            },
+            "reopenedTimes": {
+              "user": 1798026140432,
+              "reply": 1798026140434,
+              "nodeUser": null,
+              "nodeNotice": null,
+              "nodeReply": null,
+              "userIsNodeTime": false,
+              "replyIsNodeTime": false
+            }
+          },
+          {
+            "label": "MSP-106-ahead-sends",
+            "offsetMs": 2000,
+            "clockOffsetMs": 2000,
+            "marker": "LIVE-628-ce6f8535",
+            "live": {
+              "message": 5,
+              "before": {
+                "speaker": "agent",
+                "notice": null,
+                "text": "L lead lead API Error: 400 You have reached your specified API usage limits. You will regain access on 2027-01-01 at 00:"
+              },
+              "next": {
+                "speaker": "system",
+                "notice": "Tools updated",
+                "text": "Tools updated No longer available: list_project_tasks."
+              },
+              "after": {
+                "speaker": "agent",
+                "notice": null,
+                "text": "L lead lead API Error: 400 You have reached your specified API usage limits. You will regain access on 2027-01-01 at 00:"
+              },
+              "ok": true
+            },
+            "reopened": {
+              "message": 5,
+              "before": {
+                "speaker": "agent",
+                "notice": null,
+                "text": "L lead lead API Error: 400 You have reached your specified API usage limits. You will regain access on 2027-01-01 at 00:"
+              },
+              "next": {
+                "speaker": "system",
+                "notice": "Tools updated",
+                "text": "Tools updated No longer available: list_project_tasks."
+              },
+              "after": {
+                "speaker": "agent",
+                "notice": null,
+                "text": "L lead lead API Error: 400 You have reached your specified API usage limits. You will regain access on 2027-01-01 at 00:"
+              },
+              "ok": true
+            },
+            "node": {
+              "at": 5,
+              "kinds": [
+                "message:user",
+                "system_task_notification",
+                "message:assistant"
+              ],
+              "user": null,
+              "next": "system_task_notification",
+              "notice": null,
+              "reply": null
+            },
+            "afterSend": [
+              {
+                "type": "user",
+                "t": 1798026151701
+              },
+              {
+                "type": "ai",
+                "t": 1798026151701
+              }
+            ],
+            "liveTimes": {
+              "user": 1798026151701,
+              "reply": 1798026151701,
+              "nodeUser": null,
+              "nodeNotice": null,
+              "nodeReply": null,
+              "userIsNodeTime": false,
+              "replyIsNodeTime": false
+            },
+            "reopenedTimes": {
+              "user": 1798026151709,
+              "reply": 1798026151710,
+              "nodeUser": null,
+              "nodeNotice": null,
+              "nodeReply": null,
+              "userIsNodeTime": false,
+              "replyIsNodeTime": false
+            }
+          },
+          {
+            "label": "MSP-106-behind-watches",
+            "offsetMs": -2000,
+            "clockOffsetMs": -2001,
+            "marker": "LIVE-628-f12936c7",
+            "live": {
+              "message": 8,
+              "before": {
+                "speaker": "agent",
+                "notice": null,
+                "text": "L lead lead API Error: 400 You have reached your specified API usage limits. You will regain access on 2027-01-01 at 00:"
+              },
+              "next": {
+                "speaker": "system",
+                "notice": "Tools updated",
+                "text": "Tools updated Now available: list_project_tasks."
+              },
+              "after": {
+                "speaker": "agent",
+                "notice": null,
+                "text": "L lead lead API Error: 400 You have reached your specified API usage limits. You will regain access on 2027-01-01 at 00:"
+              },
+              "ok": true
+            },
+            "reopened": {
+              "message": 8,
+              "before": {
+                "speaker": "agent",
+                "notice": null,
+                "text": "L lead lead API Error: 400 You have reached your specified API usage limits. You will regain access on 2027-01-01 at 00:"
+              },
+              "next": {
+                "speaker": "system",
+                "notice": "Tools updated",
+                "text": "Tools updated Now available: list_project_tasks."
+              },
+              "after": {
+                "speaker": "agent",
+                "notice": null,
+                "text": "L lead lead API Error: 400 You have reached your specified API usage limits. You will regain access on 2027-01-01 at 00:"
+              },
+              "ok": true
+            },
+            "node": {
+              "at": 8,
+              "kinds": [
+                "message:user",
+                "system_task_notification",
+                "message:assistant"
+              ],
+              "user": null,
+              "next": "system_task_notification",
+              "notice": null,
+              "reply": null
+            },
+            "afterSend": null,
+            "liveTimes": {
+              "user": 1798026161988,
+              "reply": 1798026161991,
+              "nodeUser": null,
+              "nodeNotice": null,
+              "nodeReply": null,
+              "userIsNodeTime": false,
+              "replyIsNodeTime": false
+            },
+            "reopenedTimes": {
+              "user": 1798026161998,
+              "reply": 1798026161999,
+              "nodeUser": null,
+              "nodeNotice": null,
+              "nodeReply": null,
+              "userIsNodeTime": false,
+              "replyIsNodeTime": false
+            }
+          }
+        ]
+      }
+    },
+    "MSP-107": {
+      "result": "Fail",
+      "seconds": 32.6,
+      "error": "MSP-107-behind-sends: live, the phone keeps the node's times for the message and the reply (AC-006); MSP-107-behind-sends: reopened, the phone keeps the node's times (AC-006); MSP-107-ahead-sends: live, the phone keeps the node's times for the message and the reply (AC-006); MSP-107-ahead-sends: reopened, the phone keeps the node's times (AC-006)",
+      "details": {
+        "model": "gpt-5.4-mini",
+        "run": "live_order_native_e1af39f3172d41d8b8c25d8d1733d372",
+        "skill": "order-628-skill-5d101b",
+        "rounds": [
+          {
+            "label": "MSP-107-behind-sends",
+            "offsetMs": -2000,
+            "clockOffsetMs": -2001,
+            "marker": "NATIVE-628-e108d2e3",
+            "live": {
+              "message": 2,
+              "before": {
+                "speaker": "agent",
+                "notice": null,
+                "text": "LO Live Order Native Live Order Native read_file · order-628-skill-5d101b/SKILL.md Hello!"
+              },
+              "next": {
+                "speaker": "system",
+                "notice": "Skill updated",
+                "text": "Skill updated Your skill package order-628-skill-5d101b has been updated (/private/tmp/782e-mine/tmp/mobile-shell-probe-"
+              },
+              "after": {
+                "speaker": "agent",
+                "notice": null,
+                "text": "LO Live Order Native Live Order Native read_file · order-628-skill-5d101b/SKILL.md Hello!"
+              },
+              "ok": true
+            },
+            "reopened": {
+              "message": 2,
+              "before": {
+                "speaker": "agent",
+                "notice": null,
+                "text": "LO Live Order Native Live Order Native read_file · order-628-skill-5d101b/SKILL.md Hello!"
+              },
+              "next": {
+                "speaker": "system",
+                "notice": "Skill updated",
+                "text": "Skill updated Your skill package order-628-skill-5d101b has been updated (/private/tmp/782e-mine/tmp/mobile-shell-probe-"
+              },
+              "after": {
+                "speaker": "agent",
+                "notice": null,
+                "text": "LO Live Order Native Live Order Native read_file · order-628-skill-5d101b/SKILL.md Hello!"
+              },
+              "ok": true
+            },
+            "node": {
+              "at": 3,
+              "kinds": [
+                "message:user",
+                "system_task_notification",
+                "tool_call"
+              ],
+              "user": null,
+              "next": "system_task_notification",
+              "notice": null,
+              "reply": null
+            },
+            "afterSend": [
+              {
+                "type": "user",
+                "t": 1798026178619
+              },
+              {
+                "type": "ai",
+                "t": 1798026178620
+              }
+            ],
+            "liveTimes": {
+              "user": 1798026178619,
+              "reply": 1798026178620,
+              "nodeUser": null,
+              "nodeNotice": null,
+              "nodeReply": null,
+              "userIsNodeTime": false,
+              "replyIsNodeTime": false
+            },
+            "reopenedTimes": {
+              "user": 1798026178577,
+              "reply": 1798026178576,
+              "nodeUser": null,
+              "nodeNotice": null,
+              "nodeReply": null,
+              "userIsNodeTime": false,
+              "replyIsNodeTime": false
+            }
+          },
+          {
+            "label": "MSP-107-ahead-sends",
+            "offsetMs": 2000,
+            "clockOffsetMs": 1999,
+            "marker": "NATIVE-628-babdde99",
+            "live": {
+              "message": 5,
+              "before": {
+                "speaker": "agent",
+                "notice": null,
+                "text": "LO Live Order Native Live Order Native read_file · order-628-skill-5d101b/SKILL.md Hello!"
+              },
+              "next": {
+                "speaker": "system",
+                "notice": "Skill updated",
+                "text": "Skill updated Your skill package order-628-skill-5d101b has been updated (/private/tmp/782e-mine/tmp/mobile-shell-probe-"
+              },
+              "after": {
+                "speaker": "agent",
+                "notice": null,
+                "text": "LO Live Order Native Live Order Native read_file · order-628-skill-5d101b/SKILL.md Hello!"
+              },
+              "ok": true
+            },
+            "reopened": {
+              "message": 5,
+              "before": {
+                "speaker": "agent",
+                "notice": null,
+                "text": "LO Live Order Native Live Order Native read_file · order-628-skill-5d101b/SKILL.md Hello!"
+              },
+              "next": {
+                "speaker": "system",
+                "notice": "Skill updated",
+                "text": "Skill updated Your skill package order-628-skill-5d101b has been updated (/private/tmp/782e-mine/tmp/mobile-shell-probe-"
+              },
+              "after": {
+                "speaker": "agent",
+                "notice": null,
+                "text": "LO Live Order Native Live Order Native read_file · order-628-skill-5d101b/SKILL.md Hello!"
+              },
+              "ok": true
+            },
+            "node": {
+              "at": 7,
+              "kinds": [
+                "message:user",
+                "system_task_notification",
+                "tool_call"
+              ],
+              "user": null,
+              "next": "system_task_notification",
+              "notice": null,
+              "reply": null
+            },
+            "afterSend": [
+              {
+                "type": "user",
+                "t": 1798026194740
+              },
+              {
+                "type": "ai",
+                "t": 1798026194741
+              }
+            ],
+            "liveTimes": {
+              "user": 1798026194740,
+              "reply": 1798026194741,
+              "nodeUser": null,
+              "nodeNotice": null,
+              "nodeReply": null,
+              "userIsNodeTime": false,
+              "replyIsNodeTime": false
+            },
+            "reopenedTimes": {
+              "user": 1798026194713,
+              "reply": 1798026194711,
+              "nodeUser": null,
+              "nodeNotice": null,
+              "nodeReply": null,
+              "userIsNodeTime": false,
+              "replyIsNodeTime": false
+            }
+          }
+        ]
+      }
+    }
+  },
+  "browserErrors": [],
+  "failedRequests": [],
+  "openFailures": [],
+  "network": {},
+  "cleanup": {
+    "frontendExited": true,
+    "serversLeft": 0,
+    "rootRemoved": true
+  },
+  "error": null,
+  "summary": {
+    "cases": {
+      "MSP-98": "Pass",
+      "MSP-106": "Fail",
+      "MSP-107": "Fail"
+    },
+    "unknownBrowserErrors": 0
+  },
+  "finishedAt": "2026-12-23T11:43:26.775Z"
+}

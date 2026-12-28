@@ -6,7 +6,7 @@ import { testExtensionManager } from "../../../../helpers/test-extension-manager
 type Raw = EventEmitter & { aborted?: boolean; destroyed?: boolean };
 const raw = (props: { aborted?: boolean; destroyed?: boolean } = {}): Raw => Object.assign(new EventEmitter(), props);
 const contextFor = (request: Raw, response: Raw) =>
-  createGraphqlRequestContext({ extensions: testExtensionManager() })({ raw: request } as never, { raw: response } as never);
+  createGraphqlRequestContext({ extensions: testExtensionManager(), fileShares: { list: async () => [] } })({ raw: request } as never, { raw: response } as never);
 
 describe("GraphQL request abort signal", () => {
   it("is not aborted for a request whose body was read (its stream ended and was destroyed by a body hook)", () => {

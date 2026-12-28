@@ -1,0 +1,49 @@
+# case: API-02
+# command: vitest run <the five files listed below> with RUN_BACKGROUND_TASK_STATUS_E2E=1 RUN_STORED_ROUTER_E2E=1 RUN_NATIVE_APP_TOOL_SEARCH_E2E=1 RUN_READ_FILE_E2E=1 RUN_DEEPSEEK_HARNESS_STANDALONE_E2E=1 ANTIGRAVITY_CLI_COMMAND=<server>/tests/fixtures/agy-failure-cli.mjs AGY_FAKE_CASE=linked_skills ; then (part API-02T) token-meter-tps-transport with RUN_TOKEN_TPS_E2E=1 ANTIGRAVITY_CLI_COMMAND=<server>/tests/fixtures/agy-tps-cli.mjs TEST_TPS_OUTPUT_DIR=<new folder>, Chromium
+# commit: e5f939be6b (test code as of 0d37f9639f)
+# environment: ENV-1: AutoByteus image host, Linux aarch64, root, Node v22.23.5, pnpm 10.28.2; env -i, scratch HOME, TMPDIR=/tmp (private), no outside network: every request ends at an observer
+# written: 2026-12-23T14:54:07Z
+# full logs (too large to commit): /var/tmp/api153/<part>.log, .json, -observed.jsonl on this machine
+
+== API-02
+  Test Files  5 passed (5)
+  Tests  12 passed | 2 skipped (14)
+  Start at  14:41:55
+  Duration  106.00s (transform 11.53s, setup 505ms, import 15.56s, tests 88.49s, environment 0ms)
+  # exit=0 ended 2026-12-23T14:43:42Z
+  guard refusals: 0
+  unhandled errors reported by vitest: 0
+  passed failed skipped  file
+       4      0       0  tests/e2e/applications/autobyteus-runtime/native-application-tool-search.e2e.test.ts
+       2      0       0  tests/e2e/model-routing/stored-router-launch.e2e.test.ts
+       4      0       2  tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts
+       1      0       0  tests/e2e/runtime/deepseek-runtime/deepseek-harness-standalone-host.e2e.test.ts
+       1      0       0  tests/e2e/tools/read-file-large-built-server.e2e.test.ts
+  outbound requests seen: 44; for checkpoint.prisma.io: 4
+       28 dns api.anthropic.com                    other: /home/autobyteus/data/agent-runtimes/claude/2.1.355/node_modules/@anthropic-ai/claude-code
+        4 dns checkpoint.prisma.io                 prisma version-check child
+       12 dns github.com                           built server
+
+== API-02T
+  Test Files  1 passed (1)
+  Tests  1 passed (1)
+  Start at  14:44:54
+  Duration  41.02s (transform 10.30s, setup 249ms, import 13.47s, tests 26.72s, environment 0ms)
+  # exit=0 ended 2026-12-23T14:45:36Z
+  guard refusals: 0
+  unhandled errors reported by vitest: 0
+  passed failed skipped  file
+       1      0       0  tests/e2e/runtime/token-usage/token-meter-tps-transport.e2e.test.ts
+  outbound requests seen: 50; for checkpoint.prisma.io: 0
+       12 dns accounts.google.com                  other: /usr/lib/chromium/chromium --password-store=basic --show-component-extension-options --ena
+       18 dns accounts.google.com                  other: /usr/lib/chromium/chromium --type=utility --utility-sub-type=network.mojom.NetworkService 
+        2 dns clients2.google.com                  other: /usr/lib/chromium/chromium --password-store=basic --show-component-extension-options --ena
+        3 dns clients2.google.com                  other: /usr/lib/chromium/chromium --type=utility --utility-sub-type=network.mojom.NetworkService 
+        6 dns update.googleapis.com                other: /usr/lib/chromium/chromium --password-store=basic --show-component-extension-options --ena
+        9 dns update.googleapis.com                other: /usr/lib/chromium/chromium --type=utility --utility-sub-type=network.mojom.NetworkService 
+
+== probe's default mode: node autobyteus-web/tests/e2e/token-usage/token-meter-tps-probe.mjs --output-dir <new folder> (repository root)
+/var/tmp/api153/tps-out-probe pass 
+# exit=0 ended 2026-12-23T14:44:47Z
+== first attempt of the suite failed on my own setup (I had created the output folder; the probe requires a new one):
+Error: EEXIST: file already exists, mkdir '/var/tmp/api153/tps-out-suite'

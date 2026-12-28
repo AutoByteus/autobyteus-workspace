@@ -3,6 +3,7 @@ import type { AgentBackgroundTaskObservation } from '../../../domain/agent-backg
 import { submitCodexStartInput, submitCodexAppendInput } from "./codex-thread-input-submission.js";
 import { CodexThreadReleaseScope } from "./codex-thread-release-scope.js";
 import { AgentInputUserMessage } from "autobyteus-ts/agent/message/agent-input-user-message.js";
+import { CodexThreadBilling } from "./codex-thread-billing.js";
 import type { CodexReadyTokenUsageUpdate } from "./codex-thread-token-usage.js";
 import { asObject, asString } from "../codex-app-server-json.js";
 import type { CodexAppServerClient } from "../../../../runtime-management/codex/client/codex-app-server-client.js";
@@ -93,6 +94,7 @@ export class CodexThread {
   private backgroundInspection: Promise<AgentBackgroundTaskObservation> | null = null;
   private backgroundViewClosed = false;
   private readonly segmentTurnRejections = new CodexSegmentTurnRejectionAccounts();
+  readonly billing: CodexThreadBilling;
   readonly signInFailure = new CodexSignInFailure(this, (event) => this.emitLocalDerivedEvent(event));
 
   constructor(input: {
@@ -110,6 +112,7 @@ export class CodexThread {
   }) {
     this.runContext = input.runContext;
     this.client = input.client;
+    this.billing = new CodexThreadBilling(input.runContext.runId, input.client);
     this.currentStatus = input.currentStatus ?? "IDLE";
     this.startup = input.startup;
     this.approvalRecords = input.approvalRecords ?? new Map();
@@ -240,15 +243,11 @@ export class CodexThread {
     this.pendingTokenUsageUpdates.set(usage.idempotency_key, usage);
   }
 
-  getReadyTokenUsageUpdates(): CodexReadyTokenUsageUpdate[] {
-    return Array.from(this.pendingTokenUsageUpdates.values());
-  }
-
-  markTokenUsageUpdatePersisted(idempotencyKey: string | null): void {
-    if (!idempotencyKey) {
-      return;
-    }
-    this.pendingTokenUsageUpdates.delete(idempotencyKey);
+  /** The updates not yet published, each given out once. */
+  takeReadyTokenUsageUpdates(): CodexReadyTokenUsageUpdate[] {
+    const ready = Array.from(this.pendingTokenUsageUpdates.values());
+    this.pendingTokenUsageUpdates.clear();
+    return ready;
   }
 
   startInput(message: AgentInputUserMessage): Promise<CodexInputSubmissionResult> {

@@ -4,30 +4,58 @@ import java.io.IOException
 import java.net.SocketTimeoutException
 import javax.net.ssl.SSLException
 
-/** Why the Can't reach screen shows, in the approved design's plain words. */
-enum class CantReachReason(val canRetry: Boolean, val offersTailscale: Boolean) {
-    /** Nothing answered at the address: not on the same network, and no Tailscale. */
-    NoSharedNetwork(canRetry = true, offersTailscale = true),
-    /** The address answered with an error: the node is asleep or not serving. */
-    NoAnswer(canRetry = true, offersTailscale = false),
-    PhoneAccessOff(canRetry = true, offersTailscale = false),
+/** An app on the phone that can help, offered as a link under the reason. */
+enum class HelpingApp { Tailscale, WireGuard }
+
+/**
+ * Why the Can't reach screen shows, in the approved design's plain words. [scanFirst]: only the computer's code helps,
+ * so scanning stands before Retry.
+ */
+enum class CantReachReason(val canRetry: Boolean, val app: HelpingApp? = null, val scanFirst: Boolean = false) {
+    /** A Tailscale address, and the phone is not on the VPN. */
+    TailscaleOff(canRetry = true, app = HelpingApp.Tailscale),
+    /** A Tailscale address while the phone is on the VPN, which turns Tailscale off. */
+    TailscaleReplaced(canRetry = true, scanFirst = true),
+    /** An address in the VPN, and the phone is not on it. */
+    VpnOff(canRetry = true, app = HelpingApp.WireGuard),
+    HomeNetworkAddress(canRetry = true),
+    OtherAddress(canRetry = true),
+    /** The computer did not answer although the way to it stands, or it answered with an error. */
+    NoAnswer(canRetry = true),
+    PhoneAccessOff(canRetry = true),
     /** A typed address that could not be read. */
-    AddressNotUsable(canRetry = false, offersTailscale = false),
-    NotAnAutoByteusCode(canRetry = false, offersTailscale = false),
+    AddressNotUsable(canRetry = false),
+    NotAnAutoByteusCode(canRetry = false);
+
+    companion object {
+        /** Why nothing answered: from the kind of address and whether the phone is on the VPN (DS-005). */
+        fun unanswered(way: ConnectionWay, onVpn: Boolean): CantReachReason = when (way) {
+            ConnectionWay.Tailscale -> if (onVpn) TailscaleReplaced else TailscaleOff
+            ConnectionWay.Vpn -> if (onVpn) NoAnswer else VpnOff
+            ConnectionWay.HomeNetwork -> HomeNetworkAddress
+            ConnectionWay.Other -> OtherAddress
+        }
+    }
 }
 
 object ConnectionDiagnosticMapper {
     /** The body under "Can't reach <node>". */
     fun cantReachText(reason: CantReachReason, nodeName: String): String = when (reason) {
-        CantReachReason.NoSharedNetwork -> "Connect to the same Wi-Fi or VPN as the computer, or turn on Tailscale."
+        CantReachReason.TailscaleOff -> "Turn on Tailscale on this phone."
+        CantReachReason.TailscaleReplaced ->
+            "This connection uses Tailscale, and WireGuard is on instead. On your computer, open Nodes › Phone Setup and scan its code."
+        CantReachReason.VpnOff -> "Turn on the switch in WireGuard."
+        CantReachReason.HomeNetworkAddress -> "Connect this phone to the same Wi-Fi as the computer."
+        CantReachReason.OtherAddress -> "$nodeName didn’t answer. Check this phone’s network, and that the computer is on and awake."
         CantReachReason.NoAnswer -> "$nodeName didn’t answer. Check that the computer is on and awake."
         CantReachReason.PhoneAccessOff -> "$nodeName is reachable, but Phone access is off."
         CantReachReason.AddressNotUsable -> "Check the address and try again."
         CantReachReason.NotAnAutoByteusCode -> "That isn’t an AutoByteus QR code."
     }
 
-    fun cantReachReasonFor(diagnostic: ConnectionDiagnostic): CantReachReason = when (diagnostic.kind) {
-        ConnectionFailureKind.NetworkUnreachable -> CantReachReason.NoSharedNetwork
+    /** The reason an answer gives, or `null` when nothing answered. */
+    fun answeredReasonFor(diagnostic: ConnectionDiagnostic): CantReachReason? = when (diagnostic.kind) {
+        ConnectionFailureKind.NetworkUnreachable -> null
         ConnectionFailureKind.PhoneAccessDisabled -> CantReachReason.PhoneAccessOff
         ConnectionFailureKind.InvalidUrl, ConnectionFailureKind.HttpNeedsAcknowledgement -> CantReachReason.AddressNotUsable
         else -> CantReachReason.NoAnswer
@@ -102,7 +130,7 @@ object ConnectionDiagnosticMapper {
     fun pageLoadFailed(nodeName: String): ConnectionDiagnostic = ConnectionDiagnostic(
         kind = ConnectionFailureKind.WebViewLoadFailed,
         title = "Can’t reach $nodeName",
-        message = "Check that Tailscale or your Wi-Fi is on and the computer is awake.",
+        message = "Check this phone’s network, and that the computer is on and awake.",
         recoveryAction = "Then tap Retry.",
     )
 

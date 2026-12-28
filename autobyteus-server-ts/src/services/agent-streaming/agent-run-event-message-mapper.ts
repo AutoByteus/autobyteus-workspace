@@ -10,6 +10,7 @@ import { serializePayload } from "./payload-serialization.js";
 import { resolveAgentRunErrorEvidence } from "../../agent-execution/domain/agent-run-error-evidence.js";
 import { parseSystemInstructionsSuppliedPayload } from "../../agent-execution/domain/system-instructions-supplied-event.js";
 import { readSwitchProposalPayload } from "../../agent-execution/domain/switch-proposal-payload.js";
+import { tokenUsageUpdateOf } from "../../agent-execution/domain/token-usage-update.js";
 import { readTurnFailedPayload } from "../../agent-execution/domain/turn-failure-payload.js";
 
 const normalizeStatusPayload = (payload: Record<string, unknown>): Record<string, unknown> => {
@@ -143,7 +144,7 @@ export class AgentRunEventMessageMapper {
       case AgentRunEventType.COMPACTION_STATUS:
         return new ServerMessage(ServerMessageType.COMPACTION_STATUS, normalizeCompactionPayload(payload));
       case AgentRunEventType.TOKEN_USAGE_UPDATED:
-        return new ServerMessage(ServerMessageType.TOKEN_USAGE_UPDATED, payload);
+        return new ServerMessage(ServerMessageType.TOKEN_USAGE_UPDATED, tokenUsageUpdateOf(event.payload));
       case AgentRunEventType.ASSISTANT_COMPLETE:
         return new ServerMessage(ServerMessageType.ASSISTANT_COMPLETE, payload);
       case AgentRunEventType.TOOL_APPROVAL_REQUESTED:

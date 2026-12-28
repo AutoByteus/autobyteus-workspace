@@ -1,0 +1,34 @@
+import { serverDatabasePath } from "../../../src/config/server-database-location.js";
+import fs from "node:fs/promises";
+import os from "node:os";
+import path from "node:path";
+import { afterAll, it } from "vitest";
+import { put } from "../../fixtures/app-data-migrations/released-delegation-shape-fixtures.js";
+import { killBuiltStudios, startBuiltStudio } from "../helpers/built-studio-roots.js";
+import { faithfulUpgradeLedger, migrationsFrom } from "./helpers/faithful-upgrade-ledger.js";
+const roots: string[] = [];
+afterAll(async () => { killBuiltStudios(); for (const r of roots) await fs.rm(r, { recursive: true, force: true }); });
+const studio = (root: string, mode: string) => startBuiltStudio(root, mode ? { SD204_RETIRE: mode } : {});
+const say = async (l: string, f: () => Promise<unknown>) => { let v: string; try { v = JSON.stringify(await f()) ?? "undefined"; } catch (e) { v = `REFUSED ${String(e)}`; } await fs.appendFile("/tmp/sd204-probe2.out", `${l}: ${v.slice(0, 3000)}\n`); };
+const NODE = `srv_${"a".repeat(32)}`;
+const look = async (s: any, root: string, tag: string) => {
+  await say(`${tag} custom providers`, async () => (await s.gql(`{providerCredentialSettings(runtimeKind:"autobyteus"){provider{id name} apiKeyConfigured}}`)).providerCredentialSettings.filter((p: any) => /custom|provider_/i.test(p.provider.id) || p.provider.name === "My Endpoint"));
+  await say(`${tag} projects`, async () => (await s.gql("{projects{projectId name}}")).projects);
+  await say(`${tag} run list`, async () => (await s.gql(`{listWorkspaceRunHistory(limitPerAgent:null){teamDefinitions{runs{teamRunId}}}}`)).listWorkspaceRunHistory);
+  await say(`${tag} identity same`, async () => { const f = path.join(root, "remote-access", "node-identity.json"); const v = JSON.parse(await fs.readFile(f, "utf8").catch(() => "{}")); return { files: await fs.readdir(path.join(root, "remote-access")), same: v.nodeId === NODE, present: !!v.nodeId }; });
+  await say(`${tag} not succeeded`, async () => (await s.gql("{getAppDataMigrations{migrationId status errorMessage summary}}")).getAppDataMigrations.filter((r: any) => r.status !== "SUCCEEDED" && r.status !== "NOT_RUN").map((r: any) => [r.migrationId, r.status, r.errorMessage, String(r.summary).slice(0, 300)]));
+};
+for (const mode of ["", "all"]) it(mode || "control", async () => {
+  const root = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), "sd204-"))); roots.push(root);
+  await fs.mkdir(path.join(root, "home"));
+  await fs.writeFile(path.join(root, ".env"), "APP_ENV=test\nAUTOBYTEUS_SERVER_HOST=http://127.0.0.1:8000\n");
+  let all: string[] = [];
+  await faithfulUpgradeLedger({ databaseFile: serverDatabasePath(root, "test"), neverRan: migrationsFrom((JSON.parse(await fs.readFile("src/app-data-migrations/released-migration-order.json", "utf8")) as any).migrationIds?.[0] ?? (JSON.parse(await fs.readFile("src/app-data-migrations/released-migration-order.json", "utf8")) as any)[0]),
+    firstStart: async () => { const s = await studio(root, ""); all = (await s.gql("{getAppDataMigrations{migrationId}}")).getAppDataMigrations.map((r: any) => r.migrationId); await s.stop(); return all; } });
+  await fs.rm(path.join(root, "remote-access", "node-identity.json"), { force: true });
+  await put(path.join(root, "remote-access", "server-instance.json"), { serverInstanceId: NODE, createdAt: "2026-05-01T00:00:00.000Z" });
+  await put(path.join(root, "llm", "custom-llm-providers.json"), { version: 1, providers: [{ id: "provider_5b8b1ce1baf945c483248bdef87c554e", name: "My Endpoint", providerType: "OPENAI_COMPATIBLE", baseUrl: "http://127.0.0.1:9/v1", apiKey: "synthetic-test-value" }] });
+  await put(path.join(root, "projects", "projects.json"), [{ projectId: "project_old", name: "Old", description: "d", createdAt: "2026-09-01T00:00:00.000Z", updatedAt: "2026-09-01T00:00:00.000Z", workspaces: [], tasks: [] }]);
+  await put(path.join(root, "memory", "team_run_history_index.json"), [{ teamRunId: "team_old_0001", teamDefinitionId: "d", teamDefinitionName: "Old team", workspaceRootPath: "/tmp/w", summary: "s", createdAt: "2026-05-01T00:00:00.000Z", coordinatorMemberRouteKey: "lead", lastActivityAt: "2026-05-01T00:00:00.000Z", lastKnownStatus: "IDLE", deleteLifecycle: "READY" }]);
+  for (const step of mode ? [mode, ""] : [""]) { const s = await studio(root, step); try { await look(s, root, `${mode}/${step || "full 1.5.21 bridge"}`); } finally { await s.stop(); } }
+}, 600_000);

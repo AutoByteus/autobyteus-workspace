@@ -8,7 +8,7 @@ import type {
   AgentRunEventTransformerInput,
 } from "../../agent-run-event-transformer.js";
 import { TokenUsageRunStore } from "../../../../token-usage/providers/token-usage-run-store.js";
-import { TokenUsageSafeIntegerExceededError } from "../../../../token-usage/projections/token-usage-run-aggregate.js";
+import { TokenUsageSafeIntegerExceededError } from "../../../../token-usage/projections/usage-figures.js";
 
 export class TokenUsageRunPersistenceTransformer implements AgentRunEventTransformer {
   private quiescent = false;

@@ -1,29 +1,17 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { createHash } from "node:crypto";
-import { PrismaClient } from "@prisma/client";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { ContextFileProcessFixture, contextFileFixtureDatabasePath, PNG, until, type Attachment } from "../../helpers/context-file-process-fixture.js";
+import { ContextFileProcessFixture, PNG, type Attachment } from "../../helpers/context-file-process-fixture.js";
 
 // Run after `pnpm -C autobyteus-server-ts build` with RUN_CONTEXT_FILE_PROCESS_E2E=1.
 // External inference is deterministic; HTTP, WS, provider normalization, traces,
-// strict package admission, Prisma migration ledger and server restart are real.
+// strict package admission and server restart are real.
 const run = process.env.RUN_CONTEXT_FILE_PROCESS_E2E === "1" ? describe : describe.skip;
-const migrationId = "20260926_team_context_file_execution_locators_v1";
-// The later migrations a retained task agent goes through on that upgrade: moved from its coordinating Team's folder
-// into its own-run folder (memory/agents/<agentRunId>), then its own file completed with the launch it ran with.
-const taskAgentMigrationIds = ["20261017_task_agent_own_run_v1", "20261019_delegated_copy_own_file_complete_v1"];
-// Since autobyteus-461 a Team's tree holds no `taskExecutions`: this migration takes them out of the released tree. The
-// released migrations above read the released shape (the frozen validator requires the list), so a stopped copy staged
-// as a release before them carries the list again and goes through this one too (autobyteus-708).
-const delegatedRunsOwnRunsMigrationId = "20261111_delegated_runs_own_runs_v1";
 const hash = (bytes: Buffer | string) => createHash("sha256").update(bytes).digest("hex");
-const readJson = async (file: string) => JSON.parse(await fs.readFile(file, "utf8"));
-const writeJson = (file: string, value: unknown) => fs.writeFile(file, JSON.stringify(value));
 
-run("Context-file built-process runtime and upgrade", () => {
+run("Context-file built-process runtime", () => {
   let f: ContextFileProcessFixture;
-  const copies: string[] = [];
   beforeEach(async () => { f = new ContextFileProcessFixture(); await f.setup(); }, 90_000);
   afterEach(async ({ task }) => {
     const evidence = process.env.CONTEXT_FILE_E2E_EVIDENCE_DIR;
@@ -33,7 +21,6 @@ run("Context-file built-process runtime and upgrade", () => {
       await fs.writeFile(path.join(evidence, task.name.replace(/[^a-z0-9]+/gi, "-") + ".log"), `Fixture root: ${f.root}\n${f.logs}`);
     }
     await f?.cleanup(Boolean(evidence && failed));
-    await Promise.all(copies.splice(0).map(dir => fs.rm(dir, { recursive: true, force: true })));
   }, 30_000);
 
   const launch = (kind: "agent" | "team") => f.launch(kind);
@@ -127,114 +114,6 @@ run("Context-file built-process runtime and upgrade", () => {
     const events = await f.send(`/ws/agent-team/${owner.teamRunId}`, owner.runId, "Prelaunch attachment delivery.", files);
     expect(events.find(event => event.type === "MEMBER_INPUT_MESSAGE")?.payload.recipient_agent_run_id).toBe(owner.runId);
     expect(await fs.readdir(path.join(owner.directory, "context_files"))).not.toContain(removed.storedFilename);
-  }, 120_000);
-
-  it("converts a copied retained duplicate-address package before admission and preserves bytes, history and inert released residue across restart", async () => {
-    const owner = await launch("team");
-    const files = await attachments(owner);
-    await f.send(`/ws/agent-team/${owner.teamRunId}`, owner.runId, "Retained image and file history.", files);
-    await f.stop();
-    const originalRoot = f.root;
-    const copyRoot = `${originalRoot}-upgrade`; copies.push(originalRoot);
-    await fs.cp(originalRoot, copyRoot, { recursive: true }); f.root = copyRoot;
-    const teamDir = path.join(copyRoot, "memory", "agent_teams", owner.teamRunId!);
-    const agentDir = path.join(teamDir, owner.runId);
-    const treePath = path.join(teamDir, "team_run_execution_tree.json");
-    const tree = await readJson(treePath);
-    const timestamp = "2026-09-01T00:00:00.000Z";
-    tree.rootTeam.taskExecutions = [{ address: "/worker", agentRunId: "retained-task", platformAgentRunId: null, delegatorAgentRunId: owner.runId, startedAt: timestamp }];
-    await writeJson(treePath, tree);
-    const otherDir = path.join(teamDir, "retained-task", "context_files"); await fs.mkdir(otherDir, { recursive: true });
-    for (const file of files) await fs.writeFile(path.join(otherDir, file.storedFilename), `other execution ${file.displayName}`);
-    const tracePath = path.join(agentDir, "raw_traces_active.jsonl");
-    const rows = (await fs.readFile(tracePath, "utf8")).trim().split("\n").map(line => JSON.parse(line));
-    const user = rows.find(row => row.trace_type === "user");
-    user.media.images = [`/rest/team-runs/${owner.teamRunId}/members/worker/context-files/${files[0]!.storedFilename}`];
-    user.file_attachments[0].uri = `/rest/team-runs/${owner.teamRunId}/members/%2Fworker/context-files/${files[1]!.storedFilename}`;
-    const original = rows.map(row => JSON.stringify(row)).join("\n") + "\n";
-    await fs.writeFile(tracePath, original);
-    // Simulate an upgrade from a version before these migrations in the stopped copy only: the retained task above is
-    // in that version's shape (a full record, its files in the Team's folder), so they run on start.
-    const db = new PrismaClient({ datasources: { db: { url: `file:${contextFileFixtureDatabasePath(copyRoot)}` } } });
-    try {
-      await db.$executeRaw`DELETE FROM app_data_migration_records WHERE migration_id = ${migrationId}`;
-      for (const id of [...taskAgentMigrationIds, delegatedRunsOwnRunsMigrationId]) await db.$executeRaw`DELETE FROM app_data_migration_records WHERE migration_id = ${id}`;
-    }
-    finally { await db.$disconnect(); }
-    const residueDir = path.join(copyRoot, "app-data-migration-backups", migrationId);
-    await fs.mkdir(residueDir, {recursive:true});
-    await fs.writeFile(path.join(residueDir, "manifest.json"), "malformed released manifest; not authority");
-    await fs.writeFile(path.join(residueDir, "released.original"), original);
-    await f.start();
-    await verifyBytes(files);
-    // The copy's run was running when its original stopped, so this start brings it back (restart-resume), and that writes
-    // its system instruction to the member's trace once it is up (autobyteus-708: read before it, the trace raced it).
-    await until(() => f.logs.includes("Running runs after the restart:"), "the copy's running run brought back", 30_000);
-    // The own-run migration moved the retained task's files into its own-run folder.
-    const movedOtherDir = path.join(copyRoot, "memory", "agents", "retained-task", "context_files");
-    const converted = (await fs.readFile(tracePath, "utf8")).trim().split("\n").map(line => JSON.parse(line));
-    const expected = structuredClone(rows); const expectedUser = expected.find(row => row.trace_type === "user");
-    expectedUser.media.images = [files[0]!.locator]; expectedUser.file_attachments[0].uri = files[1]!.locator;
-    expect(converted.slice(0, expected.length)).toEqual(expected); // all non-locator values preserved
-    expect(converted.slice(expected.length).map(row => row.trace_type)).toEqual(["system_instruction"]); // the run brought back
-    // The retained task is a run of its own (autobyteus-461), so its files are served as its own run's (its Team's route
-    // serves the runs of its tree, which since autobyteus-469 holds only open Tasks' runs).
-    for (const file of files) {
-      expect(await (await fetch(`${f.origin}/rest/runs/retained-task/context-files/${file.storedFilename}`)).text()).toBe(`other execution ${file.displayName}`);
-    }
-    const backup = path.join(copyRoot, "app-data-migration-backups", migrationId);
-    expect((await fs.readdir(backup)).sort()).toEqual(["manifest.json", "released.original"]);
-    expect(await fs.readFile(path.join(backup, "manifest.json"), "utf8")).toBe("malformed released manifest; not authority");
-    expect(await fs.readFile(path.join(backup, "released.original"), "utf8")).toBe(original);
-    const after = await fs.readFile(tracePath);
-    await f.stop(); await f.start(); await verifyBytes(files);
-    expect(hash(await fs.readFile(tracePath))).toBe(hash(after));
-    expect(await fs.readFile(path.join(backup, "released.original"), "utf8")).toBe(original);
-    await f.gql(`mutation {reloadProviderModelCatalog(providerId:"LMSTUDIO",runtimeKind:"autobyteus"){llmModels{modelIdentifier}}}`);
-    // A stopped run's view serves it from its stored file; the first message to one of its members on that view restores it (autobyteus-461 CR-461-008).
-    const fresh = await attachments(owner);
-    const delivered = await f.send(`/ws/agent-team/${owner.teamRunId}`, owner.runId, "New exact-target message after duplicate-address restore.", fresh);
-    expect(delivered.find(event => event.type === "MEMBER_INPUT_MESSAGE")?.payload.recipient_agent_run_id).toBe(owner.runId);
-    expect(delivered.some(event => event.payload.agent_run_id === "retained-task")).toBe(false);
-    expect((await fs.readdir(movedOtherDir)).sort()).toEqual(files.map(file => file.storedFilename).sort());
-    await verifyBytes(files); await verifyBytes(fresh);
-  }, 120_000);
-  it("resumes an eligible interrupted old/current corpus without a journal or overwriting later current writes", async () => {
-    const owner = await launch("team"); const files = await attachments(owner); await f.stop();
-    const tracePath = path.join(owner.directory, "raw_traces_active.jsonl");
-    const old = files[0]!.locator.replace(`/agent-runs/${owner.runId}/`, "/members/%2Fworker/");
-    const original = JSON.stringify({ id: "retained", trace_type: "user", content: "Preserved", media: { images: [old] } }) + "\n";
-    await fs.writeFile(tracePath, original);
-    // The Team's stopped package as a release before the locator migration stored it (its tree's `taskExecutions` list),
-    // so the migration reads it and commits the trace (autobyteus-708: on the current tree it skipped the package).
-    const treePath = path.join(path.dirname(owner.directory), "team_run_execution_tree.json");
-    const tree = await readJson(treePath);
-    tree.rootTeam.taskExecutions = [];
-    await writeJson(treePath, tree);
-    const databaseUrl = `file:${contextFileFixtureDatabasePath(f.root)}`;
-    const db = new PrismaClient({ datasources: { db: { url: databaseUrl } } });
-    try { for (const id of [migrationId, delegatedRunsOwnRunsMigrationId]) await db.$executeRaw`DELETE FROM app_data_migration_records WHERE migration_id = ${id}`; }
-    finally { await db.$disconnect(); }
-    const backup = path.join(f.root, "app-data-migration-backups", migrationId);
-    await fs.rm(backup, { recursive: true, force: true });
-    await expect(f.start({ interruptAfterTraceCommit: true })).rejects.toThrow("SIGKILL");
-    expect(JSON.parse(await fs.readFile(tracePath, "utf8")).media.images).toEqual([files[0]!.locator]);
-    await expect(fs.access(backup)).rejects.toMatchObject({code:"ENOENT"});
-    const later = JSON.stringify({id:"later-current",trace_type:"user",content:"Preserve newer current write"}) + "\n";
-    await fs.appendFile(tracePath, later);
-    const remaining = path.join(owner.directory, "raw_traces_000001.jsonl");
-    await fs.writeFile(remaining, original); // Still-old source in the stopped disposable partial corpus.
-    await f.start(); // Active migration lease no longer globally blocks valid current data.
-    await verifyBytes(files);
-    await f.stop();
-    // Model elapsed stale-lock time without waiting 15 minutes; writer/kill/recovery are real.
-    const clockDb = new PrismaClient({ datasources: { db: { url: databaseUrl } } });
-    try { await clockDb.$executeRaw`UPDATE app_data_migration_records SET started_at = ${new Date(0)} WHERE migration_id = ${migrationId}`; }
-    finally { await clockDb.$disconnect(); }
-    await f.start(); await verifyBytes(files);
-    expect(JSON.parse((await fs.readFile(remaining, "utf8")).trim()).media.images).toEqual([files[0]!.locator]);
-    expect(await fs.readFile(tracePath,"utf8")).toContain(later);
-    await expect(fs.access(backup)).rejects.toMatchObject({code:"ENOENT"});
   }, 120_000);
 
 });

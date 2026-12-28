@@ -1,0 +1,11 @@
+Check: API-38 precondition: the application SDK packages equal the released application-sdk-v0.7.0
+Command: git diff --stat application-sdk-v0.7.0 HEAD -- autobyteus-application-frontend-sdk autobyteus-application-backend-sdk autobyteus-application-sdk-contracts autobyteus-application-devkit ; git ls-files autobyteus-application-frontend-sdk autobyteus-application-backend-sdk autobyteus-application-sdk-contracts autobyteus-application-devkit | wc -l
+Commit: c825dd44bc
+Environment: Ubuntu 26.04, this worktree
+Date: 2026-12-27 03:13
+
+tag commit: b3cce7c033
+tracked files compared: 208
+diff --stat lines: 0
+line 94 of agent-chat.ts at the tag:
+            if (!conversation!.address.memberAddress) disconnect();

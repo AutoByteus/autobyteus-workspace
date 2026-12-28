@@ -1,0 +1,33 @@
+# IMP-55: a notice waiting as its own message when the user ends the agent while its conversation reopens (CR-005), real server
+# Probes: probes/review-agy-notice-own-input.e2e.test.ts.txt (skill), probes/impl-agy-notice-own-input.e2e.test.ts.txt (skill and tool list),
+#         copied into autobyteus-server-ts/tests/e2e/runtime/antigravity-runtime/ for each run, then removed
+# Command: env -i PATH HOME=<temp> TMPDIR RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND=<server>/tests/fixtures/agy-failure-cli.mjs
+#          AGY_FAKE_SIGTERM_EXIT_DELAY_MS=1500 pnpm exec vitest run <copies> --maxWorkers=1
+# Real server and WebSocket, scripted Antigravity CLI; macOS arm64, Node v22.23.1; 2026-12-25; Check ID: IMP-55
+# Look for: nextInputToldTheAgent
+
+## Before: admission state and both notice services as in a9ce06a6b6 (mine, skill and tool list)
+REVIEW {"startsAtTerminate":1,"ended":true,"replyBefore":"","seen":457,"errors":[],"nextInputToldTheAgent":false,"whatTheProgramGot":"REPLY:continue"}
+REVIEW {"startsAtTerminate":1,"ended":true,"errors":[],"nextInputToldTheAgent":false,"whatTheProgramGot":"REPLY:continue"}
+      Tests  2 failed (2)
+
+## After: c03c382bc2 (the reviewer's probe and mine)
+REVIEW {"startsAtTerminate":1,"ended":true,"replyBefore":"","seen":457,"errors":[],"nextInputToldTheAgent":true,"whatTheProgramGot":"REPLY:[Platform notice — skill updated]\n\nYour skill package `notice-probe` has been updated (`/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-skill"}
+REVIEW {"startsAtTerminate":1,"ended":true,"errors":[],"nextInputToldTheAgent":true,"whatTheProgramGot":"REPLY:[Platform notice — tools updated]\n\nYour tools changed. Now available: list_available_agents.\n\ncontinue"}
+ ✓ tests/e2e/runtime/antigravity-runtime/zz-impl-notice-own-input.e2e.test.ts (2 tests) 19933ms
+     ✓ a notice whose start the user cancelled is told at the next message  8243ms
+     ✓ a tool list notice whose start the user cancelled is told at the next message  8199ms
+REVIEW {"startsAtTerminate":1,"ended":true,"replyBefore":"","seen":457,"errors":[],"nextInputToldTheAgent":true,"whatTheProgramGot":"REPLY:[Platform notice — skill updated]\n\nYour skill package `notice-probe` has been updated (`/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-skill"}
+ ✓ tests/e2e/runtime/antigravity-runtime/zz-review-notice-own-input.e2e.test.ts (1 test) 10087ms
+     ✓ a notice whose start the user cancelled is told at the next message  8230ms
+ Test Files  2 passed (2)
+      Tests  3 passed (3)
+
+## Notice rows the conversation gets (SYSTEM_TASK_NOTIFICATION frames): the cut-off turn's row and the retold one
+#  "before-ir006" = src/agent-execution of 73534c596d, restored afterwards. Same count, so the second row is not new.
+### with-fix
+"noticeRows":2,"nextInputToldTheAgent":true
+"noticeRows":2,"nextInputToldTheAgent":true
+### before-ir006
+"noticeRows":2,"nextInputToldTheAgent":true
+"noticeRows":2,"nextInputToldTheAgent":true

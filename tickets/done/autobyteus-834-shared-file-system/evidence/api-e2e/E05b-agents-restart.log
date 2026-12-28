@@ -1,0 +1,41 @@
+# Case: E05b
+# Command: node tools/e05.mjs (restart with agents)
+# Commits: AutoByteus 7d07dfc871 (product 6f62379da8), extensions 28cffb6, file server d2b23db
+# Environment: VMs: e834-a (office, Ubuntu 24.04, kernel 7.0), e834-b (laptop, 6.8), e834-c (study, 7.0); built server in each, page in headless Chrome
+# Date (UTC): 2026-12-23; times in the lines are UTC
+
+21:08:57 ordinary menu: Temp workspace | DEFAULT | Scratch folder for quick chats | YOUR WORKSPACES | projects | /Volumes/autobyteus-files/projects | Open another folder…
+21:09:00 ordinary first turn took 2.516 s
+21:09:00 ordinary run daily_assistant_9e8ef21818c0402da17b77748ccfe931 in /home/admin/j/data/temp_workspace
+21:09:06 claude first turn took 2.514 s
+21:09:06 claude run daily_assistant_531de9c4e3c244c4938c1a0a2fdd7b53 in /Volumes/autobyteus-files/projects
+21:09:16 codex first turn took 2.013 s
+21:09:16 codex run daily_assistant_471ab17078e74b079893089897081574 in /Volumes/autobyteus-files/projects
+21:09:16 before: {"ordinary":"active/idle","claude":"active/idle","codex":"active/idle"} mounts 1 node-server:933(parent 1, 586s) file-server:999(parent 933, 582s) carrier:1007(parent 933, 582s) claude:1791(parent 933, 444s) codex:2087(parent 933, 371s) claude:2242(parent 933, 338s) claude:2667(parent 933, 211s) claude:2759(parent 933, 18s) claude:2833(parent 933, 11s)
+21:09:16 --- A: the connected node is stopped (SIGTERM) and started, storage there
+21:09:16 stopped main process 933
+21:09:24 stopped: mounts 0 folder: 0 | exit 0 | dr-xr-xr-x root (0.0s) left running: nothing
+21:09:26 laptop up after 3s at 192.168.64.23
+21:09:32 active again after node up: {"ordinary":"0.6s","claude":"6.0s","codex":"6.0s"} {"ordinary":"active/idle","claude":"active/idle","codex":"active/idle"}
+21:09:32 mounts 1 folder: 17 | exit 0 | drwx------ admin (0.0s) node-server:3130(parent 1, 8s) file-server:3193(parent 3130, 6s) carrier:3205(parent 3130, 6s) claude:3230(parent 3130, 6s) claude:3397(parent 3130, 1s) codex:3497(parent 3130, 1s) claude:3695(parent 3130, 0s) claude:3709(parent 3130, 0s) claude:3727(parent 3130, 0s)
+21:09:33 log:
+Recorded 8 running run(s) to bring back after the restart
+Runs after the restart: some wait until their shared folder can be used.
+Running runs after the restart: 1 brought back, 0 skipped, 0 failed
+21:09:33 --- A2: force-kill in the middle of a turn, storage there
+21:09:36 mid-turn:  {"ordinary":"active/idle","claude":"active/running","codex":"active/idle"}
+21:09:36 killed main process 3130
+21:11:06 killed: mounts 1 folder: 0 | exit 124 | stat: cannot statx '/Volumes/autobyteus-files/projects': Input/output error (85.2s) left running: claude:3397(parent 1, 95s)
+file:///Users/normy/.cache/e834-api/tools/vm.mjs:13
+  if (done.code !== 0) throw new Error(`${node}: ${command}\n${done.code}\n${done.out}\n${done.err}`)
+                             ^
+
+Error: laptop: bash ~/j/start.sh
+1
+
+Failed to start transient service unit: Unit e834-node.service was already loaded or has a fragment file.
+    at must (file:///Users/normy/.cache/e834-api/tools/vm.mjs:13:30)
+    at startNode (file:///Users/normy/.cache/e834-api/tools/e05.mjs:37:41)
+    at file:///Users/normy/.cache/e834-api/tools/e05.mjs:115:8
+
+Node.js v22.23.1

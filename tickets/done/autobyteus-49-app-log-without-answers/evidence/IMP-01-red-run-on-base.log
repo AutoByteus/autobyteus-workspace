@@ -1,0 +1,38 @@
+Check: IMP-01. The new real-worker test on the unchanged engine (it must fail).
+Command: pnpm -C autobyteus-server-ts test:integration:prepare; pnpm -C autobyteus-server-ts exec vitest run tests/integration/application-backend/application-worker-message-channel.integration.test.ts --no-watch
+Commit: 873141c035 (engine source equal to the base 0b243f0d3e), with the new test and its fixtures uncommitted
+Environment: Linux 7.0, Node 22.23.2. Date: 2026-12-23.
+Look for: 'Tests  3 failed (3)', the mark in worker.stdout.log, 3146028 for 3145728, 'exit 1' and no step.
+
+ ❯ tests/integration/application-backend/application-worker-message-channel.integration.test.ts (3 tests | 3 failed) 1142ms
+     × delivers answers, notifications, socket frames and backend calls to the host, and logs none of them 526ms
+     × delivers a large multi-byte answer, and an answer right after output without a line break, unchanged 431ms
+     × lets onStop finish and the worker exit with 0 when the host process is killed 181ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: MARK-ANSWER-7f3a: expected [ 'worker.stdout.log' ] to deeply equal []
+- Expected
++ Received
+- []
++ [
++   "worker.stdout.log",
++ ]
+ ❯ tests/integration/application-backend/application-worker-message-channel.integration.test.ts:146:110
+AssertionError: expected 3146028 to be 3145728 // Object.is equality
+- Expected
++ Received
+- 3145728
++ 3146028
+ ❯ tests/integration/application-backend/application-worker-message-channel.integration.test.ts:159:45
+AssertionError: expected 'exit 1\n' to be 'step 1\nstep 2\nstep 3\nstep 4\nstep …' // Object.is equality
+- Expected
++ Received
+- step 1
+- step 2
+- step 3
+- step 4
+- step 5
+- exit 0
++ exit 1
+ ❯ tests/integration/application-backend/application-worker-message-channel.integration.test.ts:186:27
+ Test Files  1 failed (1)
+      Tests  3 failed (3)

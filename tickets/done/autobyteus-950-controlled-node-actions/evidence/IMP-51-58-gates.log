@@ -1,0 +1,75 @@
+==== excerpt of /private/tmp/ab950.WbG2F3/logs/IMP-51-catalog.log
+# check: IMP-51
+# command: (cd <repository root>; pnpm check:test-catalog)
+# commit: ab07820624
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-25 18:50 CET, load 14.51 7.98 13.57
+check:test-catalog: 3768 test files in 67 groups, 723 folder lines; OK
+exit 0
+
+==== excerpt of /private/tmp/ab950.WbG2F3/logs/IMP-52-module-cycles.log
+# check: IMP-52
+# command: (cd <repository root>; pnpm check:module-cycles --ticket)
+# commit: ab07820624
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-25 18:50 CET, load 14.51 7.98 13.57
+module-cycles: reciprocal folder pairs at depths 1, 2 and 3, committed trees only
+new reciprocal folder pairs: 0
+result: no new reciprocal folder pair (exit 0)
+review: no finding
+exit 0
+
+==== excerpt of /private/tmp/ab950.WbG2F3/logs/IMP-53-licensing.log
+# check: IMP-53
+# command: (cd <repository root>; python3 scripts/check_licensing.py)
+# commit: ab07820624
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-25 18:50 CET, load 15.99 8.39 13.68
+Licensing is consistent.
+Tracked files scanned: 10381
+exit 0
+
+==== excerpt of /private/tmp/ab950.WbG2F3/logs/IMP-54-hygiene.log
+# check: IMP-54
+# command: (cd <repository root>; python3 scripts/check_repository_artifact_hygiene.py)
+# commit: ab07820624
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-25 18:50 CET, load 17.20 8.77 13.78
+Repository artifact hygiene check passed.
+Tracked files scanned: 131525
+exit 0
+
+==== excerpt of /private/tmp/ab950.WbG2F3/logs/IMP-55-web-boundary.log
+# check: IMP-55
+# command: (cd <repository root>; pnpm -C autobyteus-web guard:web-boundary)
+# commit: ab07820624
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-25 18:50 CET, load 17.20 8.77 13.78
+[guard:web-boundary] Passed.
+exit 0
+
+==== excerpt of /private/tmp/ab950.WbG2F3/logs/IMP-56-localization-boundary.log
+# check: IMP-56
+# command: (cd <repository root>; pnpm -C autobyteus-web guard:localization-boundary)
+# commit: ab07820624
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-25 18:50 CET, load 17.20 8.77 13.78
+[guard:localization-boundary] Passed.
+exit 0
+
+==== excerpt of /private/tmp/ab950.WbG2F3/logs/IMP-57-localization-literals.log
+# check: IMP-57
+# command: (cd <repository root>; pnpm -C autobyteus-web audit:localization-literals)
+# commit: ab07820624
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-25 18:50 CET, load 17.20 8.77 13.78
+[audit:localization-literals] Passed with zero unresolved findings.
+exit 0
+
+==== excerpt of /private/tmp/ab950.WbG2F3/logs/IMP-58-icons.log
+# check: IMP-58
+# command: (cd <repository root>; pnpm -C autobyteus-web icons:check)
+# commit: ab07820624
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-25 18:50 CET, load 17.34 8.94 13.81
+exit 0

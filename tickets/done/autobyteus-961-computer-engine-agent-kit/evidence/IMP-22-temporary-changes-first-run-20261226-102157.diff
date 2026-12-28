@@ -1,0 +1,37 @@
+--- /private/tmp/ie961/computer-live.orig.ts	2026-12-26 09:41:18
++++ computer-live.e2e.test.ts	2026-12-26 09:41:18
+@@ -339,7 +339,7 @@
+   // No copy, no private Node, nothing staged at first start: the store holds only the shims and the state.
+   expect(runtimes.store).toEqual(["bin", "state.json"]);
+ };
+-const nativeModel = async (url: string, credential: string | null, provider = "ANTHROPIC", wanted = /haiku/i): Promise<string> => {
++const nativeModel = async (url: string, credential: string | null, provider = "OPENAI", wanted = /gpt-5\.5$/i): Promise<string> => {
+   const models = (await gql(url, "mutation($p: String!, $r: String) { ensureProviderModelCatalog(providerId: $p, runtimeKind: $r) { llmModels { modelIdentifier } } }",
+     { p: provider, r: "autobyteus" }, credential)).ensureProviderModelCatalog.llmModels as Json[];
+   const model = models.find((m) => wanted.test(m.modelIdentifier)) ?? models[0];
+@@ -468,7 +468,6 @@
+     const turns: Json = {};
+     const plan: Array<[string, () => Promise<string>]> = [
+       ["autobyteus", () => nativeModel(nodeUrl, credential)],
+-      ["claude_agent_sdk", () => runtimeModel(nodeUrl, credential, "claude_agent_sdk", /haiku/i)],
+       ["codex_app_server", () => runtimeModel(nodeUrl, credential, "codex_app_server", /terra|mini|luna/i)],
+       ["antigravity_cli", () => runtimeModel(nodeUrl, credential, "antigravity_cli", /flash/i)],
+       ["grok_build", () => runtimeModel(nodeUrl, credential, "grok_build", /fast|mini|non-reasoning/i)],
+@@ -484,7 +483,7 @@
+     const relayed = activity().slice(before);
+     const byRelay: Json = {};
+     for (const line of relayed) { const key = `${line.relayId}/${line.relayCredentialKind}/${line.status ?? line.error}`; byRelay[key] = (byRelay[key] ?? 0) + 1; }
+-    for (const relayId of ["anthropic", "openai", "xai", "gemini"]) {
++    for (const relayId of ["openai", "xai", "gemini"]) {
+       expect(relayed.some((l) => l.relayId === relayId && l.relayCredentialKind === "apiKey" && l.status === 200), `${relayId} 200`).toBe(true);
+     }
+     expect(relayed.every((l) => l.peerNodeId === record!.node.nodeId)).toBe(true);
+@@ -494,7 +493,7 @@
+     // (581 AC-002, kept) The unrelayed host's own runtimes call their providers directly (no relay log line).
+     const direct: Json = {};
+     const beforeDirect = activity().length;
+-    for (const [runtimeKind, model] of [["autobyteus", hostModel], ["claude_agent_sdk", await runtimeModel(hostUrl, null, "claude_agent_sdk", /haiku/i)]] as const) {
++    for (const [runtimeKind, model] of [["autobyteus", hostModel]] as const) {
+       const definition = await createDefinition(hostUrl, `direct-${runtimeKind}`, []);
+       const runId = await createRun(hostUrl, definition, runtimeKind, model, home);
+       const answer = await turn(hostUrl, runId, "Reply with one short word.", host!.ownerCredential, 240_000);

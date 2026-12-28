@@ -1,0 +1,15 @@
+# CR-006: file server 917c3e1, throwaway Ubuntu 24.04 arm64 VM, 2026-12-23
+Linux 7.0.0-44-generic
+admin
+local disk  | shell, new | said: Permission denied | now: the text its owner protected/ 444
+local disk  | shell, seen | said: Permission denied | now: the text its owner protected/ 444
+local disk  | node, new | said: permission denied | now: the text its owner protected/ 444
+local disk  | node, seen | said: permission denied | now: the text its owner protected/ 444
+our server  | shell, new | said:  | now: short/ 444
+our server  | shell, seen | said: Permission denied | now: the text its owner protected/ 444
+our server  | node, new | said:  | now: short/ 444
+our server  | node, seen | said: permission denied | now: the text its owner protected/ 444
+Linux knfsd | shell, new | said:  | now: short/ 444
+Linux knfsd | shell, seen | said: Permission denied | now: the text its owner protected/ 444
+Linux knfsd | node, new | said:  | now: short/ 444
+Linux knfsd | node, seen | said: permission denied | now: the text its owner protected/ 444

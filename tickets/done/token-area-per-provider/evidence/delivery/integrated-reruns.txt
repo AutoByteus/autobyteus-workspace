@@ -1,0 +1,171 @@
+# Reruns on the merged state 40308ace20 (now de68201ebe), 2026-12-24, macOS arm64, node v22.23.1. All data made up; test servers under env -i.
+## server unit, migration, architecture: env -i PATH HOME TMPDIR LANG pnpm exec vitest run <96 paths> --no-watch --maxWorkers=2
+ ↓ tests/integration/agent-execution/codex-runtime/codex-thread-bootstrapper.integration.test.ts (4 tests | 4 skipped)
+ Test Files  124 passed | 1 skipped (125)
+      Tests  1194 passed | 4 skipped (1198)
+paths:
+tests/app-data-migrations/agent-org-flat-team-families-v1
+tests/app-data-migrations/token-usage-earlier-usage-rows
+tests/app-data-migrations/token-usage-earlier-usage-rows/token-usage-earlier-usage-rows-migration.test.ts
+tests/app-data-migrations/token-usage-run-records-v1/token-usage-run-records-v1-app-data-migration.test.ts
+tests/app-data-migrations/token-usage-run-records-v1/token-usage-run-records-v1-source-token-decoding.test.ts
+tests/architecture
+tests/architecture/build-release/server-runtime-dependencies.test.ts
+tests/architecture/others/node-access-boundaries.test.ts
+tests/architecture/others/studio-start-declares-mcp-startup-load.test.ts
+tests/integration/agent-execution/codex-runtime/codex-thread-bootstrapper.integration.test.ts
+tests/integration/api/collaboration/team-communication-api.integration.test.ts
+tests/integration/api/user-files/run-file-changes-api.integration.test.ts
+tests/integration/token-usage/providers/token-usage-store.integration.test.ts
+tests/integration/token-usage/repositories/token-usage-analytics-atomicity.integration.test.ts
+tests/integration/token-usage/repositories/token-usage-record-repository.integration.test.ts
+tests/unit/agent-collaboration/delegation/run-usage-feed.test.ts
+tests/unit/agent-collaboration/execution/remote/outgoing-files.test.ts
+tests/unit/agent-collaboration/execution/remote/outgoing-shared-files.test.ts
+tests/unit/agent-collaboration/execution/run-status-service.test.ts
+tests/unit/agent-communication/global-agent-run-message-router.test.ts
+tests/unit/agent-execution/backends/acp/acp-agent-session.test.ts
+tests/unit/agent-execution/backends/claude/session/claude-call-usage-tracker-throughput.test.ts
+tests/unit/agent-execution/backends/claude/session/claude-session-token-usage.test.ts
+tests/unit/agent-execution/backends/claude/session/claude-session.test.ts
+tests/unit/agent-execution/backends/codex/codex-agent-run-backend.test.ts
+tests/unit/agent-execution/backends/codex/codex-tool-list-reopen.test.ts
+tests/unit/agent-execution/backends/codex/thread/codex-model-call-timing.test.ts
+tests/unit/agent-execution/backends/codex/thread/codex-thread.test.ts
+tests/unit/agent-execution/backends/shared/skills/run-workspace-skills.test.ts
+tests/unit/agent-execution/backends/shared/skills/workspace-skill-materializer-collision-policy.test.ts
+tests/unit/agent-execution/backends/shared/skills/workspace-skill-materializer-shared.test.ts
+tests/unit/agent-execution/backends/shared/skills/workspace-skill-materializer.test.ts
+tests/unit/agent-execution/backends/skills/mid-run-workspace-skills.test.ts
+tests/unit/agent-execution/backends/skills/workspace-skill-link-regression.test.ts
+tests/unit/agent-execution/domain/token-usage/model-call-throughput.test.ts
+tests/unit/agent-execution/events/token-usage/token-usage-event-enrichment-transformer.test.ts
+tests/unit/agent-execution/events/token-usage/token-usage-run-persistence-transformer-lifecycle.test.ts
+tests/unit/agent-execution/events/token-usage/usage-billing-resolver.test.ts
+tests/unit/agent-org-execution/container/org-units-remote-files-and-renewal.test.ts
+tests/unit/agent-team-execution/teams/team-agent-token-usage-event-transport.test.ts
+tests/unit/api/graphql/file-shares/file-shares-schema.test.ts
+tests/unit/api/graphql/server-lifecycle/graphql-request-context.test.ts
+tests/unit/api/rest/extensions/extensions-routes.test.ts
+tests/unit/app-data-migrations/app-data-migration-registry-order.test.ts
+tests/unit/app-data-migrations/app-data-migration-runner.test.ts
+tests/unit/computers/computer-engine-role.test.ts
+tests/unit/config/prisma-import-lifecycle.test.ts
+tests/unit/extensions/extension-availability.test.ts
+tests/unit/extensions/extension-manager.test.ts
+tests/unit/extensions/extension-own-nodes-role.test.ts
+tests/unit/extensions/voice-input-availability.test.ts
+tests/unit/file-shares/file-shares-composition.test.ts
+tests/unit/file-shares/file-shares.test.ts
+tests/unit/migrations/server-runtime-app-data-migration-gate.test.ts
+tests/unit/remote-collaboration/remote-collaboration/extension-channel.test.ts
+tests/unit/remote-collaboration/remote-collaboration/node-identity-hold-back.test.ts
+tests/unit/remote-collaboration/remote-collaboration/peer-client.test.ts
+tests/unit/remote-collaboration/remote-collaboration/peer-gateway.test.ts
+tests/unit/remote-collaboration/remote-collaboration/received-files.test.ts
+tests/unit/remote-collaboration/remote-collaboration/remote-message-receiver.test.ts
+tests/unit/restart-resume
+tests/unit/restart-resume/runs-back-after-restart.test.ts
+tests/unit/run-history/agent-org-member-history-window.test.ts
+tests/unit/run-history/collaboration-member-file-change-reads.test.ts
+tests/unit/run-history/services/delegated-run-agents-reader.test.ts
+tests/unit/run-history/services/delegated-run-listing-and-guard.test.ts
+tests/unit/run-history/store/run-own-agents-reader.test.ts
+tests/unit/secret-management/node-access/key-names-and-held-keys.test.ts
+tests/unit/skills/github/runtime-generation.test.ts
+tests/unit/skills/services/skill-service-all-installed-scope.test.ts
+tests/unit/standalone-application-host/standalone-application-host-delegation.test.ts
+tests/unit/standalone-application-host/standalone-application-host-lifecycle.test.ts
+tests/unit/startup/migrations/token-meter-context-readings-migration.test.ts
+tests/unit/startup/migrations/token-usage-runtime-models-migration.test.ts
+tests/unit/startup/server-lifecycle/app-data-capability-readiness.test.ts
+tests/unit/startup/server-lifecycle/token-usage-current-schema-readiness.test.ts
+tests/unit/token-usage/domain/runtime-model.test.ts
+tests/unit/token-usage/pricing/token-cost-calculator.test.ts
+tests/unit/token-usage/pricing/token-price-config-provider.test.ts
+tests/unit/token-usage/projections/claude-sdk-call-usage-fold.test.ts
+tests/unit/token-usage/projections/claude-sdk-model-usage-reconciler.test.ts
+tests/unit/token-usage/projections/claude-sdk-usage-series-restart.test.ts
+tests/unit/token-usage/projections/runtime-model-row-fold.test.ts
+tests/unit/token-usage/projections/token-usage-analytics-contribution.test.ts
+tests/unit/token-usage/projections/token-usage-compaction-ingestion.test.ts
+tests/unit/token-usage/projections/token-usage-model-call-fold.test.ts
+tests/unit/token-usage/projections/token-usage-model-display-projection.test.ts
+tests/unit/token-usage/projections/token-usage-pricing-summary.test.ts
+tests/unit/token-usage/projections/token-usage-run-fold.test.ts
+tests/unit/token-usage/projections/unpriced-tokens.test.ts
+tests/unit/token-usage/projections/usage-figures.test.ts
+tests/unit/token-usage/services/agent-token-usage-summary-service.test.ts
+tests/unit/token-usage/services/token-usage-analytics-aggregation-policy.test.ts
+tests/unit/token-usage/services/token-usage-analytics-range-policy.test.ts
+tests/unit/token-usage/services/token-usage-run-accumulator.test.ts
+tests/unit/workspaces/workspace-manager.test.ts
+## server end to end: the same with RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND=tests/fixtures/agy-failure-cli.mjs
+ ✓ tests/e2e/remote-collaboration/remote-delegation-two-server.e2e.test.ts (70 tests | 2 skipped) 813241ms
+ ✓ tests/e2e/app-data-migrations/team-run-v1-production-upgrade.e2e.test.ts (4 tests) 82310ms
+ ✓ tests/e2e/node-access/node-access-model.e2e.test.ts (28 tests) 2345ms
+ ✓ tests/e2e/runtime/grok-runtime/grok-build-runtime-replay.e2e.test.ts (11 tests) 85717ms
+ ✓ tests/e2e/node-access/phone-owner-boundary.e2e.test.ts (8 tests) 1114ms
+ ↓ tests/e2e/runtime/token-usage/token-meter-tps-transport.e2e.test.ts (1 test | 1 skipped)
+ ✓ tests/e2e/run-history/open-task-tree-upgrade-startup.e2e.test.ts (3 tests) 24203ms
+ ✓ tests/e2e/app-data-migrations/token-usage-earlier-usage-startup.e2e.test.ts (4 tests) 14497ms
+ ✓ tests/e2e/run-history/standalone-unreadable-tree-containment.e2e.test.ts (2 tests) 5348ms
+ ✓ tests/e2e/token-usage/token-usage-record-restart-graphql.e2e.test.ts (1 test) 4696ms
+ ✓ tests/e2e/token-usage/token-usage-analytics-graphql.e2e.test.ts (5 tests) 944ms
+ ✓ tests/e2e/runtime/antigravity-runtime/agy-token-usage-transport.e2e.test.ts (1 test) 1413ms
+ ✓ tests/e2e/token-usage/gpt56-token-usage-accounting-graphql.e2e.test.ts (6 tests) 796ms
+ ✓ tests/e2e/token-usage/token-usage-ledger-graphql.e2e.test.ts (4 tests) 899ms
+ ✓ tests/e2e/token-usage/token-usage-unit-prices-graphql.e2e.test.ts (2 tests) 800ms
+ ✓ tests/e2e/token-usage/gemini-native-pricing-graphql.e2e.test.ts (5 tests) 734ms
+ ✓ tests/e2e/token-usage/token-usage-ledger-provider-semantics.e2e.test.ts (3 tests) 771ms
+ ✓ tests/e2e/token-usage/claude-sdk-selected-model-graphql.e2e.test.ts (3 tests) 817ms
+ ✓ tests/e2e/token-usage/agy-token-usage-upgrade-continuation.e2e.test.ts (2 tests) 739ms
+ ✓ tests/e2e/token-usage/astra-fable-token-usage-accounting-graphql.e2e.test.ts (4 tests) 899ms
+ ✓ tests/e2e/token-usage/token-usage-provider-name-snapshot-backfill-startup.e2e.test.ts (3 tests) 86ms
+ ✓ tests/e2e/token-usage/token-usage-model-list.e2e.test.ts (2 tests) 65ms
+ ✓ tests/e2e/token-usage/token-usage-custom-provider-model-value-backfill-startup.e2e.test.ts (2 tests) 53ms
+ ✓ tests/e2e/token-usage/run-usage-notice-and-keys.e2e.test.ts (3 tests) 5292ms
+     ✓ RUN-USAGE-E2E-001: a Team is told of every member's usage, a delegated run's too, and counts it once, for its delegator  3391ms
+     ✓ RUN-USAGE-E2E-002: an Org in which nobody delegated is told of its usage  498ms
+     ✓ RUN-USAGE-E2E-003: a run on a company key, a private key and another runtime keeps them apart; the key's name follows the vault  973ms
+ Test Files  23 passed | 1 skipped (24)
+      Tests  174 passed | 3 skipped (177)
+## token-meter-tps-transport with RUN_TOKEN_TPS_E2E=1, agy-tps-cli.mjs and Chrome
+ ✓ tests/e2e/runtime/token-usage/token-meter-tps-transport.e2e.test.ts (1 test) 23633ms
+     ✓ renders the newest qualifying model-call TPS of the exact run  23001ms
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+## token-statistics-ui-probe --skip-server-build, Chrome
+Pass
+## web: pnpm test:nuxt <paths> --run --maxWorkers=2
+ Test Files  79 passed (79)
+      Tests  618 passed (618)
+paths:
+components/chat/__tests__/file-shares/ChatWorkspaceMenu.sharedFolders.spec.ts
+components/settings/__tests__/extensions/ExtensionsManager.spec.ts
+components/settings/__tests__/remote-collaboration/NodeManager.spec.ts
+components/settings/__tests__/token-usage
+components/settings/extensions/__tests__/ExtensionCard.spec.ts
+components/settings/extensions/__tests__/ExtensionDialogs.spec.ts
+components/settings/token-usage
+components/usage
+components/workspace/usage
+composables/__tests__/token-usage
+graphql/queries
+localization
+scripts/__tests__/build-release/mobileBuildChecks.spec.ts
+services/agentStreaming
+services/extensions/__tests__/extensionPageBridge.spec.ts
+services/runStatus
+stores/__tests__/extensions/extensionsStore.spec.ts
+stores/__tests__/token-usage
+## contract packages: 33, 41 and 9 passed
+## gates
+[typecheck] production errors: 0; test-file errors: 760 in 261 files (baseline 760 in 261 files)
+[typecheck] production errors: 0; test-file errors: 84 in 34 files (baseline 84 in 34 files)
+autobyteus-web/generated/graphql.ts is current.
+[check:contract-dist] PASS: the tracked dist/ of 3 contract packages matches their source.
+check:test-catalog: 3739 test files in 66 groups, 720 folder lines; OK
+result: no new reciprocal folder pair (exit 0)
+## desktop app of the merged code (macOS arm64, unsigned)
+exit 0

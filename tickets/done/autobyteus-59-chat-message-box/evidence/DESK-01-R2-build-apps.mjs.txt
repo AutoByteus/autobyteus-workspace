@@ -1,0 +1,57 @@
+// Temporary: two importable applications whose page is the SDK's ready-made chat, built with the fixed and the old SDK.
+import fs from 'node:fs';
+import path from 'node:path';
+import { createRequire } from 'node:module';
+import { pathToFileURL } from 'node:url';
+const W = '/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-59-chat-message-box';
+const S = '/home/ryan-ai/hdd_drive/autobyteus_org/scratch-59-api-e2e';
+const esbuild = createRequire(path.join(W, 'autobyteus-application-devkit/package.json'))('esbuild');
+const { buildConfigurationProbePackage } = await import(pathToFileURL(path.join(W, 'autobyteus-server-ts/tests/fixtures/application-configuration/build-package.mjs')).href);
+
+const page = (title) => `
+import { startApplication } from "@autobyteus/application-frontend-sdk";
+import { mountAgentChat } from "@autobyteus/application-frontend-sdk/agent-chat";
+startApplication({
+  rootElement: document.getElementById("app"),
+  onBootstrapped: ({ rootElement, applicationClient }) => {
+    const style = document.createElement("style");
+    style.textContent = "*{box-sizing:border-box}";
+    document.head.appendChild(style);
+    rootElement.innerHTML = '<div style="font:16px system-ui;padding:24px"><h1 style="font-size:20px">${title}</h1>'
+      + '<button id="bb">Page styles border-box: on</button><p id="sent"></p></div>';
+    const toggle = rootElement.querySelector("#bb");
+    toggle.onclick = () => { style.disabled = !style.disabled; toggle.textContent = "Page styles border-box: " + (style.disabled ? "off" : "on"); };
+    // The conversation is stood in, so that no agent run or model is needed; everything else is the real page.
+    const client = { ...applicationClient, agentCommunication: {
+      readConversation: async () => ({ entries: [], earlier: null, working: false, ended: true }),
+      connect() { throw new Error("no live connection in this check"); } } };
+    mountAgentChat({ client, agentName: "Scout", placeholder: "Write a message",
+      conversation: { address: { bindingId: "box", memberAddress: null },
+        // A message that starts with "refuse" is refused after some seconds, as a busy node refuses one.
+        send: async (text) => {
+          if (text.startsWith("refuse")) { await new Promise((done) => setTimeout(done, 6000)); throw new Error("invented refusal"); }
+          rootElement.querySelector("#sent").textContent = "Sent: " + JSON.stringify(text); } } });
+  },
+});
+`;
+const html = '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Box check</title></head><body style="margin:0;font-family:system-ui"><main id="app"></main><script type="module" src="./app.js"></script></body></html>\n';
+
+for (const [id, name, tree] of [['box-fixed', 'Box fixed', W], ['box-sr001', 'Box SR-001', path.join(S, 'probes/sr001-sdk')], ['box-before', 'Box before', path.join(S, 'probes/base-sdk')]]) {
+  const pkg = buildConfigurationProbePackage({ destination: path.join(S, 'fixture', id), applicationId: id });
+  const manifestPath = path.join(pkg.applicationRoot, 'application.json');
+  const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+  manifest.name = name;
+  manifest.executionResourceSlots = [];
+  delete manifest.configurationFields;
+  fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + '\n');
+  const source = path.join(S, 'fixture', `${id}.mjs`);
+  fs.writeFileSync(source, page(name));
+  await esbuild.build({ entryPoints: [source], bundle: true, format: 'esm', outfile: path.join(pkg.applicationRoot, 'ui/app.js'), tsconfigRaw: {},
+    nodePaths: [path.join(W, 'autobyteus-application-devkit/node_modules'), path.join(W, 'node_modules')],
+    alias: { '@autobyteus/application-frontend-sdk': path.join(tree, 'autobyteus-application-frontend-sdk/src'),
+      '@autobyteus/application-sdk-contracts': path.join(tree, 'autobyteus-application-sdk-contracts/src/index.ts') },
+    logLevel: 'error' });
+  fs.writeFileSync(path.join(pkg.applicationRoot, 'ui/index.html'), html);
+  const js = fs.readFileSync(path.join(pkg.applicationRoot, 'ui/app.js'), 'utf8');
+  console.log(name, pkg.packageRoot, js.includes('input.rows = Math.max') ? 'grow() by rows' : js.includes('offsetHeight - ') ? 'SR-001 grow()' : 'base grow()');
+}

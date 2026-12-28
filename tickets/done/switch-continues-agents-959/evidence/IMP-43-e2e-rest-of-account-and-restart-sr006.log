@@ -1,0 +1,24 @@
+==== excerpt of /tmp/check-logs-959/IMP-43-e2e-rest-of-account-and-restart-sr006.log
+# check: IMP-43
+# command: (cd autobyteus-server-ts; HOME=/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/tmp.1AaagPFzQk COREPACK_HOME=<home>/.cache/node/corepack RUN_RESTART_REMINDER_E2E=1 RUN_RUNNING_RUNS_E2E=1 caffeinate -i pnpm exec vitest run tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts tests/e2e/runtime/runtime-management/runtime-account-switch-every-runtime.e2e.test.ts tests/e2e/runtime/runtime-management/runtime-accounts-graphql.e2e.test.ts tests/e2e/runtime/runtime-management/runtime-account-first-sign-in.e2e.test.ts tests/e2e/runtime/runtime-management/agent-runtimes-graphql.e2e.test.ts tests/e2e/runtime/runtime-management/agent-runtimes-running-agents.e2e.test.ts tests/e2e/runtime/runtime-management/agent-runtimes-sign-in-before-check.e2e.test.ts tests/e2e/restart-resume/restart-reminder-built-server.e2e.test.ts tests/e2e/restart-resume/running-runs-built-server.e2e.test.ts --maxWorkers=2 --no-watch)
+# commit: 7af18de991
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-26 14:59 CET, load 37.85 27.21 28.19
+ ✓ tests/e2e/restart-resume/restart-reminder-built-server.e2e.test.ts (12 tests | 4 skipped) 126203ms
+ ✓ tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts (16 tests) 82747ms
+ ✓ tests/e2e/restart-resume/running-runs-built-server.e2e.test.ts (4 tests) 73598ms
+ ✓ tests/e2e/runtime/runtime-management/agent-runtimes-graphql.e2e.test.ts (15 tests) 25061ms
+ ✓ tests/e2e/runtime/runtime-management/runtime-account-switch-every-runtime.e2e.test.ts (6 tests) 23070ms
+ ✓ tests/e2e/runtime/runtime-management/runtime-accounts-graphql.e2e.test.ts (8 tests) 13087ms
+stdout | tests/e2e/runtime/runtime-management/agent-runtimes-running-agents.e2e.test.ts
+ ❯ tests/e2e/runtime/runtime-management/agent-runtimes-running-agents.e2e.test.ts (4 tests | 4 skipped) 508ms
+ ✓ tests/e2e/runtime/runtime-management/runtime-account-first-sign-in.e2e.test.ts (4 tests) 7418ms
+ ✓ tests/e2e/runtime/runtime-management/agent-runtimes-sign-in-before-check.e2e.test.ts (3 tests) 1145ms
+ FAIL  tests/e2e/runtime/runtime-management/agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs)
+Error: Brief Studio importable package missing (<worktree>/applications/brief-studio/dist/importable-package); build it with: pnpm -C autobyteus-server-ts test:integration:prepare
+     14|       `Brief Studio importable package missing (${BRIEF_STUDIO_PACKAGE…
+ ❯ tests/e2e/runtime/runtime-management/agent-runtimes-running-agents.e2e.test.ts:69:5
+ Test Files  1 failed | 8 passed (9)
+      Tests  64 passed | 8 skipped (72)
+   Duration  376.39s (transform 8.08s, setup 531ms, import 21.90s, tests 352.84s, environment 0ms)
+exit 1

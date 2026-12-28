@@ -1,0 +1,8 @@
+{"n":4,"method":"GET","url":"/v1/models","auth":"Bearer made-up-custom-key-928"}
+{"n":5,"method":"POST","url":"/v1/chat/completions","auth":"Bearer made-up-custom-key-928","model":"fake-model","messages":4,"lastRole":"user","saw":["seed-agent-custom-before","seed-agent-custom-before"]}
+{"n":6,"method":"POST","url":"/v1/chat/completions","auth":"Bearer made-up-qwen-key-928","model":"deepseek-v4-flash-0731","messages":4,"lastRole":"user","saw":["seed-agent-qwen-before","seed-agent-qwen-before"]}
+{"n":7,"method":"POST","url":"/v1/chat/completions","auth":"Bearer made-up-custom-key-928","model":"fake-model","messages":4,"lastRole":"user","saw":["seed-team-lead-before","seed-team-lead-before"]}
+{"n":7,"method":"GET","url":"/v1/models","auth":"Bearer made-up-custom-key-928"}
+{"n":8,"method":"POST","url":"/v1/chat/completions","auth":"Bearer made-up-custom-key-928","model":"fake-model","messages":6,"lastRole":"user","saw":["seed-agent-custom-before","seed-agent-custom-before"]}
+{"n":9,"method":"POST","url":"/v1/chat/completions","auth":"Bearer made-up-qwen-key-928","model":"deepseek-v4-flash-0731","messages":6,"lastRole":"user","saw":["seed-agent-qwen-before","seed-agent-qwen-before"]}
+{"n":10,"method":"POST","url":"/v1/chat/completions","auth":"Bearer made-up-custom-key-928","model":"fake-model","messages":6,"lastRole":"user","saw":["seed-team-lead-before","seed-team-lead-before"]}

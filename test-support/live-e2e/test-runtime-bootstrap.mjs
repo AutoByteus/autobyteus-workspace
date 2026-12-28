@@ -14,6 +14,17 @@ export const trackedTestEnvironmentPath = path.join(serverRoot, '.env.test');
 export const testRuntimeRoot = path.join(serverRoot, 'tests', '.tmp');
 export const persistentTestRuntimeRoot = path.join(testRuntimeRoot, 'live-e2e-runtime');
 export const builtServerEntry = path.join(serverRoot, 'dist', 'app.js');
+const userInstallNode = pathToFileURL(path.join(serverRoot, 'tests', 'setup', 'user-install-node.mjs')).href;
+
+/**
+ * What every built server a test starts gets, so it behaves the same on every computer: it is an ordinary computer's
+ * node also when the tests run on an AutoByteus image (`user-install-node.mjs`), and Prisma does not ask its version
+ * service. `nodeOptions` are the suite's own, kept after the preload.
+ */
+export const builtTestServerProcessEnvironment = (nodeOptions) => Object.freeze({
+  NODE_OPTIONS: [`--import ${userInstallNode}`, nodeOptions].filter(Boolean).join(' '),
+  CHECKPOINT_DISABLE: '1',
+});
 
 const fixedKeys = Object.freeze([
   'APP_ENV',
@@ -326,6 +337,7 @@ export const startBuiltTestServer = async (options = {}) => {
       cwd: serverRoot,
       env: createSanitizedTestEnvironment({
         ...options.environment,
+        ...builtTestServerProcessEnvironment(options.environment?.NODE_OPTIONS),
         [testVaultSettingName]: options.testVaultSetting,
         AUTOBYTEUS_LAUNCH_OWNER_CREDENTIAL: ownerCredential,
       }),

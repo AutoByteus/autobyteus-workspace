@@ -1,0 +1,33 @@
+==== excerpt of /private/tmp/ab950.WbG2F3/logs/IMP-75-crr001-web-specs.log
+# check: IMP-75
+# command: (cd <repository root>; caffeinate -i pnpm -C autobyteus-web test:nuxt components/settings/__tests__/remote-collaboration/NodeManager.spec.ts components/settings/extensions/__tests__/PrivateNetworkBlockedNotice.spec.ts components/settings/nodes/__tests__/node-access/NodeAccessNotice.spec.ts components/settings/nodes/__tests__/remote-collaboration/AddNodePanel.spec.ts components/settings/nodes/__tests__/remote-collaboration/NodeChangeDialog.spec.ts components/settings/nodes/__tests__/remote-collaboration/NodeRow.spec.ts components/settings/nodes/__tests__/remote-collaboration/NodeSections.spec.ts components/settings/nodes/__tests__/remote-collaboration/NodeTakeControl.spec.ts components/settings/nodes/__tests__/remote-collaboration/OwnVpn.spec.ts components/settings/nodes/__tests__/remote-collaboration/OwnerRunVpn.spec.ts components/settings/nodes/__tests__/remote-collaboration/PrivateNetworkCard.spec.ts components/settings/nodes/__tests__/updates/NodeAutoUpdate.spec.ts components/settings/nodes/__tests__/updates/NodeServerUpdate.spec.ts components/settings/sharedFolders/__tests__/EngineRestartDialog.spec.ts components/settings/sharedFolders/__tests__/SharedRoot.spec.ts components/workspace/tools/__tests__/computers/ComputersPanel.spec.ts composables/__tests__/computers/useControlledComputerNodes.spec.ts composables/__tests__/node-access/useAddWithAccessCode.spec.ts pages/__tests__/remote-collaboration/nodes.spec.ts stores/__tests__/computers/managedComputersStore.spec.ts stores/__tests__/remote-collaboration/nodeChangeDialogStore.spec.ts stores/__tests__/remote-collaboration/nodeListStore.spec.ts stores/__tests__/remote-collaboration/privateNetworkNodesStore.spec.ts --run --maxWorkers=2)
+# commit: be2cd9294d
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-25 19:40 CET, load 26.62 19.49 15.65
+ Test Files  23 passed (23)
+      Tests  236 passed (236)
+   Duration  27.72s (transform 5.43s, setup 41.63s, collect 2.59s, tests 2.06s, environment 3.12s, prepare 1.90s)
+exit 0
+
+==== excerpt of /private/tmp/ab950.WbG2F3/logs/IMP-76-crr001-two-server-integration.log
+# check: IMP-76
+# command: (cd <repository root>; RUN_PRIVATE_NETWORK_E2E=1 caffeinate -i pnpm -C autobyteus-web exec vitest run tests/integration/remote-collaboration --maxWorkers=1)
+# commit: 9349ea771f
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-25 19:38 CET, load 13.17 17.00 14.41
+ ✓ tests/integration/remote-collaboration/controlled-node-pair-record.integration.test.ts (5 tests) 7545ms
+ ✓ tests/integration/remote-collaboration/private-network-one-click-pair.integration.test.ts (3 tests) 3589ms
+ Test Files  2 passed (2)
+      Tests  8 passed (8)
+   Duration  12.71s (transform 591ms, setup 166ms, collect 1.09s, tests 11.13s, environment 0ms, prepare 80ms)
+exit 0
+
+==== excerpt of /private/tmp/ab950.WbG2F3/logs/IMP-77-crr001-web-typecheck.log
+# check: IMP-77
+# command: (cd <repository root>; caffeinate -i pnpm -C autobyteus-web typecheck)
+# commit: be2cd9294d
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-25 19:40 CET, load 28.22 20.58 16.18
+[typecheck] production errors: 0; test-file errors: 84 in 34 files (baseline 84 in 34 files)
+[typecheck] PASS
+exit 0

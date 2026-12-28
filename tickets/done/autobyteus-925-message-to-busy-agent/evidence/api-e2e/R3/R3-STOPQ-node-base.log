@@ -1,0 +1,26 @@
+# Stop while a message waits for an Antigravity turn (autobyteus-925 API/E2E)
+# Command: node probes/api-stop-queued-node.mjs <repo dir>
+# Commit of the node: 3060fe3960 docs(ticket): autobyteus-940 delivery record, beta v1.5.21-beta.2
+# Environment: built node, scripted Antigravity CLI, temp data root and HOME; macOS arm64, v22.23.1
+# Date: 2026-12-25T07:47:40.196Z
+# Look for: the frames after "up INTERRUPT_GENERATION", and whether the waiting message is stored.
+
+1798184864723 ms down AGENT_STATUS    idle 
+     0 ms up SEND_MESSAGE "HOLD_TURN work"
+     3 ms down AGENT_STATUS    initializing 
+     4 ms down AGENT_COMMAND_ACK SEND_MESSAGE accepted   
+     6 ms down AGENT_STATUS    running 
+     6 ms down TURN_STARTED     
+   102 ms up SEND_MESSAGE "What is 17 + 25?"
+   104 ms down AGENT_COMMAND_ACK SEND_MESSAGE accepted   
+  1206 ms up INTERRUPT_GENERATION
+  1233 ms down TURN_INTERRUPTED     
+  1233 ms down AGENT_STATUS    offline 
+  1234 ms down AGENT_STATUS    initializing 
+  1234 ms down ERROR   AGENT_RUN_NOT_ACCEPTING_INPUT  (AGY is unavailable or already running a turn.)
+  1234 ms down AGENT_STATUS    offline 
+  1259 ms down AGENT_COMMAND_ACK INTERRUPT_GENERATION accepted   
+
+stored user messages: ["HOLD_TURN work"]
+errors after Stop: ["AGENT_RUN_NOT_ACCEPTING_INPUT: AGY is unavailable or already running a turn."]
+RESULT waiting message LOST

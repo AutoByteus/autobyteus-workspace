@@ -1,0 +1,35 @@
+# IMP-02 (SR-002): the probe on the fixed source
+Command: node autobyteus-web/tests/e2e/app-pages/application-chat-message-box-probe.mjs --browser-executable=/usr/bin/google-chrome --output-dir=<new>
+Commit: fe159a9ddb (fresh clone)
+Environment: Linux x64, Node v22.23.2, Google Chrome 151.0.7922.173, headless with visible scrollbars
+Date: 2026-12-24
+
+result: Pass; 97 cases, 0 fail; browser errors: 0
+cases of each, all passing: MB-01 6, MB-02 7, MB-03 6, MB-04 6, MB-05 6, MB-06 54, MB-07 6, MB-08 6
+
+MB-06 (scales 0.76, 0.83, 0.91, 1.1, 1.25, 1.5, 1.75, 2, 3; three sizes; both kinds of page), per scale:
+  at 0.76: 6 of 6 pass
+  at 0.83: 6 of 6 pass
+  at 0.91: 6 of 6 pass
+  at 1.1: 6 of 6 pass
+  at 1.25: 6 of 6 pass
+  at 1.5: 6 of 6 pass
+  at 1.75: 6 of 6 pass
+  at 2: 6 of 6 pass
+  at 3: 6 of 6 pass
+
+MB-07: line counts tried and the height of four lines
+  MB-07 border-box 1280x850: lines [2, 3, 4, 5, 6, 7]; four lines [109]
+  MB-07 content-box 1280x850: lines [2, 3, 4, 5, 6, 7]; four lines [109]
+  MB-07 border-box 390x720: lines [2, 3, 4, 5, 6, 7, 8]; four lines [114.75]
+  MB-07 content-box 390x720: lines [2, 3, 4, 5, 6, 7, 8]; four lines [114.75]
+  MB-07 border-box 320x575: lines [2, 3, 4, 5, 6, 7, 8, 9, 10, 11]; four lines [114.75]
+  MB-07 content-box 320x575: lines [2, 3, 4, 5, 6, 7, 8, 9, 10, 11]; four lines [114.75]
+
+MB-08: heights on a page with textarea { height: 120px }
+  MB-08 border-box 1280x850: {'empty': 44, '1 line': 44, '3 lines': 87.25}
+  MB-08 content-box 1280x850: {'empty': 44, '1 line': 44, '3 lines': 87.25}
+  MB-08 border-box 390x720: {'empty': 45.1875, '1 line': 45.1875, '3 lines': 91.5625}
+  MB-08 content-box 390x720: {'empty': 45.1875, '1 line': 45.1875, '3 lines': 91.5625}
+  MB-08 border-box 320x575: {'empty': 45.1875, '1 line': 45.1875, '3 lines': 91.5625}
+  MB-08 content-box 320x575: {'empty': 45.1875, '1 line': 45.1875, '3 lines': 91.5625}

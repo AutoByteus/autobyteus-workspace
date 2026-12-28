@@ -1,0 +1,22 @@
+Release smoke check
+runtime     scenario                                      result  reason
+claude      new run + restore, linked workspace           PASS
+claude      brand-new team member                         PASS
+claude      different same-named skill                    PASS
+codex       new run + restore, linked workspace           PASS
+codex       brand-new team member                         PASS
+codex       different same-named skill                    PASS
+grok        new run + restore, linked workspace (2.0.25)  PASS
+grok        brand-new team member (2.0.25)                PASS
+grok        different same-named skill (2.0.25)           PASS
+Grok 1.x    real CLI + local model, tool call (1.0.116)   PASS
+Grok 2.x    real CLI + local model, tool call (2.0.25)    PASS
+antigravity brand-new run, linked workspace               PASS
+antigravity brand-new team member, linked workspace       PASS
+autobyteus  brand-new run, linked workspace               PASS
+autobyteus  brand-new team member, linked workspace       PASS
+
+commit    5f1a68f4238d33b0164b2816ef1df40da8323250
+models    {"claude": "haiku", "codex": "gpt-5.6-luna", "grok": "grok-4.7"}
+duration  live 115s, antigravity 25s, autobyteus 9s, grok-versions 351s
+result    PASS

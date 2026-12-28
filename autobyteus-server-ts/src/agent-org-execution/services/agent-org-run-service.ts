@@ -1,6 +1,7 @@
 import { TokenUsageCapability } from "../../token-usage/providers/token-usage-capability.js";
 import { rootRestoreRefusal, unrestorableRoot, type RootRestoreRefusal } from "../../agent-collaboration/execution/services/root-restore-admission.js";
 import type { DelegatedWorkGuard } from "../../run-history/services/delegated-work-guard.js";
+import type { TurnFailureStops } from "../../agent-execution/turn-failures/turn-failure-stops.js";
 import type { EpisodicCatalog } from "../../agent-episodic-catalog/services/episodic-catalog.js";
 import type { UpdateStoppedAgentOrgRunConfig, TeamWorkspacePatch } from "../domain/agent-org-run-config.js";
 import type { RemoteInboundQuery, StoredRemoteLinkCheck } from "../../agent-collaboration/execution/remote/remote-run-links.js";
@@ -24,7 +25,7 @@ import { AgentOrgRunPlanner, type ResolvedAgentOrgLaunchPlan } from "./agent-org
 import type { RunModelSelectionValidator } from "../../llm-management/services/run-model-selection-service.js";
 import { isUnavailableModelSelection, runModelSelectionRefusal } from "../../llm-management/services/run-model-selection-refusal.js";
 import type { AgentOrgRunHistoryCatalogService } from "../../run-history/services/agent-org-run-history-catalog-service.js";
-import { createRootExecutionIdentity } from "../../agent-collaboration/execution/domain/root-execution-identity.js";
+import { createRootExecutionIdentity, type RootExecutionIdentity } from "../../agent-collaboration/execution/domain/root-execution-identity.js";
 import { getProjectTaskService, type ProjectTaskService } from "../../projects/services/project-task-service.js";
 
 type AgentOrgLaunchConfigurationInput = Readonly<{
@@ -61,6 +62,8 @@ export class AgentOrgRunService {
     modelSelectionValidator: RunModelSelectionValidator;
     modelSelectionOptions: Pick<RunModelSelectionService, "listOptions" | "listOptionsMany">;
     history: Pick<AgentOrgRunHistoryCatalogService, "recordCreated" | "recordRestored" | "recordTerminated" | "recordRunSummary" | "archiveStored" | "deleteStored">;
+    /** Notes which failed turns a person's Stop ended (autobyteus-959). */
+    turnFailureStops: Pick<TurnFailureStops, "record">;
     /** Removes the ad-hoc Tasks of a permanently deleted run; defaults to the process Task service. */
     adHocTasks?: Pick<ProjectTaskService, "deleteAdHocTasksDelegatedFrom">;
     /** Archive and delete wait for the runs it delegated to (REQ-007). */
@@ -231,7 +234,10 @@ export class AgentOrgRunService {
   async terminate(agentOrgRunId: string): Promise<boolean> {
     const normalized = required(agentOrgRunId, "agentOrgRunId");
     const terminated = await this.dependencies.manager.terminate(normalized);
-    if (terminated) await this.dependencies.history.recordTerminated(normalized);
+    if (terminated) {
+      await this.dependencies.turnFailureStops.record({ kind: "agent_org", runId: normalized });
+      await this.dependencies.history.recordTerminated(normalized);
+    }
     return terminated;
   }
 
@@ -271,6 +277,11 @@ export class AgentOrgRunService {
   /** N-303 / N-304: the stored-link check before a peer's message restores an Org run. */
   storedRemoteLinkCheck(agentOrgRunId: string, query: RemoteInboundQuery): Promise<StoredRemoteLinkCheck> {
     return this.dependencies.manager.storedRemoteLinkCheck(required(agentOrgRunId, "agentOrgRunId"), query);
+  }
+
+  /** The Org's stored unit runs, former ones included. */
+  unitRunsOf(agentOrgRunId: string): Promise<readonly RootExecutionIdentity[]> {
+    return this.dependencies.manager.unitRunsOf(required(agentOrgRunId, "agentOrgRunId"));
   }
 
   getActive(agentOrgRunId: string): LiveAgentOrg | null {

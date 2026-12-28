@@ -16,6 +16,8 @@
 //      data folder holds it (the value appears in the PUT request bodies only, which is where the user sends it).
 //
 // Prerequisites: `pnpm -C autobyteus-server-ts build` (this worktree). Values are dummy only.
+// The fixture's model is an Antigravity one: the node uses the repository's scripted CLI, which offers it without an
+// account, unless `ANTIGRAVITY_CLI_COMMAND` names another program.
 // Run: `pnpm -C autobyteus-web test:e2e:application-configuration -- --output-dir=<new folder>` (a fresh output folder).
 import { createWriteStream, existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import fs from 'node:fs/promises';
@@ -112,6 +114,7 @@ try {
     AUTOBYTEUS_SERVER_HOST: backendUrl,
     AUTOBYTEUS_ALLOWED_ORIGINS: frontendUrl,
     AUTOBYTEUS_TEMP_WORKSPACE_DIR: path.join(dataRoot, 'temp_workspace'), DISABLE_HTTP_REQUEST_LOGS: 'false',
+    ANTIGRAVITY_CLI_COMMAND: process.env.ANTIGRAVITY_CLI_COMMAND || path.join(serverDir, 'tests/fixtures/agy-failure-cli.mjs'),
   };
   // This probe saves a secret: its node always uses its own database vault, never a selected test vault.
   delete backendEnv.AUTOBYTEUS_TEST_VAULT;
@@ -172,7 +175,8 @@ try {
   browser = await chromium.launch({ headless: true, executablePath, args: ['--no-sandbox', '--disable-dev-shm-usage'] });
   const context = await browser.newContext({ viewport: { width: 1440, height: 1100 }, locale: 'en-US', timezoneId: 'UTC' });
   await attachToBrowserContext(context);
-  await context.addInitScript(() => localStorage.setItem('autobyteus.localization.preference-mode', 'en'));
+  // Only the web app's own window: the application page runs in a sandboxed frame, where web storage throws.
+  await context.addInitScript(() => { if (window === window.top) localStorage.setItem('autobyteus.localization.preference-mode', 'en'); });
   const page = await context.newPage();
   page.on('pageerror', error => evidence.browserErrors.push(`pageerror: ${error.message}`));
   const consoleLines = [];

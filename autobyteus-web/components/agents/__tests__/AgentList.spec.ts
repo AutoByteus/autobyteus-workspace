@@ -7,6 +7,7 @@ import { useAgentDefinitionStore } from '~/stores/agentDefinitionStore';
 import { useServerSettingsStore } from '~/stores/serverSettings';
 import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore';
 import { useNodeStore } from '~/stores/nodeStore';
+import { useExtensionsStore } from '~/stores/extensionsStore';
 import { FEATURED_CATALOG_ITEMS_SETTING_KEY } from '~/utils/catalog/featuredCatalogItems';
 
 const { addToastMock } = vi.hoisted(() => ({
@@ -290,5 +291,27 @@ describe('AgentList', () => {
 
     expect(addToastMock).toHaveBeenCalledWith(message, 'success');
     expect(agentDefinitionStore.clearDeleteResult).toHaveBeenCalledTimes(1);
+  });
+
+  it('reads the extensions when an agent has a tick, and finds it by the extension, a tool or a skill', async () => {
+    const wrapper = await mountComponent({
+      agentDefs: [mockAgentDefs[0], { ...mockAgentDefs[1], extensionIds: ['desktop-control'] }],
+    });
+    const extensions = useExtensionsStore();
+    expect(extensions.readList).toHaveBeenCalledTimes(1);
+    extensions.list = {
+      catalog: 'verified', platform: 'linux-x64',
+      extensions: [{ id: 'desktop-control', name: 'Desktop Control', translations: null, agentTools: ['desktop_see'], agentSkills: ['screen-work'] }],
+    } as never;
+
+    for (const query of ['desktop control', 'desktop_see', 'screen-work']) {
+      await wrapper.find('input[name="agent-search"]').setValue(query);
+      expect(wrapper.findAllComponents(AgentCardStub).map((card) => card.props('agentDef').id)).toEqual(['2']);
+    }
+  });
+
+  it('does not read the extensions when no agent has a tick', async () => {
+    await mountComponent();
+    expect(useExtensionsStore().readList).not.toHaveBeenCalled();
   });
 });

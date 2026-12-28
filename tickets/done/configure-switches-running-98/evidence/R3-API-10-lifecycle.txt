@@ -1,0 +1,40 @@
+API-10, server start and stop on 0cb9b0abe0, 2026-12-27 16:26 (collected after the runs).
+
+== as written: busy-run-stop-now
+     × server: Terminate and SIGTERM interrupt the busy turn, exit within the bound and leave nothing behind 90315ms
+     × application: an application terminating its busy run interrupts the turn 60824ms
+{"result":"Fail","error":"Error: Timed out: first health\n    at wait (file:///home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-98-configure-switches-running/autobyteus-server-ts/
+{"result":"Fail","error":"Error: Timed out: standalone ready\n    at wait (file:///home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-98-configure-switches-running/autobyteus-server
+ Test Files  1 failed (1)
+      Tests  2 failed (2)
+
+== as written: embedded-ipc-shutdown
+ ✓ tests/e2e/shutdown/embedded-ipc-shutdown.e2e.test.ts (2 tests) 157826ms
+     ✓ EIS-1 announces readiness, starts and listens, and a shell stop request ends it with complete and exit 0  97627ms
+     ✓ EIS-2 a channel the shell closes during start-up ends the server with exit 1 and one readiness failure line  60189ms
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+
+== as written: native-standalone-host-shutdown
+     × stops an ended run's commands at run end and drains the active run's at host close, without touching unrelated resources 60301ms
+{"case":"native-standalone-host-shutdown","date":"2026-12-27T15:00:51.450Z","own":"/home/ryan-ai/hdd_drive/t98r2/tmp/native-standalone-shutdown-H3IihT","steps":[{"step":"cleanup forced","value":600065
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+
+== as written: data-folder-state-locations
+     × ignores DATABASE_URL, AUTOBYTEUS_MEMORY_DIR and AUTOBYTEUS_LOG_DIR from its environment and its .env 93746ms
+Error: The server did not start: Platform detection: Windows=false
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+
+== in copies with only time limits lengthened (the changes: R3-API-10-copies.diff)
+started 2026-12-27 16:04:23, 0cb9b0abe0, load average: 3,70, 3,43, 2,84
+ ✓ tests/e2e/shutdown/zz-ab98-native.e2e.test.ts > full standalone native command ownership > stops an ended run's commands at run end and drains the active run's at host close, without touching unrel
+ ✓ tests/e2e/shutdown/zz-ab98-busy-run.e2e.test.ts > stop now with a busy run > application: an application terminating its busy run interrupts the turn 88982ms
+      Tests  2 passed | 1 skipped (3)
+finished 2026-12-27 16:08:23, exit 0
+started 2026-12-27 16:17:33, 0cb9b0abe0, load average: 1,76, 2,80, 2,88
+ ✓ tests/e2e/startup/zz-ab98-state.e2e.test.ts > a built server's state locations come only from its data folder > ignores DATABASE_URL, AUTOBYTEUS_MEMORY_DIR and AUTOBYTEUS_LOG_DIR from its environme
+ ✓ tests/e2e/shutdown/zz-ab98-run.e2e.test.ts > stop now with a busy run > server: Terminate and SIGTERM interrupt the busy turn, exit within the bound and leave nothing behind 75348ms
+      Tests  2 passed | 1 skipped (3)
+finished 2026-12-27 16:21:02, exit 0

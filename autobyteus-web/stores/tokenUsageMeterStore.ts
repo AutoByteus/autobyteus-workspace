@@ -1,497 +1,139 @@
+import type { RunStatusRunRef } from '@autobyteus/collaboration-stream-contracts';
 import { defineStore } from 'pinia';
-import { computed, reactive } from 'vue';
-import { getApolloClient } from '~/utils/apolloClient';
+import { reactive } from 'vue';
 import {
+  GET_AGENT_ORG_RUN_TOKEN_USAGE,
   GET_AGENT_RUN_TOKEN_USAGE_SUMMARY,
-  GET_AGENT_ORG_MEMBER_TOKEN_USAGE_SUMMARY,
-  GET_STANDALONE_RUN_TOKEN_USAGE_SUMMARY,
-  GET_TEAM_MEMBER_TOKEN_USAGE_SUMMARY,
-  GET_TEAM_RUN_TOKEN_USAGE_SUMMARY,
+  GET_TEAM_RUN_TOKEN_USAGE,
 } from '~/graphql/queries/token_usage_meter_queries';
-import { mapTokenUsageRunSummaryDto } from '~/services/agentStreaming/tokenUsageRunSummaryMapper';
 import type {
-  TeamTokenUsageDetails,
-  TokenUsageApiCostStatus,
-  TokenUsageCacheState,
-  TokenUsageRunSummary,
-  TokenUsageUpdatedPayload,
-} from '~/types/tokenUsageMeter';
-import {
-  forceMixedUnitPrices,
-  mergeUnitPrices,
-  unitPricesOrEmpty,
-} from '~/stores/tokenUsageUnitPriceSummary';
-import { emptyTeamAggregate } from '~/stores/tokenUsageTeamAggregate';
-import { createTokenUsageThroughput } from '~/stores/tokenUsageThroughput';
+  GetAgentOrgRunTokenUsageQuery,
+  GetAgentRunTokenUsageSummaryQuery,
+  GetTeamRunTokenUsageQuery,
+} from '~/generated/graphql';
+import { liveRunSummary, toRunSummary } from '~/services/agentStreaming/tokenUsageRunSummaryMapper';
 import { createTokenUsageCompactionMarks } from '~/stores/tokenUsageCompactionMarks';
+import { createTokenUsageThroughput } from '~/stores/tokenUsageThroughput';
+import type { TokenUsageRunSummary, TokenUsageUpdatedPayload } from '~/types/tokenUsageMeter';
+import { getApolloClient } from '~/utils/apolloClient';
 
-export interface TeamTokenUsageMemberIdentity {
-  teamRunId: string;
-  agentRunId: string;
-}
-export interface AgentOrgTokenUsageMemberIdentity {
-  orgRunId: string;
-  memberAddress: string;
-  agentRunId: string;
-}
+/** A node's answer for a run: its total, and the usage of each of its own agents with what that agent delegated. */
+interface UsageAnswer { total: TokenUsageRunSummary; agents: Record<string, TokenUsageRunSummary> }
 
-export type TeamTokenUsageAggregateState = 'live_partial' | 'refresh_required' | 'record_backed';
+const keyOf = (ref: RunStatusRunRef): string => `${ref.kind}:${ref.runId}`;
+/** A run nobody recorded usage of answers with an empty summary. */
+const ifUsed = (summary: TokenUsageRunSummary | undefined): TokenUsageRunSummary | null => (summary && summary.revision > 0 ? summary : null);
 
-type TeamTokenUsageAggregateEntry = {
-  summary: TokenUsageRunSummary | null;
-  state: TeamTokenUsageAggregateState;
-  liveGeneration: number;
-  fetchGeneration: number | null;
-};
-
-const normalizedId = (value: string | null | undefined): string => value?.trim() || '';
-const memberCacheKey = (identity: TeamTokenUsageMemberIdentity): string =>
-  `${identity.teamRunId}\u0000${identity.agentRunId}`;
-const rate = (numerator: number, denominator: number): number | null => denominator > 0 ? numerator / denominator : null;
-const addCost = (current: number | null, delta: number | null): number | null =>
-  current === null && delta === null ? null : (current ?? 0) + (delta ?? 0);
-
-const normalizedStatus = (status: string): TokenUsageApiCostStatus => (
-  status === 'estimated' || status === 'price_missing' || status === 'partial_price_missing' || status === 'mixed' || status === 'local_no_api_bill'
-) ? status : 'price_missing';
-
-const mergeStatus = (
-  current: TokenUsageApiCostStatus,
-  next: string,
-  hasPriorUsage: boolean,
-): TokenUsageApiCostStatus => {
-  const normalized = normalizedStatus(next);
-  if (!hasPriorUsage) return normalized;
-  return current === normalized ? current : 'mixed';
-};
-
-const mergeCurrency = (
-  current: string | null,
-  next: string | null,
-): { currency: string | null; mixed: boolean } => {
-  if (!next || next === current) return { currency: current, mixed: false };
-  if (!current) return { currency: next, mixed: false };
-  return { currency: null, mixed: true };
-};
-
-const mergeCacheState = (current: TokenUsageCacheState, next: string): TokenUsageCacheState => {
-  if (current === 'positive' || next === 'positive') return 'positive';
-  if (current === 'zero_reported' || next === 'zero_reported') return 'zero_reported';
-  if (current === 'unsupported_or_local' && next === 'unsupported_or_local') return 'unsupported_or_local';
-  if (current === 'not_reported' || next === 'not_reported') return 'not_reported';
-  return 'unknown';
-};
-
-const mergeUniqueStrings = (current: string[], next: string[]): string[] => Array.from(new Set([...current, ...next].filter(Boolean))).sort();
-
-const applyPersistedEventToPartialTeamAggregate = (
-  summary: TokenUsageRunSummary,
-  details: TeamTokenUsageDetails,
-): TokenUsageRunSummary => {
-  const grossInputDelta = details.meter_delta_input_tokens ?? 0;
-  const outputDelta = details.meter_delta_output_tokens ?? 0;
-  const totalDelta = details.meter_delta_total_tokens ?? grossInputDelta + outputDelta;
-  const standardDelta = details.standard_input_tokens ?? 0;
-  const cacheReadDelta = details.cache_read_input_tokens ?? 0;
-  const cacheCreationDelta = details.cache_creation_input_tokens ?? 0;
-  const cacheCreation5mDelta = details.cache_creation_5m_input_tokens ?? 0;
-  const cacheCreation1hDelta = details.cache_creation_1h_input_tokens ?? 0;
-  const reasoningDelta = details.reasoning_output_tokens ?? 0;
-  const hasPriorUsage = summary.usageReportCount > 0 || summary.totalTokens > 0;
-  const currencyMerge = summary.apiCostStatus === 'mixed' && summary.currency === null && hasPriorUsage
-    ? { currency: null, mixed: true }
-    : mergeCurrency(summary.currency, details.currency);
-  const grossInputTokens = summary.grossInputTokens + grossInputDelta;
-  const standardInputTokens = summary.standardInputTokens + standardDelta;
-  const cacheReadInputTokens = summary.cacheReadInputTokens + cacheReadDelta;
-  const cacheCreationInputTokens = summary.cacheCreationInputTokens + cacheCreationDelta;
-  const cacheCreation5mInputTokens = summary.cacheCreation5mInputTokens + cacheCreation5mDelta;
-  const cacheCreation1hInputTokens = summary.cacheCreation1hInputTokens + cacheCreation1hDelta;
-  const outputTokens = summary.outputTokens + outputDelta;
-  const reasoningOutputTokens = summary.reasoningOutputTokens + reasoningDelta;
-  const mergedUnitPrices = mergeUnitPrices(summary.unitPrices, details);
-
-  return {
-    ...summary,
-    grossInputTokens,
-    standardInputTokens,
-    cacheMissInputTokens: summary.cacheMissInputTokens + (details.cache_miss_input_tokens ?? standardDelta),
-    cacheReadInputTokens,
-    cacheCreationInputTokens,
-    cacheCreation5mInputTokens,
-    cacheCreation1hInputTokens,
-    outputTokens,
-    reasoningOutputTokens,
-    billableOutputTokens: summary.billableOutputTokens + (details.billable_output_tokens ?? outputDelta),
-    totalTokens: summary.totalTokens + totalDelta,
-    cacheReadInputTokenRate: rate(cacheReadInputTokens, grossInputTokens),
-    standardInputTokenRate: rate(standardInputTokens, grossInputTokens),
-    cacheCreationInputTokenRate: rate(cacheCreationInputTokens, grossInputTokens),
-    cacheState: mergeCacheState(summary.cacheState, details.cache_state),
-    estimatedApiInputCost: currencyMerge.mixed ? null : addCost(summary.estimatedApiInputCost, details.estimated_api_input_cost),
-    estimatedApiStandardInputCost: currencyMerge.mixed ? null : addCost(summary.estimatedApiStandardInputCost, details.estimated_api_standard_input_cost),
-    estimatedApiCacheReadInputCost: currencyMerge.mixed ? null : addCost(summary.estimatedApiCacheReadInputCost, details.estimated_api_cache_read_input_cost),
-    estimatedApiCacheCreationInputCost: currencyMerge.mixed ? null : addCost(summary.estimatedApiCacheCreationInputCost, details.estimated_api_cache_creation_input_cost),
-    estimatedApiCacheCreation5mInputCost: currencyMerge.mixed ? null : addCost(summary.estimatedApiCacheCreation5mInputCost, details.estimated_api_cache_creation_5m_input_cost),
-    estimatedApiCacheCreation1hInputCost: currencyMerge.mixed ? null : addCost(summary.estimatedApiCacheCreation1hInputCost, details.estimated_api_cache_creation_1h_input_cost),
-    estimatedApiOutputCost: currencyMerge.mixed ? null : addCost(summary.estimatedApiOutputCost, details.estimated_api_output_cost),
-    estimatedApiReasoningOutputCost: currencyMerge.mixed ? null : addCost(summary.estimatedApiReasoningOutputCost, details.estimated_api_reasoning_output_cost),
-    estimatedApiTotalCost: currencyMerge.mixed ? null : addCost(summary.estimatedApiTotalCost, details.estimated_api_total_cost),
-    currency: currencyMerge.currency,
-    apiCostStatus: currencyMerge.mixed
-      ? 'mixed'
-      : mergeStatus(summary.apiCostStatus, details.api_cost_status, hasPriorUsage),
-    missingPriceDimensions: mergeUniqueStrings(summary.missingPriceDimensions, details.missing_price_dimensions),
-    pricingPolicyKey: details.pricing_policy_key ?? summary.pricingPolicyKey,
-    selectedPricingTierId: details.selected_pricing_tier_id ?? summary.selectedPricingTierId,
-    unitPrices: currencyMerge.mixed
-      ? forceMixedUnitPrices({
-          standardInputTokens,
-          cacheReadInputTokens,
-          cacheCreationInputTokens,
-          cacheCreation5mInputTokens,
-          cacheCreation1hInputTokens,
-          outputTokens,
-          reasoningOutputTokens,
-        })
-      : mergedUnitPrices,
-    // Reading-only and reconciliation events are not model calls (D-9).
-    usageReportCount: summary.usageReportCount + (details.reports_model_call ? 1 : 0),
-    latestSelectedRawModelId: details.run_summary_after_event?.latest_selected_raw_model_id
-      ?? summary.latestSelectedRawModelId,
-    hasCacheWriteRateAssumption: Boolean(summary.hasCacheWriteRateAssumption
-      || details.quality_flags?.includes('claude_sdk_cache_write_1h_assumed')),
-    updatedAt: details.observed_at,
-  };
-};
-
-const normalizeRecordBackedSummary = (summary: TokenUsageRunSummary): TokenUsageRunSummary => {
-  if (!summary.runId?.trim()) throw new Error('Record-backed token summary requires a run ID.');
-  if (!Number.isSafeInteger(summary.usageReportCount) || summary.usageReportCount < 0) {
-    throw new Error('Record-backed token summary requires a non-negative safe-integer usage report count.');
+const askUsage = async (ref: RunStatusRunRef): Promise<UsageAnswer> => {
+  const client = getApolloClient();
+  const fetchPolicy = 'network-only';
+  if (ref.kind === 'agent') {
+    const { data } = await client.query<GetAgentRunTokenUsageSummaryQuery>({
+      query: GET_AGENT_RUN_TOKEN_USAGE_SUMMARY, variables: { runId: ref.runId }, fetchPolicy });
+    const total = toRunSummary(data.getAgentRunTokenUsageSummary);
+    return { total, agents: { [ref.runId]: total } };
   }
-  if (!Number.isSafeInteger(summary.revision) || summary.revision < 0) {
-    throw new Error('Record-backed token summary requires a non-negative safe-integer revision.');
-  }
-  return { ...summary, unitPrices: unitPricesOrEmpty(summary.unitPrices) };
+  const usage = ref.kind === 'agent_team'
+    ? (await client.query<GetTeamRunTokenUsageQuery>({
+      query: GET_TEAM_RUN_TOKEN_USAGE, variables: { teamRunId: ref.runId }, fetchPolicy })).data.getTeamRunTokenUsage
+    : (await client.query<GetAgentOrgRunTokenUsageQuery>({
+      query: GET_AGENT_ORG_RUN_TOKEN_USAGE, variables: { orgRunId: ref.runId }, fetchPolicy })).data.getAgentOrgRunTokenUsage;
+  return { total: toRunSummary(usage.total), agents: Object.fromEntries(usage.agents.map((agent) => [agent.runId, toRunSummary(agent)])) };
 };
 
+/**
+ * What the Token tab shows (autobyteus-687). The node makes every sum; this store holds the answer read last for an agent, a
+ * Team or an Org, and each agent's own usage as its live events told it. It adds up nothing.
+ */
 export const useTokenUsageMeterStore = defineStore('tokenUsageMeter', () => {
-  const runSummaries = reactive<Record<string, TokenUsageRunSummary>>({});
-  const teamMemberSummaries = reactive<Record<string, TokenUsageRunSummary>>({});
-  const teamAggregateEntries = reactive<Record<string, TeamTokenUsageAggregateEntry>>({});
-  const seenUsageKeys = new Set<string>();
-  const teamAggregateRequests = new Map<string, Promise<TokenUsageRunSummary | null>>();
-  /** Standalone run roll-ups (host plus delegated copies), apart from the host's exact live summary. */
-  const standaloneRunSummaries = reactive<Record<string, TokenUsageRunSummary>>({});
-  const standaloneRunRequests = new Map<string, Promise<TokenUsageRunSummary | null>>();
+  /** An agent's own usage, without what it delegated: of all its events, the one with the highest revision. */
+  const live = reactive<Record<string, { summary: TokenUsageRunSummary; at: number }>>({});
+  const answers = reactive<Record<string, UsageAnswer & { askedAt: number }>>({});
+  /** `reading`, or `failed` when the last read failed; a run that was read has none. */
+  const readStates = reactive<Record<string, 'reading' | 'failed'>>({});
+  const reads = new Map<string, { again: boolean; done: Promise<void> }>();
+  /** How many times an agent's view was replaced by its stream's snapshot. */
+  const viewRevisions = reactive<Record<string, number>>({});
+  /** Orders the live events and the questions of this page. */
+  let clock = 0;
   const { clearOnLiveModelCall, ...compactionMarks } = createTokenUsageCompactionMarks();
-
   const throughput = createTokenUsageThroughput();
 
-  function getRunSummary(runId: string | null | undefined): TokenUsageRunSummary | null {
-    const id = normalizedId(runId);
-    return id ? runSummaries[id] ?? null : null;
-  }
-
-  function getTeamMemberSummary(identity: TeamTokenUsageMemberIdentity): TokenUsageRunSummary | null {
-    const teamRunId = normalizedId(identity.teamRunId);
-    const agentRunId = normalizedId(identity.agentRunId);
-    return teamRunId && agentRunId
-      ? teamMemberSummaries[memberCacheKey({ teamRunId, agentRunId })] ?? null
-      : null;
-  }
-
-  function getTeamSummary(teamRunId: string | null | undefined): TokenUsageRunSummary | null {
-    const id = normalizedId(teamRunId);
-    return id ? teamAggregateEntries[id]?.summary ?? null : null;
-  }
-
-  function getTeamRunSummaryState(teamRunId: string | null | undefined): TeamTokenUsageAggregateState | null {
-    const id = normalizedId(teamRunId);
-    return id ? teamAggregateEntries[id]?.state ?? null : null;
-  }
-
-  function getTeamRunSummaryHydrationGeneration(teamRunId: string | null | undefined): number {
-    const id = normalizedId(teamRunId);
-    return id ? teamAggregateEntries[id]?.liveGeneration ?? 0 : 0;
-  }
-
-  function needsAgentRunSummaryHydration(runId: string | null | undefined): boolean {
-    const id = normalizedId(runId);
-    return Boolean(id && !runSummaries[id]);
-  }
-
-  function needsTeamMemberSummaryHydration(identity: TeamTokenUsageMemberIdentity): boolean {
-    const teamRunId = normalizedId(identity.teamRunId);
-    const agentRunId = normalizedId(identity.agentRunId);
-    return Boolean(teamRunId && agentRunId && !getTeamMemberSummary({ teamRunId, agentRunId }));
-  }
-
-  function needsTeamRunSummaryHydration(teamRunId: string | null | undefined): boolean {
-    const id = normalizedId(teamRunId);
-    return Boolean(id && teamAggregateEntries[id]?.state !== 'record_backed');
-  }
-
-  function upsertRecordBackedAgentRunSummary(input: {
-    runId: string;
-    summary: TokenUsageRunSummary;
-  }): boolean {
-    const runId = normalizedId(input.runId);
-    const summary = normalizeRecordBackedSummary(input.summary);
-    if (!runId || summary.runId !== runId) {
-      throw new Error('Standalone token summary returned a different AgentRun ID.');
-    }
-    const current = runSummaries[runId];
-    // Revision, not the model-call count, orders summaries: a reading-only save keeps the count (D-9).
-    if (current && summary.revision <= current.revision) return false;
-    runSummaries[runId] = summary;
+  /** Keeps an agent's own usage. An event that comes twice, late or on a second stream changes nothing. */
+  function keep(summary: TokenUsageRunSummary): boolean {
+    if (summary.revision <= (live[summary.runId]?.summary.revision ?? 0)) return false;
+    live[summary.runId] = { summary, at: ++clock };
     return true;
   }
 
-  function upsertRecordBackedTeamMemberSummary(input: TeamTokenUsageMemberIdentity & {
-    summary: TokenUsageRunSummary;
-  }): boolean {
-    const teamRunId = normalizedId(input.teamRunId);
-    const agentRunId = normalizedId(input.agentRunId);
-    const summary = normalizeRecordBackedSummary(input.summary);
-    if (!teamRunId || !agentRunId || summary.runId !== agentRunId || summary.rootTeamRunId !== teamRunId) {
-      throw new Error('Team member token summary returned a different run identity.');
-    }
-    const key = memberCacheKey({ teamRunId, agentRunId });
-    const current = teamMemberSummaries[key];
-    if (current && summary.revision <= current.revision) return false;
-    teamMemberSummaries[key] = summary;
-    return true;
+  function applyTokenUsageUpdated(update: TokenUsageUpdatedPayload): boolean {
+    // TPS is decided per call on the server, whether the usage could be saved or not.
+    throughput.record(update.run_id, update.output_throughput);
+    if (!update.run_summary_after_event) return false;
+    clearOnLiveModelCall(update.run_id, update.reports_model_call);
+    return keep(liveRunSummary(update.run_summary_after_event));
   }
 
-  function applyTokenUsageUpdated(payload: TokenUsageUpdatedPayload): boolean {
-    const runId = normalizedId(payload.run_id);
-    if (!runId) return false;
-    const seenKey = payload.usage_event_id || payload.idempotency_key;
-    if (seenKey && seenUsageKeys.has(seenKey)) return false;
-    // TPS is decided per call on the server, independent of accounting and persistence.
-    throughput.record(runId, payload);
-    if (!payload.run_summary_after_event) return false;
-    const summary = mapTokenUsageRunSummaryDto(payload.run_summary_after_event, { runId });
-    if (seenKey) seenUsageKeys.add(seenKey);
-    clearOnLiveModelCall(runId, payload.reports_model_call);
-    return upsertRecordBackedAgentRunSummary({ runId, summary });
-  }
-
-  function applyTeamTokenUsage(
-    rootTeamRunId: string,
-    agentRunId: string,
-    details: TeamTokenUsageDetails,
-  ): boolean {
-    const teamRunId = normalizedId(rootTeamRunId);
-    const runId = normalizedId(agentRunId);
-    if (!teamRunId || !runId || details.agent_run_id !== runId) return false;
-    const seenKey = details.usage_event_id || details.idempotency_key;
-    if (seenUsageKeys.has(seenKey)) return false;
-    throughput.record(runId, details);
-    if (!details.run_summary_after_event) return false;
-    const summary = mapTokenUsageRunSummaryDto(details.run_summary_after_event, {
-      runId,
-      rootTeamRunId: teamRunId,
-    });
-    seenUsageKeys.add(seenKey);
-    clearOnLiveModelCall(runId, details.reports_model_call);
-    upsertRecordBackedTeamMemberSummary({ teamRunId, agentRunId: runId, summary });
-
-    const current = teamAggregateEntries[teamRunId];
-    const liveGeneration = (current?.liveGeneration ?? 0) + 1;
-    if (!current || current.state === 'live_partial') {
-      teamAggregateEntries[teamRunId] = {
-        summary: applyPersistedEventToPartialTeamAggregate(
-          current?.summary ?? emptyTeamAggregate(teamRunId),
-          details,
-        ),
-        state: 'live_partial',
-        liveGeneration,
-        fetchGeneration: current?.fetchGeneration ?? null,
-      };
-    } else {
-      teamAggregateEntries[teamRunId] = {
-        ...current,
-        state: 'refresh_required',
-        liveGeneration,
-      };
-    }
-    return true;
-  }
-
-  async function fetchAgentRunSummary(runIdValue: string): Promise<TokenUsageRunSummary | null> {
-    const runId = normalizedId(runIdValue);
-    if (!runId) return null;
-    const client = getApolloClient();
-    const { data } = await client.query({
-      query: GET_AGENT_RUN_TOKEN_USAGE_SUMMARY,
-      variables: { runId },
-      fetchPolicy: 'network-only',
-    });
-    const summary = data?.getAgentRunTokenUsageSummary as TokenUsageRunSummary | undefined;
-    if (!summary) return null;
-    upsertRecordBackedAgentRunSummary({ runId, summary });
-    return getRunSummary(runId);
-  }
-
-  function getStandaloneRunSummary(runId: string | null | undefined): TokenUsageRunSummary | null {
-    const id = normalizedId(runId);
-    return id ? standaloneRunSummaries[id] ?? null : null;
-  }
-
-  /** A standalone run's roll-up; a refetch never moves it back to an older revision. */
-  function upsertRecordBackedStandaloneRunSummary(input: {
-    runId: string;
-    summary: TokenUsageRunSummary;
-  }): boolean {
-    const runId = normalizedId(input.runId);
-    const summary = normalizeRecordBackedSummary(input.summary);
-    if (!runId || summary.runId !== runId) {
-      throw new Error('Standalone run token summary returned a different AgentRun ID.');
-    }
-    const current = standaloneRunSummaries[runId];
-    if (current && summary.revision < current.revision) return false;
-    standaloneRunSummaries[runId] = summary;
-    return true;
-  }
-
-  /** Refreshes a standalone run's roll-up; concurrent calls for one run share a request. */
-  function fetchStandaloneRunSummary(runIdValue: string): Promise<TokenUsageRunSummary | null> {
-    const runId = normalizedId(runIdValue);
-    if (!runId) return Promise.resolve(null);
-    const existing = standaloneRunRequests.get(runId);
-    if (existing) return existing;
-    const request = (async () => {
-      try {
-        const { data } = await getApolloClient().query({
-          query: GET_STANDALONE_RUN_TOKEN_USAGE_SUMMARY,
-          variables: { runId },
-          fetchPolicy: 'network-only',
-        });
-        const summary = data?.getStandaloneRunTokenUsageSummary as TokenUsageRunSummary | undefined;
-        if (summary) upsertRecordBackedStandaloneRunSummary({ runId, summary });
-        return getStandaloneRunSummary(runId);
-      } finally {
-        standaloneRunRequests.delete(runId);
+  /** Reads a run's usage. One question at a time per run: asked meanwhile, it asks once more afterwards. */
+  function read(ref: RunStatusRunRef): Promise<void> {
+    const key = keyOf(ref);
+    const running = reads.get(key);
+    if (running) { running.again = true; return running.done; }
+    const entry = { again: true, done: Promise.resolve() };
+    reads.set(key, entry);
+    entry.done = (async () => {
+      while (entry.again) {
+        entry.again = false;
+        readStates[key] = 'reading';
+        const askedAt = clock;
+        try {
+          answers[key] = { ...await askUsage(ref), askedAt };
+          delete readStates[key];
+        } catch (error) {
+          console.warn(`The usage of run '${ref.runId}' could not be read.`, error);
+          readStates[key] = 'failed';
+        }
       }
+      reads.delete(key);
     })();
-    standaloneRunRequests.set(runId, request);
-    return request;
+    return entry.done;
   }
 
-  async function refreshTeamRunSummaryUntilStable(teamRunId: string): Promise<TokenUsageRunSummary | null> {
-    let result: TokenUsageRunSummary | null = null;
-    let stable = false;
-    while (!stable) {
-      const fetchGeneration = teamAggregateEntries[teamRunId]?.liveGeneration ?? 0;
-      const current = teamAggregateEntries[teamRunId];
-      if (current) current.fetchGeneration = fetchGeneration;
-      const client = getApolloClient();
-      const { data } = await client.query({
-        query: GET_TEAM_RUN_TOKEN_USAGE_SUMMARY,
-        variables: { teamRunId },
-        fetchPolicy: 'network-only',
-      });
-      const response = data?.getTeamRunTokenUsageSummary as TokenUsageRunSummary | undefined;
-      if (!response) return null;
-      result = normalizeRecordBackedSummary(response);
-      if (result.runId !== teamRunId || (result.rootTeamRunId !== null && result.rootTeamRunId !== teamRunId)) {
-        throw new Error('Team token summary returned a different TeamRun identity.');
-      }
-      const liveGeneration = teamAggregateEntries[teamRunId]?.liveGeneration ?? 0;
-      stable = liveGeneration === fetchGeneration;
-      teamAggregateEntries[teamRunId] = {
-        summary: result,
-        state: stable ? 'record_backed' : 'refresh_required',
-        liveGeneration,
-        fetchGeneration,
-      };
-    }
-    return result;
+  const totalOf = (ref: RunStatusRunRef): TokenUsageRunSummary | null => ifUsed(answers[keyOf(ref)]?.total);
+
+  /**
+   * What an agent of this run used with what it delegated: the node's sum. The agent's own live usage is newer than that sum
+   * when nothing was delegated and its revision is higher. With delegated runs it is not the whole, and gives only the
+   * latest prompt, which is always the agent's own.
+   */
+  function agentUsageOf(ref: RunStatusRunRef, agentRunId: string): TokenUsageRunSummary | null {
+    const answer = answers[keyOf(ref)];
+    if (!answer) return null;
+    const sum = ifUsed(answer.agents[agentRunId]);
+    const own = live[agentRunId];
+    if (!own) return sum;
+    if (!sum?.delegatedRunCount) return own.summary.revision > (sum?.revision ?? 0) ? own.summary : sum;
+    if (own.at <= answer.askedAt) return sum;
+    const { latestPromptTokens, effectiveContextWindowTokens, contextWindowUsagePercent, contextCompactionThresholdTokens, latestRuntimeKind } = own.summary;
+    return { ...sum, latestPromptTokens, effectiveContextWindowTokens, contextWindowUsagePercent, contextCompactionThresholdTokens, latestRuntimeKind };
   }
 
-  function fetchTeamRunSummary(teamRunIdValue: string): Promise<TokenUsageRunSummary | null> {
-    const teamRunId = normalizedId(teamRunIdValue);
-    if (!teamRunId) return Promise.resolve(null);
-    const existing = teamAggregateRequests.get(teamRunId);
-    if (existing) return existing;
-    const request = (async () => {
-      try {
-        return await refreshTeamRunSummaryUntilStable(teamRunId);
-      } finally {
-        teamAggregateRequests.delete(teamRunId);
-      }
-    })();
-    teamAggregateRequests.set(teamRunId, request);
-    return request;
-  }
+  /** Why there is nothing to show for this run yet; `null` once it was read: older figures stay while it is read again. */
+  const pendingStateOf = (ref: RunStatusRunRef): 'reading' | 'failed' | null => (answers[keyOf(ref)] ? null : readStates[keyOf(ref)] ?? null);
 
-  async function fetchTeamMemberSummary(input: TeamTokenUsageMemberIdentity): Promise<TokenUsageRunSummary | null> {
-    const teamRunId = normalizedId(input.teamRunId);
-    const agentRunId = normalizedId(input.agentRunId);
-    if (!teamRunId || !agentRunId) return null;
-    const client = getApolloClient();
-    const { data } = await client.query({
-      query: GET_TEAM_MEMBER_TOKEN_USAGE_SUMMARY,
-      variables: { teamRunId, agentRunId },
-      fetchPolicy: 'network-only',
-    });
-    const summary = data?.getTeamMemberTokenUsageSummary as TokenUsageRunSummary | undefined;
-    if (!summary) return null;
-    upsertRecordBackedTeamMemberSummary({ teamRunId, agentRunId, summary });
-    return getTeamMemberSummary({ teamRunId, agentRunId });
-  }
-
-  async function fetchAgentOrgMemberSummary(
-    input: AgentOrgTokenUsageMemberIdentity,
-  ): Promise<TokenUsageRunSummary | null> {
-    const orgRunId = normalizedId(input.orgRunId);
-    const memberAddress = normalizedId(input.memberAddress);
-    const agentRunId = normalizedId(input.agentRunId);
-    if (!orgRunId || !memberAddress || !agentRunId) return null;
-    const client = getApolloClient();
-    const { data } = await client.query({
-      query: GET_AGENT_ORG_MEMBER_TOKEN_USAGE_SUMMARY,
-      variables: { orgRunId, memberAddress, agentRunId },
-      fetchPolicy: 'network-only',
-    });
-    const summary = data?.getAgentOrgMemberTokenUsageSummary as TokenUsageRunSummary | undefined;
-    if (!summary || summary.runId !== agentRunId || summary.rootTeamRunId !== null) {
-      throw new Error('AgentOrg member token summary returned a different root/member identity.');
-    }
-    upsertRecordBackedAgentRunSummary({ runId: agentRunId, summary });
-    return getRunSummary(agentRunId);
-  }
-
-  const hasAnyUsage = computed(() => Object.keys(runSummaries).length > 0
-    || Object.keys(standaloneRunSummaries).length > 0
-    || Object.keys(teamAggregateEntries).length > 0
-    || Object.keys(teamMemberSummaries).length > 0);
+  /** An agent's view was replaced by its stream's snapshot: events may have been missed, so its usage is read again. */
+  function viewReplaced(agentRunId: string): void { viewRevisions[agentRunId] = viewRevisionOf(agentRunId) + 1; }
+  function viewRevisionOf(agentRunId: string): number { return viewRevisions[agentRunId] ?? 0; }
 
   return {
     ...compactionMarks,
     getRunTps: throughput.getRunTps,
-    hasAnyUsage,
-    getRunSummary,
-    getStandaloneRunSummary,
-    getTeamMemberSummary,
-    getTeamSummary,
-    getTeamRunSummaryState,
-    getTeamRunSummaryHydrationGeneration,
-    needsAgentRunSummaryHydration,
-    needsTeamMemberSummaryHydration,
-    needsTeamRunSummaryHydration,
-    upsertRecordBackedAgentRunSummary,
-    upsertRecordBackedStandaloneRunSummary,
-    upsertRecordBackedTeamMemberSummary,
     applyTokenUsageUpdated,
-    applyTeamTokenUsage,
-    fetchAgentRunSummary,
-    fetchStandaloneRunSummary,
-    fetchTeamRunSummary,
-    fetchTeamMemberSummary,
-    fetchAgentOrgMemberSummary,
+    read,
+    totalOf,
+    agentUsageOf,
+    pendingStateOf,
+    viewReplaced,
+    viewRevisionOf,
   };
 });

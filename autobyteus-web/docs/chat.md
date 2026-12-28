@@ -170,8 +170,14 @@ by this composer, the New chat surface, the run-view composer
 (`AgentUserInputTextArea.vue`) and `activeContextStore`. It matches the
 server, which rejects run input with empty text.
 
+While a run works, the run-view composer's button is Stop when there is nothing to send and Send otherwise, so a message
+reaches the running turn; Enter only sends (autobyteus-925; see
+[Agent Execution Architecture](./agent_execution_architecture.md)).
+
 - `/` opens the skill menu. For an `ALL_INSTALLED` agent it lists enabled
-  installed skills; otherwise the agent's configured `skillNames`. Chosen
+  installed skills; otherwise the agent's configured `skillNames`. An agent with
+  ticked extensions is also offered their skills (GraphQL
+  `agentExtensionSkills`, `composables/chat/useExtensionSkillOptions.ts`). Chosen
   skills become removable chips on `AgentContext.requestedSkillNames` and are
   prefixed to the message by `utils/skills/skillRequestInstruction.ts`; sent
   user messages parse that prefix back into chips.
@@ -207,6 +213,12 @@ server, which rejects run input with empty text.
   stay. The server refuses while a run is running there ("Stop active runs before
   removing this workspace."). Removing the chosen folder moves the chip to Temp
   workspace.
+- On a node with [Shared File System](./settings.md) on, the menu also has a **Shared File System** group
+  (`ChatSharedFolderOptions.vue`, `stores/fileSharesStore.ts`, GraphQL `fileShares`, read each time the menu opens): each
+  shared folder's name, then where it is (`This computer` for the node's own share, else the computer's name) or why it
+  cannot be used now. Choosing one takes its path as the workspace. A share that is already a workspace or the chosen
+  folder is not listed again. A start in a share that cannot be used is refused with a sentence that the chat shows
+  ([file_shares.md](../../autobyteus-server-ts/docs/modules/file_shares.md#a-run-in-a-share)).
 
 ### Thinking menu
 
@@ -289,12 +301,11 @@ Thinking menus always open upward and never flip down. Each menu passes
   when it is positioned, otherwise its offset parent (the composer card for `@`
   and `/`).
 - **Scrolling.** The menu's list scrolls while header, search and footer rows
-  stay visible. The Model menu's runtime-row list has no scroll region, because
-  the menu root must not clip the side flyout; in a window shorter than about
-  330px those rows can exceed the height limit.
-- **Model runtime flyout.** It is bottom-aligned with its runtime row and grows
+  stay visible, including the Model menu's runtime-row list.
+- **Model runtime flyout.** It sits beside the Model menu, outside the scrolling
+  list, so neither clips it. It is bottom-aligned with its runtime row and grows
   upward. Its list is limited to 320px or the space above that row, whichever is
-  smaller.
+  smaller. Scrolling the runtime list closes it.
 - **Narrow windows.** Below 640px all five menus stay a bottom sheet.
 - **Default policy.** Without the option the composable uses `auto`: below when
   the preferred height fits, otherwise the side with more room, with a 220px

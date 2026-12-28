@@ -1,0 +1,31 @@
+Check: IMP-27, Phone Setup's VPN tab and the Extensions card in a running app while the VPN program cannot start, and
+after it can again with the pages left open.
+Command: scripts of the implementer's scratch folder (not committed): the server's built dist and the web dev server on
+127.0.0.1 with a scratch data folder and an empty environment; the VPN package and a signed throwaway catalog packed
+from the extensions worktree; a stand-in program that exits with code 3 while a flag file exists; headless Chrome with
+the desktop shell stood in for.
+Commit: workspace 57bf4ae5e5 (web), server src unchanged since f4f354a970; autobyteus-extensions b878fef
+Environment: macOS arm64, Node v22; 127.0.0.1 only
+Date: 2026-12-24
+
+== the node, after Install
+item: state installed, enabled true, ready false, needsSetup false,
+      message "Could not start: The network program stopped (exit 3)."
+GET /rest/private-network/phones 502 {"code":"ACTION_FAILED","message":"The network program stopped (exit 3)."}
+
+== Phone Setup, AutoByteus VPN tab, program exits (read after 6 s)
+en 1440:    "Could not start: The network program stopped (exit 3). Open AutoByteus VPN" asked 4, last 502
+zh-CN 1440: "Could not start: The network program stopped (exit 3). 打开 AutoByteus VPN" asked 7, last 502
+en 390:     "Could not start: The network program stopped (exit 3). Open AutoByteus VPN" asked 9, last 502
+(the message is the extension framework's, English in both languages)
+
+== flag file removed, the same pages left open
+en 1440, zh-CN 1440, en 390: the three steps and "Turn on and show QR code" / "开启并显示二维码", within 2 s
+asks in 6 s once usable: 0
+page errors: []
+
+== Extensions card
+program exits (turned off and on again): "Not ready", amber, "Could not start: The network program stopped (exit 3)."
+after the program recovered by itself:   "On", and still that line in grey (older behaviour, FU-007)
+
+Screenshots are not committed: the panel's header names this computer.

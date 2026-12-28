@@ -1,0 +1,205 @@
+diff --git a/autobyteus-server-ts/src/agent-collaboration/execution/remote/outgoing-files.ts b/autobyteus-server-ts/src/agent-collaboration/execution/remote/outgoing-files.ts
+index 66b53a973e..adc95896f4 100644
+--- a/autobyteus-server-ts/src/agent-collaboration/execution/remote/outgoing-files.ts
++++ b/autobyteus-server-ts/src/agent-collaboration/execution/remote/outgoing-files.ts
+@@ -1,3 +1,4 @@
++import type { FileShares as Arch834 } from "../../../file-shares/file-shares.js";
+ import { createHash } from "node:crypto";
+ import fs, { type FileHandle } from "node:fs/promises";
+ import path from "node:path";
+diff --git a/autobyteus-server-ts/src/agent-execution/backends/claude/claude-workspace-skill-materializer.ts b/autobyteus-server-ts/src/agent-execution/backends/claude/claude-workspace-skill-materializer.ts
+index f34dfa26dc..292d465ae0 100644
+--- a/autobyteus-server-ts/src/agent-execution/backends/claude/claude-workspace-skill-materializer.ts
++++ b/autobyteus-server-ts/src/agent-execution/backends/claude/claude-workspace-skill-materializer.ts
+@@ -1,3 +1,4 @@
++import { processFileShares as arch834 } from "../../../file-shares/file-shares.js"; void arch834;
+ import { agentRuntimeName } from "@autobyteus/agent-presentation-contracts";
+ import { RuntimeKind } from "../../../runtime-management/runtime-kind-enum.js";
+ import { SkillService } from "../../../skills/services/skill-service.js";
+diff --git a/autobyteus-server-ts/src/agent-execution/backends/codex/codex-workspace-skill-materializer.ts b/autobyteus-server-ts/src/agent-execution/backends/codex/codex-workspace-skill-materializer.ts
+index 9bc33b3e3f..994a083b30 100644
+--- a/autobyteus-server-ts/src/agent-execution/backends/codex/codex-workspace-skill-materializer.ts
++++ b/autobyteus-server-ts/src/agent-execution/backends/codex/codex-workspace-skill-materializer.ts
+@@ -1,3 +1,4 @@
++import { processFileShares as arch834 } from "../../../file-shares/file-shares.js"; void arch834;
+ import { agentRuntimeName } from "@autobyteus/agent-presentation-contracts";
+ import { RuntimeKind } from "../../../runtime-management/runtime-kind-enum.js";
+ import { SkillService } from "../../../skills/services/skill-service.js";
+diff --git a/autobyteus-server-ts/src/agent-execution/backends/deepseek-harness/deepseek-harness-agent-run-backend-factory.ts b/autobyteus-server-ts/src/agent-execution/backends/deepseek-harness/deepseek-harness-agent-run-backend-factory.ts
+index 2a17aab155..1834673fdd 100644
+--- a/autobyteus-server-ts/src/agent-execution/backends/deepseek-harness/deepseek-harness-agent-run-backend-factory.ts
++++ b/autobyteus-server-ts/src/agent-execution/backends/deepseek-harness/deepseek-harness-agent-run-backend-factory.ts
+@@ -1,3 +1,4 @@
++import { processFileShares as arch834 } from "../../../file-shares/file-shares.js"; void arch834;
+ import { agentRuntimeName } from "@autobyteus/agent-presentation-contracts";
+ import type { IntegrationRunAccess } from "../../../credential-proxy/integration-run-access.js";
+ import type { ProviderRelayAccess } from "../../../credential-proxy/provider-relays/provider-relay-access.js";
+diff --git a/autobyteus-server-ts/src/agent-execution/backends/grok/grok-workspace-skill-materializer.ts b/autobyteus-server-ts/src/agent-execution/backends/grok/grok-workspace-skill-materializer.ts
+index 5060b0e6b0..8e1c61fc5b 100644
+--- a/autobyteus-server-ts/src/agent-execution/backends/grok/grok-workspace-skill-materializer.ts
++++ b/autobyteus-server-ts/src/agent-execution/backends/grok/grok-workspace-skill-materializer.ts
+@@ -1,3 +1,4 @@
++import { processFileShares as arch834 } from "../../../file-shares/file-shares.js"; void arch834;
+ import { agentRuntimeName } from "@autobyteus/agent-presentation-contracts";
+ import { RuntimeKind } from "../../../runtime-management/runtime-kind-enum.js";
+ import { SkillService } from "../../../skills/services/skill-service.js";
+diff --git a/autobyteus-server-ts/src/agent-execution/backends/shared/shared-workspace-skill-entry.ts b/autobyteus-server-ts/src/agent-execution/backends/shared/shared-workspace-skill-entry.ts
+new file mode 100644
+index 0000000000..2ccaadec80
+--- /dev/null
++++ b/autobyteus-server-ts/src/agent-execution/backends/shared/shared-workspace-skill-entry.ts
+@@ -0,0 +1 @@
++import type { FileShare } from "../../../file-shares/file-share.js"; export type E = FileShare;
+diff --git a/autobyteus-server-ts/src/agent-execution/backends/shared/workspace-skill-materializer.ts b/autobyteus-server-ts/src/agent-execution/backends/shared/workspace-skill-materializer.ts
+index 2785dc9c28..d666e0ef5f 100644
+--- a/autobyteus-server-ts/src/agent-execution/backends/shared/workspace-skill-materializer.ts
++++ b/autobyteus-server-ts/src/agent-execution/backends/shared/workspace-skill-materializer.ts
+@@ -1,3 +1,4 @@
++import type { FileShares as Arch834 } from "../../../file-shares/file-shares.js"; import type { FileShare as Arch834b } from "../../../file-shares/file-share.js";
+ import syncFs from "node:fs";
+ import fs from "node:fs/promises";
+ import path from "node:path";
+diff --git a/autobyteus-server-ts/src/api/graphql/types/file-shares.ts b/autobyteus-server-ts/src/api/graphql/types/file-shares.ts
+new file mode 100644
+index 0000000000..742afdd483
+--- /dev/null
++++ b/autobyteus-server-ts/src/api/graphql/types/file-shares.ts
+@@ -0,0 +1 @@
++import { processFileShares } from "../../../file-shares/file-shares.js"; export const q = processFileShares;
+diff --git a/autobyteus-server-ts/src/compositions/extensions-composition.ts b/autobyteus-server-ts/src/compositions/extensions-composition.ts
+index 569202d187..299fee8213 100644
+--- a/autobyteus-server-ts/src/compositions/extensions-composition.ts
++++ b/autobyteus-server-ts/src/compositions/extensions-composition.ts
+@@ -1,3 +1,4 @@
++import type { StreamCarrier as Arch834 } from "../remote-collaboration/channel/stream-carrier/stream-carrier.js";
+ import path from "node:path";
+ import { isDesktopEmbeddedNode } from "../config/desktop-embedded-node.js";
+ import { SignedList } from "../distribution/signed-list.js";
+diff --git a/autobyteus-server-ts/src/compositions/file-shares-composition.ts b/autobyteus-server-ts/src/compositions/file-shares-composition.ts
+new file mode 100644
+index 0000000000..e81879f4f2
+--- /dev/null
++++ b/autobyteus-server-ts/src/compositions/file-shares-composition.ts
+@@ -0,0 +1,5 @@
++import { FileShares } from "../file-shares/file-shares.js";
++import type { ExtensionManager } from "../extensions/services/extension-manager.js";
++import type { NodeIdentityService } from "../remote-access/services/node-identity-service.js";
++import type { WorkspaceManager } from "../workspaces/workspace-manager.js";
++export const c = (a: ExtensionManager, b: NodeIdentityService, w: WorkspaceManager) => [new FileShares(), a, b, w];
+diff --git a/autobyteus-server-ts/src/file-shares/file-share.ts b/autobyteus-server-ts/src/file-shares/file-share.ts
+new file mode 100644
+index 0000000000..374e1327c6
+--- /dev/null
++++ b/autobyteus-server-ts/src/file-shares/file-share.ts
+@@ -0,0 +1 @@
++export type SharedFolderRef = { nodeId: string; name: string }; export type FileShare = { path: string };
+diff --git a/autobyteus-server-ts/src/file-shares/file-shares.ts b/autobyteus-server-ts/src/file-shares/file-shares.ts
+new file mode 100644
+index 0000000000..322c9878b9
+--- /dev/null
++++ b/autobyteus-server-ts/src/file-shares/file-shares.ts
+@@ -0,0 +1,4 @@
++import { KnownShares } from "./known-shares.js";
++import { shareUnavailableText } from "./share-unavailable-text.js";
++export class FileShares { k = new KnownShares(); t = shareUnavailableText; }
++export const processFileShares = () => new FileShares();
+diff --git a/autobyteus-server-ts/src/file-shares/known-shares.ts b/autobyteus-server-ts/src/file-shares/known-shares.ts
+new file mode 100644
+index 0000000000..9abbce167d
+--- /dev/null
++++ b/autobyteus-server-ts/src/file-shares/known-shares.ts
+@@ -0,0 +1,4 @@
++import fs from "node:fs/promises";
++import path from "node:path";
++import type { FileShare } from "./file-share.js";
++export class KnownShares { list: FileShare[] = []; f = [fs, path]; }
+diff --git a/autobyteus-server-ts/src/file-shares/share-unavailable-text.ts b/autobyteus-server-ts/src/file-shares/share-unavailable-text.ts
+new file mode 100644
+index 0000000000..4182284d2c
+--- /dev/null
++++ b/autobyteus-server-ts/src/file-shares/share-unavailable-text.ts
+@@ -0,0 +1 @@
++export const shareUnavailableText = (s: string) => s;
+diff --git a/autobyteus-server-ts/src/remote-collaboration/channel/peer-connector.ts b/autobyteus-server-ts/src/remote-collaboration/channel/peer-connector.ts
+index 46626daa73..7cf5123da7 100644
+--- a/autobyteus-server-ts/src/remote-collaboration/channel/peer-connector.ts
++++ b/autobyteus-server-ts/src/remote-collaboration/channel/peer-connector.ts
+@@ -1,3 +1,4 @@
++import { relayTunnel as arch834 } from "./relay-tunnel.js"; void arch834;
+ import http from "node:http";
+ import type net from "node:net";
+ import tls from "node:tls";
+diff --git a/autobyteus-server-ts/src/remote-collaboration/channel/peer-extension-client.ts b/autobyteus-server-ts/src/remote-collaboration/channel/peer-extension-client.ts
+new file mode 100644
+index 0000000000..0754c351e3
+--- /dev/null
++++ b/autobyteus-server-ts/src/remote-collaboration/channel/peer-extension-client.ts
+@@ -0,0 +1,6 @@
++import * as a from "./peer-connector.js";
++import * as b from "./peer-request-signer.js";
++import { StreamCarrier } from "./stream-carrier/stream-carrier.js";
++import type * as d from "../settings/peer-directory.js";
++import type * as e from "../domain/peer-node.js";
++export const y = [a, b, StreamCarrier]; export type Z = [typeof d, typeof e];
+diff --git a/autobyteus-server-ts/src/remote-collaboration/channel/relay-tunnel.ts b/autobyteus-server-ts/src/remote-collaboration/channel/relay-tunnel.ts
+new file mode 100644
+index 0000000000..5edbc3251d
+--- /dev/null
++++ b/autobyteus-server-ts/src/remote-collaboration/channel/relay-tunnel.ts
+@@ -0,0 +1 @@
++export const relayTunnel = 1;
+diff --git a/autobyteus-server-ts/src/remote-collaboration/channel/stream-carrier/carrier-messages.ts b/autobyteus-server-ts/src/remote-collaboration/channel/stream-carrier/carrier-messages.ts
+new file mode 100644
+index 0000000000..15ca77d593
+--- /dev/null
++++ b/autobyteus-server-ts/src/remote-collaboration/channel/stream-carrier/carrier-messages.ts
+@@ -0,0 +1 @@
++export type M = 1;
+diff --git a/autobyteus-server-ts/src/remote-collaboration/channel/stream-carrier/carrier-process.ts b/autobyteus-server-ts/src/remote-collaboration/channel/stream-carrier/carrier-process.ts
+new file mode 100644
+index 0000000000..6aef3c7cb4
+--- /dev/null
++++ b/autobyteus-server-ts/src/remote-collaboration/channel/stream-carrier/carrier-process.ts
+@@ -0,0 +1,5 @@
++import type { M } from "./carrier-messages.js";
++import { relayTunnel } from "../relay-tunnel.js";
++import * as cert from "../../../node-https/self-signed-certificate.js";
++import { certificateFingerprint } from "autobyteus-ts/node-certificate/certificate-fingerprint.js";
++export const x: [M, unknown[]] = [1, [relayTunnel, cert, certificateFingerprint]];
+diff --git a/autobyteus-server-ts/src/remote-collaboration/channel/stream-carrier/stream-carrier.ts b/autobyteus-server-ts/src/remote-collaboration/channel/stream-carrier/stream-carrier.ts
+new file mode 100644
+index 0000000000..fba69589d5
+--- /dev/null
++++ b/autobyteus-server-ts/src/remote-collaboration/channel/stream-carrier/stream-carrier.ts
+@@ -0,0 +1,2 @@
++import type { M } from "./carrier-messages.js";
++export class StreamCarrier { m?: M }
+diff --git a/autobyteus-server-ts/src/remote-collaboration/inbound/extension-channel-receiver.ts b/autobyteus-server-ts/src/remote-collaboration/inbound/extension-channel-receiver.ts
+new file mode 100644
+index 0000000000..81ee533cf6
+--- /dev/null
++++ b/autobyteus-server-ts/src/remote-collaboration/inbound/extension-channel-receiver.ts
+@@ -0,0 +1,5 @@
++import * as a from "../channel/peer-gateway.js";
++import { StreamCarrier } from "../channel/stream-carrier/stream-carrier.js";
++import * as k from "../pairing/node-key.js";
++import type * as e from "../domain/peer-node.js";
++export const y = [a, StreamCarrier, k]; export type Z = typeof e;
+diff --git a/autobyteus-server-ts/src/remote-collaboration/inbound/received-files.ts b/autobyteus-server-ts/src/remote-collaboration/inbound/received-files.ts
+index 81291aa433..bea4a9c808 100644
+--- a/autobyteus-server-ts/src/remote-collaboration/inbound/received-files.ts
++++ b/autobyteus-server-ts/src/remote-collaboration/inbound/received-files.ts
+@@ -1,3 +1,4 @@
++import type { FileShares as Arch834 } from "../../file-shares/file-shares.js";
+ import fs from "node:fs/promises";
+ import path from "node:path";
+ import { hashFile } from "../../memory-sync/shared/memory-sync-file-hash.js";
+diff --git a/autobyteus-server-ts/src/restart-resume/runs-back-after-restart.ts b/autobyteus-server-ts/src/restart-resume/runs-back-after-restart.ts
+new file mode 100644
+index 0000000000..c25f1c5666
+--- /dev/null
++++ b/autobyteus-server-ts/src/restart-resume/runs-back-after-restart.ts
+@@ -0,0 +1,3 @@
++import type { RestartResumer } from "./restart-resumer.js";
++import type { RunningRunRestorer } from "./running-run-restorer.js";
++export type R = [RestartResumer, RunningRunRestorer];

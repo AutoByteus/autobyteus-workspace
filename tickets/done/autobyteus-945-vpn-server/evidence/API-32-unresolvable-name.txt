@@ -1,0 +1,20 @@
+API-32 - probe: the server is given a name a connected computer cannot resolve, then the address is corrected
+Observation for a requirement question (no criterion says what should happen): not a pass or fail.
+Seen during API-22: the Mac cannot resolve my lab's name, which to it is the same as a mistyped or not yet created
+name. "Keeps the name up to date" unticked would let such a name through unchecked (from the code, not run: with it
+ticked, the provider's answer refuses an unknown name at Save).
+
+  21:16:27  server address saved as the name; the connected Mac takes it at once
+  from then every 3 s on the Mac: "the server of the VPN does not answer: lookup vpn.lab.test: no such host"
+  21:27:47  Mac's VPN page: "39c1f5148aa5 does not answer." (card "Not ready"); the server's window: "Failed to
+            fetch". The old address 192.168.64.35:51830 works all along.
+  21:28:28  the owner corrects the server's address back to 192.168.64.35
+  21:29:58  90 s later: server lists the Mac "away"; the Mac still holds "vpn.lab.test" and keeps failing to
+            resolve it. Node B, which could resolve the name, took the correction and is connected.
+So one wrong name cuts every connected computer off, correcting it does not bring them back, and each needs a new
+code. Where it comes from (read, not changed): internal/vpn/member/member.go take() replaces the saved address with
+the one it is told; candidates() then has only that and the local address.
+  21:53:00  the Mac's app, stopped after 21:29:58, is started again. Its VPN page still says "39c1f5148aa5 does not
+            answer." Its saved server entry is still address "vpn.lab.test", port 51830, no local address
+            (read from the extension's data/state/network.json, keys not read). The lab server is up (state "server",
+            address 192.168.64.35, port 51830, another computer connected) and lists the Mac's device "old".

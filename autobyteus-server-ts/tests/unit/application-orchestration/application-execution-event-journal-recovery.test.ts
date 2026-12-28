@@ -334,6 +334,7 @@ describe("application execution-event journal recovery", () => {
     const reentryService = new ApplicationReentryService({
       availabilityService: availabilityService as never,
       recoveryService: { resumeApplication: vi.fn(async () => undefined) },
+      continuationService: { takeUpOpenConversationsAgain: vi.fn(async () => undefined) },
       eventDispatchService,
       engineLauncher: { stop: vi.fn(async () => undefined) },
       applicationAgentToolCallLifecycle: {
@@ -367,6 +368,7 @@ describe("application execution-event journal recovery", () => {
         commitPreparedDelta: vi.fn(),
       } as never,
       reentryService,
+      runControl: { stopBeforeReplacement: vi.fn(async () => undefined) },
       catalogReconciliation: catalogReconciliation as never,
       definitionReadiness: {
         prepare: vi.fn(async () => undefined),

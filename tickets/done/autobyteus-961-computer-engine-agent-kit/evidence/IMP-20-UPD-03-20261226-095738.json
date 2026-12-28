@@ -1,0 +1,21 @@
+{
+  "ticked": {
+    "create_computer": "COMPUTER_SHARED_FOLDER_NOT_LISTED: No shared folder is named 'zz-none'. Ask the user to add it in Settings → Extensions → Computer Engine → Shared folders.",
+    "run_in_computer": "COMPUTER_NOT_FOUND: There is no computer zz-none on this node (your list of computers shows the ones you may use; a temporary computer unuse",
+    "stop_computer": "COMPUTER_NOT_FOUND: There is no computer zz-none on this node (your list of computers shows the ones you may use; a temporary computer unuse",
+    "destroy_computer": "COMPUTER_NOT_FOUND: There is no computer cmp_0000000000 on this node (your list of computers shows the ones you may use; a temporary compute",
+    "list_computers": "ok"
+  },
+  "readByName": {
+    "ok": true,
+    "code": null,
+    "stdout": "kept-file\n"
+  },
+  "unticked": {
+    "create_computer": "MCP_CALL_ERROR: Unknown MCP tool",
+    "run_in_computer": "MCP_CALL_ERROR: Unknown MCP tool",
+    "stop_computer": "MCP_CALL_ERROR: Unknown MCP tool",
+    "destroy_computer": "MCP_CALL_ERROR: Unknown MCP tool",
+    "list_computers": "MCP_CALL_ERROR: Unknown MCP tool"
+  }
+}

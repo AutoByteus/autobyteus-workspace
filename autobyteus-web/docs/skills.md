@@ -306,7 +306,12 @@ When an agent is created, the selected `skillNames` are sent to the backend
 `skillScope: ALL_INSTALLED` instead; the picker is then disabled and the backend
 binds every enabled installed skill from its own discovered root at run start.
 In Chat, `/` offers the skills the current agent can use (enabled installed
-skills for `ALL_INSTALLED`, configured names otherwise).
+skills for `ALL_INSTALLED`, configured names otherwise, and the skills of its
+ticked extensions).
+
+A skill that an extension brings is not in the Skills catalog and cannot be
+picked here: an agent gets it with its extension
+([Agent Management](./agent_management.md#extensions)).
 
 The backend treats `skillNames` as logical names at runtime. For package-authored
 agents, runtime resolution is context-first: those names may resolve to

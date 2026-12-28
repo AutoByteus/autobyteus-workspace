@@ -1,0 +1,14 @@
+IMP-05  Android: unit tests and builds
+Commit: 43070e0317 (the Android change is a3178704d1). Date: 2026-12-26.
+Environment: macOS 26.7.5, under env -i with ANDROID_HOME.
+
+Command: ./gradlew :app:testDebugUnitTest :app:assembleDebug :app:assembleDebugAndroidTest --rerun-tasks \
+  --console=plain -q   (in autobyteus-android)  -> exit 0
+  Unit results (26 files): 172 tests, 0 failures, 0 errors, 0 skipped.
+
+Baseline: before this ticket's change, 154 tests ran and 1 failed: MainActivityManifestTest did not list
+RECORD_AUDIO (added by autobyteus-848). Fixed in its own commit, 1b5268f539.
+
+Instrumented (2026-12-25 23:39, the sources of a3178704d1, emulator API 35 started -read-only):
+  ANDROID_SERIAL=emulator-5554 ./gradlew :app:connectedDebugAndroidTest  -> exit 0
+  25 tests, 0 failures, 7 skipped.

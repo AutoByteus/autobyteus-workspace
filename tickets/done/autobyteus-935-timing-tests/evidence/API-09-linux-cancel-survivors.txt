@@ -1,0 +1,23 @@
+# check: API-09 and API-10 (Linux)
+# command: python3 -I probes/api-cancel-survivors.py <copy>; ROUNDS=120 node --test tests/zz-probe.mjs, base server part then change
+# commit: server part ae4dba9 (base) and 7665027a22 (change); harness from 7665027a22
+# environment: Lima VM on this Mac: Ubuntu 24.04.5 arm64, 4 CPU, 8 GiB; Node v22.24.0; the Linux test series ran beside it
+# date: 2026-12-26 11:12, recorded by api_e2e_engineer
+
+warning: remote HEAD refers to nonexistent ref, unable to checkout
+== base server part, load 2.01 2.15 1.09
+RESULT API-09 linux rounds=120 rounds_with_a_program_left=0 programs_left=0 slowest_stop_ms=137
+RESULT API-10 linux first_kill_missed=true programs_left=1 stop_ms=522 calls=["limactl list --json","limactl stop c"]
+# tests 2
+# pass 2
+# fail 0
+exit 0
+warning: remote HEAD refers to nonexistent ref, unable to checkout
+== head server part, load 4.93 2.82 1.35
+RESULT API-09 linux rounds=120 rounds_with_a_program_left=0 programs_left=0 slowest_stop_ms=214
+RESULT API-10 linux first_kill_missed=true programs_left=0 stop_ms=415 calls=["limactl list --json","limactl stop c"]
+# tests 2
+# pass 2
+# fail 0
+exit 0
+programs of the probe alive after both: 0

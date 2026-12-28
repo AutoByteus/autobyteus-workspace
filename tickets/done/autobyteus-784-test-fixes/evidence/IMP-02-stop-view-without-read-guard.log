@@ -1,0 +1,15 @@
+Check: IMP-02
+Command: the same command as IMP-02-stop-view-fixed.log, once
+Commit: 71f34f438a with the line 'if (run.isTerminating()) return null;' removed (restored after)
+Environment: macOS 26 (Darwin 25.6.0, arm64), Node v22.21.1
+Date: 2026-12-26 19:53
+
+== bsv-without-read-guard-193515.log
+     × BSV the copy's own view after Task DONE is told no less than a user-started run's after its Stop 21021ms
+AssertionError: the copy's own view against the user-started run's: {"userStarted":{"runningFrameSeen":true,"backgroundAfterStop":[{"status":"stopped","taskId":"0a3cf869-8cd4-4444-bdf6-b9b646601f64/task-11"}],"typesAfterStop":["AGENT_STATUS","BACKGROUND_TASK_U
+- Expected
++ Received
+-   "endedOnStream": true,
++   "endedOnStream": false,
+ Test Files  1 failed (1)
+      Tests  1 failed (1)

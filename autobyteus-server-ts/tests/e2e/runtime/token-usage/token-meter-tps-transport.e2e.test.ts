@@ -19,12 +19,15 @@ import type { FastifyInstance } from 'fastify';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { rootPrismaClient } from 'repository_prisma';
 import { appConfigProvider } from '../../../../src/config/app-config-provider.js';
+import { reserveLoopbackPort } from '../../../../../test-support/live-e2e/test-runtime-bootstrap.mjs';
+import { testLaunchCredential } from '../../../setup/test-launch-credential.js';
 import { startStudioE2eRuntimeServer } from '../../helpers/studio-runtime-test-server.js';
 const suite = process.env.RUN_TOKEN_TPS_E2E === '1' ? describe : describe.skip;
 suite('per-call TPS across real server and browser', () => {
   let dataDir = '', runId = '', definitionId = '';
   let app: FastifyInstance | undefined;
   let url: URL;
+  let frontendPort = 0;
   const outputDir = process.env.TEST_TPS_OUTPUT_DIR || path.resolve('tests/.tmp/tps-' + Date.now());
 
   const graphql = async (query: string, variables: Record<string, unknown> = {}) => {
@@ -40,7 +43,10 @@ suite('per-call TPS across real server and browser', () => {
     dataDir = await fs.mkdtemp(path.join(os.tmpdir(), 'token-tps-transport-'));
     await fs.mkdir(path.join(dataDir, 'workspace'));
     await fs.writeFile(path.join(dataDir, 'workspace', 'tool.txt'), 'TPS_OWNED_TOOL_CONTENT');
-    await fs.writeFile(path.join(dataDir, '.env'), 'AUTOBYTEUS_SERVER_HOST=http://localhost:8000\nAPP_ENV=test\n');
+    // The page's origin must be known when the server starts, so the probe is given its port.
+    frontendPort = await reserveLoopbackPort();
+    await fs.writeFile(path.join(dataDir, '.env'), 'AUTOBYTEUS_SERVER_HOST=http://localhost:8000\nAPP_ENV=test\n'
+      + `AUTOBYTEUS_ALLOWED_ORIGINS=http://127.0.0.1:${frontendPort}\n`);
     appConfigProvider.config.setCustomAppDataDir(dataDir);
     const started = await startStudioE2eRuntimeServer();
     app = started.fastify; url = started.mainUrl;
@@ -70,8 +76,9 @@ suite('per-call TPS across real server and browser', () => {
     const root = path.resolve('..');
     const { code, output } = await new Promise<{ code: number | null; output: string }>((resolve, reject) => {
       const child = spawn(process.execPath, [path.join(root, 'autobyteus-web/tests/e2e/token-usage/token-meter-tps-probe.mjs'),
-        '--output-dir', outputDir, '--backend-url', url.origin, '--run-id', runId,
-        '--file', path.join(dataDir, 'workspace', 'tool.txt')], { cwd: root, env: process.env });
+        '--output-dir', outputDir, '--backend-url', url.origin, '--frontend-port', String(frontendPort), '--run-id', runId,
+        '--file', path.join(dataDir, 'workspace', 'tool.txt')],
+        { cwd: root, env: { ...process.env, AUTOBYTEUS_DEVELOPMENT_OWNER_CREDENTIAL: testLaunchCredential() } });
       let output = '';
       child.stdout.on('data', data => { output += String(data); });
       child.stderr.on('data', data => { output += String(data); });
@@ -83,8 +90,8 @@ suite('per-call TPS across real server and browser', () => {
     expect(receipt.status).toBe('pass');
     expect(receipt.errors).toEqual([]);
     expect(receipt.cleanup).toMatchObject({ browserClosed: true, nuxtStopped: true, routeRemoved: true });
-    const summary = (await graphql('query($runId: String!) { getAgentRunTokenUsageSummary(runId: $runId) { runId outputTokens usageReportCount latestRuntimeKind latestModelIdentifier } }', { runId })).getAgentRunTokenUsageSummary;
-    expect(summary).toMatchObject({ runId, outputTokens: 1211, usageReportCount: 3,
+    const summary = (await graphql('query($runId: String!) { getAgentRunTokenUsageSummary(runId: $runId) { runId outputTokens modelCallCount latestRuntimeKind latestModelIdentifier } }', { runId })).getAgentRunTokenUsageSummary;
+    expect(summary).toMatchObject({ runId, outputTokens: 1211, modelCallCount: 3,
       latestRuntimeKind: 'antigravity_cli', latestModelIdentifier: 'gemini-3.8-flash-low' });
     await fs.writeFile(path.join(outputDir, 'persisted-summary.json'), JSON.stringify(summary, null, 2));
   }, 180000);

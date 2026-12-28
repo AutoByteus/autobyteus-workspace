@@ -1,0 +1,28 @@
+19:[2026-12-23T07:38:46.641Z] [INFO] [electron] Server process spawned with PID: 50503
+131:[2026-12-23T07:40:46.442Z] [ERROR] [electron.server.base-server-manager] Failed to start server: Error: Server startup stopped
+137:[2026-12-23T07:40:46.442Z] [ERROR] [electron] ServerStatusManager: Server initialization failed: Error: Server startup stopped
+PASS start: the application backend becomes ready | status 200
+PASS the worker runs on the packaged app's Electron Node, with the message pipe on fd 3 | pid 50306, node v24.19.0, electron 42.11.16, fd3 socket
+PASS the query answer arrives
+PASS the notification arrives on the page's socket
+PASS the WebSocket frame comes back from the backend
+PASS the backend's call into AutoByteus reaches the model
+PASS an error in the backend is reported to the caller | status 500
+PASS a 3600000-byte multi-byte answer arrives identical | 224 ms
+PASS an answer right after output without a line break arrives identical | 69 ms
+PASS the printed lines (own and child process) are in worker.stdout.log
+PASS the output without a line break is in worker.stdout.log
+PASS the error's stack is in worker.stderr.log
+PASS worker.stdout.log holds no JSON-RPC message
+PASS while running: no log holds a mark of an answer, notification, frame, call or large answer | answer, notice, call, frame, unterminatedAnswer, large
+PASS while running: server.log and the app log are among the searched files
+PASS while running: control, the same search finds the printed line
+PASS reload: onStop finished every step and the worker exited 0 | "step 1\nstep 2\nstep 3\nstep 4\nstep 5\nexit 0\n"
+PASS reload: what onStop printed is in the logs
+PASS reload: a new worker answers | pid 50306 -> 50432
+PASS quit: the app exits by itself | 602 ms
+PASS quit: the application worker is gone
+PASS quit: onStop finished every step and the worker exited 0 | "step 1\nstep 2\nstep 3\nstep 4\nstep 5\nexit 0\n"
+PASS quit: what onStop printed is in the logs
+FAIL the run reached its end | Error: iso start: {
+SUMMARY X-2: 23 passed, 1 failed

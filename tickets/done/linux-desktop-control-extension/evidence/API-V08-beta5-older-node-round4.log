@@ -1,0 +1,23 @@
+API-V08, round 4: the released AutoByteus 1.5.21-beta.5 and the version-6 package (2026-12-25 00:16)
+Environment: the QEMU/KVM Ubuntu 26.04 virtual desktop, reset to a never-used AutoByteus. The app: the published Linux x64 AppImage, downloaded in the machine, installed by its own first start.
+Catalog: a throwaway-signed test catalog read through the release's own developer override; the two new packages packed from a fresh clone of extensions 72e6baf, the four published ones byte for byte.
+Look for: beta.5, and the Desktop Control card 'Not available / Needs a newer AutoByteus' with no Install button.
+
+downloaded and installed file sha256 (equals the published release record):
+89db8beb833d179ef562fc727a6d283eb9c20b5a9f138f7ef5f84b967f202cd1  /opt/autobyteus-desktop/1000/app/AutoByteus.AppImage
+{"format":1,"product":"autobyteus-personal-desktop","artifact":"AppImage","os":"linux","arch":"x64","version":"1.5.21-beta.5","channel":"beta","size":364180673,"sha256":"89db8beb833d179ef562fc727a6d283eb9c20b5a9f138f7ef5f84b967f202cd1","minWriter":1}
+
+catalog served (id version contract):
+  voice-input 2.0.2 contract 1 99ef9940a441
+  private-network-tailscale 1.1.0 contract 1 2a28b43a867b
+  private-network-own-vpn 1.0.0 contract 2 c1b7414359f3
+  computer-engine 1.0.0 contract 4 8e2708aa2701
+  shared-file-system 1.0.0 contract 5 22ccff7af30b
+  desktop-control 1.0.0 contract 6 3e6a5b3f3851
+installed extension folders on this node afterwards:
+  none
+
+Observed: Voice Input, Computer Engine, Shared File System, Tailscale and Your VPN show 'Not installed' with Install.
+Desktop Control 1.0.0 shows 'Not available' and 'Needs a newer AutoByteus. Update AutoByteus to install Desktop Control 1.0.0.' with no button.
+Pictures: API-V08-beta5-desktop-control-card-round4.png, API-V08-beta5-version-round4.png
+My own setup slips before this, neither a product finding: the first install failed on the service account my earlier test build had left ('service account already exists'); the first look at the page said the signature did not match because the machine's user manager still had the old test key.

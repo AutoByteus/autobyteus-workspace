@@ -3,7 +3,10 @@ import type { StoredModelOfferCheck } from "../../../../src/llm-management/servi
 import type { StoredModelStartChecks } from "../../../../src/llm-management/services/run-model-selection-refusal.js";
 import { testActivationManager, testBackendFactory } from "../../../fixtures/agent-run-preparation-fixtures.js";
 import { AgentInputUserMessage } from "autobyteus-ts/agent/message/agent-input-user-message.js";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { AgentRunContext } from "../../../../src/agent-execution/domain/agent-run-context.js";
 import { AgentRunManager } from "../../../../src/agent-execution/services/agent-run-manager.js";
 import { AgentRunResourceManager } from "../../../../src/agent-execution/services/agent-run-resource-manager.js";
@@ -31,12 +34,16 @@ const RUN_ID = "standalone-run-1";
 const HOST_CONTEXT = { identity: { agentRunId: RUN_ID }, teamScoped: false } as never;
 const HOST = { memberExecutionContext: HOST_CONTEXT };
 const CLAUDE_SESSION_ID = "22222222-2222-4222-8222-222222222222";
+/** A run that was spoken with: only such a run has a session to restore (autobyteus-98). */
+const MEMORY_DIR = fs.mkdtempSync(path.join(os.tmpdir(), "standalone-lifecycle-memory-"));
+fs.writeFileSync(path.join(MEMORY_DIR, "raw_traces_active.jsonl"), `${JSON.stringify({ id: "rt_1", ts: 1, trace_type: "user", content: "hello" })}\n`);
+afterAll(() => fs.rmSync(MEMORY_DIR, { recursive: true, force: true }));
 
 const metadata = (overrides: Partial<AgentRunMetadata> = {}): AgentRunMetadata => ({
   runId: RUN_ID,
   agentDefinitionId: "agent-1",
   workspaceRootPath: "/tmp/standalone-workspace",
-  memoryDir: "/tmp/standalone-memory",
+  memoryDir: MEMORY_DIR,
   llmModelIdentifier: "haiku",
   llmConfig: null,
   autoExecuteTools: false,
@@ -1023,15 +1030,36 @@ describe("StandaloneAgentRunLifecycleService agent runtime switch (autobyteus-31
     expect(current.agentRunManager.newPreparation).toHaveBeenCalledOnce();
     expect(current.agentRunManager.restorePreparation).not.toHaveBeenCalled();
     expect(current.agentRunManager.platformPreparation).not.toHaveBeenCalled();
-    expect(memory.begin).toHaveBeenCalledWith("/tmp/standalone-memory", expect.objectContaining({
+    expect(memory.begin).toHaveBeenCalledWith(MEMORY_DIR, expect.objectContaining({
       markerText: "Agent runtime changed from Claude Agent SDK (haiku) to Codex App Server (gpt-5).",
       from: { runtimeKind: "claude_agent_sdk", llmModelIdentifier: "haiku" }, to: { runtimeKind: "codex_app_server", llmModelIdentifier: "gpt-5" } }));
-    expect(memory.record).toHaveBeenCalledWith("/tmp/standalone-memory", expect.objectContaining({ watermarkTraceId: WATERMARK }));
+    expect(memory.record).toHaveBeenCalledWith(MEMORY_DIR, expect.objectContaining({ watermarkTraceId: WATERMARK }));
     expect(memory.discard).not.toHaveBeenCalled();
     expect(recordRunStarted).toHaveBeenCalledWith(expect.objectContaining({
       runtimeKind: RuntimeKind.CODEX_APP_SERVER, platformAgentRunId: THREAD_ID, startedAt: "2026-10-29T09:00:00.000Z", clearPendingRuntimeSwitch: true }));
     expect(Object.hasOwn(result.metadata, "pendingRuntimeSwitch")).toBe(false);
     expect(result.metadata).toMatchObject({ runtimeKind: RuntimeKind.CODEX_APP_SERVER, platformAgentRunId: THREAD_ID, startedAt: "2026-10-29T09:00:00.000Z" });
+  });
+
+  it("a pending switch of a run nobody has spoken in is a plain start: no marker, and its commit clears the switch (autobyteus-98)", async () => {
+    const order: string[] = [];
+    const { memory, switching } = ports(order);
+    const unspoken = fs.mkdtempSync(path.join(os.tmpdir(), "standalone-lifecycle-unspoken-"));
+    const fresh = codexCandidate(order);
+    const recordRunStarted = vi.fn(async (input: StartedInput) => { order.push("commit"); return startedMetadata(input); });
+    const current = harness({ metadataStates: [{ kind: "present", metadata: switchedMetadata({ memoryDir: unspoken }) }], recordRunStarted, switching });
+    current.agentRunManager.newPreparation.mockImplementation(async () => { order.push("prepare"); return fresh; });
+
+    const result = await current.service.activateRunAgent(RUN_ID, HOST);
+    fs.rmSync(unspoken, { recursive: true, force: true });
+
+    expect(order).toEqual(["prepare", "commit", "publish"]);
+    expect(memory.begin).not.toHaveBeenCalled();
+    expect(current.agentRunManager.platformPreparation).not.toHaveBeenCalled();
+    expect(recordRunStarted).toHaveBeenCalledWith(expect.objectContaining({
+      runtimeKind: RuntimeKind.CODEX_APP_SERVER, llmModelIdentifier: "gpt-5", platformAgentRunId: THREAD_ID,
+      startedAt: "2026-10-29T09:00:00.000Z", clearPendingRuntimeSwitch: true }));
+    expect(Object.hasOwn(result.metadata, "pendingRuntimeSwitch")).toBe(false);
   });
 
   it("the explicit pending field decides, not the missing session ID: a started run with no pending switch and no session is not a switch", async () => {
@@ -1053,7 +1081,7 @@ describe("StandaloneAgentRunLifecycleService agent runtime switch (autobyteus-31
     current.agentRunManager.newPreparation.mockRejectedValueOnce(new Error("grok failed after its instruction was written"));
     await expect(current.service.activateRunAgent(RUN_ID, HOST)).rejects.toThrow("instruction was written");
     expect(order).toEqual(["begin", "discard"]);
-    expect(memory.discard).toHaveBeenCalledWith("/tmp/standalone-memory", expect.objectContaining({ watermarkTraceId: WATERMARK }));
+    expect(memory.discard).toHaveBeenCalledWith(MEMORY_DIR, expect.objectContaining({ watermarkTraceId: WATERMARK }));
     expect(memory.record).not.toHaveBeenCalled();
     expect(current.historyCatalogService.recordRunStarted).not.toHaveBeenCalled();
   });
@@ -1186,7 +1214,7 @@ describe("a run on an outdated account (autobyteus-498)", () => {
     });
     const terminateAgentRun = vi.fn(async () => { live = null; return true; });
     const recordRunTerminated = vi.fn();
-    Object.assign(current.agentRunManager, { getActiveRun: () => live, stopForAccountChange, terminateAgentRun });
+    Object.assign(current.agentRunManager, { getActiveRun: () => live, interruptAndRelease: stopForAccountChange, terminateAgentRun });
     Object.assign(current.historyCatalogService, { recordRunTerminated });
     return { ...current, owner: runServiceFor(current), prepare, stopForAccountChange, terminateAgentRun, recordRunTerminated, helper, live: () => live };
   };

@@ -4,12 +4,16 @@ import type {
   ApplicationAgentToolRoute,
 } from "../domain/application-agent-tool-route.js";
 import {
+  DeclaredAgentToolPayloadError,
+  type DeclaredAgentToolPayloadValidator,
+} from "../../declared-agent-tools/declared-agent-tool-payload.js";
+import {
   ApplicationAgentToolError,
+  applicationAgentToolPayloadFailure,
   applicationAgentToolSafeFailure,
 } from "../domain/application-agent-tool-errors.js";
 import type { ApplicationAgentToolCatalog } from "./application-agent-tool-catalog.js";
 import type { ApplicationAgentToolCallLifecycle } from "./application-agent-tool-call-lifecycle.js";
-import type { ApplicationAgentToolPayloadValidator } from "./application-agent-tool-payload-validator.js";
 import type { ApplicationAgentToolWorkerInvoker } from "./application-agent-tool-worker-invoker.js";
 
 /** Whether the tool's application is active; throws when it is not (application orchestration supplies it). */
@@ -22,7 +26,7 @@ export class ApplicationAgentToolGateway {
     availability: ApplicationAgentToolAvailability;
     catalog: ApplicationAgentToolCatalog;
     ownership: ApplicationAgentToolProducerReader;
-    payloadValidator: ApplicationAgentToolPayloadValidator;
+    payloadValidator: DeclaredAgentToolPayloadValidator;
     lifecycle: ApplicationAgentToolCallLifecycle;
     workerInvoker: ApplicationAgentToolWorkerInvoker;
   }>) {}
@@ -65,6 +69,7 @@ export class ApplicationAgentToolGateway {
         return this.dependencies.payloadValidator.validateResult(result);
       } catch (error) {
         if (error instanceof ApplicationAgentToolError) throw error;
+        if (error instanceof DeclaredAgentToolPayloadError) throw applicationAgentToolPayloadFailure(error);
         throw applicationAgentToolSafeFailure(error);
       }
     });

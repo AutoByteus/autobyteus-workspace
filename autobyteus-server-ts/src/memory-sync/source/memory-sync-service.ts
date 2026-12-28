@@ -2,6 +2,7 @@ import { appConfigProvider } from "../../config/app-config-provider.js";
 import { toMemorySyncFileKey } from "../shared/memory-sync-path-policy.js";
 import type { MemorySyncFileFailure, MemorySyncSourceFileState } from "../shared/memory-sync-types.js";
 import { LocalMemoryExportScanner } from "./local-memory-export-scanner.js";
+import { memorySyncFolders } from "./memory-sync-folders.js";
 import { MemoryFileChangePlanner } from "./memory-file-change-planner.js";
 import { planMemorySyncBatches } from "./memory-sync-batch-planner.js";
 import {
@@ -37,7 +38,7 @@ export class MemorySyncService {
   constructor(
     private readonly configService: MemorySyncConfigService = getMemorySyncConfigService(),
     private readonly stateStore: LocalFileMemorySyncStateStore = getLocalFileMemorySyncStateStore(),
-    private readonly scanner = new LocalMemoryExportScanner(),
+    private readonly scanner = new LocalMemoryExportScanner(memorySyncFolders()),
     private readonly planner = new MemoryFileChangePlanner(),
     private readonly batchTransfer = new MemorySyncBatchTransfer(),
   ) {}

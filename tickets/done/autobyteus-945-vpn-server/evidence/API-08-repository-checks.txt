@@ -1,0 +1,15 @@
+API-08 - repository rules. Result: PASS. Clone of 9615d3c144. The two 'review' entries are the one new edge the code
+review already dispositioned (code-review-report.md, Dependency graph).
+# 2026-12-24 21:09 CET HEAD 9615d3c144 base 480382a1bb (merge-base of origin/personal and HEAD in the ticket worktree)
+## check:module-cycles --base 480382a1bb
+new reciprocal folder pairs: 0
+removed pairs (listed, never credited): 0
+review: cyclic groups new, enlarged, merged, or with a new internal edge (membership, not size) (2)
+    new edge inside the group: utils/phoneAccess -> utils  T/V/D 0/1/0  autobyteus-web/utils/phoneAccess/ownNetworkAddress.ts:2 -> autobyteus-web/utils/apolloClient.ts (V)
+    new edge inside the group: utils/phoneAccess -> utils  T/V/D 0/1/0  autobyteus-web/utils/phoneAccess/ownNetworkAddress.ts:2 -> autobyteus-web/utils/apolloClient.ts (V)
+result: no new reciprocal folder pair (exit 0)
+review: 2 finding(s) above need a recorded disposition; they do not change the exit status
+exit 0
+## check:test-catalog
+check:test-catalog: 3741 test files in 66 groups, 720 folder lines; OK
+exit 0

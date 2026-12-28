@@ -1,0 +1,18 @@
+API-38 (round 2) - the program's automated tests for AC-005 (20 restarts in a row) and AC-011 (a new port)
+Date: 2026-12-25. Commit: program 316b242 (my own clone). macOS arm64, go1.27.4. Loopback only; the public-address lookup
+is the test's stub.
+Command: go test ./internal/vpnprogram -run '^(TestDevicesComeBackAfterTheServerCrashes|TestANewPort)$' -count=1 -v
+
+The restart test kills the server process 20 times (as a power cut does) with a joined computer and an idle plain
+WireGuard device waiting; each round must be back within 15 s (AC-005 allows 30 s).
+
+=== RUN   TestDevicesComeBackAfterTheServerCrashes
+    crash_test.go:119: 20 crashes: a plain device was back after at most 1.115405s, a joined computer after at most 1.117849166s
+--- PASS: TestDevicesComeBackAfterTheServerCrashes (22.87s)
+=== RUN   TestANewPort
+    program_test.go:411: the connected computer was back after 511.838167ms
+--- PASS: TestANewPort (1.92s)
+PASS
+ok  	github.com/AutoByteus/autobyteus-tailscale/internal/vpnprogram	25.211s
+
+Result: PASS. CI runs the same tests without -short (run 51676854106 on 316b242, success).

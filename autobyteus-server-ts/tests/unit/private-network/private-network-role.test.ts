@@ -34,7 +34,7 @@ describe("PrivateNetworkRole", () => {
       relay: { port: 41000, credential: "relay-credential" },
     });
     await expect(f.role.status()).resolves.toEqual({ state: "joined", machine: { name: "home-mac", ip: "100.88.10.10", id: "nKx", account: "alex@example.com" },
-      message: "Connected as home-mac." });
+      message: "Connected as home-mac.", range: null, server: null, problem: null });
     await expect(f.role.machines()).resolves.toEqual([
       { name: "linux-box", ip: "100.88.80.80", id: "m2", account: "alex@example.com", sharedBy: null, online: true },
       { name: "bob-laptop", ip: "100.88.80.81", id: "m3", account: "bob@example.com", sharedBy: "bob@example.com", online: false },
@@ -57,12 +57,78 @@ describe("PrivateNetworkRole", () => {
     });
     await expect(joined.role.overview()).resolves.toEqual({ state: "joined", message: "Connected.",
       machine: { name: "home-mac", ip: "100.88.10.10", id: "nKx", account: "alex@example.com" },
-      machines: [{ name: "linux-box", ip: "100.88.80.80", id: "m2", account: "alex@example.com", sharedBy: null, online: true }] });
+      machines: [{ name: "linux-box", ip: "100.88.80.80", id: "m2", account: "alex@example.com", sharedBy: null, online: true }],
+      range: null, server: null });
     const expired = roleWith("private-network-tailscale", { status: { state: "expired", message: "Sign in again." }, machines: [] });
-    await expect(expired.role.overview()).resolves.toEqual({ state: "expired", message: "Sign in again.", machine: null, machines: [] });
+    await expect(expired.role.overview()).resolves.toEqual({ state: "expired", message: "Sign in again.", machine: null, machines: [],
+      range: null, server: null });
     expect(expired.callAction.mock.calls.map(([, action]) => action)).toEqual(["status"]);
     await expect(roleWith(null, {}).role.overview()).resolves.toMatchObject({ state: "notSetUp", machines: [] });
     await expect(roleWith("private-network-tailscale", { status: { state: "nonsense" } }).role.overview()).resolves.toMatchObject({ state: "unreachable", machines: [] });
+  });
+
+  describe("a network its owner makes (autobyteus-945, contract 6)", () => {
+    const VPN = "private-network-autobyteus";
+    const server = { name: "Home Mac", here: true, port: 51820, devices: ["Laptop"] };
+    const status = { state: "unreachable", message: "The VPN is not running.", machine: null, range: "10.94.0.0/24", server, problem: "portInUse" };
+
+    it("reads its range, server and problem, and passes range and server on in the overview", async () => {
+      const f = roleWith(VPN, { status, machines: [] });
+      await expect(f.role.status()).resolves.toEqual(status);
+      await expect(f.role.overview()).resolves.toEqual({ state: "unreachable", message: "The VPN is not running.", machine: null, machines: [],
+        range: "10.94.0.0/24", server });
+    });
+
+    it("refuses a range, server or problem in another form", async () => {
+      for (const bad of [{ range: 4 }, { server: { name: "x", here: "yes", port: 1 } }, { server: { ...server, devices: [1] } }, { problem: "broken" }]) {
+        await expect(roleWith(VPN, { status: { ...status, ...bad } }).role.status()).rejects.toMatchObject({ code: "PRIVATE_NETWORK_BAD_ANSWER" });
+      }
+    });
+
+    /** The provider as installed at `contractVersion`, answering `phones` with `phones`. */
+    const phonesRole = (contractVersion: number, phones: unknown) => {
+      const callAction = vi.fn(async (_id: string, action: string, _input: unknown) => (action === "phones" ? phones : {}));
+      return { callAction, role: new PrivateNetworkRole({ extensions: { enabledProvider: async () => VPN, callAction,
+        installedDescription: async () => ({ provides: "private-network", ownerRun: true, contractVersion }) } as never }) };
+    };
+
+    it("autobyteus-951: lists the phones with their state, and names one", async () => {
+      const phones = (["old", "connected", "away"] as const).map((state, index) => ({ device: `dev_${index}`, name: `Phone ${index}`, state }));
+      const f = phonesRole(9, phones);
+      await expect(f.role.statesPhones()).resolves.toBe(true);
+      await expect(f.role.phones()).resolves.toEqual(phones);
+      await expect(f.role.phoneDevices()).resolves.toEqual(["dev_0", "dev_1", "dev_2"]);
+      await f.role.namePhone("dev_1", "Sam's iPhone");
+      expect(f.callAction.mock.calls.map((call) => [call[1], call[2]])).toEqual([
+        ["phones", { json: null, bytes: null }], ["phones", { json: null, bytes: null }],
+        ["namePhone", { json: { device: "dev_1", name: "Sam's iPhone" }, bytes: null }],
+      ]);
+      // Version 9 must answer each phone's state.
+      for (const bad of [{}, [{ device: "dev_1", name: "Phone" }], [{ device: "dev_1", name: "Phone", state: "new" }],
+        [{ device: "dev_1", name: "Phone", onNetwork: true }]]) {
+        for (const call of [(role: PrivateNetworkRole) => role.phones(), (role: PrivateNetworkRole) => role.phoneDevices()]) {
+          await expect(call(phonesRole(9, bad).role)).rejects.toMatchObject({ code: "PRIVATE_NETWORK_BAD_ANSWER" });
+        }
+      }
+    });
+
+    it("autobyteus-951: finds the phone devices of an extension at contract 6 to 8, which answers no state", async () => {
+      for (const version of [6, 7, 8]) {
+        const f = phonesRole(version, [{ device: "dev_1", name: "Phone", onNetwork: false }]);
+        await expect(f.role.statesPhones()).resolves.toBe(false);
+        await expect(f.role.phoneDevices()).resolves.toEqual(["dev_1"]);
+        await expect(phonesRole(version, [{ device: "dev_1", name: "Phone" }]).role.phoneDevices())
+          .rejects.toMatchObject({ code: "PRIVATE_NETWORK_BAD_ANSWER" });
+      }
+    });
+
+    it("names the provider that is on only when its package says the owner makes its network", async () => {
+      const roleOf = (ownerRun: boolean) => new PrivateNetworkRole({ extensions: { enabledProvider: async () => VPN, callAction: vi.fn(),
+        installedDescription: async () => ({ provides: "private-network", ownerRun }) } as never });
+      await expect(roleOf(true).ownerRunProvider()).resolves.toBe(VPN);
+      await expect(roleOf(false).ownerRunProvider()).resolves.toBeNull();
+      await expect(roleWith(null, {}).role.ownerRunProvider()).resolves.toBeNull();
+    });
   });
 
   describe("a routed provider (autobyteus-736 C-2, C-2a)", () => {

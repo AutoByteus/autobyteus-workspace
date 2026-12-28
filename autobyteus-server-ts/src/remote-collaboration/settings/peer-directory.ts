@@ -189,6 +189,22 @@ export class PeerDirectory implements ClientRevocationSource {
     });
   }
 
+  /**
+   * autobyteus-950: the owner's app controls the peer's node, so it is a node of this node's owner, although their pair
+   * was a request the other owner accepted. Only `relation` changes. A pair made before node keys has none and stays
+   * as it is (Pair again); only a new pair says `teammate` again.
+   */
+  markOwn(nodeId: string): Promise<PeerNode> {
+    return this.serialized(async () => {
+      const peers = await this.storedPeers();
+      const peer = this.requirePeer(peers, nodeId);
+      if (peer.relation !== "teammate") return toPeerNode(peer);
+      const marked: StoredPeer = Object.freeze({ ...peer, relation: "own" });
+      await this.write(peers.map((entry) => entry.nodeId === nodeId ? marked : entry));
+      return toPeerNode(marked);
+    });
+  }
+
   onClientRevoked(listener: ClientRevocationListener): () => void {
     this.events.on("revoked", listener);
     return () => this.events.off("revoked", listener);

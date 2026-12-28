@@ -1,0 +1,13 @@
+Check: IMP-25
+Command: IR004_DC_PACKAGE=<packed desktop-control-1.0.0.tar.gz> IR004_DC_DESCRIPTION=<desktop-control/extension.json> pnpm -C autobyteus-server-ts exec vitest run tests/e2e/extensions/tmp-ir004-desktop-control-package.e2e.test.ts --no-watch (a temporary file: its source is IMP-25-desktop-control-package.ts)
+Commit: core 6efea588d4, extensions 72e6baf
+Environment: Ubuntu 26.04 x64, Node 22.23.2, env -i with a scratch HOME, umask 022, TMPDIR=/tmp/ab60t; built server; no desktop session, XDG_DATA_HOME the test's own folder
+Date: 2026-12-24
+
+package sha256 3e6a5b3f3851726f35053716b851b619187be89900e97c0fe9883f34d0668bb6, contractVersion 6, provides desktop-control
+on: {"id":"desktop-control","state":"installed","enabled":true,"ready":false,"message":"Not available on this desktop.","messageTranslations":{"zh-CN":"此桌面不支持。"}}
+off: {"id":"desktop-control","state":"installed","enabled":false,"ready":false,"message":"","messageTranslations":{"zh-CN":""}}
+ ✓ tests/e2e/extensions/tmp-ir004-desktop-control-package.e2e.test.ts (1 test) 61777ms
+     ✓ installs, says in both languages that this desktop is not supported, turns Off and is removed  1440ms
+ Test Files  1 passed (1)
+      Tests  1 passed (1)

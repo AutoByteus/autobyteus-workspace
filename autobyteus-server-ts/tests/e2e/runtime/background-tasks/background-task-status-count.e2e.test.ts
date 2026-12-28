@@ -267,7 +267,8 @@ const path_ = (list: Status[]) => list.map((entry) => `${entry.status}:${entry.c
     expect(statuses(frames, workerId).every((entry) => entry.count === 0)).toBe(true);
     expect(snapshot.type === "RUN_STATUS_SNAPSHOT" && snapshot.payload.runs[0]).toMatchObject({ kind: "agent_team", status: "idle", backgroundTasksRunning: 1 });
     expect(snapshot.type === "RUN_STATUS_SNAPSHOT" && snapshot.payload.runs[0]?.agents).toEqual(expect.arrayContaining([
-      { agentRunId: coordinatorId, status: "idle", backgroundTasksRunning: 1 }, { agentRunId: workerId, status: "idle", backgroundTasksRunning: 0 }]));
+      { agentRunId: coordinatorId, status: "idle", backgroundTasksRunning: 1, lastTurnFailed: false },
+      { agentRunId: workerId, status: "idle", backgroundTasksRunning: 0, lastTurnFailed: false }]));
     expect(runStates.at(-1)).toBe("idle:0");
   }, 300_000);
 

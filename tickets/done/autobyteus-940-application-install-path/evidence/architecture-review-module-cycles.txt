@@ -1,0 +1,28 @@
+Architecture review round 1, 2026-12-23. Throwaway clone at 959f3da568 with stub files holding the planned imports; scripts/module-cycles/check.mjs --base 959f3da568.
+
+== design as written (utils/application-import-path.ts -> installers/application-package-archive-installer.ts)
+new reciprocal folder pairs: 0
+removed pairs (listed, never credited): 0
+
+review: cyclic groups new, enlarged, merged, or with a new internal edge (membership, not size) (2)
+  folders at depth 2 of autobyteus-server-ts/src: enlarged or merged, 248 members; prior groups [247]; members that were in no cyclic group: application-packages/utils
+    new edge inside the group: application-packages/utils -> application-packages/installers  T/V/D 0/1/0  autobyteus-server-ts/src/application-packages/utils/application-import-path.ts:2 -> autobyteus-server-ts/src/application-packages/installers/application-package-archive-installer.ts (V)
+  folders at depth 3 of autobyteus-server-ts/src: enlarged or merged, 282 members; prior groups [281]; members that were in no cyclic group: application-packages/utils
+    new edge inside the group: application-packages/utils -> application-packages/installers  T/V/D 0/1/0  autobyteus-server-ts/src/application-packages/utils/application-import-path.ts:2 -> autobyteus-server-ts/src/application-packages/installers/application-package-archive-installer.ts (V)
+
+result: no new reciprocal folder pair (exit 0)
+review: 2 finding(s) above need a recorded disposition; they do not change the exit status
+
+== same file in installers/
+new reciprocal folder pairs: 0
+removed pairs (listed, never credited): 0
+
+result: no new reciprocal folder pair (exit 0)
+review: no finding
+
+== same file in services/, beside its only caller
+new reciprocal folder pairs: 0
+removed pairs (listed, never credited): 0
+
+result: no new reciprocal folder pair (exit 0)
+review: no finding

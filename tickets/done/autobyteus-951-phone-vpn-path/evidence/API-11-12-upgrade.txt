@@ -1,0 +1,28 @@
+Cases: API-11 (this build over extension 1.0.0) and API-12 (update to 1.1.0 with a paired phone)
+Commit: AutoByteus 8438cb6123 (product code 1623e3391a), extension a2e9622, program 00d00b5 (0.2.0)
+Environment: the same data folder, ports, phone and tunnel as API-10, now served by this ticket's build.
+Date: 2026-12-26
+
+API-11 (extension 1.0.0, program 0.1.0 still installed)
+- Paired app 1.5.20, started cold: "Home Mac, Connected".
+- GET /rest/private-network/phones: {"outdated": true, "phones": []}.
+- Phone Setup > AutoByteus VPN: "Update AutoByteus VPN first. After that, phones are added on its page."
+  with the button "Open AutoByteus VPN" (API-11-phone-setup-update-first.png).
+- Extensions card: "AutoByteus VPN 1.0.0 On 1.1.0 available ... Update to 1.1.0"
+  (API-11-extensions-update-offered.png).
+
+API-12 (pressed "Update to 1.1.0")
+- Card states seen: "Updating Downloading AutoByteus VPN 1.1.0" > "Updating Checking the network program" >
+  "1.1.0 On" (2.1 s with a local download) (API-12-extensions-after-update.png).
+- Installed program sha256 b92cb3ff7d32b196 = the 0.2.0 build's binary.
+- GET: {"outdated": false, "phones": [{"name": "sdk_gphone64_arm64", "state": "connected", "paired": true}]}.
+  The unused entry "Phone" that 0.1.0 kept is gone; the program's state file holds one device, codeUntil null.
+- Phone Setup: "sdk_gphone64_arm64 is connected to Home Mac. Add another phone Show QR code"
+  (API-12-phone-setup-after-update.png).
+- The tunnel stayed usable (ping 10.94.0.1: 0% loss) and the app, force-stopped and started again,
+  reached "Home Mac, Connected" with no new code.
+
+Limit: the program download used the development override AUTOBYTEUS_VPN_PROGRAM_URL (the release pins are
+placeholders until release), so the "keep the program only if it is the same version" choice was not exercised
+here; IMP-02 covers it. Two equal names in an old file cannot be made with 0.1.0's pages (it keeps one unused
+entry); IMP-01 covers the renaming.

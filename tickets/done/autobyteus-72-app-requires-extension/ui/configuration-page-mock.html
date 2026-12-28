@@ -1,0 +1,32 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>autobyteus-72: required extension on the configuration page (mock)</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f8fafc;color:#0f172a;font:14px/1.5 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:896px;margin:0 auto;padding:24px 32px 48px}.back{color:#64748b;font-weight:500;margin-bottom:16px}
+.card{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:24px;box-shadow:0 1px 2px #0000000d}
+.head{display:flex;gap:16px;align-items:flex-start}.icon{width:56px;height:56px;border-radius:12px;background:#0f172a;color:#fff;display:grid;place-items:center;font-size:24px;flex:none}
+h1{font-size:24px;line-height:32px;margin:0;font-weight:600}.sub{margin:4px 0 0;color:#475569}.grow{flex:1;min-width:0}
+.primary{background:#2563eb;color:#fff;border:0;border-radius:6px;padding:8px 20px;font:600 14px/20px inherit;font-family:inherit}
+.notice{margin-top:20px;border:1px solid #fde68a;background:#fffbeb;color:#78350f;border-radius:12px;padding:16px;line-height:24px}
+.notice h3{margin:0;font-size:16px;font-weight:600}.notice p{margin:8px 0 0}.notice a{color:inherit;font-weight:500;text-decoration:underline}
+.check{margin-top:12px;border:1px solid #fcd34d;background:#fff;color:#78350f;border-radius:6px;padding:6px 12px;font:500 14px/20px inherit;font-family:inherit}
+.label{margin:40px 0 -8px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#64748b;font-weight:600}
+.slot h2{font-size:16px;margin:0 0 16px}.row{display:grid;grid-template-columns:1fr 1fr;gap:16px}.f label{display:block;color:#475569;font-size:13px;margin-bottom:4px}
+.sel{border:1px solid #cbd5e1;border-radius:6px;padding:8px 12px;background:#fff}
+</style><main>
+<div class="back">← Applications</div>
+<div class="card head"><div class="icon">▣</div><div class="grow"><h1>Computer Desk</h1><p class="sub">One agent creates computers; the page lists them and shows their screens.</p></div><button class="primary">Enter application</button></div>
+<section class="notice"><h3>Computer Desk needs Computer Engine</h3>
+<p>Computer Engine isn’t installed on this computer. <a href="#">Install it in Settings → Extensions</a></p>
+<p>You can still use the rest of Computer Desk.</p>
+<button class="check">Check again</button></section>
+<div class="card slot" style="margin-top:20px"><h2>Computer desk agent</h2><div class="row"><div class="f"><label>Runtime</label><div class="sel">Codex</div></div><div class="f"><label>Model</label><div class="sel">Recommended</div></div></div></div>
+<p class="label">Installed, but turned off</p>
+<section class="notice"><h3>Computer Desk needs Computer Engine</h3><p>Computer Engine is turned off. <a href="#">Turn it on in Settings → Extensions</a></p><p>You can still use the rest of Computer Desk.</p><button class="check">Check again</button></section>
+<p class="label">Being installed, or it has a problem</p>
+<section class="notice"><h3>Computer Desk needs Computer Engine</h3><p>Computer Engine isn’t ready yet. <a href="#">See it in Settings → Extensions</a></p><p>You can still use the rest of Computer Desk.</p><button class="check">Check again</button></section>
+<p class="label">Needs a newer AutoByteus</p>
+<section class="notice"><h3>Computer Desk needs Computer Engine</h3><p>Computer Engine needs a newer AutoByteus. <a href="#">Update AutoByteus</a></p><p>You can still use the rest of Computer Desk.</p><button class="check">Check again</button></section>
+<p class="label">No version for this computer</p>
+<section class="notice"><h3>Computer Desk needs Computer Engine</h3><p>Computer Engine isn’t available on this computer.</p><p>You can still use the rest of Computer Desk.</p></section>
+<p class="label">Installed and on: nothing is shown</p>
+</main></html>

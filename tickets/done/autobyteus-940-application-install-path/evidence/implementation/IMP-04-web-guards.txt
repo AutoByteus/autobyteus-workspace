@@ -1,0 +1,22 @@
+==== excerpt of /tmp/940-logs/IMP-04-web-guards.log
+# check: IMP-04
+# command: (cd autobyteus-web; COREPACK_HOME=<corepack cache> bash -c pnpm guard:web-boundary && pnpm guard:localization-boundary && pnpm audit:localization-literals && pnpm icons:check)
+# commit: ad6101fc44
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.1, env -i with PATH HOME TMPDIR
+# date: 2026-12-23 23:28 CET, load 43.08 34.13 30.36
+[guard:web-boundary] Passed.
+[guard:localization-boundary] Passed.
+[audit:localization-literals] Passed with zero unresolved findings.
+[icons] the bundle is current.
+exit 0
+
+==== excerpt of /tmp/940-logs/IMP-04-icon-bundle-spec.log
+# check: IMP-04
+# command: (cd autobyteus-web; COREPACK_HOME=<corepack cache> NUXT_TEST=true pnpm exec vitest run scripts/__tests__/build-release/buildIconBundle.spec.ts --no-watch --maxWorkers=2)
+# commit: ad6101fc44
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.1, env -i with PATH HOME TMPDIR
+# date: 2026-12-23 23:28 CET, load 43.08 34.13 30.36
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Duration  482ms (transform 38ms, setup 95ms, collect 24ms, tests 183ms, environment 0ms, prepare 40ms)
+exit 0

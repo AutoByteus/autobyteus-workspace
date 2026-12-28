@@ -79,4 +79,18 @@ describe("AgentOrgRunService history ordering", () => {
     expect(manager.terminate).not.toHaveBeenCalled();
   });
 
+  it("autobyteus-959: an accepted Stop of an Org notes the failed turns it ended; a refused one does not", async () => {
+    const manager = { terminate: vi.fn(async (orgRunId: string) => orgRunId === "org-run") };
+    const turnFailureStops = { record: vi.fn(async () => undefined) };
+    const recordTerminated = vi.fn(async () => undefined);
+    const service = new AgentOrgRunService({ workGuard: noWorkGuard(), episodicCatalog: noEpisodicCatalog(),
+      manager, history: { recordTerminated }, turnFailureStops,
+    } as never);
+
+    await expect(service.terminate(" org-run ")).resolves.toBe(true);
+    await expect(service.terminate("not-live")).resolves.toBe(false);
+
+    expect(turnFailureStops.record).toHaveBeenCalledExactlyOnceWith({ kind: "agent_org", runId: "org-run" });
+    expect(recordTerminated).toHaveBeenCalledExactlyOnceWith("org-run");
+  });
 });

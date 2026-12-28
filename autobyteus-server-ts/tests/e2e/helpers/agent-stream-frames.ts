@@ -11,6 +11,13 @@ import { historyEntriesOfFrames, type HistoryFrame } from "../../helpers/history
 type Rec = Record<string, any>;
 export type AgentStreamFrame = { type: string; payload: Rec };
 
+/**
+ * The path of a Team's or an Org's member's own stream. Only this stream carries the member's turns, segments, tools, file
+ * changes and errors; the root's stream answers the commands and shows the member's status and usage (autobyteus-688 C-6).
+ */
+export const memberStreamPath = (agentRunId: string, rootKind: "agent_team" | "agent_org", rootRunId: string): string =>
+  `/ws/agent/${encodeURIComponent(agentRunId)}?root_kind=${rootKind}&root_run_id=${encodeURIComponent(rootRunId)}`;
+
 /** The frames a client applies for one received message: a `SEGMENT_CONTENT_BATCH` is its items, each a `SEGMENT_CONTENT`. */
 export const agentStreamFramesOf = (message: { type?: unknown; payload?: unknown }): AgentStreamFrame[] => {
   if (typeof message.type !== "string") return [];
@@ -42,10 +49,10 @@ export const shownText = (frames: ReadonlyArray<{ type: string; payload?: Rec }>
 };
 
 /** The protocol's rule for a client: commands wait for the session, which `CONNECTED` announces (refused SESSION_NOT_READY before). */
-export const waitConnected = async (frames: ReadonlyArray<{ type: string }>, timeoutMs = 30_000): Promise<void> => {
-  const deadline = Date.now() + timeoutMs;
+export const waitConnected = async (frames: ReadonlyArray<{ type: string }>): Promise<void> => {
+  const deadline = Date.now() + 30_000;
   while (!frames.some((frame) => frame.type === "CONNECTED")) {
-    if (Date.now() > deadline) throw new Error(`CONNECTED not received within ${timeoutMs} ms (frames: ${frames.map((frame) => frame.type).join(", ")})`);
+    if (Date.now() > deadline) throw new Error(`CONNECTED not received within 30000 ms (frames: ${frames.map((frame) => frame.type).join(", ")})`);
     await new Promise((resolve) => setTimeout(resolve, 20));
   }
 };

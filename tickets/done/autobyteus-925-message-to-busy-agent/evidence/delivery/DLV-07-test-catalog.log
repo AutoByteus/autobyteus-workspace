@@ -1,0 +1,11 @@
+# command: pnpm check:test-catalog
+# directory: 
+# commit: b308d48bb1
+# date: 2026-12-25T21:08:36Z
+# load: 12.70 10.64 11.10
+
+> autobyteus-workspace@ check:test-catalog /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-925-message-to-busy-agent
+> node scripts/test-catalog/check.mjs
+
+check:test-catalog: 3782 test files in 67 groups, 723 folder lines; OK
+===== exit 0

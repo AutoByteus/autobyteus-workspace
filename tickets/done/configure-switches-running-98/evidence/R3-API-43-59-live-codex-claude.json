@@ -1,0 +1,1045 @@
+{
+ "startedAt": "2026-12-27T12:18:03.947Z",
+ "commit": "49d1227df1",
+ "versions": {
+  "codex": "codex-cli 0.180.0",
+  "claude": "2.1.358 (Claude Code)",
+  "agy": "1.6.4"
+ },
+ "steps": {
+  "setup": {
+   "codexModels": [
+    "gpt-5.5",
+    "gpt-5.6-luna",
+    "gpt-5.6-sol",
+    "gpt-5.6-terra",
+    "gpt-6-astra",
+    "gpt-6-luna",
+    "gpt-6-sol",
+    "gpt-6.1-terra",
+    "gpt-6.1-sol",
+    "gpt-6.2-astra",
+    "gpt-6.2-sol",
+    "gpt-6.3-astra"
+   ],
+   "claudeModels": [
+    "fable",
+    "haiku",
+    "opus",
+    "sonnet"
+   ],
+   "agyModels": [
+    "gemini-4-carbon-high",
+    "gemini-4-carbon-low",
+    "gemini-4-carbon-medium",
+    "gemini-helium-high",
+    "gemini-helium-low",
+    "gemini-helium-medium",
+    "gemini-helium-xhigh",
+    "gemini-4-hydrogen-high",
+    "gemini-4-hydrogen-low",
+    "gemini-4-hydrogen-medium",
+    "gemini-4-hydrogen-xhigh",
+    "gemini-4-neon-high",
+    "gemini-4-neon-low",
+    "gemini-4-neon-medium"
+   ],
+   "models": {
+    "codex1": "gpt-6.1-terra",
+    "codex2": "gpt-5.6-luna",
+    "claude1": "haiku",
+    "claude2": "sonnet"
+   }
+  },
+  "API-43": {
+   "rightAfterSave": {
+    "sent": {
+     "error": null
+    },
+    "sentAfter": 520,
+    "saved": {
+     "status": 200,
+     "switches": {
+      "switched": 1,
+      "notStarted": [],
+      "notSwitched": []
+     },
+     "error": null
+    },
+    "savedAfter": 1894,
+    "answered": [
+     "DURING",
+     "RESUMED"
+    ],
+    "told": [
+     {
+      "session": "1a2b771-0285-75e2-832f-34ecd7fee579",
+      "at": "2026-12-27T12:19:36.928Z",
+      "model": "gpt-5.6-luna",
+      "handOver": false,
+      "cut": false,
+      "tasks": true
+     }
+    ],
+    "record": {
+     "session": "1a2b771-0285-75e2-832f-34ecd7fee579",
+     "model": "gpt-6.1-terra",
+     "effort": "medium",
+     "handOverInTurn": false,
+     "lines": 53
+    },
+    "inChat": 1,
+    "sequence": [
+     "12:19:28.110 event task_started",
+     "12:19:28.912 context gpt-6.1-terra",
+     "12:19:28.915 user: # AGENTS.md instructions for ~/hdd_drive/autobyt",
+     "12:19:28.916 user: Q40 Reply with exactly: HELLO",
+     "12:19:28.942 assistant: HELLO",
+     "12:19:28.949 event task_complete",
+     "12:19:30.393 event task_started",
+     "12:19:30.399 context gpt-6.1-terra",
+     "12:19:30.407 user: Q41 Run this shell command in the foreground and wait for it",
+     "12:19:30.463 custom_tool_call exec",
+     "12:19:31.486 custom_tool_call_output ",
+     "12:19:31.495 function_call wait",
+     "12:19:35.521 function_call_output ",
+     "12:19:35.526 user: Q42 Reply with exactly: DURING",
+     "12:19:35.539 assistant: DURING",
+     "12:19:35.550 event task_complete",
+     "12:19:36.902 event task_started",
+     "12:19:36.917 context gpt-5.6-luna",
+     "12:19:36.928 user: [Platform notice — agent runtime or model change] You were s",
+     "12:19:37.030 assistant: RESUMED",
+     "12:19:37.040 event task_complete"
+    ],
+    "turnEndedBeforeTheStop": true
+   },
+   "afterTheStop": {
+    "sent": {
+     "error": null
+    },
+    "stoppedAfter": 1518,
+    "sentAfter": 2476,
+    "saveAnsweredBeforeTheMessage": false,
+    "saved": {
+     "status": 200,
+     "switches": {
+      "switched": 1,
+      "notStarted": [],
+      "notSwitched": []
+     },
+     "error": null
+    },
+    "savedAfter": 2474,
+    "answered": [
+     "AFTERSTOP"
+    ],
+    "told": [
+     {
+      "session": "1a2b771-0285-75e2-832f-34ecd7fee579",
+      "at": "2026-12-27T12:19:44.742Z",
+      "model": "gpt-6.1-terra",
+      "handOver": false,
+      "cut": true,
+      "tasks": true
+     }
+    ],
+    "record": {
+     "session": "1a2b771-0285-75e2-832f-34ecd7fee579",
+     "model": "gpt-6.1-terra",
+     "effort": "medium",
+     "handOverInTurn": false,
+     "lines": 87
+    },
+    "sequence": [
+     "12:19:28.110 event task_started",
+     "12:19:28.912 context gpt-6.1-terra",
+     "12:19:28.915 user: # AGENTS.md instructions for ~/hdd_drive/autobyt",
+     "12:19:28.916 user: Q40 Reply with exactly: HELLO",
+     "12:19:28.942 assistant: HELLO",
+     "12:19:28.949 event task_complete",
+     "12:19:30.393 event task_started",
+     "12:19:30.399 context gpt-6.1-terra",
+     "12:19:30.407 user: Q41 Run this shell command in the foreground and wait for it",
+     "12:19:30.463 custom_tool_call exec",
+     "12:19:31.486 custom_tool_call_output ",
+     "12:19:31.495 function_call wait",
+     "12:19:35.521 function_call_output ",
+     "12:19:35.526 user: Q42 Reply with exactly: DURING",
+     "12:19:35.539 assistant: DURING",
+     "12:19:35.550 event task_complete",
+     "12:19:36.902 event task_started",
+     "12:19:36.917 context gpt-5.6-luna",
+     "12:19:36.928 user: [Platform notice — agent runtime or model change] You were s",
+     "12:19:37.030 assistant: RESUMED",
+     "12:19:37.040 event task_complete",
+     "12:19:37.646 event task_started",
+     "12:19:37.651 context gpt-5.6-luna",
+     "12:19:37.654 user: Q43 Run this shell command in the foreground and wait for it",
+     "12:19:37.707 custom_tool_call exec",
+     "12:19:38.720 custom_tool_call_output ",
+     "12:19:38.726 function_call wait",
+     "12:19:43.511 function_call_output ",
+     "12:19:43.520 user: <turn_aborted> The user interrupted the previous turn on pur",
+     "12:19:43.522 event turn_aborted",
+     "12:19:44.725 event task_started",
+     "12:19:44.738 context gpt-6.1-terra",
+     "12:19:44.742 user: [Platform notice — agent runtime or model change] You were s",
+     "12:19:44.802 user: Q44 Reply with exactly: AFTERSTOP",
+     "12:19:44.826 assistant: AFTERSTOP",
+     "12:19:44.834 event task_complete"
+    ],
+    "noticeAt": 32,
+    "messageAt": 33
+   }
+  },
+  "API-59": {
+   "codexSameRuntime": {
+    "saved": {
+     "status": 200,
+     "switches": {
+      "switched": 2,
+      "notStarted": [],
+      "notSwitched": []
+     },
+     "error": null
+    },
+    "saveSeconds": 2,
+    "commandGoneAfter": 0,
+    "chat": [
+     {
+      "kind": "TOOL_CALL",
+      "text": "run_bash"
+     },
+     {
+      "kind": "AGENT_TEXT",
+      "text": "RESUMED"
+     }
+    ],
+    "told": [
+     {
+      "session": "1a2b771-544a-7741-9c2f-8c3bb989fb90",
+      "at": "2026-12-27T12:19:58.177Z",
+      "model": "gpt-5.6-luna",
+      "handOver": false,
+      "cut": true,
+      "tasks": true
+     }
+    ],
+    "first": {
+     "session": "1a2b771-544a-7741-9c2f-8c3bb989fb90",
+     "model": "gpt-6.1-terra",
+     "effort": "medium",
+     "handOverInTurn": false,
+     "lines": 48
+    },
+    "ends": 0
+   },
+   "codexToClaude": {
+    "saved": {
+     "status": 200,
+     "switches": {
+      "switched": 2,
+      "notStarted": [],
+      "notSwitched": []
+     },
+     "error": null
+    },
+    "saveSeconds": 3,
+    "commandGoneAfter": 0,
+    "chat": [
+     {
+      "kind": "TOOL_CALL",
+      "text": "run_bash"
+     },
+     {
+      "kind": "NOTICE",
+      "text": "Agent runtime changed from Codex App Server (gpt-5.6-luna) to Claude Agent SDK (haiku)."
+     },
+     {
+      "kind": "AGENT_TEXT",
+      "text": "Claude stand-in answer to ?."
+     }
+    ],
+    "told": [
+     {
+      "model": "claude-haiku-5-5",
+      "handOver": true,
+      "cut": true,
+      "tasks": true
+     }
+    ],
+    "model": {
+     "runtimeKind": "claude_agent_sdk",
+     "model": "haiku",
+     "config": null
+    },
+    "ends": 0
+   },
+   "claudeSameRuntime": {
+    "saved": {
+     "status": 200,
+     "switches": {
+      "switched": 2,
+      "notStarted": [],
+      "notSwitched": []
+     },
+     "error": null
+    },
+    "saveSeconds": 4,
+    "commandGoneAfter": 0,
+    "told": [
+     {
+      "model": "claude-sonnet-5-6",
+      "handOver": false,
+      "cut": true
+     }
+    ],
+    "chat": [
+     {
+      "kind": "TOOL_CALL",
+      "text": ""
+     },
+     {
+      "kind": "AGENT_TEXT",
+      "text": "Claude stand-in answer to Q103."
+     }
+    ],
+    "ends": 0
+   },
+   "claudeToCodex": {
+    "saved": {
+     "status": 200,
+     "switches": {
+      "switched": 2,
+      "notStarted": [],
+      "notSwitched": []
+     },
+     "error": null
+    },
+    "saveSeconds": 5,
+    "commandGoneAfter": 0,
+    "chat": [
+     {
+      "kind": "TOOL_CALL",
+      "text": "Bash"
+     },
+     {
+      "kind": "NOTICE",
+      "text": "Agent runtime changed from Claude Agent SDK (sonnet) to Codex App Server (gpt-6.1-terra)."
+     },
+     {
+      "kind": "AGENT_TEXT",
+      "text": "RESUMED"
+     }
+    ],
+    "told": [
+     {
+      "session": "1a2b771-f345-7423-8ab2-1c90a89bf695",
+      "at": "2026-12-27T12:20:29.365Z",
+      "model": "gpt-6.1-terra",
+      "handOver": true,
+      "cut": true,
+      "tasks": true
+     }
+    ],
+    "ends": 0
+   },
+   "codexTeam": {
+    "saved": {
+     "status": 200,
+     "switches": {
+      "switched": 1,
+      "notStarted": [],
+      "notSwitched": []
+     },
+     "error": null
+    },
+    "saveSeconds": 2,
+    "commandGoneAfter": 0,
+    "chat": [
+     {
+      "kind": "TOOL_CALL",
+      "text": "run_bash"
+     },
+     {
+      "kind": "AGENT_TEXT",
+      "text": "RESUMED"
+     }
+    ],
+    "told": [
+     {
+      "session": "1a2b772-0cc5-74b1-929a-d726eb993faf",
+      "at": "2026-12-27T12:20:43.308Z",
+      "model": "gpt-5.6-luna",
+      "handOver": false,
+      "cut": true,
+      "tasks": true
+     }
+    ],
+    "lead": {
+     "runtimeKind": "codex_app_server",
+     "model": "gpt-5.6-luna",
+     "config": {
+      "reasoning_effort": "low"
+     }
+    },
+    "helper": {
+     "runtimeKind": "codex_app_server",
+     "model": "gpt-5.6-luna",
+     "config": {
+      "reasoning_effort": "low"
+     }
+    },
+    "helperEntries": [
+     "AGENT_TEXT"
+    ],
+    "ends": 0
+   },
+   "claudeTeam": {
+    "saved": {
+     "status": 200,
+     "switches": {
+      "switched": 1,
+      "notStarted": [],
+      "notSwitched": []
+     },
+     "error": null
+    },
+    "saveSeconds": 4,
+    "commandGoneAfter": 0,
+    "told": [
+     {
+      "model": "claude-sonnet-5-6",
+      "handOver": false,
+      "cut": true
+     }
+    ],
+    "lead": {
+     "runtimeKind": "claude_agent_sdk",
+     "model": "sonnet",
+     "config": null
+    },
+    "helper": {
+     "runtimeKind": "claude_agent_sdk",
+     "model": "sonnet",
+     "config": null
+    },
+    "chat": [
+     "TOOL_CALL",
+     "AGENT_TEXT"
+    ],
+    "ends": 0
+   }
+  },
+  "API-38": {
+   "toldSinceLastStart": {
+    "RUN_STARTED": 3
+   }
+  }
+ },
+ "checks": [
+  {
+   "case": "API-43",
+   "name": "right after Save: the message is not lost: it is in the chat and in the session the new model reads (answered, when the new model takes it), and the agent is told and goes on on the saved model (AC-003, DEC-020)",
+   "result": "Pass",
+   "found": {
+    "saved": {
+     "status": 200,
+     "switches": {
+      "switched": 1,
+      "notStarted": [],
+      "notSwitched": []
+     },
+     "error": null
+    },
+    "told": [
+     {
+      "session": "1a2b771-0285-75e2-832f-34ecd7fee579",
+      "at": "2026-12-27T12:19:36.928Z",
+      "model": "gpt-5.6-luna",
+      "handOver": false,
+      "cut": false,
+      "tasks": true
+     }
+    ],
+    "record": {
+     "session": "1a2b771-0285-75e2-832f-34ecd7fee579",
+     "model": "gpt-6.1-terra",
+     "effort": "medium",
+     "handOverInTurn": false,
+     "lines": 53
+    },
+    "answered": [
+     "DURING",
+     "RESUMED"
+    ],
+    "inChat": 1,
+    "turnEndedBeforeTheStop": true
+   }
+  },
+  {
+   "case": "API-43",
+   "name": "after the old agent is stopped: the notice comes first, then the message, answered on the saved model (AC-003)",
+   "result": "Pass",
+   "found": {
+    "saveAnsweredBeforeTheMessage": false,
+    "told": [
+     {
+      "session": "1a2b771-0285-75e2-832f-34ecd7fee579",
+      "at": "2026-12-27T12:19:44.742Z",
+      "model": "gpt-6.1-terra",
+      "handOver": false,
+      "cut": true,
+      "tasks": true
+     }
+    ],
+    "record": {
+     "session": "1a2b771-0285-75e2-832f-34ecd7fee579",
+     "model": "gpt-6.1-terra",
+     "effort": "medium",
+     "handOverInTurn": false,
+     "lines": 87
+    },
+    "noticeAt": 32,
+    "messageAt": 33,
+    "answered": [
+     "AFTERSTOP"
+    ]
+   }
+  },
+  {
+   "case": "API-59",
+   "name": "Codex, another model: the turn is stopped within seconds and the agent goes on by itself on it, told the turn did not finish, same session, no hand-over (AC-003)",
+   "result": "Pass",
+   "found": {
+    "saved": {
+     "status": 200,
+     "switches": {
+      "switched": 2,
+      "notStarted": [],
+      "notSwitched": []
+     },
+     "error": null
+    },
+    "saveSeconds": 2,
+    "commandGoneAfter": 0,
+    "chat": [
+     {
+      "kind": "TOOL_CALL",
+      "text": "run_bash"
+     },
+     {
+      "kind": "AGENT_TEXT",
+      "text": "RESUMED"
+     }
+    ],
+    "told": [
+     {
+      "session": "1a2b771-544a-7741-9c2f-8c3bb989fb90",
+      "at": "2026-12-27T12:19:58.177Z",
+      "model": "gpt-5.6-luna",
+      "handOver": false,
+      "cut": true,
+      "tasks": true
+     }
+    ],
+    "first": {
+     "session": "1a2b771-544a-7741-9c2f-8c3bb989fb90",
+     "model": "gpt-6.1-terra",
+     "effort": "medium",
+     "handOverInTurn": false,
+     "lines": 48
+    },
+    "ends": 0
+   }
+  },
+  {
+   "case": "API-59",
+   "name": "Codex to Claude while at work: stopped, goes on by itself on Claude with the hand-over (AC-003)",
+   "result": "Pass",
+   "found": {
+    "saved": {
+     "status": 200,
+     "switches": {
+      "switched": 2,
+      "notStarted": [],
+      "notSwitched": []
+     },
+     "error": null
+    },
+    "saveSeconds": 3,
+    "commandGoneAfter": 0,
+    "chat": [
+     {
+      "kind": "TOOL_CALL",
+      "text": "run_bash"
+     },
+     {
+      "kind": "NOTICE",
+      "text": "Agent runtime changed from Codex App Server (gpt-5.6-luna) to Claude Agent SDK (haiku)."
+     },
+     {
+      "kind": "AGENT_TEXT",
+      "text": "Claude stand-in answer to ?."
+     }
+    ],
+    "told": [
+     {
+      "model": "claude-haiku-5-5",
+      "handOver": true,
+      "cut": true,
+      "tasks": true
+     }
+    ],
+    "model": {
+     "runtimeKind": "claude_agent_sdk",
+     "model": "haiku",
+     "config": null
+    },
+    "ends": 0
+   }
+  },
+  {
+   "case": "API-59",
+   "name": "Claude, another model: stopped, goes on by itself on it, told the turn did not finish, no hand-over (AC-003)",
+   "result": "Pass",
+   "found": {
+    "saved": {
+     "status": 200,
+     "switches": {
+      "switched": 2,
+      "notStarted": [],
+      "notSwitched": []
+     },
+     "error": null
+    },
+    "saveSeconds": 4,
+    "commandGoneAfter": 0,
+    "told": [
+     {
+      "model": "claude-sonnet-5-6",
+      "handOver": false,
+      "cut": true
+     }
+    ],
+    "chat": [
+     {
+      "kind": "TOOL_CALL",
+      "text": ""
+     },
+     {
+      "kind": "AGENT_TEXT",
+      "text": "Claude stand-in answer to Q103."
+     }
+    ],
+    "ends": 0
+   }
+  },
+  {
+   "case": "API-59",
+   "name": "Claude to Codex while at work: stopped, goes on by itself on Codex with the hand-over (AC-003)",
+   "result": "Pass",
+   "found": {
+    "saved": {
+     "status": 200,
+     "switches": {
+      "switched": 2,
+      "notStarted": [],
+      "notSwitched": []
+     },
+     "error": null
+    },
+    "saveSeconds": 5,
+    "commandGoneAfter": 0,
+    "chat": [
+     {
+      "kind": "TOOL_CALL",
+      "text": "Bash"
+     },
+     {
+      "kind": "NOTICE",
+      "text": "Agent runtime changed from Claude Agent SDK (sonnet) to Codex App Server (gpt-6.1-terra)."
+     },
+     {
+      "kind": "AGENT_TEXT",
+      "text": "RESUMED"
+     }
+    ],
+    "told": [
+     {
+      "session": "1a2b771-f345-7423-8ab2-1c90a89bf695",
+      "at": "2026-12-27T12:20:29.365Z",
+      "model": "gpt-6.1-terra",
+      "handOver": true,
+      "cut": true,
+      "tasks": true
+     }
+    ],
+    "ends": 0
+   }
+  },
+  {
+   "case": "API-59",
+   "name": "Codex Team: the working member is stopped and goes on; the resting one is switched and gets no message (AC-020)",
+   "result": "Pass",
+   "found": {
+    "saved": {
+     "status": 200,
+     "switches": {
+      "switched": 1,
+      "notStarted": [],
+      "notSwitched": []
+     },
+     "error": null
+    },
+    "saveSeconds": 2,
+    "commandGoneAfter": 0,
+    "chat": [
+     {
+      "kind": "TOOL_CALL",
+      "text": "run_bash"
+     },
+     {
+      "kind": "AGENT_TEXT",
+      "text": "RESUMED"
+     }
+    ],
+    "told": [
+     {
+      "session": "1a2b772-0cc5-74b1-929a-d726eb993faf",
+      "at": "2026-12-27T12:20:43.308Z",
+      "model": "gpt-5.6-luna",
+      "handOver": false,
+      "cut": true,
+      "tasks": true
+     }
+    ],
+    "lead": {
+     "runtimeKind": "codex_app_server",
+     "model": "gpt-5.6-luna",
+     "config": {
+      "reasoning_effort": "low"
+     }
+    },
+    "helper": {
+     "runtimeKind": "codex_app_server",
+     "model": "gpt-5.6-luna",
+     "config": {
+      "reasoning_effort": "low"
+     }
+    },
+    "helperEntries": [
+     "AGENT_TEXT"
+    ],
+    "ends": 0
+   }
+  },
+  {
+   "case": "API-59",
+   "name": "Claude Team: the working member is stopped and goes on by itself, the resting one gets nothing (AC-003, AC-020)",
+   "result": "Pass",
+   "found": {
+    "saved": {
+     "status": 200,
+     "switches": {
+      "switched": 1,
+      "notStarted": [],
+      "notSwitched": []
+     },
+     "error": null
+    },
+    "saveSeconds": 4,
+    "commandGoneAfter": 0,
+    "told": [
+     {
+      "model": "claude-sonnet-5-6",
+      "handOver": false,
+      "cut": true
+     }
+    ],
+    "lead": {
+     "runtimeKind": "claude_agent_sdk",
+     "model": "sonnet",
+     "config": null
+    },
+    "helper": {
+     "runtimeKind": "claude_agent_sdk",
+     "model": "sonnet",
+     "config": null
+    },
+    "chat": [
+     "TOOL_CALL",
+     "AGENT_TEXT"
+    ],
+    "ends": 0
+   }
+  }
+ ],
+ "error": null,
+ "codexProvider": "a local stand-in (scripted model); the Codex program is the real one",
+ "standinRequests": [
+  {
+   "authorized": true,
+   "model": "gpt-6.1-terra",
+   "effort": "medium",
+   "marker": "Q40",
+   "codeMode": true,
+   "functionTools": [],
+   "command": null,
+   "outputs": [],
+   "goOn": false,
+   "handOver": false
+  },
+  {
+   "authorized": true,
+   "model": "gpt-6.1-terra",
+   "effort": "medium",
+   "marker": "Q41",
+   "codeMode": true,
+   "functionTools": [],
+   "command": "foreground",
+   "outputs": [],
+   "goOn": false,
+   "handOver": false
+  },
+  {
+   "authorized": true,
+   "model": "gpt-6.1-terra",
+   "effort": "medium",
+   "marker": "Q41",
+   "codeMode": true,
+   "functionTools": [],
+   "command": "foreground",
+   "outputs": [
+    "Script running with cell ID 1\nWall time 1.0 seconds\nOutput:\n"
+   ],
+   "goOn": false,
+   "handOver": false
+  },
+  {
+   "authorized": true,
+   "model": "gpt-6.1-terra",
+   "effort": "medium",
+   "marker": "Q42",
+   "codeMode": true,
+   "functionTools": [],
+   "command": null,
+   "outputs": [],
+   "goOn": false,
+   "handOver": false
+  },
+  {
+   "authorized": true,
+   "model": "gpt-5.6-luna",
+   "effort": "low",
+   "marker": null,
+   "codeMode": true,
+   "functionTools": [],
+   "command": null,
+   "outputs": [],
+   "goOn": true,
+   "handOver": false
+  },
+  {
+   "authorized": true,
+   "model": "gpt-5.6-luna",
+   "effort": "low",
+   "marker": "Q43",
+   "codeMode": true,
+   "functionTools": [],
+   "command": "foreground",
+   "outputs": [],
+   "goOn": false,
+   "handOver": false
+  },
+  {
+   "authorized": true,
+   "model": "gpt-5.6-luna",
+   "effort": "low",
+   "marker": "Q43",
+   "codeMode": true,
+   "functionTools": [],
+   "command": "foreground",
+   "outputs": [
+    "Script running with cell ID 1\nWall time 1.0 seconds\nOutput:\n"
+   ],
+   "goOn": false,
+   "handOver": false
+  },
+  {
+   "authorized": true,
+   "model": "gpt-6.1-terra",
+   "effort": "medium",
+   "marker": null,
+   "codeMode": true,
+   "functionTools": [],
+   "command": null,
+   "outputs": [],
+   "goOn": true,
+   "handOver": false
+  },
+  {
+   "authorized": true,
+   "model": "gpt-6.1-terra",
+   "effort": "medium",
+   "marker": "Q44",
+   "codeMode": true,
+   "functionTools": [],
+   "command": null,
+   "outputs": [],
+   "goOn": false,
+   "handOver": false
+  },
+  {
+   "authorized": true,
+   "model": "gpt-6.1-terra",
+   "effort": "medium",
+   "marker": "Q100",
+   "codeMode": true,
+   "functionTools": [],
+   "command": null,
+   "outputs": [],
+   "goOn": false,
+   "handOver": false
+  },
+  {
+   "authorized": true,
+   "model": "gpt-6.1-terra",
+   "effort": "medium",
+   "marker": "Q101",
+   "codeMode": true,
+   "functionTools": [],
+   "command": "foreground",
+   "outputs": [],
+   "goOn": false,
+   "handOver": false
+  },
+  {
+   "authorized": true,
+   "model": "gpt-6.1-terra",
+   "effort": "medium",
+   "marker": "Q101",
+   "codeMode": true,
+   "functionTools": [],
+   "command": "foreground",
+   "outputs": [
+    "Script running with cell ID 1\nWall time 1.0 seconds\nOutput:\n"
+   ],
+   "goOn": false,
+   "handOver": false
+  },
+  {
+   "authorized": true,
+   "model": "gpt-5.6-luna",
+   "effort": "low",
+   "marker": null,
+   "codeMode": true,
+   "functionTools": [],
+   "command": null,
+   "outputs": [],
+   "goOn": true,
+   "handOver": false
+  },
+  {
+   "authorized": true,
+   "model": "gpt-5.6-luna",
+   "effort": "low",
+   "marker": "Q102",
+   "codeMode": true,
+   "functionTools": [],
+   "command": "foreground",
+   "outputs": [],
+   "goOn": false,
+   "handOver": false
+  },
+  {
+   "authorized": true,
+   "model": "gpt-5.6-luna",
+   "effort": "low",
+   "marker": "Q102",
+   "codeMode": true,
+   "functionTools": [],
+   "command": "foreground",
+   "outputs": [
+    "Script running with cell ID 1\nWall time 1.0 seconds\nOutput:\n"
+   ],
+   "goOn": false,
+   "handOver": false
+  },
+  {
+   "authorized": true,
+   "model": "gpt-6.1-terra",
+   "effort": "medium",
+   "marker": null,
+   "codeMode": true,
+   "functionTools": [],
+   "command": null,
+   "outputs": [],
+   "goOn": true,
+   "handOver": true
+  },
+  {
+   "authorized": true,
+   "model": "gpt-6.1-terra",
+   "effort": "medium",
+   "marker": "Q105",
+   "codeMode": true,
+   "functionTools": [],
+   "command": null,
+   "outputs": [],
+   "goOn": false,
+   "handOver": false
+  },
+  {
+   "authorized": true,
+   "model": "gpt-6.1-terra",
+   "effort": "medium",
+   "marker": "Q106",
+   "codeMode": true,
+   "functionTools": [],
+   "command": null,
+   "outputs": [],
+   "goOn": false,
+   "handOver": false
+  },
+  {
+   "authorized": true,
+   "model": "gpt-6.1-terra",
+   "effort": "medium",
+   "marker": "Q107",
+   "codeMode": true,
+   "functionTools": [],
+   "command": "foreground",
+   "outputs": [],
+   "goOn": false,
+   "handOver": false
+  },
+  {
+   "authorized": true,
+   "model": "gpt-6.1-terra",
+   "effort": "medium",
+   "marker": "Q107",
+   "codeMode": true,
+   "functionTools": [],
+   "command": "foreground",
+   "outputs": [
+    "Script running with cell ID 1\nWall time 1.0 seconds\nOutput:\n"
+   ],
+   "goOn": false,
+   "handOver": false
+  },
+  {
+   "authorized": true,
+   "model": "gpt-5.6-luna",
+   "effort": "low",
+   "marker": null,
+   "codeMode": true,
+   "functionTools": [],
+   "command": null,
+   "outputs": [],
+   "goOn": true,
+   "handOver": false
+  }
+ ]
+}

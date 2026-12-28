@@ -4,6 +4,7 @@ import type { NodeCollaborationApi } from '../nodeCollaborationApi'
 import type { NodeChangeTarget } from '../nodeChangePlan'
 import type { PeerNode } from '~/stores/remoteCollaborationStore'
 import type { NodeCredentialRevocation } from '~/types/node'
+import type { LocalNetworkAnswer } from '~/types/remoteAccess'
 import { NodeSettingsError } from '~/utils/nodeSettingsError'
 import type { PrivateNetworkMachines } from '~/utils/privateNetworkMachines'
 
@@ -21,7 +22,8 @@ const refusal = (code: string, extra: Record<string, unknown> = {}) => new NodeS
 const target: NodeChangeTarget = { rowKey: B, name: '8003', nodeId: B, entryIds: ['remote-8003'], windowAddress: 'http://localhost:8003' }
 const here = { name: 'Embedded Node', nodeId: A, windowAddress: 'http://127.0.0.1:29695' }
 
-const world = (input: { herePeers?: PeerNode[]; therePeers?: PeerNode[]; thereDown?: boolean; hereMachines?: PrivateNetworkMachines | null; thereMachines?: PrivateNetworkMachines | null } = {}) => {
+const world = (input: { herePeers?: PeerNode[]; therePeers?: PeerNode[]; thereDown?: boolean; hereMachines?: PrivateNetworkMachines | null; thereMachines?: PrivateNetworkMachines | null
+  localNetwork?: LocalNetworkAnswer } = {}) => {
   const calls: string[] = []
   const log = (entry: string) => { calls.push(entry) }
   const herePeers = input.herePeers ?? []
@@ -29,6 +31,7 @@ const world = (input: { herePeers?: PeerNode[]; therePeers?: PeerNode[]; thereDo
     peers: vi.fn(async () => { if (input.thereDown) throw refusal('PEER_UNREACHABLE', { reason: 'refused' }); return input.therePeers ?? [] }),
     createGrant: vi.fn(async ({ forNodeId, nameForAsker, forMachine }) => { log(`there.createGrant(${forNodeId},${nameForAsker}${forMachine ? `,forMachine=${forMachine}` : ''})`); return { grant: 'grant-1', expiresAt: '2026-11-08T10:10:00.000Z', addresses: ['http://192.168.2.31:8003'] } }),
     privateNetworkMachines: vi.fn(async () => input.thereMachines ?? null),
+    markPeerOwn: vi.fn(async (nodeId) => { log(`there.markPeerOwn(${nodeId})`); return peer(nodeId, 'n') }),
     unpairPeer: vi.fn(async (nodeId) => log(`there.unpairPeer(${nodeId})`)),
     changePeerAddress: vi.fn(),
     peerNodeAvailability: vi.fn(),
@@ -38,7 +41,9 @@ const world = (input: { herePeers?: PeerNode[]; therePeers?: PeerNode[]; thereDo
       loadPeers: vi.fn(async () => herePeers),
       pairWith: vi.fn(async ({ address, addresses, grant, nodeId, name, machine }) => log(`here.pairWith(${address},${addresses.join('|')},${grant},${nodeId},${name}${machine ? `,machine=${machine}` : ''})`)),
       privateNetworkMachines: vi.fn(async () => input.hereMachines ?? null),
+      localNetworkOf: vi.fn(async () => input.localNetwork ?? 'none'),
       renamePeer: vi.fn(async (nodeId, name) => log(`here.rename(${nodeId},${name})`)),
+      markPeerOwn: vi.fn(async (nodeId) => log(`here.markPeerOwn(${nodeId})`)),
       unpairPeer: vi.fn(async (nodeId) => log(`here.unpairPeer(${nodeId})`)),
       changePeerAddress: vi.fn(async (nodeId, url) => log(`here.changeAddress(${nodeId},${url})`)),
     },
@@ -157,6 +162,41 @@ describe('nodeCollaborationConnector run rules (§ Run Rules)', () => {
     vi.mocked(failing.deps.here.privateNetworkMachines).mockRejectedValueOnce(new Error('this node did not answer'))
     await failing.connector.run(await failing.connector.plan('connect', target, here))
     expect(failing.calls).toEqual(plain)
+  })
+
+  it('autobyteus-944 AC-010 an address on this node\'s local network is paired over it, also when both are on one private network: no machine, no machine read', async () => {
+    const onBoth = { hereMachines: { machine: hereMachine, machines: [hereMachine, thereMachine] }, thereMachines: { machine: thereMachine, machines: [thereMachine, hereMachine] } }
+    for (const [kind, answer] of [['connect', 'accepted'], ['finish', 'accepted'], ['finish', 'notAccepted']] as const) {
+      const f = world({ ...onBoth, localNetwork: answer })
+      await f.connector.run(await f.connector.plan(kind, target, here))
+      expect(f.calls).toEqual([
+        `there.createGrant(${A},Embedded Node)`,
+        `here.pairWith(http://localhost:8003,http://192.168.2.31:8003,grant-1,${B},8003)`,
+      ])
+      expect(f.deps.here.localNetworkOf).toHaveBeenCalledWith('http://localhost:8003')
+      expect(f.deps.here.privateNetworkMachines).not.toHaveBeenCalled()
+      expect(f.there.privateNetworkMachines).not.toHaveBeenCalled()
+    }
+  })
+
+  it('autobyteus-944 AC-011 only a plan with a pair step over a refused local network asks to allow it first', async () => {
+    const refused = await world({ localNetwork: 'notAccepted' }).connector.plan('connect', target, here)
+    expect(refused).toMatchObject({ allowLocalNetworkFirst: true })
+    for (const answer of ['accepted', 'none'] as const) {
+      expect(await world({ localNetwork: answer }).connector.plan('connect', target, here)).not.toHaveProperty('allowLocalNetworkFirst')
+    }
+    const paired = world({ localNetwork: 'notAccepted', herePeers: [peer(B, '8003')], therePeers: [peer(A, 'Embedded Node')] })
+    expect(await paired.connector.plan('finish', target, here)).not.toHaveProperty('allowLocalNetworkFirst')
+    await paired.connector.plan('disconnect', target, here)
+    expect(paired.deps.here.localNetworkOf).not.toHaveBeenCalled()
+  })
+
+  it('autobyteus-944 sends nothing when this node cannot say where the address is', async () => {
+    const f = world()
+    const plan = await f.connector.plan('connect', target, here)
+    vi.mocked(f.deps.here.localNetworkOf).mockRejectedValueOnce(refusal('PEER_UNREACHABLE'))
+    await f.connector.run(plan)
+    expect([plan.phase, statuses(plan), f.calls]).toEqual(['failed', ['pair:failed'], []])
   })
 
   it('connect stops at the first failure: done stays done, the rest is not run; Try again runs only what is left', async () => {
@@ -290,5 +330,34 @@ describe('removal outcomes (autobyteus-685 E3-1)', () => {
   it('a browser keeps no credential: no revocation step', async () => {
     const plan = await paired().connector.plan('remove', target, here)
     expect(ids(plan)).toEqual(['removeHere', 'removeThere', 'removeFromList'])
+  })
+})
+
+describe('nodeCollaborationConnector markOwn (autobyteus-950)', () => {
+  const pair = { nodeId: B, hereId: A, windowAddress: 'http://localhost:8003' }
+  const teammate = (nodeId: string): PeerNode => ({ ...peer(nodeId, 'n'), relation: 'teammate' })
+
+  it('AC-003 writes own on each side that says teammate: this node about that one, that node about this one', async () => {
+    const f = world()
+    await f.connector.markOwn(pair, { here: teammate(B), there: teammate(A) })
+    expect([...f.calls].sort()).toEqual([`here.markPeerOwn(${B})`, `there.markPeerOwn(${A})`])
+    expect(f.deps.there).toHaveBeenCalledWith('http://localhost:8003')
+  })
+
+  it('writes only the side that says teammate: nothing for own, for a pair made before node keys, or without a record', async () => {
+    const one = world()
+    await one.connector.markOwn(pair, { here: peer(B, 'n'), there: teammate(A) })
+    expect(one.calls).toEqual([`there.markPeerOwn(${A})`])
+    const none = world()
+    await none.connector.markOwn(pair, { here: peer(B, 'n'), there: peer(A, 'n', 'http://x', false) })
+    await none.connector.markOwn(pair, { here: null, there: undefined })
+    expect(none.calls).toEqual([])
+  })
+
+  it('AC-004 a side that cannot be written now is left; the other is still corrected and nothing is thrown', async () => {
+    const f = world()
+    vi.mocked(f.deps.here.markPeerOwn).mockRejectedValue(refusal('PEER_NOT_FOUND'))
+    await expect(f.connector.markOwn(pair, { here: teammate(B), there: teammate(A) })).resolves.toBeUndefined()
+    expect(f.calls).toEqual([`there.markPeerOwn(${A})`])
   })
 })

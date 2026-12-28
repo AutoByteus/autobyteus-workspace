@@ -97,7 +97,7 @@ export const stubAgyAgentTools = (runId: string, enabledTools: readonly string[]
 
 /** The native backend's tools option for a test run: no tools, and nothing built. */
 export const stubAutoByteusRunTools = () => ({
-  exposureOf: () => buildRuntimeAgentToolExposure([]),
+  exposureOf: async () => buildRuntimeAgentToolExposure([]),
   build: () => [],
 });
 

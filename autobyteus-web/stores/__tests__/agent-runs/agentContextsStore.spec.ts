@@ -25,6 +25,7 @@ const mockAgentDef: AgentDefinition = {
   lifecycleProcessorNames: [],
   skillNames: [],
   skillScope: 'CONFIGURED',
+  extensionIds: [],
 };
 
 describe('agentContextsStore', () => {

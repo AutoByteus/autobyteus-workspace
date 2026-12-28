@@ -7,6 +7,11 @@ final class ExternalActions {
         openExternal(URL(string: "https://tailscale.com/download/ios")!, from: presenter)
     }
 
+    /// The WireGuard app's page in the App Store: no app can open WireGuard itself on an iPhone (autobyteus-951 UIS-004).
+    func getWireGuard() {
+        UIApplication.shared.open(URL(string: "https://apps.apple.com/app/wireguard/id1441195209")!)
+    }
+
     func openSettings() {
         guard let url = URL(string: UIApplication.openSettingsURLString) else { return }
         UIApplication.shared.open(url)

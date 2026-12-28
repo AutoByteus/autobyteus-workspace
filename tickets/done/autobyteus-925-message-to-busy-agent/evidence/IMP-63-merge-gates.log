@@ -1,0 +1,73 @@
+# IMP-63: repository gates on the merge commit
+# Command: pnpm check:contract-dist; pnpm check:module-cycles --ticket; pnpm check:module-cycles (scope integrated, target origin/personal = 5e77d09f71, base 5e77d09f71, candidate 569d39421b); check_licensing.py; check_repository_artifact_hygiene.py; pnpm check:test-catalog; web guard:web-boundary and guard:localization-boundary; git diff --check 5e77d09f71 HEAD -- . ':!tickets'
+# Commit: 569d39421b (f63b058dbb merged with origin/personal 5e77d09f71); macOS arm64, Node v22.23.1; 2026-12-25; Check ID: IMP-63
+# Module-cycle 'review' line, disposition: three files this ticket added join the server's existing cyclic group (433 -> 436) by imports of the
+# modules they extend; no new reciprocal folder pair. The same finding as IMP-47 (then 430 -> 433).
+## pnpm check:contract-dist
+[check:contract-dist] building autobyteus-agent-presentation-contracts, autobyteus-collaboration-stream-contracts, autobyteus-team-stream-contracts
+Scope: 3 of 14 workspace projects
+autobyteus-agent-presentation-contracts build$ tsc -p tsconfig.build.json
+autobyteus-agent-presentation-contracts build: Done
+...byteus-collaboration-stream-contracts build$ tsc -p tsconfig.build.json
+...byteus-collaboration-stream-contracts build: Done
+autobyteus-team-stream-contracts build$ tsc -p tsconfig.build.json
+autobyteus-team-stream-contracts build: Done
+[check:contract-dist] PASS: the tracked dist/ of 3 contract packages matches their source.
+exit 0
+## pnpm check:module-cycles --ticket
+module-cycles: reciprocal folder pairs at depths 1, 2 and 3, committed trees only
+scope:     ticket (evidence before integration only)
+target:    origin/personal = 5e77d09f7149de82d27ebfd7cdbad6356e57a1be
+base:      5e77d09f7149de82d27ebfd7cdbad6356e57a1be
+candidate: 569d39421bbc378485aca9f5a8c3068b497451e2 (HEAD)
+tool:      scripts/module-cycles 44a3c7001612a0df; typescript 5.9.3, vue compiler-sfc 3.5.44
+inputs:    5030 source files in 17 scopes (base), 5038 in 17 (candidate); the working tree and the index are not read
+counts (modules/edges/pairs per depth; base -> candidate):
+  total pairs: depth 1 75; depth 2 219; depth 3 253
+  package directions: 23
+new reciprocal folder pairs: 0
+removed pairs (listed, never credited): 0
+review: cyclic groups new, enlarged, merged, or with a new internal edge (membership, not size) (1)
+  files of autobyteus-server-ts/src: enlarged or merged, 436 members; prior groups [433]; members that were in no cyclic group: autobyteus-server-ts/src/agent-execution/backends/acp/session/acp-running-turn-delivery.ts, autobyteus-server-ts/src/agent-execution
+result: no new reciprocal folder pair (exit 0)
+review: 1 finding(s) above need a recorded disposition; they do not change the exit status
+exit 0
+## pnpm check:module-cycles
+module-cycles: reciprocal folder pairs at depths 1, 2 and 3, committed trees only
+scope:     integrated (strict)
+target:    origin/personal = 5e77d09f7149de82d27ebfd7cdbad6356e57a1be
+base:      5e77d09f7149de82d27ebfd7cdbad6356e57a1be
+candidate: 569d39421bbc378485aca9f5a8c3068b497451e2 (HEAD)
+tool:      scripts/module-cycles 44a3c7001612a0df; typescript 5.9.3, vue compiler-sfc 3.5.44
+inputs:    5030 source files in 17 scopes (base), 5038 in 17 (candidate); the working tree and the index are not read
+counts (modules/edges/pairs per depth; base -> candidate):
+  total pairs: depth 1 75; depth 2 219; depth 3 253
+  package directions: 23
+new reciprocal folder pairs: 0
+removed pairs (listed, never credited): 0
+review: cyclic groups new, enlarged, merged, or with a new internal edge (membership, not size) (1)
+  files of autobyteus-server-ts/src: enlarged or merged, 436 members; prior groups [433]; members that were in no cyclic group: autobyteus-server-ts/src/agent-execution/backends/acp/session/acp-running-turn-delivery.ts, autobyteus-server-ts/src/agent-execution
+result: no new reciprocal folder pair (exit 0)
+review: 1 finding(s) above need a recorded disposition; they do not change the exit status
+exit 0
+## python3 -I scripts/check_licensing.py
+Licensing is consistent.
+Tracked files scanned: 10397
+exit 0
+## python3 -I scripts/check_repository_artifact_hygiene.py
+Repository artifact hygiene check passed.
+Tracked files scanned: 132033
+Path-length threshold: 200
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presentation-dto.js
+exit 0
+## pnpm check:test-catalog
+check:test-catalog: 3778 test files in 67 groups, 723 folder lines; OK
+exit 0
+## pnpm -C autobyteus-web guard:web-boundary
+[guard:web-boundary] Passed.
+exit 0
+## pnpm -C autobyteus-web guard:localization-boundary
+[guard:localization-boundary] Passed.
+exit 0
+## git diff --check 5e77d09f71 HEAD -- . :!tickets
+exit 0

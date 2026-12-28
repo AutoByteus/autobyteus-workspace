@@ -1,28 +1,69 @@
 ## What you need to do
 
-- **Save any old Model Routing logs you need before upgrading.** At startup, AutoByteus permanently removes the legacy usage-event, decision, switch and proposal logs. Run conversations and router request history are kept. Rollback is not supported. Contact support rather than installing an older version.
-- **Check Settings → Model Routing on each node.** Without a router model, routing stays off. Choosing the router’s model turns routing on unless you explicitly switched it off. **Upgrading from v1.5.17 with a router model already chosen?** Routing is on after the upgrade even if you never turned the switch on. Turn it off if you don’t want routing requests to use tokens. An explicit off setting stays off.
-- **Windows:** AutoByteus now installs only for your account. If you installed it for all users, uninstall that copy once, choose **Keep** to preserve your agents, chats and settings, then install this version. You can still choose the installation folder.
-- **To dictate from your phone**, update both the phone app and the connected computer or server. On that node, install or update **Voice Input** in **Settings → Extensions**, turn it on and check where recordings go. Reopen the conversation and allow microphone access.
-- **For model switching in app chats**, update both AutoByteus and the app. Older chat panels keep **Try again**.
+- **Update the app, the phone app and every computer and node together.** A newer app can't load Agent Teams from an older node, an older app can't switch accounts or install an application from a file on an updated node, and messages with attached files do not go between an updated node and one that is not.
+- **Docker: update your nodes to the new image.** Run `autobyteus-docker upgrade --all`; your home, data and Chromium volumes are kept. A node pinned to an older version needs `--tag latest`. The `latest-zh` image was not published for this version.
+- **If your agents use computers:** open **Settings → Extensions** and update the **Computer Engine** to 2.0.0. Then tick **Computer Engine** under Extensions on each agent that uses computers. The computer tools now come from the Computer Engine, so until you do both, those agents have no computer tools. Your computers, their files and their logins stay.
+- **Applications that use computers:** an application no longer starts if one of its agents or Teams still names a computer tool (`create_computer`, `list_computers`, `run_in_computer`, `stop_computer`, `destroy_computer`) in `toolNames`. AutoByteus says "tool 'create_computer' is not registered". If you rely on such an application, update it before you update AutoByteus.
+- **If you use AutoByteus VPN:** after updating AutoByteus, update **AutoByteus VPN** to 1.1.1 under **Settings → Extensions**. Until then no new phone can be added over the VPN; phones you added before stay connected.
+- **If you installed Desktop Control from a beta:** update AutoByteus first, then update Desktop Control under **Settings → Extensions** on each computer where you installed it, then the agent package that uses it.
+- **If a phone you no longer trust was ever paired,** remove it and replace your saved keys.
+- **Pairing over your local network:** update both computers. A computer on an earlier version no longer appears under "Found on your local network" on an updated one.
+- **To use shared folders with a computer you control,** update both computers, then open **Nodes** once on the computer you control it from.
+- **Docker nodes on a computer with Tailscale:** update the launcher by running the install command again.
+  - macOS / Linux: `curl -fsSL https://raw.githubusercontent.com/AutoByteus/autobyteus-workspace/personal/scripts/public/docker/autobyteus-docker.sh | bash -s -- install`
+  - Windows PowerShell: `powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/AutoByteus/autobyteus-workspace/personal/scripts/public/docker/autobyteus-docker.ps1 | iex; autobyteus-docker install"`
+  - A node that was left without a container starts again with `autobyteus-docker access-code --name <node>`.
 
-## What's new since v1.5.17
+## What's New
 
-- **Choose how to continue at a usage limit.** With routing on, the run used to switch automatically. Now the **Switch model** card shows the router’s suggestion and why it picked it. Review or edit the choice, then tap to continue. Only eligible runs switch automatically, and only with **Auto-approve** on. This separate setting starts off. Application chats always wait for you.
-- **Model Routing for delegated work.** When no model was specified and an agent has no usable default, the router can pick a runtime and model. A default blocked by a known usage limit counts as unavailable. Use **Talk to the router** to teach it your preferences. **Decisions** shows 90 days of requests, including proposals, failures and cancellations.
-- **Review a paired computer’s choices** in your conversation. When it needs help starting delegated work, choose settings and start or cancel from desktop or phone.
-- **Continue a failed app chat** after a limit resets, or change models and continue without sending your question twice. You can also change the model from the chat header while idle without changing defaults for other conversations.
-- **Dictate on Android and iOS.** Tap the microphone beside Send, then Stop. The transcript goes into your draft for editing. Recording stops at ten minutes. Leaving the conversation or putting the app in the background while recording discards the clip.
+- **Send a message while an agent is working.** It goes to the agent and the work goes on. Claude, Grok 2, Codex and AutoByteus agents read it while a long shell command runs; that command moves to the background and keeps running.
+- **Shared File System:** share one folder of a Mac or Linux computer with your other computers. It appears there at the same path, so agents on all of them work in the same files, which stay on the computer that shares them. Install it under **Settings → Extensions**.
+- **AutoByteus VPN:** run your own VPN between your computers and phones, with no other server software and no account. Install it under **Settings → Extensions** on a Mac or Linux computer that stays on, and open one UDP port. Adding a phone takes one scan and then one tap.
+- **Desktop Control** for GNOME 48 or newer on Wayland (x86_64): an agent can look at this computer's screen, click, type and press keys for you. You allow it, and you can stop it at any time.
+- **Extensions bring their own tools and skills.** Tick an extension on an agent, and only that agent gets them.
+- **Tools on Agent Teams:** tools you set on a Team are given to every member, on top of its own. Running members pick up a change without a restart.
+- **Token usage per runtime and model,** with how it was paid: API key, subscription, local model or unknown. A Team or Org shows each member with what it delegated, and the total.
+- **Agents continue after an account change.** After you switch a runtime's account or sign in again, agents that were working or had stopped at the usage limit continue by themselves. Agents you stopped stay stopped.
+- **Applications can say which extensions they need,** and their page tells you when one is missing.
 
-## Improvements and fixes
+## Improvements
 
-- **Native Claude:** Use **Continue** to retry conversations with too many large images. AutoByteus sends smaller copies without changing your stored messages or pinned images. The first resize restarts the prompt cache and may retry Claude’s thinking step. **Stop** can take longer during that first resize.
-- **Voice Input:** Choose **Built-in** to transcribe on the connected node or **Other server** to send recordings to the configured provider. Linux ARM64 requires **Other server**. Check with the node owner if you’re unsure. The desktop microphone always uses the local node, even when viewing another node.
-- **Runs:** Browse a runtime’s models inside the settings menu instead of behind the Runs panel. On a failed turn, a late router suggestion no longer replaces your edits.
-- **Windows:** Updates no longer need administrator approval. Phone Setup detects Tailscale when it’s on.
-- **App developers:** With frontend SDK 0.5.0, check that the conversation page is version 2 before reading model details, structured failures or notices. If your chat supplies its own `send`, also supply `continueTurn` to enable switching.
+- After you install a newer version of an application, or edit an agent team, new and continued conversations work with the new instructions and members, without restarting AutoByteus.
+- Installing over a running application now stops the application and its agents first. It starts again when you open it.
+- The **Nodes** page shows one row per node, with a note only when something needs a look. You can take control of a paired node from its row.
+- A node reachable over your private network and your local network is listed in both places; the row you click decides which one is used.
+- **Install from file or folder** on the Applications page takes one absolute path on the node: an application folder or a `.tar.gz` file. To install a file from your computer on a node on another machine or in a container, copy it there first. On Windows, put it in the `AutoByteus-Shared` folder in your user folder and enter `/home/vncuser/AutoByteus-Shared/<file name>`.
+- An application's **Configure** says which conversations its agent settings reach.
+- Settings → Extensions says when an extension needs a desktop your computer does not have.
+- On Antigravity, **Stop** ends the current turn and keeps the run open.
 
-## Limitations and planned features
+## Security
 
-- Controlled usage-limit switches passed. We did not test a live switch from a model blocked by a real usage limit. The native AutoByteus runtime does not yet classify quota failures, including Anthropic spend caps and Kimi insufficient balances.
-- **Planned, not included in this release:** token and cost breakdowns by runtime and model in the Token Meter and Team or Org totals, billing type per row, Token Statistics by runtime and model for a selected period, API-key spending limits that stop runs, and accurate per-key and provider usage and blocked status for agents and the Runtimes page. As in v1.5.17, a run that switches models can still show a combined total and “Mixed currencies/providers”.
+- A paired phone can now do only what its screens offer, and can no longer open AutoByteus's own files. It can still start agents, which work with your rights on that computer, so remove a lost phone right away.
+
+## Fixes
+
+- An application's tools keep working after an error in its run.
+- An open application run no longer switches to **Offline** while it is working.
+- An AutoByteus agent whose turn stops on an internal error shows a failed turn and answers your next message.
+- A Team's token total no longer misses calls of its members.
+- The Docker launcher no longer leaves a node without a container when Tailscale is switched off.
+- A computer whose local address changed no longer stays listed at its old one, and pairings made with older versions can be removed.
+- Stopping a run no longer cuts off a view that is open on it, and a long list of unavailable runtimes scrolls inside the model menu.
+- Pressing Enter in a text field of the agent form no longer adds a whole group of tools.
+- The message box in an application's chat no longer shows a scrollbar while its text fits, once the application is rebuilt with application SDK 0.6.1 or later.
+
+## For application authors
+
+- To give an application's agent the computer tools, remove their names from `toolNames` and add `"extensionIds": ["computer-engine"]` to its `agent-config.json`. That version of your application needs v1.5.21 or newer with Computer Engine 2.0.0; on an older AutoByteus its agents have no computer tools.
+- New: `requiredExtensions` in `application.json`, and `applicationClient.requiredExtensions.list()`. An application that declares one needs v1.5.21 or newer.
+- `RUN_FAILED` now means a real failure. A binding with status `FAILED` becomes `ATTACHED` again when the run works again, without an event.
+
+## Good to know
+
+- The Computer Engine update from 1.0.0 to 2.0.0 is checked on Linux x86_64.
+- A continued conversation on Grok Build or Antigravity keeps the instructions it began with. New conversations use the new ones.
+- Usage from before this version is kept unchanged. A run that had used several models shows it in one "Earlier usage" row, and who paid for earlier usage is shown as unknown, except for local models.
+- Desktop Control: an agent sees everything on the screen you share, and the pictures go to its AI model provider.
+- Shared File System: writing many small files on a connected Mac is slower, and when two computers save the same file at the same moment the last save wins. If the sharing computer loses power, the last second of saved work can be lost.
+- AutoByteus on Windows can join an AutoByteus VPN but cannot run one yet. All traffic between your devices goes through the computer that runs the VPN, so it must be on.

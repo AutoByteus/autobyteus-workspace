@@ -3,10 +3,13 @@ import type { LaunchControllerFacts, OwnerCredentialService } from "../../node-a
 import { getClientIdentity } from "../security/node-access-gate.js";
 import { SetupCodeInvalidError, type SetupCodeService } from "../../node-access/services/setup-code-service.js";
 import { NoReachableAddressError, type AccessCodeService } from "../../node-access/services/access-code-service.js";
+import type { LocalNetworkAnswer } from "../../node-access/services/network-admission.js";
 
 export type NodeAccessRouteServices = Readonly<{
   setupCodes: SetupCodeService;
   accessCodes: AccessCodeService;
+  /** autobyteus-944: whether an address is on a local network of this node, and whether it admits from there. */
+  localNetworkOf(address: string): Promise<LocalNetworkAnswer>;
   ownerCredentials: OwnerCredentialService;
   /** The launch credential's "Controlled by" entry: this node's name, and since when its identity exists (REQ-022). */
   launchController(): Promise<LaunchControllerFacts>;
@@ -14,7 +17,8 @@ export type NodeAccessRouteServices = Readonly<{
 
 /**
  * `/rest/node-access/*` (node access model NA-5, NA-11): the setup exchange (exempt), and the owner routes for a setup
- * code or an access code (autobyteus-661) for another desktop, the node's owner credentials, and revoking one ("Disconnect" revokes the desktop's own).
+ * code or an access code (autobyteus-661) for another desktop, whether an address is on this node's local network
+ * (autobyteus-944), the node's owner credentials, and revoking one ("Disconnect" revokes the desktop's own).
  */
 export async function registerNodeAccessRoutes(app: FastifyInstance, services: NodeAccessRouteServices): Promise<void> {
   app.post<{ Body: { setupCode?: unknown; desktopName?: unknown } }>("/node-access/setup-exchanges", async (request, reply) => {
@@ -44,6 +48,10 @@ export async function registerNodeAccessRoutes(app: FastifyInstance, services: N
       throw error;
     }
   });
+
+  // autobyteus-944: how a pair with a node at `address` (a URL or `host[:port]`) would go; asked by the owner's window.
+  app.get<{ Querystring: { address?: string } }>("/node-access/local-network", async (request) =>
+    ({ localNetwork: await services.localNetworkOf(String(request.query.address ?? "")) }));
 
   // autobyteus-661 REQ-022 (Controlled by): the caller's own entry is `current`; the launch credential is listed for its holder.
   app.get("/node-access/owner-credentials", async (request) => {

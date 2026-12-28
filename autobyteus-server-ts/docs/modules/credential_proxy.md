@@ -338,9 +338,8 @@ order: refuses an unknown relay, kind, path or method (`PATH_NOT_ALLOWED`); a
 credential (no swap) and writes one activity line. Every reply it sends is marked
 `x-autobyteus-relay-reply: forwarded | refused`; the relayed side passes a marked
 reply unchanged (a provider 401 stays the provider's) and maps an unmarked one:
-401 → `RELAY_PEER_NOT_ACCEPTED`, 403 with a code → `RELAY_PEER_REFUSED`, 503
-`NODE_IDENTITY_NOT_MIGRATED` → `RELAY_PEER_UNAVAILABLE`, any other →
-`RELAY_PEER_FAILED`. Before sending it refuses `RELAY_PEER_UNAVAILABLE` (not a
+401 → `RELAY_PEER_NOT_ACCEPTED`, 403 with a code → `RELAY_PEER_REFUSED`, any
+other → `RELAY_PEER_FAILED`. Before sending it refuses `RELAY_PEER_UNAVAILABLE` (not a
 paired peer, or remote collaboration off), `RELAY_BODY_TOO_LARGE`, and after
 `RELAY_PEER_UNREACHABLE`. There is never a fallback to local credentials.
 
@@ -393,8 +392,9 @@ events.
 clears it when it closes it. The process singletons read it: the model catalog,
 runtime availability and sign-in, the native provider settings, the Claude client
 and the Codex app-servers (`processNodeRelayAccess`), and Grok discovery. On a
-relayed node a singleton that finds no slot refuses loudly; the standalone host
-never sets it.
+relayed node a singleton that finds no slot refuses loudly. The standalone host sets
+it the same way, except on a relayed node: it has no peers, so its runtimes are
+refused there.
 
 ## Activity Log
 

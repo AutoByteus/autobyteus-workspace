@@ -1,0 +1,24 @@
+# API-42 real dsh 0.3.0-rc.4 with a scripted DeepSeek; clone and environment as API-41; no account, no cost
+# RUN_DEEPSEEK_HARNESS_SCRIPTED_E2E=1 DEEPSEEK_HARNESS_COMMAND=<dsh> node_modules/.bin/vitest run tests/e2e/runtime/deepseek-runtime/deepseek-harness-scripted-provider.e2e.test.ts --no-watch --maxWorkers=2
+
+== before the correction
+ ✓ tests/e2e/runtime/deepseek-runtime/deepseek-harness-scripted-provider.e2e.test.ts (6 tests) 36203ms
+     ✓ keeps a running session on A through Use and removal; restore requires a selection and takes C  5072ms
+     ✓ records each dsh compaction as a completed provider compaction boundary that archives the raw traces, and the conversation continues (AC-010, AC-011)  2085ms
+     ✓ records a refused compaction call as a failed compaction with no rotation (AC-010 failure)  1307ms
+     ✓ keeps a turn alive while the model streams only keep-alive events for longer than the idle timeout, and fails a stalled stream with ACP_TURN_IDLE_TIMEOUT (AC-012)  22111ms
+     ✓ measures the memory of several concurrent dsh processes (RSK-004)  5169ms
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+usage in its log line: "usage":[[null,null],[null,null],[null,null],[null,null],[null,null],[null,null],[null,null],[null,null]],"files":["active","segment","segment","segment","segment"]
+
+== after the correction
+ ✓ tests/e2e/runtime/deepseek-runtime/deepseek-harness-scripted-provider.e2e.test.ts (6 tests) 36259ms
+     ✓ keeps a running session on A through Use and removal; restore requires a selection and takes C  5123ms
+     ✓ records each dsh compaction as a completed provider compaction boundary that archives the raw traces, and the conversation continues (AC-010, AC-011)  1927ms
+     ✓ records a refused compaction call as a failed compaction with no rotation (AC-010 failure)  1279ms
+     ✓ keeps a turn alive while the model streams only keep-alive events for longer than the idle timeout, and fails a stalled stream with ACP_TURN_IDLE_TIMEOUT (AC-012)  22197ms
+     ✓ measures the memory of several concurrent dsh processes (RSK-004)  5251ms
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+usage in its log line: "usage":[["deepseek_harness_call",11374],["deepseek_harness_call",13751],["deepseek_harness_compaction_call",11575],["deepseek_harness_compaction_call",9140],["deepseek_harness_call",13891],["deepseek_harness_compaction_call",11518],["deepseek_harness_compaction_call",9140],["deepseek_harness_call",11563]],"files":["active","segment","segment","segment","segment"]

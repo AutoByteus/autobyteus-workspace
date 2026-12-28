@@ -1,0 +1,14 @@
+  5542 queue/changed {"entries":[],"runningPromptId":"U1","runningKind":"prompt"}
+  5652    MODEL asked, answers FIRST
+  5667 agent_message_chunk FIRST | _meta.promptId U1
+  5688 turn_completed {"prompt_id":"U1","stop_reason":"end_turn","usage":true}
+  5688 queue/changed {"entries":[]}
+  5689 prompt response end_turn
+  5689 >> interject Missed message
+  5716 steer_settled {"interjectionId":"U2","state":"queued_for_next_turn","resentText":"Missed message"}
+  5716 queue/changed {"entries":[],"runningPromptId":"remote-turn-U3","runningKind":"prompt"}
+  5716 interject answer {"result":{"status":"queued"}}
+  5736    MODEL asked, answers ANSWER TO MESSAGE
+  5743 agent_message_chunk ANSWER TO MESSAGE | _meta.promptId remote-turn-U3
+  5756 queue/changed {"entries":[]}
+  5756 turn_completed {"prompt_id":"remote-turn-U3","stop_reason":"end_turn","usage":false}

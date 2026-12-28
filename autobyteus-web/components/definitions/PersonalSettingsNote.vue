@@ -15,17 +15,18 @@ import type { PersonalSettingsBase } from '~/types/personalSettings'
 
 /**
  * The one note line under an editor's title for a definition whose settings can be personal
- * (a package definition, or a built-in agent). Agents name four settings; Teams and Orgs two.
+ * (a package definition, or a built-in agent). It names the settings of that kind.
  */
 const props = defineProps<{
   base?: PersonalSettingsBase | null
-  kind: 'agent' | 'collaboration'
+  kind: 'agent' | 'agent_team' | 'agent_org'
 }>()
 const { t } = useLocalization()
 
 const messageKey = computed(() => {
   if (!props.base) return null
-  if (props.kind === 'collaboration') return 'personalSettings.note.collaboration.package'
+  if (props.kind === 'agent_team') return 'personalSettings.note.agentTeam.package'
+  if (props.kind === 'agent_org') return 'personalSettings.note.agentOrg.package'
   return props.base === 'BUILT_IN' ? 'personalSettings.note.agent.builtIn' : 'personalSettings.note.agent.package'
 })
 </script>

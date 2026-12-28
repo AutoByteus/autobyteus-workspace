@@ -1,0 +1,74 @@
+// Shared by the desktop and phone scripts: the application frame and the message box's geometry inside it.
+// Several applications can be kept alive at once: take the frame whose element is shown.
+export async function appFrame(page) {
+  for (const frame of page.frames().filter((f) => f.url().includes('/rest/application-pages/') && !f.isDetached())) {
+    const element = await frame.frameElement().catch(() => null);
+    if (element && await element.isVisible().catch(() => false)) return frame;
+  }
+  return null;
+}
+export const measure = (frame) => frame.evaluate(() => {
+  const box = document.querySelector('[data-testid="agent-chat-input"]');
+  const s = getComputedStyle(box);
+  const border = parseFloat(s.borderLeftWidth) + parseFloat(s.borderRightWidth);
+  const r = (el) => { if (!el || !el.getClientRects().length) return null; const b = el.getBoundingClientRect(); return { x: +b.x.toFixed(1), y: +b.y.toFixed(1), w: +b.width.toFixed(1), h: +b.height.toFixed(1), bottom: +b.bottom.toFixed(1) }; };
+  return { view: `${innerWidth}x${innerHeight}@${+devicePixelRatio.toFixed(3)}`, h: +box.getBoundingClientRect().height.toFixed(2), client: box.clientHeight, scroll: box.scrollHeight,
+    bar: +(box.offsetWidth - box.clientWidth - border).toFixed(2), lines: box.value.split('\n').length, box: r(box),
+    send: r(document.querySelector('[data-testid="agent-chat-send"]')), mic: r(document.querySelector('.abc-mic')) };
+});
+export const LINES = (n) => Array.from({ length: n }, (_, i) => `line ${i + 1} of an invented note`).join('\n');
+export const brief = (m) => `h=${m.h} client=${m.client} scroll=${m.scroll} bar=${m.bar}`;
+// A sandboxed frame made before the driver attached is not listed: reload the application's page from its own menu.
+export async function freshFrame(page) {
+  if (!(await appFrame(page))) {
+    await page.locator('[data-testid="application-controls-menu-button-row"]:visible').first().click();
+    await page.waitForTimeout(600);
+    const item = page.locator('[data-testid="application-controls-reload"]:visible').first();
+    if (!(await item.isVisible())) console.log('menu items:', await page.locator('[data-testid="application-controls-menu-row"]:visible').innerText());
+    await item.click();
+    for (let i = 0; i < 40 && !(await appFrame(page)); i += 1) await page.waitForTimeout(250);
+  }
+  // The reload replaces the frame: wait until the one found really shows the page.
+  for (let i = 0; i < 60; i += 1) {
+    const frame = await appFrame(page);
+    if (frame && await frame.locator('#bb').isVisible().catch(() => false)) {
+      await page.waitForTimeout(1000);
+      if (!frame.isDetached()) return frame;
+    }
+    await page.waitForTimeout(250);
+  }
+  throw new Error('the application page did not come up');
+}
+export async function openChat(page) {
+  const frame = await freshFrame(page);
+  const input = frame.locator('[data-testid="agent-chat-input"]');
+  if (!(await input.isVisible())) { await frame.locator('[data-testid="agent-chat-launcher"]').click(); await input.waitFor(); }
+  await page.waitForTimeout(500);
+  return frame;
+}
+export async function reloadPage(page) {
+  const old = await appFrame(page);
+  await page.locator('[data-testid="application-controls-menu-button-row"]:visible').first().click();
+  await page.waitForTimeout(500);
+  await page.locator('[data-testid="application-controls-reload"]:visible').first().click();
+  for (let i = 0; i < 80; i += 1) {
+    await page.waitForTimeout(250);
+    const frame = await appFrame(page);
+    if (frame && frame !== old && await frame.locator('#bb').isVisible().catch(() => false)) {
+      await page.waitForTimeout(800);
+      if (!frame.isDetached()) return frame;
+    }
+  }
+  throw new Error('the reloaded page did not come up');
+}
+// What grow() reads, asked for again in the page: the box's integer sizes and its real border.
+export const parts = (frame) => frame.evaluate(() => {
+  const box = document.querySelector('[data-testid="agent-chat-input"]');
+  const was = box.style.height; box.style.height = 'auto';
+  const s = getComputedStyle(box);
+  const out = { scroll: box.scrollHeight, offset: box.offsetHeight, client: box.clientHeight, autoHeight: +box.getBoundingClientRect().height.toFixed(3),
+    border: +(parseFloat(s.borderTopWidth) + parseFloat(s.borderBottomWidth)).toFixed(3) };
+  box.style.height = was;
+  out.written = Math.min(out.scroll + out.offset - out.client, 168);
+  return out;
+});

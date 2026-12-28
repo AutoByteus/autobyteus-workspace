@@ -1,0 +1,69 @@
+# Case: E10
+# Command: node tools/e10.mjs
+# Commits: AutoByteus 7d07dfc871 (product 6f62379da8), extensions 28cffb6, file server d2b23db
+# Environment: VMs: e834-a (office, Ubuntu 24.04, kernel 7.0), e834-b (laptop, 6.8), e834-c (study, 7.0); built server in each, page in headless Chrome
+# Date (UTC): 2026-12-23; times in the lines are UTC
+
+22:12:31 --- share file, laptop (connected) to office
+22:12:41 A sender turn took 5.552 s
+22:12:41 A sender page: ne on that node and try once more. Then report the tool's result exactly and stop.
+DA
+Daily Assistant
+delegate_task
+· → /daily-assistant
+list_available_agents
+delegate_task
+· → /daily_assistant
+daily_assistant · Claude Agent SDK · haiku · Chosen by daily_assistant
+The first call was refused — node "office" has no agent at /daily-assistant. list_available_agents on node "office" showed the agent there is at /daily_assistant (underscore), so I retried with that address.
+Result of the retry, exactly as returned:
+{"delegated":true,"target_kind":"agent","target_agent_run_id":"daily_assistant_7086b81d5fae425588d344287b39d29e","node":"office","task_id":"ad_hoc_task_0bf485b1-a766-4dae-abb2-99911218db8e","launches":[{"name":"daily_assistant","runtime":"claude_agent_sdk","model":"haiku","chosen_by":"delegator","chooser":"daily_assistant"}],"files_sent":1}
+Context Files (0)
+(drag, paste, or upload)
+22:12:42 office received: GIVEN: You have a new task from the agent with sender run id "daily_assistant_83af9d6534c54a2e8edcb4d3fa9f80b9" on node "laptop". / When you finish, or need something you can't get yourself, tell that agent using send_message_to with target_agent_run_id set to that sender run id and node set to "laptop". /  / Description: / E10A: reply with the absolute path of every reference file you were given, each with its first line. Do nothing else and send no message. /  / Reference files: / - /Volumes/autobyteus-files/projects/before.txt | STORED:
+22:12:42 page errors: []
+22:12:46 --- a share file and a file outside it in one message, office to laptop (connected)
+22:12:56 B sender turn took 6.075 s
+22:12:56 B sender page:  it.
+delegate_task
+· → /daily_assistant
+daily_assistant · Claude Agent SDK · haiku · Chosen by daily_assistant
+First call result (address /daily-assistant was refused):
+{"delegated":false,"message":"Node \"laptop\" has no Agent or Agent Team at /daily-assistant that can be delegated to. If you have list_available_agents, call it with this node to see what it offers."}
+list_available_agents on node laptop returned one agent: Daily Assistant, address /daily_assistant.
+Second call result (with /daily_assistant):
+{"delegated":true,"target_kind":"agent","target_agent_run_id":"daily_assistant_bd11a2de1ca74a569c4d66c1c9ee9451","node":"laptop","task_id":"ad_hoc_task_03448604-0d89-450d-8a0f-a18ec5670fc5","launches":[{"name":"daily_assistant","runtime":"claude_agent_sdk","model":"haiku","chosen_by":"delegator","chooser":"daily_assistant"}],"files_sent":2}
+Context Files (0)
+(drag, paste, or upload)
+22:12:57 laptop received: GIVEN: You have a new task from the agent with sender run id "daily_assistant_1e373bf2924e42cd9c0f4311c10a35cb" on node "office". / When you finish, or need something you can't get yourself, tell that agent using send_message_to with target_agent_run_id set to that sender run id and node set to "office". /  / Description: / E10B: reply with the absolute path of every reference file you were given, each with its first line. Do nothing else and send no message. /  / Reference files: / - /Volumes/autobyteus-files/projects/before.txt / - /home/admin/j/data/memory/agents/daily_assistant_bd11a2de1ca74a569c4d66c1c9ee9451/received_files/daily_assistant_1e373bf2924e42cd9c0f4311c10a35cb/outside.txt | STORED: | /home/admin/j/data/memory/agents/daily_assistant_bd11a2de1ca74a569c4d66c1c9ee9451/received_files/daily_assistant_1e373bf2924e42cd9c0f4311c10a35cb/outside.txt
+22:12:57 --- a share file to a node that is not connected (study)
+22:13:10 study fileShares: [{"computer":null,"name":"usbwork","path":"/Volumes/autobyteus-files/usbwork","state":"ok"}]
+22:13:20 C sender turn took 6.063 s
+22:13:20 C sender page:  call list_available_agents to find the right one on that node and try once more. Then report the tool's result exactly and stop.
+DA
+Daily Assistant
+delegate_task
+· → /daily-assistant
+list_available_agents
+delegate_task
+· → /daily_assistant
+daily_assistant · Claude Agent SDK · haiku · Chosen by daily_assistant
+The first attempt was refused because /daily-assistant does not exist on node "study". I called list_available_agents for that node, which offered /daily_assistant, and retried once.
+Result of the retry:
+{"delegated":true,"target_kind":"agent","target_agent_run_id":"daily_assistant_005e858dd71d4e9fa24590967573c173","node":"study","task_id":"ad_hoc_task_eb1416b4-553c-4848-96fc-7e8b55a7ccd4","launches":[{"name":"daily_assistant","runtime":"claude_agent_sdk","model":"haiku","chosen_by":"delegator","chooser":"daily_assistant"}],"files_sent":1}
+Context Files (0)
+(drag, paste, or upload)
+22:13:23 study received: GIVEN: You have a new task from the agent with sender run id "daily_assistant_715c7517d9d5436c8f44403fd962d7a6" on node "office". / When you finish, or need something you can't get yourself, tell that agent using send_message_to with target_agent_run_id set to that sender run id and node set to "office". /  / Description: / E10C: reply with the absolute path of every reference file you were given, each with its first line. Do nothing else and send no message. /  / Reference files: / - /home/admin/j/data/memory/agents/daily_assistant_005e858dd71d4e9fa24590967573c173/received_files/daily_assistant_715c7517d9d5436c8f44403fd962d7a6/before.txt | STORED: | /home/admin/j/data/memory/agents/daily_assistant_005e858dd71d4e9fa24590967573c173/received_files/daily_assistant_715c7517d9d5436c8f44403fd962d7a6/before.txt
+22:13:23 --- a link inside the share that leads out of it, laptop to office: /Volumes/autobyteus-files/projects/link-out.txt -> /etc/hostname
+22:13:30 D sender turn took 3.043 s
+22:13:30 D sender page: "office", recipient_address "/daily-assistant", reference_files ["/Volumes/autobyteus-files/projects/link-out.txt"], runtime_model {"runtime":"claude_agent_sdk","model":"haiku"}, and this description: "E10D: reply with the absolute path of every reference file you were given, each with its first line. Do nothing else and send no message." If that recipient_address is refused, call list_available_agents to find the right one on that node and try once more. Then report the tool's result exactly and stop.
+DA
+Daily Assistant
+delegate_task
+· → /daily-assistant
+The delegation was not created. Exact tool result:
+{"delegated":false,"message":"/Volumes/autobyteus-files/projects/link-out.txt is outside your workspace, so nothing was sent. Only files in your workspace (/Volumes/autobyteus-files/projects) can go to another node; copy the file there first."}
+Context Files (0)
+(drag, paste, or upload)
+22:13:41 office received: STORED:
+22:13:41 page errors: []

@@ -9,7 +9,7 @@ import type { DelegationPlacement, RemoteAgentPlacement } from "../../collaborat
 import type { PeerNodeRef, RemoteAgentLaunch, RemoteRunChannel, RemoteStartedTeamMember } from "../remote/remote-run-channel.js";
 import type { OutgoingFiles } from "../remote/outgoing-files.js";
 import type { PeerRunNodes } from "../remote/peer-run-nodes.js";
-import type { TransferredFile } from "../remote/transferred-files.js";
+import type { SentFile } from "../remote/transferred-files.js";
 import type { PeerRunStateNotices } from "../remote/peer-run-state-notices.js";
 import { REMOTE_REFUSAL, REMOTE_ROOT_REFUSAL_TEXT } from "../remote/remote-refusal-codes.js";
 import type { DelegationIndex } from "../../delegation/delegation-index.js";
@@ -114,7 +114,7 @@ export class TaskDelegation {
     /** autobyteus-587: a peer delegation's reference files, uploaded to that node before its run starts (DS-001). */
     outgoing: Pick<OutgoingFiles, "send">;
     /** A message to a run on a peer node, over its link, with the files already on that node (`deliverMessageToPeerRun`, autobyteus-591 DN-8). */
-    deliverToPeerRun(input: RunWorkMessage & Readonly<{ nodeId: string; files: readonly TransferredFile[] }>): Promise<AgentOperationResult>;
+    deliverToPeerRun(input: RunWorkMessage & Readonly<{ nodeId: string; files: readonly SentFile[] }>): Promise<AgentOperationResult>;
     /** autobyteus-587 RF-14 (SR-011): the node a delegated run is on, checked before a saved Task is given to it. */
     nodes: Pick<PeerRunNodes, "check">;
     /** What a peer run's node is told of its delegation state, in the run's order (autobyteus-591 DN-1b). */
@@ -343,7 +343,7 @@ export class TaskDelegation {
     const senderReference = runReferenceOf(input.senderRun);
     let taskId: string, content: string, referenceFiles: readonly string[], entryAgentRunId: string, taskReference: string;
     let nodeId: string | undefined;
-    let files: readonly TransferredFile[] = [];
+    let files: readonly SentFile[] = [];
     const execution = input.assign.delegatedRun;
     try {
       if (senderReference && this.dependencies.tree().currentTaskOf(senderReference)) {
@@ -407,7 +407,7 @@ export class TaskDelegation {
    * DN-8: the peer run's node is told it is open (in the run's order, after any notice in flight, DN-1b), then its work goes
    * over the run's link. A notice its node did not confirm fails the delivery; the notice stays owed.
    */
-  private async toPeerRunAgain(execution: TaskExecutionReference, nodeId: string, work: RunWorkMessage, files: readonly TransferredFile[]): Promise<AgentOperationResult> {
+  private async toPeerRunAgain(execution: TaskExecutionReference, nodeId: string, work: RunWorkMessage, files: readonly SentFile[]): Promise<AgentOperationResult> {
     const noticed = await this.dependencies.peerNotices.changed({ run: execution, nodeId });
     if (!noticed.confirmed) return { accepted: false, code: "TASK_WORK_NOT_DELIVERED", message: noticed.message };
     return this.dependencies.deliverToPeerRun({ ...work, nodeId, files });

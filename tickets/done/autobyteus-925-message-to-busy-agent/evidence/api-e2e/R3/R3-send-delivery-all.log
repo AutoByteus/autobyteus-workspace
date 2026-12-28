@@ -1,0 +1,28 @@
+# send-delivery probe, whole run with the three autobyteus-925 cases
+# Command: env -u AUTOBYTEUS_TEST_VAULT pnpm -C autobyteus-web test:e2e:send-delivery --output-dir <fresh dir>
+# Commit: d1b4e0f508 plus the three cases
+# Environment: built node, nuxt dev, headless Chrome, scripted Antigravity CLI; macOS arm64; load 9 at the start
+# Date: 2026-12-25T08:27:16Z
+# Look for: 19 cases Pass, SDD-20 Fail (the defect); SDD-01 to 17 are the cases that were there before
+
+[send-delivery] SDD-01 Pass
+[send-delivery] SDD-03 Pass
+[send-delivery] SDD-04 Pass
+[send-delivery] SDD-05 Pass
+[send-delivery] SDD-06 Pass
+[send-delivery] SDD-13 Pass
+[send-delivery] SDD-07 Pass
+[send-delivery] SDD-10 Pass
+[send-delivery] SDD-11 Pass
+[send-delivery] SDD-18 Pass
+[send-delivery] SDD-20 Fail: neither waiting message is lost: each stays in the conversation or comes back into the box
+[send-delivery] SDD-02 Pass
+[send-delivery] SDD-08 Pass
+[send-delivery] SDD-12 Pass
+[send-delivery] SDD-09 Pass
+[send-delivery] SDD-14 Pass
+[send-delivery] SDD-15 Pass
+[send-delivery] SDD-16 Pass
+[send-delivery] SDD-17 Pass
+[send-delivery] SDD-19 Pass
+[send-delivery] result Fail

@@ -297,6 +297,31 @@ test('validator accepts declared configuration fields of every kind', async () =
   assert.equal(validation.valid, true);
 });
 
+test('pack and validate accept required extensions, and refuse a wrong declaration naming the field', async () => {
+  const target = path.join(await createTempDirectory('required-extensions'), 'sample-app');
+  await materializeApplicationTemplate({ targetDirectory: target, applicationId: 'sample-app', applicationName: 'Sample App' });
+  await rewriteApplicationManifest(target, { requiredExtensions: ['computer-engine'] });
+  const result = await packApplicationProject({ projectRoot: target });
+  assert.deepEqual((await validateApplicationPackage(result.packageRoot)).diagnostics, []);
+  const manifestPath = path.join(result.packageRoot, 'applications/sample-app/application.json');
+  const packed = JSON.parse(await fs.readFile(manifestPath, 'utf8'));
+  assert.deepEqual(packed.requiredExtensions, ['computer-engine']);
+
+  for (const [requiredExtensions, message] of [
+    ['computer-engine', 'requiredExtensions must be an array of extension ids.'],
+    [[''], 'requiredExtensions[0] must be an extension id.'],
+    [['computer-engine', 'computer-engine'], "requiredExtensions contains duplicate id 'computer-engine'."],
+  ]) {
+    await fs.writeFile(manifestPath, `${JSON.stringify({ ...packed, requiredExtensions }, null, 2)}\n`);
+    const validation = await validateApplicationPackage(result.packageRoot);
+    assert.equal(validation.valid, false);
+    assert.deepEqual(validation.diagnostics.map(({ path: at, message: said }) => [at, said]), [['requiredExtensions', message]]);
+  }
+
+  await rewriteApplicationManifest(target, { requiredExtensions: ['computer-engine', 'computer-engine'] });
+  await assert.rejects(packApplicationProject({ projectRoot: target }), /requiredExtensions contains duplicate id 'computer-engine'\./);
+});
+
 test('validator reports actionable diagnostics for missing generated files', async () => {
   const target = path.join(await createTempDirectory('invalid'), 'sample-app');
   await materializeApplicationTemplate({

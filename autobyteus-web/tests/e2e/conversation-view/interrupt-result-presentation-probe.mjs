@@ -5,8 +5,8 @@
 // and shows nothing, then the rebind's status decides; a real failure shows one plain message naming the agent,
 // never its run id. For a standalone run and a Team member.
 // The probe owns a Nuxt dev server, headless Chrome, and a WebSocket server that speaks the current
-// agent and Team stream contracts; every GraphQL request, the health check and the
-// agent-package-definitions feed are answered by the probe.
+// agent and Team stream contracts and every GraphQL request of the page's own; the window's questions are
+// the shared app-shell stub's, and a request neither answers fails the probe.
 // Command: pnpm -C autobyteus-web test:e2e:interrupt-result-presentation --output-dir <fresh dir>
 
 import assert from 'node:assert/strict';
@@ -19,6 +19,7 @@ import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright-core';
 import { WebSocketServer } from 'ws';
 import { parseTeamStreamServerMessage, teamRunExecutionTreeDtoSchema } from '@autobyteus/team-stream-contracts';
+import { answerAppShell } from '../fixtures/app-shell-stub.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const webDir = path.resolve(here, '../../..');
@@ -160,7 +161,7 @@ const graphqlAnswers = {
   }),
   GetTeamMemberFileChanges: () => ({ getTeamMemberFileChanges: [] }),
   // Baseline fix (autobyteus-516, before 688): each window reads its node's extensions at start; none are installed here.
-  GetExtensions: () => ({ extensions: { catalog: 'verified', platform: 'darwin-arm64', extensions: [] } }),
+  GetExtensions: () => ({ extensions: { catalog: 'verified', platform: 'darwin-arm64', userDesktop: null, extensions: [] } }),
 };
 
 const sendJson = (socket, message) => socket.send(JSON.stringify(message));
@@ -294,6 +295,7 @@ let executionError;
 let nuxtLogError;
 let nextContextId = 1;
 const activeContexts = new Map();
+const appShells = [];
 evidence.cleanup.contexts = [];
 
 const recordFailure = (id, error) => {
@@ -352,22 +354,14 @@ try {
     const context = await browser.newContext({ viewport: { width: 1000, height: 760 }, locale: 'en-US' });
     const contextId = `context-${nextContextId++}`;
     activeContexts.set(context, contextId);
-    await context.route('**/rest/health', (route) => route.fulfill({ status: 200, body: '{"status":"ok"}' }));
-    // The app opens the node's definition change feed on startup; a connected frame is all it needs.
-    await context.routeWebSocket(/\/ws\/agent-package-definitions(\?|$)/, (ws) => {
-      evidence.frames.push({ direction: 'connect', kind: 'agent-package-definitions' });
-      ws.send(JSON.stringify({ type: 'connected' }));
-    });
-    // Baseline fix (autobyteus-533): the window also opens the update-notifications stream (autobyteus-210).
-    await context.routeWebSocket(/\/ws\/update-notifications(\?|$)/, () => undefined);
+    appShells.push(await answerAppShell(context));
+    // The run and Team streams are this probe's own server's.
+    await context.routeWebSocket(/\/ws\/agent(-team)?\//, (socket) => { socket.connectToServer(); });
     await context.route('**/graphql', (route) => {
       const operationName = route.request().postDataJSON()?.operationName ?? null;
       evidence.graphqlOperations.push(operationName);
       const answer = graphqlAnswers[operationName];
-      if (!answer) {
-        recordFailure('graphql-harness', new Error(`Unexpected GraphQL operation '${operationName}'`));
-        return route.fulfill({ status: 500, contentType: 'application/json', body: '{"errors":[{"message":"unexpected operation"}]}' });
-      }
+      if (!answer) return route.fallback();
       return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ data: answer() }) });
     });
     const page = await context.newPage();
@@ -621,6 +615,11 @@ try {
   };
   if (!evidence.cleanup.fixtureRemoved) {
     recordFailure('cleanup-fixture', new Error(`Owned fixture still exists at ${installedPagePath}`));
+  }
+
+  evidence.unanswered = [...new Set(appShells.flatMap((shell) => shell.unanswered))];
+  if (evidence.unanswered.length > 0) {
+    recordFailure('unanswered-requests', new Error(`Requests nobody answered: ${evidence.unanswered.join(', ')}`));
   }
 
   for (const eventType of ['pageerror', 'console:error']) {

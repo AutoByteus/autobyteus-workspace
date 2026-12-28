@@ -1,0 +1,7 @@
+# API-13 token-statistics-ui-probe.mjs --skip-server-build, real built server and nuxt dev, Google Chrome; commit 5233050c71 (code 200e79806a), fresh clone /private/tmp/api687/clone, macOS 26.6 arm64, node v22.23.1, 2026-12-24
+result: Pass
+scenarios: TS-E2E-001-default-and-chart, TS-E2E-001-request-coherence, TS-E2E-002-truth-matrix-and-gaps, TS-E2E-003-detailed-usage, TS-E2E-001-loading-failure-retry, TS-E2E-004-run-details, TS-E2E-005-negative-file-boundary, TS-E2E-005-narrow-keyboard, TS-E2E-005-zh-CN
+failures: []
+remarks: {"team": ["100 without a price"], "counted": [], "notKnown": ["part has no price"]}
+runsByCost: {"descending": ["E2E Product Team", "Standalone Assistant", "Subscription only", "Unknown billing, large", "Unknown billing, small"], "ascending": ["Unknown billing, small", "Unknown billing, large", "Subscription only", "Standalone Assistant", "E2E Product Team"]}
+remarks: ["100 无价格", "部分无价格"]

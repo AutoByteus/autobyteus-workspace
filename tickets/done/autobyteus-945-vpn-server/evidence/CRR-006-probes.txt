@@ -1,0 +1,103 @@
+CRR-006: probes for the failure-origin review of API-REV-001
+Code: workspace 1db6cbf876 (HEAD 219e37a8fb adds evidence only). The probe files were temporary copies of the named
+spec files' helpers with the cases below; they were deleted after the run. Every case states the wanted behavior, so a
+failing case reproduces the fault.
+
+== R4: Phone Setup makes a code again when it is opened again (API-31) ==
+File: autobyteus-web/components/settings/phone/__tests__/ZzCrr006.probe.spec.ts
+      = lines before "describe('Phone Setup on a VPN the owner runs'" of VpnPhoneSetup.spec.ts, then the cases below
+Run:  cd autobyteus-web && NUXT_TEST=true npx vitest run components/settings/phone/__tests__/ZzCrr006.probe.spec.ts
+
+describe('CRR-006 probe', () => {
+  const vpnCodes = () => apiServiceMock.post.mock.calls.filter(([url]) => url === '/private-network/phones');
+  const awayAndBack = async (wrapper: Awaited<ReturnType<typeof mountPanel>>) => {
+    await wrapper.get('[data-testid="phone-tab-tailscale"]').trigger('click');
+    await flushPromises();
+    await wrapper.get('[data-testid="phone-tab-vpn"]').trigger('click');
+    await flushPromises();
+  };
+  it('R4a a renewed phone, then another tab and back: no new code without a press', async () => {
+    routeQuery.current = { way: 'vpn', renew: 'dev_old' };
+    phones.phones = [{ device: 'dev_old', name: 'Pixel 9', onNetwork: false, paired: true }];
+    setProvider();
+    const wrapper = await mountPanel();
+    phones.phones[0]!.onNetwork = true;
+    await later();
+    expect(wrapper.find('[data-testid="phone-vpn-renewed"]').exists()).toBe(true);
+    expect(vpnCodes()).toHaveLength(1);
+    await awayAndBack(wrapper);
+    expect(vpnCodes()).toHaveLength(1);
+  });
+  it('R4b "Add a phone", the phone is connected, then another tab and back: no new code without a press', async () => {
+    routeQuery.current = { way: 'vpn' };
+    setProvider();
+    const wrapper = await mountPanel();
+    phones.phones[0]!.onNetwork = true; phones.phones[0]!.paired = true;
+    devices = [paired('device_new', 'Phone')];
+    await later();
+    expect(wrapper.find('[data-testid="phone-vpn-done"]').exists()).toBe(true);
+    expect(vpnCodes()).toHaveLength(1);
+    await awayAndBack(wrapper);
+    expect(vpnCodes()).toHaveLength(1);
+  });
+  it('R4c control: opened without the request, tab away and back', async () => {
+    setProvider();
+    const wrapper = await mountPanel();
+    await awayAndBack(wrapper);
+    expect(vpnCodes()).toHaveLength(0);
+  });
+});
+
+Output:
+   x R4a: expected the list of POST /private-network/phones to have a length of 1 but got 2
+   x R4b: expected the list of POST /private-network/phones to have a length of 1 but got 2
+   v R4c (control): 0 requests
+   Tests  2 failed | 1 passed (3)
+
+== R5: an enabled extension before the node has started it (API-29) ==
+R5a. File: autobyteus-server-ts/tests/unit/extensions/zz-crr006-a.probe.test.ts = extension-manager.test.ts plus:
+
+  it("R5a CRR-006: a new node process, before startEnabled(): an enabled extension counts as starting", async () => {
+    publisher.publishCatalog([await publisher.publishPackage(describeTestExtension())]);
+    await manager.list({ refreshCatalog: true });
+    await installed("hello");
+    await manager.stopAll();
+    steer("hello").calls.length = 0;
+    manager = newManager();
+    const before = await itemOf("hello");
+    console.log("R5a item before startEnabled:", JSON.stringify({ enabled: before?.enabled, starting: (before as never as { starting?: boolean })?.starting, calls: steer("hello").calls }));
+    expect(before).toMatchObject({ enabled: true, starting: true });
+  });
+
+
+Run:  cd autobyteus-server-ts && npx vitest run tests/unit/extensions/zz-crr006-a.probe.test.ts -t R5
+Output:
+   R5a item before startEnabled: {"enabled":true,"starting":false,"calls":[]}
+   x R5a: expected object to match { enabled: true, starting: true }
+
+R5b. File: autobyteus-server-ts/tests/unit/private-network/zz-crr006-b.probe.test.ts = the head of
+     headless-vpn-start.test.ts plus:
+
+describe("CRR-006 probe", () => {
+  it("R5b an enabled extension the node has not started yet: starting, not FAILED", async () => {
+    const vpn = node();
+    vpn.failing.page = new ExtensionError("ACTION_FAILED", "AutoByteus VPN is turned off on this node.");
+    expect(await ask(vpn.start)).toEqual({ state: "starting" });
+  });
+});
+
+Output:
+     × R5b an enabled extension the node has not started yet: starting, not FAILED 4ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected { error: 'FAILED', …(1) } to deeply equal { state: 'starting' }
+- Expected
++ Received
+-   "state": "starting",
++   "error": "FAILED",
++   "message": "AutoByteus VPN is turned off on this node.",
+      Tests  1 failed (1)
+   (the answer was {"error":"FAILED","message":"AutoByteus VPN is turned off on this node."})
+
+R5b fixes the page's error text by hand, because the real server part throws exactly that while `wanted` is false
+(private-network-autobyteus/server/index.mjs:322). R5a runs the real ExtensionManager. R5a shows the cause; if the fix is
+made in the manager, R5b as written stays red, because its stand-in says starting: false. Then R5b needs the new fact in its stand-in.

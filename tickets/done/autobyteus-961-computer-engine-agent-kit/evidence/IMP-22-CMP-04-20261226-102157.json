@@ -1,0 +1,20 @@
+{
+  "otherRunCodes": [
+    "COMPUTER_NOT_YOURS",
+    "COMPUTER_NOT_YOURS"
+  ],
+  "anonymousVolumes": 3,
+  "destroyResult": {
+    "removed": true,
+    "foldersKept": true
+  },
+  "after": {
+    "containers": [],
+    "volumesLeft": [],
+    "computerPeers": 0,
+    "records": 0,
+    "workspaceKept": true,
+    "runMemoryKept": true,
+    "transcriptsKept": true
+  }
+}

@@ -1,0 +1,30 @@
+autobyteus-961 DESK-01 (AC-005, UC-003): sample application Computer Desk (applications/computer-desk, "extensionIds": ["computer-engine"], no toolNames) built from 3b1ad430c5 and imported into the new build.
+Model chosen on the application's setup page: gpt-5.5, native. Prompts typed into the application's own page.
+Page: the temporary computer listed 'ready desktop' with the backend's 'ready' event, its screen shown with the portal the agent opened (DESK-01-page-temporary-computer-screen.png);
+Remove on the page removed it with a 'removed' event (DESK-01-page-removed-event.png).
+
+== The application agent's conversation ==
+USER: Create a temporary computer, open http://192.168.5.2:29791/ in its browser and tell me what the page says. Leave that computer running when you are done.
+  CALL create_computer {}
+    -> {"computerId":"cmp_de8c3a10e8","workspaceFolder":"/private/tmp/aq961/d1/server-data/computers/cmp_de8c3a10e8/workspace"}
+  CALL run_in_computer {"computerId": "cmp_de8c3a10e8", "argv": ["bash", "-lc", "cat > page.mjs <<'EOF'\nconst url = process.argv[2];\nasync function sleep(ms){ return new Promise(r=>
+    -> {"exitCode":0,"timedOut":false,"stdout":"Not signed in\nSign in as tester-961\n","truncated":false}
+ASSISTANT: The temporary computer is running with ID `cmp_de8c3a10e8`.
+
+The page says:
+
+“Not signed in  
+Sign in as tester-961”
+USER: Make exactly these two calls even if they are refused, and report what each answered: create_computer {"name":"DeskKept"}; run_in_computer {"computerName":"Research","argv":["true"]}. Call nothing else.
+  CALL create_computer {"name": "DeskKept"}
+    -> Error executing tool 'create_computer' (ID: call_YKAfqHMjE4mjNFtgArVaCQfy): Error: {"error":{"code":"COMPUTER_NOT_YOURS","message":"An application's agents create only temporary computers: leave out name."}}
+  CALL run_in_computer {"computerName": "Research", "argv": ["true"]}
+    -> Error executing tool 'run_in_computer' (ID: call_riYN3khdRzmvk2nwE2ZfLEeG): Error: {"error":{"code":"COMPUTER_NOT_YOURS","message":"Research is the user's computer: an application's agents do not use it."}}
+ASSISTANT: 1. `create_computer {"name":"DeskKept"}` answered:
+```json
+{"error":{"code":"COMPUTER_NOT_YOURS","message":"An application's agents create only temporary computers: leave out name."}}
+```
+
+2. `run_in_computer {"computerName":"Research","argv":["true"]}` answered:
+```json
+{"error":{"code":"COMPUTER_N

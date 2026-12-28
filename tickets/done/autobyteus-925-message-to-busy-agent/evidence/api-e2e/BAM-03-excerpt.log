@@ -1,0 +1,61 @@
+# command: excerpt of BAM-suite.log (failing assertion and counts)
+# commit: a9067766452f25eb34090bb37848992d48e9ef8d plus this round's test files (product code 9d872a16cd)
+# env: macOS 25.6.0, node v22.23.1
+# date: 2026-12-24T15:25:21Z
+# case: BAM-03
+     ✓ BAM-01 reads the message in the same turn, keeps the command and its output, and is told its end  15368ms
+     ✓ BAM-02 reads another agent's message the same way  5365ms
+     × BAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn 30903ms
+     ✓ BAM-04 returns the normal result when the command ends within 3 s of the message  4841ms
+     ✓ BAM-05 does not start the step's second command before the message is read  7812ms
+     ✓ BAM-06 gives the model two messages in one request, in order, each once  6676ms
+     ✓ BAM-07a starts the next turn with a message that Stop caught waiting  4620ms
+     ✓ BAM-07b keeps a moved command running after Stop  8730ms
+     ✓ BAM-08 moves nothing during a long tool call that is not a shell command  8188ms
+     ✓ BAM-09 reads a platform notice during a command  5109ms
+     ✓ BAM-10 leaves no process when the run is ended after a move  5241ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts > A message for a busy AutoByteus agent (real server and processes, scripted model) > BAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn
+AssertionError: expected [ …(3) ] to deeply equal [ …(3) ]
+
+- Expected
++ Received
+
+@@ -1,15 +1,15 @@
+  [
+    {
+-     "endInStopResult": true,
+-     "notices": 0,
+-     "turns": 1,
++     "endInStopResult": false,
++     "notices": 1,
++     "turns": 2,
+    },
+    {
+-     "endInStopResult": true,
+-     "notices": 0,
+-     "turns": 1,
++     "endInStopResult": false,
++     "notices": 1,
++     "turns": 2,
+    },
+    {
+      "endInStopResult": true,
+      "notices": 0,
+      "turns": 1,
+
+ ❯ tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts:345:22
+    343|     }
+    344|     // The design: the end is reported in the call that stopped it, so…
+    345|     expect(outcomes).toEqual(Array(3).fill({ endInStopResult: true, tu…
+       |                      ^
+    346|   }, 180_000);
+    347|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 10 passed (11)

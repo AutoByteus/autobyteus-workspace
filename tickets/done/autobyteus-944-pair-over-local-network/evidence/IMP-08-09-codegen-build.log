@@ -1,0 +1,22 @@
+==== excerpt of /private/tmp/ab944.yXGTEf/logs/IMP-08-codegen-check.log
+# check: IMP-08
+# command: (cd autobyteus-web; HOME=/private/tmp/ab944.yXGTEf/home.wSSbu0 COREPACK_HOME=<home>/.cache/node/corepack pnpm codegen:check)
+# commit: fb94197a58
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.1, env -i with PATH HOME TMPDIR
+# date: 2026-12-24 06:59 CET, load 8.50 7.02 10.19
+> node ./scripts/clean-build-output.mjs && tsc -p tsconfig.build.json && node ./scripts/copy-build-assets.mjs && node ./scripts/write-release-identity.mjs && node ./scripts/run-sanitized-built-in-agents-bootstrap-smoke.m
+Built-in agents bootstrap smoke check passed.
+Sanitized built-module/bootstrap smoke passed without DATABASE_URL.
+autobyteus-web/generated/graphql.ts is current.
+exit 0
+
+==== excerpt of /private/tmp/ab944.yXGTEf/logs/IMP-09-server-build.log
+# check: IMP-09
+# command: (cd autobyteus-server-ts; HOME=/private/tmp/ab944.yXGTEf/home.wSSbu0 COREPACK_HOME=<home>/.cache/node/corepack pnpm build)
+# commit: fb94197a58
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-24 06:59 CET, load 7.19 6.83 10.03
+> node ./scripts/clean-build-output.mjs && tsc -p tsconfig.build.json && node ./scripts/copy-build-assets.mjs && node ./scripts/write-release-identity.mjs && node ./scripts/run-sanitized-built-in-agents-bootstrap-smoke.m
+Built-in agents bootstrap smoke check passed.
+Sanitized built-module/bootstrap smoke passed without DATABASE_URL.
+exit 0

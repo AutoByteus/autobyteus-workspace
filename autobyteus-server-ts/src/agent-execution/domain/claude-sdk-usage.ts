@@ -9,6 +9,12 @@ export interface ClaudeSdkModelUsage {
   cacheCreationInputTokens: number;
 }
 
+/**
+ * The one name a Claude model is stored under. The API reports a call as `claude-haiku-4-5-20251001`, a turn result says
+ * `claude-haiku-4-5` or `claude-opus-5-5[1m]`: without the context mark and the date they are one model.
+ */
+export const claudeModelId = (name: string): string => name.replace(/\[1m\]$/, "").replace(/-\d{8}$/, "");
+
 export type ClaudeSdkSelectedMatchState = "matched" | "missing" | "ambiguous";
 export interface ClaudeSdkSelectedBinding {
   selectedModelValue: string;
@@ -57,6 +63,6 @@ export const isClaudeSdkResultIdentity = (value: {
   const matchState = value.selected_match_state;
   if (matchState === "matched" ? matches.length !== 1 : matchState !== "missing" && matchState !== "ambiguous") return false;
   if (matchState !== "matched" && matches.length > 0) return false;
-  const model = matchState === "matched" ? matches[0]!.canonicalModel ?? matches[0]!.rawModelId : null;
+  const model = matchState === "matched" ? claudeModelId(matches[0]!.canonicalModel ?? matches[0]!.rawModelId) : null;
   return value.model_identifier === model;
 };

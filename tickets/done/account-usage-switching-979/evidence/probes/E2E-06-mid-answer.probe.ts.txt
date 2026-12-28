@@ -1,0 +1,77 @@
+// 979 diagnosis of E2E-06: a message written while the asking Antigravity agent still answers. A: no switch (control).
+// B: with its own switch. Prints what the person's window got, what the program heard, the server's lines and the chat.
+import "reflect-metadata";
+import fs from "node:fs";
+import { afterAll, beforeAll, expect, it, vi } from "vitest";
+import { fakeRuntimeState, prepareFakeRuntimes } from "../../helpers/agent-runtimes-e2e-harness.js";
+import { until } from "../../helpers/agy-runtime-error-fixture.js";
+import { agentSwitchKit, ANTIGRAVITY, ANTIGRAVITY_MODEL, LIST, pause, SWITCH, toolsAt } from "../../helpers/runtime-account-switch-by-agent.js";
+import { builtRuntimeAccountsNode } from "../../helpers/runtime-accounts-built-node.js";
+import type { runtimeAccountsClient } from "../../helpers/runtime-accounts-e2e-node.js";
+
+const fake = prepareFakeRuntimes({ label: "account-switch-mid-answer" });
+const states = fakeRuntimeState(fake.stateDir);
+const built = builtRuntimeAccountsNode(fake, "account-switch-mid-answer", [ANTIGRAVITY]);
+let node: ReturnType<typeof runtimeAccountsClient>;
+let added = "";
+const { turns, notices, antigravityToolServer, agentWith, hears, terminate } = agentSwitchKit(states, () => node);
+
+beforeAll(async () => {
+  states.set("agy-account", "signedIn");
+  states.set("agy-turn", "complete");
+  node = await built.start();
+  added = await node.login(ANTIGRAVITY);
+}, 180_000);
+afterAll(async () => {
+  try { await built.dispose(); }
+  finally { vi.unstubAllEnvs(); await fake.dispose(); }
+}, 60_000);
+
+it.each([["no switch", false], ["its own switch", true]] as const)("a message written mid-answer, %s", async (label, switching) => {
+  const say = (...line: unknown[]) => console.log("P979 mid-answer [" + label + "]", ...line);
+  await node.actionsFor(ANTIGRAVITY)("use", "default");
+  states.set("agy-turn", "complete");
+  const manager = await agentWith(ANTIGRAVITY, ANTIGRAVITY_MODEL, [LIST, SWITCH]);
+  let tools: Awaited<ReturnType<typeof toolsAt>> | undefined;
+  try {
+    states.set("agy-turn", "held");
+    states.set("release-turn", "");
+    await hears(manager, "question one " + label, "default");
+    states.set("agy-turn", "complete");
+    if (switching) {
+      tools = await toolsAt(antigravityToolServer());
+      say("switch answer", (await tools.call(SWITCH, { runtime: ANTIGRAVITY, account_id: added })).text.replace(added, "<added>"));
+    }
+    const from = manager.frames.length, heardFrom = turns().length, noticesFrom = notices().length;
+    const logFrom = built.output().length;
+    manager.send("question two " + label);
+    await pause(1_500);
+    say("before release: frames", manager.frames.slice(from).map((f) => f.type + (f.type === "AGENT_STATUS" ? ":" + f.payload.status : "")).join(" "));
+    states.set("release-turn", "complete");
+    await pause(20_000);
+    say("program heard after release", JSON.stringify(turns().slice(heardFrom).map((turn) => [turn.account === "default" ? "default" : "added", String(turn.text).slice(0, 90)])));
+    say("continuation notices", notices().length - noticesFrom);
+    for (const frame of manager.frames.slice(from)) {
+      if (/CONTENT|SEGMENT|USAGE/.test(frame.type)) continue;
+      say("frame", frame.type, JSON.stringify(frame.payload).slice(0, 330));
+    }
+    say("server lines", "\n" + built.output().slice(logFrom).split("\n").filter((line) => /warn|error|Account change|cancel|terminat|input/i.test(line)).slice(0, 20).join("\n").replaceAll(added, "<added>"));
+    const chat = await node.chatOf(manager.runId);
+    say("chat holds question two", chat.includes("question two " + label), "times", chat.split("question two " + label).length - 1);
+    if (switching) {
+      const heard = String(turns().slice(heardFrom).at(-1)!.text);
+      say("what the continued agent was told", JSON.stringify(heard.slice(0, 900)));
+      const journal = /read (\/\S+?\/work_journal\/[\w.-]+\.md)/.exec(heard)?.[1];
+      say("journal it is told to read", journal ? journal.slice(journal.indexOf("/work_journal/")) : "none");
+      const text = fs.readFileSync(journal!, "utf8");
+      say("journal holds question two", text.includes("question two " + label));
+      say("journal tail", "\n" + text.slice(-900));
+    }
+  } finally {
+    states.set("release-turn", "complete");
+    states.set("agy-turn", "complete");
+    await tools?.close();
+    manager.socket.terminate();
+    await terminate(manager.runId);
+  }
+}, 120_000);

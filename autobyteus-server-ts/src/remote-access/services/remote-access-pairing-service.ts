@@ -8,6 +8,7 @@ import {
   type ConnectionWay,
   type CreatePairingSessionResult,
   type PairingExchangeResult,
+  type PrivateNetworkDeviceRef,
   type RemoteAccessPairingPayload,
   type RemoteAccessPairingSession,
   toDeviceSummary,
@@ -121,6 +122,8 @@ export class RemoteAccessPairingService {
     pairingCode: string;
     deviceName?: string | null;
     serverBaseUrl?: string | null;
+    /** The private network device the phone is, as this node proved it (never from the request). */
+    privateNetworkDevice?: PrivateNetworkDeviceRef | null;
   }): Promise<PairingExchangeResult> {
     const settings = await this.settingsService.getSettings();
     if (!settings.phoneAccessEnabled) {
@@ -161,6 +164,7 @@ export class RemoteAccessPairingService {
       displayName: input.deviceName,
       clientFacingBaseUrl: session.serverBaseUrl,
       connectionWay: session.connectionWay,
+      privateNetworkDevice: input.privateNetworkDevice,
     });
 
     return {

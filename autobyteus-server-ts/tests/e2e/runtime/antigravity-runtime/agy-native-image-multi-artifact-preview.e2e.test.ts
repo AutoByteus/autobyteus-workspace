@@ -10,7 +10,7 @@ import { appConfigProvider } from "../../../../src/config/app-config-provider.js
 import { startStudioE2eRuntimeServer } from "../../helpers/studio-runtime-test-server.js";
 import { sendE2eSendMessageCommand } from "../../helpers/websocket-command-helpers.js";
 import { flattenE2eConfiguredAgentExecutions } from "../../helpers/team-run-metadata-helpers.js";
-import { agentStreamFramesOf, waitConnected } from "../../helpers/agent-stream-frames.js";
+import { agentStreamFramesOf, memberStreamPath, waitConnected } from "../../helpers/agent-stream-frames.js";
 import { restoreStoppedAgentRun } from "../../helpers/restore-agent-run.js";
 
 // Several AGY native images in one turn of an active run: every image must stay listable and previewable
@@ -293,9 +293,10 @@ suite("AGY multi-image turn: every generated image stays previewable (fake AGY t
 
     const images = new Map<number, string>();
     const team = await openSocket(`/ws/agent-team/${teamRunId}`);
+    const creatorStream = await openSocket(memberStreamPath(memberRunId!, "agent_team", teamRunId));
     // A Team member's artifacts are read through its team run (getTeamMemberFileChanges and the team-run route).
     const creator: ArtifactOwner = { teamRunId, runId: memberRunId! };
-    await runWatchedImageTurn({ owner: creator, messages: team.messages, script,
+    await runWatchedImageTurn({ owner: creator, messages: creatorStream.messages, script,
       images, completedTurns: 1,
       send: () => sendE2eSendMessageCommand(team.socket, { agent_run_id: memberRunId, content: "Generate three images." }) });
     await expectListed(creator, images);
@@ -306,6 +307,7 @@ suite("AGY multi-image turn: every generated image stays previewable (fake AGY t
       { teamRunId })).terminateAgentTeamRun;
     expect(terminated.success).toBe(true);
     team.socket.close();
+    creatorStream.socket.close();
     await expectListed(creator, images);
     await expectPreviews(creator, images);
   }, 120_000);

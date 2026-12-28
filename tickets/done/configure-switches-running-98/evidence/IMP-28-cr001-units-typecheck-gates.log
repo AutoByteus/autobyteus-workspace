@@ -1,0 +1,33 @@
+Check: IMP-28
+Command: vitest run of tests/unit/application-orchestration, application-platform, application-agent-streaming, standalone-application-host and tests/architecture; server typecheck gate; pnpm build; catalog, licensing, artifact hygiene, check:module-cycles against origin/personal
+Commit: a81b33000e (module-cycles); the same files before the commit (the rest)
+Environment: Linux 7.0, Node 22, `env -i` with a scratch HOME (no keys, no live providers)
+Date: 2026-12-26
+
+## unit folders
+
+ Test Files  80 passed (80)
+      Tests  654 passed (654)
+   Duration  196.25s (transform 12.86s, setup 6.67s, import 48.35s, tests 92.87s, environment 10ms)
+
+## server typecheck
+
+[typecheck] production errors: 0; test-file errors: 760 in 261 files (baseline 760 in 261 files)
+[typecheck] PASS
+
+## build
+
+Built-in agents bootstrap smoke check passed.
+Sanitized built-module/bootstrap smoke passed without DATABASE_URL.
+
+## gates
+
+check:test-catalog: 3826 test files in 66 groups, 724 folder lines; OK
+Licensing is consistent.
+Repository artifact hygiene check passed.
+target:    origin/personal = 9f784903c0f303980875f8117cf40e3bac88b435
+candidate: a81b33000ea768bc689d74002ae457be1a5d8d45 (HEAD)
+new reciprocal folder pairs: 0
+review: cyclic groups new, enlarged, merged, or with a new internal edge (membership, not size) (3)
+result: no new reciprocal folder pair (exit 0)
+review: 3 finding(s) above need a recorded disposition; they do not change the exit status

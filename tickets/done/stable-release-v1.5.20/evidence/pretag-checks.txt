@@ -1,0 +1,37 @@
+Pre-tag checks on d8efb41f67, 2026-12-23
+
+== release_smoke.py (after pnpm install and server prebuild)
+Release smoke check
+runtime     scenario                                      result  reason
+claude      new run + restore, linked workspace           PASS
+claude      brand-new team member                         PASS
+claude      different same-named skill                    PASS
+codex       new run + restore, linked workspace           PASS
+codex       brand-new team member                         PASS
+codex       different same-named skill                    PASS
+grok        new run + restore, linked workspace (2.0.25)  PASS
+grok        brand-new team member (2.0.25)                PASS
+grok        different same-named skill (2.0.25)           PASS
+Grok 1.x    real CLI + local model, tool call (1.0.116)   PASS
+Grok 2.x    real CLI + local model, tool call (2.0.25)    PASS
+antigravity brand-new run, linked workspace               PASS
+antigravity brand-new team member, linked workspace       PASS
+autobyteus  brand-new run, linked workspace               PASS
+autobyteus  brand-new team member, linked workspace       PASS
+
+commit    d8efb41f671c4c3f1f237a1532dd49ec3049cde0
+models    {"claude": "haiku", "codex": "gpt-5.6-luna", "grok": "grok-4.7"}
+duration  live 223s, antigravity 22s, autobyteus 8s, grok-versions 350s
+result    PASS
+
+== separate signed-in Grok 2.x check
+GROK_RELEASE_TURN 2.0.25 {"markerPresent":true,"textBefore":true,"textAfter":false,"otherText":true,"toolNames":["list_available_agents"],"denied":[],"toolPassed":true,"totalEqual":true,"noCallCount":true,"terminal":"TURN_COMPLETED","stopReason":"end_turn","passed":true}
+      Tests  1 passed | 6 skipped (7)
+
+Grok plan headroom before and after both checks: PASS; on-demand use did not increase.
+
+== other gates
+check_licensing: PASS; artifact hygiene: PASS; secret gate v1.5.19..d8efb41f67 (1072 commits): PASS
+Extensions catalog: built-in key equals the repository key; release 'catalog' has json and signature; voice-input 2.0.2 listed
+Applications listing: built-in key equals the repository key; release 'listing' has json and signature; built node: status verified, 2 entries
+Packaged app: bundled Prisma arm64 engines present; terminal runtime verification and spawn probe: PASS

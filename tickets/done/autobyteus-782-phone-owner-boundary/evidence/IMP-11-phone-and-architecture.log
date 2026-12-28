@@ -1,0 +1,120 @@
+==== excerpt of /tmp/check-logs/IMP-11-phone-and-architecture.log
+# check: IMP-11
+# command: (cd autobyteus-server-ts; HOME=<temp home> COREPACK_HOME=<home>/.cache/node/corepack COREPACK_ENABLE_NETWORK=0 pnpm exec vitest run tests/architecture tests/e2e/agent-definitions/agent-packages/agent-package-definitions-live-refresh.e2e.test.ts tests/e2e/applications/app-catalog/application-listing-lifecycle.e2e.test.ts tests/e2e/applications/app-pages/application-agent-conversation.e2e.test.ts tests/e2e/applications/app-pages/application-listing-contract-cut.e2e.test.ts tests/e2e/applications/app-pages/application-owner-actions-and-link-trust.e2e.test.ts tests/e2e/applications/computers/application-computers-live.e2e.test.ts tests/e2e/computers/computer-desktop-live.e2e.test.ts tests/e2e/context-files/context-file-size-limits-built-server.e2e.test.ts tests/e2e/file-explorer/file-explorer-graphql.e2e.test.ts tests/e2e/file-explorer/file-explorer-path-boundary.e2e.test.ts tests/e2e/file-explorer/file-explorer-websocket-lifecycle.e2e.test.ts tests/e2e/file-explorer/file-operations-graphql.e2e.test.ts tests/e2e/file-explorer/search-content-http.e2e.test.ts tests/e2e/file-explorer/workspace-content-rest.e2e.test.ts tests/e2e/node-access/node-access-model.e2e.test.ts tests/e2e/node-access/phone-list-surface.e2e.test.ts tests/e2e/node-access/phone-owner-boundary.e2e.test.ts tests/e2e/node-desktop/node-desktop-routes.e2e.test.ts tests/e2e/node-files/node-files.e2e.test.ts tests/e2e/private-network/private-network-two-server.e2e.test.ts tests/e2e/remote-access/phone-access-running-routes.e2e.test.ts tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts tests/e2e/workspaces/workspaces/search-files-through-gate.e2e.test.ts tests/real-release/voice-input-extension.real-release.test.ts tests/unit/api/graphql/types/app-pages/application-resolver-unavailable.test.ts tests/unit/api/rest/agent-definitions/definition-avatars.test.ts tests/unit/api/rest/app-pages/application-owner-actions-route.test.ts tests/unit/api/rest/app-pages/application-package-files-route.test.ts tests/unit/api/rest/app-pages/application-page-computers.test.ts tests/unit/api/rest/app-pages/application-page-phone-pass.test.ts tests/unit/api/rest/extensions/extensions-routes.test.ts tests/unit/api/rest/extensions/voice-input-routes.test.ts tests/unit/api/rest/settings/person-picture-access.test.ts tests/unit/desktop-streams/desktop-viewers.test.ts tests/unit/node-access/node-credential-resolver.test.ts tests/unit/node-access/node-route-permissions.test.ts tests/unit/node-access/phone-file-access.test.ts tests/unit/node-files/node-file-reader.test.ts tests/unit/private-network/node-info.test.ts tests/unit/remote-access/pairing-auth-service.test.ts --no-watch --maxWorkers=4)
+# commit: 4c7de0e943
+# environment: Darwin 25.5.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-23 11:32 CET, load 16.02 25.19 34.58
+ ✓ tests/e2e/applications/app-catalog/application-listing-lifecycle.e2e.test.ts (10 tests) 78409ms
+     ✓ API-46-10 refuses a paired phone's credential and a made-up one on every listing and package operation and on the upload, and changes nothing (AC-008)  6147ms
+     ✓ API-46-11 Update keeps data, value and secret; Remove clears the vault and keeps the data; Install again finds the data (AC-004, AC-005, REQ-007)  7357ms
+     ✓ API-46-12 keeps a list install and a file install across a node restart, and Update and Remove work after it (REQ-006)  9950ms
+     ✓ API-46-13 refuses every other action on an application while its install or update runs, and decides the repeated ones (AC-013, REQ-014)  3652ms
+     ✓ API-46-14 leaves nothing behind when a first install fails a check (AC-003, QR-001)  2229ms
+     ✓ API-46-15 installs from a folder in place, reloads it, and Remove clears the vault and leaves the folder; no GitHub link remains (AC-009, AC-005)  3774ms
+     ✓ API-46-16 shows and opens installed applications and installs from a folder and a file when the list cannot be reached or never answers (AC-006, QR-002, QR-003)  29230ms
+     ✓ API-46-17 refuses an upload over 100 MiB with 413 and its reason, installing nothing, and the node keeps answering (QR-004)  3006ms
+     ✓ API-46-18 keeps the same application installed from the list and from a file as two installs, each with its own configuration (DEC-010)  5161ms
+     ✓ API-46-19 uses a registry the released version wrote: the folder install as it is, a GitHub-era row not read and dropped by the next write  7630ms
+ ✓ tests/e2e/applications/app-pages/application-agent-conversation.e2e.test.ts (8 tests) 26563ms
+     ✓ CONV-01: tool events carry the call's ID, the declared tool name, its arguments, then its outcome and error  1378ms
+     ✓ CONV-04: while a turn runs the read says working, shutDownIfIdle leaves it (false), and the page's Stop ends the turn with the binding still ATTACHED  1377ms
+     ✓ CONV-06: a long conversation reads in pages back to its start without gaps or repeats; a cursor that is not one is refused  3962ms
+     ✓ CONV-07: after a restart of the node the ended conversation reads back, and reopen continues it with its memory  2315ms
+     ✓ CONV-08: a background task outlives its turn: shutDownIfIdle at the turn end leaves the run; once the task has ended, shutDownIfIdle stops it  12445ms
+     ✓ CONV-03: a failed turn ends with one ERROR (no TURN_COMPLETED after it) and shows as TURN_FAILURE in the read, at once; the binding is FAILED, an idle shutdown ends it, and reopen continues the run  2467ms
+ ✓ tests/e2e/applications/app-pages/application-owner-actions-and-link-trust.e2e.test.ts (5 tests) 20185ms
+     ✓ OA-01 a paired phone starts and configures an application, but never stops, reloads, changes link trust or writes a secret; the owner can act (AC-007, NAS-63, NAS-75)  6709ms
+     ✓ LT-01 stores link trust on the node, keeps it across a restart and forgets it with the package (REQ-007)  3626ms
+     ✓ LT-02 starts on a global database written before table T existed: no migration, ask, trust stores again  2767ms
+     ✓ LT-03 a reload that finds an application's folder gone forgets that application's trust only (REQ-007, SR-010)  3683ms
+ ✓ tests/e2e/applications/app-pages/application-listing-contract-cut.e2e.test.ts (2 tests) 11584ms
+   ✓ API-816-1 shows a refused listing install to a paired phone without diagnostics, then recovers it in place  5814ms
+   ✓ API-816-2 rechecks a signed Reinstall offer after damage and restores only the same version  5727ms
+ ✓ tests/e2e/agent-definitions/agent-packages/agent-package-definitions-live-refresh.e2e.test.ts (10 tests | 2 skipped) 9719ms
+     ✓ DCF-E2E-001 (QR-006, REQ-005): `connected` first, no replay, broadcast; remote-access auth like the sibling sockets  598ms
+     ✓ DCF-E2E-002 (AC-001…005, AC-007, REQ-009, REQ-014): an imported package's files on disk reach GraphQL and the feed without Reload  2270ms
+     ✓ DCF-E2E-003 (AC-011, AC-012, REQ-015): a package folder moved away keeps its definitions and reports it; restore resumes; removal releases it  4455ms
+     ✓ DCF-E2E-005 (AC-009, REQ-013, DSN-001): a GitHub package updates only on Update, and the result reaches another client  1723ms
+ ✓ tests/e2e/private-network/private-network-two-server.e2e.test.ts (10 tests | 2 skipped) 9221ms
+     ✓ PN-01 contract §1 provides / ctx.privateNetwork: the provider gets this node's caller socket and port; a second provider installs Off and is refused On (EXTENSION_ROLE_TAKEN)  345ms
+     ✓ PN-03 AC-003, REQ-005, contract §2/§4: Found lists a node only while it is Visible (mine, or someone else's by its account); info answers only on the network the node is visible on, otherwise Fastify's exact 404
+     ✓ PN-09 NAS-47 by provider (autobyteus-737 AC-014, REQ-013): both records keep the provider they were paired over; A's own key from machine-a, arriving through another provider, is refused as not that peer, and take
+ ✓ tests/architecture/others/agent-provider-composition-boundaries.test.ts (13 tests) 8174ms
+     ✓ closes retired symbols and provider-specific construction below supported roots  1205ms
+     ✓ closes complete Agent manager and AgentRun construction to production roots  2338ms
+     ✓ selects one host validator and propagates it to the one process lifecycle root (autobyteus-80)  2031ms
+     ✓ keeps context translation provider-neutral and all path authority explicit  1933ms
+ ✓ tests/e2e/context-files/context-file-size-limits-built-server.e2e.test.ts (11 tests | 3 skipped) 4788ms
+ ✓ tests/architecture/others/application-framework-boundaries.test.ts (26 tests) 4178ms
+     ✓ keeps the complete current TS/JS/Vue tree inside AFB-001 through AFB-005  727ms
+     ✓ keeps required tool registration behind the single lifecycle readiness owner  1496ms
+     ✓ guards the exact SR-011 host definition and public/general run authority  866ms
+ ✓ tests/architecture/others/web-generated-graphql-current.test.ts (1 test) 3030ms
+     ✓ equals the web codegen output for the current server schema, and the check fails on a changed schema  3027ms
+ ✓ tests/architecture/others/tracked-imports.test.ts (2 tests) 2379ms
+     ✓ finds no tracked code importing an untracked file in this repository  2150ms
+ ✓ tests/e2e/node-access/node-access-model.e2e.test.ts (27 tests) 2364ms
+     ✓ NAS-01 the launch owner credential opens GraphQL, REST and a WebSocket route  1515ms
+ ✓ tests/e2e/node-access/phone-owner-boundary.e2e.test.ts (8 tests) 1103ms
+ ✓ tests/e2e/file-explorer/file-explorer-websocket-lifecycle.e2e.test.ts (3 tests) 1767ms
+     ✓ keeps workspace/search snapshot APIs watcher-free, then leases one real watcher across visible websocket consumers  651ms
+     ✓ does not leak watcher leases when sockets close before CONNECTED is observed  310ms
+     ✓ survives repeated open/close cycles without descriptor growth and keeps child-process spawn healthy  769ms
+ ✓ tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts (11 tests) 1571ms
+     ✓ accepts each allowed-origin class and refuses near misses (AC-002)  420ms
+     ✓ NAS-05 accepts a phone credential on every phone WebSocket route (AC-005); NAS-72 an application page's WebSockets admit the phone and still need a real page path  417ms
+     ✓ accepts every allowed-host class, configured name and paired-phone host, and refuses other public names (416 AC-002, AC-003)  430ms
+ ✓ tests/e2e/node-access/phone-list-surface.e2e.test.ts (5 tests) 1198ms
+     ✓ NAS-94 NAS-08 NAS-61 NAS-67 every query and mutation the list does not name is refused to a phone, the owner's settings among them  610ms
+ ✓ tests/architecture/others/runtime-labels-source-check.test.ts (1 test) 1099ms
+     ✓ do not occur as string literals in current source outside the sealed migration area  1098ms
+ ✓ tests/architecture/others/node-access-boundaries.test.ts (5 tests) 624ms
+     ✓ names every scenario of the contract's table (NAS-01…) in at least one test  308ms
+ ✓ tests/architecture/others/app-data-migration-boundaries.test.ts (3 tests) 869ms
+     ✓ allows no import between production code and migration code, nor between migration folders  480ms
+     ✓ reaches every frozen file from a migration folder  383ms
+ ✓ tests/e2e/node-files/node-files.e2e.test.ts (6 tests) 318ms
+ ✓ tests/e2e/remote-access/phone-access-running-routes.e2e.test.ts (5 tests) 493ms
+     ✓ keeps active and revoked device routes separate while proving HTTPS and trusted LAN HTTP QR policy  333ms
+ ✓ tests/e2e/node-desktop/node-desktop-routes.e2e.test.ts (10 tests) 476ms
+ ✓ tests/e2e/file-explorer/workspace-content-rest.e2e.test.ts (6 tests) 305ms
+ ✓ tests/e2e/workspaces/workspaces/search-files-through-gate.e2e.test.ts (1 test) 315ms
+ ✓ tests/unit/remote-access/pairing-auth-service.test.ts (15 tests) 261ms
+ ✓ tests/unit/api/rest/extensions/extensions-routes.test.ts (5 tests) 198ms
+ ✓ tests/architecture/others/phone-permissions-match-phone-page.test.ts (1 test) 99ms
+ ✓ tests/architecture/others/person-profile-boundaries.test.ts (2 tests) 200ms
+ ✓ tests/e2e/file-explorer/search-content-http.e2e.test.ts (6 tests) 180ms
+ ✓ tests/architecture/others/application-computers-dependency-rules.test.ts (3 tests) 152ms
+ ✓ tests/architecture/others/application-database-opens.test.ts (2 tests) 125ms
+ ✓ tests/e2e/file-explorer/file-explorer-path-boundary.e2e.test.ts (2 tests) 92ms
+ ✓ tests/architecture/others/projects-boundaries.test.ts (4 tests) 51ms
+ ✓ tests/architecture/others/e2e-node-credential-paths.test.ts (4 tests) 75ms
+ ✓ tests/unit/api/rest/extensions/voice-input-routes.test.ts (7 tests) 114ms
+ ✓ tests/unit/api/rest/app-pages/application-page-phone-pass.test.ts (7 tests) 95ms
+ ✓ tests/architecture/others/user-file-replies.test.ts (3 tests) 76ms
+ ✓ tests/e2e/file-explorer/file-operations-graphql.e2e.test.ts (2 tests) 104ms
+ ✓ tests/e2e/file-explorer/file-explorer-graphql.e2e.test.ts (3 tests) 92ms
+ ✓ tests/unit/private-network/node-info.test.ts (12 tests) 80ms
+ ✓ tests/unit/api/rest/app-pages/application-package-files-route.test.ts (5 tests) 63ms
+ ✓ tests/unit/api/rest/app-pages/application-page-computers.test.ts (6 tests) 59ms
+ ✓ tests/unit/api/rest/app-pages/application-owner-actions-route.test.ts (4 tests) 58ms
+ ✓ tests/unit/api/rest/agent-definitions/definition-avatars.test.ts (9 tests) 68ms
+ ✓ tests/unit/api/rest/settings/person-picture-access.test.ts (3 tests) 51ms
+ ✓ tests/architecture/others/agent-tool-result-boundaries.test.ts (5 tests) 28ms
+ ✓ tests/unit/node-access/phone-file-access.test.ts (6 tests) 42ms
+ ✓ tests/architecture/others/application-agent-addressing-boundaries.test.ts (6 tests) 22ms
+ ✓ tests/unit/node-files/node-file-reader.test.ts (5 tests) 14ms
+ ✓ tests/unit/node-access/node-credential-resolver.test.ts (7 tests) 6ms
+ ✓ tests/unit/node-access/node-route-permissions.test.ts (13 tests) 5ms
+ ✓ tests/unit/desktop-streams/desktop-viewers.test.ts (6 tests) 5ms
+ ✓ tests/unit/api/graphql/types/app-pages/application-resolver-unavailable.test.ts (4 tests) 3ms
+ ✓ tests/architecture/others/studio-start-declares-mcp-startup-load.test.ts (2 tests) 3ms
+ ↓ tests/real-release/voice-input-extension.real-release.test.ts (1 test | 1 skipped)
+ ↓ tests/e2e/computers/computer-desktop-live.e2e.test.ts (7 tests | 7 skipped)
+ ↓ tests/e2e/applications/computers/application-computers-live.e2e.test.ts (11 tests | 11 skipped)
+ FAIL  tests/architecture/build-release/server-package-contents.test.ts > the server package
+AssertionError: expected null to be +0 // Object.is equality
+ Test Files  1 failed | 54 passed | 3 skipped (58)
+      Tests  341 passed | 31 skipped (372)
+   Duration  250.48s (transform 10.13s, setup 2.54s, import 41.45s, tests 200.90s, environment 3ms)
+exit 1

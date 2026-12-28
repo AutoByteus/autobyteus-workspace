@@ -1,0 +1,10 @@
+Applying migration `20261223120000_token_usage_runtime_models`
+
+The following migration(s) have been applied:
+
+--
+All migrations have been successfully applied.
+Database migrations completed successfully.
+--- second start
+No pending migrations to apply.
+--- new app-data migration: {'migration_id': '20261223_token_usage_earlier_usage_rows', 'status': 'SUCCEEDED'}

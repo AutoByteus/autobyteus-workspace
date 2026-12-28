@@ -1,0 +1,152 @@
+{
+ "check": "API-35b",
+ "command": "env -i … node probes/api-e2e/live-host.mjs --cases=API-35b --real-home=<home> --output-dir=<folder> --keep-data",
+ "commit": "92defaa047",
+ "environment": "Linux 7.0, Node 22, env -i with a scratch HOME; built node; real codex-cli 0.180.0 and its provider (throwaway CODEX_HOME with a link to the user's sign-in file); real Claude Code 2.1.358 with a local stand-in model; data on the HDD",
+ "date": "2026-12-27 03:04",
+ "startedAt": "2026-12-27T02:02:50.822Z",
+ "versions": {
+  "codex": "codex-cli 0.180.0",
+  "claude": "2.1.358 (Claude Code)",
+  "agy": "1.6.4"
+ },
+ "steps": {
+  "setup": {
+   "codexModels": [
+    "gpt-5.6-luna",
+    "gpt-6-astra",
+    "gpt-6-luna",
+    "gpt-6-sol",
+    "gpt-6.1-terra",
+    "gpt-6.1-sol",
+    "gpt-6.2-astra",
+    "gpt-6.2-sol",
+    "gpt-6.3-astra"
+   ],
+   "claudeModels": [
+    "fable",
+    "haiku",
+    "opus",
+    "sonnet"
+   ],
+   "agyModels": [
+    "gemini-4-carbon-high",
+    "gemini-4-carbon-low",
+    "gemini-4-carbon-medium",
+    "gemini-helium-high",
+    "gemini-helium-low",
+    "gemini-helium-medium",
+    "gemini-helium-xhigh",
+    "gemini-4-hydrogen-high",
+    "gemini-4-hydrogen-low",
+    "gemini-4-hydrogen-medium",
+    "gemini-4-hydrogen-xhigh",
+    "gemini-4-neon-high",
+    "gemini-4-neon-low",
+    "gemini-4-neon-medium"
+   ],
+   "models": {
+    "codex1": "gpt-6.1-terra",
+    "codex2": "gpt-5.6-luna",
+    "claude1": "haiku",
+    "claude2": "sonnet"
+   }
+  },
+  "API-35b": {
+   "toCodexNoRestart": {
+    "switched": 1,
+    "restarted": false,
+    "answered": true,
+    "lostSessionLines": [],
+    "record": {
+     "session": "1a2b53d-f4e8-7d31-9eb5-7462427f1610",
+     "model": "gpt-6.1-terra",
+     "effort": "medium",
+     "handOverInTurn": true,
+     "lines": 19
+    },
+    "claudeHandOver": null
+   },
+   "toClaudeRestart": {
+    "switched": 1,
+    "restarted": true,
+    "answered": true,
+    "lostSessionLines": [],
+    "record": null,
+    "claudeHandOver": true
+   },
+   "toCodexRestart": {
+    "switched": 1,
+    "restarted": true,
+    "answered": true,
+    "lostSessionLines": [
+     "MODEL_CHANGED: The saved Codex App Server session of this run was no longer available, so a new session continues from the work journal."
+    ],
+    "record": {
+     "session": "1a2b53e-586f-7c40-a3b3-364836f5840e",
+     "model": "gpt-6.1-terra",
+     "effort": "medium",
+     "handOverInTurn": true,
+     "lines": 20
+    },
+    "claudeHandOver": null
+   }
+  },
+  "API-38": {
+   "toldSinceLastStart": {}
+  }
+ },
+ "checks": [
+  {
+   "case": "API-35b",
+   "name": "switched and written without a restart: answered, no lost-session line (control)",
+   "result": "Pass",
+   "found": {
+    "switched": 1,
+    "restarted": false,
+    "answered": true,
+    "lostSessionLines": [],
+    "record": {
+     "session": "1a2b53d-f4e8-7d31-9eb5-7462427f1610",
+     "model": "gpt-6.1-terra",
+     "effort": "medium",
+     "handOverInTurn": true,
+     "lines": 19
+    },
+    "claudeHandOver": null
+   }
+  },
+  {
+   "case": "API-35b",
+   "name": "with a restart between the Save and the message, each direction is answered",
+   "result": "Pass",
+   "found": {
+    "toClaude": {
+     "switched": 1,
+     "restarted": true,
+     "answered": true,
+     "lostSessionLines": [],
+     "record": null,
+     "claudeHandOver": true
+    },
+    "toCodex": {
+     "switched": 1,
+     "restarted": true,
+     "answered": true,
+     "lostSessionLines": [
+      "MODEL_CHANGED: The saved Codex App Server session of this run was no longer available, so a new session continues from the work journal."
+     ],
+     "record": {
+      "session": "1a2b53e-586f-7c40-a3b3-364836f5840e",
+      "model": "gpt-6.1-terra",
+      "effort": "medium",
+      "handOverInTurn": true,
+      "lines": 20
+     },
+     "claudeHandOver": null
+    }
+   }
+  }
+ ],
+ "error": null
+}

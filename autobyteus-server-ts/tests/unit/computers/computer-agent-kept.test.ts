@@ -10,13 +10,13 @@ import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ComputerRecordSteps } from "../../../src/computers/computer-record-steps.js";
 import {
-  APP_RUN, CALLER, OTHER, deferred, harness as harnessIn, named, plain, refusalOf, type Harness,
+  APP_RUN, CALLER, OTHER, deferred, harness as harnessIn, named, plain, refusalOf, withoutComputersFolder, type Harness,
 } from "./computer-manager-harness.js";
 
 let root = "";
 const harness = (overrides: Parameters<typeof harnessIn>[1] = {}) => harnessIn(fs.realpathSync(root), overrides);
 const NAME = "Marketing computer";
-const STAYS = "It stays in the user's list, stopped: run_in_computer starts it when it is needed.";
+const STAYS = "It stays in the user's list, stopped: it starts when a command runs in it.";
 const RAN = { exitCode: 0 as number | null, stdout: "done\n", stderr: "", truncated: false, timedOut: false };
 
 const made = async (h: Harness, name = NAME) => (await h.manager.create(CALLER, named(name))).computerId;
@@ -103,8 +103,8 @@ describe("create_computer with a name (DS-001)", () => {
     for (let index = 1; index <= 4; index += 1) await made(h, `Computer ${index}`);
     const full = await refusalOf(h.manager.create(CALLER, named("Fifth")));
     expect(full.code).toBe("COMPUTER_LIMIT_REACHED");
-    expect(full.message).toBe("4 computers are running, the most at a time, so none was created. Stop one that is no longer needed "
-      + "(stop_computer; destroy_computer for a temporary one of yours), or ask the user to stop one.");
+    expect(full.message).toBe("4 computers are running, the most at a time, so none was created. Stop one that is no longer needed, "
+      + "or destroy a temporary one of yours, or ask the user to stop one.");
     expect((await refusalOf(h.manager.create(CALLER, plain()))).message).toBe(full.message);
     expect(await h.records.read()).toHaveLength(4);
     expect(madeFolders(h)).toHaveLength(4);
@@ -185,13 +185,7 @@ describe("a named creation that does not finish (AC-006)", () => {
     expect(await stopped.records.read()).toEqual([]);
     expect(madeFolders(stopped)).toEqual([]);
 
-    const computers = path.join(h.dataDir, "computers");
-    fs.chmodSync(computers, 0o500);
-    try {
-      await expect(h.manager.create(CALLER, named(NAME))).rejects.toThrow(/EACCES/);
-    } finally {
-      fs.chmodSync(computers, 0o700);
-    }
+    await withoutComputersFolder(h, () => expect(h.manager.create(CALLER, named(NAME))).rejects.toThrow(/EEXIST/));
     expect(await h.records.read()).toHaveLength(1);
     expect(madeFolders(h)).toHaveLength(1);
     // The name and the place are free again.
@@ -313,7 +307,7 @@ describe("stop_computer (DS-002, AC-002)", () => {
     const records = await h.records.read();
     const temporary = await refusalOf(h.manager.stopIn(CALLER, { computerId: own }));
     expect([temporary.code, temporary.message]).toEqual(["COMPUTER_ARGUMENT_INVALID",
-      `Computer ${own} is temporary: destroy it with destroy_computer when you are done. Only a computer created with a name can be stopped and used again.`]);
+      `Computer ${own} is temporary: destroy it when you are done. Only a computer created with a name can be stopped and used again.`]);
     expect((await refusalOf(h.manager.stopIn(OTHER, { computerId: own }))).code).toBe("COMPUTER_NOT_YOURS");
     expect((await refusalOf(h.manager.stopIn(APP_RUN, { computerName: NAME }))).code).toBe("COMPUTER_NOT_YOURS");
     expect((await refusalOf(h.manager.stopIn(APP_RUN, { computerId }))).code).toBe("COMPUTER_NOT_YOURS");

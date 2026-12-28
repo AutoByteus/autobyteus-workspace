@@ -1,0 +1,54 @@
+# case: API-01 (trace of the lookup in half B)
+# command: vitest run tests/e2e/remote-collaboration/list-running-agents-native-and-mcp.e2e.test.ts alone (API-01C), then with -t LRN-1 and -t LRN-2 ; same gates
+# commit: e5f939be6b (test code as of 0d37f9639f)
+# environment: ENV-1: AutoByteus image host, Linux aarch64, root, Node v22.23.5, pnpm 10.28.2; env -i, scratch HOME, TMPDIR=/tmp (private), no outside network: every request ends at an observer
+# written: 2026-12-23T14:54:07Z
+# full logs (too large to commit): /var/tmp/api153/<part>.log, .json, -observed.jsonl on this machine
+
+== API-01C
+  Test Files  1 passed (1)
+  Tests  2 passed (2)
+  Start at  14:39:54
+  Duration  25.65s (transform 510ms, setup 356ms, import 363ms, tests 24.18s, environment 0ms)
+  # exit=0 ended 2026-12-23T14:40:20Z
+  guard refusals: 0
+  unhandled errors reported by vitest: 0
+  passed failed skipped  file
+       2      0       0  tests/e2e/remote-collaboration/list-running-agents-native-and-mcp.e2e.test.ts
+  outbound requests seen: 14; for checkpoint.prisma.io: 2
+        2 dns checkpoint.prisma.io                 prisma version-check child
+        8 dns github.com                           built server
+        4 dns host.docker.internal                 built server
+
+== API-01LRN-1
+  Test Files  1 passed (1)
+  Tests  1 passed | 1 skipped (2)
+  Start at  14:40:30
+  Duration  15.72s (transform 323ms, setup 243ms, import 257ms, tests 14.63s, environment 0ms)
+  # exit=0 ended 2026-12-23T14:40:47Z
+  guard refusals: 0
+  unhandled errors reported by vitest: 0
+  passed failed skipped  file
+       1      0       1  tests/e2e/remote-collaboration/list-running-agents-native-and-mcp.e2e.test.ts
+  outbound requests seen: 12; for checkpoint.prisma.io: 0
+        8 dns github.com                           built server
+        4 dns host.docker.internal                 built server
+
+== API-01LRN-2
+  Test Files  1 passed (1)
+  Tests  1 passed | 1 skipped (2)
+  Start at  14:40:48
+  Duration  10.17s (transform 333ms, setup 250ms, import 270ms, tests 9.03s, environment 0ms)
+  # exit=0 ended 2026-12-23T14:40:59Z
+  guard refusals: 0
+  unhandled errors reported by vitest: 0
+  passed failed skipped  file
+       1      0       1  tests/e2e/remote-collaboration/list-running-agents-native-and-mcp.e2e.test.ts
+  outbound requests seen: 2; for checkpoint.prisma.io: 2
+        2 dns checkpoint.prisma.io                 prisma version-check child
+
+== the program that asked (from API-01C-observed.jsonl)
+  program: prisma/build/child; command: migrate deploy --schema [redacted] ; name asked: checkpoint.prisma.io
+== the launch in the suite (unchanged since base 9705dc1c2d): LRN-2 writes host.mjs and starts it with this environment
+296:    const child = spawn(process.execPath, [entry], { cwd: serverRoot, stdio: ["ignore", "pipe", "pipe", "ipc"], env: { PATH: process.env.PATH, HOME: home,
+297-      TMPDIR: own, LMSTUDIO_HOSTS: model.origin, AUTOBYTEUS_AGENT_PACKAGE_ROOTS: "", APP_ENV: "test", ANTIGRAVITY_CLI_COMMAND: cli, AGY_FAKE_CASE: "linked_skills" } });

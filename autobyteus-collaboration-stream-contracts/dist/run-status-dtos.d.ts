@@ -156,6 +156,16 @@ export declare const runStatusServerMessageSchema: z.ZodDiscriminatedUnion<[z.Zo
         }>;
         runId: z.ZodString;
     }, z.core.$strict>;
+}, z.core.$strict>, z.ZodObject<{
+    type: z.ZodLiteral<"RUN_USAGE_CHANGED">;
+    payload: z.ZodObject<{
+        kind: z.ZodEnum<{
+            agent: "agent";
+            agent_team: "agent_team";
+            agent_org: "agent_org";
+        }>;
+        runId: z.ZodString;
+    }, z.core.$strict>;
 }, z.core.$strict>], "type">;
 export type RunStatusServerMessage = z.infer<typeof runStatusServerMessageSchema>;
 export declare const parseRunStatusClientMessage: (raw: string) => RunStatusClientMessage;

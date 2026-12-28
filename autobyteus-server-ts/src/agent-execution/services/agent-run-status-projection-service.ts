@@ -50,16 +50,16 @@ export class AgentRunStatusProjectionService {
     metadataService?: Pick<AgentRunMetadataService, "readMetadata">;
     overlayStore?: AgentRunCommandStatusOverlayStore;
     commandRegistry?: AgentRunCommandRegistry;
-    /** A standalone run's memory directory: its stored one, else the layout's (autobyteus-83: its failed turns are kept there). */
-    memoryDirOf?: (runId: string, storedMemoryDir: string | null) => string;
+    /** A standalone run's folder (autobyteus-83: its failed turns are kept there); the layout's by default. */
+    memoryDirOf?: (runId: string) => string;
   } = {}) {}
 
   /** The run's memory directory, or null for a run whose id forms no safe folder (that run alone reads no failure). */
-  private memoryDirOfRun(runId: string, storedMemoryDir: string | null): string | null {
+  private memoryDirOfRun(runId: string): string | null {
     if (!runId) return null;
     try {
       return (this.deps.memoryDirOf
-        ?? ((id, stored) => stored?.trim() || new AgentMemoryLayout(appConfigProvider.config.getMemoryDir()).getStandaloneRunDirPath(id)))(runId, storedMemoryDir);
+        ?? ((id) => new AgentMemoryLayout(appConfigProvider.config.getMemoryDir()).getStandaloneRunDirPath(id)))(runId);
     } catch (error) {
       console.warn(`[agent-run-status] run '${runId}' has no readable memory folder: ${String(error)}`);
       return null;
@@ -77,7 +77,7 @@ export class AgentRunStatusProjectionService {
       status: "offline",
       lastKnownStatus: "IDLE",
       statusSource: "HISTORICAL_METADATA",
-      memoryDir: this.memoryDirOfRun(normalizedRunId, null),
+      memoryDir: this.memoryDirOfRun(normalizedRunId),
     });
   }
 
@@ -115,7 +115,7 @@ export class AgentRunStatusProjectionService {
       status: "offline",
       lastKnownStatus: "IDLE",
       statusSource: "HISTORICAL_METADATA",
-      memoryDir: this.memoryDirOfRun(normalizedRunId, metadata.memoryDir ?? null),
+      memoryDir: this.memoryDirOfRun(normalizedRunId),
     });
   }
 

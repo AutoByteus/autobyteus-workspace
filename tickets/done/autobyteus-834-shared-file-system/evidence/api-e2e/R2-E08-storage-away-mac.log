@@ -1,0 +1,36 @@
+# R2 E08: AC-010 with a Mac connected; 2026-12-24T14:05:24Z; script tools/e08-mac.mjs + probe8.py. Storage computer Linux 7.0: network link down 3 s and 14 s; node and file server stopped with SIGSTOP 30 s.
+14:05:26 office clock differs from this computer by 0.1 s
+14:05:26 mac clock differs from this computer by 0.1 s
+14:05:26 laptop clock differs from this computer by 0.0 s
+14:05:38 --- away 3 s: lost
+14:05:41 --- away 3 s: back after 3.1s
+14:06:01 mac state connected
+14:06:01 laptop state connected
+14:06:14 --- away 14 s: lost
+14:06:28 --- away 14 s: back after 14.2s
+14:06:48 mac state connected
+14:06:48 laptop state connected
+14:06:48 frozen processes:    1983 /home/admin/n/bin/node dist/app.js --host 0.0.0.0 --port 8000  |    2408 /home/admin/j/data/extensions/shared-file-system/data/program/ |    2427 /home/admin/n/bin/node /home/admin/j/ab/autobyteus-server-ts/d
+14:07:00 --- frozen 30 s: lost
+14:07:30 --- frozen 30 s: back after 30.1s
+14:07:50 mac state connected
+14:07:50 laptop state connected
+14:07:54 mac save calls 435 errors 81 longest 11.87 s
+14:07:54     away 3 s    longest call 3.16 s | errors 0 first none | last error ended - | first good call after the return 0.4s
+14:07:54     away 14 s   longest call 11.58 s | errors 11 first 11.7s after the loss (EIO) | last error ended 0.1s after the return | first good call after the return 0.4s
+14:07:54     frozen 30 s longest call 11.87 s | errors 70 first 11.8s after the loss (EIO) | last error ended -0.4s after the return | first good call after the return 0.2s
+14:07:54 mac saves reported done: 354 | missing or wrong on the storage disk: 0 []
+14:07:54 mac look calls 454 errors 81 longest 11.70 s
+14:07:54     away 3 s    longest call 3.17 s | errors 0 first none | last error ended - | first good call after the return 0.4s
+14:07:54     away 14 s   longest call 11.55 s | errors 11 first 11.7s after the loss (EIO) | last error ended 0.1s after the return | first good call after the return 0.3s
+14:07:54     frozen 30 s longest call 11.70 s | errors 70 first 11.8s after the loss (EIO) | last error ended -0.4s after the return | first good call after the return 0.1s
+14:07:54 laptop save calls 462 errors 89 longest 11.60 s
+14:07:54     away 3 s    longest call 3.12 s | errors 0 first none | last error ended - | first good call after the return 0.5s
+14:07:54     away 14 s   longest call 10.89 s | errors 16 first 11.1s after the loss (EIO) | last error ended 0.7s after the return | first good call after the return 1.0s
+14:07:54     frozen 30 s longest call 11.60 s | errors 73 first 11.8s after the loss (EIO) | last error ended -0.2s after the return | first good call after the return 0.2s
+14:07:54 laptop saves reported done: 373 | missing or wrong on the storage disk: 0 []
+14:07:54 laptop look calls 466 errors 89 longest 11.66 s
+14:07:54     away 3 s    longest call 3.12 s | errors 0 first none | last error ended - | first good call after the return 0.5s
+14:07:54     away 14 s   longest call 10.90 s | errors 16 first 11.1s after the loss (EIO) | last error ended 0.7s after the return | first good call after the return 1.0s
+14:07:54     frozen 30 s longest call 11.66 s | errors 73 first 11.8s after the loss (EIO) | last error ended -0.2s after the return | first good call after the return 0.1s
+office address after: 192.168.64.29 fd91:5d53:a507:b06c:2c48:54ff:fe25:2bbe

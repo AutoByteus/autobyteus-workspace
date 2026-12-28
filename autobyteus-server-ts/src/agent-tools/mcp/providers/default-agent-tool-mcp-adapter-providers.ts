@@ -11,11 +11,11 @@ import { ListAvailableAgentsMcpAdapterProvider } from "./list-available-agents-m
 import { ListPeerNodesMcpAdapterProvider } from "./list-peer-nodes-mcp-adapter-provider.js";
 import { ListRunningAgentsMcpAdapterProvider } from "./list-running-agents-mcp-adapter-provider.js";
 import { ListAvailableAgentRuntimesMcpAdapterProvider } from "./list-available-agent-runtimes-mcp-adapter-provider.js";
+import { SwitchAgentRuntimeAccountMcpAdapterProvider } from "./switch-agent-runtime-account-mcp-adapter-provider.js";
 import { ModelRoutingToolsMcpAdapterProvider } from "./model-routing-tools-mcp-adapter-provider.js";
 
 import { ProjectTaskToolsMcpAdapterProvider } from "./project-task-tools-mcp-adapter-provider.js";
 import { MemoryToolsMcpAdapterProvider } from "./memory-tools-mcp-adapter-provider.js";
-import { ComputerToolsMcpAdapterProvider } from "./computer-tools-mcp-adapter-provider.js";
 
 /** The static adapters of a host's Agent Tools MCP; the discovery tools read the host's discovery (autobyteus-500). */
 export const buildDefaultAgentToolMcpAdapterProviders = (input: Readonly<{ peerDiscovery: PeerDiscoveryAccess }>): AgentToolMcpAdapterProvider[] => [
@@ -30,8 +30,8 @@ export const buildDefaultAgentToolMcpAdapterProviders = (input: Readonly<{ peerD
   new ListPeerNodesMcpAdapterProvider(input.peerDiscovery),
   new ListRunningAgentsMcpAdapterProvider(input.peerDiscovery),
   new ListAvailableAgentRuntimesMcpAdapterProvider(input.peerDiscovery),
+  new SwitchAgentRuntimeAccountMcpAdapterProvider(),
   new ModelRoutingToolsMcpAdapterProvider(),
   new ProjectTaskToolsMcpAdapterProvider(),
   new MemoryToolsMcpAdapterProvider(),
-  new ComputerToolsMcpAdapterProvider(),
 ];

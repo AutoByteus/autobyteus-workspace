@@ -1,0 +1,22 @@
+API-28 - UC-005 on a joined computer in the Windows app
+Result: PASS. Same build and nodes as API-27.
+
+nat
+  Phone Setup has no phone-way tabs. The "AutoByteus VPN" block stands above the WSL card: "To add a phone to the
+  VPN, open Phone Setup on 39c1f5148aa5." / "A phone that is on the VPN already connects to Test Mac with this
+  code." / button "Turn on and show QR code"                (API-28-nat-vpn-block-above-wsl-card.png)
+  21:00:42 "New code": the code says "Works through your VPN"; its link is http://10.94.0.6:8000/mobile?pairing=...
+    (10.94.0.6 is this computer's VPN address; read from the on-screen QR, as a camera would)
+  phone (emulator, on the VPN through the server, address 10.94.0.5): GET http://10.94.0.6:8000/rest/health -> 200
+  21:00:48 the link given to the phone's AutoByteus app (share, in place of the camera scan):
+    app: "<test Mac>, Connected"                             (API-28-phone-connected-member.png, name covered)
+    computer: "sdk_gphone64_arm64 is connected to Test Mac." and under Connected phones "Connects through your VPN
+    . Last seen now"                                         (API-28-member-phone-setup.png)
+mirrored
+  Phone Setup shows the phone-way tabs as elsewhere (Same Wi-Fi or LAN, Tailscale, AutoByteus VPN "Recommended",
+  Company address), no WSL card above; the VPN tab says where phones are added and offers the usual code
+                                                             (API-28-mirrored-tabs.png)
+  after Leave: the VPN tab says "This node is not on the VPN yet." with "Open AutoByteus VPN"
+
+An earlier attempt at 20:46:17 answered "Can't reach ..."; the phone's tunnel was cut off at that time by the
+fault of API-31, so it says nothing about this case and was repeated.

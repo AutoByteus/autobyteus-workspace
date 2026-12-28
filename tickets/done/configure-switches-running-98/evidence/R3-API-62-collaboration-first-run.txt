@@ -1,0 +1,28 @@
+API-62, first run: 8 files side by side, 2026-12-27 15:18 (written after the run).
+ ❯ tests/e2e/projects/collaboration/collaboration-contract-stories.e2e.test.ts (3 tests | 1 failed) 1443781ms
+     × §5.1 S0 … S27: a standalone agent delegates on its node and to a peer node 864247ms
+     ✓ §5.2 U0 … U11: a team the user starts delegates  469750ms
+     ✓ §5.3 O0 … O9: an org the user starts delegates  109334ms
+ ✓ tests/e2e/projects/collaboration/collaboration-prompt-wording.e2e.test.ts (14 tests) 51522ms
+ ✓ tests/e2e/projects/collaboration/collaboration-model-contract.e2e.test.ts (3 tests) 11045ms
+ ✓ tests/e2e/projects/collaboration/daily-assistant-collaborator.e2e.test.ts (6 tests) 11560ms
+ ✓ tests/e2e/projects/collaboration/delegator-view-follows-child.e2e.test.ts (3 tests) 28555ms
+ ✓ tests/e2e/projects/streaming/own-stream-turns-read-once.e2e.test.ts (2 tests) 15484ms
+ ✓ tests/e2e/projects/collaboration/delegation-runtime-choice.e2e.test.ts (4 tests) 12756ms
+ ✓ tests/e2e/agent-team-runs/collaboration/task-delegation-api-surface.e2e.test.ts (3 tests) 1663ms
+ Test Files  1 failed | 7 passed (8)
+      Tests  1 failed | 37 passed (38)
+   Start at  14:49:58
+   Duration  1665.40s (transform 14.63s, setup 938ms, import 40.22s, tests 1576.37s, environment 1ms)
+AssertionError: S19 (T-1, R-8, R-10) M closes T7: the peer run is fenced; its next report is refused: expected [ Array(1) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "B:memory/team_run_history_index.json[research_team_77aa].terminatedAt: expected null, got \"2026-12-27T14:04:57.368Z\"",
++ ]
+
+ ❯ runStory tests/e2e/projects/collaboration/collaboration-contract-stories.e2e.test.ts:306:106
+

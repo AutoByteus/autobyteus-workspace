@@ -1,0 +1,43 @@
+import type { TranslationCatalog } from '../../runtime/types';
+
+// autobyteus-945: a network the owner runs (AutoByteus VPN) on the Nodes page, in the provider switch and in Phone Setup.
+// Its product name comes from the extension.
+const autobyteusVpnMessages = {
+  'nodes.abVpn.foundLead': "AutoByteus nodes on your VPN that are in neither list above. Control one with its access code, or pair with it.",
+  'nodes.abVpn.notSetUp': "Not set up yet.",
+  'nodes.abVpn.looking': "Looking for nodes on your VPN…",
+  'nodes.abVpn.empty': "No other nodes on your VPN.",
+  'nodes.abVpn.findableHelp': "Your other nodes on this VPN see this node and can ask to pair. Only devices you added are on it.",
+  'nodes.providerSwitch.leadSetup': "{{node}} will stop using {{from}}. Then start or join the VPN in the settings of {{to}}.",
+  'nodes.providerSwitch.farAway': "This window reaches {{node}} through {{from}}, so it would be cut off before you can set up {{to}}. Switch on {{node}} itself.",
+  'nodes.providerSwitch.ends': "The VPN ends for every device: {{names}}.",
+  'phoneVpn.subtitle': "Connect a phone to {{name}}, at home and away.",
+  'phoneVpn.notReady': "This node is not on the VPN yet.",
+  'phoneVpn.open': "Open {{name}}",
+  'phoneVpn.updateFirst': "Update {{name}} first. After that, phones are added on its page.",
+  'phoneVpn.elsewhere': "The phone must be on your VPN. Add it on {{server}} first.",
+  'phoneVpn.waitsForApp': "The phone is on your VPN. Now connect AutoByteus on it.",
+  'phoneVpn.needOne': "{{phone}} needs a new WireGuard code.",
+  'phoneVpn.offOne': "{{phone}} is not on your VPN now. Turn on the switch in WireGuard on it.",
+  'phoneVpn.offMany': "{{phone}} are not on your VPN now. Turn on the switch in WireGuard on them.",
+  'phoneVpn.paired': "{{phone}} is connected to {{node}}.",
+  'phoneVpn.pairedMany': "{{phone}} are connected to {{node}}.",
+  'phoneVpn.none': "No phone is on your VPN yet.",
+  'phoneVpn.add': "Add a phone",
+  'phoneVpn.another': "Add another phone",
+  'phoneVpn.newCode': "New code",
+  'phoneVpn.step2of2': "Step 2 of 2",
+  'phoneVpn.title': "Connect AutoByteus",
+  'phoneVpn.scanWith': "Scan with AutoByteus",
+  'phoneVpn.open1': "Open AutoByteus on the phone.",
+  'phoneVpn.noApp': "No app yet? Scan with the phone’s camera to connect in the browser.",
+  'phoneVpn.open2': "Tap Scan and scan this code, or tap Connect if it shows {{node}}.",
+  'phoneVpn.cantReach': "The phone can’t reach {{node}}?",
+  'phoneVpn.cantReach1': "Leave the switch in WireGuard on, and don’t open Tailscale.",
+  'phoneVpn.cantReach2': "In AutoByteus, tap Scan again and scan this code.",
+  'phoneVpn.codeOver': "The code expired.",
+  'nodes.providerSwitch.cause.noAnswer': "{{server}} does not answer, so {{node}} uses {{from}} again. Check that {{server}} is on, then switch again. Did its address change, or was this computer removed there? Turn {{from}} off, turn {{to}} on, and join with a new code.",
+  'nodes.providerSwitch.cause.portInUse': "Another program uses UDP port {{port}}, so {{node}} uses {{from}} again. Quit that program, then switch again. To change the port instead, turn {{from}} off and turn {{to}} on.",
+  'nodes.providerSwitch.cause.notStarted': "{{to}} did not start, so {{node}} uses {{from}} again. Switch again.",
+} satisfies TranslationCatalog;
+export default autobyteusVpnMessages;

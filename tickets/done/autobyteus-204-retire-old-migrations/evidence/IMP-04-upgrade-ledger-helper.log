@@ -1,0 +1,13 @@
+# check: IMP-04
+# command: (cd autobyteus-server-ts; pnpm exec vitest run tests/zz-scratch-ab204/ledger-helper.test.ts --no-watch)
+# commit: f8a54ca961 plus 54 changed tracked files
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, env -i with PATH HOME(temporary) TMPDIR
+# date: 2026-12-27 08:23 CET, load 27.04 35.52 37.35
+# excerpt: of 111 lines, those matching /Test Files |Tests |ledger/ and the exit line
+Applying migration `20260624090000_add_token_usage_ledger_events`
+  └─ 20260624090000_add_token_usage_ledger_events/
+stdout | tests/zz-scratch-ab204/ledger-helper.test.ts > scratch: the ledger helper writes retired rows
+ ✓ tests/zz-scratch-ab204/ledger-helper.test.ts (1 test) 9ms
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+exit 0

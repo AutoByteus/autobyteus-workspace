@@ -1,0 +1,34 @@
+==== excerpt of /private/tmp/ab944.yXGTEf/logs/IMP-20-module-cycles.log
+# check: IMP-20
+# command: (cd <repository root>; HOME=/private/tmp/ab944.yXGTEf/home.5MW71J COREPACK_HOME=<home>/.cache/node/corepack pnpm check:module-cycles --ticket)
+# commit: fb94197a58
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-24 07:28 CET, load 5.37 6.81 7.45
+scope:     ticket (evidence before integration only)
+target:    origin/personal = 3060fe3960571960ca11cdd7a35c0d3f3a362fa5
+candidate: fb94197a58371409228e5f2f97412076bf4df17c (HEAD)
+new reciprocal folder pairs: 0
+result: no new reciprocal folder pair (exit 0)
+review: no finding
+exit 0
+
+==== excerpt of /private/tmp/ab944.yXGTEf/logs/IMP-20-licensing.log
+# check: IMP-20
+# command: (cd <repository root>; python3 scripts/check_licensing.py)
+# commit: fb94197a58
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-24 07:28 CET, load 5.34 6.78 7.43
+Licensing is consistent.
+Tracked files scanned: 10250
+exit 0
+
+==== excerpt of /private/tmp/ab944.yXGTEf/logs/IMP-20-hygiene.log
+# check: IMP-20
+# command: (cd <repository root>; python3 scripts/check_repository_artifact_hygiene.py)
+# commit: fb94197a58
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-24 07:28 CET, load 5.34 6.78 7.43
+Tracked files scanned: 129697
+Path-length threshold: 200
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presen
+exit 0

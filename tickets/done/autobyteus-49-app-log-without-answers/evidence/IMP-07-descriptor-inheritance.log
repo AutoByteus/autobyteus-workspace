@@ -1,0 +1,28 @@
+Check: IMP-07. What a child process of a worker holds, and whether a background child delays the worker's close.
+Command: node host.mjs (below), a parent that spawns a script with four pipes; the script lists the descriptors of its own children
+Commit: none (Node behaviour, no repository code). Environment: Linux 7.0, Node 22.23.2. Date: 2026-12-23.
+Look for: 'fds: 0 1 2', 'no-fd-3', and a close after tens of ms while a background child sleeps 4000 ms.
+
+--- worker.mjs
+import { spawn, spawnSync } from "node:child_process";
+// What a plain child process of the worker holds, with stdio ignored and inherited.
+for (const stdio of ["ignore", "inherit"]) {
+  const out = spawnSync("sh", ["-c", "ls /proc/$$/fd | tr '\\n' ' '"], { stdio: [stdio, "pipe", "pipe"] });
+  console.log(`child (${stdio} stdin) fds: ${out.stdout.toString()}`);
+}
+console.log("inherit-all: " + spawnSync("sh", ["-c", "if [ -e /proc/$$/fd/3 ]; then readlink /proc/$$/fd/3; else echo no-fd-3; fi"], { stdio: "inherit" }).status);
+spawn("sleep", ["4"], { stdio: "ignore", detached: true }).unref();
+process.exit(0);
+--- host.mjs
+import { spawn } from "node:child_process";
+const t = Date.now();
+const child = spawn(process.execPath, ["worker.mjs"], { stdio: ["pipe", "pipe", "pipe", "pipe"] });
+child.stdout.pipe(process.stdout);
+child.stdio[3].resume();
+child.on("close", () => console.log(`worker 'close' after ${Date.now() - t} ms (a background child sleeps 4000 ms)`));
+--- output
+child (ignore stdin) fds: 0 1 2 
+child (inherit stdin) fds: 0 1 2 
+no-fd-3
+inherit-all: 0
+worker 'close' after 42 ms (a background child sleeps 4000 ms)

@@ -151,7 +151,8 @@ export const importPhoneProbeApplications = async ({ gql, packagesRoot, linkUrl,
     await fs.writeFile(pageFile, spec.page ?? pageSource(linkUrl));
     const pkg = buildConfigurationProbePackage({ destination: path.join(packagesRoot, spec.localId), applicationId: spec.localId, fields: spec.fields, ...(spec.model ? { model: spec.model } : {}) });
     const manifest = JSON.parse(await fs.readFile(pkg.manifestPath, 'utf8'));
-    await fs.writeFile(pkg.manifestPath, `${JSON.stringify({ ...manifest, name: spec.name, description: `${spec.name}: a test application of the phone probe (autobyteus-781).` }, null, 2)}\n`);
+    await fs.writeFile(pkg.manifestPath, `${JSON.stringify({ ...manifest, name: spec.name, description: `${spec.name}: a test application of the phone probe (autobyteus-781).`,
+      ...(spec.requiredExtensions ? { requiredExtensions: spec.requiredExtensions } : {}) }, null, 2)}\n`);
     await fs.writeFile(path.join(pkg.applicationRoot, 'backend', 'dist', 'entry.mjs'), BACKEND);
     await esbuild.build({ entryPoints: [pageFile], bundle: true, format: 'esm', outfile: path.join(pkg.applicationRoot, 'ui', 'app.js'),
       nodePaths: [path.join(root, 'autobyteus-application-devkit/node_modules'), path.join(root, 'node_modules')],
@@ -639,7 +640,7 @@ export const runMobileApplications781Cases = async (probe) => {
     });
 
     // autobyteus-789: phone Configure on this stack (`mobile-applications-789-cases.mjs`), before the iPad split and the removal.
-    await runMobileApplications789Cases({ runCase, selected: probe.selected, page, node, probeId: app['phone-probe'], shot, text, waitFor, assert, sleep, toApplications, waitState, layout,
+    await runMobileApplications789Cases({ runCase, selected: probe.selected, page, node, probeId: app['phone-probe'], shot, text, waitFor, assert, sleep, toApplications, waitState, layout, outputDir,
       importApplications: specs789 => importPhoneProbeApplications({ gql: node.gql, packagesRoot: path.join(path.dirname(node.dataDir), 'packages-789'), linkUrl, specs: specs789 }),
       setCase: (id) => { currentCase = id; } });
 

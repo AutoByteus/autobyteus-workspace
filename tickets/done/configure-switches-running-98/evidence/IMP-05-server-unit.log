@@ -1,0 +1,29 @@
+Check: IMP-05
+Command: pnpm -C autobyteus-server-ts exec vitest run tests/unit; then the two failed files alone
+Commit: 637a28b237
+Environment: Linux 7.0, Node 22, `env -i` with a scratch HOME (no keys, no live providers)
+Date: 2026-12-26
+
+## unit-all.log
+
+ Test Files  2 failed | 1213 passed | 4 skipped (1219)
+      Tests  2 failed | 11080 passed | 8 skipped (11090)
+   Start at  16:49:06
+   Duration  1275.95s (transform 38.97s, setup 89.00s, import 637.08s, tests 325.34s, environment 144ms)
+
+ FAIL  tests/unit/skill-update-notices/skill-folder-watcher.test.ts > SkillFolderWatcher > reports changes in a real skill folder, and a deleted folder as that folder
+ FAIL  tests/unit/file-explorer/watcher/chokidar-watcher-runtime-links.test.ts > ChokidarWatcherRuntime with followSymbolicLinks: false > reports a change in the folder and never one inside a linked folder's target
+
+## unit-rerun.log
+
+ Test Files  2 passed (2)
+      Tests  10 passed (10)
+   Start at  17:10:32
+   Duration  89.40s (transform 315ms, setup 418ms, import 99ms, tests 6.27s, environment 0ms)
+
+ ✓ tests/unit/skill-update-notices/skill-folder-watcher.test.ts (9 tests) 4959ms
+ ✓ tests/unit/file-explorer/watcher/chokidar-watcher-runtime-links.test.ts (1 test) 1313ms
+
+Failure reasons in unit-all.log (file-watcher tests; EMFILE: the machine limit is 128 inotify instances, with more in use):
+AssertionError: expected "vi.fn()" to be called with arguments: [ Array(1) ]
+Error: EMFILE: too many open files, watch '/tmp/ab98i/chokidar-links-AhB8Mp/root'

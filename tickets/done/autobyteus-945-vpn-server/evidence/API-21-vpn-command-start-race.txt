@@ -1,0 +1,45 @@
+# API-21/API-29 `vpn` on a node it has to start: the command fails "turned off"
+# date: 2026-12-24 20:21-20:25 (CET)   code commit: 286e4de772 (worktree cc20fff3ef); extension b878fef; program 0c66797
+# env: Docker node (VPN already installed and On) in a throwaway Ubuntu arm64 VM
+# command (from a commit export): bash scripts/public/docker/autobyteus-docker.sh vpn --image <lab image> --name autobyteus-server-0
+
+## A. after the owner changed the port on the page (51820 -> 51830), 20:21:07-20:21:12
+[AutoByteus Docker] Checking image localhost:5000/autobyteus-server:945-api
+[AutoByteus Docker] autobyteus-server-0 is already running with the current image and launcher config.
+[AutoByteus Docker] The VPN of autobyteus-server-0 uses UDP port 51830; publishing that one.
+[AutoByteus Docker] Checking image localhost:5000/autobyteus-server:945-api
+[AutoByteus Docker] Recreating the container of autobyteus-server-0: the launcher configuration changed. Its named volumes are kept.
+[AutoByteus Docker] Started autobyteus-server-0.
+[AutoByteus Docker] Waiting for the VPN of autobyteus-server-0 to start (up to 180 seconds)...
+error: AutoByteus VPN is turned off on this node.
+-> exit 1. The container was recreated with 51830/udp published; the node then started the VPN by itself.
+   Node's extension.log:  19:21:12.499Z page failed: AutoByteus VPN is turned off on this node.
+                          19:21:12.595Z start: starting   19:21:12.607Z start: started
+## B. the same command again, node running: exit 0, join code and access code printed, "Allow UDP port 51830".
+
+## C. `docker stop` of the node, then the same command (8 runs)
+20:22:26 exit 0 (codes printed)
+20:22:47 exit 1 error: AutoByteus VPN is turned off on this node.
+20:23:08 exit 1 error: AutoByteus VPN is turned off on this node.
+20:23:33 exit 1 error: AutoByteus VPN is turned off on this node.
+20:23:54 exit 1 error: AutoByteus VPN is turned off on this node.
+20:24:15 exit 1 error: AutoByteus VPN is turned off on this node.
+20:24:36 exit 1 error: AutoByteus VPN is turned off on this node.
+20:24:56 exit 1 error: AutoByteus VPN is turned off on this node.
+
+## last lines of the node's extension.log after run 8 (line numbers, UTC)
+175:2026-12-24T19:24:36.488Z page failed: AutoByteus VPN is turned off on this node.
+176:2026-12-24T19:24:36.573Z start: starting
+177:2026-12-24T19:24:36.581Z program 0.1.0 started
+178:2026-12-24T19:24:36.582Z start: started
+180:2026-12-24T19:24:56.959Z page failed: AutoByteus VPN is turned off on this node.
+181:2026-12-24T19:24:57.046Z start: starting
+182:2026-12-24T19:24:57.056Z program 0.1.0 started
+183:2026-12-24T19:24:57.057Z start: started
+
+## what the code does (read at cc20fff3ef)
+- server-runtime.ts: the local control socket (`vpn-start`) listens while the server is being built;
+  `extensions.startEnabled()` runs only after the HTTP server listens.
+- headless-vpn-start.ts: an installed, enabled extension that is not yet starting is asked for `page` at once;
+  the extension's server part answers "turned off" until the node has called its `start`.
+- vpn.sh: any `error` answer ends the command (exit 1); it does not ask again.

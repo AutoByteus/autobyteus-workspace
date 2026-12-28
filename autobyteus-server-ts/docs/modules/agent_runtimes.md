@@ -120,7 +120,11 @@ credentials. Added accounts have their own private vendor home or config
 folder. Only specified settings link to the user's normal folder.
 Conversations are never shared between accounts, and nothing is written
 into the user's normal folder. Deleting an account's folder never follows a
-link. If the node cannot read the selection and an added folder exists, it
+link. The account in use changes only on the user's word: by his own action on
+Settings -> Agent Runtimes or the phone, or by an agent he asked
+(`switch_agent_runtime_account`, see
+[Agent Runtimes tools](agent_tools.md#agent-runtimes-tool)). Nothing switches by
+itself. If the node cannot read the selection and an added folder exists, it
 refuses a start rather than guessing.
 
 Each run knows its process account (account, sign-in revision, identity)
@@ -133,27 +137,36 @@ account was signed in again since (`RuntimeAccounts.isOutdated`). A reading
 that finds another person after a sign-in also makes the runs started in
 between outdated.
 
-- **The stop.** After a Switch, a sign-in on a listed line, such a reading
-  and before Remove, `RuntimeAccountRunStopper` stops every outdated run of
+- **The stop.** After a Switch (the page's or an agent's; an asking agent on
+  the switched runtime is stopped last, after its turn:
+  [After an account change](restart_resume.md#after-an-account-change)), a
+  sign-in on a listed line, such a reading
+  and before Remove, `RuntimeAccountRestart` stops every outdated run of
   the runtime, idle or working, each through its owner: its live root, or
   `AgentRunService`. The interrupt waits at most 10 seconds for the
   program's answer, then the run is released. The mutation answers how
-  many working agents were stopped and how many could not be.
+  many could not be stopped.
+- **Continuing.** Runs that were working, and runs that had stopped at the
+  usage limit of the account that was left, then continue by themselves with
+  the account change notice, and so does an asking agent whose turn failed;
+  idle ones are not woken. See
+  [After an account change](restart_resume.md#after-an-account-change).
 - **A run that could not be stopped** takes no input: a message is refused
   with an error. The user's Stop, or another Switch or Remove, ends it once
   its program answers.
-- **The next message** starts the run on the account in use.
+- **The next input** starts the run on the account in use.
   `conversation_account.json` in the run's folder says on which account and
   identity its vendor conversation was begun. If that is another one, no
   program is asked to reopen it: the run continues in a new conversation
   whose first input tells the agent to read its work journal (the renewal
-  of a lost session). A run nobody spoke with simply starts new.
+  of a lost session). A run nobody spoke with simply starts new, as at any
+  start of such a run ([Run History](run_history.md)).
 - **A start that a change overtook** is repeated by the owner of the start
   (`StandaloneAgentRunLifecycleService`, `ConfiguredAgentExecutionHandle`)
   before its message is posted, so the message arrives once, on the account
   in use.
 - **An application's bound run** must stay live: it is started again right
-  after the stop. The application keeps its binding and event stream. If
+  after the stop. The platform does not continue it. The application keeps its binding and event stream. If
   that start fails, the application can reopen its binding.
 
 A failed turn stores only the opaque identity id, never an email. A card resolves
@@ -251,8 +264,14 @@ installed version. A failed sign-in read gives `UNKNOWN`.
   sign-in, discarding an unconfirmed Add or reporting the outcome.
   An interrupted Add has a pending marker for cleanup on restart.
 - `useAgentRuntimeAccount` checks the chosen sign-in before switching, then
-  stops the runtime's outdated runs. It answers `workingAgentsStopped` and
-  `agentsNotStopped`; neither undoes the switch.
+  stops the runtime's outdated runs. It and the tool
+  `switch_agent_runtime_account` are one switch,
+  `AgentRuntimeStatusService.useAccount`; on a runtime nothing has checked since
+  the start it reads the installed version first, so it also works when nobody
+  opened the page. It answers `agentsNotStopped`, which does
+  not undo the switch. The runs that were working, or had stopped at the usage
+  limit, then continue
+  ([After an account change](restart_resume.md#after-an-account-change)).
   `removeAgentRuntimeAccount` refuses the user's own or active account. It
   stops outdated runs first and refuses while one could not be stopped
   (`ACCOUNT_AGENTS_NOT_STOPPED`). Only then does it sign out and delete the
@@ -477,9 +496,31 @@ gives: install → left out; sign-in → `signIn: "not checked"`; models →
 `"unknown: …"` (an empty model list is never "no models"); limits →
 `"unknown: …"`.
 
+### Accounts and their limits
+
+A limit belongs to the account it was read for; what can run now belongs to the
+runtime. The service reads into that model (`runtime-reading.ts`:
+`RuntimeReading` with the `AccountReading` of the account in use; an account
+reading is made by `runtime-account-read.ts` in two steps, sign-in with the
+reported identity recorded, then limits), and two answers are views of it:
+
+- **By runtime** (`AvailableAgentRuntimesReport`): what this node can run now,
+  with the limits of the account in use on the runtime's entry. Its readers ask
+  exactly that: the page, the conversation cards, Model Routing, the launch
+  usability rule, peers and every agent without the switch tool. It names no
+  account.
+- **By account** (`AccountsReport`, `readAccounts`, autobyteus-979): for an
+  agent whose tools include `switch_agent_runtime_account`, on its own node. A
+  runtime that runs on an account (its own sign-in, not an API key or a relay)
+  holds `accountInUse` and `otherAccounts`, each with its own limits, and has no
+  limits on its entry. The other accounts are read in parallel after the node's
+  shared read, for that caller only, each within the sign-in and limits caps; an
+  account that is signed out or cannot be read says so in its own place. They
+  carry no models. Nothing is switched and no tokens are spent.
+
 **Limits** (`AgentRuntimeStrategy.readUsageLimits`, parsers in
-`usage-limits/`; plans, tiers, credits, account data and vendor texts are
-dropped):
+`usage-limits/`; plans, tiers, credits and vendor texts are dropped, and only
+the by-account answer names accounts):
 
 | Runtime | Source (0 tokens) | Limits | A model is blocked when |
 | --- | --- | --- | --- |

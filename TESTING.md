@@ -507,6 +507,17 @@ or because Gradle's cache already holds a dependency the runner must download.
   uses a signed-in CLI (`claude`, `codex`) also needs the real `HOME` and, on macOS,
   `USER` and `LOGNAME`; without them the CLI reports "Not logged in" and the run hangs
   until its step timeout.
+- **No outside requests from E2E test code.** In an E2E test process without a live gate, the
+  global `fetch` reaches only this computer: `tests/setup/outside-requests.ts` refuses a
+  request to any other host, names it, and fails the test file. It does not cover other ways
+  out (`undici`'s own `fetch`, `node:http`, `axios`) or the programs a test starts. Answer the
+  request in the suite's stub, offline answers included. A host a suite reaches on purpose is
+  named with `outsideRequests.allow`. A live gate is named `RUN_<name>`; a gate whose suites
+  are all scripted here is added to `SCRIPTED_GATES` in
+  `tests/helpers/outside-request-guard.ts`, so the guard stays on. Every server test process
+  also sees an ordinary computer, not an AutoByteus image
+  (`tests/setup/user-install-node.mjs`); a server process a suite starts gets the same with
+  `--import`.
 - **Node credentials.** Every request to a node needs a credential (node access model,
   `autobyteus-server-ts/docs/design/node_access_model.md`). A test starts its node as the
   desktop app does: with a launch owner credential (`AUTOBYTEUS_LAUNCH_OWNER_CREDENTIAL`) it
@@ -534,8 +545,12 @@ or because Gradle's cache already holds a dependency the runner must download.
   test key and the package files it names; `Studio.start` runs a built node on its own runtime root that reads
   it through the developer overrides (`AUTOBYTEUS_APPLICATIONS_LISTING_URL` / `_PUBLIC_KEY`; the extension
   catalog's `AUTOBYTEUS_EXTENSIONS_CATALOG_URL` / `_PUBLIC_KEY` go in `extraEnvironment`), with `restart()`, a
-  paired phone's credential and the file-upload call. `application-listing*.e2e.test.ts` and
-  `tests/e2e/extensions/extension-signed-catalog.e2e.test.ts` use it. Build first, run each file in a clean
+  paired phone's credential and install-by-path calls
+  (`saveFile`, `installPath`, `installFile`). `application-listing*.e2e.test.ts` and
+  `tests/e2e/extensions/extension-signed-catalog.e2e.test.ts` use it. Such a node sees no
+  user's desktop, so it refuses an extension that declares one unless `extraEnvironment` also gives
+  `XDG_CURRENT_DESKTOP` and `XDG_SESSION_TYPE`; a lowest GNOME version needs `gnome-shell` on the machine too.
+  Build first, run each file in a clean
   environment and one at a time (each starts several nodes). To see a desktop window bound to such a node, run the
   node with `startBuiltTestServer` as the user that owns the worktree's test roots, then, from the isolated
   instance's window, add it with `electronAPI.upsertNodeRegistry({ type: 'add', node })`, connect it with a setup
@@ -620,7 +635,11 @@ or because Gradle's cache already holds a dependency the runner must download.
 - **Docker server nodes.** Never test against the user's node containers or their volumes
   (`/root` holds each node's CLI sign-ins). Start a test-owned container from the same image,
   bound to `127.0.0.1` on a free port and with fresh test-owned volumes, never the user's, so
-  its runtime CLIs start signed out. The image runs its server from its built-in server package
+  its runtime CLIs start signed out. When no Docker daemon is running, do not start the user's
+  Docker Desktop to get one: that also starts the containers set to restart, the user's nodes
+  included. Use a daemon of your own in its own VM,
+  `autobyteus-server-ts/tests/e2e/computers/helpers/test-engine-host.mjs --remove` (usage in its
+  header). The image runs its server from its built-in server package
   at `/opt/autobyteus/server-package`, which its starter runs while the node's
   `<node>-server-packages` volume holds no newer package (fresh volumes never do). To run this
   worktree's server in it, build this worktree's server package for the image's platform
@@ -700,7 +719,8 @@ or because Gradle's cache already holds a dependency the runner must download.
   A startup test that places data a released build wrote models an install upgraded from that
   release, so its migration ledger must hold what that release ran: make it with
   `autobyteus-server-ts/tests/e2e/app-data-migrations/helpers/faithful-upgrade-ledger.ts` (a first
-  start records every migration, then the rows of those the release never ran are removed).
+  start records every migration, then the rows of those the release never ran are removed and
+  rows are added for the ones it ran that this build no longer has).
   An empty ledger reruns every earlier migration on data already past it, which no install does,
   and can fail, or pass, for that reason alone.
 - **Build outputs** such as the application SDK `dist/` folders and
@@ -821,6 +841,25 @@ The runnable preflight, root-container and virtual-display recipes are in
 shared setup guidance separate from ticket-specific journeys. Temporary
 ticket-owned automation does not require a new global package command.
 
+## Linux desktop session behaviour
+
+GNOME remembers what a user allowed per app id, and takes the app id from the systemd scope the asking process runs in,
+so it can differ between a start from the app grid and a restart by the app itself. A lock screen, login and reboot
+exist only on a real session. A container or headless test desktop shows none of this. A change that relies on any of
+it is checked with the installed app on a virtual Ubuntu desktop with a login screen (QEMU/KVM, not headless): after a
+restart from the app grid, a restart by the app itself, log out and in, and a reboot. Never on the user's desktop without
+him present and told.
+
+A real update of a managed install needs no release. Build the commit twice with two version numbers, in a throwaway copy
+with three build-only changes: the `desktop_test` build tag's `testOrigin` for the installer and writer, a `generic`
+update feed on that loopback origin, and a disposable signing key. Serve both releases inside the machine, install the
+older one through the app's own first start, then update from Settings → Updates ("Receive beta updates" on for a beta).
+
+Remove is checked on the same machine by what it leaves behind, best while an agent is using the screen: the portal's
+permission store (`org.freedesktop.impl.portal.PermissionStore`, table `remote-desktop`: `List`, then `Lookup` each id)
+holds no grant for the extension's app id, its app file in `~/.local/share/applications/` and its folder under the
+node's `extensions/` are gone, and its session program is not running.
+
 ## Android emulators
 
 The Android commands are in [autobyteus-android/README.md](autobyteus-android/README.md#build); the device checklist
@@ -859,7 +898,10 @@ is in [docs/android_mobile_access.md](docs/android_mobile_access.md).
   it needs Google Chrome: `chrome-headless-shell` does not send the added header on WebSockets.
 - Probes fail on browser errors. A probe whose fixture page renders product components must
   supply every boundary those components reach (GraphQL operations, WebSockets). Shared
-  fixture helpers live in `autobyteus-web/tests/e2e/fixtures/`.
+  fixture helpers live in `autobyteus-web/tests/e2e/fixtures/`: for a probe that stands in for
+  the node with routes, `app-shell-stub.mjs` answers what the app shell asks on every page and
+  names each request nobody answered; `full-screen.mjs` gives a probe full screen where headless
+  Google Chrome refuses it.
 - Pass a fresh `--output-dir`; existing evidence is never overwritten. `--ledger-file`
   (where supported) records each case as it finishes.
 - A cold Nuxt dev server re-optimizes dependencies and reloads pages. Warm it up before
@@ -987,6 +1029,15 @@ is in [docs/android_mobile_access.md](docs/android_mobile_access.md).
     at once: the application devkit's `test` runs with the recorded minimum AutoByteus version
     raised above every real release (`tests/helpers/raised-minimum.mjs` says how a test builds an
     installation).
+
+16. **Prove a fit of pixels at a real scale, not an emulated one.** A check that turns on how the
+    layout rounds (a stray scrollbar, a box as high as its text, a 1 px gap or wrap) passes under
+    Playwright's `deviceScaleFactor`, which does not round as a screen's scaling or a zoom does. Start
+    the browser at the scale (Chrome: `--force-device-scale-factor=<n>` with `viewport: null`, an
+    `iframe` giving the exact page size), or use the desktop app's own zoom. Keep scrollbars drawn
+    (Chrome: `ignoreDefaultArgs: ['--hide-scrollbars']`) and assert their width, not only
+    `scrollHeight <= clientHeight`: both are whole numbers and can be equal while a fraction of a
+    pixel is missing.
 
 ## Evidence and cleanup
 

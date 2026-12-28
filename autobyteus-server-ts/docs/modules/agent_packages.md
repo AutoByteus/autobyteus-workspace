@@ -184,7 +184,7 @@ update replaces the folder, `GitHubAgentPackageUpdates.updatePackage` calls
    codeload by commit, outside the API quota) into a temporary folder under
    `<app-data>/agent-packages/.staging`.
 2. Read both trees with the agent package folder readers (the same IDs as the
-   app) and compare the four settings of every definition readable on both
+   app) and compare the five settings of every definition readable on both
    sides.
 3. Copy every file on disk that differs from the installed revision (or that
    the revision does not have) to

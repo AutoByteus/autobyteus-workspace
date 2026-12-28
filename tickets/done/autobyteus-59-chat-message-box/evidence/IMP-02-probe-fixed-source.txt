@@ -1,0 +1,70 @@
+# IMP-02: the probe on the fixed source
+Command: node autobyteus-web/tests/e2e/app-pages/application-chat-message-box-probe.mjs --browser-executable=/usr/bin/google-chrome --output-dir=<new>
+Commit: 6c268cee85 (fresh clone)
+Environment: Linux x64, Node v22.23.2, Google Chrome 151.0.7922.173, headless with visible scrollbars
+Date: 2026-12-24
+
+result: Pass; 31 cases, 0 fail; browser errors: 0
+
+Pass  MB-01 border-box 1280x850
+      measured: {"empty":{"height":44,"clientHeight":42,"scrollHeight":42,"scrollbarWidth":0},"1 line":{"height":44,"clientHeight":42,"scrollHeight":42,"scrollbarWidth":0},"2 lines":{"height":66,"clientHeight":64,"scrollHeight":64,"scrollbarWidth":0},"3 lines":{"height":87,"clientHeight":85,"scrollHeight":85,"scrollbarWidth":0},"5 lines":{"height":131,"clientHeight":129,"scrollHeight":129,"scrollbarWidth":0},"long wrapping line":{"height":87,"clientHeight":85,"scrollHeight":85,"scrollbarWidth":0}}
+Pass  MB-02 border-box 1280x850
+      measured: {"empty":44,"1 line":44,"2 lines":66,"3 lines":87,"5 lines":131,"long wrapping line":87}
+Pass  MB-05 border-box 1280x850
+      measured: {"box":{"x":897,"y":794,"width":267,"height":44,"bottom":838},"microphone":{"x":1172,"y":794,"width":44,"height":44,"bottom":838},"send":{"x":1224,"y":794,"width":44,"height":44,"bottom":838}}
+Pass  MB-03 border-box 1280x850
+      measured: {"height":168,"clientHeight":166,"scrollHeight":281,"scrollbarWidth":15,"reached":true}
+Pass  MB-04 border-box 1280x850
+      measured: {"afterDeleting":44,"afterSending":44,"valueAfterSending":""}
+Pass  MB-01 content-box 1280x850
+      measured: {"empty":{"height":44,"clientHeight":42,"scrollHeight":42,"scrollbarWidth":0},"1 line":{"height":44,"clientHeight":42,"scrollHeight":42,"scrollbarWidth":0},"2 lines":{"height":66,"clientHeight":64,"scrollHeight":64,"scrollbarWidth":0},"3 lines":{"height":87,"clientHeight":85,"scrollHeight":85,"scrollbarWidth":0},"5 lines":{"height":131,"clientHeight":129,"scrollHeight":129,"scrollbarWidth":0},"long wrapping line":{"height":87,"clientHeight":85,"scrollHeight":85,"scrollbarWidth":0}}
+Pass  MB-02 content-box 1280x850
+      measured: {"empty":44,"1 line":44,"2 lines":66,"3 lines":87,"5 lines":131,"long wrapping line":87}
+Pass  MB-05 content-box 1280x850
+      measured: {"box":{"x":896,"y":794,"width":268,"height":44,"bottom":838},"microphone":{"x":1172,"y":794,"width":44,"height":44,"bottom":838},"send":{"x":1224,"y":794,"width":44,"height":44,"bottom":838}}
+Pass  MB-03 content-box 1280x850
+      measured: {"height":168,"clientHeight":166,"scrollHeight":281,"scrollbarWidth":15,"reached":true}
+Pass  MB-04 content-box 1280x850
+      measured: {"afterDeleting":44,"afterSending":44,"valueAfterSending":""}
+Pass  MB-01 border-box 390x720
+      measured: {"empty":{"height":45,"clientHeight":43,"scrollHeight":43,"scrollbarWidth":0},"1 line":{"height":45,"clientHeight":43,"scrollHeight":43,"scrollbarWidth":0},"2 lines":{"height":68,"clientHeight":66,"scrollHeight":66,"scrollbarWidth":0},"3 lines":{"height":92,"clientHeight":90,"scrollHeight":90,"scrollbarWidth":0},"5 lines":{"height":138,"clientHeight":136,"scrollHeight":136,"scrollbarWidth":0},"long wrapping line":{"height":115,"clientHeight":113,"scrollHeight":113,"scrollbarWidth":0}}
+Pass  MB-02 border-box 390x720
+      measured: {"empty":45,"1 line":45,"2 lines":68,"3 lines":92,"5 lines":138,"long wrapping line":115}
+Pass  MB-05 border-box 390x720
+      measured: {"box":{"x":16,"y":663,"width":258,"height":45,"bottom":708},"microphone":{"x":282,"y":664,"width":44,"height":44,"bottom":708},"send":{"x":334,"y":664,"width":44,"height":44,"bottom":708}}
+Pass  MB-03 border-box 390x720
+      measured: {"height":168,"clientHeight":166,"scrollHeight":298,"scrollbarWidth":15,"reached":true}
+Pass  MB-04 border-box 390x720
+      measured: {"afterDeleting":45,"afterSending":45,"valueAfterSending":""}
+Pass  MB-01 content-box 390x720
+      measured: {"empty":{"height":45,"clientHeight":43,"scrollHeight":43,"scrollbarWidth":0},"1 line":{"height":45,"clientHeight":43,"scrollHeight":43,"scrollbarWidth":0},"2 lines":{"height":68,"clientHeight":66,"scrollHeight":66,"scrollbarWidth":0},"3 lines":{"height":92,"clientHeight":90,"scrollHeight":90,"scrollbarWidth":0},"5 lines":{"height":138,"clientHeight":136,"scrollHeight":136,"scrollbarWidth":0},"long wrapping line":{"height":115,"clientHeight":113,"scrollHeight":113,"scrollbarWidth":0}}
+Pass  MB-02 content-box 390x720
+      measured: {"empty":45,"1 line":45,"2 lines":68,"3 lines":92,"5 lines":138,"long wrapping line":115}
+Pass  MB-05 content-box 390x720
+      measured: {"box":{"x":16,"y":663,"width":258,"height":45,"bottom":708},"microphone":{"x":282,"y":664,"width":44,"height":44,"bottom":708},"send":{"x":334,"y":664,"width":44,"height":44,"bottom":708}}
+Pass  MB-03 content-box 390x720
+      measured: {"height":168,"clientHeight":166,"scrollHeight":298,"scrollbarWidth":15,"reached":true}
+Pass  MB-04 content-box 390x720
+      measured: {"afterDeleting":45,"afterSending":45,"valueAfterSending":""}
+Pass  MB-01 border-box 320x575
+      measured: {"empty":{"height":45,"clientHeight":43,"scrollHeight":43,"scrollbarWidth":0},"1 line":{"height":45,"clientHeight":43,"scrollHeight":43,"scrollbarWidth":0},"2 lines":{"height":68,"clientHeight":66,"scrollHeight":66,"scrollbarWidth":0},"3 lines":{"height":92,"clientHeight":90,"scrollHeight":90,"scrollbarWidth":0},"5 lines":{"height":138,"clientHeight":136,"scrollHeight":136,"scrollbarWidth":0},"long wrapping line":{"height":161,"clientHeight":159,"scrollHeight":159,"scrollbarWidth":0}}
+Pass  MB-02 border-box 320x575
+      measured: {"empty":45,"1 line":45,"2 lines":68,"3 lines":92,"5 lines":138,"long wrapping line":161}
+Pass  MB-05 border-box 320x575
+      measured: {"box":{"x":16,"y":518,"width":188,"height":45,"bottom":563},"microphone":{"x":212,"y":519,"width":44,"height":44,"bottom":563},"send":{"x":264,"y":519,"width":44,"height":44,"bottom":563}}
+Pass  MB-03 border-box 320x575
+      measured: {"height":168,"clientHeight":166,"scrollHeight":298,"scrollbarWidth":15,"reached":true}
+Pass  MB-04 border-box 320x575
+      measured: {"afterDeleting":45,"afterSending":45,"valueAfterSending":""}
+Pass  MB-01 content-box 320x575
+      measured: {"empty":{"height":45,"clientHeight":43,"scrollHeight":43,"scrollbarWidth":0},"1 line":{"height":45,"clientHeight":43,"scrollHeight":43,"scrollbarWidth":0},"2 lines":{"height":68,"clientHeight":66,"scrollHeight":66,"scrollbarWidth":0},"3 lines":{"height":92,"clientHeight":90,"scrollHeight":90,"scrollbarWidth":0},"5 lines":{"height":138,"clientHeight":136,"scrollHeight":136,"scrollbarWidth":0},"long wrapping line":{"height":161,"clientHeight":159,"scrollHeight":159,"scrollbarWidth":0}}
+Pass  MB-02 content-box 320x575
+      measured: {"empty":45,"1 line":45,"2 lines":68,"3 lines":92,"5 lines":138,"long wrapping line":161}
+Pass  MB-05 content-box 320x575
+      measured: {"box":{"x":16,"y":518,"width":188,"height":45,"bottom":563},"microphone":{"x":212,"y":519,"width":44,"height":44,"bottom":563},"send":{"x":264,"y":519,"width":44,"height":44,"bottom":563}}
+Pass  MB-03 content-box 320x575
+      measured: {"height":168,"clientHeight":166,"scrollHeight":298,"scrollbarWidth":15,"reached":true}
+Pass  MB-04 content-box 320x575
+      measured: {"afterDeleting":45,"afterSending":45,"valueAfterSending":""}
+Pass  MB-02 both kinds of page
+      measured: {"1280 empty":{"border-box":44,"content-box":44},"1280 1 line":{"border-box":44,"content-box":44},"1280 2 lines":{"border-box":66,"content-box":66},"1280 3 lines":{"border-box":87,"content-box":87},"1280 5 lines":{"border-box":131,"content-box":131},"1280 long wrapping line":{"border-box":87,"content-box":87},"390 empty":{"border-box":45,"content-box":45},"390 1 line":{"border-box":45,"content-box":45},"390 2 lines":{"border-box":68,"content-box":68},"390 3 lines":{"border-box":92,"content-box":92},"390 5 lines":{"border-box":138,"content-box":138},"390 long wrapping line":{"border-box":115,"content-box":115},"320 empty":{"border-box":45,"content-box":45},"320 1 line":{"border-box":45,"content-box":45},"320 2 lines":{"border-box":68,"content-box":68},"320 3 lines":{"border-box":92,"content-box":92},"320 5 lines":{"border-box":138,"content-box":138},"320 long wrapping line":{"border-box":161,"content-box":161}}

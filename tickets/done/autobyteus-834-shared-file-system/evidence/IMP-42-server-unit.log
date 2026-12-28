@@ -1,0 +1,10 @@
+# IMP-42: server unit and architecture tests on the merged tree
+# Command: env -i PATH HOME TMPDIR LANG pnpm -C autobyteus-server-ts test:unit --maxWorkers=2
+# Commit: AutoByteus 36575baa5d
+# Environment: macOS 26 arm64 (this computer), node v22, clean environment (env -i) where servers or server code start
+# Date: 2026-12-24
+# Full log: not committed (large)
+
+ Test Files  1307 passed | 5 skipped (1312)
+      Tests  11717 passed | 9 skipped (11726)
+   Duration  1065.76s (transform 25.33s, setup 67.49s, import 444.81s, tests 415.11s, environment 83ms)

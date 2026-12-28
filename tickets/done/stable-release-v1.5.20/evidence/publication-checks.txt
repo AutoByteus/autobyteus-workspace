@@ -1,0 +1,86 @@
+Publication checks, v1.5.20, 2026-12-23 09:46 UTC
+
+== release
+draft=false prerelease=false assets=30
+v1.5.20 latest=true
+v1.5.20-beta.12 latest=false
+
+== assets (uploaded at, name, bytes)
+2026-12-23T08:05:09Z	AutoByteus_personal_android-1.5.20-release.apk	4678868
+2026-12-23T08:05:09Z	AutoByteus_personal_android-1.5.20-release.apk.sha256	113
+2026-12-23T08:06:47Z	autobyteus-server-1.5.20-linux-arm64.tar.gz	152953823
+2026-12-23T08:06:54Z	autobyteus-server-1.5.20-linux-arm64.json	4133
+2026-12-23T08:06:55Z	autobyteus-server-1.5.20-linux-arm64.json.sig	88
+2026-12-23T08:07:04Z	autobyteus-server-1.5.20-linux-x64.tar.gz	153768564
+2026-12-23T08:07:15Z	autobyteus-server-1.5.20-linux-x64.json	4129
+2026-12-23T08:07:17Z	autobyteus-server-1.5.20-linux-x64.json.sig	88
+2026-12-23T08:50:57Z	AutoByteus_personal_linux-arm64-1.5.20.AppImage	354799476
+2026-12-23T08:50:57Z	AutoByteus_personal_linux-arm64-1.5.20.AppImage.release.json	248
+2026-12-23T08:50:57Z	AutoByteus_personal_linux-arm64-1.5.20.AppImage.release.json.sig	88
+2026-12-23T08:50:57Z	AutoByteus_personal_linux-x64-1.5.20.AppImage	364113716
+2026-12-23T08:50:57Z	AutoByteus_personal_linux-x64-1.5.20.AppImage.release.json	246
+2026-12-23T08:50:57Z	AutoByteus_personal_linux-x64-1.5.20.AppImage.release.json.sig	88
+2026-12-23T08:50:57Z	AutoByteus_personal_macos-arm64-1.5.20.dmg	408757677
+2026-12-23T08:50:57Z	AutoByteus_personal_macos-arm64-1.5.20.dmg.blockmap	427702
+2026-12-23T08:50:57Z	AutoByteus_personal_macos-arm64-1.5.20.zip	407376922
+2026-12-23T08:50:57Z	AutoByteus_personal_macos-arm64-1.5.20.zip.blockmap	416264
+2026-12-23T08:50:57Z	AutoByteus_personal_macos-x64-1.5.20.dmg	433161143
+2026-12-23T08:50:57Z	AutoByteus_personal_macos-x64-1.5.20.dmg.blockmap	450134
+2026-12-23T08:50:57Z	AutoByteus_personal_macos-x64-1.5.20.zip	431142812
+2026-12-23T08:50:57Z	AutoByteus_personal_macos-x64-1.5.20.zip.blockmap	437698
+2026-12-23T08:50:57Z	AutoByteus_personal_windows-1.5.20.exe	144324057
+2026-12-23T08:50:57Z	autobyteus-wsl-1.5.20-x64.json	552
+2026-12-23T08:50:57Z	autobyteus-wsl-1.5.20-x64.tar.gz.001	1900000000
+2026-12-23T08:50:57Z	autobyteus-wsl-1.5.20-x64.tar.gz.002	907812875
+2026-12-23T08:52:20Z	latest-linux-arm64.yml	417
+2026-12-23T08:52:20Z	latest-linux.yml	413
+2026-12-23T08:52:20Z	latest-mac.yml	897
+2026-12-23T08:52:20Z	latest.yml	354
+
+== server packages and APK
+autobyteus-server-1.5.20-linux-x64 signature VERIFIES | version 1.5.20 | arch x64 | level 4
+   archive digest in description matches GitHub: true | size matches: true
+autobyteus-server-1.5.20-linux-arm64 signature VERIFIES | version 1.5.20 | arch arm64 | level 4
+   archive digest in description matches GitHub: true | size matches: true
+apk sha256 matches its .sha256 file: true | matches GitHub digest: true
+
+== updater manifests and WSL archive
+latest-linux-arm64.yml version: 1.5.20
+latest-linux.yml version: 1.5.20
+latest-mac.yml version: 1.5.20
+latest.yml version: 1.5.20
+"bytes":2807812875,
+"sha256":"f09a47b2b54d4bc8f840d8ccf9164900df81fdbc17290be840197206aa475e0e",
+"file":"autobyteus-wsl-1.5.20-x64.tar.gz.001",
+"bytes":1900000000,
+"sha256":"8911c1238055b786cd1a1a6498adc1fa9ece85fbf7cbbf683be2e5f5cab8023e"
+"file":"autobyteus-wsl-1.5.20-x64.tar.gz.002",
+"bytes":907812875,
+"sha256":"fa8173cbe26c1b1b3f43875d3f87a367a501435a76f95f61640f336e7858fa26"
+autobyteus-wsl-1.5.20-x64.tar.gz.001 1900000000 sha256:8911c1238055b786cd1a1a6498adc1fa9ece85fbf7cbbf683be2e5f5cab8023e
+autobyteus-wsl-1.5.20-x64.tar.gz.002 907812875 sha256:fa8173cbe26c1b1b3f43875d3f87a367a501435a76f95f61640f336e7858fa26
+
+== Docker Hub index digests (autobyteus/autobyteus-server)
+1.5.20 sha256:eb8eefc95f0df6139462e303c8dd7e4eda21f0cd0277473f4dc3eed8c496fb1f linux/amd64,linux/arm64
+latest sha256:eb8eefc95f0df6139462e303c8dd7e4eda21f0cd0277473f4dc3eed8c496fb1f linux/amd64,linux/arm64
+beta sha256:eb8eefc95f0df6139462e303c8dd7e4eda21f0cd0277473f4dc3eed8c496fb1f linux/amd64,linux/arm64
+latest-zh sha256:dc3efc572f201984cb34779671c69d8c137e475b1b509bedbddd4645d739aa01 linux/amd64,linux/arm64
+1.4.80-zh sha256:dc3efc572f201984cb34779671c69d8c137e475b1b509bedbddd4645d739aa01 linux/amd64,linux/arm64
+
+== autobyteus.com/rest/downloads
+AutoByteus_personal_windows-1.5.20.exe
+AutoByteus_personal_macos-x64-1.5.20.dmg
+AutoByteus_personal_macos-arm64-1.5.20.dmg
+AutoByteus_personal_android-1.5.20-release.apk
+AutoByteus_personal_linux-x64-1.5.20.AppImage
+AutoByteus_personal_linux-arm64-1.5.20.AppImage
+
+== iOS (run 51281197940, attempt 5, 10:00 UTC)
+Archive And Upload To App Store Connect: success. Step "Upload IPA to App Store Connect/TestFlight": success.
+Log: ARCHIVE SUCCEEDED; EXPORT SUCCEEDED; UPLOAD SUCCEEDED with no errors (AutoByteus_personal_ios-1.5.20.ipa).
+
+== all four runs on 5d5d110536
+Desktop Release: success (attempt 2)
+Android APK Release: success (attempt 1)
+Server Docker Release: success (attempt 1)
+iOS App Store Connect Release: success (attempt 5)

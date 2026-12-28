@@ -1,7 +1,5 @@
-import http from "node:http";
-import type net from "node:net";
-import tls from "node:tls";
 import { Agent, type Dispatcher } from "undici";
+import { openRelayTunnel, type NetworkRelay } from "./relay-tunnel.js";
 
 /**
  * Where a peer is reached: its record's `address`, and its `machine` and the network `provider` it is on when it was
@@ -31,23 +29,13 @@ export type NetworkProviderLookup = Readonly<{
  */
 export type PeerTarget =
   | Readonly<{ kind: "direct"; url: URL; pathWithQuery: string; dispatcher: Dispatcher }>
-  | Readonly<{ kind: "relayed"; url: URL; pathWithQuery: string; dispatcher: Dispatcher }>
+  /** autobyteus-834: `relay` is the relay used, for a carrier that opens the tunnel itself. */
+  | Readonly<{ kind: "relayed"; url: URL; pathWithQuery: string; dispatcher: Dispatcher; relay: NetworkRelay }>
   | Readonly<{ kind: "unavailable"; detail: string }>;
 
 /** The `fetch` option that carries a request the way its target says. */
 export const fetchOptionsOf = (target: Readonly<{ dispatcher: Dispatcher | null }>): RequestInit =>
   (target.dispatcher ? { dispatcher: target.dispatcher } : {}) as RequestInit;
-
-/** The network program's local relay (role action `relay`): an HTTP CONNECT proxy on 127.0.0.1, its credential new at every start. */
-export type NetworkRelay = Readonly<{ port: number; credential: string }>;
-
-/** The user name of the relay's Basic proxy credential; the password is the relay's credential (the network provider's program). */
-export const NETWORK_RELAY_USER = "autobyteus";
-/** How long the relay may take to open a tunnel. */
-export const NETWORK_RELAY_CONNECT_TIMEOUT_MS = 10_000;
-
-export const networkRelayAuthorization = (credential: string): string =>
-  `Basic ${Buffer.from(`${NETWORK_RELAY_USER}:${credential}`, "utf8").toString("base64")}`;
 
 /**
  * A request's URL and signed path at a peer (NA-9): the URL is the peer's address plus the node route; the signed path
@@ -61,32 +49,6 @@ export const peerRequestTarget = (address: string, routePath: string): Readonly<
   const nodePath = basePath && url.pathname.startsWith(`${basePath}/`) ? url.pathname.slice(basePath.length) : url.pathname;
   return Object.freeze({ url, pathWithQuery: `${nodePath}${url.search}` });
 };
-
-/** Opens a tunnel to `host:port` through the relay (HTTP CONNECT with the relay's credential); TLS over it for `https:`. */
-export const openRelayTunnel = (relay: NetworkRelay, target: Readonly<{ hostname: string; port: number; tls: boolean; servername?: string }>): Promise<net.Socket> =>
-  new Promise((resolve, reject) => {
-    const host = target.hostname.includes(":") && !target.hostname.startsWith("[") ? `[${target.hostname}]` : target.hostname;
-    const request = http.request({
-      host: "127.0.0.1", port: relay.port, method: "CONNECT", path: `${host}:${target.port}`,
-      headers: { host: `${host}:${target.port}`, "proxy-authorization": networkRelayAuthorization(relay.credential) },
-    });
-    request.setTimeout(NETWORK_RELAY_CONNECT_TIMEOUT_MS, () => request.destroy(Object.assign(new Error("the network relay did not open the tunnel in time"), { code: "ETIMEDOUT" })));
-    request.once("connect", (response, socket, head) => {
-      request.setTimeout(0);
-      if (response.statusCode !== 200) {
-        socket.destroy();
-        reject(Object.assign(new Error(`the network relay answered HTTP ${response.statusCode}`), { relayStatus: response.statusCode }));
-        return;
-      }
-      if (head.length) socket.unshift(head);
-      if (!target.tls) return resolve(socket);
-      const secure = tls.connect({ socket, servername: target.servername ?? target.hostname });
-      secure.once("secureConnect", () => resolve(secure));
-      secure.once("error", reject);
-    });
-    request.once("error", reject);
-    request.end();
-  });
 
 const relayKey = (relay: NetworkRelay): string => `${relay.port}\n${relay.credential}`;
 const NOT_ON = "it is on the private network, and this node's private network is not on";
@@ -142,7 +104,7 @@ export class PeerConnector {
       return Object.freeze({ kind: "unavailable", detail: code === "PRIVATE_NETWORK_NOT_SET_UP" ? NOT_ON
         : `this node's network relay is not available (${error instanceof Error ? error.message : String(error)})` });
     }
-    return Object.freeze({ kind: "relayed", ...target, dispatcher: this.dispatcherFor(relay) });
+    return Object.freeze({ kind: "relayed", ...target, dispatcher: this.dispatcherFor(relay), relay });
   }
 
   /** Closes the direct and the relay's connections (the server closes). */

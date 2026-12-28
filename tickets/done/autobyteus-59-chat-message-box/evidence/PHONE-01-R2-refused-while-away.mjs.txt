@@ -1,0 +1,27 @@
+// The box sized while it is not on screen: a refused send that comes back while the user is elsewhere. APP from the env.
+import fs from 'node:fs';
+import { phone, openApp, appFrame, measure, brief, S } from './phone-lib.mjs';
+const APP = process.env.APP || 'Box fixed';
+const tag = `p7-${APP.split(' ')[1]}`;
+const { context, page, shot } = await phone();
+const out = [];
+try {
+  let frame = await openApp(page, APP);
+  const at = (id) => frame.locator(`[data-testid="${id}"]`);
+  const back = async () => { await page.locator('[data-testid^="mobile-application-row-"]', { hasText: APP }).first().tap(); frame = await appFrame(page); };
+  const note = async (kind, step) => { await page.waitForTimeout(700); const m = await measure(frame); out.push({ kind, step, ...m }); console.log(`${APP.padEnd(11)} ${kind.padEnd(11)} ${step.padEnd(48)} ${brief(m)}`); };
+  const compose = async () => { await at('agent-chat-input').tap(); await page.keyboard.press('Control+a'); await page.keyboard.press('Backspace');
+    await page.keyboard.type('refuse this long invented request about the order so that it wraps onto more lines'); };
+  for (const kind of ['border-box', 'content-box']) {
+    if ((await frame.locator('#bb').innerText()).endsWith('on') !== (kind === 'border-box')) await frame.locator('#bb').tap();
+    if (!(await at('agent-chat-input').isVisible())) await at('agent-chat-launcher').tap();
+    await compose(); await note(kind, 'the message as typed');
+    await at('agent-chat-send').tap(); await page.waitForTimeout(500); await page.getByTestId('mobile-application-back').tap(); await page.waitForTimeout(8000);
+    await back(); await note(kind, 'refused while out of the application: back'); await shot(`${tag}-${kind}-away`);
+    await compose(); await at('agent-chat-send').tap(); await page.waitForTimeout(500); await at('agent-chat-close').tap(); await page.waitForTimeout(8000);
+    await at('agent-chat-launcher').tap(); await note(kind, 'refused while the chat was closed: reopened');
+    await at('agent-chat-input').tap(); await page.keyboard.press('Control+a'); await page.keyboard.press('Backspace'); await at('agent-chat-close').tap();
+  }
+  fs.writeFileSync(`${S}/logs/${tag}.json`, JSON.stringify(out, null, 1));
+} catch (error) { console.error('ERROR', error.message.split('\n').slice(0, 3).join(' ')); await shot(`${tag}-error`); process.exitCode = 1; }
+finally { await context.close(); }

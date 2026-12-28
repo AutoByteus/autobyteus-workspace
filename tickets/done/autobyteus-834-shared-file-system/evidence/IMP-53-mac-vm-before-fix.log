@@ -1,0 +1,115 @@
+# check: IMP-53, the same run with one line turned back: an unmount judged by the folder's name, as in IR-006
+# command: bash probes/build-sr015/mac-vm.sh /Users/admin/sr015-before (inside the VM)
+# commit: extensions fc0bbf5 with `return (await mountPoints()).get(entry(name)) === source` turned back to `return mounted(name)`
+#         (server/index.mjs, sha256 9e2f6fcd6ab949a8...); file server 3842a84
+# environment: VM mac-c, macOS 26.6.2 arm64, node 24.21.0, System Integrity Protection off: the refusal is stood in (see join-mac.mjs)
+# date: 2026-12-24
+# look for: "unmounting failed" in 6 of the 8 turns of step 9, and "FAIL door programs left: 6"
+
+macOS 26.6.2, node v24.21.0
+== 1. allowed: connect, write, Disconnect
+  ok   the file is on the storing side
+  disconnect: mount gone after 65 ms, returned after 66 ms
+  ok   folder gone, records 0, doors 0
+== 2. refused, and macOS keeps the folder: Disconnect
+  [laptop 9.0 s] The empty folder stays: rmdir EPERM
+  disconnect: mount gone after 131 ms, returned after 349 ms
+  ok   row available and not used: ["available",false]
+  ok   folder there (kept), records 0, doors 0
+  ok   logged once: The empty folder stays: rmdir EPERM
+== 3. Connect while macOS refuses the mount
+  [laptop 9.1 s] A connection failed: mounting failed (mount_nfs: can't mount 127.0.0.1:/… onto /Users/admin/sr015-before/b/files/projects: Operation not permitted)
+  ok   right after Connect: notAllowedHere, used true, failure null
+  ok   states over 17 s: notAllowedHere; most door programs at once: 0
+  ok   "mounting failed" lines in the log: 1
+  [laptop 26.2 s] The empty folder stays: rmdir EPERM
+  disconnect: mount gone after 4 ms, returned after 26 ms
+  ok   records 0, doors 0
+== 4. Connect again, then macOS lets it through: it goes on by itself
+  [laptop 26.3 s] A connection failed: mounting failed (mount_nfs: can't mount 127.0.0.1:/… onto /Users/admin/sr015-before/b/files/projects: Operation not permitted)
+  connected 5100 ms after it was let through
+  ok   the file is read through the mount
+  ok   doors 1, streams 1
+  disconnect: mount gone after 63 ms, returned after 64 ms
+== 5. refused: Turn off and on
+  turn off: mount gone after 5206 ms, returned after 4508 ms
+  ok   folder there (kept), records 1
+  (44.8 s, Turn off returned and the folder is gone: doors 5972:d9.sock)
+  (44.9 s, a moment later: doors none)
+  [laptop 45.0 s] A connection failed: mounting failed (mount_nfs: can't mount 127.0.0.1:/… onto /Users/admin/sr015-before/b/files/projects: Operation not permitted)
+  ok   after Turn on, while the mount is refused: notAllowedHere
+  connected 3992 ms after it was let through
+  ok   after Turn off and on: doors 1
+== 6. both ways to unmount fail: Disconnect says so, and works at the next press
+  (59.3 s, connected and refused: doors 6108:d4.sock)
+  disconnect: mount gone after (still there) ms, returned after 31 ms: unmounting failed
+  ok   it failed: unmounting failed
+  ok   still mounted, records 1, streams 1, doors 1
+  (64.5 s, after the failed press: doors 6108:d4.sock)
+  disconnect: mount gone after 119 ms, returned after 303 ms
+  ok   records 0, streams 0, doors 0
+== 7. refused: the storing computer stops sharing, then Dismiss
+  "No longer shared" 5358 ms after Stop sharing; mounted: false
+  [laptop 78.3 s] The empty folder stays: rmdir EPERM
+  ok   row undefined, folder there (kept), records 0
+== 8. the next start removes the folder that was left
+  ok   folder gone
+== 9.1 Turn off, then Turn on (the same part), gone
+  Turn on after 5223 ms; folder mounted: false
+  [laptop 93.4 s] unmounting failed
+  7 s later: mounted true, doors before 6199:d2.sock, now 6199:d2.sock 6390:d3.sock
+    pid 6188 from 1798149956.24 to 1798149961.47 status 0: Unmount successful for /Users/admin/sr015-before/b/files/projects
+    pid 6209 from 1798149965.61 to 1798149970.98 status 0: Unmount successful for /Users/admin/sr015-before/b/files/projects
+  after Disconnect: doors 6199:d2.sock
+== 9.2 Turn off, then Turn on (a new part, as an Update), not yet known
+  Turn on after 4506 ms; folder mounted: true
+  7 s later: mounted true, doors before 6199:d2.sock 6409:d4.sock, now 6199:d2.sock 6441:d1.sock
+    pid 6417 from 1798149982.14 to 1798149987.32 status 0: Unmount successful for /Users/admin/sr015-before/b/files/projects
+    pid 6428 from 1798149986.68 to 1798149987.32 status 1: Unmount failed for /Users/admin/sr015-before/b/files/projects
+  after Disconnect: doors 6199:d2.sock
+== 9.3 Turn off, then Turn on (a new part, as an Update), gone
+  Turn on after 5214 ms; folder mounted: false
+  [laptop 135.8 s] unmounting failed
+  7 s later: mounted true, doors before 6199:d2.sock 6476:d3.sock, now 6199:d2.sock 6476:d3.sock 6674:d1.sock
+    pid 6464 from 1798149998.63 to 1798150003.90 status 0: Unmount successful for /Users/admin/sr015-before/b/files/projects
+    pid 6485 from 1798150008.04 to 1798150013.40 status 0: Unmount successful for /Users/admin/sr015-before/b/files/projects
+  after Disconnect: doors 6199:d2.sock 6476:d3.sock
+== 9.4 Turn off, then Turn on (the same part), not yet known
+  Turn on after 4502 ms; folder mounted: true
+  [laptop 152.3 s] unmounting failed
+  7 s later: mounted true, doors before 6199:d2.sock 6476:d3.sock 6693:d2.sock, now 6199:d2.sock 6476:d3.sock 6693:d2.sock 6722:d3.sock
+    pid 6712 from 1798150029.08 to 1798150029.73 status 1: Unmount failed for /Users/admin/sr015-before/b/files/projects
+    pid 6701 from 1798150024.57 to 1798150029.93 status 0: Unmount successful for /Users/admin/sr015-before/b/files/projects
+  after Disconnect: doors 6199:d2.sock 6476:d3.sock 6693:d2.sock
+== 9.5 Turn off, then Turn on (the same part), gone
+  Turn on after 5202 ms; folder mounted: false
+  [laptop 178.2 s] unmounting failed
+  7 s later: mounted true, doors before 6199:d2.sock 6476:d3.sock 6693:d2.sock 6760:d5.sock, now 6199:d2.sock 6476:d3.sock 6693:d2.sock 6760:d5.sock 6950:d6.sock
+    pid 6748 from 1798150041.06 to 1798150046.28 status 0: Unmount successful for /Users/admin/sr015-before/b/files/projects
+    pid 6769 from 1798150050.42 to 1798150055.80 status 0: Unmount successful for /Users/admin/sr015-before/b/files/projects
+  after Disconnect: doors 6199:d2.sock 6476:d3.sock 6693:d2.sock 6760:d5.sock
+== 9.6 Turn off, then Turn on (a new part, as an Update), not yet known
+  Turn on after 4508 ms; folder mounted: true
+  7 s later: mounted true, doors before 6199:d2.sock 6476:d3.sock 6693:d2.sock 6760:d5.sock 6969:d7.sock, now 6199:d2.sock 6476:d3.sock 6693:d2.sock 6760:d5.sock 7000:d1.sock
+    pid 6977 from 1798150066.95 to 1798150072.14 status 0: Unmount successful for /Users/admin/sr015-before/b/files/projects
+    pid 6987 from 1798150071.50 to 1798150072.14 status 1: Unmount failed for /Users/admin/sr015-before/b/files/projects
+  after Disconnect: doors 6199:d2.sock 6476:d3.sock 6693:d2.sock 6760:d5.sock
+== 9.7 Turn off, then Turn on (a new part, as an Update), gone
+  Turn on after 5159 ms; folder mounted: false
+  [laptop 220.6 s] unmounting failed
+  7 s later: mounted true, doors before 6199:d2.sock 6476:d3.sock 6693:d2.sock 6760:d5.sock 7035:d3.sock, now 6199:d2.sock 6476:d3.sock 6693:d2.sock 6760:d5.sock 7035:d3.sock 7229:d1.sock
+    pid 7024 from 1798150083.45 to 1798150088.65 status 0: Unmount successful for /Users/admin/sr015-before/b/files/projects
+    pid 7044 from 1798150092.85 to 1798150098.18 status 0: Unmount successful for /Users/admin/sr015-before/b/files/projects
+  after Disconnect: doors 6199:d2.sock 6476:d3.sock 6693:d2.sock 6760:d5.sock 7035:d3.sock
+== 9.8 Turn off, then Turn on (the same part), not yet known
+  Turn on after 4504 ms; folder mounted: true
+  [laptop 237.1 s] unmounting failed
+  7 s later: mounted true, doors before 6199:d2.sock 6476:d3.sock 6693:d2.sock 6760:d5.sock 7035:d3.sock 7248:d2.sock, now 6199:d2.sock 6476:d3.sock 6693:d2.sock 6760:d5.sock 7035:d3.sock 7248:d2.sock 7277:d3.sock
+    pid 7267 from 1798150113.87 to 1798150114.51 status 1: Unmount failed for /Users/admin/sr015-before/b/files/projects
+    pid 7256 from 1798150109.34 to 1798150114.69 status 0: Unmount successful for /Users/admin/sr015-before/b/files/projects
+  after Disconnect: doors 6199:d2.sock 6476:d3.sock 6693:d2.sock 6760:d5.sock 7035:d3.sock 7248:d2.sock
+  FAIL door programs left: 6
+== done, with failures
+exit 1
+left mounted by the run: 0
+programs left: 0

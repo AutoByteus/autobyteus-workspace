@@ -1,4 +1,5 @@
 import { computed, reactive, ref, watch, type Ref } from 'vue'
+import type { ApplicationConversationSwitches } from '@autobyteus/agent-presentation-contracts'
 import type {
   ApplicationLaunchConfigurationView,
   ApplicationLaunchReadiness,
@@ -16,10 +17,14 @@ import {
   type ApplicationSlotEditorReadiness,
 } from '~/utils/application/applicationLaunchProfile'
 import { buildLaunchReadinessNotice } from '~/utils/application/applicationLaunchReadinessNotice'
+import { buildApplicationSaveMessage, type ApplicationSaveMessage } from '~/utils/application/applicationSaveMessage'
 import { fetchApplicationJson } from '~/utils/application/applicationRestClient'
 import { buildLaunchSetupGateState, type ApplicationLaunchSetupGateState } from '~/utils/application/applicationSetupGate'
 
 const KEY = 'applications.components.applications.ApplicationLaunchSetupPanel'
+
+/** What a Save or Reset answers (autobyteus-98): the new view, and what happened to the conversations already there. */
+type LaunchSaveAnswer = ApplicationLaunchConfigurationView & Readonly<{ conversationSwitches: ApplicationConversationSwitches }>
 
 /**
  * One application's setup (moved from `ApplicationLaunchSetupPanel`, autobyteus-781 AR-003): its agents' and teams'
@@ -50,10 +55,10 @@ export const useApplicationLaunchSetup = (input: {
   const drafts = ref<Record<string, ApplicationSlotDraft>>({})
   const slotReadinessByKey = ref<Record<string, ApplicationSlotEditorReadiness>>({})
   const savingSlotKeys = ref<string[]>([])
-  const saveMessages = ref<Record<string, string | null>>({})
+  const saveMessages = ref<Record<string, ApplicationSaveMessage | null>>({})
   const saveErrors = ref<Record<string, string | null>>({})
 
-  const setSlotMessage = (slotKey: string, message: string | null): void => {
+  const setSlotMessage = (slotKey: string, message: ApplicationSaveMessage | null): void => {
     saveMessages.value = { ...saveMessages.value, [slotKey]: message }
   }
   const setSlotError = (slotKey: string, error: string | null): void => {
@@ -162,16 +167,22 @@ export const useApplicationLaunchSetup = (input: {
   const isSaving = (slotKey: string): boolean => savingSlotKeys.value.includes(slotKey)
   const isSlotDirty = (view: ApplicationLaunchSlotView): boolean => hasUnsavedDraftChanges(view, drafts.value[view.slot.slotKey])
 
+  /** Adopts a Save's or Reset's view, and says at its entry what it did (`stored`: that the choice is stored). */
+  const adoptSaveAnswer = (slotKey: string, answer: LaunchSaveAnswer, stored: string): void => {
+    adoptLaunchView(answer)
+    setSlotMessage(slotKey, buildApplicationSaveMessage(stored, answer.conversationSwitches, t))
+  }
+
   /** One slot's PUT with the given draft; the node's new view is adopted. Throws the node's refusal. */
   const putSlot = async (slotKey: string, draft: ApplicationSlotDraft): Promise<void> => {
     savingSlotKeys.value = [...savingSlotKeys.value, slotKey]
     clearSlotResult(slotKey)
     try {
-      adoptLaunchView(await fetchJson<ApplicationLaunchConfigurationView>(slotPath(slotKey), {
+      adoptSaveAnswer(slotKey, await fetchJson<LaunchSaveAnswer>(slotPath(slotKey), {
         method: 'PUT',
         headers: { 'content-type': 'application/json', accept: 'application/json' },
         body: JSON.stringify({ launchOverride: buildLaunchProfile(draft) }),
-      }))
+      }), t(`${KEY}.saved`))
     } finally {
       savingSlotKeys.value = savingSlotKeys.value.filter((key) => key !== slotKey)
     }
@@ -183,7 +194,6 @@ export const useApplicationLaunchSetup = (input: {
     if (!draft) return
     try {
       await putSlot(view.slot.slotKey, draft)
-      setSlotMessage(view.slot.slotKey, t(`${KEY}.saved`))
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error)
       await load()
@@ -195,8 +205,8 @@ export const useApplicationLaunchSetup = (input: {
     const slotKey = view.slot.slotKey
     savingSlotKeys.value = [...savingSlotKeys.value, slotKey]
     try {
-      adoptLaunchView(await fetchJson<ApplicationLaunchConfigurationView>(slotPath(slotKey), { method: 'DELETE', headers: { accept: 'application/json' } }))
-      setSlotMessage(slotKey, t(`${KEY}.packageDefaultsRestored`))
+      adoptSaveAnswer(slotKey, await fetchJson<LaunchSaveAnswer>(slotPath(slotKey), { method: 'DELETE', headers: { accept: 'application/json' } }),
+        t(`${KEY}.packageDefaultsRestored`))
     } catch (error) {
       setSlotError(slotKey, error instanceof Error ? error.message : String(error))
     } finally {

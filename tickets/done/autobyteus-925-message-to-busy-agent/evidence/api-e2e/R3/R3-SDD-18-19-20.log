@@ -1,0 +1,18 @@
+# send-delivery probe, the three autobyteus-925 cases (SDD-18, SDD-19, SDD-20)
+# Command: env -u AUTOBYTEUS_TEST_VAULT pnpm -C autobyteus-web test:e2e:send-delivery --output-dir <fresh dir> --cases SDD-18,SDD-19,SDD-20
+# Commit: d1b4e0f508 plus the three cases
+# Environment: built node, nuxt dev, headless Chrome, scripted Antigravity CLI; macOS arm64; load 16 at the start
+# Date: 2026-12-25T08:19:37Z
+# Look for: SDD-18 Pass, SDD-19 Pass, SDD-20 Fail; in SDD-20 after.shown [0, 0] (both messages gone) and two AGENT_RUN_NOT_ACCEPTING_INPUT
+
+[send-delivery] SDD-18 …
+[send-delivery] SDD-18 Pass
+[send-delivery] SDD-20 …
+[send-delivery] SDD-20 Fail: neither waiting message is lost: each stays in the conversation or comes back into the box
+[send-delivery] SDD-19 …
+[send-delivery] SDD-19 Pass
+[send-delivery] result Fail
+
+SDD-18 {"result": "Pass", "emptyEnter": {"label": "Stop generation", "status": "Running", "draft": "", "notice": null, "sends": 0, "stops": 0}, "working": {"label": "Stop generation", "status": "Running", "draft": "", "notice": null, "sends": 2, "stops": 0, "shown": [1, 1]}, "answers": [{"state": "accepted", "code": null}, {"state": "accepted", "code": null}], "seconds": 8}
+SDD-20 {"result": "Fail", "error": "neither waiting message is lost: each stays in the conversation or comes back into the box", "details": {"after": {"label": "Send message", "status": "Offline", "draft": "", "notice": null, "sends": 2, "stops": 1, "shown": [0, 0]}, "errors": ["AGENT_RUN_NOT_ACCEPTING_INPUT: AGY is unavailable or already running a turn.", "AGENT_RUN_NOT_ACCEPTING_INPUT: AGY is unavailable or already running a turn."]}, "seconds": 16}
+SDD-19 {"result": "Pass", "emptyEnter": {"label": "Stop generation", "status": "Running", "draft": "", "notice": null, "sends": 0, "stops": 0}, "working": {"label": "Stop generation", "status": "Running", "draft": "", "notice": null, "sends": 2, "stops": 0, "shown": [1, 1]}, "answers": [], "seconds": 8}

@@ -1,0 +1,104 @@
+# check: IMP-15
+# command: a throwaway copy of the listing probe with an added pass in P08 (390x800, long paths and file name, Tab/Enter, the other path reasons); deleted after the run
+# commit: ad6101fc44
+# environment: Darwin 25.6.0 arm64, built server + nuxt dev + headless Chrome, env -i with PATH HOME TMPDIR
+# date: 2026-12-23
+{
+ "narrowField": {
+  "window": 390,
+  "dialog": [
+   16,
+   374,
+   267,
+   266
+  ],
+  "field": [
+   32,
+   358,
+   381,
+   36
+  ],
+  "install": [
+   32,
+   99,
+   425,
+   36
+  ],
+  "error": null,
+  "warning": null,
+  "overflowX": 0
+ },
+ "narrowError": {
+  "window": 390,
+  "dialog": [
+   16,
+   374,
+   172,
+   456
+  ],
+  "field": [
+   32,
+   358,
+   286,
+   36
+  ],
+  "install": [
+   32,
+   99,
+   330,
+   36
+  ],
+  "error": [
+   32,
+   358,
+   378,
+   178
+  ],
+  "warning": null,
+  "overflowX": 0
+ },
+ "narrowWarning": {
+  "window": 390,
+  "dialog": [
+   16,
+   374,
+   256,
+   288
+  ],
+  "field": null,
+  "install": null,
+  "error": null,
+  "warning": [
+   32,
+   358,
+   342,
+   178
+  ],
+  "overflowX": 0
+ },
+ "afterKeyboardCancel": {
+  "value": true,
+  "focus": {
+   "tag": "SECTION",
+   "testid": "application-install-dialog",
+   "insideDialog": true
+  },
+  "order": [
+   "Close",
+   "application-file-cancel",
+   "application-file-install"
+  ]
+ },
+ "afterRefusedAnswer": {
+  "focused": true,
+  "start": 224,
+  "end": 224,
+  "length": 224,
+  "scrollLeft": 0,
+  "scrollable": 1453
+ },
+ "relative": "Enter an absolute path on this node, for example /home/me/app.tar.gz.",
+ "notAPackage": "notes.txt is not a .tar.gz file. Enter the path of a .tar.gz application file or of an application folder.",
+ "unreadable": "AutoByteus is not allowed to read /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-app-page-probe-Y1PD2f/unreadable.tar.gz.",
+ "plainFolder": "This folder is not an application package: it has no 'applications' folder."
+}

@@ -1,0 +1,20 @@
+Check: IMP-15
+Command: node --test tests/desktop-control.test.mjs
+Commit: extensions 5d7fb8b server code with the new tests/desktop-control.test.mjs
+Environment: Ubuntu 26.04 x64, Node 22.23.2, clean environment (env -i, scratch HOME, TMPDIR=/tmp/ab60t)
+Date: 2026-12-24
+
+Reading it: the 9 new or changed cases fail on the old server, the other 38 pass.
+
+not ok 8 - Allow opens the window for two minutes, stores the token for the user alone and ends the session
+not ok 17 - a look: one session with the stored permission and no waiting window; the new token is kept
+not ok 37 - Forget deletes the permission from the desktop and from the node
+not ok 39 - turned off during a call: the call fails, pictures are deleted, the permission stays
+not ok 40 - removed, also while off: the permission and the app file are deleted, the permission from the desktop too
+not ok 41 - every session has the app file of its name: written when it is missing or different, else left alone
+not ok 42 - without XDG_DATA_HOME the app file is under the home folder
+not ok 43 - an app file that cannot be written: no session under another name, and the permission stays
+not ok 44 - a portal without the app registry is too old for it
+# tests 47
+# pass 38
+# fail 9

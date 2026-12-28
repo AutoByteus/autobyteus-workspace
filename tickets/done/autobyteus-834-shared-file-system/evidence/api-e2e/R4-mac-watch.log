@@ -1,0 +1,133 @@
+# check: all
+# command: watch4.py on the Mac for the whole round: ms of the Mac clock, mounted (numbered, never the source), folder, mode, door programs
+# commit: extensions fc0bbf5, file server 3842a84, released AutoByteus 1.5.21-beta.5 (signed)
+# environment: macOS 26.6.2 VM (protection on), storage computer: Linux arm64 VM
+# date: 2026-12-24 23:50 CET
+
+1798150875678 not-mounted no-folder doors=0 
+1798150904904 not-mounted no-folder doors=1 2335
+1798150905136 mounted #1 folder doors=1 2335
+1798150914999 dont-allow-click
+1798150952445 not-mounted folder mode 555 doors=1 2335
+1798150952517 not-mounted folder mode 555 doors=0 
+1798151003504 not-mounted no-folder doors=0 
+1798151017321 not-mounted no-folder doors=1 5761
+1798151017477 mounted #2 folder doors=1 5761
+1798151021930 dont-allow-click
+1798151029679 not-mounted folder mode 555 doors=1 5761
+1798151029764 not-mounted folder mode 555 doors=0 
+1798151030226 not-mounted folder mode 555 doors=1 6137
+1798151030299 not-mounted folder mode 555 doors=0 
+1798151063746 mounted #3 folder doors=1 7120
+1798151083986 allow-switch-click
+1798151101980 password-entered
+1798151110909 later-click
+1798151145987 not-mounted no-folder doors=0 
+1798151147856 not-mounted folder mode 555 doors=1 9536
+1798151147942 mounted #4 folder doors=1 9536
+1798151157535 not-mounted folder mode 555 doors=0 
+1798151162164 not-mounted folder mode 555 doors=1 9957
+1798151162240 mounted #5 folder doors=1 9957
+1798151183514 mounted #5 folder doors=0 
+1798151183645 not-mounted folder mode 555 doors=0 
+1798151187271 not-mounted folder mode 555 doors=1 10742
+1798151187419 mounted #6 folder doors=1 10742
+1798151231844 dont-allow-click
+1798151246836 not-mounted folder mode 555 doors=1 10742
+1798151246914 not-mounted folder mode 555 doors=0 
+1798151251085 not-mounted folder mode 555 doors=1 12573
+1798151251158 not-mounted folder mode 555 doors=0 
+1798151266173 not-mounted folder mode 555 doors=1 12995
+1798151266247 not-mounted folder mode 555 doors=0 
+1798151306387 not-mounted folder mode 555 doors=1 14113
+1798151306461 not-mounted folder mode 555 doors=0 
+1798151346606 not-mounted folder mode 555 doors=1 15310
+1798151346684 not-mounted folder mode 555 doors=0 
+1798151356655 not-mounted folder mode 555 doors=1 15613
+1798151356728 not-mounted folder mode 555 doors=0 
+1798151366726 not-mounted folder mode 555 doors=1 15902
+1798151366803 mounted #7 folder doors=1 15902
+1798151386885 allow-switch-click
+1798151394948 later-click
+1798151421778 not-mounted folder mode 555 doors=0 
+1798151425867 not-mounted folder mode 555 doors=1 17649
+1798151426129 mounted #8 folder doors=1 17649
+1798151470091 dont-allow-click
+1798151494229 not-mounted folder mode 555 doors=1 17649
+1798151494384 not-mounted folder mode 555 doors=0 
+1798151495141 allow-switch-click
+1798151499885 not-mounted folder mode 555 doors=1 19701
+1798151499964 mounted #9 folder doors=1 19701
+1798151502243 later-click
+1798151534947 not-mounted folder mode 555 doors=0 
+1798151538952 not-mounted folder mode 555 doors=1 20838
+1798151539215 mounted #10 folder doors=1 20838
+1798151557333 dont-allow-click
+1798151569470 not-mounted folder mode 555 doors=1 20838
+1798151569545 not-mounted folder mode 555 doors=0 
+1798151574592 not-mounted folder mode 555 doors=1 21910
+1798151574664 not-mounted folder mode 555 doors=0 
+1798151584655 not-mounted folder mode 555 doors=1 22202
+1798151584733 not-mounted folder mode 555 doors=0 
+1798151599731 not-mounted folder mode 555 doors=1 22629
+1798151599807 mounted #11 folder doors=1 22629
+1798151609086 not-mounted folder mode 555 doors=0 
+1798151609165 mounted #12 folder doors=1 22918
+1798151622902 not-mounted folder mode 555 doors=0 
+1798151622978 mounted #13 folder doors=1 23404
+1798151650100 not-mounted folder mode 555 doors=0 
+1798151652861 not-mounted folder mode 555 doors=1 24303
+1798151653097 mounted #14 folder doors=1 24303
+1798151672405 dont-allow-click
+1798151689405 not-mounted folder mode 555 doors=1 24303
+1798151689484 not-mounted folder mode 555 doors=0 
+1798151703162 not-mounted no-folder doors=0 
+1798151799845 not-mounted folder mode 555 doors=1 28343
+1798151799924 mounted #15 folder doors=1 28343
+1798151818557 not-mounted folder mode 555 doors=0 
+1798151821317 not-mounted folder mode 555 doors=1 29010
+1798151821485 mounted #16 folder doors=1 29010
+1798151840958 dont-allow-click
+1798151847486 kill-9
+1798151847674 mounted #16 folder doors=0 
+1798151849972 start
+1798151860194 not-mounted folder mode 555 doors=0 
+1798151861694 not-mounted folder mode 555 doors=1 30395
+1798151861840 not-mounted folder mode 555 doors=0 
+1798151876973 mounted #17 folder doors=1 30804
+1798151890237 mounted #17 folder doors=0 
+1798151890320 not-mounted no-folder doors=0 
+1798151934119 not-mounted no-folder doors=1 32565
+1798151934267 mounted #18 folder doors=1 32565
+1798151938692 dont-allow-click
+1798151984924 not-mounted folder mode 555 doors=1 32565
+1798151985002 not-mounted folder mode 555 doors=0 
+1798152009568 not-mounted no-folder doors=0 
+1798152024650 not-mounted no-folder doors=1 36040
+1798152024729 mounted #19 folder doors=1 36040
+1798152029183 dont-allow-click
+1798152038722 not-mounted folder mode 555 doors=1 36040
+1798152038799 not-mounted folder mode 555 doors=0 
+1798152044224 not-mounted folder mode 555 doors=1 36713
+1798152044384 mounted #20 folder doors=1 36713
+1798152075537 not-mounted folder mode 555 doors=1 36713
+1798152075613 not-mounted folder mode 555 doors=0 
+1798152111948 not-mounted no-folder doors=0 
+1798152126879 not-mounted no-folder doors=1 39242
+1798152127027 mounted #21 folder doors=1 39242
+1798152142179 storage-off
+1798152195186 not-mounted folder mode 555 doors=0 
+1798152198189 not-mounted folder mode 555 doors=1 41298
+1798152224912 not-mounted no-folder doors=0 
+1798152319163 not-mounted no-folder doors=1 44645
+1798152319311 mounted #22 folder doors=1 44645
+1798152328255 not-mounted folder mode 555 doors=0 
+1798152332173 not-mounted folder mode 555 doors=1 45102
+1798152363876 not-mounted no-folder doors=0 
+1798152472127 not-mounted no-folder doors=1 48924
+1798152472208 not-mounted folder mode 555 doors=1 48924
+1798152472286 mounted #23 folder doors=1 48924
+1798152475362 mounted #23 folder doors=0 
+1798152475473 not-mounted folder mode 555 doors=0 
+1798152479586 not-mounted folder mode 555 doors=1 49224
+1798152494057 not-mounted no-folder doors=0 

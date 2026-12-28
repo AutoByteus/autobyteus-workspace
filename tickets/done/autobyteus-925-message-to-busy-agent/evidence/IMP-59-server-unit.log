@@ -1,0 +1,7 @@
+# IMP-59: the whole server unit suite
+# Command: env -i PATH HOME=<temp> TMPDIR pnpm test:unit --maxWorkers=2 (autobyteus-server-ts), under caffeinate -i
+# Commit: c03c382bc2 with this round's ticket documents uncommitted; macOS arm64, Node v22.23.1; 2026-12-25; Check ID: IMP-59
+# Full log: /tmp/ab925-imp59-server-unit.log
+ Test Files  1303 passed | 5 skipped (1308)
+      Tests  11703 passed | 9 skipped (11712)
+   Duration  889.61s (transform 19.15s, setup 47.13s, import 329.04s, tests 405.33s, environment 65ms)

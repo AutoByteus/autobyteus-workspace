@@ -15,6 +15,7 @@ import type { ProviderCallObservation } from "../../../../src/credential-proxy/p
 import type { ApplicationPlatformRuntime } from "../../../../src/application-platform/runtime/application-platform-runtime.js";
 import { getSecretVaultRuntime } from "../../../../src/secret-management/secret-vault-runtime.js";
 import { startStudioE2eRuntimeServer } from "../../helpers/studio-runtime-test-server.js";
+import { watchRecordedUsage } from "../../helpers/recorded-usage.js";
 import { sendE2eSendMessageCommand } from "../../helpers/websocket-command-helpers.js";
 import { assertBriefStudioPackageBuilt, BRIEF_STUDIO_PACKAGE } from "../../helpers/brief-studio-package.js";
 import { fakeRuntimeState, prepareFakeRuntimes } from "../../helpers/agent-runtimes-e2e-harness.js";
@@ -58,6 +59,7 @@ const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 const log = (label: string, value: unknown) => process.stdout.write(`DSH_LIVE ${label} ${JSON.stringify(value)}\n`);
 
 describeLive("DeepSeek Harness live (real dsh, real DeepSeek API, product relay)", () => {
+  const recordedUsage = watchRecordedUsage();
   let dataDir = "";
   let app: FastifyInstance | null = null;
   let proxy: CredentialProxyHost;
@@ -139,6 +141,7 @@ describeLive("DeepSeek Harness live (real dsh, real DeepSeek API, product relay)
   }, 120_000);
 
   afterAll(async () => {
+    recordedUsage.stop();
     for (const socket of sockets) if (socket.readyState === WebSocket.OPEN) socket.close();
     for (const step of cleanup.reverse()) await step().catch(() => undefined);
     if (app) await app.close();
@@ -316,9 +319,11 @@ describeLive("DeepSeek Harness live (real dsh, real DeepSeek API, product relay)
     expect(first.text).toContain(ruleToken);
     const usage = first.events.filter((m) => m.type === "TOKEN_USAGE_UPDATED");
     expect(usage.length).toBeGreaterThanOrEqual(2);
-    for (const entry of usage) {
-      expect(entry.payload).toMatchObject({ runtime_kind: "deepseek_harness", usage_scope: "per_call", model_identifier: MODEL });
-      expect(Number(entry.payload.reported_input_tokens)).toBeGreaterThan(0);
+    const reports = recordedUsage.of(runId);
+    expect(reports).toHaveLength(usage.length);
+    for (const report of reports) {
+      expect(report).toMatchObject({ runtime_kind: "deepseek_harness", usage_scope: "per_call", model_identifier: MODEL });
+      expect(report.reported_input_tokens).toBeGreaterThan(0);
     }
     const finishedCalls = (observations.get(runId) ?? []).filter((o) => o.kind === "finished");
     expect(finishedCalls.length).toBeGreaterThanOrEqual(usage.length);

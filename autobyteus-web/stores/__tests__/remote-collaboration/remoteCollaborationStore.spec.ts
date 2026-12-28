@@ -71,4 +71,13 @@ describe('remoteCollaborationStore', () => {
     await store.unpair(SRV_B)
     expect(store.peers).toEqual([])
   })
+
+  it('autobyteus-950 AC-003 marks a teammate record as own on this node and keeps the answer in the list', async () => {
+    const store = useRemoteCollaborationStore()
+    store.peers = [{ ...peer, relation: 'teammate' }]
+    apolloClientMock.mutate.mockResolvedValueOnce({ data: { markPeerNodeOwn: peer } })
+    await store.markOwn(SRV_B)
+    expect(apolloClientMock.mutate.mock.calls[0]![0].variables).toEqual({ nodeId: SRV_B })
+    expect(store.peers).toEqual([peer])
+  })
 })

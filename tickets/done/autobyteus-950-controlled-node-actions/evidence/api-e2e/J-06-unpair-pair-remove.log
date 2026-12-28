@@ -1,0 +1,22 @@
+J-06: the controlled, paired row of J-01 (the installed release had listed it as 127.0.0.1): Unpair, Pair, Remove. HEAD 3cf9a4473e.
+The first script stopped at its own row lookup after the row's name changed; its Unpair part stands, the rest ran by row key.
+
+start: workshop-pc | 127.0.0.1:60749 | Version | 1.5.21-beta.9 | Auto-update | Pairing | Paired | Unpair | 1 Agent | Open | Remove | records [["own"],["own"]]
+question: Unpair workshop-pc? | Agents on the two nodes stop working together. | You still control it and can pair it again. | Unpair | Cancel | role alertdialog | focus {"tag":"BUTTON","testid":"node-unpair-cancel-srv_FXHyV1lgInQCB8p4o7l2yYzYY4faNEQB","name":"Cancel"} | Unpair link shown while open: false
+after Esc: question 0 | focus {"tag":"BUTTON","testid":"node-unpair-srv_FXHyV1lgInQCB8p4o7l2yYzYY4faNEQB","name":"Unpair workshop-pc"} | records [["own"],["own"]]
+records when "Pair" appears: [[],[]]
+  unpair +0ms: workshop-pc | 127.0.0.1:60749 | Version | 1.5.21-beta.9 | Auto-update | Pairing | Paired | Open | Remove | Unpair workshop-pc? | Agents on the two nodes stop working together. | You still control it and can pair it again. | Unpair | Cancel
+  unpair +11ms: workshop-pc | 127.0.0.1:60749 | Version | 1.5.21-beta.9 | Auto-update | Pairing | Unpairing… | Open | Remove
+  unpair +48ms: 127.0.0.1 | 127.0.0.1:60749 | Version | 1.5.21-beta.9 | Auto-update | Pairing | Unpairing… | Open | Remove
+  unpair +52ms: 127.0.0.1 | 127.0.0.1:60749 | Version | 1.5.21-beta.9 | Auto-update | Pairing | Not paired | Pair | Open | Remove
+start: 127.0.0.1 | 127.0.0.1:60749 | Version | 1.5.21-beta.9 | Auto-update | Pairing | Not paired | Pair | Open | Remove | records [[],[]]
+  pair +0ms: 127.0.0.1 | 127.0.0.1:60749 | Version | 1.5.21-beta.9 | Auto-update | Pairing | Not paired | Pair | Open | Remove
+  pair +24ms: 127.0.0.1 | 127.0.0.1:60749 | Version | 1.5.21-beta.9 | Auto-update | Pairing | Pairing… | Open | Remove
+  pair +88ms: 127.0.0.1 | 127.0.0.1:60749 | Version | Auto-update | Pairing | Paired | Unpair | Open | Remove
+  pair +91ms: 127.0.0.1 | 127.0.0.1:60749 | Version | 1.5.21-beta.9 | Auto-update | Pairing | Paired | Unpair | Open | Remove
+  pair +92ms: 127.0.0.1 | 127.0.0.1:60749 | Version | 1.5.21-beta.9 | Auto-update | Pairing | Paired | Unpair | 1 Agent | Open | Remove
+records after Pair: [["own"],["own"]]
+remove dialog: Remove 127.0.0.1 from this AutoByteus? | You lose control of it, and the pairing ends. | To add it again, you need a new access code. | Cancel | Remove | focus {"tag":"BUTTON","testid":"node-change-confirm","name":"Remove"}
+after Remove: rows for it 0 | records [[],[]]
+controlled card: Controlled nodes | You can open, change and update these nodes. | Add a node | Add node | Paste the node’s access code to control it: autobyteus-docker access-code <node-name> prints one on a Docker node’s computer. It fills in the address. Without a code, the node is listed and asks for one. | No nodes yet. Add one above with its access code.
+paired card: Paired nodes | You don’t control these nodes. Their agents and this node’s agents can work together. | Pair with another node | Pair | The request is accepted on that node. Pairing never gives control of either node. | No other paired nodes.

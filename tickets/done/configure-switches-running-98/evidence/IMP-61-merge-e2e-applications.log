@@ -1,0 +1,17 @@
+Check: IMP-61
+Command: vitest run of 7 built-server end-to-end files (application conversation switches, chat, run control, runs outside collaboration, Configure, Codex launch after import), ANTIGRAVITY_CLI_COMMAND set to the scripted program
+Commit: 435890c5bf (server build of edfc3dd529, the same server sources)
+Environment: Linux 7.0, Node 22, `env -i` with a scratch HOME (no keys, no live providers)
+Date: 2026-12-27
+
+ ✓ tests/e2e/applications/app-pages/application-runs-outside-collaboration.e2e.test.ts (4 tests) 136081ms
+ ✓ tests/e2e/applications/app-config/application-configuration.e2e.test.ts (14 tests) 301398ms
+ ✓ tests/e2e/applications/app-pages/application-agent-conversation-switch.e2e.test.ts (24 tests) 359621ms
+ ✓ tests/e2e/applications/app-pages/application-agent-conversation.e2e.test.ts (8 tests) 185553ms
+ ✓ tests/e2e/applications/app-pages/application-run-control.e2e.test.ts (6 tests) 97582ms
+ ✓ tests/e2e/runtime/app-config/application-import-codex-launch.e2e.test.ts (3 tests) 9375ms
+ ✓ tests/e2e/applications/app-pages/standalone-conversation-switch.e2e.test.ts (1 test) 6738ms
+
+ Test Files  7 passed (7)
+      Tests  60 passed (60)
+   Duration  1163.67s (transform 23.91s, setup 812ms, import 30.88s, tests 1096.35s, environment 1ms)

@@ -1,0 +1,13 @@
+Check: IMP-08
+Command: pnpm -C autobyteus-web exec vitest run (whole Nuxt suite)
+Commit: 462e126f58
+Environment: Linux 7.0, Node 22, `env -i` with a scratch HOME (no keys, no live providers)
+Date: 2026-12-26
+
+## null
+
+   Duration  1213.53s (transform 67.39s, setup 2580.62s, collect 226.51s, tests 170.06s, environment 289.44s, prepare 159.14s)
+ FAIL  tests/integration/settings/server-setting-descriptions-catalog.integration.test.ts > server setting descriptions: the server and the web catalogs > the English catalog holds exactly the server's predefined settings, with the server's text
+   Start at  15:37:47
+ Test Files  1 failed | 922 passed | 2 skipped (925)
+      Tests  1 failed | 7748 passed | 10 skipped (7759)

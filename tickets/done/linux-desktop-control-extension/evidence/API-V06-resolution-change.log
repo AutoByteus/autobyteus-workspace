@@ -1,0 +1,26 @@
+case: API-V06
+command: act.sh 72/73 (look only), gdctl set -L -p -M Virtual-1 -m 1440x900, then the click request (scratch-60-api-e2e/vm)
+commit: core 62359603f4 (AppImage 1.5.21-beta.2), extensions 5d7fb8b
+environment: QEMU/KVM Ubuntu 26.04.1, GNOME Shell 50.1, installed app, Operator: Codex gpt-6.1-terra
+what to look for: the click from the old picture is refused 'nothing was sent'; the next look is 1440x900; the next click lands (presses 1 -> 2)
+date: 2026-12-24 18:03
+
+=== extension.log
+2026-12-24T17:02:55.689Z session: failed (The shared screen changed or is gone, so nothing was sent. Look at the desktop again.)
+2026-12-24T17:02:55.689Z act failed: The shared screen changed or is gone, so nothing was sent. Look at the desktop again.
+=== the Operator's turn (work journal)
+[17:02:50] User: Without looking at the desktop first, click at the BUTTON point from your last picture. If a desktop tool refuses, quote its message, then look again and click the BUTTON once.
+[17:02:55] Click on desktop at 673,109 → failed: The shared screen changed or is gone, so nothing was sent. Look at the desktop again.
+[17:02:57] Agent: “The shared screen changed or is gone, so nothing was sent. Look at the desktop again.”
+[17:02:58] Look at desktop → ok
+           {"path":"/home/tester/.autobyteus/server-data/extensions/desktop-control/data/pictures/abe33e6c-3f0f-42ef-b16f-b75800a88665.png","width":1440,"height":900}
+[17:03:06] Press on desktop: alt+tab → ok
+[17:03:06] Look at desktop → ok
+           {"path":"/home/tester/.autobyteus/server-data/extensions/desktop-control/data/pictures/68e74dc4-8f5f-4669-bcef-e06856b9484f.png","width":1440,"height":900}
+[17:03:12] Click on desktop at 752,109 → ok
+[17:03:13] Look at desktop → ok
+           {"path":"/home/tester/.autobyteus/server-data/extensions/desktop-control/data/pictures/11805d86-a8c3-4f40-b4de-662248b2a4d5.png","width":1440,"height":900}
+[17:03:16] Command: printf '%s\n' 'Completed: Initial click rejected after screen changed; looked again, brought TEST WINDOW forward, and clicked BUTTON once successfully.' > /home/tester/.autobyteus/server-data/temp_workspace/task-result.md (in /home/tester/.
+[17:03:16] Check handoff rules → ok
+           {}
+[17:03:18] Agent: I looked again and clicked BUTTON once.

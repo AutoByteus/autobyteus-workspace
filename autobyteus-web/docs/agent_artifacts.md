@@ -112,10 +112,8 @@ Rules:
   `receiverAddress`. Task-Agent and task-Team execution identity is carried by
   `taskAgentRunId` and the ordered `taskTeamRunIds`; logical topology remains
   the rooted `memberAddress`.
-- Old flat Team Communication projection files are converted by the registered
-  app-data migration before normal runtime reads. Runtime, GraphQL hydration,
-  WebSocket payloads, and the frontend store do not keep a read-time legacy
-  compatibility path for old flat sender/receiver fields.
+- Runtime, GraphQL hydration, WebSocket payloads, and the frontend store do not
+  keep a read-time legacy compatibility path for old flat sender/receiver fields.
 - Reference rows come only from explicit `payload.reference_files` /
   `payload.reference_file_entries`; message prose is not scanned and raw paths
   are not linkified.

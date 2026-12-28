@@ -1,0 +1,79 @@
+# check: E2E-05
+# command: for each file: pnpm -C autobyteus-server-ts exec vitest run tests/e2e/<file>.e2e.test.ts --no-watch (one file at a time, each with its own temporary HOME)
+# commit: ce1723a3e4 plus the new test file (committed as 07eacb96eb); code final at 05247db94d
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, env -i with PATH, temporary HOME, TMPDIR; RUN_AGY_FAILURE_E2E=1, ANTIGRAVITY_CLI_COMMAND=<worktree>/autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs, RUN_PEER_BACKGROUND_STATUS_E2E=1
+# date: 2026-12-27 CET
+# look for: every file 'Test Files  1 passed (1)'; remote-delegation '68 passed | 2 skipped (70)' (the 2 need a live Codex)
+
+===== e2e05-extension-channel-two-server.log
+ Test Files  1 passed (1)
+      Tests  9 passed (9)
+   Start at  10:23:06
+   Duration  24.20s (transform 264ms, setup 198ms, import 144ms, tests 23.46s, environment 0ms)
+
+===== e2e05-list-running-agents-native-and-mcp.log
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  10:23:31
+   Duration  13.26s (transform 291ms, setup 243ms, import 205ms, tests 12.35s, environment 0ms)
+
+===== e2e05-memory-sync-api.log
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  10:24:46
+   Duration  7.84s (transform 5.02s, setup 217ms, import 6.73s, tests 346ms, environment 0ms)
+
+===== e2e05-memory-sync-large-files.log
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  10:24:55
+   Duration  22.80s (transform 137ms, setup 167ms, import 17ms, tests 22.15s, environment 0ms)
+
+===== e2e05-memory-sync-multiprocess.log
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  10:40:35
+   Duration  21.65s (transform 227ms, setup 192ms, import 104ms, tests 20.86s, environment 0ms)
+
+===== e2e05-pairing-requests-real-servers.log
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+   Start at  10:22:59
+   Duration  5.19s (transform 166ms, setup 203ms, import 20ms, tests 4.43s, environment 0ms)
+
+===== e2e05-peer-background-task-status.log
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  10:23:56
+   Duration  30.91s (transform 293ms, setup 190ms, import 232ms, tests 30.02s, environment 0ms)
+
+===== e2e05-peer-host-refused.log
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  10:24:32
+   Duration  11.77s (transform 8.24s, setup 164ms, import 10.87s, tests 338ms, environment 0ms)
+
+===== e2e05-peer-runtime-switch-two-server.log
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  10:23:46
+   Duration  9.25s (transform 227ms, setup 171ms, import 210ms, tests 8.47s, environment 0ms)
+
+===== e2e05-projects-graphql.log
+ Test Files  1 passed (1)
+      Tests  12 passed (12)
+   Start at  10:25:19
+   Duration  8.90s (transform 4.98s, setup 187ms, import 6.62s, tests 1.66s, environment 0ms)
+
+===== e2e05-remote-delegation-two-server-missing-package.log (first try, before the application packages were built)
+Error: Brief Studio's importable package is missing (<worktree>/applications/brief-studio/dist/importable-package); run pnpm -C autobyteus-server-ts test:integration:prepare
+    940|       throw new Error(`Brief Studio's importable package is missing ($…
+ Test Files  1 failed (1)
+      Tests  70 skipped (70)
+
+===== e2e05-remote-delegation-two-server.log
+ Test Files  1 passed (1)
+      Tests  68 passed | 2 skipped (70)
+   Start at  10:26:46
+   Duration  824.59s (transform 427ms, setup 165ms, import 466ms, tests 823.51s, environment 0ms)
+

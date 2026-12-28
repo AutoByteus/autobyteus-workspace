@@ -1,0 +1,49 @@
+Check: IMP-27
+Command: the new unit cases, then SV-06 (switch end-to-end file, -t SV-06), with the source and build as reviewed (CRR-001), before the fix
+Commit: 25249ada28 with the new test files
+Environment: Linux 7.0, Node 22, `env -i` with a scratch HOME (no keys, no live providers)
+Date: 2026-12-26
+
+## cr001-unit-before.log
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 1 passed (4)
+   Start at  23:21:26
+   Duration  56.79s (transform 2.81s, setup 305ms, import 3.94s, tests 61ms, environment 0ms)
+
+     × saves one member's pick, the other member being on that server, and the other conversation gets its waiting switch 24ms
+     × saves both members' picks, one after the other, and the other conversation gets its waiting switch 13ms
+     × saves a member's pick, the Team's shared default being on that server too, and the other conversation gets its waiting switch 11ms
+ FAIL  tests/unit/application-orchestration/application-picked-model-save.test.ts > ApplicationLaunchSaveService.savePick with a model server that is off (autobyteus-98) > saves one member's pick, the other member being 
+AssertionError: expected "Mock" to not be called at all, but actually been called 1 times
+ FAIL  tests/unit/application-orchestration/application-picked-model-save.test.ts > ApplicationLaunchSaveService.savePick with a model server that is off (autobyteus-98) > saves both members' picks, one after the other, 
+AssertionError: expected "Mock" to not be called at all, but actually been called 2 times
+ FAIL  tests/unit/application-orchestration/application-picked-model-save.test.ts > ApplicationLaunchSaveService.savePick with a model server that is off (autobyteus-98) > saves a member's pick, the Team's shared default
+AssertionError: expected "Mock" to not be called at all, but actually been called 1 times
+ ❯ tests/unit/application-orchestration/application-picked-model-save.test.ts (4 tests | 3 failed) 61ms
+
+## cr001-e2e-before.log
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 17 skipped (18)
+   Start at  23:25:44
+   Duration  119.03s (transform 349ms, setup 291ms, import 198ms, tests 82.27s, environment 0ms)
+
+       × SV-06: with the model server of the Team's shared default off, a member's pick is saved and followed (AC-012) 10199ms
+ FAIL  tests/e2e/applications/app-pages/application-agent-conversation-switch.e2e.test.ts > An app chat switches runtime and model and continues its failed turn (built server, autobyteus-844) > a Save in Configure reache
+AssertionError: expected { memberAddress: '/probe', …(7) } to match object { …(2) }
+ ❯ tests/e2e/applications/app-pages/application-agent-conversation-switch.e2e.test.ts (18 tests | 1 failed | 17 skipped) 82271ms
+
+The failed assertion of SV-06 (what Configure shows for the member after the pick):
+
+- Expected
++ Received
+
+  {
+-   "llmModelIdentifier": "gpt-e2e",
+-   "runtimeKind": "codex_app_server",
++   "llmModelIdentifier": "switch-first:lmstudio@127.0.0.1:36315",
++   "runtimeKind": "autobyteus",
+  }
+
+Before it in the same run: the PUT of Configure answered 409, and the pick answered SWITCHED.

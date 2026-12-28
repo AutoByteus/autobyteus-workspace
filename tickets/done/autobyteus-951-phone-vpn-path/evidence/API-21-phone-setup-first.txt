@@ -1,0 +1,16 @@
+Cases: API-21 (AC-002): Phone Setup first, and the app closed after the first scan
+Commit: AutoByteus 8438cb6123 (product code 1623e3391a), extension a2e9622, program 00d00b5 (0.2.0)
+Environment: a fresh node built from this branch on 127.0.0.1 with its own data folder and a made-up computer name ("Home Mac") and LAN
+address; the web page in headless Chrome with a stand-in for the desktop shell; my own Android 35 emulator (virtual camera), WireGuard
+1.0.20260315, AutoByteus debug build of this branch. Codes were scanned by the emulator camera from pictures kept only in a scratch
+folder; no code, key or address of this Mac is written here.
+Date: 2026-12-26
+
+- No phone on the VPN: "No phone is on your VPN yet. Add a phone"; the link goes to the extension page with add=phone, which opens
+  the WireGuard panel (API-21-phone-setup-no-phone.png).
+- WireGuard scanned and switched on; then the node and the page were stopped and started again, and Phone Setup was opened by
+  clicking Nodes > Phone Setup. The AutoByteus VPN tab was already selected:
+  "The phone is on your VPN. Now connect AutoByteus on it." with one blue button "Show QR code" (API-21-reopened-before-press.png).
+- One press showed "Step 2 of 2 | Connect AutoByteus | Scan with AutoByteus | ... | Valid for 4:58".
+Note: the stand-in desktop shell logs one page error ("Cannot read properties of undefined (reading 'snapshot')"); the node built
+from the merge-base logs the same in the same stand-in, so it is the stand-in's, not this change's.

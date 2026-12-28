@@ -103,6 +103,7 @@ describe("phone page passes: a phone's page reaches its own application's page r
         gateway: gateway as never,
         lifecycle,
         computers,
+        requiredExtensions: {} as never,
         agentConversations: {} as never,
       });
     }, { prefix: "/rest" });

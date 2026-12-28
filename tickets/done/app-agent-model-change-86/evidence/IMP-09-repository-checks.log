@@ -1,0 +1,31 @@
+Check: IMP-09
+Command: the guards, audit and repository checks named below
+Commit: content of f92a00678c before the web test-support edit; the localization guard rerun after it
+Environment: Linux 7.0.0-48, Node v22.23.2, test-owned instances and invented data, `env -i` with a scratch HOME
+Date: 2026-12-25
+
+== guard:web-boundary
+[guard:web-boundary] Passed.
+
+== guard:localization-boundary
+[guard:localization-boundary] Failed.
+components/applications/__tests__/ApplicationLaunchSetupPanel.newConversationsNote.spec.ts:7: direct localization/messages import is forbidden outside localization/runtime and localization/messages.
+components/applications/__tests__/ApplicationLaunchSetupPanel.newConversationsNote.spec.ts:8: direct localization/messages import is forbidden outside localization/runtime and localization/messages.
+
+== guard:localization-boundary, after the fix
+[guard:localization-boundary] Passed.
+
+== audit:localization-literals
+[audit:localization-literals] Passed with zero unresolved findings.
+
+== check_licensing.py
+Licensing is consistent.
+Tracked files scanned: 10383
+
+== check_repository_artifact_hygiene.py
+Repository artifact hygiene check passed.
+Tracked files scanned: 131713
+
+== check:test-catalog
+check:test-catalog: 3771 test files in 67 groups, 723 folder lines; OK
+

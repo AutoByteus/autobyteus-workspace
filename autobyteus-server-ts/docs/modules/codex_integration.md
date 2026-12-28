@@ -269,7 +269,9 @@ selection and serializes concurrent submissions. After readiness, an idle
 thread sends `turn/start`; a thread with identified active turn A sends only
 `turn/steer` with `expectedTurnId: A`. Callers do not select the method or
 supply their own expected turn, and a rejected/mismatched steer must never fall
-back to `turn/start` and create a phantom B.
+back to `turn/start` and create a phantom B. Codex reads a steered message at
+once, also while a command runs; the other runtimes are compared in
+[When A Busy Agent Reads A Message](./agent_execution.md#when-a-busy-agent-reads-a-message).
 
 Start and steer responses use separate strict response parsers. A start response
 installs its returned turn only when start/terminal notifications have not

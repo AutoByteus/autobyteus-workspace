@@ -11,12 +11,15 @@ import { toolArgumentsRefusal, type ArgumentProblem } from './tool-argument-feed
 import { jsonTextOfType } from './tool-argument-json-text.js';
 import { ToolState } from './tool-state.js';
 import type { ToolDefinition } from './registry/tool-definition.js';
+import type { ForegroundCommandControl } from './foreground-command-control.js';
 
 export type ToolExecutionOptions = {
   signal?: AbortSignal | null;
   turnId?: string | null;
   invocationId?: string | null;
   mediaOperationTimeoutMs?: number | null;
+  /** The turn's foreground commands, for a tool that runs one; absent outside an agent turn. */
+  foregroundCommands?: ForegroundCommandControl;
 };
 
 export type ToolResultExecutionMode = 'in_process' | 'external_result';

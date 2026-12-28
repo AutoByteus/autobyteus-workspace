@@ -1,0 +1,9 @@
+==== excerpt of /tmp/940-logs/IMP-01-server-typecheck.log
+# check: IMP-01
+# command: (cd <repository root>; COREPACK_HOME=<corepack cache> pnpm -C autobyteus-server-ts typecheck)
+# commit: 1a1db621d4
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-23 23:22 CET, load 25.92 29.16 28.10
+[typecheck] production errors: 0; test-file errors: 773 in 265 files (baseline 773 in 265 files)
+[typecheck] PASS
+exit 0

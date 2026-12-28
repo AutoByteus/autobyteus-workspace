@@ -61,7 +61,7 @@ Startup is de-duplicated per application so concurrent callers share one in-flig
 - Lifecycle hooks (`onStart`, `onStop`) run inside the worker with the same storage context shape used by query/command/route/event handlers.
 - `context.configuration` (`read`, `resolveSecret`) is a context capability like the others: the worker sends only the key,
   the host answers for its own application ID (`ApplicationConfigurationService`), and a resolved value comes back on the host-to-worker
-  channel (stdin, which is not logged). Failures cross the bridge as typed errors (`code`: `NOT_DECLARED`, `NOT_SET`,
+  channel (stdin; no message of either direction is logged, see [Worker Streams](#worker-streams)). Failures cross the bridge as typed errors (`code`: `NOT_DECLARED`, `NOT_SET`,
   `VAULT_UNAVAILABLE`) and become `ApplicationConfigurationError` in the worker.
 - Worker notifications flow back to the host over the engine protocol and are re-published by the backend API gateway.
 - Worker-side `context.agentExecution`, `context.agentResources`, and `context.publishedArtifacts` calls are bridged back to `ApplicationOrchestrationHostService` through one discriminated engine protocol; application backends do not launch agent/team runs directly inside the worker process.
@@ -71,22 +71,37 @@ Startup is de-duplicated per application so concurrent callers share one in-flig
 - Accepted application work is completion-coupled in both JSON-line RPC directions. Host-to-worker queries, commands, routes, GraphQL, WebSocket callbacks, lifecycle/event/artifact handlers, and worker-to-host context-capability calls remain pending until the remote handler returns its actual result or domain error, or until transport/worker close makes completion impossible. There is no independent live-work deadline that may report failure while the remote operation continues.
 - Bounded deadlines remain lifecycle controls only. Startup definition loading and stop/close may time out, but those paths abort the worker and await closure before exposing the timeout.
 
+## Worker Streams
+
+`ApplicationWorkerSupervisor` spawns the worker with four pipes:
+
+- **stdin**: the host's messages to the worker, one JSON frame a line.
+- **stdout** and **stderr**: what the application, its libraries and its child processes print. The supervisor appends them
+  to `logs/worker.stdout.log` and `logs/worker.stderr.log`.
+- **descriptor 3** (`APPLICATION_ENGINE_WORKER_FRAME_FD`, `runtime/protocol.ts`): the worker's messages to the host, one JSON
+  frame a line, read by `ApplicationEngineClient`.
+
+No message of either direction is written anywhere: what an application answers, publishes, sends over a WebSocket or passes
+to AutoByteus is in no log unless the application prints it. Printing cannot break a message either. A process the
+application starts gets no descriptor 3, also when it inherits the worker's output.
+
 ## Worker Output Redaction
 
 `WorkerOutputRedactor` (`src/application-engine/worker/application-worker-output-redactor.ts`) is created first by the worker
-entry and is the choke point for everything the worker writes to stdout (protocol and log) and stderr. It remembers every secret value
+entry and is the choke point for everything the worker writes: its messages, stdout and stderr. It remembers every secret value
 the worker resolves (`context.configuration.resolveSecret` records it before returning the `ApplicationSecret`) and redacts exact
 occurrences, and their JSON-escaped form, with `<redacted-secret>`:
 
 - **Protocol frames** are written through `redactor.writeFrame(frame, appDataMembers)`. The frame builder names the members that
   carry application data and only those are redacted, at the value level (every string value and object key, after `toJSON`;
   numbers, booleans and `null` are untouched), then the frame goes to `JsonLineFrameWriter` (its queue, limits and drain handling
-  unchanged) and out through the stream's unpatched write. Protocol members are never redacted, so a frame stays valid JSON and
+  unchanged) on the message stream. Protocol members are never redacted, so a frame stays valid JSON and
   routable whatever the secret. App data members: `result`; `error.message`; notification `params.topic` and `params.payload`;
   context-capability request `params.input`; WebSocket action `params.frame` and `params.reason`. A new frame shape names its app-data
   member when it is added.
 - **Everything else** (console, the application's own writes, stderr, crash output) goes through the patched `process.stdout.write` and
-  `process.stderr.write`, which apply the text replacement.
+  `process.stderr.write`, which apply the text replacement. Both streams have an `error` listener that ignores the error: when the
+  host is gone, what is printed is dropped and `onStop` still runs to its end.
 - **Crash handlers**: Node's default uncaught-exception printing bypasses the patched `write`, so the worker installs an
   `uncaughtException` handler that prints through the redactor and exits with code 1.
 
@@ -117,6 +132,8 @@ Per application storage keeps:
 - `runtime/engine-status.json`
 - `logs/worker.stdout.log`
 - `logs/worker.stderr.log`
+
+Both logs hold printed output only ([Worker Streams](#worker-streams)).
 
 A request that fails in the backend (a handler, an event or artifact handler, an agent tool, a route) is answered with
 its message only, as before. The worker also writes `Application backend request <method> failed:` and the error's

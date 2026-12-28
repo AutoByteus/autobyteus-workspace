@@ -16,9 +16,7 @@ import {
 // tool; `AGY_FAKE_REPLY_USAGE` makes every reply record token usage. No provider inference.
 // One data root holds a standalone Agent run, an Agent Team run and an Agent Org run. Each Manager delegates three Tasks:
 // one is closed (its run leaves the tree), one stays open, and one later loses its Task record (as a run delegated before
-// Task records existed). Then the tree files get the entries an older build stored (hand-built, released key sets; shapes as
-// inventoried in tickets/.../evidence/unlink-cases-2026-11-10.txt; never user data): links to the three runs, a link and a full
-// record whose runs have no own file, an older Org link in a configured Team's list, and (Agent) a link to a run on another node.
+// Task records existed).
 // - OT-1 (AC-001, AC-006, AC-011, AC-012): a closure removes the run from the tree and the run never appears in the tree file;
 //   the Manager's Team tab keeps its message to the closed run, named from the run's own file; the Agent run's token total
 //   and the Memory page keep the closed run.
@@ -26,8 +24,7 @@ import {
 //   only; reading writes nothing; loading and using the runs reads no file of a closed run (its own file is unreadable
 //   meanwhile); the first save stores no delegated run; own files are byte-identical; the run without a Task record is in no
 //   tree, its folder unchanged, and listed on the Memory page; the token total no longer counts it (DEC-008). After the
-//   restart the Team tab still names the closed run (AC-011). autobyteus-461: the older build's hand-built tree entries this
-//   case wrote before are removed and converted by 461's migration (API-E03), so they are no longer written here.
+//   restart the Team tab still names the closed run (AC-011).
 // - OT-3 (AC-005): a Task record that cannot be read hides its run with a warning naming the Task; after the file is restored
 //   and the server restarts, the run (of a temporary Task left open) is back.
 // Prerequisite: `pnpm -C autobyteus-server-ts build` for the current worktree (a stale dist is not proof).
@@ -86,8 +83,18 @@ const createDefinitions = async (s: Server): Promise<Defs> => {
       { memberName: "squad", ref: squad, refType: "AGENT_TEAM", refScope: "SHARED" }] } })).createAgentOrgDefinition.id as string;
   return { manager, worker, helper, researcher, team: teamId, org, names };
 };
-const runTokens = async (s: Server, runId: string) => (await s.gql(`query($r:String!){getAgentRunTokenUsageSummary(runId:$r){totalTokens}}`, { r: runId })).getAgentRunTokenUsageSummary.totalTokens as number;
-const standaloneTokens = async (s: Server, runId: string) => (await s.gql(`query($r:String!){getStandaloneRunTokenUsageSummary(runId:$r){totalTokens}}`, { r: runId })).getStandaloneRunTokenUsageSummary.totalTokens as number;
+type RunTokens = { grossInputTokens: number; outputTokens: number };
+const sumOf = (figures: RunTokens): number => figures.grossInputTokens + figures.outputTokens;
+/** What the agent and every run it delegated used, as its page shows it. */
+const runTokens = async (s: Server, runId: string): Promise<number> => sumOf((await s.gql(
+  `query($r:String!){getAgentRunTokenUsageSummary(runId:$r){grossInputTokens outputTokens}}`, { r: runId })).getAgentRunTokenUsageSummary);
+/** What the run itself used, as the run list shows it. */
+const ownTokens = async (s: Server, runId: string): Promise<number> => {
+  const { rows } = (await s.gql(`query($from:String!,$to:String!){tokenUsageTaskStatisticsInPeriod(startDate:$from,endDate:$to){
+    rows{runId figures{grossInputTokens outputTokens}}}}`, { from: "2026-01-01", to: "2099-12-31" })).tokenUsageTaskStatisticsInPeriod;
+  const row = (rows as { runId: string | null; figures: RunTokens }[]).find((candidate) => candidate.runId === runId);
+  return row ? sumOf(row.figures) : 0;
+};
 const memoryRunsOf = async (s: Server, agentDefinitionId: string) => ((await s.gql(`query($selector:AgentWithMemorySelectorInput!){listAgentEpisodes(selector:$selector,page:1,pageSize:100){entries{runId}}}`,
   { selector: { attribution: "DEFINITION", agentDefinitionId } })).listAgentEpisodes.entries as Rec[]).map((entry) => entry.runId as string);
 
@@ -173,11 +180,11 @@ suite("A top run's tree is built from its open Tasks: upgrade, start, load, save
     const agentRoot = roots[0]!;
     const agentRuns = runs.get("agent")!;
     // Each delegated run answered its Task message: its own usage is recorded (AGY_FAKE_REPLY_USAGE).
-    for (const id of [agentRoot.managerRunId, agentRuns.rc, agentRuns.ro, agentRuns.rg]) await until(async () => (await runTokens(s, id)) > 0, `usage of ${id}`);
-    const perRun = async (ids: string[]) => (await Promise.all(ids.map((id) => runTokens(s, id)))).reduce((a, b) => a + b, 0);
-    await until(async () => (await standaloneTokens(s, agentRoot.rootId)) === await perRun([agentRoot.managerRunId, agentRuns.rc, agentRuns.ro, agentRuns.rg]),
+    for (const id of [agentRoot.managerRunId, agentRuns.rc, agentRuns.ro, agentRuns.rg]) await until(async () => (await ownTokens(s, id)) > 0, `usage of ${id}`);
+    const perRun = async (ids: string[]) => (await Promise.all(ids.map((id) => ownTokens(s, id)))).reduce((a, b) => a + b, 0);
+    await until(async () => (await runTokens(s, agentRoot.rootId)) === await perRun([agentRoot.managerRunId, agentRuns.rc, agentRuns.ro, agentRuns.rg]),
       "standalone total over the Manager and its three runs");
-    tokensBeforeClosure = await standaloneTokens(s, agentRoot.rootId);
+    tokensBeforeClosure = await runTokens(s, agentRoot.rootId);
 
     // AC-001: the Manager closes Task A; its run leaves the tree of each kind of top run.
     for (const r of roots) {
@@ -195,7 +202,7 @@ suite("A top run's tree is built from its open Tasks: upgrade, start, load, save
       else expect(localEntries(stored), `${r.kind} tree file`).toEqual([]);
       // The delegating run is the sender's own run: the standalone run, the Team run, or for an Org the unit run that holds
       // the Manager, its direct agent (docs/modules/agent_orgs.md "Delegation": a delegation by a unit's agent names the
-      // unit run; units own their runs since 20261122_agent_org_units_own_runs_v1; autobyteus-546 A2).
+      // unit run; autobyteus-546 A2).
       const delegatingRunId = r.kind === "org" ? r.managerRunId : r.rootId;
       for (const id of [run.rc, run.ro, run.rg]) expect((await readJson(ownFile(memory, id))).delegatedFrom.delegatingRun.runId, `${id} own file`).toBe(delegatingRunId);
     }
@@ -208,12 +215,12 @@ suite("A top run's tree is built from its open Tasks: upgrade, start, load, save
     }
     // AC-006: after the closure the standalone run's total still counts the closed run: it is the sum over the Manager and all
     // three runs (the Manager's own closing turn adds its usage; the closed run's usage stays in).
-    expect(await runTokens(s, agentRuns.rc)).toBeGreaterThan(0);
-    await until(async () => (await standaloneTokens(s, agentRoot.rootId)) === await perRun([agentRoot.managerRunId, agentRuns.rc, agentRuns.ro, agentRuns.rg]),
+    expect(await ownTokens(s, agentRuns.rc)).toBeGreaterThan(0);
+    await until(async () => (await runTokens(s, agentRoot.rootId)) === await perRun([agentRoot.managerRunId, agentRuns.rc, agentRuns.ro, agentRuns.rg]),
       "standalone total after the closure over the Manager and its three runs");
-    expect(await standaloneTokens(s, agentRoot.rootId), "token total after the closure").toBeGreaterThan(tokensBeforeClosure);
-    expect(await standaloneTokens(s, agentRoot.rootId) - await perRun([agentRoot.managerRunId, agentRuns.ro, agentRuns.rg]), "the closed run's usage is counted")
-      .toBe(await runTokens(s, agentRuns.rc));
+    expect(await runTokens(s, agentRoot.rootId), "token total after the closure").toBeGreaterThan(tokensBeforeClosure);
+    expect(await runTokens(s, agentRoot.rootId) - await perRun([agentRoot.managerRunId, agentRuns.ro, agentRuns.rg]), "the closed run's usage is counted")
+      .toBe(await ownTokens(s, agentRuns.rc));
     // AC-012: the Memory page keeps listing the closed runs. An agent's episodes come from the episodic catalog, which takes a
     // run in 5 s after its journal's last change (autobyteus-554), so wait for the three runs (up to 60 s, as IA-03 does).
     const closedRuns = KINDS.map((kind) => runs.get(kind)!.rc);
@@ -228,10 +235,6 @@ suite("A top run's tree is built from its open Tasks: upgrade, start, load, save
   }, 600_000);
 
   it("OT-2 an upgraded data root: admitted at start; trees hold open runs only; a read writes nothing; a load reads no closed run; the first save keeps only what it must", async () => {
-    // autobyteus-461: the older build's stored entries this case hand-built into each tree file (links, a full record, an
-    // Org link in a configured Team's list, a peer link) are removed and converted by 461's migration, which runs once at the
-    // install's upgrade; their conversion is API-E03 (`delegated-runs-own-runs-startup`). Written now, after that migration
-    // ran, they would be data no build writes, so this case keeps 469's start, load and save rules on the current data.
     // The run delegated for the third Task loses its Task record: a run delegated before Task records existed (DEC-008).
     for (const r of roots) await fs.rm(await taskRecordFile(root, runs.get(r.kind)!.taskGone));
     const before = await fingerprint(memory);
@@ -246,7 +249,7 @@ suite("A top run's tree is built from its open Tasks: upgrade, start, load, save
     const agentHistory = JSON.stringify((await s.gql(`{listWorkspaceRunHistory{agentDefinitions{runs{runId}}}}`)).listWorkspaceRunHistory);
     expect(agentHistory, "the standalone run is listed").toContain(roots[0]!.rootId);
 
-    // AC-009 (read): each tree holds its run of the open Task (and the link to the other node) only. The read writes nothing.
+    // AC-009 (read): each tree holds its run of the open Task only. The read writes nothing.
     for (const r of roots) {
       const run = runs.get(r.kind)!;
       const ids = await treeRunIds(s, r);
@@ -314,10 +317,10 @@ suite("A top run's tree is built from its open Tasks: upgrade, start, load, save
     // AC-006 after a restart: the closed run still counts; the run without a Task record no longer does (DEC-008).
     const agentRoot = roots[0]!;
     const agentRuns = runs.get("agent")!;
-    await until(async () => (await runTokens(s, agentRuns.rn!)) > 0, "usage of the new run");
-    const expected = (await Promise.all([agentRoot.managerRunId, agentRuns.rc, agentRuns.ro, agentRuns.rn!].map((id) => runTokens(s, id)))).reduce((a, b) => a + b, 0);
-    expect(await standaloneTokens(s, agentRoot.rootId), "token total after the restart").toBe(expected);
-    expect(await runTokens(s, agentRuns.rc), "the closed run's usage is part of it").toBeGreaterThan(0);
+    await until(async () => (await ownTokens(s, agentRuns.rn!)) > 0, "usage of the new run");
+    const expected = (await Promise.all([agentRoot.managerRunId, agentRuns.rc, agentRuns.ro, agentRuns.rn!].map((id) => ownTokens(s, id)))).reduce((a, b) => a + b, 0);
+    expect(await runTokens(s, agentRoot.rootId), "token total after the restart").toBe(expected);
+    expect(await ownTokens(s, agentRuns.rc), "the closed run's usage is part of it").toBeGreaterThan(0);
     for (const r of roots) await terminate(s, r);
     await server.stop();
     server = null;

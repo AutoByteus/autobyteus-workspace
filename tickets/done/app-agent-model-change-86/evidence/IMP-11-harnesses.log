@@ -1,0 +1,45 @@
+Check: IMP-11
+Command: pnpm test:conversation-order; pnpm test:native-input-history (run alone)
+Commit: content of f92a00678c; autobyteus-server-ts, autobyteus-ts and test-support are identical to base 8fe116875f
+Environment: Linux 7.0.0-48, Node v22.23.2, test-owned instances and invented data, `env -i` with a scratch HOME
+Date: 2026-12-25
+
+conversation-order (exit 1)
+   × Step 1 writer gate: each runtime's stored history folds to its live rows > Grok/ACP (its session over the recorded prompt traffic): tools, replies 91ms
+      "run_id"
+      "run_summary_after_event"
+   × Step 1 writer gate: each runtime's stored history folds to its live rows > Grok/ACP (its session over the recorded mcp2 traffic): tools, replies 67ms
+      "run_id"
+      "run_summary_after_event"
+   × Step 1 writer gate: each runtime's stored history folds to its live rows > Antigravity (its stream converter over the recorded CLI capture multi_turn) 25ms
+      "run_id"
+      "run_summary_after_event"
+   × Step 1 writer gate: each runtime's stored history folds to its live rows > Antigravity (its stream converter over the recorded CLI capture run_command_allowed) 3ms
+      "run_id"
+      "run_summary_after_event"
+   × Step 1 writer gate: each runtime's stored history folds to its live rows > Antigravity (its stream converter over the recorded CLI capture run_command_nonzero) 2ms
+      "run_id"
+      "run_summary_after_event"
+   × Step 1 writer gate: each runtime's stored history folds to its live rows > Antigravity (its stream converter over the recorded CLI capture run_command_denied) 3ms
+      "run_id"
+      "run_summary_after_event"
+   × Step 1 writer gate: each runtime's stored history folds to its live rows > Antigravity (its stream converter over the recorded CLI capture file_write_allowed) 7ms
+      "run_id"
+      "run_summary_after_event"
+   × Step 1 writer gate: each runtime's stored history folds to its live rows > Antigravity (its stream converter over the recorded CLI capture view_file) 2ms
+      "run_id"
+      "run_summary_after_event"
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 8 ⎯⎯⎯⎯⎯⎯⎯
+ZodError: [
+      "run_id"
+      "run_summary_after_event"
+ZodError: [
+      "run_id"
+      "run_summary_after_event"
+ Test Files  1 failed | 2 passed (3)
+      Tests  8 failed | 77 passed (85)
+
+native-input-history (exit 1)
+Error: Failed to resolve import "~/services/agentCollaboration/agentRunCollaborationChildHydration" from "../test-support/native-input-history/native-accepted-input-history.integration.test.ts". Does the file exist?
+ Test Files  1 failed (1)
+      Tests  no tests

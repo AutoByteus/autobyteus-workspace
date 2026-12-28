@@ -1,8 +1,11 @@
 import type { FastifyInstance } from "fastify";
+import { isClosedToPhone } from "../../node-files/phone-file-access.js";
 import {
   getFileExplorerStreamHandler,
   type WebSocketConnection,
 } from "../../services/file-explorer-streaming/index.js";
+import { getWorkspaceManager } from "../../workspaces/workspace-manager.js";
+import { getClientIdentity } from "../security/node-access-gate.js";
 import { registerGatedWebSocketRoute } from "./gated-websocket-route.js";
 
 const logger = {
@@ -20,6 +23,15 @@ type FileExplorerSocket = {
   on(event: "error", cb: (error: unknown) => void): void;
   send(payload: string): void;
   close(code?: number, reason?: string): void;
+};
+
+/** A workspace no phone may browse (NAS-96); one that cannot be found is left to the connect step, which refuses it. */
+const isWorkspaceClosedToPhone = async (workspaceId: string): Promise<boolean> => {
+  try {
+    return isClosedToPhone((await getWorkspaceManager().getOrCreateWorkspace(workspaceId)).rootPath);
+  } catch {
+    return false;
+  }
 };
 
 export async function registerFileExplorerWebsocket(app: FastifyInstance): Promise<void> {
@@ -91,6 +103,12 @@ export async function registerFileExplorerWebsocket(app: FastifyInstance): Promi
             send: (data) => wsSocket.send(data),
             close: (code) => wsSocket.close(code),
           };
+
+          if (getClientIdentity(req)?.kind === "phone" && await isWorkspaceClosedToPhone(workspaceId)) {
+            wsSocket.close(4004);
+            return;
+          }
+          if (closed) return;
 
           connectPromise = fileExplorerStreamHandler.connect(connectionAdapter, workspaceId);
           const id = await connectPromise;

@@ -1,0 +1,20 @@
+# IMP-05 (SR-002): typechecks and the cheap gates
+Commands: pnpm -C autobyteus-web typecheck; pnpm -C autobyteus-server-ts typecheck; python3 scripts/check_licensing.py; python3 scripts/check_repository_artifact_hygiene.py; pnpm check:test-catalog; pnpm check:module-cycles --ticket
+Commit: fe159a9ddb (typechecks and gates in a fresh clone; the cycle check in the worktree, against origin/personal 3060fe3960)
+Environment: Linux x64, Node v22.23.2, under env -i with a scratch HOME
+Date: 2026-12-24
+Every command ended with exit 0.
+
+web typecheck:     production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files); PASS
+server typecheck:  production errors: 0; test-file errors: 773 in 265 files (baseline 773 in 265 files); PASS
+licensing:         Licensing is consistent.
+artifact hygiene:  Repository artifact hygiene check passed.
+test catalog:      check:test-catalog: 3742 test files in 65 groups, 717 folder lines; OK
+module cycles:
+  target:    origin/personal = 3060fe3960571960ca11cdd7a35c0d3f3a362fa5
+  base:      3060fe3960571960ca11cdd7a35c0d3f3a362fa5
+  candidate: fe159a9ddb2931f8406df3dedc2b092cf4a525b8 (HEAD)
+  new reciprocal folder pairs: 0
+  removed pairs (listed, never credited): 0
+  result: no new reciprocal folder pair (exit 0)
+  review: no finding

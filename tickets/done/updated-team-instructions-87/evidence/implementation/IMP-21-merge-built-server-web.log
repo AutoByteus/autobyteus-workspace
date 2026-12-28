@@ -1,0 +1,23 @@
+Check: IMP-21
+Command: vitest run <the 30 files of the merge rerun plan outside IMP-19's folders>; ANTIGRAVITY_CLI_COMMAND=tests/fixtures/agy-failure-cli.mjs vitest run <10 built-server files: this round's reach, the plan's two, the base's two extension-agent-kit files>; the same with RUN_AGY_FAILURE_E2E=1 for application-launch-settings and application-team-tools; pnpm -C autobyteus-web typecheck, guard:localization-boundary, audit:localization-literals
+Commit: the tree committed as 7c332d61bf (the last two built-server files after 2c591869f0, which changes no server file)
+Environment: Linux 7.0.0-48-generic, Node 22.23.2, env -i with a short scratch HOME and TMPDIR, umask 022
+Date: 2026-12-26
+Excerpt; the full logs are in the implementer's scratch folder, not committed.
+
+--- r3-merge-server.log
+ Test Files  29 passed | 1 skipped (30)
+      Tests  381 passed | 2 skipped (383)
+--- r3-e2e.log
+ Test Files  10 passed (10)
+      Tests  72 passed (72)
+--- r3-e2e-team-edit.log
+ Test Files  2 passed (2)
+      Tests  10 passed (10)
+--- r3-typecheck-web.log
+[typecheck] production errors: 0; test-file errors: 84 in 34 files (baseline 84 in 34 files)
+[typecheck] PASS
+--- r3-l10n-guard.log
+[guard:localization-boundary] Passed.
+--- r3-l10n-audit.log
+[audit:localization-literals] Passed with zero unresolved findings.

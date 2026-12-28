@@ -14,8 +14,13 @@ vi.mock('~/composables/useLocalization', async () => {
   const { tEn: translate } = await import('~/test-support/applicationSetupFixtures')
   return { useLocalization: () => ({ t: translate, resolvedLocale: { value: 'en' } }) }
 })
+// The required-extensions notice (autobyteus-72) has its own specs; here the application requires none.
+vi.mock('~/composables/useApplicationRequiredExtensions', () => ({
+  useApplicationRequiredExtensions: () => ({ extensions: [], checking: false, checkFailed: false, checkAgain: vi.fn() }),
+}))
+
 vi.mock('~/stores/windowNodeContextStore', () => ({
-  useWindowNodeContextStore: () => ({ getBoundEndpoints: () => ({ rest: 'http://127.0.0.1:43123/rest' }) }),
+  useWindowNodeContextStore: () => ({ isEmbeddedWindow: true, getBoundEndpoints: () => ({ rest: 'http://127.0.0.1:43123/rest' }) }),
 }))
 vi.mock('~/stores/applicationStore', () => ({
   useApplicationStore: () => ({ getCatalogEntryById: () => ({ name: 'Lead Radar' }) }),
@@ -84,13 +89,15 @@ describe('the Agents section of an application that cannot run', () => {
     Element.prototype.scrollIntoView = vi.fn()
   })
 
-  it('shows one plain notice above the first agent, with no raw issue box (AC-005)', async () => {
+  it('shows one plain notice above the sentence and the first agent, with no raw issue box (AC-005)', async () => {
     const wrapper = await mountPanel(signedOut('a'))
 
     const section = wrapper.get('[data-testid="application-agents-section"]')
     // autobyteus-774: the section has no title.
     expect(section.element.children[0]!.getAttribute('data-testid')).toBe('application-launch-readiness-notice')
-    expect(section.element.children[1]!.getAttribute('data-testid')).toBe('application-launch-setup-slot')
+    // autobyteus-86 (REQ-001): the sentence about conversations sits between the notice and the first agent.
+    expect(section.element.children[1]!.getAttribute('data-testid')).toBe('application-new-conversations-note')
+    expect(section.element.children[2]!.getAttribute('data-testid')).toBe('application-launch-setup-slot')
     expect(wrapper.get('[data-testid="application-launch-readiness-title"]').text()).toBe("Lead Radar can't run yet")
     expect(wrapper.findAll('[data-testid="application-launch-readiness-problem"]').map((row) => row.text()))
       .toEqual(["Lead Radar is set to use Codex App Server, which isn't signed in on this computer."])

@@ -1,0 +1,51 @@
+CRR-003 — probes of code review round 3. Workspace f090b08e44, extensions feddd17. macOS arm64, no network.
+
+R1  Phone Setup's VPN tab when the node cannot answer the list of phones
+    A temporary spec in autobyteus-web/components/settings/phone/__tests__/ (removed afterwards): the mocks and helpers at
+    the top of VpnPhoneSetup.spec.ts, then this case. Run with: NUXT_TEST=true npx vitest run <file>
+
+      it('R1: the program does not run: GET phones answers 502', async () => {
+        ownAddress.current = null;
+        setProvider({ ready: false, message: 'The network program stopped (exit 3).' });
+        const get = apiServiceMock.get.getMockImplementation()!;
+        let asked = 0;
+        let failing = true;
+        apiServiceMock.get.mockImplementation(async (url: string) => {
+          if (url === '/private-network/phones') { asked += 1; if (failing) throw { response: { status: 502 } }; }
+          return get(url);
+        });
+        const wrapper = await mountPanel();
+        await wrapper.get('[data-testid="phone-tab-vpn"]').trigger('click');
+        await flushPromises();
+        for (let i = 0; i < 15; i += 1) await later();      // 30 s of the component's own timer
+        // text of phone-panel-vpn, and `asked`
+        failing = false;
+        for (let i = 0; i < 15; i += 1) await later();
+        // text of phone-panel-vpn, and `asked`
+      });
+
+    Output:
+      R1 after 30 s: "Looking for ways to connect…" asked 1
+      R1 30 s after the node answers again: "Looking for ways to connect…" asked 1
+
+    Expected: "The network program stopped (exit 3)." with "Open AutoByteus VPN"; asked again while there is no answer.
+
+R2  What the server part says when its program cannot start (never set up), private-network-autobyteus/server/index.mjs
+    with a scripted program that exits with 3:
+
+      start()          throws "The network program stopped (exit 3)."
+      status()         {"ready":false,"message":"The network program stopped (exit 3).","needsSetup":true}
+      actions.status() throws "The network program stopped (exit 3)."  -> GET /rest/private-network/phones answers 502
+
+R3  The picked test files that no recorded run covers (IMP-19 and IMP-20 name their folders and groups)
+
+    web   the picked groups' specs outside components/settings, services/extensions, stores, utils/phoneAccess and
+          localization, without the build-release packaging specs (signing, installers, AppImage):
+          134 files: 124 passed, 1 skipped, 9 could not load, because @autobyteus/application-sdk-contracts is not built
+          in this worktree. In a copy with the integration prerequisites built, those files (16 with their folders):
+          "Test Files 16 passed (16)", "Tests 159 passed (159)".
+    server migrations that touch private networks, extensions or remote access, and the migration gate: passed.
+          standalone application host, tests/e2e/projects/projects, stored names at startup: the same missing build in the
+          worktree; in the copy "Test Files 10 passed | 22 skipped (32)", "Tests 66 passed | 102 skipped (168)" (the
+          skipped ones are gated live suites).
+    The copy was deleted afterwards.

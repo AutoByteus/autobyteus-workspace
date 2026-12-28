@@ -65,7 +65,7 @@ const mocks = vi.hoisted(() => {
   return {
     dirs, appConfig, mcpHost, childRoot, workPackets, agentRunService, processRunSupervisor, hostDefinitionServices, app,
     runPending: vi.fn(async () => []),
-    capabilityReadiness: vi.fn(async () => ({ token_usage_history: true, custom_llm_providers: true, node_identity: true, memory_sync: true, application_storage: true })),
+    capabilityReadiness: vi.fn(async () => ({ token_usage_history: true, application_storage: true })),
   };
 });
 
@@ -116,7 +116,7 @@ vi.mock("../../../src/compositions/collaboration-composition.js", async (importO
   composeCollaboration.spy = vi.fn(original.composeCollaboration);
   return { ...original, composeCollaboration: composeCollaboration.spy };
 });
-vi.mock("../../../src/workspaces/workspace-manager.js", () => ({ getWorkspaceManager: () => ({ useApplicationRunVisibility: vi.fn() }) }));
+vi.mock("../../../src/workspaces/workspace-manager.js", () => ({ getWorkspaceManager: () => ({ useApplicationRunVisibility: vi.fn(), useRunFolderCheck: vi.fn() }) }));
 vi.mock("../../../src/runtime-management/runtime-availability-service.js", () => ({ getRuntimeAvailabilityService: () => ({}) }));
 vi.mock("../../../src/llm-management/services/model-catalog-service.js", () => ({
   getModelCatalogService: () => ({

@@ -11,11 +11,17 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock('~/composables/useApplicationLaunchSetup', () => ({ useApplicationLaunchSetup: () => mocks.setup }));
 vi.mock('~/composables/mobile/useMobileLaunchWorkspaces', () => ({ useMobileLaunchWorkspaces: () => mocks.workspaces }));
+// The required-extensions notice (autobyteus-72) has its own specs; here the application requires none.
+vi.mock('~/composables/useApplicationRequiredExtensions', () => ({
+  useApplicationRequiredExtensions: () => ({ extensions: [], checking: false, checkFailed: false, checkAgain: vi.fn() }),
+}))
+
 vi.mock('~/composables/useLocalization', () => ({
-  useLocalization: () => ({ t: (key: string, params?: Record<string, unknown>) => (params?.name ? `${key}:${params.name}` : key) }),
+  useLocalization: () => ({ resolvedLocale: { value: 'en' }, t: (key: string, params?: Record<string, unknown>) => (params?.name ? `${key}:${params.name}` : key) }),
 }));
 
 import MobileApplicationConfigure from '../MobileApplicationConfigure.vue';
+import ApplicationRequiredExtensionsNotice from '~/components/applications/setup/ApplicationRequiredExtensionsNotice.vue';
 import { useRunningApplicationsStore } from '~/stores/runningApplicationsStore';
 
 const agentRef = { source: 'bundle', kind: 'AGENT', localId: 'writer' } as const;
@@ -69,6 +75,7 @@ beforeEach(() => {
     drafts: { writer: { kind: 'AGENT', runtimeKind: '', llmModelIdentifier: '', workspaceRootPath: '' } },
     defaultWorkspaceRootPath: '/data/applications/week/workspace',
     saveErrors: {} as Record<string, string | null>,
+    saveMessages: {} as Record<string, unknown>,
     notice: null as unknown,
     checking: false,
     configuration: reactive({
@@ -191,6 +198,51 @@ describe('MobileApplicationConfigure', () => {
     expect(wrapper.get('[data-testid="mobile-application-setting-disclosureName-error"]').text()).toBe('This is required.');
   });
 
+  it('stays after a Save that told of conversations, shows that at its agent, and leaving then counts as saved (autobyteus-98)', async () => {
+    mocks.setup.configuration.dirty = true;
+    const back = '[data-testid="mobile-application-configure-back"]';
+    const message = '[data-testid="mobile-application-slot-message-writer"]';
+    const untouched = mountConfigure();
+    await flushPromises();
+    await untouched.get(back).trigger('click');
+    expect(untouched.emitted('back')).toHaveLength(1);
+    expect(untouched.emitted('saved')).toBeUndefined();
+
+    const wrapper = mountConfigure();
+    await flushPromises();
+    mocks.setup.saveAll = vi.fn(async () => {
+      mocks.setup.saveMessages.writer = { text: 'Saved. 1 conversation switched.', failed: false, aboutConversations: true };
+      return true;
+    });
+    await wrapper.get('[data-testid="mobile-application-configure-save"]').trigger('click');
+    await flushPromises();
+    expect(wrapper.emitted('saved')).toBeUndefined();
+    expect(wrapper.get(message).text()).toBe('Saved. 1 conversation switched.');
+    expect(wrapper.get(message).classes()).toContain('text-emerald-800');
+
+    mocks.setup.saveMessages.writer = { text: 'Saved. 1 conversation could not switch: no. Choose the model in its chat to try again.', failed: true, aboutConversations: true };
+    await flushPromises();
+    expect(wrapper.get(message).classes()).toContain('text-amber-900');
+
+    await wrapper.get(back).trigger('click');
+    expect(wrapper.emitted('saved')).toHaveLength(1);
+    expect(wrapper.emitted('back')).toBeUndefined();
+  });
+
+  it('says nothing and closes after a Save with no conversations to tell of (autobyteus-98)', async () => {
+    mocks.setup.configuration.dirty = true;
+    mocks.setup.saveAll = vi.fn(async () => {
+      mocks.setup.saveMessages.writer = { text: 'Saved.', failed: false, aboutConversations: false };
+      return true;
+    });
+    const wrapper = mountConfigure();
+    await flushPromises();
+    await wrapper.get('[data-testid="mobile-application-configure-save"]').trigger('click');
+    await flushPromises();
+    expect(wrapper.emitted('saved')).toHaveLength(1);
+    expect(wrapper.find('[data-testid="mobile-application-slot-message-writer"]').exists()).toBe(false);
+  });
+
   it('Save shows only after a change, and "Saving…" with the rows waiting while it saves', async () => {
     let finish: (saved: boolean) => void = () => undefined;
     mocks.setup.saveAll = vi.fn(() => new Promise<boolean>((resolve) => { finish = resolve; }));
@@ -209,5 +261,56 @@ describe('MobileApplicationConfigure', () => {
     await flushPromises();
     expect(wrapper.emitted('saved')).toHaveLength(1);
     expect(wrapper.find('[data-testid="mobile-application-configure-save-bar"]').exists()).toBe(false);
+  });
+
+  it('says once, above the first agent or team and below the notice, which conversations the settings reach, in every state (autobyteus-86)', async () => {
+    useRunningApplicationsStore().applyMessage({ type: 'RUNNING_APPLICATIONS', payload: { applications: [{ applicationId: 'week', state: 'RUNNING', workingAgentCount: 0, agentActivityRevision: 0 }], stoppedApplicationIds: [], nodeInstanceId: 'n-1' } });
+    mocks.setup.configurationViews = [writerView, { ...writerView, slot: { ...writerView.slot, slotKey: 'helper' }, resourceName: 'Week Helper' }];
+    mocks.setup.drafts.helper = { ...mocks.setup.drafts.writer };
+    mocks.setup.notice = { title: 'Week Planner can’t run yet', problems: [], effect: '', fixes: [], entryReason: '' };
+    const wrapper = mountConfigure();
+    await flushPromises();
+    const order = () => [...wrapper.get('[data-testid="mobile-application-configure-scroll"]').element.querySelectorAll('[data-testid]')]
+      .map((element) => element.getAttribute('data-testid')!)
+      .filter((id) => ['mobile-application-readiness-notice', 'mobile-application-new-conversations-note', 'mobile-application-slot-writer', 'mobile-application-slot-helper'].includes(id));
+    const expected = ['mobile-application-readiness-notice', 'mobile-application-new-conversations-note', 'mobile-application-slot-writer', 'mobile-application-slot-helper'];
+    const sentence = () => wrapper.get('[data-testid="mobile-application-new-conversations-note"]').text();
+
+    // Untouched.
+    expect(order()).toEqual(expected);
+    expect(sentence()).toBe('applications.components.applications.ApplicationLaunchSetupPanel.newConversationsNote');
+    expect(wrapper.find('[data-testid="mobile-application-configure-save-bar"]').exists()).toBe(false);
+
+    // Only an agent changed while the application runs: Save, and no note about new work.
+    mocks.setup.isSlotDirty = vi.fn(() => true);
+    await wrapper.get('[data-testid="mobile-application-folder-path-writer"]').setValue('/Users/you/plans');
+    await wrapper.get('[data-testid="mobile-application-folder-open-writer"]').trigger('click');
+    await flushPromises();
+    expect(wrapper.find('[data-testid="mobile-application-configure-save-bar"]').exists()).toBe(true);
+    expect(wrapper.find('[data-testid="mobile-application-configure-running-note"]').exists()).toBe(false);
+    expect(order()).toEqual(expected);
+
+    // A Settings field changed too: the note is back, for that field.
+    mocks.setup.configuration.dirty = true;
+    await flushPromises();
+    expect(wrapper.get('[data-testid="mobile-application-configure-running-note"]').text()).toBe('applications.fullMode.changesApplyNote:Week Planner');
+    expect(order()).toEqual(expected);
+  });
+
+  it('shows no sentence when Configure lists no agent or team (autobyteus-86)', async () => {
+    mocks.setup.configurationViews = [];
+    const wrapper = mountConfigure();
+    await flushPromises();
+    expect(wrapper.find('[data-testid="mobile-application-settings"]').exists()).toBe(true);
+    expect(wrapper.find('[data-testid="mobile-application-new-conversations-note"]').exists()).toBe(false);
+  });
+
+  it('puts the required-extensions notice first, told the node\'s name and no link, whatever the setup\'s state (autobyteus-72)', () => {
+    mocks.setup.loading = true;
+    mocks.setup.configurationViews = [];
+    const wrapper = mountConfigure();
+    const notice = wrapper.getComponent(ApplicationRequiredExtensionsNotice);
+    expect(notice.props()).toMatchObject({ applicationId: 'week', appName: 'Week Planner', nodeName: 'Office Mac', linksToSettings: false });
+    expect(wrapper.get('[data-testid="mobile-application-configure-scroll"]').text()).toContain('Loading…');
   });
 });

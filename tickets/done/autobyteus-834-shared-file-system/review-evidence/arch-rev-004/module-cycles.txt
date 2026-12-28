@@ -1,0 +1,24 @@
+The project's own check (scripts/module-cycles/check.mjs --base 0b243f0d3e), 2026-12-23, on a throwaway clone in /tmp
+(deleted). Stub files hold only the planned imports; nothing of the product was built or changed.
+To repeat: a clone at 0b243f0d3e with node_modules, `git apply <patch>`, commit there, run the check.
+
+A. As SR-006 plans it (stubs-as-planned.patch): exit 1
+   new reciprocal folder pairs: 1
+     NEW depth 3: remote-collaboration/channel <-> remote-collaboration/channel/stream-carrier
+       peer-extension-client.ts -> stream-carrier/stream-carrier.ts
+       stream-carrier/carrier-process.ts -> relay-tunnel.ts
+   depth 3: enlarged, 280 -> 281 members; new member: remote-collaboration/channel/stream-carrier
+     (it also reaches the group by carrier-process.ts -> node-https/self-signed-certificate.ts)
+   file-shares: in no cyclic group at any depth (AR-012 is solved)
+
+B. relay-tunnel.ts moved into stream-carrier/: exit 0, no new pair; but depth 3 still grows 280 -> 281
+   (by node-https)
+
+C. carrier-process.ts in a folder of its own that no file imports (tested as channel/carrier-process/), relay-tunnel.ts
+   stays where SR-006 has it: exit 0, no new pair, no group grows (79, 246, 280 as before)
+
+D. C with all other planned imports of groups A, B and C of the file mapping (stubs-corrected-all-imports.patch):
+   the same result. What remains is listed for "review" only and needs its line at delivery (TESTING.md): new edges between
+   folders that are in the group already (remote-collaboration -> node-https; inbound -> pairing; api/rest -> inbound;
+   services/team-communication -> agent-collaboration/execution/remote), and inbound -> channel, which now carries a
+   value import if the receiver imports peer-gateway.ts by value.

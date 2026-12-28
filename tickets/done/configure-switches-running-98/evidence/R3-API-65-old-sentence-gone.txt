@@ -1,0 +1,16 @@
+Check: API-65: autobyteus-86's sentence remains nowhere (AC-010)
+Command: git grep -E 'Conversations you already have keep theirs|已有的对话保持各自的设置' <commit> -- . ':!tickets'
+Commit: c2ff0bef5d, compared with the base 802029f87b
+Date: 2026-12-27 16:41
+
+base 802029f87b (the search finds the old sentence there):
+802029f87b:autobyteus-web/components/applications/__tests__/ApplicationLaunchSetupPanel.newConversationsNote.spec.ts:35:const SENTENCE = 'New conversations start with the model and folder set here. Co
+802029f87b:autobyteus-web/components/applications/__tests__/ApplicationLaunchSetupPanel.newConversationsNote.spec.ts:36:const SENTENCE_ZH = '新对话使用此处设置的模型和文件夹。已有的对话保持各自的设置。如果聊天顶部显示了模型，可以在那里更改。'
+802029f87b:autobyteus-web/localization/messages/en/applications.ts:78:  'applications.components.applications.ApplicationLaunchSetupPanel.newConversationsNote': 'New conversations start with the model
+802029f87b:autobyteus-web/localization/messages/zh-CN/applications.ts:78:  'applications.components.applications.ApplicationLaunchSetupPanel.newConversationsNote': '新对话使用此处设置的模型和文件夹。已有的对话保持各自的设置。如果聊天顶
+802029f87b:autobyteus-web/tests/e2e/phone/mobile-applications-789-cases.mjs:31:const NEW_CONVERSATIONS_SENTENCE = 'New conversations start with the model and folder set here. Conversations you already
+802029f87b:autobyteus-web/tests/e2e/phone/mobile-applications-789-cases.mjs:32:const NEW_CONVERSATIONS_SENTENCE_ZH = '新对话使用此处设置的模型和文件夹。已有的对话保持各自的设置。如果聊天顶部显示了模型，可以在那里更改。';
+base matching lines: 6
+
+head:
+head matching lines: 0

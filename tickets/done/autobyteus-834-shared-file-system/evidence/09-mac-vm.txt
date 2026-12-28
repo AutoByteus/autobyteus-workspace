@@ -1,0 +1,14 @@
+Two virtual Macs (Tart 2.40.1, macOS 26.6.2, image cirruslabs/macos-tahoe-base@sha256:87f3aa5c...7377) on the founder's Mac, 2026-12-22.
+Written down from the runs' output; scripts in probes/mac-vm/ and probes/once-and-many/main.go.
+
+1. A share mounted directly at /Volumes/autobyteus-files: mount and unmount work without a password, but after the unmount macOS
+   had removed /Volumes/autobyteus-files itself ("realpath: No such file or directory"), so the next mount needs sudo again.
+2. Mounted one level below, /Volumes/autobyteus-files/<name>: three rounds, no password, both folders stay. Two shares side by side
+   work. With a file open: unmount refused, forced unmount works as the user. A symlink to a local folder beside a mount works.
+3. The empty mount folder at mode 555: a write into it is refused, and mounting over it works (rw).
+4. After a restart: /Volumes/autobyteus-files (owner admin), the link and the 555 folder are still there; mounted without a password.
+5. mac-a and mac-b through the network (relay on the host), and the storage Mac locally, at the same time, 24 s:
+   300 files, 3 commits and 60 MB each; clean repositories, equal checksums, 0 wrong contents.
+   mac-b saw mac-a's new file and changed text after about 5 s.
+6. Permission question for an external disk (a disk image: External, Removable) and for the network folder: NOT shown. The image has
+   System Integrity Protection disabled, so this proves nothing about a normal Mac.

@@ -33,8 +33,8 @@ export type ApplicationExecutionProfileInput = Readonly<{
   providerRelayAccess: ProviderRelayAccess | null;
   peerDiscovery: PeerDiscoveryAccess;
   /**
-   * The host's other observers of an application's runs (autobyteus-771 AR-004: the studio's usage-limit detector, so an
-   * application's run gets a proposal at its card); none on a host that does not compose them.
+   * What the host adds to an application's runs: its team change notice source (autobyteus-87), and the studio's
+   * usage-limit detector (autobyteus-771 AR-004: an application's run gets a proposal at its card).
    */
   platformNoticeSources: readonly AgentRunPlatformNoticeSource[];
 }>;
@@ -48,8 +48,8 @@ export type ApplicationExecutionProfile = Readonly<{
 /**
  * The rules an application's run runs with (autobyteus-80, the Application profile): runtime sessions with the
  * application's tools and no integration access, its own Agent Tools MCP sessions, the relay of its published artifacts
- * to the application, and the runtime hand-over notice of a session renewal (autobyteus-599) as its only platform notice, with the
- * host's other observers of its runs (the studio's usage-limit detector).
+ * to the application, the runtime hand-over notice of a session renewal (autobyteus-599), and what the host adds: the team
+ * change notice (autobyteus-87) and, in the studio, its usage-limit detector.
  */
 export const buildApplicationExecutionProfile = (input: ApplicationExecutionProfileInput): ApplicationExecutionProfile => {
   const assembly = input.agentToolMcpSessionAuthorities.begin({ scopeIdentity: input.scopeIdentity });

@@ -1,0 +1,10 @@
+# CRR-006: which part of the door's rule do the tests hold? File server b8a0b9b, internal/door, in a scratch copy, macOS, 2026-12-24
+# go test -count=1 ./internal/door
+
+as built                                                     ok
+repeated.go, answered: without "|| a.changes != r.changes"   ok      <- not held by any test
+repeated.go, sent: without "clear(r.answers)"                FAIL    TestAChangeEmptiesWhatTheDoorKeeps, TestNothingIsKeptWhileAChangeHasNoAnswer
+
+With question_before_a_change_test.go.txt (its body; the name was changed afterwards):
+as built                                                     ok
+without "|| a.changes != r.changes"                          FAIL    "call 3 was answered by the door"

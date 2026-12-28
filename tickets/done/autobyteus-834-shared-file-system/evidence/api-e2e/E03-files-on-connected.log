@@ -1,0 +1,68 @@
+# E03
+# Command: bash ~/j/e03.sh in the laptop VM, then the study VM (tools/e03.sh); second run, after the crash
+# Commits: AutoByteus 7d07dfc871 (product 6f62379da8), extensions 28cffb6, file server d2b23db
+# Environment: Tart VMs on this Mac; office e834-a Ubuntu 24.04 kernel 7.0.0-44, laptop e834-b kernel 6.8.0-155, study e834-c kernel 7.0.0-44
+# Date: 2026-12-23T21:00Z
+
+22:00  up  1:23, 7 users, load averages: 4.92 6.85 7.48
+laptop kernel 6.8.0-155-generic
+output local vs share: same
+ M a.txt
+merged moved side two one 
+0
+500
+ran
+600 755 
+file 4
+file 5
+more
+2
+save refused
+kept
+fil
+removed
+tree and contents: DIFFERENT
+1c1
+< . d 700 
+---
+> . d 755 
+200 MB written in .8777 s
+500 small files written in 1.259 s
+200 MB checksum: same; 500 files: same
+
+study kernel 7.0.0-44-generic
+output local vs share: same
+ M a.txt
+merged moved side two one 
+0
+500
+ran
+600 755 
+file 4
+file 5
+more
+2
+save refused
+kept
+fil
+removed
+tree and contents: DIFFERENT
+1c1
+< . d 700 
+---
+> . d 755 
+200 MB written in .7897 s
+500 small files written in 1.236 s
+200 MB checksum: same; 500 files: same
+
+## The only differing line is the top folder's mode: the local folder comes from mktemp (700), the shared one from mkdir (755).
+## Read-only files made on the office, never looked at by the computer that writes (kept = unchanged)
+laptop 6.8.0-155-generic
+save: sh: 1: cannot create /Volumes/autobyteus-files/projects/ro2/b-save: Permission denied
+append: sh: 1: cannot create /Volumes/autobyteus-files/projects/ro2/b-append: Permission denied
+study 7.0.0-44-generic
+save: sh: 1: cannot create /Volumes/autobyteus-files/projects/ro2/c-save: Permission denied
+b-append: kept b-append 
+b-save: kept b-save 
+c-append: kept c-append more 
+c-save: kept c-save 

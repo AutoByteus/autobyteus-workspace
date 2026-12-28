@@ -1,0 +1,49 @@
+Check: IMP-22
+Command: vitest run: the two notice service integration files, extension-agent-kit-built-server and extension-signed-catalog e2e, the incoming test files that import files this ticket changed (--testTimeout=60000)
+Commit: ce3703047b (merge of origin/personal 86c21f019a)
+Environment: Linux 7.0.0-48 x86_64, Node 22.23.2, clean environment (env -i), test-owned HOME and XDG_DATA_HOME
+Date: 2026-12-26
+
+(result lines only; the full log is <org>/scratch-ets/logs/ir4/server-merge-cases.log)
+
+ RUN  v4.1.12 <org>/autobyteus-worktrees/extension-tools-and-skills/autobyteus-server-ts
+ ✓ tests/e2e/extensions/extension-agent-kit-built-server.e2e.test.ts (11 tests) 236776ms
+     ✓ EAK-01: an install gives a running ticked agent the tool and the skill and tells it; an unticked one gets neither  13318ms
+     ✓ EAK-02: over Agent Tools MCP the tool is listed and answers for a ticked agent, and not for one without the tick  2328ms
+     ✓ EAK-03: after an update the tool answers with the new version and the changed skill is announced  4863ms
+     ✓ EAK-04: untick takes the tool and the skill away and says so; a new tick gives them back  9951ms
+     ✓ EAK-05: off takes both away; after a restart the tick is still there, and on brings them back  17478ms
+     ✓ EAK-06: remove takes the tool and the skill away and keeps the tick  4766ms
+     ✓ EAK-07: a restart while the extension is on keeps tool and skill, and no run is told anything  19985ms
+     ✓ EAK-08: a restart while a run is mid-turn: it keeps the tool and is told nothing false  11828ms
+     ✓ EAK-09: tick, untick, off, update and remove reach a busy run within its turn  42895ms
+     ✓ EAK-10: off while a call is running ends the turn, and the next call is refused  10866ms
+     ✓ EAK-11: in a team only the ticked member has the tool, and members hear of changes  18796ms
+ ✓ tests/e2e/extensions/extension-signed-catalog.e2e.test.ts (7 tests) 55606ms
+     ✓ EXT-01a an unreachable and an unverifiable catalog offer nothing and refuse Install  911ms
+     ✓ EXT-01c Install downloads, checks and installs the package, and the extension runs  399ms
+     ✓ EXT-01d Update to a newer catalog version swaps the package and the extension keeps running  400ms
+     ✓ EXT-01e the installed extension is still installed, enabled and ready after a node restart  2968ms
+     ✓ EXT-01f a wrong checksum and a package with a .. entry install nothing and say why  378ms
+ ✓ tests/integration/skill-update-notices/skill-update-notice-service.integration.test.ts (33 tests) 3489ms
+     ✓ notices a SKILL.md edit end to end after the settle window  919ms
+ ✓ tests/integration/tool-list-updates/tool-list-update-service.integration.test.ts (24 tests) 2053ms
+ ✓ tests/unit/agent-execution/agent-runs/agent-run-input-row-order-runtimes.test.ts (5 tests) 1520ms
+     ✓ Claude (its fake SDK session): a person's message at its turn's start, a teammate's message appended to the running turn  321ms
+       ✓ its turn start before the dispatch result: a person's message, a second one appended, a Team agent's message  323ms
+       ✓ its turn start after the dispatch result: a person's message, a second one appended, a Team agent's message  495ms
+ ✓ tests/unit/agent-execution/backends/acp/acp-agent-run-backend-factory.test.ts (23 tests) 1480ms
+ ✓ tests/e2e/runtime/skills/configured-skill-on-demand-loading.e2e.test.ts (4 tests) 1416ms
+     ✓ keeps ordinary native tools and configured skill reads explicit in the same active run  867ms
+ ✓ tests/unit/agent-execution/backends/acp/acp-tool-list-reopen.test.ts (9 tests) 1277ms
+ ✓ tests/unit/agent-execution/backends/claude/session/claude-command-backgrounding.test.ts (8 tests) 35ms
+ ✓ tests/integration/agent-execution/autobyteus-runtime/autobyteus-agent-run-backend-factory.integration.test.ts (4 tests) 348ms
+ ✓ tests/integration/agent-execution/autobyteus-runtime/autobyteus-active-turn-append.integration.test.ts (4 tests) 6972ms
+     ✓ messages sent while a command runs move it, and both are in the turn's next request (autobyteus-925)  6752ms
+ ✓ tests/unit/agent-execution/backends/mcp-and-tool-lists/immediate-tool-list-apply.test.ts (7 tests) 12ms
+ ✓ tests/unit/agent-execution/backends/claude/session/claude-session-integration-environment.test.ts (3 tests) 8ms
+ Test Files  13 passed (13)
+      Tests  142 passed (142)
+   Start at  00:38:55
+   Duration  372.70s (transform 12.92s, setup 1.27s, import 29.79s, tests 310.99s, environment 2ms)
+exit 0

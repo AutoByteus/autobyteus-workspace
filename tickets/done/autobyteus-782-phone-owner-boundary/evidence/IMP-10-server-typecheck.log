@@ -1,0 +1,12 @@
+==== excerpt of /tmp/check-logs/IMP-10-server-typecheck.log
+# check: IMP-10
+# command: (cd <repository root>; HOME=<temp home> COREPACK_HOME=<home>/.cache/node/corepack COREPACK_ENABLE_NETWORK=0 pnpm -C autobyteus-server-ts typecheck)
+# commit: 397e94a79a
+# environment: Darwin 25.5.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-23 11:29 CET, load 23.97 31.36 38.66
+autobyteus-ts build: [verify:runtime-deps] OK
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 10.5s
+[typecheck] server tests (tsconfig.tests.json): 773 errors, exit 2, 33.3s
+[typecheck] production errors: 0; test-file errors: 773 in 265 files (baseline 773 in 265 files)
+[typecheck] PASS
+exit 0

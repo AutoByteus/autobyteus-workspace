@@ -8,6 +8,7 @@ import { NonInteractiveShellResolver } from '../../../../../src/tools/terminal/c
 import { BackgroundProcessManager } from '../../../../../src/tools/terminal/background-process-manager.js';
 import { ProcessGroupObserver } from '../../../../../src/tools/terminal/command-execution/process-group-observer.js';
 import { AnchorControlDecoder } from '../../../../../src/tools/terminal/command-execution/anchor-control-protocol.js';
+import { endedRun } from '../../../../helpers/ended-shell-call.js';
 const pause = (ms: number) => new Promise(r => setTimeout(r, ms));
 const quote = (s: string) => "'" + s.replaceAll("'", "'\\''") + "'";
 async function until(check: () => boolean, ms = 3000) {
@@ -26,7 +27,7 @@ suite('NativeCommandProcessScope', () => {
     finally { const result = await scope.close(); expect(result.outcomes.every(r => r.outcome !== 'unconfirmed')).toBe(true); await rm(cwd, { recursive: true, force: true }); }
   }
   it('retains a fast shell job as a background task and drains it at host close', async () => fixture(async (scope, manager, cwd) => {
-    const { call: result, started } = await manager.run('sleep 60 & printf "%s" "$!"', cwd, { background: false });
+    const { call: result, started } = await manager.run('sleep 60 & printf "%s" "$!"', cwd, { background: false }).then(endedRun);
     const pid = Number(result.stdout);
     expect(result.exitCode).toBe(0);
     expect(started.map(task => task.pid)).toEqual([pid]);
@@ -37,7 +38,7 @@ suite('NativeCommandProcessScope', () => {
   }));
   it('forces a TERM-resistant HTTP job, confirms listener release and preserves the call result', async () => fixture(async (scope, manager, cwd) => {
     const code = 'process.on("SIGTERM",()=>{});const s=require("http").createServer((q,r)=>r.end("owned"));s.listen(0,"127.0.0.1",()=>console.log(JSON.stringify({pid:process.pid,port:s.address().port})))';
-    const { call: result, started } = await manager.run(`${quote(process.execPath)} -e ${quote(code)} &`, cwd, { background: false });
+    const { call: result, started } = await manager.run(`${quote(process.execPath)} -e ${quote(code)} &`, cwd, { background: false }).then(endedRun);
     expect(result.exitCode).toBe(0);
     expect(started).toHaveLength(1);
     let receipt: { pid: number; port: number } | undefined;
@@ -67,28 +68,28 @@ suite('NativeCommandProcessScope', () => {
   });
   it('returns fast/empty/comment-only/nonzero commands and retires their anchors after the call', async () => fixture(async (scope, manager, cwd) => {
     for (const command of ['true', 'printf hi; exit 7', '', '# only a comment']) {
-      const { call: result } = await manager.run(command, cwd, { background: false });
+      const { call: result } = await manager.run(command, cwd, { background: false }).then(endedRun);
       expect([result.exitCode, result.stderr]).toEqual([command.includes('7') ? 7 : 0, '']);
       expect(await until(() => scope.size === 0)).toBe(true);
     }
   }));
   it('settles forced timeout without RESULT and keeps partial output', async () => fixture(async (scope, manager, cwd) => {
     const code = 'process.on("SIGTERM",()=>{});process.stdout.write("partial");setInterval(()=>{},1000)';
-    const { call: result } = await manager.run(`exec ${quote(process.execPath)} -e ${quote(code)}`, cwd, { background: false, timeoutSeconds: 1 });
+    const { call: result } = await manager.run(`exec ${quote(process.execPath)} -e ${quote(code)}`, cwd, { background: false, timeoutSeconds: 1 }).then(endedRun);
     expect(result.timedOut).toBe(true); expect(result.exitCode).toBe(null); expect(result.stdout).toBe('partial');
     expect(scope.size).toBe(0);
   }));
   it('host stop is not a tool timeout and duplicate close shares the promise', async () => fixture(async (scope, manager, cwd) => {
-    const command = manager.run('sleep 60', cwd, { background: false });
+    const command = manager.run('sleep 60', cwd, { background: false }).then(endedRun);
     await pause(200);
     const close = scope.close(); expect(scope.close()).toBe(close);
     await close; const { call: result } = await command;
     expect(result.timedOut).toBe(false); expect(scope.size).toBe(0);
   }));
   it('cancels an admitted launch and forbids later commands', async () => fixture(async (scope, manager, cwd) => {
-    const command = manager.run('printf SHOULD_NOT_RUN', cwd, { background: false });
+    const command = manager.run('printf SHOULD_NOT_RUN', cwd, { background: false }).then(endedRun);
     await scope.close(); expect((await command).call.stdout).toBe('');
-    const later = await manager.run('true', cwd, { background: true });
+    const later = await manager.run('true', cwd, { background: true }).then(endedRun);
     expect([later.started, later.call.handle]).toEqual([[], null]); expect(later.call.stderr).toContain('shutting down');
   }));
   it('drains multiple groups collectively while an unrelated scope survives', async () => fixture(async (scope, manager, cwd) => {

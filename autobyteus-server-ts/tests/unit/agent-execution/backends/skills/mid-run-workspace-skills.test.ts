@@ -45,6 +45,7 @@ import { Skill } from "../../../../../src/skills/domain/models.js";
 import { activatedAgentToolMcpRunSessionsStub, createAgentToolMcpRunSessionsStub } from "../../../../helpers/agent-tool-mcp-run-sessions-stub.js";
 import { testCodexLeaseManager } from "../../../../fixtures/agent-run-preparation-fixtures.js";
 import { fakeAcpLaunchProfile, fixturePath } from "../acp/acp-fake-agent-harness.js";
+import { processFileShares } from "../../../../../src/file-shares/file-shares.js";
 
 let root: string;
 let workspace: string;
@@ -89,7 +90,7 @@ const gatedMaterializer = (profile: WorkspaceSkillMaterializationProfile) => {
   let gate: Promise<void> | null = null;
   let openGate: (() => void) | null = null;
   const waiting = vi.fn();
-  const materializer = new WorkspaceSkillMaterializer(profile, {
+  const materializer = new WorkspaceSkillMaterializer(profile, { fileShares: processFileShares,
     logger: { warn: () => undefined },
     fileSystem: {
       symlink: async (...args: Parameters<typeof fs.symlink>) => {
@@ -106,7 +107,7 @@ const gatedMaterializer = (profile: WorkspaceSkillMaterializationProfile) => {
 };
 
 const holderFor = (materializer: WorkspaceSkillMaterializer, planRequests: WorkspaceSkillRequestPlanner = planExposedWorkspaceSkillRequests, runId = "run-a") =>
-  new RunWorkspaceSkills({ runId, materializer, skillService, planRequests, logger: { warn: () => undefined } });
+  new RunWorkspaceSkills({ runId, runKind: "general", materializer, skillService, planRequests, logger: { warn: () => undefined } });
 
 const prepare = (holder: RunWorkspaceSkills, ...skillNames: string[]) => holder.acquire({
   workingDirectory: workspace,

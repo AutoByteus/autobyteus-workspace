@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { LocalFileMemoryImportStore } from "../../../src/memory-sync/hub/local-file-memory-import-store.js";
 import { createDefaultMemorySyncConfig, toPublicMemorySyncConfig } from "../../../src/memory-sync/source/memory-sync-config.js";
 import { MemorySyncConfigService } from "../../../src/memory-sync/source/memory-sync-config-service.js";
@@ -14,10 +14,6 @@ import type { LocalMemoryExportScanner } from "../../../src/memory-sync/source/l
 import type { MemoryHubClient } from "../../../src/memory-sync/source/memory-hub-client.js";
 import type { MemorySyncBatchTransfer } from "../../../src/memory-sync/source/memory-sync-batch-transfer.js";
 import type { MemoryFileInlineOperation, MemorySyncBatch, MemorySyncConfig } from "../../../src/memory-sync/shared/memory-sync-types.js";
-import { configureMemorySyncCapability } from "../../../src/memory-sync/shared/memory-sync-capability.js";
-
-// Memory Sync's stored names are current here; the hold-back itself is covered by memory-sync-hold-back.test.ts.
-beforeEach(() => configureMemorySyncCapability(true));
 
 const sha256 = (content: string): string => createHash("sha256").update(content).digest("hex");
 

@@ -65,7 +65,8 @@ export async function runDictationCases({
       await button('Start voice input').tap();
       await button('Stop recording').waitFor();
       assert(await box.inputValue() === draft, 'recording leaves the draft in place');
-      const recording = await measure(['Stop recording', 'Stop generation']);
+      // With a draft the working agent's button is Send (autobyteus-925 REQ-011).
+      const recording = await measure(['Stop recording', 'Send message']);
       await shot(page, 'MSP-848-1-recording');
       return { plain, ready, recording };
     } finally {

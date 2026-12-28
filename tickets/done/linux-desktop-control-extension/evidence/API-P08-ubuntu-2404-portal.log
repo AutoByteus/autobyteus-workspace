@@ -1,0 +1,23 @@
+===== harness ./test-desktop-2404.mjs 2026-12-24 20:44 load 1.25 1.23 1.64
+PRETTY_NAME="Ubuntu 24.04.5 LTS"
+gnome-shell	46.0-0ubuntu6~24.04.18
+xdg-desktop-portal	1.18.4-1ubuntu2.24.04.3
+xdg-desktop-portal-gnome	46.2-0ubuntu1
+
+host.portal.Registry interfaces on the portal: 0
+RemoteDesktop version: (<uint32 2>,)
+page: {"state":"notSupported","notice":null,"inUse":false,"agentName":null,"missing":[],"command":null,"words":{"interaction":"Allow Remote Interaction","clipboard":"Allow Clipboard Access","remember":"Remember This Selection","share":"Share","cancel":"Cancel"}}
+Allow answers: {"state":"notSupported","notice":null,"inUse":false,"agentName":null,"missing":[],"command":null,"words":{"interaction":"Allow Remote Interaction","clipboard":"Allow Clipboard Access","remember":"Remember This Selection","share":"Share","cancel":"Cancel"}}
+look answers: {"outcome":"refused","reason":"not_ready","message":"Desktop Control does not work on this desktop: it is not GNOME on Wayland, or it is too old."}
+portal windows/sessions: 0 | app file written: false
+start: notSupported
+===== harness ./test-desktop.mjs 2026-12-24 20:44 load 1.42 1.27 1.65
+PRETTY_NAME="Ubuntu 26.04.1 LTS"
+gnome-shell	50.1-0ubuntu1.5
+xdg-desktop-portal	1.21.1+ds-1ubuntu3.2
+xdg-desktop-portal-gnome	50.0-0ubuntu1
+
+host.portal.Registry interfaces on the portal: 1
+RemoteDesktop version: (<uint32 2>,)
+page: {"state":"notAllowed","notice":null,"inUse":false,"agentName":null,"missing":[],"command":null,"words":{"interaction":"Allow Remote Interaction","clipboard":"Allow Clipboard Access","remember":"Remember This Selection","share":"Share","cancel":"Cancel"}}
+start: notAllowed

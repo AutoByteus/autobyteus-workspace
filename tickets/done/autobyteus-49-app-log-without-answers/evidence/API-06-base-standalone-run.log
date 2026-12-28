@@ -1,0 +1,154 @@
+Check: API-06 control. The same standalone run with the base's engine files (0b243f0d3e) in the built server.
+Command: the six application-engine files of the diff transpiled from 0b243f0d3e into dist (restored afterwards);
+  then: PROBE49_BASE=1 node evidence/API-probe-message-channel.mjs standalone <scratch folder>
+Commit: engine files of 0b243f0d3e, the rest of the build from abfd399c50. Environment: Linux 7.0.0-48-generic, Node v22.23.2. Date: 2026-12-23 07:13.
+Look for: the 'OBSERVED standalone Ctrl-C' line (is onStop run?), and the FAIL lines: the base writes what the app answers into the log.
+FAIL lines are expected here.
+One FAIL, 'the output without a line break is in worker.stdout.log', is the control's own: the request that prints it
+was left out on the base (PROBE49_BASE). The other three are the base's faults.
+
+     standalone: http://127.0.0.1:42065 (devkit start, data folder data)
+     standalone: worker pid 1579708, node v22.23.2
+PASS API-05 standalone: the marked query answer arrives
+PASS API-05 standalone: the marked notification arrives on the page's socket
+PASS API-05 standalone: the marked WebSocket frame arrives from the backend
+PASS API-05 standalone: the marked input of the backend's call into AutoByteus arrives (the run sends it to the model)
+PASS API-06 standalone: the failing request answers its message | status 500
+FAIL API-05 standalone: a 3600096-byte multi-byte answer arrives identical | 168 ms
+PASS API-06 standalone: the printed line is in worker.stdout.log
+PASS API-06 standalone: the child process's printed line is in worker.stdout.log
+FAIL API-06 standalone: the output without a line break is in worker.stdout.log
+PASS API-06 standalone: the error's stack is in worker.stderr.log
+FAIL API-06 standalone: worker.stdout.log holds no JSON-RPC message
+     standalone: 84 files under logs folders:
+       applications/configuration-probe/logs/worker.stderr.log (1129 bytes)
+       applications/configuration-probe/logs/worker.stdout.log (3602907 bytes)
+       logs/app-data-migrations/20260517_team_run_metadata_member_tree-2026-12-23T06-13-07-676Z.log (203 bytes)
+       logs/app-data-migrations/20260521_run_history_index_v2-2026-12-23T06-13-07-750Z.log (196 bytes)
+       logs/app-data-migrations/20260521_team_run_history_index_v2-2026-12-23T06-13-07-747Z.log (195 bytes)
+       logs/app-data-migrations/20260617_raw_trace_rotation_layout-2026-12-23T06-13-07-721Z.log (195 bytes)
+       logs/app-data-migrations/20260623_remove_self_evolution_run_metadata-2026-12-23T06-13-07-743Z.log (213 bytes)
+       logs/app-data-migrations/20260701_team_communication_projection_addresses-2026-12-23T06-13-07-741Z.log (220 bytes)
+       logs/app-data-migrations/20260706_remove_global_skill_discovery_mode-2026-12-23T06-13-07-673Z.log (213 bytes)
+       logs/app-data-migrations/20260707_raw_trace_active_file_name-2026-12-23T06-13-07-726Z.log (197 bytes)
+       logs/app-data-migrations/20260727_custom_provider_v1_secret_migration-2026-12-23T06-13-07-670Z.log (301 bytes)
+       logs/app-data-migrations/20260730_token_usage_custom_provider_model_value_backfill-2026-12-23T06-13-07-701Z.log (338 bytes)
+       logs/app-data-migrations/20260730_token_usage_provider_name_snapshot_backfill-2026-12-23T06-13-07-707Z.log (330 bytes)
+       logs/app-data-migrations/20260731_migrate_native_working_context_snapshots_v5-2026-12-23T06-13-07-733Z.log (230 bytes)
+       logs/app-data-migrations/20260731_remove_external_runtime_working_context_snapshots-2026-12-23T06-13-07-718Z.log (232 bytes)
+       logs/app-data-migrations/20260803_custom_provider_readable_identity-2026-12-23T06-13-07-753Z.log (422 bytes)
+       logs/app-data-migrations/20260814_team_run_execution_tree_v1-2026-12-23T06-13-07-691Z.log (493 bytes)
+       logs/app-data-migrations/20260819_token_usage_run_records_v1-2026-12-23T06-13-07-710Z.log (348 bytes)
+       logs/app-data-migrations/20260823_repair_team_agent_memory_layout-2026-12-23T06-13-07-694Z.log (197 bytes)
+       logs/app-data-migrations/20260824_team_run_execution_tree_v2-2026-12-23T06-13-07-696Z.log (198 bytes)
+       logs/app-data-migrations/20260901_agent_org_flat_team_families_v1-2026-12-23T06-13-07-715Z.log (210 bytes)
+       logs/app-data-migrations/20260905_agent_org_history_first_message_summary_v1-2026-12-23T06-13-07-738Z.log (217 bytes)
+       logs/app-data-migrations/20260924_remove_external_messaging_data-2026-12-23T06-13-07-755Z.log (890 bytes)
+       logs/app-data-migrations/20260926_team_context_file_execution_locators_v1-2026-12-23T06-13-07-730Z.log (214 bytes)
+       logs/app-data-migrations/20261005_projects_per_folder_v1-2026-12-23T06-13-07-757Z.log (195 bytes)
+       logs/app-data-migrations/20261006_remove_built_in_project_task_manager-2026-12-23T06-13-07-764Z.log (397 bytes)
+       logs/app-data-migrations/20261015_collaborators_to_delegated_runs_v1-2026-12-23T06-13-07-766Z.log (200 bytes)
+       logs/app-data-migrations/20261017_project_task_keys_v1-2026-12-23T06-13-07-759Z.log (187 bytes)
+       logs/app-data-migrations/20261017_task_agent_own_run_v1-2026-12-23T06-13-07-768Z.log (185 bytes)
+       logs/app-data-migrations/20261018_append_only_message_logs_v1-2026-12-23T06-13-07-773Z.log (186 bytes)
+       logs/app-data-migrations/20261019_delegated_copy_own_file_complete_v1-2026-12-23T06-13-07-777Z.log (214 bytes)
+       logs/app-data-migrations/20261019_remove_work_trace_exports-2026-12-23T06-13-07-775Z.log (192 bytes)
+       logs/app-data-migrations/20261020_remove_skill_improvement_data-2026-12-23T06-13-07-780Z.log (193 bytes)
+       logs/app-data-migrations/20261024_memory_sync_source_id_names-2026-12-23T06-13-07-783Z.log (782 bytes)
+       logs/app-data-migrations/20261024_node_identity_file_name-2026-12-23T06-13-07-782Z.log (447 bytes)
+       logs/app-data-migrations/20261025_project_task_titles-2026-12-23T06-13-07-762Z.log (179 bytes)
+       logs/app-data-migrations/20261030_raw_trace_manifest_runtime_names-2026-12-23T06-13-07-786Z.log (199 bytes)
+       logs/app-data-migrations/20261111_delegated_runs_own_runs_v1-2026-12-23T06-13-07-789Z.log (200 bytes)
+       logs/app-data-migrations/20261114_preserved_items_after_append_only_logs_v1-2026-12-23T06-13-07-796Z.log (250 bytes)
+       logs/app-data-migrations/20261114_preserved_items_after_collaborators_to_delegated_runs_v1-2026-12-23T06-13-07-804Z.log (272 bytes)
+       logs/app-data-migrations/20261114_preserved_items_after_org_flat_team_families_v1-2026-12-23T06-13-07-802Z.log (260 bytes)
+       logs/app-data-migrations/20261114_preserved_items_after_own_file_complete_v1-2026-12-23T06-13-07-794Z.log (259 bytes)
+       logs/app-data-migrations/20261114_preserved_items_after_remove_skill_improvement_data-2026-12-23T06-13-07-809Z.log (262 bytes)
+       logs/app-data-migrations/20261114_preserved_items_after_task_agent_own_run_v1-2026-12-23T06-13-07-792Z.log (246 bytes)
+       logs/app-data-migrations/20261114_preserved_items_after_team_run_execution_tree_v1-2026-12-23T06-13-07-798Z.log (256 bytes)
+       logs/app-data-migrations/20261114_preserved_items_after_team_run_execution_tree_v2-2026-12-23T06-13-07-800Z.log (256 bytes)
+       logs/app-data-migrations/20261114_preserved_items_after_team_run_history_index_v2-2026-12-23T06-13-07-807Z.log (254 bytes)
+       logs/app-data-migrations/20261118_remove_retired_built_in_agents-2026-12-23T06-13-07-810Z.log (567 bytes)
+       logs/app-data-migrations/20261119_delegated_run_own_attachment_links-2026-12-23T06-13-07-812Z.log (218 bytes)
+       logs/app-data-migrations/20261119_delegated_run_own_attachment_links_after_task_agent_own_run-2026-12-23T06-13-07-813Z.log (293 bytes)
+       logs/app-data-migrations/20261122_agent_org_units_after_agent_org_history_first_message_summary_v1-2026-12-23T06-13-07-889Z.log (271 bytes)
+       logs/app-data-migrations/20261122_agent_org_units_after_append_only_message_logs_v1-2026-12-23T06-13-07-829Z.log (241 bytes)
+       logs/app-data-migrations/20261122_agent_org_units_after_collaborators_to_delegated_runs_v1-2026-12-23T06-13-07-896Z.log (255 bytes)
+       logs/app-data-migrations/20261122_agent_org_units_after_delegated_copy_own_file_complete_v1-2026-12-23T06-13-07-903Z.log (257 bytes)
+       logs/app-data-migrations/20261122_agent_org_units_after_delegated_run_own_attachment_links-2026-12-23T06-13-07-881Z.log (255 bytes)
+       logs/app-data-migrations/20261122_agent_org_units_after_delegated_run_own_attachment_links_after_task_agent_own_run-2026-12-23T06-13-07-885Z.log (305 bytes)
+       logs/app-data-migrations/20261122_agent_org_units_after_delegated_runs_own_runs_v1-2026-12-23T06-13-07-832Z.log (239 bytes)
+       logs/app-data-migrations/20261122_agent_org_units_after_org_flat_team_families_v1-2026-12-23T06-13-07-821Z.log (243 bytes)
+       logs/app-data-migrations/20261122_agent_org_units_after_preserved_items_after_append_only_logs_v1-2026-12-23T06-13-07-843Z.log (269 bytes)
+       logs/app-data-migrations/20261122_agent_org_units_after_preserved_items_after_collaborators_to_delegated_runs_v1-2026-12-23T06-13-07-859Z.log (299 bytes)
+       logs/app-data-migrations/20261122_agent_org_units_after_preserved_items_after_org_flat_team_families_v1-2026-12-23T06-13-07-856Z.log (281 bytes)
+       logs/app-data-migrations/20261122_agent_org_units_after_preserved_items_after_own_file_complete_v1-2026-12-23T06-13-07-839Z.log (271 bytes)
+       logs/app-data-migrations/20261122_agent_org_units_after_preserved_items_after_remove_skill_improvement_data-2026-12-23T06-13-07-866Z.log (289 bytes)
+       logs/app-data-migrations/20261122_agent_org_units_after_preserved_items_after_task_agent_own_run_v1-2026-12-23T06-13-07-836Z.log (273 bytes)
+       logs/app-data-migrations/20261122_agent_org_units_after_preserved_items_after_team_run_execution_tree_v1-2026-12-23T06-13-07-848Z.log (283 bytes)
+       logs/app-data-migrations/20261122_agent_org_units_after_preserved_items_after_team_run_execution_tree_v2-2026-12-23T06-13-07-852Z.log (283 bytes)
+       logs/app-data-migrations/20261122_agent_org_units_after_preserved_items_after_team_run_history_index_v2-2026-12-23T06-13-07-862Z.log (281 bytes)
+       logs/app-data-migrations/20261122_agent_org_units_after_raw_trace_active_file_name-2026-12-23T06-13-07-877Z.log (239 bytes)
+       logs/app-data-migrations/20261122_agent_org_units_after_raw_trace_rotation_layout-2026-12-23T06-13-07-870Z.log (237 bytes)
+       logs/app-data-migrations/20261122_agent_org_units_after_run_history_index_v2-2026-12-23T06-13-07-824Z.log (227 bytes)
+       logs/app-data-migrations/20261122_agent_org_units_after_task_agent_own_run_v1-2026-12-23T06-13-07-899Z.log (229 bytes)
+       logs/app-data-migrations/20261122_agent_org_units_after_team_communication_projection_addresses-2026-12-23T06-13-07-874Z.log (265 bytes)
+       logs/app-data-migrations/20261122_agent_org_units_after_team_context_file_execution_locators_v1-2026-12-23T06-13-07-892Z.log (265 bytes)
+       logs/app-data-migrations/20261122_agent_org_units_own_runs_v1-2026-12-23T06-13-07-817Z.log (196 bytes)
+       logs/app-data-migrations/20261130_message_sender_marks-2026-12-23T06-13-07-906Z.log (200 bytes)
+       logs/app-data-migrations/20261201_peers_to_node_keys-2026-12-23T06-13-07-908Z.log (572 bytes)
+       logs/app-data-migrations/20261204_application_short_folders-2026-12-23T06-13-07-910Z.log (190 bytes)
+       logs/app-data-migrations/20261206_extension_private_network_tailscale_id-2026-12-23T06-13-07-912Z.log (413 bytes)
+       logs/app-data-migrations/20261206_peer_private_network_provider-2026-12-23T06-13-07-914Z.log (397 bytes)
+       logs/app-data-migrations/20261207_sandboxes_to_computers-2026-12-23T06-13-07-916Z.log (1087 bytes)
+       logs/app-data-migrations/20261211_remove_docker_desktop_computers-2026-12-23T06-13-07-918Z.log (401 bytes)
+       logs/app-data-migrations/20261216_remove_old_model_routing_logs-2026-12-23T06-13-07-920Z.log (198 bytes)
+       logs/app-data-migrations/20261220_label_saved_keys-2026-12-23T06-13-07-929Z.log (303 bytes)
+       logs/server.log (14056 bytes)
+FAIL API-05 standalone: no file under any logs folder holds a mark of an answer, notification, frame or call | answer in applications/configuration-probe/logs/worker.stdout.log; notice in applications/configuration-probe/logs/worker.stdout.log; call in applications/configuration-probe/logs/worker.stdout.log; frame in applications/configuration-probe/logs/worker.stdout.log; large in applications/configuration-probe/logs/worker.stdout.log
+PASS API-05 standalone: the server.log file is among the searched files
+PASS API-05 standalone: control, the same search finds the printed line
+PASS API-05 standalone: the terminal holds no mark of an answer, notification, frame or call
+PASS API-06 standalone: the error's stack is also in the terminal
+     ----- standalone (worker.stdout.log), whole file -----
+     | {"jsonrpc":"2.0","id":"host:1","method":"invokeContextCapability","params":{"capability":"configuration","operation":"read","input":null}}
+     | configuration-probe started; secret states: {"apiKey":"NOT_SET"}
+     | {"jsonrpc":"2.0","id":1,"result":{"exposures":{"supportedExposures":{"queries":true,"commands":false,"routes":false,"graphql":false,"notifications":true,"eventHandlers":false,"webSockets":true},"queri
+     | {"jsonrpc":"2.0","id":2,"result":{"pid":1579708,"node":"v22.23.2","electron":null}}
+     | {"jsonrpc":"2.0","id":3,"result":{"opened":true}}
+     | {"jsonrpc":"2.0","id":"host:2","method":"invokeContextCapability","params":{"capability":"agentResources","operation":"requireRunnable","input":{"slotKey":"probeAgent"}}}
+     | {"jsonrpc":"2.0","id":"host:3","method":"invokeContextCapability","params":{"capability":"agentExecution","operation":"startAgent","input":{"launchRequestId":"probe49-standalone-ac93eb75","executionRe
+     | {"jsonrpc":"2.0","id":5,"result":{"status":"missing_handler"}}
+     | {"jsonrpc":"2.0","id":4,"result":{"bindingId":"46093e60-0894-4f30-b475-407d73493eb2","agentRunId":"probe_solo_5a53dca063f8481a91c337b92255905b"}}
+     | {"jsonrpc":"2.0","method":"application.notification","params":{"topic":"probe49.notice","payload":{"text":"mk49-notice-ac93eb75"},"publishedAt":"2026-12-23T06:13:10.276Z"}}
+     | {"jsonrpc":"2.0","id":"host:4","method":"invokeContextCapability","params":{"capability":"agentExecution","operation":"sendInput","input":{"address":{"bindingId":"46093e60-0894-4f30-b475-407d73493eb2"
+     | {"jsonrpc":"2.0","id":6,"result":{"text":"mk49-answer-ac93eb75"}}
+     | {"jsonrpc":"2.0","id":"host:5","method":"invokeApplicationWebSocketAction","params":{"action":"send","sessionId":"2395c146-3f72-4a30-bb1c-f8618362a9e9","frame":{"kind":"text","text":"echo:mk49-frame-a
+     | {"jsonrpc":"2.0","id":7,"result":{"delivered":true}}
+     | mk49-printed-ac93eb75
+     | mk49-child-ac93eb75
+     | {"jsonrpc":"2.0","id":8,"result":{"printed":true}}
+     | {"jsonrpc":"2.0","id":9,"error":{"message":"mk49-error-ac93eb75"}}
+     | {"jsonrpc":"2.0","id":10,"result":{"text":"é€𝄞水é€𝄞水é€𝄞水é€𝄞水é€𝄞水é€𝄞水é€𝄞水é€𝄞水é€𝄞水é€𝄞水é€𝄞水é€𝄞水é€𝄞水é€𝄞水é€𝄞水é€𝄞水é€𝄞水é€𝄞水é€𝄞水é€𝄞水é€𝄞水é€𝄞水é€𝄞水é€𝄞水é€𝄞水é€𝄞水é€𝄞水é€𝄞水é€𝄞水é€𝄞水é€𝄞水é€
+     | 
+     ----- end -----
+     ----- standalone (worker.stderr.log), whole file -----
+     | Application backend request invokeApplicationQuery failed:
+     | Error: mk49-error-ac93eb75
+     |     at failMarked (file:///tmp/aabl49-api-e2e-3Nm0oLfB/tmp/aabl49-standalone-eysnkQ/package/applications/configuration-probe/backend/dist/entry.mjs:38:48)
+     |     at ApplicationBackendHost.invokeQuery (file:///home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-49-app-log-without-answers/autobyteus-server-ts/dist/application-engine/worker/
+     |     at Interface.<anonymous> (file:///home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-49-app-log-without-answers/autobyteus-server-ts/dist/application-engine/worker/application-w
+     |     at Interface.emit (node:events:519:28)
+     |     at [_onLine] [as _onLine] (node:internal/readline/interface:419:12)
+     |     at [_normalWrite] [as _normalWrite] (node:internal/readline/interface:613:22)
+     |     at Socket.ondata (node:internal/readline/interface:250:23)
+     |     at Socket.emit (node:events:519:28)
+     |     at addChunk (node:internal/streams/readable:561:12)
+     |     at readableAddChunkPushByteMode (node:internal/streams/readable:512:3)
+     | 
+     ----- end -----
+PASS API-06 standalone: Ctrl-C ends start | {"code":0,"signal":null}
+PASS API-06 standalone: no worker is left after Ctrl-C
+     OBSERVED standalone Ctrl-C: stop-steps.log=""; onStop lines added to stdout log 0, to stderr log 0
+SUMMARY standalone: 14 passed, 4 failed
+exit=1

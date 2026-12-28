@@ -1,0 +1,12 @@
+import fs from "node:fs";
+const time = (label, fn, n = 20) => {
+  const all = [];
+  for (let i = 0; i < n; i += 1) { const t = process.hrtime.bigint(); try { fn(); } catch { /* absent */ } all.push(Number(process.hrtime.bigint() - t) / 1e6); }
+  all.sort((a, b) => a - b);
+  console.log(`${label.padEnd(44)} median ${all[n >> 1].toFixed(3)} ms   max ${all[n - 1].toFixed(3)} ms   total ${all.reduce((a, b) => a + b, 0).toFixed(1)} ms / ${n}`);
+};
+time("stat /home/autobyteus/server-packages", () => fs.statSync("/home/autobyteus/server-packages", { bigint: true }));
+time("stat /tmp", () => fs.statSync("/tmp", { bigint: true }));
+time("stat /nonexistent-782/x", () => fs.statSync("/nonexistent-782/x", { bigint: true }));
+time("statfs /tmp", () => fs.statfsSync("/tmp"));
+time("realpath.native /tmp", () => fs.realpathSync.native("/tmp"));

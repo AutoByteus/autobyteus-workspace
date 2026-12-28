@@ -1,0 +1,17 @@
+API-22 - UC-003, UC-008; AC-006: a domain name follows the server to a new address, a joined computer follows the name
+Result: PASS. Server and node B in Linux containers in my VM; VM name server and a DynDNS2 update stand-in (own CA).
+VM times are CET (UTC+1). Made-up update user and password.
+
+  21:16:27  server's VPN page > Change > "vpn.lab.test", "This computer keeps the domain name up to date",
+            provider "Other", update address https://update.lab.test/nic/update > Save
+            page: "vpn.lab.test, UDP port 51830"; devices not reached named         (API-22-name-saved.png)
+            (my first stand-in "public" address was private; the program rightly ignores such a lookup, so nothing
+            was sent. From 21:18 the lab uses documentation-range addresses on the VM's loopback.)
+  21:18:57  public address 203.0.113.10: "update accepted: vpn.lab.test -> 203.0.113.10 (agent AutoByteus VPN/0.1.0)"
+  21:19:34  node B's UDP packets go to 203.0.113.10:51830 (it uses the name's address)
+  21:20:19  MOVE: public address -> 203.0.113.20
+  21:20:57  "update accepted: vpn.lab.test -> 203.0.113.20"                          38 s after the move
+  21:27:07  the old flow is cut (in the lab, connection tracking had kept forwarding it; a provider change would not)
+  21:27:15  node B's first packet to 203.0.113.20:51830, answered at once            8 s after losing the old address
+            server: node B "connected"; node B: "answers": true
+Name updated in 38 s, joined computer back 8 s after the old address stopped: inside AC-006's 5 minutes.

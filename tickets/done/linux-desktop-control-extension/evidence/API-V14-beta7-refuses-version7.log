@@ -1,0 +1,22 @@
+Check: API-V14
+Command: in /home/ryan-ai/hdd_drive/autobyteus_org/scratch-60-api-e2e/journey: node r5-beta7-up.mjs; then inside the container node in/beta7-look.cjs (Settings, Extensions) and node in/beta7-card.cjs (copies in evidence/API-V-round5-scripts/)
+Commit: released tag v1.5.21-beta.7, the published asset AutoByteus_personal_linux-x64-1.5.21-beta.7.AppImage; package from extensions 426a2e4
+Environment: the same Docker GNOME test desktop; the AppImage unpacked inside the container and run with --no-sandbox, a home of its own, its own server on 29695; catalog = today's published catalog entries unchanged plus desktop-control 1.0.0 (contract 7), signed with a throwaway key
+Date: 2026-12-25 05:52
+Reading it: pass. beta.7 shows the version-7 package "Not available / Needs a newer AutoByteus", no button, and its server refuses the install; the six published extensions keep their Install button; nothing is written.
+
+##### asset checksum (release.json and latest-linux.yml agree)
+83da6698e2b0c588392f287e082f839b374f25b3adb31d836d077319ed2027ae  AutoByteus_personal_linux-x64-1.5.21-beta.7.AppImage
+
+##### cards (console lines copied by hand)
+voice-input | install buttons: 1 | Voice Input 2.0.2 Not installed
+computer-engine | install buttons: 1 | Computer Engine 1.0.0 Not installed
+shared-file-system | install buttons: 1 | Shared File System 1.0.0 Not installed
+desktop-control | install buttons: 0 | Desktop Control 1.0.0 Not available
+private-network-tailscale | install buttons: 1 | Tailscale 1.1.0 Not installed
+private-network-own-vpn | install buttons: 1 | Your VPN 1.0.0 Not installed
+private-network-autobyteus | install buttons: 1 | AutoByteus VPN 1.0.0 Not installed
+CARD: Desktop Control 1.0.0 Not available Let an agent look at this computer's screen, click and type for you, once you have allowed it in your desktop's own window. For GNOME on Wayland, such as the standard Ubuntu desktop. Nothing to download. Needs a newer AutoByteus. Update AutoByteus to install Desktop Control 1.0.0.
+buttons in the card: []
+install: 200 {"data":{"installExtension":null},"errors":[{"message":"Desktop Control 1.0.0 needs a newer AutoByteus.", ... "code":"EXTENSION_NOT_AVAILABLE"}]}
+after quitting: no extensions folder on the beta.7 node, no app file

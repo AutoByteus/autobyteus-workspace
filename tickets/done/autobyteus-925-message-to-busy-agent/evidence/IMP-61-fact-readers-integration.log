@@ -1,0 +1,9 @@
+# IMP-61: two more integration files that read the forwarded state (AutoByteus and Codex, neither sets the new flag)
+# Command: env -i PATH HOME=<temp> TMPDIR pnpm exec vitest run <the two files below> --maxWorkers=2 (autobyteus-server-ts), under caffeinate -i
+# Commit: c03c382bc2 with this round's ticket documents uncommitted; macOS arm64, Node v22.23.1; 2026-12-25; Check ID: IMP-61
+# Full log: /tmp/ab925-imp61-integration.log
+ ✓ tests/integration/agent-execution/autobyteus-runtime/autobyteus-active-turn-append.integration.test.ts (4 tests) 7417ms
+ ✓ tests/integration/agent-execution/codex-runtime/codex-segment-turn-rejection-logging.integration.test.ts (4 tests) 1020ms
+ Test Files  2 passed (2)
+      Tests  8 passed (8)
+   Duration  14.06s (transform 3.15s, setup 187ms, import 4.94s, tests 8.44s, environment 0ms)

@@ -1,0 +1,19 @@
+Case: API-03 check of the check — the same data folder case against a copy of the package whose isClosedToPhone returns false
+Date: 2026-12-23. Expected: the case fails. Result: it fails at the first closed file (leaked: true).
+
+       × NAS-96 the data folder is closed outside its content folders: at, in and above it, by a link, `..` or another name 564ms
+      Tests  1 failed | 5 skipped (6)
+AssertionError: expected { …(4) } to deeply equal { …(4) }
+
+- Expected
++ Received
+
+  {
+-   "code": "NODE_FILE_CLOSED_TO_PHONE",
+-   "leaked": false,
++   "code": undefined,
++   "leaked": true,
+    "route": "/rest/node-files/content?path=%2Fhome%2Fautobyteus%2Fdata%2Fclosed-root-782.txt",
+-   "status": 403,
++   "status": 200,
+  }

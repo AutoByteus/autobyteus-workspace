@@ -1,0 +1,119 @@
+Case PHONE-02: the same journey in WebKit with the iPhone 13 profile (390x616 at 3); base as control
+Command: PAIR=1 node p9.mjs (beside: PHONE-02-R2-webkit.mjs.txt)
+Commit: fix = product source of fe159a9ddb (head fefad63c3e changes tickets only); SR-001 = SDK src of 6cbd4cec65; base = SDK src of 3060fe3960
+Environment: AutoByteus 1.5.21-beta.2 isolated instance, phone web app paired through Phone Setup (typed company address); Playwright 1.66.1 WebKit 27.2 headless; its scrollbars take no width: overflow is scroll over client
+Date: 2026-12-24 11:07
+
+p9-fixed: 44 states, 42 below the limit, 0 of them with overflow
+p9-before: 44 states, 42 below the limit, 21 of them with overflow
+
+webkit 27.2 980x1668@1.1938774585723877 iPhone UA
+paired: Connected
+Box fixed 390x616@3
+border-box  opened, half sheet, empty          h=45.19 client=43 scroll=43 bar=0 rows=1 sheet=half
+border-box  tapped: tall sheet, empty          h=45.19 client=43 scroll=43 bar=0 rows=1 sheet=tall
+border-box  1 typed lines                      h=45.19 client=43 scroll=43 bar=0 rows=1 sheet=tall
+border-box  2 typed lines                      h=68.38 client=66 scroll=66 bar=0 rows=2 sheet=tall
+border-box  3 typed lines                      h=91.56 client=90 scroll=90 bar=0 rows=3 sheet=tall
+border-box  5 typed lines                      h=137.94 client=136 scroll=136 bar=0 rows=5 sheet=tall
+border-box  sentence typed word by word        h=114.75 client=113 scroll=113 bar=0 rows=4 sheet=tall
+    heights on the way 45.19 68.38 91.56 114.75; words with a scrollbar while fitting: 0
+border-box  Chinese and emoji, 1 line          h=45.19 client=43 scroll=43 bar=0 rows=1 sheet=tall
+border-box  then Shift+Enter                   h=68.38 client=66 scroll=66 bar=0 rows=2 sheet=tall
+border-box  and a Chinese sentence             h=91.56 client=90 scroll=90 bar=0 rows=3 sheet=tall
+border-box  after deleting                     h=45.19 client=43 scroll=43 bar=0 rows=1 sheet=tall
+border-box  pasted 12 lines                    h=168 client=166 scroll=298 bar=0 rows=12 sheet=tall
+    12 lines: value lines=12, last line reachable=true
+    long draft: scrolled 66 of 132, after tap 66 (caret 48/86), after typing 66
+border-box  after sending 3 lines              h=45.19 client=43 scroll=43 bar=0 rows=1 sheet=half
+    Sent: "line 1 of a note\nline 2 of a note\nline 3 of a note"
+border-box  handle: other sheet size, draft    h=91.56 client=90 scroll=90 bar=0 rows=3 sheet=half
+border-box  handle: and back, draft            h=91.56 client=90 scroll=90 bar=0 rows=3 sheet=tall
+border-box  closed and reopened, draft         h=91.56 client=90 scroll=90 bar=0 rows=3 sheet=half
+border-box  left the application and back      h=91.56 client=90 scroll=90 bar=0 rows=3 sheet=half
+border-box  a message that will be refused     h=91.56 client=90 scroll=90 bar=0 rows=3 sheet=tall
+border-box  sent, waiting                      h=45.19 client=43 scroll=43 bar=0 rows=1 sheet=half
+border-box  refused while waiting: restored    h=91.56 client=90 scroll=90 bar=0 rows=3 sheet=half
+border-box  refused while away: back again     h=91.56 client=90 scroll=90 bar=0 rows=3 sheet=half
+border-box  after the next key                 h=91.56 client=90 scroll=90 bar=0 rows=3 sheet=tall
+Box fixed 390x616@3
+content-box opened, half sheet, empty          h=45.19 client=43 scroll=43 bar=0 rows=1 sheet=half
+content-box tapped: tall sheet, empty          h=45.19 client=43 scroll=43 bar=0 rows=1 sheet=tall
+content-box 1 typed lines                      h=45.19 client=43 scroll=43 bar=0 rows=1 sheet=tall
+content-box 2 typed lines                      h=68.38 client=66 scroll=66 bar=0 rows=2 sheet=tall
+content-box 3 typed lines                      h=91.56 client=90 scroll=90 bar=0 rows=3 sheet=tall
+content-box 5 typed lines                      h=137.94 client=136 scroll=136 bar=0 rows=5 sheet=tall
+content-box sentence typed word by word        h=114.75 client=113 scroll=113 bar=0 rows=4 sheet=tall
+    heights on the way 45.19 68.38 91.56 114.75; words with a scrollbar while fitting: 0
+content-box Chinese and emoji, 1 line          h=45.19 client=43 scroll=43 bar=0 rows=1 sheet=tall
+content-box then Shift+Enter                   h=68.38 client=66 scroll=66 bar=0 rows=2 sheet=tall
+content-box and a Chinese sentence             h=91.56 client=90 scroll=90 bar=0 rows=3 sheet=tall
+content-box after deleting                     h=45.19 client=43 scroll=43 bar=0 rows=1 sheet=tall
+content-box pasted 12 lines                    h=168 client=166 scroll=298 bar=0 rows=12 sheet=tall
+    12 lines: value lines=12, last line reachable=true
+    long draft: scrolled 66 of 132, after tap 66 (caret 48/86), after typing 66
+content-box after sending 3 lines              h=45.19 client=43 scroll=43 bar=0 rows=1 sheet=half
+    Sent: "line 1 of a note\nline 2 of a note\nline 3 of a note"
+content-box handle: other sheet size, draft    h=91.56 client=90 scroll=90 bar=0 rows=3 sheet=half
+content-box handle: and back, draft            h=91.56 client=90 scroll=90 bar=0 rows=3 sheet=tall
+content-box closed and reopened, draft         h=91.56 client=90 scroll=90 bar=0 rows=3 sheet=half
+content-box left the application and back      h=91.56 client=90 scroll=90 bar=0 rows=3 sheet=half
+content-box a message that will be refused     h=91.56 client=90 scroll=90 bar=0 rows=3 sheet=tall
+content-box sent, waiting                      h=45.19 client=43 scroll=43 bar=0 rows=1 sheet=half
+content-box refused while waiting: restored    h=91.56 client=90 scroll=90 bar=0 rows=3 sheet=half
+content-box refused while away: back again     h=91.56 client=90 scroll=90 bar=0 rows=3 sheet=half
+content-box after the next key                 h=91.56 client=90 scroll=90 bar=0 rows=3 sheet=tall
+Box before 390x616@3
+border-box  opened, half sheet, empty          h=45 client=43 scroll=45 bar=0 rows=1 sheet=half
+border-box  tapped: tall sheet, empty          h=45 client=43 scroll=45 bar=0 rows=1 sheet=tall
+border-box  1 typed lines                      h=45 client=43 scroll=45 bar=0 rows=1 sheet=tall
+border-box  2 typed lines                      h=68 client=66 scroll=68 bar=0 rows=1 sheet=tall
+border-box  3 typed lines                      h=92 client=90 scroll=92 bar=0 rows=1 sheet=tall
+border-box  5 typed lines                      h=138 client=136 scroll=138 bar=0 rows=1 sheet=tall
+border-box  sentence typed word by word        h=115 client=113 scroll=115 bar=0 rows=1 sheet=tall
+    heights on the way 45 68 92 115; words with a scrollbar while fitting: 23
+border-box  Chinese and emoji, 1 line          h=45 client=43 scroll=45 bar=0 rows=1 sheet=tall
+border-box  then Shift+Enter                   h=68 client=66 scroll=68 bar=0 rows=1 sheet=tall
+border-box  and a Chinese sentence             h=92 client=90 scroll=92 bar=0 rows=1 sheet=tall
+border-box  after deleting                     h=45 client=43 scroll=45 bar=0 rows=1 sheet=tall
+border-box  pasted 12 lines                    h=168 client=166 scroll=300 bar=0 rows=1 sheet=tall
+    12 lines: value lines=12, last line reachable=true
+    long draft: scrolled 67 of 134, after tap 67 (caret 48/86), after typing 67
+border-box  after sending 3 lines              h=45 client=43 scroll=45 bar=0 rows=1 sheet=half
+    Sent: "line 1 of a note\nline 2 of a note\nline 3 of a note"
+border-box  handle: other sheet size, draft    h=92 client=90 scroll=92 bar=0 rows=1 sheet=half
+border-box  handle: and back, draft            h=92 client=90 scroll=92 bar=0 rows=1 sheet=tall
+border-box  closed and reopened, draft         h=92 client=90 scroll=92 bar=0 rows=1 sheet=half
+border-box  left the application and back      h=92 client=90 scroll=92 bar=0 rows=1 sheet=half
+border-box  a message that will be refused     h=92 client=90 scroll=92 bar=0 rows=1 sheet=tall
+border-box  sent, waiting                      h=45 client=43 scroll=45 bar=0 rows=1 sheet=half
+border-box  refused while waiting: restored    h=92 client=90 scroll=92 bar=0 rows=1 sheet=half
+border-box  refused while away: back again     h=92 client=90 scroll=92 bar=0 rows=1 sheet=half
+border-box  after the next key                 h=92 client=90 scroll=92 bar=0 rows=1 sheet=tall
+Box before 390x616@3
+content-box opened, half sheet, empty          h=90 client=88 scroll=88 bar=0 rows=1 sheet=half
+content-box tapped: tall sheet, empty          h=90 client=88 scroll=88 bar=0 rows=1 sheet=tall
+content-box 1 typed lines                      h=90 client=88 scroll=88 bar=0 rows=1 sheet=tall
+content-box 2 typed lines                      h=92 client=90 scroll=90 bar=0 rows=1 sheet=tall
+content-box 3 typed lines                      h=116 client=114 scroll=114 bar=0 rows=1 sheet=tall
+content-box 5 typed lines                      h=162 client=160 scroll=160 bar=0 rows=1 sheet=tall
+content-box sentence typed word by word        h=139 client=137 scroll=137 bar=0 rows=1 sheet=tall
+    heights on the way 90 92 116 139; words with a scrollbar while fitting: 0
+content-box Chinese and emoji, 1 line          h=90 client=88 scroll=88 bar=0 rows=1 sheet=tall
+content-box then Shift+Enter                   h=92 client=90 scroll=90 bar=0 rows=1 sheet=tall
+content-box and a Chinese sentence             h=116 client=114 scroll=114 bar=0 rows=1 sheet=tall
+content-box after deleting                     h=90 client=88 scroll=88 bar=0 rows=1 sheet=tall
+content-box pasted 12 lines                    h=192 client=190 scroll=300 bar=0 rows=1 sheet=tall
+    12 lines: value lines=12, last line reachable=true
+    long draft: scrolled 55 of 110, after tap 55 (caret 48/86), after typing 55
+content-box after sending 3 lines              h=90 client=88 scroll=88 bar=0 rows=1 sheet=half
+    Sent: "line 1 of a note\nline 2 of a note\nline 3 of a note"
+content-box handle: other sheet size, draft    h=116 client=114 scroll=114 bar=0 rows=1 sheet=half
+content-box handle: and back, draft            h=116 client=114 scroll=114 bar=0 rows=1 sheet=tall
+content-box closed and reopened, draft         h=116 client=114 scroll=114 bar=0 rows=1 sheet=half
+content-box left the application and back      h=116 client=114 scroll=114 bar=0 rows=1 sheet=half
+content-box a message that will be refused     h=116 client=114 scroll=114 bar=0 rows=1 sheet=tall
+content-box sent, waiting                      h=90 client=88 scroll=88 bar=0 rows=1 sheet=half
+content-box refused while waiting: restored    h=116 client=114 scroll=114 bar=0 rows=1 sheet=half
+content-box refused while away: back again     h=116 client=114 scroll=114 bar=0 rows=1 sheet=half
+content-box after the next key                 h=116 client=114 scroll=114 bar=0 rows=1 sheet=tall

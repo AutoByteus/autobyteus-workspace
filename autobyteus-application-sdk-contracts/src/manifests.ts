@@ -29,4 +29,6 @@ export type ApplicationManifest = {
   executionResourceSlots?: ApplicationExecutionResourceSlotDeclaration[] | null;
   agentTools?: readonly ApplicationAgentToolDeclaration[] | null;
   configurationFields?: readonly ApplicationConfigurationFieldDeclaration[] | null;
+  /** Extensions of the node the application needs for part of what it does (see `application-required-extensions.ts`). */
+  requiredExtensions?: readonly string[] | null;
 };

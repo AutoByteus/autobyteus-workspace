@@ -1,0 +1,8 @@
+['preboot-1', 'core.log'] tests 131 failed [] slowest [('ATSDecisionPerAddress', 5.062), ('TenMinutesReachThePageInta', 4.93), ('TheLeastRecentlyUsedEntryI', 3.333), ('OverASlowLinkAReadBeyondTh', 2.981)]
+['preboot-1', 'fake.log'] tests 0 failed [] slowest []
+['preboot-1', 'ui1.log'] tests 10 failed [('failed', 'testOffersTheComputerConnectsOnTapAndOffersItAboveSavedNodes', 97.612)] slowest [('OffersTheComputerConnectsO', 97.612), ('TheDemoOpensATeamAMemberAn', 56.904), ('FakeNodeOpensAndRestoresWi', 49.265), ('TryDemoThenLeaveDemoThenCo', 45.14)]
+   terminate n 12 med 1.6 p90 3.7 max [3.1, 3.7, 4.5] []
+['preboot-1', 'ui2.log'] tests 10 failed [] slowest [('UnreachableNodeShowsNative', 59.177), ('TryDemoThenLeaveDemoThenCo', 41.972), ('FakeNodeOpensAndRestoresWi', 37.915), ('TheDemoOpensATeamAMemberAn', 34.454)]
+   terminate n 12 med 1.3 p90 7.9 max [1.4, 7.9, 11.5] [('testAKeptShareIsUsedOnce', 11.5)]
+['preboot-1', 'ui3.log'] tests 10 failed [] slowest [('FakeNodeOpensAndRestoresWi', 57.361), ('TryDemoThenLeaveDemoThenCo', 51.347), ('TheDemoOpensATeamAMemberAn', 46.16), ('UnreachableNodeShowsNative', 40.389)]
+   terminate n 12 med 1.5 p90 2.2 max [1.7, 2.2, 13.5] [('testUnreachableNodeShowsNativeDiagnosticWhenSmokeEnvironmentIsPresent', 13.5)]

@@ -49,7 +49,20 @@ members, the projector maps `TURN_FAILED` to `{ type: "ERROR", message: string }
 not the runtime's raw `ERROR`. The subscription filters repeated failures and
 a trailing completion or interruption for the failed turn, separately for
 each producer. Do not wait for a completion after `ERROR`. A failure outside
-a turn is a run lifecycle event (`RUN_FAILED`).
+a turn is a run lifecycle event (`RUN_FAILED`). When the runtime or model of a
+conversation changes (autobyteus-98), its open connections get a
+`TURN_COMPLETED` that belongs to no turn, unless a turn is open on the stream or
+an input of the connection is unanswered: the page reads the conversation again,
+which shows the new model, or that the conversation has ended because the new runtime of its agent did not start. A
+client must not count it as an answer. An input the node cannot deliver is answered `INPUT_REJECTED`, whose `message`
+says why, at most 500 characters: for example the runtime of a team member that does not start.
+
+`RUN_FAILED` and the binding status `FAILED` are not the run's end. The lifecycle
+report goes on: once the run works again, the binding is `ATTACHED` again with no
+last error, without an event of its own. An error the runtime mends within a turn
+is no run failure. A compaction that waits for the person is one, although its
+turn has not ended. See
+[Run failure and recovery](./application_orchestration.md#run-failure-and-recovery).
 
 The message preserves the failure reason after secret redaction. Missing API-key
 configuration may use the local setup message. The projector uses the failure
@@ -72,7 +85,8 @@ An application backend may subscribe to the same provider-neutral event contract
 `applicationClient.agentCommunication.readConversation(address, { before })` reads the stored history of one of the
 app's bindings (any status; a team's by member) as chat entries, whole turns, oldest first: `USER_MESSAGE` (agent-to-agent
 deliveries are left out), `AGENT_TEXT`, `TOOL_CALL` (`RUNNING` only in the current turn of a working run) and
-`TURN_FAILURE`, with an opaque `earlier` cursor and the binding's `working` and `ended` facts. `reopen(address)` and
+`TURN_FAILURE`, with an opaque `earlier` cursor and the binding's `working` and `ended` facts (`ended` for a binding
+that is neither ATTACHED nor FAILED: a FAILED one still takes a message). `reopen(address)` and
 `interrupt(address)` are the page's continuation and Stop. Routes: `GET /rest/application-pages/:app/:token/agent-conversations/:bindingId?member=&before=`,
 `POST …/reopen`, `POST …/interrupt` (the standalone host: `/_autobyteus/agent-conversations/…`); a phone's page may use
 them as it uses the page's agent WebSocket. A refusal is `409 { code, message }`. `ApplicationAgentConversationService`

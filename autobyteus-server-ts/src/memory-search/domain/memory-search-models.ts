@@ -3,7 +3,8 @@ import type { RuntimeKind } from "../../runtime-management/runtime-kind-enum.js"
 
 /**
  * One run folder known to the memory index, with its names and runtime as recorded at the time (R-012).
- * `runKey` is the folder's path relative to the memory folder, for example `agent_teams/team_x/member_y`.
+ * `runKey` is the folder's path in its memory home, for example `agent_teams/team_x/member_y`, behind
+ * `applications/<folder>/` for a run in an application's home.
  */
 export type MemoryRun = Readonly<{
   runKey: string;
@@ -18,6 +19,12 @@ export type MemoryRun = Readonly<{
   runtimeKind: RuntimeKind | null;
   subject: MemoryRunSubject;
 }>;
+
+/** Whose runs a search looks in: every home's, the node's without the applications', or one application's. */
+export type SearchScope =
+  | Readonly<{ kind: "all" }>
+  | Readonly<{ kind: "platform" }>
+  | Readonly<{ kind: "application"; runKeyPrefix: string }>;
 
 /** Whole journal entries of one file, at most 2,000 characters (a longer entry split by lines). */
 export type JournalChunk = Readonly<{

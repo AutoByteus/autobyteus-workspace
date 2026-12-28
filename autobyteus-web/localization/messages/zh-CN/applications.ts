@@ -74,6 +74,15 @@ const applicationMessages = {
   // application-full-mode-exit-732 (design): full mode, running marks, Stop.
   'applications.components.applications.ApplicationLaunchSetupPanel.agentLabel': '智能体',
   'applications.components.applications.ApplicationLaunchSetupPanel.teamLabel': '团队',
+  // autobyteus-86, autobyteus-98: above Configure's agents and teams, which conversations their settings reach.
+  'applications.components.applications.ApplicationLaunchSetupPanel.newConversationsNote': '新对话使用此处设置的运行时、模型和文件夹。保存其他运行时或模型后，已有的对话会切换过去并继续；正在工作的智能体会先停止，然后用新的设置继续工作。在聊天中选择的模型也会保存到这里。已有的对话保留各自的文件夹。',
+  // autobyteus-98: after "Saved." or "Defaults restored.", what happened to the conversations already there.
+  'applications.components.applications.ApplicationLaunchSetupPanel.conversationsSwitchedOne': '1 个对话已切换。',
+  'applications.components.applications.ApplicationLaunchSetupPanel.conversationsSwitchedMany': '{{count}} 个对话已切换。',
+  'applications.components.applications.ApplicationLaunchSetupPanel.conversationsNotStartedOne': '1 个对话已切换，但新的运行时无法启动：{{reason}}。它会在收到下一条消息时重试。',
+  'applications.components.applications.ApplicationLaunchSetupPanel.conversationsNotStartedMany': '{{count}} 个对话已切换，但新的运行时无法启动：{{reason}}。它们会在收到下一条消息时重试。',
+  'applications.components.applications.ApplicationLaunchSetupPanel.conversationsNotSwitchedOne': '1 个对话无法切换：{{reason}}。可在对话中重新选择模型再试。',
+  'applications.components.applications.ApplicationLaunchSetupPanel.conversationsNotSwitchedMany': '{{count}} 个对话无法切换：{{reason}}。可在对话中重新选择模型再试。',
   'applications.fullMode.running': '运行中',
   'applications.microphoneNotice.on': '麦克风正在使用：{{name}}',
   'applications.microphoneNotice.cancel': '取消',
@@ -177,6 +186,25 @@ const applicationMessages = {
   'applications.components.applications.ApplicationSetup.checkAgain': '重新检查',
   'applications.components.applications.ApplicationSetup.checking': '正在检查…',
   'applications.components.applications.ApplicationSetup.checkFailed': '无法重新检查，请稍后再试。',
+  'applications.components.applications.ApplicationRequiredExtensions.title': '{{app}} 需要 {{extensions}}',
+  'applications.components.applications.ApplicationRequiredExtensions.effect': '{{app}} 的其他功能仍可使用。',
+  'applications.components.applications.ApplicationRequiredExtensions.notInstalled': '这台电脑上尚未安装 {{extension}}。',
+  'applications.components.applications.ApplicationRequiredExtensions.notInstalledNode': '{{node}} 上尚未安装 {{extension}}。',
+  'applications.components.applications.ApplicationRequiredExtensions.off': '{{extension}} 已关闭。',
+  'applications.components.applications.ApplicationRequiredExtensions.offNode': '{{extension}} 在 {{node}} 上已关闭。',
+  'applications.components.applications.ApplicationRequiredExtensions.notReady': '{{extension}} 尚未就绪。',
+  'applications.components.applications.ApplicationRequiredExtensions.notReadyNode': '{{extension}} 在 {{node}} 上尚未就绪。',
+  'applications.components.applications.ApplicationRequiredExtensions.needsNewerAutoByteus': '{{extension}} 需要更新版本的 AutoByteus。',
+  'applications.components.applications.ApplicationRequiredExtensions.needsNewerAutoByteusNode': '在 {{node}} 上，{{extension}} 需要更新版本的 AutoByteus。',
+  'applications.components.applications.ApplicationRequiredExtensions.notAvailable': '{{extension}} 在这台电脑上不可用。',
+  'applications.components.applications.ApplicationRequiredExtensions.notAvailableNode': '{{extension}} 在 {{node}} 上不可用。',
+  'applications.components.applications.ApplicationRequiredExtensions.installLink': '在 设置 → 扩展 中安装',
+  'applications.components.applications.ApplicationRequiredExtensions.installThere': '请在那里的 设置 → 扩展 中安装。',
+  'applications.components.applications.ApplicationRequiredExtensions.turnOnLink': '在 设置 → 扩展 中开启',
+  'applications.components.applications.ApplicationRequiredExtensions.turnOnThere': '请在那里的 设置 → 扩展 中开启。',
+  'applications.components.applications.ApplicationRequiredExtensions.seeLink': '在 设置 → 扩展 中查看',
+  'applications.components.applications.ApplicationRequiredExtensions.updateLink': '更新 AutoByteus',
+  'applications.components.applications.ApplicationRequiredExtensions.updateThere': '请先在那里更新 AutoByteus。',
 } satisfies TranslationCatalog;
 
 export default applicationMessages;

@@ -582,9 +582,9 @@ suite("real AGY stop cleanup and Org/Team member recovery", () => {
     } finally { await writeEvidence("live-team-d4.json", evidence); }
   }, 900_000);
 
-  // AGY's interrupt stops its process, so the run goes offline and the next send must release that process and
-  // restore the same AGY conversation (`--conversation`), never "still owns retired cleanup" (ticket
-  // interrupt-resend-retired-cleanup-stuck: AC-001, AC-002, AC-005, ASM-001).
+  // AGY's interrupt stops its program, not the run: the next send opens the same AGY conversation (`--conversation`) in
+  // a new program once the old one is gone, never "still owns retired cleanup" (ticket
+  // interrupt-resend-retired-cleanup-stuck: AC-001, AC-002, AC-005, ASM-001; autobyteus-925 AC-016).
   const longCommandPrompt = "Use run_command to run `sleep 120 && echo LATE_MARKER` and wait for it to finish, then reply DONE.";
   const recallPrompt = "Which code did I ask you to remember earlier in this conversation? Reply with the code only.";
 

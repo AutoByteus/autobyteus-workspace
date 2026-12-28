@@ -25,6 +25,7 @@ import { AgentRunMetadataStore } from "../../run-history/store/agent-run-metadat
 import type { RuntimeKind } from "../../runtime-management/runtime-kind-enum.js";
 import type { DiscoveredRun, RunAttribution } from "../domain/discovered-run.js";
 import { AgentMemoryLayout } from "../store/agent-memory-layout.js";
+import { memoryHomesOf, runKindOfFolder, type MemoryHomes } from "../store/memory-homes.js";
 
 type TeamLocations = Pick<TeamRunExecutionTreeLocationService, "listAgents">;
 type OrgLocations = Pick<AgentOrgExecutionTreeLocationService, "listAgents">;
@@ -69,37 +70,35 @@ const attributionOf = (agentDefinitionId: string | null | undefined): RunAttribu
 /** Folders never walked into: a run's own journal and the memory of another node's imports. */
 const SKIPPED_FOLDERS = new Set(["work_journal", "imports"]);
 
-/** The root kind of each run family folder of the memory layout. */
-const FAMILY_ROOT_KINDS: Readonly<Record<string, RootSubjectKind>> = Object.freeze({
-  agents: "agent",
-  agent_teams: "agent_team",
-  agent_orgs: "agent_org",
-});
+/** The root kinds, as their run families are read. */
+const ROOT_KINDS: readonly RootSubjectKind[] = ["agent", "agent_team", "agent_org"];
 
 /**
- * Every run folder in this node's memory layout — agent runs (delegated or not: autobyteus-461), team and org members,
+ * Every run folder of this node's memory homes — agent runs (delegated or not: autobyteus-461), team and org members,
  * and folders no record attributes — with its names, workspace, runtime, agent definition and start as recorded, and
  * the root it belongs to. Attribution reuses the owners of each record (location services, metadata, catalogs); this
  * never parses a tree. Memory search and the episodic catalog both read runs from here, so they attribute alike.
- * A run folder is a folder with raw traces. Imported memory (`memory/imports/`) is not part of the layout. Read-only.
+ * A run folder is a folder with raw traces; its run key is its path in its home (`MemoryHomes.runKeyOf`). Imported memory
+ * (`memory/imports/`) is not part of the layout. Read-only.
  */
 export class RunFolderDiscovery {
-  private readonly memoryDir: string;
+  private readonly homes: MemoryHomes;
   private readonly layout: AgentMemoryLayout;
   private readonly deps: Required<RunFolderDiscoveryDependencies>;
   /** `(root, record, reason)` already logged by this instance: each is logged once in its lifetime. */
   private readonly loggedUnreadable = new Set<string>();
 
   constructor(memoryDir: string, deps: RunFolderDiscoveryDependencies = {}) {
-    this.memoryDir = path.resolve(memoryDir);
-    this.layout = new AgentMemoryLayout(this.memoryDir);
+    const platformDir = path.resolve(memoryDir);
+    this.homes = memoryHomesOf(platformDir);
+    this.layout = new AgentMemoryLayout(platformDir);
     this.deps = {
-      teamLocations: deps.teamLocations ?? createStoredTeamRunExecutionTreeLocationService(this.memoryDir),
-      orgLocations: deps.orgLocations ?? new AgentOrgExecutionTreeLocationService({ memoryDir: this.memoryDir }),
-      agentCatalog: deps.agentCatalog ?? new AgentRunHistoryCatalogService(this.memoryDir),
-      agentMetadata: deps.agentMetadata ?? new AgentRunMetadataStore(this.memoryDir),
-      teamPackages: deps.teamPackages ?? new TeamRunPackageCatalog(this.memoryDir),
-      orgPackages: deps.orgPackages ?? new AgentOrgRunPackageCatalog(this.memoryDir),
+      teamLocations: deps.teamLocations ?? createStoredTeamRunExecutionTreeLocationService(platformDir),
+      orgLocations: deps.orgLocations ?? new AgentOrgExecutionTreeLocationService({ memoryDir: platformDir }),
+      agentCatalog: deps.agentCatalog ?? new AgentRunHistoryCatalogService(platformDir),
+      agentMetadata: deps.agentMetadata ?? new AgentRunMetadataStore(platformDir),
+      teamPackages: deps.teamPackages ?? new TeamRunPackageCatalog(platformDir),
+      orgPackages: deps.orgPackages ?? new AgentOrgRunPackageCatalog(platformDir),
     };
   }
 
@@ -145,10 +144,12 @@ export class RunFolderDiscovery {
     return optional(member?.tree.containedIn?.orgRunId);
   }
 
-  /** A run folder's family and first segment; null for a folder outside the three families. */
+  /** A run folder's family and first segment in its home; null for a folder outside the three families. */
   private familyRootOf(memoryDir: string): RootExecutionIdentity | null {
-    const [family, rootRunId] = path.relative(this.memoryDir, path.resolve(memoryDir)).split(path.sep);
-    const kind = family ? FAMILY_ROOT_KINDS[family] : undefined;
+    const home = this.homes.ofPath(memoryDir);
+    if (!home) return null;
+    const [family, rootRunId] = path.relative(home.dir, path.resolve(memoryDir)).split(path.sep);
+    const kind = family ? runKindOfFolder(family) : null;
     return kind && rootRunId ? createRootExecutionIdentity({ rootSubjectKind: kind, rootRunId }) : null;
   }
 
@@ -230,8 +231,9 @@ export class RunFolderDiscovery {
     }
   }
 
+  /** Every discovered folder is in a home, so it has a key. */
   private runKeyOf(memoryDir: string): string {
-    return path.relative(this.memoryDir, memoryDir).split(path.sep).join("/");
+    return this.homes.runKeyOf(memoryDir)!;
   }
 
   private async teamMembers(scope: RootExecutionIdentity | null): Promise<DiscoveredRun[]> {
@@ -274,13 +276,14 @@ export class RunFolderDiscovery {
     });
   }
 
-  /** `agents/<runId>` folders: agent runs, delegated or not, named by the run history catalog as recorded. */
+  /** `agents/<runId>` folders of every home: agent runs, delegated or not, named by the run history catalog as recorded. */
   private async agentRuns(runFolders: ReadonlySet<string>, scope: RootExecutionIdentity | null): Promise<DiscoveredRun[]> {
     const rows = new Map((await this.deps.agentCatalog.listCatalogRows()).map((row) => [row.runId, row]));
     const runs: DiscoveredRun[] = [];
-    const entries = scope ? [scope.rootRunId] : await this.subfolders(this.layout.getStandaloneRootDirPath());
-    for (const entry of entries) {
-      const memoryDir = path.join(this.layout.getStandaloneRootDirPath(), entry);
+    const folders = scope
+      ? [{ entry: scope.rootRunId, memoryDir: this.layout.getStandaloneRunDirPath(scope.rootRunId) }]
+      : await this.familyFolders("agent");
+    for (const { entry, memoryDir } of folders) {
       if (!runFolders.has(memoryDir)) continue;
       const state = await this.deps.agentMetadata.readMetadataState(entry);
       const metadata = state.kind === "present" ? state.metadata : null;
@@ -317,7 +320,7 @@ export class RunFolderDiscovery {
       ? this.layout.getStandaloneRunDirPath(unit.runId) : this.layout.getTeamDirPath({ rootTeamRunId: unit.runId, ancestorTeamRunIds: [] })) : null;
   }
 
-  /** Every folder with raw traces under the three family roots, or under one root's folder (absolute, resolved). */
+  /** Every folder with raw traces under the family roots of every home, or under one root's folder (absolute, resolved). */
   private async runFolders(scope: RootExecutionIdentity | null): Promise<Set<string>> {
     const found = new Set<string>();
     const walk = async (dir: string, depth: number): Promise<void> => {
@@ -336,10 +339,17 @@ export class RunFolderDiscovery {
       for (const folder of units ?? [this.rootFolder(scope)]) await walk(folder, 1);
       return found;
     }
-    for (const root of [this.layout.getStandaloneRootDirPath(), this.layout.getTeamRootDirPath(), this.layout.getOrgRootDirPath()]) {
-      for (const entry of await this.subfolders(root)) await walk(path.join(root, entry), 1);
+    for (const kind of ROOT_KINDS) {
+      for (const { memoryDir } of await this.familyFolders(kind)) await walk(memoryDir, 1);
     }
     return found;
+  }
+
+  /** The root run folders of one family, from every memory home. */
+  private async familyFolders(kind: RootSubjectKind): Promise<Array<{ entry: string; memoryDir: string }>> {
+    const listed = await Promise.all(this.layout.runRootDirPaths(kind).map(async (root) =>
+      (await this.subfolders(root)).map((entry) => ({ entry, memoryDir: path.join(root, entry) }))));
+    return listed.flat();
   }
 
   private rootFolder(root: RootExecutionIdentity): string {

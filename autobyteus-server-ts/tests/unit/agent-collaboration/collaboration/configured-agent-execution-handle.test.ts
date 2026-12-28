@@ -56,6 +56,7 @@ const build = (
     teamScoped: true, collaborationRole: "team_member", inOrganization: false,
     identity,
     authoredEnclosingScopeInstruction: "Stay in scope.",
+    teamToolNames: null,
     collaboration: new MemberCollaborationContext({
       deliverLogicalMessage: async () => ({ accepted: true }),
     }),
@@ -97,10 +98,11 @@ const build = (
     cancel: vi.fn(), commit: () => ({ finish: localFinish }),
   }));
   const tryPrepareAgentRunTerminationIfQuiescent = vi.fn(async () => null);
-  const interruptForAccountChange = vi.fn(async () => undefined);
+  const interruptWithLimit = vi.fn(async () => undefined);
   const releaseExactRun = vi.fn(async () => { await localFinish(); return { accepted: true }; });
   const publishAgentEvent = vi.fn();
   const commitPlatformBindingChange = vi.fn();
+  const buildMemberExecutionContext = vi.fn(async () => memberExecutionContext);
   const handle = new ConfiguredAgentExecutionHandle({ storedModelChecks: { agentDefinitions, storedModels },
     identity,
     physicalScope: scope,
@@ -115,12 +117,12 @@ const build = (
       platformAgentRunId: null,
     },
     activationMode: mode,
-    memberExecutionContext,
+    buildMemberExecutionContext,
     callbacks: { publishAgentEvent, commitPlatformBindingChange },
     agentRunManager: testActivationManager({
       newPreparation: prepareNewAgentRun, platformPreparation: prepareRestoreAgentRunFromPlatformState, restorePreparation: prepareRestoreAgentRun,
       getActiveRun, prepareAgentRunTermination, tryPrepareAgentRunTerminationIfQuiescent,
-      releaseExactRun, interruptForAccountChange,
+      releaseExactRun, interruptWithLimit,
     }) as never,
     memoryLocator: {
       getMemoryDir: (placement: AgentRunMemoryPlacement, agentRunId: string) => placement.kind === "run_part"
@@ -132,8 +134,8 @@ const build = (
   });
   return {
     activity, commitPlatformBindingChange, prepareRestoreAgentRunFromPlatformState, prepareRestoreAgentRun, handle, root,
-    identity, scope, memberExecutionContext, prepareNewAgentRun, fakeRun, abort, publishAgentEvent, getActiveRun,
-    prepareAgentRunTermination, tryPrepareAgentRunTerminationIfQuiescent, localFinish, releaseExactRun, interruptForAccountChange,
+    identity, scope, memberExecutionContext, buildMemberExecutionContext, prepareNewAgentRun, fakeRun, abort, publishAgentEvent, getActiveRun,
+    prepareAgentRunTermination, tryPrepareAgentRunTerminationIfQuiescent, localFinish, releaseExactRun, interruptWithLimit,
     /** The runtime died: AgentRunManager discovers it inactive and stops publishing it. */
     crash: () => { fakeRun.isActive.mockReturnValue(false); },
   };
@@ -156,6 +158,48 @@ describe("ConfiguredAgentExecutionHandle", () => {
     },
   );
 
+  it("asks what the member is told at each start, so a restarted member gets the texts of then", async () => {
+    const fixture = build("agent_team");
+    const later = new MemberExecutionContext({ ...fixture.memberExecutionContext, authoredEnclosingScopeInstruction: "The later text." });
+    fixture.buildMemberExecutionContext.mockResolvedValueOnce(fixture.memberExecutionContext).mockResolvedValueOnce(later);
+    expect(fixture.buildMemberExecutionContext).not.toHaveBeenCalled();
+    await fixture.handle.getOrCreateAgentRun();
+    fixture.crash();
+    fixture.fakeRun.isActive.mockReturnValueOnce(false).mockReturnValue(true);
+    await fixture.handle.getOrCreateAgentRun();
+    expect(fixture.buildMemberExecutionContext).toHaveBeenCalledTimes(2);
+    const told = [...fixture.prepareNewAgentRun.mock.calls, ...fixture.prepareRestoreAgentRun.mock.calls]
+      .map((call) => (call as unknown as [{ config: { memberExecutionContext: MemberExecutionContext } }])[0].config.memberExecutionContext);
+    expect(told).toHaveLength(2);
+    expect(told[0]).toBe(fixture.memberExecutionContext);
+    expect(told[1]).toBe(later);
+  });
+
+  it("is not stopped while what it is told is still read, and a root shutdown then ends the start", async () => {
+    const fixture = build("agent_team");
+    let ready!: (context: MemberExecutionContext) => void;
+    fixture.buildMemberExecutionContext.mockImplementationOnce(() => new Promise((resolve) => { ready = resolve; }));
+    const starting = fixture.handle.getOrCreateAgentRun();
+    await vi.waitFor(() => expect(fixture.buildMemberExecutionContext).toHaveBeenCalledOnce());
+    expect(fixture.handle.isStopped()).toBe(false);
+    await expect(fixture.handle.tryPrepareTerminationIfQuiescent()).resolves.toBeNull();
+    await expect(fixture.handle.releaseRuntime()).resolves.toMatchObject({ accepted: false, code: "RUNTIME_RELEASE_PENDING" });
+    ready(fixture.memberExecutionContext);
+    await expect(starting).rejects.toThrow("closed for input");
+    expect(fixture.prepareNewAgentRun).not.toHaveBeenCalled();
+    expect(fixture.handle.isStopped()).toBe(true);
+  });
+
+  it("starts nothing when what it is told names another member, and asks again at the next start", async () => {
+    const fixture = build("agent_team");
+    const other = build("agent_org").memberExecutionContext;
+    fixture.buildMemberExecutionContext.mockResolvedValueOnce(other);
+    await expect(fixture.handle.getOrCreateAgentRun()).rejects.toThrow("same execution");
+    expect(fixture.prepareNewAgentRun).not.toHaveBeenCalled();
+    await expect(fixture.handle.getOrCreateAgentRun()).resolves.toBe(fixture.fakeRun);
+    expect(fixture.buildMemberExecutionContext).toHaveBeenCalledTimes(2);
+  });
+
   it("rejects identity, physical scope, and sender-bound context mismatches", () => {
     const fixture = build("agent_team");
     const otherRoot = createAgentOrgRootExecutionIdentity("root-run");
@@ -165,7 +209,7 @@ describe("ConfiguredAgentExecutionHandle", () => {
       memoryPlacement: runPartPlacement(fixture.scope),
       execution: {} as never,
       activationMode: "fresh",
-      memberExecutionContext: fixture.memberExecutionContext,
+      buildMemberExecutionContext: async () => fixture.memberExecutionContext,
       callbacks: { publishAgentEvent: vi.fn(), commitPlatformBindingChange: vi.fn() },
     })).toThrow("same root");
   });
@@ -546,7 +590,9 @@ describe("ConfiguredAgentExecutionHandle user Stop and selection (DS-001, DS-002
     expect(() => fixture.handle.replaceSelection({ runtimeKind: RuntimeKind.AUTOBYTEUS, llmModelIdentifier: "bigger", llmConfig: null, platformAgentRunId: null })).toThrow(/running/);
 
     await expect(fixture.handle.releaseRuntimeForUserStop()).resolves.toMatchObject({ accepted: true });
-    expect(fixture.fakeRun.interrupt).toHaveBeenCalledOnce();
+    // The interrupt that waits a bounded time, so that a program that never answers holds nothing (autobyteus-98).
+    expect(fixture.interruptWithLimit).toHaveBeenCalledExactlyOnceWith(fixture.fakeRun);
+    expect(fixture.interruptWithLimit.mock.invocationCallOrder[0]).toBeLessThan(fixture.localFinish.mock.invocationCallOrder[0]!);
     expect(fixture.releaseExactRun).toHaveBeenCalledOnce();
     expect(fixture.handle.isStopped()).toBe(true);
 
@@ -658,8 +704,8 @@ describe("ConfiguredAgentExecutionHandle on an outdated account (autobyteus-498)
     await f.handle.getOrCreateAgentRun();
     const id = switchAccount();
     await expect(f.handle.stopForAccountChange()).resolves.toEqual({ accepted: true });
-    expect(f.interruptForAccountChange).toHaveBeenCalledExactlyOnceWith(f.fakeRun);
-    expect(f.interruptForAccountChange.mock.invocationCallOrder[0]).toBeLessThan(f.localFinish.mock.invocationCallOrder[0]!);
+    expect(f.interruptWithLimit).toHaveBeenCalledExactlyOnceWith(f.fakeRun);
+    expect(f.interruptWithLimit.mock.invocationCallOrder[0]).toBeLessThan(f.localFinish.mock.invocationCallOrder[0]!);
     expect(f.live()).toBe(false);
     expect(f.starts()).toBe(1);
     expect(f.statuses().at(-1)).toBe("offline");
@@ -676,7 +722,7 @@ describe("ConfiguredAgentExecutionHandle on an outdated account (autobyteus-498)
     switchAccount();
     f.fakeRun.processAccount = null as never; // a relay run
     await expect(f.handle.stopForAccountChange()).resolves.toEqual({ accepted: true });
-    expect(f.interruptForAccountChange).not.toHaveBeenCalled();
+    expect(f.interruptWithLimit).not.toHaveBeenCalled();
     expect(f.live()).toBe(true);
   });
 
@@ -687,7 +733,7 @@ describe("ConfiguredAgentExecutionHandle on an outdated account (autobyteus-498)
     let release!: () => void;
     const held = () => new Promise<undefined>((resolve) => { release = () => resolve(undefined); });
     const end = f.localFinish.getMockImplementation()!;
-    if (step === "the interrupt") f.interruptForAccountChange.mockImplementationOnce(held);
+    if (step === "the interrupt") f.interruptWithLimit.mockImplementationOnce(held);
     else f.localFinish.mockImplementationOnce(async () => { await end(); await held(); return { accepted: true as const }; });
     const stopping = f.handle.stopForAccountChange();
     await vi.waitFor(() => expect(release).toBeTypeOf("function"));

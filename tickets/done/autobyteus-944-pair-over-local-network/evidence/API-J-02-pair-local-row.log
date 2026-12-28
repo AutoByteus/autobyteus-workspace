@@ -1,0 +1,91 @@
+Case: J-02 (UC-002; AC-004, AC-005; REQ-008)  Commit: 5998a3e0bd (source fb94197a58)  Env: throwaway VM; packaged Linux arm64 apps on computer-a (10.77.0.11, tailnet 100.64.0.1) and computer-b (10.77.0.12, 100.64.0.2), tunnels carrying traffic (lab/wg.sh); same account  Date: 2026-12-24
+Steps: lab/j02.sh, then lab/j02b.sh
+
+--- setup: A has never run AutoByteus
+a installed: {"id":"pn-standin","state":"installing"}
+b after unpair: peers=[]
+
+--- reachability before A allows its local network (B's request to A's LAN address is refused until then)
+b -> http://100.64.0.1:29695/rest/remote-access/status: 200
+b -> http://10.77.0.11:29695/rest/remote-access/status: 403
+a -> http://100.64.0.2:29695/rest/remote-access/status: 200
+a -> http://10.77.0.12:29695/rest/remote-access/status: 200
+
+--- before
+a before: peers=[]
+a before: localAllowed=false
+b before: peers=[]
+b before: localAllowed=true
+
+--- 1. A clicks Pair on the local row
+a local-allow-prompt: Accept connections from this network? | To pair, this node must accept connections from this local network: the other node connects back here. Fine for home and office networks, not for public Wi-Fi. | Allow and pair | Cancel
+shot J-02-a-allow-prompt.png
+
+--- 2. A cancels the prompt
+prompt after Cancel: 0 waiting rows: 0
+a after-cancel: peers=[]
+a after-cancel: localAllowed=false
+b pending: []
+
+--- 3. A clicks Pair again, then Allow and pair
+a local-network-found-card: Found on your local network | AutoByteus nodes visible on this local network that you don’t control and aren’t paired with. A node that is also on your private network is in both lists: use the one on the network you want. Nobody’s account is known here: pair with a colleague’s node when its owner accepts, or control one of yours with its access code. | computer-b at 10.77.0.12:29695 | Waiting for its owner to accept | Cancel | computer-d at 10.77.0.14:46575 | Control | Pair
+shot J-02-a-waiting.png
+
+--- HTTP request lines between the two computers on the home LAN (br-home), in order
+      1 10.77.0.11 -> 10.77.0.12.29695  GET /rest/remote-access/status
+      1 10.77.0.11 -> 10.77.0.12.29695  POST /rest/remote/pair
+      1 10.77.0.12 -> 10.77.0.11.29695  GET /rest/remote-access/status
+
+--- addresses A offered in its pair request(s)
+      1 "addresses":["http://10.77.0.11:29695","http://127.0.0.1:29695","http://host.docker.internal:29695","http://100.64.0.1:29695"]
+
+--- the order this computer lists its interfaces in
+lo 127.0.0.1 | tailscale0 100.64.0.1 | eth0 10.77.0.11
+
+===== continued: lab/j02b.sh =====
+
+--- 4. B's owner opens Nodes and sees the request
+b pending: [{"nodeId":"srv_r0gCFWVqoFcLAV5EYrrapQGFlem__xJW","name":"computer-a","address":"http://10.77.0.11:29695","machine":null,"account":null}]
+b outstanding: []
+b requests card: Asking to pair | Nodes of other people that ask to pair with this node. Accepting lets agents work together; it never gives control of this node. | computer-a at 10.77.0.11:29695 wants to pair | Accepting pairs it as a teammate: its agents can work with the agents this node shares. It never gets control of this node. | Reject | Accept
+shot J-02-b-request.png
+
+--- 5. B's owner accepts
+a after-accept: peers=[{"nodeId":"srv_KOdNE8LN1235BubXFKYoHbwL5TAWPcnV","name":"computer-b","address":"http://10.77.0.12:29695","machine":null,"account":null,"relation":"teammate","paired":true}]
+a after-accept: localAllowed=true
+b after-accept: peers=[{"nodeId":"srv_r0gCFWVqoFcLAV5EYrrapQGFlem__xJW","name":"computer-a","address":"http://10.77.0.11:29695","machine":null,"account":null,"relation":"teammate","paired":true}]
+b after-accept: localAllowed=true
+
+--- 6. both owners open Nodes again: the paired rows, and neither Found list has the other
+a pending: []
+a outstanding: []
+a requests card: (absent)
+a private-network-found-card: Found on your private network | AutoByteus nodes your private network can see (Network Stand-in · owner@example.com) that are in neither list above. Finding a node trusts nothing: control a machine of yours with its access code, or pair with someone else’s node. | computer-c | 100.64.0.3 · added by you | Added by your account; this AutoByteus does not control it | Control | You did not add this node to AutoByteus. Check that the machine is really yours before you paste its access code.
+a local-network-found-card: Found on your local network | AutoByteus nodes visible on this local network that you don’t control and aren’t paired with. A node that is also on your private network is in both lists: use the one on the network you want. Nobody’s account is known here: pair with a colleague’s node when its owner accepts, or control one of yours with its access code. | computer-d at 10.77.0.14:46575 | Control | Pair
+a node-list-card: Controlled nodes | This AutoByteus has access to these nodes: open their window, change their settings, and pair them so agents work together. | Add a node that isn’t found | Add node | Paste the node’s access code to control it: autobyteus-docker access-code <node-name> prints one on a Docker node’s computer. It fills in the address. Without a code, the node is listed and asks for one. | No nodes yet. Add one above with its access code.
+a paired-list-card: Paired nodes | Other people’s nodes that this node works with. Agents on both nodes can work together; you don’t control them. | Pair with someone else’s node | Pair | Its owner accepts on that node. Pairing never gives control of either node. | computer-b | 10.77.0.12:29695 | Paired | Unpair | Teammate · peer only | 1 Agent
+a private-network-requests: (absent)
+b pending: []
+b outstanding: []
+b requests card: (absent)
+b private-network-found-card: Found on your private network | AutoByteus nodes your private network can see (Network Stand-in · owner@example.com) that are in neither list above. Finding a node trusts nothing: control a machine of yours with its access code, or pair with someone else’s node. | computer-c | 100.64.0.3 · added by you | Added by your account; this AutoByteus does not control it | Control | You did not add this node to AutoByteus. Check that the machine is really yours before you paste its access code.
+b local-network-found-card: Found on your local network | AutoByteus nodes visible on this local network that you don’t control and aren’t paired with. A node that is also on your private network is in both lists: use the one on the network you want. Nobody’s account is known here: pair with a colleague’s node when its owner accepts, or control one of yours with its access code. | computer-d at 10.77.0.14:46575 | Control | Pair
+b node-list-card: Controlled nodes | This AutoByteus has access to these nodes: open their window, change their settings, and pair them so agents work together. | Add a node that isn’t found | Add node | Paste the node’s access code to control it: autobyteus-docker access-code <node-name> prints one on a Docker node’s computer. It fills in the address. Without a code, the node is listed and asks for one. | No nodes yet. Add one above with its access code.
+b paired-list-card: Paired nodes | Other people’s nodes that this node works with. Agents on both nodes can work together; you don’t control them. | Pair with someone else’s node | Pair | Its owner accepts on that node. Pairing never gives control of either node. | computer-a | 10.77.0.11:29695 | Paired | Unpair | Teammate · peer only | 1 Agent
+b private-network-requests: (absent)
+
+--- HTTP request lines between the two computers on the home LAN (br-home), in order
+      1 10.77.0.12 -> 10.77.0.11.29695  POST /rest/remote/pair-accepted
+      1 10.77.0.11 -> 10.77.0.12.29695  POST /rest/remote/pair-confirm
+      1 10.77.0.12 -> 10.77.0.11.29695  GET /rest/remote-access/status
+      1 10.77.0.12 -> 10.77.0.11.29695  POST /rest/remote/available-agents
+      1 10.77.0.12 -> 10.77.0.11.29695  POST /graphql
+      1 10.77.0.11 -> 10.77.0.12.29695  GET /rest/remote-access/status
+      1 10.77.0.11 -> 10.77.0.12.29695  POST /rest/remote/available-agents
+      1 10.77.0.11 -> 10.77.0.12.29695  POST /graphql
+      1 10.77.0.11 -> 10.77.0.12.29695  GET /rest/remote-access/status
+      1 10.77.0.11 -> 10.77.0.12.29695  POST /rest/remote/available-agents
+      1 10.77.0.11 -> 10.77.0.12.29695  POST /graphql
+      1 10.77.0.12 -> 10.77.0.11.29695  GET /rest/remote-access/status
+      1 10.77.0.12 -> 10.77.0.11.29695  POST /rest/remote/available-agents
+      1 10.77.0.12 -> 10.77.0.11.29695  POST /graphql

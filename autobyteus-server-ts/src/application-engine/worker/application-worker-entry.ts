@@ -1,3 +1,4 @@
+import net from "node:net";
 import readline from "node:readline";
 import { ApplicationWorkerHostBridgeClient } from "./application-worker-host-bridge-client.js";
 import { ApplicationBackendHost } from "./application-backend-host.js";
@@ -14,6 +15,7 @@ import {
   APPLICATION_ENGINE_METHOD_ROUTE_REQUEST,
   APPLICATION_ENGINE_METHOD_STOP,
   APPLICATION_ENGINE_NOTIFICATION_METHOD,
+  APPLICATION_ENGINE_WORKER_FRAME_FD,
   APPLICATION_ENGINE_METHOD_OPEN_WEBSOCKET,
   APPLICATION_ENGINE_METHOD_WEBSOCKET_MESSAGE,
   APPLICATION_ENGINE_METHOD_CLOSE_WEBSOCKET,
@@ -35,8 +37,10 @@ type JsonRpcRequest = {
 // A bundle built with inline source maps (`autobyteus-app dev`) reports its stacks at the `.ts` lines.
 process.setSourceMapsEnabled(true);
 
-// Everything the worker writes to stdout (protocol and log) and stderr goes through the redactor from here on.
+// Everything the worker writes (messages to the host, and its stdout and stderr logs) goes through the redactor from
+// here on.
 const redactor = new WorkerOutputRedactor({
+  messages: new net.Socket({ fd: APPLICATION_ENGINE_WORKER_FRAME_FD, readable: false, writable: true }),
   stdout: process.stdout,
   stderr: process.stderr,
   onUncaughtException: (handler) => process.on("uncaughtException", handler),

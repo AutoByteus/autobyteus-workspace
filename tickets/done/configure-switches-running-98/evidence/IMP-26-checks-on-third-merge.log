@@ -1,0 +1,43 @@
+Check: IMP-26
+Command: server typecheck gate; catalog, licensing, artifact hygiene, check:module-cycles against origin/personal; web specs of this ticket (vitest); applications/socratic-math-teacher vitest
+Commit: 25249ada28
+Environment: Linux 7.0, Node 22, `env -i` with a scratch HOME (no keys, no live providers)
+Date: 2026-12-26
+
+## server typecheck
+
+[typecheck] production errors: 0; test-file errors: 760 in 261 files (baseline 760 in 261 files)
+[typecheck] PASS
+
+## gates
+
+check:test-catalog: 3825 test files in 66 groups, 724 folder lines; OK
+Licensing is consistent.
+Repository artifact hygiene check passed.
+target:    origin/personal = 9f784903c0f303980875f8117cf40e3bac88b435
+candidate: 25249ada2823ec1a6fe4a9ef71b4bd41fc9dabc2 (HEAD)
+new reciprocal folder pairs: 0
+review: cyclic groups new, enlarged, merged, or with a new internal edge (membership, not size) (3)
+result: no new reciprocal folder pair (exit 0)
+review: 3 finding(s) above need a recorded disposition; they do not change the exit status
+
+## final-web-ticket-specs.log
+
+ ✓ composables/__tests__/app-config/useApplicationLaunchSetup.spec.ts (3 tests) 45ms
+ ✓ components/mobile/applications/__tests__/MobileApplicationConfigure.spec.ts (11 tests) 364ms
+ ✓ components/applications/__tests__/ApplicationLaunchSetupPanel.configuration.spec.ts (5 tests) 114ms
+ ✓ components/applications/__tests__/ApplicationLaunchSetupPanel.conversationSwitches.spec.ts (4 tests) 118ms
+ ✓ components/applications/__tests__/ApplicationLaunchSetupPanel.newConversationsNote.spec.ts (5 tests) 136ms
+ ✓ components/applications/__tests__/ApplicationLaunchSetupPanel.spec.ts (6 tests) 129ms
+ ✓ components/applications/__tests__/ApplicationLaunchSetupPanel.notRunnable.spec.ts (16 tests) 328ms
+ Test Files  7 passed (7)
+      Tests  50 passed (50)
+
+## final-sample-app.log
+
+ ✓ frontend-src/socratic-live-tutor-session.test.ts (9 tests) 23ms
+ ✓ frontend-src/socratic-lesson-target-projection.test.ts (3 tests) 20ms
+ ✓ frontend-src/socratic-live-tutor-renderer.test.ts (4 tests) 130ms
+ ✓ frontend-src/socratic-runtime-lifecycle.test.ts (12 tests) 1493ms
+ Test Files  4 passed (4)
+      Tests  28 passed (28)

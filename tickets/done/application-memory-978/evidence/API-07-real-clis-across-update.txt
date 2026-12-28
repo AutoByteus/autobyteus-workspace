@@ -1,0 +1,182 @@
+Case: API-07 — real claude, codex, grok, agy and native across the update: which knowledge folders each is told
+Command: cd autobyteus-server-ts && PROBE_OUT=... pnpm exec vitest run tests/tmp-am978/cli-upgrade.e2e.test.ts (temporary probe; copy in evidence/probes/)
+Commit: 53f1f35398 (product source); the test files named were uncommitted at run time and are committed with this evidence
+Environment: macOS (Darwin 25.6.0, arm64), Node 22.23.1; `env -i` with an empty HOME; released build = v1.5.21 (d6fab8c979) built from `git archive`, `APPLICATION_MEMORY_UPGRADE_BASE_APP=<release-root>/src/autobyteus-server-ts/dist/app.js`; real claude 2.1.358, codex-cli 0.180.0, grok 2.0.25, agy 1.6.4; every model scripted by a local stand-in, no real provider
+Date: 2026-12-27
+Case ID: API-07
+
+=== result per runtime
+     × claude: a conversation begun on the released build goes on, its tool runs, and a new run is told the application's folders 2204ms
+     ✓ codex: a conversation begun on the released build goes on, its tool runs, and a new run is told the application's folders  1265ms
+     ✓ grok: a conversation begun on the released build goes on, its tool runs, and a new run is told the application's folders  5579ms
+     ✓ antigravity: a conversation begun on the released build goes on, its tool runs, and a new run is told the application's folders  1443ms
+     ✓ native: a conversation begun on the released build goes on, its tool runs, and a new run is told the application's folders  935ms
+AssertionError: resumed: expected '<data>/memory/semantic-global' to contain '<data>/applications/configuration-pro…'
+AssertionError: resumed: expected '<data>/memory/semantic/bundle-agent__…' to contain '<data>/applications/configuration-pro…'
+ Test Files  1 failed (1)
+      Tests  1 failed | 4 passed (5)
+
+=== folders each model request named (released / resumed after the update / new run)
+{
+  "versions": {
+    "claude": "2.1.358 (Claude Code)",
+    "codex": "codex-cli 0.180.0",
+    "grok": "grok 2.0.25 (d45bc0d81417, public 1.0.116) [unified]",
+    "antigravity": "1.6.4"
+  },
+  "released": {
+    "claude": {
+      "model": "haiku",
+      "instructionsName": [
+        "<data>/memory/semantic-global",
+        "<data>/memory/semantic/bundle-agent__6170706c69636174696f…#05867bdea816880d"
+      ],
+      "requests": 2,
+      "toolRanAndItsResultCameBack": true
+    },
+    "codex": {
+      "model": "gpt-5.5",
+      "instructionsName": [
+        "<data>/memory/semantic-global",
+        "<data>/memory/semantic/bundle-agent__6170706c69636174696f…#05867bdea816880d"
+      ],
+      "requests": 3,
+      "toolRanAndItsResultCameBack": true
+    },
+    "grok": {
+      "model": "grok-4.5",
+      "instructionsName": [
+        "<data>/memory/semantic-global",
+        "<data>/memory/semantic/bundle-agent__6170706c69636174696f…#05867bdea816880d"
+      ],
+      "requests": 2,
+      "toolRanAndItsResultCameBack": true
+    },
+    "antigravity": {
+      "model": "gemini-3.8-flash-low",
+      "instructionsName": [
+        "<data>/memory/semantic-global",
+        "<data>/memory/semantic/bundle-agent__6170706c69636174696f…#05867bdea816880d"
+      ],
+      "requests": 2,
+      "toolRanAndItsResultCameBack": true
+    },
+    "native": {
+      "model": "openai-compatible:provider_team_tools_local:team-tools-local",
+      "instructionsName": [
+        "<data>/memory/semantic-global",
+        "<data>/memory/semantic/bundle-agent__6170706c69636174696f…#05867bdea816880d"
+      ],
+      "requests": 2,
+      "toolRanAndItsResultCameBack": true
+    }
+  },
+  "resumed": {
+    "claude": {
+      "instructionsName": [
+        "<data>/memory/semantic-global",
+        "<data>/memory/semantic/bundle-agent__6170706c69636174696f…#05867bdea816880d"
+      ],
+      "requests": 2,
+      "toolRanAndItsResultCameBack": true
+    },
+    "codex": {
+      "instructionsName": [
+        "<data>/applications/configuration-probe/memory/semantic-global",
+        "<data>/applications/configuration-probe/memory/semantic/bundle-agent__6170706c69636174696f…#05867bdea816880d"
+      ],
+      "requests": 3,
+      "toolRanAndItsResultCameBack": true
+    },
+    "grok": {
+      "instructionsName": [
+        "<data>/memory/semantic-global",
+        "<data>/memory/semantic/bundle-agent__6170706c69636174696f…#05867bdea816880d"
+      ],
+      "requests": 2,
+      "toolRanAndItsResultCameBack": true
+    },
+    "antigravity": {
+      "instructionsName": [
+        "<data>/memory/semantic-global",
+        "<data>/memory/semantic/bundle-agent__6170706c69636174696f…#05867bdea816880d"
+      ],
+      "requests": 2,
+      "toolRanAndItsResultCameBack": true
+    },
+    "native": {
+      "instructionsName": [
+        "<data>/applications/configuration-probe/memory/semantic-global",
+        "<data>/applications/configuration-probe/memory/semantic/bundle-agent__6170706c69636174696f…#05867bdea816880d"
+      ],
+      "requests": 2,
+      "toolRanAndItsResultCameBack": true
+    }
+  },
+  "fresh": {
+    "claude": {
+      "instructionsName": [
+        "<data>/applications/configuration-probe/memory/semantic-global",
+        "<data>/applications/configuration-probe/memory/semantic/bundle-agent__6170706c69636174696f…#05867bdea816880d"
+      ],
+      "requests": 2,
+      "toolRanAndItsResultCameBack": true
+    },
+    "codex": {
+      "instructionsName": [
+        "<data>/applications/configuration-probe/memory/semantic-global",
+        "<data>/applications/configuration-probe/memory/semantic/bundle-agent__6170706c69636174696f…#05867bdea816880d"
+      ],
+      "requests": 3,
+      "toolRanAndItsResultCameBack": true,
+      "codexSaysWritable": "(no writable-roots text in the request)",
+      "sandbox": "sandbox_mode` is `danger-full-access`: No filesystem sandboxing - all commands are permitted"
+    },
+    "grok": {
+      "instructionsName": [
+        "<data>/applications/configuration-probe/memory/semantic-global",
+        "<data>/applications/configuration-probe/memory/semantic/bundle-agent__6170706c69636174696f…#05867bdea816880d"
+      ],
+      "requests": 2,
+      "toolRanAndItsResultCameBack": true
+    },
+    "antigravity": {
+      "instructionsName": [
+        "<data>/applications/configuration-probe/memory/semantic-global",
+        "<data>/applications/configuration-probe/memory/semantic/bundle-agent__6170706c69636174696f…#05867bdea816880d"
+      ],
+      "requests": 2,
+      "toolRanAndItsResultCameBack": true
+    },
+    "native": {
+      "instructionsName": [
+        "<data>/applications/configuration-probe/memory/semantic-global",
+        "<data>/applications/configuration-probe/memory/semantic/bundle-agent__6170706c69636174696f…#05867bdea816880d"
+      ],
+      "requests": 2,
+      "toolRanAndItsResultCameBack": true
+    }
+  }
+}
+
+
+=== Claude only, again, with the CLI's arguments and standard input logged: AutoByteus passes the application's folders on resume
+process 66635: resume=False; folders in arguments=[]; folders in stdin=[]
+   flags: --version
+process 66638: resume=False; folders in arguments=[]; folders in stdin=[]
+   flags: --output-format --verbose --input-format --setting-sources=user --permission-mode
+   initialize request keys: subtype, systemPrompt | folders: []
+process 66651: resume=False; folders in arguments=['platform']; folders in stdin=['platform']
+   flags: --output-format --verbose --input-format --model --permission-prompt-tool --disallowedTools --tools --mcp-config --setting-sources=user,project,local --permission-mode --include-partial-messages --add-dir --add-dir --session-id=57ed9d45-3ff3-4063-a849-b2dcf9f09c9c
+   initialize request keys: hooks, subtype, systemPrompt | folders: ['platform']
+process 66736: resume=False; folders in arguments=[]; folders in stdin=[]
+   flags: --version
+process 66739: resume=False; folders in arguments=[]; folders in stdin=[]
+   flags: --output-format --verbose --input-format --setting-sources=user --permission-mode
+   initialize request keys: subtype, systemPrompt | folders: []
+process 66751: resume=True; folders in arguments=['application']; folders in stdin=['application']
+   flags: --output-format --verbose --input-format --model --permission-prompt-tool --resume=57ed9d45-3ff3-4063-a849-b2dcf9f09c9c --disallowedTools --tools --mcp-config --setting-sources=user,project,local --permission-mode --include-partial-messages --add-dir --add-dir
+   initialize request keys: hooks, subtype, systemPrompt | folders: ['application']
+process 66776: resume=False; folders in arguments=['application']; folders in stdin=['application']
+   flags: --output-format --verbose --input-format --model --permission-prompt-tool --disallowedTools --tools --mcp-config --setting-sources=user,project,local --permission-mode --include-partial-messages --add-dir --add-dir --session-id=1f90369f-e8e8-4356-8bb9-983f1627b108
+   initialize request keys: hooks, subtype, systemPrompt | folders: ['application']

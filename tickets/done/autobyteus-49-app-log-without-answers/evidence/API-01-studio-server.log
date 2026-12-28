@@ -1,0 +1,319 @@
+Check: API-01. Captured: the Studio server's server.log at the end of the run (copied by the probe).
+Commit: 486a97448a (code abfd399c50). Date: 2026-12-23. This machine's name is written <host>.
+Look for: no line below holds a mark of this run (every mark has the prefix mk49).
+
+Running Prisma migrations...
+Using Prisma engine overrides from bundled: /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-49-app-log-without-answers/node_modules/.pnpm/@prisma+engines@5.22.0/node_modules/@prisma/engines (query=libquery_engine-debian-openssl-3.0.x.so.node, schema=schema-engine-debian-openssl-3.0.x)
+Database migrations completed successfully.
+prisma:info Starting a sqlite pool with 9 connections.
+[2026-12-23T06:11:20.447Z] [INFO] [secret-management.vault] Secret vault: application database
+20261130_message_sender_marks: 0 trace file(s) scanned, 0 converted (0 work packet(s), 0 peer owner message(s)), 0 failed.
+Initialized server settings service with 42 predefined settings
+CachedMcpServerConfigProvider initialized with a full in-memory cache strategy.
+Node access: local control socket not opened. The node's local control socket path is 190 bytes, longer than the 103 bytes a Unix socket path may have: /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-49-app-log-without-answers/autobyteus-server-ts/tests/.tmp/aabl49-1798006242740-d3cf5c3b/node-access/local-control.sock. Use a shorter data folder path.
+Private network: caller socket not opened. The private network's caller socket path is 187 bytes, longer than the 103 bytes a Unix socket path may have: /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-49-app-log-without-answers/autobyteus-server-ts/tests/.tmp/aabl49-1798006242740-d3cf5c3b/private-network/caller.sock. Use a shorter data folder path.
+Loading workspace packages to trigger registration...
+Successfully loaded workspace packages.
+Creating temp workspace at: /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-49-app-log-without-answers/autobyteus-server-ts/tests/.tmp/aabl49-1798006242740-d3cf5c3b/temp_workspace
+Created metadata-only FileSystemWorkspace at /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-49-app-log-without-answers/autobyteus-server-ts/tests/.tmp/aabl49-1798006242740-d3cf5c3b/temp_workspace.
+Initialized TempWorkspace at /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-49-app-log-without-answers/autobyteus-server-ts/tests/.tmp/aabl49-1798006242740-d3cf5c3b/temp_workspace with fixed ID 'temp_ws_default'
+Temp workspace created and cached with ID: temp_ws_default
+Registering agent customization processors...
+Input processor definition 'WorkspacePathSanitizationProcessor' (class: 'WorkspacePathSanitizationProcessor') registered successfully.
+Registered input processor 'WorkspacePathSanitizationProcessor'.
+Input processor definition 'UserInputContextBuildingProcessor' (class: 'UserInputContextBuildingProcessor') registered successfully.
+Registered input processor 'UserInputContextBuildingProcessor'.
+LLM response processor definition 'MediaUrlTransformerProcessor' (class: 'MediaUrlTransformerProcessor') registered successfully.
+Registered LLM response processor 'MediaUrlTransformerProcessor'.
+Agent customization processor registration complete.
+Successfully registered tool definition: 'read_file'
+Successfully registered tool definition: 'write_file'
+Successfully registered tool definition: 'edit_file'
+Successfully registered tool definition: 'run_bash'
+Successfully registered tool definition: 'search_web'
+Successfully registered tool definition: 'download_media'
+Successfully registered tool definition: 'read_url'
+Registered required tool unit: Core Tools
+Successfully registered tool definition: 'get_project_task'
+Successfully registered tool definition: 'list_projects'
+Successfully registered tool definition: 'list_project_tasks'
+Successfully registered tool definition: 'search_project_tasks'
+Successfully registered tool definition: 'create_project'
+Successfully registered tool definition: 'update_project'
+Successfully registered tool definition: 'create_task'
+Successfully registered tool definition: 'update_task'
+Successfully registered tool definition: 'delegate_task'
+Successfully registered tool definition: 'get_agent_status'
+Successfully registered tool definition: 'get_agent_runtime_model'
+Successfully registered tool definition: 'update_agent_runtime_model'
+Successfully registered tool definition: 'generate_image'
+Successfully registered tool definition: 'edit_image'
+Successfully registered tool definition: 'generate_speech'
+Successfully registered tool definition: 'generate_video'
+Registered required tool unit: Project Task Tools
+Registered required tool unit: Task Delegation Tools
+Registered required tool unit: Delegated Agent Tools
+Registered required tool unit: Media Tools
+Successfully registered tool definition: 'create_computer'
+Successfully registered tool definition: 'run_in_computer'
+Successfully registered tool definition: 'stop_computer'
+Successfully registered tool definition: 'destroy_computer'
+Successfully registered tool definition: 'list_computers'
+Registered required tool unit: Computer Tools
+Successfully registered tool definition: 'list_available_agents'
+Successfully registered tool definition: 'list_peer_nodes'
+Successfully registered tool definition: 'list_running_agents'
+Registered required tool unit: Agent Discovery Tools
+Successfully registered tool definition: 'send_message_to'
+Successfully registered tool definition: 'get_handoff_rules'
+Registered required tool unit: Agent Communication Tools
+Successfully registered tool definition: 'list_available_agent_runtimes'
+Successfully registered tool definition: 'propose_runtime_and_model'
+Registered required tool unit: Agent Runtime Tools
+Successfully registered tool definition: 'publish_artifacts'
+Registered required tool unit: Published Artifact Tools
+Registered required tool unit: Browser Tools
+Successfully registered tool definition: 'search_memory'
+Registered required tool unit: Memory Tools
+Overwriting existing tool definition for name: 'search_web'
+Successfully registered tool definition: 'search_web'
+Registered required tool unit: Search Tools
+{"level":30,"time":1798006304041,"pid":1578942,"hostname":"<host>","msg":"Server listening at http://127.0.0.1:37291"}
+{"level":30,"time":1798006304082,"pid":1578942,"hostname":"<host>","msg":"Server listening at http://127.0.0.1:42595"}
+[2026-12-23T06:11:44.082Z] [INFO] [server.runtime] Server listening on 127.0.0.1:42595
+Scheduling Studio-only non-critical startup tasks...
+Background cache pre-loading process has started.
+Populating MCP server config cache for the first time...
+Running MCP tool registration background task...
+Loading and registering all MCP server configurations from file...
+Background task 'Memory Sync Worker' completed successfully.
+Background task 'Memory Hub Staging Sweep' completed successfully.
+Background task 'Memory Search' completed successfully.
+MCP server config cache populated with 0 items.
+Found 0 total MCP server configs.
+Synchronized cached configurations with the core MCP config service.
+Pre-loaded 0 MCP server configs into cache.
+Finished loading and registering all MCP server configurations.
+Background task 'MCP Tool Registration' completed successfully.
+Pre-loaded 33 LLM models into cache.
+Pre-loaded 7 image models into cache.
+Pre-loaded 3 audio models into cache.
+Background application cache pre-loading completed.
+Background task 'Cache Pre-loading' completed successfully.
+Discovering LM Studio models from host: http://127.0.0.1:37569
+Added new custom server setting: AUTOBYTEUS_APPLICATION_PACKAGE_ROOTS
+Server setting 'AUTOBYTEUS_APPLICATION_PACKAGE_ROOTS' updated
+Creating new workspace for rootPath: /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-49-app-log-without-answers/autobyteus-server-ts/tests/.tmp/aabl49-1798006242740-d3cf5c3b/applications/configuration-probe/workspace
+Created metadata-only FileSystemWorkspace at /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-49-app-log-without-answers/autobyteus-server-ts/tests/.tmp/aabl49-1798006242740-d3cf5c3b/applications/configuration-probe/workspace.
+Created and registered workspace ID: agent_ws_748ae4a25baf5f4d2e704917f95282306dd271b78c86462d566c192ae832186f
+Creating new workspace for rootPath: /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-49-app-log-without-answers/autobyteus-server-ts/tests/.tmp/aabl49-1798006242740-d3cf5c3b/applications/configuration-probe/workspace
+Created metadata-only FileSystemWorkspace at /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-49-app-log-without-answers/autobyteus-server-ts/tests/.tmp/aabl49-1798006242740-d3cf5c3b/applications/configuration-probe/workspace.
+Reusing registered workspace ID: agent_ws_748ae4a25baf5f4d2e704917f95282306dd271b78c86462d566c192ae832186f
+MediaStorageService initialized. Media root: /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-49-app-log-without-answers/autobyteus-server-ts/tests/.tmp/aabl49-1798006242740-d3cf5c3b/media
+AgentRuntimeState initialized for agent_id 'probe_solo_52d060bfea4e491cbbb7bae7aa081816'. Initial status: uninitialized. Workspace linked. AgentEventInbox pending initialization. Output data via notifier.
+Agent 'probe_solo_52d060bfea4e491cbbb7bae7aa081816': LLM instance 'LMStudioLLM' and 5 tools prepared and stored in state.
+AgentContext composed for agent_id 'probe_solo_52d060bfea4e491cbbb7bae7aa081816'. Config and State linked.
+Instantiating AgentRuntime for agent_id: 'probe_solo_52d060bfea4e491cbbb7bae7aa081816' with config: 'Probe Solo'.
+AgentWorker initialized for agent_id 'probe_solo_52d060bfea4e491cbbb7bae7aa081816'.
+Registered AgentContext for agent_id 'probe_solo_52d060bfea4e491cbbb7bae7aa081816'. Total registered contexts: 1
+AgentRuntime initialized for agent_id 'probe_solo_52d060bfea4e491cbbb7bae7aa081816'. Context registered.
+Agent facade initialized for agent_id 'probe_solo_52d060bfea4e491cbbb7bae7aa081816'.
+Agent 'probe_solo_52d060bfea4e491cbbb7bae7aa081816' created and stored successfully.
+Agent 'probe_solo_52d060bfea4e491cbbb7bae7aa081816' requesting runtime to start.
+AgentRuntime for 'probe_solo_52d060bfea4e491cbbb7bae7aa081816': Starting worker.
+AgentWorker 'probe_solo_52d060bfea4e491cbbb7bae7aa081816': Starting...
+AgentWorker 'probe_solo_52d060bfea4e491cbbb7bae7aa081816' asyncRun(): Starting.
+Agent 'probe_solo_52d060bfea4e491cbbb7bae7aa081816': Runtime init completed (event store initialized).
+Agent 'probe_solo_52d060bfea4e491cbbb7bae7aa081816': Runtime init completed (status deriver initialized).
+Agent 'probe_solo_52d060bfea4e491cbbb7bae7aa081816': Runtime init completed (AgentEventInbox initialized).
+Agent 'probe_solo_52d060bfea4e491cbbb7bae7aa081816': Runtime init completed (AgentEventScheduler initialized).
+Waiting for agent 'probe_solo_52d060bfea4e491cbbb7bae7aa081816' to become idle (timeout: 30s)...
+AgentEventStream (ID: 5e138134-6a9a-49c5-a8e4-240c7975b03c) initialized for agent_id 'probe_solo_52d060bfea4e491cbbb7bae7aa081816'. Subscribed to notifier.
+Agent 'probe_solo_52d060bfea4e491cbbb7bae7aa081816': Starting direct runtime bootstrap lifecycle.
+AgentExternalEventNotifier (NotifierID: 3d456de1-49b5-4e8f-9b66-f656bd0d2f29, AgentID: probe_solo_52d060bfea4e491cbbb7bae7aa081816) emitted agent_status. Kwarg keys for emit: agent_id,payload
+Agent 'probe_solo_52d060bfea4e491cbbb7bae7aa081816': Bootstrapper starting direct lifecycle execution.
+Agent 'probe_solo_52d060bfea4e491cbbb7bae7aa081816': Running bootstrap step 0 (McpServerPrewarmingStep).
+Agent 'probe_solo_52d060bfea4e491cbbb7bae7aa081816': Executing McpServerPrewarmingStep.
+Agent 'probe_solo_52d060bfea4e491cbbb7bae7aa081816': Running bootstrap step 1 (SystemPromptProcessingStep).
+Agent 'probe_solo_52d060bfea4e491cbbb7bae7aa081816': Executing SystemPromptProcessingStep.
+Agent 'probe_solo_52d060bfea4e491cbbb7bae7aa081816': No configured skills. Skipping skill catalog.
+Agent 'probe_solo_52d060bfea4e491cbbb7bae7aa081816': Final processed system prompt configured and captured. Trace ID: rt_1798006307781_f1f1e151-567b-4b3d-a8b3-6cb01c6a6621. Final length: 3967.
+Agent 'probe_solo_52d060bfea4e491cbbb7bae7aa081816': Running bootstrap step 2 (WorkingContextSnapshotRestoreStep).
+AgentExternalEventNotifier (NotifierID: 3d456de1-49b5-4e8f-9b66-f656bd0d2f29, AgentID: probe_solo_52d060bfea4e491cbbb7bae7aa081816) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentWorker 'probe_solo_52d060bfea4e491cbbb7bae7aa081816' initialized successfully. Entering main event scheduler loop.
+Agent 'probe_solo_52d060bfea4e491cbbb7bae7aa081816' has become idle.
+AgentEventStream (ID: 5e138134-6a9a-49c5-a8e4-240c7975b03c) for 'probe_solo_52d060bfea4e491cbbb7bae7aa081816': close() called. Unsubscribing all listeners and signaling.
+AgentEventStream (ID: c66795ef-a5ed-4bbc-b45c-16ccd0f84af4) initialized for agent_id 'probe_solo_52d060bfea4e491cbbb7bae7aa081816'. Subscribed to notifier.
+Memory file missing: /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-49-app-log-without-answers/autobyteus-server-ts/tests/.tmp/aabl49-1798006242740-d3cf5c3b/memory/agents/probe_solo_52d060bfea4e491cbbb7bae7aa081816/raw_traces_manifest.json
+AgentExternalEventNotifier (NotifierID: 3d456de1-49b5-4e8f-9b66-f656bd0d2f29, AgentID: probe_solo_52d060bfea4e491cbbb7bae7aa081816) emitted agent_turn_started. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 3d456de1-49b5-4e8f-9b66-f656bd0d2f29, AgentID: probe_solo_52d060bfea4e491cbbb7bae7aa081816) emitted agent_status. Kwarg keys for emit: agent_id,payload
+Agent run 'probe_solo_52d060bfea4e491cbbb7bae7aa081816': UserInputContextBuildingProcessor completed. Final content length: 20
+AgentExternalEventNotifier (NotifierID: 3d456de1-49b5-4e8f-9b66-f656bd0d2f29, AgentID: probe_solo_52d060bfea4e491cbbb7bae7aa081816) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 3d456de1-49b5-4e8f-9b66-f656bd0d2f29, AgentID: probe_solo_52d060bfea4e491cbbb7bae7aa081816) emitted agent_status. Kwarg keys for emit: agent_id,payload
+Agent run 'probe_solo_52d060bfea4e491cbbb7bae7aa081816': MediaUrlTransformerProcessor successfully processed media URLs for the CompleteResponse.
+AgentExternalEventNotifier (NotifierID: 3d456de1-49b5-4e8f-9b66-f656bd0d2f29, AgentID: probe_solo_52d060bfea4e491cbbb7bae7aa081816) emitted agent_data_assistant_complete_response. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 3d456de1-49b5-4e8f-9b66-f656bd0d2f29, AgentID: probe_solo_52d060bfea4e491cbbb7bae7aa081816) emitted agent_turn_completed. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 3d456de1-49b5-4e8f-9b66-f656bd0d2f29, AgentID: probe_solo_52d060bfea4e491cbbb7bae7aa081816) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 3d456de1-49b5-4e8f-9b66-f656bd0d2f29, AgentID: probe_solo_52d060bfea4e491cbbb7bae7aa081816) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 3d456de1-49b5-4e8f-9b66-f656bd0d2f29, AgentID: probe_solo_52d060bfea4e491cbbb7bae7aa081816) emitted agent_turn_started. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 3d456de1-49b5-4e8f-9b66-f656bd0d2f29, AgentID: probe_solo_52d060bfea4e491cbbb7bae7aa081816) emitted agent_status. Kwarg keys for emit: agent_id,payload
+Agent run 'probe_solo_52d060bfea4e491cbbb7bae7aa081816': UserInputContextBuildingProcessor completed. Final content length: 18
+AgentExternalEventNotifier (NotifierID: 3d456de1-49b5-4e8f-9b66-f656bd0d2f29, AgentID: probe_solo_52d060bfea4e491cbbb7bae7aa081816) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 3d456de1-49b5-4e8f-9b66-f656bd0d2f29, AgentID: probe_solo_52d060bfea4e491cbbb7bae7aa081816) emitted agent_status. Kwarg keys for emit: agent_id,payload
+Agent run 'probe_solo_52d060bfea4e491cbbb7bae7aa081816': MediaUrlTransformerProcessor successfully processed media URLs for the CompleteResponse.
+AgentExternalEventNotifier (NotifierID: 3d456de1-49b5-4e8f-9b66-f656bd0d2f29, AgentID: probe_solo_52d060bfea4e491cbbb7bae7aa081816) emitted agent_data_assistant_complete_response. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 3d456de1-49b5-4e8f-9b66-f656bd0d2f29, AgentID: probe_solo_52d060bfea4e491cbbb7bae7aa081816) emitted agent_turn_completed. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 3d456de1-49b5-4e8f-9b66-f656bd0d2f29, AgentID: probe_solo_52d060bfea4e491cbbb7bae7aa081816) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 3d456de1-49b5-4e8f-9b66-f656bd0d2f29, AgentID: probe_solo_52d060bfea4e491cbbb7bae7aa081816) emitted agent_status. Kwarg keys for emit: agent_id,payload
+{"level":50,"time":1798006312118,"pid":1578942,"hostname":"<host>","reqId":"req-i","method":"POST","url":"/rest/application-pages/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466161626c34392d6170692d6532652d334e6d306f4c6642253246746d702532466161626c34392d706b672d796e396a6e682532467061636b616765__636f6e66696775726174696f6e2d70726f6265/[REDACTED]/backend/queries/failMarked","statusCode":500,"elapsedMs":136.4977140000119,"msg":"http request completed"}
+Removing agent 'probe_solo_52d060bfea4e491cbbb7bae7aa081816'. Attempting graceful shutdown.
+Agent 'probe_solo_52d060bfea4e491cbbb7bae7aa081816' requesting runtime to stop (timeout: 10s).
+AgentExternalEventNotifier (NotifierID: 3d456de1-49b5-4e8f-9b66-f656bd0d2f29, AgentID: probe_solo_52d060bfea4e491cbbb7bae7aa081816) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentWorker 'probe_solo_52d060bfea4e491cbbb7bae7aa081816': Stop requested.
+AgentExternalEventNotifier (NotifierID: 3d456de1-49b5-4e8f-9b66-f656bd0d2f29, AgentID: probe_solo_52d060bfea4e491cbbb7bae7aa081816) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentWorker 'probe_solo_52d060bfea4e491cbbb7bae7aa081816' asyncRun() loop has finished.
+AgentWorker 'probe_solo_52d060bfea4e491cbbb7bae7aa081816': Running shutdown sequence on worker loop.
+AgentWorker 'probe_solo_52d060bfea4e491cbbb7bae7aa081816': Shutdown resource cleanup completed successfully.
+AgentWorker 'probe_solo_52d060bfea4e491cbbb7bae7aa081816': Shutdown sequence completed.
+Unregistered AgentContext for agent_id 'probe_solo_52d060bfea4e491cbbb7bae7aa081816'.
+AgentRuntime for 'probe_solo_52d060bfea4e491cbbb7bae7aa081816': Context unregistered.
+AgentRuntime for 'probe_solo_52d060bfea4e491cbbb7bae7aa081816' stop() method completed.
+AgentEventStream (ID: c66795ef-a5ed-4bbc-b45c-16ccd0f84af4) for 'probe_solo_52d060bfea4e491cbbb7bae7aa081816': close() called. Unsubscribing all listeners and signaling.
+AgentEventStream (ID: c66795ef-a5ed-4bbc-b45c-16ccd0f84af4) for 'probe_solo_52d060bfea4e491cbbb7bae7aa081816': close() called. Unsubscribing all listeners and signaling.
+Running Prisma migrations...
+Using Prisma engine overrides from bundled: /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-49-app-log-without-answers/node_modules/.pnpm/@prisma+engines@5.22.0/node_modules/@prisma/engines (query=libquery_engine-debian-openssl-3.0.x.so.node, schema=schema-engine-debian-openssl-3.0.x)
+Database migrations completed successfully.
+prisma:info Starting a sqlite pool with 9 connections.
+[2026-12-23T06:11:57.600Z] [INFO] [secret-management.vault] Secret vault: application database
+Initialized server settings service with 42 predefined settings
+CachedMcpServerConfigProvider initialized with a full in-memory cache strategy.
+Node access: local control socket not opened. The node's local control socket path is 190 bytes, longer than the 103 bytes a Unix socket path may have: /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-49-app-log-without-answers/autobyteus-server-ts/tests/.tmp/aabl49-1798006242740-d3cf5c3b/node-access/local-control.sock. Use a shorter data folder path.
+Private network: caller socket not opened. The private network's caller socket path is 187 bytes, longer than the 103 bytes a Unix socket path may have: /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-49-app-log-without-answers/autobyteus-server-ts/tests/.tmp/aabl49-1798006242740-d3cf5c3b/private-network/caller.sock. Use a shorter data folder path.
+Loading workspace packages to trigger registration...
+Successfully loaded workspace packages.
+Creating temp workspace at: /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-49-app-log-without-answers/autobyteus-server-ts/tests/.tmp/aabl49-1798006242740-d3cf5c3b/temp_workspace
+Created metadata-only FileSystemWorkspace at /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-49-app-log-without-answers/autobyteus-server-ts/tests/.tmp/aabl49-1798006242740-d3cf5c3b/temp_workspace.
+Initialized TempWorkspace at /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-49-app-log-without-answers/autobyteus-server-ts/tests/.tmp/aabl49-1798006242740-d3cf5c3b/temp_workspace with fixed ID 'temp_ws_default'
+Temp workspace created and cached with ID: temp_ws_default
+Registering agent customization processors...
+Input processor definition 'WorkspacePathSanitizationProcessor' (class: 'WorkspacePathSanitizationProcessor') registered successfully.
+Registered input processor 'WorkspacePathSanitizationProcessor'.
+Input processor definition 'UserInputContextBuildingProcessor' (class: 'UserInputContextBuildingProcessor') registered successfully.
+Registered input processor 'UserInputContextBuildingProcessor'.
+LLM response processor definition 'MediaUrlTransformerProcessor' (class: 'MediaUrlTransformerProcessor') registered successfully.
+Registered LLM response processor 'MediaUrlTransformerProcessor'.
+Agent customization processor registration complete.
+Successfully registered tool definition: 'read_file'
+Successfully registered tool definition: 'write_file'
+Successfully registered tool definition: 'edit_file'
+Successfully registered tool definition: 'run_bash'
+Successfully registered tool definition: 'search_web'
+Successfully registered tool definition: 'download_media'
+Successfully registered tool definition: 'read_url'
+Registered required tool unit: Core Tools
+Successfully registered tool definition: 'get_project_task'
+Successfully registered tool definition: 'list_projects'
+Successfully registered tool definition: 'list_project_tasks'
+Successfully registered tool definition: 'search_project_tasks'
+Successfully registered tool definition: 'create_project'
+Successfully registered tool definition: 'update_project'
+Successfully registered tool definition: 'create_task'
+Successfully registered tool definition: 'update_task'
+Successfully registered tool definition: 'delegate_task'
+Successfully registered tool definition: 'get_agent_status'
+Successfully registered tool definition: 'get_agent_runtime_model'
+Successfully registered tool definition: 'update_agent_runtime_model'
+Successfully registered tool definition: 'generate_image'
+Successfully registered tool definition: 'edit_image'
+Successfully registered tool definition: 'generate_speech'
+Successfully registered tool definition: 'generate_video'
+Registered required tool unit: Project Task Tools
+Registered required tool unit: Task Delegation Tools
+Registered required tool unit: Delegated Agent Tools
+Registered required tool unit: Media Tools
+Successfully registered tool definition: 'create_computer'
+Successfully registered tool definition: 'run_in_computer'
+Successfully registered tool definition: 'stop_computer'
+Successfully registered tool definition: 'destroy_computer'
+Successfully registered tool definition: 'list_computers'
+Registered required tool unit: Computer Tools
+Successfully registered tool definition: 'list_available_agents'
+Successfully registered tool definition: 'list_peer_nodes'
+Successfully registered tool definition: 'list_running_agents'
+Registered required tool unit: Agent Discovery Tools
+Successfully registered tool definition: 'send_message_to'
+Successfully registered tool definition: 'get_handoff_rules'
+Registered required tool unit: Agent Communication Tools
+Successfully registered tool definition: 'list_available_agent_runtimes'
+Successfully registered tool definition: 'propose_runtime_and_model'
+Registered required tool unit: Agent Runtime Tools
+Successfully registered tool definition: 'publish_artifacts'
+Registered required tool unit: Published Artifact Tools
+Registered required tool unit: Browser Tools
+Successfully registered tool definition: 'search_memory'
+Registered required tool unit: Memory Tools
+Overwriting existing tool definition for name: 'search_web'
+Successfully registered tool definition: 'search_web'
+Registered required tool unit: Search Tools
+Discovering LM Studio models from host: http://127.0.0.1:37569
+{"level":30,"time":1798006317983,"pid":1579180,"hostname":"<host>","msg":"Server listening at http://127.0.0.1:45885"}
+{"level":30,"time":1798006318024,"pid":1579180,"hostname":"<host>","msg":"Server listening at http://127.0.0.1:36879"}
+[2026-12-23T06:11:58.024Z] [INFO] [server.runtime] Server listening on 127.0.0.1:36879
+Creating new workspace for rootPath: /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-49-app-log-without-answers/autobyteus-server-ts/tests/.tmp/aabl49-1798006242740-d3cf5c3b/applications/configuration-probe/workspace
+Created metadata-only FileSystemWorkspace at /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-49-app-log-without-answers/autobyteus-server-ts/tests/.tmp/aabl49-1798006242740-d3cf5c3b/applications/configuration-probe/workspace.
+Created and registered workspace ID: agent_ws_748ae4a25baf5f4d2e704917f95282306dd271b78c86462d566c192ae832186f
+MediaStorageService initialized. Media root: /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-49-app-log-without-answers/autobyteus-server-ts/tests/.tmp/aabl49-1798006242740-d3cf5c3b/media
+AgentRuntimeState initialized for agent_id 'probe_solo_52d060bfea4e491cbbb7bae7aa081816'. Initial status: uninitialized. Workspace linked. AgentEventInbox pending initialization. Output data via notifier.
+Agent 'probe_solo_52d060bfea4e491cbbb7bae7aa081816': LLM instance 'LMStudioLLM' and 5 tools prepared and stored in state.
+AgentContext composed for agent_id 'probe_solo_52d060bfea4e491cbbb7bae7aa081816'. Config and State linked.
+Instantiating AgentRuntime for agent_id: 'probe_solo_52d060bfea4e491cbbb7bae7aa081816' with config: 'Probe Solo'.
+AgentWorker initialized for agent_id 'probe_solo_52d060bfea4e491cbbb7bae7aa081816'.
+Registered AgentContext for agent_id 'probe_solo_52d060bfea4e491cbbb7bae7aa081816'. Total registered contexts: 1
+AgentRuntime initialized for agent_id 'probe_solo_52d060bfea4e491cbbb7bae7aa081816'. Context registered.
+Agent facade initialized for agent_id 'probe_solo_52d060bfea4e491cbbb7bae7aa081816'.
+Agent 'probe_solo_52d060bfea4e491cbbb7bae7aa081816' restored and stored successfully.
+Agent 'probe_solo_52d060bfea4e491cbbb7bae7aa081816' requesting runtime to start.
+AgentRuntime for 'probe_solo_52d060bfea4e491cbbb7bae7aa081816': Starting worker.
+AgentWorker 'probe_solo_52d060bfea4e491cbbb7bae7aa081816': Starting...
+AgentWorker 'probe_solo_52d060bfea4e491cbbb7bae7aa081816' asyncRun(): Starting.
+Agent 'probe_solo_52d060bfea4e491cbbb7bae7aa081816': Runtime init completed (event store initialized).
+Agent 'probe_solo_52d060bfea4e491cbbb7bae7aa081816': Runtime init completed (status deriver initialized).
+Agent 'probe_solo_52d060bfea4e491cbbb7bae7aa081816': Runtime init completed (AgentEventInbox initialized).
+Agent 'probe_solo_52d060bfea4e491cbbb7bae7aa081816': Runtime init completed (AgentEventScheduler initialized).
+Waiting for agent 'probe_solo_52d060bfea4e491cbbb7bae7aa081816' to become idle (timeout: 30s)...
+AgentEventStream (ID: a03a8f91-69ca-4faa-8c86-eaf666cc8e6c) initialized for agent_id 'probe_solo_52d060bfea4e491cbbb7bae7aa081816'. Subscribed to notifier.
+Agent 'probe_solo_52d060bfea4e491cbbb7bae7aa081816': Starting direct runtime bootstrap lifecycle.
+AgentExternalEventNotifier (NotifierID: 6452aa91-74c1-41d3-b03e-c6b54a981cbb, AgentID: probe_solo_52d060bfea4e491cbbb7bae7aa081816) emitted agent_status. Kwarg keys for emit: agent_id,payload
+Agent 'probe_solo_52d060bfea4e491cbbb7bae7aa081816': Bootstrapper starting direct lifecycle execution.
+Agent 'probe_solo_52d060bfea4e491cbbb7bae7aa081816': Running bootstrap step 0 (McpServerPrewarmingStep).
+Agent 'probe_solo_52d060bfea4e491cbbb7bae7aa081816': Executing McpServerPrewarmingStep.
+Agent 'probe_solo_52d060bfea4e491cbbb7bae7aa081816': Running bootstrap step 1 (SystemPromptProcessingStep).
+Agent 'probe_solo_52d060bfea4e491cbbb7bae7aa081816': Executing SystemPromptProcessingStep.
+Agent 'probe_solo_52d060bfea4e491cbbb7bae7aa081816': No configured skills. Skipping skill catalog.
+Agent 'probe_solo_52d060bfea4e491cbbb7bae7aa081816': Final processed system prompt configured and captured. Trace ID: rt_1798006307781_f1f1e151-567b-4b3d-a8b3-6cb01c6a6621. Final length: 3967.
+Agent 'probe_solo_52d060bfea4e491cbbb7bae7aa081816': Running bootstrap step 2 (WorkingContextSnapshotRestoreStep).
+AgentExternalEventNotifier (NotifierID: 6452aa91-74c1-41d3-b03e-c6b54a981cbb, AgentID: probe_solo_52d060bfea4e491cbbb7bae7aa081816) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentWorker 'probe_solo_52d060bfea4e491cbbb7bae7aa081816' initialized successfully. Entering main event scheduler loop.
+Agent 'probe_solo_52d060bfea4e491cbbb7bae7aa081816' has become idle.
+AgentEventStream (ID: a03a8f91-69ca-4faa-8c86-eaf666cc8e6c) for 'probe_solo_52d060bfea4e491cbbb7bae7aa081816': close() called. Unsubscribing all listeners and signaling.
+AgentEventStream (ID: 47f11e68-6147-464d-a541-37b06c5b0990) initialized for agent_id 'probe_solo_52d060bfea4e491cbbb7bae7aa081816'. Subscribed to notifier.
+Memory file missing: /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-49-app-log-without-answers/autobyteus-server-ts/tests/.tmp/aabl49-1798006242740-d3cf5c3b/memory/agents/probe_solo_52d060bfea4e491cbbb7bae7aa081816/raw_traces_manifest.json
+Scheduling Studio-only non-critical startup tasks...
+Background cache pre-loading process has started.
+Populating MCP server config cache for the first time...
+Running MCP tool registration background task...
+Loading and registering all MCP server configurations from file...
+Background task 'Memory Sync Worker' completed successfully.
+Background task 'Memory Hub Staging Sweep' completed successfully.
+Background task 'Memory Search' completed successfully.
+MCP server config cache populated with 0 items.
+Found 0 total MCP server configs.
+Synchronized cached configurations with the core MCP config service.
+Pre-loaded 0 MCP server configs into cache.
+Finished loading and registering all MCP server configurations.
+Background task 'MCP Tool Registration' completed successfully.
+Pre-loaded 34 LLM models into cache.
+Pre-loaded 7 image models into cache.
+Pre-loaded 3 audio models into cache.
+Background application cache pre-loading completed.
+Background task 'Cache Pre-loading' completed successfully.

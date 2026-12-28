@@ -1,0 +1,24 @@
+# IMP-19: a power cut just after Share (storage VM's 'tart run' process killed)
+Step: join/powercut.mjs: share, another file is flushed (as the node's database does), 1 s, kill, boot, read the records
+Environment: Ubuntu 24.04 arm64 VM (ext4, commit=30), built server, packed extension
+Date: 2026-12-23
+
+## Before: part at be5bbe4
+before share: share.json absent; connections.json absent; 66
+shared: share.json 162 bytes; connections.json absent; 180
+waited 1000 ms after sharing
+another file flushed; commit options: rw,relatime,discard,errors=remount-ro,commit=30
+power cut
+after boot: share.json 0 bytes; connections.json absent; 180
+node up after 4s at 192.168.64.10
+state: office state: 500 {"code":"ACTION_FAILED","message":"Unexpected end of JSON input"}
+
+## After: part at c04ad1f (server/index.mjs replaced in the installed package)
+before share: share.json absent; connections.json absent; 66
+shared: share.json 162 bytes; connections.json absent; 180
+waited 1000 ms after sharing
+another file flushed; commit options: rw,relatime,discard,errors=remount-ro,commit=30
+power cut
+after boot: share.json 162 bytes; connections.json absent; 180
+node up after 4s at 192.168.64.10
+state: {"name":"projects","folder":"/home/admin/j/real-projects","path":"/Volumes/autobyteus-files/projects","state":"ok","disk":"cloudimg-rootfs","mount":"/","freeBytes":9136082944,"sizeBytes":18253459456,"computers":[]}

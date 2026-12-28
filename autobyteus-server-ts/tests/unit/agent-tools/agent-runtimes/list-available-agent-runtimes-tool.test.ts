@@ -17,7 +17,8 @@ import { AvailableAgentRuntimesResolver } from "../../../../src/api/graphql/type
 import {
   configureAvailableAgentRuntimesService, type AvailableAgentRuntimesService,
 } from "../../../../src/available-agent-runtimes/available-agent-runtimes-service.js";
-import type { AvailableAgentRuntimesReport } from "../../../../src/available-agent-runtimes/available-agent-runtimes-report.js";
+import type { AccountsReport, AvailableAgentRuntimesReport } from "../../../../src/available-agent-runtimes/available-agent-runtimes-report.js";
+import { SWITCH_AGENT_RUNTIME_ACCOUNT_TOOL_NAME } from "../../../../src/agent-tools/agent-runtimes/switch-agent-runtime-account-contract.js";
 import { testMemberExecutionContext } from "../../../fixtures/current-team-run-fixtures.js";
 import { OFF_DISCOVERY } from "../../../helpers/explicit-host-collaborators.js";
 
@@ -45,6 +46,9 @@ const TOOL_RESULT = {
     ] },
   ],
 };
+
+/** The session of an agent with the list tool alone; `never` because the tool reads nothing else of it. */
+const PLAIN_SESSION = { enabledTools: [LIST_AVAILABLE_AGENT_RUNTIMES_TOOL_NAME] } as never;
 
 let binding: { close(): void } | null = null;
 const bindService = () => {
@@ -95,7 +99,7 @@ describe("list_available_agent_runtimes", () => {
       .toEqual([LIST_AVAILABLE_AGENT_RUNTIMES_TOOL_NAME]);
     const [adapter] = new ListAvailableAgentRuntimesMcpAdapterProvider(OFF_DISCOVERY).getAdapters();
     expect(adapter!.definition.description).toBe(LIST_AVAILABLE_AGENT_RUNTIMES_TOOL_DESCRIPTION);
-    await expect(adapter!.execute({ session: {} as never, rawArguments: {} })).resolves.toEqual({ kind: "mcp_tool_result",
+    await expect(adapter!.execute({ session: PLAIN_SESSION, rawArguments: {} })).resolves.toEqual({ kind: "mcp_tool_result",
       result: { content: [{ type: "text", text: JSON.stringify(TOOL_RESULT) }], structuredContent: TOOL_RESULT } });
   });
 
@@ -104,7 +108,7 @@ describe("list_available_agent_runtimes", () => {
     const tool = defaultToolRegistry.createTool(LIST_AVAILABLE_AGENT_RUNTIMES_TOOL_NAME) as unknown as { _execute(): Promise<string> };
     await expect(tool._execute()).rejects.toThrow(LIST_AVAILABLE_AGENT_RUNTIMES_UNAVAILABLE);
     const [adapter] = new ListAvailableAgentRuntimesMcpAdapterProvider(OFF_DISCOVERY).getAdapters();
-    await expect(adapter!.execute({ session: {} as never, rawArguments: {} })).resolves.toEqual({ kind: "mcp_tool_result",
+    await expect(adapter!.execute({ session: PLAIN_SESSION, rawArguments: {} })).resolves.toEqual({ kind: "mcp_tool_result",
       result: { content: [{ type: "text", text: LIST_AVAILABLE_AGENT_RUNTIMES_UNAVAILABLE }], isError: true } });
   });
 });
@@ -131,7 +135,7 @@ it("forwards the focused read and lists known IDs on a bad name on both transpor
   registerAgentRuntimesTools();
   const tool = defaultToolRegistry.createTool(LIST_AVAILABLE_AGENT_RUNTIMES_TOOL_NAME);
   const [adapter] = new ListAvailableAgentRuntimesMcpAdapterProvider(OFF_DISCOVERY).getAdapters();
-  const mcp = (runtime: string) => adapter!.execute({ session: {} as never, rawArguments: { runtime } });
+  const mcp = (runtime: string) => adapter!.execute({ session: PLAIN_SESSION, rawArguments: { runtime } });
   const text = await tool.execute({}, { runtime: "grok_build" });
   expect(JSON.parse(String(text)).agentRuntimes).toHaveLength(1);
   await expect(mcp("grok_build")).resolves.toMatchObject({ result: { content: [{ text }] } });
@@ -147,22 +151,87 @@ describe("list_available_agent_runtimes with node (autobyteus-771 DEC-017)", () 
 
   it("answers the peer's own report, asked through the host's discovery with the runtime", async () => {
     const { channel, listAvailableAgentRuntimes } = discovery(REPORT);
-    await expect(listAvailableAgentRuntimesFor({ node: " docker ", runtime: " grok_build " }, channel)).resolves.toBe(REPORT);
+    await expect(listAvailableAgentRuntimesFor({ node: " docker ", runtime: " grok_build " }, channel, [])).resolves.toBe(REPORT);
     expect(listAvailableAgentRuntimes).toHaveBeenCalledWith("docker", "grok_build");
   });
 
   it("answers the peer's refusal in its words, and refuses an empty node or a non-string runtime before asking", async () => {
     const refused = discovery({ accepted: false, code: "PEER_UNKNOWN", message: 'There is no peer node named "dock".' });
-    await expect(listAvailableAgentRuntimesFor({ node: "dock" }, refused.channel)).resolves.toBe('There is no peer node named "dock".');
+    await expect(listAvailableAgentRuntimesFor({ node: "dock" }, refused.channel, [])).resolves.toBe('There is no peer node named "dock".');
     const { channel, listAvailableAgentRuntimes } = discovery(REPORT);
-    await expect(listAvailableAgentRuntimesFor({ node: " " }, channel)).resolves.toBe("node must be a peer node's name from list_peer_nodes.");
-    await expect(listAvailableAgentRuntimesFor({ node: "docker", runtime: 3 }, channel)).resolves.toBe("runtime must be one runtime ID.");
+    await expect(listAvailableAgentRuntimesFor({ node: " " }, channel, [])).resolves.toBe("node must be a peer node's name from list_peer_nodes.");
+    await expect(listAvailableAgentRuntimesFor({ node: "docker", runtime: 3 }, channel, [])).resolves.toBe("runtime must be one runtime ID.");
     expect(listAvailableAgentRuntimes).not.toHaveBeenCalled();
   });
 
   it("over MCP and on a host without remote collaboration: the discovery's refusal as an error result", async () => {
     const [adapter] = new ListAvailableAgentRuntimesMcpAdapterProvider(OFF_DISCOVERY).getAdapters();
-    const result = await adapter!.execute({ session: {} as never, rawArguments: { node: "docker" } });
+    const result = await adapter!.execute({ session: PLAIN_SESSION, rawArguments: { node: "docker" } });
     expect(result).toMatchObject({ kind: "mcp_tool_result", result: { isError: true, content: [{ type: "text", text: expect.any(String) }] } });
+  });
+});
+
+describe("list_available_agent_runtimes for an agent that can switch accounts (autobyteus-979)", () => {
+  const BOTH = [LIST_AVAILABLE_AGENT_RUNTIMES_TOOL_NAME, SWITCH_AGENT_RUNTIME_ACCOUNT_TOOL_NAME];
+  const ACCOUNTS: AccountsReport = {
+    checkedAt: REPORT.checkedAt,
+    agentRuntimes: [{
+      runtime: "grok_build", name: "Grok", models: [{ id: "grok-4.7", name: "Grok 4.7" }],
+      accountInUse: { accountId: "default", email: "a@example.com", limits: "not reported" },
+      otherAccounts: [{ accountId: "second", signIn: "signed out" }],
+    }],
+  };
+  const bind = () => {
+    const read = vi.fn(async () => REPORT);
+    const readAccounts = vi.fn(async (kind?: string) => kind !== undefined && kind !== "grok_build" ? null
+      : { report: ACCOUNTS, signedOutRuntimes: new Set<string>() });
+    binding = configureAvailableAgentRuntimesService(
+      { read, readAccounts, knownRuntimes: () => ["grok_build"] } as unknown as AvailableAgentRuntimesService);
+    return { read, readAccounts };
+  };
+  /** What each host answers to an agent whose definition lists these tools. */
+  const hosts = {
+    AutoByteus: (toolNames: string[]) => {
+      registerAgentRuntimesTools();
+      const resolved = resolveAutoByteusAgentTools({ peerDiscovery: OFF_DISCOVERY, agentDefinition: { name: "Manager", toolNames } as never,
+        runtimeToolExposure: buildRuntimeAgentToolExposure(toolNames, null), senderRunId: "run-a", memberExecutionContext: null,
+        logger: { warn: vi.fn(), error: vi.fn() } });
+      const tool = resolved.tools.find((candidate) => (candidate.constructor as { getName?(): string }).getName?.()
+        === LIST_AVAILABLE_AGENT_RUNTIMES_TOOL_NAME) as unknown as { _execute(context: unknown, args: object): Promise<string> };
+      return async (args: Record<string, unknown>) => tool._execute({}, args);
+    },
+    "Agent Tools MCP": (toolNames: string[]) => {
+      const [adapter] = new ListAvailableAgentRuntimesMcpAdapterProvider(OFF_DISCOVERY).getAdapters();
+      return async (args: Record<string, unknown>) => {
+        const answer = await adapter!.execute({ session: { enabledTools: toolNames } as never, rawArguments: args });
+        const { content, isError } = (answer as unknown as { result: { content: { text: string }[]; isError?: boolean } }).result;
+        if (isError) throw new Error(content[0]!.text);
+        return content[0]!.text;
+      };
+    },
+  };
+
+  it.each(Object.entries(hosts))("on %s: by account, with and without a runtime (AC-001)", async (_host, ask) => {
+    const { read, readAccounts } = bind();
+    const answer = ask(BOTH);
+    expect(JSON.parse(await answer({}))).toEqual(ACCOUNTS);
+    expect(JSON.parse(await answer({ runtime: "grok_build" }))).toEqual(ACCOUNTS);
+    await expect(answer({ runtime: "wrong" })).rejects.toThrow("Known runtimes: grok_build");
+    expect(readAccounts.mock.calls).toEqual([[], ["grok_build"], ["wrong"]]);
+    expect(read).not.toHaveBeenCalled();
+  });
+
+  it.each(Object.entries(hosts))("on %s: an agent without the switch tool gets today's report, and no account is read (AC-008)", async (_host, ask) => {
+    const { read, readAccounts } = bind();
+    expect(JSON.parse(await ask([LIST_AVAILABLE_AGENT_RUNTIMES_TOOL_NAME])({}))).toEqual(TOOL_RESULT);
+    expect(read).toHaveBeenCalledOnce();
+    expect(readAccounts).not.toHaveBeenCalled();
+  });
+
+  it("answers for a peer node without accounts, also to an agent that can switch (AC-008)", async () => {
+    const { readAccounts } = bind();
+    const channel = { ...OFF_DISCOVERY(), listAvailableAgentRuntimes: async () => REPORT } as unknown as PeerDiscoveryChannel;
+    await expect(listAvailableAgentRuntimesFor({ node: "docker" }, channel, BOTH)).resolves.toBe(REPORT);
+    expect(readAccounts).not.toHaveBeenCalled();
   });
 });

@@ -40,8 +40,28 @@ export type ApplicationAgentTeamBinding = ApplicationAgentBindingFields & {
     subject: "TEAM_RUN";
     teamRunId: string;
     definitionId: string;
+    /** The Team's current members: whom the application can write to. */
     members: ApplicationAgentTeamBindingMember[];
+    /**
+     * Members the Team definition removed, each with the address it had; their runs stay the binding's. Absent: none,
+     * or an older AutoByteus. Not a target.
+     */
+    formerMembers?: ApplicationAgentTeamBindingMember[];
   };
+};
+
+/**
+ * The member whose run this is, current or former: the one that published a file or created a computer. `null` for a
+ * single Agent's binding and for a run that is no member's.
+ */
+export const applicationMemberOfRun = (
+  binding: ApplicationAgentBinding | ApplicationAgentTeamBinding,
+  agentRunId: string,
+): ApplicationAgentTeamBindingMember | null => {
+  if (binding.runtime.subject !== "TEAM_RUN") return null;
+  return binding.runtime.members.find((member) => member.agentRunId === agentRunId)
+    ?? binding.runtime.formerMembers?.find((member) => member.agentRunId === agentRunId)
+    ?? null;
 };
 
 export type ApplicationAgentBindingListFilter = {

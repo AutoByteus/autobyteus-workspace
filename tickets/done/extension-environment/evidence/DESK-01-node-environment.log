@@ -1,0 +1,20 @@
+# case: DESK-01 (copied output, taken in the VM while the app was running)
+# command: read /proc/<node pid>/{cgroup,environ} and the mounted app's server files over SSH
+# commit: ad27ceeaf1 (AppImage of FRESH-01, sha256 3a5d3d7101587d6f...)
+# environment: QEMU/KVM Ubuntu 26.04 VM, GNOME Shell 50.1 Wayland, managed install, app opened from GNOME's search
+# date: 2026-12-26
+
+## the new build's node
+node pid 6197 cgroup /user.slice/user-1000.slice/user@1000.service/app.slice/app-gnome-autobyteus\x2dmanaged-5965.scope
+/tmp/.mount_AutoByL665Ai/resources/server/dist/extensions/domain/extension-requirements.js
+/tmp/.mount_AutoByL665Ai/resources/server/dist/extensions/services/user-desktop.js
+XDG_CURRENT_DESKTOP=ubuntu:GNOME
+XDG_SESSION_TYPE=wayland
+(no LD_LIBRARY_PATH in the node's environment)
+
+## the released v1.5.21-beta.14 node in the same session, opened from Files (same packaging)
+XDG_CURRENT_DESKTOP=ubuntu:GNOME
+XDG_SESSION_TYPE=wayland
+APPIMAGE=/opt/autobyteus-desktop/1000/app/AutoByteus.AppImage
+--- gnome-shell --version with that node process environment:
+GNOME Shell 50.1

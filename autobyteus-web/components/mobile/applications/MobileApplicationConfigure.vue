@@ -1,15 +1,16 @@
 <template>
   <!-- autobyteus-781 (UC-012, UIS-005, DEC-016..018): an application's Configure on the phone, over the desktop's setup
        (useApplicationLaunchSetup). Each agent or team once, by its own name, with New run's Runtime and Model rows (and the
-       model's settings) and Folder row; then the app's settings. Keys show their state only (DEC-017). One Save sends every
-       changed part; a part the node refuses shows its reason there. -->
+       model's settings) and Folder row, under the desktop's sentence on which conversations they reach (autobyteus-86,
+       autobyteus-98); then the app's settings. Keys show their state only (DEC-017). One Save sends every changed part; a
+       part the node refuses shows its reason there, and one whose Save told of conversations shows that there. -->
   <section class="fixed inset-0 z-30 flex h-[100dvh] flex-col bg-white text-slate-900" data-testid="mobile-application-configure">
     <header class="flex h-12 flex-shrink-0 items-center border-b border-slate-200 bg-white pl-1 pr-1">
       <button
         type="button"
         class="flex h-12 min-w-0 items-center gap-2 rounded-full pl-3 pr-4 text-slate-600 active:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
         data-testid="mobile-application-configure-back"
-        @click="$emit('back')"
+        @click="leave"
       >
         <Icon icon="heroicons:arrow-left-20-solid" class="h-6 w-6 flex-shrink-0" aria-hidden="true" />
         <span class="truncate text-base font-medium text-slate-700">{{ appName }}</span>
@@ -18,6 +19,9 @@
     </header>
 
     <div class="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-6" data-testid="mobile-application-configure-scroll">
+      <!-- autobyteus-72: the desktop's notice of missing extensions, with "on {node}" and no link: a phone has no Settings for it. -->
+      <ApplicationRequiredExtensionsNotice class="mt-3" :application-id="applicationId" :app-name="appName" :node-name="nodeName" :links-to-settings="false" />
+
       <p v-if="setup.loading && !setup.configurationViews.length" class="mt-6 flex items-center gap-2 text-[0.9375rem] font-medium text-slate-600" role="status">
         <Icon icon="heroicons:arrow-path-20-solid" class="h-4 w-4 animate-spin text-slate-400 motion-reduce:animate-none" aria-hidden="true" />
         Loading…
@@ -34,6 +38,8 @@
         <p v-for="fix in chooseFixes" :key="fix" class="mt-2">{{ fix }}</p>
         <button type="button" class="mt-3 h-11 rounded-lg border border-amber-300 bg-white px-4 text-sm font-medium text-amber-900 active:bg-amber-100 disabled:opacity-60" :disabled="setup.checking" data-testid="mobile-application-readiness-check" @click="setup.checkAgain()">{{ setup.checking ? 'Checking…' : 'Check again' }}</button>
       </section>
+
+      <p v-if="editableViews.length" class="mt-3 text-sm leading-5 text-slate-500" data-testid="mobile-application-new-conversations-note">{{ t('applications.components.applications.ApplicationLaunchSetupPanel.newConversationsNote') }}</p>
 
       <section v-for="(view, index) in editableViews" :key="view.slot.slotKey" :class="index > 0 ? 'mt-3' : ''" :data-testid="`mobile-application-slot-${view.slot.slotKey}`">
         <h2 class="flex min-h-[2.75rem] items-center gap-2.5 pt-2">
@@ -84,6 +90,13 @@
           </template>
         </MobileChoiceSheet>
         <p v-if="setup.saveErrors[view.slot.slotKey]" :class="REFUSAL" class="mt-2" role="alert" :data-testid="`mobile-application-slot-error-${view.slot.slotKey}`">{{ setup.saveErrors[view.slot.slotKey] }}</p>
+        <p
+          v-if="setup.saveMessages[view.slot.slotKey]?.aboutConversations"
+          class="mt-2 rounded-xl border p-3 text-sm"
+          :class="setup.saveMessages[view.slot.slotKey]!.failed ? 'border-amber-200 bg-amber-50 text-amber-900' : 'border-emerald-200 bg-emerald-50 text-emerald-800'"
+          role="status"
+          :data-testid="`mobile-application-slot-message-${view.slot.slotKey}`"
+        >{{ setup.saveMessages[view.slot.slotKey]!.text }}</p>
       </section>
 
       <section v-if="fields.length" class="mt-3" data-testid="mobile-application-settings">
@@ -110,7 +123,8 @@
          "Saving…", and the rows wait. A refusal keeps the bar; a change back to the saved values takes it away. -->
     <Transition enter-from-class="translate-y-full" enter-active-class="transition-transform duration-200 ease-out" leave-to-class="translate-y-full" leave-active-class="transition-transform duration-150 ease-in">
       <div v-if="dirty || saving" class="flex-shrink-0 border-t border-slate-200 bg-white px-4 pt-3 shadow-[0_-4px_12px_rgba(15,23,42,0.06)]" style="padding-bottom: max(0.75rem, env(safe-area-inset-bottom))" data-testid="mobile-application-configure-save-bar">
-        <p v-if="isRunning" class="pb-2 text-[0.8125rem] leading-5 text-slate-500" data-testid="mobile-application-configure-running-note">{{ t('applications.fullMode.changesApplyNote', { name: appName }) }}</p>
+        <!-- autobyteus-86: for changed Settings only; the sentence above the agents says what their changes reach. -->
+        <p v-if="isRunning && setup.configuration.dirty" class="pb-2 text-[0.8125rem] leading-5 text-slate-500" data-testid="mobile-application-configure-running-note">{{ t('applications.fullMode.changesApplyNote', { name: appName }) }}</p>
         <button
           type="button"
           class="flex h-14 w-full items-center justify-center gap-2 rounded-2xl bg-blue-600 px-4 text-base font-bold text-white active:bg-blue-700 disabled:cursor-wait"
@@ -130,6 +144,7 @@
 import { Icon } from '@iconify/vue';
 import { computed, onMounted, reactive, ref, toRef } from 'vue';
 import type { ApplicationLaunchSlotView } from '@autobyteus/application-sdk-contracts';
+import ApplicationRequiredExtensionsNotice from '~/components/applications/setup/ApplicationRequiredExtensionsNotice.vue';
 import MobileApplicationSettingRow from '~/components/mobile/applications/MobileApplicationSettingRow.vue';
 import MobileChoiceSheet from '~/components/mobile/newRun/MobileChoiceSheet.vue';
 import MobileRuntimeModelRows from '~/components/mobile/newRun/MobileRuntimeModelRows.vue';
@@ -227,11 +242,16 @@ const openPath = async (view: ApplicationLaunchSlotView): Promise<void> => {
 };
 
 const saving = ref(false);
+/** Saved, and still here to say what happened to the conversations (autobyteus-98): leaving then counts as the Save's. */
+const savedHere = ref(false);
+const leave = (): void => { if (savedHere.value) emit('saved'); else emit('back'); };
 async function save(): Promise<void> {
   if (saving.value) return;
   saving.value = true;
   try {
-    if (await setup.saveAll()) emit('saved');
+    if (!await setup.saveAll()) return;
+    if (editableViews.value.some((view) => setup.saveMessages[view.slot.slotKey]?.aboutConversations)) savedHere.value = true;
+    else emit('saved');
   } finally {
     saving.value = false;
   }

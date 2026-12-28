@@ -1,0 +1,63 @@
+// Kept from the contract prototype of autobyteus-687 (W7 to W9b), for the second ticket. Moved out of the server's tests
+// on 2026-12-23; W7 still has the monthly limit of before SR-015. It ran in
+// autobyteus-server-ts/tests/unit/token-usage/projections/ with these imports:
+//   vitest; RunKeys from src/secret-management/run-keys.js; SecretValue and ResolvedKey from autobyteus-ts/secrets
+type Billing = "per_token" | "subscription" | "local" | "unknown";
+
+/** Spend per key and period from the daily totals (contract C-3 with `key_id`), and the limit (C-7, C-8). */
+type DailyKeySpend = { day: string; key_id: string | null; billing: Billing; cost: number | null; tokens: number };
+type SpendLimit = { key_id: string; amount_usd: number; period: "month" | "none"; counts_from: string };
+const spendOf = (days: DailyKeySpend[], limit: SpendLimit, today: string) => {
+  const from = limit.period === "month" ? `${today.slice(0, 7)}-01` : limit.counts_from;
+  const counted = days.filter((d) => d.key_id === limit.key_id && d.day >= from);
+  return { from, spent: counted.reduce((s, d) => s + (d.cost ?? 0), 0), unpriced_tokens: counted.filter((d) => d.cost === null).reduce((s, d) => s + d.tokens, 0) };
+};
+
+describe("spend limit contract prototype", () => {
+  const KEY = "aaaaaaaaaaaa";
+  const limit: SpendLimit = { key_id: KEY, amount_usd: 200, period: "month", counts_from: "2026-12-01" };
+  const days: DailyKeySpend[] = [
+    { day: "2026-11-30", key_id: KEY, billing: "per_token", cost: 500, tokens: 1 },
+    { day: "2026-12-02", key_id: KEY, billing: "per_token", cost: 100, tokens: 1 },
+    { day: "2026-12-03", key_id: KEY, billing: "per_token", cost: null, tokens: 12_000 },
+    { day: "2026-12-03", key_id: "bbbbbbbbbbbb", billing: "per_token", cost: 90, tokens: 1 },
+    { day: "2026-12-03", key_id: null, billing: "subscription", cost: 70, tokens: 1 },
+  ];
+
+  it("W7 spend: this key, this month, priced only; unpriced tokens said; month change starts again", () => {
+    expect(spendOf(days, limit, "2026-12-21")).toEqual({ from: "2026-12-01", spent: 100, unpriced_tokens: 12_000 });
+    expect(spendOf(days, limit, "2027-01-01")).toEqual({ from: "2027-01-01", spent: 0, unpriced_tokens: 0 });
+    expect(spendOf(days, { ...limit, period: "none", counts_from: "2026-11-30" }, "2027-01-01").spent).toBe(600);
+  });
+
+  it("W8 warning once: only the call that crosses 80 % warns, without a stored mark", () => {
+    const crosses = (before: number, after: number) => before < 0.8 * 200 && after >= 0.8 * 200;
+    expect([[100, 150], [150, 161], [161, 170]].map(([a, b]) => crosses(a!, b!))).toEqual([false, true, false]);
+  });
+
+  it("W9 the limit stops the next call of a run that already holds its key, and another key lets it continue", async () => {
+    let inUse = { keyring: "provider.anthropic.api-key", keyId: KEY, label: "Company", value: SecretValue.fromString("synthetic-a"), vault: null } as ResolvedKey;
+    const runKeys = new RunKeys(() => ({ keyringOf: () => "provider.anthropic.api-key", resolveKey: async () => inUse, askAnew: () => undefined }) as never);
+    let spent = 199;
+    const reached = (keyId: string) => keyId === KEY && spent >= limit.amount_usd;
+    /** What `RunKeys.keyFor` will do itself: ask the limit for a held key too, and let go of a blocked one. */
+    const keyForCall = async () => {
+      const key = await runKeys.keyFor("run-w9", {} as never);
+      if (!reached(key.keyId)) return key;
+      await runKeys.noteRefusedByProvider("run-w9", key);
+      throw new Error("SPEND_LIMIT_REACHED");
+    };
+    expect((await keyForCall()).label).toBe("Company");
+    spent = 201; // the running call ended past the limit
+    await expect(keyForCall()).rejects.toThrow("SPEND_LIMIT_REACHED");
+    inUse = { ...inUse, keyId: "bbbbbbbbbbbb", label: "Private", value: SecretValue.fromString("synthetic-b") };
+    expect((await keyForCall()).label).toBe("Private");
+  });
+
+  it("W9b today a held key is given out without any question: the check must come before it", async () => {
+    let lookups = 0;
+    const runKeys = new RunKeys(() => ({ keyringOf: () => "k", resolveKey: async () => { lookups += 1; return { keyring: "k", keyId: KEY, label: "Company", value: SecretValue.fromString("s"), vault: null }; }, askAnew: () => undefined }) as never);
+    await runKeys.keyFor("r", {} as never); await runKeys.keyFor("r", {} as never);
+    expect(lookups).toBe(1);
+  });
+});

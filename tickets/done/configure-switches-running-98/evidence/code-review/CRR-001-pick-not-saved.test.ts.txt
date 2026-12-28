@@ -1,0 +1,67 @@
+// Code review probe CRR-001 (autobyteus-98): the real save service on the real launch configuration service.
+// Faked: the stores, the package's own values and "is the model available"; invented data only.
+import { buildOpenAICompatibleEndpointModelIdentifier } from "autobyteus-ts/llm/openai-compatible-endpoint-model.js";
+import { appendFileSync } from "node:fs";
+import { expect, it, vi } from "vitest";
+import { ApplicationLaunchSaveService } from "../../../src/application-orchestration/services/application-launch-save-service.js";
+import { ApplicationLaunchConfigurationService } from "../../../src/application-platform/launch-configuration/application-launch-configuration-service.js";
+import { ApplicationCurrentModelSelectionPolicy } from "../../../src/application-platform/launch-configuration/application-current-model-selection-policy.js";
+
+const LOCAL = buildOpenAICompatibleEndpointModelIdentifier("home-server", "local-model");
+const ref = { source: "bundle", kind: "AGENT_TEAM", localId: "desk" } as const;
+const prov = { kind: "PACKAGE_AGENT_DEFAULT", agentDefinitionId: "d" };
+const provenance = { runtimeKind: prov, llmModelIdentifier: prov, llmConfig: prov };
+const values = { runtimeKind: "autobyteus", llmModelIdentifier: LOCAL, llmConfig: null, provenance };
+
+const setup = (serverIsUp: () => boolean, withSharedDefault: boolean) => {
+  let stored: any = null;
+  const store = {
+    listOverrides: async () => stored ? [structuredClone(stored)] : [],
+    getOverride: async () => stored ? structuredClone(stored) : null,
+    upsertOverride: vi.fn(async (_a: string, next: any) => {
+      stored = { slotKey: "desk", launchOverride: { state: "parsed", value: next.launchOverride }, legacyLaunchDefaults: { state: "absent" }, updatedAt: next.updatedAt };
+    }),
+    removeOverride: async () => { stored = null; },
+  };
+  const configuration = new ApplicationLaunchConfigurationService({
+    applicationBundleService: { getApplicationById: async () => ({ id: "app", executionResourceSlots: [{ slotKey: "desk", defaultExecutionResourceRef: ref }] }) } as never,
+    overrideStore: store as never,
+    executionResourceResolver: { resolveExecutionResource: async () => ({ ...ref, definitionId: "desk-def", name: "Desk", applicationId: "app" }) } as never,
+    baselineBuilder: { build: async () => ({
+      slotKey: "desk", executionResourceRef: ref, resourceDefinitionId: "desk-def", resourceKind: "AGENT_TEAM",
+      teamScopes: withSharedDefault ? [{ teamAddress: "/", teamDefinitionId: "desk-def", displayName: "Desk", ...values }] : [],
+      leaves: ["/writer", "/reader"].map((memberAddress) => ({ memberAddress, displayName: memberAddress.slice(1), agentDefinitionId: `def-${memberAddress}`, ...values })),
+    }) } as never,
+    hostCapabilityValidator: { validate: async () => [] } as never,
+    currentModelSelectionPolicy: new ApplicationCurrentModelSelectionPolicy({
+      ensureAutoByteusModelAvailable: async () => { if (!serverIsUp()) throw new Error("connect ECONNREFUSED"); },
+      requireCurrentAutoByteusModelIdentifier: async () => undefined,
+    }),
+    resolveWorkspaceRootPath: () => "/runtime/app",
+  });
+  const bindings = ["c1", "c2"].map((bindingId) => ({ bindingId, status: "ATTACHED", executionResourceRef: ref,
+    runtime: { subject: "TEAM_RUN", teamRunId: bindingId, members: [{ memberAddress: "/writer" }, { memberAddress: "/reader" }] } }));
+  const applyWaitingSwitches = vi.fn(async () => [{ kind: "switched" as const }]);
+  const save = new ApplicationLaunchSaveService({ configurationService: configuration,
+    bindingStore: { listBindings: async () => bindings, getBinding: async (_a: string, id: string) => bindings.find((b) => b.bindingId === id) } as never,
+    continuation: { applyWaitingSwitches } });
+  const shown = async () => Object.fromEntries((await configuration.getApplicationLaunchConfigurationView("app")).slots[0]!.effectiveConfiguration!
+    .leaves.map((leaf) => [leaf.memberAddress, `${leaf.runtimeKind}/${leaf.llmModelIdentifier === LOCAL ? "LOCAL" : leaf.llmModelIdentifier}`]));
+  return { save, shown, applyWaitingSwitches };
+};
+const pick = { runtimeKind: "codex_app_server", llmModelIdentifier: "gpt-x", llmConfig: null };
+
+it.each([
+  ["control: model server up", true, false],
+  ["model server down, one member picked", false, false],
+  ["model server down, both members picked, no shared default", false, false],
+  ["model server down, both members picked, team's shared default on it too", false, true],
+] as const)("%s", async (name, up, shared) => {
+  const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+  const { save, shown, applyWaitingSwitches } = setup(() => up, shared);
+  await save.savePick("app", { bindingId: "c1", memberAddress: "/writer" }, pick);
+  if (name.includes("both")) await save.savePick("app", { bindingId: "c1", memberAddress: "/reader" }, pick);
+  appendFileSync(process.env.PROBE_RESULT ?? "/tmp/cr98-probe-result.txt", JSON.stringify({ name, configureShows: await shown(), otherConversationSwitched: applyWaitingSwitches.mock.calls.length, warnings: warn.mock.calls.map((c) => c[0]) }, null, 1) + "\n");
+  warn.mockRestore();
+  expect(true).toBe(true);
+});

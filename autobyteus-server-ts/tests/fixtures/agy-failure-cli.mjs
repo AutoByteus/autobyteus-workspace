@@ -18,6 +18,9 @@ if (arg === "--version") {
   // script a used-up limit group (autobyteus-32 U4b); without it the command fails, as an unreadable usage does.
   if (process.env.AGY_FAKE_USAGE_FILE && existsSync(process.env.AGY_FAKE_USAGE_FILE)) process.stdout.write(readFileSync(process.env.AGY_FAKE_USAGE_FILE, "utf8"));
   else { process.stderr.write("Error: usage unavailable\n"); process.exitCode = 1; }
+} else if (arg === "login") {
+  // `agy login --status`, which names the signed-in account: a query, not a run. This CLI knows no account.
+  process.stderr.write("Error: no account information\n"); process.exitCode = 1;
 } else if (arg === "models") {
   // AGY_FAKE_EXTRA_MODELS (comma-separated ids) lists more models while it is set, so a test can retire a model
   // after a run was configured with it (as a provider retiring a model does).
@@ -75,7 +78,14 @@ if (arg === "--version") {
     processLog("launch", { cwd: process.cwd() });
     process.on("exit", () => processLog("exit"));
   }
-  if (interruptResend) {
+  // AGY_FAKE_SIGNED_OUT_FILE (autobyteus-925): while that file exists a run does not start, answered as agy 1.5.23 does
+  // signed out (SD-B5): a `result` ERROR before any `init`, then exit 1.
+  if (process.env.AGY_FAKE_SIGNED_OUT_FILE && existsSync(process.env.AGY_FAKE_SIGNED_OUT_FILE)) {
+    process.stdout.write(JSON.stringify({ event: "result", result: { conversation_id: requested ?? "", status: "ERROR",
+      error: "authentication failed or timed out", response: "" } }) + "\n", () => process.exit(1));
+    await new Promise(() => {}); // nothing else runs: the process exits once the line is written
+  }
+  if (interruptResend || process.env.AGY_FAKE_SIGTERM_EXIT_DELAY_MS) {
     // On SIGTERM the process keeps running for AGY_FAKE_SIGTERM_EXIT_DELAY_MS (below the server's SIGKILL
     // escalation), as a real AGY finishing its shutdown does, which makes the "previous runtime still stopping"
     // window deterministic.

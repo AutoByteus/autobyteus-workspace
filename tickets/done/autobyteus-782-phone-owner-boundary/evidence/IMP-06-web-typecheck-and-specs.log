@@ -1,0 +1,21 @@
+==== excerpt of 782-CHK-webtype-web.log
+# check: 782-CHK-webtype
+# command: (cd <repository root>; pnpm -C autobyteus-web typecheck)
+# commit: 79bd8d7bae
+# environment: Darwin 25.5.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-23 07:04 CET, load 32.20 24.49 22.13
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS
+exit 0
+
+==== excerpt of 782-CHK-webspec-web.log
+# check: 782-CHK-webspec
+# command: (cd autobyteus-web; NUXT_TEST=true pnpm exec vitest run scripts/__tests__/build-release/mobileBuildChecks.spec.ts scripts/__tests__/others/demoImportBoundary.spec.ts --no-watch --maxWorkers=2)
+# commit: 79bd8d7bae
+# environment: Darwin 25.5.0 arm64, Node v22.23.1, pnpm 10.28.1, env -i with PATH HOME TMPDIR
+# date: 2026-12-23 07:06 CET, load 22.36 24.90 22.67
+ Test Files  2 passed (2)
+      Tests  12 passed (12)
+   Duration  670ms (transform 71ms, setup 258ms, collect 41ms, tests 544ms, environment 0ms, prepare 119ms)
+exit 0
+

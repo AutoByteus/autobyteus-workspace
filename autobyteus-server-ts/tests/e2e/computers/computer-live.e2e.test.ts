@@ -41,7 +41,8 @@ import { testClaudeEnv } from "../helpers/test-owned-claude.js";
  *   at start; Delete removes it.
  *
  * Gate: RUN_COMPUTER_LIVE_E2E=1 on an Apple silicon Mac or Linux x86_64, the test engine (COMPUTER_LIVE_E2E_DOCKER_HOST and
- * COMPUTER_LIVE_E2E_DOCKER_COMMAND, as `helpers/test-engine-host.mjs` prints them), AUTOBYTEUS_TEST_VAULT (the relayed
+ * COMPUTER_LIVE_E2E_DOCKER_COMMAND, as `helpers/test-engine-host.mjs` prints them), COMPUTER_LIVE_E2E_PACKAGE (the
+ * extensions repository's `computer-engine` folder, whose tools the evaluator gets), AUTOBYTEUS_TEST_VAULT (the relayed
  * calls spend the vault's Anthropic, OpenAI and xAI keys), a built server (`pnpm -C autobyteus-server-ts build`) and
  * COMPUTER_LIVE_E2E_IMAGE: an image in that engine running this worktree's server package (TESTING.md, Computers), for
  * example the newly built image. For package-only tests on an older base, copy the package and the level file from
@@ -52,6 +53,7 @@ import { testClaudeEnv } from "../helpers/test-owned-claude.js";
  *   env -i PATH="$PATH" HOME="$HOME" USER="$USER" LOGNAME="$LOGNAME" TMPDIR="$TMPDIR" \
  *     AUTOBYTEUS_TEST_VAULT=https://127.0.0.1:29780 RUN_COMPUTER_LIVE_E2E=1 COMPUTER_LIVE_E2E_IMAGE=<tag> \
  *     COMPUTER_LIVE_E2E_DOCKER_HOST=<unix://…> COMPUTER_LIVE_E2E_DOCKER_COMMAND=<docker> \
+ *     COMPUTER_LIVE_E2E_PACKAGE=<extensions>/computer-engine \
  *     pnpm -C autobyteus-server-ts exec vitest run tests/e2e/computers/computer-live.e2e.test.ts --no-watch
  * COMPUTER_LIVE_E2E_EVIDENCE_DIR (optional) keeps one value-free JSON summary per case. Afterwards
  * no `autobyteus-cmp_*` container this test created is left (the failsafe removes them by exact name).
@@ -73,7 +75,9 @@ import {
 } from "../../../../test-support/live-e2e/test-runtime-bootstrap.mjs";
 import { disposeHarness } from "../applications/helpers/listing-harness.js";
 import {
+  COMPUTER_ENGINE_ID,
   TestExtensionCatalog,
+  computerEnginePackageFolder,
   dockerCallsOf,
   engineDocker,
   engineSpawn,
@@ -91,7 +95,8 @@ const IMAGE = process.env.COMPUTER_LIVE_E2E_IMAGE?.trim() ?? "";
 const EVIDENCE_DIR = process.env.COMPUTER_LIVE_E2E_EVIDENCE_DIR?.trim() || "";
 const VAULT = capturedTestVaultSetting();
 const ENGINE = testEngineEndpoint();
-const READY = GATE && Boolean(IMAGE) && Boolean(VAULT) && ENGINE !== null;
+const PACKAGE = computerEnginePackageFolder();
+const READY = GATE && Boolean(IMAGE) && Boolean(VAULT) && ENGINE !== null && PACKAGE !== null;
 const FIXTURE = path.resolve(import.meta.dirname, "../../fixtures/agy-failure-cli.mjs");
 const SUFFIX = randomUUID().slice(0, 8);
 const RUNTIME_ROOT = path.join(testRuntimeRoot, `computer-live-${SUFFIX}`);
@@ -237,10 +242,11 @@ const turn = async (url: string, runId: string, content: string, credential: str
   };
 };
 
-const createDefinition = async (url: string, name: string, toolNames: string[], credential: string | null = null) =>
+const createDefinition = async (url: string, name: string, toolNames: string[], credential: string | null = null,
+  extensionIds: string[] = []) =>
   (await gql(url, "mutation($input: CreateAgentDefinitionInput!) { createAgentDefinition(input: $input) { id } }", {
     input: { name: `${name}-${randomUUID().slice(0, 6)}`, role: "assistant", description: "computer live e2e",
-      instructions: "Answer in one short line.", category: "test", toolNames, skillNames: [] } }, credential)).createAgentDefinition.id as string;
+      instructions: "Answer in one short line.", category: "test", toolNames, skillNames: [], extensionIds } }, credential)).createAgentDefinition.id as string;
 const createRun = async (url: string, definitionId: string, runtimeKind: string, model: string, workspace: string,
   credential: string | null = null): Promise<string> => {
   const created = (await gql(url, "mutation($input: CreateAgentRunInput!) { createAgentRun(input: $input) { success message runId } }", {
@@ -250,9 +256,9 @@ const createRun = async (url: string, definitionId: string, runtimeKind: string,
   return created.runId as string;
 };
 
-/** A scripted evaluator run on the host (AGY fixture) with the three computer tools. */
+/** A scripted evaluator run on the host (AGY fixture) with Computer Engine ticked: its computer tools. */
 const evaluatorRun = async (): Promise<string> => {
-  const id = await createDefinition(hostUrl, "evaluator", ["create_computer", "run_in_computer", "destroy_computer"]);
+  const id = await createDefinition(hostUrl, "evaluator", [], null, [COMPUTER_ENGINE_ID]);
   return await createRun(hostUrl, id, "antigravity_cli", "gemini-3.8-flash-low", home);
 };
 type ToolOutcome = { ok: boolean; result: Json | null; code: string | null; message: string | null; text: string };
@@ -376,7 +382,7 @@ describe.skipIf(!READY)("computers with AutoByteus end to end (autobyteus-739)",
     if (needles.length === 0) throw new Error("no test-vault secret to scan for");
     await catalog.start();
     await startHost();
-    await installStandInEngine(hostUrl, catalog, ENGINE!);
+    await installStandInEngine(hostUrl, catalog, ENGINE!, PACKAGE!);
     hostNodeId = (await (await fetch(`${hostUrl}/rest/remote-access/status`)).json() as Json).nodeId;
     addNeedle("host.owner-credential", host!.ownerCredential);
     hostModel = await nativeModel(hostUrl, null);

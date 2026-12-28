@@ -1,0 +1,11 @@
+# check: IMP-07
+# command: env -i PATH HOME=<empty> TMPDIR caffeinate -i pnpm exec vitest run tests/e2e/tool-management/tool-catalog-cleanup.e2e.test.ts --maxWorkers=2
+# commit: d3ad6cc557
+# environment: macOS (Darwin 25.6.0, arm64), Node 22.23.1, pnpm 10.28.2
+# date: 2026-12-26T08:42:24+0100
+
+==== excerpt of logs/e2e-tool-catalog-cleanup-084104.log
+ ✓ tests/e2e/tool-management/tool-catalog-cleanup.e2e.test.ts (2 tests) 196ms
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Duration  7.99s (transform 5.79s, setup 206ms, import 7.12s, tests 196ms, environment 0ms)

@@ -130,6 +130,8 @@ try {
   const before = brief(descendants(first.pid));
   started = Date.now(); first.child.kill('SIGTERM');
   await wait(() => first.exit, 'server exit after SIGTERM', 25_000).catch(() => {});
+  // A killed process stays in the process table until its new parent collects it, a moment after the server's exit.
+  await wait(() => !before.some(row => alive(row.pid)), 'the server\'s processes gone', 2_000).catch(() => {});
   const after = before.map(row => ({ ...row, alive: alive(row.pid) }));
   record.shutdown = { runId: b.runId, serverPid: first.pid, exit: first.exit, elapsedMs: first.exit ? first.exit.at - started : null, before, survivors: after.filter(r => r.alive), markedLeft: brief(marked()),
     sweepLines: first.log.split('\n').filter(l => /process-tree sweep|exceeded 10s|Backend shutdown incomplete/.test(l)) };

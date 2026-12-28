@@ -20,7 +20,7 @@ Run teams of specialist agents for end-to-end work, on your own computers. You g
    - More in [autobyteus-agents](https://github.com/AutoByteus/autobyteus-agents): video, research, articles and others.
 
    Each member of a team can run on its own agent runtime. Six are supported: AutoByteus, Codex App Server, Claude Agent SDK, Antigravity CLI, Grok Build and DeepSeek Harness. On a node without a provider relay, Codex, Claude, Grok and Antigravity use their own sign-ins. Use provider keys with the AutoByteus runtime, a DeepSeek key with DeepSeek Harness, or local models through Ollama and LM Studio. Teams connect into organizations with handoff rules, and a Project Task Manager hands Tasks to whole teams.
-2. **Your computers as one private network of nodes.** Your desktop app, Docker nodes and other computers are nodes. Connect them over Tailscale, your VPN or your local network: they find each other and pair in one click. Agents on different nodes message each other and delegate Tasks to each other, files included.
+2. **Your computers as one private network of nodes.** Your desktop app, Docker nodes and other computers are nodes. Connect them over [AutoByteus VPN](docs/private_vpn.md) (your own WireGuard VPN, installed as an extension), Tailscale, a VPN you already use or your local network: they find each other and pair in one click. Agents on different nodes message each other and delegate Tasks to each other, files included.
 3. **iPhone and Android, securely.** Pair your phone by scanning a short-lived QR code. It gets its own phone credential and reaches your nodes over your private network. Follow your runs, start new ones and direct the work from anywhere.
 4. **Vertical AI applications.** Build an application with its own interface and backend, with agents or agent teams doing the work, using the AutoByteus application SDK. Run it inside AutoByteus, beside it or full screen. Share it as one file, or publish it in AutoByteus's signed applications list. Two open-source applications are there today:
    - **[Proofline](https://github.com/AutoByteus/autobyteus-proofline):** drug-target dossiers in a minute; every claim carries a quote, checked against its source.
@@ -104,7 +104,7 @@ Full guide:
 
 ## Phone Access / Remote Access
 
-AutoByteus desktop can pair a phone/PWA to a reachable AutoByteus node over a private network path the user already trusts, such as Tailscale/Headscale, company VPN, NetBird, Netmaker, WireGuard, or a trusted Local LAN. The desktop flow lives in **Nodes -> Phone Setup**: the panel shows the ways to connect (Same Wi-Fi or LAN, Tailscale, Your VPN, Company address) as tabs, works out and checks the phone-reachable address itself, and one press on **Show QR code** makes a short-lived `/mobile?pairing=...` QR/link served by the backend at `/mobile`. The local Wi-Fi/LAN is used only after a once-per-network "Allow phones on this network?"; Tailscale is the recommended way for a phone that travels. On the phone, AutoByteus Android scans the QR and connects with no other input, keeps several nodes under their own names, and switches between them from inside a node's page.
+AutoByteus desktop can pair a phone/PWA to a reachable AutoByteus node over a private network path the user already trusts, such as Tailscale/Headscale, company VPN, NetBird, Netmaker, WireGuard, or a trusted Local LAN, or over the VPN AutoByteus runs itself, [AutoByteus VPN](docs/private_vpn.md). The desktop flow lives in **Nodes -> Phone Setup**: the panel shows the ways to connect (Same Wi-Fi or LAN, Tailscale, Your VPN, Company address; on AutoByteus VPN the third tab carries that name and is the recommended one) as tabs, works out and checks the phone-reachable address itself, and one press on **Show QR code** makes a short-lived `/mobile?pairing=...` QR/link served by the backend at `/mobile`. The local Wi-Fi/LAN is used only after a once-per-network "Allow phones on this network?"; Tailscale is the recommended way for a phone that travels. On the phone, AutoByteus Android scans the QR and connects with no other input, keeps several nodes under their own names, and switches between them from inside a node's page.
 
 For a Docker node or a node on another machine, open it in its own desktop window and use the same Phone Setup panel; every address in a QR is checked to reach that same node, and public HTTP or local-only hosts are rejected. Desktop/Electron access to the full backend relies on the trusted private-network product model, while Android/iOS/mobile clients receive separate paired-phone `mra_...` credentials that do not authorize owner-management routes. Do not expose the full backend directly to the public internet. See [`autobyteus-web/docs/remote_access.md`](autobyteus-web/docs/remote_access.md), [`docs/android_mobile_access.md`](docs/android_mobile_access.md), and [`docs/ios_mobile_access.md`](docs/ios_mobile_access.md).
 
@@ -192,8 +192,12 @@ random fallback port.
 Existing nodes keep their saved ports during normal inspect/start paths unless
 those ports become unavailable and the launcher must recreate with fresh ports.
 
-Each node publishes one host port: its Backend port, on every network
-interface (other devices add the node with it). The desktop app's Computers tab
+Each node publishes one host port, its Backend port, on this computer
+(`127.0.0.1`) and, while Tailscale runs here, on this computer's Tailscale
+address. `autobyteus-docker new-container --allow-local-network` publishes it on
+every network interface, your local network too. After you switch Tailscale on
+or off, `autobyteus-docker access-code --name <node>` publishes the node anew and
+keeps its port and data. The desktop app's Computers tab
 shows the node's desktop through that same Backend address
 (`/ws/node-desktop`), so it works for a node on this computer, another machine
 or a cloud VM; View only is the default and the node enforces it. The node's

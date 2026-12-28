@@ -118,7 +118,10 @@ describe("BackgroundTaskNoticeService", () => {
   it("wakes an idle run with one notice after the settle period, naming how each task ended (AC-002, AC-003)", async () => {
     const world = createWorld();
     world.store.running = [{ pid: 4130, command: "npm run dev", effectiveCwd: "/w", outputFile: "/tmp/call-4130.log",
-      startedAt: "2026-11-10T10:02:00.000Z" }];
+      startedAt: "2026-11-10T10:02:00.000Z" },
+    // A command moved to the background for a message: `kill <pid>` does not stop it, so the line says what does.
+    { pid: 4140, command: "make test", effectiveCwd: "/w", outputFile: "/tmp/call-4140.log",
+      startedAt: "2026-11-10T10:03:00.000Z", stopCommand: "kill -- -4140" }];
     await world.taskEnded(endOf(4123, 0, "built\ndone"));
     expect(world.sentMessages()).toHaveLength(0);
     await vi.waitFor(() => expect(world.sentMessages()).toHaveLength(1));
@@ -128,7 +131,8 @@ describe("BackgroundTaskNoticeService", () => {
       BACKGROUND_TASK_NOTICE_HEADER, "",
       "- pid 4123 `job 4123`: exit code 0 after 2m 14s. Output: /tmp/call-4123.log. Last lines:",
       "    built", "    done", "",
-      "Still running: pid 4130 `npm run dev` (started 10:02:00 UTC)",
+      "Still running: pid 4130 `npm run dev` (started 10:02:00 UTC); "
+        + "pid 4140 `make test` (started 10:03:00 UTC, stop it with `kill -- -4140`)",
     ].join("\n"));
     expect(readPlatformInputPreface(message.metadata)).toMatchObject({ senderId: BACKGROUND_TASK_NOTICE_SENDER_ID });
     await vi.waitFor(() => expect(world.systemNotices()).toHaveLength(1));

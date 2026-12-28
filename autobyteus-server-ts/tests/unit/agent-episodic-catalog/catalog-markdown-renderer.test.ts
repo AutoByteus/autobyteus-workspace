@@ -102,7 +102,7 @@ describe("index.md (contract §3)", () => {
     const ptm = catalog("project-task-manager", "project-task-manager", ["p1", "p2", "p3"].map((runId, index) => entry({
       runId, agentName: "Project Task Manager", startedAt: "2026-11-17 10:00", lastActivityAt: index === 1 ? "2026-11-17 16:00" : "2026-11-17 11:00",
     })));
-    expect(renderIndex([sd, ptm])).toBe([
+    expect(renderIndex([sd, ptm], "node")).toBe([
       "# Episodic catalogs on this node",
       "",
       "One folder per agent; each holds catalog.md.",
@@ -118,12 +118,16 @@ describe("index.md (contract §3)", () => {
       catalog("writer", "writer", [entry({ runId: "w", agentName: "Same", startedAt: "2026-01-01 00:00" })]),
       catalog("gone-agent", "gone-agent", []),
       catalog("alpha", "alpha", [entry({ runId: "x", agentName: "Same", startedAt: "2026-01-01 00:00" })]),
-    ]).split("\n").slice(4)).toEqual([
+    ], "node").split("\n").slice(4)).toEqual([
       "- Same · `alpha/catalog.md` · 1 run · no activity",
       "- Same · `writer/catalog.md` · 1 run · no activity",
       "- gone-agent · `gone-agent/catalog.md` · 0 runs · no activity",
       "",
     ]);
-    expect(renderIndex([])).toBe("# Episodic catalogs on this node\n\nOne folder per agent; each holds catalog.md.\n");
+    expect(renderIndex([], "node")).toBe("# Episodic catalogs on this node\n\nOne folder per agent; each holds catalog.md.\n");
+  });
+
+  it("is titled for its application in an application's memory home (autobyteus-978)", () => {
+    expect(renderIndex([], "application")).toBe("# Episodic catalogs of this application\n\nOne folder per agent; each holds catalog.md.\n");
   });
 });

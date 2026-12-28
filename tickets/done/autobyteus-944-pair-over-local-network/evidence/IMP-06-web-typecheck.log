@@ -1,0 +1,9 @@
+==== excerpt of /private/tmp/ab944.yXGTEf/logs/IMP-06-web-typecheck.log
+# check: IMP-06
+# command: (cd autobyteus-web; HOME=/private/tmp/ab944.yXGTEf/home.Q77GTD COREPACK_HOME=<home>/.cache/node/corepack pnpm typecheck)
+# commit: fb94197a58
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.1, env -i with PATH HOME TMPDIR
+# date: 2026-12-24 06:55 CET, load 5.23 6.12 10.85
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS
+exit 0

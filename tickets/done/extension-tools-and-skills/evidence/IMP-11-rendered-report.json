@@ -1,0 +1,41 @@
+{
+  "operator": "computer-use-operator",
+  "writer": "writer",
+  "frontendUrl": "http://127.0.0.1:32953",
+  "en:card": "Gives agents: 6 tools and 1 skill Used by: Computer Use Operator",
+  "en:other-card": "Gives agents: 2 tools Used by: no agent yet",
+  "en:edit": "Extensions Choose the extensions this agent can use. It gets their tools and skills. Desktop Control Lets agents see and use this computer's desktop. 6 tools, 1 skill Tools view_desktop click_on_desktop drag_on_desktop scroll_on_desktop type_on_desktop press_keys_on_desktop Skill desktop-control Another extension (example) Turned off. Turn it on in Settings → Extensions. 2 tools",
+  "en:search": [
+    "Extensions Desktop Control"
+  ],
+  "en:search-writer-shown": 0,
+  "zh-CN:card": "为智能体提供： 6 个工具和1 个技能 使用者： Computer Use Operator",
+  "zh-CN:other-card": "为智能体提供： 2 个工具 使用者： 暂无智能体",
+  "zh-CN:edit": "扩展 选择此智能体可以使用的扩展。它将获得这些扩展的工具和技能。 桌面控制 让智能体查看和操作这台电脑的桌面。 6 个工具、1 个技能 工具 view_desktop click_on_desktop drag_on_desktop scroll_on_desktop type_on_desktop press_keys_on_desktop 技能 desktop-control Another extension (example) 已关闭。请在 设置 → 扩展 中开启。 2 个工具",
+  "zh-CN:search": [
+    "扩展 桌面控制"
+  ],
+  "zh-CN:search-writer-shown": 0,
+  "tickedByKeyboard": true,
+  "closedByKeyboard": true,
+  "openedByKeyboard": true,
+  "offDisabled": true,
+  "saved": true,
+  "reloadedTicked": true,
+  "afterBack": "/agents?view=detail&id=writer",
+  "detailAfterBackShowsExtensions": 0,
+  "editAgainTicked": false,
+  "tickAfterComingBack": true,
+  "slashOperator": "desktop-control See and act on this computer's desktop.",
+  "slashWriter": "This agent has no skills",
+  "trace": [
+    "Tab -> BUTTON Upload Avatar",
+    "Tab -> INPUT agent-extension-check-desktop-control",
+    "Space ticks -> INPUT agent-extension-check-desktop-control",
+    "Tab -> BUTTON agent-extension-expand-desktop-control",
+    "Enter closes -> BUTTON agent-extension-expand-desktop-control",
+    "Enter opens -> BUTTON agent-extension-expand-desktop-control",
+    "Tab past the turned-off one -> INPUT skill_scope_all_installed"
+  ],
+  "pageErrors": []
+}

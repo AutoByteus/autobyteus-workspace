@@ -1,0 +1,22 @@
+Check: IMP-03
+Command: npm test (TMPDIR=/tmp/ab60t); node scripts/pack.mjs desktop-control --expect-version 1.0.0; tar -tzf
+Commit: extensions a4fd5bb (b1a03e4 after it changes only README.md and tests/desktop-control-live/)
+Environment: Ubuntu 26.04 x64, Node 22.23.2, clean environment (env -i, scratch HOME and TMPDIR)
+Date: 2026-12-24
+
+# tests 184
+# suites 0
+# pass 184
+# fail 0
+# cancelled 0
+# skipped 0
+
+dist/desktop-control-1.0.0.tar.gz d3379f8a99cbd29803ef4769e87639d90d121526d470e0aec0e6c11ebc5684cf
+server/
+ui/
+extension.json
+server/desktop_bus.py
+server/desktop_clipboard.py
+server/desktop_session.py
+server/index.mjs
+ui/index.html

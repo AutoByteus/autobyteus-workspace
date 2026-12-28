@@ -50,11 +50,13 @@ export const useActiveContextStore = defineStore('activeContext', () => {
   const workspaceStore = useWorkspaceStore();
   const windowNodeContextStore = useWindowNodeContextStore();
 
+  const openOrgRunId = computed<string | null>(() => (route?.query.rootSubjectKind === 'agent_org'
+    && (route.query.mode === 'active' || route.query.mode === 'history') ? String(route.query.orgRunId || '') : null));
+  /** A Team or an Org is open, with one of its agents shown or none. */
+  const isGroupRunOpen = computed(() => openOrgRunId.value !== null || selectionStore.selectedType === 'team');
+
   const activeWorkspaceTarget = computed<ActiveAgentWorkspaceTarget | null>(() => {
-    if (route?.query.rootSubjectKind === 'agent_org' && (route.query.mode === 'active' || route.query.mode === 'history')) {
-      const orgRunId = String(route.query.orgRunId || '');
-      return agentOrgContextsStore.activeTargetFor(orgRunId);
-    }
+    if (openOrgRunId.value !== null) return agentOrgContextsStore.activeTargetFor(openOrgRunId.value);
     if (selectionStore.selectedType === 'agent') {
       const context = agentContextsStore.activeRun || null;
       if (!context) return null;
@@ -299,16 +301,9 @@ export const useActiveContextStore = defineStore('activeContext', () => {
     const context = activeAgentContext.value;
     _assertContext(context);
 
-    const action = resolveAgentPrimaryAction({
-      hasContext: true,
-      status: context.state.currentStatus,
-      submissionPending: context.submissionPending,
-      interruptPending: context.interruptPending,
-      isUploading: contextFileUploadStore.isUploading,
-      hasDraft: hasSendableDraft(context),
-    });
-    if (action.kind !== 'interrupt') {
-      console.warn(`Interrupt action aborted: Primary action is '${action.kind}'.`);
+    // A Stop depends on the run working, not on what the box holds (autobyteus-925: with a draft its button is Send).
+    if (context.state.currentStatus !== AgentStatus.Running) {
+      console.warn(`Interrupt action aborted: the run is '${context.state.currentStatus}'.`);
       return;
     }
 
@@ -323,6 +318,7 @@ export const useActiveContextStore = defineStore('activeContext', () => {
   return {
     activeAgentContext,
     activeWorkspaceTarget,
+    isGroupRunOpen,
     resolveWorkspaceMetadataForTarget,
     submissionPending,
     currentStatus,

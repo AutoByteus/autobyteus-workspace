@@ -41,6 +41,7 @@ New external custom applications should start with `@autobyteus/application-devk
   - may declare app-consumable `executionResourceSlots[]` for host-managed saved setup: each entry is `{ slotKey, defaultExecutionResourceRef }`, and the default names the application's own agent or team (`source: "bundle"`). The user changes that agent's or team's run settings (runtime, model, thinking, folder), never which agent or team is used. Older entries may carry other keys (`name`, `required`, `supportedLaunchConfig`, ...); they are ignored
   - may declare static application-owned `agentTools[]`; a declaration is available only to an application run whose Agent/Team definition selects its name
   - may declare `configurationFields[]` (`text`, `number`, `boolean`, `choice`, `multiChoice`, `secret`; a secret has no default); `parseApplicationConfigurationFields` and `validateApplicationConfigurationValue` are the one definition of a valid declaration and value
+  - may declare `requiredExtensions[]`, the ids of the extensions the application needs, each once; `parseApplicationRequiredExtensions` is the one definition of a valid list, and `ApplicationRequiredExtension` (with `APPLICATION_REQUIRED_EXTENSION_STATES`) what a host answers about each
   - does **not** declare a singular launch-time `runtimeTarget`
 - `ApplicationBackendBundleManifest`
   - bundle-owned backend manifest under `backend/`
@@ -122,7 +123,7 @@ the runtime projection.
 
 `ApplicationAgentTargetAddress` is the public logical address `{ bindingId, memberAddress }`. A `null` `memberAddress` selects the bound Agent or Team root. A canonical rooted member address such as `/reviewer` or `/research/reviewer` selects that configured Team member. Physical Agent/Team run identifiers remain private runtime correlation data and are not accepted as public target selectors. Application Orchestration authorizes the binding and is the sole logical-to-physical translator.
 
-Team binding members and execution producers expose their logical/member identity and correlation fields without an application-role `runtimeKind`; the enclosing Agent/Team subject already supplies that role. Provider and launch `runtimeKind` contracts are unchanged.
+Team binding members and execution producers expose their logical/member identity and correlation fields without an application-role `runtimeKind`; the enclosing Agent/Team subject already supplies that role. Provider and launch `runtimeKind` contracts are unchanged. A Team binding's `members` are its current members; `formerMembers` (optional) are those the Team definition removed, whose runs stay the binding's and are not targets. `applicationMemberOfRun(binding, agentRunId)` finds a run's member in both.
 
 The provider-neutral `ApplicationAgentStreamEvent` stream starts a turn with `TURN_STARTED`. It can carry exact `TEXT_DELTA` events and tool activity (`TOOL_STARTED`, `TOOL_FINISHED`). Tool events identify the invocation and tool, with arguments on start (null if oversized) and outcome and optional error on finish. Tool results are not streamed.
 

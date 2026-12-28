@@ -80,6 +80,7 @@ const presentation = (message: unknown) => {
   } })
 }
 import { foldAgentFrames } from '~/services/agentStreaming/agentStreamMessageProjector'
+import { AgentStatus } from '~/types/agent/AgentStatus'
 const echo = () => {
   const command = socket.sent.at(-1)!.payload
   // The agent's row, from its own stream (autobyteus-688 C-6): the node's USER_MESSAGE in its turn. The Org's stream
@@ -199,6 +200,53 @@ describe('Org shared composer -> exact interaction -> correlated stream', () => 
       expect(useAgentOrgContextsStore().errorFor('org-run')).toBeNull()
     },
   )
+
+  // autobyteus-925 UC-016: a working member gets the message into its turn; it may send no status for hours.
+  const primary = () => wrapper!.find('button[aria-label="Stop generation"], button[aria-label="Send message"]')
+  const sendWhileRunning = async (text: string) => {
+    await wrapper!.find('textarea').setValue(text)
+    await wrapper!.find('button[title="Send message"]').trigger('click')
+    await flushPromises()
+  }
+
+  it.each(['agent-director', 'agent-team-worker-configured'])(
+    'sends two messages in a row to a working %s with no status in between; the box is ready after each', async (id) => {
+      const { context } = await open(id)
+      context.state.currentStatus = AgentStatus.Running
+      await flushPromises()
+      expect(primary().attributes('aria-label')).toBe('Stop generation')
+
+      for (const [index, text] of ['first', 'second'].entries()) {
+        await sendWhileRunning(text)
+        ack()
+        await flushPromises()
+        expect(context.submissionPending).toBe(false)
+        expect(wrapper!.find('textarea').element.value).toBe('')
+        expect(primary().attributes('aria-label')).toBe('Stop generation')
+        expect(socket.sent).toHaveLength(index + 1)
+      }
+      expect(socket.sent.map((command: any) => command.payload.content)).toEqual(['first', 'second'])
+    },
+  )
+
+  it('a refused send to a working member keeps it working, puts the text back and offers Send, then Stop once empty', async () => {
+    const { context } = await open()
+    context.state.currentStatus = AgentStatus.Running
+    await flushPromises()
+
+    await sendWhileRunning('try this')
+    ack('rejected')
+    await flushPromises()
+
+    expect(context.state.currentStatus).toBe(AgentStatus.Running)
+    expect(context.submissionPending).toBe(false)
+    expect(context.state.pendingMessages).toEqual([])
+    expect(context.conversation.messages.map((message) => message.type)).toEqual(['user', 'ai'])
+    expect(wrapper!.find('textarea').element.value).toBe('try this')
+    expect(primary().attributes('aria-label')).toBe('Send message')
+    await wrapper!.find('textarea').setValue('')
+    expect(primary().attributes('aria-label')).toBe('Stop generation')
+  })
 
   it('restores an untouched rejected draft/attachments and shows local error without history or replay', async () => {
     const { active, context } = await open()

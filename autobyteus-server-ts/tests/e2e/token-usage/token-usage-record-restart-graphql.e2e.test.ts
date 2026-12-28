@@ -8,6 +8,7 @@ import {
   startBuiltTestServer,
   testRuntimeRoot,
 } from '../../../../test-support/live-e2e/test-runtime-bootstrap.mjs';
+import { onlyRuntimeModel, tokenUsageQueries } from '../helpers/token-usage-graphql.js';
 import {
   buildCurrentTokenUsagePayload,
   createCurrentTokenUsageTestHarness,
@@ -15,109 +16,20 @@ import {
 
 type RunningTestServer = Awaited<ReturnType<typeof startBuiltTestServer>>;
 
-type Summary = {
-  runId: string;
-  rootTeamRunId: string | null;
-  grossInputTokens: number;
-  standardInputTokens: number;
-  cacheReadInputTokens: number;
-  outputTokens: number;
-  reasoningOutputTokens: number;
-  totalTokens: number;
-  estimatedApiInputCost: number | null;
-  estimatedApiOutputCost: number | null;
-  estimatedApiReasoningOutputCost: number | null;
-  estimatedApiTotalCost: number | null;
-  currency: string | null;
-  apiCostStatus: string;
-  pricingPolicyKey: string | null;
-  unitPrices: {
-    standardInput: { status: string; pricePerMillion: number | null };
-    output: { status: string; pricePerMillion: number | null };
-  };
-  latestPromptTokens: number | null;
-  effectiveContextWindowTokens: number | null;
-  contextWindowUsagePercent: number | null;
-  latestModelProvider: string | null;
-  latestModelIdentifier: string | null;
-  latestRuntimeKind: string | null;
-  usageReportCount: number;
-  updatedAt: string | null;
-};
-
 const runningServers = new Set<RunningTestServer>();
 const ownedTargets: Array<{
   runtimeRoot: string;
   database: ReturnType<typeof testRuntimeDatabase>;
 }> = [];
 
-const summaryFields = `
-  runId
-  rootTeamRunId
-  grossInputTokens
-  standardInputTokens
-  cacheReadInputTokens
-  outputTokens
-  reasoningOutputTokens
-  totalTokens
-  estimatedApiInputCost
-  estimatedApiOutputCost
-  estimatedApiReasoningOutputCost
-  estimatedApiTotalCost
-  currency
-  apiCostStatus
-  pricingPolicyKey
-  unitPrices {
-    standardInput { status pricePerMillion }
-    output { status pricePerMillion }
-  }
-  latestPromptTokens
-  effectiveContextWindowTokens
-  contextWindowUsagePercent
-  latestModelProvider
-  latestModelIdentifier
-  latestRuntimeKind
-  usageReportCount
-  updatedAt
-`;
-
-const querySummaries = async (serverUrl: string, input: {
-  standaloneRunId: string;
-  teamRunId: string;
-  memberRunId: string;
-  foreignTeamRunId: string;
-}) => await executeGraphql<{
-  standalone: Summary;
-  member: Summary;
-  team: Summary;
-  wrongTeamMember: Summary;
-}>(serverUrl, `
-  query RestartedTokenUsage(
-    $standaloneRunId: String!
-    $teamRunId: String!
-    $memberRunId: String!
-    $foreignTeamRunId: String!
-  ) {
-    standalone: getAgentRunTokenUsageSummary(runId: $standaloneRunId) {
-      ${summaryFields}
-    }
-    member: getTeamMemberTokenUsageSummary(
-      teamRunId: $teamRunId
-      agentRunId: $memberRunId
-    ) {
-      ${summaryFields}
-    }
-    team: getTeamRunTokenUsageSummary(teamRunId: $teamRunId) {
-      ${summaryFields}
-    }
-    wrongTeamMember: getTeamMemberTokenUsageSummary(
-      teamRunId: $foreignTeamRunId
-      agentRunId: $memberRunId
-    ) {
-      ${summaryFields}
-    }
-  }
-`, input);
+const readUsage = async (serverUrl: string, input: { standaloneRunId: string; teamRunId: string; memberRunId: string }) => {
+  const api = tokenUsageQueries((source, variables) => executeGraphql(serverUrl, source, variables));
+  return {
+    standalone: await api.summaryOf(input.standaloneRunId),
+    member: await api.summaryOf(input.memberRunId),
+    team: await api.teamUsageOf(input.teamRunId),
+  };
+};
 
 afterEach(async () => {
   await shutdownPrisma();
@@ -168,10 +80,10 @@ describe('token usage current-record process restart', () => {
       inputPricePerMillion: 10,
       outputPricePerMillion: 100,
       currency: 'USD',
-      pricingPolicyKey: 'catalog:openai:gpt-5.6-sol:standard',
       modelProvider: 'OPENAI',
       modelIdentifier: 'gpt-5.6-sol',
       runtimeKind: 'codex_app_server',
+      billing: 'subscription',
       latestPromptTokens: 80,
       effectiveContextWindowTokens: 200_000,
       contextWindowUsagePercent: 0.04,
@@ -190,10 +102,10 @@ describe('token usage current-record process restart', () => {
       inputPricePerMillion: 10,
       outputPricePerMillion: 100,
       currency: 'USD',
-      pricingPolicyKey: 'catalog:openai:gpt-5.6-sol:standard',
       modelProvider: 'OPENAI',
       modelIdentifier: 'gpt-5.6-sol',
       runtimeKind: 'codex_app_server',
+      billing: 'subscription',
       latestPromptTokens: 90,
       effectiveContextWindowTokens: 200_000,
       contextWindowUsagePercent: 0.045,
@@ -212,10 +124,10 @@ describe('token usage current-record process restart', () => {
       inputPricePerMillion: 10,
       outputPricePerMillion: 100,
       currency: 'USD',
-      pricingPolicyKey: 'catalog:openai:gpt-5.6-sol:standard',
       modelProvider: 'OPENAI',
       modelIdentifier: 'gpt-5.6-sol',
       runtimeKind: 'codex_app_server',
+      billing: 'subscription',
       latestPromptTokens: 35,
       effectiveContextWindowTokens: 200_000,
       contextWindowUsagePercent: 0.0175,
@@ -235,10 +147,10 @@ describe('token usage current-record process restart', () => {
       inputPricePerMillion: 10,
       outputPricePerMillion: 100,
       currency: 'USD',
-      pricingPolicyKey: 'catalog:openai:gpt-5.6-sol:standard',
       modelProvider: 'OPENAI',
       modelIdentifier: 'gpt-5.6-sol',
       runtimeKind: 'codex_app_server',
+      billing: 'subscription',
       latestPromptTokens: 42,
       effectiveContextWindowTokens: 200_000,
       contextWindowUsagePercent: 0.021,
@@ -257,69 +169,48 @@ describe('token usage current-record process restart', () => {
       modelProvider: 'OPENAI',
       modelIdentifier: 'unpriced-model',
       runtimeKind: 'codex_app_server',
+      billing: 'subscription',
       teamName: 'Team B',
       memberDisplayName: 'Member B',
     }));
 
-    const variables = { standaloneRunId, teamRunId, memberRunId, foreignTeamRunId };
-    const beforeRestart = await querySummaries(firstServer.serverUrl, variables);
+    const runs = { standaloneRunId, teamRunId, memberRunId };
+    const beforeRestart = await readUsage(firstServer.serverUrl, runs);
     expect(beforeRestart.standalone).toMatchObject({
       runId: standaloneRunId,
-      rootTeamRunId: null,
       grossInputTokens: 150,
       standardInputTokens: 120,
       cacheReadInputTokens: 30,
       outputTokens: 25,
       reasoningOutputTokens: 5,
-      totalTokens: 175,
-      estimatedApiInputCost: 0.0015,
-      estimatedApiOutputCost: 0.0025,
-      estimatedApiReasoningOutputCost: 0.0005,
-      estimatedApiTotalCost: 0.0045,
-      currency: 'USD',
-      apiCostStatus: 'estimated',
-      pricingPolicyKey: 'catalog:openai:gpt-5.6-sol:standard',
+      billedCost: null,
+      unbilledApiPriceCost: 0.0045,
       latestPromptTokens: 90,
       effectiveContextWindowTokens: 200_000,
       contextWindowUsagePercent: 0.045,
       latestModelProvider: 'OPENAI',
       latestModelIdentifier: 'gpt-5.6-sol',
       latestRuntimeKind: 'codex_app_server',
-      usageReportCount: 2,
-      updatedAt: '2026-08-20T10:05:00.000Z',
+      modelCallCount: 2,
     });
-    expect(beforeRestart.standalone.unitPrices).toEqual({
-      standardInput: { status: 'single', pricePerMillion: 10 },
-      output: { status: 'single', pricePerMillion: 100 },
+    expect(onlyRuntimeModel(beforeRestart.standalone)).toMatchObject({
+      billing: 'subscription',
+      priceStatus: 'priced',
+      estimatedApiInputCost: 0.0015,
+      estimatedApiOutputCost: 0.0025,
+      estimatedApiReasoningOutputCost: 0.0005,
+      estimatedApiTotalCost: 0.0045,
+      unitPrices: { standardInput: { status: 'single', pricePerMillion: 10 }, output: { status: 'single', pricePerMillion: 100 } },
     });
     expect(beforeRestart.member).toMatchObject({
-      runId: memberRunId,
-      rootTeamRunId: teamRunId,
-      grossInputTokens: 60,
-      outputTokens: 15,
-      totalTokens: 75,
-      estimatedApiTotalCost: 0.0021,
-      latestRuntimeKind: 'codex_app_server',
-      usageReportCount: 2,
+      runId: memberRunId, grossInputTokens: 60, outputTokens: 15, unbilledApiPriceCost: 0.0021, modelCallCount: 2,
     });
-    expect(beforeRestart.team).toMatchObject({
-      runId: teamRunId,
-      rootTeamRunId: teamRunId,
-      grossInputTokens: 60,
-      outputTokens: 15,
-      totalTokens: 75,
-      estimatedApiTotalCost: 0.0021,
-      usageReportCount: 2,
+    // The Team's figures are its own member's; the other Team's member is in neither.
+    expect(beforeRestart.team.total).toMatchObject({
+      runId: teamRunId, grossInputTokens: 60, outputTokens: 15, unbilledApiPriceCost: 0.0021, unpricedTokens: 0,
+      runtimeModels: beforeRestart.member.runtimeModels,
     });
-    expect(beforeRestart.wrongTeamMember).toMatchObject({
-      runId: memberRunId,
-      rootTeamRunId: null,
-      grossInputTokens: 0,
-      outputTokens: 0,
-      totalTokens: 0,
-      estimatedApiTotalCost: null,
-      usageReportCount: 0,
-    });
+    expect(beforeRestart.team.agents).toEqual([beforeRestart.member]);
 
     await shutdownPrisma();
     await firstServer.stop();
@@ -329,13 +220,7 @@ describe('token usage current-record process restart', () => {
       runtimeRoot,
     });
     runningServers.add(restartedServer);
-    const afterRestart = await querySummaries(restartedServer.serverUrl, variables);
-
-    expect(afterRestart).toEqual(beforeRestart);
-    expect(afterRestart.wrongTeamMember.totalTokens).toBe(0);
-    expect(afterRestart.wrongTeamMember.rootTeamRunId).toBeNull();
-    expect(afterRestart.member.rootTeamRunId).toBe(teamRunId);
-    expect(afterRestart.team.rootTeamRunId).toBe(teamRunId);
+    expect(await readUsage(restartedServer.serverUrl, runs)).toEqual(beforeRestart);
 
     await restartedServer.stop();
     runningServers.delete(restartedServer);

@@ -1,0 +1,158 @@
+Check: API-10
+Command: node tickets/in-progress/app-agent-model-change-86/probes/api-e2e-runtime-folder-restart.mjs --output-dir=<fresh>
+Commit: 278c267daa (product source of f92a00678c)
+Environment: Linux 7.0.0-48, Node v22.23.2, Google Chrome headless, test-owned instances and invented data, `env -i` with a scratch HOME
+Date: 2026-12-26
+
+PASS R1 the first message runs on runtime A in the default folder
+PASS R2 Configure holds runtime B and the custom folder, with the sentence shown once
+PASS R3 the existing conversation keeps runtime A, its model and its folder
+PASS R4 after a restart the same conversation runs on runtime A, its model, in its folder
+PASS R5 a new conversation starts on runtime B, its model, in the folder set in Configure
+PASS R6 switched in its chat, the old conversation runs on runtime B and keeps its folder; Configure is unchanged
+checks: 6 passed, 0 failed
+
+result.json:
+{
+ "startedAt": "2026-12-25T23:00:06.928Z",
+ "cases": {
+  "R1": {
+   "run": {
+    "runtimeKind": "antigravity_cli",
+    "model": "gemini-3.8-flash-low",
+    "folder": "<test-data>/server-data/applications/configuration-probe/workspace"
+   },
+   "header": "Gemini test Antigravity CLI",
+   "launches": [
+    {
+     "model": "gemini-3.8-flash-low",
+     "folder": "<test-data>/server-data/applications/configuration-probe/workspace"
+    }
+   ],
+   "standInRequests": 0
+  },
+  "R2": {
+   "saved": {
+    "kind": "AGENT",
+    "llmModelIdentifier": "second-runtime-model:lmstudio@127.0.0.1:40615",
+    "runtimeKind": "autobyteus",
+    "workspaceRootPath": "<test-data>/seed-catalogue"
+   },
+   "sentence": [
+    "New conversations start with the model and folder set here. Conversations you already have keep theirs. If a chat shows its model at the top, you can change it there."
+   ],
+   "sentenceAfterSave": [
+    "New conversations start with the model and folder set here. Conversations you already have keep theirs. If a chat shows its model at the top, you can change it there."
+   ]
+  },
+  "R3": {
+   "run": {
+    "runtimeKind": "antigravity_cli",
+    "model": "gemini-3.8-flash-low",
+    "folder": "<test-data>/server-data/applications/configuration-probe/workspace"
+   },
+   "runs": 1,
+   "header": "Gemini test Antigravity CLI",
+   "launches": [
+    {
+     "model": "gemini-3.8-flash-low",
+     "folder": "<test-data>/server-data/applications/configuration-probe/workspace"
+    }
+   ],
+   "standInRequests": 0
+  },
+  "R4": {
+   "nodeStopped": "stopped",
+   "headerOnReopen": "Gemini test Antigravity CLI",
+   "run": {
+    "runtimeKind": "antigravity_cli",
+    "model": "gemini-3.8-flash-low",
+    "folder": "<test-data>/server-data/applications/configuration-probe/workspace"
+   },
+   "runs": 1,
+   "header": "Gemini test Antigravity CLI",
+   "launchesSinceRestart": [
+    {
+     "model": "gemini-3.8-flash-low",
+     "folder": "<test-data>/server-data/applications/configuration-probe/workspace"
+    }
+   ],
+   "standInRequests": 0
+  },
+  "R5": {
+   "run": {
+    "runtimeKind": "autobyteus",
+    "model": "second-runtime-model:lmstudio@127.0.0.1:40615",
+    "folder": "<test-data>/seed-catalogue"
+   },
+   "runs": 2,
+   "asked": [
+    {
+     "model": "second-runtime-model",
+     "systemNamesCustomFolder": true
+    }
+   ]
+  },
+  "R6": {
+   "headerBefore": "Gemini test Antigravity CLI",
+   "headerAfterSwitch": "second-runtime-model AutoByteus",
+   "run": {
+    "runtimeKind": "autobyteus",
+    "model": "second-runtime-model:lmstudio@127.0.0.1:40615",
+    "folder": "<test-data>/server-data/applications/configuration-probe/workspace"
+   },
+   "runs": 2,
+   "header": "second-runtime-model AutoByteus",
+   "savedInConfigure": {
+    "kind": "AGENT",
+    "llmModelIdentifier": "second-runtime-model:lmstudio@127.0.0.1:40615",
+    "runtimeKind": "autobyteus",
+    "workspaceRootPath": "<test-data>/seed-catalogue"
+   },
+   "asked": [
+    {
+     "model": "second-runtime-model",
+     "systemNamesItsOwnFolder": true,
+     "systemNamesCustomFolder": false
+    }
+   ],
+   "earlierMessagesStillShown": true
+  }
+ },
+ "checks": [
+  {
+   "name": "R1 the first message runs on runtime A in the default folder",
+   "result": "Pass"
+  },
+  {
+   "name": "R2 Configure holds runtime B and the custom folder, with the sentence shown once",
+   "result": "Pass"
+  },
+  {
+   "name": "R3 the existing conversation keeps runtime A, its model and its folder",
+   "result": "Pass"
+  },
+  {
+   "name": "R4 after a restart the same conversation runs on runtime A, its model, in its folder",
+   "result": "Pass"
+  },
+  {
+   "name": "R5 a new conversation starts on runtime B, its model, in the folder set in Configure",
+   "result": "Pass"
+  },
+  {
+   "name": "R6 switched in its chat, the old conversation runs on runtime B and keeps its folder; Configure is unchanged",
+   "result": "Pass"
+  }
+ ],
+ "browserErrors": [],
+ "error": null,
+ "models": {
+  "A": "antigravity_cli gemini-3.8-flash-low",
+  "B": "autobyteus second-runtime-model:lmstudio@127.0.0.1:40615"
+ },
+ "cleanup": {
+  "frontend": "stopped",
+  "backend": "stopped"
+ }
+}

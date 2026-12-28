@@ -3,7 +3,6 @@ import { getMemoryHubIngestionService, MemoryHubIngestionError } from "../../mem
 import { MemoryHubCredentialError } from "../../memory-sync/hub/memory-hub-credential-service.js";
 import { getClientIdentity } from "../security/node-access-gate.js";
 import type { MemorySyncBatch } from "../../memory-sync/shared/memory-sync-types.js";
-import { MemorySyncNotMigratedError } from "../../memory-sync/shared/memory-sync-capability.js";
 import { MemoryStagedFileOffsetMismatchError } from "../../memory-sync/hub/memory-hub-staged-file-store.js";
 import {
   MEMORY_SYNC_BATCH_REQUEST_LIMIT_BYTES,
@@ -14,10 +13,6 @@ const sendMemorySyncError = (
   reply: { code: (statusCode: number) => { send: (payload: unknown) => unknown } },
   error: unknown,
 ) => {
-  // While Memory Sync is held back (autobyteus-290 `memory_sync`), the hub answers its sources that it is unavailable.
-  if (error instanceof MemorySyncNotMigratedError) {
-    return reply.code(503).send({ error: error.code, message: error.message });
-  }
   if (error instanceof MemoryStagedFileOffsetMismatchError) {
     return reply.code(409).send({
       error: "MemorySyncStagedFileOffsetMismatch",

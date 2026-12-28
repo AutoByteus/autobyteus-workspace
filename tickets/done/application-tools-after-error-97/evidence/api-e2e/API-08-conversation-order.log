@@ -1,0 +1,69 @@
+# API-08
+# command: pnpm test:conversation-order (in /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-97-application-tools-after-error)
+# commit: 791582d04e; env -i, Node v22.23.2, Linux; 2026-12-26 17:06
+
+ ❯ ../test-support/conversation-order/compaction-card.integration.test.ts (24 tests | 11 failed) 1096510ms
+   ✓ autobyteus-60 a compaction inside a turn: 'Claude, the second compaction failed' > shows both cards where they happened live, and the stored cards in their places after a reload  2607ms
+   × autobyteus-60 a compaction inside a turn: 'Claude, the second compaction failed' > shows them there when the run is opened at any step, also while it compacts 78917ms
+   × autobyteus-60 a compaction inside a turn: 'Claude, the second compaction failed' > shows them there when the page reconnects at any step, also while the run compacts 85080ms
+   × autobyteus-60 a compaction inside a turn: 'Claude, the second compaction failed' > shows them there when the run goes on while the page is disconnected 120431ms
+   ✓ autobyteus-60 a compaction inside a turn: 'Claude, both compactions failed' > shows both cards where they happened live, and the stored cards in their places after a reload  651ms
+   × autobyteus-60 a compaction inside a turn: 'Claude, both compactions failed' > shows them there when the run is opened at any step, also while it compacts 20325ms
+   × autobyteus-60 a compaction inside a turn: 'Claude, both compactions failed' > shows them there when the page reconnects at any step, also while the run compacts 7664ms
+   ✓ autobyteus-60 a compaction inside a turn: 'Claude, both compactions failed' > shows them there when the run goes on while the page is disconnected  3190ms
+ FAIL  ../test-support/conversation-order/compaction-card.integration.test.ts > autobyteus-60 a compaction inside a turn: 'Claude' > shows them there when the run goes on while the page is disconnected
+ FAIL  ../test-support/conversation-order/compaction-card.integration.test.ts > autobyteus-60 a compaction inside a turn: 'Claude, the second compaction failed' > shows them there when the run goes on while the page is disconnected
+ FAIL  ../test-support/conversation-order/compaction-card.integration.test.ts > autobyteus-60 a compaction inside a turn: 'Grok' > shows them there when the run goes on while the page is disconnected
+ FAIL  ../test-support/conversation-order/compaction-card.integration.test.ts > autobyteus-60 a compaction inside a turn: 'DeepSeek Harness' > shows them there when the run goes on while the page is disconnected
+Error: Test timed out in 120000ms.
+ FAIL  ../test-support/conversation-order/compaction-card.integration.test.ts > autobyteus-60 a compaction inside a turn: 'Claude, the second compaction failed' > shows them there when the run is opened at any step, also while it compacts
++       "compaction | failed | turn-1",
+ FAIL  ../test-support/conversation-order/compaction-card.integration.test.ts > autobyteus-60 a compaction inside a turn: 'Claude, the second compaction failed' > shows them there when the page reconnects at any step, also while the run compacts
++       "compaction | failed | turn-1",
+ FAIL  ../test-support/conversation-order/compaction-card.integration.test.ts > autobyteus-60 a compaction inside a turn: 'Claude, both compactions failed' > shows them there when the run is opened at any step, also while it compacts
++       "compaction | failed | turn-1",
++       "compaction | failed | turn-1",
+ FAIL  ../test-support/conversation-order/compaction-card.integration.test.ts > autobyteus-60 a compaction inside a turn: 'Claude, both compactions failed' > shows them there when the page reconnects at any step, also while the run compacts
++       "compaction | failed | turn-1",
++       "compaction | failed | turn-1",
+ FAIL  ../test-support/conversation-order/compaction-card.integration.test.ts > autobyteus-60 a compaction inside a turn: 'DeepSeek Harness' > shows them there when the run is opened at any step, also while it compacts
+ FAIL  ../test-support/conversation-order/compaction-card.integration.test.ts > autobyteus-60 a compaction inside a turn: 'DeepSeek Harness' > shows them there when the page reconnects at any step, also while the run compacts
+ FAIL  ../test-support/conversation-order/compaction-card.integration.test.ts > autobyteus-60 a compaction inside a turn: 'Antigravity (completion only)' > shows them there when the run is opened at any step, also while it compacts
+ FAIL  ../test-support/conversation-order/history-frames-writers.integration.test.ts > Step 1 writer gate: each runtime's stored history folds to its live rows > Grok/ACP (its session over the recorded prompt traffic): tools, replies
+ FAIL  ../test-support/conversation-order/history-frames-writers.integration.test.ts > Step 1 writer gate: each runtime's stored history folds to its live rows > Grok/ACP (its session over the recorded mcp2 traffic): tools, replies
+ FAIL  ../test-support/conversation-order/history-frames-writers.integration.test.ts > Step 1 writer gate: each runtime's stored history folds to its live rows > Antigravity (its stream converter over the recorded CLI capture multi_turn)
+ FAIL  ../test-support/conversation-order/history-frames-writers.integration.test.ts > Step 1 writer gate: each runtime's stored history folds to its live rows > Antigravity (its stream converter over the recorded CLI capture run_command_allowed)
+ FAIL  ../test-support/conversation-order/history-frames-writers.integration.test.ts > Step 1 writer gate: each runtime's stored history folds to its live rows > Antigravity (its stream converter over the recorded CLI capture run_command_nonzero)
+ FAIL  ../test-support/conversation-order/history-frames-writers.integration.test.ts > Step 1 writer gate: each runtime's stored history folds to its live rows > Antigravity (its stream converter over the recorded CLI capture run_command_denied)
+ FAIL  ../test-support/conversation-order/history-frames-writers.integration.test.ts > Step 1 writer gate: each runtime's stored history folds to its live rows > Antigravity (its stream converter over the recorded CLI capture file_write_allowed)
+ FAIL  ../test-support/conversation-order/history-frames-writers.integration.test.ts > Step 1 writer gate: each runtime's stored history folds to its live rows > Antigravity (its stream converter over the recorded CLI capture view_file)
+ Test Files  2 failed | 1 passed (3)
+      Tests  19 failed | 66 passed (85)
+   Duration  1119.55s (transform 19.19s, setup 49.15s, collect 21.48s, tests 1109.92s, environment 1.10s, prepare 1.02s)
+ ELIFECYCLE  Command failed with exit code 1.
+ ELIFECYCLE  Command failed with exit code 1.
+exit 1
+
+# The first run's 19 failures (TMPDIR on the hard drive; suite duration 1119.55s):
+compaction-card.integration.test.ts > autobyteus-60 a compaction inside a turn: 'Claude' > shows them there when the run goes on while the page is disconnected
+compaction-card.integration.test.ts > autobyteus-60 a compaction inside a turn: 'Claude, the second compaction failed' > shows them there when the run goes on while the page is disconnected
+compaction-card.integration.test.ts > autobyteus-60 a compaction inside a turn: 'Grok' > shows them there when the run goes on while the page is disconnected
+compaction-card.integration.test.ts > autobyteus-60 a compaction inside a turn: 'DeepSeek Harness' > shows them there when the run goes on while the page is disconnected
+compaction-card.integration.test.ts > autobyteus-60 a compaction inside a turn: 'Claude, the second compaction failed' > shows them there when the run is opened at any step, also while it compacts
+compaction-card.integration.test.ts > autobyteus-60 a compaction inside a turn: 'Claude, the second compaction failed' > shows them there when the page reconnects at any step, also while the run compacts
+compaction-card.integration.test.ts > autobyteus-60 a compaction inside a turn: 'Claude, both compactions failed' > shows them there when the run is opened at any step, also while it compacts
+compaction-card.integration.test.ts > autobyteus-60 a compaction inside a turn: 'Claude, both compactions failed' > shows them there when the page reconnects at any step, also while the run compacts
+compaction-card.integration.test.ts > autobyteus-60 a compaction inside a turn: 'DeepSeek Harness' > shows them there when the run is opened at any step, also while it compacts
+compaction-card.integration.test.ts > autobyteus-60 a compaction inside a turn: 'DeepSeek Harness' > shows them there when the page reconnects at any step, also while the run compacts
+compaction-card.integration.test.ts > autobyteus-60 a compaction inside a turn: 'Antigravity (completion only)' > shows them there when the run is opened at any step, also while it compacts
+history-frames-writers.integration.test.ts > Step 1 writer gate: each runtime's stored history folds to its live rows > Grok/ACP (its session over the recorded prompt traffic): tools, replies
+history-frames-writers.integration.test.ts > Step 1 writer gate: each runtime's stored history folds to its live rows > Grok/ACP (its session over the recorded mcp2 traffic): tools, replies
+history-frames-writers.integration.test.ts > Step 1 writer gate: each runtime's stored history folds to its live rows > Antigravity (its stream converter over the recorded CLI capture multi_turn)
+history-frames-writers.integration.test.ts > Step 1 writer gate: each runtime's stored history folds to its live rows > Antigravity (its stream converter over the recorded CLI capture run_command_allowed)
+history-frames-writers.integration.test.ts > Step 1 writer gate: each runtime's stored history folds to its live rows > Antigravity (its stream converter over the recorded CLI capture run_command_nonzero)
+history-frames-writers.integration.test.ts > Step 1 writer gate: each runtime's stored history folds to its live rows > Antigravity (its stream converter over the recorded CLI capture run_command_denied)
+history-frames-writers.integration.test.ts > Step 1 writer gate: each runtime's stored history folds to its live rows > Antigravity (its stream converter over the recorded CLI capture file_write_allowed)
+history-frames-writers.integration.test.ts > Step 1 writer gate: each runtime's stored history folds to its live rows > Antigravity (its stream converter over the recorded CLI capture view_file)
+      1 Error: Test timed out in 120000ms.
+# compaction-card: rerun with TMPDIR on tmpfs passed 24/24 (API-08-head-against-base.log); history-frames-writers: 8 fail at HEAD and with base server files (same names).
+# conversation-order.integration.test.ts: 50/50 in the first run.

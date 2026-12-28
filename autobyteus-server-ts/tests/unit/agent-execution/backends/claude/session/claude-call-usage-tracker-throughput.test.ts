@@ -14,7 +14,7 @@ const messageDelta = (output: number) => frame({ type: "message_delta",
 const harness = () => {
   let clock = 0;
   const emitted: Record<string, unknown>[] = [];
-  const tracker = new ClaudeCallUsageTracker({
+  const tracker = new ClaudeCallUsageTracker({ getBilling: () => "unknown",
     runId: "run", getSessionId: () => "session", getActiveTurnId: () => "turn",
     // The SDK context read takes 800 ms; it must not count toward the call.
     readContextUsage: vi.fn(async () => { clock += 800; return null; }),

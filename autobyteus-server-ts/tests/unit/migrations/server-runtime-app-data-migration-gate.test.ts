@@ -1,10 +1,10 @@
-const ATTACHMENT_MIGRATION_ID = "20260926_team_context_file_execution_locators_v1";
+const MARKS_MIGRATION_ID = "20261130_message_sender_marks";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-const READABLE_MIGRATION_ID = "20260803_custom_provider_readable_identity";
-const ALL_READY = { token_usage_history: true, custom_llm_providers: true, node_identity: true, memory_sync: true, application_storage: true };
+const ROWS_MIGRATION_ID = "20261223_token_usage_earlier_usage_rows";
+const ALL_READY = { token_usage_history: true, application_storage: true };
 
 const mocks = vi.hoisted(() => {
   const app = {
@@ -36,8 +36,10 @@ const mocks = vi.hoisted(() => {
     // autobyteus-638: the running runs are taken after the busy record, recorded, and restored after the wake.
     runningRuns: {
       recorder: { startSession: vi.fn(), record: vi.fn(async () => undefined) },
-      restorer: { take: vi.fn(async () => undefined), restore: vi.fn(async () => ({ restored: 0, skipped: 0, failed: 0 })) },
+      restorer: { take: vi.fn(async () => undefined) },
     },
+    // autobyteus-834: decides when the woken and the running runs come back; its waits end at shutdown.
+    runsBack: { run: vi.fn(async () => undefined), stop: vi.fn() },
   };
   // autobyteus-524 FU-007: the shutdown cleanup ends the studio's file watches for the exit before the close.
   const stopFileWatchesForProcessExit = vi.fn();
@@ -168,12 +170,11 @@ vi.mock("../../../src/logging/server-app-logger.js", () => ({
 }));
 
 import { startConfiguredServer } from "../../../src/server-runtime.js";
-import { CustomLlmProviderStore } from "../../../src/llm-management/llm-providers/stores/custom-llm-provider-store.js";
 
-const terminalReadableStatus = (status: "SUCCEEDED" | "SUCCEEDED_WITH_WARNINGS") => ({
-  migrationId: READABLE_MIGRATION_ID,
+const terminalRowsStatus = (status: "SUCCEEDED" | "SUCCEEDED_WITH_WARNINGS") => ({
+  migrationId: ROWS_MIGRATION_ID,
   status,
-  logPath: "/tmp/server-runtime-gate/readable.log",
+  logPath: "/tmp/server-runtime-gate/rows.log",
 });
 
 describe("Studio app-data migration startup", () => {
@@ -183,7 +184,7 @@ describe("Studio app-data migration startup", () => {
     vi.spyOn(process, "exit").mockImplementation(((code: number) => {
       throw new Error(`process.exit:${code}`);
     }) as never);
-    mocks.runPending.mockResolvedValue([{ migrationId: ATTACHMENT_MIGRATION_ID, status: "SUCCEEDED" }, terminalReadableStatus("SUCCEEDED")]);
+    mocks.runPending.mockResolvedValue([{ migrationId: MARKS_MIGRATION_ID, status: "SUCCEEDED" }, terminalRowsStatus("SUCCEEDED")]);
     mocks.capabilityReadiness.mockResolvedValue(ALL_READY);
   });
 
@@ -192,9 +193,9 @@ describe("Studio app-data migration startup", () => {
   });
 
   it.each(["SUCCEEDED", "SUCCEEDED_WITH_WARNINGS"] as const)(
-    "builds and listens only after readable identity status %s",
+    "builds and listens after the runner answers with status %s",
     async (status) => {
-      mocks.runPending.mockResolvedValueOnce([{ migrationId: ATTACHMENT_MIGRATION_ID, status: "SUCCEEDED" }, terminalReadableStatus(status)]);
+      mocks.runPending.mockResolvedValueOnce([{ migrationId: MARKS_MIGRATION_ID, status: "SUCCEEDED" }, terminalRowsStatus(status)]);
 
       await expect(startConfiguredServer({ host: "127.0.0.1", port: 0 }))
         .resolves.toBeUndefined();
@@ -249,20 +250,18 @@ describe("Studio app-data migration startup", () => {
       expect(mocks.buildStudioServer.mock.invocationCallOrder[0]).toBeLessThan(resumer.takePreviousSession.mock.invocationCallOrder[0]!);
       expect(resumer.takePreviousSession.mock.invocationCallOrder[0]).toBeLessThan(recorder.startSession.mock.invocationCallOrder[0]!);
       expect(recorder.startSession.mock.invocationCallOrder[0]).toBeLessThan(mocks.removeEmptyNeverStartedRuns.mock.invocationCallOrder[0]!);
-      expect(resumer.resumeAfterRestart).toHaveBeenCalledExactlyOnceWith(await resumer.takePreviousSession.mock.results[0]!.value);
+      const { runsBack } = mocks.restartResume;
+      expect(runsBack.run).toHaveBeenCalledExactlyOnceWith(await resumer.takePreviousSession.mock.results[0]!.value);
       expect(mocks.lifecycle.recoverAfterListen.mock.invocationCallOrder[0])
-        .toBeLessThan(resumer.resumeAfterRestart.mock.invocationCallOrder[0]!);
-      expect(resumer.resumeAfterRestart.mock.invocationCallOrder[0])
+        .toBeLessThan(runsBack.run.mock.invocationCallOrder[0]!);
+      expect(runsBack.run.mock.invocationCallOrder[0])
         .toBeLessThan(mocks.scheduleStudioBackgroundTasks.mock.invocationCallOrder[0]!);
       expect(mocks.restartResume.recorder.record).not.toHaveBeenCalled();
-      // autobyteus-638: the running runs are taken after the busy record and before either recorder starts; they are
-      // restored after the wake has finished.
+      // autobyteus-638: the running runs are taken after the busy record and before either recorder starts.
       const { recorder: runningRecorder, restorer } = mocks.restartResume.runningRuns;
       expect(resumer.takePreviousSession.mock.invocationCallOrder[0]).toBeLessThan(restorer.take.mock.invocationCallOrder[0]!);
       expect(restorer.take.mock.invocationCallOrder[0]).toBeLessThan(recorder.startSession.mock.invocationCallOrder[0]!);
       expect(restorer.take.mock.invocationCallOrder[0]).toBeLessThan(runningRecorder.startSession.mock.invocationCallOrder[0]!);
-      await vi.waitFor(() => expect(restorer.restore).toHaveBeenCalledOnce());
-      expect(resumer.resumeAfterRestart.mock.invocationCallOrder[0]).toBeLessThan(restorer.restore.mock.invocationCallOrder[0]!);
       expect(runningRecorder.record).not.toHaveBeenCalled();
       expect(mocks.scheduleStudioBackgroundTasks).toHaveBeenCalledTimes(1);
       expect(mocks.closeSecretVault).not.toHaveBeenCalled();
@@ -272,13 +271,13 @@ describe("Studio app-data migration startup", () => {
 
   it("retains the warning-only policy for an unrelated ordinary migration failure", async () => {
     mocks.runPending.mockResolvedValueOnce([
-      { migrationId: ATTACHMENT_MIGRATION_ID, status: "SUCCEEDED" },
+      { migrationId: MARKS_MIGRATION_ID, status: "SUCCEEDED" },
       {
         migrationId: "ordinary_optional_migration",
         status: "FAILED",
         errorMessage: "identity mismatch",
       },
-      terminalReadableStatus("SUCCEEDED_WITH_WARNINGS"),
+      terminalRowsStatus("SUCCEEDED_WITH_WARNINGS"),
     ]);
 
     await expect(startConfiguredServer({ host: "127.0.0.1", port: 0 }))
@@ -303,30 +302,7 @@ describe("Studio app-data migration startup", () => {
     expect(pending).toBeLessThan(mocks.runPending.mock.invocationCallOrder[0]!);
     expect(mocks.runPending.mock.invocationCallOrder[0]).toBeLessThan(mocks.capabilityReadiness.mock.invocationCallOrder[0]!);
     expect(ready).toBeLessThan(mocks.rebuildTeamRunCatalog.mock.invocationCallOrder[0]!);
-    await expect(new CustomLlmProviderStore("/tmp/server-runtime-gate/no-such-data").listProviders()).resolves.toEqual([]);
   });
-
-  it.each([
-    ["missing", []],
-    ["running", [{ migrationId: READABLE_MIGRATION_ID, status: "RUNNING", logPath: "/tmp/running.log" }]],
-    ["failed", [{ migrationId: READABLE_MIGRATION_ID, status: "FAILED", logPath: "/tmp/failed.log" }]],
-  ] as const)(
-    "starts with only custom providers held back while the readable identity migration is %s (AC-004)",
-    async (_label, statuses) => {
-      mocks.runPending.mockResolvedValueOnce([{ migrationId: ATTACHMENT_MIGRATION_ID, status: "SUCCEEDED" }, ...statuses]);
-      mocks.capabilityReadiness.mockResolvedValueOnce({ token_usage_history: true, custom_llm_providers: false, node_identity: true, memory_sync: true, application_storage: true });
-
-      await expect(startConfiguredServer({ host: "127.0.0.1", port: 0 }))
-        .resolves.toBeUndefined();
-
-      expect(mocks.buildStudioServer).toHaveBeenCalledTimes(1);
-      expect(mocks.app.listen).toHaveBeenCalledTimes(1);
-      expect(mocks.closeSecretVault).not.toHaveBeenCalled();
-      expect(mocks.configureTokenUsageCapability).toHaveBeenLastCalledWith({ kind: "READY" });
-      await expect(new CustomLlmProviderStore("/tmp/server-runtime-gate/no-such-data").listProviders())
-        .rejects.toMatchObject({ code: "CUSTOM_PROVIDERS_MIGRATION_PENDING" });
-    },
-  );
 
   it("blocks a migration runner exception before composition construction and unwinds process resources", async () => {
     const runnerFailure = new Error("migration state store unavailable");
@@ -343,8 +319,8 @@ describe("Studio app-data migration startup", () => {
       runnerFailure.message,
     ));
   });
-  it.each(["MISSING", "NOT_RUN", "RUNNING", "FAILED", "SUCCEEDED_WITH_WARNINGS", "SUCCEEDED"])("uses independent package admission for attachment status %s", async (status) => {
-    mocks.runPending.mockResolvedValueOnce([terminalReadableStatus("SUCCEEDED"), ...(status === "MISSING" ? [] : [{ migrationId: ATTACHMENT_MIGRATION_ID, status }])]);
+  it.each(["MISSING", "NOT_RUN", "RUNNING", "FAILED", "SUCCEEDED_WITH_WARNINGS", "SUCCEEDED"])("uses independent package admission for a migration status %s", async (status) => {
+    mocks.runPending.mockResolvedValueOnce([terminalRowsStatus("SUCCEEDED"), ...(status === "MISSING" ? [] : [{ migrationId: MARKS_MIGRATION_ID, status }])]);
     await startConfiguredServer({ host: "127.0.0.1", port: 0 });
     expect(mocks.rebuildTeamRunCatalog).toHaveBeenCalledTimes(1);
     expect(mocks.rebuildTeamRunCatalog.mock.invocationCallOrder[0]).toBeLessThan(mocks.buildStudioServer.mock.invocationCallOrder[0]!);
@@ -372,6 +348,8 @@ describe("Studio app-data migration startup", () => {
         expect(mocks.buildStudioServer).not.toHaveBeenCalled(); expect(mocks.shutdownPrisma).toHaveBeenCalledOnce();
       } else {
         expect(mocks.app.close).toHaveBeenCalledOnce(); expect(mocks.shutdownPrisma).not.toHaveBeenCalled();
+        // autobyteus-834: the waits for shared folders end with the node.
+        expect(mocks.restartResume.runsBack.stop).toHaveBeenCalledOnce();
         // autobyteus-285: the busy runs are recorded before the close interrupts anything.
         expect(mocks.restartResume.recorder.record).toHaveBeenCalledOnce();
         expect(mocks.restartResume.recorder.record.mock.invocationCallOrder[0])
@@ -389,7 +367,7 @@ describe("Studio app-data migration startup", () => {
         expect(mocks.stopFileWatchesForProcessExit.mock.invocationCallOrder[0])
           .toBeLessThan(mocks.app.close.mock.invocationCallOrder[0]!);
       }
-      if (phase !== 'background') expect(mocks.restartResume.resumer.resumeAfterRestart).not.toHaveBeenCalled();
+      if (phase !== 'background') expect(mocks.restartResume.runsBack.run).not.toHaveBeenCalled();
       expect(process.exit).toHaveBeenCalledWith(0);
       expect(mocks.terminateServerProcessTree).toHaveBeenCalledOnce();
       if (phase !== 'background') expect(mocks.scheduleStudioBackgroundTasks).not.toHaveBeenCalled();

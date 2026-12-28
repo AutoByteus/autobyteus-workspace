@@ -28,7 +28,7 @@ const notFound = { detail: "No package picture." } as const;
  * `GET /rest/definition-avatars/:kind/:definitionId` (autobyteus-669 S-3): a definition's package picture, the file
  * `avatar.{png,jpg,jpeg,webp}` in its own folder. The path comes only from the definition the node read and the fixed
  * name, never from the request; the folder is read again here, so only a picture valid now (a regular file, of its
- * type, at most 1 MiB) is sent. Access is the default rule: owner and phone, never a peer.
+ * type, at most 1 MiB) is sent. Access: the owner and, as a route on the phone list, a paired phone; never a peer.
  */
 export async function registerDefinitionAvatarRoutes(
   app: FastifyInstance,

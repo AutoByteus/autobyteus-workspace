@@ -18,6 +18,7 @@ vi.mock('~/stores/nodeStore', () => ({
   useNodeStore: () => ({ nodes: nodeEntries, getEntryById: (id: string) => nodeEntries.find((entry) => entry.id === id) ?? null }),
 }));
 vi.mock('~/services/qr/qrCodeDataUrlService', () => ({ toQrCodeDataUrl: async () => 'data:image/svg+xml;charset=utf-8,qr' }));
+vi.mock('vue-router', () => ({ useRoute: () => ({ query: {}, hash: '' }), useRouter: () => ({ replace: vi.fn() }) }));
 
 const network = (overrides: Partial<NodeNetwork> = {}): NodeNetwork => ({
   computerName: 'Test Computer', wslNetworking: null,

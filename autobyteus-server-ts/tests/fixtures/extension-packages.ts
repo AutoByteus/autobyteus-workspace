@@ -22,7 +22,16 @@ export type TestDescription = {
   /** Contract version 2 (autobyteus-736 C-1). */
   networkKind?: string;
   needsHostNetwork?: boolean;
+  /** Contract version 6 (autobyteus-945): the owner makes its network. */
+  ownerRun?: boolean;
+  /** Contract version 8: it needs the computer itself, and the tools an agent with it ticked gets. */
+  needsThisComputer?: boolean;
+  agentTools?: TestAgentTool[];
+  /** What the computer must have beyond `platforms` (autobyteus-94); any form, so a test can publish an unknown one. */
+  requires?: unknown;
 };
+
+export type TestAgentTool = { name: string; description: string; inputSchema: Record<string, unknown> };
 
 export const TEST_PLATFORM = "test-os-arm64";
 
@@ -40,7 +49,8 @@ export const describeTestExtension = (overrides: Partial<TestDescription> = {}):
 /**
  * A server part whose behavior a test steers through `globalThis.__extensionTest[<id>]` (the module runs in the
  * test's own process): `startGate` / `installGate` hold `start()` / `install()` until resolved, `startError` / `statusError` / `installError`
- * / `stopError` make those steps fail. It records its calls in `calls`, and the `ctx.shortDir` its stop got in `stoppedShortDir`.
+ * / `stopError` make those steps fail. It records its calls in `calls`, the `ctx.shortDir` its stop got in `stoppedShortDir`,
+ * and the second argument of each `stop` in `stopOptions`.
  */
 export const steerableServerPart = (version: string): string => `
 import fs from "node:fs/promises";
@@ -70,8 +80,9 @@ export default {
     if (s.statusError) throw new Error(s.statusError);
     return { ready: true, message: "Ready (${version})." };
   },
-  async stop(ctx) {
+  async stop(ctx, options) {
     const s = steer(ctx); s.calls.push("stop ${version}");
+    (s.stopOptions ??= []).push(options);
     if (ctx.shortDir) s.stoppedShortDir = ctx.shortDir;
     if (s.stopError) throw new Error(s.stopError);
   },
@@ -84,6 +95,53 @@ export default {
     async shortDir(ctx) { return ctx.shortDir ?? null; },
   },
 };
+`;
+
+/** A declared tool of one optional `text` argument. */
+export const testAgentTool = (name: string, description = `Says ${name}.`): TestAgentTool => ({
+  name, description, inputSchema: { type: "object", properties: { text: { type: "string", description: "Any words." } } },
+});
+
+/** A skill as a package holds it (contract 8): `skills/<name>/SKILL.md`, the folder's name being the skill's. */
+export const testSkillFiles = (name: string, description = `How to use ${name}.`, body = "Say hello."): Record<string, string> => ({
+  [`skills/${name}/SKILL.md`]: `---\nname: ${name}\ndescription: ${description}\n---\n\n${body}\n`,
+});
+
+/**
+ * The steerable part with a handler for each name. A call answers with the tool, the part's version, the run and the
+ * arguments as text; `text: "refuse"` answers with a refusal. Each call is recorded in `calls`. `text: "hold:<path>"`
+ * keeps the call open: it writes `<path>.started` and answers once `<path>.release` exists (for a test whose node is
+ * another process). `text: "structured"`, `"image"` and `"differs"` answer with `structuredContent` beside: the same as
+ * JSON text, an image, and a text that says something else (`STRUCTURED_ANSWERS`).
+ */
+export const STRUCTURED_ANSWERS = Object.freeze({
+  structured: { content: [{ type: "text", text: '{"id":"cmp_1","temporary":true}' }], structuredContent: { id: "cmp_1", temporary: true } },
+  image: { content: [{ type: "image", mimeType: "image/png",
+    data: "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==" }],
+  structuredContent: { shot: 1 } },
+  differs: { content: [{ type: "text", text: "Two computers." }], structuredContent: { count: 2 } },
+});
+
+export const agentToolServerPart = (version: string, toolNames: readonly string[]): string =>
+  `${steerableServerPart(version).replace("export default {", "const part = {")}
+part.agentTools = Object.fromEntries(${JSON.stringify(toolNames)}.map((name) => [name, async (ctx, { run, arguments: input }) => {
+  steer(ctx).calls.push("tool " + name);
+  if (input.text?.startsWith("hold:")) {
+    const gate = input.text.slice("hold:".length);
+    await fs.writeFile(gate + ".started", "");
+    for (let tries = 0; tries < 600; tries += 1) {
+      if (await fs.access(gate + ".release").then(() => true, () => false)) break;
+      await new Promise((resolve) => setTimeout(resolve, 100));
+    }
+  }
+  if (input.text === "refuse") {
+    return { content: [{ type: "text", text: "Refused by ${version}." }], isError: true, structuredContent: { reason: "stopped" } };
+  }
+  const structured = ${JSON.stringify(STRUCTURED_ANSWERS)}[input.text];
+  if (structured) return structured;
+  return { content: [{ type: "text", text: JSON.stringify({ tool: name, version: "${version}", run, input }) }] };
+}]));
+export default part;
 `;
 
 export type TestPackage = Readonly<{ bytes: Buffer; sha256: string }>;

@@ -1,0 +1,15 @@
+# IMP-09 | server typecheck and gates on the final code
+# command: pnpm -C autobyteus-server-ts typecheck; check_licensing.py; check_repository_artifact_hygiene.py; pnpm check:test-catalog; pnpm check:module-cycles --ticket; check_secrets.sh 9705dc1c2d..HEAD
+# commit: 0d37f9639f (typecheck and the first four gates ran on that code just before it was committed; secret gate after) | date: 2026-12-23T12:52:56Z
+# environment: AutoByteus image host as root, Linux aarch64, Node v22.23.5, pnpm 10.28.2; env -i, scratch HOME, Corepack offline; scratch TMPDIR
+
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 19.6s
+[typecheck] server tests (tsconfig.tests.json): 773 errors, exit 2, 64.8s
+[typecheck] production errors: 0; test-file errors: 773 in 265 files (baseline 773 in 265 files)
+[typecheck] PASS
+# exit 0
+== licensing: Licensing is consistent. | # exit 0
+== hygiene: Repository artifact hygiene check passed. | # exit 0
+== catalog: check:test-catalog: 3714 test files in 65 groups, 718 folder lines; OK | # exit 0
+== secrets: secret gate: PASS (no secrets found) | # exit 0
+== module-cycles: result: no new reciprocal folder pair (exit 0) | # exit 0

@@ -21,8 +21,6 @@ export const REMOTE_REFUSAL = Object.freeze({
   /** autobyteus-492: no running agent of that node has the run ID of a message sent by run ID only (`run_message`). */
   TARGET_NOT_RUNNING: "REMOTE_TARGET_NOT_RUNNING",
   BAD_REQUEST: "REMOTE_REQUEST_INVALID",
-  /** autobyteus-290: this node's or the peer's identity is waiting for its data migration (capability `node_identity`). */
-  NODE_IDENTITY_NOT_MIGRATED: "NODE_IDENTITY_NOT_MIGRATED",
   /** autobyteus-437: the two nodes do not share a peer secret (paired before peers paired, or unpaired on one side). */
   PEER_NOT_PAIRED: "PEER_NOT_PAIRED",
   /** autobyteus-587 (RFC-001 § 5): reference files sent to another node, refused before anything is delivered. */
@@ -40,6 +38,8 @@ export const REMOTE_REFUSAL = Object.freeze({
   NODE_MISMATCH: "NODE_MISMATCH",
   /** autobyteus-587 CR-587-03: the run's node is no longer a paired peer, so there is no node to pass. */
   NODE_NOT_PAIRED: "NODE_NOT_PAIRED",
+  /** autobyteus-834: only the owner's own computers may reach an extension here or name a file in a shared folder. */
+  NOT_AN_OWN_NODE: "NOT_AN_OWN_NODE",
 } as const);
 
 /** Texts of refusals a root decides before anything is sent, and of its results for remote runs. */

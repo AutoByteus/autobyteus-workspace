@@ -37,6 +37,9 @@ The four packages always carry the same version. A version records the applicati
 | 0.4.2 | 5 | 7 | 7 | 1 | 1.5.17-beta.1 |
 | 0.5.0 | 5 | 7 | 7 | 1 | 1.5.18-beta.1 |
 | 0.6.0 | 5 | 7 | 7 | 1 | 1.5.20-beta.11 |
+| 0.6.1 | 5 | 7 | 7 | 1 | 1.5.21-beta.5 |
+| 0.7.0 | 5 | 7 | 7 | 1 | 1.5.21-beta.9 |
+| 0.7.1 | 5 | 7 | 7 | 1 | 1.5.22-beta.2 |
 
 **0.4.1:** The chat panel now shows the result or error of a turn that finishes before the panel connects.
 
@@ -49,6 +52,20 @@ Narrow the result before using the new fields. No manifest or contract version c
 **0.6.0:** The application chat has a microphone for dictation when AutoByteus offers it (Voice Input on); each
 conversation keeps its own unsent text. An application gets it after a rebuild with this SDK and a reinstall. On an
 older AutoByteus the chat has no microphone. No manifest or contract version change.
+
+**0.6.1:** The message box in the application chat no longer shows a scrollbar while its text fits, also on scaled
+screens and when zoomed. An application gets it after a rebuild with this SDK and a reinstall. No manifest or
+contract version change.
+
+**0.7.0:** An application can [require an extension](#required-extensions): `requiredExtensions` in
+`application.json`, and `applicationClient.requiredExtensions.list()` for its page. AutoByteus 1.5.21-beta.9 is the
+first that accepts the key; an earlier one refuses a package that declares it. No manifest or contract version
+change.
+
+**0.7.1:** A Team binding now also lists the members its definition removed (`formerMembers`), and
+`applicationMemberOfRun` finds the member behind a run, so that a file or computer from a removed member can still be
+placed. The chat panel connects again after the user picks a model, so it goes on showing the agent's work; an
+application gets that after a rebuild with this SDK and a reinstall. No manifest or contract version change.
 
 **Upgrading from frontend contract 6 to 7:** Update the SDK packages and devkit together and use an AutoByteus engine that supports contract 7. Set `ui.frontendSdkContractVersion` to `"7"` in `application.json`, rebuild, validate the package and reinstall it. A contract-7 engine rejects a package that still declares `"6"`. If you handle agent events directly, treat `ERROR` as the end of the turn, not as an event followed by completion.
 
@@ -218,10 +235,11 @@ application from a repository URL.
    listing entry for step 3, with `<publisher>` and `packageUrl` for you to fill in. A version that is not `x.y.z`, a
    type error or a failed check leaves no file. `release` publishes nothing: upload the file where anyone can download
    it without signing in, for example as a release asset of your repository, and that address is the `packageUrl`.
-2. **Share the file.** Send the `.tar.gz` to a person. They install it on the **Applications** page with **Install from file or
-   folder → From a file**: AutoByteus warns that it has not checked the application, then runs the package checks
-   (everything except the listing's checksum). A second file of the same application asks to replace the first and keeps the
-   application's data and configuration.
+2. **Share the file.** Send the `.tar.gz` to a person. They save it on the computer their AutoByteus node runs on and
+   install it on the **Applications** page with **Install from file or folder**, entering the file's absolute path:
+   AutoByteus warns that it has not checked the application, then runs the package checks (everything except the
+   listing's checksum). A second file of the same application asks to replace the first and keeps the application's data
+   and configuration.
 3. **Ask for a listing entry.** Applications in AutoByteus's signed list appear as cards on the Applications page, with
    one-step Install and Update. Open a pull request on `AutoByteus/autobyteus-applications` that adds the entry
    `release` printed (`id` as `<publisher>/<app-id>`, `version`, `icon`, `requires`, `packageUrl`, `sha256`; the fields are in
@@ -231,8 +249,8 @@ application from a repository URL.
 
 To try an entry before it is released, point a development node at a listing you signed with your own key
 (`AUTOBYTEUS_APPLICATIONS_LISTING_URL` and `AUTOBYTEUS_APPLICATIONS_LISTING_PUBLIC_KEY`, read at start); the repository's
-README shows how. To install your own build on a node you control, use **From a folder** with the path of
-`dist/importable-package`.
+README shows how. To install your own build on a node you control, use **Install from file or folder** with the absolute
+path of `dist/importable-package` on that node.
 
 ## Develop in either real host
 
@@ -252,7 +270,7 @@ With a `tsconfig.json`, `dev` (in both hosts) also runs your project's `tsc -b -
 autobyteus-app dev --host studio --studio-url http://127.0.0.1:8000
 ```
 
-Studio mode packs the configured output, imports or finds that exact local package through the public API of a running AutoByteus, and requests package reload after rebuild. It needs no installation on disk, only a running AutoByteus. In Studio, use **⋯** → **Reload page** on the entered application's row under **Applications** (or its tile in the collapsed navigation) to remount the current view.
+Studio mode packs the configured output, imports or finds that exact local package through the public API of a running AutoByteus, and requests package reload after rebuild. It needs no installation on disk, only a running AutoByteus. A reload stops a running application as the user's Stop does (autobyteus-87): its page closes and its runs end, so open the application again in Studio to see the new build.
 
 Both development modes use the same atomic package publication path. A watched
 rebuild never exposes a partially assembled package to either host.
@@ -315,7 +333,7 @@ In GitHub Actions, `gh` has no credential unless the step passes one, and `gh re
 
 ## Import into AutoByteus
 
-In AutoByteus, open the **Applications** page, choose **Install from file or folder**, enter the absolute path of `dist/importable-package` under **From a folder**, and choose **Install**. Install the generated package root, never the source project. After a rebuild, choose **Reload** in the application's ⋯ menu.
+In AutoByteus, open the **Applications** page, choose **Install from file or folder**, enter the absolute path of `dist/importable-package`, and choose **Install**. Install the generated package root, never the source project. After a rebuild, choose **Reload** in the application's ⋯ menu.
 
 ## Portable launch defaults
 
@@ -351,6 +369,10 @@ Each artifact item accepts only `path` and optional `description`; blank descrip
 The old singular `publish_artifact` tool is not registered, exposed, allowlisted, discoverable, or mapped as an alias. Existing custom agent configs that still list only `publish_artifact` must be migrated to `publish_artifacts` before they can publish artifacts.
 
 Application backends observe durable published artifacts through `artifactHandlers.persisted`, `publishedArtifacts.list(...)`, and `publishedArtifacts.readRevision(...)`.
+
+For a Team, the run that published a file is a member's run. Find the member with
+`applicationMemberOfRun(binding, runId)`, not by searching `binding.runtime.members`: the member may have left the Team
+since, and `members` lists only the current ones.
 
 ## Application-owned agent tools
 
@@ -403,8 +425,9 @@ results are checked as bounded MCP-safe content before they leave the worker.
 The host derives `context.caller.applicationId`, `bindingId`, `agentRunId`, and
 optional `memberAddress` from the live application binding. Do not accept those
 values as model-supplied routing arguments. A declaration is also not a grant:
-the relevant Agent or Team member must select the name through its normal
-`toolNames` configuration.
+the name must be selected through the normal `toolNames` configuration, either
+the Agent's own or, for a Team member, the Team's (its `team-config.json`, for
+every member).
 
 Claude and Codex application runs receive selected application tools through a
 live tokenless Agent Tools MCP run-session on the process-owned dedicated
@@ -580,6 +603,28 @@ Studio keeps an application running until the user stops it (autobyteus-732):
 
 Nothing here changes the manifest or the page contract.
 
+## When the user installs a new version of your application
+
+Installing over an installed application (a second package file, **Update** or **Reinstall** from the list, **Reload** of
+a folder) keeps its data, its configuration and its bindings, and your new version reaches the conversations without a
+restart of AutoByteus (autobyteus-87):
+
+- **A running application is stopped first,** exactly as the user's Stop does, and stays stopped until the user enters it
+  again. Your open bindings end (`RUN_TERMINATED`); `reopen` continues each one. An application that was not running is
+  not stopped: its open conversations are restarted on the new version and stay open, and one the node cannot restore
+  ends as an idle shutdown ends it.
+- **Instructions are read at each agent's start,** so a new conversation gets your new agent and team texts on every
+  runtime. A continued conversation keeps its history; what it is told depends on the runtime. Codex and AutoByteus's own
+  runtime give it the new texts. Claude Code keeps the ones it began with until it compacts the conversation, Antigravity
+  and Grok Build keep them for the whole conversation, and DeepSeek Harness gives it the old ones and then the new ones.
+- **A team's members follow your new definition.** `binding.runtime.members` lists the current ones and
+  `binding.runtime.formerMembers` those that left, each with the address it had; the members are told of the change. You
+  cannot write to a member you removed (the input is refused); if a later version adds it again, it comes back with its
+  conversation. A member removed or replaced while it works finishes its turn, so its files and computers can still
+  reach you: `applicationMemberOfRun(binding, agentRunId)` (backend and frontend SDK) finds a run's member in both
+  lists. To collect what was published while you were away, read the runs of both lists. `formerMembers` is absent when
+  no member left, and on an older AutoByteus.
+
 ## Continue a conversation with your agent
 
 A binding your application started stays the user's conversation with that agent after its run stops (autobyteus-789,
@@ -588,7 +633,7 @@ frontend SDK contract 7). Your page shows it and the user can write to it again.
 - **Read it:** `client.agentCommunication.readConversation(address, { before })` returns one page of the stored
   conversation, newest last: `entries` (`USER_MESSAGE`, `AGENT_TEXT`, `TOOL_CALL` with its `arguments` and `outcome`,
   `TURN_FAILURE` with the node's reason), `earlier` (the cursor for the page before, or `null`), `working` (a turn is
-  running) and `ended` (the run is stopped). Messages that other agents sent your agent are not entries. A team binding
+  running) and `ended` (the run is stopped; a failed run is not: it still takes a message). Messages that other agents sent your agent are not entries. A team binding
   needs a `memberAddress`. A cursor the node can no longer use is refused with `ApplicationAgentConversationError` code
   `HISTORY_PAGE_EXPIRED` (the SDK exports it as `CONVERSATION_PAGE_EXPIRED`): read the newest page again.
 - **Live tool steps:** the agent stream carries `TOOL_STARTED { invocationId, toolName, arguments }` and
@@ -596,8 +641,20 @@ frontend SDK contract 7). Your page shows it and the user can write to it again.
   larger than 256 KiB arrive as `null`.
 - **Turn ends:** every turn that starts (`TURN_STARTED`) ends with exactly one of `TURN_COMPLETED`, `TURN_INTERRUPTED`
   (stopped) or `ERROR { message }` (the turn failed, with the node's reason), on every runtime. `ERROR` is the failed
-  turn's end, not a note within it: no `TURN_COMPLETED` follows it. A failure of the run itself, outside a turn, reaches
-  your backend as `RUN_FAILED` (the binding is `FAILED`).
+  turn's end, not a note within it: no `TURN_COMPLETED` follows it. A Save in your app's Configure that changes a
+  working agent's runtime or model stops the agent (autobyteus-98): its turn can end as `TURN_INTERRUPTED`, and the work
+  goes on in a new turn that neither you nor your user started (when the new runtime does not start, see *A saved
+  runtime or model reaches your conversations*). A failure of the run itself, outside a turn, reaches
+  your backend as `RUN_FAILED` (the binding is `FAILED`). A `TURN_COMPLETED` can also come with no turn before it: the
+  conversation's runtime or model changed. Read the conversation again; do not count it as an answer.
+- **A failed run can work again:** `RUN_FAILED` means a real failure, also of a turn (besides the page stream's
+  `ERROR`): a turn failed, a message could not be sent to an agent, or a turn stopped to wait for your user because
+  its context could not be compacted (your user writes to try again). An error the runtime recovers from within a turn (a lost connection it retries, a tool call it answers with
+  an error) is not one. `FAILED` is not the run's end: when the run works again (your user writes or continues the turn,
+  or another member of the team works on), or when its conversation is switched to another runtime or model, the binding
+  is `ATTACHED` again with no last error, and no event says so;
+  `context.agentExecution.get(bindingId)` reads it. Your application's tools work all along, also while the binding
+  reads `FAILED`. A later failure sends `RUN_FAILED` again.
 - **Write to a stopped run:** `client.agentCommunication.reopen(address)` from the page, or
   `context.agentExecution.reopen(bindingId)` in your backend, restores the binding's run with its memory and attaches it
   again; then subscribe to its events again (the old stream closed with `BINDING_ENDED`) and send as usual. A binding
@@ -634,11 +691,23 @@ Use the panel below for the default controls. If building your own, the methods 
   ID: the failed model is excluded. Without alternatives, offer Continue on the current model.
 - `switchModel(address, { from, to, turnId })` checks the model the user saw against the node's current choice.
   Pass `turnId: null` for a change from the header. A switch on a quiet conversation sends nothing. The new
-  choice can be edited before the next message and does not change defaults or other Team members.
+  choice is saved in the application's Configure for that agent or team member, and the application's other
+  conversations with it switch too; other Team members keep theirs.
 - `continueTurn(address, turnId)` asks the agent to continue, **not** to run a copy of the user's message.
   After a requested switch, proceed only on `SWITCHED`. Reopen and reconnect to follow the new turn.
   Only `ACCEPTED` starts it; if another device claimed it, refresh the page instead of retrying.
   A switch that succeeded stays in effect even if continuation fails.
+
+### A saved runtime or model reaches your conversations
+
+The user can save another runtime, model or model settings for your agent or team in Configure. New conversations start
+with them, and the conversations you already have switch to them at once and keep their history
+([what a switch does](../autobyteus-server-ts/docs/design/runtime_switch.md)). An agent that is working is stopped and
+goes on with the new one: a hidden notice tells it why, and its interrupted turn ends as `TURN_INTERRUPTED` before a new
+one begins. Your bindings stay as they are and no `RUN_TERMINATED` reaches your backend, with one exception: when the new
+runtime of a single agent does not start, its conversation has ended, like any whose agent stops. You are told
+`RUN_TERMINATED`, and the user's next message opens it again, or shows why it cannot start. An open page is told of a
+switch by a `TURN_COMPLETED` with no turn (above). You write no code for any of it.
 
 ### The chat panel
 
@@ -788,6 +857,47 @@ itself (the sandbox above is unchanged). AutoByteus opens them for it:
   0.1.2 on an older AutoByteus: plain outside links do nothing (the older host ignores the request), so say which
   AutoByteus version your application needs.
 
+## Required extensions
+
+An application can say which AutoByteus extensions it needs (autobyteus-72), so the user hears it before a feature
+fails. Declare their ids in `application.json`, under the optional top-level key `requiredExtensions` (manifest version
+`5` is unchanged):
+
+```json
+"requiredExtensions": ["computer-engine"]
+```
+
+Each entry is an extension's `id` in AutoByteus's catalog (Settings → Extensions): a non-empty text, each once. Absent
+or `null` means none. Anything else is refused by `validate` and `pack`, and by AutoByteus at import, naming the field.
+
+**What the user sees.** While a required extension is not ready, AutoByteus shows a notice naming it first on your
+application's page before entry, in its Configure panel and on the phone's Configure screen, with a way to Settings →
+Extensions (on the phone, the words only). It informs and nothing else: entering, launching and updating your
+application never depend on it, and AutoByteus installs nothing by itself.
+
+**What your page can ask.** `await applicationClient.requiredExtensions.list()` returns
+`ApplicationRequiredExtension[]` in your declared order, `{ id, name, nameTranslations, state }`, and `[]` when you
+declare none:
+
+| `state` | Meaning |
+| --- | --- |
+| `ready` | Installed, turned on and ready |
+| `notInstalled` | Not installed on the node |
+| `off` | Installed and turned off |
+| `notReady` | Installing, updating, failed, or turned on and not ready (as the extension itself reports) |
+| `needsNewerAutoByteus` | A newer AutoByteus offers it |
+| `notAvailable` | Not offered to this node (its platform, a container, or an id the catalog does not list) |
+
+Read it when the part that needs the extension is used, not once when your page starts: an open page stays while the
+user installs it in Settings. On a standalone host every one is `notAvailable`, with the id as its `name`. The call
+rejects with an `Error` ("The required extensions could not be read.") when the list cannot be read, so decide what your
+page does without it. The sample [`applications/computer-desk`](../applications/computer-desk) declares
+`computer-engine` and reads the list when the user sends a question to its agent.
+
+**Versions.** An AutoByteus without this feature refuses a package that declares the key
+(`contains unsupported key 'requiredExtensions'`), and an older SDK has no `requiredExtensions.list()`. Declare it only
+when the AutoByteus you require has it.
+
 ## Computers
 
 Since autobyteus-752 an application can use the computers its agents create (autobyteus-739: a Linux desktop with
@@ -795,9 +905,15 @@ Chromium in its own container on the user's machine), show their screens in its 
 or are removed. The sample [`applications/computer-desk`](../applications/computer-desk) does all of it in one small
 page and backend. Unlike the other two samples it is AGPL-3.0-only ([`LICENSING.md`](../LICENSING.md)).
 
-- **The agent creates them.** Give an agent of your application the computer tools in its `agent-config.json`:
-  `"toolNames": ["create_computer", "run_in_computer", "destroy_computer"]`. An application cannot create a computer
-  itself; its agents do, with the same tools, limits and refusals as any agent. They create only temporary computers:
+- **Say what it needs.** Declare `"requiredExtensions": ["computer-engine"]` ([Required extensions](#required-extensions)),
+  so AutoByteus says on your application's page when the engine is missing or off; an agent has no computer tools then.
+- **The agent creates them.** Tick the Computer Engine for an agent of your application in its `agent-config.json`:
+  `"extensionIds": ["computer-engine"]`. That gives it the computer tools (`create_computer`, `list_computers`,
+  `run_in_computer`, `stop_computer`, `destroy_computer`) and the skill `autobyteus-computers`, from Computer Engine
+  2.0.0 on. It is the one extension whose tools and skills your application's agents get, your own agents and the
+  user's alike. The tool names no longer go in `toolNames`: an agent of your application that still names them there
+  does not start (`tool 'create_computer' is not registered`). An application cannot create a computer itself; its
+  agents do, with the same tools, limits and refusals as any agent. They create only temporary computers:
   `create_computer` with a `name` (a computer that stays in the user's list) refuses `COMPUTER_NOT_YOURS`, as does any
   use or stop (`stop_computer`) of the user's computers.
 - **An application's computers** are the computers created by the runs it owns: its bindings' runs and, for a team,
@@ -806,7 +922,8 @@ page and backend. Unlike the other two samples it is AGPL-3.0-only ([`LICENSING.
 - **The page lists them**: `await applicationClient.computers.list()` returns `ApplicationComputer[]`, oldest first:
   `{ computerId, state: "starting" | "ready", kind: "plain" | "autobyteus", agentRunId, bindingId }`. `kind:
   "autobyteus"` is a computer with AutoByteus (its own node). `agentRunId` is the run that created it (for a team, the
-  member's run: compare with `binding.runtime.members`). A computer being removed is not listed.
+  member's run: find the member with `applicationMemberOfRun(binding, agentRunId)`). A computer being removed is not
+  listed.
 - **The page shows a screen** with the separate entry `@autobyteus/application-frontend-sdk/computer-screen` (it bundles
   noVNC, so import it only where you show a screen):
 
@@ -844,8 +961,8 @@ page and backend. Unlike the other two samples it is AGPL-3.0-only ([`LICENSING.
   A computer unused for 30 minutes is removed (`idle`); a screen in `control` mode counts as use, one in `view` does
   not.
 - **Studio only.** A standalone host has no computers: the page's `list()` and the backend's `list()` and `remove()`
-  throw `ApplicationComputersError` with code `COMPUTERS_NEED_STUDIO`, and the agent's `create_computer` refuses as
-  it does there today. Develop a computer application with `pnpm dev:studio`.
+  throw `ApplicationComputersError` with code `COMPUTERS_NEED_STUDIO`, and its agents get no computer tools (it has no
+  extensions). Develop a computer application with `pnpm dev:studio`.
 - **Errors.** The page's `list()` throws `ApplicationComputersError` with `COMPUTERS_NEED_STUDIO` (standalone) or
   `COMPUTERS_UNAVAILABLE` (an AutoByteus without computers for applications, one that cannot be reached, or a refusal).
 - **Trust.** A computer runs what the agent runs; the user can watch and take control of its screen in Studio's

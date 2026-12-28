@@ -26,7 +26,7 @@ import { TurnFailureReplayPlacement } from "../../../src/run-history/projection/
 import { RuntimeKind } from "../../../src/runtime-management/runtime-kind-enum.js";
 import { AgentRunEventMessageMapper } from "../../../src/services/agent-streaming/agent-run-event-message-mapper.js";
 import { NO_ELIGIBLE_STANDALONE_RUNS } from "../../helpers/explicit-host-collaborators.js";
-import { NO_ROUTED_RUNS } from "../../helpers/run-routing-fakes.js";
+import { NO_ROUTED_RUNS, NO_TURN_FAILURE_STOPS } from "../../helpers/run-routing-fakes.js";
 
 const execution = createCollaborationMemberExecutionIdentity({
   root: createTeamRootExecutionIdentity("team"), memberAddress: "/worker", agentRunId: "agent",
@@ -73,7 +73,7 @@ const observe = async (team: boolean) => {
     subscribeToEvents(listener: typeof onAgent) { onAgent = listener; return vi.fn(); },
   };
   const root = {
-    teamRunId: "team", getLeafAgentStatusSnapshots: () => [],
+    teamRunId: "team", getLeafAgentStatusSnapshots: () => [], getExecutionTreeSnapshot: () => ({ rootTeam: { members: [] } }),
     subscribeToEvents(listener: typeof onTeam) { onTeam = listener; return vi.fn(); },
   };
   const agents = new AgentRunService("/tmp/application-key-problem", {
@@ -86,7 +86,7 @@ const observe = async (team: boolean) => {
     provisioningService: {} as never, lifecycleService: {} as never,
   });
   const teams = new TeamRunService({
-    ...NO_ROUTED_RUNS, agentTeamRunManager: { getActiveTeamRun: () => root, subscribeToLifecycle: () => vi.fn() } as never,
+    ...NO_ROUTED_RUNS, turnFailureStops: NO_TURN_FAILURE_STOPS, agentTeamRunManager: { getActiveTeamRun: () => root, subscribeToLifecycle: () => vi.fn() } as never,
     teamDefinitionService: {} as never, teamRunHistoryCatalogService: {} as never,
     workspaceManager: {} as never, definitionAdmissionService: {} as never,
   });
@@ -198,10 +198,10 @@ describe.each(keyProblems)("C11: $problem", (problem) => {
     "RUN_FAILED and lastErrorMessage are private (team=%s, diagnostic=%s)", async (team, diagnostic) => {
       const observation = await observe(team);
       try {
+        // Every event of the failed turn: a native failure (diagnostic) is told when the turn has ended, for a team too.
         for (const event of runEvents(problem, diagnostic)) {
           if (event.eventType === Type.TURN_COMPLETED) await Promise.resolve();
           observation.emit(event);
-          if (team && event.eventType === Type.ERROR) break; // team failure does not wait for the error answer
         }
         await vi.waitFor(() => expect(observation.append).toHaveBeenCalledTimes(1));
         expect(observation.save.mock.calls[0]?.[0]).toMatchObject({ status: "FAILED", lastErrorMessage: appText });

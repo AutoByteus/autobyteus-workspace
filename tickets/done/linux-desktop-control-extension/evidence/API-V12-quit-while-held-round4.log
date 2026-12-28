@@ -1,0 +1,6 @@
+# API-V12 — quit the installed app while a session is held (round 4)
+Written 2026-12-25 00:34 CET. Throwaway GNOME VM, merged build 1.5.21-beta.99. Guest clock.
+23:34:23  last desktop tool call of the Operator run (view_desktop)
+23:34:38  session programs: 1; orange sharing sign in the top bar (API-V12-session-held-before-quit-round4.png)
+23:34:41  Ctrl+Q with AutoByteus in front (2 minute idle limit not reached)
+23:34:42  app processes: 0, session programs: 0; sign gone (API-V12-after-quit-round4.png)

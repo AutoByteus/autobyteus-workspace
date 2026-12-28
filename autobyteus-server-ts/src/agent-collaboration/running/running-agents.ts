@@ -1,7 +1,7 @@
 import type { RunAgentAccess, RunAgentStatusEntry } from "../execution/remote/run-agent-access.js";
 import type { RootExecutionIdentity, RootSubjectKind } from "../execution/domain/root-execution-identity.js";
 import type { ActiveCollaborationRootDirectory } from "../execution/services/active-collaboration-root-directory.js";
-import type { AgentRunExecutionProfileKind } from "../../agent-execution/runtime/agent-run-execution-profile.js";
+import type { AgentRunExecutionProfileKind } from "../../agent-execution/domain/agent-run-config.js";
 
 /** A running agent of this node and the live root it runs in, with its status now. */
 export type RunningAgentPlace = Readonly<{ root: RootExecutionIdentity; status: RunAgentStatusEntry }>;

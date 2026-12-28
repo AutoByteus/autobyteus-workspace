@@ -1,0 +1,12 @@
+# R2 E01: share and connect on the merged server, from each node's page (e01a, e01b, e01c-r2, e19-r2b + VNC); state observed 2026-12-24T13:38:45Z
+# Linux: the one step is the command the page shows, run in the VM. macOS: the one password, typed in macOS's window.
+13:38:46 office share: {"name":"projects","state":"ok","computers":["laptop","mac"]} others: [] fileShares: ["projects:ok"]
+13:38:46 laptop share: null others: ["projects@office:connected"] fileShares: ["projects:connected"]
+13:38:47 mac share: null others: ["projects@office:connected"] fileShares: ["projects:connected"]
+13:38:47 laptop kernel 6.8.0-155-generic | mount: /Volumes/autobyteus-files/projects rw,nosuid,nodev,relatime shared:305 - nfs 127.0.0.1:/<token> rw,vers=3,rsize=262144,wsize=262144,namlen=255,acregmax=3,acdirmin=3,acdirmax=3,soft,nolock,noresvport,proto=tcp,port=38983,timeo=600,retrans=0,sec=sys,mountaddr=127.0.0.1,mountvers=3,mountport=38983,mountproto=tcp,lookupcache=pos,local_lock=all,addr=127.0.0.1
+13:38:47 office kernel 7.0.0-44-generic
+13:38:47 mac mount as macOS reports it:
+127.0.0.1:/<token> on /Volumes/autobyteus-files/projects (nfs, nodev, nosuid, mounted by admin)
+     NFS parameters: vers=3,tcp,port=49233,mountport=49233,soft,intr,noresvport,nonegnamecache,locallocks,dumbtimer,timeo=100,retrans=2,acregmin=0,acregmax=0,acdirmin=3,acdirmax=3,acrootdirmin=3,acrootdirmax=3
+     NFS parameters: vers=3,tcp,port=49233,mountport=49233,nomntudp,soft,intr,noresvport,nonegnamecache,callumnt,locallocks,quota,rsize=32768,wsize=32768,readahead=16,dsize=32768,rdirplus,dumbtimer,timeo=100,retrans=2,maxgroups=16,acregmin=0,acregmax=0,acdirmin=3,acdirmax=3,acrootdirmin=3,acrootdirmax=3,nomutejukebox,nonfc,sec=sys,accesscache=3
+13:38:47 mac location: dr-xr-xr-x | reads: from-office-before

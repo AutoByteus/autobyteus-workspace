@@ -1,0 +1,11 @@
+==== excerpt of /tmp/check-logs-959/IMP-48-remote-team-run-starter-after-fake.log
+# check: IMP-48
+# command: (cd autobyteus-server-ts; HOME=/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/tmp.56qIvCmAA0 COREPACK_HOME=<home>/.cache/node/corepack pnpm exec vitest run tests/unit/remote-collaboration/remote-collaboration/remote-team-run-starter.test.ts --no-watch)
+# commit: b91da7da13
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-26 15:17 CET, load 8.52 13.37 19.30
+ ✓ tests/unit/remote-collaboration/remote-collaboration/remote-team-run-starter.test.ts (5 tests) 13ms
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+   Duration  5.17s (transform 3.42s, setup 182ms, import 4.52s, tests 13ms, environment 0ms)
+exit 0

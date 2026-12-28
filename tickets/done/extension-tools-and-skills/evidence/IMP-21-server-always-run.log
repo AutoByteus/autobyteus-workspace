@@ -1,0 +1,237 @@
+Check: IMP-21
+Command: vitest run tests/architecture/others tests/integration/others tests/unit/e2e-helpers tests/unit/secret-management/others tests/unit/setup tests/unit/test-setup --testTimeout=60000
+Commit: the tree committed as 09f35c8ddf
+Environment: Linux 7.0.0-48 x86_64, Node 22.23.2, clean environment (env -i), test-owned HOME and XDG_DATA_HOME
+Date: 2026-12-25
+
+
+ RUN  v4.1.12 <org>/autobyteus-worktrees/extension-tools-and-skills/autobyteus-server-ts
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:<org>/autobyteus-worktrees/extension-tools-and-skills/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+Applying migration `20261223120000_token_usage_runtime_models`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+  └─ 20261223120000_token_usage_runtime_models/
+    └─ migration.sql
+
+ ✓ tests/architecture/others/agent-provider-composition-boundaries.test.ts (13 tests) 12382ms
+     ✓ closes retired symbols and provider-specific construction below supported roots  997ms
+     ✓ closes complete Agent manager and AgentRun construction to production roots  4173ms
+     ✓ selects one host validator and propagates it to the one process lifecycle root (autobyteus-80)  3400ms
+     ✓ keeps context translation provider-neutral and all path authority explicit  3382ms
+stdout | tests/architecture/others/web-generated-graphql-current.test.ts
+AgentFactory (Singleton) initialized.
+
+(node:1138983) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/architecture/others/web-generated-graphql-current.test.ts (1 test) 3824ms
+     ✓ equals the web codegen output for the current server schema, and the check fails on a changed schema  3816ms
+ ✓ tests/architecture/others/application-framework-boundaries.test.ts (26 tests) 5909ms
+     ✓ keeps the complete current TS/JS/Vue tree inside AFB-001 through AFB-005  1028ms
+     ✓ keeps required tool registration behind the single lifecycle readiness owner  2606ms
+     ✓ guards the exact SR-011 host definition and public/general run authority  1296ms
+     ✓ autobyteus-80: the run machinery imports nothing of the composition root, the application platform or orchestration  399ms
+ ✓ tests/architecture/others/tracked-imports.test.ts (2 tests) 2241ms
+     ✓ finds no tracked code importing an untracked file in this repository  2129ms
+ ✓ tests/architecture/others/phone-permissions-match-phone-page.test.ts (1 test) 78ms
+ ✓ tests/architecture/others/node-access-boundaries.test.ts (5 tests) 939ms
+     ✓ names every scenario of the contract's table (NAS-01…) in at least one test  683ms
+ ✓ tests/unit/e2e-helpers/restore-by-member-message.test.ts (3 tests) 1663ms
+     ✓ an Org: resolves only after the acknowledgement of its own command, not when the run is active and live  1225ms
+ ✓ tests/architecture/others/runtime-labels-source-check.test.ts (1 test) 1402ms
+     ✓ do not occur as string literals in current source outside the sealed migration area  1401ms
+ ✓ tests/architecture/others/application-agent-addressing-boundaries.test.ts (6 tests) 261ms
+ ✓ tests/architecture/others/app-data-migration-boundaries.test.ts (3 tests) 1148ms
+     ✓ allows no import between production code and migration code, nor between migration folders  654ms
+     ✓ reaches every frozen file from a migration folder  489ms
+ ✓ tests/unit/e2e-helpers/os-file-event-probe.test.ts (4 tests) 419ms
+stdout | tests/unit/secret-management/others/live-e2e-harness.test.ts
+AgentFactory (Singleton) initialized.
+
+ ✓ tests/unit/secret-management/others/live-e2e-harness.test.ts (17 tests) 257ms
+ ✓ tests/architecture/others/user-file-replies.test.ts (3 tests) 137ms
+ ✓ tests/architecture/others/person-profile-boundaries.test.ts (2 tests) 171ms
+ ✓ tests/architecture/others/application-computers-dependency-rules.test.ts (3 tests) 182ms
+ ✓ tests/unit/e2e-helpers/agent-runtimes-fake-dispose.test.ts (2 tests) 139ms
+stdout | tests/unit/secret-management/others/live-e2e-compaction-boundary.test.ts
+AgentFactory (Singleton) initialized.
+
+stdout | tests/unit/secret-management/others/live-e2e-compaction-boundary.test.ts > shared live compaction setup boundary (no provider calls) > deepseek.compaction-agent-flow reaches agent setup with no separate compaction model, retired assets or exports
+Platform detection: Windows=false
+App root directory: <org>/autobyteus-worktrees/extension-tools-and-skills/autobyteus-server-ts
+App data directory: <org>/autobyteus-worktrees/extension-tools-and-skills/autobyteus-server-ts/tests/.tmp/server-data
+Successfully registered tool definition: 'read_file'
+Successfully registered tool definition: 'write_file'
+Successfully registered tool definition: 'edit_file'
+Successfully registered tool definition: 'run_bash'
+Successfully registered tool definition: 'search_web'
+Successfully registered tool definition: 'download_media'
+Successfully registered tool definition: 'read_url'
+
+stdout | tests/unit/secret-management/others/live-e2e-compaction-boundary.test.ts > shared live compaction setup boundary (no provider calls) > deepseek.compaction-agent-flow reaches agent setup with no separate compaction model, retired assets or exports
+Created metadata-only FileSystemWorkspace at /tmp/abets/live-e2e-compaction-agent-flow-w1tkOk/workspace.
+
+{"event":"managed_compaction_all_exit","stage":"backend-construction","completedTurns":0,"error":{"category":"Error","code":null,"status":null,"condition":null},"parentRequests":[],"parentResponses":[],"summaryRequests":[],"summaryResponses":[],"events":[]}
+stdout | tests/unit/secret-management/others/live-e2e-compaction-boundary.test.ts > shared live compaction setup boundary (no provider calls) > deepseek.compaction-agent-flow reaches agent setup with no separate compaction model, retired assets or exports
+Closing FileSystemWorkspace live-e2e-compaction-agent-workspace
+
+stdout | tests/unit/secret-management/others/live-e2e-compaction-boundary.test.ts > shared live compaction setup boundary (no provider calls) > lmstudio.qwen36.compaction-agent-flow reaches agent setup with no separate compaction model, retired assets or exports
+Successfully registered tool definition: 'read_file'
+Successfully registered tool definition: 'write_file'
+Successfully registered tool definition: 'edit_file'
+Successfully registered tool definition: 'run_bash'
+Successfully registered tool definition: 'search_web'
+Successfully registered tool definition: 'download_media'
+Successfully registered tool definition: 'read_url'
+
+stdout | tests/unit/secret-management/others/live-e2e-compaction-boundary.test.ts > shared live compaction setup boundary (no provider calls) > lmstudio.qwen36.compaction-agent-flow reaches agent setup with no separate compaction model, retired assets or exports
+Created metadata-only FileSystemWorkspace at /tmp/abets/live-e2e-compaction-agent-flow-FknYo2/workspace.
+
+{"event":"managed_compaction_all_exit","stage":"backend-construction","completedTurns":0,"error":{"category":"Error","code":null,"status":null,"condition":null},"parentRequests":[],"parentResponses":[],"summaryRequests":[],"summaryResponses":[],"events":[]}
+stdout | tests/unit/secret-management/others/live-e2e-compaction-boundary.test.ts > shared live compaction setup boundary (no provider calls) > lmstudio.qwen36.compaction-agent-flow reaches agent setup with no separate compaction model, retired assets or exports
+Closing FileSystemWorkspace live-e2e-compaction-agent-workspace
+
+ ✓ tests/unit/secret-management/others/live-e2e-compaction-boundary.test.ts (10 tests) 33ms
+ ✓ tests/unit/e2e-helpers/process-liveness.test.ts (5 tests) 98ms
+ ✓ tests/architecture/others/e2e-node-credential-paths.test.ts (4 tests) 93ms
+ ✓ tests/architecture/others/application-database-opens.test.ts (2 tests) 70ms
+ ✓ tests/architecture/others/application-required-extensions-dependency-rules.test.ts (2 tests) 67ms
+ ✓ tests/unit/e2e-helpers/team-stream-clients-wait-for-connected.test.ts (4 tests) 49ms
+ ✓ tests/architecture/others/projects-boundaries.test.ts (4 tests) 40ms
+stdout | tests/unit/secret-management/others/live-e2e-compaction-observation.test.ts
+AgentFactory (Singleton) initialized.
+
+stdout | tests/unit/secret-management/others/live-e2e-compaction-observation.test.ts > captures post failure before termination/deletion and rethrows original without provider traffic
+Successfully registered tool definition: 'read_file'
+Successfully registered tool definition: 'write_file'
+Successfully registered tool definition: 'edit_file'
+Successfully registered tool definition: 'run_bash'
+Successfully registered tool definition: 'search_web'
+Successfully registered tool definition: 'download_media'
+Successfully registered tool definition: 'read_url'
+
+stdout | tests/unit/secret-management/others/live-e2e-compaction-observation.test.ts > captures post failure before termination/deletion and rethrows original without provider traffic
+Created metadata-only FileSystemWorkspace at /tmp/abets/live-e2e-compaction-agent-flow-ls01Vg/workspace.
+
+stdout | tests/unit/secret-management/others/live-e2e-compaction-observation.test.ts > captures post failure before termination/deletion and rethrows original without provider traffic
+Platform detection: Windows=false
+App root directory: <org>/autobyteus-worktrees/extension-tools-and-skills/autobyteus-server-ts
+App data directory: <org>/autobyteus-worktrees/extension-tools-and-skills/autobyteus-server-ts/tests/.tmp/server-data
+
+stdout | tests/unit/secret-management/others/live-e2e-compaction-observation.test.ts > captures post failure before termination/deletion and rethrows original without provider traffic
+Closing FileSystemWorkspace live-e2e-compaction-agent-workspace
+
+ ✓ tests/unit/secret-management/others/live-e2e-compaction-observation.test.ts (2 tests) 17ms
+ ✓ tests/architecture/others/agent-tool-result-boundaries.test.ts (5 tests) 26ms
+ ✓ tests/unit/e2e-helpers/agy-live-model.test.ts (7 tests) 17ms
+ ✓ tests/unit/setup/outside-request-guard.test.ts (19 tests) 14ms
+ ✓ tests/unit/e2e-helpers/built-test-server-live-data.test.ts (4 tests) 9ms
+ ✓ tests/unit/setup/test-environment-isolation.test.ts (6 tests) 7ms
+ ✓ tests/unit/e2e-helpers/probe-timeout-evidence.test.ts (2 tests) 5ms
+ ✓ tests/unit/e2e-helpers/live-model-choice.test.ts (5 tests) 5ms
+ ✓ tests/architecture/others/studio-start-declares-mcp-startup-load.test.ts (2 tests) 4ms
+ ✓ tests/unit/e2e-helpers/released-build-gate.test.ts (3 tests) 4ms
+ ✓ tests/unit/secret-management/others/live-e2e-audio-assertions.test.ts (3 tests) 5ms
+ ✓ tests/unit/test-setup/test-environment-isolation.test.ts (2 tests) 4ms
+ ✓ tests/integration/others/prompt-engineering-removal.integration.test.ts (1 test) 3ms
+stdout | tests/unit/e2e-helpers/in-process-server-hook-timeout.test.ts
+AgentFactory (Singleton) initialized.
+
+(node:1139678) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/unit/e2e-helpers/in-process-server-hook-timeout.test.ts (1 test) 4ms
+ ✓ tests/unit/e2e-helpers/in-process-server-hook-timeout-default.test.ts (1 test) 3ms
+
+ Test Files  38 passed (38)
+      Tests  186 passed (186)
+   Start at  22:12:22
+   Duration  115.80s (transform 28.10s, setup 2.60s, import 44.57s, tests 31.73s, environment 4ms)
+
+exit 0

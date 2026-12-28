@@ -1,14 +1,12 @@
 import "reflect-metadata";
-import { createRequire } from "node:module";
-import path from "node:path";
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import type { graphql as graphqlFn, GraphQLSchema } from "graphql";
 import { initializePrisma, rootPrismaClient, shutdownPrisma } from "repository_prisma";
 import { LLMFactory } from "autobyteus-ts/llm/llm-factory.js";
 import { LLMModel } from "autobyteus-ts/llm/models.js";
 import { supportedModelDefinitions } from "autobyteus-ts/llm/supported-model-definitions.js";
-import { buildGraphqlSchema } from "../../../src/api/graphql/schema.js";
+import { configureE2eStudioApplicationApiServices } from "../helpers/studio-application-api-services.js";
+import { inProcessGraphql, onlyRuntimeModel, type InProcessGraphql } from "../helpers/token-usage-graphql.js";
 import { AgentRunEventType } from "../../../src/agent-execution/domain/agent-run-event.js";
 import {
   createTokenUsageUpdatedPayload,
@@ -19,44 +17,15 @@ import { ServerMessageType } from "../../../src/services/agent-streaming/models.
 import { TokenCostCalculator } from "../../../src/token-usage/pricing/token-cost-calculator.js";
 import { TokenUsageComponentBasisResolver } from "../../../src/token-usage/projections/token-usage-component-basis-resolver.js";
 import { TokenUsageSnapshotDeltaNormalizer } from "../../../src/token-usage/projections/token-usage-snapshot-delta-normalizer.js";
-import { createCurrentTokenUsageTestHarness } from "../../helpers/token-usage-run-record-fixtures.js";
+import { createCurrentTokenUsageTestHarness, deleteTokenUsageRuns } from "../../helpers/token-usage-run-record-fixtures.js";
 import { configureTokenUsageCapability } from "../../../src/token-usage/providers/token-usage-capability.js";
-
-type UnitPrice = {
-  status: string;
-  pricePerMillion: number | null;
-};
-
-type Summary = {
-  runId: string;
-  grossInputTokens: number;
-  standardInputTokens: number;
-  cacheReadInputTokens: number;
-  cacheCreationInputTokens: number;
-  outputTokens: number;
-  estimatedApiInputCost: number | null;
-  estimatedApiStandardInputCost: number | null;
-  estimatedApiCacheReadInputCost: number | null;
-  estimatedApiCacheCreationInputCost: number | null;
-  estimatedApiOutputCost: number | null;
-  estimatedApiTotalCost: number | null;
-  apiCostStatus: string;
-  selectedPricingTierId: string | null;
-  latestModelIdentifier: string | null;
-  unitPrices: {
-    standardInput: UnitPrice;
-    cacheReadInput: UnitPrice;
-    cacheCreationInput: UnitPrice;
-    output: UnitPrice;
-  };
-};
 
 const { store } = createCurrentTokenUsageTestHarness(rootPrismaClient);
 const createdRunIds = new Set<string>();
 
 describe("GPT-5.6 token usage accounting and GraphQL convergence", () => {
-  let schema: GraphQLSchema;
-  let graphql: typeof graphqlFn;
+  let api: InProcessGraphql;
+  let studioServices: { close(): void } | undefined;
 
   beforeAll(async () => {
     await shutdownPrisma();
@@ -69,19 +38,13 @@ describe("GPT-5.6 token usage accounting and GraphQL convergence", () => {
       if (!definition) throw new Error(`${modelId} must exist in the built-in model catalog`);
       LLMFactory.registerModel(new LLMModel(definition));
     }
-    schema = await buildGraphqlSchema();
-    const require = createRequire(import.meta.url);
-    const typeGraphqlRoot = path.dirname(require.resolve("type-graphql"));
-    const graphqlPath = require.resolve("graphql", { paths: [typeGraphqlRoot] });
-    const graphqlModule = await import(graphqlPath);
-    graphql = graphqlModule.graphql as typeof graphqlFn;
+    studioServices = configureE2eStudioApplicationApiServices();
+    api = await inProcessGraphql();
   });
 
   afterAll(async () => {
-    const runIds = Array.from(createdRunIds);
-    if (runIds.length > 0) {
-      await rootPrismaClient.tokenUsageRunRecord.deleteMany({ where: { runId: { in: runIds } } });
-    }
+    studioServices?.close();
+    await deleteTokenUsageRuns(rootPrismaClient, createdRunIds);
     createdRunIds.clear();
     await shutdownPrisma();
   });
@@ -129,41 +92,7 @@ describe("GPT-5.6 token usage accounting and GraphQL convergence", () => {
     return new TokenCostCalculator().enrichCost(withDelta);
   };
 
-  const execSummary = async (runId: string): Promise<Summary> => {
-    const result = await graphql({
-      schema,
-      source: `
-        query Gpt56Accounting($runId: String!) {
-          getAgentRunTokenUsageSummary(runId: $runId) {
-            runId
-            grossInputTokens
-            standardInputTokens
-            cacheReadInputTokens
-            cacheCreationInputTokens
-            outputTokens
-            estimatedApiInputCost
-            estimatedApiStandardInputCost
-            estimatedApiCacheReadInputCost
-            estimatedApiCacheCreationInputCost
-            estimatedApiOutputCost
-            estimatedApiTotalCost
-            apiCostStatus
-            selectedPricingTierId
-            latestModelIdentifier
-            unitPrices {
-              standardInput { status pricePerMillion }
-              cacheReadInput { status pricePerMillion }
-              cacheCreationInput { status pricePerMillion }
-              output { status pricePerMillion }
-            }
-          }
-        }
-      `,
-      variableValues: { runId },
-    });
-    if (result.errors?.length) throw result.errors[0];
-    return (result.data as { getAgentRunTokenUsageSummary: Summary }).getAgentRunTokenUsageSummary;
-  };
+  const usageOf = async (runId: string) => onlyRuntimeModel(await api.summaryOf(runId));
 
   it.each([
     {
@@ -262,34 +191,30 @@ describe("GPT-5.6 token usage accounting and GraphQL convergence", () => {
       12,
     );
 
+    const recorded = await store.recordObservation(priced);
+    const hydrated = await usageOf(runId);
+    // The live message carries the run's summary with the same figures as the page reads.
     const liveMessage = new AgentRunEventMessageMapper().map({
       eventType: AgentRunEventType.TOKEN_USAGE_UPDATED,
       runId,
-      payload: priced as unknown as Record<string, unknown>,
+      payload: recorded as unknown as Record<string, unknown>,
       statusHint: null,
     });
     expect(liveMessage.type).toBe(ServerMessageType.TOKEN_USAGE_UPDATED);
-    expect(liveMessage.payload).toMatchObject({
-      run_id: runId,
+    expect(liveMessage.payload).toMatchObject({ run_id: runId, run_summary_after_event: { runtime_models: [{
+      model_display_name: hydrated.modelDisplayName,
       cache_creation_input_tokens: testCase.cacheWriteTokens,
-      cached_input_write_price_per_million: testCase.prices.cacheWrite,
-    });
-    expect(liveMessage.payload.estimated_api_cache_creation_input_cost).toBeCloseTo(testCase.costs.cacheWrite, 12);
-    expect(liveMessage.payload.estimated_api_input_cost).toBeCloseTo(testCase.costs.input, 12);
-    expect(liveMessage.payload.estimated_api_total_cost).toBeCloseTo(testCase.costs.total, 12);
-
-    await store.recordObservation(priced);
-    const hydrated = await execSummary(runId);
+      estimated_api_total_cost: hydrated.estimatedApiTotalCost,
+      unit_prices: { cache_creation_input: { status: "single", price_per_million: testCase.prices.cacheWrite } },
+    }] } });
     expect(hydrated).toMatchObject({
-      runId,
       grossInputTokens: testCase.grossInputTokens,
       standardInputTokens,
       cacheReadInputTokens: testCase.cacheReadTokens,
       cacheCreationInputTokens: testCase.cacheWriteTokens,
       outputTokens: testCase.outputTokens,
-      apiCostStatus: "estimated",
-      selectedPricingTierId: testCase.tierId,
-      latestModelIdentifier: testCase.modelId,
+      priceStatus: "priced",
+      modelDisplayName: testCase.modelId,
       unitPrices: {
         standardInput: { status: "single", pricePerMillion: testCase.prices.input },
         cacheReadInput: { status: "single", pricePerMillion: testCase.prices.cacheRead },

@@ -1,0 +1,59 @@
+Check: IMP-DI1 (Design Impact: Grok's remote-turn- prompt ids)
+Commit: cb8285c01a (step 4 work in progress on top of 154fdaca48)
+Environment: macOS 26.7.5 (Darwin 25.6.0), Node v22.23.1, pnpm 10.28.2, load average about 12
+Date: 2026-12-24
+
+== A. Replay tests with the designed rule (remote-turn- means resent_message)
+Command: (cd autobyteus-server-ts) pnpm vitest run tests/unit/agent-execution/backends/acp/acp-grok-turn-replay.test.ts tests/unit/agent-execution/backends/acp/acp-provider-started-turns.test.ts --maxWorkers=2
+exit 1
+     × shows a command and watched output after the input; neither a client echo nor an empty wake adds a note 5011ms
+     × keeps three goal turns distinct, answers a join before continuing and ignores a different end and duplicate signals 45ms
+     × keeps the already-announced goal and its note when another message joins before the first answer 5003ms
+     × waits for the message sent into the gap after an input turn; Stop: false 48ms
+     × waits for the message sent into the gap after an input turn; Stop: true 5002ms
+     × stops a goal and every joined prompt, with 0 messages 5006ms
+     × stops a goal and every joined prompt, with 1 messages 5003ms
+     × stops a goal and every joined prompt, with 2 messages 5003ms
+     × fails a input turn only when Grok's prompt ends after a refusal 45ms
+     × fails a provider turn only when Grok's prompt ends after a refusal 5006ms
+     × fails an own turn with Grok's reason after any joined reply; joined=false 5002ms
+     × fails an own turn with Grok's reason after any joined reply; joined=true 5006ms
+     × distinguishes an agent's compaction from two joined messages, even without start frames 5003ms
+ Test Files  1 failed | 1 passed (2)
+      Tests  13 failed | 19 passed (32)
+
+== B. Same commit, one line of autobyteus-server-ts/src/agent-execution/backends/grok/grok-build-prompt-signals.ts changed:
+   name.startsWith("remote-turn-") ? "resent_message" : "agent"   ->   "agent"
+Command: (cd autobyteus-server-ts) pnpm vitest run tests/unit/agent-execution/backends/acp/acp-grok-turn-replay.test.ts --maxWorkers=2
+exit 0
+ Test Files  1 passed (1)
+      Tests  22 passed (22)
+(line restored with git checkout)
+
+== C. Real Grok recordings of this ticket: every id announced as remote-turn- in _x.ai/queue/changed, and the id it got later
+Source: tickets/in-progress/autobyteus-925-message-to-busy-agent/evidence/*grok*.log (times are seconds from each probe's start)
+== grok-both.log
+    52.8 queue/changed remote-turn-f5693c7b  runningText=no  ->  later id: task-completed-call-29c89b89-df69-4576-b
+== grok-edge-cancel.log
+    11.6 queue/changed remote-turn-f66cbdd9  runningText=no  ->  later id: remote-turn-f66cbdd9-209a-4e98-b4b8-c91e
+== grok-edge-idle.log
+     2.2 queue/changed remote-turn-552b1a80  runningText=no  ->  later id: remote-turn-552b1a80-80c9-4a01-964a-0d90
+== review-grok-two-cancel.log
+    10.4 queue/changed remote-turn-ea384cf9  runningText=no  ->  later id: remote-turn-ea384cf9-2513-4ea0-8d86-fab1
+    12.0 queue/changed remote-turn-20e943c1  runningText=yes  ->  later id: remote-turn-20e943c1-cbb9-45aa-b21a-087c
+== review-grok-two-idle.log
+     2.6 queue/changed remote-turn-30b2e399  runningText=no  ->  later id: remote-turn-30b2e399-31b2-4981-97ae-c358
+     6.7 queue/changed remote-turn-f5c14376  runningText=no  ->  later id: remote-turn-f5c14376-42bb-4786-860a-3d98
+Only grok-both.log 52.8 is a wake of Grok's own (a background command ended); the other six are messages that missed the turn.
+
+== D. Recordings of an earlier ticket (Grok 2.0.25): wakes are announced as remote-turn- too
+Source: tickets/done/grok-update-channels-882/evidence/grok-2-agent-runs/
+self-started-turns-2x.txt, background command ended:
+ 11079 queue/changed {"entries":[],"runningPromptId":"remote-turn-U2","runningKind":"prompt"}
+ 11136 turn_completed {"prompt_id":"task-completed-call_rq4yka#U2","stop_reason":"end_turn","total":120,"otherKeys":["elapsed_ms"]}
+review-self-started-names.txt, goal continuation:
+28: 6035 queue/changed {"entries":[],"runningPromptId":"remote-turn-U6","runningKind":"prompt"}
+32: 6081 turn_completed {"prompt_id":"notifications-goal-U6","stop_reason":"end_turn","total":120,"otherKeys":["elapsed_ms"]}
+Empty wakes: started AND ended as remote-turn-, no note, not a resent message:
+review-self-started-names.txt:36:  6116 turn_completed {"prompt_id":"remote-turn-U8","stop_reason":"end_turn","otherKeys":["elapsed_ms"]}
+self-started-turns-2x.txt:503: 15532 turn_completed {"prompt_id":"remote-turn-U11","stop_reason":"end_turn","otherKeys":["elapsed_ms"]}

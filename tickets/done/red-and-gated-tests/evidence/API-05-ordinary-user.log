@@ -1,0 +1,32 @@
+# case: API-05
+# command: unshare -U --map-user=65534 --map-group=65534 ./node_modules/.bin/vitest run <the five files listed below> --no-watch --maxWorkers=2 ; RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND=<server>/tests/fixtures/agy-failure-cli.mjs
+# commit: e5f939be6b (test code as of 0d37f9639f)
+# environment: ENV-2: as ENV-1, but uid 65534 with no capability (user namespace)
+# written: 2026-12-23T14:54:07Z
+# full logs (too large to commit): /var/tmp/api153/<part>.log, .json, -observed.jsonl on this machine
+
+== API-05
+  Test Files  5 passed (5)
+  Tests  68 passed (68)
+  Start at  14:47:33
+  Duration  350.38s (transform 11.47s, setup 535ms, import 17.66s, tests 331.06s, environment 0ms)
+  # exit=0 ended 2026-12-23T14:53:25Z
+  guard refusals: 0
+  unhandled errors reported by vitest: 0
+  passed failed skipped  file
+       8      0       0  tests/e2e/agent-team-definitions/registered-package-definition-edit.e2e.test.ts
+       4      0       0  tests/e2e/app-data-migrations/remove-built-in-project-task-manager-startup.e2e.test.ts
+       7      0       0  tests/e2e/memory/memory/episodic-catalog.e2e.test.ts
+      21      0       0  tests/unit/computers/computer-agent-kept.test.ts
+      28      0       0  tests/unit/computers/computer-kept.test.ts
+  outbound requests seen: 60; for checkpoint.prisma.io: 4
+        4 dns checkpoint.prisma.io                 prisma version-check child
+       51 dns github.com                           built server
+        5 dns github.com                           process that had exited
+
+# ran as: uid=65534(nobody) gid=65534(nogroup) groups=65534(nogroup); CapEff 0000000000000000
+ ✓ tests/e2e/app-data-migrations/remove-built-in-project-task-manager-startup.e2e.test.ts > retired built-in Project Task Manager at the actual startup entrypoints > E-002 Studio: a failed removal never blocks work and retries on restart; the old conversatio
+ ✓ tests/e2e/app-data-migrations/remove-built-in-project-task-manager-startup.e2e.test.ts > retired built-in Project Task Manager at the actual startup entrypoints > E-004 standalone host first: a failed removal never blocks the host, the next host start rem
+ ✓ tests/e2e/agent-team-definitions/registered-package-definition-edit.e2e.test.ts > Registered package Teams and Orgs are edited and saved into the package (real HTTP/GraphQL/WS, package import, scoped MCP; scripted AGY) > RPE-002 (AC-003): a stale revision
+ ✓ tests/e2e/agent-team-definitions/registered-package-definition-edit.e2e.test.ts > Registered package Teams and Orgs are edited and saved into the package (real HTTP/GraphQL/WS, package import, scoped MCP; scripted AGY) > RPE-004 (AC-004): an Org-owned Tea
+ ✓ tests/e2e/agent-team-definitions/registered-package-definition-edit.e2e.test.ts > Registered package Teams and Orgs are edited and saved into the package (real HTTP/GraphQL/WS, package import, scoped MCP; scripted AGY) > RPE-005 (AC-006): a package folder

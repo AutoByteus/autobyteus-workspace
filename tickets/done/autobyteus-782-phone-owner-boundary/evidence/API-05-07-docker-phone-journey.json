@@ -1,0 +1,82 @@
+{
+ "case": "API-05, API-06, API-07: paired phone on a test-owned Linux Docker node (server package of 40e3d50efb, image autobyteus/autobyteus-server:beta), phone page in headless Chrome at 390x844 over http on a private address",
+ "date": "2026-12-23T11:25:04.215Z",
+ "script": "API-05-docker-phone-journey.mjs.txt, API-07-stand-ins.mjs.txt",
+ "scripted": "the agent (AGY CLI stand-in), the extension catalog and transcription server (stand-ins inside the node), the Android app's recording bridge",
+ "folderTappedAgain": true,
+ "voiceInputVersion": "2.0.2",
+ "steps": {
+  "pairing": "Pass",
+  "new-run": "Pass",
+  "artifacts": "Pass",
+  "files": "Pass",
+  "agent-named": "Pass",
+  "own-file-named": "Pass",
+  "attachments": "Pass",
+  "node-desktop": "Pass",
+  "dictation": "Pass",
+  "refusals": "Pass"
+ },
+ "details": {
+  "new-run": {
+   "folderShown": "Temp Workspace",
+   "workspace": "/home/autobyteus/data/temp_workspace"
+  },
+  "own-file-named": {
+   "closedShown": ".env The file preview could not be opened. Retry"
+  },
+  "node-desktop": {
+   "picture": {
+    "width": 1920,
+    "height": 1080
+   },
+   "desktopStatus": "Connected \u00b7 View only"
+  },
+  "dictation": {
+   "standLog": [
+    "GET /v1/models 0",
+    "POST /v1/audio/transcriptions 32318"
+   ]
+  }
+ },
+ "phoneReceived": {
+  "answers": 258,
+  "status400AndUp": [
+   "own-file-named GET /rest/node-files/content 403 NODE_FILE_CLOSED_TO_PHONE"
+  ],
+  "graphqlErrors": [],
+  "refusals": [
+   "own-file-named /rest/node-files/content 403 NODE_FILE_CLOSED_TO_PHONE /home/autobyteus/data/.env"
+  ],
+  "sockets": [
+   "/ws/agent-package-definitions",
+   "/ws/run-status",
+   "/ws/agent-collaboration/docker_writer\u2026",
+   "/ws/agent/docker_writer\u2026",
+   "/ws/file-explorer/temp_ws_default",
+   "/ws/node-desktop"
+  ],
+  "closes": [
+   "/ws/file-explorer/temp_ws_default 1000",
+   "/ws/file-explorer/temp_ws_default 1000",
+   "/ws/file-explorer/temp_ws_default 1000",
+   "/ws/file-explorer/temp_ws_default 1000",
+   "/ws/file-explorer/temp_ws_default 1000",
+   "/ws/file-explorer/temp_ws_default 1000",
+   "/ws/node-desktop 1005"
+  ]
+ },
+ "browserErrors": [
+  {
+   "step": "own-file-named",
+   "label": "phone",
+   "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+  },
+  {
+   "step": "node-desktop",
+   "label": "phone",
+   "text": "noVNC requires a secure context (TLS). Expect crashes!"
+  }
+ ],
+ "error": null
+}

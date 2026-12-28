@@ -11,7 +11,7 @@ export type ApplicationComputer = {
   state: "starting" | "ready";
   /** `autobyteus`: a computer with AutoByteus (its own node); `plain`: a desktop. */
   kind: "plain" | "autobyteus";
-  /** The run that created it: for a team, the member's run (compare with `binding.runtime.members`). */
+  /** The run that created it: for a team, the member's run (find it with `applicationMemberOfRun`). */
   agentRunId: string;
   /** The application's binding that owns that run. */
   bindingId: string;

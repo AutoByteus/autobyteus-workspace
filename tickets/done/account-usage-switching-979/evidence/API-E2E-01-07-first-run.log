@@ -1,0 +1,24 @@
+# case: E2E-new
+# command: (cd <home>/autobyteus_org/autobyteus-worktrees/account-usage-switching-979/autobyteus-server-ts; node_modules/.bin/vitest run tests/e2e/runtime/runtime-management/runtime-account-switch-by-agent.e2e.test.ts tests/e2e/runtime/runtime-management/runtime-account-switch-by-agent-members.e2e.test.ts tests/e2e/runtime/runtime-management/runtime-account-switch-by-agent-timing.e2e.test.ts --reporter=verbose --no-watch)
+# commit: 832d608a54 ; uncommitted:  M tests/e2e/runtime/runtime-management/runtime-account-switch-by-agent.e2e.test.ts  M tests/fixtures/agent-runtimes-fake-cli.mjs ?? tests/e2e/helpers/runtime-account-switch-by-agent.ts ?? tests/e2e/runtime/runtime-management/runtime-account-switch-by-agent-members.e2e.test.ts ?? tests/e2e/runtime/runtime-management/runtime-account-switch-by-agent-timing.e2e.test.ts
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, env -i with PATH HOME(temporary) TMPDIR USER
+# date: 2026-12-27 10:34:52 CET, load 8.82 9.72 12.92
+# excerpt: the header, every case's result line, the printed evidence lines and the totals; long lines cut at 420 characters
+ ✓ tests/e2e/runtime/runtime-management/runtime-account-switch-by-agent-members.e2e.test.ts > a member of a Team switches: another member is continued while it answers, and it is stopped once it has answered 4320ms
+ ✓ tests/e2e/runtime/runtime-management/runtime-account-switch-by-agent-members.e2e.test.ts > a member of a Org switches: another member is continued while it answers, and it is stopped once it has answered 4443ms
+ ✓ tests/e2e/runtime/runtime-management/runtime-account-switch-by-agent-members.e2e.test.ts > a manager switches while its delegated agent works: the delegated agent goes on, and its report reaches the manager on the new account 2531ms
+ ✓ tests/e2e/runtime/runtime-management/runtime-account-switch-by-agent.e2e.test.ts > offers the switch to agent definitions in the node's tool catalog 5ms
+979-EVIDENCE list by account {"checkedAt":"2026-12-27T09:35:35.390Z","agentRuntimes":[{"runtime":"codex_app_server","name":"Codex App Server","models":[{"settings":[{"name":"reasoning_effort","type":"string","values":["medium"],"default":"medium","description":"Controls reasoning depth for Codex turn/start. Higher effort may improve quality but increase latency."}],"id":"gpt-5.6-luna","name":"GPT-5.6-LUNA (default re
+979-EVIDENCE switch {"runtime":"codex_app_server","accountInUse":{"accountId":"98ead4e1-48b9-4aa7-a85f-21cd8649d133","email":"codex-added@example.invalid"},"agentsFailedToStop":0}
+ ✓ tests/e2e/runtime/runtime-management/runtime-account-switch-by-agent.e2e.test.ts > an agent on another runtime lists every account and switches one on a node whose page was never opened 13060ms
+ ✓ tests/e2e/runtime/runtime-management/runtime-account-switch-by-agent.e2e.test.ts > an agent on the switched runtime gets the result and ends its turn with its answer; its next message starts it on the new account 7175ms
+ ✓ tests/e2e/runtime/runtime-management/runtime-account-switch-by-agent.e2e.test.ts > an agent whose turn fails at the old account's limit after it asked is stopped and continues on the new one 4939ms
+979-EVIDENCE the asking agent was continued after ms 60478
+ ✓ tests/e2e/runtime/runtime-management/runtime-account-switch-by-agent-timing.e2e.test.ts > an agent still working one minute after it asked is stopped then, and continued once on the new account 62412ms
+ ✓ tests/e2e/runtime/runtime-management/runtime-account-switch-by-agent-timing.e2e.test.ts > an agent whose background command still runs when its turn ends is stopped then, and continued once 4205ms
+ × tests/e2e/runtime/runtime-management/runtime-account-switch-by-agent-timing.e2e.test.ts > a message written to the asking agent while it still answers is not lost 32121ms
+Error: Timed out waiting for the waiting message reaches the program
+ Test Files  1 failed | 2 passed (3)
+      Tests  1 failed | 9 passed (10)
+   Duration  168.11s (transform 8.30s, setup 302ms, import 17.24s, tests 149.80s, environment 0ms)
+exit 1

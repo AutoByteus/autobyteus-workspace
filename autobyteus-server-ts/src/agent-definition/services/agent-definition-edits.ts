@@ -10,6 +10,7 @@ export const cloneAgent = (definition: AgentDefinition): AgentDefinition => Obje
   {
     toolNames: [...definition.toolNames],
     skillNames: [...definition.skillNames],
+    extensionIds: [...definition.extensionIds],
     inputProcessorNames: [...definition.inputProcessorNames],
     llmResponseProcessorNames: [...definition.llmResponseProcessorNames],
     toolExecutionResultProcessorNames: [...definition.toolExecutionResultProcessorNames],
@@ -22,6 +23,7 @@ export const cloneAgent = (definition: AgentDefinition): AgentDefinition => Obje
 export const personalEditsOf = (data: AgentDefinitionUpdate): PersonalSettingEdits => ({
   ...(data.toolNames !== undefined && data.toolNames !== null ? { toolNames: data.toolNames } : {}),
   ...(data.skillNames !== undefined && data.skillNames !== null ? { skillNames: data.skillNames } : {}),
+  ...(data.extensionIds !== undefined && data.extensionIds !== null ? { extensionIds: data.extensionIds } : {}),
   ...(data.avatarUrl !== undefined ? { avatarUrl: userAvatarInput(data.avatarUrl) } : {}),
   ...(data.defaultLaunchConfig !== undefined ? { defaultLaunchConfig: normalizeDefaultLaunchConfigInput(data.defaultLaunchConfig) ?? null } : {}),
 });

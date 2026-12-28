@@ -48,17 +48,22 @@ const valuesOf = (read: KindDefinitionReadResult): PersonalSettingValues | null 
   if (read.kind === "agent") {
     const agent = read.result.definition;
     return {
-      toolNames: agent.toolNames, skillNames: agent.skillNames, avatarUrl: agent.avatarUrl ?? null,
+      toolNames: agent.toolNames, skillNames: agent.skillNames, extensionIds: agent.extensionIds,
+      avatarUrl: agent.avatarUrl ?? null,
       defaultLaunchConfig: agent.defaultLaunchConfig ?? null,
     };
   }
   const definition = read.result.definition;
-  return { avatarUrl: definition.avatarUrl ?? null, defaultLaunchConfig: definition.defaultLaunchConfig ?? null };
+  // A Team has tools of its own; an Org has none.
+  const tools = "toolNames" in definition ? { toolNames: definition.toolNames } : {};
+  return { ...tools, avatarUrl: definition.avatarUrl ?? null, defaultLaunchConfig: definition.defaultLaunchConfig ?? null };
 };
 
+const comparedValues = (values: PersonalSettingValues): unknown[] =>
+  [values.toolNames, values.skillNames, values.extensionIds, values.avatarUrl ?? null, values.defaultLaunchConfig];
+
 const sameValues = (left: PersonalSettingValues, right: PersonalSettingValues): boolean =>
-  JSON.stringify([left.toolNames, left.skillNames, left.avatarUrl ?? null, left.defaultLaunchConfig])
-  === JSON.stringify([right.toolNames, right.skillNames, right.avatarUrl ?? null, right.defaultLaunchConfig]);
+  JSON.stringify(comparedValues(left)) === JSON.stringify(comparedValues(right));
 
 /** Relative paths of every file under `dir`. */
 const listFiles = async (dir: string): Promise<string[]> => {
@@ -73,7 +78,7 @@ const sameBytes = async (left: string, right: string): Promise<boolean> => {
 
 /**
  * Before a GitHub update replaces a package folder: downloads the installed revision, backs up
- * every file the user changed, and turns changes of the four personal settings in the package's
+ * every file the user changed, and turns changes of the personal settings in the package's
  * files into personal settings (design DS-003, contract §7). Throws when the update must stop
  * (download, backup or personal settings write failed); a definition that cannot be read is only
  * backed up, with a warning.
@@ -139,7 +144,7 @@ export class PackageEditCapture {
     return output;
   }
 
-  /** The definitions present and readable on both sides whose four settings differ; a warning for each unreadable one. */
+  /** The definitions present and readable on both sides whose personal settings differ; a warning for each unreadable one. */
   private editsOf(installed: ReadonlyMap<string, KindDefinitionReadResult>, onDisk: ReadonlyMap<string, KindDefinitionReadResult>): PackageEdit[] {
     const edits: PackageEdit[] = [];
     for (const [key, diskRead] of onDisk) {

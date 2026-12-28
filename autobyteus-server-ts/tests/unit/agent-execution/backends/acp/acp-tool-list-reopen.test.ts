@@ -151,8 +151,8 @@ describe("AcpAgentRunBackend tool list reopen (Grok)", () => {
     await run.backend.applyDefinitionTools(run.definition(["alpha", "beta"]));
 
     const failed = await run.start();
-    expect(failed).toMatchObject({ forwarded: false, code: "RUNTIME_SESSION_REOPEN_FAILED", turnId: null });
-    expect(failed.message).toMatch(/^Couldn't give this run its new tools \(.*Session not found\..*\)\. Send your message again to retry, or stop and resume the run\.$/);
+    expect(failed).toMatchObject({ forwarded: false, code: "RUNTIME_SESSION_REOPEN_FAILED", turnId: null,
+      message: expect.stringMatching(/^Couldn't give this run its new tools \(.*Session not found\..*\)\. Send your message again to retry, or stop and resume the run\.$/) });
     await waitFor(() => run.alive().length === 0);
     expect(run.events.some((event) => event.eventType === AgentRunEventType.SYSTEM_TASK_NOTIFICATION)).toBe(false);
     expect(run.events.some((event) => event.eventType === AgentRunEventType.TURN_STARTED)).toBe(false);

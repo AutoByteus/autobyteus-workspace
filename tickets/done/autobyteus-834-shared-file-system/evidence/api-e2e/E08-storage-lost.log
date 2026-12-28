@@ -1,0 +1,40 @@
+# Case: E08
+# Command: node tools/e08.mjs
+# Commits: AutoByteus 7d07dfc871 (product 6f62379da8), extensions 28cffb6, file server d2b23db
+# Environment: VMs: e834-a (office, Ubuntu 24.04, kernel 7.0), e834-b (laptop, 6.8), e834-c (study, 7.0); built server in each, page in headless Chrome
+# Date (UTC): 2026-12-23; times in the lines are UTC
+
+22:05:51 office clock differs from this computer by 0.1 s
+22:05:51 laptop clock differs from this computer by 0.2 s
+22:05:51 study clock differs from this computer by 0.0 s
+22:06:03 --- away 3 s: lost
+22:06:06 --- away 3 s: back after 3.1s
+22:06:26 laptop state connected
+22:06:26 study state connected
+22:06:39 --- away 14 s: lost
+22:06:53 --- away 14 s: back after 14.1s
+22:07:13 laptop state connected
+22:07:13 study state connected
+22:07:13 frozen processes:    2192 /home/admin/n/bin/node dist/app.js --host 0.0.0.0 --port 8000  |    2270 /home/admin/n/bin/node /home/admin/j/ab/autobyteus-server-ts/d |    2882 /home/admin/j/data/extensions/shared-file-system/data/program/
+22:07:25 --- frozen 30 s: lost
+22:07:55 --- frozen 30 s: back after 30.1s
+22:08:15 laptop state connected
+22:08:15 study state connected
+22:08:18 laptop save calls 447 errors 83 longest 12.29 s
+22:08:18     away 3 s    longest call 3.25 s | errors 0 first none | last error ended - | first good call after the return 0.6s
+22:08:18     away 14 s   longest call 11.05 s | errors 13 first 11.1s after the loss (EIO) | last error ended 0.1s after the return | first good call after the return 0.4s
+22:08:18     frozen 30 s longest call 12.29 s | errors 70 first 12.3s after the loss (EIO) | last error ended -0.1s after the return | first good call after the return 0.2s
+22:08:18 laptop saves reported done: 364 | missing or wrong on the storage disk: 0 []
+22:08:18 laptop look calls 454 errors 83 longest 12.00 s
+22:08:18     away 3 s    longest call 3.23 s | errors 0 first none | last error ended - | first good call after the return 0.6s
+22:08:18     away 14 s   longest call 11.05 s | errors 13 first 11.1s after the loss (EIO) | last error ended 0.1s after the return | first good call after the return 0.3s
+22:08:18     frozen 30 s longest call 12.00 s | errors 70 first 12.3s after the loss (EIO) | last error ended -0.1s after the return | first good call after the return 0.2s
+22:08:18 study save calls 447 errors 81 longest 11.97 s
+22:08:18     away 3 s    longest call 3.27 s | errors 0 first none | last error ended - | first good call after the return 0.6s
+22:08:18     away 14 s   longest call 11.97 s | errors 9 first 12.0s after the loss (EIO) | last error ended -0.1s after the return | first good call after the return 0.2s
+22:08:18     frozen 30 s longest call 11.92 s | errors 72 first 11.9s after the loss (EIO) | last error ended -0.1s after the return | first good call after the return 0.3s
+22:08:18 study saves reported done: 366 | missing or wrong on the storage disk: 0 []
+22:08:18 study look calls 453 errors 81 longest 11.90 s
+22:08:18     away 3 s    longest call 3.30 s | errors 0 first none | last error ended - | first good call after the return 0.5s
+22:08:18     away 14 s   longest call 11.90 s | errors 9 first 12.0s after the loss (EIO) | last error ended -0.1s after the return | first good call after the return 0.2s
+22:08:18     frozen 30 s longest call 11.77 s | errors 72 first 11.9s after the loss (EIO) | last error ended -0.1s after the return | first good call after the return 0.2s

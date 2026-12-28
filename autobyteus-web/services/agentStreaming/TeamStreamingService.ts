@@ -419,8 +419,8 @@ export class TeamStreamingService {
           useCollaborationParticipantMessagesStore().reloadNamingUnknown('agent_team', context.view.getRootTeamRunId(), (agentRunId) =>
             context.view.getMemberAddress(agentRunId) !== null || treeRowOfAgent(useRunTreeStore().rowsOf(ref), agentRunId) !== null);
         }
-      } else if (effect.kind === 'record_team_token_usage') {
-        useTokenUsageMeterStore().applyTeamTokenUsage(context.view.getRootTeamRunId(), effect.agentRunId, effect.details);
+      } else if (effect.kind === 'record_token_usage') {
+        useTokenUsageMeterStore().applyTokenUsageUpdated(effect.update);
       } else if (effect.kind === 'dispatch_agent') {
         const agentContext = context.view.getAgentContext(effect.agentRunId);
         if (!agentContext) continue;

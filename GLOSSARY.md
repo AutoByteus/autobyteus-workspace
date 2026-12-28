@@ -41,8 +41,17 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
 - **Peer:** a node paired with this node: each holds the other's public
   **node key** (`PeerNode`, `peers.json`, "pair", `list_peer_nodes`). *Peer*
   names a relationship; a remote node that isn't paired is not a peer, and
-  being on the same network grants nothing. A peer is `own` (your node) or
-  `teammate` (someone else's: peer only, never control).
+  being on the same network grants nothing. A peer record says `own` (your node:
+  paired by the app that controls both, or a node your app controls, see
+  *Controlled node*) or `teammate` (peer only; the pair alone does not say whose
+  node it is). Only `own` admits extensions and shared files between the two
+  nodes, and a computer with AutoByteus is never admitted.
+- **Controlled node:** a node this AutoByteus app lists: added with its access
+  code or by address (it then still needs a code), or a computer made here. The
+  app can open, change, update and remove it. Control and pairing are separate
+  (a node can be either or both), and pairing never gives control. A paired node
+  the app does not control is under **Paired nodes**; that does not make it
+  someone else's.
 - **Node key:** each node's own Ed25519 key pair
   (`<data>/remote-collaboration/node-key.pem`, mode 0600, `NodeKey`). Its
   private half never leaves the node and signs every request to a peer; a peer
@@ -69,10 +78,28 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
   (Tailscale's `tsnet`, repository `AutoByteus/autobyteus-tailscale`, formerly
   `autobyteus-network`) so the node joins the owner's tailnet as a machine of
   its own. Not the computer's own Tailscale app.
+- **AutoByteus VPN:** the network provider with id
+  `private-network-autobyteus` (autobyteus-945): the owner's own VPN, run by
+  AutoByteus with WireGuard inside the program `autobyteus-vpn` on the node. Its
+  **server** is the node the owner started it on, reached from outside at a
+  public address and UDP port; a **joined computer** is a node that joined it
+  with a join code; its **devices** are what the server lists: joined
+  computers, phones, and computers that use a WireGuard file. The VPN's network
+  is `10.94.0.0/24`, the server `10.94.0.1`, and a node is reached there on port
+  8000.
+- **Owner-run network** (`ownerRun`, extension contract version 6): a network
+  the owner makes, so only devices he added are on it. It can be installed and
+  on and still need setting up (`needsSetup`: not started or joined yet).
+- **Join code:** the one-time code (30 minutes) that adds a computer to an
+  AutoByteus VPN. It is not an **access code**: it gives no control of a node.
+- **Added phone:** a phone for which the VPN's page made a WireGuard code
+  (**Add a phone**, or a phone's **New code**). Once, within 30 minutes of the
+  code and while Phone Access is on, the node recognises it by its VPN key and
+  lets it pair without a second scan.
 - **Overlay provider / routed provider:** the two kinds of network provider
   (`networkKind`, extension contract version 2). An **overlay** provider
-  (Tailscale) joins a network of its own for the node through its program. A
-  **routed** provider uses the VPN this computer is already on: core admits,
+  (Tailscale, AutoByteus VPN) joins a network of its own for the node through its
+  program. A **routed** provider uses the VPN this computer is already on: core admits,
   discovers and addresses over it from its own VPN facts, and peers are reached
   by their plain address; the extension only keeps the owner's choice.
 - **Your VPN:** the routed network provider with id `private-network-own-vpn`
@@ -85,10 +112,12 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
 - **Provider switch:** turning one network provider off and another on as one
   step on the node (`ProviderSwitch`): the old network stays reachable until the
   new provider is ready, for at most 60 s; otherwise the old provider is turned
-  on again.
+  on again. A network its owner still has to set up is not waited for.
 - **Visible on my private network / Visible on my local network:** a node's two
   owner switches, off by default (`PRIVATE_NETWORK_VISIBLE`,
-  `LOCAL_NETWORK_VISIBLE`). While one is on, other nodes on that network find
+  `LOCAL_NETWORK_VISIBLE`). For an owner-run network the private one is a
+  setting of its own, on by default (`OWNER_RUN_NETWORK_VISIBLE`; the app calls
+  it **Visible on my VPN**). While one is on, other nodes on that network find
   this node under **Found on your private network / local network**; the local
   one announces the node by DNS-SD (`_autobyteus._tcp`).
 - **Network relay:** the network program's local HTTP CONNECT relay
@@ -132,8 +161,9 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
   owner credential; created on the node's own computer (inside an access code)
   or by an owner desktop. It is never written to a file or a log.
 - **Access code:** `abps_…`, a setup code together with the node it is for
-  (its node ID) and the address another computer reaches it at, so one paste
-  adds and connects a node. Printed on the node's own computer (`access-code`
+  (its node ID) and where another computer reaches it (a default address, and
+  the node's accepted local-network addresses), so one paste adds and connects
+  a node. Printed on the node's own computer (`access-code`
   of `autobyteus-docker` or `dist/node-access-cli.js`) or by Create access code
   on an owner desktop. Valid once, for 30 minutes, like the setup code inside.
 - **Network admission:** whether a node accepts a connection by where it
@@ -169,12 +199,22 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
   `Content-Security-Policy: sandbox allow-scripts` (it runs in an opaque
   origin, never the node's), `X-Content-Type-Options: nosniff` and, where the
   route knows it, the file's `Content-Length`.
-- **Phone WebSocket route:** a WebSocket route pattern a paired phone's
-  credential may open (`PHONE_WEBSOCKET_ROUTES`). A phone credential on any
-  other WebSocket route is refused with `PHONE_ACCESS_ROUTE_REFUSED`.
+- **Phone list:** everything a paired phone's credential may use: named REST
+  routes, WebSocket routes and GraphQL queries and mutations
+  (`phone-permissions.ts`). Anything not on it is the owner's, what is added
+  later included. A WebSocket route outside it is refused with
+  `PHONE_ACCESS_ROUTE_REFUSED`.
+- **Content folder:** a folder inside a node's data folder that holds the
+  owner's content (the default workspace, memory, media, projects, skills,
+  agent definitions and the like, and each application's `workspace/` and
+  `memory/`) and stays readable on a phone. Every other
+  file of the data folder is closed to phones
+  (`NODE_FILE_CLOSED_TO_PHONE`). Outside the data folder, the system's process
+  information and a Docker or WSL node's server packages are closed too.
 - **Way to connect:** how a phone reaches a node (`connectionWay`):
   `company_address` (an address set up for the node), `tailscale`, `vpn` (the
-  user's own VPN) or `local_network` (the same Wi-Fi or LAN). The desktop's
+  user's own VPN, whether an app he already has or AutoByteus VPN) or
+  `local_network` (the same Wi-Fi or LAN). The desktop's
   Phone Setup tabs, the pairing session and the paired phone's record use it.
   It replaces "address candidate" in Phone Access; Memory Sync and Remote
   Collaboration keep their own address candidates.
@@ -259,6 +299,16 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
   snapshots, pinned media, file changes, context files and its Work Journal
   ([Collaboration Model § 3](autobyteus-server-ts/docs/design/collaboration_model.md)).
   It is not a global knowledge base.
+- **Memory home** (autobyteus-978): a folder that holds memory in one
+  structure: the run folders by family (`agents/`, `agent_teams/`,
+  `agent_orgs/`), `semantic/`, `semantic-global/` and `episodic/`. The node's
+  (the platform's) is `<data>/memory/`; each application has its own,
+  `<data>/applications/<folder>/memory/`. A new run is placed in one home for
+  life: that of the application that started it, else of the application its
+  definition belongs to, else the node's. What a run is told, what
+  `search_memory` searches for it and which catalog lists it follow from its
+  home; the Memory page shows every home together. It is not a run's own folder,
+  and not Memory Sync's imports.
 - **Pinned media** (autobyteus-102): a copy of a local image, audio or video file
   a native run's history refers to, taken when the message entered the history and
   kept in the run's own folder (`working_context_media/<sha256><extension>`) while
@@ -279,29 +329,33 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
   replayed) when the hand-over has no row of its own. The row shows only what was
   typed (or the notice sentence); "Show the full message" opens the preface, a
   blank line, then the row's text. Rows that can carry it: the continue row after
-  a switch, Model Routing's continue row, the person's message after a Settings
-  switch, and an agent's message.
+  a switch, Model Routing's continue row, the account change and runtime change notices, the person's
+  message after a Settings switch, and an agent's message.
 - **Semantic memory** (of an agent): an agent's own folder of documents with
-  the reusable knowledge it learns, `<memory>/semantic/<definition folder
-  name>/` on the node (the URI-encoded agent definition ID, or, for an ID too
-  long for one file name, a shortened `<prefix>#<hash>`). Every run of that agent definition (standalone,
-  team member, delegated run, in any Project) is told its path and shares it;
+  the reusable knowledge it learns, `semantic/<definition folder name>/` in a
+  memory home (the URI-encoded agent definition ID, or, for an ID too long for
+  one file name, a shortened `<prefix>#<hash>`). Every run of that agent
+  definition in that home (standalone, team member, delegated run, in any
+  Project) is told its path and shares it;
   the agent and its skills write and organize it, and the system never deletes
   it. Every agent has one (autobyteus-554; there is no switch). It is not the
   memory of a run, and not the retired `semantic.jsonl` rows of old run folders
   (unread, kept on disk)
   ([agent_memory.md](autobyteus-server-ts/docs/modules/agent_memory.md)).
-- **Global semantic memory** (of a node): the node's one folder of facts that are
-  true for every agent, `<memory>/semantic-global/`, shared by every agent on the
-  node in every Project and team (what the product is, the words it uses, the
-  user's standing rules). Every run is told its path right after its own
-  semantic memory, and every agent may read and write it; the system creates it
-  when missing at a run's start and never writes into it otherwise. Shown read
-  only in Memory → Browse → Global. Team- or org-level shared memory is not part
-  of it ([agent_memory.md](autobyteus-server-ts/docs/modules/agent_memory.md)).
+- **Global semantic memory** (of a memory home): the home's one folder of facts
+  that are true for every agent of the home, `semantic-global/` (what the
+  product is, the words it uses, the user's standing rules). The node's is shared
+  by every agent on the node in every Project and team; an application's by
+  every agent of that application. Every run is told the path of its home's
+  right after its own semantic memory, and may read and write it; the system
+  creates it when missing at a run's start and never writes into it otherwise.
+  The node's is shown read only in Memory → Browse → Global. Team- or org-level
+  shared memory is not part of it
+  ([agent_memory.md](autobyteus-server-ts/docs/modules/agent_memory.md)).
 - **Episodes** (of an agent): its runs from every place it works (standalone,
   delegated, as a team or org member), newest first: the Episodic memory of its
-  Memory page, from its episodic catalog on this node.
+  Memory page, from its episodic catalogs on this node, those of every memory
+  home.
 - **Owner** (on the Memory page): what a Browse card stands for: Global, an
   agent, a team or an org. A shared agent has one memory and opens the same page
   wherever it appears; membership is not ownership.
@@ -317,10 +371,10 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
   (`TASK_DELEGATION_NOTICE_SENDER_ID`). Shown in the chat as the "New task"
   notice.
 - **Episodic catalog** (of an agent): the system-maintained list of an agent
-  definition's runs on this node, oldest first, pointing to their Work
-  Journals: `<memory>/episodic/<definition folder name>/catalog.md`, the
-  sibling of the agent's semantic folder with the same name, plus the node
-  overview `<memory>/episodic/index.md`. Each entry (a **catalog entry**) gives
+  definition's runs in one memory home, oldest first, pointing to their Work
+  Journals: `episodic/<definition folder name>/catalog.md` in the home, the
+  sibling of the agent's semantic folder with the same name, plus the home's
+  overview `episodic/index.md`. Each entry (a **catalog entry**) gives
   the run's start and last activity, run ID, its Project Task's title, its
   workspace and its journal files; never a quote of a conversation. It is not a
   copy of the journals, and not the retired `episodic.jsonl` rows of old run
@@ -332,10 +386,13 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
   read). Memory search keeps a memory run of it.
 - **Memory search:** searching memory with the tool `search_memory`, which
   answers in two groups: semantic (the documents of every agent's semantic
-  memory and of the global one, each result naming its owner) and episodic (episodic memory:
-  past work of every run on this node, today through their Work Journals). The
-  Memory page's Search searches past work only. It points to where to read; it
-  does not answer from memory, and it does not search other nodes.
+  memory and of the global one, each result naming its owner) and episodic
+  (episodic memory: past work of its runs, today through their Work Journals).
+  A run searches its own memory home: an application's agent finds its
+  application's, every other agent the node's without the applications'. The
+  Memory page's Search searches past work only, of every home. It points to
+  where to read; it does not answer from memory, and it does not search other
+  nodes.
 - **Memory index:** the derived index memory search reads: the text index and
   the meaning index, built by the indexing pipeline from Work Journals
   (`memory-search/`). It is not a copy of the journals.
@@ -476,7 +533,9 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
 - **Conversation** (autobyteus-789): one application binding with its run and stored history, seen as a chat; for a team
   binding, one member's. `agentCommunication.readConversation` returns `ApplicationAgentConversationPage` or
   `ApplicationAgentConversationPageV2`. On the latter, the SDK's `agent-chat` can change this conversation's model
-  for its next input or continue its latest failed turn once, without resending the question (autobyteus-844).
+  for its next input or continue its latest failed turn once, without resending the question (autobyteus-844). A model
+  picked there is saved in the application's Configure for that agent or team member, and its other conversations
+  follow (autobyteus-98).
 - **Reopen** (autobyteus-789): bring an ended (TERMINATED) binding back to ATTACHED: its run is restored with its memory
   and observed again (`agentExecution.reopen`, the page's `agentCommunication.reopen`). A restore that fails is refused
   `RUN_NOT_RESTORED` with the node's reason; an ORPHANED binding (its run is gone) cannot be reopened. Not the node's
@@ -494,13 +553,17 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
   `storage.runtimePath`). Not where its agents work.
 - **Application catalog:** the installed applications a node discovered from its package roots (what the Applications
   page shows). Not the application listing.
+- **Required extension** (of an application, autobyteus-72): an extension id in `requiredExtensions` of
+  `application.json`. It only informs: the application's screens and page say when it is not ready, and no entry,
+  launch or update depends on it. Its states on a node: `ready`, `notInstalled`, `off`, `notReady`,
+  `needsNewerAutoByteus`, `notAvailable`.
 - **Application listing:** the list of applications AutoByteus offers for installation, `applications-listing.json`,
   signed with AutoByteus's applications listing key and published on the release `listing` of
   `AutoByteus/autobyteus-applications`; shown on the Applications page as the applications available to install.
 - **Listing entry:** one application in the application listing and its one released application package file.
 - **Listing ID:** a listing entry's identity, `<publisher id>/<application id>` (for example `autobyteus/lead-radar`).
 - **Application package file:** a released `.tar.gz` holding one `applications/<id>/` folder (and, at its root, plain
-  files such as a README): what a listing entry points at and what "Install from a file" takes. The devkit's `release`
+  files such as a README): what a listing entry points at and what a file install is made from. The devkit's `release`
   command writes it (`dist/<id>-<version>.tar.gz`) and prints its listing entry; it publishes nothing.
 - **Application declarations** (application devkit, autobyteus-810): the generated file
   `.autobyteus/types/application-declarations.d.ts` in an application project. It copies `application.json`'s
@@ -576,11 +639,43 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
 - **Offered on:** where an extension is listed: `desktop-node` (only the desktop app's own node, used by every
   window) or `every-node` (Voice Input 2.0).
 - **Server part:** an extension's `server/index.mjs`, which the node loads and calls (install, start, status,
-  stop, actions). It opens no port; the node routes every call.
+  stop, actions, and the handlers of its tools). It opens no port; the node routes every call.
 - **Action:** one named operation of a server part, called by AutoByteus (Voice Input's `transcribe`) or by the
   extension's page (`setLanguage`).
 - **Extension page:** an extension's `ui/index.html`, shown in its card in a sandboxed frame; it reaches only its
   own extension's actions, through the page bridge.
+- **Agent kit:** what one extension that is installed and on gives agents: the tools its description declares and the
+  folders of the skills its package holds (contract version 8). An agent gets the kits of the extensions its definition
+  names in `extensionIds`, which the user **ticks** on the agent. An extension's skill is not an installed skill, and
+  its tool is not a configured MCP tool. See `autobyteus-server-ts/docs/modules/extensions.md`.
+- **Desktop Control:** the extension that lets agents see and operate the desktop of the user signed in on a node's
+  computer, the screen the user looks at. It brings six desktop tools and a skill to the agents that have it ticked.
+  Not the **node desktop** (a Docker node's own virtual desktop) and not a computer's screen. See the README of
+  `AutoByteus/autobyteus-extensions`.
+- **User's desktop:** the desktop of the user signed in on the node's computer, in which the node was started: its name,
+  version and session type (`UserDesktop`). A node on a server, started over SSH or in the Windows app has none. Not the
+  **node desktop**, not a **desktop session**.
+- **Desktop session:** one open session with the desktop's portal. The desktop shows its indicator while it is open; it
+  ends on the user's stop, a screen lock or 2 minutes without use.
+- **Desktop permission:** what the user granted in the desktop's own window. The desktop remembers it; the extension
+  keeps only the token that names it, until Forget permission or Remove.
+
+## File shares
+
+The Shared File System extension (autobyteus-834,
+`autobyteus-server-ts/docs/modules/file_shares.md`).
+
+- **File share:** one folder a node offers to the owner's other nodes (`FileShare`; a share's identity is the storage
+  computer's node ID and its name). The UI says "shared folder". Not the **Shared folders list** of computers
+  (`computers/computer-folders.ts`: the folders the user gave agents' computers).
+- **Storage computer:** the computer a file share's files are on.
+- **Shared location:** `/Volumes/autobyteus-files`, where every node that uses a share has it, at
+  `<shared location>/<name>`.
+- **Carrier:** the node's child process that moves the bytes of extension streams
+  (`remote-collaboration/channel/carrier-process/`).
+- **Door:** the private local port through which the operating system reaches a connected file share.
+- **Extension channel:** how an extension reaches itself on another of the owner's nodes (`ctx.ownNodes`: list, ask,
+  open a stream).
 
 ## Integrations
 
@@ -693,8 +788,10 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
   Electron's, the runtimes' and the iframes' sandboxes).
 - **Computer Engine** (autobyteus-770, 808): the extension (`computer-engine`, the role of the same name, contract
   version 4) that computers run in: a small Linux virtual machine on this computer with Docker inside, started with the
-  first computer and stopped after the last. It replaced Docker Desktop for computers. A refusal for it is
-  `COMPUTER_ENGINE_UNAVAILABLE`.
+  first computer and stopped after the last. It replaced Docker Desktop for computers. From Computer Engine 2.0.0
+  (contract version 10, autobyteus-961) it also brings agents the five computer tools and the skill
+  `autobyteus-computers`: an agent gets them when the engine is ticked for it, an application's agent too. A refusal for
+  it is `COMPUTER_ENGINE_UNAVAILABLE`.
 - **Host node** (of a computer): the node whose computer manager created it; for a computer with AutoByteus, also
   its relay node.
 - **Computer peer:** a peer whose record on the host says `computer: true`: a normal paired peer (a computer with
@@ -774,15 +871,30 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
 
 - **Account (agent runtime):** one vendor sign-in on one node. The user's
   own sign-in comes first; added accounts use separate folders. One is in
-  use per runtime. Switching it stops that runtime's agents; it does not
-  switch the model or the runtime.
+  use per runtime. Switching it stops that runtime's agents and continues
+  those that were working or had stopped at the usage limit; it does not
+  switch the model or the runtime. The account in use changes only on the
+  user's word, by his own action or by an agent he asked; an asking agent on
+  that runtime is stopped last, after its turn.
+- **Account change notice:** the message by which the platform continues a
+  run after the account of its runtime changed, whether by a switch or by a
+  new sign-in (sender `system.account_change`, shown as "Account change").
+  It goes to a run that was working (in a turn, or with a background task
+  of its own running) or had stopped at the usage limit, and to an agent
+  that asked for the switch when its turn then failed for any reason;
+  never to an application's run.
+- **Runtime change notice** (autobyteus-98): the message by which the platform
+  tells an agent to go on after it stopped the agent at its work for another
+  runtime, model or model settings that the person saved for it (sender
+  `system.runtime_change`, shown as "Agent runtime or model changed"). An agent
+  that was at rest gets none.
 - **Identity (agent runtime):** the email and any distinguishing fields
   reported by the vendor. A different identity on the same line gets a
   new opaque identity id. It is not a credential.
 - **Process account:** the account, sign-in revision and, if known,
   identity id a live vendor program started with. A run whose process
   account is not the present sign-in of the account in use is **outdated**:
-  it is stopped, and continues on the account in use.
+  it is stopped, and goes on with the account in use.
 - **Conversation account:** the account a run's vendor conversation was
   begun on, kept in the run's folder. The conversation is reopened only
   there; on another account the run continues in a new one, from its
@@ -841,7 +953,9 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
   It applies to a standalone Agent run, a Team member, an Org member (a direct Agent
   or an Agent of a mounted Team) and a delegated run (a task Agent, or a member of a
   task Team, each switched as the run of its own it is); a Team's or an Org's own default launch is not switched. It is made real
-  at the Agent's next input. The agent runtime can stay the same (a **model hand-over**,
+  at the Agent's next input. What happens to an agent that works, and when the new runtime does not start, is the same
+  everywhere ([the standard behavior](autobyteus-server-ts/docs/design/runtime_switch.md)). An application's live agent
+  is switched without its binding ending, and starts at once (autobyteus-98). The agent runtime can stay the same (a **model hand-over**,
   autobyteus-53): choosing another AutoByteus model whose context window is smaller
   or unknown than the one the run last ran on switches the same way, because there
   is no saved context to resume into unchecked. Since autobyteus-646 a usage limit
@@ -868,7 +982,10 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
   (`buildSessionRenewal` in code; a user's switch is `buildRuntimeSwitchBetween`).
   It happens at activation, for a standalone run, a Team or Org member and a
   delegated run alike, in the studio, in application-scope runs and on the
-  standalone application host; the user sees the marker, not an error.
+  standalone application host; the user sees the marker, not an error. A run
+  nobody has spoken in is not renewed, and a switch pending for it is no
+  hand-over: there is nothing to hand over, so it starts plainly on the runtime
+  and model chosen last (autobyteus-98).
 - **Continuation** (`continuation`): how a stopped record's save continues the
   run (autobyteus-53, REQ-003): `same_session` (the session the record last ran
   on goes on with the new model — an undo, a re-edit, or a plain model-only
@@ -917,10 +1034,17 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
   autobyteus-473): a Claude `run_in_background` task, an Antigravity daemon step, or, on
   the AutoByteus runtime, a command started with `run_bash(run_in_background: true)`
   or an `&` job of a foreground `run_bash` call still running when the call's
-  foreground part ended. Processes that detach themselves (`nohup`, `setsid`,
-  `disown`) are not background tasks. Its id on AutoByteus is its pid.
+  foreground part ended. A command moved to the background for an unread message is
+  one too. Processes that detach themselves (`nohup`, `setsid`, `disown`) are not
+  background tasks. Its id on AutoByteus is its pid.
 - **Background process:** the AutoByteus terminal layer's word for the OS process
   group of a background task (`BackgroundProcessManager`); not used outside it.
+- **Unread message:** a message handed to a running turn that its agent has not
+  read yet. The runtimes that can move a command count three seconds from it
+  (server docs, Agent Execution, "When A Busy Agent Reads A Message").
+- **Move to the background:** the platform's hand-over of a running foreground
+  shell command to a background task, so that the agent can read an unread
+  message. The command is not stopped; the agent decides whether to keep it.
 - **Background task notice:** the platform notice telling an AutoByteus run, in
   one batch, that background tasks it started have ended
   (`system.background_task_notifier`). Each end is reported once: in the agent's
@@ -973,20 +1097,38 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
   `ToolSearch` (Claude Agent SDK), `tool_search` (Codex), `search_tool` (Grok
   Build).
 
+## Token Usage
+
+- **Runtime model** (autobyteus-687): one agent runtime and one model that served
+  model calls, with how they were paid and the key that paid. The Token tab and
+  Token Statistics show one row for each; a run's usage is the sum of its rows.
+- **Billing** (autobyteus-687): how the calls of a runtime model were paid:
+  `per_token` (each token costs money, with or without a key this node knows; on
+  screen "API cost"), `subscription` (a sign-in such as Claude Max or ChatGPT
+  Plus; its cost is the API-equivalent cost, not billed), `local` (a local model,
+  no bill), `unknown` (the runtime cannot tell). Costs of different billing are
+  never added to each other.
+- **Earlier usage** (autobyteus-687): a run's usage from before it was recorded
+  per runtime model. One row; it names a runtime and model only when the run used
+  exactly one.
+
 ## Team Runs
 
 - **Former member** (`formerMembers` in a Team run's tree): a member removed from its Team definition while the run
   existed. The run keeps it with its run ID and history (it stays in the run's history and run-tree rows), but it is not
   addressable: a message to it, by address or run ID, is refused. If the definition adds it again (same address, same
   agent), it comes back as the same member with its conversation. Code, stored field, docs and UI use this one word;
-  agent-facing text says it "left the team" or "is no longer a member of your team".
+  agent-facing text says it "left the team" or "is no longer a member of your team". An application's binding lists its
+  run's current members and, apart, those that left, with the address each had (`formerMembers`): their runs are still
+  the application's (files and published artifacts), but the application cannot write to them.
 - **Leaving** (a member's state, `leaving: true` on a former member in a Team run's tree and on its run-tree row): a
   former member removed while its execution was live, still finishing its turn. It can still send and its approvals and
   interrupt still work, but it receives nothing; it stops when it is quiet, then it is former. It is leaving only while
   its team run is live; a stopped run has no leaving members. Its run-tree row is tagged "Leaving".
 - **Follows its definition** (a Team run): its members, coordinator and handoff rules change when its Team definition
-  changes. A standalone Team run, a Team mounted in an Org (a Team run of its own since org-teams-follow-definition) and a
-  copy of a Team definition do; an application's Team run and a copy of a configured placement do not (`copiedFrom`,
+  changes. A standalone Team run, a Team mounted in an Org (a Team run of its own since org-teams-follow-definition), a
+  copy of a Team definition and an application's Team run (since autobyteus-87) do; a copy of a configured placement does
+  not (`copiedFrom`,
   [agent_team_execution.md](autobyteus-server-ts/docs/modules/agent_team_execution.md#membership-follows-the-definition)).
   An Org follows its Org definition the same way (units join and leave; [agent_orgs.md](autobyteus-server-ts/docs/modules/agent_orgs.md)).
 
@@ -1019,11 +1161,18 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
 - **Base value:** the value of a setting in a definition's files: a package's
   files, or a built-in agent's template copied at every start. A personal
   setting sits on top of it.
-- **Personal setting:** one of four settings (tools, skills, avatar, default
-  runtime/model; Teams and Orgs have only avatar and default runtime/model) of a definition from an
+- **Team tools:** the tools set on an agent Team's definition
+  (`team-config.json` `toolNames`). Every member of the Team gets them on top of
+  its own tools, wherever the Team runs; an agent that is not running as a
+  member of the Team gets none of them. No agent definition changes. Skills and
+  extensions can't be set on a Team, and an Org has no tools. Contract:
+  [agent_team_definition.md](autobyteus-server-ts/docs/modules/agent_team_definition.md#team-tools).
+- **Personal setting:** one of five settings (tools, skills, extensions, avatar, default
+  runtime/model; a Team has only tools, avatar and default runtime/model, an Org only
+  avatar and default runtime/model) of a definition from an
   agent package or of a built-in agent, kept on this node in
   `<app-data>/agent-packages/personal-settings.json` instead of in the
-  definition's files, so package updates and restarts keep it. Tools and skills
+  definition's files, so package updates and restarts keep it. Tools, skills and extensions
   are kept as names added to and removed from the base value; avatar and
   runtime/model replace it. The **effective** value (the base value with the
   personal settings applied) is what every reader gets. "Reset to the package's

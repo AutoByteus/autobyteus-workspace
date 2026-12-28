@@ -4,7 +4,7 @@ import { idOfSegmentFolder, segment } from "./projects-layout.js";
 
 /**
  * The single path owner for `<appData>/ad-hoc-tasks/`: `<taskId>/{task.json, agent_run_resources.json}`.
- * It sits outside the Projects root, so no Projects scan or migration gate ever sees an ad-hoc Task.
+ * It sits outside the Projects root, so no Projects scan ever sees an ad-hoc Task.
  */
 export class AdHocTasksLayout {
   constructor(readonly root = path.join(appConfigProvider.config.getAppDataDir(), "ad-hoc-tasks")) {}

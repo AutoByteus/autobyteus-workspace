@@ -1,0 +1,92 @@
+# case: API-E05
+# command: scratch journey/e05a.mjs, e05b.mjs, e05c.mjs (card in headless Chrome; scripted agent; checks inside the container)
+# commit: bc42063a00 (product 833b79e6de), extensions b1a03e4
+# environment: built node in the GNOME test desktop
+# date: 2026-12-24 14:09
+# what to look for: clipboard after = before; pictures and permission.json 600; typed text only in the run history, token only in permission.json; journal 'Type on desktop: N characters'; idle end 120 s; Forget empties the store; old token -> permissionGone; Off deletes pictures; Remove deletes folder and grant
+=== part 1: clipboard, modes, logs
+clipboard before: clipboard-text-the-user-had
+A step 1 {"path":"…/0c42dd54-8608-4fb2-8bda-c1747259c7d6.png","width":1280,"height":800}
+A step 2 {"done":true}
+A step 3 {"done":true}
+entry text: "typed-marker-7f3a9c2e"
+clipboard after: clipboard-text-the-user-had
+755 data
+700 data/pictures
+600 data/pictures/0c42dd54-8608-4fb2-8bda-c1747259c7d6.png
+600 data/pictures/9d572a5b-d293-4747-bc4a-fe55639cca87.png
+600 data/pictures/b840827b-3fa3-46f7-b2a0-da941690ca40.png
+600 data/pictures/e9f6bb55-ce48-4b1d-b371-f3eaf1e7ce0f.png
+600 data/permission.json
+644 extension.log
+
+lines holding the typed text — extension.log: 0 | node.log: 0
+lines holding the token — extension.log: 0 | node.log: 0
+lines holding picture bytes (base64 PNG header) — extension.log: 0 | node.log: 0
+files under node-data holding the typed text:
+memory/agent_teams/journey_team_65882_d0f034cdb0164b03b83b9141c7e0fc56/computer_use_operator_3156f197fcf84499a10fc8d778f9157f/working_context_snapshot.json
+memory/agent_teams/journey_team_65882_d0f034cdb0164b03b83b9141c7e0fc56/computer_use_operator_3156f197fcf84499a10fc8d778f9157f/raw_traces_active.jsonl
+
+files under node-data holding the token:
+extensions/desktop-control/data/permission.json
+
+2026-12-24T13:04:21.870Z start: started
+2026-12-24T13:04:27.642Z resume
+2026-12-24T13:05:13.543Z stop: the user stopped control
+2026-12-24T13:05:17.502Z resume
+
+=== work journal
+journal: journey_team_65882_d0f034cdb0164b03b83b9141c7e0fc56/computer_use_operator_3156f197fcf84499a10fc8d778f9157f/work_journal/work_journal_active.md
+6:[13:04:26] Look at desktop → failed
+8:[13:04:26] Click on desktop at 640,111 → failed
+12:[13:04:29] Look at desktop → ok
+13:           {"path":"/home/tester/node-data/extensions/desktop-control/data/pictures/b840827b-3fa3-46f7-b2a0-da941690ca40.png","width":1280,"height":800} [↗](../raw_tra
+14:[13:04:30] Click on desktop at 640,111 → ok [↗](../raw_traces_active.jsonl#rt_1798117470197_turn_0002_call-477aa82b-136_call)
+17:[13:05:08] Look at desktop → ok
+18:           {"path":"/home/tester/node-data/extensions/desktop-control/data/pictures/9d572a5b-d293-4747-bc4a-fe55639cca87.png","width":1280,"height":800} [↗](../raw_tra
+19:[13:05:08] Click on desktop at 640,111 → ok [↗](../raw_traces_active.jsonl#rt_1798117508926_turn_0003_call-83900397-736_call)
+22:[13:05:16] Click on desktop at 640,111 → failed
+26:[13:05:18] Look at desktop → ok
+27:           {"path":"/home/tester/node-data/extensions/desktop-control/data/pictures/e9f6bb55-ce48-4b1d-b371-f3eaf1e7ce0f.png","width":1280,"height":800} [↗](../raw_tra
+28:[13:05:19] Click on desktop at 640,111 → ok [↗](../raw_traces_active.jsonl#rt_1798117519131_turn_0005_call-5773a538-712_call)
+31:[13:05:40] Look at desktop → ok
+32:           {"path":"/home/tester/node-data/extensions/desktop-control/data/pictures/0c42dd54-8608-4fb2-8bda-c1747259c7d6.png","width":1280,"height":800} [↗](../raw_tra
+33:[13:05:40] Click on desktop at 640,196 → ok [↗](../raw_traces_active.jsonl#rt_1798117540266_turn_0006_call-fdce097f-92e_call)
+34:[13:05:40] Type on desktop: 21 characters → ok [↗](../raw_traces_active.jsonl#rt_1798117540813_turn_0006_call-6470f256-8fd_call)
+lines with the typed marker: 0
+lines with Grüße in the E03 journal: 0
+11:[13:03:37] Type on desktop: 17 characters → ok [↗](../raw_traces_active.jsonl#rt_1798117417607_turn_0001_call-ab30bf5b-269_call)
+=== part 2: idle end, Forget, old token
+store before Forget: (['<token id>'],) | permission.json: /home/tester/node-data/extensions/desktop-control/data/permission.json
+session ended 120 s after the last tool answer of E05A (idle limit 120 s)
+--- Forget pressed. CARD: Allowed. An agent is using the screen. Hide settings View log Remove
+store after Forget: (@as [],) | permission.json: none | sessions 0
+A step 1 Error: Error executing tool 'view_desktop' (ID: call-8ae55a61-c23): Error: {"error":{"code":"DESKTOP_CONTROL_REFUSED","reason":"not_allowed","message":"The user has not allowed Desktop Control. Ask them to press Allow control in S
+prompt window after the agent call: false
+--- a copy of the old token is put back, node restarted
+CARD with the old record: Allowed. Hide settings View log Remove
+B step 1 Error: Error executing tool 'view_desktop' (ID: call-71e9f290-313): Error: {"error":{"code":"DESKTOP_CONTROL_REFUSED","reason":"not_allowed","message":"The user has not allowed Desktop Control. Ask them to press Allow control in S
+CARD after the call: Not allowed yet. Hide settings View log Remove
+PAGE: Your desktop no longer remembers your permission Press Allow control to give it again. Not allowed yet Press Allow control. Your desktop then opens its own window: If you see several screens, click th
+permission.json: none | sessions 0 | prompt window still up: false
+2026-12-24T13:07:50.056Z start: starting
+2026-12-24T13:07:50.148Z start: allowed
+2026-12-24T13:07:50.148Z start: started
+2026-12-24T13:07:57.764Z session: permissionGone
+
+(The 'Forget pressed. CARD:' line was read within 1 s of the click; the card polls every 4 s. The screenshot taken just after shows 'Not allowed yet.')
+=== part 3: Off, On, Remove
+A step 1 {"path":"…/89d5beaf-597a-4f19-aa99-a022903a5498.png","width":1280,"height":800}
+held: sessions 1 | pictures 1
+--- switched Off: sessions 0 | pictures 0 | permission.json kept
+CARD: Desktop Control 1.0.0 Off Let an agent look at this computer's screen, click and type for you, once you have allowed it in your desktop's own window. For GNOME on Wayland, such as the standard Ubuntu desktop. Nothing to download. |Hide settings View log Remove
+B step 1 Error: Error executing tool 'view_desktop' (ID: call-ab4b78ba-6cd): Error: {"error":{"code":"DESKTOP_CONTROL_UNAVAILABLE","message":"Desktop Control is not on for this node. Ask the user to open Settings → Extensions, install or t
+--- switched On: CARD: Allowed. Hide settings View log Remove | pictures 0
+C step 1 {"path":"…/73dbb24b-e9ea-495e-92d8-4a356e432f3e.png","width":1280,"height":800}
+held again: sessions 1 | pictures 1 | prompt window false | store (['<token id>'],)
+remove dialog: Remove Desktop Control? This deletes Desktop Control from Embedded Node with everything it installed and its settings. Cancel Remove
+--- removed: sessions 0 | store (@as [],)
+extension folder: gone
+state.json: {}
+
+D step 1 Error: Error executing tool 'view_desktop' (ID: call-dec12c2a-0c4): Error: {"error":{"code":"DESKTOP_CONTROL_UNAVAILABLE","message":"Desktop Control is not on for this node. Ask the user to open Settings → Extensions, install or t

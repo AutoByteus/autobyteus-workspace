@@ -1,0 +1,102 @@
+# API-41 real Grok 1.x and 2.x programs with a local stand-in model; macOS 26.6 arm64, node v22.23.1, 2026-12-24; no account, no cost
+# env -i HOME=<scratch> TMPDIR=<scratch> PATH LANG RUN_GROK_VERSIONS_E2E=1 node_modules/.bin/vitest run tests/e2e/runtime/grok-runtime/grok-build-real-versions.e2e.test.ts --no-watch --maxWorkers=2
+
+== BEFORE: fresh clone of 94f71da139, tests unchanged
+GROK_VERSION_ROW {"line":"1.x","version":"1.0.116"}
+GROK_VERSION_ROW {"line":"2.x","version":"2.0.25"}
+ Test Files  1 failed (1)
+      Tests  21 failed | 32 passed (53)
+   Duration  367.77s (transform 8.51s, setup 192ms, import 11.39s, tests 355.03s, environment 0ms)
+differences between expected (-) and received (+), with how often:
+   1 +   "modelCallCount": 1,
+   3 +   "modelCallCount": 2,
+   1 +   "modelCallCount": 3,
+   1 +   "modelCallCount": 5,
+   1 +   "modelCallCount": 6,
+   1 +   "modelCallCount": 9,
+   7 +   "noCallCount": false,
+   3 +   "passed": false,
+   7 -   "modelCallCount": 0,
+   1 -   "modelCallCount": 1,
+   7 -   "noCallCount": true,
+   3 -   "passed": true,
+
+== AFTER: the same clone with the tests of 8e4290d804
+GROK_VERSION_ROW {"line":"1.x","version":"1.0.116"}
+GROK_VERSION_ROW {"line":"2.x","version":"2.0.25"}
+GROK_CONTROL exact {"markerPresent":true,"textBefore":false,"textAfter":false,"otherText":false,"toolNames":["list_available_agents"],"denied":[],"toolPassed":true,"totalEqual":true,"callsEqual":true,"terminal":"TURN_COMPLETED","stopReason":"end_turn","passed":true}
+GROK_CONTROL before tool {"markerPresent":true,"textBefore":true,"textAfter":false,"otherText":true,"toolNames":["list_available_agents"],"denied":[],"toolPassed":true,"totalEqual":true,"callsEqual":true,"terminal":"TURN_COMPLETED","stopReason":"end_turn","passed":true}
+GROK_CONTROL after marker {"markerPresent":true,"textBefore":false,"textAfter":true,"otherText":true,"toolNames":["list_available_agents"],"denied":[],"toolPassed":true,"totalEqual":true,"callsEqual":true,"terminal":"TURN_COMPLETED","stopReason":"end_turn","passed":true}
+GROK_CONTROL missing marker {"markerPresent":false,"textBefore":false,"textAfter":false,"otherText":true,"toolNames":["list_available_agents"],"denied":[],"toolPassed":true,"totalEqual":true,"callsEqual":true,"terminal":"TURN_COMPLETED","stopReason":"end_turn","passed":false}
+GROK_CONTROL empty {"markerPresent":false,"textBefore":false,"textAfter":false,"otherText":true,"toolNames":["list_available_agents"],"denied":[],"toolPassed":true,"totalEqual":true,"callsEqual":true,"terminal":"TURN_COMPLETED","stopReason":"end_turn","passed":false}
+GROK_CONTROL empty twice {"markerPresent":false,"textBefore":false,"textAfter":false,"otherText":false,"toolNames":["list_available_agents"],"denied":[],"toolPassed":true,"totalEqual":true,"callsEqual":true,"terminal":"TURN_FAILED","stopReason":"error","passed":false}
+GROK_CONTROL denied {"markerPresent":false,"textBefore":false,"textAfter":false,"otherText":false,"toolNames":[],"denied":["write_file"],"toolPassed":false,"totalEqual":true,"callsEqual":true,"terminal":"TURN_COMPLETED","stopReason":"cancelled","passed":false}
+GROK_CONTROL no tool {"markerPresent":true,"textBefore":false,"textAfter":false,"otherText":false,"toolNames":[],"denied":[],"toolPassed":false,"totalEqual":true,"callsEqual":true,"terminal":"TURN_COMPLETED","stopReason":"end_turn","passed":false}
+GROK_CONTROL wrong ledger {"markerPresent":true,"textBefore":false,"textAfter":false,"otherText":false,"toolNames":["list_available_agents"],"denied":[],"toolPassed":true,"totalEqual":false,"callsEqual":true,"terminal":"TURN_COMPLETED","stopReason":"end_turn","passed":false}
+GROK_CONTROL wrong call count {"markerPresent":true,"textBefore":false,"textAfter":false,"otherText":false,"toolNames":["list_available_agents"],"denied":[],"toolPassed":true,"totalEqual":true,"callsEqual":false,"terminal":"TURN_COMPLETED","stopReason":"end_turn","passed":false}
+ ✓ tests/e2e/runtime/grok-runtime/grok-build-real-versions.e2e.test.ts (54 tests) 325295ms
+     ✓ starts with AutoByteus tools and answers after a tool call  1390ms
+     ✓ restores history, instructions and model settings, then accepts model changes  33600ms
+     ✓ resets an obsolete effort and renews a lost conversation  5149ms
+     ✓ refuses a model not offered by Grok  407ms
+     ✓ uses a team tool as the coordinator  4124ms
+     ✓ projects approved file changes and shell result; denial does not run  1115ms
+     ✓ interrupts a running shell and counts its model usage once  721ms
+     ✓ shows a turn started by Grok when a background command ends  3963ms
+     ✓ fails a command wake with the HTTP 400 reason and recovers; joined=false  3102ms
+     ✓ fails a command wake with the HTTP 400 reason and recovers; joined=true  3341ms
+     ✓ answers a message joining a command wake  3261ms
+     ✓ stops a message joining a command wake  3050ms
+     ✓ answers a message waiting at command hand-over  4992ms
+     ✓ stops a message waiting at command hand-over  4813ms
+     ✓ waits for a late tool read; retries a failed reopen without accepting a previous read  18949ms
+     ✓ fails after the 15 second tool deadline and leaves no service  15561ms
+     ✓ reports that Grok stopped during wait without waiting out the deadline  507ms
+     ✓ loads workspace skills without enabling native orchestration and ignores zero usage  726ms
+     ✓ labels /compact with or without instructions as manual and continues after each  1495ms
+     ✓ starts with AutoByteus tools and answers after a tool call  2576ms
+     ✓ release proof control: exact  1551ms
+     ✓ release proof control: before tool  1578ms
+     ✓ release proof control: after marker  1566ms
+     ✓ release proof control: missing marker  1568ms
+     ✓ release proof control: empty  1600ms
+     ✓ release proof control: empty twice  1579ms
+     ✓ release proof control: denied  1741ms
+     ✓ release proof control: no tool  1566ms
+     ✓ release proof control: wrong ledger  6805ms
+     ✓ release proof control: wrong call count  1621ms
+     ✓ restores history, instructions and model settings, then accepts model changes  39042ms
+     ✓ resets an obsolete effort and renews a lost conversation  10327ms
+     ✓ refuses a model not offered by Grok  1249ms
+     ✓ uses a team tool as the coordinator  5000ms
+     ✓ projects approved file changes and shell result; denial does not run  1874ms
+     ✓ interrupts a running shell and counts its model usage once  1546ms
+     ✓ shows a turn started by Grok when a background command ends  4676ms
+     ✓ fails a command wake with the HTTP 400 reason and recovers; joined=false  3732ms
+     ✓ fails a command wake with the HTTP 400 reason and recovers; joined=true  3930ms
+     ✓ answers a message joining a command wake  3916ms
+     ✓ stops a message joining a command wake  3779ms
+     ✓ answers a message waiting at command hand-over  5607ms
+     ✓ stops a message waiting at command hand-over  5567ms
+     ✓ answers two joined messages before continuing a goal  2027ms
+     ✓ stops a goal with two joined messages  2044ms
+     ✓ shows watched output and command completion as separate notes  6761ms
+     ✓ waits for a late tool read; retries a failed reopen without accepting a previous read  21615ms
+     ✓ fails after the 15 second tool deadline and leaves no service  16281ms
+     ✓ reports that Grok stopped during wait without waiting out the deadline  1274ms
+     ✓ loads workspace skills without enabling native orchestration and ignores zero usage  1532ms
+     ✓ labels /compact with or without instructions as manual and continues after each  2495ms
+   ✓ restores a 1.x conversation on 2.x without duplicating instructions or retaining prompt size  8895ms
+ Test Files  1 passed (1)
+      Tests  54 passed (54)
+   Duration  334.62s (transform 6.74s, setup 157ms, import 8.78s, tests 325.30s, environment 0ms)
+
+== What Grok itself named (modelCalls of each turn report, temporary line in the clone): 1.x names none, it reports each call
+PROBE_NAMED false [null,null,null,null,null]
+PROBE_NAMED false [null,null,null]
+PROBE_NAMED true [2,1,1,1]
+PROBE_NAMED true [2,1]
+PROBE_NAMED true [2,1,1,1,1,2,1]
+PROBE_NAMED true [2,1,2,1]
+      Tests  6 passed | 48 skipped (54)
+# Order: 'answers a message joining a command wake' and 'stops ...' on 1.x and 2.x, then the two goal tests on 2.x. The sums are the counts that the tests require (5, 3, 9, 6).

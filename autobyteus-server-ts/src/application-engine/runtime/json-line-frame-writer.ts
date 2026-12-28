@@ -11,14 +11,7 @@ export class JsonLineFrameWriter {
   private waitingForDrain = false;
   private failed: Error | null = null;
 
-  /**
-   * `writeLine` is how a line reaches the stream; it defaults to the stream's own `write`. The worker passes the
-   * stream's unpatched write, so a frame is not run through the text redaction of other output.
-   */
-  constructor(
-    private readonly stream: Writable,
-    private readonly writeLine: (line: string) => boolean = (line) => stream.write(line),
-  ) {
+  constructor(private readonly stream: Writable) {
     stream.on("error", (error) => this.fail(error instanceof Error ? error : new Error(String(error))));
   }
 
@@ -53,7 +46,7 @@ export class JsonLineFrameWriter {
       const item = this.queue.shift()!;
       this.queuedBytes -= item.bytes;
       let accepted = false;
-      try { accepted = this.writeLine(item.line); } catch (error) {
+      try { accepted = this.stream.write(item.line); } catch (error) {
         item.reject(error instanceof Error ? error : new Error(String(error)));
         this.fail(error instanceof Error ? error : new Error(String(error)));
         return;

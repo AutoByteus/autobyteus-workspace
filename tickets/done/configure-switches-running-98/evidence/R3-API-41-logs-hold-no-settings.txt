@@ -1,0 +1,512 @@
+Check: API-41: no run or override settings in logs
+Command: (1) log calls added against 802029f87b in server, web, SDK and sample-application sources; (2) per node log of this round
+Commit: c2ff0bef5d
+Environment: node logs of the browser, runtime, unspoken-conversation and phone runs (not committed: large, with local paths)
+Date: 2026-12-27 16:31
+
+(1) added log calls: 15
+console.warn("RUNTIME_SWITCH_STOP_NOT_RECORDED", { runId, reason: errorText(error) }));
+if (notStarted) console.warn("RUNTIME_SWITCH_RESTART_FAILED", { runId, reason: notStarted.reason });
+console.warn("RUNTIME_SWITCH_STOP_FAILED", { runId: active.runId, reason: errorText(error) });
+const logger = { warn: (...args: unknown[]) => console.warn(...args) };
+logger.warn(`A picked model did not reach the other conversations: ${applicationFailureText(error)}`));
+logger.warn(`A picked model could not be saved for binding '${picked.bindingId}': ${applicationFailureText(error)}`);
+logger.warn(`Binding '${binding.bindingId}' could not be switched: ${applicationFailureText(error)}`);
+logger.warn(`A picked model is not saved: the saved choice of '${slot.slot.slotKey}' is invalid.`);
+logger.warn(`Binding '${bindingId}' could not be observed again after its switch: ${applicationFailureText(error)}`);
+logger.warn(`Binding '${bindingId}' could not be ended after its switch left it without a run: ${applicationFailureText(error)}`);
+if (notStarted) logger.warn(`Binding '${binding.bindingId}' is switched, but its new runtime did not start: ${notStarted.reason}`);
+const logger = { warn: (...args: unknown[]) => console.warn(...args) };
+if (outcome.kind === "refused") logger.warn(`Binding '${bindingId}' could not be switched: ${outcome.reason}`);
+logger.warn(`Binding '${bindingId}' is switched, but its new runtime did not start: ${outcome.notStarted}`);
+logger.warn(`Binding '${bindingId}': a stopped agent could not be told to go on: ${applicationErrorText(posted.reason, posted.keyProblem)}`);
+
+(2) per node log: lines; lines naming a settings key (llmModelIdentifier|llmConfig|launchOverride|memberProfiles|runtimeKind|workspaceRootPath|reasoning_effort|reasoningEffort); lines about a switch (the repository path is replaced first: its name holds "switch")
+api11-161054/backend.log: lines=215 settings_key_lines=0 switch_lines=0
+api26-161326/server-alpha.log: lines=120 settings_key_lines=0 switch_lines=0
+api26-161326/server-beta.log: lines=120 settings_key_lines=0 switch_lines=0
+api26-162103/server-alpha.log: lines=169 settings_key_lines=0 switch_lines=0
+api26-162103/server-beta.log: lines=124 settings_key_lines=0 switch_lines=0
+journey-22/backend.log: lines=398 settings_key_lines=0 switch_lines=2
+journey-22-58/backend.log: lines=493 settings_key_lines=0 switch_lines=2
+journey-all/backend.log: lines=2438 settings_key_lines=0 switch_lines=0
+journey-sdk/backend.log: lines=399 settings_key_lines=0 switch_lines=0
+live-a/node.log: lines=432 settings_key_lines=0 switch_lines=0
+live-agy/node.log: lines=577 settings_key_lines=0 switch_lines=0
+live-agy2/node.log: lines=294 settings_key_lines=0 switch_lines=0
+live-b/node.log: lines=370 settings_key_lines=0 switch_lines=0
+live-c/node.log: lines=457 settings_key_lines=1 switch_lines=0
+live-d/node.log: lines=2836 settings_key_lines=75 switch_lines=0
+live-grok/node.log: lines=625 settings_key_lines=0 switch_lines=0
+live-grok2/node.log: lines=306 settings_key_lines=0 switch_lines=0
+
+distinct switch lines (ids shortened):
+      4 Binding '<id>' is switched, but its new runtime did not start: AGY_STARTUP_REFUSED: the scripted program could not start in this folder
+
+every log object that holds a settings key, in full (76):
+live-c/node.log:
+RUNTIME_ACCOUNT_CHANGED {
+  runId: 'probe_agent_8844f5912e654a7aba8b2f1e3d44fcc4',
+  runtimeKind: 'claude_agent_sdk',
+  lostPlatformAgentRunId: '75c47b84-1731-494d-b595-3a3441db287e'
+}
+live-d/node.log:
+RUNTIME_ACCOUNT_CHANGED {
+  runId: 'probe_agent_6ddd5f83c9f044dfb52b0073e761e392',
+  runtimeKind: 'claude_agent_sdk',
+  lostPlatformAgentRunId: '087fc950-7f1d-4076-8350-fa491649040d'
+}
+live-d/node.log:
+RUNTIME_ACCOUNT_CHANGED {
+  runId: 'probe_agent_d3618c16ed344892a50b6c996daf00e3',
+  runtimeKind: 'claude_agent_sdk',
+  lostPlatformAgentRunId: '12f4296c-c0ee-48bc-96fd-e87d15fa191b'
+}
+live-d/node.log:
+RUNTIME_ACCOUNT_CHANGED {
+  runId: 'probe_agent_9590c9693de24798b426c8696b537281',
+  runtimeKind: 'claude_agent_sdk',
+  lostPlatformAgentRunId: '25a37e02-4d5c-4dfa-ac87-faeedd528743'
+}
+live-d/node.log:
+RUNTIME_ACCOUNT_CHANGED {
+  runId: 'probe_agent_0a6ecdbfa7f04679a4d6a47149cc2327',
+  runtimeKind: 'claude_agent_sdk',
+  lostPlatformAgentRunId: 'a76e15a7-3eaa-4d05-872e-1ea9619e790c'
+}
+live-d/node.log:
+RUNTIME_ACCOUNT_CHANGED {
+  runId: 'probe_agent_9590c9693de24798b426c8696b537281',
+  runtimeKind: 'claude_agent_sdk',
+  lostPlatformAgentRunId: '2442ccb7-19b8-4687-86e2-179d5aa554a6'
+}
+live-d/node.log:
+RUNTIME_ACCOUNT_CHANGED {
+  runId: 'probe_agent_d3618c16ed344892a50b6c996daf00e3',
+  runtimeKind: 'claude_agent_sdk',
+  lostPlatformAgentRunId: 'aba3dd2e-1902-4e16-b1b1-caa9eb6bc87f'
+}
+live-d/node.log:
+RUNTIME_ACCOUNT_CHANGED {
+  runId: 'probe_agent_6ddd5f83c9f044dfb52b0073e761e392',
+  runtimeKind: 'claude_agent_sdk',
+  lostPlatformAgentRunId: 'e42b60b6-8e5f-4fd0-b168-0a82355d0c55'
+}
+live-d/node.log:
+RUNTIME_ACCOUNT_CHANGED {
+  runId: 'probe_agent_0a6ecdbfa7f04679a4d6a47149cc2327',
+  runtimeKind: 'claude_agent_sdk',
+  lostPlatformAgentRunId: '85b28668-5fbb-46b5-816f-e413f4c2a60d'
+}
+live-d/node.log:
+RUNTIME_ACCOUNT_CHANGED {
+  runId: 'probe_agent_d3618c16ed344892a50b6c996daf00e3',
+  runtimeKind: 'claude_agent_sdk',
+  lostPlatformAgentRunId: 'dd528d11-a6cc-4fa1-ad6c-ac31b6c8b5fa'
+}
+live-d/node.log:
+RUNTIME_ACCOUNT_CHANGED {
+  runId: 'probe_agent_9590c9693de24798b426c8696b537281',
+  runtimeKind: 'claude_agent_sdk',
+  lostPlatformAgentRunId: 'dd839ba0-024d-4c52-8e60-edbee73bf330'
+}
+live-d/node.log:
+RUNTIME_ACCOUNT_CHANGED {
+  runId: 'probe_agent_6ddd5f83c9f044dfb52b0073e761e392',
+  runtimeKind: 'claude_agent_sdk',
+  lostPlatformAgentRunId: '3c1921ee-53bd-469e-bc6d-85f8c47e0e8b'
+}
+live-d/node.log:
+RUNTIME_ACCOUNT_CHANGED {
+  runId: 'probe_agent_0a6ecdbfa7f04679a4d6a47149cc2327',
+  runtimeKind: 'claude_agent_sdk',
+  lostPlatformAgentRunId: '8ed3daa3-214a-4863-9b57-364e05dad9f4'
+}
+live-d/node.log:
+RUNTIME_ACCOUNT_CHANGED {
+  runId: 'probe_agent_9590c9693de24798b426c8696b537281',
+  runtimeKind: 'claude_agent_sdk',
+  lostPlatformAgentRunId: 'c4f15280-a9c2-49ba-a487-4701d93a70ca'
+}
+live-d/node.log:
+RUNTIME_ACCOUNT_CHANGED {
+  runId: 'probe_agent_d3618c16ed344892a50b6c996daf00e3',
+  runtimeKind: 'claude_agent_sdk',
+  lostPlatformAgentRunId: 'b56e4d42-4f38-47f8-8cc6-2d64be559453'
+}
+live-d/node.log:
+RUNTIME_ACCOUNT_CHANGED {
+  runId: 'probe_agent_6ddd5f83c9f044dfb52b0073e761e392',
+  runtimeKind: 'claude_agent_sdk',
+  lostPlatformAgentRunId: 'a7e89a8f-40af-48f6-a953-3dbef4ad50ac'
+}
+live-d/node.log:
+RUNTIME_ACCOUNT_CHANGED {
+  runId: 'probe_agent_0a6ecdbfa7f04679a4d6a47149cc2327',
+  runtimeKind: 'claude_agent_sdk',
+  lostPlatformAgentRunId: '17317122-5fee-4213-946a-b6f19336841e'
+}
+live-d/node.log:
+RUNTIME_ACCOUNT_CHANGED {
+  runId: 'probe_agent_9590c9693de24798b426c8696b537281',
+  runtimeKind: 'claude_agent_sdk',
+  lostPlatformAgentRunId: 'f553c615-84c9-40b5-b935-9e73f1e47c1c'
+}
+live-d/node.log:
+RUNTIME_ACCOUNT_CHANGED {
+  runId: 'probe_agent_d3618c16ed344892a50b6c996daf00e3',
+  runtimeKind: 'claude_agent_sdk',
+  lostPlatformAgentRunId: '3d12498c-98f4-46ee-b545-2a295ec5f469'
+}
+live-d/node.log:
+RUNTIME_ACCOUNT_CHANGED {
+  runId: 'probe_agent_6ddd5f83c9f044dfb52b0073e761e392',
+  runtimeKind: 'claude_agent_sdk',
+  lostPlatformAgentRunId: 'd399fa85-49a1-4b20-80e3-319fba9e3071'
+}
+live-d/node.log:
+RUNTIME_ACCOUNT_CHANGED {
+  runId: 'probe_agent_0a6ecdbfa7f04679a4d6a47149cc2327',
+  runtimeKind: 'claude_agent_sdk',
+  lostPlatformAgentRunId: '97f474d1-5442-48e1-93a5-1ca9afddedf4'
+}
+live-d/node.log:
+RUNTIME_SESSION_LOST {
+  runId: 'probe_agent_0bb398c41793410780ce12f3c80fefa3',
+  runtimeKind: 'codex_app_server',
+  lostPlatformAgentRunId: '01a2b776-787a-7bb2-a153-14f19886fe2c'
+}
+live-d/node.log:
+RUNTIME_SESSION_LOST {
+  runId: 'probe_agent_15eb66851074454fb9fc6c3ff29f03e2',
+  runtimeKind: 'codex_app_server',
+  lostPlatformAgentRunId: '01a2b776-75f0-7341-bec3-5511f8a324ee'
+}
+live-d/node.log:
+RUNTIME_SESSION_LOST {
+  runId: 'probe_agent_55d4f1c1ebd743fdbcacab55b43425e9',
+  runtimeKind: 'codex_app_server',
+  lostPlatformAgentRunId: '01a2b776-774e-73b3-81d0-46d6acfff67d'
+}
+live-d/node.log:
+RUNTIME_SESSION_LOST {
+  runId: 'probe_agent_dfe09e64dbac4169af1064d58fa51d86',
+  runtimeKind: 'codex_app_server',
+  lostPlatformAgentRunId: '01a2b776-7972-7141-85ee-4e13982a864c'
+}
+live-d/node.log:
+RUNTIME_SESSION_LOST {
+  runId: 'probe_agent_9590c9693de24798b426c8696b537281',
+  runtimeKind: 'codex_app_server',
+  lostPlatformAgentRunId: '01a2b776-7e5d-7ba1-b7d3-3d56420a8358'
+}
+live-d/node.log:
+RUNTIME_SESSION_LOST {
+  runId: 'probe_agent_d3618c16ed344892a50b6c996daf00e3',
+  runtimeKind: 'codex_app_server',
+  lostPlatformAgentRunId: '01a2b776-7f9d-7c12-a4d2-0c9b51c2f7a1'
+}
+live-d/node.log:
+RUNTIME_SESSION_LOST {
+  runId: 'probe_agent_6ddd5f83c9f044dfb52b0073e761e392',
+  runtimeKind: 'codex_app_server',
+  lostPlatformAgentRunId: '01a2b776-80af-7522-bcd9-e96bcbf6daec'
+}
+live-d/node.log:
+RUNTIME_SESSION_LOST {
+  runId: 'probe_agent_0a6ecdbfa7f04679a4d6a47149cc2327',
+  runtimeKind: 'codex_app_server',
+  lostPlatformAgentRunId: '01a2b776-824b-7ba1-8b24-dd6b600025f9'
+}
+live-d/node.log:
+RUNTIME_ACCOUNT_CHANGED {
+  runId: 'probe_agent_82fd770748694def883ff0d0cdb21c07',
+  runtimeKind: 'claude_agent_sdk',
+  lostPlatformAgentRunId: '7bed70f8-dc32-4c83-bb52-cf8082daf842'
+}
+live-d/node.log:
+RUNTIME_ACCOUNT_CHANGED {
+  runId: 'probe_agent_0bb398c41793410780ce12f3c80fefa3',
+  runtimeKind: 'claude_agent_sdk',
+  lostPlatformAgentRunId: '18a0e84b-ba5b-4cf7-bb81-f87454fe727e'
+}
+live-d/node.log:
+RUNTIME_ACCOUNT_CHANGED {
+  runId: 'probe_agent_15eb66851074454fb9fc6c3ff29f03e2',
+  runtimeKind: 'claude_agent_sdk',
+  lostPlatformAgentRunId: 'c87ff3d0-27e4-454a-a4f1-18a939453050'
+}
+live-d/node.log:
+RUNTIME_ACCOUNT_CHANGED {
+  runId: 'probe_agent_55d4f1c1ebd743fdbcacab55b43425e9',
+  runtimeKind: 'claude_agent_sdk',
+  lostPlatformAgentRunId: 'a6aa7a0d-2f41-4040-842f-de90efface3f'
+}
+live-d/node.log:
+RUNTIME_ACCOUNT_CHANGED {
+  runId: 'probe_agent_dfe09e64dbac4169af1064d58fa51d86',
+  runtimeKind: 'claude_agent_sdk',
+  lostPlatformAgentRunId: '59497912-32e2-4714-bebd-3d94033beb6d'
+}
+live-d/node.log:
+RUNTIME_ACCOUNT_CHANGED {
+  runId: 'probe_agent_9590c9693de24798b426c8696b537281',
+  runtimeKind: 'claude_agent_sdk',
+  lostPlatformAgentRunId: 'afa455af-6bb5-4742-9689-bacd096ff1f1'
+}
+live-d/node.log:
+RUNTIME_ACCOUNT_CHANGED {
+  runId: 'probe_agent_d3618c16ed344892a50b6c996daf00e3',
+  runtimeKind: 'claude_agent_sdk',
+  lostPlatformAgentRunId: 'b84e14c4-1849-40b5-87dc-32c41d87cdb1'
+}
+live-d/node.log:
+RUNTIME_ACCOUNT_CHANGED {
+  runId: 'probe_agent_6ddd5f83c9f044dfb52b0073e761e392',
+  runtimeKind: 'claude_agent_sdk',
+  lostPlatformAgentRunId: '39a8b508-3053-4e76-9d8d-92fdcde5c08c'
+}
+live-d/node.log:
+RUNTIME_ACCOUNT_CHANGED {
+  runId: 'probe_agent_0a6ecdbfa7f04679a4d6a47149cc2327',
+  runtimeKind: 'claude_agent_sdk',
+  lostPlatformAgentRunId: '103f6f46-65ac-4269-b8ff-3352552924e5'
+}
+live-d/node.log:
+RUNTIME_SESSION_LOST {
+  runId: 'probe_agent_82fd770748694def883ff0d0cdb21c07',
+  runtimeKind: 'codex_app_server',
+  lostPlatformAgentRunId: '01a2b777-6a2f-7151-9e6d-896ec3f8801f'
+}
+live-d/node.log:
+RUNTIME_SESSION_LOST {
+  runId: 'probe_agent_0bb398c41793410780ce12f3c80fefa3',
+  runtimeKind: 'codex_app_server',
+  lostPlatformAgentRunId: '01a2b777-6645-7080-8f6c-68a565e23c66'
+}
+live-d/node.log:
+RUNTIME_SESSION_LOST {
+  runId: 'probe_agent_15eb66851074454fb9fc6c3ff29f03e2',
+  runtimeKind: 'codex_app_server',
+  lostPlatformAgentRunId: '01a2b777-6646-7c33-9acb-1cf895ac3db8'
+}
+live-d/node.log:
+RUNTIME_SESSION_LOST {
+  runId: 'probe_agent_55d4f1c1ebd743fdbcacab55b43425e9',
+  runtimeKind: 'codex_app_server',
+  lostPlatformAgentRunId: '01a2b777-6902-77b2-8e3e-7eab0bf230b2'
+}
+live-d/node.log:
+RUNTIME_SESSION_LOST {
+  runId: 'probe_agent_dfe09e64dbac4169af1064d58fa51d86',
+  runtimeKind: 'codex_app_server',
+  lostPlatformAgentRunId: '01a2b777-6ee3-7222-8796-c896394da9ae'
+}
+live-d/node.log:
+RUNTIME_SESSION_LOST {
+  runId: 'probe_agent_9590c9693de24798b426c8696b537281',
+  runtimeKind: 'codex_app_server',
+  lostPlatformAgentRunId: '01a2b777-7010-7732-86a8-4d54fc47724a'
+}
+live-d/node.log:
+RUNTIME_SESSION_LOST {
+  runId: 'probe_agent_d3618c16ed344892a50b6c996daf00e3',
+  runtimeKind: 'codex_app_server',
+  lostPlatformAgentRunId: '01a2b777-72cb-7d91-9e0e-f02987e165d5'
+}
+live-d/node.log:
+RUNTIME_SESSION_LOST {
+  runId: 'probe_agent_6ddd5f83c9f044dfb52b0073e761e392',
+  runtimeKind: 'codex_app_server',
+  lostPlatformAgentRunId: '01a2b777-7438-7921-b7ad-9f5fab762a6b'
+}
+live-d/node.log:
+RUNTIME_SESSION_LOST {
+  runId: 'probe_agent_0a6ecdbfa7f04679a4d6a47149cc2327',
+  runtimeKind: 'codex_app_server',
+  lostPlatformAgentRunId: '01a2b777-781a-7841-9300-3907c6c93d8c'
+}
+live-d/node.log:
+RUNTIME_ACCOUNT_CHANGED {
+  runId: 'probe_agent_82fd770748694def883ff0d0cdb21c07',
+  runtimeKind: 'claude_agent_sdk',
+  lostPlatformAgentRunId: 'f271b94a-e7a0-4ed5-8a88-e5b0ebc61258'
+}
+live-d/node.log:
+RUNTIME_ACCOUNT_CHANGED {
+  runId: 'probe_agent_0bb398c41793410780ce12f3c80fefa3',
+  runtimeKind: 'claude_agent_sdk',
+  lostPlatformAgentRunId: '6ecb4565-b99f-4875-ba77-fa64365a58f1'
+}
+live-d/node.log:
+RUNTIME_ACCOUNT_CHANGED {
+  runId: 'probe_agent_15eb66851074454fb9fc6c3ff29f03e2',
+  runtimeKind: 'claude_agent_sdk',
+  lostPlatformAgentRunId: 'f6419286-5079-44d4-862f-f11c8379174b'
+}
+live-d/node.log:
+RUNTIME_ACCOUNT_CHANGED {
+  runId: 'probe_agent_55d4f1c1ebd743fdbcacab55b43425e9',
+  runtimeKind: 'claude_agent_sdk',
+  lostPlatformAgentRunId: '0e028077-e863-4cc7-bb84-4ac35da3f70b'
+}
+live-d/node.log:
+RUNTIME_ACCOUNT_CHANGED {
+  runId: 'probe_agent_dfe09e64dbac4169af1064d58fa51d86',
+  runtimeKind: 'claude_agent_sdk',
+  lostPlatformAgentRunId: 'a8b2040e-9be5-4fee-ad72-890edbb67870'
+}
+live-d/node.log:
+RUNTIME_ACCOUNT_CHANGED {
+  runId: 'probe_agent_9590c9693de24798b426c8696b537281',
+  runtimeKind: 'claude_agent_sdk',
+  lostPlatformAgentRunId: '86d701db-705a-4fda-93b3-f9e56a34330c'
+}
+live-d/node.log:
+RUNTIME_ACCOUNT_CHANGED {
+  runId: 'probe_agent_d3618c16ed344892a50b6c996daf00e3',
+  runtimeKind: 'claude_agent_sdk',
+  lostPlatformAgentRunId: 'e2ab2370-8601-454b-8cb0-7ad10367b76b'
+}
+live-d/node.log:
+RUNTIME_ACCOUNT_CHANGED {
+  runId: 'probe_agent_6ddd5f83c9f044dfb52b0073e761e392',
+  runtimeKind: 'claude_agent_sdk',
+  lostPlatformAgentRunId: '9afb0e44-574e-47f9-ad04-c3c2b72e2d78'
+}
+live-d/node.log:
+RUNTIME_ACCOUNT_CHANGED {
+  runId: 'probe_agent_0a6ecdbfa7f04679a4d6a47149cc2327',
+  runtimeKind: 'claude_agent_sdk',
+  lostPlatformAgentRunId: '20afc86e-6003-4e3c-8acc-247b16244aaf'
+}
+live-d/node.log:
+RUNTIME_SESSION_LOST {
+  runId: 'probe_agent_82fd770748694def883ff0d0cdb21c07',
+  runtimeKind: 'codex_app_server',
+  lostPlatformAgentRunId: '01a2b778-1253-7f53-bd4a-d96616ac1686'
+}
+live-d/node.log:
+RUNTIME_SESSION_LOST {
+  runId: 'probe_agent_0bb398c41793410780ce12f3c80fefa3',
+  runtimeKind: 'codex_app_server',
+  lostPlatformAgentRunId: '01a2b778-0e24-7080-b849-3cf615f3d82d'
+}
+live-d/node.log:
+RUNTIME_SESSION_LOST {
+  runId: 'probe_agent_15eb66851074454fb9fc6c3ff29f03e2',
+  runtimeKind: 'codex_app_server',
+  lostPlatformAgentRunId: '01a2b778-0f8f-78a3-8c65-81e91c8dcef6'
+}
+live-d/node.log:
+RUNTIME_SESSION_LOST {
+  runId: 'probe_agent_55d4f1c1ebd743fdbcacab55b43425e9',
+  runtimeKind: 'codex_app_server',
+  lostPlatformAgentRunId: '01a2b778-1682-7ca2-b295-bdae57ebe224'
+}
+live-d/node.log:
+RUNTIME_SESSION_LOST {
+  runId: 'probe_agent_dfe09e64dbac4169af1064d58fa51d86',
+  runtimeKind: 'codex_app_server',
+  lostPlatformAgentRunId: '01a2b778-1841-7283-a927-725d6cc833ba'
+}
+live-d/node.log:
+RUNTIME_SESSION_LOST {
+  runId: 'probe_agent_9590c9693de24798b426c8696b537281',
+  runtimeKind: 'codex_app_server',
+  lostPlatformAgentRunId: '01a2b778-19b5-7c80-9f40-c2cde3cfa57a'
+}
+live-d/node.log:
+RUNTIME_SESSION_LOST {
+  runId: 'probe_agent_d3618c16ed344892a50b6c996daf00e3',
+  runtimeKind: 'codex_app_server',
+  lostPlatformAgentRunId: '01a2b778-1b36-7303-bd3c-85456c13191b'
+}
+live-d/node.log:
+RUNTIME_SESSION_LOST {
+  runId: 'probe_agent_6ddd5f83c9f044dfb52b0073e761e392',
+  runtimeKind: 'codex_app_server',
+  lostPlatformAgentRunId: '01a2b778-1f3e-7962-be50-c1c90000d8ce'
+}
+live-d/node.log:
+RUNTIME_SESSION_LOST {
+  runId: 'probe_agent_0a6ecdbfa7f04679a4d6a47149cc2327',
+  runtimeKind: 'codex_app_server',
+  lostPlatformAgentRunId: '01a2b778-1f5a-7de1-987f-09da97f82375'
+}
+live-d/node.log:
+RUNTIME_ACCOUNT_CHANGED {
+  runId: 'probe_agent_9873b02e8fe649bd8b1aa7b93a36390f',
+  runtimeKind: 'claude_agent_sdk',
+  lostPlatformAgentRunId: '81c6b18b-13b6-421a-a2d1-1e2bae051010'
+}
+live-d/node.log:
+RUNTIME_ACCOUNT_CHANGED {
+  runId: 'probe_agent_82fd770748694def883ff0d0cdb21c07',
+  runtimeKind: 'claude_agent_sdk',
+  lostPlatformAgentRunId: 'f14abd7d-b055-4280-ba8f-fdc359c3ae17'
+}
+live-d/node.log:
+RUNTIME_ACCOUNT_CHANGED {
+  runId: 'probe_agent_0bb398c41793410780ce12f3c80fefa3',
+  runtimeKind: 'claude_agent_sdk',
+  lostPlatformAgentRunId: 'e3eaa68a-05b2-4a57-b278-a7df28ddceaf'
+}
+live-d/node.log:
+RUNTIME_SESSION_LOST {
+  runId: 'probe_agent_c00c19aaceaa4a0f9931f29409363133',
+  runtimeKind: 'claude_agent_sdk',
+  lostPlatformAgentRunId: 'd7d4f6b0-7d3c-4444-84e8-a316e894d403'
+}
+live-d/node.log:
+RUNTIME_ACCOUNT_CHANGED {
+  runId: 'probe_agent_15eb66851074454fb9fc6c3ff29f03e2',
+  runtimeKind: 'claude_agent_sdk',
+  lostPlatformAgentRunId: '9b2d97f7-53fd-45bb-aa49-35024e4ad961'
+}
+live-d/node.log:
+RUNTIME_ACCOUNT_CHANGED {
+  runId: 'probe_agent_dfe09e64dbac4169af1064d58fa51d86',
+  runtimeKind: 'claude_agent_sdk',
+  lostPlatformAgentRunId: '5553f346-d99d-483a-8ba8-d21f84ea997d'
+}
+live-d/node.log:
+RUNTIME_ACCOUNT_CHANGED {
+  runId: 'probe_agent_55d4f1c1ebd743fdbcacab55b43425e9',
+  runtimeKind: 'claude_agent_sdk',
+  lostPlatformAgentRunId: '23b23cf2-f950-4cca-be5a-dab79e478e53'
+}
+live-d/node.log:
+RUNTIME_ACCOUNT_CHANGED {
+  runId: 'probe_agent_9590c9693de24798b426c8696b537281',
+  runtimeKind: 'claude_agent_sdk',
+  lostPlatformAgentRunId: '00c70854-1409-41c8-9243-f8cbb4780726'
+}
+live-d/node.log:
+RUNTIME_ACCOUNT_CHANGED {
+  runId: 'probe_agent_d3618c16ed344892a50b6c996daf00e3',
+  runtimeKind: 'claude_agent_sdk',
+  lostPlatformAgentRunId: 'f164ba53-2e8c-4a60-a664-c5315b9f26bf'
+}
+live-d/node.log:
+RUNTIME_ACCOUNT_CHANGED {
+  runId: 'probe_agent_6ddd5f83c9f044dfb52b0073e761e392',
+  runtimeKind: 'claude_agent_sdk',
+  lostPlatformAgentRunId: '9be828e0-20a9-423b-be3d-ea2968dd2d8f'
+}
+live-d/node.log:
+RUNTIME_ACCOUNT_CHANGED {
+  runId: 'probe_agent_0a6ecdbfa7f04679a4d6a47149cc2327',
+  runtimeKind: 'claude_agent_sdk',
+  lostPlatformAgentRunId: 'f3be1a8d-6a6a-48ff-bfec-b22609707d28'
+}
+
+(3) review of (2): the objects with a settings key, by message and key
+     49 RUNTIME_ACCOUNT_CHANGED keys=['runtimeKind']
+     27 RUNTIME_SESSION_LOST keys=['runtimeKind']
+        RUNTIME_ACCOUNT_CHANGED: lines of the ticket diff naming it: 0
+        RUNTIME_SESSION_LOST: lines of the ticket diff naming it: 0
+
+(4) lines the added warnings wrote: node logs=17 lines read=10356 lines=4 naming a model=0
+      2 journey-22-58/backend.log | Binding '<id>' is switched, but its new runtime did not start: AGY_STARTUP_REFUSED: the scripted program could not start in this folder
+      2 journey-22/backend.log | Binding '<id>' is switched, but its new runtime did not start: AGY_STARTUP_REFUSED: the scripted program could not start in this folder

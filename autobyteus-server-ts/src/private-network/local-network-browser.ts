@@ -1,42 +1,28 @@
-import { isIP } from "node:net";
 import type { FoundOnLocalNetwork } from "./found-nodes.js";
-import { ANNOUNCED_NODE_ID, createBonjourMdns, LOCAL_NETWORK_SERVICE_TYPE, type Mdns, type MdnsBrowser, type MdnsFactory, type MdnsService } from "./local-network-mdns.js";
+import { announcedAddresses, ANNOUNCED_NODE_ID, createBonjourMdns, LOCAL_NETWORK_SERVICE_TYPE, type Mdns, type MdnsBrowser, type MdnsFactory, type MdnsService } from "./local-network-mdns.js";
 
-/** The first look waits this long for the nodes on the network to answer. */
-export const LOCAL_BROWSE_FIRST_WAIT_MS = 1_500;
-/** A later look asks again and waits this long for new answers (the ones known stay listed). */
-export const LOCAL_BROWSE_REFRESH_WAIT_MS = 800;
+/** A look asks the network and waits this long for answers; the app looks several times (autobyteus-944). */
+export const LOCAL_BROWSE_WAIT_MS = 1_000;
 /** Browsing stops after this long without a look (the Nodes tab closed). */
 export const LOCAL_BROWSE_IDLE_MS = 10 * 60 * 1000;
 const NAME_MAX = 128;
 
-const isLinkLocal = (address: string): boolean => address.startsWith("169.254.") || address.toLowerCase().startsWith("fe80:");
-
-/** Where a found node is reached: its first local IPv4 address (a link-local one last), else a global IPv6 one. */
-const addressOf = (service: MdnsService): string | null => {
-  const addresses = (service.addresses ?? []).filter((address) => isIP(address) !== 0 && !isLinkLocal(address));
-  const ipv4 = addresses.find((address) => isIP(address) === 4) ?? (service.addresses ?? []).find((address) => isIP(address) === 4);
-  if (ipv4) return `http://${ipv4}:${service.port}`;
-  const ipv6 = addresses.find((address) => isIP(address) === 6);
-  return ipv6 ? `http://[${ipv6}]:${service.port}` : null;
-};
-
-/** A found service read strictly: a node ID in TXT `id`, a name, a port and an address; otherwise not an entry. */
+/** A found service read strictly: a node ID in TXT `id`, a name, a port and the node's addresses; otherwise not an entry. */
 const entryOf = (service: MdnsService): FoundOnLocalNetwork | null => {
   const id = (service.txt as { id?: unknown } | undefined)?.id;
   const name = typeof service.name === "string" ? service.name.trim() : "";
   if (typeof id !== "string" || !ANNOUNCED_NODE_ID.test(id) || !name || name.length > NAME_MAX) return null;
   if (!Number.isInteger(service.port) || service.port < 1 || service.port > 65535) return null;
-  const address = addressOf(service);
-  return address ? Object.freeze({ nodeId: id, name, address }) : null;
+  const [address] = announcedAddresses(service.txt);
+  return address ? Object.freeze({ nodeId: id, name, address: `http://${address}:${service.port}` }) : null;
 };
 
 /**
  * "Found on your local network" (autobyteus-661 contract §4b, REQ-018; design DS-8): browses `_autobyteus._tcp` while
- * the Nodes tab looks, and lists each node announced there as "<name> at <address>" with its node ID (TXT `id`). The
- * first look starts browsing and waits for answers; a later one asks again; browsing stops when nobody looked for a
- * while. A failure of the network stack lists nothing (it never stops the node). `FoundNodes` leaves out this node
- * and its peers.
+ * the Nodes tab looks, and lists each node announced there once, as "<name> at <address>" with its node ID (TXT `id`)
+ * and the first address it announces (TXT `addresses`). The first look starts browsing; a later one asks again; each
+ * waits for answers, and nodes already known stay listed. Browsing stops when nobody looked for a while. A failure of
+ * the network stack lists nothing (it never stops the node). `FoundNodes` leaves out this node and its peers.
  */
 export class LocalNetworkBrowser {
   private browsing: Readonly<{ mdns: Mdns; browser: MdnsBrowser }> | null = null;
@@ -45,8 +31,6 @@ export class LocalNetworkBrowser {
   constructor(private readonly dependencies: Readonly<{
     mdns?: MdnsFactory;
     wait?(ms: number): Promise<void>;
-    firstWaitMs?: number;
-    refreshWaitMs?: number;
     idleMs?: number;
     /** The DNS-SD type browsed; `_autobyteus._tcp` unless a test uses its own. */
     serviceType?: string;
@@ -55,13 +39,9 @@ export class LocalNetworkBrowser {
 
   async found(): Promise<readonly FoundOnLocalNetwork[]> {
     const wait = this.dependencies.wait ?? ((ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms)));
-    if (this.browsing) {
-      this.browsing.browser.update();
-      await wait(this.dependencies.refreshWaitMs ?? LOCAL_BROWSE_REFRESH_WAIT_MS);
-    } else {
-      if (!this.start()) return [];
-      await wait(this.dependencies.firstWaitMs ?? LOCAL_BROWSE_FIRST_WAIT_MS);
-    }
+    if (this.browsing) this.browsing.browser.update();
+    else if (!this.start()) return [];
+    await wait(LOCAL_BROWSE_WAIT_MS);
     this.keepBrowsing();
     const browsing = this.browsing as { browser: MdnsBrowser } | null;
     if (!browsing) return [];

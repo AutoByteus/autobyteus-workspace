@@ -7,6 +7,14 @@
     :data-presentation="presentation"
     :class="isPanel ? 'space-y-6' : 'space-y-5'"
   >
+    <!-- autobyteus-72: first, and apart from the setup's own loading: what the application needs of the node's extensions. -->
+    <ApplicationRequiredExtensionsNotice
+      :application-id="applicationId"
+      :app-name="applicationName"
+      :node-name="otherNodeName"
+      links-to-settings
+    />
+
     <div v-if="loading" class="flex items-center gap-3 px-1 py-6 text-sm text-slate-500">
       <span class="h-4 w-4 animate-spin rounded-full border-2 border-slate-300 border-t-blue-600" aria-hidden="true"></span>
       {{ $t('applications.components.applications.ApplicationLaunchSetupPanel.loading') }}
@@ -44,6 +52,11 @@
 
         <!-- autobyteus-55: when the application cannot run, one plain account of why and how to fix it, in place of the server's sentences. -->
         <ApplicationLaunchReadinessNotice v-if="notice" :notice="notice" :checking="checking" :check-failed="checkFailed" @check-again="checkAgain" />
+
+        <!-- autobyteus-86, autobyteus-98: always here, once: which conversations saved settings reach. -->
+        <p data-testid="application-new-conversations-note" class="text-sm text-slate-500">
+          {{ $t('applications.components.applications.ApplicationLaunchSetupPanel.newConversationsNote') }}
+        </p>
 
         <article
           v-for="view in configurationViews"
@@ -89,16 +102,15 @@
                 {{ $t('applications.components.applications.ApplicationLaunchSetupPanel.cancelChanges') }}
               </button>
             </template>
-            <!-- Solution Designer review, change 1: while the application runs, Save says when changes take effect. -->
+            <!-- autobyteus-98: what happened to the conversations already there; a failed switch is not a success. -->
             <p
-              v-if="runningNote && (isSlotDirty(view) || isSaving(view.slot.slotKey))"
-              data-testid="application-running-changes-note"
-              class="basis-full text-sm text-slate-500"
+              v-if="saveMessages[view.slot.slotKey]"
+              class="text-sm"
+              :class="saveMessages[view.slot.slotKey]!.failed ? 'text-amber-700' : 'text-emerald-700'"
+              role="status"
+              :data-testid="`application-launch-setup-message-${view.slot.slotKey}`"
             >
-              {{ runningNote }}
-            </p>
-            <p v-if="saveMessages[view.slot.slotKey]" class="text-sm text-emerald-700">
-              {{ saveMessages[view.slot.slotKey] }}
+              {{ saveMessages[view.slot.slotKey]!.text }}
             </p>
             <p v-else-if="saveErrors[view.slot.slotKey]" class="text-sm text-red-700">
               {{ saveErrors[view.slot.slotKey] }}
@@ -129,9 +141,12 @@ import ApplicationConfigurationSection from '~/components/applications/setup/App
 import ApplicationExecutionResourceSlotEditor from '~/components/applications/setup/ApplicationExecutionResourceSlotEditor.vue'
 import ApplicationLaunchReadinessNotice from '~/components/applications/setup/ApplicationLaunchReadinessNotice.vue'
 import ApplicationLinksSection from '~/components/applications/setup/ApplicationLinksSection.vue'
+import ApplicationRequiredExtensionsNotice from '~/components/applications/setup/ApplicationRequiredExtensionsNotice.vue'
 import { useLocalization } from '~/composables/useLocalization'
 import { useApplicationStore } from '~/stores/applicationStore'
+import { useNodeStore } from '~/stores/nodeStore'
 import { useRunningApplicationsStore } from '~/stores/runningApplicationsStore'
+import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore'
 import { useApplicationLaunchSetup } from '~/composables/useApplicationLaunchSetup'
 import type { ApplicationLaunchSetupGateState } from '~/utils/application/applicationSetupGate'
 
@@ -149,10 +164,17 @@ const { t: $t } = useLocalization()
 const runningApplications = useRunningApplicationsStore()
 const applicationCatalog = useApplicationStore()
 /**
- * Solution Designer review, change 1: an application reads its agent setup and settings each time it starts new work,
- * so changes saved while it runs apply to its new work; agents already working keep theirs. Shown by Save, only then.
+ * Solution Designer review, change 1: an application reads its settings each time it starts new work, so settings saved
+ * while it runs apply to its new work. Shown by the Settings' Save, only then. Agents and teams have their own sentence
+ * above them (autobyteus-86, autobyteus-98): their runtime and model reach conversations that go on too.
  */
 const applicationName = computed(() => applicationCatalog.getCatalogEntryById(props.applicationId)?.name ?? '')
+const nodes = useNodeStore()
+const windowNode = useWindowNodeContextStore()
+/** Another node's window names that node (`null` would mean this computer, so an unknown name is still a name). */
+const otherNodeName = computed(() => (windowNode.isEmbeddedWindow
+  ? null
+  : nodes.getEntryById(windowNode.entryId)?.name ?? $t('applicationsPage.thisNode')))
 const runningNote = computed(() => (
   runningApplications.isRunning(props.applicationId) ? $t('applications.fullMode.changesApplyNote', { name: applicationName.value }) : ''
 ))

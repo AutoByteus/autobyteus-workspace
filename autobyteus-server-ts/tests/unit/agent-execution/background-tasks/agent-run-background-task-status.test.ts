@@ -31,6 +31,7 @@ import type { AgyStreamMessage } from "../../../../src/agent-execution/backends/
 import { RuntimeKind } from "../../../../src/runtime-management/runtime-kind-enum.js";
 import { stubAgyAgentTools, stubAutoByteusRunTools } from "../../../helpers/agent-tool-mcp-run-sessions-stub.js";
 import { stubAgyCapsuleSkills } from "../../../fixtures/run-workspace-skills-fixtures.js";
+import { noAgyReopen } from "../../../helpers/agy-program-opener-stub.js";
 
 const contextOf = (runId: string, runtimeKind: RuntimeKind, runtimeContext: unknown = null) => new AgentRunContext({
   runId, config: new AgentRunConfig({ runtimeKind, agentDefinitionId: "def", llmModelIdentifier: "m", autoExecuteTools: false,
@@ -142,7 +143,7 @@ describe("the example sequence through the scripted Antigravity backend (event-s
     scanAgyTaskExitMessages.mockReturnValue({ settledFiles: [], exits: [], problem: null });
     const context = contextOf("run-agy", RuntimeKind.ANTIGRAVITY_CLI, { conversationId });
     const process = new FakeProcess();
-    const backend = new AgyAgentRunBackend(context as never, process as never, { compactionDetection: false },
+    const backend = new AgyAgentRunBackend(context as never, process as never, noAgyReopen, { compactionDetection: false },
       stubAgyAgentTools("run-agy"), stubAgyCapsuleSkills("run-agy"), { accountId: "default", signInRevision: 0 });
     cleanups.push(() => backend.terminate());
     const { run, shown } = runOver(context, backend);

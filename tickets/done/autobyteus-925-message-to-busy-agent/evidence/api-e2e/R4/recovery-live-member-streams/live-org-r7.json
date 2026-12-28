@@ -1,0 +1,109 @@
+{
+  "case": "LIVE-ORG-R7",
+  "model": "gemini-4-hydrogen-medium",
+  "orgRunId": "agy_recovery_org_60e37e02_92d6_48a8_a715_6bc2e5920cea_08bdf295776d4738a5531e5c27a2b274",
+  "directorRunId": "agy_recovery_director_60e37e02_92d6_48a8_a715_6b_fdff94388d944e168b915d1b3f4e06b4",
+  "workerRunId": "agy_recovery_worker_60e37e02_92d6_48a8_a715_6bc2_471f64cc90dc401fafba31e73c08f427",
+  "directorStop": {
+    "toolStarted": true,
+    "agyBeforeStop": [
+      {
+        "pid": 52326,
+        "command": "agy --new-project --agent autobyteus-b4cf4532cecf6af2 --add-dir /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-recovery-live-U6Hqmm/workspace --model gemini-4-hydrogen-medium --input-format stream-json --output-format stream-json --dangerously-skip-permissions"
+      }
+    ],
+    "stopAck": {
+      "root_subject_kind": "agent_org",
+      "root_run_id": "agy_recovery_org_60e37e02_92d6_48a8_a715_6bc2e5920cea_08bdf295776d4738a5531e5c27a2b274",
+      "command_id": "3f189445-d50d-4c84-9787-6cd2e07de56a",
+      "command_type": "INTERRUPT_GENERATION",
+      "target_agent_run_id": "agy_recovery_director_60e37e02_92d6_48a8_a715_6b_fdff94388d944e168b915d1b3f4e06b4",
+      "state": "accepted",
+      "code": null,
+      "message": null
+    },
+    "turnEnd": "TURN_INTERRUPTED",
+    "agyGone": true
+  },
+  "stateAfterDirectorStop": {
+    "configIsActive": true,
+    "inspectionIsActive": true
+  },
+  "directorRecall": {
+    "ack": {
+      "root_subject_kind": "agent_org",
+      "root_run_id": "agy_recovery_org_60e37e02_92d6_48a8_a715_6bc2e5920cea_08bdf295776d4738a5531e5c27a2b274",
+      "command_id": "c19d34da-aa27-401a-8065-ad7a8e5e57f7",
+      "command_type": "SEND_MESSAGE",
+      "target_agent_run_id": "agy_recovery_director_60e37e02_92d6_48a8_a715_6b_fdff94388d944e168b915d1b3f4e06b4",
+      "state": "accepted",
+      "code": null,
+      "message": null
+    },
+    "turnEnd": "TURN_COMPLETED",
+    "text": "CODE-SD-cc9ec835\n",
+    "start": 53
+  },
+  "workerStop": {
+    "toolStarted": true,
+    "agyBeforeStop": [
+      {
+        "pid": 52387,
+        "command": "agy --new-project --agent autobyteus-1c65735a8f234459 --add-dir /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-recovery-live-U6Hqmm/workspace --model gemini-4-hydrogen-medium --input-format stream-json --output-format stream-json --dangerously-skip-permissions"
+      }
+    ],
+    "stopAck": {
+      "root_subject_kind": "agent_org",
+      "root_run_id": "agy_recovery_org_60e37e02_92d6_48a8_a715_6bc2e5920cea_08bdf295776d4738a5531e5c27a2b274",
+      "command_id": "dd4ce9e8-4351-465a-9302-6113a9d3dd78",
+      "command_type": "INTERRUPT_GENERATION",
+      "target_agent_run_id": "agy_recovery_worker_60e37e02_92d6_48a8_a715_6bc2_471f64cc90dc401fafba31e73c08f427",
+      "state": "accepted",
+      "code": null,
+      "message": null
+    },
+    "turnEnd": "TURN_INTERRUPTED",
+    "agyGone": true
+  },
+  "stateAfterWorkerStop": {
+    "configIsActive": true,
+    "inspectionIsActive": true
+  },
+  "terminate": {
+    "success": true,
+    "message": "Agent organization run terminated successfully."
+  },
+  "stateAfterTerminate": {
+    "configIsActive": false,
+    "inspectionIsActive": false
+  },
+  "secondTerminate": {
+    "success": false,
+    "message": "Agent organization run not found."
+  },
+  "stateAfterSecondTerminate": {
+    "configIsActive": false,
+    "inspectionIsActive": false
+  },
+  "restore": {
+    "success": true,
+    "message": "",
+    "agentOrgRunId": "agy_recovery_org_60e37e02_92d6_48a8_a715_6bc2e5920cea_08bdf295776d4738a5531e5c27a2b274"
+  },
+  "workerRecall": {
+    "ack": {
+      "root_subject_kind": "agent_org",
+      "root_run_id": "agy_recovery_org_60e37e02_92d6_48a8_a715_6bc2e5920cea_08bdf295776d4738a5531e5c27a2b274",
+      "command_id": "edce8cd4-1db3-49c9-b9d7-90e5e989ea41",
+      "command_type": "SEND_MESSAGE",
+      "target_agent_run_id": "agy_recovery_worker_60e37e02_92d6_48a8_a715_6bc2_471f64cc90dc401fafba31e73c08f427",
+      "state": "accepted",
+      "code": null,
+      "message": null
+    },
+    "turnEnd": "TURN_COMPLETED",
+    "text": "CODE-SW-d2c611f5",
+    "start": 4
+  },
+  "result": "Pass"
+}

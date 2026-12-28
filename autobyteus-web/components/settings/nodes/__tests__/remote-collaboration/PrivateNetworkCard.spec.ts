@@ -115,15 +115,18 @@ describe('PrivateNetworkCard', () => {
     expect(offline.find('[data-testid="private-network-request-dave-pc"]').exists()).toBe(true)
   })
 
-  it('autobyteus-661 CR-T6-006: "{account}\'s node" names someone else only; with the owner\'s own account the text without it, never "you\'s"', async () => {
+  it('autobyteus-661 CR-T6-006 / autobyteus-950 REQ-002: a request names the account and says one thing for every node: it never calls one a teammate\'s, nor says "you\'s"', async () => {
     network.pending = [
       { id: 'r1', nodeId: 'srv_carolCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC', name: 'carol-server', address: 'http://100.64.7.7:8000', machine: 'm-carol', account: 'carol@example.com', receivedAt: 'x' },
       { id: 'r3', nodeId: 'srv_mineEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE', name: 'my-box', address: 'http://100.64.8.8:8000', machine: 'm-mine', account: ME, receivedAt: 'x' },
     ]
     const requests = mount(PrivateNetworkCard, { props: { part: 'requests' } })
-    expect(requests.get('[data-testid="private-network-request-carol-server"]').text()).toContain('A node of carol@example.com’s.')
-    expect(requests.get('[data-testid="private-network-request-my-box"]').text()).toContain('Accepting pairs it as a teammate')
-    expect(requests.text()).not.toMatch(/you[’']s/)
+    expect(requests.get('[data-testid="private-network-request-carol-server"]').text()).toContain('carol-server, added by carol@example.com, wants to pair')
+    expect(requests.get('[data-testid="private-network-request-my-box"]').text()).toContain('my-box, added by you, wants to pair')
+    for (const name of ['carol-server', 'my-box']) {
+      expect(requests.get(`[data-testid="private-network-request-${name}"]`).text()).toContain('If you accept, its agents can work with the agents this node shares.')
+    }
+    expect(requests.text()).not.toMatch(/you[’']s|teammate/i)
     // A Found machine shared from the owner's own account (not "mine"): the text without an account.
     network.foundOnPrivate = [{ ...found[0], nodeId: 'srv_sharedSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS', name: 'shared-box', mine: false,
       machine: { id: 'm-s', name: 'shared-box', account: 'bob@example.com', sharedBy: ME } }] as never
@@ -138,9 +141,21 @@ describe('PrivateNetworkCard', () => {
     expect(wrapper.get('[data-testid="private-network-found-bob-box"]').text()).toContain('added by bob@example.com')
     await wrapper.get('[data-testid="private-network-pair-bob-box"]').trigger('click')
     await flushPromises()
-    expect(requestPair).toHaveBeenCalledWith(expect.objectContaining({ key: BOB_NODE, nodeId: BOB_NODE, machine: 'm-bob', name: 'bob-box' }), expect.any(Function))
+    expect(requestPair).toHaveBeenCalledWith(expect.objectContaining({ key: `private:${BOB_NODE}`, nodeId: BOB_NODE, machine: 'm-bob', name: 'bob-box' }), expect.any(Function))
     expect(wrapper.get('[data-testid="private-network-found-bob-box"]').text()).toContain('Waiting for bob@example.com to accept')
     expect(wrapper.find('[data-testid="private-network-cancel-bob-box"]').exists()).toBe(true)
+  })
+
+  it('autobyteus-944 AC-012 a request from the node\'s local row does not show here; Pair waits while that row is asking', async () => {
+    const wrapper = mount(PrivateNetworkCard, { props: { part: 'found' } })
+    const pair = () => wrapper.get('[data-testid="private-network-pair-bob-box"]')
+    network.phases = { [`local:${BOB_NODE}`]: 'waiting' }
+    await flushPromises()
+    expect(wrapper.find('[data-testid="private-network-cancel-bob-box"]').exists()).toBe(false)
+    expect(pair().attributes('disabled')).toBeUndefined()
+    network.phases = { [`local:${BOB_NODE}`]: 'reaching' }
+    await flushPromises()
+    expect(pair().attributes('disabled')).toBeDefined()
   })
 
   it('TR-012 Found, a machine of your account: flagged; Control with its access code for that node', async () => {

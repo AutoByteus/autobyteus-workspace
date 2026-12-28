@@ -32,7 +32,6 @@ import { turnFailedOf } from "../../agent-execution/turn-failures/turn-failure-r
 export class FlatTeamAgentExecutionHandle implements RetainedAgentExecutionControl {
   readonly context: FlatAgentExecutionContext;
   private handle: ConfiguredAgentExecutionHandle | null = null;
-  private construction: Promise<ConfiguredAgentExecutionHandle> | null = null;
   private rootShutdownFenced = false;
   /** The node the next activation uses; it changes only while stopped (a restore refreshes it) and when a switch commits. */
   private config: TeamRunAgentNode;
@@ -86,8 +85,6 @@ export class FlatTeamAgentExecutionHandle implements RetainedAgentExecutionContr
   async interrupt() { return this.handle ? this.handle.interrupt() : { accepted: true as const }; }
   async fenceForRootShutdown(onFenced?: (address: string) => void) {
     this.rootShutdownFenced = true;
-    const construction = this.construction;
-    if (construction) await construction.catch(() => null);
     return this.handle ? this.handle.fenceForRootShutdown(onFenced) : { accepted: true as const };
   }
   cancelActivation(): void {
@@ -96,25 +93,19 @@ export class FlatTeamAgentExecutionHandle implements RetainedAgentExecutionContr
   }
   async releaseRuntime(): Promise<AgentOperationResult> {
     this.cancelActivation();
-    if (this.handle) return this.handle.releaseRuntime();
-    return this.construction
-      ? { accepted: false, code: "RUNTIME_RELEASE_PENDING", message: "Member context construction is pending." }
-      : { accepted: true };
+    return this.handle ? this.handle.releaseRuntime() : { accepted: true };
   }
   async prepareTermination(): Promise<PreparedLocalExecutionTermination> {
-    if (this.construction) await this.construction.catch(() => null);
     return this.handle ? this.handle.prepareTermination() : completedTermination();
   }
   async tryPrepareTerminationIfQuiescent(): Promise<PreparedLocalExecutionTermination | null> {
-    if (this.construction) return null;
     return this.handle ? this.handle.tryPrepareTerminationIfQuiescent() : completedTermination();
   }
   async terminate() { return this.handle ? this.handle.terminate() : { accepted: true as const }; }
   dispose(): void { this.handle?.dispose(); this.handle = null; }
 
-  isStopped(): boolean { return !this.construction && (this.handle?.isStopped() ?? true); }
+  isStopped(): boolean { return this.handle?.isStopped() ?? true; }
   async withActivationFence<T>(operation: () => Promise<T> | T): Promise<T> {
-    if (this.construction) await this.construction.catch(() => null);
     if (this.handle) return this.handle.withActivationFence(operation);
     while (this.activationFence) await this.activationFence;
     let release!: () => void;
@@ -123,11 +114,9 @@ export class FlatTeamAgentExecutionHandle implements RetainedAgentExecutionContr
     finally { this.activationFence = null; release(); }
   }
   async releaseRuntimeForUserStop(): Promise<AgentOperationResult> {
-    if (this.construction) await this.construction.catch(() => null);
     return this.handle ? this.handle.releaseRuntimeForUserStop() : { accepted: true };
   }
   async stopForAccountChange(): Promise<AgentOperationResult> {
-    if (this.construction) await this.construction.catch(() => null);
     return this.handle ? this.handle.stopForAccountChange() : { accepted: true };
   }
   replaceSelection(selection: ConfiguredAgentSelection): void {
@@ -145,41 +134,33 @@ export class FlatTeamAgentExecutionHandle implements RetainedAgentExecutionContr
     this.context.refreshSelection({ runtimeKind: selection.runtimeKind, platformAgentRunId: selection.platformAgentRunId });
   }
 
-  private getHandle(): Promise<ConfiguredAgentExecutionHandle> {
-    if (this.rootShutdownFenced) {
-      return Promise.reject(new Error(`AgentRun '${this.context.agentRunId}' is fenced for root shutdown.`));
-    }
-    if (this.handle) return Promise.resolve(this.handle);
-    if (this.construction) return this.construction;
+  private async getHandle(): Promise<ConfiguredAgentExecutionHandle> {
+    if (this.rootShutdownFenced) throw new Error(`AgentRun '${this.context.agentRunId}' is fenced for root shutdown.`);
+    if (this.handle) return this.handle;
     if (this.activationFence) return this.activationFence.then(() => this.getHandle());
-    const attempt = this.createHandle();
-    this.construction = attempt;
-    void attempt.finally(() => { if (this.construction === attempt) this.construction = null; }).catch(() => undefined);
-    return attempt;
+    return (this.handle = this.createHandle());
   }
 
-  private async createHandle(): Promise<ConfiguredAgentExecutionHandle> {
+  private createHandle(): ConfiguredAgentExecutionHandle {
     const identity = this.identity();
-    const execution = this.executionSpec();
-    const memberExecutionContext = await this.options.callbacks.buildMemberExecutionContext({
-      identity,
-      physicalScope: this.options.teamContext.physicalScope,
-      execution,
-      sourceNode: this.config,
-      hostTeam: Object.freeze({
-        address: this.options.teamContext.teamNode.address,
-        teamDefinitionId: this.options.teamContext.teamNode.teamDefinitionId,
-        handoffs: this.options.teamContext.handoffs,
-      }),
-    });
-    if (this.rootShutdownFenced) throw new Error(`AgentRun '${this.context.agentRunId}' construction cancelled.`);
-    const handle = this.options.executionFactory.create({
+    return this.options.executionFactory.create({
       identity,
       physicalScope: this.options.teamContext.physicalScope,
       memoryPlacement: this.options.memoryPlacement,
-      execution,
+      execution: this.executionSpec(),
       activationMode: this.options.activationMode,
-      memberExecutionContext,
+      // Asked at each start: the member gets the team's text, members and rules of that moment.
+      buildMemberExecutionContext: () => this.options.callbacks.buildMemberExecutionContext({
+        identity,
+        physicalScope: this.options.teamContext.physicalScope,
+        execution: this.executionSpec(),
+        sourceNode: this.config,
+        hostTeam: Object.freeze({
+          address: this.options.teamContext.teamNode.address,
+          teamDefinitionId: this.options.teamContext.teamNode.teamDefinitionId,
+          handoffs: this.options.teamContext.handoffs,
+        }),
+      }),
       assertInputAllowed: () => this.options.callbacks.assertExecutionInputAllowed(identity),
       applicationExecutionContext: this.options.callbacks.applicationExecutionContext?.(identity) ?? null,
       projectRunRoot: this.options.callbacks.projectRunRoot?.() ?? null,
@@ -226,8 +207,6 @@ export class FlatTeamAgentExecutionHandle implements RetainedAgentExecutionContr
       activityInspector: this.options.activityInspector,
       workspaceManager: this.options.workspaceManager,
     });
-    this.handle = handle;
-    return handle;
   }
 
   /** This member's memory directory: where its traces and its failed turns are kept. */

@@ -1,0 +1,32 @@
+  4946 queue/changed {"entries":[],"runningPromptId":"U1","runningKind":"prompt"}
+  5059    MODEL asked, answers sleep 3; echo job
+  5083 tool_call run_terminal_command | _meta.promptId U1
+  5083 tool_call_update Execute `sleep 3; echo job` | _meta.promptId U1
+  5127    MODEL asked, answers sleep 30
+  5129 tool_call_update [bg] sleep 3; echo job (88374) | _meta.promptId U1
+  5142 tool_call run_terminal_command | _meta.promptId U1
+  5142 tool_call_update Execute `sleep 30` | _meta.promptId U1
+  5148 tool_call_update in_progress | _meta.promptId U1
+  6901 >> interject Message before Stop
+  6907 interject answer {"result":{"status":"queued"}}
+  7502 >> session/cancel
+  7513 steer_settled {"interjectionId":"U2","state":"queued_for_next_turn","resentText":"Message before Stop"}
+  7555 turn_completed {"prompt_id":"U1","stop_reason":"cancelled","usage":true}
+  7555 queue/changed {"entries":[]}
+  7555 queue/changed {"entries":[],"runningPromptId":"remote-turn-U3","runningKind":"prompt"}
+  7564 prompt response cancelled
+  7610    MODEL asked, answers A
+  8120 agent_message_chunk A | _meta.promptId remote-turn-U3
+  8136 queue/changed {"entries":[]}
+  8136 turn_completed {"prompt_id":"remote-turn-U3","stop_reason":"end_turn","usage":false}
+  8151 tool_call_update  | _meta.promptId none
+  8174 queue/changed {"entries":[],"runningPromptId":"remote-turn-U4","runningKind":"prompt"}
+  8190 user_message_chunk <system-reminder>
+Background task "88374" completed (exit code: 0).
+Description: sleep 3; echo job | Duration: 3.0s
+Use Await("88374") to see the full output.
+</system-reminder> | _meta.promptId task-completed-call_t605o0#U4
+  8198    MODEL asked, answers B
+  8712 agent_message_chunk B | _meta.promptId task-completed-call_t605o0#U4
+  8738 turn_completed {"prompt_id":"task-completed-call_t605o0#U4","stop_reason":"end_turn","usage":true}
+  8738 queue/changed {"entries":[]}

@@ -1,5 +1,5 @@
 import { applicationFailureText } from "./application-run-errors.js";
-import type { ApplicationAgentBindingRecord } from "../domain/models.js";
+import { bindingRunIds, type ApplicationAgentBindingRecord } from "../domain/models.js";
 import type { ApplicationCatalogSnapshot } from "../../application-bundles/domain/application-catalog-snapshot.js";
 import type { ApplicationBundleService } from "../../application-bundles/services/application-bundle-service.js";
 import type { ApplicationPlatformStateStore } from "../../application-storage/stores/application-platform-state-store.js";
@@ -18,14 +18,6 @@ export type ApplicationRecoveryOutcome = {
 };
 
 const OPEN_BINDING_STATUSES: ReadonlySet<ApplicationAgentBindingRecord["status"]> = new Set(["ATTACHED", "TERMINATING", "FAILED"]);
-
-const collectBindingRunIds = (binding: ApplicationAgentBindingRecord): string[] =>
-  Array.from(
-    new Set([
-      binding.runtime.subject === "AGENT_RUN" ? binding.runtime.agentRunId : binding.runtime.teamRunId,
-      ...binding.runtime.members.map((member) => member.agentRunId),
-    ]),
-  );
 
 export class ApplicationOrchestrationRecoveryService {
   constructor(
@@ -95,7 +87,7 @@ export class ApplicationOrchestrationRecoveryService {
     const bindings = await this.bindingStore.listBindings(applicationId);
     this.lookupStore.rebuildApplication(applicationId, bindings.map((binding) => ({
       bindingId: binding.bindingId,
-      runIds: collectBindingRunIds(binding),
+      runIds: bindingRunIds(binding),
     })));
 
     for (const binding of bindings.filter((candidate) => OPEN_BINDING_STATUSES.has(candidate.status))) {

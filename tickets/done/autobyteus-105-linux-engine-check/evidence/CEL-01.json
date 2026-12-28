@@ -1,0 +1,54 @@
+{
+  "platform": "linux-x64",
+  "steps": [
+    {
+      "step": "the list cannot be read",
+      "status": 409,
+      "code": "COMPUTER_ENGINE_UNAVAILABLE",
+      "message": "Computers need the Computer Engine, and the list of extensions cannot be read now: try again when this computer is online."
+    },
+    {
+      "step": "the verified list does not offer the engine",
+      "status": 409,
+      "code": "COMPUTER_PLATFORM_NOT_SUPPORTED",
+      "message": "Computers are not available on this node: the list of extensions does not offer the Computer Engine."
+    },
+    {
+      "step": "offered for win32-x64 only",
+      "status": 409,
+      "code": "COMPUTER_PLATFORM_NOT_SUPPORTED",
+      "message": "Computers are not available on this computer: the Computer Engine has no build for linux-x64."
+    },
+    {
+      "step": "it needs a newer AutoByteus",
+      "status": 409,
+      "code": "COMPUTER_PLATFORM_NOT_SUPPORTED",
+      "message": "Computers need a newer AutoByteus: this Computer Engine needs it."
+    },
+    {
+      "step": "offered, not installed",
+      "status": 409,
+      "code": "COMPUTER_ENGINE_UNAVAILABLE",
+      "message": "Computers need the Computer Engine: install it in Settings → Extensions."
+    },
+    {
+      "step": "its install failed",
+      "status": 409,
+      "code": "COMPUTER_ENGINE_UNAVAILABLE",
+      "message": "The Computer Engine failed: the test's install fails on purpose. Install it again in Settings → Extensions."
+    },
+    {
+      "step": "installed and turned off",
+      "status": 409,
+      "code": "COMPUTER_ENGINE_UNAVAILABLE",
+      "message": "The Computer Engine is turned off: turn it on in Settings → Extensions."
+    }
+  ],
+  "agent": {
+    "ok": false,
+    "code": "MCP_CALL_ERROR",
+    "message": "Unknown MCP tool"
+  },
+  "hostDockerCalls": [],
+  "records": 0
+}

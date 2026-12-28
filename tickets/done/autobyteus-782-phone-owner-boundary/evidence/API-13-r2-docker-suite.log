@@ -1,0 +1,15 @@
+Cases: API-13 (round 2, QR-001 of SR-006), with API-03 and API-04 run again in the same suite
+Code: server package built from c59f07026c (source = 4c7de0e943), linux/arm64, builder desktop-linux; mounted read-only into two test-owned containers of autobyteus/autobyteus-server:beta, bound to 127.0.0.1. Test file as in this commit.
+Date: 2026-12-23. Command: env -i ... RUN_PHONE_SYSTEM_FILES_DOCKER_E2E=1 PHONE_SYSTEM_FILES_DOCKER_SERVER_PACKAGE=<package> pnpm exec vitest run tests/e2e/node-access/phone-closed-system-files-docker.e2e.test.ts --no-watch --reporter=verbose
+
+ ✓ tests/e2e/node-access/phone-closed-system-files-docker.e2e.test.ts > A paired phone on a Linux node reads none of AutoByteus's own files (autobyteus-782) > a node started as the desktop app starts it, with a launch credential in its environment > NAS-98 the process information is closed by its own path, a process ID and a link; an ordinary file still opens 240ms
+ ✓ tests/e2e/node-access/phone-closed-system-files-docker.e2e.test.ts > A paired phone on a Linux node reads none of AutoByteus's own files (autobyteus-782) > a node started as the desktop app starts it, with a launch credential in its environment > NAS-98 the process information is closed through a workspace on it: content, static, fileContent, listing, search, live view 66ms
+ ✓ tests/e2e/node-access/phone-closed-system-files-docker.e2e.test.ts > A paired phone on a Linux node reads none of AutoByteus's own files (autobyteus-782) > a node started as the desktop app starts it, with a launch credential in its environment > NAS-98 a deleted file that a program still holds open is closed through the process information 278ms
+ ✓ tests/e2e/node-access/phone-closed-system-files-docker.e2e.test.ts > A paired phone on a Linux node reads none of AutoByteus's own files (autobyteus-782) > an ordinary Docker node > NAS-98 the server packages folder, where an update keeps a copy of the data folder, is closed; an ordinary file still opens 294ms
+NAS-96 the node's own files asked for by a phone: 104
+ ✓ tests/e2e/node-access/phone-closed-system-files-docker.e2e.test.ts > A paired phone on a Linux node reads none of AutoByteus's own files (autobyteus-782) > an ordinary Docker node > NAS-96 the data folder is closed outside its content folders: at, in and above it, by a link, `..` or another name 1635ms
+ ✓ tests/e2e/node-access/phone-closed-system-files-docker.e2e.test.ts > A paired phone on a Linux node reads none of AutoByteus's own files (autobyteus-782) > an ordinary Docker node > QR-001 a closed file's refusal writes no log line of its own: its content is in no line, its path only in the request log's 2151ms
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+   Duration  30.09s (transform 139ms, setup 171ms, import 29ms, tests 29.48s, environment 0ms)
+suite exit=0

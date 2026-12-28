@@ -1,0 +1,32 @@
+# Case: E18
+# Command: node tools/e18a.mjs to e18d.mjs (Headscale 0.29.9 with its own DERP relay)
+# Commits: AutoByteus 7d07dfc871 (product 6f62379da8), extensions 28cffb6, file server d2b23db
+# Environment: VMs: e834-a (office, Ubuntu 24.04, kernel 7.0), e834-b (laptop, 6.8), e834-c (study, 7.0); built server in each, page in headless Chrome
+# Date (UTC): 2026-12-23; times in the lines are UTC
+
+22:45:01 office before: notInstalled
+22:45:07 office after install: {"id":"private-network-tailscale","state":"installed","installedVersion":"1.1.0","enabled":true,"ready":false,"message":"Not on your Tailscale network yet. Sign in with Tailscale below.","failureMessage":null}
+22:45:12 office useAuthKey: 200 joined
+22:45:12 office status: {"state":"joined","machine":{"name":"office","ip":"100.64.0.1","id":"1","account":"e834"},"message":"Connected to your Tailscale network as office."}
+22:45:12 laptop before: notInstalled
+22:45:15 laptop after install: {"id":"private-network-tailscale","state":"installed","installedVersion":"1.1.0","enabled":true,"ready":false,"message":"Not on your Tailscale network yet. Sign in with Tailscale below.","failureMessage":null}
+22:45:20 laptop useAuthKey: 200 joined
+22:45:20 laptop status: {"state":"joined","machine":{"name":"laptop","ip":"100.64.0.2","id":"2","account":"e834"},"message":"Connected to your Tailscale network as laptop."}
+22:45:20 office machines: [{"name":"laptop","ip":"100.64.0.2","id":"2","account":"e834","online":true}] | program: /home/admin/j/data/extensions/private-network-tailscale/data/program/autobyteus-tailscale --state-dir … --hostname office --caller-socket … --listen-port 8000
+22:45:20 laptop machines: [{"name":"office","ip":"100.64.0.1","id":"1","account":"e834","online":true}] | program: /home/admin/j/data/extensions/private-network-tailscale/data/program/autobyteus-tailscale --state-dir … --hostname laptop --caller-socket … --listen-port 8000
+22:45:48 laptop cannot reach office by itself (VMs are isolated): 000 exit 7
+22:45:49 pair over the network: paired
+22:45:49 laptop record of the other: [{"name":"office","address":"http://100.64.0.1:8000","machine":"1","provider":"private-network-tailscale","relation":"own"}]
+22:45:49 office record of the other: [{"name":"laptop","address":"http://100.64.0.2:8000","machine":"2","provider":"private-network-tailscale","relation":"own"}]
+22:45:52 laptop list: ["skillws@here:ok","projects@office:connected","usbwork@study:connected"]
+22:45:52 connect: {}
+22:45:52 connected over the private network; reads: from-office-
+22:46:20 300 MB written in 7.742 s and read back in 7.296 s | sha source 1ce58f84a94bf28a storage disk 1ce58f84a94bf28a read back 1ce58f84a94bf28a
+22:46:20 relay (headscale) traffic, MB: while writing 361 in 357 out | while reading 356 in 353 out
+22:46:21 300 small files: 1.723 s, lines read back 300 | on storage 300
+22:46:24 lock held by laptop refused on office: /tmp/e18-held exit 0
+22:46:40 (the flock line above is not a claim of the ticket: requirements put locks between computers out of scope, lock files in)
+22:46:40 lock file: laptop creates it: made | office, same name, exclusive create: refused | content laptop
+22:47:19 --- the relay is frozen for 30 s: state in the middle unreachable | calls 44, errors 37 (Input/output error) | longest call 11.3 s | first error 11.3 s after | working again 0.1 s after the relay is back
+22:47:49 --- the relay is stopped for 20 s and started again: state in the middle unreachable | calls 30, errors 21 (Input/output error) | longest call 10.8 s | first error 10.9 s after | working again 2.1 s after the relay is back
+22:47:49 files of the earlier cases still there: before.txt claude-a.txt claude-b.txt claude-turn1.txt codex-a.txt codex-b.txt codex-turn1.txt e02-r1 e02-r2 e02-r3 e02-r4 e03-laptop e03-study e05-slow.txt e07-open-study.txt e08 e13 link-out.txt ro ro2

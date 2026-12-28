@@ -6,16 +6,20 @@ import android.content.Context
 import android.content.Intent
 import android.os.Build
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.view.View
 import android.widget.Toast
+import org.autobyteus.mobile.connection.AddedNodeFinder
 import org.autobyteus.mobile.connection.CantReachReason
 import org.autobyteus.mobile.connection.ConnectionDiagnostic
-import org.autobyteus.mobile.connection.ConnectionDiagnosticMapper
 import org.autobyteus.mobile.connection.ConnectionValidator
 import org.autobyteus.mobile.connection.SavedNodeEntry
 import org.autobyteus.mobile.connection.SavedNodeStore
 import org.autobyteus.mobile.datamigrations.SavedNodeEntryKeysMigration
+import org.autobyteus.mobile.shell.AddedNodeOffer
 import org.autobyteus.mobile.shell.AndroidExternalActions
+import org.autobyteus.mobile.shell.AddedNodeState
 import org.autobyteus.mobile.shell.ConnectionInputResolver
 import org.autobyteus.mobile.shell.EntryForm
 import org.autobyteus.mobile.shell.NodeConnectionFlow
@@ -23,12 +27,16 @@ import org.autobyteus.mobile.shell.NodeReachability
 import org.autobyteus.mobile.shell.OpenPageState
 import org.autobyteus.mobile.shell.OpenPageRestore
 import org.autobyteus.mobile.shell.QrScanCoordinator
+import org.autobyteus.mobile.shell.UnansweredAttempt
+import org.autobyteus.mobile.shell.VpnGuide
+import org.autobyteus.mobile.shell.VpnStep
 import org.autobyteus.mobile.ui.DesktopFullScreenController
 import org.autobyteus.mobile.ui.DesktopFullScreenRequest
 import org.autobyteus.mobile.ui.ShellUi
 import org.autobyteus.mobile.ui.WebShellScreen
 import org.autobyteus.mobile.ui.connect.CantReachScreen
 import org.autobyteus.mobile.ui.connect.ConnectingScreen
+import org.autobyteus.mobile.ui.connect.ConnectionAdvice
 import org.autobyteus.mobile.ui.connect.ScanScreen
 import org.autobyteus.mobile.ui.sheets.RemoveNodeSheet
 import org.autobyteus.mobile.ui.sheets.TypeAddressSheet
@@ -48,13 +56,22 @@ import org.autobyteus.mobile.web.WebMediaFullScreen
 import java.util.concurrent.Executor
 import java.util.concurrent.Executors
 
-/** The app's screens: the node list, the scanner, connecting and can't-reach, and the open node's page. */
+/**
+ * The app's screens: the node list, the scanner, connecting and can't-reach, what follows a WireGuard code, and the
+ * open node's page.
+ */
 class MainActivity : Activity(), NodeConnectionFlow.Screens {
-    private enum class Screen { Start, SwitchList, Scan, Connecting, CantReach, Web }
+    /** [WireGuard]: the screen about a WireGuard code; [Asked]: the look for the computer on the VPN, or its offer. */
+    private enum class Screen { Start, SwitchList, Scan, Connecting, CantReach, WireGuard, Asked, Web }
 
     private lateinit var savedNodeStore: SavedNodeStore
     private lateinit var flow: NodeConnectionFlow
     private lateinit var reachability: NodeReachability
+    private lateinit var addedNodes: AddedNodeOffer
+    private lateinit var vpnGuide: VpnGuide
+    private lateinit var advice: ConnectionAdvice
+    /** What a return from another app does on a screen that says why something does not work yet. */
+    private var askAgain: (() -> Unit)? = null
     private lateinit var externalActions: AndroidExternalActions
     private var foreground = false
     private val voice by lazy {
@@ -76,6 +93,8 @@ class MainActivity : Activity(), NodeConnectionFlow.Screens {
     /** An in-page player's full screen (autobyteus-574 D-6), over the same controller. */
     private lateinit var mediaFullScreen: WebMediaFullScreen
     private val checks = Executors.newFixedThreadPool(4)
+    /** Its own threads: a look must not wait behind the saved nodes' checks. */
+    private val lookups = Executors.newCachedThreadPool()
     private val mainThread = Executor { runOnUiThread(it) }
 
     private var screen = Screen.Start
@@ -96,7 +115,11 @@ class MainActivity : Activity(), NodeConnectionFlow.Screens {
         val validator = ConnectionValidator()
         flow = NodeConnectionFlow(savedNodeStore, validator, ConnectionInputResolver(), checks, mainThread, this)
         reachability = NodeReachability(validator, checks, mainThread)
+        val timer = Handler(Looper.getMainLooper())
+        addedNodes = AddedNodeOffer(AddedNodeFinder(), lookups, mainThread) { delay, action -> timer.postDelayed(action, delay) }
         externalActions = AndroidExternalActions(this)
+        vpnGuide = VpnGuide(addedNodes)
+        advice = ConnectionAdvice(externalActions, retry = { flow.retry() }, scan = { qrScanCoordinator.startQrScan() })
         ui = ShellUi(this)
         startScreen = StartScreen(ui)
         scanScreen = ScanScreen(ui)
@@ -145,6 +168,15 @@ class MainActivity : Activity(), NodeConnectionFlow.Screens {
         if (screen == Screen.Scan) scanScreen.resume()
     }
 
+    /** Back from another app, such as WireGuard, where the VPN was just switched on (autobyteus-945). */
+    override fun onRestart() {
+        super.onRestart()
+        when {
+            isListShown() -> lookForAddedNode()
+            screen == Screen.CantReach || screen == Screen.WireGuard || screen == Screen.Asked -> askAgain?.invoke()
+        }
+    }
+
     override fun onStart() {
         super.onStart()
         foreground = true
@@ -182,7 +214,7 @@ class MainActivity : Activity(), NodeConnectionFlow.Screens {
             Screen.SwitchList -> if (startScreen.hasSheet()) startScreen.showSheet(null) else showPage()
             Screen.Scan -> closeScanner()
             Screen.Connecting -> cancelConnecting()
-            Screen.CantReach -> showList()
+            Screen.CantReach, Screen.WireGuard, Screen.Asked -> showList()
             Screen.Web -> {
                 val webHost = currentWebHost
                 when {
@@ -196,10 +228,12 @@ class MainActivity : Activity(), NodeConnectionFlow.Screens {
 
     override fun onDestroy() {
         reachability.cancel()
+        addedNodes.cancel()
         scanScreen.close()
         destroyWebHost()
         downloadsSaver.close()
         checks.shutdownNow()
+        lookups.shutdownNow()
         super.onDestroy()
     }
 
@@ -211,15 +245,19 @@ class MainActivity : Activity(), NodeConnectionFlow.Screens {
     }
 
     override fun showCantReach(nodeName: String, reason: CantReachReason) {
-        leaveCurrentScreen(Screen.CantReach)
-        val content = CantReachScreen.Content(
-            title = if (nodeName.isBlank()) "Can’t connect" else "Can’t reach $nodeName",
-            body = ConnectionDiagnosticMapper.cantReachText(reason, nodeName),
-            link = if (reason.offersTailscale) "Open Tailscale" to { externalActions.openTailscale() } else null,
-            primary = if (reason.canRetry) "Retry" to { flow.retry() } else null,
-            secondary = "Scan again" to { qrScanCoordinator.startQrScan() },
-        )
-        showScreen(CantReachScreen(ui).render(content, ::showList))
+        askAgain = if (reason.canRetry) ({ flow.retry() }) else null
+        showMessage(Screen.CantReach, advice.cantReach(nodeName, reason))
+    }
+
+    override fun showUnanswered(attempt: UnansweredAttempt) {
+        askAgain = { flow.retry() }
+        vpnGuide.cantReach(attempt) { showVpnStep(it, attempt.nodeName) }
+    }
+
+    override fun showWireGuardCode() {
+        val ask = { vpnGuide.afterWireGuardCode { showVpnStep(it, nodeName = "") } }
+        askAgain = ask
+        ask()
     }
 
     override fun showTypeAddress(prefill: String) {
@@ -287,6 +325,32 @@ class MainActivity : Activity(), NodeConnectionFlow.Screens {
         }
     }
 
+    /** [nodeName]: the node that did not answer, for the steps that name it. */
+    private fun showVpnStep(step: VpnStep, nodeName: String) {
+        when (step) {
+            VpnStep.UseWireGuard -> showMessage(Screen.WireGuard, advice.wireGuardCode())
+            VpnStep.OneMoreCode -> showMessage(Screen.WireGuard, advice.oneMoreCode())
+            is VpnStep.CantReach -> showMessage(Screen.CantReach, advice.cantReach(nodeName, step.reason))
+            VpnStep.Looking -> showAsked(AddedNodeState.Looking)
+            is VpnStep.Offer -> showAsked(AddedNodeState.Found(step.name))
+        }
+    }
+
+    private fun showMessage(next: Screen, content: CantReachScreen.Content) {
+        leaveCurrentScreen(next)
+        showScreen(CantReachScreen(ui).render(content, ::showList))
+    }
+
+    private fun showAsked(state: AddedNodeState) {
+        leaveCurrentScreen(Screen.Asked)
+        showScreen(startScreen.renderAsked(
+            state = state,
+            onScan = { qrScanCoordinator.startQrScan() },
+            onConnect = ::connectAddedNode,
+            onYourNodes = if (savedNodeStore.loadEntries().isEmpty()) null else ::showList,
+        ))
+    }
+
     private fun showStart() = renderList(Screen.Start)
 
     private fun showList() = renderList(listScreen)
@@ -319,9 +383,21 @@ class MainActivity : Activity(), NodeConnectionFlow.Screens {
                 onTypeAddress = { openTypeAddressSheet("") },
                 onPasteLink = ::pasteLink,
                 onBack = ::showPage,
+                onConnectAdded = ::connectAddedNode,
             ),
         ))
         reachability.start(entries, startScreen::setReachability)
+        lookForAddedNode()
+    }
+
+    private fun isListShown(): Boolean = screen == Screen.Start || screen == Screen.SwitchList
+
+    private fun lookForAddedNode() = addedNodes.look(startScreen::showAddedNode)
+
+    /** The tap on the computer found on the VPN: its pairing link, then what a scanned code does. */
+    private fun connectAddedNode(name: String) {
+        showConnecting(name)
+        addedNodes.connect { link -> if (link == null) showList() else flow.connect(link, EntryForm.Scan) }
     }
 
     private fun openTypeAddressSheet(prefill: String) {
@@ -352,7 +428,9 @@ class MainActivity : Activity(), NodeConnectionFlow.Screens {
     }
 
     private fun showScanner() {
-        if (screen != Screen.Scan && screen != Screen.CantReach) listScreen = if (screen == Screen.SwitchList) Screen.SwitchList else Screen.Start
+        // From a list the back arrow returns there; from a message about a scanned or tried code, to the list before it.
+        val keepsList = screen == Screen.Scan || screen == Screen.CantReach || screen == Screen.WireGuard || screen == Screen.Asked
+        if (!keepsList) listScreen = if (screen == Screen.SwitchList) Screen.SwitchList else Screen.Start
         leaveCurrentScreen(Screen.Scan)
         showScreen(scanScreen.render(
             onCode = { text ->
@@ -423,11 +501,14 @@ class MainActivity : Activity(), NodeConnectionFlow.Screens {
 
     /** The phone's WebView is too old for the bridge (no WEB_MESSAGE_LISTENER): ask for an update instead of a page. */
     private fun showUpdateWebView() {
+        askAgain = null
         leaveCurrentScreen(Screen.CantReach)
         val content = CantReachScreen.Content(
             title = "Update Android System WebView",
             body = "AutoByteus needs a newer Android System WebView to open your nodes. Update it, then try again.",
-            primary = "Open Google Play" to { externalActions.openExternal("market://details?id=com.google.android.webview") },
+            primary = CantReachScreen.Action("Open Google Play") {
+                externalActions.openExternal("market://details?id=com.google.android.webview")
+            },
         )
         showScreen(CantReachScreen(ui).render(content, ::showStart))
     }
@@ -449,8 +530,10 @@ class MainActivity : Activity(), NodeConnectionFlow.Screens {
         currentWebHost?.destroy()
     }
 
+    /** The one place a screen is left: whatever ran for it ends here (design DS-4, DS-5). */
     private fun leaveCurrentScreen(next: Screen) {
-        if (screen == Screen.Start || screen == Screen.SwitchList) reachability.cancel()
+        if (isListShown()) reachability.cancel()
+        vpnGuide.screenChanged()
         if (screen == Screen.Scan && next != Screen.Scan) scanScreen.close()
         screen = next
     }

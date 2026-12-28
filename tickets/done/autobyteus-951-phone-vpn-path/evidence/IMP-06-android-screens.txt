@@ -1,0 +1,11 @@
+IMP-06  Android: the new can't-reach and WireGuard code screens on an emulator (AC-006, AC-007)
+Commit: the sources of a3178704d1. Date: 2026-12-25. Environment: emulator API 35, started -read-only.
+The debug app was installed; each screen was opened by sharing made-up text to it (a configuration with
+PrivateKey = placeholder-not-a-key, or a pairing link to 100.64.0.9, 10.94.0.1, 192.168.203.9,
+203.0.113.9), and two saved connections of one computer were written into the app's own store.
+
+Pictures: IMP-06-android-screens.png. They match the ui-ux-spec. WireGuard is not installed on this
+emulator, so its button reads "Install WireGuard".
+Observed: the made-up key text appears 0 times in logcat and in the screens' view dumps. Returning to the
+app on a can't-reach screen tries again.
+Not rendered here: looking, offer and "one more code" (they need a computer on the VPN).

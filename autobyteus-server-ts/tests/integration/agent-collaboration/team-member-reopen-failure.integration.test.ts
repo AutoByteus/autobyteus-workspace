@@ -95,6 +95,7 @@ const createMember = (address: string, behavior: Behavior, publishAgentEvent: (.
   const identity = createCollaborationMemberExecutionIdentity({ root, memberAddress: address, agentRunId: `run${address.replace("/", "-")}` });
   const memberExecutionContext = new MemberExecutionContext({
     teamScoped: true, collaborationRole: "team_member", inOrganization: false, identity,
+    teamToolNames: null,
     collaboration: new MemberCollaborationContext({ deliverLogicalMessage: async () => ({ accepted: true }) }),
     tasks: { root, delegationSource: vi.fn(), ownedTaskOf: () => null, submitTaskResult: vi.fn(), reviewTaskResult: vi.fn() } as never,
   });
@@ -112,7 +113,7 @@ const createMember = (address: string, behavior: Behavior, publishAgentEvent: (.
       runtimeKind: RuntimeKind.CODEX_APP_SERVER, workspaceRootPath: null, platformAgentRunId: null,
     },
     activationMode: "fresh",
-    memberExecutionContext,
+    buildMemberExecutionContext: async () => memberExecutionContext,
     callbacks: { publishAgentEvent, commitPlatformBindingChange: vi.fn() },
     agentRunManager: testActivationManager({
       newPreparation: preparation, platformPreparation: preparation, restorePreparation: preparation,

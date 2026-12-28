@@ -1,0 +1,22 @@
+# R5-L5-SIGNOUT: probes/api-signout-probe.e2e.test.ts.txt with a copy of probes/api-signout-agy-wrapper.sh (this run's paths), real agy, commit e6a4fb3c0e
+
+t+4.7 s send "Remember this code for later: KIWI-7314. Reply with only the word OK. Do not use any tool."
+t+6.2 s first reply ["OK"]
+t+6.2 s send "Run the shell command `sleep 60` in the foreground, wait for it to finish, then reply with only DONE."
+t+9.2 s Stop done, idle
+t+9.2 s send "What is 2 + 3? Reply with only the number."
+t+12.5 s signed out: statuses ["idle","initializing","running","idle","initializing","running","idle","initializing","offline"]
+t+12.5 s signed out: error frames [{"code":"RUNTIME_COMMAND_FAILED","message":"Antigravity CLI isn't signed in on the node this agent runs on. Sign in to Antigravity CLI in Settings → Agent Runtimes for that node. (Antigravity CLI said: authentication failed or timed out.)","error_scope":null,"error_effect":null,"turn_id":null,"occurred_at":"2026-12-25T15:09:19.725Z"}]
+t+12.5 s signed out: error statuses []
+t+12.5 s signed out: rows added []
+t+12.5 s send "Which code did I ask you to remember? Reply with only the code. Do not use any tool."
+t+19.7 s signed in again: replies ["OK","KIWI-7314"]
+t+19.9 s terminated
+
+## wrapper
+signed-out start of 6ae0b967-4426-4533-9fd7-7a6f56053589
+
+ ✓ tests/e2e/runtime/antigravity-runtime/zz-r5-signout-probe.e2e.test.ts > R4-E5-SIGNOUT: the sign-in ends after a Stop (real agy) > shows the reason, ends the run, and works again once signed in 19675ms
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Duration  29.55s (transform 7.03s, setup 146ms, import 9.01s, tests 19.97s, environment 0ms)

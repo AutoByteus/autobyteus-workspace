@@ -594,13 +594,4 @@ describe("ProjectService", () => {
     const json = await fs.readFile(harness.layout.projectFile(p.projectId), "utf8");
     expect(json).not.toContain("prototypeField"); expect(json).not.toContain("taskCount");
   });
-
-  it("rejects every Projects operation while the released projects.json awaits migration, without reading it", async () => {
-    await harness.service.createProject({ name: "current" });
-    await harness.writeJson(harness.layout.releasedProjectsFile(), "{ not json");
-    await expectProjectError(harness.service.listProjects(), "PROJECTS_MIGRATION_PENDING");
-    await expectProjectError(harness.service.createProject({ name: "blocked" }), "PROJECTS_MIGRATION_PENDING");
-    await fs.rm(harness.layout.releasedProjectsFile());
-    expect((await harness.service.listProjects()).map(p => p.name)).toEqual(["current"]);
-  });
 });

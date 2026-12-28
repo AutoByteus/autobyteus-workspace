@@ -1,0 +1,39 @@
+Case: API-13 — AC-013: tool description, Memory page text, GLOSSARY, module docs
+Command: sed -n / git diff on the files named below
+Commit: 53f1f35398
+Environment: macOS (Darwin 25.6.0), the ticket worktree
+Date: 2026-12-27
+Case ID: API-13
+
+=== STALE: autobyteus-server-ts/docs/modules/agent_tools.md lines 115-118 (not changed by this ticket)
+Last, for every run with or without a member context, the exposure adds the
+platform-given tools, `PLATFORM_GIVEN_TOOL_NAMES` (today only `search_memory`,
+which searches every agent's semantic memory, the global one and the past
+work of every run; see [Memory Search](./memory_search.md#entry-points)). Every run on every
+
+=== what the product does (API-09): an application's agent searches its application's home only
+[memory home](./agent_memory.md#memory-homes-autobyteus-978) the run's folder is in: an application's agent finds its
+own application's memory, every other agent the node's without the applications'. The scope is part of the query, before
+any candidate limit, so a match is never lost behind another home's: the text query filters on the run key, the meaning
+query filters its candidates before the cut, semantic memory reads only the home's folders, and `wordsNotFound` names
+the words absent from the scope. The tool passes the asking run's folder; without it, or with a folder in no home, the
+tool answers an error and never searches everything. The Memory page searches every home.
+
+=== files of the ticket's diff that carry AC-013 texts (git diff --stat against the merge base with personal)
+ GLOSSARY.md                                        |  62 ++++++----
+ .../docs/modules/agent_episodic_catalog.md         |  23 ++--
+ autobyteus-server-ts/docs/modules/agent_memory.md  | 132 +++++++++++++++------
+ .../docs/modules/application_storage.md            |   4 +
+ autobyteus-server-ts/docs/modules/applications.md  |   2 +-
+ autobyteus-server-ts/docs/modules/memory_search.md |  44 ++++---
+ .../docs/modules/prompt_engineering.md             |  22 +++-
+ .../src/agent-tools/memory/memory-tool-contract.ts |   6 +-
+ autobyteus-web/localization/messages/en/memory.ts  |   2 +-
+ .../localization/messages/zh-CN/memory.ts          |   2 +-
+ 10 files changed, 201 insertions(+), 98 deletions(-)
+
+=== tool description (true: says an application's agent finds its own application's)
+  "Search memory before you start work like something done before (an article, a release, a design, a review), and whenever the user or the task refers to earlier work (\"do you remember\", \"last time\", \"where is the … we set up\"). It searches by words and by meaning, in any language, and answers in two groups: semantic (what was learned) and episodic (what happened). It searches the memory you share: an application's agent finds its own application's, every other agent finds this node's without the applications'.",
+
+=== Memory page, Global tab (true: 'Applications keep their own')
+131:  'memory.global.subtitle': 'Knowledge shared by every agent, agent team and agent org on this node. Every agent reads it and writes to it. Applications keep their own.',

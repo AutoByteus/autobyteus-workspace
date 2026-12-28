@@ -1,0 +1,45 @@
+# Case: R05
+# Command: the failing web test file alone on the merge base 0b243f0d3e
+# Commits: AutoByteus 7d07dfc871 (product 6f62379da8), extensions 28cffb6, file server d2b23db
+# Environment: this Mac, own clone, env -i, scratch HOME, Node 22
+# Date (UTC): 2026-12-24; times in the lines are UTC
+
+The same test file on the merge base 0b243f0d3e (temporary worktree with the clone's node_modules; a test config that allows the links)
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/integration/settings/server-setting-descriptions-catalog.integration.test.ts > server setting descriptions: the server and the web catalogs > the English catalog holds exactly the server's predefined settings, with the server's text
+AssertionError: expected { …(41) } to deeply equal { …(42) }
+
+- Expected
++ Received
+
+@@ -9,11 +9,10 @@
+    "AUTOBYTEUS_MODEL_ROUTER_LLM_CONFIG": "The Model Router agent's model settings (a JSON object, e.g. its thinking level); empty means none. Set on Settings → Model Routing.",
+    "AUTOBYTEUS_MODEL_ROUTER_MODEL": "The Model Router agent's model on its runtime. Set on Settings → Model Routing.",
+    "AUTOBYTEUS_MODEL_ROUTER_RUNTIME": "The Model Router agent's runtime (for example codex_app_server). Set on Settings → Model Routing.",
+    "AUTOBYTEUS_MODEL_ROUTING_AUTO_APPROVE": "Model Routing auto-approve: a run whose runtime reached its usage limit switches to the Model Router's proposal by itself instead of waiting for your tap (true/false; an application's run always waits). Default: off. Set on Settings → Model Routing.",
+    "AUTOBYTEUS_MODEL_ROUTING_ENABLED": "Model Routing: the node's Model Router proposes a runtime, model and settings for delegated agents that have no usable default, and for a run whose runtime reached its usage limit (true/false). Default: off until you turn it on; on where a router model was already chosen. Set on Settings → Model Routing.",
+-   "AUTOBYTEUS_MODEL_ROUTING_TIME_LIMIT_MINUTES": "Time the Model Router may take per request, in whole minutes (1–30). Default: 10. Set on Settings → Model Routing.",
+    "AUTOBYTEUS_PROVIDER_RELAYS": "On a relayed node: the relays the relay node has API keys for (comma-separated: anthropic, openai, xai, deepseek, gemini, kimi, glm, qwen, mistral, minimax). Restart to apply.",
+    "AUTOBYTEUS_PROVIDER_RELAY_LOGIN_TOKENS": "On a relay node: true lets relayed calls use this node's login tokens (Claude, Codex, Grok) instead of API keys. Off by default.",
+    "AUTOBYTEUS_PROVIDER_RELAY_LOGIN_TOKEN_RUNTIMES": "On a relayed node: the runtimes that run on the relay node's login token (claude_agent_sdk, codex_app_server, grok_build). Restart to apply.",
+    "AUTOBYTEUS_PROVIDER_RELAY_PEER": "The node ID of a paired node that relays this node's model calls and attaches the credentials; empty: not relayed. Restart to apply.",
+    "AUTOBYTEUS_RECEIVED_FILE_MAX_MB": "Largest file this node accepts from another node with a message or delegation, in MiB. Applies to the next file. Default: 2048 (2 GiB); allowed range 1 to 4096.",
+
+ ❯ tests/integration/settings/server-setting-descriptions-catalog.integration.test.ts:21:8
+     19|     expect(predefined.length).toBeGreaterThan(30);
+     20|     expect(Object.fromEntries(Object.entries(enMessages).map(([key, te…
+     21|       .toEqual(Object.fromEntries(predefined));
+       |        ^
+     22|   });
+     23| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed (2)
+   Start at  00:47:49
+   Duration  7.44s (transform 4.31s, setup 5.67s, collect 1.29s, tests 7ms, environment 123ms, prepare 109ms)
+

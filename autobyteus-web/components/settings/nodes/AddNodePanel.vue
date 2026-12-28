@@ -48,7 +48,7 @@
           @input="onCode"
         >
         <p v-if="codeError" class="mt-1.5 text-sm text-red-600" role="alert" data-testid="add-node-code-error">{{ codeError }}</p>
-        <p v-else-if="codeRead && !codeStep && !needsJoin" class="mt-1.5 text-xs text-emerald-700" data-testid="add-node-code-read">{{ t('nodes.nodeCode.readOk', { address: codeRead.address }) }}</p>
+        <p v-else-if="usedAddress && !codeStep && !needsJoin" class="mt-1.5 text-xs text-emerald-700" data-testid="add-node-code-read">{{ pairedName ? t('nodes.nodeCode.readPaired', { name: pairedName }) : t('nodes.nodeCode.readOk', { address: usedAddress }) }}</p>
       </div>
       <button
         type="submit"
@@ -63,7 +63,7 @@
     </div>
 
     <!-- private-network-661 (REQ-010): this computer reaches a private address only through its own node's private network -->
-    <NodeJoinFirstNotice v-if="needsJoin && !codeError && codeRead" class="mt-3" :address="codeRead.address" />
+    <NodeJoinFirstNotice v-if="needsJoin && !codeError" class="mt-3" :address="usedAddress" />
     <p v-else-if="codeStep" class="mt-2 flex items-center gap-2 text-sm text-slate-600" role="status" data-testid="add-node-code-step">
       <span class="inline-block h-3.5 w-3.5 animate-spin rounded-full border-2 border-slate-200 border-t-blue-600 motion-reduce:animate-none" aria-hidden="true" />{{ codeStep }}
     </p>
@@ -81,13 +81,14 @@ import { NODES_PAGE_KEY } from '~/utils/nodeConnectionErrorText'
 import NodeJoinFirstNotice from '~/components/settings/nodes/NodeJoinFirstNotice.vue'
 import { useAddWithAccessCode } from '~/composables/useAddWithAccessCode'
 import { usePrivateNetworkNodesStore } from '~/stores/privateNetworkNodesStore'
-import { looksLikeAccessCode, readAccessCode } from '~/utils/accessCode'
+import { accessCodeAddressFor, looksLikeAccessCode, readAccessCode } from '~/utils/accessCode'
 
 /**
  * The always-open add form (UIS-003; extensions-ui-516, founder 2026-11-25): Address, Name, Access code, Add node in one form
  * (no "Pair with it": the row's Pair is the only pairing control, DEC-015). An access code (pairing-contract §6) fills in
- * the address; its setup code is exchanged for this app's owner credential, so the node is added under this AutoByteus's
- * control (`useAddWithAccessCode`). Without a code the node is listed and its row asks for one ("Needs connecting").
+ * its default address into an Address field the owner has not typed in; a typed address is used when the code names it
+ * (autobyteus-944). Its setup code is exchanged for this app's owner credential, so the node is added under this
+ * AutoByteus's control (`useAddWithAccessCode`). Without a code the node is listed and its row asks for one ("Needs connecting").
  */
 const { t } = useLocalization()
 const k = (key: string): string => `${NODES_PAGE_KEY}${key}`
@@ -105,33 +106,43 @@ const codeRead = computed(() => {
   const reading = draft.code.trim() ? readAccessCode(draft.code) : null
   return reading?.ok ? reading.fields : null
 })
-/** The code carries a private-network address, and this computer's node is not on the private network (REQ-010, G1). */
-const needsJoin = computed(() => network.needsJoinFor(codeRead.value?.address))
+/** Where Add would use the code (autobyteus-944): the address in the field, else the code's default one; '' without a
+    code, and for an address the code does not name (Add refuses it, so nothing is promised about it). */
+const usedAddress = computed(() => (codeRead.value ? accessCodeAddressFor(codeRead.value, draft.address) ?? '' : ''))
+/** The code is for a node in Paired nodes (autobyteus-950 B-4): said before Add, as its row will move. */
+const pairedName = computed(() => store.rows.find((row) => row.nodeId === codeRead.value?.nodeId && !row.entryIds.length && row.peer?.paired)?.name ?? '')
+/** That address is on the private network, and this computer's node is not (REQ-010, G1). */
+const needsJoin = computed(() => network.needsJoinFor(usedAddress.value))
 
-/** Pasting a code fills in the address it names; a text that is not a code says so at once. */
+/** What a pasted code last filled into the Address field: a later code replaces that, never what the owner typed. */
+let filledAddress = ''
+/** Pasting a code fills in its default address; a text that is not a code says so at once. */
 const onCode = (): void => {
   codeError.value = ''
   if (!draft.code.trim()) return
   const code = codeRead.value
   if (!code || !looksLikeAccessCode(draft.code)) { codeError.value = t('nodes.nodeCode.errorNotCode'); return }
-  draft.address = code.address
+  if (!draft.address.trim() || draft.address === filledAddress) draft.address = filledAddress = code.address
 }
 
-const reset = (): void => { draft.address = ''; draft.name = ''; draft.code = '' }
+const reset = (): void => { draft.address = ''; draft.name = ''; draft.code = ''; filledAddress = '' }
 
 const adder = useAddWithAccessCode()
 const addWithCode = async (): Promise<void> => {
   busy.value = true
   try {
-    const result = await adder.add(draft.code, { name: draft.name, typedAddress: draft.address, onStep: (step) => { codeStep.value = step } })
+    // Without a typed name, a node that was paired keeps the name its row had.
+    const result = await adder.add(draft.code, { name: draft.name, address: draft.address, expectName: pairedName.value || undefined, onStep: (step) => { codeStep.value = step } })
     if (!result.ok) {
       if (result.field === 'duplicate') duplicate.value = result.existing
       else if (result.field === 'address') errors.address = result.message
       else codeError.value = result.message
       return
     }
-    // The node is listed under control, not paired: its row's Pair is the only pairing control (DEC-015).
+    // The node is listed under control; its row's Pair is the only pairing control (DEC-015). A paired node's row moved
+    // here from Paired nodes, and is brought into view.
     reset()
+    if (result.cameFromPaired) store.showMoved(result.nodeId)
   } catch (cause) {
     codeError.value = cause instanceof Error ? cause.message : String(cause)
   } finally {
@@ -152,7 +163,7 @@ const submit = async (): Promise<void> => {
   }
   busy.value = true
   try {
-    const result = await store.addNode({ address: draft.address, name: draft.name, collaborate: false })
+    const result = await store.addNode({ address: draft.address, name: draft.name })
     if (result.ok) {
       // Success is silent: the row appears and is highlighted; the form is ready for the next node.
       reset()

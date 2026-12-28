@@ -112,6 +112,22 @@ describe('activeContextStore interrupt routing', () => {
     expect(interruptTeam).not.toHaveBeenCalled();
   });
 
+  // autobyteus-925: with a draft the composer's button is Send, but a Stop asked for is still a Stop.
+  it.each([
+    ['typed text', { requirement: 'not sent yet', requestedSkillNames: [] }],
+    ['a skill tag only', { requirement: '', requestedSkillNames: ['writer'] }],
+  ])('stops a working agent whose box holds %s', async (_case, draft) => {
+    const agentContext = createAgentContext('agent-run-1');
+    Object.assign(agentContext, draft);
+    useAgentContextsStore().runs.set('agent-run-1', agentContext);
+    useAgentSelectionStore().selectRun('agent-run-1', 'agent');
+    const interruptAgent = vi.spyOn(useAgentRunStore(), 'interruptGeneration').mockResolvedValue({ kind: 'accepted' });
+
+    await useActiveContextStore().interruptGeneration();
+
+    expect(interruptAgent).toHaveBeenCalledWith('agent-run-1');
+  });
+
   it('routes only the exact focused AgentRun through the team target', async () => {
     const selectionStore = useAgentSelectionStore();
     const teamContextsStore = useAgentTeamContextsStore();

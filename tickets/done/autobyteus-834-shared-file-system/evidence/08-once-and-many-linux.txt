@@ -1,0 +1,30 @@
+== O one administrator step (Linux)
+-rwsr-xr-x 1 root root  51584 Aug 19 16:47 /bin/mount
+-rwsr-xr-x 1 root root 101048 Oct  2  2024 /sbin/mount.nfs
+   round 1, as runner, no sudo: mount rc=0 shares: photos projects  read: hello
+   unmount as the user rc=0 left: ''
+   round 2, as runner, no sudo: mount rc=0 shares: photos projects  read: hello
+   unmount as the user rc=0 left: ''
+   round 3, as runner, no sudo: mount rc=0 shares: photos projects  read: hello
+127.0.0.1:/ on /Volumes/autobyteus-files type nfs (rw,nosuid,nodev,relatime,vers=3,rsize=1048576,wsize=1048576,namlen=255,soft,nolock,fatal_neterrors=none,proto=tcp,port=20491,timeo=10,retrans=2,sec=sys,mountaddr=127.0.0.1,mountvers=3,mountport=20491,mountproto=tcp,local_lock=all,addr=127.0.0.1,user=runner)
+   run a script from it: ran
+umount.nfs: /Volumes/autobyteus-files: device is busy
+   unmount while a file is open rc=16
+umount.nfs: /Volumes/autobyteus-files: device is busy
+   forced, as the user rc=16
+== M three clients at once
+   mounts: 3
+   all three done in 4.2 s
+   agent1 commits=3 dirty=0 fsck=0 2158251421 62914560  | on the storage: files=300 cksum=2158251421 62914560
+   agent2 commits=3 dirty=0 fsck=0 4015318412 62914560  | on the storage: files=300 cksum=4015318412 62914560
+   agent3 commits=3 dirty=0 fsck=0 2303291809 62914560  | on the storage: files=300 cksum=2303291809 62914560
+   wrong contents on the storage: 0
+   a new file of client 1 is seen by client 2 after 0.0 s
+   a change by client 1 is read by client 2 after 0.0 s
+   a change on the storage computer itself is read by client 3 after 0.0 s
+   both write the same file: 'B'
+ln: failed to create hard link '/home/runner/c2/projects/hard' => '/home/runner/c2/projects/existing.txt': Unknown error 524
+   symlink: hello
+== server errors:
+   1965 [ERROR] failing create to indicate lack of support for 'exclusive' mode.
+Post job cleanup.

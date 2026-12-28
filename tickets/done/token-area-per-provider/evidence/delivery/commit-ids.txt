@@ -1,0 +1,82 @@
+# Commit ids before and after the founder's screenshot was taken out of the unpushed history (2026-12-24).
+# The ticket's documents name the ids on the left. Each pair differs only in evidence/founder-1.png; authors, dates and messages are the same.
+e7a4cdbddf 0e491b60aa docs(token-area-per-provider): audit of the token area and mixed-provider reproduction (au
+8aaf612cac 2f9e3c4973 docs(token-area-per-provider): requirements, data contract and its prototype (autobyteus-6
+5de7bb5bc6 e3b905f484 docs(token-area-per-provider): data contract in its own file (autobyteus-687)
+37fcf11f92 f77e95a3e9 docs(token-area-per-provider): note beta.6 release (autobyteus-687)
+984a746a75 fa2c48afd8 docs(token-area-per-provider): note the quiet window (autobyteus-687)
+bcf37e5b94 68c9a23d74 docs(token-area-per-provider): quiet window over (autobyteus-687)
+2af00c7331 d782384a05 docs(token-area-per-provider): note the beta.8 release freeze (autobyteus-687)
+f660b64f04 1cfd7b3cc8 docs(token-area-per-provider): release freeze over (autobyteus-687)
+9ddbb8cdba 932cf3076c docs(token-area-per-provider): contract self-review, rows as the only usage store (SR-003,
+642fba70c2 9e6102d23f docs(token-area-per-provider): record the founder's cost-management input and scope questi
+04230da793 fb9765c6b8 docs(token-area-per-provider): scope change request, budgets into this ticket (autobyteus-
+9878924641 4fc997ef15 docs(token-area-per-provider): budgets in scope by the founder (DEC-009) (autobyteus-687)
+4958737809 858e895b0a docs(token-area-per-provider): budget investigation and founder decisions DEC-010..014 (au
+64178c3d46 0b226ea1db docs(token-area-per-provider): requirements by use case with spend limits, 873 and F-004 (
+9c04018628 bde6a8c51a docs(token-area-per-provider): add dead display-entries function to the cleanup (autobyteu
+2eb7331867 344bf6e57f docs(token-area-per-provider): note the release hold for autobyteus-882 (autobyteus-687)
+d485edb169 4a2dec9618 docs(token-area-per-provider): release hold lifted (autobyteus-687)
+b908c84429 b69af40ab6 docs(token-area-per-provider): complete data contract with keys and spend limits (SR-005, 
+93aeb44f8d eefd3c99e4 docs(token-area-per-provider): product design request for the token area UI (autobyteus-68
+985a937fe8 efb73f55ca docs(token-area-per-provider): record the product design delegation (autobyteus-687)
+07ef4ea69f 22b9dec769 docs(token-area-per-provider): billed per token, languages and limit scope after the desig
+e7876e898b 9e856f2039 docs(token-area-per-provider): contract on today's sign-in rules (SR-006, autobyteus-687)
+ad64072a26 d49a9b890c docs(token-area-per-provider): contract checked on c13b29eb61; reset date read live (autob
+7501a12644 11074ebeb8 docs(token-area-per-provider): whose limit, whose date, which key on a failed turn (SR-007
+a30575c904 3b02a45429 docs(token-area-per-provider): reset date rule covers DeepSeek Harness (autobyteus-687)
+58b88035bf 4ea14e253a docs(token-area-per-provider): total spend and spend per key (SR-008, autobyteus-687)
+51ddc820f2 0188202318 docs(token-area-per-provider): contract gaps found by the UI design (SR-009, autobyteus-68
+b390222618 bdbec64c5c docs(token-area-per-provider): UI design passed, two edge cases added (SR-010, autobyteus-
+404890b5a3 6c4d29916f docs(token-area-per-provider): UI pass withdrawn, revision 3 asked (autobyteus-687)
+2e9aaa516e 78c80510fb docs(tickets): SR-011 - owner's limit answered live, no spend figure before counting start
+23b6363bf1 e8c33da0e0 docs(tickets): spend total equals the period's billed cost; review of design revision 4
+ffc11251fc 49824a497a docs(tickets): UI design revision 5 passed review
+e4f345452d 4354a4c377 docs(tickets): SR-012 - a Spending tab for spend and limits
+46cdb379c2 ac6dde79e9 docs(tickets): SR-013 - requirements and contract follow the simpler design
+890d651db0 0bbdab3816 docs(tickets): UI design revision 6 passed review
+31d72c307e ab5296cd51 docs(tickets): SR-014 - the Spending tab shows only the keys in the vault
+c2ad05dcf5 49c7a75cef docs(tickets): Spending is the last tab of the Key Vault
+a6cc43d7d3 89fa56935d docs(tickets): SR-015 - a spend limit is a total per key, not monthly
+19860310ac be927dbf9e docs(tickets): SR-016 - reset a key's spend after paying in more
+5052dbe09c 57a3789d78 docs(tickets): total limit and reset passed UI review
+1d0ba65ecb da7034c292 docs(tickets): SR-017 - token figures first, spend limits in a second ticket
+19a0184f77 9a71ddf00b docs(tickets): DEC-028 - API cost and API-equivalent cost
+c6ba6f0b13 57d8e50ef0 docs(tickets): totals line without a lead-in
+060a3ef05c 4c03147d5e docs(tickets): SR-018 - name the runtime and model of earlier usage when known
+4b2d95f24a c769ec01a1 docs(tickets): token screens passed review
+ee7134e289 f3c7897664 docs(tickets): cache hit of unsplit earlier usage is unknown
+acc9c00407 7e9d6d3fd6 Merge remote-tracking branch 'origin/personal' into codex/token-area-per-provider
+e5132568c9 a762b998fe docs(token-usage): technical design for usage per runtime and model (autobyteus-687)
+3cc98a570a 6ade992bab docs(token-usage): a member's figures include what it delegated; handoff to review (autoby
+724046fbaa ad831d1350 docs(token-usage): corrections after architecture review round 1 (autobyteus-687)
+f017982dca 3a137c9c09 docs(token-usage): corrections after architecture review round 2 (autobyteus-687)
+7fe7860987 90893ddff8 docs(token-usage): architecture review passed, ARCH-REV-003 on SR-022 (autobyteus-687)
+7de8d23dc6 bd92cf3dfd feat(token-usage): runtime-model identity and stored rows schema (autobyteus-687)
+a70408d7f9 7acdb1930c Merge remote-tracking branch 'origin/personal' into codex/token-area-per-provider
+67e17a38ef 296645711c docs(ticket): autobyteus-687 test impact plan
+6f3064291b da87301cbc feat(token-usage): store a run's usage per runtime model, with who paid (autobyteus-687, s
+46f0de5a71 ffc7a4f262 feat(token-usage): make every token sum on the server, from runtime model rows (autobyteus
+eb2d59fe96 e12a978009 feat(token-usage): show usage per runtime model with who paid, on the node's sums (autobyt
+9a601811f8 09d3422360 feat(token-usage): price the models that only a runtime offers, and Codex cache writes (au
+c48b0a6d57 38ea75e93a refactor(token-usage): remove the dead partial-stream text path and rewrite the token docs
+6881d5f0e1 15993bd741 Merge origin/personal (1.5.21-beta.3, autobyteus-944) into codex/token-area-per-provider
+e61f3bd83e 95ac728704 refactor(token-usage): let the Codex sign-in reader name the account type only (autobyteus
+0cff88fece ccd7af339f refactor(token-usage): keep two owners under the file size limit (autobyteus-687)
+100e4e25d6 b735aeea01 docs(ticket): autobyteus-687 implementation handoff, IR-001
+09c79647dc accb0c8199 docs(ticket): autobyteus-687 FU-005 has its cause, sent on
+bb57201be5 d5fccb3f26 docs(ticket): autobyteus-687 FU-005 is tracked in autobyteus-725
+94cc655350 110dcf7869 docs(ticket): autobyteus-687 source review round 1, CRR-001 (fail)
+5932b76a2f 965542ee12 fix(web): autobyteus-687 sort run details by every kind of cost shown (CR-687-001)
+a4c8242105 596d4613d6 docs(ticket): autobyteus-687 IR-002, both findings of CRR-001 fixed
+cbac7983b4 4802ded1ce docs(ticket): autobyteus-687 source review round 2, CRR-002 (pass)
+d281288fca 83d4bff183 test: autobyteus-687 API/E2E round 1, API-REV-001 (fail: API-F-001, API-F-002)
+5a4b6206fd 7f3ddf21d3 docs(ticket): autobyteus-687 failure-origin review, CRR-003
+a612321ead af6156d36a docs(ticket): autobyteus-687 SR-023, every token without a price is counted (API-F-001, AP
+7b70bd37af 9e01e67199 fix(token-usage): autobyteus-687 count every token without a price (API-F-001, API-F-002)
+200e79806a ec0bc0b6fb test(token-usage): autobyteus-687 the Statistics probe checks the tokens without a price
+b650b3c885 8a47230c40 docs(tickets): IR-003, the count of tokens without a price, with its architecture review (
+5233050c71 7abcf41598 docs(ticket): autobyteus-687 source review round 4, CRR-004 (pass)
+22c9e01f11 e8d88b32a1 docs(ticket): autobyteus-687 API/E2E round 2, API-REV-002 (pass)
+26fecd8ccd e232dcd37d docs(ticket): autobyteus-687 test-code review, CRR-005 (pass)
+40308ace20 de68201ebe Merge origin/personal into token-area-per-provider (autobyteus-687)

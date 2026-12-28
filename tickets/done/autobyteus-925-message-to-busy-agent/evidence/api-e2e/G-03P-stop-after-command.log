@@ -1,0 +1,14 @@
+# command: env -i HOME=<temp> RUN_GROK_VERSIONS_E2E=1 vitest run grok-build-real-versions.e2e.test.ts -t "Grok 2.x.*TEMPDIAG stop-after-command"
+# commit: 3d220edb446b5bde436bf842a33ad10dbfe0cbb0 (product code unchanged; grok-provider-turns.ts temporarily edited for this probe, then restored)
+# env: macOS 25.6.0, node v22.23.1, Grok 2.0.25, local model
+# date: 2026-12-24T13:16:51Z
+# case: G-03P
+# Temporary case: background command (sleep 2), the next answer held, Stop 5 s later, with FOLLOW-1 sent before Stop or with no message; then Later message.
+[22m[39mPT_DIAG settled {"requests":[[1,["Start job"]],[2,["Start job"]]],"turns":[{"users":["Start job"],"text":"","ended":["TURN_INTERRUPTED"],"notes":0}],"errors":0,"failed":0}
+[22m[39mPT_DIAG after-later {"requests":[[1,["Start job"]],[2,["Start job"]],[3,["Start job","Later message"]]],"turns":[{"users":["Start job"],"text":"","ended":["TURN_INTERRUPTED"],"notes":0},{"users":["Later message"],"text":"RESUMED","ended":["TURN_COMPLETED"],"notes":0}],"errors":0,"failed":0}
+[22m[39mPT_DIAG settled {"requests":[[1,["Start job"]],[2,["Start job"]]],"turns":[{"users":["Start job","FOLLOW-1"],"text":"","ended":["TURN_INTERRUPTED"],"notes":0}],"errors":0,"failed":0}
+[22m[39mPT_DIAG after-later {"requests":[[1,["Start job"]],[2,["Start job"]],[3,["Start job","FOLLOW-1","Later message"]]],"turns":[{"users":["Start job","FOLLOW-1"],"text":"","ended":["TURN_INTERRUPTED"],"notes":0},{"users":["Later message"],"text":"RESUMED","ended":["TURN_COMPLETED"],"notes":0}],"errors":0,"failed":0}
+ [32m✓[39m tests/e2e/runtime/grok-runtime/grok-build-real-versions.e2e.test.ts [2m([22m[2m62 tests[22m[2m | [22m[33m60 skipped[39m[2m)[22m[33m 63749[2mms[22m[39m
+     [33m[2m✓[22m[39m TEMPDIAG stop-after-command without a message [33m 19648[2mms[22m[39m
+     [33m[2m✓[22m[39m TEMPDIAG stop-after-command with a message [33m 18666[2mms[22m[39m
+[2m      Tests [22m [1m[32m2 passed[39m[22m[2m | [22m[33m60 skipped[39m[90m (62)[39m

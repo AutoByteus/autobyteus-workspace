@@ -1,0 +1,12 @@
+Machine sleep and wake during the final checks (pmset -g log, 2026-12-24, local time); the machine ran on battery.
+----
+2026-12-24 11:39:24 Sleep               	Entering Sleep state due to 'Idle Sleep':TCPKeepAlive=active Using Ba
+2026-12-24 11:41:05 Wake                	Wake from Deep Idle [CDNVA] : due to smc.sysState.Wake(0x70070000) tr
+2026-12-24 11:50:44 Sleep               	Entering Sleep state due to 'Idle Sleep':TCPKeepAlive=active Using Ba
+2026-12-24 11:59:36 Wake                	Wake from Deep Idle [CDNVA] : due to smc.sysState.Wake(0x70070000) tr
+2026-12-24 12:04:03 Sleep               	Entering Sleep state due to 'Idle Sleep':TCPKeepAlive=active Using Ba
+2026-12-24 12:05:16 Wake                	Wake from Deep Idle [CDNVA] : due to smc.sysState.Wake(0x70070000) tr
+2026-12-24 12:09:37 Sleep               	Entering Sleep state due to 'Idle Sleep':TCPKeepAlive=active Using Ba
+2026-12-24 12:46:12 Wake                	Wake from Deep Idle [CDNVA] : due to smc.sysState.Wake(0x70070000) tr
+----
+Watcher case (IMP-12): 106 s against a 101 s sleep. BGT-06 (IMP-16): 532.6 s against 532 s. BTS-01 (IMP-16): 75 s against 73 s.

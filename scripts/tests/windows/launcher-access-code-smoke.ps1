@@ -10,7 +10,16 @@
 #      of the default state, and its own new nodes and volumes carry its identity; an existing unlabelled node named in a
 #      temporary state's node file keeps its name and volumes on upgrade, gains that state's label and can be destroyed.
 #   6. the old <node>-workspace volume (autobyteus-344 FU-004): a new node gets none, and its storage text does not list
-#      it (step 1); a node that has it keeps the mount and its storage line (step 5d).
+#      it (step 1); a node that has it keeps the mount and its storage line (step 5d);
+#   7. vpn (autobyteus-945): the VPN's UDP port is published, both codes and the port to allow are printed, the port and
+#      address reach the node's client (empty ones included, which Windows PowerShell would otherwise drop), and a taken
+#      port is refused with nothing run;
+#   8. the Tailscale address (autobyteus-953): the fake Tailscale CLI (tailscale.ps1 here) names an address this computer
+#      lacks, as the real one does while Tailscale is off: the node is published on this computer only. An address the
+#      computer has is published too: SMOKE_TAILSCALE_ADDRESS names one (the workflow adds it to the loopback interface);
+#      without it those checks are skipped. A missing address Docker refuses gets one run and an error that names the
+#      cause and the kept volumes; a taken port is retried, then says the same.
+# Every case runs the launcher in pwsh, so none of them speaks for Windows PowerShell 5.1.
 # No real Docker, node or network change: a real docker that ran anyway finds no daemon (DOCKER_HOST an unused pipe, no
 # DOCKER_CONTEXT, DOCKER_CONFIG in the work folder; autobyteus-623 REQ-013). The default state directory (the account's
 # LocalApplicationData) is never used. Exit code 0 when every check passes.
@@ -33,6 +42,9 @@ function Use-FreshState {
   $env:AUTOBYTEUS_DOCKER_PUBLIC_SOURCE_BASE = 'http://127.0.0.1:9/autobyteus-launcher-smoke'
   Remove-Item Env:DOCKER_CONTEXT -ErrorAction SilentlyContinue
   Remove-Item Env:FAKE_ACCESS_CODE_OLDER -ErrorAction SilentlyContinue
+  Remove-Item Env:FAKE_UDP_BUSY -ErrorAction SilentlyContinue
+  Remove-Item Env:FAKE_TAILSCALE_IP -ErrorAction SilentlyContinue
+  Remove-Item Env:FAKE_RUN_REFUSAL -ErrorAction SilentlyContinue
 }
 
 # The node names of the temporary state: autobyteus-server-<identity>-<n>, the identity being `s` and the first 10 hex
@@ -70,8 +82,8 @@ function Check([bool]$Condition, [string]$What, $Result) {
 $env:PATH = "$PSScriptRoot$([IO.Path]::PathSeparator)$env:PATH"
 $resolved = (Get-Command docker).Source
 Check ($resolved -eq (Join-Path $PSScriptRoot 'docker.ps1')) "docker resolves to the fake ($resolved)" ([pscustomobject]@{ Output = '' })
-$tailscale = Get-Command tailscale -ErrorAction SilentlyContinue
-Write-Host "Tailscale CLI on this runner: $(if ($tailscale) { $tailscale.Source } else { 'none' })"
+$resolved = (Get-Command tailscale).Source
+Check ($resolved -eq (Join-Path $PSScriptRoot 'tailscale.ps1')) "tailscale resolves to the fake ($resolved)" ([pscustomobject]@{ Output = '' })
 
 # 1. new-container prints an access code for this computer only.
 Use-FreshState
@@ -79,10 +91,8 @@ $first = Get-TestNodeName 0
 $created = Invoke-Launcher @('new-container', '--image', 'autobyteus/test', '--tag', 'v1')
 Check ($created.Code -eq 0) 'new-container exits 0' $created
 Check ($created.Output -match "Access code for ${first}: abps_fake-$first") 'new-container prints the access code' $created
-if (-not $tailscale) {
-  Check ($created.Output -match 'It connects to 127\.0\.0\.1:\d+\.') 'the code carries 127.0.0.1:<backend port>' $created
-  Check ($created.Output -match 'Only AutoByteus on this computer can use it') 'the "this computer only" note' $created
-}
+Check ($created.Output -match 'It connects to 127\.0\.0\.1:\d+\.') 'the code carries 127.0.0.1:<backend port>' $created
+Check ($created.Output -match 'Only AutoByteus on this computer can use it') 'the "this computer only" note' $created
 $runArgs = Get-Content -Raw (Join-Path $env:FAKE_DOCKER_ROOT 'run-args.txt')
 Check ($runArgs -notmatch '-workspace:/app/autobyteus-server-ts/workspace' -and -not (Test-Path (Join-Path $env:FAKE_DOCKER_ROOT "volumes\$first-workspace"))) 'FU-004: a new node gets no workspace volume' ([pscustomobject]@{ Output = $runArgs })
 $storage = Invoke-Launcher @('storage', '--name', $first)
@@ -123,11 +133,13 @@ if ($env:OS -eq 'Windows_NT') {
   Write-Host "Get-NetIPConfiguration default-route IPv4: $(if ($expectedAddress) { $expectedAddress } else { 'none' })"
   $lan = Invoke-Launcher @('new-container', '--allow-local-network', '--image', 'autobyteus/test', '--tag', 'v1')
   Check ($lan.Code -eq 0) 'new-container --allow-local-network exits 0' $lan
-  if (-not $tailscale) {
-    Check ([bool]$expectedAddress) 'the runner has a default-route IPv4 address' $lan
-    Check ($lan.Output -match "It connects to $([regex]::Escape($expectedAddress)):\d+\.") "the code carries the local-network address $expectedAddress" $lan
-    Check ($lan.Output -notmatch 'Only AutoByteus on this computer') 'no "this computer only" note' $lan
-  }
+  Check ([bool]$expectedAddress) 'the runner has a default-route IPv4 address' $lan
+  Check ($lan.Output -match "It connects to $([regex]::Escape($expectedAddress)):\d+\.") "the code carries the local-network address $expectedAddress" $lan
+  Check ($lan.Output -notmatch 'Only AutoByteus on this computer') 'no "this computer only" note' $lan
+  # autobyteus-953: with Tailscale off the code carried the address this computer lacks.
+  $env:FAKE_TAILSCALE_IP = '100.88.9.9'
+  $lan = Invoke-Launcher @('access-code', '--name', (Get-TestNodeName 0))
+  Check ($lan.Code -eq 0 -and $lan.Output -match "It connects to $([regex]::Escape($expectedAddress)):\d+\.") 'Tailscale off with --allow-local-network: the code carries the local-network address' $lan
 } else {
   Write-Host 'SKIP  step 4 (Get-NetIPConfiguration) runs on Windows only'
 }
@@ -174,6 +186,71 @@ $storage = Invoke-Launcher @('storage', '--name', 'autobyteus-server-0')
 Check ($storage.Output -match "autobyteus-server-0-server-packages -> [^\r\n]+\r?\n  autobyteus-server-0-workspace -> /app/autobyteus-server-ts/workspace \(existing build/runtime workspace volume\)") 'FU-004: and its storage line' $storage
 $destroyed = Invoke-Launcher @('destroy', '--name', 'autobyteus-server-0')
 Check ($destroyed.Code -eq 0 -and -not (Test-Path (Join-Path $env:FAKE_DOCKER_ROOT 'containers\autobyteus-server-0'))) 'destroy removes that node' $destroyed
+
+# 7. vpn: the port published, the two codes and the port to allow; a taken port refused.
+Use-FreshState
+$vpnNode = Get-TestNodeName 0
+$vpn = Invoke-Launcher @('vpn', '--image', 'autobyteus/test', '--tag', 'v1', '--address', 'vpn.example.com')
+Check ($vpn.Code -eq 0 -and $vpn.Output -match "Join code for ${vpnNode}: abvpn_fake-$vpnNode" -and $vpn.Output -match "Access code for ${vpnNode}: abps_fake-$vpnNode" -and $vpn.Output -match "Allow UDP port 51820 in your provider's firewall\.") 'vpn prints the join code, the access code and the port to allow' $vpn
+$runArgs = Get-Content -Raw (Join-Path $env:FAKE_DOCKER_ROOT 'run-args.txt')
+Check ($runArgs -match '-p \| 51820:51820/udp') 'vpn publishes the VPN''s UDP port' ([pscustomobject]@{ Output = $runArgs })
+$requests = Get-Content -Raw (Join-Path $env:FAKE_DOCKER_ROOT 'vpn-requests.txt')
+Check ($requests -match 'port= \| address=vpn\.example\.com') 'the node is asked with the address given and no port' ([pscustomobject]@{ Output = $requests })
+$env:FAKE_UDP_BUSY = '51900'
+$taken = Invoke-Launcher @('vpn', '--port', '51900')
+Remove-Item Env:FAKE_UDP_BUSY
+Check ($taken.Code -ne 0 -and $taken.Output -match 'UDP port 51900 is already used on this computer\.' -and $taken.Output -match 'vpn --port <port>' -and (Get-Content -Raw (Join-Path $env:FAKE_DOCKER_ROOT 'run-args.txt')) -eq $runArgs) 'a taken port is refused and no container is run' $taken
+
+# 8. The Tailscale address counts only while this computer has it (autobyteus-953).
+function Get-RunLines {
+  $path = Join-Path $env:FAKE_DOCKER_ROOT 'run-args.txt'
+  if (Test-Path $path) { @(Get-Content -Path $path) } else { @() }
+}
+$absent = '100.88.9.9'
+$present = $env:SMOKE_TAILSCALE_ADDRESS
+$hint = 'This computer does not have the address the node should be published on, so another port cannot help\.'
+$kept = 'has no container now\. Its named volumes are kept: run the same command again to start it\.'
+$windowsRefusal = 'Ports are not available: exposing port TCP 100.88.1.2:8001 -> 0.0.0.0:0: listen tcp4 100.88.1.2:8001: bind: The requested address is not valid in its context.'
+
+Use-FreshState
+$node = Get-TestNodeName 0
+$env:FAKE_TAILSCALE_IP = $absent
+$off = Invoke-Launcher @('new-container', '--image', 'autobyteus/test', '--tag', 'v1')
+$runs = @(Get-RunLines)
+Check ($off.Code -eq 0 -and $runs.Count -eq 1) 'Tailscale off: new-container runs the node once' $off
+Check ($runs[0] -match '-p \| 127\.0\.0\.1:\d+:8000' -and $runs[0] -notmatch [regex]::Escape($absent)) 'Tailscale off: the node is published on this computer only' ([pscustomobject]@{ Output = $runs -join "`n" })
+Check ($off.Output -match 'It connects to 127\.0\.0\.1:\d+\.' -and $off.Output -match 'Only AutoByteus on this computer can use it') 'Tailscale off: the code connects to 127.0.0.1 and says so' $off
+
+if ($present) {
+  Use-FreshState
+  $env:FAKE_TAILSCALE_IP = $present
+  $on = Invoke-Launcher @('new-container', '--image', 'autobyteus/test', '--tag', 'v1')
+  $runs = @(Get-RunLines)
+  $port = if ($runs.Count -and $runs[0] -match '-p \| 127\.0\.0\.1:(\d+):8000') { $Matches[1] } else { 'none' }
+  Check ($on.Code -eq 0 -and $runs[0] -match "-p \| $([regex]::Escape($present)):${port}:8000") "Tailscale on: the node is published on $present too" ([pscustomobject]@{ Output = "$($on.Output)`n$($runs -join "`n")" })
+  Check ($on.Output -match "It connects to $([regex]::Escape($present)):$port\.") 'Tailscale on: the code carries the Tailscale address' $on
+  $env:FAKE_TAILSCALE_IP = $absent
+  $switched = Invoke-Launcher @('access-code', '--name', $node)
+  $runs = @(Get-RunLines)
+  Check ($switched.Code -eq 0 -and $runs.Count -eq 2 -and $runs[-1] -match "-p \| 127\.0\.0\.1:${port}:8000" -and $runs[-1] -notmatch [regex]::Escape($present)) 'switched off: access-code recreates the node on this computer only, same port' ([pscustomobject]@{ Output = "$($switched.Output)`n$($runs -join "`n")" })
+} else {
+  Write-Host 'SKIP  step 8 "Tailscale on": SMOKE_TAILSCALE_ADDRESS names no address this computer has'
+}
+
+Use-FreshState
+if ($present) { $env:FAKE_TAILSCALE_IP = $present }
+$env:FAKE_RUN_REFUSAL = $windowsRefusal
+$refused = Invoke-Launcher @('new-container', '--image', 'autobyteus/test', '--tag', 'v1')
+Check ($refused.Code -ne 0 -and @(Get-RunLines).Count -eq 1 -and $refused.Output -notmatch 'retrying with fresh ports') 'a missing address Docker refuses gets one run' $refused
+Check ($refused.Output -match 'docker run failed: ' -and $refused.Output -match 'The requested address is not valid in its context' -and $refused.Output -match $hint -and $refused.Output -match "$node $kept") 'its error holds Docker''s text, the cause and the kept volumes' $refused
+Remove-Item Env:FAKE_RUN_REFUSAL
+$after = Invoke-Launcher @('new-container', '--image', 'autobyteus/test', '--tag', 'v1')
+Check ($after.Code -eq 0 -and $after.Output -match "Access code for ${node}: ") 'the same command then starts the node' $after
+
+Use-FreshState
+$env:FAKE_RUN_REFUSAL = 'Bind for 0.0.0.0:8001 failed: port is already allocated'
+$taken = Invoke-Launcher @('new-container', '--image', 'autobyteus/test', '--tag', 'v1')
+Check ($taken.Code -ne 0 -and @(Get-RunLines).Count -eq 5 -and $taken.Output -match $kept -and $taken.Output -notmatch $hint) 'a taken port is retried five times, then the error says the volumes are kept' $taken
 
 Remove-Item -Recurse -Force $work -ErrorAction SilentlyContinue
 if ($failures.Count -gt 0) { Write-Host "`n$($failures.Count) check(s) failed: $($failures -join '; ')"; exit 1 }

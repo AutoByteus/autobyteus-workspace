@@ -1,0 +1,8 @@
+Case: C-09  Command: python3 -m unittest discover -s scripts/tests -p 'test_public_docker_launcher_*.py'
+Commit: 5998a3e0bd (source fb94197a58)  Env: env -i, temporary HOME, host macOS arm64, fake Docker  Date: 2026-12-24
+...........s.........................s.......................s.............
+----------------------------------------------------------------------
+Ran 75 tests in 131.183s
+
+OK (skipped=3)
+exit 0

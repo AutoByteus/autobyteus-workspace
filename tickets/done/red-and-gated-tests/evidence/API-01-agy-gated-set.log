@@ -1,0 +1,148 @@
+# case: API-01
+# command: ./node_modules/.bin/vitest run <the files listed below> --no-watch --maxWorkers=2 ; RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND=<server>/tests/fixtures/agy-failure-cli.mjs RUN_HISTORY_LIST_TIMING=1 RUN_LARGE_RUN_ACTIVATION_TIMING=1 ; two halves, one after the other (cwd autobyteus-server-ts)
+# commit: e5f939be6b (test code as of 0d37f9639f)
+# environment: ENV-1: AutoByteus image host, Linux aarch64, root, Node v22.23.5, pnpm 10.28.2; env -i, scratch HOME, TMPDIR=/tmp (private), no outside network: every request ends at an observer
+# written: 2026-12-23T14:54:07Z
+# full logs (too large to commit): /var/tmp/api153/<part>.log, .json, -observed.jsonl on this machine
+
+== API-01A
+  Test Files  49 passed | 4 skipped (53)
+  Tests  227 passed | 34 skipped (261)
+  Start at  13:04:29
+  Duration  3194.40s (transform 17.92s, setup 3.09s, import 157.61s, tests 3025.32s, environment 3ms)
+  # exit=0 ended 2026-12-23T13:57:45Z
+  guard refusals: 0
+  unhandled errors reported by vitest: 0
+  C14-01 measurement: delegated 72, listed 72
+  passed failed skipped  file
+      10      0       0  tests/e2e/agent-definitions/agent-definitions/agent-semantic-memory.e2e.test.ts
+      10      0       0  tests/e2e/agent-definitions/agent-packages/agent-package-definitions-live-refresh.e2e.test.ts
+      14      0       0  tests/e2e/agent-org-runs/org-container-package.e2e.test.ts
+       2      0       0  tests/e2e/agent-run/stop-nothing-to-stop.e2e.test.ts
+       7      0       1  tests/e2e/agent-team-definitions/registered-package-definition-edit.e2e.test.ts
+       0      0       2  tests/e2e/app-data-migrations/application-short-folders-upgrade.e2e.test.ts
+       3      0       0  tests/e2e/app-data-migrations/delegated-runs-own-runs-startup.e2e.test.ts
+       3      0       0  tests/e2e/app-data-migrations/remove-retired-built-in-agents-startup.e2e.test.ts
+       6      0       0  tests/e2e/applications/app-pages/application-run-control.e2e.test.ts
+       1      0       0  tests/e2e/applications/app-pages/application-run-request.e2e.test.ts
+       0      0      11  tests/e2e/applications/computers/application-computers-live.e2e.test.ts
+       1      0       0  tests/e2e/llm-management/on-demand-stored-models-startup.e2e.test.ts
+      11      0       0  tests/e2e/model-routing/model-routing-delegation.e2e.test.ts
+      10      0       0  tests/e2e/private-network/private-network-two-server.e2e.test.ts
+       3      0       0  tests/e2e/projects/collaboration/collaboration-contract-stories.e2e.test.ts
+      14      0       0  tests/e2e/projects/collaboration/collaboration-prompt-wording.e2e.test.ts
+       0      0       2  tests/e2e/projects/collaboration/delegated-run-outlives-delegator-live.e2e.test.ts
+       3      0       0  tests/e2e/projects/collaboration/delegator-view-follows-child.e2e.test.ts
+       1      0       0  tests/e2e/projects/projects/background-step-stop-own-view.e2e.test.ts
+       3      0       0  tests/e2e/projects/projects/closed-task-input-fence.e2e.test.ts
+      20      0       0  tests/e2e/projects/projects/delegated-copy-model-change.e2e.test.ts
+       0      0       2  tests/e2e/projects/projects/delegated-copy-project-folder-live.e2e.test.ts
+       6      0       0  tests/e2e/projects/projects/get-project-task-worker-scope.e2e.test.ts
+       8      0       0  tests/e2e/projects/projects/project-change-feed.e2e.test.ts
+       4      0       0  tests/e2e/projects/projects/project-task-comments-live.e2e.test.ts
+       3      0       0  tests/e2e/projects/projects/project-task-parts-live.e2e.test.ts
+       3      0       0  tests/e2e/projects/projects/task-closure-root-visibility.e2e.test.ts
+       8      0       2  tests/e2e/projects/projects/task-existing-copy-assignment.e2e.test.ts
+       3      0       0  tests/e2e/projects/projects/teammate-delivery-task-closure-race.e2e.test.ts
+       8      0       0  tests/e2e/projects/restart-resume/unclean-shutdown-delegated-team-restore.e2e.test.ts
+       2      0       1  tests/e2e/projects/teams/delegated-team-lazy-member-activation.e2e.test.ts
+       2      0       0  tests/e2e/projects/user-files/owner-scoped-member-file-changes.e2e.test.ts
+       2      0       0  tests/e2e/remote-collaboration/peer-runtime-switch-two-server.e2e.test.ts
+       5      0       2  tests/e2e/restart-resume/configured-mcp-tools-after-restart.e2e.test.ts
+       1      0       0  tests/e2e/run-history/history-list-read-timing.e2e.test.ts
+       3      0       0  tests/e2e/run-history/open-task-tree-upgrade-startup.e2e.test.ts
+       5      0       0  tests/e2e/runtime/agent-runs/lost-session-renewal-built-server.e2e.test.ts
+       2      0       0  tests/e2e/runtime/antigravity-runtime/agy-background-task-transport.e2e.test.ts
+       1      0       0  tests/e2e/runtime/antigravity-runtime/agy-compaction-gate-off-transport.e2e.test.ts
+       4      0       0  tests/e2e/runtime/antigravity-runtime/agy-context-files-transport.e2e.test.ts
+       3      0       0  tests/e2e/runtime/antigravity-runtime/agy-interrupt-resend-transport.e2e.test.ts
+       1      0       0  tests/e2e/runtime/antigravity-runtime/agy-mcp-tool-call-transport.e2e.test.ts
+       4      0       0  tests/e2e/runtime/antigravity-runtime/agy-native-image-step-output.e2e.test.ts
+       4      0       0  tests/e2e/runtime/antigravity-runtime/agy-native-tool-result-content-scripted-agy.e2e.test.ts
+       3      0       0  tests/e2e/runtime/antigravity-runtime/agy-skill-update-notice-roots.e2e.test.ts
+       1      0       0  tests/e2e/runtime/antigravity-runtime/agy-token-usage-transport.e2e.test.ts
+       2      0       6  tests/e2e/runtime/mcp-and-tool-lists/mcp-http-auth-agent-tool-call.e2e.test.ts
+       1      0       5  tests/e2e/runtime/mcp-and-tool-lists/mcp-runtime-tool-matrix.e2e.test.ts
+       3      0       0  tests/e2e/runtime/memory/search-memory-owners.e2e.test.ts
+       6      0       0  tests/e2e/runtime/runtime-switch/native-model-handover-built-server.e2e.test.ts
+       5      0       0  tests/e2e/runtime/runtime-switch/runtime-switch-members-extended-built-server.e2e.test.ts
+       1      0       0  tests/e2e/runtime/work-journal/work-journal-agy-read-file-spill-scripted-agy.e2e.test.ts
+       1      0       0  tests/e2e/runtime/work-journal/work-journal-neutral-vocabulary-scripted-agy.e2e.test.ts
+  outbound requests seen: 362; for checkpoint.prisma.io: 0
+       96 dns api.anthropic.com                    other: /home/autobyteus/data/agent-runtimes/claude/2.1.355/node_modules/@anthropic-ai/claude-code
+       42 dns api.anthropic.com                    process that had exited
+      204 dns github.com                           built server
+       12 dns github.com                           process that had exited
+        8 dns host.docker.internal                 built server
+
+== API-01B
+  Test Files  52 passed | 1 skipped (53)
+  Tests  277 passed | 25 skipped (302)
+  Start at  13:57:53
+  Duration  2483.68s (transform 17.35s, setup 3.27s, import 167.37s, tests 2304.41s, environment 3ms)
+  # exit=0 ended 2026-12-23T14:39:18Z
+  guard refusals: 0
+  unhandled errors reported by vitest: 0
+  passed failed skipped  file
+       5      0       0  tests/e2e/agent-definitions/agent-definitions/internal-agents.e2e.test.ts
+       1      0       0  tests/e2e/agent-org-runs/controlled-org-publication-http.e2e.test.ts
+       6      0       0  tests/e2e/agent-org-runs/org-follows-definition.e2e.test.ts
+      12      0       0  tests/e2e/agent-team-runs/teams/team-run-follows-definition.e2e.test.ts
+       1      0       0  tests/e2e/agent/run-stream-early-command.e2e.test.ts
+       2      0       0  tests/e2e/app-data-migrations/delegated-run-own-attachment-links-startup.e2e.test.ts
+       1      0       0  tests/e2e/app-data-migrations/late-team-history-index-v2-startup.e2e.test.ts
+      14      0       0  tests/e2e/applications/app-config/application-configuration.e2e.test.ts
+       4      0       0  tests/e2e/applications/app-pages/application-run-deletion.e2e.test.ts
+       4      0       0  tests/e2e/applications/app-pages/application-runs-outside-collaboration.e2e.test.ts
+       0      0      13  tests/e2e/credential-proxy/github-credential-proxy-runtime-shells.e2e.test.ts
+       7      0       0  tests/e2e/memory/memory/episodic-catalog.e2e.test.ts
+       7      0       0  tests/e2e/personal-settings/personal-tools-in-runs.e2e.test.ts
+       1      0       0  tests/e2e/projects/agent-runs/hand-started-run-refusal.e2e.test.ts
+       3      0       0  tests/e2e/projects/collaboration/collaboration-model-contract.e2e.test.ts
+       6      0       0  tests/e2e/projects/collaboration/daily-assistant-collaborator.e2e.test.ts
+       4      0       0  tests/e2e/projects/collaboration/delegation-runtime-choice.e2e.test.ts
+       3      0       0  tests/e2e/projects/projects/ad-hoc-task-delegation.e2e.test.ts
+       1      0       0  tests/e2e/projects/projects/closed-run-attachments.e2e.test.ts
+       1      0       0  tests/e2e/projects/projects/delegated-copy-member-contact-host.e2e.test.ts
+       8      0       0  tests/e2e/projects/projects/delegated-copy-project-folder.e2e.test.ts
+       3      0       0  tests/e2e/projects/projects/delegated-launch-config-defaults.e2e.test.ts
+       1      0       0  tests/e2e/projects/projects/message-references-every-view.e2e.test.ts
+       9      0       0  tests/e2e/projects/projects/project-run-history.e2e.test.ts
+       1      0       0  tests/e2e/projects/projects/project-task-context-files-delegation.e2e.test.ts
+       4      0       0  tests/e2e/projects/projects/task-agent-several-tasks.e2e.test.ts
+       1      0       0  tests/e2e/projects/projects/task-copy-idle-lifetime.e2e.test.ts
+       6      0       1  tests/e2e/projects/projects/task-reactivation-root-visibility.e2e.test.ts
+       3      0       0  tests/e2e/projects/restart-resume/delegation-forest-restore.e2e.test.ts
+       2      0       0  tests/e2e/projects/streaming/own-stream-turns-read-once.e2e.test.ts
+       1      0       0  tests/e2e/projects/teams/team-tab-subtree-messages.e2e.test.ts
+       2      0       0  tests/e2e/remote-collaboration/list-running-agents-native-and-mcp.e2e.test.ts
+      68      0       2  tests/e2e/remote-collaboration/remote-delegation-two-server.e2e.test.ts
+       2      0       6  tests/e2e/restart-resume/running-runs-external-runtimes.e2e.test.ts
+       1      0       0  tests/e2e/run-history/large-run-activation-timing.e2e.test.ts
+       2      0       0  tests/e2e/run-history/standalone-unreadable-tree-containment.e2e.test.ts
+       1      0       0  tests/e2e/runtime/agent-runs/stopped-run-edit-root-built-server.e2e.test.ts
+       3      0       1  tests/e2e/runtime/antigravity-runtime/agy-capsule-tool-registry.e2e.test.ts
+       1      0       0  tests/e2e/runtime/antigravity-runtime/agy-compaction-rotation-transport.e2e.test.ts
+      24      0       1  tests/e2e/runtime/antigravity-runtime/agy-failure-transport.e2e.test.ts
+      10      0       0  tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts
+       2      0       0  tests/e2e/runtime/antigravity-runtime/agy-native-image-multi-artifact-preview.e2e.test.ts
+       4      0       0  tests/e2e/runtime/antigravity-runtime/agy-native-tool-arguments-transport.e2e.test.ts
+       2      0       1  tests/e2e/runtime/antigravity-runtime/agy-skill-definition-changes-transport.e2e.test.ts
+       2      0       0  tests/e2e/runtime/antigravity-runtime/agy-skill-update-notice-transport.e2e.test.ts
+       2      0       0  tests/e2e/runtime/antigravity-runtime/agy-unoffered-model-user-view.e2e.test.ts
+       5      0       0  tests/e2e/runtime/mcp-and-tool-lists/mcp-run-session-cleanup.e2e.test.ts
+       4      0       0  tests/e2e/runtime/memory/search-memory-member-runs.e2e.test.ts
+       3      0       0  tests/e2e/runtime/runtime-switch/agy-switch-back-built-server.e2e.test.ts
+       5      0       0  tests/e2e/runtime/runtime-switch/runtime-switch-members-built-server.e2e.test.ts
+      10      0       0  tests/e2e/runtime/runtime-switch/runtime-switch-native-built-server.e2e.test.ts
+       1      0       0  tests/e2e/runtime/work-journal/work-journal-agy-schema-reads-scripted-agy.e2e.test.ts
+       1      0       0  tests/e2e/runtime/work-journal/work-journal-restore-transport.e2e.test.ts
+  outbound requests seen: 550; for checkpoint.prisma.io: 2
+      103 dns api.anthropic.com                    other: /home/autobyteus/data/agent-runtimes/claude/2.1.355/node_modules/@anthropic-ai/claude-code
+       59 dns api.anthropic.com                    process that had exited
+        2 dns checkpoint.prisma.io                 prisma version-check child
+      338 dns github.com                           built server
+       10 dns github.com                           process that had exited
+       36 dns host.docker.internal                 built server
+        2 dns huggingface.co                       built server
+

@@ -32,6 +32,10 @@ export default defineConfig({
       "./tests/setup/user-install-node.mjs",
       // After the launch credential: the guard passes local requests on to the `fetch` that attaches it.
       "./tests/setup/outside-requests.ts",
+      // What every host gives before it listens: the process's file shares, here without any.
+      "./tests/setup/no-file-shares.ts",
+      // And the memory home rule, here over applications without a folder: every run's home is the platform's.
+      "./tests/setup/platform-memory-homes.ts",
     ],
     globalSetup: "./tests/setup/prisma-global-setup.ts",
   },

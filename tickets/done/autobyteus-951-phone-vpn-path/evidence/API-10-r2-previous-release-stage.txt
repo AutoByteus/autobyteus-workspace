@@ -1,0 +1,23 @@
+API-10 (round 2)  The released state before the update: beta 13 with AutoByteus VPN 1.0.0 and a connected phone
+Date: 2026-12-26 03:57:10. Node: clone of tag v1.5.21-beta.13 (422c4228d3), own data folder, 127.0.0.1:41951, env -i,
+made-up computer name and LAN address. Extension 1.0.0 as released (sha256 f12f56ce4e3d7013, contract 6).
+Program built from vpn-v0.1.0 (316b242). Phone: my own Android 35 emulator, WireGuard 1.0.20260315,
+AutoByteus 1.5.21-beta.13 release APK. VPN: 10.0.2.2, UDP 52995.
+
+Steps: install 1.0.0 -> Start -> address, port -> Add a phone -> Phone Setup: Turn on and show QR code -> WireGuard
+scans it, tunnel on -> page: "The phone is on your VPN. Waiting for AutoByteus" -> "AutoByteus asks for a code?"
+-> app: "Home Mac is on your VPN" -> Connect to Home Mac -> app "Home Mac, Connected" (API-10-r2-app-beta13-connected.png).
+Phone Setup, Connected phones: "sdk_gphone64_arm64 Connects through your VPN, Last seen now".
+
+Then 1.1.0 (contract 9, sha256 535908e6217504b8, as IMP-14 packed it) is published to the catalog:
+card: "AutoByteus VPN 1.0.0 On, 1.1.0 needs a newer AutoByteus"; no Update button (API-10-r2-old-node-needs-newer.png).
+
+GET /rest/private-network/phones on beta 13 (read by the signed-in page):
+{"server":{"name":"Home Mac","here":true,"port":52995},"phones":[{"device":"dev_efb86b23dbe215b0","name":"sdk_gphone64_arm64","onNetwork":true,"paired":true},{"device":"dev_a02748452e4b84e0","name":"Phone","onNetwork":false,"paired":false}]}
+
+The VPN program's devices (no keys):
+   phone sdk_gphone64_arm64 10.94.0.2 used/none seen
+   phone Phone 10.94.0.3 used/none never-seen
+
+Installed program files:
+autobyteus-vpn

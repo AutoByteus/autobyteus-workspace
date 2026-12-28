@@ -8,10 +8,10 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
   executeGraphql,
   removeOwnedTestRuntime,
-  testRuntimeDatabase,
   startBuiltTestServer,
   testRuntimeRoot,
 } from "../../../../../test-support/live-e2e/test-runtime-bootstrap.mjs";
+import { memberStreamPath } from "../../helpers/agent-stream-frames.js";
 import { sendE2eSendMessageCommand } from "../../helpers/websocket-command-helpers.js";
 
 // A lost runtime session on the BUILT server (autobyteus-599, API surface; AC-001, AC-003, AC-005, AC-006, AC-008 for the studio): a standalone run and
@@ -70,7 +70,6 @@ const findDir = (base: string, name: string, depth = 0): string | null => {
 describe.runIf(ENABLED)("a lost runtime session on the built server: standalone run and Team member", () => {
   const suffix = `lost-session-${process.pid}-${Date.now()}`;
   const runtimeRoot = path.join(testRuntimeRoot, suffix);
-  const database = testRuntimeDatabase(runtimeRoot);
   const lostFile = path.join(runtimeRoot, "agy-lost-conversations.txt");
   const argvLog = path.join(runtimeRoot, "agy-argv.jsonl");
   let server: Awaited<ReturnType<typeof startBuiltTestServer>>;
@@ -99,32 +98,40 @@ describe.runIf(ENABLED)("a lost runtime session on the built server: standalone 
   const launchOf = (workspaceRootPath: string) => ({ runtimeKind: AGY, llmModelIdentifier: AGY_MODEL, llmConfig: null, autoExecuteTools: true, workspaceRootPath });
   const treeOf = async (file: string): Promise<Json> => JSON.parse(await fs.readFile(file, "utf8")) as Json;
 
-  type Stream = Readonly<{ path: string; turnEnded(message: Wire, agentRunId: string): boolean }>;
+  /** The stream that takes a message, and for a Team member the member's own stream, which carries its turn. */
+  type Stream = Readonly<{ path: string; memberPath?: (agentRunId: string) => string }>;
+  const turnEnded = (message: Wire) => message.type === "TURN_COMPLETED" || message.type === "TURN_INTERRUPTED";
   const failed = (message: Wire) => message.type === "ERROR" || (message.type === "AGENT_COMMAND_ACK" && message.payload.state !== "accepted");
-  const agentStream = (runId: string): Stream => ({ path: `/ws/agent/${runId}`,
-    turnEnded: (message) => message.type === "TURN_COMPLETED" || message.type === "TURN_INTERRUPTED" });
+  const agentStream = (runId: string): Stream => ({ path: `/ws/agent/${runId}` });
   const teamStream = (teamRunId: string): Stream => ({ path: `/ws/agent-team/${teamRunId}`,
-    turnEnded: (message, agentRunId) => message.payload.agent_run_id === agentRunId && (message.type === "TURN_COMPLETED" || message.type === "TURN_INTERRUPTED") });
+    memberPath: (agentRunId) => memberStreamPath(agentRunId, "agent_team", teamRunId) });
   /** One message; resolves with the wire messages, whether the turn ended, and the failures. */
   const send = async (stream: Stream, agentRunId: string, content: string, label: string) => {
     const messages: Wire[] = [];
     let closed = false;
-    const socket = new WebSocket(`ws://127.0.0.1:${new URL(server.serverUrl).port}${stream.path}`);
-    sockets.push(socket);
-    socket.on("message", (raw: unknown) => {
-      try {
-        const parsed = JSON.parse(String(raw)) as { type?: string; payload?: Json };
-        if (typeof parsed.type === "string") messages.push({ type: parsed.type, payload: parsed.payload && typeof parsed.payload === "object" ? parsed.payload : {} });
-      } catch { /* diagnostic rows only */ }
-    });
-    socket.on("close", () => { closed = true; });
-    await new Promise<void>((resolve, reject) => { socket.once("open", () => resolve()); socket.once("error", reject); });
-    await until(() => messages.some((m) => m.type === "CONNECTED" || m.type === "ERROR") || closed, `${label}: CONNECTED`, 120_000);
+    const open = async (route: string) => {
+      const from = messages.length;
+      const socket = new WebSocket(`ws://127.0.0.1:${new URL(server.serverUrl).port}${route}`);
+      sockets.push(socket);
+      socket.on("message", (raw: unknown) => {
+        try {
+          const parsed = JSON.parse(String(raw)) as { type?: string; payload?: Json };
+          if (typeof parsed.type === "string") messages.push({ type: parsed.type, payload: parsed.payload && typeof parsed.payload === "object" ? parsed.payload : {} });
+        } catch { /* diagnostic rows only */ }
+      });
+      socket.on("close", () => { closed = true; });
+      await new Promise<void>((resolve, reject) => { socket.once("open", () => resolve()); socket.once("error", reject); });
+      await until(() => messages.slice(from).some((m) => m.type === "CONNECTED" || m.type === "ERROR") || closed, `${label}: CONNECTED`, 120_000);
+      return socket;
+    };
+    const member = stream.memberPath ? await open(stream.memberPath(agentRunId)) : null;
+    const socket = await open(stream.path);
     sendE2eSendMessageCommand(socket, { agent_run_id: agentRunId, content });
-    await until(() => messages.some((m) => stream.turnEnded(m, agentRunId) || failed(m)) || closed, `${label}: outcome`, 120_000);
+    await until(() => messages.some((m) => turnEnded(m) || failed(m)) || closed, `${label}: outcome`, 120_000);
     await wait(300);
     socket.close();
-    return { messages, completed: messages.some((m) => stream.turnEnded(m, agentRunId)), failures: messages.filter(failed).map((m) => m.payload) };
+    member?.close();
+    return { messages, completed: messages.some(turnEnded), failures: messages.filter(failed).map((m) => m.payload) };
   };
   const talk = async (stream: Stream, agentRunId: string, content: string, label: string, evidence?: Readonly<{ file: string; agy: string }>) => {
     const outcome = await send(stream, agentRunId, content, label);

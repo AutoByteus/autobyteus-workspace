@@ -1,0 +1,20 @@
+# check: IMP-17, case J-03 (AC-003, AC-010, SR-007): a real model with only the Computer Engine tick
+# what: a built node with the package packed from the extensions branch and the real engine; the turn's tool calls and results
+# commit: server content of d3ad6cc557 (APFS clone), extensions fa44233; temporary case, not committed
+# environment: macOS (Darwin 25.6.0, arm64), Node 22.23.1; native model key from the test vault, Codex on this computer's login
+# date: 2026-12-26T09:21
+
+{
+  "model": "gpt-6.1-terra",
+  "tookMs": 613179,
+  "completed": true,
+  "errors": []
+}
+
+TOOL_EXECUTION_STARTED {"tool_name": "run_bash", "arguments": {"command": "/bin/bash -lc 'cat .codex/skills/autobyteus-computers/SKILL.md'", "cwd": "/private/tmp/ie961/live/tmp/jn-home-CAAAN1/agent-workspace"}}
+TOOL_EXECUTION_SUCCEEDED {"tool_name": "run_bash", "arguments": {"command": "/bin/bash -lc 'cat .codex/skills/autobyteus-computers/SKILL.md'", "cwd": "/private/tmp/ie961/live/tmp/jn-home-CAAAN1/agent-workspace"}, "result": "---\nname: autobyteus-computers\ndescription: Work with computers - Linux desktops with Chromium, each in its own container on this computer, which the user can watch and operate in the Computers 
+TOOL_EXECUTION_STARTED {"tool_name": "run_in_computer", "arguments": {"computerName": "Joined notes", "argv": ["bash", "-lc", "sleep 585 && echo long-done"], "timeoutSeconds": 600}}
+TOOL_EXECUTION_SUCCEEDED {"tool_name": "run_in_computer", "arguments": {"computerName": "Joined notes", "argv": ["bash", "-lc", "sleep 585 && echo long-done"], "timeoutSeconds": 600}, "result": {"exitCode": 0, "timedOut": false, "stdout": "long-done\n", "truncated": false}}
+TOOL_EXECUTION_STARTED {"tool_name": "stop_computer", "arguments": {"computerName": "Joined notes"}}
+TOOL_EXECUTION_SUCCEEDED {"tool_name": "stop_computer", "arguments": {"computerName": "Joined notes"}, "result": {"computerId": "cmp_b328b1a216", "name": "Joined notes", "kind": "plain", "state": "stopped", "temporary": false}}
+--- frame types {'CONNECTED': 1, 'AGENT_STATUS': 4, 'AGENT_STREAM_SNAPSHOT': 1, 'AGENT_INPUT_STATE': 3, 'AGENT_COMMAND_ACK': 1, 'SYSTEM_INSTRUCTIONS_SUPPLIED': 1, 'TURN_STARTED': 1, 'USER_MESSAGE': 1, 'SEGMENT_START': 4, 'TOOL_EXECUTION_STARTED': 3, 'TOOL_EXECUTION_SUCCEEDED': 3, 'SEGMENT_END': 4, 'TOKEN_USAGE_UPDATED': 8, 'SEGMENT_CONTENT_BATCH': 1, 'TURN_COMPLETED': 1}

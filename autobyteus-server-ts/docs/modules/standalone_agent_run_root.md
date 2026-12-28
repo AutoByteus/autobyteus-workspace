@@ -176,15 +176,13 @@ message ID (CM-9); the run's view shows the messages of its own log.
   `collaboratorMentionCandidates(rootSubjectKind: "agent", rootRunId, focusedAgentRunId)` lists
   the `@` options for one focused agent (the run's own agent or a child). `focusedAgentRunId` is required
   for Agent roots.
-  `getStandaloneRunTokenUsageSummary(runId)` rolls the run's token usage up over the runs it
-  delegated to (see [Token Usage](./token_usage.md#standalone-run-roll-up)).
+  `getAgentRunTokenUsageSummary(runId)` rolls the run's token usage up over the runs it
+  delegated to (see [Token Usage](./token_usage.md#which-agents-a-sum-has)).
 - **Context files.** A delegated run's files are its own: an agent run's under `agent_draft` /
   `agent_final` (`/rest/runs/:runId/context-files/:file`), a delegated team's members' under the
   team-member owners (`/rest/team-runs/:teamRunId/agent-runs/:agentRunId/context-files/:file`), never
   through the run that delegated it. The host-scoped owner kind and its
-  `/rest/agent-collaborations/…/context-files/…` routes are gone (autobyteus-500 FU-020); the stored
-  links of that form are converted by `20261119_delegated_run_own_attachment_links` and its follow-up,
-  with a backup of each rewritten trace file.
+  `/rest/agent-collaborations/…/context-files/…` routes are gone (autobyteus-500 FU-020).
 - **Message references.** The one route
   `/rest/collaboration-messages/agent/:runId/messages/:messageId/references/:referenceId/content` (autobyteus-615).
   It reads the run's view (its own log composed with the logs of the runs it delegated to), so a message stored in a

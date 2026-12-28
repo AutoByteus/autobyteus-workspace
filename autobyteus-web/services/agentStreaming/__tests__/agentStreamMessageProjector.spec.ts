@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createPinia, setActivePinia } from 'pinia';
 import { AgentContext } from '~/types/agent/AgentContext';
 import { AgentRunState } from '~/types/agent/AgentRunState';
-import { applyLiveAgentFrame } from '../agentStreamMessageProjector';
+import { applyLiveAgentFrame, foldAgentFrame } from '../agentStreamMessageProjector';
 import { AgentStatus } from '~/types/agent/AgentStatus';
 import { useRunHistoryStore } from '~/stores/runHistoryStore';
 
@@ -115,6 +115,79 @@ describe('agent stream message projector', () => {
       expect(effects.conversationChanged).toBe(true);
       expect(effects.navigation).toEqual({ kind: 'NONE' });
       expect(patch).not.toHaveBeenCalled();
+    });
+  });
+
+  // autobyteus-925 UC-016: a send the node refuses must leave the running turn alone.
+  describe('a send the node refuses', () => {
+    const NODE_TIME = '2026-12-25T10:00:00.000Z';
+    const fold = (context: AgentContext, type: string, payload: object) =>
+      foldAgentFrame({ type, payload: { occurred_at: NODE_TIME, ...payload } } as any, context);
+    const commandRunning = (status: AgentStatus) => {
+      const context = buildContext();
+      context.state.currentStatus = status;
+      fold(context, 'TOOL_EXECUTION_STARTED', {
+        turn_id: 'turn-1', invocation_id: 'call-1', tool_name: 'run_bash', arguments: { command: 'sleep 150' },
+      });
+      return context;
+    };
+    const waiting = (context: AgentContext) => context.state.pendingMessages.push({
+      type: 'user', messageId: 'm-1', dedupeKey: 'd-1', text: 'hi', contextFilePaths: [], timestamp: null,
+    });
+    const refuse = (context: AgentContext, code = 'TASK_AGENT_RESOURCES_UNAVAILABLE') => fold(context, 'AGENT_COMMAND_ACK', {
+      command_type: 'SEND_MESSAGE', run_id: 'member-run-1', message_id: 'm-1', dedupe_key: 'd-1',
+      state: 'rejected', accepted: false, duplicate: false, code, message: 'Input was refused.',
+    });
+    const shown = (context: AgentContext) => context.conversation.messages.flatMap((message: any) => message.type === 'user'
+      ? [`user ${message.text}`]
+      : message.segments.map((segment: any) => segment.type === 'error' ? `error ${segment.message}`
+        : segment.type === 'text' ? `text ${segment.content}` : `command ${segment.status}`));
+
+    it('the running command keeps its card and ends with its success; the message leaves the tray and stands above its error', () => {
+      const context = commandRunning(AgentStatus.Running);
+      waiting(context);
+
+      const effects = refuse(context);
+
+      expect(effects.conversationChanged).toBe(true);
+      expect(context.state.currentStatus).toBe(AgentStatus.Running);
+      expect(context.state.pendingMessages).toEqual([]);
+      expect(shown(context)).toEqual(['command executing', 'user hi', 'error Input was refused.']);
+      expect(context.conversation.messages.at(-1)).toMatchObject({ isComplete: true, timestamp: new Date(NODE_TIME) });
+
+      fold(context, 'TOOL_EXECUTION_SUCCEEDED', { turn_id: 'turn-1', invocation_id: 'call-1', tool_name: 'run_bash', arguments: {}, result: 'ALL DONE' });
+      fold(context, 'SEGMENT_CONTENT', { id: 'segment-2', turn_id: 'turn-1', segment_type: 'text', delta: 'finished' });
+      fold(context, 'TURN_COMPLETED', { turn_id: 'turn-1' });
+      expect(shown(context)).toEqual(['command success', 'user hi', 'error Input was refused.', 'text finished']);
+    });
+
+    it('with no own send in the tray (a held or a peer send) only the error is added', () => {
+      const context = commandRunning(AgentStatus.Running);
+
+      refuse(context);
+
+      expect(shown(context)).toEqual(['command executing', 'error Input was refused.']);
+    });
+
+    it('for an agent that is not working, the message stands above its error too', () => {
+      const context = buildContext();
+      context.state.currentStatus = AgentStatus.Idle;
+      waiting(context);
+      context.submissionPending = true;
+
+      refuse(context, 'ACTIVATION_FAILED');
+
+      expect(context.submissionPending).toBe(false);
+      expect(context.state.pendingMessages).toEqual([]);
+      expect(shown(context)).toEqual(['user hi', 'error Input was refused.']);
+    });
+
+    it('a rejected collaborator add adds nothing: the notice above the box reports it', () => {
+      const context = commandRunning(AgentStatus.Running);
+
+      refuse(context, 'COLLABORATOR_ADD_FAILED');
+
+      expect(shown(context)).toEqual(['command executing']);
     });
   });
 });

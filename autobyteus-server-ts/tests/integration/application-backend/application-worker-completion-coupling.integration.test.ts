@@ -22,10 +22,13 @@ describe("application worker completion coupling", () => {
   it("retains one outer request across one deferred nested host capability and returns its exact result", async () => {
     const stdin = new PassThrough();
     const stdout = new PassThrough();
+    const stderr = new PassThrough();
+    const messages = new PassThrough();
     const process = Object.assign(new EventEmitter(), {
       stdin,
       stdout,
-      stderr: new PassThrough(),
+      stderr,
+      stdio: [stdin, stdout, stderr, messages],
       kill: vi.fn(() => true),
       killed: false,
     }) as unknown as ChildProcessWithoutNullStreams;
@@ -40,7 +43,7 @@ describe("application worker completion coupling", () => {
     });
 
     const bridge = new ApplicationWorkerHostBridgeClient(async (frame) => {
-      stdout.write(`${JSON.stringify(frame)}\n`);
+      messages.write(`${JSON.stringify(frame)}\n`);
     });
     let workerInput = "";
     let outerDispatches = 0;
@@ -62,7 +65,7 @@ describe("application worker completion coupling", () => {
           capability: "sendRunInput",
           input: { bindingId: "binding-1", input: { type: "text", content: "Hint" } },
         } as never).then((result) => {
-          stdout.write(`${JSON.stringify({
+          messages.write(`${JSON.stringify({
             jsonrpc: "2.0",
             id: frame.id,
             result: { data: { requestHint: result } },

@@ -1,0 +1,6 @@
+{"t": 0.08, "status": "start requested", "sent_token": true}
+{"t": 0.11, "status": "started", "waited": 0.03, "devices": 3, "streams": [[51, {"id": "0", "source_type": 1, "position": [0, 0], "size": [1280, 800], "mapping_id": "b2555271-1494-4951-8fcb-cdf45a166321"}]], "clipboard": true, "got_token": true, "token_changed": false}
+{"t": 4.91, "status": "CLOSED by desktop"}
+{"t": 6.15, "done": "sleep", "ms": 6012, "result": null, "closed": true}
+{"t": 6.15, "error": "g-dbus-error-quark: GDBus.Error:org.freedesktop.DBus.Error.AccessDenied: Invalid session (9)", "action": "click", "closed": true}
+{"t": 6.27, "done": "shot", "ms": 116, "result": [1280, 800], "closed": true}

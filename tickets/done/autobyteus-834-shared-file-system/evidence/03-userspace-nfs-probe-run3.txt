@@ -1,0 +1,45 @@
+######## job 151398351848
+== M1 mount_nfs as the ordinary user (no sudo):
+   exit=0
+127.0.0.1:/ on /Users/runner/autobyteus-shared-probe (nfs, nodev, nosuid, mounted by runner)
+== F1 read existing: hello from the storage side
+== F2 write: written-on-client
+== F3 mkdir/rename/delete: moved.txt
+ok
+== F4 git init + commit in the share:
+   9a07aa7 c
+   dirty files: 0
+== F4b O_EXCL lock files (git index.lock style): first ok, second refused (File exists)
+== F4c chmod +x and mtime: -rwxr-xr-x Jan 1 2020
+== F5 1000 small files: real	0m1.561s
+== F6 a 50 MB file: real	0m0.439s size_on_storage=51200KB
+== L1 the server is lost (killed); how long does a read take, and what does it return?
+.github/probe-834/run.sh: line 34:  1934 Terminated: 15          ./usernfs "$SRC" 20490 > "$RUNNER_TEMP/usernfs.log" 2>&1
+   exit=1 after 6 s: cat: /Users/runner/autobyteus-shared-probe/existing.txt: Operation timed out
+== L2 unmount as the ordinary user: 0 mounts left
+== server log:
+######## job 151398351947
+== M1 mount as the ordinary user (no sudo):
+mount: /home/runner/autobyteus-shared-probe: must be superuser to use mount.
+       dmesg(1) may have more information after failed mount system call.
+   exit=32
+== M1b the same mount WITH sudo (a one-time administrator step):
+   exit=0
+127.0.0.1:/ on /home/runner/autobyteus-shared-probe type nfs (rw,relatime,vers=3,rsize=1048576,wsize=1048576,namlen=255,soft,nolock,fatal_neterrors=none,proto=tcp,port=20490,timeo=10,retrans=2,sec=sys,mountaddr=127.0.0.1,mountvers=3,mountport=20490,mountproto=tcp,local_lock=all,addr=127.0.0.1)
+== F1 read existing: hello from the storage side
+== F2 write: written-on-client
+== F3 mkdir/rename/delete: moved.txt
+ok
+== F4 git init + commit in the share:
+   545a015 c
+   dirty files: 0
+== F4b O_EXCL lock files (git index.lock style): first ok, second refused (File exists)
+== F4c chmod +x and mtime: -rwxr-xr-x Jan 1 2020
+== F5 1000 small files: real	0m0.632s
+== F6 a 50 MB file: real	0m0.002s
+real	0m0.157s size_on_storage=51200KB
+== L1 the server is lost (killed); how long does a read take, and what does it return?
+   exit=1 after 3 s: cat: /home/runner/autobyteus-shared-probe/existing.txt: Input/output error
+== L2 unmount as the ordinary user: umount.nfs: failed to prepare umount: Operation not permitted
+
+umount.nfs: failed to prepare umount: Operation not permitted

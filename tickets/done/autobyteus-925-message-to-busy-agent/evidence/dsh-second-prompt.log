@@ -1,0 +1,10 @@
+   1.4 init {"name":"deepseek-harness-acp","version":"0.0.1"}
+   1.6 session ok
+   1.7 MODEL CALL last message: user e.\n\nApproval prompts are enabled in this session: operations that require approval may ask through the configured answerers; without an available answerer, the request fails closed.\n\nYou are the root agent. Your name is \"lead\".\n\nTo message other agents, use send_message({ agent: \"<agent-name>\", message: \"...\" }).\nUse list_agents({}) to find your collaborator agents and their names.\n</system-reminder>"}]
+   1.7 tool_call {"status":"in_progress"}
+   9.6 >>> second session/prompt
+   9.7 PROMPT 2 returned {"ERROR":{"code":-32602,"message":"Invalid params: a prompt is already in flight for this session"}}
+  26.8 tool_call_update {"status":"completed"}
+  26.8 MODEL CALL last message: user [{"type":"tool_result","tool_use_id":"toolu_1","content":[{"type":"text","text":"finished\n"}],"is_error":false}]
+  26.8 agent_message_chunk {"text":"REPLY"}
+  26.8 PROMPT 1 returned {"stopReason":"end_turn"}

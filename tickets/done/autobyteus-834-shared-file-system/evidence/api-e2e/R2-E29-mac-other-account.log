@@ -1,0 +1,10 @@
+# R2 E29: another macOS account and the share; 2026-12-24T14:13:25Z; script tools/e29.py
+uid=502(e834other) gid=20(staff) groups=20(staff),12(everyon
+the other account reads a file anyone may read: control
+{"uid": 502, "list EACCES": 1469, "read EACCES": 1469, "stat EACCES": 1469, "write EACCES": 1469}
+{"uid": 501, "list ok": 1052, "read ok": 1052, "stat ok": 1052, "write ok": 1052}
+
+dr-xr-xr-x   5 admin  staff   160 Dec 24 14:11 /Volumes/auto
+drwx------  22 admin  staff  4096 Dec 24 14:13 /Volumes/auto
+files in the share written by another account, seen on the storage computer:
+/home/admin/j/real-projects/e29-by-501

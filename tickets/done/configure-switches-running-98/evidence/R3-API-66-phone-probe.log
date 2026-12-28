@@ -1,0 +1,26 @@
+Check: API-66: the phone Configure cases of autobyteus-789/86 with the sentence REQ-005 now states
+Command: pnpm -C autobyteus-web test:e2e:mobile-shell --cases=<cases> (probe node start limit 300 s for the run, restored)
+Commit: c2ff0bef5d; "before" is the committed test, "after" the two corrected sentence constants
+
+=== before
+
+> autobyteus@1.5.21-beta.16 test:e2e:mobile-shell ~/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-98-configure-switches-running/autobyteus-web
+> node tests/e2e/phone/mobile-shell-probe.mjs --cases=MSP-86-1 --output-dir=~/hdd_drive/t98r2/out/api66-before-164336 --browser-executable=/usr/bin/google-chrome
+
+[mobile-shell] MSP-86-1 …
+[mobile-shell] MSP-86-1 Fail: AC-004 untouched: the sentence once above the first agent or team, no Save
+mobile-shell probe: Fail
+ ELIFECYCLE  Command failed with exit code 1.
+
+=== after
+
+> autobyteus@1.5.21-beta.16 test:e2e:mobile-shell ~/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-98-configure-switches-running/autobyteus-web
+> node tests/e2e/phone/mobile-shell-probe.mjs --cases=MSP-789-1,MSP-789-2,MSP-86-1 --output-dir=~/hdd_drive/t98r2/out/api66-after-165122 --browser-executable=/usr/bin/google-chrome
+
+[mobile-shell] MSP-789-1 …
+[mobile-shell] MSP-789-1 Pass
+[mobile-shell] MSP-789-2 …
+[mobile-shell] MSP-789-2 Pass
+[mobile-shell] MSP-86-1 …
+[mobile-shell] MSP-86-1 Pass
+mobile-shell probe: Pass

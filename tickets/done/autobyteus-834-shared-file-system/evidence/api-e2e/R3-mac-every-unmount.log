@@ -1,0 +1,64 @@
+# mac-every-unmount (API-REV-003). Extensions b56bb72, file server 3842a84, signed AutoByteus 1.5.21-beta.5, macOS 26.6.2 VM with SIP on, Linux VMs with the released 1.5.21-beta.5 node package. 2026-12-24, VM clock. Steps: api-e2e-execution-coverage-report.md, case row.
+19:53:20. Df diskarbitrationd[118:4610]  created disk, id = ~/projects?owner=501.
+19:53:33. I  kernel (Sandbox) sandboxd rejected approval request from autobyteus-file-server for kTCCServiceSystemPolicyNetworkVolumes (
+19:54:28. A  umount[5051:526f] (libsystem_info.dylib) Retrieve User by ID
+19:54:28. E  kernel  System Policy: umount(5051) deny(1) file-unmount ~/projects
+19:54:28. Df diskarbitrationd[118:4610]    diskutil [5053]:71351 queued solicitation, id = 0000000000000001:0000000000000001, kind = dis
+19:54:28. Df diskarbitrationd[118:4610]  removed disk, id = ~/projects?owner=501.
+19:58:08. Df diskarbitrationd[118:7dcb]  created disk, id = ~/projects?owner=501.
+19:58:08. I  kernel (Sandbox) sandboxd rejected approval request from autobyteus-file-server for kTCCServiceSystemPolicyNetworkVolumes (
+19:58:29. A  umount[10209:824f] (libsystem_info.dylib) Retrieve User by ID
+19:58:29. E  kernel  System Policy: umount(10209) deny(1) file-unmount ~/projects
+19:58:29. Df diskarbitrationd[118:7dcb]    diskutil [10212]:84275 queued solicitation, id = 0000000000000001:0000000000000001, kind = di
+19:58:29. Df diskarbitrationd[118:7dcb]  removed disk, id = ~/projects?owner=501.
+19:59:23. Df diskarbitrationd[118:826d]  created disk, id = ~/projects?owner=501.
+19:59:23. I  kernel (Sandbox) sandboxd rejected approval request from autobyteus-file-server for kTCCServiceSystemPolicyNetworkVolumes (
+19:59:41. A  umount[11942:92d9] (libsystem_info.dylib) Retrieve User by ID
+19:59:41. E  kernel  System Policy: umount(11942) deny(1) file-unmount ~/projects
+19:59:41. Df diskarbitrationd[118:8f42]    diskutil [11944]:53843 queued solicitation, id = 0000000000000001:0000000000000001, kind = di
+19:59:46. Df diskarbitrationd[118:8f42]  removed disk, id = ~/projects?owner=501.
+20:00:25. Df diskarbitrationd[118:93c8]  created disk, id = ~/projects?owner=501.
+20:00:27. I  kernel (Sandbox) sandboxd rejected approval request from studentd for kTCCServiceSystemPolicyAllFiles (/private/var/folders
+20:01:37. A  umount[14355:aba2] (libsystem_info.dylib) Retrieve User by ID
+20:01:37. Df diskarbitrationd[118:9d1e]  removed disk, id = ~/projects?owner=501.
+20:02:11. Df diskarbitrationd[118:aba6]  created disk, id = ~/projects?owner=501.
+20:02:16. I  kernel (Sandbox) sandboxd rejected approval request from autobyteus-file-server for kTCCServiceSystemPolicyNetworkVolumes (
+20:02:21. I  kernel (Sandbox) sandboxd rejected approval request from autobyteus-file-server for kTCCServiceSystemPolicyNetworkVolumes (
+20:02:30. A  umount[15596:b8a6] (libsystem_info.dylib) Retrieve User by ID
+20:02:30. E  kernel  System Policy: umount(15596) deny(1) file-unmount ~/projects
+20:02:30. Df diskarbitrationd[118:b51a]    diskutil [15598]:47019 queued solicitation, id = 0000000000000001:0000000000000001, kind = di
+20:02:35. Df diskarbitrationd[118:b51a]  removed disk, id = ~/projects?owner=501.
+20:04:57. Df diskarbitrationd[118:b990]  created disk, id = ~/projects?owner=501.
+20:05:37. A  umount[19130:d866] (libsystem_info.dylib) Retrieve User by ID
+20:05:37. Df diskarbitrationd[118:d10a]  removed disk, id = ~/projects?owner=501.
+20:05:45. Df diskarbitrationd[118:d870]  created disk, id = ~/projects?owner=501.
+20:05:45. I  kernel (Sandbox) sandboxd rejected approval request from autobyteus-file-server for kTCCServiceSystemPolicyNetworkVolumes (
+20:06:01. A  umount[19801:dffb] (libsystem_info.dylib) Retrieve User by ID
+20:06:01. E  kernel  System Policy: umount(19801) deny(1) file-unmount ~/projects
+20:06:01. Df diskarbitrationd[118:d870]    diskutil [19804]:67371 queued solicitation, id = 0000000000000001:0000000000000001, kind = di
+20:06:01. Df diskarbitrationd[118:d870]  removed disk, id = ~/projects?owner=501.
+20:06:42. Df diskarbitrationd[118:d870]  created disk, id = ~/projects?owner=501.
+20:06:42. I  kernel (Sandbox) sandboxd rejected approval request from autobyteus-file-server for kTCCServiceSystemPolicyNetworkVolumes (
+20:07:04. A  umount[21359:f0f0] (libsystem_info.dylib) Retrieve User by ID
+20:07:04. I  kernel (Sandbox) sandboxd rejected approval request from umount for kTCCServiceSystemPolicyNetworkVolumes (~/projects): den
+20:07:04. E  kernel  System Policy: umount(21359) deny(1) file-unmount ~/projects
+20:07:12. Df diskarbitrationd[118:e9ea]    diskutil [21362]:68587 queued solicitation, id = 0000000000000001:0000000000000001, kind = di
+20:07:13. Df diskarbitrationd[118:e9ea]  removed disk, id = ~/projects?owner=501.
+20:08:28. Df diskarbitrationd[118:f33d]  created disk, id = ~/projects?owner=501.
+20:08:28. I  kernel (Sandbox) sandboxd rejected approval request from autobyteus-file-server for kTCCServiceSystemPolicyNetworkVolumes (
+20:08:45. A  umount[23921:10abc] (libsystem_info.dylib) Retrieve User by ID
+20:08:45. E  kernel  System Policy: umount(23921) deny(1) file-unmount ~/projects
+20:08:49. Df diskarbitrationd[118:104be]    diskutil [23923]:84287 queued solicitation, id = 0000000000000001:0000000000000001, kind = d
+20:08:49. Df diskarbitrationd[118:104be]  removed disk, id = ~/projects?owner=501.
+20:13:51. Df diskarbitrationd[118:150ec]  created disk, id = ~/projects?owner=501.
+20:13:52. I  kernel (Sandbox) sandboxd rejected approval request from autobyteus-file-server for kTCCServiceSystemPolicyNetworkVolumes (
+20:14:00. A  umount[31490:1549f] (libsystem_info.dylib) Retrieve User by ID
+20:14:00. Df diskarbitrationd[118:154a2]  removed disk, id = ~/projects?owner=501.
+20:14:31. Df diskarbitrationd[118:154a2]  created disk, id = ~/projects?owner=501.
+20:14:31. I  kernel (Sandbox) sandboxd rejected approval request from autobyteus-file-server for kTCCServiceSystemPolicyNetworkVolumes (
+20:14:40. A  umount[32761:161f0] (libsystem_info.dylib) Retrieve User by ID
+20:14:40. Df diskarbitrationd[118:15e45]  removed disk, id = ~/projects?owner=501.
+20:15:20. Df diskarbitrationd[118:161f2]  created disk, id = ~/projects?owner=501.
+20:15:20. I  kernel (Sandbox) sandboxd rejected approval request from autobyteus-file-server for kTCCServiceSystemPolicyNetworkVolumes (
+20:15:30. A  umount[34045:16f45] (libsystem_info.dylib) Retrieve User by ID
+20:15:30. Df diskarbitrationd[118:16d56]  removed disk, id = ~/projects?owner=501.

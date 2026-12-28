@@ -1,0 +1,22 @@
+{
+  "processesAtUpdate": [
+    "3227159 /var/tmp/l961/w/autobyteus-server-ts/tests/.tmp/N8C8k7/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /var/tmp/l961/w/autobyteus-server-ts/tests/.tmp/N8C8k7/vm/c8ce75/c/ha.pid --socket /var/tmp/l961/w/autobyteus-server-ts/tests/.tmp/N8C8k7/vm/c8ce75/c/ha.sock --guestagent /var/tmp/l961/w/autobyteus-server-ts/tests/.tmp/N8C8k7/extensions/computer-engine/data/lima/share/lima/lima-guestagent.Linux-x86_64.gz c",
+    "3227275 /usr/bin/qemu-system-x86_64 -m 15360 -cpu host -machine q35,accel=kvm -smp 8,sockets=1,cores=8,threads=1 -device qemu-xhci,id=usb-bus -drive file=/var/tmp/l961/w/autobyteus-server-ts/tests/.tmp/N8C8k7/vm/c8ce75/c/disk,if=none,discard=on,id=boot-disk -device virtio-blk-pci,drive=boot-disk,bootindex=1 -boot order=c,splash-time=0,menu=on -drive id=cdrom0,if=none,format=raw,readonly=on,file=/var/tmp/l961/w/autobyteus-server-ts/tests/.tmp/N8C8k7/vm/c8ce75/c/cidata.iso -device virtio-scsi,id=scsi0 -device scsi-cd,bus=scsi0.0,drive=cdrom0 -netdev user,id=net0,net=192.168.5.0/24,dhcpstart=192.168.5.15,hostfwd=tcp:127.0.0.1:33617-:22 -device virtio-net-pci,netdev=net0,mac=<mac> -device virtio-rng-pci -audiodev none,id=snd0 -display none -vga none -parallel none -chardev socket,id=char-serial,path=/var/tmp/l961/w/autobyteus-server-ts/tests/.tmp/N8C8k7/vm/c8ce75/c/serial.sock,server=on,wait=off,logfile=/var/tmp/l961/w/autobyteus-server-ts/tests/.tmp/N8C8k7/vm/c8ce75/c/serial.log -serial chardev:char-serial -chardev socket,id=char-serial-virtio,path=/var/tmp/l961/w/autobyteus-server-ts/tests/.tmp/N8C8k7/vm/c8ce75/c/serialv.sock,server=on,wait=off,logfile=/var/tmp/l961/w/autobyteus-server-ts/tests/.tmp/N8C8k7/vm/c8ce75/c/serialv.log -device virtio-serial-pci,id=virtio-serial0,max_ports=1 -device virtconsole,chardev=char-serial-virtio,id=console0 -virtfs local,mount_tag=lima-97e3b3656f502e27,path=<second-disk>/l105/tmp/cel-home-W2FXz3/AutoByteus-Shared,security_model=none -virtfs local,mount_tag=lima-f454e6b858798f9e,path=<second-disk>/l105/tmp/cel-fixtures-n5VzgF/disk with spaces/inputs,security_model=none,readonly=on -virtfs local,mount_tag=lima-6137c6dd8bbd5d00,path=/var/tmp/l961/w/autobyteus-server-ts/tests/.tmp/N8C8k7/computers,security_model=none -chardev socket,id=char-qmp,path=/var/tmp/l961/w/autobyteus-server-ts/tests/.tmp/N8C8k7/vm/c8ce75/c/qmp.sock,server=on,wait=off -qmp chardev:char-qmp -name lima-c -pidfile /var/tmp/l961/w/autobyteus-server-ts/tests/.tmp/N8C8k7/vm/c8ce75/c/qemu.pid",
+    "3228151 ssh: /var/tmp/l961/w/autobyteus-server-ts/tests/.tmp/N8C8k7/vm/c8ce75/c/ssh.sock [mux]"
+  ],
+  "item": {
+    "state": "installed",
+    "installedVersion": "1.0.2",
+    "ready": true,
+    "message": "Stopped: starts when a computer starts",
+    "failureMessage": null
+  },
+  "log": [
+    "2026-12-26T21:53:45.665Z update: to 1.0.2 from https://127.0.0.1:45325/computer-engine-1.0.2-62fdf0f4.tar.gz",
+    "2026-12-26T21:53:45.673Z package verified: its SHA-256 matches the signed list of extensions",
+    "2026-12-26T21:53:45.695Z install: the virtual machine is kept: its programs did not change",
+    "2026-12-26T21:53:45.696Z update: computer-engine 1.0.2 installed"
+  ],
+  "records": [],
+  "hostDockerCalls": []
+}

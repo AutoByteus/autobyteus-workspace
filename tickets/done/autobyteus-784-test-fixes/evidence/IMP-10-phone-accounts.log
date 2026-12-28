@@ -1,0 +1,30 @@
+Check: IMP-10
+Command: node tests/e2e/phone/mobile-shell-probe.mjs --cases=MSP-902-1,…,MSP-902-15 (then --cases=MSP-902-1 twice, one planted fault each, removed afterwards)
+Commit: 31ddb8e398
+Environment: macOS 26 (Darwin 25.6.0, arm64), Node v22.21.1
+Date: 2026-12-26 21:11
+
+== log.txt
+[mobile-shell] MSP-902-1 Pass
+[mobile-shell] MSP-902-2 Pass
+[mobile-shell] MSP-902-3 Pass
+[mobile-shell] MSP-902-4 Pass
+[mobile-shell] MSP-902-5 Pass
+[mobile-shell] MSP-902-6 Pass
+[mobile-shell] MSP-902-7 Pass
+[mobile-shell] MSP-902-8 Pass
+[mobile-shell] MSP-902-9 Pass
+[mobile-shell] MSP-902-11 Pass
+[mobile-shell] MSP-902-12 Pass
+[mobile-shell] MSP-902-13 Pass
+[mobile-shell] MSP-902-14 Pass
+[mobile-shell] MSP-902-15 Pass
+[mobile-shell] MSP-902-10 Pass
+mobile-shell probe: Pass
+
+== phone-verdicts.txt
+all 15 cases, teardown changed: result Pass; cases passed 15/15; browser errors 70, unknown 0
+planted: console error in MSP-902-1: result Fail; cases passed 1/1; browser errors 6, unknown 1
+  unknown: phone-a console: PLANTED unexpected browser error
+planted: failed assertion in MSP-902-1: result Fail; cases passed 0/1; browser errors 2, unknown 0
+   MSP-902-1 Fail PLANTED failed case

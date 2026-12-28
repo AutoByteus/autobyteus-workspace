@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import type { TokenUsageUpdatedPayload } from "../../agent-execution/domain/agent-run-token-usage.js";
+import { modelCallsOf, type TokenUsageUpdatedPayload } from "../../agent-execution/domain/agent-run-token-usage.js";
 import {
   TOKEN_USAGE_COST_FIELDS,
   TOKEN_USAGE_TOKEN_FIELDS,
@@ -7,7 +7,9 @@ import {
   type TokenUsageTokenTotals,
 } from "../domain/token-usage-accounting-summary.js";
 import type { TokenUsageAnalyticsFacetIncrement } from "../domain/token-usage-analytics.js";
+import { runtimeModelKey } from "../domain/runtime-model.js";
 import { pricingSummaryFromPayload } from "./token-usage-pricing-summary.js";
+import { runtimeModelIdentityOf } from "./token-usage-run-record-state.js";
 
 const nullable = (value: string | null | undefined): string | null => value?.trim() || null;
 const tuple = (values: readonly (string | null)[]): string => values.map((value) => {
@@ -43,35 +45,24 @@ export const projectTokenUsageAnalyticsContribution = (
   const observedAt = new Date(payload.observed_at);
   if (Number.isNaN(observedAt.getTime())) throw new Error("TOKEN_USAGE_ANALYTICS_OBSERVED_AT_INVALID");
   const bucketStart = new Date(Date.UTC(observedAt.getUTCFullYear(), observedAt.getUTCMonth(), observedAt.getUTCDate()));
-  const runtimeKind = payload.runtime_kind.trim() || "Unknown";
-  const modelProvider = nullable(payload.model_provider);
-  const providerName = nullable(payload.provider_name);
-  const modelIdentifier = nullable(payload.model_identifier);
-  const modelValue = nullable(payload.model_value);
-  const providerKey = digest("provider", [modelProvider, providerName]);
-  const modelKey = digest("model", [modelIdentifier, modelValue]);
-  const identityKey = digest("identity", [runtimeKind, modelProvider, providerName, modelIdentifier, modelValue]);
-  const facetKey = digest("facet", [identityKey, payload.cache_state, costSignature(payload)]);
-  const tokenTotals = Object.fromEntries(TOKEN_USAGE_TOKEN_FIELDS.map((field) => [
-    field, nonNegativeBigInt(payload[field], field),
-  ])) as TokenUsageTokenTotals;
-  const costTotals = Object.fromEntries(TOKEN_USAGE_COST_FIELDS.map((field) => [field, payload[field]])) as TokenUsageCostTotals;
+  const identity = runtimeModelIdentityOf(payload);
+  const { modelProvider, providerName, modelIdentifier, modelValue } = identity;
+  const key = runtimeModelKey(identity);
   return {
     bucketStart,
-    facetKey,
-    identityKey,
-    providerKey,
-    modelKey,
-    runtimeKind,
-    modelProvider,
-    providerName,
-    modelIdentifier,
-    modelValue,
+    facetKey: digest("facet", [key, payload.cache_state, costSignature(payload)]),
+    providerKey: digest("provider", [modelProvider, providerName]),
+    modelKey: digest("model", [modelIdentifier, modelValue]),
+    runtimeModelKey: key,
+    identity,
+    firstObservedAt: observedAt,
+    latestObservedAt: observedAt,
+    modelCallCount: BigInt(modelCallsOf(payload)),
+    tokenTotals: Object.fromEntries(TOKEN_USAGE_TOKEN_FIELDS.map((field) => [
+      field, nonNegativeBigInt(payload[field], field),
+    ])) as TokenUsageTokenTotals,
+    costTotals: Object.fromEntries(TOKEN_USAGE_COST_FIELDS.map((field) => [field, payload[field]])) as TokenUsageCostTotals,
     cacheState: payload.cache_state,
     pricingSummary: pricingSummaryFromPayload(payload),
-    tokenTotals,
-    costTotals,
-    usageReportCount: payload.reports_model_call ? 1n : 0n,
-    latestObservedAt: observedAt,
   };
 };

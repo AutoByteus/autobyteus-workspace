@@ -8,6 +8,8 @@ const messages = {
   "workspace.components.conversation.segments.SystemTaskNotificationSegment.runtimeChanged": "智能体运行时已更换",
   "workspace.components.conversation.segments.SystemTaskNotificationSegment.toolsUpdated": "工具已更新",
   "workspace.components.conversation.segments.SystemTaskNotificationSegment.applicationRestarted": "应用已重启",
+  "workspace.components.conversation.segments.SystemTaskNotificationSegment.accountChange": "账号变更",
+  "workspace.components.conversation.segments.SystemTaskNotificationSegment.runtimeOrModelChanged": "智能体运行时或模型已更改",
   "workspace.components.conversation.segments.SystemTaskNotificationSegment.backgroundTasksFinished": "后台任务已完成",
   "workspace.components.conversation.segments.SystemTaskNotificationSegment.platformNotice": "平台通知",
   "workspace.components.conversation.UserMessage.peerOwner": "节点 {{name}} 的所有者",

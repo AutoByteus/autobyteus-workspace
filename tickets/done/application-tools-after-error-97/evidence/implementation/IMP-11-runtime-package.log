@@ -1,0 +1,10 @@
+Check: IMP-11
+Command: vitest run <the 178 files of ts-agent, ts-memory and the two of others: pnpm test-catalog:files> --maxWorkers=3
+Commit: 5ba1d1b9ba (run on the tree before its commit)
+Environment: Linux 7.0.0-48, Node 22.23.2, env -i with a scratch HOME and TMPDIR, umask 022, 2026-12-26
+Full logs: the implementation engineer's scratch folder (not committed); these are their result lines.
+
+== result
+ Test Files  161 passed | 17 skipped (178)
+      Tests  1144 passed | 26 skipped (1170)
+ts exit 0

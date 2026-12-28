@@ -1,0 +1,44 @@
+Check: IMP-21, the repository gates on the finished ticket.
+Command: node scripts/module-cycles/check.mjs --ticket; pnpm check:test-catalog; scripts/check_licensing.py;
+scripts/check_repository_artifact_hygiene.py; scripts/check_secrets.sh origin/personal..HEAD; gitleaks on the program
+and extensions branches; web guard:web-boundary, guard:localization-boundary, audit:localization-literals,
+codegen:check.
+Commit: workspace da27226b86 (catalog, licensing, codegen at be639ce08d; no test file, package or GraphQL change
+after it); autobyteus-tailscale 0c66797; autobyteus-extensions feddd17.
+Environment: macOS arm64.
+Date: 2026-12-24
+
+== module cycles (exit 0)
+module-cycles: reciprocal folder pairs at depths 1, 2 and 3, committed trees only
+scope:     ticket (evidence before integration only)
+target:    origin/personal = 480382a1bbaef4c862a52eacb0fafba457d6d279
+base:      480382a1bbaef4c862a52eacb0fafba457d6d279
+candidate: da27226b86ec18183fcf640e595ad005183787de (HEAD)
+tool:      scripts/module-cycles 44a3c7001612a0df; typescript 5.9.3, vue compiler-sfc 3.5.44
+inputs:    4987 source files in 17 scopes (base), 4996 in 17 (candidate); the working tree and the index are not read
+
+new reciprocal folder pairs: 0
+removed pairs (listed, never credited): 0
+
+review: cyclic groups new, enlarged, merged, or with a new internal edge (membership, not size) (2)
+  folders at depth 2 of autobyteus-web: unchanged, 94 members; prior groups [94]; members that were in no cyclic group: none
+    new edge inside the group: utils/phoneAccess -> utils  T/V/D 0/1/0  autobyteus-web/utils/phoneAccess/ownNetworkAddress.ts:2 -> autobyteus-web/utils/apolloClient.ts (V)
+  folders at depth 3 of autobyteus-web: unchanged, 111 members; prior groups [111]; members that were in no cyclic group: none
+    new edge inside the group: utils/phoneAccess -> utils  T/V/D 0/1/0  autobyteus-web/utils/phoneAccess/ownNetworkAddress.ts:2 -> autobyteus-web/utils/apolloClient.ts (V)
+
+result: no new reciprocal folder pair (exit 0)
+review: 2 finding(s) above need a recorded disposition; they do not change the exit status
+
+Disposition of the two review entries (one dependency at two depths): accepted. utils/phoneAccess and utils were
+both in the group already; the reader of this node's VPN address uses the app's Apollo client.
+The first run of this check (be639ce08d) exited 1: stores <-> utils/phoneAccess; fixed in da27226b86.
+
+== the others
+check:test-catalog: 3740 test files in 66 groups, 720 folder lines; OK
+Licensing is consistent.
+artifact hygiene: exit 0
+secret gate: scanning 46 commit(s) in origin/personal..HEAD / secret gate: PASS (no secrets found)
+gitleaks, program origin/main..HEAD: 5 commits scanned, no leaks found
+gitleaks, extensions origin/main..HEAD (the branch's own 3 commits): no leaks found
+[guard:web-boundary] Passed.  [guard:localization-boundary] Passed.  localization literals: exit 0
+autobyteus-web/generated/graphql.ts is current.

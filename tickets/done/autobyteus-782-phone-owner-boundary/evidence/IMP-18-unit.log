@@ -1,0 +1,30 @@
+==== excerpt of /tmp/check-logs/IMP-18-unit-without-fix.log
+# check: IMP-18
+# command: (cd autobyteus-server-ts; HOME=<temp home> COREPACK_HOME=<home>/.cache/node/corepack COREPACK_ENABLE_NETWORK=0 pnpm exec vitest run tests/unit/node-access/phone-file-access.test.ts --no-watch)
+# commit: 397e94a79a
+# environment: Darwin 25.5.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-23 11:24 CET, load 30.29 39.07 43.70
+     ✓ NAS-98 names the server packages folder as the Docker and WSL starter does 6ms
+     ✓ NAS-39 NAS-96 on a node without a server packages folder, opens an outside file and closes the data folder 42ms
+     × NAS-98 does not look for a missing server packages folder again for each file 41ms
+     ✓ leaves a path that names nothing to the caller's 'not found' 2ms
+     ✓ NAS-98 closes a file that opens but whose real path is missing or names another file 14ms
+     ✓ closes a file it cannot judge, also when what is missing is not the file 2ms
+ FAIL  tests/unit/node-access/phone-file-access.test.ts > isClosedToPhone (autobyteus-782) > NAS-98 does not look for a missing server packages folder again for each file
+AssertionError: expected 3 to be less than or equal to 1
+ Test Files  1 failed (1)
+      Tests  1 failed | 5 passed (6)
+   Duration  786ms (transform 129ms, setup 162ms, import 37ms, tests 107ms, environment 0ms)
+exit 1
+
+==== excerpt of /tmp/check-logs/IMP-18-unit.log
+# check: IMP-18
+# command: (cd autobyteus-server-ts; HOME=<temp home> COREPACK_HOME=<home>/.cache/node/corepack COREPACK_ENABLE_NETWORK=0 pnpm exec vitest run tests/unit/node-access/phone-file-access.test.ts --no-watch)
+# commit: 397e94a79a
+# environment: Darwin 25.5.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-23 11:24 CET, load 28.74 38.60 43.50
+ ✓ tests/unit/node-access/phone-file-access.test.ts (6 tests) 38ms
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+   Duration  628ms (transform 123ms, setup 157ms, import 32ms, tests 38ms, environment 0ms)
+exit 0

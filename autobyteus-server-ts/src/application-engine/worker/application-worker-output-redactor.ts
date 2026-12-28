@@ -11,11 +11,13 @@ export type WorkerFrameWriter = (
   appDataMembers: readonly WorkerFrameMemberPath[],
 ) => Promise<void>;
 
-type PatchableStream = Pick<Writable, "write">;
+type OutputStream = Pick<Writable, "write" | "on">;
 
 type WorkerProcessHooks = {
-  stdout: Writable;
-  stderr: PatchableStream;
+  /** Where protocol frames go; nothing else writes to it, and it is in no log. */
+  messages: Writable;
+  stdout: OutputStream;
+  stderr: OutputStream;
   onUncaughtException: (handler: (error: unknown) => void) => void;
   exit: (code: number) => void;
 };
@@ -25,15 +27,16 @@ const MARKER = APPLICATION_CONFIGURATION_REDACTION_MARKER;
 const jsonEscaped = (value: string): string => JSON.stringify(value).slice(1, -1);
 
 /**
- * The worker's one choke point for everything it writes to stdout and stderr (which the host reads as protocol and
- * the supervisor appends to the worker log files), for every secret value the worker has resolved.
+ * The worker's one choke point for everything it writes: its messages to the host (their own stream) and its stdout
+ * and stderr (which the supervisor appends to the worker log files), for every secret value the worker has resolved.
  *
  * - Frames (`writeFrame`): the members the frame builder names as application data are redacted at the value level
  *   (every string value and object key, after `toJSON`; numbers, booleans and null are untouched), the protocol
- *   members never, and the frame goes through the frame writer to the stream's unpatched write. A frame is valid
- *   JSON and routable whatever the secret.
- * - Everything else (console, direct writes, stderr, crash output) goes through the patched `write` of both streams
- *   and gets the text pass: every remembered value and its JSON-escaped form becomes the marker.
+ *   members never, and the frame goes through the frame writer to the message stream. A frame is valid JSON and
+ *   routable whatever the secret.
+ * - Everything else (console, direct writes, stderr, crash output) goes through the patched `write` of stdout and
+ *   stderr and gets the text pass: every remembered value and its JSON-escaped form becomes the marker. Output that
+ *   nobody can receive any more (the host is gone) is dropped; a failed write never ends the worker.
  * - Crash handlers print through the text pass: Node's own uncaught-exception printing bypasses the patched write.
  *
  * Created once by the worker entry before anything writes. Exact values only; transformed copies are not covered.
@@ -45,11 +48,10 @@ export class WorkerOutputRedactor {
   private readonly frameWriter: JsonLineFrameWriter;
   private readonly hooks: WorkerProcessHooks;
 
-  /** Replaces `stdout.write` and `stderr.write` with the text pass; frames keep the unpatched stdout write. */
+  /** Replaces `stdout.write` and `stderr.write` with the text pass. */
   constructor(hooks: WorkerProcessHooks) {
     this.hooks = hooks;
-    const rawStdoutWrite = hooks.stdout.write.bind(hooks.stdout) as (line: string) => boolean;
-    this.frameWriter = new JsonLineFrameWriter(hooks.stdout, (line) => rawStdoutWrite(line));
+    this.frameWriter = new JsonLineFrameWriter(hooks.messages);
     this.patch(hooks.stdout);
     this.patch(hooks.stderr);
   }
@@ -81,7 +83,9 @@ export class WorkerOutputRedactor {
     });
   }
 
-  private patch(stream: PatchableStream): void {
+  private patch(stream: OutputStream): void {
+    // Without a listener, the error of a write to a closed pipe is uncaught and would end the worker mid-`onStop`.
+    stream.on("error", () => undefined);
     const write = stream.write.bind(stream) as (chunk: unknown, ...rest: unknown[]) => boolean;
     (stream as { write: unknown }).write = (chunk: unknown, ...rest: unknown[]): boolean => {
       if (this.forms.length === 0) return write(chunk, ...rest);

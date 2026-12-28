@@ -1,0 +1,116 @@
+// Probe (autobyteus-951): can a phone app reach a node over WireGuard without a system VPN and without the WireGuard app?
+//   host <dir>                 : the VPN's server and a "node" at 10.94.0.1:8000 (page, WebSocket), all in user space
+//   phone <priv> <pub> <addr>  : what would run inside the phone app: a WireGuard member and a local HTTP proxy
+package main
+
+import (
+	"bufio"
+	"context"
+	"crypto/sha1"
+	"encoding/base64"
+	"fmt"
+	"io"
+	"net"
+	"net/http"
+	"net/netip"
+	"os"
+	"time"
+
+	"github.com/AutoByteus/autobyteus-tailscale/internal/vpn/tunnel"
+	"github.com/AutoByteus/autobyteus-tailscale/internal/vpn/wgkey"
+)
+
+func must[T any](v T, err error) T {
+	if err != nil {
+		fmt.Println("FAILED", err)
+		os.Exit(1)
+	}
+	return v
+}
+
+const page = `<!doctype html><meta name=viewport content="width=device-width"><body style="font:22px sans-serif;padding:24px">
+<h3>Node page over WireGuard</h3><pre id=o></pre><script>
+const o=document.getElementById('o'),r={origin:location.origin,secure:isSecureContext};localStorage.x='1';r.storage=localStorage.x;
+const s=new WebSocket('ws://'+location.host+'/ws');s.onmessage=e=>{r.ws=e.data;done()};s.onerror=()=>{r.ws='error';done()};
+async function done(){const t=performance.now();const b=await(await fetch('/big')).arrayBuffer();r.bigMB=(b.byteLength/1e6);r.mbit=Math.round(b.byteLength*8/1e3/(performance.now()-t));
+o.textContent=JSON.stringify(r,null,1);fetch('/report',{method:'POST',body:JSON.stringify(r)})}</script>`
+
+func host(dir string) {
+	server, phone := must(wgkey.NewPrivate()), must(wgkey.NewPrivate())
+	os.WriteFile(dir+"/phone.args", []byte(phone.Base64()+" "+server.Public().Base64()), 0o600)
+	t := must(tunnel.Open(tunnel.Config{PrivateKey: server, Address: netip.MustParseAddr("10.94.0.1"), ListenPort: 52999}))
+	if err := t.SetPeer(tunnel.Peer{Key: phone.Public(), Allowed: netip.MustParsePrefix("10.94.0.9/32")}); err != nil {
+		panic(err)
+	}
+	mux := http.NewServeMux()
+	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
+		fmt.Println("page asked by", r.RemoteAddr, "path", r.URL.Path)
+		w.Header().Set("Content-Type", "text/html")
+		io.WriteString(w, page)
+	})
+	mux.HandleFunc("/big", func(w http.ResponseWriter, r *http.Request) { w.Write(make([]byte, 20_000_000)) })
+	mux.HandleFunc("/report", func(w http.ResponseWriter, r *http.Request) {
+		body, _ := io.ReadAll(r.Body)
+		fmt.Println("REPORT from", r.RemoteAddr, string(body))
+	})
+	mux.HandleFunc("/ws", func(w http.ResponseWriter, r *http.Request) {
+		sum := sha1.Sum([]byte(r.Header.Get("Sec-WebSocket-Key") + "258EAFA5-E914-47DA-95CA-C5AB0DC85B11"))
+		c, rw, _ := w.(http.Hijacker).Hijack()
+		fmt.Fprintf(rw, "HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: %s\r\n\r\n", base64.StdEncoding.EncodeToString(sum[:]))
+		rw.Write([]byte{0x81, 5})
+		rw.WriteString("ws-ok")
+		rw.Flush()
+		time.Sleep(time.Minute)
+		c.Close()
+	})
+	fmt.Println("HOST READY")
+	http.Serve(must(t.Listen(8000)), mux)
+}
+
+func phone(priv, pub, endpoint string) {
+	var p, s wgkey.Key
+	if p.UnmarshalText([]byte(priv)) != nil || s.UnmarshalText([]byte(pub)) != nil {
+		panic("keys")
+	}
+	t := must(tunnel.Open(tunnel.Config{PrivateKey: p, Address: netip.MustParseAddr("10.94.0.9"), Logf: func(f string, a ...any) { fmt.Printf(f+"\n", a...) }}))
+	if err := t.SetPeer(tunnel.Peer{Key: s, Allowed: netip.MustParsePrefix("10.94.0.0/24"), Endpoint: netip.MustParseAddrPort(endpoint), Keepalive: 25}); err != nil {
+		panic(err)
+	}
+	l := must(net.Listen("tcp", "127.0.0.1:18080"))
+	fmt.Println("READY")
+	transport := &http.Transport{DialContext: t.Dial}
+	http.Serve(l, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method == http.MethodConnect {
+			up, err := t.Dial(context.Background(), "tcp", r.Host)
+			if err != nil {
+				http.Error(w, err.Error(), 502)
+				return
+			}
+			c, rw, _ := w.(http.Hijacker).Hijack()
+			io.WriteString(c, "HTTP/1.1 200 OK\r\n\r\n")
+			go func() { io.Copy(up, bufio.NewReader(rw)); up.Close() }()
+			io.Copy(c, up)
+			c.Close()
+			return
+		}
+		r.RequestURI = ""
+		answer, err := transport.RoundTrip(r)
+		if err != nil {
+			http.Error(w, err.Error(), 502)
+			return
+		}
+		defer answer.Body.Close()
+		for k, v := range answer.Header {
+			w.Header()[k] = v
+		}
+		w.WriteHeader(answer.StatusCode)
+		io.Copy(w, answer.Body)
+	}))
+}
+
+func main() {
+	if os.Args[1] == "host" {
+		host(os.Args[2])
+	}
+	phone(os.Args[2], os.Args[3], os.Args[4])
+}

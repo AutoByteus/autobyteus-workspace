@@ -48,7 +48,7 @@ import type { LlmProviderService } from "../../llm-management/llm-providers/serv
 import type { CodexAppServerClientManager } from "../../runtime-management/codex/client/codex-app-server-client-manager.js";
 import { ApplicationAgentToolCatalog } from "../../application-agent-tools/services/application-agent-tool-catalog.js";
 import { ApplicationAgentToolCallLifecycle } from "../../application-agent-tools/services/application-agent-tool-call-lifecycle.js";
-import { ApplicationAgentToolPayloadValidator } from "../../application-agent-tools/services/application-agent-tool-payload-validator.js";
+import { DeclaredAgentToolPayloadValidator } from "../../declared-agent-tools/declared-agent-tool-payload.js";
 import { ApplicationAgentToolWorkerInvoker } from "../../application-agent-tools/services/application-agent-tool-worker-invoker.js";
 import { ApplicationAgentToolGateway } from "../../application-agent-tools/services/application-agent-tool-gateway.js";
 import { beginApplicationAgentToolCapabilityAssembly } from "../../application-agent-tools/services/application-agent-tool-capability.js";
@@ -61,6 +61,10 @@ import type { ApplicationComputerService, ApplicationComputersHost } from "../..
 import { StudioApplicationComputerService } from "../../application-computers/studio-application-computer-service.js";
 import { StandaloneApplicationComputerService } from "../../application-computers/standalone-application-computer-service.js";
 import { ApplicationComputerEventRelay } from "../../application-computers/application-computer-event-relay.js";
+import {
+  ApplicationRequiredExtensionService,
+  type ApplicationExtensionsHost,
+} from "../required-extensions/application-required-extension-service.js";
 
 export type ApplicationPlatformBuildInput = Readonly<{
   appConfig: AppConfig;
@@ -86,12 +90,14 @@ export type ApplicationPlatformBuildInput = Readonly<{
   /** The host's provider relays for application runs (`null`: the host runs no credential proxy). */
   providerRelayAccess: ProviderRelayAccess | null;
   peerDiscovery: PeerDiscoveryAccess;
-  /** Observers of the applications' runs (the studio's usage-limit detector); none on a host without them. */
+  /** What the host adds to the applications' runs: the team change notice, and the studio's usage-limit detector. */
   platformNoticeSources: readonly AgentRunPlatformNoticeSource[];
   selectedApplicationIds?: ReadonlySet<string> | null;
   staticAdapterToolNames: ReadonlySet<string>;
   /** autobyteus-752: Studio's computers (its `ComputerManager`), or none (the standalone host). */
   computers: ApplicationComputersHost;
+  /** autobyteus-72: Studio's extensions (its `ExtensionManager`), or none (the standalone host). */
+  extensions: ApplicationExtensionsHost;
   /** The host's application run lookup when it built one already (the Studio, for its computers: autobyteus-808); else built here. */
   runLookupStore?: ApplicationRunLookupStore;
   /** autobyteus-810: where each application worker's stderr is also written: the standalone host's `process.stderr`, Studio's `null`. */
@@ -121,6 +127,10 @@ export const buildApplicationPlatformRuntime = (
     ? new StudioApplicationComputerService({ computers: input.computers.manager, runLookup: runLookupStore })
     : null;
   const computers: ApplicationComputerService = studioComputers ?? new StandaloneApplicationComputerService();
+  const requiredExtensions = new ApplicationRequiredExtensionService({
+    applications: input.bundleService,
+    host: input.extensions,
+  });
   const overrideStore = new ApplicationLaunchOverrideStore({ platformStateStore });
   const journalStore = new ApplicationExecutionEventJournalStore({ platformStateStore });
   const stopMarks = new ApplicationStopMarks({ globalPlatformStateStore });
@@ -219,7 +229,7 @@ export const buildApplicationPlatformRuntime = (
         availability: services.availabilityService,
         catalog: applicationAgentToolCatalog,
         ownership: services.runOwnershipService,
-        payloadValidator: new ApplicationAgentToolPayloadValidator(),
+        payloadValidator: new DeclaredAgentToolPayloadValidator(),
         lifecycle: applicationAgentToolCallLifecycle,
         workerInvoker: new ApplicationAgentToolWorkerInvoker({
           controller: engineController,
@@ -249,6 +259,7 @@ export const buildApplicationPlatformRuntime = (
       bundleService: input.bundleService,
       applicationAgentToolCatalog,
       reentryService: services.reentryService,
+      runControl: services.runControlService,
       catalogReconciliation,
       definitionReadiness: services.definitionRuntimeReadiness,
       availabilityService: services.availabilityService,
@@ -341,6 +352,7 @@ export const buildApplicationPlatformRuntime = (
           setLinkSettings: linkTrust.setLinkSettings.bind(linkTrust),
         }),
         computers,
+        requiredExtensions: Object.freeze({ list: requiredExtensions.list.bind(requiredExtensions) }),
         agentConversations: Object.freeze({
           read: services.agentConversationService.read.bind(services.agentConversationService),
           readWithSwitching: services.agentConversationService.readWithSwitching.bind(services.agentConversationService),

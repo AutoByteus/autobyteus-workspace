@@ -1,0 +1,39 @@
+# R5-GUARD: commit e6a4fb3c0e plus this round's files (staged)
+
+$ pnpm check:test-catalog
+
+> autobyteus-workspace@ check:test-catalog /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-925-message-to-busy-agent
+> node scripts/test-catalog/check.mjs
+
+check:test-catalog: 3729 test files in 65 groups, 717 folder lines; OK
+exit 0
+
+$ python3 scripts/check_licensing.py
+Licensing is consistent.
+Tracked files scanned: 10272
+exit 0
+
+$ python3 scripts/check_repository_artifact_hygiene.py
+Repository artifact hygiene check passed.
+Tracked files scanned: 130210
+Path-length threshold: 200
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presentation-dto.js
+exit 0
+
+$ pnpm check:module-cycles --ticket
+review: cyclic groups new, enlarged, merged, or with a new internal edge (membership, not size) (1)
+  files of autobyteus-server-ts/src: enlarged or merged, 433 members; prior groups [430]; members that were in no cyclic group: autobyteus-server-ts/src/agent-execution/backends/acp/session/acp-running-turn-delivery.ts, autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-command-backgrounding.ts, autobyteus-server-ts/src/agent-execution/backends/grok/grok-build-running-turn-messages.ts
+    new edge inside the group: autobyteus-server-ts/src/agent-execution/backends/acp/session/acp-agent-session.ts -> autobyteus-server-ts/src/agent-execution/backends/acp/session/acp-running-turn-delivery.ts  T/V/D 0/1/0  autobyteus-server-ts/src/agent-execution/backends/acp/session/acp-agent-session.ts:30 -> autobyteus-server-ts/src/agent-execution/backends/acp/session/acp-running-turn-delivery.ts (V)
+    new edge inside the group: autobyteus-server-ts/src/agent-execution/backends/acp/session/acp-running-turn-delivery.ts -> autobyteus-server-ts/src/agent-execution/backends/acp/acp-agent-session-profile.ts  T/V/D 1/0/0  autobyteus-server-ts/src/agent-execution/backends/acp/session/acp-running-turn-delivery.ts:5 -> autobyteus-server-ts/src/agent-execution/backends/acp/acp-agent-session-profile.ts (T)
+    new edge inside the group: autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-command-backgrounding.ts -> autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-client.ts  T/V/D 1/0/0  autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-command-backgrounding.ts:3 -> autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-client.ts (T)
+    new edge inside the group: autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session.ts -> autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-command-backgrounding.ts  T/V/D 0/1/0  autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-session.ts:31 -> autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-command-backgrounding.ts (V)
+    new edge inside the group: autobyteus-server-ts/src/agent-execution/backends/grok/grok-build-running-turn-messages.ts -> autobyteus-server-ts/src/agent-execution/backends/acp/acp-agent-session-profile.ts  T/V/D 1/0/0  autobyteus-server-ts/src/agent-execution/backends/grok/grok-build-running-turn-messages.ts:2 -> autobyteus-server-ts/src/agent-execution/backends/acp/acp-agent-session-profile.ts (T)
+    new edge inside the group: autobyteus-server-ts/src/agent-execution/backends/grok/grok-build-running-turn-messages.ts -> autobyteus-server-ts/src/agent-execution/backends/grok/grok-build-tool-projection.ts  T/V/D 0/1/0  autobyteus-server-ts/src/agent-execution/backends/grok/grok-build-running-turn-messages.ts:3 -> autobyteus-server-ts/src/agent-execution/backends/grok/grok-build-tool-projection.ts (V)
+    new edge inside the group: autobyteus-server-ts/src/agent-execution/backends/grok/grok-build-session-profile.ts -> autobyteus-server-ts/src/agent-execution/backends/grok/grok-build-running-turn-messages.ts  T/V/D 0/1/0  autobyteus-server-ts/src/agent-execution/backends/grok/grok-build-session-profile.ts:21 -> autobyteus-server-ts/src/agent-execution/backends/grok/grok-build-running-turn-messages.ts (V)
+
+result: no new reciprocal folder pair (exit 0)
+review: 1 finding(s) above need a recorded disposition; they do not change the exit status
+exit 0
+
+$ git diff --cached --check
+exit 0 (first run reported trailing spaces in truncated log lines of this folder; trimmed)

@@ -1,0 +1,43 @@
+# IMP-13 | search-memory-owners failed under a short TMPDIR; cause, repair and proof
+# command: env TMPDIR=<dir> RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND=<abs>/tests/fixtures/agy-failure-cli.mjs pnpm -C autobyteus-server-ts exec vitest run --maxWorkers=2 tests/e2e/runtime/memory/search-memory-owners.e2e.test.ts
+# commit: per part | date: 2026-12-23T12:52:06Z
+# environment: AutoByteus image host as root, Linux aarch64, Node v22.23.5, pnpm 10.28.2; env -i, scratch HOME, Corepack offline
+
+cause: OW-01 needs a shortened agent folder name, which src/agent-memory/store/agent-memory-layout.ts makes only for an ID over 255 bytes. The application agent ID holds the package path in hex, so its length follows TMPDIR: 250 bytes with a 19-byte TMPDIR.
+
+== all ticket-changed files checked out from base 9705dc1c2d (this file is unchanged by the ticket), TMPDIR 19 bytes
+ ❯ tests/e2e/runtime/memory/search-memory-owners.e2e.test.ts (3 tests | 1 failed) 2564ms
+ FAIL  tests/e2e/runtime/memory/search-memory-owners.e2e.test.ts > search_memory names whose each semantic document is (real server, isolated data, scripted AGY) > OW-01:
+AssertionError: appagent: a shortened folder name: expected 'bundle-agent__6170706c69636174696f6e2…' to contain '#'
+ ❯ tests/e2e/runtime/memory/search-memory-owners.e2e.test.ts:193:78
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 passed (3)
+
+== head 1d1162f245, TMPDIR 41 bytes
+ ✓ tests/e2e/runtime/memory/search-memory-owners.e2e.test.ts (3 tests) 2794ms
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+
+== head 1d1162f245, TMPDIR=/tmp (the default in TESTING.md commands)
+ ❯ tests/e2e/runtime/memory/search-memory-owners.e2e.test.ts (3 tests | 3 failed) 2270ms
+ FAIL  tests/e2e/runtime/memory/search-memory-owners.e2e.test.ts > search_memory names whose each semantic document is (real server, isolated data, scripted AGY) > OW-01:
+AssertionError: appteamagent: a shortened folder name: expected 'team-local-agent%3Abundle-team__61707…' to contain '#'
+ ❯ tests/e2e/runtime/memory/search-memory-owners.e2e.test.ts:193:78
+ FAIL  tests/e2e/runtime/memory/search-memory-owners.e2e.test.ts > search_memory names whose each semantic document is (real server, isolated data, scripted AGY) > OW-02:
+AssertionError: expected 'team-local-agent:bundle-team__6170706…' to be 'team-local-agent%3Abundle-team__61707…' // Object.is equality
+ ❯ tests/e2e/runtime/memory/search-memory-owners.e2e.test.ts:223:77
+ FAIL  tests/e2e/runtime/memory/search-memory-owners.e2e.test.ts > search_memory names whose each semantic document is (real server, isolated data, scripted AGY) > OW-03:
+AssertionError: expected 'team-local-agent:bundle-team__6170706…' to be 'team-local-agent%3Abundle-team__61707…' // Object.is equality
+ ❯ tests/e2e/runtime/memory/search-memory-owners.e2e.test.ts:240:66
+ Test Files  1 failed (1)
+      Tests  3 failed (3)
+
+== repaired (0d37f9639f), TMPDIR=/tmp
+ ✓ tests/e2e/runtime/memory/search-memory-owners.e2e.test.ts (3 tests) 2401ms
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+
+== repaired (0d37f9639f), TMPDIR 19 bytes
+ ✓ tests/e2e/runtime/memory/search-memory-owners.e2e.test.ts (3 tests) 2416ms
+ Test Files  1 passed (1)
+      Tests  3 passed (3)

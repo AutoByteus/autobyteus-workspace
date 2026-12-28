@@ -1,0 +1,4 @@
+2026-12-24T06:24:44Z
+Darwin 25.6.0 arm64
+plain   5 restarts: fastest 132.0 s, median 132.3 s, slowest 132.6 s, over 30 s: 5, gave up at 200 s: 0
+(stopped here by the user; the variants "saved" and "watch" were not measured; repeated "no known endpoint" lines removed)

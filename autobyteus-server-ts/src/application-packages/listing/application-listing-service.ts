@@ -39,7 +39,7 @@ const versionAction = (entry: ApplicationListingEntry, record: ListingPackageRec
 };
 
 const noLongerListed = (record: ListingPackageRecord) =>
-  new ApplicationPackageError("APPLICATION_PACKAGE_REFUSED", `${record.name} ${record.version} is no longer listed.`, record.name);
+  new ApplicationPackageError("APPLICATION_PACKAGE_REFUSED", `${record.name} ${record.version} is no longer listed.`);
 
 const NOT_VERIFIED_REASON: Record<Exclude<SignedListStatus, "verified">, string> = {
   unreachable: "The application listing cannot be reached. Check the internet connection and try again.",
@@ -88,7 +88,7 @@ export class ApplicationListingService {
     const entry = await this.requireRunnableEntry(listingId, "update");
     const record = await this.recordOf(listingId);
     if (record && versionAction(entry, record) !== "update") {
-      throw new ApplicationPackageError("APPLICATION_PACKAGE_REFUSED", `${entry.name} ${record.version} is already up to date.`, entry.name);
+      throw new ApplicationPackageError("APPLICATION_PACKAGE_REFUSED", `${entry.name} ${record.version} is already up to date.`);
     }
     await this.dependencies.commands.updateListedPackage(entry);
     return this.view(false);
@@ -99,11 +99,11 @@ export class ApplicationListingService {
     const entry = await this.requireRunnableEntry(listingId, "reinstall");
     const record = await this.recordOf(listingId);
     if (!record) {
-      throw new ApplicationPackageError("APPLICATION_NOT_INSTALLED", `${entry.name} is not installed.`, entry.name);
+      throw new ApplicationPackageError("APPLICATION_NOT_INSTALLED", `${entry.name} is not installed.`);
     }
     const action = versionAction(entry, record);
     if (action === "update") {
-      throw new ApplicationPackageError("APPLICATION_PACKAGE_REFUSED", `${entry.name} ${entry.version} is available. Use Update.`, entry.name);
+      throw new ApplicationPackageError("APPLICATION_PACKAGE_REFUSED", `${entry.name} ${entry.version} is available. Use Update.`);
     }
     if (action !== "reinstall") throw noLongerListed(record);
     await this.dependencies.commands.updateListedPackage(entry);
@@ -130,10 +130,10 @@ export class ApplicationListingService {
     }
     const status = runnabilityHere(entry);
     if (status === "MADE_FOR_OLDER_AUTOBYTEUS") {
-      throw new ApplicationPackageError("APPLICATION_PACKAGE_REFUSED", `${entry.name} ${entry.version} was made for an older AutoByteus.`, entry.name);
+      throw new ApplicationPackageError("APPLICATION_PACKAGE_REFUSED", `${entry.name} ${entry.version} was made for an older AutoByteus.`);
     }
     if (status === "NEEDS_NEWER_AUTOBYTEUS") {
-      throw new ApplicationPackageError("APPLICATION_NEEDS_NEWER_AUTOBYTEUS", `${entry.name} needs a newer AutoByteus.`, entry.name);
+      throw new ApplicationPackageError("APPLICATION_NEEDS_NEWER_AUTOBYTEUS", `${entry.name} needs a newer AutoByteus.`);
     }
     return entry;
   }

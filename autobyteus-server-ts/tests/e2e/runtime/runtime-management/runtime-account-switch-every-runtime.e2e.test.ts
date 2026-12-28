@@ -58,6 +58,21 @@ afterAll(async () => {
 
 const records = (file: string) => (states.read(file) ?? "").split("\n").filter(Boolean).map((line) => JSON.parse(line)) as Turn[];
 
+/** The first line of the message by which the platform continues a run it stopped for an account change (autobyteus-959). */
+const NOTICE = "[Platform notice — account change]";
+const notices = (turns: string) => records(turns).filter((turn) => JSON.stringify(turn.text).includes(NOTICE));
+/** The one notice this agent's program was given after `before` of them: on this account, told of the work journal. */
+const continuedOnce = async (turns: string, before: number, account: string): Promise<Turn> => {
+  await until(() => notices(turns).length > before, "the platform continues the run", 30_000);
+  await new Promise((resolve) => setTimeout(resolve, 300));
+  const [turn, ...again] = notices(turns).slice(before);
+  expect(again, "continued once").toEqual([]);
+  expect(turn!.account).toBe(account);
+  expect(JSON.stringify(turn!.text)).toContain(HANDOVER);
+  expect(JSON.stringify(turn!.text)).toContain(NOT_REFUSED);
+  return turn!;
+};
+
 /** An agent of this runtime, and a message that must reach its program once. */
 const talkingAgent = async ({ cli, kind, model, turns }: Runtime) => {
   const agent = await node.singleAgent(kind, model);
@@ -90,7 +105,7 @@ it.each(runtimes)("$cli: a conversation goes on through Switch, Switch back whil
   const agent = await talkingAgent(runtime);
   try {
     const own = [await agent.say("first job", "default", false), await agent.say("second job", "default", false)];
-    expect(await action("use", added)).toMatchObject({ code: null, workingAgentsStopped: 0, agentsNotStopped: 0 });
+    expect(await action("use", added)).toMatchObject({ code: null, agentsNotStopped: 0 });
     expect(agent.isLive()).toBe(false);
     expect(agent.status()).toBe("offline");
     // Codex's program serves all agents of the account; the others run one program for each agent, which ends with it.
@@ -99,14 +114,15 @@ it.each(runtimes)("$cli: a conversation goes on through Switch, Switch back whil
     const other = [await agent.say("third job", added, true), await agent.say("fourth job", added, false)];
     states.set(cli + "-turn", "inProgress");
     other.push(await agent.say("a long job", added, false, "running"));
-    expect(await action("use", "default")).toMatchObject({ code: null, workingAgentsStopped: 1, agentsNotStopped: 0 });
-    expect(agent.isLive()).toBe(false);
-    expect(agent.status()).toBe("offline");
+    states.set(cli + "-turn", "complete"); // the turns after this one end at once
+    const before = notices(runtime.turns).length;
+    expect(await action("use", "default")).toMatchObject({ code: null, agentsNotStopped: 0 });
     expect(agent.frames.filter((f) => f.type === "TURN_INTERRUPTED")).toHaveLength(1);
     if (cli !== "codex") expect(isProcessAlive(other[2]!.pid!)).toBe(false);
-    states.set(cli + "-turn", "complete");
+    const continued = await continuedOnce(runtime.turns, before, "default");
+    await until(() => agent.isLive() && agent.status() === "idle", cli + " goes on by itself", 15_000);
 
-    const back = [await agent.say("go on", "default", true), await agent.say("and now", "default", false)];
+    const back = [continued, await agent.say("go on", "default", false), await agent.say("and now", "default", false)];
     expect((await action("remove", added)).code).toBeNull();
     expect(fs.existsSync(path.join(fake.dataDir, "agent-runtime-accounts", kind, added))).toBe(false);
     expect(agent.isLive()).toBe(true);
@@ -144,10 +160,16 @@ it.runIf(process.platform === "darwin")("agy: an agent that only a background co
     const command = Number(states.read("agy-background.pid"));
     await until(() => agent.frames.some((f) => f.type === "BACKGROUND_TASK_UPDATED"), "the background command is known");
     expect(isProcessAlive(command)).toBe(true);
-    expect(await action("use", added)).toMatchObject({ code: null, workingAgentsStopped: 1, agentsNotStopped: 0 });
-    expect(isProcessAlive(command)).toBe(false);
     states.set("agy-turn", "complete");
-    await agent.say("is it built", added, true);
+    const before = notices(AGY.turns).length;
+    expect(await action("use", added)).toMatchObject({ code: null, agentsNotStopped: 0 });
+    expect(isProcessAlive(command)).toBe(false);
+    const continued = await continuedOnce(AGY.turns, before, added);
+    // Its turn had ended; only the command was cut off.
+    expect(JSON.stringify(continued.text)).toContain("background tasks");
+    expect(JSON.stringify(continued.text)).not.toContain("Your previous turn did not finish");
+    await until(() => agent.status() === "idle", "agy idle again", 15_000);
+    await agent.say("is it built", added, false);
   } finally {
     states.set("agy-turn", "complete");
     agent.socket.terminate();
@@ -166,9 +188,10 @@ it("claude: a command that a Switch stopped is handed over as interrupted, not a
     states.set("claude-turn", "command");
     await agent.say("run the long command", "default", false, "running");
     await until(() => agent.frames.some((f) => f.type === "TOOL_EXECUTION_STARTED"), "the command is known");
-    expect(await action("use", added)).toMatchObject({ code: null, workingAgentsStopped: 1, agentsNotStopped: 0 });
     states.set("claude-turn", "complete");
-    const next = await agent.say("carry on", added, true);
+    const before = notices(claude.turns).length;
+    expect(await action("use", added)).toMatchObject({ code: null, agentsNotStopped: 0 });
+    const next = await continuedOnce(claude.turns, before, added);
     // The new conversation knows only what the journal it is told to read says.
     const file = /read (\/\S+?\/work_journal\/[\w.-]+\.md) completely/.exec(JSON.stringify(next.text).replace(/\\n/g, " "))?.[1];
     expect(file, "the hand-over names the journal to read").toBeTruthy();

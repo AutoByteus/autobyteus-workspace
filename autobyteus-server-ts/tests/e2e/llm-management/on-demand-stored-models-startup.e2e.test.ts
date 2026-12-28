@@ -9,7 +9,7 @@ import WebSocket from "ws";
 import { afterAll, describe, expect, it } from "vitest";
 import type { Rec } from "../helpers/collaboration-root-harness.js";
 import { killBuiltStudios, startBuiltStudio, until, type BuiltStudio } from "../helpers/built-studio-roots.js";
-import { agentStreamFramesOf, waitConnected } from "../helpers/agent-stream-frames.js";
+import { agentStreamFramesOf, memberStreamPath, waitConnected } from "../helpers/agent-stream-frames.js";
 import { buildE2eClientCommandIds } from "../helpers/websocket-command-helpers.js";
 
 // autobyteus-500 G-5 (REQ-016, AC-012; SR-015 R1, SR-016, CR-500-003, CR-500-004): AutoByteus models whose provider is loaded
@@ -34,7 +34,7 @@ const suite = enabled ? describe : describe.skip;
 const LMS = "odm-lms-model";
 const OLL = "odm-oll-model";
 const G5 = "can't start: its saved model";
-type Chat = { model: string; at: number };
+type Chat = { model: string };
 
 suite("AutoByteus models loaded on demand across restarts: started, refused only when read and missing (built server, G-5)", () => {
   let root = "";
@@ -67,7 +67,7 @@ suite("AutoByteus models loaded on demand across restarts: started, refused only
     }
     if (req.url !== "/v1/chat/completions") { res.writeHead(404); res.end(); return; }
     const request = await bodyOf(req);
-    chats.push({ model: String(request.model), at: Date.now() });
+    chats.push({ model: String(request.model) });
     const base = { id: randomUUID(), object: "chat.completion.chunk", created: 1, model: request.model };
     res.writeHead(200, { "content-type": "text/event-stream" });
     res.write(`data: ${JSON.stringify({ ...base, choices: [{ index: 0, delta: { role: "assistant", content: "OK" }, finish_reason: null }] })}\n\n`);
@@ -82,7 +82,7 @@ suite("AutoByteus models loaded on demand across restarts: started, refused only
     if (req.url === "/api/show") { await bodyOf(req); res.end(JSON.stringify({ model_info: {}, parameters: "" })); return; }
     if (req.url !== "/api/chat") { res.writeHead(404); res.end(); return; }
     const request = await bodyOf(req);
-    chats.push({ model: String(request.model), at: Date.now() });
+    chats.push({ model: String(request.model) });
     const part = { model: request.model, created_at: new Date().toISOString(), message: { role: "assistant", content: "OK" }, done: false };
     const done = { model: request.model, created_at: new Date().toISOString(), message: { role: "assistant", content: "" }, done: true,
       done_reason: "stop", total_duration: 1, load_duration: 1, prompt_eval_count: 1, prompt_eval_duration: 1, eval_count: 1, eval_duration: 1 };
@@ -92,19 +92,24 @@ suite("AutoByteus models loaded on demand across restarts: started, refused only
     res.end(`${JSON.stringify(done)}\n`);
   });
 
-  /** The user's message to a run (its own stream) or a team member (the team's stream), until it is answered or refused. */
+  /** The user's message to a run (its own stream) or a team member (sent on the team's stream), until it is answered or refused. */
   const message = async (s: BuiltStudio, route: string, agentRunId: string, model: string, label: string) => {
-    const socket = new WebSocket(`${s.url.replace(/^http/, "ws")}/ws/${route}`);
-    s.sockets.push(socket);
-    const frames: Array<{ type: string; payload: Rec }> = [];
-    socket.on("message", (raw: unknown) => { try { frames.push(...agentStreamFramesOf(JSON.parse(String(raw)) as Rec)); } catch { /* not a frame */ } });
-    await new Promise<void>((resolve, reject) => { socket.once("open", () => resolve()); socket.once("error", reject); });
-    await waitConnected(frames);
+    const open = async (path: string) => {
+      const socket = new WebSocket(`${s.url.replace(/^http/, "ws")}${path}`);
+      s.sockets.push(socket);
+      const frames: Array<{ type: string; payload: Rec }> = [];
+      socket.on("message", (raw: unknown) => { try { frames.push(...agentStreamFramesOf(JSON.parse(String(raw)) as Rec)); } catch { /* not a frame */ } });
+      await new Promise<void>((resolve, reject) => { socket.once("open", () => resolve()); socket.once("error", reject); });
+      await waitConnected(frames);
+      return { socket, frames };
+    };
+    const { socket, frames } = await open(`/ws/${route}`);
+    // A team member's turn is on the member's own stream; the team's stream takes the message and names the member it answers for.
+    const member = route.startsWith("agent-team/") ? await open(memberStreamPath(agentRunId, "agent_team", route.slice("agent-team/".length))) : null;
     const chatsBefore = chats.filter((chat) => chat.model === model).length;
     socket.send(JSON.stringify({ type: "SEND_MESSAGE", payload: { ...buildE2eClientCommandIds(), agent_run_id: agentRunId,
       content: `Hello. Marker ${label}.`, context_file_paths: [], image_urls: [] } }));
-    // A run's own stream is all its own; on a team's stream, a member's frames name it.
-    const mine = () => route.startsWith("agent/") ? frames : frames.filter((f) => JSON.stringify(f).includes(agentRunId));
+    const mine = () => member ? [...frames.filter((f) => JSON.stringify(f).includes(agentRunId)), ...member.frames] : frames;
     const refusal = () => mine().find((f) => f.type === "ERROR" || (f.type === "AGENT_COMMAND_ACK" && f.payload.accepted === false)
       || (f.type === "AGENT_STATUS" && f.payload.status === "error"));
     const answered = () => chats.filter((chat) => chat.model === model).length > chatsBefore
@@ -113,6 +118,7 @@ suite("AutoByteus models loaded on demand across restarts: started, refused only
       .catch((error) => { throw new Error(`${error}; chats ${chats.length}; frames: ${JSON.stringify(mine().map((f) => [f.type, JSON.stringify(f.payload).slice(0, 200)]))}`); });
     await new Promise((resolve) => setTimeout(resolve, 1_500));
     socket.close();
+    member?.socket.close();
     const errorText = JSON.stringify(mine().filter((f) => f.type === "ERROR" || f.type === "AGENT_COMMAND_ACK" || f.type === "AGENT_STATUS")
       .map((f) => f.payload));
     return { answered: answered(), errorText, chats: chats.filter((chat) => chat.model === model).length - chatsBefore };

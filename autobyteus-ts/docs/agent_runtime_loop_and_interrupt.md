@@ -320,11 +320,12 @@ message ingestion.
 Native turn execution distinguishes a failed operation from a dead logical
 agent. When `AgentTurnRunner` catches a non-interrupt execution failure, it asks
 the memory-owned protocol-safety boundary to terminalize any unmatched native
-tool calls for that turn. Successful repair publishes a diagnostic
-`AgentTurnRecoveredEvent`, settles the turn with the `recovered` outcome, and
-allows `AgentWorker` to derive idle and accept the next user message. The
-worker's unexpected outer runner-failure boundary applies the same repair
-before deciding that the runtime is terminal.
+tool calls for that turn. Successful repair publishes the error as the end of
+that turn (`AgentTurnRunner.Recovered`, effect `terminal`: the agent recovered,
+the turn failed), then `AgentTurnRecoveredEvent`, settles the turn with the
+`recovered` outcome, and allows `AgentWorker` to derive idle and accept the next
+user message. The worker's unexpected outer runner-failure boundary applies the
+same repair before deciding that the runtime is terminal.
 
 If protocol repair or persistence fails, the runtime publishes a terminal
 turn error rather than claiming recovery. This boundary does not retry the

@@ -1,0 +1,11 @@
+==== excerpt of /private/tmp/ab944.yXGTEf/logs/IMP-19-mdns.log
+# check: IMP-19
+# command: (cd autobyteus-server-ts; HOME=/private/tmp/ab944.yXGTEf/home.MAp0IH COREPACK_HOME=<home>/.cache/node/corepack RUN_LOCAL_NETWORK_MDNS=1 pnpm exec vitest run tests/integration/private-network --no-watch --maxWorkers=2)
+# commit: fb94197a58
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-24 07:27 CET, load 5.86 6.97 7.51
+ ✓ tests/integration/private-network/local-network-mdns.integration.test.ts (1 test) 2021ms
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Duration  2.71s (transform 164ms, setup 158ms, import 75ms, tests 2.02s, environment 0ms)
+exit 0

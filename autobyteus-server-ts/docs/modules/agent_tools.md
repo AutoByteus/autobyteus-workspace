@@ -77,8 +77,7 @@ other runtimes' Agent Tools MCP session accept the same arguments:
 - The parsers that run before `BaseTool` and are shared with the tool's Agent Tools
   MCP adapter apply the same rule first to their own list and object fields:
   `parseProjectTaskToolInput` (`workspaces`, `context_files`, `depends_on`, every list or
-  object parameter the tool declares), `parseCreateComputerInput` /
-  `parseRunInComputerInput` (`sharedFolders`, `autobyteus`, `argv`) and
+  object parameter the tool declares) and
   `normalizeExplicitAgentCommunicationReferenceFiles` (`send_message_to`'s
   `reference_files`). Text that is not JSON of the field's type reaches the parser's
   existing checks unchanged: `workspaces: ""` is still refused (it must not become `[]`,
@@ -87,6 +86,9 @@ other runtimes' Agent Tools MCP session accept the same arguments:
   non-plain object) run on the parsed items as before. A new list or object parameter of
   a project-task tool is covered by declaring it; a new shared parser applies the rule
   to its own fields.
+- `ExtensionToolGateway`, for every extension's tool: each top-level argument the
+  tool declares as a list or an object (the computer tools' `sharedFolders`,
+  `autobyteus` and `argv` among them), before the declared-schema check.
 - Not covered: application tools (`ApplicationAgentTool` validates the installed
   application's JSON Schema with AJV itself) and the Agent Tools MCP adapters of the
   other tools, which parse their own raw arguments.
@@ -95,7 +97,11 @@ other runtimes' Agent Tools MCP session accept the same arguments:
 
 `src/agent-execution/shared/runtime-agent-tool-exposure.ts` is the common
 runtime-neutral boundary before native schemas or Agent Tools MCP projection.
-It trims and deduplicates configured `AgentDefinition.toolNames`. For every
+It trims and deduplicates the selected tool names: the agent's own
+`AgentDefinition.toolNames`, then, for a member of an agent Team, the
+[Team's tools](./agent_team_definition.md#team-tools) (`selectedToolNames`,
+reading `MemberExecutionContext.teamToolNames` each time, so resolving is
+asynchronous). For every
 run with a `MemberExecutionContext`, `automaticCollaborationToolNames(context)`
 then unions:
 
@@ -108,8 +114,10 @@ then unions:
 
 Last, for every run with or without a member context, the exposure adds the
 platform-given tools, `PLATFORM_GIVEN_TOOL_NAMES` (today only `search_memory`,
-which searches every agent's semantic memory, the global one and the past
-work of every run; see [Memory Search](./memory_search.md#entry-points)). Every run on every
+which searches the semantic memory and past work of the asking run's
+[memory home](./agent_memory.md#memory-homes-autobyteus-978): an application's
+agent finds its own application's memory, every other agent the node's without
+the applications'; see [Memory Search](./memory_search.md#entry-points)). Every run on every
 runtime has them, application-owned runs included, and a definition that also
 lists one gets it once, in its configured position.
 
@@ -127,13 +135,21 @@ Application-owned runs have no member context, so they get no collaboration
 tools and otherwise keep their explicitly configured set plus the
 platform-given tools. Browser, media, publishing, `list_available_agents`,
 `list_peer_nodes` and configured MCP-origin tools remain explicitly selected and availability-gated.
-`list_available_agent_runtimes` is explicitly selected too; it is always offered
-when selected (see [Agent Runtimes Tool](#agent-runtimes-tool)).
+`list_available_agent_runtimes` and `switch_agent_runtime_account` are explicitly
+selected too; they are always offered when selected (see
+[Agent Runtimes Tool](#agent-runtimes-tool)).
+
+**Extension tools** are not named in `toolNames`. The exposure carries the
+definition's `extensionIds`, and each runtime adds the tools those extensions
+give now, natively or as `extension_agent_tool` routes of Agent Tools MCP. An
+application's run gets them only from the computer engine extension (see
+[Extensions](./extensions.md#tools-and-skills-for-agents)).
 
 The native AutoByteus backend owns an additional runtime-derived baseline. For
 ordinary native standalone or team runs, it prepends exactly `run_bash`,
-`read_file`, `edit_file`, and `write_file` before delegating to the shared
-normalization and team-tool composition. The baseline is deduplicated with
+`read_file`, `edit_file`, and `write_file` before the selected names (the
+agent's own, then its Team's) and delegating to the shared
+normalization and collaboration-tool composition. The baseline is deduplicated with
 configured names, materialized through the existing native registry, and never
 written back to `AgentDefinition.toolNames`. Mixed-team filtering may remove
 legacy local task tools but does not remove any foundation tool. The existing
@@ -169,7 +185,7 @@ Direct native compaction bypasses Agent construction entirely and sends no tool
 schemas to its isolated LLM. The former exact-ID Memory Compactor empty-tool
 exception is removed. It must not be used to infer tool exposure for ordinary
 agents: even an ordinary empty persisted `toolNames` set receives the native
-four-tool baseline and applicable Team tools.
+four-tool baseline, its Team's tools and the applicable collaboration tools.
 
 Claude Agent SDK and Codex App Server continue to call the runtime-neutral
 boundary directly. They do not inherit the native baseline; their configured
@@ -246,7 +262,8 @@ the same strict shape.
 registered together by `register-agent-discovery-tools.ts`) are **opt-in** tools
 (REQ-001; autobyteus-261 DEC-401; autobyteus-492): they are registered in the tool registry
 (category Agent Communication) so they appear in the tool picker, and an agent gets
-one only when its definition's `toolNames` select it. None is ever added
+one only when its definition's `toolNames`, or its
+[Team's](./agent_team_definition.md#team-tools), select it. None is ever added
 automatically. `RuntimeAgentToolExposure.listAvailableAgentsEnabled`,
 `listPeerNodesEnabled` and `listRunningAgentsEnabled` record the selection. All have the same availability:
 a sender whose member context can list (a run that can delegate).
@@ -310,7 +327,8 @@ reaches only addresses already in its run.
 
 `list_available_agent_runtimes` (`src/agent-tools/agent-runtimes/`, registered by
 `register-agent-runtimes-tools.ts`, category System) is an **opt-in** tool: it is in the
-tool picker, and an agent gets it only when its definition's `toolNames` list it. It takes
+tool picker, and an agent gets it only when its definition's `toolNames`, or its
+[Team's](./agent_team_definition.md#team-tools), list it. It takes
 an optional `runtime` ID and an optional `node` (a peer node's name from `list_peer_nodes`; autobyteus-771 DEC-017)
 and needs no member context, so standalone agents can use it too. It returns
 this node's `AvailableAgentRuntimesReport` (with `node`, that node's own report, asked through `PeerDiscoveryChannel`;
@@ -324,6 +342,51 @@ MCP adapter (`list-available-agent-runtimes-mcp-adapter-provider.ts`,
 On a server that does not compose the service it answers "list_available_agent_runtimes is
 not available on this server." (on AutoByteus as the tool's error, over MCP as an error
 result).
+
+### Accounts (autobyteus-979)
+
+An agent whose tools include `switch_agent_runtime_account` gets this node's answer **by
+account** (without `node`; with or without `runtime`). Each host passes the agent's tool
+names to the contract (`canSwitchAccounts`): `session.enabledTools` over MCP, the requested
+tool names when the AutoByteus resolver binds the tool. Everybody else, peers included,
+gets the report above, and no other account is read for them.
+
+A runtime that runs on an account has no `signIn`, `limits` or `limitsNote` on its entry and
+no `accountIdentityId`; its accounts hold them:
+
+| Field | Meaning |
+| --- | --- |
+| `accountInUse` | The account the runtime uses now; the entry's `models`, with their blocks, are what it can run |
+| `otherAccounts` | Every other account, in the page's order; left out when there is none |
+| `accountId` (in each) | The account's stable ID, the input of the switch |
+| `email`, `organization` | As the vendor reports them; left out when unknown |
+| `limits`, `limitsNote` | As on an entry, for this account |
+| `signIn` | `"signed out"` (then no `limits`) or `"not checked"` |
+
+```json
+{"runtime": "claude_agent_sdk", "name": "Claude Agent SDK", "models": ["…"],
+ "accountInUse": {"accountId": "65ef…", "email": "a@example.com",
+   "limits": [{"name": "Weekly", "remainingPercent": 60, "resetsAt": "2027-01-02T16:00:00.000Z"}]},
+ "otherAccounts": [{"accountId": "default", "email": "b@example.com", "signIn": "signed out"}]}
+```
+
+An entry without an account (AutoByteus, an API key, a relay, a runtime without accounts)
+keeps the shape above. An account's email appears only in these two tools' answers, and so
+in the asking agent's history and work journal; never in logs or a peer's answer.
+
+`switch_agent_runtime_account` (same folder, both hosts) takes `runtime` and `account_id`,
+both required, and calls the page's own switch,
+`AgentRuntimeStatusService.useAccount`. It answers `{"runtime", "accountInUse":
+{"accountId", "email", "organization"}, "agentsFailedToStop"}`; the asking agent is not
+counted. Its text says it is used only when the user asked for the switch or agreed to it:
+that agreement is the agent's to keep, not checked in code. A refusal is an error text that
+ends "Nothing was changed." (unknown runtime or account, signed out, sign-in or accounts
+unreadable, runtime not installed, another account change in progress); any other error says to
+call the list tool and see which account is in use. When the asking agent runs on the
+switched runtime, it gets the result and is stopped after its turn
+([After an account change](restart_resume.md#after-an-account-change)); the MCP adapter
+passes its run (`session.sender.senderRunId`). An AutoByteus agent runs on no account.
+Its work journal line is `Switch agent runtime account: <runtime> to <email, or account ID>`.
 
 ## Server-Hosted Agent Tools MCP Server
 
@@ -355,7 +418,7 @@ the new listener. `tools/list` returns only tools enabled for that run-session,
 and `tools/call` rejects unknown or unconfigured tools before executor dispatch.
 The default adapter catalog supports
 `send_message_to`, `get_handoff_rules`, browser, media, task-delegation, `publish_artifacts`,
-`list_available_agents`, `list_peer_nodes`, `list_available_agent_runtimes` and model-routing (`propose_runtime_and_model`, the Model Router agent's; see [Model Routing](model_routing.md)) tool families by delegating to their existing family manifests/services instead
+`list_available_agents`, `list_peer_nodes`, `list_available_agent_runtimes`, `switch_agent_runtime_account` and model-routing (`propose_runtime_and_model`, the Model Router agent's; see [Model Routing](model_routing.md)) tool families by delegating to their existing family manifests/services instead
 of runtime-specific handlers. Configured MCP-origin tools delegate through the
 registry-created tool and existing MCP proxy path, preserving registered names
 such as prefixed `db_query` at the provider boundary while the proxy owns the

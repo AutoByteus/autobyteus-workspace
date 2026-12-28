@@ -1,0 +1,96 @@
+# API-40 fresh-start build; commit cbac7983b4 (code 5932b76a2f), fresh clone /private/tmp/api687/clone, macOS 26.6 arm64, node v22.23.1, 2026-12-24
+# commands: git clone --no-local; pnpm install --frozen-lockfile; hygiene and licensing checks; pnpm build:electron:mac -- --arm64 with the release settings
+Generating 48x48 PNG icon...
+Generating 64x64 PNG icon...
+Generating 128x128 PNG icon...
+Generating 256x256 PNG icon...
+Generating 512x512 PNG icon...
+Generating 1024x1024 PNG icon...
+Generating Windows ICO icon...
+Generating macOS ICNS icon...
+Icon generation completed successfully
+Starting electron-builder...
+  • electron-builder  version=25.1.8 os=25.6.0
+  • @electron/rebuild already used by electron-builder, please consider to remove excess dependency from devDependencies
+To ensure your native dependencies are always matched electron version, simply add script `"postinstall": "electron-builder install-app-deps" to your `package.json`
+  • executing @electron/rebuild  electronVersion=42.11.16 arch=arm64 buildFromSource=false appDir=./
+  • installing native dependencies  arch=arm64
+  • completed installing native dependencies
+  • packaging       platform=darwin arch=arm64 electron=42.11.16 appOutDir=electron-dist/mac-arm64
+Normalizing packaged terminal native resources...
+  Normalized execute bits on 3 node-pty spawn-helper file(s)
+  • skipped macOS code signing  reason=identity explicitly is set to null
+  • building        target=DMG arch=arm64 file=electron-dist/AutoByteus_personal_macos-arm64-1.5.21-beta.3.dmg
+  • building        target=macOS zip arch=arm64 file=electron-dist/AutoByteus_personal_macos-arm64-1.5.21-beta.3.zip
+  • Detected arm64 process, HFS+ is unavailable. Creating dmg with APFS - supports Mac OSX 10.12+
+  • Above command failed, retrying 5 more times
+  ⨯ unable to execute hdiutil  args=["resize","-size","1984112298.3","/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/t-ykcQhx/0.dmg"] code=undefined error=Exit code: 35. Command failed: hdiutil resize -size 1
+hdiutil: resize: failed. Resource temporarily unavailable (35)
+                                 hdiutil: resize: failed. Resource temporarily unavailable (35)
+  • Above command failed, retrying 5 more times
+  ⨯ unable to execute hdiutil  args=["resize","-size","1984112298.3","/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/t-ykcQhx/0.dmg"] code=undefined error=Exit code: 35. Command failed: hdiutil resize -size 1
+hdiutil: resize: failed. Resource temporarily unavailable (35)
+                                 hdiutil: resize: failed. Resource temporarily unavailable (35)
+  • Above command failed, retrying 5 more times
+  ⨯ unable to execute hdiutil  args=["resize","-size","1984112298.3","/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/t-ykcQhx/0.dmg"] code=undefined error=Exit code: 35. Command failed: hdiutil resize -size 1
+hdiutil: resize: failed. Resource temporarily unavailable (35)
+                                 hdiutil: resize: failed. Resource temporarily unavailable (35)
+  • Above command failed, retrying 5 more times
+  ⨯ unable to execute hdiutil  args=["resize","-size","1984112298.3","/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/t-ykcQhx/0.dmg"] code=undefined error=Exit code: 35. Command failed: hdiutil resize -size 1
+hdiutil: resize: failed. Resource temporarily unavailable (35)
+                                 hdiutil: resize: failed. Resource temporarily unavailable (35)
+  • Above command failed, retrying 5 more times
+  ⨯ unable to execute hdiutil  args=["resize","-size","1984112298.3","/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/t-ykcQhx/0.dmg"] code=undefined error=Exit code: 35. Command failed: hdiutil resize -size 1
+hdiutil: resize: failed. Resource temporarily unavailable (35)
+                                 hdiutil: resize: failed. Resource temporarily unavailable (35)
+  • Above command failed, retrying 5 more times
+  ⨯ unable to execute hdiutil  args=["resize","-size","1984112298.3","/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/t-ykcQhx/0.dmg"] code=undefined error=Exit code: 35. Command failed: hdiutil resize -size 1
+hdiutil: resize: failed. Resource temporarily unavailable (35)
+                                 hdiutil: resize: failed. Resource temporarily unavailable (35)
+  • building block map  blockMapFile=electron-dist/AutoByteus_personal_macos-arm64-1.5.21-beta.3.zip.blockmap
+Build process failed: Error: Exit code: 35. Command failed: hdiutil resize -size 1984112298.3 /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/t-ykcQhx/0.dmg
+hdiutil: resize: failed. Resource temporarily unavailable (35)
+hdiutil: resize: failed. Resource temporarily unavailable (35)
+    at /private/tmp/api687/clone/node_modules/.pnpm/builder-util@25.1.7/node_modules/builder-util/src/util.ts:138:18
+    at ChildProcess.exithandler (node:child_process:424:5)
+    at ChildProcess.emit (node:events:519:28)
+    at maybeClose (node:internal/child_process:1101:16)
+    at Socket.<anonymous> (node:internal/child_process:456:11)
+    at Socket.emit (node:events:519:28)
+    at Pipe.<anonymous> (node:net:347:12)
+ ELIFECYCLE  Command failed with exit code 1.
+exit 1
+
+## second run of the packaging command alone (hdiutil was busy in the first)
+  Normalized execute bits on 3 node-pty spawn-helper file(s)
+  • skipped macOS code signing  reason=identity explicitly is set to null
+  • building        target=DMG arch=arm64 file=electron-dist/AutoByteus_personal_macos-arm64-1.5.21-beta.3.dmg
+  • building        target=macOS zip arch=arm64 file=electron-dist/AutoByteus_personal_macos-arm64-1.5.21-beta.3.zip
+  • Detected arm64 process, HFS+ is unavailable. Creating dmg with APFS - supports Mac OSX 10.12+
+  • building block map  blockMapFile=electron-dist/AutoByteus_personal_macos-arm64-1.5.21-beta.3.dmg.blockmap
+  • building block map  blockMapFile=electron-dist/AutoByteus_personal_macos-arm64-1.5.21-beta.3.zip.blockmap
+Build completed: [
+  '/private/tmp/api687/clone/autobyteus-web/electron-dist/AutoByteus_personal_macos-arm64-1.5.21-beta.3.dmg.blockmap',
+  '/private/tmp/api687/clone/autobyteus-web/electron-dist/AutoByteus_personal_macos-arm64-1.5.21-beta.3.dmg',
+  '/private/tmp/api687/clone/autobyteus-web/electron-dist/AutoByteus_personal_macos-arm64-1.5.21-beta.3.zip.blockmap',
+  '/private/tmp/api687/clone/autobyteus-web/electron-dist/AutoByteus_personal_macos-arm64-1.5.21-beta.3.zip'
+]
+exit 0 13:42:35
+## verify steps of release-desktop.yml, with the spawn probe
+# API-40 release-desktop.yml verify steps (macOS ARM64), commit cbac7983b4 2026-12-24T13:43:29Z
+schema engine: autobyteus-web/resources/server/node_modules/.pnpm/@prisma+engines@5.22.0/node_modules/@prisma/engines
+query engine: autobyteus-web/resources/server/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/.prisma/client
+[terminal-runtime] node-pty root: /private/tmp/api687/clone/autobyteus-web/resources/server/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty
+[terminal-runtime] ok target helper: /private/tmp/api687/clone/autobyteus-web/resources/server/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty/prebuilds/darwin-arm64/spawn-helper
+[terminal-runtime] ok selected helper: /private/tmp/api687/clone/autobyteus-web/resources/server/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty/build/Release/spawn-helper
+[terminal-runtime] node-pty root: /private/tmp/api687/clone/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/Resources/server/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty
+[terminal-runtime] ok target helper: /private/tmp/api687/clone/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/Resources/server/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty/prebuilds/darwin-arm64/spawn-helper
+[terminal-runtime] ok selected helper: /private/tmp/api687/clone/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/Resources/server/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty/build/Release/spawn-helper
+[terminal-runtime] node-pty root: /private/tmp/api687/clone/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/Resources/server/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty
+[terminal-runtime] ok target helper: /private/tmp/api687/clone/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/Resources/server/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty/prebuilds/darwin-arm64/spawn-helper
+[terminal-runtime] ok selected helper: /private/tmp/api687/clone/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/Resources/server/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty/build/Release/spawn-helper
+VERIFIED
+[terminal-runtime] node-pty root: /private/tmp/api687/clone/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/Resources/server/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty
+[terminal-runtime] ok target helper: /private/tmp/api687/clone/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/Resources/server/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty/prebuilds/darwin-arm64/spawn-helper
+[terminal-runtime] ok selected helper: /private/tmp/api687/clone/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/Resources/server/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty/build/Release/spawn-helper
+[terminal-runtime] ok: node-pty spawn probe

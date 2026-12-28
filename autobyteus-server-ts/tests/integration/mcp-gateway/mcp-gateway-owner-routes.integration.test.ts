@@ -1,5 +1,5 @@
 // The MCP gateway panel's owner routes (autobyteus-916 REQ-001): the addresses route passes the asking window's node
-// address on and answers with the list. Who may call it is the route prefix rule (node-route-permissions test).
+// address on and answers with the list. Who may call it: the owner, as these are not on the phone list (node-route-permissions test).
 import fastify from "fastify";
 import { describe, expect, it, vi } from "vitest";
 import { registerMcpGatewayOwnerRoutes } from "../../../src/api/rest/mcp-gateway.js";

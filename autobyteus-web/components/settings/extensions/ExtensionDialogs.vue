@@ -27,7 +27,7 @@
     <div v-if="removeItem" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" data-testid="extension-remove-overlay" @click.self="store.removeFor = null" @keydown.esc="store.removeFor = null">
       <div class="w-full max-w-md rounded-lg bg-white p-6 shadow-xl" role="alertdialog" aria-modal="true" aria-labelledby="extension-remove-title" aria-describedby="extension-remove-text" data-testid="extension-remove-dialog">
         <h3 id="extension-remove-title" class="text-lg font-semibold text-gray-900">{{ t('extensions.remove.title', { name: nameOf(removeItem) }) }}</h3>
-        <p id="extension-remove-text" class="mt-2 text-sm leading-6 text-gray-600">{{ removeText(removeItem) }}</p>
+        <p id="extension-remove-text" class="mt-2 text-sm leading-6 text-gray-600" :lang="removeText?.lang">{{ removeText?.text }}</p>
         <!-- autobyteus-808 (flow 5.9): Remove names the kept computers that go with the engine. -->
         <ul v-if="removeItem.id === 'computer-engine' && keptNames.length" class="mt-2 list-disc pl-5 text-sm leading-6 text-gray-800" data-testid="engine-remove-kept">
           <li v-for="name in keptNames" :key="name">{{ name }}</li>
@@ -36,6 +36,18 @@
         <div class="mt-6 flex justify-end gap-2">
           <button ref="removeCancel" type="button" class="rounded-md border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" @click="store.removeFor = null">{{ t('extensions.dialog.cancel') }}</button>
           <button type="button" class="rounded-md bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-2" data-testid="extension-remove-confirm" @click="confirmRemove(removeItem.id)">{{ t('extensions.remove.confirm') }}</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- autobyteus-834: Turn off asks first when the extension says what stops. -->
+    <div v-if="turnOffItem" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" data-testid="extension-turn-off-overlay" @click.self="store.turnOffFor = null" @keydown.esc="store.turnOffFor = null">
+      <div class="w-full max-w-md rounded-lg bg-white p-6 shadow-xl" role="alertdialog" aria-modal="true" aria-labelledby="extension-turn-off-title" aria-describedby="extension-turn-off-text" data-testid="extension-turn-off-dialog">
+        <h3 id="extension-turn-off-title" class="text-lg font-semibold text-gray-900">{{ t('extensions.turnOff.title', { name: nameOf(turnOffItem) }) }}</h3>
+        <p id="extension-turn-off-text" class="mt-2 text-sm leading-6 text-gray-600" :lang="turnOffText.lang">{{ turnOffText.text }}</p>
+        <div class="mt-6 flex justify-end gap-2">
+          <button ref="turnOffCancel" type="button" class="rounded-md border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" data-testid="extension-turn-off-cancel" @click="store.turnOffFor = null">{{ t('extensions.dialog.cancel') }}</button>
+          <button type="button" class="rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2" data-testid="extension-turn-off-confirm" @click="store.setEnabled(turnOffItem.id, false)">{{ t('extensions.turnOff.confirm') }}</button>
         </div>
       </div>
     </div>
@@ -58,7 +70,7 @@
 import { computed, nextTick, ref, watch } from 'vue';
 import { useLocalization } from '~/composables/useLocalization';
 import { useExtensionsStore } from '~/stores/extensionsStore';
-import { extensionTextOf, type ExtensionItem } from '~/types/extensions';
+import { SHARED_FILE_SYSTEM_ROLE, extensionTextOf, extensionWarningTextOf, type ExtensionItem } from '~/types/extensions';
 import { useManagedComputersStore } from '~/stores/managedComputersStore';
 
 /**
@@ -72,6 +84,7 @@ const copied = ref(false);
 const logClose = ref<HTMLButtonElement | null>(null);
 const removeCancel = ref<HTMLButtonElement | null>(null);
 const updateCancel = ref<HTMLButtonElement | null>(null);
+const turnOffCancel = ref<HTMLButtonElement | null>(null);
 const computers = useManagedComputersStore();
 const engineItem = computed(() => store.itemOf('computer-engine'));
 const keptNames = computed(() => computers.kept.map((computer) => computer.owner.name));
@@ -80,12 +93,25 @@ const nameOf = (item: ExtensionItem): string => extensionTextOf(item, String(res
 const logItem = computed(() => (store.logFor ? store.itemOf(store.logFor) : null));
 const removeItem = computed(() => (store.removeFor ? store.itemOf(store.removeFor) : null));
 const nodeName = computed(() => props.nodeName);
-/** Voice Input and the Computer Engine have their own Remove text (what it deletes); another extension the general one. */
-const removeText = (item: ExtensionItem): string => (item.id === 'voice-input'
-  ? t('extensions.remove.text.voice-input', { node: nodeName.value })
-  : item.id === 'computer-engine'
-    ? t(keptNames.value.length ? 'computerEngine.removeWithKept' : 'computerEngine.removeNoKept', { node: nodeName.value })
-    : t('extensions.remove.text.general', { name: nameOf(item), node: nodeName.value }));
+/** The question stays only while the extension still says that something stops. */
+const turnOffItem = computed(() => {
+  const item = store.turnOffFor ? store.itemOf(store.turnOffFor) : null;
+  return item?.enabled && item.turnOffWarning ? item : null;
+});
+const warningText = (warning: ExtensionItem['turnOffWarning']) => extensionWarningTextOf(warning, String(resolvedLocale.value ?? 'en'), nodeName.value);
+const turnOffText = computed(() => warningText(turnOffItem.value?.turnOffWarning ?? null));
+/**
+ * An extension may say itself what Remove stops (autobyteus-945). Otherwise Voice Input, the Computer Engine and Shared
+ * File System have their own text, and another extension the general one.
+ */
+const removeText = computed((): { text: string; lang?: string } | null => {
+  const item = removeItem.value;
+  if (!item) return null;
+  if (item.removeWarning) return warningText(item.removeWarning);
+  if (item.id === 'voice-input') return { text: t('extensions.remove.text.voice-input', { node: nodeName.value }) };
+  if (item.id === 'computer-engine') return { text: t(keptNames.value.length ? 'computerEngine.removeWithKept' : 'computerEngine.removeNoKept', { node: nodeName.value }) };
+  return { text: t(item.provides === SHARED_FILE_SYSTEM_ROLE ? 'extensions.remove.text.shared-file-system' : 'extensions.remove.text.general', { name: nameOf(item), node: nodeName.value }) };
+});
 
 /** The Computer Engine's Remove also forgets its kept computers' nodes (DS-016b); another extension is removed alone. */
 const confirmRemove = (id: string) => (id === 'computer-engine' ? computers.confirmRemoveEngine() : store.remove(id));
@@ -99,6 +125,7 @@ watch(() => store.removeFor, async (value) => {
   removeCancel.value?.focus();
 });
 watch(() => computers.updateAsk, async (value) => { if (value) { await nextTick(); updateCancel.value?.focus(); } });
+watch(() => store.turnOffFor, async (value) => { if (value) { await nextTick(); turnOffCancel.value?.focus(); } });
 
 async function copyLog(): Promise<void> {
   try {

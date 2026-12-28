@@ -1,0 +1,13 @@
+{"view":{"run":{"id":"desktop_operator_189c1d_913d96bd7d564114aa6bf4aa8b5020b4","agentName":"desktop-operator-189c1d"}}}
+{"act":{"run":{"id":"desktop_operator_189c1d_913d96bd7d564114aa6bf4aa8b5020b4","agentName":"desktop-operator-189c1d"},"action":{"type":"click","x":10,"y":20,"button":"left","count":1}}}
+{"act":{"run":{"id":"desktop_operator_189c1d_913d96bd7d564114aa6bf4aa8b5020b4","agentName":"desktop-operator-189c1d"},"action":{"type":"drag","x":1,"y":2,"toX":3,"toY":4}}}
+{"act":{"run":{"id":"desktop_operator_189c1d_913d96bd7d564114aa6bf4aa8b5020b4","agentName":"desktop-operator-189c1d"},"action":{"type":"scroll","x":5,"y":6,"direction":"down","steps":3}}}
+{"act":{"run":{"id":"desktop_operator_189c1d_913d96bd7d564114aa6bf4aa8b5020b4","agentName":"desktop-operator-189c1d"},"action":{"type":"type","text":"Grüße € 你好","terminal":false}}}
+{"act":{"run":{"id":"desktop_operator_189c1d_913d96bd7d564114aa6bf4aa8b5020b4","agentName":"desktop-operator-189c1d"},"action":{"type":"keys","keys":"enter"}}}
+{"act":{"run":{"id":"desktop_operator_189c1d_913d96bd7d564114aa6bf4aa8b5020b4","agentName":"desktop-operator-189c1d"},"action":{"type":"keys","keys":"ctrl+l"}}}
+{"view":{"run":{"id":"desktop_mcp_d9f2b3_6a205bf351e8472b9261ecad69f31b1e","agentName":"desktop-mcp-d9f2b3"}}}
+{"act":{"run":{"id":"desktop_mcp_d9f2b3_6a205bf351e8472b9261ecad69f31b1e","agentName":"desktop-mcp-d9f2b3"},"action":{"type":"click","x":7,"y":8,"button":"right","count":2}}}
+{"act":{"run":{"id":"desktop_mcp_d9f2b3_6a205bf351e8472b9261ecad69f31b1e","agentName":"desktop-mcp-d9f2b3"},"action":{"type":"keys","keys":"ctrl+l"}}}
+{"view":{"run":{"id":"desktop_member_cb44bd_98833ab13c414dc3a8f76fb532c15bb0","agentName":"desktop-member-cb44bd"}}}
+{"stop":{"removing":false}}
+{"stop":{"removing":true}}

@@ -1,0 +1,52 @@
+# IMP-11: server typecheck and unit suite
+Environment: macOS 26.5.2 arm64, node v22.23.1, env -i, vitest --maxWorkers=2
+Date: 2026-12-23
+
+## Typecheck at dfbd5f6a19: pnpm -C autobyteus-server-ts typecheck
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 13.9s
+[typecheck] server tests (tsconfig.tests.json): 773 errors, exit 2, 43.7s
+[typecheck] production errors: 0; test-file errors: 773 in 265 files (baseline 773 in 265 files)
+[typecheck] PASS
+
+## Full unit suite at c28b366c40: pnpm -C autobyteus-server-ts test:unit
+ FAIL  tests/architecture/build-release/server-package-contents.test.ts > the server package
+ FAIL  tests/architecture/others/node-access-boundaries.test.ts > node access boundaries > registers every node WebSocket route behind the gate, except /graphql and /rest/remote/run-observations
+ FAIL  tests/architecture/others/node-access-boundaries.test.ts > node access boundaries > names every scenario of the contract's table (NAS-01…) in at least one test
+ FAIL  tests/architecture/others/studio-start-declares-mcp-startup-load.test.ts > the Studio start path declares the startup load of configured MCP tools > declares it once, right after the Studio is built and before restart resume and the background load
+ FAIL  tests/architecture/others/user-file-replies.test.ts > user file replies (autobyteus-416) > streams a file only in sendUserFile
+ FAIL  tests/architecture/others/web-generated-graphql-current.test.ts > autobyteus-web/generated/graphql.ts > equals the web codegen output for the current server schema, and the check fails on a changed schema
+ FAIL  tests/unit/standalone-application-host/standalone-application-host-delegation.test.ts > the standalone application host composes delegation (autobyteus-461 SR-052) > a run that is not application-bound delegates, and its Task's closure stops the new run
+ FAIL  tests/unit/standalone-application-host/standalone-application-host-delegation.test.ts > the standalone application host refuses the user's delete of its application's runs (autobyteus-80 UC-022: UC-003 on this host) > an app agent run and an app team run are refused through the host's run history, bound to the platform
+ FAIL  tests/unit/standalone-application-host/standalone-application-host-lifecycle.test.ts > standalone application host latest-Personal prerequisite lifecycle > opens the data dir in the host's order (design case 39): Part 1, logging, Part 2, file-tool paths, Prisma, token usage, vault, app data
+ FAIL  tests/unit/standalone-application-host/standalone-application-host-lifecycle.test.ts > standalone application host latest-Personal prerequisite lifecycle > runs phases 5-10 in order before event-pipeline and application construction
+ FAIL  tests/unit/standalone-application-host/standalone-application-host-lifecycle.test.ts > standalone application host latest-Personal prerequisite lifecycle > keeps token history held back and strict TeamRun admission without blocking a current-schema run
+ FAIL  tests/unit/standalone-application-host/standalone-application-host-lifecycle.test.ts > standalone application host latest-Personal prerequisite lifecycle > starts with only custom providers held back while readable-provider identity is missing (AC-004)
+ FAIL  tests/unit/standalone-application-host/standalone-application-host-lifecycle.test.ts > standalone application host latest-Personal prerequisite lifecycle > starts with only custom providers held back while readable-provider identity is running (AC-004)
+ FAIL  tests/unit/standalone-application-host/standalone-application-host-lifecycle.test.ts > standalone application host latest-Personal prerequisite lifecycle > starts with only custom providers held back while readable-provider identity is failed (AC-004)
+ FAIL  tests/unit/standalone-application-host/standalone-application-host-lifecycle.test.ts > standalone application host latest-Personal prerequisite lifecycle > unwinds the bound definition and Agent Tools owners when general run assembly fails
+ FAIL  tests/unit/standalone-application-host/standalone-application-host-lifecycle.test.ts > standalone application host latest-Personal prerequisite lifecycle > autobyteus-80 AR-013: binds its one late application host after the platform build, before recovery, and releases it after the platform stops
+ FAIL  tests/unit/standalone-application-host/standalone-application-host-lifecycle.test.ts > standalone application host latest-Personal prerequisite lifecycle > unwinds general, Agent Tools, and definition owners when application assembly fails
+ FAIL  tests/unit/standalone-application-host/standalone-application-host-lifecycle.test.ts > standalone application host latest-Personal prerequisite lifecycle > uses independent package admission for attachment status MISSING
+ FAIL  tests/unit/standalone-application-host/standalone-application-host-lifecycle.test.ts > standalone application host latest-Personal prerequisite lifecycle > uses independent package admission for attachment status NOT_RUN
+ FAIL  tests/unit/standalone-application-host/standalone-application-host-lifecycle.test.ts > standalone application host latest-Personal prerequisite lifecycle > uses independent package admission for attachment status RUNNING
+ FAIL  tests/unit/standalone-application-host/standalone-application-host-lifecycle.test.ts > standalone application host latest-Personal prerequisite lifecycle > uses independent package admission for attachment status FAILED
+ FAIL  tests/unit/standalone-application-host/standalone-application-host-lifecycle.test.ts > standalone application host latest-Personal prerequisite lifecycle > uses independent package admission for attachment status SUCCEEDED_WITH_WARNINGS
+ FAIL  tests/unit/standalone-application-host/standalone-application-host-lifecycle.test.ts > standalone application host latest-Personal prerequisite lifecycle > uses independent package admission for attachment status SUCCEEDED
+ Test Files  7 failed | 1296 passed | 5 skipped (1308)
+      Tests  22 failed | 11648 passed | 14 skipped (11684)
+   Duration  966.84s (transform 23.75s, setup 58.69s, import 382.81s, tests 408.69s, environment 68ms)
+
+## The seven files that failed, rerun at 56c2cb48ea (dist built)
+ FAIL  tests/architecture/build-release/server-package-contents.test.ts > the server package
+AssertionError: expected null to be +0 // Object.is equality
+ FAIL  tests/architecture/others/node-access-boundaries.test.ts > node access boundaries > names every scenario of the contract's table (NAS-01…) in at least one test
+AssertionError: expected [ 'NAS-86' ] to deeply equal []
+ Test Files  2 failed | 5 passed (7)
+      Tests  1 failed | 30 passed | 5 skipped (36)
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+
+The last block of the rerun is server-package-contents.test.ts alone with dist/ set aside: it passes (5/5).
+NAS-86 is red on the base (autobyteus-782); the package test with a built dist/ is autobyteus-894.
+
+## Added after the full run: tests/unit/file-shares and the new runtime dependency test at dfbd5f6a19: 24/24 and 1/1.

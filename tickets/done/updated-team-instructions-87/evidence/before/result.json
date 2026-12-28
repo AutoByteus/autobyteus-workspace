@@ -1,0 +1,278 @@
+{
+ "startedAt": "2026-12-26T11:28:08.748Z",
+ "cases": {
+  "R0": {
+   "T1": {
+    "team": "TEAM-TEXT-V1",
+    "agent": "LEAD-TEXT-V1",
+    "rules": null,
+    "secondMember": null,
+    "userMessagesInContext": 1,
+    "notice": false
+   },
+   "A1": {
+    "team": null,
+    "agent": "SOLO-TEXT-V1",
+    "rules": null,
+    "secondMember": null,
+    "userMessagesInContext": 1,
+    "notice": false
+   }
+  },
+  "R1": {
+   "replacedWhileRunningMs": 1184,
+   "engineAfter": {
+    "applicationId": "bundle-app__6170706c69636174696f6e2d66696c653a636f6e66696775726174696f6e2d70726f6265__636f6e66696775726174696f6e2d70726f6265",
+    "state": "stopped",
+    "ready": false,
+    "startedAt": null,
+    "lastFailure": null,
+    "exposures": null
+   },
+   "bindingsAfter": [
+    {
+     "id": "T0",
+     "status": "ATTACHED",
+     "members": [
+      "/probe",
+      "/helper"
+     ]
+    },
+    {
+     "id": "A1",
+     "status": "ATTACHED",
+     "members": []
+    },
+    {
+     "id": "T1",
+     "status": "ATTACHED",
+     "members": [
+      "/probe",
+      "/helper"
+     ]
+    }
+   ],
+   "T1": {
+    "team": "TEAM-TEXT-V1",
+    "agent": "LEAD-TEXT-V1",
+    "rules": null,
+    "secondMember": null,
+    "userMessagesInContext": 2,
+    "notice": false
+   },
+   "T0_firstMessage": {
+    "team": "TEAM-TEXT-V1",
+    "agent": "LEAD-TEXT-V2",
+    "rules": null,
+    "secondMember": null,
+    "userMessagesInContext": 1,
+    "notice": false
+   },
+   "A1": {
+    "team": null,
+    "agent": "SOLO-TEXT-V1",
+    "rules": null,
+    "secondMember": null,
+    "userMessagesInContext": 2,
+    "notice": false
+   },
+   "T1_oldMember": {
+    "error": "AgentDefinition with ID team-local-agent:bundle-team__6170706c69636174696f6e2d66696c653a636f6e66696775726174696f6e2d70726f6265__636f6e66696775726174696f6e2d70726f6265__70726f62652d7465616d:helper not found."
+   },
+   "T1_newMember": {
+    "error": "The application agent target is invalid."
+   },
+   "T2_new": {
+    "team": "TEAM-TEXT-V1",
+    "agent": "LEAD-TEXT-V2",
+    "rules": null,
+    "secondMember": null,
+    "userMessagesInContext": 1,
+    "notice": false
+   },
+   "A2_new": {
+    "team": null,
+    "agent": "SOLO-TEXT-V2",
+    "rules": null,
+    "secondMember": null,
+    "userMessagesInContext": 1,
+    "notice": false
+   },
+   "T1_stored": {
+    "members": [
+     "/probe",
+     "/helper"
+    ],
+    "former": [],
+    "rules": [
+     "RULE-V1"
+    ]
+   },
+   "T2_stored": {
+    "members": [
+     "/probe",
+     "/checker"
+    ],
+    "former": [],
+    "rules": [
+     "RULE-V2"
+    ]
+   }
+  },
+  "R2": {
+   "bindingsAfterStopAndEnter": [
+    {
+     "id": "A1",
+     "status": "TERMINATED",
+     "members": []
+    },
+    {
+     "id": "T0",
+     "status": "TERMINATED",
+     "members": [
+      "/probe",
+      "/helper"
+     ]
+    },
+    {
+     "id": "T1",
+     "status": "TERMINATED",
+     "members": [
+      "/probe",
+      "/helper"
+     ]
+    },
+    {
+     "id": "T2",
+     "status": "TERMINATED",
+     "members": [
+      "/probe",
+      "/checker"
+     ]
+    },
+    {
+     "id": "A2",
+     "status": "TERMINATED",
+     "members": []
+    }
+   ],
+   "T1_reopened": {
+    "status": "ATTACHED",
+    "runtime": {
+     "subject": "TEAM_RUN",
+     "teamRunId": "probe_team_c864a4e7c9f9433cb36fd7bbb94da548",
+     "definitionId": "bundle-team__6170706c69636174696f6e2d66696c653a636f6e66696775726174696f6e2d70726f6265__636f6e66696775726174696f6e2d70726f6265__70726f62652d7465616d",
+     "members": [
+      {
+       "memberAddress": "/probe",
+       "displayName": "probe",
+       "agentRunId": "probe_agent_e9eb4c7d001148b5848fedaf8532d414"
+      },
+      {
+       "memberAddress": "/helper",
+       "displayName": "helper",
+       "agentRunId": "helper_agent_5dc964c679a64285b55357b1aa537975"
+      }
+     ]
+    }
+   },
+   "A1_reopened": {
+    "status": "ATTACHED",
+    "runtime": {
+     "subject": "AGENT_RUN",
+     "agentRunId": "probe_solo_5cf254e676fa4b23aac054e452474f2e",
+     "definitionId": "bundle-agent__6170706c69636174696f6e2d66696c653a636f6e66696775726174696f6e2d70726f6265__636f6e66696775726174696f6e2d70726f6265__70726f62652d736f6c6f",
+     "members": []
+    }
+   },
+   "sameTeamRun": true,
+   "T1": {
+    "team": "TEAM-TEXT-V1",
+    "agent": "LEAD-TEXT-V2",
+    "rules": null,
+    "secondMember": null,
+    "userMessagesInContext": 3,
+    "notice": false
+   },
+   "A1": {
+    "team": null,
+    "agent": "SOLO-TEXT-V2",
+    "rules": null,
+    "secondMember": null,
+    "userMessagesInContext": 3,
+    "notice": false
+   },
+   "T1_stored": {
+    "members": [
+     "/probe",
+     "/helper"
+    ],
+    "former": [],
+    "rules": [
+     "RULE-V1"
+    ]
+   }
+  },
+  "R3": {
+   "T1": {
+    "team": "TEAM-TEXT-V1",
+    "agent": "LEAD-TEXT-V3",
+    "rules": null,
+    "secondMember": null,
+    "userMessagesInContext": 4,
+    "notice": false
+   },
+   "A1": {
+    "team": null,
+    "agent": "SOLO-TEXT-V3",
+    "rules": null,
+    "secondMember": null,
+    "userMessagesInContext": 4,
+    "notice": false
+   },
+   "T3_new": {
+    "team": "TEAM-TEXT-V1",
+    "agent": "LEAD-TEXT-V3",
+    "rules": null,
+    "secondMember": null,
+    "userMessagesInContext": 1,
+    "notice": false
+   },
+   "A3_new": {
+    "team": null,
+    "agent": "SOLO-TEXT-V3",
+    "rules": null,
+    "secondMember": null,
+    "userMessagesInContext": 1,
+    "notice": false
+   }
+  },
+  "E1": {
+   "before": {
+    "team": "OWN-TEAM-ONE",
+    "agent": "OWN-LEAD-ONE",
+    "userMessagesInContext": 1
+   },
+   "openRunAfterEdit": {
+    "team": "OWN-TEAM-ONE",
+    "agent": "OWN-LEAD-ONE",
+    "userMessagesInContext": 2
+   },
+   "newRunAfterEdit": {
+    "team": "OWN-TEAM-ONE",
+    "agent": "OWN-LEAD-TWO",
+    "userMessagesInContext": 1
+   },
+   "stopped": true,
+   "firstRunStoppedAndContinued": {
+    "team": "OWN-TEAM-ONE",
+    "agent": "OWN-LEAD-TWO",
+    "userMessagesInContext": 3
+   }
+  }
+ },
+ "error": null,
+ "cleanup": {
+  "backend": "stopped"
+ }
+}

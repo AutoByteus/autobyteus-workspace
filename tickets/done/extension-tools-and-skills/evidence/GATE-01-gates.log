@@ -1,0 +1,57 @@
+# GATE-01 gates, 2026-12-25 23:55, HEAD a8fb9ee5c9
+
+=== pnpm check:test-catalog
+
+> autobyteus-workspace@ check:test-catalog /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/extension-tools-and-skills
+> node scripts/test-catalog/check.mjs
+
+check:test-catalog: 3773 test files in 66 groups, 722 folder lines; OK
+=== exit 0: pnpm check:test-catalog
+
+=== pnpm check:module-cycles --ticket
+
+review: cyclic groups new, enlarged, merged, or with a new internal edge (membership, not size) (1)
+  files of autobyteus-server-ts/src: enlarged or merged, 434 members; prior groups [433]; members that were in no cyclic group: autobyteus-server-ts/src/agent-execution/backends/autobyteus/extension-agent-tool.ts
+    new edge inside the group: autobyteus-server-ts/src/agent-execution/backends/autobyteus/application-agent-tools/application-agent-tool-composer.ts -> autobyteus-server-ts/src/agent-execution/backends/autobyteus/extension-agent-tool.ts  T/V/D 0/1/0  autobyteus-server-ts/src/agent-execution/backends/autobyteus/application-agent-tools/application-agent-tool-composer.ts:10 -> autobyteus-server-ts/src/agent-execution/backends/autobyteus/extension-agent-tool.ts (V)
+    new edge inside the group: autobyteus-server-ts/src/agent-execution/backends/autobyteus/extension-agent-tool.ts -> autobyteus-server-ts/src/agent-execution/backends/autobyteus/autobyteus-agent-tool-resolver.ts  T/V/D 1/0/0  autobyteus-server-ts/src/agent-execution/backends/autobyteus/extension-agent-tool.ts:13 -> autobyteus-server-ts/src/agent-execution/backends/autobyteus/autobyteus-agent-tool-resolver.ts (T)
+
+result: no new reciprocal folder pair (exit 0)
+review: 1 finding(s) above need a recorded disposition; they do not change the exit status
+=== exit 0: pnpm check:module-cycles --ticket
+
+=== pnpm check:contract-dist
+Scope: 3 of 14 workspace projects
+autobyteus-agent-presentation-contracts build$ tsc -p tsconfig.build.json
+autobyteus-agent-presentation-contracts build: Done
+...byteus-collaboration-stream-contracts build$ tsc -p tsconfig.build.json
+...byteus-collaboration-stream-contracts build: Done
+autobyteus-team-stream-contracts build$ tsc -p tsconfig.build.json
+autobyteus-team-stream-contracts build: Done
+[check:contract-dist] PASS: the tracked dist/ of 3 contract packages matches their source.
+=== exit 0: pnpm check:contract-dist
+
+=== python3 scripts/check_licensing.py
+Licensing is consistent.
+Tracked files scanned: 10391
+=== exit 0: python3 scripts/check_licensing.py
+
+=== python3 scripts/check_repository_artifact_hygiene.py
+Repository artifact hygiene check passed.
+Tracked files scanned: 131606
+Path-length threshold: 200
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presentation-dto.js
+=== exit 0: python3 scripts/check_repository_artifact_hygiene.py
+
+=== pnpm -C autobyteus-server-ts typecheck
+
+> autobyteus-server-ts@0.1.1 typecheck /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/extension-tools-and-skills/autobyteus-server-ts
+> node ./scripts/typecheck.mjs
+
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 23.6s
+[typecheck] server tests (tsconfig.tests.json): 760 errors, exit 2, 71.0s
+[typecheck] production errors: 0; test-file errors: 760 in 261 files (baseline 760 in 261 files)
+[typecheck] PASS
+=== exit 0: pnpm -C autobyteus-server-ts typecheck
+
+=== after the live test's teardown fix (2026-12-26 00:21): pnpm -C autobyteus-server-ts typecheck
+[typecheck] production errors: 0; test-file errors: 760 in 261 files (baseline 760 in 261 files)

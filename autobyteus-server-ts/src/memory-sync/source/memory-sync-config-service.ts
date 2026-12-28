@@ -5,7 +5,6 @@ import { readJsonFile, writeJsonFile } from "../../persistence/file/store-utils.
 import { normalizeMemoryHubBaseUrl } from "../hub/memory-hub-config.js";
 import type { MemorySyncConfig, MemorySyncPublicConfig } from "../shared/memory-sync-types.js";
 import { normalizeMemorySyncSourceId } from "../shared/memory-sync-source-id.js";
-import { requireMemorySyncReady } from "../shared/memory-sync-capability.js";
 import {
   createDefaultMemorySyncConfig,
   normalizeMemorySyncConfig,
@@ -45,7 +44,6 @@ export class MemorySyncConfigService {
   }
 
   async getConfig(): Promise<MemorySyncConfig> {
-    requireMemorySyncReady();
     const raw = await readJsonFile<Partial<MemorySyncConfig>>(this.getFilePath(), createDefaultMemorySyncConfig());
     return normalizeMemorySyncConfig(raw);
   }

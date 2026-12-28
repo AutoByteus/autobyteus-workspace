@@ -1,0 +1,15 @@
+==== excerpt of /private/tmp/ab944.yXGTEf/logs/IMP-07-web-specs.log
+# check: IMP-07
+# command: (cd autobyteus-web; HOME=/private/tmp/ab944.yXGTEf/home.shD8Hu COREPACK_HOME=<home>/.cache/node/corepack pnpm test:nuxt components/settings composables/__tests__/node-access composables/__tests__/computers/useControlledComputerNodes.spec.ts services/nodeCollaboration services/__tests__/remote-collaboration services/__tests__/node-access stores/__tests__/remote-collaboration stores/__tests__/node-access stores/__tests__/computers/managedComputersStore.spec.ts utils/__tests__/node-access utils/__tests__/remote-collaboration utils/__tests__/computers/computersClient.spec.ts components/mobile/__tests__/MobilePairingBootstrap.spec.ts components/mobile/connection/__tests__/MobileConnectionSheet.spec.ts pages/__tests__/remote-collaboration components/workspace/remote localization scripts/__tests__/build-release/mobileBuildChecks.spec.ts scripts/__tests__/others tests/integration/others --run --maxWorkers=2)
+# commit: fb94197a58
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.1, env -i with PATH HOME TMPDIR
+# date: 2026-12-24 06:57 CET, load 6.27 6.21 10.40
+ ✓ tests/integration/others/app-font-size-fixed-px-audit.integration.test.ts (2 tests) 13ms
+ ✓ tests/integration/others/localization-boundary-guard.integration.test.ts (8 tests) 292ms
+ ✓ tests/integration/others/web-boundary-guard.integration.test.ts (3 tests) 107ms
+ ✓ tests/integration/others/prompt-engineering-removal.integration.test.ts (1 test) 2ms
+ ✓ tests/integration/others/md-centric-graphql-documents.integration.test.ts (2 tests) 2ms
+ Test Files  121 passed (121)
+      Tests  803 passed (803)
+   Duration  110.30s (transform 6.85s, setup 165.90s, collect 8.77s, tests 6.01s, environment 15.73s, prepare 9.51s)
+exit 0

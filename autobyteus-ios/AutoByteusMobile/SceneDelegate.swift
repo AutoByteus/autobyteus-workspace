@@ -23,6 +23,14 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         coordinator?.consumePendingShare()
     }
 
+    func sceneDidEnterBackground(_ scene: UIScene) {
+        coordinator?.didEnterBackground()
+    }
+
+    func sceneWillEnterForeground(_ scene: UIScene) {
+        coordinator?.willEnterForeground()
+    }
+
     func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) {
         handle(URLContexts)
     }

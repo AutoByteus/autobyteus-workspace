@@ -1,0 +1,19 @@
+Check: IMP-08
+Command: pnpm -C autobyteus-web test:nuxt stores/__tests__/run-history stores/__tests__/collaboration --run --maxWorkers=4
+Commit: fb933883d7
+Environment: Linux 7.0.0-48 x86_64, Node v22.23.2, env -i with scratch HOME and TMPDIR, umask 022
+Date: 2026-12-25
+----
+stderr | stores/__tests__/run-history/runHistoryReconcileActivationPending.spec.ts
+stdout | stores/__tests__/run-history/runHistoryReconcileActivationPending.spec.ts
+ ✓ stores/__tests__/run-history/runHistoryReconcileActivationPending.spec.ts (6 tests) 77ms
+stderr | stores/__tests__/run-history/runHistoryReconcileUnlistedRuns.spec.ts
+stdout | stores/__tests__/run-history/runHistoryReconcileUnlistedRuns.spec.ts
+ ✓ stores/__tests__/run-history/runHistoryReconcileUnlistedRuns.spec.ts (10 tests) 74ms
+stderr | stores/__tests__/collaboration/delegatedRunsNotListed.spec.ts
+stdout | stores/__tests__/collaboration/delegatedRunsNotListed.spec.ts
+stderr | stores/__tests__/collaboration/delegatedRunsNotListed.spec.ts > a delegated run opened from its delegator's view (CR-461-044) > is not a top-level run of the phone's run list either: one owne
+ ✓ stores/__tests__/collaboration/delegatedRunsNotListed.spec.ts (3 tests) 19ms
+ Test Files  23 passed (23)
+      Tests  242 passed (242)
+   Duration  36.02s (transform 8.73s, setup 110.95s, collect 9.43s, tests 3.44s, environment 6.77s, prepare 4.76s)

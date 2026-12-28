@@ -11,10 +11,11 @@ import { startStudioE2eRuntimeServer } from "./studio-runtime-test-server.js";
 import { sendE2eSendMessageCommand } from "./websocket-command-helpers.js";
 import { flattenE2eConfiguredAgentExecutions } from "./team-run-metadata-helpers.js";
 import { ownRunOfAgent, projectionByOwnRun } from "./own-run-reads.js";
+import { memberStreamPath } from "./agent-stream-frames.js";
 
 export type Scope = "agent" | "team" | "org";
 export type Wire = { type: string; payload: Record<string, any> };
-export type Run = { scope: Scope; rootId: string; runId: string; address: string; tree?: any };
+export type Run = { scope: Scope; rootId: string; runId: string; tree?: any };
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 export const until = async (predicate: () => boolean | Promise<boolean>, label: string, ms = 20_000) => {
   const deadline = Date.now() + ms;
@@ -75,7 +76,7 @@ export class AgyRuntimeErrorFixture {
       const result = (await this.graphql(`mutation($input:CreateAgentRunInput!){createAgentRun(input:$input){success message runId}}`,
         { input: { agentDefinitionId: this.definitionId, ...config } })).createAgentRun;
       expect(result.success, result.message).toBe(true);
-      run = { scope, rootId: result.runId, runId: result.runId, address: "/" };
+      run = { scope, rootId: result.runId, runId: result.runId };
     } else if (scope === "team") {
       const result = (await this.graphql(`mutation($input:CreateAgentTeamRunInput!){createAgentTeamRun(input:$input){success message teamRunId}}`,
         { input: { teamDefinitionId: this.teamDefinitionId, teamConfigs: [{ teamAddress: "/", ...config }], memberConfigs: [{ memberAddress: "/worker", agentDefinitionId: this.definitionId, ...config }] } })).createAgentTeamRun;
@@ -83,7 +84,7 @@ export class AgyRuntimeErrorFixture {
       const tree = (await this.graphql(`query($id:String!){getTeamRunResumeConfig(teamRunId:$id){executionTree}}`,
         { id: result.teamRunId })).getTeamRunResumeConfig.executionTree;
       const member = flattenE2eConfiguredAgentExecutions(tree)[0]!;
-      run = { scope, rootId: result.teamRunId, runId: member.agentRunId, address: member.memberAddress, tree };
+      run = { scope, rootId: result.teamRunId, runId: member.agentRunId, tree };
     } else {
       const result = (await this.graphql(`mutation($input:CreateAgentOrgRunInput!){createAgentOrgRun(input:$input){success message agentOrgRunId}}`,
         { input: { agentOrgDefinitionId: this.orgDefinitionId, rootConfiguration: config, agentOverrides: [], teamOverrides: [] } })).createAgentOrgRun;
@@ -91,24 +92,28 @@ export class AgyRuntimeErrorFixture {
       const tree = (await this.graphql(`query($id:String!){getAgentOrgRunConfig(orgRunId:$id){executionTree}}`,
         { id: result.agentOrgRunId })).getAgentOrgRunConfig.executionTree;
       const member = tree.rootOrg.members.find((m: any) => m.address === "/team").members[0];
-      run = { scope, rootId: result.agentOrgRunId, runId: member.agentRunId, address: member.address, tree };
+      run = { scope, rootId: result.agentOrgRunId, runId: member.agentRunId, tree };
     }
     this.runs.push(run);
     return run;
   }
-  async connect(run: Run) {
-    if (!this.runs.includes(run)) this.runs.push(run);
-    const route = run.scope === "agent" ? "agent" : run.scope === "team" ? "agent-team" : "agent-org";
-    const socket = new WebSocket(`ws://${this.url.host}/ws/${route}/${run.rootId}`);
+  private async open(route: string, ready: string) {
+    const socket = new WebSocket(`ws://${this.url.host}${route}`);
     this.sockets.push(socket);
     const frames: Wire[] = [];
     socket.on("message", (raw: unknown) => frames.push(JSON.parse(String(raw))));
     await new Promise<void>((resolve, reject) => { socket.once("open", resolve); socket.once("error", reject); });
-    await until(() => frames.some((f) => f.type === (run.scope === "agent" ? "CONNECTED" : run.scope === "team"
-      ? "TEAM_RUN_LIFECYCLE" : "ROOT_LIFECYCLE")), "stream ready");
-    const projected = () => run.scope === "org" ? frames.filter((f) => f.type === "ROOT_EXECUTION_EVENT"
-      && f.payload.event?.kind === "agent_presentation").map((f) => ({ ...f.payload.event.message,
-        agentRunId: f.payload.event.agent_run_id, memberAddress: f.payload.event.member_address })) : frames;
+    await until(() => frames.some((f) => f.type === ready), `${route} ready`);
+    return { socket, frames };
+  }
+  /** `frames`: the root's stream, which takes the commands. `agentFrames`: the agent's own stream, which carries its turns. */
+  async connect(run: Run) {
+    if (!this.runs.includes(run)) this.runs.push(run);
+    const { socket, frames } = await (run.scope === "agent" ? this.open(`/ws/agent/${run.rootId}`, "CONNECTED")
+      : run.scope === "team" ? this.open(`/ws/agent-team/${run.rootId}`, "TEAM_RUN_LIFECYCLE")
+        : this.open(`/ws/agent-org/${run.rootId}`, "ROOT_LIFECYCLE"));
+    const agentFrames = run.scope === "agent" ? frames
+      : (await this.open(memberStreamPath(run.runId, run.scope === "team" ? "agent_team" : "agent_org", run.rootId), "CONNECTED")).frames;
     const send = (content: string) => {
       if (run.scope === "org") socket.send(JSON.stringify({ type: "SEND_MESSAGE", payload: {
         root_subject_kind: "agent_org", root_run_id: run.rootId, target_agent_run_id: run.runId,
@@ -116,7 +121,7 @@ export class AgyRuntimeErrorFixture {
         context_file_paths: [], image_urls: [] } }));
       else sendE2eSendMessageCommand(socket, { agent_run_id: run.runId, content });
     };
-    return { socket, frames, projected, send };
+    return { socket, frames, agentFrames, send };
   }
   async projection(run: Run): Promise<Record<string, any>> {
     // An agent of a run the root delegated to is read through its own run (autobyteus-461 CR-461-014: a team or org view's

@@ -77,6 +77,7 @@ const bundleOf = (id: string, applicationRootPath: string): ApplicationBundle =>
     inputSchema: { type: "object", properties: {}, required: [] },
   }],
   configurationFields: FIELDS,
+  requiredExtensions: [],
   entryHtmlRelativePath: "ui/index.html",
   iconRelativePath: null,
   backend: {

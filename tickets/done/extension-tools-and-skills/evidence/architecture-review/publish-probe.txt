@@ -1,0 +1,26 @@
+--- tick and install
+   308 kit equal to the earlier one: false
+   313 NOTICE: "Your skill package `greeter` is now available: How to greet. | Read its instructions before work it governs: `/app/extensions/greeter/package/skills/greeter/SKILL.md`. Resolve relative paths in it from its folder. | "
+  4818 state: tick and install | link exists true | reads version 1
+--- update 2, only the text of the skill is new
+  4829 kit equal to the earlier one: true
+  5829 NOTICE: "Your skill package `greeter` has been updated (`/app/extensions/greeter/package/skills/greeter`). |  | Changed files: | - `SKILL.md` (changed) | "
+ 10831 state: update 2, only the text of the skill is new | link exists true | reads version 2
+--- update 3, only the text of the skill is new
+ 10839 kit equal to the earlier one: true
+ 11845 NOTICE: "Your skill package `greeter` has been updated (`/app/extensions/greeter/package/skills/greeter`). |  | Changed files: | - `SKILL.md` (changed) | "
+ 16845 state: update 3, only the text of the skill is new | link exists true | reads version 3
+--- update 4, only the text of the skill is new
+ 16851 kit equal to the earlier one: true
+ 17853 NOTICE: "Your skill package `greeter` has been updated (`/app/extensions/greeter/package/skills/greeter`). |  | Changed files: | - `SKILL.md` (changed) | "
+ 22856 state: update 4, only the text of the skill is new | link exists true | reads version 4
+--- update 5, another change between the two renames
+ 22857 NOTICE: "Your skill package `greeter` is no longer available. |  | Do not rely on a skill that is no longer available."
+ 22858 kit equal to the earlier one: true
+ 42867 state: update 5, another change between the two renames | link exists true | reads version 5
+--- update 6
+ 42868 kit equal to the earlier one: true
+ 50877 state: update 6 | link exists true | reads version 6
+--- any later change
+ 50892 NOTICE: "Your skill package `greeter` is now available: How to greet. | Read its instructions before work it governs: `/app/extensions/greeter/package/skills/greeter/SKILL.md`. Resolve relative paths in it from its folder. | "
+ 55396 state: any later change | link exists true | reads version 6

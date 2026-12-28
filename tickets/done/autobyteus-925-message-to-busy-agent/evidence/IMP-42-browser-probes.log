@@ -1,0 +1,59 @@
+# Check IMP-42: browser probes that press Stop on the scripted Antigravity CLI (desktop send delivery and Stop generation, phone MSP-80 to 88)
+
+## send delivery
+# Command: env -i PATH HOME TMPDIR caffeinate -i pnpm -C autobyteus-web test:e2e:send-delivery --output-dir <fresh> --browser-executable <Playwright chrome-headless-shell 1234>
+# Commit: 3c7e207605 fix(autobyteus-925): on Antigravity a Stop ends the turn and the program, not the run; uncommitted: autobyteus-server-ts/tests/e2e/runtime/antigravity-runtime/agy-skill-update-notice-transport.e2e.test.ts tickets/in-progress/autobyteus-925-message-to-busy-agent/implementation-handoff.md tickets/in-progress/autobyteus-925-message-to-busy-agent/implementation-revision-record.md tickets/in-progress/autobyteus-925-message-to-busy-agent/probes/impl-agy-stop-live.mjs
+# Environment: macOS arm64, v22.23.1; load: 16.20 11.40 12.27; 2026-12-25T10:31:47Z
+[send-delivery] SDD-01 Pass
+[send-delivery] SDD-03 Pass
+[send-delivery] SDD-04 Pass
+[send-delivery] SDD-05 Pass
+[send-delivery] SDD-06 Pass
+[send-delivery] SDD-13 Pass
+[send-delivery] SDD-07 Pass
+[send-delivery] SDD-10 Pass
+[send-delivery] SDD-11 Pass
+[send-delivery] SDD-18 Pass
+[send-delivery] SDD-20 Pass
+[send-delivery] SDD-02 Pass
+[send-delivery] SDD-08 Pass
+[send-delivery] SDD-12 Pass
+[send-delivery] SDD-09 Pass
+[send-delivery] SDD-14 Pass
+[send-delivery] SDD-15 Pass
+[send-delivery] SDD-16 Pass
+[send-delivery] SDD-17 Pass
+[send-delivery] SDD-19 Pass
+[send-delivery] result Pass; evidence /tmp/ab925s7/sdd-out
+
+## Stop generation
+# Command: env -i PATH HOME TMPDIR caffeinate -i pnpm -C autobyteus-web test:e2e:stop-generation --output-dir <fresh> --browser-executable <Playwright chrome-headless-shell 1234>
+# Commit: 3c7e207605 fix(autobyteus-925): on Antigravity a Stop ends the turn and the program, not the run; uncommitted: autobyteus-server-ts/tests/e2e/runtime/antigravity-runtime/agy-skill-update-notice-transport.e2e.test.ts tickets/in-progress/autobyteus-925-message-to-busy-agent/implementation-handoff.md tickets/in-progress/autobyteus-925-message-to-busy-agent/implementation-revision-record.md tickets/in-progress/autobyteus-925-message-to-busy-agent/probes/impl-agy-stop-live.mjs
+# Environment: macOS arm64, v22.23.1; load: 17.83 18.71 15.18; 2026-12-25T10:39:03Z
+[stop-generation] SGD-01 Pass
+[stop-generation] SGD-03 Pass
+[stop-generation] SGD-05 Pass
+[stop-generation] SGD-07 Pass
+[stop-generation] SGD-02 Pass
+[stop-generation] SGD-04 Pass
+[stop-generation] SGD-06 Pass
+[stop-generation] SGD-08 Pass
+[stop-generation] SGD-09 Pass
+[stop-generation] result Pass; evidence /tmp/ab925s7/sgd-out
+
+## phone
+# Command: env -i PATH HOME TMPDIR caffeinate -i pnpm -C autobyteus-web test:e2e:mobile-shell --cases=MSP-80,MSP-81,MSP-82,MSP-83,MSP-84,MSP-85,MSP-86,MSP-87,MSP-88 --output-dir=<fresh> --browser-executable=<Playwright chrome-headless-shell 1234>
+# Commit: 3c7e207605 fix(autobyteus-925): on Antigravity a Stop ends the turn and the program, not the run; uncommitted: autobyteus-server-ts/tests/e2e/runtime/antigravity-runtime/agy-skill-update-notice-transport.e2e.test.ts tickets/in-progress/autobyteus-925-message-to-busy-agent/implementation-handoff.md tickets/in-progress/autobyteus-925-message-to-busy-agent/implementation-revision-record.md tickets/in-progress/autobyteus-925-message-to-busy-agent/probes/impl-agy-stop-live.mjs ; phone bundle built just before this run
+# Environment: macOS arm64, v22.23.1; load: 6.37 12.49 13.28; 2026-12-25T10:42:35Z
+[mobile-shell] MSP-80 Pass
+[mobile-shell] MSP-81 Pass
+[mobile-shell] MSP-82 Pass
+[mobile-shell] MSP-83 Pass
+[mobile-shell] MSP-84 Pass
+[mobile-shell] MSP-85 Pass
+[mobile-shell] MSP-86 Pass
+[mobile-shell] MSP-87 Pass
+[mobile-shell] MSP-88 Pass
+mobile-shell probe: Pass
+
+(An earlier phone run stopped before its first case: the phone bundle had to be built first.)

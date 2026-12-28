@@ -56,6 +56,7 @@ onMounted(() => {
     lifecycleProcessorNames: [],
     skillNames: [],
     skillScope: 'CONFIGURED',
+    extensionIds: [],
     defaultLaunchConfig: null,
   }]
 

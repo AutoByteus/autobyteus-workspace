@@ -72,6 +72,15 @@
               <span v-if="totalSkills === 0" class="text-xs italic text-slate-500">{{ $t('agents.components.agents.AgentCard.none') }}</span>
             </div>
           </div>
+
+          <div v-if="extensionNames.length" class="flex items-start gap-2" data-testid="agent-card-extensions">
+            <span class="min-w-[4rem] text-xs font-semibold text-slate-700">{{ $t('extensions.agent.title') }}</span>
+            <div class="flex min-w-0 flex-wrap gap-1.5">
+              <span v-for="extension in extensionNames" :key="extension.id" class="rounded-md bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-700">
+                {{ extension.name }}
+              </span>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -102,6 +111,9 @@ import {
   normalizeDefinitionOwnershipScope,
 } from '~/utils/definitionOwnership';
 import DefinitionAvatar from '~/components/common/DefinitionAvatar.vue';
+import { useLocalization } from '~/composables/useLocalization';
+import { useExtensionsStore } from '~/stores/extensionsStore';
+import { extensionNameOf } from '~/utils/extensionKit';
 
 const props = defineProps<{
   agentDef: AgentDefinition;
@@ -111,6 +123,8 @@ defineEmits(['view-details', 'run-agent']);
 
 const { agentDef } = toRefs(props);
 const { $t } = useNuxtApp();
+const { resolvedLocale } = useLocalization();
+const extensionsStore = useExtensionsStore();
 
 const MAX_TAG_PREVIEW = 3;
 
@@ -126,6 +140,11 @@ const visibleSkills = computed(() => skillNames.value.slice(0, MAX_TAG_PREVIEW))
 
 const remainingToolsCount = computed(() => Math.max(0, totalTools.value - MAX_TAG_PREVIEW));
 const remainingSkillsCount = computed(() => Math.max(0, totalSkills.value - MAX_TAG_PREVIEW));
+
+/** The agent's ticked extensions by name; the list's page reads the extensions. */
+const extensionNames = computed(() => (agentDef.value.extensionIds ?? []).map((id) => ({
+  id, name: extensionNameOf(extensionsStore.itemOf(id), id, String(resolvedLocale.value ?? 'en')),
+})));
 
 /** A listed agent is always usable, so its own issue means its last working version is in use. */
 const loadIssues = computed<DefinitionLoadIssueEntry[]>(() => {

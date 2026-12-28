@@ -1,0 +1,9 @@
+# IMP-45: web specs of the components both sides touch and of this ticket
+# Command: NUXT_TEST=true pnpm -C autobyteus-web exec vitest run --maxWorkers=2 components/settings/__tests__ components/chat/__tests__ components/settings/extensions/__tests__ services/extensions stores/__tests__/extensions utils/__tests__/computers components/workspace/history/__tests__
+# Commit: AutoByteus 36575baa5d
+# Environment: macOS 26 arm64
+# Date: 2026-12-24
+
+ Test Files  80 passed (80)
+      Tests  714 passed (714)
+   Duration  104.46s (transform 8.13s, setup 150.39s, collect 13.24s, tests 10.11s, environment 13.61s, prepare 8.11s)

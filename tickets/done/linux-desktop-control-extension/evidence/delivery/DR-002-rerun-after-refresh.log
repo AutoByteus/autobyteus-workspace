@@ -1,0 +1,49 @@
+# DR-002: rerun plan after the delivery refresh (autobyteus-60, 2026-12-25)
+# Merged: core 4b5efb5136 = 9d998ef8f0 + origin/personal 250b265b04; extensions b5d0e8cbb4 = 72e6baff22 + origin/main e971730062.
+# Validated before: core 6efea588d4 (product code), extensions 72e6baf. Run with env -i and a throwaway HOME: no desktop session variables.
+
+## install, prebuild, build (pnpm install --frozen-lockfile --offline; server prebuild; server build): exit 0
+
+## cheap gates
+### server-typecheck (exit 0)
+[typecheck] production errors: 0; test-file errors: 760 in 261 files (baseline 760 in 261 files)
+[typecheck] PASS
+### web-typecheck (exit 0)
+[typecheck] production errors: 0; test-file errors: 84 in 34 files (baseline 84 in 34 files)
+[typecheck] PASS
+### web codegen:check (exit 0)
+autobyteus-web/generated/graphql.ts is current.
+### check:contract-dist (exit 0)
+[check:contract-dist] PASS: the tracked dist/ of 3 contract packages matches their source.
+### licensing, hygiene (exit 0)
+Licensing is consistent.
+Repository artifact hygiene check passed.
+### check:test-catalog (exit 0)
+check:test-catalog: 3743 test files in 67 groups, 723 folder lines; OK
+### check:module-cycles (exit 0; against origin/personal 250b265b04)
+target:    origin/personal = 250b265b045e7d64194aae728fa43d7c51b301e2
+base:      250b265b045e7d64194aae728fa43d7c51b301e2
+new reciprocal folder pairs: 0
+result: no new reciprocal folder pair (exit 0)
+review: no finding
+
+## API-D01 and API-D02 on the merged node (vitest, exit 0; a first run was cut off by an application restart and is not counted)
+✓ tests/e2e/desktop-control/desktop-control-tools-built-server.e2e.test.ts (6 tests) 76576ms
+✓ DTC-01: without the extension, an agent is told Desktop Control is not on and where to turn it on  1488ms
+✓ DTC-02: installed from the catalog, a look gives the model the picture and every action reaches the extension  3699ms
+✓ DTC-03: an agent whose definition does not list the tools cannot find or call them  1093ms
+✓ DTC-04: over Agent Tools MCP the tools are listed and work for an agent that has them, and not for one that has not  2303ms
+✓ DTC-05: a team member's calls carry the name of its own definition  1233ms
+✓ DTC-06: turned off it is not on again, and removing it while off tells the part that it is being removed  1085ms
+✓ tests/integration/desktop-control/desktop-control-composition.integration.test.ts (2 tests) 19ms
+Test Files  2 passed (2)
+Tests  8 passed (8)
+
+## extensions: npm test (TMPDIR short)
+# tests 223
+# pass 223
+# fail 0
+## extensions: packs
+desktop-control-1.0.0.tar.gz    3e6a5b3f3851726f35053716b851b619187be89900e97c0fe9883f34d0668bb6  (the package API/E2E round 4 installed)
+shared-file-system-1.0.0.tar.gz 4a7cd05c0006115fadf8db1061205e9c8a1fa3b7b5f518456fa3a37496f8d79d  (equals the published catalog entry)
+## gitleaks: extensions origin/main..HEAD, 5 commits, no leaks; core origin/personal..HEAD, 48 commits, pass

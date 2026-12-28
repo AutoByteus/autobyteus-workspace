@@ -27,6 +27,7 @@
 
       <div class="col-span-2 row-start-2 min-w-0 sm:col-span-1">
         <p class="mt-1.5 max-w-2xl text-sm leading-6 text-gray-600" :lang="shown.lang">{{ shown.description }}</p>
+        <ExtensionKitUse v-if="showsKit" :item="item" />
 
         <!-- what the extension says now -->
         <button
@@ -42,6 +43,7 @@
             {{ item.notAvailableReason === 'newerAutoByteus'
               ? t('extensions.card.needsNewerApp', { name: shown.name, version: item.catalogVersion ?? '' })
               : item.notAvailableReason === 'container' ? t('extensions.card.notAvailableContainer', { name: shown.name })
+              : item.notAvailableReason === 'desktop' ? desktopText
               : t('extensions.card.notAvailable', { platform: platformLabel(platform), platforms: item.platforms.map(platformLabel).join(', ') }) }}
           </slot>
         </p>
@@ -74,13 +76,13 @@
         <p
           v-else-if="installed && shownMessage"
           class="mt-3 flex items-center gap-2 text-sm"
-          :class="item.enabled && !item.ready && !item.starting ? 'text-amber-800' : 'text-gray-500'"
+          :class="item.enabled && !item.ready && !item.starting && !item.needsSetup ? 'text-amber-800' : 'text-gray-500'"
           :data-testid="`extension-message-${item.id}`"
           aria-live="polite"
         >
           <!-- start() is running (REQ-012): Voice Input loads its speech model; dictation is not blocked -->
           <span v-if="item.starting" class="h-3.5 w-3.5 flex-shrink-0 animate-spin rounded-full border-2 border-gray-200 border-t-gray-500 motion-reduce:animate-none" aria-hidden="true" :data-testid="`extension-starting-${item.id}`" />
-          <span lang="en">{{ shownMessage }}</span>
+          <span :lang="status.lang">{{ shownMessage }}</span>
         </p>
         <slot name="notice" />
       </div>
@@ -164,18 +166,29 @@
 
 <script setup lang="ts">
 import { computed } from 'vue';
+import ExtensionKitUse from '~/components/settings/extensions/ExtensionKitUse.vue';
 import ExtensionPageFrame from '~/components/settings/extensions/ExtensionPageFrame.vue';
 import { useLocalization } from '~/composables/useLocalization';
 import { useExtensionsStore } from '~/stores/extensionsStore';
 import { useOwnVpnStore } from '~/stores/ownVpnStore';
 import { useManagedComputersStore } from '~/stores/managedComputersStore';
-import { PRIVATE_NETWORK_ROLE, extensionTextOf, type ExtensionItem } from '~/types/extensions';
+import { PRIVATE_NETWORK_ROLE, extensionMessageTextOf, extensionTextOf, type ExtensionItem, type UserDesktop } from '~/types/extensions';
+import { extensionDesktopText } from '~/utils/extensionDesktopText';
+import { bringsAgentKit } from '~/utils/extensionKit';
 
 /**
  * The common card AutoByteus draws for every extension (DEC-014): name, version, state, the action of the state,
  * View log, Remove, and the extension's own page in place below its footer.
  */
-const props = defineProps<{ item: ExtensionItem; platform: string; canInstall: boolean; statusInPage?: boolean }>();
+const props = defineProps<{
+  item: ExtensionItem;
+  platform: string;
+  /** The user's desktop the node sees (autobyteus-94), and whether this is the Windows app's own window. */
+  userDesktop: UserDesktop | null;
+  onWindows: boolean;
+  canInstall: boolean;
+  statusInPage?: boolean;
+}>();
 const { t, resolvedLocale } = useLocalization();
 const store = useExtensionsStore();
 const ownVpn = useOwnVpnStore();
@@ -187,6 +200,8 @@ function toggle(): void {
   const otherOn = props.item.provides === PRIVATE_NETWORK_ROLE && !props.item.enabled
     && store.networkProviders.some((other) => other.id !== props.item.id && other.state === 'installed' && other.enabled === true);
   if (otherOn) { ownVpn.switchFor = props.item.id; return; }
+  // autobyteus-834: an extension that says what stops is turned off only after the question.
+  if (props.item.enabled && props.item.turnOffWarning) { store.turnOffFor = props.item.id; return; }
   void store.setEnabled(props.item.id, !props.item.enabled);
 }
 
@@ -203,15 +218,21 @@ const SERVER_READY_STATUS = 'Ready.';
 const shown = computed(() => extensionTextOf(props.item, String(resolvedLocale.value ?? 'en')));
 const installed = computed(() => props.item.state === 'installed');
 const removing = computed(() => store.pending[props.item.id] === 'remove');
+/** An installed extension that gives agents tools or skills says what, and who uses it. */
+const showsKit = computed(() => (props.item.state === 'installed' || props.item.state === 'updating') && bringsAgentKit(props.item));
 const busy = computed(() => Boolean(store.pending[props.item.id]));
 const open = computed(() => Boolean(store.openPages[props.item.id]));
 const shownVersion = computed(() => props.item.installedVersion ?? props.item.catalogVersion);
 const progress = computed(() => (removing.value
   ? { message: t('extensions.state.removing'), percent: null }
   : props.item.state === 'installing' || props.item.state === 'updating' ? props.item.progress : null));
+/** The extension's status line, in the app's language when it has one (autobyteus-834). */
+const status = computed(() => (props.item.message === SERVER_READY_STATUS
+  ? { text: '', lang: 'en' }
+  : extensionMessageTextOf(props.item, String(resolvedLocale.value ?? 'en'))));
 const shownMessage = computed(() => {
   if (props.statusInPage && (open.value || !props.item.enabled)) return '';
-  const message = props.item.message && props.item.message !== SERVER_READY_STATUS ? props.item.message : '';
+  const message = status.value.text;
   return store.justInstalled[props.item.id] && props.item.starting ? `${t('extensions.card.installedAndOn')} ${message}`.trim() : message;
 });
 
@@ -219,6 +240,10 @@ const PLATFORM_KEYS: Record<string, string> = {
   'darwin-arm64': 'macAppleSilicon', 'darwin-x64': 'macIntel', 'linux-x64': 'linuxX64', 'linux-arm64': 'linuxArm', 'win32-x64': 'windowsX64',
 };
 const platformLabel = (platform: string) => (PLATFORM_KEYS[platform] ? t(`extensions.platform.${PLATFORM_KEYS[platform]}`) : platform);
+const desktopText = computed(() => extensionDesktopText(
+  { required: props.item.requiredDesktops, userDesktop: props.userDesktop, onWindows: props.onWindows },
+  t, String(resolvedLocale.value ?? 'en'),
+));
 
 const pill = computed<{ label: string; class: string; dot?: string }>(() => {
   const item = props.item;
@@ -232,6 +257,8 @@ const pill = computed<{ label: string; class: string; dot?: string }>(() => {
     case 'failed': return { label: t('extensions.state.failed'), class: 'bg-red-50 text-red-700', dot: 'bg-red-500' };
     case 'installed':
       if (!item.enabled) return { label: t('extensions.state.off'), class: 'bg-gray-100 text-gray-700', dot: 'bg-gray-400' };
+      // autobyteus-945: a network not set up yet is not a fault: neutral, not amber.
+      if (!item.ready && item.needsSetup && !item.starting) return { label: t('extensions.state.notSetUp'), class: 'bg-gray-100 text-gray-700' };
       if (!item.ready) return { label: t('extensions.state.notReady'), class: 'bg-amber-50 text-amber-800', dot: 'bg-amber-500' };
       return { label: t('extensions.state.on'), class: 'bg-green-50 text-green-700', dot: 'bg-green-500' };
   }

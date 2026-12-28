@@ -1,0 +1,25 @@
+# Case: E22
+# Command: node tools/e22.mjs
+# Commits: AutoByteus 7d07dfc871 (product 6f62379da8), extensions 28cffb6, file server d2b23db
+# Environment: VMs: e834-m (macOS 26.6.2, system protection off, unsigned) and e834-a (office, Ubuntu 24.04, kernel 7.0); built server in each
+# Date (UTC): 2026-12-24; times in the lines are UTC
+
+00:32:27 /dev/disk8s1 on /Volumes/e834stick (apfs, local, nodev, nosuid, journaled, noown
+00:32:27 share from the Mac disk: {}
+00:32:28 connect from office: {}
+00:32:28 office state connected | mac share ok | office folder: mine.txt | in .005057598s
+00:32:47 pull: "disk7" ejected. | ls: /Volumes/e834stick: No such file or directory
+00:32:47 the pull took 10.7 s to ask
+00:32:59 office state diskAway | mac share diskAway | office folder: ls: cannot access '/Volumes/autobyteus-files/usbmac': Input/output error | in .003001551s
+00:32:59 calls after the pull 177 errors 95 kinds ok,ENOTDIR,EIO | first error 10.66s after (ENOTDIR) | longest call 0.04 s
+00:32:59 on the Mac system disk: ls: /Volumes/e834stick: No such file or directory
+00:33:00 another disk of the same name in its place: attached
+00:33:15 office state diskAway | mac share diskAway | office folder: ls: cannot access '/Volumes/autobyteus-files/usbmac': Input/output error | in .003684943s
+00:33:15 on the other disk after 15 s: work work/other.txt
+00:33:16 other disk out: done
+00:33:16 first disk back: 1
+00:33:19 office connected again 2.9s after the disk was attached (no click)
+00:33:24 office state connected | mac share ok | office folder: e22 mine.txt | in .004258704s
+00:33:26 saves reported done: 100 | missing or empty on the disk after it came back: 0 []
+00:33:26 the file that was there before: mine
+00:33:30 left to clean: {} ls: /Volumes/e834stick: No such file or directory

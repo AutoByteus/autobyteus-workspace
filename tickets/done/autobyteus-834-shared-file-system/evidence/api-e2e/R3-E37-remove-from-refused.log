@@ -1,0 +1,7 @@
+# E37 (API-REV-003). Extensions b56bb72, file server 3842a84, signed AutoByteus 1.5.21-beta.5, macOS 26.6.2 VM with SIP on, Linux VMs with the released 1.5.21-beta.5 node package. 2026-12-24, VM clock. Steps: api-e2e-execution-coverage-report.md, case row.
+Timestamp               Ty Process[PID:TID]
+2026-12-24 20:02:30.431 E  kernel[0:b8a6] [com.apple.sandbox.reporting:violation] System Policy: umount(15596) deny(1) file-unmount /Volumes/autobyteus-files/projects
+2026-12-24 20:02:30.468 E  kernel[0:b8ab] [com.apple.sandbox.reporting:violation] System Policy: diskutil(15598) deny(1) file-read-data /Volumes/autobyteus-files/projects
+2026-12-24 20:02:30.469 Df diskarbitrationd[118:b51a] [com.apple.DiskArbitration.diskarbitrationd:default]   diskutil [15598]:47019 queued solicitation, id = 0000000000000001:0000000000000001, kind = disk unmount, disk = /Volumes/autobyteus-files/projects?owne
+2026-12-24 20:02:35.501 Df diskarbitrationd[118:b51a] [com.apple.DiskArbitration.diskarbitrationd:default] unmounted disk, id = /Volumes/autobyteus-files/projects?owner=501, ongoing.
+2026-12-24 20:02:35.506 Df diskarbitrationd[118:b51a] [com.apple.DiskArbitration.diskarbitrationd:default] unmounted disk, id = /Volumes/autobyteus-files/projects?owner=501, success.

@@ -23,6 +23,7 @@ const runKeyOf = (ref: Pick<RunStatusRunRef, 'kind' | 'runId'>): string => `${re
  * Each run's statuses, read by run ID from the run itself (autobyteus-461 SR-082, SR-083; FU-026): a view, the list, a
  * Task card or Settings holds the runs it shows; each agent's status is its own run's answer, never its delegator's.
  * `treeRevision` changes when a held run's rows changed (`RUN_TREE_CHANGED`): an expanded run reads its view again.
+ * `usageRevision` changes when the usage under a held run changed (`RUN_USAGE_CHANGED`): the Token tab reads it again.
  */
 export const useRunStatusStore = defineStore('runStatus', {
   state: () => ({
@@ -37,6 +38,8 @@ export const useRunStatusStore = defineStore('runStatus', {
     turnFailed: {} as Record<string, boolean>,
     /** Per held run (`kind:runId`), how many times its rows changed. */
     treeRevision: {} as Record<string, number>,
+    /** Per held run (`kind:runId`), how many times the usage under it changed (autobyteus-687). */
+    usageRevision: {} as Record<string, number>,
     /** Per run (`kind:runId`), the agents its answers name. */
     runAgents: {} as Record<string, readonly string[]>,
     /** Per run (`kind:runId`), its own state as its node answered it: a team's or an org's status is its root's, not folded here. */
@@ -72,6 +75,7 @@ export const useRunStatusStore = defineStore('runStatus', {
     /** Whether the agent runs: any status but offline (not known yet counts as not running). */
     isLive: (state) => (agentRunId: string): boolean => (state.statuses[agentRunId] ?? 'offline') !== 'offline',
     treeRevisionOf: (state) => (ref: Pick<RunStatusRunRef, 'kind' | 'runId'>): number => state.treeRevision[runKeyOf(ref)] ?? 0,
+    usageRevisionOf: (state) => (ref: Pick<RunStatusRunRef, 'kind' | 'runId'>): number => state.usageRevision[runKeyOf(ref)] ?? 0,
     /** A peer run's Retry waits for its node's answer. */
     isChecking: (state) => (runId: string): boolean => Boolean(state.checking[runId]),
     /** A run's own state; `null` while its answer has not come. */
@@ -137,6 +141,9 @@ export const useRunStatusStore = defineStore('runStatus', {
         this.turnFailed = { ...this.turnFailed, [message.payload.agentRunId]: message.payload.lastTurnFailed }
         const key = runKeyOf(message.payload), named = this.runAgents[key] ?? []
         if (!named.includes(message.payload.agentRunId)) this.runAgents = { ...this.runAgents, [key]: [...named, message.payload.agentRunId] }
+      } else if (message.type === 'RUN_USAGE_CHANGED') {
+        const key = runKeyOf(message.payload)
+        this.usageRevision = { ...this.usageRevision, [key]: (this.usageRevision[key] ?? 0) + 1 }
       } else {
         const key = runKeyOf(message.payload)
         this.treeRevision = { ...this.treeRevision, [key]: (this.treeRevision[key] ?? 0) + 1 }

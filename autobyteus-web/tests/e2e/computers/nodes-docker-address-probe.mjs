@@ -227,19 +227,22 @@ const openWindow = async (front, backendName, nodeHosts) => {
   await page.locator('[data-testid="node-manager-panel-manage"]').waitFor({ state: 'visible', timeout: 60_000 });
   const clean = value => value.trim().replace(/\s+/g, ' ');
   const text = async locator => (await locator.count()) ? clean(await locator.first().innerText()) : null;
-  /** A row's line without its button (363: a tone icon, no text mark). */
+  /** A row's line without the action that follows its words (autobyteus-950: one note shape). */
   const line = async key => {
     const element = page.locator(`[data-testid="node-line-${key}"]`);
     if (!(await element.count())) return null;
-    const paragraph = element.locator('p');
-    return (await paragraph.count()) ? await text(paragraph) : await text(element);
+    return clean(await element.first().evaluate(node => {
+      const copy = (node.querySelector('p') ?? node).cloneNode(true);
+      copy.querySelectorAll('button').forEach(button => button.remove());
+      return copy.textContent;
+    }));
   };
-  /** The tone of a row's notice, from its frame: warn amber, error red, info slate. */
+  /** The tone of a row's note, from its dot: warn amber, error red, info slate. */
   const tone = async key => {
-    const element = page.locator(`[data-testid="node-line-${key}"]`);
-    if (!(await element.count())) return null;
-    const classes = (await element.getAttribute('class')) ?? '';
-    return classes.includes('border-amber-200') ? 'warn' : classes.includes('border-red-200') ? 'error' : classes.includes('border-slate-200') ? 'info' : null;
+    const dot = page.locator(`[data-testid="node-line-${key}"] > span`).first();
+    if (!(await dot.count())) return null;
+    const classes = (await dot.getAttribute('class')) ?? '';
+    return classes.includes('bg-amber-500') ? 'warn' : classes.includes('bg-red-600') ? 'error' : classes.includes('bg-slate-400') ? 'info' : null;
   };
   const helpers = {
     page, context, text, line, tone,
@@ -338,11 +341,13 @@ try {
 
   await runCase('ND-05', async () => {
     await waitFor('desk row settled', async () => await w.settled(desk.nodeId), 30_000);
-    const thisNode = { url: await w.text(w.page.locator('[data-testid="this-node-url"]')), pairedMark: await w.page.locator(`[data-testid="node-paired-mark-${desk.nodeId}"]`).count() };
+    // desk is paired with this node and not in this window's list: it stands under Paired nodes (autobyteus-950).
+    const thisNode = { url: await w.text(w.page.locator('[data-testid="this-node-url"]')),
+      underPaired: await w.page.locator(`[data-testid="paired-list"] [data-testid="node-row-${desk.nodeId}"]`).count() };
     const deskRow = { name: await w.text(w.page.locator(`[data-testid="node-name-${desk.nodeId}"]`)), url: await w.text(w.page.locator(`[data-testid="node-url-${desk.nodeId}"]`)),
       line: await w.line(desk.nodeId), dot: await w.page.locator(`[data-testid="node-dot-${desk.nodeId}"]`).getAttribute('aria-label') };
     await w.shot('ND-05-window-on-docker');
-    expect(thisNode.url === docker.baseUrl && thisNode.pairedMark === 1, `this node is the Docker node, paired with desk: ${JSON.stringify(thisNode)}`);
+    expect(thisNode.url === docker.baseUrl && thisNode.underPaired === 1, `this node is the Docker node, paired with desk: ${JSON.stringify(thisNode)}`);
     expect(deskRow.name === 'Embedded Node' && deskRow.url === `host.docker.internal:${desk.port}`, `desk's row: ${JSON.stringify(deskRow)}`);
     expect(deskRow.line === null && deskRow.dot === 'Reachable now', `desk reachable from the Docker node: ${JSON.stringify(deskRow)}`);
     return { thisNode, deskRow };

@@ -1,0 +1,51 @@
+Check: IMP-24
+Command: bash /tmp/ab925-e2e.sh
+Commit: 8fbe5f2553 (changed tracked files outside the ticket folder: 0)
+Environment: macOS 26.7.5 (Darwin 25.6.0), Node v22.23.1, pnpm 10.28.2; load  7.94 16.42 22.64 
+Date: 2026-12-24
+----
+## tests/e2e/runtime/background-tasks/autobyteus-background-task-transport.e2e.test.ts (RUN_NATIVE_BACKGROUND_TASK_E2E=1)
+ ✓ tests/e2e/runtime/background-tasks/autobyteus-background-task-transport.e2e.test.ts (9 tests) 263855ms
+     ✓ BGT-01: background start, tail, idle wake by one notice, panel and journal; retired tool names skipped (AC-001/003/007/008/011)  11549ms
+     ✓ BGT-02: a command failing while the agent is busy is told in one notice right after the turn (AC-002)  10373ms
+     ✓ BGT-03: three commands ending within 1 s arrive in exactly one notice that also lists the one still running (AC-004)  10092ms
+     ✓ BGT-04: kill <pid> of an `npm run dev` stops everything it started, reported in the kill's own result, no notice (AC-005)  57178ms
+     ✓ BGT-05: & jobs of a foreground call are background tasks; kill, children (DEC-012), disown, Terminate (AC-010)  13344ms
+     ✓ BGT-06: Terminate stops a running background command within 10 s, with no notice, and removes its output (AC-006)  6323ms
+     ✓ BGT-07: Stop during a foreground command leaves the background command running; its notice still arrives (AC-013)  10483ms
+     ✓ BGT-08: a background command killed from outside while the agent is idle is told as a signal in a notice (AC-002)  2655ms
+     ✓ BGT-09: a delegated copy with a running command is not idle-shut-down; the notice wakes it; shut down one grace after quiet (AC-009)  137933ms
+ Test Files  1 passed (1)
+      Tests  9 passed (9)
+vitest exit 0
+## tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts (RUN_BACKGROUND_TASK_STATUS_E2E=1 ANTIGRAVITY_CLI_COMMAND=/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-925-message-to-busy-agent/autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs AGY_FAKE_CASE=linked_skills)
+ ✓ tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts (6 tests | 2 skipped) 48214ms
+     ✓ BTS-01: native: the example sequence on the stream and the feed, a reconnect snapshot, a message delivered at once, counts 2, 1, 0  18305ms
+     ✓ BTS-02: a Team: each member's status carries its own count; the feed's Team run state carries the sum  10519ms
+     ✓ BTS-03: Antigravity: an open daemon step reads idle 1, then idle 0 when it exits  10327ms
+     ✓ BTS-06: autobyteus-483's ends beside the count: exit code, signal and the run's end each bring it down  5659ms
+ Test Files  1 passed (1)
+      Tests  4 passed | 2 skipped (6)
+vitest exit 0
+## tests/e2e/runtime/agent-runs/platform-notice-identity.e2e.test.ts (RUN_PLATFORM_NOTICE_IDENTITY_E2E=1)
+ ✓ tests/e2e/runtime/agent-runs/platform-notice-identity.e2e.test.ts (4 tests | 1 skipped) 29276ms
+     ✓ PNI-01: native agent: the live frame's message_id is the stored notice's messageId; a reconnect gives it at most once  10424ms
+     ✓ PNI-02: a Team member: the frame on its own stream carries its message_id; the member's stored conversation has it once  7763ms
+     ✓ PNI-03: an Org member: the frame on its own stream carries its message_id; the member's stored conversation has it once  7722ms
+ Test Files  1 passed (1)
+      Tests  3 passed | 1 skipped (4)
+vitest exit 0
+## tests/e2e/shutdown/busy-run-stop-now.e2e.test.ts (RUN_BUSY_STOP_NOW_E2E=1)
+ ✓ tests/e2e/shutdown/busy-run-stop-now.e2e.test.ts (2 tests) 10190ms
+     ✓ server: Terminate and SIGTERM interrupt the busy turn, exit within the bound and leave nothing behind  6784ms
+     ✓ application: an application terminating its busy run interrupts the turn  3405ms
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+vitest exit 0
+## tests/e2e/runtime/skills/configured-skill-on-demand-loading.e2e.test.ts (CI=1)
+ ✓ tests/e2e/runtime/skills/configured-skill-on-demand-loading.e2e.test.ts (4 tests) 1385ms
+     ✓ keeps ordinary native tools and configured skill reads explicit in the same active run  1039ms
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+vitest exit 0
+---- exit 0 after 400 s

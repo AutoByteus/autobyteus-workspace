@@ -1,0 +1,92 @@
+# check: WEB-01
+# command: temporary playwright-core journey script, not kept (it names real machines to remove them); each section below is one step (headless Google Chrome; Nuxt dev server proxying to the node E2E-01 upgraded, this build; node beta beside it)
+# commit: ce1723a3e4 plus the new test file
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, env -i
+# date: 2026-12-27 10:14 CET
+# excerpt: page text per step; real network addresses and machines are removed from the page before it is read
+
+===== WEB-01-1-old-run-continued /chat?id=api_lead_5f9c1185edd7428cb051b4b76a7c9715
+Api Gateway User
+Api Lead
+Do it. API204-OLD-DELEGATED
+Do it. API204-OLD-CREWWORK
+Do it. API204-OLD-REMOTE
+Do it. API204-NEW-DELEGATED
+Do it. API204-NEW-REMOTE
+Api Solo
+Api Crew
+Api Org
+ACK API204-OLD-LEAD
+CALLED API204-OLD-DELEGATED
+CALLED API204-OLD-CREWWORK
+CALLED API204-OLD-REMOTE
+ACK API204-NEW-LEAD
+CALLED API204-NEW-DELEGATED
+CALLED API204-NEW-REMOTE
+Typed in the web app. API204-WEB-LEAD
+ACK API204-WEB-LEAD
+Typed in the web app. API204-WEB-LEADAGAIN
+ACK API204-WEB-LEADAGAIN
+Typed in the web app. API204-WEB-LEADTHIRD
+ACK API204-WEB-LEADTHIRD
+===== WEB-01-2-data-upgrades /settings?section=server-settings&mode=migrations
+App Data Migrations
+20261130_message_sender_marks
+	SUCCEEDED
+20261201_peers_to_node_keys
+20261204_application_short_folders
+20261206_extension_private_network_tailscale_id
+20261206_peer_private_network_provider
+20261207_sandboxes_to_computers
+20261211_remove_docker_desktop_computers
+20261216_remove_old_model_routing_logs
+20261220_label_saved_keys
+20261223_token_usage_earlier_usage_rows
+--> rows listed: 10; rows SUCCEEDED: 10; rows in another status: 0; either removed row set by E2E-01 listed: False
+===== WEB-01-3-projects /projects
+Temp tasks
+7 open
+Api204 Project
+2 open tasks · No workspaces
+===== WEB-01-4-nodes /nodes
+Agents
+http://127.0.0.1:39204
+Paired nodes
+Owner
+beta
+127.0.0.1:64533
+You
+Unpair
+===== WEB-01-5-memory-sync /nodes
+Configure this backend as a Memory Hub, a Memory Sync source, or both. Frontend node names are only navigation labels; the Memory Sync source ID below is the stable import identity.
+Memory Hub
+Enable hub
+Ingestion endpoint: http://127.0.0.1:64504/rest/memory-sync/v1/batches
+Default Memory Sync source token · active · api204-beta
+Imported sources
+Source beta
+api204-beta
+14 files · 31.4 KB · 12/27/2026, 10:07:25 AM
+Enable source
+Last sync: success · 12/27/2026, 10:07:25 AM
+===== WEB-01-6-providers /settings?section=vault
+Api204 Gateway
+===== WEB-01-7-memory /memory
+Imported: Source beta
+Api Lead
+Api Crew Lead
+Api Gateway User
+Api Manager
+Api Solo
+Api Worker
+Api Writer
+===== WEB-01-8-token-usage /settings?section=token-usage
+No price
+Tokens
+214 tokens have no price
+api204-local
+Api204 Gateway:api204-gateway-model
+===== browser page errors
+none
+===== refusals, 5xx and GraphQL errors seen by the page
+none

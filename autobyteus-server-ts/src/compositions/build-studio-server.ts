@@ -1,4 +1,4 @@
-import { composeRuntimeAccountRunStopper } from "./runtime-account-run-stopper.js";
+import { composeRuntimeAccountRestart } from "./runtime-account-restart-composition.js";
 import { setRuntimeAccounts, RuntimeAccounts } from "../runtime-management/runtime-accounts/runtime-accounts.js";
 import { getCollaboratorAdmission } from "../agent-collaboration/collaborators/collaborator-definition-catalog.js";
 import { DelegatedAgentStatus } from "../agent-collaboration/execution/task/delegated-agent-status.js";
@@ -42,6 +42,7 @@ import { createStudioPackageServices } from "./studio-package-services.js";
 import { composeStudioRemoteCollaboration, createLateRemoteCollaborationBinding } from "./remote-collaboration-composition.js";
 import { createLateApplicationHost } from "./late-application-host.js";
 import { composeComputers } from "./computer-composition.js";
+import { composeExtensionAgentKits } from "./extension-agent-kits-composition.js";
 import { ApplicationGlobalPlatformStateStore } from "../application-storage/stores/application-global-platform-state-store.js";
 import { ApplicationRunLookupStore } from "../application-orchestration/stores/application-run-lookup-store.js";
 import { createStudioApplicationServices } from "./studio-application-services.js";
@@ -86,6 +87,9 @@ import { composeAgentRuntimeStatus, type AgentRuntimeStatusHandle } from "./agen
 import { composeModelRouting } from "./model-routing-composition.js";
 import { composeRunEvents } from "./run-events-composition.js";
 import { composeNodeExtensions } from "./extensions-composition.js";
+import { composeFileShares } from "./file-shares-composition.js";
+import type { FileShares } from "../file-shares/file-shares.js";
+import { getNodeIdentityService } from "../remote-access/services/node-identity-service.js";
 import { composePrivateNetwork, type PrivateNetwork } from "./private-network-composition.js";
 import type { ExtensionManager } from "../extensions/services/extension-manager.js";
 import { ApplicationPageTokens } from "../application-platform/page-access/application-page-tokens.js";
@@ -117,7 +121,6 @@ export const buildStudioServer = async (input: {
 }): Promise<StudioServer> => {
   const runtimeAccounts = new RuntimeAccounts(input.appConfig.getAppDataDir());
   setRuntimeAccounts(runtimeAccounts);
-  const accountRunStopper = composeRuntimeAccountRunStopper(runtimeAccounts);
   // autobyteus-344 DS-001: on an image node, the agent runtime shims first on PATH before anything can start one.
   const agentRuntimeNodeInstalls = prepareAgentRuntimeNodeInstalls({
     dataDir: input.appConfig.getAppDataDir(),
@@ -157,11 +160,12 @@ export const buildStudioServer = async (input: {
   let applicationRuntime: ApplicationPlatformRuntime | null = null;
   let releaseDelegatedAgentServices: (() => void) | null = null;
   let releaseApplicationHost: (() => void) | null = null;
-  let releaseRemoteCollaboration: (() => void) | null = null;
+  let releaseRemoteCollaboration: (() => Promise<void>) | null = null;
   let collaboration: Collaboration | null = null;
   let nodeAccess: NodeAccess | null = null;
   let releaseModelRouting: (() => void) | null = null;
   let releaseRunEvents: (() => void) | null = null;
+  let releaseAgentKits: (() => void) | null = null;
   let episodicCatalog: EpisodicCatalog | null = null;
   let extensions: ExtensionManager | null = null;
   let privateNetwork: PrivateNetwork | null = null;
@@ -175,7 +179,7 @@ export const buildStudioServer = async (input: {
     await episodicCatalog?.stop();
     if (episodicCatalog) releaseProcessEpisodicCatalog(episodicCatalog);
     await nodeAccess?.close();
-    releaseRemoteCollaboration?.();
+    await releaseRemoteCollaboration?.();
     releaseDelegatedAgentServices?.();
     collaboration?.release();
     releaseModelRouting?.();
@@ -190,7 +194,7 @@ export const buildStudioServer = async (input: {
       updateNotifications,
       studioApiHandle,
       agentRuntimeStatus,
-    });
+    }).finally(() => releaseAgentKits?.()); // after the runs have ended
   };
 
   const stopFileWatchesForProcessExit = (): void => stopStudioFileWatchesForProcessExit({ agentPackageDefinitionFeed, platformNotices });
@@ -212,7 +216,7 @@ export const buildStudioServer = async (input: {
     const applicationRuns = createLateApplicationHost(workspaceManager); // autobyteus-732: the app runtime is composed after the run services
     // autobyteus-587: the node's received files and the outgoing files of cross-node messages and delegations.
     const files = composeRemoteFiles({ appDataDir: input.appConfig.getAppDataDir(), memoryDir: input.appConfig.getMemoryDir(),
-      channel: remote.channel, workspaces: workspaceManager });
+      channel: remote.channel, fileShares: () => nodeFileShares, workspaces: workspaceManager }); // nodeFileShares: composed below
     agentToolsMcpHost = createAgentToolsMcpHost({
       loggingConfig: input.loggingConfig,
       peerDiscovery: remote.discovery,
@@ -240,7 +244,11 @@ export const buildStudioServer = async (input: {
     await closedDelegations.load();
     // A committed run delete tells the episodic catalogs, and leaves the closed record (ARCH-REV-004 note 1).
     const deletedRuns = { runDeleted: (root: RootExecutionIdentity) => { currentEpisodicCatalog.runDeleted(root); closedDelegations.runDeleted(root); } };
+    // Before the notice sources, which subscribe to them; loaded where the extensions are composed, below.
+    const agentKits = composeExtensionAgentKits();
+    releaseAgentKits = agentKits.release;
     platformNotices = createPlatformNoticeSources({
+      extensionAgentKits: agentKits.kits,
       agentDefinitionService: hostDefinitionServices.agentDefinitionService,
       definitionChanges: hostDefinitionServices.agentDefinitionChanges,
       configuredMcpTools: getMcpConfigService().toolChanges, integrationRunAccess: credentialProxyHost.runAccess,
@@ -300,15 +308,27 @@ export const buildStudioServer = async (input: {
       receivedFiles: files.receivedFiles,
       closedDelegations,
       taskResources: taskSide.resources,
+      extensions: () => { // composed just below; nothing asks before the node listens
+        if (!extensions) throw new Error("The extensions are used before the studio composed them.");
+        return extensions.calls;
+      },
     });
     // Before the computers (autobyteus-770): they run in the Computer Engine, an extension.
-    const nodeExtensions = extensions = composeNodeExtensions(input.appConfig.getAppDataDir());
+    const nodeExtensions = extensions = composeNodeExtensions(input.appConfig.getAppDataDir(),
+      (id) => remoteCollaboration.services.peerExtensions.forExtension(id), async (read) => nodeFileShares.changed(await read()), () => computers.context);
+    // autobyteus-834: what core knows about file shares, before any run can start.
+    const nodeFileShares: FileShares = composeFileShares({ extensions: nodeExtensions, ownNodeId: () => getNodeIdentityService().getNodeId(),
+      workspaces: workspaceManager, dataDir: input.appConfig.getAppDataDir() });
+    // autobyteus-834: Off, Update and Remove end the extension's streams, on both nodes.
+    nodeExtensions.onStopping(({ id }) => remoteCollaboration.services.endExtensionStreams(id));
     // autobyteus-808 (A-13): the application run lookup, built once, for the computers and the application platform.
     const applicationRunLookup = new ApplicationRunLookupStore({ globalPlatformStateStore: new ApplicationGlobalPlatformStateStore(input.appConfig) });
     const computers = composeComputers({ appDataDir: input.appConfig.getAppDataDir(), remote: remoteCollaboration.services,
       relayOffer: () => currentCredentialProxyHost.relayOffer(), extensions: nodeExtensions, runLookup: applicationRunLookup,
       applicationName: async (applicationId) => (await packages.bundleService.getApplicationById(applicationId))?.name ?? null });
-    releaseRemoteCollaboration = () => { computers.release(); remoteCollaboration.release(); };
+    // Before any run can start (restart resume and the node's listen come later).
+    await agentKits.load({ extensions: nodeExtensions, runLookup: applicationRunLookup, agentDefinitions: hostDefinitionServices.agentDefinitionService });
+    releaseRemoteCollaboration = async () => { computers.release(); await remoteCollaboration.release(); };
     remote.bind(remoteCollaboration.services);
     // autobyteus-461 SR-047 steps 4–8: the Task service, delegation and messages between runs, the views' owners, their consumers.
     const currentCollaboration = collaboration = await composeCollaboration({ memoryDir: input.appConfig.getMemoryDir(),
@@ -322,17 +342,18 @@ export const buildStudioServer = async (input: {
     // autobyteus-437: the node access gate (every request needs a credential) and its credential services.
     const pageTokens = new ApplicationPageTokens(); // one per process: a restart makes new application page tokens and phone page passes
     const vaultSharing = composeVaultSharing(input.appConfig.getAppDataDir());
-    const currentNodeAccess = nodeAccess = await startNodeAccess({ vaultSharing: vaultSharing.sharing, certificate: vaultSharing.certificate, appDataDir: input.appConfig.getAppDataDir(), remoteCollaboration: remoteCollaboration.services, listen: input.listen, pageTokens });
+    const currentNodeAccess = nodeAccess = await startNodeAccess({ vaultSharing: vaultSharing.sharing, certificate: vaultSharing.certificate, appDataDir: input.appConfig.getAppDataDir(), remoteCollaboration: remoteCollaboration.services, listen: input.listen, pageTokens, extensions: nodeExtensions });
     const restartResume = composeRestartResume({ appDataDir: input.appConfig.getAppDataDir(), rootResolver, tree: taskSide.tree, closedTasks: taskSide.closedTasks,
-      orgHistory: processRunSupervisor.agentOrgRunHistoryCatalogService, reminders: restartReminders,
-      running: running.runningAgents, runFiles: new RunOwnAgentsReader(input.appConfig.getMemoryDir()) });
+      orgHistory: processRunSupervisor.agentOrgRunHistoryCatalogService, containers: taskSide.containers, reminders: restartReminders,
+      running: running.runningAgents, runFiles: new RunOwnAgentsReader(input.appConfig.getMemoryDir()),
+      availability: (folder) => nodeFileShares.availability(folder) });
     const applicationServices = createStudioApplicationServices({
       vaultSharing,
       appConfig: input.appConfig, packages, definitions: hostDefinitionServices, agentToolsMcpHost, agentProviderFactoryBuilder,
       workspaceManager, modelCatalogService, providerRelayAccess: credentialProxyHost.providerRelayAccess,
-      applicationRunAccess: processRunSupervisor.applicationRunAccess, platformNoticeSources: [runEvents.detector],
+      applicationRunAccess: processRunSupervisor.applicationRunAccess, platformNoticeSources: [platformNotices.teamChangeNotices, runEvents.detector],
       applicationRunRemoval: currentCollaboration.applicationRunRemoval, remote, computers: computers.manager,
-      runLookupStore: applicationRunLookup,
+      extensions: nodeExtensions, runLookupStore: applicationRunLookup,
     });
     const currentApplicationRuntime = applicationServices.applicationRuntime;
     applicationRuntime = currentApplicationRuntime;
@@ -373,8 +394,14 @@ export const buildStudioServer = async (input: {
       runTree: currentCollaboration.runTree, delegatedRunAgents: currentCollaboration.delegatedRunAgents,
       runViewStreams: taskSide.viewStreams,
     });
+    // A run a live root holds is stopped by that root, any other by the service that starts it.
+    const { agentRunService } = processRunSupervisor;
+    const accountRestart = composeRuntimeAccountRestart({ accounts: runtimeAccounts, memoryDir: input.appConfig.getMemoryDir(),
+      stop: async (runId) => await runEvents.stopAgent(runId) ?? agentRunService.stopForAccountChange(runId),
+      running: running.runningAgents, history: restartResume.history, containers: taskSide.containers, waker: restartResume.waker,
+      claims: turnFailureClaims });
     agentRuntimeStatus = composeAgentRuntimeStatus({
-      stopOutdatedRuns: (kind) => accountRunStopper.stopOutdatedRuns(kind),
+      restartOutdatedRuns: (kind, askedBy) => accountRestart.restartOutdatedRuns(kind, askedBy),
       codexClientManager: getCodexAppServerClientManager(), nodeInstalls: agentRuntimeNodeInstalls,
     });
     await agentRuntimeStatus.service.discardLeftovers();
@@ -386,9 +413,6 @@ export const buildStudioServer = async (input: {
     runEvents.startSwitching({ memoryDir: input.appConfig.getMemoryDir(), rootResolver,
       launchChanged: currentCollaboration.rowChanged, turnFailures: turnFailureClaims, agentDefinitions: hostDefinitionServices.agentDefinitionService,
       launchHistory: modelRouting.launchHistory });
-    // A run a live root holds is stopped by that root, any other by the service that starts it.
-    const { agentRunService } = processRunSupervisor;
-    accountRunStopper.bindStop(async (runId) => await runEvents.stopAgent(runId) ?? agentRunService.stopForAccountChange(runId));
     // After the runtime status: the background pass checks and updates the runtimes through it (AR-006).
     updateNotifications = composeUpdateNotifications({
       runtimes: agentRuntimeStatus.service, checksAgentRuntimes: checksAgentRuntimes(),
@@ -432,7 +456,7 @@ export const buildStudioServer = async (input: {
           application: currentApplicationRuntime.rest,
           nodeAccess: currentNodeAccess, remoteCollaboration: remoteCollaboration.services,
           providerRelayPeerHandler: currentCredentialProxyHost.providerRelayPeerHandler,
-          extensions: nodeExtensions, applicationPackages: applicationServices.packageCommandService, privateNetwork: privateNetwork ?? undefined, pageTokens,
+          extensions: nodeExtensions, privateNetwork: privateNetwork ?? undefined, pageTokens,
           computers: computers.manager, sharedFolders: computers.sharedFolders, keyVaultPage: applicationServices.keyVaultPage }),
         { prefix: "/rest" },
       );
@@ -450,7 +474,7 @@ export const buildStudioServer = async (input: {
         failedTurnContinuation: failedTurns.continuation, teamInputTarget: failedTurns.teamInputTarget, unitInputTarget: failedTurns.unitInputTarget,
         applicationRunOwners: applicationRuns.runVisibility, computers: computers.manager,
       });
-      await registerGraphql(app, { extensions: nodeExtensions });
+      await registerGraphql(app, { extensions: nodeExtensions, fileShares: nodeFileShares });
       // Last preClose hook: after the native drain and the WebSocket plugin's client close (AR-003).
       installClientConnectionClose(app);
       installNodeHttpsPort(app, vaultSharing.certificate);

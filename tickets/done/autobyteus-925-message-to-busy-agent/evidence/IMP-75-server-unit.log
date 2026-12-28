@@ -1,0 +1,10 @@
+# IMP-75: the whole server unit suite
+# Command: env -i PATH HOME=<temp> TMPDIR pnpm -C autobyteus-server-ts test:unit --maxWorkers=2, under caffeinate -i
+# Commit: the tree committed with IR-009 (before the commit; after this run only a comment of one E2E test changed); macOS arm64, Node v22.23.1; 2026-12-25; Check ID: IMP-75
+## result
+ ✓ tests/unit/agent-execution/backends/acp/acp-join-running-turn.test.ts (16 tests) 3756ms
+ ✓ tests/unit/agent-execution/backends/grok/grok-build-model-call-count.test.ts (27 tests) 8ms
+ Test Files  1330 passed | 5 skipped (1335)
+      Tests  12056 passed | 9 skipped (12065)
+   Start at  18:36:50
+   Duration  940.08s (transform 21.27s, setup 54.01s, import 364.67s, tests 408.02s, environment 70ms)

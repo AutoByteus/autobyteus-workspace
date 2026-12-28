@@ -1,0 +1,11 @@
+==== excerpt of /tmp/940-logs/IMP-03-codegen-check.log
+# check: IMP-03
+# command: (cd <repository root>; COREPACK_HOME=<corepack cache> pnpm -C autobyteus-web codegen:check)
+# commit: 1a1db621d4
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-23 23:24 CET, load 23.37 27.42 27.60
+[SUCCESS] Generate
+[SUCCESS] Generate to /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/codegen-local-27EJdY/graphql.ts
+[SUCCESS] Generate outputs
+autobyteus-web/generated/graphql.ts is current.
+exit 0

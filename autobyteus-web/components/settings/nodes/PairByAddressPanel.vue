@@ -1,5 +1,5 @@
 <template>
-  <!-- private-network-661 (D-5, REQ-008): pair with someone else's node by its plain address; its owner accepts. Same band as
+  <!-- private-network-661 (D-5, REQ-008): pair with a node this app does not control, by its plain address; it is accepted on that node. Same band as
        "Add a node" above the Controlled nodes list. -->
   <form class="border-y border-slate-200 bg-slate-50 px-5 pb-4 pt-3.5" data-testid="pair-by-address" @submit.prevent="submit">
     <h4 class="mb-2.5 text-sm font-semibold text-slate-900">{{ t('nodes.pairByAddress.title') }}</h4>
@@ -80,8 +80,18 @@ async function submit(): Promise<void> {
       : legacy ? t('nodes.pairByAddress.errorLegacy', { name: row.name }) : t('nodes.pairByAddress.errorPaired', { name: row.name })
     return
   }
-  // F-5: the other owner's Accept comes back to this node over the local network: ask first when it does not accept that yet.
-  if (network.needsLocalAllow(typed)) { asking.value = typed; return }
+  // F-5: the other node connects back over the local network: ask first when this node does not accept that yet. The
+  // node's answer can take a moment (a host name is looked up), so the button is busy from here.
+  asking.value = null
+  busy.value = true
+  try {
+    if (await network.needsLocalAllow(typed)) { asking.value = typed; return }
+  } catch (failure) {
+    error.value = failure instanceof Error ? failure.message : String(failure)
+    return
+  } finally {
+    busy.value = false
+  }
   await send(typed)
 }
 const sendAsked = async (): Promise<void> => { const typed = asking.value; asking.value = null; if (typed) await send(typed) }

@@ -1,0 +1,35 @@
+Case PHONE-01, follow-up FU-005: a send refused while the user is out of the application (p7), the same on the desktop app (r2-away); and Send against the base with the largest phone text size (p8)
+Command: APP='Box fixed'|'Box SR-001'|'Box before' node p7.mjs ; node d.mjs r2-away.mjs ; node p8.mjs
+Commit: fix = product source of fe159a9ddb (head fefad63c3e changes tickets only); SR-001 = SDK src of 6cbd4cec65; base = SDK src of 3060fe3960
+Environment: AutoByteus 1.5.21-beta.2 isolated instance, phone web app paired through Phone Setup (typed company address); Chrome 151 headless at --force-device-scale-factor=2.625, viewport set without replacing the scale, scrollbars shown, touch; desktop: AutoByteus 1.5.21-beta.2 AppImage (sha512 checked), isolated instance on private Xvnc, window 1280x850, application page 957x822
+Date: 2026-12-24 11:07
+
+== phone
+Box fixed   border-box  the message as typed                             h=91.11 client=90 scroll=90 bar=-0.52 rows=3 sheet=tall
+Box fixed   border-box  refused while out of the application: back       h=44.72 client=43 scroll=90 bar=14.48 rows=1 sheet=half
+Box fixed   border-box  refused while the chat was closed: reopened      h=91.11 client=90 scroll=90 bar=-0.52 rows=3 sheet=half
+Box fixed   content-box the message as typed                             h=91.11 client=90 scroll=90 bar=-0.52 rows=3 sheet=tall
+Box fixed   content-box refused while out of the application: back       h=44.72 client=43 scroll=90 bar=14.48 rows=1 sheet=half
+Box fixed   content-box refused while the chat was closed: reopened      h=91.11 client=90 scroll=90 bar=-0.52 rows=3 sheet=half
+Box SR-001  border-box  the message as typed                             h=92 client=90 scroll=90 bar=-0.52 rows=1 sheet=tall
+Box SR-001  border-box  refused while out of the application: back       h=44 client=42 scroll=90 bar=14.48 rows=1 sheet=half
+Box SR-001  border-box  refused while the chat was closed: reopened      h=92 client=90 scroll=90 bar=-0.52 rows=1 sheet=half
+Box SR-001  content-box the message as typed                             h=92 client=90 scroll=90 bar=-0.52 rows=1 sheet=tall
+Box SR-001  content-box refused while out of the application: back       h=44 client=42 scroll=90 bar=14.48 rows=1 sheet=half
+Box SR-001  content-box refused while the chat was closed: reopened      h=92 client=90 scroll=90 bar=-0.52 rows=1 sheet=half
+Box before  border-box  the message as typed                             h=92 client=90 scroll=92 bar=14.48 rows=1 sheet=tall
+Box before  border-box  refused while out of the application: back       h=44 client=42 scroll=92 bar=14.48 rows=1 sheet=half
+Box before  border-box  refused while the chat was closed: reopened      h=92 client=90 scroll=92 bar=14.48 rows=1 sheet=half
+Box before  content-box the message as typed                             h=115.52 client=114 scroll=114 bar=-0.52 rows=1 sheet=tall
+Box before  content-box refused while out of the application: back       h=67.52 client=66 scroll=92 bar=14.48 rows=1 sheet=half
+Box before  content-box refused while the chat was closed: reopened      h=115.52 client=114 scroll=114 bar=-0.52 rows=1 sheet=half
+
+== desktop app, fix: typed, then refused while on another page
+typed                  h=87.25 client=85 scroll=85 bar=0
+refused while away     h=87.25 client=85 scroll=85 bar=0
+
+== phone: where Send is (x,y,w,h,bottom), standard and largest text size
+standard root=16px Box before  empty box=16,615,310.1,45,660 send=334.1,616,44,44,660 mic=null | 3 lines box=16,568,310.1,92,660 send=334.1,616,44,44,660
+standard root=16px Box fixed   empty box=16,615.3,310.1,44.7,660 send=334.1,616,44,44,660 mic=null | 3 lines box=16,568.9,310.1,91.1,660 send=334.1,616,44,44,660
+largest  root=19.7647px Box before  empty box=16,603.6,310.1,45,648.6 send=334.1,604.6,44,44,648.6 mic=null | 3 lines box=16,556.6,310.1,92,648.6 send=334.1,604.6,44,44,648.6
+largest  root=19.7647px Box fixed   empty box=16,603.9,310.1,44.7,648.6 send=334.1,604.6,44,44,648.6 mic=null | 3 lines box=16,557.5,310.1,91.1,648.6 send=334.1,604.6,44,44,648.6

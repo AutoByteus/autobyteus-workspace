@@ -1,0 +1,19 @@
+Check: IMP-22
+Command: IR004_SFS_PACKAGE=<packed shared-file-system-1.0.0.tar.gz> IR004_SFS_DESCRIPTION=<shared-file-system/extension.json> pnpm -C autobyteus-server-ts exec vitest run tests/e2e/extensions/tmp-ir004-shared-file-system-remove-off.e2e.test.ts --no-watch (a temporary file: its source is IMP-22-shared-file-system-remove-off.ts)
+Commit: core 6efea588d4, extensions 72e6baf
+Environment: Ubuntu 26.04 x64, Node 22.23.2, env -i with a scratch HOME, umask 022, TMPDIR=/tmp/ab60t; built server; no Shared File System helper on this host, so no mount is touched
+Date: 2026-12-24
+
+Reading it: Remove of the real part while Off succeeds in all three states and the folder is gone. In the third, the
+unreadable record makes stop leave a log line, which shows that Remove loaded and stopped the part.
+
+package sha256 22ccff7af30b7bde90e8fb19bbeea8853d7d7d5b77db86d4a3fccd1fcd2e4428, contractVersion 5, provides shared-file-system
+log lines added by Remove: []
+log lines added by Remove: []
+log lines added by Remove: ["failed: Expected property name or '}' in JSON at position 1 (line 1 column 2)","The records could not be read: Expected property name or '}' in JSON at position 1 (line 1 column 2)"]
+ ✓ tests/e2e/extensions/tmp-ir004-shared-file-system-remove-off.e2e.test.ts (3 tests) 68482ms
+     ✓ 'turned Off in this run, no share reco…': Remove succeeds and the folder is gone  1430ms
+     ✓ 'Off after a restart, with a share rec…': Remove succeeds and the folder is gone  3195ms
+     ✓ 'Off after a restart, with an unreadab…': Remove succeeds and the folder is gone  3163ms
+ Test Files  1 passed (1)
+      Tests  3 passed (3)

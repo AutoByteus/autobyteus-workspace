@@ -40,7 +40,7 @@ const agent = {
   __typename: 'AgentDefinition', id: 'existing-agent', name: 'Existing Agent', description: 'Healthy definition',
   instructions: 'Inspect only', role: null, category: null, avatarUrl: null, userAvatarUrl: null,
   toolNames: [], inputProcessorNames: [], llmResponseProcessorNames: [], toolExecutionResultProcessorNames: [],
-  toolInvocationPreprocessorNames: [], lifecycleProcessorNames: [], skillNames: [], skillScope: 'CONFIGURED',
+  toolInvocationPreprocessorNames: [], lifecycleProcessorNames: [], skillNames: [], skillScope: 'CONFIGURED', extensionIds: [],
   ownershipScope: 'SHARED', ownerTeamId: null, ownerTeamName: null, ownerApplicationId: null,
   ownerApplicationName: null, ownerPackageId: null, ownerLocalApplicationId: null, internal: false, defaultLaunchConfig: null, loadIssue: null,
   semanticMemoryPath: '/memory/semantic/agent', personalSettings: [], personalSettingsBase: null,

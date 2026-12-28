@@ -1,5 +1,4 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { PrismaClient } from "@prisma/client";
 import { initializePrisma, shutdownPrisma } from "repository_prisma";
 
 const factoryHarness = vi.hoisted(() => ({
@@ -11,7 +10,6 @@ vi.mock("../../../src/config/prisma-client-factory.js", () => factoryHarness);
 import { SqlTokenUsageRunRepository } from "../../../src/token-usage/repositories/sql/token-usage-run-repository.js";
 import { TokenUsageRunStore } from "../../../src/token-usage/providers/token-usage-run-store.js";
 import { AppDataMigrationRecordRepository } from "../../../src/app-data-migrations/repositories/app-data-migration-record-repository.js";
-import { TokenUsageTeamRunV1MigrationRepository } from "../../../src/app-data-migrations/migrations/team-run-execution-tree-v1/token-usage-team-run-v1-migration-repository.js";
 
 describe("Prisma import lifecycle", () => {
   beforeEach(async () => {
@@ -30,71 +28,13 @@ describe("Prisma import lifecycle", () => {
     new SqlTokenUsageRunRepository();
     new TokenUsageRunStore();
     new AppDataMigrationRecordRepository();
-    new TokenUsageTeamRunV1MigrationRepository();
 
     expect(factoryHarness.createConfiguredPrismaClient).not.toHaveBeenCalled();
   });
 
-  it("acquires the configured client only on each migration owner's first database operation", async () => {
-    const operations = [
-      () => new AppDataMigrationRecordRepository().getRecord("migration-1"),
-      () => new TokenUsageTeamRunV1MigrationRepository().inspectRuntimeSchemaAndEvidence(),
-    ];
-
-    for (const operation of operations) {
-      factoryHarness.createConfiguredPrismaClient.mockClear();
-      await expect(operation()).rejects.toThrow("configured Prisma acquisition attempted");
-      expect(factoryHarness.createConfiguredPrismaClient).toHaveBeenCalledOnce();
-    }
-  });
-
-  it("does not acquire or disconnect caller-injected migration clients", async () => {
-    const disconnect = vi.fn().mockResolvedValue(undefined);
-    const injectedClient = {
-      $queryRaw: vi.fn()
-        .mockResolvedValueOnce([
-          { name: "id" },
-          { name: "usage_event_id" },
-          { name: "run_id" },
-          { name: "root_team_run_id" },
-          { name: "observed_at" },
-        ])
-        .mockResolvedValueOnce([]),
-      $queryRawUnsafe: vi.fn().mockResolvedValue([]),
-      $disconnect: disconnect,
-    } as unknown as PrismaClient;
-
-    const migration = new TokenUsageTeamRunV1MigrationRepository(injectedClient);
-    await migration.inspectRuntimeSchemaAndEvidence();
-    await migration.disconnect();
-
-    expect(factoryHarness.createConfiguredPrismaClient).not.toHaveBeenCalled();
-    expect(disconnect).not.toHaveBeenCalled();
-  });
-
-  it("disconnects lazily acquired migration-owned clients", async () => {
-    const disconnect = vi.fn().mockResolvedValue(undefined);
-    const client = {
-      $queryRaw: vi.fn()
-        .mockResolvedValueOnce([
-          { name: "id" },
-          { name: "usage_event_id" },
-          { name: "run_id" },
-          { name: "root_team_run_id" },
-          { name: "observed_at" },
-        ])
-        .mockResolvedValueOnce([]),
-      $queryRawUnsafe: vi.fn().mockResolvedValue([]),
-      $disconnect: disconnect,
-    } as unknown as PrismaClient;
-    factoryHarness.createConfiguredPrismaClient.mockReturnValueOnce(client);
-
-    const migration = new TokenUsageTeamRunV1MigrationRepository();
-    await migration.inspectRuntimeSchemaAndEvidence();
-    await migration.disconnect();
-
+  it("acquires the configured client only on the migration record repository's first database operation", async () => {
+    await expect(new AppDataMigrationRecordRepository().getRecord("migration-1")).rejects.toThrow("configured Prisma acquisition attempted");
     expect(factoryHarness.createConfiguredPrismaClient).toHaveBeenCalledOnce();
-    expect(disconnect).toHaveBeenCalledOnce();
   });
 
   it("uses the explicitly initialized repository_prisma lifecycle for default token repositories and stores", async () => {
@@ -102,9 +42,9 @@ describe("Prisma import lifecycle", () => {
     expect(datasourceUrl).toBeTruthy();
     await initializePrisma({ datasourceUrl });
 
-    await new SqlTokenUsageRunRepository().getByRunId("run-a");
-    await new TokenUsageRunStore().getAgentRunSummary("run-b");
-    await new TokenUsageRunStore().getAgentRunSummary("run-c");
+    await new SqlTokenUsageRunRepository().listByRunIds(["run-a"]);
+    await new TokenUsageRunStore().listRuns(["run-b"]);
+    await new TokenUsageRunStore().listTeamRuns(["run-c"]);
 
     expect(factoryHarness.createConfiguredPrismaClient).not.toHaveBeenCalled();
   });

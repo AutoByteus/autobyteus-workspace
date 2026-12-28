@@ -1,4 +1,7 @@
-/** Whose node a peer is (contract §1): `own` (this person's) or `teammate` (someone else's). Never grants control. */
+/**
+ * What a peer record says (contract §1): `own` (your node: paired by the app that controls both, or a node your app
+ * controls) or `teammate` (peer only; the pair alone does not say whose node it is). Never grants control.
+ */
 export type PeerRelation = "own" | "teammate";
 
 /**
@@ -23,3 +26,9 @@ export type PeerNode = Readonly<{
   addedAt: string;
   paired: boolean;
 }>;
+
+/**
+ * autobyteus-834: one of this owner's own computers: paired with a key, the owner's (not a teammate's) and not a
+ * computer made for agents. The one rule for what may reach an extension here and for files shared by reference.
+ */
+export const isOwnUserNode = (peer: PeerNode): boolean => peer.paired && peer.relation === "own" && !peer.computer;

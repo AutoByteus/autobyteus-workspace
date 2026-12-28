@@ -1251,6 +1251,43 @@ describe("AgentRun termination delegation keeps coalescing (agent-run-terminatio
   });
 });
 
+describe("AgentRun knows that its own stop is under way (autobyteus-784)", () => {
+  const ended: AgentRuntimeLifecycleSnapshot = { availability: "offline", phase: "idle", currentTurn: { kind: "NONE" } };
+
+  it("is terminating from the start of the provider stop until its last events are sent", async () => {
+    const terminate = createDeferred<AgentOperationResult>();
+    const harness = createHarness({ terminate: vi.fn().mockReturnValue(terminate.promise) });
+    const statusSentWhileTerminating: boolean[] = [];
+    harness.run.subscribeToEvents((received) => {
+      if (received.eventType === AgentRunEventType.AGENT_STATUS) statusSentWhileTerminating.push(harness.run.isTerminating());
+    });
+    expect(harness.run.isTerminating()).toBe(false);
+
+    const stopped = harness.run.terminate();
+    await vi.waitFor(() => expect(harness.backend.terminate).toHaveBeenCalledOnce());
+    expect(harness.run.isTerminating()).toBe(true);
+    harness.setSnapshot(ended);
+    statusSentWhileTerminating.length = 0;
+    terminate.resolve({ accepted: true });
+
+    await expect(stopped).resolves.toEqual({ accepted: true });
+    expect(statusSentWhileTerminating).toEqual([true]);
+    expect(harness.run.isTerminating()).toBe(false);
+  });
+
+  it("is not terminating after a refused or a failed provider stop", async () => {
+    const terminate = vi.fn()
+      .mockResolvedValueOnce({ accepted: false, code: "BUSY" })
+      .mockRejectedValueOnce(new Error("kill failed"));
+    const harness = createHarness({ terminate });
+
+    await expect(harness.run.terminate()).resolves.toEqual({ accepted: false, code: "BUSY" });
+    expect(harness.run.isTerminating()).toBe(false);
+    await expect(harness.run.terminate()).rejects.toThrow("kill failed");
+    expect(harness.run.isTerminating()).toBe(false);
+  });
+});
+
 describe("AgentRun input-state publication (agent-input-state-content-cadence)", () => {
   const runningTurn: AgentRuntimeLifecycleSnapshot = {
     availability: "active",
@@ -1382,5 +1419,155 @@ describe("AgentRun background-task view", () => {
     const { backend, run } = createHarness();
     Object.assign(backend, { backgroundTaskInspection: { kind: "unsupported" } });
     expect(await run.inspectBackgroundTasks()).toEqual({ kind: "unsupported", agentRunId: "agent-run-1", reason: "unsupported" });
+  });
+});
+
+describe("AgentRun messages waiting in the running turn (autobyteus-925)", () => {
+  const taken = { forwarded: true, turnId: "turn-A" } as const;
+  const refused = { forwarded: false, code: "AUTOBYTEUS_TURN_NOT_ACCEPTING_INPUT", message: "ended",
+    turnId: null, undeliveredRetryAsStart: true as const };
+
+  /** A runs turn-A, then B and C are sent into it: each append waits in the turn until the test answers it. */
+  const createWaitingRun = async (options: { terminate?: ReturnType<typeof vi.fn> } = {}) => {
+    const answers = new Map<string, (result: AgentRunBackendInputDispatchResult) => void>();
+    const dispatchUserInput = vi.fn(async (dispatch: AgentRunBackendInputDispatch) => {
+      if (dispatch.kind === "start_turn") return { forwarded: true, turnId: null };
+      return { settled: new Promise<AgentRunBackendInputDispatchResult>((resolve) => answers.set(dispatch.message.content, resolve)) };
+    });
+    const harness = createHarness({ append: "supported", dispatchUserInput, ...options });
+    const facts = new Map<string, AgentRunInputLifecycle[]>();
+    let published: Array<[string, string]> = [];
+    harness.run.subscribeToEvents((item) => {
+      if (item.eventType !== AgentRunEventType.AGENT_INPUT_STATE) return;
+      const entries = (item.payload as { entries: Array<{ content: string; state: string }> }).entries;
+      published = entries.map((entry) => [entry.content, entry.state]);
+    });
+    const post = async (content: string) => {
+      facts.set(content, []);
+      await harness.run.postUserMessage(new AgentInputUserMessage(content), {
+        lifecycleObserver: (fact) => facts.get(content)!.push(fact),
+      });
+    };
+    const startTurn = async (turnId: string) => {
+      harness.setSnapshot({ availability: "active", phase: "running", currentTurn: { kind: "IDENTIFIED", turnId } });
+      await harness.getSourceListener()?.([event(harness.run.runId, AgentRunEventType.TURN_STARTED, { turn_id: turnId, origin: "input" })]);
+    };
+    const endTurn = async (turnId: string, eventType = AgentRunEventType.TURN_COMPLETED) => {
+      harness.setSnapshot({ availability: "active", phase: "idle", currentTurn: { kind: "NONE" } });
+      await harness.getSourceListener()?.([event(harness.run.runId, eventType, { turn_id: turnId })]);
+    };
+    const kinds = (content: string) => facts.get(content)!.map((fact) => fact.kind);
+    const sent = () => dispatchUserInput.mock.calls.map(([dispatch]) => [dispatch.kind, dispatch.message.content]);
+
+    await post("A");
+    await startTurn("turn-A");
+    await vi.waitFor(() => expect(facts.get("A")!.some((fact) => fact.kind === "forwarded")).toBe(true));
+    await post("B");
+    await post("C");
+    await vi.waitFor(() => expect(answers.size).toBe(2));
+    return { ...harness, answers, facts, kinds, sent, post, startTurn, endTurn, published: () => published };
+  };
+
+  it("offers the next message while one waits, shows both as queued, and finishes both taken ones once", async () => {
+    const h = await createWaitingRun();
+
+    expect(h.sent()).toEqual([["start_turn", "A"], ["append_to_active_turn", "B"], ["append_to_active_turn", "C"]]);
+    const waiting = [["A", "forwarded"], ["B", "queued"], ["C", "queued"]];
+    expect(h.published()).toEqual(waiting);
+    expect(h.run.getInputStateSnapshot().entries.map((entry) => [entry.content, entry.state])).toEqual(waiting);
+
+    h.answers.get("B")!(taken);
+    h.answers.get("C")!(taken);
+    await vi.waitFor(() => expect(h.published()).toEqual([["A", "forwarded"], ["B", "forwarded"], ["C", "forwarded"]]));
+    await h.endTurn("turn-A");
+
+    for (const content of ["B", "C"]) expect(h.kinds(content)).toEqual(["admitted", "forwarded", "turn_associated", "completed"]);
+    expect(h.published()).toEqual([]);
+  });
+
+  it("starts refused messages as the next turn, in their order", async () => {
+    const h = await createWaitingRun();
+
+    await h.endTurn("turn-A");
+    h.answers.get("B")!(refused);
+    h.answers.get("C")!(refused);
+
+    await vi.waitFor(() => expect(h.sent().at(-1)).toEqual(["start_turn", "B"]));
+    await vi.waitFor(() => expect(h.published()).toEqual([["B", "forwarded"], ["C", "queued"]]));
+    await h.startTurn("turn-B");
+    await vi.waitFor(() => expect(h.sent().slice(3)).toEqual([["start_turn", "B"], ["append_to_active_turn", "C"]]));
+    expect([...h.kinds("B"), ...h.kinds("C")]).not.toContain("failed");
+  });
+
+  it("starts the waiting messages after Stop", async () => {
+    const h = await createWaitingRun();
+
+    await expect(h.run.interrupt()).resolves.toMatchObject({ accepted: true });
+    h.answers.get("B")!(refused);
+    h.answers.get("C")!(refused);
+    await h.endTurn("turn-A", AgentRunEventType.TURN_INTERRUPTED);
+
+    await vi.waitFor(() => expect(h.sent().at(-1)).toEqual(["start_turn", "B"]));
+    expect(h.published().map(([content]) => content)).toEqual(["B", "C"]);
+  });
+
+  it("cancels the waiting messages at a root shutdown once the turn refuses them", async () => {
+    const h = await createWaitingRun();
+
+    const fence = h.run.fenceInputAndInterruptForRootShutdown();
+    await vi.waitFor(() => expect(h.backend.interrupt).toHaveBeenCalledWith("turn-A"));
+    h.answers.get("B")!(refused);
+    h.answers.get("C")!(refused);
+    await h.endTurn("turn-A", AgentRunEventType.TURN_INTERRUPTED);
+
+    await expect(fence).resolves.toEqual({ accepted: true });
+    for (const content of ["B", "C"]) expect(h.kinds(content)).toEqual(["admitted", "cancelled"]);
+    expect(h.published()).toEqual([]);
+    expect(h.sent()).toHaveLength(3);
+  });
+
+  it("fails the waiting messages at a runtime failure and ignores their late answers", async () => {
+    const h = await createWaitingRun();
+
+    await h.getSourceListener()?.([event(h.run.runId, AgentRunEventType.ERROR,
+      { error_scope: "runtime", error_effect: "terminal", message: "gone" })]);
+    h.answers.get("B")!(taken);
+    h.answers.get("C")!(refused);
+    await new Promise((resolve) => setTimeout(resolve, 20));
+
+    for (const content of ["B", "C"]) expect(h.kinds(content)).toEqual(["admitted", "failed"]);
+    expect(h.published()).toEqual([]);
+    expect(h.sent()).toHaveLength(3);
+  });
+
+  it("waits for the waiting messages before it terminates", async () => {
+    const h = await createWaitingRun();
+    let terminated = false;
+
+    const termination = h.run.terminate().then((result) => { terminated = true; return result; });
+    await h.endTurn("turn-A");
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(terminated).toBe(false);
+    h.answers.get("B")!(taken);
+    h.answers.get("C")!(taken);
+
+    await expect(termination).resolves.toEqual({ accepted: true });
+    expect(h.backend.terminate).toHaveBeenCalledOnce();
+  });
+
+  it("force releases a run whose turn refuses the waiting messages while it stops", async () => {
+    let h!: Awaited<ReturnType<typeof createWaitingRun>>;
+    const terminate = vi.fn(async () => {
+      h.answers.get("B")!(refused);
+      h.answers.get("C")!(refused);
+      // The native stop takes longer than its intake's close, and its turn's end arrives before it returns.
+      await h.endTurn("turn-A", AgentRunEventType.TURN_INTERRUPTED);
+      return { accepted: true };
+    });
+    h = await createWaitingRun({ terminate });
+
+    await expect(h.run.forceReleaseRuntime()).resolves.toEqual({ accepted: true });
+
+    for (const content of ["B", "C"]) expect(h.kinds(content)).toEqual(["admitted", "cancelled"]);
   });
 });

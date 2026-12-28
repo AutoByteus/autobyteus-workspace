@@ -1,0 +1,247 @@
+# IMP-06 (N-4): the Go program against the macOS file client
+Step: probes/build-step-2/n4-all.sh
+Commit: autobyteus file server 5ccb9c8 (branch codex/autobyteus-834-shared-file-system); AutoByteus superrepo 0b243f0d3e, no product code changed there
+Environment: macOS 26.6.2 arm64 VM on this Mac, system NFS client mounted by the ordinary user with the design's Mac mount options; the two connected "computers" are two mounts in the one VM; the node's carrier is a stand-in (probes/build-step-2/carrier-stand-in.mjs) over the program's unix sockets; disks = APFS and exFAT disk images; nothing was mounted on the host Mac
+Program: go1.27.4, sha256 bbaf18fa693d1223279d32d4c639553bfeb78f28da28f881ff9a334417e5dddf (unsigned build: macOS's permission question for a signed app is not covered, N-1)
+Date: 2026-12-23
+Result: PASS. The same probes on APFS and exFAT passed, with user mounts; a second disk with the same name and size is refused; no write that was told ok is lost. Speed through the door on one VM: 500 small files 3.0-3.4 s, 200 MB 2.8-3.3 s (QR-002: 5 s and 10 s); exFAT is slow on the disk itself, see the direct timing beside it.
+
+bbaf18fa693d1223279d32d4c639553bfeb78f28da28f881ff9a334417e5dddf  /Users/admin/t/autobyteus-file-server
+
+######## system
+Darwin 25.6.0
+26.6.2
+0.3.0-dev+5ccb9c83a0
+
+######## which folders may be shared (check)
+check / -> {"refused":{"code":"systemDisk"}}
+check /System -> {"refused":{"code":"system","path":"/System"}}
+check /etc -> {"refused":{"code":"system","path":"/etc"}}
+check /Users/admin -> {"refused":{"code":"containsKeys","path":"/Users/admin","found":".ssh"}}
+check /Users/admin/.ssh -> {"refused":{"code":"keys","path":"/Users/admin/.ssh"}}
+check /Users/Admin/.SSH -> {"refused":{"code":"keys","path":"/Users/Admin/.SSH"}}
+check /Users/admin/Library/Keychains -> {"refused":{"code":"keys","path":"/Users/admin/Library/Keychains"}}
+check /Volumes/nothing/x -> {"refused":{"code":"noDisk","mount":"/Volumes/nothing"}}
+check relative -> {"refused":{"code":"notFull"}}
+check /Volumes/autobyteus-files/x -> {"refused":{"code":"sharedLocation"}}
+check /Users/admin/n4/new-folder -> {"exists":false,"disk":"Macintosh HD","freeBytes":14471213056,"sizeBytes":49475674112,"volume":"a19fe379-be62-4297-9a39-3934cc88214b"}
+
+######## ordinary file work, local disk and through the door (n4-work.sh)
+mounted: 1 1
+drwx------
+== local disk (Darwin)
+ 500 small files:
+   [0.10 s, exit 0]
+ git init, add, commit:
+   [0.28 s, exit 0]
+ git status (lines):
+       0
+   [0.04 s, exit 0]
+ big file, 200 MB, written and synced:
+   [1.01 s, exit 0]
+ read back:
+same
+   [0.62 s, exit 0]
+ rename folder, delete all:
+     501
+   [0.05 s, exit 0]
+ git fsck errors: 0
+ executable bit, hard and symbolic link:
+ran
+ran
+   -rwxr-xr-x 2 hard
+   -rwxr-xr-x 2 run.sh
+   lrwxr-xr-x 1 run.sh
+ read-only file: write refused to others only by mode:
+   append exit 1, content x 
+ save by replacing, 20 times:
+   v20
+== through the door
+ 500 small files:
+   [3.40 s, exit 0]
+ git init, add, commit:
+   [4.70 s, exit 0]
+ git status (lines):
+       0
+   [0.04 s, exit 0]
+ big file, 200 MB, written and synced:
+   [3.31 s, exit 0]
+ read back:
+same
+   [0.62 s, exit 0]
+ rename folder, delete all:
+     501
+   [0.87 s, exit 0]
+ git fsck errors: 0
+ executable bit, hard and symbolic link:
+ran
+ran
+   -rwxr-xr-x 2 hard
+   -rwxr-xr-x 2 run.sh
+   lrwxrwxrwx 1 run.sh
+ read-only file: write refused to others only by mode:
+   append exit 1, content x 
+ save by replacing, 20 times:
+   v20
+== the same bytes on the storage computer
+same
+     506
+== second mount without the token, and with the used one
+mount_nfs: can't mount /<test token> from 127.0.0.1 onto /Users/admin/n4/m2: Permission denied
+   [0.06 s, exit 13]
+mount_nfs: can't mount /<test token> from 127.0.0.1 onto /Users/admin/n4/m2: Permission denied
+   [0.06 s, exit 13]
+   mounted there: 0
+== still working: v20
+
+######## storage away and back while a program writes (n4-away.sh)
+== A. away 3 s (a new stream after 3 s)
+   at   0.0 s: write ok, took 0.0 s
+   at   2.1 s: write ok, took 3.1 s
+   17 writes said ok, 0 of them missing or wrong; longest call 3.1 s
+== B. away 14 s
+   at   0.0 s: write ok, took 0.0 s
+   at   2.2 s: write open: Input/output error, took 5.1 s
+   at  17.0 s: write ok, took 0.0 s
+   20 writes said ok, 0 of them missing or wrong; longest call 5.1 s
+== C. silent 20 s (frozen): ended after 6 s without a byte
+   at   0.0 s: write ok, took 0.0 s
+   at   2.1 s: write open: Input/output error, took 11.1 s
+   at  23.1 s: write ok, took 0.0 s
+   32 writes said ok, 0 of them missing or wrong; longest call 11.1 s
+== still mounted: 1, the other computer all along: hi
+
+######## two connected computers, program restart, large folder (n4-two.sh)
+/Users/admin/n4/n4-lib.sh: line 14:   840 Terminated: 15          nohup sh $d/loop.sh > $d/link.log 2>&1 < /dev/null
+/Users/admin/n4/n4-lib.sh: line 14:   875 Terminated: 15          nohup sh $d/loop.sh > $d/link.log 2>&1 < /dev/null
+/Users/admin/n4/n4-lib.sh: line 14:   827 Terminated: 15          ( exec 9> $d/door.in; printf '{"token":"%s"}\n' "$(cat $d/token)" 1>&9; exec sleep 100000 ) > /dev/null 2>&1 < /dev/null
+/Users/admin/n4/n4-lib.sh: line 14:   861 Terminated: 15          ( exec 9> $d/door.in; printf '{"token":"%s"}\n' "$(cat $d/token)" 1>&9; exec sleep 100000 ) > /dev/null 2>&1 < /dev/null
+/Users/admin/n4/n4-lib.sh: line 14:   811 Terminated: 15          ( exec 9> $T/share.in; printf '%s\n' "$settings" 1>&9; exec sleep 100000 ) > /dev/null 2>&1 < /dev/null
+== two computers add to the same new file
+round 1: first computer;second computer;
+round 2: first computer;second computer;
+round 3: first computer;second computer;
+== lock file made by both at once (O_EXCL), 200 names, 3 rounds
+   round 1: 97 + 103 = 200
+   round 2: 95 + 105 = 200
+   round 3: 108 + 92 = 200
+== seen by the other computer after
+   new file: 0.0 s
+   changed text: 2.2 s
+== a folder renamed by one computer while the other works in it
+hi
+   open file: hi
+   new name: hi
+   old name: ls: /Volumes/autobyteus-files/second/r1: No such file or directory
+== the program on the storage computer restarts while a file is open and a folder is worked in
+   write to the open file: exit 0
+   read: start after 
+   folder: open.txt
+   on the disk: start after 
+== 3000 files made on the storage computer, listed and deleted from a connected one
+   listed: 3000 of 3000
+   [4.42 s, exit 0]
+   left on the disk: 0
+== links on the storage computer that lead outside
+   through the link: /Volumes/autobyteus-files/projects/w/out/hosts (followed by this computer itself)
+/etc
+/Users/admin/n4/n4-all.sh: line 13:  1279 Terminated: 15          nohup $PROG share --socket $T/share.sock ${2:-} < $T/share.in > $T/share.log 2>&1
+/Users/admin/n4/n4-all.sh: line 13:  1280 Terminated: 15          ( exec 9> $T/share.in; printf '%s\n' "$settings" 1>&9; exec sleep 100000 ) > /dev/null 2>&1 < /dev/null
+/Users/admin/n4/n4-lib.sh: line 14:  1311 Terminated: 15          nohup sh $d/loop.sh > $d/link.log 2>&1 < /dev/null
+/Users/admin/n4/n4-lib.sh: line 14:  1345 Terminated: 15          nohup sh $d/loop.sh > $d/link.log 2>&1 < /dev/null
+/Users/admin/n4/n4-lib.sh: line 14:  1298 Terminated: 15          ( exec 9> $d/door.in; printf '{"token":"%s"}\n' "$(cat $d/token)" 1>&9; exec sleep 100000 ) > /dev/null 2>&1 < /dev/null
+/Users/admin/n4/n4-lib.sh: line 14:  1332 Terminated: 15          ( exec 9> $d/door.in; printf '{"token":"%s"}\n' "$(cat $d/token)" 1>&9; exec sleep 100000 ) > /dev/null 2>&1 < /dev/null
+
+######## disk pulled, another in its place, put back; exFAT
+################ APFS
+== disks: [{"name":"Stick","path":"/Volumes/Stick","freeBytes":208183296,"sizeBytes":209674240}]
+== whole disk: {"refused":{"code":"wholeDisk","path":"/Volumes/Stick","example":"/Volumes/Stick/shared"}}
+== folder on it: {"exists":true,"disk":"Stick","freeBytes":208183296,"sizeBytes":209674240,"volume":"c117d5ed-e760-46ab-aaba-987c0da61e76"}
+   program: {"state":"ok","disk":"Stick","mount":"/Volumes/Stick"
+   mounted: 1 1; read through the door: one
+== ordinary work on it
+status lines 0, commits 2, fsck errors 0
+   [2.36 s, exit 0]
+30 new repositories, 0 failed
+   [8.08 s, exit 0]
+== the disk is pulled
+   program: {"state":"diskAway","disk":"Stick","mount":"/Volumes/Stick"
+ls: /Volumes/autobyteus-files/projects: Input/output error
+   [0.02 s, exit 0]
+cat: /Volumes/autobyteus-files/projects/f: Input/output error
+   [0.01 s, exit 1]
+sh: /Volumes/autobyteus-files/projects/new: Input/output error
+   [0.01 s, exit 1]
+   in /Volumes: Macintosh HD,autobyteus-files,
+== another disk of the same name and size is in its place, with a folder of the same name
+   program: {"state":"diskAway","disk":"Stick","mount":"/Volumes/Stick"
+   {"exists":true,"disk":"Stick","freeBytes":208179200,"sizeBytes":209674240,"volume":"b303f2c2-81f7-4224-91ff-3dbc6840cdf2"}
+cat: /Volumes/autobyteus-files/projects/f: Input/output error
+   [0.01 s, exit 1]
+sh: /Volumes/autobyteus-files/projects/new: Input/output error
+   [0.02 s, exit 1]
+   on the other disk: f 
+== the disk is put back
+   program: {"state":"ok","disk":"Stick","mount":"/Volumes/Stick"
+   read: one two
+   write through the file held open all along: exit 0
+   on the disk: two three 
+== the program restarts; a file stays open
+   write to the open file: exit 0
+   read: c again 
+   status lines 0, user p
+== done
+################ ExFAT
+== disks: [{"name":"Stick","path":"/Volumes/Stick","freeBytes":209342464,"sizeBytes":209387520}]
+== whole disk: {"refused":{"code":"wholeDisk","path":"/Volumes/Stick","example":"/Volumes/Stick/shared"}}
+== folder on it: {"exists":true,"disk":"Stick","freeBytes":209342464,"sizeBytes":209387520,"volume":"190b0360-bc27-3037-b7bf-1c377ac3229d"}
+   program: {"state":"ok","disk":"Stick","mount":"/Volumes/Stick"
+   mounted: 1 1; read through the door: one
+== ordinary work on it
+status lines 0, commits 2, fsck errors 0
+   [9.65 s, exit 0]
+30 new repositories, 0 failed
+   [20.30 s, exit 0]
+== the disk is pulled
+   program: {"state":"diskAway","disk":"Stick","mount":"/Volumes/Stick"
+ls: /Volumes/autobyteus-files/projects: Input/output error
+   [0.01 s, exit 0]
+cat: /Volumes/autobyteus-files/projects/f: Input/output error
+   [0.02 s, exit 1]
+sh: /Volumes/autobyteus-files/projects/new: Input/output error
+   [0.01 s, exit 1]
+   in /Volumes: Macintosh HD,autobyteus-files,
+== another disk of the same name and size is in its place, with a folder of the same name
+   program: {"state":"diskAway","disk":"Stick","mount":"/Volumes/Stick"
+   {"exists":true,"disk":"Stick","freeBytes":209354752,"sizeBytes":209387520,"volume":"d3bcae4b-d40a-3a5d-9f05-df434a947586"}
+cat: /Volumes/autobyteus-files/projects/f: Input/output error
+   [0.01 s, exit 1]
+sh: /Volumes/autobyteus-files/projects/new: Input/output error
+   [0.01 s, exit 1]
+   on the other disk: f 
+== the disk is put back
+   program: {"state":"ok","disk":"Stick","mount":"/Volumes/Stick"
+   read: one two
+   write through the file held open all along: exit 0
+   on the disk: two three 
+== the program restarts; a file stays open
+   write to the open file: exit 0
+   read: c again 
+   status lines 0, user p
+== done
+
+######## the same work directly on exFAT and through the door (n4-exfat-time.sh)
+== directly on the exFAT disk
+ 100 files, git init, two commits:
+   [3.97 s, exit 0]
+ 30 new repositories:
+   [13.52 s, exit 0]
+== through the door, onto the same disk
+ 100 files, git init, two commits:
+   [8.73 s, exit 0]
+ 30 new repositories:
+   [21.73 s, exit 0]
+== done
+
+######## left running
+program processes: 0

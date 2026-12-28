@@ -1,0 +1,42 @@
+== rule: planned, answers repeated for 0s
+  looked at (stat); written over in one step; read 0 s after, then again and again: {'new': 12}
+  looked at (stat); written over in one step; read 0.01 s after, then again and again: {'new': 12}
+  looked at (stat); written over in one step; read 0.02 s after, then again and again: {'new': 12}
+  looked at (stat); written over in one step; read 0.03 s after, then again and again: {'new': 12}
+  looked at (stat); written over in one step; read 0.04 s after, then again and again: {'new': 12}
+  read; written over in one step; read 0 s after, then again and again: {'new': 12}
+  read; written over in one step; read 0.01 s after, then again and again: {'new': 12}
+  read; written over in one step; read 0.02 s after, then again and again: {'new': 12}
+  read; written over in one step; read 0.03 s after, then again and again: {'new': 12}
+  read; written over in one step; read 0.04 s after, then again and again: {'new': 12}
+  looked at (stat); saved as programs do (emptied, then written); read 0 s after, then again and again: {'new': 12}
+  looked at (stat); saved as programs do (emptied, then written); read 0.01 s after, then again and again: {'new': 12}
+  looked at (stat); saved as programs do (emptied, then written); read 0.02 s after, then again and again: {'new': 12}
+  looked at (stat); saved as programs do (emptied, then written); read 0.03 s after, then again and again: {'new': 12}
+  looked at (stat); saved as programs do (emptied, then written); read 0.04 s after, then again and again: {'new': 12}
+  read; saved as programs do (emptied, then written); read 0 s after, then again and again: {'new': 12}
+  read; saved as programs do (emptied, then written); read 0.01 s after, then again and again: {'new': 12}
+  read; saved as programs do (emptied, then written); read 0.02 s after, then again and again: {'new': 12}
+  read; saved as programs do (emptied, then written); read 0.03 s after, then again and again: {'new': 12}
+  read; saved as programs do (emptied, then written); read 0.04 s after, then again and again: {'new': 12}
+== rule: planned, answers repeated for 50ms
+  looked at (stat); written over in one step; read 0 s after, then again and again: {'WRONG bx41 NULx1 -> new': 12}
+  looked at (stat); written over in one step; read 0.01 s after, then again and again: {'new': 9, 'WRONG bx41 NULx1 -> new': 2, 'WRONG bx41 NULx1 bx358 endx1 -> new': 1}
+  looked at (stat); written over in one step; read 0.02 s after, then again and again: {'new': 12}
+  looked at (stat); written over in one step; read 0.03 s after, then again and again: {'new': 12}
+  looked at (stat); written over in one step; read 0.04 s after, then again and again: {'new': 12}
+  read; written over in one step; read 0 s after, then again and again: {'old -> new': 11, 'old -> old -> new': 1}
+  read; written over in one step; read 0.01 s after, then again and again: {'new': 9, 'old -> new': 3}
+  read; written over in one step; read 0.02 s after, then again and again: {'new': 10, 'old -> new': 2}
+  read; written over in one step; read 0.03 s after, then again and again: {'new': 11, 'old -> new': 1}
+  read; written over in one step; read 0.04 s after, then again and again: {'new': 12}
+  looked at (stat); saved as programs do (emptied, then written); read 0 s after, then again and again: {'WRONG bx41 NULx1 -> WRONG bx41 NULx1 -> new': 2, 'WRONG bx41 NULx1 -> new': 10}
+  looked at (stat); saved as programs do (emptied, then written); read 0.01 s after, then again and again: {'new': 7, 'WRONG bx41 NULx1 -> new': 5}
+  looked at (stat); saved as programs do (emptied, then written); read 0.02 s after, then again and again: {'new': 11, 'WRONG bx41 NULx1 bx358 endx1 -> new': 1}
+  looked at (stat); saved as programs do (emptied, then written); read 0.03 s after, then again and again: {'new': 11, 'WRONG bx41 NULx1 -> new': 1}
+  looked at (stat); saved as programs do (emptied, then written); read 0.04 s after, then again and again: {'new': 12}
+  read; saved as programs do (emptied, then written); read 0 s after, then again and again: {'old -> new': 10, 'old -> old -> new': 2}
+  read; saved as programs do (emptied, then written); read 0.01 s after, then again and again: {'new': 7, 'old -> new': 5}
+  read; saved as programs do (emptied, then written); read 0.02 s after, then again and again: {'new': 10, 'old -> new': 2}
+  read; saved as programs do (emptied, then written); read 0.03 s after, then again and again: {'new': 12}
+  read; saved as programs do (emptied, then written); read 0.04 s after, then again and again: {'new': 12}

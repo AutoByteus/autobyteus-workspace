@@ -3,8 +3,10 @@ import type { BaseTool, ToolExecutionOptions } from '../../base-tool.js';
 import { ToolCategory } from '../../tool-category.js';
 import { ParameterSchema, ParameterDefinition, ParameterType } from '../../../utils/parameter-schema.js';
 import { defaultToolRegistry } from '../../registry/tool-registry.js';
-import { TerminalResult, type BackgroundCommandStarted } from '../types.js';
+import { TerminalResult, type BackgroundCommandStarted, type CommandNotStarted, type RunningCommandMoved } from '../types.js';
+import { COMMAND_HELD_BACK_NOTE, runningCommandMovedNote } from '../running-command-notes.js';
 import { getBackgroundManager, type AgentContextLike } from '../background-process-context.js';
+import type { CommandRunOutcome } from '../background-process-manager.js';
 import { resolveExecutionCwd } from '../execution-cwd.js';
 import { omitEmptyToolResultFields } from '../../tool-result-json.js';
 
@@ -18,23 +20,49 @@ export async function runBash(
   timeoutSeconds: number = 30,
   runInBackground: boolean = false,
   executionOptions: ToolExecutionOptions = {}
-): Promise<TerminalResult | BackgroundCommandStarted> {
+): Promise<TerminalResult | BackgroundCommandStarted | RunningCommandMoved | CommandNotStarted> {
+  const { foregroundCommands } = executionOptions;
+  if (foregroundCommands?.holdsNextCommand) return { status: 'not_started', note: COMMAND_HELD_BACK_NOTE };
   const resolvedCwd = resolveExecutionCwd(context, cwd);
   const manager = getBackgroundManager(context);
   if (runInBackground) {
-    const { call, started } = await manager.run(command, resolvedCwd, { background: true, signal: executionOptions.signal });
-    const task = started[0];
-    if (!task) throw new Error(`Background command did not start: ${(call.stderr || 'no start reported').trim()}`);
+    const outcome = await manager.run(command, resolvedCwd, { background: true, signal: executionOptions.signal });
+    if (outcome.kind === 'moved') throw new Error('A background command cannot be moved to the background.');
+    const task = outcome.started[0];
+    if (!task) throw new Error(`Background command did not start: ${(outcome.call.stderr || 'no start reported').trim()}`);
     const result: BackgroundCommandStarted = { pid: task.pid, status: 'running', effectiveCwd: resolvedCwd, outputFile: task.outputFile };
     return omitEmptyToolResultFields(result) as BackgroundCommandStarted;
   }
   // Ends of this agent's background tasks seen during this call are reported here, not in a later notice.
   const mark = manager.markCallStart();
-  const { call, started } = await manager.run(command, resolvedCwd, {
-    background: false, timeoutSeconds, signal: executionOptions.signal });
-  const ended = await manager.takeEndsSince(mark);
+  const outcome = await manager.run(command, resolvedCwd, {
+    background: false, timeoutSeconds, signal: executionOptions.signal,
+    onMovable: foregroundCommands ? move => foregroundCommands.running(move) : undefined });
+  if (outcome.kind === 'moved') return movedResult(outcome, resolvedCwd);
+  const { call, started } = outcome;
+  const ended = await manager.takeEndsSince(mark, command);
   return new TerminalResult(call.stdout, call.stderr, call.exitCode, call.timedOut, resolvedCwd, started, ended);
 }
+
+/** The result of a command moved to the background: it still runs, and the note tells the agent what it can do. */
+const movedResult = (
+  { task, stdout, stderr }: Extract<CommandRunOutcome, { kind: 'moved' }>,
+  effectiveCwd: string,
+): RunningCommandMoved => omitEmptyToolResultFields({
+  status: 'running' as const,
+  pid: task.pid,
+  startedAt: task.startedAt,
+  effectiveCwd,
+  stdout,
+  stderr,
+  outputFile: task.outputFile,
+  note: runningCommandMovedNote({
+    task: `pid ${task.pid}`,
+    stop: `\`${task.stopCommand}\``,
+    startedAt: task.startedAt,
+    outputFile: task.outputFile,
+  }),
+}) as RunningCommandMoved;
 
 const argumentSchema = new ParameterSchema();
 argumentSchema.addParameter(new ParameterDefinition({

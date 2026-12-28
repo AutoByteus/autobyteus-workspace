@@ -1,0 +1,11 @@
+Check: IMP-08
+Command or step: python3 -m unittest scripts/tests/test_docker_build_context_sources.py
+Commit: 410131b1cd
+Environment: macOS 26.7.5, Python 3.9.6
+Date: 2026-12-25
+
+.........
+----------------------------------------------------------------------
+Ran 9 tests in 0.295s
+
+OK

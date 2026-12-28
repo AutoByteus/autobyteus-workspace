@@ -1,0 +1,34 @@
+Case: J-08 (UC-004; AC-010 alternate, AC-011 no prompt)  Commit: 5998a3e0bd (source fb94197a58)  Env: throwaway VM, packaged apps; A controls B at 10.77.0.12; A moved to 10.88.0.0/24, from where the home LAN is reached through a forwarding subnet router (NAT to a home address)  Date: 2026-12-24
+Steps: lab/j08.sh
+
+--- setup: A and B unpaired; A moves to the other subnet
+a unpair finished after 51 ms
+a after unpair: peers=[]
+b after unpair: peers=[]
+a is on: 10.88.0.11/24
+B at its LAN address, from A: 200
+
+--- A's network as its node reports it
+a on-office: peers=[]
+a on-office: localAllowed=false
+a row computer-b: computer-b | 10.77.0.12:29695 | Server 1.5.21-beta.2 | Pair | Agents here can't work with computer-b yet.
+
+--- A presses Pair on B
+a pair pressed -> paired after 344 ms; allow prompt: (absent)
+a row computer-b: computer-b | 10.77.0.12:29695 | Paired | Paired over Network Stand-in | Unpair | Agents on both nodes can work together. | Server 1.5.21-beta.2 | 1 Agent
+a peers=[{"nodeId":"srv_KOdNE8LN1235BubXFKYoHbwL5TAWPcnV","name":"computer-b","address":"http://100.64.0.2:8000","machine":"machine-b","account":"owner@example.com","relation":"own","paired":true}] localAllowed=false
+shot J-08-a-paired.png
+b after-pair: peers=[{"nodeId":"srv_U0YZJgiV20heX4JWg6D2Hzd8GK0na1Av","name":"Embedded Node","address":"http://100.64.0.1:8000","machine":"machine-a","account":"owner@example.com","relation":"own","paired":true}]
+b after-pair: localAllowed=true
+
+--- A's relay (the private network's) was asked for:
+      1 CONNECT 10.77.0.12:29695
+      1 CONNECT 100.64.0.2:29695
+      1 CONNECT 127.0.0.1:29695
+      1 CONNECT host.docker.internal:29695
+
+--- pairing requests that crossed the LAN addresses
+none
+
+--- A goes home again
+a is on: 10.77.0.11/24

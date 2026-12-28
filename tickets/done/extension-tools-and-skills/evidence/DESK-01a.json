@@ -1,0 +1,30 @@
+{
+ "results": [
+  "{\"content\":[{\"type\":\"text\",\"text\":\"{\\\"path\\\":\\\"/home/tester/node-data/extensions/desktop-control/data/pictures/45f2186a-0d0f-4ca3-",
+  "{\"content\":[{\"type\":\"text\",\"text\":\"{\\\"done\\\":true}\"}],\"structuredContent\":{\"done\":true}}",
+  "{\"content\":[{\"type\":\"text\",\"text\":\"{\\\"done\\\":true}\"}],\"structuredContent\":{\"done\":true}}",
+  "{\"content\":[{\"type\":\"text\",\"text\":\"{\\\"done\\\":true}\"}],\"structuredContent\":{\"done\":true}}",
+  "{\"content\":[{\"type\":\"text\",\"text\":\"{\\\"done\\\":true}\"}],\"structuredContent\":{\"done\":true}}",
+  "{\"content\":[{\"type\":\"text\",\"text\":\"{\\\"done\\\":true}\"}],\"structuredContent\":{\"done\":true}}",
+  "{\"content\":[{\"type\":\"text\",\"text\":\"{\\\"done\\\":true}\"}],\"structuredContent\":{\"done\":true}}",
+  "{\"content\":[{\"type\":\"text\",\"text\":\"{\\\"done\\\":true}\"}],\"structuredContent\":{\"done\":true}}",
+  "{\"content\":[{\"type\":\"text\",\"text\":\"{\\\"path\\\":\\\"/home/tester/node-data/extensions/desktop-control/data/pictures/0eb32320-66e3-416c-",
+  "{\"uri\":\"/home/tester/node-data/extensions/desktop-control/data/pictures/0eb32320-66e3-416c-b792-000014c093e7.png\",\"fileType\":\"imag"
+ ],
+ "pressOnButton": 1,
+ "pressOnEntry": 1,
+ "finalText": "typed by 2.0.0 — 中文 ✓",
+ "ctrlA": true,
+ "drag": {
+  "t": 1798237948.14,
+  "event": "drag",
+  "fx": 160,
+  "fy": 74.99999237060547,
+  "dx": 480,
+  "dy": 0
+ },
+ "vscroll": 159.86534243183044,
+ "sessionsAfter": 1,
+ "secondRunWhileInUse": "Error: Error executing tool 'view_desktop' (ID: call-88f57dea-8ab): Error: Computer Use Operator is using the desktop now. Try again when it has finished.",
+ "sessionsWithSecond": 1
+}

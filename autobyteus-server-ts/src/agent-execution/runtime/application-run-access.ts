@@ -1,7 +1,7 @@
 import type { AgentMemoryLocationService } from "../../agent-memory/services/agent-memory-location-service.js";
 import type { AgentTeamRunManager } from "../../agent-team-execution/services/agent-team-run-manager.js";
 import type { TeamRunService } from "../../agent-team-execution/services/team-run-service.js";
-import type { ApplicationRunRows } from "../../run-history/services/application-run-rows.js";
+import { createApplicationRunRows, type ApplicationRunRows } from "../../run-history/services/application-run-rows.js";
 import { PublishedArtifactProjectionService } from "../../run-history/services/published-artifact-projection-service.js";
 import type { AgentRunMetadataService } from "../../run-history/services/agent-run-metadata-service.js";
 import { AgentRunViewProjectionService } from "../../run-history/services/agent-run-view-projection-service.js";
@@ -15,7 +15,7 @@ import type { AgentRunManager } from "../services/agent-run-manager.js";
 import type { AgentRunExecutionProfile } from "./agent-run-execution-profile.js";
 import type { PeerRunOf } from "../../agent-collaboration/execution/remote/peer-runs.js";
 import type { StandaloneAgentRunLifecycleService } from "../services/standalone-agent-run-lifecycle-service.js";
-import type { ApplicationConversationRuns } from "./application-conversation-runs.js";
+import { createApplicationConversationRuns, type ApplicationConversationRuns } from "./application-conversation-runs.js";
 
 /**
  * The application platform's one input from the process's run machinery (autobyteus-80, SR-005): the process's one run
@@ -29,7 +29,7 @@ export type ApplicationRunAccess = Readonly<{
     | "restoreAgentRun" | "prepareIdleShutdownAsOwner" | "whenSettled">;
   teamRuns: Pick<TeamRunService,
     | "createTeamRun" | "createTeamRunFromRootConfig" | "resolveActiveTeamRun" | "getActiveTeamRun" | "observeTeamRunLifecycle"
-    | "terminateTeamRunAsOwner" | "recordRunTitle" | "restoreForInput" | "prepareIdleShutdownAsOwner">;
+    | "terminateTeamRunAsOwner" | "recordRunTitle" | "restoreForInput" | "prepareIdleShutdownAsOwner" | "updateSelections">;
   /** The live runs, for stopping the applications' runs when the platform stops and for the app stream source. */
   agentRunReads: Pick<AgentRunManager, "getActiveRun" | "followRun" | "listActiveRuns" | "terminateAgentRun">;
   teamRunReads: Pick<AgentTeamRunManager, "getActiveTeamRun" | "listActiveTeamRuns" | "terminateTeamRun">;
@@ -43,8 +43,9 @@ export type ApplicationRunAccess = Readonly<{
     agentViews: Pick<AgentRunViewProjectionService, "getHistory">;
     teamMemberViews: Pick<TeamMemberRunViewProjectionService, "getHistory">;
   }>;
-  /** The runtime switch of an application's own agent run (autobyteus-844): the lifecycle's check and switch, in its transition lane. */
-  agentRuntimeSwitch: Pick<StandaloneAgentRunLifecycleService, "checkInPlaceRuntimeSwitch" | "switchRuntimeInPlace">;
+  /** The runtime switch of an application's own agent run (autobyteus-844): the lifecycle's check and switches, in its transition lane. */
+  agentRuntimeSwitch: Pick<StandaloneAgentRunLifecycleService,
+    "checkInPlaceRuntimeSwitch" | "switchRuntimeInPlace" | "switchBoundRunAsOwner">;
   /** What a conversation's run is now, and the main product's Continue on its failed turn (autobyteus-844). */
   conversationRuns: ApplicationConversationRuns;
   /** Attaches the Application profile to the one `AgentRunManager`; answers its detach. */
@@ -82,8 +83,38 @@ export const createProcessArtifactPublication = (input: Readonly<{
 };
 
 /** The process's stored-history reads over its one memory directory (autobyteus-789), for `ApplicationRunAccess.runViews`. */
-export const createApplicationRunViews = (memoryDir: string, peerRunOf: PeerRunOf): ApplicationRunAccess["runViews"] => {
+const createApplicationRunViews = (memoryDir: string, peerRunOf: PeerRunOf): ApplicationRunAccess["runViews"] => {
   const agentViews = new AgentRunViewProjectionService(memoryDir);
   return Object.freeze({ agentViews,
     teamMemberViews: new TeamMemberRunViewProjectionService({ peerRunOf, memoryDir, agentRunViewProjectionService: agentViews }) });
 };
+
+/** The application platform's input, assembled from what the process run supervisor has built. */
+export const createApplicationRunAccess = (input: Readonly<{
+  memoryDir: string;
+  peerRunOf: PeerRunOf;
+  publication: ReturnType<typeof createProcessArtifactPublication>;
+  agentRunService: AgentRunService;
+  teamRunService: TeamRunService;
+  agentRunManager: AgentRunManager;
+  agentTeamRunManager: AgentTeamRunManager;
+  metadata: AgentRunMetadataService;
+  memoryLocations: AgentMemoryLocationService;
+  lifecycle: ApplicationRunAccess["agentRuntimeSwitch"];
+  tree: Parameters<typeof createApplicationRunRows>[0]["tree"];
+  agentCatalog: Parameters<typeof createApplicationRunRows>[0]["agentCatalog"];
+  teamCatalog: Parameters<typeof createApplicationRunRows>[0]["teamCatalog"];
+  claims: Parameters<typeof createApplicationConversationRuns>[0]["claims"];
+}>): ApplicationRunAccess => Object.freeze<ApplicationRunAccess>({
+  agentRuns: input.agentRunService, teamRuns: input.teamRunService,
+  agentRunReads: input.agentRunManager, teamRunReads: input.agentTeamRunManager,
+  publisher: input.publication.publisher, projections: input.publication.projectionsOver(input.metadata),
+  memoryLocations: input.memoryLocations, runViews: createApplicationRunViews(input.memoryDir, input.peerRunOf),
+  runRows: createApplicationRunRows({ memoryDir: input.memoryDir, tree: input.tree,
+    agentCatalog: input.agentCatalog, teamCatalog: input.teamCatalog }),
+  agentRuntimeSwitch: input.lifecycle,
+  conversationRuns: createApplicationConversationRuns({ claims: input.claims, agentRuns: input.agentRunService,
+    agentRunManager: input.agentRunManager, teamRuns: input.teamRunService, metadata: input.metadata,
+    memoryLocations: input.memoryLocations }),
+  attachApplicationProfile: (profile) => input.agentRunManager.attachApplicationProfile(profile),
+});

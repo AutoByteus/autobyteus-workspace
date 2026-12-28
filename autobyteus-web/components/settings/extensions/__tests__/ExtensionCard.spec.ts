@@ -5,18 +5,23 @@ import ExtensionCard from '../ExtensionCard.vue'
 import { useExtensionsStore } from '~/stores/extensionsStore'
 import { useOwnVpnStore } from '~/stores/ownVpnStore'
 import { useManagedComputersStore } from '~/stores/managedComputersStore'
-import type { ExtensionItem } from '~/types/extensions'
+import { useAgentDefinitionStore } from '~/stores/agentDefinitionStore'
+import type { ExtensionItem, UserDesktop } from '~/types/extensions'
 
 /** The common extension card in each state of the list payload (VIS-V1…V13; ui-ux-spec card component). */
 const item = (overrides: Partial<ExtensionItem> = {}): ExtensionItem => ({
-  id: 'voice-input', name: 'Voice Input', description: 'Dictate instead of typing.', platforms: ['darwin-arm64', 'win32-x64'], provides: null, networkKind: null,
+  id: 'voice-input', name: 'Voice Input', description: 'Dictate instead of typing.', platforms: ['darwin-arm64', 'win32-x64'], agentTools: [], agentSkills: [], requiredDesktops: [], provides: null, networkKind: null,
   translations: { 'zh-CN': { name: '语音输入', description: '用说话代替打字。' } }, state: 'notInstalled', catalogVersion: '1.0.0',
   notAvailableReason: null, progress: null, installedVersion: null, enabled: null, ready: null, message: null, starting: false,
+  messageTranslations: null, turnOffWarning: null, ownerRun: false, needsSetup: false, removeWarning: null,
   update: null, failureMessage: null, updateFailure: null, ...overrides,
 })
 const installed = (overrides: Partial<ExtensionItem> = {}) => item({ state: 'installed', installedVersion: '1.0.0', enabled: true, ready: true, message: 'Ready.', update: 'none', ...overrides })
-const render = (value: ExtensionItem, options: { canInstall?: boolean; platform?: string } = {}) => mount(ExtensionCard, {
-  props: { item: value, platform: options.platform ?? 'darwin-arm64', canInstall: options.canInstall ?? true },
+const render = (value: ExtensionItem, options: { canInstall?: boolean; platform?: string; userDesktop?: UserDesktop | null; onWindows?: boolean } = {}) => mount(ExtensionCard, {
+  props: {
+    item: value, platform: options.platform ?? 'darwin-arm64', canInstall: options.canInstall ?? true,
+    userDesktop: options.userDesktop ?? null, onWindows: options.onWindows ?? false,
+  },
   global: { stubs: { ExtensionPageFrame: true } },
 })
 const text = (wrapper: ReturnType<typeof render>, id: string) => wrapper.get(`[data-testid="${id}"]`).text()
@@ -124,6 +129,20 @@ describe('ExtensionCard', () => {
     expect(text(contract, 'extension-not-available-voice-input')).toBe('Needs a newer AutoByteus. Update AutoByteus to install Voice Input 2.0.0.')
   })
 
+  it('autobyteus-94: needs a desktop that is not here: the pill, what it works on and what this computer runs, no Install', () => {
+    const needsGnome = item({
+      id: 'desktop-control', name: 'Desktop Control', translations: null, state: 'notAvailableHere', notAvailableReason: 'desktop',
+      platforms: ['linux-x64'], requiredDesktops: [{ name: 'GNOME', session: 'wayland', minVersion: '48' }],
+    })
+    const onKde = render(needsGnome, { platform: 'linux-x64', userDesktop: { name: 'KDE', version: null, session: 'wayland' } })
+    expect(text(onKde, 'extension-state-desktop-control')).toBe('Not available on this computer')
+    expect(text(onKde, 'extension-not-available-desktop-control'))
+      .toBe('Works on GNOME 48 or newer with Wayland. This computer runs KDE with Wayland.')
+    expect(onKde.find('[data-testid="extension-install-desktop-control"]').exists()).toBe(false)
+    expect(text(render(needsGnome, { platform: 'linux-x64', onWindows: true }), 'extension-not-available-desktop-control'))
+      .toBe('Works on GNOME 48 or newer with Wayland. This computer runs Windows.')
+  })
+
   it('Removing: pill and bar while this window\'s Remove runs, no footer (V10-02)', () => {
     const store = useExtensionsStore()
     store.pending['voice-input'] = 'remove'
@@ -131,6 +150,45 @@ describe('ExtensionCard', () => {
     expect(text(wrapper, 'extension-state-voice-input')).toBe('Removing')
     expect(text(wrapper, 'extension-progress-voice-input')).toBe('Removing')
     expect(wrapper.find('[data-testid="extension-log-voice-input"]').exists()).toBe(false)
+  })
+
+  it('autobyteus-834: the status line is shown in the app\'s language when the extension has it, else in English', () => {
+    const shared = (message: string, messageTranslations: Record<string, string> | null) =>
+      render(installed({ id: 'shared-file-system', name: 'Shared File System', provides: 'shared-file-system', message, messageTranslations }))
+        .get('[data-testid="extension-message-shared-file-system"] span')
+    const german = shared('Sharing projects with your other computers.', { 'zh-CN': '正在与你的其他电脑共享 projects。' })
+    expect(german.text()).toBe('Sharing projects with your other computers.')
+    expect(german.attributes('lang')).toBe('en')
+    const translated = shared('Sharing projects with your other computers.', { en: 'Sharing projects (translated).' })
+    expect(translated.text()).toBe('Sharing projects (translated).')
+  })
+
+  it('autobyteus-834: the switch asks first only when the extension says what stops; turning on never asks', async () => {
+    const store = useExtensionsStore()
+    const setEnabled = vi.spyOn(store, 'setEnabled').mockResolvedValue()
+    const warning = { text: '{node} stops sharing projects.', translations: null }
+    const busy = render(installed({ id: 'shared-file-system', provides: 'shared-file-system', turnOffWarning: warning }))
+    await busy.get('[data-testid="extension-switch-shared-file-system"]').trigger('click')
+    expect(setEnabled).not.toHaveBeenCalled()
+    expect(store.turnOffFor).toBe('shared-file-system')
+    const off = render(installed({ id: 'shared-file-system', provides: 'shared-file-system', enabled: false, turnOffWarning: warning }))
+    await off.get('[data-testid="extension-switch-shared-file-system"]').trigger('click')
+    expect(setEnabled).toHaveBeenCalledWith('shared-file-system', true)
+    const idle = render(installed({ id: 'shared-file-system', provides: 'shared-file-system' }))
+    await idle.get('[data-testid="extension-switch-shared-file-system"]').trigger('click')
+    expect(setEnabled).toHaveBeenLastCalledWith('shared-file-system', false)
+  })
+
+  it('autobyteus-945: a network still to be set up is "Not set up", grey without a dot, its line not amber', () => {
+    const vpn = installed({ id: 'private-network-autobyteus', name: 'AutoByteus VPN', provides: 'private-network', ownerRun: true, ready: false, needsSetup: true, message: 'Start a VPN here, or join one.' })
+    const wrapper = render(vpn)
+    const pill = wrapper.get('[data-testid="extension-state-private-network-autobyteus"]')
+    expect(pill.text()).toBe('Not set up')
+    expect(pill.classes()).toContain('bg-gray-100')
+    expect(pill.findAll('span')).toHaveLength(0)
+    expect(wrapper.get('[data-testid="extension-message-private-network-autobyteus"]').classes()).not.toContain('text-amber-800')
+    const notReady = render(installed({ ...vpn, needsSetup: false, message: 'Home Mac does not answer.' }))
+    expect(notReady.get('[data-testid="extension-state-private-network-autobyteus"]').text()).toBe('Not ready')
   })
 
   it('opens the extension\'s own page in place under the footer', async () => {
@@ -165,5 +223,29 @@ describe('ExtensionCard', () => {
     // Turning the provider that is on off is a plain Off.
     await render(tailscale).get('[data-testid="extension-switch-private-network-tailscale"]').trigger('click')
     expect(setEnabled).toHaveBeenCalledWith('private-network-tailscale', false)
+  })
+
+  it('says what an installed extension gives agents and which agents it is ticked for', () => {
+    const definitions = useAgentDefinitionStore()
+    const fetch = vi.spyOn(definitions, 'fetchAllAgentDefinitions').mockResolvedValue()
+    const kit = { id: 'desktop-control', agentTools: ['a', 'b', 'c', 'd', 'e', 'f'], agentSkills: ['desktop-control'] }
+    const unused = render(installed(kit))
+    expect(text(unused, 'extension-gives-desktop-control')).toBe('6 tools and 1 skill')
+    expect(text(unused, 'extension-used-by-desktop-control')).toBe('no agent yet')
+    expect(fetch).toHaveBeenCalledOnce()
+
+    definitions.agentDefinitions = [
+      { id: 'operator', name: 'Computer Use Operator', extensionIds: ['desktop-control'] },
+      { id: 'writer', name: 'Writer', extensionIds: [] },
+      { id: 'helper', name: 'Helper', extensionIds: ['desktop-control'] },
+    ] as never
+    expect(text(render(installed(kit)), 'extension-used-by-desktop-control')).toBe('Computer Use Operator, Helper')
+    expect(text(render(installed({ ...kit, agentTools: ['a'], agentSkills: [] })), 'extension-gives-desktop-control')).toBe('1 tool')
+  })
+
+  it('says nothing about agents for an extension without tools or skills, or one that is not installed', () => {
+    vi.spyOn(useAgentDefinitionStore(), 'fetchAllAgentDefinitions').mockResolvedValue()
+    expect(render(installed()).find('[data-testid="extension-kit-voice-input"]').exists()).toBe(false)
+    expect(render(item({ agentTools: ['a'] })).find('[data-testid="extension-kit-voice-input"]').exists()).toBe(false)
   })
 })

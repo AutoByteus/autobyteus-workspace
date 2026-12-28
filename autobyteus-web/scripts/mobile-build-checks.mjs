@@ -76,6 +76,22 @@ export const unreachableOperations = (webRoot) =>
   JSON.parse(fs.readFileSync(path.join(webRoot, 'demo/graphql/unreachable-operations.json'), 'utf8'));
 
 /**
+ * The operations a paired phone sends to its node (autobyteus-782): those the demo answers, and those listed under a
+ * reason that `sentByPhone` names. The node lets a phone call their root fields and nothing else, which
+ * `autobyteus-server-ts/tests/architecture/others/phone-permissions-match-phone-page.test.ts` holds it to.
+ */
+export const phoneOperations = (webRoot) => {
+  const { reasons, operations, sentByPhone } = unreachableOperations(webRoot);
+  const undefinedReasons = sentByPhone.filter((reason) => !(reason in reasons));
+  if (undefinedReasons.length > 0) throw new Error(`sentByPhone names no defined reason: ${undefinedReasons.join(', ')}`);
+  const sent = new Set(sentByPhone);
+  return new Set([
+    ...handledOperations(webRoot),
+    ...Object.entries(operations).filter(([, reason]) => sent.has(reason)).map(([name]) => name),
+  ]);
+};
+
+/**
  * The demo's operation coverage of `compiled` (the operations of a demo build, `compiledOperations`, or of the source,
  * `sourceOperations`): operations with neither a handler nor a listed reason, list entries that are not among them or
  * are handled, and entries whose reason is not defined.

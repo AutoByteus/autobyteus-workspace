@@ -236,7 +236,7 @@ describe("AcpAgentSession over recorded Grok traffic", () => {
     await harness.session.openLoad({ sessionId, cwd: os.tmpdir(), mcpServers: [] });
     await runTurn(harness);
     expect(usageEvents(harness.events)).toMatchObject([{ payload: {
-      ingestion_kind: "grok_acp_turn", reported_total_tokens: 240, latest_prompt_tokens: null, reports_model_call: false,
+      ingestion_kind: "grok_acp_turn", model_calls_in_total: 2, reported_total_tokens: 240, latest_prompt_tokens: null, reports_model_call: false,
     } }]);
   });
 

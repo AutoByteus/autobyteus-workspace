@@ -66,6 +66,7 @@ export {
   ApplicationAgentTargetError,
   ApplicationComputersError,
   ApplicationConfigurationError,
+  applicationMemberOfRun,
 } from "@autobyteus/application-sdk-contracts";
 
 export type {

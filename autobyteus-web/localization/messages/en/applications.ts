@@ -74,6 +74,15 @@ const applicationMessages = {
   // application-full-mode-exit-732 (design): full mode, running marks, Stop.
   'applications.components.applications.ApplicationLaunchSetupPanel.agentLabel': 'Agent',
   'applications.components.applications.ApplicationLaunchSetupPanel.teamLabel': 'Team',
+  // autobyteus-86, autobyteus-98: above Configure's agents and teams, which conversations their settings reach.
+  'applications.components.applications.ApplicationLaunchSetupPanel.newConversationsNote': 'New conversations start with the runtime, model and folder set here. When you save another runtime or model, the conversations you already have switch to it and continue; an agent that is working is stopped and goes on with the new one. A model you pick in a chat is saved here too. Existing conversations keep their folder.',
+  // autobyteus-98: after "Saved." or "Defaults restored.", what happened to the conversations already there.
+  'applications.components.applications.ApplicationLaunchSetupPanel.conversationsSwitchedOne': '1 conversation switched.',
+  'applications.components.applications.ApplicationLaunchSetupPanel.conversationsSwitchedMany': '{{count}} conversations switched.',
+  'applications.components.applications.ApplicationLaunchSetupPanel.conversationsNotStartedOne': '1 conversation switched, but the new runtime could not start: {{reason}}. It tries again with its next message.',
+  'applications.components.applications.ApplicationLaunchSetupPanel.conversationsNotStartedMany': '{{count}} conversations switched, but the new runtime could not start: {{reason}}. They try again with their next message.',
+  'applications.components.applications.ApplicationLaunchSetupPanel.conversationsNotSwitchedOne': '1 conversation could not switch: {{reason}}. Choose the model in its chat to try again.',
+  'applications.components.applications.ApplicationLaunchSetupPanel.conversationsNotSwitchedMany': '{{count}} conversations could not switch: {{reason}}. Choose the model in their chat to try again.',
   'applications.fullMode.running': 'Running',
   'applications.microphoneNotice.on': 'Microphone on for {{name}}',
   'applications.microphoneNotice.cancel': 'Cancel',
@@ -177,6 +186,25 @@ const applicationMessages = {
   'applications.components.applications.ApplicationSetup.checkAgain': 'Check again',
   'applications.components.applications.ApplicationSetup.checking': 'Checking…',
   'applications.components.applications.ApplicationSetup.checkFailed': 'Couldn\'t check again. Try once more in a moment.',
+  'applications.components.applications.ApplicationRequiredExtensions.title': '{{app}} needs {{extensions}}',
+  'applications.components.applications.ApplicationRequiredExtensions.effect': 'You can still use the rest of {{app}}.',
+  'applications.components.applications.ApplicationRequiredExtensions.notInstalled': '{{extension}} isn\'t installed on this computer.',
+  'applications.components.applications.ApplicationRequiredExtensions.notInstalledNode': '{{extension}} isn\'t installed on {{node}}.',
+  'applications.components.applications.ApplicationRequiredExtensions.off': '{{extension}} is turned off.',
+  'applications.components.applications.ApplicationRequiredExtensions.offNode': '{{extension}} is turned off on {{node}}.',
+  'applications.components.applications.ApplicationRequiredExtensions.notReady': '{{extension}} isn\'t ready yet.',
+  'applications.components.applications.ApplicationRequiredExtensions.notReadyNode': '{{extension}} isn\'t ready yet on {{node}}.',
+  'applications.components.applications.ApplicationRequiredExtensions.needsNewerAutoByteus': '{{extension}} needs a newer AutoByteus.',
+  'applications.components.applications.ApplicationRequiredExtensions.needsNewerAutoByteusNode': '{{extension}} needs a newer AutoByteus on {{node}}.',
+  'applications.components.applications.ApplicationRequiredExtensions.notAvailable': '{{extension}} isn\'t available on this computer.',
+  'applications.components.applications.ApplicationRequiredExtensions.notAvailableNode': '{{extension}} isn\'t available on {{node}}.',
+  'applications.components.applications.ApplicationRequiredExtensions.installLink': 'Install it in Settings → Extensions',
+  'applications.components.applications.ApplicationRequiredExtensions.installThere': 'Install it there in Settings → Extensions.',
+  'applications.components.applications.ApplicationRequiredExtensions.turnOnLink': 'Turn it on in Settings → Extensions',
+  'applications.components.applications.ApplicationRequiredExtensions.turnOnThere': 'Turn it on there in Settings → Extensions.',
+  'applications.components.applications.ApplicationRequiredExtensions.seeLink': 'See it in Settings → Extensions',
+  'applications.components.applications.ApplicationRequiredExtensions.updateLink': 'Update AutoByteus',
+  'applications.components.applications.ApplicationRequiredExtensions.updateThere': 'Update AutoByteus there first.',
 } satisfies TranslationCatalog;
 
 export default applicationMessages;

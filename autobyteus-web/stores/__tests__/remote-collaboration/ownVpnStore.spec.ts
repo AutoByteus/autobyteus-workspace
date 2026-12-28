@@ -14,7 +14,7 @@ const VPN = { address: '10.77.0.2', range: '10.77.0.0/24', interface: 'utun4' }
 const OTHER = { address: '10.9.0.4', range: '10.9.0.0/24', interface: 'utun5' }
 const previewOf = (overrides: Record<string, unknown> = {}) => ({
   from: 'private-network-tailscale', to: 'private-network-own-vpn', toKind: 'routed', vpns: [VPN], pairedOverFrom: [{ nodeId: 'srv_b', name: 'linux-box' }],
-  needsChoice: false, blocked: null, targetReady: 'yes', switching: false, lastSwitch: null, ...overrides,
+  needsChoice: false, blocked: null, targetReady: 'yes', needsSetup: false, endsFor: [], switching: false, lastSwitch: null, ...overrides,
 })
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } })
 
@@ -39,7 +39,7 @@ describe('ownVpnStore', () => {
     const fetch = vi.fn(async (_url: string) => json(previewOf()))
     vi.stubGlobal('fetch', fetch)
     await expect(store.switchPreview('private-network-own-vpn')).resolves.toEqual({ from: 'private-network-tailscale', toRouted: true,
-      vpn: { connected: true, address: '10.77.0.2', range: '10.77.0.0/24', several: 1, offers: [] }, pairedOver: [{ nodeId: 'srv_b', name: 'linux-box' }] })
+      vpn: { connected: true, address: '10.77.0.2', range: '10.77.0.0/24', several: 1, offers: [] }, pairedOver: [{ nodeId: 'srv_b', name: 'linux-box' }], needsSetup: false, endsFor: [] })
     expect(fetch.mock.calls[0]![0]).toBe('http://node.test/rest/private-network/provider-switch?to=private-network-own-vpn')
 
     fetch.mockResolvedValueOnce(json(previewOf({ vpns: [VPN, OTHER], needsChoice: true })))
@@ -52,6 +52,8 @@ describe('ownVpnStore', () => {
     fetch.mockResolvedValueOnce(json(previewOf({ from: 'private-network-own-vpn', to: 'private-network-tailscale', toKind: 'overlay', targetReady: 'unknown' })))
     await expect(store.switchPreview('private-network-tailscale')).resolves.toMatchObject({ from: 'private-network-own-vpn', toRouted: false,
       vpn: { connected: true, address: '10.77.0.2', range: '10.77.0.0/24' } })
+    fetch.mockResolvedValueOnce(json(previewOf({ toKind: 'overlay', needsSetup: true, endsFor: ['Laptop', 'Pixel 9'] })))
+    await expect(store.switchPreview('private-network-autobyteus')).resolves.toMatchObject({ needsSetup: true, endsFor: ['Laptop', 'Pixel 9'] })
     fetch.mockResolvedValueOnce(json({ code: 'NODE_ROUTE_NOT_PERMITTED' }, 403))
     await expect(store.switchPreview('private-network-tailscale')).resolves.toBeNull()
   })
@@ -75,6 +77,14 @@ describe('ownVpnStore', () => {
     await expect(failed).resolves.toEqual({ ok: false, message: last.reason })
     expect(JSON.parse(String(fetch.mock.calls.find(([, init]) => init?.method === 'POST' && String(init.body).includes('tailscale'))![1]!.body)))
       .toEqual({ to: 'private-network-tailscale', address: null })
+
+    // autobyteus-945: a network the owner runs says why it went back.
+    const cause = { code: 'portInUse', server: 'Home Mac', port: 51820 }
+    const went = { ...last, cause, at: '2026-12-07T10:02:00.000Z' }
+    answers.push(json(previewOf({ lastSwitch: last })), json({ started: true }, 202), json(previewOf({ lastSwitch: went })))
+    const why = store.switchTo('private-network-autobyteus')
+    await vi.advanceTimersByTimeAsync(1_500)
+    await expect(why).resolves.toEqual({ ok: false, message: last.reason, cause })
 
     const switched = { ...last, outcome: 'switched', reason: null, at: '2026-12-07T10:05:00.000Z' }
     answers.push(json(previewOf({ lastSwitch: last })), json({ started: true }, 202), json(previewOf({ lastSwitch: switched })))

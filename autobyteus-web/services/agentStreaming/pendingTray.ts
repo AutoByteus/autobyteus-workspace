@@ -11,7 +11,9 @@ import { hydrateContextAttachment } from '~/utils/contextFiles/contextAttachment
  */
 type TrayState = Pick<AgentRunState, 'conversation' | 'pendingMessages'>;
 
-const sameInput = (left: UserMessage, right: UserMessage): boolean => {
+type InputIdentity = Pick<UserMessage, 'messageId' | 'dedupeKey'>;
+
+const sameInput = (left: InputIdentity, right: InputIdentity): boolean => {
   if (left === right) return true;
   const key = acceptedInputIdentityKey(left);
   return key !== null && key === acceptedInputIdentityKey(right);
@@ -20,7 +22,7 @@ const sameInput = (left: UserMessage, right: UserMessage): boolean => {
 const shownRowOf = (state: TrayState, message: UserMessage): UserMessage | undefined =>
   state.conversation.messages.find((row): row is UserMessage => row.type === 'user' && sameInput(row, message));
 
-const entryIndexOf = (state: TrayState, message: UserMessage): number =>
+const entryIndexOf = (state: TrayState, message: InputIdentity): number =>
   state.pendingMessages.findIndex((entry) => sameInput(entry, message));
 
 /**
@@ -40,6 +42,29 @@ export const withdrawOwnSend = (state: TrayState, message: UserMessage): boolean
   if (index < 0) return false;
   state.pendingMessages.splice(index, 1);
   return true;
+};
+
+/**
+ * A send that failed, or that the node refused: no turn takes it, so its entry leaves the tray and becomes a row, and its
+ * error follows as a finished agent message of its own, leaving the running turn's cards and block alone
+ * (autobyteus-925). With no entry (a held or a peer send) only the error is added.
+ */
+export const showFailedSend = (
+  state: TrayState,
+  send: InputIdentity,
+  error: Readonly<{ code: string; message: string; details?: string }>,
+  // The node's time of its refusal; a failure the node never saw has none.
+  timestamp: Date | null,
+): void => {
+  const index = entryIndexOf(state, send);
+  if (index >= 0) {
+    const [entry] = state.pendingMessages.splice(index, 1);
+    delete entry.pendingInput; // A row is not waiting.
+    state.conversation.messages.push(entry);
+  }
+  state.conversation.messages.push({
+    type: 'ai', text: 'Error Occurred', timestamp, isComplete: true, segments: [{ type: 'error', ...error }],
+  });
 };
 
 /** The input's row came: its entry leaves the tray. Answers it, for the row to keep what only the page knew (its mentions). */

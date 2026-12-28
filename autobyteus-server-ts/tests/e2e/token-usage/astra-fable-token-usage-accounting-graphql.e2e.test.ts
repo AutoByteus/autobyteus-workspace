@@ -1,14 +1,12 @@
 import "reflect-metadata";
 import { randomUUID } from "node:crypto";
-import { createRequire } from "node:module";
-import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import type { graphql as graphqlFn, GraphQLSchema } from "graphql";
 import { initializePrisma, rootPrismaClient, shutdownPrisma } from "repository_prisma";
 import { LLMFactory } from "autobyteus-ts/llm/llm-factory.js";
 import { LLMModel } from "autobyteus-ts/llm/models.js";
 import { supportedModelDefinitions } from "autobyteus-ts/llm/supported-model-definitions.js";
-import { buildGraphqlSchema } from "../../../src/api/graphql/schema.js";
+import { configureE2eStudioApplicationApiServices } from "../helpers/studio-application-api-services.js";
+import { inProcessGraphql, onlyRuntimeModel, type InProcessGraphql } from "../helpers/token-usage-graphql.js";
 import { AgentRunEventType } from "../../../src/agent-execution/domain/agent-run-event.js";
 import {
   createTokenUsageUpdatedPayload,
@@ -20,51 +18,14 @@ import { TokenCostCalculator } from "../../../src/token-usage/pricing/token-cost
 import { TokenUsageComponentBasisResolver } from "../../../src/token-usage/projections/token-usage-component-basis-resolver.js";
 import { TokenUsageSnapshotDeltaNormalizer } from "../../../src/token-usage/projections/token-usage-snapshot-delta-normalizer.js";
 import { configureTokenUsageCapability } from "../../../src/token-usage/providers/token-usage-capability.js";
-import { createCurrentTokenUsageTestHarness } from "../../helpers/token-usage-run-record-fixtures.js";
-
-type UnitPrice = {
-  status: string;
-  pricePerMillion: number | null;
-};
-
-type Summary = {
-  runId: string;
-  grossInputTokens: number;
-  standardInputTokens: number;
-  cacheReadInputTokens: number;
-  cacheCreationInputTokens: number;
-  cacheCreation5mInputTokens: number;
-  cacheCreation1hInputTokens: number;
-  outputTokens: number;
-  estimatedApiInputCost: number | null;
-  estimatedApiStandardInputCost: number | null;
-  estimatedApiCacheReadInputCost: number | null;
-  estimatedApiCacheCreationInputCost: number | null;
-  estimatedApiCacheCreation5mInputCost: number | null;
-  estimatedApiCacheCreation1hInputCost: number | null;
-  estimatedApiOutputCost: number | null;
-  estimatedApiTotalCost: number | null;
-  apiCostStatus: string;
-  currency: string | null;
-  pricingPolicyKey: string | null;
-  selectedPricingTierId: string | null;
-  latestModelIdentifier: string | null;
-  unitPrices: {
-    standardInput: UnitPrice;
-    cacheReadInput: UnitPrice;
-    cacheCreationInput: UnitPrice;
-    cacheCreation5mInput: UnitPrice;
-    cacheCreation1hInput: UnitPrice;
-    output: UnitPrice;
-  };
-};
+import { createCurrentTokenUsageTestHarness, deleteTokenUsageRuns } from "../../helpers/token-usage-run-record-fixtures.js";
 
 const { store } = createCurrentTokenUsageTestHarness(rootPrismaClient);
 const createdRunIds = new Set<string>();
 
 describe("Astra and Fable 5.1 token usage accounting and GraphQL convergence", () => {
-  let schema: GraphQLSchema;
-  let graphql: typeof graphqlFn;
+  let api: InProcessGraphql;
+  let studioServices: { close(): void } | undefined;
 
   beforeAll(async () => {
     await shutdownPrisma();
@@ -77,19 +38,13 @@ describe("Astra and Fable 5.1 token usage accounting and GraphQL convergence", (
       if (!definition) throw new Error(`${modelId} must exist in the built-in model catalog`);
       LLMFactory.registerModel(new LLMModel(definition));
     }
-    schema = await buildGraphqlSchema();
-    const require = createRequire(import.meta.url);
-    const typeGraphqlRoot = path.dirname(require.resolve("type-graphql"));
-    const graphqlPath = require.resolve("graphql", { paths: [typeGraphqlRoot] });
-    const graphqlModule = await import(graphqlPath);
-    graphql = graphqlModule.graphql as typeof graphqlFn;
+    studioServices = configureE2eStudioApplicationApiServices();
+    api = await inProcessGraphql();
   });
 
   afterAll(async () => {
-    const runIds = Array.from(createdRunIds);
-    if (runIds.length > 0) {
-      await rootPrismaClient.tokenUsageRunRecord.deleteMany({ where: { runId: { in: runIds } } });
-    }
+    studioServices?.close();
+    await deleteTokenUsageRuns(rootPrismaClient, createdRunIds);
     createdRunIds.clear();
     LLMFactory.resetForTests();
     await shutdownPrisma();
@@ -147,49 +102,7 @@ describe("Astra and Fable 5.1 token usage accounting and GraphQL convergence", (
     return new TokenCostCalculator().enrichCost(withDelta);
   };
 
-  const execSummary = async (runId: string): Promise<Summary> => {
-    const result = await graphql({
-      schema,
-      source: `
-        query TargetAccounting($runId: String!) {
-          getAgentRunTokenUsageSummary(runId: $runId) {
-            runId
-            grossInputTokens
-            standardInputTokens
-            cacheReadInputTokens
-            cacheCreationInputTokens
-            cacheCreation5mInputTokens
-            cacheCreation1hInputTokens
-            outputTokens
-            estimatedApiInputCost
-            estimatedApiStandardInputCost
-            estimatedApiCacheReadInputCost
-            estimatedApiCacheCreationInputCost
-            estimatedApiCacheCreation5mInputCost
-            estimatedApiCacheCreation1hInputCost
-            estimatedApiOutputCost
-            estimatedApiTotalCost
-            apiCostStatus
-            currency
-            pricingPolicyKey
-            selectedPricingTierId
-            latestModelIdentifier
-            unitPrices {
-              standardInput { status pricePerMillion }
-              cacheReadInput { status pricePerMillion }
-              cacheCreationInput { status pricePerMillion }
-              cacheCreation5mInput { status pricePerMillion }
-              cacheCreation1hInput { status pricePerMillion }
-              output { status pricePerMillion }
-            }
-          }
-        }
-      `,
-      variableValues: { runId },
-    });
-    if (result.errors?.length) throw result.errors[0];
-    return (result.data as { getAgentRunTokenUsageSummary: Summary }).getAgentRunTokenUsageSummary;
-  };
+  const usageOf = async (runId: string) => onlyRuntimeModel(await api.summaryOf(runId));
 
   it.each([
     {
@@ -244,34 +157,30 @@ describe("Astra and Fable 5.1 token usage accounting and GraphQL convergence", (
     expect(priced.estimated_api_output_cost).toBeCloseTo(testCase.costs.output, 12);
     expect(priced.estimated_api_total_cost).toBeCloseTo(testCase.costs.total, 12);
 
+    const recorded = await store.recordObservation(priced);
+    const hydrated = await usageOf(runId);
+    // The live message carries the run's summary with the same figures as the page reads.
     const liveMessage = new AgentRunEventMessageMapper().map({
       eventType: AgentRunEventType.TOKEN_USAGE_UPDATED,
       runId,
-      payload: priced as unknown as Record<string, unknown>,
+      payload: recorded as unknown as Record<string, unknown>,
       statusHint: null,
     });
     expect(liveMessage.type).toBe(ServerMessageType.TOKEN_USAGE_UPDATED);
-    expect(liveMessage.payload).toMatchObject({
-      run_id: runId,
-      model_identifier: "gpt-6-astra",
-      api_cost_status: "estimated",
-      selected_pricing_tier_id: testCase.tierId,
-    });
-
-    await store.recordObservation(priced);
-    const hydrated = await execSummary(runId);
+    expect(liveMessage.payload).toMatchObject({ run_id: runId, run_summary_after_event: { runtime_models: [{
+      model_display_name: hydrated.modelDisplayName,
+      cache_creation_input_tokens: testCase.cacheWriteTokens,
+      estimated_api_total_cost: hydrated.estimatedApiTotalCost,
+      unit_prices: { cache_creation_input: { status: "single", price_per_million: testCase.prices.cacheWrite } },
+    }] } });
     expect(hydrated).toMatchObject({
-      runId,
       grossInputTokens: testCase.grossInputTokens,
       standardInputTokens: 100_000,
       cacheReadInputTokens: 100_000,
       cacheCreationInputTokens: testCase.cacheWriteTokens,
       outputTokens: 1_000,
-      apiCostStatus: "estimated",
-      currency: "USD",
-      pricingPolicyKey: "autobyteus_model_catalog:OPENAI:gpt-6-astra",
-      selectedPricingTierId: testCase.tierId,
-      latestModelIdentifier: "gpt-6-astra",
+      priceStatus: "priced",
+      modelDisplayName: "gpt-6-astra",
       unitPrices: {
         standardInput: { status: "single", pricePerMillion: testCase.prices.input },
         cacheReadInput: { status: "single", pricePerMillion: testCase.prices.cacheRead },
@@ -326,9 +235,8 @@ describe("Astra and Fable 5.1 token usage accounting and GraphQL convergence", (
     expect(priced.estimated_api_total_cost).toBeCloseTo(1.3025, 12);
 
     await store.recordObservation(priced);
-    const hydrated = await execSummary(runId);
+    const hydrated = await usageOf(runId);
     expect(hydrated).toMatchObject({
-      runId,
       grossInputTokens: 100_000,
       standardInputTokens: 40_000,
       cacheReadInputTokens: 10_000,
@@ -336,11 +244,8 @@ describe("Astra and Fable 5.1 token usage accounting and GraphQL convergence", (
       cacheCreation5mInputTokens: 20_000,
       cacheCreation1hInputTokens: 30_000,
       outputTokens: 1_000,
-      apiCostStatus: "estimated",
-      currency: "USD",
-      pricingPolicyKey: "autobyteus_model_catalog:ANTHROPIC:claude-fable-5-1",
-      selectedPricingTierId: null,
-      latestModelIdentifier: "claude-fable-5-1",
+      priceStatus: "priced",
+      modelDisplayName: "claude-fable-5-1",
       unitPrices: {
         standardInput: { status: "single", pricePerMillion: 10 },
         cacheReadInput: { status: "single", pricePerMillion: 0.25 },
@@ -379,14 +284,10 @@ describe("Astra and Fable 5.1 token usage accounting and GraphQL convergence", (
     });
 
     await store.recordObservation(priced);
-    const hydrated = await execSummary(runId);
+    const hydrated = await usageOf(runId);
     expect(hydrated).toMatchObject({
-      runId,
-      latestModelIdentifier: "claude-fable-5.1",
-      apiCostStatus: "price_missing",
-      currency: null,
-      pricingPolicyKey: "autobyteus_model_catalog:ANTHROPIC:claude-fable-5.1",
-      selectedPricingTierId: null,
+      modelDisplayName: "claude-fable-5.1",
+      priceStatus: "no_price", missingPriceReasons: ["model_not_found"],
       estimatedApiInputCost: null,
       estimatedApiOutputCost: null,
       estimatedApiTotalCost: null,

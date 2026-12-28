@@ -1,0 +1,380 @@
+diff --git a/autobyteus-server-ts/src/agent-memory/services/run-folder-discovery.ts b/autobyteus-server-ts/src/agent-memory/services/run-folder-discovery.ts
+index 25017d2a5c..f96aee9b5b 100644
+--- a/autobyteus-server-ts/src/agent-memory/services/run-folder-discovery.ts
++++ b/autobyteus-server-ts/src/agent-memory/services/run-folder-discovery.ts
+@@ -25,6 +25,7 @@ import { AgentRunMetadataStore } from "../../run-history/store/agent-run-metadat
+ import type { RuntimeKind } from "../../runtime-management/runtime-kind-enum.js";
+ import type { DiscoveredRun, RunAttribution } from "../domain/discovered-run.js";
+ import { AgentMemoryLayout } from "../store/agent-memory-layout.js";
++import { memoryHomesOf } from "../store/memory-homes.js";
+ 
+ type TeamLocations = Pick<TeamRunExecutionTreeLocationService, "listAgents">;
+ type OrgLocations = Pick<AgentOrgExecutionTreeLocationService, "listAgents">;
+@@ -147,7 +148,8 @@ export class RunFolderDiscovery {
+ 
+   /** A run folder's family and first segment; null for a folder outside the three families. */
+   private familyRootOf(memoryDir: string): RootExecutionIdentity | null {
+-    const [family, rootRunId] = path.relative(this.memoryDir, path.resolve(memoryDir)).split(path.sep);
++    const home = memoryHomesOf(this.memoryDir).ofPath(memoryDir);
++    const [family, rootRunId] = home ? path.relative(home.dir, path.resolve(memoryDir)).split(path.sep) : [];
+     const kind = family ? FAMILY_ROOT_KINDS[family] : undefined;
+     return kind && rootRunId ? createRootExecutionIdentity({ rootSubjectKind: kind, rootRunId }) : null;
+   }
+@@ -231,7 +233,8 @@ export class RunFolderDiscovery {
+   }
+ 
+   private runKeyOf(memoryDir: string): string {
+-    return path.relative(this.memoryDir, memoryDir).split(path.sep).join("/");
++    const home = memoryHomesOf(this.memoryDir).ofPath(memoryDir)!;
++    return home.keyPrefix + path.relative(home.dir, memoryDir).split(path.sep).join("/");
+   }
+ 
+   private async teamMembers(scope: RootExecutionIdentity | null): Promise<DiscoveredRun[]> {
+@@ -278,9 +281,9 @@ export class RunFolderDiscovery {
+   private async agentRuns(runFolders: ReadonlySet<string>, scope: RootExecutionIdentity | null): Promise<DiscoveredRun[]> {
+     const rows = new Map((await this.deps.agentCatalog.listCatalogRows()).map((row) => [row.runId, row]));
+     const runs: DiscoveredRun[] = [];
+-    const entries = scope ? [scope.rootRunId] : await this.subfolders(this.layout.getStandaloneRootDirPath());
++    const entries = scope ? [scope.rootRunId] : (await Promise.all(this.layout.runRootDirPaths("agent").map((root) => this.subfolders(root)))).flat();
+     for (const entry of entries) {
+-      const memoryDir = path.join(this.layout.getStandaloneRootDirPath(), entry);
++      const memoryDir = this.layout.getStandaloneRunDirPath(entry);
+       if (!runFolders.has(memoryDir)) continue;
+       const state = await this.deps.agentMetadata.readMetadataState(entry);
+       const metadata = state.kind === "present" ? state.metadata : null;
+@@ -336,7 +339,7 @@ export class RunFolderDiscovery {
+       for (const folder of units ?? [this.rootFolder(scope)]) await walk(folder, 1);
+       return found;
+     }
+-    for (const root of [this.layout.getStandaloneRootDirPath(), this.layout.getTeamRootDirPath(), this.layout.getOrgRootDirPath()]) {
++    for (const root of (["agent", "agent_team", "agent_org"] as const).flatMap((kind) => this.layout.runRootDirPaths(kind))) {
+       for (const entry of await this.subfolders(root)) await walk(path.join(root, entry), 1);
+     }
+     return found;
+diff --git a/autobyteus-server-ts/src/agent-memory/store/agent-memory-layout.ts b/autobyteus-server-ts/src/agent-memory/store/agent-memory-layout.ts
+index 678ea22240..b6bf271441 100644
+--- a/autobyteus-server-ts/src/agent-memory/store/agent-memory-layout.ts
++++ b/autobyteus-server-ts/src/agent-memory/store/agent-memory-layout.ts
+@@ -1,5 +1,6 @@
+ import { createHash } from "node:crypto";
+ import path from "node:path";
++import { memoryHomesOf, type MemoryHomes } from "./memory-homes.js";
+ import type { AgentMemoryScope } from "../domain/agent-memory-location.js";
+ import type { AgentRunMemoryPlacement } from "../domain/agent-run-memory-placement.js";
+ import {
+@@ -98,8 +99,10 @@ export class AgentMemoryLayout {
+   private readonly semanticRootDir: string;
+   private readonly globalSemanticMemoryDir: string;
+   private readonly episodicRootDir: string;
++  private readonly homes: MemoryHomes;
+ 
+   constructor(memoryDir: string) {
++    this.homes = memoryHomesOf(memoryDir);
+     this.standaloneRootDir = path.join(memoryDir, "agents");
+     this.teamRootDir = path.join(memoryDir, "agent_teams");
+     this.orgRootDir = path.join(memoryDir, "agent_orgs");
+@@ -108,6 +111,10 @@ export class AgentMemoryLayout {
+     this.episodicRootDir = path.join(memoryDir, EPISODIC_MEMORY_DIR_NAME);
+   }
+ 
++  runRootDirPaths(kind: "agent" | "agent_team" | "agent_org"): string[] {
++    return this.homes.list().map((home) => this.homes.runRootDir(home, kind));
++  }
++
+   getStandaloneRootDirPath(): string {
+     return this.standaloneRootDir;
+   }
+@@ -150,10 +157,8 @@ export class AgentMemoryLayout {
+   }
+ 
+   getStandaloneRunDirPath(agentRunId: string): string {
+-    return resolveSafePath(
+-      this.standaloneRootDir,
+-      normalizePathSegment(agentRunId, "agentRunId"),
+-    );
++    const id = normalizePathSegment(agentRunId, "agentRunId");
++    return resolveSafePath(this.homes.runRootDir(this.homes.ofRun("agent", id), "agent"), id);
+   }
+ 
+   getTeamDirPath(scope: AgentMemoryScope): string {
+@@ -161,7 +166,7 @@ export class AgentMemoryLayout {
+       normalizePathSegment(scope.rootTeamRunId, "rootTeamRunId"),
+       ...scope.ancestorTeamRunIds.map((segment, index) => normalizePathSegment(segment, `ancestorTeamRunIds[${index}]`)),
+     ];
+-    return resolveSafePath(this.teamRootDir, ...segments);
++    return resolveSafePath(this.homes.runRootDir(this.homes.ofRun("agent_team", segments[0]!), "agent_team"), ...segments);
+   }
+ 
+   getTeamAgentRunDirPath(scope: AgentMemoryScope, agentRunId: string): string {
+@@ -180,7 +185,7 @@ export class AgentMemoryLayout {
+     const ancestors = scope.ancestorTeamRunIds.map((id, index) => normalizePathSegment(id, `ancestorTeamRunIds[${index}]`));
+     switch (scope.root.rootSubjectKind) {
+       case "agent_team":
+-        return resolveSafePath(this.teamRootDir, normalizePathSegment(scope.root.rootRunId, "rootRunId"), ...ancestors);
++        return this.getTeamDirPath({ rootTeamRunId: scope.root.rootRunId, ancestorTeamRunIds: ancestors });
+       case "agent_org":
+         return resolveSafePath(this.orgRootDir, normalizePathSegment(scope.root.rootRunId, "rootRunId"), ...ancestors);
+       case "agent":
+diff --git a/autobyteus-server-ts/src/agent-memory/store/memory-homes.ts b/autobyteus-server-ts/src/agent-memory/store/memory-homes.ts
+new file mode 100644
+index 0000000000..88477c8e03
+--- /dev/null
++++ b/autobyteus-server-ts/src/agent-memory/store/memory-homes.ts
+@@ -0,0 +1,50 @@
++import fs from "node:fs";
++import path from "node:path";
++import type { RootSubjectKind } from "../../agent-collaboration/execution/domain/root-execution-identity.js";
++
++const RUN_ROOTS: Record<RootSubjectKind, string> = { agent: "agents", agent_team: "agent_teams", agent_org: "agent_orgs" };
++export type MemoryHome = Readonly<{ dir: string; keyPrefix: string }>;
++
++export class MemoryHomes {
++  readonly platform: MemoryHome;
++  private readonly applicationsRoot: string;
++  private placed: Map<string, MemoryHome> | null = null;
++  constructor(memoryDir: string) {
++    const dir = path.resolve(memoryDir);
++    this.platform = Object.freeze({ dir, keyPrefix: "" });
++    this.applicationsRoot = path.join(path.dirname(dir), "applications");
++  }
++  ofApplication(folderName: string): MemoryHome {
++    return Object.freeze({ dir: path.join(this.applicationsRoot, folderName, "memory"), keyPrefix: `applications/${folderName}/` });
++  }
++  list(): MemoryHome[] {
++    let names: string[] = [];
++    try { names = fs.readdirSync(this.applicationsRoot).sort(); } catch { /* none */ }
++    return [this.platform, ...names.map((name) => this.ofApplication(name)).filter((home) => fs.existsSync(home.dir))];
++  }
++  runRootDir(home: MemoryHome, kind: RootSubjectKind): string { return path.join(home.dir, RUN_ROOTS[kind]); }
++  ofRun(kind: RootSubjectKind, runId: string): MemoryHome { return this.index().get(`${kind}:${runId}`) ?? this.platform; }
++  placeRun(kind: RootSubjectKind, runId: string, home: MemoryHome): void { this.index().set(`${kind}:${runId}`, home); }
++  ofPath(target: string): MemoryHome | null {
++    const absolute = path.resolve(target);
++    return this.list().find((home) => absolute.startsWith(`${home.dir}${path.sep}`)) ?? null;
++  }
++  private index(): Map<string, MemoryHome> {
++    if (this.placed) return this.placed;
++    const index = new Map<string, MemoryHome>();
++    for (const home of this.list().slice(1)) for (const kind of Object.keys(RUN_ROOTS) as RootSubjectKind[]) {
++      let names: string[] = [];
++      try { names = fs.readdirSync(this.runRootDir(home, kind)); } catch { /* none */ }
++      for (const name of names) index.set(`${kind}:${name}`, home);
++    }
++    return (this.placed = index);
++  }
++}
++const cache = new Map<string, MemoryHomes>();
++export const memoryHomesOf = (memoryDir: string): MemoryHomes => {
++  const key = path.resolve(memoryDir);
++  let homes = cache.get(key);
++  if (!homes) cache.set(key, homes = new MemoryHomes(key));
++  return homes;
++};
++export const resetMemoryHomes = (): void => cache.clear();
+diff --git a/autobyteus-server-ts/src/memory-search/store/memory-search-store.ts b/autobyteus-server-ts/src/memory-search/store/memory-search-store.ts
+index cee6fd3d2d..5ada32f0b3 100644
+--- a/autobyteus-server-ts/src/memory-search/store/memory-search-store.ts
++++ b/autobyteus-server-ts/src/memory-search/store/memory-search-store.ts
+@@ -112,12 +112,12 @@ export class MemorySearchStore {
+   }
+ 
+   /** Chunks matching the FTS5 query, best first (BM25), at most `limit`. */
+-  textCandidates(ftsQuery: string, limit: number): TextCandidate[] {
++  textCandidates(ftsQuery: string, limit: number, scope: string | null = null): TextCandidate[] {
+     if (!ftsQuery) return [];
+     const rows = this.open().prepare(`
+       SELECT f.run_key, f.journal_file, c.line_start, c.line_end, c.day
+       FROM chunk_text JOIN chunks c ON c.chunk_id = chunk_text.rowid JOIN files f ON f.file_id = c.file_id
+-      WHERE chunk_text MATCH ? ORDER BY bm25(chunk_text) LIMIT ?`).all(ftsQuery, limit) as
++      WHERE chunk_text MATCH ? ${scope === null ? "" : scope === "" ? "AND substr(f.run_key, 1, 13) <> 'applications/' AND ? = ''" : "AND instr(f.run_key, ?) = 1"} ORDER BY bm25(chunk_text) LIMIT ?`).all(...(scope === null ? [ftsQuery, limit] : [ftsQuery, scope, limit])) as
+       Array<{ run_key: string; journal_file: string; line_start: number; line_end: number; day: string | null }>;
+     return rows.map((row) => ({ runKey: row.run_key, journalFile: row.journal_file, lineStart: row.line_start, lineEnd: row.line_end, day: row.day }));
+   }
+diff --git a/autobyteus-server-ts/src/run-history/services/agent-run-history-identity.ts b/autobyteus-server-ts/src/run-history/services/agent-run-history-identity.ts
+index cc367653c2..7211ca19bf 100644
+--- a/autobyteus-server-ts/src/run-history/services/agent-run-history-identity.ts
++++ b/autobyteus-server-ts/src/run-history/services/agent-run-history-identity.ts
+@@ -45,8 +45,8 @@ export class AgentRunHistoryIdentityResolver {
+       return null;
+     }
+ 
+-    const agentsRoot = path.resolve(this.layout.getStandaloneRootDirPath());
+-    const runDirPath = path.resolve(agentsRoot, runId);
++    const runDirPath = path.resolve(this.layout.getStandaloneRunDirPath(runId));
++    const agentsRoot = path.dirname(runDirPath);
+     const metadataPath = path.resolve(runDirPath, "run_metadata.json");
+     if (!isInsideRoot(runDirPath, agentsRoot) || !isInsideRoot(metadataPath, agentsRoot)) {
+       return null;
+diff --git a/autobyteus-server-ts/src/run-history/services/root-run-package-current-validator.ts b/autobyteus-server-ts/src/run-history/services/root-run-package-current-validator.ts
+index ba6c3726d8..c823e77700 100644
+--- a/autobyteus-server-ts/src/run-history/services/root-run-package-current-validator.ts
++++ b/autobyteus-server-ts/src/run-history/services/root-run-package-current-validator.ts
+@@ -77,15 +77,15 @@ export class RootRunPackageCurrentValidator {
+     };
+ 
+     const [teamEntries, orgEntries] = await Promise.all([
+-      this.listFamilyEntries(this.layout.getTeamRootDirPath()),
+-      this.listFamilyEntries(this.layout.getOrgRootDirPath()),
++      this.listAll("agent_team"),
++      this.listAll("agent_org"),
+     ]);
+     const teamById = new Map(teamEntries.map((entry) => [entry.name, entry]));
+     const orgById = new Map(orgEntries.map((entry) => [entry.name, entry]));
+     const allIds = [...new Set([...teamById.keys(), ...orgById.keys()])].sort();
+ 
+     for (const rootRunId of allIds) await this.inspectCoordinatingRoot(candidate, rootRunId, teamById.get(rootRunId), orgById.get(rootRunId));
+-    for (const entry of await this.listFamilyEntries(this.layout.getStandaloneRootDirPath())) await this.inspectStandalone(candidate, entry);
++    for (const entry of await this.listAll("agent")) await this.inspectStandalone(candidate, entry);
+     return candidate;
+   }
+ 
+@@ -96,12 +96,12 @@ export class RootRunPackageCurrentValidator {
+   async scanOne(family: RootRunPackageFamily, rootRunId: string): Promise<CurrentPackageSnapshot> {
+     const candidate: CurrentPackageSnapshot = { groups: [], diagnostics: [] };
+     if (family === "agent") {
+-      const entry = await this.familyEntry(this.layout.getStandaloneRootDirPath(), rootRunId);
++      const entry = await this.familyEntry(path.dirname(this.layout.getStandaloneRunDirPath(rootRunId)), rootRunId);
+       if (entry) await this.inspectStandalone(candidate, entry);
+       return candidate;
+     }
+     const [team, org] = await Promise.all([
+-      this.familyEntry(this.layout.getTeamRootDirPath(), rootRunId),
++      this.familyEntry(path.dirname(this.layout.getTeamDirPath({ rootTeamRunId: rootRunId, ancestorTeamRunIds: [] })), rootRunId),
+       this.familyEntry(this.layout.getOrgRootDirPath(), rootRunId),
+     ]);
+     await this.inspectCoordinatingRoot(candidate, rootRunId, team ?? undefined, org ?? undefined);
+@@ -232,6 +232,10 @@ export class RootRunPackageCurrentValidator {
+     }
+   }
+ 
++  private async listAll(kind: RootRunPackageFamily): Promise<readonly FamilyEntry[]> {
++    return (await Promise.all(this.layout.runRootDirPaths(kind).map((root) => this.listFamilyEntries(root)))).flat();
++  }
++
+   private async listFamilyEntries(root: string): Promise<readonly FamilyEntry[]> {
+     const entries = await fs.readdir(root, { withFileTypes: true }).catch((error: NodeJS.ErrnoException) => {
+       if (error.code === "ENOENT") return [];
+diff --git a/autobyteus-server-ts/src/run-history/services/team-run-history-catalog-service.ts b/autobyteus-server-ts/src/run-history/services/team-run-history-catalog-service.ts
+index 5433d1fc52..d539a2540b 100644
+--- a/autobyteus-server-ts/src/run-history/services/team-run-history-catalog-service.ts
++++ b/autobyteus-server-ts/src/run-history/services/team-run-history-catalog-service.ts
+@@ -287,9 +287,8 @@ export class TeamRunHistoryCatalogService {
+     const teamRunId = rawTeamRunId.trim();
+     if (!teamRunId || (rejectDraft && teamRunId.startsWith("temp-"))) return null;
+     try { safeRunId(teamRunId); } catch { return null; }
+-    const root = path.resolve(this.layout.getTeamRootDirPath());
+     const teamDirPath = path.resolve(this.layout.getTeamDirPath({ rootTeamRunId: teamRunId, ancestorTeamRunIds: [] }));
+-    return teamDirPath.startsWith(`${root}${path.sep}`) ? { teamRunId, teamDirPath } : null;
++    return { teamRunId, teamDirPath };
+   }
+ }
+ 
+diff --git a/autobyteus-server-ts/src/run-history/store/agent-run-metadata-store.ts b/autobyteus-server-ts/src/run-history/store/agent-run-metadata-store.ts
+index aa0fa73566..896bade162 100644
+--- a/autobyteus-server-ts/src/run-history/store/agent-run-metadata-store.ts
++++ b/autobyteus-server-ts/src/run-history/store/agent-run-metadata-store.ts
+@@ -22,9 +22,7 @@ const normalizeMemoryDir = (
+   memoryDir: string | null | undefined,
+   fallbackMemoryDir: string,
+ ): string =>
+-  typeof memoryDir === "string" && memoryDir.trim().length > 0
+-    ? path.resolve(memoryDir.trim())
+-    : path.resolve(fallbackMemoryDir);
++  path.resolve(fallbackMemoryDir);
+ 
+ const normalizeTimestamp = (value: string | null | undefined): string | null =>
+   typeof value === "string" && value.trim().length > 0 ? value.trim() : null;
+diff --git a/autobyteus-server-ts/tests/unit/agent-memory/am978-probe.test.ts b/autobyteus-server-ts/tests/unit/agent-memory/am978-probe.test.ts
+new file mode 100644
+index 0000000000..c2e81f4d5b
+--- /dev/null
++++ b/autobyteus-server-ts/tests/unit/agent-memory/am978-probe.test.ts
+@@ -0,0 +1,88 @@
++import fs from "node:fs/promises";
++import fsSync from "node:fs";
++import os from "node:os";
++import path from "node:path";
++import { afterAll, beforeAll, expect, it } from "vitest";
++import { AgentMemoryLayout } from "../../../src/agent-memory/store/agent-memory-layout.js";
++import { memoryHomesOf, resetMemoryHomes } from "../../../src/agent-memory/store/memory-homes.js";
++import { RunFolderDiscovery } from "../../../src/agent-memory/services/run-folder-discovery.js";
++import { AgentMemoryLocationService } from "../../../src/agent-memory/services/agent-memory-location-service.js";
++import { AgentRunHistoryCatalogService } from "../../../src/run-history/services/agent-run-history-catalog-service.js";
++import { TeamRunHistoryCatalogService } from "../../../src/run-history/services/team-run-history-catalog-service.js";
++import { AgentRunMetadataStore } from "../../../src/run-history/store/agent-run-metadata-store.js";
++import { TeamRunExecutionTreeStore } from "../../../src/run-history/store/team-run-execution-tree-store.js";
++import { TeamCommunicationStore } from "../../../src/services/team-communication/team-communication-store.js";
++import { RootRunPackageReadinessIndex } from "../../../src/run-history/services/root-run-package-readiness-index.js";
++import { getWorkJournalService } from "../../../src/agent-work-journal/services/work-journal-service.js";
++import { MemorySearchStore } from "../../../src/memory-search/store/memory-search-store.js";
++import { toMemoryRun } from "../../../src/memory-search/runs/memory-run-mapping.js";
++import { testAgentNode, testExecutionTree } from "../../fixtures/current-team-run-fixtures.js";
++import { writeRun } from "../../helpers/memory-search-fixtures.js";
++
++let data: string, memoryDir: string;
++const APP = "bundle-app__6170706c69636174696f6e2d6c6f63616c__6c6561642d7261646172";
++const turn = [{ day: "2026-12-25", user: "find leads", agent: "found walrus" }];
++beforeAll(async () => { data = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), "am978-"))); memoryDir = path.join(data, "memory"); });
++afterAll(async () => { await fs.rm(data, { recursive: true, force: true }); });
++
++const agentRun = async (runId: string, definition: string) => {
++  const dir = writeRun(memoryDir, `agents/${runId}`, turn);
++  const metadata = { runId, agentDefinitionId: definition, workspaceRootPath: "/w", memoryDir: dir, llmModelIdentifier: "m", llmConfig: null,
++    autoExecuteTools: true, runtimeKind: "autobyteus", platformAgentRunId: null, preparedAt: "2026-12-25T10:00:00.000Z" } as never;
++  await new AgentRunHistoryCatalogService(memoryDir).recordPreparedRun({ runId, metadata, summary: "s", createdAt: "2026-12-25T10:00:00.000Z" });
++};
++const teamRun = async (teamRunId: string) => {
++  const dir = new AgentMemoryLayout(memoryDir).getTeamDirPath({ rootTeamRunId: teamRunId, ancestorTeamRunIds: [] });
++  const tree = testExecutionTree({ rootTeamRunId: teamRunId, rootTeamDefinitionId: "t", teamDefinitionName: "Team", coordinatorAddress: "/planner",
++    createdAt: "2026-12-25T10:00:00.000Z", children: [testAgentNode("/planner", { agentRunId: `${teamRunId}_planner`, workspaceRootPath: "/w" })] });
++  await new TeamRunExecutionTreeStore().write(dir, tree);
++  await new TeamCommunicationStore().write(dir, { schemaVersion: 1, rootTeamRunId: teamRunId, messages: [] });
++  writeRun(memoryDir, path.relative(memoryDir, path.join(dir, `${teamRunId}_planner`)), turn);
++};
++
++it("moved runs are read by today's owners from the application's home", async () => {
++  await agentRun("plain_1", "plain"); await agentRun("lead_1", "x"); await teamRun("team_plain"); await teamRun("team_lead");
++  await getWorkJournalService().ensureCurrent({ runId: "lead_1", memoryDir: path.join(memoryDir, "agents/lead_1"), runtimeKind: "autobyteus" as never });
++  const home = memoryHomesOf(memoryDir).ofApplication("lead-radar");
++  await fs.mkdir(path.join(home.dir, "agents"), { recursive: true }); await fs.mkdir(path.join(home.dir, "agent_teams"), { recursive: true });
++  await fs.rename(path.join(memoryDir, "agents/lead_1"), path.join(home.dir, "agents/lead_1"));
++  await fs.rename(path.join(memoryDir, "agent_teams/team_lead"), path.join(home.dir, "agent_teams/team_lead"));
++  resetMemoryHomes();
++  // WITHOUT rewriting run_metadata.memoryDir: what does the location service say?
++  const located = new AgentMemoryLocationService({ memoryDir } as never).getStandaloneLocation({ agentRunId: "lead_1" } as never);
++  console.log("stale memoryDir location:", JSON.stringify(located));
++  const file = path.join(home.dir, "agents/lead_1/run_metadata.json");
++  const raw = JSON.parse(await fs.readFile(file, "utf8")); raw.memoryDir = path.dirname(file); await fs.writeFile(file, JSON.stringify(raw));
++
++  const readiness = new RootRunPackageReadinessIndex(memoryDir); await readiness.rebuild();
++  expect(readiness.listAdmitted("agent")).toEqual(["lead_1", "plain_1"]);
++  expect(readiness.listAdmitted("agent_team")).toEqual(["team_lead", "team_plain"]);
++  expect(readiness.listDiagnostics()).toEqual([]);
++  const runs = await new RunFolderDiscovery(memoryDir).findRuns();
++  expect(runs.map((r) => [r.runKey, r.attribution.kind])).toEqual([
++    ["agent_teams/team_plain/team_plain_planner", "attributed"], ["agents/plain_1", "attributed"],
++    ["applications/lead-radar/agent_teams/team_lead/team_lead_planner", "attributed"], ["applications/lead-radar/agents/lead_1", "attributed"]]);
++  expect(await new RunFolderDiscovery(memoryDir).rootOf(path.join(home.dir, "agent_teams/team_lead/team_lead_planner"))).toEqual({ rootSubjectKind: "agent_team", rootRunId: "team_lead" });
++  const span = await getWorkJournalService().readJournalSpans(path.join(home.dir, "agents/lead_1"));
++  expect(span.kind).toBe("spans");
++
++  // a new run is placed when its ID is made, before any folder exists
++  memoryHomesOf(memoryDir).placeRun("agent", "lead_2", home);
++  expect(new AgentMemoryLayout(memoryDir).getStandaloneRunDirPath("lead_2")).toBe(path.join(home.dir, "agents/lead_2"));
++
++  // scoped text search, with more platform matches than the limit
++  const store = new MemorySearchStore(path.join(data, "s.sqlite"));
++  const chunk = (n: number) => ({ text: "walrus found", lineStart: n, lineEnd: n, day: "2026-12-25" });
++  for (const run of runs) { store.upsertRun(toMemoryRun(run)); store.replaceJournalFile({ runKey: run.runKey, journalFile: "a.md", contentSha256: "x", card: { text: "c", parts: [] } as never,
++    chunks: run.runKey === "agents/plain_1" ? Array.from({ length: 5000 }, (_, n) => ({ ...chunk(n), text: "walrus" })) as never : [{ ...chunk(1), text: "a long text about a walrus found once among many other words here" }] as never }); }
++  expect(new Set(store.textCandidates("walrus", 4000).map((c) => c.runKey))).toEqual(new Set(["agents/plain_1"]));
++  expect(new Set(store.textCandidates("walrus", 4000, "applications/lead-radar/").map((c) => c.runKey)).size).toBe(2);
++  expect([...new Set(store.textCandidates("walrus", 100000, "").map((c) => c.runKey))].sort()).toEqual(["agent_teams/team_plain/team_plain_planner", "agents/plain_1"]);
++  store.close();
++
++  // delete
++  const result = await new AgentRunHistoryCatalogService(memoryDir, { agentRunManager: { hasActiveRun: () => false, getActiveRun: () => null, releaseForHistory: async () => true, withInactiveHistoryMutation: async (_: string, op: () => Promise<unknown>) => ({ kind: "completed", value: await op() }) }, collaborationRoots: { hasRoot: async () => false, releaseForHistory: async () => true }, adHocTasks: { deleteAdHocTasksDelegatedFrom: async () => undefined } } as never).deleteRun("lead_1");
++  console.log("delete:", JSON.stringify(result), fsSync.existsSync(path.join(home.dir, "agents/lead_1")));
++  const rows = await new TeamRunHistoryCatalogService(memoryDir, { teamRunManager: { hasManagedTeamRun: () => false, withInactiveHistoryMutation: async (_: string, op: () => Promise<unknown>) => ({ kind: "completed", value: await op() }) } } as never).listCatalogRows();
++  console.log("team rows", rows.length, APP.length);
++});

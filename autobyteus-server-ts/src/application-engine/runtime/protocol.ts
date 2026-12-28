@@ -8,9 +8,6 @@ import type {
   ApplicationAgentBindingListFilter,
   ApplicationAgentInput,
   ApplicationAgentTargetAddress,
-  ApplicationAgentEvent,
-  ApplicationAgentEventStreamError,
-  ApplicationAgentEventStreamClose,
   ApplicationWebSocketRequest,
   ApplicationExecutionResourceKind,
   ApplicationExecutionResourceSource,
@@ -22,6 +19,12 @@ import type {
   ApplicationAgentSwitchModelInput,
   ApplicationAgentContinueTurnInput,
 } from "@autobyteus/application-sdk-contracts";
+
+/**
+ * The worker's own descriptor for its messages to the host, one JSON frame a line. Its stdout carries only what the
+ * application and its child processes print, and is written to the worker log; the messages are written nowhere.
+ */
+export const APPLICATION_ENGINE_WORKER_FRAME_FD = 3;
 
 export const APPLICATION_ENGINE_NOTIFICATION_METHOD = "application.notification" as const;
 export const APPLICATION_ENGINE_METHOD_LOAD_DEFINITION = "loadApplicationDefinition" as const;
@@ -183,8 +186,3 @@ export type ApplicationWorkerCloseWebSocketInput = {
 export type ApplicationWorkerWebSocketActionInput =
   | { action: "send"; sessionId: string; frame: ApplicationWebSocketIpcFrame }
   | { action: "close"; sessionId: string; code: number; reason: string };
-
-export type ApplicationAgentStreamWorkerNotification =
-  | { method: typeof APPLICATION_ENGINE_NOTIFICATION_AGENT_STREAM_EVENT; params: { subscriptionId: string; event: ApplicationAgentEvent } }
-  | { method: typeof APPLICATION_ENGINE_NOTIFICATION_AGENT_STREAM_ERROR; params: { subscriptionId: string; error: ApplicationAgentEventStreamError } }
-  | { method: typeof APPLICATION_ENGINE_NOTIFICATION_AGENT_STREAM_CLOSED; params: { subscriptionId: string; close: ApplicationAgentEventStreamClose } };

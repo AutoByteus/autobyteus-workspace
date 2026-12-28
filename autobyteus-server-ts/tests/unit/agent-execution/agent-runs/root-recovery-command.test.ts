@@ -21,13 +21,13 @@ async function ingress(kind:'agent_team'|'agent_org', f:Awaited<ReturnType<typeo
  const root=kind==='agent_team'?createTeamRootExecutionIdentity('team-run-root'):createAgentOrgRootExecutionIdentity('org-run-1');
  const identity=createCollaborationMemberExecutionIdentity({root,memberAddress:'/product_manager',agentRunId:f.run.runId});
  const memberExecutionContext=new MemberExecutionContext({identity,teamScoped: true, collaborationRole: "team_member", inOrganization: false,
-  collaboration:new MemberCollaborationContext({deliverLogicalMessage:async()=>({accepted:true})}),
+  teamToolNames:null,collaboration:new MemberCollaborationContext({deliverLogicalMessage:async()=>({accepted:true})}),
   tasks:{root,delegationSource:vi.fn(),ownedTaskOf:vi.fn(()=>null),submitTaskResult:vi.fn(),reviewTaskResult:vi.fn()}});
  const prepareNewAgentRun=vi.fn(async()=>({runId:f.run.runId,runtimeKind:'autobyteus',platformAgentRunId:null,
   commitPublication:()=>f.run,abort:async()=>({kind:'aborted'})}));
  const handle=new ConfiguredAgentExecutionHandle({ storedModelChecks: OFFERED_STORED_MODEL_CHECKS,identity,physicalScope:createRootExecutionPhysicalScope({root,ancestorTeamRunIds:[]}),
   execution:{agentDefinitionId:'test',llmModelIdentifier:'parent',llmConfig:null,autoExecuteTools:false,runtimeKind:'autobyteus',workspaceRootPath:null,platformAgentRunId:null},
-  activationMode:'fresh',memberExecutionContext,callbacks:{publishAgentEvent:vi.fn(),commitPlatformBindingChange:vi.fn()},
+  activationMode:'fresh',buildMemberExecutionContext:async()=>memberExecutionContext,callbacks:{publishAgentEvent:vi.fn(),commitPlatformBindingChange:vi.fn()},
   agentRunManager:testActivationManager({newPreparation: prepareNewAgentRun,getActiveRun:()=>f.run}) as any,
   memoryLocator:{getMemoryDir:()=>'/unused/test-owned'} as any});
  await handle.getOrCreateAgentRun();

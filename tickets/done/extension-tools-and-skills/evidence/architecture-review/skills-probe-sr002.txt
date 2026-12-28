@@ -1,0 +1,75 @@
+--- tick, extension not installed
+   610 state: tick, extension not installed | link exists false | reads ENOENT
+--- install
+   617 NOTICE: "Your skill package `greeter` is now available: How to greet. | Read its instructions before work it governs: `/app/extensions/greeter/package/skills/greeter/SKILL.md`. Resolve relative paths in it from its folder. | "
+  5123 state: install | link exists true | reads version 1
+--- update, same content
+  9650 state: update, same content | link exists true | reads version 1
+--- update, new text
+  9657 NOTICE: "Your skill package `greeter` has been updated (`/app/extensions/greeter/package/skills/greeter`). |  | Changed files: | - `SKILL.md` (changed) | "
+ 14159 state: update, new text | link exists true | reads version 2
+--- update, reload comes 3 s after the swap
+ 15167 NOTICE: "Your skill package `greeter` has been updated (`/app/extensions/greeter/package/skills/greeter`). |  | Changed files: | - `SKILL.md` (changed) | "
+ 21676 state: update, reload comes 3 s after the swap | link exists true | reads version 3
+--- off
+ 21678 NOTICE: "Your skill package `greeter` is no longer available. |  | Do not rely on a skill that is no longer available."
+ 26183 state: off | link exists true | reads version 3
+--- on
+ 26188 NOTICE: "Your skill package `greeter` is now available: How to greet. | Read its instructions before work it governs: `/app/extensions/greeter/package/skills/greeter/SKILL.md`. Resolve relative paths in it from its folder. | "
+ 30693 state: on | link exists true | reads version 3
+--- remove
+ 30698 NOTICE: "Your skill package `greeter` is no longer available. |  | Do not rely on a skill that is no longer available."
+ 35203 state: remove | link exists true | reads ENOENT
+--- install again
+ 35212 NOTICE: "Your skill package `greeter` is now available: How to greet. | Read its instructions before work it governs: `/app/extensions/greeter/package/skills/greeter/SKILL.md`. Resolve relative paths in it from its folder. | "
+ 39719 state: install again | link exists true | reads version 4
+--- update that moves the skill to another folder (breaks the folder rule)
+ 39736 NOTICE: "Your skill package `greeter` is no longer available. |  | Do not rely on a skill that is no longer available."
+ 39736 left out: name
+ 44239 state: update that moves the skill to another folder (breaks the folder rule) | link exists true | reads ENOENT
+--- back under its own name
+ 44242 NOTICE: "Your skill package `greeter` is now available: How to greet. | Read its instructions before work it governs: `/app/extensions/greeter/package/skills/greeter/SKILL.md`. Resolve relative paths in it from its folder. | "
+ 48746 state: back under its own name | link exists true | reads version 6
+--- a definition change exactly between the two renames
+ 48749 NOTICE: "Your skill package `greeter` is no longer available. |  | Do not rely on a skill that is no longer available."
+ 48749 between the renames, left out: unreadable
+ 48755 NOTICE: "Your skill package `greeter` is now available: How to greet. | Read its instructions before work it governs: `/app/extensions/greeter/package/skills/greeter/SKILL.md`. Resolve relative paths in it from its folder. | "
+ 53256 state: a definition change exactly between the two renames | link exists true | reads version 7
+--- 200 swaps while changes come without a pause
+ 53260 NOTICE: "Your skill package `greeter` is no longer available. |  | Do not rely on a skill that is no longer available."
+ 53273 NOTICE: "Your skill package `greeter` is now available: How to greet. | Read its instructions before work it governs: `/app/extensions/greeter/package/skills/greeter/SKILL.md`. Resolve relative paths in it from its folder. | "
+ 53288 NOTICE: "Your skill package `greeter` is no longer available. |  | Do not rely on a skill that is no longer available."
+ 53298 NOTICE: "Your skill package `greeter` is now available: How to greet. | Read its instructions before work it governs: `/app/extensions/greeter/package/skills/greeter/SKILL.md`. Resolve relative paths in it from its folder. | "
+ 53309 NOTICE: "Your skill package `greeter` is no longer available. |  | Do not rely on a skill that is no longer available."
+ 53318 NOTICE: "Your skill package `greeter` is now available: How to greet. | Read its instructions before work it governs: `/app/extensions/greeter/package/skills/greeter/SKILL.md`. Resolve relative paths in it from its folder. | "
+ 53325 NOTICE: "Your skill package `greeter` is no longer available. |  | Do not rely on a skill that is no longer available."
+ 53335 NOTICE: "Your skill package `greeter` is now available: How to greet. | Read its instructions before work it governs: `/app/extensions/greeter/package/skills/greeter/SKILL.md`. Resolve relative paths in it from its folder. | "
+ 53343 NOTICE: "Your skill package `greeter` is no longer available. |  | Do not rely on a skill that is no longer available."
+ 53352 NOTICE: "Your skill package `greeter` is now available: How to greet. | Read its instructions before work it governs: `/app/extensions/greeter/package/skills/greeter/SKILL.md`. Resolve relative paths in it from its folder. | "
+ 53359 NOTICE: "Your skill package `greeter` is no longer available. |  | Do not rely on a skill that is no longer available."
+ 53368 NOTICE: "Your skill package `greeter` is now available: How to greet. | Read its instructions before work it governs: `/app/extensions/greeter/package/skills/greeter/SKILL.md`. Resolve relative paths in it from its folder. | "
+ 53378 NOTICE: "Your skill package `greeter` is no longer available. |  | Do not rely on a skill that is no longer available."
+ 53386 NOTICE: "Your skill package `greeter` is now available: How to greet. | Read its instructions before work it governs: `/app/extensions/greeter/package/skills/greeter/SKILL.md`. Resolve relative paths in it from its folder. | "
+ 53393 NOTICE: "Your skill package `greeter` is no longer available. |  | Do not rely on a skill that is no longer available."
+ 53401 NOTICE: "Your skill package `greeter` is now available: How to greet. | Read its instructions before work it governs: `/app/extensions/greeter/package/skills/greeter/SKILL.md`. Resolve relative paths in it from its folder. | "
+ 53408 NOTICE: "Your skill package `greeter` is no longer available. |  | Do not rely on a skill that is no longer available."
+ 53417 NOTICE: "Your skill package `greeter` is now available: How to greet. | Read its instructions before work it governs: `/app/extensions/greeter/package/skills/greeter/SKILL.md`. Resolve relative paths in it from its folder. | "
+ 53428 NOTICE: "Your skill package `greeter` is no longer available. |  | Do not rely on a skill that is no longer available."
+ 53437 NOTICE: "Your skill package `greeter` is now available: How to greet. | Read its instructions before work it governs: `/app/extensions/greeter/package/skills/greeter/SKILL.md`. Resolve relative paths in it from its folder. | "
+ 53446 NOTICE: "Your skill package `greeter` is no longer available. |  | Do not rely on a skill that is no longer available."
+ 53454 NOTICE: "Your skill package `greeter` is now available: How to greet. | Read its instructions before work it governs: `/app/extensions/greeter/package/skills/greeter/SKILL.md`. Resolve relative paths in it from its folder. | "
+ 53460 NOTICE: "Your skill package `greeter` is no longer available. |  | Do not rely on a skill that is no longer available."
+ 53468 NOTICE: "Your skill package `greeter` is now available: How to greet. | Read its instructions before work it governs: `/app/extensions/greeter/package/skills/greeter/SKILL.md`. Resolve relative paths in it from its folder. | "
+ 53476 NOTICE: "Your skill package `greeter` is no longer available. |  | Do not rely on a skill that is no longer available."
+ 53486 NOTICE: "Your skill package `greeter` is now available: How to greet. | Read its instructions before work it governs: `/app/extensions/greeter/package/skills/greeter/SKILL.md`. Resolve relative paths in it from its folder. | "
+ 53494 NOTICE: "Your skill package `greeter` is no longer available. |  | Do not rely on a skill that is no longer available."
+ 53503 NOTICE: "Your skill package `greeter` is now available: How to greet. | Read its instructions before work it governs: `/app/extensions/greeter/package/skills/greeter/SKILL.md`. Resolve relative paths in it from its folder. | "
+ 54709 passes: 4341 | longest second rename ms 1.18 | resolves that found no folder 200 | notices 168
+ 59215 state: 200 swaps while changes come without a pause | link exists true | reads version 7
+--- untick
+ 63720 state: untick | link exists true | reads version 7
+--- remove, then the run is released
+ 63824 release: ok
+ 64125 state: remove, then the run is released | link exists false | reads ENOENT
+--- a new run while it is not installed
+ 64232 state: a new run while it is not installed | link exists false | reads ENOENT

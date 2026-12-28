@@ -9,6 +9,7 @@ import process from 'node:process';
 import { spawn } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
+import { answerAppShell } from '../fixtures/app-shell-stub.mjs';
 
 const require = createRequire(import.meta.url);
 const { WebSocketServer } = require('ws');
@@ -157,21 +158,17 @@ const sendJson = (response, status, body) => {
   });
   response.end(JSON.stringify(body));
 };
-const graphQlData = (operationName, query, variables = {}) => {
+// The window's and the navigation's questions are the shared stub's; these are the Org, Team and Agent views' own.
+let shell;
+const graphQlData = (operationName) => {
   // A member's file changes, read when its Org view opens: none in this fixture. Its conversation is its own stream's
   // snapshot (autobyteus-688 C-6), answered on the upgrade below.
   if (operationName === 'GetAgentOrgMemberFileChanges') return { getAgentOrgMemberFileChanges: [] };
   // A standalone run's file changes (none here); a member's are its own kind's read (design-spec C-6: `orgMember`).
   if (operationName === 'GetRunFileChanges') return { getRunFileChanges: [] };
-  // The run history the app reads on start (asked by name first: their selections name `agentDefinitions` too).
-  if (operationName === 'ListWorkspaceRunHistory') return { listWorkspaceRunHistory: [] };
-  if (operationName === 'ListCollaborationRootHistory') return { listCollaborationRootHistory: [] };
-  if (operationName === 'GetAgentDefinitions' || query.includes('agentDefinitions')) return { agentDefinitions: [] };
-  if (operationName === 'GetAgentTeamDefinitions' || query.includes('agentTeamDefinitions')) return { agentTeamDefinitions: [] };
-  if (operationName === 'GetAgentOrgDefinitions' || query.includes('agentOrgDefinitions')) return { agentOrgDefinitions: [] };
-  if (operationName === 'GetAllWorkspaces' || query.includes('workspaces')) return { workspaces: [] };
-  if (operationName === 'GetServerSettings' || query.includes('serverSettings')) return { serverSettings: [] };
-  return {};
+  // The person's picture, shown beside their messages: none here.
+  if (operationName === 'GetPersonProfile') return { personProfile: { avatarUrl: null } };
+  return null;
 };
 
 const pendingUploads = [];
@@ -188,10 +185,6 @@ const restServer = http.createServer(async (request, response) => {
         'access-control-allow-methods': 'GET,POST,OPTIONS',
       });
       response.end();
-      return;
-    }
-    if (request.url === '/rest/health') {
-      sendJson(response, 200, { status: 'ok' });
       return;
     }
     if (request.url === '/rest/context-files/upload' && request.method === 'POST') {
@@ -226,9 +219,12 @@ const restServer = http.createServer(async (request, response) => {
       const query = typeof payload.query === 'string' ? payload.query : '';
       const variables = payload.variables && typeof payload.variables === 'object' ? payload.variables : {};
       evidence.otherRequests.push({ method: request.method, url: request.url, operationName, variables, receivedAt: new Date().toISOString() });
-      sendJson(response, 200, { data: graphQlData(operationName, query, variables) });
+      const data = graphQlData(operationName);
+      if (!data) shell.unanswered.push(operationName || query.slice(0, 60));
+      sendJson(response, 200, { data: data ?? {} });
       return;
     }
+    shell.unanswered.push(`${request.method} ${request.url}`);
     evidence.otherRequests.push({ method: request.method, url: request.url, receivedAt: new Date().toISOString() });
     sendJson(response, 404, { error: 'not found' });
   } catch (error) {
@@ -268,13 +264,14 @@ try {
   assert(executablePath, 'No Chrome/Chromium executable found; pass --browser-executable');
   await fs.copyFile(fixturePath, installedPagePath);
   fixtureInstalled = true;
-  // The app's own sockets (package definitions, update notifications, the Org's stream): accepted and left quiet, as a
-  // stopped node's are; the probe drives the views through the fixture's contexts, not the streams.
+  // The Org's stream is accepted and left quiet, as a stopped node's is; the probe drives the views through the
+  // fixture's contexts, not the streams.
   restServer.on('upgrade', (request, socket, head) => {
     evidence.otherRequests.push({ method: 'UPGRADE', url: request.url, receivedAt: new Date().toISOString() });
     // A run's or member's own stream (`/ws/agent/<id>`, a member named with its root): answered as the node does for a
-    // run with nothing stored, CONNECTED then its snapshot (autobyteus-688 C-1, C-6). Other streams stay quiet.
+    // run with nothing stored, CONNECTED then its snapshot (autobyteus-688 C-1, C-6).
     const agentStream = /^\/ws\/agent\/([^/?]+)(?:\?(.*))?$/.exec(request.url ?? '');
+    if (!agentStream && !/^\/ws\/agent-org\//.test(request.url ?? '')) shell.unanswered.push(request.url);
     quietSockets.handleUpgrade(request, socket, head, (client) => {
       client.on('error', () => undefined);
       if (!agentStream) return;
@@ -316,6 +313,7 @@ try {
   context = await browser.newContext({ viewport: { width: 1280, height: 850 }, locale: 'en-US', colorScheme: 'light' });
   page = await context.newPage();
   page.setDefaultTimeout(timeoutMs);
+  shell = await answerAppShell(page, { navigation: true, server: true });
   page.on('console', (message) => evidence.browserEvents.push({ type: `console:${message.type()}`, text: message.text() }));
   page.on('pageerror', (error) => evidence.browserEvents.push({ type: 'pageerror', text: error.message }));
   page.on('requestfailed', (request) => evidence.browserEvents.push({
@@ -435,6 +433,7 @@ try {
     return { snapshot };
   });
 
+  assert(shell.unanswered.length === 0, `Requests nobody answered: ${shell.unanswered.join(', ')}`, shell.unanswered);
   const unexpectedBrowserErrors = evidence.browserEvents.filter((event) =>
     event.type === 'pageerror' || event.type === 'requestfailed' || event.type === 'console:error');
   assert(unexpectedBrowserErrors.length === 0, 'Unexpected browser page/console/request errors were observed', unexpectedBrowserErrors);
@@ -451,6 +450,8 @@ try {
     });
   }
 } finally {
+  evidence.unanswered = shell?.unanswered ?? [];
+  if (evidence.unanswered.length) console.error(`Requests nobody answered: ${evidence.unanswered.join(', ')}`);
   releasePendingUploads();
   try { await context?.close(); evidence.cleanup.browserContext = context ? 'closed' : 'not-started'; }
   catch (error) { result = 'Fail'; evidence.cleanup.browserContext = `failed: ${error.message}`; }

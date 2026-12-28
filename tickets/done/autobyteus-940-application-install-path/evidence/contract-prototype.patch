@@ -1,0 +1,178 @@
+diff --git a/autobyteus-server-ts/src/api/graphql/application-package-refusals.ts b/autobyteus-server-ts/src/api/graphql/application-package-refusals.ts
+index 291c0b871e..1aedc164dc 100644
+--- a/autobyteus-server-ts/src/api/graphql/application-package-refusals.ts
++++ b/autobyteus-server-ts/src/api/graphql/application-package-refusals.ts
+@@ -11,6 +11,6 @@ export const reportingRefusals = async <T>(operation: () => Promise<T>): Promise
+   } catch (error) {
+     if (error instanceof GraphQLError) throw error;
+     const code = error instanceof ApplicationPackageError ? error.code : "APPLICATION_PACKAGE_REFUSED";
+-    throw new GraphQLError(errorMessage(error), { extensions: { code } });
++    throw new GraphQLError(errorMessage(error), { extensions: { code, ...(error instanceof ApplicationPackageError && error.application ? { application: error.application } : {}) } });
+   }
+ };
+diff --git a/autobyteus-server-ts/src/api/graphql/types/application-packages.ts b/autobyteus-server-ts/src/api/graphql/types/application-packages.ts
+index 7d19c71fd5..68c11317b0 100644
+--- a/autobyteus-server-ts/src/api/graphql/types/application-packages.ts
++++ b/autobyteus-server-ts/src/api/graphql/types/application-packages.ts
+@@ -109,6 +109,12 @@ export class ImportApplicationPackageInput {
+ 
+   @Field(() => String)
+   source!: string;
++
++  @Field(() => Boolean, { nullable: true })
++  acceptUncheckedFile?: boolean;
++
++  @Field(() => Boolean, { nullable: true })
++  replace?: boolean;
+ }
+ 
+ const mapApplicationPackage = (pkg: ApplicationPackageListItemModel): ApplicationPackage => ({
+@@ -143,6 +149,8 @@ const mapImportInput = (
+ ): ApplicationPackageImportInputModel => ({
+   sourceKind: input.sourceKind,
+   source: input.source,
++  acceptUncheckedFile: input.acceptUncheckedFile === true,
++  replace: input.replace === true,
+ });
+ 
+ /** Installing, reloading and removing applications runs code on the node: every operation here is an owner action (REQ-010). */
+diff --git a/autobyteus-server-ts/src/api/rest/application-package-files.ts b/autobyteus-server-ts/src/api/rest/application-package-files.ts
+index cee6967cda..950b539c9e 100644
+--- a/autobyteus-server-ts/src/api/rest/application-package-files.ts
++++ b/autobyteus-server-ts/src/api/rest/application-package-files.ts
+@@ -42,7 +42,7 @@ export async function registerApplicationPackageFileRoutes(
+           });
+         } catch (error) {
+           if (error instanceof ApplicationPackageError) {
+-            const { code, message, applicationName } = error;
++            const { code, message } = error; const applicationName = error.application?.name;
+             if (code === "APPLICATION_ALREADY_INSTALLED") return send(reply, 409, { code, message, applicationName });
+             if (code === "APPLICATION_BUSY") return send(reply, 409, { code, message });
+             return send(reply, 400, { code, message });
+diff --git a/autobyteus-server-ts/src/application-packages/application-package-error.ts b/autobyteus-server-ts/src/application-packages/application-package-error.ts
+index 3bbc5bdc56..1f0d26974b 100644
+--- a/autobyteus-server-ts/src/application-packages/application-package-error.ts
++++ b/autobyteus-server-ts/src/application-packages/application-package-error.ts
+@@ -6,6 +6,7 @@ export type ApplicationPackageErrorCode =
+   | "APPLICATION_ALREADY_INSTALLED"
+   | "APPLICATION_NOT_INSTALLED"
+   | "APPLICATION_BUSY"
++  | "APPLICATION_FILE_NOT_CHECKED"
+   | "APPLICATION_PACKAGE_REFUSED";
+ 
+ export class ApplicationPackageError extends Error {
+@@ -13,7 +14,7 @@ export class ApplicationPackageError extends Error {
+     readonly code: ApplicationPackageErrorCode,
+     message: string,
+     /** The application the refusal is about, when it is known (the upload's `409` names it). */
+-    readonly applicationName: string | null = null,
++    readonly application: Readonly<{ packageId: string; name: string }> | null = null,
+   ) {
+     super(message);
+   }
+diff --git a/autobyteus-server-ts/src/application-packages/listing/application-listing-service.ts b/autobyteus-server-ts/src/application-packages/listing/application-listing-service.ts
+index 9f29f53205..bd317659b5 100644
+--- a/autobyteus-server-ts/src/application-packages/listing/application-listing-service.ts
++++ b/autobyteus-server-ts/src/application-packages/listing/application-listing-service.ts
+@@ -39,7 +39,7 @@ const versionAction = (entry: ApplicationListingEntry, record: ListingPackageRec
+ };
+ 
+ const noLongerListed = (record: ListingPackageRecord) =>
+-  new ApplicationPackageError("APPLICATION_PACKAGE_REFUSED", `${record.name} ${record.version} is no longer listed.`, record.name);
++  new ApplicationPackageError("APPLICATION_PACKAGE_REFUSED", `${record.name} ${record.version} is no longer listed.`);
+ 
+ const NOT_VERIFIED_REASON: Record<Exclude<SignedListStatus, "verified">, string> = {
+   unreachable: "The application listing cannot be reached. Check the internet connection and try again.",
+@@ -88,7 +88,7 @@ export class ApplicationListingService {
+     const entry = await this.requireRunnableEntry(listingId, "update");
+     const record = await this.recordOf(listingId);
+     if (record && versionAction(entry, record) !== "update") {
+-      throw new ApplicationPackageError("APPLICATION_PACKAGE_REFUSED", `${entry.name} ${record.version} is already up to date.`, entry.name);
++      throw new ApplicationPackageError("APPLICATION_PACKAGE_REFUSED", `${entry.name} ${record.version} is already up to date.`);
+     }
+     await this.dependencies.commands.updateListedPackage(entry);
+     return this.view(false);
+@@ -99,11 +99,11 @@ export class ApplicationListingService {
+     const entry = await this.requireRunnableEntry(listingId, "reinstall");
+     const record = await this.recordOf(listingId);
+     if (!record) {
+-      throw new ApplicationPackageError("APPLICATION_NOT_INSTALLED", `${entry.name} is not installed.`, entry.name);
++      throw new ApplicationPackageError("APPLICATION_NOT_INSTALLED", `${entry.name} is not installed.`);
+     }
+     const action = versionAction(entry, record);
+     if (action === "update") {
+-      throw new ApplicationPackageError("APPLICATION_PACKAGE_REFUSED", `${entry.name} ${entry.version} is available. Use Update.`, entry.name);
++      throw new ApplicationPackageError("APPLICATION_PACKAGE_REFUSED", `${entry.name} ${entry.version} is available. Use Update.`);
+     }
+     if (action !== "reinstall") throw noLongerListed(record);
+     await this.dependencies.commands.updateListedPackage(entry);
+@@ -130,10 +130,10 @@ export class ApplicationListingService {
+     }
+     const status = runnabilityHere(entry);
+     if (status === "MADE_FOR_OLDER_AUTOBYTEUS") {
+-      throw new ApplicationPackageError("APPLICATION_PACKAGE_REFUSED", `${entry.name} ${entry.version} was made for an older AutoByteus.`, entry.name);
++      throw new ApplicationPackageError("APPLICATION_PACKAGE_REFUSED", `${entry.name} ${entry.version} was made for an older AutoByteus.`);
+     }
+     if (status === "NEEDS_NEWER_AUTOBYTEUS") {
+-      throw new ApplicationPackageError("APPLICATION_NEEDS_NEWER_AUTOBYTEUS", `${entry.name} needs a newer AutoByteus.`, entry.name);
++      throw new ApplicationPackageError("APPLICATION_NEEDS_NEWER_AUTOBYTEUS", `${entry.name} needs a newer AutoByteus.`);
+     }
+     return entry;
+   }
+diff --git a/autobyteus-server-ts/src/application-packages/services/application-package-command-service.ts b/autobyteus-server-ts/src/application-packages/services/application-package-command-service.ts
+index fadf9a357a..883ed5f370 100644
+--- a/autobyteus-server-ts/src/application-packages/services/application-package-command-service.ts
++++ b/autobyteus-server-ts/src/application-packages/services/application-package-command-service.ts
+@@ -58,6 +58,12 @@ export class ApplicationPackageCommandService {
+       throw new Error("Application package import source cannot be empty.");
+     }
+     if (input.sourceKind === LOCAL_PATH_SOURCE_KIND) {
++      const stat = await fsPromises.stat(source).catch(() => null);
++      if (stat?.isFile()) {
++        if (!input.acceptUncheckedFile) throw new ApplicationPackageError("APPLICATION_FILE_NOT_CHECKED", "not checked");
++        await this.installPackageFile({ bytes: await fsPromises.readFile(source), fileName: path.basename(source), replace: input.replace === true });
++        return this.dependencies.registry.listApplicationPackages();
++      }
+       return this.importLocalPathPackage(source);
+     }
+     throw new Error(`Unsupported application package source kind: ${input.sourceKind}`);
+@@ -137,7 +143,7 @@ export class ApplicationPackageCommandService {
+     const packageId = buildListingApplicationPackageId(entry.id);
+     await this.withBusy(packageId, async () => {
+       if (await this.dependencies.registry.findPackageRecord(packageId)) {
+-        throw new ApplicationPackageError("APPLICATION_ALREADY_INSTALLED", `${entry.name} is already installed.`, entry.name);
++        throw new ApplicationPackageError("APPLICATION_ALREADY_INSTALLED", `${entry.name} is already installed.`, { packageId, name: entry.name });
+       }
+       await this.installListed("import", entry, packageId, null);
+     });
+@@ -152,7 +158,7 @@ export class ApplicationPackageCommandService {
+     await this.withBusy(packageId, async () => {
+       const existing = await this.dependencies.registry.findPackageRecord(packageId);
+       if (existing?.sourceKind !== "LISTING") {
+-        throw new ApplicationPackageError("APPLICATION_NOT_INSTALLED", `${entry.name} is not installed.`, entry.name);
++        throw new ApplicationPackageError("APPLICATION_NOT_INSTALLED", `${entry.name} is not installed.`);
+       }
+       await this.installListed("update", entry, packageId, existing);
+     });
+@@ -177,7 +183,7 @@ export class ApplicationPackageCommandService {
+       return await this.withBusy(packageId, async () => {
+         const existing = await registry.findPackageRecord(packageId);
+         if (existing && !input.replace) {
+-          throw new ApplicationPackageError("APPLICATION_ALREADY_INSTALLED", `${staged.applicationName} is already installed from a file.`, staged.applicationName);
++          throw new ApplicationPackageError("APPLICATION_ALREADY_INSTALLED", `${staged.applicationName} is already installed from a file.`, { packageId, name: staged.applicationName });
+         }
+         await this.installStaged({
+           kind: existing ? "update" : "import", packageId, root, existing, staged,
+diff --git a/autobyteus-server-ts/src/application-packages/types.ts b/autobyteus-server-ts/src/application-packages/types.ts
+index 2a2024006c..672cda7c29 100644
+--- a/autobyteus-server-ts/src/application-packages/types.ts
++++ b/autobyteus-server-ts/src/application-packages/types.ts
+@@ -20,6 +20,8 @@ export type ApplicationPackageSourceKind =
+ export type ApplicationPackageImportInput = {
+   sourceKind: ApplicationPackageImportSourceKind;
+   source: string;
++  acceptUncheckedFile?: boolean;
++  replace?: boolean;
+ };
+ 
+ export type ApplicationPackageSummary = {

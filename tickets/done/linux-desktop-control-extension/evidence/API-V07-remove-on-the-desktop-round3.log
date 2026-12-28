@@ -1,0 +1,33 @@
+case: API-V07
+command: on the installed app, Settings -> Extensions -> Desktop Control: Remove (confirmed) while the card says an agent is using the screen; then Install, Allow control, Share; then an Operator task
+commit: core 62359603f4 (AppImage 1.5.21-beta.98), extensions 1b917e5
+environment: QEMU/KVM Ubuntu 26.04.1, installed managed app
+what to look for: after Remove no grant, no permission record, no app file, no folder, no session program; after reinstall GNOME asks again (AC-008)
+date: 2026-12-24 22:20 (times below are the VM's clock, UTC)
+
+before Remove (card "Allowed. An agent is using the screen.", API-V07-card-in-use-before-remove-round3.png):
+  grant com.autobyteus.DesktopControl; permission.json present; app file present; extension folder 11 files; session programs 1
+after Remove (card "Not installed", orange sign gone, API-V07-card-removed-round3.png):
+  grants: none; permission.json absent; app file absent; extension folder absent; session programs 0
+after Install, before Allow: card "Not allowed yet"; grants none; app file absent
+after Allow control: GNOME's Remote Desktop window again (API-V07-asked-again-after-reinstall-round3.png); Share -> card "Allowed"; grant and app file back
+
+== the Operator's turn after reinstall
+[21:20:05] run d1ab19d7 user : Desktop Control was removed and installed again. In TEST WINDOW (alt+tab if it is covered), press BUTTON once, nothing else.
+[21:20:07] run d1ab19d7 tool_call view_desktop: {}
+[21:20:13] run d1ab19d7 tool_call press_keys_on_desktop: {"keys": "alt+tab"}
+[21:20:13] run d1ab19d7 tool_result press_keys_on_desktop: {"done": true}
+[21:20:13] run d1ab19d7 tool_call view_desktop: {}
+[21:20:20] run d1ab19d7 tool_call click_on_desktop: {"x": 673, "y": 109}
+[21:20:20] run d1ab19d7 tool_result click_on_desktop: {"done": true}
+[21:20:24] run d1ab19d7 assistant : Done.
+
+== extension log
+2026-12-24T21:16:07.863Z install: desktop-control 1.0.0 from http://127.0.0.1:8781/desktop-control-1.0.0.tar.gz
+2026-12-24T21:16:07.925Z package verified: its SHA-256 matches the signed list of extensions
+2026-12-24T21:16:07.927Z install: nothing to download; Desktop Control uses what this computer has
+2026-12-24T21:16:07.928Z install: desktop-control 1.0.0 installed and turned on
+2026-12-24T21:16:07.931Z start: starting
+2026-12-24T21:16:08.064Z start: notAllowed
+2026-12-24T21:16:08.064Z start: started
+2026-12-24T21:17:04.766Z allow: allowed

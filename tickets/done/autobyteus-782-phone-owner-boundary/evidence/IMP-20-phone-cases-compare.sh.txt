@@ -1,0 +1,25 @@
+#!/bin/bash
+# MSP-08, 109 and 117 with the built phone file rule and with a copy that never closes, alternating, on the same machine load.
+# Changes only the built file in dist, and restores it on exit.
+W=<home>/autobyteus_org/autobyteus-worktrees/autobyteus-782-phone-owner-boundary
+f="$W/autobyteus-server-ts/dist/node-files/phone-file-access.js"
+cp "$f" /tmp/782-edit/rule-built.js
+python3 -I - "$f" /tmp/782-edit/rule-off.js <<'PY'
+import sys
+source, target = sys.argv[1], sys.argv[2]
+s = open(source).read()
+old = 'export const isClosedToPhone = (absolutePath) => {'
+assert s.count(old) == 1
+open(target, 'w').write(s.replace(old, old + '\n    return false;'))
+PY
+trap 'cp /tmp/782-edit/rule-built.js "$f"' EXIT
+cd "$W/autobyteus-web"
+for round in 1 2 3; do
+  for rule in built off; do
+    cp "/tmp/782-edit/rule-$rule.js" "$f"
+    out=$(mktemp -d /tmp/782-ab.XXXXXX)
+    env -i PATH="$PATH" HOME="$(cat /tmp/782-edit/test-home.txt)" TMPDIR="$TMPDIR" COREPACK_HOME=<home>/.cache/node/corepack COREPACK_ENABLE_NETWORK=0 \
+      node tests/e2e/phone/mobile-shell-probe.mjs "--output-dir=$out" --cases=MSP-08,MSP-109,MSP-117 > "$out/run.log" 2>&1
+    echo "round $round rule=$rule $(grep -E 'MSP-(08|109|117) (Pass|Fail)' "$out/run.log" | cut -c16-90 | tr '\n' ';') | load $(uptime | sed 's/.*averages*: //')"
+  done
+done

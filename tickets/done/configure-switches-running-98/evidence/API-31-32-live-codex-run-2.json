@@ -1,0 +1,319 @@
+{
+ "check": "API-31, API-32b (control), API-32",
+ "command": "env -i … node probes/api-e2e/live-host.mjs --cases=API-31,API-32b,API-32 --real-home=<home> --output-dir=<folder> --keep-data",
+ "commit": "92defaa047",
+ "environment": "Linux 7.0, Node 22, env -i with a scratch HOME; built node; real codex-cli 0.180.0 and its provider (throwaway CODEX_HOME holding a link to the user's sign-in file); data on the HDD",
+ "date": "2026-12-27 02:50",
+ "startedAt": "2026-12-27T01:43:30.736Z",
+ "versions": {
+  "codex": "codex-cli 0.180.0",
+  "claude": "2.1.358 (Claude Code)",
+  "agy": "1.6.4"
+ },
+ "steps": {
+  "setup": {
+   "codexModels": [
+    "gpt-5.6-luna",
+    "gpt-6-astra",
+    "gpt-6-luna",
+    "gpt-6-sol",
+    "gpt-6.1-terra",
+    "gpt-6.1-sol",
+    "gpt-6.2-astra",
+    "gpt-6.2-sol",
+    "gpt-6.3-astra"
+   ],
+   "claudeModels": [
+    "fable",
+    "haiku",
+    "opus",
+    "sonnet"
+   ],
+   "agyModels": [
+    "gemini-4-carbon-high",
+    "gemini-4-carbon-low",
+    "gemini-4-carbon-medium",
+    "gemini-helium-high",
+    "gemini-helium-low",
+    "gemini-helium-medium",
+    "gemini-helium-xhigh",
+    "gemini-4-hydrogen-high",
+    "gemini-4-hydrogen-low",
+    "gemini-4-hydrogen-medium",
+    "gemini-4-hydrogen-xhigh",
+    "gemini-4-neon-high",
+    "gemini-4-neon-low",
+    "gemini-4-neon-medium"
+   ],
+   "models": {
+    "codex1": "gpt-6.1-terra",
+    "codex2": "gpt-5.6-luna",
+    "claude1": "haiku",
+    "claude2": "sonnet"
+   }
+  },
+  "API-31": {
+   "savedFirst": {
+    "status": 200,
+    "switches": {
+     "switched": 0,
+     "waiting": 0,
+     "notSwitched": []
+    },
+    "error": null
+   },
+   "saveEffort": {
+    "status": 200,
+    "switches": {
+     "switched": 1,
+     "waiting": 0,
+     "notSwitched": []
+    },
+    "error": null
+   },
+   "afterEffort": {
+    "effort": {
+     "error": null,
+     "entries": [
+      {
+       "kind": "AGENT_TEXT",
+       "text": "MARIGOLD"
+      }
+     ]
+    },
+    "effortRecord": {
+     "session": "1a2b52d-98d5-7481-99f2-3cd527b7335e",
+     "model": "gpt-6.1-terra",
+     "effort": "low",
+     "handOverInTurn": false,
+     "lines": 30
+    }
+   },
+   "afterModel": {
+    "other": {
+     "status": 200,
+     "switches": {
+      "switched": 1,
+      "waiting": 0,
+      "notSwitched": []
+     },
+     "error": null
+    },
+    "model": {
+     "error": null,
+     "entries": [
+      {
+       "kind": "AGENT_TEXT",
+       "text": "MARIGOLD"
+      }
+     ]
+    },
+    "modelRecord": {
+     "session": "1a2b52d-98d5-7481-99f2-3cd527b7335e",
+     "model": "gpt-5.6-luna",
+     "effort": "low",
+     "handOverInTurn": false,
+     "lines": 46
+    },
+    "notices": []
+   },
+   "bindingId": "cec2c5e3-e965-451c-93a8-43e9b32d667d"
+  },
+  "API-32b": {
+   "control": {
+    "turnOverAt": 6,
+    "save": null,
+    "runningBeforeSave": null,
+    "runningAfterSave": null,
+    "saveAt": null,
+    "ranSeconds": 90
+   }
+  },
+  "API-32": {
+   "whileRunning": {
+    "turnOverAt": 5,
+    "save": {
+     "status": 200,
+     "switches": {
+      "switched": 3,
+      "waiting": 0,
+      "notSwitched": []
+     },
+     "error": null
+    },
+    "runningBeforeSave": true,
+    "runningAfterSave": false,
+    "saveAt": 15,
+    "modelAfterSave": {
+     "runtimeKind": "codex_app_server",
+     "model": "gpt-5.6-luna",
+     "config": {
+      "reasoning_effort": "low"
+     }
+    },
+    "ranSeconds": 19
+   },
+   "next": {
+    "next": {
+     "error": null,
+     "entries": [
+      {
+       "kind": "AGENT_TEXT",
+       "text": "DONE"
+      }
+     ]
+    },
+    "record": {
+     "session": "1a2b52f-ca09-7dd2-bb2f-e44309445294",
+     "model": "gpt-5.6-luna",
+     "effort": "low",
+     "handOverInTurn": false,
+     "lines": 52
+    }
+   }
+  },
+  "API-38": {
+   "toldSinceLastStart": {
+    "RUN_STARTED": 3
+   }
+  }
+ },
+ "checks": [
+  {
+   "case": "API-31",
+   "name": "another model setting switches at Save; the same conversation answers",
+   "result": "Pass",
+   "found": {
+    "same": {
+     "status": 200,
+     "switches": {
+      "switched": 1,
+      "waiting": 0,
+      "notSwitched": []
+     },
+     "error": null
+    },
+    "effort": {
+     "error": null,
+     "entries": [
+      {
+       "kind": "AGENT_TEXT",
+       "text": "MARIGOLD"
+      }
+     ]
+    },
+    "before": {
+     "session": "1a2b52d-98d5-7481-99f2-3cd527b7335e",
+     "model": "gpt-6.1-terra",
+     "effort": "medium",
+     "handOverInTurn": false,
+     "lines": 18
+    },
+    "effortRecord": {
+     "session": "1a2b52d-98d5-7481-99f2-3cd527b7335e",
+     "model": "gpt-6.1-terra",
+     "effort": "low",
+     "handOverInTurn": false,
+     "lines": 30
+    }
+   }
+  },
+  {
+   "case": "API-31",
+   "name": "another model switches at Save; answered on it in the same session",
+   "result": "Pass",
+   "found": {
+    "other": {
+     "status": 200,
+     "switches": {
+      "switched": 1,
+      "waiting": 0,
+      "notSwitched": []
+     },
+     "error": null
+    },
+    "model": {
+     "error": null,
+     "entries": [
+      {
+       "kind": "AGENT_TEXT",
+       "text": "MARIGOLD"
+      }
+     ]
+    },
+    "modelRecord": {
+     "session": "1a2b52d-98d5-7481-99f2-3cd527b7335e",
+     "model": "gpt-5.6-luna",
+     "effort": "low",
+     "handOverInTurn": false,
+     "lines": 46
+    }
+   }
+  },
+  {
+   "case": "API-32b",
+   "name": "with no Save the command outlives its turn and runs its 90 s (control)",
+   "result": "Pass",
+   "found": {
+    "turnOverAt": 6,
+    "save": null,
+    "runningBeforeSave": null,
+    "runningAfterSave": null,
+    "saveAt": null,
+    "ranSeconds": 90
+   }
+  },
+  {
+   "case": "API-32",
+   "name": "a Save while a background command runs waits and does not cut it off (REQ-003)",
+   "result": "Fail",
+   "found": {
+    "turnOverAt": 5,
+    "save": {
+     "status": 200,
+     "switches": {
+      "switched": 3,
+      "waiting": 0,
+      "notSwitched": []
+     },
+     "error": null
+    },
+    "runningBeforeSave": true,
+    "runningAfterSave": false,
+    "saveAt": 15,
+    "modelAfterSave": {
+     "runtimeKind": "codex_app_server",
+     "model": "gpt-5.6-luna",
+     "config": {
+      "reasoning_effort": "low"
+     }
+    },
+    "ranSeconds": 19
+   }
+  },
+  {
+   "case": "API-32",
+   "name": "the next message is answered on the saved model",
+   "result": "Pass",
+   "found": {
+    "record": {
+     "session": "1a2b52f-ca09-7dd2-bb2f-e44309445294",
+     "model": "gpt-5.6-luna",
+     "effort": "low",
+     "handOverInTurn": false,
+     "lines": 52
+    },
+    "next": {
+     "error": null,
+     "entries": [
+      {
+       "kind": "AGENT_TEXT",
+       "text": "DONE"
+      }
+     ]
+    }
+   }
+  }
+ ],
+ "error": null
+}

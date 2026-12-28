@@ -1,0 +1,29 @@
+Check: IMP-50
+Command: vitest run tests/e2e/applications/app-pages/{application-agent,standalone}-conversation-switch.e2e.test.ts on the built server (server build of eac3eda3cb)
+Commit: eac3eda3cb; rerun of the application file with the fixture of 061119df04
+Environment: Linux 7.0, Node 22, `env -i` with a scratch HOME (no keys, no live providers)
+Date: 2026-12-27
+
+## ir6c-e2e-switch.log
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 22 passed (23)
+   Start at  10:50:29
+   Duration  328.73s (transform 531ms, setup 463ms, import 355ms, tests 276.88s, environment 0ms)
+
+       × SV-08: a Save stops a member with only a command in the background, and one in a turn, and tells each (AC-003) 24136ms
+ FAIL  tests/e2e/applications/app-pages/application-agent-conversation-switch.e2e.test.ts > An app chat switches runtime and model and continues its failed turn (built server, autobyteus-844) > a Save in Configure reache
+AssertionError: expected [ [], [ { count: 1, …(1) } ] ] to deeply equal [ [], [] ]
+ ❯ tests/e2e/applications/app-pages/application-agent-conversation-switch.e2e.test.ts (22 tests | 1 failed) 269060ms
+ ✓ tests/e2e/applications/app-pages/standalone-conversation-switch.e2e.test.ts (1 test) 7819ms
+
+## ir6c-e2e-switch2.log
+
+ Test Files  1 passed (1)
+      Tests  22 passed (22)
+   Start at  10:56:46
+   Duration  267.84s (transform 385ms, setup 291ms, import 229ms, tests 229.30s, environment 0ms)
+
+ ✓ tests/e2e/applications/app-pages/application-agent-conversation-switch.e2e.test.ts (22 tests) 229300ms
+
+Note: the first run's one failure (SV-08) was the scripted app server: it answered turn/interrupt and never ended the turn, so the platform reported that the member could not be stopped (the designed outcome for such a provider). The second run has the fixture that ends an interrupted turn as Codex does.

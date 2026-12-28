@@ -9,7 +9,7 @@ import {
   ApplicationShortFoldersMigration,
 } from "../../../src/app-data-migrations/migrations/application-short-folders/application-short-folders-migration.js";
 import { APPLICATION_SHORT_FOLDERS_PREDECESSORS } from "../../../src/app-data-migrations/migrations/application-short-folders/application-short-folders-predecessors.js";
-import { releasedApplicationStorageKey } from "../../../src/app-data-migrations/migrations/application-short-folders/frozen/released-application-storage-key.js";
+import { releasedApplicationStorageKey } from "../../../src/app-data-migrations/frozen/application-folders/released-application-storage-key.js";
 import { releasedFilesystemWorkspaceId } from "../../../src/app-data-migrations/migrations/application-short-folders/frozen/released-filesystem-workspace-id.js";
 
 /**

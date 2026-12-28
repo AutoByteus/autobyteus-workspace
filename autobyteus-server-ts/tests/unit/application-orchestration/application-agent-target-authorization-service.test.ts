@@ -84,10 +84,6 @@ describe("ApplicationAgentTargetAuthorizationService", () => {
         subject: "TEAM_RUN",
         teamRunId: "team-run-1",
         targetAgentRunId: null,
-        producers: [
-          { agentRunId: "reviewer-run-1", displayName: "Reviewer" },
-          { agentRunId: "writer-run-1", displayName: "Writer" },
-        ],
       },
     });
     await expect(createService(teamBinding).authorizeTarget("app-1", {
@@ -98,7 +94,6 @@ describe("ApplicationAgentTargetAuthorizationService", () => {
         subject: "TEAM_RUN",
         teamRunId: "team-run-1",
         targetAgentRunId: "reviewer-run-1",
-        producers: [{ agentRunId: "reviewer-run-1", displayName: "Reviewer" }],
       },
     });
     for (const memberAddress of ["/missing", "/reviewer-run-1", "reviewer-run-1"]) {

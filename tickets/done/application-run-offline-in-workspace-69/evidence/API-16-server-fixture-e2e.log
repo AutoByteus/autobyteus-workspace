@@ -1,0 +1,20 @@
+# Case: API-16 - the two server E2E files that call the changed fixture application's queries (build-package.mjs gained stopProbeBinding).
+# Commit: a538da59b5; server dist built from this worktree.
+# Command (env -i, scratch HOME, short TMPDIR): pnpm -C autobyteus-server-ts exec vitest run tests/e2e/applications/app-pages/application-run-deletion.e2e.test.ts tests/e2e/applications/app-pages/application-run-control.e2e.test.ts --no-watch
+# Environment: Linux 7.0.0-48-generic, Node v22.23.2. Date: 2026-12-25 19:43 CET. Exit 0.
+
+ ✓ tests/e2e/applications/app-pages/application-run-deletion.e2e.test.ts (4 tests) 181604ms
+     ✓ ARD-01 an application deletes a team run it started: team and member folders, Runs-list rows, memory, binding, journal and lookup rows go; Agent activity re-reads; a second delete changes nothi
+     ✓ ARD-02 a second application cannot delete the first one's binding or the user's run: each call resolves and nothing is deleted (AC-006)  7272ms
+     ✓ ARD-03 a working application team shows its real status in its team view and the Runs list, refuses commands, and is stopped then deleted while it works (UC-021, AC-008)  8922ms
+     ✓ ARD-04 the node restarts while an application team run and a user run are busy: the binding stays ATTACHED; the application's next input continues the same member run with the application's too
+ ✓ tests/e2e/applications/app-pages/application-run-control.e2e.test.ts (6 tests) 92616ms
+     ✓ ARC-01 gives an imported application its own short folder, -2 to a second package with the same ID, and runs its agents in workspace/ (AC-009)  8513ms
+     ✓ ARC-02 the running feed lists the app on connect and on change, with its working agents, in every window; a wrong credential gets nothing (AC-003)  3697ms
+     ✓ ARC-03 Agent activity says Working and Done; the user's stop of one app run ends it as Stopped through the app; a member run alone cannot be stopped (REQ-011, SR-007)  4491ms
+     ✓ ARC-04 Stop ends the working run as Stopped, keeps Done, stops the worker, marks the app stopped in every window and refuses page traffic (AC-005)  3554ms
+     ✓ ARC-05 after a restart the app is still stopped and its ended runs still hidden; Enter starts a new worker and keeps its settings (AC-005)  6577ms
+     ✓ ARC-06 the run list and Workspaces keep only the user's runs; app runs are listed under the app with the switch, cannot be deleted, and are ordinary once the app is removed (AC-011)  1211ms
+ Test Files  2 passed (2)
+      Tests  10 passed (10)
+   Duration  457.59s (transform 398ms, setup 493ms, import 186ms, tests 274.22s, environment 0ms)

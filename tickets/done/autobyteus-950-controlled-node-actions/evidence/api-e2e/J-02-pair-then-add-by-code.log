@@ -1,0 +1,20 @@
+J-02: fresh Pair by address and Accept, then Add node with the other's access code, then Open. HEAD 3cf9a4473e, two isolated instances.
+Each +ms line is the row's state after the Add node click, sampled every 25 ms.
+
+B asks: Asking to pair | Accept a node to let agents on both nodes work together. Pairing never gives control of either node. | studio-mac at 127.0.0.1:60699 wants to pair | If you accept, its agents can work with the agents this node shares. | Reject | Accept
+after Accept, paired-only row: workshop-pc | 127.0.0.1:60749 | Owner | – | Not known | Agents | 1 Agent | Control | Unpair | relations [["teammate"],["teammate"]]
+  its Open 0 · Remove 0 · Control 1 · Unpair 1
+  controlled card has workshop-pc: false
+hint before the click: This code is for workshop-pc, which is already paired. It moves to Controlled nodes and stays paired. | rows unchanged: true
+  +28ms {"list":"paired","highlighted":false,"focused":false,"inView":true,"line":null}
+  +50ms {"list":"controlled","highlighted":true,"focused":true,"inView":true,"line":"You now control workshop-pc. It is still paired."}
+  +2577ms {"list":"controlled","highlighted":false,"focused":true,"inView":true,"line":"You now control workshop-pc. It is still paired."}
+row: workshop-pc | 127.0.0.1:60749 | Version | 1.5.21-beta.9 | Auto-update | Pairing | Paired | Unpair | 1 Agent | Open | Remove | You now control workshop-pc. It is still paired. | relations [["own"],["own"]]
+  Open 1 · Remove 1 · "Teammate" in page false · still in Paired nodes false
+after leaving the page and coming back, green line: 0 · row controlled: true
+tab order in the controlled row: ["Click to rename: workshop-pc","Unpair workshop-pc","1 Agent ","Open workshop-pc in its own window","Remove workshop-pc from this AutoByteus"]
+windows 1 -> 2
+that window's This node: THIS NODE | workshop-pc | Remote | http://127.0.0.1:60749
+that window's Controlled card: Controlled nodes | You can open, change and update these nodes. | Add a node | Add node | Paste the node’s access code to control it: autobyteus-docker access-code <node-name> prints one on a Docker node’s computer. It fills in the address. Without a code, the node is listed and asks for one. | Node | Version | Auto-update | Pairing | studio-mac | 127.0.0.1:60699 | Version | – | Unknown | Auto-update | Pairing | Paired | Unpair | 1 Agent | Open
+that window's Paired card: Paired nodes | You don’t control these nodes. Their agents and this node’s agents can work together. | Pair with another node | Pair | The request is accepted on that node. Pairing never gives control of either node. | No other paired nodes.
+  row studio-mac | 127.0.0.1:60699 | Version | – | Unknown | Auto-update | Pairing | Paired | Unpair | 1 Agent | Open | Open 1 | Remove 0

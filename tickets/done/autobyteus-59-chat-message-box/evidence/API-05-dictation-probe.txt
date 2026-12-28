@@ -1,0 +1,16 @@
+Case API-05: dictation into the message box of a real application page (web renderer, own built node, fake microphone)
+Command: env -i PATH HOME=<temp> pnpm -C autobyteus-web test:e2e:application-voice-input -- --output-dir=<new> --browser-executable=/usr/bin/google-chrome [--released-sdk-ref=application-sdk-v0.5.0]
+Commit: 85ae6c2ea5 plus this round's probe changes; 'old SDK' run: agent-chat-styles.ts and agent-chat-view.ts of 3060fe3960 built, then restored
+Environment: Linux x64, Node v22.23.2, Chrome 151 headless; 2026-12-24 09:19
+
+== FIXED SDK, default released ref (newest tag, application-sdk-v0.6.0): result: Fail; 15 cases ran, 14 pass
+    VI-01:Pass VI-02:Pass VI-03:Pass VI-04:Pass VI-05:Pass VI-06:Pass VI-07:Pass VI-08:Pass VI-09:Pass VI-15:Pass VI-10:Pass VI-11:Pass VI-12:Pass VI-16:Pass VI-13:Fail
+    VI-16 {"content-box": {"empty": {"height": 44, "clientHeight": 42, "scrollHeight": 42}, "dictated": {"height": 131, "clientHeight": 129, "scrollHeight": 129}, "sent": {"height": 44, "clientHeight": 42, "scrollHeight": 42}}, "border-box": {"empty": {"height": 44, "clientHeight": 42, "scrollHeight": 42}, "dictated": {"height": 131, "clientHeight": 129, "scrollHeight": 129}, "sent": {"height": 44, "clientHeight": 42, "scrollHeight": 42}}, "result": "Pass"}
+    VI-13 {"releasedSdkRef": "application-sdk-v0.6.0", "microphones": 1, "messages": 2, "hostLogLines": 2, "typed": "typed as before", "result": "Fail", "error": "{\"title\":\"an application built with the released SDK: no microphone, nothing about dictation\",\"releasedSdkRef\":\"application-sdk-v0.6.0\",\"microphones\":1,\"messages\":2,\"hostLogLines\":2,\"typed\":\"typed as before\"}"}
+== FIXED SDK, --released-sdk-ref=application-sdk-v0.5.0: result: Pass; 16 cases ran, 16 pass
+    VI-01:Pass VI-02:Pass VI-03:Pass VI-04:Pass VI-05:Pass VI-06:Pass VI-07:Pass VI-08:Pass VI-09:Pass VI-15:Pass VI-10:Pass VI-11:Pass VI-12:Pass VI-16:Pass VI-13:Pass VI-14:Pass
+    VI-16 {"content-box": {"empty": {"height": 44, "clientHeight": 42, "scrollHeight": 42}, "dictated": {"height": 131, "clientHeight": 129, "scrollHeight": 129}, "sent": {"height": 44, "clientHeight": 42, "scrollHeight": 42}}, "border-box": {"empty": {"height": 44, "clientHeight": 42, "scrollHeight": 42}, "dictated": {"height": 131, "clientHeight": 129, "scrollHeight": 129}, "sent": {"height": 44, "clientHeight": 42, "scrollHeight": 42}}, "result": "Pass"}
+    VI-13 {"releasedSdkRef": "application-sdk-v0.5.0", "microphones": 0, "messages": 0, "hostLogLines": 0, "typed": "typed as before", "result": "Pass"}
+== OLD SDK, same ref: result: Fail; 14 cases ran, 13 pass
+    VI-01:Pass VI-02:Pass VI-03:Pass VI-04:Pass VI-05:Pass VI-06:Pass VI-07:Pass VI-08:Pass VI-09:Pass VI-15:Pass VI-10:Pass VI-11:Pass VI-12:Pass VI-16:Fail
+    VI-16 {"content-box": {"empty": {"height": 90, "clientHeight": 88, "scrollHeight": 88}, "dictated": {"height": 155, "clientHeight": 153, "scrollHeight": 153}, "sent": {"height": 90, "clientHeight": 88, "scrollHeight": 88}}, "result": "Fail", "error": "content-box: the empty box is 90 px"}

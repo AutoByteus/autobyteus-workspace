@@ -1,0 +1,16 @@
+# R2 E21: AC-021 on macOS; 2026-12-24T14:11:07Z; script tools/e21.mjs (setup both frozen), timed inside each node through its inspector
+14:11:08 share from the Mac: {}
+14:11:09 mac fileShares [{"computer":null,"name":"macwork","path":"/Volumes/autobyteus-files/macwork","state":"ok"},{"computer":"office","name":"projects","path":"/Volumes/autobyteus-files/projects","state":"connected"}] | office fileShares [{"computer":null,"name":"projects","path":"/Volumes/autobyteus-files/projects","state":"ok"},{"computer":"mac","name":"macwork","path":"/Volumes/autobyteus-files/macwork","state":"connected"}]
+14:11:09 --- both nodes make blocking calls in each other’s folder at the same time
+14:11:17 mac node in office’s folder: {"rounds":400,"seconds":7.645,"longestMs":{"stat":0.4,"write":50.9,"read":42.8,"list":47.8,"look":3.2,"start a program there":8.9},"errors":0,"first":[]}
+14:11:20 office node in the Mac’s folder: {"rounds":400,"seconds":10.399,"longestMs":{"stat":1,"write":92.7,"read":46.5,"list":191.1,"look":57.9,"start a program there":7.2},"errors":0,"first":[]}
+14:11:20 --- the storage computer (office) is frozen while the Mac node calls
+14:11:26 frozen
+14:11:57 unfrozen after 30.3 s
+14:12:19 node calls while frozen: 37 | longest 11.6 s | calls over 1 s: ["11.6s EIO"] | errors 36 ["EIO"]
+14:12:19 after unfreeze: 41 calls, errors 0 | first good call 0.0 s after | longest the node’s timer was late: 11.6 s
+14:12:19 mac fileShares after: [{"computer":null,"name":"macwork","path":"/Volumes/autobyteus-files/macwork","state":"ok"},{"computer":"office","name":"projects","path":"/Volumes/autobyteus-files/projects","state":"connected"}]
+## then a real Claude agent (model label claude-haiku; served by DeepSeek through the key proxy) on the Mac node, from its page, 2026-12-24T14:13:14Z
+e21/answer.txt on the storage computer: heliotrope
+key proxy (no keys, no bodies logged):
+  messages answered 200: 4

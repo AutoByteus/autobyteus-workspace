@@ -1,0 +1,52 @@
+{
+ "cardAfterUpdate": "Desktop Control 2.0.0 On Let an agent look at this computer's screen, click and type for you, once you have allowed it in your desktop's own window. For GNOME on Wayland, such as the standard Ubuntu desktop. Nothing to download. Gives agents: 6 tools and 1 skill Used by: no agent yet Allowed. Show settings View log Remove",
+ "afterUpdate": {
+  "desktopTools": [
+   "view_desktop",
+   "click_on_desktop",
+   "drag_on_desktop",
+   "scroll_on_desktop",
+   "type_on_desktop",
+   "press_keys_on_desktop"
+  ],
+  "extensionIds": [],
+  "base": "PACKAGE",
+  "extensionSkills": []
+ },
+ "lookAfterUpdateUnticked": "Error: Tool 'view_desktop' not found or configured for agent 'computer_use_operator_e865458dadee43cc873f87eeed85e181'.",
+ "toldAfterUpdateUnticked": "",
+ "editorBefore": {
+  "checked": false,
+  "section": "Extensions Choose the extensions this agent can use. It gets their tools and skills. Desktop Control Let an agent look at this computer's screen, click and type for you, once you have allowed it in your desktop's own window. For GNOME on Wayland, such as the standard Ubuntu desktop. Nothing to download. 6 tools, 1 skill"
+ },
+ "afterSave": {
+  "desktopTools": [
+   "view_desktop",
+   "click_on_desktop",
+   "drag_on_desktop",
+   "scroll_on_desktop",
+   "type_on_desktop",
+   "press_keys_on_desktop"
+  ],
+  "extensionIds": [
+   "desktop-control"
+  ],
+  "base": "PACKAGE",
+  "extensionSkills": [
+   "desktop-control"
+  ]
+ },
+ "editorAfterReload": {
+  "checked": true,
+  "section": "Extensions Choose the extensions this agent can use. It gets their tools and skills. Personal Reset to the package's setting Desktop Control Let an agent look at this computer's screen, click and type for you, once you have allowed it in your desktop's own window. For GNOME on Wayland, such as the standard Ubuntu desktop. Nothing to download. 6 tools, 1 skill Tools view_desktop click_on_desktop drag_on_desktop scroll_on_desktop type_on_desktop press_keys_on_desktop Skill desktop-control"
+ },
+ "cardAfterTick": "Desktop Control 2.0.0 On Let an agent look at this computer's screen, click and type for you, once you have allowed it in your desktop's own window. For GNOME on Wayland, such as the standard Ubuntu desktop. Nothing to download. Gives agents: 6 tools and 1 skill Used by: Computer Use Operator Allowed. Show settings View log Remove",
+ "pageErrors": [],
+ "sessionsBeforeLook": 0,
+ "lookTicked": "{\"content\":[{\"type\":\"text\",\"text\":\"{\\\"path\\\":\\\"/home/tester/node-data/extensions/desktop-control/data/pictures/f9464638-6b3a-44e0-b62b-e098ac07707e.png\\\",\\\"width\\\":1280,\\\"height\\\":800}\"}],\"structuredContent\":{\"path\":\"/home/tester/node-data/extensions/desktop-c",
+ "openPicture": "{\"uri\":\"/home/tester/node-data/extensions/desktop-control/data/pictures/f9464638-6b3a-44e0-b62b-e098ac07707e.png\",\"fileType\":\"image\",\"fileName\":\"f9464638-6b3a-4",
+ "toldTicked": "[Platform notice — tools updated]\n\nYour tools changed. Now available: click_on_desktop, drag_on_desktop, press_keys_on_desktop, scroll_on_desktop, type_on_desktop, view_desktop.\n\n\n{\"content\":[{\"type\":\"text\",\"text\":\"{\\\"path\\\":\\\"/home/tester/node-data/extensions/desktop-control/data/pictures/f9464638-6b3a-44e0-b62b-e098ac07707e.png\\\",\\\"width\\\":1280,\\\"height\\\":800}\"}],\"structuredContent\":{\"path\":\"/home/tester/node-data/extensions/desktop-control/data/pictures/f9464638-6b3a-44e0-b62b-e098ac07707e.png\",\"width\":1280,\"height\":800}}\n{\"uri\":\"/home/tester/node-data/extensions/desktop-control/data/pictures/f9464638-6b3a-44e0-b62b-e098ac07707e.png\",\"fileType\":\"image\",\"fileName\":\"f9464638-6b3a-44e0-b62b-e098ac07707e.png\",\"metadata\":{}}\nThe read_file tool call completed successfully.\n\nReference files:\n- /home/tester/node-data/extensions/desktop-control/data/pictures/f9464638-6b3a-44e0-b62b-e098ac07707e.png\n",
+ "sessionsAfterLook": 1,
+ "promptUp": false,
+ "toldNext": "[Platform notice — skill updated]\n\nYour skill package `desktop-control` is now available: See and operate the user's own screen on Linux with Wayland with the desktop tools (look, click, drag, scroll, type, press keys). Use it when a task needs the desktop the user is looking at.\nRead its instructions before work it governs: `/home/tester/node-data/extensions/desktop-control/package/skills/desktop-control/SKILL.md`. Resolve relative paths in it from its folder.\n\n\n"
+}

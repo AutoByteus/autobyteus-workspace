@@ -1,0 +1,23 @@
+Cases: S-01, J-01  Commit: 5998a3e0bd (source fb94197a58)  Env: throwaway Ubuntu 24.04 arm64 VM, packaged Linux arm64 app on computers a and b, built server on c (other LAN) and d  Date: 2026-12-24
+Steps: lab/net.sh; lab/j01b.mjs (B visible); lab/j01a.mjs (A opens Nodes), English then zh-CN with tcpdump (lab/s01.sh)
+
+uplink: eth0
+interfaces as Node lists them on a:
+lo 127.0.0.1 mac=00:00:00:00:00:00 | tailscale0 100.64.0.1 mac=00:00:00:00:00:00 | eth0 10.77.0.11 mac=2a:01:c2:47:82:77
+interfaces as Node lists them on b:
+lo 127.0.0.1 mac=00:00:00:00:00:00 | tailscale0 100.64.0.2 mac=00:00:00:00:00:00 | eth0 10.77.0.12 mac=b6:a2:7d:df:c5:ae
+language zh-CN
+first shown (ms after opening): {"private-network:computer-b":210,"private-network:computer-c":212,"local-network:computer-b":217,"local-network:computer-d":221}
+PRIVATE: 在你的私有网络中找到 | 私有网络能看到（Network Stand-in · owner@example.com）且不在以上两个列表中的 AutoByteus 节点。发现节点不代表信任：用访问码控制你自己的机器，或与他人的节点配对。 | computer-b | 100.64.0.2 · 由你添加 | 在你的账号下，但此 AutoByteus 并不控制它 | 控制 | 你没有把这个节点添加到 AutoByteus。粘贴访问码前，请确认这台机器确实是你的。 | computer-c | 100.64.0.3 · 由你添加 | 在你的账号下，但此 AutoByteus 并不控制它 | 控制 | 你没有把这个节点添加到 AutoByteus。粘贴访问码前，请确认这台机器确实是你的。
+LOCAL: 在你的局域网中发现 | 此局域网上可见、且你未控制也未与之配对的 AutoByteus 节点。同时在你的私有网络中的节点会出现在两个列表中：想用哪个网络，就用哪个列表中的那一行。这里无法得知账号：同事的节点在其所有者接受后配对，你自己的节点用访问码控制。 | computer-d 位于 10.77.0.14:46575 | 控制 | 配对 | computer-b 位于 10.77.0.12:29695 | 控制 | 配对
+private-network row computer-b: computer-b | 100.64.0.2 · 由你添加 | 在你的账号下，但此 AutoByteus 并不控制它 | 控制 | 你没有把这个节点添加到 AutoByteus。粘贴访问码前，请确认这台机器确实是你的。  [buttons: control]
+private-network row computer-c: computer-c | 100.64.0.3 · 由你添加 | 在你的账号下，但此 AutoByteus 并不控制它 | 控制 | 你没有把这个节点添加到 AutoByteus。粘贴访问码前，请确认这台机器确实是你的。  [buttons: control]
+local-network row computer-b: computer-b 位于 10.77.0.12:29695 | 控制 | 配对  [buttons: pair,control]
+local-network row computer-d: computer-d 位于 10.77.0.14:46575 | 控制 | 配对  [buttons: pair,control]
+queries: {"foundOnPrivateNetwork":{"state":"joined","nodes":[{"name":"computer-b","address":"http://100.64.0.2:8000","mine":true},{"name":"computer-c","address":"http://100.64.0.3:8000","mine":true}]},"foundOnLocalNetwork":[{"name":"computer-d","address":"http://10.77.0.14:46575"},{"name":"computer-b","address":"http://10.77.0.12:29695"}]}
+shot J-01-a-found-zh.png
+home bridge: 35 mDNS packets; from 10.77.0.11: 11, 10.77.0.12: 12, 10.77.0.14: 11, 10.88.: 0
+08:32:42.103578 IP 10.77.0.11.5353 > 224.0.0.251.5353: 0 PTR (QM)? _autobyteus._tcp.local. (40)
+08:32:42.103965 IP 10.77.0.12.5353 > 224.0.0.251.5353: 0*- [0q] 1/0/4 PTR computer-b._autobyteus._tcp.local. (314)
+08:32:42.103984 IP 10.77.0.14.5353 > 224.0.0.251.5353: 0*- [0q] 1/0/4 PTR computer-d._autobyteus._tcp.local. (314)
+uplink: 0 packets with a lab address or AutoByteus name, of 1 mDNS packets

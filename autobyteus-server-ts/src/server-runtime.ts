@@ -30,6 +30,7 @@ import { TokenUsageAnalyticsProjectionWriter } from "./token-usage/services/toke
 import { configureTokenUsageCapability } from "./token-usage/providers/token-usage-capability.js";
 import { applyCapabilityReadiness, markCapabilitiesPending } from "./startup/app-data-capability-readiness.js";
 import { buildStudioServer } from "./compositions/build-studio-server.js";
+import { bindApplicationMemory, giveMemorySyncItsFolders } from "./compositions/application-memory-composition.js";
 import { getAgentRunService } from "./agent-execution/services/agent-run-service.js";
 
 const logger = createServerLogger("server.runtime");
@@ -193,6 +194,8 @@ async function initializeConfiguredServer(options: ServerOptions, shutdown: Serv
       }
     }
     applyCapabilityReadiness(await shutdown.stage(() => runner.capabilityReadiness()));
+    bindApplicationMemory(config);
+    giveMemorySyncItsFolders(config);
     await shutdown.stage(() => new RootRunPackageReadinessIndex(config.getMemoryDir()).rebuild());
   } catch (error) {
     await fatalAfterPrerequisiteUnwind({
@@ -206,6 +209,7 @@ async function initializeConfiguredServer(options: ServerOptions, shutdown: Serv
   let restartResumer!: Awaited<ReturnType<typeof buildStudioServer>>["restartResume"]["resumer"];
   let previousSession: Awaited<ReturnType<typeof restartResumer.takePreviousSession>> = null;
   let runningRunRestorer!: Awaited<ReturnType<typeof buildStudioServer>>["restartResume"]["runningRuns"]["restorer"];
+  let runsBack!: Awaited<ReturnType<typeof buildStudioServer>>["restartResume"]["runsBack"];
   let extensions!: Awaited<ReturnType<typeof buildStudioServer>>["extensions"];
   try {
     shutdown.checkpoint();
@@ -225,6 +229,7 @@ async function initializeConfiguredServer(options: ServerOptions, shutdown: Serv
     const runningRecorder = studioServer.restartResume.runningRuns.recorder;
     restartResumer = studioServer.restartResume.resumer;
     runningRunRestorer = studioServer.restartResume.runningRuns.restorer;
+    runsBack = studioServer.restartResume.runsBack;
     extensions = studioServer.extensions;
     // autobyteus-448: the previous session's record becomes pending restart reminders before this session records
     // anything; autobyteus-638: the running runs to bring back are taken too (the file stays until the recorder
@@ -237,6 +242,7 @@ async function initializeConfiguredServer(options: ServerOptions, shutdown: Serv
     // The process exits after this cleanup: the file watches end without closing their OS watches, which the exit
     // releases (autobyteus-524 FU-007); then the app closes.
     shutdown.setCleanup(async () => {
+      runsBack.stop();
       await recorder.record();
       await runningRecorder.record();
       studioServer.stopFileWatchesForProcessExit();
@@ -265,9 +271,10 @@ async function initializeConfiguredServer(options: ServerOptions, shutdown: Serv
 
   // After an update restart, the runs that were busy are woken with their reminder (autobyteus-285, autobyteus-448); the
   // others are told with their next input. Then the runs a person started that were running come back idle
-  // (autobyteus-638). In the background: never blocks or fails startup.
+  // (autobyteus-638). Runs in a file share wait until it can be used (autobyteus-834). In the background: never blocks or
+  // fails startup.
   shutdown.checkpoint();
-  void restartResumer.resumeAfterRestart(previousSession).then(() => runningRunRestorer.restore());
+  void runsBack.run(previousSession);
   // autobyteus-516: the extension catalog is fetched once and the extensions that are on are started, in the
   // background: an extension never blocks or fails startup (REQ-009).
   void extensions.refreshCatalog();

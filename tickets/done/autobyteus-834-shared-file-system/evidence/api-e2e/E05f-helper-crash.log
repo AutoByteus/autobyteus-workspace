@@ -1,0 +1,16 @@
+# Case: E05f
+# Command: node tools/e05f.mjs (sudo pkill -9 of one helper program at a time, AutoByteus stays up; a program on the connected computer writes, syncs and reads a small file every 0.5 s)
+# Commits: AutoByteus 7d07dfc871 (product 6f62379da8), extensions 28cffb6, file server d2b23db
+# Environment: VMs e834-a (office, storage, kernel 7.0), e834-b (laptop, connected, 6.8); built server in each
+# Date (UTC): 2026-12-24; times in the lines are UTC
+
+04:39:31 laptop connected
+04:40:02 file program on the storage computer: pid 1127 killed -> now 1366 | calls since 47, errors 0 | longest call 0.6 s | no call failed
+04:40:02 file program on the storage computer: laptop row connected | mounts 1 | new dir listing: 59
+04:40:33 door (file program on the connected computer): pid 1318 1444 killed -> now 2784 2804 | calls since 48, errors 2 (ERR sh: 1: cannot create /Volumes/autobyteus-files/projects/e05f/fN: Directory none) | longest call 0.1 s | working again 0.9 s after the kill
+04:40:33 door (file program on the connected computer): laptop row connected | mounts 1 | new dir listing: 117
+04:41:04 carrier on the connected computer: pid 1326 killed -> now 3524 | calls since 42, errors 0 | longest call 2.1 s | no call failed
+04:41:05 carrier on the connected computer: laptop row connected | mounts 1 | new dir listing: 171
+04:41:08 saves reported done: 171 | missing or wrong on the storage disk: 0 []
+
+note: two door pids because the laptop had two connections (projects, usbwork); the two errors are writes during the moment the mount was replaced ('Directory nonexistent': nothing can be written at an unmounted path)

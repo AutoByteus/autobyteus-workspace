@@ -1,0 +1,22 @@
+// Drives the isolated instance's window over its control port. Usage:
+//   node ui.cjs <controlEndpoint> <playwright-core dir> <steps.js> [shot.png]
+// The steps file exports async (page, log) => {}.
+const [endpoint, playwrightDir, stepsFile, shot] = process.argv.slice(2);
+const { chromium } = require(playwrightDir);
+
+(async () => {
+  const browser = await chromium.connectOverCDP(endpoint);
+  const pages = browser.contexts().flatMap((context) => context.pages());
+  const page = pages.find((candidate) => candidate.url().includes("/renderer/index.html")) ?? pages[0];
+  const errors = [];
+  page.on("pageerror", (error) => errors.push(String(error).slice(0, 200)));
+  try {
+    if (stepsFile && stepsFile !== "-") await require(stepsFile)(page, (line) => console.log(line));
+  } catch (error) {
+    console.log(`STEP FAILED: ${String(error).slice(0, 600)}`);
+    process.exitCode = 1;
+  }
+  if (shot) await page.screenshot({ path: shot });
+  if (errors.length) console.log(`page errors: ${errors.join(" | ")}`);
+  await browser.close();
+})();

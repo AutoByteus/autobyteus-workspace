@@ -1,0 +1,29 @@
+API-D01, round 3: the built-server test read and run as a later runner would (2026-12-24 22:32)
+Command (the file header's, temp HOME): env -i PATH HOME=<temp> TMPDIR pnpm -C autobyteus-server-ts exec vitest run tests/e2e/desktop-control/desktop-control-tools-built-server.e2e.test.ts --no-watch
+Commit under test: core 0bd22b413e, product code 62359603f4. 'No build' = dist/app.js renamed for the run, then put back.
+Look for: before the fix two errors and a 120000 ms hook timeout; after it one error; with the build 6 passed.
+
+== 1. no build, before the fix (156 s, exit 1) ==
+Error: ENOENT: no such file or directory, access '/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-60-linux-computer-use/autobyteus-server-ts/dist/app.js'
+Error: Hook timed out in 120000ms.
+ Test Files  1 failed (1)
+      Tests  6 skipped (6)
+
+== 2. no build, after the fix (34 s, exit 1) ==
+Error: TEST_SERVER_BUILD_REQUIRED
+ Test Files  1 failed (1)
+      Tests  6 skipped (6)
+
+== 3. with the build, after the fix (115 s, exit 0) ==
+ ✓ tests/e2e/desktop-control/desktop-control-tools-built-server.e2e.test.ts (6 tests) 81849ms
+     ✓ DTC-01: without the extension, an agent is told Desktop Control is not on and where to turn it on  1047ms
+     ✓ DTC-02: installed from the catalog, a look gives the model the picture and every action reaches the extension  2728ms
+     ✓ DTC-03: an agent whose definition does not list the tools cannot find or call them  861ms
+     ✓ DTC-04: over Agent Tools MCP the tools are listed and work for an agent that has them, and not for one that has not  2786ms
+     ✓ DTC-05: a team member's calls carry the name of its own definition  1023ms
+     ✓ DTC-06: turned off it is not on again, and removing it while off tells the part that it is being removed  1018ms
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+   Duration  112.69s (transform 611ms, setup 472ms, import 428ms, tests 81.85s, environment 0ms)
+
+Afterwards: pgrep for the stand-in CLI and the test server: none; no tests/.tmp/app-listing-desktop-tools-* or /tmp/desktop-tools-e2e-* folder.

@@ -1,0 +1,42 @@
+Case: API-20 — restarts and sleep (UC-008; AC-005; REQ-007)
+Date: 2026-12-24 20:07 CET
+Commit: cc20fff3ef (code = 286e4de772); program 0c66797
+Environment: own Linux VM; server = node made by vpn; joined computer = node B (its own Docker network); idle file computer = kernel WireGuard in netns outside, sending only its 25 s keepalive
+Method: docker restart of the server container, 20 times with 5 to 40 s pauses; times from the moment the node answers /rest/health again (scripts in the lab: restarts.sh). The strict run compares the file computer's handshake time with the new container's start time.
+
+--- 20 restarts
+n restart_s linked_after_s file_after_s pause_before_s
+1 7.1 .536741169 .000606849 23
+2 6.2 .569905082 .001756083 37
+3 5.2 1.079343155 .000541846 15
+4 6.0 .000870478 .000870478 24
+5 7.0 2.197587322 .000639740 32
+6 7.2 .556095825 .001030070 9
+7 5.3 1.075012867 .000789368 39
+8 5.9 1.104178032 .001495950 25
+9 6.9 .000759039 .000759039 23
+10 5.8 1.601108597 .000778707 13
+11 5.3 1.596216265 .000626207 10
+12 8.0 .000914959 .000914959 19
+13 5.9 .548966902 .000720210 35
+14 6.1 .000834628 .000834628 35
+15 5.0 1.074006045 .000702504 29
+16 5.9 .544605274 .000783672 39
+17 5.4 1.600305534 .000688213 13
+18 5.3 .529608666 .000674547 12
+19 6.3 1.068245775 .000584755 19
+20 7.3 .001571723 .001571723 19
+
+--- 5 more, strict measure for the file computer
+n container_started handshake_at handshake_minus_start_s
+1 1798138825 1798138829 4
+2 1798138850 1798138854 4
+3 1798138874 1798138878 4
+4 1798138904 1798138908 4
+5 1798138932 1798138936 4
+
+--- node B (joined computer) paused for 5 minutes, as a computer asleep, then resumed
+20:02:24 paused
+while paused: {'7deeae4e7eb6': 'away', 'laptop2': 'connected'}
+20:07:24 resumed
+back after 3 s: {'7deeae4e7eb6': 'connected', 'laptop2': 'connected'}

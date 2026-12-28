@@ -1,0 +1,16 @@
+# ARCH-REV-004, 2026-12-24. Node 22.23.2. Nothing touched a desktop, a node or a branch.
+== R-12: readExtensionCatalogEntry and unavailableReason of each tag, on desktop-control/extension.json (extensions 1b917e5) with
+   only contractVersion changed; platform linux-x64, not in a container
+v1.5.21-beta.4  5: provides null, unavailable null | 6: newerAutoByteus | 7: newerAutoByteus
+v1.5.21-beta.5  5: provides null, unavailable null | 6: newerAutoByteus | 7: newerAutoByteus
+== R-13: evidence/code-review/CRR-001-module-graph.mjs <checkout> origin/personal <tree of `git merge-tree --write-tree HEAD origin/personal`>
+   origin/personal 674938a23c, HEAD f69a29b059. The tree still holds the conflict markers; only imports are read.
+files 2493 2502 edges 10578 10602
+new module pairs: agent-tools -> desktop-control; compositions -> desktop-control; desktop-control -> extensions
+two-way pairs base/head: 63/63
+largest cyclic group base/head: 79,2 / 79,2
+desktop-control in a cycle: false
+== R-14: ARCH-REV-004-shared-file-system-stop.mjs, with shared-file-system/server/index.mjs of extensions b3ec7c6 copied to
+   /tmp/shared-file-system.mjs. The computer has no /Volumes/autobyteus-files.
+no records           resolved 1 ms  []
+with a share record  resolved 2 ms  [ 'share.json' ]

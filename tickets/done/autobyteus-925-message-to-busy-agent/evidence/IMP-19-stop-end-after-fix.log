@@ -1,0 +1,28 @@
+Check: IMP-19
+Command: bash /tmp/ab925-repro.sh
+Commit: 8fbe5f2553 (changed tracked files outside the ticket folder: 0)
+Environment: macOS 26.7.5 (Darwin 25.6.0), Node v22.23.1, pnpm 10.28.2; load  51.39 34.23 27.98 
+Date: 2026-12-24
+----
+## build (test:integration:prepare)
+build ok
+## reviewer's probe: endInStopCall out of 30, collected at once, then 10 ms later (it calls takeEndsSince itself)
+{"collectAfterMs":0,"runs":30,"shellAliveAtCollect":21,"endInStopCall":9,"takeEndsSinceMs":{"median":0,"max":58}}
+{"collectAfterMs":10,"runs":30,"shellAliveAtCollect":0,"endInStopCall":30,"takeEndsSinceMs":{"median":40,"max":48}}
+## the whole busy-agent message file, BAM-01 to BAM-10
+ ✓ tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts (11 tests) 106544ms
+     ✓ BAM-01 reads the message in the same turn, keeps the command and its output, and is told its end  14731ms
+     ✓ BAM-02 reads another agent's message the same way  5401ms
+     ✓ BAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn  30989ms
+     ✓ BAM-04 returns the normal result when the command ends within 3 s of the message  4796ms
+     ✓ BAM-05 does not start the step's second command before the message is read  7608ms
+     ✓ BAM-06 gives the model two messages in one request, in order, each once  6753ms
+     ✓ BAM-07a starts the next turn with a message that Stop caught waiting  4611ms
+     ✓ BAM-07b keeps a moved command running after Stop  8804ms
+     ✓ BAM-08 moves nothing during a long tool call that is not a shell command  8192ms
+     ✓ BAM-09 reads a platform notice during a command  5336ms
+     ✓ BAM-10 leaves no process when the run is ended after a move  5358ms
+ Test Files  1 passed (1)
+      Tests  11 passed (11)
+vitest exit 0
+---- exit 0 after 202 s

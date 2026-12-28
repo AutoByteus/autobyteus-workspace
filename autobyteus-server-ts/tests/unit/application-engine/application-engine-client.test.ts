@@ -10,22 +10,26 @@ const createProcess = () => {
   const stdin = new PassThrough();
   const stdout = new PassThrough();
   const stderr = new PassThrough();
+  const messages = new PassThrough();
   const kill = vi.fn(() => true);
   const process = Object.assign(emitter, {
     stdin,
     stdout,
     stderr,
+    stdio: [stdin, stdout, stderr, messages],
     kill,
     killed: false,
   }) as unknown as ChildProcessWithoutNullStreams;
-  return { process, stdin, stdout, kill };
+  return { process, stdin, stdout, messages, kill };
 };
 
+const responseLine = (response: Record<string, unknown>): string => `${JSON.stringify({ jsonrpc: "2.0", ...response })}\n`;
+
 const writeResponse = (
-  stdout: PassThrough,
+  messages: PassThrough,
   response: Record<string, unknown>,
 ): void => {
-  stdout.write(`${JSON.stringify({ jsonrpc: "2.0", ...response })}\n`);
+  messages.write(responseLine(response));
 };
 
 afterEach(() => {
@@ -45,9 +49,29 @@ describe("ApplicationEngineClient", () => {
     await vi.advanceTimersByTimeAsync(60_000);
     expect(settled).not.toHaveBeenCalled();
 
-    writeResponse(harness.stdout, { id: 1, result: { accepted: true } });
+    writeResponse(harness.messages, { id: 1, result: { accepted: true } });
     await expect(request).resolves.toEqual({ accepted: true });
     expect(settled).toHaveBeenCalledOnce();
+  });
+
+  it("reads messages from the message pipe only, and keeps a character that two chunks share", async () => {
+    const harness = createProcess();
+    const client = new ApplicationEngineClient();
+    client.attach(harness.process);
+    const settled = vi.fn();
+    const request = client.request("invokeApplicationQuery", {});
+    void request.then(settled, settled);
+
+    // A line the application printed that looks like the answer.
+    harness.stdout.write(responseLine({ id: 1, result: { text: "printed" } }));
+    await new Promise((resolve) => setImmediate(resolve));
+    expect(settled).not.toHaveBeenCalled();
+
+    const bytes = Buffer.from(responseLine({ id: 1, result: { text: "a𝄞b" } }), "utf8");
+    const insideCharacter = bytes.indexOf(Buffer.from("𝄞", "utf8")) + 2;
+    harness.messages.write(bytes.subarray(0, insideCharacter));
+    harness.messages.write(bytes.subarray(insideCharacter));
+    await expect(request).resolves.toEqual({ text: "a𝄞b" });
   });
 
   it("preserves remote errors and removes the exact completed correlation", async () => {
@@ -56,12 +80,12 @@ describe("ApplicationEngineClient", () => {
     client.attach(harness.process);
 
     const request = client.request("invokeApplicationCommand", {});
-    writeResponse(harness.stdout, { id: 1, error: { message: "domain rejected" } });
+    writeResponse(harness.messages, { id: 1, error: { message: "domain rejected" } });
     await expect(request).rejects.toThrow("domain rejected");
 
-    writeResponse(harness.stdout, { id: 1, result: { tooLate: true } });
+    writeResponse(harness.messages, { id: 1, result: { tooLate: true } });
     const nextRequest = client.request("invokeApplicationQuery", {});
-    writeResponse(harness.stdout, { id: 2, result: undefined });
+    writeResponse(harness.messages, { id: 2, result: undefined });
     await expect(nextRequest).resolves.toBeUndefined();
   });
 
@@ -74,7 +98,7 @@ describe("ApplicationEngineClient", () => {
 
     await expect(client.request("executeApplicationGraphql", {})).rejects.toBe(writeError);
     expect(harness.stdin.write).toHaveBeenCalledOnce();
-    writeResponse(harness.stdout, { id: 1, result: { tooLate: true } });
+    writeResponse(harness.messages, { id: 1, result: { tooLate: true } });
   });
 
   it("closes idempotently and rejects every pending request exactly once", async () => {
@@ -117,7 +141,7 @@ describe("ApplicationEngineClient", () => {
       for (const line of chunk.toString("utf8").split("\n").filter(Boolean)) written.push(JSON.parse(line));
     });
 
-    writeResponse(harness.stdout, { id: "host:1", method: "invokeContextCapability", params: {} });
+    writeResponse(harness.messages, { id: "host:1", method: "invokeContextCapability", params: {} });
 
     await vi.waitFor(() => expect(written).toHaveLength(1));
     expect(written[0]).toEqual({ jsonrpc: "2.0", id: "host:1", error: { message: "The secret is not set.", code: "NOT_SET" } });
@@ -135,7 +159,7 @@ describe("ApplicationEngineClient", () => {
       for (const line of chunk.toString("utf8").split("\n").filter(Boolean)) written.push(JSON.parse(line));
     });
 
-    writeResponse(harness.stdout, { id: "host:1", method: "invokeContextCapability", params: {} });
+    writeResponse(harness.messages, { id: "host:1", method: "invokeContextCapability", params: {} });
 
     await vi.waitFor(() => expect(written).toHaveLength(1));
     expect(written[0]).toEqual({ jsonrpc: "2.0", id: "host:1", error: { message: "Computers need AutoByteus Studio.", code: "COMPUTERS_NEED_STUDIO" } });
@@ -153,7 +177,7 @@ describe("ApplicationEngineClient", () => {
       for (const line of chunk.toString("utf8").split("\n").filter(Boolean)) written.push(JSON.parse(line));
     });
 
-    writeResponse(harness.stdout, { id: "host:1", method: "invokeContextCapability", params: {} });
+    writeResponse(harness.messages, { id: "host:1", method: "invokeContextCapability", params: {} });
 
     await vi.waitFor(() => expect(written).toHaveLength(1));
     expect(written[0]).toEqual({ jsonrpc: "2.0", id: "host:1", error: { message: "Codex isn't signed in.", code: "RUN_NOT_RESTORED" } });

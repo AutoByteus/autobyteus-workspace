@@ -1,0 +1,388 @@
+// autobyteus-782 API-05, API-06, API-07: a paired phone on a Linux Docker node (server package of the branch), the phone
+// page in headless Chrome. Every answer the phone gets is checked for refusals.
+import { execFile } from 'node:child_process';
+import { createHash, generateKeyPairSync, randomBytes, sign } from 'node:crypto';
+import fs from 'node:fs/promises';
+import net from 'node:net';
+import path from 'node:path';
+import { createRequire } from 'node:module';
+import { pathToFileURL } from 'node:url';
+import { promisify } from 'node:util';
+import zlib from 'node:zlib';
+
+const run = promisify(execFile);
+const W = process.env.JOURNEY_REPO;
+const ROOT = process.env.JOURNEY_ROOT;                       // my scratch folder
+const PACKAGE = process.env.JOURNEY_SERVER_PACKAGE;
+const EXTENSIONS = process.env.JOURNEY_EXTENSIONS_REPO;      // read only
+const IMAGE = 'autobyteus/autobyteus-server:beta';
+const PHONE_IP = '192.168.77.50';
+const DATA = '/home/autobyteus/data';
+const OUT = path.join(ROOT, 'out');
+const STAND = path.join(ROOT, 'stand');
+const require = createRequire(path.join(W, 'autobyteus-web', 'package.json'));
+const { chromium } = require('playwright-core');
+
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+const results = { startedAt: new Date().toISOString(), steps: {}, answers: [], sockets: [], browserErrors: [], error: null };
+const redact = (text) => String(text).replace(/(mra_|own_)[A-Za-z0-9_-]+/g, '$1…').replace(/pairing=[^&\s"']+/g, 'pairing=…');
+const save = () => fs.writeFile(path.join(OUT, 'journey.json'), redact(JSON.stringify(results, null, 2)) + '\n');
+const waitFor = async (label, fn, timeoutMs = 60_000) => {
+  const deadline = Date.now() + timeoutMs; let last;
+  while (Date.now() < deadline) {
+    try { last = await fn(); if (last) return last; } catch (error) { last = error.message; }
+    await sleep(300);
+  }
+  throw new Error(`Timed out waiting for ${label}; last: ${String(last).slice(0, 300)}`);
+};
+const check = (condition, message, details) => { if (!condition) throw new Error(`${message} ${details === undefined ? '' : redact(JSON.stringify(details)).slice(0, 1500)}`); };
+const freePort = () => new Promise((resolve) => { const server = net.createServer(); server.listen(0, '127.0.0.1', () => { const { port } = server.address(); server.close(() => resolve(port)); }); });
+
+const solidPng = (width, height) => {
+  const chunk = (type, data) => { const body = Buffer.concat([Buffer.from(type, 'ascii'), data]); const length = Buffer.alloc(4); length.writeUInt32BE(data.length);
+    const crc = Buffer.alloc(4); crc.writeUInt32BE(zlib.crc32(body) >>> 0); return Buffer.concat([length, body, crc]); };
+  const header = Buffer.alloc(13); header.writeUInt32BE(width, 0); header.writeUInt32BE(height, 4); header[8] = 8; header[9] = 2;
+  const row = Buffer.concat([Buffer.from([0]), Buffer.alloc(width * 3, 0x80)]);
+  return Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), chunk('IHDR', header),
+    chunk('IDAT', zlib.deflateSync(Buffer.concat(Array.from({ length: height }, () => row)))), chunk('IEND', Buffer.alloc(0))]);
+};
+const silentWav = () => {
+  const samples = 16_000; const wav = Buffer.alloc(44 + samples * 2);
+  wav.write('RIFF', 0); wav.writeUInt32LE(36 + samples * 2, 4); wav.write('WAVEfmt ', 8); wav.writeUInt32LE(16, 16); wav.writeUInt16LE(1, 20); wav.writeUInt16LE(1, 22);
+  wav.writeUInt32LE(16_000, 24); wav.writeUInt32LE(32_000, 28); wav.writeUInt16LE(2, 32); wav.writeUInt16LE(16, 34); wav.write('data', 36); wav.writeUInt32LE(samples * 2, 40);
+  return wav.toString('base64');
+};
+
+// ---- the test catalog: Voice Input packed from the extensions repository, signed with a key of this run ----------------
+const prepareStand = async () => {
+  const { packExtension } = await import(pathToFileURL(path.join(EXTENSIONS, 'scripts', 'pack.mjs')).href);
+  const packed = await packExtension('voice-input', { outDir: path.join(STAND, 'www') });
+  const keys = generateKeyPairSync('ed25519');
+  const catalog = Buffer.from(JSON.stringify({ extensions: [{ ...packed.description,
+    packageUrl: `https://127.0.0.1:9443/${path.basename(packed.file)}`, sha256: createHash('sha256').update(await fs.readFile(packed.file)).digest('hex') }] }));
+  await fs.writeFile(path.join(STAND, 'www', 'extensions-catalog.json'), catalog);
+  await fs.writeFile(path.join(STAND, 'www', 'extensions-catalog.json.sig'), sign(null, catalog, keys.privateKey).toString('base64'));
+  await run('openssl', ['req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-keyout', path.join(STAND, 'key.pem'), '-out', path.join(STAND, 'cert.pem'),
+    '-days', '2', '-subj', '/CN=127.0.0.1', '-addext', 'subjectAltName=IP:127.0.0.1']);
+  await fs.copyFile(path.join(ROOT, 'serve.mjs'), path.join(STAND, 'serve.mjs'));
+  results.voiceInputVersion = packed.description.version;
+  return keys.publicKey.export({ type: 'spki', format: 'pem' }).toString();
+};
+
+const name = `autobyteus-782e-journey-${randomBytes(4).toString('hex')}`;
+let browser;
+const inside = async (script) => (await run('docker', ['exec', name, 'sh', '-c', script])).stdout;
+try {
+  const publicKey = await prepareStand();
+  const port = await freePort();
+  const url = `http://127.0.0.1:${port}`;
+  const phoneOrigin = `http://${PHONE_IP}:${port}`;
+  const level = path.join(ROOT, 'system-level');
+  await fs.writeFile(level, String(JSON.parse(await fs.readFile(path.join(W, 'autobyteus-server-ts/docker/system-level.json'), 'utf8')).level) + '\n');
+  await run('docker', ['run', '-d', '--name', name, '-p', `127.0.0.1:${port}:8000`, '--cap-add', 'SYS_ADMIN', '--security-opt', 'seccomp=unconfined',
+    '-e', `AUTOBYTEUS_SERVER_HOST=${url}`, '-e', 'ANTIGRAVITY_CLI_COMMAND=/opt/fixtures/agy-failure-cli.mjs', '-e', 'AGY_FAKE_CASE=linked_skills',
+    '-e', 'AUTOBYTEUS_EXTENSIONS_CATALOG_URL=https://127.0.0.1:9443/extensions-catalog.json', '-e', `AUTOBYTEUS_EXTENSIONS_CATALOG_PUBLIC_KEY=${publicKey}`,
+    '-e', 'NODE_EXTRA_CA_CERTS=/opt/stand/cert.pem',
+    '-v', DATA, '-v', '/root', '-v', '/home/autobyteus/server-packages', '-v', '/app/autobyteus-server-ts/workspace', '-v', '/home/vncuser/.config/chromium',
+    '-v', `${level}:/opt/autobyteus/system-level:ro`, '-v', `${PACKAGE}:/opt/autobyteus/server-package:ro`,
+    '-v', `${path.join(W, 'autobyteus-server-ts/tests/fixtures')}:/opt/fixtures:ro`, '-v', `${STAND}:/opt/stand:ro`, IMAGE]);
+  await waitFor('the node healthy', () => fetch(`${url}/rest/health`).then((r) => r.ok).catch(() => false), 300_000);
+  await run('docker', ['exec', '-d', name, 'node', '/opt/stand/serve.mjs']);
+
+  // The owner, as the desktop app connects: a setup code exchanged for an owner credential.
+  const printed = (await run('docker', ['exec', name, 'node', '/opt/autobyteus/server-package/dist/node-access-cli.js', 'access-code', '--data-dir', DATA, '--address', new URL(url).host])).stdout;
+  const { readAccessCode: decode } = await import(pathToFileURL(path.join(PACKAGE, 'dist/node-access/domain/access-code.js')).href);
+  const setupCode = decode(/Access code: (\S+)/.exec(printed)?.[1] ?? '')?.setupCode;
+  check(setupCode, 'the node printed a setup code');
+  const exchange = await fetch(`${url}/rest/node-access/setup-exchanges`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ setupCode, desktopName: '782 journey' }) });
+  const owner = (await exchange.json()).credential;
+  const api = async (method, route, body) => {
+    const response = await fetch(`${url}${route}`, { method, headers: { authorization: `Bearer ${owner}`, ...(body === undefined ? {} : { 'content-type': 'application/json' }) }, ...(body === undefined ? {} : { body: JSON.stringify(body) }) });
+    const text = await response.text(); let json = null; try { json = JSON.parse(text); } catch { /* text */ }
+    return { status: response.status, json, text };
+  };
+  const gql = async (query, variables = {}) => { const answer = (await api('POST', '/graphql', { query, variables })).json; if (answer.errors?.length) throw new Error(JSON.stringify(answer.errors).slice(0, 600)); return answer.data; };
+
+  // Voice Input: installed from the test catalog, turned on, pointed at the stand-in ("Other server").
+  const extensions = async (refresh = false) => (await gql(`{extensions(refreshCatalog:${refresh}){catalog platform extensions{id state enabled ready message failureMessage}}}`)).extensions;
+  const extensionState = async () => (await extensions()).extensions.find((item) => item.id === 'voice-input');
+  const catalog = await extensions(true);
+  check(catalog.catalog === 'verified', 'the test catalog is verified', catalog);
+  await gql('mutation{installExtension(id:"voice-input"){state}}');
+  await waitFor('Voice Input installed', async () => (await extensionState()).state === 'installed', 120_000);
+  await gql('mutation{setExtensionEnabled(id:"voice-input",enabled:true){state}}');
+  const provider = await api('POST', '/rest/extensions/voice-input/actions/setProvider', { kind: 'endpoint', url: 'http://127.0.0.1:9555' });
+  check(provider.status === 200, 'the provider was saved', { status: provider.status, body: provider.text });
+  await waitFor('Voice Input ready', async () => (await api('GET', '/rest/voice-input')).json?.available === true, 60_000);
+
+  const launch = { runtimeKind: 'antigravity_cli', llmModelIdentifier: 'gemini-3.8-flash-low', llmConfig: null };
+  await gql('mutation($i:CreateAgentDefinitionInput!){createAgentDefinition(input:$i){id}}',
+    { i: { name: 'Docker Writer', role: 'assistant', description: 'Docker Writer (782 journey)', instructions: 'Follow the request.', toolNames: [], defaultLaunchConfig: launch } });
+
+  // ---- the phone -------------------------------------------------------------------------------------------------------
+  browser = await chromium.launch({ args: ['--use-mock-keychain', '--password-store=basic', `--host-resolver-rules=MAP ${PHONE_IP} 127.0.0.1`] });
+  let step = 'pairing';
+  const openContext = async (storageState, label) => {
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2, locale: 'en-US', ...(storageState ? { storageState } : {}) });
+    await context.addInitScript(() => {
+      window.__closes = [];
+      const Native = window.WebSocket;
+      // The sockets stay the browser's own objects (the desktop viewer inspects them); only their close is recorded.
+      window.WebSocket = new Proxy(Native, { construct(target, args) { const socket = Reflect.construct(target, args);
+        socket.addEventListener('close', (event) => window.__closes.push({ url: socket.url.replace(/access_token=[^&]+/, 'access_token=…'), code: event.code })); return socket; } });
+    });
+    const page = await context.newPage();
+    page.on('response', async (response) => {
+      const target = new URL(response.url());
+      if (target.origin !== phoneOrigin) return;
+      const entry = { step, label, method: response.request().method(), path: target.pathname, status: response.status() };
+      if (target.pathname.startsWith('/rest/node-files')) entry.file = target.searchParams.get('path');
+      if (response.status() >= 400 || target.pathname === '/graphql') {
+        const body = await response.text().catch(() => '');
+        let json = null; try { json = JSON.parse(body); } catch { /* not json */ }
+        if (response.status() >= 400) entry.code = json?.code ?? json?.errors?.[0]?.extensions?.code ?? body.slice(0, 120);
+        if (target.pathname === '/graphql') {
+          entry.op = response.request().postDataJSON?.()?.operationName ?? null;
+          if (json?.errors?.length) entry.errors = json.errors.map((error) => ({ code: error.extensions?.code ?? null, message: String(error.message).slice(0, 200) }));
+          const text = body;
+          if (/FolderChildren/.test(entry.op ?? '')) entry.body = `${response.request().postDataJSON?.()?.variables?.folderPath} -> ${text.slice(0, 700)}`;
+          if (/NODE_ROUTE_NOT_PERMITTED|NODE_FILE_CLOSED_TO_PHONE|cannot be opened on a phone/.test(text)) entry.refusalInBody = true;
+        }
+      }
+      results.answers.push(entry);
+    });
+    page.on('websocket', (socket) => results.sockets.push({ step, label, path: new URL(socket.url()).pathname }));
+    page.on('console', (message) => { if (message.type() === 'error') results.browserErrors.push({ step, label, text: redact(message.text()).slice(0, 300) }); });
+    page.on('pageerror', (error) => results.browserErrors.push({ step, label, text: redact(error.message).slice(0, 300) }));
+    return { context, page };
+  };
+  const { context, page } = await openContext(null, 'phone');
+  const sel = (id) => `[data-testid="${id}"]`;
+  const conv = page.locator(sel('mobile-run-conversation'));
+  const viewer = page.locator(sel('mobile-file-viewer'));
+  const shot = (p, label) => p.screenshot({ path: path.join(OUT, `${label}.png`) }).catch(() => undefined);
+  const viewerText = async () => (await viewer.count()) ? viewer.innerText() : '';
+  const send = async (text) => {
+    const box = conv.locator('textarea').last();
+    await box.fill(text);
+    const button = conv.locator('button[aria-label="Send message"]').last();
+    await waitFor('Send enabled', async () => (await button.count()) > 0 && await button.isEnabled(), 30_000);
+    await button.click();
+  };
+  const backToRun = async () => {
+    for (let i = 0; i < 5 && !((await conv.count()) && await conv.isVisible() && !(await viewer.count())); i += 1) { await page.goBack(); await sleep(600); }
+    await conv.waitFor({ timeout: 20_000 });
+  };
+  const menu = async (view) => { await page.locator(sel('mobile-run-menu-button')).click(); await page.locator(sel(`mobile-run-menu-${view}`)).click(); };
+  const done = async (id, details) => { results.steps[id] = { result: 'Pass', ...details }; console.log(`PASS ${id}`); await save(); };
+
+  await api('PUT', '/rest/remote-access/settings', { phoneAccessEnabled: true });
+  const session = await api('POST', '/rest/remote-access/pairing-sessions', { connectionWay: 'local_network', serverBaseUrl: phoneOrigin, serverName: '782 Docker node', trustedPrivateHttpAcknowledged: true });
+  check(session.status === 201, 'pairing session', session.status);
+  await page.goto(session.json.mobileUrl, { waitUntil: 'domcontentloaded', timeout: 120_000 });
+  await page.locator(sel('mobile-pair-button')).click({ timeout: 60_000 });
+  await page.locator(sel('mobile-new-run-button')).waitFor({ timeout: 60_000 });
+  await done('pairing', {});
+
+  // ---- API-05: a run started from the phone in the default workspace, which lies in the data folder ----------------------
+  step = 'new-run';
+  await page.locator(sel('mobile-new-run-button')).click();
+  await page.locator(sel('mobile-new-run')).waitFor();
+  await page.locator(sel('mobile-run-target-select-toggle')).click();
+  await page.locator(sel('mobile-run-target-select-option')).filter({ hasText: 'Docker Writer' }).first().click();
+  await sleep(1_500);
+  const folderShown = (await page.locator(sel('mobile-run-workspace-select-value')).innerText().catch(() => '')).trim();
+  await shot(page, 'API-05-new-run');
+  await waitFor('Launch enabled', async () => !(await page.locator(sel('mobile-run-launch')).isDisabled()), 30_000);
+  await page.locator(sel('mobile-run-launch')).click();
+  await conv.waitFor({ timeout: 30_000 });
+  await send('Hello from the phone. ECHO_INPUT HELLO-782');
+  await waitFor('the answer', async () => (await conv.innerText()).includes('ECHO:'), 90_000);
+  const roots = (await gql('{workspaces{workspaceRootPath}}')).workspaces.map((entry) => entry.workspaceRootPath);
+  const workspace = roots.find((root) => root.startsWith(`${DATA}/`));
+  check(workspace, 'the run\'s workspace lies in the data folder', { roots, folderShown });
+  await done('new-run', { folderShown, workspace });
+
+  // Files the agent works with, in the default workspace.
+  await inside(`mkdir -p ${workspace}/docs-782 && printf '# Report\\n\\nREPORT-TEXT-782\\n' > ${workspace}/report-782.md && printf '# Guide\\n\\nGUIDE-TEXT-782\\n' > ${workspace}/docs-782/guide-782.md`);
+
+  // Repeat mode (the folder listing only): Files opened on a freshly loaded page, the folder tapped at once.
+  if (process.env.JOURNEY_FOLDER_ATTEMPTS) {
+    step = 'folder-repeat';
+    const attempts = [];
+    const loadedRow = () => page.locator(sel('mobile-files-row')).filter({ hasText: 'guide-782.md' }).count();
+    const folderRow = () => page.locator(sel('mobile-files-row')).filter({ hasText: 'docs-782' }).first();
+    const outcome = () => waitFor('the folder or its message', async () => (await loadedRow()) > 0 ? 'listed'
+      : (await folderRow().innerText().catch(() => '')).includes('could not') ? 'could-not-be-loaded' : null, 30_000);
+    for (let n = 1; n <= Number(process.env.JOURNEY_FOLDER_ATTEMPTS); n += 1) {
+      await page.goto(`${phoneOrigin}/mobile`, { waitUntil: 'domcontentloaded', timeout: 120_000 });
+      await page.locator('[data-test="mobile-run-row"] [data-testid="mobile-run-open"]').first().click();
+      await conv.waitFor({ timeout: 30_000 });
+      await menu('files');
+      await folderRow().click({ timeout: 30_000 });
+      const first = await outcome();
+      let second = null;
+      if (first !== 'listed') { await sleep(1_500); await folderRow().click(); await sleep(500); second = await outcome(); }
+      attempts.push({ n, first, second });
+      console.log(`ATTEMPT ${n} first=${first} second=${second}`);
+    }
+    results.folderAttempts = attempts;
+    throw new Error('REPEAT-MODE-END');
+  }
+
+  step = 'artifacts';
+  await send(`GENERATE_IMAGE:${workspace}/notes-782.md \nProduce the file.`);
+  await waitFor('the agent wrote notes-782.md', async () => (await inside(`test -e ${workspace}/notes-782.md && echo yes || true`)).includes('yes'), 90_000);
+  await inside(`printf '# Notes\\n\\nNOTES-TEXT-782 from the agent\\n' > ${workspace}/notes-782.md`);
+  await sleep(1_500);
+  await menu('artifacts');
+  // A run with one artifact shows it at once; a list is tapped.
+  const artifactRow = page.locator(sel('mobile-artifact-row')).filter({ hasText: 'notes-782.md' }).first();
+  const artifactShown = async () => (await page.locator('body').innerText()).includes('NOTES-TEXT-782');
+  await waitFor('the artifact or its row', async () => (await artifactShown()) || (await artifactRow.count()) > 0, 30_000);
+  if (!(await artifactShown())) await artifactRow.click();
+  await waitFor('the artifact\'s content', artifactShown, 30_000);
+  await shot(page, 'API-05-artifact');
+  await backToRun();
+  await done('artifacts', {});
+
+  step = 'files-tree';
+  await menu('files');
+  const folder = page.locator(sel('mobile-files-row')).filter({ hasText: 'docs-782' }).first();
+  const guide = page.locator(sel('mobile-files-row')).filter({ hasText: 'guide-782.md' }).first();
+  await folder.click();
+  // Seen on the base too (API-05-folder-tap-branch-and-base.log): a tap while the list reloads shows a message; tap again.
+  const listed = await waitFor('the folder or its message', async () => (await guide.count()) ? 'listed'
+    : (await folder.innerText()).includes('could not') ? 'message' : null, 30_000);
+  results.folderTappedAgain = listed === 'message';
+  if (listed === 'message') { await sleep(1_500); await folder.click(); }
+  await guide.click();
+  await waitFor('the file from the tree', async () => (await viewerText()).includes('GUIDE-TEXT-782'), 30_000);
+  await shot(page, 'API-05-tree-file');
+  await page.goBack(); await sleep(600);
+  step = 'files-search';
+  await page.locator(sel('mobile-files-search-open')).click();
+  await page.locator(sel('mobile-files-search')).fill('report-782');
+  await page.locator(sel('mobile-files-row')).filter({ hasText: 'report-782.md' }).first().click({ timeout: 30_000 });
+  await waitFor('the searched file', async () => (await viewerText()).includes('REPORT-TEXT-782'), 30_000);
+  await shot(page, 'API-05-search-file');
+  await backToRun();
+  await done('files', {});
+
+  step = 'agent-named';
+  await send(`ECHO_INPUT open [report](${workspace}/report-782.md) and [settings](${DATA}/.env)`);
+  const link = (target) => conv.locator(`[data-event-monitor-file-action-control="true"][title="${target}"]`).last();
+  await link(`${workspace}/report-782.md`).waitFor({ timeout: 90_000 });
+  await link(`${workspace}/report-782.md`).scrollIntoViewIfNeeded();
+  await link(`${workspace}/report-782.md`).tap();
+  await waitFor('the agent-named file', async () => (await viewerText()).includes('REPORT-TEXT-782'), 30_000);
+  await shot(page, 'API-05-agent-named-file');
+  await backToRun();
+  await done('agent-named', {});
+
+  // UC-008: a file of AutoByteus's own that the agent named shows the viewer's "could not be opened", no content.
+  step = 'own-file-named';
+  await link(`${DATA}/.env`).scrollIntoViewIfNeeded();
+  await link(`${DATA}/.env`).tap();
+  await viewer.waitFor({ timeout: 20_000 });
+  await waitFor('the viewer\'s message', async () => (await page.locator(sel('mobile-file-preview-error')).count()) > 0, 30_000);
+  const closedShown = (await viewerText()).replace(/\s+/g, ' ').slice(0, 300);
+  await shot(page, 'API-05-own-file-refused');
+  check(!/AUTOBYTEUS_|APP_ENV|LOG_LEVEL/.test(closedShown), 'no content of the settings file is shown', closedShown);
+  await backToRun();
+  await done('own-file-named', { closedShown });
+
+  step = 'attachments';
+  const files = path.join(OUT, 'upload'); await fs.mkdir(files, { recursive: true });
+  await fs.writeFile(path.join(files, 'photo-782.png'), solidPng(4, 3));
+  await fs.writeFile(path.join(files, 'attached-782.txt'), 'ATTACHED-TEXT-782 from the phone\n');
+  await conv.locator('input[type="file"]').first().setInputFiles([path.join(files, 'photo-782.png'), path.join(files, 'attached-782.txt')]);
+  const draft = conv.locator('img.context-image-thumbnail');
+  await waitFor('the draft thumbnail', async () => (await draft.count()) > 0 && await draft.first().evaluate((img) => img.complete && img.naturalWidth === 4), 30_000);
+  await waitFor('the uploads done', async () => (await conv.locator('.thumbnail-uploading').count()) === 0 && (await conv.locator('button[title="attached-782.txt"]').count()) > 0, 30_000);
+  await conv.locator('button[title="attached-782.txt"]').first().tap();
+  await waitFor('the draft text', async () => (await viewerText()).includes('ATTACHED-TEXT-782'), 30_000);
+  await page.goBack(); await sleep(600);
+  await send('ECHO_INPUT here are two files');
+  const sentImage = conv.locator('button.message-attachment-thumbnail-button img');
+  await waitFor('the sent thumbnail', async () => (await sentImage.count()) > 0 && await sentImage.last().evaluate((img) => img.complete && img.naturalWidth === 4), 60_000);
+  await conv.locator('button.message-attachment-thumbnail-button').last().tap();
+  await waitFor('the sent picture', async () => (await viewer.count()) > 0 && await viewer.locator('img').first().evaluate((img) => img.complete && img.naturalWidth === 4), 30_000);
+  await page.goBack(); await sleep(600);
+  await conv.locator('button.message-attachment-chip[title="Open attached-782.txt"]').last().tap();
+  await waitFor('the sent text', async () => (await viewerText()).includes('ATTACHED-TEXT-782'), 30_000);
+  await shot(page, 'API-05-sent-attachment');
+  await backToRun();
+  await done('attachments', {});
+
+  // ---- API-06: the node desktop ----------------------------------------------------------------------------------------
+  step = 'node-desktop';
+  await menu('desktop');
+  await page.locator(sel('mobile-node-desktop')).waitFor({ timeout: 30_000 });
+  const statusLine = () => page.locator(sel('mobile-node-desktop-status')).innerText();
+  await waitFor('the desktop connected', async () => !(await page.locator(sel('mobile-node-desktop-mode')).isDisabled()), 60_000);
+  await sleep(4_000);
+  const picture = await page.evaluate(() => { const canvas = document.querySelector('[data-testid="mobile-node-desktop"] canvas'); return canvas ? { width: canvas.width, height: canvas.height } : null; });
+  const desktopStatus = (await statusLine()).trim();
+  await shot(page, 'API-06-node-desktop');
+  check(picture && picture.width > 200 && picture.height > 200, 'the desktop picture is drawn', { picture, desktopStatus });
+  check((await page.evaluate(() => window.__closes)).every((c) => !c.url.includes('/ws/node-desktop')), 'the desktop stream stays open', await page.evaluate(() => window.__closes));
+  await done('node-desktop', { picture, desktopStatus });
+  await page.goBack(); await sleep(800);
+  const closesAfter = await page.evaluate(() => window.__closes);
+  const paired = await context.storageState();
+
+  // ---- API-07: dictation that reaches the node (only the Android app's recording bridge is scripted) ---------------------
+  step = 'dictation';
+  const voice = await openContext(paired, 'dictation');
+  await voice.context.addInitScript((wav) => {
+    const shell = new EventTarget();
+    const reply = (data) => queueMicrotask(() => shell.dispatchEvent(new MessageEvent('message', { data: JSON.stringify(data) })));
+    shell.postMessage = (raw) => {
+      const { type, id } = JSON.parse(raw);
+      if (type === 'hello') reply({ type: 'shell', recording: true });
+      if (type === 'startRecording') reply({ type: 'recordingStarted', id });
+      if (type === 'stopRecording') reply({ type: 'recordingFinished', id, wavBase64: wav, limitReached: false });
+    };
+    window.AutoByteusShell = shell;
+  }, silentWav());
+  await voice.page.goto(`${phoneOrigin}/mobile`, { waitUntil: 'domcontentloaded', timeout: 120_000 });
+  await voice.page.locator(sel('mobile-run-tree')).waitFor({ timeout: 60_000 });
+  await voice.page.locator('[data-test="mobile-run-row"] [data-testid="mobile-run-open"]').first().click();
+  const voiceConv = voice.page.locator(sel('mobile-run-conversation'));
+  await voiceConv.waitFor({ timeout: 30_000 });
+  await voiceConv.getByRole('button', { name: 'Start voice input', exact: true }).tap({ timeout: 30_000 });
+  await voiceConv.getByRole('button', { name: 'Stop recording', exact: true }).tap({ timeout: 30_000 });
+  await waitFor('the dictated text in the composer', async () => (await voiceConv.locator('textarea').last().inputValue()).includes('DICTATED-782'), 60_000);
+  await shot(voice.page, 'API-07-dictated');
+  const standLog = await inside('cat /tmp/stand.log');
+  check(/POST \/v1\/audio\/transcriptions \d{4,}/.test(standLog), 'the recording reached the transcription server', standLog);
+  await done('dictation', { standLog: standLog.trim().split('\n') });
+  results.closes = [...closesAfter, ...(await voice.page.evaluate(() => window.__closes))];
+  await voice.context.close();
+  await context.close();
+
+  // ---- what the phone was refused ---------------------------------------------------------------------------------------
+  await sleep(1_000);
+  const refusals = results.answers.filter((a) => /NODE_ROUTE_NOT_PERMITTED|NODE_FILE_CLOSED_TO_PHONE/.test(JSON.stringify(a)) || a.refusalInBody);
+  results.refusals = refusals;
+  const unexpected = refusals.filter((a) => a.step !== 'own-file-named');
+  const badCloses = results.closes.filter((c) => c.code === 4003 || c.code === 4004 || c.code === 1008);
+  results.summary = { answers: results.answers.length, status400AndUp: results.answers.filter((a) => a.status >= 400).map((a) => `${a.step} ${a.method} ${a.path} ${a.status} ${a.code}`),
+    graphqlErrors: results.answers.filter((a) => a.errors).map((a) => ({ step: a.step, op: a.op, errors: a.errors })),
+    refusals: refusals.map((a) => `${a.step} ${a.path} ${a.status} ${a.code ?? ''} ${a.file ?? ''}`), sockets: [...new Set(results.sockets.map((s) => s.path.replace(/[0-9a-f_-]{16,}/g, '…')))], closes: results.closes.map((c) => `${new URL(c.url).pathname.replace(/[0-9a-f_-]{16,}/g, '…')} ${c.code}`) };
+  check(unexpected.length === 0 && badCloses.length === 0, 'no refusal but the deliberate one', { unexpected, badCloses });
+  check(refusals.length >= 1 && refusals.every((a) => a.file === `${DATA}/.env` && a.status === 403), 'the named settings file is refused', refusals);
+  await done('refusals', results.summary);
+} catch (error) {
+  results.error = redact(error.stack ?? error.message);
+  console.log(`FAIL ${results.error}`);
+  for (const context of browser?.contexts() ?? []) for (const page of context.pages()) await page.screenshot({ path: path.join(OUT, `failure-${context.pages().indexOf(page)}.png`) }).catch(() => undefined);
+  results.summary = { status400AndUp: results.answers.filter((a) => a.status >= 400).map((a) => `${a.step} ${a.method} ${a.path} ${a.status} ${a.code}`), graphqlErrors: results.answers.filter((a) => a.errors).slice(0, 10) };
+  await fs.writeFile(path.join(OUT, 'node.log'), redact((await run('docker', ['logs', '--tail', '200', name]).then((r) => r.stdout + r.stderr, () => ''))));
+  process.exitCode = 1;
+} finally {
+  await save();
+  await browser?.close().catch(() => undefined);
+  await run('docker', ['rm', '-f', '-v', name]).catch(() => undefined);
+}

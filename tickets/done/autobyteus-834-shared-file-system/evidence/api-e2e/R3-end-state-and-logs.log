@@ -1,0 +1,21 @@
+# end-state-and-logs (API-REV-003). Extensions b56bb72, file server 3842a84, signed AutoByteus 1.5.21-beta.5, macOS 26.6.2 VM with SIP on, Linux VMs with the released 1.5.21-beta.5 node package. 2026-12-24, VM clock. Steps: api-e2e-execution-coverage-report.md, case row.
+# storage computer: the shared folder at the end of the round (created 19:49:05, never written by me since)
+total 2936
+-rw-r--r-- 1 admin admin      19 2026-12-24_19:49:05 before.txt
+-rw-r--r-- 1 admin admin 3000000 2026-12-24_19:49:05 blob.bin
+be3f2561b47301e8b9d2e997f01223edd63b43190c470c1cc273ff40f67ad1e6  /home/admin/j/real-projects/before.txt
+fa008dec9c67466b6a1fe53d2bb0072f2495223ee531a573a4a98c266c5e53af  /home/admin/j/real-projects/blob.bin
+# e834-n (Mac): node and extension logs (counts)
+files: 3, bytes: 177079
+token in a mount source: 0
+file names before.txt|blob.bin: 0
+# e834-a: mounted tokens / user file names / owner credential in node and extension logs (counts)
+files: 3
+token in a mount source: 0
+file names before.txt|blob.bin: 0
+owner credential: 0
+# e834-b: mounted tokens / user file names / owner credential in node and extension logs (counts)
+files: 3
+token in a mount source: 0
+file names before.txt|blob.bin: 0
+owner credential: 0

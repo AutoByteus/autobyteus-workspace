@@ -1,3 +1,4 @@
+import { reportedBilling } from '../../../../helpers/reported-usage-billing.js';
 import { describe, expect, it, vi } from "vitest";
 import { MIN_GENERATION_WINDOW_MS } from "autobyteus-ts/agent/loop/llm-call-throughput.js";
 import {
@@ -95,6 +96,7 @@ describe("output_throughput on the run's canonical usage event", () => {
         workspaceId: null, runtimeKind: RuntimeKind.CODEX_APP_SERVER }),
     });
     const transformer = new TokenUsageEventEnrichmentTransformer(
+      reportedBilling,
       new TokenUsageContextEnricher(), new TokenUsageComponentBasisResolver(),
       new TokenUsageSnapshotDeltaNormalizer({ getLatestCumulativeSnapshot: async () => null } as never),
       new TokenCostCalculator({ resolvePolicy: async () => price } as unknown as TokenPriceConfigProvider),
@@ -115,10 +117,10 @@ describe("output_throughput on the run's canonical usage event", () => {
 
   it("survives CHANGED and SUPPRESSED folds, and the persisted record stores no TPS", () => {
     const payload = modelCallPayload();
-    const changed = foldTokenUsageObservation({ current: null, payload, pricingPolicy: price });
+    const changed = foldTokenUsageObservation({ current: null, rows: [], payload, pricingPolicy: price });
     expect(changed.kind).toBe("CHANGED");
     expect(changed.authoritativePayload.output_throughput).toEqual(generation);
-    const suppressed = foldTokenUsageObservation({ current: changed.record, payload, pricingPolicy: price });
+    const suppressed = foldTokenUsageObservation({ current: changed.record, rows: [], payload, pricingPolicy: price });
     expect(suppressed.kind).toBe("SUPPRESSED");
     expect(suppressed.authoritativePayload.output_throughput).toEqual(generation);
     const stored = JSON.stringify(toPrismaTokenUsageRunRecordData(changed.record!),

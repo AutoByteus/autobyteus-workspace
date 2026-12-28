@@ -88,6 +88,7 @@ import { buildConfigurationProbePackage, CONFIGURATION_PROBE_APPLICATION_ID } fr
 import { turnIdOfReplayTurnGroup } from "../../../src/run-history/projection/historical-replay-event-identity.js";
 import { delegatedRunsOf, readRunTree } from "../helpers/run-tree-delegated.js";
 import { historyEntriesOfFrames } from "../../helpers/history-entries.js";
+import { runFolderUnder } from "../../helpers/memory-folders-on-disk.js";
 const ENABLED = process.env.RUN_USAGE_LIMIT_SWITCH_E2E === "1" && process.platform !== "win32";
 const SERVER_DIR = path.resolve(__dirname, "../../..");
 const CODEX_FAKE = path.join(SERVER_DIR, "tests", "fixtures", "codex-usage-limit-app-server.mjs");
@@ -219,9 +220,10 @@ class TestNode {
   get workspace(): string { return path.join(this.root, "workspace"); }
   get codexState(): string { return path.join(this.root, "codex-state.json"); }
   get codexLog(): string { return path.join(this.root, "codex-turns.jsonl"); }
-  metadata(runId: string): Promise<Json> { return fs.readFile(path.join(this.root, "memory", "agents", runId, "run_metadata.json"), "utf8").then((text) => JSON.parse(text) as Json); }
+  metadata(runId: string): Promise<Json> { return fs.readFile(path.join(runFolderUnder(this.root, "agents", runId), "run_metadata.json"), "utf8").then((text) => JSON.parse(text) as Json); }
   tree(teamRunId: string): Promise<Json> {
-    return fs.readFile(path.join(this.root, "memory", "agent_teams", teamRunId, "team_run_execution_tree.json"), "utf8").then((text) => JSON.parse(text) as Json);
+    // The user's team runs are in the node's memory, an application's in its own.
+    return fs.readFile(path.join(runFolderUnder(this.root, "agent_teams", teamRunId), "team_run_execution_tree.json"), "utf8").then((text) => JSON.parse(text) as Json);
   }
   setCodex(mode: "ok" | "limit" | "error"): Promise<void> { return fs.writeFile(this.codexState, JSON.stringify({ mode })); }
 
@@ -542,6 +544,8 @@ describe.skipIf(!ENABLED)("A usage limit switches the run's runtime (built serve
     await rest("POST", endpoint + "/backend/ensure-ready");
     const page = (await rest("GET", endpoint + "/page")).pagePath;
     return async (team: boolean, text: string) => {
+      // A pick in an earlier conversation is saved in Configure (autobyteus-98): start on the package's own launch again.
+      await rest("DELETE", endpoint + "/execution-resource-configurations/" + (team ? "probeTeam" : "probeAgent"));
       const target = team ? "launchProbeRun" : "launchProbeAgentRun";
       const binding = (await rest("POST", page + "/backend/queries/" + target, {
         input: { launchRequestId: randomUUID(), text } })).result;
@@ -1303,14 +1307,19 @@ describe.skipIf(!ENABLED)("A usage limit switches the run's runtime (built serve
     await node.setCodex("limit");
     const from = { runtimeKind: CODEX, llmModelIdentifier: CODEX_MODEL };
     try {
-      // The history case follows the accepted agent switch so that this application has usable prior work.
+      let agentDefinitionId = "";
       const includeCap = process.env.RUN_ROUTING_WINDOW_E2E === "1";
       for (const kind of ["agent", "team", ...(includeCap ? ["cap"] : []), "off"]) {
         const cap = kind === "cap";
         if (cap) await setMinutes(10);
         const team = kind === "team";
         const enabled = kind !== "off";
-        if (!enabled) await session.gql("mutation{setModelRoutingEnabled(enabled:false)}");
+        if (!enabled) {
+          await session.gql("mutation{setModelRoutingEnabled(enabled:false)}");
+          // Starting on Codex again also switches this application's earlier conversations back (autobyteus-98), so the
+          // history case needs prior work of this agent outside them.
+          await history(agentDefinitionId, "UL-19H");
+        }
         let answerAt = 0;
         model.router = (request, requestId) => {
           const reply = scriptedProposal(request, requestId);
@@ -1331,7 +1340,10 @@ describe.skipIf(!ENABLED)("A usage limit switches the run's runtime (built serve
         const observation: Json = { bindingId, root, agentRunId, turnId, first };
         evidence[tag] = observation;
         expect(first.status).toBe(enabled ? "ASKING" : "READY");
-        if (kind === "agent") expect(await node.metadata(agentRunId)).toMatchObject({ runtimeKind: CODEX });
+        if (kind === "agent") {
+          expect(await node.metadata(agentRunId)).toMatchObject({ runtimeKind: CODEX });
+          agentDefinitionId = (await node.metadata(agentRunId)).agentDefinitionId;
+        }
         if (enabled) {
           observation.failedAt = Date.now();
           if (!team) await until(() => answerAt > 0, "router turn started");

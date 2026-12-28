@@ -33,6 +33,8 @@ interface ExtensionsStoreState {
   logFor: string | null;
   logLines: string[];
   removeFor: string | null;
+  /** The extension whose switch asks before it turns off (autobyteus-834). */
+  turnOffFor: string | null;
   pageOpen: boolean;
   bindingRevision: number;
 }
@@ -46,7 +48,8 @@ const voiceAvailabilityOf = (list: ExtensionList | null): string => {
 
 /**
  * Settings → Extensions: the extensions of this window's node (REQ-001, REQ-011), through its owner-only GraphQL
- * (extension-contract.md §6). Install and Update return at once; the list is read again every second while an item is
+ * (extension-contract.md §6). Whoever reads it, the store holds the list of the window's node only (`bind`, autobyteus-951).
+ * Install and Update return at once; the list is read again every second while an item is
  * installing, updating or starting, otherwise every four seconds while the page is open. A change to `voice-input` on the desktop's own node tells this computer's voice
  * store to read its availability again.
  */
@@ -61,6 +64,7 @@ export const useExtensionsStore = defineStore('extensions', {
     logFor: null,
     logLines: [],
     removeFor: null,
+    turnOffFor: null,
     pageOpen: false,
     bindingRevision: -1,
   }),
@@ -101,13 +105,27 @@ export const useExtensionsStore = defineStore('extensions', {
   actions: {
     /** The Extensions page opened: read the list with a fresh catalog fetch, and keep it current while it is open. */
     async open(): Promise<void> {
-      const windowNode = useWindowNodeContextStore();
-      if (this.bindingRevision !== windowNode.bindingRevision) {
-        this.$reset();
-        this.bindingRevision = windowNode.bindingRevision;
-      }
+      this.bind();
       this.pageOpen = true;
       await this.refresh(true);
+    },
+
+    /** Another node in the window starts over; what this node's list has, and what it has open, stays. */
+    bind(): void {
+      const { bindingRevision } = useWindowNodeContextStore();
+      if (this.bindingRevision === bindingRevision) return;
+      const { pageOpen } = this;
+      this.$reset();
+      this.pageOpen = pageOpen;
+      this.bindingRevision = bindingRevision;
+    },
+
+    /**
+     * A page other than Settings → Extensions names extensions (the agent pages): read the list again, without a
+     * catalog fetch and without keeping it current.
+     */
+    async readList(): Promise<void> {
+      await this.refresh();
     },
 
     close(): void {
@@ -117,6 +135,7 @@ export const useExtensionsStore = defineStore('extensions', {
     },
 
     async refresh(refreshCatalog = false): Promise<void> {
+      this.bind();
       try {
         const { data } = await getApolloClient().query<{ extensions: ExtensionList }>({
           query: GetExtensions, variables: { refreshCatalog }, fetchPolicy: 'no-cache',
@@ -132,6 +151,8 @@ export const useExtensionsStore = defineStore('extensions', {
         this.error = null;
         for (const id of Object.keys(this.justInstalled)) {
           const item = this.itemOf(id);
+          // autobyteus-945: a network its owner still has to set up opens its settings once installed (Start or Join).
+          if (item?.ownerRun && item.needsSetup && item.enabled && item.state === 'installed' && !item.starting) this.openPages[id] = true;
           if (!item || item.state === 'failed' || (item.state === 'installed' && !item.starting)) delete this.justInstalled[id];
         }
       } catch (error) {
@@ -157,6 +178,7 @@ export const useExtensionsStore = defineStore('extensions', {
       await this.lifecycle(id, 'update', UpdateExtension, 'updateExtension');
     },
     async setEnabled(id: string, enabled: boolean): Promise<void> {
+      this.turnOffFor = null;
       delete this.justInstalled[id];
       await this.lifecycle(id, 'switch', SetExtensionEnabled, 'setExtensionEnabled', { enabled });
     },

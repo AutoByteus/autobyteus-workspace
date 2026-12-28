@@ -1,0 +1,37 @@
+ARCH-REV-008, SR-010: the door repeats a GETATTR answer for 50 ms (macOS only). What can a Mac read wrongly in that time?
+
+Tested: file server d2b23db + probes/mac-cache-options/door-answers.patch. "Corrected" is the same with one more condition, below.
+Mac: macOS 26.6.2 VM, mount options of SR-010, 1 ms each way; "the other computer" writes in the real folder. The VM is deleted.
+
+1. An answer overtaken by this computer's own save (overtaken_test.go.txt, unit test in internal/door)
+   The file server works on up to 64 calls of a connection at once (internal/nfs/server.go, concurrent), so answers can overtake each other.
+   A question is sent while a save is without an answer; the save's answer comes first, the question's old answer after it.
+   Rule as planned: FAIL, "the door repeats what was true before this computer's own save".
+   Corrected: all tests of internal/door pass. The change to the prototype:
+     forward:  if d.repeated.keep > 0 && d.repeated.changing == 0 && isQuestion(header) { question = ... }
+     answered: "len(c.question) == 0 ||" in place of "r.changing > 0 ||"
+
+2. The same on the real mount (own-and-cut.py, run.sh): this Mac saves and reads back at once, 3 other programs look at the file all the time
+                          no repeat         as planned, 50 ms    corrected, 50 ms
+   small text             100 saves, 0 wrong   537, 0 wrong         560, 0 wrong
+   3 MB                    82, 0 wrong         183, 0 wrong         209, 0 wrong
+   So part 1 is right by the rule, but was not seen here.
+
+3. The other computer writes a longer text (401 bytes) over a short one (41 bytes) that this Mac had only looked at (stat); read after
+                          no repeat     as planned             corrected
+   0 s                    new 40/40     cut 40/40              cut 40/40
+   0.02 s                 new 40/40     new 36, cut 4          new 31, cut 8, hole 1
+   0.06 s                 new 40/40     new 40/40              new 40/40
+   (Printed by the runs to the screen only; copied here.)
+
+4. What exactly is read, and does it heal? (does-it-heal.py, does-it-heal.log; planned rule; 12 files a row, 480 reads)
+   No repeat: new in 240 of 240.
+   50 ms, looked at before (stat): 41 bytes of the new text and one NUL byte ("cut"), or the whole new text with one byte replaced by NUL
+     ("hole"). 12/12 at 0 s, 3 to 5 of 12 at 0.01 s, 0 to 1 at 0.02 and 0.03 s, 0 at 0.04 s.
+   50 ms, read before: the old text. 12/12 at 0 s, 3 to 5 at 0.01 s, 2 at 0.02 s, 0 to 1 at 0.03 s, 0 at 0.04 s.
+   The same whether the other computer writes over the file in one step or empties it and writes.
+   Always right again at the next reads (0.03 s and 0.1 s later) and it stays right. The file on the storage computer is never damaged by a read.
+   Not seen by evidence 16: its edit tests always let this Mac read the file, not only look at it, before the other computer saves.
+
+Conclusion: within the 50 ms a program on the Mac gets the old text, or the new text cut to the old length with a NUL byte.
+Not tested: two saves closer together than this, a shorter new text, files over one block, a real network.

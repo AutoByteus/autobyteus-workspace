@@ -1,0 +1,53 @@
+Check: IMP-18
+Command: pnpm -C autobyteus-server-ts test:unit (tests/unit, app-data-migrations, architecture, agent-work-journal)
+Commit: bed77ac15d
+Environment: Linux 7.0, Node 22, `env -i` with a scratch HOME (no keys, no live providers)
+Date: 2026-12-26
+
+## final-test-unit.log
+
+ Test Files  1350 passed | 5 skipped (1355)
+      Tests  12378 passed | 10 skipped (12388)
+   Start at  20:19:23
+   Duration  1453.15s (transform 41.57s, setup 98.20s, import 677.67s, tests 438.74s, environment 159ms)
+
+ ✓ tests/architecture/others/web-generated-graphql-current.test.ts (1 test) 12539ms
+ ✓ tests/architecture/others/agent-provider-composition-boundaries.test.ts (13 tests) 16622ms
+ ✓ tests/architecture/others/tracked-imports.test.ts (2 tests) 24860ms
+ ✓ tests/architecture/build-release/server-package-contents.test.ts (5 tests) 38157ms
+ ✓ tests/architecture/others/phone-permissions-match-phone-page.test.ts (1 test) 162ms
+ ✓ tests/unit/agent-execution/backends/codex/codex-input-terminal-release.test.ts (7 tests) 21467ms
+ ✓ tests/unit/agent-execution/compaction/agent-run-compaction-recovery.test.ts (4 tests) 20765ms
+ ✓ tests/architecture/others/node-access-boundaries.test.ts (5 tests) 1423ms
+ ✓ tests/unit/application-orchestration/application-native-run-failure-reporting.test.ts (4 tests) 18431ms
+ ✓ tests/unit/runtime-management/grok/grok-build-capability.test.ts (10 tests) 14354ms
+ ✓ tests/unit/runtime-management/claude/client/claude-sdk-real-child-retry.test.ts (1 test) 14102ms
+ ✓ tests/architecture/build-release/server-runtime-dependencies.test.ts (1 test) 11154ms
+ ✓ tests/unit/runtime-management/antigravity-cli-capability.test.ts (58 tests) 11324ms
+ ✓ tests/unit/application-storage/open-application-database.test.ts (4 tests) 11068ms
+ ✓ tests/unit/update-notifications/update-check-request-budget.test.ts (2 tests) 11651ms
+ ✓ tests/unit/agent-execution/agent-runs/root-recovery-command.test.ts (2 tests) 8172ms
+ ✓ tests/architecture/others/application-framework-boundaries.test.ts (26 tests) 7217ms
+ ✓ tests/unit/computers/computer-manager.test.ts (39 tests) 5350ms
+ ✓ tests/unit/node-access/node-https-port.test.ts (4 tests) 5207ms
+ ✓ tests/unit/runtime-management/agent-runtimes/runtime-process-operation.test.ts (8 tests) 5170ms
+ ✓ tests/unit/skill-update-notices/skill-folder-watcher.test.ts (9 tests) 4984ms
+ ✓ tests/unit/agent-collaboration/execution/remote/outgoing-shared-files.test.ts (9 tests) 4577ms
+ ✓ tests/unit/agent-execution/compaction/native-compaction-terminal-drain.test.ts (1 test) 3685ms
+ ✓ tests/unit/agent-execution/compaction/agent-run-compaction-races.test.ts (1 test) 3700ms
+ ✓ tests/unit/agent-execution/backends/antigravity/agy-failure-cli-routing.test.ts (19 tests) 4224ms
+ ✓ tests/unit/agent-execution/backends/acp/acp-join-running-turn.test.ts (17 tests) 3924ms
+ ✓ tests/unit/runtime-management/acp/acp-discovery-handshake.test.ts (5 tests) 3771ms
+ ✓ tests/unit/agent-execution/background-tasks/agent-run-background-task-status.test.ts (6 tests) 3623ms
+ ✓ tests/unit/runtime-management/agent-runtimes/agent-runtime-strategies.test.ts (49 tests) 3056ms
+ ✓ tests/unit/runtime-management/grok/grok-usage-limits-acp.test.ts (4 tests) 2704ms
+ ✓ tests/unit/computers/computer-kept.test.ts (28 tests) 2857ms
+ ✓ tests/unit/token-usage/services/token-usage-run-accumulator.test.ts (3 tests) 2266ms
+ ✓ tests/unit/available-agent-runtimes/available-agent-runtimes-service.test.ts (28 tests) 2166ms
+ ✓ tests/app-data-migrations/remove-docker-desktop-computers/remove-docker-desktop-computers-migration.test.ts (8 tests) 2112ms
+ ✓ tests/app-data-migrations/agent-org-units-own-runs-v1/agent-org-units-path-rewrite.test.ts (15 tests) 1597ms
+ ✓ tests/unit/agent-execution/agent-runs/agent-run.test.ts (63 tests) 1835ms
+ ✓ tests/unit/shutdown/client-connection-close.test.ts (7 tests) 1885ms
+ ✓ tests/app-data-migrations/upgrade-paths/released-run-tree-skip-version-upgrade.test.ts (1 test) 1564ms
+ ✓ tests/architecture/others/runtime-labels-source-check.test.ts (1 test) 1688ms
+ ✓ tests/unit/extensions/extension-manager.test.ts (42 tests) 1562ms

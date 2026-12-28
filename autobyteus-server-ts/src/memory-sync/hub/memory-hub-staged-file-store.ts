@@ -2,7 +2,6 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { appConfigProvider } from "../../config/app-config-provider.js";
 import { withFilePathLock } from "../../persistence/file/store-utils.js";
-import { requireMemorySyncReady } from "../shared/memory-sync-capability.js";
 import { hashFile } from "../shared/memory-sync-file-hash.js";
 import { resolveMemorySyncImportRootDir, resolveMemorySyncManifestPath } from "../shared/memory-sync-manifest.js";
 import { resolveUnderRoot } from "../shared/memory-sync-path-policy.js";
@@ -43,9 +42,7 @@ const isMissing = (error: unknown): boolean => (error as NodeJS.ErrnoException).
 export class MemoryHubStagedFileStore {
   constructor(private readonly config: AppConfigLike = appConfigProvider.config) {}
 
-  /** Every path into the staging area goes through here, so nothing reads or writes it while Memory Sync is held back. */
   private getStagingRootDir(): string {
-    requireMemorySyncReady();
     return path.join(this.config.getMemoryDir(), "memory-sync-staging");
   }
 

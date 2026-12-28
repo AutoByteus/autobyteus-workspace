@@ -1,0 +1,68 @@
+Check: IMP-10
+Command: node --test --test-concurrency=1 --test-reporter=spec tests/desktop-control-live/live.test.mjs; then the three new cases with desktop-control/server taken from b1a03e4 (--test-name-pattern)
+Commit: extensions 5d7fb8b; the new cases also against the program of b1a03e4
+Environment: Ubuntu 26.04 x64, Node 22.23.2, clean environment (env -i, temporary HOME); the test desktop: Docker, GNOME Shell 50, headless
+Date: 2026-12-24
+
+##### the whole suite on 5d7fb8b
+▶ the test desktop, 1280x800
+  ✔ nothing is missing; asked, the user can cancel, leave each switch off or not answer (33718.005082ms)
+  ✔ a part that is really missing is named, with its command (128.382918ms)
+  ✔ allowed once, an agent looks and clicks, and the pictures are its own files (13405.195533ms)
+  ✔ looking again and again holds nothing more open (751.506979ms)
+  ✔ the first click of a new session counts, once (6169.608786ms)
+  ✔ typed text arrives exactly, twice in a row, and the clipboard is put back (12503.804657ms)
+  ✔ scrolls by notches in all four directions; a still screen still gives a picture (18035.805029ms)
+  ✔ the top bar's sign stops control at once; it stays stopped over a restart, until Resume (6264.285626ms)
+  ✔ the card's Stop ends a running action (182.328299ms)
+  ✔ a stop during a start's warm-up is a stop (3621.434067ms)
+  ✔ a lock ends the session and keeps the permission (8092.318546ms)
+  ✔ an unused session is ended, and a killed program leaves none behind (6106.152899ms)
+  ✔ Forget deletes exactly this permission: a copy of it is of no use, and Allow asks again (6394.456354ms)
+  ✔ a permission the desktop cannot restore: its window shows for at most a second, once (1567.124687ms)
+  ✔ removing the extension, also while it is off, deletes the permission (6874.609778ms)
+✔ the test desktop, 1280x800 (142240.126785ms)
+▶ a scaled 2560x1600 screen
+  ✔ clicks arrive where the picture shows them, at scales 1, 1.25 and 2 (38835.69752ms)
+  ✔ a scale or orientation changed during a session: nothing is sent, and the next look works (28704.872317ms)
+✔ a scaled 2560x1600 screen (82451.903517ms)
+▶ two screens, the second one shared
+  ✔ the shared screen pulled out during a session: nothing reaches the other screen (22223.415796ms)
+✔ two screens, the second one shared (36873.090612ms)
+ℹ tests 18
+ℹ suites 3
+ℹ pass 18
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 261631.009192
+
+##### new cases on the program of b1a03e4: they must fail
+  ✔ nothing is missing; asked, the user can cancel, leave each switch off or not answer (33758.536778ms)
+  ✔ allowed once, an agent looks and clicks, and the pictures are its own files (13177.277945ms)
+  ✖ looking again and again holds nothing more open (816.337113ms)
+✖ the test desktop, 1280x800 (66080.838771ms)
+  ✖ a scale or orientation changed during a session: nothing is sent, and the next look works (53221.816538ms)
+✖ a scaled 2560x1600 screen (68116.338276ms)
+  ✖ the shared screen pulled out during a session: nothing reaches the other screen (20695.698311ms)
+✖ two screens, the second one shared (35609.779711ms)
+ℹ tests 5
+ℹ pass 2
+ℹ fail 3
+✖ failing tests:
+✖ looking again and again holds nothing more open (816.337113ms)
+  AssertionError [ERR_ASSERTION]: 18 descriptors after one look, 28 after eleven
+✖ a scale or orientation changed during a session: nothing is sent, and the next look works (53221.816538ms)
+✖ the shared screen pulled out during a session: nothing reaches the other screen (20695.698311ms)
+  AssertionError [ERR_ASSERTION]: Missing expected rejection.
+
+##### the scale case alone on the program of b1a03e4 (the run above stopped it at the permission window: the case then opened its window before answering)
+  ✖ a scale or orientation changed during a session: nothing is sent, and the next look works (20275.120571ms)
+✖ a scaled 2560x1600 screen (36099.616106ms)
+ℹ tests 1
+ℹ pass 0
+ℹ fail 1
+✖ failing tests:
+✖ a scale or orientation changed during a session: nothing is sent, and the next look works (20275.120571ms)
+  AssertionError [ERR_ASSERTION]: Missing expected rejection.

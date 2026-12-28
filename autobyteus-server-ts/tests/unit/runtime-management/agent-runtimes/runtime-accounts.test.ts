@@ -263,8 +263,8 @@ it("drops malformed identity pairs without losing the selection or overwriting a
   expect(new RuntimeAccounts(data, home, "linux").accountsMode("antigravity_cli")).toBe("OWN_ONLY");
 });
 
-async function page() {
-  const stopOutdatedRuns = vi.fn(async (_kind: string) => ({ workingStopped: 0, notStopped: 0 }));
+async function page({ checked = true, version = async (): Promise<string | null> => "1.0.0" } = {}) {
+  const restartOutdatedRuns = vi.fn(async (_kind: string, _askedBy?: string) => ({ notStopped: 0 }));
   const createProcess = vi.fn(() => ({ finished: Promise.resolve({ exitCode: 0 }) }) as never);
   let finish!: (reason?: "closed" | "timeout" | "exited", gone?: boolean) => void;
   const createTerminal = vi.fn(() => ({
@@ -274,34 +274,37 @@ async function page() {
     end: () => finish("closed"), write: async () => {}, resize: () => {}, attach: () => () => {},
   }));
   const read = vi.fn(async (): Promise<SignInReading> => ({ state: "signedIn" }));
-  const runtime = strategy(CODEX, { signOutArgv: executable => [executable, "logout"] });
+  const readVersion = vi.fn(version);
+  const runtime = strategy(CODEX, { signOutArgv: executable => [executable, "logout"], readVersion: readVersion as never });
   const service = new AgentRuntimeStatusService({
-    accounts, stopOutdatedRuns, createProcess, createTerminal, signInBrowserAvailable: true, installer: new UserInstalls(), strategies: [runtime],
+    accounts, restartOutdatedRuns, createProcess, createTerminal, signInBrowserAvailable: true, installer: new UserInstalls(), strategies: [runtime],
     countRunningAgents: () => 0, signInReader: { read, readKey: async () => null }, homeDirectory: home,
   });
-  await service.checkAll();
-  await settle();
-  return { service, runtime, read, stopOutdatedRuns, createProcess, finish: (...args: Parameters<typeof finish>) => finish(...args) };
+  if (checked) {
+    await service.checkAll();
+    await settle();
+  }
+  return { service, runtime, read, readVersion, restartOutdatedRuns, createProcess, finish: (...args: Parameters<typeof finish>) => finish(...args) };
 }
 
 it("Remove stops the agents still on the account first, and refuses while one can't be stopped: nothing is signed out or deleted", async () => {
-  const { service, stopOutdatedRuns, createProcess } = await page();
+  const { service, restartOutdatedRuns, createProcess } = await page();
   const id = add(CODEX);
-  stopOutdatedRuns.mockResolvedValueOnce({ workingStopped: 1, notStopped: 1 });
+  restartOutdatedRuns.mockResolvedValueOnce({ notStopped: 1 });
   await expect(service.removeAccount(CODEX, id)).rejects.toMatchObject({ code: "ACCOUNT_AGENTS_NOT_STOPPED" });
   expect(createProcess).not.toHaveBeenCalled();
   expect(accounts.list(CODEX)).toHaveLength(2);
   expect(fs.existsSync(folder(CODEX, id))).toBe(true);
-  stopOutdatedRuns.mockImplementationOnce(async () => {
+  restartOutdatedRuns.mockImplementationOnce(async () => {
     expect(createProcess).not.toHaveBeenCalled();
-    return { workingStopped: 1, notStopped: 0 };
+    return { notStopped: 0 };
   });
   await service.removeAccount(CODEX, id);
-  expect(stopOutdatedRuns.mock.calls).toEqual([[CODEX], [CODEX]]);
+  expect(restartOutdatedRuns.mock.calls).toEqual([[CODEX], [CODEX]]);
   expect(createProcess).toHaveBeenCalledOnce();
   expect(service.list()[0]!.accounts).toHaveLength(1);
   await expect(service.removeAccount(CODEX, "default")).rejects.toMatchObject({ code: "ACCOUNT_IS_DEFAULT" });
-  expect(stopOutdatedRuns).toHaveBeenCalledTimes(2);
+  expect(restartOutdatedRuns).toHaveBeenCalledTimes(2);
   await service.close();
 });
 
@@ -336,21 +339,62 @@ it("contains a corrupt file to account data, refuses changes and checks again af
   await service.close();
 });
 
-it("Use stops the agents after the choice is saved, and answers how many worked and how many could not be stopped", async () => {
+it("Use restarts the agents after the choice is saved, and answers how many could not be stopped", async () => {
   const id = add(CODEX);
-  const { service, stopOutdatedRuns } = await page();
-  stopOutdatedRuns.mockImplementationOnce(async () => {
+  const { service, restartOutdatedRuns } = await page();
+  restartOutdatedRuns.mockImplementationOnce(async () => {
     expect(accounts.activeEnvironment(CODEX).accountId).toBe(id);
-    return { workingStopped: 2, notStopped: 1 };
+    return { notStopped: 1 };
   });
-  await expect(service.useAccount(CODEX, id)).resolves.toEqual({ workingAgentsStopped: 2, agentsNotStopped: 1 });
-  expect(stopOutdatedRuns).toHaveBeenCalledExactlyOnceWith(CODEX);
+  await expect(service.useAccount(CODEX, id)).resolves.toMatchObject({ agentsNotStopped: 1, accountInUse: { id, active: true } });
+  expect(restartOutdatedRuns).toHaveBeenCalledExactlyOnceWith(CODEX, undefined);
   await service.close();
+});
+
+it("Use by an agent passes on who asked, and answers the account now in use (autobyteus-979)", async () => {
+  const id = add(CODEX);
+  const { service, restartOutdatedRuns } = await page();
+  await expect(service.useAccount(CODEX, id, "run-1")).resolves.toEqual({
+    agentsNotStopped: 0, accountInUse: expect.objectContaining({ id, email: accounts.list(CODEX)[1]!.email }),
+  });
+  expect(restartOutdatedRuns).toHaveBeenCalledExactlyOnceWith(CODEX, "run-1");
+  await service.close();
+});
+
+it("Use switches a runtime that nothing has checked since the start, also while its first check still runs (autobyteus-979)", async () => {
+  const id = add(CODEX);
+  const unopened = await page({ checked: false });
+  await expect(unopened.service.useAccount(CODEX, id)).resolves.toMatchObject({ agentsNotStopped: 0 });
+  expect(accounts.activeEnvironment(CODEX).accountId).toBe(id);
+  await unopened.service.close();
+
+  const checking = await page({ checked: false });
+  const first = checking.service.checkAll();
+  await expect(checking.service.useAccount(CODEX, "default")).resolves.toMatchObject({ agentsNotStopped: 0 });
+  await first;
+  await settle();
+  await checking.service.close();
+});
+
+it("Use on an unchecked runtime refuses one that is not installed, and lets one of two switches at once through", async () => {
+  const id = add(CODEX);
+  const missing = await page({ checked: false, version: async () => null });
+  await expect(missing.service.useAccount(CODEX, id)).rejects.toMatchObject({ code: "AGENT_RUNTIME_NOT_INSTALLED" });
+  expect(accounts.activeEnvironment(CODEX).accountId).toBe("default");
+  await missing.service.close();
+
+  const both = await page({ checked: false });
+  const outcomes = await Promise.allSettled([both.service.useAccount(CODEX, id), both.service.useAccount(CODEX, "default")]);
+  expect(outcomes.map(outcome => outcome.status)).toEqual(["fulfilled", "rejected"]);
+  expect((outcomes[1] as PromiseRejectedResult).reason).toMatchObject({ code: "AGENT_RUNTIME_BUSY" });
+  expect(accounts.activeEnvironment(CODEX).accountId).toBe(id);
+  expect(both.restartOutdatedRuns).toHaveBeenCalledOnce();
+  await both.service.close();
 });
 
 it("says that an account change runs from before a Use's or a Remove's first wait until it answers, a refusal included", async () => {
   const id = add(CODEX);
-  const { service, read, stopOutdatedRuns } = await page();
+  const { service, read, restartOutdatedRuns } = await page();
   const changing = () => service.list()[0]!.accountChangeInProgress;
   const seen: boolean[] = [];
   expect(changing()).toBe(false);
@@ -362,13 +406,13 @@ it("says that an account change runs from before a Use's or a Remove's first wai
 
   // A Use: still up while the agents are stopped, after the choice is written.
   read.mockImplementationOnce(async () => { seen.push(changing()); return { state: "signedIn" }; });
-  stopOutdatedRuns.mockImplementationOnce(async () => { seen.push(changing()); return { workingStopped: 0, notStopped: 0 }; });
+  restartOutdatedRuns.mockImplementationOnce(async () => { seen.push(changing()); return { notStopped: 0 }; });
   await service.useAccount(CODEX, id);
   expect(changing()).toBe(false);
 
   // A Remove is an account change too.
   await service.useAccount(CODEX, "default");
-  stopOutdatedRuns.mockImplementationOnce(async () => { seen.push(changing()); return { workingStopped: 0, notStopped: 0 }; });
+  restartOutdatedRuns.mockImplementationOnce(async () => { seen.push(changing()); return { notStopped: 0 }; });
   await service.removeAccount(CODEX, id);
   expect(changing()).toBe(false);
   expect(seen).toEqual([true, true, true, true]);
@@ -376,29 +420,29 @@ it("says that an account change runs from before a Use's or a Remove's first wai
 });
 
 it.each(["signedIn", "signedOut", "unknown", "fails"])("a sign-in that ended on a line stops the runs from before it, however it ended (%s)", async state => {
-  const { service, stopOutdatedRuns, read, finish } = await page();
+  const { service, restartOutdatedRuns, read, finish } = await page();
   const before = accounts.launchFor(CODEX);
-  stopOutdatedRuns.mockImplementation(async () => {
+  restartOutdatedRuns.mockImplementation(async () => {
     expect(accounts.isOutdated(CODEX, before)).toBe(true);
-    return { workingStopped: 1, notStopped: 0 };
+    return { notStopped: 0 };
   });
   await service.startSignIn(CODEX, "default");
   if (state === "fails") read.mockRejectedValueOnce(new Error("no answer"));
   else read.mockResolvedValueOnce({ state, detail: "stand-in" } as SignInReading);
-  expect(stopOutdatedRuns).not.toHaveBeenCalled();
+  expect(restartOutdatedRuns).not.toHaveBeenCalled();
   finish();
   await settle();
-  expect(stopOutdatedRuns).toHaveBeenCalledExactlyOnceWith(CODEX);
+  expect(restartOutdatedRuns).toHaveBeenCalledExactlyOnceWith(CODEX);
   await service.close();
 });
 
 it("an Add stops nobody", async () => {
-  const { service, stopOutdatedRuns, finish } = await page();
+  const { service, restartOutdatedRuns, finish } = await page();
   await service.addAccount(CODEX);
   finish();
   await settle();
   expect(accounts.list(CODEX)).toHaveLength(2);
-  expect(stopOutdatedRuns).not.toHaveBeenCalled();
+  expect(restartOutdatedRuns).not.toHaveBeenCalled();
   await service.close();
 });
 

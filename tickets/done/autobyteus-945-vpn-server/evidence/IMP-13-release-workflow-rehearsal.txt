@@ -1,0 +1,18 @@
+Check: IMP-13 — the release workflow: tag and release arguments for each of the two programs
+Command: python3 -I rehearse.py .github/workflows/release.yml   (runs the steps "Name the tag" and "Tag and publish" under /bin/bash with git and gh replaced by echo; nothing is tagged, pushed or published)
+Commit: autobyteus-tailscale cf6b3de
+Environment: macOS 26.7.5 arm64, bash 3.2; not a GitHub runner
+Date: 2026-12-24 13:00 UTC
+
+=== program autobyteus-tailscale
+TAG=v1.2.3
+git tag v1.2.3 0000000
+git push origin v1.2.3
+gh [release] [create] [v1.2.3] [<runner temp>/release/SHA256SUMS] [--title] [AutoByteus Tailscale 1.2.3] [--notes] [The AutoByteus Tailscale program 1.2.3 for darwin-arm64, darwin-x64, linux-x64, linux-arm64 and win32-x64. Checksums: SHA256SUMS. Third-party notices are in each archive.]
+exit=0
+=== program autobyteus-vpn
+TAG=vpn-v1.2.3
+git tag vpn-v1.2.3 0000000
+git push origin vpn-v1.2.3
+gh [release] [create] [vpn-v1.2.3] [<runner temp>/release/SHA256SUMS] [--latest=false] [--title] [AutoByteus VPN 1.2.3] [--notes] [The AutoByteus VPN program 1.2.3 for darwin-arm64, darwin-x64, linux-x64, linux-arm64 and win32-x64. Checksums: SHA256SUMS. Third-party notices are in each archive.]
+exit=0

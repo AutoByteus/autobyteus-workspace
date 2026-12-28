@@ -1,0 +1,60 @@
+# API-16: the launcher on macOS with a real Tailscale client, on and off. Throwaway macOS 26.6.2 arm64 VM, system bash 3.2, Tailscale 1.106.7 (Homebrew tailscaled, utun4), headscale 0.29.9 (checksum verified) inside the VM; no account of anyone's
+# commands: evidence/probes/mac-guest-net.sh, then python3 guest_mac_journey.py; new launcher 24b3a75321, base 6a569d8bd7; fake Docker; 2026-12-25 09:16
+# 100.64.0.1 is the VM's own throwaway tailnet address. `status` lists the lone node as "offline" (it has no relay); the interface and address are up. Look for: the ifconfig lines, PASS / FAIL and RESULT.
+tools the launcher sees: /opt/homebrew/bin/tailscale | /sbin/ifconfig | ip: absent | <tmp>/bin/docker | GNU bash, version 3.2.57(1)-release (arm64-apple-darwin25)
+PASS  real tailscale and ifconfig, the fake docker, bash 3.2
+
+== the premise: the launcher before the fix, Tailscale off ==
+--- tailscale down: `tailscale ip -4` -> '100.64.0.1' exit 0; `status` first line: ['Tailscale is stopped.']; ifconfig lines with it: []
+PASS  the real client and interfaces are in that state
+$ autobyteus-docker (base) new-container --image autobyteus/test --tag v1  -> exit 1, docker run x5
+    published: 127.0.0.1:8001:8000  100.64.0.1:8001:8000   node: autobyteus-server-0
+    published: 127.0.0.1:49185:8000  100.64.0.1:49185:8000   node: autobyteus-server-0
+    published: 127.0.0.1:49186:8000  100.64.0.1:49186:8000   node: autobyteus-server-0
+    published: 127.0.0.1:49187:8000  100.64.0.1:49187:8000   node: autobyteus-server-0
+    published: 127.0.0.1:49188:8000  100.64.0.1:49188:8000   node: autobyteus-server-0
+    | [AutoByteus Docker] Port bind failed; retrying with fresh ports (attempt 2/5).
+    | [AutoByteus Docker] Port bind failed; retrying with fresh ports (attempt 3/5).
+    | [AutoByteus Docker] Port bind failed; retrying with fresh ports (attempt 4/5).
+    | [AutoByteus Docker] Port bind failed; retrying with fresh ports (attempt 5/5).
+    | error: docker run failed: docker: Error response from daemon: ports are not available: exposing port TCP 100.64.0.1:49188 -> 127.0.0.1:0: listen tcp4 100.64.0.1:49188: bind: can't assign requested address
+PASS  base launcher publishes the address the computer does not have, and fails
+
+== Tailscale on: a node the base launcher made, then the new launcher over it ==
+--- tailscale up: `tailscale ip -4` -> '100.64.0.1' exit 0; `status` first line: ['100.64.0.1  probe  probe  macOS  offline']; ifconfig lines with it: ['inet 100.64.0.1 --> 100.64.0.1 netmask 0xffffffff']
+PASS  the real client and interfaces are in that state
+$ autobyteus-docker (base) new-container --image autobyteus/test --tag v1  -> exit 0, docker run x1
+    published: 127.0.0.1:8001:8000  100.64.0.1:8001:8000   node: autobyteus-server-0
+    | Valid once, until 2026-11-08T10:30:00.000Z. It connects to 100.64.0.1:8001.
+PASS  base, on: both addresses
+$ autobyteus-docker (new) access-code --name autobyteus-server-0  -> exit 0, docker run x0
+    | Valid once, until 2026-11-08T10:30:00.000Z. It connects to 100.64.0.1:8001.
+PASS  new, on: access-code recreates nothing
+PASS  new, on: the code carries the Tailscale address (computer_has_address is true on utun)
+$ autobyteus-docker (new) upgrade --all  -> exit 0, docker run x0
+PASS  new, on: upgrade recreates nothing
+$ autobyteus-docker (new) workspace apply --name autobyteus-server-0  -> exit 0, docker run x0
+PASS  new, on: workspace recreates nothing
+
+== the new launcher, off -> on, and a node made while on ==
+--- tailscale down: `tailscale ip -4` -> '100.64.0.1' exit 0; `status` first line: ['Tailscale is stopped.']; ifconfig lines with it: []
+PASS  the real client and interfaces are in that state
+$ autobyteus-docker (new) access-code --name autobyteus-server-0  -> exit 0, docker run x1
+    published: 127.0.0.1:8001:8000   node: autobyteus-server-0
+    | Valid once, until 2026-11-08T10:30:00.000Z. It connects to 127.0.0.1:8001.
+    | Only AutoByteus on this computer can use it: the node is published on this computer only. For another computer, run Tailscale here, or create the node with --allow-local-network.
+PASS  off: access-code recreates the node on this computer only, same port, one run
+PASS  off: the same named volumes
+PASS  off: the code connects to 127.0.0.1 and says so
+--- tailscale up: `tailscale ip -4` -> '100.64.0.1' exit 0; `status` first line: ['100.64.0.1  probe  probe  macOS  offline']; ifconfig lines with it: ['inet 100.64.0.1 --> 100.64.0.1 netmask 0xffffffff']
+PASS  the real client and interfaces are in that state
+$ autobyteus-docker (new) upgrade --all  -> exit 0, docker run x1
+    published: 127.0.0.1:8001:8000  100.64.0.1:8001:8000   node: autobyteus-server-0
+PASS  on again: upgrade --all publishes both addresses, same port
+$ autobyteus-docker (new) new-container --image autobyteus/test --tag v1  -> exit 0, docker run x1
+    published: 127.0.0.1:8002:8000  100.64.0.1:8002:8000   node: autobyteus-server-1
+    | Valid once, until 2026-11-08T10:30:00.000Z. It connects to 100.64.0.1:8002.
+PASS  on: a new node is published on both addresses
+
+RESULT all checks passed
+-> exit 0

@@ -24,7 +24,7 @@ export const parseComputerDesktopStreamQuery = (requestUrl: string): DesktopStre
 
 /**
  * `/ws/computer-desktop?computerId=<id>&mode=view|control[&access_token=]`: one viewer of a computer's screen
- * (data-contract §2.1, DS-005). The owner only: the route is not a phone WebSocket route.
+ * (data-contract §2.1, DS-005). The owner only: the route is not on the phone list.
  * Order: the node access gate (before this runs) → validate the query → the computer's screen while it is ready →
  * admit the stream into the node's shared viewer registry (one count with the node desktop) → start it. Control-mode
  * input the filter forwards is use of the computer (`noteControlInput`); watching is not.

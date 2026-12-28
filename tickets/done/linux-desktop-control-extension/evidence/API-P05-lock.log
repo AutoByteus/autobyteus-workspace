@@ -1,0 +1,71 @@
+case: API-P05
+command: env -i PATH HOME=<temp> node API-P05-lock-probe.mjs <extensions> <scratch>
+commit: extensions b1a03e4
+environment: headless GNOME 50 in ab60-e2e:run; gnome-shell's own ScreenShield and org.gnome.ScreenSaver service; is_headless() answering false so that gnome-shell ends remote sessions on lock as on a physical desktop; host has 8 CPUs
+what to look for: 'session ended as' is 'session: locked' and record.stopped false on every lock; 'session: stopped' is the failure
+date: 2026-12-24 13:25
+12:25:22 is_headless() now: false
+
+=== A. Super+L, nothing running, unloaded test desktop
+12:25:34 A1: ms until GNOME reports locked / session ended as / card / record.stopped / sessions: 327 / session: locked / allowed / false / 0
+12:25:34 A1: view while locked: {"reason":"locked"}
+12:25:41 A2: ms until GNOME reports locked / session ended as / card / record.stopped / sessions: 316 / session: locked / allowed / false / 0
+12:25:41 A2: view while locked: {"reason":"locked"}
+12:25:48 A3: ms until GNOME reports locked / session ended as / card / record.stopped / sessions: 316 / session: locked / allowed / false / 0
+12:25:48 A3: view while locked: {"reason":"locked"}
+12:25:56 A4: ms until GNOME reports locked / session ended as / card / record.stopped / sessions: 318 / session: locked / allowed / false / 0
+12:25:56 A4: view while locked: {"reason":"locked"}
+12:26:03 A5: ms until GNOME reports locked / session ended as / card / record.stopped / sessions: 315 / session: locked / allowed / false / 0
+12:26:03 A5: view while locked: {"reason":"locked"}
+12:26:10 A6: ms until GNOME reports locked / session ended as / card / record.stopped / sessions: 315 / session: locked / allowed / false / 0
+12:26:10 A6: view while locked: {"reason":"locked"}
+12:26:13 SUMMARY A: sessions ended as: {"locked":6}
+
+=== B. Super+L while a drag is running
+12:26:18 B1: ms until GNOME reports locked / session ended as / card / record.stopped / sessions: 319 / session: locked / allowed / false / 0
+12:26:18 B1: the action that was running answered: {"outcome":"refused","reason":"locked","message":"The screen is locked. Ask the user to unlock it, then try again."}
+12:26:18 B1: view while locked: {"reason":"locked"}
+12:26:25 B2: ms until GNOME reports locked / session ended as / card / record.stopped / sessions: 318 / session: locked / allowed / false / 0
+12:26:25 B2: the action that was running answered: {"outcome":"refused","reason":"locked","message":"The screen is locked. Ask the user to unlock it, then try again."}
+12:26:25 B2: view while locked: {"reason":"locked"}
+12:26:28 SUMMARY B: sessions ended as: {"locked":2}
+
+=== C. the lock after idleness (no animation)
+12:26:32 C1: ms until GNOME reports locked / session ended as / card / record.stopped / sessions: 14 / session: locked / allowed / false / 0
+12:26:33 C1: view while locked: {"reason":"locked"}
+12:26:40 C2: ms until GNOME reports locked / session ended as / card / record.stopped / sessions: 15 / session: locked / allowed / false / 0
+12:26:40 C2: view while locked: {"reason":"locked"}
+12:26:47 C3: ms until GNOME reports locked / session ended as / card / record.stopped / sessions: 17 / session: locked / allowed / false / 0
+12:26:47 C3: view while locked: {"reason":"locked"}
+12:26:50 SUMMARY C: sessions ended as: {"locked":3}
+
+=== D. Super+L with the test desktop limited to 2 CPU (a busy or slow computer)
+12:26:54 D2-1: ms until GNOME reports locked / session ended as / card / record.stopped / sessions: 315 / session: locked / allowed / false / 0
+12:26:54 D2-1: view while locked: {"reason":"locked"}
+12:27:01 D2-2: ms until GNOME reports locked / session ended as / card / record.stopped / sessions: 316 / session: locked / allowed / false / 0
+12:27:01 D2-2: view while locked: {"reason":"locked"}
+12:27:08 D2-3: ms until GNOME reports locked / session ended as / card / record.stopped / sessions: 316 / session: locked / allowed / false / 0
+12:27:09 D2-3: view while locked: {"reason":"locked"}
+12:27:16 D2-4: ms until GNOME reports locked / session ended as / card / record.stopped / sessions: 317 / session: locked / allowed / false / 0
+12:27:16 D2-4: view while locked: {"reason":"locked"}
+12:27:23 D2-5: ms until GNOME reports locked / session ended as / card / record.stopped / sessions: 316 / session: locked / allowed / false / 0
+12:27:23 D2-5: view while locked: {"reason":"locked"}
+12:27:30 D2-6: ms until GNOME reports locked / session ended as / card / record.stopped / sessions: 316 / session: locked / allowed / false / 0
+12:27:30 D2-6: view while locked: {"reason":"locked"}
+12:27:33 SUMMARY D 2 CPU: sessions ended as: {"locked":6}
+
+=== D. Super+L with the test desktop limited to 1 CPU (a busy or slow computer)
+12:27:37 D1-1: ms until GNOME reports locked / session ended as / card / record.stopped / sessions: 318 / session: locked / allowed / false / 0
+12:27:37 D1-1: view while locked: {"reason":"locked"}
+12:27:45 D1-2: ms until GNOME reports locked / session ended as / card / record.stopped / sessions: 323 / session: locked / allowed / false / 0
+12:27:45 D1-2: view while locked: {"reason":"locked"}
+12:27:52 D1-3: ms until GNOME reports locked / session ended as / card / record.stopped / sessions: 317 / session: locked / allowed / false / 0
+12:27:52 D1-3: view while locked: {"reason":"locked"}
+12:27:59 D1-4: ms until GNOME reports locked / session ended as / card / record.stopped / sessions: 315 / session: locked / allowed / false / 0
+12:27:59 D1-4: view while locked: {"reason":"locked"}
+12:28:06 D1-5: ms until GNOME reports locked / session ended as / card / record.stopped / sessions: 318 / session: locked / allowed / false / 0
+12:28:07 D1-5: view while locked: {"reason":"locked"}
+12:28:14 D1-6: ms until GNOME reports locked / session ended as / card / record.stopped / sessions: 317 / session: locked / allowed / false / 0
+12:28:14 D1-6: view while locked: {"reason":"locked"}
+12:28:16 SUMMARY D 1 CPU: sessions ended as: {"locked":6}
+exit=0

@@ -16,8 +16,7 @@ import type { PeerNode } from "../domain/peer-node.js";
 import { REMOTE_REFUSAL } from "../domain/remote-refusals.js";
 import type { DeliverRemoteMessageRequest, DeliverRunMessageRequest } from "../domain/remote-requests.js";
 import type { ReceivedFiles } from "./received-files.js";
-import { REFERENCE_FILE_REFUSAL_TEXT } from "../../agent-collaboration/execution/remote/remote-refusal-codes.js";
-import type { TransferredFile } from "../../agent-collaboration/execution/remote/transferred-files.js";
+import type { SentFile } from "../../agent-collaboration/execution/remote/transferred-files.js";
 import type { ClosedDelegations } from "./closed-delegations.js";
 
 /** A collaboration root that admits messages from its linked runs on peer nodes (all three root kinds). */
@@ -80,14 +79,16 @@ export class RemoteMessageReceiver implements RemoteMessageHandler {
      * closed-delegation record goes (this covers an "open" notice still in flight).
      */
     private readonly closedDelegations: Pick<ClosedDelegations, "openedBy">,
-    /** autobyteus-587: every file a message or work packet names is complete here before any root sees it. */
-    private readonly receivedFiles: Pick<ReceivedFiles, "verify">,
+    /**
+     * autobyteus-587: every file a message or work packet names is here before any root sees it, and the roots get them as
+     * this node has them (autobyteus-834: a file in a shared folder at its path there).
+     */
+    private readonly receivedFiles: Pick<ReceivedFiles, "accept">,
   ) {}
 
-  /** A file the request names is not complete in this node's received files (RF-5): nothing is delivered. */
-  private async missingFile(files: readonly TransferredFile[]): Promise<PeerHandlerRefusal | null> {
-    const verified = await this.receivedFiles.verify(files);
-    return verified.ok ? null : refusal(REMOTE_REFUSAL.REFERENCE_FILE_CHECK_FAILED, REFERENCE_FILE_REFUSAL_TEXT.notReceived(verified.name));
+  /** A file the request names is not here (RF-5), or may not be named by this sender: nothing is delivered. */
+  private filesOf(files: readonly SentFile[], from: PeerNode) {
+    return this.receivedFiles.accept(files, from);
   }
 
   /**
@@ -104,8 +105,8 @@ export class RemoteMessageReceiver implements RemoteMessageHandler {
       const coordinator = this.running.teamCoordinatorOf(target);
       return coordinator ? refusal("TARGET_IS_TEAM_RUN", targetIsTeamRunText(target, coordinator)) : refusal(REMOTE_REFUSAL.TARGET_NOT_RUNNING, remoteTargetNotRunning(target).message);
     }
-    const missing = await this.missingFile(request.files);
-    if (missing) return missing;
+    const files = await this.filesOf(request.files, from);
+    if (!files.accepted) return files;
     return answerOf(await root.acceptPeerRunMessage({
       fromNodeId: from.nodeId,
       fromNodeName: from.name,
@@ -114,7 +115,7 @@ export class RemoteMessageReceiver implements RemoteMessageHandler {
         messageId: request.messageId, senderAgentRunId: request.sender.agentRunId, receiverAgentRunId: target,
         content: request.content, messageType: request.messageType, referenceFiles: [], createdAt: request.createdAt,
       },
-      files: request.files,
+      files: files.files,
     }));
   }
 
@@ -125,15 +126,15 @@ export class RemoteMessageReceiver implements RemoteMessageHandler {
     const stored = await this.resolve(() => this.roots.storedLinkCheck(request.targetRoot, query));
     if (stored === "not_linked") return notLinked();
     if (stored !== "proceed") return notFound();
-    // autobyteus-587 (RF-5): every file it names arrived complete, before any root sees it.
-    const missing = await this.missingFile(request.files);
-    if (missing) return missing;
+    // autobyteus-587 (RF-5): every file it names is here, before any root sees it.
+    const files = await this.filesOf(request.files, from);
+    if (!files.accepted) return files;
     if (request.kind === "work_packet") {
       const root = await this.resolve(() => this.delegationRoot(request.targetRoot));
       if (!root) return notFound();
       const accepted = await root.acceptRemoteWorkPacket({
         fromNodeId: from.nodeId, fromNodeName: from.name, senderAgentRunId: request.sender.agentRunId,
-        targetAgentRunId: request.target.agentRunId, description: request.content, files: request.files,
+        targetAgentRunId: request.target.agentRunId, description: request.content, files: files.files,
       });
       // The packet is the run's first message: its description (not the task notification built here) is the title.
       // Not awaited on the answer path; a failure is logged, as on the window's path.
@@ -160,7 +161,7 @@ export class RemoteMessageReceiver implements RemoteMessageHandler {
         referenceFiles: [],
         createdAt: request.createdAt,
       },
-      files: request.files,
+      files: files.files,
     });
     if (accepted.accepted) await this.reopened(request.targetRoot, from);
     return answerOf(accepted);

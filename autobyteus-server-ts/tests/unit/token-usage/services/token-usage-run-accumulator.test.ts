@@ -2,11 +2,10 @@ import { buildClaudeTokenUsageEvent } from "../../../../src/agent-execution/back
 import { PrismaClient } from "@prisma/client";
 import { describe, expect, it, vi } from "vitest";
 import { createTokenUsageUpdatedPayload } from "../../../../src/agent-execution/domain/agent-run-token-usage.js";
-import type { TokenUsageRunRecord } from "../../../../src/token-usage/domain/token-usage-run-record.js";
 import { emptyTrustedDimensions, type ResolvedTokenPricingPolicy } from "../../../../src/token-usage/pricing/token-pricing-policy.js";
 import { TokenCostCalculator } from "../../../../src/token-usage/pricing/token-cost-calculator.js";
 import { foldTokenUsageObservation } from "../../../../src/token-usage/projections/token-usage-run-fold.js";
-import { TokenUsageSafeIntegerExceededError } from "../../../../src/token-usage/projections/token-usage-run-aggregate.js";
+import { TokenUsageSafeIntegerExceededError } from "../../../../src/token-usage/projections/usage-figures.js";
 import { SqlTokenUsageRunRepository } from "../../../../src/token-usage/repositories/sql/token-usage-run-repository.js";
 import { TokenUsageRunAccumulator } from "../../../../src/token-usage/services/token-usage-run-accumulator.js";
 
@@ -104,6 +103,9 @@ const localPayload = createTokenUsageUpdatedPayload({
   },
 });
 
+const stored = async (repository: SqlTokenUsageRunRepository, runId: string) =>
+  (await repository.listByRunIds([runId]))[0] ?? { record: null, rows: [] };
+
 describe("TokenUsageRunAccumulator", () => {
   it("persists selected SDK checkpoints and resolves configured Anthropic price, not SDK money or Haiku", async () => {
     const raw = "claude-opus-5-5[1m]";
@@ -143,23 +145,23 @@ describe("TokenUsageRunAccumulator", () => {
       expect(second.standard_input_tokens).toBe(5);
       expect(second.estimated_api_total_cost).toBeCloseTo(5 * 10 / 1e6, 9);
       expect(second.run_summary_after_event?.standard_input_tokens).toBe(15);
-      expect(second.run_summary_after_event?.latest_selected_raw_model_id).toBe(raw);
-      expect(second.run_summary_after_event?.estimated_api_total_cost).toBeCloseTo(15 * 10 / 1e6, 9);
-      const persisted = await repository.getByRunId("sdk-selected-sql");
+      expect(second.run_summary_after_event?.runtime_models).toHaveLength(1);
+      expect(second.run_summary_after_event?.runtime_models[0]!.estimated_api_total_cost).toBeCloseTo(15 * 10 / 1e6, 9);
+      const persisted = (await stored(repository, "sdk-selected-sql")).record;
       expect(persisted?.claudeSdkUsageStateJson).toContain("claude-haiku");
       // Turn-end results reconcile totals but are not model calls (D-3, D-4).
-      expect(persisted?.usageReportCount).toBe(0n);
+      expect(second.run_summary_after_event?.model_call_count).toBe(0);
       expect(persisted?.revision).toBe(2n);
       expect(second.run_summary_after_event?.revision).toBe(2);
       expect(await accumulator.recordObservation(usage("two", 15, "resume"))).toMatchObject({
         meter_delta_total_tokens: 0 });
-      expect((await repository.getByRunId("sdk-selected-sql"))?.revision).toBe(2n);
+      expect((await stored(repository, "sdk-selected-sql")).record?.revision).toBe(2n);
       await prisma.tokenUsageRunRecord.update({ where: { runId: "sdk-selected-sql" },
         data: { claudeSdkUsageStateJson: null } });
-      expect((await repository.getByRunId("sdk-selected-sql"))?.claudeSdkUsageStateJson).toBeNull();
+      expect((await stored(repository, "sdk-selected-sql")).record?.claudeSdkUsageStateJson).toBeNull();
       const legacyResume = await new TokenUsageRunAccumulator(repository, calculator as never)
         .recordObservation(usage("three", 20, "resume"));
-      expect(legacyResume.accounting_total_tokens).toBeNull();
+      expect(legacyResume.accounting_input_tokens).toBeNull();
       expect(legacyResume.estimated_api_total_cost).toBeNull();
       expect(legacyResume.quality_flags).toContain("claude_sdk_prior_policy_history_unattributed");
       expect(legacyResume.run_summary_after_event?.standard_input_tokens).toBe(15);
@@ -179,42 +181,11 @@ describe("TokenUsageRunAccumulator", () => {
     try {
       const accumulator = new TokenUsageRunAccumulator(repository, calculator as never);
       const result = await accumulator.recordObservation(localPayload);
-      const persisted = await repository.getByRunId(localPayload.run_id);
-
-      expect(persisted?.usageReportCount).toBe(1n);
-      expect(persisted?.cacheState).toBe("unsupported_or_local");
+      expect((await stored(repository, localPayload.run_id)).rows).toMatchObject([{ modelCallCount: 1n, cacheState: "unsupported_or_local" }]);
       expect(result.cache_state).toBe("unsupported_or_local");
       expect(result.run_summary_after_event?.cache_state).toBe("unsupported_or_local");
     } finally {
       await prisma.tokenUsageRunRecord.deleteMany({ where: { runId: localPayload.run_id } });
-      await prisma.$disconnect();
-    }
-  });
-
-  it("claims the observation's current root, not the stored record's, when the record has seen more than one root", async () => {
-    const realCalculator = new TokenCostCalculator();
-    const calculator = { resolvePolicy: vi.fn().mockResolvedValue(policy),
-      applyPolicy: vi.fn((payload, resolvedPolicy) => realCalculator.applyPolicy(payload, resolvedPolicy)) };
-    const runId = "run-mixed-root-member";
-    const observation = (eventId: string, rootTeamRunId: string | null) => {
-      const base = directPayload(eventId);
-      return createTokenUsageUpdatedPayload({ runId,
-        payload: { ...base, run_id: runId, root_team_run_id: rootTeamRunId } });
-    };
-    const prisma = new PrismaClient({ datasourceUrl: process.env.DATABASE_URL });
-    const repository = new SqlTokenUsageRunRepository(prisma);
-    try {
-      const accumulator = new TokenUsageRunAccumulator(repository, calculator as never);
-      const first = await accumulator.recordObservation(observation("1", "team-a"));
-      expect(first.run_summary_after_event?.root_team_run_id).toBe("team-a");
-      // Legacy or migrated usage of the same run under another team: the record no longer stores a single root.
-      const current = await accumulator.recordObservation(observation("2", "team-b"));
-      expect((await repository.getByRunId(runId))?.rootTeamRunId).toBeNull();
-      // The live summary still claims the root the run reports now, so its Team root accepts it.
-      expect(current.run_summary_after_event?.root_team_run_id).toBe("team-b");
-      expect(current.run_summary_after_event?.total_tokens).toBe(2);
-    } finally {
-      await prisma.tokenUsageRunRecord.deleteMany({ where: { runId } });
       await prisma.$disconnect();
     }
   });
@@ -224,23 +195,21 @@ describe("TokenUsageRunAccumulator", () => {
       resolvePolicy: vi.fn().mockResolvedValue(policy),
       applyPolicy: vi.fn((payload) => payload),
     };
-    const initial = foldTokenUsageObservation({
-      current: null,
+    const { record, changedRow } = foldTokenUsageObservation({
+      current: null, rows: [],
       payload: directPayload("1"),
       pricingPolicy: policy,
       costCalculator: calculator as never,
-    }).record!;
-    const nearBoundary: TokenUsageRunRecord = {
-      ...initial,
-      tokenTotals: {
-        ...initial.tokenTotals,
-        accounting_input_tokens: BigInt(Number.MAX_SAFE_INTEGER),
-      },
-    };
+    });
+    const runId = record!.runId;
+    const nearBoundary = { ...changedRow!, tokenTotals: { ...changedRow!.tokenTotals, accounting_input_tokens: BigInt(Number.MAX_SAFE_INTEGER) } };
     const prisma = new PrismaClient({ datasourceUrl: process.env.DATABASE_URL });
     const repository = new SqlTokenUsageRunRepository(prisma);
     try {
-      await prisma.$transaction((transaction) => repository.save(transaction, nearBoundary));
+      await prisma.$transaction(async (transaction) => {
+        await repository.save(transaction, record!);
+        await repository.saveUsage(transaction, nearBoundary, nearBoundary.firstObservedAt);
+      });
       const accumulator = new TokenUsageRunAccumulator(repository, calculator as never);
 
       await expect(accumulator.recordObservation(directPayload("2"))).rejects.toEqual(
@@ -251,16 +220,14 @@ describe("TokenUsageRunAccumulator", () => {
         }),
       );
 
-      const committed = await repository.getByRunId(nearBoundary.runId);
-      expect(committed).not.toBeNull();
-      expect(committed!.tokenTotals.accounting_input_tokens).toBe(9_007_199_254_740_992n);
-      expect(committed!.revision).toBe(nearBoundary.revision + 1n);
-      expect(committed!.usageReportCount).toBe(nearBoundary.usageReportCount + 1n);
+      const committed = await stored(repository, runId);
+      expect(committed.rows).toMatchObject([{ modelCallCount: 2n, tokenTotals: { accounting_input_tokens: 9_007_199_254_740_992n } }]);
+      expect(committed.record!.revision).toBe(record!.revision + 1n);
       expect(new TokenUsageSafeIntegerExceededError("accounting_input_tokens").message).toBe(
         "TOKEN_USAGE_SAFE_INTEGER_EXCEEDED:accounting_input_tokens",
       );
     } finally {
-      await prisma.tokenUsageRunRecord.deleteMany({ where: { runId: nearBoundary.runId } });
+      await prisma.tokenUsageRunRecord.deleteMany({ where: { runId } });
       await prisma.$disconnect();
     }
   });

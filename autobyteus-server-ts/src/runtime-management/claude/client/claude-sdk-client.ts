@@ -4,6 +4,7 @@ import path from "node:path";
 import os from "node:os";
 import { randomUUID } from "node:crypto";
 import { beginClaudeSdkSessionOpening, type ClaudeSdkSessionOpening } from "./claude-sdk-session-opening.js";
+import type { HookCallbackMatcher, HookEvent } from "@anthropic-ai/claude-agent-sdk";
 import type { ModelInfoWithSelectionPresentation } from "../../../llm-management/domain/model-selection-presentation.js";
 import {
   asString,
@@ -64,14 +65,18 @@ export type ClaudeSdkStreamingSessionOptions = {
   account: RuntimeAccountEnvironment | null;
   /** The run's relay access (its pass and kind) when Claude calls through the relay; without it, its own sign-in. */
   providerRelay?: ProviderRelayAccessGrant;
+  /** The session's own tool hooks. A hook callback must never throw. */
+  hooks?: ClaudeSdkHooks;
 };
+
+export type ClaudeSdkHooks = Readonly<Partial<Record<HookEvent, HookCallbackMatcher[]>>>;
 
 export type ClaudeSdkQueryLike = AsyncIterable<unknown> & {
   interrupt: () => Promise<unknown>;
   close: () => void;
   initializationResult: () => Promise<unknown>;
   supportedModels?: () => Promise<unknown>;
-  setMcpServers?: (servers: Record<string, unknown>) => Promise<unknown>;
+  backgroundTasks?: (toolUseId: string) => Promise<boolean>;
   getContextUsage?: (options: { detail: "summary" | "full" }) => Promise<unknown>;
 };
 
@@ -316,6 +321,7 @@ export class ClaudeSdkClient {
       includePartialMessages: true,
       ...(options.effort ? { effort: options.effort } : {}),
       ...(options.canUseTool ? { canUseTool: options.canUseTool } : {}),
+      ...(options.hooks ? { hooks: options.hooks } : {}),
     };
   }
 

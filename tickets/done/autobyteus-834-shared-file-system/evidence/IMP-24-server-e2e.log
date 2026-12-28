@@ -1,0 +1,25 @@
+# IMP-24: affected integration and end-to-end suites after the review fixes
+Command: pnpm -C autobyteus-server-ts test:integration:prepare, then vitest run --maxWorkers=1 on: codex-thread-bootstrapper.integration, agent-package-private-skills.e2e, node-access-model.e2e, tests/e2e/workspaces, stopped-org-workspace-graphql.e2e, tests/e2e/remote-collaboration
+Commit: 6f62379da8
+Environment: macOS 26.5.2 arm64, node v22.23.1, env -i with a temporary HOME, RUN_AGY_FAILURE_E2E=1 with the fake CLI, built server, loopback only
+Date: 2026-12-23
+
+ ✓ tests/e2e/remote-collaboration/remote-delegation-two-server.e2e.test.ts (70 tests | 2 skipped) 881630ms
+ ✓ tests/e2e/agent-definitions/agent-packages/agent-package-private-skills.e2e.test.ts (6 tests) 324ms
+ ✓ tests/e2e/workspaces/run-history/archive-run-history-graphql.e2e.test.ts (6 tests) 2457ms
+ ✓ tests/e2e/workspaces/workspaces/workspaces-graphql.e2e.test.ts (13 tests) 122ms
+ ↓ tests/integration/agent-execution/codex-runtime/codex-thread-bootstrapper.integration.test.ts (4 tests | 4 skipped)
+ ✓ tests/e2e/remote-collaboration/pairing-requests-real-servers.e2e.test.ts (5 tests) 37930ms
+ ✓ tests/e2e/remote-collaboration/extension-channel-two-server.e2e.test.ts (9 tests) 32754ms
+ ✓ tests/e2e/node-access/node-access-model.e2e.test.ts (28 tests) 2405ms
+ ✓ tests/e2e/remote-collaboration/peer-host-refused.e2e.test.ts (1 test) 277ms
+ ✓ tests/e2e/remote-collaboration/list-running-agents-native-and-mcp.e2e.test.ts (2 tests) 23269ms
+ ✓ tests/e2e/workspaces/run-history/workspace-run-history-graphql.e2e.test.ts (6 tests) 70ms
+ ↓ tests/e2e/remote-collaboration/peer-background-task-status.e2e.test.ts (1 test | 1 skipped)
+ ✓ tests/e2e/remote-collaboration/peer-runtime-switch-two-server.e2e.test.ts (2 tests) 18990ms
+ ✓ tests/e2e/agent-org-runs/stopped-org-workspace-graphql.e2e.test.ts (1 test) 4103ms
+ ✓ tests/e2e/workspaces/workspaces/search-files-through-gate.e2e.test.ts (1 test) 267ms
+ ✓ tests/e2e/workspaces/workspaces/workspace-path-refusal-run-launch.e2e.test.ts (1 test) 260ms
+ Test Files  14 passed | 2 skipped (16)
+      Tests  149 passed | 7 skipped (156)
+   Duration  1029.24s (transform 8.09s, setup 760ms, import 21.88s, tests 1004.86s, environment 1ms)

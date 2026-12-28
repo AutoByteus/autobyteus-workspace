@@ -1,0 +1,59 @@
+// DESK-01, round 2: the desktop journey in the released app. APP=fixed|before
+import fs from 'node:fs';
+import { openChat, measure, brief } from './lib.mjs';
+const APPS = { fixed: 'Box fixed', sr001: 'Box SR-001', before: 'Box before' };
+export default async ({ page, shot, S }) => {
+  const tag = process.env.APP || 'fixed';
+  await page.getByText('Applications', { exact: true }).first().click();
+  await page.waitForTimeout(2000);
+  await page.getByRole('button', { name: `Open ${APPS[tag]}` }).click();
+  await page.waitForTimeout(2500);
+  const enter = page.getByTestId('application-page-enter');
+  if (await enter.isVisible()) { await enter.click(); await page.waitForTimeout(5000); }
+  const frame = await openChat(page);
+  const input = frame.locator('[data-testid="agent-chat-input"]');
+  const close = () => frame.locator('[data-testid="agent-chat-panel"] button[aria-label*="lose"]').first().click();
+  const out = [];
+  const typeLines = async (n) => { for (let i = 1; i <= n; i += 1) { if (i > 1) await page.keyboard.press('Shift+Enter'); await page.keyboard.type(`line ${i} of an invented note`); } };
+  const clear = async () => { await input.click(); await page.keyboard.press('Control+a'); await page.keyboard.press('Backspace'); };
+  const scroll = () => input.evaluate((b) => ({ top: b.scrollTop, max: b.scrollHeight - b.clientHeight, caret: b.selectionStart, length: b.value.length }));
+  const note = async (kind, step) => { await page.waitForTimeout(250); const m = await measure(frame); out.push({ kind, step, ...m }); console.log(`${kind.padEnd(11)} ${step.padEnd(30)} ${brief(m)}`); return m; };
+  console.log(APPS[tag], (await measure(frame)).view);
+  for (const kind of ['border-box', 'content-box']) {
+    if ((await frame.locator('#bb').innerText()).endsWith('on') !== (kind === 'border-box')) { await close(); await frame.locator('#bb').click(); await openChat(page); }
+    await clear(); await note(kind, 'empty'); await shot(`r2d-${tag}-${kind}-empty`);
+    for (const n of [1, 2, 3, 5]) { await clear(); await typeLines(n); await note(kind, `${n} typed lines`); }
+    // A sentence typed word by word: every height on the way, and any scrollbar while it still fits.
+    await clear();
+    const sentence = 'please look at the invented order and tell me what is missing before the end of the week so that we can send it to the supplier on time';
+    const heights = []; let bars = 0;
+    for (const word of sentence.split(' ')) { await page.keyboard.type(`${word} `); const m = await measure(frame); if (heights.at(-1) !== m.h) heights.push(m.h); if (m.h < 167 && m.bar >= 2) bars += 1; }
+    await note(kind, 'sentence typed word by word'); console.log(`    heights on the way ${heights.join(' ')}; words with a scrollbar while fitting: ${bars}`);
+    await shot(`r2d-${tag}-${kind}-sentence`);
+    await clear(); await page.keyboard.type('订单 42 好了吗 🎉 👨‍👩‍👧‍👦'); await note(kind, 'Chinese and emoji, 1 line');
+    await page.keyboard.press('Shift+Enter'); await note(kind, 'then Shift+Enter');
+    await page.keyboard.type('请帮我整理一下这份文件的内容，然后发给供应商。'.repeat(2)); await note(kind, 'and a Chinese paragraph'); await shot(`r2d-${tag}-${kind}-cjk`);
+    await clear(); await note(kind, 'after deleting');
+    await typeLines(2); await page.keyboard.press('Control+a'); await page.keyboard.press('Control+c'); await page.keyboard.press('Control+End');
+    for (let i = 0; i < 5; i += 1) { await page.keyboard.press('Shift+Enter'); await page.keyboard.press('Control+v'); }
+    const many = await note(kind, 'pasted to 12 lines'); await shot(`r2d-${tag}-${kind}-12lines`);
+    const reached = await input.evaluate((b) => { b.scrollTop = b.scrollHeight; return b.scrollTop + b.clientHeight >= b.scrollHeight - 1; });
+    console.log(`    12 lines: value lines=${many.lines}, last line reachable=${reached}`);
+    // Inside a long draft: typing at the end keeps the end in view; a click higher up and typing does not move the text.
+    await input.evaluate((b) => { b.setSelectionRange(b.value.length, b.value.length); });
+    await page.keyboard.type(' end'); const atEnd = await scroll();
+    const r = await input.boundingBox(); await input.evaluate((b) => { b.scrollTop = Math.round((b.scrollHeight - b.clientHeight) / 2); });
+    const before = await scroll(); await page.mouse.click(r.x + r.width / 2, r.y + r.height / 2); await page.waitForTimeout(150); const clicked = await scroll();
+    await page.keyboard.type('XY'); const typed = await scroll();
+    console.log(`    end: top ${atEnd.top} of ${atEnd.max}; middle: scrolled ${before.top}, after click ${clicked.top} (caret ${clicked.caret}/${clicked.length}), after typing ${typed.top}`);
+    out.push({ kind, step: 'long draft scrolling', atEnd, before, clicked, typed });
+    await clear(); await typeLines(3); await page.keyboard.press('Enter'); await note(kind, 'after sending 3 lines');
+    console.log('   ', await frame.locator('#sent').innerText());
+    await typeLines(3); await close(); await page.waitForTimeout(500);
+    console.log('    chat closed, box visible:', await input.isVisible());
+    await frame.locator('[data-testid="agent-chat-launcher"]').click();
+    await input.waitFor(); await note(kind, 'reopened with a 3-line draft'); await shot(`r2d-${tag}-${kind}-reopened`);
+    await clear();
+  }
+  fs.writeFileSync(`${S}/logs/r2-desk-${tag}.json`, JSON.stringify(out, null, 1));
+};

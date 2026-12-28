@@ -1,0 +1,20 @@
+# FRESH-02: docker buildx --target server-package from a clean clone of 4027fd4a92
+{
+  "version": "1.5.21-beta.9",
+  "arch": "x64",
+  "nodeModuleVersion": "127",
+  "systemLevel": 4,
+  "dataMigrations": [
+    "app-data/agent-org-flat-team-families-v1",
+    "app-data/agent-org-history-first-message-summary-v1",
+    "app-data/agent-org-units-own-runs-v1",
+    "app-data/append-only-message-logs-v1",
+    "app-data/application-short-folders",
+    "app-data/collaborators-to-delegated-r
+#38 DONE 4.0s
+
+#39 exporting to client directory
+#39 copying files
+#39 copying files 473.07MB 3.7s done
+#39 DONE 4.0s
+files naming view_desktop or the old adapter in dist: 0

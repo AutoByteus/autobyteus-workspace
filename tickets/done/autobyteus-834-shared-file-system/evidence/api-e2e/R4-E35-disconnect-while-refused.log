@@ -1,0 +1,136 @@
+# check: E35
+# command: fresh Don't Allow (tccutil reset, restart, Connect, answer in macOS's window), then Disconnect pressed on the page
+# commit: extensions fc0bbf5, file server 3842a84, released AutoByteus 1.5.21-beta.5 (signed)
+# environment: macOS 26.6.2 VM (protection on), storage computer: Linux arm64 VM
+# date: 2026-12-24 23:22 CET
+
+## state after Don't Allow
+22:22:20.303 Shared from other computers
+projectsNot allowed by macOS
+/Volumes/autobyteus-files/projects
+Agents working in it get errors until you allow it in System Settings → Privacy & Security → Files & Folders → AutoByteus; it goes on by itself.
+Disconnect
+Shared from this computer
+1798150904904 not-mounted no-folder doors=1 2335
+1798150905136 mounted #1 folder doors=1 2335
+1798150914999 dont-allow-click
+## press Disconnect
+22:22:32.502 pressed 1798150941698 answered +10850 ms
+22:22:32.503 ["Shared from other computers","projects","office · 9 GB free","Connect","Shared from this computer","Name","Your other computers see it under /Volumes/autobyteus-files.","Folder"]
+## mount watcher (ms VM clock; mount number, folder, door programs)
+1798150952445 not-mounted folder mode 555 doors=1 2335
+1798150952517 not-mounted folder mode 555 doors=0 
+## extension log since the press
+2026-12-24T22:22:32.501Z The empty folder stays: rmdir EPERM
+## macOS log, lines naming the folder
+## records on this Mac (names only)
+AttributeError: 'list' object has no attribute 'get'
+total 0
+dr-xr-xr-x  4 admin  staff  128 Dec 24 22:21 .
+drwxr-xr-x  4 root   wheel  128 Dec 24 22:16 ..
+drwxr-xr-x  2 admin  staff   64 Dec 24 19:53 .skills
+dr-xr-xr-x  2 admin  staff   64 Dec 24 22:21 projects
+2026-12-24 22:22:21.717 E  kernel[0:3e79] [com.apple.sandbox.reporting:violation] System Policy: umount(3359) deny(1) file-unmount /Volumes/autobyteus-files/projects
+2026-12-24 22:22:21.752 E  kernel[0:3e7c] [com.apple.sandbox.reporting:violation] System Policy: diskutil(3361) deny(1) file-read-data /Volumes/autobyteus-files/projects
+2026-12-24 22:22:21.755 Df diskarbitrationd[118:32cd] [com.apple.DiskArbitration.diskarbitrationd:default]   diskutil [3361]:28735 queued solicitation, id = 0000000000000001:0000000000000001, kind = disk unmount, disk = /Volumes/autobyteus-
+2026-12-24 22:22:21.755 I  diskarbitrationd[118:32cd] [com.apple.DiskArbitration.diskarbitrationd:default]   dispatched callback, id = 0000000000000001:0000000000000001, kind = disk unmount approval, disk = /Volumes/autobyteus-files/project
+2026-12-24 22:22:21.755 I  diskarbitrationd[118:32cd] [com.apple.DiskArbitration.diskarbitrationd:default]   dispatched callback, id = 0000000000000004:0000000000000004, kind = disk unmount approval, disk = /Volumes/autobyteus-files/project
+2026-12-24 22:22:21.755 I  diskarbitrationd[118:32cd] [com.apple.DiskArbitration.diskarbitrationd:default]   dispatched callback, id = 0000000000000003:0000000000000003, kind = disk unmount approval, disk = /Volumes/autobyteus-files/project
+2026-12-24 22:22:21.755 I  diskarbitrationd[118:32cd] [com.apple.DiskArbitration.diskarbitrationd:default]   dispatched callback, id = 0000000000000001:0000000000000001, kind = disk unmount approval, disk = /Volumes/autobyteus-files/project
+2026-12-24 22:22:21.755 I  diskarbitrationd[118:32cd] [com.apple.DiskArbitration.diskarbitrationd:default]   dispatched callback, id = 0000000000000002:0000000000000002, kind = disk unmount approval, disk = /Volumes/autobyteus-files/project
+2026-12-24 22:22:21.755 I  diskarbitrationd[118:32cd] [com.apple.DiskArbitration.diskarbitrationd:default]   dispatched callback, id = 0000000000000003:0000000000000003, kind = disk unmount approval, disk = /Volumes/autobyteus-files/project
+2026-12-24 22:22:21.755 I  diskarbitrationd[118:32cd] [com.apple.DiskArbitration.diskarbitrationd:default]   dispatched callback, id = 0000000000000004:0000000000000004, kind = disk unmount approval, disk = /Volumes/autobyteus-files/project
+2026-12-24 22:22:21.755 I  diskarbitrationd[118:32cd] [com.apple.DiskArbitration.diskarbitrationd:default]   dispatched callback, id = 0000000000000004:0000000000000004, kind = disk unmount approval, disk = /Volumes/autobyteus-files/project
+2026-12-24 22:22:21.755 I  diskarbitrationd[118:32cd] [com.apple.DiskArbitration.diskarbitrationd:default]   dispatched callback, id = 0000000000000004:0000000000000004, kind = disk unmount approval, disk = /Volumes/autobyteus-files/project
+2026-12-24 22:22:21.756 I  diskarbitrationd[118:32cd] [com.apple.DiskArbitration.diskarbitrationd:default]   dispatched callback, id = 0000000000000005:0000000000000005, kind = disk unmount approval, disk = /Volumes/autobyteus-files/project
+2026-12-24 22:22:21.756 I  diskarbitrationd[118:32cd] [com.apple.DiskArbitration.diskarbitrationd:default]   dispatched callback, id = 0000000000000002:0000000000000002, kind = disk unmount approval, disk = /Volumes/autobyteus-files/project
+2026-12-24 22:22:21.756 I  diskarbitrationd[118:32cd] [com.apple.DiskArbitration.diskarbitrationd:default]   dispatched callback, id = 0000000000000004:0000000000000004, kind = disk unmount approval, disk = /Volumes/autobyteus-files/project
+2026-12-24 22:22:21.756 I  diskarbitrationd[118:32cd] [com.apple.DiskArbitration.diskarbitrationd:default]   dispatched callback, id = 0000000000000004:0000000000000004, kind = disk unmount approval, disk = /Volumes/autobyteus-files/project
+2026-12-24 22:22:21.756 I  diskarbitrationd[118:32cd] [com.apple.DiskArbitration.diskarbitrationd:default]   dispatched callback, id = 0000000000000004:0000000000000004, kind = disk unmount approval, disk = /Volumes/autobyteus-files/project
+2026-12-24 22:22:21.756 I  diskarbitrationd[118:32cd] [com.apple.DiskArbitration.diskarbitrationd:default]   dispatched callback, id = 0000000000000004:0000000000000004, kind = disk unmount approval, disk = /Volumes/autobyteus-files/project
+2026-12-24 22:22:21.756 I  diskarbitrationd[118:32cd] [com.apple.DiskArbitration.diskarbitrationd:default]   dispatched callback, id = 0000000000000004:0000000000000004, kind = disk unmount approval, disk = /Volumes/autobyteus-files/project
+2026-12-24 22:22:21.756 I  diskarbitrationd[118:32cd] [com.apple.DiskArbitration.diskarbitrationd:default]   dispatched callback, id = 0000000000000001:0000000000000001, kind = disk unmount approval, disk = /Volumes/autobyteus-files/project
+2026-12-24 22:22:21.756 I  diskarbitrationd[118:32cd] [com.apple.DiskArbitration.diskarbitrationd:default]   dispatched callback, id = 0000000000000001:0000000000000001, kind = disk unmount approval, disk = /Volumes/autobyteus-files/project
+2026-12-24 22:22:21.756 I  diskarbitrationd[118:32cd] [com.apple.DiskArbitration.diskarbitrationd:default]   dispatched callback, id = 0000000000000001:0000000000000001, kind = disk unmount approval, disk = /Volumes/autobyteus-files/project
+2026-12-24 22:22:21.756 I  diskarbitrationd[118:32cd] [com.apple.DiskArbitration.diskarbitrationd:default]   dispatched callback, id = 0000000000000001:0000000000000001, kind = disk unmount approval, disk = /Volumes/autobyteus-files/project
+2026-12-24 22:22:21.756 I  diskarbitrationd[118:32cd] [com.apple.DiskArbitration.diskarbitrationd:default]   dispatched callback, id = 0000000000000001:0000000000000001, kind = disk unmount approval, disk = /Volumes/autobyteus-files/project
+2026-12-24 22:22:21.756 I  diskarbitrationd[118:32cd] [com.apple.DiskArbitration.diskarbitrationd:default]   dispatched callback, id = 0000000000000004:0000000000000004, kind = disk unmount approval, disk = /Volumes/autobyteus-files/project
+2026-12-24 22:22:21.756 I  diskarbitrationd[118:32cd] [com.apple.DiskArbitration.diskarbitrationd:default]   dispatched callback, id = 0000000000000001:0000000000000001, kind = disk unmount approval, disk = /Volumes/autobyteus-files/project
+2026-12-24 22:22:21.756 I  diskarbitrationd[118:32cd] [com.apple.DiskArbitration.diskarbitrationd:default]   dispatched callback, id = 0000000000000004:0000000000000004, kind = disk unmount approval, disk = /Volumes/autobyteus-files/project
+2026-12-24 22:22:21.756 I  diskarbitrationd[118:32cd] [com.apple.DiskArbitration.diskarbitrationd:default]   dispatched callback, id = 0000000000000001:0000000000000001, kind = disk unmount approval, disk = /Volumes/autobyteus-files/project
+2026-12-24 22:22:21.756 I  diskarbitrationd[118:32cd] [com.apple.DiskArbitration.diskarbitrationd:default]   dispatched callback, id = 0000000000000004:0000000000000004, kind = disk unmount approval, disk = /Volumes/autobyteus-files/project
+2026-12-24 22:22:21.756 I  diskarbitrationd[118:32cd] [com.apple.DiskArbitration.diskarbitrationd:default]   dispatched callback, id = 0000000000000004:0000000000000004, kind = disk unmount approval, disk = /Volumes/autobyteus-files/project
+2026-12-24 22:22:21.756 I  diskarbitrationd[118:32cd] [com.apple.DiskArbitration.diskarbitrationd:default]   dispatched callback, id = 0000000000000001:0000000000000001, kind = disk unmount approval, disk = /Volumes/autobyteus-files/project
+2026-12-24 22:22:21.756 I  diskarbitrationd[118:32cd] [com.apple.DiskArbitration.diskarbitrationd:default]   dispatched callback, id = 0000000000000004:0000000000000004, kind = disk unmount approval, disk = /Volumes/autobyteus-files/project
+2026-12-24 22:22:21.756 I  diskarbitrationd[118:32cd] [com.apple.DiskArbitration.diskarbitrationd:default]   dispatched response, id = 0000000000000002:0000000000000002, kind = disk unmount approval, disk = /Volumes/autobyteus-files/project
+2026-12-24 22:22:21.757 I  diskarbitrationd[118:32cd] [com.apple.DiskArbitration.diskarbitrationd:default]   dispatched response, id = 0000000000000004:0000000000000004, kind = disk unmount approval, disk = /Volumes/autobyteus-files/project
+2026-12-24 22:22:21.757 I  diskarbitrationd[118:32cd] [com.apple.DiskArbitration.diskarbitrationd:default]   dispatched response, id = 0000000000000004:0000000000000004, kind = disk unmount approval, disk = /Volumes/autobyteus-files/project
+2026-12-24 22:22:21.757 I  diskarbitrationd[118:32cd] [com.apple.DiskArbitration.diskarbitrationd:default]   dispatched response, id = 0000000000000004:0000000000000004, kind = disk unmount approval, disk = /Volumes/autobyteus-files/project
+2026-12-24 22:22:21.757 I  diskarbitrationd[118:32cd] [com.apple.DiskArbitration.diskarbitrationd:default]   dispatched response, id = 0000000000000004:0000000000000004, kind = disk unmount approval, disk = /Volumes/autobyteus-files/project
+2026-12-24 22:22:21.757 I  diskarbitrationd[118:32cd] [com.apple.DiskArbitration.diskarbitrationd:default]   dispatched response, id = 0000000000000004:0000000000000004, kind = disk unmount approval, disk = /Volumes/autobyteus-files/project
+2026-12-24 22:22:21.757 I  diskarbitrationd[118:32cd] [com.apple.DiskArbitration.diskarbitrationd:default]   dispatched response, id = 0000000000000004:0000000000000004, kind = disk unmount approval, disk = /Volumes/autobyteus-files/project
+2026-12-24 22:22:21.757 I  diskarbitrationd[118:32cd] [com.apple.DiskArbitration.diskarbitrationd:default]   dispatched response, id = 0000000000000004:0000000000000004, kind = disk unmount approval, disk = /Volumes/autobyteus-files/project
+2026-12-24 22:22:21.757 I  diskarbitrationd[118:32cd] [com.apple.DiskArbitration.diskarbitrationd:default]   dispatched response, id = 0000000000000004:0000000000000004, kind = disk unmount approval, disk = /Volumes/autobyteus-files/project
+2026-12-24 22:22:21.757 I  diskarbitrationd[118:32cd] [com.apple.DiskArbitration.diskarbitrationd:default]   dispatched response, id = 0000000000000004:0000000000000004, kind = disk unmount approval, disk = /Volumes/autobyteus-files/project
+2026-12-24 22:22:21.757 I  diskarbitrationd[118:32cd] [com.apple.DiskArbitration.diskarbitrationd:default]   dispatched response, id = 0000000000000004:0000000000000004, kind = disk unmount approval, disk = /Volumes/autobyteus-files/project
+2026-12-24 22:22:21.757 I  diskarbitrationd[118:32cd] [com.apple.DiskArbitration.diskarbitrationd:default]   dispatched response, id = 0000000000000004:0000000000000004, kind = disk unmount approval, disk = /Volumes/autobyteus-files/project
+2026-12-24 22:22:21.757 I  diskarbitrationd[118:32cd] [com.apple.DiskArbitration.diskarbitrationd:default]   dispatched response, id = 0000000000000004:0000000000000004, kind = disk unmount approval, disk = /Volumes/autobyteus-files/project
+2026-12-24 22:22:21.757 I  diskarbitrationd[118:32cd] [com.apple.DiskArbitration.diskarbitrationd:default]   dispatched response, id = 0000000000000004:0000000000000004, kind = disk unmount approval, disk = /Volumes/autobyteus-files/project
+2026-12-24 22:22:21.757 I  diskarbitrationd[118:32cd] [com.apple.DiskArbitration.diskarbitrationd:default]   dispatched response, id = 0000000000000005:0000000000000005, kind = disk unmount approval, disk = /Volumes/autobyteus-files/project
+2026-12-24 22:22:21.757 I  diskarbitrationd[118:32cd] [com.apple.DiskArbitration.diskarbitrationd:default]   dispatched response, id = 0000000000000001:0000000000000001, kind = disk unmount approval, disk = /Volumes/autobyteus-files/project
+2026-12-24 22:22:21.757 I  diskarbitrationd[118:32cd] [com.apple.DiskArbitration.diskarbitrationd:default]   dispatched response, id = 0000000000000001:0000000000000001, kind = disk unmount approval, disk = /Volumes/autobyteus-files/project
+2026-12-24 22:22:21.757 I  diskarbitrationd[118:32cd] [com.apple.DiskArbitration.diskarbitrationd:default]   dispatched response, id = 0000000000000001:0000000000000001, kind = disk unmount approval, disk = /Volumes/autobyteus-files/project
+2026-12-24 22:22:21.758 I  diskarbitrationd[118:32cd] [com.apple.DiskArbitration.diskarbitrationd:default]   dispatched response, id = 0000000000000001:0000000000000001, kind = disk unmount approval, disk = /Volumes/autobyteus-files/project
+2026-12-24 22:22:21.758 I  diskarbitrationd[118:32cd] [com.apple.DiskArbitration.diskarbitrationd:default]   dispatched response, id = 0000000000000003:0000000000000003, kind = disk unmount approval, disk = /Volumes/autobyteus-files/project
+2026-12-24 22:22:21.758 I  diskarbitrationd[118:32cd] [com.apple.DiskArbitration.diskarbitrationd:default]   dispatched response, id = 0000000000000002:0000000000000002, kind = disk unmount approval, disk = /Volumes/autobyteus-files/project
+2026-12-24 22:22:21.758 I  diskarbitrationd[118:32cd] [com.apple.DiskArbitration.diskarbitrationd:default]   dispatched response, id = 0000000000000001:0000000000000001, kind = disk unmount approval, disk = /Volumes/autobyteus-files/project
+2026-12-24 22:22:21.758 I  diskarbitrationd[118:32cd] [com.apple.DiskArbitration.diskarbitrationd:default]   dispatched response, id = 0000000000000001:0000000000000001, kind = disk unmount approval, disk = /Volumes/autobyteus-files/project
+2026-12-24 22:22:21.758 I  diskarbitrationd[118:32cd] [com.apple.DiskArbitration.diskarbitrationd:default]   dispatched response, id = 0000000000000003:0000000000000003, kind = disk unmount approval, disk = /Volumes/autobyteus-files/project
+2026-12-24 22:22:21.758 I  diskarbitrationd[118:32cd] [com.apple.DiskArbitration.diskarbitrationd:default]   dispatched response, id = 0000000000000001:0000000000000001, kind = disk unmount approval, disk = /Volumes/autobyteus-files/project
+2026-12-24 22:22:21.758 I  diskarbitrationd[118:32cd] [com.apple.DiskArbitration.diskarbitrationd:default]   dispatched response, id = 0000000000000001:0000000000000001, kind = disk unmount approval, disk = /Volumes/autobyteus-files/project
+2026-12-24 22:22:21.760 I  diskarbitrationd[118:32cd] [com.apple.DiskArbitration.diskarbitrationd:default]   dispatched response, id = 0000000000000001:0000000000000001, kind = disk unmount approval, disk = /Volumes/autobyteus-files/project
+2026-12-24 22:22:21.765 I  diskarbitrationd[118:32cd] [com.apple.DiskArbitration.diskarbitrationd:default]   dispatched response, id = 0000000000000004:0000000000000004, kind = disk unmount approval, disk = /Volumes/autobyteus-files/project
+2026-12-24 22:22:25.376 E  kernel[0:3fa9] [com.apple.sandbox.reporting:violation] 1 duplicate report for System Policy: diskutil(3361) deny(1) file-read-data /Volumes/autobyteus-files/projects
+2026-12-24 22:22:32.418 I  diskarbitrationd[118:32cd] [com.apple.DiskArbitration.diskarbitrationd:default]   timed out session, id = PhotosReliveWidget [507]:57627.
+2026-12-24 22:22:32.418 I  diskarbitrationd[118:32cd] [com.apple.DiskArbitration.diskarbitrationd:default] PhotosReliveWidget [507]:57627 not responding.
+2026-12-24 22:22:32.418 E  diskarbitrationd[118:32cd] [com.apple.DiskArbitration.diskarbitrationd:default] PhotosReliveWidget [507]:57627 not responding.
+2026-12-24 22:22:32.418 Df diskarbitrationd[118:32cd] [com.apple.DiskArbitration.diskarbitrationd:default] unmounted disk, id = /Volumes/autobyteus-files/projects?owner=501, ongoing.
+2026-12-24 22:22:32.420 Df diskarbitrationd[118:32cd] [com.apple.DiskArbitration.diskarbitrationd:default] unmounted disk, id = /Volumes/autobyteus-files/projects?owner=501, success.
+2026-12-24 22:22:32.420 Df diskarbitrationd[118:32cd] [com.apple.DiskArbitration.diskarbitrationd:default] removed disk, id = /Volumes/autobyteus-files/projects?owner=501.
+2026-12-24 22:22:32.420 I  diskarbitrationd[118:32cd] [com.apple.DiskArbitration.diskarbitrationd:default]   dispatched callback, id = 0000000000000002:0000000000000002, kind = disk disappeared, disk = /Volumes/autobyteus-files/projects?own
+2026-12-24 22:22:32.420 I  diskarbitrationd[118:32cd] [com.apple.DiskArbitration.diskarbitrationd:default]   dispatched callback, id = 0000000000000003:0000000000000003, kind = disk disappeared, disk = /Volumes/autobyteus-files/projects?own
+2026-12-24 22:22:32.420 I  diskarbitrationd[118:32cd] [com.apple.DiskArbitration.diskarbitrationd:default]   dispatched callback, id = 0000000000000001:0000000000000001, kind = disk disappeared, disk = /Volumes/autobyteus-files/projects?own
+2026-12-24 22:22:32.420 I  diskarbitrationd[118:32cd] [com.apple.DiskArbitration.diskarbitrationd:default]   dispatched callback, id = 0000000000000001:0000000000000001, kind = disk disappeared, disk = /Volumes/autobyteus-files/projects?own
+2026-12-24 22:22:32.420 I  diskarbitrationd[118:32cd] [com.apple.DiskArbitration.diskarbitrationd:default]   dispatched callback, id = 0000000000000001:0000000000000001, kind = disk disappeared, disk = /Volumes/autobyteus-files/projects?own
+2026-12-24 22:22:32.420 I  diskarbitrationd[118:32cd] [com.apple.DiskArbitration.diskarbitrationd:default]   dispatched callback, id = 0000000000000004:0000000000000004, kind = disk disappeared, disk = /Volumes/autobyteus-files/projects?own
+2026-12-24 22:22:32.420 I  diskarbitrationd[118:32cd] [com.apple.DiskArbitration.diskarbitrationd:default]   dispatched callback, id = 0000000000000001:0000000000000001, kind = disk disappeared, disk = /Volumes/autobyteus-files/projects?own
+2026-12-24 22:22:32.420 I  diskarbitrationd[118:32cd] [com.apple.DiskArbitration.diskarbitrationd:default]   dispatched callback, id = 0000000000000003:0000000000000003, kind = disk disappeared, disk = /Volumes/autobyteus-files/projects?own
+2026-12-24 22:22:32.420 I  diskarbitrationd[118:32cd] [com.apple.DiskArbitration.diskarbitrationd:default]   dispatched callback, id = 0000000000000003:0000000000000003, kind = disk disappeared, disk = /Volumes/autobyteus-files/projects?own
+2026-12-24 22:22:32.420 I  diskarbitrationd[118:32cd] [com.apple.DiskArbitration.diskarbitrationd:default]   dispatched callback, id = 0000000000000001:0000000000000001, kind = disk disappeared, disk = /Volumes/autobyteus-files/projects?own
+2026-12-24 22:22:32.420 I  diskarbitrationd[118:32cd] [com.apple.DiskArbitration.diskarbitrationd:default]   dispatched callback, id = 0000000000000003:0000000000000003, kind = disk disappeared, disk = /Volumes/autobyteus-files/projects?own
+2026-12-24 22:22:32.420 I  diskarbitrationd[118:32cd] [com.apple.DiskArbitration.diskarbitrationd:default]   dispatched callback, id = 0000000000000003:0000000000000003, kind = disk disappeared, disk = /Volumes/autobyteus-files/projects?own
+2026-12-24 22:22:32.420 I  diskarbitrationd[118:32cd] [com.apple.DiskArbitration.diskarbitrationd:default]   dispatched callback, id = 0000000000000003:0000000000000003, kind = disk disappeared, disk = /Volumes/autobyteus-files/projects?own
+2026-12-24 22:22:32.420 I  diskarbitrationd[118:32cd] [com.apple.DiskArbitration.diskarbitrationd:default]   dispatched callback, id = 0000000000000003:0000000000000003, kind = disk disappeared, disk = /Volumes/autobyteus-files/projects?own
+2026-12-24 22:22:32.420 I  diskarbitrationd[118:32cd] [com.apple.DiskArbitration.diskarbitrationd:default]   dispatched callback, id = 0000000000000003:0000000000000003, kind = disk disappeared, disk = /Volumes/autobyteus-files/projects?own
+2026-12-24 22:22:32.420 I  diskarbitrationd[118:32cd] [com.apple.DiskArbitration.diskarbitrationd:default]   dispatched callback, id = 0000000000000003:0000000000000003, kind = disk disappeared, disk = /Volumes/autobyteus-files/projects?own
+2026-12-24 22:22:32.420 I  diskarbitrationd[118:32cd] [com.apple.DiskArbitration.diskarbitrationd:default]   dispatched callback, id = 0000000000000002:0000000000000002, kind = disk disappeared, disk = /Volumes/autobyteus-files/projects?own
+2026-12-24 22:22:32.420 I  diskarbitrationd[118:32cd] [com.apple.DiskArbitration.diskarbitrationd:default]   dispatched callback, id = 0000000000000003:0000000000000003, kind = disk disappeared, disk = /Volumes/autobyteus-files/projects?own
+2026-12-24 22:22:32.420 I  diskarbitrationd[118:32cd] [com.apple.DiskArbitration.diskarbitrationd:default]   dispatched callback, id = 0000000000000002:0000000000000002, kind = disk disappeared, disk = /Volumes/autobyteus-files/projects?own
+2026-12-24 22:22:32.420 I  diskarbitrationd[118:32cd] [com.apple.DiskArbitration.diskarbitrationd:default]   dispatched callback, id = 0000000000000003:0000000000000003, kind = disk disappeared, disk = /Volumes/autobyteus-files/projects?own
+2026-12-24 22:22:32.420 I  diskarbitrationd[118:32cd] [com.apple.DiskArbitration.diskarbitrationd:default]   dispatched callback, id = 0000000000000002:0000000000000002, kind = disk disappeared, disk = /Volumes/autobyteus-files/projects?own
+2026-12-24 22:22:32.420 I  diskarbitrationd[118:32cd] [com.apple.DiskArbitration.diskarbitrationd:default]   dispatched callback, id = 0000000000000003:0000000000000003, kind = disk disappeared, disk = /Volumes/autobyteus-files/projects?own
+2026-12-24 22:22:32.420 I  diskarbitrationd[118:32cd] [com.apple.DiskArbitration.diskarbitrationd:default]   dispatched callback, id = 0000000000000003:0000000000000003, kind = disk disappeared, disk = /Volumes/autobyteus-files/projects?own
+2026-12-24 22:22:32.420 I  diskarbitrationd[118:32cd] [com.apple.DiskArbitration.diskarbitrationd:default]   dispatched callback, id = 0000000000000003:0000000000000003, kind = disk disappeared, disk = /Volumes/autobyteus-files/projects?own
+2026-12-24 22:22:32.420 I  diskarbitrationd[118:32cd] [com.apple.DiskArbitration.diskarbitrationd:default]   dispatched callback, id = 0000000000000002:0000000000000002, kind = disk disappeared, disk = /Volumes/autobyteus-files/projects?own
+2026-12-24 22:22:32.420 I  diskarbitrationd[118:32cd] [com.apple.DiskArbitration.diskarbitrationd:default]   dispatched callback, id = 0000000000000003:0000000000000003, kind = disk disappeared, disk = /Volumes/autobyteus-files/projects?own
+2026-12-24 22:22:32.420 I  diskarbitrationd[118:32cd] [com.apple.DiskArbitration.diskarbitrationd:default]   dispatched callback, id = 0000000000000001:0000000000000001, kind = disk unmount, disk = /Volumes/autobyteus-files/projects?owner=5
+## macOS log: refusals, the disk service's timeouts and results (full query: round4-scripts/r4-maclog.sh)
+2026-12-24 22:22:21.717 E  kernel[0:3e79] [com.apple.sandbox.reporting:violation] System Policy: umount(3359) deny(1) file-unmount /Volumes/autobyteus-files/projects
+2026-12-24 22:22:21.752 E  kernel[0:3e7c] [com.apple.sandbox.reporting:violation] System Policy: diskutil(3361) deny(1) file-read-data /Volumes/autobyteus-files/projects
+2026-12-24 22:22:21.755 Df diskarbitrationd[118:32cd] [com.apple.DiskArbitration.diskarbitrationd:default]   diskutil [3361]:28735 queued solicitation, id = 0000000000000001:0000000000000001, kind = disk unmount, disk = /Volumes/a
+2026-12-24 22:22:25.376 E  kernel[0:3fa9] [com.apple.sandbox.reporting:violation] 1 duplicate report for System Policy: diskutil(3361) deny(1) file-read-data /Volumes/autobyteus-files/projects
+2026-12-24 22:22:32.418 I  diskarbitrationd[118:32cd] [com.apple.DiskArbitration.diskarbitrationd:default]   timed out session, id = PhotosReliveWidget [507]:57627.
+2026-12-24 22:22:32.418 I  diskarbitrationd[118:32cd] [com.apple.DiskArbitration.diskarbitrationd:default] PhotosReliveWidget [507]:57627 not responding.
+2026-12-24 22:22:32.418 E  diskarbitrationd[118:32cd] [com.apple.DiskArbitration.diskarbitrationd:default] PhotosReliveWidget [507]:57627 not responding.
+2026-12-24 22:22:32.418 Df diskarbitrationd[118:32cd] [com.apple.DiskArbitration.diskarbitrationd:default] unmounted disk, id = /Volumes/autobyteus-files/projects?owner=501, ongoing.
+2026-12-24 22:22:32.420 Df diskarbitrationd[118:32cd] [com.apple.DiskArbitration.diskarbitrationd:default] unmounted disk, id = /Volumes/autobyteus-files/projects?owner=501, success.

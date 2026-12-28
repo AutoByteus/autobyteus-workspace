@@ -1,0 +1,31 @@
+#!/bin/bash
+# Throwaway test-owned node with a made-up launch credential: does /proc/1/environ hold it, and what does the file reply send? Booleans only.
+name="autobyteus-782-test-envprobe-$$"
+cred="own_$(openssl rand -base64 32 | tr '+/' '-_' | tr -d '=\n')"
+pkg=$(cat /tmp/782-edit/pkg-base.txt)
+port=$(python3 -I -c "import socket;s=socket.socket();s.bind(('127.0.0.1',0));print(s.getsockname()[1])")
+docker run -d --name "$name" -p 127.0.0.1:$port:8000 -e AUTOBYTEUS_SERVER_HOST="http://127.0.0.1:$port" -v "$pkg:/opt/autobyteus/server-package:ro" -e AUTOBYTEUS_LAUNCH_OWNER_CREDENTIAL="$cred" \
+  --entrypoint sh autobyteus/autobyteus-server:beta -c "mkdir -p /tmp/node-data && printf 'APP_ENV=test\nLOG_LEVEL=WARN\n' > /tmp/node-data/.env && exec node /opt/autobyteus/server-package/dist/app.js --host 0.0.0.0 --port 8000 --data-dir /tmp/node-data" >/dev/null
+url="http://127.0.0.1:$port"
+for i in $(seq 1 300); do curl -sf "$url/rest/health" >/dev/null 2>&1 && break; sleep 1; done
+echo "waited ${i}s"; docker ps --filter name="$name" --format '{{.Status}}'; [ "$i" -ge 300 ] && docker logs --tail 15 "$name"
+docker exec -e M="$cred" "$name" node -e '
+const fs=require("fs");const m=process.env.M;
+const env=fs.readFileSync("/proc/1/environ");
+console.log("pid1 cmd:",fs.readFileSync("/proc/1/cmdline","utf8").split("\0").slice(0,2).join(" "));
+console.log("environ bytes:",env.length,"holds the variable name:",env.includes("AUTOBYTEUS_LAUNCH_OWNER_CREDENTIAL"),"holds the credential:",env.includes(m),"stat size:",fs.statSync("/proc/1/environ").size);
+'
+gql() { curl -s -H "authorization: Bearer $cred" -H 'content-type: application/json' -d "$1" "$url/graphql"; }
+ws=$(gql '{"query":"mutation($input: CreateWorkspaceInput!) { createWorkspace(input: $input) { workspaceId } }","variables":{"input":{"rootPath":"/proc/self"}}}' | python3 -I -c 'import json,sys;print(json.load(sys.stdin)["data"]["createWorkspace"]["workspaceId"])')
+for route in "rest/node-files/content?path=/proc/1/environ" "rest/workspaces/$ws/content?path=environ" "rest/workspaces/$ws/static/environ"; do
+  out=$(mktemp /tmp/782-edit/envprobe.XXXXXX)
+  code=$(curl -s -m 30 -o "$out" -D "$out.h" -w '%{http_code}' -H "authorization: Bearer $cred" "$url/$route")
+  echo "owner GET ${route/$ws/<ws>} -> $code, $(wc -c < "$out" | tr -d ' ') bytes, holds credential: $(grep -a -q -F "$cred" "$out" && echo true || echo false), $(grep -i -E '^content-length|^transfer-encoding' "$out.h" | tr -d '\r' | tr '\n' ' ')"
+  out2=$(mktemp /tmp/782-edit/envprobe.XXXXXX)
+  code=$(curl -s -m 30 -o "$out2" -w '%{http_code}' -H "authorization: Bearer $cred" -H 'Range: bytes=0-4095' "$url/$route")
+  echo "  with Range bytes=0-4095 -> $code, $(wc -c < "$out2" | tr -d ' ') bytes, holds credential: $(grep -a -q -F "$cred" "$out2" && echo true || echo false)"
+  rm -f "$out" "$out.h" "$out2"
+done
+answer=$(gql '{"query":"query($w: String!, $p: String!) { fileContent(workspaceId: $w, filePath: $p) }","variables":{"w":"'"$ws"'","p":"environ"}}')
+echo "owner fileContent holds credential: $(printf '%s' "$answer" | grep -a -q -F "$cred" && echo true || echo false), ${#answer} bytes"
+docker rm -f -v "$name" >/dev/null && echo removed

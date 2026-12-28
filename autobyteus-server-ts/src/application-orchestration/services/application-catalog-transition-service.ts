@@ -26,6 +26,7 @@ import {
   type ApplicationReentryService,
 } from "./application-reentry-service.js";
 import type { ApplicationLinkTrustService } from "./application-link-trust-service.js";
+import type { ApplicationRunControlService } from "./application-run-control-service.js";
 
 const logger = {
   warn: (...args: unknown[]) => console.warn(...args),
@@ -52,6 +53,8 @@ export class ApplicationCatalogTransitionService {
     bundleService: ApplicationBundleService;
     applicationAgentToolCatalog: ApplicationAgentToolCatalog;
     reentryService: ApplicationReentryService;
+    /** Stops a running application and its agents before it is replaced (autobyteus-87). */
+    runControl: Pick<ApplicationRunControlService, "stopBeforeReplacement">;
     catalogReconciliation: ApplicationCatalogReconciliationService;
     definitionReadiness: ApplicationDefinitionRuntimeReadiness;
     availabilityService: ApplicationAvailabilityService;
@@ -120,6 +123,11 @@ export class ApplicationCatalogTransitionService {
       liveSnapshot,
       (diagnostic) => diagnostic.packageId === packageId,
     );
+    // A replacement first stops each running application of the package. Before the preparation, which quarantines
+    // on failure: a stop that fails refuses the change with nothing replaced, and the application is as Stop left it.
+    if (mutation.kind === "update" || mutation.kind === "reload") {
+      for (const applicationId of oldApplicationIds) await this.dependencies.runControl.stopBeforeReplacement(applicationId);
+    }
     let token: ApplicationReentryParticipantToken;
     try {
       token = await this.dependencies.reentryService

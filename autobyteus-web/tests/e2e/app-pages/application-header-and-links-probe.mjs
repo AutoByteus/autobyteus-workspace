@@ -13,6 +13,7 @@
 //         sandbox is unchanged (no popups, no top navigation)
 //   HL-02 Agent activity and Configure from the menu (Configure ends with Links, "Ask before opening" on)
 //   HL-03 Full screen: the document's own full screen, no navigation, the page focused; its end returns focus to ⋯
+//         (in a browser that refuses full screen, such as Google Chrome without a window, a stand-in: fixtures/full-screen.mjs)
 //   HL-04 a click on the new-tab link: the host sees the click's activation; the box (name, address, bold site); Open
 //         after 500 ms opens one tab at the link-target server, and the activation is consumed
 //   HL-05 Cancel: the next requests are refused for 3 s; two Cancels in a row: refused for the rest of the visit; the
@@ -23,19 +24,20 @@
 //   HL-09 the Links section shows "Ask before opening" off; turning it on asks again
 //   HL-10 collapsed panel: the strip tile under Applications opens the menu with the app's name
 //   HL-11 390 px: the strip tile and the drawer's row ⋯; an action closes the drawer
-//   HL-13 an application built with the released SDK (the latest `application-sdk-v*` tag, or --released-sdk-ref): it
-//         loads and works; its new-tab link stays blocked as before this change (no tab, no box, no request to the host)
+//   HL-13 an application built with an SDK from before autobyteus-749 (the newest `application-sdk-v*` tag whose source
+//         sends no link request, or --released-sdk-ref): it loads and works; its new-tab link stays blocked as before that
+//         change (no tab, no box, no request to the host)
 //   HL-14 hand-posted requests on a click: `javascript:`, `file:`, `data:`, the window's own address and the node's
 //         address are refused (the host receives each; no box, no tab, no request at the link target); a normal link
 //         right after asks (the refusals were not a quiet period)
 //   HL-15 a link to the app's own second page opens inside the app: no request to the host, no box, the frame navigates
 //   HL-12 Stop from the row menu
-// The probe fails on any console error or page error without a stated cause (a favicon request; the sandbox's one report
-// of blocking HL-13's released-SDK link; while warming up, the cold dev server's dependency re-optimization reload).
+// The probe fails on any console error or page error without a stated cause (a favicon request; the sandbox's report of
+// blocking HL-13's older-SDK link; while warming up, the cold dev server's dependency re-optimization reload).
 //
 // Prerequisites: the server built (`pnpm -C autobyteus-server-ts build`) and the application SDK packages built
 // (`pnpm -C autobyteus-application-sdk-contracts build`, `pnpm -C autobyteus-application-frontend-sdk build`); git, for
-// the released SDK's source.
+// that older SDK's source.
 // Run: `env -i PATH="$PATH" HOME="$(cd "$(mktemp -d)" && pwd -P)" TMPDIR="$TMPDIR" pnpm -C autobyteus-web
 //   test:e2e:application-header-and-links -- --output-dir=<new folder>`
 import { createWriteStream, existsSync } from 'node:fs';
@@ -55,13 +57,21 @@ const webDir = path.join(root, 'autobyteus-web');
 const serverDir = path.join(root, 'autobyteus-server-ts');
 const outputDir = path.resolve(arg('output-dir', path.join(webDir, 'test-results/application-header-and-links', new Date().toISOString().replace(/[:.]/g, '-'))));
 const executablePath = arg('browser-executable', process.env.PLAYWRIGHT_CHROME_EXECUTABLE_PATH) || undefined;
-/** The SDK an application is built with today: the latest released one, unless a ref is given. */
-const releasedSdkRef = arg('released-sdk-ref', '') || execFileSync('git', ['-C', root, 'tag', '--list', 'application-sdk-v*', '--sort=-v:refname'], { encoding: 'utf8' }).split('\n')[0].trim();
+const SDK_SOURCES = ['autobyteus-application-frontend-sdk/src', 'autobyteus-application-sdk-contracts/src'];
+/** Whether the SDK at a ref sends an application's link requests to the host (since autobyteus-749). */
+const sendsLinkRequests = ref => {
+  try { execFileSync('git', ['-C', root, 'grep', '--quiet', '--fixed-strings', 'ui.open-link', ref, '--', ...SDK_SOURCES]); return true; }
+  catch (error) { if (error.status === 1) return false; throw error; }
+};
+/** An SDK from before autobyteus-749: the newest released one that sends no link request, unless a ref is given. */
+const olderSdkRef = arg('released-sdk-ref', '') || execFileSync('git', ['-C', root, 'tag', '--list', 'application-sdk-v*', '--sort=-v:refname'], { encoding: 'utf8' })
+  .split('\n').map(tag => tag.trim()).filter(Boolean).find(tag => !sendsLinkRequests(tag));
 const { attachToBrowserContext, attachToProbeProcess, ownerHeaders, probeNodeEnvironment, withNodeCredential } =
   await import(pathToFileURL(path.join(webDir, 'tests/e2e/fixtures/probe-node-access.mjs')).href);
 attachToProbeProcess();
 const { chromium } = createRequire(path.join(webDir, 'package.json'))('playwright-core');
 const esbuild = createRequire(path.join(root, 'autobyteus-application-devkit/package.json'))('esbuild');
+const { provideFullScreen } = await import(pathToFileURL(path.join(webDir, 'tests/e2e/fixtures/full-screen.mjs')).href);
 const { buildConfigurationProbePackage } = await import(pathToFileURL(path.join(serverDir, 'tests/fixtures/application-configuration/build-package.mjs')).href);
 const timeoutMs = Number(arg('timeout-ms', '120000'));
 
@@ -133,14 +143,14 @@ startApplication({
 });
 `;
 
-// An application built with the released SDK: the same shape of page, a new-tab link.
-const releasedPageSource = linkBase => `
+// An application built with an SDK from before autobyteus-749: the same shape of page, a new-tab link.
+const olderSdkPageSource = linkBase => `
 import { startApplication } from "@autobyteus/application-frontend-sdk";
 startApplication({
   rootElement: document.getElementById("app"),
   onBootstrapped: ({ rootElement }) => {
-    rootElement.innerHTML = '<div style="font:16px system-ui;padding:24px;display:grid;gap:12px;justify-items:start"><h1 id="released">Released SDK app</h1>'
-      + '<a id="newtab" href="${linkBase}/released-newtab" target="_blank" rel="noopener noreferrer">A new-tab link</a></div>';
+    rootElement.innerHTML = '<div style="font:16px system-ui;padding:24px;display:grid;gap:12px;justify-items:start"><h1 id="older-sdk">Older SDK app</h1>'
+      + '<a id="newtab" href="${linkBase}/older-sdk-newtab" target="_blank" rel="noopener noreferrer">A new-tab link</a></div>';
     document.body.dataset.ready = "1";
   },
 });
@@ -188,22 +198,22 @@ try {
   await fs.writeFile(path.join(pkg.applicationRoot, 'ui', 'second.html'),
     '<!doctype html><html><head><meta charset="utf-8"><title>Second</title></head><body><p id="second">Its own second page</p></body></html>\n');
 
-  // The released SDK's source (contracts and frontend SDK) at its tag, bundled from TypeScript as an app's build would.
-  assert(releasedSdkRef, 'no released application SDK tag (application-sdk-v*) found; pass --released-sdk-ref=<ref>');
-  evidence.releasedSdkRef = releasedSdkRef;
-  const releasedRoot = path.join(ownedRoot, 'released-sdk');
-  await fs.mkdir(releasedRoot, { recursive: true });
-  const archive = execFileSync('git', ['-C', root, 'archive', '--format=tar', releasedSdkRef, 'autobyteus-application-frontend-sdk/src', 'autobyteus-application-sdk-contracts/src'], { maxBuffer: 64 * 1024 * 1024 });
-  execFileSync('tar', ['-x', '-C', releasedRoot], { input: archive });
-  const releasedPkg = buildConfigurationProbePackage({ destination: path.join(ownedRoot, 'released-package'), applicationId: 'links-released-sdk' });
-  const releasedSource = path.join(ownedRoot, 'released-page.mjs');
-  await fs.writeFile(releasedSource, releasedPageSource(linkBase));
-  await esbuild.build({ entryPoints: [releasedSource], bundle: true, format: 'esm', outfile: path.join(releasedPkg.applicationRoot, 'ui', 'app.js'), tsconfigRaw: {},
-    alias: { '@autobyteus/application-frontend-sdk': path.join(releasedRoot, 'autobyteus-application-frontend-sdk/src/index.ts'),
-      '@autobyteus/application-sdk-contracts': path.join(releasedRoot, 'autobyteus-application-sdk-contracts/src/index.ts') }, logLevel: 'silent' });
-  await fs.writeFile(path.join(releasedPkg.applicationRoot, 'ui', 'index.html'),
-    '<!doctype html><html><head><meta charset="utf-8"><title>Released</title></head><body style="margin:0"><main id="app"></main><script type="module" src="./app.js"></script></body></html>\n');
-  evidence.releasedBundleHasOpenLink = (await fs.readFile(path.join(releasedPkg.applicationRoot, 'ui', 'app.js'), 'utf8')).includes('ui.open-link');
+  // That SDK's source (contracts and frontend SDK) at its tag, bundled from TypeScript as an app's build would.
+  assert(olderSdkRef, 'no released application SDK from before autobyteus-749 (tag application-sdk-v*); pass --released-sdk-ref=<ref>');
+  evidence.olderSdkRef = olderSdkRef;
+  const olderSdkRoot = path.join(ownedRoot, 'older-sdk');
+  await fs.mkdir(olderSdkRoot, { recursive: true });
+  const archive = execFileSync('git', ['-C', root, 'archive', '--format=tar', olderSdkRef, ...SDK_SOURCES], { maxBuffer: 64 * 1024 * 1024 });
+  execFileSync('tar', ['-x', '-C', olderSdkRoot], { input: archive });
+  const olderSdkPkg = buildConfigurationProbePackage({ destination: path.join(ownedRoot, 'older-sdk-package'), applicationId: 'links-older-sdk' });
+  const olderSdkSource = path.join(ownedRoot, 'older-sdk-page.mjs');
+  await fs.writeFile(olderSdkSource, olderSdkPageSource(linkBase));
+  await esbuild.build({ entryPoints: [olderSdkSource], bundle: true, format: 'esm', outfile: path.join(olderSdkPkg.applicationRoot, 'ui', 'app.js'), tsconfigRaw: {},
+    alias: { '@autobyteus/application-frontend-sdk': path.join(olderSdkRoot, 'autobyteus-application-frontend-sdk/src/index.ts'),
+      '@autobyteus/application-sdk-contracts': path.join(olderSdkRoot, 'autobyteus-application-sdk-contracts/src/index.ts') }, logLevel: 'silent' });
+  await fs.writeFile(path.join(olderSdkPkg.applicationRoot, 'ui', 'index.html'),
+    '<!doctype html><html><head><meta charset="utf-8"><title>Older SDK</title></head><body style="margin:0"><main id="app"></main><script type="module" src="./app.js"></script></body></html>\n');
+  evidence.olderSdkBundleHasOpenLink = (await fs.readFile(path.join(olderSdkPkg.applicationRoot, 'ui', 'app.js'), 'utf8')).includes('ui.open-link');
 
   backend = start(process.execPath, [path.join(serverDir, 'dist/app.js'), '--host', '127.0.0.1', '--port', String(backendPort), '--data-dir', dataRoot],
     serverDir, withNodeCredential(backendEnv), path.join(outputDir, 'backend.log'));
@@ -224,12 +234,12 @@ try {
   await graphql('mutation($input: ImportApplicationPackageInput!) { importApplicationPackage(input: $input) { packageId } }',
     { input: { sourceKind: 'LOCAL_PATH', source: pkg.packageRoot } });
   await graphql('mutation($input: ImportApplicationPackageInput!) { importApplicationPackage(input: $input) { packageId } }',
-    { input: { sourceKind: 'LOCAL_PATH', source: releasedPkg.packageRoot } });
+    { input: { sourceKind: 'LOCAL_PATH', source: olderSdkPkg.packageRoot } });
   const listed = (await graphql('{ listApplications { id localApplicationId } }')).listApplications;
   const applicationId = listed.find(app => app.localApplicationId === 'configuration-probe').id;
-  const releasedApplicationId = listed.find(app => app.localApplicationId === 'links-released-sdk').id;
+  const olderSdkApplicationId = listed.find(app => app.localApplicationId === 'links-older-sdk').id;
   evidence.applicationId = applicationId;
-  evidence.releasedApplicationId = releasedApplicationId;
+  evidence.olderSdkApplicationId = olderSdkApplicationId;
   const encodedId = encodeURIComponent(applicationId);
   const linkSettings = async () => (await rest('GET', `/applications/${encodedId}/link-settings`)).body;
 
@@ -245,6 +255,7 @@ try {
   browser = await chromium.launch({ headless: true, executablePath, args: ['--disable-dev-shm-usage'] });
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, locale: 'en-US', timezoneId: 'UTC' });
   await attachToBrowserContext(context);
+  evidence.fullScreen = await provideFullScreen(browser, context);
   await context.addInitScript(() => {
     if (window !== window.top) return;
     if (!localStorage.getItem('autobyteus.localization.preference-mode')) localStorage.setItem('autobyteus.localization.preference-mode', 'en');
@@ -267,7 +278,7 @@ try {
   page.on('console', message => {
     if (message.type() === 'error') evidence.browserErrors.push(`console: ${message.text()}`);
     if (/received open-link event/.test(message.text())) linkRequests.push(message.text());
-    // The host must not log a link's address. The browser's own report of the sandbox blocking HL-13's released-SDK link
+    // The host must not log a link's address. The browser's own report of the sandbox blocking HL-13's older-SDK link
     // names it, and is not the host's.
     if (message.text().includes(`127.0.0.1:${linkPort}`) && !/^Blocked opening '.*' in a new window because the request was made in a sandboxed frame/.test(message.text())) {
       evidence.linkUrlLogged = (evidence.linkUrlLogged ?? 0) + 1;
@@ -549,21 +560,21 @@ try {
   await page.setViewportSize({ width: 1440, height: 900 });
   await sleep(800);
 
-  // HL-13 an application built with the released SDK: it loads and works; its link stays blocked as before.
-  await page.goto(`${frontendUrl}/applications/${encodeURIComponent(releasedApplicationId)}`, { waitUntil: 'domcontentloaded', timeout: timeoutMs });
-  const releasedEnter = page.locator('[data-testid="application-page-enter"]');
-  await waitFor('released app: Enter enabled', async () => releasedEnter.isEnabled());
-  await releasedEnter.click();
-  const releasedFrame = await readyFrame(releasedApplicationId);
-  const releasedHeading = await releasedFrame.evaluate(() => document.getElementById('released')?.textContent);
-  const hitsBeforeReleased = linkHits().length;
-  const releasedClick = await clickInPage(releasedFrame, '#newtab', 1500);
-  await shot('HL-13-released-sdk-app');
-  evidence.cases['HL-13'] = { releasedSdkRef, bundleHasOpenLink: evidence.releasedBundleHasOpenLink, releasedHeading, releasedClick,
-    newHits: linkHits().slice(hitsBeforeReleased), framePath: new URL(releasedFrame.url()).pathname.replace(/\/[^/]+\/[^/]+\/$/, '/…/') };
-  assert(releasedHeading === 'Released SDK app', 'the released-SDK app loads and starts');
-  assert(!evidence.releasedBundleHasOpenLink, 'the released SDK sends no event L');
-  assert(releasedClick.requests === 0 && releasedClick.tabs === 0 && !releasedClick.box && evidence.cases['HL-13'].newHits.length === 0,
+  // HL-13 an application built with an SDK from before autobyteus-749: it loads and works; its link stays blocked as before.
+  await page.goto(`${frontendUrl}/applications/${encodeURIComponent(olderSdkApplicationId)}`, { waitUntil: 'domcontentloaded', timeout: timeoutMs });
+  const olderSdkEnter = page.locator('[data-testid="application-page-enter"]');
+  await waitFor('older-SDK app: Enter enabled', async () => olderSdkEnter.isEnabled());
+  await olderSdkEnter.click();
+  const olderSdkFrame = await readyFrame(olderSdkApplicationId);
+  const olderSdkHeading = await olderSdkFrame.evaluate(() => document.getElementById('older-sdk')?.textContent);
+  const hitsBeforeOlderSdk = linkHits().length;
+  const olderSdkClick = await clickInPage(olderSdkFrame, '#newtab', 1500);
+  await shot('HL-13-older-sdk-app');
+  evidence.cases['HL-13'] = { olderSdkRef, bundleHasOpenLink: evidence.olderSdkBundleHasOpenLink, olderSdkHeading, olderSdkClick,
+    newHits: linkHits().slice(hitsBeforeOlderSdk), framePath: new URL(olderSdkFrame.url()).pathname.replace(/\/[^/]+\/[^/]+\/$/, '/…/') };
+  assert(olderSdkHeading === 'Older SDK app', 'the older-SDK app loads and starts');
+  assert(!evidence.olderSdkBundleHasOpenLink, 'an SDK from before autobyteus-749 sends no event L');
+  assert(olderSdkClick.requests === 0 && olderSdkClick.tabs === 0 && !olderSdkClick.box && evidence.cases['HL-13'].newHits.length === 0,
     `its link stays blocked: ${JSON.stringify(evidence.cases['HL-13'])}`);
 
   // HL-14 hand-posted requests: refused by address before anything else; a normal link right after asks.
@@ -607,12 +618,14 @@ try {
   await waitFor('no running row for the stopped app', async () => !(await visible(`[data-test="running-application-row"][data-application-id="${applicationId}"]`)));
   evidence.cases['HL-12'] = { stopFrom, returnedTo: new URL(page.url()).pathname };
 
-  // Expected, with their causes: a browser's favicon request may 404 on the dev server; HL-13's click on the released-SDK
-  // app's new-tab link is blocked by the page's sandbox (no allow-popups), which the browser reports once, as before 749.
-  const SANDBOX_BLOCKED_RELEASED_LINK = /console: Blocked opening 'http:\/\/127\.0\.0\.1:\d+\/released-newtab' in a new window because the request was made in a sandboxed frame whose 'allow-popups' permission is not set\./;
-  const EXPECTED = [/console: Failed to load resource: .*favicon/, SANDBOX_BLOCKED_RELEASED_LINK];
-  evidence.sandboxBlockedReleasedLink = evidence.browserErrors.filter(line => SANDBOX_BLOCKED_RELEASED_LINK.test(line)).length;
-  assert(evidence.sandboxBlockedReleasedLink === 1, `the sandbox blocked the released-SDK link once: ${evidence.sandboxBlockedReleasedLink}`);
+  // Expected, with their causes: a browser's favicon request may 404 on the dev server; HL-13's click on the older-SDK
+  // app's new-tab link is blocked by the page's sandbox (no allow-popups), as before 749. The browser reports that block
+  // at least once (it repeats the report when the page is left); nothing was opened.
+  const SANDBOX_BLOCKED_OLDER_SDK_LINK = /console: Blocked opening 'http:\/\/127\.0\.0\.1:\d+\/older-sdk-newtab' in a new window because the request was made in a sandboxed frame whose 'allow-popups' permission is not set\./;
+  const EXPECTED = [/console: Failed to load resource: .*favicon/, SANDBOX_BLOCKED_OLDER_SDK_LINK];
+  evidence.sandboxBlockedOlderSdkLink = evidence.browserErrors.filter(line => SANDBOX_BLOCKED_OLDER_SDK_LINK.test(line)).length;
+  assert(evidence.sandboxBlockedOlderSdkLink >= 1, 'the sandbox blocked the older-SDK link');
+  assert(!linkHits().includes('/older-sdk-newtab'), 'the older-SDK link opened nothing');
   evidence.unexpectedBrowserErrors = evidence.browserErrors.filter(line => !EXPECTED.some(pattern => pattern.test(line)));
   assert(evidence.unexpectedBrowserErrors.length === 0, `browser errors: ${JSON.stringify(evidence.unexpectedBrowserErrors)}`);
   evidence.linkRequestsSeen = linkRequests.length;
@@ -634,6 +647,6 @@ try {
   if (Object.keys(evidence.cleanup).some(key => key.endsWith('Error'))) evidence.result = 'Fail';
   evidence.finishedAt = new Date().toISOString();
   await fs.writeFile(path.join(outputDir, 'result.json'), `${JSON.stringify(evidence, null, 2)}\n`);
-  process.stdout.write(`${evidence.result}: ${path.join(outputDir, 'result.json')}\n`);
+  process.stdout.write(`${evidence.result} (full screen: ${evidence.fullScreen}): ${path.join(outputDir, 'result.json')}\n`);
   if (evidence.result !== 'Pass') process.exitCode = 1;
 }

@@ -1,0 +1,35 @@
+==== excerpt of /tmp/check-logs-959/IMP-18-e2e-accounts-after-fix.log
+# check: IMP-18
+# command: (cd autobyteus-server-ts; HOME=/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/tmp.ZubQs9pUyf USER=normy COREPACK_HOME=<home>/.cache/node/corepack caffeinate -i pnpm exec vitest run tests/e2e/runtime/runtime-management/runtime-account-switch-agents.e2e.test.ts tests/e2e/runtime/runtime-management/runtime-account-switch-org-units.e2e.test.ts tests/e2e/runtime/runtime-management/runtime-account-switch-restart-built-server.e2e.test.ts tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts --maxWorkers=3)
+# commit: c31b808e22
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-26 09:43 CET, load 37.06 28.45 20.04
+Account change of codex_app_server: 1 continued, 0 skipped, 0 failed
+Account change of codex_app_server: 1 continued, 0 skipped, 0 failed
+Account change of claude_agent_sdk: 1 continued, 0 skipped, 0 failed
+Account change of codex_app_server: 2 continued, 0 skipped, 0 failed
+Account change of codex_app_server: 1 continued, 0 skipped, 0 failed
+Account change skipped host run 'solo_12_b6ce4eacb40049cf8220fce733be7647' of agent 'solo_12_b6ce4eacb40049cf8220fce733be7647': the run already had input
+Account change of codex_app_server: 0 continued, 1 skipped, 0 failed
+Account change skipped member run 'lead_13_998ea83723a243e1a78e7c05caee7ba7' of agent_team 'team_workspace_13_71e916759d834f5db366374f149dace5': the run already had input
+Account change of codex_app_server: 0 continued, 1 skipped, 0 failed
+Account change of codex_app_server: 1 continued, 0 skipped, 0 failed
+Account change of claude_agent_sdk: 1 continued, 0 skipped, 0 failed
+Account change of codex_app_server: 3 continued, 0 skipped, 0 failed
+Account change of codex_app_server: 0 continued, 0 skipped, 2 failed
+ ✓ tests/e2e/runtime/runtime-management/runtime-account-switch-agents.e2e.test.ts (18 tests) 177947ms
+ ✓ tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts (16 tests) 79650ms
+Account change of codex_app_server: 1 continued, 0 skipped, 0 failed
+Account change of codex_app_server: 1 continued, 0 skipped, 0 failed
+Account change of claude_agent_sdk: 1 continued, 0 skipped, 0 failed
+Account change of claude_agent_sdk: 1 continued, 0 skipped, 0 failed
+Account change of grok_build: 1 continued, 0 skipped, 0 failed
+Account change of grok_build: 1 continued, 0 skipped, 0 failed
+Account change of antigravity_cli: 1 continued, 0 skipped, 0 failed
+Account change of antigravity_cli: 1 continued, 0 skipped, 0 failed
+ ✓ tests/e2e/runtime/runtime-management/runtime-account-switch-org-units.e2e.test.ts (4 tests) 40294ms
+ ✓ tests/e2e/runtime/runtime-management/runtime-account-switch-restart-built-server.e2e.test.ts (1 test) 25580ms
+ Test Files  4 passed (4)
+      Tests  39 passed (39)
+   Duration  340.73s (transform 7.80s, setup 303ms, import 16.25s, tests 323.47s, environment 0ms)
+exit 0

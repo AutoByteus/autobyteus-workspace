@@ -1,0 +1,48 @@
+# IMP-04 | catalog group others (server, web, conversation order, native input history, scripts, autobyteus-ts)
+# command: one command per part, given above each result
+# commit: 7c20afa84e | date: 2026-12-23T11:23:02Z
+# environment: AutoByteus image host as root, Linux aarch64, Node v22.23.5, pnpm 10.28.2; env -i, scratch HOME and TMPDIR, Corepack offline
+# full log (not committed): /tmp/i153-BcK1/others-server.log
+
+== others-server on 7c20afa84e: pnpm -C autobyteus-server-ts exec vitest run tests/integration/others/prompt-engineering-removal.integration.test.ts tests/architecture/others/agent-provider-composition-boundaries.test.ts tests/architecture/others/agent-tool-result-boundaries.test.ts tests/ar
+ FAIL  tests/architecture/others/node-access-boundaries.test.ts > node access boundaries > names every scenario of the contract's table (NAS-01…) in at least one test
+AssertionError: expected [ 'NAS-86' ] to deeply equal []
+ Test Files  1 failed | 35 passed (36)
+      Tests  1 failed | 181 passed (182)
+# exit 1
+
+== others-web on 7c20afa84e: env NUXT_TEST=true pnpm -C autobyteus-web exec vitest run scripts/__tests__/others tests/integration/others --maxWorkers=2
+ FAIL  scripts/__tests__/others/demoImportBoundary.spec.ts > the demo boundary > has no product file importing demo/
+Error: Test timed out in 5000ms.
+ Test Files  1 failed | 5 passed (6)
+      Tests  1 failed | 17 passed (18)
+# exit 1
+
+== others-conversation-order on 7c20afa84e: pnpm -s test:conversation-order --maxWorkers=2
+ Test Files  3 passed (3)
+      Tests  85 passed (85)
+# exit 0
+
+== others-native-input-history on 7c20afa84e: pnpm -s test:native-input-history --maxWorkers=2
+ FAIL  ../test-support/native-input-history/native-accepted-input-history.integration.test.ts [ ../test-support/native-input-history/native-accepted-input-history.integration.test.ts ]
+Error: Failed to resolve import "~/services/agentCollaboration/agentRunCollaborationChildHydration" from "../test-support/native-input-history/native-accepted-input-history.integration.test.ts". Does the file exist?
+ Test Files  1 failed (1)
+      Tests  no tests
+# exit 1
+
+== others-scripts on 7c20afa84e: node --test scripts/module-cycles/check.test.mjs scripts/module-cycles/compare.test.mjs scripts/module-cycles/dependency-graph.test.mjs scripts/module-cycles/git-snapshot.test.mjs scripts/module-cycles/imports.test.mjs scripts/module-cycles/source-index.test.m
+# tests 116
+# pass 116
+# fail 0
+# exit 0
+
+== others-ts on 7c20afa84e: pnpm -C autobyteus-ts exec vitest run tests/unit/others --no-watch
+ Test Files  2 passed (2)
+      Tests  4 passed (4)
+# exit 0
+
+== demo-boundary-alone on 0b6b57aca8: env NUXT_TEST=true pnpm -C autobyteus-web exec vitest run scripts/__tests__/others/demoImportBoundary.spec.ts --maxWorkers=2
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+# exit 0
+

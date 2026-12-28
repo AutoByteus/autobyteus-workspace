@@ -76,7 +76,7 @@ const NAMES = {
 type Key = "orgagent" | "orgteamagent" | "appteamagent" | "appagent" | "renamed" | "broken" | "neverloaded" | "deleted";
 
 suite("search_memory names whose each semantic document is (real server, isolated data, scripted AGY)", () => {
-  let h: CollaborationHarness, agentPackageRoot = "", applicationRoot = "", agentPackageId = "", applicationPackageId = "";
+  let h: CollaborationHarness, agentPackageRoot = "", applicationRoot = "", agentPackageId = "", applicationPackageId = "", probeApplicationDir = "";
   let asker: { runId: string; root: Awaited<ReturnType<CollaborationHarness["startRoot"]>> };
   const ids = {} as Record<Key, string>;
   const folders = {} as Record<Key, string>;
@@ -143,7 +143,10 @@ suite("search_memory names whose each semantic document is (real server, isolate
 
     // An installed application with a bundled Team ("Probe Team": "Probe Agent") and its own agent ("Probe Solo").
     applicationRoot = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), "sm512-owners-application-")));
-    const built = buildConfigurationProbePackage({ destination: path.join(applicationRoot, "package"), agent: true });
+    // An application's agent ID holds its package's path in hex. This folder makes the ID long enough for the shortened
+    // folder name OW-01 expects, however short the temporary directory's own path is.
+    const built = buildConfigurationProbePackage({ destination: path.join(applicationRoot, "a-folder-that-makes-the-package-path-long", "package"), agent: true });
+    probeApplicationDir = built.applicationRoot;
     const known = (await h.graphql<{ applicationPackages: Array<{ packageId: string }> }>("{ applicationPackages { packageId } }"))
       .applicationPackages.map((entry) => entry.packageId);
     applicationPackageId = (await h.graphql<{ importApplicationPackage: Array<{ packageId: string }> }>(
@@ -215,8 +218,7 @@ suite("search_memory names whose each semantic document is (real server, isolate
 
     // An application agent's files are read at each lookup. Only this agent is asserted while its file is broken: the
     // definition listing that finds shortened folder names fails as a whole then, as the Agents page does.
-    const config = path.join(applicationRoot, "package", "applications", CONFIGURATION_PROBE_APPLICATION_ID,
-      "agent-teams", "probe-team", "agents", "probe", "agent-config.json");
+    const config = path.join(probeApplicationDir, "agent-teams", "probe-team", "agents", "probe", "agent-config.json");
     const good = await fs.readFile(config, "utf8");
     await fs.writeFile(config, "{ \"toolNames\": [");
     try {

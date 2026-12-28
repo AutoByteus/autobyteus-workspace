@@ -1,0 +1,64 @@
+# E05a
+# Command: after the Mac crashed (about 18:31 local) and rebooted: VMs booted with tart run, read before AutoByteus is started
+# Commits: AutoByteus 7d07dfc871 (product 6f62379da8), extensions 28cffb6, file server d2b23db
+# Environment: Tart VMs on this Mac; office e834-a Ubuntu 24.04 kernel 7.0.0-44, laptop e834-b kernel 6.8.0-155, study e834-c kernel 7.0.0-44
+# Date: 2026-12-23T20:58Z
+
+== e834-a
+office
+7.0.0-44-generic
+2026-12-23 20:56:35
+mounts: 0
+drwxr-xr-x 3 root  root  4096 Dec 23 16:30 .
+drwxr-xr-x 3 root  root  4096 Dec 23 16:30 ..
+drwxr-xr-x 2 admin admin 4096 Dec 23 16:30 .skills
+lrwxrwxrwx 1 root  root    27 Dec 23 16:30 projects -> /home/admin/j/real-projects
+disk:
+raid6: using neon recovery algorithm
+EXT4-fs (vda1): mounted filesystem 60322c3c-151a-47ca-8f89-0d7ebf943c55 ro with ordered data mode. Quota mode: none.
+EXT4-fs (vda1): re-mounted 60322c3c-151a-47ca-8f89-0d7ebf943c55 r/w.
+EXT4-fs (vda16): mounted filesystem 1b0f1333-ce85-4164-b907-89c20b5246d9 r/w with ordered data mode. Quota mode: none.
+records:
+share.json 162 bytes: {"name":"projects","folder":"/home/admin/j/real-projects","volume":"60322c3c-151a-47ca-8f89-0d7ebf943c55","secret":"<redacted>"}
+
+== e834-b
+laptop
+6.8.0-155-generic
+2026-12-23 20:56:39
+mounts: 0
+drwxr-xr-x 4 root  root  4096 Dec 23 16:30 .
+drwxr-xr-x 3 root  root  4096 Dec 23 16:30 ..
+drwxr-xr-x 2 admin admin 4096 Dec 23 16:30 .skills
+dr-xr-xr-x 2 root  root  4096 Dec 23 16:30 projects
+disk:
+raid6: using neon recovery algorithm
+EXT4-fs (vda1): mounted filesystem 60322c3c-151a-47ca-8f89-0d7ebf943c55 ro with ordered data mode. Quota mode: none.
+EXT4-fs (vda1): re-mounted 60322c3c-151a-47ca-8f89-0d7ebf943c55 r/w.
+EXT4-fs (vda16): mounted filesystem 1b0f1333-ce85-4164-b907-89c20b5246d9 r/w with ordered data mode. Quota mode: none.
+records:
+connections.json 104 bytes: [{"nodeId":"srv_9upcq70N48iCz6I_YSvpuKp7nesPoxW3","nodeName":"office","name":"projects","ended":false}]
+
+== e834-c
+study
+7.0.0-44-generic
+2026-12-23 20:56:42
+mounts: 0
+drwxr-xr-x 4 root  root  4096 Dec 23 16:30 .
+drwxr-xr-x 3 root  root  4096 Dec 23 16:30 ..
+drwxr-xr-x 2 admin admin 4096 Dec 23 16:30 .skills
+dr-xr-xr-x 2 root  root  4096 Dec 23 16:30 projects
+disk:
+raid6: using neon recovery algorithm
+EXT4-fs (vda1): mounted filesystem 60322c3c-151a-47ca-8f89-0d7ebf943c55 ro with ordered data mode. Quota mode: none.
+EXT4-fs (vda1): re-mounted 60322c3c-151a-47ca-8f89-0d7ebf943c55 r/w.
+EXT4-fs (vda16): mounted filesystem 1b0f1333-ce85-4164-b907-89c20b5246d9 r/w with ordered data mode. Quota mode: none.
+records:
+connections.json 104 bytes: [{"nodeId":"srv_9upcq70N48iCz6I_YSvpuKp7nesPoxW3","nodeName":"office","name":"projects","ended":false}]
+
+== files written on the office before the crash
+before.txt e02-r1 e02-r2 e02-r3 e02-r4 e03-laptop e03-study ro 
+from-office-before
+e02-r2: 155 entries, git fsck errors 0, commits 33
+e02-r3: 155 entries, git fsck errors 0, commits 33
+e02-r4: 155 entries, git fsck errors 0, commits 33
+zero-byte files in e02 runs: 0

@@ -8,6 +8,10 @@ export type AgentRunMetadata = {
   runId: string;
   agentDefinitionId: string;
   workspaceRootPath: string;
+  /**
+   * The run's own folder, as read from where the record is. The stored value is written but not read: migrations
+   * released before still refuse a record without it.
+   */
   memoryDir: string;
   llmModelIdentifier: string;
   llmConfig: Record<string, unknown> | null;

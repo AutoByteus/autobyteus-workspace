@@ -20,7 +20,12 @@ import { MinimaxLLM } from './api/minimax-llm.js';
 import { LLMProvider } from './providers.js';
 import { qwenSupportedModelDefinitions } from './qwen-supported-model-definitions.js';
 import { anthropicSupportedModelDefinitions } from './anthropic-supported-model-definitions.js';
-import { pricing } from './supported-model-pricing.js';
+import {
+  createGemini31ProPricing,
+  createGeminiFlashPricing,
+  createOpenAILongContextPricing,
+  pricing,
+} from './supported-model-pricing.js';
 
 const createOpenAIReasoningSchema = (efforts: string[], defaultEffort: string) => new ParameterSchema([
   new ParameterDefinition({
@@ -50,42 +55,6 @@ const openaiGpt56ReasoningSchema = createOpenAIReasoningSchema(
   'medium',
 );
 const openaiAstraReasoningSchema = createOpenAIReasoningSchema(['low', 'medium', 'high', 'xhigh', 'max'], 'medium');
-
-const roundCatalogPrice = (value: number): number => Number(value.toFixed(10));
-
-/** Cache read defaults to 10% of input; a model with another published cache-read price passes it explicitly. */
-const createOpenAILongContextPricing = (
-  input: number,
-  output: number,
-  pricingEffectiveDate: string,
-  options: { cachedInputReadTokenPricing?: number } = {},
-): TokenPricingConfig => {
-  const cacheRead = roundCatalogPrice(options.cachedInputReadTokenPricing ?? input * 0.1);
-  const cacheWrite = roundCatalogPrice(input * 1.25);
-  return pricing(input, output, {
-    pricingEffectiveDate,
-    cachedInputReadTokenPricing: cacheRead,
-    cachedInputWriteTokenPricing: cacheWrite,
-    inputTokenPricingTiers: [
-      {
-        tierId: 'standard_le_272k',
-        maxInputTokens: 272_000,
-        inputTokenPricing: input,
-        outputTokenPricing: output,
-        cachedInputReadTokenPricing: cacheRead,
-        cachedInputWriteTokenPricing: cacheWrite,
-      },
-      {
-        tierId: 'long_context_gt_272k',
-        maxInputTokens: null,
-        inputTokenPricing: roundCatalogPrice(input * 2),
-        outputTokenPricing: roundCatalogPrice(output * 1.5),
-        cachedInputReadTokenPricing: roundCatalogPrice(cacheRead * 2),
-        cachedInputWriteTokenPricing: roundCatalogPrice(cacheWrite * 2),
-      },
-    ],
-  });
-};
 
 const deepseekV4Schema = new ParameterSchema([
   new ParameterDefinition({
@@ -307,27 +276,7 @@ export const supportedModelDefinitions: SupportedModelDefinition[] = [
     provider: LLMProvider.GEMINI,
     llmClass: GeminiLLM,
     canonicalName: 'gemini-3.1-pro-preview', staticMetadata: createStaticModelMetadata(1048576, 1048576, 65536, 'https://ai.google.dev/gemini-api/docs/gemini-3', '2026-04-09', GEMINI_MEDIA_CAPABILITIES),
-    defaultConfig: new LLMConfig({
-      pricingConfig: pricing(2.0, 12.0, {
-        cachedInputReadTokenPricing: 0.2,
-        inputTokenPricingTiers: [
-          {
-            tierId: 'prompt_le_200k',
-            maxInputTokens: 200_000,
-            inputTokenPricing: 2.0,
-            outputTokenPricing: 12.0,
-            cachedInputReadTokenPricing: 0.2,
-          },
-          {
-            tierId: 'prompt_gt_200k',
-            maxInputTokens: null,
-            inputTokenPricing: 4.0,
-            outputTokenPricing: 18.0,
-            cachedInputReadTokenPricing: 0.4,
-          },
-        ],
-      })
-    }),
+    defaultConfig: new LLMConfig({ pricingConfig: createGemini31ProPricing() }),
     configSchema: geminiSchema
   },
   {
@@ -336,18 +285,7 @@ export const supportedModelDefinitions: SupportedModelDefinition[] = [
     provider: LLMProvider.GEMINI,
     llmClass: GeminiLLM,
     canonicalName: 'gemini-3.8-flash', staticMetadata: createStaticModelMetadata(1048576, 1048576, 65536, 'https://ai.google.dev/gemini-api/docs/models/gemini-3.8-flash', '2026-09-02', GEMINI_MEDIA_CAPABILITIES),
-    defaultConfig: new LLMConfig({ pricingConfig: pricing(0.75, 3.75, {
-      cachedInputReadTokenPricing: 0.075,
-      pricingEffectiveDate: '2026-09-02',
-      pricingScheduleHistory: [
-        { kind: 'fixed', scheduleId: 'gemini-3-8-flash-introductory-2026-09-02', effectiveFrom: null,
-          period: { periodId: 'introductory', inputTokenPricing: 0.75, outputTokenPricing: 3.75, cachedInputReadTokenPricing: 0.075,
-            trustedDimensions: { input: true, output: true, cachedInputRead: true, cachedInputWrite: false, cachedInputWrite5m: false, cachedInputWrite1h: false } } },
-        { kind: 'fixed', scheduleId: 'gemini-3-8-flash-standard-2027-01-01', effectiveFrom: '2027-01-01T00:00:00Z',
-          period: { periodId: 'standard', inputTokenPricing: 1.5, outputTokenPricing: 7.5, cachedInputReadTokenPricing: 0.15,
-            trustedDimensions: { input: true, output: true, cachedInputRead: true, cachedInputWrite: false, cachedInputWrite5m: false, cachedInputWrite1h: false } } },
-      ],
-    }) }),
+    defaultConfig: new LLMConfig({ pricingConfig: createGeminiFlashPricing('gemini-3-8-flash', '2026-09-02') }),
     configSchema: geminiSchema
   },
 

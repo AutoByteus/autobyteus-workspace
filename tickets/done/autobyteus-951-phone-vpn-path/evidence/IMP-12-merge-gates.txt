@@ -1,0 +1,33 @@
+IMP-12  Cheap whole-tree checks after the merge of origin/personal (CRR-003)
+Commit: workspace 1b482c607b (merge of origin/personal 422c4228d3, contract version 9 in the merge commit).
+Date: 2026-12-26. Environment: macOS, env -i. The typechecks, guards and catalog ran on the merge tree before
+its commit (the same content); contract-dist, module cycles and the secret gate ran after it.
+
+$ pnpm -C autobyteus-server-ts typecheck
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 10.6s
+[typecheck] server tests (tsconfig.tests.json): 760 errors, exit 2, 34.0s
+[typecheck] production errors: 0; test-file errors: 760 in 261 files (baseline 760 in 261 files)
+[typecheck] PASS
+
+$ pnpm -C autobyteus-web typecheck
+[typecheck] Nuxt app (tsconfig.json): 58 errors, exit 2, 47.1s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 2.1s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 0.6s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 25.7s
+[typecheck] production errors: 0; test-file errors: 84 in 34 files (baseline 84 in 34 files)
+[typecheck] PASS
+
+$ pnpm -C autobyteus-web guard:web-boundary, guard:localization-boundary, icons:check, audit:localization-literals
+[guard:web-boundary] Passed. [guard:localization-boundary] Passed. [icons] the bundle is current. Audit: no finding.
+$ pnpm check:test-catalog
+check:test-catalog: 3797 test files in 66 groups, 722 folder lines; OK
+$ pnpm check:module-cycles --ticket
+new reciprocal folder pairs: 0; result: no new reciprocal folder pair (exit 0); review: no finding
+$ pnpm check:contract-dist
+[check:contract-dist] building autobyteus-agent-presentation-contracts, autobyteus-collaboration-stream-contracts, autobyteus-team-stream-contracts
+[check:contract-dist] PASS: the tracked dist/ of 3 contract packages matches their source.
+$ bash scripts/check_secrets.sh origin/personal..HEAD
+secret gate: scanning 30 commit(s) in origin/personal..HEAD; secret gate: PASS (no secrets found)
+
+The merged tree differs from origin/personal in the 88 files outside tickets/ that the ticket had changed, and no
+other (git diff --name-only, compared with the list from before the merge).

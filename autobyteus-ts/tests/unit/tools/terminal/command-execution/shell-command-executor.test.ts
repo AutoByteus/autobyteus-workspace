@@ -3,12 +3,13 @@ import { beforeDeadline } from '../../../../../src/tools/terminal/command-execut
 import { ShellCommandExecutor } from '../../../../../src/tools/terminal/command-execution/shell-command-executor.js';
 import { NonInteractiveShellResolver } from '../../../../../src/tools/terminal/command-execution/non-interactive-shell-resolver.js';
 import { NativeCommandProcessScope } from '../../../../../src/tools/terminal/command-execution/native-command-process-scope.js';
+import { endedCall } from '../../../../helpers/ended-shell-call.js';
 it('reports unsupported WSL launch without fabricating a PID, exit 0 or a foreground end', async () => {
   const resolver = new NonInteractiveShellResolver({ platform: 'win32', ensureWslAvailable: () => '/nonexistent/task-wsl',
     selectWslDistro: () => 'test-only', windowsPathToWsl: () => '/tmp' });
   const scope = new NativeCommandProcessScope();
   const before = Date.now();
-  const result = await new ShellCommandExecutor().execute(resolver.resolve('true', '/tmp'), scope, { timeoutSeconds: 30 });
+  const result = await new ShellCommandExecutor().execute(resolver.resolve('true', '/tmp'), scope, { timeoutSeconds: 30 }).then(endedCall);
   expect(result.exitCode).toBeNull(); expect(result.timedOut).toBe(false); expect(result.stderr).toMatch(/ENOENT|launch/);
   // autobyteus-524 AC-003: a launch that fails outright reports at once, with its own reason, not after the start limit.
   expect(Date.now() - before).toBeLessThan(5_000);
@@ -31,7 +32,7 @@ const invocation = new NonInteractiveShellResolver().resolve('true', '/tmp');
 it('fails a start that never completes after the applied limit, and says how long it was given', async () => {
   const deadlines: number[] = [];
   const before = Date.now();
-  const result = await new ShellCommandExecutor().execute(invocation, hangingScope(deadlines), { timeoutSeconds: 1 });
+  const result = await new ShellCommandExecutor().execute(invocation, hangingScope(deadlines), { timeoutSeconds: 1 }).then(endedCall);
   expect(Date.now() - before).toBeGreaterThanOrEqual(900);
   expect(deadlines[0]).toBeGreaterThan(900); expect(deadlines[0]).toBeLessThanOrEqual(1_000);
   expect(result.exitCode).toBeNull(); expect(result.stdout).toBe('');
@@ -42,7 +43,7 @@ it.each([[null, 30_000], [60, 30_000], [10, 10_000]] as const)('gives a call wit
   const scope = { isOpen: true, start: (_invocation: unknown, deadline: number) => {
     deadlines.push(deadline - Date.now()); return Promise.reject(new Error('Command control deadline exceeded'));
   } } as unknown as NativeCommandProcessScope;
-  const result = await new ShellCommandExecutor().execute(invocation, scope, { timeoutSeconds });
+  const result = await new ShellCommandExecutor().execute(invocation, scope, { timeoutSeconds }).then(endedCall);
   expect(deadlines[0]).toBeGreaterThan(limit - 100); expect(deadlines[0]).toBeLessThanOrEqual(limit);
   expect(result.stderr).toBe(`Command did not start within ${limit / 1000} s: Command control deadline exceeded\n`);
 });
@@ -63,7 +64,7 @@ it('ends a call stopped during a slow start as that Stop, not as a start failure
   } as unknown as NativeCommandProcessScope;
   const controller = new AbortController();
   setTimeout(() => controller.abort(), 50);
-  const result = await new ShellCommandExecutor().execute(invocation, scope, { timeoutSeconds: 30, signal: controller.signal });
+  const result = await new ShellCommandExecutor().execute(invocation, scope, { timeoutSeconds: 30, signal: controller.signal }).then(endedCall);
   expect([result.timedOut, result.exitCode, result.stdout]).toEqual([true, null, '']);
   expect(result.stderr).toBe('tool-abort\n');
 });

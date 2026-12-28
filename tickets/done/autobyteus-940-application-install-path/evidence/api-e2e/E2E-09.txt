@@ -1,0 +1,22 @@
+case E2E-09 | 2026-12-24 00:22:43 | commit 9327c18eec | node evidence/api-e2e/probes/e2e-09-devkit.mjs
+environment: macOS 26.7.5 arm64; desktop app built from the worktree, isolated instance iso-63458-ca88 (own data and ports); Node 22.23.1
+  devkit| [typecheck] 12:22:44 AM - Starting compilation in watch mode...
+  devkit| Studio GraphQL request failed with HTTP 401.
+  ok: without a credential the published command does not import
+direct run ends with: [typecheck] 12:22:44 AM - Starting compilation in watch mode... / Studio GraphQL request failed with HTTP 401.
+  devkit| [typecheck] 12:22:45 AM - Starting compilation in watch mode...
+  devkit| Studio package ready: application-local:%2Fprivate%2Ftmp%2Fab940.kjiGrj%2Fdk%2Fwork%2Frolefolder%2Fdist%2Fimportable-package
+  devkit| Use Studio's “Reload application” action to remount the current application view.
+imported as application-local:%2Fprivate%2Ftmp%2Fab940.kjiGrj%2Fdk%2Fwork%2Frolefolder%2Fdist%2Fimportable-package
+  devkit| [typecheck] 12:22:46 AM - Found 0 errors. Watching for file changes.
+  ok: the developer's folder application opens in the desktop app
+  screenshot: E2E-09-dev-imported.png
+  devkit| Application source changed: src/frontend/app.ts
+  devkit| Studio package ready: application-local:%2Fprivate%2Ftmp%2Fab940.kjiGrj%2Fdk%2Fwork%2Frolefolder%2Fdist%2Fimportable-package
+  devkit| Studio package reload complete; remount the view with “Reload application”.
+  devkit| [typecheck] 12:22:47 AM - File change detected. Starting incremental compilation...
+  devkit| [typecheck] 12:22:47 AM - Found 0 errors. Watching for file changes.
+  screenshot: E2E-09-dev-reloaded.png
+requests the developer command made: ["POST /graphql 200","POST /rest/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246746d7025324661623934302e6b6a6947726a253246646b253246776f726b253246726f6c65666f6c64657225324664697374253246696d706f727461626c652d7061636b616765__726f6c65666f6c646572/backend/reload 200"]
+E2E-09 | Pass
+exit 0

@@ -1,0 +1,288 @@
+# command: env -i PATH HOME=<real, signed-in CLI> TMPDIR RUN_CLAUDE_E2E=1 node_modules/.bin/vitest run tests/e2e/runtime/claude-runtime/claude-agent-background-task.e2e.test.ts --reporter=verbose --no-watch --maxWorkers=2
+# commit: 8b03949c9d2a32e349c8ba4a942dc834c3c79702 (worktree may hold this round's uncommitted test file and documents; product code unchanged)
+# env: macOS 25.6.0, node v22.23.1, load { 30.43 27.93 29.62 }
+# date: 2026-12-25T19:18:55Z
+# case: L6-CL
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.12 [39m[90m/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-925-message-to-busy-agent/autobyteus-server-ts[39m
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-925-message-to-busy-agent/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+Applying migration `20261223120000_token_usage_runtime_models`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+  └─ 20261223120000_token_usage_runtime_models/
+    └─ migration.sql
+
+[90mstdout[2m | tests/e2e/runtime/claude-runtime/claude-agent-background-task.e2e.test.ts
+[22m[39mAgentFactory (Singleton) initialized.
+
+(node:93595) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+[90mstdout[2m | tests/e2e/runtime/claude-runtime/claude-agent-background-task.e2e.test.ts[2m > [22m[2mClaude runtime background tasks (live E2E)[2m > [22m[2mshows a background Bash command as running, then completed with its summary, alongside the unchanged completion notice and Claude-initiated turn (path-claude)
+[22m[39mPlatform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-925-message-to-busy-agent/autobyteus-server-ts
+App data directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-925-message-to-busy-agent/autobyteus-server-ts/tests/.tmp/server-data
+
+[90mstdout[2m | tests/e2e/runtime/claude-runtime/claude-agent-background-task.e2e.test.ts[2m > [22m[2mClaude runtime background tasks (live E2E)[2m > [22m[2mshows a background Bash command as running, then completed with its summary, alongside the unchanged completion notice and Claude-initiated turn (path-claude)
+[22m[39mAgent websocket attached for run claude-live-background-task-5755e8b4-2769-46b1-bb80-83aad44d3805
+
+[90mstdout[2m | tests/e2e/runtime/claude-runtime/claude-agent-background-task.e2e.test.ts[2m > [22m[2mClaude runtime background tasks (live E2E)[2m > [22m[2mshows a background Bash command as running, then completed with its summary, alongside the unchanged completion notice and Claude-initiated turn (path-claude)
+[22m[39mCreated agent session be557ecd-a160-4dc8-8ac7-f7d6247efa9c for run claude-live-background-task-5755e8b4-2769-46b1-bb80-83aad44d3805
+Agent WebSocket connected: session=be557ecd-a160-4dc8-8ac7-f7d6247efa9c, run=claude-live-background-task-5755e8b4-2769-46b1-bb80-83aad44d3805
+
+[90mstdout[2m | tests/e2e/runtime/claude-runtime/claude-agent-background-task.e2e.test.ts[2m > [22m[2mClaude runtime background tasks (live E2E)[2m > [22m[2mshows a background Bash command as running, then completed with its summary, alongside the unchanged completion notice and Claude-initiated turn (path-claude)
+[22m[39mprisma:info Starting a sqlite pool with 21 connections.
+
+[90mstdout[2m | tests/e2e/runtime/claude-runtime/claude-agent-background-task.e2e.test.ts[2m > [22m[2mClaude runtime background tasks (live E2E)[2m > [22m[2mshows a background Bash command as running, then completed with its summary, alongside the unchanged completion notice and Claude-initiated turn (path-claude)
+[22m[39mClosed agent session be557ecd-a160-4dc8-8ac7-f7d6247efa9c
+Agent WebSocket disconnected: be557ecd-a160-4dc8-8ac7-f7d6247efa9c
+
+[90mstdout[2m | tests/e2e/runtime/claude-runtime/claude-agent-background-task.e2e.test.ts[2m > [22m[2mClaude runtime background tasks (live E2E)[2m > [22m[2mshows a background Bash command as running, then completed with its summary, alongside the unchanged completion notice and Claude-initiated turn (sdk-bundled-claude)
+[22m[39mAgent websocket attached for run claude-live-background-task-bcc00a25-1f67-4fc7-b6bf-64bde1a1f4e0
+
+[90mstdout[2m | tests/e2e/runtime/claude-runtime/claude-agent-background-task.e2e.test.ts[2m > [22m[2mClaude runtime background tasks (live E2E)[2m > [22m[2mshows a background Bash command as running, then completed with its summary, alongside the unchanged completion notice and Claude-initiated turn (sdk-bundled-claude)
+[22m[39mCreated agent session 37e2cfcc-5749-4b7d-abad-1cc80f7bee5c for run claude-live-background-task-bcc00a25-1f67-4fc7-b6bf-64bde1a1f4e0
+Agent WebSocket connected: session=37e2cfcc-5749-4b7d-abad-1cc80f7bee5c, run=claude-live-background-task-bcc00a25-1f67-4fc7-b6bf-64bde1a1f4e0
+
+ [32m✓[39m tests/e2e/runtime/claude-runtime/claude-agent-background-task.e2e.test.ts[2m > [22mClaude runtime background tasks (live E2E)[2m > [22mshows a background Bash command as running, then completed with its summary, alongside the unchanged completion notice and Claude-initiated turn (path-claude)[33m 24876[2mms[22m[39m
+[90mstdout[2m | tests/e2e/runtime/claude-runtime/claude-agent-background-task.e2e.test.ts[2m > [22m[2mClaude runtime background tasks (live E2E)[2m > [22m[2mshows a background Bash command as running, then completed with its summary, alongside the unchanged completion notice and Claude-initiated turn (sdk-bundled-claude)
+[22m[39mClosed agent session 37e2cfcc-5749-4b7d-abad-1cc80f7bee5c
+Agent WebSocket disconnected: 37e2cfcc-5749-4b7d-abad-1cc80f7bee5c
+
+[90mstdout[2m | tests/e2e/runtime/claude-runtime/claude-agent-background-task.e2e.test.ts[2m > [22m[2mClaude runtime background tasks (live E2E)[2m > [22m[2mshows a failing background command as failed with the CLI's exit-code summary (path-claude)
+[22m[39mAgent websocket attached for run claude-live-background-fail-8ff7a707-b49c-447e-9e2a-d3f730128b02
+
+[90mstdout[2m | tests/e2e/runtime/claude-runtime/claude-agent-background-task.e2e.test.ts[2m > [22m[2mClaude runtime background tasks (live E2E)[2m > [22m[2mshows a failing background command as failed with the CLI's exit-code summary (path-claude)
+[22m[39mCreated agent session e6b4af9a-bd05-4696-8591-e98996ca47df for run claude-live-background-fail-8ff7a707-b49c-447e-9e2a-d3f730128b02
+Agent WebSocket connected: session=e6b4af9a-bd05-4696-8591-e98996ca47df, run=claude-live-background-fail-8ff7a707-b49c-447e-9e2a-d3f730128b02
+
+ [32m✓[39m tests/e2e/runtime/claude-runtime/claude-agent-background-task.e2e.test.ts[2m > [22mClaude runtime background tasks (live E2E)[2m > [22mshows a background Bash command as running, then completed with its summary, alongside the unchanged completion notice and Claude-initiated turn (sdk-bundled-claude)[33m 26156[2mms[22m[39m
+[90mstdout[2m | tests/e2e/runtime/claude-runtime/claude-agent-background-task.e2e.test.ts[2m > [22m[2mClaude runtime background tasks (live E2E)[2m > [22m[2mshows a failing background command as failed with the CLI's exit-code summary (path-claude)
+[22m[39mClosed agent session e6b4af9a-bd05-4696-8591-e98996ca47df
+Agent WebSocket disconnected: e6b4af9a-bd05-4696-8591-e98996ca47df
+
+[90mstdout[2m | tests/e2e/runtime/claude-runtime/claude-agent-background-task.e2e.test.ts[2m > [22m[2mClaude runtime background tasks (live E2E)[2m > [22m[2mshows a failing background command as failed with the CLI's exit-code summary (sdk-bundled-claude)
+[22m[39mAgent websocket attached for run claude-live-background-fail-67d9bac6-1fee-402a-b706-a63faa7f3e4a
+
+[90mstdout[2m | tests/e2e/runtime/claude-runtime/claude-agent-background-task.e2e.test.ts[2m > [22m[2mClaude runtime background tasks (live E2E)[2m > [22m[2mshows a failing background command as failed with the CLI's exit-code summary (sdk-bundled-claude)
+[22m[39mCreated agent session 1688738f-369d-4e34-a10d-eacab90060b9 for run claude-live-background-fail-67d9bac6-1fee-402a-b706-a63faa7f3e4a
+Agent WebSocket connected: session=1688738f-369d-4e34-a10d-eacab90060b9, run=claude-live-background-fail-67d9bac6-1fee-402a-b706-a63faa7f3e4a
+
+ [32m✓[39m tests/e2e/runtime/claude-runtime/claude-agent-background-task.e2e.test.ts[2m > [22mClaude runtime background tasks (live E2E)[2m > [22mshows a failing background command as failed with the CLI's exit-code summary (path-claude)[33m 7387[2mms[22m[39m
+[90mstdout[2m | tests/e2e/runtime/claude-runtime/claude-agent-background-task.e2e.test.ts[2m > [22m[2mClaude runtime background tasks (live E2E)[2m > [22m[2mshows a failing background command as failed with the CLI's exit-code summary (sdk-bundled-claude)
+[22m[39mClosed agent session 1688738f-369d-4e34-a10d-eacab90060b9
+Agent WebSocket disconnected: 1688738f-369d-4e34-a10d-eacab90060b9
+
+[90mstdout[2m | tests/e2e/runtime/claude-runtime/claude-agent-background-task.e2e.test.ts[2m > [22m[2mClaude runtime background tasks (live E2E)[2m > [22m[2mlists no entry for foreground work: a foreground Bash command emits CLI task frames but stays only a tool call (REQ-008) (path-claude)
+[22m[39mAgent websocket attached for run claude-live-foreground-bash-afc8a4d5-6137-4a12-9dd0-9cc7d54fc75b
+
+[90mstdout[2m | tests/e2e/runtime/claude-runtime/claude-agent-background-task.e2e.test.ts[2m > [22m[2mClaude runtime background tasks (live E2E)[2m > [22m[2mlists no entry for foreground work: a foreground Bash command emits CLI task frames but stays only a tool call (REQ-008) (path-claude)
+[22m[39mCreated agent session 69ec4e26-8ec8-45a5-aaba-c7028a4f91d1 for run claude-live-foreground-bash-afc8a4d5-6137-4a12-9dd0-9cc7d54fc75b
+Agent WebSocket connected: session=69ec4e26-8ec8-45a5-aaba-c7028a4f91d1, run=claude-live-foreground-bash-afc8a4d5-6137-4a12-9dd0-9cc7d54fc75b
+
+ [32m✓[39m tests/e2e/runtime/claude-runtime/claude-agent-background-task.e2e.test.ts[2m > [22mClaude runtime background tasks (live E2E)[2m > [22mshows a failing background command as failed with the CLI's exit-code summary (sdk-bundled-claude)[33m 8431[2mms[22m[39m
+[90mstdout[2m | tests/e2e/runtime/claude-runtime/claude-agent-background-task.e2e.test.ts[2m > [22m[2mClaude runtime background tasks (live E2E)[2m > [22m[2mlists no entry for foreground work: a foreground Bash command emits CLI task frames but stays only a tool call (REQ-008) (path-claude)
+[22m[39mClosed agent session 69ec4e26-8ec8-45a5-aaba-c7028a4f91d1
+Agent WebSocket disconnected: 69ec4e26-8ec8-45a5-aaba-c7028a4f91d1
+
+[90mstdout[2m | tests/e2e/runtime/claude-runtime/claude-agent-background-task.e2e.test.ts[2m > [22m[2mClaude runtime background tasks (live E2E)[2m > [22m[2mlists no entry for foreground work: a foreground Bash command emits CLI task frames but stays only a tool call (REQ-008) (sdk-bundled-claude)
+[22m[39mAgent websocket attached for run claude-live-foreground-bash-b1a3e6ef-5789-4213-9f52-c42ed8b28fc7
+
+[90mstdout[2m | tests/e2e/runtime/claude-runtime/claude-agent-background-task.e2e.test.ts[2m > [22m[2mClaude runtime background tasks (live E2E)[2m > [22m[2mlists no entry for foreground work: a foreground Bash command emits CLI task frames but stays only a tool call (REQ-008) (sdk-bundled-claude)
+[22m[39mCreated agent session 795521ab-273c-4ba0-841b-462282d90908 for run claude-live-foreground-bash-b1a3e6ef-5789-4213-9f52-c42ed8b28fc7
+Agent WebSocket connected: session=795521ab-273c-4ba0-841b-462282d90908, run=claude-live-foreground-bash-b1a3e6ef-5789-4213-9f52-c42ed8b28fc7
+
+ [32m✓[39m tests/e2e/runtime/claude-runtime/claude-agent-background-task.e2e.test.ts[2m > [22mClaude runtime background tasks (live E2E)[2m > [22mlists no entry for foreground work: a foreground Bash command emits CLI task frames but stays only a tool call (REQ-008) (path-claude)[33m 9851[2mms[22m[39m
+[90mstdout[2m | tests/e2e/runtime/claude-runtime/claude-agent-background-task.e2e.test.ts[2m > [22m[2mClaude runtime background tasks (live E2E)[2m > [22m[2mlists no entry for foreground work: a foreground Bash command emits CLI task frames but stays only a tool call (REQ-008) (sdk-bundled-claude)
+[22m[39mClosed agent session 795521ab-273c-4ba0-841b-462282d90908
+Agent WebSocket disconnected: 795521ab-273c-4ba0-841b-462282d90908
+
+[90mstdout[2m | tests/e2e/runtime/claude-runtime/claude-agent-background-task.e2e.test.ts[2m > [22m[2mClaude runtime background tasks (live E2E)[2m > [22m[2mkeeps the entry running across a turn-level Stop and marks it stopped when the run is terminated (MP-003, AC-011) (path-claude)
+[22m[39mAgent websocket attached for run claude-live-background-stop-terminate-99f9ad3a-e432-45fb-a27f-1c404972922c
+
+[90mstdout[2m | tests/e2e/runtime/claude-runtime/claude-agent-background-task.e2e.test.ts[2m > [22m[2mClaude runtime background tasks (live E2E)[2m > [22m[2mkeeps the entry running across a turn-level Stop and marks it stopped when the run is terminated (MP-003, AC-011) (path-claude)
+[22m[39mCreated agent session 7d54a2d6-7ed1-454e-996a-d74e2b72669a for run claude-live-background-stop-terminate-99f9ad3a-e432-45fb-a27f-1c404972922c
+Agent WebSocket connected: session=7d54a2d6-7ed1-454e-996a-d74e2b72669a, run=claude-live-background-stop-terminate-99f9ad3a-e432-45fb-a27f-1c404972922c
+
+ [32m✓[39m tests/e2e/runtime/claude-runtime/claude-agent-background-task.e2e.test.ts[2m > [22mClaude runtime background tasks (live E2E)[2m > [22mlists no entry for foreground work: a foreground Bash command emits CLI task frames but stays only a tool call (REQ-008) (sdk-bundled-claude)[33m 10651[2mms[22m[39m
+[90mstdout[2m | tests/e2e/runtime/claude-runtime/claude-agent-background-task.e2e.test.ts[2m > [22m[2mClaude runtime background tasks (live E2E)[2m > [22m[2mkeeps the entry running across a turn-level Stop and marks it stopped when the run is terminated (MP-003, AC-011) (path-claude)
+[22m[39mClosed agent session 7d54a2d6-7ed1-454e-996a-d74e2b72669a
+Agent WebSocket disconnected: 7d54a2d6-7ed1-454e-996a-d74e2b72669a
+
+[90mstdout[2m | tests/e2e/runtime/claude-runtime/claude-agent-background-task.e2e.test.ts[2m > [22m[2mClaude runtime background tasks (live E2E)[2m > [22m[2mkeeps the entry running across a turn-level Stop and marks it stopped when the run is terminated (MP-003, AC-011) (sdk-bundled-claude)
+[22m[39mAgent websocket attached for run claude-live-background-stop-terminate-aa4d0fbb-061f-45c5-9bd5-fa7a4fcb8d22
+
+[90mstdout[2m | tests/e2e/runtime/claude-runtime/claude-agent-background-task.e2e.test.ts[2m > [22m[2mClaude runtime background tasks (live E2E)[2m > [22m[2mkeeps the entry running across a turn-level Stop and marks it stopped when the run is terminated (MP-003, AC-011) (sdk-bundled-claude)
+[22m[39mCreated agent session a4d170db-97ab-43b3-b2cf-6a38c63e67b7 for run claude-live-background-stop-terminate-aa4d0fbb-061f-45c5-9bd5-fa7a4fcb8d22
+Agent WebSocket connected: session=a4d170db-97ab-43b3-b2cf-6a38c63e67b7, run=claude-live-background-stop-terminate-aa4d0fbb-061f-45c5-9bd5-fa7a4fcb8d22
+
+ [32m✓[39m tests/e2e/runtime/claude-runtime/claude-agent-background-task.e2e.test.ts[2m > [22mClaude runtime background tasks (live E2E)[2m > [22mkeeps the entry running across a turn-level Stop and marks it stopped when the run is terminated (MP-003, AC-011) (path-claude)[33m 8221[2mms[22m[39m
+[90mstdout[2m | tests/e2e/runtime/claude-runtime/claude-agent-background-task.e2e.test.ts[2m > [22m[2mClaude runtime background tasks (live E2E)[2m > [22m[2mkeeps the entry running across a turn-level Stop and marks it stopped when the run is terminated (MP-003, AC-011) (sdk-bundled-claude)
+[22m[39mClosed agent session a4d170db-97ab-43b3-b2cf-6a38c63e67b7
+Agent WebSocket disconnected: a4d170db-97ab-43b3-b2cf-6a38c63e67b7
+
+[90mstdout[2m | tests/e2e/runtime/claude-runtime/claude-agent-background-task.e2e.test.ts[2m > [22m[2mClaude runtime background tasks (live E2E)[2m > [22m[2mmarks a running entry stopped when the Claude CLI process dies unexpectedly (AC-011) (path-claude)
+[22m[39mAgent websocket attached for run claude-live-background-crash-82c64c02-6417-43e5-b230-59e50ff0c2ea
+
+[90mstdout[2m | tests/e2e/runtime/claude-runtime/claude-agent-background-task.e2e.test.ts[2m > [22m[2mClaude runtime background tasks (live E2E)[2m > [22m[2mmarks a running entry stopped when the Claude CLI process dies unexpectedly (AC-011) (path-claude)
+[22m[39mCreated agent session bbc83d87-d6a8-4017-ac30-5f0ea4b4be3a for run claude-live-background-crash-82c64c02-6417-43e5-b230-59e50ff0c2ea
+Agent WebSocket connected: session=bbc83d87-d6a8-4017-ac30-5f0ea4b4be3a, run=claude-live-background-crash-82c64c02-6417-43e5-b230-59e50ff0c2ea
+
+ [32m✓[39m tests/e2e/runtime/claude-runtime/claude-agent-background-task.e2e.test.ts[2m > [22mClaude runtime background tasks (live E2E)[2m > [22mkeeps the entry running across a turn-level Stop and marks it stopped when the run is terminated (MP-003, AC-011) (sdk-bundled-claude)[33m 10009[2mms[22m[39m
+[90mstderr[2m | tests/e2e/runtime/claude-runtime/claude-agent-background-task.e2e.test.ts[2m > [22m[2mClaude runtime background tasks (live E2E)[2m > [22m[2mmarks a running entry stopped when the Claude CLI process dies unexpectedly (AC-011) (path-claude)
+[22m[39mClaude process for run 'claude-live-background-crash-82c64c02-6417-43e5-b230-59e50ff0c2ea' exited: Error: Claude Code process terminated by signal SIGKILL
+    at Jk.getProcessExitError (file:///Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-925-message-to-busy-agent/node_modules/.pnpm/@anthropic-ai+claude-agent-sdk@0.3.280_@anthropic-ai+sdk@0.132.1_zod@4.3.6__@modelconte_ba12f93b41fd79b682e6258669c811d4/node_modules/@anthropic-ai/claude-agent-sdk/sdk.mjs:127:11802)
+    at ClaudeSdkChildReceipt.n (file:///Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-925-message-to-busy-agent/node_modules/.pnpm/@anthropic-ai+claude-agent-sdk@0.3.280_@anthropic-ai+sdk@0.132.1_zod@4.3.6__@modelconte_ba12f93b41fd79b682e6258669c811d4/node_modules/@anthropic-ai/claude-agent-sdk/sdk.mjs:127:15775)
+    at Object.onceWrapper (node:events:634:26)
+    at ClaudeSdkChildReceipt.emit (node:events:531:35)
+    at ClaudeSdkChildReceipt.deliverSdkExit (/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-925-message-to-busy-agent/autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-process-owner.ts:199:16)
+    at Socket.onStderrClose (/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-925-message-to-busy-agent/autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-process-owner.ts:188:33)
+    at Socket.emit (node:events:531:35)
+    at Pipe.<anonymous> (node:net:347:12)
+
+[90mstdout[2m | tests/e2e/runtime/claude-runtime/claude-agent-background-task.e2e.test.ts[2m > [22m[2mClaude runtime background tasks (live E2E)[2m > [22m[2mmarks a running entry stopped when the Claude CLI process dies unexpectedly (AC-011) (path-claude)
+[22m[39mClosed agent session bbc83d87-d6a8-4017-ac30-5f0ea4b4be3a
+Agent WebSocket disconnected: bbc83d87-d6a8-4017-ac30-5f0ea4b4be3a
+
+[90mstdout[2m | tests/e2e/runtime/claude-runtime/claude-agent-background-task.e2e.test.ts[2m > [22m[2mClaude runtime background tasks (live E2E)[2m > [22m[2mmarks a running entry stopped when the Claude CLI process dies unexpectedly (AC-011) (sdk-bundled-claude)
+[22m[39mAgent websocket attached for run claude-live-background-crash-0cb357d1-883a-47d5-a5b4-c1e641ae75f1
+
+[90mstdout[2m | tests/e2e/runtime/claude-runtime/claude-agent-background-task.e2e.test.ts[2m > [22m[2mClaude runtime background tasks (live E2E)[2m > [22m[2mmarks a running entry stopped when the Claude CLI process dies unexpectedly (AC-011) (sdk-bundled-claude)
+[22m[39mCreated agent session 6dd403a7-5a05-4e2d-a434-8c1fb603264b for run claude-live-background-crash-0cb357d1-883a-47d5-a5b4-c1e641ae75f1
+Agent WebSocket connected: session=6dd403a7-5a05-4e2d-a434-8c1fb603264b, run=claude-live-background-crash-0cb357d1-883a-47d5-a5b4-c1e641ae75f1
+
+ [32m✓[39m tests/e2e/runtime/claude-runtime/claude-agent-background-task.e2e.test.ts[2m > [22mClaude runtime background tasks (live E2E)[2m > [22mmarks a running entry stopped when the Claude CLI process dies unexpectedly (AC-011) (path-claude)[33m 3529[2mms[22m[39m
+[90mstderr[2m | tests/e2e/runtime/claude-runtime/claude-agent-background-task.e2e.test.ts[2m > [22m[2mClaude runtime background tasks (live E2E)[2m > [22m[2mmarks a running entry stopped when the Claude CLI process dies unexpectedly (AC-011) (sdk-bundled-claude)
+[22m[39mClaude process for run 'claude-live-background-crash-0cb357d1-883a-47d5-a5b4-c1e641ae75f1' exited: Error: Claude Code process terminated by signal SIGKILL
+    at Jk.getProcessExitError (file:///Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-925-message-to-busy-agent/node_modules/.pnpm/@anthropic-ai+claude-agent-sdk@0.3.280_@anthropic-ai+sdk@0.132.1_zod@4.3.6__@modelconte_ba12f93b41fd79b682e6258669c811d4/node_modules/@anthropic-ai/claude-agent-sdk/sdk.mjs:127:11802)
+    at ClaudeSdkChildReceipt.n (file:///Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-925-message-to-busy-agent/node_modules/.pnpm/@anthropic-ai+claude-agent-sdk@0.3.280_@anthropic-ai+sdk@0.132.1_zod@4.3.6__@modelconte_ba12f93b41fd79b682e6258669c811d4/node_modules/@anthropic-ai/claude-agent-sdk/sdk.mjs:127:15775)
+    at Object.onceWrapper (node:events:634:26)
+    at ClaudeSdkChildReceipt.emit (node:events:531:35)
+    at ClaudeSdkChildReceipt.deliverSdkExit (/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-925-message-to-busy-agent/autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-process-owner.ts:199:16)
+    at Socket.onStderrClose (/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-925-message-to-busy-agent/autobyteus-server-ts/src/runtime-management/claude/client/claude-sdk-process-owner.ts:188:33)
+    at Socket.emit (node:events:531:35)
+    at Pipe.<anonymous> (node:net:347:12)
+
+[90mstdout[2m | tests/e2e/runtime/claude-runtime/claude-agent-background-task.e2e.test.ts[2m > [22m[2mClaude runtime background tasks (live E2E)[2m > [22m[2mmarks a running entry stopped when the Claude CLI process dies unexpectedly (AC-011) (sdk-bundled-claude)
+[22m[39mClosed agent session 6dd403a7-5a05-4e2d-a434-8c1fb603264b
+Agent WebSocket disconnected: 6dd403a7-5a05-4e2d-a434-8c1fb603264b
+
+[90mstdout[2m | tests/e2e/runtime/claude-runtime/claude-agent-background-task.e2e.test.ts[2m > [22m[2mClaude runtime background tasks (live E2E)[2m > [22m[2mshows the command of a foreground Bash the CLI moves to the background after it started (UNK-001) (path-claude)
+[22m[39mAgent websocket attached for run claude-live-auto-background-cb8c9a82-74e7-4646-b0d5-daa2487d7cc5
+
+[90mstdout[2m | tests/e2e/runtime/claude-runtime/claude-agent-background-task.e2e.test.ts[2m > [22m[2mClaude runtime background tasks (live E2E)[2m > [22m[2mshows the command of a foreground Bash the CLI moves to the background after it started (UNK-001) (path-claude)
+[22m[39mCreated agent session aa8da47d-b96d-4212-a64d-0900ddbcf35a for run claude-live-auto-background-cb8c9a82-74e7-4646-b0d5-daa2487d7cc5
+Agent WebSocket connected: session=aa8da47d-b96d-4212-a64d-0900ddbcf35a, run=claude-live-auto-background-cb8c9a82-74e7-4646-b0d5-daa2487d7cc5
+
+ [32m✓[39m tests/e2e/runtime/claude-runtime/claude-agent-background-task.e2e.test.ts[2m > [22mClaude runtime background tasks (live E2E)[2m > [22mmarks a running entry stopped when the Claude CLI process dies unexpectedly (AC-011) (sdk-bundled-claude)[33m 4335[2mms[22m[39m
+[90mstdout[2m | tests/e2e/runtime/claude-runtime/claude-agent-background-task.e2e.test.ts[2m > [22m[2mClaude runtime background tasks (live E2E)[2m > [22m[2mshows the command of a foreground Bash the CLI moves to the background after it started (UNK-001) (path-claude)
+[22m[39mClosed agent session aa8da47d-b96d-4212-a64d-0900ddbcf35a
+Agent WebSocket disconnected: aa8da47d-b96d-4212-a64d-0900ddbcf35a
+
+[90mstdout[2m | tests/e2e/runtime/claude-runtime/claude-agent-background-task.e2e.test.ts[2m > [22m[2mClaude runtime background tasks (live E2E)[2m > [22m[2mshows the command of a foreground Bash the CLI moves to the background after it started (UNK-001) (sdk-bundled-claude)
+[22m[39mAgent websocket attached for run claude-live-auto-background-e787aabb-d6e8-4f9b-acf6-7c48f36e7730
+
+[90mstdout[2m | tests/e2e/runtime/claude-runtime/claude-agent-background-task.e2e.test.ts[2m > [22m[2mClaude runtime background tasks (live E2E)[2m > [22m[2mshows the command of a foreground Bash the CLI moves to the background after it started (UNK-001) (sdk-bundled-claude)
+[22m[39mCreated agent session 1f039c87-9a97-47ce-a05e-c9d2a303530e for run claude-live-auto-background-e787aabb-d6e8-4f9b-acf6-7c48f36e7730
+Agent WebSocket connected: session=1f039c87-9a97-47ce-a05e-c9d2a303530e, run=claude-live-auto-background-e787aabb-d6e8-4f9b-acf6-7c48f36e7730
+
+ [32m✓[39m tests/e2e/runtime/claude-runtime/claude-agent-background-task.e2e.test.ts[2m > [22mClaude runtime background tasks (live E2E)[2m > [22mshows the command of a foreground Bash the CLI moves to the background after it started (UNK-001) (path-claude)[33m 24884[2mms[22m[39m
+[90mstdout[2m | tests/e2e/runtime/claude-runtime/claude-agent-background-task.e2e.test.ts[2m > [22m[2mClaude runtime background tasks (live E2E)[2m > [22m[2mshows the command of a foreground Bash the CLI moves to the background after it started (UNK-001) (sdk-bundled-claude)
+[22m[39mClosed agent session 1f039c87-9a97-47ce-a05e-c9d2a303530e
+Agent WebSocket disconnected: 1f039c87-9a97-47ce-a05e-c9d2a303530e
+
+ [32m✓[39m tests/e2e/runtime/claude-runtime/claude-agent-background-task.e2e.test.ts[2m > [22mClaude runtime background tasks (live E2E)[2m > [22mshows the command of a foreground Bash the CLI moves to the background after it started (UNK-001) (sdk-bundled-claude)[33m 25221[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m12 passed[39m[22m[90m (12)[39m
+[2m   Start at [22m 20:18:55
+[2m   Duration [22m 169.42s[2m (transform 3.86s, setup 218ms, import 5.16s, tests 163.55s, environment 0ms)[22m
+
+===== exit 0

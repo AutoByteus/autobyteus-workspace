@@ -1,0 +1,35 @@
+Check: IMP-05
+Command or step: run 51745202979 of the same workflow (conclusion failure): the smoke had a case that ran the launcher under `powershell` with a native fake docker.cmd; the step from that case to its end
+Commit: 8fcd46d98a
+Environment: GitHub windows-latest, Windows PowerShell 5.1 started from the pwsh 7 smoke
+Date: 2026-12-25
+
+2026-12-25T07:15:27.6704266Z PASS  a taken port is retried five times, then the error says the volumes are kept
+2026-12-25T07:15:27.6861410Z PASS  docker resolves to the native fake
+2026-12-25T07:15:31.0569428Z FAIL  Windows PowerShell 5.1: one run for a missing address (0)
+2026-12-25T07:15:31.0570668Z Error response from daemon: No such object
+2026-12-25T07:15:31.0571903Z at Test-ContainerExists, D:\a\autobyteus-workspace\autobyteus-workspace\scripts\public\docker\autobyteus-docker.d\powershell\DockerRuntime.ps1: line 9
+2026-12-25T07:15:31.0573841Z at Test-NodeNameAvailable, D:\a\autobyteus-workspace\autobyteus-workspace\scripts\public\docker\autobyteus-docker.d\powershell\DockerRuntime.ps1: line 161
+2026-12-25T07:15:31.0575731Z at Get-NextNodeName, D:\a\autobyteus-workspace\autobyteus-workspace\scripts\public\docker\autobyteus-docker.d\powershell\DockerRuntime.ps1: line 169
+2026-12-25T07:15:31.0577518Z at New-Container, D:\a\autobyteus-workspace\autobyteus-workspace\scripts\public\docker\autobyteus-docker.d\powershell\DockerRuntime.ps1: line 491
+2026-12-25T07:15:31.0579295Z at Invoke-AutoByteusDocker, D:\a\autobyteus-workspace\autobyteus-workspace\scripts\public\docker\autobyteus-docker.d\powershell\Commands.ps1: line 291
+2026-12-25T07:15:31.0580980Z at autobyteus-docker, D:\a\autobyteus-workspace\autobyteus-workspace\scripts\public\docker\autobyteus-docker.ps1: line 117
+2026-12-25T07:15:31.0582700Z at <ScriptBlock>, D:\a\autobyteus-workspace\autobyteus-workspace\scripts\public\docker\autobyteus-docker.ps1: line 121
+2026-12-25T07:15:31.0583283Z at <ScriptBlock>, <No file>: line 1
+2026-12-25T07:15:31.0583548Z at <ScriptBlock>, <No file>: line 1
+2026-12-25T07:15:31.0583711Z
+2026-12-25T07:15:31.0595215Z FAIL  Windows PowerShell 5.1: the error holds Docker's text, the cause and the kept volumes
+2026-12-25T07:15:31.0596020Z Error response from daemon: No such object
+2026-12-25T07:15:31.0596928Z at Test-ContainerExists, D:\a\autobyteus-workspace\autobyteus-workspace\scripts\public\docker\autobyteus-docker.d\powershell\DockerRuntime.ps1: line 9
+2026-12-25T07:15:31.0598007Z at Test-NodeNameAvailable, D:\a\autobyteus-workspace\autobyteus-workspace\scripts\public\docker\autobyteus-docker.d\powershell\DockerRuntime.ps1: line 161
+2026-12-25T07:15:31.0600356Z at Get-NextNodeName, D:\a\autobyteus-workspace\autobyteus-workspace\scripts\public\docker\autobyteus-docker.d\powershell\DockerRuntime.ps1: line 169
+2026-12-25T07:15:31.0601585Z at New-Container, D:\a\autobyteus-workspace\autobyteus-workspace\scripts\public\docker\autobyteus-docker.d\powershell\DockerRuntime.ps1: line 491
+2026-12-25T07:15:31.0602935Z at Invoke-AutoByteusDocker, D:\a\autobyteus-workspace\autobyteus-workspace\scripts\public\docker\autobyteus-docker.d\powershell\Commands.ps1: line 291
+2026-12-25T07:15:31.0603900Z at autobyteus-docker, D:\a\autobyteus-workspace\autobyteus-workspace\scripts\public\docker\autobyteus-docker.ps1: line 117
+2026-12-25T07:15:31.0604718Z at <ScriptBlock>, D:\a\autobyteus-workspace\autobyteus-workspace\scripts\public\docker\autobyteus-docker.ps1: line 121
+2026-12-25T07:15:31.0605265Z at <ScriptBlock>, <No file>: line 1
+2026-12-25T07:15:31.0605522Z at <ScriptBlock>, <No file>: line 1
+2026-12-25T07:15:31.0605674Z
+2026-12-25T07:15:31.0648781Z
+2026-12-25T07:15:31.0649616Z 2 check(s) failed: Windows PowerShell 5.1: one run for a missing address (0); Windows PowerShell 5.1: the error holds Docker's text, the cause and the kept volumes
+2026-12-25T07:15:31.1843132Z ##[error]Process completed with exit code 1.

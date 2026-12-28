@@ -14,9 +14,18 @@ const resolve = (overrides: Partial<Parameters<typeof resolveAgentPrimaryAction>
   });
 
 describe('resolveAgentPrimaryAction', () => {
-  it('uses running as the sole interrupt action state', () => {
-    expect(resolve({ status: AgentStatus.Running, submissionPending: true, hasDraft: false }))
-      .toEqual({ kind: 'interrupt', enabled: true });
+  // autobyteus-925 REQ-011: a working agent offers Stop only when there is nothing to send.
+  it.each([
+    ['a draft', {}, { kind: 'send', enabled: true }],
+    ['no draft', { hasDraft: false }, { kind: 'interrupt', enabled: true }],
+    ['no draft while a send is pending', { hasDraft: false, submissionPending: true }, { kind: 'interrupt', enabled: true }],
+    ['no draft while a file uploads', { hasDraft: false, isUploading: true }, { kind: 'interrupt', enabled: true }],
+    ['a draft while a send is pending', { submissionPending: true }, { kind: 'disabled', enabled: false, reason: 'submission_pending' }],
+    ['a draft while a file uploads', { isUploading: true }, { kind: 'disabled', enabled: false, reason: 'uploading' }],
+    ['a draft while a Stop is pending', { interruptPending: true }, { kind: 'stopping', enabled: false }],
+    ['no draft while a Stop is pending', { interruptPending: true, hasDraft: false }, { kind: 'stopping', enabled: false }],
+  ])('running with %s', (_case, overrides, action) => {
+    expect(resolve({ status: AgentStatus.Running, ...overrides })).toEqual(action);
   });
 
   it('a Stop pending on a running run is Stopping, disabled (autobyteus-533 REQ-003); off Running it no longer matters', () => {

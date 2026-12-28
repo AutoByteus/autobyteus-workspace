@@ -1,0 +1,23 @@
+case E2E-02 | 2026-12-24 00:20:19 | commit 9327c18eec | node evidence/api-e2e/probes/e2e-02-node-window.mjs
+environment: macOS 26.7.5 arm64; desktop app built from the worktree, isolated instance iso-63458-ca88 (own data and ports); Node 22.23.1; node: Linux arm64 container from the server image of the same commit (runs as root, no host folder mounted), added by access code as 'Linux box'
+  ok: the node gave an access code (value not recorded)
+  screenshot: E2E-02-node-added.png
+  ok: the node is in the app's node list
+dialog: {"label":"Absolute path on Linux box","inputs":["text"],"buttons":["[Close]","Install"],"placeholder":"/path/to/app.tar.gz or /path/to/folder"}
+  ok: the label names the connected node
+  ok: one text field, no file input
+  ok: only Close and Install: no file button, no Browse…
+  screenshot: E2E-02-node-window-field.png
+  ok: the path stays in the field
+reason for a path on this Mac: There is no file or folder at /private/tmp/ab940.kjiGrj/My Downloads/rolecheck-0.1.0.tar.gz on this node.
+  ok: a path on the other computer: nothing there on this node
+  screenshot: E2E-02-node-window-mac-path.png
+warning: Not checked by AutoByteus rolecheck-0.1.0.tar.gz is not from the list. Install it only if you trust who sent it. Cancel Install
+  ok: the warning names the file
+  ok: nothing is installed at the warning
+  ok: the card says From a file
+  screenshot: E2E-02-node-window-installed.png
+  ok: the application on the Linux node opens
+  screenshot: E2E-02-node-window-application-open.png
+E2E-02 | Pass
+exit 0

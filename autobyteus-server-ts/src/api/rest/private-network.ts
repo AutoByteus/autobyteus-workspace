@@ -1,6 +1,7 @@
 import type { FastifyInstance, FastifyReply } from "fastify";
 import { ExtensionError } from "../../extensions/domain/extension-error.js";
 import type { NodeInfoResponder } from "../../private-network/node-info-responder.js";
+import type { PrivateNetworkPhones } from "../../private-network/private-network-phones.js";
 import { PrivateNetworkUnavailableError, type PrivateNetworkRole } from "../../private-network/private-network-role.js";
 import { ProviderSwitchError, type ProviderSwitch } from "../../private-network/provider-switch.js";
 import { getPrivateNetworkCaller } from "../security/node-access-gate.js";
@@ -17,10 +18,15 @@ import { getPrivateNetworkCaller } from "../security/node-access-gate.js";
  * - `GET /rest/private-network/provider-switch?to=<id>` and `POST /rest/private-network/provider-switch {to, address?}`
  *   are the owner's (autobyteus-736 C-5, C-6): what a switch would change, with the last switch's result; and the switch,
  *   which answers 202 once started and finishes on the node. A refusal changes nothing: 409 with its code.
+ * - `GET /rest/private-network/phones` is the owner's (autobyteus-945 C-6, autobyteus-951): the phones of an owner-run
+ *   network, with each one's state on it and whether its AutoByteus is connected to this node.
  */
 export async function registerPrivateNetworkRoutes(
   app: FastifyInstance,
-  dependencies: Readonly<{ info: NodeInfoResponder; role: Pick<PrivateNetworkRole, "relay">; providerSwitch: Pick<ProviderSwitch, "preview" | "start"> }>,
+  dependencies: Readonly<{
+    info: NodeInfoResponder; role: Pick<PrivateNetworkRole, "relay">; providerSwitch: Pick<ProviderSwitch, "preview" | "start">;
+    phones: Pick<PrivateNetworkPhones, "list">;
+  }>,
 ): Promise<void> {
   app.post("/remote/info", async (request, reply) => {
     const answer = await dependencies.info.answer(getPrivateNetworkCaller(request), request.socket.remoteAddress ?? null);
@@ -28,19 +34,16 @@ export async function registerPrivateNetworkRoutes(
     return reply.code(404).send({ message: `Route POST:${request.url} not found`, error: "Not Found", statusCode: 404 });
   });
 
-  app.get("/private-network/relay", async (_request, reply) => {
-    try {
-      const relay = await dependencies.role.relay();
-      reply.header("cache-control", "no-store");
-      return { port: relay.port, credential: relay.credential };
-    } catch (error) {
-      if (error instanceof PrivateNetworkUnavailableError) {
-        return reply.code(error.code === "PRIVATE_NETWORK_NOT_SET_UP" ? 409 : 502).send({ code: error.code, message: error.message });
-      }
-      if (error instanceof ExtensionError) return reply.code(502).send({ code: error.code, message: error.message });
-      throw error;
-    }
-  });
+  app.get("/private-network/relay", async (_request, reply) => roleAnswer(reply, async () => {
+    const relay = await dependencies.role.relay();
+    reply.header("cache-control", "no-store");
+    return { port: relay.port, credential: relay.credential };
+  }));
+
+  app.get("/private-network/phones", async (_request, reply) => roleAnswer(reply, async () => {
+    reply.header("cache-control", "no-store");
+    return dependencies.phones.list();
+  }));
 
   app.get("/private-network/provider-switch", async (request, reply) => {
     const to = (request.query as { to?: unknown } | null)?.to;
@@ -62,6 +65,19 @@ export async function registerPrivateNetworkRoutes(
     });
   });
 }
+
+/** A request the private network's provider answers: 409 while none is set up, 502 when it cannot answer. */
+const roleAnswer = async <T>(reply: FastifyReply, operation: () => Promise<T>): Promise<T | FastifyReply> => {
+  try {
+    return await operation();
+  } catch (error) {
+    if (error instanceof PrivateNetworkUnavailableError) {
+      return reply.code(error.code === "PRIVATE_NETWORK_NOT_SET_UP" ? 409 : 502).send({ code: error.code, message: error.message });
+    }
+    if (error instanceof ExtensionError) return reply.code(502).send({ code: error.code, message: error.message });
+    throw error;
+  }
+};
 
 const switchRefusal = async <T>(reply: FastifyReply, operation: () => Promise<T>): Promise<T | FastifyReply> => {
   try {

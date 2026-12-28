@@ -19,7 +19,7 @@
 //   MSP-902-4  AC-004  The answer is lost: before the node got the switch, after it acted, and while it still runs it; and the
 //              node stays away. Neither success nor failure is claimed until the node answers.
 //   MSP-902-5  AC-005  A chat at its limit: the card names no other account and offers no way to the accounts; after the
-//              switch the same card says which account agents use now, and Continue runs on it.
+//              switch the run goes on by itself on the chosen account and the card asks for nothing (autobyteus-959).
 //   MSP-902-6  AC-005 (UC-007)  A signed-out chat: the card says to sign in on the computer and offers Open Accounts (not
 //              Open Agent Runtimes); ← returns to the chat; after the switch Continue runs on the other account.
 //   MSP-902-7  AC-007  A switch on the computer while the screen is open, and after it was left: the phone shows it.
@@ -53,6 +53,9 @@ const GROK = 'grok_build';
 const AGY = 'antigravity_cli';
 const NAMES = { [CODEX]: 'Codex App Server', [CLAUDE]: 'Claude Agent SDK', [GROK]: 'Grok Build', [AGY]: 'Antigravity CLI' };
 const CONTINUE_TEXT = 'Continue the task where it was left off.';
+/** autobyteus-959: the first line of the notice that continues a stopped run, and what the phone says after a switch. */
+const ACCOUNT_CHANGE_HEADER = '[Platform notice — account change]';
+const switchedTo = who => `Agents now use ${who}. Those that were working or had reached the usage limit continue by themselves.`;
 const webDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 const serverDir = path.join(path.dirname(webDir), 'autobyteus-server-ts');
 const fakeCli = path.join(serverDir, 'tests', 'fixtures', 'agent-runtimes-fake-cli.mjs');
@@ -373,7 +376,7 @@ export const runAccountsCases = async (probe) => {
       await phone.openAccounts();
       await phone.askSwitch(CODEX, codexSecond);
       const question = await phone.textOf('[data-testid="mobile-switch-confirm"]');
-      for (const part of ['Switch Codex App Server to codex-second@example.test?', `All its agents on ${NODE_NAME} will use it.`, '2 running agents will stop. Send them a message to continue.']) {
+      for (const part of ['Switch Codex App Server to codex-second@example.test?', `All its agents on ${NODE_NAME} will use it.`, '2 running agents will stop. Those that are working or reached the usage limit continue by themselves.']) {
         assert(question.includes(part), `the question says "${part}"`, question);
       }
       await phone.shot('MSP-902-2-question');
@@ -382,13 +385,22 @@ export const runAccountsCases = async (probe) => {
       await sleep(1000);
       assert(!wire.some(entry => entry.case === currentCase && entry.op === 'UseAgentRuntimeAccount'), 'Cancel sends nothing');
       await phone.switchTo(CODEX, codexSecond);
-      const note = await phone.expectNote(CODEX, 'Agents use codex-second@example.test from their next message.');
+      const note = await phone.expectNote(CODEX, switchedTo('codex-second@example.test'));
       await waitFor('the chosen account is green', () => phone.isGreen(CODEX, codexSecond), 20_000);
       assert(await activeId(CODEX) === codexSecond, 'the node uses it');
       await phone.shot('MSP-902-2-switched');
+      // autobyteus-959: the agent that was working goes on by itself on the chosen account; the idle one is left alone.
+      const notices = async () => (await turns()).filter(turn => turn.account === codexSecond && turn.text.includes(ACCOUNT_CHANGE_HEADER));
+      await waitFor('the working agent is continued', async () => (await notices()).length > 0, 60_000);
+      await phone.toList();
+      await phone.openRun(working.runId);
+      const label = page.getByTestId('system-task-notification-segment').filter({ hasText: 'You were stopped for it and now continue.' });
+      await waitFor('the chat shows the account change notice', async () => await label.count() === 1, 60_000);
+      await phone.shot('MSP-902-2-continued');
       await idle.send('CASE:902-2 the next job');
-      const last = (await turns()).at(-1);
+      const last = (await turns()).find(turn => turn.text.includes('CASE:902-2 the next job'));
       assert(last.account === codexSecond, 'the next message of the old chat runs on the chosen account', last);
+      assert((await notices()).length === 1, 'only the working agent was continued', await notices());
       return { question, note };
     });
 
@@ -445,7 +457,7 @@ export const runAccountsCases = async (probe) => {
       await phone.switchTo(CODEX, codexSecond);
       await waitFor('the node answered the switch', () => nodeAnswers.length > 0, 60_000);
       assert(nodeAnswers.at(-1).body?.includes('"code":null'), 'the node did the switch', nodeAnswers.at(-1));
-      const after = await phone.expectNote(CODEX, 'Agents use codex-second@example.test from their next message.');
+      const after = await phone.expectNote(CODEX, switchedTo('codex-second@example.test'));
       await restore(page);
       assert(await activeId(CODEX) === codexSecond && await phone.isGreen(CODEX, codexSecond), 'the account the node uses now');
       // The node still runs the change: nothing is claimed.
@@ -455,7 +467,7 @@ export const runAccountsCases = async (probe) => {
       await phone.expectNote(CLAUDE, 'The connection was lost. Checking which account is in use…');
       await sleep(8000);
       const unknown = await phone.section(CLAUDE);
-      assert(unknown.includes('Checking which account is in use') && !unknown.includes('Switch') && !unknown.includes('from their next message')
+      assert(unknown.includes('Checking which account is in use') && !unknown.includes('Switch') && !unknown.includes('continue by themselves')
         && !(await phone.isGreen(CLAUDE, 'default')) && !(await phone.isGreen(CLAUDE, claudeSecond)), 'while the change runs, no line says it is in use', unknown);
       assert((await rows())[CLAUDE].accountChangeInProgress, 'the node still runs the change');
       await phone.shot('MSP-902-4-unknown');
@@ -469,7 +481,8 @@ export const runAccountsCases = async (probe) => {
       await releaseClaude();
       await settledClaude();
       await byId('mobile-accounts-list').waitFor({ timeout: 60_000 });
-      const settled = await phone.expectNote(CLAUDE, 'Agents use team@example.test');
+      // Switched or not: "Agents now use …" (switched) and "… Agents use … now." (lost) both say which account is in use.
+      const settled = await phone.expectNote(CLAUDE, 'use team@example.test');
       const now = await activeId(CLAUDE);
       assert(await phone.isGreen(CLAUDE, now), 'the account the node uses now is shown', { now, section: await phone.section(CLAUDE) });
       return { before, after, unknown, away, settled, claudeNow: now === claudeSecond ? 'switched' : 'unchanged' };
@@ -492,17 +505,22 @@ export const runAccountsCases = async (probe) => {
       await phone.toList();
       await phone.openAccounts();
       await phone.switchTo(CODEX, codexSecond);
-      await phone.expectNote(CODEX, 'Agents use codex-second@example.test from their next message.');
+      await phone.expectNote(CODEX, switchedTo('codex-second@example.test'));
+      // autobyteus-959: the run that stopped at the limit goes on by itself on the chosen account.
+      await set('codex-turn', 'complete');
+      const notices = async () => (await turns()).filter(turn => turn.text.includes(ACCOUNT_CHANGE_HEADER) && turn.account === codexSecond);
+      const continuesBefore = (await notices()).length;
+      await waitFor('the platform continues the run', async () => (await notices()).length > continuesBefore, 60_000);
       await byId('mobile-accounts').locator('[data-testid="mobile-screen-back"]').click();
       await phone.openRun(chat.runId);
-      await waitFor('the card names the account in use', async () => (await phone.cardText()).includes('Agents now use codex-second@example.test. Continue to use it.'), 60_000);
+      const label = page.getByTestId('system-task-notification-segment').filter({ hasText: 'Your previous turn did not finish' });
+      await waitFor('the chat shows the account change notice', async () => await label.count() === 1, 60_000);
+      assert(await phone.card().locator('[data-testid="turn-failure-continue"]').count() === 0, 'nothing left to continue');
+      // The chat was opened again, so the card reads the accounts afresh: read what it says only once it has them.
+      await waitFor('the card names its own account again', async () => (await phone.cardText()).includes('codex-own@example.test'), 60_000);
       const after = await phone.cardText();
+      assert(!after.includes('continue later') && !after.includes('Agents now use'), 'the continued card asks for nothing', after);
       await phone.shot('MSP-902-5-after-switch');
-      await set('codex-turn', 'complete');
-      await phone.card().locator('[data-testid="turn-failure-continue"]').click();
-      await waitFor('Continue arrives', async () => (await turns()).some(turn => turn.text.includes(CONTINUE_TEXT)), 60_000);
-      const continued = (await turns()).filter(turn => turn.text.includes(CONTINUE_TEXT)).at(-1);
-      assert(continued.account === codexSecond, 'Continue runs on the selected account', continued);
       return { before, after };
     });
 
@@ -521,7 +539,7 @@ export const runAccountsCases = async (probe) => {
       await phone.card().locator('[data-testid="turn-failure-open-accounts"]').click();
       await byId('mobile-accounts-list').waitFor({ timeout: 60_000 });
       await phone.switchTo(CODEX, codexSecond);
-      await phone.expectNote(CODEX, 'Agents use codex-second@example.test from their next message.');
+      await phone.expectNote(CODEX, switchedTo('codex-second@example.test'));
       await byId('mobile-accounts').locator('[data-testid="mobile-screen-back"]').click();
       await page.locator('[data-testid="mobile-run-conversation"]').waitFor({ timeout: 30_000 });
       assert(page.url().includes(chat.runId), '← returns to the same chat', page.url());
@@ -540,7 +558,7 @@ export const runAccountsCases = async (probe) => {
       await phone.toList();
       await phone.openAccounts();
       await phone.switchTo(CODEX, codexSecond);
-      await phone.expectNote(CODEX, 'Agents use codex-second@example.test');
+      await phone.expectNote(CODEX, 'Agents now use codex-second@example.test');
       assert((await useOnNode(CODEX, codexThird)).code === null, 'switched on the computer');
       await waitFor('the screen shows the computer\'s switch', () => phone.isGreen(CODEX, codexThird), 20_000);
       assert(await phone.byId(`mobile-accounts-note-${CODEX}`).count() === 0, 'a note never contradicts the list', await phone.section(CODEX));
@@ -648,7 +666,6 @@ export const runAccountsCases = async (probe) => {
     const notKnown = who => `It isn’t known yet whether Codex App Server switched to ${who}. You’ll see it here when ${NODE_NAME} answers.`;
     // What the phone says once it can read the node again: the usual sentence when the node did switch, else what it uses.
     const lostThenUses = who => `The connection was lost. Agents use ${who} now.`;
-    const switched = who => `Agents use ${who} from their next message.`;
     const switchRequests = since => relay.events.filter(entry => entry.at >= since && entry.event === 'request' && entry.what === 'UseAgentRuntimeAccount').length;
 
     await runLossy('MSP-902-11', async (lossy) => {
@@ -658,10 +675,10 @@ export const runAccountsCases = async (probe) => {
       await lossy.switchTo(CODEX, codexSecond);
       await cut;
       const early = await lossy.section(CODEX);
-      assert(early.includes('Switching…') && !early.includes('from their next message') && !(await lossy.isGreen(CODEX, codexSecond)), 'nothing is claimed while the line is silent', early);
+      assert(early.includes('Switching…') && !early.includes('continue by themselves') && !(await lossy.isGreen(CODEX, codexSecond)), 'nothing is claimed while the line is silent', early);
       const away = await unreachableText(lossy);
       const saidAfterMs = Date.now() - started;
-      assert(away.includes(`Can’t reach ${NODE_NAME}.`) && away.includes(notKnown(SECOND)) && !away.includes('from their next message'), 'the node is away and the switch not known', away);
+      assert(away.includes(`Can’t reach ${NODE_NAME}.`) && away.includes(notKnown(SECOND)) && !away.includes('continue by themselves'), 'the node is away and the switch not known', away);
       await lossy.shot('MSP-902-11-away');
       await sleep(15_000);
       assert((await lossy.textOf('[data-testid="mobile-accounts-unreachable"]')).includes(notKnown(SECOND)), 'it stays that way while the line is silent');
@@ -698,8 +715,8 @@ export const runAccountsCases = async (probe) => {
       await lost;
       await waitFor('the node switched', async () => await activeId(CODEX) === codexSecond, 30_000);
       const first = await lossy.section(CODEX);
-      assert(!first.includes('from their next message'), 'no success is claimed without the answer', first);
-      const settled = await lossy.expectNote(CODEX, switched(SECOND));
+      assert(!first.includes('continue by themselves'), 'no success is claimed without the answer', first);
+      const settled = await lossy.expectNote(CODEX, switchedTo(SECOND));
       const settledMs = Date.now() - started;
       // Two readings that find no change running, then one begun after the answer counts as lost.
       assert(settledMs >= 5_000 && settledMs <= 25_000, 'settled from the readings, after two said that no change runs', settledMs);
@@ -716,11 +733,11 @@ export const runAccountsCases = async (probe) => {
       await cut;
       await waitFor('the node switched', async () => await activeId(CODEX) === codexThird, 30_000);
       const away = await unreachableText(lossy);
-      assert(away.includes(notKnown(THIRD)) && !away.includes('from their next message'), 'the node acted, and the phone claims nothing', away);
+      assert(away.includes(notKnown(THIRD)) && !away.includes('continue by themselves'), 'the node acted, and the phone claims nothing', away);
       await lossy.shot('MSP-902-13-away');
       relay.restore();
       await lossy.byId('mobile-accounts-list').waitFor({ timeout: 30_000 });
-      const settled = await lossy.expectNote(CODEX, switched(THIRD));
+      const settled = await lossy.expectNote(CODEX, switchedTo(THIRD));
       assert(await lossy.isGreen(CODEX, codexThird), 'the account the node uses now', await lossy.section(CODEX));
       await lossy.shot('MSP-902-13-back');
       return { away, settled };
@@ -816,11 +833,12 @@ export const runAccountsCases = async (probe) => {
       if (!ended) console.log(`[mobile-shell] MSP-902 teardown: ${name} did not end in 20 s`);
     };
     await teardown('release', releaseClaude);
-    if (relay) await teardown('relay', () => relay.close());
+    // The phones first: one still open when the relay closes retries, and its refused retries are browser errors.
     for (const [index, browser] of browsers.entries()) {
       for (const context of browser.contexts()) await teardown(`context ${index}`, () => context.close());
       await teardown(`browser ${index}`, () => browser.close());
     }
+    if (relay) await teardown('relay', () => relay.close());
     await teardown('node', () => golf.stop());
     for (const pid of await lines('codex-app-server.pids')) stopStandIn(Number(pid));
   }

@@ -28,6 +28,7 @@ describe("MemorySearch (pipeline and search over Work Journals)", () => {
     agentCatalog: { listCatalogRows: async () => [{ runId: "codex_ddns", agentName: "Codex" }, { runId: "game_bot", agentName: "Game Maker" }] as never },
     agentMetadata: { readMetadataState: async (runId: string) => metadataStateOf(runId === "codex_ddns" ? { agentDefinitionId: "codex", workspaceRootPath: "/w/mcps" } : null) },
   });
+  const asker = () => ({ runId: "asker", memoryDir: path.join(memoryDir, "agents", "asker") });
   const create = () => new MemorySearch({
     appDataDir, memoryDir, journals, embeddings: () => fake.index, activeModelId: () => activeModel, discovery: discovery(), quietMs: 30,
   });
@@ -89,7 +90,7 @@ describe("MemorySearch (pipeline and search over Work Journals)", () => {
   it("finds a run by words: pointer, snippet with secrets masked, days, source; the asking run left out", async () => {
     memory.startIndexing();
     await built(memory);
-    const result = await memory.searchEpisodicMemory("Do you remember that earlier we set up a domain updater / DDNS? Where is it?", { askingRunId: "asker" });
+    const result = await memory.searchEpisodicMemory("Do you remember that earlier we set up a domain updater / DDNS? Where is it?", { asker: asker() });
     expect(result.results.map((run) => run.runId)).toEqual(["codex_ddns"]);
     const [run] = result.results;
     expect(run).toMatchObject({ agent: "Codex", workspace: "/w/mcps", firstDay: "2026-08-25", latestDay: "2026-08-27",
@@ -188,7 +189,7 @@ describe("MemorySearch (pipeline and search over Work Journals)", () => {
     memory.startIndexing();
     await built(memory);
     // "searching" is only in asker's journal: its results are left out, but the word is in memory.
-    const result = await memory.searchEpisodicMemory("searching", { askingRunId: "asker" });
+    const result = await memory.searchEpisodicMemory("searching", { asker: asker() });
     expect(result.results.map((run) => run.runId)).not.toContain("asker");
     expect(result.wordsNotFound).toEqual([]);
     expect(result.note).not.toMatch(/not found|none of these words/i);

@@ -1,7 +1,18 @@
 import { asObject, asString, type ClaudeSessionEvent } from "../claude-runtime-shared.js";
 import { ClaudeSessionEventName } from "../events/claude-session-event-name.js";
-import type { ClaudeSdkQueryKind, ClaudeSdkSelectedBinding, ClaudeSdkSelectedMatchState } from "../../../domain/claude-sdk-usage.js";
+import { claudeModelId, type ClaudeSdkQueryKind, type ClaudeSdkSelectedBinding, type ClaudeSdkSelectedMatchState } from "../../../domain/claude-sdk-usage.js";
+import type { Billing } from "../../../../token-usage/domain/runtime-model.js";
 import { parseClaudeSdkResultUsage } from "./claude-sdk-result-usage-parser.js";
+
+/**
+ * How a Claude process pays its calls, from its start message: `apiKeySource` is `none` on a claude.ai sign-in and
+ * names where the API key comes from otherwise. `unknown` when the message does not say.
+ */
+export const claudeBillingOf = (startMessage: unknown): Billing => {
+  const source = asString(asObject(startMessage)?.apiKeySource);
+  if (!source) return "unknown";
+  return source === "none" ? "subscription" : "per_token";
+};
 
 /**
  * `modelUsage` is cumulative per streaming session. A crash/startup-error result may carry
@@ -28,6 +39,7 @@ export const buildClaudeTokenUsageEvent = (input: {
   model: string;
   queryKind?: ClaudeSdkQueryKind;
   selectedBinding?: ClaudeSdkSelectedBinding;
+  billing?: Billing;
 }): ClaudeSessionEvent | null => {
   const chunk = asObject(input.chunk);
   if (!chunk) return null;
@@ -42,7 +54,7 @@ export const buildClaudeTokenUsageEvent = (input: {
   const selectedMatchState: ClaudeSdkSelectedMatchState = binding?.resolution === "ambiguous"
     ? "ambiguous" : selectedRows.length === 1 ? "matched" : "missing";
   const selectedModel = selectedMatchState === "matched"
-    ? selectedRows[0]!.canonicalModel ?? selectedRows[0]!.rawModelId : null;
+    ? claudeModelId(selectedRows[0]!.canonicalModel ?? selectedRows[0]!.rawModelId) : null;
   const resultId = asString(result.uuid) ?? asString(result.id) ?? asString(result.result_id);
   const stableIdentity = resultId ?? `${input.runId}:${input.sessionId}:${input.turnId}`;
   const qualityFlags = [...parsed.qualityFlags];
@@ -69,6 +81,7 @@ export const buildClaudeTokenUsageEvent = (input: {
       claude_sdk_model_usage: parsed.models,
       claude_sdk_session_id: input.sessionId,
       claude_sdk_query_kind: input.queryKind ?? "unknown",
+      billing: input.billing ?? "unknown",
       reported_input_tokens: null,
       reported_output_tokens: null,
       reported_total_tokens: null,
@@ -92,10 +105,11 @@ export const emitClaudeTokenUsageEvent = (
   model: string,
   queryKind: ClaudeSdkQueryKind,
   selectedBinding: ClaudeSdkSelectedBinding,
+  billing: Billing,
   emitEvent: (event: ClaudeSessionEvent) => void,
   seriesRestart = false,
 ): boolean => {
-  const event = buildClaudeTokenUsageEvent({ chunk, runId, turnId, sessionId, model, queryKind, selectedBinding });
+  const event = buildClaudeTokenUsageEvent({ chunk, runId, turnId, sessionId, model, queryKind, selectedBinding, billing });
   if (!event) return false;
   emitEvent(seriesRestart ? { ...event, params: { ...event.params, claude_sdk_series_restart: true } } : event);
   return true;

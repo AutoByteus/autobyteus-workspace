@@ -1,0 +1,56 @@
+==== excerpt of 782-CHK-licensing-gate.log
+# check: 782-CHK-licensing
+# command: (cd <repository root>; python3 scripts/check_licensing.py)
+# commit: 79bd8d7bae
+# environment: Darwin 25.5.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-23 07:04 CET, load 28.20 22.48 21.32
+Licensing is consistent.
+Tracked files scanned: 10246
+exit 0
+
+==== excerpt of 782-CHK-hygiene-gate.log
+# check: 782-CHK-hygiene
+# command: (cd <repository root>; python3 scripts/check_repository_artifact_hygiene.py)
+# commit: 79bd8d7bae
+# environment: Darwin 25.5.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-23 07:04 CET, load 29.06 22.76 21.43
+Repository artifact hygiene check passed.
+Tracked files scanned: 129391
+Path-length threshold: 200
+exit 0
+
+==== excerpt of 782-CHK-catalog-gate.log
+# check: 782-CHK-catalog
+# command: (cd <repository root>; pnpm check:test-catalog)
+# commit: 79bd8d7bae
+# environment: Darwin 25.5.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-23 07:04 CET, load 29.06 22.76 21.43
+check:test-catalog: 3716 test files in 65 groups, 718 folder lines; OK
+exit 0
+
+==== excerpt of 782-CHK-cycles-gate.log
+# check: 782-CHK-cycles
+# command: (cd <repository root>; pnpm check:module-cycles --ticket)
+# commit: 79bd8d7bae
+# environment: Darwin 25.5.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-23 07:04 CET, load 27.70 22.58 21.37
+target:    origin/personal = 8a5a843427e9785c736e8b4bd7c62d669ca34fc6
+base:      dd3f17beb8a4141f4526b981b16bf99593a9c576
+candidate: 79bd8d7bae332cf16c341dbe6e2a140f070acc6d (HEAD)
+new reciprocal folder pairs: 0
+removed pairs (listed, never credited): 0
+review: cyclic groups new, enlarged, merged, or with a new internal edge (membership, not size) (3)
+  folders at depth 1 of autobyteus-server-ts/src: enlarged or merged, 80 members; prior groups [79]; members that were in no cyclic group: node-files
+    new edge inside the group: node-files -> config  T/V/D 0/1/0  autobyteus-server-ts/src/node-files/phone-file-access.ts:3 -> autobyteus-server-ts/src/config/app-config-provider.ts (V)
+  folders at depth 2 of autobyteus-server-ts/src: enlarged or merged, 247 members; prior groups [246]; members that were in no cyclic group: node-files
+    new edge inside the group: api/graphql -> node-files  T/V/D 0/1/0  autobyteus-server-ts/src/api/graphql/types/file-explorer.ts:8 -> autobyteus-server-ts/src/node-files/phone-file-access.ts (V)
+    new edge inside the group: api/websocket -> node-files  T/V/D 0/1/0  autobyteus-server-ts/src/api/websocket/file-explorer.ts:2 -> autobyteus-server-ts/src/node-files/phone-file-access.ts (V)
+    new edge inside the group: node-files -> config  T/V/D 0/1/0  autobyteus-server-ts/src/node-files/phone-file-access.ts:3 -> autobyteus-server-ts/src/config/app-config-provider.ts (V)
+  folders at depth 3 of autobyteus-server-ts/src: enlarged or merged, 281 members; prior groups [280]; members that were in no cyclic group: node-files
+    new edge inside the group: api/graphql/types -> node-files  T/V/D 0/1/0  autobyteus-server-ts/src/api/graphql/types/file-explorer.ts:8 -> autobyteus-server-ts/src/node-files/phone-file-access.ts (V)
+    new edge inside the group: api/websocket -> node-files  T/V/D 0/1/0  autobyteus-server-ts/src/api/websocket/file-explorer.ts:2 -> autobyteus-server-ts/src/node-files/phone-file-access.ts (V)
+    new edge inside the group: node-files -> config  T/V/D 0/1/0  autobyteus-server-ts/src/node-files/phone-file-access.ts:3 -> autobyteus-server-ts/src/config/app-config-provider.ts (V)
+result: no new reciprocal folder pair (exit 0)
+review: 3 finding(s) above need a recorded disposition; they do not change the exit status
+exit 0
+

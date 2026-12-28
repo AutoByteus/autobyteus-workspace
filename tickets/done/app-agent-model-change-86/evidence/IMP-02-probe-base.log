@@ -1,0 +1,10 @@
+Check: IMP-02
+Command: node tickets/in-progress/app-agent-model-change-86/probes/configure-existing-conversation.mjs --output-dir=<fresh>
+Commit: e34cf66aa9 with the extended probe only (product source unchanged)
+Environment: Linux 7.0.0-48, Node v22.23.2, test-owned instances and invented data, `env -i` with a scratch HOME
+Date: 2026-12-25
+Note: The scripted CLI delays its result line by 700 ms. Without it the probe stalls on the base as well; see the handoff, Known Risks.
+
+ "browserErrors": [],
+ "error": null,
+checks: 4 passed, 7 failed: AC-001 application page, not running, unchanged; AC-002 panel, untouched; AC-002, AC-003 panel, a model changed and not saved; AC-002 panel, after Save; AC-002 panel, opened again; AC-002 the sentence does not move; AC-005 application page in Simplified Chinese

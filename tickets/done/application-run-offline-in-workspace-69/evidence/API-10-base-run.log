@@ -1,0 +1,20 @@
+# Case: API-10 - the durable probe against the pre-fix store files, to show it catches the reported fault.
+# Commit: b462f7bc0b with autobyteus-web/stores/{runHistoryLoadActions,runHistoryStoreSupport,topLevelRunSources}.ts taken from 6a569d8bd7
+#         (git show 6a569d8bd7:<file> > <file>), restored with git checkout afterwards; git status was clean again.
+# Command (env -i, scratch HOME/TMPDIR): pnpm -C autobyteus-web test:e2e:unlisted-open-run --output-dir=<fresh> --browser-executable=/usr/bin/google-chrome
+# Environment: Linux 7.0.0-48-generic, Node v22.23.2, Google Chrome 151.0.7922.173 
+# Date: 2026-12-25T18:05:56.106Z to 2026-12-25T18:11:02.311Z
+# Probe exit code 1 (expected). Below: summary of API-10-base-result.json.
+result Fail | browser errors 0 | refused team socket lines (UOR-002 only) 2
+UOR-001 Fail 11 s 
+   error: the idle run: did not stay {"header":"Idle","row":"Idle"}; read {"header":"Offline","row":"Idle"} after 3 s and 1 list reads
+UOR-002 Fail 31 s running: {"header": "Running", "team": "running", "member": "Running"} over 4 list reads
+   error: the team without its stream: did not stay {"header":"Running","team":"running","member":"Running"}; read {"header":"Offline","team":"running","member":"Running"} after 2 s and 1 list reads
+UOR-003 Fail 69 s 
+   error: Timed out waiting for the idle run outside the list: "Idle" (shown "Offline")
+UOR-004 Pass 51 s listed: "Idle" over 4 list reads ; ended: "Offline" over 4 list reads
+UOR-005 Fail 11 s 
+   error: the working run: did not stay {"header":"Running","row":"Running"}; read {"header":"Offline","row":"Running"} after 4 s and 1 list reads
+UOR-006 Fail 11 s 
+   error: the working run: did not stay {"header":"Running","row":"Running"}; read {"header":"Offline","row":"Running"} after 4 s and 1 list reads
+cleanup {"frontend": "terminated:782133", "backend": "terminated:779829", "tempRoot": "removed"}

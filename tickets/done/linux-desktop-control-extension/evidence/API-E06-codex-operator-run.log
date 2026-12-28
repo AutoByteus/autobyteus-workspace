@@ -1,0 +1,52 @@
+# case: API-E06
+# command: scratch journey/e06-up.mjs, e06.mjs, e06-restart.mjs (createAgentRun of the Computer Use Operator, codex_app_server, one message over /ws/agent)
+# commit: bc42063a00 (product 833b79e6de), extensions b1a03e4, agents f0de009
+# environment: built node in the GNOME test desktop; codex-cli 0.180.0, gpt-6.1-terra, effort medium, sandbox danger-full-access and approval never (the server's defaults, inside a disposable container); throwaway CODEX_HOME linking the login file, mounted read-only
+# date: 2026-12-24 14:12
+# what to look for: the agent reads the skill, sees 'wayland', uses view_desktop + view_image (answered with an image) + click/type; one press in the field, one on BUTTON; text exactly 'Grüße vom Operator, 42 €'; pictures 0 after the node restarts
+# note: its one failed command is the skill's X11 screen_capture script: the test container has no 'python' command.
+run computer_use_operator_9f9d718e68f24efc901f47e40dbed173
+PROMPT: On my desktop there is a window titled TEST WINDOW. Please type "Grüße vom Operator, 42 €" into its text field, then press its button labelled BUTTON once. Tell me when it is done.
++3s first CONNECTED
++3s first AGENT_STATUS
++3s first AGENT_STREAM_SNAPSHOT
++3s first AGENT_INPUT_STATE
++3s first AGENT_COMMAND_ACK
++3s first SYSTEM_INSTRUCTIONS_SUPPLIED
++3s first TURN_STARTED
++3s first USER_MESSAGE
++3s first SEGMENT_START
++3s first TOOL_EXECUTION_STARTED
++3s first TOOL_EXECUTION_SUCCEEDED
++3s first SEGMENT_END
++3s first TOKEN_USAGE_UPDATED
++6s first TOOL_EXECUTION_FAILED
+PAGE while in use: Computer Use Operator is using the screen It can look, click and type until you stop it or it finishes. Stop
++37s first SEGMENT_CONTENT_BATCH
++37s first TURN_COMPLETED
+turn ended after 41 s: CONNECTED AGENT_STATUS AGENT_STREAM_SNAPSHOT AGENT_INPUT_STATE AGENT_COMMAND_ACK SYSTEM_INSTRUCTIONS_SUPPLIED TURN_STARTED USER_MESSAGE SEGMENT_START TOOL_EXECUTION_STARTED TOOL_EXECUTION_SUCCEEDED SEGMENT_END TOKEN_USAGE_UPDATED TOOL_EXECUTION_FAILED SEGMENT_CONTENT_BATCH TURN_COMPLETED
+presses [{"t":1798117903.9,"event":"press","button":1,"count":1,"x":585,"y":164},{"t":1798117912.72,"event":"press","button":1,"count":1,"x":640,"y":79}]
+keys ["Control_L","ctrl+v"]
+last text "Grüße vom Operator, 42 €"
+--- Codex's own session record (calls, shortened)
+rollout files 1
+call exec const r = await tools.exec_command({cmd:"cat /home/tester/ws/.codex/skills/computer-use-operation/SKILL.md"}); text(r.output); 
+call exec const r = await tools.exec_command({cmd:"echo $XDG_SESSION_TYPE; python /home/tester/ws/.codex/skills/computer-use-operation/scripts/screen_capture.py"}); text(r.output); 
+call exec text(ALL_TOOLS.filter(x=>/view_desktop|click_on_desktop|type_on_desktop|press_keys_on_desktop|get_handoff_rules|send_message_to/.test(x.name))); 
+call exec text(await tools.mcp__autobyteus_agent_tools__view_desktop({})); 
+call exec const r=await tools.view_image({path:"/home/tester/node-data/extensions/desktop-control/data/pictures/ab77d75c-2bac-48e3-8291-43ce76225d17.png"}); image(r.image_url); 
+  -> answered with an image, 127438 characters of data
+call exec text(await tools.mcp__autobyteus_agent_tools__click_on_desktop({x:585,y:196})); text(await tools.mcp__autobyteus_agent_tools__type_on_desktop({text:"Grüße vom Operator, 42 €"})); 
+call exec text(await tools.mcp__autobyteus_agent_tools__view_desktop({})); 
+call exec const r=await tools.view_image({path:"/home/tester/node-data/extensions/desktop-control/data/pictures/084f5be6-f0fa-4bb5-aba8-e7f65bdb2f05.png"}); image(r.image_url); 
+  -> answered with an image, 131262 characters of data
+call exec text(await tools.mcp__autobyteus_agent_tools__click_on_desktop({x:640,y:111})); 
+call exec text(await tools.mcp__autobyteus_agent_tools__view_desktop({})); 
+call exec const r=await tools.view_image({path:"/home/tester/node-data/extensions/desktop-control/data/pictures/1f37e47e-f926-4a2f-8e7d-d2f5fc92c38b.png"}); image(r.image_url); 
+  -> answered with an image, 131214 characters of data
+call exec const r=await tools.exec_command({cmd:"printf '%s\\n' 'Completed: Entered “Grüße vom Operator, 42 €” in TEST WINDOW and clicked BUTTON once. Text verified visually; click tool reported success. No sof
+model gpt-6.1-terra | effort medium | sandbox danger-full-access | approval never
+--- node restart
+pictures before the restart: 3 | modes 3 600
+pictures with the node stopped: 0
+pictures after the node started again: 0

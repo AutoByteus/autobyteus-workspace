@@ -20,7 +20,7 @@ const DEFAULT_POLL_INTERVAL_MS = 2_000;
  * Owns the Antigravity background tasks of one run. AGY's stream never reports a daemon's
  * exit, so while any task runs this polls AGY's conversation message files and finishes a
  * task when its exit message appears (exit code 0 -> completed, otherwise failed; its exit code
- * kept). When AGY stops, every task still running becomes stopped because the run ended; an
+ * kept). When the AGY program ends, every task still running becomes stopped (`run_ended`); an
  * unreadable or unknown message format therefore never produces a false completion.
  */
 export class AgyBackgroundTaskMonitor {
@@ -34,7 +34,6 @@ export class AgyBackgroundTaskMonitor {
   private readonly pollIntervalMs: number;
   private readonly now: () => Date;
   private timer: ReturnType<typeof setTimeout> | null = null;
-  private stopped = false;
   private problemLogged = false;
 
   constructor(private readonly options: AgyBackgroundTaskMonitorOptions) {
@@ -44,7 +43,6 @@ export class AgyBackgroundTaskMonitor {
 
   /** Registers steps still open at turn end as running tasks and polls for their exit at once. */
   track(steps: readonly AgyBackgroundToolStep[]): void {
-    if (this.stopped) return;
     const started: AgentBackgroundTask[] = [];
     for (const step of steps) {
       if (this.tasks.has(step.stepIndex)) continue;
@@ -71,10 +69,8 @@ export class AgyBackgroundTaskMonitor {
   /** Every task of this run, running and ended, each as its latest snapshot (a late viewer starts from them). */
   list(): readonly AgentBackgroundTask[] { return [...this.tasks.values()]; }
 
-  /** AGY stopped: every running task becomes stopped because the run ended, and the monitor stays inert. */
+  /** The AGY program ended: every running task becomes stopped. A task a later program reports is tracked again. */
   stopAll(): void {
-    if (this.stopped) return;
-    this.stopped = true;
     this.clearTimer();
     const stopped = [...this.running].map((stepIndex) => this.end(stepIndex, { status: "stopped", endReason: "run_ended" }));
     if (stopped.length > 0) this.options.emit(stopped);
@@ -82,7 +78,7 @@ export class AgyBackgroundTaskMonitor {
 
   private poll(): void {
     this.timer = null;
-    if (this.stopped || this.running.size === 0) return;
+    if (this.running.size === 0) return;
     let scan: AgyTaskExitMessageScan;
     try {
       scan = this.options.scanExitMessages(this.settledFiles);
@@ -104,7 +100,7 @@ export class AgyBackgroundTaskMonitor {
       }));
     }
     if (finished.length > 0) this.options.emit(finished);
-    if (this.running.size > 0 && !this.stopped) this.schedule(this.pollIntervalMs);
+    if (this.running.size > 0) this.schedule(this.pollIntervalMs);
   }
 
   /** Ends a running step: stores its final snapshot, which stays in `list()`. */

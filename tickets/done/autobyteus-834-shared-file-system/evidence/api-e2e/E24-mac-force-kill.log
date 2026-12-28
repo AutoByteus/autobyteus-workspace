@@ -1,0 +1,27 @@
+# Case: E24
+# Command: node tools/e24.mjs (first attempt: the killed run was 3 s old)
+# Commits: AutoByteus 7d07dfc871 (product 6f62379da8), extensions 28cffb6, file server d2b23db
+# Environment: VMs: e834-m (macOS 26.6.2, system protection off, unsigned) and e834-a (office, Ubuntu 24.04, kernel 7.0); built server in each
+# Date (UTC): 2026-12-24; times in the lines are UTC
+
+00:35:52 agent running in the share: daily_assistant_7fd2ab61ff1b453dbf7ce1e8eab37899 true
+00:35:52 processes before: 10
+00:35:52 force-kill (node and its helpers): 1048 1055 1073 1074 2565 4620 4866
+00:35:57 left running:   284     1 /usr/libexec/com.apple.cmio.videodriverkithostextension.systemextension/Contents/MacOS/com.apple.c
+  290     1 /System/Library/Frameworks/CoreMediaIO.framework/Versions/A/Resources/UVCAssistant.systemextension
+  410     1 /System/Library/Frameworks/ExtensionFoundation.framework/Versions/A/XPCServices/extensionkitservic
+  486     1 /System/Library/Frameworks/ExtensionFoundation.framework/Versions/A/XPCServices/extensionkitservic
+ 1514     1 /usr/libexec/diagnosticextensionsd
+ 1842     1 /System/Library/Frameworks/ExtensionFoundation.framework/Versions/A/XPCServices/extensionkitservic
+00:35:57 mounts while dead: 127.0.0.1:/<token redacted> on /Volumes/autobyteus-files/projects (nfs, no
+00:36:05 on the Mac, list the connected folder: /Volumes/autobyteus-files/projects | exit 0 | 7.4s
+00:36:05 office, list the Mac’s folder: ls: cannot access '/Volumes/autobyteus-files/macwork': Input/output error | exit 2 | 0.0s
+00:36:05 starting AutoByteus again
+00:36:10 connected folder back 4.7 s after the start | list: before.txt claude-a.txt claude-b.txt claude-turn1.txt codex-a.txt | exit 0 | 0.0s
+00:36:10 mounts after: 127.0.0.1:/<token redacted> on /Volumes/autobyteus-files/projects (nfs, no
+00:36:11 office has the Mac’s folder again 6.1 s | reads: kept-on-the-mac | exit 0 | 0.0s
+00:37:42 the run was NOT brought back: {"runId":"daily_assistant_7fd2ab61ff1b453dbf7ce1e8eab37899","isActive":false}
+00:37:50 turn done after 4.534 s
+00:37:52 chat: ds you were given); stop any you still need and start them again so they are tracked, or continue your work. | DA | Daily Assistant | Bash | · ls -la /Volumes/autobyteus-files/projects/e21/ | Read | · e21/word.txt | Write | · e21/after-kill.txt | heliotrope | 
+00:37:52 on the storage computer: heliotrope
+00:37:52 page errors: []

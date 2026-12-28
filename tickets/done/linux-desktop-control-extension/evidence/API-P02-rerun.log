@@ -1,0 +1,32 @@
+# case: API-P02 (rerun from the committed probe before reporting)
+# command: cd evidence && env -i PATH=$PATH HOME=<temp> node API-P02-two-screens-probe.mjs <extensions checkout> click held watch
+# commit: extensions b1a03e4; ticket 5ce5cd1541
+# environment: headless GNOME 50 in the desktop-control-live container; screens 1280x800 (primary, NOT shared) and 1920x1080 (shared)
+# date: 2026-12-24 14:17 (times inside are the container's clock)
+# what to look for: 'events on it so far: []', then '1st call ... {"outcome":"done"}' and a press on the screen that was never shared
+13:15:31 screens [x, y, width, height]: [[0,0,1280,800],[1280,0,1920,1080]]
+13:15:31 allow: asking
+13:15:41 card after the answer: allowed
+13:15:46 test window is on screen number (0 = primary, not shared): (true, '0')
+13:15:46 events on it so far: []
+13:15:47 view: {"picture":"1568x882"}
+13:15:47 click at picture (784, 441), the middle: {"outcome":"done"}
+13:15:47    pointer on the desktop (second screen middle is x=2240, y=540): [2240,540]
+13:15:52 second screen pulled out; screens: [[0,0,1280,800]]
+13:15:52 portal sessions of the extension: 1
+13:15:52 pointer before the next call: [1279,540]
+13:15:53 1st call without the shared screen (click): {"outcome":"done"}
+13:15:54    pointer after it: [1279,540]
+13:15:54    arrived on the primary (not shared) screen: [{"t":1798118146.32,"event":"key","key":"Shift_L","mods":[]},{"t":1798118152.96,"event":"press","button":1,"count":1,"x":1279,"y":508},{"t":1798118152.96,"event":"vscroll","value":928.330383480826}]
+13:15:54    card: {"state":"allowed","inUse":true,"notice":null}
+13:15:54    record / portal sessions: false / 1
+13:15:54    extension log since the screen went: []
+13:15:54 2nd call: view: {"threw":"no picture of the screen arrived: stream error: target not found"}
+13:15:54    card: {"state":"allowed","inUse":false,"notice":null}
+13:15:54    record / portal sessions: false / 0
+13:15:54    extension log since the screen went: ["session: failed (no picture of the screen arrived: stream error: target not found)"]
+13:15:55 3rd call: view: {"outcome":"refused","reason":"not_allowed","message":"The user has not allowed Desktop Control. Ask them to press Allow control in Settings → Extensions → Desktop Control, and then try again."}
+13:15:55    card: {"state":"notAllowed","inUse":false,"notice":{"kind":"screenGone"}}
+13:15:55    record / portal sessions: null / 0
+13:15:55    extension log since the screen went: ["session: failed (no picture of the screen arrived: stream error: target not found)","session: screenGone"]
+13:15:55 permissions the desktop holds: (@as [],)

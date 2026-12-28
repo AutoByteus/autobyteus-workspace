@@ -4,7 +4,7 @@ import type { RunningAgents } from "../agent-collaboration/running/running-agent
 import type { CollaborationRootResolver } from "../compositions/collaboration-root-resolver.js";
 import type { RunOwnAgentsReader } from "../run-history/store/run-own-agents-reader.js";
 import { createConcurrencyLimiter } from "./concurrency-limiter.js";
-import type { RootHistoryState } from "./restart-resumer.js";
+import type { RootHistoryState } from "./root-history.js";
 import { readRunningRunRecord } from "./running-run-record.js";
 
 /** At most this many runs are brought back at once (QR-002, as restart resume). */
@@ -56,8 +56,14 @@ export class RunningRunRestorer {
     return [...this.taken.values()];
   }
 
-  async restore(): Promise<RunningRunRestoreReport> {
-    const runs = this.pending();
+  /** Takes `runs` out of `pending` without bringing them back: they are left as stopped. */
+  leave(runs: readonly RootExecutionIdentity[], reason: string): void {
+    for (const run of runs) {
+      if (this.taken.delete(rootExecutionIdentityKey(run))) console.info(`Running run '${run.rootSubjectKind}:${run.rootRunId}' skipped: ${reason}`);
+    }
+  }
+
+  async restore(runs: readonly RootExecutionIdentity[] = this.pending()): Promise<RunningRunRestoreReport> {
     const report = { restored: 0, skipped: 0, failed: 0 };
     if (!runs.length) return report;
     const limit = createConcurrencyLimiter(this.dependencies.concurrency ?? RUNNING_RUN_RESTORE_CONCURRENCY);

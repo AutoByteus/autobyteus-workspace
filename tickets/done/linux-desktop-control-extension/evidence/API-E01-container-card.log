@@ -1,0 +1,11 @@
+# case: API-E01
+# command: scratch journey/e01.mjs and e01b.mjs (card in headless Chrome on the real web client; installExtension over GraphQL)
+# commit: bc42063a00 (product 833b79e6de), extensions b1a03e4
+# environment: built node inside the GNOME test desktop container, /.dockerenv present; web dev server and Chrome on the host, env -i
+# date: 2026-12-24 13:58
+# what to look for: 'Not available on this node' with the Docker reason, no install button, EXTENSION_NOT_AVAILABLE, no extensions folder
+CARD: Desktop Control 1.0.0 Not available on this node [...] This node runs in Docker; Desktop Control works for AutoByteus running directly on a computer.
+install buttons: 0
+mutation installExtension(id: "desktop-control") -> EXTENSION_NOT_AVAILABLE "Desktop Control works for AutoByteus running directly on a computer, not in a container."
+data folder: no node-data/extensions directory
+# note: the two red update toasts in the screenshot come from the probe's stand-in for the desktop shell, not from the product.

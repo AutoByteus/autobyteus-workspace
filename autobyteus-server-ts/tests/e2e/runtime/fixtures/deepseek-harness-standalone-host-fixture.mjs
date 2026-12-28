@@ -1,7 +1,7 @@
 /** Private full-host fixture for deepseek-harness-standalone-host.e2e.test.ts. Run from the server package.
  * A real standalone application host (current `dist/`) serving one application whose backend starts an agent on
- * DeepSeek Harness. The host runs no credential proxy (DEC-020), so dsh must be unavailable with that reason and the
- * launch refused before dsh starts. `dsh` is a recording stand-in: it answers `--version` and logs any other start.
+ * DeepSeek Harness. The host runs the credential proxy, so dsh must be available; its vault has no DeepSeek key, so the
+ * launch must be refused before dsh starts. `dsh` is a recording stand-in: it answers `--version` and logs any other start.
  * Prints one JSON receipt line last.
  */
 import fs from 'node:fs/promises';

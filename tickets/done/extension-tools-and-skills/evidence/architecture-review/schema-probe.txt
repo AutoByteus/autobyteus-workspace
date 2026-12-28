@@ -1,0 +1,18 @@
+desktopClick    ok
+numberRange     ok
+pattern         ok
+bool            ok
+arrayOfText     ok
+arrayOfObject   ok
+object          ok
+emptyObject     ok
+arrayOfArray    ok
+arrayOfEnum     ok
+none            ok
+one more optional field on a tool: agentTools[0] contains unsupported key 'title'.
+one more optional field on a tool: agentTools[0] contains unsupported key 'annotations'.
+{"x":"12","count":"2","terminal":"true"} => {"x":12,"count":2,"terminal":true}
+{"x":12,"other":1} => {"x":12,"other":1}
+{"x":"abc"} => REFUSED t was not run: its arguments do not fit. - x must be a whole number; you sent a string "abc". Call t again with corrected arguments.
+{"x":-1} => {"x":-1}
+{} => REFUSED t was not run: its arguments do not fit. - x is required: a whole number. Call t again with corrected arguments.

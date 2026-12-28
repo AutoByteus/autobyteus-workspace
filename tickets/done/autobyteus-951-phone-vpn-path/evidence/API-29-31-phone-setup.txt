@@ -1,0 +1,22 @@
+Cases: API-29 (UIS-003 rows 2, 3) and API-31 (AC-010): Phone Setup states and widths
+Commit: AutoByteus 8438cb6123 (product code 1623e3391a), extension a2e9622, program 00d00b5 (0.2.0)
+Environment: a fresh node built from this branch on 127.0.0.1 with its own data folder and a made-up computer name ("Home Mac") and LAN
+address; the web page in headless Chrome with a stand-in for the desktop shell; my own Android 35 emulator (virtual camera), WireGuard
+1.0.20260315, AutoByteus debug build of this branch. Codes were scanned by the emulator camera from pictures kept only in a scratch
+folder; no code, key or address of this Mac is written here.
+Date: 2026-12-26
+
+API-29
+- Row 2: "sdk_gphone64_arm64 needs a new WireGuard code." with "New code" as the main (blue) button (API-29-old-address-row.png).
+- Row 3: "sdk_gphone64_arm64 (3) is not on your VPN now. Turn on the switch in WireGuard on it." with "Add another phone" as the
+  secondary button (API-29-switch-off-row.png).
+- Remove on the VPN page asks: "Remove sdk_gphone64_arm64 (2)? It is cut off at once and can no longer open this node."
+
+API-31 (measured in the page, pixels; "access" is the Phone access switch with its sentence)
+width  card left/right  access left/right  subtitle left  panel left/right  access align  page overflow
+1440   434 / 1330       1057 / 1305        459            459 / 1305        right, beside the title   0
+1000   347 / 976        372 / 951          372            372 / 951         left, under the subtitle  0
+800    347 / 776        372 / 751          372            372 / 751         left, under the subtitle  0
+390    74 / 366         99 / 341           99             99 / 341          left, under the subtitle  0
+At every width the switch block and the tab content below it have the same gap to the card edge (25 px).
+Pictures: API-31-phone-setup-1440.png, -1000.png, -800.png, -390.png

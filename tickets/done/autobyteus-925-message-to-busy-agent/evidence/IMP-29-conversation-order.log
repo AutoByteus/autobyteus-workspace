@@ -1,0 +1,15 @@
+Check: IMP-29
+Command: env -i PATH HOME TMPDIR pnpm test:conversation-order
+Commit: e9437ab056, 1 uncommitted files outside the ticket folder (build output dist/ not counted)
+Environment: macOS 26.7.5, node v22.23.1, load { 35.48 38.77 28.91 }
+Date: 2026-12-25
+
+Excerpt of the full log (21511 lines, not committed: /tmp/ab925s6-order-full.log): the file results, the summary and the exit line, ANSI colours removed.
+
+ ✓ ../test-support/conversation-order/history-frames-writers.integration.test.ts (11 tests) 470ms
+ ✓ ../test-support/conversation-order/conversation-order.integration.test.ts (50 tests) 9540ms
+ ✓ ../test-support/conversation-order/compaction-card.integration.test.ts (24 tests) 136225ms
+ Test Files  3 passed (3)
+      Tests  85 passed (85)
+   Duration  147.36s (transform 8.59s, setup 22.67s, collect 11.87s, tests 146.24s, environment 886ms, prepare 538ms)
+---- exit 0 after 150 s

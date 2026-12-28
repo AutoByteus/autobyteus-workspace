@@ -1,0 +1,48 @@
+--- API-20 06:23:08
+PASS API-20 Configure says the one conversation switched
+PASS API-20 REQ-005 sentence shown once
+PASS API-20 the open chat header names B without a reload (AC-001)
+PASS API-20 work given by the application shows live in the open chat (AC-014)
+PASS API-20 same conversation, answered by B with the hand-over (AC-001)
+PASS API-20 "Agent runtime changed" is in the chat (AC-001)
+PASS API-38 the backend was told of one start and no end (AC-009) after API-20
+--- API-25 06:23:19
+PASS API-25 Reset switches the conversation back to the application model (AC-011)
+--- API-24 06:23:47
+PASS API-24 a folder alone switches nothing and restarts nothing (AC-005)
+--- API-23 06:24:12
+PASS API-23 a pick shows in Configure and the other conversation follows (AC-012)
+PASS API-23 then Save B: Configure and both conversations on B (AC-004)
+PASS API-23 then Save B: the open chat header names B without a reload (AC-001, AC-004, REQ-007)
+PASS API-23 picking C again: C again everywhere (AC-004)
+PASS API-23 a new conversation starts on the pick (AC-012)
+--- API-23c 06:25:08
+PASS API-23c two changes made in Configure both reach the open chat, and application work shows live (control)
+--- API-23b 06:25:41
+PASS API-23b after a pick in the chat, work given by the application shows live in the open chat (REQ-007, AC-014)
+--- API-21 06:26:02
+PASS API-21 Configure says one waits (REQ-006)
+PASS API-21 the running answer completes on the old model (AC-003)
+PASS API-21 the switch follows by itself and the next message is on the new model (AC-003)
+--- API-29 06:27:11
+PASS API-29 a Save taken back while the agent works switches nothing for it
+--- API-28 06:28:24
+PASS API-28 Configure says one waits while a background task runs
+PASS API-28 it is not switched while the task runs, and switches by itself after it
+--- API-27 06:29:22
+PASS API-27 chat open since before the failure: switched, header A, the next message answered (AC-015)
+PASS API-27 chat opened after the failure: switched, header A, the next message answered (AC-015)
+PASS API-38 no run end told after the failures and switches (AC-009)
+--- API-22 06:30:35
+PASS API-22 Configure names one failure with its reason, amber, and counts the others (AC-006)
+PASS API-22 the others switched and the failed one still answers on its old model (AC-006)
+PASS API-22 it is tried again with its next message and switches once it can start
+--- API-20-zh 06:31:42
+PASS API-20 Chinese: REQ-005 sentence (AC-010)
+PASS API-20 Chinese: message of a real Save (AC-010)
+--- API-42 06:31:54
+PASS API-42 a Save for the Team: the member's open chat header names B without a reload, and its next message is answered by B (AC-001, AC-002, REQ-007)
+PASS API-42 "Agent runtime changed" shows for the member with its next message (REQ-007)
+PASS API-42 a pick in the member's chat is saved in Configure for that member (AC-012)
+PASS API-42 after the pick a further Save reaches the member's open chat, and application work shows live (REQ-007, AC-014)
+checks: 34 passed, 0 failed

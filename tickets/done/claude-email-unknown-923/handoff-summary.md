@@ -1,6 +1,6 @@
 # Handoff Summary — claude-email-unknown-923
 
-**State: verified; being finalized and released as a beta** (DEC-001, the user, 2026-12-23). Results: `release-deployment-report.md`.
+**State: delivered. Merged into `personal` and released as `v1.5.20-beta.12`** (DEC-001, the user, 2026-12-23). Results: `release-deployment-report.md`.
 
 ## What was built
 

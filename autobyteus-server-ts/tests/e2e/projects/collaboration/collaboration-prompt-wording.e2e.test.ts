@@ -198,10 +198,10 @@ suite("Collaboration prompt wording through real roots (real HTTP/WS/GraphQL/sco
     await root.sendTo(agentRunId, marker, [{ kind: "agent", definition_id: definitionId }]);
     let received = "";
     await until(async () => {
-      received = stringsOf(await root.conversationOf(agentRunId, address)).find((text) => text.includes(marker) && text.includes("[Mentioned agents]")) ?? "";
+      received = stringsOf(await root.conversationOf(agentRunId)).find((text) => text.includes(marker) && text.includes("[Mentioned agents]")) ?? "";
       return received !== "";
     }, `${address} receives the message with its @ note`, 60_000).catch(async (error) => {
-      const tail = stringsOf(await root.conversationOf(agentRunId, address)).slice(-4);
+      const tail = stringsOf(await root.conversationOf(agentRunId)).slice(-4);
       throw new Error(`${error}; the agent's conversation ends: ${JSON.stringify(tail).slice(0, 2000)}`);
     });
     return received.slice(received.indexOf("[Mentioned agents]"));
@@ -263,7 +263,7 @@ suite("Collaboration prompt wording through real roots (real HTTP/WS/GraphQL/sco
     expect(crossTask.isError, JSON.stringify(crossTask)).toBe(false);
     expect(JSON.parse(crossTask.text), crossTask.text).toMatchObject({ accepted: true, target_agent_run_id: secondId });
     let received: string | undefined;
-    await until(async () => Boolean(received = stringsOf(await root.conversationOf(secondId, "")).find((value) => value.includes("CROSS-TASK-HELLO"))),
+    await until(async () => Boolean(received = (await h.inputTextsOf(secondId)).find((value) => value.includes("CROSS-TASK-HELLO"))),
       "the task agent of the other Task receives the message");
     expect(received).toContain(`sender run id "${firstId}"`);
     root.close();
@@ -354,10 +354,10 @@ suite("Collaboration prompt wording through real roots (real HTTP/WS/GraphQL/sco
     await h.terminate("agent", root.rootId);
   }, 300_000);
 
-  /** The first received text in an agent's conversation that contains `marker` (a task message or a header with its body). */
-  const receivedWith = async (root: RootDriver, agentRunId: string, address: string, marker: string) => {
+  /** The first text an agent was given to read that contains `marker` (a task message or a header with its body). */
+  const receivedWith = async (agentRunId: string, address: string, marker: string) => {
     let found = "";
-    await until(async () => { found = stringsOf(await root.conversationOf(agentRunId, address)).find((t) => t.includes(marker)) ?? ""; return found !== ""; },
+    await until(async () => { found = (await h.inputTextsOf(agentRunId)).find((t) => t.includes(marker)) ?? ""; return found !== ""; },
       `${address} receives ${marker.slice(0, 40)}`, 60_000);
     return found;
   };
@@ -371,16 +371,16 @@ suite("Collaboration prompt wording through real roots (real HTTP/WS/GraphQL/sco
     const host = agentRoot.managerRunId, agentAddress = `/${segment(names.manager)}`;
     const a = (await agentRoot.calls(host, "/", callTool("delegate_task", { recipient_address: `/${segment(names.outsider)}`, description: "Task marker H1-A." }))).target_agent_run_id as string;
     await agentRoot.waitForTaskAgent(a);
-    const taskA = await receivedWith(agentRoot, a, `/${segment(names.outsider)}`, "H1-A");
+    const taskA = await receivedWith(a, `/${segment(names.outsider)}`, "H1-A");
     expect(taskA).toContain(`You have a new task from ${withAddress(agentAddress, host)}.`);
     expect(taskA).toContain("recipient_address set to that sender address or target_agent_run_id set to that sender run id (one of them, not both)");
     await agentRoot.calls(a, `/${segment(names.outsider)}`, callTool("send_message_to", { target_agent_run_id: host, content: "Report marker H1-R." }));
-    const report = await receivedWith(agentRoot, host, "/", "H1-R");
+    const report = await receivedWith(host, "/", "H1-R");
     expect(report).toContain(`You received a message from ${runIdOnly(a)}.`);
     expect(report).not.toContain("sender address");
     const b = (await agentRoot.calls(a, `/${segment(names.outsider)}`, callTool("delegate_task", { recipient_address: `/${segment(names.stranger)}`, description: "Task marker H1-B." }))).target_agent_run_id as string;
     await agentRoot.waitForTaskAgent(b);
-    const taskB = await receivedWith(agentRoot, b, `/${segment(names.stranger)}`, "H1-B");
+    const taskB = await receivedWith(b, `/${segment(names.stranger)}`, "H1-B");
     // B works on sub-work of the host's Task; A is a run of the same Task, not a standing agent of the assigning run
     // (contract §2.3 step 2, §5.4.3 E-4): A's address does not reach A from B, so B is given A's run ID only (§2.5).
     const byAddress = await h.mcpCall(b, "send_message_to", { recipient_address: `/${segment(names.outsider)}`, content: "Reach marker H1-BA." });
@@ -392,10 +392,10 @@ suite("Collaboration prompt wording through real roots (real HTTP/WS/GraphQL/sco
     const coord = squad.target_team_coordinator_agent_run_id as string;
     const teamCopy = await agentRoot.waitForTaskAgent(squad.target_team_run_id as string);
     const coordAddress = teamCopy.members.find((m) => m.agentRunId === coord)!.address;
-    const taskT = await receivedWith(agentRoot, coord, coordAddress, "H1-T");
+    const taskT = await receivedWith(coord, coordAddress, "H1-T");
     expect(taskT).toContain(`You have a new task from ${withAddress(agentAddress, host)}.`);
     await agentRoot.calls(coord, coordAddress, callTool("send_message_to", { target_agent_run_id: host, content: "Team report marker H1-TR." }));
-    const teamReport = await receivedWith(agentRoot, host, "/", "H1-TR");
+    const teamReport = await receivedWith(host, "/", "H1-TR");
     expect(teamReport).toContain(`You received a message from ${runIdOnly(coord)}.`);
     expect(teamReport).not.toContain("sender address");
     agentRoot.close();
@@ -404,7 +404,7 @@ suite("Collaboration prompt wording through real roots (real HTTP/WS/GraphQL/sco
     // Team root: a teammate's message carries the sender's address.
     const teamRoot = await h.startRoot("team", ids);
     await teamRoot.calls(teamRoot.managerRunId, "/manager", callTool("send_message_to", { recipient_address: "/mate", content: "Teammate marker H1-M." }));
-    const mateMsg = await receivedWith(teamRoot, teamRoot.members["/mate"]!, "/mate", "H1-M");
+    const mateMsg = await receivedWith(teamRoot.members["/mate"]!, "/mate", "H1-M");
     expect(mateMsg).toContain(`You received a message from ${withAddress("/manager", teamRoot.managerRunId)}.`);
     teamRoot.close();
     await h.terminate("team", teamRoot.rootId);
@@ -415,7 +415,7 @@ suite("Collaboration prompt wording through real roots (real HTTP/WS/GraphQL/sco
     const orgCoord = orgSquad.target_team_coordinator_agent_run_id as string;
     const orgCopy = await orgRoot.waitForTaskAgent(orgSquad.target_team_run_id as string);
     const orgCoordAddress = orgCopy.members.find((m) => m.agentRunId === orgCoord)!.address;
-    const taskO = await receivedWith(orgRoot, orgCoord, orgCoordAddress, "H1-O");
+    const taskO = await receivedWith(orgCoord, orgCoordAddress, "H1-O");
     expect(taskO).toContain(`You have a new task from ${withAddress("/manager", orgRoot.managerRunId)}.`);
     orgRoot.close();
     await h.terminate("org", orgRoot.rootId);

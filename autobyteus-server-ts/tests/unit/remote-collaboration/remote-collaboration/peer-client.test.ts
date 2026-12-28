@@ -132,24 +132,30 @@ describe("PeerClient", () => {
   describe("autobyteus-587: reference files (RFC-001 § 6)", () => {
     const SHA = "b".repeat(64);
 
-    it("a message carries its files as the peer holds them: {sha256, size, name}", async () => {
+    it("a message carries its files as the peer has them: {sha256, size, name}, or a file in a shared folder", async () => {
       const f = client(async () => answer({ accepted: true, nodeId: PEER.nodeId, receiverAddress: null }));
-      await f.client.deliverMessage({ ...message, files: [{ sha256: SHA, size: 4, name: "brief.pdf" }] });
-      expect(JSON.parse(String(f.fetch.mock.calls[0]![1].body)).files).toEqual([{ sha256: SHA, size: 4, name: "brief.pdf" }]);
+      const files = [{ sha256: SHA, size: 4, name: "brief.pdf" }, { sharedFolder: { nodeId: "srv_store", name: "projects" }, path: "a/plan.md", name: "plan.md" }];
+      await f.client.deliverMessage({ ...message, files });
+      expect(JSON.parse(String(f.fetch.mock.calls[0]![1].body)).files).toEqual(files);
     });
 
     it("status is read strictly: one entry per file asked, in order, with counts; anything else is unreachable", async () => {
       const files = [{ sha256: SHA, size: 4 }];
-      const good = client(async () => answer({ accepted: true, nodeId: PEER.nodeId, maxFileBytes: 2048, files: [{ sha256: SHA, receivedBytes: 2, complete: false }] }));
-      await expect(good.client.receivedFilesStatus(PEER.nodeId, files)).resolves.toEqual({ accepted: true, maxFileBytes: 2048,
-        files: [{ sha256: SHA, receivedBytes: 2, complete: false }] });
+      const shared = [{ sharedFolder: { nodeId: "srv_store", name: "projects" }, path: "a/brief.pdf", size: 4 }];
+      const good = client(async () => answer({ accepted: true, nodeId: PEER.nodeId, maxFileBytes: 2048,
+        files: [{ sha256: SHA, receivedBytes: 2, complete: false }], sharedFiles: [true] }));
+      await expect(good.client.receivedFilesStatus(PEER.nodeId, files, shared)).resolves.toEqual({ accepted: true, maxFileBytes: 2048,
+        files: [{ sha256: SHA, receivedBytes: 2, complete: false }], sharedFiles: [true] });
       const [url, init] = good.fetch.mock.calls[0]!;
       expect(url).toBe("http://peer:29700/rest/remote/received-files/status");
-      expect(JSON.parse(String(init.body))).toEqual({ fromNodeId: SELF, toNodeId: PEER.nodeId, files });
-      for (const bad of [{ files: [] }, { maxFileBytes: -1, files: [{ sha256: SHA, receivedBytes: 0, complete: false }] },
-        { maxFileBytes: 1, files: [{ sha256: "c".repeat(64), receivedBytes: 0, complete: false }] }]) {
+      expect(JSON.parse(String(init.body))).toEqual({ fromNodeId: SELF, toNodeId: PEER.nodeId, files, sharedFiles: shared });
+      const held = [{ sha256: SHA, receivedBytes: 0, complete: false }];
+      for (const bad of [{ files: [], sharedFiles: [] }, { maxFileBytes: -1, files: held, sharedFiles: [] },
+        { files: [{ sha256: "c".repeat(64), receivedBytes: 0, complete: false }], sharedFiles: [] },
+        // One answer per shared file asked, each a yes or a no.
+        { files: held }, { files: held, sharedFiles: [true] }, { files: held, sharedFiles: ["yes"] }]) {
         const malformed = client(async () => answer({ accepted: true, nodeId: PEER.nodeId, maxFileBytes: 1, ...bad }));
-        await expect(malformed.client.receivedFilesStatus(PEER.nodeId, files)).resolves.toMatchObject({ accepted: false, code: "PEER_UNREACHABLE" });
+        await expect(malformed.client.receivedFilesStatus(PEER.nodeId, files, [])).resolves.toMatchObject({ accepted: false, code: "PEER_UNREACHABLE" });
       }
     });
 

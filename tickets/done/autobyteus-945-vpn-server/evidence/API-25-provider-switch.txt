@@ -1,0 +1,20 @@
+API-25 - UC-009: switching between AutoByteus VPN and Tailscale in the running app
+Result: PASS. My isolated desktop app's own node, joined to the lab VPN. Tailscale is the lab's stand-in program
+(no Tailscale account or service involved); VPN side real.
+
+  Tailscale installed: it stays "Off"; the VPN stays On                                      
+  its switch -> "Switch to Tailscale?": names what stops: "Paired over AutoByteus VPN: vpn-server, 7deeae4e7eb6 ..."
+    / "This computer reaches vpn-server over AutoByteus VPN ..." / "AutoByteus VPN stays installed"
+                                                                                     (API-25-switch-dialog.png)
+  21:12:49  confirmed, Tailscale not signed in: VPN Off, its program stopped, Tailscale "Not set up";
+            after 60 s: "Tailscale did not connect within 60 s: open Tailscale on this node to sign in, then switch
+            again." VPN On again, "On the VPN of 39c1f5148aa5.", only the VPN program runs   (API-25-not-signed-in.png)
+  stand-in set to "signed in before" (stands for a computer that used Tailscale)
+  21:14:23  confirmed: Tailscale On, "Connected to your Tailscale network as home-mac.", VPN Off, only the
+            Tailscale program runs; the VPN server lists this computer "away" since 20:14:23Z
+  21:15:08  the VPN's switch -> "Switch to AutoByteus VPN?" -> confirmed: VPN On, "On the VPN of 39c1f5148aa5.",
+            Tailscale Off; the server lists this computer "connected"; Nodes: "On AutoByteus VPN . 10.94.0.4.",
+            "Visible on my VPN: On" (the VPN's default)                               (API-25-back-visible-on.png)
+
+The dialog's lead for Tailscale ("goes back to Tailscale", also for a Tailscale never signed in) is the wording of
+the base commit, not changed by this ticket.

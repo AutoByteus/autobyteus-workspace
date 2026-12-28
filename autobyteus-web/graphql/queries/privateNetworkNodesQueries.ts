@@ -6,6 +6,8 @@ export const GetPrivateNetworkOverview = gql`
     privateNetwork {
       state
       message
+      range
+      server { name here port devices }
       machine { name ip id account }
       machines { name ip id account sharedBy online }
       possiblyBlocked { nodeId name }
@@ -27,17 +29,23 @@ export const GetNodeVisibility = gql`
   }
 `
 
-/** autobyteus-661 contract §4, §4b: the two Found lists (the app leaves out the nodes it controls). */
-export const GetFoundNodes = gql`
-  query GetFoundNodes {
-    foundNodes {
-      privateNetwork {
-        state
-        message
-        nodes { nodeId name address mine provider machine { id name account sharedBy } }
-      }
-      localNetwork { nodeId name address }
+/**
+ * autobyteus-661 contract §4, §4b: the two Found lists (the app leaves out the nodes it controls). One query per network
+ * (autobyteus-944): a node found on both is in both, and neither list waits for the other network.
+ */
+export const GetFoundOnPrivateNetwork = gql`
+  query GetFoundOnPrivateNetwork {
+    foundOnPrivateNetwork {
+      state
+      message
+      nodes { nodeId name address mine provider machine { id name account sharedBy } }
     }
+  }
+`
+
+export const GetFoundOnLocalNetwork = gql`
+  query GetFoundOnLocalNetwork {
+    foundOnLocalNetwork { nodeId name address }
   }
 `
 
@@ -66,9 +74,9 @@ export const GetPrivateNetworkVpn = gql`
   ${PrivateNetworkVpnFields}
 `
 
-/** autobyteus-736 DS-3: what a look through the VPN in use found (the private part of Found only). */
+/** autobyteus-736 DS-3: what a look through the VPN in use found (the private network's list). */
 export const GetVpnFoundNodes = gql`
   query GetVpnFoundNodes {
-    foundNodes { privateNetwork { state message nodes { nodeId name address provider } } }
+    foundOnPrivateNetwork { state message nodes { nodeId name address provider } }
   }
 `

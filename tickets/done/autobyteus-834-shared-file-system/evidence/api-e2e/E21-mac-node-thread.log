@@ -1,0 +1,25 @@
+# Case: E21
+# Command: node tools/e21.mjs setup both frozen; node tools/e21agent.mjs
+# Commits: AutoByteus 7d07dfc871 (product 6f62379da8), extensions 28cffb6, file server d2b23db
+# Environment: VMs: e834-m (macOS 26.6.2, system protection off, unsigned) and e834-a (office, Ubuntu 24.04, kernel 7.0); built server in each
+# Date (UTC): 2026-12-24; times in the lines are UTC
+
+00:30:36 share from the Mac: {}
+00:30:37 mac fileShares [{"computer":null,"name":"macwork","path":"/Volumes/autobyteus-files/macwork","state":"ok"},{"computer":"office","name":"projects","path":"/Volumes/autobyteus-files/projects","state":"connected"}] | office fileShares [{"computer":null,"name":"projects","path":"/Volumes/autobyteus-files/projects","state":"ok"},{"computer":"mac","name":"macwork","path":"/Volumes/autobyteus-files/macwork","state":"connected"}]
+00:30:37 --- both nodes make blocking calls in each other’s folder at the same time
+00:30:41 mac node in office’s folder: {"rounds":400,"seconds":4.088,"longestMs":{"stat":0.1,"write":9.9,"read":3.3,"list":7.6,"look":41.9,"start a program there":7.4},"errors":0,"first":[]}
+00:30:45 office node in the Mac’s folder: {"rounds":400,"seconds":7.357,"longestMs":{"stat":0.1,"write":62.5,"read":11.9,"list":96.9,"look":46.7,"start a program there":5.6},"errors":0,"first":[]}
+00:30:48 --- the storage computer (office) is frozen while the Mac node calls
+00:30:55 frozen
+00:31:25 unfrozen after 30.2 s
+00:31:47 node calls while frozen: 37 | longest 11.1 s | calls over 1 s: ["11.1s EIO"] | errors 37 ["EIO"]
+00:31:47 after unfreeze: 40 calls, errors 1 | first good call 0.6 s after | longest the node’s timer was late: 11.1 s
+00:31:47 mac fileShares after: [{"computer":null,"name":"macwork","path":"/Volumes/autobyteus-files/macwork","state":"ok"},{"computer":"office","name":"projects","path":"/Volumes/autobyteus-files/projects","state":"connected"}]
+00:32:12 model: claude-haiku-5-5
+Claude Agent SDK
+00:32:13 menu group: Temp workspace | DEFAULT | Scratch folder for quick chats | SHARED FILE SYSTEM | macwork | This computer · /Volumes/autobyteus-files/macwork | projects | office · /Volumes/autobyteus-files/projects | Open another folder…
+00:32:13 approval: Auto-approve
+00:32:18 turn done after 4.809 s; from the send 4.9 s
+00:32:20 chat: DA | Read the file e21/word.txt in this folder… | Idle | You | Read the file e21/word.txt in this folder, then write the same word, and nothing else, into e21/answer.txt. Reply with the word. | DA | Daily Assistant | Read | · e21/word.txt | Write | · e21/answer.txt | heliotrope | Context Files (0) | (drag, paste, or upload)
+00:32:20 on the storage computer: heliotrope
+00:32:20 page errors: []

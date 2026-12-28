@@ -1,0 +1,17 @@
+==== excerpt of /tmp/check-logs/IMP-17-route-probe.log
+# check: IMP-17
+# command: (cd <repository root>; bash /tmp/782-edit/env-probe.sh)
+# commit: 4c7de0e943
+# environment: Darwin 25.5.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-23 11:36 CET, load 27.52 21.28 29.90
+waited 10s
+pid1 cmd: node /opt/autobyteus/server-package/dist/app.js
+environ bytes: 692 holds the variable name: true holds the credential: true stat size: 0
+owner GET rest/node-files/content?path=/proc/1/environ -> 200, 0 bytes, holds credential: false, content-length: 0
+  with Range bytes=0-4095 -> 416, 0 bytes, holds credential: false
+owner GET rest/workspaces/<ws>/content?path=environ -> 200, 0 bytes, holds credential: false, content-length: 0
+  with Range bytes=0-4095 -> 416, 0 bytes, holds credential: false
+owner GET rest/workspaces/<ws>/static/environ -> 200, 0 bytes, holds credential: false, content-length: 0
+  with Range bytes=0-4095 -> 416, 0 bytes, holds credential: false
+owner fileContent holds credential: true, 844 bytes
+exit 0

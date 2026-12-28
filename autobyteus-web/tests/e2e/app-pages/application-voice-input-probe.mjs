@@ -31,6 +31,8 @@
 //   VI-13 an application built with the released SDK (the latest `application-sdk-v*` tag, or --released-sdk-ref): its
 //         chat works without a microphone and sends AutoByteus nothing about dictation
 //   VI-14 the spoken words appear in no browser console line and in neither server log
+//   VI-16 the message box holds the dictated words: no overflow as it grows, one line again after Send, whether or not
+//         the page styles `border-box` (autobyteus-59)
 //   VI-15 the notice's Cancel, a conversation change and closing the chat while the microphone is still opening: the stream
 //         that arrives afterwards is stopped at once
 //
@@ -243,7 +245,7 @@ try {
       await sleep(voice.delayMs);
       if (voice.transcription === 'fail') return route.fulfill({ status: 500, headers: cors, json: { code: 'ACTION_FAILED', message: 'The voice model stopped.' } });
       const noSpeech = voice.transcription === 'no-speech';
-      return route.fulfill({ headers: cors, json: { output: { text: noSpeech ? '' : SPOKEN, detectedLanguage: 'en', noSpeech } } });
+      return route.fulfill({ headers: cors, json: { output: { text: noSpeech ? '' : voice.text ?? SPOKEN, detectedLanguage: 'en', noSpeech } } });
     });
     await target.route(url => url.pathname.includes('/agent-conversations/'), route => {
       const bindingId = decodeURIComponent(new URL(route.request().url()).pathname.split('/agent-conversations/')[1].split('/')[0]);
@@ -747,6 +749,39 @@ try {
     await page.keyboard.press('Enter');
     await idle('idle after keyboard Cancel');
     assert(o.focused === 'agent-chat-mic' && o.focusedWhileRecording === 'agent-chat-mic' && o.roles.notice === 'status' && o.roles.chatStatus === 'status' && o.cancelName === 'Cancel', JSON.stringify(o));
+  });
+
+  await runCase('VI-16', 'the message box fits what is dictated: it grows without a scrollbar and is one line again after Send', async o => {
+    // autobyteus-59: the box is measured in the application page as it is, then with the page styling `border-box`.
+    await openChat();
+    const size = () => frame.evaluate(() => {
+      const box = document.querySelector('[data-testid="agent-chat-input"]');
+      return { height: box.getBoundingClientRect().height, clientHeight: box.clientHeight, scrollHeight: box.scrollHeight };
+    });
+    // Long enough to wrap onto several lines of the panel, short enough to stay under the box's limit.
+    const sentence = `${SPOKEN} and list every open question. `.repeat(3).trim();
+    let borderBox = null;
+    for (const kind of ['content-box', 'border-box']) {
+      if (kind === 'border-box') borderBox = await frame.addStyleTag({ content: '*{box-sizing:border-box}' });
+      const measured = o[kind] = {};
+      await clearBox();
+      measured.empty = await size();
+      voice.text = sentence;
+      try { await dictate(); } finally { voice.text = undefined; }
+      await waitFor('the sentence in the box', async () => (await boxText()) === sentence, 10000);
+      measured.dictated = await size();
+      await shot(`VI-16-${kind}-dictated`);
+      await inApp('agent-chat-send').click();
+      await waitFor('sent', async () => (await boxText()) === '');
+      measured.sent = await size();
+      for (const [name, state] of Object.entries(measured)) {
+        assert(state.scrollHeight <= state.clientHeight, `${kind}, ${name}: the text is higher than the box ${JSON.stringify(state)}`);
+      }
+      assert(measured.empty.height >= 44 && measured.empty.height <= 45, `${kind}: the empty box is ${measured.empty.height} px`);
+      assert(measured.dictated.height > measured.empty.height + 20, `${kind}: the box did not grow ${JSON.stringify(measured)}`);
+      assert(measured.sent.height === measured.empty.height, `${kind}: ${measured.sent.height} px after Send`);
+    }
+    await borderBox.evaluate(element => element.remove());
   });
 
   await runCase('VI-13', 'an application built with the released SDK: no microphone, nothing about dictation', async o => {

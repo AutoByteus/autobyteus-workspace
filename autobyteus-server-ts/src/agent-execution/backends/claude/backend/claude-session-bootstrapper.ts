@@ -3,6 +3,7 @@ import path from "node:path";
 import type { ProviderPreparationGuard } from "../../provider-preparation-guard.js";
 import { workspaceCollisionPolicyForScope } from "../../shared/workspace-skill-collision-policy.js";
 import { AgentRunContext } from "../../../domain/agent-run-context.js";
+import { profileKindOf, type AgentRunConfig } from "../../../domain/agent-run-config.js";
 import { AgentDefinitionService } from "../../../../agent-definition/services/agent-definition-service.js";
 import { SkillService } from "../../../../skills/services/skill-service.js";
 import {
@@ -48,9 +49,10 @@ export class ClaudeSessionBootstrapper {
   }
 
   /** The run's workspace skill holder, created by the factory when its preparation starts (one per run). */
-  createRunWorkspaceSkills(runId: string): RunWorkspaceSkills {
+  createRunWorkspaceSkills(runId: string, config: Pick<AgentRunConfig, "applicationExecutionContext">): RunWorkspaceSkills {
     return new RunWorkspaceSkills({
       runId,
+      runKind: profileKindOf(config),
       materializer: this.workspaceSkillMaterializer,
       skillService: this.skillService,
       planRequests: planExposedWorkspaceSkillRequests,
@@ -87,8 +89,8 @@ export class ClaudeSessionBootstrapper {
       throw new Error(`Agent definition '${runContext.config.agentDefinitionId}' was not found.`);
     }
     const configuredSkillBindings =
-      this.skillService.resolveConfiguredSkillBindingsForAgent(agentDefinition);
-    const runtimeToolExposure = resolveRuntimeAgentToolExposure(
+      this.skillService.resolveConfiguredSkillBindingsForAgent(agentDefinition, profileKindOf(runContext.config));
+    const runtimeToolExposure = await resolveRuntimeAgentToolExposure(
       agentDefinition,
       runContext.config.memberExecutionContext,
     );
@@ -99,13 +101,12 @@ export class ClaudeSessionBootstrapper {
       assertPreparing: guard.assertAccepting,
     });
     guard.assertAccepting();
-    const semanticMemory = await this.semanticMemory.prepareForRun(runContext.config.agentDefinitionId);
+    const semanticMemory = await this.semanticMemory.prepareForRun(runContext.config);
     const carpenterSystemPrompt = composeSharedCarpenterPrompt({
       agentDefinition,
       memberExecutionContext: runContext.config.memberExecutionContext,
       project: runContext.config.project,
-      semanticMemoryPath: semanticMemory.agentFolder,
-      globalSemanticMemoryPath: semanticMemory.globalFolder,
+      semanticMemory,
     });
     const sessionConfig = buildClaudeSessionConfig({
       model: runContext.config.llmModelIdentifier,

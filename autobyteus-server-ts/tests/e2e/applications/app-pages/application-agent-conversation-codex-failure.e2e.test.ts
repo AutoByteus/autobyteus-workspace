@@ -7,7 +7,7 @@
  * `application-agent-conversation.e2e.test.ts`.
  *
  *   CONV-C01 the first turn fails at the provider: the binding is FAILED (RUN_FAILED), the read shows the user's message,
- *            then the turn's TURN_FAILURE, and says ended; a later turn sent to the FAILED binding reaches the
+ *            then the turn's TURN_FAILURE, and does not say ended (autobyteus-98); a later turn sent to the FAILED binding reaches the
  *            application as TURN_STARTED then one ERROR with the provider's message, nothing after it; the read at that
  *            ERROR already holds its TURN_FAILURE; an idle shutdown ends the binding (Lead Radar's path after RUN_FAILED)
  *
@@ -158,12 +158,12 @@ describeIf("A failed turn on Codex, as an application sees it (autobyteus-789)",
     for (const created of folders) fs.rmSync(created, { recursive: true, force: true });
   }, 120_000);
 
-  it("CONV-C01: a failed Codex turn reaches the application as one ERROR and nothing after it; the read shows its TURN_FAILURE at once; the binding is FAILED, read as ended, and an idle shutdown ends it", async () => {
+  it("CONV-C01: a failed Codex turn reaches the application as one ERROR and nothing after it; the read shows its TURN_FAILURE at once; the binding is FAILED, not read as ended, and an idle shutdown ends it", async () => {
     const { bindingId } = await q("launchProbeAgentRun", { launchRequestId: `conv789c-${randomBytes(4).toString("hex")}`, text: "FIRST hello" }) as { bindingId: string };
     await waitUntil("the first turn to fail", async () => (await q("getProbe", { bindingId })).status, (status) => status === "FAILED");
     const first = await conversation(bindingId);
     expect((first.entries as Json[]).map((entry) => entry.kind)).toEqual(["USER_MESSAGE", "TURN_FAILURE"]);
-    expect(first).toMatchObject({ working: false, ended: true });
+    expect(first).toMatchObject({ working: false, ended: false });
     expect(journal(bindingId).map((row) => row.family)).toEqual(["RUN_STARTED", "RUN_FAILED"]);
 
     // A later turn on the FAILED binding, watched from before it starts.
@@ -180,7 +180,7 @@ describeIf("A failed turn on Codex, as an application sees it (autobyteus-789)",
     const after = await conversation(bindingId);
     expect((after.entries as Json[]).map((entry) => entry.kind)).toEqual(["USER_MESSAGE", "TURN_FAILURE", "USER_MESSAGE", "TURN_FAILURE"]);
     expect((after.entries as Json[])[3]!.message).toBe(seen[1]!.message);
-    expect(after).toMatchObject({ working: false, ended: true });
+    expect(after).toMatchObject({ working: false, ended: false });
     expect((await q("getProbe", { bindingId })).status).toBe("FAILED");
     expect(journal(bindingId).at(-1)?.family).toBe("RUN_FAILED");
 

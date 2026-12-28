@@ -1,0 +1,7 @@
+[22m[39m940 old shape, file [{"message":"not checked","extensions":{"code":"APPLICATION_FILE_NOT_CHECKED"}}]
+[22m[39m940 accept {"importApplicationPackage":[{"packageId":"application-file:configuration-probe","sourceKind":"FILE","fileName":"probe-1.0.0.tar.gz","sourceSummary":null}]}
+[22m[39m940 second version [{"message":"Configuration Probe is already installed from a file.","extensions":{"code":"APPLICATION_ALREADY_INSTALLED","application":{"packageId":"application-file:configuration-probe","name":"Configuration Probe"}}}]
+[22m[39m940 replace {"importApplicationPackage":[{"packageId":"application-file:configuration-probe","sourceKind":"FILE","fileName":"probe-1.1.0.tar.gz","sourceSummary":null}]}
+[22m[39m940 broken archive [{"message":"The package could not be unpacked: TAR_BAD_ARCHIVE: Unrecognized archive format","extensions":{"code":"APPLICATION_PACKAGE_REFUSED"}}]
+[22m[39m940 missing [{"message":"Application package directory not found: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/app-listing-p940-6GOi15/nope.tar.gz","extensions":{"code":"APPLICATION_PACKAGE_REFUSED"}}]
+[22m[39m940 relative [{"message":"Application package path must be absolute.","extensions":{"code":"APPLICATION_PACKAGE_REFUSED"}}]

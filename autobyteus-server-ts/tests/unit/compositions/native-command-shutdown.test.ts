@@ -12,7 +12,8 @@ it('drains real commands before the remaining Fastify cleanup, retaining command
   }));
   const manager = new BackgroundProcessManager({ scope: owner.scope });
   try {
-    pid = (await manager.run('sleep 60', process.cwd(), { background: true })).started[0].pid;
+    const outcome = await manager.run('sleep 60', process.cwd(), { background: true });
+    pid = outcome.kind === 'ended' ? outcome.started[0].pid : 0;
     await app.ready(); await app.close(); expect(owner.scope.size).toBe(0);
   } finally { await owner.scope.close(); }
 });

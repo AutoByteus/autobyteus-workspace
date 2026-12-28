@@ -4,7 +4,6 @@ import { normalizeNodeBaseUrl } from '~/utils/nodeEndpoints'
 /**
  * Why a node did not answer as an AutoByteus node (one-nodes-tab REQ-707). `refused`, `timeout`, `not_found` and
  * `unreachable` mirror the server's transport reasons; `not_autobyteus` is something that answered without an identity;
- * `identity_pending` is a node whose identity is waiting for its data migration (autobyteus-290 N-910);
  * `network_refused` is a node that does not accept connections from this computer's network (autobyteus-437 M-8b);
  * `host_refused` is a node whose Host gate refuses the name in the address, read from its answer (the desktop window
  * reads it; the same reason a node gives for an address it checked, autobyteus-426 REQ-020); `window_refused` is
@@ -13,7 +12,7 @@ import { normalizeNodeBaseUrl } from '~/utils/nodeEndpoints'
  */
 /** `possiblyBlocked` and `offline`: a peer on the private network (autobyteus-661 REQ-017), as the node classified it. */
 export type NodeTransportReason = 'refused' | 'timeout' | 'not_found' | 'unreachable' | 'possiblyBlocked' | 'offline'
-export type NodeProbeCause = NodeTransportReason | 'not_autobyteus' | 'identity_pending' | 'network_refused' | 'host_refused' | 'window_refused'
+export type NodeProbeCause = NodeTransportReason | 'not_autobyteus' | 'network_refused' | 'host_refused' | 'window_refused'
 
 export type NodeIdentityProbeResult =
   | { ok: true; nodeId: string }
@@ -40,13 +39,6 @@ export const windowFailureReason = (error: unknown, baseUrl: string): NodeTransp
   const name = (error as { name?: unknown } | null)?.name
   if (name === 'TimeoutError' || name === 'AbortError') return 'timeout'
   return isLoopback(baseUrl) ? 'refused' : 'unreachable'
-}
-
-/** A node answers HTTP 503 with `NODE_IDENTITY_NOT_MIGRATED` while its identity waits for its data migration. */
-const isIdentityPending = async (response: Response): Promise<boolean> => {
-  if (response.status !== 503) return false
-  const answer = await response.json().catch(() => null) as { code?: unknown } | null
-  return answer?.code === 'NODE_IDENTITY_NOT_MIGRATED'
 }
 
 /** The code of a node's 403 answer, read from a clone (the body stays readable). */
@@ -92,7 +84,7 @@ export async function probeNodeIdentity(
   const refusalCode = await refusalCodeOf(response)
   if (refusalCode === 'NODE_NETWORK_REFUSED') return { ok: false, cause: 'network_refused' }
   if (refusalCode === 'REMOTE_ACCESS_HOST_REFUSED') return { ok: false, cause: 'host_refused' }
-  if (!response.ok) return { ok: false, cause: await isIdentityPending(response) ? 'identity_pending' : 'not_autobyteus' }
+  if (!response.ok) return { ok: false, cause: 'not_autobyteus' }
   try {
     const answer = await response.json() as { nodeId?: unknown } | null
     const id = answer?.nodeId

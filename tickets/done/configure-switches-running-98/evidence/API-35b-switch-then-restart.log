@@ -1,0 +1,22 @@
+Check: API-35b
+Command: env -i … node probes/api-e2e/live-host.mjs --cases=API-35b --real-home=<home> --output-dir=<folder> --keep-data
+Commit: 92defaa047
+Environment: Linux 7.0, Node 22, env -i with a scratch HOME; built node; real codex-cli 0.180.0 and its provider (throwaway CODEX_HOME with a link to the user's sign-in file); real Claude Code 2.1.358 with a local stand-in model; data on the HDD
+Date: 2026-12-27 03:04
+Note: home directory written as ~; lines over 900 characters are cut
+
+[02:04:05] node ready
+[02:04:12] setup codexModels: ["gpt-5.6-luna","gpt-6-astra","gpt-6-luna","gpt-6-sol","gpt-6.1-terra","gpt-6.1-sol","gpt-6.2-astra","gpt-6.2-sol","gpt-6.3-astra"]
+[02:04:12] setup claudeModels: ["fable","haiku","opus","sonnet"]
+[02:04:15] setup agyModels: ["gemini-4-carbon-high","gemini-4-carbon-low","gemini-4-carbon-medium","gemini-helium-high","gemini-helium-low","gemini-helium-medium","gemini-helium-xhigh","gemini-4-hydrogen-high","gemini-4-hydrogen-low","gemini-4-hydrogen-medium","gemini-4-hydrogen-xhigh","gemini-4-neon-high","gemini-4-neon-low","gemini-4-neon-medium"]
+[02:04:15] setup models: {"codex1":"gpt-6.1-terra","codex2":"gpt-5.6-luna","claude1":"haiku","claude2":"sonnet"}
+[02:04:15] --- API-35b
+[02:04:31] API-35b toCodexNoRestart: {"switched":1,"restarted":false,"answered":true,"lostSessionLines":[],"record":{"session":"1a2b53d-f4e8-7d31-9eb5-7462427f1610","model":"gpt-6.1-terra","effort":"medium","handOverInTurn":true,"lines":19},"claudeHandOver":null}
+[02:04:40] node restarted
+[02:04:41] API-35b toClaudeRestart: {"switched":1,"restarted":true,"answered":true,"lostSessionLines":[],"record":null,"claudeHandOver":true}
+[02:04:52] node restarted
+[02:04:55] API-35b toCodexRestart: {"switched":1,"restarted":true,"answered":true,"lostSessionLines":["MODEL_CHANGED: The saved Codex App Server session of this run was no longer available, so a new session continues from the work journal."],"record":{"session":"1a2b53e-586f-7c40-a3b3-364836f5840e","model":"gpt-6.1-terra","effort":"medium","handOverInTurn":true,"lines":20},"claudeHandOver":null}
+[02:04:55] PASS API-35b switched and written without a restart: answered, no lost-session line (control)
+[02:04:55] PASS API-35b with a restart between the Save and the message, each direction is answered
+[02:04:55] API-38 toldSinceLastStart: {}
+checks: 2 passed, 0 failed

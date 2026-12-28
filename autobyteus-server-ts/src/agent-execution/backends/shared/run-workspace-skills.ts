@@ -1,4 +1,5 @@
 import type { AgentDefinition } from "../../../agent-definition/domain/models.js";
+import type { AgentRunExecutionProfileKind } from "../../domain/agent-run-config.js";
 import type { ConfiguredAgentSkillBinding } from "../../../skills/domain/configured-agent-skill-binding.js";
 import type { SkillService } from "../../../skills/services/skill-service.js";
 import { workspaceCollisionPolicyForScope, type WorkspaceCollisionPolicy } from "./workspace-skill-collision-policy.js";
@@ -60,6 +61,8 @@ export class RunWorkspaceSkills {
 
   constructor(private readonly deps: Readonly<{
     runId: string;
+    /** Which extensions' skills the run gets: an application's run gets only some extensions'. */
+    runKind: AgentRunExecutionProfileKind;
     materializer: Pick<WorkspaceSkillMaterializer, "materializeConfiguredWorkspaceSkills" | "cleanupMaterializedWorkspaceSkills">;
     skillService: Pick<SkillService, "resolveConfiguredSkillBindingsForAgent" | "resolveSkillScope">;
     planRequests: WorkspaceSkillRequestPlanner;
@@ -127,7 +130,7 @@ export class RunWorkspaceSkills {
     const workingDirectory = this.workingDirectory;
     if (this.closed || workingDirectory === null) return;
     try {
-      const bindings = this.deps.skillService.resolveConfiguredSkillBindingsForAgent(definition)
+      const bindings = this.deps.skillService.resolveConfiguredSkillBindingsForAgent(definition, this.deps.runKind)
         .filter((binding) => binding.kind === "resolved" && !this.applied.has(binding.skill.name));
       if (bindings.length === 0) return;
       const workspaceCollisionPolicy = workspaceCollisionPolicyForScope(this.deps.skillService.resolveSkillScope(definition));

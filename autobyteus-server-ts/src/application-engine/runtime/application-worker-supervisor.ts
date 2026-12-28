@@ -3,6 +3,7 @@ import path from "node:path";
 import { spawn, type ChildProcessWithoutNullStreams } from "node:child_process";
 import type { Writable } from "node:stream";
 import { fileURLToPath } from "node:url";
+import { APPLICATION_ENGINE_WORKER_FRAME_FD } from "./protocol.js";
 
 type WorkerExitListener = (event: {
   code: number | null;
@@ -39,17 +40,12 @@ export class ApplicationWorkerSupervisor {
     };
   }
 
-  isRunning(): boolean {
-    return this.process !== null && !this.process.killed;
-  }
-
   start(input: {
     cwd: string;
     stdoutLogPath: string;
     stderrLogPath: string;
     /** Where the worker's stderr is also written (the standalone host's own stderr), or `null`: the log file only. */
     stderrEcho: Writable | null;
-    env?: Record<string, string>;
   }): ChildProcessWithoutNullStreams {
     if (this.process) {
       return this.process;
@@ -62,11 +58,8 @@ export class ApplicationWorkerSupervisor {
     const args = useStripTypes ? ["--experimental-strip-types", entryPath] : [entryPath];
     const child = spawn(process.execPath, args, {
       cwd: input.cwd,
-      env: {
-        ...process.env,
-        ...input.env,
-      },
-      stdio: ["pipe", "pipe", "pipe"],
+      // stdin, stdout, stderr and the message pipe, which the engine client reads.
+      stdio: Array.from({ length: APPLICATION_ENGINE_WORKER_FRAME_FD + 1 }, () => "pipe" as const),
     });
 
     const stdoutStream = fs.createWriteStream(input.stdoutLogPath, { flags: "a" });

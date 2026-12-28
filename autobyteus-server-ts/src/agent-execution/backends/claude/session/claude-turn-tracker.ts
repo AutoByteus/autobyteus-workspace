@@ -134,10 +134,6 @@ export class ClaudeTurnTracker {
     return this.active?.turnId ?? null;
   }
 
-  get isInterruptRequested(): boolean {
-    return this.active?.interruptRequested ?? false;
-  }
-
   /** Runs synchronously before any await in `submitInput`; may open a canonical turn. */
   registerInput(dispatch: ClaudeInputDispatch): ClaudeInputRegistration {
     const turn = this.active;
@@ -174,10 +170,10 @@ export class ClaudeTurnTracker {
     }
   }
 
-  /** True when `uuid` must not be written anymore (cancelled locally or its turn settled). */
-  isSendCancelled(uuid: string): boolean {
+  /** True while `uuid` is an input of the active turn that is neither answered nor cancelled. */
+  isOpenInput(uuid: string): boolean {
     const turn = this.active;
-    return !turn || !turn.written.has(uuid) || turn.cancelled.has(uuid) || turn.answered.has(uuid);
+    return turn !== null && turn.written.has(uuid) && !this.isAccounted(turn, uuid);
   }
 
   /** Open/build/send failed after `registerInput` for this uuid. */

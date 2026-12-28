@@ -1,0 +1,138 @@
+##### X834=none
+Linux 7.0.0-44-generic
+PASS shell > (look, 0 s)
+PASS shell >> (look, 0 s)
+PASS node writeFile (look, 0 s)
+PASS python w (look, 0 s)
+PASS python a (look, 0 s)
+PASS O_RDWR|O_CREAT, then ftruncate (look, 0 s)
+PASS O_RDWR|O_CREAT, read, add (look, 0 s)
+PASS O_EXCL is refused (look, 0 s)
+PASS cp over it (look, 0 s)
+PASS tee (look, 0 s)
+PASS dd notrunc (look, 0 s)
+PASS temp file and rename (look, 0 s)
+PASS read-only, saved over (look, 0 s)
+PASS shell > (look, 5 s)
+PASS shell >> (look, 5 s)
+PASS node writeFile (look, 5 s)
+PASS python w (look, 5 s)
+PASS python a (look, 5 s)
+PASS O_RDWR|O_CREAT, then ftruncate (look, 5 s)
+PASS O_RDWR|O_CREAT, read, add (look, 5 s)
+PASS O_EXCL is refused (look, 5 s)
+PASS cp over it (look, 5 s)
+PASS tee (look, 5 s)
+PASS dd notrunc (look, 5 s)
+PASS temp file and rename (look, 5 s)
+PASS read-only, saved over (look, 5 s)
+PASS shell > (nolook, 0 s)
+PASS shell >> (nolook, 0 s)
+PASS node writeFile (nolook, 0 s)
+PASS python w (nolook, 0 s)
+PASS python a (nolook, 0 s)
+PASS O_RDWR|O_CREAT, then ftruncate (nolook, 0 s)
+PASS O_RDWR|O_CREAT, read, add (nolook, 0 s)
+PASS O_EXCL is refused (nolook, 0 s)
+PASS cp over it (nolook, 0 s)
+PASS tee (nolook, 0 s)
+PASS dd notrunc (nolook, 0 s)
+PASS temp file and rename (nolook, 0 s)
+PASS read-only, saved over (nolook, 0 s)
+PASS a process that stays in the folder, w
+PASS a process that stays in the folder, a
+NOTE deleted, made again and saved over within 10 s: second/
+failed: 0
+##### X834=once
+Linux 7.0.0-44-generic
+PASS shell > (look, 0 s)
+PASS shell >> (look, 0 s)
+PASS node writeFile (look, 0 s)
+PASS python w (look, 0 s)
+PASS python a (look, 0 s)
+PASS O_RDWR|O_CREAT, then ftruncate (look, 0 s)
+PASS O_RDWR|O_CREAT, read, add (look, 0 s)
+PASS O_EXCL is refused (look, 0 s)
+PASS cp over it (look, 0 s)
+PASS tee (look, 0 s)
+PASS dd notrunc (look, 0 s)
+PASS temp file and rename (look, 0 s)
+PASS read-only, saved over (look, 0 s)
+PASS shell > (look, 5 s)
+PASS shell >> (look, 5 s)
+PASS node writeFile (look, 5 s)
+PASS python w (look, 5 s)
+PASS python a (look, 5 s)
+PASS O_RDWR|O_CREAT, then ftruncate (look, 5 s)
+PASS O_RDWR|O_CREAT, read, add (look, 5 s)
+PASS O_EXCL is refused (look, 5 s)
+PASS cp over it (look, 5 s)
+PASS tee (look, 5 s)
+PASS dd notrunc (look, 5 s)
+PASS temp file and rename (look, 5 s)
+PASS read-only, saved over (look, 5 s)
+PASS shell > (nolook, 0 s)
+PASS shell >> (nolook, 0 s)
+PASS node writeFile (nolook, 0 s)
+PASS python w (nolook, 0 s)
+PASS python a (nolook, 0 s)
+PASS O_RDWR|O_CREAT, then ftruncate (nolook, 0 s)
+PASS O_RDWR|O_CREAT, read, add (nolook, 0 s)
+PASS O_EXCL is refused (nolook, 0 s)
+PASS cp over it (nolook, 0 s)
+PASS tee (nolook, 0 s)
+PASS dd notrunc (nolook, 0 s)
+PASS temp file and rename (nolook, 0 s)
+PASS read-only, saved over (nolook, 0 s)
+PASS a process that stays in the folder, w
+PASS a process that stays in the folder, a
+NOTE deleted, made again and saved over within 10 s: second/
+failed: 0
+##### X834=once-exist
+Linux 7.0.0-44-generic
+PASS shell > (look, 0 s)
+FAIL shell >> (look, 0 s) exit 0/1: bash: line 1: f2.txt: No such file or directory | the first text of another computer the first text of another
+PASS node writeFile (look, 0 s)
+PASS python w (look, 0 s)
+FAIL python a (look, 0 s) exit 0/1: cent call last):   File "<string>", line 1, in <module> FileNotFoundError: [Errno 2] No such file or directory: 'f5.txt' | the first text of another computer the first text of another
+FAIL O_RDWR|O_CREAT, then ftruncate (look, 0 s) exit 0/1: cent call last):   File "<string>", line 1, in <module> FileNotFoundError: [Errno 2] No such file or directory: 'f6.txt' | the first text of another computer the first text of another
+FAIL O_RDWR|O_CREAT, read, add (look, 0 s) exit 0/1: cent call last):   File "<string>", line 1, in <module> FileNotFoundError: [Errno 2] No such file or directory: 'f7.txt' | the first text of another computer the first text of another
+PASS O_EXCL is refused (look, 0 s)
+PASS cp over it (look, 0 s)
+PASS tee (look, 0 s)
+FAIL dd notrunc (look, 0 s) exit 0/1:  | the first text of another computer the first text of another
+PASS temp file and rename (look, 0 s)
+PASS read-only, saved over (look, 0 s)
+PASS shell > (look, 5 s)
+FAIL shell >> (look, 5 s) exit 0/1: bash: line 1: f15.txt: No such file or directory | the first text of another computer the first text of another
+PASS node writeFile (look, 5 s)
+PASS python w (look, 5 s)
+FAIL python a (look, 5 s) exit 0/1: ent call last):   File "<string>", line 1, in <module> FileNotFoundError: [Errno 2] No such file or directory: 'f18.txt' | the first text of another computer the first text of another
+FAIL O_RDWR|O_CREAT, then ftruncate (look, 5 s) exit 0/1: ent call last):   File "<string>", line 1, in <module> FileNotFoundError: [Errno 2] No such file or directory: 'f19.txt' | the first text of another computer the first text of another
+FAIL O_RDWR|O_CREAT, read, add (look, 5 s) exit 0/1: ent call last):   File "<string>", line 1, in <module> FileNotFoundError: [Errno 2] No such file or directory: 'f20.txt' | the first text of another computer the first text of another
+PASS O_EXCL is refused (look, 5 s)
+PASS cp over it (look, 5 s)
+PASS tee (look, 5 s)
+FAIL dd notrunc (look, 5 s) exit 0/1:  | the first text of another computer the first text of another
+PASS temp file and rename (look, 5 s)
+PASS read-only, saved over (look, 5 s)
+PASS shell > (nolook, 0 s)
+PASS shell >> (nolook, 0 s)
+PASS node writeFile (nolook, 0 s)
+PASS python w (nolook, 0 s)
+PASS python a (nolook, 0 s)
+PASS O_RDWR|O_CREAT, then ftruncate (nolook, 0 s)
+PASS O_RDWR|O_CREAT, read, add (nolook, 0 s)
+PASS O_EXCL is refused (nolook, 0 s)
+PASS cp over it (nolook, 0 s)
+PASS tee (nolook, 0 s)
+PASS dd notrunc (nolook, 0 s)
+PASS temp file and rename (nolook, 0 s)
+PASS read-only, saved over (nolook, 0 s)
+PASS a process that stays in the folder, w
+Traceback (most recent call last):
+  File "<stdin>", line 5, in <module>
+FileNotFoundError: [Errno 2] No such file or directory: 'stay-a'
+FAIL a process that stays in the folder, a: 300 bytes, wanted 305
+NOTE deleted, made again and saved over within 10 s: second/
+failed: 11

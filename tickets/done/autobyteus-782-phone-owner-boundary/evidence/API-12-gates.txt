@@ -1,0 +1,17 @@
+API-12: repository gates
+Code 40e3d50efb (head bf7688063e adds documents only) with this round's two test files changed. macOS arm64, 2026-12-23.
+
+pnpm -C autobyteus-server-ts typecheck
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0
+[typecheck] production errors: 0; test-file errors: 773 in 265 files (baseline 773 in 265 files)
+[typecheck] PASS
+
+pnpm check:test-catalog
+check:test-catalog: 3719 test files in 65 groups, 718 folder lines; OK
+
+git diff --check
+clean (exit 0)
+
+scripts/check_secrets.sh   (on commit 9b6da39461)
+secret gate: scanning 23 commit(s) in origin/personal..HEAD
+secret gate: PASS (no secrets found)

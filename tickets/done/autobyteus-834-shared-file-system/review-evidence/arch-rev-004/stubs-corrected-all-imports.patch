@@ -1,0 +1,451 @@
+diff --git a/autobyteus-server-ts/src/agent-collaboration/execution/communication/root-communication-engine.ts b/autobyteus-server-ts/src/agent-collaboration/execution/communication/root-communication-engine.ts
+index f8480d06c8..48c5899c0a 100644
+--- a/autobyteus-server-ts/src/agent-collaboration/execution/communication/root-communication-engine.ts
++++ b/autobyteus-server-ts/src/agent-collaboration/execution/communication/root-communication-engine.ts
+@@ -1,3 +1,4 @@
++import type { ReceivedFile as Arch834R } from "../../../agent-collaboration/execution/remote/transferred-files.js";
+ import { createHash } from "node:crypto";
+ import type { AgentInputUserMessage } from "autobyteus-ts/agent/message/agent-input-user-message.js";
+ import { TaskDelegationError } from "../task/task-delegation-command.js";
+diff --git a/autobyteus-server-ts/src/agent-collaboration/execution/communication/root-communication-port.ts b/autobyteus-server-ts/src/agent-collaboration/execution/communication/root-communication-port.ts
+index 902ac71389..e7ebfec2ae 100644
+--- a/autobyteus-server-ts/src/agent-collaboration/execution/communication/root-communication-port.ts
++++ b/autobyteus-server-ts/src/agent-collaboration/execution/communication/root-communication-port.ts
+@@ -1,3 +1,4 @@
++import type { ReceivedFile as Arch834R } from "../../../agent-collaboration/execution/remote/transferred-files.js";
+ import type { AgentInputUserMessage } from "autobyteus-ts/agent/message/agent-input-user-message.js";
+ import type { AgentRunInputReservationResult } from "../../../agent-execution/input/agent-run-input-contract.js";
+ import type { StoredMessageLogOwner } from "../../../run-history/store/message-log-owners.js";
+diff --git a/autobyteus-server-ts/src/agent-collaboration/execution/remote/outgoing-files.ts b/autobyteus-server-ts/src/agent-collaboration/execution/remote/outgoing-files.ts
+index 66b53a973e..adc95896f4 100644
+--- a/autobyteus-server-ts/src/agent-collaboration/execution/remote/outgoing-files.ts
++++ b/autobyteus-server-ts/src/agent-collaboration/execution/remote/outgoing-files.ts
+@@ -1,3 +1,4 @@
++import type { FileShares as Arch834 } from "../../../file-shares/file-shares.js";
+ import { createHash } from "node:crypto";
+ import fs, { type FileHandle } from "node:fs/promises";
+ import path from "node:path";
+diff --git a/autobyteus-server-ts/src/agent-collaboration/execution/remote/transferred-files.ts b/autobyteus-server-ts/src/agent-collaboration/execution/remote/transferred-files.ts
+index 3ba4490119..6e56fc955b 100644
+--- a/autobyteus-server-ts/src/agent-collaboration/execution/remote/transferred-files.ts
++++ b/autobyteus-server-ts/src/agent-collaboration/execution/remote/transferred-files.ts
+@@ -1,3 +1,4 @@
++import type { SharedFolderRef as Arch834 } from "../../../file-shares/file-share.js";
+ /**
+  * One file a cross-node message or delegation carries (autobyteus-587, RFC-001 § 6): its content's SHA-256 (64 lowercase
+  * hex), its size in bytes and its original file name. The receiving node already holds the content when the message
+@@ -45,3 +46,4 @@ export const receivingAgentFolder = (run: Readonly<{ runId: string; config: Read
+   if (!folder) throw new Error(`Agent '${agentRunId}' has no own folder to receive files into.`);
+   return folder;
+ };
++export type SentFile = 1; export type ReceivedFile = 2;
+diff --git a/autobyteus-server-ts/src/agent-collaboration/execution/services/active-collaboration-root-directory.ts b/autobyteus-server-ts/src/agent-collaboration/execution/services/active-collaboration-root-directory.ts
+index 5eaabe31e3..472c62d20a 100644
+--- a/autobyteus-server-ts/src/agent-collaboration/execution/services/active-collaboration-root-directory.ts
++++ b/autobyteus-server-ts/src/agent-collaboration/execution/services/active-collaboration-root-directory.ts
+@@ -1,3 +1,4 @@
++import type { ReceivedFile as Arch834R } from "../../../agent-collaboration/execution/remote/transferred-files.js";
+ import type { AgentOperationResult } from "../../../agent-execution/domain/agent-operation-result.js";
+ import { cloneRootExecutionIdentity, rootExecutionIdentityKey, sameRootExecutionIdentity, type CollaborationMemberExecutionIdentity, type RootExecutionIdentity } from "../domain/root-execution-identity.js";
+ 
+diff --git a/autobyteus-server-ts/src/agent-collaboration/execution/task/task-delegation.ts b/autobyteus-server-ts/src/agent-collaboration/execution/task/task-delegation.ts
+index 81c9fdd05a..167a84d312 100644
+--- a/autobyteus-server-ts/src/agent-collaboration/execution/task/task-delegation.ts
++++ b/autobyteus-server-ts/src/agent-collaboration/execution/task/task-delegation.ts
+@@ -1,3 +1,4 @@
++import type { ReceivedFile as Arch834R } from "../../../agent-collaboration/execution/remote/transferred-files.js";
+ import { RuntimeChoiceError, type RuntimeChoice } from "../../runtime-choice/runtime-choice.js";
+ import { delegatedLaunchList } from "./delegated-launch-list.js";
+ import { ownNameRefusal, prepareWork, type NewRunWork } from "./new-run-work.js";
+diff --git a/autobyteus-server-ts/src/agent-communication/services/peer-run-message-delivery.ts b/autobyteus-server-ts/src/agent-communication/services/peer-run-message-delivery.ts
+index 3f295b195c..e8cc7e4008 100644
+--- a/autobyteus-server-ts/src/agent-communication/services/peer-run-message-delivery.ts
++++ b/autobyteus-server-ts/src/agent-communication/services/peer-run-message-delivery.ts
+@@ -1,3 +1,4 @@
++import type { ReceivedFile as Arch834R } from "../../agent-collaboration/execution/remote/transferred-files.js";
+ import { ROOT_NOT_ACTIVE_MESSAGE } from "../../agent-collaboration/execution/task/task-delegation-command.js";
+ import type { AgentOperationResult } from "../../agent-execution/domain/agent-operation-result.js";
+ import type { CollaborationMemberExecutionIdentity } from "../../agent-collaboration/execution/domain/root-execution-identity.js";
+diff --git a/autobyteus-server-ts/src/agent-execution/backends/claude/claude-workspace-skill-materializer.ts b/autobyteus-server-ts/src/agent-execution/backends/claude/claude-workspace-skill-materializer.ts
+index f34dfa26dc..292d465ae0 100644
+--- a/autobyteus-server-ts/src/agent-execution/backends/claude/claude-workspace-skill-materializer.ts
++++ b/autobyteus-server-ts/src/agent-execution/backends/claude/claude-workspace-skill-materializer.ts
+@@ -1,3 +1,4 @@
++import { processFileShares as arch834 } from "../../../file-shares/file-shares.js"; void arch834;
+ import { agentRuntimeName } from "@autobyteus/agent-presentation-contracts";
+ import { RuntimeKind } from "../../../runtime-management/runtime-kind-enum.js";
+ import { SkillService } from "../../../skills/services/skill-service.js";
+diff --git a/autobyteus-server-ts/src/agent-execution/backends/codex/codex-workspace-skill-materializer.ts b/autobyteus-server-ts/src/agent-execution/backends/codex/codex-workspace-skill-materializer.ts
+index 9bc33b3e3f..994a083b30 100644
+--- a/autobyteus-server-ts/src/agent-execution/backends/codex/codex-workspace-skill-materializer.ts
++++ b/autobyteus-server-ts/src/agent-execution/backends/codex/codex-workspace-skill-materializer.ts
+@@ -1,3 +1,4 @@
++import { processFileShares as arch834 } from "../../../file-shares/file-shares.js"; void arch834;
+ import { agentRuntimeName } from "@autobyteus/agent-presentation-contracts";
+ import { RuntimeKind } from "../../../runtime-management/runtime-kind-enum.js";
+ import { SkillService } from "../../../skills/services/skill-service.js";
+diff --git a/autobyteus-server-ts/src/agent-execution/backends/deepseek-harness/deepseek-harness-agent-run-backend-factory.ts b/autobyteus-server-ts/src/agent-execution/backends/deepseek-harness/deepseek-harness-agent-run-backend-factory.ts
+index 2a17aab155..1834673fdd 100644
+--- a/autobyteus-server-ts/src/agent-execution/backends/deepseek-harness/deepseek-harness-agent-run-backend-factory.ts
++++ b/autobyteus-server-ts/src/agent-execution/backends/deepseek-harness/deepseek-harness-agent-run-backend-factory.ts
+@@ -1,3 +1,4 @@
++import { processFileShares as arch834 } from "../../../file-shares/file-shares.js"; void arch834;
+ import { agentRuntimeName } from "@autobyteus/agent-presentation-contracts";
+ import type { IntegrationRunAccess } from "../../../credential-proxy/integration-run-access.js";
+ import type { ProviderRelayAccess } from "../../../credential-proxy/provider-relays/provider-relay-access.js";
+diff --git a/autobyteus-server-ts/src/agent-execution/backends/grok/grok-workspace-skill-materializer.ts b/autobyteus-server-ts/src/agent-execution/backends/grok/grok-workspace-skill-materializer.ts
+index 5060b0e6b0..8e1c61fc5b 100644
+--- a/autobyteus-server-ts/src/agent-execution/backends/grok/grok-workspace-skill-materializer.ts
++++ b/autobyteus-server-ts/src/agent-execution/backends/grok/grok-workspace-skill-materializer.ts
+@@ -1,3 +1,4 @@
++import { processFileShares as arch834 } from "../../../file-shares/file-shares.js"; void arch834;
+ import { agentRuntimeName } from "@autobyteus/agent-presentation-contracts";
+ import { RuntimeKind } from "../../../runtime-management/runtime-kind-enum.js";
+ import { SkillService } from "../../../skills/services/skill-service.js";
+diff --git a/autobyteus-server-ts/src/agent-execution/backends/shared/shared-workspace-skill-entry.ts b/autobyteus-server-ts/src/agent-execution/backends/shared/shared-workspace-skill-entry.ts
+new file mode 100644
+index 0000000000..2ccaadec80
+--- /dev/null
++++ b/autobyteus-server-ts/src/agent-execution/backends/shared/shared-workspace-skill-entry.ts
+@@ -0,0 +1 @@
++import type { FileShare } from "../../../file-shares/file-share.js"; export type E = FileShare;
+diff --git a/autobyteus-server-ts/src/agent-execution/backends/shared/workspace-skill-materializer.ts b/autobyteus-server-ts/src/agent-execution/backends/shared/workspace-skill-materializer.ts
+index 2785dc9c28..d666e0ef5f 100644
+--- a/autobyteus-server-ts/src/agent-execution/backends/shared/workspace-skill-materializer.ts
++++ b/autobyteus-server-ts/src/agent-execution/backends/shared/workspace-skill-materializer.ts
+@@ -1,3 +1,4 @@
++import type { FileShares as Arch834 } from "../../../file-shares/file-shares.js"; import type { FileShare as Arch834b } from "../../../file-shares/file-share.js";
+ import syncFs from "node:fs";
+ import fs from "node:fs/promises";
+ import path from "node:path";
+diff --git a/autobyteus-server-ts/src/agent-team-execution/domain/root-team-run.ts b/autobyteus-server-ts/src/agent-team-execution/domain/root-team-run.ts
+index 5132d0d6ac..900910d033 100644
+--- a/autobyteus-server-ts/src/agent-team-execution/domain/root-team-run.ts
++++ b/autobyteus-server-ts/src/agent-team-execution/domain/root-team-run.ts
+@@ -1,3 +1,4 @@
++import type { ReceivedFile as Arch834R } from "../../agent-collaboration/execution/remote/transferred-files.js";
+ import type { RunMessagesFeed } from "../../agent-collaboration/delegation/run-messages-feed.js";
+ import type { RemoteRunChannelAccess } from "../../agent-collaboration/execution/remote/remote-run-channel.js";
+ import type { ReceivedFilesPlacement } from "../../agent-collaboration/execution/remote/transferred-files.js";
+diff --git a/autobyteus-server-ts/src/agent-team-execution/services/team-run-message-delivery.ts b/autobyteus-server-ts/src/agent-team-execution/services/team-run-message-delivery.ts
+index 4a86ecbf64..5887dcc780 100644
+--- a/autobyteus-server-ts/src/agent-team-execution/services/team-run-message-delivery.ts
++++ b/autobyteus-server-ts/src/agent-team-execution/services/team-run-message-delivery.ts
+@@ -1,3 +1,4 @@
++import type { ReceivedFile as Arch834R } from "../../agent-collaboration/execution/remote/transferred-files.js";
+ import { choiceTargetOfSnapshot } from "../../agent-collaboration/runtime-choice/runtime-choice-matching.js";
+ import type { RuntimeChoice } from "../../agent-collaboration/runtime-choice/runtime-choice.js";
+ import { CollaborationContractError } from "../../agent-collaboration/domain/collaboration-contract-error.js";
+diff --git a/autobyteus-server-ts/src/api/graphql/types/file-shares.ts b/autobyteus-server-ts/src/api/graphql/types/file-shares.ts
+new file mode 100644
+index 0000000000..742afdd483
+--- /dev/null
++++ b/autobyteus-server-ts/src/api/graphql/types/file-shares.ts
+@@ -0,0 +1 @@
++import { processFileShares } from "../../../file-shares/file-shares.js"; export const q = processFileShares;
+diff --git a/autobyteus-server-ts/src/api/rest/remote.ts b/autobyteus-server-ts/src/api/rest/remote.ts
+index 2110b087e2..1beb8945c2 100644
+--- a/autobyteus-server-ts/src/api/rest/remote.ts
++++ b/autobyteus-server-ts/src/api/rest/remote.ts
+@@ -1,3 +1,4 @@
++import type { Z as Arch834 } from "../../remote-collaboration/inbound/extension-channel-receiver.js";
+ import type { FastifyInstance, FastifyRequest } from "fastify";
+ import type { ClientIdentity } from "../../node-access/domain/client-identity.js";
+ import { getClientIdentity, getPrivateNetworkCaller, registerOpenSocket } from "../security/node-access-gate.js";
+diff --git a/autobyteus-server-ts/src/compositions/extensions-composition.ts b/autobyteus-server-ts/src/compositions/extensions-composition.ts
+index 569202d187..299fee8213 100644
+--- a/autobyteus-server-ts/src/compositions/extensions-composition.ts
++++ b/autobyteus-server-ts/src/compositions/extensions-composition.ts
+@@ -1,3 +1,4 @@
++import type { StreamCarrier as Arch834 } from "../remote-collaboration/channel/stream-carrier/stream-carrier.js";
+ import path from "node:path";
+ import { isDesktopEmbeddedNode } from "../config/desktop-embedded-node.js";
+ import { SignedList } from "../distribution/signed-list.js";
+diff --git a/autobyteus-server-ts/src/compositions/file-shares-composition.ts b/autobyteus-server-ts/src/compositions/file-shares-composition.ts
+new file mode 100644
+index 0000000000..e81879f4f2
+--- /dev/null
++++ b/autobyteus-server-ts/src/compositions/file-shares-composition.ts
+@@ -0,0 +1,5 @@
++import { FileShares } from "../file-shares/file-shares.js";
++import type { ExtensionManager } from "../extensions/services/extension-manager.js";
++import type { NodeIdentityService } from "../remote-access/services/node-identity-service.js";
++import type { WorkspaceManager } from "../workspaces/workspace-manager.js";
++export const c = (a: ExtensionManager, b: NodeIdentityService, w: WorkspaceManager) => [new FileShares(), a, b, w];
+diff --git a/autobyteus-server-ts/src/compositions/remote-files-composition.ts b/autobyteus-server-ts/src/compositions/remote-files-composition.ts
+index 24506ca760..d8f82d6565 100644
+--- a/autobyteus-server-ts/src/compositions/remote-files-composition.ts
++++ b/autobyteus-server-ts/src/compositions/remote-files-composition.ts
+@@ -1,3 +1,4 @@
++import type { FileShares as Arch834 } from "../file-shares/file-shares.js";
+ import path from "node:path";
+ import { OutgoingFiles } from "../agent-collaboration/execution/remote/outgoing-files.js";
+ import type { RemoteRunChannelAccess } from "../agent-collaboration/execution/remote/remote-run-channel.js";
+diff --git a/autobyteus-server-ts/src/extensions/services/extension-calls.ts b/autobyteus-server-ts/src/extensions/services/extension-calls.ts
+new file mode 100644
+index 0000000000..336a498607
+--- /dev/null
++++ b/autobyteus-server-ts/src/extensions/services/extension-calls.ts
+@@ -0,0 +1,3 @@
++import type * as h from "../server-parts/server-part-host.js";
++import type * as d from "../domain/extension-availability.js";
++export type Q = [typeof h, typeof d];
+diff --git a/autobyteus-server-ts/src/extensions/services/extension-manager.ts b/autobyteus-server-ts/src/extensions/services/extension-manager.ts
+index 3fe66ce06a..5c58b5e131 100644
+--- a/autobyteus-server-ts/src/extensions/services/extension-manager.ts
++++ b/autobyteus-server-ts/src/extensions/services/extension-manager.ts
+@@ -1,3 +1,4 @@
++import type { Q as Arch834 } from "./extension-calls.js";
+ import fs from "node:fs/promises";
+ import path from "node:path";
+ import { compareReleaseVersions } from "../../distribution/release-version.js";
+diff --git a/autobyteus-server-ts/src/file-shares/file-share.ts b/autobyteus-server-ts/src/file-shares/file-share.ts
+new file mode 100644
+index 0000000000..374e1327c6
+--- /dev/null
++++ b/autobyteus-server-ts/src/file-shares/file-share.ts
+@@ -0,0 +1 @@
++export type SharedFolderRef = { nodeId: string; name: string }; export type FileShare = { path: string };
+diff --git a/autobyteus-server-ts/src/file-shares/file-shares.ts b/autobyteus-server-ts/src/file-shares/file-shares.ts
+new file mode 100644
+index 0000000000..322c9878b9
+--- /dev/null
++++ b/autobyteus-server-ts/src/file-shares/file-shares.ts
+@@ -0,0 +1,4 @@
++import { KnownShares } from "./known-shares.js";
++import { shareUnavailableText } from "./share-unavailable-text.js";
++export class FileShares { k = new KnownShares(); t = shareUnavailableText; }
++export const processFileShares = () => new FileShares();
+diff --git a/autobyteus-server-ts/src/file-shares/known-shares.ts b/autobyteus-server-ts/src/file-shares/known-shares.ts
+new file mode 100644
+index 0000000000..9abbce167d
+--- /dev/null
++++ b/autobyteus-server-ts/src/file-shares/known-shares.ts
+@@ -0,0 +1,4 @@
++import fs from "node:fs/promises";
++import path from "node:path";
++import type { FileShare } from "./file-share.js";
++export class KnownShares { list: FileShare[] = []; f = [fs, path]; }
+diff --git a/autobyteus-server-ts/src/file-shares/share-unavailable-text.ts b/autobyteus-server-ts/src/file-shares/share-unavailable-text.ts
+new file mode 100644
+index 0000000000..4182284d2c
+--- /dev/null
++++ b/autobyteus-server-ts/src/file-shares/share-unavailable-text.ts
+@@ -0,0 +1 @@
++export const shareUnavailableText = (s: string) => s;
+diff --git a/autobyteus-server-ts/src/remote-collaboration/channel/carrier-process/carrier-process.ts b/autobyteus-server-ts/src/remote-collaboration/channel/carrier-process/carrier-process.ts
+new file mode 100644
+index 0000000000..04a1a59cb0
+--- /dev/null
++++ b/autobyteus-server-ts/src/remote-collaboration/channel/carrier-process/carrier-process.ts
+@@ -0,0 +1,5 @@
++import type { M } from "../stream-carrier/carrier-messages.js";
++import { relayTunnel } from "../relay-tunnel.js";
++import * as cert from "../../../node-https/self-signed-certificate.js";
++import { certificateFingerprint } from "autobyteus-ts/node-certificate/certificate-fingerprint.js";
++export const x: [M, unknown[]] = [1, [relayTunnel, cert, certificateFingerprint]];
+diff --git a/autobyteus-server-ts/src/remote-collaboration/channel/peer-client.ts b/autobyteus-server-ts/src/remote-collaboration/channel/peer-client.ts
+index b541a30a65..36b5b537fe 100644
+--- a/autobyteus-server-ts/src/remote-collaboration/channel/peer-client.ts
++++ b/autobyteus-server-ts/src/remote-collaboration/channel/peer-client.ts
+@@ -1,3 +1,4 @@
++import type { ReceivedFile as Arch834R } from "../../agent-collaboration/execution/remote/transferred-files.js";
+ import type { RuntimeChoice } from "../../agent-collaboration/runtime-choice/runtime-choice.js";
+ import type { AvailableAgentRuntimesReport } from "../../available-agent-runtimes/available-agent-runtimes-report.js";
+ import { NodeIdentityNotMigratedError, NODE_IDENTITY_NOT_MIGRATED_TEXT } from "../../remote-access/services/node-identity-service.js";
+diff --git a/autobyteus-server-ts/src/remote-collaboration/channel/peer-connector.ts b/autobyteus-server-ts/src/remote-collaboration/channel/peer-connector.ts
+index 46626daa73..7cf5123da7 100644
+--- a/autobyteus-server-ts/src/remote-collaboration/channel/peer-connector.ts
++++ b/autobyteus-server-ts/src/remote-collaboration/channel/peer-connector.ts
+@@ -1,3 +1,4 @@
++import { relayTunnel as arch834 } from "./relay-tunnel.js"; void arch834;
+ import http from "node:http";
+ import type net from "node:net";
+ import tls from "node:tls";
+diff --git a/autobyteus-server-ts/src/remote-collaboration/channel/peer-extension-client.ts b/autobyteus-server-ts/src/remote-collaboration/channel/peer-extension-client.ts
+new file mode 100644
+index 0000000000..0754c351e3
+--- /dev/null
++++ b/autobyteus-server-ts/src/remote-collaboration/channel/peer-extension-client.ts
+@@ -0,0 +1,6 @@
++import * as a from "./peer-connector.js";
++import * as b from "./peer-request-signer.js";
++import { StreamCarrier } from "./stream-carrier/stream-carrier.js";
++import type * as d from "../settings/peer-directory.js";
++import type * as e from "../domain/peer-node.js";
++export const y = [a, b, StreamCarrier]; export type Z = [typeof d, typeof e];
+diff --git a/autobyteus-server-ts/src/remote-collaboration/channel/peer-gateway.ts b/autobyteus-server-ts/src/remote-collaboration/channel/peer-gateway.ts
+index 17ecd3727c..6ae69c9317 100644
+--- a/autobyteus-server-ts/src/remote-collaboration/channel/peer-gateway.ts
++++ b/autobyteus-server-ts/src/remote-collaboration/channel/peer-gateway.ts
+@@ -1,3 +1,4 @@
++import type { P as Arch834 } from "./peer-request-parsers.js";
+ import type { ChosenLaunchRequest, RuntimeChoice } from "../../agent-collaboration/runtime-choice/runtime-choice.js";
+ import type { AvailableAgentRuntimesReport } from "../../available-agent-runtimes/available-agent-runtimes-report.js";
+ import type { DelegatingRunRef } from "../../run-history/store/agent-run-metadata-types.js";
+diff --git a/autobyteus-server-ts/src/remote-collaboration/channel/peer-request-parsers.ts b/autobyteus-server-ts/src/remote-collaboration/channel/peer-request-parsers.ts
+new file mode 100644
+index 0000000000..65fcdd9172
+--- /dev/null
++++ b/autobyteus-server-ts/src/remote-collaboration/channel/peer-request-parsers.ts
+@@ -0,0 +1,2 @@
++import type { RemoteRequest } from "../domain/remote-requests.js";
++export type P = RemoteRequest;
+diff --git a/autobyteus-server-ts/src/remote-collaboration/channel/relay-tunnel.ts b/autobyteus-server-ts/src/remote-collaboration/channel/relay-tunnel.ts
+new file mode 100644
+index 0000000000..5edbc3251d
+--- /dev/null
++++ b/autobyteus-server-ts/src/remote-collaboration/channel/relay-tunnel.ts
+@@ -0,0 +1 @@
++export const relayTunnel = 1;
+diff --git a/autobyteus-server-ts/src/remote-collaboration/channel/stream-carrier/carrier-messages.ts b/autobyteus-server-ts/src/remote-collaboration/channel/stream-carrier/carrier-messages.ts
+new file mode 100644
+index 0000000000..15ca77d593
+--- /dev/null
++++ b/autobyteus-server-ts/src/remote-collaboration/channel/stream-carrier/carrier-messages.ts
+@@ -0,0 +1 @@
++export type M = 1;
+diff --git a/autobyteus-server-ts/src/remote-collaboration/channel/stream-carrier/stream-carrier.ts b/autobyteus-server-ts/src/remote-collaboration/channel/stream-carrier/stream-carrier.ts
+new file mode 100644
+index 0000000000..fba69589d5
+--- /dev/null
++++ b/autobyteus-server-ts/src/remote-collaboration/channel/stream-carrier/stream-carrier.ts
+@@ -0,0 +1,2 @@
++import type { M } from "./carrier-messages.js";
++export class StreamCarrier { m?: M }
+diff --git a/autobyteus-server-ts/src/remote-collaboration/domain/remote-requests.ts b/autobyteus-server-ts/src/remote-collaboration/domain/remote-requests.ts
+index 94d940ebda..3869bbb2af 100644
+--- a/autobyteus-server-ts/src/remote-collaboration/domain/remote-requests.ts
++++ b/autobyteus-server-ts/src/remote-collaboration/domain/remote-requests.ts
+@@ -1,3 +1,4 @@
++import type { ReceivedFile as Arch834R } from "../../agent-collaboration/execution/remote/transferred-files.js";
+ import type { NeedsLaunchEntry } from "../../agent-collaboration/execution/remote/remote-run-channel.js";
+ import type { RuntimeChoice } from "../../agent-collaboration/runtime-choice/runtime-choice.js";
+ import type { AvailableAgentRuntimesReport } from "../../available-agent-runtimes/available-agent-runtimes-report.js";
+diff --git a/autobyteus-server-ts/src/remote-collaboration/inbound/extension-channel-receiver.ts b/autobyteus-server-ts/src/remote-collaboration/inbound/extension-channel-receiver.ts
+new file mode 100644
+index 0000000000..81ee533cf6
+--- /dev/null
++++ b/autobyteus-server-ts/src/remote-collaboration/inbound/extension-channel-receiver.ts
+@@ -0,0 +1,5 @@
++import * as a from "../channel/peer-gateway.js";
++import { StreamCarrier } from "../channel/stream-carrier/stream-carrier.js";
++import * as k from "../pairing/node-key.js";
++import type * as e from "../domain/peer-node.js";
++export const y = [a, StreamCarrier, k]; export type Z = typeof e;
+diff --git a/autobyteus-server-ts/src/remote-collaboration/inbound/received-files.ts b/autobyteus-server-ts/src/remote-collaboration/inbound/received-files.ts
+index 81291aa433..bea4a9c808 100644
+--- a/autobyteus-server-ts/src/remote-collaboration/inbound/received-files.ts
++++ b/autobyteus-server-ts/src/remote-collaboration/inbound/received-files.ts
+@@ -1,3 +1,4 @@
++import type { FileShares as Arch834 } from "../../file-shares/file-shares.js";
+ import fs from "node:fs/promises";
+ import path from "node:path";
+ import { hashFile } from "../../memory-sync/shared/memory-sync-file-hash.js";
+diff --git a/autobyteus-server-ts/src/remote-collaboration/inbound/remote-message-receiver.ts b/autobyteus-server-ts/src/remote-collaboration/inbound/remote-message-receiver.ts
+index 0c64ba0c72..818ab1c6c7 100644
+--- a/autobyteus-server-ts/src/remote-collaboration/inbound/remote-message-receiver.ts
++++ b/autobyteus-server-ts/src/remote-collaboration/inbound/remote-message-receiver.ts
+@@ -1,3 +1,4 @@
++import type { ReceivedFile as Arch834R } from "../../agent-collaboration/execution/remote/transferred-files.js";
+ import type { AgentOperationResult } from "../../agent-execution/domain/agent-operation-result.js";
+ import type {
+   RemoteInboundMessage,
+diff --git a/autobyteus-server-ts/src/remote-collaboration/remote-collaboration-services.ts b/autobyteus-server-ts/src/remote-collaboration/remote-collaboration-services.ts
+index 84f5e6879e..084380660c 100644
+--- a/autobyteus-server-ts/src/remote-collaboration/remote-collaboration-services.ts
++++ b/autobyteus-server-ts/src/remote-collaboration/remote-collaboration-services.ts
+@@ -1,3 +1,4 @@
++import { StreamCarrier as Arch834 } from "./channel/stream-carrier/stream-carrier.js"; import { y as arch834b } from "./inbound/extension-channel-receiver.js"; import { y as arch834c } from "./channel/peer-extension-client.js"; void Arch834; void arch834b; void arch834c;
+ import { NodeCatalogPort } from "../agent-collaboration/collaborators/node-catalog-port.js";
+ import { RemoteCollaborationSettingsError } from "./domain/remote-collaboration-settings-error.js";
+ import { NodeIdentityNotMigratedError } from "../remote-access/services/node-identity-service.js";
+diff --git a/autobyteus-server-ts/src/restart-resume/runs-back-after-restart.ts b/autobyteus-server-ts/src/restart-resume/runs-back-after-restart.ts
+new file mode 100644
+index 0000000000..c25f1c5666
+--- /dev/null
++++ b/autobyteus-server-ts/src/restart-resume/runs-back-after-restart.ts
+@@ -0,0 +1,3 @@
++import type { RestartResumer } from "./restart-resumer.js";
++import type { RunningRunRestorer } from "./running-run-restorer.js";
++export type R = [RestartResumer, RunningRunRestorer];
+diff --git a/autobyteus-server-ts/src/run-history/store/run-own-agents-reader.ts b/autobyteus-server-ts/src/run-history/store/run-own-agents-reader.ts
+index 54de292d32..28b32a21c7 100644
+--- a/autobyteus-server-ts/src/run-history/store/run-own-agents-reader.ts
++++ b/autobyteus-server-ts/src/run-history/store/run-own-agents-reader.ts
+@@ -1,3 +1,4 @@
++
+ import { promises as fs } from "node:fs";
+ import { AgentMemoryLayout } from "../../agent-memory/store/agent-memory-layout.js";
+ import type { RunAgent, RunParts } from "../../agent-collaboration/delegation/run-parts.js";
+diff --git a/autobyteus-server-ts/src/services/team-communication/team-communication-port.ts b/autobyteus-server-ts/src/services/team-communication/team-communication-port.ts
+index e7fe4e8829..b9da43ea00 100644
+--- a/autobyteus-server-ts/src/services/team-communication/team-communication-port.ts
++++ b/autobyteus-server-ts/src/services/team-communication/team-communication-port.ts
+@@ -1,3 +1,4 @@
++import type { ReceivedFile as Arch834R } from "../../agent-collaboration/execution/remote/transferred-files.js";
+ import type { RunMessagesFeed } from "../../agent-collaboration/delegation/run-messages-feed.js";
+ import type { RootCommunicationPort } from "../../agent-collaboration/execution/communication/root-communication-port.js";
+ import type { RootMessageAppend, RootMessageAppendResult } from "../../agent-collaboration/execution/communication/root-message-append.js";
+diff --git a/autobyteus-server-ts/src/standalone-agent-run-root/domain/standalone-agent-run-root.ts b/autobyteus-server-ts/src/standalone-agent-run-root/domain/standalone-agent-run-root.ts
+index 2bceeab66e..86a4824c0f 100644
+--- a/autobyteus-server-ts/src/standalone-agent-run-root/domain/standalone-agent-run-root.ts
++++ b/autobyteus-server-ts/src/standalone-agent-run-root/domain/standalone-agent-run-root.ts
+@@ -1,3 +1,4 @@
++import type { ReceivedFile as Arch834R } from "../../agent-collaboration/execution/remote/transferred-files.js";
+ import type { RunMessagesFeed } from "../../agent-collaboration/delegation/run-messages-feed.js";
+ import type { RemoteRunChannelAccess } from "../../agent-collaboration/execution/remote/remote-run-channel.js";
+ import { receivingAgentFolder, type ReceivedFilesPlacement } from "../../agent-collaboration/execution/remote/transferred-files.js";
+diff --git a/autobyteus-server-ts/src/standalone-agent-run-root/services/standalone-root-communication-port.ts b/autobyteus-server-ts/src/standalone-agent-run-root/services/standalone-root-communication-port.ts
+index 6e789357c1..03ca16c7fc 100644
+--- a/autobyteus-server-ts/src/standalone-agent-run-root/services/standalone-root-communication-port.ts
++++ b/autobyteus-server-ts/src/standalone-agent-run-root/services/standalone-root-communication-port.ts
+@@ -1,3 +1,4 @@
++import type { ReceivedFile as Arch834R } from "../../agent-collaboration/execution/remote/transferred-files.js";
+ import type { RunMessagesFeed } from "../../agent-collaboration/delegation/run-messages-feed.js";
+ import {
+   ROOT_NOT_ACCEPTING_MESSAGES,
+diff --git a/autobyteus-server-ts/src/standalone-agent-run-root/services/standalone-root-message-delivery.ts b/autobyteus-server-ts/src/standalone-agent-run-root/services/standalone-root-message-delivery.ts
+index 824b61eb9b..bc918fb8e0 100644
+--- a/autobyteus-server-ts/src/standalone-agent-run-root/services/standalone-root-message-delivery.ts
++++ b/autobyteus-server-ts/src/standalone-agent-run-root/services/standalone-root-message-delivery.ts
+@@ -1,3 +1,4 @@
++import type { ReceivedFile as Arch834R } from "../../agent-collaboration/execution/remote/transferred-files.js";
+ import { NOT_AN_AGENT_OF_THIS_RUN, type CrossRunAcceptInput } from "../../agent-collaboration/communication/cross-run-accept-input.js";
+ import type { WorkPacket } from "../../agent-collaboration/execution/task/task-delegation.js";
+ import { AgentInputUserMessage } from "autobyteus-ts/agent/message/agent-input-user-message.js";
+diff --git a/autobyteus-server-ts/src/standalone-application-host/start-standalone-application-host.ts b/autobyteus-server-ts/src/standalone-application-host/start-standalone-application-host.ts
+index 5922e0c709..27eafb1fa8 100644
+--- a/autobyteus-server-ts/src/standalone-application-host/start-standalone-application-host.ts
++++ b/autobyteus-server-ts/src/standalone-application-host/start-standalone-application-host.ts
+@@ -1,3 +1,4 @@
++import { c as arch834 } from "../compositions/file-shares-composition.js"; void arch834;
+ import { setRuntimeAccounts, RuntimeAccounts } from "../runtime-management/runtime-accounts/runtime-accounts.js";
+ import { testVaultAccessKeyPath } from "autobyteus-ts/secrets/test-shared-vault.js";
+ import { nodeCertificateDirectory } from "../node-https/node-certificate.js";
+diff --git a/autobyteus-web/components/chat/ChatSharedFolderOptions.vue b/autobyteus-web/components/chat/ChatSharedFolderOptions.vue
+new file mode 100644
+index 0000000000..ffdd121ac2
+--- /dev/null
++++ b/autobyteus-web/components/chat/ChatSharedFolderOptions.vue
+@@ -0,0 +1,5 @@
++<template><div /></template>
++<script setup lang="ts">
++import { useFileSharesStore } from '~/stores/fileSharesStore'
++useFileSharesStore()
++</script>
+diff --git a/autobyteus-web/graphql/queries/fileSharesQueries.ts b/autobyteus-web/graphql/queries/fileSharesQueries.ts
+new file mode 100644
+index 0000000000..a600f68eb6
+--- /dev/null
++++ b/autobyteus-web/graphql/queries/fileSharesQueries.ts
+@@ -0,0 +1 @@
++export const FILE_SHARES = "q";
+diff --git a/autobyteus-web/stores/fileSharesStore.ts b/autobyteus-web/stores/fileSharesStore.ts
+new file mode 100644
+index 0000000000..e90ba3faba
+--- /dev/null
++++ b/autobyteus-web/stores/fileSharesStore.ts
+@@ -0,0 +1,2 @@
++import { FILE_SHARES } from '~/graphql/queries/fileSharesQueries'
++export const useFileSharesStore = () => FILE_SHARES

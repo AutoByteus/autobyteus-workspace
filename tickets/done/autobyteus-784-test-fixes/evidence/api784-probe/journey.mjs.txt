@@ -1,0 +1,184 @@
+// API-07 temporary journey: the web app's own run view, a background step, Stop clicked in the sidebar.
+// usage: node journey.mjs <clone> <outDir> <label>   (the server build in <clone> decides fixed or base behaviour)
+import http from 'node:http'
+import path from 'node:path'
+import os from 'node:os'
+import fs from 'node:fs/promises'
+import { createWriteStream, existsSync } from 'node:fs'
+import { spawn, execFileSync } from 'node:child_process'
+import { createRequire } from 'node:module'
+import net from 'node:net'
+
+const [clone, outDir, label] = process.argv.slice(2)
+const webDir = path.join(clone, 'autobyteus-web'); const serverDir = path.join(clone, 'autobyteus-server-ts')
+const require = createRequire(path.join(webDir, 'package.json'))
+const { chromium } = require('playwright-core')
+const access = await import(path.join(webDir, 'tests/e2e/fixtures/probe-node-access.mjs'))
+const delay = (ms) => new Promise((r) => setTimeout(r, ms))
+const waitFor = async (what, fn, timeout = 90000, interval = 250) => {
+  const start = Date.now(); let last
+  while (Date.now() - start < timeout) { try { const v = await fn(); if (v) return v } catch (e) { last = e } await delay(interval) }
+  throw new Error(`Timed out waiting for ${what}${last ? ` (${last.message})` : ''}`)
+}
+const freePort = () => new Promise((resolve) => { const s = net.createServer(); s.listen(0, '127.0.0.1', () => { const p = s.address().port; s.close(() => resolve(p)) }) })
+
+// The model: one background `run_bash` for the scripted message, then text.
+const SLEEP = 'sleep 777'
+const model = http.createServer((req, res) => {
+  const chunks = []
+  req.on('data', (c) => chunks.push(c))
+  req.on('end', () => {
+    if (req.method === 'GET') { res.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify({ object: 'list', data: [{ id: 'api784-local', object: 'model', name: 'api784-local', context_window: 128000 }] })); return }
+    const body = JSON.parse(Buffer.concat(chunks).toString() || '{}')
+    const messages = (body.messages ?? []).filter((m) => m.role !== 'system' && m.role !== 'developer')
+    const done = messages.at(-1)?.role === 'tool'
+    const call = !done && body.tools?.length && JSON.stringify(messages.at(-1) ?? '').includes('SCRIPT-step')
+    const message = call
+      ? { role: 'assistant', content: null, tool_calls: [{ index: 0, id: `call_${Date.now()}`, type: 'function', function: { name: 'run_bash', arguments: JSON.stringify({ command: SLEEP, run_in_background: true }) } }] }
+      : { role: 'assistant', content: done ? 'REPLY-step-done' : 'ok' }
+    const head = { id: `chatcmpl_${Date.now()}`, created: 1, model: body.model }
+    const usage = { prompt_tokens: 100, completion_tokens: 20, total_tokens: 120 }
+    const finish = call ? 'tool_calls' : 'stop'
+    if (body.stream !== true) { res.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify({ ...head, object: 'chat.completion', choices: [{ index: 0, message, finish_reason: finish }], usage })); return }
+    res.writeHead(200, { 'content-type': 'text/event-stream' })
+    res.write(`data: ${JSON.stringify({ ...head, object: 'chat.completion.chunk', choices: [{ index: 0, delta: message, finish_reason: null }] })}\n\n`)
+    res.write(`data: ${JSON.stringify({ ...head, object: 'chat.completion.chunk', choices: [{ index: 0, delta: {}, finish_reason: finish }], usage })}\n\n`)
+    res.end('data: [DONE]\n\n')
+  })
+})
+
+const owned = []
+const spawnOwned = (name, command, args, cwd, env) => {
+  const log = createWriteStream(path.join(outDir, `${label}-${name}.log`))
+  const child = spawn(command, args, { cwd, env, detached: true, stdio: ['ignore', 'pipe', 'pipe'] })
+  child.stdout.pipe(log); child.stderr.pipe(log); owned.push(child); return child
+}
+const stopOwned = async (child) => {
+  if (child.exitCode !== null || child.signalCode) return
+  try { process.kill(-child.pid, 'SIGTERM') } catch {}
+  const exited = await Promise.race([new Promise((r) => child.once('exit', () => r(true))), delay(15000).then(() => false)])
+  if (!exited) { try { process.kill(-child.pid, 'SIGKILL') } catch {} }
+}
+const sleepers = () => ownSleeps.filter((pid) => { try { return execFileSync('/bin/ps', ['-o', 'command=', '-p', String(pid)]).toString().trim() === 'sleep 777' } catch { return false } }).length
+
+const result = { label, steps: [] }
+let ownSleeps = []
+const sleepsUnder = (rootPid) => {
+  const rows = execFileSync('/bin/ps', ['-axo', 'pid=,ppid=,command=']).toString().split('\n').map((l) => /^\s*(\d+)\s+(\d+)\s+(.*)$/.exec(l)).filter(Boolean).map((m) => ({ pid: Number(m[1]), ppid: Number(m[2]), command: m[3] }))
+  const under = new Set([rootPid]); for (let grew = true; grew;) { grew = false; for (const r of rows) if (under.has(r.ppid) && !under.has(r.pid)) { under.add(r.pid); grew = true } }
+  return rows.filter((r) => under.has(r.pid) && r.command.trim() === SLEEP).map((r) => r.pid)
+}
+let root, browser
+try {
+  await fs.mkdir(outDir, { recursive: true })
+  root = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), 'api784-journey-')))
+  const data = path.join(root, 'server-data'); const workspace = path.join(root, 'workspace'); const home = path.join(root, 'home')
+  for (const dir of [path.join(data, 'db'), workspace, home]) await fs.mkdir(dir, { recursive: true })
+  model.listen(0, '127.0.0.1'); await new Promise((r) => model.once('listening', r))
+  const modelUrl = `http://127.0.0.1:${model.address().port}`
+  const backendPort = await freePort(); const frontendPort = await freePort()
+  const backendUrl = `http://127.0.0.1:${backendPort}`; const frontUrl = `http://127.0.0.1:${frontendPort}`
+  await fs.writeFile(path.join(data, '.env'), `APP_ENV=development\nAUTOBYTEUS_SERVER_HOST=${backendUrl}\n`)
+  const baseEnv = () => ({ PATH: process.env.PATH, HOME: home, TMPDIR: process.env.TMPDIR })
+  const env = access.withNodeCredential({ ...baseEnv(), APP_ENV: 'development', AUTOBYTEUS_SERVER_HOST: backendUrl, AUTOBYTEUS_ALLOWED_ORIGINS: frontUrl, DISABLE_HTTP_REQUEST_LOGS: 'true' })
+  const backend = spawnOwned('backend', process.execPath, [path.join(serverDir, 'dist/app.js'), '--host', '127.0.0.1', '--port', String(backendPort), '--data-dir', data], serverDir, env)
+  await waitFor('backend health', async () => { if (backend.exitCode !== null) throw new Error('backend exited'); return (await fetch(`${backendUrl}/rest/health`, { headers: access.ownerHeaders() })).ok }, 120000, 500)
+  const gql = async (query, variables = {}) => {
+    const res = await fetch(`${backendUrl}/graphql`, { method: 'POST', headers: access.ownerHeaders({ 'content-type': 'application/json' }), body: JSON.stringify({ query, variables }) })
+    const json = await res.json()
+    if (json.errors?.length) throw new Error(`GraphQL: ${JSON.stringify(json.errors).slice(0, 500)}`)
+    return json.data
+  }
+  await gql('mutation($input:CustomProviderInputObject!){createCustomProvider(input:$input){provider{id}}}', { input: { name: 'API784 local', baseUrl: `${modelUrl}/v1`, apiKey: '<synthetic-key>' } })
+  const modelId = await waitFor('the scripted model', async () => (await gql('query($k:String){providerModelCatalogSnapshots(runtimeKind:$k){llmModels{modelIdentifier}}}', { k: 'autobyteus' }))
+    .providerModelCatalogSnapshots.flatMap((s) => s.llmModels.map((m) => m.modelIdentifier)).find((m) => m.includes('api784-local')), 90000, 500)
+  const agent = (await gql('mutation($input:CreateAgentDefinitionInput!){createAgentDefinition(input:$input){id}}', { input: { name: 'Stopper', role: 'assistant', description: 'API784 journey', instructions: 'Answer briefly.', toolNames: ['run_bash'], skillNames: [] } })).createAgentDefinition.id
+  const created = (await gql('mutation($input:CreateAgentRunInput!){createAgentRun(input:$input){success message runId}}', { input: { agentDefinitionId: agent, workspaceRootPath: workspace, llmModelIdentifier: modelId, llmConfig: null, autoExecuteTools: true, runtimeKind: 'autobyteus' } })).createAgentRun
+  if (!created.success) throw new Error(created.message)
+  const runId = created.runId
+  spawnOwned('frontend', 'pnpm', ['dev', '--host', '127.0.0.1', '--port', String(frontendPort)], webDir, { ...baseEnv(), NODE_ENV: 'development', BACKEND_NODE_BASE_URL: backendUrl })
+  await waitFor('Nuxt dev', async () => (await fetch(`${frontUrl}/chat`, { signal: AbortSignal.timeout(5000) })).ok, 240000, 1000)
+  browser = await chromium.launch({ headless: true, executablePath: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', args: ['--no-sandbox'] })
+  const context = await browser.newContext({ viewport: { width: 1512, height: 952 } })
+  await access.attachToBrowserContext(context)
+  const page = await context.newPage()
+  const errors = []; const frames = []
+  page.on('pageerror', (e) => errors.push(`pageerror: ${e.message}`))
+  page.on('console', (m) => { if (m.type() === 'error') errors.push(`console: ${m.text().slice(0, 300)}`) })
+  page.on('websocket', (ws) => ws.on('framereceived', (f) => { try { const j = JSON.parse(String(f.payload)); frames.push({ t: Date.now(), type: j.type, status: j.payload?.status }) } catch {} }))
+  const shot = (name) => page.screenshot({ path: path.join(outDir, `${label}-${name}.png`) })
+  // Warm the dev server: the first load re-optimizes and reloads.
+  await page.goto(`${frontUrl}/chat?id=${runId}`); await page.locator('[data-testid="agent-workspace-surface"] textarea').first().waitFor({ timeout: 120000 }); await delay(6000)
+  await page.goto(`${frontUrl}/chat?id=${runId}`); await page.locator('[data-testid="agent-workspace-surface"] textarea').first().waitFor({ timeout: 120000 }); await delay(3000)
+  errors.length = 0
+  const input = page.locator('[data-testid="agent-workspace-surface"] textarea').first()
+  await input.click(); await input.fill('SCRIPT-step please run the long step'); await page.keyboard.press('Enter')
+  await waitFor('the reply on the page', async () => (await page.getByText('REPLY-step-done').count()) > 0, 90000)
+  await waitFor('the sleep process', () => (ownSleeps = sleepsUnder(backend.pid)).length > 0, 30000)
+  const row = page.locator('[data-test="background-task-row"]').first()
+  if (!(await row.isVisible().catch(() => false))) {
+    result.tabs = await page.locator('[role="tab"], button[data-tab], [data-test*="tab"]').allInnerTexts()
+    for (const name of [/progress/i, /activity/i]) {
+      const tab = page.getByRole('tab', { name }).or(page.getByRole('button', { name })).first()
+      if (await tab.isVisible().catch(() => false)) { await tab.click(); await delay(800) }
+      if (await row.isVisible().catch(() => false)) break
+    }
+  }
+  if (!(await row.isVisible().catch(() => false))) { await page.getByText('Background Tasks', { exact: true }).first().click(); await delay(600) }
+  await shot('before-stop')
+  await row.waitFor({ timeout: 30000 })
+  const taskRows = () => page.locator('[data-test="background-task-row"]').evaluateAll((els) => els.map((e) => ({ status: e.getAttribute('data-status'), text: e.innerText.replace(/\s+/g, ' ').slice(0, 160) })))
+  result.before = { rows: await taskRows(), sleepers: sleepers() }
+  // A second window on the same run, which only watches.
+  const watcher = await context.newPage(); const watcherFrames = []
+  watcher.on('pageerror', (e) => errors.push(`watcher pageerror: ${e.message}`))
+  watcher.on('console', (m) => { if (m.type() === 'error') errors.push(`watcher console: ${m.text().slice(0, 300)}`) })
+  watcher.on('websocket', (ws) => ws.on('framereceived', (f) => { try { const j = JSON.parse(String(f.payload)); watcherFrames.push({ t: Date.now(), type: j.type, status: j.payload?.status }) } catch {} }))
+  await watcher.goto(`${frontUrl}/chat?id=${runId}`); await watcher.locator('[data-testid="agent-workspace-surface"] textarea').first().waitFor({ timeout: 120000 }); await delay(3000)
+  const watcherRow = watcher.locator('[data-test="background-task-row"]').first()
+  if (!(await watcherRow.isVisible().catch(() => false))) {
+    for (const name of [/progress/i, /activity/i]) {
+      const tab = watcher.getByRole('tab', { name }).or(watcher.getByRole('button', { name })).first()
+      if (await tab.isVisible().catch(() => false)) { await tab.click(); await delay(800) }
+      if (await watcherRow.isVisible().catch(() => false)) break
+    }
+  }
+  if (!(await watcherRow.isVisible().catch(() => false))) { await watcher.getByText('Background Tasks', { exact: true }).first().click(); await delay(600) }
+  await watcherRow.waitFor({ timeout: 30000 })
+  const watcherRows = () => watcher.locator('[data-test="background-task-row"]').evaluateAll((els) => els.map((e) => ({ status: e.getAttribute('data-status'), text: e.innerText.replace(/\s+/g, ' ').slice(0, 160) })))
+  result.watcherBefore = { rows: await watcherRows() }
+  await watcher.screenshot({ path: path.join(outDir, `${label}-watcher-before-stop.png`) })
+  await page.bringToFront()
+  // Another window reading the run while it is stopped (the app itself reads it when its state changes).
+  let reading = true; const reads = []
+  const reader = (async () => { while (reading) { try { reads.push((await gql('query($id:String!){getAgentRunResumeConfig(runId:$id){isActive}}', { id: runId })).getAgentRunResumeConfig.isActive) } catch {} await delay(20) } })()
+  await delay(300)
+  const stopButton = page.locator(`[data-test="terminate-agent-run"][data-run-id="${runId}"], [data-test="run-list-stop"], [data-test="existing-run-stop"]`).first()
+  if (!(await stopButton.isVisible().catch(() => false))) await page.getByText('Stopper').first().hover().catch(() => {})
+  result.stopButton = await stopButton.evaluate((e) => e.getAttribute('data-test')).catch(() => null)
+  const stopAt = Date.now(); const from = frames.length; const watcherFrom = watcherFrames.length
+  await stopButton.click()
+  await waitFor('the run no longer active', async () => !(await gql('query($id:String!){getAgentRunResumeConfig(runId:$id){isActive}}', { id: runId })).getAgentRunResumeConfig.isActive, 30000, 100)
+  await delay(4000)
+  reading = false; await reader
+  result.after = { rows: await taskRows(), sleepers: sleepers(), reads: reads.length, inactiveReads: reads.filter((a) => !a).length,
+    frames: frames.slice(from).map((f) => ({ ms: f.t - stopAt, type: f.type, status: f.status })),
+    stopButtonShown: await page.locator(`[data-test="terminate-agent-run"][data-run-id="${runId}"]`).count() }
+  await shot('after-stop')
+  result.watcherAfter = { rows: await watcherRows(), frames: watcherFrames.slice(watcherFrom).map((f) => `${f.type}${f.status ? `(${f.status})` : ''}@${f.t - stopAt}`) }
+  await watcher.screenshot({ path: path.join(outDir, `${label}-watcher-after-stop.png`) })
+  result.browserErrors = errors
+  result.outcome = 'ran'
+} catch (error) {
+  result.outcome = `failed: ${error.message}`
+  for (const [i, p_] of (browser?.contexts()[0]?.pages() ?? []).entries()) await p_.screenshot({ path: path.join(outDir, `${label}-failed-${i}.png`) }).catch(() => {})
+  process.exitCode = 1
+} finally {
+  await browser?.close().catch(() => {})
+  for (const child of owned.reverse()) await stopOwned(child)
+  model.closeAllConnections(); model.close()
+  for (const pid of ownSleeps) { try { if (execFileSync('/bin/ps', ['-o', 'command=', '-p', String(pid)]).toString().trim() === SLEEP) process.kill(pid, 'SIGKILL') } catch {} }
+  if (root) await fs.rm(root, { recursive: true, force: true }).catch(() => {})
+  await fs.writeFile(path.join(outDir, `${label}-journey.json`), `${JSON.stringify(result, null, 1)}\n`)
+  console.log(JSON.stringify({ ...result, after: result.after && { ...result.after, frames: result.after.frames.map((f) => `${f.type}${f.status ? `(${f.status})` : ''}@${f.ms}`) } }, null, 1))
+}

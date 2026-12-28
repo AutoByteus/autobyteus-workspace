@@ -3,9 +3,15 @@ import { useAgentDefinitionStore } from '~/stores/agentDefinitionStore';
 import type {
   RunHistoryWorkspaceGroup,
   AgentOrgRunHistoryItem,
+  RunHistoryItem,
   TeamRunHistoryItem,
 } from '~/stores/runHistoryTypes';
 import { parseAgentOrgExecutionTree } from '~/types/collaboration/agentOrgExecution';
+
+export const flattenWorkspaceAgentRuns = (
+  groups: RunHistoryWorkspaceGroup[],
+): RunHistoryItem[] =>
+  groups.flatMap((workspace) => workspace.agentDefinitions.flatMap((agent) => agent.runs));
 
 export const flattenWorkspaceTeamRuns = (
   groups: RunHistoryWorkspaceGroup[],

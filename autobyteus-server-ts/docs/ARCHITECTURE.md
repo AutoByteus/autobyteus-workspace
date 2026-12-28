@@ -72,15 +72,17 @@ Persistence is subsystem-owned rather than selected through a global mode.
 
 - Token usage has separate lifetime and observation-time projections.
   - `TokenUsageRunStore` / `TokenUsageRunAccumulator` keep the lifetime authority
-    as one cumulative `token_usage_run_records` row per canonical AgentRun ID.
-  - A `CHANGED` fold saves that row and increments the matching compact UTC daily
+    as one `token_usage_run_runtime_models` row per AgentRun and runtime model
+    (runtime, model, who paid, key), beside one `token_usage_run_records` row per
+    AgentRun with its identity, latest readings and fold state.
+  - A `CHANGED` fold saves those rows and increments the matching compact UTC daily
     analytics facet inside the same SQLite transaction; suppressed observations
     advance neither projection and any facet failure rolls back both.
   - `TokenUsageAnalyticsProvider` reads the daily projection plus immutable
     tracking coverage to serve filtered UTC period analytics without fabricating
     history from lifetime records.
-  - Legacy ledger tables and decoders are migration-only; current runtime,
-    analytics, and GraphQL paths do not read or write them.
+  - The released ledger table is still declared in the Prisma schema; nothing
+    reads or writes it.
 - Encrypted secret persistence uses separate `SecretEntry` and
   `SecretEncryptionMetadata` model repositories behind the vault persistence
   coordinator. The coordinator alone opens option-aware implicit transactions;
@@ -99,12 +101,10 @@ Persistence is subsystem-owned rather than selected through a global mode.
   `memory/memory-sync-staging/<memorySyncSourceId>/` until they are verified.
 - The database location is derived from the data folder: `<data folder>/db/<name>.db`, `<name>` being `development`, `test` or `production` by `APP_ENV` (autobyteus-623). No `DATABASE_URL` or `DB_TYPE` is read as an input, whether inherited or in the data folder's `.env` (a retired line is removed from that file at startup), and startup runs the normal Prisma migration path whenever the Prisma schema exists.
 - Required app-data migrations run after Prisma schema migrations so data repair
-  can rely on the expanded current shape before runtime/API reads begin. Token
-  usage first repairs released source-shaping migrations, then atomically folds
-  the migration-owned event source into one current record per run. A valid
-  current schema with incomplete history gates historical reads and old-run
-  restore while allowing new current-only work; a missing required current
-  schema may stop startup.
+  can rely on the expanded current shape before runtime/API reads begin. While a
+  valid current token usage schema still lacks the rows for earlier usage,
+  historical reads and old-run restore are gated and new current-only work is
+  allowed; a missing required current schema may stop startup.
 - App-data migration records keep compact status evidence: one nullable
   runner-formatted `Scanned N; migrated N; skipped N; failed N.` summary plus
   status, attempts, timestamps, concise error, and the referenced attempt-log
@@ -171,9 +171,6 @@ and pending clear follow that commit point, with best-effort active pruning last
 This is per-file atomicity, not a multi-file or whole-power-loss guarantee.
 Normal restore reads current known fields, repairs unmatched native tools from
 active raw facts and validates/saves without category or lineage dependencies.
-The existing historical startup migration retains its frozen conversion rules and
-preserves exact current versionless successor locations unchanged; no new migration
-or successful-ledger reset accompanies this cutover.
 
 Failure retains a pending operation and a failure epoch. A newly accepted user
 message after failure permits retry; a pre-parent held A resumes before later B

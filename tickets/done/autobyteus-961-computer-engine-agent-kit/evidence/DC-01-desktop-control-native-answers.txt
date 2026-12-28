@@ -1,0 +1,17 @@
+# case: DC-01
+# command: (1) node --test: the extension's test harness (scripted session program) + one probe test calling every Desktop Control tool; (2) vitest: those answers through withExtensionAgentTools and stringifyToolResultForProvider
+# commit: extensions 1d26e8f76f (desktop-control unchanged by this ticket); server source a59c485884
+# environment: macOS arm64, Node 22.24.0 (1), 22.23.1 (2); scripted session program, no desktop, no model
+# date: 2026-12-26T13:28:58+0100
+
+==== per tool: characters the native model read before SR-007 (whole answer) -> now
+view view_desktop 356 -> 144: {"path":"/private/tmp/aq961/tmp/desktop-control-AAxYtS/case-1/data/pictures/50d451d9-bc55-4d08-80de-e52aadabf86f.png","width":1280,"height":800}
+click click_on_desktop 88 -> 13: {"done":true}
+drag drag_on_desktop 88 -> 13: {"done":true}
+scroll scroll_on_desktop 88 -> 13: {"done":true}
+type type_on_desktop 88 -> 13: {"done":true}
+keys press_keys_on_desktop 88 -> 13: {"done":true}
+refused click_on_desktop FAILED as before: Unsupported argument 'extra'.
+
+ ✓ tests/unit/zz-dc01.test.ts (7 tests) 15ms
+      Tests  7 passed (7)

@@ -1,0 +1,60 @@
+Check: IMP-04
+Command or step: gh workflow run docker-launcher-windows.yml --ref codex/autobyteus-953-launcher-tailscale-off (run 51746149988, conclusion success); the smoke step's result lines
+Commit: 35b4cc69a1
+Environment: GitHub windows-latest, PowerShell 7.6.11; fake Docker and fake Tailscale CLI; 100.88.1.2 added to the runner's loopback interface
+Date: 2026-12-25
+
+2026-12-25T07:21:00.5806250Z PASS  docker resolves to the fake (D:\a\autobyteus-workspace\autobyteus-workspace\scripts\tests\windows\docker.ps1)
+2026-12-25T07:21:00.5863369Z PASS  tailscale resolves to the fake (D:\a\autobyteus-workspace\autobyteus-workspace\scripts\tests\windows\tailscale.ps1)
+2026-12-25T07:21:01.4810662Z PASS  new-container exits 0
+2026-12-25T07:21:01.4848705Z PASS  new-container prints the access code
+2026-12-25T07:21:01.4881089Z PASS  the code carries 127.0.0.1:<backend port>
+2026-12-25T07:21:01.4890190Z PASS  the "this computer only" note
+2026-12-25T07:21:01.4953738Z PASS  FU-004: a new node gets no workspace volume
+2026-12-25T07:21:01.9881109Z PASS  FU-004: its storage text lists no workspace volume
+2026-12-25T07:21:02.7926764Z PASS  new-container with 1 existing node(s) creates autobyteus-server-sff3020eee9-1
+2026-12-25T07:21:03.5373500Z PASS  new-container with 2 existing node(s) creates autobyteus-server-sff3020eee9-2
+2026-12-25T07:21:03.5443566Z PASS  three nodes, three different backend ports (65391, 65397, 65398)
+2026-12-25T07:21:04.1997068Z PASS  access-code prints a new code
+2026-12-25T07:21:04.2007296Z PASS  access-code prints its validity
+2026-12-25T07:21:04.2020935Z PASS  the line before the code says where to paste it
+2026-12-25T07:21:04.6140284Z PASS  setup-code points to access-code
+2026-12-25T07:21:05.3000719Z PASS  an older node is asked to update it
+2026-12-25T07:21:05.3026502Z PASS  no wait for an older node (1 s)
+2026-12-25T07:21:07.5852623Z Get-NetIPConfiguration default-route IPv4: <runner-address>
+2026-12-25T07:21:10.3064734Z PASS  new-container --allow-local-network exits 0
+2026-12-25T07:21:10.3070533Z PASS  the runner has a default-route IPv4 address
+2026-12-25T07:21:10.3101501Z PASS  the code carries the local-network address <runner-address>
+2026-12-25T07:21:10.3107940Z PASS  no "this computer only" note
+2026-12-25T07:21:12.7591158Z PASS  Tailscale off with --allow-local-network: the code carries the local-network address
+2026-12-25T07:21:15.6968945Z PASS  temporary state: 'upgrade --all' leaves the default state's three nodes and volumes alone
+2026-12-25T07:21:16.2480277Z PASS  temporary state: 'destroy --all' leaves the default state's three nodes and volumes alone
+2026-12-25T07:21:16.6893660Z PASS  temporary state: 'stop --all' leaves the default state's three nodes and volumes alone
+2026-12-25T07:21:17.4885592Z PASS  temporary state: 'reset --image autobyteus/test --tag v1' leaves the default state's three nodes and volumes alone
+2026-12-25T07:21:18.0118356Z PASS  temporary state: 'destroy --name autobyteus-server-0' leaves the default state's three nodes and volumes alone
+2026-12-25T07:21:18.5181832Z PASS  temporary state: 'workspace apply --name autobyteus-server-0' leaves the default state's three nodes and volumes alone
+2026-12-25T07:21:18.9637142Z PASS  temporary state: 'access-code --name autobyteus-server-0' leaves the default state's three nodes and volumes alone
+2026-12-25T07:21:19.6739805Z PASS  temporary state: 'new-container --image autobyteus/test --tag v1' leaves the default state's three nodes and volumes alone
+2026-12-25T07:21:19.6773980Z PASS  no docker run of the launcher sets DB_TYPE or DATABASE_URL (new-container, upgrade)
+2026-12-25T07:21:19.6785212Z PASS  new-container in a temporary state creates autobyteus-server-sff3020eee9-0 and its volumes
+2026-12-25T07:21:19.6835861Z PASS  the new container carries the state label
+2026-12-25T07:21:22.5539320Z PASS  upgrade keeps the existing node's name and volumes and gives it this state's label
+2026-12-25T07:21:22.5546669Z PASS  upgrade recreates the node without DB_TYPE or DATABASE_URL
+2026-12-25T07:21:22.5554475Z PASS  FU-004: a node that has the workspace volume keeps its mount
+2026-12-25T07:21:23.0254261Z PASS  FU-004: and its storage line
+2026-12-25T07:21:23.5715864Z PASS  destroy removes that node
+2026-12-25T07:21:24.3360869Z PASS  vpn prints the join code, the access code and the port to allow
+2026-12-25T07:21:24.3372819Z PASS  vpn publishes the VPN's UDP port
+2026-12-25T07:21:24.3382491Z PASS  the node is asked with the address given and no port
+2026-12-25T07:21:24.9242056Z PASS  a taken port is refused and no container is run
+2026-12-25T07:21:25.6391285Z PASS  Tailscale off: new-container runs the node once
+2026-12-25T07:21:25.6408142Z PASS  Tailscale off: the node is published on this computer only
+2026-12-25T07:21:25.6415355Z PASS  Tailscale off: the code connects to 127.0.0.1 and says so
+2026-12-25T07:21:26.3709109Z PASS  Tailscale on: the node is published on 100.88.1.2 too
+2026-12-25T07:21:26.3714954Z PASS  Tailscale on: the code carries the Tailscale address
+2026-12-25T07:21:27.0889922Z PASS  switched off: access-code recreates the node on this computer only, same port
+2026-12-25T07:21:27.7565081Z PASS  a missing address Docker refuses gets one run
+2026-12-25T07:21:27.7573120Z PASS  its error holds Docker's text, the cause and the kept volumes
+2026-12-25T07:21:28.4517205Z PASS  the same command then starts the node
+2026-12-25T07:21:29.3637498Z PASS  a taken port is retried five times, then the error says the volumes are kept
+2026-12-25T07:21:29.3683427Z All launcher access-code checks passed.

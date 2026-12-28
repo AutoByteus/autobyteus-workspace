@@ -1,0 +1,39 @@
+autobyteus-965 delivery: checks on the merged tree (merge 80e63cff87; base 88bad7cab8; docs commit f159d52d91 after it)
+
+Chain of 2026-12-26 17:45:57Z to 17:57:23Z (exit code per step):
+01-server-typecheck exit 0 17:46:49
+02-web-typecheck exit 0 17:48:13
+03-codegen-check exit 0 17:48:38
+04-licensing exit 0 17:48:41
+05-hygiene exit 0 17:48:43
+06-test-catalog exit 0 17:48:45
+07-module-cycles exit 2 17:48:47
+08-secret-gate exit 0 17:48:47
+09-server-build exit 0 17:49:11
+10-integration-prepare exit 0 17:49:35
+11-unit-integration exit 0 17:50:04
+12-e2e-account-switch exit 0 17:56:39
+13-e2e-team-tools exit 0 17:56:41
+14-e2e-real-runtimes exit 0 17:57:23
+
+Test counts:
+11-unit-integration
+ Test Files  12 passed (12)
+      Tests  193 passed (193)
+12-e2e-account-switch
+ Test Files  4 passed (4)
+      Tests  38 passed (38)
+13b-e2e-team-tools
+ Test Files  2 passed (2)
+      Tests  14 passed (14)
+14-e2e-real-runtimes
+ Test Files  1 passed (1)
+      Tests  15 passed (15)
+15-accounts-graphql
+ Test Files  1 passed (1)
+      Tests  8 passed (8)
+
+07-module-cycles exit 2: the check reads committed trees only and docs were being edited. Rerun after the docs commit: exit 0,
+no new reciprocal pair; one review item: two new edges inside the web's existing cyclic group (shared picker, settings type).
+13-e2e-team-tools exit 0 ran nothing (14 skipped): ANTIGRAVITY_CLI_COMMAND was not set. 13b is the run with it.
+14: claude, codex, grok, deepseek, native. Antigravity not rerun.

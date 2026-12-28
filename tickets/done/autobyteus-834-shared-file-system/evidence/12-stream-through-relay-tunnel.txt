@@ -1,0 +1,14 @@
+2026-12-22, this Mac. Script: probes/channel/relay-route-test.mjs
+
+Question: does the file stream (a WebSocket) also work when two nodes reach each other through the network
+program's local relay (HTTP CONNECT with a credential, as PeerConnector.openRelayTunnel opens it)?
+
+Setup: a `ws` client created with `createConnection: () => socket`, the socket opened by an HTTP CONNECT request
+to a stand-in relay on 127.0.0.1; a `ws` server that sends everything back.
+
+- a wrong credential:            refused, HTTP 407
+- 200 MB there and back:         1,043 ms, the same bytes
+- counted passing the relay:     200 MB (so nothing went around it)
+- waiting in memory at the end:  0 MB
+
+Not covered: the real Tailscale program (a stand-in relay was used).

@@ -1,0 +1,61 @@
+Check: IMP-10
+Command: ANTIGRAVITY_CLI_COMMAND=tests/fixtures/agy-failure-cli.mjs vitest run <the 17 e2e files below>
+Commit: 305b61e3f5
+Environment: Linux 7.0.0-48-generic, Node 22.23.2, env -i with a short scratch HOME and TMPDIR, umask 022
+Date: 2026-12-26
+Excerpt; the full logs are in the implementer's scratch folder, not committed.
+
+--- merge-e2e.log
+ FAIL  tests/e2e/applications/app-config/application-configuration.e2e.test.ts > application configuration through the built Studio server > API-20c gates a required text and a required secret, refuses invalid values with issues and saves v
+ FAIL  tests/e2e/applications/app-config/application-configuration.e2e.test.ts > application configuration through the built Studio server > API-20d takes a secret Not set -> Set -> Set (replaced) -> Not set, and no response or file ever ho
+ FAIL  tests/e2e/applications/app-config/application-configuration.e2e.test.ts > application configuration through the built Studio server > API-21 lets the backend read values, resolve the secret for a fake service, see a later save and a 
+ FAIL  tests/e2e/applications/app-config/application-configuration.e2e.test.ts > application configuration through the built Studio server > API-25 blocks entry for a saved choice that stopped being an option, refuses a dropped secret field
+ FAIL  tests/e2e/applications/app-config/application-configuration.e2e.test.ts > application configuration through the built Studio server > API-24 an agent run calls the app tool: the model-facing tool result and run memory hold the marker
+--- merge-e2e.log
+ Test Files  1 failed | 13 passed | 3 skipped (17)
+      Tests  5 failed | 70 passed | 18 skipped (93)
+vitest exit 1
+
+application-configuration.e2e again, alone: its 5 failures above are two cases over the 5 s default limit
+(API-20c and API-20d take 4.7 s and 4.9 s when they pass; they only read and save configuration) and the three
+cases after them, which read what those two leave behind:
+--- merge-e2e-config.log
+ Test Files  1 passed (1)
+      Tests  14 passed (14)
+vitest exit 0
+
+The 3 files skipped above, with RUN_AGY_FAILURE_E2E=1 and RUN_CONTEXT_FILE_PROCESS_E2E=1:
+--- merge-e2e-gated.log
+ ✓ tests/e2e/agent-team-definitions/application-team-tools.e2e.test.ts (4 tests) 193121ms
+ ❯ tests/e2e/agent-team-definitions/team-tools-in-runs.e2e.test.ts (10 tests | 10 skipped) 120037ms
+ ✓ tests/e2e/runtime/context-files/context-file-startup-recovery.e2e.test.ts (4 tests) 220719ms
+Error: TEST_SERVER_START_TIMEOUT
+ ❯ tests/e2e/agent-team-definitions/team-tools-in-runs.e2e.test.ts:252:5
+ Test Files  1 failed | 2 passed (3)
+      Tests  8 passed | 10 skipped (18)
+vitest exit 1
+
+team-tools-in-runs.e2e again, alone (its server had not started within the limit):
+--- merge-e2e-team-tools.log
+ Test Files  1 passed (1)
+      Tests  10 passed (10)
+vitest exit 0
+
+Files (autobyteus-server-ts/):
+tests/e2e/app-data-migrations/collaborators-to-delegated-runs-startup.e2e.test.ts
+tests/e2e/memory-sync/memory-sync-multiprocess.e2e.test.ts
+tests/e2e/memory/memory/imported-team-memory-graphql.e2e.test.ts
+tests/e2e/memory/memory/memory-collaboration-graphql.e2e.test.ts
+tests/e2e/run-history/recent-run-projection-graphql.e2e.test.ts
+tests/e2e/run-history/removed-skill-access-mode-history-graphql.e2e.test.ts
+tests/e2e/run-history/run-projection-toolcalls-graphql.e2e.test.ts
+tests/e2e/runtime/context-files/context-file-startup-recovery.e2e.test.ts
+tests/e2e/workspaces/run-history/archive-run-history-graphql.e2e.test.ts
+tests/e2e/applications/app-pages/application-update-reaches-agents.e2e.test.ts
+tests/e2e/applications/app-pages/application-update-skill-folders.e2e.test.ts
+tests/e2e/applications/app-catalog/application-listing-lifecycle.e2e.test.ts
+tests/e2e/applications/app-config/application-configuration.e2e.test.ts
+tests/e2e/runtime/app-pages/application-reload-repair.e2e.test.ts
+tests/e2e/agent-team-definitions/application-team-tools.e2e.test.ts
+tests/e2e/agent-team-definitions/team-tools-in-runs.e2e.test.ts
+tests/e2e/runtime/runtime-management/runtime-account-switch-restart-built-server.e2e.test.ts

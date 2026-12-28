@@ -1,0 +1,140 @@
+# case: J-06 the real accounts of all four vendors, read only, through the tool's by-account answer
+# command: node /tmp/979-api/j06-read-real-accounts.mjs <server dist> <temp data dir with a copy of the account list> <real accounts root> claude_agent_sdk codex_app_server grok_build antigravity_cli (env -i, real HOME for the sign-ins, auto-updaters off)
+# commit: 832d608a54   at: 2026-12-27T10:01:09Z   script: probes/J-06-read-real-accounts.mjs.txt
+== claude_agent_sdk read in ms 1525
+{
+ "checkedAt": "2026-12-27T10:00:54.869Z",
+ "agentRuntimes": [
+  {
+   "runtime": "claude_agent_sdk",
+   "name": "Claude Agent SDK",
+   "models": [],
+   "accountInUse": {
+    "accountId": "65ef9f82…",
+    "email": "<email>",
+    "organization": "<organization>",
+    "limits": [
+     {
+      "name": "Weekly",
+      "remainingPercent": 34,
+      "resetsAt": "2027-01-02T16:00:00.000Z"
+     },
+     {
+      "name": "Weekly · Fable",
+      "remainingPercent": 100,
+      "resetsAt": "2027-01-02T16:00:00.000Z"
+     }
+    ]
+   },
+   "otherAccounts": [
+    {
+     "accountId": "default",
+     "email": "<email>",
+     "organization": "<organization>",
+     "limits": [
+      {
+       "name": "Weekly",
+       "remainingPercent": 100,
+       "resetsAt": "2027-01-03T00:00:00.000Z"
+      },
+      {
+       "name": "Weekly · Fable",
+       "remainingPercent": 100,
+       "resetsAt": "2027-01-03T00:00:00.000Z"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
+SUMMARY claude_agent_sdk accounts 2 distinct emails 2 limits per account 2,2 runtime entry has limits false
+[CodexAppServerClient] stderr: [2m2026-12-27T10:00:56.891898Z[0m [31mERROR[0m [2mcodex_app_server[0m[2m:[0m `[features].multi_agent` is deprecated. It still controls the V1 fallback. `[agents].enabled = false` disables subagent tools even when the model selects a subagent version, unless `[features].multi_agent_v2` is enabled.
+[CodexAppServerClient] stderr: [2m2026-12-27T10:00:56.891950Z[0m [31mERROR[0m [2mcodex_app_server[0m[2m:[0m Codex is ignoring 1 unrecognized configuration setting. Check for typos or deprecated settings.
+  user (<home>/.codex/config.toml): `features.voice_transcription` is ignored.
+== codex_app_server read in ms 1874
+{
+ "checkedAt": "2026-12-27T10:00:56.395Z",
+ "agentRuntimes": [
+  {
+   "runtime": "codex_app_server",
+   "name": "Codex App Server",
+   "models": [],
+   "accountInUse": {
+    "accountId": "default",
+    "email": "<email>",
+    "limits": [
+     {
+      "name": "Weekly",
+      "remainingPercent": 0,
+      "resetsAt": "2027-01-02T22:33:28.000Z"
+     }
+    ]
+   }
+  }
+ ]
+}
+SUMMARY codex_app_server accounts 1 distinct emails 1 limits per account 1 runtime entry has limits false
+== grok_build read in ms 5031
+{
+ "checkedAt": "2026-12-27T10:00:58.269Z",
+ "agentRuntimes": [
+  {
+   "runtime": "grok_build",
+   "name": "Grok Build",
+   "models": [],
+   "accountInUse": {
+    "accountId": "default",
+    "email": "<email>",
+    "limits": [
+     {
+      "name": "Weekly",
+      "remainingPercent": 93,
+      "resetsAt": "2027-01-03T04:40:50.966Z"
+     }
+    ]
+   }
+  }
+ ]
+}
+SUMMARY grok_build accounts 1 distinct emails 1 limits per account 1 runtime entry has limits false
+== antigravity_cli read in ms 6162
+{
+ "checkedAt": "2026-12-27T10:01:03.304Z",
+ "agentRuntimes": [
+  {
+   "runtime": "antigravity_cli",
+   "name": "Antigravity CLI",
+   "models": [],
+   "accountInUse": {
+    "accountId": "default",
+    "email": "<email>",
+    "limits": [
+     {
+      "name": "Gemini Models · weekly",
+      "remainingPercent": 90,
+      "resetsAt": "2027-01-03T06:16:46.000Z"
+     },
+     {
+      "name": "Gemini Models · 5-hour",
+      "remainingPercent": 62,
+      "resetsAt": "2026-12-27T12:09:00.000Z"
+     },
+     {
+      "name": "Claude and GPT models · weekly",
+      "remainingPercent": 99,
+      "resetsAt": "2027-01-03T05:20:25.000Z"
+     },
+     {
+      "name": "Claude and GPT models · 5-hour",
+      "remainingPercent": 98,
+      "resetsAt": "2026-12-27T10:20:25.000Z"
+     }
+    ]
+   }
+  }
+ ]
+}
+SUMMARY antigravity_cli accounts 1 distinct emails 1 limits per account 4 runtime entry has limits false
+# exit: 0
+# the real account list unchanged: yes

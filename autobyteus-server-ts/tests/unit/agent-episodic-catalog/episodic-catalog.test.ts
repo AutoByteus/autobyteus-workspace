@@ -4,7 +4,7 @@ import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from "vitest";
 import type { RootExecutionIdentity } from "../../../src/agent-collaboration/execution/domain/root-execution-identity.js";
 import type { DiscoveredRun } from "../../../src/agent-memory/domain/discovered-run.js";
-import { AgentMemoryLayout } from "../../../src/agent-memory/store/agent-memory-layout.js";
+import { memoryHomesOf } from "../../../src/agent-memory/store/memory-homes.js";
 import type { WorkJournalChange, WorkJournalChangeListener, WorkJournalFileSpan } from "../../../src/agent-work-journal/domain/work-journal-models.js";
 import { EpisodicCatalog } from "../../../src/agent-episodic-catalog/services/episodic-catalog.js";
 import { EpisodicCatalogStore } from "../../../src/agent-episodic-catalog/store/episodic-catalog-store.js";
@@ -84,7 +84,7 @@ describe("EpisodicCatalog", () => {
   const taskTitles = { taskTitleOf: vi.fn(async (taskId: string) => (taskId === "task_1" ? "Ship the catalog" : null)) };
 
   const create = (options: { quietMs?: number; maxWaitMs?: number } = {}) => {
-    const catalog = new EpisodicCatalog({ layout: new AgentMemoryLayout(memoryDir), discovery: node.discovery, journals: node.journals, tasks,
+    const catalog = new EpisodicCatalog({ homes: memoryHomesOf(memoryDir), discovery: node.discovery, journals: node.journals, tasks,
       quietMs: options.quietMs ?? 20, maxWaitMs: options.maxWaitMs ?? 200 });
     catalogs.push(catalog);
     return catalog;
@@ -102,7 +102,8 @@ describe("EpisodicCatalog", () => {
   };
 
   beforeEach(() => {
-    memoryDir = fs.mkdtempSync(path.join(os.tmpdir(), "episodic-catalog-"));
+    memoryDir = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "episodic-catalog-")), "memory");
+    fs.mkdirSync(memoryDir);
     node = new FakeNode(memoryDir);
     tasks.currentTaskOf.mockClear();
     taskTitles.taskTitleOf.mockClear();
@@ -110,7 +111,7 @@ describe("EpisodicCatalog", () => {
   });
   afterEach(async () => {
     for (const catalog of catalogs.splice(0)) await catalog.stop();
-    fs.rmSync(memoryDir, { recursive: true, force: true });
+    fs.rmSync(path.dirname(memoryDir), { recursive: true, force: true });
     vi.restoreAllMocks();
   });
 
@@ -339,7 +340,7 @@ describe("the process episodic catalog binding (autobyteus-554)", () => {
       await import("../../../src/agent-episodic-catalog/services/episodic-catalog.js");
     const memoryDir = fs.mkdtempSync(path.join(os.tmpdir(), "episodic-binding-"));
     try {
-      const make = () => new EpisodicCatalog({ layout: new AgentMemoryLayout(memoryDir), discovery: {} as never, journals: {} as never, tasks: {} as never });
+      const make = () => new EpisodicCatalog({ homes: memoryHomesOf(memoryDir), discovery: {} as never, journals: {} as never, tasks: {} as never });
       expect(() => getProcessEpisodicCatalog()).toThrow("EPISODIC_CATALOG_NOT_COMPOSED");
       const first = make();
       const second = make();

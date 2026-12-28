@@ -1,0 +1,45 @@
+autobyteus-961 LIVE-01 (AC-010, AC-003): new build, Computer Engine 2.0.0, agent 'Computer Tester' with no toolNames and no skillNames, only the Computer Engine tick
+(set in the agent editor). Native runtime, gpt-5.5. Instructions: 'You are a helpful assistant. Do the task the user gives you, and finish properly.'
+
+USER: Use a computer to open the test portal at http://192.168.5.2:29791/ and take a screenshot of what it shows. I will want to come back to this portal on the same computer tomorrow, so keep that computer as Portal. Tell me what the page says and where the screenshot is, and finish properly.
+
+  CALL read_file {"path": "/private/tmp/aq961/d1/server-data/extensions/computer-engine/package/skills/autobyteus-computers/SKILL.md", "start_line": 1, "end_line": 240}
+    -> 1: ---
+2: name: autobyteus-computers
+3: description: Work with computers - Linux desktops with Chromium, each in its own container on this computer, which the user can watch and operate in the Computers tab. Use one to browse or work in a real browser, to keep logins and files for later work, to run untrusted or parallel work away from this computer, or, as a computer with AutoByteus, to try or evaluate an agent package in a fresh node. Covers create_computer, list_computers, run_in_computer, stop_computer, destroy_computer, shared folders, logins, and delegate_task to a computer.
+4: ---
+5: 
+6: # Computers
+7: 
+8: A computer is a Linux desktop with Chromium in its own container. You work in i
+  CALL search_tools {"query": "list_computers create_computer run_in_computer stop_computer"}
+    -> Found 4 tools. Call one with call_tool: {"name": "<tool name>", "arguments": {<its arguments>}}.
+{"name":"create_computer","description":"Create a computer: a Linux desktop with Chromium in its own container on this computer, with nothing of AutoByteus inside, no key and no login. Drive its browser from inside with run_in_computer; the user can watch and operate its screen in the Computers tab (for a login you cannot do, tell the user, then check the page yourself afterwards). sharedFolders (optional): folders from the user's Shared folders list, each at /home/autobyteus/shared/<name> with the access the user gave it (read, or read, write): {name} names a listed folder, \"autobyteus-shared\"
+  CALL list_computers {}
+    -> {"computers":[{"computerId":"cmp_a7ac7fcc73","name":"Research","kind":"plain","state":"running","temporary":false,"folders":["team-docs"]}]}
+  CALL create_computer {"name": "Portal"}
+    -> {"computerId":"cmp_40fe6b512c","name":"Portal","workspaceFolder":"/private/tmp/aq961/d1/server-data/computers/cmp_40fe6b512c/workspace"}
+  CALL run_in_computer {"computerName": "Portal", "argv": ["bash", "-lc", "cat > portal_capture.mjs <<'EOF'\nimport fs from 'node:fs'\nconst url = 'http://192.168.5.2:29791/'\nconst out = '/home/autobyteus/workspace/portal_screenshot.png'\nconst sleep = ms => new Promise(r => setTimeout(r, ms))\nasync function getJson(u, opts) {\n  const res = await fetch(u, opts)\n  if (!res.ok) throw new Error(`${u} -> ${res.status} ${res.statusText}`)\n  return res.json()\n}\nlet tab = await getJson('http://127.0.0.1:9222/json/new?' + encodeURIComponent('about:blank'), { method: 'PUT' })\nconst socket = new WebSocket(tab.webSocketDebuggerUrl)\nawait new Promise((resolve, reject) => { socket.onopen = resolve; socket.onerror = reject })\nlet nextId = 1\nconst waiting = new Map()\nsocket.onmessage = ({data}) => {\n  const msg = JSON.parse(data)\n  if (msg.id && waiting.has(msg.id)) {\n    const {resolve, reject} = waiting.get(
+    -> {"exitCode":0,"timedOut":false,"stdout":"{\n  \"url\": \"http://192.168.5.2:29791/\",\n  \"title\": \"Test portal\",\n  \"text\": \"Not signed in\\nSign in as tester-961\",\n  \"screenshot\": \"/home/autobyteus/workspace/portal_screenshot.png\"\n}\n","truncated":false}
+  CALL run_bash {"command": "ls -l /private/tmp/aq961/d1/server-data/computers/cmp_40fe6b512c/workspace/portal_screenshot.png /private/tmp/aq961/d1/server-data/computers/cmp_40fe6b512c/workspace/portal_page_text.txt && file /private/tmp/aq961/d1/server-data/computers/cmp_40fe6b512c/workspace/portal_screenshot.png", "timeout_seconds": 10}
+    -> {'exitCode': 0, 'effectiveCwd': '/private/tmp/aq961/ws1', 'stdout': '-rw-r--r--  1 user  wheel     87 Dec 26 14:06 /private/tmp/aq961/d1/server-data/computers/cmp_40fe6b512c/workspace/portal_page_text.txt\n-rw-r--r--  1 user  wheel  14919 Dec 26 14:06 /private/tmp/aq961/d1/server-data/computers/cmp_40fe6b512c/workspace/portal_screenshot.png\n/private/tmp/aq961/d1/server-data/computers/cmp_40fe6b512c/workspace/portal_screenshot.png: PNG image data, 1280 x 900, 8-bit/color RGB, non-interlaced\n'}
+  CALL stop_computer {"computerName": "Portal"}
+    -> {"computerId":"cmp_40fe6b512c","name":"Portal","kind":"plain","state":"stopped","temporary":false}
+
+AGENT:
+Done. I created and kept the computer named **Portal** for you to return to tomorrow.
+
+The page at `http://192.168.5.2:29791/` says:
+
+> Not signed in  
+> Sign in as tester-961
+
+Screenshot saved at:
+
+`/private/tmp/aq961/d1/server-data/computers/cmp_40fe6b512c/workspace/portal_screenshot.png`
+
+Inside the Portal computer, it is at:
+
+`/home/autobyteus/workspace/portal_screenshot.png`
+
+I stopped the Portal computer to free resources; it remains saved under the name **Portal**.

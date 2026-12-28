@@ -39,40 +39,22 @@ const mergeUnitPrice = (
 ): TokenUsageUnitPriceSummary => {
   if (left.status === "not_applicable") return right;
   if (right.status === "not_applicable") return left;
-  if (left.status === "mixed" || right.status === "mixed") {
-    return { status: "mixed", price_per_million: null };
-  }
-  if (left.status === "single" && right.status === "single") {
-    return Math.abs((left.price_per_million ?? 0) - (right.price_per_million ?? 0)) <= 1e-9
-      ? left
-      : { status: "mixed", price_per_million: null };
-  }
-  if (left.status === "local_no_api_bill" && right.status === "local_no_api_bill") return left;
-  if (left.status === right.status && left.price_per_million === right.price_per_million) return left;
-  const single = left.status === "single" ? left : right.status === "single" ? right : null;
-  if (single && [left.status, right.status].some((status) => status === "missing" || status === "partial_missing")) {
-    return { status: "partial_missing", price_per_million: single.price_per_million };
-  }
-  return { status: "mixed", price_per_million: null };
-};
-
-const applyMixedCurrencySemantics = (
-  summary: TokenUsagePricingSummary,
-): TokenUsagePricingSummary => summary.currencies.status !== "mixed" ? summary : {
-  ...summary,
-  apiCostStatuses: { status: "mixed" },
-  unitPrices: Object.fromEntries(Object.entries(summary.unitPrices).map(([field, unitPrice]) => [
-    field,
-    unitPrice.status === "not_applicable"
-      ? unitPrice
-      : { status: "mixed", price_per_million: null },
-  ])) as TokenUsageUnitPrices,
+  const mixed: TokenUsageUnitPriceSummary = { status: "mixed", price_per_million: null };
+  if (left.status === "mixed" || right.status === "mixed") return mixed;
+  const isLocal = ({ status }: TokenUsageUnitPriceSummary): boolean => status === "local_no_api_bill";
+  if (isLocal(left) || isLocal(right)) return isLocal(left) && isLocal(right) ? left : mixed;
+  const prices = [left, right].flatMap(({ price_per_million: price }) => price ?? []);
+  if (prices.length === 0) return left;
+  if (prices.length === 2 && Math.abs(prices[0]! - prices[1]!) > 1e-9) return mixed;
+  // The one known price, whichever calls had none.
+  const status = left.status === "single" && right.status === "single" ? "single" : "partial_missing";
+  return { status, price_per_million: prices[0]! };
 };
 
 export const mergeTokenUsagePricingSummaries = (
   left: TokenUsagePricingSummary,
   right: TokenUsagePricingSummary,
-): TokenUsagePricingSummary => applyMixedCurrencySemantics({
+): TokenUsagePricingSummary => ({
   currencies: mergeDistinctValue(left.currencies, right.currencies),
   apiCostStatuses: mergeDistinctValue(left.apiCostStatuses, right.apiCostStatuses),
   pricingPolicyKeys: mergeDistinctValue(left.pricingPolicyKeys, right.pricingPolicyKeys),

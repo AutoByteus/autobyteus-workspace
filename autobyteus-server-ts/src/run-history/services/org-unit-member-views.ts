@@ -1,8 +1,6 @@
 import type { OrgContainerPort } from "../../agent-collaboration/domain/org-container-port.js";
 import { CollaborationMemberNotFoundError } from "../../agent-collaboration/execution/domain/collaboration-member-not-found-error.js";
-import type { TokenUsageRunSummaryPayload } from "../../agent-execution/domain/agent-run-token-usage.js";
 import type { RunFileChangeEntry } from "../../services/run-file-changes/run-file-change-types.js";
-import type { TokenUsageRunStore } from "../../token-usage/providers/token-usage-run-store.js";
 import type { HistoryPageAt, HistoryRead } from "../projection/history-window.js";
 import type { AgentRunMetadataStore } from "../store/agent-run-metadata-store.js";
 import type { AgentRunViewProjectionService } from "./agent-run-view-projection-service.js";
@@ -23,7 +21,6 @@ export class OrgUnitMemberViews {
     teamMembers(): TeamMemberRunViewProjectionService;
     agentViews: AgentRunViewProjectionService;
     metadata: Pick<AgentRunMetadataStore, "readMetadata">;
-    tokenUsage: Pick<TokenUsageRunStore, "getAgentRunSummary">;
     fileChanges(): RunFileChangeProjectionService;
   }>) {}
 
@@ -57,9 +54,6 @@ export class OrgUnitMemberViews {
     return this.dependencies.agentViews.getHistoryFromMetadata({ runId: unit.agentRunId, metadata: await this.requireMetadata(unit.agentRunId),
       subject: { agentRunId: unit.agentRunId, root: null }, page });
   }
-
-  /** The member's token usage, as its own run records it (a Team unit's member names its Team run). */
-  tokenUsage(agentRunId: string): Promise<TokenUsageRunSummaryPayload> { return this.dependencies.tokenUsage.getAgentRunSummary(agentRunId); }
 
   fileChanges(unit: Unit, agentRunId: string): Promise<RunFileChangeEntry[]> {
     return unit.kind === "agent_team" ? this.dependencies.teamMembers().getFileChanges(unit.teamRunId, agentRunId)

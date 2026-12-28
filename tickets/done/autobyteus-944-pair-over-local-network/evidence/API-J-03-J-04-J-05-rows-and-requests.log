@@ -1,0 +1,99 @@
+Cases: J-04 (UC-007, AC-012), J-03 (AC-004 alternate), J-05 (UC-009)  Commit: 5998a3e0bd (source fb94197a58)  Env: throwaway VM, packaged apps on computer-a and computer-b, tunnels carrying traffic (lab/wg.sh)  Date: 2026-12-24
+Steps: lab/j04.sh, then lab/j03c.sh
+
+--- setup: remove the J-02 pairing on both computers; B is a teammate's computer
+a after unpair: peers=[]
+b after unpair: peers=[]
+a pending: []
+a outstanding: []
+a requests card: (absent)
+a private-network row computer-b: computer-b | 100.64.0.2 · added by bob@example.com | bob@example.com’s node: pairs as a teammate when they accept, never with control | Pair  [pair]
+a local-network row computer-b: computer-b at 10.77.0.12:29695 | Control | Pair  [pair,control]
+shot J-04-a-both-rows.png
+
+--- J-04 1. A clicks Pair on the private-network row
+a private-network row computer-b: computer-b | 100.64.0.2 · added by bob@example.com | bob@example.com’s node: pairs as a teammate when they accept, never with control | Waiting for bob@example.com to accept | Cancel  [cancel]
+a local-network row computer-b: computer-b at 10.77.0.12:29695 | Control | Pair  [pair,control]
+b pending: [{"nodeId":"srv_r0gCFWVqoFcLAV5EYrrapQGFlem__xJW","name":"computer-a","address":"http://100.64.0.1:8000","machine":"machine-a","account":"owner@example.com"}]
+b outstanding: []
+b requests card: Asking to pair | Nodes of other people that ask to pair with this node. Accepting lets agents work together; it never gives control of this node. | computer-a, added by you, wants to pair | 100.64.0.1 | Accepting pairs it as a teammate: its agents can work with the agents this node shares. It never gets control of this node. | Reject | Accept
+
+--- J-04 2. A then clicks Pair on the local-network row
+a private-network row computer-b: computer-b | 100.64.0.2 · added by bob@example.com | bob@example.com’s node: pairs as a teammate when they accept, never with control | Pair  [pair]
+a local-network row computer-b: computer-b at 10.77.0.12:29695 | Waiting for its owner to accept | Cancel  [cancel]
+shot J-04-a-waiting-local.png
+b pending: [{"nodeId":"srv_r0gCFWVqoFcLAV5EYrrapQGFlem__xJW","name":"computer-a","address":"http://10.77.0.11:29695","machine":null,"account":null}]
+b outstanding: []
+b requests card: Asking to pair | Nodes of other people that ask to pair with this node. Accepting lets agents work together; it never gives control of this node. | computer-a at 10.77.0.11:29695 wants to pair | Accepting pairs it as a teammate: its agents can work with the agents this node shares. It never gets control of this node. | Reject | Accept
+shot J-04-b-one-request-local.png
+
+--- J-04 3. the other way round: Pair on the private-network row again
+a private-network row computer-b: computer-b | 100.64.0.2 · added by bob@example.com | bob@example.com’s node: pairs as a teammate when they accept, never with control | Waiting for bob@example.com to accept | Cancel  [cancel]
+a local-network row computer-b: computer-b at 10.77.0.12:29695 | Control | Pair  [pair,control]
+shot J-04-a-waiting-private.png
+b pending: [{"nodeId":"srv_r0gCFWVqoFcLAV5EYrrapQGFlem__xJW","name":"computer-a","address":"http://100.64.0.1:8000","machine":"machine-a","account":"owner@example.com"}]
+b outstanding: []
+b requests card: Asking to pair | Nodes of other people that ask to pair with this node. Accepting lets agents work together; it never gives control of this node. | computer-a, added by you, wants to pair | 100.64.0.1 | Accepting pairs it as a teammate: its agents can work with the agents this node shares. It never gets control of this node. | Reject | Accept
+
+--- J-03 1. A cancels the waiting request
+a private-network row computer-b: computer-b | 100.64.0.2 · added by bob@example.com | bob@example.com’s node: pairs as a teammate when they accept, never with control | Pair  [pair]
+a local-network row computer-b: computer-b at 10.77.0.12:29695 | Control | Pair  [pair,control]
+b pending: [{"nodeId":"srv_r0gCFWVqoFcLAV5EYrrapQGFlem__xJW","name":"computer-a","address":"http://100.64.0.1:8000","machine":"machine-a","account":"owner@example.com"}]
+b outstanding: []
+b requests card: Asking to pair | Nodes of other people that ask to pair with this node. Accepting lets agents work together; it never gives control of this node. | computer-a, added by you, wants to pair | 100.64.0.1 | Accepting pairs it as a teammate: its agents can work with the agents this node shares. It never gets control of this node. | Reject | Accept
+a after-cancel: peers=[]
+a after-cancel: localAllowed=true
+
+--- J-03 2. A asks on the local row and B's owner rejects
+b pending: [{"nodeId":"srv_r0gCFWVqoFcLAV5EYrrapQGFlem__xJW","name":"computer-a","address":"http://10.77.0.11:29695","machine":null,"account":null}]
+b outstanding: []
+b requests card: Asking to pair | Nodes of other people that ask to pair with this node. Accepting lets agents work together; it never gives control of this node. | computer-a at 10.77.0.11:29695 wants to pair | Accepting pairs it as a teammate: its agents can work with the agents this node shares. It never gets control of this node. | Reject | Accept
+b rejected; request card left: 0
+a private-network row computer-b: computer-b | 100.64.0.2 · added by bob@example.com | bob@example.com’s node: pairs as a teammate when they accept, never with control | Pair  [pair]
+a local-network row computer-b: computer-b at 10.77.0.12:29695 | Its owner declined | Control | Pair again  [pair,control]
+shot J-03-a-declined.png
+a private-network-found-card: Found on your private network | AutoByteus nodes your private network can see (Network Stand-in · owner@example.com) that are in neither list above. Finding a node trusts nothing: control a machine of yours with its access code, or pair with someone else’s node. | computer-b | 100.64.0.2 · added by bob@example.com | bob@example.com’s node: pairs as a teammate when they accept, never with control | Pair | computer-c | 100.64.0.3 · added by you | Added by your account; this AutoByteus does not control it | Control | You did not add this node to AutoByteus. Check that the machine is really yours before you paste its access code.
+a local-network-found-card: Found on your local network | AutoByteus nodes visible on this local network that you don’t control and aren’t paired with. A node that is also on your private network is in both lists: use the one on the network you want. Nobody’s account is known here: pair with a colleague’s node when its owner accepts, or control one of yours with its access code. | computer-b at 10.77.0.12:29695 | Its owner declined | Control | Pair again | computer-d at 10.77.0.14:46575 | Control | Pair
+a node-list-card: Controlled nodes | This AutoByteus has access to these nodes: open their window, change their settings, and pair them so agents work together. | Add a node that isn’t found | Add node | Paste the node’s access code to control it: autobyteus-docker access-code <node-name> prints one on a Docker node’s computer. It fills in the address. Without a code, the node is listed and asks for one. | No nodes yet. Add one above with its access code.
+a paired-list-card: Paired nodes | Other people’s nodes that this node works with. Agents on both nodes can work together; you don’t control them. | Pair with someone else’s node | Pair | Its owner accepts on that node. Pairing never gives control of either node. | No paired nodes of other people yet.
+a private-network-requests: (absent)
+a after-reject: peers=[]
+a after-reject: localAllowed=true
+b after-reject: peers=[]
+b after-reject: localAllowed=true
+
+--- J-05 1. A asks on the private-network row
+b pending: [{"nodeId":"srv_r0gCFWVqoFcLAV5EYrrapQGFlem__xJW","name":"computer-a","address":"http://100.64.0.1:8000","machine":"machine-a","account":"owner@example.com"}]
+b outstanding: []
+b requests card: Asking to pair | Nodes of other people that ask to pair with this node. Accepting lets agents work together; it never gives control of this node. | computer-a, added by you, wants to pair | 100.64.0.1 | Accepting pairs it as a teammate: its agents can work with the agents this node shares. It never gets control of this node. | Reject | Accept
+
+--- J-05 2. B's owner accepts
+a after-accept: peers=[{"nodeId":"srv_KOdNE8LN1235BubXFKYoHbwL5TAWPcnV","name":"computer-b","address":"http://100.64.0.2:8000","machine":"machine-b","account":"owner@example.com","relation":"teammate","paired":true}]
+a after-accept: localAllowed=true
+b after-accept: peers=[{"nodeId":"srv_r0gCFWVqoFcLAV5EYrrapQGFlem__xJW","name":"computer-a","address":"http://100.64.0.1:8000","machine":"machine-a","account":"owner@example.com","relation":"teammate","paired":true}]
+b after-accept: localAllowed=true
+a private-network-found-card: Found on your private network | AutoByteus nodes your private network can see (Network Stand-in · owner@example.com) that are in neither list above. Finding a node trusts nothing: control a machine of yours with its access code, or pair with someone else’s node. | computer-c | 100.64.0.3 · added by you | Added by your account; this AutoByteus does not control it | Control | You did not add this node to AutoByteus. Check that the machine is really yours before you paste its access code.
+a local-network-found-card: Found on your local network | AutoByteus nodes visible on this local network that you don’t control and aren’t paired with. A node that is also on your private network is in both lists: use the one on the network you want. Nobody’s account is known here: pair with a colleague’s node when its owner accepts, or control one of yours with its access code. | computer-d at 10.77.0.14:46575 | Control | Pair
+a node-list-card: Controlled nodes | This AutoByteus has access to these nodes: open their window, change their settings, and pair them so agents work together. | Add a node that isn’t found | Add node | Paste the node’s access code to control it: autobyteus-docker access-code <node-name> prints one on a Docker node’s computer. It fills in the address. Without a code, the node is listed and asks for one. | No nodes yet. Add one above with its access code.
+a paired-list-card: Paired nodes | Other people’s nodes that this node works with. Agents on both nodes can work together; you don’t control them. | Pair with someone else’s node | Pair | Its owner accepts on that node. Pairing never gives control of either node. | computer-b | 100.64.0.2:8000 | Paired | Paired over Network Stand-in | Unpair | Teammate · peer only | 1 Agent
+a private-network-requests: (absent)
+
+===== J-03 continued: lab/j03c.sh =====
+a after unpair: peers=[]
+b after unpair: peers=[]
+
+--- A asks on the local row
+b pending: [{"nodeId":"srv_r0gCFWVqoFcLAV5EYrrapQGFlem__xJW","name":"computer-a","address":"http://10.77.0.11:29695","machine":null,"account":null}]
+b outstanding: []
+b requests card: Asking to pair | Nodes of other people that ask to pair with this node. Accepting lets agents work together; it never gives control of this node. | computer-a at 10.77.0.11:29695 wants to pair | Accepting pairs it as a teammate: its agents can work with the agents this node shares. It never gets control of this node. | Reject | Accept
+
+--- A cancels
+a after-cancel: peers=[]
+a after-cancel: localAllowed=true
+
+--- B's owner presses Accept
+b requests card after Accept: Asking to pair | Nodes of other people that ask to pair with this node. Accepting lets agents work together; it never gives control of this node. | computer-a at 10.77.0.11:29695 wants to pair | Accepting pairs it as a teammate: its agents can work with the agents this node shares. It never gets control of this node. | This node did not ask to pair, or withdrew it. | Reject | Accept
+b peers: []
+shot J-03-b-accept-after-cancel.png
+a after-b-accept: peers=[]
+a after-b-accept: localAllowed=true

@@ -1,0 +1,49 @@
+==== excerpt of /tmp/check-logs/IMP-09-docker-before.log
+# check: IMP-09
+# command: (cd autobyteus-server-ts; HOME=<temp home> COREPACK_HOME=<home>/.cache/node/corepack COREPACK_ENABLE_NETWORK=0 RUN_PHONE_SYSTEM_FILES_DOCKER_E2E=1 PHONE_SYSTEM_FILES_DOCKER_SERVER_PACKAGE=/tmp/782-pkg-base.JHMbgk pnpm exec vitest run tests/e2e/node-access/phone-closed-system-files-docker.e2e.test.ts --no-watch)
+# commit: 397e94a79a
+# environment: Darwin 25.5.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-23 09:35 CET, load 39.86 25.72 22.39
+       × NAS-98 the process information is closed by its own path, a process ID and a link; an ordinary file still opens 126ms
+       × NAS-98 the process information is closed through a workspace on it: content, static, fileContent, listing, search, live view 17ms
+       × NAS-98 a deleted file that a program still holds open is closed through the process information 202ms
+       × NAS-98 the server packages folder, where an update keeps a copy of the data folder, is closed; an ordinary file still opens 89ms
+ FAIL  tests/e2e/node-access/phone-closed-system-files-docker.e2e.test.ts > A paired phone on a Linux node reads none of AutoByteus's own secrets outside the data folder (autobyteus-782) > a node started as the desktop a
+AssertionError: expected { …(4) } to deeply equal { …(4) }
+-   "code": "NODE_FILE_CLOSED_TO_PHONE",
++   "code": undefined,
+    "leaked": false,
+    "route": "/rest/node-files/content?path=%2Fproc%2Fself%2Fenviron",
+-   "status": 403,
++   "status": 200,
+ FAIL  tests/e2e/node-access/phone-closed-system-files-docker.e2e.test.ts > A paired phone on a Linux node reads none of AutoByteus's own secrets outside the data folder (autobyteus-782) > a node started as the desktop a
+AssertionError: expected { root: '/proc/self', …(3) } to deeply equal { root: '/proc/self', …(3) }
+-   "codes": [
+-     "NODE_FILE_CLOSED_TO_PHONE",
++   "codes": undefined,
+    "file": "environ",
+-   "leaked": false,
++   "leaked": true,
+    "root": "/proc/self",
+ FAIL  tests/e2e/node-access/phone-closed-system-files-docker.e2e.test.ts > A paired phone on a Linux node reads none of AutoByteus's own secrets outside the data folder (autobyteus-782) > a node started as the desktop a
+AssertionError: expected { root: '/proc/168', …(3) } to deeply equal { root: '/proc/168', …(3) }
+-   "codes": [
+-     "NODE_FILE_CLOSED_TO_PHONE",
++   "codes": undefined,
+    "file": "fd/9",
+-   "leaked": false,
++   "leaked": true,
+    "root": "/proc/168",
+ FAIL  tests/e2e/node-access/phone-closed-system-files-docker.e2e.test.ts > A paired phone on a Linux node reads none of AutoByteus's own secrets outside the data folder (autobyteus-782) > an ordinary Docker node > NAS-9
+AssertionError: expected { …(4) } to deeply equal { …(4) }
+-   "code": "NODE_FILE_CLOSED_TO_PHONE",
+-   "leaked": false,
++   "code": undefined,
++   "leaked": true,
+    "route": "/rest/node-files/content?path=%2Fhome%2Fautobyteus%2Fserver-packages%2Fdata-copy%2Fvault-copy.txt",
+-   "status": 403,
++   "status": 200,
+ Test Files  1 failed (1)
+      Tests  4 failed (4)
+   Duration  20.86s (transform 144ms, setup 168ms, import 43ms, tests 20.16s, environment 0ms)
+exit 1

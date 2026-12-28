@@ -1,0 +1,34 @@
+# J-05 (AC-008, AC-009, AC-010, QR-003): Control on a paired row. Packaged app; studio-mac (this computer) and lab-pc.
+# HEAD 3cf9a4473e (last source commit 60bd785259) plus the added spec; Darwin 25.6.0 arm64; 2026-12-25
+
+== part 1: pair by request, then refusals (not a code, another node's, used)
+paired-only row: lab-pc | 127.0.0.1:61281 | Owner | – | Not known | Agents | 1 Agent | Control | Unpair | records {"a":[["workshop-pc","own"],["lab-pc","teammate"]],"c":[["studio-mac","teammate"]]}
+app node list: ["Embedded Node","workshop-pc"]
+form: Paste an access code from lab-pc. How to get one | Control | Cancel | focus node-take-control-code-<key> | button disabled while empty true
+how to get one: AutoByteus | In its own AutoByteus window: Nodes → This node → Create access code | Docker node | autobyteus-docker access-code --name <node> | Its name is listed by autobyteus-docker status | Server install | node dist/node-access-cli.js access-code --data-dir <data folder>
+a code of lab-pc used once elsewhere: exchange status 201
+refused, a text that is no code: "This is not an access code. Copy the whole code from the node, starting with abps_." | text stays true | row still in Paired true | app node list ["Embedded Node","workshop-pc"] | records unchanged true
+refused, another node's code (workshop-pc's): "This access code is for another node, not lab-pc. Create one on lab-pc." | text stays true | row still in Paired true | app node list ["Embedded Node","workshop-pc"] | records unchanged true
+refused, a used code: "This access code was already used. Create a new one on the node." | text stays true | row still in Paired true | app node list ["Embedded Node","workshop-pc"] | records unchanged true
+after Esc: form 0 | focus node-take-control-open-<key>
+after Cancel: form 0 | focus node-take-control-open-<key> | records unchanged true
+
+== part 2: an expired code, then a good code naming the row's address, from a row scrolled to in a 1440x700 window
+start, paired only: lab-pc | 127.0.0.1:61281 | Owner | – | Not known | Agents | 1 Agent | Control | Unpair | records {"a":[["lab-pc","teammate"],["workshop-pc","own"]],"c":[["studio-mac","teammate"]]} | app node list ["Embedded Node","workshop-pc"]
+the expired code ran out 28 s ago
+refused, an expired code: "This access code expired before it was used. Create a new one on the node." | text stays true | row still in Paired true | app node list ["Embedded Node","workshop-pc"] | records unchanged true
+before the click: scrolled by 903 px
+  +27ms {"list":"paired","highlighted":false,"focused":false,"inView":true,"line":null}
+  +55ms {"list":"controlled","highlighted":true,"focused":true,"inView":true,"line":"You now control lab-pc. It is still paired."}
+  +2577ms {"list":"controlled","highlighted":false,"focused":true,"inView":true,"line":"You now control lab-pc. It is still paired."}
+after: scrolled by 556 px | row: lab-pc | 127.0.0.1:61281 | Version | 1.5.21-beta.9 | Auto-update | Pairing | Paired | Unpair | 1 Agent | Open | Remove | You now control lab-pc. It is still paired. | records {"a":[["lab-pc","own"],["workshop-pc","own"]],"c":[["studio-mac","own"]]}
+  Open 1 · Remove 1 · in Paired 0 · app node list ["Embedded Node","workshop-pc","lab-pc"]
+  Tab from the moved row reaches Click to rename: lab-pc
+  line while the question is open: 0
+after Unpair: line 0 | row lab-pc | 127.0.0.1:61281 | Version | 1.5.21-beta.9 | Auto-update | Pairing | Not paired | Pair | Open | Remove | records {"a":[["workshop-pc","own"]],"c":[]}
+
+== part 3: a good code naming only localhost, another address than the row's
+paired only again: lab-pc | 127.0.0.1:61281 | Owner | – | Not known | Agents | 1 Agent | Control | Unpair | records {"a":[["workshop-pc","own"],["lab-pc","teammate"]],"c":[["studio-mac","teammate"]]}
+error while the new code stands in the field: 1
+a code naming only localhost moved the row: lab-pc | localhost:61281 | Version | 1.5.21-beta.9 | Auto-update | Pairing | Paired | Unpair | 1 Agent | Open | Remove | You now control lab-pc. It is still paired. | records {"a":[["workshop-pc","own"],["lab-pc","own"]],"c":[["studio-mac","own"]]}
+  Open 1 · Remove 1 · in Paired 0 · app node list ["Embedded Node http://127.0.0.1:60699","workshop-pc http://127.0.0.1:60749","lab-pc http://localhost:61281"] · alerts []

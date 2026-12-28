@@ -1,0 +1,88 @@
+// Temporary probe (autobyteus-925 API/E2E round 4), deleted after the run: the sign-in ends between a Stop and the next
+// message, on the real agy. A wrapper gives agy an empty HOME while the marker exists; the real sign-in is not touched.
+import { randomUUID } from "node:crypto";
+import fs from "node:fs/promises";
+import { rmSync, writeFileSync } from "node:fs";
+import path from "node:path";
+import WebSocket from "ws";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { until } from "../../helpers/agy-runtime-error-fixture.js";
+import { startCollaborationHarness, type CollaborationHarness, type Frame, type Rec } from "../../helpers/collaboration-root-harness.js";
+import { buildE2eClientCommandIds } from "../../helpers/websocket-command-helpers.js";
+
+const marker = process.env["R4_SIGNED_OUT_MARKER"] ?? "";
+const report = process.env["R4_SIGNOUT_REPORT"] ?? "";
+const suite = process.env["RUN_R4_SIGNOUT_PROBE"] === "1" ? describe : describe.skip;
+
+suite("R4-E5-SIGNOUT: the sign-in ends after a Stop (real agy)", () => {
+  let harness: CollaborationHarness;
+  let manager = "";
+  const sockets: WebSocket[] = [];
+  const notes: string[] = [];
+  const t0 = Date.now();
+  const note = (text: string) => notes.push(`t+${((Date.now() - t0) / 1000).toFixed(1)} s ${text}`);
+
+  beforeAll(async () => {
+    harness = await startCollaborationHarness("r4-probe");
+    manager = await harness.agentDefinition("R4Probe");
+  }, 120_000);
+  afterAll(async () => {
+    rmSync(marker, { force: true });
+    for (const socket of sockets) socket.terminate();
+    await harness?.close();
+    writeFileSync(report, `${notes.join("\n")}\n`);
+  }, 120_000);
+
+  it("shows the reason, ends the run, and works again once signed in", async () => {
+    const root = await harness.startRoot("agent", { manager }, { llmModelIdentifier: "gemini-4-hydrogen-medium" });
+    const run = root.rootId;
+    const socket = new WebSocket(`ws://${harness.url.host}/ws/agent/${run}`);
+    sockets.push(socket);
+    const frames: Frame[] = [];
+    socket.on("message", (raw) => frames.push(JSON.parse(String(raw)) as Frame));
+    await new Promise<void>((resolve, reject) => { socket.once("open", () => resolve()); socket.once("error", reject); });
+    await until(() => frames.some((f) => f.type === "CONNECTED"), "ready");
+    const statuses = () => frames.filter((f) => f.type === "AGENT_STATUS").map((f) => String((f.payload as Rec).status))
+      .filter((s, i, all) => s !== all[i - 1]);
+    const send = (content: string) => { note(`send ${JSON.stringify(content)}`); socket.send(JSON.stringify({ type: "SEND_MESSAGE",
+      payload: { ...buildE2eClientCommandIds(), content, agent_run_id: run, context_file_paths: [], image_urls: [] } })); };
+    const rows = async () => {
+      const file = (await fs.readdir(path.join(harness.dataDir, "memory"), { recursive: true }))
+        .find((name) => name.endsWith(path.join(run, "raw_traces_active.jsonl")));
+      if (!file) return [] as Rec[];
+      return (await fs.readFile(path.join(harness.dataDir, "memory", file), "utf8")).split("\n").filter(Boolean)
+        .map((line) => JSON.parse(line) as Rec).filter((r) => r.trace_type === "user" || r.trace_type === "assistant");
+    };
+    const replies = async () => (await rows()).filter((r) => r.trace_type === "assistant").map((r) => String(r.content));
+
+    send("Remember this code for later: KIWI-7314. Reply with only the word OK. Do not use any tool.");
+    await until(async () => (await replies()).length >= 1 && statuses().at(-1) === "idle", "the first turn", 180_000);
+    note(`first reply ${JSON.stringify(await replies())}`);
+    send("Run the shell command `sleep 60` in the foreground, wait for it to finish, then reply with only DONE.");
+    await until(() => frames.some((f) => f.type === "TOOL_EXECUTION_STARTED" && String((f.payload as Rec).tool_name) === "run_command"), "the command runs", 180_000);
+    socket.send(JSON.stringify({ type: "INTERRUPT_GENERATION", payload: { command_id: randomUUID(), agent_run_id: run } }));
+    await until(() => statuses().at(-1) === "idle", "idle after Stop", 30_000);
+    note("Stop done, idle");
+
+    writeFileSync(marker, "1");
+    const from = frames.length;
+    const before = (await rows()).length;
+    send("What is 2 + 3? Reply with only the number.");
+    await until(() => ["offline", "error"].includes(statuses().at(-1)!), "the run ends", 90_000);
+    await new Promise((resolve) => setTimeout(resolve, 3_000));
+    const after = frames.slice(from);
+    const errors = after.filter((f) => f.type === "ERROR").map((f) => f.payload);
+    note(`signed out: statuses ${JSON.stringify(statuses())}`);
+    note(`signed out: error frames ${JSON.stringify(errors)}`);
+    note(`signed out: error statuses ${JSON.stringify(after.filter((f) => f.type === "AGENT_STATUS" && (f.payload as Rec).error_message).map((f) => (f.payload as Rec).error_message))}`);
+    note(`signed out: rows added ${JSON.stringify((await rows()).slice(before).map((r) => [r.trace_type, r.content]))}`);
+    expect(errors.map((e) => String((e as Rec).message)).join(" | "), "the reason shown is a sign-in reason").toMatch(/signed? ?in|authenticat|log ?in/i);
+
+    rmSync(marker);
+    send("Which code did I ask you to remember? Reply with only the code. Do not use any tool.");
+    await until(async () => (await replies()).some((text) => text.includes("KIWI-7314")), "answered after sign-in", 180_000);
+    note(`signed in again: replies ${JSON.stringify(await replies())}`);
+    await harness.terminate("agent", run);
+    note("terminated");
+  }, 600_000);
+});

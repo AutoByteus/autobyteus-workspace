@@ -7,7 +7,7 @@ import { createTeamAgentStatusDetails, createTeamAgentStatusSnapshot } from "../
 import { TeamRunEventSourceType } from "../../../../../src/agent-team-execution/domain/team-run-event.js";
 import { validateTeamRunExecutionTreePayload } from "../../../../../src/run-history/store/team-run-execution-tree-schema.js";
 import { validateCollaborationCommunicationMessageArray } from "../../../../../src/agent-collaboration/execution/communication/collaboration-communication-message-schema.js";
-import { projectSequencedTeamRunEvent, projectTeamExecutionViewSnapshot } from "../../../../../src/services/agent-streaming/team-execution-view-projector.js";
+import { projectSequencedTeamRunEvent } from "../../../../../src/services/agent-streaming/team-execution-view-projector.js";
 import {
   projectLiveTeamAgentStatusMessage,
   projectTeamAgentStatusSnapshotDto,
@@ -17,21 +17,14 @@ const scenarioDir = path.resolve(
   process.cwd(),
   "tests/fixtures/current-team-run-v2/case-001-delegated-task-team-forest",
 );
-const recordsDir = path.resolve(
-  process.cwd(),
-  "tests/fixtures/app-data-migrations/team-run-execution-tree-v1/case-003-nested-task-team",
-);
 const json = (dir: string, name: string) => JSON.parse(fs.readFileSync(path.join(dir, name), "utf8")) as unknown;
 const tree = validateTeamRunExecutionTreePayload(json(scenarioDir, "team_run_execution_tree.json"), "team-run-root");
 const messages = Object.freeze({
   schemaVersion: 1 as const,
   rootTeamRunId: "team-run-root",
-  messages: validateCollaborationCommunicationMessageArray((json(recordsDir, "team_communication_messages.json") as { messages: unknown }).messages),
+  messages: validateCollaborationCommunicationMessageArray((json(scenarioDir, "team_communication_messages.json") as { messages: unknown }).messages),
 });
 const message = messages.messages[0]!;
-const root = {
-  getExecutionTreeSnapshot: () => tree,
-};
 
 describe("Team execution view strict projection", () => {
   it("keeps snapshot placement identity out of the exact live status payload", () => {

@@ -1,0 +1,17 @@
+Check: IMP-16
+Command: echo "## BGT-06 again, then the tool search file in its own vitest run, the machine kept awake"; TH=$(cd "$(mktemp -d)" && pwd -P); caffeinate -i env -i PATH="$PATH" HOME="$TH" TMPDIR="$TMPDIR" RUN_NATIVE_BACKGROUND_TASK_E2E=1 pnpm -C autobyteus-server-ts exec vitest run tests/e2e/runtime/background-tasks/autobyteus-background-task-transport.e2e.test.ts -t "BGT-06" --no-watch > /tmp/ab925-b6.log 2>&1; a=$?; TH2=$(cd "$(mktemp -d)" && pwd -P); caffeinate -i env -i PATH="$PATH" HOME="$TH2" TMPDIR="$TMPDIR" pnpm -C autobyteus-server-ts exec vitest run tests/e2e/runtime/autobyteus-runtime/autobyteus-native-tool-search.e2e.test.ts --no-watch > /tmp/ab925-nts3.log 2>&1; b=$?; cat /tmp/ab925-b6.log /tmp/ab925-nts3.log | sed "s/\x1b\[[0-9;]*m//g" | grep -E "✓|×|❯ tests/|Test Files|^ +Tests | FAIL " | cut -c1-260; echo "vitest exits: BGT-06=$a tool-search=$b"; [ $((a+b)) -eq 0 ]
+Commit: 0e8a43c18e (changed tracked files outside the ticket folder: 0)
+Environment: macOS 26.7.5 (Darwin 25.6.0), Node v22.23.1, pnpm 10.28.2
+Date: 2026-12-24
+----
+## BGT-06 again, then the tool search file in its own vitest run, the machine kept awake
+ ✓ tests/e2e/runtime/background-tasks/autobyteus-background-task-transport.e2e.test.ts (9 tests | 8 skipped) 9714ms
+     ✓ BGT-06: Terminate stops a running background command within 10 s, with no notice, and removes its output (AC-006)  6372ms
+ Test Files  1 passed (1)
+      Tests  1 passed | 8 skipped (9)
+ ✓ tests/e2e/runtime/autobyteus-runtime/autobyteus-native-tool-search.e2e.test.ts (1 test) 68140ms
+     ✓ NTS-E2E-001…005: search and call a found tool with approval, restore, add and remove a tool; history names the real tools  7427ms
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+vitest exits: BGT-06=0 tool-search=0
+---- exit 0 after 127 s

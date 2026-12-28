@@ -3,17 +3,18 @@ import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { WorkspaceSkillMaterializer } from "../../../../src/agent-execution/backends/shared/workspace-skill-materializer.js";
 import { fixture, writeSkill } from "./fixtures.js";
+import { processFileShares } from "../../../../src/file-shares/file-shares.js";
 
 const roots: ReturnType<typeof fixture>[] = [];
 afterEach(() => { vi.restoreAllMocks(); roots.splice(0).forEach(root => root.cleanup()); });
 
-async function setup(options: ConstructorParameters<typeof WorkspaceSkillMaterializer>[1] = {}) {
+async function setup(options: Partial<ConstructorParameters<typeof WorkspaceSkillMaterializer>[1]> = {}) {
   const f = fixture(); roots.push(f);
   await f.service.importGitHubSkillSource("https://github.com/acme/skills");
   const id = f.store.read()[0]!.id;
   const workspace = path.join(f.root, "workspace");
   const materializer = new WorkspaceSkillMaterializer({ runtimeLabel: "Test", workspaceSkillsRootSegments: [".codex", "skills"] },
-    { resolveManagedSkill: (id, name) => f.catalog.resolveManagedSkillForMaterialization(id, name), ...options });
+    { fileShares: processFileShares, resolveManagedSkill: (id, name) => f.catalog.resolveManagedSkillForMaterialization(id, name), ...options });
   const first = f.catalog.getSkill("writer")!;
   const run = (skill = f.catalog.getSkill("writer")!, kind: "expose-resolved" | "reconcile-discoverable" = "expose-resolved", policy: "fail" | "prefer_workspace" = "fail") =>
     materializer.materializeConfiguredWorkspaceSkills({ runId: "run", workingDirectory: workspace,

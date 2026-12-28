@@ -1,0 +1,228 @@
+# Four runs, in order. Run 1 was stopped by an application restart (MSP-112 and 113 show a closed browser); run 2 ran the
+# cases that had not passed and ended at the application cases (the frontend SDK was not built yet); run 3 ran the rest.
+# Run 4 (check 782-CHK-baseprobe) is the comparison for MSP-114: its header names commit 79bd8d7bae, but the 15 server
+# source files this branch changes were at base dd3f17beb8 and the server was rebuilt from them (restored afterwards).
+==== excerpt of 782-CHK-probe-web.log
+# check: 782-CHK-probe
+# command: (cd <repository root>; HOME=<temp home> COREPACK_HOME=<home>/.cache/node/corepack COREPACK_ENABLE_NETWORK=0 pnpm -C autobyteus-web test:e2e:mobile-shell --output-dir=/tmp/782-probe.HgHPKt)
+# commit: 79bd8d7bae
+# environment: Darwin 25.5.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-23 07:11 CET, load 10.83 20.98 21.84
+[mobile-shell] MSP-01 Pass
+[mobile-shell] MSP-15 Pass
+[mobile-shell] MSP-02 Pass
+[mobile-shell] MSP-03 Pass
+[mobile-shell] MSP-04 Pass
+[mobile-shell] MSP-05 Pass
+[mobile-shell] MSP-06 Pass
+[mobile-shell] MSP-07 Pass
+[mobile-shell] MSP-38 Pass
+[mobile-shell] MSP-08 Pass
+[mobile-shell] MSP-33 Pass
+[mobile-shell] MSP-36 Pass
+[mobile-shell] MSP-16 Pass
+[mobile-shell] MSP-43 Pass
+[mobile-shell] MSP-47 Pass
+[mobile-shell] MSP-48 Pass
+[mobile-shell] MSP-49 Pass
+[mobile-shell] MSP-59 Pass
+[mobile-shell] MSP-78 Pass
+[mobile-shell] MSP-104 Pass
+[mobile-shell] MSP-94 Pass
+[mobile-shell] MSP-95 Pass
+[mobile-shell] MSP-96 Pass
+[mobile-shell] MSP-97 Pass
+[mobile-shell] MSP-98 skipped: set RUN_MOBILE_SHELL_LIVE_TOOL_LOGS=1 and AUTOBYTEUS_TEST_VAULT (a real model)
+[mobile-shell] MSP-102 Pass
+[mobile-shell] MSP-103 Pass
+[mobile-shell] MSP-685-1 Pass
+[mobile-shell] MSP-105 Pass
+[mobile-shell] MSP-688-1 Pass
+[mobile-shell] MSP-688-2 Pass
+[mobile-shell] MSP-106, MSP-107 skipped: set RUN_MOBILE_SHELL_LIVE_ORDER=1 and AUTOBYTEUS_TEST_VAULT (real models)
+[mobile-shell] MSP-60-1 Pass
+[mobile-shell] MSP-14 Pass
+[mobile-shell] MSP-10 Pass
+[mobile-shell] MSP-11 Pass
+[mobile-shell] MSP-12 Pass
+[mobile-shell] MSP-20 Pass
+[mobile-shell] MSP-09 Pass
+[mobile-shell] MSP-19 Pass
+[mobile-shell] MSP-17 Pass
+[mobile-shell] MSP-73 Pass
+[mobile-shell] MSP-18 Pass
+[mobile-shell] MSP-66 Pass
+[mobile-shell] MSP-60 Pass
+[mobile-shell] MSP-74 Pass
+[mobile-shell] MSP-61 Pass
+[mobile-shell] MSP-62 Pass
+[mobile-shell] MSP-63 Pass
+[mobile-shell] MSP-64 Pass
+[mobile-shell] MSP-65 Pass
+[mobile-shell] MSP-67 Pass
+[mobile-shell] MSP-68 Pass
+[mobile-shell] MSP-69 Pass
+[mobile-shell] MSP-70 Pass
+[mobile-shell] MSP-729-1 Pass
+[mobile-shell] MSP-896-1 Pass
+[mobile-shell] MSP-896-3 Pass
+[mobile-shell] MSP-71 Pass
+[mobile-shell] MSP-72 Pass
+[mobile-shell] MSP-848-1 Pass
+[mobile-shell] MSP-80 Pass
+[mobile-shell] MSP-81 Pass
+[mobile-shell] MSP-82 Pass
+[mobile-shell] MSP-83 Pass
+[mobile-shell] MSP-84 Pass
+[mobile-shell] MSP-85 Pass
+[mobile-shell] MSP-86 Pass
+[mobile-shell] MSP-87 Pass
+[mobile-shell] MSP-88 Pass
+[mobile-shell] MSP-684-1 Pass
+[mobile-shell] MSP-119 Pass
+[mobile-shell] MSP-120 Pass
+[mobile-shell] MSP-654-1 Pass
+[mobile-shell] MSP-121 Pass
+[mobile-shell] MSP-771-1 Pass
+[mobile-shell] MSP-778-1 Pass
+[mobile-shell] MSP-123 Pass
+[mobile-shell] MSP-124 Pass
+[mobile-shell] MSP-685-2 Pass
+[mobile-shell] MSP-685-3 Pass
+[mobile-shell] MSP-896-2 Pass
+[mobile-shell] MSP-13 Pass
+[mobile-shell] MSP-21 Pass
+[mobile-shell] MSP-22 Pass
+[mobile-shell] MSP-23 Pass
+[mobile-shell] MSP-24 Pass
+[mobile-shell] MSP-25 Pass
+[mobile-shell] MSP-26 Pass
+[mobile-shell] MSP-34 Pass
+[mobile-shell] MSP-27 Pass
+[mobile-shell] MSP-35 Pass
+[mobile-shell] MSP-28 Pass
+[mobile-shell] MSP-29 Pass
+[mobile-shell] MSP-30 Pass
+[mobile-shell] MSP-89 Pass
+[mobile-shell] MSP-91 Pass
+[mobile-shell] MSP-92 Pass
+[mobile-shell] MSP-31 Pass
+[mobile-shell] MSP-37 Pass
+[mobile-shell] MSP-90 Pass
+[mobile-shell] MSP-101-4 Pass
+[mobile-shell] MSP-56 Pass
+[mobile-shell] MSP-57 Pass
+[mobile-shell] MSP-58 Pass
+[mobile-shell] MSP-704-1 Pass
+[mobile-shell] MSP-39 Pass
+[mobile-shell] MSP-40 Pass
+[mobile-shell] MSP-41 Pass
+[mobile-shell] MSP-42 Pass
+[mobile-shell] MSP-44 Pass
+[mobile-shell] MSP-45 Pass
+[mobile-shell] MSP-46 Pass
+[mobile-shell] MSP-100 Pass
+[mobile-shell] MSP-101 Pass
+[mobile-shell] MSP-50 Pass
+[mobile-shell] MSP-51 Pass
+[mobile-shell] MSP-52 Pass
+[mobile-shell] MSP-108 Pass
+[mobile-shell] MSP-110 Pass
+[mobile-shell] MSP-109 Pass
+[mobile-shell] MSP-111 Pass
+[mobile-shell] MSP-112 Fail: locator.click: Target page, context or browser has been closed
+[mobile-shell] MSP-113 Fail: page.setViewportSize: Target page, context or browser has been closed
+
+==== excerpt of 782-CHK-probe2-web.log
+# check: 782-CHK-probe2
+# command: (cd <repository root>; HOME=<temp home> COREPACK_HOME=<home>/.cache/node/corepack COREPACK_ENABLE_NETWORK=0 pnpm -C autobyteus-web test:e2e:mobile-shell --output-dir=/tmp/782-probe.Skx50R --cases=MSP-32,MSP-53,MSP-55,MSP-122,MSP-101-1,MSP-101-2,MSP-101-3,MSP-75,MSP-76,MSP-77,MSP-99,MSP-83-1,MSP-83-2,MSP-83-3,MSP-83-4,MSP-83-5,MSP-83-6,MSP-93,MSP-98,MSP-106,MSP-107,MSP-112,MSP-113,MSP-114,MSP-115,MSP-116,MSP-117,MSP-118,MSP-738-1,MSP-738-2,MSP-738-3,MSP-781-1,MSP-781-2,MSP-781-3,MSP-781-4,MSP-781-5,MSP-781-6,MSP-781-8,MSP-781-7,MSP-789-1,MSP-789-2,MSP-39-1,MSP-816-1,MSP-816-2,MSP-902-setup,MSP-902-1,MSP-902-2,MSP-902-3,MSP-902-4,MSP-902-5,MSP-902-6,MSP-902-7,MSP-902-8,MSP-902-9,MSP-902-10,MSP-902-11,MSP-902-12,MSP-902-13,MSP-902-14,MSP-902-15)
+# commit: 79bd8d7bae
+# environment: Darwin 25.5.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-23 08:12 CET, load 21.60 27.15 26.64
+[mobile-shell] MSP-98 skipped: set RUN_MOBILE_SHELL_LIVE_TOOL_LOGS=1 and AUTOBYTEUS_TEST_VAULT (a real model)
+[mobile-shell] MSP-106, MSP-107 skipped: set RUN_MOBILE_SHELL_LIVE_ORDER=1 and AUTOBYTEUS_TEST_VAULT (real models)
+[mobile-shell] MSP-112 Pass
+[mobile-shell] MSP-113 Pass
+[mobile-shell] MSP-114 Fail: locator.evaluate: Timeout 30000ms exceeded.
+[mobile-shell] MSP-115 Pass
+[mobile-shell] MSP-116 Pass
+[mobile-shell] MSP-117 Pass
+[mobile-shell] MSP-118 Pass
+[mobile-shell] MSP-53 Pass
+[mobile-shell] MSP-55 Pass
+[mobile-shell] MSP-122 Pass
+[mobile-shell] MSP-101-1 Pass
+[mobile-shell] MSP-101-2 Pass
+[mobile-shell] MSP-101-3 Pass
+[mobile-shell] MSP-75 Pass
+[mobile-shell] MSP-76 Pass
+[mobile-shell] MSP-77 Pass
+[mobile-shell] MSP-99 Pass
+[mobile-shell] MSP-83-1 Pass
+[mobile-shell] MSP-83-2 Pass
+[mobile-shell] MSP-83-3 Pass
+[mobile-shell] MSP-83-4 Pass
+[mobile-shell] MSP-83-5 Pass
+[mobile-shell] MSP-83-6 Pass
+[mobile-shell] MSP-93 Pass
+[mobile-shell] MSP-738-1 Pass
+[mobile-shell] MSP-738-2 Pass
+[mobile-shell] MSP-738-3 Pass
+[mobile-shell] MSP-816-1 Pass
+[mobile-shell] MSP-816-2 Pass
+[mobile-shell] MSP-902-1 Pass
+[mobile-shell] MSP-902-2 Pass
+[mobile-shell] MSP-902-3 Pass
+[mobile-shell] MSP-902-4 Pass
+[mobile-shell] MSP-902-5 Pass
+[mobile-shell] MSP-902-6 Pass
+[mobile-shell] MSP-902-7 Pass
+[mobile-shell] MSP-902-8 Pass
+[mobile-shell] MSP-902-9 Pass
+[mobile-shell] MSP-902-11 Pass
+[mobile-shell] MSP-902-12 Pass
+[mobile-shell] MSP-902-13 Pass
+[mobile-shell] MSP-902-14 Pass
+[mobile-shell] MSP-902-15 Pass
+[mobile-shell] MSP-902-10 Pass
+Error: Build failed with 1 error:
+<temp>/mobile-shell-probe-drR4j2/apps781/packages/phone-probe-page.mjs:2:33: ERROR: Could not resolve "<worktree>/autobyteus-application-frontend-sdk/dis
+exit 1
+
+==== excerpt of 782-CHK-probe3-web.log
+# check: 782-CHK-probe3
+# command: (cd <repository root>; HOME=<temp home> COREPACK_HOME=<home>/.cache/node/corepack COREPACK_ENABLE_NETWORK=0 pnpm -C autobyteus-web test:e2e:mobile-shell --output-dir=/tmp/782-probe.3KN53Y --cases=MSP-13,MSP-32,MSP-111,MSP-112,MSP-113,MSP-114,MSP-781-1,MSP-781-2,MSP-781-3,MSP-781-4,MSP-781-5,MSP-781-6,MSP-781-7,MSP-781-8,MSP-789-1,MSP-789-2,MSP-39-1)
+# commit: 79bd8d7bae
+# environment: Darwin 25.5.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-23 08:26 CET, load 21.48 20.20 22.31
+[mobile-shell] MSP-13 Pass
+[mobile-shell] MSP-111 Pass
+[mobile-shell] MSP-112 Pass
+[mobile-shell] MSP-113 Pass
+[mobile-shell] MSP-114 Fail: locator.evaluate: Timeout 30000ms exceeded.
+[mobile-shell] MSP-781-1 Pass
+[mobile-shell] MSP-781-2 Pass
+[mobile-shell] MSP-781-3 Pass
+[mobile-shell] MSP-781-4 Pass
+[mobile-shell] MSP-781-5 Pass
+[mobile-shell] MSP-781-6 Pass
+[mobile-shell] MSP-789-1 Pass
+[mobile-shell] MSP-789-2 Pass
+[mobile-shell] MSP-39-1 Pass
+[mobile-shell] MSP-781-8 Pass
+[mobile-shell] MSP-781-7 Pass
+[mobile-shell] MSP-32 Pass
+exit 1
+
+==== excerpt of 782-CHK-baseprobe-web.log
+# check: 782-CHK-baseprobe
+# command: (cd <repository root>; HOME=<temp home> COREPACK_HOME=<home>/.cache/node/corepack COREPACK_ENABLE_NETWORK=0 pnpm -C autobyteus-web test:e2e:mobile-shell --output-dir=/tmp/782-probe.YKyLPn --cases=MSP-111,MSP-112,MSP-113,MSP-114)
+# commit: 79bd8d7bae
+# environment: Darwin 25.5.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-23 08:33 CET, load 32.75 28.87 25.35
+[mobile-shell] MSP-111 Pass
+[mobile-shell] MSP-112 Pass
+[mobile-shell] MSP-113 Pass
+[mobile-shell] MSP-114 Fail: locator.evaluate: Timeout 30000ms exceeded.
+exit 1
+

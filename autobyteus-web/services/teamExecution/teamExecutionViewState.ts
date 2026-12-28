@@ -332,8 +332,8 @@ export const createTeamExecutionViewState = (
         } else if (!publication.value.contexts.has(agentRunId)) {
           throw new Error(`Message '${message.type}' targets unknown AgentRun '${agentRunId}'.`);
         } else if (message.type === 'TOKEN_USAGE_UPDATED') {
-          // The Team meter's (autobyteus-688 C-6); the member's own stream folds its usage into its view.
-          effects.push({ kind: 'record_team_token_usage', agentRunId, details: message.payload });
+          // The Token tab's (autobyteus-688 C-6): the usage of a member whose own stream is not open.
+          effects.push({ kind: 'record_token_usage', update: message.payload });
         } else if (message.type !== 'MEMBER_INPUT_MESSAGE') {
           // A member's input settles its send (the service); its row is its own stream's `USER_MESSAGE` (C-3, C-6).
           effects.push({ kind: 'dispatch_agent', agentRunId, message });

@@ -1,0 +1,12 @@
+# Cases: UOR-001..UOR-006, confirmation run of the probe as committed.
+# Commit: a538da59b5 (production = f1fa395666).
+# Command (env -i, scratch HOME, short TMPDIR): pnpm -C autobyteus-web test:e2e:unlisted-open-run --output-dir=<fresh> --browser-executable=/usr/bin/google-chrome
+# Environment: Linux 7.0.0-48-generic, Node v22.23.2, Google Chrome 151.0.7922.173 . Date: 2026-12-25 19:52 CET. Below: summary of UOR-confirm-result.json.
+result Pass | browser errors 0 | refused team socket lines (UOR-002 only) 8
+UOR-001 Pass 134 s idle: {"header": "Idle", "row": "Idle"} over 4 list reads ; running: {"header": "Running", "row": "Running"} over 5 list reads ; reopened: {"header": "Running", "row": "Running"} over 4 list reads ; stopped: {"header": "Offline", "row": "Offline"} over 4 list reads ; endedReopened: {"header": "Offline", "row": "Offline"} over 5 list reads
+UOR-002 Pass 79 s running: {"header": "Running", "team": "running", "member": "Running"} over 4 list reads ; withoutStream: {"header": "Running", "team": "running", "member": "Running"} over 4 list reads ; reconnected: {"header": "Offline", "team": "offline", "member": "Offline"} over 5 list reads
+UOR-003 Pass 74 s idle: "Idle" over 4 list reads ; running: "Running" over 5 list reads ; ended: "Offline" over 5 list reads
+UOR-004 Pass 51 s listed: "Idle" over 4 list reads ; ended: "Offline" over 4 list reads
+UOR-005 Pass 49 s running: {"header": "Running", "row": "Running"} over 4 list reads ; stopped: {"header": "Offline", "row": "Offline"} over 5 list reads
+UOR-006 Pass 49 s running: {"header": "Running", "row": "Running"} over 4 list reads ; stopped: {"header": "Offline", "row": "Offline"} over 5 list reads
+cleanup {"frontend": "terminated:836619", "backend": "terminated:836338", "tempRoot": "removed"}

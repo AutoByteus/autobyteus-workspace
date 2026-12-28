@@ -1,0 +1,107 @@
+{
+ "freshNode": {
+  "id": "desktop-control",
+  "state": "notAvailableHere",
+  "enabled": null,
+  "ready": null,
+  "message": null,
+  "installedVersion": null,
+  "catalogVersion": "2.0.0",
+  "update": null,
+  "notAvailableReason": "newerAutoByteus",
+  "failureMessage": null
+ },
+ "freshInstallAttempt": {
+  "refused": "[{\"message\":\"Desktop Control 2.0.0 needs a newer AutoByteus.\",\"locations\":[{\"line\":1,\"column\":12}],\"path\":[\"installExtension\"],\"extensions\":{\"code\":\"EXTENSION_NOT_AVAILABLE\"}}]"
+ },
+ "freshAfterAttempt": {
+  "id": "desktop-control",
+  "state": "notAvailableHere",
+  "enabled": null,
+  "ready": null,
+  "message": null,
+  "installedVersion": null,
+  "catalogVersion": "2.0.0",
+  "update": null,
+  "notAvailableReason": "newerAutoByteus",
+  "failureMessage": null
+ },
+ "installedFromPublic": {
+  "id": "desktop-control",
+  "state": "installed",
+  "enabled": true,
+  "ready": false,
+  "message": "Not allowed yet.",
+  "installedVersion": "1.0.0",
+  "catalogVersion": "1.0.0",
+  "update": "none",
+  "notAvailableReason": null,
+  "failureMessage": null
+ },
+ "after2Listed": {
+  "id": "desktop-control",
+  "state": "installed",
+  "enabled": true,
+  "ready": false,
+  "message": "Not allowed yet.",
+  "installedVersion": "1.0.0",
+  "catalogVersion": "2.0.0",
+  "update": "needsNewerAutoByteus",
+  "notAvailableReason": null,
+  "failureMessage": null
+ },
+ "updateAttempt": {
+  "refused": "[{\"message\":\"Desktop Control 2.0.0 needs a newer AutoByteus.\",\"locations\":[{\"line\":1,\"column\":12}],\"path\":[\"updateExtension\"],\"extensions\":{\"code\":\"EXTENSION_NOT_AVAILABLE\"}}]"
+ },
+ "afterUpdateAttempt": {
+  "id": "desktop-control",
+  "state": "installed",
+  "enabled": true,
+  "ready": false,
+  "message": "Not allowed yet.",
+  "installedVersion": "1.0.0",
+  "catalogVersion": "2.0.0",
+  "update": "needsNewerAutoByteus",
+  "notAvailableReason": null,
+  "failureMessage": null
+ },
+ "operatorOldPackage": {
+  "id": "computer-use-operator",
+  "desktopTools": [
+   "view_desktop",
+   "click_on_desktop",
+   "drag_on_desktop",
+   "scroll_on_desktop",
+   "type_on_desktop",
+   "press_keys_on_desktop"
+  ],
+  "skillNames": [
+   "web-ui-automation",
+   "computer-use-operation"
+  ]
+ },
+ "lookOldPackage": "Error: Error executing tool 'view_desktop' (ID: call-b9b9c21b-fa8): Error: {\"error\":{\"code\":\"DESKTOP_CONTROL_REFUSED\",\"reason\":\"not_allowed\",\"message\":\"The user has not allowed Desktop Control. Ask them to press Allow control in Settings → Extensions → Desktop Control, and then try again.\"}}",
+ "operatorNewPackage": {
+  "id": "computer-use-operator",
+  "desktopTools": [],
+  "skillNames": [
+   "web-ui-automation",
+   "computer-use-operation"
+  ]
+ },
+ "lookNewPackage": "Error: Tool 'view_desktop' not found or configured for agent 'computer_use_operator_807f7331608b4f82b97f8c2939931645'.",
+ "toldNewPackage": "[Platform notice — tools updated]\n\nYour tools changed. No longer available: click_on_desktop, drag_on_desktop, press_keys_on_desktop, scroll_on_desktop, type_on_desktop, view_desktop.\n\n\nError: Tool 'view_desktop' not found or configured for agent 'computer_use_operator_807f7331608b4f82b97f8c2939931645'.",
+ "extensionStill": {
+  "id": "desktop-control",
+  "state": "installed",
+  "enabled": true,
+  "ready": false,
+  "message": "Not allowed yet.",
+  "installedVersion": "1.0.0",
+  "catalogVersion": "2.0.0",
+  "update": "needsNewerAutoByteus",
+  "notAvailableReason": null,
+  "failureMessage": null
+ },
+ "log": []
+}

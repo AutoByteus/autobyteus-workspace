@@ -235,6 +235,21 @@ Save and Cancel appear only with unsaved changes; Reset to defaults only when sa
 card, or Settings) has unsaved changes, its Save/Cancel row stays at the bottom of the view (CSS sticky inside that part,
 on the page and in the Configure panel). Why the application cannot run shows in one plain notice (below).
 
+Above the first agent or team, below that notice, one sentence always says which conversations their settings reach
+(autobyteus-86, autobyteus-98): new conversations start with the runtime, model and folder set here; saving another
+runtime or model also switches the conversations already there, and an agent that is working is stopped and goes on with
+the new one; a model picked in a chat is saved here too; existing conversations keep their folder. It shows once, whether or not the
+application runs or anything is unsaved, and not when Configure lists no agent or team. The note "Changes apply to
+<app>'s new work…" is for the application's own Settings only: it shows by their Save while the application runs.
+
+A Save or Reset answers what happened to the conversations (`conversationSwitches`), and the entry says it after
+"Saved." or "Defaults restored.": how many switched, how many switched but whose new runtime could not start, and how
+many could not switch, each failure with its reason (`utils/application/applicationSaveMessage.ts`). A message that names
+a failure is not shown in the success colour; the Save itself stands. What a switch does and what happens when it fails:
+[the standard behavior](../../autobyteus-server-ts/docs/design/runtime_switch.md) and
+[Application orchestration](../../autobyteus-server-ts/docs/modules/application_orchestration.md#a-save-reaches-the-conversations-already-there-autobyteus-98). The phone stays in Configure when there is something to say about
+conversations, and leaving it then does what a Save does.
+
 The agent or team is the one the app's package names (`slot.defaultExecutionResourceRef`); there is no chooser, no
 "use another agent" and no preview. `ApplicationExecutionResourceSlotEditor.vue` shows its name with its initials, then:
 
@@ -289,6 +304,23 @@ node's half, what a saved setup actually launches (a changed team, a model's Thi
 Antigravity or Grok), is
 `autobyteus-server-ts/tests/e2e/applications/app-config/application-launch-settings.e2e.test.ts` (needs `pnpm -C autobyteus-server-ts build`).
 
+### Required extensions (autobyteus-72)
+
+An application may declare `requiredExtensions` in its `application.json`. `useApplicationRequiredExtensions` reads
+`GET /rest/applications/:applicationId/required-extensions` when the notice appears and when its application changes;
+`ApplicationRequiredExtensionsNotice.vue` shows the words `applicationRequiredExtensionsNotice.ts` builds, and renders
+nothing while every one is `ready`.
+
+- **Where:** first in the setup panel (the page before entry and the Configure panel of an entered application) and first
+  in the phone's Configure screen, outside the setup's own loading and error states.
+- **What:** "<app> needs <extensions>", one sentence per extension that is not ready, "You can still use the rest of
+  <app>." and **Check again** (absent when every one named is not available). A failed first read shows nothing (an older
+  node); a failed Check again keeps the notice and says so.
+- **Whose computer:** "this computer", or the node's name in another node's window and on the phone.
+- **The way there:** a link to Settings → Extensions on that extension, or to updating AutoByteus
+  (`utils/autobyteusUpdateLink.ts`) when it needs a newer one. The phone has no Settings, so it has the words only.
+- It only informs: the launch configuration view, `applicationSetupGate.ts` and Enter do not know about extensions.
+
 ### Application settings (autobyteus-37)
 
 An application may declare its own configuration fields (`configurationFields[]` in `application.json`). The panel shows them in a
@@ -341,7 +373,9 @@ in the run list shows the app's tile and name, and offers no new run.
 
 Since autobyteus-80 an application's runs live on the node's one run machinery, so the view and the run-list row show
 the run's real status and follow it live (working, idle, offline after it ended), for an agent run, a team run and its
-members, as for any run; the view stays read-only as above. Its row still offers no delete, and the node refuses one
+members, as for any run; the view stays read-only as above. This holds also while the run list does not hold the run
+("Show application runs" off): the list's refresh leaves an open run it does not hold alone, and the run's own stream
+tells its state (autobyteus-69, `docs/agent_execution_architecture.md`). Its row still offers no delete, and the node refuses one
 (`deleteStoredRun` answers `RUN_OWNED_BY_APPLICATION` with "This run belongs to <app>. Delete it in <app>, or remove
 the application to delete its runs."). The application
 deletes its own runs (`context.agentExecution.delete`, `docs/custom-application-development.md`); its Agent activity
@@ -460,8 +494,11 @@ mark of a card this window just changed.
   - A verified list can offer **Update {version}**. For damaged files, **Reinstall** is offered only for the same
     runnable listed version. Both replace in place, keeping app data, settings and vault entries. If no action is
     possible, the info icon explains why (list unavailable, no longer listed or no new version); there is no button.
-  - **Reinstall** for a file opens the file dialog; choose the compatible file and confirm Replace. For a folder,
-    repair or update its contents first; Reinstall reloads that folder.
+  - **Reinstall** for a file opens the install dialog at its path field; enter the path of the compatible file and
+    confirm Replace. For a folder, repair or update its contents first; Reinstall reloads that folder.
+- **A running application is stopped before it is replaced** (autobyteus-87). Update, Reinstall, Reload and Replace
+  stop it as Stop does, with its agents and teams, and it starts again when the user enters it. Its conversations are
+  kept. See [`applications.md`](../../autobyteus-server-ts/docs/modules/applications.md#package-source-presentation).
 - **Available** (`ApplicationAvailableCard.vue`, owner window): the list's applications this node has not
   installed, with version, publisher and description in the app's language (`types/applicationListing.ts`,
   `applicationListingTextOf`), and Install when compatible. An older listing says "Made for an older AutoByteus"
@@ -470,12 +507,15 @@ mark of a card this window just changed.
   not decide compatibility; the node checks `requires`. The list is fetched when the page opens. A
   list that cannot be reached or does not verify shows a line with **Try again**; the section also says when the list is
   empty or everything in it is installed. An install moves the card to Installed with "✓ Installed" and a filled Open.
-- **Install from file or folder** (`ApplicationInstallDialog.vue`, the toolbar button of an owner window): *From a file*
-  (a `.tar.gz` chosen on the computer; a warning that AutoByteus has not checked it, then Install; a second file of the
-  same application asks to **Replace**) and *From a folder* (a path on the node, or Browse… in the desktop app; the
-  folder is used where it is and never changed). The file goes to the node whatever node the window uses:
-  `services/applications/applicationPackageFileClient.ts` posts it to `POST /rest/application-package-files`. On
-  success the dialog closes and the new card is marked; the node's reason keeps it open.
+- **Install from file or folder** (`ApplicationInstallDialog.vue`, the toolbar button of an owner window): one field
+  takes an absolute path on the window's node, which the label names: a built application folder (used where it is and
+  never changed) or an application's `.tar.gz` file. The node reads the path itself, so for a node on another machine or
+  in a container the folder or file has to be there; the dialog has no file button and no Browse…. Before it installs a
+  file the node asks, and the question takes the field's place: AutoByteus has not checked the file (Install or Cancel)
+  and, when the application is already installed from a file, **Replace**. While that application runs, the Replace
+  question also says that replacing stops it and its agents and that it starts again when entered. `applicationPackagesStore` returns a question
+  as the result of the import, not as an error. On success the dialog closes and the new card is marked; the node's
+  reason for a refusal shows under the field, which keeps the path.
 - **Remove** always asks (`ApplicationRemoveDialog.vue`): the secrets saved for the application are removed, its data is
   kept; a folder install says its folder is not changed, and a folder of several applications names them.
 - **Owner only.** When the window's node still needs connecting, the page reads only the installed applications and shows
@@ -488,8 +528,8 @@ mark of a card this window just changed.
 
 `tests/e2e/app-catalog/application-listing-probe.mjs` (`pnpm test:e2e:application-listing`) walks the page in a real browser against a
 built server and a signed loopback list: start with a retired `ENABLE_APPLICATIONS` line, Install, Update, Remove, a file
-(warning, Replace, refusal), a folder (Reload), Settings without an Applications section, a phone credential, a window that
-needs connecting, zh-CN, and a restart.
+by its path (warning, Cancel, Replace, refusal), a folder by its path (Reload), Settings without an Applications section,
+a phone credential, a window that needs connecting, zh-CN (page and install dialog), and a restart.
 
 ## Applications On The Phone (autobyteus-781)
 
@@ -525,7 +565,9 @@ unsupported notice, and `middleware/mobileFeatureGate.global.ts` sends the deskt
   a missing key shows "Finish setting it up in AutoByteus on your computer." with Try again, because the phone never writes
   a key. Configure has one Save over every agent or team and the settings (the phone's run Settings pattern), the Folder row as
   New run, and key rows that show only "Saved", "Not set" or "Can't be saved right now". A save that would set or clear a key
-  is refused by the node (`APPLICATION_SECRET_OWNER_ONLY`).
+  is refused by the node (`APPLICATION_SECRET_OWNER_ONLY`). Above the agents and teams it shows the desktop's sentence about
+  new and existing conversations; its Save bar adds the new-work note only when a Settings field changed while the
+  application runs (autobyteus-86).
 - **Node restart and stop from the computer.** The running list's frame carries `nodeInstanceId`; a new value means the node
   restarted, and the phone closes its kept page (the old pass is dead) and shows "<node> restarted" with the application
   stopped; a Stop on the computer shows "<app> was stopped" and the list shows it not running; opening again starts a fresh
@@ -536,7 +578,8 @@ unsupported notice, and `middleware/mobileFeatureGate.global.ts` sends the deskt
 - **Stays on the computer:** installing, updating and removing applications, Stop, the backend Reload (the phone's Reload page
   loads the page again and leaves the backend running), link trust settings, the page's computers and keys.
 - **Tests:** web specs next to the components; `tests/e2e/phone/mobile-applications-781-cases.mjs` (MSP-781-1..8, part of
-  `pnpm test:e2e:mobile-shell`) and `mobile-applications-39-cases.mjs` (MSP-39-1, dictation in an app's chat; the desktop
+  `pnpm test:e2e:mobile-shell`), `mobile-applications-789-cases.mjs` (MSP-789-1..2, and MSP-86-1: Configure's sentence about
+  new and existing conversations) and `mobile-applications-39-cases.mjs` (MSP-39-1, dictation in an app's chat; the desktop
   journeys are `tests/e2e/app-pages/application-voice-input-probe.mjs`); the iOS UI test `ApplicationsRealNodeUITests` (gated on `AUTOBYTEUS_781_REAL_NODE_*`) runs the
   journey in the real app against a node started by a script. Its name ends in `RealNodeUITests`, so the release's simulator smoke
   (`autobyteus-ios/scripts/ios-simulator-smoke.sh`) leaves it out by that suffix; a new real-node iOS UI test class takes the same name ending.

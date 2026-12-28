@@ -128,7 +128,7 @@ const memoryMessages = {
   'memory.group.member_count': '{{count}} members',
   'memory.global.tab': 'Global',
   'memory.global.title': 'Global memory',
-  'memory.global.subtitle': 'Knowledge shared by every agent, agent team and agent org on this node. Every agent reads it and writes to it.',
+  'memory.global.subtitle': 'Knowledge shared by every agent, agent team and agent org on this node. Every agent reads it and writes to it. Applications keep their own.',
   'memory.global.missing_title': 'No global memory yet',
   'memory.global.missing_body': 'The folder is created when an agent next runs.',
   'memory.global.empty_body': 'Nothing has been written to global memory yet.',

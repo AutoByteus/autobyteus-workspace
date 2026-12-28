@@ -6,7 +6,7 @@ import type { RunAgentStatusEntry } from "./run-agent-access.js";
 import type { DelegatingRunRef } from "../../../run-history/store/agent-run-metadata-types.js";
 import type { RemoteAgentLaunch } from "../../../run-history/domain/run-execution-tree-shared-records.js";
 import type { DelegationWork } from "../../../model-routing/domain/model-routing-types.js";
-import type { TransferredFile } from "./transferred-files.js";
+import type { SentFile, SharedFileQuestion } from "./transferred-files.js";
 
 /** A registered peer as roots see it: its pinned server ID and this owner's label for it. */
 export type PeerNodeRef = Readonly<{ nodeId: string; name: string }>;
@@ -57,6 +57,8 @@ export type RemoteMessageReceipt = Readonly<{ accepted: true; receiverAddress: s
 /** autobyteus-587: what the peer holds of each file (by SHA-256), and the largest file it accepts. */
 export type ReceivedFilesStatusReceipt = Readonly<{
   accepted: true; maxFileBytes: number; files: readonly Readonly<{ sha256: string; receivedBytes: number; complete: boolean }>[];
+  /** autobyteus-834: for each shared file asked about, whether that node can use it where it is. */
+  sharedFiles: readonly boolean[];
 }> | RemoteChannelRefusal;
 /** autobyteus-587: the bytes the peer holds of the file after a piece, and whether it is complete (checked) there. */
 export type ReceivedFilePieceReceipt = Readonly<{ accepted: true; receivedBytes: number; complete: boolean }> | RemoteChannelRefusal;
@@ -74,8 +76,8 @@ export type RemoteMessageTransmission = Readonly<{
   content: string;
   messageType: string;
   createdAt: string;
-  /** autobyteus-587: the reference files, each already complete on that node. */
-  files: readonly TransferredFile[];
+  /** autobyteus-587: the reference files, each already complete on that node, or in a shared folder it can use. */
+  files: readonly SentFile[];
 }> | Readonly<{
   nodeId: string;
   /**
@@ -90,7 +92,7 @@ export type RemoteMessageTransmission = Readonly<{
   content: string;
   messageType: string;
   createdAt: string;
-  files: readonly TransferredFile[];
+  files: readonly SentFile[];
 }>;
 
 /** A run this node's delegation started on a peer (autobyteus-278): an Agent run, or a Team run. */
@@ -175,8 +177,11 @@ export interface RemoteRunChannel {
    */
   availableAgentRuntimes(nodeId: string, runtime?: string): Promise<Readonly<{ accepted: true; report: AvailableAgentRuntimesReport }> | RemoteChannelRefusal>;
   deliverMessage(input: RemoteMessageTransmission): Promise<RemoteMessageReceipt>;
-  /** autobyteus-587 (RF-11): what that node holds of these files, and its per-file limit (RF-4). */
-  receivedFilesStatus(nodeId: string, files: readonly Readonly<{ sha256: string; size: number }>[]): Promise<ReceivedFilesStatusReceipt>;
+  /** autobyteus-834: one of this owner's own computers: only to such a node is a shared file named, or asked about. */
+  isOwnUserNode(nodeId: string): Promise<boolean>;
+  /** autobyteus-587 (RF-11): what that node holds of these files, and its per-file limit (RF-4); 834: and of these shared ones. */
+  receivedFilesStatus(nodeId: string, files: readonly Readonly<{ sha256: string; size: number }>[],
+    sharedFiles: readonly SharedFileQuestion[]): Promise<ReceivedFilesStatusReceipt>;
   /** autobyteus-587: one piece (at most 8 MiB) of a file, at `offset` of its `size` bytes. */
   putReceivedFilePiece(input: Readonly<{ nodeId: string; sha256: string; offset: number; size: number; bytes: Buffer }>): Promise<ReceivedFilePieceReceipt>;
   /** autobyteus-278: the titles and statuses of these runs on that node (one request per node). */

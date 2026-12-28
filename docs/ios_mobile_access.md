@@ -54,6 +54,8 @@ Expected simulator scenarios:
 8. The demo: Try demo, the injected demo code and `autobyteus://demo` open the demo run list; Leave demo and a cold launch return to the first screen; a kept share is used once; the demo's web view blocks the network; a Team, another member of it and an Org each open their member's conversation.
 9. Record simulator UDID/runtime, fake URL, `.xcresult`, test log, screenshots, and signing-readiness output.
 
+The smoke boots the simulator before anything runs in it, as the release workflow does before its core tests (`autobyteus-ios/scripts/boot-ios-simulator.sh`). A UI test runs a second time, once, only when XCTest never got the app started for it and nothing else failed; the run's warnings, the job summary and `summary.txt` name it and why. Every other failure, and any failure of the second run, keeps the job red (`autobyteus-ios/README.md` has the details).
+
 ## Video and audio
 
 A video or audio file of the paired node (opened from a Files viewer, a chat link to a file or a media message) plays in the app's own player, not in the page (autobyteus-574, autobyteus-642). The page tells the app through the shell bridge ([Phone Access: Shell bridge](../autobyteus-web/docs/remote_access.md#shell-bridge-android-and-ios)): the app says in its `hello` reply which file extensions its player plays, per kind (`AutoByteusMobileCore/Media/MediaKind.swift`: video `mp4, m4v, mov`; audio `mp3, m4a, aac, wav, aif, aiff, caf`, types AVPlayer plays on iOS 17 and later; `MediaKindTests` checks each against `AVURLAsset.audiovisualTypes()`), and a tap on a file of a listed type sends `playMedia` with its kind, the file's URL and the phone's credential for that node. Any other type plays in the page: **WebM video now plays in the page** (autobyteus-642 N-5; before, 574 handed it to AVPlayer, which cannot play it), as do Ogg and Opus audio.
@@ -120,7 +122,7 @@ IOS_ARTIFACT_PREFIX
 
 Release tags with prerelease suffixes are valid for artifacts but not for iOS bundle short versions. For `v1.2.7-rc1`, the workflow builds with `MARKETING_VERSION=1.2.7`, names artifacts with `artifact_version=1.2.7-rc1`, records `prerelease_label=rc1`, and uses numeric `GITHUB_RUN_NUMBER` as `CURRENT_PROJECT_VERSION`.
 
-Use `autobyteus-ios/scripts/ios-release-contract-check.py` as the quick local guard when changing iOS release metadata, bundle IDs, workflow build settings, profile verification, or upload wiring.
+Use `autobyteus-ios/scripts/ios-release-contract-check.py` as the quick local guard when changing iOS release metadata, bundle IDs, workflow build settings, the simulator boot or the smoke's second run, profile verification, or upload wiring.
 
 Do not reuse macOS desktop `APPLE_*` secrets or `Developer ID Application` identities for iOS. The workflow verifies App Store profiles for both the app bundle and share extension bundle and rejects development/wildcard profiles for App Store export.
 

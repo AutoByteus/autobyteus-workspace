@@ -33,6 +33,7 @@ import {
   type WayReadiness,
 } from '~/utils/phoneAccess/phoneConnectionWays';
 import { phoneFacingNodeName } from '~/utils/phoneAccess/phoneNodeName';
+import { readOwnNetworkAddress } from '~/utils/phoneAccess/ownNetworkAddress';
 import {
   chooseTailscaleServePort,
   FIRST_EXTRA_SERVE_HTTPS_PORT,
@@ -209,7 +210,9 @@ export const usePhoneAccessStore = defineStore('phoneAccess', () => {
       }
     }
 
+    const ownNetworkAddress = await readOwnNetworkAddress().catch(() => null);
     composed.value = composeConnectionWays({
+      ownNetworkAddress,
       kind: kind.value,
       targetBaseUrl: targetBaseUrl.value,
       targetNetwork: response.data.network,
@@ -512,6 +515,7 @@ export const usePhoneAccessStore = defineStore('phoneAccess', () => {
     codeError,
     typedAddressError,
     load,
+    refreshDevices,
     checkAgain,
     selectWay,
     showCode,

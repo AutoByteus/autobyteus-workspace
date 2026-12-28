@@ -1,0 +1,9 @@
+#!/bin/bash
+# MSP-08, 109 and 117 three times over against the built server as it is.
+cd <home>/autobyteus_org/autobyteus-worktrees/autobyteus-782-phone-owner-boundary/autobyteus-web
+for round in 1 2 3; do
+  out=$(mktemp -d /tmp/782-fixed.XXXXXX)
+  env -i PATH="$PATH" HOME="$(cat /tmp/782-edit/test-home.txt)" TMPDIR="$TMPDIR" COREPACK_HOME=<home>/.cache/node/corepack COREPACK_ENABLE_NETWORK=0 \
+    PHONE_REFUSALS_OUT="$out/refusals.jsonl" node --require /tmp/782-edit/phone-refusal-tap.cjs tests/e2e/phone/mobile-shell-probe.mjs "--output-dir=$out" --cases=MSP-08,MSP-109,MSP-117 > "$out/run.log" 2>&1
+  echo "round $round rule=fixed $(grep -E 'MSP-(08|109|117) (Pass|Fail)' "$out/run.log" | cut -c16-90 | tr '\n' ';') | load $(uptime | sed 's/.*averages*: //') | $(tail -1 "$out/refusals.jsonl")"
+done

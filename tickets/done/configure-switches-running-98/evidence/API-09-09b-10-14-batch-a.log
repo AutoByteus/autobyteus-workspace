@@ -1,0 +1,1587 @@
+Check: API-09, API-09b, API-10 (first run), API-14
+Command: env -i … RUN_AGY_FAILURE_E2E=1 RUN_CODEX_E2E=1 RUN_BUSY_STOP_NOW_E2E=1 RUN_NATIVE_STANDALONE_SHUTDOWN_E2E=1 pnpm exec vitest run <13 files> --fileParallelism --maxWorkers=2 --reporter=verbose   (cwd autobyteus-server-ts)
+Commit: 30f745dc2f plus the uncommitted SV-07
+Environment: Linux 7.0, Node 22, env -i with a scratch HOME and TMPDIR on the HDD; codex-cli 0.180.0 with a synthetic invalid key (CONV-C01); two test files at a time; another worktree's suite ran on the host
+Date: 2026-12-27 00:09 to 00:33
+Note: ANSI codes removed, home directory written as ~. The switch file was edited (SV-06) while this run was still going; the run executed the old lines, the code frame shows the new ones.
+
+batch A, head 30f745dc2f + uncommitted SV-07, 2026-12-27 00:09:36
+
+ RUN  v4.1.12 ~/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-98-configure-switches-running/autobyteus-server-ts
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:~/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-98-configure-switches-running/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+Applying migration `20261223120000_token_usage_runtime_models`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+  └─ 20261223120000_token_usage_runtime_models/
+    └─ migration.sql
+
+(node:3322639) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:3322638) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ↓ tests/e2e/app-data-migrations/application-short-folders-upgrade.e2e.test.ts > application folders a base build wrote, upgraded by this build (autobyteus-732 AC-010) > UP-01 gives each app a short folder, keeps its files, settings and runs, rewrites every reference, and a second start changes nothing
+ ↓ tests/e2e/app-data-migrations/application-short-folders-upgrade.e2e.test.ts > application folders a base build wrote, upgraded by this build (autobyteus-732 AC-010) > UP-02 a folder that cannot be renamed keeps its old name, with a warning, and the app enters and runs where it is; the other app still moves
+ ✓ tests/e2e/applications/app-pages/application-run-control.e2e.test.ts > running, stopping and entering an application through the built Studio server > ARC-01 gives an imported application its own short folder, -2 to a second package with the same ID, and runs its agents in workspace/ (AC-009) 14094ms
+ ✓ tests/e2e/applications/app-pages/application-agent-conversation.e2e.test.ts > An application's agent conversation on a built node (autobyteus-789) > CONV-01: tool events carry the call's ID, the declared tool name, its arguments, then its outcome and error 10170ms
+ ✓ tests/e2e/applications/app-pages/application-agent-conversation.e2e.test.ts > An application's agent conversation on a built node (autobyteus-789) > CONV-02: the conversation reads the same for the owner and a paired phone; another application, an unknown binding and a wrong page token are refused 146ms
+ ✓ tests/e2e/applications/app-pages/application-run-control.e2e.test.ts > running, stopping and entering an application through the built Studio server > ARC-02 the running feed lists the app on connect and on change, with its working agents, in every window; a wrong credential gets nothing (AC-003) 6168ms
+ ✓ tests/e2e/applications/app-pages/application-agent-conversation.e2e.test.ts > An application's agent conversation on a built node (autobyteus-789) > CONV-04: while a turn runs the read says working, shutDownIfIdle leaves it (false), and the page's Stop ends the turn with the binding still ATTACHED 4224ms
+ ✓ tests/e2e/applications/app-pages/application-run-control.e2e.test.ts > running, stopping and entering an application through the built Studio server > ARC-03 Agent activity says Working and Done; the user's stop of one app run ends it as Stopped through the app; a member run alone cannot be stopped (REQ-011, SR-007) 8191ms
+stdout | tests/e2e/applications/app-pages/application-agent-conversation.e2e.test.ts > An application's agent conversation on a built node (autobyteus-789) > CONV-05: shutDownIfIdle when quiet ends the run idle; sending without reopening is refused; the page's reopen continues the same run with its memory
+CONV-05 journal: [{"family":"RUN_STARTED","reason":null},{"family":"RUN_TERMINATED","reason":"idle_shutdown"}]
+
+ ✓ tests/e2e/applications/app-pages/application-agent-conversation.e2e.test.ts > An application's agent conversation on a built node (autobyteus-789) > CONV-05: shutDownIfIdle when quiet ends the run idle; sending without reopening is refused; the page's reopen continues the same run with its memory 7791ms
+ ✓ tests/e2e/applications/app-pages/application-run-control.e2e.test.ts > running, stopping and entering an application through the built Studio server > ARC-04 Stop ends the working run as Stopped, keeps Done, stops the worker, marks the app stopped in every window and refuses page traffic (AC-005) 5122ms
+ ✓ tests/e2e/applications/app-pages/application-run-control.e2e.test.ts > running, stopping and entering an application through the built Studio server > ARC-05 after a restart the app is still stopped and its ended runs still hidden; Enter starts a new worker and keeps its settings (AC-005) 40299ms
+ ✓ tests/e2e/applications/app-pages/application-run-control.e2e.test.ts > running, stopping and entering an application through the built Studio server > ARC-06 the run list and Workspaces keep only the user's runs; app runs are listed under the app with the switch, cannot be deleted, and are ordinary once the app is removed (AC-011) 2368ms
+(node:3326399) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/e2e/applications/app-pages/application-agent-conversation.e2e.test.ts > An application's agent conversation on a built node (autobyteus-789) > CONV-06: a long conversation reads in pages back to its start without gaps or repeats; a cursor that is not one is refused
+CONV-06 expiries: []
+
+stdout | tests/e2e/applications/app-pages/application-agent-conversation.e2e.test.ts > An application's agent conversation on a built node (autobyteus-789) > CONV-06: a long conversation reads in pages back to its start without gaps or repeats; a cursor that is not one is refused
+CONV-06 pages: [ 53, 100 ]
+
+ ✓ tests/e2e/applications/app-pages/application-agent-conversation.e2e.test.ts > An application's agent conversation on a built node (autobyteus-789) > CONV-06: a long conversation reads in pages back to its start without gaps or repeats; a cursor that is not one is refused 75240ms
+ ✓ tests/e2e/applications/app-pages/application-agent-conversation.e2e.test.ts > An application's agent conversation on a built node (autobyteus-789) > CONV-07: after a restart of the node the ended conversation reads back, and reopen continues it with its memory 10635ms
+stdout | tests/e2e/applications/app-pages/application-agent-conversation.e2e.test.ts > An application's agent conversation on a built node (autobyteus-789) > CONV-08: a background task outlives its turn: shutDownIfIdle at the turn end leaves the run; once the task has ended, shutDownIfIdle stops it
+CONV-08 turn events after the call: ["TURN_STARTED","TURN_COMPLETED"] | model requests after the call: 2
+
+ ✓ tests/e2e/applications/app-pages/application-agent-conversation.e2e.test.ts > An application's agent conversation on a built node (autobyteus-789) > CONV-08: a background task outlives its turn: shutDownIfIdle at the turn end leaves the run; once the task has ended, shutDownIfIdle stops it 21140ms
+stdout | tests/e2e/applications/app-pages/application-agent-conversation.e2e.test.ts > An application's agent conversation on a built node (autobyteus-789) > CONV-03: a failed turn ends with one ERROR (no TURN_COMPLETED after it) and shows as TURN_FAILURE in the read, at once; the binding is FAILED, an idle shutdown ends it, and reopen continues the run
+CONV-03 events: ["TURN_STARTED","ERROR","TURN_STARTED","ERROR","TURN_STARTED","ERROR"] reads at the ERROR: [{"turn":"c03a","failuresInRead":1,"expected":1},{"turn":"c03b","failuresInRead":2,"expected":2},{"turn":"c03c","failuresInRead":3,"expected":3}]
+
+ ✓ tests/e2e/applications/app-pages/application-agent-conversation.e2e.test.ts > An application's agent conversation on a built node (autobyteus-789) > CONV-03: a failed turn ends with one ERROR (no TURN_COMPLETED after it) and shows as TURN_FAILURE in the read, at once; the binding is FAILED, an idle shutdown ends it, and reopen continues the run 25222ms
+(node:3327432) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/e2e/applications/app-config/application-launch-settings.e2e.test.ts > what an application's team launches with after its Configure settings (built Studio server) > LS-01 a package whose entry carries every retired key and allows nothing imports; any change saves and the next run starts with it (AC-015, AC-016, REQ-016) 15922ms
+ ✓ tests/e2e/applications/app-pages/application-owner-actions-and-link-trust.e2e.test.ts > autobyteus-749 owner-only application actions and link trust, autobyteus-781 phone pages (built server) > OA-01 a paired phone starts and configures an application, but never stops, reloads, changes link trust or writes a secret; the owner can act (AC-007, NAS-63, NAS-75) 74361ms
+ ✓ tests/e2e/applications/app-pages/application-owner-actions-and-link-trust.e2e.test.ts > autobyteus-749 owner-only application actions and link trust, autobyteus-781 phone pages (built server) > OA-02 a phone's page runs under its own page pass, bound to the application and the device, and ends when the phone is revoked; the running feed states the node instance (NAS-72, NAS-73, NAS-74, NAS-76) 1081ms
+ ✓ tests/e2e/applications/app-config/application-launch-settings.e2e.test.ts > what an application's team launches with after its Configure settings (built Studio server) > LS-02 a member's Thinking on the inherited model runs on that model; the team Model change as the web saves it runs everyone on the new model without it (AC-013, walks (a)/(b)) 17515ms
+ ✓ tests/e2e/applications/app-config/application-launch-settings.e2e.test.ts > what an application's team launches with after its Configure settings (built Studio server) > LS-03 a member's Thinking saved with its model keeps that model when an app update changes the team's own model; the others run the new model (walk (c)) 12674ms
+ ✓ tests/e2e/applications/app-pages/application-owner-actions-and-link-trust.e2e.test.ts > autobyteus-749 owner-only application actions and link trust, autobyteus-781 phone pages (built server) > LT-01 stores link trust on the node, keeps it across a restart and forgets it with the package (REQ-007) 25495ms
+ ✓ tests/e2e/applications/app-pages/application-owner-actions-and-link-trust.e2e.test.ts > autobyteus-749 owner-only application actions and link trust, autobyteus-781 phone pages (built server) > LT-02 starts on a global database written before table T existed: no migration, ask, trust stores again 11329ms
+ ✓ tests/e2e/applications/app-config/application-launch-settings.e2e.test.ts > what an application's team launches with after its Configure settings (built Studio server) > LS-04 saved settings follow a changed team: A keeps its own model, B's are dropped, C follows the team, no issue; then A's agent changes and A follows (AC-017, REQ-015) 21308ms
+ ✓ tests/e2e/applications/app-config/application-launch-settings.e2e.test.ts > what an application's team launches with after its Configure settings (built Studio server) > LS-05 a row a released build wrote for another (shared) team: the app runs its own team with the row's team values; the other team's member is dropped (AC-016, REQ-014) 12470ms
+ ✓ tests/e2e/applications/app-pages/application-owner-actions-and-link-trust.e2e.test.ts > autobyteus-749 owner-only application actions and link trust, autobyteus-781 phone pages (built server) > LT-03 a reload that finds an application's folder gone forgets that application's trust only (REQ-007, SR-010) 37233ms
+ ✓ tests/e2e/applications/app-config/application-launch-settings.e2e.test.ts > what an application's team launches with after its Configure settings (built Studio server) > LS-06 a team on Antigravity or on Grok: runnable while its runtime is signed in; signed out, the readiness asks for its sign-in, not "unavailable", and the team does not start (CR-005) 65359ms
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts
+AgentFactory (Singleton) initialized.
+
+(node:3336356) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts
+Platform detection: Windows=false
+App root directory: ~/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-98-configure-switches-running/autobyteus-server-ts
+App data directory: ~/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-98-configure-switches-running/autobyteus-server-ts/tests/.tmp/server-data
+Custom app data directory set to: ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data
+Updated config file path to ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/.env
+Loading environment from: ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/.env
+◇ injected env (4) from ../../../../t98-api/tmp/application-account-switch-eLDRPq/data/.env // tip: ◈ secrets for agents [www.dotenvx.com]
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: ~/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-98-configure-switches-running/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: ~/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-98-configure-switches-running/autobyteus-server-ts
+APP DATA DIRECTORY: ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data
+DB DIRECTORY: ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/db
+LOGS DIRECTORY: ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/logs
+DOWNLOAD DIRECTORY: ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/download
+MEMORY DIRECTORY: ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/memory
+============================================================
+
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts
+prisma:info Starting a sqlite pool with 9 connections.
+
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts
+[2026-12-26T23:19:57.672Z] [INFO] [secret-management.vault] Secret vault: application database
+
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts
+Initialized server settings service with 43 predefined settings
+
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts
+CachedMcpServerConfigProvider initialized with a full in-memory cache strategy.
+AgentRunManager initialized.
+
+stderr | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts
+Node access: local control socket not opened. The node's local control socket path is 105 bytes, longer than the 103 bytes a Unix socket path may have: ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/node-access/local-control.sock. Use a shorter data folder path.
+
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts
+Loading workspace packages to trigger registration...
+
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts
+Successfully loaded workspace packages.
+
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts
+Creating temp workspace at: ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/temp_workspace
+Created metadata-only FileSystemWorkspace at ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/temp_workspace.
+Initialized TempWorkspace at ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/temp_workspace with fixed ID 'temp_ws_default'
+Temp workspace created and cached with ID: temp_ws_default
+
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts
+Registering agent customization processors...
+Input processor definition 'WorkspacePathSanitizationProcessor' (class: 'WorkspacePathSanitizationProcessor') registered successfully.
+Registered input processor 'WorkspacePathSanitizationProcessor'.
+Input processor definition 'UserInputContextBuildingProcessor' (class: 'UserInputContextBuildingProcessor') registered successfully.
+Registered input processor 'UserInputContextBuildingProcessor'.
+LLM response processor definition 'MediaUrlTransformerProcessor' (class: 'MediaUrlTransformerProcessor') registered successfully.
+Registered LLM response processor 'MediaUrlTransformerProcessor'.
+Agent customization processor registration complete.
+
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts
+Successfully registered tool definition: 'read_file'
+Successfully registered tool definition: 'write_file'
+Successfully registered tool definition: 'edit_file'
+Successfully registered tool definition: 'run_bash'
+Successfully registered tool definition: 'search_web'
+Successfully registered tool definition: 'download_media'
+Successfully registered tool definition: 'read_url'
+
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts
+Registered required tool unit: Core Tools
+
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts
+Successfully registered tool definition: 'get_project_task'
+Successfully registered tool definition: 'list_projects'
+Successfully registered tool definition: 'list_project_tasks'
+Successfully registered tool definition: 'search_project_tasks'
+Successfully registered tool definition: 'create_project'
+Successfully registered tool definition: 'update_project'
+Successfully registered tool definition: 'create_task'
+Successfully registered tool definition: 'update_task'
+
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts
+Registered required tool unit: Project Task Tools
+
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts
+Successfully registered tool definition: 'delegate_task'
+Successfully registered tool definition: 'get_agent_status'
+Successfully registered tool definition: 'get_agent_runtime_model'
+Successfully registered tool definition: 'update_agent_runtime_model'
+Successfully registered tool definition: 'generate_image'
+Successfully registered tool definition: 'edit_image'
+Successfully registered tool definition: 'generate_speech'
+Successfully registered tool definition: 'generate_video'
+Registered required tool unit: Task Delegation Tools
+Registered required tool unit: Delegated Agent Tools
+Registered required tool unit: Media Tools
+
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts
+Successfully registered tool definition: 'send_message_to'
+Successfully registered tool definition: 'get_handoff_rules'
+
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts
+Registered required tool unit: Agent Communication Tools
+
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts
+Successfully registered tool definition: 'list_available_agents'
+Successfully registered tool definition: 'list_peer_nodes'
+Successfully registered tool definition: 'list_running_agents'
+
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts
+Registered required tool unit: Agent Discovery Tools
+
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts
+Successfully registered tool definition: 'publish_artifacts'
+
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts
+Registered required tool unit: Published Artifact Tools
+
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts
+Successfully registered tool definition: 'search_memory'
+
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts
+Registered required tool unit: Memory Tools
+
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts
+Successfully registered tool definition: 'list_available_agent_runtimes'
+Successfully registered tool definition: 'propose_runtime_and_model'
+
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts
+Registered required tool unit: Agent Runtime Tools
+
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts
+Registered required tool unit: Browser Tools
+
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts
+Successfully registered tool definition: 'search_web'
+
+stderr | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts
+Overwriting existing tool definition for name: 'search_web'
+
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts
+Registered required tool unit: Search Tools
+
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > keeps the original stream across repeated switches, re-login and removal (Team: false)
+Creating new workspace for rootPath: ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/applications/configuration-probe/workspace
+Created metadata-only FileSystemWorkspace at ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/applications/configuration-probe/workspace.
+
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > keeps the original stream across repeated switches, re-login and removal (Team: false)
+Created and registered workspace ID: agent_ws_8d16af52ef780cb0e753b0a48c6eb87e7706e4fcff06b604e50102691b99b7b9
+
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > keeps the original stream across repeated switches, re-login and removal (Team: false)
+Creating new workspace for rootPath: ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/applications/configuration-probe/workspace
+Created metadata-only FileSystemWorkspace at ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/applications/configuration-probe/workspace.
+
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > keeps the original stream across repeated switches, re-login and removal (Team: false)
+Reusing registered workspace ID: agent_ws_8d16af52ef780cb0e753b0a48c6eb87e7706e4fcff06b604e50102691b99b7b9
+
+stderr | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > keeps the original stream across repeated switches, re-login and removal (Team: false)
+Memory file missing: ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/memory/agents/probe_solo_f4771131fad845af9a6f0405207cd4a4/raw_traces_manifest.json
+
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > keeps the original stream across repeated switches, re-login and removal (Team: false)
+Creating new workspace for rootPath: ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/applications/configuration-probe/workspace
+Created metadata-only FileSystemWorkspace at ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/applications/configuration-probe/workspace.
+
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > keeps the original stream across repeated switches, re-login and removal (Team: false)
+Reusing registered workspace ID: agent_ws_8d16af52ef780cb0e753b0a48c6eb87e7706e4fcff06b604e50102691b99b7b9
+
+stderr | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > keeps the original stream across repeated switches, re-login and removal (Team: false)
+RUNTIME_ACCOUNT_CHANGED {
+  runId: 'probe_solo_f4771131fad845af9a6f0405207cd4a4',
+  runtimeKind: 'codex_app_server',
+  lostPlatformAgentRunId: 'fake-thread-3336806-1'
+}
+
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > keeps the original stream across repeated switches, re-login and removal (Team: false)
+Creating new workspace for rootPath: ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/applications/configuration-probe/workspace
+Created metadata-only FileSystemWorkspace at ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/applications/configuration-probe/workspace.
+
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > keeps the original stream across repeated switches, re-login and removal (Team: false)
+Reusing registered workspace ID: agent_ws_8d16af52ef780cb0e753b0a48c6eb87e7706e4fcff06b604e50102691b99b7b9
+
+stderr | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > keeps the original stream across repeated switches, re-login and removal (Team: false)
+Memory file missing: ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/memory/agents/probe_solo_f4771131fad845af9a6f0405207cd4a4/raw_traces_manifest.json
+
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > keeps the original stream across repeated switches, re-login and removal (Team: false)
+Creating new workspace for rootPath: ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/applications/configuration-probe/workspace
+Created metadata-only FileSystemWorkspace at ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/applications/configuration-probe/workspace.
+
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > keeps the original stream across repeated switches, re-login and removal (Team: false)
+Reusing registered workspace ID: agent_ws_8d16af52ef780cb0e753b0a48c6eb87e7706e4fcff06b604e50102691b99b7b9
+
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > keeps the original stream across repeated switches, re-login and removal (Team: false)
+Creating new workspace for rootPath: ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/applications/configuration-probe/workspace
+Created metadata-only FileSystemWorkspace at ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/applications/configuration-probe/workspace.
+
+stderr | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > keeps the original stream across repeated switches, re-login and removal (Team: false)
+RUNTIME_ACCOUNT_CHANGED {
+  runId: 'probe_solo_f4771131fad845af9a6f0405207cd4a4',
+  runtimeKind: 'codex_app_server',
+  lostPlatformAgentRunId: 'fake-thread-3336836-1'
+}
+
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > keeps the original stream across repeated switches, re-login and removal (Team: false)
+Reusing registered workspace ID: agent_ws_8d16af52ef780cb0e753b0a48c6eb87e7706e4fcff06b604e50102691b99b7b9
+
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > keeps the original stream across repeated switches, re-login and removal (Team: false)
+Creating new workspace for rootPath: ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/applications/configuration-probe/workspace
+Created metadata-only FileSystemWorkspace at ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/applications/configuration-probe/workspace.
+
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > keeps the original stream across repeated switches, re-login and removal (Team: false)
+Reusing registered workspace ID: agent_ws_8d16af52ef780cb0e753b0a48c6eb87e7706e4fcff06b604e50102691b99b7b9
+
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > keeps the original stream across repeated switches, re-login and removal (Team: false)
+Creating new workspace for rootPath: ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/applications/configuration-probe/workspace
+Created metadata-only FileSystemWorkspace at ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/applications/configuration-probe/workspace.
+
+stderr | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > keeps the original stream across repeated switches, re-login and removal (Team: false)
+RUNTIME_ACCOUNT_CHANGED {
+  runId: 'probe_solo_f4771131fad845af9a6f0405207cd4a4',
+  runtimeKind: 'codex_app_server',
+  lostPlatformAgentRunId: 'fake-thread-3336865-1'
+}
+
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > keeps the original stream across repeated switches, re-login and removal (Team: false)
+Reusing registered workspace ID: agent_ws_8d16af52ef780cb0e753b0a48c6eb87e7706e4fcff06b604e50102691b99b7b9
+
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > keeps the original stream across repeated switches, re-login and removal (Team: false)
+Creating new workspace for rootPath: ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/applications/configuration-probe/workspace
+Created metadata-only FileSystemWorkspace at ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/applications/configuration-probe/workspace.
+
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > keeps the original stream across repeated switches, re-login and removal (Team: false)
+Reusing registered workspace ID: agent_ws_8d16af52ef780cb0e753b0a48c6eb87e7706e4fcff06b604e50102691b99b7b9
+
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > keeps the original stream across repeated switches, re-login and removal (Team: false)
+Creating new workspace for rootPath: ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/applications/configuration-probe/workspace
+Created metadata-only FileSystemWorkspace at ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/applications/configuration-probe/workspace.
+
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > keeps the original stream across repeated switches, re-login and removal (Team: false)
+Reusing registered workspace ID: agent_ws_8d16af52ef780cb0e753b0a48c6eb87e7706e4fcff06b604e50102691b99b7b9
+
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > keeps the original stream across repeated switches, re-login and removal (Team: false)
+Creating new workspace for rootPath: ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/applications/configuration-probe/workspace
+Created metadata-only FileSystemWorkspace at ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/applications/configuration-probe/workspace.
+
+stderr | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > keeps the original stream across repeated switches, re-login and removal (Team: false)
+RUNTIME_ACCOUNT_CHANGED {
+  runId: 'probe_solo_f4771131fad845af9a6f0405207cd4a4',
+  runtimeKind: 'codex_app_server',
+  lostPlatformAgentRunId: 'fake-thread-3336889-1'
+}
+
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > keeps the original stream across repeated switches, re-login and removal (Team: false)
+Reusing registered workspace ID: agent_ws_8d16af52ef780cb0e753b0a48c6eb87e7706e4fcff06b604e50102691b99b7b9
+
+ ✓ tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > keeps the original stream across repeated switches, re-login and removal (Team: false) 27804ms
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > keeps the original stream across repeated switches, re-login and removal (Team: true)
+Creating new workspace for rootPath: ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/applications/configuration-probe/workspace
+Created metadata-only FileSystemWorkspace at ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/applications/configuration-probe/workspace.
+
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > keeps the original stream across repeated switches, re-login and removal (Team: true)
+Reusing registered workspace ID: agent_ws_8d16af52ef780cb0e753b0a48c6eb87e7706e4fcff06b604e50102691b99b7b9
+
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > keeps the original stream across repeated switches, re-login and removal (Team: true)
+Creating new workspace for rootPath: ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/applications/configuration-probe/workspace
+Created metadata-only FileSystemWorkspace at ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/applications/configuration-probe/workspace.
+
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > keeps the original stream across repeated switches, re-login and removal (Team: true)
+Reusing registered workspace ID: agent_ws_8d16af52ef780cb0e753b0a48c6eb87e7706e4fcff06b604e50102691b99b7b9
+
+stderr | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > keeps the original stream across repeated switches, re-login and removal (Team: true)
+Memory file missing: ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/memory/agent_teams/probe_team_a3c2f154dcc74c4cbd6f542e516bdffd/probe_agent_69350eb37e2d41879b1bf9efe3f86700/raw_traces_manifest.json
+
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > keeps the original stream across repeated switches, re-login and removal (Team: true)
+Creating new workspace for rootPath: ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/applications/configuration-probe/workspace
+Created metadata-only FileSystemWorkspace at ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/applications/configuration-probe/workspace.
+
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > keeps the original stream across repeated switches, re-login and removal (Team: true)
+Reusing registered workspace ID: agent_ws_8d16af52ef780cb0e753b0a48c6eb87e7706e4fcff06b604e50102691b99b7b9
+
+stderr | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > keeps the original stream across repeated switches, re-login and removal (Team: true)
+RUNTIME_ACCOUNT_CHANGED {
+  runId: 'probe_agent_69350eb37e2d41879b1bf9efe3f86700',
+  runtimeKind: 'codex_app_server',
+  lostPlatformAgentRunId: 'fake-thread-3337074-1'
+}
+
+stderr | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > keeps the original stream across repeated switches, re-login and removal (Team: true)
+Memory file missing: ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/memory/agent_teams/probe_team_a3c2f154dcc74c4cbd6f542e516bdffd/probe_agent_69350eb37e2d41879b1bf9efe3f86700/raw_traces_manifest.json
+
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > keeps the original stream across repeated switches, re-login and removal (Team: true)
+Creating new workspace for rootPath: ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/applications/configuration-probe/workspace
+Created metadata-only FileSystemWorkspace at ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/applications/configuration-probe/workspace.
+
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > keeps the original stream across repeated switches, re-login and removal (Team: true)
+Reusing registered workspace ID: agent_ws_8d16af52ef780cb0e753b0a48c6eb87e7706e4fcff06b604e50102691b99b7b9
+
+stderr | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > keeps the original stream across repeated switches, re-login and removal (Team: true)
+RUNTIME_ACCOUNT_CHANGED {
+  runId: 'probe_agent_69350eb37e2d41879b1bf9efe3f86700',
+  runtimeKind: 'codex_app_server',
+  lostPlatformAgentRunId: 'fake-thread-3337095-1'
+}
+
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > keeps the original stream across repeated switches, re-login and removal (Team: true)
+Creating new workspace for rootPath: ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/applications/configuration-probe/workspace
+Created metadata-only FileSystemWorkspace at ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/applications/configuration-probe/workspace.
+
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > keeps the original stream across repeated switches, re-login and removal (Team: true)
+Reusing registered workspace ID: agent_ws_8d16af52ef780cb0e753b0a48c6eb87e7706e4fcff06b604e50102691b99b7b9
+
+stderr | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > keeps the original stream across repeated switches, re-login and removal (Team: true)
+RUNTIME_ACCOUNT_CHANGED {
+  runId: 'probe_agent_69350eb37e2d41879b1bf9efe3f86700',
+  runtimeKind: 'codex_app_server',
+  lostPlatformAgentRunId: 'fake-thread-3337116-1'
+}
+
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > keeps the original stream across repeated switches, re-login and removal (Team: true)
+Creating new workspace for rootPath: ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/applications/configuration-probe/workspace
+Created metadata-only FileSystemWorkspace at ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/applications/configuration-probe/workspace.
+
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > keeps the original stream across repeated switches, re-login and removal (Team: true)
+Reusing registered workspace ID: agent_ws_8d16af52ef780cb0e753b0a48c6eb87e7706e4fcff06b604e50102691b99b7b9
+
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > keeps the original stream across repeated switches, re-login and removal (Team: true)
+Creating new workspace for rootPath: ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/applications/configuration-probe/workspace
+Created metadata-only FileSystemWorkspace at ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/applications/configuration-probe/workspace.
+
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > keeps the original stream across repeated switches, re-login and removal (Team: true)
+Reusing registered workspace ID: agent_ws_8d16af52ef780cb0e753b0a48c6eb87e7706e4fcff06b604e50102691b99b7b9
+
+stderr | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > keeps the original stream across repeated switches, re-login and removal (Team: true)
+RUNTIME_ACCOUNT_CHANGED {
+  runId: 'probe_agent_69350eb37e2d41879b1bf9efe3f86700',
+  runtimeKind: 'codex_app_server',
+  lostPlatformAgentRunId: 'fake-thread-3337139-1'
+}
+
+ ✓ tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > keeps the original stream across repeated switches, re-login and removal (Team: true) 26414ms
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > continues on Default after the added account hits a limit; subsequent events still arrive
+Creating new workspace for rootPath: ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/applications/configuration-probe/workspace
+Created metadata-only FileSystemWorkspace at ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/applications/configuration-probe/workspace.
+
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > continues on Default after the added account hits a limit; subsequent events still arrive
+Reusing registered workspace ID: agent_ws_8d16af52ef780cb0e753b0a48c6eb87e7706e4fcff06b604e50102691b99b7b9
+
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > continues on Default after the added account hits a limit; subsequent events still arrive
+Creating new workspace for rootPath: ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/applications/configuration-probe/workspace
+Created metadata-only FileSystemWorkspace at ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/applications/configuration-probe/workspace.
+
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > continues on Default after the added account hits a limit; subsequent events still arrive
+Reusing registered workspace ID: agent_ws_8d16af52ef780cb0e753b0a48c6eb87e7706e4fcff06b604e50102691b99b7b9
+
+stderr | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > continues on Default after the added account hits a limit; subsequent events still arrive
+Memory file missing: ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/memory/agents/probe_solo_d1dd747c24cc4a239ab5a377f999fc37/raw_traces_manifest.json
+
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > continues on Default after the added account hits a limit; subsequent events still arrive
+Creating new workspace for rootPath: ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/applications/configuration-probe/workspace
+Created metadata-only FileSystemWorkspace at ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/applications/configuration-probe/workspace.
+
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > continues on Default after the added account hits a limit; subsequent events still arrive
+Reusing registered workspace ID: agent_ws_8d16af52ef780cb0e753b0a48c6eb87e7706e4fcff06b604e50102691b99b7b9
+
+stderr | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > continues on Default after the added account hits a limit; subsequent events still arrive
+RUNTIME_ACCOUNT_CHANGED {
+  runId: 'probe_solo_d1dd747c24cc4a239ab5a377f999fc37',
+  runtimeKind: 'codex_app_server',
+  lostPlatformAgentRunId: 'fake-thread-3337408-1'
+}
+
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > continues on Default after the added account hits a limit; subsequent events still arrive
+Creating new workspace for rootPath: ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/applications/configuration-probe/workspace
+Created metadata-only FileSystemWorkspace at ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/applications/configuration-probe/workspace.
+
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > continues on Default after the added account hits a limit; subsequent events still arrive
+Reusing registered workspace ID: agent_ws_8d16af52ef780cb0e753b0a48c6eb87e7706e4fcff06b604e50102691b99b7b9
+
+stderr | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > continues on Default after the added account hits a limit; subsequent events still arrive
+Memory file missing: ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/memory/agents/probe_solo_d1dd747c24cc4a239ab5a377f999fc37/raw_traces_manifest.json
+
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > continues on Default after the added account hits a limit; subsequent events still arrive
+Usage limit reached by agent run 'probe_solo_d1dd747c24cc4a239ab5a377f999fc37'; Model Routing is off, so it stays in Error.
+
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > continues on Default after the added account hits a limit; subsequent events still arrive
+Usage limit reached by agent run 'probe_solo_d1dd747c24cc4a239ab5a377f999fc37'; Model Routing is off, so it stays in Error.
+
+stdout | tests/e2e/applications/app-pages/application-agent-conversation-switch.e2e.test.ts > An app chat switches runtime and model and continues its failed turn (built server, autobyteus-844) > an agent conversation > SW-01: the usage limit fails the first turn; version 1 is today's page, version 2 carries the switching facts
+SW-01 page read with an open usage-limit failure: version 1 45 ms then 7 ms, version 2 286 ms then 80 ms
+
+ ✓ tests/e2e/applications/app-pages/application-agent-conversation-switch.e2e.test.ts > An app chat switches runtime and model and continues its failed turn (built server, autobyteus-844) > an agent conversation > SW-01: the usage limit fails the first turn; version 1 is today's page, version 2 carries the switching facts 9821ms
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > continues on Default after the added account hits a limit; subsequent events still arrive
+Creating new workspace for rootPath: ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/applications/configuration-probe/workspace
+Created metadata-only FileSystemWorkspace at ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/applications/configuration-probe/workspace.
+
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > continues on Default after the added account hits a limit; subsequent events still arrive
+Reusing registered workspace ID: agent_ws_8d16af52ef780cb0e753b0a48c6eb87e7706e4fcff06b604e50102691b99b7b9
+
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > continues on Default after the added account hits a limit; subsequent events still arrive
+Creating new workspace for rootPath: ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/applications/configuration-probe/workspace
+Created metadata-only FileSystemWorkspace at ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/applications/configuration-probe/workspace.
+
+stderr | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > continues on Default after the added account hits a limit; subsequent events still arrive
+RUNTIME_ACCOUNT_CHANGED {
+  runId: 'probe_solo_d1dd747c24cc4a239ab5a377f999fc37',
+  runtimeKind: 'codex_app_server',
+  lostPlatformAgentRunId: 'fake-thread-3337546-1'
+}
+
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > continues on Default after the added account hits a limit; subsequent events still arrive
+Reusing registered workspace ID: agent_ws_8d16af52ef780cb0e753b0a48c6eb87e7706e4fcff06b604e50102691b99b7b9
+
+stdout | tests/e2e/applications/app-pages/application-agent-conversation-switch.e2e.test.ts > An app chat switches runtime and model and continues its failed turn (built server, autobyteus-844) > an agent conversation > SW-02: the options leave out what cannot run and the failed model; a refused switch changes nothing
+SW-02 suggested for the failure: {"runtimeKind":"antigravity_cli","llmModelIdentifier":"claude-opus-5-5-low","llmConfig":{}}
+
+ ✓ tests/e2e/applications/app-pages/application-agent-conversation-switch.e2e.test.ts > An app chat switches runtime and model and continues its failed turn (built server, autobyteus-844) > an agent conversation > SW-02: the options leave out what cannot run and the failed model; a refused switch changes nothing 6516ms
+ ✓ tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > continues on Default after the added account hits a limit; subsequent events still arrive 24102ms
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > stop waits for the replacement that a Switch is still starting
+Creating new workspace for rootPath: ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/applications/configuration-probe/workspace
+Created metadata-only FileSystemWorkspace at ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/applications/configuration-probe/workspace.
+
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > stop waits for the replacement that a Switch is still starting
+Reusing registered workspace ID: agent_ws_8d16af52ef780cb0e753b0a48c6eb87e7706e4fcff06b604e50102691b99b7b9
+
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > stop waits for the replacement that a Switch is still starting
+Creating new workspace for rootPath: ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/applications/configuration-probe/workspace
+Created metadata-only FileSystemWorkspace at ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/applications/configuration-probe/workspace.
+
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > stop waits for the replacement that a Switch is still starting
+Reusing registered workspace ID: agent_ws_8d16af52ef780cb0e753b0a48c6eb87e7706e4fcff06b604e50102691b99b7b9
+
+stderr | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > stop waits for the replacement that a Switch is still starting
+Memory file missing: ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/memory/agents/probe_solo_44b3537c51a94449a0445ed39af1ee3c/raw_traces_manifest.json
+
+ ✓ tests/e2e/applications/app-pages/application-agent-conversation-switch.e2e.test.ts > An app chat switches runtime and model and continues its failed turn (built server, autobyteus-844) > an agent conversation > SW-03: the switch starts the new runtime under the same binding (autobyteus-98); a second pick before any message switches again 9494ms
+ ✓ tests/e2e/applications/app-pages/application-agent-conversation-switch.e2e.test.ts > An app chat switches runtime and model and continues its failed turn (built server, autobyteus-844) > an agent conversation > SW-04: reopen, watch, continue: the agent gets the hand-over and the continue sentence once, on the second pick 2590ms
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > stop waits for the replacement that a Switch is still starting
+Creating new workspace for rootPath: ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/applications/configuration-probe/workspace
+Created metadata-only FileSystemWorkspace at ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/applications/configuration-probe/workspace.
+
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > stop waits for the replacement that a Switch is still starting
+Reusing registered workspace ID: agent_ws_8d16af52ef780cb0e753b0a48c6eb87e7706e4fcff06b604e50102691b99b7b9
+
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > stop waits for the replacement that a Switch is still starting
+Creating new workspace for rootPath: ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/applications/configuration-probe/workspace
+Created metadata-only FileSystemWorkspace at ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/applications/configuration-probe/workspace.
+
+stderr | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > stop waits for the replacement that a Switch is still starting
+RUNTIME_ACCOUNT_CHANGED {
+  runId: 'probe_solo_44b3537c51a94449a0445ed39af1ee3c',
+  runtimeKind: 'codex_app_server',
+  lostPlatformAgentRunId: 'fake-thread-3338467-1'
+}
+
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > stop waits for the replacement that a Switch is still starting
+Reusing registered workspace ID: agent_ws_8d16af52ef780cb0e753b0a48c6eb87e7706e4fcff06b604e50102691b99b7b9
+
+stderr | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > stop waits for the replacement that a Switch is still starting
+Memory file missing: ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/memory/agents/probe_solo_44b3537c51a94449a0445ed39af1ee3c/raw_traces_manifest.json
+
+ ✓ tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > stop waits for the replacement that a Switch is still starting 12032ms
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > subscribe waits for the replacement that a Switch is still starting
+Creating new workspace for rootPath: ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/applications/configuration-probe/workspace
+Created metadata-only FileSystemWorkspace at ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/applications/configuration-probe/workspace.
+
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > subscribe waits for the replacement that a Switch is still starting
+Reusing registered workspace ID: agent_ws_8d16af52ef780cb0e753b0a48c6eb87e7706e4fcff06b604e50102691b99b7b9
+
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > subscribe waits for the replacement that a Switch is still starting
+Creating new workspace for rootPath: ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/applications/configuration-probe/workspace
+Created metadata-only FileSystemWorkspace at ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/applications/configuration-probe/workspace.
+
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > subscribe waits for the replacement that a Switch is still starting
+Reusing registered workspace ID: agent_ws_8d16af52ef780cb0e753b0a48c6eb87e7706e4fcff06b604e50102691b99b7b9
+
+stderr | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > subscribe waits for the replacement that a Switch is still starting
+Memory file missing: ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/memory/agents/probe_solo_0ebd4d9c2b404f109248c393bf6ecaeb/raw_traces_manifest.json
+
+ ✓ tests/e2e/applications/app-pages/application-agent-conversation-switch.e2e.test.ts > An app chat switches runtime and model and continues its failed turn (built server, autobyteus-844) > an agent conversation > SW-05: a switch while a turn runs is WORKING and changes nothing 8930ms
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > subscribe waits for the replacement that a Switch is still starting
+Creating new workspace for rootPath: ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/applications/configuration-probe/workspace
+Created metadata-only FileSystemWorkspace at ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/applications/configuration-probe/workspace.
+
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > subscribe waits for the replacement that a Switch is still starting
+Reusing registered workspace ID: agent_ws_8d16af52ef780cb0e753b0a48c6eb87e7706e4fcff06b604e50102691b99b7b9
+
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > subscribe waits for the replacement that a Switch is still starting
+Creating new workspace for rootPath: ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/applications/configuration-probe/workspace
+Created metadata-only FileSystemWorkspace at ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/applications/configuration-probe/workspace.
+
+stderr | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > subscribe waits for the replacement that a Switch is still starting
+RUNTIME_ACCOUNT_CHANGED {
+  runId: 'probe_solo_0ebd4d9c2b404f109248c393bf6ecaeb',
+  runtimeKind: 'codex_app_server',
+  lostPlatformAgentRunId: 'fake-thread-3338720-1'
+}
+
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > subscribe waits for the replacement that a Switch is still starting
+Reusing registered workspace ID: agent_ws_8d16af52ef780cb0e753b0a48c6eb87e7706e4fcff06b604e50102691b99b7b9
+
+stderr | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > subscribe waits for the replacement that a Switch is still starting
+Memory file missing: ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/memory/agents/probe_solo_0ebd4d9c2b404f109248c393bf6ecaeb/raw_traces_manifest.json
+
+ ✓ tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > subscribe waits for the replacement that a Switch is still starting 14150ms
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > send waits for the replacement that a Switch is still starting
+Creating new workspace for rootPath: ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/applications/configuration-probe/workspace
+Created metadata-only FileSystemWorkspace at ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/applications/configuration-probe/workspace.
+
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > send waits for the replacement that a Switch is still starting
+Reusing registered workspace ID: agent_ws_8d16af52ef780cb0e753b0a48c6eb87e7706e4fcff06b604e50102691b99b7b9
+
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > send waits for the replacement that a Switch is still starting
+Creating new workspace for rootPath: ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/applications/configuration-probe/workspace
+Created metadata-only FileSystemWorkspace at ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/applications/configuration-probe/workspace.
+
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > send waits for the replacement that a Switch is still starting
+Reusing registered workspace ID: agent_ws_8d16af52ef780cb0e753b0a48c6eb87e7706e4fcff06b604e50102691b99b7b9
+
+stderr | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > send waits for the replacement that a Switch is still starting
+Memory file missing: ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/memory/agents/probe_solo_dc918c1ef65c4521aaae1bc8914d1ed2/raw_traces_manifest.json
+
+ ✓ tests/e2e/applications/app-pages/application-agent-conversation-switch.e2e.test.ts > An app chat switches runtime and model and continues its failed turn (built server, autobyteus-844) > an agent conversation > SW-06: a header switch taken back before any message switches back with a hand-over; one that stays reaches the next message 17306ms
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > send waits for the replacement that a Switch is still starting
+Creating new workspace for rootPath: ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/applications/configuration-probe/workspace
+Created metadata-only FileSystemWorkspace at ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/applications/configuration-probe/workspace.
+
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > send waits for the replacement that a Switch is still starting
+Reusing registered workspace ID: agent_ws_8d16af52ef780cb0e753b0a48c6eb87e7706e4fcff06b604e50102691b99b7b9
+
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > send waits for the replacement that a Switch is still starting
+Creating new workspace for rootPath: ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/applications/configuration-probe/workspace
+Created metadata-only FileSystemWorkspace at ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/applications/configuration-probe/workspace.
+
+stderr | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > send waits for the replacement that a Switch is still starting
+RUNTIME_ACCOUNT_CHANGED {
+  runId: 'probe_solo_dc918c1ef65c4521aaae1bc8914d1ed2',
+  runtimeKind: 'codex_app_server',
+  lostPlatformAgentRunId: 'fake-thread-3339374-1'
+}
+
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > send waits for the replacement that a Switch is still starting
+Reusing registered workspace ID: agent_ws_8d16af52ef780cb0e753b0a48c6eb87e7706e4fcff06b604e50102691b99b7b9
+
+stderr | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > send waits for the replacement that a Switch is still starting
+Memory file missing: ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/memory/agents/probe_solo_dc918c1ef65c4521aaae1bc8914d1ed2/raw_traces_manifest.json
+
+ ✓ tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > send waits for the replacement that a Switch is still starting 11445ms
+ ✓ tests/e2e/applications/app-pages/application-agent-conversation-switch.e2e.test.ts > An app chat switches runtime and model and continues its failed turn (built server, autobyteus-844) > an agent conversation > SW-07: a new thinking level on the same model is a switch too, with no model change row 6628ms
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > a failed start during Switch ends the binding; the Switch stands, and the binding can be reopened
+Creating new workspace for rootPath: ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/applications/configuration-probe/workspace
+Created metadata-only FileSystemWorkspace at ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/applications/configuration-probe/workspace.
+
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > a failed start during Switch ends the binding; the Switch stands, and the binding can be reopened
+Reusing registered workspace ID: agent_ws_8d16af52ef780cb0e753b0a48c6eb87e7706e4fcff06b604e50102691b99b7b9
+
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > a failed start during Switch ends the binding; the Switch stands, and the binding can be reopened
+Creating new workspace for rootPath: ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/applications/configuration-probe/workspace
+Created metadata-only FileSystemWorkspace at ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/applications/configuration-probe/workspace.
+
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > a failed start during Switch ends the binding; the Switch stands, and the binding can be reopened
+Reusing registered workspace ID: agent_ws_8d16af52ef780cb0e753b0a48c6eb87e7706e4fcff06b604e50102691b99b7b9
+
+stderr | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > a failed start during Switch ends the binding; the Switch stands, and the binding can be reopened
+Memory file missing: ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/memory/agents/probe_solo_f7cfa6d2a3d8455892efb96a05bc3439/raw_traces_manifest.json
+
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > a failed start during Switch ends the binding; the Switch stands, and the binding can be reopened
+Creating new workspace for rootPath: ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/applications/configuration-probe/workspace
+Created metadata-only FileSystemWorkspace at ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/applications/configuration-probe/workspace.
+
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > a failed start during Switch ends the binding; the Switch stands, and the binding can be reopened
+Reusing registered workspace ID: agent_ws_8d16af52ef780cb0e753b0a48c6eb87e7706e4fcff06b604e50102691b99b7b9
+
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > a failed start during Switch ends the binding; the Switch stands, and the binding can be reopened
+Creating new workspace for rootPath: ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/applications/configuration-probe/workspace
+Created metadata-only FileSystemWorkspace at ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/applications/configuration-probe/workspace.
+
+stderr | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > a failed start during Switch ends the binding; the Switch stands, and the binding can be reopened
+RUNTIME_ACCOUNT_CHANGED {
+  runId: 'probe_solo_f7cfa6d2a3d8455892efb96a05bc3439',
+  runtimeKind: 'codex_app_server',
+  lostPlatformAgentRunId: 'fake-thread-3340012-1'
+}
+
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > a failed start during Switch ends the binding; the Switch stands, and the binding can be reopened
+Reusing registered workspace ID: agent_ws_8d16af52ef780cb0e753b0a48c6eb87e7706e4fcff06b604e50102691b99b7b9
+
+stderr | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > a failed start during Switch ends the binding; the Switch stands, and the binding can be reopened
+RUNTIME_ACCOUNT_CHANGE_RESTORE_FAILED {
+  runId: 'probe_solo_f7cfa6d2a3d8455892efb96a05bc3439',
+  reason: 'CodexAppServerRpcError: Codex app server RPC error -32603: stand-in start failure'
+}
+
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > a failed start during Switch ends the binding; the Switch stands, and the binding can be reopened
+Creating new workspace for rootPath: ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/applications/configuration-probe/workspace
+Created metadata-only FileSystemWorkspace at ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/applications/configuration-probe/workspace.
+
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > a failed start during Switch ends the binding; the Switch stands, and the binding can be reopened
+Reusing registered workspace ID: agent_ws_8d16af52ef780cb0e753b0a48c6eb87e7706e4fcff06b604e50102691b99b7b9
+
+stderr | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > a failed start during Switch ends the binding; the Switch stands, and the binding can be reopened
+RUNTIME_ACCOUNT_CHANGED {
+  runId: 'probe_solo_f7cfa6d2a3d8455892efb96a05bc3439',
+  runtimeKind: 'codex_app_server',
+  lostPlatformAgentRunId: 'fake-thread-3340012-1'
+}
+
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > a failed start during Switch ends the binding; the Switch stands, and the binding can be reopened
+Creating new workspace for rootPath: ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/applications/configuration-probe/workspace
+Created metadata-only FileSystemWorkspace at ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/applications/configuration-probe/workspace.
+
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > a failed start during Switch ends the binding; the Switch stands, and the binding can be reopened
+Reusing registered workspace ID: agent_ws_8d16af52ef780cb0e753b0a48c6eb87e7706e4fcff06b604e50102691b99b7b9
+
+stderr | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > a failed start during Switch ends the binding; the Switch stands, and the binding can be reopened
+Memory file missing: ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/memory/agents/probe_solo_f7cfa6d2a3d8455892efb96a05bc3439/raw_traces_manifest.json
+
+ ✓ tests/e2e/applications/app-pages/application-agent-conversation-switch.e2e.test.ts > An app chat switches runtime and model and continues its failed turn (built server, autobyteus-844) > an agent conversation > SW-08: a stopped conversation's pick waits for the next message: taken back before it, it leaves no trace 9711ms
+ ✓ tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > a failed start during Switch ends the binding; the Switch stands, and the binding can be reopened 15101ms
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > Switch stops a working agent; its next message is handed over (Team: false)
+Creating new workspace for rootPath: ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/applications/configuration-probe/workspace
+Created metadata-only FileSystemWorkspace at ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/applications/configuration-probe/workspace.
+
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > Switch stops a working agent; its next message is handed over (Team: false)
+Reusing registered workspace ID: agent_ws_8d16af52ef780cb0e753b0a48c6eb87e7706e4fcff06b604e50102691b99b7b9
+
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > Switch stops a working agent; its next message is handed over (Team: false)
+Creating new workspace for rootPath: ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/applications/configuration-probe/workspace
+Created metadata-only FileSystemWorkspace at ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/applications/configuration-probe/workspace.
+
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > Switch stops a working agent; its next message is handed over (Team: false)
+Reusing registered workspace ID: agent_ws_8d16af52ef780cb0e753b0a48c6eb87e7706e4fcff06b604e50102691b99b7b9
+
+stderr | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > Switch stops a working agent; its next message is handed over (Team: false)
+Memory file missing: ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/memory/agents/probe_solo_09c4662470184dea982f0214276fbd68/raw_traces_manifest.json
+
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > Switch stops a working agent; its next message is handed over (Team: false)
+Creating new workspace for rootPath: ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/applications/configuration-probe/workspace
+Created metadata-only FileSystemWorkspace at ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/applications/configuration-probe/workspace.
+
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > Switch stops a working agent; its next message is handed over (Team: false)
+Reusing registered workspace ID: agent_ws_8d16af52ef780cb0e753b0a48c6eb87e7706e4fcff06b604e50102691b99b7b9
+
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > Switch stops a working agent; its next message is handed over (Team: false)
+Creating new workspace for rootPath: ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/applications/configuration-probe/workspace
+Created metadata-only FileSystemWorkspace at ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/applications/configuration-probe/workspace.
+
+stderr | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > Switch stops a working agent; its next message is handed over (Team: false)
+RUNTIME_ACCOUNT_CHANGED {
+  runId: 'probe_solo_09c4662470184dea982f0214276fbd68',
+  runtimeKind: 'codex_app_server',
+  lostPlatformAgentRunId: 'fake-thread-3340842-1'
+}
+
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > Switch stops a working agent; its next message is handed over (Team: false)
+Reusing registered workspace ID: agent_ws_8d16af52ef780cb0e753b0a48c6eb87e7706e4fcff06b604e50102691b99b7b9
+
+stderr | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > Switch stops a working agent; its next message is handed over (Team: false)
+Memory file missing: ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/memory/agents/probe_solo_09c4662470184dea982f0214276fbd68/raw_traces_manifest.json
+
+ ✓ tests/e2e/applications/app-pages/application-agent-conversation-switch.e2e.test.ts > An app chat switches runtime and model and continues its failed turn (built server, autobyteus-844) > a Team member's conversation > TM-01: the member switches without a notice while the Team runs on, then continues; its events still arrive 16166ms
+ ✓ tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > Switch stops a working agent; its next message is handed over (Team: false) 13946ms
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > Switch stops a working agent; its next message is handed over (Team: true)
+Creating new workspace for rootPath: ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/applications/configuration-probe/workspace
+Created metadata-only FileSystemWorkspace at ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/applications/configuration-probe/workspace.
+
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > Switch stops a working agent; its next message is handed over (Team: true)
+Reusing registered workspace ID: agent_ws_8d16af52ef780cb0e753b0a48c6eb87e7706e4fcff06b604e50102691b99b7b9
+
+ ✓ tests/e2e/applications/app-pages/application-agent-conversation-switch.e2e.test.ts > An app chat switches runtime and model and continues its failed turn (built server, autobyteus-844) > a Team member's conversation > TM-01b: a member's pick waits for its next message: taken back before it, it leaves no trace 4312ms
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > Switch stops a working agent; its next message is handed over (Team: true)
+Creating new workspace for rootPath: ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/applications/configuration-probe/workspace
+Created metadata-only FileSystemWorkspace at ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/applications/configuration-probe/workspace.
+
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > Switch stops a working agent; its next message is handed over (Team: true)
+Reusing registered workspace ID: agent_ws_8d16af52ef780cb0e753b0a48c6eb87e7706e4fcff06b604e50102691b99b7b9
+
+stderr | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > Switch stops a working agent; its next message is handed over (Team: true)
+Memory file missing: ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/memory/agent_teams/probe_team_68727e7249a8473f9d2aad3326b3c026/probe_agent_d60ddeddac3c4325a13e8880da953742/raw_traces_manifest.json
+
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > Switch stops a working agent; its next message is handed over (Team: true)
+Creating new workspace for rootPath: ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/applications/configuration-probe/workspace
+Created metadata-only FileSystemWorkspace at ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/applications/configuration-probe/workspace.
+
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > Switch stops a working agent; its next message is handed over (Team: true)
+Reusing registered workspace ID: agent_ws_8d16af52ef780cb0e753b0a48c6eb87e7706e4fcff06b604e50102691b99b7b9
+
+stderr | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > Switch stops a working agent; its next message is handed over (Team: true)
+RUNTIME_ACCOUNT_CHANGED {
+  runId: 'probe_agent_d60ddeddac3c4325a13e8880da953742',
+  runtimeKind: 'codex_app_server',
+  lostPlatformAgentRunId: 'fake-thread-3341528-1'
+}
+
+stderr | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > Switch stops a working agent; its next message is handed over (Team: true)
+Memory file missing: ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/memory/agent_teams/probe_team_68727e7249a8473f9d2aad3326b3c026/probe_agent_d60ddeddac3c4325a13e8880da953742/raw_traces_manifest.json
+
+ ✓ tests/e2e/applications/app-pages/application-agent-conversation-switch.e2e.test.ts > An app chat switches runtime and model and continues its failed turn (built server, autobyteus-844) > a Team member's conversation > TM-02: an ended Team is restored for a member switch, and ends by the app's usual idle shutdown 8267ms
+ ✓ tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > Switch stops a working agent; its next message is handed over (Team: true) 11632ms
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > a Switch while an agent is being launched: its first message arrives once, on the account in use at the end
+Creating new workspace for rootPath: ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/applications/configuration-probe/workspace
+Created metadata-only FileSystemWorkspace at ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/applications/configuration-probe/workspace.
+
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > a Switch while an agent is being launched: its first message arrives once, on the account in use at the end
+Reusing registered workspace ID: agent_ws_8d16af52ef780cb0e753b0a48c6eb87e7706e4fcff06b604e50102691b99b7b9
+
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > a Switch while an agent is being launched: its first message arrives once, on the account in use at the end
+Creating new workspace for rootPath: ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/applications/configuration-probe/workspace
+Created metadata-only FileSystemWorkspace at ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/applications/configuration-probe/workspace.
+
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > a Switch while an agent is being launched: its first message arrives once, on the account in use at the end
+Reusing registered workspace ID: agent_ws_8d16af52ef780cb0e753b0a48c6eb87e7706e4fcff06b604e50102691b99b7b9
+
+stderr | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > a Switch while an agent is being launched: its first message arrives once, on the account in use at the end
+Memory file missing: ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/memory/agents/probe_solo_0e685971979f4d5c9ac389bfac37d77e/raw_traces_manifest.json
+
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > a Switch while an agent is being launched: its first message arrives once, on the account in use at the end
+Creating new workspace for rootPath: ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/applications/configuration-probe/workspace
+Created metadata-only FileSystemWorkspace at ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/applications/configuration-probe/workspace.
+
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > a Switch while an agent is being launched: its first message arrives once, on the account in use at the end
+Reusing registered workspace ID: agent_ws_8d16af52ef780cb0e753b0a48c6eb87e7706e4fcff06b604e50102691b99b7b9
+
+stderr | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > a Switch while an agent is being launched: its first message arrives once, on the account in use at the end
+Memory file missing: ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/memory/agents/probe_solo_0e685971979f4d5c9ac389bfac37d77e/raw_traces_manifest.json
+
+ ✓ tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > a Switch while an agent is being launched: its first message arrives once, on the account in use at the end 9969ms
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > 'claude' chosen in the application's setup: there, and back while it works (Team: false)
+Creating new workspace for rootPath: ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/applications/configuration-probe/workspace
+Created metadata-only FileSystemWorkspace at ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/applications/configuration-probe/workspace.
+
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > 'claude' chosen in the application's setup: there, and back while it works (Team: false)
+Reusing registered workspace ID: agent_ws_8d16af52ef780cb0e753b0a48c6eb87e7706e4fcff06b604e50102691b99b7b9
+
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > 'claude' chosen in the application's setup: there, and back while it works (Team: false)
+Creating new workspace for rootPath: ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/applications/configuration-probe/workspace
+Created metadata-only FileSystemWorkspace at ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/applications/configuration-probe/workspace.
+
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > 'claude' chosen in the application's setup: there, and back while it works (Team: false)
+Reusing registered workspace ID: agent_ws_8d16af52ef780cb0e753b0a48c6eb87e7706e4fcff06b604e50102691b99b7b9
+
+stderr | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > 'claude' chosen in the application's setup: there, and back while it works (Team: false)
+Memory file missing: ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/memory/agents/probe_solo_1d79970fff764229b6993579d208f914/raw_traces_manifest.json
+
+ ✓ tests/e2e/applications/app-pages/application-agent-conversation-switch.e2e.test.ts > An app chat switches runtime and model and continues its failed turn (built server, autobyteus-844) > a paired phone's application page > PH-01: it reads what it can switch to, changes the model, reopens and continues the failed turn 18988ms
+stderr | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > 'claude' chosen in the application's setup: there, and back while it works (Team: false)
+Claude CLI for run 'probe_solo_1d79970fff764229b6993579d208f914' does not advertise 'interrupt_cancel_queued_v1'; Stop cannot cancel input the CLI has already queued.
+
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > 'claude' chosen in the application's setup: there, and back while it works (Team: false)
+Creating new workspace for rootPath: ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/applications/configuration-probe/workspace
+Created metadata-only FileSystemWorkspace at ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/applications/configuration-probe/workspace.
+
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > 'claude' chosen in the application's setup: there, and back while it works (Team: false)
+Reusing registered workspace ID: agent_ws_8d16af52ef780cb0e753b0a48c6eb87e7706e4fcff06b604e50102691b99b7b9
+
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > 'claude' chosen in the application's setup: there, and back while it works (Team: false)
+Creating new workspace for rootPath: ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/applications/configuration-probe/workspace
+Created metadata-only FileSystemWorkspace at ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/applications/configuration-probe/workspace.
+
+stderr | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > 'claude' chosen in the application's setup: there, and back while it works (Team: false)
+RUNTIME_ACCOUNT_CHANGED {
+  runId: 'probe_solo_1d79970fff764229b6993579d208f914',
+  runtimeKind: 'claude_agent_sdk',
+  lostPlatformAgentRunId: '07f7a021-587f-4868-a563-778d99696cc6'
+}
+
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > 'claude' chosen in the application's setup: there, and back while it works (Team: false)
+Reusing registered workspace ID: agent_ws_8d16af52ef780cb0e753b0a48c6eb87e7706e4fcff06b604e50102691b99b7b9
+
+stderr | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > 'claude' chosen in the application's setup: there, and back while it works (Team: false)
+Memory file missing: ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/memory/agents/probe_solo_1d79970fff764229b6993579d208f914/raw_traces_manifest.json
+
+stderr | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > 'claude' chosen in the application's setup: there, and back while it works (Team: false)
+Claude CLI for run 'probe_solo_1d79970fff764229b6993579d208f914' does not advertise 'interrupt_cancel_queued_v1'; Stop cannot cancel input the CLI has already queued.
+
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > 'claude' chosen in the application's setup: there, and back while it works (Team: false)
+Creating new workspace for rootPath: ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/applications/configuration-probe/workspace
+Created metadata-only FileSystemWorkspace at ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/applications/configuration-probe/workspace.
+
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > 'claude' chosen in the application's setup: there, and back while it works (Team: false)
+Reusing registered workspace ID: agent_ws_8d16af52ef780cb0e753b0a48c6eb87e7706e4fcff06b604e50102691b99b7b9
+
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > 'claude' chosen in the application's setup: there, and back while it works (Team: false)
+Creating new workspace for rootPath: ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/applications/configuration-probe/workspace
+Created metadata-only FileSystemWorkspace at ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/applications/configuration-probe/workspace.
+
+stderr | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > 'claude' chosen in the application's setup: there, and back while it works (Team: false)
+RUNTIME_ACCOUNT_CHANGED {
+  runId: 'probe_solo_1d79970fff764229b6993579d208f914',
+  runtimeKind: 'claude_agent_sdk',
+  lostPlatformAgentRunId: '8ac31b82-68aa-4e67-883b-aa86e614f973'
+}
+
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > 'claude' chosen in the application's setup: there, and back while it works (Team: false)
+Reusing registered workspace ID: agent_ws_8d16af52ef780cb0e753b0a48c6eb87e7706e4fcff06b604e50102691b99b7b9
+
+stderr | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > 'claude' chosen in the application's setup: there, and back while it works (Team: false)
+Claude CLI for run 'probe_solo_1d79970fff764229b6993579d208f914' does not advertise 'interrupt_cancel_queued_v1'; Stop cannot cancel input the CLI has already queued.
+
+ ✓ tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > 'claude' chosen in the application's setup: there, and back while it works (Team: false) 21930ms
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > 'claude' chosen in the application's setup: there, and back while it works (Team: true)
+Creating new workspace for rootPath: ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/applications/configuration-probe/workspace
+Created metadata-only FileSystemWorkspace at ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/applications/configuration-probe/workspace.
+
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > 'claude' chosen in the application's setup: there, and back while it works (Team: true)
+Reusing registered workspace ID: agent_ws_8d16af52ef780cb0e753b0a48c6eb87e7706e4fcff06b604e50102691b99b7b9
+
+ ✓ tests/e2e/applications/app-pages/application-agent-conversation-switch.e2e.test.ts > An app chat switches runtime and model and continues its failed turn (built server, autobyteus-844) > a Save in Configure reaches the conversations that could not switch at once (autobyteus-98) > SV-01: a Save while the agent works waits, and switches it when its turn ends 17488ms
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > 'claude' chosen in the application's setup: there, and back while it works (Team: true)
+Creating new workspace for rootPath: ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/applications/configuration-probe/workspace
+Created metadata-only FileSystemWorkspace at ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/applications/configuration-probe/workspace.
+
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > 'claude' chosen in the application's setup: there, and back while it works (Team: true)
+Reusing registered workspace ID: agent_ws_8d16af52ef780cb0e753b0a48c6eb87e7706e4fcff06b604e50102691b99b7b9
+
+stderr | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > 'claude' chosen in the application's setup: there, and back while it works (Team: true)
+Memory file missing: ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/memory/agent_teams/probe_team_bdc2160e84fb49a1b6232173c4da719f/probe_agent_22711ed09df44c95a3da21c46c8e876d/raw_traces_manifest.json
+
+stderr | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > 'claude' chosen in the application's setup: there, and back while it works (Team: true)
+Claude CLI for run 'probe_agent_22711ed09df44c95a3da21c46c8e876d' does not advertise 'interrupt_cancel_queued_v1'; Stop cannot cancel input the CLI has already queued.
+
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > 'claude' chosen in the application's setup: there, and back while it works (Team: true)
+Creating new workspace for rootPath: ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/applications/configuration-probe/workspace
+Created metadata-only FileSystemWorkspace at ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/applications/configuration-probe/workspace.
+
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > 'claude' chosen in the application's setup: there, and back while it works (Team: true)
+Reusing registered workspace ID: agent_ws_8d16af52ef780cb0e753b0a48c6eb87e7706e4fcff06b604e50102691b99b7b9
+
+stderr | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > 'claude' chosen in the application's setup: there, and back while it works (Team: true)
+RUNTIME_ACCOUNT_CHANGED {
+  runId: 'probe_agent_22711ed09df44c95a3da21c46c8e876d',
+  runtimeKind: 'claude_agent_sdk',
+  lostPlatformAgentRunId: 'a1c4e8e6-fd01-4766-80db-6e71f97e95db'
+}
+
+stderr | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > 'claude' chosen in the application's setup: there, and back while it works (Team: true)
+Memory file missing: ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/memory/agent_teams/probe_team_bdc2160e84fb49a1b6232173c4da719f/probe_agent_22711ed09df44c95a3da21c46c8e876d/raw_traces_manifest.json
+
+stderr | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > 'claude' chosen in the application's setup: there, and back while it works (Team: true)
+Claude CLI for run 'probe_agent_22711ed09df44c95a3da21c46c8e876d' does not advertise 'interrupt_cancel_queued_v1'; Stop cannot cancel input the CLI has already queued.
+
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > 'claude' chosen in the application's setup: there, and back while it works (Team: true)
+Creating new workspace for rootPath: ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/applications/configuration-probe/workspace
+Created metadata-only FileSystemWorkspace at ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/applications/configuration-probe/workspace.
+
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > 'claude' chosen in the application's setup: there, and back while it works (Team: true)
+Reusing registered workspace ID: agent_ws_8d16af52ef780cb0e753b0a48c6eb87e7706e4fcff06b604e50102691b99b7b9
+
+stderr | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > 'claude' chosen in the application's setup: there, and back while it works (Team: true)
+RUNTIME_ACCOUNT_CHANGED {
+  runId: 'probe_agent_22711ed09df44c95a3da21c46c8e876d',
+  runtimeKind: 'claude_agent_sdk',
+  lostPlatformAgentRunId: '4e7882dc-fc33-487f-9dc0-23a256d370b3'
+}
+
+stderr | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > 'claude' chosen in the application's setup: there, and back while it works (Team: true)
+Claude CLI for run 'probe_agent_22711ed09df44c95a3da21c46c8e876d' does not advertise 'interrupt_cancel_queued_v1'; Stop cannot cancel input the CLI has already queued.
+
+ ✓ tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > 'claude' chosen in the application's setup: there, and back while it works (Team: true) 17822ms
+ ✓ tests/e2e/applications/app-pages/application-agent-conversation-switch.e2e.test.ts > An app chat switches runtime and model and continues its failed turn (built server, autobyteus-844) > a Save in Configure reaches the conversations that could not switch at once (autobyteus-98) > SV-02: a Save on a failed agent: it answers on the new model, its binding attached again and its open chat told 18603ms
+ ✓ tests/e2e/applications/app-pages/application-agent-conversation-switch.e2e.test.ts > An app chat switches runtime and model and continues its failed turn (built server, autobyteus-844) > a Save in Configure reaches the conversations that could not switch at once (autobyteus-98) > SV-03: a Save on a Team with a failed member: the member answers on the new model, the binding attached again 10078ms
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > 'grok' chosen in the application's setup: there, and back while it works (Team: false)
+Creating new workspace for rootPath: ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/applications/configuration-probe/workspace
+Created metadata-only FileSystemWorkspace at ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/applications/configuration-probe/workspace.
+
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > 'grok' chosen in the application's setup: there, and back while it works (Team: false)
+Reusing registered workspace ID: agent_ws_8d16af52ef780cb0e753b0a48c6eb87e7706e4fcff06b604e50102691b99b7b9
+
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > 'grok' chosen in the application's setup: there, and back while it works (Team: false)
+Creating new workspace for rootPath: ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/applications/configuration-probe/workspace
+Created metadata-only FileSystemWorkspace at ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/applications/configuration-probe/workspace.
+
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > 'grok' chosen in the application's setup: there, and back while it works (Team: false)
+Reusing registered workspace ID: agent_ws_8d16af52ef780cb0e753b0a48c6eb87e7706e4fcff06b604e50102691b99b7b9
+
+stderr | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > 'grok' chosen in the application's setup: there, and back while it works (Team: false)
+Memory file missing: ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/memory/agents/probe_solo_34cd015d3b98437e952c6c957d284f51/raw_traces_manifest.json
+
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > 'grok' chosen in the application's setup: there, and back while it works (Team: false)
+Creating new workspace for rootPath: ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/applications/configuration-probe/workspace
+Created metadata-only FileSystemWorkspace at ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/applications/configuration-probe/workspace.
+
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > 'grok' chosen in the application's setup: there, and back while it works (Team: false)
+Reusing registered workspace ID: agent_ws_8d16af52ef780cb0e753b0a48c6eb87e7706e4fcff06b604e50102691b99b7b9
+
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > 'grok' chosen in the application's setup: there, and back while it works (Team: false)
+Creating new workspace for rootPath: ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/applications/configuration-probe/workspace
+Created metadata-only FileSystemWorkspace at ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/applications/configuration-probe/workspace.
+
+stderr | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > 'grok' chosen in the application's setup: there, and back while it works (Team: false)
+RUNTIME_ACCOUNT_CHANGED {
+  runId: 'probe_solo_34cd015d3b98437e952c6c957d284f51',
+  runtimeKind: 'grok_build',
+  lostPlatformAgentRunId: 'fef3e5a7-b6d3-48e6-8551-751a7085c327'
+}
+
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > 'grok' chosen in the application's setup: there, and back while it works (Team: false)
+Reusing registered workspace ID: agent_ws_8d16af52ef780cb0e753b0a48c6eb87e7706e4fcff06b604e50102691b99b7b9
+
+stderr | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > 'grok' chosen in the application's setup: there, and back while it works (Team: false)
+Memory file missing: ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/memory/agents/probe_solo_34cd015d3b98437e952c6c957d284f51/raw_traces_manifest.json
+
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > 'grok' chosen in the application's setup: there, and back while it works (Team: false)
+Creating new workspace for rootPath: ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/applications/configuration-probe/workspace
+Created metadata-only FileSystemWorkspace at ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/applications/configuration-probe/workspace.
+
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > 'grok' chosen in the application's setup: there, and back while it works (Team: false)
+Reusing registered workspace ID: agent_ws_8d16af52ef780cb0e753b0a48c6eb87e7706e4fcff06b604e50102691b99b7b9
+
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > 'grok' chosen in the application's setup: there, and back while it works (Team: false)
+Creating new workspace for rootPath: ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/applications/configuration-probe/workspace
+Created metadata-only FileSystemWorkspace at ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/applications/configuration-probe/workspace.
+
+stderr | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > 'grok' chosen in the application's setup: there, and back while it works (Team: false)
+RUNTIME_ACCOUNT_CHANGED {
+  runId: 'probe_solo_34cd015d3b98437e952c6c957d284f51',
+  runtimeKind: 'grok_build',
+  lostPlatformAgentRunId: 'fc9f4bf7-d1ca-46d1-a553-023de35749c6'
+}
+
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > 'grok' chosen in the application's setup: there, and back while it works (Team: false)
+Reusing registered workspace ID: agent_ws_8d16af52ef780cb0e753b0a48c6eb87e7706e4fcff06b604e50102691b99b7b9
+
+ ✓ tests/e2e/applications/app-pages/application-agent-conversation-switch.e2e.test.ts > An app chat switches runtime and model and continues its failed turn (built server, autobyteus-844) > a Save in Configure reaches the conversations that could not switch at once (autobyteus-98) > SV-04: a switch that still waits when AutoByteus restarts is applied when the bindings are resumed 22810ms
+ ✓ tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > 'grok' chosen in the application's setup: there, and back while it works (Team: false) 47497ms
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > 'grok' chosen in the application's setup: there, and back while it works (Team: true)
+Creating new workspace for rootPath: ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/applications/configuration-probe/workspace
+Created metadata-only FileSystemWorkspace at ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/applications/configuration-probe/workspace.
+
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > 'grok' chosen in the application's setup: there, and back while it works (Team: true)
+Reusing registered workspace ID: agent_ws_8d16af52ef780cb0e753b0a48c6eb87e7706e4fcff06b604e50102691b99b7b9
+
+ ✓ tests/e2e/applications/app-pages/application-agent-conversation-switch.e2e.test.ts > An app chat switches runtime and model and continues its failed turn (built server, autobyteus-844) > a Save in Configure reaches the conversations that could not switch at once (autobyteus-98) > SV-05: two Saves before any message: only the last model answers, with the hand-over 32260ms
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > 'grok' chosen in the application's setup: there, and back while it works (Team: true)
+Creating new workspace for rootPath: ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/applications/configuration-probe/workspace
+Created metadata-only FileSystemWorkspace at ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/applications/configuration-probe/workspace.
+
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > 'grok' chosen in the application's setup: there, and back while it works (Team: true)
+Reusing registered workspace ID: agent_ws_8d16af52ef780cb0e753b0a48c6eb87e7706e4fcff06b604e50102691b99b7b9
+
+stderr | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > 'grok' chosen in the application's setup: there, and back while it works (Team: true)
+Memory file missing: ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/memory/agent_teams/probe_team_e8f13216909846699b78df1f6d9a680c/probe_agent_2af522bf59e44308b00b2093a9ec003e/raw_traces_manifest.json
+
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > 'grok' chosen in the application's setup: there, and back while it works (Team: true)
+Creating new workspace for rootPath: ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/applications/configuration-probe/workspace
+Created metadata-only FileSystemWorkspace at ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/applications/configuration-probe/workspace.
+
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > 'grok' chosen in the application's setup: there, and back while it works (Team: true)
+Reusing registered workspace ID: agent_ws_8d16af52ef780cb0e753b0a48c6eb87e7706e4fcff06b604e50102691b99b7b9
+
+stderr | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > 'grok' chosen in the application's setup: there, and back while it works (Team: true)
+RUNTIME_ACCOUNT_CHANGED {
+  runId: 'probe_agent_2af522bf59e44308b00b2093a9ec003e',
+  runtimeKind: 'grok_build',
+  lostPlatformAgentRunId: '3f47a5a6-28dd-419f-bd7b-b1e7b3667d3e'
+}
+
+stderr | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > 'grok' chosen in the application's setup: there, and back while it works (Team: true)
+Memory file missing: ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/memory/agent_teams/probe_team_e8f13216909846699b78df1f6d9a680c/probe_agent_2af522bf59e44308b00b2093a9ec003e/raw_traces_manifest.json
+
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > 'grok' chosen in the application's setup: there, and back while it works (Team: true)
+Creating new workspace for rootPath: ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/applications/configuration-probe/workspace
+Created metadata-only FileSystemWorkspace at ~/hdd_drive/t98-api/tmp/application-account-switch-eLDRPq/data/applications/configuration-probe/workspace.
+
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > 'grok' chosen in the application's setup: there, and back while it works (Team: true)
+Reusing registered workspace ID: agent_ws_8d16af52ef780cb0e753b0a48c6eb87e7706e4fcff06b604e50102691b99b7b9
+
+stderr | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > 'grok' chosen in the application's setup: there, and back while it works (Team: true)
+RUNTIME_ACCOUNT_CHANGED {
+  runId: 'probe_agent_2af522bf59e44308b00b2093a9ec003e',
+  runtimeKind: 'grok_build',
+  lostPlatformAgentRunId: 'acac148a-9ea1-4ead-a9ec-869256436d43'
+}
+
+ ✓ tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts > 'grok' chosen in the application's setup: there, and back while it works (Team: true) 48461ms
+stdout | tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts
+prisma:info Starting a sqlite pool with 9 connections.
+
+ ✓ tests/e2e/applications/app-pages/application-agent-conversation-switch.e2e.test.ts > An app chat switches runtime and model and continues its failed turn (built server, autobyteus-844) > a Save in Configure reaches the conversations that could not switch at once (autobyteus-98) > SV-07: a Save for one Team member switches only that member, and a Reset switches both back (AC-002, 005, 011) 30183ms
+stdout | tests/e2e/runtime/runtime-management/agent-runtimes-running-agents.e2e.test.ts
+AgentFactory (Singleton) initialized.
+
+(node:3347792) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/e2e/runtime/runtime-management/agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs)
+Platform detection: Windows=false
+App root directory: ~/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-98-configure-switches-running/autobyteus-server-ts
+App data directory: ~/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-98-configure-switches-running/autobyteus-server-ts/tests/.tmp/server-data
+Custom app data directory set to: ~/hdd_drive/t98-api/tmp/agent-runtimes-agents-e2e-VeV0NT/data
+Updated config file path to ~/hdd_drive/t98-api/tmp/agent-runtimes-agents-e2e-VeV0NT/data/.env
+Loading environment from: ~/hdd_drive/t98-api/tmp/agent-runtimes-agents-e2e-VeV0NT/data/.env
+◇ injected env (3) from ../../../../t98-api/tmp/agent-runtimes-agents-e2e-VeV0NT/data/.env // tip: ◈ secrets for agents [www.dotenvx.com]
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: ~/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-98-configure-switches-running/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: ~/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-98-configure-switches-running/autobyteus-server-ts
+APP DATA DIRECTORY: ~/hdd_drive/t98-api/tmp/agent-runtimes-agents-e2e-VeV0NT/data
+DB DIRECTORY: ~/hdd_drive/t98-api/tmp/agent-runtimes-agents-e2e-VeV0NT/data/db
+LOGS DIRECTORY: ~/hdd_drive/t98-api/tmp/agent-runtimes-agents-e2e-VeV0NT/data/logs
+DOWNLOAD DIRECTORY: ~/hdd_drive/t98-api/tmp/agent-runtimes-agents-e2e-VeV0NT/data/download
+MEMORY DIRECTORY: ~/hdd_drive/t98-api/tmp/agent-runtimes-agents-e2e-VeV0NT/data/memory
+============================================================
+
+stdout | tests/e2e/runtime/runtime-management/agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs)
+prisma:info Starting a sqlite pool with 9 connections.
+
+stdout | tests/e2e/runtime/runtime-management/agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs)
+[2026-12-26T23:25:37.583Z] [INFO] [secret-management.vault] Secret vault: application database
+
+stdout | tests/e2e/runtime/runtime-management/agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs)
+Initialized server settings service with 43 predefined settings
+
+stdout | tests/e2e/runtime/runtime-management/agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs)
+CachedMcpServerConfigProvider initialized with a full in-memory cache strategy.
+AgentRunManager initialized.
+
+stderr | tests/e2e/runtime/runtime-management/agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs)
+Node access: local control socket not opened. The node's local control socket path is 104 bytes, longer than the 103 bytes a Unix socket path may have: ~/hdd_drive/t98-api/tmp/agent-runtimes-agents-e2e-VeV0NT/data/node-access/local-control.sock. Use a shorter data folder path.
+
+stdout | tests/e2e/runtime/runtime-management/agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs)
+Loading workspace packages to trigger registration...
+
+stdout | tests/e2e/runtime/runtime-management/agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs)
+Successfully loaded workspace packages.
+
+stdout | tests/e2e/runtime/runtime-management/agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs)
+Creating temp workspace at: ~/hdd_drive/t98-api/tmp/agent-runtimes-agents-e2e-VeV0NT/data/temp_workspace
+Created metadata-only FileSystemWorkspace at ~/hdd_drive/t98-api/tmp/agent-runtimes-agents-e2e-VeV0NT/data/temp_workspace.
+Initialized TempWorkspace at ~/hdd_drive/t98-api/tmp/agent-runtimes-agents-e2e-VeV0NT/data/temp_workspace with fixed ID 'temp_ws_default'
+Temp workspace created and cached with ID: temp_ws_default
+
+stdout | tests/e2e/runtime/runtime-management/agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs)
+Registering agent customization processors...
+Input processor definition 'WorkspacePathSanitizationProcessor' (class: 'WorkspacePathSanitizationProcessor') registered successfully.
+Registered input processor 'WorkspacePathSanitizationProcessor'.
+Input processor definition 'UserInputContextBuildingProcessor' (class: 'UserInputContextBuildingProcessor') registered successfully.
+Registered input processor 'UserInputContextBuildingProcessor'.
+LLM response processor definition 'MediaUrlTransformerProcessor' (class: 'MediaUrlTransformerProcessor') registered successfully.
+Registered LLM response processor 'MediaUrlTransformerProcessor'.
+Agent customization processor registration complete.
+
+stdout | tests/e2e/runtime/runtime-management/agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs)
+Successfully registered tool definition: 'read_file'
+Successfully registered tool definition: 'write_file'
+Successfully registered tool definition: 'edit_file'
+Successfully registered tool definition: 'run_bash'
+Successfully registered tool definition: 'search_web'
+Successfully registered tool definition: 'download_media'
+Successfully registered tool definition: 'read_url'
+
+stdout | tests/e2e/runtime/runtime-management/agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs)
+Registered required tool unit: Core Tools
+
+stdout | tests/e2e/runtime/runtime-management/agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs)
+Successfully registered tool definition: 'get_project_task'
+Successfully registered tool definition: 'list_projects'
+Successfully registered tool definition: 'list_project_tasks'
+Successfully registered tool definition: 'search_project_tasks'
+Successfully registered tool definition: 'create_project'
+Successfully registered tool definition: 'update_project'
+Successfully registered tool definition: 'create_task'
+Successfully registered tool definition: 'update_task'
+
+stdout | tests/e2e/runtime/runtime-management/agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs)
+Registered required tool unit: Project Task Tools
+
+stdout | tests/e2e/runtime/runtime-management/agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs)
+Successfully registered tool definition: 'delegate_task'
+Successfully registered tool definition: 'get_agent_status'
+Successfully registered tool definition: 'get_agent_runtime_model'
+Successfully registered tool definition: 'update_agent_runtime_model'
+Successfully registered tool definition: 'generate_image'
+Successfully registered tool definition: 'edit_image'
+Successfully registered tool definition: 'generate_speech'
+Successfully registered tool definition: 'generate_video'
+Registered required tool unit: Task Delegation Tools
+Registered required tool unit: Delegated Agent Tools
+Registered required tool unit: Media Tools
+
+stdout | tests/e2e/runtime/runtime-management/agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs)
+Successfully registered tool definition: 'publish_artifacts'
+
+stdout | tests/e2e/runtime/runtime-management/agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs)
+Registered required tool unit: Published Artifact Tools
+
+stdout | tests/e2e/runtime/runtime-management/agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs)
+Successfully registered tool definition: 'list_available_agents'
+Successfully registered tool definition: 'list_peer_nodes'
+Successfully registered tool definition: 'list_running_agents'
+
+stdout | tests/e2e/runtime/runtime-management/agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs)
+Registered required tool unit: Agent Discovery Tools
+
+stdout | tests/e2e/runtime/runtime-management/agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs)
+Successfully registered tool definition: 'send_message_to'
+Successfully registered tool definition: 'get_handoff_rules'
+
+stdout | tests/e2e/runtime/runtime-management/agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs)
+Registered required tool unit: Agent Communication Tools
+
+stdout | tests/e2e/runtime/runtime-management/agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs)
+Successfully registered tool definition: 'search_memory'
+
+stdout | tests/e2e/runtime/runtime-management/agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs)
+Registered required tool unit: Memory Tools
+
+stdout | tests/e2e/runtime/runtime-management/agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs)
+Successfully registered tool definition: 'list_available_agent_runtimes'
+Successfully registered tool definition: 'propose_runtime_and_model'
+
+stdout | tests/e2e/runtime/runtime-management/agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs)
+Registered required tool unit: Agent Runtime Tools
+
+stdout | tests/e2e/runtime/runtime-management/agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs)
+Registered required tool unit: Browser Tools
+
+stdout | tests/e2e/runtime/runtime-management/agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs)
+Successfully registered tool definition: 'search_web'
+
+stderr | tests/e2e/runtime/runtime-management/agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs)
+Overwriting existing tool definition for name: 'search_web'
+
+stdout | tests/e2e/runtime/runtime-management/agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs)
+Registered required tool unit: Search Tools
+
+ × tests/e2e/applications/app-pages/application-agent-conversation-switch.e2e.test.ts > An app chat switches runtime and model and continues its failed turn (built server, autobyteus-844) > a Save in Configure reaches the conversations that could not switch at once (autobyteus-98) > SV-06: with the model server of the Team's shared default off, a member's pick is saved and followed (AC-012) 33477ms
+   → expected { memberAddress: '/helper', …(7) } to match object { …(2) }
+(10 matching properties omitted from actual)
+(node:3348030) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/e2e/runtime/runtime-management/agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs) > RA-01 Application launch readiness for Codex keeps its rule and reason text through the sign-in reader (SCN-A3) 6172ms
+ ✓ tests/e2e/runtime/runtime-management/agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs) > RA-02 Application launch readiness for Claude: signed out (JSON + exit 1) keeps today's reason, signed in is runnable 3729ms
+stdout | tests/e2e/runtime/runtime-management/agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs) > RA-03 Update is refused while a standalone Codex agent runs and allowed once it has ended (AC-004)
+Agent Definition created successfully with ID: runtime-count-agent
+
+stdout | tests/e2e/runtime/runtime-management/agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs) > RA-03 Update is refused while a standalone Codex agent runs and allowed once it has ended (AC-004)
+Creating new workspace for rootPath: ~/hdd_drive/t98-api/tmp/agent-runtimes-agents-e2e-VeV0NT/data/workspace
+Created metadata-only FileSystemWorkspace at ~/hdd_drive/t98-api/tmp/agent-runtimes-agents-e2e-VeV0NT/data/workspace.
+
+stdout | tests/e2e/runtime/runtime-management/agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs) > RA-03 Update is refused while a standalone Codex agent runs and allowed once it has ended (AC-004)
+Created and registered workspace ID: agent_ws_c3bba4c0c17e1a9f817a071c9e47623d8131d01926111a746860907d6b2115c1
+
+stdout | tests/e2e/runtime/runtime-management/agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs) > RA-03 Update is refused while a standalone Codex agent runs and allowed once it has ended (AC-004)
+Creating new workspace for rootPath: ~/hdd_drive/t98-api/tmp/agent-runtimes-agents-e2e-VeV0NT/data/workspace
+Created metadata-only FileSystemWorkspace at ~/hdd_drive/t98-api/tmp/agent-runtimes-agents-e2e-VeV0NT/data/workspace.
+
+stdout | tests/e2e/runtime/runtime-management/agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs) > RA-03 Update is refused while a standalone Codex agent runs and allowed once it has ended (AC-004)
+Reusing registered workspace ID: agent_ws_c3bba4c0c17e1a9f817a071c9e47623d8131d01926111a746860907d6b2115c1
+
+stderr | tests/e2e/runtime/runtime-management/agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs) > RA-03 Update is refused while a standalone Codex agent runs and allowed once it has ended (AC-004)
+Memory file missing: ~/hdd_drive/t98-api/tmp/agent-runtimes-agents-e2e-VeV0NT/data/memory/agents/runtime_count_agent_1ee28f6713cb490f84cbdf9543abf8f6/raw_traces_manifest.json
+
+ ✓ tests/e2e/runtime/runtime-management/agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs) > RA-03 Update is refused while a standalone Codex agent runs and allowed once it has ended (AC-004) 4521ms
+stdout | tests/e2e/runtime/runtime-management/agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs) > RA-04 a live Application team member counts too: Brief Studio's drafting run blocks Codex's Update, alone and with a standalone agent (AC-004, SR-011/AR-008)
+Creating new workspace for rootPath: ~/hdd_drive/t98-api/tmp/agent-runtimes-agents-e2e-VeV0NT/data/applications/brief-studio/workspace
+Created metadata-only FileSystemWorkspace at ~/hdd_drive/t98-api/tmp/agent-runtimes-agents-e2e-VeV0NT/data/applications/brief-studio/workspace.
+
+stdout | tests/e2e/runtime/runtime-management/agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs) > RA-04 a live Application team member counts too: Brief Studio's drafting run blocks Codex's Update, alone and with a standalone agent (AC-004, SR-011/AR-008)
+Created and registered workspace ID: agent_ws_537f58a94787977765e5f0146be1f157e37266e30139d1b7c2a72c8cf69ab249
+
+stdout | tests/e2e/runtime/runtime-management/agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs) > RA-04 a live Application team member counts too: Brief Studio's drafting run blocks Codex's Update, alone and with a standalone agent (AC-004, SR-011/AR-008)
+Creating new workspace for rootPath: ~/hdd_drive/t98-api/tmp/agent-runtimes-agents-e2e-VeV0NT/data/applications/brief-studio/workspace
+Created metadata-only FileSystemWorkspace at ~/hdd_drive/t98-api/tmp/agent-runtimes-agents-e2e-VeV0NT/data/applications/brief-studio/workspace.
+
+stdout | tests/e2e/runtime/runtime-management/agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs) > RA-04 a live Application team member counts too: Brief Studio's drafting run blocks Codex's Update, alone and with a standalone agent (AC-004, SR-011/AR-008)
+Reusing registered workspace ID: agent_ws_537f58a94787977765e5f0146be1f157e37266e30139d1b7c2a72c8cf69ab249
+
+stderr | tests/e2e/runtime/runtime-management/agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs) > RA-04 a live Application team member counts too: Brief Studio's drafting run blocks Codex's Update, alone and with a standalone agent (AC-004, SR-011/AR-008)
+Memory file missing: ~/hdd_drive/t98-api/tmp/agent-runtimes-agents-e2e-VeV0NT/data/memory/agent_teams/brief_studio_team_f5331fc726f14200a47af6714d289d3a/brief_studio_researcher_ce67613c4c044fc99b3b909b825cc156/raw_traces_manifest.json
+
+stdout | tests/e2e/runtime/runtime-management/agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs) > RA-04 a live Application team member counts too: Brief Studio's drafting run blocks Codex's Update, alone and with a standalone agent (AC-004, SR-011/AR-008)
+Creating new workspace for rootPath: ~/hdd_drive/t98-api/tmp/agent-runtimes-agents-e2e-VeV0NT/data/workspace
+Created metadata-only FileSystemWorkspace at ~/hdd_drive/t98-api/tmp/agent-runtimes-agents-e2e-VeV0NT/data/workspace.
+
+stdout | tests/e2e/runtime/runtime-management/agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs) > RA-04 a live Application team member counts too: Brief Studio's drafting run blocks Codex's Update, alone and with a standalone agent (AC-004, SR-011/AR-008)
+Reusing registered workspace ID: agent_ws_c3bba4c0c17e1a9f817a071c9e47623d8131d01926111a746860907d6b2115c1
+
+stdout | tests/e2e/runtime/runtime-management/agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs) > RA-04 a live Application team member counts too: Brief Studio's drafting run blocks Codex's Update, alone and with a standalone agent (AC-004, SR-011/AR-008)
+Creating new workspace for rootPath: ~/hdd_drive/t98-api/tmp/agent-runtimes-agents-e2e-VeV0NT/data/workspace
+Created metadata-only FileSystemWorkspace at ~/hdd_drive/t98-api/tmp/agent-runtimes-agents-e2e-VeV0NT/data/workspace.
+
+stdout | tests/e2e/runtime/runtime-management/agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs) > RA-04 a live Application team member counts too: Brief Studio's drafting run blocks Codex's Update, alone and with a standalone agent (AC-004, SR-011/AR-008)
+Reusing registered workspace ID: agent_ws_c3bba4c0c17e1a9f817a071c9e47623d8131d01926111a746860907d6b2115c1
+
+stderr | tests/e2e/runtime/runtime-management/agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs) > RA-04 a live Application team member counts too: Brief Studio's drafting run blocks Codex's Update, alone and with a standalone agent (AC-004, SR-011/AR-008)
+Memory file missing: ~/hdd_drive/t98-api/tmp/agent-runtimes-agents-e2e-VeV0NT/data/memory/agents/runtime_count_agent_85c6202c16a14c79833e4c6ed6514d2a/raw_traces_manifest.json
+
+ ✓ tests/e2e/runtime/runtime-management/agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs) > RA-04 a live Application team member counts too: Brief Studio's drafting run blocks Codex's Update, alone and with a standalone agent (AC-004, SR-011/AR-008) 11703ms
+stdout | tests/e2e/runtime/runtime-management/agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs)
+prisma:info Starting a sqlite pool with 9 connections.
+
+ ✓ tests/e2e/shutdown/embedded-ipc-shutdown.e2e.test.ts > embedded server over the desktop shell's shutdown IPC > EIS-1 announces readiness, starts and listens, and a shell stop request ends it with complete and exit 0 147506ms
+stdout | tests/e2e/applications/app-pages/application-agent-conversation-codex-failure.e2e.test.ts > A failed turn on Codex, as an application sees it (autobyteus-789) > CONV-C01: a failed Codex turn reaches the application as one ERROR and nothing after it; the read shows its TURN_FAILURE at once; the binding is FAILED, not read as ended, and an idle shutdown ends it
+CONV-C01 events: ["TURN_STARTED","ERROR"] ERROR: {"type":"ERROR","message":"unexpected status 401 Unauthorized: Incorrect API key provided: sk-conv7*********************4b87. You can find your API key at https://platform.openai.com/account/api-keys., url: https://api.openai.com/v1/responses, cf-ray: a703dd3a3a742281-TXL, request id: req_8f0c3d2d288f4f8bb443b508125ae16d, auth error: 401, auth error code: invalid_api_key"}
+
+ ✓ tests/e2e/applications/app-pages/application-agent-conversation-codex-failure.e2e.test.ts > A failed turn on Codex, as an application sees it (autobyteus-789) > CONV-C01: a failed Codex turn reaches the application as one ERROR and nothing after it; the read shows its TURN_FAILURE at once; the binding is FAILED, not read as ended, and an idle shutdown ends it 48521ms
+(node:3351663) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/e2e/shutdown/embedded-ipc-shutdown.e2e.test.ts > embedded server over the desktop shell's shutdown IPC > EIS-2 a channel the shell closes during start-up ends the server with exit 1 and one readiness failure line 89859ms
+ × tests/e2e/startup/data-folder-state-locations.e2e.test.ts > a built server's state locations come only from its data folder > ignores DATABASE_URL, AUTOBYTEUS_MEMORY_DIR and AUTOBYTEUS_LOG_DIR from its environment and its .env 96300ms
+   → The server did not start: Platform detection: Windows=false
+App root directory: ~/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-98-configure-switches-running/autobyteus-server-ts
+App data directory: ~/hdd_drive/t98-api/tmp/data-folder-locations-oSvVI3/x
+Config file path: ~/hdd_drive/t98-api/tmp/data-folder-locations-oSvVI3/x/.env
+Loading environment from: ~/hdd_drive/t98-api/tmp/data-folder-locations-oSvVI3/x/.env
+◇ injected env (4) from ../../../../t98-api/tmp/data-folder-locations-oSvVI3/x/.env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+Environment variables loaded successfully
+Server public base URL configured to: http://127.0.0.1:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: ~/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-98-configure-switches-running/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://127.0.0.1:8000
+APP ROOT DIRECTORY: ~/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-98-configure-switches-running/autobyteus-server-ts
+APP DATA DIRECTORY: ~/hdd_drive/t98-api/tmp/data-folder-locations-oSvVI3/x
+DB DIRECTORY: ~/hdd_drive/t98-api/tmp/data-folder-locations-oSvVI3/x/db
+LOGS DIRECTORY: ~/hdd_drive/t98-api/tmp/data-folder-locations-oSvVI3/x/logs
+DOWNLOAD DIRECTORY: ~/hdd_drive/t98-api/tmp/data-folder-locations-oSvVI3/x/download
+MEMORY DIRECTORY: ~/hdd_drive/t98-api/tmp/data-folder-locations-oSvVI3/x/memory
+============================================================
+AgentFactory (Singleton) initialized.
+Running Prisma migrations...
+Using Prisma engine overrides from bundled: ~/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-98-configure-switches-running/node_modules/.pnpm/@prisma+engines@5.22.0/node_modules/@prisma/engines (query=libquery_engine-debian-openssl-3.0.x.so.node, schema=schema-engine-debian-openssl-3.0.x)
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "production.db" at "file:~/hdd_drive/t98-api/tmp/data-folder-locations-oSvVI3/x/db/production.db"
+
+SQLite database production.db created at file:~/hdd_drive/t98-api/tmp/data-folder-locations-oSvVI3/x/db/production.db
+
+28 migrations found in prisma/migrations
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+
+ × tests/e2e/shutdown/native-standalone-host-shutdown.e2e.test.ts > full standalone native command ownership > stops an ended run's commands at run end and drains the active run's at host close, without touching unrelated resources 102467ms
+   → Command failed: ~/.nvm/versions/node/v22.23.2/bin/node ~/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-98-configure-switches-running/autobyteus-server-ts/tests/e2e/shutdown/native-standalone-host-fixture.mjs
+
+{"case":"native-standalone-host-shutdown","date":"2026-12-26T23:30:43.706Z","own":"~/hdd_drive/t98-api/tmp/native-standalone-shutdown-Gw83sU","steps":[{"step":"cleanup forced","value":3352482,"at":"2026-12-26T23:31:43.878Z"}],"hostPid":3352482,"result":"Fail","error":"Error: Timed out: standalone ready\n    at wait (file://~/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-98-configure-switches-running/autobyteus-server-ts/tests/e2e/shutdown/native-standalone-host-fixture.mjs:19:228)\n    at async file://~/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-98-configure-switches-running/autobyteus-server-ts/tests/e2e/shutdown/native-standalone-host-fixture.mjs:79:3","childrenAbsent":true,"rootRemoved":true}
+
+
+ × tests/e2e/shutdown/busy-run-stop-now.e2e.test.ts > stop now with a busy run > server: Terminate and SIGTERM interrupt the busy turn, exit within the bound and leave nothing behind 101510ms
+   → Command failed: ~/.nvm/versions/node/v22.23.2/bin/node ~/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-98-configure-switches-running/autobyteus-server-ts/tests/e2e/shutdown/busy-run-stop-now-fixture.mjs
+
+{"result":"Fail","error":"Error: Timed out: first health\n    at wait (file://~/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-98-configure-switches-running/autobyteus-server-ts/tests/e2e/shutdown/busy-run-stop-now-fixture.mjs:28:165)\n    at async startServer (file://~/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-98-configure-switches-running/autobyteus-server-ts/tests/e2e/shutdown/busy-run-stop-now-fixture.mjs:76:3)\n    at async file://~/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-98-configure-switches-running/autobyteus-server-ts/tests/e2e/shutdown/busy-run-stop-now-fixture.mjs:105:17","terminate":null,"shutdown":null,"history":null,"rootRemoved":true}
+
+
+ × tests/e2e/shutdown/busy-run-stop-now.e2e.test.ts > stop now with a busy run > application: an application terminating its busy run interrupts the turn 76682ms
+   → Command failed: ~/.nvm/versions/node/v22.23.2/bin/node ~/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-98-configure-switches-running/autobyteus-server-ts/tests/e2e/shutdown/busy-application-terminate-fixture.mjs
+
+{"result":"Fail","error":"Error: Timed out: standalone ready\n    at wait (file://~/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-98-configure-switches-running/autobyteus-server-ts/tests/e2e/shutdown/busy-application-terminate-fixture.mjs:24:165)\n    at async file://~/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-98-configure-switches-running/autobyteus-server-ts/tests/e2e/shutdown/busy-application-terminate-fixture.mjs:76:3","applicationTerminate":null,"close":null,"rootRemoved":true}
+
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/e2e/shutdown/busy-run-stop-now.e2e.test.ts > stop now with a busy run > server: Terminate and SIGTERM interrupt the busy turn, exit within the bound and leave nothing behind
+Error: Command failed: ~/.nvm/versions/node/v22.23.2/bin/node ~/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-98-configure-switches-running/autobyteus-server-ts/tests/e2e/shutdown/busy-run-stop-now-fixture.mjs
+
+{"result":"Fail","error":"Error: Timed out: first health\n    at wait (file://~/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-98-configure-switches-running/autobyteus-server-ts/tests/e2e/shutdown/busy-run-stop-now-fixture.mjs:28:165)\n    at async startServer (file://~/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-98-configure-switches-running/autobyteus-server-ts/tests/e2e/shutdown/busy-run-stop-now-fixture.mjs:76:3)\n    at async file://~/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-98-configure-switches-running/autobyteus-server-ts/tests/e2e/shutdown/busy-run-stop-now-fixture.mjs:105:17","terminate":null,"shutdown":null,"history":null,"rootRemoved":true}
+
+
+ ❯ runFixture tests/e2e/shutdown/busy-run-stop-now.e2e.test.ts:31:11
+     29|   } catch (error) {
+     30|     const output = error as Error & { stdout?: string; stderr?: string…
+     31|     throw new Error(`${output.message}\n${output.stdout ?? ''}\n${outp…
+       |           ^
+     32|   }
+     33| };
+ ❯ tests/e2e/shutdown/busy-run-stop-now.e2e.test.ts:37:21
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+ FAIL  tests/e2e/shutdown/busy-run-stop-now.e2e.test.ts > stop now with a busy run > application: an application terminating its busy run interrupts the turn
+Error: Command failed: ~/.nvm/versions/node/v22.23.2/bin/node ~/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-98-configure-switches-running/autobyteus-server-ts/tests/e2e/shutdown/busy-application-terminate-fixture.mjs
+
+{"result":"Fail","error":"Error: Timed out: standalone ready\n    at wait (file://~/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-98-configure-switches-running/autobyteus-server-ts/tests/e2e/shutdown/busy-application-terminate-fixture.mjs:24:165)\n    at async file://~/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-98-configure-switches-running/autobyteus-server-ts/tests/e2e/shutdown/busy-application-terminate-fixture.mjs:76:3","applicationTerminate":null,"close":null,"rootRemoved":true}
+
+
+ ❯ runFixture tests/e2e/shutdown/busy-run-stop-now.e2e.test.ts:31:11
+     29|   } catch (error) {
+     30|     const output = error as Error & { stdout?: string; stderr?: string…
+     31|     throw new Error(`${output.message}\n${output.stdout ?? ''}\n${outp…
+       |           ^
+     32|   }
+     33| };
+ ❯ tests/e2e/shutdown/busy-run-stop-now.e2e.test.ts:48:21
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+ FAIL  tests/e2e/shutdown/native-standalone-host-shutdown.e2e.test.ts > full standalone native command ownership > stops an ended run's commands at run end and drains the active run's at host close, without touching unrelated resources
+Error: Command failed: ~/.nvm/versions/node/v22.23.2/bin/node ~/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-98-configure-switches-running/autobyteus-server-ts/tests/e2e/shutdown/native-standalone-host-fixture.mjs
+
+{"case":"native-standalone-host-shutdown","date":"2026-12-26T23:30:43.706Z","own":"~/hdd_drive/t98-api/tmp/native-standalone-shutdown-Gw83sU","steps":[{"step":"cleanup forced","value":3352482,"at":"2026-12-26T23:31:43.878Z"}],"hostPid":3352482,"result":"Fail","error":"Error: Timed out: standalone ready\n    at wait (file://~/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-98-configure-switches-running/autobyteus-server-ts/tests/e2e/shutdown/native-standalone-host-fixture.mjs:19:228)\n    at async file://~/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-98-configure-switches-running/autobyteus-server-ts/tests/e2e/shutdown/native-standalone-host-fixture.mjs:79:3","childrenAbsent":true,"rootRemoved":true}
+
+
+ ❯ tests/e2e/shutdown/native-standalone-host-shutdown.e2e.test.ts:28:13
+     26|     } catch (error) {
+     27|       const output = error as Error & { stdout?: string; stderr?: stri…
+     28|       throw new Error(`${output.message}\n${output.stdout ?? ''}\n${ou…
+       |             ^
+     29|     }
+     30|   }, 160_000);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+
+ FAIL  tests/e2e/startup/data-folder-state-locations.e2e.test.ts > a built server's state locations come only from its data folder > ignores DATABASE_URL, AUTOBYTEUS_MEMORY_DIR and AUTOBYTEUS_LOG_DIR from its environment and its .env
+Error: The server did not start: Platform detection: Windows=false
+App root directory: ~/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-98-configure-switches-running/autobyteus-server-ts
+App data directory: ~/hdd_drive/t98-api/tmp/data-folder-locations-oSvVI3/x
+Config file path: ~/hdd_drive/t98-api/tmp/data-folder-locations-oSvVI3/x/.env
+Loading environment from: ~/hdd_drive/t98-api/tmp/data-folder-locations-oSvVI3/x/.env
+◇ injected env (4) from ../../../../t98-api/tmp/data-folder-locations-oSvVI3/x/.env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+Environment variables loaded successfully
+Server public base URL configured to: http://127.0.0.1:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: ~/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-98-configure-switches-running/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://127.0.0.1:8000
+APP ROOT DIRECTORY: ~/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-98-configure-switches-running/autobyteus-server-ts
+APP DATA DIRECTORY: ~/hdd_drive/t98-api/tmp/data-folder-locations-oSvVI3/x
+DB DIRECTORY: ~/hdd_drive/t98-api/tmp/data-folder-locations-oSvVI3/x/db
+LOGS DIRECTORY: ~/hdd_drive/t98-api/tmp/data-folder-locations-oSvVI3/x/logs
+DOWNLOAD DIRECTORY: ~/hdd_drive/t98-api/tmp/data-folder-locations-oSvVI3/x/download
+MEMORY DIRECTORY: ~/hdd_drive/t98-api/tmp/data-folder-locations-oSvVI3/x/memory
+============================================================
+AgentFactory (Singleton) initialized.
+Running Prisma migrations...
+Using Prisma engine overrides from bundled: ~/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-98-configure-switches-running/node_modules/.pnpm/@prisma+engines@5.22.0/node_modules/@prisma/engines (query=libquery_engine-debian-openssl-3.0.x.so.node, schema=schema-engine-debian-openssl-3.0.x)
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "production.db" at "file:~/hdd_drive/t98-api/tmp/data-folder-locations-oSvVI3/x/db/production.db"
+
+SQLite database production.db created at file:~/hdd_drive/t98-api/tmp/data-folder-locations-oSvVI3/x/db/production.db
+
+28 migrations found in prisma/migrations
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+
+ ❯ tests/e2e/startup/data-folder-state-locations.e2e.test.ts:72:40
+     70|     while (!output.includes("Server listening on 127.0.0.1:0")) {
+     71|       if (child.exitCode !== null) throw new Error(`The server exited:…
+     72|       if (Date.now() > deadline) throw new Error(`The server did not s…
+       |                                        ^
+     73|       await new Promise((resolve) => setTimeout(resolve, 100));
+     74|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
+
+ FAIL  tests/e2e/applications/app-pages/application-agent-conversation-switch.e2e.test.ts > An app chat switches runtime and model and continues its failed turn (built server, autobyteus-844) > a Save in Configure reaches the conversations that could not switch at once (autobyteus-98) > SV-06: with the model server of the Team's shared default off, a member's pick is saved and followed (AC-012)
+AssertionError: expected { memberAddress: '/helper', …(7) } to match object { …(2) }
+(10 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "llmModelIdentifier": "gpt-e2e",
+-   "runtimeKind": "codex_app_server",
++   "llmModelIdentifier": "switch-first:lmstudio@127.0.0.1:46449",
++   "runtimeKind": "autobyteus",
+  }
+
+ ❯ tests/e2e/applications/app-pages/application-agent-conversation-switch.e2e.test.ts:777:53
+    775|       const view = (await rest("GET", `/applications/${encodeURICompon…
+    776|       const slot = (view.slots as Json[]).find((entry) => entry.slot.s…
+    777|       // By address: the leaves are ordered by member address. The oth…
+       |                                                     ^
+    778|       const leafOf = (memberAddress: string) => (slot.effectiveConfigu…
+    779|       expect(leafOf(MEMBER)).toMatchObject(CODEX);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯
+
+
+ Test Files  4 failed | 8 passed | 1 skipped (13)
+      Tests  5 failed | 64 passed | 2 skipped (71)
+   Start at  00:09:37
+   Duration  1414.45s (transform 15.19s, setup 1.79s, import 22.33s, tests 2608.76s, environment 2ms)
+
+exit 1  2026-12-27 00:33:11

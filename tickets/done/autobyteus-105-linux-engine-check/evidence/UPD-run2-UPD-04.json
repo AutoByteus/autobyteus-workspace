@@ -1,0 +1,52 @@
+{
+  "create": {
+    "ok": true,
+    "code": null,
+    "message": null
+  },
+  "run": {
+    "ok": true,
+    "code": null,
+    "message": null,
+    "exitCode": 0,
+    "stdout": "made-by-the-agent\n"
+  },
+  "list": {
+    "ok": true,
+    "code": null,
+    "message": null,
+    "names": [
+      "Research",
+      null
+    ]
+  },
+  "destroy": {
+    "ok": true,
+    "code": null,
+    "message": null
+  },
+  "runAfterDestroy": {
+    "ok": false,
+    "code": "COMPUTER_NOT_FOUND",
+    "message": "There is no computer cmp_52e9384d68 on this node (your list of computers shows the ones you may use; a temporary computer unused for 30 minutes is removed)."
+  },
+  "stop": {
+    "ok": true,
+    "code": null,
+    "message": null
+  },
+  "stoppedState": {
+    "name": "Research",
+    "ownerKind": "user",
+    "kind": "plain",
+    "folders": [],
+    "state": "stopped"
+  },
+  "startedAgainByName": {
+    "ok": true,
+    "code": null,
+    "message": null,
+    "stdout": "kept-file\n"
+  },
+  "hostDockerCalls": 0
+}

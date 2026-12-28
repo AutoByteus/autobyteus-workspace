@@ -1,0 +1,7 @@
+migrationId=20261220_label_saved_keys
+displayName=Label saved API keys
+statusSummary={"scannedCount":2,"migratedCount":2,"skippedCount":0,"failedCount":0}
+error=
+details=
+{"itemId":"key-labels","status":"MIGRATED","message":"Done"}
+{"itemId":"old-settings","status":"MIGRATED","message":"Done"}

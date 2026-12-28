@@ -35,6 +35,7 @@ const runScopedMcpMessage = async (kind: "team" | "org") => {
       return new MemberExecutionContext({ teamScoped: true, collaborationRole: "team_member", inOrganization: false, identity: createCollaborationMemberExecutionIdentity({ root,
         memberAddress: "/coordinator", agentRunId: "org-live-member" }),
       authoredEnclosingScopeInstruction: "You coordinate this organization.",
+      teamToolNames: null,
       collaboration: new MemberCollaborationContext({ deliverLogicalMessage: deliver }),
       tasks: { root, delegationSource: async () => { throw new Error("unused"); }, ownedTaskOf: () => null,
         submitTaskResult: async () => { throw new Error("unused"); },
@@ -72,7 +73,7 @@ const runScopedMcpMessage = async (kind: "team" | "org") => {
   try {
     const dispatch = await backend.dispatchUserInput({ kind: "start_turn", message: new AgentInputUserMessage(
       `Use the AutoByteus agent tools MCP send_message_to tool to send '${marker}' to recipient_address /recipient. Report the tool's result.`) });
-    expect(dispatch.forwarded).toBe(true);
+    expect(dispatch).toMatchObject({ forwarded: true });
     for (let attempt = 0; attempt < 180 && !events.some((event) => event.eventType === AgentRunEventType.TURN_COMPLETED); attempt++)
       await new Promise((resolve) => setTimeout(resolve, 500));
     const report = { base, deliveries, dispatch, events };

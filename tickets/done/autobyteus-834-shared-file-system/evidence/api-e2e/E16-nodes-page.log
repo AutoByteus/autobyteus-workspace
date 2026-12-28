@@ -1,0 +1,13 @@
+# Case: E16
+# Command: node tools/e16.mjs
+# Commits: AutoByteus 7d07dfc871 (product 6f62379da8), extensions 28cffb6, file server d2b23db
+# Environment: VMs: e834-a (office, Ubuntu 24.04, kernel 7.0), e834-b (laptop, 6.8), e834-c (study, 7.0); built server in each, page in headless Chrome
+# Date (UTC): 2026-12-23; times in the lines are UTC
+
+22:40:45 en /nodes | mentions NFS: false | main: Manage Nodes | Memory Sync | Phone Setup | Docker Guide | THIS NODE | Embedded Node | Embedded | http://192.168.64.22:8000 | Private network | No network provider is installed on this node. | Install one in Extensions | LOCAL NETWORK | Visible on my local netw
+22:40:53 en /nodes?nodeTab=manage | mentions NFS: false | main: Manage Nodes | Memory Sync | Phone Setup | Docker Guide | THIS NODE | Embedded Node | Embedded | http://192.168.64.22:8000 | Private network | No network provider is installed on this node. | Install one in Extensions | LOCAL NETWORK | Visible on my local netw
+22:41:02 en /nodes?nodeTab=nfsGuide | mentions NFS: false | main: Manage Nodes | Memory Sync | Phone Setup | Docker Guide | THIS NODE | Embedded Node | Embedded | http://192.168.64.22:8000 | Private network | No network provider is installed on this node. | Install one in Extensions | LOCAL NETWORK | Visible on my local netw
+22:41:30 zh-CN /nodes | mentions NFS: false | main: 管理节点 | 记忆同步 | 手机设置 | Docker 指南 | 本节点 | Embedded Node | 内置 | http://192.168.64.22:8000 | 私有网络 | 此节点未安装网络提供方。 | 在扩展中安装 | 局域网 | 在我的局域网中可见 | 关 | 此局域网上的其他 AutoByteus 节点可以看到此节点的名称和地址，并可请求与它配对。此网络之外的任何人都看不到它。 | 控制者 | office | 此 AutoByteus | 自 2026年12月23日 起 · 最近使用 202
+22:41:39 zh-CN /nodes?nodeTab=manage | mentions NFS: false | main: 管理节点 | 记忆同步 | 手机设置 | Docker 指南 | 本节点 | Embedded Node | 内置 | http://192.168.64.22:8000 | 私有网络 | 此节点未安装网络提供方。 | 在扩展中安装 | 局域网 | 在我的局域网中可见 | 关 | 此局域网上的其他 AutoByteus 节点可以看到此节点的名称和地址，并可请求与它配对。此网络之外的任何人都看不到它。 | 控制者 | office | 此 AutoByteus | 自 2026年12月23日 起 · 最近使用 202
+22:41:47 zh-CN /nodes?nodeTab=nfsGuide | mentions NFS: false | main: 管理节点 | 记忆同步 | 手机设置 | Docker 指南 | 本节点 | Embedded Node | 内置 | http://192.168.64.22:8000 | 私有网络 | 此节点未安装网络提供方。 | 在扩展中安装 | 局域网 | 在我的局域网中可见 | 关 | 此局域网上的其他 AutoByteus 节点可以看到此节点的名称和地址，并可请求与它配对。此网络之外的任何人都看不到它。 | 控制者 | office | 此 AutoByteus | 自 2026年12月23日 起 · 最近使用 202
+22:42:07 page errors: ["Cannot read properties of undefined (reading 'snapshot')","Cannot read properties of undefined (reading 'snapshot')","Cannot read properties of undefined (reading 'snapshot')","Cannot read properties of undefined (reading 'snapshot')","Cannot read properties of undefined (reading 'snapshot')"]

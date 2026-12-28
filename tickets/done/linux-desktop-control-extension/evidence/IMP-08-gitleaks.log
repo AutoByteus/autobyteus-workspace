@@ -1,0 +1,16 @@
+Check: IMP-08
+Command: gitleaks git --log-opts="origin/main..HEAD" --redact .
+Commit: extensions b1a03e4
+Environment: Ubuntu 26.04 x64, Node 22.23.2, clean environment (env -i, scratch HOME and TMPDIR)
+Date: 2026-12-24
+
+
+    ○
+    │╲
+    │ ○
+    ○ ░
+    ░    gitleaks
+
+12:30PM INF 2 commits scanned.
+12:30PM INF scanned ~135652 bytes (135.65 KB) in 520ms
+12:30PM INF no leaks found

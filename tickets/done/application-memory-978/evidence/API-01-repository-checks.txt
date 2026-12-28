@@ -1,0 +1,20 @@
+Case: API-01 (repository checks that need no build)
+Commit: 53f1f3539870e489fcf3a614948fba20d77e27b4
+Environment: macOS 25.6.0, Node v22.23.1, pnpm 10.28.2
+Date: 2026-12-27 14:36:42
+
+$ pnpm -s check:test-catalog
+check:test-catalog: 3735 test files in 66 groups, 720 folder lines; OK
+exit status: 0
+
+$ python3 scripts/check_licensing.py
+Licensing is consistent.
+Tracked files scanned: 10093
+exit status: 0
+
+$ python3 scripts/check_repository_artifact_hygiene.py
+Repository artifact hygiene check passed.
+Tracked files scanned: 133407
+Path-length threshold: 200
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presentation-dto.js
+exit status: 0

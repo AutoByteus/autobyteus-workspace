@@ -1,0 +1,14 @@
+Check: IMP-04. The six app-config end-to-end suites, through the built server.
+Command: under env -i with a temporary HOME: vitest run <the server-e2e files of app-config> --no-watch
+Commit: abfd399c50. Environment: Linux 7.0, Node 22.23.2. Date: 2026-12-23.
+Look for: 'Test Files  6 passed (6)', 'Tests  33 passed (33)'.
+
+ ✓ tests/e2e/applications/app-config/application-configuration.e2e.test.ts (14 tests) 395765ms
+ ✓ tests/e2e/applications/app-config/application-launch-settings.e2e.test.ts (6 tests) 150764ms
+ ✓ tests/e2e/runtime/app-config/application-setup-without-default-runtime-import.e2e.test.ts (4 tests) 13579ms
+ ✓ tests/e2e/runtime/app-config/application-setup-without-default-runtime-startup.e2e.test.ts (4 tests) 9899ms
+ ✓ tests/e2e/runtime/app-config/application-import-codex-launch.e2e.test.ts (3 tests) 9068ms
+ ✓ tests/e2e/applications/app-config/standalone-application-configuration.e2e.test.ts (2 tests) 4442ms
+ Test Files  6 passed (6)
+      Tests  33 passed (33)
+   Duration  669.26s (transform 32.55s, setup 567ms, import 47.17s, tests 583.52s, environment 1ms)

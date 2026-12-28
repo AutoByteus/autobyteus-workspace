@@ -41,16 +41,19 @@ const toSemanticGroup = (result: SemanticMemorySearchResult) => ({
 
 /**
  * `search_memory` for the asking run, through the memory-search boundary: the memory asked for, both by default,
- * searched at the same time. The agent-facing result holds one group per memory searched, `semantic` first, each with
- * its own `coverage` and `note`; past work leaves the asking run out. Both entry forms turn it into text by the one
- * tool result rule (`toToolResultJson`), which leaves out empty fields: a meaning match has no `matchedWords`, a
- * complete search no `coverage`.
+ * searched at the same time, in the memory home the run's folder is in (without that folder nothing is searched). The
+ * agent-facing result holds one group per memory searched, `semantic` first, each with its own `coverage` and `note`;
+ * past work leaves the asking run out. Both entry forms turn it into text by the one tool result rule
+ * (`toToolResultJson`), which leaves out empty fields: a meaning match has no `matchedWords`, a complete search no
+ * `coverage`.
  */
-export const executeSearchMemoryTool = async (raw: unknown, askingRunId: string | null) => {
+export const executeSearchMemoryTool = async (raw: unknown, run: Readonly<{ runId: string | null; memoryDir: string | null }>) => {
   const { query, limit, memory_type: memoryType } = parseSearchMemoryInput(raw);
-  const searchSemantic = async () => toSemanticGroup(await getMemorySearch().searchSemanticMemory(query));
+  if (!run.memoryDir) throw new Error("This run has no memory folder, so memory cannot be searched for it.");
+  const asker = { runId: run.runId, memoryDir: run.memoryDir };
+  const searchSemantic = async () => toSemanticGroup(await getMemorySearch().searchSemanticMemory(query, { asker }));
   const searchEpisodic = async () =>
-    toEpisodicGroup(await getMemorySearch().searchEpisodicMemory(query, { limit: limit ?? null, askingRunId }));
+    toEpisodicGroup(await getMemorySearch().searchEpisodicMemory(query, { limit: limit ?? null, asker }));
   const [semantic, episodic] = await Promise.all([
     memoryType === "episodic" ? null : searchSemantic(),
     memoryType === "semantic" ? null : searchEpisodic(),

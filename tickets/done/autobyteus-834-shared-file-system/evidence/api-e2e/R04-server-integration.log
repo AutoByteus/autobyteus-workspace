@@ -1,0 +1,35 @@
+# Case: R04
+# Command: pnpm -C autobyteus-server-ts test:integration, maxWorkers 2 (excerpt)
+# Commits: AutoByteus 7d07dfc871 (product 6f62379da8), extensions 28cffb6, file server d2b23db
+# Environment: this Mac, own clone, env -i, Node 22
+# Date (UTC): 2026-12-23; times in the lines are UTC
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/integration/agent-team-execution/team-agent-tools-mcp-lifecycle.integration.test.ts > supported Team Agent Tools MCP lifecycle integration > keeps a rejected member session active, deletes it before accepted Team stop, and restores the same route with fresh live state twice
+AssertionError: promise rejected "TypeError: this.backend.processAccount is…" instead of resolving
+ ❯ tests/integration/agent-team-execution/team-agent-tools-mcp-lifecycle.integration.test.ts:234:116
+    232|       });
+    233|       expect(agentRunManager.getActiveRun(memberNode.agentRunId)).toBe…
+    234|       await expect(freshTeam.postMessage(new AgentInputUserMessage("St…
+       |                                                                                                                    ^
+    235|       const currentRun = agentRunManager.getActiveRun(memberNode.agent…
+    236|       expect(currentRun).not.toBeNull();
+
+Caused by: TypeError: this.backend.processAccount is not a function
+ ❯ AgentRun.get processAccount [as processAccount] src/agent-execution/domain/agent-run.ts:148:46
+ ❯ isOnOutdatedAccount src/agent-execution/services/outdated-account.ts:6:7
+ ❯ ConfiguredAgentExecutionHandle.startForInput src/agent-collaboration/execution/backends/configured-agent-execution-handle.ts:189:41
+ ❯ ConfiguredAgentExecutionHandle.postMessage src/agent-collaboration/execution/backends/configured-agent-execution-handle.ts:156:19
+ ❯ RootTeamRunMaterializationGate.run src/agent-team-execution/domain/root-team-run-materialization-gate.ts:15:14
+ ❯ tests/integration/agent-team-execution/team-agent-tools-mcp-lifecycle.integration.test.ts:234:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 106 passed | 21 skipped (128)
+      Tests  1 failed | 618 passed | 72 skipped (691)
+   Start at  00:08:23
+   Duration  201.42s (transform 11.83s, setup 5.63s, import 86.36s, tests 98.26s, environment 6ms)
+
+ ELIFECYCLE  Command failed with exit code 1.

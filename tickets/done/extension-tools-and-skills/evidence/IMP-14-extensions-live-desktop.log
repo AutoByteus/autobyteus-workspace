@@ -1,0 +1,22 @@
+Check: IMP-14
+Command: node --test --test-concurrency=1 tests/desktop-control-live/live.test.mjs
+Commit: the tree committed as 899aae1 (desktop-control/server unchanged since the run)
+Environment: Linux 7.0.0-48 x86_64, Node 22.23.2, clean environment (env -i), test-owned HOME and XDG_DATA_HOME
+Date: 2026-12-25
+Note: Runs in the repository's own GNOME test desktop in Docker; nothing runs on the host desktop.
+
+--- cases
+ok 1 - the test desktop, 1280x800
+ok 2 - a scaled 2560x1600 screen
+ok 3 - two screens, the second one shared
+ok 4 - the app id: the desktop knows the program by one name
+
+--- summary
+# tests 22
+# suites 4
+# pass 22
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 311775.422322

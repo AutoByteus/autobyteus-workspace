@@ -93,6 +93,12 @@ export class AgentRuntime {
     return turn.inputIntake.offer(new UserMessageReceivedEvent(message));
   }
 
+  /** See `Agent.moveRunningCommandsToBackground`. */
+  moveRunningCommandsToBackground(turnId: string): void {
+    const turn = this.context.state.activeTurn;
+    if (turn && turn.turnId === turnId && !turn.isSettled) turn.foregroundCommands.moveToBackground();
+  }
+
   getCompactionRecovery() { return this.context.state.compactionRecovery?.snapshot() ?? null; }
 
   authorizeCompactionRetry(input: CompactionRetryRequest): 'accepted' | 'stale' | 'stopped' {

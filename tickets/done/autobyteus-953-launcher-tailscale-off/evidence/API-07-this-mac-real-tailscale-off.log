@@ -1,0 +1,12 @@
+# API-07: the address check on the computer where the failure happened, Tailscale switched off
+# this Mac (macOS 26.7.5), bash 3.2; new launcher e9879720c5, base 6a569d8bd7; fake Docker; script evidence/probes/mac_journey.py; 2026-12-25 08:39
+# real addresses are replaced by <...>
+real CLI: `tailscale status` says stopped: True; `tailscale ip -4` exit 0, answer <this-mac-tailscale-address>; interfaces holding it: 0
+PASS  the reported condition: Tailscale off, the CLI still names the address, no interface has it
+PASS  the launcher's host_tailscale_address prints nothing (exit 0)
+PASS  computer_has_address: an address this Mac has, in real ifconfig output -> true
+PASS  computer_has_address: an address that only begins like it -> false
+$ (from the reinstalled launcher) autobyteus-docker new-container with this Mac's Tailscale off
+    published: 127.0.0.1:8002:8000
+PASS  new-container: one run, published on this computer only
+RESULT API-07: all checks passed

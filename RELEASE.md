@@ -183,6 +183,25 @@ The user decides at verification. There are three options:
 - **Stable** (`vX.Y.Z`). The tag becomes GitHub "Latest", with curated notes
   taken from the ticket's `release-notes.md`.
 
+## Oldest Version That Updates Directly
+
+**v1.5.14.** A later version carries none of the app-data migrations v1.5.14
+shipped. Data written by an older version is not converted, and parts of it are
+then missing from the app. Someone with older data opens AutoByteus once with
+v1.5.21, which runs every migration, and then updates.
+
+Every release's notes keep this line under `## What you need to do` while it is
+true:
+
+```markdown
+- **Updating from a version before 1.5.14?** Open AutoByteus once with 1.5.21, then update.
+```
+
+Raising this version is the user's decision. The ticket that raises it retires
+the migrations below it as the data migration guideline's section 4 says
+(`autobyteus-server-ts/docs/design/data_migration_guideline.md`, "Retiring a
+migration").
+
 ## Checks Before Tagging
 
 For both stable and beta, the release helper also checks [desktop signing
@@ -402,7 +421,9 @@ and fix the registry before tagging. The registry-order test reads the file:
 no new migration may run ahead of a released one (the data migration
 guideline's "Registry order and late predecessors",
 `autobyteus-server-ts/docs/design/data_migration_guideline.md`). Nobody edits
-the list by hand.
+the list by hand, with one exception: raising the
+[oldest version that updates directly](#oldest-version-that-updates-directly)
+removes the retired IDs from it.
 
 The release script refuses to run unless the worktree is clean, including
 untracked files, so delete the untracked `*/dist/` folders first. Run it on the
@@ -448,8 +469,9 @@ git push origin vX.Y.Z[-beta.N]
 2. Before tagging, list the release's tickets
    (`git log --merges --first-parent <previous-tag>..HEAD`, which leaves out
    the tickets' base-refresh merges) and collect their sections under one
-   `## What you need to do` heading in `/tmp/actions.md`. With none, the
-   generated notes stand alone.
+   `## What you need to do` heading in `/tmp/actions.md`, after the
+   [oldest version](#oldest-version-that-updates-directly) line. With no ticket
+   section, that line is the whole file.
 3. After all four workflows have succeeded and the assets are complete (see
    [Watching The Rollout](#watching-the-rollout)), put the section above the
    generated notes:
@@ -793,6 +815,7 @@ What the release workflows build, validate and need.
   - publish requests with missing iOS secrets fail fast with exact missing `IOS_*` / `APP_STORE_CONNECT_*` names before keychain/profile/archive/upload
   - the `build-ios` job checks the app icon set against the product logo (`pnpm --dir autobyteus-web ios-icon:check`: every slot present, exact size, no alpha, pixels within tolerance) before building, so a set that drifts from the logo stops the release; `AutoByteusMobile/Info.plist` declares `ITSAppUsesNonExemptEncryption = false`, so uploads need no manual export-compliance answer (`autobyteus-ios/README.md`, App icon and Export compliance)
   - the `build-ios` core-test step also runs `AutoByteusMobileAppHostedTests`, a hosted unit test of ATS's decision per address (`autobyteus-ios/README.md`, Private HTTP and ATS): the four private ranges must not be refused (`-1022`) and a public address, a nearby public range and a hostname must be. It runs only on the runner, so the contract check does not replace it. `autobyteus-ios/scripts/ios-release-contract-check.py` pins the four `NSExceptionDomains` ranges in `Info.plist` and the step's wiring
+  - the `build-ios` job waits until the simulator has finished booting before its core tests (`autobyteus-ios/scripts/boot-ios-simulator.sh`). Its UI smoke runs a UI test a second time, once, only when XCTest never got the app started for it and nothing else failed; the run's warnings and the job summary name the test and why. Any other failure, and any failure of the second run, keeps the job red (`autobyteus-ios/README.md`)
   - prerelease tags split metadata for App Store compatibility: `v1.2.7-rc1` builds with `MARKETING_VERSION=1.2.7`, uses numeric GitHub run number for `CURRENT_PROJECT_VERSION`, and keeps `1.2.7-rc1` only in artifact names/summaries
   - `IOS_BUNDLE_ID` and `IOS_SHARE_EXTENSION_BUNDLE_ID` drive generated Xcode target bundle IDs, simulator build/test/smoke, profile verification, archive/export mapping, and summaries
   - the workflow uploads to App Store Connect/TestFlight only; final public App Store review, listing, privacy, and release approval remain external
@@ -963,27 +986,51 @@ Nothing in that repository is released without the founder's word.
   now: add no `LICENSE`. `scripts/check_licensing.py` covers this repository
   only.
 
-### AutoByteus NFS assets
+### AutoByteus VPN program
 
-AutoByteus NFS source, installer and distribution are maintained in the independent
-[AutoByteus NFS repository](https://github.com/AutoByteus/autobyteus-nfs).
-Its NFS-owned tags/workflow are separate from desktop version/tag publication;
-see its [release policy](https://github.com/AutoByteus/autobyteus-nfs/blob/main/packaging/RELEASE.md).
-The application uses ordinary filesystem paths and APIs. It contains no NFS
-launcher/descriptor protocol, paired service fixture pin, mount/UUID admission or
-automatic Git trust injection. Operators provision storage and configure generic
-directory mappings outside the application; an existing directory is not proof
-that its mount is present.
+The program the AutoByteus VPN extension (id `private-network-autobyteus`) runs,
+`autobyteus-vpn`, is a second command in the same
+`AutoByteus/autobyteus-tailscale` repository, with its own versions and tags
+(`vpn-v<version>`). `release.yml` builds either program (its `program` input); a
+VPN release is not marked "Latest", which stays the Tailscale program's.
+Nothing is released without the founder's word.
 
-The frontend [NFS Guide](autobyteus-web/docs/nfs_guide.md) is copy-only documentation
-for the standalone tool and ordinary filesystem paths, not application NFS
-management. Its static v0.1.0 descriptor supplies published Mac/Linux installer
-commands, a pinned installer checksum and the public installed-tool reference.
-The install commands end with `version` and do not configure storage. Invalid or
-unavailable descriptor data still disables the affected installer surface.
+- **Finalize the program first.** Its `main` has a linear history: with `main`
+  unmoved since the tested branch left it, push that branch to `main` as a
+  fast-forward, so the released commit is the tested one, and wait for CI on all
+  three operating systems.
+- **Release:** `gh workflow run release.yml --repo AutoByteus/autobyteus-tailscale
+  --ref main -f program=autobyteus-vpn -f version=<x.y.z> -f publish=true`.
+  Then check that the release holds five archives and `SHA256SUMS`, that each
+  archive holds `THIRD_PARTY_NOTICES.txt`, and that the repository's "Latest" is
+  still a `v…` release.
+- **Order, each step on the founder's word:** the program → its `SHA256SUMS`
+  into `PROGRAM_SHA256` of `private-network-autobyteus/server/index.mjs` in the
+  extensions repository (its test asserts all five) → the AutoByteus app that
+  reads the package's extension contract version → the package
+  (`private-network-autobyteus-v<version>`) → its catalog entry (`ownerRun`
+  included) and the catalog. A package whose `PROGRAM_SHA256` still holds
+  placeholders is never released. When the new app needs a newer extension than
+  the catalog lists, release the package and the catalog right after the app:
+  until then it asks the owner to update the extension and no update is offered.
+- **The launcher's `vpn` command** is published by the merge into `personal`
+  ([Deployment](#deployment)) and needs a node image that has the VPN, so tag in
+  the same session as the merge. Until a stable release has the VPN, a server
+  needs `vpn --tag beta`.
 
-Distribution availability is not filesystem/host qualification. Physical-host,
-shared-filesystem, independent-client and user testing remains deferred under the
-independent service's postpublication plan; it is not an application release gate.
-NFS signing, publication and future release approval remain independently owned.
-Desktop publication does not publish NFS artifacts or couple release versions.
+### AutoByteus file server
+
+The program the Shared File System extension (`shared-file-system`) runs is maintained in the independent
+`AutoByteus/autobyteus-file-server` repository (named `AutoByteus/autobyteus-nfs` until its first release under the new
+name; never give a new repository the old name, or GitHub's redirect of the old download links breaks), with its own
+workflow and versions (`RELEASE.md` there). `v0.2.1` and earlier are the previous NFS tool; their releases stay as they
+are. The app does not ship the program: the extension downloads the release its package pins. Nothing in that
+repository is released, and it is not renamed, without the founder's word.
+
+- **Order, each step on the founder's word:** the AutoByteus app that reads extension contract version 5 → the file
+  server (`v<version>`; the repository rename goes with its first release) → fill each platform's archive SHA-256 from
+  its `SHA256SUMS` into the extension package (`PROGRAM_SHA256`) → release the package (`shared-file-system-v<version>`)
+  → its catalog entry and the catalog. A package whose `PROGRAM_SHA256` still holds placeholders is never released, and
+  until the catalog lists `shared-file-system` it is not offered under Settings → Extensions.
+- **Before the first release:** what macOS asks, and when, must have been seen with the signed app and the extension on
+  a Mac (two sentences of the extension's page depend on it).

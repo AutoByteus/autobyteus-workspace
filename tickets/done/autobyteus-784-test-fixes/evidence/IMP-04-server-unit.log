@@ -1,0 +1,10 @@
+Check: IMP-04
+Command: pnpm exec vitest run <the 489 server unit files pnpm test-catalog:files lists for agent-runs streaming run-history teams orgs collaboration app-runtime phone conversation-view projects others> --no-watch --maxWorkers=2
+Commit: 29c2743ee0
+Environment: macOS 26 (Darwin 25.6.0, arm64), Node v22.21.1
+Date: 2026-12-26 19:53
+
+== server-unit-groups-193758.log
+ Test Files  489 passed (489)
+      Tests  3890 passed (3890)
+   Duration  307.92s (transform 12.19s, setup 19.08s, import 138.33s, tests 110.19s, environment 24ms)

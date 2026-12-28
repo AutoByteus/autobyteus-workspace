@@ -1,0 +1,38 @@
+# R2 E00: production-only install on fresh VM clones; 2026-12-24T13:32:47Z
+# AutoByteus a2b36d98ca, extensions 445864b, file server b8a0b9b
+--- tools/install.sh
+# Inside my VM: the server's production dependencies, from the lockfile.
+set -e
+export PATH=$HOME/n/bin:$PATH COREPACK_ENABLE_DOWNLOAD_PROMPT=0
+cd ~/j/ab
+corepack pnpm@10.28.2 install --frozen-lockfile --prod --fetch-timeout 60000 --fetch-retries 6 --reporter=append-only --filter "autobyteus-server-ts..." > ~/j/install.log 2>&1
+cd autobyteus-server-ts
+node node_modules/prisma/build/index.js generate --schema ./prisma/schema.prisma >> ~/j/install.log 2>&1
+echo installed; du -sh ~/j/ab | cut -f1; df -h / | tail -1
+--- e834-a
+Linux 7.0.0-44-generic
+v22.23.1
+Progress: resolved 1, reused 0, downloaded 0, added 0
+Progress: resolved 370, reused 370, downloaded 0, added 370, done
+{"status":"ok","message":"Server is running"}
+--- e834-b
+Linux 6.8.0-155-generic
+v22.23.1
+Progress: resolved 1, reused 0, downloaded 0, added 0
+Progress: resolved 370, reused 370, downloaded 0, added 370, done
+{"status":"ok","message":"Server is running"}
+--- e834-m
+Darwin 25.6.0
+26.6.2
+v22.23.1
+Progress: resolved 371, reused 0, downloaded 371, added 370
+Progress: resolved 371, reused 0, downloaded 371, added 371, done
+{"status":"ok","message":"Server is running"}
+--- build on this Mac
+Built-in agents bootstrap smoke check passed.
+Sanitized built-module/bootstrap smoke passed without DATABASE_URL.
+--- program builds
+0c627168fa8a240c3c7b2058fb63380c268c53e7880fe0661f6b69a82522d6b2  fsbin/darwin-arm64/autobyteus-file-server
+c5e585f57af443d7c9884d3e064a5442916bfc587635e72020b5db26a4e84053  fsbin/linux-arm64/autobyteus-file-server
+--- extension package
+68d6e64d2b921ed50f298eef09dc54c984703fd26930dab6e4a42bc0fb2d88f6  shared-file-system-1.0.0.tar.gz

@@ -1,0 +1,20 @@
+Check: API-08
+Command: ANTIGRAVITY_CLI_COMMAND=tests/fixtures/agy-failure-cli.mjs vitest run tests/e2e/applications/app-pages/application-update-reaches-agents.e2e.test.ts tests/e2e/applications/app-pages/application-update-skill-folders.e2e.test.ts --no-watch
+Commit: 0b422f437c (dist built at f8d55c93eb; later commits add tests and ticket documents only)
+Environment: Linux 7.0.0-48-generic, Node 22.23.2, env -i with a scratch HOME and TMPDIR, umask 022
+Date: 2026-12-27 00:23
+
+ ✓ tests/e2e/applications/app-pages/application-update-reaches-agents.e2e.test.ts (7 tests) 356376ms
+     ✓ AC-004 a member added while a page listens to the whole team answers, and the page is shown the answer  21891ms
+     ✓ AC-001, AC-002, AC-004 replaced while it runs, it is stopped and stays stopped; after Enter old and new conversations use the new version  38180ms
+     ✓ AC-004 a member that returns in a later version has its history  15649ms
+     ✓ AC-003 replaced while a turn is held open, the turn is stopped and another application is not touched  19693ms
+     ✓ AC-002 not running after a restart of the node, its open conversations continue on the new version, still open, without a stop  11790ms
+     ✓ AC-001 an older version installed over it gives the older texts and members  14836ms
+     ✓ AC-005 the user's own team, edited: new and continued runs use the new texts, also a member stopped alone; what runs keeps them  8650ms
+ ✓ tests/e2e/applications/app-pages/application-update-skill-folders.e2e.test.ts (2 tests) 213881ms
+     ✓ replaced while it runs: both conversations go on with the moved skills, and the renamed agent starts a new one  37070ms
+     ✓ replaced while its program is off: both open conversations stay open and go on with the moved skills  43192ms
+ Test Files  2 passed (2)
+      Tests  9 passed (9)
+   Duration  635.95s (transform 2.41s, setup 1.72s, import 1.11s, tests 570.26s, environment 0ms)

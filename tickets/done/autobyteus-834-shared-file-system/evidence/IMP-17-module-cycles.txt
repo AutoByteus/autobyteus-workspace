@@ -1,0 +1,29 @@
+# IMP-17: module cycles (pnpm check:module-cycles --ticket: origin/personal had moved to 9705dc1c2d; no file in common)
+Commit: dfbd5f6a19
+Environment: macOS 26.5.2 arm64, node v22.23.1
+Date: 2026-12-23
+
+new reciprocal folder pairs: 0
+removed pairs (listed, never credited): 0
+
+review: cyclic groups new, enlarged, merged, or with a new internal edge (membership, not size) (3)
+  folders at depth 1 of autobyteus-server-ts/src: unchanged, 79 members; prior groups [79]; members that were in no cyclic group: none
+    new edge inside the group: remote-collaboration -> node-https  T/V/D 0/1/0  autobyteus-server-ts/src/remote-collaboration/channel/carrier-process/carrier-process.ts:18 -> autobyteus-server-ts/src/node-https/self-signed-certificate.ts (V)
+    new edge inside the group: standalone-application-host -> remote-access  T/V/D 0/1/0  autobyteus-server-ts/src/standalone-application-host/start-standalone-application-host.ts:8 -> autobyteus-server-ts/src/remote-access/services/node-identity-service.ts (V)
+  folders at depth 2 of autobyteus-server-ts/src: unchanged, 246 members; prior groups [246]; members that were in no cyclic group: none
+    new edge inside the group: api/rest -> remote-collaboration/domain  T/V/D 0/1/0  autobyteus-server-ts/src/api/rest/remote.ts:11 -> autobyteus-server-ts/src/remote-collaboration/domain/remote-requests.ts (V)
+    new edge inside the group: remote-collaboration -> remote-collaboration/inbound  T/V/D 0/1/0  autobyteus-server-ts/src/remote-collaboration/remote-collaboration-services.ts:7 -> autobyteus-server-ts/src/remote-collaboration/inbound/extension-channel-receiver.ts (V)
+    new edge inside the group: remote-collaboration/channel -> node-https  T/V/D 0/1/0  autobyteus-server-ts/src/remote-collaboration/channel/carrier-process/carrier-process.ts:18 -> autobyteus-server-ts/src/node-https/self-signed-certificate.ts (V)
+    new edge inside the group: remote-collaboration/inbound -> remote-collaboration/pairing  T/V/D 1/0/0  autobyteus-server-ts/src/remote-collaboration/inbound/extension-channel-receiver.ts:12 -> autobyteus-server-ts/src/remote-collaboration/pairing/node-key.ts (T)
+    new edge inside the group: standalone-application-host -> remote-access/services  T/V/D 0/1/0  autobyteus-server-ts/src/standalone-application-host/start-standalone-application-host.ts:8 -> autobyteus-server-ts/src/remote-access/services/node-identity-service.ts (V)
+  folders at depth 3 of autobyteus-server-ts/src: unchanged, 280 members; prior groups [280]; members that were in no cyclic group: none
+    new edge inside the group: api/rest -> remote-collaboration/domain  T/V/D 0/1/0  autobyteus-server-ts/src/api/rest/remote.ts:11 -> autobyteus-server-ts/src/remote-collaboration/domain/remote-requests.ts (V)
+    new edge inside the group: remote-collaboration -> remote-collaboration/inbound  T/V/D 0/1/0  autobyteus-server-ts/src/remote-collaboration/remote-collaboration-services.ts:7 -> autobyteus-server-ts/src/remote-collaboration/inbound/extension-channel-receiver.ts (V)
+    new edge inside the group: remote-collaboration/inbound -> remote-collaboration/pairing  T/V/D 1/0/0  autobyteus-server-ts/src/remote-collaboration/inbound/extension-channel-receiver.ts:12 -> autobyteus-server-ts/src/remote-collaboration/pairing/node-key.ts (T)
+    new edge inside the group: standalone-application-host -> remote-access/services  T/V/D 0/1/0  autobyteus-server-ts/src/standalone-application-host/start-standalone-application-host.ts:8 -> autobyteus-server-ts/src/remote-access/services/node-identity-service.ts (V)
+review: a type-only direction of a retained pair now carries value or dynamic imports (2)
+  autobyteus-server-ts/src depth 2: remote-collaboration/inbound -> remote-collaboration/channel  T/V/D 10/2/0  autobyteus-server-ts/src/remote-collaboration/inbound/extension-channel-receiver.ts:6 -> autobyteus-server-ts/src/remote-collaboration/channel/peer-request-parsers.ts (V)
+  autobyteus-server-ts/src depth 3: remote-collaboration/inbound -> remote-collaboration/channel  T/V/D 9/1/0  autobyteus-server-ts/src/remote-collaboration/inbound/extension-channel-receiver.ts:6 -> autobyteus-server-ts/src/remote-collaboration/channel/peer-request-parsers.ts (V)
+
+result: no new reciprocal folder pair (exit 0)
+review: 5 finding(s) above need a recorded disposition; they do not change the exit status

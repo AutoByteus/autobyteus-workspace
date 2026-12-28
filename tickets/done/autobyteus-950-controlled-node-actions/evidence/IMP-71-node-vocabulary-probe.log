@@ -1,0 +1,18 @@
+==== excerpt of /private/tmp/ab950.WbG2F3/logs/IMP-71-node-vocabulary-probe.log
+# check: IMP-71
+# command: (cd <repository root>; node autobyteus-web/tests/e2e/remote-collaboration/node-vocabulary-probe.mjs --output-dir=/private/tmp/ab950.WbG2F3/probe-vocab)
+# commit: ab07820624
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-25 19:08 CET, load 29.12 12.68 11.34
+[probe] NVP-01 started
+[probe] NVP-01 Pass
+[probe] NVP-02 started
+[probe] NVP-02 Pass
+[probe] NVP-03 started
+[probe] NVP-03 Pass
+[probe] NVP-04 started
+[probe] NVP-04 Pass
+[probe] NVP-05 started
+[probe] NVP-05 Pass
+[probe] result Pass; evidence /private/tmp/ab950.WbG2F3/probe-vocab
+exit 0

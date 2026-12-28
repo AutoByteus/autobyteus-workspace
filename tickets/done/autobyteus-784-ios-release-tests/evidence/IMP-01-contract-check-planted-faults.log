@@ -1,0 +1,15 @@
+check: IMP-01
+command: IMP-01-mutate-contract-check.py <worktree> (one planted fault at a time, each in a copy)
+commit: 233a98ba87
+environment: macOS 26.7.5, Xcode 26.1.1, iOS 26.1 simulator, Python 3.9.6
+date: 2026-12-26 19:02 +0100
+
+- log check takes any failure for a launch failure -> RED: error: /private<copy>/autobyteus-ios/scripts/ios-ui-tests-not-started.py: for a launch failure beside an assertion failure it must answer []; got exit 0, ['AutoByteusMobileUITests/DemoUITests/testFirstScreen', 'AutoByteusMobileUIT
+- log check reads only a test's first error -> RED: error: /private<copy>/autobyteus-ios/scripts/ios-ui-tests-not-started.py: for one test with both it must answer []; got exit 0, ['AutoByteusMobileUITests/DemoUITests/testFirstScreen'] 
+- log check ignores a test with no result -> RED: error: /private<copy>/autobyteus-ios/scripts/ios-ui-tests-not-started.py: for a test with no result it must answer []; got exit 0, ['AutoByteusMobileUITests/AutoByteusMobileUITests/testFakeNodeOpensAndRestoresWithFakeMobileMarker'
+- smoke takes a second run without the test as passed -> RED: error: /private<copy>/autobyteus-ios/scripts/ios-simulator-smoke.sh: a second run that skips a test must be red; exit 0:
+- smoke leaves the job summary empty -> RED: error: /private<copy>/autobyteus-ios/scripts/ios-simulator-smoke.sh: a second run that passes must name AutoByteusMobileUITests/AutoByteusMobileUITests/testFakeNodeOpensAndRestoresWithFakeMobileMarker and why it ran again in the j
+- smoke runs every UI test again -> RED: error: /private<copy>/autobyteus-ios/scripts/ios-simulator-smoke.sh: a second run that passes must run only ('AutoByteusMobileUITests/AutoByteusMobileUITests/testFakeNodeOpensAndRestoresWithFakeMobileMarker', 'AutoByteusMobileUITe
+- smoke stays green after a failed second run -> RED: error: /private<copy>/autobyteus-ios/scripts/ios-simulator-smoke.sh: a second run that fails after its tests passed must be red; exit 0:
+- smoke exits green when it may not rerun -> RED: error: /private<copy>/autobyteus-ios/scripts/ios-simulator-smoke.sh: an assertion failure must be red; exit 0:
+- workflow boots after the core tests -> RED: error: /private<copy>/.github/workflows/release-ios.yml is missing required release-contract text for build-ios simulator boot: autobyteus-ios/scripts/boot-ios-simulator.sh "$IOS_SIMULATOR_UDID"

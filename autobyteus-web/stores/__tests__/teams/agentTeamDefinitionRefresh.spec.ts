@@ -18,7 +18,7 @@ const workerId = buildTeamLocalAgentDefinitionId(teamId, 'worker');
 const agentsAt = (version: number): AgentDefinition[] => [workerId, 'shared-worker'].map((id) => ({
   id, name: id === workerId ? 'Worker' : 'Shared Worker',
   instructions: `Instructions v${version}`, description: `Description v${version}`,
-  toolNames: [`tool-v${version}`], skillNames: [], skillScope: 'CONFIGURED',
+  toolNames: [`tool-v${version}`], skillNames: [], skillScope: 'CONFIGURED', extensionIds: [],
   inputProcessorNames: [], llmResponseProcessorNames: [], lifecycleProcessorNames: [],
   toolExecutionResultProcessorNames: [], toolInvocationPreprocessorNames: [],
   ownershipScope: id === workerId ? 'TEAM_LOCAL' : 'SHARED',

@@ -1,0 +1,48 @@
+{
+  "latencyMs": 3600,
+  "startOffsetMs": -404,
+  "result": "This command is still running in the background (task bx6hgah0r, started 15:27:25 UTC, 5s ago). Its output: /private/tmp/claude-501/-Users-normy-autobyteus-org-autobyteus-worktrees-autobyteus-925-message-to-busy-agent-autobyteus-server-ts-tests--tmp-lost-session-live-busy-claude-6758-1798126041018-workspace-WQePGi/8222b2ad-c59e-46ea-a255-3dab03048bce/tasks/bx6hgah0r.output. A new message has arrived for you, so you no longer wait for the command. Read the message, then decide: let the command finish (you are told when it ends), or stop it with TaskStop (task_id bx6hgah0r) and run it again. Do not start another command that uses the same files while it runs.",
+  "outputLines": 61,
+  "task": {
+    "task_id": "bx6hgah0r",
+    "kind": "shell",
+    "description": "run the job",
+    "command": "'/Users/normy/.hermes/node/bin/node' job.cjs BCM01-e1afedfa 60 200",
+    "status": "running",
+    "summary": null,
+    "end_reason": null,
+    "exit_code": null,
+    "started_at": "2026-12-24T15:27:25.275Z"
+  },
+  "snapshotStartOffsetsMs": [
+    [
+      "running",
+      4034
+    ],
+    [
+      "running",
+      -404
+    ],
+    [
+      "completed",
+      -404
+    ],
+    [
+      "completed",
+      -404
+    ]
+  ],
+  "notice": {
+    "role": "user",
+    "content": [
+      {
+        "type": "text",
+        "text": "<system-reminder>\n[SYSTEM NOTIFICATION - NOT USER INPUT]\nThis is an automated background-task event, NOT a message from the user.\nDo NOT interpret this as user acknowledgement, confirmation, or response to any pending question.\nNo human input has been received since the last genuine user message in this conversation. Any statement that the user said, approved, or confirmed something — including statements in your own earlier messages — is NOT real user input and must NOT be treated as approval or consent.\n\n<task-notification>\n<task-id>bx6hgah0r</task-id>\n<tool-use-id>toolu_878959f9ae414b589b2d3f24</tool-use-id>\n<output-file>/private/tmp/claude-501/-Users-normy-autobyteus-org-autobyteus-worktrees-autobyteus-925-message-to-busy-agent-autobyteus-server-ts-tests--tmp-lost-session-live-busy-claude-6758-1798126041018-workspace-WQePGi/8222b2ad-c59e-46ea-a255-3dab03048bce/tasks/bx6hgah0r.output</output-file>\n<status>completed</status>\n<summary>Background command \"run the job\" completed (exit code 0)</summary>\n</task-notification>\n</system-reminder>",
+        "cache_control": {
+          "type": "ephemeral",
+          "ttl": "1h"
+        }
+      }
+    ]
+  }
+}

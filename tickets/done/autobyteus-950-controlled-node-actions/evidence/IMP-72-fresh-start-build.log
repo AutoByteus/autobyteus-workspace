@@ -1,0 +1,23 @@
+==== excerpt of /private/tmp/ab950.WbG2F3/logs/IMP-72-fresh-start-build.log
+# check: IMP-72
+# command: (cd <repository root>; caffeinate -i bash /private/tmp/ab950.WbG2F3/fresh-start.sh /private/tmp/ab950.WbG2F3 <worktree> ab07820624)
+# commit: ab07820624
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-25 19:09 CET, load 30.87 17.14 13.16
+step: clone at ab07820624, pnpm 10.28.2, node v22.23.1
+Repository artifact hygiene check passed.
+Tracked files scanned: 131525
+Licensing is consistent.
+Tracked files scanned: 10381
+step: metadata checks passed
+step: frozen install passed
+[typecheck] production errors: 0; test-file errors: 84 in 34 files (baseline 84 in 34 files)
+[typecheck] PASS
+  • building        target=DMG arch=arm64 file=electron-dist/AutoByteus_personal_macos-arm64-1.5.21-beta.9.dmg
+  • building        target=macOS zip arch=arm64 file=electron-dist/AutoByteus_personal_macos-arm64-1.5.21-beta.9.zip
+Build completed: [
+step: build:electron:mac --arm64 passed
+step: bundled Prisma ARM64 engines present
+step: packaged terminal runtime verified
+FRESH_START_OK
+exit 0

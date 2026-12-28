@@ -1,0 +1,19 @@
+# E05a-2
+# Command: node tools/e05a.mjs (nodes started with ~/j/start.sh only; no other action)
+# Commits: AutoByteus 7d07dfc871 (product 6f62379da8), extensions 28cffb6, file server d2b23db
+# Environment: Tart VMs on this Mac; office e834-a Ubuntu 24.04 kernel 7.0.0-44, laptop e834-b kernel 6.8.0-155, study e834-c kernel 7.0.0-44
+# Date: 2026-12-23T20:59Z
+
+20:59:33 laptop up after 5s at 192.168.64.23
+20:59:37 study up after 5s at 192.168.64.24
+20:59:59 laptop office still off: [{"computer":"office","name":"projects","path":"/Volumes/autobyteus-files/projects","state":"unreachable"}] step: null
+20:59:59 laptop mounts 0 | dr-xr-xr-x root /Volumes/autobyteus-files/projects | write exit 1 | 0
+21:00:00 study office still off: [{"computer":"office","name":"projects","path":"/Volumes/autobyteus-files/projects","state":"unreachable"}] step: null
+21:00:00 study mounts 0 | dr-xr-xr-x root /Volumes/autobyteus-files/projects | write exit 1 | 0
+21:00:03 office up after 4s at 192.168.64.22
+21:00:04 laptop connected 1.1 s after the office node was up; step: null
+21:00:04 laptop 1 | from-office-before | nothing was written into the empty folder
+21:00:04 study connected 1.2 s after the office node was up; step: null
+21:00:04 study 1 | from-office-before | nothing was written into the empty folder
+21:00:04 office state: {"platform":"linux-arm64","step":null,"busy":null,"disks":[],"share":{"name":"projects","folder":"/home/admin/j/real-projects","path":"/Volumes/autobyteus-files/projects","state":"ok","disk":"cloudimg-rootfs","mount":"/","freeBytes":9010339840,"sizeBytes":18253459456,"computers":["study","laptop"]},"shareFailure":null,"others":[]}
+21:00:04 office file: ls: cannot access '/home/admin/j/real-projects/should-not-exist': No such file or directory

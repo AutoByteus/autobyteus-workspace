@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { NodeKeyPeerVerifier } from "../../../../src/remote-collaboration/channel/node-key-peer-verifier.js";
 import type { PeerPairingAnswer, PeerPairingClient } from "../../../../src/remote-collaboration/channel/peer-pairing-client.js";
 import type { NetworkMachine, PeerRoute } from "../../../../src/remote-collaboration/channel/peer-connector.js";
@@ -73,7 +73,9 @@ const inTestVpn = (address: string): boolean => new URL(address).hostname.starts
 
 const makeNode = async (label: string, options: { now?: () => number; addresses?: string[]; machine?: TestMachine; vpnAddress?: string;
   /** Replaces the identity probe: what each address this node asks answers. */
-  probe?: (at: string) => Promise<string> } = {}): Promise<TestNode> => {
+  probe?: (at: string) => Promise<string>;
+  /** Replaces this node's own addresses, told the address a pair is asked at. */
+  ownAddresses?: (toward?: string) => string[] } = {}): Promise<TestNode> => {
   const dir = await fs.mkdtemp(path.join(os.tmpdir(), `pairing-${label}-`)); roots.push(dir);
   const nodeId = nodeIdOf(label);
   const address = `http://${label}:29700`;
@@ -94,7 +96,7 @@ const makeNode = async (label: string, options: { now?: () => number; addresses?
       if (!there || (there.machine?.privateAddress === at) !== (machine !== null) || (machine !== null && there.machine!.id !== machine)) throw new Error("refused");
       return there.nodeId;
     } },
-    ownAddresses: () => options.addresses ?? (options.vpnAddress ? [options.vpnAddress, address] : [address]), ...(options.now ? { now: options.now } : {}),
+    ownAddresses: options.ownAddresses ?? (() => options.addresses ?? (options.vpnAddress ? [options.vpnAddress, address] : [address])), ...(options.now ? { now: options.now } : {}),
     privateNetwork: {
       providerId: async () => TS,
       ownAddress: async () => options.machine?.privateAddress ?? null,
@@ -135,6 +137,21 @@ describe("PeerPairing: your own nodes, one click (contract §3 case 1)", () => {
     expect(JSON.parse(await fs.readFile(b.file, "utf8")).peers[0].publicKey).toBe(a.key.publicKeyText);
     expect(await signedRequestWorks(a, b)).toBe(true);
     expect(await signedRequestWorks(b, a)).toBe(true);
+  });
+
+  it("autobyteus-944 AC-005 a pair without a machine offers this node's addresses toward the address it asks at, so B keeps the one on that network", async () => {
+    const asked: Array<string | undefined> = [];
+    const onEachNetwork = ["http://alpha-private:29700", "http://alpha:29700"];
+    const a = await makeNode("alpha", { ownAddresses: (toward) => {
+      asked.push(toward);
+      return toward === "http://beta:29700" ? [...onEachNetwork].reverse() : onEachNetwork;
+    } });
+    const b = await makeNode("beta");
+    network.set("http://alpha-private:29700", a);
+    const { grant } = b.pairing.createGrant({ relation: "own", forNodeId: a.nodeId });
+    await a.pairing.pair({ address: b.address, grant, nodeId: b.nodeId });
+    expect(asked).toEqual([b.address]);
+    await expect(b.peers.findByNodeId(a.nodeId)).resolves.toMatchObject({ address: "http://alpha:29700" });
   });
 
   it("NAS-48 a grant works once; a used, expired, unknown or other-machine grant is refused and nothing is stored", async () => {
@@ -261,6 +278,17 @@ describe("PeerPairing: your own nodes, one click (contract §3 case 1)", () => {
     await a.pairing.pair({ address: b.address, grant: b.pairing.createGrant({ relation: "own", forNodeId: a.nodeId }).grant });
     await expect(a.peers.list()).resolves.toEqual([expect.objectContaining({ nodeId: b.nodeId, name: "nas", address: b.address, paired: true })]);
     expect(await signedRequestWorks(b, a)).toBe(true);
+  });
+
+  it("autobyteus-950 AC-015 unpairing a pair made before node keys removes this node's record and sends nothing", async () => {
+    const a = await makeNode("alpha"); const b = await makeNode("beta");
+    await fs.mkdir(path.dirname(a.file), { recursive: true });
+    await fs.writeFile(a.file, JSON.stringify({ peers: [{ nodeId: b.nodeId, name: "nas", address: b.address, addedAt: "2026-10-01T09:00:00.000Z" }] }));
+    const reached = vi.spyOn(network, "get");
+    await expect(a.pairing.unpair(b.nodeId)).resolves.toBeUndefined();
+    expect(reached).not.toHaveBeenCalled();
+    reached.mockRestore();
+    await expect(a.peers.list()).resolves.toEqual([]);
   });
 });
 
@@ -456,7 +484,7 @@ describe("PeerPairing: why no address of the asking node answered (autobyteus-27
 
   it("B's 409 names each offered address with the probe's own code, reason and message, over the private network too", async () => {
     const slow = "http://slow:1"; const relayDown = "http://relay-down:1"; const another = "http://another:1";
-    const notNode = "http://not-a-node:1"; const hostRefused = "http://host-refused:1"; const migrating = "http://migrating:1";
+    const notNode = "http://not-a-node:1"; const hostRefused = "http://host-refused:1";
     const broken = "http://broken:1"; const odd = "http://odd:1";
     const probes: Record<string, () => Promise<string>> = {
       [slow]: fails("PEER_UNREACHABLE", `${slow} could not be reached: it did not answer in time.`, { reason: "timeout", address: slow }),
@@ -464,7 +492,6 @@ describe("PeerPairing: why no address of the asking node answered (autobyteus-27
       [another]: async () => nodeIdOf("another"),
       [notNode]: fails("PEER_NOT_AUTOBYTEUS", `${notNode} is not an AutoByteus node.`, { address: notNode }),
       [hostRefused]: fails("PEER_HOST_REFUSED", `${hostRefused} refuses the name host-refused.`, { address: hostRefused, host: "host-refused" }),
-      [migrating]: fails("NODE_IDENTITY_NOT_MIGRATED", `${migrating}: its identity waits for its data migration.`, { address: migrating }),
       [broken]: async () => { throw new TypeError("Invalid URL"); },
       [odd]: async () => { throw "x".repeat(400); },
     };
@@ -477,7 +504,6 @@ describe("PeerPairing: why no address of the asking node answered (autobyteus-27
       { address: another, code: "PEER_IDENTITY_MISMATCH", message: `A different node answered at ${another}.` },
       { address: notNode, code: "PEER_NOT_AUTOBYTEUS", message: `${notNode} is not an AutoByteus node.` },
       { address: hostRefused, code: "PEER_HOST_REFUSED", message: `${hostRefused} refuses the name host-refused.` },
-      { address: migrating, code: "NODE_IDENTITY_NOT_MIGRATED", message: `${migrating}: its identity waits for its data migration.` },
       { address: broken, code: "PEER_UNREACHABLE", message: `${broken} could not be reached: Invalid URL.` },
       { address: odd, code: "PEER_UNREACHABLE", message: `${odd} could not be reached: ${"x".repeat(400)}.`.slice(0, 300) },
     ];

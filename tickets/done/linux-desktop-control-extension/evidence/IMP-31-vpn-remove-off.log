@@ -1,0 +1,22 @@
+Check: IMP-31
+Command: IR005_VPN_PACKAGE=<packed private-network-autobyteus-1.0.0.tar.gz> IR005_VPN_DESCRIPTION=<its extension.json> node_modules/.bin/vitest run tests/e2e/extensions/tmp-ir005-vpn-remove-off.e2e.test.ts --no-watch (a temporary file: its source is IMP-31-vpn-remove-off.ts)
+Commit: core 118d3ddc72, extensions 426a2e4 (merge of origin/main 3dc7559)
+Environment: Ubuntu 26.04 x64, Node 22.23.2, env -i with a scratch HOME, umask 022, TMPDIR=/tmp/ab60t; built server
+Date: 2026-12-25
+
+Reading it: with the VPN program running (1 process, no error on the card), Off ends it; Remove then succeeds, the folder
+is gone and no process or "stop failed" line appears, both right after Off and after a restart, where Remove is the first to
+load the part. The VPN part writes no log line on this path. The program is a stand-in that opens no network.
+The worktree was bind-mounted at /tmp/w in a private mount namespace: from its own path the test node's socket path is over
+103 bytes, the node opens no connection socket and the VPN never starts (a first run there said so on the card).
+
+package sha256 f12f56ce4e3d70135c6e4e9a4a1030f220d665c15ec17cfa6e4fd5d373c9e99c, contractVersion 6, ownerRun true
+on: {"ready":false,"message":""}; program processes: 1
+off: "Off."; log lines added by Remove: []
+on: {"ready":false,"message":""}; program processes: 1
+off: "Off."; log lines added by Remove: []
+ ✓ tests/e2e/extensions/tmp-ir005-vpn-remove-off.e2e.test.ts (2 tests) 69384ms
+     ✓ 'turned Off in this run, after its pro…': Remove succeeds and the folder is gone  1436ms
+     ✓ 'Off after a restart, so its part was …': Remove succeeds and the folder is gone  3056ms
+ Test Files  1 passed (1)
+      Tests  2 passed (2)

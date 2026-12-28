@@ -1,0 +1,9 @@
+case E2E-03 (continued) | 2026-12-24 00:20:58 | commit 9327c18eec | node evidence/api-e2e/probes/e2e-03b-reload-application.mjs
+environment: macOS 26.7.5 arm64; desktop app built from the worktree, isolated instance iso-63458-ca88 (own data and ports); Node 22.23.1
+  ok: the kept page is on screen
+before Reload application, the page shows: Build one
+  screenshot: E2E-03-kept-page-before-reload.png
+  ok: after Reload application the page shows the new build (Build two)
+  screenshot: E2E-03-new-build-open.png
+E2E-03 (continued) | Pass
+exit 0

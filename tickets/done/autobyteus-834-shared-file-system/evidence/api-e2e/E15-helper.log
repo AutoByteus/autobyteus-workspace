@@ -1,0 +1,42 @@
+# Case: E15
+# Command: tools/e15-try.sh in the VM (the installed helper and sudo rule)
+# Commits: AutoByteus 7d07dfc871 (product 6f62379da8), extensions 28cffb6, file server d2b23db
+# Environment: VMs: e834-a (office, Ubuntu 24.04, kernel 7.0), e834-b (laptop, 6.8), e834-c (study, 7.0); built server in each, page in headless Chrome
+# Date (UTC): 2026-12-23; times in the lines are UTC
+
+22:39:52 installed: 2ce9bc7cdeef | 2026-12-23 16:30:39 | #1000 ALL=(root) NOPASSWD: /usr/local/lib/autobyteus-files/helper | admin | not-taken | mount options: ["nosuid","nodev","soft"]
+22:39:53 --- the file is replaced before the step
+22:39:53 changed file: /usr/local/lib/autobyteus-files/setup: FAILED | sha256sum: WARNING: 1 computed checksum did NOT match | exit 1 || after: 2ce9bc7cdeef | 2026-12-23 16:30:39 | #1000 ALL=(root) NOPASSWD: /usr/local/lib/autobyteus-files/helper | admin | not-taken
+22:39:53 a link to another script in its place: install: cannot stat '/tmp/e15-link.sh': Permission denied | exit 1 || after: 2ce9bc7cdeef | 2026-12-23 16:30:39 | #1000 ALL=(root) NOPASSWD: /usr/local/lib/autobyteus-files/helper | admin | not-taken
+22:39:53 --- the unchanged file, for a user who has no other sudo right: exit 0 || after: 2ce9bc7cdeef | 2026-12-23 22:39:53 | #1004 ALL=(root) NOPASSWD: /usr/local/lib/autobyteus-files/helper | e834plain | not-taken
+sudo rules of e834plain (uid 1004):
+      (root) NOPASSWD: /usr/local/lib/autobyteus-files/helper
+helper refused (exit 64): 34 of 34
+left in the folder: .skills projects skillws usbwork 
+--- other commands as root, without a password:
+  sudo -n /bin/sh -c id                                        exit 1 sudo: a password is required
+  sudo -n /usr/bin/mount -t tmpfs none /mnt                    exit 1 sudo: a password is required
+  sudo -n /usr/bin/umount /Volumes/autobyteus-files/projects   exit 1 sudo: a password is required
+  sudo -n /bin/cp /tmp/e15-x helper                            exit 1 sudo: a password is required
+  sudo -n /usr/bin/tee /etc/sudoers.d/autobyteus-files         exit 1 sudo: a password is required
+  sudo -n -E helper unmount e15x                               exit 1 sudo: sorry, you are not allowed to preserve the environment
+  sudo -n --preserve-env=PATH helper unmount e15x              exit 1 sudo: sorry, you are not allowed to set the following environment variables: PATH
+  sudo -n PATH=/tmp helper unmount e15x                        exit 1 sudo: sorry, you are not allowed to set the following environment variables: PATH
+  sudo -n -u admin helper unmount e15x                         exit 1 sudo: a password is required
+--- writing without sudo:
+  ln -s /etc /Volumes/autobyteus-files/e15y            exit 1 Permission denied
+  mkdir /Volumes/autobyteus-files/e15y                 exit 1 Permission denied
+  mv /Volumes/autobyteus-files/projects /tmp/e15-moved exit 1 Permission denied
+  rmdir /Volumes/autobyteus-files/projects             exit 1 Permission denied
+  tee -a helper                                        exit 1 Permission denied
+  tee -a /etc/sudoers.d/autobyteus-files               exit 1 Permission denied
+--- a PATH with a false mount and umount in front:
+  mount: /Volumes/autobyteus-files/e15x: mount(2) system call failed: Connection refused.
+         dmesg(1) may have more information after failed mount system call.
+  false program ran: 0 | /etc link then mount on the same name:
+  linked: lrwxrwxrwx /Volumes/autobyteus-files/e15x -> /etc
+  mount: /Volumes/autobyteus-files/e15x: mount(2) system call failed: Connection refused.
+  entry now: dr-xr-xr-x /Volumes/autobyteus-files/e15x | mounted on /etc: 0
+  after unlink: .skills projects skillws usbwork
+22:39:53 --- the rule is given back to admin: exit 0 || after: 2ce9bc7cdeef | 2026-12-23 22:39:53 | #1000 ALL=(root) NOPASSWD: /usr/local/lib/autobyteus-files/helper | admin | not-taken
+22:39:53 shares still: ["skillws:ok","projects:connected","usbwork:connected"] | reads: from-office-

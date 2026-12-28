@@ -1,6 +1,8 @@
 import { randomUUID } from "node:crypto";
 import {
+  RequestError,
   type ContentBlock,
+  type InitializeResponse,
   type LoadSessionRequest,
   type LoadSessionResponse,
   type NewSessionRequest,
@@ -25,7 +27,8 @@ import type {
 } from "../acp-agent-session-profile.js";
 import { AcpSessionUpdateConverter } from "../events/acp-session-update-converter.js";
 import { AcpPermissionBridge } from "./acp-permission-bridge.js";
-import { AcpTurnPrompts, type AcpPromptSignal } from "./acp-turn-prompts.js";
+import { AcpRunningTurnDelivery } from "./acp-running-turn-delivery.js";
+import { AcpTurnPrompts, NO_CALLS_AFTER_ANSWER, type AcpPromptSignal } from "./acp-turn-prompts.js";
 import { ModelCallRequestBoundary } from "../../shared/model-call-request-boundary.js";
 import type { ModelCallThroughput } from "../../../domain/model-call-throughput.js";
 
@@ -74,6 +77,9 @@ export class AcpAgentSession implements AcpSessionFrameHandler {
   /** The prompts of the active turn; null without a turn. */
   private prompts: AcpTurnPrompts | null = null;
   private turnFailure: (() => AgentRunEvent[]) | null = null;
+  /** How the turn would end by what ended in it last; used when a message settles after that. */
+  private lastEnd: (() => AgentRunEvent[]) | null = null;
+  private readonly delivery: AcpRunningTurnDelivery;
   private readonly converter: AcpSessionUpdateConverter;
   private readonly bridge = new AcpPermissionBridge();
   private rejectToolListRead: ((error: Error) => void) | null = null;
@@ -92,6 +98,9 @@ export class AcpAgentSession implements AcpSessionFrameHandler {
     this.converter = new AcpSessionUpdateConverter(options.runId, options.profile);
     this.idleTimeoutMs = options.idleTimeoutMs ?? ACP_TURN_IDLE_TIMEOUT_MS;
     this.now = options.now ?? Date.now;
+    this.delivery = new AcpRunningTurnDelivery({
+      connection: options.connection, sessionId: () => this.id, openToolCalls: () => this.converter.openToolCalls(),
+    });
     this.unsubscribeClose = options.connection.onClose((close) =>
       this.fail({ code: close.code, message: `${options.connection.agentLabel} stopped unexpectedly.` }));
   }
@@ -100,9 +109,17 @@ export class AcpAgentSession implements AcpSessionFrameHandler {
   get failure(): Error | null { return this.terminalError; }
   get sessionId(): string | null { return this.id; }
   get activeTurnId(): string | null { return this.converter.activeTurnId; }
-  /** Only a provider-started turn accepts a joining message. */
   get activeTurnOrigin(): AgentRunTurnStartOrigin | null {
     return this.converter.activeTurnId ? this.prompts?.origin ?? null : null;
+  }
+  /** A message can join a turn the agent started itself, or any turn of an agent that takes messages into it. */
+  get acceptsJoin(): boolean {
+    return this.converter.activeTurnId !== null && (this.delivery.takesMessages || this.prompts?.origin === "provider");
+  }
+
+  /** The agent's `initialize` answer, before any turn. */
+  agentInitialized(initialized: InitializeResponse): void {
+    this.delivery.agentInitialized(this.options.profile.runningTurnMessages?.(initialized) ?? null);
   }
 
   async openNew(request: NewSessionRequest): Promise<NewSessionResponse> {
@@ -170,18 +187,45 @@ export class AcpAgentSession implements AcpSessionFrameHandler {
     return started;
   }
 
-  /** Sends a message into a turn the agent started itself: the agent runs it after its own prompt, in the same turn. */
-  joinTurn(turnId: string, prompt: ContentBlock[]): boolean {
-    if (this.currentState !== "prompting" || this.activeTurnId !== turnId || this.prompts?.origin !== "provider" || !this.id) return false;
+  /**
+   * Sends a message into the running turn. An agent that takes messages there gets it at once. Otherwise, and for a
+   * compact command, it joins only a turn the agent started itself, as a prompt the agent runs after its own, in the
+   * same turn. False: not sent. Throws when it is unknown whether it was.
+   */
+  async joinTurn(turnId: string, prompt: ContentBlock[]): Promise<boolean> {
+    if (this.currentState !== "prompting" || this.activeTurnId !== turnId || !this.prompts || !this.id) return false;
+    if (this.delivery.takesMessages && !this.isCompactCommand(prompt)) return this.deliverIntoTurn(turnId, this.prompts, prompt);
+    if (this.prompts.origin !== "provider") return false;
     this.send(this.id, turnId, this.prompts, prompt);
     this.refreshIdleTimer();
     return true;
   }
 
-  private send(sessionId: string, turnId: string, prompts: AcpTurnPrompts, prompt: ContentBlock[]): void {
+  private async deliverIntoTurn(turnId: string, prompts: AcpTurnPrompts, prompt: ContentBlock[]): Promise<boolean> {
+    const { messageId, sent } = this.delivery.send(prompt);
+    const { notice } = prompts.messageJoining(messageId);
+    if (notice) this.emitNotice(notice);
+    this.refreshIdleTimer();
+    try {
+      await sent;
+      return true;
+    } catch (error) {
+      if (this.prompts === prompts) {
+        prompts.messageWithdrawn(messageId);
+        if (this.lastEnd) this.settle(turnId, this.lastEnd);
+      }
+      if (error instanceof RequestError) return false; // The agent refused it.
+      throw error;
+    }
+  }
+
+  private isCompactCommand(prompt: ContentBlock[]): boolean {
     const first = prompt[0];
-    const compactCommand = first?.type === "text" && this.options.profile.isCompactCommand?.(first.text) === true;
-    const { request, notice } = prompts.messageSent({ compactCommand });
+    return first?.type === "text" && this.options.profile.isCompactCommand?.(first.text) === true;
+  }
+
+  private send(sessionId: string, turnId: string, prompts: AcpTurnPrompts, prompt: ContentBlock[]): void {
+    const { request, notice } = prompts.messageSent({ compactCommand: this.isCompactCommand(prompt) });
     if (notice) this.emitNotice(notice);
     const answered = (build: () => AgentRunEvent[], failed: boolean): void => {
       if (this.prompts !== prompts) return;
@@ -199,6 +243,7 @@ export class AcpAgentSession implements AcpSessionFrameHandler {
   async cancel(turnId: string): Promise<boolean> {
     if (this.currentState !== "prompting" || this.converter.activeTurnId !== turnId || !this.id) return false;
     this.currentState = "cancelling";
+    this.delivery.clear();
     this.bridge.cancelAll();
     await this.options.connection.cancel(this.id);
     return true;
@@ -235,6 +280,7 @@ export class AcpAgentSession implements AcpSessionFrameHandler {
     if (!this.isInTurn()) return;
     const effects = this.options.profile.interpretSessionUpdate?.(notification);
     if (effects?.length) this.applyEffects(notification.sessionId, effects);
+    this.prompts?.agentSent(notification.update.sessionUpdate);
     this.observeCallBoundary(notification.update);
     this.options.emit(this.converter.convertUpdate(notification.update));
     this.refreshIdleTimer();
@@ -286,7 +332,8 @@ export class AcpAgentSession implements AcpSessionFrameHandler {
   }
 
   private effectContext(sessionId: string) {
-    return { sessionId, turnId: this.converter.activeTurnId, callOrdinal: this.callOrdinal, hasCallUsage: this.hasCallUsage, model: this.options.model };
+    return { sessionId, turnId: this.converter.activeTurnId, callOrdinal: this.callOrdinal, hasCallUsage: this.hasCallUsage, model: this.options.model,
+      callsAfterAnswer: this.prompts?.callsAfterAnswer ?? NO_CALLS_AFTER_ANSWER };
   }
 
   /**
@@ -299,11 +346,13 @@ export class AcpAgentSession implements AcpSessionFrameHandler {
       if (effect.kind === "prompt_running") {
         this.onPromptRunning({ promptId: effect.promptId, notice: effect.notice }, effect.startedByAgent);
       } else if (effect.kind === "prompt_completed") {
-        this.onPromptCompleted(effect.promptId, effect.stopReason, effect.failure);
+        this.onPromptCompleted(effect);
       } else if (!this.isInTurn()) {
         continue;
       } else if (effect.kind === "prompt_notice") {
         if (this.prompts?.takeNotice(effect.promptId, effect.notice)) this.emitNotice(effect.notice);
+      } else if (effect.kind === "message_settled") {
+        this.onMessageSettled(effect.messageId, effect.outcome);
       } else if (effect.kind === "activity") {
         active = true;
       } else if (effect.kind === "compaction") {
@@ -361,6 +410,7 @@ export class AcpAgentSession implements AcpSessionFrameHandler {
     this.currentState = "prompting";
     this.prompts = prompts;
     this.turnFailure = null;
+    this.lastEnd = null;
     this.callOrdinal = 1;
     this.userDeniedInTurn = false;
     const started = this.converter.startTurn(turnId, prompts.origin);
@@ -392,18 +442,28 @@ export class AcpAgentSession implements AcpSessionFrameHandler {
     if (this.currentState === "cancelling" && this.id) this.options.connection.cancel(this.id).catch(() => undefined);
   }
 
-  private onPromptCompleted(promptId: string, stopReason: string, failure: string | null): void {
+  private onPromptCompleted({ promptId, stopReason, failure, mayBeResentMessage }: Extract<AcpSessionEffect, { kind: "prompt_completed" }>): void {
     const turnId = this.activeTurnId;
     if (!this.isInTurn() || !this.prompts || !turnId) return;
-    if (this.prompts.promptEnded(promptId) && failure) {
+    if (this.prompts.promptEnded(promptId, mayBeResentMessage) && failure) {
       this.turnFailure ??= () => this.converter.failTurn("ACP_PROMPT_FAILED", failure);
     }
     this.settle(turnId, () => this.endTurnFor(stopReason));
   }
 
+  private onMessageSettled(messageId: string, outcome: "taken" | "runs_next"): void {
+    this.delivery.settled(messageId);
+    const turnId = this.activeTurnId;
+    if (!turnId) return;
+    this.prompts?.messageSettled(messageId, outcome);
+    if (this.lastEnd) this.settle(turnId, this.lastEnd);
+  }
+
   /** Ends the turn once it is over, and opens the agent's next prompt in the same batch, so the run never reads idle. */
   private settle(turnId: string, build: () => AgentRunEvent[]): void {
-    if (!this.isInTurn() || this.activeTurnId !== turnId || !this.prompts?.isOver) return;
+    if (!this.isInTurn() || this.activeTurnId !== turnId || !this.prompts) return;
+    this.lastEnd = build;
+    if (!this.prompts.isOver) return;
     const events = (this.turnFailure ?? build)();
     const next = this.prompts.next;
     this.clearPrompts();
@@ -420,6 +480,8 @@ export class AcpAgentSession implements AcpSessionFrameHandler {
   private clearPrompts(): void {
     this.prompts = null;
     this.turnFailure = null;
+    this.lastEnd = null;
+    this.delivery.clear();
   }
 
   private fail(failure: AcpSessionFailure): void {

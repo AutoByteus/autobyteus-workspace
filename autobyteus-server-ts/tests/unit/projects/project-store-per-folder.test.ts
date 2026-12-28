@@ -100,15 +100,4 @@ describe("per-Project folder ProjectStore (SR-024)", () => {
     expect(layout.idOfFolder("project%2FA")).toBeNull();
     expect(layout.idOfFolder("project_A")).toBe("project_A");
   });
-
-  it("rejects every operation while the released projects.json exists, by existence only (migration gate)", async () => {
-    await seed();
-    await fs.writeFile(layout.releasedProjectsFile(), "not even json");
-    for (const operation of [() => store.listProjects(), () => store.readProject("project_A"), () => store.listTasks("project_A"),
-      () => store.findTask("task_1"), () => store.updateTask("project_A", "task_1", t => t), () => store.deleteProject("project_A")]) {
-      await expect(operation()).rejects.toMatchObject({ code: "PROJECTS_MIGRATION_PENDING" });
-    }
-    await fs.rm(layout.releasedProjectsFile());
-    expect((await store.listTasks("project_A")).length).toBe(2);
-  });
 });

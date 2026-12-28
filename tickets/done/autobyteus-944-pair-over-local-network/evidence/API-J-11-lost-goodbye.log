@@ -1,0 +1,21 @@
+Case: J-11 (AC-014, lost goodbye)  Commit: 5998a3e0bd (source fb94197a58)  Env: throwaway VM, packaged Linux arm64 apps on computer-a and computer-b  Date: 2026-12-24
+Steps: lab/j11.sh 10.77.0.32 10.77.0.42
+
+
+--- before
+a before: ["computer-d at 10.77.0.14:46575","computer-b at 10.77.0.32:29695"]
+
+--- B's AutoByteus is killed (no goodbye) and B's home-LAN address changes
+B's node still answering: 000
+b is on: 10.77.0.42/24
+a while B is down: ["computer-d at 10.77.0.14:46575","computer-b at 10.77.0.32:29695"]
+
+--- B's AutoByteus starts again
+B's node answers 2 s after the start
+a 10 s after the change: ["computer-d at 10.77.0.14:46575","computer-b at 10.77.0.42:29695"]
+a local list full: Found on your local network | AutoByteus nodes visible on this local network that you don’t control and aren’t paired with. A node that is also on your private network is in both lists: use the one on the network you want. Nobody’s account is known here: pair with a colleague’s node when its owner accepts, or control one of yours with its access code. | computer-d at 10.77.0.14:46575 | Control | Pair | computer-b at 10.77.0.42:29695 | Control | Pair
+shot J-11-a-after-lost-goodbye.png
+
+--- addresses B announced on the home LAN after the restart (mDNS A/TXT seen in the capture)
+mDNS packets from 10.77.0.42: 10
+mDNS packets from 10.77.0.32 (its old address): 0

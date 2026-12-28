@@ -1,0 +1,19 @@
+# E01
+# Command: page journeys tools/e01a.mjs, e01b.mjs, e01c.mjs (headless Chrome), then node tools/e01d.mjs
+# Commits: AutoByteus 7d07dfc871 (product 6f62379da8), extensions 28cffb6, file server d2b23db
+# Environment: Tart VMs on this Mac; office e834-a Ubuntu 24.04 kernel 7.0.0-44, laptop e834-b kernel 6.8.0-155, study e834-c kernel 7.0.0-44
+# Date: 2026-12-23T16:31Z
+
+16:31:07 office state: {"platform":"linux-arm64","step":null,"busy":null,"disks":[],"share":{"name":"projects","folder":"/home/admin/j/real-projects","path":"/Volumes/autobyteus-files/projects","state":"ok","disk":"cloudimg-rootfs","mount":"/","freeBytes":9041293312,"sizeBytes":18253459456,"computers":["laptop","study"]},"shareFailure":null,"others":[]}
+16:31:07 laptop row: [{"nodeId":"srv_9upcq70N48iCz6I_YSvpuKp7nesPoxW3","computer":"office","name":"projects","path":"/Volumes/autobyteus-files/projects","state":"connected","used":true,"disk":"cloudimg-rootfs","freeBytes":9041293312,"sizeBytes":18253459456,"failure":null}]
+16:31:07 laptop fileShares: [{"computer":"office","name":"projects","path":"/Volumes/autobyteus-files/projects","state":"connected"}]
+16:31:07 laptop 6.8.0-155-generic
+/Volumes/autobyteus-files/projects rw,nosuid,nodev,relatime
+drwxr-xr-x 4 root root 4096 Dec 23 16:30 /Volumes/autobyteus-files
+#1000 ALL=(root) NOPASSWD: /usr/local/lib/autobyteus-files/helper
+16:31:07 study row: [{"nodeId":"srv_9upcq70N48iCz6I_YSvpuKp7nesPoxW3","computer":"office","name":"projects","path":"/Volumes/autobyteus-files/projects","state":"connected","used":true,"disk":"cloudimg-rootfs","freeBytes":9041293312,"sizeBytes":18253459456,"failure":null}]
+16:31:07 study fileShares: [{"computer":"office","name":"projects","path":"/Volumes/autobyteus-files/projects","state":"connected"}]
+16:31:08 study 7.0.0-44-generic
+/Volumes/autobyteus-files/projects rw,nosuid,nodev,relatime
+drwxr-xr-x 4 root root 4096 Dec 23 16:30 /Volumes/autobyteus-files
+#1000 ALL=(root) NOPASSWD: /usr/local/lib/autobyteus-files/helper

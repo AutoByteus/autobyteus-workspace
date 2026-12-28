@@ -1,7 +1,8 @@
 import fs from "node:fs";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import type { JournalCard, JournalCardPart, JournalChunk, MemoryRun } from "../domain/memory-search-models.js";
+import { APPLICATION_RUN_KEY_PREFIX } from "../../agent-memory/store/memory-homes.js";
+import type { JournalCard, JournalCardPart, JournalChunk, MemoryRun, SearchScope } from "../domain/memory-search-models.js";
 import { toIndexText } from "../index/memory-text-normalizer.js";
 
 /** A journal file the index holds: its content hash (to tell a change) and the days it covers. */
@@ -30,7 +31,23 @@ CREATE VIRTUAL TABLE IF NOT EXISTS chunk_text USING fts5(body, content='', conte
 CREATE TABLE IF NOT EXISTS state (key TEXT PRIMARY KEY, value TEXT NOT NULL);
 `;
 
-/** A card's identity in the meaning index: its journal file's path relative to the memory folder. */
+/** Whether a run is in the scope; `scopeCondition` is the same rule in SQL. */
+export const isInScope = (scope: SearchScope, runKey: string): boolean => {
+  if (scope.kind === "platform") return !runKey.startsWith(APPLICATION_RUN_KEY_PREFIX);
+  return scope.kind === "all" || runKey.startsWith(scope.runKeyPrefix);
+};
+
+/** The condition on `f.run_key` that keeps a text query inside the scope, before its row limit. */
+const scopeCondition = (scope: SearchScope): { sql: string; params: string[] } => {
+  if (scope.kind === "platform") return { sql: " AND instr(f.run_key, ?) <> 1", params: [APPLICATION_RUN_KEY_PREFIX] };
+  if (scope.kind === "application") return { sql: " AND instr(f.run_key, ?) = 1", params: [scope.runKeyPrefix] };
+  return { sql: "", params: [] };
+};
+
+/** Text rows with their chunk and journal file. */
+const CHUNKS_WITH_FILE = "chunk_text JOIN chunks c ON c.chunk_id = chunk_text.rowid JOIN files f ON f.file_id = c.file_id";
+
+/** A card's identity in the meaning index: its run key and journal file. */
 export const cardIdOf = (runKey: string, journalFile: string): string => `${runKey}/work_journal/${journalFile}`;
 
 /**
@@ -111,13 +128,14 @@ export class MemorySearchStore {
     return row ? { id: cardIdOf(runKey, journalFile), runKey, journalFile, text: row.card_text, parts: JSON.parse(row.card_parts) as JournalCardPart[] } : null;
   }
 
-  /** Chunks matching the FTS5 query, best first (BM25), at most `limit`. */
-  textCandidates(ftsQuery: string, limit: number): TextCandidate[] {
+  /** The scope's chunks matching the FTS5 query, best first (BM25), at most `limit`. */
+  textCandidates(ftsQuery: string, limit: number, scope: SearchScope): TextCandidate[] {
     if (!ftsQuery) return [];
+    const { sql, params } = scopeCondition(scope);
     const rows = this.open().prepare(`
       SELECT f.run_key, f.journal_file, c.line_start, c.line_end, c.day
-      FROM chunk_text JOIN chunks c ON c.chunk_id = chunk_text.rowid JOIN files f ON f.file_id = c.file_id
-      WHERE chunk_text MATCH ? ORDER BY bm25(chunk_text) LIMIT ?`).all(ftsQuery, limit) as
+      FROM ${CHUNKS_WITH_FILE}
+      WHERE chunk_text MATCH ?${sql} ORDER BY bm25(chunk_text) LIMIT ?`).all(ftsQuery, ...params, limit) as
       Array<{ run_key: string; journal_file: string; line_start: number; line_end: number; day: string | null }>;
     return rows.map((row) => ({ runKey: row.run_key, journalFile: row.journal_file, lineStart: row.line_start, lineEnd: row.line_end, day: row.day }));
   }
@@ -129,9 +147,11 @@ export class MemorySearchStore {
     return { firstDay: row.first, latestDay: row.latest };
   }
 
-  /** Whether any chunk holds the FTS5 phrase (one term's exact phrase; never a token count). */
-  hasChunk(ftsPhrase: string): boolean {
-    return this.open().prepare("SELECT 1 FROM chunk_text WHERE chunk_text MATCH ? LIMIT 1").get(ftsPhrase) !== undefined;
+  /** Whether any chunk of the scope holds the FTS5 phrase (one term's exact phrase; never a token count). */
+  hasChunk(ftsPhrase: string, scope: SearchScope): boolean {
+    const { sql, params } = scopeCondition(scope);
+    const from = sql ? CHUNKS_WITH_FILE : "chunk_text";
+    return this.open().prepare(`SELECT 1 FROM ${from} WHERE chunk_text MATCH ?${sql} LIMIT 1`).get(ftsPhrase, ...params) !== undefined;
   }
 
   counts(): { runs: number; journalFiles: number; chunks: number } {

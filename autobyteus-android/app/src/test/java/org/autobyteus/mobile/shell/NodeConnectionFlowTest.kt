@@ -44,6 +44,8 @@ class NodeConnectionFlowTest {
         var pageEntry: SavedNodeEntry? = null
         override fun showConnecting(nodeName: String) { events += "connecting:$nodeName" }
         override fun showCantReach(nodeName: String, reason: CantReachReason) { events += "cantReach:$nodeName:$reason" }
+        override fun showUnanswered(attempt: UnansweredAttempt) { events += "unanswered:${attempt.nodeName}:${attempt.host}" }
+        override fun showWireGuardCode() { events += "wireGuardCode" }
         override fun showTypeAddress(prefill: String) { events += "typeAddress:$prefill" }
         // The activity shows the page's entry by its shown name ("Connected to …").
         override fun openPage(entry: SavedNodeEntry, url: String, pairing: Boolean) {
@@ -86,11 +88,38 @@ class NodeConnectionFlowTest {
     }
 
     @Test
-    fun aCodeWhoseAddressDoesNotAnswerSaysWhatIsMissing() {
+    fun aCodeWhoseAddressDoesNotAnswerCarriesTheAttemptSoThatItsAddressCanSayWhy() {
         val unreachable = FakeCheck { ConnectionValidationResult.Failed(ConnectionDiagnosticMapper.fromException(ConnectException("refused"))) }
         flow(unreachable).connect(pairingLink("http://192.168.1.25:8001", "Docker node 2"), EntryForm.Scan)
-        assertEquals("cantReach:Docker node 2:NoSharedNetwork", screens.events.last())
+        assertEquals("unanswered:Docker node 2:192.168.1.25", screens.events.last())
         assertTrue(entries.saved.isEmpty())
+    }
+
+    @Test
+    fun anAnswerThatRefusesIsShownAtOnce() {
+        val off = FakeCheck { ConnectionValidationResult.Failed(ConnectionDiagnosticMapper.phoneAccessDisabled("Docker node 2")) }
+        flow(off).connect(pairingLink("http://10.94.0.1:8000", "Docker node 2"), EntryForm.Scan)
+        assertEquals("cantReach:Docker node 2:PhoneAccessOff", screens.events.last())
+    }
+
+    @Test
+    fun aWireGuardCodeIsNamedAsOneHoweverItCameIn_andNothingOfItGoesFurther() {
+        val flow = flow()
+        EntryForm.values().forEach { flow.connect(WIREGUARD_CODE, it) }
+        assertEquals(listOf("wireGuardCode", "wireGuardCode", "wireGuardCode"), screens.events)
+        assertTrue(entries.saved.isEmpty())
+        flow.retry()
+        assertEquals(3, screens.events.size)
+    }
+
+    @Test
+    fun aWireGuardCodeDropsAnAttemptStillWaitingForItsAnswer() {
+        val queued = mutableListOf<Runnable>()
+        val flow = flow(background = Executor { queued += it })
+        flow.connect(pairingLink("http://192.168.1.25:8001", "Docker node 1"), EntryForm.Scan)
+        flow.connect(WIREGUARD_CODE, EntryForm.Shared)
+        queued.forEach(Runnable::run)
+        assertEquals(listOf("connecting:Docker node 1", "wireGuardCode"), screens.events)
     }
 
     @Test
@@ -126,8 +155,9 @@ class NodeConnectionFlowTest {
     fun aTypedTailnetAddressThatDoesNotAnswerSaysCantReachAutoByteusNode() {
         val unreachable = FakeCheck { ConnectionValidationResult.Failed(ConnectionDiagnosticMapper.fromException(ConnectException("refused"))) }
         flow(unreachable).connectTyped("https://$TEST_TAILNET_HOST", httpAcknowledged = false)
-        assertEquals(listOf("connecting:AutoByteus node", "cantReach:AutoByteus node:NoSharedNetwork"), screens.events)
-        screens.events.forEach { assertFalse(it, it.contains("example-tailnet")) }
+        assertEquals(listOf("connecting:AutoByteus node", "unanswered:AutoByteus node:$TEST_TAILNET_HOST"), screens.events)
+        // The attempt carries the host for its kind; the screens get the name only.
+        screens.events.forEach { assertFalse(it, it.substringBeforeLast(':').contains("example-tailnet")) }
     }
 
     @Test
@@ -255,5 +285,6 @@ class NodeConnectionFlowTest {
 
     private companion object {
         const val TEST_TAILNET_HOST = "test-desktop.example-tailnet.ts.net"
+        const val WIREGUARD_CODE = "[Interface]\nPrivateKey = placeholder\nAddress = 10.94.0.3/32\n"
     }
 }

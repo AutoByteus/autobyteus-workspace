@@ -1,5 +1,3 @@
-import { ProjectsPerFolderV1AppDataMigration } from "../../../../src/app-data-migrations/migrations/projects-per-folder-v1/projects-per-folder-v1-app-data-migration.js";
-import { ProjectTaskKeysV1AppDataMigration } from "../../../../src/app-data-migrations/migrations/project-task-keys-v1/project-task-keys-v1-app-data-migration.js";
 import "reflect-metadata";
 import fs from "node:fs";
 import os from "node:os";
@@ -842,66 +840,5 @@ describe("Projects GraphQL e2e (un-mocked)", () => {
     expect(saved.comments.map((c) => [c.id, c.text])).toEqual([[1, "First comment on an older Task"]]);
     expect(JSON.parse(fs.readFileSync(taskFile(quiet.taskId), "utf8"))).toEqual({ ...released, updatedAt: saved.updatedAt, comments: saved.comments });
     expect(Object.keys(JSON.parse(fs.readFileSync(taskFile(quiet.taskId), "utf8")))).toContain("comments");
-  });
-
-  it("API-009: a released v1.4.86 projects.json is gated until the startup migration moves it, then reads intact and the first Task write keeps every released value", async () => {
-    const prototype = await registerWorkspace("autobyteus-web-prototype");
-    const releasedRow = {
-      projectId: "project_3f0c9a52-1b7e-4d1e-9d4f-0a6b2c1d7e11",
-      name: "autobyteus",
-      description: "AutoByteus product",
-      createdAt: "2026-09-20T08:00:00.000Z",
-      updatedAt: "2026-09-21T09:30:00.000Z",
-      workspaces: [{
-        workspaceId: prototype.workspaceId,
-        workspaceRootPath: prototype.workspaceRootPath,
-        description: "UI prototype workspace",
-        addedAt: "2026-09-21T09:30:00.000Z",
-      }],
-    };
-    const filePath = path.join(appDataDir, "projects", "projects.json");
-    fs.mkdirSync(path.dirname(filePath), { recursive: true });
-    const releasedContent = `${JSON.stringify([releasedRow], null, 2)}\n`;
-    fs.writeFileSync(filePath, releasedContent, "utf-8");
-
-    // Before the migration runs, Projects rejects clearly instead of showing an empty list; nothing is read or written.
-    await expect(listProjects()).rejects.toThrow("Projects data is being upgraded; restart the app to finish.");
-    expect(fs.readFileSync(filePath, "utf-8")).toBe(releasedContent);
-
-    expect((await new ProjectsPerFolderV1AppDataMigration(appDataDir).execute()).status).toBe("SUCCEEDED");
-    // The next startup migration gives the released Project its Task key state.
-    expect((await new ProjectTaskKeysV1AppDataMigration(appDataDir).execute()).status).toBe("SUCCEEDED");
-    expect(fs.readFileSync(path.join(appDataDir, "projects", "projects.pre-folders.json"), "utf-8")).toBe(releasedContent);
-    expect(await listProjects()).toEqual([
-      expect.objectContaining({
-        projectId: releasedRow.projectId, name: "autobyteus", description: "AutoByteus product",
-        createdAt: releasedRow.createdAt, updatedAt: releasedRow.updatedAt, openTaskCount: 0,
-        workspaces: [expect.objectContaining({ workspaceRootPath: prototype.workspaceRootPath, description: "UI prototype workspace", availability: "AVAILABLE" })],
-      }),
-    ]);
-    const migratedPath = path.join(appDataDir, "projects", releasedRow.projectId, "project.json");
-    const migratedBytes = fs.readFileSync(migratedPath, "utf8");
-    expect(JSON.parse(migratedBytes).workspaces).toEqual(releasedRow.workspaces); // frozen migration still writes released shape
-    await getProject(releasedRow.projectId);
-    expect(fs.readFileSync(migratedPath, "utf8")).toBe(migratedBytes); // ordinary current read never rewrites
-    expect(await listTasks(releasedRow.projectId)).toEqual([]);
-
-    const task = await createTask(releasedRow.projectId, "First task on a released Project");
-    const [persisted] = readProjectsJson() as Array<Record<string, unknown>>;
-    // The first Task's key allocation is an exact current-shape save of project.json: every released value stays,
-    // the next number is recorded, and obsolete link extras (workspaceId, addedAt) drop as on any save.
-    expect(persisted).toEqual({ ...releasedRow, taskKeys: { prefix: "autobyteus", lastNumber: 1 },
-      workspaces: [{ workspaceRootPath: prototype.workspaceRootPath, description: "UI prototype workspace" }],
-      tasks: [expect.objectContaining({ taskId: task.taskId, projectId: releasedRow.projectId, taskKey: "autobyteus-1", status: "TODO" })] });
-    const taskPath = path.join(appDataDir, "projects", releasedRow.projectId, "tasks", task.taskId, "task.json");
-    const taskBytes = fs.readFileSync(taskPath, "utf8");
-    await execOk(`mutation($input:UpdateProjectInput!){updateProject(input:$input){${PROJECT_FIELDS}}}`, {
-      input: {projectId: releasedRow.projectId, name: releasedRow.name, description: "Ordinary save"},
-    });
-    expect(JSON.parse(fs.readFileSync(migratedPath, "utf8")).workspaces).toEqual([
-      {workspaceRootPath: prototype.workspaceRootPath, description: "UI prototype workspace"},
-    ]);
-    expect(fs.readFileSync(taskPath, "utf8")).toBe(taskBytes);
-    expect(fs.readFileSync(path.join(appDataDir, "projects", "projects.pre-folders.json"), "utf8")).toBe(releasedContent);
   });
 });

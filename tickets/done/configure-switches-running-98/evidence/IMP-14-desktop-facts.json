@@ -1,0 +1,26 @@
+{
+  "en-ok": {
+    "text": "Defaults restored. 1 conversation switched.",
+    "color": "rgb(4, 120, 87)",
+    "role": "status",
+    "note": "New conversations start with the runtime, model and folder set here. When you save another runtime or model, the conversations you already have switch to it and continue; an agent that is working finishes first. A model you pick in a chat is saved here too. Existing conversations keep their folder."
+  },
+  "en-failed": {
+    "text": "Defaults restored. 2 conversations switched. 1 conversation switches when its agent has finished. 1 conversation could not switch: The Codex App Server is not signed in. It is tried again with its next message.",
+    "color": "rgb(180, 83, 9)",
+    "role": "status",
+    "note": "New conversations start with the runtime, model and folder set here. When you save another runtime or model, the conversations you already have switch to it and continue; an agent that is working finishes first. A model you pick in a chat is saved here too. Existing conversations keep their folder."
+  },
+  "zh-CN-ok": {
+    "text": "已恢复默认。1 个对话已切换。",
+    "color": "rgb(4, 120, 87)",
+    "role": "status",
+    "note": "新对话使用此处设置的运行时、模型和文件夹。保存其他运行时或模型后，已有的对话会切换过去并继续；正在工作的智能体会先完成手头的工作。在聊天中选择的模型也会保存到这里。已有的对话保留各自的文件夹。"
+  },
+  "zh-CN-failed": {
+    "text": "已恢复默认。2 个对话已切换。1 个对话会在其智能体完成工作后切换。1 个对话无法切换：The Codex App Server is not signed in。发送下一条消息时会再次尝试。",
+    "color": "rgb(180, 83, 9)",
+    "role": "status",
+    "note": "新对话使用此处设置的运行时、模型和文件夹。保存其他运行时或模型后，已有的对话会切换过去并继续；正在工作的智能体会先完成手头的工作。在聊天中选择的模型也会保存到这里。已有的对话保留各自的文件夹。"
+  }
+}

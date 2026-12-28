@@ -9,11 +9,13 @@ import type {
   ApplicationGraphqlRequest,
   ApplicationNotificationMessage,
   ApplicationRequestContext,
+  ApplicationRequiredExtension,
   ApplicationRouteRequest,
   ApplicationRouteResponse,
 } from "@autobyteus/application-sdk-contracts";
 import type { ApplicationClientTransport, ApplicationComputerScreenMode } from "./application-client-transport.js";
 import { computersUnavailable } from "./application-computers-client.js";
+import { requiredExtensionsUnreadable } from "./application-required-extensions-client.js";
 import { ApplicationAgentConversationError, type ApplicationAgentConversationClient } from "./application-agent-conversation-client.js";
 import type {
   ApplicationBackendWebSocketConnection,
@@ -76,6 +78,13 @@ export type ApplicationClient<D extends ApplicationBackendCalls = ApplicationBac
   /** autobyteus-752: the computers this application's agents created; show one with `computer-screen`. */
   computers: {
     list: () => Promise<ApplicationComputer[]>;
+  };
+  /**
+   * autobyteus-72: the extensions this application declares in `requiredExtensions`, in that order, with what this node
+   * has of each. Read it when the part that needs one is used: an open page stays while the user installs it in Settings.
+   */
+  requiredExtensions: {
+    list: () => Promise<ApplicationRequiredExtension[]>;
   };
 };
 
@@ -143,6 +152,10 @@ export const createApplicationClient = <D extends ApplicationBackendCalls = Appl
     computers: {
       list: () =>
         options.transport.listComputers?.() ?? Promise.reject(computersUnavailable()),
+    },
+    requiredExtensions: {
+      list: () =>
+        options.transport.listRequiredExtensions?.() ?? Promise.reject(requiredExtensionsUnreadable()),
     },
   };
   const desktopUrl = options.transport.computerDesktopUrl;

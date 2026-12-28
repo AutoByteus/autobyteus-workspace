@@ -1,0 +1,25 @@
+Check: IMP-16
+Command: scripts/check_licensing.py; scripts/check_repository_artifact_hygiene.py; pnpm check:test-catalog; scripts/check_secrets.sh; pnpm check:module-cycles --ticket (untracked build folders and draft documents excluded)
+Commit: 5ba1d1b9ba (the first four on the tree before its commit)
+Environment: Linux 7.0.0-48, Node 22.23.2, env -i with a scratch HOME and TMPDIR, umask 022, 2026-12-26
+Full logs: the implementation engineer's scratch folder (not committed); these are their result lines.
+
+== gates
+python3 scripts/check_licensing.py -> exit 0
+python3 scripts/check_repository_artifact_hygiene.py -> exit 0
+pnpm check:test-catalog -> exit 0
+check:test-catalog: 3803 test files in 66 groups, 723 folder lines; OK
+bash scripts/check_secrets.sh -> exit 0
+secret gate: scanning 13 commit(s) in origin/personal..HEAD
+secret gate: PASS (no secrets found)
+
+== module cycles
+base:      a7fef927d4fe04005a64be7e4975854b476bb295
+candidate: 5ba1d1b9ba197e46d832a767f1114d065dd9ceaf (HEAD)
+new reciprocal folder pairs: 0
+review: cyclic groups new, enlarged, merged, or with a new internal edge (membership, not size) (1)
+  files of autobyteus-server-ts/src: enlarged or merged, 438 members; prior groups [437]; members that were in no cyclic group: autobyteus-server-ts/src/agent-team-execution/services/team-run-lifecycle-observer.ts
+    new edge inside the group: autobyteus-server-ts/src/agent-team-execution/services/team-run-lifecycle-observer.ts -> autobyteus-server-ts/src/agent-team-execution/domain/root-team-run.ts  T/V/D 1/0/0  autobyteus-server-ts/src/agent-team-execution/services/team-run-lifecycle-observer.ts:5 -> autobyteus-server-ts/src/agent-team-execution/domain/root-team-run.ts (T)
+    new edge inside the group: autobyteus-server-ts/src/agent-team-execution/services/team-run-service.ts -> autobyteus-server-ts/src/agent-team-execution/services/team-run-lifecycle-observer.ts  T/V/D 0/1/0  autobyteus-server-ts/src/agent-team-execution/services/team-run-service.ts:24 -> autobyteus-server-ts/src/agent-team-execution/services/team-run-lifecycle-observer.ts (V)
+result: no new reciprocal folder pair (exit 0)
+review: 1 finding(s) above need a recorded disposition; they do not change the exit status

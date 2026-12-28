@@ -1,0 +1,526 @@
+{
+  "at": "2026-12-27T08:23:46.110Z",
+  "baseApp": "/private/tmp/ab204.acItJy/beta11/autobyteus-server-ts/dist/app.js",
+  "thisApp": "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-204-retire-old-migrations/autobyteus-server-ts/dist/app.js",
+  "base.folders": [
+    "bundle-app__configuration-probe__4bf6197071d28a38cfaca4bc67500057939b7d7e6f96a30675ccbae7a4ca80e9",
+    "bundle-app__configuration-probe__517b28ac274aa0a89c600fb4530525cb5488e1afb4b8e045886c04151e7f3575",
+    "bundle-app__configuration-probe__56cac36d684c553c9b8dfec13c7b73796509a6210b557dd07671b230503d1046"
+  ],
+  "base.foldersWithDb": {
+    "bundle-app__configuration-probe__4bf6197071d28a38cfaca4bc67500057939b7d7e6f96a30675ccbae7a4ca80e9": true,
+    "bundle-app__configuration-probe__517b28ac274aa0a89c600fb4530525cb5488e1afb4b8e045886c04151e7f3575": true,
+    "bundle-app__configuration-probe__56cac36d684c553c9b8dfec13c7b73796509a6210b557dd07671b230503d1046": false
+  },
+  "base.slotBefore": {
+    "slotKey": "probeTeam",
+    "savedOverride": null,
+    "teamScopes": [
+      {
+        "teamAddress": "/",
+        "displayName": "Probe Team",
+        "teamDefinitionId": "bundle-team__6170706c69636174696f6e2d6c6f63616c3a25324655736572732532466e6f726d792532466175746f6279746575735f6f72672532466175746f6279746575732d776f726b74726565732532466175746f6279746575732d3230342d7265746972652d6f6c642d6d6967726174696f6e732532466175746f6279746575732d7365727665722d747325324674657374732532462e746d702532466170702d666f6c646572732d757067726164652d6b50636a786a2532467061636b6167652d61__636f6e66696775726174696f6e2d70726f6265__70726f62652d7465616d",
+        "runtimeKind": "antigravity_cli",
+        "llmModelIdentifier": "gemini-3.8-flash-low",
+        "llmConfig": null,
+        "workspaceRootPath": "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-204-retire-old-migrations/autobyteus-server-ts/tests/.tmp/app-folders-upgrade-kPcjxj/pristine/applications/bundle-app__configuration-probe__517b28ac274aa0a89c600fb4530525cb5488e1afb4b8e045886c04151e7f3575/runtime",
+        "provenance": {
+          "runtimeKind": {
+            "kind": "PACKAGE_TEAM_DEFAULT",
+            "teamDefinitionId": "bundle-team__6170706c69636174696f6e2d6c6f63616c3a25324655736572732532466e6f726d792532466175746f6279746575735f6f72672532466175746f6279746575732d776f726b74726565732532466175746f6279746575732d3230342d7265746972652d6f6c642d6d6967726174696f6e732532466175746f6279746575732d7365727665722d747325324674657374732532462e746d702532466170702d666f6c646572732d757067726164652d6b50636a786a2532467061636b6167652d61__636f6e66696775726174696f6e2d70726f6265__70726f62652d7465616d"
+          },
+          "llmModelIdentifier": {
+            "kind": "PACKAGE_TEAM_DEFAULT",
+            "teamDefinitionId": "bundle-team__6170706c69636174696f6e2d6c6f63616c3a25324655736572732532466e6f726d792532466175746f6279746575735f6f72672532466175746f6279746575732d776f726b74726565732532466175746f6279746575732d3230342d7265746972652d6f6c642d6d6967726174696f6e732532466175746f6279746575732d7365727665722d747325324674657374732532462e746d702532466170702d666f6c646572732d757067726164652d6b50636a786a2532467061636b6167652d61__636f6e66696775726174696f6e2d70726f6265__70726f62652d7465616d"
+          },
+          "llmConfig": null,
+          "workspaceRootPath": "APPLICATION_RUNTIME"
+        }
+      }
+    ]
+  },
+  "base.launchOverrideSaved": {
+    "status": 200,
+    "body": {
+      "applicationId": "bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324655736572732532466e6f726d792532466175746f6279746575735f6f72672532466175746f6279746575732d776f726b74726565732532466175746f6279746575732d3230342d7265746972652d6f6c642d6d6967726174696f6e732532466175746f6279746575732d7365727665722d747325324674657374732532462e746d702532466170702d666f6c646572732d757067726164652d6b50636a786a2532467061636b6167652d61__636f6e66696775726174696f6e2d70726f6265",
+      "slots": [
+        {
+          "slot": {
+            "slotKey": "probeTeam",
+            "name": "Probe Team",
+            "description": "Team the probe application starts to call its app tool.",
+            "allowedExecutionResourceKinds": [
+              "AGENT_TEAM"
+            ],
+            "allowedExecutionResourceSources": [
+              "bundle"
+            ],
+            "required": false,
+            "supportedLaunchConfig": {
+              "AGENT_TEAM": {
+                "llmModelIdentifier": true,
+                "runtimeKind": true,
+                "llmConfig": true,
+                "workspaceRootPath": true,
+                "memberOverrides": {
+                  "llmModelIdentifier": true,
+                  "runtimeKind": true,
+                  "llmConfig": true
+                }
+              }
+            },
+            "defaultExecutionResourceRef": {
+              "source": "bundle",
+              "kind": "AGENT_TEAM",
+              "localId": "probe-team"
+            }
+          },
+          "packageBaseline": {
+            "slotKey": "probeTeam",
+            "executionResourceRef": {
+              "source": "bundle",
+              "kind": "AGENT_TEAM",
+              "localId": "probe-team"
+            },
+            "resourceDefinitionId": "bundle-team__6170706c69636174696f6e2d6c6f63616c3a25324655736572732532466e6f726d792532466175746f6279746575735f6f72672532466175746f6279746575732d776f726b74726565732532466175746f6279746575732d3230342d7265746972652d6f6c642d6d6967726174696f6e732532466175746f6279746575732d7365727665722d747325324674657374732532462e746d702532466170702d666f6c646572732d757067726164652d6b50636a786a2532467061636b6167652d61__636f6e66696775726174696f6e2d70726f6265__70726f62652d7465616d",
+            "resourceKind": "AGENT_TEAM",
+            "teamScopes": [
+              {
+                "teamAddress": "/",
+                "displayName": "Probe Team",
+                "teamDefinitionId": "bundle-team__6170706c69636174696f6e2d6c6f63616c3a25324655736572732532466e6f726d792532466175746f6279746575735f6f72672532466175746f6279746575732d776f726b74726565732532466175746f6279746575732d3230342d7265746972652d6f6c642d6d6967726174696f6e732532466175746f6279746575732d7365727665722d747325324674657374732532462e746d702532466170702d666f6c646572732d757067726164652d6b50636a786a2532467061636b6167652d61__636f6e66696775726174696f6e2d70726f6265__70726f62652d7465616d",
+                "runtimeKind": "antigravity_cli",
+                "llmModelIdentifier": "gemini-3.8-flash-low",
+                "llmConfig": null,
+                "provenance": {
+                  "runtimeKind": {
+                    "kind": "PACKAGE_TEAM_DEFAULT",
+                    "teamDefinitionId": "bundle-team__6170706c69636174696f6e2d6c6f63616c3a25324655736572732532466e6f726d792532466175746f6279746575735f6f72672532466175746f6279746575732d776f726b74726565732532466175746f6279746575732d3230342d7265746972652d6f6c642d6d6967726174696f6e732532466175746f6279746575732d7365727665722d747325324674657374732532462e746d702532466170702d666f6c646572732d757067726164652d6b50636a786a2532467061636b6167652d61__636f6e66696775726174696f6e2d70726f6265__70726f62652d7465616d"
+                  },
+                  "llmModelIdentifier": {
+                    "kind": "PACKAGE_TEAM_DEFAULT",
+                    "teamDefinitionId": "bundle-team__6170706c69636174696f6e2d6c6f63616c3a25324655736572732532466e6f726d792532466175746f6279746575735f6f72672532466175746f6279746575732d776f726b74726565732532466175746f6279746575732d3230342d7265746972652d6f6c642d6d6967726174696f6e732532466175746f6279746575732d7365727665722d747325324674657374732532462e746d702532466170702d666f6c646572732d757067726164652d6b50636a786a2532467061636b6167652d61__636f6e66696775726174696f6e2d70726f6265__70726f62652d7465616d"
+                  },
+                  "llmConfig": null
+                }
+              }
+            ],
+            "leaves": [
+              {
+                "memberAddress": "/probe",
+                "displayName": "probe",
+                "agentDefinitionId": "team-local-agent:bundle-team__6170706c69636174696f6e2d6c6f63616c3a25324655736572732532466e6f726d792532466175746f6279746575735f6f72672532466175746f6279746575732d776f726b74726565732532466175746f6279746575732d3230342d7265746972652d6f6c642d6d6967726174696f6e732532466175746f6279746575732d7365727665722d747325324674657374732532462e746d702532466170702d666f6c646572732d757067726164652d6b50636a786a2532467061636b6167652d61__636f6e66696775726174696f6e2d70726f6265__70726f62652d7465616d:probe",
+                "runtimeKind": "antigravity_cli",
+                "llmModelIdentifier": "gemini-3.8-flash-low",
+                "llmConfig": null,
+                "provenance": {
+                  "runtimeKind": {
+                    "kind": "PACKAGE_TEAM_DEFAULT",
+                    "teamDefinitionId": "bundle-team__6170706c69636174696f6e2d6c6f63616c3a25324655736572732532466e6f726d792532466175746f6279746575735f6f72672532466175746f6279746575732d776f726b74726565732532466175746f6279746575732d3230342d7265746972652d6f6c642d6d6967726174696f6e732532466175746f6279746575732d7365727665722d747325324674657374732532462e746d702532466170702d666f6c646572732d757067726164652d6b50636a786a2532467061636b6167652d61__636f6e66696775726174696f6e2d70726f6265__70726f62652d7465616d"
+                  },
+                  "llmModelIdentifier": {
+                    "kind": "PACKAGE_TEAM_DEFAULT",
+                    "teamDefinitionId": "bundle-team__6170706c69636174696f6e2d6c6f63616c3a25324655736572732532466e6f726d792532466175746f6279746575735f6f72672532466175746f6279746575732d776f726b74726565732532466175746f6279746575732d3230342d7265746972652d6f6c642d6d6967726174696f6e732532466175746f6279746575732d7365727665722d747325324674657374732532462e746d702532466170702d666f6c646572732d757067726164652d6b50636a786a2532467061636b6167652d61__636f6e66696775726174696f6e2d70726f6265__70726f62652d7465616d"
+                  },
+                  "llmConfig": null
+                }
+              }
+            ]
+          },
+          "selectedResourceBaseline": {
+            "slotKey": "probeTeam",
+            "executionResourceRef": {
+              "source": "bundle",
+              "kind": "AGENT_TEAM",
+              "localId": "probe-team"
+            },
+            "resourceDefinitionId": "bundle-team__6170706c69636174696f6e2d6c6f63616c3a25324655736572732532466e6f726d792532466175746f6279746575735f6f72672532466175746f6279746575732d776f726b74726565732532466175746f6279746575732d3230342d7265746972652d6f6c642d6d6967726174696f6e732532466175746f6279746575732d7365727665722d747325324674657374732532462e746d702532466170702d666f6c646572732d757067726164652d6b50636a786a2532467061636b6167652d61__636f6e66696775726174696f6e2d70726f6265__70726f62652d7465616d",
+            "resourceKind": "AGENT_TEAM",
+            "teamScopes": [
+              {
+                "teamAddress": "/",
+                "displayName": "Probe Team",
+                "teamDefinitionId": "bundle-team__6170706c69636174696f6e2d6c6f63616c3a25324655736572732532466e6f726d792532466175746f6279746575735f6f72672532466175746f6279746575732d776f726b74726565732532466175746f6279746575732d3230342d7265746972652d6f6c642d6d6967726174696f6e732532466175746f6279746575732d7365727665722d747325324674657374732532462e746d702532466170702d666f6c646572732d757067726164652d6b50636a786a2532467061636b6167652d61__636f6e66696775726174696f6e2d70726f6265__70726f62652d7465616d",
+                "runtimeKind": "antigravity_cli",
+                "llmModelIdentifier": "gemini-3.8-flash-low",
+                "llmConfig": null,
+                "provenance": {
+                  "runtimeKind": {
+                    "kind": "PACKAGE_TEAM_DEFAULT",
+                    "teamDefinitionId": "bundle-team__6170706c69636174696f6e2d6c6f63616c3a25324655736572732532466e6f726d792532466175746f6279746575735f6f72672532466175746f6279746575732d776f726b74726565732532466175746f6279746575732d3230342d7265746972652d6f6c642d6d6967726174696f6e732532466175746f6279746575732d7365727665722d747325324674657374732532462e746d702532466170702d666f6c646572732d757067726164652d6b50636a786a2532467061636b6167652d61__636f6e66696775726174696f6e2d70726f6265__70726f62652d7465616d"
+                  },
+                  "llmModelIdentifier": {
+                    "kind": "PACKAGE_TEAM_DEFAULT",
+                    "teamDefinitionId": "bundle-team__6170706c69636174696f6e2d6c6f63616c3a25324655736572732532466e6f726d792532466175746f6279746575735f6f72672532466175746f6279746575732d776f726b74726565732532466175746f6279746575732d3230342d7265746972652d6f6c642d6d6967726174696f6e732532466175746f6279746575732d7365727665722d747325324674657374732532462e746d702532466170702d666f6c646572732d757067726164652d6b50636a786a2532467061636b6167652d61__636f6e66696775726174696f6e2d70726f6265__70726f62652d7465616d"
+                  },
+                  "llmConfig": null
+                }
+              }
+            ],
+            "leaves": [
+              {
+                "memberAddress": "/probe",
+                "displayName": "probe",
+                "agentDefinitionId": "team-local-agent:bundle-team__6170706c69636174696f6e2d6c6f63616c3a25324655736572732532466e6f726d792532466175746f6279746575735f6f72672532466175746f6279746575732d776f726b74726565732532466175746f6279746575732d3230342d7265746972652d6f6c642d6d6967726174696f6e732532466175746f6279746575732d7365727665722d747325324674657374732532462e746d702532466170702d666f6c646572732d757067726164652d6b50636a786a2532467061636b6167652d61__636f6e66696775726174696f6e2d70726f6265__70726f62652d7465616d:probe",
+                "runtimeKind": "antigravity_cli",
+                "llmModelIdentifier": "gemini-3.8-flash-low",
+                "llmConfig": null,
+                "provenance": {
+                  "runtimeKind": {
+                    "kind": "PACKAGE_TEAM_DEFAULT",
+                    "teamDefinitionId": "bundle-team__6170706c69636174696f6e2d6c6f63616c3a25324655736572732532466e6f726d792532466175746f6279746575735f6f72672532466175746f6279746575732d776f726b74726565732532466175746f6279746575732d3230342d7265746972652d6f6c642d6d6967726174696f6e732532466175746f6279746575732d7365727665722d747325324674657374732532462e746d702532466170702d666f6c646572732d757067726164652d6b50636a786a2532467061636b6167652d61__636f6e66696775726174696f6e2d70726f6265__70726f62652d7465616d"
+                  },
+                  "llmModelIdentifier": {
+                    "kind": "PACKAGE_TEAM_DEFAULT",
+                    "teamDefinitionId": "bundle-team__6170706c69636174696f6e2d6c6f63616c3a25324655736572732532466e6f726d792532466175746f6279746575735f6f72672532466175746f6279746575732d776f726b74726565732532466175746f6279746575732d3230342d7265746972652d6f6c642d6d6967726174696f6e732532466175746f6279746575732d7365727665722d747325324674657374732532462e746d702532466170702d666f6c646572732d757067726164652d6b50636a786a2532467061636b6167652d61__636f6e66696775726174696f6e2d70726f6265__70726f62652d7465616d"
+                  },
+                  "llmConfig": null
+                }
+              }
+            ]
+          },
+          "savedOverride": {
+            "slotKey": "probeTeam",
+            "executionResourceRef": {
+              "source": "bundle",
+              "kind": "AGENT_TEAM",
+              "localId": "probe-team"
+            },
+            "launchOverride": {
+              "kind": "AGENT_TEAM",
+              "defaults": {
+                "llmModelIdentifier": "gemini-3.8-flash-low",
+                "runtimeKind": "antigravity_cli",
+                "workspaceRootPath": "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-204-retire-old-migrations/autobyteus-server-ts/tests/.tmp/app-folders-upgrade-kPcjxj/pristine/applications/bundle-app__configuration-probe__517b28ac274aa0a89c600fb4530525cb5488e1afb4b8e045886c04151e7f3575/runtime/notes"
+              },
+              "memberProfiles": [
+                {
+                  "memberAddress": "/probe",
+                  "displayName": "probe",
+                  "agentDefinitionId": "team-local-agent:bundle-team__6170706c69636174696f6e2d6c6f63616c3a25324655736572732532466e6f726d792532466175746f6279746575735f6f72672532466175746f6279746575732d776f726b74726565732532466175746f6279746575732d3230342d7265746972652d6f6c642d6d6967726174696f6e732532466175746f6279746575732d7365727665722d747325324674657374732532462e746d702532466170702d666f6c646572732d757067726164652d6b50636a786a2532467061636b6167652d61__636f6e66696775726174696f6e2d70726f6265__70726f62652d7465616d:probe"
+                }
+              ]
+            }
+          },
+          "savedOverrideState": "VALID",
+          "effectiveConfiguration": {
+            "slotKey": "probeTeam",
+            "executionResourceRef": {
+              "source": "bundle",
+              "kind": "AGENT_TEAM",
+              "localId": "probe-team"
+            },
+            "resourceDefinitionId": "bundle-team__6170706c69636174696f6e2d6c6f63616c3a25324655736572732532466e6f726d792532466175746f6279746575735f6f72672532466175746f6279746575732d776f726b74726565732532466175746f6279746575732d3230342d7265746972652d6f6c642d6d6967726174696f6e732532466175746f6279746575732d7365727665722d747325324674657374732532462e746d702532466170702d666f6c646572732d757067726164652d6b50636a786a2532467061636b6167652d61__636f6e66696775726174696f6e2d70726f6265__70726f62652d7465616d",
+            "resourceKind": "AGENT_TEAM",
+            "teamScopes": [
+              {
+                "teamAddress": "/",
+                "displayName": "Probe Team",
+                "teamDefinitionId": "bundle-team__6170706c69636174696f6e2d6c6f63616c3a25324655736572732532466e6f726d792532466175746f6279746575735f6f72672532466175746f6279746575732d776f726b74726565732532466175746f6279746575732d3230342d7265746972652d6f6c642d6d6967726174696f6e732532466175746f6279746575732d7365727665722d747325324674657374732532462e746d702532466170702d666f6c646572732d757067726164652d6b50636a786a2532467061636b6167652d61__636f6e66696775726174696f6e2d70726f6265__70726f62652d7465616d",
+                "runtimeKind": "antigravity_cli",
+                "llmModelIdentifier": "gemini-3.8-flash-low",
+                "llmConfig": null,
+                "workspaceRootPath": "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-204-retire-old-migrations/autobyteus-server-ts/tests/.tmp/app-folders-upgrade-kPcjxj/pristine/applications/bundle-app__configuration-probe__517b28ac274aa0a89c600fb4530525cb5488e1afb4b8e045886c04151e7f3575/runtime/notes",
+                "provenance": {
+                  "runtimeKind": {
+                    "kind": "HOST_SLOT_OVERRIDE"
+                  },
+                  "llmModelIdentifier": {
+                    "kind": "HOST_SLOT_OVERRIDE"
+                  },
+                  "llmConfig": null,
+                  "workspaceRootPath": "HOST_OVERRIDE"
+                }
+              }
+            ],
+            "leaves": [
+              {
+                "memberAddress": "/probe",
+                "displayName": "probe",
+                "agentDefinitionId": "team-local-agent:bundle-team__6170706c69636174696f6e2d6c6f63616c3a25324655736572732532466e6f726d792532466175746f6279746575735f6f72672532466175746f6279746575732d776f726b74726565732532466175746f6279746575732d3230342d7265746972652d6f6c642d6d6967726174696f6e732532466175746f6279746575732d7365727665722d747325324674657374732532462e746d702532466170702d666f6c646572732d757067726164652d6b50636a786a2532467061636b6167652d61__636f6e66696775726174696f6e2d70726f6265__70726f62652d7465616d:probe",
+                "runtimeKind": "antigravity_cli",
+                "llmModelIdentifier": "gemini-3.8-flash-low",
+                "llmConfig": null,
+                "workspaceRootPath": "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-204-retire-old-migrations/autobyteus-server-ts/tests/.tmp/app-folders-upgrade-kPcjxj/pristine/applications/bundle-app__configuration-probe__517b28ac274aa0a89c600fb4530525cb5488e1afb4b8e045886c04151e7f3575/runtime/notes",
+                "provenance": {
+                  "runtimeKind": {
+                    "kind": "HOST_SLOT_OVERRIDE"
+                  },
+                  "llmModelIdentifier": {
+                    "kind": "HOST_SLOT_OVERRIDE"
+                  },
+                  "llmConfig": null,
+                  "workspaceRootPath": "HOST_OVERRIDE"
+                }
+              }
+            ]
+          },
+          "issues": [],
+          "canResetToPackageDefaults": true,
+          "updatedAt": "2026-12-27T08:23:50.303Z"
+        }
+      ],
+      "readiness": {
+        "status": "RUNNABLE",
+        "issues": []
+      }
+    }
+  },
+  "base.runFolders": {
+    "first": "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-204-retire-old-migrations/autobyteus-server-ts/tests/.tmp/app-folders-upgrade-kPcjxj/pristine/applications/bundle-app__configuration-probe__517b28ac274aa0a89c600fb4530525cb5488e1afb4b8e045886c04151e7f3575/runtime/notes",
+    "second": "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-204-retire-old-migrations/autobyteus-server-ts/tests/.tmp/app-folders-upgrade-kPcjxj/pristine/applications/bundle-app__configuration-probe__4bf6197071d28a38cfaca4bc67500057939b7d7e6f96a30675ccbae7a4ca80e9/runtime"
+  },
+  "base.answeredTracesAtStop": [
+    1,
+    1
+  ],
+  "base.referenceFilesHoldingOldFolders": [
+    "memory/agent_teams/probe_team_6e395d26757d4bf58fd62feb20fceb9a/team_run_execution_tree.json",
+    "memory/agent_teams/probe_team_c2542b0ba5954d4d91c5c03017189f78/team_run_execution_tree.json",
+    "memory/team_run_history_index.json",
+    "workspaces.json"
+  ],
+  "UP-01.folderRows": [
+    {
+      "application_id": "bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324655736572732532466e6f726d792532466175746f6279746575735f6f72672532466175746f6279746575732d776f726b74726565732532466175746f6279746575732d3230342d7265746972652d6f6c642d6d6967726174696f6e732532466175746f6279746575732d7365727665722d747325324674657374732532462e746d702532466170702d666f6c646572732d757067726164652d6b50636a786a2532467061636b6167652d61__636f6e66696775726174696f6e2d70726f6265",
+      "folder_name": "configuration-probe"
+    },
+    {
+      "application_id": "bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324655736572732532466e6f726d792532466175746f6279746575735f6f72672532466175746f6279746575732d776f726b74726565732532466175746f6279746575732d3230342d7265746972652d6f6c642d6d6967726174696f6e732532466175746f6279746575732d7365727665722d747325324674657374732532462e746d702532466170702d666f6c646572732d757067726164652d6b50636a786a2532467061636b6167652d62__636f6e66696775726174696f6e2d70726f6265",
+      "folder_name": "configuration-probe-2"
+    },
+    {
+      "application_id": "bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324655736572732532466e6f726d792532466175746f6279746575735f6f72672532466175746f6279746575732d776f726b74726565732532466175746f6279746575732d3230342d7265746972652d6f6c642d6d6967726174696f6e732532466175746f6279746575732d7365727665722d747325324674657374732532462e746d702532466170702d666f6c646572732d757067726164652d6b50636a786a2532467061636b6167652d6e657665722d73746172746564__636f6e66696775726174696f6e2d70726f6265",
+      "folder_name": "configuration-probe-3"
+    }
+  ],
+  "UP-01.folders": [
+    "bundle-app__configuration-probe__56cac36d684c553c9b8dfec13c7b73796509a6210b557dd07671b230503d1046",
+    "configuration-probe",
+    "configuration-probe-2",
+    "configuration-probe-3"
+  ],
+  "UP-01.ledger": {
+    "migration_id": "20261204_application_short_folders",
+    "status": "SUCCEEDED_WITH_WARNINGS",
+    "attempts": 1,
+    "summary": "Scanned 8; migrated 7; skipped 1; failed 0.",
+    "error_message": null
+  },
+  "UP-01.changedFiles.configuration-probe": [
+    "db/platform.sqlite"
+  ],
+  "UP-01.changedFiles.configuration-probe-2": [],
+  "UP-01.referencesStillOld": [],
+  "UP-01.configuration": {
+    "fields": [
+      {
+        "field": {
+          "key": "greeting",
+          "label": "Greeting",
+          "kind": "text",
+          "default": "hello",
+          "maxLength": 40
+        },
+        "state": {
+          "kind": "VALUE",
+          "source": "SAVED",
+          "value": "kept through the upgrade",
+          "issue": null
+        }
+      },
+      {
+        "field": {
+          "key": "draftTone",
+          "label": "Draft tone",
+          "kind": "choice",
+          "default": "friendly",
+          "options": [
+            {
+              "value": "friendly",
+              "label": "Friendly"
+            },
+            {
+              "value": "direct",
+              "label": "Direct"
+            }
+          ]
+        },
+        "state": {
+          "kind": "VALUE",
+          "source": "DEFAULT",
+          "value": "friendly",
+          "issue": null
+        }
+      },
+      {
+        "field": {
+          "key": "platforms",
+          "label": "Platforms",
+          "kind": "multiChoice",
+          "default": [
+            "reddit"
+          ],
+          "options": [
+            {
+              "value": "reddit",
+              "label": "Reddit"
+            },
+            {
+              "value": "hackernews",
+              "label": "Hacker News"
+            }
+          ]
+        },
+        "state": {
+          "kind": "VALUE",
+          "source": "DEFAULT",
+          "value": [
+            "reddit"
+          ],
+          "issue": null
+        }
+      },
+      {
+        "field": {
+          "key": "maxLeads",
+          "label": "Maximum leads",
+          "kind": "number",
+          "default": 10,
+          "min": 1,
+          "max": 50,
+          "integer": true
+        },
+        "state": {
+          "kind": "VALUE",
+          "source": "DEFAULT",
+          "value": 10,
+          "issue": null
+        }
+      },
+      {
+        "field": {
+          "key": "verbose",
+          "label": "Verbose",
+          "kind": "boolean",
+          "default": false
+        },
+        "state": {
+          "kind": "VALUE",
+          "source": "DEFAULT",
+          "value": false,
+          "issue": null
+        }
+      },
+      {
+        "field": {
+          "key": "apiKey",
+          "label": "API key",
+          "kind": "secret"
+        },
+        "state": {
+          "kind": "SECRET",
+          "secretState": "NOT_SET"
+        }
+      }
+    ],
+    "readiness": {
+      "status": "READY",
+      "issues": []
+    }
+  },
+  "UP-01.launchView": {
+    "defaultWorkspaceRootPath": "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-204-retire-old-migrations/autobyteus-server-ts/tests/.tmp/app-folders-upgrade-kPcjxj/pristine/applications/configuration-probe/workspace",
+    "savedOverride": {
+      "slotKey": "probeTeam",
+      "launchOverride": {
+        "kind": "AGENT_TEAM",
+        "defaults": {
+          "llmModelIdentifier": "gemini-3.8-flash-low",
+          "runtimeKind": "antigravity_cli",
+          "workspaceRootPath": "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-204-retire-old-migrations/autobyteus-server-ts/tests/.tmp/app-folders-upgrade-kPcjxj/pristine/applications/configuration-probe/runtime/notes"
+        },
+        "memberProfiles": [
+          {
+            "memberAddress": "/probe",
+            "displayName": "probe",
+            "agentDefinitionId": "team-local-agent:bundle-team__6170706c69636174696f6e2d6c6f63616c3a25324655736572732532466e6f726d792532466175746f6279746575735f6f72672532466175746f6279746575732d776f726b74726565732532466175746f6279746575732d3230342d7265746972652d6f6c642d6d6967726174696f6e732532466175746f6279746575732d7365727665722d747325324674657374732532462e746d702532466170702d666f6c646572732d757067726164652d6b50636a786a2532467061636b6167652d61__636f6e66696775726174696f6e2d70726f6265__70726f62652d7465616d:probe"
+          }
+        ]
+      }
+    }
+  },
+  "UP-01.activity.first": [
+    {
+      "runId": "probe_team_c2542b0ba5954d4d91c5c03017189f78",
+      "runKind": "AGENT_TEAM",
+      "name": "Probe Team",
+      "request": "",
+      "status": "DONE"
+    }
+  ],
+  "UP-01.activity.second": [
+    {
+      "runId": "probe_team_6e395d26757d4bf58fd62feb20fceb9a",
+      "runKind": "AGENT_TEAM",
+      "name": "Probe Team",
+      "request": "",
+      "status": "DONE"
+    }
+  ],
+  "UP-01.runHistory": {
+    "firstRun": {
+      "teamRunId": "probe_team_c2542b0ba5954d4d91c5c03017189f78",
+      "summary": "",
+      "workspaceRootPath": "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-204-retire-old-migrations/autobyteus-server-ts/tests/.tmp/app-folders-upgrade-kPcjxj/pristine/applications/configuration-probe/runtime/notes",
+      "members": [
+        {
+          "memberAddress": "/probe",
+          "workspaceRootPath": "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-204-retire-old-migrations/autobyteus-server-ts/tests/.tmp/app-folders-upgrade-kPcjxj/pristine/applications/configuration-probe/runtime/notes"
+        }
+      ]
+    },
+    "secondRun": {
+      "teamRunId": "probe_team_6e395d26757d4bf58fd62feb20fceb9a",
+      "summary": "",
+      "workspaceRootPath": "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-204-retire-old-migrations/autobyteus-server-ts/tests/.tmp/app-folders-upgrade-kPcjxj/pristine/applications/configuration-probe-2/runtime",
+      "members": [
+        {
+          "memberAddress": "/probe",
+          "workspaceRootPath": "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-204-retire-old-migrations/autobyteus-server-ts/tests/.tmp/app-folders-upgrade-kPcjxj/pristine/applications/configuration-probe-2/runtime"
+        }
+      ]
+    }
+  },
+  "UP-01.newRunFolder": "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-204-retire-old-migrations/autobyteus-server-ts/tests/.tmp/app-folders-upgrade-kPcjxj/pristine/applications/configuration-probe/runtime/notes",
+  "UP-01.secondStartSame": true,
+  "UP-02.folderRows": [
+    {
+      "application_id": "bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324655736572732532466e6f726d792532466175746f6279746575735f6f72672532466175746f6279746575732d776f726b74726565732532466175746f6279746575732d3230342d7265746972652d6f6c642d6d6967726174696f6e732532466175746f6279746575732d7365727665722d747325324674657374732532462e746d702532466170702d666f6c646572732d757067726164652d6b50636a786a2532467061636b6167652d61__636f6e66696775726174696f6e2d70726f6265",
+      "folder_name": "bundle-app__configuration-probe__517b28ac274aa0a89c600fb4530525cb5488e1afb4b8e045886c04151e7f3575"
+    },
+    {
+      "application_id": "bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324655736572732532466e6f726d792532466175746f6279746575735f6f72672532466175746f6279746575732d776f726b74726565732532466175746f6279746575732d3230342d7265746972652d6f6c642d6d6967726174696f6e732532466175746f6279746575732d7365727665722d747325324674657374732532462e746d702532466170702d666f6c646572732d757067726164652d6b50636a786a2532467061636b6167652d62__636f6e66696775726174696f6e2d70726f6265",
+      "folder_name": "configuration-probe"
+    },
+    {
+      "application_id": "bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324655736572732532466e6f726d792532466175746f6279746575735f6f72672532466175746f6279746575732d776f726b74726565732532466175746f6279746575732d3230342d7265746972652d6f6c642d6d6967726174696f6e732532466175746f6279746575732d7365727665722d747325324674657374732532462e746d702532466170702d666f6c646572732d757067726164652d6b50636a786a2532467061636b6167652d6e657665722d73746172746564__636f6e66696775726174696f6e2d70726f6265",
+      "folder_name": "configuration-probe-2"
+    }
+  ],
+  "UP-02.folders": [
+    "bundle-app__configuration-probe__517b28ac274aa0a89c600fb4530525cb5488e1afb4b8e045886c04151e7f3575",
+    "bundle-app__configuration-probe__56cac36d684c553c9b8dfec13c7b73796509a6210b557dd07671b230503d1046",
+    "configuration-probe",
+    "configuration-probe-2"
+  ],
+  "UP-02.ledger": {
+    "migration_id": "20261204_application_short_folders",
+    "status": "SUCCEEDED_WITH_WARNINGS",
+    "attempts": 1,
+    "summary": "Scanned 6; migrated 4; skipped 2; failed 0.",
+    "error_message": null
+  },
+  "UP-02.referencesNamingTheMovedFolder": [],
+  "UP-02.newRunFolder": "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-204-retire-old-migrations/autobyteus-server-ts/tests/.tmp/app-folders-upgrade-kPcjxj/pristine/applications/bundle-app__configuration-probe__517b28ac274aa0a89c600fb4530525cb5488e1afb4b8e045886c04151e7f3575/runtime/notes"
+}

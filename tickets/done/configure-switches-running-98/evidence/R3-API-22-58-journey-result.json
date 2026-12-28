@@ -1,0 +1,350 @@
+{
+ "startedAt": "2026-12-27T12:00:59.332Z",
+ "commit": "7c4eac56c1",
+ "steps": {
+  "API-22": {
+   "rest": {
+    "ends": 0,
+    "message": "Saved. 1 conversation switched, but the new runtime could not start: AGY_STARTUP_REFUSED: the scripted program could not start in this folder. It tries again with its next message.",
+    "colour": "amber",
+    "run": {
+     "runtimeKind": "antigravity_cli",
+     "model": "A",
+     "folder": "workspace"
+    },
+    "status": "TERMINATED",
+    "header": "Gemini test Antigravity CLI",
+    "endsAfter": 1,
+    "chatAfterMessage": "Garden notes H Helper Gemini test Antigravity CLI Today Q1 ECHO_INPUT ECHO:\"Q1 ECHO_INPUT\" AGENT RUNTIME CHANGED Agent runtime changed from Antigravity CLI (gemini-3.8-flash-low) to AutoByteus (second-runtime-model:lmstudio@127.0.0.1:38021). Q40a Answer from runtime B to Q40a. The agent couldn't start AGY_STARTUP_REFUSED: the scripted program could not start in this folder Try again",
+    "inputKeeps": "Q41 ECHO_INPUT",
+    "answered": false
+   },
+   "back": {
+    "message": "Saved. 1 conversation switched.",
+    "run": {
+     "runtimeKind": "autobyteus",
+     "model": "B",
+     "folder": "workspace"
+    },
+    "status": "ATTACHED",
+    "asked": 1,
+    "knows": true
+   },
+   "work": {
+    "ends": 1,
+    "told": 0,
+    "message": "Saved. 1 conversation switched, but the new runtime could not start: AGY_STARTUP_REFUSED: the scripted program could not start in this folder. It tries again with its next message.",
+    "colour": "amber",
+    "run": {
+     "runtimeKind": "antigravity_cli",
+     "model": "C",
+     "folder": "workspace"
+    },
+    "status": "TERMINATED",
+    "header": "Retiring test model Antigravity CLI",
+    "working": false,
+    "endsAfter": 2,
+    "toldAfter": 0,
+    "chatAfterMessage": "igravity CLI Today Q1 ECHO_INPUT ECHO:\"Q1 ECHO_INPUT\" AGENT RUNTIME CHANGED Agent runtime changed from Antigravity CLI (gemini-3.8-flash-low) to AutoByteus (second-runtime-model:lmstudio@127.0.0.1:38021). Q40a Answer from runtime B to Q40a. Q42 Answer from runtime B to Q42. AGENT RUNTIME CHANGED Agent runtime changed from AutoByteus (second-runtime-model:lmstudio@127.0.0.1:38021) to Antigravity CLI (gemini-3.8-flash-low). Q43 HOLD_TURN 1 step Stopped. What the agent found so far is kept. The agent couldn't start AGY_STARTUP_REFUSED: the scripted program could not start in this folder Try again"
+   },
+   "pickOld": {
+    "message": "Saved. 1 conversation switched."
+   }
+  },
+  "API-58": {
+   "teamSetup": 200,
+   "before": {
+    "team": {
+     "runtimeKind": "antigravity_cli",
+     "llmModelIdentifier": "gemini-3.8-flash-low",
+     "llmConfig": null,
+     "runtimeName": "Antigravity CLI",
+     "modelName": "Gemini test"
+    },
+    "toldA": 0,
+    "toldB": 0,
+    "runs": {
+     "probe_solo_3159129eec084a63888e3b10777b8f5f": {
+      "runtimeKind": "antigravity_cli",
+      "model": "A",
+      "folder": "workspace"
+     },
+     "probe_solo_b4fca01449dd4c4a8f750d045c112e49": {
+      "runtimeKind": "antigravity_cli",
+      "model": "A",
+      "folder": "workspace"
+     }
+    }
+   },
+   "message": "Saved. 1 conversation switched.",
+   "toldB": [
+    {
+     "cut": true,
+     "tasks": true,
+     "handOver": true
+    }
+   ],
+   "toldA": 0,
+   "mine": {
+    "runtimeKind": "autobyteus",
+    "model": "B",
+    "folder": "workspace"
+   },
+   "runsAfter": {
+    "probe_solo_3159129eec084a63888e3b10777b8f5f": {
+     "runtimeKind": "autobyteus",
+     "model": "B",
+     "folder": "workspace"
+    },
+    "probe_solo_b4fca01449dd4c4a8f750d045c112e49": {
+     "runtimeKind": "antigravity_cli",
+     "model": "A",
+     "folder": "workspace"
+    }
+   },
+   "team": {
+    "runtimeKind": "antigravity_cli",
+    "llmModelIdentifier": "gemini-3.8-flash-low",
+    "llmConfig": null,
+    "runtimeName": "Antigravity CLI",
+    "modelName": "Gemini test"
+   },
+   "teamWorking": true,
+   "otherWorking": true,
+   "theirs": {
+    "runtimeKind": "antigravity_cli",
+    "model": "A",
+    "folder": "workspace"
+   },
+   "changedRuns": 1
+  }
+ },
+ "checks": [
+  {
+   "case": "API-22",
+   "name": "at rest: Configure says it switched but could not start, with the reason, amber (AC-023, REQ-006)",
+   "result": "Fail",
+   "found": {
+    "message": "Saved. 1 conversation switched, but the new runtime could not start: AGY_STARTUP_REFUSED: the scripted program could not start in this folder. It tries again with its next message.",
+    "colour": "amber"
+   }
+  },
+  {
+   "case": "API-22",
+   "name": "nothing goes back: the conversation stays on the saved model, stopped, and the application is told one end (AC-023)",
+   "result": "Pass",
+   "found": {
+    "ends": 0,
+    "message": "Saved. 1 conversation switched, but the new runtime could not start: AGY_STARTUP_REFUSED: the scripted program could not start in this folder. It tries again with its next message.",
+    "colour": "amber",
+    "run": {
+     "runtimeKind": "antigravity_cli",
+     "model": "A",
+     "folder": "workspace"
+    },
+    "status": "TERMINATED",
+    "header": "Gemini test Antigravity CLI",
+    "endsAfter": 1,
+    "chatAfterMessage": "Garden notes H Helper Gemini test Antigravity CLI Today Q1 ECHO_INPUT ECHO:\"Q1 ECHO_INPUT\" AGENT RUNTIME CHANGED Agent runtime changed from Antigravity CLI (gemini-3.8-flash-low) to AutoByteus (second-runtime-model:lmstudio@127.0.0.1:38021). Q40a Answer from runtime B to Q40a. The agent couldn't start AGY_STARTUP_REFUSED: the scripted program could not start in this folder Try again",
+    "inputKeeps": "Q41 ECHO_INPUT",
+    "answered": false
+   }
+  },
+  {
+   "case": "API-22",
+   "name": "the next message shows the reason in the chat (AC-023)",
+   "result": "Pass",
+   "found": {
+    "ends": 0,
+    "message": "Saved. 1 conversation switched, but the new runtime could not start: AGY_STARTUP_REFUSED: the scripted program could not start in this folder. It tries again with its next message.",
+    "colour": "amber",
+    "run": {
+     "runtimeKind": "antigravity_cli",
+     "model": "A",
+     "folder": "workspace"
+    },
+    "status": "TERMINATED",
+    "header": "Gemini test Antigravity CLI",
+    "endsAfter": 1,
+    "chatAfterMessage": "Garden notes H Helper Gemini test Antigravity CLI Today Q1 ECHO_INPUT ECHO:\"Q1 ECHO_INPUT\" AGENT RUNTIME CHANGED Agent runtime changed from Antigravity CLI (gemini-3.8-flash-low) to AutoByteus (second-runtime-model:lmstudio@127.0.0.1:38021). Q40a Answer from runtime B to Q40a. The agent couldn't start AGY_STARTUP_REFUSED: the scripted program could not start in this folder Try again",
+    "inputKeeps": "Q41 ECHO_INPUT",
+    "answered": false
+   }
+  },
+  {
+   "case": "API-22",
+   "name": "after a usable model is saved the next message is answered by it in the same conversation (AC-023)",
+   "result": "Pass",
+   "found": {
+    "message": "Saved. 1 conversation switched.",
+    "run": {
+     "runtimeKind": "autobyteus",
+     "model": "B",
+     "folder": "workspace"
+    },
+    "status": "ATTACHED",
+    "asked": 1,
+    "knows": true
+   }
+  },
+  {
+   "case": "API-22",
+   "name": "at work, another model of the same runtime: stopped, on the saved model, stays stopped, named in Configure, no notice (AC-023)",
+   "result": "Pass",
+   "found": {
+    "ends": 1,
+    "told": 0,
+    "message": "Saved. 1 conversation switched, but the new runtime could not start: AGY_STARTUP_REFUSED: the scripted program could not start in this folder. It tries again with its next message.",
+    "colour": "amber",
+    "run": {
+     "runtimeKind": "antigravity_cli",
+     "model": "C",
+     "folder": "workspace"
+    },
+    "status": "TERMINATED",
+    "header": "Retiring test model Antigravity CLI",
+    "working": false,
+    "endsAfter": 2,
+    "toldAfter": 0,
+    "chatAfterMessage": "igravity CLI Today Q1 ECHO_INPUT ECHO:\"Q1 ECHO_INPUT\" AGENT RUNTIME CHANGED Agent runtime changed from Antigravity CLI (gemini-3.8-flash-low) to AutoByteus (second-runtime-model:lmstudio@127.0.0.1:38021). Q40a Answer from runtime B to Q40a. Q42 Answer from runtime B to Q42. AGENT RUNTIME CHANGED Agent runtime changed from AutoByteus (second-runtime-model:lmstudio@127.0.0.1:38021) to Antigravity CLI (gemini-3.8-flash-low). Q43 HOLD_TURN 1 step Stopped. What the agent found so far is kept. The agent couldn't start AGY_STARTUP_REFUSED: the scripted program could not start in this folder Try again"
+   }
+  },
+  {
+   "case": "API-22",
+   "name": "at work: the next message shows the reason (AC-023)",
+   "result": "Pass",
+   "found": "igravity CLI Today Q1 ECHO_INPUT ECHO:\"Q1 ECHO_INPUT\" AGENT RUNTIME CHANGED Agent runtime changed from Antigravity CLI (gemini-3.8-flash-low) to AutoByteus (second-runtime-model:lmstudio@127.0.0.1:38021). Q40a Answer from runtime B to Q40a. Q42 Answer from runtime B to Q42. AGENT RUNTIME CHANGED Agent runtime changed from AutoByteus (second-runtime-model:lmstudio@127.0.0.1:38021) to Antigravity CLI (gemini-3.8-flash-low). Q43 HOLD_TURN 1 step Stopped. What the agent found so far is kept. The agent couldn't start AGY_STARTUP_REFUSED: the scripted program could not start in this folder Try again"
+  },
+  {
+   "case": "API-22",
+   "name": "saving the old model again brings it back, in the same conversation (AC-023)",
+   "result": "Pass",
+   "found": {
+    "run": {
+     "runtimeKind": "antigravity_cli",
+     "model": "A",
+     "folder": "workspace"
+    },
+    "status": "ATTACHED"
+   }
+  },
+  {
+   "case": "API-58",
+   "name": "only the saved application agent is stopped and switched: one notice in all",
+   "result": "Pass",
+   "found": {
+    "toldB": [
+     {
+      "cut": true,
+      "tasks": true,
+      "handOver": true
+     }
+    ],
+    "toldA": 0,
+    "mine": {
+     "runtimeKind": "autobyteus",
+     "model": "B",
+     "folder": "workspace"
+    }
+   }
+  },
+  {
+   "case": "API-58",
+   "name": "the application's Team member goes on working on its model (AC-020)",
+   "result": "Pass",
+   "found": {
+    "team": {
+     "runtimeKind": "antigravity_cli",
+     "llmModelIdentifier": "gemini-3.8-flash-low",
+     "llmConfig": null,
+     "runtimeName": "Antigravity CLI",
+     "modelName": "Gemini test"
+    },
+    "before": {
+     "runtimeKind": "antigravity_cli",
+     "llmModelIdentifier": "gemini-3.8-flash-low",
+     "llmConfig": null,
+     "runtimeName": "Antigravity CLI",
+     "modelName": "Gemini test"
+    },
+    "working": true
+   }
+  },
+  {
+   "case": "API-58",
+   "name": "the other application's working agent is left alone",
+   "result": "Pass",
+   "found": {
+    "working": true,
+    "theirs": {
+     "runtimeKind": "antigravity_cli",
+     "model": "A",
+     "folder": "workspace"
+    }
+   }
+  }
+ ],
+ "browserErrors": [],
+ "error": null,
+ "sdk": {
+  "bundledFrom": "the worktree source",
+  "version": "0.7.0",
+  "followsAfterPick": true
+ },
+ "models": {
+  "A": "antigravity_cli gemini-3.8-flash-low",
+  "C": "antigravity_cli second-test-model",
+  "B": "autobyteus second-runtime-model:lmstudio@<stand-in>"
+ },
+ "sockets": [
+  {
+   "socket": 1,
+   "opened": "12:02:54.290",
+   "closed": null
+  },
+  {
+   "socket": 2,
+   "opened": "12:02:58.060",
+   "closed": null
+  },
+  {
+   "socket": 3,
+   "opened": "12:03:09.322",
+   "closed": "12:03:17.666"
+  },
+  {
+   "socket": 4,
+   "opened": "12:03:35.188",
+   "closed": null
+  },
+  {
+   "socket": 5,
+   "opened": "12:03:39.712",
+   "closed": null
+  },
+  {
+   "socket": 6,
+   "opened": "12:03:48.613",
+   "closed": "12:03:58.878"
+  },
+  {
+   "socket": 7,
+   "opened": "12:04:18.579",
+   "closed": null
+  },
+  {
+   "socket": 8,
+   "opened": "12:04:23.200",
+   "closed": null
+  },
+  {
+   "socket": 9,
+   "opened": "12:04:27.575",
+   "closed": null
+  }
+ ],
+ "cleanup": {
+  "frontend": "stopped",
+  "backend": "stopped"
+ }
+}

@@ -85,7 +85,7 @@ export const localizationMigrationScopes: LocalizationMigrationScope[] = [
     scopeId: 'M-010',
     status: 'closed',
     description: 'shared UI building blocks and empty/loading/error states',
-    include: ['components/common/', 'components/ui/'],
+    include: ['components/common/', 'components/ui/', 'components/definitions/'],
   },
   {
     scopeId: 'M-011',
@@ -114,6 +114,8 @@ export const localizationMigrationScopes: LocalizationMigrationScope[] = [
       'components/agentOrgs/',
       'components/collaboration/handoffs/HandoffManager.vue',
       'components/agentTeams/AgentTeamDefinitionForm.vue',
+      'components/agentTeams/form/AgentTeamMemberCard.vue',
+      'components/agentTeams/form/AgentTeamToolsSection.vue',
       'components/workspace/history/WorkspaceAgentOrgHistoryCollection.vue',
       'components/workspace/org/AgentOrgWorkspaceView.vue',
       'components/agentTeams/AgentTeamDetail.vue',

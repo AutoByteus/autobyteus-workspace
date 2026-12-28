@@ -1,0 +1,32 @@
+Check: IMP-08
+Command: pnpm -C autobyteus-web test:nuxt --run
+Commit: the tree committed as 56cd49cbc0; two specs changed after it and were rerun
+Environment: Linux 7.0.0-48 x86_64, Node 22.23.2, clean environment (env -i), test-owned HOME and XDG_DATA_HOME
+Date: 2026-12-25
+Note: definitionMutationCache failures were this change (fixture lacked extensionIds), fixed. The settings-catalog failure is on the base, already filed as FU-003 of tickets/done/application-run-offline-in-workspace-69.
+
+--- summary
+ Test Files  2 failed | 916 passed | 1 skipped (919)
+      Tests  6 failed | 7639 passed | 5 skipped (7650)
+   Start at  19:57:01
+   Duration  1006.09s (transform 54.48s, setup 2908.30s, collect 243.20s, tests 173.43s, environment 287.11s, prepare 179.09s)
+
+--- failures
+ FAIL  tests/integration/settings/server-setting-descriptions-catalog.integration.test.ts > server setting descriptions: the server and the web catalogs > the English catalog holds exactly the server's predefined settings, with the server's text
+ FAIL  stores/__tests__/agent-definitions/definitionMutationCache.spec.ts > definition mutations publish a complete current-query cache row > creates a healthy Agent without missing-field errors or an unreadable catalog cache
+ FAIL  stores/__tests__/agent-definitions/definitionMutationCache.spec.ts > definition mutations publish a complete current-query cache row > edits a healthy Agent with complete issue fields and cache-first rereads
+ FAIL  stores/__tests__/agent-definitions/definitionMutationCache.spec.ts > definition mutations publish a complete current-query cache row > preserves every populated diagnostic value selected by Agent create (contract only)
+ FAIL  stores/__tests__/agent-definitions/definitionMutationCache.spec.ts > definition mutations publish a complete current-query cache row > preserves every populated diagnostic value selected by Agent edit (contract only)
+ FAIL  stores/__tests__/agent-definitions/definitionMutationCache.spec.ts > definition mutations publish a complete current-query cache row > keeps nonempty Agent catalog diagnostics readable through the real cache
+
+--- the second setting missing from the web catalog
+-   "AUTOBYTEUS_MODEL_ROUTING_TIME_LIMIT_MINUTES": "Time the Model Router may take per request, in whole minutes (1–30). Default: 10. Set on Settings → Model Routing.",
+-   "OWNER_RUN_NETWORK_VISIBLE": "Visible on my private network, for a network you run yourself (AutoByteus VPN): only devices you added are on it. Defaults to on.",
+
+--- rerun at fc793d3edb: definitionMutationCache.spec.ts and the moved composer spec
+ ✓ stores/__tests__/agent-definitions/definitionMutationCache.spec.ts (10 tests) 68ms
+ ✓ composables/chat/__tests__/skills/useChatComposerOptions.extensionSkills.spec.ts (4 tests) 23ms
+ Test Files  2 passed (2)
+      Tests  14 passed (14)
+   Start at  21:41:03
+   Duration  17.92s (transform 8.54s, setup 32.36s, collect 601ms, tests 90ms, environment 1.09s, prepare 699ms)

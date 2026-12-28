@@ -10,15 +10,19 @@ const MARK = "<redacted-secret>";
 const QUOTED_SECRET = 'tvly-dummy-"quoted"\\slash-7f3a9c';
 
 const createRedactor = () => {
+  const messages = new PassThrough();
   const stdout = new PassThrough();
   const stderr = new PassThrough();
+  const sent: string[] = [];
   const out: string[] = [];
   const err: string[] = [];
+  messages.on("data", (chunk: Buffer) => sent.push(chunk.toString("utf8")));
   stdout.on("data", (chunk: Buffer) => out.push(chunk.toString("utf8")));
   stderr.on("data", (chunk: Buffer) => err.push(chunk.toString("utf8")));
   let crashHandler: ((error: unknown) => void) | null = null;
   const exit = vi.fn();
   const redactor = new WorkerOutputRedactor({
+    messages,
     stdout,
     stderr,
     onUncaughtException: (handler) => { crashHandler = handler; },
@@ -26,9 +30,9 @@ const createRedactor = () => {
   });
   const settled = () => new Promise((resolve) => setImmediate(resolve));
   return {
-    redactor, stdout, stderr, exit, settled,
-    out: () => out.join(""), err: () => err.join(""),
-    frames: () => out.join("").split("\n").filter(Boolean).map((line) => JSON.parse(line) as any),
+    redactor, messages, stdout, stderr, exit, settled,
+    sent: () => sent.join(""), out: () => out.join(""), err: () => err.join(""),
+    frames: () => sent.join("").split("\n").filter(Boolean).map((line) => JSON.parse(line) as any),
     crash: (error: unknown) => crashHandler!(error),
   };
 };
@@ -41,7 +45,8 @@ describe("WorkerOutputRedactor", () => {
     expect(t.frames()).toEqual([{ jsonrpc: "2.0", id: 1, result: { text: "hello" } }]);
     t.stdout.write("plain line\n");
     await t.settled();
-    expect(t.out()).toContain("plain line\n");
+    expect(t.out()).toBe("plain line\n");
+    expect(t.sent()).not.toContain("plain line");
   });
 
   it("redacts frame app data by value (strings, nested strings, keys, after toJSON) and keeps frames valid", async () => {
@@ -53,7 +58,8 @@ describe("WorkerOutputRedactor", () => {
     await t.redactor.writeFrame({ jsonrpc: "2.0", id: 9, error: { message: `failed with ${QUOTED_SECRET}`, code: "X" } }, [["error", "message"]]);
     await t.settled();
 
-    expect(t.out()).not.toContain("tvly-dummy");
+    expect(t.sent()).not.toContain("tvly-dummy");
+    expect(t.out()).toBe("");
     const [first, second, third] = t.frames();
     expect(first.result).toEqual({ leaked: MARK, list: [MARK, 3], [MARK]: "k", wrapper: `wrapped ${MARK}`, when: "1970-01-01T00:00:00.000Z" });
     expect(second.params).toEqual({ topic: "t", payload: { k: MARK }, publishedAt: "2026-11-30T00:00:00.000Z" });
@@ -65,7 +71,7 @@ describe("WorkerOutputRedactor", () => {
     t.redactor.remember(QUOTED_SECRET);
     await t.redactor.writeFrame({ jsonrpc: "2.0", id: 1, result: { body: JSON.stringify({ key: QUOTED_SECRET }) } }, [["result"]]);
     await t.settled();
-    expect(t.out()).not.toContain("tvly-dummy");
+    expect(t.sent()).not.toContain("tvly-dummy");
     expect(t.frames()[0].result.body).toBe(`{"key":"${MARK}"}`);
   });
 
@@ -98,7 +104,7 @@ describe("WorkerOutputRedactor", () => {
     t.redactor.remember("1234");
     await t.redactor.writeFrame({ jsonrpc: "2.0", id: 1234, result: null }, [["result"]]);
     await t.settled();
-    expect(t.out()).toBe('{"jsonrpc":"2.0","id":1234,"result":null}\n');
+    expect(t.sent()).toBe('{"jsonrpc":"2.0","id":1234,"result":null}\n');
   });
 
   it("runs the text pass on every other write to stdout and stderr: strings, Buffers, escaped form", async () => {
@@ -142,14 +148,22 @@ describe("WorkerOutputRedactor", () => {
     expect(t.exit).toHaveBeenCalledWith(1);
   });
 
+  it("drops output nobody can receive: a failed write to stdout or stderr is not an uncaught error", () => {
+    const t = createRedactor();
+    const closedPipe = () => Object.assign(new Error("write EPIPE"), { code: "EPIPE" });
+    // An `error` event without a listener throws.
+    expect(() => t.stdout.emit("error", closedPipe())).not.toThrow();
+    expect(() => t.stderr.emit("error", closedPipe())).not.toThrow();
+  });
+
   it("keeps the frame writer's queue limits for frames", async () => {
     const t = createRedactor();
-    t.stdout.cork();
+    t.messages.cork();
     const writes = Array.from({ length: APPLICATION_ENGINE_FRAME_QUEUE_LIMIT + 8 }, (_, id) =>
       t.redactor.writeFrame({ jsonrpc: "2.0", id, result: "x".repeat(10) }, [["result"]]).then(() => "ok", (error: Error) => error.message));
     const huge = t.redactor.writeFrame({ jsonrpc: "2.0", id: "huge", result: "y".repeat(APPLICATION_ENGINE_FRAME_BYTES_LIMIT) }, [["result"]])
       .then(() => "ok", (error: Error) => error.message);
-    t.stdout.uncork();
+    t.messages.uncork();
     const outcomes = await Promise.all([...writes, huge]);
     expect(outcomes.filter((outcome) => outcome === "ok").length).toBeGreaterThan(0);
     expect(outcomes.some((outcome) => outcome.includes("backpressure limit"))).toBe(true);

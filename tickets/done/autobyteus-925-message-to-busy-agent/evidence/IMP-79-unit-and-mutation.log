@@ -1,0 +1,23 @@
+# IMP-79: the unit and architecture specs that reach the changed sources, and the new cases against a broken copy
+# Command: env -i PATH HOME=<temp> TMPDIR pnpm exec vitest run <tests/unit: agent-execution/backends/{acp,grok,deepseek-harness,skills}, agent-execution/input/context-files, runtime-management/{acp,grok,deepseek-harness}, token-usage> tests/architecture --maxWorkers=2; then the two changed files with acp-turn-prompts.ts keeping toolCalled false at a tool call, restored after
+# Commit: the tree committed with IR-010 (before the commit); macOS arm64, Node v22.23.1; 2026-12-25; Check ID: IMP-79
+# Look for: 615 passed; the broken copy fails every stopped or failed case with a tool call (11 of 54)
+## the specs that reach the change
+ Test Files  75 passed (75)
+      Tests  615 passed (615)
+   Start at  19:27:42
+   Duration  118.69s (transform 6.86s, setup 3.43s, import 36.96s, tests 71.22s, environment 4ms)
+## the broken copy
+     × adds the finished answer when Stop cuts the call off after a tool call, as Grok names the tool round only 46ms
+     × Stop after the message's call has ended 3ms
+     × Stop after a tool, a message taken before the answer 1ms
+     × Stop after a tool, a message taken during the answer 0ms
+     × Stop after two tools and a message 0ms
+     × Stop after a tool and two messages 1ms
+     × Stop after a tool before and after the message 0ms
+     × a failed call after a tool and a message 0ms
+     × a failed call after two tools and a message 0ms
+     × Stop during a command after the message 0ms
+     × Stop during a second command after the message 0ms
+ Test Files  2 failed (2)
+      Tests  11 failed | 43 passed (54)

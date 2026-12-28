@@ -5,6 +5,7 @@ import type { RuntimeAccounts } from "../../../../../../src/runtime-management/r
 import { ownRuntimeAccounts } from "../../../../../helpers/runtime-account-fixtures.js";
 import {
   accountForConversation,
+  isConversationOnAnotherAccount,
   recordConversationAccount,
 } from "../../../../../../src/agent-execution/backends/shared/conversation-account.js";
 import { ConversationOnAnotherAccountError, SavedRuntimeSessionMissingError } from "../../../../../../src/agent-execution/errors.js";
@@ -75,6 +76,33 @@ it.each([
   fs.mkdirSync(run);
   fs.writeFileSync(path.join(run, FILE), text);
   refuses(kind);
+});
+
+describe("isConversationOnAnotherAccount (autobyteus-959)", () => {
+  const onAnother = () => isConversationOnAnotherAccount(kind, run, accounts.environmentOf(kind));
+
+  it("yes for another account or another person on the same line; no on the account and person it was begun with", () => {
+    signedInAs(kind, "first@example.invalid");
+    record(kind);
+    expect(onAnother()).toBe(false);
+    const added = addAccount(kind);
+    accounts.use(kind, added);
+    expect(onAnother()).toBe(true);
+    accounts.use(kind, "default");
+    expect(onAnother()).toBe(false);
+    signedInAs(kind, "other@example.invalid");
+    expect(onAnother()).toBe(true);
+  });
+
+  it("no when it is not known: no file, a file that can't be read, or another runtime's conversation", () => {
+    accounts.use(kind, addAccount(kind));
+    expect(onAnother()).toBe(false);
+    fs.mkdirSync(run);
+    fs.writeFileSync(path.join(run, FILE), "{");
+    expect(onAnother()).toBe(false);
+    fs.writeFileSync(path.join(run, FILE), JSON.stringify({ runtimeKind: "grok_build", conversationId: CONVERSATION, accountId: "default" }));
+    expect(onAnother()).toBe(false);
+  });
 });
 
 it("a new conversation is never asked about, and starts on the account in use", () => {

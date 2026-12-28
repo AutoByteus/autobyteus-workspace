@@ -1,0 +1,15 @@
+# check: IMP-36
+# command: RUN_CODEX_E2E=1 extension-agent-kit-live E2E on the real Codex (throwaway CODEX_HOME)
+# commit: bef6cb0365 (merge of 3fb004b0a4 onto 474f4fbf20, which merged 611f31392b)
+# environment: macOS (Darwin 25.6.0, arm64), Node 22.23.1, pnpm 10.28.2
+# date: 2026-12-26T19:42:16+0100
+
+==== excerpt of merge-kit-live-codex-192120.log
+19:41  up 1 day,  1:24, 8 users, load averages: 12.94 25.11 39.38
+ ✓ tests/e2e/extensions/extension-agent-kit-live.e2e.test.ts (5 tests | 3 skipped) 70970ms
+     ✓ KIT-LIVE-codex-A: a ticked agent reads the skill and calls the tool, and still has both after a restart  27495ms
+     ✓ KIT-LIVE-codex-B: a running agent gets tool and skill after a tick and loses both after an untick  40080ms
+ Test Files  1 passed (1)
+      Tests  2 passed | 3 skipped (5)
+   Duration  71.81s (transform 253ms, setup 176ms, import 210ms, tests 70.97s, environment 0ms)
+19:42  up 1 day,  1:25, 8 users, load averages: 8.27 20.91 36.58

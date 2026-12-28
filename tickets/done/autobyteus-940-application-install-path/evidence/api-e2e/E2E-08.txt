@@ -1,0 +1,14 @@
+case E2E-08 | 2026-12-24 00:22:29 | commit 9327c18eec | node evidence/api-e2e/probes/e2e-08-reinstall.mjs
+environment: macOS 26.7.5 arm64; desktop app built from the worktree, isolated instance iso-63458-ca88 (own data and ports); Node 22.23.1; node: Linux arm64 container from the server image of the same commit (runs as root, no host folder mounted), added by access code as 'Linux box'
+installed manifest(s): ["/home/autobyteus/data/application-packages/file/rolecheck/applications/rolecheck/application.json"]
+  ok: one installed copy
+refused card: RC Role Check From a file Reinstall
+  screenshot: E2E-08-refused-card.png
+  ok: Reinstall opens the dialog on the path field
+question: Replace Role Check? Role Check is already installed from a file. Its data and settings are kept. Cancel Replace
+  ok: no refused card is left
+  ok: From a file again
+  screenshot: E2E-08-reinstalled.png
+  ok: the reinstalled application opens
+E2E-08 | Pass
+exit 0

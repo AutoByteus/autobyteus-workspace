@@ -1,0 +1,20 @@
+name: LaunchProto
+options: { bundleIdPrefix: org.sd784 }
+targets:
+  ProtoApp:
+    type: application
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources: [App]
+    settings: { base: { GENERATE_INFOPLIST_FILE: YES, PRODUCT_BUNDLE_IDENTIFIER: org.sd784.proto, INFOPLIST_KEY_UILaunchScreen_Generation: YES, CODE_SIGNING_ALLOWED: NO } }
+  ProtoUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources: [UITests]
+    dependencies: [{ target: ProtoApp }]
+    settings: { base: { GENERATE_INFOPLIST_FILE: YES, PRODUCT_BUNDLE_IDENTIFIER: org.sd784.proto.uitests } }
+schemes:
+  LaunchProto:
+    build: { targets: { ProtoApp: all, ProtoUITests: [test] } }
+    test: { targets: [ProtoUITests], preferredScreenCaptureFormat: screenshots, captureScreenshotsAutomatically: true }

@@ -1,0 +1,8 @@
+{
+  "latencyMs": 1421,
+  "result": {
+    "exitCode": 0,
+    "effectiveCwd": "/private/tmp/api925/h.zl8O9B/native-busy-e2e-ws-9lSY2H",
+    "stdout": "BAM04-9ef96644 line 1\nBAM04-9ef96644 line 2\nBAM04-9ef96644 line 3\nBAM04-9ef96644 line 4\nBAM04-9ef96644 line 5\nBAM04-9ef96644 line 6\nBAM04-9ef96644 line 7\nBAM04-9ef96644 line 8\nBAM04-9ef96644 line 9\nBAM04-9ef96644 line 10\nBAM04-9ef96644 line 11\nBAM04-9ef96644 line 12\nBAM04-9ef96644 DONE\n"
+  }
+}

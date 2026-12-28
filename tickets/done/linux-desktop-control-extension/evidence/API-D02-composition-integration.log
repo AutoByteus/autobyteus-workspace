@@ -1,0 +1,11 @@
+case: API-D02
+command: env -i PATH HOME=<temp> pnpm exec vitest run tests/integration/desktop-control/desktop-control-composition.integration.test.ts --no-watch
+commit: 1cf608e1f4 plus the new test file (code 833b79e6de)
+environment: this host, Node v22.23.2, env -i
+date: 2026-12-24 13:48
+
+ ✓ tests/integration/desktop-control/desktop-control-composition.integration.test.ts (2 tests) 34ms
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Duration  50.58s (transform 9.39s, setup 278ms, import 12.36s, tests 34ms, environment 0ms)
+exit=0

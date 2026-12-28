@@ -1,0 +1,25 @@
+IMP-09 — excerpt
+Command: vitest run tests/architecture/others/web-generated-graphql-current.test.ts; NUXT_TEST=true vitest run scripts/__tests__/build-release/mobileBuildChecks.spec.ts; autobyteus-ios/scripts/prepare-demo-web.sh --build
+Code under test: commit fe7d8846ac (run on the same source before it was committed)
+Environment: macOS 26 (Darwin 25.6.0)
+Date: 2026-12-26
+
+codegen:check runner
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  14:51:37
+   Duration  10.91s (transform 5.16s, setup 198ms, import 7.05s, tests 2.67s, environment 0ms)
+exit 0
+
+demo operation coverage
+ ✓ scripts/__tests__/build-release/mobileBuildChecks.spec.ts (10 tests) 106ms
+ Test Files  1 passed (1)
+      Tests  10 passed (10)
+   Start at  15:10:52
+exit 0
+
+demo build
+The demo answers all 285 compiled operations (handled or listed as unreachable).
+Demo web assets written to <worktree>/autobyteus-web/dist-mobile-demo/public
+Demo web content copied to <worktree>/autobyteus-ios/DemoWeb ( 13M).
+exit 0

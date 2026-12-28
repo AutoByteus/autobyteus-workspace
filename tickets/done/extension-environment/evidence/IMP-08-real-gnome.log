@@ -1,0 +1,46 @@
+Check: IMP-08
+Command: built dist run inside containers (scratch scripts)
+Commit: d1ac2769b7
+Environment: Docker containers on Linux x64, Node 22.23.2; nothing of the host's desktop is reachable
+Date: 2026-12-26
+
+== GNOME 46.0: built node in an Ubuntu 24.04 container with gnome-shell, --network none, /.dockerenv removed
+gnome-shell --version: GNOME Shell 46.0 | /.dockerenv present: false
+[wayland] userDesktop {"name":"GNOME","version":"46.0","session":"wayland"} platform linux-x64
+[wayland] desktop-control {"id":"desktop-control","state":"notAvailableHere","ready":null,"enabled":null,"installedVersion":null,"notAvailableReason":"desktop","failureMessage":null,"message":null,"requiredDesktops":[{"name":"GNOME","session":"wayland","minVersion":"48"}]}
+[wayland] others ["computer-engine:notInstalled:","private-network-autobyteus:notInstalled:","private-network-own-vpn:notInstalled:","private-network-tailscale:notInstalled:","shared-file-system:notInstalled:","voice-input:notInstalled:"]
+[wayland] install refused: EXTENSION_NOT_AVAILABLE: Desktop Control works on GNOME 48 or newer with Wayland. This computer runs GNOME 46.0 with Wayland.
+[x11] userDesktop {"name":"GNOME","version":"46.0","session":"x11"} platform linux-x64
+[x11] desktop-control {"id":"desktop-control","state":"notAvailableHere","ready":null,"enabled":null,"installedVersion":null,"notAvailableReason":"desktop","failureMessage":null,"message":null,"requiredDesktops":[{"name":"GNOME","session":"wayland","minVersion":"48"}]}
+[x11] others ["computer-engine:notInstalled:","private-network-autobyteus:notInstalled:","private-network-own-vpn:notInstalled:","private-network-tailscale:notInstalled:","shared-file-system:notInstalled:","voice-input:notInstalled:"]
+[x11] install refused: EXTENSION_NOT_AVAILABLE: Desktop Control works on GNOME 48 or newer with Wayland. This computer runs GNOME 46.0 with X11.
+gnome46 exit 0
+
+== GNOME 48.8: built reader and rule against the packed 2.0.1 entry, Fedora 42 container with gnome-shell
+PRETTY_NAME="Fedora Linux 42 (Container Image)"
+GNOME Shell 48.8
+[wayland] {"name":"GNOME","version":"48.8","session":"wayland"} desktop-control 2.0.1: available
+[x11] {"name":"GNOME","version":"48.8","session":"x11"} desktop-control 2.0.1: desktop — Desktop Control works on GNOME 48 or newer with Wayland. This computer runs GNOME 48.8 with X11.
+
+== GNOME 49.10: the same, Fedora 43 container with gnome-shell
+PRETTY_NAME="Fedora Linux 43 (Container Image)"
+GNOME Shell 49.10
+[wayland] {"name":"GNOME","version":"49.10","session":"wayland"} desktop-control 2.0.1: available
+[x11] {"name":"GNOME","version":"49.10","session":"x11"} desktop-control 2.0.1: desktop — Desktop Control works on GNOME 48 or newer with Wayland. This computer runs GNOME 49.10 with X11.
+
+== GNOME 50.1: built node inside the live tests' desktop with its GNOME session running (install done)
+gnome-shell --version: GNOME Shell 50.1 | /.dockerenv present: false
+[wayland] userDesktop {"name":"GNOME","version":"50.1","session":"wayland"} platform linux-x64
+[wayland] desktop-control {"id":"desktop-control","state":"notInstalled","ready":null,"enabled":null,"installedVersion":null,"notAvailableReason":null,"failureMessage":null,"message":null,"requiredDesktops":[{"name":"GNOME","session":"wayland","minVersion":"48"}]}
+[wayland] others ["computer-engine:notInstalled:","private-network-autobyteus:notInstalled:","private-network-own-vpn:notInstalled:","private-network-tailscale:notInstalled:","shared-file-system:notInstalled:","voice-input:notInstalled:"]
+[wayland] install: {"id":"desktop-control","state":"installed","ready":false,"enabled":true,"installedVersion":"2.0.1","notAvailableReason":null,"failureMessage":null,"message":"Not allowed yet.","requiredDesktops":[{"name":"GNOME","session":"wayland","minVersion":"48"}]} (first settled: installed)
+
+== QR-002: method calls on that session's bus while idle, while the reader runs, and for one dbus-send ping (control)
+[wayland] {"name":"GNOME","version":"50.1","session":"wayland"} desktop-control 2.0.1: available
+[x11] {"name":"GNOME","version":"50.1","session":"x11"} desktop-control 2.0.1: desktop — Desktop Control works on GNOME 48 or newer with Wayland. This computer runs GNOME 50.1 with X11.
+idle: 0 method calls; portal calls: 0
+read: 0 method calls; portal calls: 0
+control: 6 method calls; portal calls: 0
+      4     org.freedesktop.DBus AddMatch
+      1     org.freedesktop.DBus Hello
+      1     org.freedesktop.DBus Ping

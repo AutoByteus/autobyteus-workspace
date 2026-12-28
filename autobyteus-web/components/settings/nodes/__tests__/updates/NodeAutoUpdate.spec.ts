@@ -9,12 +9,13 @@ import type { NodeAutoUpdateEntries } from '~/shared/nodeAutoUpdateTypes'
 const h = vi.hoisted(() => ({ list: null as any }))
 vi.mock('~/stores/nodeListStore', () => ({ useNodeListStore: () => h.list }))
 
+import NodeAutoUpdate from '../../NodeAutoUpdate.vue'
 import NodeServerUpdate from '../../NodeServerUpdate.vue'
 import { useAppUpdateStore } from '~/stores/appUpdateStore'
 import { useNodeStore } from '~/stores/nodeStore'
 import { useNodeServerUpdateStore } from '~/stores/nodeServerUpdateStore'
 
-/** autobyteus-356 (UC-002, UC-003): a remote node's "Update automatically" and its outcome, under its server line. */
+/** autobyteus-356 (UC-002, UC-003): a remote node's "Update automatically" switch and its outcome (autobyteus-950: in two parts of its row). */
 
 const B = 'srv_studioBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB'
 const ADDRESS = 'http://192.168.2.31:29695'
@@ -42,8 +43,14 @@ const api = {
   }),
 }
 
-/** Both parts, as the row renders them (autobyteus-363): the switch sits in the server cell. */
-const Row = defineComponent({ setup: () => () => render('div', [render(NodeServerUpdate, { row, part: 'cell' }), render(NodeServerUpdate, { row, part: 'notice' })]) })
+/** The parts as `NodeRow` places them: the server's version and notice, and, once the node answered, the switch and its outcome. */
+const Row = defineComponent({ setup: () => () => {
+  const server = useNodeServerUpdateStore().entries[B]
+  const auto = { name: 'studio', entryId: 'remote-1', canUpdate: server?.status?.inPlaceUpdate === 'available' }
+  const answered = Boolean(server) && server!.connection !== 'unknown'
+  return render('div', [render(NodeServerUpdate, { row, part: 'cell' }), render(NodeServerUpdate, { row, part: 'notice' }),
+    answered ? render(NodeAutoUpdate, { ...auto, part: 'switch' }) : null, answered ? render(NodeAutoUpdate, { ...auto, part: 'note' }) : null])
+} })
 let registryVersion = 0
 let nodeAnswer: unknown = null
 const mountLine = async (answer: unknown, remote: NodeEntry = entry()) => {
@@ -62,7 +69,7 @@ describe('NodeAutoUpdate', () => {
     setActivePinia(createPinia())
     vi.clearAllMocks()
     useAppUpdateStore().currentVersion = '1.5.12'
-    h.list = { reachedAddressOf: vi.fn(() => ADDRESS) }
+    h.list = { reachedAddressOf: vi.fn(() => ADDRESS), views: {} }
     outcomes = {}
     changed = null
     Object.defineProperty(window, 'electronAPI', { configurable: true, writable: true, value: api })
@@ -75,9 +82,9 @@ describe('NodeAutoUpdate', () => {
   it('a node that can update in place shows the switch, off by default, with what it means (AC-001)', async () => {
     const wrapper = await mountLine(older)
     expect(toggle(wrapper).attributes('aria-checked')).toBe('false')
-    const block = wrapper.get('[data-testid="node-auto-update-remote-1"]')
-    expect(block.text()).toContain('Update automatically')
-    expect(block.text()).toContain("Keep this node on this app's version.")
+    // autobyteus-950: the column's heading is its label; its name and tooltip say it in full.
+    expect(toggle(wrapper).attributes()).toMatchObject({ 'aria-label': 'Update automatically: studio',
+      title: "Update automatically. Keep this node on this app's version." })
   })
 
   it('turning it on is a desktop registry change for the row\'s entry; turning it off removes it (REQ-003, REQ-006)', async () => {
@@ -116,11 +123,10 @@ describe('NodeAutoUpdate', () => {
     expect(api.markNodeAutoUpdateRead).toHaveBeenCalledExactlyOnceWith('remote-1')
   })
 
-  it('a seen outcome shows without "New"', async () => {
+  it('a success seen before is not said again: the version says it (autobyteus-950)', async () => {
     outcomes = { 'remote-1': { version: '1.5.12', requestedAt: '2026-11-01T10:00:00.000Z', outcome: 'AUTO_UPDATED', reason: null, read: true } }
     const wrapper = await mountLine(older, entry({ autoUpdate: true }))
-    expect(wrapper.find('[data-testid="node-auto-update-updated-remote-1"]').exists()).toBe(true)
-    expect(wrapper.find('[data-testid="node-auto-update-new-remote-1"]').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="node-auto-update-updated-remote-1"]').exists()).toBe(false)
     expect(api.markNodeAutoUpdateRead).not.toHaveBeenCalled()
   })
 
@@ -170,10 +176,8 @@ describe('NodeAutoUpdate', () => {
     expect(vi.mocked(fetch).mock.calls).toHaveLength(1)
   })
 
-  it('sits in the server cell, and only the cell asks the node again on an automatic change (autobyteus-363 layout)', async () => {
+  it('only the version cell asks the node again on an automatic change, not the switch or the notes (autobyteus-363 layout)', async () => {
     const wrapper = await mountLine(older, entry({ autoUpdate: true }))
-    const cell = wrapper.get(`[data-testid="node-server-${B}"]`)
-    expect(cell.find('[data-testid="node-auto-update-remote-1"]').exists()).toBe(true)
     expect(wrapper.findAll('[data-testid="node-auto-update-remote-1"]')).toHaveLength(1)
     const before = vi.mocked(fetch).mock.calls.length
     outcomes = { 'remote-1': { version: '1.5.12', requestedAt: '2026-11-01T10:00:00.000Z', outcome: 'PENDING', reason: null, read: false } }

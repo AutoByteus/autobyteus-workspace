@@ -26,7 +26,8 @@ import { resetMemorySyncServiceForTests } from "../../../src/memory-sync/source/
 import { resetMemorySyncWorkerForTests } from "../../../src/memory-sync/source/memory-sync-worker.js";
 import { resetServerAddressCandidateServiceForTests } from "../../../src/server-addressing/server-address-candidate-service.js";
 import type { MemoryFileOperation, MemorySyncBatch } from "../../../src/memory-sync/shared/memory-sync-types.js";
-import { configureMemorySyncCapability } from "../../../src/memory-sync/shared/memory-sync-capability.js";
+import { bindMemorySyncFolders } from "../../../src/memory-sync/source/memory-sync-folders.js";
+import { giveMemorySyncItsFolders } from "../../../src/compositions/application-memory-composition.js";
 import {
   createEpisodicCatalog,
   releaseProcessEpisodicCatalog,
@@ -97,10 +98,6 @@ describe("Memory Sync public API and imported memory e2e", () => {
   const originalEnv: Record<string, string | undefined> = {};
 
   beforeAll(async () => {
-
-    // Memory Sync's stored names are current in this fresh data (autobyteus-290 `memory_sync`).
-
-    configureMemorySyncCapability(true);
     for (const key of ["AUTOBYTEUS_SERVER_HOST", "AUTOBYTEUS_MEMORY_DIR", "AUTOBYTEUS_LOG_DIR"]) {
       originalEnv[key] = process.env[key];
     }
@@ -114,6 +111,8 @@ describe("Memory Sync public API and imported memory e2e", () => {
     const config = appConfigProvider.initialize({ appDataDir: tempRoot });
     config.initialize();
     memoryDir = config.getMemoryDir();
+    // As Studio does before it serves (autobyteus-978): a sync copies the run folders of every memory home.
+    giveMemorySyncItsFolders(config);
     // As a composition root does (autobyteus-554): the local agent cards read this memory folder's episodic catalog.
     catalog = createEpisodicCatalog({
       memoryDir,
@@ -147,6 +146,7 @@ describe("Memory Sync public API and imported memory e2e", () => {
       await catalog.stop();
     }
     appConfigProvider.resetForTests();
+    bindMemorySyncFolders(null);
     resetMemorySyncSingletons();
     for (const [key, value] of Object.entries(originalEnv)) {
       if (typeof value === "string") {

@@ -8,6 +8,7 @@ import { RuntimeKind } from "../../../../../src/runtime-management/runtime-kind-
 import { AgyAgentRunBackendFactory } from "../../../../../src/agent-execution/backends/antigravity/backend/agy-agent-run-backend-factory.js";
 import { AgyDiscoveryError, listAntigravityModels, readAntigravityCliVersion } from "../../../../../src/runtime-management/antigravity-cli-capability.js";
 import { AgentRunEventType, type AgentRunEvent } from "../../../../../src/agent-execution/domain/agent-run-event.js";
+import type { AgentRunBackendInputDispatchResult } from "../../../../../src/agent-execution/input/agent-run-input-contract.js";
 import type { AgyStreamMessage } from "../../../../../src/agent-execution/backends/antigravity/stream/agy-stream-message.js";
 import { AgyStartupRefusedError } from "../../../../../src/agent-execution/backends/antigravity/stream/agy-startup-refused-error.js";
 import { Skill } from "../../../../../src/skills/domain/models.js";
@@ -16,7 +17,9 @@ import { AgentCreationError, ConversationOnAnotherAccountError, SavedRuntimeSess
 import { RuntimeNotSignedInStartError } from "../../../../../src/agent-execution/domain/runtime-not-signed-in-error.js";
 import { describeActivationFailure } from "../../../../../src/agent-collaboration/execution/backends/configured-agent-execution-support.js";
 import { createAgentToolMcpRunSessionsStub } from "../../../../helpers/agent-tool-mcp-run-sessions-stub.js";
+import { testMemberExecutionContext } from "../../../../fixtures/current-team-run-fixtures.js";
 import { AgentSemanticMemory } from "../../../../../src/agent-memory/services/agent-semantic-memory.js";
+import { applicationSemanticSections } from "../../../../helpers/application-memory-prompt.js";
 const { start, stop, streamListeners, stderr } = vi.hoisted(() => ({ start: vi.fn(), stop: vi.fn(),
   streamListeners: [] as Array<(message: unknown) => void>, stderr: { text: "" } }));
 
@@ -86,7 +89,7 @@ describe("AGY backend capability admission and preserved bindings", () => {
       new AgentSemanticMemory({ memoryDir: path.join(base, "server-memory") }),
     );
     config = new AgentRunConfig({ agentDefinitionId: "test-agent", llmModelIdentifier: "test-model",
-      autoExecuteTools: true, workspaceId: "workspace", memoryDir: path.join(base, "memory"),
+      autoExecuteTools: true, workspaceId: "workspace", memoryDir: path.join(base, "server-memory", "agents", "run"),
       runtimeKind: RuntimeKind.ANTIGRAVITY_CLI });
   });
 
@@ -124,6 +127,24 @@ describe("AGY backend capability admission and preserved bindings", () => {
       await backend.terminate();
     });
 
+  // autobyteus-965: a member's Team tools reach the run's Agent Tools MCP session on this runtime.
+  it("gives a Team member the tools set on its Team", async () => {
+    const sessions = createAgentToolMcpRunSessionsStub();
+    const withSessions = new AgyAgentRunBackendFactory(
+      { getAgentDefinitionById: async () => ({ name: "Test agent", description: "Unit test", instructions, toolNames: [], skillNames: [] }) } as never,
+      { resolveSkillScope: () => "CONFIGURED", hasEffectiveSkills: () => false, resolveConfiguredSkillBindingsForAgent: () => [] } as never,
+      { resolveWorkingDirectory: async () => workspace } as never,
+      sessions as never,
+      null,
+      new AgentSemanticMemory({ memoryDir: path.join(base, "server-memory") }),
+    );
+    const member = testMemberExecutionContext({ agentRunId: "run", teamToolNames: async () => ["open_tab"] });
+    const backend = await prepareAndReleaseOnFailure(withSessions.beginPreparation(
+      { kind: "new", config: new AgentRunConfig({ ...config, memberExecutionContext: member } as never), runId: "run" }));
+    expect(sessions.activateForRun.mock.calls[0]![0].runtimeExposure.requestedToolNames).toContain("open_tab");
+    await backend.terminate();
+  });
+
   it("writes the Project section of a run started under a Project into the agent file (REQ-006, DS-005)", async () => {
     const underProject = new AgentRunConfig({ ...config, project: { projectId: "project_a1", name: "AutoByteus" } } as never);
     const backend = await prepareAndReleaseOnFailure(factory.beginPreparation({ kind: "new", config: underProject, runId: "run" }));
@@ -134,6 +155,16 @@ describe("AGY backend capability admission and preserved bindings", () => {
     // prompt, right before the capsule's Working Environment.
     expect(markdown).toMatch(/\n## Global Semantic Memory\n\n[^\n]+\n\n## Working Environment\n/);
     expect(markdown).not.toContain("Long-Running Commands");
+    await backend.terminate();
+  });
+
+  it("writes an application's semantic folders into the agent file of a run in its memory home (autobyteus-978 REQ-002, AC-004)", async () => {
+    const appMemory = path.join(base, "applications", "brief-studio", "memory");
+    const inApplication = new AgentRunConfig({ ...config, memoryDir: path.join(appMemory, "agents", "run") } as never);
+    const backend = await prepareAndReleaseOnFailure(factory.beginPreparation({ kind: "new", config: inApplication, runId: "run" }));
+    const manifest = JSON.parse(await fs.readFile(path.join(inApplication.memoryDir!, "agy-project", "manifest.json"), "utf8"));
+    const markdown = await fs.readFile(path.join(inApplication.memoryDir!, "agy-project", ".agents", "agents", manifest.agentName, "agent.md"), "utf8");
+    expect(markdown).toContain(applicationSemanticSections(path.join(appMemory, "semantic", "test-agent"), path.join(appMemory, "semantic-global")));
     await backend.terminate();
   });
 
@@ -332,6 +363,47 @@ describe("AGY backend capability admission and preserved bindings", () => {
       for (const program of [start, listAntigravityModels, readAntigravityCliVersion]) expect(program).not.toHaveBeenCalled();
     });
 
+    const startTurn = (backend: Awaited<ReturnType<typeof prepareAndReleaseOnFailure>>, content: string) =>
+      backend.dispatchUserInput({ kind: "start_turn", message: { content } } as never) as Promise<AgentRunBackendInputDispatchResult>;
+
+    it("opens the conversation again after a Stop with the same capsule, model and conversation, on the run's account (autobyteus-925 AC-016)", async () => {
+      const node = onNode();
+      node.accounts.use(KIND, node.add(KIND));
+      stop.mockResolvedValue(undefined);
+      const backend = await prepareAndReleaseOnFailure(factory.beginPreparation({ kind: "new", config, runId: "run" }));
+      const account = backend.processAccount();
+      const first = await startTurn(backend, "one");
+      node.accounts.use(KIND, "default"); // the node's account changes while the run lives
+      expect((await backend.interrupt(first.turnId)).accepted).toBe(true);
+
+      expect((await startTurn(backend, "two")).forwarded).toBe(true);
+
+      expect(start).toHaveBeenCalledTimes(2);
+      const [opened, reopened] = start.mock.calls.map(([input]) => input);
+      expect(opened.conversationId).toBeNull();
+      expect(reopened).toEqual({ ...opened, conversationId: "provider-conversation" });
+      expect(reopened.env.HOME).not.toBe(process.env.HOME);
+      expect(backend.processAccount()).toMatchObject({ accountId: account!.accountId });
+      await backend.terminate();
+    });
+
+    it("ends the run as a lost runtime session when the conversation is gone at the reopening (autobyteus-925 AC-016)", async () => {
+      onNode();
+      stop.mockResolvedValue(undefined);
+      vi.spyOn(console, "warn").mockImplementation(() => undefined);
+      const backend = await prepareAndReleaseOnFailure(factory.beginPreparation({ kind: "new", config, runId: "run" }));
+      const first = await startTurn(backend, "one");
+      await backend.interrupt(first.turnId);
+      conversationId = "another-conversation";
+      stderr.text = 'Warning: conversation "provider-conversation" not found';
+
+      const second = await startTurn(backend, "two");
+
+      expect(second).toMatchObject({ forwarded: false,
+        message: new SavedRuntimeSessionMissingError(KIND, "provider-conversation").message });
+      expect(backend.isActive()).toBe(false);
+    });
+
     it("reads what AGY wrote for the run from its account's folder (the home of an added account)", async () => {
       const node = onNode();
       const added = node.add(KIND);
@@ -467,7 +539,7 @@ describe("AGY backend capability admission and preserved bindings", () => {
     }
     expect(process.env.AUTOBYTEUS_GITHUB_API_URL).toBeUndefined();
 
-    const other = new AgentRunConfig({ ...config, agentDefinitionId: "other-agent", memoryDir: path.join(base, "memory-other") } as never);
+    const other = new AgentRunConfig({ ...config, agentDefinitionId: "other-agent", memoryDir: path.join(base, "server-memory", "agents", "run-other") } as never);
     const unallowed = await prepareAndReleaseOnFailure(withAccess.beginPreparation({ kind: "new", config: other, runId: "run-other" }));
     await unallowed.terminate();
     const otherEnvironment = start.mock.calls[2]![0].env;

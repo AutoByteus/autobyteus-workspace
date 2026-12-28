@@ -1,0 +1,18 @@
+package door
+
+import (
+	"testing"
+	"time"
+)
+
+func TestAnAnswerFromBeforeAChangeIsNotKept(t *testing.T) {
+	_, stream, c := keeping(t, time.Minute)
+	question := asks(t, stream, c, 1)
+	c.Send(writeTo(2, c))
+	save := stream.call(t)
+	stream.answer(t, save.XID, 0)
+	result(t, c, 2, 0)
+	stream.answer(t, question, 1)
+	result(t, c, 1, 1)
+	asks(t, stream, c, 3)
+}

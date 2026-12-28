@@ -1,211 +1,88 @@
-import { computed, reactive, watch } from 'vue';
+import type { RunStatusRunRef } from '@autobyteus/collaboration-stream-contracts';
+import { computed, watch } from 'vue';
+import { useHeldRunStates } from '~/composables/useHeldRunStates';
 import { useActiveContextStore } from '~/stores/activeContextStore';
+import { useAgentOrgContextsStore } from '~/stores/agentOrgContextsStore';
+import { useRunStatusStore } from '~/stores/runStatusStore';
 import { useTokenUsageMeterStore } from '~/stores/tokenUsageMeterStore';
-import type { TokenUsageTeamMemberIdentity } from '~/composables/tokenUsageTeamMemberRows';
 import type { TokenUsageRunSummary, TokenUsageTps } from '~/types/tokenUsageMeter';
 import type { ActiveAgentWorkspaceTarget } from '~/types/workspace/activeAgentWorkspaceTarget';
+import { memberDisplayName } from '~/utils/collaboration/memberDisplayName';
 
-export interface TokenUsageTeamMemberRow {
+export interface TokenUsageMemberRow {
   agentRunId: string;
   memberAddress: string;
   displayName: string;
   isFocused: boolean;
   summary: TokenUsageRunSummary | null;
-  loading: boolean;
-  error: string | null;
 }
+type MemberIdentity = Omit<TokenUsageMemberRow, 'summary'>;
 
-const fetchErrorMessage = (error: unknown): string => (
-  error instanceof Error ? error.message : String(error || 'Unknown token usage loading error')
-);
-const memberKey = (scope: string, agentRunId: string): string => `${scope}\u0000${agentRunId}`;
-const label = (address: string): string =>
-  address.split('/').filter(Boolean).at(-1)?.replace(/[_-]+/g, ' ') || address;
-const hasTeam = (target: ActiveAgentWorkspaceTarget | null): target is Extract<
-  ActiveAgentWorkspaceTarget,
-  { kind: 'standalone_team_member' | 'agent_org_team_member' }
-> => target?.kind === 'standalone_team_member' || target?.kind === 'agent_org_team_member';
-const isOrg = (target: ActiveAgentWorkspaceTarget | null): target is Extract<
-  ActiveAgentWorkspaceTarget,
-  { kind: 'agent_org_direct_agent' | 'agent_org_team_member' }
-> => target?.kind === 'agent_org_direct_agent' || target?.kind === 'agent_org_team_member';
+/** The run whose view is open. Its `RUN_USAGE_CHANGED` tells of a call anywhere under it. */
+const viewRunOf = (target: ActiveAgentWorkspaceTarget): RunStatusRunRef => {
+  switch (target.kind) {
+    case 'standalone_agent': return { kind: 'agent', runId: target.context.state.runId };
+    case 'standalone_team_member': return { kind: 'agent_team', runId: target.team.rootRunId };
+    case 'agent_run_task_agent':
+    case 'agent_run_task_team_member': return { kind: 'agent', runId: target.viewRun.runId };
+    default: return { kind: 'agent_org', runId: target.root.orgRunId };
+  }
+};
 
+/**
+ * Which usage the Token tab shows for the open view, and when it is read again (autobyteus-687): one of a Team's or an Org's
+ * own agents with all of them and their total; a run, or a run delegated in another one, by itself.
+ */
 export function useTokenUsageWorkspaceScope() {
   const active = useActiveContextStore();
+  const orgContexts = useAgentOrgContextsStore();
+  const runStatus = useRunStatusStore();
   const meter = useTokenUsageMeterStore();
-  const loadingByKey = reactive<Record<string, boolean>>({});
-  const errorByKey = reactive<Record<string, string | null>>({});
-  const teamTotalLoadingById = reactive<Record<string, boolean>>({});
-  const teamTotalErrorById = reactive<Record<string, string | null>>({});
 
   const target = computed(() => active.activeWorkspaceTarget);
-  const isTeamContext = computed(() => hasTeam(target.value));
-  const isStandaloneTeam = computed(() => target.value?.kind === 'standalone_team_member');
-  const activeTeamRunId = computed(() => isStandaloneTeam.value && hasTeam(target.value)
-    ? target.value.team.rootRunId
-    : null);
-  const focusedAgentRunId = computed(() => target.value?.context.state.runId ?? null);
-  // All workspace target variants expose the exact context, including delegated copies.
-  const tps = computed<TokenUsageTps | null>(() => meter.getRunTps(target.value?.context.state.runId));
-  const scopeKey = computed(() => {
-    const current = target.value;
-    if (!current) return '';
-    if (isOrg(current)) return `org:${current.root.orgRunId}`;
-    if (current.kind === 'standalone_team_member') return `team:${current.team.rootRunId}`;
-    return 'agent';
-  });
+  const agentRunId = computed(() => target.value?.context.state.runId ?? null);
+  const viewRun = computed(() => (target.value ? viewRunOf(target.value) : null));
 
-  const teamMemberIdentities = computed<TokenUsageTeamMemberIdentity[]>(() => {
-    const current = target.value;
-    if (!hasTeam(current)) return [];
-    return current.team.listMembers().map((member) => ({
-      agentRunId: member.agentRunId,
-      memberAddress: member.address,
-      displayName: member.context.config.agentDefinitionName || label(member.address),
-      isFocused: member.agentRunId === current.context.state.runId,
+  /** The members the view shows. One who left has no row; the total still has its usage. */
+  const members = computed<MemberIdentity[]>(() => {
+    const run = viewRun.value;
+    const shown = target.value;
+    const agents = run?.kind === 'agent_org' ? orgContexts.contextFor(run.runId)?.listAgentContextEntries() ?? []
+      : shown?.kind === 'standalone_team_member' ? shown.team.listMembers().map((member) => ({ ...member, memberAddress: member.address })) : [];
+    return agents.map((agent) => ({
+      agentRunId: agent.agentRunId,
+      memberAddress: agent.memberAddress,
+      displayName: agent.context.config.agentDefinitionName || memberDisplayName(agent.memberAddress),
+      isFocused: agent.agentRunId === agentRunId.value,
     }));
   });
-  const teamIdentityKey = computed(() => teamMemberIdentities.value
-    .map((identity) => `${scopeKey.value}:${identity.agentRunId}:${identity.isFocused ? 'focused' : ''}`)
-    .join('|'));
-  const summaryFor = (identity: TokenUsageTeamMemberIdentity): TokenUsageRunSummary | null => {
-    const current = target.value;
-    if (current?.kind === 'standalone_team_member') {
-      return meter.getTeamMemberSummary({
-        teamRunId: current.team.rootRunId,
-        agentRunId: identity.agentRunId,
-      });
-    }
-    // A standalone run's usage includes its delegated copies (REQ-006).
-    if (current?.kind === 'standalone_agent') return meter.getStandaloneRunSummary(identity.agentRunId);
-    return meter.getRunSummary(identity.agentRunId);
-  };
-  const teamRows = computed<TokenUsageTeamMemberRow[]>(() => teamMemberIdentities.value.map((identity) => {
-    const key = memberKey(scopeKey.value, identity.agentRunId);
-    return {
-      ...identity,
-      summary: summaryFor(identity),
-      loading: Boolean(loadingByKey[key]),
-      error: errorByKey[key] ?? null,
-    };
-  }));
-  const focusedTeamRow = computed(() => teamRows.value.find((row) => row.isFocused) ?? null);
-  const primarySummary = computed<TokenUsageRunSummary | null>(() => {
-    const current = target.value;
-    if (!current) return null;
-    if (hasTeam(current)) return focusedTeamRow.value?.summary ?? null;
-    return current.kind === 'standalone_agent'
-      ? meter.getStandaloneRunSummary(current.context.state.runId)
-      : meter.getRunSummary(current.context.state.runId);
-  });
-  const primaryKey = computed(() => focusedAgentRunId.value
-    ? memberKey(scopeKey.value, focusedAgentRunId.value)
-    : '');
-  const primaryLoading = computed(() => Boolean(primaryKey.value
-    && loadingByKey[primaryKey.value]
-    && !primarySummary.value));
-  const primaryError = computed(() => primaryKey.value ? errorByKey[primaryKey.value] ?? null : null);
-  const primaryUnavailable = computed(() => Boolean(isTeamContext.value && !focusedTeamRow.value));
+  /** `null` for a run, and for a run delegated in a Team or an Org: it is not one of its members. */
+  const groupKind = computed<'team' | 'org' | null>(() => (!members.value.some((member) => member.isFocused) ? null
+    : viewRun.value?.kind === 'agent_org' ? 'org' : 'team'));
+  /** What is read: one answer has the total and the agents of the same moment. */
+  const usageRef = computed<RunStatusRunRef | null>(() => (groupKind.value ? viewRun.value
+    : agentRunId.value ? { kind: 'agent', runId: agentRunId.value } : null));
 
-  const hydrateIdentity = async (identity: TokenUsageTeamMemberIdentity): Promise<void> => {
-    const current = target.value;
-    if (!current) return;
-    const key = memberKey(scopeKey.value, identity.agentRunId);
-    if (loadingByKey[key]) return;
-    const summary = summaryFor(identity);
-    if (summary) return;
-    loadingByKey[key] = true;
-    errorByKey[key] = null;
-    try {
-      if (current.kind === 'standalone_team_member') {
-        await meter.fetchTeamMemberSummary({
-          teamRunId: current.team.rootRunId,
-          agentRunId: identity.agentRunId,
-        });
-      } else if (current.kind === 'standalone_agent') {
-        await meter.fetchStandaloneRunSummary(identity.agentRunId);
-      } else if (isOrg(current)) {
-        await meter.fetchAgentOrgMemberSummary({
-          orgRunId: current.root.orgRunId,
-          memberAddress: identity.memberAddress,
-          agentRunId: identity.agentRunId,
-        });
-      } else {
-        await meter.fetchAgentRunSummary(identity.agentRunId);
-      }
-    } catch (error) {
-      errorByKey[key] = fetchErrorMessage(error);
-    } finally {
-      loadingByKey[key] = false;
-    }
-  };
+  useHeldRunStates(() => (viewRun.value ? [viewRun.value] : []));
+  // Read when the view opens, after every call under it, and when its stream replaced the view after a reconnect.
+  watch(() => [
+    usageRef.value?.kind, usageRef.value?.runId,
+    viewRun.value ? runStatus.usageRevisionOf(viewRun.value) : 0,
+    agentRunId.value ? meter.viewRevisionOf(agentRunId.value) : 0,
+  ].join(':'), () => { if (usageRef.value) void meter.read(usageRef.value); }, { immediate: true });
 
-  const directIdentity = computed<TokenUsageTeamMemberIdentity | null>(() => {
-    const current = target.value;
-    if (!current || hasTeam(current)) return null;
-    return {
-      agentRunId: current.context.state.runId,
-      memberAddress: current.kind === 'agent_org_direct_agent' ? current.address : '/',
-      displayName: current.context.config.agentDefinitionName,
-      isFocused: true,
-    };
-  });
-  watch([directIdentity, scopeKey], ([identity]) => { if (identity) void hydrateIdentity(identity); }, { immediate: true });
-  // Every save of the host's exact summary (a model call, a reading-only update or a turn-end
-  // remainder) advances its revision (D-9); the roll-up follows by refetching.
-  const standaloneRunRevision = computed(() => target.value?.kind === 'standalone_agent'
-    ? meter.getRunSummary(target.value.context.state.runId)?.revision ?? null
-    : null);
-  watch(standaloneRunRevision, (revision, previous) => {
-    const current = target.value;
-    if (current?.kind !== 'standalone_agent' || revision === null || revision === previous) return;
-    void meter.fetchStandaloneRunSummary(current.context.state.runId).catch((error: unknown) => {
-      errorByKey[memberKey(scopeKey.value, current.context.state.runId)] = fetchErrorMessage(error);
-    });
-  });
-  watch(teamIdentityKey, () => {
-    for (const identity of teamMemberIdentities.value) void hydrateIdentity(identity);
-  }, { immediate: true });
-
-  const teamTotalSummary = computed<TokenUsageRunSummary | null>(() => (
-    activeTeamRunId.value ? meter.getTeamSummary(activeTeamRunId.value) : null
-  ));
-  const teamTotalLoading = computed(() => Boolean(
-    activeTeamRunId.value && teamTotalLoadingById[activeTeamRunId.value],
-  ));
-  const teamTotalError = computed(() => activeTeamRunId.value
-    ? teamTotalErrorById[activeTeamRunId.value] ?? null
-    : null);
-  watch(() => {
-    const teamRunId = activeTeamRunId.value;
-    return [
-      teamRunId,
-      meter.needsTeamRunSummaryHydration(teamRunId),
-      meter.getTeamRunSummaryHydrationGeneration(teamRunId),
-    ] as const;
-  }, async ([teamRunId, needsHydration]) => {
-    if (!teamRunId || !needsHydration || teamTotalLoadingById[teamRunId]) return;
-    teamTotalLoadingById[teamRunId] = true;
-    teamTotalErrorById[teamRunId] = null;
-    try {
-      await meter.fetchTeamRunSummary(teamRunId);
-    } catch (error) {
-      teamTotalErrorById[teamRunId] = fetchErrorMessage(error);
-    } finally {
-      teamTotalLoadingById[teamRunId] = false;
-    }
-  }, { immediate: true });
-
+  const usageOf = (id: string): TokenUsageRunSummary | null => (usageRef.value ? meter.agentUsageOf(usageRef.value, id) : null);
   return {
-    tps,
-    isTeamContext,
-    primaryError,
-    primaryLoading,
-    primarySummary,
-    primaryUnavailable,
-    teamRows,
-    teamTotalError,
-    teamTotalLoading,
-    teamTotalSummary,
+    // The newest speed is of the shown agent, whatever the figures include.
+    tps: computed<TokenUsageTps | null>(() => meter.getRunTps(agentRunId.value)),
+    groupKind,
+    summary: computed(() => (agentRunId.value ? usageOf(agentRunId.value) : null)),
+    /** Why there are no figures yet, for the agent, the members and the total alike. */
+    pending: computed(() => (usageRef.value ? meter.pendingStateOf(usageRef.value) : null)),
+    /** Nothing is open: an agent is missing, or a member of the open Team or Org. */
+    missing: computed(() => (target.value ? null : active.isGroupRunOpen ? 'member' as const : 'agent' as const)),
+    memberRows: computed<TokenUsageMemberRow[]>(() => (groupKind.value
+      ? members.value.map((member) => ({ ...member, summary: usageOf(member.agentRunId) })) : [])),
+    total: computed(() => (groupKind.value && usageRef.value ? meter.totalOf(usageRef.value) : null)),
   };
 }

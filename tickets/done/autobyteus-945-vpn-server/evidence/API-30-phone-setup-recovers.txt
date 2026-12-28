@@ -1,0 +1,16 @@
+API-30 - Phone Setup opened while the VPN program cannot run, then can
+Result: PASS. Commit under test: 1db6cbf876 (desktop build of 9615d3c144: the web and server code).
+Correction (made before the report): this node's installed package and program were the earlier ones, b878fef and
+0c66797 (installed before the Windows commits; the program binary's vcs.revision was read later that day). The
+header first said 9e0ff5c and 69d9606. Those commits change behaviour only in the Windows app.
+Node: my isolated desktop app's own node, joined to the lab VPN server.
+Held: the node's program file renamed and its process killed (a single kill restarts it within 1 s).
+
+  21:04:25  program killed; no program process 3 s later
+  21:04:38  Back to Workspace > Nodes > Phone Setup (real clicks). Way tabs listed; "Same Wi-Fi or LAN" selected
+  21:04:47  way tab "AutoByteus VPN": "The network program is missing. Remove AutoByteus VPN and install it again."
+            + "Open AutoByteus VPN"                                              (API-30-not-ready.png)
+  21:05:07  unchanged; program file restored; nothing pressed afterwards
+  21:05:10  panel (3 s): "To add a phone to the VPN, open Phone Setup on 39c1f5148aa5. / A phone that is on the VPN
+            already connects to Test Mac with this code." + "Turn on and show QR code"; tab now "Recommended"
+            a new program process runs                                           (API-30-ready-again.png)

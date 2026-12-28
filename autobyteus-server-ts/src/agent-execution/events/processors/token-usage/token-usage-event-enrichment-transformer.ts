@@ -8,11 +8,13 @@ import { TokenUsageComponentBasisResolver } from "../../../../token-usage/projec
 import { TokenUsageSnapshotDeltaNormalizer } from "../../../../token-usage/projections/token-usage-snapshot-delta-normalizer.js";
 import { TokenCostCalculator } from "../../../../token-usage/pricing/token-cost-calculator.js";
 import { TokenUsageContextEnricher } from "./token-usage-context-enricher.js";
+import type { UsageBillingResolver } from "./usage-billing-resolver.js";
 
 export class TokenUsageEventEnrichmentTransformer implements AgentRunEventTransformer {
   private quiescent = false;
 
   constructor(
+    private readonly billingResolver: Pick<UsageBillingResolver, "resolve">,
     private readonly contextEnricher = new TokenUsageContextEnricher(),
     private readonly componentBasisResolver = new TokenUsageComponentBasisResolver(),
     private readonly deltaNormalizer = new TokenUsageSnapshotDeltaNormalizer(),
@@ -38,10 +40,17 @@ export class TokenUsageEventEnrichmentTransformer implements AgentRunEventTransf
         runId: event.runId,
         payload: event.payload,
       });
-      const withContext = this.contextEnricher.enrich({
+      const described = this.contextEnricher.enrich({
         runContext: input.runContext,
         payload: basePayload,
       });
+      const { billing, keyId } = await this.billingResolver.resolve({
+        runId: described.run_id,
+        runtimeKind: described.runtime_kind,
+        modelProvider: described.model_provider,
+        reported: described.billing,
+      });
+      const withContext = { ...described, billing, key_id: keyId };
       if (withContext.ingestion_kind === "claude_sdk_result") {
         // Per-model token counts are cumulative; only the transactional fold may admit selected deltas and price them.
         output.push({ ...event, runId: input.runContext.runId,

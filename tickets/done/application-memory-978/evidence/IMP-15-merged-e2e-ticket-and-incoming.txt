@@ -1,0 +1,54 @@
+Check: IMP-15
+Command: pnpm exec vitest run <this ticket's E2E files and the E2E files autobyteus-204 changed> --maxWorkers=2
+  (autobyteus-server-ts), under env -i with a temporary HOME; scripted gates RUN_AGY_FAILURE_E2E,
+  RUN_CONTEXT_FILE_PROCESS_E2E, RUN_USAGE_LIMIT_SWITCH_E2E; upgrade sources built from the tags v1.5.14,
+  v1.5.15-beta.11 and v1.5.21 (APPLICATION_MEMORY_, APPLICATION_FOLDERS_ and OLDEST_SUPPORTED_ BASE_APP)
+Commit: d938e4bb8f (merged; personal at 23ac2b2fac)
+Environment: macOS (Darwin 25.6.0), Node v22.23.1, pnpm 10.28.2
+Date: 2026-12-27
+
+ Test Files  34 passed | 1 skipped (35)
+      Tests  229 passed | 15 skipped (244)
+   Duration  935.81s (transform 9.03s, setup 1.69s, import 44.11s, tests 886.62s, environment 2ms)
+exit 0
+
+ ✓ agent-definitions/agent-definitions/agent-semantic-memory.e2e.test.ts (10 tests) 3535ms
+ ✓ agent-org-runs/org-container-package.e2e.test.ts (12 tests) 21882ms
+ ✓ app-data-migrations/application-memory-folders-startup.e2e.test.ts (7 tests) 25360ms
+ ✓ app-data-migrations/application-short-folders-upgrade.e2e.test.ts (2 tests) 18085ms
+ ✓ app-data-migrations/oldest-supported-version-upgrade.e2e.test.ts (5 tests) 32804ms
+ ✓ app-data-migrations/token-usage-earlier-usage-startup.e2e.test.ts (4 tests) 12478ms
+ ✓ applications/app-config/application-configuration.e2e.test.ts (14 tests) 36739ms
+ ✓ applications/app-pages/application-runs-outside-collaboration.e2e.test.ts (4 tests) 17804ms
+ ↓ computers/computer-desktop-live.e2e.test.ts (7 tests | 7 skipped)
+ ✓ memory-sync/memory-sync-api.e2e.test.ts (1 test) 301ms
+ ✓ memory/memory/imported-team-memory-graphql.e2e.test.ts (1 test) 129ms
+ ✓ memory/memory/memory-collaboration-graphql.e2e.test.ts (8 tests) 415ms
+ ✓ memory/memory/memory-view-graphql.e2e.test.ts (6 tests) 138ms
+ ✓ node-access/node-access-model.e2e.test.ts (28 tests) 2400ms
+ ✓ node-access/phone-list-surface.e2e.test.ts (5 tests) 1174ms
+ ✓ node-access/phone-owner-boundary.e2e.test.ts (8 tests) 1063ms
+ ✓ node-desktop/node-desktop-routes.e2e.test.ts (10 tests) 483ms
+ ✓ node-files/node-files.e2e.test.ts (6 tests) 307ms
+ ✓ private-network/added-phone-routes.e2e.test.ts (4 tests) 139ms
+ ✓ projects/projects/ad-hoc-task-delegation.e2e.test.ts (3 tests) 11409ms
+ ✓ projects/projects/delegated-launch-config-defaults.e2e.test.ts (3 tests) 57574ms
+ ✓ projects/projects/projects-graphql.e2e.test.ts (12 tests) 1809ms
+ ✓ remote-access/phone-access-running-routes.e2e.test.ts (5 tests) 520ms
+ ✓ remote-access/request-origin-and-phone-routes.e2e.test.ts (11 tests) 1585ms
+ ✓ remote-collaboration/peer-host-refused.e2e.test.ts (1 test) 261ms
+ ✓ run-events/usage-limit-switch-built-server.e2e.test.ts (38 tests | 5 skipped) 418298ms
+ ✓ run-history/open-task-tree-upgrade-startup.e2e.test.ts (3 tests) 23633ms
+ ✓ run-history/removed-skill-access-mode-history-graphql.e2e.test.ts (1 test) 1959ms
+ ✓ runtime/app-config/application-import-codex-launch.e2e.test.ts (3 tests) 7476ms
+ ✓ runtime/autobyteus-runtime/autobyteus-pinned-media-built-server.e2e.test.ts (3 tests | 2 skipped) 5385ms
+ ✓ runtime/claude-runtime/claude-agent-websocket-interrupt-resume.e2e.test.ts (9 tests | 1 skipped) 789ms
+ ✓ runtime/context-files/context-file-startup-recovery.e2e.test.ts (2 tests) 165956ms
+ ✓ runtime/context-files/context-file-storage-runtime.e2e.test.ts (4 tests) 13919ms
+ ✓ token-usage/token-usage-ledger-provider-semantics.e2e.test.ts (3 tests) 525ms
+ ✓ workspaces/workspaces/search-files-through-gate.e2e.test.ts (1 test) 281ms
+
+Upgrade from the released v1.5.14 (oldest-supported-version-upgrade, its receipt after the update):
+  20261130_message_sender_marks SUCCEEDED
+  20261204_application_short_folders SUCCEEDED
+  20261227_application_memory_folders SUCCEEDED

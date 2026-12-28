@@ -52,13 +52,18 @@ Important children:
 
 - `db/app.sqlite` -> app-owned schema/data
 - `db/platform.sqlite` -> per-app platform-owned orchestration + migration metadata
-- `logs/worker.stdout.log`
-- `logs/worker.stderr.log`
+- `logs/worker.stdout.log`, `logs/worker.stderr.log` -> what the application and its child processes print
+  ([Worker Streams](application_engine.md#worker-streams)). A log that an earlier release appended to still holds that
+  release's copies of the worker's messages, answers included; AutoByteus does not rewrite old logs.
 - `runtime/engine-status.json`
 - `runtime/engine.lock`
 - `runtime/` -> where the engine and the application backend work
 - `workspace/` -> the application's default folder for the agents and teams it starts (the Application workspace
   folder); a launch profile that keeps the app's default folder resolves to it
+- `memory/` -> the application's [memory home](agent_memory.md#memory-homes-autobyteus-978): the run folders of the
+  runs it started (and of its own agents' runs), their agents' semantic memory, its global semantic memory and its
+  episodic catalogs. It appears with the first run. It is memory, not application state: removing the application keeps
+  it with the folder. A paired phone may read it, like `workspace/`.
 
 Global orchestration lookup state lives separately under:
 

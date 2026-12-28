@@ -31,8 +31,9 @@ renamed). An unreadable or malformed file reads as no picture, with a warning.
   `agent-package-definitions/domain/definition-avatar-address.ts`,
   `userAvatarInput`).
 
-Both follow the GraphQL default of node access: the owner and a paired phone
-may read and set them; a peer node may not.
+`personProfile` is on the phone list, so the owner and a paired phone may read
+it. `setPersonAvatar` is the owner's: a phone may not set the picture (node
+access model NA-7). A peer node may do neither.
 
 ## The Picture File
 

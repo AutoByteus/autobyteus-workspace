@@ -1,0 +1,52 @@
+{
+  "en-ok": {
+    "messages": [
+      {
+        "text": "Saved. 1 conversation switched.",
+        "color": "rgb(6, 95, 70)",
+        "background": "rgb(236, 253, 245)"
+      }
+    ],
+    "open": true,
+    "saveBar": false,
+    "sideways": 0
+  },
+  "en-failed": {
+    "messages": [
+      {
+        "text": "Saved. 2 conversations switched. 1 conversation switches when its agent has finished. 1 conversation could not switch: The Codex App Server is not signed in. It is tried again with its next message.",
+        "color": "rgb(120, 53, 15)",
+        "background": "rgb(255, 251, 235)"
+      }
+    ],
+    "open": true,
+    "saveBar": false,
+    "sideways": 0
+  },
+  "en-closed": true,
+  "zh-ok": {
+    "messages": [
+      {
+        "text": "已保存。1 个对话已切换。",
+        "color": "rgb(6, 95, 70)",
+        "background": "rgb(236, 253, 245)"
+      }
+    ],
+    "open": true,
+    "saveBar": false,
+    "sideways": 0
+  },
+  "zh-failed": {
+    "messages": [
+      {
+        "text": "已保存。2 个对话已切换。1 个对话会在其智能体完成工作后切换。1 个对话无法切换：The Codex App Server is not signed in。发送下一条消息时会再次尝试。",
+        "color": "rgb(120, 53, 15)",
+        "background": "rgb(255, 251, 235)"
+      }
+    ],
+    "open": true,
+    "saveBar": false,
+    "sideways": 0
+  },
+  "zh-closed": true
+}

@@ -1,0 +1,419 @@
+Check: API-41: no run or override settings in logs
+Command: (1) log calls added against 802029f87b in server, web, SDK and sample-application sources; (2) per node log of this round
+Commit: 7823a81c02
+Environment: node logs of the browser, runtime, unspoken-conversation and phone runs (not committed: large, with local paths)
+Date: 2026-12-27 09:30
+
+(1) added log calls: 14
+console.warn("RUNTIME_SWITCH_STOP_NOT_RECORDED", { runId, reason: errorText(error) }));
+console.warn("RUNTIME_SWITCH_RESTART_FAILED", { runId, reason: errorText(error) }));
+console.warn("RUNTIME_SWITCH_NOT_UNDONE", { runId, reason: reverted.kind });
+console.warn("RUNTIME_SWITCH_NOT_UNDONE", { runId, reason: errorText(error) });
+const logger = { warn: (...args: unknown[]) => console.warn(...args) };
+logger.warn(`A picked model could not be saved for binding '${conversation.bindingId}': ${applicationFailureText(error)}`);
+logger.warn(`A waiting switch of binding '${bindingId}' failed: ${applicationFailureText(error)}`);
+logger.warn(`A picked model is not saved: the saved choice of '${slot.slot.slotKey}' is invalid.`);
+logger.warn(`The waiting switches of application '${applicationId}' could not be applied: ${applicationFailureText(error)}`);
+logger.warn(`Binding '${bindingId}' could not be observed again after its switch: ${applicationFailureText(error)}`);
+const logger = { warn: (...args: unknown[]) => console.warn(...args) };
+if (outcome.kind === "refused") logger.warn(`Binding '${bindingId}' could not be switched: ${outcome.reason}`);
+logger.warn(`The waiting switches of binding '${bindingId}' could not be read: ${applicationFailureText(error)}`);
+.catch((error: unknown) => logger.warn(`A waiting switch of binding '${bindingId}' could not be removed: ${applicationFailureText(error)}`));
+
+(2) per node log: lines; lines naming a settings key (llmModelIdentifier|llmConfig|launchOverride|memberProfiles|runtimeKind|workspaceRootPath|reasoning_effort|reasoningEffort); lines about a switch (the repository path is replaced first: its name holds "switch")
+agy/node.log: lines=283 settings_key_lines=0 switch_lines=0
+api11-091426/backend.log: lines=215 settings_key_lines=0 switch_lines=0
+api11fix-091852/backend.log: lines=215 settings_key_lines=0 switch_lines=0
+grok-52/node.log: lines=449 settings_key_lines=0 switch_lines=0
+journey-45/backend.log: lines=325 settings_key_lines=0 switch_lines=0
+journey-45b/backend.log: lines=325 settings_key_lines=0 switch_lines=0
+journey-45c/backend.log: lines=325 settings_key_lines=0 switch_lines=0
+journey-46/backend.log: lines=257 settings_key_lines=0 switch_lines=0
+journey-47/backend.log: lines=675 settings_key_lines=0 switch_lines=0
+journey-47b/backend.log: lines=662 settings_key_lines=0 switch_lines=0
+journey-full/backend.log: lines=2661 settings_key_lines=0 switch_lines=3
+phone/server-alpha.log: lines=168 settings_key_lines=0 switch_lines=0
+phone/server-beta.log: lines=124 settings_key_lines=0 switch_lines=0
+standin-1/node.log: lines=747 settings_key_lines=3 switch_lines=0
+standin-2/node.log: lines=2246 settings_key_lines=44 switch_lines=0
+standin-36/node.log: lines=535 settings_key_lines=0 switch_lines=0
+standin-smoke/node.log: lines=266 settings_key_lines=1 switch_lines=0
+unspoken-1/server.log: lines=2269 settings_key_lines=0 switch_lines=350
+unspoken-2/server.log: lines=1557 settings_key_lines=0 switch_lines=211
+
+distinct switch lines (ids shortened):
+      6 AGENT_PACKAGE_FOLDER_WATCH_UNAVAILABLE:<repo>/autobyteus-server-ts/tests/.tmp/ab98-switch-1798351799439 Error: EMFILE: too many open files, watch '<repo>/autobyteus-server-ts/tests/.tmp/ab98-switch-1798351799439/agent-orgs'
+      6 AGENT_PACKAGE_FOLDER_WATCH_UNAVAILABLE:<repo>/autobyteus-server-ts/tests/.tmp/ab98-switch-1798351799439 Error: EMFILE: too many open files, watch '<repo>/autobyteus-server-ts/tests/.tmp/ab98-switch-1798351799439/agent-teams'
+      6 AGENT_PACKAGE_FOLDER_WATCH_UNAVAILABLE:<repo>/autobyteus-server-ts/tests/.tmp/ab98-switch-1798351799439 Error: EMFILE: too many open files, watch '<repo>/autobyteus-server-ts/tests/.tmp/ab98-switch-1798351799439/agents'
+     18 AGENT_PACKAGE_FOLDER_WATCH_UNAVAILABLE:<repo>/autobyteus-server-ts/tests/.tmp/ab98-switch-1798351799439 Error: EMFILE: too many open files, watch '<repo>/autobyteus-server-ts/tests/.tmp/ab98-switch-1798351799439/agents/autobyteus-daily-assi
+     18 AGENT_PACKAGE_FOLDER_WATCH_UNAVAILABLE:<repo>/autobyteus-server-ts/tests/.tmp/ab98-switch-1798351799439 Error: EMFILE: too many open files, watch '<repo>/autobyteus-server-ts/tests/.tmp/ab98-switch-1798351799439/agents/autobyteus-model-rout
+      3 APP DATA DIRECTORY: <repo>/autobyteus-server-ts/tests/.tmp/ab98-switch-1798351799439
+      3 APP DATA DIRECTORY: <repo>/autobyteus-server-ts/tests/.tmp/ab98-switch-1798352252764
+      3 App data directory: <repo>/autobyteus-server-ts/tests/.tmp/ab98-switch-1798351799439
+      3 App data directory: <repo>/autobyteus-server-ts/tests/.tmp/ab98-switch-1798352252764
+      3 Binding '<id>' could not be switched: AGY_STARTUP_REFUSED: the scripted program could not start in this folder
+      8 Binding '<id>' could not be switched: Codex app server RPC error -32603: stand-in: this model does not start
+      3 Config file path: <repo>/autobyteus-server-ts/tests/.tmp/ab98-switch-1798351799439/.env
+      3 Config file path: <repo>/autobyteus-server-ts/tests/.tmp/ab98-switch-1798352252764/.env
+     41 Created metadata-only FileSystemWorkspace at <repo>/autobyteus-server-ts/tests/.tmp/ab98-switch-1798351799439/applications/configuration-probe/workspace.
+      3 Created metadata-only FileSystemWorkspace at <repo>/autobyteus-server-ts/tests/.tmp/ab98-switch-1798351799439/temp_workspace.
+     47 Created metadata-only FileSystemWorkspace at <repo>/autobyteus-server-ts/tests/.tmp/ab98-switch-1798352252764/applications/configuration-probe/workspace.
+      3 Created metadata-only FileSystemWorkspace at <repo>/autobyteus-server-ts/tests/.tmp/ab98-switch-1798352252764/temp_workspace.
+     41 Creating new workspace for rootPath: <repo>/autobyteus-server-ts/tests/.tmp/ab98-switch-1798351799439/applications/configuration-probe/workspace
+     47 Creating new workspace for rootPath: <repo>/autobyteus-server-ts/tests/.tmp/ab98-switch-1798352252764/applications/configuration-probe/workspace
+      3 Creating temp workspace at: <repo>/autobyteus-server-ts/tests/.tmp/ab98-switch-1798351799439/temp_workspace
+      3 Creating temp workspace at: <repo>/autobyteus-server-ts/tests/.tmp/ab98-switch-1798352252764/temp_workspace
+      3 DB DIRECTORY: <repo>/autobyteus-server-ts/tests/.tmp/ab98-switch-1798351799439/db
+      3 DB DIRECTORY: <repo>/autobyteus-server-ts/tests/.tmp/ab98-switch-1798352252764/db
+      3 DOWNLOAD DIRECTORY: <repo>/autobyteus-server-ts/tests/.tmp/ab98-switch-1798351799439/download
+      3 DOWNLOAD DIRECTORY: <repo>/autobyteus-server-ts/tests/.tmp/ab98-switch-1798352252764/download
+      3 Datasource "db": SQLite database "test.db" at "file:<repo>/autobyteus-server-ts/tests/.tmp/ab98-switch-1798351799439/db/test.db"
+      3 Datasource "db": SQLite database "test.db" at "file:<repo>/autobyteus-server-ts/tests/.tmp/ab98-switch-1798352252764/db/test.db"
+      3 Initialized TempWorkspace at <repo>/autobyteus-server-ts/tests/.tmp/ab98-switch-1798351799439/temp_workspace with fixed ID 'temp_ws_default'
+      3 Initialized TempWorkspace at <repo>/autobyteus-server-ts/tests/.tmp/ab98-switch-1798352252764/temp_workspace with fixed ID 'temp_ws_default'
+      3 LOGS DIRECTORY: <repo>/autobyteus-server-ts/tests/.tmp/ab98-switch-1798351799439/logs
+      3 LOGS DIRECTORY: <repo>/autobyteus-server-ts/tests/.tmp/ab98-switch-1798352252764/logs
+      3 Loading environment from: <repo>/autobyteus-server-ts/tests/.tmp/ab98-switch-1798351799439/.env
+      3 Loading environment from: <repo>/autobyteus-server-ts/tests/.tmp/ab98-switch-1798352252764/.env
+      3 MEMORY DIRECTORY: <repo>/autobyteus-server-ts/tests/.tmp/ab98-switch-1798351799439/memory
+      3 MEMORY DIRECTORY: <repo>/autobyteus-server-ts/tests/.tmp/ab98-switch-1798352252764/memory
+     14 MediaStorageService initialized. Media root: <repo>/autobyteus-server-ts/tests/.tmp/ab98-switch-1798351799439/media
+     17 MediaStorageService initialized. Media root: <repo>/autobyteus-server-ts/tests/.tmp/ab98-switch-1798352252764/media
+     42 Memory file missing: <repo>/autobyteus-server-ts/tests/.tmp/ab98-switch-1798351799439/memory/agents/probe_solo_<id>/raw_traces_manifest.json
+     50 Memory file missing: <repo>/autobyteus-server-ts/tests/.tmp/ab98-switch-1798352252764/memory/agents/probe_solo_<id>/raw_traces_manifest.json
+      3 Node access: local control socket not opened. The node's local control socket path is 189 bytes, longer than the 103 bytes a Unix socket path may have: <repo>/autobyteus-server-ts/tests/.tmp/ab98-switch-1798351799439/node-access/local-contr
+      3 Node access: local control socket not opened. The node's local control socket path is 189 bytes, longer than the 103 bytes a Unix socket path may have: <repo>/autobyteus-server-ts/tests/.tmp/ab98-switch-1798352252764/node-access/local-contr
+      3 Private network: caller socket not opened. The private network's caller socket path is 186 bytes, longer than the 103 bytes a Unix socket path may have: <repo>/autobyteus-server-ts/tests/.tmp/ab98-switch-1798351799439/private-network/caller
+      3 Private network: caller socket not opened. The private network's caller socket path is 186 bytes, longer than the 103 bytes a Unix socket path may have: <repo>/autobyteus-server-ts/tests/.tmp/ab98-switch-1798352252764/private-network/caller
+      1 SQLite database test.db created at file:<repo>/autobyteus-server-ts/tests/.tmp/ab98-switch-1798351799439/db/test.db
+      1 SQLite database test.db created at file:<repo>/autobyteus-server-ts/tests/.tmp/ab98-switch-1798352252764/db/test.db
+      6 filename: '<repo>/autobyteus-server-ts/tests/.tmp/ab98-switch-1798351799439/agent-orgs'
+      6 filename: '<repo>/autobyteus-server-ts/tests/.tmp/ab98-switch-1798351799439/agent-teams'
+      6 filename: '<repo>/autobyteus-server-ts/tests/.tmp/ab98-switch-1798351799439/agents'
+      6 filename: '<repo>/autobyteus-server-ts/tests/.tmp/ab98-switch-1798351799439/agents/autobyteus-daily-assistant'
+      6 filename: '<repo>/autobyteus-server-ts/tests/.tmp/ab98-switch-1798351799439/agents/autobyteus-daily-assistant/agent-config.json'
+      6 filename: '<repo>/autobyteus-server-ts/tests/.tmp/ab98-switch-1798351799439/agents/autobyteus-daily-assistant/agent.md'
+      6 filename: '<repo>/autobyteus-server-ts/tests/.tmp/ab98-switch-1798351799439/agents/autobyteus-model-router'
+      6 filename: '<repo>/autobyteus-server-ts/tests/.tmp/ab98-switch-1798351799439/agents/autobyteus-model-router/agent-config.json'
+      6 filename: '<repo>/autobyteus-server-ts/tests/.tmp/ab98-switch-1798351799439/agents/autobyteus-model-router/agent.md'
+      6 path: '<repo>/autobyteus-server-ts/tests/.tmp/ab98-switch-1798351799439/agent-orgs',
+      6 path: '<repo>/autobyteus-server-ts/tests/.tmp/ab98-switch-1798351799439/agent-teams',
+      6 path: '<repo>/autobyteus-server-ts/tests/.tmp/ab98-switch-1798351799439/agents',
+      6 path: '<repo>/autobyteus-server-ts/tests/.tmp/ab98-switch-1798351799439/agents/autobyteus-daily-assistant',
+      6 path: '<repo>/autobyteus-server-ts/tests/.tmp/ab98-switch-1798351799439/agents/autobyteus-daily-assistant/agent-config.json',
+      6 path: '<repo>/autobyteus-server-ts/tests/.tmp/ab98-switch-1798351799439/agents/autobyteus-daily-assistant/agent.md',
+      6 path: '<repo>/autobyteus-server-ts/tests/.tmp/ab98-switch-1798351799439/agents/autobyteus-model-router',
+      6 path: '<repo>/autobyteus-server-ts/tests/.tmp/ab98-switch-1798351799439/agents/autobyteus-model-router/agent-config.json',
+      6 path: '<repo>/autobyteus-server-ts/tests/.tmp/ab98-switch-1798351799439/agents/autobyteus-model-router/agent.md',
+      1 ◇ injected env (2) from tests/.tmp/ab98-switch-1798351799439/.env // tip: ⌁ auth for agents [www.vestauth.com]
+      1 ◇ injected env (2) from tests/.tmp/ab98-switch-1798352252764/.env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+      1 ◇ injected env (3) from tests/.tmp/ab98-switch-1798351799439/.env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+      1 ◇ injected env (3) from tests/.tmp/ab98-switch-1798351799439/.env // tip: ◈ secrets for agents [www.dotenvx.com]
+      1 ◇ injected env (3) from tests/.tmp/ab98-switch-1798352252764/.env // tip: ⌘ enable debugging { debug: true }
+      1 ◇ injected env (3) from tests/.tmp/ab98-switch-1798352252764/.env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+
+every log object that holds a settings key, in full (48):
+standin-1/node.log:
+[CodexSegmentTurnAdmissionRejected] {
+  runtimeKind: 'codex_app_server',
+  runId: 'probe_agent_a7ef0359ab1e4a80915bb0f16a198fa2',
+  nativeEventName: 'item/completed',
+  reasonCode: 'CODEX_SEGMENT_TURN_INACTIVE',
+  itemType: 'commandExecution',
+  turnId: '01a2b66e-0431-7e90-9249-75604ba427e8',
+  activeTurnId: null
+}
+standin-1/node.log:
+[CodexSegmentTurnAdmissionRejected] {
+  runtimeKind: 'codex_app_server',
+  runId: 'probe_agent_9907c8a9454540cfb0c406826b6cd8d6',
+  nativeEventName: 'item/completed',
+  reasonCode: 'CODEX_SEGMENT_TURN_INACTIVE',
+  itemType: 'commandExecution',
+  turnId: '01a2b66f-8f45-7941-8a27-225e73f3333d',
+  activeTurnId: null
+}
+standin-1/node.log:
+[CodexSegmentTurnAdmissionRejected] {
+  runtimeKind: 'codex_app_server',
+  runId: 'probe_agent_7a2c8293dfbb45ccb2c46469847c75c5',
+  nativeEventName: 'item/completed',
+  reasonCode: 'CODEX_SEGMENT_TURN_INACTIVE',
+  itemType: 'commandExecution',
+  turnId: '01a2b671-9283-7a33-905b-860deca04bf2',
+  activeTurnId: null
+}
+standin-2/node.log:
+RUNTIME_ACCOUNT_CHANGED {
+  runId: 'probe_agent_abf7f0a48a094de8bb241a754ca8b346',
+  runtimeKind: 'claude_agent_sdk',
+  lostPlatformAgentRunId: '1644954a-63b7-46f8-987f-fcc59196cc4d'
+}
+standin-2/node.log:
+RUNTIME_ACCOUNT_CHANGED {
+  runId: 'probe_agent_6b8632133b6d4ae09bfe9debeddb2735',
+  runtimeKind: 'claude_agent_sdk',
+  lostPlatformAgentRunId: 'fac101ee-6e2a-4784-b3fa-b4972c596856'
+}
+standin-2/node.log:
+RUNTIME_ACCOUNT_CHANGED {
+  runId: 'probe_agent_6b8632133b6d4ae09bfe9debeddb2735',
+  runtimeKind: 'claude_agent_sdk',
+  lostPlatformAgentRunId: 'af3f2342-4029-44e2-a9b9-77bbaa6e401d'
+}
+standin-2/node.log:
+RUNTIME_ACCOUNT_CHANGED {
+  runId: 'probe_agent_abf7f0a48a094de8bb241a754ca8b346',
+  runtimeKind: 'claude_agent_sdk',
+  lostPlatformAgentRunId: '2811d824-eb5f-4b74-82de-c019d10c9a6c'
+}
+standin-2/node.log:
+RUNTIME_ACCOUNT_CHANGED {
+  runId: 'probe_agent_6b8632133b6d4ae09bfe9debeddb2735',
+  runtimeKind: 'claude_agent_sdk',
+  lostPlatformAgentRunId: '4084f90d-f3be-4cc9-8db4-8583e9ed62b9'
+}
+standin-2/node.log:
+RUNTIME_ACCOUNT_CHANGED {
+  runId: 'probe_agent_abf7f0a48a094de8bb241a754ca8b346',
+  runtimeKind: 'claude_agent_sdk',
+  lostPlatformAgentRunId: 'a82d055f-6ee5-47e5-b63a-36248e6c54f4'
+}
+standin-2/node.log:
+RUNTIME_ACCOUNT_CHANGED {
+  runId: 'probe_agent_6b8632133b6d4ae09bfe9debeddb2735',
+  runtimeKind: 'claude_agent_sdk',
+  lostPlatformAgentRunId: '50f0a817-85db-4dfb-b5ff-f74b822b8667'
+}
+standin-2/node.log:
+RUNTIME_ACCOUNT_CHANGED {
+  runId: 'probe_agent_abf7f0a48a094de8bb241a754ca8b346',
+  runtimeKind: 'claude_agent_sdk',
+  lostPlatformAgentRunId: '6c5e8932-0ed8-4d63-8eb7-8da5e42d8d49'
+}
+standin-2/node.log:
+RUNTIME_ACCOUNT_CHANGED {
+  runId: 'probe_agent_6b8632133b6d4ae09bfe9debeddb2735',
+  runtimeKind: 'claude_agent_sdk',
+  lostPlatformAgentRunId: '1aa6d9aa-6fc6-4899-9c1e-648e7cc37fe4'
+}
+standin-2/node.log:
+RUNTIME_ACCOUNT_CHANGED {
+  runId: 'probe_agent_abf7f0a48a094de8bb241a754ca8b346',
+  runtimeKind: 'claude_agent_sdk',
+  lostPlatformAgentRunId: '53f8869d-a674-413d-84a2-64a064204bef'
+}
+standin-2/node.log:
+RUNTIME_SESSION_LOST {
+  runId: 'probe_agent_43d0be313c9948ecaf40496235dead5c',
+  runtimeKind: 'codex_app_server',
+  lostPlatformAgentRunId: '01a2b670-878f-73c0-85d2-ea671cabb37c'
+}
+standin-2/node.log:
+RUNTIME_SESSION_LOST {
+  runId: 'probe_agent_b9c7d1f5420a409daf57ccf517758616',
+  runtimeKind: 'codex_app_server',
+  lostPlatformAgentRunId: '01a2b670-890a-76e1-886f-3f3126421b69'
+}
+standin-2/node.log:
+RUNTIME_SESSION_LOST {
+  runId: 'probe_agent_a55cc77a8b5d4ae8a2af9a33acb1de41',
+  runtimeKind: 'codex_app_server',
+  lostPlatformAgentRunId: '01a2b670-8628-7a60-b9f5-6aba36e68dea'
+}
+standin-2/node.log:
+RUNTIME_SESSION_LOST {
+  runId: 'probe_agent_ee555f8fb1dc4516aa34f849b61ac758',
+  runtimeKind: 'codex_app_server',
+  lostPlatformAgentRunId: '01a2b670-842a-7f20-8b02-b8c4cf697f9b'
+}
+standin-2/node.log:
+RUNTIME_SESSION_LOST {
+  runId: 'probe_agent_6b8632133b6d4ae09bfe9debeddb2735',
+  runtimeKind: 'codex_app_server',
+  lostPlatformAgentRunId: '01a2b670-9021-7500-9c85-23a4f774ad8b'
+}
+standin-2/node.log:
+RUNTIME_SESSION_LOST {
+  runId: 'probe_agent_abf7f0a48a094de8bb241a754ca8b346',
+  runtimeKind: 'codex_app_server',
+  lostPlatformAgentRunId: '01a2b670-920e-7f32-9b52-0c8c3b6f2ae4'
+}
+standin-2/node.log:
+RUNTIME_ACCOUNT_CHANGED {
+  runId: 'probe_agent_23afd3885dbe43f3bd427d030010dd0f',
+  runtimeKind: 'claude_agent_sdk',
+  lostPlatformAgentRunId: 'b461ce1f-3cc9-466a-b5ca-e515a035c614'
+}
+standin-2/node.log:
+RUNTIME_ACCOUNT_CHANGED {
+  runId: 'probe_agent_43d0be313c9948ecaf40496235dead5c',
+  runtimeKind: 'claude_agent_sdk',
+  lostPlatformAgentRunId: 'bb3768b1-bf53-45c5-9b93-ec2bf48c80ff'
+}
+standin-2/node.log:
+RUNTIME_ACCOUNT_CHANGED {
+  runId: 'probe_agent_b9c7d1f5420a409daf57ccf517758616',
+  runtimeKind: 'claude_agent_sdk',
+  lostPlatformAgentRunId: '1bc148b6-bccf-4362-9333-c0cbe5a89f6d'
+}
+standin-2/node.log:
+RUNTIME_ACCOUNT_CHANGED {
+  runId: 'probe_agent_a55cc77a8b5d4ae8a2af9a33acb1de41',
+  runtimeKind: 'claude_agent_sdk',
+  lostPlatformAgentRunId: 'ac94611a-c1ad-493b-91a3-6f69128ba007'
+}
+standin-2/node.log:
+RUNTIME_ACCOUNT_CHANGED {
+  runId: 'probe_agent_ee555f8fb1dc4516aa34f849b61ac758',
+  runtimeKind: 'claude_agent_sdk',
+  lostPlatformAgentRunId: 'f26a7391-7f52-42f4-badd-26115220da1f'
+}
+standin-2/node.log:
+RUNTIME_ACCOUNT_CHANGED {
+  runId: 'probe_agent_6b8632133b6d4ae09bfe9debeddb2735',
+  runtimeKind: 'claude_agent_sdk',
+  lostPlatformAgentRunId: '90379a08-9f4a-4566-b455-3b633be54444'
+}
+standin-2/node.log:
+RUNTIME_ACCOUNT_CHANGED {
+  runId: 'probe_agent_abf7f0a48a094de8bb241a754ca8b346',
+  runtimeKind: 'claude_agent_sdk',
+  lostPlatformAgentRunId: '8da7f1f8-ea53-42c8-8a22-68ef526e372e'
+}
+standin-2/node.log:
+RUNTIME_SESSION_LOST {
+  runId: 'probe_agent_23afd3885dbe43f3bd427d030010dd0f',
+  runtimeKind: 'codex_app_server',
+  lostPlatformAgentRunId: '01a2b671-8135-7491-bae0-af013a762b27'
+}
+standin-2/node.log:
+RUNTIME_SESSION_LOST {
+  runId: 'probe_agent_43d0be313c9948ecaf40496235dead5c',
+  runtimeKind: 'codex_app_server',
+  lostPlatformAgentRunId: '01a2b671-79c4-7d42-8b80-23bbc5cbd1e7'
+}
+standin-2/node.log:
+RUNTIME_SESSION_LOST {
+  runId: 'probe_agent_b9c7d1f5420a409daf57ccf517758616',
+  runtimeKind: 'codex_app_server',
+  lostPlatformAgentRunId: '01a2b671-7d23-7e41-ba7f-ed85d2e8e5cc'
+}
+standin-2/node.log:
+RUNTIME_SESSION_LOST {
+  runId: 'probe_agent_a55cc77a8b5d4ae8a2af9a33acb1de41',
+  runtimeKind: 'codex_app_server',
+  lostPlatformAgentRunId: '01a2b671-83b7-7172-b49e-eef716e6213b'
+}
+standin-2/node.log:
+RUNTIME_SESSION_LOST {
+  runId: 'probe_agent_ee555f8fb1dc4516aa34f849b61ac758',
+  runtimeKind: 'codex_app_server',
+  lostPlatformAgentRunId: '01a2b671-8e4d-7553-a84e-22adbebc5396'
+}
+standin-2/node.log:
+RUNTIME_SESSION_LOST {
+  runId: 'probe_agent_6b8632133b6d4ae09bfe9debeddb2735',
+  runtimeKind: 'codex_app_server',
+  lostPlatformAgentRunId: '01a2b671-90bc-7333-8808-0e5cd537fe1d'
+}
+standin-2/node.log:
+RUNTIME_SESSION_LOST {
+  runId: 'probe_agent_abf7f0a48a094de8bb241a754ca8b346',
+  runtimeKind: 'codex_app_server',
+  lostPlatformAgentRunId: '01a2b671-9257-7ce3-8f75-42b611dcdae5'
+}
+standin-2/node.log:
+RUNTIME_ACCOUNT_CHANGED {
+  runId: 'probe_agent_23afd3885dbe43f3bd427d030010dd0f',
+  runtimeKind: 'claude_agent_sdk',
+  lostPlatformAgentRunId: 'dae78457-5b4b-4320-b1de-a94afe8fb819'
+}
+standin-2/node.log:
+RUNTIME_ACCOUNT_CHANGED {
+  runId: 'probe_agent_43d0be313c9948ecaf40496235dead5c',
+  runtimeKind: 'claude_agent_sdk',
+  lostPlatformAgentRunId: '9439d1a5-93a6-4ad9-b9f9-741a0e018ed4'
+}
+standin-2/node.log:
+RUNTIME_ACCOUNT_CHANGED {
+  runId: 'probe_agent_b9c7d1f5420a409daf57ccf517758616',
+  runtimeKind: 'claude_agent_sdk',
+  lostPlatformAgentRunId: '223fa241-b23c-4910-b492-4713d23817b1'
+}
+standin-2/node.log:
+RUNTIME_ACCOUNT_CHANGED {
+  runId: 'probe_agent_a55cc77a8b5d4ae8a2af9a33acb1de41',
+  runtimeKind: 'claude_agent_sdk',
+  lostPlatformAgentRunId: 'f7b49438-9567-46f4-a20f-69ca3f5dee75'
+}
+standin-2/node.log:
+RUNTIME_ACCOUNT_CHANGED {
+  runId: 'probe_agent_ee555f8fb1dc4516aa34f849b61ac758',
+  runtimeKind: 'claude_agent_sdk',
+  lostPlatformAgentRunId: '16ceb162-c9df-4892-a959-e0a910454675'
+}
+standin-2/node.log:
+RUNTIME_ACCOUNT_CHANGED {
+  runId: 'probe_agent_6b8632133b6d4ae09bfe9debeddb2735',
+  runtimeKind: 'claude_agent_sdk',
+  lostPlatformAgentRunId: '985506f6-dee0-4a16-a4c8-6178ca8232e0'
+}
+standin-2/node.log:
+RUNTIME_ACCOUNT_CHANGED {
+  runId: 'probe_agent_abf7f0a48a094de8bb241a754ca8b346',
+  runtimeKind: 'claude_agent_sdk',
+  lostPlatformAgentRunId: '9b362bdf-a5fd-4d4e-8352-1d23a37ffd3d'
+}
+standin-2/node.log:
+RUNTIME_SESSION_LOST {
+  runId: 'probe_agent_23afd3885dbe43f3bd427d030010dd0f',
+  runtimeKind: 'codex_app_server',
+  lostPlatformAgentRunId: '01a2b672-1d4d-7db2-bed1-b58d633610f2'
+}
+standin-2/node.log:
+RUNTIME_SESSION_LOST {
+  runId: 'probe_agent_43d0be313c9948ecaf40496235dead5c',
+  runtimeKind: 'codex_app_server',
+  lostPlatformAgentRunId: '01a2b672-20ab-7162-b178-0b173a9aac53'
+}
+standin-2/node.log:
+RUNTIME_SESSION_LOST {
+  runId: 'probe_agent_b9c7d1f5420a409daf57ccf517758616',
+  runtimeKind: 'codex_app_server',
+  lostPlatformAgentRunId: '01a2b672-1d4d-7db2-bed1-b591fc5280fd'
+}
+standin-2/node.log:
+RUNTIME_SESSION_LOST {
+  runId: 'probe_agent_a55cc77a8b5d4ae8a2af9a33acb1de41',
+  runtimeKind: 'codex_app_server',
+  lostPlatformAgentRunId: '01a2b672-26e6-7281-8420-45d3ba2e823e'
+}
+standin-2/node.log:
+RUNTIME_SESSION_LOST {
+  runId: 'probe_agent_ee555f8fb1dc4516aa34f849b61ac758',
+  runtimeKind: 'codex_app_server',
+  lostPlatformAgentRunId: '01a2b672-283d-71f1-98d3-c4c7fdd195a1'
+}
+standin-2/node.log:
+RUNTIME_SESSION_LOST {
+  runId: 'probe_agent_6b8632133b6d4ae09bfe9debeddb2735',
+  runtimeKind: 'codex_app_server',
+  lostPlatformAgentRunId: '01a2b672-294e-7d51-b763-476a04cc3828'
+}
+standin-2/node.log:
+RUNTIME_SESSION_LOST {
+  runId: 'probe_agent_abf7f0a48a094de8bb241a754ca8b346',
+  runtimeKind: 'codex_app_server',
+  lostPlatformAgentRunId: '01a2b672-2a37-7013-bdf7-25812e7601d5'
+}
+standin-smoke/node.log:
+[CodexSegmentTurnAdmissionRejected] {
+  runtimeKind: 'codex_app_server',
+  runId: 'probe_agent_fbbc7fe82cad4c60b8c7fd329c2fe0ef',
+  nativeEventName: 'item/completed',
+  reasonCode: 'CODEX_SEGMENT_TURN_INACTIVE',
+  itemType: 'commandExecution',
+  turnId: '01a2b665-1bdc-7312-8535-3acd53c94d93',
+  activeTurnId: null
+}

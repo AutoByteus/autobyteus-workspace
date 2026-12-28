@@ -1,0 +1,20 @@
+   0.0 >>> SEND Call the slow_lookup tool of the probe MCP server with q='a'. Then report the value.
+   0.1 command_lifecycle {"type":"command_lifecycle","command_uuid":"3f639abe-efaa-4553-a433-700b626b79ac","state":"queued","written_at":"2026-12-24T06:57:15.032Z"}
+   0.1 command_lifecycle {"type":"command_lifecycle","command_uuid":"3f639abe-efaa-4553-a433-700b626b79ac","state":"started","written_at":"2026-12-24T06:57:15.042Z"}
+   0.1 init 2.1.357 claude-haiku-5-5
+   1.4 TOOL_USE ToolSearch {"query":"select:mcp__probe__slow_lookup"}
+   1.4 USER-FRAME tool_result [{"type":"tool_reference","tool_name":"mcp__probe__slow_lookup"}]
+   3.0 TOOL_USE mcp__probe__slow_lookup {"q":"a"}
+   7.4 >>> SEND Message from the user while you work: what is 17 + 25? Answer me now, then tell me whether your command is still running and what you will do with it.
+   7.4 command_lifecycle {"type":"command_lifecycle","command_uuid":"5e4cfcdf-b697-4b97-b153-fe214c7561f7","state":"queued","written_at":"2026-12-24T06:57:22.306Z"}
+   7.4 A backgroundTasks -> true 2 ms
+  33.0 tool_progress {"type":"tool_progress","tool_use_id":"toolu_01VYUSzXmX1bfNUyfdUsayHV-heartbeat-0","tool_name":"mcp__probe__slow_lookup","parent_tool_use_id":"toolu_01VYUSzXmX1bfNUyfdUsayHV","elapsed_time_seconds":30,"heartbeat":true,"written_at":"2026-12-24T06:57:47.915Z"}
+  63.0 tool_progress {"type":"tool_progress","tool_use_id":"toolu_01VYUSzXmX1bfNUyfdUsayHV-heartbeat-1","tool_name":"mcp__probe__slow_lookup","parent_tool_use_id":"toolu_01VYUSzXmX1bfNUyfdUsayHV","elapsed_time_seconds":60,"heartbeat":true,"written_at":"2026-12-24T06:58:17.917Z"}
+  63.0 USER-FRAME tool_result [{"type":"text","text":"value=42"}]
+  63.0 command_lifecycle {"type":"command_lifecycle","command_uuid":"5e4cfcdf-b697-4b97-b153-fe214c7561f7","state":"started","written_at":"2026-12-24T06:58:17.921Z"}
+  64.2 AGENT: 17 + 25 = 42.
+
+The slow_lookup call has already finished, so nothing is still running. It returned `value=42` for q='a'. That is the value I'm reporting. No further action is needed.
+  64.3 command_lifecycle {"type":"command_lifecycle","command_uuid":"5e4cfcdf-b697-4b97-b153-fe214c7561f7","state":"completed","written_at":"2026-12-24T06:58:19.159Z"}
+  64.3 RESULT success answers 2 origin undefined
+  64.3 command_lifecycle {"type":"command_lifecycle","command_uuid":"3f639abe-efaa-4553-a433-700b626b79ac","state":"completed","written_at":"2026-12-24T06:58:19.161Z"}

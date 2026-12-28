@@ -1,0 +1,33 @@
+Check: IMP-19, the server test groups this ticket touches (node-access, remote-access, remote-collaboration,
+extensions, computers, settings, server-lifecycle, others) and the server typecheck.
+Command: pnpm test-catalog:files <groups>; integration-test-prerequisites prepare; vitest run <those files> --no-watch,
+unit + integration + architecture first, then end-to-end, under env -i; pnpm -C autobyteus-server-ts typecheck.
+Commit: tests at a875668f5f (server source unchanged since f4f354a970); the two files of the fix and the typecheck
+at be639ce08d. Later commits change only autobyteus-web.
+Environment: macOS arm64, Node v22.21.1, loopback only.
+Date: 2026-12-24
+
+== unit, integration, architecture (235 files)
+ Test Files  233 passed | 2 skipped (235)
+      Tests  2000 passed | 3 skipped (2003)
+   Duration  151.57s (transform 9.66s, setup 9.48s, import 57.27s, tests 64.89s, environment 12ms)
+
+== end-to-end (53 files; gated live suites skip)
+ Test Files  1 failed | 27 passed | 25 skipped (53)
+      Tests  1 failed | 154 passed | 196 skipped (351)
+   Duration  203.00s (transform 9.29s, setup 2.21s, import 34.77s, tests 161.20s, environment 3ms)
+ FAIL  tests/e2e/node-access/phone-list-surface.e2e.test.ts > A node's surface for a paired phone (autobyteus-782) > NAS-95 every registered REST route the list does not name, and a path that matches none, answers a phone 403
+
+The one failure was this ticket's: the catalogue of routes a paired phone is refused did not know the exempt
+route /rest/remote-access/added-phone (404 to everyone but the just-added phone). Test updated in be639ce08d:
+
+== phone-list-surface and added-phone-routes after the update
+ Test Files  2 passed (2)
+      Tests  9 passed (9)
+   Duration  13.14s (transform 8.21s, setup 228ms, import 11.15s, tests 1.22s, environment 0ms)
+
+== typecheck
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 10.7s
+[typecheck] server tests (tsconfig.tests.json): 773 errors, exit 2, 34.2s
+[typecheck] production errors: 0; test-file errors: 773 in 265 files (baseline 773 in 265 files)
+[typecheck] PASS

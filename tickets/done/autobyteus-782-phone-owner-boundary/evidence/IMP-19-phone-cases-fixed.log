@@ -1,0 +1,10 @@
+==== excerpt of /tmp/check-logs/IMP-19-phone-cases-fixed.log
+# check: IMP-19
+# command: (cd <repository root>; bash /tmp/782-edit/fixed-runs.sh)
+# commit: 397e94a79a
+# environment: Darwin 25.5.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-23 11:24 CET, load 24.38 36.74 42.68
+round 1 rule=fixed MSP-08 Pass;MSP-109 Pass;MSP-117 Pass; | load 26.05 33.32 40.71 | {"summary":{"phoneContexts":3,"responses":813,"graphqlReplies":226,"fileRouteReplies200":11,"fileContentReplies":4,"status403":0,"refus
+round 2 rule=fixed MSP-08 Pass;MSP-109 Pass;MSP-117 Pass; | load 33.30 34.18 40.33 | {"summary":{"phoneContexts":3,"responses":812,"graphqlReplies":226,"fileRouteReplies200":11,"fileContentReplies":4,"status403":0,"refus
+round 3 rule=fixed MSP-08 Pass;MSP-109 Pass;MSP-117 Pass; | load 23.27 31.35 38.70 | {"summary":{"phoneContexts":3,"responses":812,"graphqlReplies":226,"fileRouteReplies200":11,"fileContentReplies":4,"status403":0,"refus
+exit 0

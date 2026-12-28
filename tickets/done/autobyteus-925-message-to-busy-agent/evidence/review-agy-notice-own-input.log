@@ -1,0 +1,20 @@
+# Reviewer probe, round 7 (CRR-008, CR-005): a skill notice that waits as a message of its own, when the user ends the agent while its conversation reopens
+# Probe: probes/review-agy-notice-own-input.e2e.test.ts.txt, copied into autobyteus-server-ts/tests/e2e/runtime/antigravity-runtime/ for the run, then removed
+# Command: env -i PATH HOME=<empty> TMPDIR RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND=<abs>/tests/fixtures/agy-failure-cli.mjs AGY_FAKE_SIGTERM_EXIT_DELAY_MS=1500 pnpm exec vitest run <the copy>
+# Real server and WebSocket, scripted Antigravity CLI (the old program needs 1.5 s to exit; the real one reopens in about 2 s); macOS arm64, Node v22.23.1; 2026-12-25
+# Steps: held turn; the skill changes; Stop; Terminate 0.3 s later; the user writes "continue"
+# Look for: nextInputToldTheAgent. Expected true (the program never received the notice)
+
+## 277699671a (IR-006)
+REVIEW {"startsAtTerminate":1,"ended":true,"replyBefore":"","seen":457,"errors":[],"nextInputToldTheAgent":false,"whatTheProgramGot":"REPLY:continue"}
+ × tests/e2e/runtime/antigravity-runtime/zz-review-notice-own-input.e2e.test.ts > AGY skill update notice through the app WebSocket > a notice whose start the user cancelled is told at the next message 8234ms
+   → expected 'REPLY:continue' to contain '[Platform notice — skill updated]'
+AssertionError: expected 'REPLY:continue' to contain '[Platform notice — skill updated]'
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+
+## the same with src/agent-execution of 73534c596d (before IR-006), restored afterwards
+REVIEW {"startsAtTerminate":1,"ended":true,"replyBefore":"","seen":457,"errors":[],"nextInputToldTheAgent":true,"whatTheProgramGot":"REPLY:[Platform notice — skill updated]\n\nYour skill package `notice-probe` has been updated (`/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-skill"}
+ ✓ tests/e2e/runtime/antigravity-runtime/zz-review-notice-own-input.e2e.test.ts > AGY skill update notice through the app WebSocket > a notice whose start the user cancelled is told at the next message 8237ms
+ Test Files  1 passed (1)
+      Tests  1 passed (1)

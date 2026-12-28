@@ -4,7 +4,6 @@ import { appConfigProvider } from "../../config/app-config-provider.js";
 import { readJsonFile, updateJsonFile, writeJsonFile } from "../../persistence/file/store-utils.js";
 import type { MemorySyncFileFailure, MemorySyncSourceState } from "../shared/memory-sync-types.js";
 import { normalizeMemorySyncSourceId } from "../shared/memory-sync-source-id.js";
-import { requireMemorySyncReady } from "../shared/memory-sync-capability.js";
 import type { MemorySyncStateStore } from "./memory-sync-state-store.js";
 
 type AppConfigLike = { getAppDataDir(): string };
@@ -82,7 +81,6 @@ export class LocalFileMemorySyncStateStore implements MemorySyncStateStore {
   }
 
   async readState(hubBaseUrl: string, memorySyncSourceId: string): Promise<MemorySyncSourceState> {
-    requireMemorySyncReady();
     const normalizedMemorySyncSourceId = normalizeMemorySyncSourceId(memorySyncSourceId);
     const raw = await readJsonFile<Partial<MemorySyncSourceState>>(
       this.getFilePath(hubBaseUrl, normalizedMemorySyncSourceId),
@@ -92,7 +90,6 @@ export class LocalFileMemorySyncStateStore implements MemorySyncStateStore {
   }
 
   async writeState(state: MemorySyncSourceState): Promise<void> {
-    requireMemorySyncReady();
     await writeJsonFile(this.getFilePath(state.hubBaseUrl, state.memorySyncSourceId), state);
   }
 
@@ -101,7 +98,6 @@ export class LocalFileMemorySyncStateStore implements MemorySyncStateStore {
     memorySyncSourceId: string,
     updater: (state: MemorySyncSourceState) => MemorySyncSourceState | Promise<MemorySyncSourceState>,
   ): Promise<MemorySyncSourceState> {
-    requireMemorySyncReady();
     const normalizedMemorySyncSourceId = normalizeMemorySyncSourceId(memorySyncSourceId);
     return updateJsonFile<MemorySyncSourceState>(
       this.getFilePath(hubBaseUrl, normalizedMemorySyncSourceId),

@@ -9,8 +9,7 @@ import {
   type PeerRequestVerifier,
   type PeerSignedRequest,
 } from "../../node-access/domain/credential-verification.js";
-import { heldBackRefusal, NODE_ACCESS_REFUSALS } from "../../node-access/domain/node-access-refusal.js";
-import { NODE_IDENTITY_NOT_MIGRATED_TEXT, NodeIdentityNotMigratedError } from "../../remote-access/services/node-identity-service.js";
+import { NODE_ACCESS_REFUSALS } from "../../node-access/domain/node-access-refusal.js";
 import { verifyNodeSignature } from "../pairing/node-key.js";
 import { peerSignedText } from "./peer-request-signer.js";
 
@@ -74,16 +73,7 @@ export class NodeKeyPeerVerifier implements PeerRequestVerifier {
     const nowMs = this.nowMs();
     const sentAtMs = Number(timestamp);
     if (Math.abs(nowMs - sentAtMs) > WINDOW_MS || sentAtMs < this.startedAtMs) return invalid;
-    let ownNodeId: string;
-    try {
-      ownNodeId = await this.dependencies.ownNodeId();
-    } catch (error) {
-      // A node whose identity waits for its migration answers peers with that reason (autobyteus-290 N-910).
-      if (error instanceof NodeIdentityNotMigratedError) {
-        return { ok: false, refusal: heldBackRefusal("NODE_IDENTITY_NOT_MIGRATED", NODE_IDENTITY_NOT_MIGRATED_TEXT) };
-      }
-      throw error;
-    }
+    const ownNodeId = await this.dependencies.ownNodeId();
     if (toNodeId !== ownNodeId) return invalid;
 
     // An unreadable peers file refuses every peer (design § Persisted Data: the rest of the node works).

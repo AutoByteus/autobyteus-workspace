@@ -1,0 +1,46 @@
+# Evidence 18: taking the folder away when macOS refuses AutoByteus (N1-A)
+Date: 2026-12-24. Environment: copy of my macOS 26.6.2 VM with System Integrity Protection ENABLED (turned on as delivery did); the design's real mount.
+Test app: probes/mac-refused/ (main.go, Info.plist; ad-hoc signed), started with `open`: macOS judges the commands it starts as the app's, as it does for AutoByteus. Not the signed AutoByteus app.
+Picture: 18-macos-asks-the-test-app.png. "Don't Allow" was pressed from outside the VM.
+
+== 1. right after "Don't Allow", the folder healthy
+18:22:03 app started; look: ls: /Volumes/autobyteus-files/projects: Operation not permitted
+18:22:14 umount -f: umount: unmount(/Volumes/autobyteus-files/projects): Operation not permitted
+exit 1
+18:22:14 mounted: 1
+18:22:14 diskutil unmount force: Unmount successful for /Volumes/autobyteus-files/projects
+exit 0
+18:22:15 mounted: 0
+kernel: System Policy: umount(825) deny(1) file-unmount /Volumes/autobyteus-files/projects
+
+== 2. the app started again while refused, or after `tccutil reset`: with a new mount (healthy, stream gone, door gone; with and without looking first)
+5 runs: umount -f went through (exit 0) each time. So macOS does not always block it; delivery's log has 90 blocked ones after a killed app. diskutil then had nothing left to do.
+
+== 3. how long each way takes (order.sh; from tart's own agent, which macOS had allowed)
+== umount -f
+healthy, before the stream ends:
+   exit 0, 0.02 s, mounted: 0  [umount -f /Volumes/autobyteus-files/projects]
+right after the stream ended:
+   exit 0, 0.01 s, mounted: 0  [umount -f /Volumes/autobyteus-files/projects]
+6 s after the stream was lost:
+   exit 0, 0.02 s, mounted: 0  [umount -f /Volumes/autobyteus-files/projects]
+stream frozen just now:
+   exit 0, 0.02 s, mounted: 0  [umount -f /Volumes/autobyteus-files/projects]
+a program writing, healthy:
+   exit 0, 0.02 s, mounted: 0  [umount -f /Volumes/autobyteus-files/projects]
+== diskutil unmount force
+healthy, before the stream ends:
+   exit 0, 0.20 s, mounted: 0  [diskutil unmount force /Volumes/autobyteus-files/projects]
+right after the stream ended:
+   exit 0, 0.18 s, mounted: 0  [diskutil unmount force /Volumes/autobyteus-files/projects]
+6 s after the stream was lost:
+   exit 0, 0.20 s, mounted: 0  [diskutil unmount force /Volumes/autobyteus-files/projects]
+stream frozen just now:
+   exit 0, 0.20 s, mounted: 0  [diskutil unmount force /Volumes/autobyteus-files/projects]
+a program writing, healthy:
+   exit 0, 0.19 s, mounted: 0  [diskutil unmount force /Volumes/autobyteus-files/projects]
+
+== 4. the same without System Integrity Protection, the folder never looked at before (du.sh)
+diskutil unmount force: healthy 0.20 s; a program inside 0.14 s; stream gone for 1 s: 4.11 s; door gone: 9.08 s. The folder stays, mode 555, and mounts again.
+So the service may first ask the file client, which waits while the door holds calls (5 s).
+Not covered: the signed AutoByteus app with the fix; a real external disk's question.

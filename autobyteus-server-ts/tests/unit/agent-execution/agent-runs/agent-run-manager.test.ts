@@ -25,7 +25,8 @@ import {
 import { factoriesOf, testExecutionProfile } from "../../../fixtures/agent-run-execution-profile-fixtures.js";
 import type { AgentRunInputPreface } from "../../../../src/agent-execution/domain/agent-run-input-preface.js";
 import type { AgentRunLifecycleObserver } from "../../../../src/agent-execution/domain/agent-run-lifecycle-observer.js";
-import { ApplicationExecutionUnavailableError, profileKindOf } from "../../../../src/agent-execution/runtime/agent-run-execution-profile.js";
+import { profileKindOf } from "../../../../src/agent-execution/domain/agent-run-config.js";
+import { ApplicationExecutionUnavailableError } from "../../../../src/agent-execution/runtime/agent-run-execution-profile.js";
 import { RunningAgents } from "../../../../src/agent-collaboration/running/running-agents.js";
 import { ActiveCollaborationRootDirectory } from "../../../../src/agent-collaboration/execution/services/active-collaboration-root-directory.js";
 import { GlobalAgentRunMessageRouter } from "../../../../src/agent-communication/services/global-agent-run-message-router.js";
@@ -985,6 +986,30 @@ describe("AgentRunManager published-run termination", () => {
       expect(backend.terminate).toHaveBeenCalledOnce();
       expect(activationRegistry.getRetiredRun(run.runId)).toBeNull();
     });
+
+    it("leaves a run being stopped to its stop: a read takes nothing, and a send waits for that same stop (autobyteus-784)", async () => {
+      let finishStop!: () => void;
+      const stopped = new Promise<void>((resolve) => { finishStop = resolve; });
+      const backend = createBackend({ runId: "run-stopping-read" });
+      backend.terminate.mockImplementation(async () => { backend.setActive(false); await stopped; return { accepted: true }; });
+      const { manager, activationRegistry, run } = await publish({ runId: "run-stopping-read", backend });
+      const termination = manager.terminateAgentRun(run.runId);
+      await vi.waitFor(() => expect(backend.terminate).toHaveBeenCalledOnce());
+
+      expect(manager.getActiveRun(run.runId)).toBeNull();
+      expect(activationRegistry.peekPublishedRun(run.runId)).toBe(run);
+      let released = false;
+      const send = manager.releaseRetiredRun(run.runId).then(() => { released = true; });
+      await new Promise((resolve) => setImmediate(resolve));
+      expect(released).toBe(false);
+      finishStop();
+
+      await expect(termination).resolves.toBe(true);
+      await send;
+      expect(backend.terminate).toHaveBeenCalledOnce();
+      expect(activationRegistry.peekPublishedRun(run.runId)).toBeNull();
+      expect(activationRegistry.getRetiredRun(run.runId)).toBeNull();
+    });
   });
 
   it("fences (interrupts) the run before preparing termination", async () => {
@@ -1115,7 +1140,7 @@ describe("AgentRunManager published-run termination", () => {
     const recordTerminated = vi.spyOn(AgentRunHistoryCatalogService.prototype, "recordRunTerminated");
     const { manager, run, backend } = await publish({ runId: "run-account" });
     const fence = vi.spyOn(run, "fenceInputAndInterruptForRootShutdown");
-    await expect(manager.stopForAccountChange(run)).resolves.toBe(true);
+    await expect(manager.interruptAndRelease(run)).resolves.toBe(true);
     expect(fence.mock.invocationCallOrder[0]).toBeLessThan(backend.terminate.mock.invocationCallOrder[0]!);
     expect(manager.getActiveRun(run.runId)).toBeNull();
     expect(recordTerminated).not.toHaveBeenCalled();
@@ -1128,7 +1153,7 @@ describe("AgentRunManager published-run termination", () => {
     const release = vi.spyOn(manager, "releaseExactRun").mockImplementation(async () => { await backend.terminate(); return { accepted: true }; });
     vi.useFakeTimers();
     try {
-      const stopping = manager.stopForAccountChange(run);
+      const stopping = manager.interruptAndRelease(run);
       await vi.advanceTimersByTimeAsync(0);
       if (answer === "never answers") {
         await vi.advanceTimersByTimeAsync(9_999);

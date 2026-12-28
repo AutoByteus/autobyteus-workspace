@@ -1,20 +1,26 @@
 package org.autobyteus.mobile.shell
 
 import org.autobyteus.mobile.connection.CantReachReason
+import org.autobyteus.mobile.connection.ConnectionDiagnostic
 import org.autobyteus.mobile.connection.ConnectionDiagnosticMapper
 import org.autobyteus.mobile.connection.ConnectionValidationResult
 import org.autobyteus.mobile.connection.NodeEntries
 import org.autobyteus.mobile.connection.NodeStatusCheck
 import org.autobyteus.mobile.connection.SavedNodeEntry
+import org.autobyteus.mobile.connection.WireGuardCode
 import java.util.concurrent.Executor
 
 /** How a connection started (the design's Android entry-form table). */
 enum class EntryForm { Scan, Paste, Shared }
 
+/** A node nothing answered at: the name the app shows for it, and its address's host. */
+data class UnansweredAttempt(val nodeName: String, val host: String)
+
 /**
  * The connect sequence (DS-004): parse → check the address answers → open the node's page; the entry is saved under
  * its QR name only when the page reports a successful pairing, so a failed code leaves nothing behind. Saved entries
  * (app start, a row, a Switch node pick) skip parsing and saving. If nothing answers, it says why in plain words.
+ * A WireGuard code is for another app and is only named as one (autobyteus-951).
  */
 class NodeConnectionFlow(
     private val entries: NodeEntries,
@@ -28,7 +34,11 @@ class NodeConnectionFlow(
     /** The activity's screens, as the flow drives them. */
     interface Screens {
         fun showConnecting(nodeName: String)
+        /** The node's answer is a refusal, or there was nothing to try. */
         fun showCantReach(nodeName: String, reason: CantReachReason)
+        /** Nothing answered; why depends on the address and on the phone's VPN. */
+        fun showUnanswered(attempt: UnansweredAttempt)
+        fun showWireGuardCode()
         fun showTypeAddress(prefill: String)
         fun openPage(entry: SavedNodeEntry, url: String, pairing: Boolean)
     }
@@ -46,6 +56,11 @@ class NodeConnectionFlow(
 
     /** A scanned, pasted or shared text: a pairing link connects at once (REQ-010, DEC-023). */
     fun connect(text: String, form: EntryForm) {
+        if (WireGuardCode.matches(text)) {
+            cancel()
+            screens.showWireGuardCode()
+            return
+        }
         val resolution = resolver.resolvePairingLink(text)
         if (resolution == null) {
             if (form == EntryForm.Scan) {
@@ -63,10 +78,7 @@ class NodeConnectionFlow(
         when (val resolution = resolver.resolveTypedAddress(address, httpAcknowledged)) {
             is ConnectionInputResolution.Success -> run(Attempt(resolution.entry, resolution.webViewUrl, Save.OnReachable))
             // "Can't connect": the typed text is not repeated (autobyteus-433 REQ-004); the sheet still holds it.
-            is ConnectionInputResolution.Failure -> screens.showCantReach(
-                nodeName = "",
-                reason = ConnectionDiagnosticMapper.cantReachReasonFor(resolution.diagnostic),
-            )
+            is ConnectionInputResolution.Failure -> screens.showCantReach(nodeName = "", reason = CantReachReason.AddressNotUsable)
         }
     }
 
@@ -90,7 +102,7 @@ class NodeConnectionFlow(
     fun retryUrlFor(entry: SavedNodeEntry): String =
         pendingPairing?.takeIf { it.entry.id == entry.id }?.url ?: entry.mobileUrl
 
-    /** Cancel on the Connecting screen: a late answer is dropped. */
+    /** Cancel on the Connecting screen, or another screen takes over: a late answer is dropped. */
     fun cancel() {
         generation += 1
         attempt = null
@@ -131,12 +143,18 @@ class NodeConnectionFlow(
                 if (current != generation) return@execute
                 when (result) {
                     is ConnectionValidationResult.Reachable -> opened(next)
-                    is ConnectionValidationResult.Failed -> screens.showCantReach(
-                        nodeName = next.entry.shownName,
-                        reason = ConnectionDiagnosticMapper.cantReachReasonFor(result.diagnostic),
-                    )
+                    is ConnectionValidationResult.Failed -> failed(next, result.diagnostic)
                 }
             }
+        }
+    }
+
+    private fun failed(tried: Attempt, diagnostic: ConnectionDiagnostic) {
+        val answered = ConnectionDiagnosticMapper.answeredReasonFor(diagnostic)
+        if (answered == null) {
+            screens.showUnanswered(UnansweredAttempt(tried.entry.shownName, tried.entry.host))
+        } else {
+            screens.showCantReach(tried.entry.shownName, answered)
         }
     }
 

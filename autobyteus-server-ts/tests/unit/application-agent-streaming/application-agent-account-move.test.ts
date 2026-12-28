@@ -118,7 +118,7 @@ describe("an application binding across replacement of the run", () => {
     expect(h.release).toHaveBeenCalledOnce();
   });
 
-  it("ends the lifecycle report at FAILED but the open stream still follows Continue", async () => {
+  it("reports on after FAILED: the replacement that continues is attached again, as the open stream follows it", async () => {
     vi.useFakeTimers();
     const h = setup();
     const off = await h.observe();
@@ -128,12 +128,11 @@ describe("an application binding across replacement of the run", () => {
     h.beginMove();
     const live = h.publish();
     live.emit(AgentRunEventType.AGENT_STATUS, { status: "error", message: "failed" });
-    expect(h.followers.size).toBe(1);
     h.beginMove();
     h.publish().turn("continue");
     await vi.advanceTimersByTimeAsync(2100);
     expect(live.events.size).toBe(0);
-    expect(h.phases).toEqual(["ATTACHED", "FAILED"]);
+    expect(h.phases).toEqual(["ATTACHED", "FAILED", "ATTACHED", "WORKING", "WAITING"]);
     expect(h.events).toMatchObject([
       { sequence: 1, event: { type: "TURN_STARTED" } },
       { sequence: 2, event: { type: "TURN_COMPLETED" } },

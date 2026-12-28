@@ -1,0 +1,9 @@
+==== excerpt of /tmp/940-logs/IMP-07-server-build.log
+# check: IMP-07
+# command: (cd <repository root>; COREPACK_HOME=<corepack cache> pnpm -C autobyteus-server-ts build)
+# commit: ad6101fc44
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-23 23:28 CET, load 43.39 34.34 30.45
+Built-in agents bootstrap smoke check passed.
+Sanitized built-module/bootstrap smoke passed without DATABASE_URL.
+exit 0

@@ -6,7 +6,7 @@ import type {
   ApplicationAgentToolExecutionIdentity,
   ApplicationAgentToolProducerReader,
 } from "../../application-agent-tools/domain/application-agent-tool-route.js";
-import type { ApplicationAgentBindingRecord } from "../domain/models.js";
+import { bindingRunIds, type ApplicationAgentBindingRecord } from "../domain/models.js";
 import type { ApplicationRunBindingStore } from "../stores/application-run-binding-store.js";
 import type { ApplicationRunLookupStore } from "../stores/application-run-lookup-store.js";
 import type { ApplicationOrchestrationStartupGate } from "./application-orchestration-startup-gate.js";
@@ -29,6 +29,14 @@ const TERMINAL_STATUSES = new Set<ApplicationAgentBindingStatus>([
   "TERMINATED",
   "ORPHANED",
 ]);
+/**
+ * The statuses whose run takes application tool calls. `FAILED` says what happened last, not that the run has ended: it
+ * takes inputs and goes on (autobyteus-97). `TERMINATING` still owns its run but takes no more calls.
+ */
+const LIVE_STATUSES = new Set<ApplicationAgentBindingStatus>([
+  "ATTACHED",
+  "FAILED",
+]);
 
 const required = (value: string, field: string): string => {
   const normalized = value.trim();
@@ -44,14 +52,6 @@ const normalizeProvenance = (
       bindingId: required(value.bindingId, "applicationBinding.bindingId"),
     })
   : null;
-
-const bindingContainsRunId = (
-  binding: ApplicationAgentBindingRecord,
-  runId: string,
-): boolean => binding.runtime.subject === "AGENT_RUN"
-  ? binding.runtime.agentRunId === runId
-  : binding.runtime.teamRunId === runId
-    || binding.runtime.members.some((member) => member.agentRunId === runId);
 
 const classifyBinding = (binding: ApplicationAgentBindingRecord): boolean => {
   if (NONTERMINAL_STATUSES.has(binding.status)) return true;
@@ -103,7 +103,7 @@ export class ApplicationRunOwnershipService implements ApplicationRunOwnershipRe
     if (
       binding.applicationId !== reference.applicationId
       || binding.bindingId !== reference.bindingId
-      || !bindingContainsRunId(binding, runId)
+      || !bindingRunIds(binding).includes(runId)
     ) {
       throw new Error(`Application run binding '${reference.bindingId}' does not own run '${runId}'.`);
     }
@@ -125,9 +125,9 @@ export class ApplicationRunOwnershipService implements ApplicationRunOwnershipRe
     if (
       binding.applicationId !== applicationId
       || binding.bindingId !== bindingId
-      || binding.status !== "ATTACHED"
+      || !LIVE_STATUSES.has(binding.status)
     ) {
-      throw new Error(`Application run binding '${bindingId}' is not currently attached.`);
+      throw new Error(`Application run binding '${bindingId}' is not live.`);
     }
 
     if (identity.producer.kind === "agent") {
@@ -149,14 +149,8 @@ export class ApplicationRunOwnershipService implements ApplicationRunOwnershipRe
       );
     }
     const teamProducer = identity.producer;
-    const configuredMember = binding.runtime.members.find(
-      (member) => member.memberAddress === teamProducer.memberAddress,
-    );
-    if (configuredMember && configuredMember.agentRunId !== agentRunId) {
-      throw new Error(
-        `Application Team binding '${bindingId}' does not own configured producer '${agentRunId}' at '${teamProducer.memberAddress}'.`,
-      );
-    }
+    // The Team run says who may send from this address, not the binding's members: a member finishing its turn after
+    // the team changed still may, also when another agent has its address by now (autobyteus-87).
     await this.dependencies.teamExecution.requireLiveTeamMember({
       root: createTeamRootExecutionIdentity(teamProducer.rootTeamRunId),
       memberAddress: teamProducer.memberAddress,

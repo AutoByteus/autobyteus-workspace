@@ -1,0 +1,16 @@
+Case SR-002: ways to size the message box, on the source of a4dde3f345 changed while bundling
+Command: node run.mjs <way> (SR-002-compare.mjs.txt)
+Environment: Linux x64, Node v22.23.2, Chrome headless with scrollbars, --force-device-scale-factor
+16 real scales from 0.5 to 3; 1280, 390 and 320 px wide; page with and without border-box; two fonts
+"bad" = below 168 px and a scrollbar takes width or the content is higher than the box
+
+way      states  bad
+now        2304  378   the sum of SR-001
+mirror     2304  164   a hidden copy of the text gives the height; a scrollbar that appears once keeps itself
+rows       2304    0   lines counted, `rows` set; counted with the scrollbar, so some texts get one line too many (390 px: 4 lines, box of 5)
+rows2      4992    0   the same, counted without the scrollbar; 14 more wrapping texts; right number of lines
+Firefox (Playwright), rows2, emulated scales 0.761 to 3: 1092 states, 0 bad. Same heights
+WebKit: not run here, its libraries are missing on this computer
+
+rows2 at 100 %, both kinds of page: 1280 px 44, 65.5, 87.25, 109, 130.75, 152.5 for 1 to 6 lines; 390 and 320 px 45.19, 68.38, 91.56, 114.75, 137.94, 161.13; 12 lines 168 with a scrollbar
+All ways but mirror, 720 -> 390 px with a draft: the box stays 68 px high and scrolls. Nothing is out of reach

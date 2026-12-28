@@ -1,0 +1,22 @@
+# Probe self-check: the refusal, empty-filter and interrupt paths of unlisted-open-run-probe.mjs.
+# Commit: b462f7bc0b plus the result-path replacement committed as a538da59b5. Script: each command shown by its heading.
+## (a) a non-empty output folder is refused
+Refusing to write probe evidence into <scratch>/fp-full: it is not empty (1 entries), and earlier evidence is never overwritten. Pass a fresh --output-dir, or omit it for a new per-run folder.
+exit=1
+files now: keep.txt
+## (b) a --cases filter that matches nothing fails
+Error: no case matches --cases=NOPE
+Fail: <scratch>/fp-nocase/result.json
+exit=1
+leftover processes: 0
+leftover temp folders: 0
+## (c) Ctrl+C (SIGINT to the process group) while a case runs
+probe pid=794303 group=794303
+owned children while running: 3
+probe still running: no after 2s
+UOR-001 started
+interrupted by SIGINT
+Fail: <scratch>/fp-int/result.json
+result Fail | error: interrupted by SIGINT | cleanup: {"frontend": "terminated:795697", "backend": "terminated:794316", "tempRoot": "removed"}
+leftover processes: 0
+leftover temp folders: 0

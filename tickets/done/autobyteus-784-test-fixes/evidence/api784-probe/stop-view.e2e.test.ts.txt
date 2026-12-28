@@ -1,0 +1,542 @@
+/**
+ * API784 temporary probe (removed after the run; its source is kept in the ticket evidence).
+ * A run stopped while its view is open and while it is being read, on each real runtime program. Only the model is
+ * scripted. The setup follows team-tools-real-runtimes.e2e.test.ts.
+ *
+ * API784_PHASES=discover,stop,team,send,died   API784_RUNTIMES=claude,...   API784_OUT=<dir>   AGY_SANDBOX_PROFILE=<file>
+ * (No RUN_* gate: the outside-request guard of the E2E setup stays on.)
+ */
+import "reflect-metadata";
+import fs from "node:fs/promises";
+import os from "node:os";
+import path from "node:path";
+import { execFileSync, spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
+import { randomUUID } from "node:crypto";
+import type { FastifyInstance } from "fastify";
+import WebSocket from "ws";
+import { afterEach, afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { appConfigProvider } from "../../../src/config/app-config-provider.js";
+import { AgentRun } from "../../../src/agent-execution/domain/agent-run.js";
+import { getDefaultAgentRunEventPipeline } from "../../../src/agent-execution/events/default-agent-run-event-pipeline.js";
+import { addKey } from "../helpers/key-vault.js";
+import { openFixtureKeyrings } from "../helpers/test-keyrings.js";
+import { startStudioE2eRuntimeServer } from "../helpers/studio-runtime-test-server.js";
+import { sendE2eSendMessageCommand } from "../helpers/websocket-command-helpers.js";
+import { flattenE2eConfiguredAgentExecutions } from "../helpers/team-run-metadata-helpers.js";
+import { startScriptedTeamModel, type ModelTurn, type ToolCall } from "./step-model.js";
+
+const scripted = vi.hoisted(() => {
+  // The server reads ANTIGRAVITY_CLI_COMMAND once at module load: the wrapper's path is set before any import.
+  const agyWrapper = `${(process.env.TMPDIR ?? "/tmp").replace(/\/$/, "")}/api784-agy-${process.pid}-${Date.now()}.sh`;
+  process.env.ANTIGRAVITY_CLI_COMMAND = agyWrapper;
+  return { origin: "", agyWrapper };
+});
+vi.mock("../../../src/credential-proxy/provider-relays/provider-relays.js", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../../../src/credential-proxy/provider-relays/provider-relays.js")>();
+  class ScriptedProviderRelays extends actual.ProviderRelays {
+    constructor(relays?: ConstructorParameters<typeof actual.ProviderRelays>[0]) {
+      super(relays ?? actual.createProviderRelayTable((origin) => (origin === "https://api.deepseek.com" ? scripted.origin : origin)));
+    }
+  }
+  return { ...actual, ProviderRelays: ScriptedProviderRelays };
+});
+
+type Rec = Record<string, any>;
+const RUNTIMES = {
+  claude: { kind: "claude_agent_sdk", command: "claude" },
+  codex: { kind: "codex_app_server", command: "codex" },
+  grok: { kind: "grok_build", command: "grok" },
+  deepseek: { kind: "deepseek_harness", command: "dsh" },
+  native: { kind: "autobyteus", command: null },
+  antigravity: { kind: "antigravity_cli", command: "agy" },
+} as const;
+type Runtime = keyof typeof RUNTIMES;
+const chosen = (process.env.API784_RUNTIMES ?? "").split(",").filter(Boolean);
+const selected = (chosen.length ? chosen : Object.keys(RUNTIMES)) as Runtime[];
+const phases = new Set((process.env.API784_PHASES ?? "discover").split(","));
+const OUT = process.env.API784_OUT!;
+const AGY_ACCOUNT_STAND_IN = fileURLToPath(new URL("../../fixtures/agy-failure-cli.mjs", import.meta.url));
+const GROK_MODELS = ["grok-4.5", "grok-4.7"].map((id) => ({ id, object: "model", name: id, context_window: 256_000,
+  supports_reasoning_effort: true, reasoning_effort: "high",
+  reasoning_efforts: ["low", "high"].map((effort) => ({ id: effort, value: effort, label: effort, default: effort === "high" })) }));
+
+const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+const until = async (check: () => boolean | Promise<boolean>, label: string, ms = 60_000, every = 100) => {
+  const deadline = Date.now() + ms;
+  let last: unknown;
+  while (Date.now() < deadline) { try { if (await check()) return; } catch (error) { last = error; } await wait(every); }
+  throw new Error(`Timed out: ${label}${last ? ` (${String(last)})` : ""}`);
+};
+const quoted = (value: string) => `'${value.replace(/'/g, `'\\''`)}'`;
+const commandPath = (command: string) => spawnSync("/bin/sh", ["-c", `command -v ${command}`], { encoding: "utf8" }).stdout.trim();
+
+/** The long step each program is told to run, in its own shell tool's form: `step` in the background, `busy` holding the turn. */
+const stepCall = (_protocol: string, tools: string[], turn: ModelTurn): ToolCall | null => {
+  const command = `sleep ${600 + turn.seq}`;
+  const background = turn.action === "step";
+  const has = (name: string) => tools.includes(name);
+  if (turn.member === "claude" && has("Bash")) return { name: "Bash", args: background
+    ? { command, description: "long step", run_in_background: true } : { command: `perl -e 'exec "sleep", ${600 + turn.seq}'`, description: "long step", timeout: 600_000 } };
+  if (turn.member === "codex" && has("exec_command")) return { name: "exec_command", args: { cmd: command, yield_time_ms: background ? 1_000 : 30_000 } };
+  if (turn.member === "grok" && has("Shell")) return { name: "Shell", args: { command, description: "long step", block_until_ms: background ? 1_000 : 600_000 } };
+  if (turn.member === "deepseek" && has("bash")) return { name: "bash", args: { command, description: "long step", ...(background ? { run_in_background: true } : { timeoutMs: 600_000 }) } };
+  if (turn.member === "native" && has("run_bash")) return { name: "run_bash", args: background ? { command, run_in_background: true } : { command, timeout_seconds: 600 } };
+  if (turn.member === "antigravity" && has("run_command")) return { name: "run_command", args: { CommandLine: command, toolSummary: "long step", WaitMsBeforeAsync: background ? 1_000 : 600_000 } };
+  return null;
+};
+const PROGRAM: Record<Runtime, RegExp | null> = { claude: /claude.*--input-format stream-json/, codex: /codex app-server/, grok: /grok agent /,
+  deepseek: /dsh --profile acp/, native: null, antigravity: /\/agy --settings/ };
+
+type ProcessRow = { pid: number; ppid: number; command: string };
+const processes = (): ProcessRow[] => execFileSync("/bin/ps", ["-axo", "pid=,ppid=,command="], { encoding: "utf8", maxBuffer: 1 << 26 })
+  .split("\n").flatMap((line) => {
+    const match = /^\s*(\d+)\s+(\d+)\s+(.*)$/.exec(line);
+    return match ? [{ pid: Number(match[1]), ppid: Number(match[2]), command: match[3]! }] : [];
+  });
+const descendants = (): ProcessRow[] => {
+  const all = processes();
+  const under = new Set([process.pid]);
+  for (let grew = true; grew;) {
+    grew = false;
+    for (const row of all) if (under.has(row.ppid) && !under.has(row.pid)) { under.add(row.pid); grew = true; }
+  }
+  return all.filter((row) => under.has(row.pid) && row.pid !== process.pid && !/^\/bin\/ps /.test(row.command));
+};
+/** The `sleep <seconds>` processes anywhere on the machine: the step, wherever its program put it. */
+const sleepers = (seconds: number) => processes().filter((row) => new RegExp(`^(\\S*/)?sleep ${seconds}$`).test(row.command));
+
+/** The pids of a runtime's program processes under this test (the outermost of each). */
+const programPids = (runtime: Runtime): number[] => {
+  const pattern = PROGRAM[runtime];
+  if (!pattern) return [];
+  const matching = descendants().filter((row) => pattern.test(row.command));
+  const own = new Set(matching.map((row) => row.pid));
+  return matching.filter((row) => !own.has(row.ppid)).map((row) => row.pid);
+};
+
+type Frame = { t: number; type: string; payload: Rec };
+type Run = { runtime: Runtime; kind: "agent" | "team"; rootId: string; agentRunId: string; socket: WebSocket; member?: WebSocket; frames: Frame[]; closed: { t: number; code: number; stream?: string }[] };
+
+describe("API784: stop with the view open, on the real runtime programs", () => {
+  afterEach(() => { vi.restoreAllMocks(); });
+  let base = "", dataDir = "", workspace = "", app: FastifyInstance | null = null, url: URL;
+  let model: Awaited<ReturnType<typeof startScriptedTeamModel>>;
+  let closeVault: (() => Promise<void>) | undefined;
+  let seq = 0;
+  const agents = new Map<Runtime, string>();
+  const teams = new Map<Runtime, string>();
+  const configs = new Map<Runtime, Rec>();
+  const open: Run[] = [];
+  const results: Rec = { versions: {}, models: {} };
+
+  const save = async (name: string, data: unknown) => {
+    await fs.mkdir(OUT, { recursive: true });
+    await fs.writeFile(path.join(OUT, name), `${JSON.stringify(data, null, 1)}\n`);
+  };
+  const graphql = async <T = any>(query: string, variables?: Rec): Promise<T> => {
+    const response = await fetch(new URL("/graphql", url), { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ query, variables }) });
+    const body = await response.json() as { data?: T; errors?: unknown[] };
+    if (!response.ok || !body.data || body.errors?.length) throw new Error(JSON.stringify(body.errors ?? body));
+    return body.data;
+  };
+  const write = async (file: string, content: string, mode?: number) => {
+    await fs.mkdir(path.dirname(file), { recursive: true });
+    await fs.writeFile(file, content, mode === undefined ? undefined : { mode });
+    return file;
+  };
+  const pointProgramsAtModel = async (home: string) => {
+    const bin = path.join(base, "bin");
+    vi.stubEnv("HOME", home);
+    if (selected.includes("claude")) {
+      vi.stubEnv("CLAUDE_CONFIG_DIR", path.join(home, ".claude"));
+      vi.stubEnv("CLAUDE_CODE_EXECUTABLE_PATH", await write(path.join(bin, "claude"), ["#!/bin/sh", "export ANTHROPIC_API_KEY=fixture-pass",
+        `export ANTHROPIC_BASE_URL=${quoted(model.origin)}`, "export CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1",
+        `exec ${quoted(commandPath("claude"))} "$@"`, ""].join("\n"), 0o755));
+    }
+    if (selected.includes("codex")) {
+      const codex = path.join(home, ".codex");
+      await write(path.join(codex, "auth.json"), JSON.stringify({ auth_mode: "apikey", OPENAI_API_KEY: "<synthetic-key>" }), 0o600);
+      await write(path.join(codex, "config.toml"), ['model_provider = "team_tools"', "[model_providers.team_tools]", 'name = "Team tools"',
+        `base_url = "${model.origin}/v1"`, 'experimental_bearer_token = "fixture-pass"', 'wire_api = "responses"', ""].join("\n"));
+      vi.stubEnv("CODEX_HOME", codex);
+    }
+    if (selected.includes("grok")) {
+      vi.stubEnv("GROK_BUILD_COMMAND", commandPath("grok"));
+      vi.stubEnv("XAI_API_KEY", "synthetic-grok-key");
+      vi.stubEnv("GROK_XAI_API_BASE_URL", `${model.origin}/v1`);
+    }
+    if (selected.includes("deepseek")) vi.stubEnv("DEEPSEEK_HARNESS_COMMAND", commandPath("dsh"));
+    if (selected.includes("antigravity")) {
+      const sandbox = process.env.AGY_SANDBOX_PROFILE;
+      expect(sandbox, "agy runs only under a sandbox profile").toBeTruthy();
+      const real = `/usr/bin/sandbox-exec -f ${quoted(sandbox!)} ${quoted(commandPath("agy"))}`;
+      await write(scripted.agyWrapper, ["#!/bin/sh",
+        'case "$*" in',
+        '  *"--input-format stream-json"*)',
+        "    export GEMINI_API_KEY=synthetic-gemini-key", `    export GOOGLE_GEMINI_BASE_URL=${quoted(model.origin)}`, "    unset GOOGLE_API_KEY",
+        `    exec ${real} --settings '{"modelProvider":"gemini"}' "$@" ;;`,
+        `  --version|--help) exec ${real} "$@" ;;`,
+        "esac",
+        `exec ${quoted(process.execPath)} ${quoted(AGY_ACCOUNT_STAND_IN)} "$@"`, ""].join("\n"), 0o755);
+    }
+  };
+  const modelFor = async (runtime: Runtime): Promise<string> => {
+    const preferred: Record<Runtime, RegExp> = { claude: /haiku/i, codex: /gpt-6\.1-terra|gpt-/i, grok: /grok-4\.5/i,
+      deepseek: /deepseek-v4-flash/i, native: /team-tools-local/i, antigravity: /flash/i };
+    let identifiers: string[] = [];
+    await until(async () => {
+      const snapshots = (await graphql("query($kind:String){providerModelCatalogSnapshots(runtimeKind:$kind){llmModels{modelIdentifier}}}",
+        { kind: RUNTIMES[runtime].kind })).providerModelCatalogSnapshots as Rec[];
+      identifiers = snapshots.flatMap((snapshot) => snapshot.llmModels.map((entry: Rec) => entry.modelIdentifier as string));
+      return identifiers.some((identifier) => preferred[runtime].test(identifier));
+    }, `a ${runtime} model (offered: ${identifiers.join(", ")})`, 90_000);
+    return identifiers.find((identifier) => preferred[runtime].test(identifier))!;
+  };
+
+  const connect = async (run: Omit<Run, "socket" | "frames" | "closed">): Promise<Run> => {
+    const route = run.kind === "agent" ? "agent" : "agent-team";
+    const socket = new WebSocket(`ws://${url.host}/ws/${route}/${run.rootId}`);
+    const connected: Run = { ...run, socket, frames: [], closed: [] };
+    socket.on("message", (raw: unknown) => { const frame = JSON.parse(String(raw)); connected.frames.push({ t: Date.now(), type: frame.type, payload: frame.payload ?? {} }); });
+    socket.on("close", (code: number) => connected.closed.push({ t: Date.now(), code }));
+    await new Promise<void>((resolve, reject) => { socket.once("open", () => resolve()); socket.once("error", reject); });
+    const ready = run.kind === "agent" ? "CONNECTED" : "TEAM_EXECUTION_VIEW_SNAPSHOT";
+    await until(() => connected.frames.some((frame) => frame.type === ready), `${route} stream ready`);
+    return connected;
+  };
+  /** As the app shows a team member: its own stream beside the team's view stream. Its frames are kept as `M:<type>`. */
+  const followMember = async (run: Run): Promise<Run> => {
+    const socket = new WebSocket(`ws://${url.host}/ws/agent/${run.agentRunId}?root_kind=agent_team&root_run_id=${run.rootId}`);
+    run.member = socket;
+    socket.on("message", (raw: unknown) => { const frame = JSON.parse(String(raw)); run.frames.push({ t: Date.now(), type: `M:${frame.type}`, payload: frame.payload ?? {} }); });
+    socket.on("close", (code: number) => run.closed.push({ t: Date.now(), code, stream: "member" }));
+    await new Promise<void>((resolve, reject) => { socket.once("open", () => resolve()); socket.once("error", reject); });
+    await until(() => run.frames.some((frame) => frame.type === "M:CONNECTED"), "member stream ready");
+    return run;
+  };
+  const start = async (runtime: Runtime, kind: "agent" | "team"): Promise<Run> => {
+    let rootId: string, agentRunId: string;
+    if (kind === "agent") {
+      const created = (await graphql("mutation($input:CreateAgentRunInput!){createAgentRun(input:$input){success message runId}}",
+        { input: { agentDefinitionId: agents.get(runtime), ...configs.get(runtime) } })).createAgentRun;
+      expect(created.success, created.message).toBe(true);
+      rootId = agentRunId = created.runId;
+    } else {
+      const config = configs.get(runtime)!;
+      const created = (await graphql("mutation($input:CreateAgentTeamRunInput!){createAgentTeamRun(input:$input){success message teamRunId}}",
+        { input: { teamDefinitionId: teams.get(runtime), teamConfigs: [{ teamAddress: "/", ...config }], memberConfigs: [
+          { memberAddress: "/worker", agentDefinitionId: agents.get(runtime), ...config },
+          { memberAddress: "/mate", agentDefinitionId: agents.get(runtime), ...config }] } })).createAgentTeamRun;
+      expect(created.success, created.message).toBe(true);
+      rootId = created.teamRunId;
+      const tree = (await graphql("query($id:String!){getTeamRunResumeConfig(teamRunId:$id){executionTree}}", { id: rootId })).getTeamRunResumeConfig.executionTree;
+      agentRunId = flattenE2eConfiguredAgentExecutions(tree).find((member) => member.memberAddress === "/worker")!.agentRunId;
+    }
+    let run = await connect({ runtime, kind, rootId, agentRunId });
+    if (kind === "team") run = await followMember(run);
+    open.push(run);
+    return run;
+  };
+  const resume = async (run: Run): Promise<boolean> => (run.kind === "agent"
+    ? (await graphql("query($id:String!){getAgentRunResumeConfig(runId:$id){isActive}}", { id: run.rootId })).getAgentRunResumeConfig.isActive
+    : (await graphql("query($id:String!){getTeamRunResumeConfig(teamRunId:$id){isActive}}", { id: run.rootId })).getTeamRunResumeConfig.isActive);
+  /** What the app reads about a run: its resume configuration and the run list; for a team member also its page and files. */
+  const readOnce = async (run: Run): Promise<boolean> => {
+    const list = graphql("query{listWorkspaceRunHistory(limitPerAgent:6){workspaceRootPath}}");
+    if (run.kind === "agent") return (await Promise.all([resume(run), list]))[0];
+    // `agentRuntimes.runningAgentCount` is what the Updates panel and the phone's Accounts screen read: it counts every
+    // live run, a team's members included, through the run registry.
+    return (await Promise.all([resume(run), list,
+      graphql("query{agentRuntimes{runtimeKind runningAgentCount}}"),
+      graphql("query($a:String!,$root:AgentRunHistoryRoot){agentRunHistoryPage(agentRunId:$a,root:$root){frames}}",
+        { a: run.agentRunId, root: { kind: "agent_team", runId: run.rootId } }),
+      graphql("query($t:String!,$a:String!){getTeamMemberFileChanges(teamRunId:$t,agentRunId:$a){id}}", { t: run.rootId, a: run.agentRunId })]))[0];
+  };
+  const terminate = async (run: Run): Promise<Rec> => Object.values(await graphql(run.kind === "agent"
+    ? "mutation($id:String!){terminateAgentRun(agentRunId:$id){success message}}"
+    : "mutation($id:String!){terminateAgentTeamRun(teamRunId:$id){success message}}", { id: run.rootId }))[0] as Rec;
+  const send = (run: Run, content: string, messageId: string = randomUUID()) => {
+    sendE2eSendMessageCommand(run.socket, { agent_run_id: run.agentRunId, content, message_id: messageId, dedupe_key: messageId });
+    return messageId;
+  };
+  const turnEnded = (run: Run, frames: Frame[]) => frames.some((frame) => frame.type === "TURN_COMPLETED"
+    || (frame.type === "AGENT_STATUS" && frame.payload.status === "idle" && (frame.payload.agent_run_id ?? frame.payload.agent_id) === run.agentRunId));
+  /** Sends the long step and waits until its program runs it (and, for a background step, has finished its turn). */
+  const startStep = async (run: Run, action: "step" | "busy" = "step"): Promise<number> => {
+    const number = ++seq;
+    const sentFrom = run.frames.length;
+    send(run, `SCRIPT-${run.runtime}-${action}-${number}`);
+    await until(() => sleepers(600 + number).length > 0, `${run.runtime}: the step's sleep ${600 + number} runs`, 45_000).catch(async (error) => {
+      const mine = model.requests.filter((request) => request.turn?.seq === number);
+      await save(`no-step-${run.runtime}-${action}-${number}.json`, { requests: mine.length, afterTool: mine.map((request) => request.afterTool),
+        lastMessages: (mine.at(-1)?.body.messages ?? mine.at(-1)?.body.input ?? mine.at(-1)?.body.contents ?? []).slice(-4), frames: run.frames.slice(-14).map((frame) => [frame.type, JSON.stringify(frame.payload).slice(0, 300)]) });
+      throw error;
+    });
+    // A background step leaves the turn to finish; a busy one holds it.
+    // A team view tells a member's turn end by its status, not by TURN_COMPLETED. Real `agy` keeps the turn open
+    // while its background task runs: recorded, not required.
+    if (action === "step") await until(() => turnEnded(run, run.frames.slice(sentFrom)), `${run.runtime}: the turn of the background step ends`, run.runtime === "antigravity" ? 12_000 : 30_000)
+      .catch((error) => { if (run.runtime !== "antigravity") throw error; });
+    await wait(2_500);
+    return 600 + number;
+  };
+  const close = async (run: Run) => {
+    run.socket.terminate();
+    run.member?.terminate();
+    await terminate(run).catch(() => undefined);
+  };
+  /** Counts the reads that reach the registry while a run's runtime has ended and its stop is still under way. */
+  const watchWindow = (asBase: boolean) => {
+    const hits: { t: number; runId: string }[] = [];
+    if (!("isTerminating" in AgentRun.prototype)) return { hits, restore: () => undefined }; // the real base source
+    const real = AgentRun.prototype.isTerminating;
+    const spy = vi.spyOn(AgentRun.prototype, "isTerminating").mockImplementation(function (this: AgentRun) {
+      const terminating = real.call(this);
+      if (terminating && !this.isActive()) hits.push({ t: Date.now(), runId: this.runId });
+      return asBase ? false : terminating;
+    });
+    return { hits, restore: () => spy.mockRestore() };
+  };
+  /**
+   * Holds the stop between the runtime's end and the offline status, where the run's event pipeline is released. In a
+   * real stop that step takes as long as it takes; holding it lets a read, or a message, land there every time.
+   */
+  const holdFinish = (ms: number) => {
+    const pipeline = getDefaultAgentRunEventPipeline();
+    const real = pipeline.releaseRun.bind(pipeline);
+    const spy = vi.spyOn(pipeline, "releaseRun").mockImplementation(async (runId: string) => { await wait(ms); return real(runId); });
+    return () => spy.mockRestore();
+  };
+  const after = (run: Run, from: number, stopAt: number) => run.frames.slice(from).map((frame) => ({ ms: frame.t - stopAt, type: frame.type, payload: frame.payload }));
+
+  beforeAll(async () => {
+    base = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), "api784-runtimes-")));
+    dataDir = path.join(base, "server-data");
+    workspace = path.join(base, "workspace");
+    const home = path.join(base, "home");
+    await fs.mkdir(workspace, { recursive: true });
+    await fs.mkdir(home, { recursive: true });
+    await write(path.join(dataDir, ".env"), "AUTOBYTEUS_SERVER_HOST=http://localhost:8000\nAPP_ENV=test\n");
+    for (const runtime of selected) {
+      const command = RUNTIMES[runtime].command;
+      if (!command) continue;
+      expect(commandPath(command), `${command} on PATH`).not.toBe("");
+      const version = spawnSync(commandPath(command), ["--version"], { encoding: "utf8", env: { PATH: process.env.PATH, HOME: home } });
+      results.versions[runtime] = `${version.stdout}${version.stderr}`.trim().split("\n")[0];
+    }
+    model = await startScriptedTeamModel({ echoTool: "none", findQuery: "none", stepCall, geminiModels: ["gemini-3.8-flash-low"],
+      openAiModels: [...GROK_MODELS, { id: "team-tools-local", object: "model", name: "team-tools-local", context_window: 128_000 }] });
+    scripted.origin = model.origin;
+    await pointProgramsAtModel(home);
+    appConfigProvider.config.setCustomAppDataDir(dataDir);
+    closeVault = await openFixtureKeyrings();
+    const started = await startStudioE2eRuntimeServer();
+    app = started.fastify; url = started.mainUrl;
+    if (selected.includes("deepseek")) await addKey(url.origin, "provider.deepseek.api-key", "<synthetic-key>", "api784");
+    if (selected.includes("native")) {
+      await graphql("mutation($input:CustomProviderInputObject!){createCustomProvider(input:$input){provider{id}}}",
+        { input: { name: "Team tools local", baseUrl: `${model.origin}/v1`, apiKey: "synthetic-native-key" } });
+    }
+    for (const runtime of selected) {
+      agents.set(runtime, (await graphql("mutation($input:CreateAgentDefinitionInput!){createAgentDefinition(input:$input){id}}",
+        { input: { name: `Stopper ${runtime}`, role: "assistant", description: "API784 stop probe", instructions: "Answer briefly.",
+          category: "runtime-e2e", toolNames: runtime === "native" ? ["run_bash"] : [], skillNames: [] } })).createAgentDefinition.id);
+      teams.set(runtime, (await graphql("mutation($input:CreateAgentTeamDefinitionInput!){createAgentTeamDefinition(input:$input){id}}",
+        { input: { name: `Stop crew ${runtime}`, description: "API784 stop probe", instructions: "Coordinate.", coordinatorMemberName: "worker",
+          handoffs: [], nodes: ["worker", "mate"].map((memberName) => ({ memberName, ref: agents.get(runtime), refScope: "SHARED" })) } }))
+        .createAgentTeamDefinition.id);
+      configs.set(runtime, { workspaceRootPath: workspace, llmModelIdentifier: await modelFor(runtime), llmConfig: null,
+        autoExecuteTools: true, runtimeKind: RUNTIMES[runtime].kind });
+      results.models[runtime] = configs.get(runtime)!.llmModelIdentifier;
+    }
+  }, 420_000);
+
+  afterAll(async () => {
+    for (const run of open) await close(run).catch(() => undefined);
+    await app?.close();
+    await closeVault?.();
+    if (model) await save("model-unhandled.json", [...new Set(model.unhandled)]);
+    await model?.close();
+    vi.unstubAllEnvs();
+    await fs.rm(scripted.agyWrapper, { force: true });
+    if (base) await fs.rm(base, { recursive: true, force: true });
+  }, 180_000);
+
+  type Variant = "control" | "reads" | "base" | "held" | "base-held";
+  const stopCase = async (runtime: Runtime, kind: "agent" | "team", action: "step" | "busy", variant: Variant) => {
+    const run = await start(runtime, kind);
+    const sleep = await startStep(run, action).catch(async (error) => {
+      await save(`fail-${kind}-${runtime}-${action}-${variant}.json`, { error: String(error), turns: model.requests.filter((request) => request.turn?.seq === seq).map((request) => ({ afterTool: request.afterTool, tools: request.tools.length })),
+        frames: run.frames.slice(-30).map((frame) => [frame.type, JSON.stringify(frame.payload).slice(0, 320)]) });
+      throw error;
+    });
+    const programsBefore = programPids(runtime);
+    const framesBefore = run.frames.map((frame) => ({ type: frame.type, payload: frame.payload }));
+    const window = watchWindow(variant.startsWith("base"));
+    const release = variant.endsWith("held") ? holdFinish(400) : () => undefined;
+    let done = false;
+    const reads: { t: number; active: boolean; error?: string }[] = [];
+    const loop = async (read: () => Promise<boolean>, stagger: number) => {
+      await wait(stagger);
+      while (!done) {
+        try { reads.push({ t: Date.now(), active: await read() }); }
+        catch (error) { reads.push({ t: Date.now(), active: false, error: String(error).slice(0, 200) }); }
+        await wait(1);
+      }
+    };
+    // One reader as the app reads, and three of the resume configuration alone, so reads are only milliseconds apart.
+    const reader = variant === "control" ? Promise.resolve()
+      : Promise.all([loop(() => readOnce(run), 0), loop(() => resume(run), 1), loop(() => resume(run), 2), loop(() => resume(run), 3)]);
+    if (variant !== "control") await until(() => reads.length >= 3, "reads under way", 30_000, 5);
+    const from = run.frames.length;
+    const stopAt = Date.now();
+    const answer = await terminate(run).catch((error) => ({ success: false, message: String(error) }));
+    const stopMs = Date.now() - stopAt;
+    await wait(3_000);
+    done = true;
+    await reader;
+    window.restore();
+    release();
+    const turnEndedBeforeStop = turnEnded(run, run.frames.slice(0, framesBefore.length));
+    const record = { runtime, kind, action, variant, turnEndedBeforeStop, answer, stopMs, reads: reads.length, readErrors: [...new Set(reads.flatMap((read) => read.error ? [read.error] : []))],
+      inactiveReadsBeforeAnswer: reads.filter((read) => !read.active && !read.error && read.t <= stopAt + stopMs).length,
+      windowReads: window.hits.length, windowMs: window.hits.length ? window.hits.at(-1)!.t - window.hits[0]!.t : 0,
+      activeAfter: await resume(run), stepStillRunning: sleepers(sleep).length, programsBefore, programsAfter: programPids(runtime),
+      closed: run.closed.map((close) => ({ ms: close.t - stopAt, code: close.code, stream: close.stream })), framesBefore, frames: after(run, from, stopAt) };
+    await save(`stop-${kind}-${runtime}-${action}-${variant}.json`, record);
+    run.socket.terminate();
+    run.member?.terminate();
+    return record;
+  };
+
+  for (const kind of ["agent", "team"] as const) {
+    describe.runIf(phases.has(kind === "agent" ? "stop" : "team"))(`stop ${kind}`, () => {
+      for (const action of ["step", "busy"] as const) {
+        it.each(selected)(`%s: ${action}, stopped with no reads and under reads, with the fix and with the base behaviour`, async (runtime) => {
+          for (const variant of ["control", "reads", "base", "held", "base-held"] as const) {
+            const record = await stopCase(runtime, kind, action, variant);
+            expect(record.answer.success, `${variant}: ${record.answer.message}`).toBe(true);
+          }
+        }, 420_000);
+      }
+    });
+  }
+
+  /** A message sent while the run is being stopped: at once, or once the runtime has ended and the stop still runs. */
+  const sendCase = async (runtime: Runtime, mode: "immediate" | "during" | "window") => {
+    let run = await start(runtime, "agent");
+    const sleep = await startStep(run);
+    const before = programPids(runtime);
+    const samples: { t: number; pids: number[] }[] = [];
+    let sampling = true;
+    const sampler = (async () => { while (sampling) { samples.push({ t: Date.now(), pids: programPids(runtime) }); await wait(15); } })();
+    const window = watchWindow(process.env.API784_BASE === "1");
+    const release = mode === "window" ? holdFinish(1_500) : () => undefined;
+    const from = run.frames.length;
+    const stopAt = Date.now();
+    let stopMs = -1;
+    const stopping = terminate(run).catch((error) => ({ success: false, message: String(error) })).then((answer) => { stopMs = Date.now() - stopAt; return answer; });
+    if (mode === "window") await until(async () => !(await resume(run)), `${runtime}: the runtime has ended`, 30_000, 1);
+    const sentWhileStopping = stopMs < 0;
+    // A person sends a few hundred milliseconds after Stop at the soonest: the stop has been received by then.
+    if (mode === "during") await wait(300);
+    const activeAtSend = run.frames.length;
+    const number = ++seq;
+    const messageId = send(run, `SCRIPT-${runtime}-list-${number}`);
+    const sentMs = Date.now() - stopAt;
+    const answer = await stopping;
+    const ack = () => run.frames.find((frame) => frame.type === "AGENT_COMMAND_ACK" && JSON.stringify(frame.payload).includes(messageId));
+    await until(() => Boolean(ack()) || run.closed.length > 0, `${runtime}: the message is acknowledged`, 60_000);
+    const received = () => model.requests.some((request) => request.turn?.member === runtime && request.turn.seq === number);
+    let delivered = true, problem = "";
+    await until(() => received() && JSON.stringify(run.frames.slice(activeAtSend)).includes(`REPLY-${runtime}-${number}`), `${runtime}: the message is answered`, 90_000)
+      .catch((error) => { delivered = false; problem = String(error); });
+    await wait(1_000);
+    sampling = false;
+    await sampler;
+    window.restore();
+    release();
+    const after_ = programPids(runtime);
+    const newPids = [...new Set(samples.flatMap((sample) => sample.pids))].filter((pid) => !before.includes(pid));
+    const record = { runtime, mode, sentMs, sentWhileStopping, stopMs, windowReads: window.hits.length, answer, ack: ack()?.payload ?? null,
+      modelReceived: received(), delivered, problem, activeAfter: await resume(run), stepStillRunning: sleepers(sleep).length,
+      programsBefore: before, programsAfter: after_, newPids, samplesWithOldAndNew: samples.filter((sample) => sample.pids.some((pid) => before.includes(pid)) && sample.pids.some((pid) => !before.includes(pid))).length,
+      samples: samples.length, closed: run.closed.map((close) => ({ ms: close.t - stopAt, code: close.code })), frames: after(run, from, stopAt) };
+    await save(`send-${runtime}-${mode}${process.env.API784_BASE === "1" ? "-base" : ""}.json`, record);
+    await close(run);
+    return record;
+  };
+  describe.runIf(phases.has("send"))("send during a stop", () => {
+    for (const mode of ["immediate", "during", "window"] as const) {
+      it.each(selected)(`%s: a message sent ${mode === "immediate" ? "right after Stop" : mode === "during" ? "300 ms after Stop" : "once the runtime has ended, the stop still under way"}`, async (runtime) => {
+        const record = await sendCase(runtime, mode);
+        expect(record.answer.success, record.answer.message).toBe(true);
+        expect(record.samplesWithOldAndNew, "two runtimes at once").toBe(0);
+      }, 420_000);
+    }
+  });
+
+  describe.runIf(phases.has("died"))("a program that dies by itself", () => {
+    it.each(selected.filter((runtime) => PROGRAM[runtime]))("%s: the next read lets the run go and a message restores it", async (runtime) => {
+      const run = await start(runtime, "agent");
+      const sleep = await startStep(run);
+      const before = programPids(runtime);
+      expect(before.length).toBeGreaterThan(0);
+      const window = watchWindow(process.env.API784_BASE === "1");
+      const from = run.frames.length;
+      const killedAt = Date.now();
+      // Only this test's own step: taken while it is still a child, as it is orphaned once its program dies.
+      const ownSleeps = descendants().filter((row) => sleepers(sleep).some((sleeping) => sleeping.pid === row.pid)).map((row) => row.pid);
+      for (const pid of before) process.kill(pid, "SIGKILL");
+      let letGoMs = -1;
+      // Whether a read lets the run go is the runtime's own answer: recorded, and compared with the base behaviour.
+      await until(async () => !(await resume(run)), `${runtime}: a read finds it`, 15_000).then(() => { letGoMs = Date.now() - killedAt; }).catch(() => undefined);
+      const activeBeforeSend = await resume(run).catch((error) => String(error));
+      const programsBeforeSend = programPids(runtime);
+      const number = ++seq;
+      const messageId = send(run, `SCRIPT-${runtime}-list-${number}`);
+      const ack = () => run.frames.find((frame) => frame.type === "AGENT_COMMAND_ACK" && JSON.stringify(frame.payload).includes(messageId));
+      let delivered = true, problem = "";
+      await until(() => JSON.stringify(run.frames.slice(from)).includes(`REPLY-${runtime}-${number}`), `${runtime}: the message is answered`, 90_000)
+        .catch((error) => { delivered = false; problem = String(error); });
+      window.restore();
+      // A run left stuck: does the user's Stop, then a message, get it back?
+      let afterStop: Rec | null = null;
+      if (!delivered) {
+        const stopped = await terminate(run).catch((error) => ({ success: false, message: String(error) }));
+        await wait(2_000);
+        const again = ++seq;
+        const before_ = run.frames.length;
+        send(run, `SCRIPT-${runtime}-list-${again}`);
+        let recovered = true;
+        await until(() => JSON.stringify(run.frames.slice(before_)).includes(`REPLY-${runtime}-${again}`), "recovered", 60_000).catch(() => { recovered = false; });
+        afterStop = { stopped, recovered };
+      }
+      for (const sleeping of sleepers(sleep)) if (ownSleeps.includes(sleeping.pid)) process.kill(sleeping.pid, "SIGKILL");
+      await save(`died-${runtime}${process.env.API784_BASE === "1" ? "-base" : ""}.json`, { runtime, letGoMs, activeBeforeSend, programsBeforeSend, windowReads: window.hits.length, afterStop, ack: ack()?.payload ?? null, delivered, problem, programsBefore: before, programsAfter: programPids(runtime),
+        activeAfter: await resume(run), closed: run.closed, frames: after(run, from, killedAt) });
+      await close(run);
+      expect(delivered, problem).toBe(true);
+    }, 420_000);
+  });
+
+  describe.runIf(phases.has("discover"))("discovery", () => {
+    it.each(selected)("%s: its shell tool and its process", async (runtime) => {
+      const run = await start(runtime, "agent");
+      const number = ++seq;
+      send(run, `SCRIPT-${runtime}-list-${number}`);
+      const mine = () => model.requests.filter((request) => request.turn?.member === runtime && request.turn.seq === number && request.tools.length > 1);
+      await until(() => mine().length > 0 && JSON.stringify(run.frames).includes(`REPLY-${runtime}-${number}`), `${runtime} replies`, 90_000);
+      const body = mine()[0]!.body;
+      const declared: Rec[] = (body.tools ?? []).flatMap((tool: Rec) => tool.functionDeclarations ?? (tool.type === "namespace"
+        ? (tool.tools ?? []).map((inner: Rec) => ({ ...inner, name: `${tool.name}::${inner.name}` })) : [tool.function ?? tool]));
+      await save(`discover-${runtime}.json`, { tools: mine()[0]!.tools,
+        shell: declared.filter((tool) => /bash|shell|exec|command|terminal/i.test(String(tool.name ?? tool.type)))
+          .map((tool) => ({ name: tool.name ?? tool.type, schema: tool.input_schema ?? tool.parameters ?? tool.parametersJsonSchema ?? tool })),
+        processes: descendants().map((row) => row.command.slice(0, 220)),
+        frameTypes: run.frames.map((frame) => ({ type: frame.type, keys: Object.keys(frame.payload) })) });
+      await close(run);
+    }, 180_000);
+  });
+});

@@ -1,0 +1,23 @@
+# Case: E07a
+# Command: node tools/e07.mjs (Disconnect, Turn off)
+# Commits: AutoByteus 7d07dfc871 (product 6f62379da8), extensions 28cffb6, file server d2b23db
+# Environment: VMs: e834-a (office, Ubuntu 24.04, kernel 7.0), e834-b (laptop, 6.8), e834-c (study, 7.0); built server in each, page in headless Chrome
+# Date (UTC): 2026-12-23; times in the lines are UTC
+
+21:41:09 --- Disconnect on study
+21:41:13 asked first: Disconnect projects? | The files stay on office. Agents working in it here get errors. | Disconnect | Cancel
+21:41:21 study page after: Shared from other computers | projects | office · 9 GB free | Connect | Shared from this computer | Name | Your other computers see it under /Volumes/autobyteus-files. | Folder | Browse… | Share | Best on the same network: over the internet, git and many small files are slow. If two computers save the same file at once, the last save wins.
+21:41:23 study mount gone 0.1s after the press | program inside: 0 calls after, errors 0 first none | longest call 0.00 s
+21:41:23 study folder: stat: cannot statx '/Volumes/autobyteus-files/projects': No such file or directory | 1 | No such file or directory | 0
+21:41:24 office computers ["laptop"] | laptop [{"computer":"office","name":"projects","path":"/Volumes/autobyteus-files/projects","state":"connected"}] | study fileShares []
+21:41:24 files on the storage disk: before ebc549bc0ec837f4 entries 4726 after ebc549bc0ec837f4 entries 4726
+21:41:34 study Connect pressed; a step was asked: false
+21:41:36 --- Turn off on laptop (the connected computer)
+21:41:39 asked first: Turn off Shared File System? | Embedded Node disconnects from projects. Agents working in that folder get errors until you turn it on again. The files stay where they are. | Cancel | Turn off
+21:41:46 laptop card after: Shared File System 1.0.0 Off Use one folder on all your computers, at the same path on each, so agents can work in it. Only your own computers can use it; it is never opened to the internet. Asks for the administrator password once on each computer. While it is off, nothing is shared or connected. S
+21:41:48 laptop mount gone 0.2s after the press | program inside: 0 calls after, errors 0 first none | longest call 0.00 s
+21:41:48 laptop folder: dr-xr-xr-x root | 0 | Permission denied | 0
+21:41:49 office computers ["study"] | study [{"computer":"office","name":"projects","path":"/Volumes/autobyteus-files/projects","state":"connected"}] | laptop fileShares []
+21:41:49 files on the storage disk: before ebc549bc0ec837f4 entries 4726 after ebc549bc0ec837f4 entries 4726
+21:41:51 laptop turned on: connected again 1.6s without a click
+21:41:52 page errors: []

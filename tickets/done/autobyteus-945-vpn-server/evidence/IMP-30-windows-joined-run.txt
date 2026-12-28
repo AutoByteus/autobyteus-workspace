@@ -1,0 +1,42 @@
+Check IMP-30: the built parts joined, the node told it runs in the Windows app (AC-014), headless Chrome
+Node built from 07d7736d79 on 127.0.0.1:18945 with AUTOBYTEUS_WSL_NETWORKING=nat, then mirrored; web dev server on 127.0.0.1:18940;
+extension package from 9e0ff5c; the program built from 69d9606 with a WireGuard socket on loopback only (tunneltest.NewBind, no address lookup);
+the VPN server ("Office PC") is the same program on this computer, UDP 127.0.0.1:51833. No real Windows computer, WSL or phone.
+The node's name (this computer's) is written <node name>. Screenshots carry it, so none is committed.
+Environment: macOS (Darwin 25.6.0), Node 22.23.1, loopback only
+Date: 2026-12-24
+
+== WSL networking nat
+Phone Setup, not on a VPN: {"tablists":0,"block":1,"role":"region","label":"AutoByteus VPN","blockAboveCard":true}
+  says: "AutoByteus VPN This node is not on the VPN yet. Open AutoByteus VPN"
+extension page en 1440: "Start the VPN on another computer AutoByteus on Windows can join a VPN, but can’t run one yet. Start it on a Mac, a Linux computer or a cloud server, then join it here. On a cloud server? Join a VPN you already started On the computer that runs it, choose Add a computer. Paste the code here. Join WireGuard is a registered trademark of Jason A. Donenfeld." Start buttons: 0
+extension page zh-CN 1440: "请在另一台电脑上启动 VPN Windows 上的 AutoByteus 可以加入 VPN，但暂时还不能运行 VPN。请在 Mac、Linux 电脑或云服务器上启动，然后在这里加入。 在云服务器上？ 加入已经启动的 VPN 在运行 VPN 的电脑上选择“添加电脑”，然后把加入码粘贴到这里。 加入 WireGuard is a registered trademark of Jason A. Donenfeld." Start buttons: 0
+extension page en 390: "Start the VPN on another computer AutoByteus on Windows can join a VPN, but can’t run one yet. Start it on a Mac, a Linux computer or a cloud server, then join it here. On a cloud server? Join a VPN you already started On the computer that runs it, choose Add a computer. Paste the code here. Join WireGuard is a registered trademark of Jason A. Donenfeld." Start buttons: 0
+start asked for anyway, over the node's action route: {"output":{"refused":"CANNOT_START"}}
+the page's sentence for that refusal: AutoByteus on Windows can join a VPN, but can’t run one yet. Start it on a Mac, a Linux computer or a cloud server, then join it here.
+after Join: "Show the nodes on this VPN Leave this VPN WireGuard is a registered trademark of Jason A. Donenfeld."
+the open Phone Setup, not touched, after 1 s: {"tablists":0,"block":1,"role":"region","label":"AutoByteus VPN","blockAboveCard":true}
+  says: "AutoByteus VPN To add a phone to the VPN, open Phone Setup on Office PC. A phone that is on the VPN already connects to <node name> with this code. Turn on and show QR code"
+  Show QR code asked for: [{"serverBaseUrl":"http://10.94.0.2:8000","connectionWay":"vpn"}]
+  panel: "Phones Connect a phone to <node name>, at home and away. Phone access On Phones you connected can reach this node. AutoByteus VPN Works through your VPN Open the AutoByteus app on your phone and scan this code. Valid for 5:00 Close Works once, for 5 minutes. No app yet? Scan with the phone’s camera to connect in the browser. About this code Let other devices reach <the WSL card follows>
+Phone Setup zh-CN 1440: {"tablists":0,"block":1,"role":"region","label":"AutoByteus VPN","blockAboveCard":true} "AutoByteus VPN 要让手机加入 VPN，请在 Office PC 上打开“手机设置”。 已在此 VPN 上的手机，用此二维码连接到 <node name>。 显示二维码"
+Phone Setup en 390: {"tablists":0,"block":1,"role":"region","label":"AutoByteus VPN","blockAboveCard":true} "AutoByteus VPN To add a phone to the VPN, open Phone Setup on Office PC. A phone that is on the VPN already connects to <node name> with this code. Show QR code"
+page errors: []
+
+== nat: widths of the VPN block and the WSL card in px, with the width fix of 873982349d
+en 1440 block and card widths: [672,672] errors: []
+en 390 block and card widths: [242,242] errors: []
+
+== WSL networking mirrored: tabs as elsewhere
+en 1440 {"tablists":1,"block":1,"role":"tabpanel","label":"AutoByteus VPN\nRecommended","blockAboveCard":null} VPN tab selected: true WSL card: 0 h4: 0
+zh-CN 1440 {"tablists":1,"block":1,"role":"tabpanel","label":"AutoByteus VPN\n推荐","blockAboveCard":null} VPN tab selected: true WSL card: 0 h4: 0
+en 390 {"tablists":1,"block":1,"role":"tabpanel","label":"AutoByteus VPN\nRecommended","blockAboveCard":null} VPN tab selected: true WSL card: 0 h4: 0
+Show QR code asked for: [{"serverBaseUrl":"http://10.94.0.2:8000","connectionWay":"vpn"}]
+
+== mirrored: Leave this VPN, then the page
+button [873,21] frame 792 139 clicks seen: ["leave"] confirm shown: 1
+mirrored, after Leave: "Start the VPN on another computer AutoByteus on Windows can join a VPN, but can’t run one yet. Start it on a Mac, a Linux computer or a cloud server, then join it here. On a cloud server? Join a VPN you already started On the computer that runs it, choose Add a computer. Paste the code here. Join WireGuard is a registered trademark of Jason A. Donenfeld." Start buttons: 0
+page errors: []
+
+Note: with a 1000 px high viewport an automated click on a button at the bottom edge of the sandboxed frame did not reach it
+(the "locator.click: Timeout" of the first mirrored script). With the button inside the viewport the click arrives and Leave works.

@@ -694,6 +694,40 @@ describe('agentTeamRunStore current rooted execution contract', () => {
     ])
   })
 
+  // autobyteus-925 UC-016: the coordinator of this Team is working.
+  it('sends two messages in a row to a working member with no status in between', async () => {
+    const team = twoMemberTeam({ teamRunId: 'team-working', focusedMemberAddress: '/coordinator' })
+    setActiveTeam(team)
+    const coordinator = team.view.getAgentContext('team-working-coordinator-run')!
+
+    for (const text of ['first', 'second']) {
+      await useAgentTeamRunStore().sendMessageToFocusedMember(text, [])
+      expect(coordinator.submissionPending).toBe(false)
+    }
+
+    expect(mockSendMessage.mock.calls.map((call) => call[0])).toEqual(['first', 'second'])
+    expect(coordinator.state.currentStatus).toBe(AgentStatus.Running)
+    expect(coordinator.state.pendingMessages.map((message) => message.text)).toEqual(['first', 'second'])
+  })
+
+  it('a failed send to a working member keeps it working, with its waiting messages and task count, and puts the text back', async () => {
+    const team = twoMemberTeam({ teamRunId: 'team-busy', focusedMemberAddress: '/coordinator' })
+    setActiveTeam(team)
+    const coordinator = team.view.getAgentContext('team-busy-coordinator-run')!
+    coordinator.state.backgroundTasksRunning = 1
+    await useAgentTeamRunStore().sendMessageToFocusedMember('still waiting', [])
+    mockSendMessage.mockRejectedValueOnce(new Error('refused'))
+
+    await useAgentTeamRunStore().sendMessageToFocusedMember('try this', [])
+
+    expect(coordinator.state.currentStatus).toBe(AgentStatus.Running)
+    expect(coordinator.state.backgroundTasksRunning).toBe(1)
+    expect(coordinator.state.pendingMessages.map((message) => message.text)).toEqual(['still waiting'])
+    expect(coordinator.requirement).toBe('try this')
+    expect(coordinator.submissionPending).toBe(false)
+    expect(coordinator.state.conversation.messages.map((message) => message.type)).toEqual(['user', 'ai'])
+  })
+
   it.each([
     ['not_sent', []],
     ['unknown', [expect.objectContaining({ type: 'user', text: 'did it arrive' })]],

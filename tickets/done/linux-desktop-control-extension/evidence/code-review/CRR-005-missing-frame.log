@@ -1,0 +1,36 @@
+# CRR-005, 2026-12-24: can the missing picture (FU-011) be made to happen? Test desktop in Docker, a temporary copy of extensions 1b917e5
+# whose frame() also writes: seconds, whether the nudge was needed, whether a message and a picture came, to /tmp/frames.log (diagnostic only).
+# 'cpus C, busy B': the container gets C processors and runs B endless loops beside the desktop. No capture failed and none needed the nudge.
+
+##### a still screen, 25 sessions of 3 looks per line ('again' would have nudged each second; never reached)
+##### orig
+== cpus 8, busy 0: frames 100, without a nudge 100, nudged 0, nudged again 0, NO FRAME 0, calls failed 0
+
+== cpus 1, busy 0: frames 100, without a nudge 100, nudged 0, nudged again 0, NO FRAME 0, calls failed 0
+
+== cpus 1, busy 4: frames 100, without a nudge 100, nudged 0, nudged again 0, NO FRAME 0, calls failed 0
+
+== cpus 0.5, busy 2: frames 100, without a nudge 100, nudged 0, nudged again 0, NO FRAME 0, calls failed 0
+
+##### again
+== cpus 8, busy 0: frames 100, without a nudge 100, nudged 0, nudged again 0, NO FRAME 0, calls failed 0
+
+== cpus 1, busy 0: frames 100, without a nudge 100, nudged 0, nudged again 0, NO FRAME 0, calls failed 0
+
+== cpus 1, busy 4: frames 100, without a nudge 100, nudged 0, nudged again 0, NO FRAME 0, calls failed 0
+
+== cpus 0.5, busy 2: frames 100, without a nudge 100, nudged 0, nudged again 0, NO FRAME 0, calls failed 0
+
+##### clicks and a drag, then 40 looks at once, 20 sessions per line (CRR-005-missing-frame-probe.mjs <copy> 20 8:0 4:12 1:6 0.5:0)
+##### orig
+== cpus 8, busy 0: frames 940, without a nudge 940, nudged 0, nudged again 0, NO FRAME 0, calls failed 0
+    seconds: median 0.03 p99 0.05 max 0.06 over 0.2: 0
+
+== cpus 4, busy 12: frames 940, without a nudge 940, nudged 0, nudged again 0, NO FRAME 0, calls failed 0
+    seconds: median 0.13 p99 0.21 max 0.29 over 0.2: 12
+
+== cpus 1, busy 6: frames 940, without a nudge 940, nudged 0, nudged again 0, NO FRAME 0, calls failed 0
+    seconds: median 0.31 p99 0.49 max 0.5 over 0.2: 940
+
+== cpus 0.5, busy 0: frames 940, without a nudge 940, nudged 0, nudged again 0, NO FRAME 0, calls failed 0
+    seconds: median 0.19 p99 0.38 max 0.58 over 0.2: 313

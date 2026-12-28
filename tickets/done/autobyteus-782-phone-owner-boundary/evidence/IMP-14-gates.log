@@ -1,0 +1,22 @@
+==== excerpt of /tmp/check-logs/IMP-14-gates.log
+# check: IMP-14
+# command: (cd <repository root>; HOME=<temp home> COREPACK_HOME=<home>/.cache/node/corepack COREPACK_ENABLE_NETWORK=0 bash -c for c in "python3 scripts/check_licensing.py" "python3 scripts/check_repository_artifact_hygiene.py" "pnpm check:test-catalog" "pnpm check:module-cycles --ticket"; do echo "== $c"; $c | tail -4; echo "-- exit ${PIPESTATUS[0]}"; done)
+# commit: 4c7de0e943
+# environment: Darwin 25.5.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-23 11:36 CET, load 23.25 20.28 29.66
+== python3 scripts/check_licensing.py
+Licensing is consistent.
+Tracked files scanned: 10251
+-- exit 0
+== python3 scripts/check_repository_artifact_hygiene.py
+Repository artifact hygiene check passed.
+Tracked files scanned: 129472
+-- exit 0
+== pnpm check:test-catalog
+check:test-catalog: 3719 test files in 65 groups, 718 folder lines; OK
+-- exit 0
+== pnpm check:module-cycles --ticket
+result: no new reciprocal folder pair (exit 0)
+review: 3 finding(s) above need a recorded disposition; they do not change the exit status
+-- exit 0
+exit 0

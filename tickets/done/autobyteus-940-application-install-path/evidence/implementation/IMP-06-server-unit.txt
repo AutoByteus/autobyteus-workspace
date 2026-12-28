@@ -1,0 +1,128 @@
+==== excerpt of /tmp/940-logs/IMP-06-server-unit.log
+# check: IMP-06
+# command: (cd autobyteus-server-ts; COREPACK_HOME=<corepack cache> pnpm exec vitest run tests/architecture/others/agent-provider-composition-boundaries.test.ts tests/architecture/others/agent-tool-result-boundaries.test.ts tests/architecture/others/app-data-migration-boundaries.test.ts tests/architecture/others/application-agent-addressing-boundaries.test.ts tests/architecture/others/application-computers-dependency-rules.test.ts tests/architecture/others/application-database-opens.test.ts tests/architecture/others/application-framework-boundaries.test.ts tests/architecture/others/e2e-node-credential-paths.test.ts tests/architecture/others/node-access-boundaries.test.ts tests/architecture/others/person-profile-boundaries.test.ts tests/architecture/others/phone-permissions-match-phone-page.test.ts tests/architecture/others/projects-boundaries.test.ts tests/architecture/others/runtime-labels-source-check.test.ts tests/architecture/others/studio-start-declares-mcp-startup-load.test.ts tests/architecture/others/tracked-imports.test.ts tests/architecture/others/user-file-replies.test.ts tests/architecture/others/web-generated-graphql-current.test.ts tests/unit/agent-execution/backends/shared/workspaces/registered-workspace-resolvers.test.ts tests/unit/api/graphql/app-pages/studio-application-api-services.test.ts tests/unit/api/graphql/converters/workspaces/workspace-converter.test.ts tests/unit/api/graphql/types/app-catalog/application-listing-resolver.test.ts tests/unit/api/graphql/types/app-catalog/application-packages-resolver.test.ts tests/unit/api/graphql/types/app-pages/application-resolver-unavailable.test.ts tests/unit/api/rest/app-pages/application-link-settings-route.test.ts tests/unit/api/rest/app-pages/application-owner-actions-route.test.ts tests/unit/api/rest/app-pages/application-page-agent-conversations.test.ts tests/unit/api/rest/app-pages/application-page-computers.test.ts tests/unit/api/rest/app-pages/application-page-phone-pass.test.ts tests/unit/api/rest/app-pages/application-pages.test.ts tests/unit/api/rest/workspaces/workspaces.test.ts tests/unit/api/security/application-page-origin.test.ts tests/unit/api/websocket/app-pages/application-page-computer-desktop.test.ts tests/unit/api/websocket/app-pages/running-applications.test.ts tests/unit/application-bundles/application-bundle-service-unavailable.test.ts tests/unit/application-bundles/application-contract-refusal.test.ts tests/unit/application-bundles/bundled-application-resource-root.test.ts tests/unit/application-bundles/file-application-bundle-provider.test.ts tests/unit/application-packages/application-import-path.test.ts tests/unit/application-packages/application-listing-entry.test.ts tests/unit/application-packages/application-listing-service.test.ts tests/unit/application-packages/application-package-archive-installer.test.ts tests/unit/application-packages/application-package-command-service-archive.test.ts tests/unit/application-packages/application-package-command-service.test.ts tests/unit/application-packages/application-package-registry-store.test.ts tests/unit/application-packages/application-package-root-settings-store.test.ts tests/unit/credential-proxy/credential-proxy-core.test.ts tests/unit/credential-proxy/integration-manifest.test.ts tests/unit/credential-proxy/provider-relays.test.ts tests/unit/credential-proxy/relay-login-token-reader.test.ts tests/unit/credential-proxy/relayed-launch-shapes.test.ts tests/unit/e2e-helpers/agent-runtimes-fake-dispose.test.ts tests/unit/e2e-helpers/agy-live-model.test.ts tests/unit/e2e-helpers/built-test-server-live-data.test.ts tests/unit/e2e-helpers/in-process-server-hook-timeout-default.test.ts tests/unit/e2e-helpers/in-process-server-hook-timeout.test.ts tests/unit/e2e-helpers/live-model-choice.test.ts tests/unit/e2e-helpers/os-file-event-probe.test.ts tests/unit/e2e-helpers/probe-timeout-evidence.test.ts tests/unit/e2e-helpers/process-liveness.test.ts tests/unit/e2e-helpers/released-build-gate.test.ts tests/unit/e2e-helpers/restore-by-member-message.test.ts tests/unit/e2e-helpers/team-stream-clients-wait-for-connected.test.ts tests/unit/node-access/access-code.test.ts tests/unit/node-access/launch-credential-intake.test.ts tests/unit/node-access/local-control-socket.test.ts tests/unit/node-access/network-admission.test.ts tests/unit/node-access/node-credential-resolver.test.ts tests/unit/node-access/node-https-port.test.ts tests/unit/node-access/node-key-peer-verifier.test.ts tests/unit/node-access/node-route-permissions.test.ts tests/unit/node-access/owner-credential-service.test.ts tests/unit/node-access/phone-file-access.test.ts tests/unit/secret-management/node-access/import-local-environment-secrets-cli.test.ts tests/unit/secret-management/node-access/key-vault-sharing-addresses.test.ts tests/unit/secret-management/node-access/legacy-source-non-authority.test.ts tests/unit/secret-management/node-access/live-test-secret.test.ts tests/unit/secret-management/node-access/local-environment-secret-import-service.test.ts tests/unit/secret-management/node-access/local-environment-source-reader.test.ts tests/unit/secret-management/node-access/mcp-secret-resolver.test.ts tests/unit/secret-management/node-access/provider-credential-catalog.test.ts tests/unit/secret-management/node-access/secret-management-provider-api-key-resolver.test.ts tests/unit/secret-management/node-access/secret-vault-inspection-service.test.ts tests/unit/secret-management/node-access/secret-vault-lifecycle.test.ts tests/unit/secret-management/node-access/test-shared-vault.test.ts tests/unit/secret-management/node-access/test-vault-module-graph.test.ts tests/unit/secret-management/node-access/test-vault-policy.test.ts tests/unit/secret-management/others/live-e2e-audio-assertions.test.ts tests/unit/secret-management/others/live-e2e-compaction-boundary.test.ts tests/unit/secret-management/others/live-e2e-compaction-observation.test.ts tests/unit/secret-management/others/live-e2e-harness.test.ts tests/unit/server-addressing/ip-address-ranges.test.ts tests/unit/server-addressing/listen-address.test.ts tests/unit/server-addressing/server-address-candidate-service.test.ts tests/unit/server-addressing/url-normalization.test.ts tests/unit/services/node-access/server-setting-secret-names.test.ts tests/unit/setup/outside-request-guard.test.ts tests/unit/setup/test-environment-isolation.test.ts tests/unit/test-setup/test-environment-isolation.test.ts tests/unit/workspaces/filesystem-workspace-id.test.ts tests/unit/workspaces/semantic-memory-workspace.test.ts tests/unit/workspaces/skill-workspace.test.ts tests/unit/workspaces/temp-workspace.test.ts tests/unit/workspaces/workspace-manager-skill-integration.test.ts tests/unit/workspaces/workspace-manager.test.ts tests/unit/workspaces/workspace-path-utils.test.ts tests/unit/workspaces/workspace-registry-store.test.ts tests/unit/workspaces/workspace-removal-guard.test.ts --no-watch --maxWorkers=2)
+# commit: 1a1db621d4
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-23 23:26 CET, load 35.85 30.84 28.92
+ ✓ tests/architecture/others/application-framework-boundaries.test.ts (26 tests) 3848ms
+ ✓ tests/unit/application-bundles/file-application-bundle-provider.test.ts (44 tests) 294ms
+ ✓ tests/unit/secret-management/node-access/secret-vault-lifecycle.test.ts (16 tests) 946ms
+ ✓ tests/unit/application-packages/application-package-command-service-archive.test.ts (21 tests) 272ms
+ ✓ tests/architecture/others/agent-provider-composition-boundaries.test.ts (13 tests) 7291ms
+ ✓ tests/unit/secret-management/others/live-e2e-harness.test.ts (17 tests) 217ms
+ ✓ tests/unit/credential-proxy/provider-relays.test.ts (23 tests) 16ms
+ ✓ tests/unit/api/rest/app-pages/application-pages.test.ts (8 tests) 111ms
+ ✓ tests/unit/workspaces/workspace-manager.test.ts (19 tests) 33ms
+ ✓ tests/unit/secret-management/node-access/local-environment-source-reader.test.ts (20 tests) 33ms
+ ✓ tests/unit/api/rest/app-pages/application-page-phone-pass.test.ts (7 tests) 75ms
+ ✓ tests/unit/api/rest/workspaces/workspaces.test.ts (8 tests) 69ms
+ ✓ tests/unit/application-packages/application-package-archive-installer.test.ts (10 tests) 86ms
+ ✓ tests/unit/application-packages/application-listing-service.test.ts (18 tests) 66ms
+ ✓ tests/unit/credential-proxy/relayed-launch-shapes.test.ts (14 tests) 9ms
+ ✓ tests/unit/node-access/network-admission.test.ts (14 tests) 13ms
+ ✓ tests/unit/credential-proxy/credential-proxy-core.test.ts (20 tests) 31ms
+ ✓ tests/architecture/others/app-data-migration-boundaries.test.ts (3 tests) 865ms
+ ✓ tests/unit/secret-management/node-access/local-environment-secret-import-service.test.ts (6 tests) 23ms
+ ✓ tests/unit/node-access/node-key-peer-verifier.test.ts (9 tests) 9ms
+ ✓ tests/unit/node-access/owner-credential-service.test.ts (7 tests) 164ms
+ ✓ tests/unit/secret-management/others/live-e2e-compaction-boundary.test.ts (10 tests) 20ms
+ ✓ tests/unit/api/websocket/app-pages/application-page-computer-desktop.test.ts (6 tests) 7ms
+ ✓ tests/unit/api/rest/app-pages/application-page-agent-conversations.test.ts (9 tests) 67ms
+ ✓ tests/unit/secret-management/node-access/import-local-environment-secrets-cli.test.ts (25 tests) 8ms
+ ✓ tests/unit/workspaces/semantic-memory-workspace.test.ts (7 tests) 17ms
+ ✓ tests/unit/secret-management/node-access/secret-vault-inspection-service.test.ts (4 tests) 103ms
+ ✓ tests/unit/api/rest/app-pages/application-owner-actions-route.test.ts (4 tests) 55ms
+ ✓ tests/unit/api/rest/app-pages/application-page-computers.test.ts (6 tests) 53ms
+ ✓ tests/unit/secret-management/node-access/test-shared-vault.test.ts (4 tests) 54ms
+ ✓ tests/unit/secret-management/node-access/key-vault-sharing-addresses.test.ts (15 tests) 5ms
+ ✓ tests/unit/workspaces/workspace-registry-store.test.ts (5 tests) 25ms
+ ✓ tests/unit/services/node-access/server-setting-secret-names.test.ts (18 tests) 9ms
+ ✓ tests/unit/secret-management/node-access/test-vault-policy.test.ts (6 tests) 4ms
+ ✓ tests/unit/secret-management/node-access/test-vault-module-graph.test.ts (6 tests) 150ms
+ ✓ tests/unit/workspaces/workspace-removal-guard.test.ts (5 tests) 8ms
+ ✓ tests/unit/api/graphql/app-pages/studio-application-api-services.test.ts (15 tests) 5ms
+ ✓ tests/unit/secret-management/node-access/legacy-source-non-authority.test.ts (2 tests) 15ms
+ ✓ tests/unit/application-packages/application-package-root-settings-store.test.ts (4 tests) 13ms
+ ✓ tests/unit/application-packages/application-package-command-service.test.ts (4 tests) 9ms
+ ✓ tests/unit/node-access/node-route-permissions.test.ts (13 tests) 5ms
+ ✓ tests/unit/node-access/access-code.test.ts (6 tests) 62ms
+ ✓ tests/architecture/others/application-agent-addressing-boundaries.test.ts (6 tests) 15ms
+ ✓ tests/architecture/others/node-access-boundaries.test.ts (5 tests) 614ms
+ ✓ tests/unit/application-bundles/application-bundle-service-unavailable.test.ts (4 tests) 5ms
+ ✓ tests/unit/node-access/node-https-port.test.ts (4 tests) 5153ms
+ ✓ tests/unit/credential-proxy/integration-manifest.test.ts (14 tests) 24ms
+ ✓ tests/unit/node-access/node-credential-resolver.test.ts (7 tests) 6ms
+ ✓ tests/architecture/others/e2e-node-credential-paths.test.ts (4 tests) 97ms
+ ✓ tests/unit/application-packages/application-import-path.test.ts (9 tests) 29ms
+ ✓ tests/unit/application-packages/application-package-registry-store.test.ts (5 tests) 67ms
+ ✓ tests/unit/application-packages/application-listing-entry.test.ts (18 tests) 8ms
+ ✓ tests/architecture/others/phone-permissions-match-phone-page.test.ts (1 test) 90ms
+ ✓ tests/unit/e2e-helpers/team-stream-clients-wait-for-connected.test.ts (4 tests) 50ms
+ ✓ tests/architecture/others/agent-tool-result-boundaries.test.ts (5 tests) 27ms
+ ✓ tests/architecture/others/user-file-replies.test.ts (3 tests) 74ms
+ ✓ tests/unit/e2e-helpers/agy-live-model.test.ts (7 tests) 8ms
+ ✓ tests/unit/node-access/local-control-socket.test.ts (4 tests) 11ms
+ ✓ tests/unit/secret-management/node-access/provider-credential-catalog.test.ts (31 tests) 5ms
+ ✓ tests/architecture/others/projects-boundaries.test.ts (4 tests) 51ms
+ ✓ tests/unit/node-access/phone-file-access.test.ts (6 tests) 34ms
+ ✓ tests/unit/credential-proxy/relay-login-token-reader.test.ts (3 tests) 6ms
+ ✓ tests/unit/api/graphql/types/app-catalog/application-packages-resolver.test.ts (3 tests) 4ms
+ ✓ tests/architecture/others/application-database-opens.test.ts (2 tests) 117ms
+ ✓ tests/architecture/others/application-computers-dependency-rules.test.ts (3 tests) 140ms
+ ✓ tests/unit/setup/test-environment-isolation.test.ts (6 tests) 4ms
+ ✓ tests/architecture/others/web-generated-graphql-current.test.ts (1 test) 2293ms
+ ✓ tests/unit/e2e-helpers/restore-by-member-message.test.ts (3 tests) 1443ms
+ ✓ tests/unit/e2e-helpers/os-file-event-probe.test.ts (4 tests) 534ms
+ ✓ tests/architecture/others/tracked-imports.test.ts (2 tests) 2160ms
+ ✓ tests/unit/api/websocket/app-pages/running-applications.test.ts (2 tests) 3ms
+ ✓ tests/unit/secret-management/node-access/secret-management-provider-api-key-resolver.test.ts (6 tests) 4ms
+ ✓ tests/unit/secret-management/others/live-e2e-compaction-observation.test.ts (2 tests) 12ms
+ ✓ tests/unit/api/graphql/types/app-pages/application-resolver-unavailable.test.ts (4 tests) 3ms
+ ✓ tests/unit/api/rest/app-pages/application-link-settings-route.test.ts (4 tests) 52ms
+ ✓ tests/unit/server-addressing/server-address-candidate-service.test.ts (2 tests) 3ms
+ ✓ tests/unit/e2e-helpers/built-test-server-live-data.test.ts (4 tests) 6ms
+ ✓ tests/unit/api/graphql/types/app-catalog/application-listing-resolver.test.ts (3 tests) 4ms
+ ✓ tests/unit/setup/outside-request-guard.test.ts (19 tests) 7ms
+ ✓ tests/unit/e2e-helpers/agent-runtimes-fake-dispose.test.ts (2 tests) 385ms
+ ✓ tests/unit/agent-execution/backends/shared/workspaces/registered-workspace-resolvers.test.ts (8 tests) 5ms
+ ✓ tests/unit/workspaces/workspace-manager-skill-integration.test.ts (3 tests) 5ms
+ ✓ tests/unit/secret-management/node-access/mcp-secret-resolver.test.ts (6 tests) 4ms
+ ✓ tests/unit/secret-management/node-access/live-test-secret.test.ts (3 tests) 4ms
+ ✓ tests/unit/e2e-helpers/process-liveness.test.ts (5 tests) 351ms
+ ✓ tests/unit/application-bundles/bundled-application-resource-root.test.ts (3 tests) 9ms
+ ✓ tests/architecture/others/person-profile-boundaries.test.ts (2 tests) 184ms
+ ✓ tests/unit/workspaces/temp-workspace.test.ts (5 tests) 4ms
+ ✓ tests/unit/api/security/application-page-origin.test.ts (3 tests) 2ms
+ ✓ tests/architecture/others/studio-start-declares-mcp-startup-load.test.ts (2 tests) 2ms
+ ✓ tests/architecture/others/runtime-labels-source-check.test.ts (1 test) 1094ms
+ ✓ tests/unit/e2e-helpers/probe-timeout-evidence.test.ts (2 tests) 3ms
+ ✓ tests/unit/e2e-helpers/live-model-choice.test.ts (5 tests) 3ms
+ ✓ tests/unit/server-addressing/listen-address.test.ts (6 tests) 6ms
+ ✓ tests/unit/server-addressing/url-normalization.test.ts (3 tests) 3ms
+ ✓ tests/unit/workspaces/filesystem-workspace-id.test.ts (3 tests) 3ms
+ ✓ tests/unit/secret-management/others/live-e2e-audio-assertions.test.ts (3 tests) 3ms
+ ✓ tests/unit/e2e-helpers/released-build-gate.test.ts (3 tests) 3ms
+ ✓ tests/unit/api/graphql/converters/workspaces/workspace-converter.test.ts (2 tests) 3ms
+ ✓ tests/unit/workspaces/skill-workspace.test.ts (2 tests) 3ms
+ ✓ tests/unit/e2e-helpers/in-process-server-hook-timeout.test.ts (1 test) 2ms
+ ✓ tests/unit/workspaces/workspace-path-utils.test.ts (3 tests) 2ms
+ ✓ tests/unit/test-setup/test-environment-isolation.test.ts (2 tests) 2ms
+ ✓ tests/unit/application-bundles/application-contract-refusal.test.ts (10 tests) 3ms
+ ✓ tests/unit/server-addressing/ip-address-ranges.test.ts (2 tests) 2ms
+ ✓ tests/unit/node-access/launch-credential-intake.test.ts (1 test) 3ms
+ ✓ tests/unit/e2e-helpers/in-process-server-hook-timeout-default.test.ts (1 test) 2ms
+ Test Files  107 passed (107)
+      Tests  803 passed (803)
+   Duration  69.35s (transform 8.25s, setup 4.14s, import 25.71s, tests 30.42s, environment 5ms)
+exit 0
+
+==== excerpt of /tmp/940-logs/IMP-06-scripts-node.log
+# check: IMP-06
+# command: (cd <repository root>; COREPACK_HOME=<corepack cache> node --test scripts/module-cycles/check.test.mjs scripts/module-cycles/compare.test.mjs scripts/module-cycles/dependency-graph.test.mjs scripts/module-cycles/git-snapshot.test.mjs scripts/module-cycles/imports.test.mjs scripts/module-cycles/source-index.test.mjs scripts/test-catalog/catalog.test.mjs scripts/test-catalog/commands.test.mjs)
+# commit: 1a1db621d4
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-23 23:27 CET, load 41.83 32.60 29.66
+# tests 116
+# pass 116
+# fail 0
+exit 0

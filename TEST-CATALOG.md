@@ -384,6 +384,7 @@ groups listed, because tests there build, assert or read the changed thing:
   - `autobyteus-server-ts/tests/unit/skill-update-notices/`
   - `autobyteus-server-ts/tests/unit/skills/`
   - `autobyteus-web/components/skills/`
+  - `autobyteus-web/composables/chat/__tests__/skills/`
   - `autobyteus-web/pages/__tests__/skills/`
   - `autobyteus-web/stores/__tests__/skills/`
   - `autobyteus-web/tests/e2e/skills/`
@@ -670,6 +671,15 @@ groups listed, because tests there build, assert or read the changed thing:
   - `autobyteus-web/utils/__tests__/workspaces/`
   - `autobyteus-web/utils/workspace/`
 
+### `file-shares`: Shared File System
+- Proves: One computer's chosen folder used by the owner's other nodes at the same path: what a node knows about the file shares, what it says when one can't be used, how it reads the file server's answers, the query the chat's workspace menu reads, and the menu's Shared File System group.
+- Needed when: Changes to file shares or to the chat's workspace menu. A change to files by reference, to skills in a shared workspace or to the start or return of a run in a share also needs `collaboration`, `skills`, `restart-resume`.
+- Code: `autobyteus-server-ts/src/file-shares`; `autobyteus-server-ts/src/compositions/file-shares-composition.ts`; `autobyteus-server-ts/src/api/graphql/types/file-shares.ts`; `autobyteus-web/stores/fileSharesStore.ts`; `autobyteus-web/components/chat/ChatSharedFolderOptions.vue`
+- Folders:
+  - `autobyteus-server-ts/tests/unit/api/graphql/file-shares/`
+  - `autobyteus-server-ts/tests/unit/file-shares/`
+  - `autobyteus-web/components/chat/__tests__/file-shares/`
+
 ### `terminal`: Terminal
 - Proves: The terminal: sessions, transport.
 - Needed when: Changes to the terminal.
@@ -719,6 +729,7 @@ groups listed, because tests there build, assert or read the changed thing:
 - Needed when: Changes to how applications run on the server.
 - Code: `autobyteus-server-ts/src/application-agent-communication`; `autobyteus-server-ts/src/application-agent-streaming`; `autobyteus-server-ts/src/application-agent-tools`; `autobyteus-server-ts/src/application-backend-api-gateway`; `autobyteus-server-ts/src/application-engine`; `autobyteus-server-ts/src/application-orchestration`; `autobyteus-server-ts/src/application-platform`; `autobyteus-server-ts/src/application-storage`; `autobyteus-server-ts/src/standalone-application-host`
 - Folders:
+  - `autobyteus-server-ts/tests/e2e/applications/app-runtime/`
   - `autobyteus-server-ts/tests/integration/application-backend/`
   - `autobyteus-server-ts/tests/integration/application-orchestration/`
   - `autobyteus-server-ts/tests/integration/application-platform/`
@@ -748,9 +759,9 @@ groups listed, because tests there build, assert or read the changed thing:
   - `autobyteus-web/tests/e2e/app-config/`
 
 ### `app-pages`: Applications: pages and windows
-- Proves: Application pages, the Applications page, full mode, links, running applications, the desktop application window.
+- Proves: Application pages, the Applications page, full mode, links, running applications, the desktop application window, and how the application SDK's ready-made chat looks and dictates in a page.
 - Needed when: Changes to how applications appear to the user.
-- Code: autobyteus-web/{components,services,composables,utils,stores}/ named application, applications, links, runningapplications
+- Code: autobyteus-web/{components,services,composables,utils,stores}/ named application, applications, links, runningapplications; `autobyteus-application-frontend-sdk/src/agent-chat/`
 - Folders:
   - `autobyteus-server-ts/tests/e2e/applications/app-pages/`
   - `autobyteus-server-ts/tests/e2e/runtime/app-pages/`
@@ -764,7 +775,6 @@ groups listed, because tests there build, assert or read the changed thing:
   - `autobyteus-web/composables/applications/`
   - `autobyteus-web/electron/links/`
   - `autobyteus-web/pages/__tests__/app-pages/`
-  - `autobyteus-web/services/applications/`
   - `autobyteus-web/services/runningApplications/`
   - `autobyteus-web/stores/__tests__/app-pages/`
   - `autobyteus-web/tests/e2e/app-pages/`
@@ -865,12 +875,13 @@ groups listed, because tests there build, assert or read the changed thing:
   - `autobyteus-web/utils/__tests__/remote-collaboration/`
 
 ### `extensions`: Extensions and integrations
-- Proves: Extensions, integrations, GitHub connection, the voice input extension.
-- Needed when: Changes to extensions or integrations.
-- Code: `autobyteus-server-ts/src/extensions`; `autobyteus-server-ts/src/integrations`; autobyteus-web/{components,services,composables,utils,stores}/ named extensions, github, integrations
+- Proves: Extensions, what an extension gives agents (its tools on both tool routes and its skills, for the agents that have it ticked), integrations, GitHub connection, the voice input extension.
+- Needed when: Changes to extensions or integrations, the extension contract, or the tools an extension declares.
+- Code: `autobyteus-server-ts/src/extensions`; `autobyteus-server-ts/src/declared-agent-tools` (applications declare tools in the same form: `application-agent-tools`); `autobyteus-server-ts/src/integrations`; autobyteus-web/{components,services,composables,utils,stores}/ named extensions, github, integrations
 - Folders:
   - `autobyteus-server-ts/tests/e2e/extensions/`
   - `autobyteus-server-ts/tests/e2e/integrations/`
+  - `autobyteus-server-ts/tests/integration/extensions/`
   - `autobyteus-server-ts/tests/real-release/`
   - `autobyteus-server-ts/tests/unit/api/rest/extensions/`
   - `autobyteus-server-ts/tests/unit/extensions/`
@@ -883,6 +894,7 @@ groups listed, because tests there build, assert or read the changed thing:
   - `autobyteus-web/stores/__tests__/extensions/`
   - `autobyteus-web/tests/e2e/extensions/`
   - `autobyteus-web/tests/integration/extensions/`
+  - `autobyteus-web/utils/__tests__/extensions/`
   - `autobyteus-web/utils/integrations/`
 
 ### `llm-providers`: LLM providers and model routing
@@ -958,15 +970,11 @@ groups listed, because tests there build, assert or read the changed thing:
 - Folders:
   - `autobyteus-server-ts/tests/app-data-migrations/`
   - `autobyteus-server-ts/tests/e2e/app-data-migrations/`
-  - `autobyteus-server-ts/tests/e2e/projects/migrations/`
-  - `autobyteus-server-ts/tests/e2e/secret-management/migrations/`
   - `autobyteus-server-ts/tests/integration/app-data-migrations/`
   - `autobyteus-server-ts/tests/release/`
   - `autobyteus-server-ts/tests/unit/api/graphql/types/migrations/`
   - `autobyteus-server-ts/tests/unit/app-data-migrations/`
   - `autobyteus-server-ts/tests/unit/migrations/`
-  - `autobyteus-server-ts/tests/unit/remote-collaboration/migrations/`
-  - `autobyteus-server-ts/tests/unit/scripts/migrations/`
   - `autobyteus-server-ts/tests/unit/startup/migrations/`
   - `autobyteus-web/client-data-migrations/`
   - `autobyteus-web/components/settings/__tests__/migrations/`

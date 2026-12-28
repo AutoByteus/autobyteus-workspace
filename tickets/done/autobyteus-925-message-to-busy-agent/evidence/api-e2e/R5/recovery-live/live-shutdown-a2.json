@@ -1,0 +1,22 @@
+{
+  "case": "LIVE-SHUTDOWN-A2",
+  "model": "gemini-4-hydrogen-medium",
+  "agyBefore": [
+    {
+      "pid": 62857,
+      "command": "agy --new-project --agent autobyteus-1d523becb5467e48 --add-dir /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-recovery-live-UiAAMD/workspace --model gemini-4-hydrogen-medium --input-format stream-json --output-format stream-json --dangerously-skip-permissions"
+    },
+    {
+      "pid": 63080,
+      "command": "agy --new-project --agent autobyteus-12080a6a59fd29b9 --add-dir /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-recovery-live-UiAAMD/workspace --model gemini-4-hydrogen-medium --input-format stream-json --output-format stream-json --dangerously-skip-permissions"
+    }
+  ],
+  "appCloseMs": 433,
+  "runDaemonClosedAfterShutdownMs": 0,
+  "orgDaemonClosedAfterShutdownMs": 0,
+  "agyGoneAfterShutdown": [
+    true,
+    true
+  ],
+  "result": "Pass"
+}

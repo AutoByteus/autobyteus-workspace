@@ -11,9 +11,18 @@ every request to a node needs a credential; owner actions (settings, pairing, de
 credentials, the MCP gateway token) refuse phone credentials; a phone credential opens only the phone WebSocket
 routes, so the terminal WebSocket refuses it (UC-P2-006, R-P2-AUTH-007); a revoked phone, or Phone Access turned off,
 is refused on every REST, GraphQL and WebSocket route and its open sockets close at once (UC-P2-008); the central
-authorization owner is the node access gate (R-P2-AUTH-001, for the client kind). What remains below is what a phone
-may do **inside** the endpoints it reaches (capabilities, files, `createWorkspace`, settings), token lifetime and
-rotation, and native secure storage: slice 2 (with autobyteus-436).
+authorization owner is the node access gate (R-P2-AUTH-001, for the client kind).
+
+**Done since autobyteus-782:** a phone uses only the phone list (named REST routes, WebSocket routes and GraphQL
+operations; everything else, and whatever is added later, is the owner's), so it cannot change settings, saved keys,
+runtime sign-ins, skills, packages or files (UC-P2-001, UC-P2-002, R-P2-AUTH-003, R-P2-AUTH-004, R-P2-AUTH-005,
+R-P2-AUTH-008, AC-P2-001, AC-P2-003), and it reads no file of AutoByteus's own data folder outside the content
+folders, nothing of the system's process information and nothing of a Docker or WSL node's server packages.
+
+What remains: a run a phone starts works as the node's user, so its agent can read or change any file
+(autobyteus-441, autobyteus-310); a phone still creates workspaces (R-P2-AUTH-010), reads files outside the data
+folder that are not AutoByteus's own (R-P2-AUTH-009) and controls a node's desktop; capabilities per session, token lifetime and rotation, and
+native secure storage.
 
 Phase Two must harden what a mobile session can do **after** pairing. Runtime isolation can reduce blast radius, but it does not replace backend authorization, token/session safety, or credential custody.
 

@@ -8,6 +8,7 @@ import type { RunAgentObservation } from "../../agent-collaboration/execution/re
 import { TRANSFERRED_FILE_PIECE_MAX_BYTES } from "../../agent-collaboration/execution/remote/transferred-files.js";
 import type { ProviderRelayPeerHandler } from "../../credential-proxy/provider-relay-peer/provider-relay-peer-handler.js";
 import { RELAYED_BODY_MAX_BYTES } from "../../credential-proxy/provider-relays/provider-relay-peer-forwarder.js";
+import { EXTENSION_MESSAGE_MAX_BYTES } from "../../remote-collaboration/domain/remote-requests.js";
 
 
 /**
@@ -84,6 +85,9 @@ async function registerRemoteRoutes(
   post("/remote/delegated-run-states", (gateway, body, caller) => gateway.deliveredRunState(body, caller));
   // org-teams-follow-definition FU-003: a Team run this node's delegation started on the caller changed its members there.
   post("/remote/peer-run-members", (gateway, body, caller) => gateway.peerRunMembers(body, caller));
+  // autobyteus-834: a question of an extension on an own node to the same extension here.
+  app.post("/remote/extension-messages", { bodyLimit: 2 * EXTENSION_MESSAGE_MAX_BYTES },
+    async (request: FastifyRequest, reply) => send(reply, await remote.extensionChannel.message(request.body, getClientIdentity(request))));
   // autobyteus-461 SR-088: one agent's own stream snapshot (its frames come on `run-observations`, opened for the agent).
   post("/remote/agent-stream-snapshot", (gateway, body, caller) => gateway.agentStreamSnapshot(body, caller));
   // autobyteus-587: files sent with a message or delegation, uploaded before it (RFC-001 § 6).
@@ -145,6 +149,30 @@ async function registerRemoteRoutes(
   pairing("/remote/pair-rejected", (request) => remote.pairing.receivePairRejected(request.body));
   pairing("/remote/pair-confirm", (request) => remote.pairing.receivePairConfirm(request.body, getClientIdentity(request)));
   pairing("/remote/unpaired", (request) => remote.pairing.receiveUnpaired(getClientIdentity(request)));
+
+  /**
+   * autobyteus-834: a stream to an extension here. Nothing of it passes through this process: once admitted, the raw
+   * connection goes to the carrier before the upgrade is answered, and the carrier answers it. @fastify/websocket would
+   * upgrade in the handler, so the connection is taken in the `preHandler`; an HTTP answer there refuses it.
+   */
+  app.get("/remote/extension-streams", {
+    websocket: true,
+    preHandler: async (request: FastifyRequest, reply) => {
+      const socket = request.raw.socket;
+      const refused = await remote.extensionChannel.acceptStream(request.query, getClientIdentity(request), {
+        method: request.raw.method!, url: request.raw.url!, headers: request.raw.headers,
+        // A connection of this node's own TLS port cannot be handed over; peers never come that way.
+        handOver: (socket as { encrypted?: boolean }).encrypted ? null : () => {
+          reply.hijack();
+          reply.raw.detachSocket(socket);
+          socket.removeAllListeners("error");
+          socket.on("error", () => undefined);
+          return socket;
+        },
+      });
+      if (refused) return reply.code(refused.status).send(refused.answer);
+    },
+  }, () => undefined);
 
   /**
    * autobyteus-278: a run's live output for the peer that started it. The peer's first frame is the envelope with

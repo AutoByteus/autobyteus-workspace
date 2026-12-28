@@ -42,7 +42,8 @@ later slices.
   and `provider`, the network provider extension that machine is on (e.g. `private-network-tailscale`; autobyteus-737:
   written with `machine` at pairing from the provider that is on). A pair made over a routed provider's VPN (Your VPN,
   autobyteus-736) has `provider` alone, with `machine` and `account` `null`; all three are `null` when paired by plain
-  address. `relation`, `own` or `teammate` (never control); `computer: true` on a node's record of a computer with
+  address. `relation`, `own` or `teammate` (never control; who may be admitted to extensions and shared files goes by
+  `own`, computers excluded); `computer: true` on a node's record of a computer with
   AutoByteus it created (autobyteus-739; it changes no route or permission, it labels the peer and lets the node's
   start sweep remove it, [Computers](./computers.md)). A record without `publicKey` (a pair made before node
   keys, written by the migration `20261201_peers_to_node_keys`) is `paired: false`: "Pair again", and the verifier
@@ -76,8 +77,10 @@ later slices.
   answers B's own ordered `addresses`), then has A pair with it (`pairWithNode(address, addresses?, grant, nodeId?,
   name?)`): A asks the window's address of B, then B's addresses, and keeps the first that answers with B's node ID
   (CR-002); A sends `POST /rest/remote/pair {nodeId, name, publicKey,
-  addresses, grant}` (`addresses`: where B may reach A, in A's order: its configured and current addresses, the Docker
-  host alias when it listens on loopback, its interface addresses; at most 8). B checks the grant (unused, unexpired,
+  addresses, grant}` (`addresses`: where B may reach A, in A's order: the addresses on the network of the address A
+  asked first (autobyteus-944: B keeps the first that answers, so a pair asked over one network stays on it), then its
+  configured and current addresses, the Docker host alias when it listens on loopback, its interface addresses; at most
+  8). B checks the grant (unused, unexpired,
   `forMachine` = the caller's machine when set), asks each address's identity route at once (5 s each) and keeps the
   first, in order, that answers with A's node ID as the record's `address` (none: 409 `PAIR_ADDRESS_UNREACHABLE`, the
   grant stays unused; the message and `addresses` say why each one did not answer, which only a grant holder learns,
@@ -93,6 +96,11 @@ later slices.
   same node, and only then stores B (`teammate`). When A does not take the acceptance, B removes its record again.
   Reject (`rejectPairRequest`) sends `pair-rejected` (A shows "declined"); Cancel (`cancelPairRequest`) drops A's
   outstanding request, so a later acceptance is refused (`outstandingPairRequests`).
+- **A node this app controls is `own` (autobyteus-950).** A pair made by a request says `teammate` on both nodes,
+  also when one app later controls both (the owner added the other computer with its access code). The Nodes page
+  corrects it: reading a listed, paired node with this app's owner access, it asks both nodes `markPeerNodeOwn(nodeId)`
+  for each other, where the record says `teammate`. `PeerDirectory.markOwn` changes `relation` only; a record that is
+  `own`, or made before node keys, is answered unchanged. There is no way back to `teammate` except a new pair.
 - **Key rule (CR-001).** A pair never replaces a key this node holds: a pair request for a `nodeId` held with
   another key is refused `PEER_KEY_CONFLICT` (409, "Unpair it first"), with or without a grant, before any pending
   request is made; `PeerDirectory.savePairedPeer` refuses it too, so A's save, Accept and computers with AutoByteus cannot replace a
@@ -118,7 +126,7 @@ later slices.
   A leftover `published-agents.json` from a development build is neither read nor written.
 - GraphQL: `peerNodes`, `pendingPairRequests`, `outstandingPairRequests`, `createPairingGrant`, `pairWithNode`,
   `acceptPairRequest`, `rejectPairRequest`, `cancelPairRequest`, `renamePeerNode`, `changePeerAddress`,
-  `unpairPeerNode`, `peerNodeOffer(nodeId)` (autobyteus-267) and `peerNodeAvailability(nodeId)` (one-nodes-tab); every
+  `unpairPeerNode`, `markPeerNodeOwn` (autobyteus-950), `peerNodeOffer(nodeId)` (autobyteus-267) and `peerNodeAvailability(nodeId)` (one-nodes-tab); every
   change is an owner action (a phone is refused). The web's Nodes → Manage Nodes tab uses them on this node and,
   from the window, on the other node of a row: pairing two nodes the app controls is one confirmation (a grant there,
   Pair here; no node writes another node's peers).
@@ -252,20 +260,26 @@ autobyteus-492 (CM-13): the run ID is the address across nodes too.
 - Both routes are peer routes behind the node access gate (signed, NA-9) and `PeerGateway`'s admission, like
   every `/rest/remote/*` route. A peer of an older release answers 404, read as unreachable.
 
+### Calls between the same extension on own nodes
+
+autobyteus-834: the `shared-file-system` extension role talks to itself on the owner's other nodes
+([extensions.md](./extensions.md#the-role-shared-file-system)). `POST /rest/remote/extension-messages` carries one
+question and answer (at most 64 KB each way; the client waits 5 s); `GET /rest/remote/extension-streams` is a WebSocket
+for a two-way stream. Both are peer routes behind the node access gate and `PeerGateway`'s admission, and both sides
+require the peer to be `own` and not an agents' computer (`isOwnUserNode`; `NOT_AN_OWN_NODE`). `ExtensionChannelReceiver`
+(`inbound/`) answers: the gateway, the own-node check, the extension on. A stream's raw connection goes to the node's
+carrier process (`channel/carrier-process/`, a program of its own started by `channel/stream-carrier/`), which does the
+upgrade and TLS 1.3 with both certificates checked, so the bytes never pass through either node's main thread. A
+connection that arrives by the node's own TLS port cannot be handed over and is refused; peers never come that way.
+
 The refusal codes are one list next to the port (`agent-collaboration/execution/remote/remote-refusal-codes.ts`);
 the agent-facing texts are in `domain/remote-refusals.ts`.
-
-While this node's identity waits for its data migration (autobyteus-290, capability `node_identity`), nothing is sent
-or admitted: the gateway answers HTTP 503 `NODE_IDENTITY_NOT_MIGRATED` (with no `nodeId`), the client refuses with the
-same code ("This node's identity is waiting for its data migration, so nothing was sent to another node."), and
-adding a peer or resolving an address is refused with it as a settings error. A peer that answers 503 with the code is
-named as waiting for its data migration (a refusal, a probe's settings error, an address attempt `identity_pending`),
-not as unreachable or "not an AutoByteus node".
 
 ## Reference files between nodes
 
 autobyteus-587 (CM-14, contract RFC-001): files attached to a cross-node `delegate_task` or `send_message_to` are copied
-to the receiving node, which owns its copy.
+to the receiving node, which owns its copy. A file in a [file share](./file_shares.md) is the exception (autobyteus-834,
+below): between the owner's own nodes it goes by reference.
 
 - **Wire.** `POST /rest/remote/received-files/status` `{files: [{sha256, size}]}` answers `{maxFileBytes, files:
   [{sha256, receivedBytes, complete}]}`. `PUT /rest/remote/received-files/<sha256>?fromNodeId=&toNodeId=&offset=&size=`
@@ -296,6 +310,15 @@ to the receiving node, which owns its copy.
   whose only name is its own and that nothing touched for 24 hours, and every `.partial` untouched for 24 hours. It runs
   after each committed delete (`DelegatedWorkGuard`) and at startup. `status`, completion and placement touch an entry.
   Memory Sync never exports a `received_files` folder.
+- **A file in a shared folder (autobyteus-834).** The sender asks a node only when `isOwnUserNode` allows it, the file's
+  resolved path is in a share this computer can use now: `status` then also carries `sharedFiles: [{sharedFolder:
+  {nodeId, name}, path, size}]` (`nodeId` is the storage computer's, `path` is relative with `/`) and the answer carries
+  `sharedFiles: [boolean]` in the same order. A file answered `true` is named `{sharedFolder, path, name}` in `files`
+  instead of `{sha256, size, name}`; it counts in no size limit and nothing is uploaded. Every other node gets copies and
+  is not asked. The receiver checks the same: a question or message with a shared file from any other node is refused
+  `NOT_AN_OWN_NODE` and nothing is delivered. `FileShares.localPath` alone decides that a named file is inside the share
+  (no empty or absolute path, `..`, backslash or NUL; all links resolved; a regular file inside the share's own folder):
+  refused in a question as `false`, in a message as `REFERENCE_FILE_CHECK_FAILED`.
 - **Tool-call time.** The call waits until the files arrived and the message or work packet was delivered. Codex
   (`tool_timeout_sec: 3600`) and Claude (`timeout: 3_600_000`) get an hour for the Agent Tools server; AutoByteus has no
   limit. Antigravity, Grok and ACP-based runtimes offer no per-server setting here; a transfer longer than their default

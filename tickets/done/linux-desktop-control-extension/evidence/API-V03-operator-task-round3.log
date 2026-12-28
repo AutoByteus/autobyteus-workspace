@@ -1,0 +1,48 @@
+case: API-V03
+command: the task typed into the installed app's chat (Computer Use Operator from the imported agent package, Codex App Server, GPT-6.1 Terra, medium); vm/act.sh r3-v03 with watch.py sampling for GNOME's permission window
+commit: core 62359603f4 (AppImage 1.5.21-beta.2, round 3 test-origin build), extensions 1b917e5, agents f0de009
+environment: QEMU/KVM Ubuntu 26.04.1, GNOME Shell 50.1, managed install made by the app's own first start, app started by the installer (server scope dbus.service)
+what to look for: the German line arrives exactly, BUTTON pressed once, permission window in 0 pictures
+date: 2026-12-24 20:57 (times inside are the VM's clock, UTC)
+
+== watcher and result
+1080 pictures in 150 s; permission window seen in 0 of them
+
+== run records
+[19:56:59] run d1ab19d7 user : A window titled TEST WINDOW is open on my desktop. In it, type this German line into the text field, writing the real umlaut, sharp s and euro sign: Gruesse vom Operator, 42 EUR . Then press the BUTTON once and tell me what you se
+[19:57:02] run d1ab19d7 tool_call run_bash: {"command": "/bin/bash -lc 'cat /home/tester/.autobyteus/server-data/temp_workspace/.codex/skills/computer-use-operation/SKILL.md'", "cwd": "/home/tester/.autobyteus/server-data/temp_workspace"}
+[19:57:02] run d1ab19d7 tool_result run_bash: 
+[19:57:04] run d1ab19d7 tool_call run_bash: {"command": "/bin/bash -lc 'echo $XDG_SESSION_TYPE; python /home/tester/.autobyteus/server-data/temp_workspace/.codex/skills/computer-use-operation/scripts/screen_capture.py'", "cwd": "/home/tester/.autobyteus/server-data/temp_wor
+[19:57:04] run d1ab19d7 tool_result run_bash: 
+[19:57:06] run d1ab19d7 tool_call view_desktop: {}
+[19:57:07] run d1ab19d7 tool_result view_desktop: {"path": "/home/tester/.autobyteus/server-data/extensions/desktop-control/data/pictures/13a13496-9af0-4404-9eed-9d6ddfbe8873.png", "width": 1280, "height": 800}
+[19:57:11] run d1ab19d7 tool_call press_keys_on_desktop: {"keys": "alt+tab"}
+[19:57:12] run d1ab19d7 tool_result press_keys_on_desktop: {"done": true}
+[19:57:12] run d1ab19d7 tool_call view_desktop: {}
+[19:57:12] run d1ab19d7 tool_result view_desktop: {"path": "/home/tester/.autobyteus/server-data/extensions/desktop-control/data/pictures/15ba4dc2-f8cf-4ff3-ab22-52d2e696df4d.png", "width": 1280, "height": 800}
+[19:57:17] run d1ab19d7 tool_call click_on_desktop: {"x": 600, "y": 195}
+[19:57:18] run d1ab19d7 tool_result click_on_desktop: {"done": true}
+[19:57:18] run d1ab19d7 tool_call type_on_desktop: {"text": "Grüße vom Operator, 42 €"}
+[19:57:19] run d1ab19d7 tool_result type_on_desktop: {"done": true}
+[19:57:19] run d1ab19d7 tool_call click_on_desktop: {"x": 671, "y": 109}
+[19:57:19] run d1ab19d7 tool_result click_on_desktop: {"done": true}
+[19:57:19] run d1ab19d7 tool_call view_desktop: {}
+[19:57:20] run d1ab19d7 tool_result view_desktop: {"path": "/home/tester/.autobyteus/server-data/extensions/desktop-control/data/pictures/a2273724-927e-486a-9200-fc212c2834d9.png", "width": 1280, "height": 800}
+[19:57:26] run d1ab19d7 tool_call run_bash: {"command": "/bin/bash -lc \"cat > /home/tester/.autobyteus/server-data/temp_workspace/task-result.md <<'EOF'\nCompleted: Entered “Grüße vom Operator, 42 €” in TEST WINDOW and clicked BUTTON once. The text remains visible; no othe
+[19:57:26] run d1ab19d7 tool_result run_bash: 
+[19:57:26] run d1ab19d7 tool_call get_handoff_rules: {}
+[19:57:26] run d1ab19d7 tool_result get_handoff_rules: 
+[19:57:28] run d1ab19d7 assistant : I entered **“Grüße vom Operator, 42 €”** and pressed **BUTTON** once. The text remains visible in the field; I don’t see any other change.
+
+== what reached TEST WINDOW
+{"t": 1798141947.05, "event": "window", "w": 1213, "h": 768}
+{"t": 1798142237.7, "event": "press", "button": 1, "count": 1, "x": 533.0, "y": 163.0}
+{"t": 1798142238.44, "event": "key", "key": "Control_L", "mods": []}
+{"t": 1798142238.45, "event": "key", "key": "v", "mods": ["ctrl"]}
+{"t": 1798142238.47, "event": "text", "value": "Grüße vom Operator, 42 €"}
+{"t": 1798142239.58, "event": "press", "button": 1, "count": 1, "x": 604.0, "y": 77.0}
+
+== grant and state
+grant for app id: {'com.autobyteus.DesktopControl': ['yes']}
+node server scope: dbus.service
+permission.json: present

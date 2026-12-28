@@ -1,0 +1,25 @@
+# API-33, 34, 35, 35b, 36, 49 (the API-36 FAIL line is the stand-in answering a signed-out Codex; rerun in R2-API-36-signed-out). commit 166ef48ef6, 2026-12-27 08:43. live-host.mjs --codex-standin: real codex-cli 0.180.0 with a scripted model on this machine; real Claude Code with a stand-in.
+[07:35:31] --- API-49
+[07:35:59] PASS API-49 Codex to Claude, nobody has spoken: the first message is answered on the saved runtime (AC-016 b)
+[07:35:59] PASS API-49 Codex to Claude: no hand-over, no changed-model line, no lost-session line (AC-016 b, REQ-011)
+[07:36:35] PASS API-49 Claude to Codex, nobody has spoken: the first message is answered on the saved runtime (AC-016 b)
+[07:36:35] PASS API-49 Claude to Codex: no hand-over, no changed-model line, no lost-session line (AC-016 b, REQ-011)
+[07:36:35] --- API-33
+[07:37:07] PASS API-33 unspoken Claude conversation: the first message is answered on the new model (AC-016)
+[07:37:07] PASS API-33 no changed-model line in the chat (AC-016 b)
+[07:37:07] PASS API-33 no lost-session line and no hand-over (AC-016)
+[07:37:23] PASS API-33 unspoken conversation after a restart is answered with no lost-session line (AC-016 a)
+[07:37:23] --- API-34
+[07:38:37] PASS API-34 a Save while a Claude background command runs waits (REQ-003)
+[07:38:37] PASS API-34 then it switches by itself, after the command has ended
+[07:38:44] PASS API-34 a Save at rest switches with no message; the next is answered on it
+[07:38:44] --- API-35
+[07:39:14] PASS API-35 Codex to Claude: agent and both members answer on Claude with the hand-over
+[07:39:37] PASS API-35 back to Codex after a restart: agent and both members answer on Codex with the hand-over (Rule 10)
+[07:39:37] --- API-35b
+[07:40:37] PASS API-35b switched and written without a restart: answered, no lost-session line (control)
+[07:40:37] PASS API-35b with a restart between the Save and the message, each direction is answered
+[07:40:37] --- API-36
+[07:41:16] FAIL API-36 signed-out Codex: Configure or the chat says why, and the conversation stays usable (AC-006) :: {"refused":false,"saved":{"status":200,"switches":{"switched":8,"waiting":0,"notSwitched":[]},"error":null},"model":{"runtimeKind":"codex_app_server","model":"gpt-6.1-terra","config":{"reasoning_effort":"medium"}},"next":{"error":null,"entries":[{"kind":"AGENT_TEXT","text":"READY"}]},"status":"ATTACHED"}
+[07:41:34] PASS API-36 signed in again, the next message is answered on the saved runtime and model (REQ-006: tried again)
+checks: 16 passed, 1 failed: API-36 signed-out Codex: Configure or the chat says why, and the conversation stays usable (AC-006)

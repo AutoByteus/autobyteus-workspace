@@ -1,0 +1,32 @@
+# check: API-11 (Linux part)
+# command: go vet ./... ; gofmt -l . ; go test -p 2 ./... -count=1 -timeout 20m ; go test ./internal/program -run TestSignInMachinesRelayAndHandOver -count=30 -timeout 30m
+# commit: ts 6a26edb60b (base 00d00b5), fresh clone; go1.27.4 linux/arm64
+# environment: Lima VM on this Mac: Ubuntu 24.04.5 arm64, 4 CPU, 8 GiB; Node v22.24.0; the Linux test series ran beside it
+# date: 2026-12-26 11:12, recorded by api_e2e_engineer
+
+6a26edb fix(program): write ready before the watch starts (autobyteus-935)
+go vet exit 0
+gofmt -l: no file listed
+ok  	github.com/AutoByteus/autobyteus-tailscale/cmd/autobyteus-tailscale	141.385s
+?   	github.com/AutoByteus/autobyteus-tailscale/cmd/autobyteus-vpn	[no test files]
+?   	github.com/AutoByteus/autobyteus-tailscale/internal/callersocket	[no test files]
+ok  	github.com/AutoByteus/autobyteus-tailscale/internal/control	0.009s
+ok  	github.com/AutoByteus/autobyteus-tailscale/internal/handover	0.023s
+ok  	github.com/AutoByteus/autobyteus-tailscale/internal/membership	0.024s
+ok  	github.com/AutoByteus/autobyteus-tailscale/internal/program	84.403s
+ok  	github.com/AutoByteus/autobyteus-tailscale/internal/relay	0.019s
+?   	github.com/AutoByteus/autobyteus-tailscale/internal/vpn	[no test files]
+ok  	github.com/AutoByteus/autobyteus-tailscale/internal/vpn/address	0.012s
+ok  	github.com/AutoByteus/autobyteus-tailscale/internal/vpn/codes	0.005s
+ok  	github.com/AutoByteus/autobyteus-tailscale/internal/vpn/link	0.060s
+ok  	github.com/AutoByteus/autobyteus-tailscale/internal/vpn/member	0.028s
+?   	github.com/AutoByteus/autobyteus-tailscale/internal/vpn/server	[no test files]
+ok  	github.com/AutoByteus/autobyteus-tailscale/internal/vpn/state	0.016s
+ok  	github.com/AutoByteus/autobyteus-tailscale/internal/vpn/tunnel	9.042s
+?   	github.com/AutoByteus/autobyteus-tailscale/internal/vpn/tunnel/tunneltest	[no test files]
+ok  	github.com/AutoByteus/autobyteus-tailscale/internal/vpn/wgkey	0.002s
+ok  	github.com/AutoByteus/autobyteus-tailscale/internal/vpnprogram	109.113s
+?   	github.com/AutoByteus/autobyteus-tailscale/tools/notices	[no test files]
+go test ./... exit 0
+ok  	github.com/AutoByteus/autobyteus-tailscale/internal/program	328.753s
+named test -count=30 exit 0

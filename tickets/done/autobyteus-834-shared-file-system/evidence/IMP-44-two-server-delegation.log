@@ -1,0 +1,10 @@
+# IMP-44: two-server delegation and messaging
+# Command: env -i (temporary HOME) RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND=<agy-failure-cli.mjs> vitest run tests/e2e/remote-collaboration/remote-delegation-two-server.e2e.test.ts
+# Commit: AutoByteus 36575baa5d
+# Environment: macOS 26 arm64 (this computer), node v22, clean environment (env -i) where servers or server code start, built server, fake runtime, loopback only
+# Date: 2026-12-24
+
+✓ tests/e2e/remote-collaboration/remote-delegation-two-server.e2e.test.ts (70 tests | 2 skipped) 936410ms
+ Test Files  1 passed (1)
+      Tests  68 passed | 2 skipped (70)
+   Duration  938.05s (transform 504ms, setup 223ms, import 823ms, tests 936.41s, environment 0ms)

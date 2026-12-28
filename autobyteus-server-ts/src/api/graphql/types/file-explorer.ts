@@ -1,9 +1,13 @@
+import path from "node:path";
 import { GraphQLError } from "graphql";
 import { Arg, Ctx, Mutation, Query, Resolver } from "type-graphql";
 import { getWorkspaceManager } from "../../../workspaces/workspace-manager.js";
 import type { FileSystemWorkspace } from "../../../workspaces/filesystem-workspace.js";
 import { WorkspaceAccessError } from "../../../workspaces/workspace-access-error.js";
 import { serializeChangeEvent } from "../../../file-explorer/file-system-changes.js";
+import {
+  isClosedToPhone, NODE_FILE_CLOSED_TO_PHONE, NODE_FILE_CLOSED_TO_PHONE_MESSAGE,
+} from "../../../node-files/phone-file-access.js";
 import type { GraphqlRequestContext } from "../graphql-request-context.js";
 
 const logger = {
@@ -17,6 +21,15 @@ const jsonError = (message: string): string => JSON.stringify({ error: message }
  * code in `extensions.code`, never text a viewer would show as the file.
  */
 const fileContentRefusal = (message: string, code: string): GraphQLError => new GraphQLError(message, { extensions: { code } });
+
+const isPhone = (context: GraphqlRequestContext | undefined): boolean => context?.clientIdentity?.kind === "phone";
+
+/**
+ * Whether a phone may not read this workspace path (NAS-96). The path is normalized as the file explorer normalizes it,
+ * so the path checked is the path read; one the workspace refuses throws its refusal.
+ */
+const isClosedWorkspacePath = async (workspace: FileSystemWorkspace, relativePath: string): Promise<boolean> =>
+  isClosedToPhone(await workspace.resolveReadablePath(path.normalize(relativePath || ".").replace(/^[\\/]+/, "")));
 
 const toMessage = (error: unknown): string => {
   if (error instanceof Error) {
@@ -53,6 +66,7 @@ export class FileExplorerResolver {
   async fileContent(
     @Arg("workspaceId", () => String) workspaceId: string,
     @Arg("filePath", () => String) filePath: string,
+    @Ctx() context?: GraphqlRequestContext,
   ): Promise<string> {
     const workspace = await this.resolveWorkspace(workspaceId);
     if (!workspace) {
@@ -61,8 +75,12 @@ export class FileExplorerResolver {
 
     const lease = await workspace.acquireFileExplorer("graphql-file-content");
     try {
+      if (isPhone(context) && await isClosedWorkspacePath(workspace, filePath)) {
+        throw fileContentRefusal(NODE_FILE_CLOSED_TO_PHONE_MESSAGE, NODE_FILE_CLOSED_TO_PHONE);
+      }
       return await lease.fileExplorer.readFileContent(filePath);
     } catch (error) {
+      if (error instanceof GraphQLError) throw error;
       const message = toMessage(error);
       const lower = message.toLowerCase();
       if (error instanceof WorkspaceAccessError) throw fileContentRefusal(message, error.code);
@@ -90,7 +108,8 @@ export class FileExplorerResolver {
 
     const lease = await workspace.acquireFileExplorer("graphql-search");
     try {
-      return await lease.fileExplorer.searchFiles(query, context?.requestAbortSignal);
+      const found = await lease.fileExplorer.searchFiles(query, context?.requestAbortSignal);
+      return isPhone(context) ? found.filter((file) => !isClosedToPhone(workspace.getAbsolutePath(file))) : found;
     } catch (error) {
       logger.error(`Error searching files: ${toMessage(error)}`);
       return [];
@@ -103,6 +122,7 @@ export class FileExplorerResolver {
   async folderChildren(
     @Arg("workspaceId", () => String) workspaceId: string,
     @Arg("folderPath", () => String) folderPath: string,
+    @Ctx() context?: GraphqlRequestContext,
   ): Promise<string> {
     const workspace = await this.resolveWorkspace(workspaceId);
     if (!workspace) {
@@ -111,6 +131,7 @@ export class FileExplorerResolver {
 
     const lease = await workspace.acquireFileExplorer("graphql-folder-children");
     try {
+      if (isPhone(context) && await isClosedWorkspacePath(workspace, folderPath)) return jsonError(NODE_FILE_CLOSED_TO_PHONE_MESSAGE);
       const folderNode = await lease.fileExplorer.loadFolderChildren(folderPath);
       return JSON.stringify(folderNode.toShallowDict(1));
     } catch (error) {

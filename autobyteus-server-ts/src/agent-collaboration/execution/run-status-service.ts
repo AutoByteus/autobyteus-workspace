@@ -74,6 +74,7 @@ type Listener = Readonly<{
   statusChanged(ref: RunStatusRunRef, agentRunId: string, answer: RunAgentAnswer): void;
   stateChanged(ref: RunStatusRunRef, state: RunState): void;
   treeChanged(ref: RunStatusRunRef): void;
+  usageChanged(ref: RunStatusRunRef): void;
 }>;
 
 /** One subscribed run: its agents' answers, from the run itself, held while any connection holds it (counted). */
@@ -356,9 +357,14 @@ export class RunStatusService {
   }
 
   /** A run's rows changed (`ChildRowsFeed`, for the run and every run above it): its subscribers read its view again. */
-  treeChanged(run: RootExecutionIdentity): void {
+  treeChanged(run: RootExecutionIdentity): void { this.tell(run, (listener, ref) => listener.treeChanged(ref)); }
+
+  /** The usage under a run changed (`RunUsageFeed`): its subscribers read its usage again (autobyteus-687 C-5a). */
+  usageChanged(run: RootExecutionIdentity): void { this.tell(run, (listener, ref) => listener.usageChanged(ref)); }
+
+  private tell(run: RootExecutionIdentity, notice: (listener: Listener, ref: RunStatusRunRef) => void): void {
     const entry = this.entries.get(keyOf({ kind: run.rootSubjectKind as RunStatusRunRef["kind"], runId: run.rootRunId }));
-    if (entry) for (const listener of [...entry.listeners]) listener.treeChanged(entry.ref);
+    if (entry) for (const listener of [...entry.listeners]) notice(listener, entry.ref);
   }
 
   /**
@@ -463,6 +469,10 @@ export class RunStatusConnection implements Listener {
 
   treeChanged(ref: RunStatusRunRef): void {
     this.send({ type: "RUN_TREE_CHANGED", payload: { ...ref } });
+  }
+
+  usageChanged(ref: RunStatusRunRef): void {
+    this.send({ type: "RUN_USAGE_CHANGED", payload: { ...ref } });
   }
 
   private drop(entry: RunStatusEntry): void {

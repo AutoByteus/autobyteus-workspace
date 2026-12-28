@@ -1,0 +1,21 @@
+Check: IMP-10 — the Android one-tap flow on a device: the app against a fake node, reached through a VPN made by another app
+Command: probes/phone-check/flow.py emulator-5580 8945 <screenshot folder>   (with fake-node.py on 127.0.0.1:8945; NODE_LOG=its output)
+Commit: workspace 4a3d3537de (debug APK; the app sources are those of the commit before it)
+Environment: macOS 26.7.5 arm64, own emulator autobyteus945_api35 (Android 15, API 35), headless; fake node, not a product node
+Date: 2026-12-24 12:39 UTC
+Screenshots: IMP-10-looking.png, IMP-10-found.png, IMP-10-connecting.png, IMP-10-paired-page.png (the fake node page), IMP-10-with-saved-node.png
+
+PASS  no VPN: today's screen at once and no request | ['AutoByteus', 'Scan the QR code on your computer']
+PASS  on the VPN: the computer is offered by name | ['Home Mac is on your VPN', 'Connect only if this is your computer.']
+PASS  opening the app asks once | ['GET /rest/remote-access/added-phone']
+PASS  one tap: JSON POST, the status check, then the pairing link's page | ['POST /rest/remote-access/added-phone  application/json {}', 'GET /rest/remote-access/status', 'GET /mobile pairing-link', 'GET /favicon.ico']
+PASS  saved node: a Found on your VPN row above Your nodes | ['FOUND ON YOUR VPN', 'Connect to Office PC, found on your VPN', 'Office PC', 'Connect', 'YOUR NODES']
+PASS  an answer after 3 seconds counts as not found | ['Scan the QR code on your computer']
+PASS  a computer that did not add this phone is not offered | ['Scan the QR code on your computer']
+PASS  back to the front: looks again and offers it | ['Home Mac is on your VPN']
+PASS  Cancel while the link is asked for: no page is opened later | ['POST /rest/remote-access/added-phone  application/json {}', 'GET /rest/remote-access/added-phone']
+PASS  no longer offered at the tap: back to the first screen | ['POST /rest/remote-access/added-phone  application/json {}', 'GET /rest/remote-access/added-phone']
+PASS  VPN switched off while away: today's screen, no request | ['Scan the QR code on your computer']
+
+All cases passed.
+exit=0

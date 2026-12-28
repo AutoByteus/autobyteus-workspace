@@ -1,0 +1,11 @@
+# API-47, API-48: browser-journey.mjs --update, commit 166ef48ef6, 2026-12-27 08:11. Run 1 failed three assertions of mine (reply cut at 120 characters; a newcomer's own default ignored).
+--- API-47 07:08:39
+PASS API-47 the team works on the old model while the Save waits
+PASS API-47 after the update through the page, the unchanged member answers on the saved model (AC-018)
+PASS API-47 the agent that replaced a member starts as any member that joins, on its own default: not on that Save, with no switch row and no hand-over (AC-018)
+PASS API-47 no browser error
+--- API-48 07:09:50
+PASS API-48 an ended conversation of the team: Configure says it switched (AC-019)
+PASS API-48 continued, the unchanged, the replaced and the added member all answer on the saved model (AC-019)
+PASS API-48 no browser error
+checks: 7 passed, 0 failed

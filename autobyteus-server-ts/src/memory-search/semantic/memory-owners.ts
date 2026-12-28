@@ -2,6 +2,8 @@ import path from "node:path";
 import type { AgentDefinition } from "../../agent-definition/domain/models.js";
 import type { AgentDefinitionService } from "../../agent-definition/services/agent-definition-service.js";
 import type { AgentSemanticMemory } from "../../agent-memory/services/agent-semantic-memory.js";
+import { definitionFolderName } from "../../agent-memory/store/definition-folder-name.js";
+import type { MemoryHome } from "../../agent-memory/store/memory-homes.js";
 
 const EVERYONE = "Everyone (shared by all agents)";
 
@@ -17,16 +19,16 @@ const nameOf = ({ name, ownerTeamName, ownerOrgName }: AgentDefinition): string 
  */
 export class MemoryOwners {
   constructor(
-    private readonly folders: Pick<AgentSemanticMemory, "folderOf" | "globalFolder" | "definitionIdOf">,
+    private readonly folders: Pick<AgentSemanticMemory, "globalFolder" | "definitionIdOf">,
     private readonly definitions: () => Pick<AgentDefinitionService, "getAgentDefinitionById" | "getAgentDefinitionsWithTeamLocal">,
   ) {}
 
   /**
-   * Never an error. A folder whose definition is gone or cannot be read is named by its definition ID, as the folder
-   * says it, and by its own name when it says none.
+   * Whose a semantic memory folder of a home is. Never an error. A folder whose definition is gone or cannot be read
+   * is named by its definition ID, as the folder says it, and by its own name when it says none.
    */
-  async ownerOf(folder: string): Promise<string> {
-    if (folder === this.folders.globalFolder()) return EVERYONE;
+  async ownerOf(home: MemoryHome, folder: string): Promise<string> {
+    if (folder === this.folders.globalFolder(home)) return EVERYONE;
     const definitionId = this.folders.definitionIdOf(folder);
     try {
       const definition = await this.definitionOf(folder, definitionId);
@@ -46,6 +48,6 @@ export class MemoryOwners {
   private async definitionOf(folder: string, definitionId: string | null): Promise<AgentDefinition | null> {
     if (definitionId !== null) return this.definitions().getAgentDefinitionById(definitionId);
     const listed = await this.definitions().getAgentDefinitionsWithTeamLocal();
-    return listed.find(({ id }) => id && this.folders.folderOf(id) === folder) ?? null;
+    return listed.find(({ id }) => id && definitionFolderName(id) === path.basename(folder)) ?? null;
   }
 }

@@ -41,7 +41,7 @@ const FAILURE_REASONS: Readonly<Record<NonNullable<PairAddressFailure["reason"]>
 const ERROR_CODES: Readonly<Record<RemoteCollaborationSettingsErrorCode, true>> = Object.freeze({
   PEER_URL_INVALID: true, PEER_UNREACHABLE: true, PEER_NOT_AUTOBYTEUS: true, PEER_IS_THIS_NODE: true,
   PEER_IDENTITY_MISMATCH: true, PEER_NAME_INVALID: true, PEER_NAME_TAKEN: true, PEER_NOT_FOUND: true,
-  PEER_ADDRESS_FIXED: true, PEER_HOST_REFUSED: true, NODE_IDENTITY_NOT_MIGRATED: true, PEER_PAIRING_REFUSED: true,
+  PEER_ADDRESS_FIXED: true, PEER_HOST_REFUSED: true, PEER_PAIRING_REFUSED: true,
   PEER_KEY_CONFLICT: true, PAIR_REQUEST_NOT_FOUND: true, PRIVATE_NETWORK_NOT_JOINED: true,
 });
 
@@ -198,8 +198,11 @@ export class PeerPairing {
     ownNodeId(): Promise<string>;
     /** This node's name, as another node labels it unless its owner gives one. */
     ownName(): Promise<string>;
-    /** Where another node may reach this node, in order of preference (the other node keeps the first that answers). */
-    ownAddresses(): readonly string[];
+    /**
+     * Where another node may reach this node, in order of preference (the other node keeps the first that answers);
+     * with `toward`, the address it is asked at, those on the same network come first (autobyteus-944).
+     */
+    ownAddresses(toward?: string): readonly string[];
     /** autobyteus-661 DS-3: pairing with a node found on the private network; absent: none here. */
     privateNetwork?: PairingPrivateNetwork;
     now?(): number;
@@ -249,7 +252,7 @@ export class PeerPairing {
         { address: candidates[0] });
     }
     const own = await this.ownIdentity();
-    const addresses = network ? [network.ownAddress] : addressesOf(this.dependencies.ownAddresses());
+    const addresses = network ? [network.ownAddress] : addressesOf(this.dependencies.ownAddresses(address));
     if (!addresses.length) throw new RemoteCollaborationSettingsError("PEER_URL_INVALID", "This node knows no address another node could reach it at.");
     const route = routeOf(address, on);
     if (!input.grant) {
@@ -507,7 +510,7 @@ export class PeerPairing {
     return new RemoteCollaborationSettingsError("PEER_PAIRING_REFUSED", message, { address, ...refusalDetails(answer.body) });
   }
 
-  /** A settings refusal while answering (this node itself, identity held back) becomes a 409 with its code. */
+  /** A settings refusal while answering becomes a 409 with its code. */
   private async answering(operation: () => Promise<PairingResponse>): Promise<PairingResponse> {
     try {
       return await operation();

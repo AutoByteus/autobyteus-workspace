@@ -1,0 +1,68 @@
+# check: E36b
+# command: fresh Don't Allow; card switch off (dialog confirmed), on again the moment the switch is free; repeated on the mounted, refused connection
+# commit: extensions fc0bbf5, file server 3842a84, released AutoByteus 1.5.21-beta.5 (signed)
+# environment: macOS 26.6.2 VM (protection on), storage computer: Linux arm64 VM
+# date: 2026-12-24 23:32 CET
+
+22:32:43.178 Shared from other computers
+projectsNot allowed by macOS
+/Volumes/autobyteus-files/projects
+Agents working in it get errors until you allow it in System Settings → Privacy & Security → Files & Folders → AutoByteus; it goes on by itself.
+Disconnect
+Shared from this computer
+## round 1
+1798151557333 dont-allow-click
+22:32:48.683 turn off pressed 1798151564193 turn on pressed 1798151568738 (4545 ms later)
+-- mount watcher
+1798151569470 not-mounted folder mode 555 doors=1 20838
+1798151569545 not-mounted folder mode 555 doors=0 
+1798151574592 not-mounted folder mode 555 doors=1 21910
+1798151574664 not-mounted folder mode 555 doors=0 
+-- macOS log
+2026-12-24 22:32:44.234 E  kernel[0:10ceb] [com.apple.sandbox.reporting:violation] System Policy: umount(21625) deny(1) file-unmount /Volumes/autobyteus-files/projects
+2026-12-24 22:32:48.748 E  kernel[0:10e35] [com.apple.sandbox.reporting:violation] System Policy: umount(21748) deny(1) file-unmount /Volumes/autobyteus-files/projects
+2026-12-24 22:32:49.402 Df diskarbitrationd[118:10177] [com.apple.DiskArbitration.diskarbitrationd:default] unmounted disk, id = /Volumes/autobyteus-files/projects?owner=501, success.
+2026-12-24 22:32:49.549 E  kernel[0:10e9c] [com.apple.sandbox.reporting:violation] System Policy: mount_nfs(21779) deny(1) file-mount /Volumes/autobyteus-files/projects
+2026-12-24 22:32:54.586 E  kernel[0:11010] [com.apple.sandbox.reporting:violation] System Policy: mount_nfs(21913) deny(1) file-mount /Volumes/autobyteus-files/projects
+2026-12-24 22:32:59.616 E  kernel[0:1117f] [com.apple.sandbox.reporting:violation] System Policy: mount_nfs(22047) deny(1) file-mount /Volumes/autobyteus-files/projects
+22:33:01.914 Shared from other computers
+projectsNot allowed by macOS
+/Volumes/autobyteus-files/projects
+Agents working in it get errors until you allow it in System Settings → Privacy & Security → Files & Folders → AutoByteus; it goes on by itself.
+Disconnect
+Shared from this computer
+## extension log
+2026-12-24T22:32:44.201Z turned off
+2026-12-24T22:32:48.743Z turned on
+2026-12-24T22:32:48.743Z start: starting
+2026-12-24T22:32:49.536Z start: started
+2026-12-24T22:32:49.562Z A connection failed: mounting failed (mount_nfs: can't mount /… from 127.0.0.1 onto /Volumes/autobyteus-files/projects: Operation not permitted)
+## round 2
+1798151599807 mounted #11 folder doors=1 22629
+22:33:28.998 turn off pressed 1798151608996 turn on pressed 1798151609054 (58 ms later)
+-- mount watcher
+1798151609086 not-mounted folder mode 555 doors=0 
+1798151609165 mounted #12 folder doors=1 22918
+-- macOS log
+## round 3
+1798151609165 mounted #12 folder doors=1 22918
+22:33:42.810 turn off pressed 1798151622810 turn on pressed 1798151622867 (57 ms later)
+-- mount watcher
+1798151622902 not-mounted folder mode 555 doors=0 
+1798151622978 mounted #13 folder doors=1 23404
+-- macOS log
+22:33:55.998 Shared from other computers
+projectsNot allowed by macOS
+/Volumes/autobyteus-files/projects
+Agents working in it get errors until you allow it in System Settings → Privacy & Security → Files & Folders → AutoByteus; it goes on by itself.
+Disconnect
+Shared from this computer
+## extension log, rounds 2 and 3
+2026-12-24T22:33:29.000Z turned off
+2026-12-24T22:33:29.059Z turned on
+2026-12-24T22:33:29.059Z start: starting
+2026-12-24T22:33:29.090Z start: started
+2026-12-24T22:33:42.814Z turned off
+2026-12-24T22:33:42.871Z turned on
+2026-12-24T22:33:42.871Z start: starting
+2026-12-24T22:33:42.894Z start: started

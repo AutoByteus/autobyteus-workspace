@@ -2,35 +2,38 @@
 
 ## Scope
 
-`src/agent-episodic-catalog` keeps, for every agent definition with runs on this node, an **episodic catalog**: one
-Markdown file that lists that agent's runs in time order and points to their Work Journals. One agent definition runs
+`src/agent-episodic-catalog` keeps, in every memory home, for every agent definition with runs there, an **episodic
+catalog**: one Markdown file that lists those runs in time order and points to their Work Journals. One agent definition runs
 standalone, as a delegated copy, as a team member and as an org member, so its history is spread over many run folders;
 the catalog lets a memory-analysis agent (the reflection skill, the observer team, a "dream" pass) read an agent's whole
 history on the node from one file, with its file tools.
 
 The journals stay in their run folders; the catalog only points to them. It never renders a journal and never writes
-in a run folder: it writes only under `<memory>/episodic/`. The word is defined in
+in a run folder: it writes only under a home's `episodic/`. The word is defined in
 [GLOSSARY.md § Memory](../../../GLOSSARY.md#memory). It is unrelated to the retired `episodic.jsonl` rows of old run
 folders (see [agent_memory.md](agent_memory.md)).
 
 ## Files
 
 ```text
-<memory>/episodic/
-  index.md                                   the node overview: every agent that has a catalog
+<home>/episodic/
+  index.md                                   the home's overview: every agent that has a catalog in the home
   <definition folder name>/
     catalog.md                               that agent's runs, oldest first
 ```
 
-- `<memory>` is the server's memory folder (`appConfig.getMemoryDir()`).
-- The folder name is the agent's semantic memory folder name (`AgentMemoryLayout.getAgentEpisodicDirPath`, the same
-  rule as `getAgentSemanticMemoryDirPath`, [Agent Memory § Semantic Memory](agent_memory.md#semantic-memory)):
+- `<home>` is a memory home ([Agent Memory § Memory Homes](agent_memory.md#memory-homes-autobyteus-978)): the node's
+  `<data>/memory/`, or an application's `<data>/applications/<folder>/memory/`. A home's catalogs list the runs in that
+  home only, so an application's runs are not in the node's catalogs, and an agent with runs in two homes has a catalog
+  in each. The Memory page reads all of them together.
+- The folder name is the agent's semantic memory folder name (`MemoryHome.agentEpisodicDir`, the same
+  rule as `agentSemanticDir`, [Agent Memory § Semantic Memory](agent_memory.md#semantic-memory)):
   `encodeURIComponent(agentDefinitionId)`, such as `project-task-manager` or
   `team-local-agent%3Asoftware-engineering-team%3Asolution-designer`, or, for an ID whose encoded form is over 255 bytes
   (an application-bundled team-local agent), its first 120 bytes, `#` and 16 hex characters of the ID's SHA-256. A
-  reader that knows an agent's semantic folder finds its catalog at `<memory>/episodic/<same name>/catalog.md`.
+  reader that knows an agent's semantic folder finds its catalog at `<home>/episodic/<same name>/catalog.md`.
 - The start pass keeps the catalog folders already on disk by decoding their names (`listCatalogDefinitionIds`); a
-  name counts only when the layout gives it back for the decoded ID. A shortened name cannot be decoded and is
+  name counts only when the naming rule gives it back for the decoded ID. A shortened name cannot be decoded and is
   skipped; its agent is reached through the runs discovery finds. So a shortened catalog folder whose agent's runs
   are all gone keeps its last content instead of `0 runs.` (accepted, DEC-016).
 - Files are UTF-8 with `\n` line endings. Nothing else is written there: no JSON, no state file, no lock file.

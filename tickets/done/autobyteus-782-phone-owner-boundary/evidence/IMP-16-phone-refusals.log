@@ -1,0 +1,7 @@
+# check: IMP-16 (the refusals a phone browser received, from the tap IMP-16-phone-refusal-tap.cjs.txt)
+# Run 1 was stopped by an application restart after 72 cases (no summary line); run 2 ran the other cases.
+==== run 1
+67 x HTTP 403 /graphql closed-file or route-list code: none; codes in the body: not recorded in run 1
+==== run 2
+29 x HTTP 403 /graphql closed-file or route-list code: none; codes in the body: ['REMOTE_ACCESS_DEVICE_REVOKED']
+summary: {"phoneContexts": 38, "responses": 13029, "graphqlReplies": 3923, "fileRouteReplies200": 93, "fileContentReplies": 27, "status403": 29, "refusalsByCode": 0}

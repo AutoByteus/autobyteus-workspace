@@ -1,0 +1,16 @@
+package probe;
+import android.app.Activity; import android.os.Bundle; import android.util.Log; import android.webkit.*;
+import androidx.webkit.*; import java.io.*;
+public class Main extends Activity {
+  static Process p;
+  @Override public void onCreate(Bundle b) { super.onCreate(b);
+    WebView w = new WebView(this); w.getSettings().setJavaScriptEnabled(true); w.getSettings().setDomStorageEnabled(true); setContentView(w);
+    w.setWebViewClient(new WebViewClient() { @Override public void onReceivedError(WebView v, WebResourceRequest r, WebResourceError e) { Log.i("PROBE", "page error " + e.getDescription() + " " + r.getUrl()); } });
+    String[] a = getIntent().getStringExtra("args").split(" ");
+    new Thread(() -> { try {
+      if (p == null) { p = new ProcessBuilder(getApplicationInfo().nativeLibraryDir + "/libvpnprobe.so", "phone", a[0], a[1], a[2]).redirectErrorStream(true).start(); }
+      BufferedReader r = new BufferedReader(new InputStreamReader(p.getInputStream())); String l;
+      while ((l = r.readLine()) != null) { Log.i("PROBE", l); if (l.equals("READY")) runOnUiThread(() ->
+        ProxyController.getInstance().setProxyOverride(new ProxyConfig.Builder().addProxyRule("http://127.0.0.1:18080").build(), Runnable::run,
+          () -> w.post(() -> w.loadUrl("http://10.94.0.1:8000/")))); }
+    } catch (Exception e) { Log.i("PROBE", "failed " + e); } }).start(); } }

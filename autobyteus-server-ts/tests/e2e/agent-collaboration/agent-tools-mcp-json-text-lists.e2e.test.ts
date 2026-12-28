@@ -1,18 +1,16 @@
-// The Agent Tools MCP surface (what Codex, Claude, Grok and DeepSeek-harness runs call) accepts a list written as JSON text for
-// `send_message_to`'s `reference_files` and `run_in_computer`'s `argv`, exactly as the native tool does (autobyteus-88: SR-004, DEC-004;
-// REQ-001, UC-001, UC-004; AC-001 on the MCP surface). Each tool's parser runs before any `BaseTool` coercion and is shared by the native
-// tool and its MCP adapter, so this is the one place the MCP surface is proven over a real HTTP session.
+// The Agent Tools MCP surface (what Codex, Claude, Grok and DeepSeek-harness runs call) accepts a list or object written as JSON
+// text for `send_message_to`'s `reference_files`, exactly as the native tool does (autobyteus-88: SR-004, DEC-004; REQ-001,
+// UC-001, UC-004; AC-001 on the MCP surface), and for a list or object parameter of an extension's tool, which the gateway reads
+// for every extension (autobyteus-961 AC-004: the computer tools' `argv`, `sharedFolders` and `autobyteus` are an extension's now).
 //
-// Real: the in-process Studio server, its default Agent Tools MCP host and a session for a run (`tools/call` over HTTP). Nothing is
-// delivered and nothing is run: the recipient and the computer do not exist, so a call that passes the argument stage gets the tool's
-// own domain answer (`COLLABORATION_CONTEXT_REQUIRED`, `COMPUTER_NOT_FOUND`), and a call refused at the argument stage gets the
-// argument error. The case compares the two stages, so it holds on any host and starts nothing.
+// Real: the in-process Studio server, its default Agent Tools MCP host and a session for a run (`tools/call` over HTTP); for
+// AMJ-E2E-002 also the Agent Kits and the extension tool gateway, over a test extension whose handler answers with what it got.
+// Nothing is delivered and nothing is run: the recipient does not exist, so a call that passes the argument stage gets the tool's
+// own domain answer (`COLLABORATION_CONTEXT_REQUIRED`), and a call refused at the argument stage gets the argument error.
 //   AMJ-E2E-001 send_message_to: reference_files as JSON text gets the answer the real list gets; text that is not JSON of a list is
 //               refused as `INVALID_REFERENCE_FILES`.
-//   AMJ-E2E-002 run_in_computer: argv as JSON text gets the answer the real list gets; other text (`ls`, ``, `{}`) is refused as
-//               `COMPUTER_ARGUMENT_INVALID`.
-// `create_computer` is left out on purpose: a call that passes its argument stage starts the Computer Engine and a container;
-// its parser is covered by `tests/unit/agent-tools/computers/computer-tool-contract.test.ts`.
+//   AMJ-E2E-002 an extension's tool: `argv`, `sharedFolders` and `autobyteus` as JSON text reach the handler as the list and object
+//               they spell; other text is refused with the parameter it names, and the handler is not asked.
 // Run: env -i PATH="$PATH" HOME="$(cd "$(mktemp -d)" && pwd -P)" TMPDIR="$TMPDIR" \
 //        pnpm -C autobyteus-server-ts exec vitest run tests/e2e/agent-collaboration/agent-tools-mcp-json-text-lists.e2e.test.ts --no-watch
 import "reflect-metadata";
@@ -26,11 +24,26 @@ import { startStudioE2eRuntimeServer } from "../helpers/studio-runtime-test-serv
 import { buildAgentRunMessageSenderContext } from "../../../src/agent-communication/domain/agent-run-message-sender.js";
 import { buildRuntimeAgentToolExposure } from "../../../src/agent-execution/shared/runtime-agent-tool-exposure.js";
 import type { ScopedAgentToolMcpSessionAuthority } from "../../../src/agent-tools/mcp/agent-tool-mcp-session-authority.js";
+import {
+  setProcessExtensionAgentKits, setProcessExtensionToolGateway,
+} from "../../../src/extensions/agent-kits/extension-agent-kits-process-binding.js";
+import { ExtensionToolGateway } from "../../../src/extensions/agent-kits/extension-tool-gateway.js";
+import { loadedExtensionAgentKits } from "../../fixtures/loaded-extension-agent-kits.js";
 
 type Answer = { isError: boolean; structured: Record<string, any> | null; text: string };
 
-describe("Agent Tools MCP surface: a list written as JSON text (autobyteus-88)", () => {
+const PROBE_EXTENSION = "json-text-probe";
+const PROBE_TOOL = "json_text_probe_run";
+const PROBE_INPUT = { type: "object", required: ["argv"], properties: {
+  argv: { type: "array", items: { type: "string" } },
+  sharedFolders: { type: "array", items: { type: "object", required: ["name"], properties: { name: { type: "string" } } } },
+  autobyteus: { type: "object", required: ["agentPackages"], properties: { agentPackages: { type: "array", items: { type: "string" } } } },
+} };
+
+describe("Agent Tools MCP surface: a list or object written as JSON text (autobyteus-88, autobyteus-961)", () => {
   let root = "", mcpUrl = "", app: FastifyInstance, authority: ScopedAgentToolMcpSessionAuthority;
+  /** The arguments the test extension's handler was given, one entry per call that reached it. */
+  const handled: Record<string, unknown>[] = [];
 
   const call = async (name: string, args: Record<string, unknown>): Promise<Answer> => {
     const response = await fetch(mcpUrl, { method: "POST", headers: { "content-type": "application/json", accept: "application/json" },
@@ -48,13 +61,24 @@ describe("Agent Tools MCP surface: a list written as JSON text (autobyteus-88)",
     await fs.writeFile(path.join(root, ".env"), "APP_ENV=test\nAUTOBYTEUS_SERVER_HOST=http://127.0.0.1:8000\n");
     appConfigProvider.resetForTests(); appConfigProvider.config.setCustomAppDataDir(root);
     const started = await startStudioE2eRuntimeServer(); app = started.fastify;
+    // The node's own kits and gateway are replaced by these over one test extension; closing the server releases them.
+    const kits = await loadedExtensionAgentKits([{ id: PROBE_EXTENSION, tools: [{ name: PROBE_TOOL, inputSchema: PROBE_INPUT }] }]);
+    setProcessExtensionAgentKits(kits);
+    setProcessExtensionToolGateway(new ExtensionToolGateway({
+      kits, isApplicationRun: () => false, agentNameOf: async () => "mcp_json_text",
+      calls: { callAgentTool: async (_extensionId, _toolName, input) => {
+        const { arguments: args } = input as { arguments: Record<string, unknown> };
+        handled.push(args);
+        return { content: [{ type: "text", text: JSON.stringify(args) }] };
+      } },
+    }));
     authority = started.agentToolsMcpHost.sessionAuthorities.begin({ scopeIdentity: "agent-tools-mcp-json-text" }).complete({
       executionCapabilities: { publishedArtifactPublisher: { publishManyForRun: async () => { throw new Error("Unexpected publication"); } }, applicationAgentTools: null },
       assertExecutionCapabilitiesReady: () => undefined,
     });
     const session = authority.runSessions.activateForRun({ owner: { runId: "mcp-json-text-run" },
       sender: buildAgentRunMessageSenderContext({ senderRunId: "mcp-json-text-run", senderName: "mcp_json_text" }),
-      runtimeExposure: buildRuntimeAgentToolExposure(["send_message_to", "run_in_computer"]) });
+      runtimeExposure: buildRuntimeAgentToolExposure(["send_message_to"], null, [PROBE_EXTENSION]) });
     if (session.kind !== "active") throw new Error("The run's Agent Tools MCP session is absent");
     mcpUrl = session.descriptor.serverUrl;
   }, 120_000);
@@ -86,18 +110,24 @@ describe("Agent Tools MCP surface: a list written as JSON text (autobyteus-88)",
     }
   });
 
-  it("AMJ-E2E-002: run_in_computer argv as JSON text gets the answer the real list gets; other text is refused", async () => {
-    const base = { computerId: "cmp_mcp_json_text_no_such" };
+  it("AMJ-E2E-002: an extension's tool gets a list or object written as JSON text as the value it spells; other text is refused", async () => {
+    const real = { argv: ["echo", "hi"], sharedFolders: [{ name: "articles" }], autobyteus: { agentPackages: ["/pkg/writer"] } };
+    const asText = Object.fromEntries(Object.entries(real).map(([name, value]) => [name, JSON.stringify(value)]));
 
-    const real = await call("run_in_computer", { ...base, argv: ["echo", "hi"] });
-    const asText = await call("run_in_computer", { ...base, argv: JSON.stringify(["echo", "hi"]) });
-    expect(real.structured?.error?.code, answerOf(real)).not.toBe("COMPUTER_ARGUMENT_INVALID");
-    expect(answerOf(asText)).toBe(answerOf(real));
+    const fromValues = await call(PROBE_TOOL, real);
+    const fromText = await call(PROBE_TOOL, asText);
+    expect(fromValues.isError, answerOf(fromValues)).toBe(false);
+    expect(answerOf(fromText)).toBe(answerOf(fromValues));
+    expect(handled).toEqual([real, real]);
 
-    for (const text of ["echo hi", "", "{}"]) {
-      const refused = await call("run_in_computer", { ...base, argv: text });
-      expect(refused.isError, `argv ${JSON.stringify(text)}`).toBe(true);
-      expect(refused.structured?.error?.code, answerOf(refused)).toBe("COMPUTER_ARGUMENT_INVALID");
+    for (const [name, text, type] of [
+      ["argv", "echo hi", "array"], ["argv", "", "array"], ["argv", "{}", "array"],
+      ["sharedFolders", "articles", "array"], ["autobyteus", '["/pkg/writer"]', "object"],
+    ] as const) {
+      const refused = await call(PROBE_TOOL, { argv: ["ls"], [name]: text });
+      expect(refused.isError, `${name} ${JSON.stringify(text)}`).toBe(true);
+      expect(refused.text).toContain(`Invalid arguments for tool '${PROBE_TOOL}': data/${name} must be ${type}`);
     }
+    expect(handled).toHaveLength(2);
   });
 });

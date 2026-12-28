@@ -1,0 +1,478 @@
+{
+  "alpha": "agy_recovery_alpha_9d380524_3b21_417a_83d0_6999f_5983a8e597044a98866b18d28efa4668",
+  "diagOk": false,
+  "agy": [
+    46258
+  ],
+  "frames": [
+    {
+      "type": "CONNECTED",
+      "payload": {
+        "session_id": "36fae5b4-38b4-46ae-947b-7c48d96218d9",
+        "root_team_run_id": "agy_recovery_pair_9d380524_3b21_417a_83d0_6999f9_3b0ad9eb164a403da8b49ffdab32d36c"
+      }
+    },
+    {
+      "type": "TEAM_EXECUTION_VIEW_SNAPSHOT",
+      "payload": {
+        "root_team_run_id": "agy_recovery_pair_9d380524_3b21_417a_83d0_6999f9_3b0ad9eb164a403da8b49ffdab32d36c",
+        "base_change_sequence": 0,
+        "live_sequence_id": "076f4ac5-822f-4bd9-9c06-e39084af6134",
+        "last_message_change_sequence": 0,
+        "execution_tree": {
+          "created_at": "2026-12-25T12:02:35.588Z",
+          "archived_at": null,
+          "application_binding": null,
+          "handoffs": [],
+          "root_team": {
+            "address": "/",
+            "team_definition_id": "agy-recovery-pair-9d380524-3b21-417a-83d0-6999f93fc016",
+            "team_definition_name": "agy-recovery-pair-9d380524-3b21-417a-83d0-6999f93fc016",
+            "team_run_id": "agy_recovery_pair_9d380524_3b21_417a_83d0_6999f9_3b0ad9eb164a403da8b49ffdab32d36c",
+            "coordinator_address": "/alpha",
+            "default_launch_configuration": {
+              "runtime_kind": "antigravity_cli",
+              "llm_model_identifier": "gemini-4-hydrogen-medium",
+              "llm_config": null,
+              "auto_execute_tools": true,
+              "workspace_root_path": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-recovery-live-tkllFR/workspace"
+            },
+            "members": [
+              {
+                "kind": "configured_agent",
+                "address": "/alpha",
+                "agent_definition_id": "agy-recovery-alpha-9d380524-3b21-417a-83d0-6999f93fc016",
+                "role": null,
+                "description": null,
+                "agent_run_id": "agy_recovery_alpha_9d380524_3b21_417a_83d0_6999f_5983a8e597044a98866b18d28efa4668",
+                "platform_agent_run_id": null,
+                "launch_configuration": {
+                  "runtime_kind": "antigravity_cli",
+                  "llm_model_identifier": "gemini-4-hydrogen-medium",
+                  "llm_config": null,
+                  "auto_execute_tools": true,
+                  "workspace_root_path": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-recovery-live-tkllFR/workspace"
+                }
+              },
+              {
+                "kind": "configured_agent",
+                "address": "/beta",
+                "agent_definition_id": "agy-recovery-beta-9d380524-3b21-417a-83d0-6999f93fc016",
+                "role": null,
+                "description": null,
+                "agent_run_id": "agy_recovery_beta_9d380524_3b21_417a_83d0_6999f9_a999b4aaf86f478483ea1e02ff4bb7c2",
+                "platform_agent_run_id": null,
+                "launch_configuration": {
+                  "runtime_kind": "antigravity_cli",
+                  "llm_model_identifier": "gemini-4-hydrogen-medium",
+                  "llm_config": null,
+                  "auto_execute_tools": true,
+                  "workspace_root_path": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-recovery-live-tkllFR/workspace"
+                }
+              }
+            ]
+          }
+        },
+        "agent_statuses": [
+          {
+            "agent_run_id": "agy_recovery_alpha_9d380524_3b21_417a_83d0_6999f_5983a8e597044a98866b18d28efa4668",
+            "member_address": "/alpha",
+            "status": "offline",
+            "background_tasks_running": 0,
+            "last_turn_failed": false,
+            "trigger": null,
+            "tool_name": null,
+            "error_message": null,
+            "error_details": null,
+            "recoverableBlock": null
+          },
+          {
+            "agent_run_id": "agy_recovery_beta_9d380524_3b21_417a_83d0_6999f9_a999b4aaf86f478483ea1e02ff4bb7c2",
+            "member_address": "/beta",
+            "status": "offline",
+            "background_tasks_running": 0,
+            "last_turn_failed": false,
+            "trigger": null,
+            "tool_name": null,
+            "error_message": null,
+            "error_details": null,
+            "recoverableBlock": null
+          }
+        ],
+        "agent_input_states": []
+      }
+    },
+    {
+      "type": "RUN_TREE_SNAPSHOT",
+      "payload": {
+        "base_change_sequence": 0,
+        "rows": [
+          {
+            "key": "team:agy_recovery_pair_9d380524_3b21_417a_83d0_6999f9_3b0ad9eb164a403da8b49ffdab32d36c",
+            "parentKey": null,
+            "depth": 0,
+            "kind": "team",
+            "name": "agy_recovery_pair_9d380524_3b21_417a_83d0_6999f9_3b0ad9eb164a403da8b49ffdab32d36c",
+            "address": null,
+            "openTarget": {
+              "runKind": "agent_team",
+              "runId": "agy_recovery_pair_9d380524_3b21_417a_83d0_6999f9_3b0ad9eb164a403da8b49ffdab32d36c",
+              "agentRunId": "agy_recovery_alpha_9d380524_3b21_417a_83d0_6999f_5983a8e597044a98866b18d28efa4668"
+            },
+            "statusIds": [
+              "agy_recovery_pair_9d380524_3b21_417a_83d0_6999f9_3b0ad9eb164a403da8b49ffdab32d36c"
+            ],
+            "definitionId": "agy-recovery-pair-9d380524-3b21-417a-83d0-6999f93fc016"
+          },
+          {
+            "key": "team_member:agy_recovery_pair_9d380524_3b21_417a_83d0_6999f9_3b0ad9eb164a403da8b49ffdab32d36c:agy_recovery_alpha_9d380524_3b21_417a_83d0_6999f_5983a8e597044a98866b18d28efa4668",
+            "parentKey": "team:agy_recovery_pair_9d380524_3b21_417a_83d0_6999f9_3b0ad9eb164a403da8b49ffdab32d36c",
+            "depth": 1,
+            "kind": "team_member",
+            "name": "alpha",
+            "address": "/alpha",
+            "openTarget": {
+              "runKind": "agent_team",
+              "runId": "agy_recovery_pair_9d380524_3b21_417a_83d0_6999f9_3b0ad9eb164a403da8b49ffdab32d36c",
+              "agentRunId": "agy_recovery_alpha_9d380524_3b21_417a_83d0_6999f_5983a8e597044a98866b18d28efa4668"
+            },
+            "statusIds": [
+              "agy_recovery_alpha_9d380524_3b21_417a_83d0_6999f_5983a8e597044a98866b18d28efa4668"
+            ],
+            "definitionId": "agy-recovery-alpha-9d380524-3b21-417a-83d0-6999f93fc016"
+          },
+          {
+            "key": "team_member:agy_recovery_pair_9d380524_3b21_417a_83d0_6999f9_3b0ad9eb164a403da8b49ffdab32d36c:agy_recovery_beta_9d380524_3b21_417a_83d0_6999f9_a999b4aaf86f478483ea1e02ff4bb7c2",
+            "parentKey": "team:agy_recovery_pair_9d380524_3b21_417a_83d0_6999f9_3b0ad9eb164a403da8b49ffdab32d36c",
+            "depth": 1,
+            "kind": "team_member",
+            "name": "beta",
+            "address": "/beta",
+            "openTarget": {
+              "runKind": "agent_team",
+              "runId": "agy_recovery_pair_9d380524_3b21_417a_83d0_6999f9_3b0ad9eb164a403da8b49ffdab32d36c",
+              "agentRunId": "agy_recovery_beta_9d380524_3b21_417a_83d0_6999f9_a999b4aaf86f478483ea1e02ff4bb7c2"
+            },
+            "statusIds": [
+              "agy_recovery_beta_9d380524_3b21_417a_83d0_6999f9_a999b4aaf86f478483ea1e02ff4bb7c2"
+            ],
+            "definitionId": "agy-recovery-beta-9d380524-3b21-417a-83d0-6999f93fc016"
+          }
+        ]
+      }
+    },
+    {
+      "type": "TEAM_RUN_LIFECYCLE",
+      "payload": {
+        "is_active": true
+      }
+    },
+    {
+      "type": "AGENT_STATUS",
+      "payload": {
+        "recoverableBlock": null,
+        "status": "initializing",
+        "background_tasks_running": 0,
+        "last_turn_failed": false,
+        "trigger": "member_command",
+        "tool_name": null,
+        "error_message": null,
+        "error_details": null,
+        "change_sequence": 1,
+        "agent_run_id": "agy_recovery_alpha_9d380524_3b21_417a_83d0_6999f_5983a8e597044a98866b18d28efa4668"
+      }
+    },
+    {
+      "type": "AGENT_STATUS",
+      "payload": {
+        "recoverableBlock": null,
+        "status": "initializing",
+        "background_tasks_running": 0,
+        "last_turn_failed": false,
+        "trigger": null,
+        "tool_name": null,
+        "error_message": null,
+        "error_details": null,
+        "change_sequence": 2,
+        "agent_run_id": "agy_recovery_alpha_9d380524_3b21_417a_83d0_6999f_5983a8e597044a98866b18d28efa4668"
+      }
+    },
+    {
+      "type": "MEMBER_INPUT_MESSAGE",
+      "payload": {
+        "change_sequence": 3,
+        "recipient_agent_run_id": "agy_recovery_alpha_9d380524_3b21_417a_83d0_6999f_5983a8e597044a98866b18d28efa4668",
+        "message_id": "e2e-5073e71d-426a-46a1-a1a3-b7f978669be2",
+        "dedupe_key": "agent_run_input:e2e:e2e-5073e71d-426a-46a1-a1a3-b7f978669be2",
+        "content": "Remember the code CODE-TI-4d0ba7ab. Reply with exactly OK.",
+        "input_origin": "user_message",
+        "received_at": "2026-12-25T12:02:41.985Z",
+        "context_file_paths": [],
+        "sender_agent_run_id": null,
+        "parent_communication_message_id": null,
+        "sender_peer_node": null
+      }
+    },
+    {
+      "type": "AGENT_STATUS",
+      "payload": {
+        "recoverableBlock": null,
+        "status": "running",
+        "background_tasks_running": 0,
+        "last_turn_failed": false,
+        "trigger": null,
+        "tool_name": null,
+        "error_message": null,
+        "error_details": null,
+        "change_sequence": 4,
+        "agent_run_id": "agy_recovery_alpha_9d380524_3b21_417a_83d0_6999f_5983a8e597044a98866b18d28efa4668"
+      }
+    },
+    {
+      "type": "AGENT_STATUS",
+      "payload": {
+        "recoverableBlock": null,
+        "status": "running",
+        "background_tasks_running": 0,
+        "last_turn_failed": false,
+        "trigger": null,
+        "tool_name": null,
+        "error_message": null,
+        "error_details": null,
+        "change_sequence": 5,
+        "agent_run_id": "agy_recovery_alpha_9d380524_3b21_417a_83d0_6999f_5983a8e597044a98866b18d28efa4668"
+      }
+    },
+    {
+      "type": "AGENT_STATUS",
+      "payload": {
+        "recoverableBlock": null,
+        "status": "running",
+        "background_tasks_running": 0,
+        "last_turn_failed": false,
+        "trigger": null,
+        "tool_name": null,
+        "error_message": null,
+        "error_details": null,
+        "change_sequence": 6,
+        "agent_run_id": "agy_recovery_alpha_9d380524_3b21_417a_83d0_6999f_5983a8e597044a98866b18d28efa4668"
+      }
+    },
+    {
+      "type": "AGENT_STATUS",
+      "payload": {
+        "recoverableBlock": null,
+        "status": "running",
+        "background_tasks_running": 0,
+        "last_turn_failed": false,
+        "trigger": null,
+        "tool_name": null,
+        "error_message": null,
+        "error_details": null,
+        "change_sequence": 7,
+        "agent_run_id": "agy_recovery_alpha_9d380524_3b21_417a_83d0_6999f_5983a8e597044a98866b18d28efa4668"
+      }
+    },
+    {
+      "type": "AGENT_STATUS",
+      "payload": {
+        "recoverableBlock": null,
+        "status": "running",
+        "background_tasks_running": 0,
+        "last_turn_failed": false,
+        "trigger": null,
+        "tool_name": null,
+        "error_message": null,
+        "error_details": null,
+        "change_sequence": 8,
+        "agent_run_id": "agy_recovery_alpha_9d380524_3b21_417a_83d0_6999f_5983a8e597044a98866b18d28efa4668"
+      }
+    },
+    {
+      "type": "AGENT_STATUS",
+      "payload": {
+        "recoverableBlock": null,
+        "status": "running",
+        "background_tasks_running": 0,
+        "last_turn_failed": false,
+        "trigger": null,
+        "tool_name": null,
+        "error_message": null,
+        "error_details": null,
+        "change_sequence": 9,
+        "agent_run_id": "agy_recovery_alpha_9d380524_3b21_417a_83d0_6999f_5983a8e597044a98866b18d28efa4668"
+      }
+    },
+    {
+      "type": "AGENT_STATUS",
+      "payload": {
+        "recoverableBlock": null,
+        "status": "running",
+        "background_tasks_running": 0,
+        "last_turn_failed": false,
+        "trigger": null,
+        "tool_name": null,
+        "error_message": null,
+        "error_details": null,
+        "change_sequence": 10,
+        "agent_run_id": "agy_recovery_alpha_9d380524_3b21_417a_83d0_6999f_5983a8e597044a98866b18d28efa4668"
+      }
+    },
+    {
+      "type": "TOKEN_USAGE_UPDATED",
+      "payload": {
+        "usage_event_id": "aae396da-61d3-469d-acb2-c3226960da11",
+        "idempotency_key": "agy_step:e1ec0c84-3b78-4cca-b49b-f9861ddab415:1",
+        "observed_at": "2026-12-25T12:02:43.480Z",
+        "turn_id": "3ec95214-dcf1-4bc0-b12d-cbf7d9786d2a",
+        "llm_call_id": null,
+        "model_provider": "GEMINI",
+        "model_identifier": "gemini-4-hydrogen-medium",
+        "model_value": "gemini-4-hydrogen-medium",
+        "usage_scope": "per_call",
+        "input_token_semantic": "base_excludes_cache",
+        "standard_input_tokens": 9006,
+        "cache_miss_input_tokens": 9006,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": null,
+        "cache_creation_5m_input_tokens": null,
+        "cache_creation_1h_input_tokens": null,
+        "cache_state": "zero_reported",
+        "reasoning_output_tokens": 52,
+        "billable_output_tokens": 54,
+        "meter_delta_input_tokens": 9006,
+        "meter_delta_output_tokens": 54,
+        "meter_delta_total_tokens": 9060,
+        "input_price_per_million": null,
+        "output_price_per_million": null,
+        "cached_input_read_price_per_million": null,
+        "cached_input_write_price_per_million": null,
+        "cached_input_write_5m_price_per_million": null,
+        "cached_input_write_1h_price_per_million": null,
+        "estimated_api_input_cost": null,
+        "estimated_api_standard_input_cost": null,
+        "estimated_api_cache_read_input_cost": null,
+        "estimated_api_cache_creation_input_cost": null,
+        "estimated_api_cache_creation_5m_input_cost": null,
+        "estimated_api_cache_creation_1h_input_cost": null,
+        "estimated_api_output_cost": null,
+        "estimated_api_reasoning_output_cost": null,
+        "estimated_api_total_cost": null,
+        "currency": null,
+        "api_cost_status": "price_missing",
+        "missing_price_dimensions": [
+          "model_not_found"
+        ],
+        "pricing_policy_key": "autobyteus_model_catalog:GEMINI:gemini-4-hydrogen-medium",
+        "selected_pricing_tier_id": null,
+        "latest_prompt_tokens": 9006,
+        "effective_context_window_tokens": null,
+        "context_window_usage_percent": null,
+        "context_compaction_threshold_tokens": null,
+        "reports_model_call": true,
+        "output_throughput": {
+          "method": "end_to_end",
+          "output_tokens": 54,
+          "duration_ms": 1417
+        },
+        "run_summary_after_event": {
+          "run_id": "agy_recovery_alpha_9d380524_3b21_417a_83d0_6999f_5983a8e597044a98866b18d28efa4668",
+          "root_team_run_id": "agy_recovery_pair_9d380524_3b21_417a_83d0_6999f9_3b0ad9eb164a403da8b49ffdab32d36c",
+          "agent_definition_id": "agy-recovery-alpha-9d380524-3b21-417a-83d0-6999f93fc016",
+          "workspace_id": "agent_ws_52e881aebb7cbccc8cd2ab3d4f4d5757a060ccff382906f773636c50f2125135",
+          "gross_input_tokens": 9006,
+          "standard_input_tokens": 9006,
+          "cache_miss_input_tokens": 9006,
+          "cache_read_input_tokens": 0,
+          "cache_creation_input_tokens": 0,
+          "cache_creation_5m_input_tokens": 0,
+          "cache_creation_1h_input_tokens": 0,
+          "output_tokens": 54,
+          "reasoning_output_tokens": 52,
+          "billable_output_tokens": 54,
+          "total_tokens": 9060,
+          "cache_read_input_token_rate": 0,
+          "standard_input_token_rate": 1,
+          "cache_creation_input_token_rate": 0,
+          "cache_state": "zero_reported",
+          "estimated_api_input_cost": null,
+          "estimated_api_standard_input_cost": null,
+          "estimated_api_cache_read_input_cost": null,
+          "estimated_api_cache_creation_input_cost": null,
+          "estimated_api_cache_creation_5m_input_cost": null,
+          "estimated_api_cache_creation_1h_input_cost": null,
+          "estimated_api_output_cost": null,
+          "estimated_api_reasoning_output_cost": null,
+          "estimated_api_total_cost": null,
+          "currency": null,
+          "api_cost_status": "price_missing",
+          "missing_price_dimensions": [
+            "model_not_found"
+          ],
+          "pricing_policy_key": "autobyteus_model_catalog:GEMINI:gemini-4-hydrogen-medium",
+          "selected_pricing_tier_id": null,
+          "unit_prices": {
+            "standard_input": {
+              "status": "missing",
+              "price_per_million": null
+            },
+            "cache_read_input": {
+              "status": "not_applicable",
+              "price_per_million": null
+            },
+            "cache_creation_input": {
+              "status": "not_applicable",
+              "price_per_million": null
+            },
+            "cache_creation_5m_input": {
+              "status": "not_applicable",
+              "price_per_million": null
+            },
+            "cache_creation_1h_input": {
+              "status": "not_applicable",
+              "price_per_million": null
+            },
+            "output": {
+              "status": "missing",
+              "price_per_million": null
+            },
+            "reasoning_output": {
+              "status": "missing",
+              "price_per_million": null
+            }
+          },
+          "latest_prompt_tokens": 9006,
+          "effective_context_window_tokens": null,
+          "context_window_usage_percent": null,
+          "context_compaction_threshold_tokens": null,
+          "latest_model_provider": "GEMINI",
+          "latest_model_identifier": "gemini-4-hydrogen-medium",
+          "latest_selected_raw_model_id": null,
+          "has_cache_write_rate_assumption": false,
+          "latest_runtime_kind": "antigravity_cli",
+          "usage_report_count": 1,
+          "revision": 1,
+          "updated_at": "2026-12-25T12:02:43.480Z"
+        },
+        "quality_flags": [],
+        "change_sequence": 11,
+        "agent_run_id": "agy_recovery_alpha_9d380524_3b21_417a_83d0_6999f_5983a8e597044a98866b18d28efa4668"
+      }
+    },
+    {
+      "type": "AGENT_STATUS",
+      "payload": {
+        "recoverableBlock": null,
+        "status": "idle",
+        "background_tasks_running": 0,
+        "last_turn_failed": false,
+        "trigger": null,
+        "tool_name": null,
+        "error_message": null,
+        "error_details": null,
+        "change_sequence": 12,
+        "agent_run_id": "agy_recovery_alpha_9d380524_3b21_417a_83d0_6999f_5983a8e597044a98866b18d28efa4668"
+      }
+    }
+  ]
+}

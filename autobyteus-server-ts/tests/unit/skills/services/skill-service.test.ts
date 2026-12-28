@@ -144,15 +144,15 @@ describe("SkillService", () => {
     fs.mkdirSync(agentDir, { recursive: true });
     const definition = new AgentDefinition({ name: "Codex", description: "Test", instructions: "",
       skillNames: ["workflow"], sourceInfo: { agentDirPath: agentDir } });
-    expect(service.resolveConfiguredSkillBindingsForAgent(definition)).toEqual([
+    expect(service.resolveConfiguredSkillBindingsForAgent(definition, "general")).toEqual([
       { kind: "unresolved", name: "workflow" },
     ]);
     const globalRoot = writeSkill(skillsDir, "workflow", "Global", "Global content");
-    expect(service.resolveConfiguredSkillBindingsForAgent(definition)[0]).toMatchObject({ kind: "resolved",
+    expect(service.resolveConfiguredSkillBindingsForAgent(definition, "general")[0]).toMatchObject({ kind: "resolved",
       skill: { rootPath: globalRoot } });
     // A folder without a manifest is not a catalog copy; the catalog's copy still resolves.
     fs.mkdirSync(path.join(agentDir, "skills", "workflow"), { recursive: true });
-    expect(service.resolveConfiguredSkillBindingsForAgent(definition)[0]).toMatchObject({ kind: "resolved",
+    expect(service.resolveConfiguredSkillBindingsForAgent(definition, "general")[0]).toMatchObject({ kind: "resolved",
       skill: { rootPath: globalRoot } });
   });
 
@@ -164,9 +164,9 @@ describe("SkillService", () => {
     const definition = new AgentDefinition({ name: "Codex", description: "Test", instructions: "",
       skillNames: ["workflow"], sourceInfo: { agentDirPath: agentDir } });
     fs.writeFileSync(path.join(candidate, "SKILL.md"), "malformed");
-    expect(service.resolveConfiguredSkillBindingsForAgent(definition)).toEqual([{ kind: "unresolved", name: "workflow" }]);
+    expect(service.resolveConfiguredSkillBindingsForAgent(definition, "general")).toEqual([{ kind: "unresolved", name: "workflow" }]);
     writeSkillDirectory(candidate, "other", "Wrong name", "Body");
-    expect(service.resolveConfiguredSkillBindingsForAgent(definition)).toEqual([{ kind: "unresolved", name: "workflow" }]);
+    expect(service.resolveConfiguredSkillBindingsForAgent(definition, "general")).toEqual([{ kind: "unresolved", name: "workflow" }]);
   });
 
   it("never takes a symlinked skill folder into the catalog", () => {
@@ -179,7 +179,7 @@ describe("SkillService", () => {
     const definition = new AgentDefinition({ name: "Codex", description: "Test", instructions: "",
       skillNames: ["workflow"], sourceInfo: { agentDirPath: agentDir } });
     expect(service.getSkill("workflow")).toBeNull();
-    expect(service.resolveConfiguredSkillBindingsForAgent(definition)).toEqual([{ kind: "unresolved", name: "workflow" }]);
+    expect(service.resolveConfiguredSkillBindingsForAgent(definition, "general")).toEqual([{ kind: "unresolved", name: "workflow" }]);
   });
 
   it("does not loop on a cyclic nested skills link", () => {
@@ -189,7 +189,7 @@ describe("SkillService", () => {
     const definition = new AgentDefinition({ name: "Codex", description: "Test", instructions: "",
       skillNames: ["missing"] });
     expect(service.listSkills().map((skill) => skill.name)).toEqual(["present"]);
-    expect(service.resolveConfiguredSkillBindingsForAgent(definition)).toEqual([{ kind: "unresolved", name: "missing" }]);
+    expect(service.resolveConfiguredSkillBindingsForAgent(definition, "general")).toEqual([{ kind: "unresolved", name: "missing" }]);
   });
 
   it("lists and retrieves bundled package skills from canonical definition-root layouts", () => {
@@ -312,11 +312,11 @@ describe("SkillService", () => {
     const writer = new AgentDefinition({ id: "writer", name: "Writer", description: "Writes", instructions: "",
       skillNames: ["tone", "outline"], sourceInfo: { agentDirPath: agentDir } });
 
-    expect(service.resolveConfiguredSkillsForAgent(writer).map((skill) => skill.rootPath)).toEqual([
+    expect(service.resolveConfiguredSkillsForAgent(writer, "general").map((skill) => skill.rootPath)).toEqual([
       path.resolve(path.join(agentDir, "skills", "tone")),
       path.resolve(path.join(agentDir, "skills", "outline")),
     ]);
-    expect(service.resolveConfiguredSkillBindingsForAgent(writer)[0]).toEqual({ kind: "resolved",
+    expect(service.resolveConfiguredSkillBindingsForAgent(writer, "general")[0]).toEqual({ kind: "resolved",
       skill: expect.objectContaining({ name: "tone" }) });
   });
 
@@ -331,7 +331,7 @@ describe("SkillService", () => {
       instructions: "", skillNames: ["rubric", "review-style"], ownershipScope: "team_local",
       sourceInfo: { agentDirPath: agentDir, teamDirPath: teamDir } });
 
-    expect(service.resolveConfiguredSkillBindingsForAgent(reviewer).map((binding) =>
+    expect(service.resolveConfiguredSkillBindingsForAgent(reviewer, "general").map((binding) =>
       binding.kind === "resolved" ? binding.skill.rootPath : null)).toEqual([path.resolve(rubric), path.resolve(style)]);
   });
 
@@ -345,11 +345,11 @@ describe("SkillService", () => {
     const definition = new AgentDefinition({ name: "Reviewer", description: "Reviews", instructions: "",
       skillNames: ["style"], sourceInfo: { agentDirPath: agentDir } });
 
-    expect(service.resolveConfiguredSkillBindingsForAgent(definition)[0]).toMatchObject({ kind: "resolved",
+    expect(service.resolveConfiguredSkillBindingsForAgent(definition, "general")[0]).toMatchObject({ kind: "resolved",
       skill: { rootPath: globalRoot } });
     const allInstalled = new AgentDefinition({ name: "Daily Assistant", description: "All", instructions: "",
       skillNames: [], skillScope: "ALL_INSTALLED" });
-    const fromCatalog = service.resolveConfiguredSkillBindingsForAgent(allInstalled)
+    const fromCatalog = service.resolveConfiguredSkillBindingsForAgent(allInstalled, "general")
       .find((binding) => binding.kind === "resolved" && binding.skill.name === "style");
     expect(fromCatalog).toMatchObject({ kind: "resolved", skill: { rootPath: globalRoot } });
   });
@@ -363,7 +363,7 @@ describe("SkillService", () => {
     fs.mkdirSync(leadDir, { recursive: true });
 
     const resolved = service.resolveConfiguredSkillsForAgent(new AgentDefinition({ id: "desk-lead", name: "Desk Lead",
-      description: "Lead", instructions: "", skillNames: ["desk-alpha"], sourceInfo: { agentDirPath: leadDir } }));
+      description: "Lead", instructions: "", skillNames: ["desk-alpha"], sourceInfo: { agentDirPath: leadDir } }), "general");
 
     expect(resolved.map((skill) => skill.rootPath)).toEqual([path.resolve(helperSkill)]);
   });
@@ -383,7 +383,7 @@ describe("SkillService", () => {
         instructions: "",
         skillNames: ["writer-style"],
         sourceInfo: { agentDirPath: agentDir },
-      }),
+      }), "general"
     );
 
     expect(resolved).toEqual([]);
@@ -401,7 +401,7 @@ describe("SkillService", () => {
         instructions: "",
         skillNames: ["global_skill"],
         sourceInfo: { agentDirPath: path.join(tempRoot, "package-root", "agents", "writer") },
-      }),
+      }), "general"
     );
 
     expect(resolved).toHaveLength(1);
@@ -420,13 +420,13 @@ describe("SkillService", () => {
       skillNames: ["global_skill", "missing-safe", "../unsafe", "also-missing"],
     });
 
-    const bindings = service.resolveConfiguredSkillBindingsForAgent(definition);
+    const bindings = service.resolveConfiguredSkillBindingsForAgent(definition, "general");
 
     expect(bindings).toHaveLength(3);
     expect(bindings[0]).toMatchObject({ kind: "resolved", skill: { name: "global_skill" } });
     expect(bindings[1]).toEqual({ kind: "unresolved", name: "missing-safe" });
     expect(bindings[2]).toEqual({ kind: "unresolved", name: "also-missing" });
-    expect(service.resolveConfiguredSkillsForAgent(definition).map((skill) => skill.name)).toEqual(["global_skill"]);
+    expect(service.resolveConfiguredSkillsForAgent(definition, "general").map((skill) => skill.name)).toEqual(["global_skill"]);
     expect(warnSpy).toHaveBeenCalledWith(expect.stringContaining("Recording an unresolved binding"));
     expect(warnSpy).toHaveBeenCalledWith(expect.stringContaining("Skipping unsafe configured skill name"));
   });
@@ -444,7 +444,7 @@ describe("SkillService", () => {
         instructions: "",
         skillNames: ["../escape", "a/b", "a\\b", ".", "..", ""],
         sourceInfo: { agentDirPath: agentDir },
-      }),
+      }), "general"
     );
 
     expect(resolved).toEqual([]);
@@ -461,7 +461,7 @@ describe("SkillService", () => {
 
     const resolved = service.resolveConfiguredSkillsForAgent(new AgentDefinition({ id: "editorial:reviewer",
       name: "Reviewer", description: "Reviews", instructions: "", skillNames: ["rubric"], ownershipScope: "team_local",
-      sourceInfo: { agentDirPath: agentDir, teamDirPath: teamDir } }));
+      sourceInfo: { agentDirPath: agentDir, teamDirPath: teamDir } }), "general");
 
     expect(resolved).toEqual([]);
     expect(service.getSkill("wrong-agent-name")?.rootPath).toBe(path.resolve(path.join(agentDir, "skills", "rubric")));

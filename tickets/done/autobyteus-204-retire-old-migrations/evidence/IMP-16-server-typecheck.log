@@ -1,0 +1,11 @@
+# check: IMP-16
+# command: (cd autobyteus-server-ts; pnpm typecheck)
+# commit: 17456a0c22 plus 3 changed tracked files
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, env -i with PATH HOME(temporary) TMPDIR
+# date: 2026-12-27 09:20 CET, load 51.63 42.52 39.21
+# excerpt: of 38 lines, those matching /\[typecheck\]/ and the exit line
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 11.7s
+[typecheck] server tests (tsconfig.tests.json): 712 errors, exit 2, 37.9s
+[typecheck] production errors: 0; test-file errors: 712 in 242 files (baseline 712 in 242 files)
+[typecheck] PASS
+exit 0

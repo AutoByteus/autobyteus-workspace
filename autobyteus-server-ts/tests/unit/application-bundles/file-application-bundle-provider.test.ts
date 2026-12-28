@@ -325,6 +325,34 @@ describe("FileApplicationBundleProvider", () => {
     services.close();
   });
 
+  it("reads the ticked extensions of an application's own agent and of its team's member (autobyteus-961)", async () => {
+    await writeBundle();
+    const applicationRoot = path.join(builtInRoot, "applications", "sample-app");
+    await writeFile(path.join(applicationRoot, "agent-teams", "sample-team", "agents", "sample-agent", "agent-config.json"),
+      JSON.stringify({ extensionIds: ["computer-engine", "desktop-control"] }));
+    await writeFile(path.join(applicationRoot, "agents", "direct", "agent.md"), "---\nname: Direct\ndescription: Test\n---\n\nExact instructions.\n");
+    await writeFile(path.join(applicationRoot, "agents", "direct", "agent-config.json"), JSON.stringify({ extensionIds: ["computer-engine"] }));
+    const bundleProvider = buildProvider();
+    const [bundle] = await bundleProvider.listBundles();
+    const agentSources = bundleProvider.buildApplicationOwnedAgentSources(bundle!);
+    const teamSources = bundleProvider.buildApplicationOwnedTeamSources(bundle!);
+    const agents = new FileAgentDefinitionProvider({
+      appConfig: {
+        getAgentsDir: () => path.join(appDataRoot, "agents"), getAgentTeamsDir: () => path.join(appDataRoot, "agent-teams"),
+        getAgentOrgsDir: () => path.join(appDataRoot, "agent-orgs"), getAdditionalAgentPackageRoots: () => [],
+      } as unknown as AppConfig,
+      applicationBundleService: {
+        getApplicationOwnedAgentSourceById: async (id: string) => agentSources.find(source => source.definitionId === id) ?? null,
+        getApplicationOwnedTeamSourceById: async (id: string) => teamSources.find(source => source.definitionId === id) ?? null,
+      } as unknown as ApplicationBundleService,
+    });
+
+    expect(await agents.getById(agentSources[0]!.definitionId))
+      .toMatchObject({ ownershipScope: "application_owned", extensionIds: ["computer-engine"] });
+    expect(await agents.getById(buildTeamLocalAgentDefinitionId(teamSources[0]!.definitionId, "sample-agent")))
+      .toMatchObject({ ownershipScope: "team_local", extensionIds: ["computer-engine", "desktop-control"] });
+  });
+
   it("treats an empty managed built-in application root as a valid steady state", async () => {
     const provider = buildProvider();
 
@@ -530,6 +558,28 @@ describe("FileApplicationBundleProvider", () => {
     ["an unknown kind", [{ key: "x", label: "X", kind: "file" }], "kind is unsupported"],
   ])("quarantines an application that declares %s, naming the field", async (_name, configurationFields, message) => {
     await writeBundle(builtInRoot, { manifestOverrides: { configurationFields } });
+
+    const snapshot = await buildProvider().getCatalogSnapshot();
+
+    expect(snapshot.applications).toHaveLength(0);
+    expect(snapshot.diagnostics).toHaveLength(1);
+    expect(snapshot.diagnostics[0]?.message).toContain(message);
+  });
+
+  it("keeps the required extensions on the bundle in declared order, and none when not declared (autobyteus-72)", async () => {
+    await writeBundle(builtInRoot, { manifestOverrides: { requiredExtensions: ["voice-input", "computer-engine"] } });
+    expect((await buildProvider().listBundles())[0]?.requiredExtensions).toEqual(["voice-input", "computer-engine"]);
+
+    await writeBundle();
+    expect((await buildProvider().listBundles())[0]?.requiredExtensions).toEqual([]);
+  });
+
+  it.each([
+    ["not an array", "computer-engine", "requiredExtensions must be an array of extension ids."],
+    ["an entry that is not a non-empty text", [7], "requiredExtensions[0] must be an extension id."],
+    ["the same id twice", ["computer-engine", "computer-engine"], "requiredExtensions contains duplicate id 'computer-engine'."],
+  ])("quarantines an application whose requiredExtensions is %s, naming the field (autobyteus-72)", async (_name, requiredExtensions, message) => {
+    await writeBundle(builtInRoot, { manifestOverrides: { requiredExtensions } });
 
     const snapshot = await buildProvider().getCatalogSnapshot();
 

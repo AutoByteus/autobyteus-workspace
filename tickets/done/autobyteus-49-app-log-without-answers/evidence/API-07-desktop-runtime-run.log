@@ -1,0 +1,228 @@
+Check: API-07. The desktop app's runtime: the built server and its workers on Electron's Node, started as the desktop starts them.
+Command: umask 022; under env -i: ELECTRON_RUN_AS_NODE=1 <electron 42.11.16, from the download cache, sha256 as in the electron package's checksums.json>
+  evidence/API-probe-message-channel.mjs studio <evidence folder>
+Commit: 486a97448a (code abfd399c50). Environment: Linux 7.0.0-48-generic, Electron 42.11.16 (Node 24.19.0). Date: 2026-12-23 07:14.
+Look for: 'node v24.19.0, electron 42.11.16', 'PASS API-07' lines and 'SUMMARY studio: N passed, 0 failed'.
+
+     server started with electron (node v24.19.0, electron 42.11.16)
+     Studio: worker pid 1580101, node v24.19.0, electron 42.11.16
+PASS API-07 Studio: the marked query answer arrives
+PASS API-07 Studio: the marked notification arrives on the page's socket
+PASS API-07 Studio: the marked WebSocket frame arrives from the backend
+PASS API-07 Studio: the marked input of the backend's call into AutoByteus arrives (the run sends it to the model)
+PASS API-07 Studio: the failing request answers its message | status 500
+PASS API-07 Studio: a 3600000-byte multi-byte answer arrives identical | 420 ms
+PASS API-07 Studio: an answer right after output without a line break arrives identical | 169 ms
+PASS API-07 Studio: the printed line is in worker.stdout.log
+PASS API-07 Studio: the child process's printed line is in worker.stdout.log
+PASS API-07 Studio: the output without a line break is in worker.stdout.log
+PASS API-07 Studio: the error's stack is in worker.stderr.log
+PASS API-07 Studio: worker.stdout.log holds no JSON-RPC message
+PASS API-07 desktop runtime: the worker runs on Electron's Node | electron 42.11.16
+     Studio: 84 files under logs folders:
+       applications/configuration-probe/logs/worker.stderr.log (1122 bytes)
+       applications/configuration-probe/logs/worker.stdout.log (154 bytes)
+       logs/app-data-migrations/20260517_team_run_metadata_member_tree-2026-12-23T06-15-11-744Z.log (203 bytes)
+       logs/app-data-migrations/20260521_run_history_index_v2-2026-12-23T06-15-16-746Z.log (196 bytes)
+       logs/app-data-migrations/20260521_team_run_history_index_v2-2026-12-23T06-15-16-344Z.log (195 bytes)
+       logs/app-data-migrations/20260617_raw_trace_rotation_layout-2026-12-23T06-15-14-280Z.log (195 bytes)
+       logs/app-data-migrations/20260623_remove_self_evolution_run_metadata-2026-12-23T06-15-15-988Z.log (213 bytes)
+       logs/app-data-migrations/20260701_team_communication_projection_addresses-2026-12-23T06-15-15-688Z.log (220 bytes)
+       logs/app-data-migrations/20260706_remove_global_skill_discovery_mode-2026-12-23T06-15-11-454Z.log (213 bytes)
+       logs/app-data-migrations/20260707_raw_trace_active_file_name-2026-12-23T06-15-14-531Z.log (197 bytes)
+       logs/app-data-migrations/20260727_custom_provider_v1_secret_migration-2026-12-23T06-15-11-193Z.log (301 bytes)
+       logs/app-data-migrations/20260730_token_usage_custom_provider_model_value_backfill-2026-12-23T06-15-12-879Z.log (338 bytes)
+       logs/app-data-migrations/20260730_token_usage_provider_name_snapshot_backfill-2026-12-23T06-15-13-130Z.log (330 bytes)
+       logs/app-data-migrations/20260731_migrate_native_working_context_snapshots_v5-2026-12-23T06-15-15-164Z.log (230 bytes)
+       logs/app-data-migrations/20260731_remove_external_runtime_working_context_snapshots-2026-12-23T06-15-14-000Z.log (232 bytes)
+       logs/app-data-migrations/20260803_custom_provider_readable_identity-2026-12-23T06-15-17-014Z.log (519 bytes)
+       logs/app-data-migrations/20260814_team_run_execution_tree_v1-2026-12-23T06-15-12-049Z.log (493 bytes)
+       logs/app-data-migrations/20260819_token_usage_run_records_v1-2026-12-23T06-15-13-385Z.log (348 bytes)
+       logs/app-data-migrations/20260823_repair_team_agent_memory_layout-2026-12-23T06-15-12-328Z.log (197 bytes)
+       logs/app-data-migrations/20260824_team_run_execution_tree_v2-2026-12-23T06-15-12-603Z.log (198 bytes)
+       logs/app-data-migrations/20260901_agent_org_flat_team_families_v1-2026-12-23T06-15-13-652Z.log (210 bytes)
+       logs/app-data-migrations/20260905_agent_org_history_first_message_summary_v1-2026-12-23T06-15-15-431Z.log (217 bytes)
+       logs/app-data-migrations/20260924_remove_external_messaging_data-2026-12-23T06-15-17-283Z.log (1278 bytes)
+       logs/app-data-migrations/20260926_team_context_file_execution_locators_v1-2026-12-23T06-15-14-896Z.log (214 bytes)
+       logs/app-data-migrations/20261005_projects_per_folder_v1-2026-12-23T06-15-17-574Z.log (195 bytes)
+       logs/app-data-migrations/20261006_remove_built_in_project_task_manager-2026-12-23T06-15-18-515Z.log (494 bytes)
+       logs/app-data-migrations/20261015_collaborators_to_delegated_runs_v1-2026-12-23T06-15-18-799Z.log (200 bytes)
+       logs/app-data-migrations/20261017_project_task_keys_v1-2026-12-23T06-15-17-940Z.log (187 bytes)
+       logs/app-data-migrations/20261017_task_agent_own_run_v1-2026-12-23T06-15-19-083Z.log (185 bytes)
+       logs/app-data-migrations/20261018_append_only_message_logs_v1-2026-12-23T06-15-19-369Z.log (186 bytes)
+       logs/app-data-migrations/20261019_delegated_copy_own_file_complete_v1-2026-12-23T06-15-19-919Z.log (214 bytes)
+       logs/app-data-migrations/20261019_remove_work_trace_exports-2026-12-23T06-15-19-643Z.log (192 bytes)
+       logs/app-data-migrations/20261020_remove_skill_improvement_data-2026-12-23T06-15-20-248Z.log (193 bytes)
+       logs/app-data-migrations/20261024_memory_sync_source_id_names-2026-12-23T06-15-20-777Z.log (1170 bytes)
+       logs/app-data-migrations/20261024_node_identity_file_name-2026-12-23T06-15-20-509Z.log (544 bytes)
+       logs/app-data-migrations/20261025_project_task_titles-2026-12-23T06-15-18-223Z.log (179 bytes)
+       logs/app-data-migrations/20261030_raw_trace_manifest_runtime_names-2026-12-23T06-15-21-049Z.log (199 bytes)
+       logs/app-data-migrations/20261111_delegated_runs_own_runs_v1-2026-12-23T06-15-21-293Z.log (200 bytes)
+       logs/app-data-migrations/20261114_preserved_items_after_append_only_logs_v1-2026-12-23T06-15-22-154Z.log (250 bytes)
+       logs/app-data-migrations/20261114_preserved_items_after_collaborators_to_delegated_runs_v1-2026-12-23T06-15-23-197Z.log (272 bytes)
+       logs/app-data-migrations/20261114_preserved_items_after_org_flat_team_families_v1-2026-12-23T06-15-22-947Z.log (260 bytes)
+       logs/app-data-migrations/20261114_preserved_items_after_own_file_complete_v1-2026-12-23T06-15-21-805Z.log (259 bytes)
+       logs/app-data-migrations/20261114_preserved_items_after_remove_skill_improvement_data-2026-12-23T06-15-23-706Z.log (262 bytes)
+       logs/app-data-migrations/20261114_preserved_items_after_task_agent_own_run_v1-2026-12-23T06-15-21-537Z.log (246 bytes)
+       logs/app-data-migrations/20261114_preserved_items_after_team_run_execution_tree_v1-2026-12-23T06-15-22-423Z.log (256 bytes)
+       logs/app-data-migrations/20261114_preserved_items_after_team_run_execution_tree_v2-2026-12-23T06-15-22-689Z.log (256 bytes)
+       logs/app-data-migrations/20261114_preserved_items_after_team_run_history_index_v2-2026-12-23T06-15-23-455Z.log (254 bytes)
+       logs/app-data-migrations/20261118_remove_retired_built_in_agents-2026-12-23T06-15-23-962Z.log (761 bytes)
+       logs/app-data-migrations/20261119_delegated_run_own_attachment_links-2026-12-23T06-15-24-205Z.log (218 bytes)
+       logs/app-data-migrations/20261119_delegated_run_own_attachment_links_after_task_agent_own_run-2026-12-23T06-15-24-479Z.log (293 bytes)
+       logs/app-data-migrations/20261122_agent_org_units_after_agent_org_history_first_message_summary_v1-2026-12-23T06-15-30-251Z.log (271 bytes)
+       logs/app-data-migrations/20261122_agent_org_units_after_append_only_message_logs_v1-2026-12-23T06-15-25-586Z.log (241 bytes)
+       logs/app-data-migrations/20261122_agent_org_units_after_collaborators_to_delegated_runs_v1-2026-12-23T06-15-30-817Z.log (255 bytes)
+       logs/app-data-migrations/20261122_agent_org_units_after_delegated_copy_own_file_complete_v1-2026-12-23T06-15-31-401Z.log (257 bytes)
+       logs/app-data-migrations/20261122_agent_org_units_after_delegated_run_own_attachment_links-2026-12-23T06-15-29-694Z.log (255 bytes)
+       logs/app-data-migrations/20261122_agent_org_units_after_delegated_run_own_attachment_links_after_task_agent_own_run-2026-12-23T06-15-29-968Z.log (305 bytes)
+       logs/app-data-migrations/20261122_agent_org_units_after_delegated_runs_own_runs_v1-2026-12-23T06-15-25-840Z.log (239 bytes)
+       logs/app-data-migrations/20261122_agent_org_units_after_org_flat_team_families_v1-2026-12-23T06-15-25-007Z.log (243 bytes)
+       logs/app-data-migrations/20261122_agent_org_units_after_preserved_items_after_append_only_logs_v1-2026-12-23T06-15-26-677Z.log (269 bytes)
+       logs/app-data-migrations/20261122_agent_org_units_after_preserved_items_after_collaborators_to_delegated_runs_v1-2026-12-23T06-15-27-856Z.log (299 bytes)
+       logs/app-data-migrations/20261122_agent_org_units_after_preserved_items_after_org_flat_team_families_v1-2026-12-23T06-15-27-557Z.log (281 bytes)
+       logs/app-data-migrations/20261122_agent_org_units_after_preserved_items_after_own_file_complete_v1-2026-12-23T06-15-26-374Z.log (271 bytes)
+       logs/app-data-migrations/20261122_agent_org_units_after_preserved_items_after_remove_skill_improvement_data-2026-12-23T06-15-28-400Z.log (289 bytes)
+       logs/app-data-migrations/20261122_agent_org_units_after_preserved_items_after_task_agent_own_run_v1-2026-12-23T06-15-26-115Z.log (273 bytes)
+       logs/app-data-migrations/20261122_agent_org_units_after_preserved_items_after_team_run_execution_tree_v1-2026-12-23T06-15-27-015Z.log (283 bytes)
+       logs/app-data-migrations/20261122_agent_org_units_after_preserved_items_after_team_run_execution_tree_v2-2026-12-23T06-15-27-259Z.log (283 bytes)
+       logs/app-data-migrations/20261122_agent_org_units_after_preserved_items_after_team_run_history_index_v2-2026-12-23T06-15-28-125Z.log (281 bytes)
+       logs/app-data-migrations/20261122_agent_org_units_after_raw_trace_active_file_name-2026-12-23T06-15-29-427Z.log (239 bytes)
+       logs/app-data-migrations/20261122_agent_org_units_after_raw_trace_rotation_layout-2026-12-23T06-15-28-759Z.log (237 bytes)
+       logs/app-data-migrations/20261122_agent_org_units_after_run_history_index_v2-2026-12-23T06-15-25-290Z.log (227 bytes)
+       logs/app-data-migrations/20261122_agent_org_units_after_task_agent_own_run_v1-2026-12-23T06-15-31-128Z.log (229 bytes)
+       logs/app-data-migrations/20261122_agent_org_units_after_team_communication_projection_addresses-2026-12-23T06-15-29-017Z.log (265 bytes)
+       logs/app-data-migrations/20261122_agent_org_units_after_team_context_file_execution_locators_v1-2026-12-23T06-15-30-526Z.log (265 bytes)
+       logs/app-data-migrations/20261122_agent_org_units_own_runs_v1-2026-12-23T06-15-24-768Z.log (196 bytes)
+       logs/app-data-migrations/20261130_message_sender_marks-2026-12-23T06-15-31-644Z.log (200 bytes)
+       logs/app-data-migrations/20261201_peers_to_node_keys-2026-12-23T06-15-31-895Z.log (766 bytes)
+       logs/app-data-migrations/20261204_application_short_folders-2026-12-23T06-15-32-285Z.log (190 bytes)
+       logs/app-data-migrations/20261206_extension_private_network_tailscale_id-2026-12-23T06-15-32-535Z.log (510 bytes)
+       logs/app-data-migrations/20261206_peer_private_network_provider-2026-12-23T06-15-32-775Z.log (494 bytes)
+       logs/app-data-migrations/20261207_sandboxes_to_computers-2026-12-23T06-15-33-057Z.log (1572 bytes)
+       logs/app-data-migrations/20261211_remove_docker_desktop_computers-2026-12-23T06-15-33-318Z.log (498 bytes)
+       logs/app-data-migrations/20261216_remove_old_model_routing_logs-2026-12-23T06-15-33-569Z.log (198 bytes)
+       logs/app-data-migrations/20261220_label_saved_keys-2026-12-23T06-15-33-987Z.log (303 bytes)
+       logs/server.log (17297 bytes)
+PASS API-07 Studio: no file under any logs folder holds a mark of an answer, notification, frame or call | searched answer, notice, call, frame, unterminatedAnswer, large
+PASS API-07 Studio: the server.log file is among the searched files
+PASS API-07 Studio: control, the same search finds the printed line
+PASS API-07 Studio: the server process's own output holds no mark
+     ----- Studio (worker.stdout.log), whole file -----
+     | configuration-probe started; secret states: {"apiKey":"NOT_SET"}
+     | mk49-printed-34305e94
+     | mk49-child-34305e94
+     | mk49-partial-34305e94mk49-childpartial-34305e94
+     ----- end -----
+     ----- Studio (worker.stderr.log), whole file -----
+     | Application backend request invokeApplicationQuery failed:
+     | Error: mk49-error-34305e94
+     |     at failMarked (file:///tmp/aabl49-api-e2e-3Nm0oLfB/tmp/aabl49-pkg-dVoLKK/package/applications/configuration-probe/backend/dist/entry.mjs:38:48)
+     |     at ApplicationBackendHost.invokeQuery (file:///home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-49-app-log-without-answers/autobyteus-server-ts/dist/application-engine/worker/
+     |     at Interface.<anonymous> (file:///home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-49-app-log-without-answers/autobyteus-server-ts/dist/application-engine/worker/application-w
+     |     at Interface.emit (node:events:509:28)
+     |     at [_onLine] [as _onLine] (node:internal/readline/interface:465:12)
+     |     at [_normalWrite] [as _normalWrite] (node:internal/readline/interface:647:22)
+     |     at Socket.ondata (node:internal/readline/interface:263:23)
+     |     at Socket.emit (node:events:509:28)
+     |     at addChunk (node:internal/streams/readable:563:12)
+     |     at readableAddChunkPushByteMode (node:internal/streams/readable:514:3)
+     | 
+     ----- end -----
+PASS API-07 reload: onStop finished every step and the worker exited 0 | "step 1\nstep 2\nstep 3\nstep 4\nstep 5\nexit 0\n"
+PASS API-07 reload: what onStop printed is in the logs
+PASS API-07 reload: a new worker answers | pid 1580101 -> 1580133
+PASS API-07 quit: onStop finished every step and the worker exited 0 | "step 1\nstep 2\nstep 3\nstep 4\nstep 5\nexit 0\n"
+PASS API-07 quit: what onStop printed is in the logs
+PASS API-07 host killed: the worker is gone
+PASS API-07 host killed: onStop finished every step and the worker exited 0 | "step 1\nstep 2\nstep 3\nstep 4\nstep 5\nexit 0\n"
+     Studio, after the three stops: 84 files under logs folders:
+       applications/configuration-probe/logs/worker.stderr.log (1332 bytes)
+       applications/configuration-probe/logs/worker.stdout.log (714 bytes)
+       logs/app-data-migrations/20260517_team_run_metadata_member_tree-2026-12-23T06-15-11-744Z.log (203 bytes)
+       logs/app-data-migrations/20260521_run_history_index_v2-2026-12-23T06-15-16-746Z.log (196 bytes)
+       logs/app-data-migrations/20260521_team_run_history_index_v2-2026-12-23T06-15-16-344Z.log (195 bytes)
+       logs/app-data-migrations/20260617_raw_trace_rotation_layout-2026-12-23T06-15-14-280Z.log (195 bytes)
+       logs/app-data-migrations/20260623_remove_self_evolution_run_metadata-2026-12-23T06-15-15-988Z.log (213 bytes)
+       logs/app-data-migrations/20260701_team_communication_projection_addresses-2026-12-23T06-15-15-688Z.log (220 bytes)
+       logs/app-data-migrations/20260706_remove_global_skill_discovery_mode-2026-12-23T06-15-11-454Z.log (213 bytes)
+       logs/app-data-migrations/20260707_raw_trace_active_file_name-2026-12-23T06-15-14-531Z.log (197 bytes)
+       logs/app-data-migrations/20260727_custom_provider_v1_secret_migration-2026-12-23T06-15-11-193Z.log (301 bytes)
+       logs/app-data-migrations/20260730_token_usage_custom_provider_model_value_backfill-2026-12-23T06-15-12-879Z.log (338 bytes)
+       logs/app-data-migrations/20260730_token_usage_provider_name_snapshot_backfill-2026-12-23T06-15-13-130Z.log (330 bytes)
+       logs/app-data-migrations/20260731_migrate_native_working_context_snapshots_v5-2026-12-23T06-15-15-164Z.log (230 bytes)
+       logs/app-data-migrations/20260731_remove_external_runtime_working_context_snapshots-2026-12-23T06-15-14-000Z.log (232 bytes)
+       logs/app-data-migrations/20260803_custom_provider_readable_identity-2026-12-23T06-15-17-014Z.log (519 bytes)
+       logs/app-data-migrations/20260814_team_run_execution_tree_v1-2026-12-23T06-15-12-049Z.log (493 bytes)
+       logs/app-data-migrations/20260819_token_usage_run_records_v1-2026-12-23T06-15-13-385Z.log (348 bytes)
+       logs/app-data-migrations/20260823_repair_team_agent_memory_layout-2026-12-23T06-15-12-328Z.log (197 bytes)
+       logs/app-data-migrations/20260824_team_run_execution_tree_v2-2026-12-23T06-15-12-603Z.log (198 bytes)
+       logs/app-data-migrations/20260901_agent_org_flat_team_families_v1-2026-12-23T06-15-13-652Z.log (210 bytes)
+       logs/app-data-migrations/20260905_agent_org_history_first_message_summary_v1-2026-12-23T06-15-15-431Z.log (217 bytes)
+       logs/app-data-migrations/20260924_remove_external_messaging_data-2026-12-23T06-15-17-283Z.log (1278 bytes)
+       logs/app-data-migrations/20260926_team_context_file_execution_locators_v1-2026-12-23T06-15-14-896Z.log (214 bytes)
+       logs/app-data-migrations/20261005_projects_per_folder_v1-2026-12-23T06-15-17-574Z.log (195 bytes)
+       logs/app-data-migrations/20261006_remove_built_in_project_task_manager-2026-12-23T06-15-18-515Z.log (494 bytes)
+       logs/app-data-migrations/20261015_collaborators_to_delegated_runs_v1-2026-12-23T06-15-18-799Z.log (200 bytes)
+       logs/app-data-migrations/20261017_project_task_keys_v1-2026-12-23T06-15-17-940Z.log (187 bytes)
+       logs/app-data-migrations/20261017_task_agent_own_run_v1-2026-12-23T06-15-19-083Z.log (185 bytes)
+       logs/app-data-migrations/20261018_append_only_message_logs_v1-2026-12-23T06-15-19-369Z.log (186 bytes)
+       logs/app-data-migrations/20261019_delegated_copy_own_file_complete_v1-2026-12-23T06-15-19-919Z.log (214 bytes)
+       logs/app-data-migrations/20261019_remove_work_trace_exports-2026-12-23T06-15-19-643Z.log (192 bytes)
+       logs/app-data-migrations/20261020_remove_skill_improvement_data-2026-12-23T06-15-20-248Z.log (193 bytes)
+       logs/app-data-migrations/20261024_memory_sync_source_id_names-2026-12-23T06-15-20-777Z.log (1170 bytes)
+       logs/app-data-migrations/20261024_node_identity_file_name-2026-12-23T06-15-20-509Z.log (544 bytes)
+       logs/app-data-migrations/20261025_project_task_titles-2026-12-23T06-15-18-223Z.log (179 bytes)
+       logs/app-data-migrations/20261030_raw_trace_manifest_runtime_names-2026-12-23T06-15-21-049Z.log (199 bytes)
+       logs/app-data-migrations/20261111_delegated_runs_own_runs_v1-2026-12-23T06-15-21-293Z.log (200 bytes)
+       logs/app-data-migrations/20261114_preserved_items_after_append_only_logs_v1-2026-12-23T06-15-22-154Z.log (250 bytes)
+       logs/app-data-migrations/20261114_preserved_items_after_collaborators_to_delegated_runs_v1-2026-12-23T06-15-23-197Z.log (272 bytes)
+       logs/app-data-migrations/20261114_preserved_items_after_org_flat_team_families_v1-2026-12-23T06-15-22-947Z.log (260 bytes)
+       logs/app-data-migrations/20261114_preserved_items_after_own_file_complete_v1-2026-12-23T06-15-21-805Z.log (259 bytes)
+       logs/app-data-migrations/20261114_preserved_items_after_remove_skill_improvement_data-2026-12-23T06-15-23-706Z.log (262 bytes)
+       logs/app-data-migrations/20261114_preserved_items_after_task_agent_own_run_v1-2026-12-23T06-15-21-537Z.log (246 bytes)
+       logs/app-data-migrations/20261114_preserved_items_after_team_run_execution_tree_v1-2026-12-23T06-15-22-423Z.log (256 bytes)
+       logs/app-data-migrations/20261114_preserved_items_after_team_run_execution_tree_v2-2026-12-23T06-15-22-689Z.log (256 bytes)
+       logs/app-data-migrations/20261114_preserved_items_after_team_run_history_index_v2-2026-12-23T06-15-23-455Z.log (254 bytes)
+       logs/app-data-migrations/20261118_remove_retired_built_in_agents-2026-12-23T06-15-23-962Z.log (761 bytes)
+       logs/app-data-migrations/20261119_delegated_run_own_attachment_links-2026-12-23T06-15-24-205Z.log (218 bytes)
+       logs/app-data-migrations/20261119_delegated_run_own_attachment_links_after_task_agent_own_run-2026-12-23T06-15-24-479Z.log (293 bytes)
+       logs/app-data-migrations/20261122_agent_org_units_after_agent_org_history_first_message_summary_v1-2026-12-23T06-15-30-251Z.log (271 bytes)
+       logs/app-data-migrations/20261122_agent_org_units_after_append_only_message_logs_v1-2026-12-23T06-15-25-586Z.log (241 bytes)
+       logs/app-data-migrations/20261122_agent_org_units_after_collaborators_to_delegated_runs_v1-2026-12-23T06-15-30-817Z.log (255 bytes)
+       logs/app-data-migrations/20261122_agent_org_units_after_delegated_copy_own_file_complete_v1-2026-12-23T06-15-31-401Z.log (257 bytes)
+       logs/app-data-migrations/20261122_agent_org_units_after_delegated_run_own_attachment_links-2026-12-23T06-15-29-694Z.log (255 bytes)
+       logs/app-data-migrations/20261122_agent_org_units_after_delegated_run_own_attachment_links_after_task_agent_own_run-2026-12-23T06-15-29-968Z.log (305 bytes)
+       logs/app-data-migrations/20261122_agent_org_units_after_delegated_runs_own_runs_v1-2026-12-23T06-15-25-840Z.log (239 bytes)
+       logs/app-data-migrations/20261122_agent_org_units_after_org_flat_team_families_v1-2026-12-23T06-15-25-007Z.log (243 bytes)
+       logs/app-data-migrations/20261122_agent_org_units_after_preserved_items_after_append_only_logs_v1-2026-12-23T06-15-26-677Z.log (269 bytes)
+       logs/app-data-migrations/20261122_agent_org_units_after_preserved_items_after_collaborators_to_delegated_runs_v1-2026-12-23T06-15-27-856Z.log (299 bytes)
+       logs/app-data-migrations/20261122_agent_org_units_after_preserved_items_after_org_flat_team_families_v1-2026-12-23T06-15-27-557Z.log (281 bytes)
+       logs/app-data-migrations/20261122_agent_org_units_after_preserved_items_after_own_file_complete_v1-2026-12-23T06-15-26-374Z.log (271 bytes)
+       logs/app-data-migrations/20261122_agent_org_units_after_preserved_items_after_remove_skill_improvement_data-2026-12-23T06-15-28-400Z.log (289 bytes)
+       logs/app-data-migrations/20261122_agent_org_units_after_preserved_items_after_task_agent_own_run_v1-2026-12-23T06-15-26-115Z.log (273 bytes)
+       logs/app-data-migrations/20261122_agent_org_units_after_preserved_items_after_team_run_execution_tree_v1-2026-12-23T06-15-27-015Z.log (283 bytes)
+       logs/app-data-migrations/20261122_agent_org_units_after_preserved_items_after_team_run_execution_tree_v2-2026-12-23T06-15-27-259Z.log (283 bytes)
+       logs/app-data-migrations/20261122_agent_org_units_after_preserved_items_after_team_run_history_index_v2-2026-12-23T06-15-28-125Z.log (281 bytes)
+       logs/app-data-migrations/20261122_agent_org_units_after_raw_trace_active_file_name-2026-12-23T06-15-29-427Z.log (239 bytes)
+       logs/app-data-migrations/20261122_agent_org_units_after_raw_trace_rotation_layout-2026-12-23T06-15-28-759Z.log (237 bytes)
+       logs/app-data-migrations/20261122_agent_org_units_after_run_history_index_v2-2026-12-23T06-15-25-290Z.log (227 bytes)
+       logs/app-data-migrations/20261122_agent_org_units_after_task_agent_own_run_v1-2026-12-23T06-15-31-128Z.log (229 bytes)
+       logs/app-data-migrations/20261122_agent_org_units_after_team_communication_projection_addresses-2026-12-23T06-15-29-017Z.log (265 bytes)
+       logs/app-data-migrations/20261122_agent_org_units_after_team_context_file_execution_locators_v1-2026-12-23T06-15-30-526Z.log (265 bytes)
+       logs/app-data-migrations/20261122_agent_org_units_own_runs_v1-2026-12-23T06-15-24-768Z.log (196 bytes)
+       logs/app-data-migrations/20261130_message_sender_marks-2026-12-23T06-15-31-644Z.log (200 bytes)
+       logs/app-data-migrations/20261201_peers_to_node_keys-2026-12-23T06-15-31-895Z.log (766 bytes)
+       logs/app-data-migrations/20261204_application_short_folders-2026-12-23T06-15-32-285Z.log (190 bytes)
+       logs/app-data-migrations/20261206_extension_private_network_tailscale_id-2026-12-23T06-15-32-535Z.log (510 bytes)
+       logs/app-data-migrations/20261206_peer_private_network_provider-2026-12-23T06-15-32-775Z.log (494 bytes)
+       logs/app-data-migrations/20261207_sandboxes_to_computers-2026-12-23T06-15-33-057Z.log (1572 bytes)
+       logs/app-data-migrations/20261211_remove_docker_desktop_computers-2026-12-23T06-15-33-318Z.log (498 bytes)
+       logs/app-data-migrations/20261216_remove_old_model_routing_logs-2026-12-23T06-15-33-569Z.log (198 bytes)
+       logs/app-data-migrations/20261220_label_saved_keys-2026-12-23T06-15-33-987Z.log (303 bytes)
+       logs/server.log (31197 bytes)
+PASS API-07 Studio, after the three stops: no file under any logs folder holds a mark of an answer, notification, frame or call | searched answer, notice, call, frame, unterminatedAnswer, large
+PASS API-07 Studio, after the three stops: the server.log file is among the searched files
+PASS API-07 Studio, after the three stops: control, the same search finds the printed line
+SUMMARY studio: 27 passed, 0 failed
+exit=0

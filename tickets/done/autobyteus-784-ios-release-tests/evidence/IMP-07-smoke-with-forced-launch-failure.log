@@ -1,0 +1,81 @@
+IMP-07: the whole simulator smoke (autobyteus-ios/scripts/ios-simulator-smoke.sh), 2026-12-26, Xcode 26.1.1, iOS 26.1.
+
+Tree: a throwaway copy of autobyteus-ios at ffc3dbf596. 233a98ba87, made later, changes only
+scripts/ios_ui_test_rerun_contract.py, which the smoke does not run. The one other difference from the committed tree
+is this mark in DemoUITests.testScanningTheDemoCodeOpensTheDemo, just before the app is launched, so that a script can
+freeze the daemon at the right moment:
+
+    // IMP-07 only, in a copy: a mark for the script that freezes runningboardd, and time for it to do so.
+    print("IMP07-BEFORE-LAUNCH"); fflush(stdout); sleep(5)
+
+Forcing: after DemoUITests/testFirstScreen started, the script looked up the runningboardd of the private simulator;
+at the mark it sent SIGSTOP, and SIGCONT 75 s later (the way the investigation forced this failure).
+
+Run A (18:59 to 19:03): the same smoke without the mark. The freeze came after the previous app had already ended, so
+XCTest started the app late (that test took 82.9 s) but did start it. Nothing ran twice. 10 of 10 UI tests passed.
+
+--- run A, results and summary.txt
+Test Case '-[AutoByteusMobileUITests.AddedNodeUITests testOffersTheComputerConnectsOnTapAndOffersItAboveSavedNodes]' passed (10.236 seconds).
+Test Case '-[AutoByteusMobileUITests.AutoByteusMobileUITests testFakeNodeOpensAndRestoresWithFakeMobileMarker]' passed (25.716 seconds).
+Test Case '-[AutoByteusMobileUITests.AutoByteusMobileUITests testUnreachableNodeShowsNativeDiagnosticWhenSmokeEnvironmentIsPresent]' passed (18.868 seconds).
+Test Case '-[AutoByteusMobileUITests.DemoUITests testAKeptShareIsUsedOnce]' passed (9.370 seconds).
+Test Case '-[AutoByteusMobileUITests.DemoUITests testFirstScreen]' passed (6.183 seconds).
+Test Case '-[AutoByteusMobileUITests.DemoUITests testScanningTheDemoCodeOpensTheDemo]' passed (82.900 seconds).
+Test Case '-[AutoByteusMobileUITests.DemoUITests testTheDemoLinkOpensTheDemo]' passed (13.346 seconds).
+Test Case '-[AutoByteusMobileUITests.DemoUITests testTheDemoOpensATeamAMemberAndAnOrg]' passed (24.173 seconds).
+Test Case '-[AutoByteusMobileUITests.DemoUITests testTheDemoWebViewBlocksTheNetwork]' passed (6.117 seconds).
+Test Case '-[AutoByteusMobileUITests.DemoUITests testTryDemoThenLeaveDemoThenColdLaunch]' passed (17.457 seconds).
+	 Executed 10 tests, with 0 failures (0 unexpected) in 214.366 (214.379) seconds
+	 Executed 10 tests, with 0 failures (0 unexpected) in 214.366 (214.380) seconds
+Smoke UI tests: executed and passed without skips
+
+Run B (19:04 to 19:09): the freeze lands. Load averages at the start 61.78 65.35 50.77.
+froze runningboardd at 19:06:17, resumed at 19:07:32; smoke exit 0
+
+--- run B, console
+Selected simulator: ab784-impl (iOS 26.1), UDID 897F104B-A5D1-44FB-8365-DCA9D691C71F
+Simulator smoke leaves out the real-node UI test classes: ApplicationsRealNodeUITests NativeMediaRealNodeUITests NativeVideoRealNodeUITests
+::warning::UI test AutoByteusMobileUITests/DemoUITests/testScanningTheDemoCodeOpensTheDemo runs a second time: XCTest did not start the app for it: Failed to terminate org.autobyteus.mobile:69934: Failed to terminate org.autobyteus.mobile:0
+UI test AutoByteusMobileUITests/DemoUITests/testScanningTheDemoCodeOpensTheDemo runs a second time: XCTest did not start the app for it: Failed to terminate org.autobyteus.mobile:69934: Failed to terminate org.autobyteus.mobile:0
+Smoke UI tests: executed and passed without skips
+
+--- run B, first run
+Test Case '-[AutoByteusMobileUITests.AddedNodeUITests testOffersTheComputerConnectsOnTapAndOffersItAboveSavedNodes]' passed (10.152 seconds).
+Test Case '-[AutoByteusMobileUITests.AutoByteusMobileUITests testFakeNodeOpensAndRestoresWithFakeMobileMarker]' passed (25.734 seconds).
+Test Case '-[AutoByteusMobileUITests.AutoByteusMobileUITests testUnreachableNodeShowsNativeDiagnosticWhenSmokeEnvironmentIsPresent]' passed (19.131 seconds).
+Test Case '-[AutoByteusMobileUITests.DemoUITests testAKeptShareIsUsedOnce]' passed (9.274 seconds).
+Test Case '-[AutoByteusMobileUITests.DemoUITests testFirstScreen]' passed (6.153 seconds).
+IMP07-BEFORE-LAUNCH
+<unknown>:0: error: -[AutoByteusMobileUITests.DemoUITests testScanningTheDemoCodeOpensTheDemo] : Failed to terminate org.autobyteus.mobile:69934: Failed to terminate org.autobyteus.mobile:0
+Test Case '-[AutoByteusMobileUITests.DemoUITests testScanningTheDemoCodeOpensTheDemo]' failed (65.137 seconds).
+Test Case '-[AutoByteusMobileUITests.DemoUITests testTheDemoLinkOpensTheDemo]' passed (22.229 seconds).
+Test Case '-[AutoByteusMobileUITests.DemoUITests testTheDemoOpensATeamAMemberAndAnOrg]' passed (23.794 seconds).
+Test Case '-[AutoByteusMobileUITests.DemoUITests testTheDemoWebViewBlocksTheNetwork]' passed (6.113 seconds).
+Test Case '-[AutoByteusMobileUITests.DemoUITests testTryDemoThenLeaveDemoThenColdLaunch]' passed (17.368 seconds).
+	 Executed 10 tests, with 1 failure (0 unexpected) in 205.085 (205.097) seconds
+	 Executed 10 tests, with 1 failure (0 unexpected) in 205.085 (205.098) seconds
+
+--- run B, second run (-only-testing for that one test, its own result bundle and log)
+-only-testing:AutoByteusMobileUITests/DemoUITests/testScanningTheDemoCodeOpensTheDemo
+-resultBundlePath <logs>/smoke-190415/AutoByteusMobile-second-run.xcresult
+Test Case '-[AutoByteusMobileUITests.DemoUITests testScanningTheDemoCodeOpensTheDemo]' passed (12.633 seconds).
+	 Executed 1 test, with 0 failures (0 unexpected) in 12.633 (12.634) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 12.633 (12.635) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 12.633 (12.636) seconds
+** TEST SUCCEEDED **
+
+--- run B, job summary (GITHUB_STEP_SUMMARY)
+- UI test AutoByteusMobileUITests/DemoUITests/testScanningTheDemoCodeOpensTheDemo runs a second time: XCTest did not start the app for it: Failed to terminate org.autobyteus.mobile:69934: Failed to terminate org.autobyteus.mobile:0
+
+--- run B, summary.txt
+UI test AutoByteusMobileUITests/DemoUITests/testScanningTheDemoCodeOpensTheDemo runs a second time: XCTest did not start the app for it: Failed to terminate org.autobyteus.mobile:69934: Failed to terminate org.autobyteus.mobile:0
+Simulator UDID: 897F104B-A5D1-44FB-8365-DCA9D691C71F
+Fake node URL: http://127.0.0.1:29878/mobile
+App bundle ID: org.autobyteus.mobile
+Share extension bundle ID: org.autobyteus.mobile.share
+iOS marketing version: 0.1.0
+iOS build number: 1
+Smoke UI tests: executed and passed without skips
+Expected fake marker: AUTOBYTEUS_FAKE_MOBILE_READY
+Xcode result bundle: <logs>/smoke-190415/AutoByteusMobile.xcresult
+Test log: <logs>/smoke-190415/xcodebuild-test.log

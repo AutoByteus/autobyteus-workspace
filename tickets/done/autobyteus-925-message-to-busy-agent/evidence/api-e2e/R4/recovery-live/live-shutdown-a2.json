@@ -1,0 +1,6 @@
+{
+  "case": "LIVE-SHUTDOWN-A2",
+  "model": "gemini-4-hydrogen-medium",
+  "result": "Fail",
+  "error": "AssertionError: expected null to be 'TURN_COMPLETED' // Object.is equality"
+}

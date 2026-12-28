@@ -80,20 +80,10 @@ contract of the ticket (`org-container-storage-contract.md`).
   file and restores a unit when it is first needed.
 - **Delegation**: a delegation by a unit's agent names the unit run as its
   delegating run.
-- **Upgrade**: startup migration `20261122_agent_org_units_own_runs_v1` converts
-  each stored Org run (folders renamed, not copied; the Org log split into the
-  units' logs; delegations rewritten to the unit run; one follow-up per earlier
-  writer or reader migration). One pass over the node's files then moves stored
-  absolute paths into a renamed folder (message logs' and ad-hoc Tasks'
-  `referenceFiles`, traces' `media` and `file_attachments`; never prose, journals
-  or provider sessions), so a file received from another node still opens. The
-  container file is written last, as the one sign an Org is converted: an
-  interrupted start repeats the steps and the pass. An older build cannot read a
-  container: rolling back is not possible.
 
 Sections below that describe member hosting inside the Org root, the Org's own
-message log or the Org as delegating run describe the released shape that the
-migration converts.
+message log or the Org as delegating run describe the released shape, which is not
+read now.
 
 ## Definition Contract
 
@@ -479,8 +469,8 @@ summary.
 The command boundary identifies the configured execution from the strict
 execution tree. After configured Agent admission succeeds, the
 AgentOrg history catalog serializes summary attempts, commits the first
-non-empty value through the shared atomic JSON writer, strictly rereads the
-index, and only then returns the truthful accepted command acknowledgement.
+non-empty value through the shared atomic JSON writer, and only then returns the
+truthful accepted command acknowledgement.
 History-write failure is derived-metadata failure: it is logged without
 replaying or relabelling the accepted Agent input. The per-path writer retains
 a handled settlement tail, so one caller-visible write rejection cannot escape
@@ -528,93 +518,14 @@ compensation owner. Delete does not remove the AgentOrg definition, referenced
 Agent/Team definitions, workspace registration, sibling roots, or external
 state. There is no unarchive/trash UI or data migration in this capability.
 
-## Migration And External Publication
-
-Required startup migration
-`20260901_agent_org_flat_team_families_v1` performs the fixed-depth cutover for
-software-owned memory run packages, history and token ownership. This remains
-one unreleased migration identity, not a follow-up repair migration. The existing
-token source-shaping chain and `20260819_token_usage_run_records_v1` run before
-it; both current token materialization and Team execution-tree V2 are declared
-prerequisites. Authored definitions are not migration inputs.
-
-One metadata-only plan selects nested-Team sources, partial Org targets retaining
-retired Team authorities, and exact pending history-index transfers. Root directory
-enumeration, execution trees, index metadata and source-marker existence checks
-are allowed. Standalone histories are not inventoried. Once a Team is classified
-as flat, its member traces, archives, attachments and sidecars are not traversed.
-A flat configured Team with delegated task Teams remains a non-candidate.
-
-That plan governs locator conversion, runtime package conversion, selected index
-updates and cleanup. Index files are atomic whole-file stores: unselected rows
-remain semantically unchanged, unchanged indexes are not rewritten, and no
-candidate means no history-content work or global Org-index rebuild. Invalid
-metadata is diagnosed rather than guessed into a conversion candidate.
-
-The migration preflights selected references, uses atomic replacement or same-root
-family rename, and rereads target packages. It retains source authorities through
-token correction, paired index publication/reread and candidate-dependency
-validation, retiring the Team execution tree last. Per-root SQL transactions and
-staged filesystem/index commits are distinct recovery boundaries, not one
-cross-store transaction. Failures remain truthful and ordinary retries finish
-remaining source work without duplicating accounting.
-
-Token candidates are discovered independently from history candidates using
-bounded SQL root selection and exact Org execution-tree membership. An ordinary
-invocation with no history source can still correct stale token ownership without
-history traversal. Only the three ownership fields change; counts, costs,
-checkpoints, identities and analytics facets are preserved. See
-[Token usage — Org family ownership](token_usage.md#org-family-ownership).
-Successful migration ledger records retain ordinary skip semantics: no version
-marker, successful-record detection/reopening hook or automatic ledger reset was
-added. Normal readers remain current-only, with no repair on access.
-
-Two root-local conditions are terminal warning items. First, a legacy Team root
-that lacks its required `team_run_execution_tree.json` before a candidate plan
-exists produces no target, token or index effect and its source directory remains
-unchanged. Second, explicitly classified malformed or conflicting legacy token
-attribution data rolls back that root's SQL transaction; the root is not reported
-as token-migrated and remains locally unavailable through
-`AGENT_ORG_TOKEN_OWNERSHIP_NOT_READY`. Both remain failed item details and
-contribute to `failedCount`. If these are the only failures, the migration returns
-`SUCCEEDED_WITH_WARNINGS` and the shared startup runner skips the terminal record
-on later launches. Unrelated roots remain usable.
-
-All root/family/tree structural failures, SQL query/update failures, changed
-update preconditions, strict reread failures, dependency failures, and other
-locator, writer, commit, index, cleanup, concurrency, postcondition or unknown
-failures remain `FAILED` and retryable. Global token discovery remains
-attempt-fatal, and any fatal failure dominates root-local warnings. Warning
-classification comes from the migration repository's typed data check, never
-from a root key or error-message string.
+## Run Readiness And Definition Packages
 
 Before restoring an Org runtime, `TokenUsageRunStore.assertAgentOrgRecordsReady`
 checks existing records for the exact tree Agent IDs, in batches, before scope
 construction/provider startup. Incompatible ownership is rejected with
 `AGENT_ORG_TOKEN_OWNERSHIP_NOT_READY`; absent usage records are not fabricated.
 Normal root-package readiness checks the current family, manifest, the
-tolerantly read tree, and message authorities, but does not repeat the migration's
-whole-history attachment-locator audit or read raw-trace payloads. Candidate-only
-migration I/O remains owned by the one-time transition.
-
-The later required startup migration
-`20260905_agent_org_history_first_message_summary_v1` reconciles only empty
-AgentOrg summary metadata. It preserves every existing non-empty summary and
-backfills an empty row only when strict current Org packages, configured-member
-trace corpora, and root sidecar exclusion evidence establish one uniquely
-earliest qualifying external user message. Missing, invalid, contradictory, or
-ambiguous evidence leaves the valid empty summary unchanged and reports a
-bounded `SUCCEEDED_WITH_WARNINGS`; required current-structure or selected
-write/reread failure is `FAILED`. Normal runtime never infers titles from trace
-files or performs backfill on read.
-
-Authored definition packages are maintainer-owned inputs, including definitions
-stored under server-data paths. The family migration no longer converts, moves,
-or cleans Team/Org definitions. The former definition-only authoring migration
-is unregistered and removed; existing ledger rows remain inert, without reset,
-replay, reversal, or automatic repair of partial authored conversions. The
-runtime family ID remains unchanged; token prerequisite ordering and
-candidate-scoped history behavior are described above.
+tolerantly read tree, and message authorities; it reads no raw-trace payload.
 
 Team readers accept unused metadata and omitted package launch defaults while
 preserving required-field and real scoped Agent admission. Org input validation
@@ -644,28 +555,11 @@ runtime, guess a configured source at the same address, or migrate on access.
 Missing/invalid ownership and internal failures retain distinct error outcomes.
 Native Team attachment ownership and physical layout remain native Team paths.
 
-The existing initial family migration owns the bounded saved-reference
-transition within selected candidates. Its typed JSON/JSONL visitor covers
-recognized attachment fields in selected traces and complete archived segments,
-preserving unrelated values, lines and file bytes. An exact current-Org owner
-referenced from a candidate permits owner-tree metadata and attachment stat
-checks, not enumeration or rewriting of that owner's history. No global
-cross-cohort reference repair is promised. Strict source/target package and unique physical-file
-proof precede writes. Committed atomic writes, strict reread, root move and
-cleanup must succeed; current packages are zero-write. Normal readiness checks
-structural authorities without opening saved traces or checking every referenced
-file. Exact current attachment access instead resolves the requested root and
-AgentRun, validates the safe stored filename/path, and checks that one file.
-Missing bytes return a request-scoped `404` and do not hide the otherwise valid
-Org root. No second cache, legacy parser, repair path or backfill of absent
-associations is introduced.
-
-**Before actual installation cutover:** Architecture must adjudicate the real
-installation inventory and any already-completed/intermediate migration state
-(IR049). Local branch/test exposure is not proof of public deployment or global
-absence of saved locators. Preserve originals and existing completion status;
-do not reset/replay a migration or invent another migration to bypass this gate.
-This operational decision does not block source-branch finalization.
+Normal readiness checks structural authorities without opening saved traces or
+checking every referenced file. Exact current attachment access instead resolves
+the requested root and AgentRun, validates the safe stored filename/path, and
+checks that one file. Missing bytes return a request-scoped `404` and do not hide
+the otherwise valid Org root.
 
 ## API Surface
 
@@ -684,7 +578,7 @@ Run GraphQL operations:
 - an agent's stored history: `agentRunHistoryPage(agentRunId, root: { kind: "agent_org", runId })` (autobyteus-688
   C-4); its live view is its own stream, `/ws/agent/:agentRunId` with its Org as root (C-6)
 - `getAgentOrgExecutionCheckpoint`
-- `getAgentOrgMemberTokenUsageSummary`
+- `getAgentOrgRunTokenUsage` (the Org's usage and that of each of its own agents, each with what it delegated)
 - `listCollaborationRootHistory`
 
 A message's reference file opens through the one route
@@ -704,8 +598,6 @@ run's log opens too. The former `/agent-org-runs/:orgRunId/communication/...` an
 - `src/api/rest/agent-org-references.ts`
 - `src/run-history/store/agent-org-*`
 - `src/run-history/services/agent-org-*`
-- `src/app-data-migrations/migrations/agent-org-flat-team-families-v1`
-- `src/app-data-migrations/migrations/agent-org-history-first-message-summary-v1`
 - `@autobyteus/collaboration-stream-contracts`
 
 ## Stopped AgentOrg Run Configuration

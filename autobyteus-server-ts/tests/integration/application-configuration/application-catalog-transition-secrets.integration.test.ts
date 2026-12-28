@@ -127,6 +127,7 @@ describe("catalog transitions remove the secrets of gone applications only (real
       recoverParticipants: async () => new Map(),
       quarantineParticipants: async () => undefined,
     },
+    runControl: { stopBeforeReplacement: async () => undefined },
     catalogReconciliation: { reconcile: async () => undefined },
     definitionReadiness: {
       prepare: async () => {

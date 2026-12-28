@@ -12,7 +12,6 @@ import { TeamRunExecutionTreeStore } from "../../../../src/run-history/store/tea
 import { TeamRunHistoryIndexStore } from "../../../../src/run-history/store/team-run-history-index-store.js";
 import { AgentOrgRunHistoryIndexStore } from "../../../../src/run-history/store/agent-org-run-history-index-store.js";
 import { projectAgentOrgRunHistoryRow } from "../../../../src/run-history/services/agent-org-run-history-row-projector.js";
-import { resetCollaborationRunHistoryCatalogState } from "../../../../src/run-history/services/collaboration-run-history-catalog-core.js";
 import { AgentOrgRunHistoryCatalogService } from "../../../../src/run-history/services/agent-org-run-history-catalog-service.js";
 import { CollaborationRootHistoryService } from "../../../../src/run-history/services/collaboration-root-history-service.js";
 import {
@@ -20,12 +19,10 @@ import {
   RootRunPackageReadinessIndex,
 } from "../../../../src/run-history/services/root-run-package-readiness-index.js";
 import {
-  resetTeamRunHistoryCatalogState,
   TeamRunHistoryCatalogService,
 } from "../../../../src/run-history/services/team-run-history-catalog-service.js";
 import { TeamRunHistoryService } from "../../../../src/run-history/services/team-run-history-service.js";
 import { WorkspaceRunHistoryService } from "../../../../src/run-history/services/workspace-run-history-service.js";
-import { testAgentOrgExecutionTree, testOrgAgentNode } from "../../../fixtures/current-agent-org-run-fixtures.js";
 import { testAgentNode, testExecutionTree } from "../../../fixtures/current-team-run-fixtures.js";
 import { NO_CLOSED_DELEGATIONS } from "../../../../src/remote-collaboration/inbound/closed-delegations.js";
 import { NO_APPLICATION_RUN_VISIBILITY } from "../../../helpers/run-routing-fakes.js";
@@ -34,8 +31,6 @@ const roots: string[] = [];
 afterEach(async () => {
   vi.restoreAllMocks();
   for (const memoryDir of roots.splice(0)) {
-    resetTeamRunHistoryCatalogState(memoryDir);
-    resetCollaborationRunHistoryCatalogState(memoryDir, "agent_org");
     resetRootRunPackageReadinessIndex(memoryDir);
     await fs.rm(memoryDir, { recursive: true, force: true });
   }

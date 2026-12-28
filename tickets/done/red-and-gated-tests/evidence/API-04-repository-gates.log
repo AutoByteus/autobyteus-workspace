@@ -1,0 +1,27 @@
+# case: API-04
+# command: the commands below, repository root
+# commit: 8664f69b62 (the API/E2E evidence commit)
+# environment: AutoByteus image host as root, Linux aarch64, Node v22.23.5, pnpm 10.28.2
+# written: 2026-12-23T14:57:37Z
+
+$ bash scripts/check_secrets.sh 9705dc1c2d..HEAD
+secret gate: scanning 15 commit(s) in 9705dc1c2d..HEAD
+secret gate: PASS (no secrets found)
+exit=0
+$ python3 scripts/check_repository_artifact_hygiene.py
+Repository artifact hygiene check passed.
+Tracked files scanned: 129485
+Path-length threshold: 200
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presentation-dto.js
+exit=0
+$ python3 scripts/check_licensing.py
+Licensing is consistent.
+Tracked files scanned: 10243
+exit=0
+$ pnpm check:test-catalog
+
+> autobyteus-workspace@ check:test-catalog /home/autobyteus/workspace/.codex/worktrees/red-and-gated-tests
+> node scripts/test-catalog/check.mjs
+
+check:test-catalog: 3714 test files in 65 groups, 718 folder lines; OK
+exit=0

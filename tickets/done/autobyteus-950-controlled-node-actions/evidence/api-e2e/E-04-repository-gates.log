@@ -1,0 +1,18 @@
+# E-04: repository gates on HEAD 3cf9a4473e plus the added test, 2026-12-25 19:30 UTC, Darwin arm64
+# commands: pnpm check:module-cycles --ticket; pnpm check:test-catalog; pnpm -C autobyteus-web typecheck
+== pnpm check:module-cycles --ticket
+new reciprocal folder pairs: 0
+result: no new reciprocal folder pair (exit 0)
+review: no finding
+exit 0
+== pnpm check:test-catalog
+check:test-catalog: 3768 test files in 67 groups, 723 folder lines; OK
+exit 0
+== pnpm -C autobyteus-web typecheck
+[typecheck] Nuxt app (tsconfig.json): 58 errors, exit 2, 53.6s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 2.4s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 0.8s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 30.8s
+[typecheck] production errors: 0; test-file errors: 84 in 34 files (baseline 84 in 34 files)
+[typecheck] PASS
+exit 0

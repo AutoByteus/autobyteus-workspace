@@ -19,6 +19,7 @@ const AgentDefinitionMutationFields = gql`
     lifecycleProcessorNames
     skillNames
     skillScope
+    extensionIds
     ownershipScope
     ownerTeamId
     ownerTeamName

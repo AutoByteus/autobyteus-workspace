@@ -9,19 +9,15 @@ const DAY_MS = 86_400_000;
 const utcMidnight = (date: Date): Date => new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()));
 const addDays = (date: Date, days: number): Date => new Date(date.getTime() + days * DAY_MS);
 const monthStart = (year: number, month: number): Date => new Date(Date.UTC(year, month, 1));
-const daysInMonth = (year: number, month: number): number => new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
 const sameInstant = (left: Date, right: Date): boolean => left.getTime() === right.getTime();
 const assertMidnight = (value: Date, field: string): void => {
   if (Number.isNaN(value.getTime()) || !sameInstant(value, utcMidnight(value))) {
     throw new Error(`TOKEN_USAGE_ANALYTICS_RANGE_NOT_UTC_MIDNIGHT:${field}`);
   }
 };
-const shiftYearClamped = (value: Date, years: number): Date => {
-  const targetYear = value.getUTCFullYear() + years;
-  const month = value.getUTCMonth();
-  const day = Math.min(value.getUTCDate(), daysInMonth(targetYear, month));
-  return new Date(Date.UTC(targetYear, month, day));
-};
+/** Since when a period's usage has a known billing and its runs a known day; null when all of the period has. */
+export const countsFrom = (periodStart: Date, billingRecordedFrom: Date | null): Date | null =>
+  billingRecordedFrom && periodStart < billingRecordedFrom ? billingRecordedFrom : null;
 
 export class TokenUsageAnalyticsRangePolicy {
   plan(input: TokenUsageAnalyticsInput, now = new Date()): TokenUsageAnalyticsRangePlan {
@@ -35,48 +31,23 @@ export class TokenUsageAnalyticsRangePolicy {
     const tomorrow = addDays(today, 1);
     const thisMonthStart = monthStart(today.getUTCFullYear(), today.getUTCMonth());
     let selected: TokenUsageAnalyticsRange;
-    let comparison: TokenUsageAnalyticsRange | null;
 
     switch (input.rangePreset) {
-      case "THIS_MONTH": {
+      case "THIS_MONTH":
         selected = { startTime: thisMonthStart, endTimeExclusive: tomorrow };
-        const previousStart = monthStart(today.getUTCFullYear(), today.getUTCMonth() - 1);
-        const elapsedDays = Math.round((tomorrow.getTime() - thisMonthStart.getTime()) / DAY_MS);
-        comparison = {
-          startTime: previousStart,
-          endTimeExclusive: addDays(previousStart, Math.min(elapsedDays, daysInMonth(previousStart.getUTCFullYear(), previousStart.getUTCMonth()))),
-        };
         break;
-      }
-      case "LAST_MONTH": {
-        const previousStart = monthStart(today.getUTCFullYear(), today.getUTCMonth() - 1);
-        selected = { startTime: previousStart, endTimeExclusive: thisMonthStart };
-        comparison = {
-          startTime: monthStart(today.getUTCFullYear(), today.getUTCMonth() - 2),
-          endTimeExclusive: previousStart,
-        };
+      case "LAST_MONTH":
+        selected = { startTime: monthStart(today.getUTCFullYear(), today.getUTCMonth() - 1), endTimeExclusive: thisMonthStart };
         break;
-      }
-      case "LAST_3_MONTHS": {
+      case "LAST_3_MONTHS":
         selected = { startTime: monthStart(today.getUTCFullYear(), today.getUTCMonth() - 2), endTimeExclusive: tomorrow };
-        const span = selected.endTimeExclusive.getTime() - selected.startTime.getTime();
-        comparison = { startTime: new Date(selected.startTime.getTime() - span), endTimeExclusive: selected.startTime };
         break;
-      }
-      case "LAST_12_MONTHS": {
+      case "LAST_12_MONTHS":
         selected = { startTime: monthStart(today.getUTCFullYear(), today.getUTCMonth() - 11), endTimeExclusive: tomorrow };
-        comparison = {
-          startTime: shiftYearClamped(selected.startTime, -1),
-          endTimeExclusive: shiftYearClamped(selected.endTimeExclusive, -1),
-        };
         break;
-      }
-      case "CUSTOM": {
+      case "CUSTOM":
         selected = { startTime: input.startTime, endTimeExclusive: input.endTimeExclusive };
-        const span = selected.endTimeExclusive.getTime() - selected.startTime.getTime();
-        comparison = { startTime: new Date(selected.startTime.getTime() - span), endTimeExclusive: selected.startTime };
         break;
-      }
       default:
         throw new Error("TOKEN_USAGE_ANALYTICS_RANGE_PRESET_INVALID");
     }
@@ -88,7 +59,6 @@ export class TokenUsageAnalyticsRangePolicy {
     return {
       preset: input.rangePreset,
       selected,
-      comparison,
       granularity: spanDays <= 62 ? "DAY" : spanDays <= 180 ? "WEEK" : "MONTH",
     };
   }

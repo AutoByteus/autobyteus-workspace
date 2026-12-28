@@ -1,0 +1,23 @@
+API-36 (round 2) - the same question for a program that carries no signature (the Intel Mac build)
+Date: 2026-12-25. Times are UTC. Same server VM and second computer as API-24 and API-34.
+
+Why: the release job cross-builds on Ubuntu. Go signs a darwin/arm64 binary ad hoc and leaves darwin/amd64 unsigned
+(codesign here: "code object is not signed at all"), so Intel Macs get an unsigned program.
+Stand-in: darwin/amd64 builds of 316b242 (0.1.2 and 0.1.3, the release recipe) run under Rosetta on the Apple Silicon
+VM; the lab catalog hands them out under the arm64 file name (extensions 1.0.2 and 1.0.3). Not Intel hardware.
+The rule left by API-24/API-34 was removed first (socketfilterfw --remove), so 0.1.2 was a first install.
+
+  00:06:24  update to 1.0.2: program sha256 96522567a00b671c (unsigned), no firewall rule
+  00:06:32  second computer's app restarted, so that it calls in
+  00:06:36  macOS asks: "autobyteus-vpn" ... accept incoming network connections? (as at a first install)
+  00:07:12  Allow  ->  00:07:15 "Allowing app autobyteus-vpn"; second computer "On"; rule "Allow incoming connections"
+  00:07:55  update to 1.0.3 pressed; done 00:07:57: program sha256 29bd8f2be7639d7b (unsigned), same path
+  00:08:15  the server, restarted, has already heard the second computer again (it calls first); no question
+  00:08:36  second computer's app restarted: it calls from a new source port (63628 before, 52624 after)
+  00:08:40  firewall: "Found app with path: <program dir>/autobyteus-vpn" /
+            "KNOWN APP FLOW: <program dir>/autobyteus-vpn, return known verdict: 1"
+  00:09:22  no dialog on the server; second computer "On"
+
+Result: an unsigned program replaced at the same path keeps its "Allow": the firewall matched it by path and did not
+ask again. So neither Mac build raised a second question here.
+Limit: Rosetta on Apple Silicon stands for an Intel Mac; a real Intel Mac was not available.

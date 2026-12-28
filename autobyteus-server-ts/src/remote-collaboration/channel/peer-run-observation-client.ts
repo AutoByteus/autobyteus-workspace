@@ -68,7 +68,6 @@ export const openPeerRunObservation = (input: Readonly<{
   void (async () => {
     const peer = await input.resolvePeer().catch(() => null);
     if (!peer || closedByUs) return end();
-    // This node's identity held back (autobyteus-290): nothing is opened, and the stream ends as any refusal does.
     const fromNodeId = await input.ownNodeId().catch(() => null);
     if (!fromNodeId || closedByUs) return end();
     if (!peer.paired || closedByUs) return end();

@@ -1,0 +1,69 @@
+{
+  "case": "LIVE-TEAM-D4",
+  "model": "gemini-4-hydrogen-medium",
+  "teamRunId": "agy_recovery_pair_061fc711_b74c_4bb0_80ff_10cf40_22d7a5d3a1324f2a928d56cf00b90d23",
+  "alpha": "agy_recovery_alpha_061fc711_b74c_4bb0_80ff_10cf4_5da92455ad5c4e5bbdd42591cb259b87",
+  "beta": "agy_recovery_beta_061fc711_b74c_4bb0_80ff_10cf40_ca47ec166aa14f4483b19e103e504443",
+  "port": 62006,
+  "betaAgy": [
+    {
+      "pid": 58263,
+      "command": "agy --new-project --agent autobyteus-10e94ecc76162cf2 --add-dir /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-recovery-live-Kk3pPf/workspace --model gemini-4-hydrogen-medium --input-format stream-json --output-format stream-json --dangerously-skip-permissions"
+    }
+  ],
+  "crashed": {
+    "pid": 58209,
+    "command": "agy --new-project --agent autobyteus-103554d8b4dfb493 --add-dir /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-recovery-live-Kk3pPf/workspace --model gemini-4-hydrogen-medium --input-format stream-json --output-format stream-json --dangerously-skip-permissions"
+  },
+  "teamActiveAfterCrash": true,
+  "terminate": {
+    "success": true,
+    "message": "Agent team run terminated successfully."
+  },
+  "daemonClosedAfterTeamTerminateMs": 0,
+  "teamActiveAfterTerminate": false,
+  "secondTerminate": {
+    "success": false,
+    "message": "Agent team run not found."
+  },
+  "teamActiveAfterSecondTerminate": false,
+  "restore": {
+    "success": true,
+    "message": "",
+    "teamRunId": "agy_recovery_pair_061fc711_b74c_4bb0_80ff_10cf40_22d7a5d3a1324f2a928d56cf00b90d23"
+  },
+  "recall": {
+    "end": "TURN_COMPLETED",
+    "endPayload": {
+      "turn_id": "e57742f9-f96a-4cbb-b3dd-efecebb261f1",
+      "provider_status": "SUCCESS",
+      "agent_run_id": "agy_recovery_alpha_061fc711_b74c_4bb0_80ff_10cf4_5da92455ad5c4e5bbdd42591cb259b87"
+    },
+    "text": "CODE-A-dd64232d"
+  },
+  "terminateRestoreRace": {
+    "terminate": {
+      "success": true,
+      "message": "Agent team run terminated successfully."
+    },
+    "restore": {
+      "success": true,
+      "message": "",
+      "teamRunId": "agy_recovery_pair_061fc711_b74c_4bb0_80ff_10cf40_22d7a5d3a1324f2a928d56cf00b90d23"
+    },
+    "activeAfter": false,
+    "terminateDoneMs": 100,
+    "helperDoneMs": 58
+  },
+  "activeAfterLaterRestore": true,
+  "recallAfterRace": {
+    "end": "TURN_COMPLETED",
+    "endPayload": {
+      "turn_id": "52d4a7d6-f8a7-41e8-8d02-50983326b04e",
+      "provider_status": "SUCCESS",
+      "agent_run_id": "agy_recovery_alpha_061fc711_b74c_4bb0_80ff_10cf4_5da92455ad5c4e5bbdd42591cb259b87"
+    },
+    "text": "CODE-A-dd64232d\n"
+  },
+  "result": "Pass"
+}

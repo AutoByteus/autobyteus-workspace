@@ -1,0 +1,4 @@
+{
+  "afterApprovalMs": 4031,
+  "result": "This command is still running in the background (task b9xnmyecs, started 15:28:35 UTC, 4s ago). Its output: /private/tmp/claude-501/-Users-normy-autobyteus-org-autobyteus-worktrees-autobyteus-925-message-to-busy-agent-autobyteus-server-ts-tests--tmp-lost-session-live-busy-claude-6758-1798126041018-workspace-nx0bIK/d8761858-7a90-4b7d-be11-5dd89f76e5ab/tasks/b9xnmyecs.output. A new message has arrived for you, so you no longer wait for the command. Read the message, then decide: let the command finish (you are told when it ends), or stop it with TaskStop (task_id b9xnmyecs) and run it again. Do not start another command that uses the same files while it runs."
+}

@@ -36,7 +36,11 @@ import {
 import type { WorkerOutputRedactor } from "./application-worker-output-redactor.js";
 import { ApplicationAgentStreamObserverRegistry } from "./application-agent-stream-observer-registry.js";
 import { ApplicationWebSocketSessionRegistry } from "./application-websocket-session-registry.js";
-import { validateApplicationAgentToolResult } from "../../application-agent-tools/services/application-agent-tool-payload-validator.js";
+import { applicationAgentToolPayloadFailure } from "../../application-agent-tools/domain/application-agent-tool-errors.js";
+import {
+  DeclaredAgentToolPayloadError,
+  validateDeclaredAgentToolResult,
+} from "../../declared-agent-tools/declared-agent-tool-payload.js";
 
 const EVENT_HANDLER_KEY_BY_FAMILY: Record<
   ApplicationExecutionEventFamily,
@@ -188,7 +192,12 @@ export class ApplicationBackendHost {
       input.arguments,
       this.requireContextFactory().createAgentTool(input.caller),
     );
-    return validateApplicationAgentToolResult(result);
+    try {
+      return validateDeclaredAgentToolResult(result);
+    } catch (error) {
+      if (error instanceof DeclaredAgentToolPayloadError) throw applicationAgentToolPayloadFailure(error);
+      throw error;
+    }
   }
 
   async stop(): Promise<void> {

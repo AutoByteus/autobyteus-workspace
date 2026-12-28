@@ -6,6 +6,7 @@ import type { PersonalSetting as DomainPersonalSetting } from "../../../personal
 export enum PersonalSetting {
   TOOLS = "TOOLS",
   SKILLS = "SKILLS",
+  EXTENSIONS = "EXTENSIONS",
   AVATAR = "AVATAR",
   DEFAULT_LAUNCH_CONFIG = "DEFAULT_LAUNCH_CONFIG",
 }

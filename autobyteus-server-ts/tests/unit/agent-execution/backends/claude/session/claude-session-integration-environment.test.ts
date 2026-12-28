@@ -28,6 +28,7 @@ const resolveFor = (agentDefinitionId: string, integrationRunAccess: Integration
       ensureDescriptor: () => ({ serverUrl: "http://127.0.0.1:1/mcp/run", enabledTools: [] }),
     } as never,
     toolingCoordinator: {} as never,
+    hooks: {},
     integrationRunAccess,
     providerRelayAccess: null,
     takeAccount: () => defaultAccount,

@@ -565,7 +565,7 @@ describe("Configured skill on-demand loading active native runtime e2e", () => {
         kind: "start_turn",
         message: new AgentInputUserMessage(content),
       });
-      expect(dispatched.forwarded).toBe(true);
+      expect(dispatched).toMatchObject({ forwarded: true });
       const turnCall = () => llm.calls.find((call) => call.some((message) => message.content.includes(content)));
       await waitFor(() => turnCall() !== undefined && backend.getLifecycleSnapshot().phase === "idle", "first turn");
       const system = turnCall()!.filter((message) => message.role === MessageRole.SYSTEM)

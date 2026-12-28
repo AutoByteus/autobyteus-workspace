@@ -44,7 +44,6 @@ const nodeManagerTabs = [
   { id: 'memorySync', labelKey: 'settings.components.settings.NodeManager.tabs.memorySync' },
   { id: 'phoneSetup', labelKey: 'settings.components.settings.NodeManager.tabs.phoneSetup' },
   { id: 'dockerGuide', labelKey: 'settings.components.settings.NodeManager.tabs.dockerGuide' },
-  { id: 'nfsGuide', labelKey: 'settings.components.settings.NodeManager.tabs.nfsGuide' },
 ];
 function navigateTabs(event: KeyboardEvent, id: string) {
   if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;

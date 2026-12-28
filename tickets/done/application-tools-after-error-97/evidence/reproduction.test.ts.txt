@@ -1,0 +1,97 @@
+/**
+ * autobyteus-97 reproduction (invented data).
+ * To run: copy to autobyteus-server-ts/tests/unit/application-orchestration/<name>.test.ts.
+ * Real: lifecycle status transformer, team and agent lifecycle observers, binding observer, tool gate.
+ * Stand-ins: the run objects and an in-memory binding store.
+ */
+import { describe, expect, it, vi } from "vitest";
+import { createCollaborationMemberExecutionIdentity, createTeamRootExecutionIdentity } from "../../../src/agent-collaboration/execution/domain/root-execution-identity.js";
+import { AgentRunPresentationAdapter } from "../../../src/agent-collaboration/execution/events/collaboration-agent-presentation-adapter.js";
+import { AgentRunConfig } from "../../../src/agent-execution/domain/agent-run-config.js";
+import { AgentRunEventType as Type, stampForDelivery, type AgentRunEvent } from "../../../src/agent-execution/domain/agent-run-event.js";
+import { AgentTurnLifecycleState } from "../../../src/agent-execution/events/processors/lifecycle-status/agent-turn-lifecycle-state.js";
+import { LifecycleStatusEventTransformer } from "../../../src/agent-execution/events/processors/lifecycle-status/lifecycle-status-event-transformer.js";
+import { AgentRunService } from "../../../src/agent-execution/services/agent-run-service.js";
+import { TeamRunEventSourceType, type TeamRunEvent } from "../../../src/agent-team-execution/domain/team-run-event.js";
+import { toTeamAgentEvent } from "../../../src/agent-team-execution/services/team-agent-event-adapter.js";
+import { TeamRunService } from "../../../src/agent-team-execution/services/team-run-service.js";
+import type { ApplicationAgentBindingRecord } from "../../../src/application-orchestration/domain/models.js";
+import { ApplicationBoundRunLifecycleGateway } from "../../../src/application-orchestration/services/application-bound-run-lifecycle-gateway.js";
+import { ApplicationRunObserverService } from "../../../src/application-orchestration/services/application-run-observer-service.js";
+import { ApplicationRunOwnershipService } from "../../../src/application-orchestration/services/application-run-ownership-service.js";
+import { RuntimeKind } from "../../../src/runtime-management/runtime-kind-enum.js";
+import { NO_ELIGIBLE_STANDALONE_RUNS } from "../../helpers/explicit-host-collaborators.js";
+import { NO_ROUTED_RUNS } from "../../helpers/run-routing-fakes.js";
+
+const execution = createCollaborationMemberExecutionIdentity({
+  root: createTeamRootExecutionIdentity("team"), memberAddress: "/worker", agentRunId: "agent",
+});
+
+const setUp = async (team: boolean, runtimeKind: RuntimeKind) => {
+  let onAgent!: (event: AgentRunEvent) => void;
+  let onTeam!: (event: TeamRunEvent) => void;
+  const agent = { runId: "agent", isActive: () => true, getStatusSnapshot: () => ({ status: "idle" }),
+    subscribeToEvents(l: typeof onAgent) { onAgent = l; return vi.fn(); } };
+  const root = { teamRunId: "team", getLeafAgentStatusSnapshots: () => [],
+    subscribeToEvents(l: typeof onTeam) { onTeam = l; return vi.fn(); } };
+  const agents = new AgentRunService("/tmp/probe-97", { ...NO_ROUTED_RUNS, standaloneRuns: NO_ELIGIBLE_STANDALONE_RUNS,
+    agentRunManager: { getActiveRun: () => agent, followRun: (_: string, f: (r: typeof agent) => void) => { f(agent); return vi.fn(); } } as never,
+    metadataService: {} as never, historyCatalogService: {} as never, workspaceManager: {} as never,
+    provisioningService: {} as never, lifecycleService: {} as never });
+  const teams = new TeamRunService({ ...NO_ROUTED_RUNS,
+    agentTeamRunManager: { getActiveTeamRun: () => root, subscribeToLifecycle: () => vi.fn() } as never,
+    teamDefinitionService: {} as never, teamRunHistoryCatalogService: {} as never, workspaceManager: {} as never, definitionAdmissionService: {} as never });
+  let binding = { applicationId: "app", bindingId: "binding", launchRequestId: "request", status: "ATTACHED",
+    executionResourceRef: { source: "bundle", kind: team ? "AGENT_TEAM" : "AGENT", localId: "local" },
+    runtime: team ? { subject: "TEAM_RUN", teamRunId: "team", definitionId: "def", members: [{ memberAddress: "/worker", displayName: "W", agentRunId: "agent" }] }
+      : { subject: "AGENT_RUN", agentRunId: "agent", definitionId: "def", members: [] },
+    createdAt: "", updatedAt: "", terminatedAt: null, lastErrorMessage: null } as ApplicationAgentBindingRecord;
+  const bindingStore = { getBinding: async () => binding, persistBinding: async (b: ApplicationAgentBindingRecord) => { binding = b; } };
+  const journal: string[] = [];
+  const observer = new ApplicationRunObserverService({
+    lifecycleGateway: new ApplicationBoundRunLifecycleGateway({ agentExecution: agents as never, teamExecution: teams as never }),
+    bindingStore: bindingStore as never, lookupStore: { replaceBindingLookups: vi.fn() } as never,
+    ingressService: { appendBindingLifecycleEvent: async (e: { family: string }) => { journal.push(e.family); } } as never, terminalTransitionService: {} as never });
+  await observer.attachBinding(binding, { awaitInitialAttached: true });
+  const gate = new ApplicationRunOwnershipService({ startupGate: { awaitReady: async () => undefined } as never, lookupStore: {} as never,
+    bindingStore: bindingStore as never, teamExecution: { requireLiveTeamMember: async () => undefined } as never });
+  const transformer = new LifecycleStatusEventTransformer(() => null);
+  const lifecycleState = new AgentTurnLifecycleState();
+  const config = new AgentRunConfig({ agentDefinitionId: "def", runtimeKind, llmModelIdentifier: "model", autoExecuteTools: true, workspaceId: null, memoryDir: null });
+  const emit = async (eventType: Type, payload: Record<string, unknown>) => {
+    for (const e of transformer.transform({ runContext: { runId: "agent", config, runtimeContext: null }, lifecycleState,
+      events: [{ eventType, payload, runId: "agent", statusHint: null }] }).map(stampForDelivery)) {
+      if (!team) { onAgent(e); continue; }
+      const adapted = new AgentRunPresentationAdapter(() => execution).adapt(e);
+      if (adapted.kind !== "publish") continue;
+      onTeam({ eventSourceType: TeamRunEventSourceType.AGENT, execution, payload: toTeamAgentEvent(adapted.event, execution) });
+    }
+    await new Promise((r) => setTimeout(r, 0));
+  };
+  const callTool = () => gate.requireLiveApplicationToolProducer({ applicationId: "app", bindingId: "binding",
+    producer: team ? { kind: "team_member", rootTeamRunId: "team", memberAddress: "/worker", agentRunId: "agent" } : { kind: "agent", agentRunId: "agent" } } as never)
+    .then(() => "allowed", (e: Error) => e.message);
+  return { emit, callTool, journal, status: () => binding.status, stop: () => observer.detachBinding("binding") };
+};
+
+describe.each([["team", true], ["agent", false]] as const)("autobyteus-97 %s", (_name, team) => {
+  it("A: an error the runtime mends (turn/diagnostic) in the middle of a turn, then an application tool call", async () => {
+    const run = await setUp(team, RuntimeKind.CODEX_APP_SERVER);
+    await run.emit(Type.TURN_STARTED, { turn_id: "t1", origin: "input" });
+    expect(await run.callTool()).toBe("allowed");
+    await run.emit(Type.ERROR, { turn_id: "t1", error_scope: "turn", error_effect: "diagnostic", code: "CODEX", message: "Reconnecting... 1/5" });
+    const outcome = { tool: await run.callTool(), status: run.status(), journal: run.journal };
+    await run.stop();
+    expect(outcome).toEqual({ tool: "allowed", status: "ATTACHED", journal: [] });
+  });
+  it("B: a turn really fails; the next turn starts and calls an application tool", async () => {
+    const run = await setUp(team, RuntimeKind.CODEX_APP_SERVER);
+    await run.emit(Type.TURN_STARTED, { turn_id: "t1", origin: "input" });
+    await run.emit(Type.ERROR, { turn_id: "t1", error_scope: "turn", error_effect: "terminal", code: "CODEX", message: "stream closed" });
+    expect(run.status()).toBe("FAILED");
+    await run.emit(Type.TURN_STARTED, { turn_id: "t2", origin: "input" });
+    const outcome = { tool: await run.callTool(), status: run.status(), journal: run.journal };
+    await run.stop();
+    expect(outcome).toEqual({ tool: "allowed", status: "ATTACHED", journal: ["RUN_FAILED"] });
+  });
+});

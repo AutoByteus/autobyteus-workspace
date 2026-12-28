@@ -1,0 +1,20 @@
+# UPG-01: released beta.10 server with Desktop Control 1.0.0 (public catalog), then this build's server package on the same data
+before (released): extension 1.0.0 'Allowed.'; operator tools view/click/drag/scroll/type/press_keys; view_desktop returned a picture that reached the scripted model; 1 portal session
+stop: portal sessions 0; running record holds the operator run
+new node: catalog verified; 1.0.0 installed, enabled, ready, message 'Allowed.', catalogVersion 2.0.0, update available, agentTools [], agentSkills []; operator toolNames unchanged, extensionIds [], extension skills []
+look on the new node: Error: Tool 'view_desktop' not found or configured for agent …
+told with that message:
+    [Platform notice — tools updated]
+    
+    Your tools changed. No longer available: click_on_desktop, drag_on_desktop, press_keys_on_desktop, scroll_on_desktop, type_on_desktop, view_desktop.
+    
+told with the next message:
+    CASE:NEW-2 go
+new node log:
+Tool 'start_background_process' defined in agent definition 'Computer Use Operator' not found in registry. Skipping.
+Tool 'get_process_output' defined in agent definition 'Computer Use Operator' not found in registry. Skipping.
+Tool 'stop_background_process' defined in agent definition 'Computer Use Operator' not found in registry. Skipping.
+Tool 'list_tabs' defined in agent definition 'Computer Use Operator' not found in registry. Skipping.
+Tool 'open_tab' defined in agent definition 'Computer Use Operator' not found in registry. Skipping.
+Tool 'navigate_to' defined in agent definition 'Computer Use Operator' not found in registry. Skipping.
+new node log lines at level error/fatal: 0

@@ -1,0 +1,18 @@
+# API-03 to API-08: extension-agent-kit-built-server.e2e.test.ts on a fresh server build of 4027fd4a92 plus the new cases
+# command: env -i PATH HOME=<temp> TMPDIR EXTENSION_KIT_E2E_EVIDENCE_DIR=… pnpm -C autobyteus-server-ts exec vitest run <the two extension e2e files> --no-watch
+ ✓ tests/e2e/extensions/extension-agent-kit-built-server.e2e.test.ts (11 tests) 252449ms
+     ✓ EAK-01: an install gives a running ticked agent the tool and the skill and tells it; an unticked one gets neither  14865ms
+     ✓ EAK-02: over Agent Tools MCP the tool is listed and answers for a ticked agent, and not for one without the tick  2299ms
+     ✓ EAK-03: after an update the tool answers with the new version and the changed skill is announced  5059ms
+     ✓ EAK-04: untick takes the tool and the skill away and says so; a new tick gives them back  9728ms
+     ✓ EAK-05: off takes both away; after a restart the tick is still there, and on brings them back  17774ms
+     ✓ EAK-06: remove takes the tool and the skill away and keeps the tick  4892ms
+     ✓ EAK-07: a restart while the extension is on keeps tool and skill, and no run is told anything  24641ms
+     ✓ EAK-08: a restart while a run is mid-turn: it keeps the tool and is told nothing false  12418ms
+     ✓ EAK-09: tick, untick, off, update and remove reach a busy run within its turn  42657ms
+     ✓ EAK-10: off while a call is running ends the turn, and the next call is refused  10842ms
+     ✓ EAK-11: in a team only the ticked member has the tool, and members hear of changes  18208ms
+ Test Files  1 failed | 1 passed (2)
+      Tests  11 passed | 7 skipped (18)
+   Start at  22:41:24
+   Duration  533.05s (transform 781ms, setup 429ms, import 862ms, tests 492.76s, environment 0ms)

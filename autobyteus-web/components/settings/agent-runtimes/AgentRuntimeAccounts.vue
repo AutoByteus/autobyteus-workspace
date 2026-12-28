@@ -78,7 +78,7 @@ type Identity = Pick<RuntimeAccount, 'email' | 'organization'>
 type Note = { kind: 'failed' | 'unconfirmed' | 'lineUnconfirmed' }
   | { kind: 'signedInAs' | 'twice' | 'already' | 'alreadySignedOut' | 'ended'; who: Identity }
   | { kind: 'unread'; who: Identity; active: Identity }
-  | { kind: 'switched'; who: Identity; from: Identity; workingStopped: number; notStopped: number }
+  | { kind: 'switched'; who: Identity; from: Identity; notStopped: number }
 
 const props = defineProps<{
   kind: string; accounts: RuntimeAccount[]; nodeAccess: AgentRuntimeNodeAccess; mode: AgentRuntime['accountsMode']
@@ -151,10 +151,9 @@ const noteLines = computed(() => {
   const count = now.notStopped
   return [
     t(text, { who }),
-    // What the user has to do comes first: agents that still run there replace the sentence about the stopped ones.
+    // The stopped agents go on by themselves; only those that still run on the old account need the user.
     count === 1 ? t('settings.agentRuntimes.accounts.note.notStopped.one', { who: from })
-      : count > 1 ? t('settings.agentRuntimes.accounts.note.notStopped.other', { who: from, count })
-      : now.workingStopped > 0 ? t('settings.agentRuntimes.accounts.note.working', { who: from }) : '',
+      : count > 1 ? t('settings.agentRuntimes.accounts.note.notStopped.other', { who: from, count }) : '',
     props.kind === 'claude_agent_sdk' ? t('settings.agentRuntimes.accounts.note.mcp', { who: from }) : '',
   ].filter(Boolean)
 })
@@ -164,10 +163,10 @@ const switchTo = async (account: RuntimeAccount) => {
   if (!from) return
   busy.value = true
   note.value = null
-  const { code, workingAgentsStopped, agentsNotStopped } = await props.actions.use(props.kind, account.id)
+  const { code, agentsNotStopped } = await props.actions.use(props.kind, account.id)
   busy.value = false
   const who = props.accounts.find(a => a.id === account.id) ?? account
-  note.value = !code ? { kind: 'switched', who, from, workingStopped: workingAgentsStopped ?? 0, notStopped: agentsNotStopped ?? 0 }
+  note.value = !code ? { kind: 'switched', who, from, notStopped: agentsNotStopped ?? 0 }
     : code === 'ACCOUNT_SIGN_IN_UNREADABLE' ? { kind: 'unread', who, active: from }
     : code === 'ACCOUNT_NOT_SIGNED_IN' ? { kind: 'ended', who } : { kind: 'failed' }
   emit('announce', '')

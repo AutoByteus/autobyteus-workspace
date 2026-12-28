@@ -34,9 +34,9 @@ describe('appDataMigrationsStore', () => {
       data: {
         getAppDataMigrations: [
           {
-            migrationId: '20260517_team_run_metadata_member_tree',
-            displayName: 'Team run metadata member tree migration',
-            description: 'Converts metadata',
+            migrationId: '20261130_message_sender_marks',
+            displayName: 'Message sender marks migration',
+            description: 'Marks message senders',
             status: 'FAILED',
             requiredOnStartup: true,
             recoveryAction: 'RESTART_TO_RETRY',

@@ -8,16 +8,10 @@ import {
   RELOAD_APPLICATION_PACKAGE,
   REMOVE_APPLICATION_PACKAGE,
 } from '~/graphql/applicationPackages'
-import {
-  ApplicationPackageFileError,
-  installApplicationPackageFile,
-  type InstalledApplicationFile,
-} from '~/services/applications/applicationPackageFileClient'
 import { useApplicationStore } from '~/stores/applicationStore'
 import { useAgentDefinitionStore } from '~/stores/agentDefinitionStore'
 import { useAgentTeamDefinitionStore } from '~/stores/agentTeamDefinitionStore'
-import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore'
-import { isOwnerRefusal } from '~/utils/ownerRefusal'
+import { isOwnerRefusal, refusalCodeOf } from '~/utils/ownerRefusal'
 
 type DocumentNode = ReturnType<typeof gql>
 
@@ -40,11 +34,30 @@ export interface ApplicationPackageListItem {
 
 export interface ApplicationPackageImportInput {
   sourceKind: ApplicationPackageImportSourceKind
+  /** An absolute path on the node: of an application folder, or of an application's `.tar.gz` file. */
   source: string
+  /** The owner agreed to install a package file AutoByteus has not checked. */
+  acceptUncheckedFile?: boolean
+  /** The owner agreed to replace the application already installed from a file. */
+  replace?: boolean
+}
+
+/** What the node asks before it installs from a package file; it installs nothing until the answer is sent. */
+export type ApplicationImportQuestion =
+  | { kind: 'unchecked' }
+  | { kind: 'replace'; application: { packageId: string; name: string } }
+
+const questionOf = (error: unknown): ApplicationImportQuestion | null => {
+  const code = refusalCodeOf(error)
+  if (code === 'APPLICATION_FILE_NOT_CHECKED') return { kind: 'unchecked' }
+  if (code !== 'APPLICATION_ALREADY_INSTALLED') return null
+  const { graphQLErrors } = error as { graphQLErrors?: { extensions?: { application?: { packageId: string; name: string } } }[] }
+  const application = graphQLErrors?.[0]?.extensions?.application
+  return application ? { kind: 'replace', application } : null
 }
 
 /**
- * The applications this window's node has installed, as packages: Install from a folder, Install from a file, Reload and
+ * The applications this window's node has installed, as packages: Install from a folder or a file on the node, Reload and
  * Remove (every Remove, whatever the install). Installs from the signed listing are in the listing store. Every
  * operation is an owner action; a refusal for lack of the owner credential sets `notOwner`.
  */
@@ -110,39 +123,27 @@ export const useApplicationPackagesStore = defineStore('applicationPackages', ()
 
   const fetchApplicationPackages = (): Promise<void> => run(readPackages)
 
-  const importApplicationPackage = (input: ApplicationPackageImportInput): Promise<void> =>
-    run(() => mutate(IMPORT_APPLICATION_PACKAGE, 'importApplicationPackage', { input }))
+  /**
+   * Installs the folder or package file at a path on the node. Resolves to `null` once installed, or to the node's
+   * question: asking is not a failure.
+   */
+  const importApplicationPackage = (input: ApplicationPackageImportInput): Promise<ApplicationImportQuestion | null> =>
+    run(async () => {
+      try {
+        await mutate(IMPORT_APPLICATION_PACKAGE, 'importApplicationPackage', { input })
+        return null
+      } catch (error) {
+        const question = questionOf(error)
+        if (question) return question
+        throw error
+      }
+    })
 
   const reloadApplicationPackage = (packageId: string): Promise<void> =>
     run(() => mutate(RELOAD_APPLICATION_PACKAGE, 'reloadApplicationPackage', { packageId }))
 
   const removeApplicationPackage = (packageId: string): Promise<void> =>
     run(() => mutate(REMOVE_APPLICATION_PACKAGE, 'removeApplicationPackage', { packageId }))
-
-  /**
-   * Installs a released application file (REQ-016). An application already installed from a file is replaced only with
-   * `replace`; without it the node answers `APPLICATION_ALREADY_INSTALLED`, which the caller confirms with the owner.
-   */
-  async function installFile(file: Blob & { name: string }, replace = false): Promise<InstalledApplicationFile> {
-    loading.value = true
-    error.value = ''
-    try {
-      const installed = await installApplicationPackageFile(useWindowNodeContextStore().nodeBaseUrl, file, replace)
-      notOwner.value = false
-      await readPackages()
-      await refreshDependentCatalogs()
-      return installed
-    } catch (err: any) {
-      if (isOwnerRefusal(err)) {
-        notOwner.value = true
-      } else if (!(err instanceof ApplicationPackageFileError && err.code === 'APPLICATION_ALREADY_INSTALLED')) {
-        error.value = err.message
-      }
-      throw err
-    } finally {
-      loading.value = false
-    }
-  }
 
   function clearError(): void {
     error.value = ''
@@ -157,7 +158,6 @@ export const useApplicationPackagesStore = defineStore('applicationPackages', ()
     importApplicationPackage,
     reloadApplicationPackage,
     removeApplicationPackage,
-    installFile,
     refreshDependentCatalogs,
     clearError,
   }

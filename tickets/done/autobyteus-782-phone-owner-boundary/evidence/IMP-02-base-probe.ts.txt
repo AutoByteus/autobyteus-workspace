@@ -1,0 +1,197 @@
+// What a paired phone's credential may call and read (autobyteus-782, node access model NA-7), on the real studio server
+// with its own data folder, test keys and loopback listeners in place of a provider. The test is the node's owner (the
+// launch credential) and one paired phone. Scenarios are named by their ID in docs/design/node_access_model.md.
+import "reflect-metadata";
+import { randomUUID } from "node:crypto";
+import { existsSync } from "node:fs";
+import fs from "node:fs/promises";
+import http from "node:http";
+import type { AddressInfo } from "node:net";
+import os from "node:os";
+import path from "node:path";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import WebSocket from "ws";
+import { appConfigProvider } from "../../../src/config/app-config-provider.js";
+import { configureNodeIdentityCapability } from "../../../src/remote-access/services/node-identity-service.js";
+import { configureMemorySyncCapability } from "../../../src/memory-sync/shared/memory-sync-capability.js";
+import { cannedStream } from "../helpers/anthropic-stream.js";
+import { startStudioE2eRuntimeServer, type StartedStudioE2eRuntimeServer } from "../helpers/studio-runtime-test-server.js";
+import { openFixtureKeyrings } from "../helpers/test-keyrings.js";
+import { sendE2eSendMessageCommand } from "../helpers/websocket-command-helpers.js";
+
+const ANTHROPIC_RING = "provider.anthropic.api-key";
+const MODEL = "claude-sonnet-5-5";
+const REFUSED = "NODE_ROUTE_NOT_PERMITTED";
+const CLOSED_FILE = "NODE_FILE_CLOSED_TO_PHONE";
+const CLOSED_MESSAGE = "This file belongs to AutoByteus itself and cannot be opened on a phone.";
+
+type Caller = "owner" | "phone";
+type GraphqlAnswer = { data?: Record<string, any> | null; errors?: Array<{ message: string; extensions?: { code?: string } }> };
+type ProviderRequest = { method: string; url: string; key: string | undefined };
+
+/** A loopback listener that answers as a provider would and records what each request carried. */
+const startProviderStandIn = async () => {
+  const requests: ProviderRequest[] = [];
+  const server = http.createServer((request, response) => {
+    request.resume();
+    requests.push({ method: request.method ?? "", url: request.url ?? "", key: request.headers["x-api-key"] as string | undefined });
+    response.writeHead(200, { "content-type": "text/event-stream" });
+    response.end(cannedStream(MODEL));
+  });
+  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+  return {
+    requests,
+    url: `http://127.0.0.1:${(server.address() as AddressInfo).port}`,
+    close: () => new Promise<void>((resolve) => { server.closeAllConnections(); server.close(() => resolve()); }),
+  };
+};
+
+describe("A paired phone's credential (autobyteus-782): only what a phone may do, and no file of AutoByteus itself", () => {
+  const storedKey = `sk-782-stored-${randomUUID()}`;
+  /** The folder above the data folder, the data folder, and a folder of the user's outside both. */
+  let above: string;
+  let dataDir: string;
+  let outside: string;
+  let started: StartedStudioE2eRuntimeServer;
+  let closeKeyrings: (() => Promise<void>) | undefined;
+  let phone: string;
+  let ownerProvider: Awaited<ReturnType<typeof startProviderStandIn>>;
+  let otherAddress: Awaited<ReturnType<typeof startProviderStandIn>>;
+  const savedEnvironment: Record<string, string | undefined> = {};
+
+  const request = async (as: Caller, method: string, route: string, body?: unknown) => {
+    const response = await fetch(new URL(route, started.mainUrl), {
+      method,
+      headers: {
+        authorization: `Bearer ${as === "phone" ? phone : started.ownerCredential}`,
+        ...(body === undefined ? {} : { "content-type": "application/json" }),
+      },
+      ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+    });
+    const text = await response.text();
+    let json: any = null;
+    try { json = JSON.parse(text); } catch { json = null; }
+    return { status: response.status, headers: response.headers, text, json };
+  };
+
+  const graphql = async (as: Caller, query: string, variables: Record<string, unknown> = {}): Promise<GraphqlAnswer> =>
+    (await request(as, "POST", "/graphql", { query, variables })).json as GraphqlAnswer;
+
+  const ok = async (as: Caller, query: string, variables: Record<string, unknown> = {}): Promise<Record<string, any>> => {
+    const answer = await graphql(as, query, variables);
+    expect(answer.errors, query).toBeUndefined();
+    return answer.data!;
+  };
+
+  const codesOf = (answer: GraphqlAnswer) => answer.errors?.map((error) => error.extensions?.code);
+
+  /** Each operation refused for the phone, with the node's refusal code; the answers name the operation on failure. */
+  const expectAllRefused = async (operations: ReadonlyArray<readonly [string, Record<string, unknown>?]>) => {
+    const answered: Array<{ operation: string; codes: unknown }> = [];
+    for (const [operation, variables] of operations) {
+      answered.push({ operation, codes: codesOf(await graphql("phone", operation, variables ?? {})) });
+    }
+    expect(answered).toEqual(operations.map(([operation]) => ({ operation, codes: [REFUSED] })));
+  };
+
+  const savedKeys = async () => {
+    const answer = await request("owner", "GET", "/rest/vault");
+    expect(answer.status).toBe(200);
+    return answer.json.keyrings as unknown;
+  };
+
+  const createWorkspace = async (as: Caller, rootPath: string): Promise<string> =>
+    (await ok(as, "mutation($input: CreateWorkspaceInput!) { createWorkspace(input: $input) { workspaceId } }",
+      { input: { rootPath } })).createWorkspace.workspaceId as string;
+
+  const write = async (file: string, content: string) => {
+    await fs.mkdir(path.dirname(file), { recursive: true });
+    await fs.writeFile(file, content);
+    return file;
+  };
+
+  /** The relative paths of a tree's files, with their contents: what "unchanged" means. */
+  const snapshot = async (root: string): Promise<Record<string, string>> => {
+    const files: Record<string, string> = {};
+    for (const entry of await fs.readdir(root, { withFileTypes: true, recursive: true })) {
+      if (!entry.isFile()) continue;
+      const file = path.join(entry.parentPath, entry.name);
+      files[path.relative(root, file)] = await fs.readFile(file, "utf-8");
+    }
+    return files;
+  };
+
+  beforeAll(async () => {
+    for (const name of ["OLLAMA_HOSTS", "LMSTUDIO_HOSTS", "ANTHROPIC_BASE_URL"]) savedEnvironment[name] = process.env[name];
+    process.env.OLLAMA_HOSTS = "http://127.0.0.1:9";
+    process.env.LMSTUDIO_HOSTS = "http://127.0.0.1:9";
+    above = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), "pob-")));
+    outside = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), "pob-outside-")));
+    dataDir = path.join(above, "data");
+    await write(path.join(dataDir, ".env"), "AUTOBYTEUS_SERVER_HOST=http://127.0.0.1:8000\nAPP_ENV=test\n");
+    appConfigProvider.config.setCustomAppDataDir(dataDir);
+    // A fresh data folder has nothing to migrate: startup marks both ready (as the other route E2Es do).
+    configureNodeIdentityCapability(true);
+    configureMemorySyncCapability(true);
+    closeKeyrings = await openFixtureKeyrings();
+    ownerProvider = await startProviderStandIn();
+    otherAddress = await startProviderStandIn();
+    started = await startStudioE2eRuntimeServer("127.0.0.1");
+
+    expect((await request("owner", "PUT", "/rest/remote-access/settings", { phoneAccessEnabled: true })).status).toBe(200);
+    const session = await request("owner", "POST", "/rest/remote-access/pairing-sessions",
+      { connectionWay: "tailscale", serverBaseUrl: "https://desktop.tailnet.ts.net/mobile", serverName: "782 Node" });
+    expect(session.status).toBe(201);
+    const exchange = await request("owner", "POST", "/rest/remote-access/pairing-exchanges", {
+      pairingCode: session.json.payload.pairingCode,
+      serverBaseUrl: String(session.json.mobileUrl).split("?", 1)[0],
+      deviceName: "782 Phone",
+    });
+    expect(exchange.status).toBe(201);
+    phone = exchange.json.credential as string;
+    expect(phone).toMatch(/^mra_/);
+
+    expect((await request("owner", "POST", `/rest/vault/keyrings/${ANTHROPIC_RING}/keys`, { label: "Owner", value: storedKey })).status).toBe(201);
+    // The owner's provider address: the only place the stored key may go.
+    await ok("owner", "mutation($k: String!, $v: String!) { updateServerSetting(key: $k, value: $v) }",
+      { k: "ANTHROPIC_BASE_URL", v: ownerProvider.url });
+  }, 120_000);
+
+  afterAll(async () => {
+    await started?.fastify.close();
+    await closeKeyrings?.();
+    await ownerProvider?.close();
+    await otherAddress?.close();
+    for (const [name, value] of Object.entries(savedEnvironment)) {
+      if (value === undefined) delete process.env[name];
+      else process.env[name] = value;
+    }
+    await fs.rm(above, { recursive: true, force: true });
+    await fs.rm(outside, { recursive: true, force: true });
+  });
+
+  it("BASE PROBE: the paths the design had only read in code", async () => {
+    const say = (label: string, value: unknown) => process.stdout.write(`PROBE ${label} :: ${JSON.stringify(value).replaceAll(above, "<above>").slice(0, 300)}\n`);
+    await write(path.join(dataDir, "782-node-state.txt"), "node state\n");
+    const w = await createWorkspace("phone", above);
+    const p = "data/782-node-state.txt";
+    say("above: phone content", (await request("phone", "GET", `/rest/workspaces/${w}/content?path=${p}`)).text);
+    say("above: phone static", (await request("phone", "GET", `/rest/workspaces/${w}/static/${p}`)).text);
+    say("above: phone fileContent", await graphql("phone", "query($w: String!, $p: String!) { fileContent(workspaceId: $w, filePath: $p) }", { w, p }));
+    say("above: phone searchFiles", await graphql("phone", 'query($w: String!) { searchFiles(workspaceId: $w, query: "782-node-state") }', { w }));
+    say("above: phone writeFileContent", await graphql("phone", 'mutation($w: String!, $p: String!) { writeFileContent(workspaceId: $w, filePath: $p, content: "phone") }', { w, p }));
+    say("above: the node's file now", await fs.readFile(path.join(dataDir, "782-node-state.txt"), "utf-8"));
+    say("above: phone moveFileOrFolder of the data folder", await graphql("phone", 'mutation($w: String!) { moveFileOrFolder(workspaceId: $w, sourcePath: "data/782-node-state.txt", destinationPath: "taken.txt") }', { w }));
+    say("above: the node's file is at the workspace root now", existsSync(path.join(above, "taken.txt")));
+
+    await write(path.join(dataDir, "782-skill-root", "probe-reach", "SKILL.md"), "---\nname: probe-reach\ndescription: 782\n---\nBody\n");
+    await write(path.join(dataDir, "782-skill-root", "probe-reach", "kept.txt"), "kept in the data folder\n");
+    say("skills: phone addSkillSource(data folder)", await graphql("phone", "mutation($s: String!) { addSkillSource(path: $s) { path } }", { s: path.join(dataDir, "782-skill-root") }));
+    const at = { skillName: "probe-reach", path: "kept.txt" };
+    say("skills: phone skillFileContent", await graphql("phone", "query($skillName: String!, $path: String!) { skillFileContent(skillName: $skillName, path: $path) }", at));
+    say("skills: phone uploadSkillFile", await graphql("phone", 'mutation($skillName: String!, $path: String!) { uploadSkillFile(skillName: $skillName, path: $path, content: "phone") }', at));
+    say("skills: the file now", await fs.readFile(path.join(dataDir, "782-skill-root", "probe-reach", "kept.txt"), "utf-8"));
+    say("skills: phone deleteSkillFile", await graphql("phone", "mutation($skillName: String!, $path: String!) { deleteSkillFile(skillName: $skillName, path: $path) }", at));
+    say("skills: the file is gone", !existsSync(path.join(dataDir, "782-skill-root", "probe-reach", "kept.txt")));
+  });
+});

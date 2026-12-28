@@ -8,23 +8,25 @@ import { LLMProvider } from "autobyteus-ts/llm/providers.js";
 import type { ModelCatalogService } from "../llm-management/services/model-catalog-service.js";
 import type { LlmProviderService } from "../llm-management/llm-providers/services/llm-provider-service.js";
 import type { ProviderCredentialSetting } from "../llm-management/llm-providers/domain/models.js";
-import { ProviderUsageUnreadableError, type ProviderUsageReading } from "../llm-management/provider-usage/provider-usage-reader.js";
+import type { ProviderUsageReading } from "../llm-management/provider-usage/provider-usage-reader.js";
 import type { ProviderUsageReaders } from "../llm-management/provider-usage/provider-usage-readers.js";
-import {
-  createReadDeadline, DeadlineExceededError, isDeadlineExceeded, MODEL_LIST_READ_MS, raceDeadline, timeLeft, type ReadDeadline,
-} from "../runtime-management/read-deadline.js";
+import { isDeadlineExceeded, MODEL_LIST_READ_MS, raceDeadline, timeLeft } from "../runtime-management/read-deadline.js";
 import { RuntimeKind } from "../runtime-management/runtime-kind-enum.js";
 import type { AgentRuntimeSignInReader } from "../runtime-management/agent-runtimes/agent-runtime-sign-in-reader.js";
 import type { AgentRuntimeStrategy } from "../runtime-management/agent-runtimes/agent-runtime-strategy.js";
 import type { AgentRuntimeKind } from "../runtime-management/agent-runtimes/agent-runtime-types.js";
 import type {
-  AutoByteusEntry, AutoByteusProviderEntry, AvailableAgentRuntimeEntry, AvailableAgentRuntimesReport, AvailableModel,
-  ExternalAgentRuntimeEntry, NodeRuntimesReading, UnknownText, UsageLimitView,
+  AccountsReport, AutoByteusEntry, AutoByteusProviderEntry, AvailableAgentRuntimesReport, AvailableModel,
+  ExternalAgentRuntimeEntry, NodeAccountsReading, NodeRuntimesReading, UnknownText,
 } from "./available-agent-runtimes-report.js";
 import { resolveLimitCoverage } from "./usage-limit-model-matching.js";
+import type { RuntimeUsageLimit } from "../runtime-management/agent-runtimes/usage-limits/usage-limits-reading.js";
+import { readAccountLimits, readAccountSignIn, type AccountReadSources } from "./runtime-account-read.js";
+import { failureText, runStep, unreadableText, type StepOutcome } from "./runtime-read-steps.js";
 import {
-  UsageLimitsUnreadableError, type RuntimeUsageLimit, type UsageLimitsReading,
-} from "../runtime-management/agent-runtimes/usage-limits/usage-limits-reading.js";
+  toAccountsEntry, toRuntimeEntry, toRuntimesReading,
+  type AccountLimits, type AccountReading, type NodeReading, type RuntimeReading,
+} from "./runtime-reading.js";
 
 /**
  * Each runtime's steps run within fixed caps (REQ-010): install 4 s → sign-in 6 s → models ‖ limits 8 s each, 18 s
@@ -46,14 +48,14 @@ export const AVAILABLE_AGENT_RUNTIMES_STEP_CAPS: AvailableAgentRuntimesStepCaps 
   providerListMs: 4_000, providerModelsMs: 8_000, providerUsageMs: 8_000,
 });
 
-/** A step that ignores its deadline still ends here, and is recorded as timed out. */
-const BACKSTOP_MS = 500;
-
 /** Local model servers have no key: they are usable when they answer with models now. */
 const LOCAL_PROVIDERS: ReadonlySet<string> = new Set([LLMProvider.OLLAMA, LLMProvider.LMSTUDIO]);
 
 /** A discovered source whose last discovery failed (`STALE_ERROR` keeps the previous rows): it did not answer now. */
 const FAILED_SOURCE_STATES: ReadonlySet<string> = new Set(["ERROR", "STALE_ERROR"]);
+
+/** The node's read in progress and, once asked for, its by-runtime view: the callers that share it get one report. */
+type SharedRead = { readonly reading: Promise<NodeReading>; byRuntime?: Promise<NodeRuntimesReading> };
 
 /** One provider's models for this read: read now, or the REQ-007 text saying why not. */
 type ProviderModels = Readonly<{ state: "read"; models: readonly ModelInfo[] }> | Readonly<{ state: "unknown"; text: UnknownText }>;
@@ -68,47 +70,6 @@ export type AvailableAgentRuntimesServiceDependencies = Readonly<{
   homeDirectory?: string;
   stepCaps?: AvailableAgentRuntimesStepCaps;
 }>;
-
-type StepOutcome<T> = Readonly<{ ok: true; value: T }> | Readonly<{ ok: false; error: unknown }>;
-
-/** Runs one step within its cap: the step gets the deadline (so its processes stop); a backstop ends it regardless. */
-const runStep = async <T>(capMs: number, work: (deadline: ReadDeadline) => Promise<T>): Promise<StepOutcome<T>> => {
-  const deadline = createReadDeadline(capMs);
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  const backstop = new Promise<StepOutcome<T>>((resolve) => {
-    timer = setTimeout(() => resolve({ ok: false, error: new DeadlineExceededError() }), capMs + BACKSTOP_MS);
-  });
-  try {
-    return await Promise.race([
-      work(deadline).then(
-        (value): StepOutcome<T> => ({ ok: true, value }),
-        (error: unknown): StepOutcome<T> => ({ ok: false, error }),
-      ),
-      backstop,
-    ]);
-  } finally {
-    clearTimeout(timer);
-  }
-};
-
-/** A provider reader's abort signal ended the request (`AbortSignal.timeout`). */
-const isAbortTimeout = (error: unknown): boolean => (error as { name?: unknown } | null)?.name === "TimeoutError";
-
-/**
- * The one wording of a failed step (REQ-007, SR-007): "<subject> timed out" when the step's deadline (or a reader's
- * time-out signal) ended it; "<subject> could not be read: <reason>" for an answer a reader classified as unusable;
- * otherwise "<subject> could not be read". The error's own text (vendor output, a key, a path) is never kept.
- */
-const failureText = (subject: string, error: unknown): UnknownText => {
-  if (isDeadlineExceeded(error) || isAbortTimeout(error)) return `unknown: ${subject} timed out`;
-  if (error instanceof UsageLimitsUnreadableError || error instanceof ProviderUsageUnreadableError) {
-    return unreadableText(subject, error.reason);
-  }
-  return `unknown: ${subject} could not be read`;
-};
-
-/** "<subject> could not be read: <reason>", for a classified reason (a reader's, or a discovered source's state). */
-const unreadableText = (subject: string, reason: string): UnknownText => `unknown: ${subject} could not be read: ${reason}`;
 
 const toAvailableModel = (model: ModelInfo, withSettings: boolean): AvailableModel => ({
   ...(withSettings ? { settings: modelSettingsView(model) } : {}),
@@ -135,9 +96,6 @@ const blockByLimits = (models: readonly AvailableModel[], limits: readonly Runti
   });
 };
 
-const toLimitViews = (limits: readonly RuntimeUsageLimit[]): UsageLimitView[] =>
-  limits.map(({ name, remainingPercent, resetsAt }) => ({ name, remainingPercent, resetsAt }));
-
 /**
  * "What can run on this node now": per agent runtime whether it is installed and not known to be signed out, its
  * offered models and its live usage limits, read with 0 tokens; per keyed AutoByteus provider its models and usage.
@@ -148,14 +106,19 @@ const toLimitViews = (limits: readonly RuntimeUsageLimit[]): UsageLimitView[] =>
 export class AvailableAgentRuntimesService {
   private readonly caps: AvailableAgentRuntimesStepCaps;
   private readonly homeDirectory: string;
+  private readonly accountSources: AccountReadSources;
   /** The read in progress, shared by every caller until it and its client releases settle (single-flight, SR-006). */
-  private inProgress: Promise<NodeRuntimesReading> | null = null;
+  private inProgress: SharedRead | null = null;
   // Focused reads never join or populate the node report. Only identical process accounts can share.
   private readonly runtimeReads = new Map<string, Promise<ExternalAgentRuntimeEntry | null>>();
 
   constructor(private readonly dependencies: AvailableAgentRuntimesServiceDependencies) {
     this.caps = dependencies.stepCaps ?? AVAILABLE_AGENT_RUNTIMES_STEP_CAPS;
     this.homeDirectory = dependencies.homeDirectory ?? os.homedir();
+    this.accountSources = {
+      signInReader: dependencies.signInReader, homeDirectory: this.homeDirectory,
+      signInMs: this.caps.signInMs, limitsMs: this.caps.limitsMs,
+    };
   }
 
   /**
@@ -173,14 +136,19 @@ export class AvailableAgentRuntimesService {
    * rule reads it for U3 "signed out" (autobyteus-32), so that fact is stated, never inferred from a runtime's absence.
    */
   readWithSignIn(): Promise<NodeRuntimesReading> {
+    const shared = this.sharedRead();
+    return shared.byRuntime ??= shared.reading.then(toRuntimesReading);
+  }
+
+  private sharedRead(): SharedRead {
     if (this.inProgress) return this.inProgress;
     const releases: Promise<void>[] = [];
-    const answer = this.readOnce(releases);
-    this.inProgress = answer;
-    void answer.catch(() => undefined)
+    const shared: SharedRead = { reading: this.readOnce(releases) };
+    this.inProgress = shared;
+    void shared.reading.catch(() => undefined)
       .then(() => Promise.allSettled(releases))
-      .finally(() => { if (this.inProgress === answer) this.inProgress = null; });
-    return answer;
+      .finally(() => { if (this.inProgress === shared) this.inProgress = null; });
+    return shared;
   }
 
   /**
@@ -198,7 +166,8 @@ export class AvailableAgentRuntimesService {
     const pending = this.runtimeReads.get(key);
     if (pending) return pending;
     const releases: Promise<void>[] = [];
-    const answer = this.readExternalRuntime(strategy, releases, new Set(), false, target).then(entry => {
+    const answer = this.readExternalRuntime(strategy, releases, new Set(), false, target).then(reading => {
+      const entry = reading && toRuntimeEntry(reading);
       if (!entry || !options) return entry;
       if (options.identityId) return entry.accountIdentityId === options.identityId ? entry : null;
       return getRuntimeAccounts().list(kind).length === 1 ? entry : null;
@@ -223,7 +192,7 @@ export class AvailableAgentRuntimesService {
   async readWithSettings(): Promise<AvailableAgentRuntimesReport> {
     const releases: Promise<void>[] = [];
     try {
-      return (await this.readOnce(releases, undefined, true)).report;
+      return toRuntimesReading(await this.readOnce(releases, undefined, true)).report;
     } finally {
       void Promise.allSettled(releases);
     }
@@ -235,6 +204,28 @@ export class AvailableAgentRuntimesService {
 
   /** A focused read includes model settings. An installed but signed-out runtime leaves its sign-in fact. */
   async readOne(kind: string): Promise<NodeRuntimesReading | null> {
+    const reading = await this.readFocused(kind);
+    return reading && toRuntimesReading(reading);
+  }
+
+  /**
+   * The same reading by account, for an agent that can switch accounts (autobyteus-979): each runtime that runs on an
+   * account names every one of its accounts with its own limits. Without `kind` it is the node's shared read, as
+   * `read()`; with it the focused one, as `readOne()`. The other accounts are read after it, for this caller only.
+   */
+  async readAccounts(kind?: string): Promise<NodeAccountsReading | null> {
+    const reading = kind === undefined ? await this.sharedRead().reading : await this.readFocused(kind);
+    if (!reading) return null;
+    const releases: Promise<void>[] = [];
+    try {
+      const agentRuntimes = await Promise.all(reading.entries.map((entry) => this.withAccounts(entry, releases)));
+      return { report: { checkedAt: reading.checkedAt, agentRuntimes }, signedOutRuntimes: reading.signedOutRuntimes };
+    } finally {
+      void Promise.allSettled(releases);
+    }
+  }
+
+  private async readFocused(kind: string): Promise<NodeReading | null> {
     if (!this.knownRuntimes().includes(kind)) return null;
     const releases: Promise<void>[] = [];
     try {
@@ -244,7 +235,46 @@ export class AvailableAgentRuntimesService {
     }
   }
 
-  private async readOnce(releases: Promise<void>[], only?: string, withSettings = !!only): Promise<NodeRuntimesReading> {
+  private async withAccounts(
+    entry: NodeReading["entries"][number], releases: Promise<void>[],
+  ): Promise<AccountsReport["agentRuntimes"][number]> {
+    if (!("inUse" in entry)) return entry;
+    const { accountId } = entry.inUse;
+    if (accountId === null) return toRuntimeEntry(entry);
+    const strategy = this.dependencies.strategies.find((candidate) => candidate.runtimeKind === entry.runtime)!;
+    const accounts = getRuntimeAccounts();
+    const others = await Promise.all(accounts.list(entry.runtime).filter(({ id }) => id !== accountId)
+      .map(({ id }) => this.readOtherAccount(strategy, id, releases)));
+    // Listed again after the reads: a reading can record who is signed in.
+    return toAccountsEntry(
+      { ...entry, inUse: { ...entry.inUse, accountId } },
+      others.filter((other): other is AccountReading => other !== null),
+      accounts.list(entry.runtime),
+    );
+  }
+
+  /** An account that is not in use: its sign-in, then its limits. Null when it was removed meanwhile. */
+  private async readOtherAccount(
+    strategy: AgentRuntimeStrategy, accountId: string, releases: Promise<void>[],
+  ): Promise<AccountReading | null> {
+    const kind = strategy.runtimeKind;
+    const target = this.readTarget(kind, accountId);
+    if (!target) return null;
+    const { account } = target;
+    const executable = strategy.resolveExecutable();
+    const hold = strategy.holdClient?.(this.homeDirectory, account);
+    try {
+      const signIn = await readAccountSignIn(this.accountSources, kind, account);
+      // Removed, or signed in again while it was read: what was read is not this sign-in's.
+      if (!signIn) return { accountId, signedOut: false, limits: failureText(`${agentRuntimeName(kind)} usage limits`, null) };
+      if (signIn.signedOut) return signIn;
+      return { ...signIn, ...await readAccountLimits(this.accountSources, strategy, executable, account) };
+    } finally {
+      if (hold) releases.push(hold.release().catch(() => undefined));
+    }
+  }
+
+  private async readOnce(releases: Promise<void>[], only?: string, withSettings = !!only): Promise<NodeReading> {
     const checkedAt = new Date().toISOString();
     const signedOut = new Set<AgentRuntimeKind>();
     const entries = await Promise.all([
@@ -253,7 +283,8 @@ export class AvailableAgentRuntimesService {
       !only || only === RuntimeKind.AUTOBYTEUS ? this.readAutoByteus(withSettings) : null,
     ]);
     return {
-      report: { checkedAt, agentRuntimes: entries.filter((entry): entry is AvailableAgentRuntimeEntry => entry !== null) },
+      checkedAt,
+      entries: entries.filter((entry): entry is RuntimeReading | AutoByteusEntry => entry !== null),
       signedOutRuntimes: signedOut,
     };
   }
@@ -269,7 +300,7 @@ export class AvailableAgentRuntimesService {
     signedOut: Set<AgentRuntimeKind>,
     withSettings: boolean,
     selected?: { account: RuntimeAccountEnvironment; accountId: string | null },
-  ): Promise<ExternalAgentRuntimeEntry | null> {
+  ): Promise<RuntimeReading | null> {
     let executable: string;
     try {
       executable = strategy.resolveExecutable();
@@ -284,8 +315,7 @@ export class AvailableAgentRuntimesService {
     const { account } = target;
     const hold = strategy.holdClient?.(this.homeDirectory, account);
     try {
-      const entry = await this.readInstalledRuntime(strategy, executable, signedOut, withSettings, account);
-      return entry;
+      return await this.readInstalledRuntime(strategy, executable, signedOut, withSettings, account);
     } finally {
       if (hold) releases.push(hold.release().catch(() => undefined));
     }
@@ -297,52 +327,33 @@ export class AvailableAgentRuntimesService {
     signedOut: Set<AgentRuntimeKind>,
     withSettings: boolean,
     account: RuntimeAccountEnvironment,
-  ): Promise<ExternalAgentRuntimeEntry | null> {
+  ): Promise<RuntimeReading | null> {
     const kind = strategy.runtimeKind;
     const name = agentRuntimeName(kind);
-    const signIn = await runStep(this.caps.signInMs, (deadline) =>
-      this.dependencies.signInReader.read(kind, { cwd: this.homeDirectory, deadline, account }));
-    if (signIn.ok && signIn.value.state === "signedOut") {
+    const signIn = await readAccountSignIn(this.accountSources, kind, account);
+    if (!signIn) return null;
+    if (signIn.signedOut) {
       signedOut.add(kind);
       return null;
     }
-    let accountIdentityId: string | undefined;
-    if (usesLocalAccounts(kind) && signIn.ok && signIn.value.state === "signedIn") {
-      const recorded = getRuntimeAccounts().recordIdentity(account, signIn.value.identity);
-      if (recorded.ignored) return null;
-      accountIdentityId = recorded.identityId;
-    }
-    const signInUnknown = !signIn.ok || signIn.value.state === "unknown";
     const [models, limits] = await Promise.all([
       runStep(this.caps.modelsMs, (deadline) =>
         this.dependencies.modelCatalog.runtimeModelSelectionCatalog(kind, this.homeDirectory, { deadline })),
-      runStep(this.caps.limitsMs, async (deadline): Promise<UsageLimitsReading> => this.dependencies.signInReader.usesApiKey(kind)
-        ? { state: "not_reported" }
-        : strategy.readUsageLimits(executable, this.homeDirectory, { deadline, account })),
+      readAccountLimits(this.accountSources, strategy, executable, account),
     ]);
-    const limitsReading: UsageLimitsReading | null = limits.ok ? limits.value : null;
-    return {
-      runtime: kind,
-      name,
-      ...(accountIdentityId && { accountIdentityId }),
-      ...(signInUnknown ? { signIn: "not checked" as const } : {}),
-      limits: !limits.ok ? failureText(`${name} usage limits`, limits.error)
-        : limits.value.state === "read" ? toLimitViews(limits.value.limits) : "not reported",
-      ...(limitsReading?.state === "read" && limitsReading.note ? { limitsNote: limitsReading.note } : {}),
-      models: this.modelsEntry(name, models, limitsReading, withSettings),
-    };
+    return { runtime: kind, name, models: this.modelsEntry(name, models, limits.limits, withSettings), inUse: { ...signIn, ...limits } };
   }
 
   private modelsEntry(
     name: string,
     models: StepOutcome<Awaited<ReturnType<ModelCatalogService["runtimeModelSelectionCatalog"]>>>,
-    limits: UsageLimitsReading | null,
+    limits: AccountLimits,
     withSettings: boolean,
   ): ExternalAgentRuntimeEntry["models"] {
     // An empty external list arrives as a failed read (`ModelListUnavailableError`, the catalog's rule).
     if (!models.ok) return failureText(`${name} model list`, models.error);
     const available = models.value.offeredModels.map(model => toAvailableModel(model, withSettings));
-    return limits?.state === "read" ? blockByLimits(available, limits.limits) : available;
+    return typeof limits === "string" ? available : blockByLimits(available, limits);
   }
 
   /**

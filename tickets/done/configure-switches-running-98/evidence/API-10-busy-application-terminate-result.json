@@ -1,0 +1,190 @@
+{
+  "case": "busy-application-terminate",
+  "serverDir": "~/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-98-configure-switches-running/autobyteus-server-ts",
+  "date": "2026-12-27T00:01:12.319Z",
+  "own": "~/hdd_drive/t98-api/tmp/busy-application-terminate-GJs4my",
+  "tag": "BQ284_APP_3377444_1798329672319",
+  "steps": [
+    {
+      "step": "host IPC",
+      "value": {
+        "kind": "ready",
+        "url": "http://127.0.0.1:36607",
+        "model": "busy-app-fixture:lmstudio@127.0.0.1:34701"
+      },
+      "at": "2026-12-27T00:02:59.141Z"
+    },
+    {
+      "step": "model",
+      "value": {
+        "calls": 1,
+        "invoke": true
+      },
+      "at": "2026-12-27T00:03:06.382Z"
+    },
+    {
+      "step": "application start",
+      "value": {
+        "result": {
+          "bindingId": "b739d984-31a0-437a-b6c8-a86240c131a5",
+          "applicationId": "bundle-app__7374616e64616c6f6e65__66697874757265",
+          "launchRequestId": "busy-1",
+          "status": "ATTACHED",
+          "executionResourceRef": {
+            "source": "bundle",
+            "kind": "AGENT",
+            "localId": "worker"
+          },
+          "createdAt": "2026-12-27T00:03:02.507Z",
+          "updatedAt": "2026-12-27T00:03:02.507Z",
+          "terminatedAt": null,
+          "lastErrorMessage": null,
+          "runtime": {
+            "subject": "AGENT_RUN",
+            "agentRunId": "worker_b2026a3ea71745cba4587fae358bc3c3",
+            "definitionId": "bundle-agent__7374616e64616c6f6e65__66697874757265__776f726b6572",
+            "members": []
+          }
+        }
+      },
+      "at": "2026-12-27T00:03:06.897Z"
+    },
+    {
+      "step": "busy",
+      "value": {
+        "binding": {
+          "bindingId": "b739d984-31a0-437a-b6c8-a86240c131a5",
+          "applicationId": "bundle-app__7374616e64616c6f6e65__66697874757265",
+          "launchRequestId": "busy-1",
+          "status": "ATTACHED",
+          "executionResourceRef": {
+            "source": "bundle",
+            "kind": "AGENT",
+            "localId": "worker"
+          },
+          "createdAt": "2026-12-27T00:03:02.507Z",
+          "updatedAt": "2026-12-27T00:03:02.507Z",
+          "terminatedAt": null,
+          "lastErrorMessage": null,
+          "runtime": {
+            "subject": "AGENT_RUN",
+            "agentRunId": "worker_b2026a3ea71745cba4587fae358bc3c3",
+            "definitionId": "bundle-agent__7374616e64616c6f6e65__66697874757265__776f726b6572",
+            "members": []
+          }
+        },
+        "pid": 3379115
+      },
+      "at": "2026-12-27T00:03:07.250Z"
+    },
+    {
+      "step": "application end",
+      "value": {
+        "result": {
+          "binding": {
+            "bindingId": "b739d984-31a0-437a-b6c8-a86240c131a5",
+            "applicationId": "bundle-app__7374616e64616c6f6e65__66697874757265",
+            "launchRequestId": "busy-1",
+            "status": "TERMINATED",
+            "executionResourceRef": {
+              "source": "bundle",
+              "kind": "AGENT",
+              "localId": "worker"
+            },
+            "createdAt": "2026-12-27T00:03:02.507Z",
+            "updatedAt": "2026-12-27T00:03:08.185Z",
+            "terminatedAt": "2026-12-27T00:03:08.185Z",
+            "lastErrorMessage": null,
+            "runtime": {
+              "subject": "AGENT_RUN",
+              "agentRunId": "worker_b2026a3ea71745cba4587fae358bc3c3",
+              "definitionId": "bundle-agent__7374616e64616c6f6e65__66697874757265__776f726b6572",
+              "members": []
+            }
+          },
+          "elapsedMs": 2044
+        }
+      },
+      "at": "2026-12-27T00:03:10.378Z"
+    },
+    {
+      "step": "application terminate",
+      "value": {
+        "bindingId": "b739d984-31a0-437a-b6c8-a86240c131a5",
+        "result": {
+          "binding": {
+            "bindingId": "b739d984-31a0-437a-b6c8-a86240c131a5",
+            "applicationId": "bundle-app__7374616e64616c6f6e65__66697874757265",
+            "launchRequestId": "busy-1",
+            "status": "TERMINATED",
+            "executionResourceRef": {
+              "source": "bundle",
+              "kind": "AGENT",
+              "localId": "worker"
+            },
+            "createdAt": "2026-12-27T00:03:02.507Z",
+            "updatedAt": "2026-12-27T00:03:08.185Z",
+            "terminatedAt": "2026-12-27T00:03:08.185Z",
+            "lastErrorMessage": null,
+            "runtime": {
+              "subject": "AGENT_RUN",
+              "agentRunId": "worker_b2026a3ea71745cba4587fae358bc3c3",
+              "definitionId": "bundle-agent__7374616e64616c6f6e65__66697874757265__776f726b6572",
+              "members": []
+            }
+          },
+          "elapsedMs": 2044
+        },
+        "roundTripMs": 3128,
+        "foregroundGone": true
+      },
+      "at": "2026-12-27T00:03:10.378Z"
+    },
+    {
+      "step": "host IPC",
+      "value": {
+        "kind": "closed"
+      },
+      "at": "2026-12-27T00:03:11.149Z"
+    }
+  ],
+  "hostPid": 3377456,
+  "applicationTerminate": {
+    "bindingId": "b739d984-31a0-437a-b6c8-a86240c131a5",
+    "result": {
+      "binding": {
+        "bindingId": "b739d984-31a0-437a-b6c8-a86240c131a5",
+        "applicationId": "bundle-app__7374616e64616c6f6e65__66697874757265",
+        "launchRequestId": "busy-1",
+        "status": "TERMINATED",
+        "executionResourceRef": {
+          "source": "bundle",
+          "kind": "AGENT",
+          "localId": "worker"
+        },
+        "createdAt": "2026-12-27T00:03:02.507Z",
+        "updatedAt": "2026-12-27T00:03:08.185Z",
+        "terminatedAt": "2026-12-27T00:03:08.185Z",
+        "lastErrorMessage": null,
+        "runtime": {
+          "subject": "AGENT_RUN",
+          "agentRunId": "worker_b2026a3ea71745cba4587fae358bc3c3",
+          "definitionId": "bundle-agent__7374616e64616c6f6e65__66697874757265__776f726b6572",
+          "members": []
+        }
+      },
+      "elapsedMs": 2044
+    },
+    "roundTripMs": 3128,
+    "foregroundGone": true
+  },
+  "close": {
+    "exitCode": 0,
+    "closed": true,
+    "elapsedMs": 806
+  },
+  "result": "Pass",
+  "calls": 1,
+  "hostLogTail": "AgentRuntime initialized for agent_id 'worker_b2026a3ea71745cba4587fae358bc3c3'. Context registered.\nAgent facade initialized for agent_id 'worker_b2026a3ea71745cba4587fae358bc3c3'.\nAgent 'worker_b2026a3ea71745cba4587fae358bc3c3' created and stored successfully.\nAgent 'worker_b2026a3ea71745cba4587fae358bc3c3' requesting runtime to start.\nAgentRuntime for 'worker_b2026a3ea71745cba4587fae358bc3c3': Starting worker.\nAgentWorker 'worker_b2026a3ea71745cba4587fae358bc3c3': Starting...\nAgentWorker 'worker_b2026a3ea71745cba4587fae358bc3c3' asyncRun(): Starting.\nAgent 'worker_b2026a3ea71745cba4587fae358bc3c3': Runtime init completed (event store initialized).\nAgent 'worker_b2026a3ea71745cba4587fae358bc3c3': Runtime init completed (status deriver initialized).\nAgent 'worker_b2026a3ea71745cba4587fae358bc3c3': Runtime init completed (AgentEventInbox initialized).\nAgent 'worker_b2026a3ea71745cba4587fae358bc3c3': Runtime init completed (AgentEventScheduler initialized).\nWaiting for agent 'worker_b2026a3ea71745cba4587fae358bc3c3' to become idle (timeout: 30s)...\nAgentEventStream (ID: d63bd18e-a06a-42fc-8f22-af4e99dde52b) initialized for agent_id 'worker_b2026a3ea71745cba4587fae358bc3c3'. Subscribed to notifier.\nAgent 'worker_b2026a3ea71745cba4587fae358bc3c3': Starting direct runtime bootstrap lifecycle.\nAgentExternalEventNotifier (NotifierID: d5282102-e966-420e-b217-cb975a95bd82, AgentID: worker_b2026a3ea71745cba4587fae358bc3c3) emitted agent_status. Kwarg keys for emit: agent_id,payload\nAgent 'worker_b2026a3ea71745cba4587fae358bc3c3': Bootstrapper starting direct lifecycle execution.\nAgent 'worker_b2026a3ea71745cba4587fae358bc3c3': Running bootstrap step 0 (McpServerPrewarmingStep).\nAgent 'worker_b2026a3ea71745cba4587fae358bc3c3': Executing McpServerPrewarmingStep.\nAgent 'worker_b2026a3ea71745cba4587fae358bc3c3': Running bootstrap step 1 (SystemPromptProcessingStep).\nAgent 'worker_b2026a3ea71745cba4587fae358bc3c3': Executing SystemPromptProcessingStep.\nAgent 'worker_b2026a3ea71745cba4587fae358bc3c3': No configured skills. Skipping skill catalog.\nAgent 'worker_b2026a3ea71745cba4587fae358bc3c3': Final processed system prompt configured and captured. Trace ID: rt_1798329782329_450b95e6-4f8f-4ee4-bff5-3f74720d475f. Final length: 3486.\nAgent 'worker_b2026a3ea71745cba4587fae358bc3c3': Running bootstrap step 2 (WorkingContextSnapshotRestoreStep).\nAgentExternalEventNotifier (NotifierID: d5282102-e966-420e-b217-cb975a95bd82, AgentID: worker_b2026a3ea71745cba4587fae358bc3c3) emitted agent_status. Kwarg keys for emit: agent_id,payload\nAgentWorker 'worker_b2026a3ea71745cba4587fae358bc3c3' initialized successfully. Entering main event scheduler loop.\nAgent 'worker_b2026a3ea71745cba4587fae358bc3c3' has become idle.\nAgentEventStream (ID: d63bd18e-a06a-42fc-8f22-af4e99dde52b) for 'worker_b2026a3ea71745cba4587fae358bc3c3': close() called. Unsubscribing all listeners and signaling.\nAgentEventStream (ID: 9522c438-5597-4828-bfcb-95326b7f4cd9) initialized for agent_id 'worker_b2026a3ea71745cba4587fae358bc3c3'. Subscribed to notifier.\nMemory file missing: ~/hdd_drive/t98-api/tmp/busy-application-terminate-GJs4my/data/memory/agents/worker_b2026a3ea71745cba4587fae358bc3c3/raw_traces_manifest.json\nAgentExternalEventNotifier (NotifierID: d5282102-e966-420e-b217-cb975a95bd82, AgentID: worker_b2026a3ea71745cba4587fae358bc3c3) emitted agent_turn_started. Kwarg keys for emit: agent_id,payload\nAgentExternalEventNotifier (NotifierID: d5282102-e966-420e-b217-cb975a95bd82, AgentID: worker_b2026a3ea71745cba4587fae358bc3c3) emitted agent_status. Kwarg keys for emit: agent_id,payload\nAgent run 'worker_b2026a3ea71745cba4587fae358bc3c3': UserInputContextBuildingProcessor completed. Final content length: 22\nAgentExternalEventNotifier (NotifierID: d5282102-e966-420e-b217-cb975a95bd82, AgentID: worker_b2026a3ea71745cba4587fae358bc3c3) emitted agent_status. Kwarg keys for emit: agent_id,payload\nLlmStreamingResponseHandler finalized 1 tool invocations.\nAgentExternalEventNotifier (NotifierID: d5282102-e966-420e-b217-cb975a95bd82, AgentID: worker_b2026a3ea71745cba4587fae358bc3c3) emitted agent_status. Kwarg keys for emit: agent_id,payload\nAgentExternalEventNotifier (NotifierID: d5282102-e966-420e-b217-cb975a95bd82, AgentID: worker_b2026a3ea71745cba4587fae358bc3c3) emitted agent_tool_execution_started. Kwarg keys for emit: agent_id,payload\nAgentExternalEventNotifier (NotifierID: d5282102-e966-420e-b217-cb975a95bd82, AgentID: worker_b2026a3ea71745cba4587fae358bc3c3) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload\nAgent 'worker_b2026a3ea71745cba4587fae358bc3c3' requesting runtime interrupt.\nAgentExternalEventNotifier (NotifierID: d5282102-e966-420e-b217-cb975a95bd82, AgentID: worker_b2026a3ea71745cba4587fae358bc3c3) emitted agent_status. Kwarg keys for emit: agent_id,payload\nAgentExternalEventNotifier (NotifierID: d5282102-e966-420e-b217-cb975a95bd82, AgentID: worker_b2026a3ea71745cba4587fae358bc3c3) emitted agent_tool_execution_interrupted. Kwarg keys for emit: agent_id,payload\nAgentExternalEventNotifier (NotifierID: d5282102-e966-420e-b217-cb975a95bd82, AgentID: worker_b2026a3ea71745cba4587fae358bc3c3) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload\nAgentExternalEventNotifier (NotifierID: d5282102-e966-420e-b217-cb975a95bd82, AgentID: worker_b2026a3ea71745cba4587fae358bc3c3) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload\nAgentExternalEventNotifier (NotifierID: d5282102-e966-420e-b217-cb975a95bd82, AgentID: worker_b2026a3ea71745cba4587fae358bc3c3) emitted agent_turn_interrupted. Kwarg keys for emit: agent_id,payload\nAgentExternalEventNotifier (NotifierID: d5282102-e966-420e-b217-cb975a95bd82, AgentID: worker_b2026a3ea71745cba4587fae358bc3c3) emitted agent_status. Kwarg keys for emit: agent_id,payload\nAgentExternalEventNotifier (NotifierID: d5282102-e966-420e-b217-cb975a95bd82, AgentID: worker_b2026a3ea71745cba4587fae358bc3c3) emitted agent_status. Kwarg keys for emit: agent_id,payload\nRemoving agent 'worker_b2026a3ea71745cba4587fae358bc3c3'. Attempting graceful shutdown.\nAgent 'worker_b2026a3ea71745cba4587fae358bc3c3' requesting runtime to stop (timeout: 10s).\nAgentExternalEventNotifier (NotifierID: d5282102-e966-420e-b217-cb975a95bd82, AgentID: worker_b2026a3ea71745cba4587fae358bc3c3) emitted agent_status. Kwarg keys for emit: agent_id,payload\nAgentWorker 'worker_b2026a3ea71745cba4587fae358bc3c3': Stop requested.\nAgentExternalEventNotifier (NotifierID: d5282102-e966-420e-b217-cb975a95bd82, AgentID: worker_b2026a3ea71745cba4587fae358bc3c3) emitted agent_status. Kwarg keys for emit: agent_id,payload\nAgentWorker 'worker_b2026a3ea71745cba4587fae358bc3c3' asyncRun() loop has finished.\nAgentWorker 'worker_b2026a3ea71745cba4587fae358bc3c3': Running shutdown sequence on worker loop.\nAgentWorker 'worker_b2026a3ea71745cba4587fae358bc3c3': Shutdown resource cleanup completed successfully.\nAgentWorker 'worker_b2026a3ea71745cba4587fae358bc3c3': Shutdown sequence completed.\nUnregistered AgentContext for agent_id 'worker_b2026a3ea71745cba4587fae358bc3c3'.\nAgentRuntime for 'worker_b2026a3ea71745cba4587fae358bc3c3': Context unregistered.\nAgentRuntime for 'worker_b2026a3ea71745cba4587fae358bc3c3' stop() method completed.\nAgentEventStream (ID: 9522c438-5597-4828-bfcb-95326b7f4cd9) for 'worker_b2026a3ea71745cba4587fae358bc3c3': close() called. Unsubscribing all listeners and signaling.\nAgentEventStream (ID: 9522c438-5597-4828-bfcb-95326b7f4cd9) for 'worker_b2026a3ea71745cba4587fae358bc3c3': close() called. Unsubscribing all listeners and signaling.\n",
+  "rootRemoved": true
+}

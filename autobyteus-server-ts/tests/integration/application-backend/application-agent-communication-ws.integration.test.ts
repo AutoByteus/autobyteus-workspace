@@ -204,6 +204,7 @@ describe("Application agent communication WebSocket integration", () => {
     communicationState.service = new ApplicationAgentCommunicationService({
       streamingService: streaming,
       orchestrationService: orchestration,
+      conversationSwitches: { onConversationSwitched: () => () => undefined },
     });
 
     app = fastify();

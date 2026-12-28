@@ -1,0 +1,13 @@
+Check: IMP-32
+Command: env -i PATH HOME TMPDIR caffeinate -i pnpm -C autobyteus-web test:e2e:mobile-shell --cases=MSP-848-1,MSP-684-1 --output-dir=<fresh> --browser-executable=<Playwright chrome-headless-shell 1234>
+Commit: 86e523ce7b; phone bundle built from e9437ab056, server dist from unchanged sources
+Environment: macOS 26.7.5, node v22.23.1, load { 41.98 40.64 35.65 }
+Date: 2026-12-25
+
+> autobyteus@1.5.21-beta.2 test:e2e:mobile-shell ~/autobyteus_org/autobyteus-worktrees/autobyteus-925-message-to-busy-agent/autobyteus-web
+> node tests/e2e/phone/mobile-shell-probe.mjs --cases=MSP-848-1,MSP-684-1 --output-dir=/tmp/ab925s6-msp --browser-executable=~/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell
+[mobile-shell] MSP-848-1 …
+[mobile-shell] MSP-848-1 Pass
+[mobile-shell] MSP-684-1 …
+[mobile-shell] MSP-684-1 Pass
+mobile-shell probe: Pass

@@ -1,7 +1,8 @@
 // test-catalog-run: (none)
-// #498: one run, two real Settings switches, synthetic accounts with the same
+// #498: one run, real Settings switches, synthetic accounts with the same
 // email but different Codex workspaces. Reopen from history after every switch.
-// Then a Switch while the agent works: the page says so, and the chat's composer goes on with it.
+// #959: the run that stopped at the usage limit, and later the working run, continue by themselves on the new account;
+// the composer then stays in that conversation, and an idle run is not continued.
 import fs from 'node:fs/promises';
 import { randomUUID } from 'node:crypto';
 import path from 'node:path';
@@ -37,6 +38,9 @@ export async function accountFailureCase({ page, node, fakes, frontendUrl, gql, 
   socket.onmessage = event => frames.push(JSON.parse(String(event.data)));
   const cards = page.getByTestId('turn-failure-card');
   const reset = index => cards.nth(index).getByTestId('turn-failure-reset');
+  const read = async () => (await fs.readFile(path.join(fakes.stateDir, 'turns.jsonl'), 'utf8')).trim().split('\n').map(line => JSON.parse(line));
+  const accountChangeRows = () => page.getByTestId('system-task-notification-label').filter({ hasText: 'Account change' });
+  const NOTICE = '[Platform notice — account change]';
   const select = async () => {
     await page.goto(frontendUrl + '/workspace', { waitUntil: 'domcontentloaded' });
     const workspace = page.locator('[data-test="workspace-row"]', { hasText: /^\s*workspace\s*$/ }).first();
@@ -58,23 +62,23 @@ export async function accountFailureCase({ page, node, fakes, frontendUrl, gql, 
     await waitFor('Studio reset', async () => (await reset(0).innerText()).includes(email + ' · Studio · Resets at'));
     await shot('ARP-card-active');
     await open();
+    await fakes.set('release-limit', 'complete'); // the platform's own turn on Personal reaches the limit too
     await own.getByTestId('account-switch').click();
     await waitFor('Personal active', async () => (await own.getAttribute('data-active')) === 'true');
+    await waitFor('the platform continues the run that stopped at the limit', async () => (await read()).length === 2);
     await select();
-    await waitFor('old account name', async () => await reset(0).isVisible());
-    assert(await reset(0).innerText() === email + ' · Studio', 'old account shows only its name');
-    await shot('ARP-card-switched');
-    await fakes.set('release-limit', 'complete');
-    await cards.first().getByTestId('turn-failure-continue').click();
     await waitFor('new account reset', async () => (await reset(1).innerText()).includes(email + ' · Personal · Resets at'));
-    const turns = (await fs.readFile(path.join(fakes.stateDir, 'turns.jsonl'), 'utf8')).trim().split('\n').map(line => JSON.parse(line));
+    assert(await reset(0).innerText() === email + ' · Studio', 'old account shows only its name');
+    const turns = await read();
     assert(turns.length === 2 && turns[0].account !== 'default' && turns[1].account === 'default'
-      && turns[1].threadId !== turns[0].threadId && turns[1].text.includes('runtime hand-over'),
-      'Continue must go on in a new conversation of Personal, told to read the work journal');
+      && turns[1].threadId !== turns[0].threadId && turns[1].text.includes('runtime hand-over')
+      && turns[1].text.includes(NOTICE) && turns[1].text.includes('Your previous turn did not finish'),
+      'the platform goes on in a new conversation of Personal, told to read the work journal');
+    await waitFor('the notice row', async () => await accountChangeRows().count() === 1);
+    assert(!await cards.first().getByTestId('turn-failure-continue').count(), 'nothing left to continue on the first card');
     await shot('ARP-card-continued');
 
     await fakes.set('codex-turn', 'inProgress');
-    const read = async () => (await fs.readFile(path.join(fakes.stateDir, 'turns.jsonl'), 'utf8')).trim().split('\n').map(line => JSON.parse(line));
     const write = async (words, count) => {
       await page.locator('main textarea:visible').last().fill(words);
       await page.keyboard.press('Enter');
@@ -83,25 +87,32 @@ export async function accountFailureCase({ page, node, fakes, frontendUrl, gql, 
     };
     const working = await write('Watch my parcel', 3);
     assert(working.threadId === turns[1].threadId && !working.text.includes('runtime hand-over'), 'same account, same conversation');
+    await fakes.set('codex-turn', 'complete');
     await open();
     await added.getByTestId('account-switch').click();
     const note = list.getByTestId('account-note');
-    await waitFor('the page says the agent was stopped', async () => /were stopped\. Send a message to continue\./.test(await note.innerText()));
-    await shot('ARP-card-stopped-while-working');
-    await fakes.set('codex-turn', 'complete');
+    await waitFor('the page says stopped agents continue', async () => /continue by themselves\./.test(await note.innerText()));
+    await shot('ARP-card-switched-while-working');
+    await waitFor('the platform continues the working agent', async () => (await read()).length === 4);
+    const continued = (await read()).at(-1);
+    assert(continued.account !== 'default' && continued.threadId !== working.threadId && continued.text.includes('runtime hand-over')
+      && continued.text.includes(NOTICE) && continued.text.includes('Your previous turn did not finish'),
+      'the platform goes on in a new conversation of Studio, told to read the work journal', continued);
     await select();
     const lines = page.getByText(/account changed, so a new session continues/i);
-    assert(await lines.count() === 1, 'no line for the account before a message goes there');
-    const next = await write('Where is it now?', 4);
-    assert(next.account !== 'default' && next.threadId !== working.threadId && next.text.includes('runtime hand-over'),
-      'the composer goes on in a new conversation of Studio, told to read the work journal');
     await waitFor('a second line for the second change', async () => await lines.count() === 2);
+    await waitFor('a second notice row', async () => await accountChangeRows().count() === 2);
+    const next = await write('Where is it now?', 5);
+    assert(next.account !== 'default' && next.threadId === continued.threadId && !next.text.includes('runtime hand-over'),
+      'the composer stays in that conversation: the hand-over was delivered once', next);
     for (const words of ['Find my parcel', 'Watch my parcel', 'Where is it now?']) assert(await page.getByText(words, { exact: true }).count(), 'the chat keeps: ' + words);
     await shot('ARP-card-composer-continued');
     await open();
     await own.getByTestId('account-switch').click();
     await waitFor('Personal active again', async () => (await own.getAttribute('data-active')) === 'true');
-    assert(!/stopped/.test(await note.innerText()), 'an idle agent is not reported as working');
+    await waitFor('the note of the last switch', async () => /continue by themselves\./.test(await note.innerText()));
+    await new Promise(resolve => setTimeout(resolve, 3000));
+    assert((await read()).length === 5, 'an idle agent is not continued', await read());
     await open();
     await added.getByTestId('account-remove').click();
     await list.getByTestId('account-remove-yes').click();

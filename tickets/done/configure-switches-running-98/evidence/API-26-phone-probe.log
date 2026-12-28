@@ -1,0 +1,14 @@
+Check: API-26
+Command: pnpm -C autobyteus-web build:mobile-web; pnpm -C autobyteus-web test:e2e:mobile-shell --cases=MSP-98-1 --output-dir=<folder> --browser-executable=/usr/bin/google-chrome
+Commit: faa06fb4a1 plus the then uncommitted MSP-98-1; for this run only, the probe's node health limit 120 s -> 300 s (reverted)
+Environment: Linux 7.0, Node 22, env -i with a scratch HOME; Google Chrome, 390x844 and 360x780; data on the HDD; scripted AGY with two models
+Date: 2026-12-27 01:27 to 01:32
+
+phone run 2: test:e2e:mobile-shell --cases=MSP-98-1 (bundle built 01:14), head faa06fb4a1 + uncommitted MSP-98-1, 2026-12-27 01:27:05, load 4.24 4.39 4.48
+temporary for this run: the probe's node health limit 120 s -> 300 s
+> node tests/e2e/phone/mobile-shell-probe.mjs --cases=MSP-98-1 --output-dir=~/hdd_drive/t98-api/phone-msp98-run2 --browser-executable=/usr/bin/google-chrome
+[mobile-shell] MSP-98-1 …
+[mobile-shell] MSP-98-1 Pass
+mobile-shell probe: Pass
+probe exit 0  2026-12-27 01:32:44
+probe file restored

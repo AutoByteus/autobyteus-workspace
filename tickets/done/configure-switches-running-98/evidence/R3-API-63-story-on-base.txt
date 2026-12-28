@@ -1,0 +1,11 @@
+API-63, control: the same story alone on the base build (server dist with the ticket's 25 modified files at 802029f87b, restored afterwards), 2026-12-27 15:52 (written after the run).
+     × §5.1 S0 … S27: a standalone agent delegates on its node and to a peer node 942843ms
+Error: S19: no result of send_message_to by lead_0c11; the stream answered: ["ERROR {\"code\":\"TEAM_SEND_MESSAGE_FAILED\",\"message\":\"RootTeamRun 'research_team_0a0a5c69f6104a239dc5b5286e9c322e' is not accepting materializing operations.\",\"occurred_at\":\"2026-12-27T14:50:37.121Z\",\"error_scope\":null,\"error_effect\":null,\"turn_id\":null,\"change_sequence\":null,\"agent_run_id\":\"lead_40c6107909"]; its conve
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 skipped (3)
+   Start at  15:35:08
+   Duration  1019.29s (transform 12.68s, setup 329ms, import 16.88s, tests 943.24s, environment 0ms)
+states compared: 21 with a difference: 0 (S19 threw before its comparison)
+dist now holds the 802029f87b versions of 25 files
+dist restored: 25 files, checksums equal
+25 of 25 modified files: HEAD compiled here equals the built dist

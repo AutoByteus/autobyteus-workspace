@@ -1,0 +1,271 @@
+==== excerpt of 782-CHK-server-affected.log
+# check: 782-CHK-server
+# command: (cd autobyteus-server-ts; HOME=<temp home> COREPACK_HOME=<home>/.cache/node/corepack COREPACK_ENABLE_NETWORK=0 pnpm exec vitest run tests/architecture/others/agent-provider-composition-boundaries.test.ts tests/architecture/others/agent-tool-result-boundaries.test.ts tests/architecture/others/app-data-migration-boundaries.test.ts tests/architecture/others/application-agent-addressing-boundaries.test.ts tests/architecture/others/application-computers-dependency-rules.test.ts tests/architecture/others/application-database-opens.test.ts tests/architecture/others/application-framework-boundaries.test.ts tests/architecture/others/e2e-node-credential-paths.test.ts tests/architecture/others/node-access-boundaries.test.ts tests/architecture/others/person-profile-boundaries.test.ts tests/architecture/others/phone-permissions-match-phone-page.test.ts tests/architecture/others/projects-boundaries.test.ts tests/architecture/others/runtime-labels-source-check.test.ts tests/architecture/others/studio-start-declares-mcp-startup-load.test.ts tests/architecture/others/tracked-imports.test.ts tests/architecture/others/user-file-replies.test.ts tests/architecture/others/web-generated-graphql-current.test.ts tests/e2e/agent-definitions/agent-packages/agent-package-definitions-live-refresh.e2e.test.ts tests/e2e/applications/app-catalog/application-listing-lifecycle.e2e.test.ts tests/e2e/applications/app-catalog/application-listing.e2e.test.ts tests/e2e/applications/app-pages/application-agent-conversation.e2e.test.ts tests/e2e/applications/app-pages/application-listing-contract-cut.e2e.test.ts tests/e2e/applications/app-pages/application-owner-actions-and-link-trust.e2e.test.ts tests/e2e/applications/computers/application-computers-live.e2e.test.ts tests/e2e/computers/computer-desktop-live.e2e.test.ts tests/e2e/context-files/context-file-size-limits-built-server.e2e.test.ts tests/e2e/credential-proxy/codex-login-token-relay-docker.e2e.test.ts tests/e2e/credential-proxy/github-credential-proxy-live.e2e.test.ts tests/e2e/credential-proxy/github-credential-proxy-runtime-shells.e2e.test.ts tests/e2e/credential-proxy/integrations-graphql.e2e.test.ts tests/e2e/extensions/extension-signed-catalog.e2e.test.ts tests/e2e/file-explorer/file-explorer-graphql.e2e.test.ts tests/e2e/file-explorer/file-explorer-path-boundary.e2e.test.ts tests/e2e/file-explorer/file-explorer-websocket-lifecycle.e2e.test.ts tests/e2e/file-explorer/file-operations-graphql.e2e.test.ts tests/e2e/file-explorer/search-content-http.e2e.test.ts tests/e2e/file-explorer/workspace-content-rest.e2e.test.ts tests/e2e/integrations/github-private-repository-built-server.e2e.test.ts tests/e2e/integrations/github-private-repository-docker-node.e2e.test.ts tests/e2e/integrations/github-private-repository-graphql.e2e.test.ts tests/e2e/integrations/github-private-repository-live.e2e.test.ts tests/e2e/media/gemini-speech-voice-tool.e2e.test.ts tests/e2e/media/server-owned-media-tools.e2e.test.ts tests/e2e/node-access/node-access-model.e2e.test.ts tests/e2e/node-access/phone-list-surface.e2e.test.ts tests/e2e/node-access/phone-owner-boundary.e2e.test.ts tests/e2e/node-desktop/node-desktop-routes.e2e.test.ts tests/e2e/node-files/node-files.e2e.test.ts tests/e2e/private-network/private-network-two-server.e2e.test.ts tests/e2e/projects/projects/project-change-feed.e2e.test.ts tests/e2e/projects/projects/project-task-boundaries.e2e.test.ts tests/e2e/projects/user-files/owner-scoped-member-file-changes.e2e.test.ts tests/e2e/remote-access/phone-access-running-routes.e2e.test.ts tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts tests/e2e/remote-collaboration/remote-delegation-two-server.e2e.test.ts tests/e2e/secret-management/node-access/current-database-import-lifecycle.e2e.test.ts tests/e2e/secret-management/node-access/environment-key-source.e2e.test.ts tests/e2e/secret-management/node-access/provider-secret-lifecycle-graphql.e2e.test.ts tests/e2e/secret-management/node-access/real-e2e-provider-capabilities.e2e.test.ts tests/e2e/secret-management/node-access/removed-remote-provider-leftover-startup.e2e.test.ts tests/e2e/secret-management/node-access/secret-vault-independent-process-initialization.e2e.test.ts tests/e2e/secret-management/node-access/server-restart-secret-lifecycle.e2e.test.ts tests/e2e/secret-management/node-access/shared-node-outage.e2e.test.ts tests/e2e/secret-management/node-access/test-vault-selection.e2e.test.ts tests/e2e/workspaces/workspaces/search-files-through-gate.e2e.test.ts tests/e2e/workspaces/workspaces/workspace-path-refusal-run-launch.e2e.test.ts tests/e2e/workspaces/workspaces/workspaces-graphql.e2e.test.ts tests/integration/api/collaboration/team-communication-api.integration.test.ts tests/integration/api/user-files/run-file-changes-api.integration.test.ts tests/integration/application-packages/application-reinstall.integration.test.ts tests/integration/credential-proxy/credential-proxy-git-smart-http.integration.test.ts tests/integration/credential-proxy/credential-proxy-host.integration.test.ts tests/integration/credential-proxy/integration-catalog.integration.test.ts tests/integration/credential-proxy/integration-connection-service.integration.test.ts tests/integration/credential-proxy/provider-relay-peer.integration.test.ts tests/integration/credential-proxy/provider-relay.integration.test.ts tests/integration/file-explorer/file-explorer.integration.test.ts tests/integration/file-explorer/file-name-indexer.integration.test.ts tests/integration/file-explorer/file-search.integration.test.ts tests/integration/file-explorer/file-system-watcher.integration.test.ts tests/integration/file-explorer/nested-folder-move-watcher.integration.test.ts tests/integration/mcp-gateway/mcp-gateway-owner-routes.integration.test.ts tests/integration/others/prompt-engineering-removal.integration.test.ts tests/integration/services/user-files/media-storage-service.integration.test.ts tests/real-release/voice-input-extension.real-release.test.ts tests/unit/agent-execution/backends/shared/workspaces/registered-workspace-resolvers.test.ts tests/unit/agent-execution/domain/user-files/agent-run-file-change.test.ts tests/unit/agent-execution/events/user-files/file-change-event-processor.test.ts tests/unit/api/graphql/converters/workspaces/workspace-converter.test.ts tests/unit/api/graphql/types/app-catalog/application-listing-resolver.test.ts tests/unit/api/graphql/types/app-catalog/application-packages-resolver.test.ts tests/unit/api/graphql/types/app-pages/application-resolver-unavailable.test.ts tests/unit/api/rest/agent-definitions/definition-avatars.test.ts tests/unit/api/rest/app-pages/application-owner-actions-route.test.ts tests/unit/api/rest/app-pages/application-package-files-route.test.ts tests/unit/api/rest/app-pages/application-page-computers.test.ts tests/unit/api/rest/app-pages/application-page-phone-pass.test.ts tests/unit/api/rest/app-runtime/application-backend-node-credential.test.ts tests/unit/api/rest/extensions/extensions-routes.test.ts tests/unit/api/rest/extensions/voice-input-routes.test.ts tests/unit/api/rest/settings/person-picture-access.test.ts tests/unit/api/rest/user-files/run-file-changes.test.ts tests/unit/api/rest/user-files/user-file-ranges.test.ts tests/unit/api/rest/user-files/user-file-reply.test.ts tests/unit/api/rest/user-files/user-file-routes.test.ts tests/unit/api/rest/workspaces/workspaces.test.ts tests/unit/api/websocket/app-pages/application-page-computer-desktop.test.ts tests/unit/api/websocket/app-pages/running-applications.test.ts tests/unit/api/websocket/computers/computer-desktop.test.ts tests/unit/api/websocket/computers/node-desktop.test.ts tests/unit/api/websocket/file-explorer/file-explorer.test.ts tests/unit/application-bundles/application-bundle-service-unavailable.test.ts tests/unit/application-bundles/application-contract-refusal.test.ts tests/unit/application-bundles/bundled-application-resource-root.test.ts tests/unit/application-bundles/file-application-bundle-provider.test.ts tests/unit/application-packages/application-listing-entry.test.ts tests/unit/application-packages/application-listing-service.test.ts tests/unit/application-packages/application-package-archive-installer.test.ts tests/unit/application-packages/application-package-command-service-archive.test.ts tests/unit/application-packages/application-package-command-service.test.ts tests/unit/application-packages/application-package-registry-store.test.ts tests/unit/application-packages/application-package-root-settings-store.test.ts tests/unit/credential-proxy/credential-proxy-core.test.ts tests/unit/credential-proxy/integration-manifest.test.ts tests/unit/credential-proxy/provider-relays.test.ts tests/unit/credential-proxy/relay-login-token-reader.test.ts tests/unit/credential-proxy/relayed-launch-shapes.test.ts tests/unit/desktop-streams/desktop-viewers.test.ts tests/unit/e2e-helpers/agent-runtimes-fake-dispose.test.ts tests/unit/e2e-helpers/agy-live-model.test.ts tests/unit/e2e-helpers/built-test-server-live-data.test.ts tests/unit/e2e-helpers/in-process-server-hook-timeout-default.test.ts tests/unit/e2e-helpers/in-process-server-hook-timeout.test.ts tests/unit/e2e-helpers/live-model-choice.test.ts tests/unit/e2e-helpers/os-file-event-probe.test.ts tests/unit/e2e-helpers/probe-timeout-evidence.test.ts tests/unit/e2e-helpers/process-liveness.test.ts tests/unit/e2e-helpers/released-build-gate.test.ts tests/unit/e2e-helpers/restore-by-member-message.test.ts tests/unit/e2e-helpers/team-stream-clients-wait-for-connected.test.ts tests/unit/extensions/extension-availability.test.ts tests/unit/extensions/extension-manager.test.ts tests/unit/extensions/extension-parts.test.ts tests/unit/extensions/extension-stopping-listeners.test.ts tests/unit/extensions/voice-input-availability.test.ts tests/unit/file-explorer/file-explorer.test.ts tests/unit/file-explorer/file-name-indexer.test.ts tests/unit/file-explorer/file-system-changes.test.ts tests/unit/file-explorer/file-system-watcher-runtime.test.ts tests/unit/file-explorer/link-aware-file-explorer.test.ts tests/unit/file-explorer/search-strategy/search-strategies.test.ts tests/unit/file-explorer/tree-node.test.ts tests/unit/file-explorer/watcher-runtime-protocol.test.ts tests/unit/file-explorer/watcher/chokidar-watcher-runtime-links.test.ts tests/unit/file-explorer/watcher/event-batcher.test.ts tests/unit/file-explorer/watcher/watchdog-handler.test.ts tests/unit/file-explorer/workspace-file-explorer.test.ts tests/unit/file-explorer/workspace-file-search.test.ts tests/unit/file-explorer/workspace-search-snapshot-controller.test.ts tests/unit/integrations/github/github-access-rule.test.ts tests/unit/integrations/github/github-head-and-release.test.ts tests/unit/integrations/github/github-rate-limit-gate.test.ts tests/unit/integrations/github/github-request-credentials.test.ts tests/unit/integrations/github/node-github-token.test.ts tests/unit/node-access/access-code.test.ts tests/unit/node-access/launch-credential-intake.test.ts tests/unit/node-access/local-control-socket.test.ts tests/unit/node-access/network-admission.test.ts tests/unit/node-access/node-credential-resolver.test.ts tests/unit/node-access/node-https-port.test.ts tests/unit/node-access/node-key-peer-verifier.test.ts tests/unit/node-access/node-route-permissions.test.ts tests/unit/node-access/owner-credential-service.test.ts tests/unit/private-network/node-info.test.ts tests/unit/private-network/private-network-resolver.test.ts tests/unit/remote-access/client-facing-url-resolver.test.ts tests/unit/remote-access/default-route.test.ts tests/unit/remote-access/local-trust.test.ts tests/unit/remote-access/network-interface-classifier.test.ts tests/unit/remote-access/node-browser-access.test.ts tests/unit/remote-access/node-identity-service.test.ts tests/unit/remote-access/node-network-service.test.ts tests/unit/remote-access/paired-phone-host.test.ts tests/unit/remote-access/pairing-auth-service.test.ts tests/unit/remote-access/pairing-url-policy.test.ts tests/unit/remote-access/redact-sensitive-url.test.ts tests/unit/remote-access/remote-access-host-gate.test.ts tests/unit/remote-access/request-host.test.ts tests/unit/remote-access/request-origin.test.ts tests/unit/remote-access/tailscale-serve-status.test.ts tests/unit/remote-access/vpn-facts.test.ts tests/unit/remote-collaboration/remote-collaboration/node-identity-hold-back.test.ts tests/unit/remote-collaboration/remote-collaboration/pairing-settings-resolver.test.ts tests/unit/remote-collaboration/remote-collaboration/peer-node-offer-resolver.test.ts tests/unit/secret-management/node-access/import-local-environment-secrets-cli.test.ts tests/unit/secret-management/node-access/key-vault-sharing-addresses.test.ts tests/unit/secret-management/node-access/legacy-source-non-authority.test.ts tests/unit/secret-management/node-access/live-test-secret.test.ts tests/unit/secret-management/node-access/local-environment-secret-import-service.test.ts tests/unit/secret-management/node-access/local-environment-source-reader.test.ts tests/unit/secret-management/node-access/mcp-secret-resolver.test.ts tests/unit/secret-management/node-access/provider-credential-catalog.test.ts tests/unit/secret-management/node-access/secret-management-provider-api-key-resolver.test.ts tests/unit/secret-management/node-access/secret-vault-inspection-service.test.ts tests/unit/secret-management/node-access/secret-vault-lifecycle.test.ts tests/unit/secret-management/node-access/test-shared-vault.test.ts tests/unit/secret-management/node-access/test-vault-module-graph.test.ts tests/unit/secret-management/node-access/test-vault-policy.test.ts tests/unit/secret-management/others/live-e2e-audio-assertions.test.ts tests/unit/secret-management/others/live-e2e-compaction-boundary.test.ts tests/unit/secret-management/others/live-e2e-compaction-observation.test.ts tests/unit/secret-management/others/live-e2e-harness.test.ts tests/unit/server-addressing/ip-address-ranges.test.ts tests/unit/server-addressing/listen-address.test.ts tests/unit/server-addressing/server-address-candidate-service.test.ts tests/unit/server-addressing/url-normalization.test.ts tests/unit/services/file-explorer-streaming/file-explorer-session-manager.test.ts tests/unit/services/file-explorer-streaming/file-explorer-session.test.ts tests/unit/services/file-explorer-streaming/file-explorer-stream-handler.test.ts tests/unit/services/file-explorer-streaming/models.test.ts tests/unit/services/node-access/server-setting-secret-names.test.ts tests/unit/services/published-artifacts/published-artifact-path-identity.test.ts tests/unit/services/published-artifacts/published-artifact-publication-service.test.ts tests/unit/services/reference-files/absolute-local-reference-files.test.ts tests/unit/services/run-file-changes/run-file-change-path-identity.test.ts tests/unit/services/run-file-changes/run-file-change-projection-store.test.ts tests/unit/services/run-file-changes/run-file-change-service.test.ts tests/unit/services/user-files/media-storage-service.test.ts tests/unit/setup/outside-request-guard.test.ts tests/unit/setup/test-environment-isolation.test.ts tests/unit/test-setup/test-environment-isolation.test.ts tests/unit/workspaces/filesystem-workspace-id.test.ts tests/unit/workspaces/semantic-memory-workspace.test.ts tests/unit/workspaces/skill-workspace.test.ts tests/unit/workspaces/temp-workspace.test.ts tests/unit/workspaces/workspace-manager-skill-integration.test.ts tests/unit/workspaces/workspace-manager.test.ts tests/unit/workspaces/workspace-path-utils.test.ts tests/unit/workspaces/workspace-registry-store.test.ts tests/unit/workspaces/workspace-removal-guard.test.ts --no-watch)
+# commit: ad5b04f6dd
+# environment: Darwin 25.5.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-23 06:49 CET, load 20.52 22.44 22.76
+ ↓ tests/e2e/remote-collaboration/remote-delegation-two-server.e2e.test.ts (70 tests | 70 skipped)
+ ✓ tests/architecture/others/application-framework-boundaries.test.ts (26 tests) 4790ms
+ ✓ tests/e2e/projects/projects/project-task-boundaries.e2e.test.ts (19 tests) 15373ms
+ ✓ tests/e2e/agent-definitions/agent-packages/agent-package-definitions-live-refresh.e2e.test.ts (10 tests | 2 skipped) 9385ms
+ ↓ tests/e2e/applications/computers/application-computers-live.e2e.test.ts (11 tests | 11 skipped)
+ ↓ tests/e2e/projects/projects/project-change-feed.e2e.test.ts (8 tests | 8 skipped)
+ ✓ tests/unit/extensions/extension-manager.test.ts (36 tests) 1331ms
+ ✓ tests/e2e/node-access/node-access-model.e2e.test.ts (27 tests) 2831ms
+ ↓ tests/e2e/credential-proxy/codex-login-token-relay-docker.e2e.test.ts (5 tests | 5 skipped)
+ ↓ tests/e2e/credential-proxy/github-credential-proxy-runtime-shells.e2e.test.ts (13 tests | 13 skipped)
+ ↓ tests/e2e/computers/computer-desktop-live.e2e.test.ts (7 tests | 7 skipped)
+ ✓ tests/e2e/applications/app-pages/application-agent-conversation.e2e.test.ts (8 tests) 30557ms
+ ✓ tests/e2e/private-network/private-network-two-server.e2e.test.ts (10 tests | 2 skipped) 10631ms
+ ✓ tests/unit/application-bundles/file-application-bundle-provider.test.ts (44 tests) 369ms
+ ✓ tests/e2e/applications/app-catalog/application-listing-lifecycle.e2e.test.ts (10 tests) 87282ms
+ ✓ tests/e2e/media/server-owned-media-tools.e2e.test.ts (7 tests) 99ms
+ ✓ tests/e2e/node-access/phone-owner-boundary.e2e.test.ts (8 tests) 1233ms
+ ✓ tests/e2e/workspaces/workspaces/workspaces-graphql.e2e.test.ts (13 tests) 116ms
+ ✓ tests/unit/secret-management/node-access/secret-vault-lifecycle.test.ts (16 tests) 674ms
+ ✓ tests/unit/services/published-artifacts/published-artifact-publication-service.test.ts (18 tests) 116ms
+ ✓ tests/integration/api/user-files/run-file-changes-api.integration.test.ts (6 tests) 269ms
+ ✓ tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts (11 tests) 1610ms
+ ✓ tests/integration/credential-proxy/provider-relay-peer.integration.test.ts (13 tests) 658ms
+ ✓ tests/e2e/applications/app-pages/application-owner-actions-and-link-trust.e2e.test.ts (5 tests) 24779ms
+ ✓ tests/e2e/context-files/context-file-size-limits-built-server.e2e.test.ts (11 tests | 3 skipped) 6669ms
+ ✓ tests/unit/extensions/extension-parts.test.ts (21 tests) 263ms
+     × keeps active and revoked device routes separate while proving HTTPS and trusted LAN HTTP QR policy 514ms
+ ✓ tests/integration/file-explorer/file-system-watcher.integration.test.ts (14 tests) 17718ms
+ ✓ tests/architecture/others/agent-provider-composition-boundaries.test.ts (13 tests) 8720ms
+ ✓ tests/unit/application-packages/application-package-command-service-archive.test.ts (17 tests) 275ms
+ ↓ tests/e2e/integrations/github-private-repository-built-server.e2e.test.ts (2 tests | 2 skipped)
+ ✓ tests/unit/secret-management/others/live-e2e-harness.test.ts (17 tests) 242ms
+ ↓ tests/e2e/projects/user-files/owner-scoped-member-file-changes.e2e.test.ts (2 tests | 2 skipped)
+ ✓ tests/unit/services/run-file-changes/run-file-change-service.test.ts (11 tests) 149ms
+ ✓ tests/unit/credential-proxy/provider-relays.test.ts (23 tests) 16ms
+ ↓ tests/e2e/credential-proxy/github-credential-proxy-live.e2e.test.ts (2 tests | 2 skipped)
+ ✓ tests/e2e/node-desktop/node-desktop-routes.e2e.test.ts (10 tests) 615ms
+ ✓ tests/unit/private-network/node-info.test.ts (12 tests) 85ms
+     × hydrates historical messages through GraphQL and serves reference content through the message-owned REST route 91ms
+     × does not hydrate unmigrated old flat projections through a runtime compatibility fallback 4ms
+ ✓ tests/e2e/secret-management/node-access/provider-secret-lifecycle-graphql.e2e.test.ts (6 tests) 3646ms
+ ✓ tests/unit/remote-access/pairing-auth-service.test.ts (15 tests) 320ms
+ ✓ tests/e2e/integrations/github-private-repository-graphql.e2e.test.ts (1 test) 223ms
+ ✓ tests/integration/credential-proxy/integration-catalog.integration.test.ts (13 tests) 272ms
+ ✓ tests/e2e/secret-management/node-access/removed-remote-provider-leftover-startup.e2e.test.ts (1 test) 8415ms
+ ✓ tests/unit/workspaces/workspace-manager.test.ts (19 tests) 43ms
+ ✓ tests/unit/remote-access/network-interface-classifier.test.ts (20 tests) 7ms
+ ✓ tests/unit/application-packages/application-listing-service.test.ts (18 tests) 79ms
+ ✓ tests/e2e/applications/app-catalog/application-listing.e2e.test.ts (9 tests) 7160ms
+ ✓ tests/e2e/node-access/phone-list-surface.e2e.test.ts (5 tests) 1206ms
+ ✓ tests/unit/credential-proxy/relayed-launch-shapes.test.ts (14 tests) 11ms
+ ✓ tests/unit/remote-access/vpn-facts.test.ts (13 tests) 8ms
+ ✓ tests/integration/credential-proxy/provider-relay.integration.test.ts (5 tests) 148ms
+ ✓ tests/e2e/extensions/extension-signed-catalog.e2e.test.ts (7 tests) 5965ms
+ ✓ tests/integration/credential-proxy/credential-proxy-host.integration.test.ts (17 tests) 375ms
+ ✓ tests/unit/remote-access/node-network-service.test.ts (17 tests) 65ms
+ ✓ tests/unit/secret-management/node-access/local-environment-source-reader.test.ts (20 tests) 37ms
+ ✓ tests/unit/agent-execution/events/user-files/file-change-event-processor.test.ts (15 tests) 13ms
+ ✓ tests/e2e/node-files/node-files.e2e.test.ts (6 tests) 303ms
+ ✓ tests/e2e/secret-management/node-access/current-database-import-lifecycle.e2e.test.ts (1 test) 5329ms
+ ✓ tests/e2e/file-explorer/file-explorer-websocket-lifecycle.e2e.test.ts (3 tests) 1892ms
+ ✓ tests/e2e/media/gemini-speech-voice-tool.e2e.test.ts (13 tests) 66ms
+ ✓ tests/unit/node-access/network-admission.test.ts (14 tests) 14ms
+ ✓ tests/unit/api/rest/app-pages/application-page-phone-pass.test.ts (7 tests) 96ms
+ ✓ tests/unit/integrations/github/github-access-rule.test.ts (12 tests) 20ms
+ ✓ tests/unit/api/rest/user-files/user-file-routes.test.ts (25 tests) 103ms
+ ↓ tests/real-release/voice-input-extension.real-release.test.ts (1 test | 1 skipped)
+ ✓ tests/unit/node-access/node-route-permissions.test.ts (13 tests) 6ms
+ ✓ tests/unit/api/rest/user-files/run-file-changes.test.ts (19 tests) 93ms
+ ↓ tests/e2e/secret-management/node-access/real-e2e-provider-capabilities.e2e.test.ts (0 test)
+ ✓ tests/unit/credential-proxy/credential-proxy-core.test.ts (20 tests) 54ms
+ ✓ tests/unit/api/rest/workspaces/workspaces.test.ts (8 tests) 111ms
+ ↓ tests/e2e/integrations/github-private-repository-docker-node.e2e.test.ts (1 test | 1 skipped)
+ ✓ tests/unit/private-network/private-network-resolver.test.ts (6 tests) 18ms
+ ✓ tests/unit/api/rest/extensions/voice-input-routes.test.ts (7 tests) 170ms
+ ✓ tests/e2e/file-explorer/file-explorer-path-boundary.e2e.test.ts (2 tests) 104ms
+ ✓ tests/unit/services/file-explorer-streaming/file-explorer-stream-handler.test.ts (10 tests) 9ms
+ ✓ tests/unit/application-packages/application-package-archive-installer.test.ts (10 tests) 124ms
+ ✓ tests/e2e/file-explorer/workspace-content-rest.e2e.test.ts (6 tests) 371ms
+ ✓ tests/architecture/others/app-data-migration-boundaries.test.ts (3 tests) 1343ms
+ ✓ tests/unit/api/rest/extensions/extensions-routes.test.ts (5 tests) 250ms
+ ✓ tests/unit/integrations/github/github-rate-limit-gate.test.ts (10 tests) 129ms
+ ✓ tests/unit/secret-management/node-access/local-environment-secret-import-service.test.ts (6 tests) 32ms
+ ✓ tests/unit/file-explorer/workspace-file-explorer.test.ts (11 tests) 32ms
+ ✓ tests/integration/credential-proxy/credential-proxy-git-smart-http.integration.test.ts (2 tests) 801ms
+ ✓ tests/e2e/credential-proxy/integrations-graphql.e2e.test.ts (5 tests) 3951ms
+ ✓ tests/unit/node-access/node-key-peer-verifier.test.ts (9 tests) 10ms
+ ✓ tests/e2e/file-explorer/file-operations-graphql.e2e.test.ts (2 tests) 83ms
+ ✓ tests/unit/node-access/owner-credential-service.test.ts (7 tests) 301ms
+ ✓ tests/unit/application-packages/application-package-command-service.test.ts (4 tests) 9ms
+ ✓ tests/unit/secret-management/others/live-e2e-compaction-boundary.test.ts (10 tests) 26ms
+ ✓ tests/unit/api/websocket/app-pages/application-page-computer-desktop.test.ts (6 tests) 8ms
+ ✓ tests/unit/node-access/access-code.test.ts (6 tests) 73ms
+ ✓ tests/architecture/others/application-agent-addressing-boundaries.test.ts (6 tests) 30ms
+ ✓ tests/unit/api/websocket/computers/computer-desktop.test.ts (8 tests) 8ms
+ ✓ tests/e2e/secret-management/node-access/secret-vault-independent-process-initialization.e2e.test.ts (1 test) 526ms
+ ✓ tests/integration/credential-proxy/integration-connection-service.integration.test.ts (6 tests) 217ms
+ ↓ tests/e2e/integrations/github-private-repository-live.e2e.test.ts (1 test | 1 skipped)
+ ✓ tests/architecture/others/node-access-boundaries.test.ts (5 tests) 1289ms
+ ✓ tests/unit/application-packages/application-listing-entry.test.ts (18 tests) 8ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/node-identity-hold-back.test.ts (6 tests) 58ms
+ ✓ tests/unit/application-bundles/application-bundle-service-unavailable.test.ts (4 tests) 6ms
+ ✓ tests/e2e/file-explorer/file-explorer-graphql.e2e.test.ts (3 tests) 156ms
+ ✓ tests/unit/secret-management/node-access/import-local-environment-secrets-cli.test.ts (25 tests) 9ms
+ ✓ tests/unit/workspaces/semantic-memory-workspace.test.ts (7 tests) 45ms
+ ✓ tests/unit/secret-management/node-access/secret-vault-inspection-service.test.ts (4 tests) 123ms
+ ✓ tests/unit/file-explorer/workspace-search-snapshot-controller.test.ts (5 tests) 5ms
+ ✓ tests/unit/node-access/node-https-port.test.ts (4 tests) 5274ms
+ ✓ tests/e2e/applications/app-pages/application-listing-contract-cut.e2e.test.ts (2 tests) 17564ms
+ ✓ tests/e2e/secret-management/node-access/test-vault-selection.e2e.test.ts (2 tests) 13744ms
+ ✓ tests/unit/api/rest/user-files/user-file-ranges.test.ts (18 tests) 70ms
+ ✓ tests/e2e/secret-management/node-access/environment-key-source.e2e.test.ts (3 tests) 5664ms
+ ✓ tests/unit/credential-proxy/integration-manifest.test.ts (14 tests) 30ms
+ ✓ tests/unit/api/rest/app-pages/application-owner-actions-route.test.ts (4 tests) 65ms
+ ✓ tests/e2e/secret-management/node-access/shared-node-outage.e2e.test.ts (1 test) 71828ms
+ ✓ tests/unit/api/rest/app-pages/application-page-computers.test.ts (6 tests) 111ms
+ ✓ tests/e2e/file-explorer/search-content-http.e2e.test.ts (6 tests) 178ms
+ ✓ tests/unit/remote-access/tailscale-serve-status.test.ts (11 tests) 6ms
+ ✓ tests/integration/services/user-files/media-storage-service.integration.test.ts (11 tests) 29ms
+ ✓ tests/e2e/secret-management/node-access/server-restart-secret-lifecycle.e2e.test.ts (1 test) 5234ms
+ ✓ tests/unit/file-explorer/search-strategy/search-strategies.test.ts (11 tests) 53ms
+ ✓ tests/unit/desktop-streams/desktop-viewers.test.ts (6 tests) 5ms
+ ✓ tests/unit/application-packages/application-package-registry-store.test.ts (5 tests) 195ms
+ ✓ tests/unit/api/rest/agent-definitions/definition-avatars.test.ts (9 tests) 65ms
+ ✓ tests/unit/api/rest/app-pages/application-package-files-route.test.ts (5 tests) 60ms
+ ✓ tests/unit/node-access/node-credential-resolver.test.ts (7 tests) 6ms
+ ✓ tests/unit/secret-management/node-access/test-shared-vault.test.ts (4 tests) 90ms
+ ✓ tests/unit/integrations/github/github-head-and-release.test.ts (9 tests) 10ms
+ ✓ tests/architecture/others/e2e-node-credential-paths.test.ts (4 tests) 130ms
+ ✓ tests/unit/secret-management/node-access/key-vault-sharing-addresses.test.ts (15 tests) 5ms
+ ✓ tests/integration/application-packages/application-reinstall.integration.test.ts (1 test) 2712ms
+ ✓ tests/architecture/others/phone-permissions-match-phone-page.test.ts (1 test) 234ms
+ ✓ tests/unit/e2e-helpers/team-stream-clients-wait-for-connected.test.ts (4 tests) 67ms
+ ✓ tests/unit/workspaces/workspace-registry-store.test.ts (5 tests) 28ms
+ ✓ tests/unit/services/node-access/server-setting-secret-names.test.ts (18 tests) 8ms
+ ✓ tests/unit/file-explorer/tree-node.test.ts (10 tests) 5ms
+ ✓ tests/unit/remote-access/remote-access-host-gate.test.ts (5 tests) 55ms
+ ✓ tests/unit/file-explorer/file-explorer.test.ts (8 tests) 21ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/peer-node-offer-resolver.test.ts (5 tests) 5ms
+ ✓ tests/unit/services/run-file-changes/run-file-change-projection-store.test.ts (3 tests) 7ms
+ ✓ tests/architecture/others/agent-tool-result-boundaries.test.ts (5 tests) 39ms
+ ✓ tests/unit/secret-management/node-access/test-vault-policy.test.ts (6 tests) 4ms
+ ✓ tests/unit/secret-management/node-access/test-vault-module-graph.test.ts (6 tests) 428ms
+ ✓ tests/unit/remote-access/request-origin.test.ts (10 tests) 4ms
+ ✓ tests/unit/file-explorer/link-aware-file-explorer.test.ts (5 tests) 83ms
+ ✓ tests/architecture/others/user-file-replies.test.ts (3 tests) 76ms
+ ✓ tests/unit/workspaces/workspace-removal-guard.test.ts (5 tests) 8ms
+ ✓ tests/unit/e2e-helpers/agy-live-model.test.ts (7 tests) 8ms
+ ✓ tests/unit/services/published-artifacts/published-artifact-path-identity.test.ts (6 tests) 8ms
+ ✓ tests/unit/file-explorer/workspace-file-search.test.ts (6 tests) 14ms
+ ✓ tests/unit/secret-management/node-access/legacy-source-non-authority.test.ts (2 tests) 11ms
+ ✓ tests/unit/node-access/local-control-socket.test.ts (4 tests) 14ms
+ ✓ tests/unit/remote-access/request-host.test.ts (49 tests) 12ms
+ ✓ tests/e2e/workspaces/workspaces/search-files-through-gate.e2e.test.ts (1 test) 278ms
+ ✓ tests/unit/file-explorer/file-system-changes.test.ts (9 tests) 5ms
+ ✓ tests/unit/application-packages/application-package-root-settings-store.test.ts (4 tests) 16ms
+ ✓ tests/unit/secret-management/node-access/provider-credential-catalog.test.ts (31 tests) 5ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/pairing-settings-resolver.test.ts (3 tests) 5ms
+ ✓ tests/unit/file-explorer/file-system-watcher-runtime.test.ts (4 tests) 64ms
+ ✓ tests/architecture/others/projects-boundaries.test.ts (4 tests) 59ms
+ ✓ tests/unit/file-explorer/watcher/watchdog-handler.test.ts (8 tests) 6ms
+ ✓ tests/unit/remote-access/paired-phone-host.test.ts (4 tests) 61ms
+ ✓ tests/integration/file-explorer/file-search.integration.test.ts (3 tests) 25ms
+ ✓ tests/unit/api/websocket/computers/node-desktop.test.ts (5 tests) 4ms
+ ✓ tests/unit/services/file-explorer-streaming/file-explorer-session-manager.test.ts (9 tests) 5ms
+ ✓ tests/e2e/workspaces/workspaces/workspace-path-refusal-run-launch.e2e.test.ts (1 test) 252ms
+ ✓ tests/unit/credential-proxy/relay-login-token-reader.test.ts (3 tests) 7ms
+ ✓ tests/unit/extensions/extension-availability.test.ts (7 tests) 3ms
+ ✓ tests/architecture/others/application-database-opens.test.ts (2 tests) 193ms
+ ✓ tests/architecture/others/application-computers-dependency-rules.test.ts (3 tests) 152ms
+ ✓ tests/unit/setup/test-environment-isolation.test.ts (6 tests) 4ms
+ ✓ tests/architecture/others/web-generated-graphql-current.test.ts (1 test) 3330ms
+ ✓ tests/unit/e2e-helpers/restore-by-member-message.test.ts (3 tests) 1428ms
+ ✓ tests/unit/integrations/github/github-request-credentials.test.ts (3 tests) 7ms
+ ✓ tests/integration/file-explorer/nested-folder-move-watcher.integration.test.ts (1 test) 1291ms
+ ✓ tests/unit/remote-access/node-identity-service.test.ts (4 tests) 36ms
+ ✓ tests/unit/e2e-helpers/os-file-event-probe.test.ts (4 tests) 432ms
+ ✓ tests/architecture/others/tracked-imports.test.ts (2 tests) 2821ms
+ ✓ tests/unit/api/websocket/app-pages/running-applications.test.ts (2 tests) 3ms
+ ✓ tests/unit/secret-management/node-access/secret-management-provider-api-key-resolver.test.ts (6 tests) 4ms
+ ✓ tests/unit/secret-management/others/live-e2e-compaction-observation.test.ts (2 tests) 13ms
+ ✓ tests/unit/api/graphql/types/app-pages/application-resolver-unavailable.test.ts (4 tests) 3ms
+ ✓ tests/unit/api/rest/settings/person-picture-access.test.ts (3 tests) 53ms
+ ✓ tests/integration/file-explorer/file-explorer.integration.test.ts (6 tests) 20ms
+ ✓ tests/unit/api/websocket/file-explorer/file-explorer.test.ts (3 tests) 4ms
+ ✓ tests/unit/remote-access/node-browser-access.test.ts (4 tests) 5ms
+ ✓ tests/unit/server-addressing/server-address-candidate-service.test.ts (2 tests) 3ms
+ ✓ tests/unit/remote-access/default-route.test.ts (3 tests) 3ms
+ ✓ tests/unit/e2e-helpers/built-test-server-live-data.test.ts (4 tests) 6ms
+ ✓ tests/unit/api/graphql/types/app-catalog/application-listing-resolver.test.ts (3 tests) 4ms
+ ✓ tests/unit/file-explorer/watcher/chokidar-watcher-runtime-links.test.ts (1 test) 1317ms
+ ✓ tests/unit/setup/outside-request-guard.test.ts (19 tests) 9ms
+ ✓ tests/unit/services/user-files/media-storage-service.test.ts (4 tests) 14ms
+ ✓ tests/unit/services/file-explorer-streaming/file-explorer-session.test.ts (5 tests) 8ms
+ ✓ tests/unit/agent-execution/domain/user-files/agent-run-file-change.test.ts (4 tests) 2ms
+ ✓ tests/unit/e2e-helpers/agent-runtimes-fake-dispose.test.ts (2 tests) 328ms
+ ✓ tests/unit/agent-execution/backends/shared/workspaces/registered-workspace-resolvers.test.ts (8 tests) 4ms
+ ✓ tests/unit/file-explorer/file-name-indexer.test.ts (4 tests) 5ms
+ ✓ tests/unit/workspaces/workspace-manager-skill-integration.test.ts (3 tests) 5ms
+ ✓ tests/unit/api/rest/user-files/user-file-reply.test.ts (5 tests) 70ms
+ ✓ tests/unit/services/reference-files/absolute-local-reference-files.test.ts (15 tests) 4ms
+ ✓ tests/unit/remote-access/pairing-url-policy.test.ts (19 tests) 5ms
+ ✓ tests/unit/secret-management/node-access/mcp-secret-resolver.test.ts (6 tests) 5ms
+ ✓ tests/unit/secret-management/node-access/live-test-secret.test.ts (3 tests) 5ms
+ ✓ tests/unit/e2e-helpers/process-liveness.test.ts (5 tests) 302ms
+ ✓ tests/unit/application-bundles/bundled-application-resource-root.test.ts (3 tests) 8ms
+ ✓ tests/unit/extensions/extension-stopping-listeners.test.ts (2 tests) 27ms
+ ✓ tests/unit/services/file-explorer-streaming/models.test.ts (6 tests) 3ms
+ ✓ tests/architecture/others/person-profile-boundaries.test.ts (2 tests) 380ms
+ ✓ tests/unit/remote-access/redact-sensitive-url.test.ts (6 tests) 3ms
+ ✓ tests/unit/workspaces/temp-workspace.test.ts (5 tests) 5ms
+ ✓ tests/architecture/others/studio-start-declares-mcp-startup-load.test.ts (2 tests) 3ms
+ ✓ tests/unit/file-explorer/watcher/event-batcher.test.ts (2 tests) 16ms
+ ✓ tests/integration/file-explorer/file-name-indexer.integration.test.ts (2 tests) 14ms
+ ✓ tests/architecture/others/runtime-labels-source-check.test.ts (1 test) 1211ms
+ ✓ tests/unit/extensions/voice-input-availability.test.ts (2 tests) 2ms
+ ✓ tests/unit/e2e-helpers/probe-timeout-evidence.test.ts (2 tests) 3ms
+ ✓ tests/unit/integrations/github/node-github-token.test.ts (3 tests) 3ms
+ ✓ tests/unit/file-explorer/watcher-runtime-protocol.test.ts (4 tests) 2ms
+ ✓ tests/unit/e2e-helpers/live-model-choice.test.ts (5 tests) 3ms
+ ✓ tests/unit/server-addressing/listen-address.test.ts (6 tests) 6ms
+ ✓ tests/unit/api/graphql/types/app-catalog/application-packages-resolver.test.ts (1 test) 3ms
+ ✓ tests/unit/server-addressing/url-normalization.test.ts (3 tests) 3ms
+ ✓ tests/unit/services/run-file-changes/run-file-change-path-identity.test.ts (3 tests) 2ms
+ ✓ tests/integration/mcp-gateway/mcp-gateway-owner-routes.integration.test.ts (3 tests) 68ms
+ ✓ tests/unit/workspaces/filesystem-workspace-id.test.ts (3 tests) 3ms
+ ✓ tests/unit/secret-management/others/live-e2e-audio-assertions.test.ts (3 tests) 2ms
+ ✓ tests/unit/e2e-helpers/released-build-gate.test.ts (3 tests) 3ms
+ ✓ tests/unit/api/graphql/converters/workspaces/workspace-converter.test.ts (2 tests) 3ms
+ ✓ tests/unit/workspaces/skill-workspace.test.ts (2 tests) 4ms
+ ✓ tests/unit/remote-access/client-facing-url-resolver.test.ts (2 tests) 2ms
+ ✓ tests/unit/e2e-helpers/in-process-server-hook-timeout.test.ts (1 test) 2ms
+ ✓ tests/unit/workspaces/workspace-path-utils.test.ts (3 tests) 2ms
+ ✓ tests/unit/test-setup/test-environment-isolation.test.ts (2 tests) 2ms
+ ✓ tests/unit/api/rest/app-runtime/application-backend-node-credential.test.ts (1 test) 2ms
+ ✓ tests/unit/remote-access/local-trust.test.ts (12 tests) 7ms
+ ✓ tests/unit/application-bundles/application-contract-refusal.test.ts (10 tests) 3ms
+ ✓ tests/integration/others/prompt-engineering-removal.integration.test.ts (1 test) 2ms
+ ✓ tests/unit/server-addressing/ip-address-ranges.test.ts (2 tests) 2ms
+ ✓ tests/unit/node-access/launch-credential-intake.test.ts (1 test) 3ms
+ ✓ tests/unit/e2e-helpers/in-process-server-hook-timeout-default.test.ts (1 test) 2ms
+ FAIL  tests/e2e/remote-access/phone-access-running-routes.e2e.test.ts > Phone Access running REST route behavior > keeps active and revoked device routes separate while proving HTTPS and trusted LAN HTTP QR policy
+AssertionError: expected 403 to be 200 // Object.is equality
+ FAIL  tests/integration/api/collaboration/team-communication-api.integration.test.ts > Team communication API integration > hydrates historical messages through GraphQL and serves reference content through the message-o
+AssertionError: expected [ { …(4) } ] to be undefined
+ FAIL  tests/integration/api/collaboration/team-communication-api.integration.test.ts > Team communication API integration > does not hydrate unmigrated old flat projections through a runtime compatibility fallback
+AssertionError: expected 'This credential does not open this en…' to contain 'were not found'
+ Test Files  2 failed | 225 passed | 13 skipped (240)
+      Tests  3 failed | 1729 passed | 130 skipped (1862)
+   Duration  564.38s (transform 12.95s, setup 10.26s, import 117.30s, tests 413.84s, environment 13ms)
+exit 1
+
+==== excerpt of 782-CHK-server-rerun.log
+# check: 782-CHK-server
+# command: (cd autobyteus-server-ts; HOME=<temp home> COREPACK_HOME=<home>/.cache/node/corepack COREPACK_ENABLE_NETWORK=0 pnpm exec vitest run tests/integration/api/collaboration/team-communication-api.integration.test.ts tests/e2e/remote-access/phone-access-running-routes.e2e.test.ts --no-watch)
+# commit: ad5b04f6dd
+# environment: Darwin 25.5.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-23 07:02 CET, load 19.86 20.85 20.76
+ ✓ tests/integration/api/collaboration/team-communication-api.integration.test.ts (3 tests) 2987ms
+ ✓ tests/e2e/remote-access/phone-access-running-routes.e2e.test.ts (5 tests) 511ms
+ Test Files  2 passed (2)
+      Tests  8 passed (8)
+   Duration  8.73s (transform 5.15s, setup 207ms, import 4.47s, tests 3.50s, environment 0ms)
+exit 0
+

@@ -124,12 +124,16 @@ export class EmbeddingIndex {
   }
 
   /**
-   * The `limit` items nearest to the query among the collection's vectors for their current text, best first, each
-   * with its score. It never creates a job, never prepares or downloads a model, and never syncs: with no job it answers
+   * The `limit` items nearest to the query among the collection's vectors for their current text (only those `keep`
+   * accepts, when given), best first, each with its score. It never creates a job, never prepares or downloads a model, and never syncs: with no job it answers
    * `notSynced`; while the model is not ready it answers its readiness with no matches. A worker stopped while idle
    * restarts from disk to embed the query.
    */
-  async nearest(collection: string, queryText: string, options: { limit: number }): Promise<EmbeddingNearestResult> {
+  async nearest(
+    collection: string,
+    queryText: string,
+    options: { limit: number; keep?: (id: string) => boolean },
+  ): Promise<EmbeddingNearestResult> {
     const active = this.resolveModel();
     const model = this.model?.definition.id === active.id ? this.model : null;
     const job = model ? this.collections.get(collection) : undefined;
@@ -147,7 +151,8 @@ export class EmbeddingIndex {
       if (this.model === model && model.phase.kind === "ready") this.failModel(model, error);
       return { matches: [], collection: "synced", readiness: unavailable(reasonOf(error)) };
     }
-    const matches: NearestMatch[] = fresh.map(({ id, vector }) => ({ id, score: dot(queryVector, vector) }))
+    const candidates = options.keep ? fresh.filter(({ id }) => options.keep!(id)) : fresh;
+    const matches: NearestMatch[] = candidates.map(({ id, vector }) => ({ id, score: dot(queryVector, vector) }))
       .sort((a, b) => b.score - a.score || a.id.localeCompare(b.id)).slice(0, Math.max(0, options.limit));
     return { matches, collection: "synced", readiness };
   }

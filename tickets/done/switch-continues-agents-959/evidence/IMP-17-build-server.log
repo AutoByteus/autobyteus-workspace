@@ -1,0 +1,7 @@
+==== excerpt of /tmp/check-logs-959/IMP-17-build-server.log
+# check: IMP-17
+# command: (cd autobyteus-server-ts; HOME=/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/tmp.ZubQs9pUyf COREPACK_HOME=<home>/.cache/node/corepack pnpm run build:full)
+# commit: c31b808e22
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-26 09:42 CET, load 40.74 28.42 19.82
+exit 0

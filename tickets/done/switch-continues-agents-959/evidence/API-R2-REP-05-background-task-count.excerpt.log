@@ -1,0 +1,18 @@
+# case: REP-05
+# command: (cd <home>/autobyteus_org/autobyteus-worktrees/switch-continues-agents-959/autobyteus-server-ts; env RUN_BACKGROUND_TASK_STATUS_E2E=1 AGY_FAKE_CASE=linked_skills RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND=<home>/autobyteus_org/autobyteus-worktrees/switch-continues-agents-959/autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs node_modules/.bin/vitest run tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts --reporter=verbose)
+# commit: b0c36e2194
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, env -i with PATH HOME(temporary) TMPDIR USER
+# date: 2026-12-26 17:11:36 CET, load 32.20 32.80 48.61
+# excerpt: every test result line, each FAIL block and the summary; the other 1224 lines of server output are left out
+
+ ✓ tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts > Running background task count on every status route > BTS-01: native: the example sequence on the stream and the feed, a reconnect snapshot, a message delivered at once, counts 2, 1, 0 18374ms
+ ✓ tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts > Running background task count on every status route > BTS-02: a Team: each member's status carries its own count; the feed's Team run state carries the sum 11351ms
+ ✓ tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts > Running background task count on every status route > BTS-03: Antigravity: an open daemon step reads idle 1, then idle 0 when it exits 10308ms
+ ✓ tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts > Running background task count on every status route > BTS-06: autobyteus-483's ends beside the count: exit code, signal and the run's end each bring it down 6226ms
+ ↓ tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts > Running background task count on every status route > BTS-04 (live): Claude idle with a background Bash command reads idle 1, then 0
+ ↓ tests/e2e/runtime/background-tasks/background-task-status-count.e2e.test.ts > Running background task count on every status route > BTS-05 (live): Codex idle with a background terminal stays at count 0 (its view is a snapshot)
+ Test Files  1 passed (1)
+      Tests  4 passed | 2 skipped (6)
+   Start at  17:11:37
+   Duration  64.84s (transform 10.20s, setup 227ms, import 13.72s, tests 50.27s, environment 0ms)
+exit 0
