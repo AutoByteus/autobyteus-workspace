@@ -267,3 +267,92 @@ of AC-002 on the phones.
 - Repository-Resident Durable Coverage Will Be Added / Updated / Removed: `Yes`
 - Reroute Required Before Validation Execution: `No`
 - Notes: none.
+
+## Round 3 (API-REV-003)
+
+**Independent group pick** (from `git diff --name-only dff559d2b0 11eca44540`, written before opening the implementation
+handoff's Round-3 part): `app-sdks` (the SDK's tap layer is a new file and `computer-screen.ts` uses it; the SDK's test
+list), `phone` (`MobileDesktopViewer.vue`, `useKeyboardHeight.ts`, the phone probe cases), `others`. `computers` is not
+picked again: nothing under its code paths changed since round 2.
+
+**Changed since round 2** (`dff559d2b0..11eca44540`, outside `tickets/`): the SDK's tap layer moved to
+`computer-tap-layer.ts` and adds a passive `touchstart` listener on the page's document (CR-005); the phone viewer no
+longer blurs the keyboard field when the keyboard gives its room back (`MobileDesktopViewer.vue`,
+`useKeyboardHeight.ts`, CR-004); their specs, the SDK's new test, `MSP-986-11`, one document. No server file. The
+developer's plan picks the same three groups; no difference to resolve. `origin/personal` is two commits ahead with
+ticket documents only: no merge.
+
+**The rule applied** (`reusing-test-results.md`, and the user's: a passed test is not run again unless a change reached
+it):
+
+| Recorded result | Decision | Why |
+| --- | --- | --- |
+| API-01 (IMP-13..17) | Replaced by IMP-22, 23, 24, which ran on this code | the developer's results, reused |
+| API-03, 05, 11 | Still holds | zoom specs' code, server and contracts unchanged since they ran |
+| API-04 (phone probe) | Still holds as IMP-23 (all `MSP-986-1`..`11` on this code) | reused |
+| API-09 (outside-home `https`) | Still holds | it proves the connection way; nothing about connecting changed; the keyboard behavior is rerun over the LAN |
+| API-06 takeover journey with ten pinches, sideways in Control, quick take-over, earlier-SDK application | Still holds | two-finger code, the stream hand-over and the published SDK are unchanged |
+| API-08 two fingers | Still holds | two-finger code unchanged |
+| API-02 (builds) | Rerun as needed by the runs | the apps must carry the change |
+| API-06 keyboard, leaving the app, locking; API-07; API-08 keyboard, Back, away; API-14; API-15 | Rerun | the viewer's keyboard handling or the SDK's tap layer is in what they run through |
+| API-10 (desktop) | Rerun | the SDK's `computer-screen.ts` changed this round and `useVncSession` in round 2, after it ran |
+| API-12 (logs) | Rerun | counts over this round's new runs |
+
+**Cases of round 3** (new IDs: API-17..19):
+
+| Case ID | What | Reality check |
+| --- | --- | --- |
+| API-15 | iPhone: drag from the picture, then tap the page's Control (CR-005) | UC-002, as written |
+| API-19 | iPhone: tap on the picture opens View only and reaches nothing; drag on it scrolls the page | UC-006, as written |
+| API-06 | iPhone keyboard: type, tap, tick, tap, Keyboard again; leave the app and lock | UC-004, 005, 008, as written |
+| API-07 | iPhone: computer removed, node restarted, phone removed while watching | UC-007, 012, as written |
+| API-08 | Android: type then tap; Back then tap, also in full screen and after turning; away | UC-004, 005, as written |
+| API-14 | Computers view in both apps, its keyboard | UC-011, as written |
+| API-17 | Android app: switch Gboard to its floating keyboard while typing | `Passed`: the switch is one tap on Gboard's own toolbar, a user who likes it does it while typing |
+| API-10 | Desktop app: an application's computer, view and control | UC-010, as written |
+| API-18 | Fresh-start build: the SDK `verify` job and the desktop macOS ARM64 job | No user sequence. **Missed in rounds 1 and 2**: the SDK and contracts packages are build inputs (round 1's "no fresh-start build case" was wrong) |
+
+**Changes to the round-3 plan while running** (all in the temporary harness, none in the product):
+
+- The account this run works on was switched during the round. My test node's process and my desktop forwarder stopped
+  with it; I started the node again for the Android cases. The node log of the earlier round-3 journeys (iPhone,
+  desktop) was overwritten by that start, so API-12 counts the node log of the Android journeys.
+- Three mistakes of my Android driver, fixed and rerun: it typed while a button, tapped just before, had the computer's
+  focus (twice); and it tapped the middle of the text field in full screen, where the full-screen strip lies over it.
+- One iPhone order mistake: the node-restart case removes the computers, so the removal case ran again on a new one.
+
+### Merge of `origin/personal` during round 3 (asked by the user)
+
+Merged `bf4348985f` into the ticket branch as `e373138023`; validated before it: `11eca44540`. Clean, no file touched on
+both sides. The base brought autobyteus-987 (test groups put in order: moved tests, `TEST-CATALOG.md`, `TESTING.md`)
+and ticket records; no product source (build-configuration edits are test paths only).
+
+| Where the two sides meet | What ran | Result |
+| --- | --- | --- |
+| 1. Cheap whole-tree checks | licensing, artifact hygiene, `check:contract-dist`, `check:test-catalog`, `check:module-cycles` | Pass; the catalog check names only my temporary harness (rerun after cleanup); one module note (a new edge inside an existing phone group), accepted in the design |
+| 1. (heavy, run between the phone runs) | web typecheck, server typecheck | Web: pass, 0 production errors, test files at their baseline (84 in 34). Server: pass, 0 production errors, 712 errors in 242 test files, the baseline (its first run, with my temporary harness present, counted that file's 2 errors and failed only on it) |
+| 2. Files resolved by hand | none | - |
+| 3. This ticket's tests whose code, fixtures or data the base changed | none: no product source changed | - |
+| 4. Incoming tests that exercise code this ticket changed | none: the five incoming edited test files are about compaction, update notices, turn failures, delegated launches and model routing | - |
+
+Everything recorded on the ticket's product code still holds, the fresh-start build (API-18) included: the merge changes
+no build input beyond test paths and `test:*` script lines. `codegen:check` does not apply (no GraphQL change).
+
+### Group Evaluation
+
+Judged on the merged catalog (`e373138023`), whose guide asks this of every group where the ticket adds, changes or moves
+tests. Groups placed with `pnpm test-catalog:files`; my picture comes from each group's file list and catalog entry and
+from running its tests in this ticket. The developer's plan was written before the merge, picks the groups and files, and
+gives no one-feature answer; none was asked of it then.
+
+| Group | Test Files Now | Your Answer (`Still one feature`, or what needs to change) | Reason | The Plan's Answer | Where They Differ: What Decided, And What You Reorganized |
+| --- | --- | --- | --- | --- | --- |
+| `app-pages` | 83 (ticket: 7) | Still one feature | What an application's page may do and how it is shown; the ticket's page computer routes, page pass and page host specs are that | None given | — |
+| `app-sdks` | 46 (ticket: 6) | Still one feature | The published packages, devkit and samples; the computer picture and its tap layer are frontend SDK code | None given | — |
+| `computers` | 60 (ticket: 8) | Still one feature | A computer and its screen. `usePictureZoomArea.spec.ts` was weighed for `phone`: it stays, because it tests the shared `composables/usePictureZoom.ts`, outside the phone's code, in the mode that frames a computer's picture | None given | — |
+| `node-access` | 28 (ticket: 1) | Still one feature | Who may do what on a node. The base split secrets and the credential proxy out of it, which settles the breadth it had | None given | — |
+| `remote-access` | 34 (ticket: 1, received: 6) | Still one feature | Reaching a node from another device, and setting that up | None given | Received the six Phone Setup specs below |
+| `phone` | 108 (ticket: 10, one spec replaced) | Was not one feature; reorganized | Six specs (`utils/phoneAccess/` ×5, `phoneAccessStore.spec.ts`) prove the computer's Phone Setup panel, whose code only `components/settings/phone` uses and whose component specs are in `remote-access`: a change to Phone Setup needed both groups. What stays is the phone app's screens and flows | None given | `e7bd801a5d`: the specs' folders and the `phoneaccess` code name moved to `remote-access`; `phoneAccessStore.spec.ts` moved to `stores/__tests__/remote-access/` unchanged |
+| `user-files` | 37 (ticket: 1) | Still one feature | Files an agent produces or the user opens; the ticket changes one test title in the picture zoom spec | None given | — |
+
+The moved and regrouped specs ran once after the move: 6 files, 88 tests, pass. Catalog check: `pnpm check:test-catalog` after my temporary tests were removed: `3758 test files in 80 groups, 763 folder lines; OK`.

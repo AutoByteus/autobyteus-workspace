@@ -1,0 +1,16 @@
+Check: round 3, API-19: a tap on the page's picture only views; a drag on it scrolls the page
+Command: bash ios-run.sh r3-tap5 lan "Computer Desk" current <computer> testAPairsAndShowsTheLivePicture testTTapOnThePicture testUDragOnThePictureScrolls (temporary XCUITest)
+Commit: e373138023 (product code of 11eca44540; fix c31068982a)
+Environment: macOS arm64; new iOS 26.1 simulator, iPhone 17; phone bundle built with build:mobile-web; journey node over LAN; real computer
+Date: 2026-12-28
+Note: XCUITest taps and drags, not a real finger. The pairing link is sent with simctl openurl.
+
+AC-001 page picture; open streams: ["view"]
+Test Case '-[AutoByteusMobileUITests.Tmp986UITests testAPairsAndShowsTheLivePicture]' passed (103.157 seconds).
+AC-004 three taps on the page's picture and three in the viewer: presses 0 -> 0, field unchanged true
+Test Case '-[AutoByteusMobileUITests.Tmp986UITests testTTapOnThePicture]' passed (35.122 seconds).
+SCROLL from the picture (0): Control y 572, after a drag up 441, after a drag down 572
+SCROLL from the picture (1): Control y 572, after a drag up 441, after a drag down 572
+SCROLL from the picture (2): Control y 572, after a drag up 441, after a drag down 572
+Test Case '-[AutoByteusMobileUITests.Tmp986UITests testUDragOnThePictureScrolls]' passed (32.230 seconds).
+** TEST EXECUTE SUCCEEDED **

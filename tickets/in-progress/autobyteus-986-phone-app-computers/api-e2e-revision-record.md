@@ -6,6 +6,7 @@
 | --- | --- | --- | --- | --- |
 | API-REV-001 | `code_reviewer`, `code-review-report.md`, round 1 | SR-004, ARCH-REV-002, CRR-001 | N/A | Fail / 78% |
 | API-REV-002 | `code_reviewer`, `code-review-report.md`, round 3 (fix for API-08) | CRR-002, IR-002, CRR-003 | Fail / 78% | Pass / 95% |
+| API-REV-003 | `code_reviewer`, `code-review-report.md`, round 4 (fix for CR-005, CR-004) | CRR-004, IR-003 | Pass / 95% | Pass / 95% |
 
 ## Revision Entries
 
@@ -63,3 +64,33 @@ None.
 - Recommended owner: `None`
 - Remaining risks, blocked evidence, or untested scope: physical phones and a real outside network (user checks);
   Marketing and Job Search pages on a phone (API-13); Gboard's voice bar (API-16); on iPhone the first tap after a drag from the picture is lost (API-15, Low)
+
+### API-REV-003: the fixes for CR-005 and CR-004 validated
+
+- Triggering role, report path, and round: `code_reviewer`; `code-review-report.md` (pass, round 4); API/E2E round 3
+- Triggering finding or case IDs: CR-005 (`High`), CR-004 (`Low`), both found by the test review CRR-004 and fixed in IR-003
+- Related revision IDs: CRR-004, IR-003; fix `c31068982a` (HEAD `11eca44540`); then `origin/personal` merged as `e373138023`
+- Why recorded: completed rerun after the fix and a merge of the base
+- Coverage decisions or durable test paths changed: `phoneAccessStore.spec.ts` moved to `stores/__tests__/remote-access/`,
+  `TEST-CATALOG.md` regrouped (`e7bd801a5d`)
+- Cases added, changed, removed, or rechecked: rerun API-02, 06, 07, 08, 10, 12, 14, 15; added API-17 (floating
+  keyboard), API-18 (fresh-start build, missed before), API-19 (tap and drag on the picture); reused API-01, 03, 04, 05,
+  09, 11; API-13 and 16 still `Not Tested`
+- Commands, environment, fixture, or broader-validation delta: the desktop app is built from a fresh clone; new iOS
+  simulator and Android emulator; the node was started again after an account switch
+
+#### Prior Failure Resolution
+
+| Prior Case / Finding | Before | Round 3 Result | How It Was Rechecked |
+| --- | --- | --- | --- |
+| CR-005 / API-15 (iPhone: the first tap after a drag on the picture was lost) | Lost 4 of 4 | Pass | iPhone app: six drag variants, the first tap works |
+| CR-004 (a floating keyboard closed once) | Open | Resolved | Android app with Gboard floating: typing goes on. A tap on the picture still closes it (O-6) |
+
+- Canonical artifacts and sections updated: coverage investigation (round 3), execution coverage report, test progress
+  log, `evidence/`
+- Prior result and confidence: `Pass`, 95% (then CRR-004 returned the change)
+- Current result and confidence: `Pass`, 95%
+- New or remaining failure IDs: none
+- Recommended owner: `None`
+- Remaining risks, blocked evidence, or untested scope: physical phones and a real outside network (user checks);
+  Marketing and Job Search pages on a phone (API-13); Gboard's voice bar (API-16); CR-005 seen fixed on iOS 26.1 only

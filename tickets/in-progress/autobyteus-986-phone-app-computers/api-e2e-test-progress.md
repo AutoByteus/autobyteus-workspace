@@ -47,3 +47,28 @@
 | 2026-12-28 11:44:49 | API-09 | Completed | Pass | https run 2 passed; run 1 failed on my pinch-together step |
 | 2026-12-28 11:44:49 | API-12 | Completed | Pass | no typed text in any log; three Android log lines with the page pass are FU-006 |
 | 2026-12-28 11:44:49 | API-15 | Completed |  | finding (Low): tap lost after a drag from the picture, needs the tap layer in the app's web view |
+| 2026-12-28 13:09:49 | API-18 | Started |  | round 3 fresh-start build in /private/tmp/a986-fresh (started 14:03 local, before this row) |
+| 2026-12-28 13:09:49 | API-18 | Checkpoint |  | SDK verify job: all steps exit 0 except verify-packed (Corepack on this Mac); rerun queued with a directly installed pnpm; desktop build running |
+| 2026-12-28 13:16:23 | API-18 | Completed | Pass | SDK verify job and desktop mac arm64 job from a fresh clone of 11eca44540 all exit 0 (verify-packed rerun with direct pnpm) |
+| 2026-12-28 13:16:32 | API-15 | Started |  | round 3: testPWhatEatsTheNextTap, run r3-tap |
+| 2026-12-28 13:16:32 | API-19 | Started |  | round 3: testT, testU, run r3-tap |
+| 2026-12-28 13:28:16 | API-10 | Completed | Pass | r3: isolated desktop built from the clean clone of 11eca44540; SDK of this change and 0.7.1; 16/16 checks, 0 console errors; 4 screenshots (Started row not written beforehand) |
+| 2026-12-28 13:30:19 | API-15 | Checkpoint |  | run r3-tap is no result: all four tests timed out at the first menu at load 100-143 right after the new simulator's first boot; rerun as r3-tap2 |
+| 2026-12-28 13:41:29 | API-15 | Checkpoint |  | correction: runs r3-tap..r3-tap4 are no result because of my setup, not load: my iOS demo-web build had overwritten autobyteus-web/dist/public, which the node serves to phones, with the demo build (white page). Rebuilt with build:mobile-web on e373138023; rerun as r3-tap5. r3-tap3 also: XCUIDevice.system.open raised no prompt, so the host sends the link with simctl |
+| 2026-12-28 13:46:24 | API-15 | Completed | Pass | r3-tap5: first tap after a drag opens the viewer in every variant (4 drags from the picture, 1 from the title, 1 none) |
+| 2026-12-28 13:46:24 | API-19 | Completed | Pass | r3-tap5: 3 taps on the picture and 3 in the viewer press nothing; 3 rounds drag up/down scroll the page |
+| 2026-12-28 13:46:24 | API-06 | Started |  | round 3 iPhone keyboard, leave app, lock: run r3-kb |
+| 2026-12-28 13:46:24 | API-14 | Started |  | round 3 iPhone Computers view: run r3-kb |
+| 2026-12-28 13:54:36 | API-06 | Completed | Pass | iPhone keyboard (type, taps with it open, tick, taps, Keyboard again and type), leave app, lock: runs r3-kb, r3-tap5 |
+| 2026-12-28 13:54:36 | API-14 | Checkpoint |  | iPhone Computers view passed (r3-view); first try r3-kb failed only because this round's node had no listed run yet (/desk-run not called). Android part to come |
+| 2026-12-28 13:54:36 | API-07 | Started |  | iPhone: computer removed, node restart, phone removed: run r3-end |
+| 2026-12-28 13:59:05 | API-07 | Checkpoint |  | node-restart part passed (r3-restart testH); r3-removed testG had no computer because the restart removes them (my test order; page said removed (node_restarted)); rerunning on a new computer |
+| 2026-12-28 14:00:18 | API-07 | Completed | Pass | r3: node restart (testH), computer removed (testG on a new computer), phone removed (testI) all pass; evidence API-07-r3-ios-lifecycle.log + 12/13/14/15 png |
+| 2026-12-28 14:03:13 | API-08 | Started |  | round 3 Android (emulator-5590, node restarted after the account switch), out/r3, logs/android-r3-*.log |
+| 2026-12-28 14:14:26 | API-08 | Completed | Pass | r3 Android: type-then-tap (7) and 8 taps with keyboard open, Back then tap upright/full screen/sideways, leave/lock: all pass; 3 harness mistakes of mine fixed (field focus, aim under the strip) |
+| 2026-12-28 14:14:26 | API-17 | Started |  | Android app: Gboard floating keyboard while typing |
+| 2026-12-28 14:16:56 | API-17 | Completed | Pass | floating: typing arrives, keyboard stays, Keyboard reopens it floating, docks again; a tap on the picture lands once and closes it (the implementer's stated limit) |
+| 2026-12-28 14:16:56 | API-14 | Started |  | round 3 Android Computers view: desk forwarder + /desk-run |
+| 2026-12-28 14:19:23 | API-14 | Completed | Pass | r3 Android Computers view: opens View only, landscape Control/full screen stay fitted, type-then-tap, 8 taps with keyboard open, Back then taps, two Backs: all pass |
+| 2026-12-28 14:20:42 | API-12 | Completed | Pass | r3 log scan: 0 typed text and 0 page passes in node (Android runs), simulator, desktop logs; Android logcat 5 FU-006 lines; evidence API-12-r3-log-scan.log |
+| 2026-12-28 14:25:15 | API-REV-003 | Completed | Pass | report, investigation and revision record written; scratch cleanup after the commit |

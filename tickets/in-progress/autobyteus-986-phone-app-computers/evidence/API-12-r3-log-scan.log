@@ -1,0 +1,19 @@
+Check: round 3, API-12 (AC-010): page passes and typed text in this round's logs
+Command: bash api12-scan.sh <log>... (counts only); search strings hello986|studio986|desk986|clip986|hellx2|onetwo|desk r3 words
+Commit: e7bd801a5d (product code as 11eca44540; the merge and the test move change no product source)
+Environment: journey node log at debug level with access log (the Android and Computers-view runs; the node log of the earlier iPhone and desktop runs of this round was overwritten when the node was started again), iOS simulator log (log show, app and WebKit processes, iPhone runs), Android logcat -d -b all (from before pairing), isolated desktop app and its server logs, my forwarder's log
+Date: 2026-12-28
+Note: The page-pass lines in logcat are the Android WebView's own log of noVNC's warning with its source address (FU-006, outside this ticket, CRR-002). Raw logs are not committed: they hold passes.
+
+node-r3-android.log: lines=1167 page-pass-hits=0 typed-text-hits=0 application-page-lines=490
+sim-r3.log: lines=763199 page-pass-hits=0 typed-text-hits=0 application-page-lines=0
+android-logcat.log: lines=102115 page-pass-hits=5 typed-text-hits=0 application-page-lines=5
+desktop-app-and-server.log: lines=461 page-pass-hits=0 typed-text-hits=0 application-page-lines=0
+desk-forward.log: lines=9 page-pass-hits=0 typed-text-hits=0 application-page-lines=0
+
+logcat page-pass lines, values replaced:
+I chromium: [INFO:CONSOLE(13647)] "noVNC requires a secure context (TLS). Expect crashes!", source: http://<node>/rest/application-pages/…/pp.…/assets/ui/app.js (13647)
+I chromium: [INFO:CONSOLE(13647)] "noVNC requires a secure context (TLS). Expect crashes!", source: http://<node>/rest/application-pages/…/pp.…/assets/ui/app.js (13647)
+I chromium: [INFO:CONSOLE(13647)] "noVNC requires a secure context (TLS). Expect crashes!", source: http://<node>/rest/application-pages/…/pp.…/assets/ui/app.js (13647)
+I chromium: [INFO:CONSOLE(13647)] "noVNC requires a secure context (TLS). Expect crashes!", source: http://<node>/rest/application-pages/…/pp.…/assets/ui/app.js (13647)
+I chromium: [INFO:CONSOLE(13647)] "noVNC requires a secure context (TLS). Expect crashes!", source: http://<node>/rest/application-pages/…/pp.…/assets/ui/app.js (13647)

@@ -1,0 +1,761 @@
+Check: round 3, API-08, API-14: the Android driver
+Command: node android.mjs ...
+Commit: e7bd801a5d (product code as 11eca44540; the merge and the test move change no product source)
+Environment: temporary harness, not part of the repository
+Date: 2026-12-28
+Note: -
+// TEMPORARY (autobyteus-986 API/E2E, API-08): the Android app on my own emulator against the journey node's real
+// computer. Taps are `adb shell input tap`, two fingers are events at the emulator's touchscreen (`adb emu event send`),
+// typing is taps on the soft keyboard's own keys; targets are found on `screencap` by colour; what arrived is read from
+// the page's title inside the computer (journey node control). Page state is read over the app's WebView debugging port.
+// Usage: node android.mjs <worktree> <serial> <cdp port> <stack dir> <out dir> <computer id> <step>...
+import { execFileSync } from 'node:child_process';
+import fs from 'node:fs';
+import { createRequire } from 'node:module';
+import path from 'node:path';
+
+const [worktree, serial, cdpPort, stack, out, computer, ...steps] = process.argv.slice(2);
+const sharp = createRequire(path.join(worktree, 'autobyteus-web/package.json'))('sharp');
+const info = JSON.parse(fs.readFileSync(path.join(stack, 'stack-info.json'), 'utf8'));
+const adbPath = `${process.env.HOME}/Library/Android/sdk/platform-tools/adb`;
+const adb = (...args) => execFileSync(adbPath, ['-s', serial, ...args], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+const hide = text => String(text).replace(/pp\.device_[0-9a-f]+\.[A-Za-z0-9_-]+/g, 'pp.…').replace(/pairing=[^&\s"']+/g, 'pairing=…').replace(/mra_[A-Za-z0-9_-]+/g, 'mra_…');
+const mark = (...parts) => console.log(`MARK ${new Date().toISOString()} ${hide(parts.join(' '))}`);
+const check = (condition, what, facts) => { if (!condition) throw new Error(`${what}: ${hide(JSON.stringify(facts)).slice(0, 700)}`); mark('ok', what); };
+const control = async route => (await fetch(`http://127.0.0.1:${info.controlPort}${route}`, { signal: AbortSignal.timeout(260_000) })).json();
+const state = () => control(`/state?computer=${computer}`);
+const openStreams = async () => (await control('/streams')).filter(s => s.closedAt === null).map(s => (s.path.includes('mode=control') ? 'control' : 'view')).sort();
+const until = async (what, read, ms = 30_000) => {
+  const deadline = Date.now() + ms; let last;
+  while (Date.now() < deadline) { try { last = await read(); if (last) return last; } catch (error) { last = String(error.message); } await sleep(300); }
+  throw new Error(`timed out: ${what} (${hide(JSON.stringify(last)).slice(0, 300)})`);
+};
+
+// ---- screen -------------------------------------------------------------------------------------------------------
+const shot = async (name) => {
+  const png = execFileSync(adbPath, ['-s', serial, 'exec-out', 'screencap', '-p'], { maxBuffer: 64 * 1024 * 1024 });
+  if (name) fs.writeFileSync(path.join(out, `API-08-android-${name}.png`), await sharp(png).resize({ width: 540, height: 540, fit: 'inside' }).png().toBuffer());
+  return png;
+};
+const COLOURS = { green: [0, 255, 0], magenta: [255, 0, 255], cyan: [0, 255, 255] };
+const locate = async (name) => {
+  const { data, info: meta } = await sharp(await shot()).raw().toBuffer({ resolveWithObject: true });
+  const [r, g, b] = COLOURS[name];
+  let minX = 1e9, minY = 1e9, maxX = -1, maxY = -1, count = 0;
+  for (let y = 0; y < meta.height; y += 1) for (let x = 0; x < meta.width; x += 1) {
+    const i = (y * meta.width + x) * meta.channels;
+    if (Math.abs(data[i] - r) < 45 && Math.abs(data[i + 1] - g) < 45 && Math.abs(data[i + 2] - b) < 45) {
+      count += 1; if (x < minX) minX = x; if (x > maxX) maxX = x; if (y < minY) minY = y; if (y > maxY) maxY = y;
+    }
+  }
+  return count >= 300 ? { x: Math.round((minX + maxX) / 2), y: Math.round((minY + maxY) / 2), width: meta.width, height: meta.height, minX, minY, maxX, maxY } : null;
+};
+const tap = point => adb('shell', 'input', 'tap', String(point.x), String(point.y));
+const screenSize = () => { const [, w, h] = /(\d+)x(\d+)/.exec(adb('shell', 'wm', 'size')); return { w: Number(w), h: Number(h) }; };
+/** Two fingers on the touchscreen, both moving in a straight line (portrait). */
+const twoFingers = async (from, to, steps_ = 8) => {
+  const { w, h } = screenSize();
+  const ax = x => Math.round((x / w) * 32767), ay = y => Math.round((y / h) * 32767);
+  const send = events => adb('emu', 'event', 'send', ...events);
+  const at = (slot, point) => [`EV_ABS:ABS_MT_SLOT:${slot}`, `EV_ABS:ABS_MT_POSITION_X:${ax(point.x)}`, `EV_ABS:ABS_MT_POSITION_Y:${ay(point.y)}`, 'EV_ABS:ABS_MT_PRESSURE:1024'];
+  send(['EV_ABS:ABS_MT_SLOT:0', 'EV_ABS:ABS_MT_TRACKING_ID:101', ...at(0, from[0]), 'EV_SYN:0:0']);
+  await sleep(30);
+  send(['EV_ABS:ABS_MT_SLOT:1', 'EV_ABS:ABS_MT_TRACKING_ID:102', ...at(1, from[1]), 'EV_SYN:0:0']);
+  for (let step = 1; step <= steps_; step += 1) {
+    const mix = i => ({ x: from[i].x + ((to[i].x - from[i].x) * step) / steps_, y: from[i].y + ((to[i].y - from[i].y) * step) / steps_ });
+    send([...at(0, mix(0)), ...at(1, mix(1)), 'EV_SYN:0:0']);
+    await sleep(16);
+  }
+  send(['EV_ABS:ABS_MT_SLOT:0', 'EV_ABS:ABS_MT_PRESSURE:0', 'EV_ABS:ABS_MT_TRACKING_ID:-1', 'EV_ABS:ABS_MT_SLOT:1', 'EV_ABS:ABS_MT_PRESSURE:0', 'EV_ABS:ABS_MT_TRACKING_ID:-1', 'EV_SYN:0:0']);
+};
+
+// ---- the app's WebView --------------------------------------------------------------------------------------------
+const cdp = async () => {
+  const sockets = adb('shell', 'cat', '/proc/net/unix').split('\n').map(line => /@(webview_devtools_remote_\d+)/.exec(line)?.[1]).filter(Boolean);
+  const own = `webview_devtools_remote_${adb('shell', 'pidof', 'org.autobyteus.mobile').trim()}`;
+  adb('forward', `tcp:${cdpPort}`, `localabstract:${sockets.includes(own) ? own : sockets.at(-1)}`);
+  const target = (await (await fetch(`http://127.0.0.1:${cdpPort}/json`)).json()).find(entry => entry.type === 'page' && /\/mobile/.test(entry.url));
+  const socket = new WebSocket(target.webSocketDebuggerUrl);
+  await new Promise((resolve, reject) => { socket.onopen = resolve; socket.onerror = reject; });
+  let id = 0; const pending = new Map();
+  socket.onmessage = (event) => { const message = JSON.parse(event.data); pending.get(message.id)?.(message); pending.delete(message.id); };
+  const send = (method, params = {}) => new Promise((resolve) => { id += 1; pending.set(id, resolve); socket.send(JSON.stringify({ id, method, params })); });
+  return { send, close: () => socket.close() };
+};
+const evaluate = async (session, expression, contextId) => {
+  const answer = await session.send('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true, ...(contextId ? { contextId } : {}) });
+  if (answer.result?.exceptionDetails) throw new Error(JSON.stringify(answer.result.exceptionDetails).slice(0, 300));
+  return answer.result?.result?.value;
+};
+const withPage = async (run) => { const session = await cdp(); try { return await run(session); } finally { session.close(); } };
+const page = expression => withPage(session => evaluate(session, expression));
+const facts = () => page(`(() => { const v = document.querySelector('[data-testid="mobile-desktop-viewer"]'); return {
+  query: location.search.replace(/row=[^&]+&?/, ''), viewer: v ? { mode: v.getAttribute('data-mode'), full: v.getAttribute('data-full-screen'),
+  title: v.querySelector('[data-testid="mobile-screen-title"]')?.textContent ?? null, fit: !!v.querySelector('[data-testid="mobile-desktop-viewer-fit"]'),
+  keyboard: !!v.querySelector('[data-testid="mobile-desktop-viewer-keyboard"]'), status: v.querySelector('[data-testid="mobile-desktop-viewer-status"]')?.textContent?.trim() ?? null } : null,
+  innerHeight, visual: Math.round(visualViewport.height), dpr: devicePixelRatio, path: location.pathname }; })()`);
+
+/** The WebView's top-left corner and size on the screen, in pixels (portrait). */
+let origin = null;
+const webViewOrigin = () => {
+  if (origin) return origin;
+  adb('shell', 'uiautomator', 'dump', '/sdcard/a986-ui.xml');
+  const xml = adb('shell', 'cat', '/sdcard/a986-ui.xml');
+  const node = [...xml.matchAll(/<node [^>]*>/g)].map(m => m[0]).find(tag => /class="android.webkit.WebView"/.test(tag));
+  const [x1, y1, x2, y2] = node.match(/bounds="([^"]*)"/)[1].match(/\d+/g).map(Number);
+  origin = { x: x1, y: y1, width: x2 - x1, height: y2 - y1 };
+  return origin;
+};
+/** The middle of an element in screen pixels: in the phone page (`selector`), or in the application's frame. */
+const elementPoint = async ({ selector, frameSelector, text }) => withPage(async (session) => {
+  const pick = sel => `(() => { const all = [...document.querySelectorAll(${JSON.stringify(sel)})].filter(e => e.getBoundingClientRect().width > 0);
+    const el = ${text ? `all.find(e => e.textContent.trim() === ${JSON.stringify(text)})` : 'all[0]'}; if (!el) return null;
+    el.scrollIntoView({ block: 'nearest' }); const r = el.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2, disabled: !!el.disabled, dpr: devicePixelRatio }; })()`;
+  let css = null;
+  if (frameSelector) {
+    const tree = (await session.send('Page.getFrameTree')).result.frameTree;
+    const all = []; const walk = node => { all.push(node.frame); (node.childFrames ?? []).forEach(walk); }; walk(tree);
+    const frame = all.filter(entry => /\/application-pages\//.test(entry.url) && /\/assets\//.test(entry.url)).at(-1);
+    if (!frame) return null;
+    const world = (await session.send('Page.createIsolatedWorld', { frameId: frame.id, worldName: 'a986' })).result.executionContextId;
+    css = await evaluate(session, pick(frameSelector), world);
+    if (!css) return null;
+    const box = await evaluate(session, `(() => { const r = [...document.querySelectorAll('iframe')].filter(f => f.getBoundingClientRect().width > 0).at(-1).getBoundingClientRect(); return { x: r.x, y: r.y }; })()`);
+    css = { ...css, x: css.x + box.x, y: css.y + box.y };
+  } else {
+    css = await evaluate(session, pick(selector));
+  }
+  if (!css) return null;
+  const at = webViewOrigin();
+  return { x: Math.round(at.x + css.x * css.dpr), y: Math.round(at.y + css.y * css.dpr), disabled: css.disabled };
+});
+const click = async (what, where) => { const point = await until(`${what} on screen`, () => elementPoint(where)); tap(point); await sleep(600); };
+const testId = id => ({ selector: `[data-testid="${id}"]` });
+const inFrame = (selector, text) => ({ frameSelector: selector, text });
+
+// ---- steps --------------------------------------------------------------------------------------------------------
+const run = {
+  async pair() {
+    await control('/pairing?via=lan');
+    const { pairingLink } = JSON.parse(fs.readFileSync(path.join(stack, 'secrets.json'), 'utf8'));
+    adb('shell', 'pm', 'clear', 'org.autobyteus.mobile');
+    adb('shell', `am start -a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT '${pairingLink.replace(/'/g, '')}' -n org.autobyteus.mobile/.MainActivity`);
+    await sleep(6_000);
+    await shot('00-after-link');
+  },
+  async open() {
+    await click('the menu', testId('mobile-menu-button'));
+    await click('Applications', testId('mobile-menu-applications'));
+    await click('Computer Desk', { selector: '[data-testid^="mobile-application-row-"]', text: undefined });
+  },
+  async openApp() {
+    const name = process.env.A986_APP ?? 'Computer Desk';
+    await click('the menu', testId('mobile-menu-button'));
+    await click('Applications', testId('mobile-menu-applications'));
+    const index = await until('the application row', () => page(`(() => { const rows = [...document.querySelectorAll('[data-testid^="mobile-application-row-"]')];
+      const row = rows.find(r => r.innerText.split('\\n')[0].trim() === ${JSON.stringify(name)}); return row ? row.getAttribute('data-testid') : null; })()`));
+    await click(name, testId(index));
+  },
+  async picture() {
+    await click('Show', inFrame('[data-computers] li button', 'Show'));
+    await until('the computer\'s picture', async () => {
+      if (await locate('cyan')) return true;
+      const { w, h } = screenSize();
+      adb('shell', 'input', 'swipe', String(w / 2), String(h * 0.75), String(w / 2), String(h * 0.45), '300');
+      await sleep(600);
+      return Boolean(await locate('cyan'));
+    }, 60_000);
+    await sleep(1_500);
+    await shot('01-page-picture');
+    const open = await openStreams();
+    check(open.join() === 'view', 'AC-001 the picture is live in the page over one view stream', { open });
+  },
+  async takeOver() {
+    await click('the page\'s Control', inFrame('[data-mode="control"]'));
+    await until('the viewer in Control', async () => (await facts()).viewer?.keyboard, 40_000);
+    await until('the picture in the viewer', () => locate('cyan'));
+    await sleep(1_000);
+    const now = await facts();
+    const open = await openStreams();
+    await shot('02-viewer-control');
+    check(now.viewer.mode === 'control' && open.join() === 'control' && /computer=1/.test(now.query), 'AC-002 the viewer opened in Control with one stream', { now, open });
+    check(now.viewer.title === (process.env.A986_APP ?? 'Computer Desk'), 'the viewer is titled with the application\'s name', { title: now.viewer.title });
+  },
+  async type() {
+    const stage = await until('the stage', () => elementPoint(testId('mobile-desktop-viewer-stage')));
+    await twoFingers([{ x: stage.x - 90, y: stage.y }, { x: stage.x + 90, y: stage.y }], [{ x: stage.x - 170, y: stage.y }, { x: stage.x + 170, y: stage.y }]);
+    await sleep(1_200);
+    check((await facts()).viewer.fit, 'two fingers zoomed the picture', await facts());
+    const before = await state();
+    tap(await until('the field', () => locate('green')));
+    await until('the tap on the field', async () => { const s = await state(); return s.presses === before.presses + 1 && s.last[2] === 'f'; });
+    check(true, 'AC-002 a tap on the field arrived once', await state());
+    await click('Keyboard', testId('mobile-desktop-viewer-keyboard'));
+    await until('the soft keyboard', () => /mInputShown=true/.test(adb('shell', 'dumpsys', 'input_method')));
+    await sleep(2_000);
+    await typeOnKeyboard('hello986');
+    await until('the typed text', async () => (await state()).f === 'hello986').catch(async (error) => { mark('field holds', JSON.stringify((await state()).f)); throw error; });
+    await shot('03-keyboard-open-typed');
+    const field = await until('the field still in sight', () => locate('green'));
+    const now = await facts();
+    const keyboardTop = await keyboardTopPx();
+    check(field.y < keyboardTop, 'AC-002 the field is above the keyboard', { field, keyboardTop, now });
+    let open = true;
+    if (!(await locate('magenta')) || (await locate('magenta')).y >= keyboardTop) { adb('shell', 'input', 'keyevent', '4'); await sleep(1_200); open = false; }
+    tap(await until('the button', () => locate('magenta')));
+    await until('the button pressed', async () => (await state()).ok === 1);
+    check(true, `AC-002 the button was pressed (keyboard still open at that tap: ${open})`, await state());
+    await shot('04-button-pressed');
+    if (/mInputShown=true/.test(adb('shell', 'dumpsys', 'input_method'))) { adb('shell', 'input', 'keyevent', '4'); await sleep(1_200); }
+    check(Boolean((await facts()).viewer), 'closing the keyboard with Back keeps the viewer', await facts());
+  },
+  async gestures() {
+    const rounds = [];
+    for (let round = 0; round < 10; round += 1) {
+      const stage = await elementPoint(testId('mobile-desktop-viewer-stage'));
+      const start = (await state()).presses;
+      const [a, b] = round % 2 === 0 ? [90, 150] : [170, 100];
+      await twoFingers([{ x: stage.x - a, y: stage.y }, { x: stage.x + a, y: stage.y }], [{ x: stage.x - b, y: stage.y }, { x: stage.x + b, y: stage.y }]);
+      await sleep(1_200);
+      const after = (await state()).presses;
+      let place = await locate('cyan');
+      if (!place) { await twoFingers([{ x: stage.x - 250, y: stage.y }, { x: stage.x + 250, y: stage.y }], [{ x: stage.x - 60, y: stage.y }, { x: stage.x + 60, y: stage.y }]); await sleep(1_200); place = await locate('cyan'); }
+      tap(place);
+      await sleep(1_300);
+      const end = await state();
+      rounds.push(`${round}: gesture ${after - start}, tap ${end.presses - after} on ${end.last[2]}`);
+      check(after === start && end.presses === after + 1 && end.last[2] === 'c', `AC-005 round ${round}: no press from two fingers, then one tap at its place`, { start, after, end });
+    }
+    await shot('05-after-ten-pinches');
+    mark('AC-005 rounds', rounds.join(' | '));
+  },
+  async back() {
+    await click('Full screen', testId('mobile-desktop-viewer-full-screen'));
+    await until('full screen', async () => (await facts()).viewer?.full === 'true');
+    await sleep(1_500);
+    await shot('06-full-screen');
+    adb('shell', 'input', 'keyevent', '4');
+    await until('out of full screen', async () => (await facts()).viewer?.full === 'false');
+    await sleep(1_000);
+    check(Boolean((await facts()).viewer), 'AC-003 from full screen, Android back leaves full screen first', await facts());
+    origin = null;
+    adb('shell', 'input', 'keyevent', '4');
+    await until('the viewer gone', async () => !(await facts()).viewer);
+    await until('the picture back in the page', () => locate('cyan'));
+    await sleep(1_500);
+    await shot('07-given-back');
+    const open = await openStreams();
+    const button = await elementPoint(inFrame('[data-mode="control"]'));
+    check(open.join() === 'view' && button, 'AC-003 Android back gives the computer back: the page\'s picture and Control again, one view stream', { open, facts: await facts() });
+  },
+  async away() {
+    const before = (await control('/streams')).length;
+    adb('shell', 'input', 'keyevent', '223');
+    await sleep(65_000);
+    const locked = await openStreams();
+    adb('shell', 'input', 'keyevent', '224');
+    adb('shell', 'wm', 'dismiss-keyguard');
+    await sleep(3_000);
+    await until('the picture live again', async () => (await openStreams()).join() === 'view' && Boolean(await locate('cyan')));
+    await sleep(2_000);
+    await shot('08-unlocked-after-a-minute');
+    const ended = await page(`(() => { const f = [...document.querySelectorAll('iframe')].at(-1); return !!f; })()`);
+    check(locked.length === 0 && ended, 'AC-013 the page\'s picture stopped while locked and is live again without a tap', { locked, newStreams: (await control('/streams')).length - before });
+  },
+  async awayInControl() {
+    await run.takeOver();
+    adb('shell', 'input', 'keyevent', '223');
+    await sleep(20_000);
+    const locked = await openStreams();
+    adb('shell', 'input', 'keyevent', '224');
+    adb('shell', 'wm', 'dismiss-keyguard');
+    await until('View only again', async () => (await facts()).viewer?.mode === 'view', 40_000);
+    await until('live again', async () => (await openStreams()).join() === 'view' && Boolean(await locate('cyan')));
+    await shot('09-viewer-view-only-after-lock');
+    check(locked.length === 0 && !(await facts()).viewer.keyboard, 'UC-008 the viewer comes back in View only', { locked, facts: await facts() });
+    adb('shell', 'input', 'keyevent', '4');
+    await until('the viewer gone', async () => !(await facts()).viewer);
+  },
+  async sideways() {
+    await run.takeOver();
+    adb('shell', 'settings', 'put', 'system', 'accelerometer_rotation', '0');
+    adb('shell', 'settings', 'put', 'system', 'user_rotation', '1');
+    await sleep(3_000);
+    const now = await facts();
+    await shot('10-sideways-control');
+    const before = (await state()).presses;
+    tap(await until('the tap target sideways', () => locate('cyan')));
+    await until('the tap sideways', async () => { const s = await state(); return s.presses === before + 1 && s.last[2] === 'c'; });
+    check(now.viewer.mode === 'control' && !now.viewer.fit, 'sideways the picture stays fitted in Control and a tap arrives once', { now });
+    adb('shell', 'settings', 'put', 'system', 'user_rotation', '0');
+    await sleep(3_000);
+    origin = null;
+    adb('shell', 'input', 'keyevent', '4');
+    await until('the viewer gone', async () => !(await facts()).viewer);
+  },
+  async earlierTap() {
+    await click('the page\'s Control', inFrame('[data-mode="control"]'));
+    await sleep(4_000);
+    const now = await facts();
+    await until('the page\'s own Control stream', async () => (await openStreams()).join() === 'control');
+    const before = (await state()).presses;
+    tap(await until('the tap target in the page', () => locate('cyan')));
+    await until('the tap in the page', async () => { const s = await state(); return s.presses === before + 1 && s.last[2] === 'c'; });
+    await shot('11-earlier-sdk-tap');
+    check(!now.viewer, 'AC-009 the earlier SDK\'s page shows the picture and takes a tap; no viewer opens', { now });
+  },
+  async afterKeyboard() {
+    for (let round = 0; round < 3; round += 1) {
+      await click('Keyboard', testId('mobile-desktop-viewer-keyboard'));
+      await until('the soft keyboard', () => /mInputShown=true/.test(adb('shell', 'dumpsys', 'input_method')));
+      await sleep(2_000);
+      const whileOpen = await locate('magenta');
+      await shot(`12-kb-open-${round}`);
+      adb('shell', 'input', 'keyevent', '4');
+      await sleep(3_000);
+      const afterClose = await locate('magenta');
+      const facts_ = await facts();
+      await shot(`13-kb-closed-${round}`);
+      const before = await state();
+      tap(afterClose);
+      await sleep(2_000);
+      const end = await state();
+      mark('round', round, JSON.stringify({ magentaOpen: whileOpen, magentaClosed: afterClose, innerHeight: facts_.innerHeight, visual: facts_.visual,
+        presses: end.presses - before.presses, ok: end.ok - before.ok, hit: end.last }));
+    }
+  },
+  async soonAfterKeyboard() {
+    for (const [round, wait] of [0, 0, 300, 300, 800, 800].entries()) {
+      await click('Keyboard', testId('mobile-desktop-viewer-keyboard'));
+      await until('the soft keyboard', () => /mInputShown=true/.test(adb('shell', 'dumpsys', 'input_method')));
+      await sleep(2_000);
+      if (round === 0) mark('keyboard top as my helper reads it', await keyboardTopPx(), JSON.stringify({ field: await locate('green'), button: await locate('magenta') }));
+      adb('shell', 'input', 'keyevent', '4');
+      await sleep(wait);
+      const first = await locate('magenta');
+      const before = await state();
+      tap(first);
+      const second = await locate('magenta');
+      await sleep(2_000);
+      const end = await state();
+      mark('round', round, `wait ${wait} ms`, JSON.stringify({ aimedAt: first?.y, buttonAfterTap: second?.y, presses: end.presses - before.presses, ok: end.ok - before.ok, hit: end.last }));
+    }
+  },
+  async typeThenTapKeyboardOpen() {
+    const plan = [['nothing', ''], ['nothing', ''], ['letters', 'ab'], ['letters', 'cd'], ['digits', 'ef12'], ['digits', 'gh34'], ['digits, 3 s wait', 'ij56']];
+    for (const [round, [kind, text]] of plan.entries()) {
+      if (!/mInputShown=true/.test(adb('shell', 'dumpsys', 'input_method'))) {
+        await click('Keyboard', testId('mobile-desktop-viewer-keyboard'));
+        await until('the soft keyboard', () => /mInputShown=true/.test(adb('shell', 'dumpsys', 'input_method')));
+        await sleep(2_000);
+      }
+      if (text) await typeOnKeyboard(text);
+      if (kind.includes('wait')) await sleep(3_000);
+      const aim = await locate('magenta');
+      await shot(`14-before-tap-${round}`);
+      const before = await state();
+      tap(aim);
+      await sleep(2_000);
+      const after = await locate('magenta');
+      await shot(`15-after-tap-${round}`);
+      const end = await state();
+      mark('round', round, kind, JSON.stringify({ aimedAt: aim?.y, buttonAfterTap: after?.y, presses: end.presses - before.presses, ok: end.ok - before.ok, hit: end.last, field: end.f }));
+      if (/[0-9]/.test(text)) { adb('shell', 'input', 'keyevent', '4'); await sleep(1_500); }
+    }
+  },
+  async tapsWithKeyboardOpen() {
+    const press = (point, ms) => ms ? adb('shell', 'input', 'swipe', String(point.x), String(point.y), String(point.x), String(point.y), String(ms)) : tap(point);
+    const imeShown = () => /mInputShown=true/.test(adb('shell', 'dumpsys', 'input_method'));
+    for (const zoomed of [true, false]) {
+      if (!zoomed && (await facts()).viewer.fit) { await click('Fit', testId('mobile-desktop-viewer-fit')); await sleep(1_500); }
+      for (const [ms, colour] of [[0, 'magenta'], [120, 'magenta'], [120, 'cyan'], [120, 'green']]) {
+        if (!imeShown()) { await click('Keyboard', testId('mobile-desktop-viewer-keyboard')); await until('the soft keyboard', imeShown); await sleep(2_000); }
+        const aim = await locate(colour);
+        if (!aim) { mark('cannot aim', colour, String(zoomed)); continue; }
+        const before = await state();
+        press(aim, ms);
+        await sleep(2_500);
+        const after = await locate(colour);
+        const end = await state();
+        mark(JSON.stringify({ zoomed, pressMs: ms, target: colour, aimedAtY: aim.y, shownAtYAfter: after?.y, keyboardStillOpen: imeShown(),
+          presses: end.presses - before.presses, ok: end.ok - before.ok, computerGot: end.last }));
+      }
+    }
+  },
+  async pinchIn() {
+    const stage = await until('the stage', () => elementPoint(testId('mobile-desktop-viewer-stage')));
+    await twoFingers([{ x: stage.x - 90, y: stage.y }, { x: stage.x + 90, y: stage.y }], [{ x: stage.x - 170, y: stage.y }, { x: stage.x + 170, y: stage.y }]);
+    await sleep(1_200);
+    check((await facts()).viewer.fit, 'two fingers zoomed the picture', await facts());
+  },
+  /** TEMPORARY diagnostic: what one tap with the keyboard open does in the WebView, and what pointer messages leave it. */
+  async traceTap() {
+    const press = (point, ms) => ms ? adb('shell', 'input', 'swipe', String(point.x), String(point.y), String(point.x), String(point.y), String(ms)) : tap(point);
+    const imeShown = () => /mInputShown=true/.test(adb('shell', 'dumpsys', 'input_method'));
+    await page(`(() => {
+      const log = window.__a986 = []; const t0 = performance.now();
+      const where = () => { const c = document.querySelector('[data-testid="mobile-desktop-viewer"] canvas'); if (!c) return null; const r = c.getBoundingClientRect(); return [Math.round(r.x), Math.round(r.y), Math.round(r.width), Math.round(r.height)]; };
+      const name = (e) => e === window ? 'window' : e === visualViewport ? 'visualViewport' : (e?.nodeName || '?').toLowerCase();
+      const note = (what, extra) => log.push([Math.round(performance.now() - t0), what, extra, where()]);
+      for (const type of ['touchstart','touchend','touchcancel','mousedown','mouseup','click','focusin','focusout']) document.addEventListener(type, (e) => {
+        const p = e.changedTouches?.[0] ?? e; note(type, name(e.target) + (p.clientY !== undefined ? ' y=' + Math.round(p.clientY) : '') + (e.defaultPrevented ? ' prevented' : ''));
+      }, true);
+      window.addEventListener('resize', () => note('resize', 'innerHeight=' + innerHeight), true);
+      if (!WebSocket.prototype.__a986) { const send = WebSocket.prototype.send; WebSocket.prototype.__a986 = true; WebSocket.prototype.send = function (data) {
+        try { const b = data instanceof ArrayBuffer ? new Uint8Array(data) : ArrayBuffer.isView(data) ? new Uint8Array(data.buffer, data.byteOffset, data.byteLength) : null;
+          if (b && b[0] === 5 && b.length >= 6) window.__a986?.push([Math.round(performance.now() - t0), 'pointer to computer', 'buttons=' + b[1] + ' x=' + ((b[2] << 8) | b[3]) + ' y=' + ((b[4] << 8) | b[5]), where()]); } catch {}
+        return send.call(this, data); }; }
+      return 'traced'; })()`);
+    for (const ms of [0, 120]) {
+      if (!imeShown()) { await click('Keyboard', testId('mobile-desktop-viewer-keyboard')); await until('the soft keyboard', imeShown); await sleep(2_000); }
+      const aim = await locate('magenta');
+      await page('window.__a986.length = 0');
+      const before = await state();
+      press(aim, ms);
+      await sleep(2_500);
+      const end = await state();
+      mark('tap', JSON.stringify({ pressMs: ms, aimedAtScreenY: aim.y, presses: end.presses - before.presses, ok: end.ok - before.ok, keyboardStillOpen: imeShown() }));
+      for (const entry of await page('window.__a986')) mark('  ', JSON.stringify(entry));
+    }
+  },
+  async dragThenTap() {
+    for (const [round, from] of ['picture', 'title', 'picture', 'title', 'picture'].entries()) {
+      const control = await until('the page Control', () => elementPoint(inFrame('[data-mode="control"]')));
+      const y = from === 'picture' ? control.y + 600 : control.y;
+      const x = from === 'picture' ? 540 : 250;
+      for (let i = 0; i < 2; i += 1) { adb('shell', 'input', 'swipe', String(x), String(y), String(x), String(y - 450), '150'); await sleep(600); }
+      await sleep(3_000);
+      const at = await elementPoint(inFrame('[data-mode="control"]'));
+      let taps = 0;
+      while (taps < 3 && !(await facts()).viewer) { tap(at); taps += 1; await sleep(6_000); }
+      mark('drag on the', from, `round ${round}: viewer open after ${taps} tap(s)`);
+      if ((await facts()).viewer) { adb('shell', 'input', 'keyevent', '4'); await until('the viewer gone', async () => !(await facts()).viewer); await sleep(3_000); }
+    }
+  },
+  async facts() { mark(JSON.stringify(await facts())); },
+
+  // ---- round 2 (fix 299c3266da): the keyboard stays open at a touch, and a keyboard put away stays away -------------
+  /** Two fingers while the keyboard is open. `adb emu event send` made Gboard show its hardware-keyboard toolbar, so these
+   *  are the debugging port's touch events: they enter the WebView's own touch pipeline, not Android's touchscreen. */
+  async twoFingersKeyboardOpen() {
+    await openKeyboard_();
+    const rect = sel => page(`(() => { const r = document.querySelector(${JSON.stringify(sel)}).getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height }; })()`);
+    const moves = [['spread', [-45, 0], [45, 0], [-90, 0], [90, 0]], ['pinch', [-90, 0], [90, 0], [-55, 0], [55, 0]],
+      ['two-finger drag', [-50, 0], [50, 0], [-50, -60], [50, -60]], ['spread', [-45, 0], [45, 0], [-80, 0], [80, 0]], ['two-finger drag back', [-50, 0], [50, 0], [-50, 60], [50, 60]]];
+    for (const [name, a0, b0, a1, b1] of moves) {
+      const stage = await rect('[data-testid="mobile-desktop-viewer-stage"]');
+      const c = { x: stage.x + stage.w / 2, y: stage.y + stage.h / 2 };
+      const pictureBefore = await rect('[data-testid="mobile-desktop-viewer-picture"]');
+      const before = await state();
+      await withPage(async (session) => {
+        const points = f => [[a0, a1], [b0, b1]].map(([p, q], id) => ({ id: id + 1, x: c.x + p[0] + (q[0] - p[0]) * f, y: c.y + p[1] + (q[1] - p[1]) * f }));
+        await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: points(0) });
+        for (let step = 1; step <= 10; step += 1) { await session.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: points(step / 10) }); await sleep(20); }
+        await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+      });
+      await sleep(2_000);
+      const pictureAfter = await rect('[data-testid="mobile-desktop-viewer-picture"]');
+      const end = await state();
+      const round = p => [Math.round(p.x), Math.round(p.y), Math.round(p.w), Math.round(p.h)];
+      const seen = { picture: [round(pictureBefore), round(pictureAfter)], keyboardStillOpen: imeShown_(), focused: await focused_(), presses: end.presses - before.presses };
+      mark('two fingers', name, JSON.stringify(seen));
+      check(seen.keyboardStillOpen && seen.presses === 0, `${name} with the keyboard open sends no press and keeps the keyboard`, seen);
+    }
+    await shot('20-two-fingers-keyboard-open');
+    const aim = await locate('cyan') ?? await locate('magenta');
+    const before = await state();
+    tap(aim);
+    await sleep(2_500);
+    const end = await state();
+    mark('tap after two fingers', JSON.stringify({ presses: end.presses - before.presses, hit: end.last, keyboardStillOpen: imeShown_() }));
+    check(end.presses === before.presses + 1 && ['c', 'b'].includes(String(end.last[2])) && imeShown_(), 'a tap after two fingers arrives once where seen; keyboard open', { before, end });
+  },
+  /** Android's Back puts the keyboard away; a touch must not bring it back; Keyboard brings it back. */
+  async backWithKeyboard() {
+    for (const colour of ['green', 'magenta', 'cyan']) {
+      await openKeyboard_();
+      adb('shell', 'input', 'keyevent', '4');
+      await sleep(2_000);
+      const closed = { keyboard: imeShown_(), focused: await focused_(), viewer: (await facts()).viewer?.mode };
+      check(!closed.keyboard && closed.viewer === 'control', 'Back with the keyboard open closes the keyboard only', closed);
+      for (let i = 0; i < 2; i += 1) {
+        const aim = await locate(colour);
+        if (!aim) { mark('cannot aim', colour); break; }
+        const before = await state();
+        tap(aim);
+        await sleep(2_500);
+        const end = await state();
+        const after = { colour, tap: i + 1, presses: end.presses - before.presses, keyboardCameBack: imeShown_(), focused: await focused_() };
+        mark('tap after Back', JSON.stringify(after));
+        check(after.presses === 1 && !after.keyboardCameBack, 'a tap after Back arrives once and does not bring the keyboard back', after);
+      }
+    }
+    await shot('21-keyboard-stays-away');
+    await openKeyboard_();
+    check(imeShown_(), 'Keyboard opens it again', { focused: await focused_() });
+    adb('shell', 'input', 'keyevent', '4');
+    await sleep(1_500);
+    check(!imeShown_() && Boolean((await facts()).viewer), 'AC-003 first Back: the keyboard; the viewer stays', await facts());
+    // In an application the page's view-only picture comes back; after the Computers view no stream stays.
+    const wanted = (await facts()).viewer.title === 'Computers' ? '' : 'view';
+    origin = null;
+    adb('shell', 'input', 'keyevent', '4');
+    await until('the viewer gone', async () => !(await facts()).viewer);
+    await until('the streams after leaving', async () => (await openStreams()).join() === wanted || null);
+    check(true, 'AC-003 second Back leaves the viewer and ends its control stream', { open: await openStreams() });
+  },
+  /** Full screen and sideways with the keyboard open: what happens to the keyboard, and whether a tap still arrives once. */
+  async fullAndSidewaysKeyboard() {
+    await openKeyboard_();
+    await click('Full screen', testId('mobile-desktop-viewer-full-screen'));
+    await until('full screen', async () => (await facts()).viewer?.full === 'true');
+    await sleep(2_500);
+    origin = null;
+    await shot('22-full-screen-from-keyboard');
+    let before = await state();
+    tap(await until('a target in full screen', async () => await locate('magenta') ?? await locate('cyan')));
+    await sleep(2_500);
+    let end = await state();
+    mark('full screen', JSON.stringify({ keyboard: imeShown_(), presses: end.presses - before.presses, hit: end.last, facts: await facts() }));
+    check(end.presses === before.presses + 1, 'a tap in full screen after the keyboard arrives once', { before, end });
+    adb('shell', 'input', 'keyevent', '4');
+    await until('out of full screen', async () => (await facts()).viewer?.full === 'false');
+    await sleep(1_500);
+    await openKeyboard_();
+    adb('shell', 'settings', 'put', 'system', 'accelerometer_rotation', '0');
+    adb('shell', 'settings', 'put', 'system', 'user_rotation', '1');
+    await sleep(4_000);
+    origin = null;
+    await shot('23-sideways-keyboard');
+    const sideways = await facts();
+    mark('sideways with keyboard', JSON.stringify({ keyboard: imeShown_(), focused: await focused_(), facts: sideways }));
+    before = await state();
+    const aim = await locate('magenta') ?? await locate('cyan') ?? await locate('green');
+    if (aim) { tap(aim); await sleep(2_500); }
+    end = await state();
+    mark('tap sideways', JSON.stringify({ aimed: aim, presses: end.presses - before.presses, hit: end.last, keyboard: imeShown_() }));
+    await shot('24-sideways-after-tap');
+    adb('shell', 'settings', 'put', 'system', 'user_rotation', '0');
+    await sleep(4_000);
+    origin = null;
+    const upright = await facts();
+    mark('upright again', JSON.stringify({ keyboard: imeShown_(), focused: await focused_(), facts: upright }));
+    await shot('25-upright-again');
+    check(upright.viewer?.mode === 'control', 'the viewer is still in Control after full screen and turning with the keyboard', upright);
+  },
+  /** Puts the computer's focus back on its text field (a tap on a button took it), keyboard open. */
+  async focusField() {
+    const before = await state();
+    const field = await until('the field', () => locate('green'));
+    const point = { x: field.minX + 40, y: field.maxY - 15 };
+    mark('tap the field at', JSON.stringify({ point, box: [field.minX, field.minY, field.maxX, field.maxY] }));
+    tap(point);
+    await until('the tap on the field', async () => { const now = await state(); return now.presses === before.presses + 1 && now.last[2] === 'f'; });
+    await sleep(1_500);
+    check(imeShown_(), 'a tap on the field with the keyboard open arrives once, keyboard open', { last: (await state()).last });
+  },
+  /** Round 3: Android's Back with the keyboard open in full screen and after turning the phone (IR-003 changed the put-away).
+   *  Typing sideways is `adb shell input text` (the keys go to the focused field; my key map is for portrait). */
+  async backInFullScreen() {
+    await click('Full screen', testId('mobile-desktop-viewer-full-screen'));
+    await until('full screen', async () => (await facts()).viewer?.full === 'true');
+    await sleep(3_000);
+    origin = null;
+    await click('Keyboard in the full-screen strip', testId('mobile-desktop-viewer-strip-keyboard'));
+    await until('the soft keyboard', imeShown_);
+    await sleep(2_500);
+    await run.focusField();
+    await typeAndSee('fs');
+    await shot('40-full-screen-keyboard-open');
+    await putAwayAndTap('in full screen', 'true', '41-full-screen-after-back');
+    await click('Keyboard in the full-screen strip', testId('mobile-desktop-viewer-strip-keyboard'));
+    await until('the soft keyboard', imeShown_);
+    await sleep(2_000);
+    check(imeShown_(), 'the strip\'s Keyboard opens it again in full screen', { focused: await focused_() });
+    await run.focusField();
+    await typeAndSee('gh');
+    adb('shell', 'input', 'keyevent', '4');
+    await sleep(2_000);
+    check(!imeShown_() && (await facts()).viewer?.full === 'true', 'Back closes the keyboard, full screen stays', await facts());
+    adb('shell', 'input', 'keyevent', '4');
+    await until('out of full screen', async () => (await facts()).viewer?.full === 'false');
+    await sleep(3_000);
+    origin = null;
+    check((await facts()).viewer?.mode === 'control', 'the next Back leaves full screen, still in Control', await facts());
+  },
+  async backAfterTurning() {
+    for (const round of [1, 2]) {
+      await openKeyboard_();
+      await run.focusField();
+      adb('shell', 'settings', 'put', 'system', 'accelerometer_rotation', '0');
+      adb('shell', 'settings', 'put', 'system', 'user_rotation', '1');
+      await sleep(4_500);
+      origin = null;
+      mark('turned with the keyboard open', JSON.stringify({ keyboard: imeShown_(), focused: await focused_() }));
+      if (!imeShown_()) await openKeyboard_();
+      await typeAndSee(`lx${round}`);
+      await shot(`42-sideways-keyboard-${round}`);
+      await putAwayAndTap('sideways', 'false', `43-sideways-after-back-${round}`);
+      await openKeyboard_();
+      check(imeShown_(), 'Keyboard opens it again sideways', { focused: await focused_() });
+      adb('shell', 'settings', 'put', 'system', 'user_rotation', '0');
+      await sleep(4_500);
+      origin = null;
+      mark('turned upright with the keyboard open', JSON.stringify({ keyboard: imeShown_(), focused: await focused_() }));
+      if (!imeShown_()) await openKeyboard_();
+      await putAwayAndTap('upright again', 'false', `44-upright-after-back-${round}`);
+    }
+  },
+  /** API-17 setup: the computer's field has the focus, the keyboard is open and typing arrives. */
+  async keyboardOnField() {
+    const before = await state();
+    tap(await until('the field', () => locate('green')));
+    await until('the tap on the field', async () => { const now = await state(); return now.presses === before.presses + 1 && now.last[2] === 'f'; });
+    await openKeyboard_();
+    await typeOnKeyboard('ab');
+    await until('typed', async () => (await state()).f.endsWith('ab'));
+    check(true, 'the field has the focus and typing on the docked keyboard arrives', { f: (await state()).f });
+  },
+  /** The floating-keyboard case is worked by hand between these two looks. */
+  async look() {
+    mark('look', JSON.stringify({ keyboard: imeShown_(), focused: await focused_(), facts: await facts(), state: await state() }));
+  },
+  /** The phone's Computers view (the node's own desktop, here one of this run's computers): the same viewer (AC-012). */
+  async closeKeyboard() {
+    if (imeShown_()) { adb('shell', 'input', 'keyevent', '4'); await sleep(1_500); }
+    check(!imeShown_() && Boolean((await facts()).viewer), 'keyboard closed, viewer stays', await facts());
+  },
+  /** AC-012: in landscape a fitted picture stays fitted when Control connects and when full screen is left. */
+  async computersLandscape() {
+    await click('Control to View only', testId('mobile-desktop-viewer-mode'));
+    await until('View only', async () => (await facts()).viewer?.mode === 'view');
+    adb('shell', 'settings', 'put', 'system', 'accelerometer_rotation', '0');
+    adb('shell', 'settings', 'put', 'system', 'user_rotation', '1');
+    await sleep(4_000);
+    origin = null;
+    await click('View only to Control, sideways', testId('mobile-desktop-viewer-mode'));
+    await until('Control', async () => { const now = await facts(); return now.viewer?.mode === 'control' && now.viewer.keyboard; });
+    await sleep(3_000);
+    const connected = await facts();
+    await shot('31-computers-sideways-control');
+    check(!connected.viewer.fit, 'AC-012 sideways: fitted stays fitted when Control connects', connected);
+    await click('Full screen', testId('mobile-desktop-viewer-full-screen'));
+    await until('full screen', async () => (await facts()).viewer?.full === 'true');
+    await sleep(2_000);
+    adb('shell', 'input', 'keyevent', '4');
+    await until('out of full screen', async () => (await facts()).viewer?.full === 'false');
+    await sleep(3_000);
+    const left = await facts();
+    await shot('32-computers-sideways-after-full-screen');
+    check(!left.viewer.fit && left.viewer.mode === 'control', 'AC-012 sideways: fitted stays fitted when full screen is left', left);
+    adb('shell', 'settings', 'put', 'system', 'user_rotation', '0');
+    await sleep(4_000);
+    origin = null;
+  },
+  /** Type, then tap the button with the keyboard open (the case as it failed), where `type` cannot be repeated. */
+  async typeAndButton() {
+    const s0 = await state();
+    tap(await until('the field', () => locate('green')));
+    await until('the tap on the field', async () => { const s = await state(); return s.presses === s0.presses + 1 && s.last[2] === 'f'; });
+    await openKeyboard_();
+    await typeOnKeyboard('cv');
+    await until('the typed text', async () => (await state()).f.includes('cv'));
+    await shot('33-computers-keyboard-typed');
+    const before = await state();
+    tap(await until('the button above the keyboard', () => locate('magenta')));
+    await until('the button pressed', async () => (await state()).ok === before.ok + 1);
+    await sleep(2_000);
+    const end = await state();
+    check(end.presses === before.presses + 1 && imeShown_(), 'type, then tap the button with the keyboard open: one press, keyboard open', { before, end });
+  },
+  /** API-16: what Gboard shows for voice typing here (is there a small voice bar, and does it go on?). */
+  async voice() {
+    await openKeyboard_();
+    tap({ x: 1018, y: 1569 });
+    await sleep(5_000);
+    await shot('40-voice-typing');
+    mark('voice typing', JSON.stringify({ keyboard: imeShown_(), focused: await focused_(), viewer: (await facts()).viewer?.mode, keyboardTop: await keyboardTopPx() }));
+  },
+  async computersView() {
+    const row = await until('the run row', () => page(`(() => { const r = [...document.querySelectorAll('[data-testid^="mobile-run-row-"]')]
+      .find(e => /Desk Operator/.test(e.innerText)) ?? document.querySelector('[data-testid^="mobile-run-row-"]'); return r ? r.getAttribute('data-testid') : null; })()`), 60_000);
+    await click('the run', { selector: `[data-testid="${row}"] [data-testid="mobile-run-open"]` });
+    await click('the run menu', testId('mobile-run-menu-button'));
+    await click('Computers', testId('mobile-run-menu-desktop'));
+    await until('the desktop in view only', async () => (await facts()).viewer?.mode === 'view', 40_000);
+    await until('the desktop picture', () => locate('cyan'), 40_000);
+    await sleep(1_500);
+    await shot('30-computers-view');
+    check((await facts()).viewer.title === 'Computers', 'AC-012 the Computers view opens in View only, titled Computers', await facts());
+    await click('View only to Control', testId('mobile-desktop-viewer-mode'));
+    await until('Control', async () => { const now = await facts(); return now.viewer?.mode === 'control' && now.viewer.keyboard; });
+    await until('the picture in Control', () => locate('cyan'), 40_000);
+    await sleep(1_500);
+  },
+};
+
+const typeAndSee = async (text) => {
+  const before = (await state()).f;
+  adb('shell', 'input', 'text', text);
+  await until(`"${text}" typed`, async () => (await state()).f.includes(text) && (await state()).f !== before);
+  check(true, `typing arrives ("${text}")`, {});
+};
+const anyTarget = async () => await locate('magenta') ?? await locate('cyan') ?? await locate('green');
+/** Android's Back with the keyboard open, then two taps: each arrives once and the keyboard stays away. */
+const putAwayAndTap = async (where, full, picture) => {
+  adb('shell', 'input', 'keyevent', '4');
+  await sleep(2_500);
+  origin = null;
+  const closed = { keyboard: imeShown_(), focused: await focused_(), viewer: (await facts()).viewer };
+  check(!closed.keyboard && closed.viewer?.mode === 'control' && closed.viewer.full === full, `Back ${where} closes the keyboard only`, closed);
+  for (let i = 1; i <= 2; i += 1) {
+    const aim = await until('a target in sight', anyTarget);
+    const before = await state();
+    tap(aim);
+    await sleep(2_500);
+    const end = await state();
+    const after = { where, tap: i, presses: end.presses - before.presses, hit: end.last, keyboardCameBack: imeShown_(), focused: await focused_() };
+    mark('tap after Back', JSON.stringify(after));
+    check(after.presses === 1 && !after.keyboardCameBack, `a tap after Back ${where} arrives once, no keyboard`, after);
+  }
+  await shot(picture);
+};
+
+const imeShown_ = () => /mInputShown=true/.test(adb('shell', 'dumpsys', 'input_method'));
+const focused_ = () => page(`document.activeElement?.getAttribute('data-testid') ?? document.activeElement?.tagName`);
+const openKeyboard_ = async () => {
+  if (imeShown_()) return;
+  await click('Keyboard', testId('mobile-desktop-viewer-keyboard'));
+  await until('the soft keyboard', imeShown_);
+  await sleep(2_000);
+};
+
+/** The soft keyboard's top edge in screen pixels: the input method window's frame. */
+const keyboardTopPx = async () => {
+  const dump = adb('shell', 'dumpsys', 'window', 'InputMethod');
+  const insets = /mGivenContentInsets=\[\d+,(\d+)\]/.exec(dump)?.[1];
+  const frame = /mFrame=\[\d+,(\d+)\]/.exec(dump)?.[1] ?? /frame=\[\d+,(\d+)\]/.exec(dump)?.[1];
+  return Number(frame ?? 0) + Number(insets ?? 0);
+};
+/** Types on the soft keyboard by tapping its own keys. The UI dump does not list Gboard's keys, so they are taken at their
+ *  places on this emulator (1080x2400, read from a screencap): letter rows, then the ?123 layer's number row. */
+const KEY_ROWS = [['qwertyuiop', 60, 106.7, 1710], ['asdfghjkl', 112, 106.7, 1866], ['zxcvbnm', 218, 107, 2026], ['1234567890', 60, 106.7, 1710]];
+const keyAt = (char) => { for (const [row, x0, step, y] of KEY_ROWS) { const i = row.indexOf(char); if (i >= 0) return { x: Math.round(x0 + i * step), y }; } throw new Error(`no key for ${char}`); };
+const typeOnKeyboard = async (text) => {
+  let digits = false;
+  for (const char of text) {
+    if (/[0-9]/.test(char) && !digits) { tap({ x: 84, y: 2180 }); await sleep(900); digits = true; await shot('03a-keyboard-number-layer'); }
+    tap(keyAt(char));
+    await sleep(350);
+  }
+};
+
+try {
+  for (const step of steps) { mark('step', step); await run[step](); }
+  mark('done', steps.join(','));
+} catch (error) {
+  mark('FAILED', String(error.message));
+  await shot('failure').catch(() => undefined);
+  process.exitCode = 1;
+}

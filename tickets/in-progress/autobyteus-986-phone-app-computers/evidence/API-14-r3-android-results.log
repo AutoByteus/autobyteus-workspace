@@ -1,0 +1,50 @@
+Check: round 3, API-14 on Android: the Computers view (the node's desktop) and its keyboard
+Command: node android.mjs ... pair computersView computersLandscape, then pinchIn typeAndButton tapsWithKeyboardOpen backWithKeyboard
+Commit: e7bd801a5d (product code as 11eca44540; the merge and the test move change no product source)
+Environment: Android 15 (API 35) emulator 1080x2400 (own AVD, no window), Gboard 14.2.09, AutoByteus Android app (assembleDebug); journey node over LAN; real computer; node desktop: the screen of one of the run's computers through my own socket forwarder
+Date: 2026-12-28
+Note: MARK lines only.
+
+== computers
+MARK 2026-12-28T14:17:05.156Z step pair
+MARK 2026-12-28T14:17:11.928Z step computersView
+MARK 2026-12-28T14:17:18.825Z ok AC-012 the Computers view opens in View only, titled Computers
+MARK 2026-12-28T14:17:21.583Z step computersLandscape
+MARK 2026-12-28T14:17:32.730Z ok AC-012 sideways: fitted stays fitted when Control connects
+MARK 2026-12-28T14:17:39.080Z ok AC-012 sideways: fitted stays fitted when full screen is left
+MARK 2026-12-28T14:17:43.109Z done pair,computersView,computersLandscape
+
+== computers-kb
+MARK 2026-12-28T14:17:54.211Z step pinchIn
+MARK 2026-12-28T14:17:58.099Z ok two fingers zoomed the picture
+MARK 2026-12-28T14:17:58.099Z step typeAndButton
+MARK 2026-12-28T14:18:05.215Z ok type, then tap the button with the keyboard open: one press, keyboard open
+MARK 2026-12-28T14:18:05.215Z step tapsWithKeyboardOpen
+MARK 2026-12-28T14:18:08.573Z {"zoomed":true,"pressMs":0,"target":"magenta","aimedAtY":876,"shownAtYAfter":876,"keyboardStillOpen":true,"presses":1,"ok":1,"computerGot":[629,349,"b"]}
+MARK 2026-12-28T14:18:12.043Z {"zoomed":true,"pressMs":120,"target":"magenta","aimedAtY":876,"shownAtYAfter":876,"keyboardStillOpen":true,"presses":1,"ok":1,"computerGot":[629,349,"b"]}
+MARK 2026-12-28T14:18:15.540Z {"zoomed":true,"pressMs":120,"target":"cyan","aimedAtY":1046,"shownAtYAfter":1046,"keyboardStillOpen":true,"presses":1,"ok":0,"computerGot":[679,509,"c"]}
+MARK 2026-12-28T14:18:19.026Z {"zoomed":true,"pressMs":120,"target":"green","aimedAtY":728,"shownAtYAfter":728,"keyboardStillOpen":true,"presses":1,"ok":0,"computerGot":[691,210,"f"]}
+MARK 2026-12-28T14:18:27.493Z {"zoomed":false,"pressMs":0,"target":"magenta","aimedAtY":908,"shownAtYAfter":908,"keyboardStillOpen":true,"presses":1,"ok":1,"computerGot":[628,349,"b"]}
+MARK 2026-12-28T14:18:30.910Z {"zoomed":false,"pressMs":120,"target":"magenta","aimedAtY":908,"shownAtYAfter":908,"keyboardStillOpen":true,"presses":1,"ok":1,"computerGot":[628,349,"b"]}
+MARK 2026-12-28T14:18:34.313Z {"zoomed":false,"pressMs":120,"target":"cyan","aimedAtY":998,"shownAtYAfter":998,"keyboardStillOpen":true,"presses":1,"ok":0,"computerGot":[678,509,"c"]}
+MARK 2026-12-28T14:18:37.711Z {"zoomed":false,"pressMs":120,"target":"green","aimedAtY":829,"shownAtYAfter":829,"keyboardStillOpen":true,"presses":1,"ok":0,"computerGot":[690,209,"f"]}
+MARK 2026-12-28T14:18:37.711Z step backWithKeyboard
+MARK 2026-12-28T14:18:40.092Z ok Back with the keyboard open closes the keyboard only
+MARK 2026-12-28T14:18:43.131Z tap after Back {"colour":"green","tap":1,"presses":1,"keyboardCameBack":false,"focused":"CANVAS"}
+MARK 2026-12-28T14:18:43.131Z ok a tap after Back arrives once and does not bring the keyboard back
+MARK 2026-12-28T14:18:46.155Z tap after Back {"colour":"green","tap":2,"presses":1,"keyboardCameBack":false,"focused":"CANVAS"}
+MARK 2026-12-28T14:18:46.155Z ok a tap after Back arrives once and does not bring the keyboard back
+MARK 2026-12-28T14:18:51.329Z ok Back with the keyboard open closes the keyboard only
+MARK 2026-12-28T14:18:54.382Z tap after Back {"colour":"magenta","tap":1,"presses":1,"keyboardCameBack":false,"focused":"CANVAS"}
+MARK 2026-12-28T14:18:54.382Z ok a tap after Back arrives once and does not bring the keyboard back
+MARK 2026-12-28T14:18:57.413Z tap after Back {"colour":"magenta","tap":2,"presses":1,"keyboardCameBack":false,"focused":"CANVAS"}
+MARK 2026-12-28T14:18:57.413Z ok a tap after Back arrives once and does not bring the keyboard back
+MARK 2026-12-28T14:19:02.621Z ok Back with the keyboard open closes the keyboard only
+MARK 2026-12-28T14:19:05.656Z tap after Back {"colour":"cyan","tap":1,"presses":1,"keyboardCameBack":false,"focused":"CANVAS"}
+MARK 2026-12-28T14:19:05.657Z ok a tap after Back arrives once and does not bring the keyboard back
+MARK 2026-12-28T14:19:08.666Z tap after Back {"colour":"cyan","tap":2,"presses":1,"keyboardCameBack":false,"focused":"CANVAS"}
+MARK 2026-12-28T14:19:08.666Z ok a tap after Back arrives once and does not bring the keyboard back
+MARK 2026-12-28T14:19:12.012Z ok Keyboard opens it again
+MARK 2026-12-28T14:19:13.855Z ok AC-003 first Back: the keyboard; the viewer stays
+MARK 2026-12-28T14:19:14.047Z ok AC-003 second Back leaves the viewer and ends its control stream
+MARK 2026-12-28T14:19:14.047Z done pinchIn,typeAndButton,tapsWithKeyboardOpen,backWithKeyboard

@@ -1,0 +1,24 @@
+Check: round 3, API-15 (CR-005): the first tap after a drag on the computer's picture reaches the page's Control
+Command: bash ios-run.sh r3-tap5 lan "Computer Desk" current <computer> testPWhatEatsTheNextTap (temporary XCUITest)
+Commit: e373138023 (product code of 11eca44540; fix c31068982a)
+Environment: macOS arm64; new iOS 26.1 simulator, iPhone 17; phone bundle built with build:mobile-web; journey node over LAN; real computer
+Date: 2026-12-28
+Note: XCUITest taps and drags, not a real finger. The pairing link is sent with simctl openurl.
+
+drag starts on the picture at y=666, Control y=441
+TAPS Computer Desk, drag on the picture, lifted moving: opened=true after 1 tap(s), Control y=407
+LOG before the tap: -
+drag starts on the picture at y=632, Control y=407
+TAPS Computer Desk, drag on the picture, held still before lifting: opened=true after 1 tap(s), Control y=407
+LOG before the tap: -
+TAPS Computer Desk, drag on the title: opened=true after 1 tap(s), Control y=407
+LOG before the tap: -
+drag starts on the picture at y=632, Control y=407
+TAPS Computer Desk, drag on the picture, lifted moving (2): opened=true after 1 tap(s), Control y=407
+LOG before the tap: -
+drag starts on the picture at y=632, Control y=407
+TAPS Computer Desk, drag on the picture, lifted moving, 12 s before the tap: opened=true after 1 tap(s), Control y=407
+LOG before the tap: -
+TAPS Computer Desk, no drag: opened=true after 1 tap(s), Control y=407
+LOG before the tap: -
+Test Case '-[AutoByteusMobileUITests.Tmp986UITests testPWhatEatsTheNextTap]' passed (101.919 seconds).
