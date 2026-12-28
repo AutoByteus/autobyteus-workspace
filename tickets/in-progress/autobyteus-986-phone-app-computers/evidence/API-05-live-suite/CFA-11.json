@@ -1,0 +1,32 @@
+{
+  "deleted": {
+    "deleted": true,
+    "binding": null
+  },
+  "containerGone": true,
+  "nodeCountBefore": 1,
+  "nodeCountAfter": 0,
+  "listedOnNodeBefore": true,
+  "listedOnNodeAfter": false,
+  "pageAfter": [],
+  "backendAfter": [],
+  "studioList": {
+    "computers": []
+  },
+  "repeated": {
+    "deleted": true,
+    "binding": null
+  },
+  "stream": {
+    "opened": false,
+    "status": null,
+    "closeCode": 4404,
+    "reason": "COMPUTER_DESKTOP_UNAVAILABLE"
+  },
+  "eventsAfter": [
+    [
+      "COMPUTER_READY",
+      null
+    ]
+  ]
+}

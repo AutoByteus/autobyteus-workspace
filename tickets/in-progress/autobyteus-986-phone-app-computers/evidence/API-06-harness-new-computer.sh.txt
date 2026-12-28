@@ -1,0 +1,17 @@
+# Check: API-06..API-10 the application agent creates a computer
+# Commit: 0f588502d2 (code), ba01e95da3 (HEAD)
+# Environment: macOS 26.6, temporary harness, not part of the repository
+# Date: 2026-12-28
+#!/bin/bash
+# TEMPORARY: the application's agent creates a computer and the target page opens in it. Usage: new-computer.sh current|earlier
+C=$(python3 -I -c 'import json;print(json.load(open("/tmp/a986-api/stack/stack-info.json"))["controlPort"])')
+ID=$(curl -s -m 280 "http://127.0.0.1:$C/ask?app=$1&tool=create_computer" | python3 -I -c 'import json,sys;d=json.load(sys.stdin);print((d.get("result") or {}).get("computerId") or "")')
+[ -n "$ID" ] || { echo "no computer"; exit 1; }
+echo "$ID" > /tmp/a986-api/computer.id
+curl -s -m 60 "http://127.0.0.1:$C/target?computer=$ID" >/dev/null
+for i in 1 2 3 4 5 6; do
+  S=$(curl -s -m 30 "http://127.0.0.1:$C/state?computer=$ID" | tr -d ' \n')
+  case "$S" in *presses*) break;; esac
+  sleep 2
+done
+echo "computer=$ID state=$S"

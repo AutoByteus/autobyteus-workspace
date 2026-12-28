@@ -1,15 +1,17 @@
 // An application's computers on the phone's production bundle (autobyteus-986): the sample application Computer Desk's
 // page lists and shows its computer, and the user takes it over in the phone's desktop viewer. Cases of
 // `pnpm -C autobyteus-web test:e2e:mobile-shell`, run by `mobile-shell-probe.mjs` after its other modules
-// (`--cases=MSP-986-1,…,MSP-986-8` runs only these).
+// (`--cases=MSP-986-1,…,MSP-986-10` runs only these; 9 and 10 also run on their own).
 //
 // Stack (owned by these cases, removed at their end, inside the probe's temp root):
 // - apps986, one more node from this worktree's `autobyteus-server-ts/dist/app.js`, started with the server test fixture
 //   `tests/fixtures/application-computers/probe-screens-hook.mjs`: stand-in computers, one of Computer Desk's, one of
 //   another application's and one of the user's own, each with a screen. No Computer Engine and no model.
-// - A screen served by this module: an RFB server of 1920×1080 that draws a field and a button and records every key and
-//   pointer message it gets (the node's input filter passes them in Control only).
-// - `applications/computer-desk`, built here by its own `pnpm build`.
+// - A screen served by this module: an RFB server of 1920×1080 that draws a field and a button and records every key,
+//   pointer and clipboard message it gets (the node's input filter passes them in Control only). A second one is the
+//   node's own desktop, on a socket of this module (never a port of this computer).
+// - `applications/computer-desk`, built here by its own `pnpm build`; and, for MSP-986-9, a copy of it whose page is one
+//   of the published SDK 0.7.1 (`fixtures/application-sdk-0.7.1/`), bundled here.
 // - The phone: headless Chrome mapping 192.168.77.32 to 127.0.0.1, paired through Phone Access (390×844, touch). Two
 //   fingers are CDP touch events. Headless Chrome has no soft keyboard: the window is made shorter while the keyboard
 //   field has focus, as Android does. A hidden page is stood in for in the application's frame.
@@ -29,12 +31,19 @@
 //   MSP-986-8 AC-005, AC-012 (UC-004)  The phone on its side: in the viewer the picture stays fitted when Control connects
 //             and when full screen is left; a tap arrives at its place; after two fingers zoom, Fit fits it again. It runs
 //             before MSP-986-6, which removes the phone.
+//   MSP-986-9 AC-009 (UC-009)  An application's page built with the SDK before this change lists its computer and shows
+//             it over one stream; a tap on its picture opens no viewer; in the page's own Control a tap arrives once.
+//   MSP-986-10 AC-012 (UC-011)  The Computers view (the node's own desktop): View reaches nothing; Control taps, types and
+//             pastes; two fingers zoom and Fit fits; from full screen Back leaves full screen first; on its side the
+//             fitted picture stays fitted when Control connects and when full screen is left.
 //   MSP-986-6 AC-007 (UC-007)  With the viewer open: the application stopped on the computer closes it; a reload of the
 //             phone on the viewer's entry shows the application; Phone Access off ends the stream and the viewer says it is
 //             not allowed; removing the phone ends the stream and the viewer: the phone is on its pairing screen.
-//   MSP-986-7 AC-010  No console line holds the page pass, and the node's log holds neither the pass nor what was typed.
+//   MSP-986-7 AC-008, AC-010  Over all cases the phone never held more than two streams of a screen at once. No console
+//             line holds the page pass, and the node's log (debug, every request) holds neither the pass nor what was typed.
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs/promises';
+import { createRequire } from 'node:module';
 import net from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
@@ -44,14 +53,16 @@ const webDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..
 const root = path.dirname(webDir);
 const hook = path.join(root, 'autobyteus-server-ts/tests/fixtures/application-computers/probe-screens-hook.mjs');
 const appDir = path.join(root, 'applications/computer-desk');
+const earlierSdkDir = path.join(webDir, 'tests/e2e/phone/fixtures/application-sdk-0.7.1');
 const PHONE_HOST = '192.168.77.32';
 const NODE_NAME = 'Computers Test Node';
 const COMPUTER = 'cmp_probe986';
+const EARLIER_COMPUTER = 'cmp_probe986_earlier';
 const SCREEN = { width: 1920, height: 1080 };
 /** The field on the fake screen, and its middle. */
 const FIELD = { x: 660, y: 500, width: 600, height: 80 };
 const FIELD_MIDDLE = { x: FIELD.x + FIELD.width / 2, y: FIELD.y + FIELD.height / 2 };
-export const MOBILE_APPLICATIONS_986_CASE_IDS = ['MSP-986-1', 'MSP-986-2', 'MSP-986-3', 'MSP-986-4', 'MSP-986-5', 'MSP-986-8', 'MSP-986-6', 'MSP-986-7'];
+export const MOBILE_APPLICATIONS_986_CASE_IDS = ['MSP-986-1', 'MSP-986-2', 'MSP-986-3', 'MSP-986-4', 'MSP-986-5', 'MSP-986-8', 'MSP-986-9', 'MSP-986-10', 'MSP-986-6', 'MSP-986-7'];
 const sel = id => `[data-testid="${id}"]`;
 const hidePass = text => String(text).replace(/pp\.device_[0-9a-f]+\.[A-Za-z0-9_-]+/g, 'pp.…');
 
@@ -86,7 +97,7 @@ const messageLength = (buffer) => {
   }
 };
 
-const startScreen = async () => {
+const startScreen = async (socketPath = null) => {
   /** Every viewer connection, and every key and pointer message of all of them, in order. */
   const connections = [];
   const inputs = [];
@@ -117,6 +128,7 @@ const startScreen = async () => {
           const message = take(length);
           if (message[0] === 3 && !drawn) { drawn = true; socket.write(picture()); }
           if (message[0] === 4) inputs.push({ at: Date.now(), connection: connection.id, type: 'key', down: message[1] === 1, keysym: message.readUInt32BE(4) });
+          if (message[0] === 6) inputs.push({ at: Date.now(), connection: connection.id, type: 'cut', text: message.subarray(8).toString('latin1') });
           if (message[0] === 5) inputs.push({ at: Date.now(), connection: connection.id, type: 'pointer', mask: message[1], x: message.readUInt16BE(2), y: message.readUInt16BE(4) });
         }
       } catch (error) {
@@ -126,9 +138,9 @@ const startScreen = async () => {
     });
     socket.write('RFB 003.008\n');
   });
-  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  await new Promise(resolve => (socketPath ? server.listen(socketPath, resolve) : server.listen(0, '127.0.0.1', resolve)));
   return {
-    port: server.address().port,
+    port: socketPath ? null : server.address().port,
     connections,
     inputs,
     problems,
@@ -150,6 +162,50 @@ const pressesOf = (events) => {
 const wheelsOf = events => events.filter(event => event.type === 'pointer' && (event.mask & 0x78) !== 0);
 const typedText = events => events.filter(event => event.type === 'key' && event.down && event.keysym >= 32 && event.keysym < 127).map(event => String.fromCharCode(event.keysym)).join('');
 
+/** The most viewer connections open at once, and the longest time two or more were. */
+const streamsAtOnce = (connections) => {
+  const events = connections.flatMap(entry => [[entry.openedAt, 1], [entry.closedAt ?? Date.now(), -1]])
+    .sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  let open = 0;
+  let most = 0;
+  let since = null;
+  let longestMs = 0;
+  for (const [at, step] of events) {
+    open += step;
+    most = Math.max(most, open);
+    if (open >= 2 && since === null) since = at;
+    if (open < 2 && since !== null) { longestMs = Math.max(longestMs, at - since); since = null; }
+  }
+  return { most, longestMs };
+};
+
+/**
+ * Puts the page of an application built with the published SDK 0.7.1 in place of `uiDir/app.js`: the tarballs of the
+ * fixture folder, unpacked, and the workspace's noVNC (the version 0.7.1 names), bundled with the devkit's esbuild.
+ */
+const buildEarlierSdkPage = async (workDir, uiDir) => {
+  const modules = path.join(workDir, 'node_modules');
+  for (const [name, file] of [
+    ['@autobyteus/application-frontend-sdk', 'autobyteus-application-frontend-sdk-0.7.1.tgz'],
+    ['@autobyteus/application-sdk-contracts', 'autobyteus-application-sdk-contracts-0.7.1.tgz'],
+  ]) {
+    const target = path.join(modules, name);
+    await fs.mkdir(target, { recursive: true });
+    const unpacked = spawnSync('tar', ['-xzf', path.join(earlierSdkDir, file), '--strip-components=1', '-C', target], { encoding: 'utf8' });
+    if (unpacked.status !== 0) throw new Error(`unpacking ${file}: ${unpacked.stderr}`);
+  }
+  const noVnc = await fs.realpath(path.join(root, 'autobyteus-application-frontend-sdk/node_modules/@novnc/novnc'));
+  await fs.mkdir(path.join(modules, '@novnc'), { recursive: true });
+  await fs.symlink(noVnc, path.join(modules, '@novnc/novnc'), 'dir');
+  await fs.copyFile(path.join(earlierSdkDir, 'computer-page.js'), path.join(workDir, 'computer-page.js'));
+  const esbuild = createRequire(path.join(root, 'autobyteus-application-devkit/package.json'))('esbuild');
+  await esbuild.build({ absWorkingDir: workDir, entryPoints: ['computer-page.js'], bundle: true, format: 'esm', platform: 'browser',
+    target: 'es2022', outfile: path.join(uiDir, 'app.js'), logLevel: 'silent' });
+  const bundle = await fs.readFile(path.join(uiDir, 'app.js'), 'utf8');
+  // The earlier SDK has no viewer of the host's to ask for; a bundle that names it is not the earlier SDK.
+  if (bundle.includes('computer-viewer')) throw new Error('the page was not built with the earlier SDK');
+};
+
 // ---- the cases ------------------------------------------------------------------------------------------------------
 
 /**
@@ -161,17 +217,24 @@ export const runMobileApplications986Cases = async (probe) => {
   if (probe.selected && !MOBILE_APPLICATIONS_986_CASE_IDS.some(id => probe.selected.has(id))) return;
   const screen = await startScreen();
   const consoleLines = [];
+  let desk = null;
   let node = null;
   let browser = null;
   let currentCase = 'apps986-setup';
   const ownDir = await fs.mkdtemp(path.join(os.tmpdir(), 'apps986-'));
+  const deskSocket = path.join(ownDir, 'desk.sock');
   try {
+    desk = await startScreen(deskSocket);
     // ---- the node, the application and its computer ----------------------------------------------------------------
     const built = spawnSync('corepack', ['pnpm', 'run', 'build'], { cwd: appDir, encoding: 'utf8', timeout: 300_000 });
     assert(built.status === 0, 'apps986: Computer Desk builds', `${built.stdout}\n${built.stderr}`.slice(-2_000));
     const screensFile = path.join(ownDir, 'screens.json');
     await fs.writeFile(screensFile, '[]');
-    node = await serverAt('apps986', await freePort(), { NODE_OPTIONS: `--import ${pathToFileURL(hook).href}`, APPLICATION_COMPUTER_PROBE_SCREENS: screensFile });
+    // Debug and every request logged, so that MSP-986-7 reads a log that could hold the pass. The starter's socket only
+    // makes the node answer that it has a desktop (nothing listens there); the desktop is this module's screen.
+    node = await serverAt('apps986', await freePort(), { NODE_OPTIONS: `--import ${pathToFileURL(hook).href}`, APPLICATION_COMPUTER_PROBE_SCREENS: screensFile,
+      LOG_LEVEL: 'DEBUG', AUTOBYTEUS_HTTP_ACCESS_LOG_MODE: 'all', AUTOBYTEUS_STARTER_SOCKET: path.join(ownDir, 'no-starter.sock'),
+      AUTOBYTEUS_NODE_DESKTOP_SOCKET: deskSocket });
     const nodeRoot = path.dirname(node.dataDir);
     const packageRoot = path.join(nodeRoot, 'computer-desk-package');
     await fs.cp(path.join(appDir, 'dist/importable-package'), packageRoot, { recursive: true });
@@ -179,10 +242,27 @@ export const runMobileApplications986Cases = async (probe) => {
     const applicationId = (await node.gql('query{listApplications{id localApplicationId}}')).listApplications.find(entry => entry.localApplicationId === 'computer-desk')?.id;
     assert(Boolean(applicationId), 'apps986: Computer Desk imported', applicationId);
     const base = `/applications/${encodeURIComponent(applicationId)}`;
-    const configured = await node.rest('PUT', `${base}/execution-resource-configurations/deskAgent`,
-      { launchOverride: { kind: 'AGENT', runtimeKind: 'antigravity_cli', llmModelIdentifier: 'gemini-3.8-flash-low', llmConfig: null } });
-    assert(configured.status === 200, 'apps986: the agent has a runtime and model on this node', configured.body);
+    /** The application's agent on the scripted runtime; without one its page does not open. */
+    const configureAgent = async (id) => {
+      const configured = await node.rest('PUT', `/applications/${encodeURIComponent(id)}/execution-resource-configurations/deskAgent`,
+        { launchOverride: { kind: 'AGENT', runtimeKind: 'antigravity_cli', llmModelIdentifier: 'gemini-3.8-flash-low', llmConfig: null } });
+      assert(configured.status === 200, 'apps986: the agent has a runtime and model on this node', configured.body);
+    };
+    await configureAgent(applicationId);
+    // The same application with a page of the earlier SDK (MSP-986-9).
+    const earlierRoot = path.join(nodeRoot, 'computer-desk-earlier-package');
+    await fs.cp(path.join(appDir, 'dist/importable-package'), earlierRoot, { recursive: true });
+    const earlierApp = path.join(earlierRoot, 'applications/computer-desk');
+    const manifest = JSON.parse(await fs.readFile(path.join(earlierApp, 'application.json'), 'utf8'));
+    await fs.writeFile(path.join(earlierApp, 'application.json'), JSON.stringify({ ...manifest, name: 'Computer Desk 0.7.1' }, null, 2));
+    await buildEarlierSdkPage(path.join(ownDir, 'earlier-sdk'), path.join(earlierApp, 'ui'));
+    await node.gql('mutation($input: ImportApplicationPackageInput!){importApplicationPackage(input:$input){packageId}}', { input: { sourceKind: 'LOCAL_PATH', source: earlierRoot } });
+    const earlierId = (await node.gql('query{listApplications{id localApplicationId}}')).listApplications
+      .find(entry => entry.localApplicationId === 'computer-desk' && entry.id !== applicationId)?.id;
+    assert(Boolean(earlierId), 'apps986: the earlier-SDK application imported', earlierId);
+    await configureAgent(earlierId);
     await fs.writeFile(screensFile, JSON.stringify([
+      { computerId: EARLIER_COMPUTER, applicationId: earlierId, port: screen.port },
       { computerId: COMPUTER, applicationId, port: screen.port },
       { computerId: 'cmp_of_another_app', applicationId: 'another-application', port: screen.port },
       { computerId: 'cmp_of_the_user', applicationId: null, port: screen.port },
@@ -518,9 +598,200 @@ export const runMobileApplications986Cases = async (probe) => {
       }
     });
 
+    /** The run list again, from wherever an earlier case left the phone. */
+    const toRunList = async () => {
+      await page.goto(`${phoneOrigin}/mobile`, { waitUntil: 'domcontentloaded' });
+      await page.locator(sel('mobile-run-list')).waitFor({ timeout: 60_000 });
+    };
+
+    await runCase('MSP-986-9', async () => {
+      currentCase = 'MSP-986-9';
+      await toRunList();
+      await page.locator(sel('mobile-menu-button')).click();
+      await page.locator(sel('mobile-menu-applications')).click();
+      await page.locator(sel(`mobile-application-row-${earlierId}`)).click();
+      let earlier = null;
+      await waitFor('the earlier application\'s page', async () => {
+        earlier = page.frames().find(entry => entry.url().includes(`/application-pages/${encodeURIComponent(earlierId)}/`) && entry.url().includes('/assets/')) ?? null;
+        return Boolean(earlier) && (await earlier.locator('[data-computers] li').count()) > 0;
+      }, 90_000);
+      const listed = await earlier.locator('[data-computers] li code').allTextContents();
+      const opened = screen.connections.length;
+      await earlier.locator('[data-computers] li button', { hasText: 'Show' }).click();
+      await earlier.locator('[data-screen] canvas').waitFor();
+      await sleep(1_000);
+      const streams = await oneStream('the earlier page\'s picture');
+      const canvas = earlier.locator('[data-screen] canvas');
+      /** The middle of the field, in the picture's own CSS pixels. */
+      const fieldIn = async () => {
+        const box = await canvas.boundingBox();
+        return { box, position: { x: (FIELD_MIDDLE.x / SCREEN.width) * box.width, y: (FIELD_MIDDLE.y / SCREEN.height) * box.height } };
+      };
+      let from = screen.inputs.length;
+      await canvas.tap({ position: (await fieldIn()).position });
+      await sleep(1_500);
+      const inView = { viewers: await viewer.count(), reached: screen.inputs.slice(from).length };
+      await earlier.locator('[data-mode="control"]').click();
+      await waitFor('the page\'s own Control stream', async () => screen.connections.length >= opened + 2 && screen.open().length === 1, 20_000);
+      await earlier.locator('[data-screen] canvas').waitFor();
+      await sleep(1_000);
+      const { box, position } = await fieldIn();
+      from = screen.inputs.length;
+      await canvas.tap({ position });
+      await waitFor('the tap to arrive', async () => pressesOf(screen.inputs.slice(from)).length >= 1, 10_000).catch(() => undefined);
+      await sleep(500);
+      const presses = pressesOf(screen.inputs.slice(from)).map(({ x, y }) => ({ x, y }));
+      await shot('MSP-986-9-earlier-sdk-page');
+      const facts = { listed, streams, inView, picture: box, presses, viewers: await viewer.count(), streamsAfter: screen.open().length,
+        ended: await earlier.locator('[data-screen-ended]').textContent() };
+      assert(listed.join() === EARLIER_COMPUTER, 'AC-009 the earlier page lists its application\'s computer only', facts);
+      assert(streams === 1 && box.width > 200, 'AC-009 the earlier page shows the picture over one stream', facts);
+      assert(inView.viewers === 0 && inView.reached === 0 && facts.viewers === 0, 'AC-009 no viewer of the phone\'s opens for the earlier page, and View reaches nothing', facts);
+      assert(presses.length === 1 && near(presses[0], FIELD_MIDDLE, box), 'AC-009 a tap on the earlier page\'s picture arrives once at its place', facts);
+      assert(!facts.ended, 'AC-009 the earlier page\'s screen did not end', facts);
+      return facts;
+    });
+
+    await runCase('MSP-986-10', async () => {
+      currentCase = 'MSP-986-10';
+      // The Computers view is reached from an open run.
+      const workspaceRootPath = path.join(ownDir, 'workspace');
+      await fs.mkdir(workspaceRootPath, { recursive: true });
+      const definition = (await node.gql('mutation($i:CreateAgentDefinitionInput!){createAgentDefinition(input:$i){id}}', { i: {
+        name: 'Desk Operator 986', role: 'assistant', description: 'for the Computers view', instructions: 'Use the computer.', category: 'test', toolNames: [], skillNames: [] } })).createAgentDefinition.id;
+      const run = (await node.gql('mutation($i:CreateAgentRunInput!){createAgentRun(input:$i){success message runId}}', { i: {
+        agentDefinitionId: definition, workspaceRootPath, llmModelIdentifier: 'gemini-3.8-flash-low', autoExecuteTools: true, runtimeKind: 'antigravity_cli', llmConfig: null } })).createAgentRun;
+      assert(run.success, 'apps986: a run to reach Computers from', run.message);
+      const openComputers = async () => {
+        await toRunList();
+        await page.locator('[data-testid^="mobile-run-row-"]').first().click();
+        await page.locator(sel('mobile-run-menu-button')).click();
+        await page.locator(sel('mobile-run-menu-desktop')).click();
+        await viewer.waitFor();
+        await connected();
+      };
+      const keyboard = page.locator(sel('mobile-desktop-viewer-keyboard'));
+      const toControl = async () => { await page.locator(sel('mobile-desktop-viewer-mode')).click(); await inControl(); await connected(); };
+      const openStreams = async () => { await waitFor('one stream', async () => desk.open().length === 1, 20_000).catch(() => undefined); return desk.open().length; };
+      const tapDesk = async () => {
+        const rect = await canvasRect();
+        const from = desk.inputs.length;
+        await tapAt(pointOf(FIELD_MIDDLE, rect));
+        await waitFor('the tap to arrive', async () => pressesOf(desk.inputs.slice(from)).length >= 1, 10_000).catch(() => undefined);
+        await sleep(300);
+        return { rect, presses: pressesOf(desk.inputs.slice(from)).map(({ x, y }) => ({ x, y })) };
+      };
+      const fit = async () => {
+        await sleep(600);
+        const rect = await canvasRect();
+        const room = await stageRect();
+        const inside = rect.width <= room.width + 1 && rect.height <= room.height + 1;
+        const fills = Math.abs(rect.width - room.width) < 2 || Math.abs(rect.height - room.height) < 2;
+        return { rect, room, fitted: inside && fills, fitButton: await viewer.locator(sel('mobile-desktop-viewer-fit')).count() };
+      };
+      const enterFull = async () => {
+        await page.locator(sel('mobile-desktop-viewer-full-screen')).click();
+        await waitFor('full screen', async () => (await viewerFacts()).fullScreen === 'true', 10_000);
+      };
+      const backFromFull = async () => {
+        await page.goBack();
+        await waitFor('out of full screen', async () => (await viewerFacts()).fullScreen === 'false', 10_000);
+      };
+
+      await openComputers();
+      const opened = await viewerFacts();
+      const streamsView = await openStreams();
+      let from = desk.inputs.length;
+      await tapAt(pointOf(FIELD_MIDDLE, await canvasRect()));
+      await sleep(1_500);
+      const reachedInView = desk.inputs.slice(from).length;
+      await shot('MSP-986-10-computers-view');
+
+      await toControl();
+      const streamsControl = await openStreams();
+      const tap = await tapDesk();
+      await keyboard.click();
+      from = desk.inputs.length;
+      await page.locator(sel('mobile-desktop-viewer-keyboard-input')).pressSequentially('desk986', { delay: 30 });
+      await waitFor('the typed text', async () => typedText(desk.inputs.slice(from)) === 'desk986', 10_000).catch(() => undefined);
+      const typed = typedText(desk.inputs.slice(from));
+      const full = await canvasRect();
+      await page.setViewportSize({ width: viewport.width, height: 360 });
+      await sleep(600);
+      const small = await canvasRect();
+      const smallRoom = await stageRect();
+      const field = pointOf(FIELD_MIDDLE, small);
+      await page.setViewportSize(viewport);
+      await sleep(600);
+      // Out of the keyboard field, as closing the soft keyboard does.
+      await page.evaluate(() => document.activeElement?.blur?.());
+      from = desk.inputs.length;
+      await page.locator(sel('mobile-desktop-viewer-clipboard-open')).click();
+      await page.locator(sel('mobile-desktop-viewer-clipboard-paste-input')).fill('clip986');
+      await page.locator(sel('mobile-desktop-viewer-clipboard-send')).click();
+      await waitFor('the clipboard text', async () => desk.inputs.slice(from).some(event => event.type === 'cut'), 10_000).catch(() => undefined);
+      const clipboard = desk.inputs.slice(from).filter(event => event.type === 'cut').map(event => event.text);
+
+      const stage = await stageRect();
+      const middle = { x: stage.x + stage.width / 2, y: stage.y + stage.height / 2 };
+      const fittedWidth = (await canvasRect()).width;
+      from = desk.inputs.length;
+      await twoFingers([{ x: middle.x - 30, y: middle.y }, { x: middle.x + 30, y: middle.y }], [{ x: middle.x - 90, y: middle.y }, { x: middle.x + 90, y: middle.y }]);
+      await sleep(700);
+      const zoomed = { width: (await canvasRect()).width, presses: pressesOf(desk.inputs.slice(from)).length };
+      await viewer.locator(sel('mobile-desktop-viewer-fit')).click();
+      await sleep(600);
+      const refitted = (await canvasRect()).width;
+
+      await enterFull();
+      await backFromFull();
+      const afterFull = await viewerFacts();
+      await viewer.locator(sel('mobile-screen-back')).click();
+      await viewer.waitFor({ state: 'detached' });
+      await waitFor('no desktop stream after Back', async () => desk.open().length === 0, 20_000).catch(() => undefined);
+      const left = { streams: desk.open().length, query: new URL(page.url()).search };
+
+      // On its side.
+      let side = null;
+      await page.setViewportSize({ width: viewport.height, height: viewport.width });
+      try {
+        await openComputers();
+        const viewFit = await fit();
+        await toControl();
+        const atConnect = await fit();
+        const sideTap = await tapDesk();
+        await enterFull();
+        const inFull = await fit();
+        await backFromFull();
+        await inControl();
+        const leftFull = await fit();
+        await shot('MSP-986-10-computers-side');
+        side = { viewFit, atConnect, sideTap, inFull, leftFull };
+      } finally {
+        await page.setViewportSize(viewport);
+      }
+
+      const facts = { opened, streamsView, reachedInView, streamsControl, tap, typed, keyboard: { full, small, smallRoom, field }, clipboard,
+        fittedWidth, zoomed, refitted, afterFull, left, side, atOnce: streamsAtOnce(desk.connections), problems: desk.problems };
+      assert(opened.mode === 'view' && opened.count === 1 && streamsView === 1 && reachedInView === 0, 'AC-012 the Computers view opens in View only and reaches nothing', facts);
+      assert(streamsControl === 1 && tap.presses.length === 1 && near(tap.presses[0], FIELD_MIDDLE, tap.rect), 'AC-012 in Control a tap arrives once at its place', facts);
+      assert(typed === 'desk986', 'AC-012 typed text arrives', facts);
+      assert(Math.abs(small.width - full.width) < 1 && field.y > smallRoom.y && field.y < smallRoom.y + smallRoom.height, 'AC-012 with the keyboard the picture keeps its size and the tapped place stays in view', facts);
+      assert(clipboard.join() === 'clip986', 'AC-012 the clipboard still sends', facts);
+      assert(zoomed.width > fittedWidth * 1.5 && zoomed.presses === 0 && Math.abs(refitted - fittedWidth) < 1, 'AC-012 in Control two fingers zoom without a press, and Fit fits', facts);
+      assert(afterFull.count === 1 && afterFull.fullScreen === 'false' && /screen=desktop/.test(afterFull.query), 'AC-012 from full screen, Back leaves full screen first', facts);
+      assert(left.streams === 0 && !/screen=desktop/.test(left.query), 'AC-012 Back from the Computers view closes its stream', facts);
+      assert(side.viewFit.fitted && side.atConnect.fitted && side.atConnect.fitButton === 0, 'AC-012 on its side a fitted picture stays fitted when Control connects', facts);
+      assert(side.inFull.fitted && side.leftFull.fitted && side.leftFull.fitButton === 0, 'AC-012 on its side the picture stays fitted when full screen is left', facts);
+      assert(side.sideTap.presses.length === 1 && near(side.sideTap.presses[0], FIELD_MIDDLE, side.sideTap.rect), 'AC-012 on its side a tap arrives once at its place', facts);
+      assert(!desk.problems.length, 'the desktop screen understood every viewer message', facts);
+      return facts;
+    });
+
     await runCase('MSP-986-6', async () => {
       currentCase = 'MSP-986-6';
-      frame = await frameOf();
+      await toRunList();
+      frame = await openApplication();
       const takeOver = async () => {
         const current = await frameOf();
         await showInPage(current);
@@ -574,9 +845,16 @@ export const runMobileApplications986Cases = async (probe) => {
       // The browser's own line about a failed WebSocket names its address and cannot be avoided.
       const passLines = consoleLines.filter(entry => /pp\.device_/.test(entry.text) && !/^WebSocket connection to /.test(entry.text));
       const nodeLog = await fs.readFile(path.join(outputDir, 'server-apps986.log'), 'utf8');
+      // Lines of the node's log that show it wrote requests for the page's computer routes: the pass it could have held.
+      const computerLines = nodeLog.split('\n').filter(line => /application-pages\/[^"\s]*\/computers/.test(line));
       const facts = { consoleLines: consoleLines.length, consoleLinesWithPass: passLines.map(entry => ({ case: entry.case, type: entry.type, text: hidePass(redact(entry.text)).slice(0, 200) })),
-        nodeLogBytes: nodeLog.length, nodeLogHasPass: /pp\.device_/.test(nodeLog), nodeLogHasTypedText: nodeLog.includes('hello986'), screenProblems: screen.problems };
-      assert(!passLines.length && !facts.nodeLogHasPass && !facts.nodeLogHasTypedText, 'AC-010 no page pass in a console or the node\'s log, and nothing typed', facts);
+        nodeLogBytes: nodeLog.length, computerRouteLines: computerLines.length, computerRouteLine: hidePass(computerLines[0] ?? '').slice(0, 300),
+        nodeLogHasPass: /pp\.device_/.test(nodeLog), nodeLogHasTypedText: ['hello986', 'desk986', 'clip986'].filter(text => nodeLog.includes(text)),
+        applicationStreams: streamsAtOnce(screen.connections), screenProblems: screen.problems };
+      assert(!screen.connections.length || (facts.applicationStreams.most <= 2 && facts.applicationStreams.longestMs < 2_000),
+        'AC-008 never more than two streams of a screen at once, and two only for a hand-over', facts);
+      assert(!screen.connections.length || computerLines.length > 0, 'AC-010 the node\'s log holds the computer routes\' requests, so the scan reads something', facts);
+      assert(!passLines.length && !facts.nodeLogHasPass && !facts.nodeLogHasTypedText.length, 'AC-010 no page pass in a console or the node\'s log, and nothing typed', facts);
       assert(!screen.problems.length, 'the screen understood every viewer message', facts);
       return facts;
     });
@@ -584,6 +862,7 @@ export const runMobileApplications986Cases = async (probe) => {
     await browser?.close().catch(() => undefined);
     await node?.stop().catch(() => undefined);
     await screen.close().catch(() => undefined);
+    await desk?.close().catch(() => undefined);
     await fs.rm(ownDir, { recursive: true, force: true });
   }
 };

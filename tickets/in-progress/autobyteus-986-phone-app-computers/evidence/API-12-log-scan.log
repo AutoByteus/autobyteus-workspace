@@ -1,0 +1,41 @@
+Check: AC-010: page passes and typed text in the node's logs and the phones' system logs (desktop session appended at the end)
+Command: api12-scan.sh <logs> (temporary): counts lines matching a page pass '(^|[^A-Za-z])pp\.[a-z]+_[0-9a-f]{16,}' (verified true on a real phone page path) and the typed strings
+Commit: ba01e95da3 (code 0f588502d2)
+Environment: ENV-2 journey node; ENV-3 simulator log of AutoByteus and WebKit; ENV-4 adb logcat -d
+Date: 2026-12-28 10:14
+
+node-ios.log: lines=2719 page-pass-hits=0 typed-text-hits=0 application-page-lines=729
+sim-ios.log: lines=861283 page-pass-hits=0 typed-text-hits=0 application-page-lines=0
+node-android.log: lines=1279 page-pass-hits=0 typed-text-hits=0 application-page-lines=513
+logcat.log: lines=89274 page-pass-hits=15 typed-text-hits=0 application-page-lines=15
+
+The 15 logcat lines (page pass and application id masked here; the log itself holds them whole):
+12-28 09:51:46.448  3549  3549 I chromium: [INFO:CONSOLE(13647)] "noVNC requires a secure context (TLS). Expect crashes!", source: http://192.168.2.158:63688/rest/application-pages/bundle-app__…/pp.…/assets/ui/app.… (13647)
+12-28 09:53:14.654  3549  3549 I chromium: [INFO:CONSOLE(13647)] "noVNC requires a secure context (TLS). Expect crashes!", source: http://192.168.2.158:63688/rest/application-pages/bundle-app__…/pp.…/assets/ui/app.… (13647)
+12-28 09:56:46.238  3549  3549 I chromium: [INFO:CONSOLE(13647)] "noVNC requires a secure context (TLS). Expect crashes!", source: http://192.168.2.158:63688/rest/application-pages/bundle-app__…/pp.…/assets/ui/app.… (13647)
+12-28 10:03:10.642  3549  3549 I chromium: [INFO:CONSOLE(13647)] "noVNC requires a secure context (TLS). Expect crashes!", source: http://192.168.2.158:63688/rest/application-pages/bundle-app__…/pp.…/assets/ui/app.… (13647)
+12-28 10:04:20.769  3549  3549 I chromium: [INFO:CONSOLE(13647)] "noVNC requires a secure context (TLS). Expect crashes!", source: http://192.168.2.158:63688/rest/application-pages/bundle-app__…/pp.…/assets/ui/app.… (13647)
+12-28 10:05:07.477  3549  3549 I chromium: [INFO:CONSOLE(13647)] "noVNC requires a secure context (TLS). Expect crashes!", source: http://192.168.2.158:63688/rest/application-pages/bundle-app__…/pp.…/assets/ui/app.… (13647)
+12-28 10:05:16.989  3549  3549 I chromium: [INFO:CONSOLE(13647)] "noVNC requires a secure context (TLS). Expect crashes!", source: http://192.168.2.158:63688/rest/application-pages/bundle-app__…/pp.…/assets/ui/app.… (13647)
+12-28 10:05:40.408  7136  7136 I chromium: [INFO:CONSOLE(13558)] "noVNC requires a secure context (TLS). Expect crashes!", source: http://192.168.2.158:63688/rest/application-pages/bundle-app__…/pp.…/assets/ui/app.… (13558)
+12-28 10:05:43.230  7136  7136 I chromium: [INFO:CONSOLE(13558)] "noVNC requires a secure context (TLS). Expect crashes!", source: http://192.168.2.158:63688/rest/application-pages/bundle-app__…/pp.…/assets/ui/app.… (13558)
+12-28 10:11:27.073  7320  7320 I chromium: [INFO:CONSOLE(13647)] "noVNC requires a secure context (TLS). Expect crashes!", source: http://192.168.2.158:63688/rest/application-pages/bundle-app__…/pp.…/assets/ui/app.… (13647)
+12-28 10:11:40.981  7320  7320 I chromium: [INFO:CONSOLE(13647)] "noVNC requires a secure context (TLS). Expect crashes!", source: http://192.168.2.158:63688/rest/application-pages/bundle-app__…/pp.…/assets/ui/app.… (13647)
+12-28 10:11:55.203  7320  7320 I chromium: [INFO:CONSOLE(13647)] "noVNC requires a secure context (TLS). Expect crashes!", source: http://192.168.2.158:63688/rest/application-pages/bundle-app__…/pp.…/assets/ui/app.… (13647)
+12-28 10:12:09.421  7320  7320 I chromium: [INFO:CONSOLE(13647)] "noVNC requires a secure context (TLS). Expect crashes!", source: http://192.168.2.158:63688/rest/application-pages/bundle-app__…/pp.…/assets/ui/app.… (13647)
+12-28 10:12:23.670  7320  7320 I chromium: [INFO:CONSOLE(13647)] "noVNC requires a secure context (TLS). Expect crashes!", source: http://192.168.2.158:63688/rest/application-pages/bundle-app__…/pp.…/assets/ui/app.… (13647)
+12-28 10:12:38.170  7320  7320 I chromium: [INFO:CONSOLE(13647)] "noVNC requires a secure context (TLS). Expect crashes!", source: http://192.168.2.158:63688/rest/application-pages/bundle-app__…/pp.…/assets/ui/app.… (13647)
+
+noVNC core/rfb.js, in the RFB constructor:
+102:        if (!window.isSecureContext) {
+103-            Log.Error("noVNC requires a secure context (TLS). Expect crashes!");
+104-        }
+
+Desktop session (API-10), Date: 2026-12-28; command: node api12-desktop.mjs (temporary, API-12-harness-desktop-log-scan.mjs.txt); environment: isolated desktop + ENV-2 journey node
+owner page tokens obtained: 2; one is the token the desktop frame used: true
+desktop instance log: lines=371 owner-token-hits=0 page-pass-hits=0 typed-text-hits=0 application-page-lines=0
+desktop's own server.log: lines=104 owner-token-hits=0 page-pass-hits=0 typed-text-hits=0 application-page-lines=0
+desktop's app.log: lines=368 owner-token-hits=0 page-pass-hits=0 typed-text-hits=0 application-page-lines=0
+journey node log: lines=1618 owner-token-hits=0 page-pass-hits=0 typed-text-hits=0 application-page-lines=733
+journey node test output: lines=102 owner-token-hits=0 page-pass-hits=0 typed-text-hits=0 application-page-lines=0
+desktop renderer console during the API-10 journeys (from API-10-desktop-results.log): console lines 31, errors 0, noVNC secure-context lines 0, with a page pass 0, with the typed text 0

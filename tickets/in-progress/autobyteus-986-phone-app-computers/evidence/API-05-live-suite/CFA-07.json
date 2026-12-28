@@ -1,0 +1,40 @@
+{
+  "idleMinutes": 3,
+  "removedAfterS": 181,
+  "events": [
+    {
+      "eventId": "d28e7227-b928-4465-ac92-deaddb269c45",
+      "family": "COMPUTER_READY",
+      "applicationId": "bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246746d70253246613938362d617069253246746d702532466366612d706b672d612d4d49424f53312532467061636b616765__636f6d70757465722d70726f6265",
+      "bindingId": "ea009b0b-7776-4183-b957-3bcf7480795e",
+      "producer": {
+        "agentRunId": "computer_agent_9ca2cb5da71b42a5966afd0bfdea42af",
+        "displayName": null
+      },
+      "payload": {
+        "computerId": "cmp_c87cb4a59d",
+        "kind": "plain"
+      },
+      "publishedAt": "2026-12-28T07:34:49.918Z",
+      "deliveredAt": "2026-12-28T07:34:49.928Z"
+    },
+    {
+      "eventId": "d4126c16-8afb-4e40-b398-8b98fce94943",
+      "family": "COMPUTER_REMOVED",
+      "applicationId": "bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246746d70253246613938362d617069253246746d702532466366612d706b672d612d4d49424f53312532467061636b616765__636f6d70757465722d70726f6265",
+      "bindingId": "ea009b0b-7776-4183-b957-3bcf7480795e",
+      "producer": {
+        "agentRunId": "computer_agent_9ca2cb5da71b42a5966afd0bfdea42af",
+        "displayName": null
+      },
+      "payload": {
+        "computerId": "cmp_c87cb4a59d",
+        "kind": "plain",
+        "reason": "idle"
+      },
+      "publishedAt": "2026-12-28T07:37:51.069Z",
+      "deliveredAt": "2026-12-28T07:37:51.082Z"
+    }
+  ],
+  "containerGone": true
+}
