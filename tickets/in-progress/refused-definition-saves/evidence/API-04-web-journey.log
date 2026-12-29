@@ -1,0 +1,27 @@
+# Case: API-04
+# Command: node web-probe.mjs journey <fresh dir>  (built server, nuxi dev, headless /usr/bin/chromium 1440x900; API-04-web-probe.mjs)
+# Commit: ab10965e4e
+# Environment: Linux aarch64, Node v22.23.5, uid 0, env -i with scratch HOME and TMPDIR under /var/tmp/api158
+# Date: 2026-12-29T19:12Z (file written)
+
+{"check":"Org, file broken before Save: the page shows the refusal with the file's path and reason","ok":true,"detail":"The definition's files cannot be read, so nothing was saved. /var/tmp/api158/web-l8ovlP/data/agent-orgs/refused-save-org/org.md: org.md frontmatter requires name."}
+{"check":"Org, file broken before Save: the typed description is still in the form","ok":true,"detail":"Edited in the browser"}
+{"check":"Org, file broken before Save: after the list reload the message and the draft are still there","ok":true,"detail":{"banner":1,"draft":"Edited in the browser"}}
+{"check":"Org, file broken before Save: with the file repaired, the same draft saves","ok":true,"detail":{"status":"Agent Org saved."}}
+{"check":"Org, config broken at the moment of Save: the page shows the refusal with the file's path and reason","ok":true,"detail":"The definition's files cannot be read, so nothing was saved. /var/tmp/api158/web-l8ovlP/data/agent-orgs/refused-save-org/org-config.json: Invalid JSON: Expected property name or '}' in JSON at position 2 (line 1 column 3)"}
+{"check":"Org, config broken at the moment of Save: the typed description is still in the form","ok":true,"detail":"Edited again in the browser"}
+{"check":"Org, config broken at the moment of Save: after the list reload the message and the draft are still there","ok":true,"detail":{"banner":1,"draft":"Edited again in the browser"}}
+{"check":"Org, config broken at the moment of Save: with the file repaired, the same draft saves","ok":true,"detail":{"status":"Agent Org saved."}}
+{"check":"Team, file broken before Save: the toast shows the refusal with the file's path and reason","ok":true,"detail":"Failed to update agent team definition: The definition's files cannot be read, so nothing was saved. /var/tmp/api158/web-l8ovlP/data/agent-teams/refused-save-team/team.md: team.md frontmatter missing required 'name' field (/var/tmp/api158/web-l8ovlP/data/agent-teams/refused-save-team/team.md)"}
+{"label":"Team, file broken before Save: the toast closed after (ms)","value":3415}
+{"check":"Team, file broken before Save: the typed description is still in the form","ok":true,"detail":"Edited in the browser"}
+{"check":"Team, file broken before Save: with the file repaired, the same draft saves","ok":true,"detail":{"toast":"Agent team definition updated successfully!"}}
+{"check":"Team, config broken at the moment of Save: the toast shows the refusal with the file's path and reason","ok":true,"detail":"Failed to update agent team definition: The definition's files cannot be read, so nothing was saved. /var/tmp/api158/web-l8ovlP/data/agent-teams/refused-save-team/team-config.json: Invalid JSON: Expected property name or '}' in JSON at position 2 (line 1 column 3)"}
+{"label":"Team, config broken at the moment of Save: the toast closed after (ms)","value":3396}
+{"check":"Team, config broken at the moment of Save: the typed description is still in the form","ok":true,"detail":"Edited again in the browser"}
+{"check":"Team, config broken at the moment of Save: with the file repaired, the same draft saves","ok":true,"detail":{"toast":"Agent team definition updated successfully!"}}
+{"check":"the update mutations answered as expected, in order","ok":true,"detail":[{"operation":"UpdateAgentOrgDefinition","code":"DEFINITION_CONTRACT_INVALID"},{"operation":"UpdateAgentOrgDefinition","code":null},{"operation":"UpdateAgentOrgDefinition","code":"DEFINITION_CONTRACT_INVALID"},{"operation":"UpdateAgentOrgDefinition","code":null},{"operation":"UpdateAgentTeamDefinition","code":"DEFINITION_CONTRACT_INVALID"},{"operation":"UpdateAgentTeamDefinition","code":null},{"operation":"UpdateAgentTeamDefinition","code":"DEFINITION_CONTRACT_INVALID"},{"operation":"UpdateAgentTeamDefinition","code":null}]}
+{"check":"no staging or backup folder is left","ok":true,"detail":{"orgs":["refused-save-org"],"teams":["refused-save-team"]}}
+{"check":"no uncaught page error","ok":true,"detail":[]}
+{"label":"done","value":{"mode":"journey","failures":0}}
+{"label":"cleanup","value":{"processes":[true,true],"dataRemoved":true}}

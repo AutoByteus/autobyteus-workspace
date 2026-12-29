@@ -1,0 +1,83 @@
+# Case: API-01
+# Command: node probe.mjs head|base feed ; node probe.mjs head overlap
+# Commit: ab10965e4e (built dist); base = the same dist with the three changed server files compiled from 1afe212b18, bind-mounted
+# Environment: Linux aarch64, Node v22.23.5, uid 0, env -i with scratch HOME and TMPDIR under /var/tmp/api158
+# Date: 2026-12-29T19:12Z (file written)
+
+Why the Team change feed sent messages during the re-reading loop of the leftovers part (observation, not a failure).
+
+== head, sequential refused saves
+  note which code  | {"hasRefusedDefinitionSave": true}
+  note team: refused create 1  | {"refused": true, "frames": [], "listsOrFolderChanged": false}
+  note team: refused create 2  | {"refused": true, "frames": [], "listsOrFolderChanged": false}
+  note team: refused create 3  | {"refused": true, "frames": [], "listsOrFolderChanged": false}
+  note team: refused create 4  | {"refused": true, "frames": [], "listsOrFolderChanged": false}
+  note team: refused update 1  | {"refused": true, "frames": [], "listsOrFolderChanged": false}
+  note team: refused update 2  | {"refused": true, "frames": [], "listsOrFolderChanged": false}
+  note team: refused update 3  | {"refused": true, "frames": [], "listsOrFolderChanged": false}
+  note team: refused update 4  | {"refused": true, "frames": [], "listsOrFolderChanged": false}
+  note team: valid update  | {"refused": false, "frames": [["agents", "agent_teams", "agent_orgs"]], "listsOrFolderChanged": true}
+  note team: nothing at all  | {"refused": false, "frames": [], "listsOrFolderChanged": false}
+  note org: refused create 1  | {"refused": true, "frames": [], "listsOrFolderChanged": false}
+  note org: refused create 2  | {"refused": true, "frames": [], "listsOrFolderChanged": false}
+  note org: refused create 3  | {"refused": true, "frames": [], "listsOrFolderChanged": false}
+  note org: refused create 4  | {"refused": true, "frames": [], "listsOrFolderChanged": false}
+  note org: refused update 1  | {"refused": true, "frames": [], "listsOrFolderChanged": false}
+  note org: refused update 2  | {"refused": true, "frames": [], "listsOrFolderChanged": false}
+  note org: refused update 3  | {"refused": true, "frames": [], "listsOrFolderChanged": false}
+  note org: refused update 4  | {"refused": true, "frames": [], "listsOrFolderChanged": false}
+  note org: valid update  | {"refused": false, "frames": [["agent_orgs"]], "listsOrFolderChanged": true}
+  note org: nothing at all  | {"refused": false, "frames": [], "listsOrFolderChanged": false}
+  note server log: watcher or reload warnings  | []
+  note done  | {"failures": 0}
+
+== base, sequential refused saves
+  note which code  | {"hasRefusedDefinitionSave": false}
+  note team: refused create 1  | {"refused": true, "frames": [["agents", "agent_teams", "agent_orgs"]], "listsOrFolderChanged": true}
+  note team: refused create 2  | {"refused": true, "frames": [["agents", "agent_teams", "agent_orgs"]], "listsOrFolderChanged": true}
+  note team: refused create 3  | {"refused": true, "frames": [["agents", "agent_teams", "agent_orgs"]], "listsOrFolderChanged": true}
+  note team: refused create 4  | {"refused": true, "frames": [["agents", "agent_teams", "agent_orgs"]], "listsOrFolderChanged": true}
+  note team: refused update 1  | {"refused": true, "frames": [["agents", "agent_teams", "agent_orgs"]], "listsOrFolderChanged": true}
+  note team: refused update 2  | {"refused": true, "frames": [["agents", "agent_teams", "agent_orgs"]], "listsOrFolderChanged": true}
+  note team: refused update 3  | {"refused": true, "frames": [["agents", "agent_teams", "agent_orgs"]], "listsOrFolderChanged": true}
+  note team: refused update 4  | {"refused": true, "frames": [["agents", "agent_teams", "agent_orgs"]], "listsOrFolderChanged": true}
+  note team: valid update  | {"refused": false, "frames": [["agents", "agent_teams", "agent_orgs"]], "listsOrFolderChanged": true}
+  note team: nothing at all  | {"refused": false, "frames": [], "listsOrFolderChanged": false}
+  note org: refused create 1  | {"refused": true, "frames": [["agent_orgs"]], "listsOrFolderChanged": true}
+  note org: refused create 2  | {"refused": true, "frames": [["agent_orgs"]], "listsOrFolderChanged": true}
+  note org: refused create 3  | {"refused": true, "frames": [["agent_orgs"]], "listsOrFolderChanged": true}
+  note org: refused create 4  | {"refused": true, "frames": [["agent_orgs"]], "listsOrFolderChanged": true}
+  note org: refused update 1  | {"refused": true, "frames": [["agent_orgs"]], "listsOrFolderChanged": true}
+  note org: refused update 2  | {"refused": true, "frames": [["agent_orgs"]], "listsOrFolderChanged": true}
+  note org: refused update 3  | {"refused": true, "frames": [["agent_orgs"]], "listsOrFolderChanged": true}
+  note org: refused update 4  | {"refused": true, "frames": [["agent_orgs"]], "listsOrFolderChanged": true}
+  note org: valid update  | {"refused": false, "frames": [["agent_orgs"]], "listsOrFolderChanged": true}
+  note org: nothing at all  | {"refused": false, "frames": [], "listsOrFolderChanged": false}
+  note server log: watcher or reload warnings  | []
+  note done  | {"failures": 0}
+
+== head, refused saves with reads overlapping them
+  note which code  | {"hasRefusedDefinitionSave": true}
+  note team: one after another, no reads (20 rounds)  | {"frames": 0, "folder": 1, "problemsAfter": 0}
+  note team: one after another, reading during each (20 rounds)  | {"frames": 2, "folder": 1, "problemsAfter": 0}
+  note team: two at once, no reads (20 rounds)  | {"frames": 0, "folder": 1, "problemsAfter": 0}
+  note team: two at once, reading during them (20 rounds)  | {"frames": 0, "folder": 1, "problemsAfter": 0}
+  note org: one after another, no reads (20 rounds)  | {"frames": 0, "folder": 1, "problemsAfter": 0}
+  note org: one after another, reading during each (20 rounds)  | {"frames": 0, "folder": 1, "problemsAfter": 0}
+  note org: two at once, no reads (20 rounds)  | {"frames": 0, "folder": 1, "problemsAfter": 0}
+  note org: two at once, reading during them (20 rounds)  | {"frames": 0, "folder": 1, "problemsAfter": 0}
+  note server log: watcher or reload warnings  | []
+  note done  | {"failures": 0}
+
+== raw head overlap
+{"label":"which code","value":{"hasRefusedDefinitionSave":true}}
+{"label":"team: one after another, no reads (20 rounds)","value":{"frames":0,"folder":1,"problemsAfter":0}}
+{"label":"team: one after another, reading during each (20 rounds)","value":{"frames":2,"folder":1,"problemsAfter":0}}
+{"label":"team: two at once, no reads (20 rounds)","value":{"frames":0,"folder":1,"problemsAfter":0}}
+{"label":"team: two at once, reading during them (20 rounds)","value":{"frames":0,"folder":1,"problemsAfter":0}}
+{"label":"org: one after another, no reads (20 rounds)","value":{"frames":0,"folder":1,"problemsAfter":0}}
+{"label":"org: one after another, reading during each (20 rounds)","value":{"frames":0,"folder":1,"problemsAfter":0}}
+{"label":"org: two at once, no reads (20 rounds)","value":{"frames":0,"folder":1,"problemsAfter":0}}
+{"label":"org: two at once, reading during them (20 rounds)","value":{"frames":0,"folder":1,"problemsAfter":0}}
+{"label":"server log: watcher or reload warnings","value":[]}
+{"label":"done","value":{"failures":0}}
