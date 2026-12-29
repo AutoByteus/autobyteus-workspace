@@ -1,4 +1,6 @@
-// AC-003: the pictures of a chat answer in the real desktop app of this worktree's build, with its embedded node.
+// AC-003, AC-012: the pictures of a chat answer in the real desktop app of this worktree's build, with its embedded node;
+// then "Thinking" opened at the latest message, scrolled down in while the pictures above in it arrive (their responses are
+// held back 1.5 s each).
 // usage: node <this file> <repository root> <output dir> [--build]
 // The app is an isolated instance with its own data root (docs/isolated-app-instances.md), stopped and removed at the end.
 // The model is a scripted OpenAI-compatible endpoint of this script on loopback, added as a custom provider: the agent run,
@@ -44,8 +46,12 @@ const files = await fs.realpath(await fs.mkdtemp(path.join(process.env.TMPDIR ??
 const workspace = path.join(files, 'workspace');
 await fs.mkdir(workspace);
 const image = { Outside: path.join(files, 'outside.png'), Inside: path.join(workspace, 'inside.png'), Spaced: path.join(files, 'with space.png'), Uri: path.join(files, 'uri.png') };
-for (const target of Object.values(image)) await fs.writeFile(target, noisePng(900, 600));
+const thought = [path.join(files, 'thought-1.png'), path.join(files, 'thought-2.png')]; // not shown before, so they are read
+for (const target of [...Object.values(image), ...thought]) await fs.writeFile(target, noisePng(900, 600));
 const answer = `Here are the pictures.\n\n![Outside](${image.Outside})\n\n![Inside](${image.Inside})\n\n![Gone](${path.join(files, 'gone.png')})\n\n![Spaced](<${image.Spaced}>)\n\n![Uri](file://${image.Uri})\n\nThat was the last one.`;
+
+const lines = (name, count) => Array.from({ length: count }, (_, index) => `${name} line ${index + 1} of the thinking, long enough to be a line of its own.`).join('\n\n');
+const thinking = `${lines('before', 10)}\n\n![ThinkOne](${thought[0]})\n\n![ThinkTwo](${thought[1]})\n\n${lines('after', 40)}`;
 
 const model = http.createServer(async (request, response) => {
   let body = ''; for await (const chunk of request) body += chunk;
@@ -53,7 +59,9 @@ const model = http.createServer(async (request, response) => {
   const base = { id: 'chatcmpl-1002', object: 'chat.completion.chunk', created: 1, model: 'pictures-model' };
   if (!JSON.parse(body || '{}').stream) { response.setHeader('content-type', 'application/json'); response.end(JSON.stringify({ ...base, object: 'chat.completion', choices: [{ index: 0, message: { role: 'assistant', content: 'Pictures' }, finish_reason: 'stop' }], usage: { prompt_tokens: 1, completion_tokens: 1, total_tokens: 2 } })); return; }
   response.setHeader('content-type', 'text/event-stream');
-  for (const part of answer.match(/[\s\S]{1,40}/g)) { response.write(`data: ${JSON.stringify({ ...base, choices: [{ index: 0, delta: { role: 'assistant', content: part }, finish_reason: null }] })}\n\n`); await sleep(60); }
+  const thinks = body.includes('Think about it.');
+  if (thinks) response.write(`data: ${JSON.stringify({ ...base, choices: [{ index: 0, delta: { role: 'assistant', reasoning_content: thinking }, finish_reason: null }] })}\n\n`);
+  for (const part of (thinks ? 'Thought it over.' : answer).match(/[\s\S]{1,40}/g)) { response.write(`data: ${JSON.stringify({ ...base, choices: [{ index: 0, delta: { role: 'assistant', content: part }, finish_reason: null }] })}\n\n`); await sleep(60); }
   response.write(`data: ${JSON.stringify({ ...base, choices: [{ index: 0, delta: {}, finish_reason: 'stop' }] })}\n\n`);
   response.write(`data: ${JSON.stringify({ ...base, choices: [], usage: { prompt_tokens: 1, completion_tokens: 1, total_tokens: 2 } })}\n\ndata: [DONE]\n\n`);
   response.end();
@@ -123,7 +131,47 @@ try {
   report.reopened = await read();
   await page.screenshot({ path: path.join(output, 'desktop-app-reopened.png') });
 
+  // AC-012: "Thinking" at the latest message, then a reader inside it while its pictures arrive above them.
+  await page.locator('textarea:visible').first().fill('Think about it.');
+  await page.locator('textarea:visible').first().press('Enter');
+  await page.getByText('Thought it over.').waitFor({ timeout: 60_000 });
+  await sleep(1_500);
+  await page.route('**/node-files/content**', async (route) => { await sleep(1_500); await route.continue().catch(() => undefined); });
+  const follow = (selector, start) => page.evaluate(([wanted, text]) => {
+    const element = [...document.querySelectorAll(wanted)].filter((candidate) => candidate.getClientRects().length > 0).findLast((candidate) => candidate.textContent.trim().startsWith(text));
+    const top = element.getBoundingClientRect().top;
+    const followed = { worst: 0, frames: 0 };
+    globalThis.followed1002 = followed;
+    const frame = () => { if (globalThis.followed1002 !== followed) return; followed.frames += 1; followed.worst = Math.max(followed.worst, Math.abs(element.getBoundingClientRect().top - top)); requestAnimationFrame(frame); };
+    requestAnimationFrame(frame);
+  }, [selector, start]);
+  const followed = () => page.evaluate(() => ({ ...globalThis.followed1002 }));
+  const thinkImages = () => page.evaluate(() => [...document.querySelectorAll('.think-content img')].map((img) => ({ alt: img.alt, height: Math.round(img.getBoundingClientRect().height), top: Math.round(img.getBoundingClientRect().top) })));
+  report.thinking = { fromBottomBefore: (await read()).fromBottom };
+  await follow('.think-toggle-button', '');
+  await page.locator('.think-toggle-button:visible').last().click();
+  await page.locator('.think-content:visible').last().waitFor();
+  await sleep(300);
+  report.thinking.header = await followed();
+  await page.evaluate(() => {
+    const feed = [...document.querySelectorAll('[data-testid="agent-conversation-feed"]')].find((el) => el.clientHeight > 0);
+    const line = [...feed.querySelectorAll('.think-content p')].find((p) => p.textContent.startsWith('after line 20 '));
+    feed.scrollTop += line.getBoundingClientRect().top - feed.getBoundingClientRect().top - feed.clientHeight / 2;
+  });
+  await sleep(100);
+  report.thinking.imagesBefore = await thinkImages();
+  await follow('.think-content p', 'after line 20 ');
+  const thinkUntil = Date.now() + 30_000;
+  while (!(await thinkImages()).every((entry) => entry.height > 100) && Date.now() < thinkUntil) await sleep(100);
+  await sleep(500);
+  report.thinking.line = await followed();
+  report.thinking.imagesAfter = await thinkImages();
+  await page.screenshot({ path: path.join(output, 'desktop-app-thinking.png') });
+
   Object.assign(report, { requests, consoleErrors });
+  assert(report.thinking.fromBottomBefore <= 40 && report.thinking.header.frames > 10 && report.thinking.header.worst <= 1, 'AC-012 "Thinking" opens in place at the latest message');
+  assert(report.thinking.imagesBefore.length === 2 && report.thinking.imagesBefore.every((entry) => entry.height < 100 && entry.top < 0), 'the reader is past the pictures before they arrive');
+  assert(report.thinking.imagesAfter.every((entry) => entry.height > 100) && report.thinking.line.frames > 10 && report.thinking.line.worst <= 1, 'AC-012 the pictures above do not move the line they read');
   for (const [name, seen] of Object.entries({ live: report.live, reopened: report.reopened })) {
     assert(shown(seen), `AC-003 ${name}: every picture shows at its real size`);
     assert(seen.images.filter((entry) => entry.alt in image).every((entry) => entry.address === '/rest/node-files/content'), `AC-003 ${name}: through the embedded node's file route`);

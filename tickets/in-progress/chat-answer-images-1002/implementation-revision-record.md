@@ -5,6 +5,7 @@
 | Revision ID | Triggering Role / Report / Round | Finding IDs | Classification | Related Revision IDs | Result |
 | --- | --- | --- | --- | --- | --- |
 | IR-001 | Solution Designer, `solution-handoff.md`, first round | `N/A` | `Initial Baseline` | `SR-001`, `SR-002` | Implemented; own checks pass |
+| IR-002 | Solution Designer, `solution-handoff.md`, second round, for `code-review-report.md` CRR-001 | CR-1, CR-2 (API-06, API-07, API-10) | `Rework` after `Design Impact` | `SR-003`, `CRR-001`, `API-REV-001` | Implemented; own checks pass |
 
 ## Revision Entries
 
@@ -24,3 +25,19 @@
 - Local validation and result: `implementation-handoff.md`, "Checks Run"
 - Next recipient or routing: `/api_e2e_engineer` (Medium, Low)
 - Remaining limitations or risks: not run on a real phone; a desktop window on another node is shown by a stand-in
+
+### IR-002 — A picture is put in without moving what the person reads
+
+- Triggering role, report path, and round: Solution Designer, `solution-handoff.md`, second round, after `code-review-report.md` (CRR-001) on API/E2E round 1
+- Triggering finding IDs: CR-1 (opening "Thinking" at the latest message scrolled it away), CR-2 (in WebKit a picture above the reader pushed their line off the screen)
+- Classification: `Rework` after `Design Impact`
+- Prior authoritative result: IR-001; API/E2E round 1 `Fail` (API-06, API-07, API-10)
+- Current authoritative result: implemented as revised; IMP-09 to IMP-16 pass, IMP-08 shows both failures before the change
+- Related solution revision IDs: `SR-003`; code review `CRR-001`; API/E2E `API-REV-001`; architecture review and delivery `N/A`
+- Why this revision is recorded: the round 1 follow rule guessed from the feed's height why it had changed
+- Approved behavior or requirement IDs affected: REQ-003, REQ-004, REQ-008; AC-006, AC-007, AC-012, AC-013
+- Implementation delta: the feed and its spec are the base's again, plus a `ref` and one call; `useLatestEdgeFollow.ts` and its spec are removed; `useLoadedImages.ts` loads a picture off the page; `useKeepPlace.ts` puts it in and corrects the feed's place in one step, waiting for a finger and a glide; `MarkdownRenderer.vue` uses both, per place that names a picture
+- Changed files or areas: commits `9e53dc45b7`, `6c59e01de6`; list in `implementation-handoff.md`, "Key Files Or Areas"
+- Local validation and result: `implementation-handoff.md`, "Checks Run"
+- Next recipient or routing: `/api_e2e_engineer` (Medium, Low)
+- Remaining limitations or risks: not run on a real phone; the old behavior in FU-006 remains
