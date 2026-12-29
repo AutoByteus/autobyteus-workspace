@@ -1,0 +1,19 @@
+# check: API-07 (round 2): three pictures arrive above the line the reader reads, measured on every frame (AC-007)
+# command: (cd <scratch>; env -i PATH HOME TMPDIR node API-06-17-r2-phone-probe.mjs --worktree=<root> --out=<dir> --case=API-07)
+# commit: f40b797d67 (app source 9e53dc45b7; phone bundle built at 6c59e01de6, no app source change since)
+# environment: Darwin 25.6.0 arm64; production phone bundle /mobile, paired phone, test-owned node on loopback with a temporary data root, scripted model; Chrome 159.0.8154.113 and Playwright WebKit 26.0 at 390x844
+# date: 2026-12-29T11:13:02.985Z
+# held: each picture answer 1.5 s
+chromium-head: anchorSupported true; movedBy 0; every frame {"frames":282,"farthestFromStart":0.5}
+  before {"line":"analysis line 16 o","top":354,"widths":[0,0,0],"scrollTop":1981,"fromBottom":612,"scrollHeight":3244,"clientHeight":651,"anchorSupported":true}
+  after  {"line":"analysis line 16 o","top":354,"widths":[900,900,900],"scrollTop":2636,"fromBottom":613,"scrollHeight":3900,"clientHeight":651,"anchorSupported":true}
+  line top by pictures shown [{"shown":0,"top":354},{"shown":1,"top":354},{"shown":2,"top":354},{"shown":3,"top":354}]
+  requests [{"path":"/rest/node-files/content","file":"one.png","status":200,"keyInHeader":true,"keyInUrl":false},{"path":"/rest/node-files/content","file":"two.png","status":200,"keyInHeader":true,"keyInUrl":false},{"path":"/rest/node-files/content","file":"three.png","status":200,"keyInHeader":true,"keyInUrl":false}]
+  pageErrors []; refused []
+webkit-head: anchorSupported false; movedBy 0; every frame {"frames":280,"farthestFromStart":0}
+  before {"line":"analysis line 16 o","top":369,"widths":[0,0,0],"scrollTop":1930,"fromBottom":612,"scrollHeight":3193,"clientHeight":651,"anchorSupported":false}
+  after  {"line":"analysis line 16 o","top":369,"widths":[900,900,900],"scrollTop":2590,"fromBottom":612,"scrollHeight":3853,"clientHeight":651,"anchorSupported":false}
+  line top by pictures shown [{"shown":0,"top":369},{"shown":1,"top":369},{"shown":2,"top":369},{"shown":3,"top":369}]
+  requests [{"path":"/rest/node-files/content","file":"one.png","status":200,"keyInHeader":true,"keyInUrl":false},{"path":"/rest/node-files/content","file":"two.png","status":200,"keyInHeader":true,"keyInUrl":false},{"path":"/rest/node-files/content","file":"three.png","status":200,"keyInHeader":true,"keyInUrl":false}]
+  pageErrors []; refused []
+errors []; cleanup {"rootRemoved":true}

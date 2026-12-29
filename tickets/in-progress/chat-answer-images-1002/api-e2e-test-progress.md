@@ -20,3 +20,22 @@
 | 2026-12-29 08:22:01 | API-09 | Completed | Pass | real window bound to a second node: 7 pictures live and reopened from that node's file route, missing one shows icon and name, feed at latest (farthest 28 px) |
 | 2026-12-29 08:22:01 | API-10 | Started |  | ran in the same desktop session: open Thinking at the latest message |
 | 2026-12-29 08:22:01 | API-10 | Completed | Fail | desktop window: the Thinking header moved -1943 px and left the screen |
+| 2026-12-29 11:05:58 | ROUND-2 | Checkpoint |  | plan and independent group pick written; implementation handoff not yet opened |
+| 2026-12-29 11:07:07 | API-01 | Started |  | round 2: 7 specs IMP-14 did not run |
+| 2026-12-29 11:07:25 | API-01 | Completed | Pass | see evidence/API-01-r2-specs.txt, exit 0 |
+| 2026-12-29 11:12:03 | API-06 | Started |  | round 2 recheck of the prior failure: tap Thinking, Chromium and WebKit |
+| 2026-12-29 11:13:02 | API-06 | Completed | Pass | header moved 0 px in Chromium and WebKit, short and long thinking; opened text under it; screenshots viewed |
+| 2026-12-29 11:13:02 | API-07 | Started |  | round 2 recheck: pictures arrive above the reader, every frame, Chromium and WebKit |
+| 2026-12-29 11:13:49 | API-07 | Completed | Pass | line read moved 0.5 px at most (Chromium) and 0 px (WebKit) over every frame; 3 pictures, one read each, key in header |
+| 2026-12-29 11:13:49 | API-08 | Started |  | round 2: five formats, leave while loading, reopen |
+| 2026-12-29 11:15:05 | API-08 | Completed | Pass | five formats in both engines, 0 reads while away, reopened at latest message |
+| 2026-12-29 11:15:05 | API-16 | Started |  | real CDP touch on text being written, with two controls (still text, no touch) |
+| 2026-12-29 11:18:12 | API-16 | Checkpoint |  | Chromium reproduces (picture waits after a touch on written text; controls show it); now real XCUITest touches in an own iOS 26.1 simulator |
+| 2026-12-29 11:29:38 | API-16 | Completed | Fail | after a resting finger or a swipe on text being written, the finger-up is never heard and the picture stays broken until another touch; Chromium 159 and real XCUITest touches on iOS 26.1; controls (still text, quick tap, no touch) show it |
+| 2026-12-29 11:30:04 | API-17 | Started |  | older page with pictures loads above the reader; 60 turns; Chromium and WebKit; every frame |
+| 2026-12-29 11:31:17 | API-17 | Completed | Pass | older page loaded by wheel; 3 pictures above the line; line moved 0.5 px (Chromium), 0 px (WebKit) over every frame |
+| 2026-12-29 11:31:17 | API-14 | Started |  | file preview opened from a chat link, with a large, a missing and a svg workspace picture |
+| 2026-12-29 11:32:12 | API-14 | Completed | Pass | preview shows the large picture and the SVG, marks the missing one failed, key in header; both engines |
+| 2026-12-29 11:32:12 | API-09 | Started |  | round 2: packaged app, window bound to a second test node; API-10 in the same session |
+| 2026-12-29 11:33:19 | API-09 | Completed | Pass | 8 pictures live and reopened from the other node's route, one read each, missing one failed, feed at latest (0 px) |
+| 2026-12-29 11:33:19 | API-10 | Completed | Pass | desktop window: Thinking header moved 0 px (was -1943 px) |

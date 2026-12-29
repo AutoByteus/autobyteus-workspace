@@ -1,0 +1,19 @@
+# check: API-17 (round 2): an older page of messages with pictures loads above the line the reader reads (UC-004, AC-007)
+# command: (cd <scratch>; env -i PATH HOME TMPDIR node API-06-17-r2-phone-probe.mjs --worktree=<root> --out=<dir> --case=API-17)
+# commit: f40b797d67 (app source 9e53dc45b7; phone bundle built at 6c59e01de6, no app source change since)
+# environment: Darwin 25.6.0 arm64; production phone bundle /mobile, paired phone, test-owned node; Chrome 159.0.8154.113 and Playwright WebKit 26.0 at 390x844 (WebKit with isMobile false, for mouse.wheel)
+# date: 2026-12-29T11:30:04.908Z
+# held: the picture answers are held until the reader stands on the line; 60 turns, turn 2 holds 3 pictures and 30 lines
+chromium-head: older page shown at open false; wheels to load it 4
+  before {"lineTop":356,"lineStillOnPage":true,"pictureBottomsAboveView":[true,true,true],"widths":[0,0,0],"scrollTop":1036}
+  every frame {"frames":150,"farthestFromStart":0.5}
+  after  {"lineTop":356,"lineStillOnPage":true,"pictureBottomsAboveView":[true,true,true],"widths":[900,900,900],"scrollTop":1691}
+  requests [{"path":"/rest/node-files/content","file":"one.png","status":200,"keyInHeader":true,"keyInUrl":false},{"path":"/rest/node-files/content","file":"two.png","status":200,"keyInHeader":true,"keyInUrl":false},{"path":"/rest/node-files/content","file":"three.png","status":200,"keyInHeader":true,"keyInUrl":false}]
+  pageErrors []; refused []
+webkit-head: older page shown at open false; wheels to load it 4
+  before {"lineTop":356,"lineStillOnPage":true,"pictureBottomsAboveView":[true,true,true],"widths":[0,0,0],"scrollTop":1016}
+  every frame {"frames":140,"farthestFromStart":0}
+  after  {"lineTop":356,"lineStillOnPage":true,"pictureBottomsAboveView":[true,true,true],"widths":[900,900,900],"scrollTop":1676}
+  requests [{"path":"/rest/node-files/content","file":"one.png","status":200,"keyInHeader":true,"keyInUrl":false},{"path":"/rest/node-files/content","file":"two.png","status":200,"keyInHeader":true,"keyInUrl":false},{"path":"/rest/node-files/content","file":"three.png","status":200,"keyInHeader":true,"keyInUrl":false}]
+  pageErrors []; refused []
+errors []; cleanup {"rootRemoved":true}

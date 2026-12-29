@@ -4,21 +4,21 @@ Paths are under `autobyteus-web/` unless they say otherwise.
 
 ## Investigation Meta
 
-- Requirements Doc: `requirements-doc.md` (SR-001)
+- Requirements Doc: `requirements-doc.md` (SR-003; round 1 used SR-001)
 - Investigation Notes: `investigation-notes.md`
-- Solution Revision Record: `solution-revision-record.md` (SR-001, SR-002)
-- Design Spec: `design-spec.md` (SR-002)
+- Solution Revision Record: `solution-revision-record.md` (SR-001 to SR-003)
+- Design Spec: `design-spec.md` (SR-003; round 1 used SR-002)
 - Supplemental Task Artifacts: `evidence/reproduction-phone-cases.patch`, `evidence/prototype-source.patch` (reference only)
 - Design Review Report: `N/A — not applicable`
 - Architecture Review Revision Record: `N/A — not applicable`
 - Implementation Handoff: `implementation-handoff.md`
-- Implementation Revision Record: `implementation-revision-record.md` (IR-001)
-- Code Review Report / Revision Record: `N/A — not applicable`
+- Implementation Revision Record: `implementation-revision-record.md` (IR-001, IR-002)
+- Code Review Report / Revision Record: `code-review-report.md`, `CRR-001` (failure-origin review of round 1)
 - Delivery Revision Record / IDs: `N/A`
 - API/E2E Revision Record: `api-e2e-revision-record.md` (created with the first result)
-- Current API/E2E Revision ID: `API-REV-001`
-- Current Investigation Round: 1
-- Trigger: implementation's handoff for direct API/E2E (`task_size=Medium`, `architectural_risk=Low`)
+- Current API/E2E Revision ID: `API-REV-002`
+- Current Investigation Round: 2 (the round 2 plan is the last section; round 1 above it is history of the plan)
+- Trigger: implementation's handoffs for direct API/E2E, rounds 1 and 2 (`task_size=Medium`, `architectural_risk=Low`)
 - Prior Investigation Reviewed: none
 - Latest Authoritative Investigation: this file
 
@@ -232,3 +232,111 @@ None.
 - Repository-Resident Durable Coverage Will Be Added / Updated / Moved / Removed: `No` this round (next round, with the fix)
 - Reroute Required Before Validation Execution: `No`
 - Notes: none
+
+---
+
+# Round 2 (SR-003, IR-002; after CRR-001)
+
+Trigger: implementation's handoff for direct API/E2E on `f40b797d67` (source `9e53dc45b7`). `Medium` / `Low`, direct.
+Prior result: `Fail`, 75% (API-REV-001). `origin/personal` moved to `2b3c5294be`; not merged into the branch (15 commits,
+shared files are `docs/remote_access.md` and `docs/design-cases.md` only).
+
+## What the revised basis asks (SR-003)
+
+- New: UC-008 / REQ-008 / AC-012 (what a person opens stays where it is, "Thinking" and "Full message", also while its
+  own pictures arrive), AC-013 (iOS finger drag and glide).
+- Sharper: AC-006 (every frame; picture last in the feed; named twice), AC-007 (1 px, every frame, Chromium and WebKit,
+  the line measured on the screen; a picture on the screen opens in place).
+- Design: the base's follow rule again; a picture is loaded off the page, then `useKeepPlace` measures, puts it in and
+  corrects `scrollTop` in one step; a picture above the reader, or at the latest message under a finger, waits for rest.
+
+## Independent Group Pick (round 2)
+
+Written before the implementation handoff was opened. From requirements, design, catalog, the diff and a search of the
+tests for changed and removed names (no test or doc names the removed `useLatestEdgeFollow` any more).
+
+| Group | Reason | Cross-cutting kind |
+| --- | --- | --- |
+| `conversation-view` | renderer, feed, place keeper, image loading and their specs; the feed spec back to the base's | 3 (the follow rule replaced back) |
+| `user-files` | resolver, object-URL loader, the run view's file rule | - |
+| `phone` | the reported surface; `mobile-file-open-cases.mjs` | - |
+| `file-explorer` | `MarkdownPreviewer` uses the renderer: preview pictures now load off the page first | - |
+| `agent-runs` | code map: `AgentEventMonitor` | - |
+| `workspaces` | code map: `composables/workspace/useKeepPlace.ts` | - |
+| `others` | every ticket | - |
+
+## Planned Cases (round 2)
+
+| Case ID | Use Case And Criteria | Reality Check | Boundary / Surface | Kind | Planned Command Or Steps |
+| --- | --- | --- | --- | --- | --- |
+| API-01 | UC-006, 007 / AC-010 | `No user sequence` | web specs of the picked groups and search hits | `Reused` if the recorded run covers them, else run | |
+| API-03 | AC-011 | `No user sequence` | gates | `Existing Test` | server diff, module cycles, catalog check |
+| API-04 | AC-001, 004, 008, 009 | `UC-*, as written` | phone probe | `Reused` if it holds | implementation's run |
+| API-05 | AC-003 | `UC-*, as written` | packaged app, embedded node | `Reused` if it holds | implementation's run |
+| API-06 (recheck) | UC-008 / AC-012 | `Passed` | phone page, Chromium and WebKit | `Temporary Probe` | "Thinking" at the latest message |
+| API-07 (recheck) | UC-004 / AC-007 | `Passed` | phone page, Chromium and WebKit | `Temporary Probe` | reader below arriving pictures, every frame; also a picture on the screen |
+| API-08 | UC-001 / REQ-003 | `Passed` | phone page | `Temporary Probe` | five formats; leave and return (renderer changed) |
+| API-09 | UC-002 / AC-002, 005, 008 | `UC-*, as written` | desktop window on another node | `Journey` | as round 1 |
+| API-10 (recheck) | UC-008 / AC-012 | `Passed` | packaged desktop app | `Temporary Probe` | "Thinking", also with pictures inside |
+| API-11 | UC-008 / AC-012 | `UC-*, as written` | phone page, both engines | `Temporary Probe` | open "Thinking", scroll down in it while its pictures above arrive |
+| API-12 | UC-008 / AC-012 | `UC-*, as written` | phone page, both engines | `Temporary Probe` | "Full message" opens in place, with a picture in it |
+| API-13 | UC-004 / AC-013 | `UC-*, as written` | iOS simulator | judge the implementation's run; run my own if it does not hold | drag and fling while pictures above arrive |
+| API-14 | UC-007 / AC-010 | `UC-*, as written` | file preview, phone | `Temporary Probe` | a Markdown file with relative pictures |
+| API-15 | UC-004 / AC-006 | `UC-*, as written` | phone page, both engines | `Temporary Probe` | pictures last in the answer, one named twice; every frame |
+| API-16 | UC-004 / REQ-003, AC-006 | `Passed` | phone page, Chromium with real touch events; iOS if available | `Temporary Probe` | touch the text while it is being written, lift; then a picture arrives |
+
+### Reality Checks (round 2, new cases)
+
+| Case ID | The Whole Sequence | Who Does It, And Why | Coincidences It Needs | What The Test Holds, Delays Or Scripts | Result |
+| --- | --- | --- | --- | --- | --- |
+| API-16 | The agent is writing an answer that names pictures. The person, at the latest message on the phone, puts a finger on the text being written and lifts it (a tap, or the start of a drag). A picture arrives afterwards. | Anyone who touches the screen while reading a live answer | The finger is down while the touched text is redrawn: text is redrawn with every streamed piece, many times a second (1: expected, not luck) | scripted model writes in pieces about 100 ms apart; a touch of a few hundred ms; nothing held | `Passed` |
+
+## Durable Coverage Plan (round 2)
+
+Judge the ticket's new specs and phone cases first; add only what a failure or a gap asks for.
+
+### After reading the implementation handoff and evidence
+
+- The handoff's group pick equals mine (7 groups). Its `phone` reason matches; no group is in only one pick. It names no
+  cross-cutting kind for `conversation-view`; mine names kind 3. No test follows from that difference (the feed spec is
+  the base's and passed).
+- Source is unchanged since `9e53dc45b7`; its runs were on `6c59e01de6`. Reused, after reading each file's header and
+  lines:
+  - API-02 = IMP-14 (1773 web specs), API-03 = IMP-15 (gates), API-04 = IMP-13 (phone probe), API-05 = IMP-12 (packaged
+    app, AC-003, AC-012 on the desktop with pictures in "Thinking").
+  - API-11 = IMP-09 (`openedThinking`), API-12 = IMP-10 (`fullMessageAtLatest`), API-15 = IMP-09
+    (`picturesLastAtLatest`) and IMP-10 (`namedTwiceAtLatest`).
+  - API-13 = IMP-11 (iOS 26.1): holds up. Its control (`spacer`, content corrected at once under the finger) jumps 253
+    and 275 px, so its 0.0 px is a measurement that can fail.
+- Run by me: API-01 (the 7 specs naming a changed owner that IMP-14 did not run), API-06, API-07 (with every frame
+  sampled), API-08, API-09, API-10, API-14, API-16, and the new API-17.
+
+| Case ID | Use Case And Criteria | Reality Check | Boundary / Surface | Kind | Planned Command Or Steps |
+| --- | --- | --- | --- | --- | --- |
+| API-17 | UC-004 / AC-007 | `UC-*, as written` | phone page, both engines | `Temporary Probe` | a long run whose older messages hold pictures; scroll to the top so the earlier page loads; read a line while its pictures arrive |
+
+Existing durable tests of this round: `useKeepPlace.spec.ts`, `useLoadedImages.spec.ts`, the renderer's new tests and
+the restored feed spec are `Still Valid`; `useLatestEdgeFollow.spec.ts` was rightly removed with its owner;
+`MSP-1002-*` are `Still Valid` with the stated limit (Chrome holds a reader's line by itself).
+
+## Run notes (round 2)
+
+Results are in the execution report's Cases. Two changes to the plan:
+
+- API-16 reproduced in Chromium, so it got a real-touch run on an iOS 26.1 simulator (adapted from the IMP-11 harness:
+  `evidence/API-16-ios-touch/`). Its reality check holds as written; a quick tap shorter than the gap between two
+  pieces was heard.
+- API-14 was extended with a base comparison by reading: the base loader also read one picture after another.
+
+## Durable coverage for the next round
+
+- Add, with the fix: a feed spec for API-16 — `touchstart` on a node inside the feed, remove that node, dispatch
+  `touchend` on it, then a picture at the latest message is put in. By the DOM rules an event on a removed node does not
+  reach its former ancestors, so the spec should fail today (not tried).
+- Group Evaluation (round 2): `Next Round`. It is due before a `Pass`; this round fails and the fix may change the
+  tests.
+
+## Investigation Decision (round 2)
+
+No durable test is added, changed or removed by API/E2E in this round. The result and its classification are in the
+execution report.

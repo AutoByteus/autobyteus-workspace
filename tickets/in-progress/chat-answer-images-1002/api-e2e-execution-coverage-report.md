@@ -1,22 +1,27 @@
 # API/E2E Execution Coverage Report — chat-answer-images-1002
 
-**Result: `Fail`.** The pictures show on every surface that was run. Two things move the reader of a conversation:
+**Result: `Fail` (round 2).** The faults of round 1 are fixed. One new fault remains:
 
-1. **A section the person opens at the latest message leaves the screen** (API-06 phone, API-10 desktop). New with this
-   change; the base phone page keeps it in place.
-2. **A reader who scrolled up is moved on WebKit** when pictures above arrive (API-07): 660 px. AC-007 is not met on
-   the iPhone's engine.
+- On the phone, a finger that touches text **while the answer is still being written** is never heard lifting. A picture
+  that arrives afterwards at the latest message stays a broken-picture placeholder with its name, also after the answer
+  has finished, until the person touches the screen again (API-16; REQ-003, UC-001). Seen in Chromium and with real
+  touches on iOS 26.1.
+
+Fixed since round 1: opening "Thinking" at the latest message leaves its header where it was, phone and desktop
+(API-06, API-10); a reader above arriving pictures is not moved on WebKit (API-07).
 
 ## Round
 
 - Coverage investigation: `api-e2e-coverage-investigation.md`
-- API/E2E revision record and current revision ID: `api-e2e-revision-record.md`, `API-REV-001`
+- API/E2E revision record and current revision ID: `api-e2e-revision-record.md`, `API-REV-002`
 - Test progress log: `api-e2e-test-progress.md` (times in UTC)
-- Round and trigger: 1; implementation's handoff for direct API/E2E
-- Prior round reviewed: none
-- Base merged since the prior round: `No` (`origin/personal` still `1b88350f44`)
-- Deviations from the investigation's plan: `None` in what was proven. API-06 was run twice: the first run's probe did
-  not forward the WebSocket through its proxy (WebKit showed an empty conversation), so only the second run counts.
+- Round and trigger: 2; implementation's handoff IR-002 (SR-003, after CRR-001) for direct API/E2E
+- Prior round reviewed: 1 (`API-REV-001`, `Fail`, 75%)
+- Base merged since the prior round: `No`. `origin/personal` is at `554a1c0a34`, 47 commits past `1b88350f44`; the only
+  files both sides changed are `autobyteus-web/docs/remote_access.md` and `docs/design-cases.md`.
+- Deviations from the investigation's plan: API-16 got its own iOS simulator run after Chromium reproduced it. API-17 ran
+  WebKit with `isMobile: false` (needed for `mouse.wheel`). The first two iOS rounds did not start under machine load
+  and were repeated by the last two.
 - Evidence folder: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-1002-chat-answer-images/tickets/in-progress/chat-answer-images-1002/evidence`
 
 ## Routing Classification
@@ -31,78 +36,92 @@
 
 | Env ID | Commit Tested | Platform / OS | Runtime, Browser, Or App Build | Other Settings That Matter |
 | --- | --- | --- | --- | --- |
-| ENV-1 | `50e2038980` | macOS (Darwin 25.6.0) arm64 | Node v22.23.1, Vitest, repository gates | `env -i` |
-| ENV-2 | `50e2038980` (app source `aeb4407e0d`; bundle built at `d80ebea5e7`); base `1b88350f44` for API-06 | same | phone page `/mobile`, production bundle; Chrome 159.0.8154.113 and Playwright WebKit 26.0 | 390x844, touch; paired phone; test-owned node on loopback, temporary data root; scripted model |
-| ENV-3 | `50e2038980`; app packaged at `52cd33cc08` (no app source change since) | same | packaged desktop app, isolated instance | window bound to a second test-owned node on loopback, connected with its setup code |
+| ENV-1 | `f40b797d67` (app source `9e53dc45b7`) | macOS (Darwin 25.6.0) arm64 | Node v22.23.1, Vitest, repository gates | `env -i` |
+| ENV-2 | same; phone bundle built at `6c59e01de6` | same | phone page `/mobile`, production bundle; Chrome 159.0.8154.113 and Playwright WebKit 26.0 | 390x844, touch; paired phone; test-owned node on loopback, temporary data root; scripted model |
+| ENV-3 | same; app packaged at `6c59e01de6` | same | packaged desktop app, isolated instance | window bound to a second test-owned node, connected with its setup code |
+| ENV-4 | as ENV-2 | iOS 26.1 simulator (iPhone 17), own, deleted | the phone page in a `WKWebView` | touches by XCUITest; scripted model writing a piece every 200 ms |
 
 ## Cases
 
+`Reused` rows are the implementation's runs on `6c59e01de6`; no app source changed after `9e53dc45b7`, and each file has
+a header and the line named here.
+
 | Case ID | Use Case And Criteria | Boundary / Surface | Command Or Steps | Env | Result | Evidence Files | Look For | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| API-01 | UC-006, 007 / AC-010 | web specs that mount a changed component | `vitest run` on the search-hit specs (command in the file) | ENV-1 | `Pass` | `API-01-search-hit-specs.txt` | `Test Files  65 passed (65)`, `Tests  746 passed (746)` | |
-| API-02 | AC-005, 008, 009, 010 | web specs | `Reused` IMP-03, IMP-06 | | `Pass` | | | no app source change since they ran; the moved spec ran after its move (IMP-06) |
-| API-03 | AC-011 | gates | `pnpm check:module-cycles --ticket`; server diff; `pnpm check:test-catalog` | ENV-1 | `Pass` | `API-03-gates.txt` | `files changed under autobyteus-server-ts and autobyteus-ts: 0`; `3762 test files in 80 groups ... OK` | no new reciprocal pair; the two review notes (new edges inside cyclic groups) are accepted |
-| API-04 | UC-001, 002, 004, 005 / AC-001, 002, 004–009 | phone probe | `Reused` IMP-02, IMP-07 | | `Pass` | | | no app source change since. Limit: its scrolled-up reader reads above content that arrives **below** him (`fromBottom` 512 → 1386), so it does not test pictures loading above a reading position (API-07 does) |
-| API-05 | UC-003 / AC-003 | packaged app, embedded node | `Reused` IMP-05 | | `Pass` | | | app built at `52cd33cc08`; no app source change since |
-| API-06 | UC-004 / REQ-004 (preserved behaviour) | phone page, base and head | at the latest message, tap "Thinking" of the last answer (30 lines, short reply); second variant: scroll up to the header first (long reply) | ENV-2 | `Fail` | `API-06-phone-thinking.txt`, `API-06-phone-thinking-sheet.jpg`, `API-06-08-phone-probe.mjs` | `THINKSHORT.headerMovedBy`: `chromium-head` -1783, `webkit-head` -1769, `chromium-base` 0, `webkit-base` 0; in the sheet the head's panel shows the end of the reasoning, the header is gone | the scrolled-up variant is unchanged on both (0 px). The 401 lines in this file carry no address; API-08 records the same page's as `/favicon.ico` |
-| API-07 | UC-004 / AC-007, REQ-004 | phone page, Chromium and WebKit | answer with 3 pictures above 30 paragraphs; scroll up 600 px before the pictures arrive (each answer held 1.5 s) | ENV-2 | `Fail` | `API-07-phone-reader-position.txt`, `API-07-phone-reader-position-sheet.jpg` | `webkit-head` `"movedBy": 660`, `topByPicturesShown` 369 → 589 → 809 → 1029, `"anchorSupported": false`; `chromium-head` `"movedBy": 0` | the read line leaves the screen on WebKit |
-| API-08 | UC-001 / REQ-001, 003 | phone page, both engines | png, jpg, gif, webp, svg; leave after the first shows; open again | ENV-2 | `Pass` | `API-08-phone-formats-and-leave.txt`, `API-08-phone-webkit-after-return.jpg` | `"readsWhileAway": 0`; five entries 320x200 in `afterReturn`; `"keyInUrl": false` throughout | the read in flight when leaving finishes; none starts after it |
-| API-09 | UC-002 / AC-002, 005, 008 | desktop window bound to another node | add the node, connect with its setup code, `openNodeWindow`; live answer with 7 pictures and a missing one; reload, open the run again | ENV-3 | `Pass` | `API-09-desktop-other-node.txt`, `API-09-desktop-live.jpg`, `API-09-desktop-reopened.jpg`, `API-09-desktop-missing-picture.jpg`, `API-09-10-desktop-probe.mjs` | every `API-09 …` check `"ok": true`; each picture `"from": "other-node"`, `/rest/node-files/content`; `framesWithoutAShownPicture` all 0; `farthest: 28` | the window reports `nodeSharesThisComputer: true` (loopback); the picture rule does not read it, and no picture was read from disk. Observation, no requirement on it: the missing file was asked for 6 times while the answer grew (once when reopened) |
-| API-10 | UC-004 (preserved behaviour) | packaged desktop app | API-06 in the desktop window of API-09 | ENV-3 | `Fail` | `API-09-desktop-other-node.txt`, `API-10-desktop-thinking-sheet.jpg` | `"headerMovedBy": -1943`, `headerOnScreen` true → false | same cause as API-06. No base desktop app was packaged; the base comparison is API-06's (same feed component) |
+| API-01 | UC-006, 007 / AC-010 | web specs | `vitest run` on the 7 specs naming a changed owner that IMP-14 did not run | ENV-1 | `Pass` | `API-01-r2-specs.txt` | `Test Files  7 passed (7)`, `Tests  100 passed (100)` | |
+| API-02 | AC-005, 008, 009, 010 | web specs | `Reused` IMP-14 | ENV-1 | `Pass` | `IMP-14-web-specs.txt` | `Test Files  192 passed (192)`, `Tests  1773 passed (1773)` | |
+| API-03 | AC-011 | gates; server diff | `Reused` IMP-15; `git diff --name-only 1b88350f44 f40b797d67 -- autobyteus-server-ts/src autobyteus-ts/src` | ENV-1 | `Pass` | `IMP-15-gates.txt` | `production errors: 0`; `3763 test files in 80 groups ... OK`; `no new reciprocal folder pair`; the server diff lists 0 files | |
+| API-04 | AC-001, 004, 006, 008, 009 | phone probe | `Reused` IMP-13 (13 cases) | ENV-2 | `Pass` | `IMP-13-phone-probe.txt`, `IMP-13-phone-measurements.txt` | `mobile-shell probe: Pass`; `arrivedAt` in order; `remoteReads: []` | |
+| API-05 | AC-003, AC-012 (desktop, pictures in "Thinking") | packaged app, embedded node | `Reused` IMP-12 | ENV-3 | `Pass` | `IMP-12-desktop-app.txt` | five entries under `live`; `thinking.header.worst: 0`, `line.worst: 0.1875` | |
+| API-06 | UC-008 / AC-012 (header) | phone page, both engines | at the latest message tap "Thinking"; second variant: scroll up to the header first | ENV-2 | `Pass` (round 1: `Fail`) | `API-06-r2-phone-thinking.txt`, `API-06-r2-phone-thinking-sheet.jpg`, `API-06-17-r2-phone-probe.mjs` | `headerMovedBy 0` four times (round 1: -1783, -1769) | |
+| API-07 | UC-004 / AC-007 | phone page, both engines | 3 pictures above 30 paragraphs; scroll up 600 px before they arrive (each held 1.5 s) | ENV-2 | `Pass` (round 1: `Fail`) | `API-07-r2-phone-reader-position.txt`, `API-07-r2-webkit-reader-position-sheet.jpg` | `webkit-head` `movedBy 0` (round 1: 660), `anchorSupported false`; every frame 0 and 0.5 px | |
+| API-08 | UC-001 / REQ-001, 003 | phone page, both engines | png, jpg, gif, webp, svg; leave while they load; open again | ENV-2 | `Pass` | `API-08-r2-phone-formats-and-leave.txt`, `API-08-r2-after-return-sheet.jpg` | `readsWhileAway 0`; five entries 320x200; `keyInUrl false` | |
+| API-09 | UC-002 / AC-002, 005, 008 | desktop window bound to another node | live answer with 7 pictures and a missing one; reload, open again | ENV-3 | `Pass` | `API-09-r2-desktop-other-node.txt`, `API-09-r2-desktop-live.jpg`, `API-09-10-r2-desktop-sheet.jpg`, `API-09-10-desktop-probe.mjs` | every line `ok`; one read per picture, `gone.png` too (round 1: 6) | |
+| API-10 | UC-008 / AC-012 | packaged desktop app | API-06 in the window of API-09 | ENV-3 | `Pass` (round 1: `Fail`) | `API-09-r2-desktop-other-node.txt`, `API-09-10-r2-desktop-sheet.jpg` | `headerMovedBy 0` (round 1: -1943) | |
+| API-11 | UC-008 / AC-012 (line read) | phone page, both engines | `Reused` IMP-09 `openedThinking` | ENV-2 | `Pass` | `IMP-09-phone-page.txt` | `headerMovedByTap 0`; `lineMovedByPictures` 1 and 0 | |
+| API-12 | UC-008 / AC-012 ("Full message") | phone page, both engines | `Reused` IMP-10 `fullMessageAtLatest` | ENV-2 | `Pass` | `IMP-10-phone-extra.txt` | toggle `worstMove 0` | |
+| API-13 | UC-004 / AC-013 | iOS simulator | `Reused` IMP-11 (drag, fling, at latest) | ENV-4 | `Pass` | `IMP-11-ios-phone-page.txt` | `line moved by the pictures: 0.0 px`; the `spacer` control jumps 253 and 275 px | |
+| API-14 | UC-007 / AC-010 | file preview, phone | a chat link to a Markdown file with a large (held 2.5 s), a missing and an SVG picture | ENV-2 | `Pass` | `API-14-r2-phone-file-preview.txt`, `API-14-r2-file-preview-sheet.jpg` | large one 900x600, `gone` `load-failed`, `keyInHeader true` | the base loader also read one after another (read in code) |
+| API-15 | UC-004 / AC-006 | phone page, both engines | `Reused` IMP-09 `picturesLastAtLatest`, IMP-10 `namedTwiceAtLatest` | ENV-2 | `Pass` | `IMP-09-phone-page.txt`, `IMP-10-phone-extra.txt` | `worstFromBottom 12` | |
+| API-16 | UC-001, 004 / REQ-003 | phone page; iOS simulator | while the answer is being written, at the latest message, touch the text and lift; a picture comes later in the answer. Controls: the same touch on finished text; no touch | ENV-2, ENV-4 | `Fail` | `API-16-touch-on-written-text.txt`, `API-16-touch-chromium-sheet.jpg`, `API-16-touch-ios-sheet.jpg`, `API-16-ios-touch/`, `API-06-17-r2-phone-probe.mjs` | Chromium `onWrittenText`: `feedEnd 0`, `touchedElementStillOnPage false`, `naturalWidth 0` 5 s after the answer, 900 after another touch. iOS rounds 6 (finger resting 0.4 s) and 7 (swipe): no `feed touchend` for the first touch, `naturalWidth 0`, then 900 | controls (rounds 4, 5; `onStillText`, `noTouch`) show the picture. A quick tap (71 ms, round 3) lifted before the next piece and was heard |
+| API-17 | UC-004 / AC-007 | phone page, both engines | 60 turns; scroll up until the older page loads; read a line under its 3 pictures while they arrive | ENV-2 | `Pass` | `API-17-r2-phone-older-page.txt`, `API-17-r2-webkit-older-page-sheet.jpg` | every frame 0.5 px (Chromium), 0 (WebKit) | |
 
 ## Acceptance-Criteria Proof
 
 | Acceptance-Criteria ID | Critical | Proven By Case IDs | Result | For A User-Only Or Accepted-Risk Part |
 | --- | --- | --- | --- | --- |
 | AC-001 | `Yes` | API-04, API-08 | `Proven` | |
-| AC-002 | `Yes` | API-09 (real window), API-04 | `Proven` | |
+| AC-002 | `Yes` | API-09 | `Proven` | |
 | AC-003 | `Yes` | API-05 | `Proven` | |
-| AC-004 | `Yes` | API-04 (8 Mbit/s: 1.9, 3.6, 5.5, 7.2 s) | `Proven` | |
-| AC-005 | `Yes` | API-02, API-04, API-09 | `Proven` | |
-| AC-006 | `Yes` | API-04, API-09 | `Proven` | |
-| AC-007 | `Yes` | API-07 (Chromium only: 0 px) | `Not Proven` — fails on WebKit 26.0 | |
+| AC-004 | `Yes` | API-04 | `Proven` | |
+| AC-005 | `Yes` | API-02, API-09 | `Proven` | |
+| AC-006 | `Yes` | API-04, API-09, API-15 | `Proven` | |
+| AC-007 | `Yes` | API-07, API-17 | `Proven` | |
 | AC-008 | `Yes` | API-04, API-09; 403 by API-02 | `Proven` | |
-| AC-009 | `Yes` | API-04 (`remoteReads: []`) | `Proven` | |
-| AC-010 | `Yes` | API-01, API-02 | `Proven` | |
+| AC-009 | `Yes` | API-04 | `Proven` | |
+| AC-010 | `Yes` | API-01, API-02, API-14 | `Proven` | |
 | AC-011 | `No` | API-03 | `Proven` | |
+| AC-012 | `Yes` | API-05, API-06, API-10, API-11, API-12 | `Proven` | |
+| AC-013 | `Yes` | API-13 | `Proven` | |
 
-API-06 / API-10 breaks behaviour no criterion names: what the feed did before when the person opens a section.
+**REQ-003 is not met in one sequence no criterion names** (API-16). REQ-003 lets a picture wait only when it is above
+what the person sees, and only until the finger is up. Here it is on the screen, the finger is up, and it waits.
 
 ## Validation Confidence Scorecard
 
 | Confidence Category | Post-Repository | Final | What Supports It | Residual Uncertainty | What Could Improve It |
 | --- | --- | --- | --- | --- | --- |
-| Requirement and acceptance-criteria proof | 50% | 50% | API-01..10 | AC-007 fails | the fix, then API-07 again |
-| Changed-boundary execution directness | 60% | 95% | real bundle, app, nodes, routes (API-04..10) | negligible | — |
-| Cross-boundary integration realism and mock gap | 50% | 90% | API-09 two real nodes and a real window | scripted model; second node on loopback | a node on another computer |
-| Environment, configuration, identity, fixture fidelity | 60% | 90% | real pairing and setup code; isolated instance | no real phone; WebKit stands in for iPhone | a device check |
-| Failure, edge-case, lifecycle, recovery | 75% | 75% | missing file, leaving, formats pass | the feed under a height change the person or a late picture causes fails | the fix |
-| User-surface, browser, desktop-shell | 40% | 50% | API-06..10 | two visible failures | the fix |
-| Durable regression coverage quality | 75% | 75% | the ticket's specs and phone cases | nothing durable covers either failure; the phone probe runs Chrome only | cases in the next round |
+| Requirement and acceptance-criteria proof | 60% | 50% | all 13 criteria have direct proof | a Must requirement (REQ-003) fails | the fix, then API-16 again |
+| Changed-boundary execution directness | 60% | 95% | real bundle, app, nodes, routes, real iOS touches | negligible | — |
+| Cross-boundary integration realism and mock gap | 50% | 90% | two real nodes and a real window | scripted model; second node on loopback | a node on another computer |
+| Environment, configuration, identity, fixture fidelity | 60% | 90% | real pairing and setup code; isolated instance; iOS simulator | no real phone | a device check |
+| Failure, edge-case, lifecycle, recovery | 75% | 75% | missing file, leaving, older page, drag and fling pass | a touch during writing leaves the feed's finger state wrong | the fix |
+| User-surface, browser, desktop-shell | 50% | 75% | round 1's two visible faults gone on every surface | one visible fault on the phone | the fix |
+| Durable regression coverage quality | 75% | 75% | `useKeepPlace`, `useLoadedImages`, renderer specs; `MSP-1002-*` | nothing durable covers a lost finger-up; the phone probe runs Chrome only | a feed spec for API-16 |
 
-- Overall post-repository confidence: 59%
-- Overall final confidence: **75%**
+- Overall post-repository confidence: 61%
+- Overall final confidence: **79%**
 - Calculation method: simple average
-- Every critical acceptance criterion directly proven: `No` (AC-007)
+- Every critical acceptance criterion directly proven: `Yes` (REQ-003 is nonetheless broken, above)
 - Any final applicable category below `90%`: `Yes` — requirement proof, failure/edge, user surface, durable coverage
 - Default target of 95% met: `No`
-- Confidence-limiting residual risks: the two failures; no real iPhone or Android phone.
+- Confidence-limiting residual risks: API-16; no real iPhone or Android phone (Chromium stands in for Android); not run
+  with a real model.
 
 ## Broader Validation Decision
 
 - Decision: `Required` (run)
-- Execution mode: `Browser` (Chromium, WebKit) and `Project Desktop Validation`
-- Gap it addressed: happy-dom has no layout or scrolling; the phone probe runs Chrome only; no real window bound to
-  another node had been run.
-- Browser validation needed: yes; both failures are visible only there.
+- Execution mode: `Browser` (Chromium, WebKit), iOS simulator, `Project Desktop Validation`
+- Gap it addressed: happy-dom has no layout, scrolling or touch dispatch; the phone probe runs Chrome only.
+- Browser validation needed: yes; API-16 is visible only with real touch dispatch.
 
 ## Desktop Application Validation
 
 - Approach: isolated instance of the worktree's packaged app, plus a test-owned node added and opened as a user does.
-- Web-equivalent behaviour: API-09 rendering and feed position, API-10. Shell-specific: API-09 (the window attaches the
-  other node's credential to picture requests: every request carried it in the header, none in an address), API-05.
+- Web-equivalent behaviour: API-09 rendering and feed position, API-10. Shell-specific: API-09 (credential on picture
+  requests in a header), API-05.
 - Effect on any already-running desktop application: `None`.
-- Not directly proven: a node on another computer.
+- Not directly proven: a node on another computer; a desktop with a touch screen (API-16's cause is shared code, not run).
 
 ## Compatibility / Legacy Scope Check
 
@@ -118,43 +137,41 @@ API-06 / API-10 breaks behaviour no criterion names: what the feed did before wh
 
 | Dependency | Method | Why | Confidence Limitation |
 | --- | --- | --- | --- |
-| Model provider | scripted OpenAI-compatible endpoint on loopback | the behaviour is how an answer renders; no provider needed | none for rendering |
-| iPhone | Playwright WebKit 26.0 with a phone's viewport | no device | the shipped iOS engine may differ; iOS 27 reportedly adds scroll anchoring (not tested) |
-| Slow link | each picture answer held 1.5 s (API-07, 08) | makes the order of events repeatable | real arrival varies; IMP-02 measured 1.7–1.9 s per picture at 8 Mbit/s |
+| Model provider | scripted OpenAI-compatible endpoint on loopback; pieces every 120 or 200 ms in API-16 | the behaviour is how an answer renders | API-16 needs only that a piece arrives while the finger is down; not measured with a real model |
+| iPhone | iOS 26.1 simulator (`WKWebView`, XCUITest touches); Playwright WebKit 26.0 | no device | a real device and Safari's own chrome not run |
+| Android phone | Google Chrome, 390x844, CDP touch events | no device | Android Chrome not run |
+| Slow link | picture answers held (API-07, 08, 14, 17) | repeatable order | real arrival varies |
 | Other computer | second node on loopback | one machine | the window reads it as sharing the computer |
 
 ## Temporary Methods And Cleanup
 
 | Item | Owned By This Run | Cleanup Action | Result |
 | --- | --- | --- | --- |
-| Probe scripts, scratch folder `/private/tmp/1002-api.PGdx8e` | `Yes` | copied into `evidence/`, folder removed | removed |
-| Base checkout (`1b88350f44`, detached worktree) | `Yes` | `git worktree remove` | removed |
+| Probes and harness, scratch folder `/private/tmp/1002-api2.SrbVKa` | `Yes` | copied into `evidence/`, folder removed | removed |
+| Simulator `api1002-touch` | `Yes` | `simctl shutdown`, `delete` | deleted |
 | Test nodes, temp data roots, browsers | `Yes` | stopped and removed by each probe | `rootRemoved: true`; no process of this run left |
-| Isolated app instance | `Yes` | `isolated-app stop` | data root removed, ports released; `isolated-app list` empty |
+| Isolated app instance | `Yes` | stopped by the probe | `isolated-app list` empty |
 
 ## Preliminary Classification
 
-**`Design Impact`** for both failures; recommended owner: Solution Designer.
+**`Design Impact`**, recommended owner: Solution Designer (failure-origin review confirms; it may judge it a `Local Fix`).
 
-- **API-06 / API-10.** The implementation follows design follow rule 3: on every change of the content's height, a
-  following feed scrolls to the bottom. A section the person opens is such a change, so what they opened it to read is
-  scrolled away. The requirements ask to follow arriving content (REQ-004 names pictures), not this. The design has to
-  say what a change the person makes does. Code: `composables/workspace/useLatestEdgeFollow.ts` (`ResizeObserver`).
-  Held, delayed or scripted: the model's reasoning and reply are scripted; nothing held.
-- **API-07.** The design holds a scrolled-up reader only by not scrolling; that works where the browser anchors the
-  scroll position. WebKit 26.0 does not (`CSS.supports('overflow-anchor','auto')` false), so content that loads above
-  the reader pushes the text down. The design has to say who holds the position there, or the requirement has to be
-  narrowed with the user's approval. Held, delayed or scripted: each picture answer held 1.5 s. The iOS app is a
-  WKWebView on the node's page (iOS 17.0 up). WebKit's notes for Safari 27 announce scroll anchoring
-  (https://webkit.org/blog/18325/webkit-features-for-safari-27-0/), so this is expected to affect iOS 26 and earlier;
-  not tested on any device.
+- The design passes the feed's `activeTouch` to `provideKeepPlace` as "a finger is on the feed", and a picture at the
+  latest message waits while it is true. `activeTouch` is set on `touchstart` and cleared by a `touchend` or
+  `touchcancel` that reaches the feed (also by window blur or the page being hidden).
+- Text being written is replaced with every piece (`MarkdownRenderer`, `v-html`). A lift is delivered to the touched
+  node; once that node is out of the page it no longer reaches the feed, so `activeTouch` stays true until a later touch.
+- The base has the same flag (read in code, not run): it can hold the gate for loading an earlier page until the next touch.
+  Pictures waiting on it are new with this change.
+- A fix looks small (for example, listening for the end on the touch's own target), but it changes the feed's input
+  handling, which the design left as the base's.
+- Held, delayed or scripted: the answer's text and its pace. No picture read was held in API-16.
 
 ## Latest Authoritative Result
 
 - Result: `Fail`
-- Criteria not proven: AC-007
+- Criteria not proven: none; requirement not met: REQ-003 (API-16)
 - Evidence decisions requested: `None`
-- Preliminary classification and recommended owner: `Design Impact`, Solution Designer (failure-origin review confirms)
+- Preliminary classification and recommended owner: `Design Impact`, Solution Designer
 - Next recipient from `get_handoff_rules`: see the handoff message
-- Notes: follow-up FU-005 recorded (a picture path in a message received from an agent on another node, shown in a local
-  run, is read from this node; read in code, not run).
+- Notes: follow-ups unchanged this round.
