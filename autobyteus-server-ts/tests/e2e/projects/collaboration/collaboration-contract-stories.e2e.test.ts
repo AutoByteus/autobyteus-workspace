@@ -757,6 +757,13 @@ suite("The collaboration contract's stories, run against the built server (autob
       S18: async (ctx) => { await ctx.call("lead_0c11", "send_message_to", { node: "node-a", target_agent_run_id: ctx.real(M), content: "Findings …" }); },
       S19: async (ctx) => {
         await ctx.call(M, "update_task", { task_id: ctx.real("adhoc_task_7c7c"), status: "DONE" });
+        // DONE returns on A before the stop on B necessarily finishes. Only then should the lead wake its Team again.
+        const teamRunId = ctx.real("research_team_77aa");
+        const index = path.join(ctx.nodes.B!.dataDir, "memory", "team_run_history_index.json");
+        await expect.poll(async () => {
+          const rows = JSON.parse(await fsp.readFile(index, "utf8")) as Rec[];
+          return rows.find((row) => row.teamRunId === teamRunId)?.terminatedAt;
+        }, { timeout: 30_000, message: `S19: Team ${teamRunId} did not stop on node B` }).toBeTruthy();
         await ctx.call("lead_0c11", "send_message_to", { node: "node-a", target_agent_run_id: ctx.real(M), content: "More findings …" });
       },
       S20: async (ctx) => {

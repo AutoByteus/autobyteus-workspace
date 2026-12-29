@@ -1,0 +1,10 @@
+Check: IMP-24-licensing
+Command: (cd .)  python3 scripts/check_licensing.py
+Commit: 21719fbc10
+Node: v22.23.1  Load: 27.78 40.01 62.87
+Tue Dec 29 11:00:33 CET 2026
+Environment: macOS arm64; clean env, temporary HOME (probes/check.sh)
+Licensing is consistent.
+Tracked files scanned: 10168
+exit 0
+Tue Dec 29 11:00:34 CET 2026

@@ -1,0 +1,12 @@
+Check: API-10-demo-build
+Command: (cd autobyteus-web) npm_config_workspace_concurrency=1 GOMAXPROCS=2 RAYON_NUM_THREADS=2 UV_THREADPOOL_SIZE=2 pnpm build:mobile-web --demo
+Commit: 0987062123
+Node: v22.23.1  Load: 38.44 38.72 50.78
+Tue Dec 29 11:49:40 CET 2026
+Excerpt; local full log /tmp/api827.s4WEd8/API-10-demo-build.log
+│
+└  ✨ You can now deploy dist/public to any static hosting!
+The demo answers all 285 compiled operations (handled or listed as unreachable).
+Demo web assets written to /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-827-test-follow-ups/autobyteus-web/dist-mobile-demo/public
+exit 0
+Tue Dec 29 11:50:11 CET 2026

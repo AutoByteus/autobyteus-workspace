@@ -1,0 +1,58 @@
+Check: API-12-control
+Command: (cd autobyteus-web)  node /tmp/api827.s4WEd8/12.mjs --output-dir=/tmp/api827.s4WEd8/output12
+Commit: 0987062123
+Node: v22.23.1  Load: 38.40 93.75 120.82
+Tue Dec 29 12:35:58 CET 2026
+control-12 iphone-440x956: 1 findings, 0 errors
+control-12 ipad-portrait-820x1180: 1 findings, 0 errors
+control-12 ipad-landscape-1180x820: 1 findings, 0 errors
+{
+ "size": "iphone-440x956",
+ "findings": [
+  {
+   "where": "mutated run list",
+   "words": [
+    "can't"
+   ],
+   "context": [
+    "You can't open this conversation. Demo Sample data Welcome to th"
+   ]
+  }
+ ],
+ "errors": []
+}
+{
+ "size": "ipad-portrait-820x1180",
+ "findings": [
+  {
+   "where": "mutated run list",
+   "words": [
+    "can't"
+   ],
+   "context": [
+    "You can't open this conversation. Demo Sample data Welcome to th"
+   ]
+  }
+ ],
+ "errors": []
+}
+{
+ "size": "ipad-landscape-1180x820",
+ "findings": [
+  {
+   "where": "mutated run list",
+   "words": [
+    "can't"
+   ],
+   "context": [
+    "You can't open this conversation. Demo Sample data Welcome to th"
+   ]
+  }
+ ],
+ "errors": []
+}
+exit 1
+Tue Dec 29 12:36:02 CET 2026
+control-12 iphone-440x956 records 1 findings 1
+control-12 ipad-portrait-820x1180 records 1 findings 1
+control-12 ipad-landscape-1180x820 records 1 findings 1

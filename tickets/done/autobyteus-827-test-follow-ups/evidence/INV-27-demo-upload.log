@@ -1,0 +1,10 @@
+Check: INV-27-demo-upload
+Command: (cd autobyteus-web)  node tests/e2e/phone/mobile-demo-upload-probe.mjs
+Commit: f547dadce7
+Node: v22.23.1  Load: 88.15 132.04 155.83
+Tue Dec 29 10:21:45 CET 2026
+mobile-demo-upload iphone-440x956: 0 findings, 0 errors
+mobile-demo-upload ipad-portrait-820x1180: 0 findings, 0 errors
+mobile-demo-upload ipad-landscape-1180x820: 0 findings, 0 errors
+exit 0
+Tue Dec 29 10:22:38 CET 2026

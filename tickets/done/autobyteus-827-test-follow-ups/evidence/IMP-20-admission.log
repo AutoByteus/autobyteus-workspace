@@ -1,0 +1,16 @@
+Check: IMP-20-admission
+Command: (cd autobyteus-server-ts)  pnpm exec vitest run --no-watch --maxWorkers=1 tests/unit/agent-collaboration/execution/services/root-restore-admission.test.ts tests/unit/agent-team-execution/teams/root-team-run-termination.test.ts
+Commit: 21719fbc10
+Node: v22.23.1  Load: 34.24 47.63 70.09
+Tue Dec 29 10:57:38 CET 2026
+Environment: macOS arm64; clean env, temporary HOME (probes/check.sh)
+Excerpt: individual cases/files and summary; setup logs and traces omitted.
+ RUN  v4.1.12 /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-827-test-follow-ups/autobyteus-server-ts
+ ✓ tests/unit/agent-team-execution/teams/root-team-run-termination.test.ts (8 tests) 62ms
+ ✓ tests/unit/agent-collaboration/execution/services/root-restore-admission.test.ts (6 tests) 9ms
+ Test Files  2 passed (2)
+      Tests  14 passed (14)
+   Start at  10:57:39
+   Duration  6.19s (transform 3.39s, setup 252ms, import 5.36s, tests 71ms, environment 0ms)
+exit 0
+Tue Dec 29 10:57:45 CET 2026
