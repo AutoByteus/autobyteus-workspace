@@ -194,7 +194,7 @@ Environment E1: Linux, Node 22.23, `env -i`, scratch `HOME` and `TMPDIR`, no pro
 | IMP-14 | web typecheck, boundary and localization guards | `eca3f6b7fe` (pre) | E1 | web | — | `Pass` | `E/IMP-14-web-typecheck-guards.log` | `production errors: 0` |
 | IMP-15 | web setup probe in Chrome | `eca3f6b7fe` (pre) | E1, built server | desktop setup page | AC-004, AC-010 | `Pass` | `E/IMP-15-web-setup-probe.log`, `E/IMP-15-*.png` | S01–S06 `Pass` |
 | IMP-16 | phone probe, three cases | `eca3f6b7fe` (pre) | E1, built server and phone build | phone list, opening, Configure | AC-004 | `Pass` | `E/IMP-16-phone-probe.log`, `E/IMP-16-*.png` | `mobile-shell probe: Pass` |
-| IMP-17 | gates | `1c83ab3471` | E1 | repository | — | `Pass` | `E/IMP-17-gates.log` | module cycles `no new reciprocal folder pair` |
+| IMP-17 | gates, and the unused-code check of server and web | `1c83ab3471`, web `e1d5853cd0` | E1 | repository | — | `Pass` | `E/IMP-17-gates.log` | module cycles `no new reciprocal folder pair`; unused check: 0 in changed files |
 | IMP-18 | vitest: runtime-management, llm-management, available runtimes | `e1d5853cd0` | E1 | readers of the Codex client | — | `Pass` | `E/IMP-18-runtime-unit.log` | `705 passed (705)` |
 | IMP-19 | ticket probe `codex-exits-at-once.mjs` | `e1d5853cd0` | E1, built server | Codex client, real process | AC-006 | `Pass` | `E/IMP-19-codex-exits-at-once.log` | three `refused:` lines, `exit code 0` |
 

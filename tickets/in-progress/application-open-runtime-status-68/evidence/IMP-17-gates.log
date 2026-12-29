@@ -35,3 +35,6 @@ secret gate: PASS (no secrets found)
 
 --- tsc --noUnusedLocals --noUnusedParameters -p tsconfig.build.json (server, 1c83ab3471)
 42 findings in the tree, 0 in application-platform/launch-configuration, application-platform/runtime, runtime-management/codex/client
+
+--- vue-tsc --noEmit --noUnusedLocals --noUnusedParameters -p tsconfig.json (web, e1d5853cd0)
+150 findings in the tree, 0 in the changed web files
