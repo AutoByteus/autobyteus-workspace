@@ -1,12 +1,11 @@
 /** What a Codex app-server process that could not start, or ended on its own, is called. */
 import { existsSync, readdirSync } from "node:fs";
 import { agentRuntimeName } from "@autobyteus/agent-presentation-contracts";
-import { RuntimeKind } from "../../runtime-kind-enum.js";
 import type { CodexAppServerClientOptions } from "./codex-app-server-client-types.js";
 
 /** What the person who uses the agent reads when this node has no `codex` program: no path, and where to fix it. */
 const CODEX_NOT_INSTALLED_MESSAGE =
-  `${agentRuntimeName(RuntimeKind.CODEX_APP_SERVER)} isn't installed on this node. Install it in Settings → Agent Runtimes.`;
+  `${agentRuntimeName("codex_app_server")} isn't installed on this node. Install it in Settings → Agent Runtimes.`;
 
 /** The shell's "command not found", also what the shim of a runtime without a copy ends with (`runtime-shim.ts`). */
 const COMMAND_NOT_FOUND_EXIT_CODE = 127;
