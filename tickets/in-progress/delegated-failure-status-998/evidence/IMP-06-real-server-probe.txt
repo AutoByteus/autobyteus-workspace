@@ -1,0 +1,21 @@
+# check: IMP-06
+# command: (cd autobyteus-server-ts; RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND=/Users/normy/autobyteus_org/autobyteus-worktrees/delegated-failure-status-998/autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs pnpm exec vitest run tests/e2e/projects/projects/zz-998.e2e.test.ts -t P998 --no-watch)
+# commit: 07cd5913bd
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-29 05:26 CET, load 21.69 27.32 20.27
+# excerpt: result lines of the full log
+
+ ✓ tests/e2e/projects/projects/zz-998.e2e.test.ts (3 tests | 2 skipped) 4697ms
+     ✓ P998: a delegated team's failed member and a failed agent, live, stopped, worked again  2985ms
+ Test Files  1 passed (1)
+      Tests  1 passed | 2 skipped (3)
+exit 0
+
+# the answers the manager agent got, in order
+team idle: {"target_team_run_id":"dcm_duo_2c25e4_31715ed2d7444bec9bb0391b109b471f","name":"dcm_duo_2c25e4","status":"idle","members":[{"name":"lead","target_agent_run_id":"dcm_worker_4f742f_8a17559069cb47348e315fa3b2ec64e9","status":"idle"},{"name":"helper","target_agent_run_id":"dcm_writer_0bee9b_278573d7856a4d7cb466b5dbe7f04ef1","status":"stopped"}]}
+team live failed: {"target_team_run_id":"dcm_duo_2c25e4_31715ed2d7444bec9bb0391b109b471f","name":"dcm_duo_2c25e4","status":"error","members":[{"name":"lead","target_agent_run_id":"dcm_worker_4f742f_8a17559069cb47348e315fa3b2ec64e9","status":"error","reason":"Expected property name or '}' in JSON at position 1 (line 1 column 2)"},{"name":"helper","target_agent_run_id":"dcm_writer_0bee9b_278573d7856a4d7cb466b5dbe7f04ef1","status":"stopped"}]}
+team stopped: {"target_team_run_id":"dcm_duo_2c25e4_31715ed2d7444bec9bb0391b109b471f","name":"dcm duo 2c25e4","status":"stopped","members":[{"name":"lead","target_agent_run_id":"dcm_worker_4f742f_8a17559069cb47348e315fa3b2ec64e9","status":"stopped","reason":"Expected property name or '}' in JSON at position 1 (line 1 column 2)"},{"name":"helper","target_agent_run_id":"dcm_writer_0bee9b_278573d7856a4d7cb466b5dbe7f04ef1","status":"stopped"}]}
+agent live failed: {"target_agent_run_id":"dcm_writer_0bee9b_a75a77d6cce54092807e259007d4f841","name":"dcm_writer_0bee9b","status":"error","reason":"Expected property name or '}' in JSON at position 1 (line 1 column 2)"}
+agent stopped: {"target_agent_run_id":"dcm_writer_0bee9b_a75a77d6cce54092807e259007d4f841","name":"dcm writer 0bee9b","status":"stopped","reason":"Expected property name or '}' in JSON at position 1 (line 1 column 2)"}
+agent worked again: {"target_agent_run_id":"dcm_writer_0bee9b_a75a77d6cce54092807e259007d4f841","name":"dcm_writer_0bee9b","status":"idle"}
+agent stopped after work: {"target_agent_run_id":"dcm_writer_0bee9b_a75a77d6cce54092807e259007d4f841","name":"dcm writer 0bee9b","status":"stopped"}
