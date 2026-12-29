@@ -24,6 +24,7 @@ import { computed, ref, watch, onMounted, nextTick } from 'vue';
 import { useMarkdownSegments } from '~/composables/useMarkdownSegments';
 import { useAuthorizedObjectUrlMap } from '~/composables/useAuthorizedObjectUrl';
 import { useLocalization } from '~/composables/useLocalization';
+import { useRunViewFiles } from '~/composables/remoteRuns/remoteRunFile';
 import type { MarkdownImageResourceResolver } from '~/utils/markdownImageResource';
 import type { AbsoluteFilePathAction, ConversationFileLink } from '~/utils/eventMonitorFilePaths/absoluteFilePathAction';
 import MermaidDiagram from './MermaidDiagram.vue'; 
@@ -35,6 +36,7 @@ import 'katex/dist/katex.min.css';
 
 const props = defineProps<{
   content: string;
+  /** How this content's pictures load; without it the run view's rule, and outside a run view as written. */
   imageResourceResolver?: MarkdownImageResourceResolver;
   enableEventMonitorFileActions?: boolean;
 }>();
@@ -47,7 +49,8 @@ const emit = defineEmits<{
 
 const { t } = useLocalization();
 const contentRef = computed(() => props.content);
-const imageResourceResolverRef = computed(() => props.imageResourceResolver);
+const runViewFiles = useRunViewFiles();
+const imageResourceResolverRef = computed(() => props.imageResourceResolver ?? runViewFiles?.imageResourceResolver);
 const { parsedSegments, managedImageSources, fileActions } = useMarkdownSegments(
   contentRef,
   imageResourceResolverRef,
@@ -72,17 +75,17 @@ const applyManagedImageBindings = () => {
     'img[data-markdown-image-source]',
   );
   for (const image of managedImages) {
-    const source = image.dataset.markdownImageSource;
-    image.removeAttribute('src');
-    image.removeAttribute('data-markdown-image-error');
-    if (!source) continue;
-
+    const source = image.dataset.markdownImageSource ?? '';
     const resolvedUrl = resolvedUrlsBySource.value[source];
     if (resolvedUrl) {
-      image.src = `${resolvedUrl}${image.dataset.markdownImageFragment ?? ''}`;
-    } else if (errorsBySource.value[source]) {
-      image.dataset.markdownImageError = 'load-failed';
+      const src = `${resolvedUrl}${image.dataset.markdownImageFragment ?? ''}`;
+      // A picture that is shown is left alone when another one arrives.
+      if (image.getAttribute('src') !== src) image.src = src;
+    } else {
+      image.removeAttribute('src');
     }
+    if (errorsBySource.value[source]) image.dataset.markdownImageError = 'load-failed';
+    else image.removeAttribute('data-markdown-image-error');
   }
 };
 
