@@ -14,15 +14,15 @@
 - Relevant Architecture Review Revision IDs: `ARCH-REV-003`
 - Implementation Handoff Reviewed As Context: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-1001-application-name-language/tickets/in-progress/autobyteus-1001-application-name-language/implementation-handoff.md`
 - Implementation Revision Record Reviewed As Context: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-1001-application-name-language/tickets/in-progress/autobyteus-1001-application-name-language/implementation-revision-record.md`
-- Relevant Implementation Revision IDs: `IR-001`
+- Relevant Implementation Revision IDs: `IR-001`, `IR-002`
 - Code Review Revision Record: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-1001-application-name-language/tickets/in-progress/autobyteus-1001-application-name-language/code-review-revision-record.md`
-- Current Code Review Revision ID: `CRR-001`
-- Current Review Round: `1`
-- Review Scope: `Full Review`
-- Review Scope Evidence (round >1): `N/A`
-- Trigger: implementation handoff of IR-001
-- Prior Review Round Reviewed: `N/A`
-- Latest Authoritative Round: `1`
+- Current Code Review Revision ID: `CRR-002`
+- Current Review Round: `2`
+- Review Scope: `Full Re-Audit`
+- Review Scope Evidence (round >1): the fix changes shared shapes (the GraphQL type `Application`, the web's detail record). I read the whole round 2 diff and judged every check on the result; the code of `df4dd6b941..86cc9c0b53` that round 2 does not touch was read in full in round 1.
+- Trigger: implementation handoff of IR-002, which answers CRR-001
+- Prior Review Round Reviewed: `1` (`Fail`, CR-001 and CR-002)
+- Latest Authoritative Round: `2`
 - Failure-origin and delivery fields: `N/A`
 
 ## Routing Classification Review
@@ -31,11 +31,11 @@
 - Architectural risk: `High`
 - Selected route: `Implementation Review`
 - Independent source review required by the classification: `Yes`
-- Classification evidence or correction required: confirmed. The change adds a key to the public package contract and a GraphQL field; it stores nothing.
+- Classification evidence or correction required: confirmed. The change adds a key to the public package contract and a GraphQL field, and removes two unread GraphQL fields; it stores nothing.
 
 ## Review Scope
 
-- Changed implementation and behavior reviewed: the whole diff `df4dd6b941..86cc9c0b53` (77 files, +1298/-286). HEAD `1a22aa9a49` adds ticket documents only.
+- Changed implementation and behavior reviewed: `df4dd6b941..cbdb48faef`. New in round 2: `b817f8569e..cbdb48faef` (19 files, +50/-250), removal only. HEAD `1a9e1d8301` adds ticket documents and evidence only.
 - Files / areas reviewed: contracts parser, devkit validator and `release`, server manifest reader, provider, service and GraphQL types, web store, host, every place that names an application, docs, tests, test catalog.
 - Explicit exclusions: `autobyteus-web/generated/graphql.ts` was compared with its query and schema, not reviewed as source.
 - Base: `origin/personal` has nothing newer than the branch's base.
@@ -59,7 +59,7 @@
 | UC-006 | `Confirmed` | `readApplicationManifestTexts` never throws; wrong translations give `null` and the manifest's name | — |
 | UC-007 | `Confirmed` | The phone's screens read the same store | — |
 | UC-008 | `Confirmed` | `translations` is `null`; every text falls back | — |
-| UC-009 | `Confirmed` | `ApplicationSurface.vue` sends `manifestName` | — |
+| UC-009 | `Confirmed` | `ApplicationSurface.vue` sends `manifestName` and, from round 2, `localApplicationId` straight from the detail record: the same values as before (IMP-07 round 2: `pageStartName` "Garden Planner") | — |
 
 ## Supported Product Scenario And Reachability Gate (Mandatory)
 
@@ -74,12 +74,13 @@
 
 | Candidate ID | Observation Or Mechanism | Scenario / Contract ID | Reality Check | Forward Path / Lifecycle / Consequence | Evidence | Disposition | Scope, if promoted | Reason / Proportionate Response |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| C-01 | Code that nothing in the product reaches stays in four touched places | CT-01 | N/A, structure | Readers and tests keep serving members that no screen uses | Findings, CR-001 | `Promote` | `This ticket` | Touched files; removal only |
-| C-02 | Four new spec files or cases name the wrong requirement IDs | CT-01, naming and readability | N/A, structure | Whoever checks coverage by ID is misled | Findings, CR-002 | `Promote` | `This ticket` | The change adds these comments; text only |
+| C-01 | Code that nothing in the product reaches stays in four touched places | CT-01 | N/A, structure | Readers and tests keep serving members that no screen uses | CR-001 (resolved in round 2) | `Promote` | `This ticket` | Touched files; removal only |
+| C-02 | Four new spec files or cases name the wrong requirement IDs | CT-01, naming and readability | N/A, structure | Whoever checks coverage by ID is misled | CR-002 (resolved in round 2) | `Promote` | `This ticket` | The change adds these comments; text only |
 | C-03 | The host's unforced read answers the former node's list from Apollo's cache after a node switch | SC-03 | Nobody: a desktop window binds its node once, at its start (`autobyteus-web/plugins/20.windowNodeBootstrap.client.ts`). Only the phone binds later, and it does not mount this host | — | Code read | `Reject` | — | Not reachable |
 | C-04 | After a package change the host may read the cached old list before the package store's own read | SC-03 | A user who updates an application while one runs | The package store's forced read replaces it at once; no lasting effect | `autobyteus-web/stores/applicationPackagesStore.ts:76,81` | `Reject` | — | No consequence |
 | C-05 | `getCatalogEntryById` prefers a held detail record to a newer list entry, so a running row can keep an old name after the package changed outside this window (for example `autobyteus-app dev`) | SC-02 | An application developer who adds a translation while the application runs | The next opening of the application reads the detail again (`ApplicationShell.vue:153`, forced). The lookup is the same on the base, where a changed `name` behaves alike | Code read on both commits | `Reject` | — | Not introduced here and heals by itself; named under Residual Risks |
 | C-06 | The run list's folder tile shows one Chinese character while cards show two | SC-02 | — | The tile's own rule, as on the base; its test pins it | Code read | `Reject` | — | A preference |
+| C-07 | The detail record lost its nested `technicalDetails` and the query its second fragment | CT-01 | N/A, structure | One field was left, so the wrapper had no use; every reader moved | `git grep -w technicalDetails`: no hit outside tickets | `Reject` | — | A right consequence of CR-001, not a problem |
 
 ## Structural / Design Checks
 
@@ -100,24 +101,24 @@
 | No unjustified duplication | 4 | `Pass` | No second lookup or fallback rule found | — |
 | Empty indirection | 4 | `Pass` | No forwarding layer added | — |
 | Authoritative Boundary Rule | 4 | `Pass` | The records with `translations` stay in the store; no screen reads them | — |
-| Dependency graph | 5 | `Pass` | `node scripts/module-cycles/check.mjs --base df4dd6b941`: 0 new reciprocal folder pairs, exit 0; pairs 75/217/248 at depths 1/2/3, unchanged. Contracts files 19 → 20, web 1739 → 1740 | — |
+| Dependency graph | 5 | `Pass` | Round 1: 0 new reciprocal folder pairs, pairs 75/217/248 at depths 1/2/3 unchanged. Round 2 removes edges only; the recorded check on `cbdb48faef` says no new reciprocal folder pair, exit 0 (`evidence/IMP-06-gates-round-2.txt`) | — |
 | Visible dependencies | 5 | `Pass` | `definitionOwnership.ts` and `agentDefinitionOriginGroups.ts` take `nameOf` and the locale as arguments | — |
-| Interface clarity | 6 | `Pass` | `nameOf(applicationId, recordedName)`: one subject, explicit id | — |
+| Interface clarity | 6 | `Pass` | `nameOf(applicationId, recordedName)`: one subject, explicit id. The provider's constructor no longer takes arguments it ignores | — |
 | Separation of concerns | 7 | `Pass` | — | — |
 | File placement | 7 | `Pass` | `utils/application/applicationText.ts`, `application-translations.ts` | — |
 | Flat-vs-over-split layout | 7 | `Pass` | — | — |
-| Naming quality | 8 | `Fail` | Names are right (`manifestName`, shown `name`, `nameOf`). Comments in four specs cite wrong IDs | CR-002 |
-| Patch-on-patch complexity | 9 | `Pass` | — | — |
-| Test scenarios and assertions clear and requirement-aligned | 11 | `Pass` | The real store filled through the node's answer; asserted texts are the requirement's. The wrong IDs are CR-002 | — |
+| Naming quality | 8 | `Pass` | `manifestName`, shown `name`, `nameOf`; the four specs cite the right IDs | — |
+| Patch-on-patch complexity | 9 | `Pass` | Round 2 reshapes and removes; it adds no layer | — |
+| Test scenarios and assertions clear and requirement-aligned | 11 | `Pass` | The real store filled through the node's answer; asserted texts are the requirement's. Round 2 keeps every assertion about living behavior: the stale-answer cases read `getApplicationById` and `getCatalogEntryById` | — |
 | Fixtures and helpers reusable | 11 | `Pass` | `test-support/applicationCatalogFixture.ts` | — |
-| No stale or compatibility-only tests | 11 | `Pass` | The moved listing-text spec left nothing behind | — |
+| No stale or compatibility-only tests | 11 | `Pass` | The case of the removed `applicationIdOfPackage` went with it | — |
 | Test Plan And Placement: tests outside the picked groups | 11 | `Pass` | None | — |
 | Test Plan And Placement: folder and name | 11 | `Pass` | Added: `application-translations`, `application-resolver-translations`, `applications-language`, `applicationShownNames`, `ApplicationFullModeHost.catalogLoad`, `mobileApplicationsLanguage`; moved: `applicationText`. Each is in its group's folder with a name that says what it proves | — |
 | Test Plan And Placement: catalog entries and check | 11 | `Pass` | The emptied `app-catalog` folder line is removed; IMP-06 exit 0 | — |
 | Test Plan And Placement: Group Evaluation | 11 | `Pass` | An answer for each group with changed tests; the files bear it out | — |
-| API/E2E readiness | 11 | `Pass` | Checks IMP-01 to IMP-09 recorded with evidence | — |
+| API/E2E readiness | 11 | `Pass` | IMP-02 to IMP-08 again on `fa5ab5dd72`, all pass; IMP-01 and IMP-09 stand, no SDK package or build input changed | — |
 
-I read the recorded evidence of IMP-01 to IMP-09 and did not rerun it. I ran only the module graph comparison and searches.
+I read the recorded evidence of both rounds and did not rerun it. In round 2 I ran searches only.
 
 ## Source File Size And Structure Audit
 
@@ -128,14 +129,15 @@ Effective non-empty lines by `grep -c '[^[:space:]]'`. No changed source file is
 | `autobyteus-application-sdk-contracts/src/application-translations.ts` | 0 | 58 | `Pass` | `Pass` |
 | contracts `src/index.ts`; `src/manifests.ts` | 442; 31 | 443; 34 | `Pass` | `Pass` |
 | devkit `application-root-validator.ts`; `listing-entry.ts` | 162; 82 | 172; 86 | `Pass` | `Pass` |
-| server `file-application-bundle-provider.ts` | 451 | 453 | `Pass` | `Pass` |
+| server `file-application-bundle-provider.ts` | 451 | 449 | `Pass` | `Pass` |
 | server `application-bundle-service.ts`; `application-manifest.ts` | 373; 262 | 374; 278 | `Pass` | `Pass` |
-| server `api/graphql/types/application.ts`; `models.ts` | 133; 79 | 143; 83 | `Pass` | `Pass` |
+| server `api/graphql/types/application.ts`; `models.ts` | 133; 79 | 105; 83 | `Pass` | `Pass` |
 | server `application-catalog-snapshot.ts`; `unavailable-application.ts` | 23; 24 | 26; 27 | `Pass` | `Pass` |
-| web `stores/applicationStore.ts` | 291 | 319 | `Pass` | `Pass` (+70/-36) |
+| web `stores/applicationStore.ts` | 291 | 285 | `Pass` | `Pass` |
 | web `ApplicationSurface.vue`; `pages/applications/index.vue` | 370; 247 | 370; 247 | `Pass` | `Pass` |
 | web `ApplicationFullModeHost.vue`; `AgentList.vue` | 215; 284 | 221; 290 | `Pass` | `Pass` |
 | web `VaultOtherSecretsTab.vue`; `utils/application/applicationText.ts` | 49; 0 | 60; 14 | `Pass` | `Pass` |
+| web `applicationsPageStore.ts`; `applicationQueries.ts` | 170; 67 | 167; 56 | `Pass` | `Pass` |
 | Other changed web files (largest `AgentDetail.vue`) | up to 201 | up to 203 | `Pass` | `Pass` |
 
 ## Legacy / Backward-Compatibility Verdict
@@ -144,24 +146,17 @@ Effective non-empty lines by `grep -c '[^[:space:]]'`. No changed source file is
 | --- | --- | --- |
 | No backward-compatibility mechanisms in changed scope | `Pass` | — |
 | No legacy old-behavior retention in changed scope | `Pass` | `applicationListingTextOf`, `ApplicationListingTranslations`, `readApplicationManifestName`: 0 hits outside tickets |
-| Dead code removed in the touched files and modules (Core Principle 17) | `Fail` | CR-001 |
+| Dead code removed in the touched files and modules (Core Principle 17) | `Pass` | CR-001 resolved. I searched every export, store member, method and field of the 36 touched source files for a reader outside tests: none is left without one |
 
 ## Dead / Obsolete / Legacy Items Requiring Removal
 
-All four were already dead on the base; the change edits their files. Lines are at `86cc9c0b53`.
-
-| Item / Path | Type | Evidence | Why It Must Be Removed | Required Action |
-| --- | --- | --- | --- | --- |
-| `clearError`, `autobyteus-web/stores/applicationStore.ts:329`, returned at `:373` | `DeadCode` | `git grep -nP "\bclearError\b" -- autobyteus-web`: callers use the package, skill and tool stores' own; none uses this one | Nothing calls it | Remove |
-| `applicationDetails` in the store's return, `applicationStore.ts:363` | `DeadCode` | Outside the store only `applicationStore.spec.ts` reads it | Exposed for tests only (`DESIGN.md` rule 11) | Keep it inside; the spec reads `getApplicationById` |
-| `listBundles`, `autobyteus-server-ts/src/application-bundles/providers/file-application-bundle-provider.ts:438` | `DeadCode` | Only `file-application-bundle-provider.test.ts` and `application-team-start-admission.test.ts:51` call it | Production code held for tests | Remove; the tests read `getCatalogSnapshot(...).applications` |
-| `writable` and `bundleResources` on the detail path: `applicationStore.ts` types `ApplicationExecutionResourceKind`, `ApplicationBundleResource`, `ApplicationTechnicalDetails`, the query record and `toDetailRecord`; `graphql/queries/applicationQueries.ts`; `autobyteus-server-ts/src/api/graphql/types/application.ts:55,58,126-127,164-165` | `DeadCode` | The product reads only `technicalDetails.localApplicationId` (`ApplicationSurface.vue:311`). No query of the devkit, the samples or the E2E tests selects the two fields | Data sent and mapped for no reader | Remove from the web types, mapping, query and GraphQL type, with resource types that then have no use. The server's domain fields stay: the server reads them |
+None. The four items of round 1 are removed, and so are three more that the implementation engineer found: `applicationStore.applicationIdOfPackage`, `applicationsPageStore.opened` and the ignored constructor arguments of `FileApplicationBundleProvider`. Each was read by tests only, or by nothing.
 
 ## Docs-Impact Verdict
 
-- Docs impact: `Yes`, for CR-001 only
-- Why: the ticket's own documents are complete and match the code; two pages name the fields to remove.
-- Files or areas likely affected: `autobyteus-web/docs/applications.md` (the detail fetch's list), `autobyteus-server-ts/docs/modules/applications.md:235`
+- Docs impact: `Yes`, done in this ticket
+- Why: the two pages that named the removed fields now say what the detail record holds and that a bundle's contents stay on the node.
+- Files or areas likely affected: none left
 
 ## Additional Material Premise Validation
 
@@ -185,36 +180,16 @@ New or reclassified premises: `None`
 | 5 | `Dependency Graph And Direction` | `10` | — |
 | 6 | `API / Interface / Query / Command Clarity` | `10` | — |
 | 7 | `Separation Of Concerns And File Placement` | `10` | — |
-| 8 | `Naming Quality And Local Readability` | `9.5` | CR-002 |
+| 8 | `Naming Quality And Local Readability` | `10` | — |
 | 9 | `No Backward-Compatibility / No Legacy Retention` | `10` | — |
-| 10 | `Cleanup Completeness` | `8` | CR-001 |
+| 10 | `Cleanup Completeness` | `10` | — |
 | 11 | `Tests And API/E2E Readiness` | `10` | — |
 
-- Overall: `9.8`
+- Overall: `10`. CR-001 and CR-002 are resolved, verified in the code at `cbdb48faef`.
 
 ## Findings
 
-### CR-001 — Dead code stays in touched files
-
-- Severity and category: `Medium`, category 10
-- Protects: Core Principle 17 and `DESIGN.md` rule 11 (CT-01); candidate C-01
-- Problem: the four items in the table above have no reader in the product. The store and the server keep types, mapping, query fields and methods that only tests use. The handoff says the dead code in touched files is removed.
-- Required action: remove the four items as the table says, regenerate `autobyteus-web/generated/graphql.ts`, update the two docs, the web fixture and the touched tests, and run the two typechecks (update a baseline whose count falls), the touched specs and the check of the generated file. It is removal only; no behavior changes.
-- Classification and owner: `Local Fix`, implementation engineer
-
-### CR-002 — Four specs cite the wrong requirement IDs
-
-- Severity and category: `Low`, category 8
-- Protects: the requirements' traceability; candidate C-02
-- Problem: a reader who looks for a criterion's test by its ID is misled.
-- Classification and owner: `Local Fix`, implementation engineer. By itself it would not fail the review.
-
-| Place (`autobyteus-web/`) | Says | The case covers |
-| --- | --- | --- |
-| `components/applications/__tests__/applicationShownNames.spec.ts:27` | REQ-004, UC-005, UC-006; AC-005, AC-006 | REQ-003, REQ-004, UC-004, UC-006; AC-005, AC-007 |
-| `components/applications/fullMode/__tests__/ApplicationFullModeHost.catalogLoad.spec.ts:29` | DS-003, UC-005 | DS-003, UC-004, UC-008; AC-005, AC-012 |
-| `pages/__tests__/app-pages/applications-language.spec.ts:21` | UC-002, UC-003, UC-007; AC-002, AC-004, AC-007 | UC-002, UC-003, UC-006; AC-003, AC-004, AC-007 |
-| `stores/__tests__/app-pages/applicationStore.spec.ts:255` and `:295` | AC-002, AC-004; AC-005, AC-006 | AC-003, AC-004; AC-005, AC-007 |
+None. CR-001 and CR-002 are resolved (`code-review-revision-record.md`, CRR-002).
 
 ## Follow-ups
 
@@ -222,11 +197,11 @@ New or reclassified premises: `None`
 
 ## Classification
 
-`Local Fix`, owned by implementation.
+`N/A` (`Pass`)
 
 ## Recommended Recipient
 
-- `/implementation_engineer`. The fix returns through this review, then API/E2E.
+- `/api_e2e_engineer`; `/implementation_engineer` gets an informational note.
 
 ## Residual Risks
 
@@ -235,11 +210,11 @@ New or reclassified premises: `None`
 
 ## Latest Authoritative Result
 
-- Review Decision: `Fail`
+- Review Decision: `Pass`
 - Review Entry Point: `Implementation Review`
 - Supported Product Scenario Gate: `Pass`
 - Material-Premise Gate: `Pass`
-- Score: overall `9.8/10`; category 8 `9.5` (CR-002), category 10 `8` (CR-001)
+- Score: overall `10/10`; no category below `10`
 - Failure Origin: `N/A`
-- Recommended Recipient: `/implementation_engineer`
-- Notes: behavior, contract, ownership, dependencies and tests hold. Only cleanup keeps this round from passing.
+- Recommended Recipient: `/api_e2e_engineer`
+- Notes: round 2 removes unread code and corrects four comments; no behavior changes.
