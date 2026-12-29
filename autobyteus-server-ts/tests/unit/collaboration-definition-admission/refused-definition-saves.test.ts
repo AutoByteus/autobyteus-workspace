@@ -9,6 +9,7 @@ import { AgentTeamDefinition, AgentTeamDefinitionUpdate, TeamMember } from "../.
 import type { ApplicationBundleService } from "../../../src/application-bundles/services/application-bundle-service.js";
 import { createBundleBackedDefinitionServices } from "../../../src/application-platform/definitions/create-bundle-backed-definition-services.js";
 import type { AppConfig } from "../../../src/config/app-config.js";
+import type { DefaultLaunchConfig } from "../../../src/launch-preferences/default-launch-config.js";
 import { createDiskDefinitionServices } from "../../helpers/agent-package-definitions-test-support.js";
 
 /** autobyteus-158: a refused save of an AgentOrg or Team leaves no folder behind and names the file that is broken. */
@@ -134,7 +135,7 @@ describe.each(["org", "team"] as const)("a save of a package %s whose file is br
     return {
       md,
       read: async () => (kind === "org" ? orgs.getDefinitionById("shipped") : teams.getDefinitionById("shipped")),
-      update: async (expectedRevision: string, change: { description?: string; defaultLaunchConfig?: Record<string, unknown> }) => (kind === "org"
+      update: async (expectedRevision: string, change: { description?: string; defaultLaunchConfig?: DefaultLaunchConfig }) => (kind === "org"
         ? orgs.updateDefinition("shipped", new AgentOrgDefinitionUpdate({ ...change, expectedRevision }))
         : teams.updateDefinition("shipped", new AgentTeamDefinitionUpdate({ ...change, expectedRevision }))),
     };
@@ -144,7 +145,7 @@ describe.each(["org", "team"] as const)("a save of a package %s whose file is br
     const f = await open();
     const revision = (await f.read())!.revision!;
     await fs.writeFile(f.md, "{ broken");
-    const launch = { runtimeKind: "codex_app_server", llmModelIdentifier: "gpt-5.5" };
+    const launch = { runtimeKind: "codex_app_server", llmModelIdentifier: "gpt-5.5", llmConfig: null };
     expect((await f.update(revision, { defaultLaunchConfig: launch })).defaultLaunchConfig).toMatchObject(launch);
     await expect(f.update(revision, { description: "Edited" })).rejects.toMatchObject({
       code: "DEFINITION_CONTRACT_INVALID", message: expect.stringContaining(f.md),
