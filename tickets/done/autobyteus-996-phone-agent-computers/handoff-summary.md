@@ -29,9 +29,16 @@ Judged `Sufficient` from the evidence; no user check needed. All 8 acceptance cr
 
 Approved by the user (DEC-003): a new beta after the merge, then the application SDK on npm as a patch. No stable release.
 
+Both are published (2026-12-29): beta `v1.5.22-beta.5`, then the four packages at 0.9.1, which need that beta or later. The beta also carries autobyteus-998. The release smoke check passed on all rows, no waiver. GitHub dropped the Mac builds for want of a runner; they passed on rerun. Detail: `release-deployment-report.md`.
+
+## Changed at delivery
+
+- This computer's name was removed from two lines of one evidence log before the first push; the same name is already in about 2,600 files of earlier tickets (FU-006).
+- One guide corrected (`docs-sync-report.md`).
+
 ## Follow-ups
 
-`follow-ups.md`, FU-001 to FU-005. FU-003 and FU-004 were sent to the Project Task Manager. FU-001, FU-002 and FU-005 go out with the Solution Designer's result.
+`follow-ups.md`, FU-001 to FU-006. FU-003 and FU-004 were sent to the Project Task Manager. FU-001, FU-002, FU-005 and FU-006 go out with the Solution Designer's result.
 
 ## Documents
 

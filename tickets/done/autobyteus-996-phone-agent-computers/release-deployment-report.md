@@ -7,14 +7,15 @@ Merge into `origin/personal`, a new AutoByteus beta, then the application SDK on
 ## Project Release Guide
 
 - Release guide: `RELEASE.md` at the repository root, as on `origin/personal` `1b88350f44`
-- Deviations from the guide and why: none so far
+- Deviations from the guide and why: none
+- Proposed guide fix, not made (also proposed in autobyteus-986 and 995): under "Application SDK packages (npm)", Dry run, say that pushing the merge already starts a `verify` run when it touches the workflow's paths.
 
 ## Handoff Summary
 
 - Handoff summary artifact: `handoff-summary.md`
 - Handoff summary status: `Updated`
 - Delivery revision record: `delivery-revision-record.md`
-- Current delivery revision ID: `DR-001`
+- Current delivery revision ID: `DR-002`
 
 ## Initial Delivery Integration Refresh
 
@@ -50,6 +51,8 @@ Two lines of `evidence/API-16-android-access-ends.log` held this computer's name
 | `512b30c7e1` | `ad4ca40dfd` |
 
 The product commits (`aec0f19ceb` to `08f12bb57a`) are unchanged.
+
+This removes little: the same name is already in about 2,600 files of earlier tickets on public `personal`, mostly the `hostname` field of saved server logs. Recorded as FU-006; history was not touched.
 
 ## Verification
 
@@ -90,24 +93,77 @@ The product commits (`aec0f19ceb` to `08f12bb57a`) are unchanged.
 
 ## Version / Tag / Release Commit
 
-Not yet: recorded after publication.
+| Release | Commit | Tag | Published (2026-12-29) |
+| --- | --- | --- | --- |
+| AutoByteus `1.5.22-beta.5` (pre-release) | `f547dadce7` | `v1.5.22-beta.5` | complete at 10:48 UTC |
+| Application SDK `0.9.1`, needs AutoByteus `1.5.22-beta.5` or later | `2b3c5294be` (version commit `09fd3c9390`) | `application-sdk-v0.9.1` | by 11:06 UTC |
 
 ## Repository Finalization
 
 - Ticket branch: `codex/autobyteus-996-phone-agent-computers`
+- Ticket branch commit result: `Completed`, tip `56de2710b4`
+- Ticket branch push result: `Completed`, after the secret gate and the privacy check
 - Finalization target: `origin`, `personal`
-- Repository finalization status: `In progress`
+- Target advanced after verification: `No`
+- Merge into target result: `Completed`, `2592caa9e1` (`--no-ff`, tree equal to the ticket tip)
+- Push target branch result: `Completed`, then `f547dadce7` (beta release commit) and `2b3c5294be` (SDK merge)
+- User's checkout (`autobyteus-workspace-superrepo`): updated by fast-forward to `2b3c5294be`; his 58 uncommitted entries untouched, no collision. Fast-forwarded once more after the commit of these records
+- Repository finalization status: `Completed`
 
 ## Release / Publication / Deployment
 
 - Applicable: `Yes`
 - Method: `Project Release Guide` (`scripts/desktop-release.sh beta`; SDK tag `application-sdk-v0.9.1`)
-- Release/publication/deployment result: `In progress`
+- This beta ships two tickets: this one and autobyteus-998 (merged since `v1.5.22-beta.4`). The notes carry both
+
+### Checks before the beta tag (on `2592caa9e1`)
+
+- `check_licensing.py`, `check_repository_artifact_hygiene.py`, secret gate `v1.5.22-beta.4..HEAD` (25 commits): pass.
+- Extensions catalog and applications listing: the built-in keys equal the repositories', the assets are present, `voice-input` is listed, a built node verifies the released listing (`status: verified`, 2 entries).
+- `release_smoke.py`: **PASS**, all 15 rows. Claude (3), Codex (3), Grok 2.0.31 (3), Grok 1.0.122 and 2.0.31 with a local model, Antigravity (2), AutoByteus (2). Models: `haiku`, `gpt-5.6-luna`, `grok-4.7`. No waiver.
+- Signed-in Grok 2.0.31 check: pass (1 test; instruction marker present, one `list_available_agents`, turn completed, totals equal). Plan usage within the limit, on-demand use not increased.
+
+### Pipelines
+
+| Workflow | Run | Result |
+| --- | --- | --- |
+| Server Docker Release | 52488902179 | success |
+| Android APK Release | 52488902234 | success |
+| iOS App Store Connect Release (TestFlight) | 52488902429 | success |
+| Desktop Release | 52488902349 | success on attempt 4 |
+| Application SDK verify, ticket branch | 52486221525 | success |
+| Application SDK verify, `personal` push of the ticket merge | 52486968841 | success |
+| Application SDK verify, release branch | 52489059781 | success |
+| Application SDK verify, `personal` push of the SDK merge | 52504487028 | success |
+| Application SDK release, tag (verify and publish) | 52505100187 | success |
+
+| Failed Run And Job | Classification | Log Lines That Show The Cause | Action | Result |
+| --- | --- | --- | --- | --- |
+| 52488902349 attempts 1 and 2, macOS ARM64 and Intel x64; attempt 3, macOS ARM64 | `Platform` | "The job was not acquired by Runner of type hosted even after multiple attempts"; "Due to capacity constraints, jobs targeting macOS arm64 runners may experience longer queue times." | automatic rerun of the failed jobs | Intel passed on attempt 3, ARM64 on attempt 4 |
+
+The dropped Mac builds delayed the beta: tagged about 09:14 UTC, complete at 10:48 UTC.
+
+### Published artifacts checked
+
+- Beta: pre-release with 30 assets, the same set of names as `v1.5.22-beta.4`; server package signatures and digests, APK digest, updater manifests (newer than the server files) and Windows Linux archive parts check out. Docker `:beta` is the new image (amd64, arm64). GitHub "Latest" and Docker `:latest` are still 1.5.21.
+- Beta notes: published from `release-notes.md` together with autobyteus-998's fix and known gap.
+- SDK: the four packages are `0.9.1` and `latest` on npm; each `dist.integrity` equals the sha512 of the tag run's tarball; `verify-packed --registry` from the tagged commit passed; a clean npm install of the frontend SDK holds the fix.
+- Release/publication/deployment result: `Completed`
+- Release notes handoff result: `Used`
 
 ## Post-Finalization Cleanup
 
 - Dedicated ticket worktree path: `autobyteus-worktrees/autobyteus-996-phone-agent-computers`
-- Status: `In progress`
+- Worktree cleanup result: `Completed`
+- Worktree prune result: `Completed`
+- Local ticket branch cleanup result: `Completed` (`codex/…`, two `finalize/…`, `release/application-sdk-0.9.1`, all merged)
+- Remote branch cleanup result: `Completed` (`ls-remote` shows neither pushed branch)
+- Also removed: the delivery's release-smoke temporary folder; its scratch folder is removed last
+
+## Release Notes Summary
+
+- Release notes artifact created before finalization: `release-notes.md`
+- Release notes status: `Updated`
 
 ## Environment Or Persisted-Data Transition Notes
 
@@ -121,8 +177,9 @@ Revert the merge on `personal` and cut a new beta; no data migration is involved
 ## Final Status
 
 - Verification complete: `Yes`
-- Repository finalization complete: `No`
-- Release complete: `No`
-- Safe cleanup complete: `No`
+- Repository finalization complete: `Yes`
+- Release complete: `Yes`
+- Safe cleanup complete: `Yes`
 - Unresolved blocker: `None`
-- Successful terminal package eligible for return: `No`
+- Successful terminal package eligible for return: `Yes`
+- Terminal package: sent to the Solution Designer after the commit of these records

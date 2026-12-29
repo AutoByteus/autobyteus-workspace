@@ -5,6 +5,7 @@
 | Revision ID | Entry Point / Trigger | Prior Result | Current Result | Affected Canonical Artifacts |
 | --- | --- | --- | --- | --- |
 | DR-001 | `code_reviewer`, CRR-002 Pass | N/A | Verified; finalization and release in progress | `docs-sync-report.md`, `handoff-summary.md`, `release-deployment-report.md`, `release-notes.md` |
+| DR-002 | Beta and application SDK 0.9.1 published | Verified; in progress | Delivery completed | `release-deployment-report.md`, `handoff-summary.md`, `follow-ups.md` |
 
 ## Revision Entries
 
@@ -23,3 +24,12 @@
 - Why this baseline was recorded: first delivery-stage result
 - Next recipient/action: the release, then `Delivery Completed` to `/solution_designer`
 - Remaining blockers, rollback concerns, or untested scope: no physical phone or iPhone
+
+### DR-002 — Releases published, delivery completed
+
+- Delivery round and trigger: round 1; both releases of DEC-003 are out
+- Prior authoritative result: DR-001, verified, release in progress
+- Current authoritative result: merged (`2592caa9e1`), beta `v1.5.22-beta.5` and application SDK 0.9.1 published, ticket worktree and branches removed
+- Release/publication/deployment report: `release-deployment-report.md`
+- Terminal return to the Solution Designer: `Eligible`
+- Remaining blockers, rollback concerns, or untested scope: no blocker; no physical phone or iPhone
