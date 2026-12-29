@@ -54,8 +54,10 @@ export const checkReading = async (frame, tag, before) => {
   assert(zh ? reading.lines === 1 : reading.lines > 1, JSON.stringify(reading));
   if (before) {
     assert.deepEqual(reading.replies, before.replies);
-    assert(Math.abs(reading.offset - before.offset) < 1, JSON.stringify(reading));
-    if (zh) assert(before.scroll - reading.scroll > 40, 'step reflow must actually move the scroll offset');
+    // Each switch rounds its new scrollTop to the nearest pixel. Two half-pixel
+    // ties can round the same way, so compare to the entry just before this switch.
+    assert(Math.abs(reading.offset - before.offset) <= 0.5, JSON.stringify(reading));
+    assert((zh ? before.scroll - reading.scroll : reading.scroll - before.scroll) > 40, 'step reflow must actually move the scroll offset');
   }
   return reading;
 };

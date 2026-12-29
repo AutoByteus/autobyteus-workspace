@@ -615,7 +615,7 @@ try {
         && await page.locator('[data-testid="application-full-mode"]:not([aria-hidden]) [data-testid^="application-kept-page-"]:not([aria-hidden])').isVisible()
         && await frame.locator('#note').isVisible());
       const step = { language, kept, returned: await checkPage(frame, tags), row: (await row.innerText()).trim(), note: await frame.inputValue('#note'), sameLoad: (await frame.evaluate(() => window.__loadId)) === loadId };
-      step.reading = await checkReading(frame, language, observed.reading);
+      step.reading = await checkReading(frame, language, observed.steps.at(-1)?.reading ?? observed.reading);
       await shot(page, `NL-03-entered-${language}`);
       await rowMenu.click();
       const menu = page.locator('[data-testid="application-controls-menu-row"]');
