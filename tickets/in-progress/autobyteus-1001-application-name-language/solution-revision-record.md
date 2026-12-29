@@ -4,7 +4,7 @@
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | SR-001 | Mixed (requirements and design) | Task autobyteus-1001, the user's words of 2026-12-29 | N/A | N/A | Requirements Approved, design Ready | UC-001 to UC-009, REQ-001 to REQ-009, DEC-001 to DEC-004 | Architecture Design Complete; ARCH-REV-001 Fail |
 | SR-002 | Design | ARCH-REV-001 on SR-001 (`design-review-report.md`) | AR-001, AR-002, AR-003, AR-004 | Design Fail (Design Impact) | Requirements Approved, design Ready | UC-002, UC-004, UC-008; REQ-003, REQ-005, REQ-008; AC-003, AC-012 | Architecture Design Complete; ARCH-REV-002 Fail |
-| SR-003 | Design | ARCH-REV-002 on SR-002 (`design-review-report.md`) | AR-005 | Design Fail (Design Impact) | Requirements Approved, design Ready | UC-008; REQ-008; AC-012 | Architecture Design Complete |
+| SR-003 | Design | ARCH-REV-002 on SR-002 (`design-review-report.md`) | AR-005 | Design Fail (Design Impact) | Requirements Approved, design Ready | UC-008; REQ-008; AC-012 | Architecture Design Complete; ARCH-REV-003 Pass (`df4dd6b941`) |
 
 ### SR-001: An application's name and description in the user's language
 
