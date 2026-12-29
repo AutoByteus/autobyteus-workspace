@@ -86,6 +86,7 @@ import { AgentRunPlatformNotices } from "../agent-execution/domain/agent-run-pla
 import { composeUpdateNotifications, type UpdateNotifications } from "./update-notifications-composition.js";
 import { composeAgentRuntimeStatus, type AgentRuntimeStatusHandle } from "./agent-runtime-status-composition.js";
 import { composeModelRouting } from "./model-routing-composition.js";
+import { closeEvaluationInstances, composeEvaluationInstances } from "./evaluation-instance-composition.js";
 import { composeRunEvents } from "./run-events-composition.js";
 import { composeNodeExtensions } from "./extensions-composition.js";
 import { composeFileShares } from "./file-shares-composition.js";
@@ -185,7 +186,7 @@ export const buildStudioServer = async (input: {
     collaboration?.release();
     releaseModelRouting?.();
     releaseRunEvents?.();
-    await closeStudioProcessResources({
+    await Promise.all([closeEvaluationInstances(), closeStudioProcessResources({
       hostDefinitionServices,
       agentPackageDefinitionFeed,
       agentToolsMcpHost,
@@ -195,7 +196,7 @@ export const buildStudioServer = async (input: {
       updateNotifications,
       studioApiHandle,
       agentRuntimeStatus,
-    }).finally(() => releaseAgentKits?.()); // after the runs have ended
+    }).finally(() => releaseAgentKits?.())]); // kits after the runs have ended; evaluation instances at the same time
   };
 
   const stopFileWatchesForProcessExit = (): void => stopStudioFileWatchesForProcessExit({ agentPackageDefinitionFeed, platformNotices });
@@ -361,6 +362,7 @@ export const buildStudioServer = async (input: {
     releaseApplicationHost = applicationRuns.bind(currentApplicationRuntime.hostManagement);
     // autobyteus-752 DS-009: the computer sweeps start once the application side listens to the computers.
     void computers.manager.start();
+    await composeEvaluationInstances({ appConfig: input.appConfig, running: running.runningAgents, containers: taskSide.containers, history: restartResume.history });
     const runModelConfigService = new StudioRunModelConfigService({
       modelSelectionService: modelSelectionValidator,
       applicationRunOwnership: currentApplicationRuntime.hostManagement.runOwnership,

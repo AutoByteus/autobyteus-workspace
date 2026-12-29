@@ -22,7 +22,7 @@ export const EVALUATION_INSTANCE_LIMITS = Object.freeze({
   closeMs: 7_000,
 });
 
-export type EvaluationInstanceLimits = typeof EVALUATION_INSTANCE_LIMITS;
+export type EvaluationInstanceLimits = Readonly<Record<keyof typeof EVALUATION_INSTANCE_LIMITS, number>>;
 
 export type EvaluationInstanceRefusalCode =
   | "EVALUATION_INSTANCE_UNAVAILABLE"

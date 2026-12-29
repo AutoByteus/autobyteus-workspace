@@ -1,0 +1,77 @@
+import { ParameterDefinition, ParameterSchema, ParameterType } from "autobyteus-ts/utils/parameter-schema.js";
+import { EvaluationInstanceRefusal, type StartedEvaluationInstance } from "../../evaluation-instances/evaluation-instance-calls.js";
+import { findEvaluationInstances, type EvaluationInstances } from "../../evaluation-instances/evaluation-instances.js";
+
+export const START_EVALUATION_INSTANCE_TOOL_NAME = "start_evaluation_instance";
+export const STOP_EVALUATION_INSTANCE_TOOL_NAME = "stop_evaluation_instance";
+
+/** Said by both tools: what a test found is only in the instance. */
+const EVERYTHING_IS_DELETED =
+  "A stop, also the automatic one after 60 minutes without activity, deletes everything in the instance: copy the results and transcripts you need into your own work folder first, as soon as a run ends.";
+
+/** The same wording on every runtime (local tool and Agent Tools MCP); only agents that list the tool read it. */
+export const START_EVALUATION_INSTANCE_TOOL_DESCRIPTION = [
+  "Start an evaluation instance: a second, temporary AutoByteus server on this computer with its own empty data, for testing agents and agent teams.",
+  "It loads the agent packages you give and has the model keys, custom providers and runtime accounts this node uses; a runtime without a login or key is no refusal, the tested agent's first message says what is missing.",
+  "The answer has the instance's ID and address; credentialFile, a file with the credential of the instance's API, sent as `Authorization: Bearer <content>`; nodeJsProgram, which runs a JavaScript file with nothing to install; memoryFolder, the run records of the tests, where a script waits for an answer, finds the members of a team and reads a run; the agents and teams the packages brought, with the IDs that start a run (loadIssue when a file of theirs is broken); and keysNotCopied when a key or custom provider could not be put into the instance, to tell the user when the tested agent needs it.",
+  "At most 6 instances can run on a node. Stop it with stop_evaluation_instance when the test is done; it is also removed when your conversation is stopped, archived or deleted, or the app closes.",
+  EVERYTHING_IS_DELETED,
+].join(" ");
+
+export const STOP_EVALUATION_INSTANCE_TOOL_DESCRIPTION = [
+  "Stop an evaluation instance you started and delete it: its server, its data and the chats its test runs made.",
+  EVERYTHING_IS_DELETED,
+].join(" ");
+
+export const buildStartEvaluationInstanceParameterSchema = (): ParameterSchema => new ParameterSchema([
+  new ParameterDefinition({ name: "agentPackages", type: ParameterType.ARRAY, arrayItemSchema: ParameterType.STRING, required: true,
+    description: "Absolute paths of one or more agent package folders, each with an `agents/` or `agent-teams/` folder. They are used in place: give copies that you do not change during the test." }),
+]);
+
+export const buildStopEvaluationInstanceParameterSchema = (): ParameterSchema => new ParameterSchema([
+  new ParameterDefinition({ name: "instanceId", type: ParameterType.STRING, required: true,
+    description: "The instanceId that start_evaluation_instance answered." }),
+]);
+
+const UNAVAILABLE = "EVALUATION_INSTANCE_UNAVAILABLE: Evaluation instances are not available here.";
+
+/** A refusal as the text the agent reads; any other error is logged and said to have failed. */
+const refusalOf = (tool: string, error: unknown): string => {
+  if (error instanceof EvaluationInstanceRefusal) return `${error.code}: ${error.message}`;
+  console.warn("EVALUATION_INSTANCE_TOOL_FAILED", { tool, reason: error instanceof Error ? error.message : String(error) });
+  return `${tool} failed.`;
+};
+
+/** The one call of both entry forms. A string is the text the agent reads as the error. */
+export const startEvaluationInstance = async (
+  args: Readonly<Record<string, unknown>>,
+  runId: string,
+  instances: Pick<EvaluationInstances, "start"> | null = findEvaluationInstances(),
+): Promise<StartedEvaluationInstance | string> => {
+  if (!instances) return UNAVAILABLE;
+  const packages = args.agentPackages;
+  if (!Array.isArray(packages) || !packages.every((entry) => typeof entry === "string" && entry.trim())) {
+    return "EVALUATION_INSTANCE_PACKAGE_INVALID: agentPackages must be a list of absolute folder paths. Nothing was started.";
+  }
+  try {
+    return await instances.start(runId, packages.map((entry: string) => entry.trim()));
+  } catch (error) {
+    return refusalOf(START_EVALUATION_INSTANCE_TOOL_NAME, error);
+  }
+};
+
+export const stopEvaluationInstance = async (
+  args: Readonly<Record<string, unknown>>,
+  runId: string,
+  instances: Pick<EvaluationInstances, "stop"> | null = findEvaluationInstances(),
+): Promise<Readonly<{ stopped: true }> | string> => {
+  if (!instances) return UNAVAILABLE;
+  const instanceId = typeof args.instanceId === "string" ? args.instanceId.trim() : "";
+  if (!instanceId) return "EVALUATION_INSTANCE_NOT_FOUND: instanceId is required.";
+  try {
+    await instances.stop(runId, instanceId);
+    return { stopped: true };
+  } catch (error) {
+    return refusalOf(STOP_EVALUATION_INSTANCE_TOOL_NAME, error);
+  }
+};

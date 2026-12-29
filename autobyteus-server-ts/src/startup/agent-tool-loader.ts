@@ -13,6 +13,7 @@ export type RequiredAgentToolUnitKey =
   | "agent_communication"
   | "agent_discovery"
   | "agent_runtimes"
+  | "evaluation_instances"
   | "published_artifact"
   | "media"
   | "search";
@@ -83,6 +84,12 @@ const serverOwnedSpecs: LoaderSpec[] = [
     displayName: "Agent Runtime Tools",
     modulePath: "../agent-tools/agent-runtimes/register-agent-runtimes-tools.js",
     exportName: "registerAgentRuntimesTools",
+  },
+  {
+    key: "evaluation_instances",
+    displayName: "Evaluation Instance Tools",
+    modulePath: "../agent-tools/evaluation-instances/register-evaluation-instance-tools.js",
+    exportName: "registerEvaluationInstanceTools",
   },
   {
     key: "published_artifact",

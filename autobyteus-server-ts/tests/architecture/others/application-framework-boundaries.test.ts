@@ -1711,6 +1711,7 @@ describe("application framework architecture boundaries", () => {
       { key: "agent_communication", name: undefined, modulePath: "../agent-tools/agent-communication/register-agent-communication-tools.js", exportName: "registerAgentCommunicationTools" },
       { key: "agent_discovery", name: undefined, modulePath: "../agent-tools/agent-discovery/register-agent-discovery-tools.js", exportName: "registerAgentDiscoveryTools" },
       { key: "agent_runtimes", name: undefined, modulePath: "../agent-tools/agent-runtimes/register-agent-runtimes-tools.js", exportName: "registerAgentRuntimesTools" },
+      { key: "evaluation_instances", name: undefined, modulePath: "../agent-tools/evaluation-instances/register-evaluation-instance-tools.js", exportName: "registerEvaluationInstanceTools" },
       { key: "published_artifact", name: undefined, modulePath: "../agent-tools/published-artifacts/register-published-artifact-tools.js", exportName: "registerPublishedArtifactTools" },
       { key: "media", name: undefined, modulePath: "../agent-tools/media/register-media-tools.js", exportName: "registerMediaTools" },
       { key: "search", name: undefined, modulePath: "../agent-tools/search/register-search-tool.js", exportName: "registerProvisionedSearchTool" },

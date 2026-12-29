@@ -1,0 +1,72 @@
+import { fileURLToPath } from "node:url";
+import { createAgentOrgRootExecutionIdentity } from "../agent-collaboration/execution/domain/root-execution-identity.js";
+import type { OrgContainerPort } from "../agent-collaboration/domain/org-container-port.js";
+import type { RunningAgents } from "../agent-collaboration/running/running-agents.js";
+import type { AppConfig } from "../config/app-config.js";
+import { relayedNodeSettings } from "../credential-proxy/provider-relays/provider-relay-settings.js";
+import { EvaluationInstanceCaller } from "../evaluation-instances/evaluation-instance-caller.js";
+import { EvaluationInstanceModelAccess } from "../evaluation-instances/evaluation-instance-model-access.js";
+import { EvaluationInstanceRunRecords } from "../evaluation-instances/evaluation-instance-run-records.js";
+import {
+  EvaluationInstances, findEvaluationInstances, setEvaluationInstances,
+} from "../evaluation-instances/evaluation-instances.js";
+import { VendorChatRemoval } from "../evaluation-instances/vendor-chat-removal.js";
+import { getCustomLlmProviderStore } from "../llm-management/llm-providers/stores/custom-llm-provider-store.js";
+import { getNodeIdentityService } from "../remote-access/services/node-identity-service.js";
+import type { RootHistory } from "../restart-resume/root-history.js";
+import { getCodexAppServerClientManager } from "../runtime-management/codex/client/codex-app-server-client-manager.js";
+import { getRuntimeAccounts } from "../runtime-management/runtime-accounts/runtime-accounts.js";
+import { getSecretVaultRuntime } from "../secret-management/secret-vault-runtime.js";
+
+/**
+ * Composes the node's evaluation instances (autobyteus-927) before any run can start, and removes what an earlier run
+ * of this server left. An instance runs the same program and server file as this node.
+ */
+export const composeEvaluationInstances = async (input: Readonly<{
+  appConfig: Pick<AppConfig, "getConfigData">;
+  running: Pick<RunningAgents, "rootOf" | "isOutsideCollaboration">;
+  containers: Pick<OrgContainerPort, "containedInOf">;
+  history: Pick<RootHistory, "stateOf">;
+}>): Promise<void> => {
+  const nodeId = await getNodeIdentityService().getNodeId();
+  const vault = getSecretVaultRuntime();
+  const instances = new EvaluationInstances({
+    nodeId: async () => nodeId,
+    isRelayed: () => relayedNodeSettings() !== null,
+    caller: new EvaluationInstanceCaller({
+      liveRootOf: (runId) => input.running.rootOf(runId)?.root ?? null,
+      isApplicationAgent: (runId) => input.running.isOutsideCollaboration(runId),
+      orgHolding: async (root) => {
+        const containedIn = await input.containers.containedInOf(root);
+        return containedIn ? createAgentOrgRootExecutionIdentity(containedIn.orgRunId) : null;
+      },
+      isPresent: async (root) => await input.history.stateOf(root) === "present",
+    }),
+    modelAccess: new EvaluationInstanceModelAccess({
+      keyrings: () => vault.requireOwners().keyrings,
+      customProviders: () => getCustomLlmProviderStore().listProviders(),
+      customProviderKey: (providerId) =>
+        vault.requireService().resolveForUse({ kind: "llmMetadata", providerId, credentialSlot: "apiKey" }),
+      accounts: getRuntimeAccounts,
+      settings: () => input.appConfig.getConfigData(),
+      environment: () => process.env,
+    }),
+    runRecords: new EvaluationInstanceRunRecords(),
+    vendorChats: new VendorChatRemoval(getCodexAppServerClientManager()),
+    program: {
+      execPath: process.execPath,
+      serverFile: fileURLToPath(new URL("../app.js", import.meta.url)),
+      electron: Boolean(process.versions.electron),
+    },
+  });
+  setEvaluationInstances(instances);
+  void instances.sweepAtStart().catch((error: unknown) =>
+    console.warn("EVALUATION_INSTANCE_SWEEP_FAILED", { reason: String(error) }));
+};
+
+/** The app closes; settles also when an instance does not end, and when none were composed. */
+export const closeEvaluationInstances = async (): Promise<void> => {
+  const instances = findEvaluationInstances();
+  setEvaluationInstances(null);
+  await instances?.close();
+};
