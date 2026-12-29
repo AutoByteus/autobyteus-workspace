@@ -1228,7 +1228,10 @@ This prevents a partial hydration witness and removes the former full
 before/after rebuild from every background message.
 
 When pinned, a real presentation change follows the bottom, and your own send
-follows its new row from anywhere (DC-007). Manual return to the bottom clears
+follows its new row from anywhere (DC-007). `useLatestEdgeFollow` owns the rule:
+a feed at its latest message stays there whenever its content grows, also when a
+picture arrives after its text (autobyteus-1002), and only the reader's move up
+stops it. Manual return to the bottom clears
 ordinary unseen state. With earlier pages loaded, scrolling to the bottom keeps
 them; the arrow drops them and trims the view to its window. Net no-op protocol
 traffic does not show the arrow, and streaming tokens are not exposed through a
