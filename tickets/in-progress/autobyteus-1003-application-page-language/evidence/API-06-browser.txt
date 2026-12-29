@@ -1,0 +1,7 @@
+API-06 2026-12-29 137d710df3 macOS arm64 Node v22.23.1 pnpm 10.28.2
+Clean node $D/p45.mjs "$D/old/node_modules" "$PWD/autobyteus-application-frontend-sdk/dist" "$PWD" chromium; supplied fixture P4/P5 only, input readiness and navigator assertion
+Pass P4 new SDK, an AutoByteus that says nothing: the browser's language
+     {"navigator":"zh-CN","told":["zh-CN"],"screens":["Preparing application","你的花圃"],"htmlLang":"zh-CN","input":"","loadId":0.305440431407903}
+Pass P5 new SDK, standalone: the browser's language
+     {"navigator":"zh-CN","told":["zh-CN"],"screens":["Preparing application","你的花圃"],"htmlLang":"zh-CN","input":"","loadId":0.10292450792811991}
+chromium 145.0.7632.6: 2/2

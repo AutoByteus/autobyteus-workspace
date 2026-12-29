@@ -1,0 +1,5 @@
+API-04 2026-12-29 137d710df3 macOS arm64 Node v22.23.1 pnpm 10.28.2
+Preflight: uptime and sysctl hw.ncpu, TESTING.md machine load
+hw.ncpu: 10
+18:28  up 4 days, 11 mins, 8 users, load averages: 30.92 31.72 30.77
+Prior samples: 18:16 40.37, 18:18 43.65, 18:19 21.74, 18:21 44.54, 18:23 37.05, 18:24 33.58, 18:25 26.77, 18:26 27.19, 18:28 33.04. Only narrow checks and checkout preparation during this period.

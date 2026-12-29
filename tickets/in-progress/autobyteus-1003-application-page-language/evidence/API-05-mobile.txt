@@ -1,0 +1,13 @@
+API-05 2026-12-29 6f53ebd4ee macOS arm64 Node v22.23.1 pnpm 10.28.2
+pnpm -C autobyteus-web build:mobile-web; node autobyteus-web/tests/e2e/others/native-video-node.mjs --output-dir=$D/helper --origin-host=10.0.2.2 --secrets-file=$D/helper.secret; GET /info and POST /stop on loopback controlPort
+18:35  up 4 days, 19 mins, 8 users, load averages: 38.68 36.12 33.31
+●  You can read more in https://nuxt.com/docs/getting-started/deployment#static-hosting.
+│
+└  ✨ You can now deploy dist/public to any static hosting!
+The /mobile build holds no demo code.
+Mobile web assets written to /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-1003-application-page-language/autobyteus-web/dist-mobile/public
+Production mobile bundle built.
+18:36  up 4 days, 19 mins, 8 users, load averages: 40.48 36.79 33.65
+NATIVE_VIDEO_NODE_READY; GET /info status 200
+POST /stop 200
+child exit 0
