@@ -6,27 +6,6 @@ import { isOwner } from "../owner-access.js";
 import { getStudioApplicationBundleService } from "../studio-application-api-services.js";
 import { ApplicationPackageSourceKindEnum } from "./application-packages.js";
 
-export enum ApplicationExecutionResourceKindGraph {
-  AGENT = "AGENT",
-  AGENT_TEAM = "AGENT_TEAM",
-}
-
-registerEnumType(ApplicationExecutionResourceKindGraph, {
-  name: "ApplicationExecutionResourceKind",
-});
-
-@ObjectType()
-export class ApplicationExecutionResource {
-  @Field(() => ApplicationExecutionResourceKindGraph)
-  kind!: ApplicationExecutionResourceKindGraph;
-
-  @Field(() => String)
-  localId!: string;
-
-  @Field(() => String)
-  definitionId!: string;
-}
-
 @ObjectType()
 export class Application {
   @Field(() => String)
@@ -50,12 +29,6 @@ export class Application {
 
   @Field(() => String, { nullable: true })
   iconAssetPath?: string | null;
-
-  @Field(() => Boolean)
-  writable!: boolean;
-
-  @Field(() => [ApplicationExecutionResource])
-  bundleResources!: ApplicationExecutionResource[];
 }
 
 export enum ApplicationRefusalGraph {
@@ -123,15 +96,6 @@ export class ApplicationResolver {
       description: application.description,
       translations: application.translations,
       iconAssetPath: application.iconAssetPath,
-      writable: application.writable,
-      bundleResources: application.bundleResources.map((resource) => ({
-        kind:
-          resource.kind === "AGENT"
-            ? ApplicationExecutionResourceKindGraph.AGENT
-            : ApplicationExecutionResourceKindGraph.AGENT_TEAM,
-        localId: resource.localId,
-        definitionId: resource.definitionId,
-      })),
     }));
   }
 
@@ -161,15 +125,6 @@ export class ApplicationResolver {
       description: application.description,
       translations: application.translations,
       iconAssetPath: application.iconAssetPath,
-      writable: application.writable,
-      bundleResources: application.bundleResources.map((resource) => ({
-        kind:
-          resource.kind === "AGENT"
-            ? ApplicationExecutionResourceKindGraph.AGENT
-            : ApplicationExecutionResourceKindGraph.AGENT_TEAM,
-        localId: resource.localId,
-        definitionId: resource.definitionId,
-      })),
     };
   }
 }

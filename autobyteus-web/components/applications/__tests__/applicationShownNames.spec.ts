@@ -24,7 +24,7 @@ import { useManagedComputersStore } from '~/stores/managedComputersStore'
 import ApplicationOwnedRunNotice from '../ApplicationOwnedRunNotice.vue'
 
 /**
- * autobyteus-1001 (REQ-004, UC-005, UC-006; AC-005, AC-006): a run, a computer and a definition keep the application's
+ * autobyteus-1001 (REQ-003, REQ-004, UC-004, UC-006; AC-005, AC-007): a run, a computer and a definition keep the application's
  * name they were made with. Every screen shows such an application by its name in AutoByteus's language, and by the
  * recorded name once it is gone. The run list's folder, the replace question, the Agents page and Key Vault → Others have
  * their cases in their own specs.

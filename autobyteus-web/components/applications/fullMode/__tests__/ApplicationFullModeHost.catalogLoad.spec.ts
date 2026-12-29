@@ -26,7 +26,7 @@ import { useApplicationStore } from '~/stores/applicationStore'
 import { useRunningApplicationsStore } from '~/stores/runningApplicationsStore'
 
 /**
- * autobyteus-1001 (DS-003, UC-005): this host reads the application list for the whole window, once the node sent its first
+ * autobyteus-1001 (DS-003, UC-004, UC-008; AC-005, AC-012): this host reads the application list for the whole window, once the node sent its first
  * running list, so a run, a computer or a definition can be named without a visit to Applications. It reads again when a
  * running or shown application is missing from the list, so an application installed in another window gets its row.
  */

@@ -17,11 +17,9 @@ export const nodeApplication = ({ id, name, packageId = `pkg-${id}`, description
 })
 
 /** The same application as the node's `application(id)` answers it. */
-export const nodeApplicationDetail = (texts: NodeTexts, resourceLocalId = `${texts.id}-team`) => ({
+export const nodeApplicationDetail = (texts: NodeTexts) => ({
   ...nodeApplication(texts),
   localApplicationId: texts.id,
-  writable: true,
-  bundleResources: [{ kind: 'AGENT_TEAM', localId: resourceLocalId, definitionId: resourceLocalId }],
 })
 
 /** An installed application the node refused, as its `listUnavailableApplications` answers it. */

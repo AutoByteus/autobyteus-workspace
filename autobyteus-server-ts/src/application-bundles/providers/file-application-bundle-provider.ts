@@ -177,8 +177,6 @@ const validateManifestExecutionResourceSlotDefaults = (record: ScannedBundleReco
 };
 
 export class FileApplicationBundleProvider {
-  constructor(..._legacyDependencies: unknown[]) {}
-
   private listBundleRoots(registrySnapshot: ApplicationPackageRegistrySnapshot): BundleRootDescriptor[] {
     return registrySnapshot.packages.map((packageEntry) => ({
       packageId: packageEntry.packageId,
@@ -433,10 +431,6 @@ export class FileApplicationBundleProvider {
       diagnostics: [...scanDiagnostics, ...validationDiagnostics],
       refreshedAt: new Date().toISOString(),
     };
-  }
-
-  async listBundles(registrySnapshot: ApplicationPackageRegistrySnapshot): Promise<ApplicationBundle[]> {
-    return (await this.getCatalogSnapshot(registrySnapshot)).applications;
   }
 
   async validatePackageRoot(packageRootPath: string, packageId: string): Promise<void> {

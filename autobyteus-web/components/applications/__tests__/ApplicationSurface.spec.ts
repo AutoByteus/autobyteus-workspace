@@ -107,11 +107,7 @@ const buildApplication = (): ApplicationDetailRecord => ({
   description: '示例说明',
   manifestName: 'Sample App',
   iconAssetPath: null,
-  technicalDetails: {
-    localApplicationId: 'sample-app',
-    writable: true,
-    bundleResources: [],
-  },
+  localApplicationId: 'sample-app',
 })
 
 const mountSurface = async (): Promise<VueWrapper> => {

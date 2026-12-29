@@ -97,15 +97,11 @@ Each catalog entry carries only:
 - transport-neutral `iconAssetPath`
 
 The detail fetch extends that catalog record with `manifestName`, the name in the application's `application.json` (only
-the page's start data uses it), and `technicalDetails`, which contains:
-
-- local application id
-- `writable` source metadata
-- bundled execution resources exposed as `bundleResources[]`
+the page's start data uses it), and `localApplicationId`, the application's id inside its package.
 
 That split is intentional: internal bootstrap/package identifiers remain available for iframe bootstrap and diagnostics, but the normal catalog/setup path should not casually render them.
 
-The generic host no longer treats one singular bundle resource as the required launch-time runtime target. The catalog exposes what the bundle contains; application backends decide if and when to use those resources.
+The generic host has no single bundle resource as launch-time runtime target, and the catalog does not list what a bundle contains: application backends decide if and when to use those resources.
 
 The store also owns stale-response protection for node switches: late catalog or detail responses from the old bound node are discarded instead of repopulating stale application state after `bindingRevision` changes.
 

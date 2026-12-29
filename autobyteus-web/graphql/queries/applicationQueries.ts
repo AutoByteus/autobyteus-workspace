@@ -12,26 +12,12 @@ export const ApplicationCatalogFields = gql`
   }
 `
 
-export const ApplicationTechnicalDetailsFields = gql`
-  fragment ApplicationTechnicalDetailsFields on Application {
-    __typename
-    localApplicationId
-    writable
-    bundleResources {
-      kind
-      localId
-      definitionId
-    }
-  }
-`
-
 export const ApplicationDetailFields = gql`
   fragment ApplicationDetailFields on Application {
     ...ApplicationCatalogFields
-    ...ApplicationTechnicalDetailsFields
+    localApplicationId
   }
   ${ApplicationCatalogFields}
-  ${ApplicationTechnicalDetailsFields}
 `
 
 // autobyteus-816: the installed applications the node refused, read with the runnable ones (the phone reads it too).

@@ -18,7 +18,7 @@ vi.mock('~/stores/nodeAccessStore', () => ({ useNodeAccessStore: () => ({ stateO
 vi.mock('~/stores/nodeStore', () => ({ useNodeStore: () => ({ initializeRegistry: async () => {}, getEntryById: () => null }) }))
 enableAutoUnmount(afterEach)
 
-/** autobyteus-1001 (UC-002, UC-003, UC-007; AC-002, AC-004, AC-007): the installed cards, runnable and refused, in AutoByteus's language. */
+/** autobyteus-1001 (UC-002, UC-003, UC-006; AC-003, AC-004, AC-007): the installed cards, runnable and refused, in AutoByteus's language. */
 describe('Applications page in AutoByteus\'s language', () => {
   beforeEach(async () => {
     setActivePinia(createPinia())

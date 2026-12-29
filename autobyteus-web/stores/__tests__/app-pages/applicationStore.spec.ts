@@ -69,7 +69,7 @@ describe('applicationStore', () => {
     expect(result.map((entry) => entry.id)).toEqual(['a', 'b'])
     expect(store.applications.map((entry) => entry.id)).toEqual(['a', 'b'])
     expect(store.applications.map((entry) => entry.packageId)).toEqual(['pkg-a', 'pkg-b'])
-    expect(store.applicationDetails).toEqual({})
+    expect(store.getApplicationById('a')).toBeNull()
     expect(store.hasFetched).toBe(true)
     expect(store.loading).toBe(false)
   })
@@ -98,19 +98,6 @@ describe('applicationStore', () => {
     expect(store.unavailableApplications).toEqual([])
   })
 
-  it('finds the application a package holds, and answers null while the catalog does not hold it (REQ-001: an installed card opens it)', async () => {
-    const store = useApplicationStore()
-    await readApplicationCatalog(apolloClientMock.query, [
-      nodeApplication({ id: 'application:pkg-a:a', packageId: 'pkg-a', name: 'Alpha' }),
-      nodeApplication({ id: 'application:pkg-b:b', packageId: 'pkg-b', name: 'Beta' }),
-    ])
-
-    expect(store.applicationIdOfPackage('pkg-b')).toBe('application:pkg-b:b')
-    expect(store.applicationIdOfPackage('pkg-c')).toBeNull()
-    store.invalidateApplications()
-    expect(store.applicationIdOfPackage('pkg-b')).toBeNull()
-  })
-
   it('returns cached applications when already fetched and force is false', async () => {
     const store = useApplicationStore()
     await readApplicationCatalog(apolloClientMock.query, [nodeApplication({ id: 'app-1', name: 'App 1' })])
@@ -122,12 +109,12 @@ describe('applicationStore', () => {
     expect(apolloClientMock.query).toHaveBeenCalledTimes(1)
   })
 
-  it('fetches one application by id, stores nested technical details, and upserts the catalog summary', async () => {
+  it('fetches one application by id, keeps its detail record, and upserts the catalog summary', async () => {
     apolloClientMock.query.mockImplementation(async ({ query }: { query: unknown }) => {
       if (query === GetApplicationById) {
         return {
           data: {
-            application: nodeApplicationDetail({ id: 'app-2', name: 'App 2' }, 'team-2'),
+            application: nodeApplicationDetail({ id: 'app-2', name: 'App 2' }),
           },
         }
       }
@@ -143,14 +130,8 @@ describe('applicationStore', () => {
     expect(apolloClientMock.query).toHaveBeenCalledTimes(2)
     expect(result?.id).toBe('app-2')
     expect(result?.packageId).toBe('pkg-app-2')
-    expect(result?.technicalDetails.localApplicationId).toBe('app-2')
-    expect(store.getApplicationById('app-2')?.technicalDetails.bundleResources).toEqual([
-      {
-        kind: 'AGENT_TEAM',
-        localId: 'team-2',
-        definitionId: 'team-2',
-      },
-    ])
+    expect(result?.localApplicationId).toBe('app-2')
+    expect(store.getApplicationById('app-2')).toEqual(result)
     expect(store.applications.map((entry) => entry.id)).toEqual(['app-1', 'app-2'])
     expect(store.applications.find((entry) => entry.id === 'app-2')).toMatchObject({
       id: 'app-2',
@@ -165,14 +146,14 @@ describe('applicationStore', () => {
     apolloClientMock.query.mockResolvedValueOnce({ data: { application: nodeApplicationDetail({ id: 'app-1', name: 'App 1' }) } })
     await store.fetchApplicationById('app-1')
     expect(store.applications).toHaveLength(1)
-    expect(Object.keys(store.applicationDetails)).toEqual(['app-1'])
+    expect(store.getApplicationById('app-1')?.name).toBe('App 1')
 
     const windowNodeContextStore = useWindowNodeContextStore()
     windowNodeContextStore.bindNodeContext('remote-node', 'http://127.0.0.1:3900')
     await nextTick()
 
     expect(store.applications).toEqual([])
-    expect(store.applicationDetails).toEqual({})
+    expect(store.getApplicationById('app-1')).toBeNull()
     expect(store.hasFetched).toBe(false)
   })
 
@@ -204,7 +185,7 @@ describe('applicationStore', () => {
 
     await expect(pendingFetch).resolves.toEqual([])
     expect(store.applications).toEqual([])
-    expect(store.applicationDetails).toEqual({})
+    expect(store.getCatalogEntryById('stale-app')).toBeNull()
     expect(store.hasFetched).toBe(false)
     expect(store.loading).toBe(false)
     expect(store.error).toBeNull()
@@ -232,7 +213,7 @@ describe('applicationStore', () => {
 
     applicationDeferred.resolve({
       data: {
-        application: nodeApplicationDetail({ id: 'stale-app', name: 'Stale App' }, 'team-stale'),
+        application: nodeApplicationDetail({ id: 'stale-app', name: 'Stale App' }),
       },
     })
 
@@ -252,7 +233,7 @@ describe('applicationStore', () => {
     beforeEach(async () => { await localizationRuntime.setPreference('en') })
     afterEach(async () => { await localizationRuntime.setPreference('en') })
 
-    it('switches every list and record at once, sorted by the shown name, with no new read (AC-002, AC-004)', async () => {
+    it('switches every list and record at once, sorted by the shown name, with no new read (AC-003, AC-004)', async () => {
       const store = useApplicationStore()
       await readApplicationCatalog(apolloClientMock.query, [
         nodeApplication(garden), nodeApplication(brief),
@@ -292,7 +273,7 @@ describe('applicationStore', () => {
       for (const shown of [detail, store.applications[0], store.unavailableApplications[0]]) expect(shown).not.toHaveProperty('translations')
     })
 
-    it('names an application another record names: runnable, refused, or gone (AC-005, AC-006)', async () => {
+    it('names an application another record names: runnable, refused, or gone (AC-005, AC-007)', async () => {
       const store = useApplicationStore()
       expect(store.nameOf('garden', 'Garden Planner')).toBe('Garden Planner')
       await readApplicationCatalog(apolloClientMock.query, [nodeApplication(garden)], [

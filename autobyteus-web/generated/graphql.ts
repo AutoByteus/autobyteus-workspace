@@ -800,7 +800,6 @@ export enum AppDataMigrationStatus {
 
 export type Application = {
   __typename?: 'Application';
-  bundleResources: Array<ApplicationExecutionResource>;
   description?: Maybe<Scalars['String']['output']>;
   iconAssetPath?: Maybe<Scalars['String']['output']>;
   id: Scalars['String']['output'];
@@ -808,7 +807,6 @@ export type Application = {
   name: Scalars['String']['output'];
   packageId: Scalars['String']['output'];
   translations?: Maybe<Scalars['JSON']['output']>;
-  writable: Scalars['Boolean']['output'];
 };
 
 export type ApplicationAgentActivityRow = {
@@ -831,18 +829,6 @@ export enum ApplicationAgentActivityStatus {
   Failed = 'FAILED',
   Stopped = 'STOPPED',
   Working = 'WORKING'
-}
-
-export type ApplicationExecutionResource = {
-  __typename?: 'ApplicationExecutionResource';
-  definitionId: Scalars['String']['output'];
-  kind: ApplicationExecutionResourceKind;
-  localId: Scalars['String']['output'];
-};
-
-export enum ApplicationExecutionResourceKind {
-  Agent = 'AGENT',
-  AgentTeam = 'AGENT_TEAM'
 }
 
 export type ApplicationListing = {
@@ -6048,9 +6034,7 @@ export type GetApplicationAgentActivityQuery = { __typename?: 'Query', applicati
 
 export type ApplicationCatalogFieldsFragment = { __typename: 'Application', id: string, packageId: string, name: string, description?: string | null, translations?: any | null, iconAssetPath?: string | null };
 
-export type ApplicationTechnicalDetailsFieldsFragment = { __typename: 'Application', localApplicationId: string, writable: boolean, bundleResources: Array<{ __typename?: 'ApplicationExecutionResource', kind: ApplicationExecutionResourceKind, localId: string, definitionId: string }> };
-
-export type ApplicationDetailFieldsFragment = { __typename: 'Application', id: string, packageId: string, name: string, description?: string | null, translations?: any | null, iconAssetPath?: string | null, localApplicationId: string, writable: boolean, bundleResources: Array<{ __typename?: 'ApplicationExecutionResource', kind: ApplicationExecutionResourceKind, localId: string, definitionId: string }> };
+export type ApplicationDetailFieldsFragment = { __typename: 'Application', localApplicationId: string, id: string, packageId: string, name: string, description?: string | null, translations?: any | null, iconAssetPath?: string | null };
 
 export type UnavailableApplicationFieldsFragment = { __typename: 'UnavailableApplication', applicationId: string, packageId: string, name: string, translations?: any | null, installedVersion?: string | null, sourceKind: ApplicationPackageSourceKind, removable: boolean, listingId?: string | null, fileName?: string | null, refusal: ApplicationRefusal, detail?: string | null };
 
@@ -6064,7 +6048,7 @@ export type GetApplicationByIdQueryVariables = Exact<{
 }>;
 
 
-export type GetApplicationByIdQuery = { __typename?: 'Query', application?: { __typename: 'Application', id: string, packageId: string, name: string, description?: string | null, translations?: any | null, iconAssetPath?: string | null, localApplicationId: string, writable: boolean, bundleResources: Array<{ __typename?: 'ApplicationExecutionResource', kind: ApplicationExecutionResourceKind, localId: string, definitionId: string }> } | null };
+export type GetApplicationByIdQuery = { __typename?: 'Query', application?: { __typename: 'Application', localApplicationId: string, id: string, packageId: string, name: string, description?: string | null, translations?: any | null, iconAssetPath?: string | null } | null };
 
 export type AvailableAgentRuntimesQueryVariables = Exact<{ [key: string]: never; }>;
 
@@ -7255,25 +7239,12 @@ export const ApplicationCatalogFieldsFragmentDoc = gql`
   iconAssetPath
 }
     `;
-export const ApplicationTechnicalDetailsFieldsFragmentDoc = gql`
-    fragment ApplicationTechnicalDetailsFields on Application {
-  __typename
-  localApplicationId
-  writable
-  bundleResources {
-    kind
-    localId
-    definitionId
-  }
-}
-    `;
 export const ApplicationDetailFieldsFragmentDoc = gql`
     fragment ApplicationDetailFields on Application {
   ...ApplicationCatalogFields
-  ...ApplicationTechnicalDetailsFields
+  localApplicationId
 }
-    ${ApplicationCatalogFieldsFragmentDoc}
-${ApplicationTechnicalDetailsFieldsFragmentDoc}`;
+    ${ApplicationCatalogFieldsFragmentDoc}`;
 export const UnavailableApplicationFieldsFragmentDoc = gql`
     fragment UnavailableApplicationFields on UnavailableApplication {
   __typename

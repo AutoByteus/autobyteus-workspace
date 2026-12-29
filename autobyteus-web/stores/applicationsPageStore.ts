@@ -38,13 +38,12 @@ interface State {
   failures: Record<string, string>
   marks: Record<string, CardMark>
   removing: RemoveTarget | null
-  opened: boolean
 }
 
 const markTimers = new Map<string, ReturnType<typeof setTimeout>>()
 
 export const useApplicationsPageStore = defineStore('applicationsPage', {
-  state: (): State => ({ pending: {}, failures: {}, marks: {}, removing: null, opened: false }),
+  state: (): State => ({ pending: {}, failures: {}, marks: {}, removing: null }),
 
   getters: {
     /** This window may install, update and remove on its node (the node answered the owner's requests). */
@@ -59,7 +58,6 @@ export const useApplicationsPageStore = defineStore('applicationsPage', {
   actions: {
     /** The page opened: installed applications show at once; an owner window also reads the list (fetched now). */
     async open(): Promise<void> {
-      this.opened = true
       const catalog = useApplicationStore()
       const access = useNodeAccessStore()
       const windowNode = useWindowNodeContextStore()
@@ -73,7 +71,6 @@ export const useApplicationsPageStore = defineStore('applicationsPage', {
     },
 
     close(): void {
-      this.opened = false
       useApplicationListingStore().close()
       this.marks = {}
       this.failures = {}
