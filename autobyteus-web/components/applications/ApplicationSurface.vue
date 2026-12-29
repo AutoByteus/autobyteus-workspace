@@ -308,9 +308,9 @@ const handleReady = (signal: ApplicationIframeReadySignal): void => {
     },
     application: {
       applicationId: currentApplication.id,
-      localApplicationId: currentApplication.technicalDetails.localApplicationId,
+      localApplicationId: currentApplication.localApplicationId,
       packageId: currentApplication.packageId,
-      name: currentApplication.name,
+      name: currentApplication.manifestName,
     },
     iframeLaunchId: descriptor.iframeLaunchId,
     requestContext: {

@@ -1,0 +1,11 @@
+# case: DEL-03 the web typecheck's Nuxt app compile is at the gate's heap limit (FU-004)
+# command: node --max-old-space-size=4096 node_modules/vue-tsc/bin/vue-tsc.js -p tsconfig.json --noEmit --pretty false --extendedDiagnostics   (in autobyteus-web)
+# environment: macOS arm64, Node 22.23.1, 64 GB; clean checkouts with prepare:shared-types and nuxt prepare
+# look for: "Memory used" against the limit of 4096 MB = 4,194,304 K; the abort in a tree with build output
+
+clean base f547dadce7            5219 files   Memory used 4,153,461K   completes
+clean ticket d4abed4f72 (old base) 5222 files Memory used 4,156,055K   completes
+clean merge 2bbc8fdb31           5228 files   Memory used 4,193,327K   completes (977K under the limit)
+ticket worktree at 2bbc8fdb31, holding built dist/ of autobyteus-ts and autobyteus-server-ts and .nuxt output of
+  earlier runs                   5387 files   "JavaScript heap out of memory", SIGABRT, twice (pnpm typecheck and alone)
+the same tree with 8192 MB       5387 files   Memory used 4,819,178K   completes, 58 errors, all in test files

@@ -112,6 +112,7 @@ import {
 } from '~/utils/definitionOwnership';
 import DefinitionAvatar from '~/components/common/DefinitionAvatar.vue';
 import { useLocalization } from '~/composables/useLocalization';
+import { useApplicationStore } from '~/stores/applicationStore';
 import { useExtensionsStore } from '~/stores/extensionsStore';
 import { extensionNameOf } from '~/utils/extensionKit';
 
@@ -124,6 +125,7 @@ defineEmits(['view-details', 'run-agent']);
 const { agentDef } = toRefs(props);
 const { $t } = useNuxtApp();
 const { resolvedLocale } = useLocalization();
+const applicationStore = useApplicationStore();
 const extensionsStore = useExtensionsStore();
 
 const MAX_TAG_PREVIEW = 3;
@@ -165,7 +167,7 @@ const teamLabel = computed(() =>
 );
 const applicationLabel = computed(() =>
   agentDef.value.ownerApplicationId || agentDef.value.ownerApplicationName
-    ? formatApplicationOwnershipLabel(agentDef.value)
+    ? formatApplicationOwnershipLabel(agentDef.value, applicationStore.nameOf)
     : '',
 );
 const ownershipBadge = computed(() => {

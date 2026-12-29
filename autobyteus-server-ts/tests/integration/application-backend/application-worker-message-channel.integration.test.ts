@@ -30,6 +30,7 @@ const bundleOf = (applicationRootPath: string): ApplicationBundle => ({
   packageId: "pkg",
   name: "Message Channel",
   description: "Message channel fixture",
+  translations: null,
   iconAssetPath: null,
   bundleResources: [],
   executionResourceSlots: [],

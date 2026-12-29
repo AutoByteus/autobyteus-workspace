@@ -804,7 +804,6 @@ groups listed, because tests there build, assert or read the changed thing:
   - `autobyteus-server-ts/tests/unit/application-packages/`
   - `autobyteus-web/stores/__tests__/app-catalog/`
   - `autobyteus-web/tests/e2e/app-catalog/`
-  - `autobyteus-web/types/__tests__/app-catalog/`
 
 ### `app-runtime`: Applications: engine and backend
 - Proves: The application engine, platform, backends, workers, storage, orchestration and application agents.

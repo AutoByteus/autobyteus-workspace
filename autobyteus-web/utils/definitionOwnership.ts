@@ -11,6 +11,9 @@ export interface ApplicationOwnershipProvenance {
   ownerPackageId?: string | null
 }
 
+/** An application's shown name by its id, else the recorded name: `applicationStore.nameOf`, passed in by the caller. */
+export type ApplicationNameOf = (applicationId: string | null | undefined, recordedName: string) => string
+
 export const normalizeDefinitionOwnershipScope = (
   value: DefinitionOwnershipScope | string | DefinitionOwnershipRecord | null | undefined,
 ): DefinitionOwnershipScope => {
@@ -29,18 +32,21 @@ export const normalizeDefinitionOwnershipScope = (
 
 export const formatApplicationOwnershipName = (
   provenance: ApplicationOwnershipProvenance,
-): string => (
-  provenance.ownerApplicationName?.trim()
-  || provenance.ownerLocalApplicationId?.trim()
-  || provenance.ownerApplicationId?.trim()
-  || provenance.ownerPackageId?.trim()
-  || 'Application bundle'
-)
+  nameOf: ApplicationNameOf,
+): string => {
+  const recordedName = provenance.ownerApplicationName?.trim()
+  if (recordedName) return nameOf(provenance.ownerApplicationId?.trim(), recordedName)
+  return provenance.ownerLocalApplicationId?.trim()
+    || provenance.ownerApplicationId?.trim()
+    || provenance.ownerPackageId?.trim()
+    || 'Application bundle'
+}
 
 export const formatApplicationOwnershipLabel = (
   provenance: ApplicationOwnershipProvenance,
+  nameOf: ApplicationNameOf,
 ): string => {
-  const applicationName = formatApplicationOwnershipName(provenance)
+  const applicationName = formatApplicationOwnershipName(provenance, nameOf)
   const packageId = provenance.ownerPackageId?.trim()
   return packageId && packageId !== applicationName ? `${applicationName} · ${packageId}` : applicationName
 }

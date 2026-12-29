@@ -97,6 +97,7 @@
 
 <script setup lang="ts">
 import { ref, computed, onMounted, toRefs } from 'vue';
+import { useApplicationStore } from '~/stores/applicationStore';
 import { useAgentDefinitionStore, type AgentDefinition } from '~/stores/agentDefinitionStore';
 import AgentDeleteConfirmDialog from '~/components/agents/AgentDeleteConfirmDialog.vue';
 import AgentDefinitionDetailSections from '~/components/agents/AgentDefinitionDetailSections.vue';
@@ -116,6 +117,7 @@ const emit = defineEmits(['navigate']);
 const agentDefinitionStore = useAgentDefinitionStore();
 const runStart = useRunStart();
 const { t: $t } = useLocalization();
+const applicationStore = useApplicationStore();
 const agentDef = computed<AgentDefinition | null>(() => agentDefinitionStore.getAgentDefinitionById(agentDefinitionId.value) ?? null);
 const loading = ref(false);
 
@@ -148,7 +150,7 @@ const applicationLabel = computed(() => {
   if (!agentDef.value || (!agentDef.value.ownerApplicationId && !agentDef.value.ownerApplicationName)) {
     return '';
   }
-  return formatApplicationOwnershipLabel(agentDef.value);
+  return formatApplicationOwnershipLabel(agentDef.value, applicationStore.nameOf);
 });
 const ownershipBadge = computed(() => {
   if (isTeamLocal.value) {

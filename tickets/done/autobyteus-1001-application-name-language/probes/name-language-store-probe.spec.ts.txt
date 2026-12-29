@@ -1,0 +1,35 @@
+// Probe (autobyteus-1001): one store that keeps records and shows names in the window's language. Invented data only.
+import { computed, nextTick, ref, watch } from 'vue'
+import { createPinia, defineStore, setActivePinia } from 'pinia'
+import { describe, expect, it } from 'vitest'
+import { localizationRuntime } from '~/localization/runtime/localizationRuntime'
+
+type Rec = { id: string; name: string; description: string | null; translations: Record<string, { name?: string; description?: string }> | null }
+const useProbe = defineStore('nameProbe', () => {
+  const records = ref<Rec[]>([])
+  const locale = computed(() => String(localizationRuntime.resolvedLocale.value))
+  const shown = (r: Rec) => ({ id: r.id, name: r.translations?.[locale.value]?.name ?? r.name, description: r.translations?.[locale.value]?.description ?? r.description })
+  const applications = computed(() => records.value.map(shown).sort((a, b) => a.name.localeCompare(b.name, locale.value) || a.id.localeCompare(b.id)))
+  const nameOf = computed(() => (id: string, recordName: string) => applications.value.find((a) => a.id === id)?.name ?? recordName)
+  return { records, applications, nameOf }
+})
+
+describe('names follow the language', () => {
+  it('switches live, sorts again, keeps apps without translations, falls back to the record', async () => {
+    setActivePinia(createPinia())
+    await localizationRuntime.setPreference('en')
+    const store = useProbe()
+    store.records = [
+      { id: 'garden', name: 'Garden Planner', description: 'Plan.', translations: { 'zh-CN': { name: '花园规划' } } },
+      { id: 'brief', name: 'Brief', description: null, translations: null },
+    ]
+    const seen: string[][] = []
+    watch(() => store.applications.map((a) => a.name), (names) => seen.push(names), { immediate: true })
+    await localizationRuntime.setPreference('zh-CN'); await nextTick()
+    expect(store.nameOf('garden', 'Garden Planner')).toBe('花园规划')
+    expect(store.nameOf('gone', 'Old App')).toBe('Old App')
+    await localizationRuntime.setPreference('en'); await nextTick()
+    expect(seen).toEqual([['Brief', 'Garden Planner'], ['花园规划', 'Brief'], ['Brief', 'Garden Planner']])
+    expect(store.applications.find((a) => a.id === 'garden')?.description).toBe('Plan.')
+  })
+})

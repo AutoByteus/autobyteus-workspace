@@ -26,9 +26,13 @@ const agent = (overrides: Partial<AgentDefinition> & Pick<AgentDefinition, 'id' 
   defaultLaunchConfig: overrides.defaultLaunchConfig ?? null,
 })
 
+const recorded = (_applicationId: string | null | undefined, recordedName: string) => recordedName
+const sectionsOf = (definitions: AgentDefinition[], nameOf = recorded, locale = 'en') =>
+  buildAgentDefinitionOriginSections(definitions, nameOf, locale)
+
 describe('agentDefinitionOriginGroups', () => {
   it('groups team-local agents by owner team and includes application-team context', () => {
-    const sections = buildAgentDefinitionOriginSections([
+    const sections = sectionsOf([
       agent({
         id: 'source-collector',
         name: 'Source Collector',
@@ -63,7 +67,7 @@ describe('agentDefinitionOriginGroups', () => {
   })
 
   it('groups directly application-owned agents by application identity', () => {
-    const sections = buildAgentDefinitionOriginSections([
+    const sections = sectionsOf([
       agent({
         id: 'citation-helper',
         name: 'Citation Helper',
@@ -93,7 +97,7 @@ describe('agentDefinitionOriginGroups', () => {
   })
 
   it('normalizes missing and unknown ownership scopes into shared agents', () => {
-    const sections = buildAgentDefinitionOriginSections([
+    const sections = sectionsOf([
       agent({ id: 'zeta', name: 'Zeta Agent', ownershipScope: null }),
       agent({ id: 'alpha', name: 'Alpha Agent', ownershipScope: 'UNEXPECTED' as any }),
     ])
@@ -104,7 +108,7 @@ describe('agentDefinitionOriginGroups', () => {
   })
 
   it('uses stable fallback labels for missing owner names and ids', () => {
-    const sections = buildAgentDefinitionOriginSections([
+    const sections = sectionsOf([
       agent({
         id: 'team-agent',
         name: 'Team Agent',
@@ -130,7 +134,7 @@ describe('agentDefinitionOriginGroups', () => {
   })
 
   it('sorts groups by label and agents by display name then id', () => {
-    const sections = buildAgentDefinitionOriginSections([
+    const sections = sectionsOf([
       agent({ id: 'agent-b', name: 'Same Name', ownershipScope: 'TEAM_LOCAL', ownerTeamId: 'team-z', ownerTeamName: 'Zeta Team' }),
       agent({ id: 'agent-a', name: 'Same Name', ownershipScope: 'TEAM_LOCAL', ownerTeamId: 'team-z', ownerTeamName: 'Zeta Team' }),
       agent({ id: 'alpha-team-agent', name: 'Alpha Member', ownershipScope: 'TEAM_LOCAL', ownerTeamId: 'team-a', ownerTeamName: 'Alpha Team' }),
@@ -141,5 +145,22 @@ describe('agentDefinitionOriginGroups', () => {
     expect(sections.teamLocalGroups.map((group) => group.key)).toEqual(['team-a', 'team-z'])
     expect(sections.teamLocalGroups[1].agentDefinitions.map((definition) => definition.id)).toEqual(['agent-a', 'agent-b'])
     expect(sections.sharedAgentDefinitions.map((definition) => definition.id)).toEqual(['shared-a', 'shared-b'])
+  })
+
+  it('labels an application\'s groups with its shown name and sorts them in the language, keeping their keys (autobyteus-1001, AC-005)', () => {
+    const shown: Record<string, string> = { 'app-anchor': '走', 'app-zebra': '安' }
+    const definitions = [
+      agent({ id: 'one', name: 'One', ownershipScope: 'APPLICATION_OWNED', ownerApplicationId: 'app-anchor', ownerApplicationName: 'Anchor' }),
+      agent({ id: 'two', name: 'Two', ownershipScope: 'APPLICATION_OWNED', ownerApplicationId: 'app-zebra', ownerApplicationName: 'Zebra' }),
+      agent({ id: 'three', name: 'Three', ownershipScope: 'TEAM_LOCAL', ownerTeamId: 'team', ownerTeamName: 'Team', ownerApplicationId: 'app-zebra', ownerApplicationName: 'Zebra' }),
+      agent({ id: 'four', name: 'Four', ownershipScope: 'APPLICATION_OWNED', ownerApplicationId: 'app-unnamed' }),
+    ]
+    const labels = (sections: ReturnType<typeof sectionsOf>) => sections.applicationGroups.map((group) => [group.key, group.label])
+
+    expect(labels(sectionsOf(definitions))).toEqual([['app-anchor', 'Anchor'], ['app-unnamed', 'app-unnamed'], ['app-zebra', 'Zebra']])
+    const chinese = sectionsOf(definitions, (id, name) => shown[id ?? ''] ?? name, 'zh-CN')
+    expect(labels(chinese).filter(([key]) => key !== 'app-unnamed')).toEqual([['app-zebra', '安'], ['app-anchor', '走']])
+    expect(labels(chinese)).toContainEqual(['app-unnamed', 'app-unnamed'])
+    expect(chinese.teamLocalGroups[0]).toMatchObject({ key: 'team', label: '安 / Team', applicationTeam: true })
   })
 })

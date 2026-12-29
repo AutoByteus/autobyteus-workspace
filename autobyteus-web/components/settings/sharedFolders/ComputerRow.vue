@@ -66,6 +66,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useLocalization } from '~/composables/useLocalization';
+import { useApplicationStore } from '~/stores/applicationStore';
 import { useNodeListStore } from '~/stores/nodeListStore';
 import { shownStateOf, useManagedComputersStore } from '~/stores/managedComputersStore';
 import { useSharedFoldersStore } from '~/stores/sharedFoldersStore';
@@ -76,6 +77,7 @@ import RowMenu from '~/components/settings/sharedFolders/RowMenu.vue';
 const props = defineProps<{ computer: NodeComputer }>();
 const { t } = useLocalization();
 const store = useManagedComputersStore();
+const applicationStore = useApplicationStore();
 const folders = useSharedFoldersStore();
 const nodeList = useNodeListStore();
 
@@ -92,7 +94,7 @@ const application = computed(() => (props.computer.owner.kind === 'run' ? props.
 const state = computed(() => shownStateOf(props.computer));
 const title = computed(() => computerTitleOf(props.computer, t));
 const subtitle = computed(() => (props.computer.owner.kind !== 'run' ? ''
-  : application.value ? t('computers.applicationLine', { application: application.value.name })
+  : application.value ? t('computers.applicationLine', { application: applicationStore.nameOf(application.value.applicationId, application.value.name) })
     : props.computer.owner.conversation ?? ''));
 const kindLabel = computed(() => (props.computer.kind === 'plain' ? t('computers.kind.plain') : t('computers.kind.autobyteus')));
 /** A kept computer's folder missing on disk: it starts without it and says so (UC-017). */

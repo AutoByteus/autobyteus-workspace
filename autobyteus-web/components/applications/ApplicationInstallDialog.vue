@@ -90,9 +90,9 @@
 
         <!-- the same application is already installed from a file: replace only after a confirmation -->
         <div v-else class="rounded-lg border border-blue-200 bg-blue-50 p-4" role="alertdialog" aria-labelledby="application-file-replace-title" aria-describedby="application-file-replace-text" data-testid="application-file-replace">
-          <p id="application-file-replace-title" class="break-words text-sm font-semibold text-blue-900">{{ t('applicationsPage.file.replaceTitle', { name: question.application.name }) }}</p>
+          <p id="application-file-replace-title" class="break-words text-sm font-semibold text-blue-900">{{ t('applicationsPage.file.replaceTitle', { name: replacedName }) }}</p>
           <div id="application-file-replace-text" class="mt-1 break-words text-sm leading-6 text-blue-900">
-            <p>{{ t('applicationsPage.file.replaceText', { name: question.application.name }) }}</p>
+            <p>{{ t('applicationsPage.file.replaceText', { name: replacedName }) }}</p>
             <p v-if="replacesRunning" class="mt-1" data-testid="application-file-replace-stops">{{ t('applicationsPage.file.replaceStops') }}</p>
           </div>
           <div class="mt-3 flex justify-end gap-2">
@@ -131,6 +131,10 @@ const pathInput = ref<HTMLInputElement | null>(null)
 const path = ref('')
 /** What the node asked about the typed path; its answer takes the field's place. */
 const question = ref<ApplicationImportQuestion | null>(null)
+/** The application being replaced, as its card names it; the node's question carries the manifest's own name. */
+const replacedName = computed(() => question.value?.kind === 'replace'
+  ? page.namesOfInstall(question.value.application.packageId)[0] ?? question.value.application.name
+  : '')
 const problem = ref('')
 const working = ref(false)
 
