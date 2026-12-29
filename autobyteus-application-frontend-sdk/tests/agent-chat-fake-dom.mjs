@@ -119,7 +119,9 @@ export class FakeElement {
 }
 
 /** Installs a fresh fake `document` (wide screen) on `globalThis` and returns it. */
-export const installFakeDocument = () => {
+export const installFakeDocument = (browserLanguage) => {
+  // Node also reads the machine's locale. Let English regression tests declare their own browser.
+  if (browserLanguage) Object.defineProperty(navigator, 'language', { configurable: true, value: browserLanguage });
   const media = { matches: true, addEventListener() {}, removeEventListener() {} };
   const documentElement = new FakeElement('html');
   const head = new FakeElement('head');

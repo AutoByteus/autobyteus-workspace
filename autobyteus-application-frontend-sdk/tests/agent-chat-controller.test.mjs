@@ -5,7 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { installFakeDocument } from './agent-chat-fake-dom.mjs';
 
-const doc = installFakeDocument();
+const doc = installFakeDocument('en-US');
 const { mountAgentChat } = await import('../dist/agent-chat/index.js');
 const { offerVoiceInput } = await import('../dist/application-voice-input.js');
 
