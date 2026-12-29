@@ -61,7 +61,7 @@ Each application bundle lives under `applications/<application-id>/` and must sa
   like `configurationFields` it is not on the catalog entry or the GraphQL type.
   See [Required Extensions](#required-extensions).
 
-There is no longer a bundle-level `runtimeTarget`. Instead, bundle-owned agents and teams are discovered from `agents/` and `agent-teams/` and surfaced to callers as `bundleResources[]`. Applications may also declare `executionResourceSlots[]` in `application.json` to describe the app-consumable execution resources that the host setup flow must configure before entry. The generic Applications host does not auto-launch any one of them.
+There is no longer a bundle-level `runtimeTarget`. Instead, bundle-owned agents and teams are discovered from `agents/` and `agent-teams/` and kept on the node's catalog entry as `bundleResources[]`, which only the node's own services read. Applications may also declare `executionResourceSlots[]` in `application.json` to describe the app-consumable execution resources that the host setup flow must configure before entry. The generic Applications host does not auto-launch any one of them.
 
 ### Backend bundle manifest (`backend.bundleManifest`)
 
