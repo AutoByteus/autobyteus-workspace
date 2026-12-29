@@ -5,9 +5,10 @@ import { SecretValue } from "autobyteus-ts/secrets/secret-value.js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createAgentRootExecutionIdentity } from "../../../src/agent-collaboration/execution/domain/root-execution-identity.js";
 import { EvaluationInstanceFolder } from "../../../src/evaluation-instances/evaluation-instance-folder.js";
+import type { InstanceApi } from "../../../src/evaluation-instances/evaluation-instance-contents.js";
 import type { ModelKeys } from "../../../src/evaluation-instances/evaluation-instance-model-access.js";
 import {
-  EvaluationInstances, type EvaluationInstancesDependencies, type InstanceApi, type InstanceProcessHandle,
+  EvaluationInstances, type EvaluationInstancesDependencies, type InstanceProcessHandle,
 } from "../../../src/evaluation-instances/evaluation-instances.js";
 
 /** The owner with the instance's server, its API and the node around it faked; its folders are real. */

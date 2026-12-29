@@ -1,16 +1,14 @@
 import { randomBytes } from "node:crypto";
-import fs from "node:fs";
-import path from "node:path";
-import { providerSecretId } from "autobyteus-ts/secrets/vault/provider-secret-id.js";
 import type { RootExecutionIdentity } from "../agent-collaboration/execution/domain/root-execution-identity.js";
 import {
   EVALUATION_INSTANCE_LIMITS, EvaluationInstanceRefusal,
-  type EvaluationInstanceLimits, type KeyNotCopied, type LoadedDefinition, type StartedEvaluationInstance,
+  type EvaluationInstanceLimits, type StartedEvaluationInstance,
 } from "./evaluation-instance-calls.js";
 import type { EvaluationInstanceCaller } from "./evaluation-instance-caller.js";
 import { EvaluationInstanceClient } from "./evaluation-instance-client.js";
+import { checkedPackages, fillInstance, type InstanceApi } from "./evaluation-instance-contents.js";
 import { EvaluationInstanceFolder } from "./evaluation-instance-folder.js";
-import type { EvaluationInstanceModelAccess, ModelKeys } from "./evaluation-instance-model-access.js";
+import type { EvaluationInstanceModelAccess } from "./evaluation-instance-model-access.js";
 import {
   endLeftInstanceProcess, EvaluationInstanceProcess, freeLocalPort, localAddress, type InstanceProgram,
 } from "./evaluation-instance-process.js";
@@ -24,7 +22,6 @@ import { vendorFoldersOf, type VendorChatRemoval } from "./vendor-chat-removal.j
  */
 
 export type InstanceProcessHandle = Pick<EvaluationInstanceProcess, "address" | "pid" | "ended" | "healthy" | "stop">;
-export type InstanceApi = Pick<EvaluationInstanceClient, "addKey" | "addCustomProvider" | "importPackage" | "definitions">;
 
 export type EvaluationInstancesDependencies = Readonly<{
   nodeId: () => Promise<string>;
@@ -58,37 +55,11 @@ type Instance = {
   removal?: Promise<void>;
 };
 
-const QWEN_KEYRING: string = providerSecretId("QWEN", "apiKey");
-const PACKAGE_FOLDERS = ["agents", "agent-teams"];
-
 const unavailable = () => new EvaluationInstanceRefusal("EVALUATION_INSTANCE_UNAVAILABLE",
   "Evaluation instances are not available here.");
 const notFound = (instanceId: string) => new EvaluationInstanceRefusal("EVALUATION_INSTANCE_NOT_FOUND",
   `There is no evaluation instance '${instanceId}' that you started. It may already be removed.`);
 const startFailed = (reason: string) => new EvaluationInstanceRefusal("EVALUATION_INSTANCE_START_FAILED", reason);
-const invalidPackage = (reason: string) => new EvaluationInstanceRefusal("EVALUATION_INSTANCE_PACKAGE_INVALID", reason);
-
-const isFolder = (target: string): boolean => {
-  try { return fs.statSync(target).isDirectory(); }
-  catch { return false; }
-};
-
-const checkedPackages = (folders: readonly string[]): string[] => {
-  if (!folders.length) throw invalidPackage("Give at least one agent package folder.");
-  return folders.map((folder) => {
-    if (!path.isAbsolute(folder)) throw invalidPackage(`'${folder}' is not an absolute path.`);
-    if (!isFolder(folder)) throw invalidPackage(`'${folder}' is not a folder.`);
-    if (!PACKAGE_FOLDERS.some((name) => isFolder(path.join(folder, name)))) {
-      throw invalidPackage(`'${folder}' is not an agent package: it has no 'agents' or 'agent-teams' folder.`);
-    }
-    return path.resolve(folder);
-  });
-};
-
-const newSince = (before: readonly LoadedDefinition[], after: readonly LoadedDefinition[]): LoadedDefinition[] => {
-  const known = new Set(before.map((definition) => definition.id));
-  return after.filter((definition) => !known.has(definition.id));
-};
 
 /** Settles when `work` does, or after `ms`; never rejects. */
 const atMost = (work: Promise<unknown>, ms: number): Promise<void> => new Promise((resolve) => {
@@ -96,10 +67,6 @@ const atMost = (work: Promise<unknown>, ms: number): Promise<void> => new Promis
   const done = () => { clearTimeout(timer); resolve(); };
   work.then(done, done);
 });
-
-/** Why the instance did not take a key: its reason, or that no answer came. */
-const reasonOf = (work: Promise<string | null>): Promise<string | null> => work.catch((error: unknown) =>
-  (error as Error)?.name === "TimeoutError" ? "Not confirmed in time; the key may work." : "The instance did not answer.");
 
 export class EvaluationInstances {
   private readonly instances = new Map<string, Instance>();
@@ -237,7 +204,10 @@ export class EvaluationInstances {
     await server.healthy(deadline);
 
     const api = (dependencies.connect ?? ((address, key) => new EvaluationInstanceClient(address, key)))(server.address, credential);
-    const loaded = await this.load(instance, api, await keysRead, packages, deadline);
+    const loaded = await fillInstance({
+      api, read: await keysRead, packages, deadline, keyAnswerMs: limits.keyAnswerMs,
+      assertStarting: () => this.assertStarting(instance),
+    });
 
     if (await dependencies.caller.hasEnded(instance.root)) throw startFailed("The conversation that asked for the instance has ended.");
     this.assertStarting(instance);
@@ -250,54 +220,6 @@ export class EvaluationInstances {
       nodeJsProgram: folder.nodeJsProgram,
       memoryFolder: folder.memoryFolder,
       ...loaded,
-    };
-  }
-
-  /**
-   * Puts the keys in and loads the packages. The instance's Key Vault makes one change after another and asks Qwen
-   * inside its turn, so a key that asks a provider comes after the packages and waits behind no other.
-   */
-  private async load(
-    instance: Instance, api: InstanceApi, read: ModelKeys, packages: readonly string[], deadline: number,
-  ): Promise<Pick<StartedEvaluationInstance, "agents" | "teams" | "keysNotCopied">> {
-    const notCopied: KeyNotCopied[] = [...read.notCopied];
-    const left = () => Math.max(1, deadline - Date.now());
-    const keyLimit = () => Math.min(this.limits.keyAnswerMs, left());
-    const add = async (key: ModelKeys["keys"][number]) => {
-      const reason = await reasonOf(api.addKey(key.keyring, {
-        label: key.label, value: key.value.revealToTrustedConsumer(), baseUrl: key.baseUrl, servingConfig: key.servingConfig,
-      }, keyLimit()));
-      if (reason) notCopied.push({ key: key.name, reason });
-    };
-
-    for (const key of read.keys.filter(({ keyring }) => keyring !== QWEN_KEYRING)) {
-      this.assertStarting(instance);
-      await add(key);
-    }
-
-    const before = await api.definitions(left());
-    for (const folder of packages) {
-      this.assertStarting(instance);
-      await api.importPackage(folder, left()).catch((error: unknown) => {
-        if ((error as Error)?.name === "TimeoutError") throw error;
-        throw invalidPackage(`'${folder}' can't be loaded: ${(error as Error)?.message ?? String(error)}`);
-      });
-    }
-    const after = await api.definitions(left());
-
-    await Promise.all([
-      ...read.keys.filter(({ keyring }) => keyring === QWEN_KEYRING).map(add),
-      ...read.providers.map(async (provider) => {
-        const reason = await reasonOf(api.addCustomProvider(
-          { name: provider.name, baseUrl: provider.baseUrl, apiKey: provider.apiKey.revealToTrustedConsumer() }, keyLimit()));
-        if (reason) notCopied.push({ key: provider.name, reason });
-      }),
-    ]);
-
-    return {
-      agents: newSince(before.agents, after.agents),
-      teams: newSince(before.teams, after.teams),
-      ...(notCopied.length ? { keysNotCopied: notCopied } : {}),
     };
   }
 
