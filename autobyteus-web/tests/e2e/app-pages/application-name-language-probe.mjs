@@ -391,6 +391,17 @@ try {
     await shot(page, 'NL-04-run-list-zh');
   });
 
+  // The shown name, and the manifest's. `Garden` alone would also match the listed application's package ID
+  // (`application-listing:acme/garden-planner`); with the space only its manifest name does.
+  const SEARCHES = [['花园', 'shown-name'], ['Garden Planner', 'manifest-name']];
+
+  /** Nothing tells the user: no toast and no alert. */
+  const quiet = async page => {
+    const toasts = (await page.locator('[data-testid="toast-container"]').allInnerTexts()).join(' ').trim();
+    const alerts = await page.locator('[role="alert"]:visible').allInnerTexts();
+    assert(!toasts && alerts.length === 0, `an error is shown: ${JSON.stringify({ toasts, alerts })}`);
+  };
+
   const openGardenRun = async (page, folderName) => {
     const folder = page.locator('button', { has: page.locator('[data-test="workspace-row-application-tile"]') }).filter({ hasText: folderName }).first();
     await waitFor(`the folder ${folderName}`, () => folder.isVisible());
@@ -425,13 +436,16 @@ try {
     await lacks(page, 'Garden Planner', 'Zebra Notes', 'File Probe');
     await shot(page, 'NL-06-agents-zh');
     observed.search = {};
-    for (const query of ['花园', 'Garden']) {
+    for (const [query, picture] of SEARCHES) {
+      // Both queries find the same one, so each starts from the full list: what it shows is this query's own result.
+      await page.fill('input[name="agent-search"]', '');
+      await mainHas(page, '斑马笔记', '花园规划', 'Plain Probe');
       await page.fill('input[name="agent-search"]', query);
       await waitFor(`search ${query}`, async () => !(await main(page)).includes('斑马笔记'));
       const found = await main(page);
       observed.search[query] = found.split('\n').filter(line => /Probe Solo|花园规划|Probe Team/.test(line));
       assert(found.includes('Probe Solo') && found.includes('花园规划') && !found.includes('Plain Probe'), `search ${query}: ${found}`);
-      await shot(page, `NL-06-agents-search-${query === 'Garden' ? 'manifest-name' : 'shown-name'}`);
+      await shot(page, `NL-06-agents-search-${picture}`);
     }
     await page.locator('main button', { hasText: '查看详情' }).first().click();
     await waitFor('the agent detail', async () => (await page.locator('main h1').first().innerText()).includes('Probe Solo'));
@@ -448,13 +462,16 @@ try {
     await lacks(page, 'Garden Planner', 'Zebra Notes');
     await shot(page, 'NL-07-teams-zh');
     observed.search = {};
-    for (const query of ['花园', 'Garden']) {
+    for (const [query, picture] of SEARCHES) {
+      // Both queries find the same one, so each starts from the full list: what it shows is this query's own result.
+      await page.fill('#team-search', '');
+      await mainHas(page, '斑马笔记', '花园规划', 'Plain Probe');
       await page.fill('#team-search', query);
       await waitFor(`search ${query}`, async () => !(await main(page)).includes('斑马笔记'));
       const found = await main(page);
       observed.search[query] = found.split('\n').filter(line => /花园规划|Probe Team/.test(line));
       assert(found.includes('Probe Team') && found.includes('花园规划') && !found.includes('Plain Probe'), `search ${query}: ${found}`);
-      await shot(page, `NL-07-teams-search-${query === 'Garden' ? 'manifest-name' : 'shown-name'}`);
+      await shot(page, `NL-07-teams-search-${picture}`);
     }
   });
 
@@ -693,6 +710,12 @@ try {
   await kase('NL-14', 'A removed application: its runs are ordinary again, with no stale name and no error', async observed => {
     const folders = page => page.locator('button', { has: page.locator('[data-test="workspace-row-application-tile"]') });
     const owner = await openWindow('zh-CN');
+    // Its runs sit in its own folder while it is installed: remember which folder that is.
+    await go(owner, '/workspace');
+    const ownFolder = owner.locator('[data-test="workspace-row"]').filter({ hasText: '斑马笔记' });
+    await waitFor('its own folder before the removal', () => ownFolder.isVisible());
+    const removedRoot = await ownFolder.getAttribute('data-workspace-root');
+    assert(removedRoot, 'the folder has a workspace root');
     await go(owner, '/applications');
     await card(owner, '斑马笔记').locator('[data-testid="application-card-menu-button"]').click();
     await owner.locator('[data-testid="application-card-remove"]').click();
@@ -706,8 +729,21 @@ try {
     await has(page, '花园规划');
     await waitFor('one application folder', async () => (await folders(page).count()) === 1);
     observed.applicationFolders = (await folders(page).allInnerTexts()).map(text => text.replace(/\s+/g, ' ').trim());
+    // The same folder, now an ordinary one, still lists the removed application's run.
+    const section = page.locator(`section:has(> [data-test="workspace-row"][data-workspace-root=${JSON.stringify(removedRoot)}])`);
+    const folderRow = section.locator(':scope > [data-test="workspace-row"]');
+    await waitFor('the folder after the removal', () => folderRow.isVisible());
+    assert(await folderRow.locator('[data-test="workspace-row-application-tile"]').count() === 0, 'it is an ordinary folder');
+    const title = section.getByText('count the stripes').first();
+    if (!(await title.isVisible())) await folderRow.locator('button').first().click();
+    const team = section.getByText('Probe Team', { exact: false }).first();
+    await waitFor('the team row', async () => (await team.isVisible()) || (await title.isVisible()));
+    if (!(await title.isVisible())) await team.click();
+    await waitFor('the removed application\'s run in the ordinary folder', () => title.isVisible());
+    observed.removedFolder = (await section.innerText()).split('\n').filter(Boolean);
     observed.runList = (await page.locator('[data-test="app-left-panel-run-history"]').innerText()).split('\n').filter(Boolean);
     await lacks(page, '斑马笔记');
+    await quiet(page);
     await shot(page, 'NL-14-after-removal');
   });
 
@@ -721,12 +757,6 @@ try {
       observed.abortedReads += 1;
       return route.abort('failed');
     });
-    /** Nothing tells the user: no toast and no alert. */
-    const quiet = async () => {
-      const toasts = (await page.locator('[data-testid="toast-container"]').allInnerTexts()).join(' ').trim();
-      const alerts = await page.locator('[role="alert"]:visible').allInnerTexts();
-      assert(!toasts && alerts.length === 0, `an error is shown: ${JSON.stringify({ toasts, alerts })}`);
-    };
     const errorsBefore = evidence.browserErrors.length;
     await go(page, '/workspace');
     await openGardenRun(page, 'Garden Planner');
@@ -736,13 +766,13 @@ try {
     await waitFor('a refused list read', () => observed.abortedReads > 0);
     await sleep(1500);
     await lacks(page, '花园规划');
-    await quiet();
+    await quiet(page);
     await shot(page, 'NL-15-unreadable-list-run');
     await go(page, '/agents');
     await mainHas(page, 'Garden Planner');
     await sleep(1500);
     await lacks(page, '花园规划');
-    await quiet();
+    await quiet(page);
     observed.agentsLines = (await main(page)).split('\n').filter(line => /Garden Planner/.test(line));
     await shot(page, 'NL-15-unreadable-list-agents');
     // The aborted request and the store's own log line are the expected console output; anything else still fails.

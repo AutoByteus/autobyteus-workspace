@@ -1,8 +1,8 @@
-# case: NL-01..NL-15 (desktop probe, run 9: whole run)
+# case: NL-01..NL-15 (desktop probe, run 11: whole run)
 # command: env -i PATH=... HOME=<temp> TMPDIR=... PLAYWRIGHT_BROWSERS_PATH=<cache> pnpm -C autobyteus-web test:e2e:application-name-language --output-dir=<new folder>
-# commit: b0404a0b01 (clean clone) plus this round's probe and package.json script, as committed with this evidence
+# commit: afb0fb37ef (fresh clone) plus this round's probe fix, as committed with this evidence
 # environment: Darwin 25.6.0 arm64, Node v22.23.1, built node, web dev server, headless Chromium 145
-# date: 2026-12-29 10:43-10:45 CET
+# date: 2026-12-29 11:26-11:28 CET
 Pass NL-01 The node refuses wrong declarations by language and field and lists the right ones
 Pass NL-04 Chinese, new window: the run list names the application folders
 Pass NL-05 Chinese, new window: the notice on an application run

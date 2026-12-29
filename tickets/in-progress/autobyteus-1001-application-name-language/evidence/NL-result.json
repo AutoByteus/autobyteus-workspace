@@ -1,434 +1,453 @@
 {
- "_header": {
-  "case": "NL-01..NL-15 observed values, run 9",
-  "command": "pnpm -C autobyteus-web test:e2e:application-name-language",
-  "commit": "b0404a0b01 plus this round's probe",
-  "environment": "Darwin 25.6.0 arm64, Node v22.23.1, headless Chromium 145",
-  "date": "2026-12-29"
- },
- "startedAt": "2026-12-29T09:43:07.503Z",
- "result": "Pass",
- "platform": "darwin-arm64",
- "node": "v22.23.1",
- "cases": {
-  "NL-01": {
-   "title": "The node refuses wrong declarations by language and field and lists the right ones",
-   "result": "Pass",
-   "observed": {
-    "refused": [
-     {
-      "label": "not an object",
-      "message": "translations must be an object of languages."
-     },
-     {
-      "label": "the key zh-cn",
-      "message": "translations has the key 'zh-cn': use the language tag 'zh-CN'."
-     },
-     {
-      "label": "the key zh_CN",
-      "message": "translations has the key 'zh_CN': use a language tag such as 'zh-CN'."
-     },
-     {
-      "label": "an empty key",
-      "message": "translations has the key '': use a language tag such as 'zh-CN'."
-     },
-     {
-      "label": "a language that is no object",
-      "message": "translations.zh-CN must be an object."
-     },
-     {
-      "label": "a language with no text",
-      "message": "translations.zh-CN must have a name or a description."
-     },
-     {
-      "label": "an unknown key",
-      "message": "translations.zh-CN contains unsupported key 'title'."
-     },
-     {
-      "label": "an empty name",
-      "message": "translations.zh-CN.name must be a non-empty text."
-     },
-     {
-      "label": "a description that is no text",
-      "message": "translations.zh-CN.description must be a non-empty text."
-     }
-    ],
-    "lists": {
-     "listApplications": [
-      {
-       "name": "File Probe",
-       "description": "From a file.",
-       "translations": {
-        "zh-CN": {
-         "name": "文件探针"
+  "_header": {
+    "case": "NL-01..NL-15 observed values, run 11",
+    "command": "pnpm -C autobyteus-web test:e2e:application-name-language",
+    "commit": "afb0fb37ef (fresh clone; no product source changed since b0404a0b01) plus this round's probe fix",
+    "environment": "Darwin 25.6.0 arm64, Node v22.23.1, built node, web dev server, headless Chromium 145",
+    "date": "2026-12-29 11:26-11:28 CET"
+  },
+  "startedAt": "2026-12-29T10:26:41.793Z",
+  "result": "Pass",
+  "platform": "darwin-arm64",
+  "node": "v22.23.1",
+  "cases": {
+    "NL-01": {
+      "title": "The node refuses wrong declarations by language and field and lists the right ones",
+      "result": "Pass",
+      "observed": {
+        "refused": [
+          {
+            "label": "not an object",
+            "message": "translations must be an object of languages."
+          },
+          {
+            "label": "the key zh-cn",
+            "message": "translations has the key 'zh-cn': use the language tag 'zh-CN'."
+          },
+          {
+            "label": "the key zh_CN",
+            "message": "translations has the key 'zh_CN': use a language tag such as 'zh-CN'."
+          },
+          {
+            "label": "an empty key",
+            "message": "translations has the key '': use a language tag such as 'zh-CN'."
+          },
+          {
+            "label": "a language that is no object",
+            "message": "translations.zh-CN must be an object."
+          },
+          {
+            "label": "a language with no text",
+            "message": "translations.zh-CN must have a name or a description."
+          },
+          {
+            "label": "an unknown key",
+            "message": "translations.zh-CN contains unsupported key 'title'."
+          },
+          {
+            "label": "an empty name",
+            "message": "translations.zh-CN.name must be a non-empty text."
+          },
+          {
+            "label": "a description that is no text",
+            "message": "translations.zh-CN.description must be a non-empty text."
+          }
+        ],
+        "lists": {
+          "listApplications": [
+            {
+              "name": "File Probe",
+              "description": "From a file.",
+              "translations": {
+                "zh-CN": {
+                  "name": "文件探针"
+                }
+              }
+            },
+            {
+              "name": "French Probe",
+              "description": "Has a French name.",
+              "translations": {
+                "fr": {
+                  "name": "Sonde française"
+                }
+              }
+            },
+            {
+              "name": "Garden Planner",
+              "description": "Plan your beds.",
+              "translations": {
+                "zh-CN": {
+                  "name": "花园规划",
+                  "description": "规划你的花圃。"
+                }
+              }
+            },
+            {
+              "name": "Null Probe",
+              "description": "Says null.",
+              "translations": null
+            },
+            {
+              "name": "Plain Probe",
+              "description": "Only English.",
+              "translations": null
+            },
+            {
+              "name": "Swift Log",
+              "description": "Quick notes.",
+              "translations": null
+            },
+            {
+              "name": "Zebra Notes",
+              "description": "Striped notes.",
+              "translations": {
+                "zh-CN": {
+                  "name": "斑马笔记"
+                },
+                "fr": {
+                  "name": "Notes zébrées"
+                }
+              }
+            }
+          ],
+          "listUnavailableApplications": [
+            {
+              "name": "Broken Probe",
+              "translations": null,
+              "refusal": "INVALID",
+              "detail": "translations has the key 'zh-cn': use the language tag 'zh-CN'."
+            },
+            {
+              "name": "Radar Probe",
+              "translations": {
+                "zh-CN": {
+                  "name": "雷达探针"
+                }
+              },
+              "refusal": "MADE_FOR_OLDER_AUTOBYTEUS",
+              "detail": "Unsupported ui.frontendSdkContractVersion '6'."
+            }
+          ]
         }
-       }
       },
-      {
-       "name": "French Probe",
-       "description": "Has a French name.",
-       "translations": {
-        "fr": {
-         "name": "Sonde française"
-        }
-       }
+      "error": null
+    },
+    "NL-04": {
+      "title": "Chinese, new window: the run list names the application folders",
+      "result": "Pass",
+      "observed": {
+        "folders": [
+          "花 花园规划",
+          "斑 斑马笔记"
+        ]
       },
-      {
-       "name": "Garden Planner",
-       "description": "Plan your beds.",
-       "translations": {
-        "zh-CN": {
-         "name": "花园规划",
-         "description": "规划你的花圃。"
-        }
-       }
+      "error": null
+    },
+    "NL-05": {
+      "title": "Chinese, new window: the notice on an application run",
+      "result": "Pass",
+      "observed": {
+        "notice": "此智能体由 花园规划 运行。请在 花园规划 中更改它的工作。\n打开 花园规划"
       },
-      {
-       "name": "Null Probe",
-       "description": "Says null.",
-       "translations": null
-      },
-      {
-       "name": "Plain Probe",
-       "description": "Only English.",
-       "translations": null
-      },
-      {
-       "name": "Swift Log",
-       "description": "Quick notes.",
-       "translations": null
-      },
-      {
-       "name": "Zebra Notes",
-       "description": "Striped notes.",
-       "translations": {
-        "zh-CN": {
-         "name": "斑马笔记"
+      "error": null
+    },
+    "NL-06": {
+      "title": "Chinese, new window: Agents page owners, group order, search by both names, agent detail",
+      "result": "Pass",
+      "observed": {
+        "lines": [
+          "斑马笔记",
+          "Application: 斑马笔记 · application-local:%2Fprivate%2Fvar%2Ffolders%2F7w%2F9r4_s1_s42z3f7c136bpjf0r0000gn%2FT%2Fapplication-name-language-probe-x6XBz5%2Fpackages%2Fzebra",
+          "花园规划",
+          "Application: 花园规划 · application-listing:acme/garden-planner",
+          "文件探针",
+          "Application: 文件探针 · application-file:file-probe",
+          "Plain Probe",
+          "Application: Plain Probe · application-local:%2Fprivate%2Fvar%2Ffolders%2F7w%2F9r4_s1_s42z3f7c136bpjf0r0000gn%2FT%2Fapplication-name-language-probe-x6XBz5%2Fpackages%2Fplain",
+          "Swift Log",
+          "Application: Swift Log · application-file:swift-log"
+        ],
+        "search": {
+          "花园": [
+            "Probe Solo",
+            "Application: 花园规划 · application-listing:acme/garden-planner"
+          ],
+          "Garden Planner": [
+            "Probe Solo",
+            "Application: 花园规划 · application-listing:acme/garden-planner"
+          ]
         },
-        "fr": {
-         "name": "Notes zébrées"
-        }
-       }
-      }
-     ],
-     "listUnavailableApplications": [
-      {
-       "name": "Broken Probe",
-       "translations": null,
-       "refusal": "INVALID",
-       "detail": "translations has the key 'zh-cn': use the language tag 'zh-CN'."
+        "detail": [
+          "应用程序：花园规划 · application-listing:acme/garden-planner"
+        ]
       },
-      {
-       "name": "Radar Probe",
-       "translations": {
-        "zh-CN": {
-         "name": "雷达探针"
+      "error": null
+    },
+    "NL-07": {
+      "title": "Chinese, new window: Agent Teams owner and search by both names",
+      "result": "Pass",
+      "observed": {
+        "search": {
+          "花园": [
+            "Probe Team",
+            "Application: 花园规划 · application-listing:acme/garden-planner"
+          ],
+          "Garden Planner": [
+            "Probe Team",
+            "Application: 花园规划 · application-listing:acme/garden-planner"
+          ]
         }
-       },
-       "refusal": "MADE_FOR_OLDER_AUTOBYTEUS",
-       "detail": "Unsupported ui.frontendSdkContractVersion '6'."
-      }
-     ]
-    }
-   },
-   "error": null
-  },
-  "NL-04": {
-   "title": "Chinese, new window: the run list names the application folders",
-   "result": "Pass",
-   "observed": {
-    "folders": [
-     "花 花园规划",
-     "斑 斑马笔记"
-    ]
-   },
-   "error": null
-  },
-  "NL-05": {
-   "title": "Chinese, new window: the notice on an application run",
-   "result": "Pass",
-   "observed": {
-    "notice": "此智能体由 花园规划 运行。请在 花园规划 中更改它的工作。\n打开 花园规划"
-   },
-   "error": null
-  },
-  "NL-06": {
-   "title": "Chinese, new window: Agents page owners, group order, search by both names, agent detail",
-   "result": "Pass",
-   "observed": {
-    "lines": [
-     "斑马笔记",
-     "Application: 斑马笔记 · application-local:%2Fprivate%2Fvar%2Ffolders%2F7w%2F9r4_s1_s42z3f7c136bpjf0r0000gn%2FT%2Fapplication-name-language-probe-XNr5aD%2Fpackages%2Fzebra",
-     "花园规划",
-     "Application: 花园规划 · application-listing:acme/garden-planner",
-     "文件探针",
-     "Application: 文件探针 · application-file:file-probe",
-     "Plain Probe",
-     "Application: Plain Probe · application-local:%2Fprivate%2Fvar%2Ffolders%2F7w%2F9r4_s1_s42z3f7c136bpjf0r0000gn%2FT%2Fapplication-name-language-probe-XNr5aD%2Fpackages%2Fplain",
-     "Swift Log",
-     "Application: Swift Log · application-file:swift-log"
-    ],
-    "search": {
-     "花园": [
-      "Probe Solo",
-      "Application: 花园规划 · application-listing:acme/garden-planner"
-     ],
-     "Garden": [
-      "Probe Solo",
-      "Application: 花园规划 · application-listing:acme/garden-planner"
-     ]
+      },
+      "error": null
     },
-    "detail": [
-     "应用程序：花园规划 · application-listing:acme/garden-planner"
-    ]
-   },
-   "error": null
-  },
-  "NL-07": {
-   "title": "Chinese, new window: Agent Teams owner and search by both names",
-   "result": "Pass",
-   "observed": {
-    "search": {
-     "花园": [
-      "Probe Team",
-      "Application: 花园规划 · application-listing:acme/garden-planner"
-     ],
-     "Garden": [
-      "Probe Team",
-      "Application: 花园规划 · application-listing:acme/garden-planner"
-     ]
-    }
-   },
-   "error": null
-  },
-  "NL-08": {
-   "title": "New window: Key Vault → Others names and orders its owners by the shown names",
-   "result": "Pass",
-   "observed": {
-    "chinese": [
-     "应用",
-     "斑马笔记",
-     "未设置",
-     "花园规划",
-     "未设置"
-    ],
-    "english": [
-     "APPLICATIONS",
-     "Garden Planner",
-     "not set",
-     "Zebra Notes",
-     "not set"
-    ]
-   },
-   "error": null
-  },
-  "NL-09": {
-   "title": "Chinese, new window: the replace question names the installed application as shown",
-   "result": "Pass",
-   "observed": {
-    "question": "替换 文件探针？\n\n文件探针 已从文件安装。它的数据和设置会保留。\n\n取消\n替换"
-   },
-   "error": null
-  },
-  "NL-02": {
-   "title": "The Applications page, info, menu and remove question in Chinese, then English as written",
-   "result": "Pass",
-   "observed": {
-    "zh-CN": {
-     "titles": [
-      "斑马笔记",
-      "花园规划",
-      "雷达探针",
-      "文件探针",
-      "Broken Probe",
-      "French Probe",
-      "Null Probe",
-      "Plain Probe",
-      "Swift Log"
-     ],
-     "available": "可安装\n草地日记\n\n1.0.0 · 发布者：Acme Labs\n\n记录散步。\n\n安装",
-     "menuLabel": "花园规划 的操作",
-     "info": "花园\n花园规划\n版本\n1.0.0\n发布者\nAcme Labs",
-     "removeQuestion": "移除 花园规划？\n\n花园规划 及其保存的密钥会从此节点移除。它的数据会保留。\n\n取消\n移除"
+    "NL-08": {
+      "title": "New window: Key Vault → Others names and orders its owners by the shown names",
+      "result": "Pass",
+      "observed": {
+        "chinese": [
+          "应用",
+          "斑马笔记",
+          "未设置",
+          "花园规划",
+          "未设置"
+        ],
+        "english": [
+          "APPLICATIONS",
+          "Garden Planner",
+          "not set",
+          "Zebra Notes",
+          "not set"
+        ]
+      },
+      "error": null
     },
-    "en": {
-     "titles": [
-      "Broken Probe",
-      "File Probe",
-      "French Probe",
-      "Garden Planner",
-      "Null Probe",
-      "Plain Probe",
-      "Radar Probe",
-      "Swift Log",
-      "Zebra Notes"
-     ],
-     "available": "Available\nMeadow Journal\n\n1.0.0 · by Acme Labs\n\nWalks and notes.\n\nInstall",
-     "menuLabel": "Actions for Garden Planner",
-     "info": "GP\nGarden Planner\nVersion\n1.0.0\nPublisher\nAcme Labs",
-     "removeQuestion": "Remove Garden Planner?\n\nGarden Planner and its saved secrets leave this node. Its data is kept.\n\nCancel\nRemove"
-    }
-   },
-   "error": null
-  },
-  "NL-10": {
-   "title": "Chinese: the application page header; the started page reads the manifest name",
-   "result": "Pass",
-   "observed": {
-    "header": "花园\n花园规划\n运行中\n\n规划你的花圃。\n\n停止\n进入",
-    "pageReads": "Garden Planner"
-   },
-   "error": null
-  },
-  "NL-03": {
-   "title": "A language switch in Settings with the page open changes every name at once",
-   "result": "Pass",
-   "observed": {
-    "steps": [
-     {
-      "language": "zh-CN",
-      "row": "花园规划\n运行中",
-      "note": "kept through the switch",
-      "sameLoad": true,
-      "menu": "花园规划 的 AutoByteus 控制",
-      "menuButton": "花园规划 的 AutoByteus 控制",
-      "stopQuestion": "停止 花园规划？\n\n花园规划 将立即停止。已保存的内容会保留。下次进入时它会重新启动。\n\n取消\n停止应用",
-      "stripMenu": "花园 花园规划 全屏 智能体活动 配置 重新加载页面 停止应用"
-     },
-     {
-      "language": "en",
-      "row": "Garden Planner\nRunning",
-      "note": "kept through the switch",
-      "sameLoad": true,
-      "menu": "AutoByteus controls for Garden Planner",
-      "menuButton": "AutoByteus controls for Garden Planner",
-      "stopQuestion": "Stop Garden Planner?\n\nGarden Planner stops now. What it saved is kept. It starts again the next time you enter it.\n\nCancel\nStop application",
-      "stripMenu": "GP Garden Planner Full screen Agent activity Configure Reload page Stop application"
-     }
-    ],
-    "requests": {
-     "before": {
-      "pageRequests": 2,
-      "listReads": 1
-     },
-     "after": {
-      "pageRequests": 2,
-      "listReads": 1
-     }
-    }
-   },
-   "error": null
-  },
-  "NL-12": {
-   "title": "A window that never chose a language follows the system",
-   "result": "Pass",
-   "observed": {
-    "zh-CN": {
-     "titles": [
-      "斑马笔记",
-      "花园规划",
-      "雷达探针",
-      "文件探针",
-      "Broken Probe",
-      "French Probe",
-      "Null Probe",
-      "Plain Probe",
-      "Swift Log"
-     ],
-     "stored": "system"
+    "NL-09": {
+      "title": "Chinese, new window: the replace question names the installed application as shown",
+      "result": "Pass",
+      "observed": {
+        "question": "替换 文件探针？\n\n文件探针 已从文件安装。它的数据和设置会保留。\n\n取消\n替换"
+      },
+      "error": null
     },
-    "en-US": {
-     "titles": [
-      "Broken Probe",
-      "File Probe",
-      "French Probe",
-      "Garden Planner",
-      "Null Probe",
-      "Plain Probe",
-      "Radar Probe",
-      "Swift Log",
-      "Zebra Notes"
-     ],
-     "stored": "system"
+    "NL-02": {
+      "title": "The Applications page, info, menu and remove question in Chinese, then English as written",
+      "result": "Pass",
+      "observed": {
+        "zh-CN": {
+          "titles": [
+            "斑马笔记",
+            "花园规划",
+            "雷达探针",
+            "文件探针",
+            "Broken Probe",
+            "French Probe",
+            "Null Probe",
+            "Plain Probe",
+            "Swift Log"
+          ],
+          "available": "可安装\n草地日记\n\n1.0.0 · 发布者：Acme Labs\n\n记录散步。\n\n安装",
+          "menuLabel": "花园规划 的操作",
+          "info": "花园\n花园规划\n版本\n1.0.0\n发布者\nAcme Labs",
+          "removeQuestion": "移除 花园规划？\n\n花园规划 及其保存的密钥会从此节点移除。它的数据会保留。\n\n取消\n移除"
+        },
+        "en": {
+          "titles": [
+            "Broken Probe",
+            "File Probe",
+            "French Probe",
+            "Garden Planner",
+            "Null Probe",
+            "Plain Probe",
+            "Radar Probe",
+            "Swift Log",
+            "Zebra Notes"
+          ],
+          "available": "Available\nMeadow Journal\n\n1.0.0 · by Acme Labs\n\nWalks and notes.\n\nInstall",
+          "menuLabel": "Actions for Garden Planner",
+          "info": "GP\nGarden Planner\nVersion\n1.0.0\nPublisher\nAcme Labs",
+          "removeQuestion": "Remove Garden Planner?\n\nGarden Planner and its saved secrets leave this node. Its data is kept.\n\nCancel\nRemove"
+        }
+      },
+      "error": null
+    },
+    "NL-10": {
+      "title": "Chinese: the application page header; the started page reads the manifest name",
+      "result": "Pass",
+      "observed": {
+        "header": "花园\n花园规划\n运行中\n\n规划你的花圃。\n\n停止\n进入",
+        "pageReads": "Garden Planner"
+      },
+      "error": null
+    },
+    "NL-03": {
+      "title": "A language switch in Settings with the page open changes every name at once",
+      "result": "Pass",
+      "observed": {
+        "steps": [
+          {
+            "language": "zh-CN",
+            "row": "花园规划\n运行中",
+            "note": "kept through the switch",
+            "sameLoad": true,
+            "menu": "花园规划 的 AutoByteus 控制",
+            "menuButton": "花园规划 的 AutoByteus 控制",
+            "stopQuestion": "停止 花园规划？\n\n花园规划 将立即停止。已保存的内容会保留。下次进入时它会重新启动。\n\n取消\n停止应用",
+            "stripMenu": "花园 花园规划 全屏 智能体活动 配置 重新加载页面 停止应用"
+          },
+          {
+            "language": "en",
+            "row": "Garden Planner\nRunning",
+            "note": "kept through the switch",
+            "sameLoad": true,
+            "menu": "AutoByteus controls for Garden Planner",
+            "menuButton": "AutoByteus controls for Garden Planner",
+            "stopQuestion": "Stop Garden Planner?\n\nGarden Planner stops now. What it saved is kept. It starts again the next time you enter it.\n\nCancel\nStop application",
+            "stripMenu": "GP Garden Planner Full screen Agent activity Configure Reload page Stop application"
+          }
+        ],
+        "requests": {
+          "before": {
+            "pageRequests": 2,
+            "listReads": 1
+          },
+          "after": {
+            "pageRequests": 2,
+            "listReads": 1
+          }
+        }
+      },
+      "error": null
+    },
+    "NL-12": {
+      "title": "A window that never chose a language follows the system",
+      "result": "Pass",
+      "observed": {
+        "zh-CN": {
+          "titles": [
+            "斑马笔记",
+            "花园规划",
+            "雷达探针",
+            "文件探针",
+            "Broken Probe",
+            "French Probe",
+            "Null Probe",
+            "Plain Probe",
+            "Swift Log"
+          ],
+          "stored": "system"
+        },
+        "en-US": {
+          "titles": [
+            "Broken Probe",
+            "File Probe",
+            "French Probe",
+            "Garden Planner",
+            "Null Probe",
+            "Plain Probe",
+            "Radar Probe",
+            "Swift Log",
+            "Zebra Notes"
+          ],
+          "stored": "system"
+        }
+      },
+      "error": null
+    },
+    "NL-11": {
+      "title": "An application installed and entered in a second window shows its row in the first",
+      "result": "Pass",
+      "observed": {
+        "rows": [
+          "花园规划\n运行中",
+          "后来的探针\n运行中",
+          "斑马笔记\n运行中"
+        ],
+        "firstWindow": {
+          "path": "/workspace",
+          "notReloaded": true
+        }
+      },
+      "error": null
+    },
+    "NL-13": {
+      "title": "A newer version with a Chinese name installed over an English-only one",
+      "result": "Pass",
+      "observed": {
+        "question": "替换 Swift Log？\n\nSwift Log 已从文件安装。它的数据和设置会保留。\n\n取消\n替换",
+        "card": "迅捷\n迅捷日志\n\n来自文件\n\n快速记录。\n\n已替换\n\n打开",
+        "agents": [
+          "迅捷日志",
+          "Application: 迅捷日志 · application-file:swift-log"
+        ],
+        "notReloaded": true
+      },
+      "error": null
+    },
+    "NL-14": {
+      "title": "A removed application: its runs are ordinary again, with no stale name and no error",
+      "result": "Pass",
+      "observed": {
+        "applicationFolders": [
+          "花 花园规划"
+        ],
+        "removedFolder": [
+          "workspace",
+          "TEAMS",
+          "Probe Team",
+          "(1)",
+          "count the stripes",
+          "1m"
+        ],
+        "runList": [
+          "工作区",
+          "花",
+          "花园规划",
+          "workspace",
+          "TEAMS",
+          "Probe Team",
+          "(1)",
+          "count the stripes",
+          "1m"
+        ]
+      },
+      "error": null
+    },
+    "NL-15": {
+      "title": "A window that cannot read the application list shows the recorded names and no error",
+      "result": "Pass",
+      "observed": {
+        "abortedReads": 2,
+        "notice": "此智能体由 Garden Planner 运行。请在 Garden Planner 中更改它的工作。\n打开 Garden Planner",
+        "agentsLines": [
+          "Garden Planner",
+          "Application: Garden Planner · application-listing:acme/garden-planner"
+        ],
+        "expectedConsole": [
+          "console: Failed to load resource: net::ERR_FAILED",
+          "console: Failed to fetch applications: ApolloError: Failed to fetch",
+          "console: Failed to load resource: net::ERR_FAILED",
+          "console: Failed to fetch applications: ApolloError: Failed to fetch"
+        ]
+      },
+      "error": null
     }
-   },
-   "error": null
   },
-  "NL-11": {
-   "title": "An application installed and entered in a second window shows its row in the first",
-   "result": "Pass",
-   "observed": {
-    "rows": [
-     "花园规划\n运行中",
-     "后来的探针\n运行中",
-     "斑马笔记\n运行中"
-    ],
-    "firstWindow": {
-     "path": "/workspace",
-     "notReloaded": true
-    }
-   },
-   "error": null
+  "browserErrors": [],
+  "cleanup": {
+    "frontend": "terminated:52831",
+    "backend": "terminated:52603",
+    "tempRoot": "removed"
   },
-  "NL-13": {
-   "title": "A newer version with a Chinese name installed over an English-only one",
-   "result": "Pass",
-   "observed": {
-    "question": "替换 Swift Log？\n\nSwift Log 已从文件安装。它的数据和设置会保留。\n\n取消\n替换",
-    "card": "迅捷\n迅捷日志\n\n来自文件\n\n快速记录。\n\n已替换\n\n打开",
-    "agents": [
-     "迅捷日志",
-     "Application: 迅捷日志 · application-file:swift-log"
-    ],
-    "notReloaded": true
-   },
-   "error": null
-  },
-  "NL-14": {
-   "title": "A removed application: its runs are ordinary again, with no stale name and no error",
-   "result": "Pass",
-   "observed": {
-    "applicationFolders": [
-     "花 花园规划"
-    ],
-    "runList": [
-     "工作区",
-     "花",
-     "花园规划",
-     "workspace"
-    ]
-   },
-   "error": null
-  },
-  "NL-15": {
-   "title": "A window that cannot read the application list shows the recorded names and no error",
-   "result": "Pass",
-   "observed": {
-    "abortedReads": 2,
-    "notice": "此智能体由 Garden Planner 运行。请在 Garden Planner 中更改它的工作。\n打开 Garden Planner",
-    "agentsLines": [
-     "Garden Planner",
-     "Application: Garden Planner · application-listing:acme/garden-planner"
-    ],
-    "expectedConsole": [
-     "console: Failed to load resource: net::ERR_FAILED",
-     "console: Failed to fetch applications: ApolloError: Failed to fetch",
-     "console: Failed to load resource: net::ERR_FAILED",
-     "console: Failed to fetch applications: ApolloError: Failed to fetch"
-    ]
-   },
-   "error": null
-  }
- },
- "browserErrors": [],
- "cleanup": {
-  "frontend": "terminated:79037",
-  "backend": "terminated:78117",
-  "tempRoot": "removed"
- },
- "error": null,
- "browserVersion": "145.0.7632.6",
- "warmupBrowserErrors": [],
- "unexpectedBrowserErrors": [],
- "finishedAt": "2026-12-29T09:45:21.529Z"
+  "error": null,
+  "browserVersion": "145.0.7632.6",
+  "warmupBrowserErrors": [
+    "console: Failed to load resource: the server responded with a status of 504 (Outdated Optimize Dep)",
+    "console: Failed to load resource: the server responded with a status of 504 (Outdated Optimize Dep)",
+    "console: TypeError: Failed to fetch dynamically imported module: http://127.0.0.1:62248/_nuxt/pages/workspace.vue",
+    "console: [nuxt] error caught during app initialization H3Error: Failed to fetch dynamically imported module: http://127.0.0.1:62248/_nuxt/pages/workspace.vue",
+    "console: [nuxt] error caught during app initialization H3Error: Failed to fetch dynamically imported module: http://127.0.0.1:62248/_nuxt/pages/workspace.vue"
+  ],
+  "unexpectedBrowserErrors": [],
+  "finishedAt": "2026-12-29T10:28:59.714Z"
 }

@@ -65,3 +65,7 @@ Your own progress log while tests run. Read it first when picking the run back u
 | 2026-12-29 10:12:55 | REG-05 | Completed | Pass | MSP-986-9 repeat 2: exit 0 |
 | 2026-12-29 10:12:55 | REG-05 | Started | - | MSP-986-9 alone, repeat 3 |
 | 2026-12-29 10:14:21 | REG-05 | Completed | Pass | MSP-986-9 repeat 3: exit 0 |
+| 2026-12-29 10:26:40 | NL-01..NL-15 | Started | - | round 2, run 11: searches by Garden Planner from the full list; removed application's run asserted |
+| 2026-12-29 10:29:09 | NL-01..NL-15 | Completed | Pass | run 11: exit 0 |
+| 2026-12-29 10:29:09 | CTRL-01 | Started | - | control in the scratch clone: manifest name removed from both searches; NL-06 and NL-07 must fail |
+| 2026-12-29 10:31:23 | CTRL-01 | Completed | Pass | probe exit 1; failed cases: NL-06,NL-07 |

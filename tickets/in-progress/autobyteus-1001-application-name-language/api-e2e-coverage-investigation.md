@@ -16,10 +16,10 @@
 - Delivery Revision Record (delivery re-entry only): `N/A — not applicable`
 - Relevant Delivery Revision IDs: `N/A`
 - API/E2E Revision Record (created after the first completed result): `api-e2e-revision-record.md`
-- Current API/E2E Revision ID: `API-REV-001`
-- Current Investigation Round: 1
-- Trigger: source review passed (CRR-002, round 2), sent by `/code_reviewer`
-- Prior Investigation Reviewed: none
+- Current API/E2E Revision ID: `API-REV-002`
+- Current Investigation Round: 2
+- Trigger: round 1, source review passed (CRR-002); round 2, test-code review failed with `Local Fix` (CRR-003, TR-001 and TR-002), sent by `/code_reviewer`
+- Prior Investigation Reviewed: round 1 of this file and `api-e2e-test-review-report.md`
 - Latest Authoritative Investigation: this file
 
 ## Current Requirement And Design Basis
@@ -174,20 +174,21 @@ Notes: the new `autobyteus-web/test-support/applicationCatalogFixture.ts` is a f
 | NL-03 | AC-003, AC-004; UC-003 | UC-003, as written | Page open, sidebar row, Settings switch | Durable | Same probe | |
 | NL-04 | AC-005; UC-004 | UC-004, as written | Run list folder, first screen | Durable | Same probe | |
 | NL-05 | AC-005 | UC-004, as written | Run notice, first screen | Durable | Same probe | |
-| NL-06 | AC-005, AC-006; UC-004, UC-005 | UC-005, as written | Agents page: owner, groups, search | Durable | Same probe | |
-| NL-07 | AC-005, AC-006 | UC-005, as written | Teams page: owner, search | Durable | Same probe | |
+| NL-06 | AC-005, AC-006; UC-004, UC-005 | UC-005, as written | Agents page: owner, groups, search by 花园 and by `Garden Planner` | Durable | Same probe | Round 2 (TR-001): `Garden` also matched the package ID; each search now starts from the full list |
+| NL-07 | AC-005, AC-006 | UC-005, as written | Teams page: owner, search by 花园 and by `Garden Planner` | Durable | Same probe | Round 2 (TR-001), as NL-06 |
 | NL-08 | AC-003, AC-005 | UC-004, as written | Key Vault → Others, first screen, order | Durable | Same probe | |
 | NL-09 | AC-005 | UC-004, as written | Replace question, first action | Durable | Same probe | |
 | NL-10 | AC-010; UC-009 | UC-009, as written | Real page's start data | Durable | Same probe | |
 | NL-11 | AC-012 | Passed | Two windows of one node | Durable | Same probe | |
 | NL-12 | AC-003; UC-002 | Passed | Language "system" on a Chinese system | Durable | Same probe | |
 | NL-13 | AC-001, AC-003; UC-001, UC-002 | Passed | Replace with a translated version | Durable | Same probe | |
-| NL-14 | AC-005 alternate | Passed | A removed application's runs are ordinary runs again: no stale name, no error | Durable | Same probe | Changed after the first run, see Notes |
+| NL-14 | AC-005 alternate | Passed | A removed application's runs are ordinary runs again: no stale name, no error | Durable | Same probe | Changed after the first run, see Notes. Round 2 (TR-002): the run `count the stripes` must be listed in the ordinary folder with the removed application's workspace root; no toast or alert |
 | NL-15 | QR-001, AC-005 alternate; UC-004 | Passed | A window whose application list read fails: recorded names on the run list, run notice and Agents page, no error shown | Durable | Same probe; the list request is aborted in that window only | The requirement's own failure case; the component tests mock the read |
 | COMP-01 | AC-005; UC-004 | Passed | Computer list owner and restart question on a real node | Temporary Probe | Stand-in computer engine (its own create tool, which calls the node's `computers.create`) and a script as `docker`; an application's agent calls the tool | Heavy stand-ins; the naming logic has durable specs (`applicationShownNames.spec.ts`) |
 | MSP-1001-1 | AC-008, AC-007; UC-006, UC-007 | UC-007, as written | Production phone bundle, paired, Chinese | Durable | `test:e2e:mobile-shell --cases=MSP-1001-1` | Required by `TESTING.md` |
 | REG-01 to REG-04 | UC-002, UC-008 | No user sequence | Existing probes | Existing Test | The four probes above | Regression on the changed store and host |
 | REG-05 | UC-006, UC-007 | No user sequence | Existing phone cases | Existing Test | `test:e2e:mobile-shell --cases=…` | Regression on the phone |
+| CTRL-01 | AC-006 | No user sequence | The two search checks themselves | Temporary Probe | In a scratch clone only, take the manifest's name out of the Agents and Teams search, run the probe: NL-06 and NL-07 must fail | Round 2: shows the corrected searches can fail |
 | GATE-01 | — | No user sequence | Repository gates | Existing Test | `check:test-catalog`, `scripts/check_secrets.sh` after my files are committed | I add test files |
 
 - Test progress log needed: `Yes`
@@ -259,4 +260,5 @@ None.
 - Recommended Owner If Reroute Required: `N/A`
 - Notes: reused results are judged from their evidence files before they count.
 - NL-14 was first planned as "the removed application's runs show the recorded name". The first probe run disproved my expectation, not the product: on the base and unchanged by this ticket, a removed application owns nothing and its runs become ordinary runs (`application-run-owners.ts`). The case now proves that the window shows no stale application name and no error. AC-005's "recorded name" is proven where an application is named from a record without being listed: the unreadable-list component tests (reused).
+- Round 2: both test-review findings are valid (`AgentList.vue` and `AgentTeamList.vue` also match the package ID; the run list was recorded with the ordinary folder closed). The fix is in the desktop probe only; no source, phone case or other test changes, and no group changes. One run of the whole desktop probe re-proves it; the other round-1 results stand (no file they exercise changed).
 - AC-008 on the phone: the open application's bar visibly reads "Applications" by design; the name there is the screen-reader heading. The visible header that names the application is the Configure screen's.

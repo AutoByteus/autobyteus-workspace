@@ -3,10 +3,10 @@
 ## Round
 
 - Coverage investigation (the plan; it lists the upstream documents): `api-e2e-coverage-investigation.md`
-- API/E2E revision record and current revision ID: `api-e2e-revision-record.md` / `API-REV-001`
+- API/E2E revision record and current revision ID: `api-e2e-revision-record.md` / `API-REV-002`
 - Test progress log (when used): `api-e2e-test-progress.md`
-- Round and trigger: round 1; source review passed (CRR-002), sent by `/code_reviewer`
-- Prior round reviewed: none
+- Round and trigger: round 2; the test-code review of round 1 failed (CRR-003: TR-001 in NL-06 and NL-07, TR-002 in NL-14; `Local Fix`, API/E2E), sent by `/code_reviewer`
+- Prior round reviewed: 1 (`API-REV-001`, Pass, 96%)
 - Base merged since the prior round: `No`
 - Deviations from the investigation's plan, and why:
   - NL-14's expectation was corrected after its first run (the plan's Notes).
@@ -14,7 +14,8 @@
   - COMP-01 uses a stand-in engine with its own create tool, not the real engine package, which is not in this repository.
   - REG-03 needed two temporary copies of the existing probe, and REG-01 a second and third run (their rows).
   - REPO-01 and REG-05 were first run in my clone without two preparation steps the testing guideline names; the affected parts were rerun after them (their rows).
-  - The new desktop probe ran several times while I fixed its own defects; none was a product defect. Runs 1 to 3 failed on wrong selectors and expectations. Runs 4 to 6 passed with weak evidence: the stop-question pictures were taken before the dialog appeared, and one Agents-page check read the page the window was leaving. Run 8 failed because a wait was satisfied by the sidebar before the page's own content loaded. The result and the evidence are from run 9; run 10 repeats it for stability.
+  - The new desktop probe ran several times while I fixed its own defects; none was a product defect. Runs 1 to 3 failed on wrong selectors and expectations. Runs 4 to 6 passed with weak evidence: the stop-question pictures were taken before the dialog appeared, and one Agents-page check read the page the window was leaving. Run 8 failed because a wait was satisfied by the sidebar before the page's own content loaded. Round 1's result was run 9, repeated by run 10.
+  - Round 2 corrected the desktop probe only, reran it whole (run 11, the source of the NL evidence now), and added a control run (CTRL-01). The other cases keep their round-1 results: nothing they exercise changed.
 - Evidence folder (absolute path; the handoff message gives the commit that holds it): `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-1001-application-name-language/tickets/in-progress/autobyteus-1001-application-name-language/evidence/`
 
 ## Routing Classification
@@ -30,7 +31,7 @@
 | Env ID | Commit Tested | Platform / OS | Runtime, Browser, Or App Build | Other Settings That Matter (data, identity, locale, viewport) |
 | --- | --- | --- | --- | --- |
 | ENV-1 | `b0404a0b01` | macOS arm64 (Darwin 25.6.0) | Fresh `git clone --no-local`; Node 22.23.1; release job commands | Fresh `HOME`, `env -i` |
-| ENV-2 | `b0404a0b01` + this round's probe | same | Probe-owned built node, web dev server, headless Chromium 145 | Own data root; scripted Antigravity CLI; signed stand-in public list on loopback HTTPS; a new browser context per window; 1440×900; `zh-CN` and `en` |
+| ENV-2 | `b0404a0b01` + the round-1 probe; round 2: a fresh clone of `afb0fb37ef` + the corrected probe (NL-01 to NL-15, CTRL-01). No product source differs between the two commits | same | Probe-owned built node, web dev server, headless Chromium 145 | Own data root; scripted Antigravity CLI; signed stand-in public list on loopback HTTPS; a new browser context per window; 1440×900; `zh-CN` and `en` |
 | ENV-3 | `b0404a0b01` + this round's phone case | same | Production `/mobile` bundle served by the built node; headless Chromium 145 | Paired through Phone Access; 390×844; phone language from the browser locale |
 | ENV-4 | `b0404a0b01` | same | Built node, web dev server, headless Chromium 145 as the desktop's own window through a stand-in `window.electronAPI` | Stand-in Computer Engine extension from a signed loopback catalog; `docker` is a script in the probe's folder; the node's `PATH` docker refuses |
 | ENV-5 | `b0404a0b01` | same | `vitest run` of server end-to-end folders against the built server | `env -i`, fresh `HOME` |
@@ -55,15 +56,16 @@ Machine load was high for the whole round (load averages 100 to 210, not from th
 | NL-03 | AC-003, AC-004 | Settings switch with the page open | Desktop probe | ENV-2 | Pass | `NL-03-*.png`, `NL-result.json` | `sameLoad: true`; menus and stop question change at once; no new page request or list read | |
 | NL-04 | AC-005 | Run list folders, first screen | Desktop probe | ENV-2 | Pass | `NL-04-run-list-zh.png` | Folders 花园规划, 斑马笔记 | |
 | NL-05 | AC-005 | Run notice, first screen | Desktop probe | ENV-2 | Pass | `NL-05-run-notice-zh.png` | 此智能体由 花园规划 运行 | |
-| NL-06 | AC-003, AC-005, AC-006 | Agents page | Desktop probe | ENV-2 | Pass | `NL-06-*.png` | Groups in Chinese order; search by 花园 and by Garden | The long package ID in an owner line is FU-001 |
-| NL-07 | AC-005, AC-006 | Agent Teams page | Desktop probe | ENV-2 | Pass | `NL-07-*.png` | Both searches find the team | |
+| NL-06 | AC-003, AC-005, AC-006 | Agents page | Desktop probe | ENV-2 | Pass | `NL-06-*.png` | Groups in Chinese order; from the full list, `花园` and `Garden Planner` each find `Probe Solo` under 花园规划 and not `Plain Probe` (`NL-result.json`, `search`) | Round 2 (TR-001): round 1 searched `Garden`, which also matches the package ID. The long package ID in an owner line is FU-001 |
+| NL-07 | AC-005, AC-006 | Agent Teams page | Desktop probe | ENV-2 | Pass | `NL-07-*.png`, `NL-result.json` | From the full list, `花园` and `Garden Planner` each find `Probe Team` under 花园规划 | Round 2 (TR-001) |
 | NL-08 | AC-003, AC-005 | Key Vault → Others, first screen | Desktop probe | ENV-2 | Pass | `NL-08-*.png` | Owners in the order of the shown names, both languages | |
 | NL-09 | AC-005 | Replace question, first action | Desktop probe | ENV-2 | Pass | `NL-09-replace-question-zh.png` | 替换 文件探针？ | |
 | NL-10 | AC-010, AC-003 | Application page and its start data | Desktop probe | ENV-2 | Pass | `NL-10-*.png` | Header 花园规划; the page reads `Garden Planner` | |
 | NL-11 | AC-012 | Second window of one node | Desktop probe | ENV-2 | Pass | `NL-11-row-in-the-first-window.png` | A running row 后来的探针 in the first window, not reloaded | |
 | NL-12 | AC-003 | Language never chosen | Desktop probe | ENV-2 | Pass | `NL-12-*.png` | Stored preference `system`; Chinese on a Chinese system | |
 | NL-13 | AC-001, AC-003 | Replace with a translated version | Desktop probe | ENV-2 | Pass | `NL-13-*.png` | 迅捷日志 without a reload | |
-| NL-14 | AC-005 alternate | Removed application | Desktop probe | ENV-2 | Pass | `NL-14-after-removal.png` | No 斑马笔记 left, one application folder, no error | |
+| NL-14 | AC-005 alternate | Removed application | Desktop probe | ENV-2 | Pass | `NL-14-after-removal.png`, `NL-result.json` | No 斑马笔记 left; its folder is now the ordinary folder `workspace` (no application tile) and lists the run `count the stripes`; no toast, no alert (`removedFolder`) | Round 2 (TR-002): round 1 only recorded the list, with that folder closed |
+| CTRL-01 | AC-006 | Control for NL-06 and NL-07 | Desktop probe in a scratch clone with the manifest's name taken out of the Agents and Teams searches | ENV-2 | Pass (NL-06 and NL-07 failed, as required) | `CTRL-01-control.txt`, `CTRL-01-NL-06-failure.png`, `CTRL-01-NL-07-failure.png` | `Fail NL-06`, `Fail NL-07` at `search Garden Planner`; `花园` still found the card; the other 13 cases `Pass` | The two source files were restored after the run |
 | NL-15 | QR-001, AC-005 alternate | Unreadable application list | Desktop probe: the list request is aborted in that window | ENV-2 | Pass | `NL-15-*.png`, `NL-result.json` | Recorded name `Garden Planner` on the run list, notice and Agents page; no toast, no alert | |
 | MSP-1001-1 | AC-008, AC-007, AC-010 | Production phone bundle | `pnpm -C autobyteus-web test:e2e:mobile-shell --cases=MSP-1001-1` | ENV-3 | Pass | `MSP-1001-1-result.txt`, `MSP-1001-1-*.png` | Rows 斑马笔记, 花园规划, 雷达探针, Broken Probe; Configure header 花园规划; the page reads `Garden Planner` | The open application's bar reads "Applications" by design; the name there is the screen-reader heading |
 | COMP-01 | AC-005 | Computer list and restart question | Temporary probe: an application's agent opens a computer; Settings → Extensions is the window's first screen; add a shared folder; Restart now | ENV-4 | Pass | `COMP-01-result.txt`, `COMP-01-*.png`, `COMP-01-probe-source.txt` | 在应用 工坊探针 中 / `In the application Workshop Probe`; `"refusedDockerCalls": []` | The red update toasts in the screenshots come from the stand-in desktop shell |
@@ -83,7 +85,7 @@ Machine load was high for the whole round (load averages 100 to 210, not from th
 | AC-003 | Yes | NL-02, NL-03, NL-08, NL-10, NL-12, NL-13; English unchanged: NL-02, REG-01 to REG-04 | Proven | — |
 | AC-004 | Yes | NL-03 | Proven | — |
 | AC-005 | Yes | NL-04 to NL-09, COMP-01, NL-14, NL-15, REU-04 | Proven | — |
-| AC-006 | Yes | NL-06, NL-07 | Proven | — |
+| AC-006 | Yes | NL-06, NL-07, CTRL-01 | Proven | — |
 | AC-007 | Yes | NL-01, NL-02, MSP-1001-1, REU-02 | Proven | — |
 | AC-008 | Yes | MSP-1001-1, REU-04 | Proven | — |
 | AC-009 | Yes | DOC-01, REU-01 | Proven | — |
@@ -109,7 +111,7 @@ Notes on two criteria:
 | Environment, configuration, identity, and fixture fidelity | 85% | 95% | API-01, ENV-2, ENV-3 | macOS only; a Chinese system is a browser locale; the packaged app was built, not driven | The release pipeline's other platforms |
 | Failure, edge-case, lifecycle, and recovery evidence | 85% | 95% | Refusals, refused applications, unreadable list, removal, replacement, second window | A node restart while a window is open was not run; the change stores nothing | — |
 | User-surface, browser, and desktop-shell confidence | 55% | 95% | Screenshots per criterion | The Electron window itself was not driven; the shell shows no application name | A packaged-app run |
-| Durable regression coverage quality and relevance | 85% | 95% | New desktop probe (15 cases; two passes in a row after its last fix) and phone case | The computer surfaces stay covered by component tests only | — |
+| Durable regression coverage quality and relevance | 85% | 95% | New desktop probe (15 cases; in round 2 one whole pass after the fix, and a control that fails the two search cases) and phone case | The computer surfaces stay covered by component tests only | — |
 
 - Overall post-repository confidence: 76%
 - Overall final confidence: 96%
@@ -149,7 +151,7 @@ Notes on two criteria:
 
 | Path / Test | Change | Case IDs | For A Removal |
 | --- | --- | --- | --- |
-| `autobyteus-web/tests/e2e/app-pages/application-name-language-probe.mjs` | Added | NL-01 to NL-15 | — |
+| `autobyteus-web/tests/e2e/app-pages/application-name-language-probe.mjs` | Added in round 1; updated in round 2 (TR-001, TR-002) | NL-01 to NL-15 | — |
 | `autobyteus-web/package.json` (script `test:e2e:application-name-language`) | Updated | NL-01 to NL-15 | — |
 | `autobyteus-web/tests/e2e/phone/mobile-applications-1001-cases.mjs` | Added | MSP-1001-1 | — |
 | `autobyteus-web/tests/e2e/phone/mobile-shell-probe.mjs` (registers the case) | Updated | MSP-1001-1 | — |
@@ -171,6 +173,7 @@ Notes on two criteria:
 
 | Item | Owned By This Run | Cleanup Action | Result |
 | --- | --- | --- | --- |
+| Round 2 scratch folder `/private/tmp/api1001r2.Evf8rJ/` (fresh clone, temporary `HOME`, scripts, logs, raw outputs) | Yes | Removed by exact path after the evidence was copied | Removed; no leftover temporary data folder or process of this run |
 | Scratch folder `/private/tmp/api1001.eMXzql/` (clones, temporary `HOME`, scripts, logs, raw outputs) | Yes | Removed by exact path after the evidence was copied | Removed; no leftover temporary data folder |
 | Temporary probe copies (`zz-diag-*.mjs`) and `comp01.mjs` | Yes | Inside the scratch folder; `comp01.mjs` kept as text in evidence | Removed; no leftover temporary data folder |
 | Nodes, dev servers, browsers started by probes | Yes | Each probe stopped its own | No process of this run left |
@@ -182,5 +185,5 @@ Notes on two criteria:
 - Criteria not proven, parts only the user can check, or accepted as unverified risk: `None`
 - Evidence decisions requested: `None`
 - Preliminary classification and recommended owner (on `Fail`): —
-- Next recipient from `get_handoff_rules`: `/code_reviewer`, for the proportional review of the changed test code
+- Next recipient from `get_handoff_rules`: `/code_reviewer`, for the second test-code review
 - Notes: follow-ups FU-001 (implementation), FU-002 (the existing listing probe, urgent, already sent to the Solution Designer) and FU-003 (one tap miss in an existing phone case) are in `follow-ups.md`.
