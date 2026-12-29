@@ -1,0 +1,24 @@
+IMP-02-bounds | commit 83abd264ac | 2026-12-29 | macOS 26.7.5 arm64, node v22.23.1, pnpm 10.28.2
+git diff --check origin/personal...HEAD
+for f in $(git diff --name-only origin/personal...HEAD | grep -E '^autobyteus-.+/(src/.*\.ts|components/.*Host\.vue)$'); do
+  before=0; if git cat-file -e origin/personal:"$f" 2>/dev/null; then before=$(git show origin/personal:"$f" | grep -c '[^[:space:]]'); fi
+  echo "$before -> $(grep -c '[^[:space:]]' "$f") nonempty; +/-: $(git diff --numstat origin/personal...HEAD -- "$f")"
+done
+for rev in 84216a852a HEAD; do
+  export GIT_INDEX_FILE="/private/tmp/ab1003-impl-Bcb6zn/index"
+  git read-tree cdfa8e2b61
+  git show "$rev:$t/probes/page-language-prototype.diff.txt" | git apply --cached -
+  echo "$rev applied prototype tree: $(git write-tree)"
+done
+0 -> 59 nonempty; +/-: 67	0	autobyteus-application-frontend-sdk/src/application-language.ts
+43 -> 47 nonempty; +/-: 4	0	autobyteus-application-frontend-sdk/src/application-startup/application-bootstrap-provider.ts
+116 -> 123 nonempty; +/-: 7	0	autobyteus-application-frontend-sdk/src/application-startup/application-startup-coordinator.ts
+29 -> 32 nonempty; +/-: 3	0	autobyteus-application-frontend-sdk/src/application-startup/application-startup-types.ts
+84 -> 88 nonempty; +/-: 5	0	autobyteus-application-frontend-sdk/src/application-startup/standalone-same-origin-bootstrap-provider.ts
+136 -> 140 nonempty; +/-: 5	0	autobyteus-application-frontend-sdk/src/application-startup/studio-iframe-bootstrap-provider.ts
+80 -> 81 nonempty; +/-: 1	0	autobyteus-application-frontend-sdk/src/index.ts
+485 -> 488 nonempty; +/-: 49	41	autobyteus-application-sdk-contracts/src/application-iframe-contract.ts
+229 -> 241 nonempty; +/-: 19	5	autobyteus-web/components/applications/ApplicationIframeHost.vue
+84216a852a applied prototype tree: 64d618e631884f678056893fb9bdfeb1ad4756b7
+HEAD applied prototype tree: 64d618e631884f678056893fb9bdfeb1ad4756b7
+Exit: 0
