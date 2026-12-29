@@ -1,0 +1,46 @@
+# Case: API-02
+# Command: API-02-mutants-M.py (M01-M16)
+# Commit: 272d0f9ca7
+# Environment: Linux aarch64, Node v22.23.5, uid 0, env -i with scratch HOME and TMPDIR under /var/tmp/api159
+# Date: 2026-12-29T23:10Z (file written)
+
+CAUGHT  M01 Windows runs tar, not its tar.exe (sites 1)
+      FAIL  tests/unit/agent-packages/github-agent-package-installer.test.ts > GitHubAgentPackageInstaller downloads through the GitHub client > extraction on Windows > extracts with Windows' own tar.exe
+      FAIL  tests/unit/agent-packages/github-agent-package-installer.test.ts > GitHubAgentPackageInstaller downloads through the GitHub client > extraction on Windows > a tar.exe that fails ends the install; it is not tried again with t
+CAUGHT  M02 no fallback without tar.exe (sites 1)
+      FAIL  tests/unit/agent-packages/github-agent-package-installer.test.ts > GitHubAgentPackageInstaller downloads through the GitHub client > extraction on Windows > falls back to a tar on the PATH when there is no tar.exe
+CAUGHT  M03 falls back after any tar.exe failure (sites 1)
+      FAIL  tests/unit/agent-packages/github-agent-package-installer.test.ts > GitHubAgentPackageInstaller downloads through the GitHub client > extraction on Windows > a tar.exe that fails ends the install; it is not tried again with t
+CAUGHT  M04 backup folder named by a fixed time (sites 1)
+      FAIL  tests/unit/agent-packages/package-edit-capture.test.ts > PackageEditCapture.captureAndBackUp > captures edits of the four settings and backs up exactly the changed files (AC-002)
+      FAIL  tests/unit/agent-packages/package-edit-capture.test.ts > PackageEditCapture.captureAndBackUp > keeps the latest 5 backups of a package
+      FAIL  tests/unit/agent-packages/package-edit-capture.test.ts > PackageEditCapture.captureAndBackUp > two backups in the same second do not overwrite each other
+      FAIL  tests/unit/agent-packages/package-edit-capture.test.ts > PackageEditCapture.captureAndBackUp > a malformed agent-config.json on disk: not captured, a warning names the file, the file is backed up; the rest is captured (MP-00
+CAUGHT  M05 quiet window 900 ms (sites 1)
+      FAIL  tests/unit/skill-update-notices/skill-folder-watcher.test.ts > SkillFolderWatcher > reports a burst of writes once after the quiet period, by skill folder
+CAUGHT  M06 cap 3500 ms (sites 1)
+      FAIL  tests/unit/skill-update-notices/skill-folder-watcher.test.ts > SkillFolderWatcher > caps a continuous burst at 3000 ms from its first change
+CAUGHT  M07 a folder no longer used keeps its watch (sites 1)
+      FAIL  tests/integration/skill-update-notices/skill-update-notice-service.integration.test.ts > SkillUpdateNoticeService (integration) > AC-005: a skill moved to a new folder with the same files is no notice; one that no longer res
+      FAIL  tests/integration/skill-update-notices/skill-update-notice-service.integration.test.ts > SkillUpdateNoticeService (integration) > AC-008: a skill folder is watched while a run using it is active, and released after
+      FAIL  tests/integration/skill-update-notices/skill-update-notice-service.integration.test.ts > SkillUpdateNoticeService (integration) > R-5: ALL_INSTALLED runs share one watch per installed skill folder, all closed when the runs e
+      FAIL  tests/integration/skill-update-notices/skill-update-notice-service.integration.test.ts > SkillUpdateNoticeService: skills added to or removed from a running agent's definition (DS-001) > AC-003: a removed skill is announced 
+CAUGHT  M08 first retry after 10 s (sites 1)
+      FAIL  tests/integration/skill-update-notices/skill-update-notice-service.integration.test.ts > SkillUpdateNoticeService tracking off the input path (CR-001) > DR-001: a record waits for the runtime to create the memory folder, and
+CAUGHT  M09 seen versions written after release (sites 3)
+      FAIL  tests/unit/skill-update-notices/skill-update-notice-parts.test.ts > SeenSkillVersionsStore > never creates a missing memory folder, and stops (leaving no temp file) once told to (DR-001)
+CAUGHT  M10 registry record without its GitHub state (sites 1)
+      FAIL  tests/unit/agent-packages/agent-package-registry-store.test.ts > AgentPackageRegistryStore > persists linked local and managed GitHub package records
+CAUGHT  M11 links rewritten on save (sites 1)
+      FAIL  tests/unit/collaboration-definition-admission/registered-package-definition-writes.test.ts > registered package definitions are writable (SR-003) > a registered Team save keeps relative links inside its folder exactly as aut
+CAUGHT  M12 a stale save is accepted (sites 1)
+      FAIL  tests/unit/collaboration-definition-admission/registered-package-definition-writes.test.ts > registered package definitions are writable (SR-003) > saves a registered Team's default runtime/model into its package folder; a s
+CAUGHT  M13 template folders listed as agents (sites 1)
+      FAIL  tests/unit/agent-package-definitions/definition-folder-readers.test.ts > definition source readers > skips `_`-prefixed template folders
+CAUGHT  M14 unavailable Team member not named (sites 1)
+      FAIL  tests/unit/collaboration-definition-admission/definition-admission-service.test.ts > DefinitionAdmissionService > reports an unavailable Team dependency with both physical definition paths
+CAUGHT  M15 import state UNKNOWN (sites 1)
+      FAIL  tests/e2e/agent-definitions/agent-packages/agent-packages-graphql.e2e.test.ts > Agent packages GraphQL e2e > imports and removes a managed GitHub package through the package-oriented GraphQL contract
+      FAIL  tests/e2e/agent-definitions/agent-packages/agent-packages-graphql.e2e.test.ts > Agent packages GraphQL e2e > checks and updates a managed GitHub package through GraphQL with staged directory replacement
+CAUGHT  M16 rollback does not restore the installed package (sites 1)
+      FAIL  tests/e2e/agent-definitions/agent-packages/agent-packages-graphql.e2e.test.ts > Agent packages GraphQL e2e > rolls back managed GitHub directory replacement and persists failed status on GraphQL update failure
