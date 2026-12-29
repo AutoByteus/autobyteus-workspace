@@ -1,11 +1,14 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest';
 import { flushPromises, mount } from '@vue/test-utils';
+import { defineComponent, h, reactive } from 'vue';
 import MarkdownRenderer from '~/components/conversation/segments/renderer/MarkdownRenderer.vue';
 import MermaidDiagram from '~/components/conversation/segments/renderer/MermaidDiagram.vue';
 import { createPinia, setActivePinia, type Pinia } from 'pinia';
 import { useMobileNodeSessionStore } from '~/stores/mobileNodeSessionStore';
 import type { MobileNodeSession } from '~/types/remoteAccess';
 import { RUN_VIEW_FILES_KEY } from '~/composables/remoteRuns/remoteRunFile';
+import { provideKeepPlace } from '~/composables/workspace/useKeepPlace';
+import { stubImageLoading } from '~/test-support/imageLoading';
 
 // Mock components
 vi.mock('~/components/conversation/segments/renderer/MermaidDiagram.vue', () => ({
@@ -48,7 +51,9 @@ describe('MarkdownRenderer', () => {
     vi.clearAllMocks();
     pinia = createPinia();
     setActivePinia(pinia);
+    stubImageLoading(() => 'load');
   });
+  afterEach(() => { vi.unstubAllGlobals(); });
 
   it('should render markdown content correctly', () => {
     const wrapper = mount(MarkdownRenderer, {
@@ -549,6 +554,90 @@ describe('MarkdownRenderer', () => {
       expect(closed!.attributes('src')).toBeUndefined();
       expect(open!.attributes('src')).toBe('blob:shown');
       wrapper.unmount();
+    });
+
+    it('a file that is not a picture shows its name', async () => {
+      stubImageLoading((address) => (address.includes('notes') ? 'fail' : 'load'));
+      const wrapper = inRunView('![Notes](/tmp/notes.txt) ![Chart](/tmp/chart.png)');
+      await flushPromises();
+      const [notes, chart] = wrapper.findAll('img');
+      expect(notes!.attributes()).toMatchObject({ alt: 'Notes', 'data-markdown-image-error': 'load-failed' });
+      expect(notes!.attributes('src')).toBeUndefined();
+      expect(chart!.attributes('src')).toContain('chart.png');
+    });
+
+    it('a picture is put in when it is loaded, not before', async () => {
+      const { loads } = stubImageLoading();
+      const wrapper = inRunView('![Chart](/tmp/chart.png)');
+      await flushPromises();
+      expect(wrapper.get('img').attributes('src')).toBeUndefined();
+      loads[0]!.load();
+      expect(wrapper.get('img').attributes('src')).toContain('chart.png');
+    });
+
+    // The feed around the message is at its latest message, with a finger on it: what goes through it waits.
+    describe('in a feed that keeps its place', () => {
+      const inFeed = (content: string) => {
+        const state = reactive({ content });
+        const touch = { down: true };
+        const wrapper = mount(defineComponent({
+          setup() {
+            provideKeepPlace({ container: () => document.body, content: () => document.body, isAtLatest: () => true, isTouched: () => touch.down });
+            return () => h(MarkdownRenderer, { content: state.content, enableEventMonitorFileActions: true });
+          },
+        }), {
+          attachTo: document.body,
+          global: { plugins: [pinia], provide: { [RUN_VIEW_FILES_KEY as symbol]: { refuseRemoteRunPath: () => false, imageResourceResolver: managed } } },
+        });
+        const shown = () => wrapper.findAll('img').map((image) => image.attributes('src') !== undefined);
+        /** The finger goes up and the feed rests: what waits is put in. */
+        const rest = () => { touch.down = false; vi.advanceTimersByTime(150); touch.down = true; };
+        return { wrapper, state, shown, rest };
+      };
+      beforeEach(() => { vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] }); });
+      afterEach(() => { vi.useRealTimers(); });
+
+      it('a new picture is put in by the feed; drawn again with a longer answer, it is there in the same flush', async () => {
+        const { wrapper, state, shown, rest } = inFeed('![One](/tmp/one.png)');
+        await flushPromises();
+        expect(shown()).toEqual([false]);
+        rest();
+        expect(shown()).toEqual([true]);
+
+        const drawnFirst = wrapper.get('img').element;
+        state.content = '![One](/tmp/one.png) and ![Two](/tmp/two.png)';
+        await wrapper.vm.$nextTick();
+        expect(wrapper.findAll('img')[0]!.element).not.toBe(drawnFirst);
+        expect(shown()).toEqual([true, false]);
+        await flushPromises();
+        expect(shown()).toEqual([true, false]);
+        rest();
+        expect(shown()).toEqual([true, true]);
+        wrapper.unmount();
+      });
+
+      it('a picture named twice is put in by the feed at both places, also when the second place comes later', async () => {
+        const { wrapper, state, shown, rest } = inFeed('![One](/tmp/one.png)');
+        await flushPromises();
+        rest();
+        state.content = '![One](/tmp/one.png) again ![One](/tmp/one.png)';
+        await flushPromises();
+        expect(shown()).toEqual([true, false]);
+        rest();
+        expect(shown()).toEqual([true, true]);
+        wrapper.unmount();
+      });
+
+      it('a picture that waits when its message stops naming it is not put in', async () => {
+        const { wrapper, state, shown, rest } = inFeed('![One](/tmp/one.png)');
+        await flushPromises();
+        state.content = '![Two](/tmp/two.png)';
+        await flushPromises();
+        rest();
+        expect(shown()).toEqual([true]);
+        expect(wrapper.get('img').attributes('src')).toContain('two.png');
+        wrapper.unmount();
+      });
     });
   });
 

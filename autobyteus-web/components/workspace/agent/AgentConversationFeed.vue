@@ -62,7 +62,8 @@
 </template>
 
 <script setup lang="ts">
-import { computed, getCurrentInstance, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { computed, getCurrentInstance, nextTick, onBeforeUnmount, onMounted, onUpdated, ref, watch } from 'vue';
+import { useOncePerFrame } from '~/composables/useOncePerFrame';
 import { Icon } from '@iconify/vue';
 import type { Conversation, UserMessage } from '~/types/conversation';
 import type { CompactionActivity } from '~/types/activity/RunActivity';
@@ -72,7 +73,7 @@ import type { ConversationFileLink } from '~/utils/eventMonitorFilePaths/absolut
 import EventMonitorLatestRow from './EventMonitorLatestRow.vue';
 import type { EarlierHistoryState } from '~/services/agentStreaming/earlierHistory';
 import { useOwnSendFollow } from '~/composables/workspace/useOwnSendFollow';
-import { useLatestEdgeFollow } from '~/composables/workspace/useLatestEdgeFollow';
+import { provideKeepPlace } from '~/composables/workspace/useKeepPlace';
 
 const props = withDefaults(defineProps<{
   conversation: Conversation;
@@ -114,6 +115,7 @@ const emit = defineEmits<{
   (event: 'back-to-latest'): void;
 }>();
 
+const NEAR_BOTTOM_THRESHOLD_PX = 40;
 const TOP_TRIGGER_PX = 24;
 const TOP_REARM_PX = 96;
 const DIRECT_INPUT_EFFECT_MS = 200;
@@ -134,6 +136,7 @@ type EarlierPageAnchor = { scrollHeight: number; scrollTop: number; visualId: st
 const runId = computed(() => props.runId || props.conversation.id);
 const instanceUid = getCurrentInstance()?.uid ?? Math.floor(Math.random() * 1_000_000);
 const conversationScrollContainerId = computed(() => `agent-conversation-scroll-${runId.value}-${instanceUid}`);
+const shouldStickToBottom = ref(true);
 const hasUnseenActivity = ref(false);
 const revisionBaseline = ref(props.presentationRevision);
 const pendingAnchor = ref<EarlierPageAnchor | null>(null);
@@ -148,7 +151,7 @@ const loadingDotDelays = ['0ms', '120ms', '240ms'];
 const readingHistory = computed(() => props.historyState === 'loading' || props.historyState === 'renewing');
 const feedItems = computed(() => buildRecentEventMonitorPresentation(props.conversation, props.compactionActivities, props.pendingMessages));
 // For unseen new rows, and to leave the earlier pages read while away from the latest (DEC-006).
-const showJumpToLatest = computed(() => hasUnseenActivity.value || (props.earlierPagesLoaded && !following.value));
+const showJumpToLatest = computed(() => hasUnseenActivity.value || (props.earlierPagesLoaded && !shouldStickToBottom.value));
 const totalUsageText = computed(() => getRecentEventMonitorTotalUsageText(feedItems.value));
 
 let nextIntentId = 0, lastDirectInputAt = 0;
@@ -252,10 +255,17 @@ const writeScrollTop = (write: (el: HTMLElement) => void): void => {
   void settleScrollWork(epoch);
 };
 
-const { following, readPosition, scrollToLatest, follow } = useLatestEdgeFollow({
-  container: getConversationScrollContainer, content: conversationContent, writeScrollTop,
-});
-watch(following, isFollowing => { if (isFollowing) hasUnseenActivity.value = false; }, { flush: 'sync' });
+const getDistanceFromBottom = (el: HTMLElement): number => el.scrollHeight - el.scrollTop - el.clientHeight;
+const isNearBottom = (el: HTMLElement): boolean => getDistanceFromBottom(el) <= NEAR_BOTTOM_THRESHOLD_PX;
+provideKeepPlace({ container: getConversationScrollContainer, content: () => conversationContent.value, isAtLatest: isNearBottom, isTouched: () => activeTouch });
+const updatePinnedStateFromScrollPosition = (el?: HTMLElement | null): void => {
+  const target = el ?? getConversationScrollContainer();
+  if (!target) return;
+  shouldStickToBottom.value = isNearBottom(target);
+  if (shouldStickToBottom.value) hasUnseenActivity.value = false;
+};
+const scrollToBottom = (): void => { writeScrollTop(el => { el.scrollTop = el.scrollHeight; }); };
+const followLatest = (): void => { shouldStickToBottom.value = true; hasUnseenActivity.value = false; void nextTick(scrollToBottom); };
 const captureAnchor = (): EarlierPageAnchor | null => {
   const el = getConversationScrollContainer();
   if (!el) return null;
@@ -303,7 +313,7 @@ const jumpToLatest = (): void => {
   beginScrollWork();
   if (props.earlierPagesLoaded) emit('back-to-latest');
   pendingAnchor.value = null;
-  follow();
+  followLatest();
 };
 
 const inputCanQualifyScroll = (session: IntentSession, inputAt: number): boolean => {
@@ -328,9 +338,8 @@ const maybeRequestEarlier = (el: HTMLElement): void => {
 };
 const handleConversationScroll = (event: Event): void => {
   const el = event.currentTarget as HTMLElement | null;
-  if (!el) return;
-  readPosition(el);
-  maybeRequestEarlier(el);
+  updatePinnedStateFromScrollPosition(el);
+  if (el) maybeRequestEarlier(el);
 };
 const handleWheelInput = (event: WheelEvent): void => {
   if (!isTrusted(event)) return;
@@ -417,11 +426,17 @@ const handlePointerCancel = (event: PointerEvent): void => {
   if (gateMode.value === 'blocked') void settleScrollWork(scrollWorkEpoch.value);
 };
 
+const syncAutoScrollIfPinned = (): void => {
+  const el = getConversationScrollContainer();
+  if (!el || !shouldStickToBottom.value || isNearBottom(el)) return;
+  scrollToBottom();
+};
+const scheduleAutoScrollCheck = useOncePerFrame(syncAutoScrollIfPinned); // a layout read: once per frame (autobyteus-358)
 const resetForSubject = (): void => {
   beginScrollWork();
   pendingAnchor.value = null;
   revisionBaseline.value = props.presentationRevision;
-  follow();
+  followLatest();
 };
 const invalidateForLostInteraction = (): void => {
   activeTouch = false;
@@ -440,8 +455,9 @@ onMounted(() => {
   window.addEventListener('pointerup', handlePointerUp as EventListener);
   window.addEventListener('pointercancel', handlePointerCancel as EventListener);
   document.addEventListener('visibilitychange', handleVisibilityChange);
-  scrollToLatest();
+  scrollToBottom();
 });
+onUpdated(scheduleAutoScrollCheck);
 onBeforeUnmount(() => {
   window.removeEventListener('blur', invalidateForLostInteraction);
   window.removeEventListener('pointerup', handlePointerUp as EventListener);
@@ -453,7 +469,7 @@ onBeforeUnmount(() => {
 });
 
 watch(() => [props.conversation.id, props.runId], resetForSubject);
-useOwnSendFollow(() => [...props.conversation.messages, ...props.pendingMessages], follow); // DC-007
+useOwnSendFollow(() => [...props.conversation.messages, ...props.pendingMessages], followLatest); // DC-007
 watch(() => props.presentationRevision, revision => {
   if (revision <= revisionBaseline.value) {
     revisionBaseline.value = revision;
@@ -463,7 +479,7 @@ watch(() => props.presentationRevision, revision => {
   revisionBaseline.value = revision;
   // A loaded earlier page is not new activity: the anchor keeps what the person reads in place.
   if (pendingAnchor.value) return;
-  if (following.value) void nextTick(scrollToLatest);
+  if (shouldStickToBottom.value) void nextTick(scrollToBottom);
   else hasUnseenActivity.value = true;
 });
 watch(readingHistory, reading => {

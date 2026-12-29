@@ -66,13 +66,17 @@
 //                  absolute path (outside the run's folder, inside it, with a space in the name) and by `file://`, with a
 //                  missing one between them. Each shows at its real size as it arrives, in order, read once through
 //                  `GET /rest/node-files/content` with the key in the header only; the feed stays at its latest message;
-//                  the missing one shows its icon and name. Opened again, a reader who scrolls up 500 px before they arrive
-//                  is not moved. The run on zeta names a path that also exists on epsilon: nothing is read for it.
+//                  the missing one shows its icon and name. Opened again, images that arrive below a reader who scrolled up
+//                  500 px do not move them. The run on zeta names a path that also exists on epsilon: nothing is read for it.
 //   MSP-1002-2 autobyteus-1002 AC-002  A desktop window (`nuxt dev` against alpha, as MSP-37; it stands in for a window on
 //                  another node and for a browser): the images of an answer show through the same route.
-//   MSP-1002-3 autobyteus-1002 AC-004…AC-006  On the phone, 8 Mbit/s: an answer a scripted model writes for about 9 s names
-//                  two images. The first shows while the text is still coming; a shown image is in every later frame and is
-//                  read once; the feed stays at its latest message.
+//   MSP-1002-3 autobyteus-1002 AC-004…AC-007, AC-012  On the phone, 8 Mbit/s, answers of a scripted model. One it writes for
+//                  about 9 s names two images, the second again at its end: the first shows while the text is still coming;
+//                  a shown image is in every later frame and is read once; the feed stays at its latest message. In a second
+//                  run two images arrive above the line a reader scrolled up to: the line stays where it is on the screen in
+//                  every frame. In a third "Thinking" is opened at the latest message: its header does not move; the reader
+//                  scrolls down in it past its image before that arrives: the line they read stays, too. Chrome keeps such a
+//                  line by itself; Safari does not (a WebKit run is in the ticket's evidence).
 import fs from 'node:fs/promises';
 import http from 'node:http';
 import path from 'node:path';
@@ -483,7 +487,7 @@ export const runFileOpenCases = async (probe) => {
         assert(times[0] < times.at(-1) / 2, 'AC-004 the first shows in well under the time of all four', details);
         assert(samples.every((sample, index) => index === 0 || samples[index - 1].shown.every((name) => sample.shown.includes(name))), 'AC-004 a shown image is never blanked', details);
         assert(shownNames.every((_, index) => feedRecord.some((entry) => entry.shown === index + 1)) && feedRecord.every((entry) => entry.fromBottom <= 40) && settled.fromBottom <= 40, 'AC-006 the feed stays at its latest message after each arrival', details);
-        assert(reader.shownBefore.length === 0 && reader.allShown && reader.fromBottomBefore >= 400 && reader.fromBottomAfter > reader.fromBottomBefore + 600 && Math.abs(reader.after - reader.before) <= 1, 'AC-007 the images do not move a reader who scrolled up', details);
+        assert(reader.shownBefore.length === 0 && reader.allShown && reader.fromBottomBefore >= 400 && reader.fromBottomAfter > reader.fromBottomBefore + 600 && Math.abs(reader.after - reader.before) <= 1, 'AC-007 images that arrive below a reader do not move them', details);
         assert(gone.width === 0 && gone.src === null && gone.error === 'load-failed', 'AC-008 the missing image between them shows its icon and name', details);
         assert(remote.width === 0 && remote.src === null && remote.error === 'other-node' && remoteReads.length === 0, 'AC-009 an image of a run on another node is not read from this one', details);
         return details;
@@ -497,13 +501,21 @@ export const runFileOpenCases = async (probe) => {
         for (const target of Object.values(image)) await fs.writeFile(target, noisePng(900, 600));
         // A scripted model that writes for about 9 s: an image early, an image in the middle, text in between and after.
         const words = (count) => Array.from({ length: count }, (_, index) => `word ${index} of the answer. `);
-        const parts = ['LIVE-1002 begins.\n\n', `![LiveOne](${image.LiveOne})\n\n`, ...words(45), `\n\n![LiveTwo](${image.LiveTwo})\n\n`, ...words(45), '\n\nLIVE-1002 ends.'];
+        const paragraphs = (name, count) => Array.from({ length: count }, (_, index) => `${name} line ${index + 1}, long enough to wrap on the screen of a phone.`).join('\n\n');
+        const answers = {
+          'live answer': { parts: ['LIVE-1002 begins.\n\n', `![LiveOne](${image.LiveOne})\n\n`, ...words(45), `\n\n![LiveTwo](${image.LiveTwo})\n\n`, ...words(45), '\n\nLIVE-1002 ends.', `\n\n![LiveTwoAgain](${image.LiveTwo})`] },
+          'images first': { parts: [`![LiveOne](${image.LiveOne})\n\n![LiveTwo](${image.LiveTwo})\n\n${paragraphs('below', 30)}\n\nABOVE-1002 ends.`] },
+          'image in thinking': { reasoning: `${paragraphs('before', 8)}\n\n![LiveOne](${image.LiveOne})\n\n${paragraphs('after', 20)}`, parts: ['THINK-1002 ends.'] },
+        };
         const model = http.createServer(async (request, response) => {
-          for await (const chunk of request) void chunk;
+          let asked = '';
+          for await (const chunk of request) asked += chunk;
+          const answer = Object.entries(answers).find(([name]) => asked.includes(name))?.[1] ?? { parts: ['Ready.'] };
           if (request.url.endsWith('/models')) { response.setHeader('content-type', 'application/json'); response.end(JSON.stringify({ object: 'list', data: [{ id: 'live-1002', object: 'model' }] })); return; }
           const send = (choices, usage) => response.write(`data: ${JSON.stringify({ id: 'live-1002', object: 'chat.completion.chunk', created: 1, model: 'live-1002', choices, ...(usage ? { usage } : {}) })}\n\n`);
           response.setHeader('content-type', 'text/event-stream');
-          for (const content of parts) { send([{ index: 0, delta: { role: 'assistant', content }, finish_reason: null }]); await sleep(100); }
+          if (answer.reasoning) send([{ index: 0, delta: { role: 'assistant', reasoning_content: answer.reasoning }, finish_reason: null }]);
+          for (const content of answer.parts) { send([{ index: 0, delta: { role: 'assistant', content }, finish_reason: null }]); await sleep(100); }
           send([{ index: 0, delta: {}, finish_reason: 'stop' }]);
           send([], { prompt_tokens: 1, completion_tokens: 1, total_tokens: 2 });
           response.end('data: [DONE]\n\n');
@@ -515,13 +527,20 @@ export const runFileOpenCases = async (probe) => {
           const catalogs = (await epsilon.gql('query{providerModelCatalogSnapshots(runtimeKind:"autobyteus"){llmModels{modelIdentifier}}}')).providerModelCatalogSnapshots;
           const llmModelIdentifier = catalogs.flatMap((catalog) => catalog.llmModels).map((entry) => entry.modelIdentifier).find((id) => id.includes('live-1002'));
           assert(llmModelIdentifier, 'the scripted model is listed');
-          const created = (await epsilon.gql('mutation($i:CreateAgentRunInput!){createAgentRun(input:$i){success message runId}}', { i: { agentDefinitionId: creatorDef, workspaceRootPath: workspace, autoExecuteTools: true, runtimeKind: 'autobyteus', llmModelIdentifier } })).createAgentRun;
-          assert(created.success, created.message);
-          await toList();
-          const row = page.locator(`[data-testid="mobile-run-row-agent:${created.runId}"]`);
-          await row.waitFor({ timeout: 30_000 });
-          await row.locator('[data-testid="mobile-run-open"]').click();
-          await conv.locator('[data-testid="agent-conversation-feed"]').waitFor({ timeout: 30_000 });
+          const newRun = async () => {
+            const created = (await epsilon.gql('mutation($i:CreateAgentRunInput!){createAgentRun(input:$i){success message runId}}', { i: { agentDefinitionId: creatorDef, workspaceRootPath: workspace, autoExecuteTools: true, runtimeKind: 'autobyteus', llmModelIdentifier } })).createAgentRun;
+            assert(created.success, created.message);
+            return created.runId;
+          };
+          const showRun = async (runId) => {
+            await toList();
+            const row = page.locator(`[data-testid="mobile-run-row-agent:${runId}"]`);
+            await row.waitFor({ timeout: 30_000 });
+            await row.locator('[data-testid="mobile-run-open"]').click();
+            await conv.locator('[data-testid="agent-conversation-feed"]').waitFor({ timeout: 30_000 });
+          };
+          const liveRun = await newRun();
+          await showRun(liveRun);
           await recordFeed();
           // Every frame from here to the end of the answer: the images laid out in it, and whether text is still coming.
           await conv.evaluate((el) => {
@@ -537,9 +556,9 @@ export const runFileOpenCases = async (probe) => {
           });
           await slow(cdp, true);
           const from = Date.now();
-          await sendOver(epsilon, created.runId, 'Write the live answer.');
+          await sendOver(epsilon, liveRun, 'Write the live answer.');
           await conv.getByText('LIVE-1002 ends.').waitFor({ timeout: 60_000 });
-          await waitFor('both images', async () => (await conv.evaluate(() => globalThis.frames1002.at(-1).laidOut.length)) === 2, 30_000);
+          await waitFor('all three images', async () => (await conv.evaluate(() => globalThis.frames1002.at(-1).laidOut.length)) === 3, 30_000);
           await sleep(500);
           const frames = await conv.evaluate(() => globalThis.frames1002);
           const feedRecord = await conv.evaluate(() => globalThis.feedRecord1002);
@@ -552,6 +571,73 @@ export const runFileOpenCases = async (probe) => {
           assert(details.framesWithoutAShownImage.every((count) => count === 0), 'AC-004, AC-005 a shown image is in every later frame', details);
           assert(requests.length === 2 && requests.every((entry) => entry.status === 200 && entry.keyInHeader && !entry.keyInUrl), 'AC-005 each image is read once', details);
           assert(details.heightChanges > 10 && details.farthestFromBottom <= 40, 'AC-006 the feed stays at its latest message while text and images arrive', details);
+
+          /** Opens an answer that is there already, at its latest message and before its images: they are read again, slowly. */
+          const openAnswered = async (name, end) => {
+            const runId = await newRun();
+            await sendOver(epsilon, runId, `Write the answer: ${name}.`);
+            await waitFor(`the answer "${name}"`, async () => (await conversationOf(epsilon, runId)).includes(end), 60_000);
+            await showRun(runId);
+            await conv.getByText(end).waitFor({ timeout: 30_000 });
+          };
+          /** Follows an element from now on: how far it is from where it stood, at the worst, in any frame. */
+          const follow = (selector, text) => conv.evaluate((el, [wanted, start]) => {
+            const element = [...el.querySelectorAll(wanted)].findLast((candidate) => candidate.textContent.trim().startsWith(start));
+            const top = element.getBoundingClientRect().top;
+            const followed = { worst: 0, frames: 0 };
+            globalThis.followed1002 = followed;
+            const frame = () => {
+              if (globalThis.followed1002 !== followed || !element.isConnected) return;
+              followed.frames += 1;
+              followed.worst = Math.max(followed.worst, Math.abs(element.getBoundingClientRect().top - top));
+              requestAnimationFrame(frame);
+            };
+            requestAnimationFrame(frame);
+          }, [selector, text]);
+          const followed = () => conv.evaluate(() => ({ ...globalThis.followed1002 }));
+          /** The images named and not the size of an image yet, each with whether it is above the view. */
+          const images = () => conv.evaluate((el) => {
+            const top = el.querySelector('[data-testid="agent-conversation-feed"]').getBoundingClientRect().top;
+            return [...el.querySelectorAll('.markdown-body img')].map((img) => ({ shown: img.offsetHeight > 100, above: img.getBoundingClientRect().bottom < top }));
+          });
+          /** Brings the line to the middle of the screen, as a reader who scrolls there. */
+          const scrollTo = async (text) => {
+            await conv.evaluate((el, start) => {
+              const feed = el.querySelector('[data-testid="agent-conversation-feed"]');
+              const line = [...el.querySelectorAll('.markdown-body p')].find((candidate) => candidate.textContent.startsWith(start));
+              feed.scrollTop += line.getBoundingClientRect().top - feed.getBoundingClientRect().top - feed.clientHeight / 2;
+            }, text);
+            await sleep(100);
+          };
+
+          await openAnswered('images first', 'ABOVE-1002 ends.');
+          await scrollTo('below line 20,');
+          details.above = { before: await images() };
+          await follow('.markdown-body p', 'below line 20,');
+          await waitFor('both images above the reader', async () => (await images()).every((entry) => entry.shown), 30_000);
+          await sleep(500);
+          Object.assign(details.above, await followed());
+          await shot(page, 'MSP-1002-3-above');
+          assert(details.above.before.length === 2 && details.above.before.every((entry) => entry.above && !entry.shown), 'the reader is there before the images, which are above the view', details);
+          assert(details.above.frames > 10 && details.above.worst <= 1, 'AC-007 images that arrive above a reader do not move the line they read', details);
+
+          await openAnswered('image in thinking', 'THINK-1002 ends.');
+          await sleep(500);
+          await follow('.think-toggle-button', '');
+          await conv.locator('.think-toggle-button').last().tap();
+          await conv.locator('.think-content').last().waitFor();
+          await sleep(300);
+          details.thinking = { header: await followed() };
+          await scrollTo('after line 10,');
+          details.thinking.before = await images();
+          await follow('.markdown-body p', 'after line 10,');
+          await waitFor('the image above the reader', async () => (await images()).every((entry) => entry.shown), 30_000);
+          await sleep(500);
+          details.thinking.line = await followed();
+          await shot(page, 'MSP-1002-3-thinking');
+          assert(details.thinking.header.frames > 10 && details.thinking.header.worst <= 1, 'AC-012 "Thinking" opens in place at the latest message', details);
+          assert(details.thinking.before.length === 1 && details.thinking.before.every((entry) => entry.above && !entry.shown), 'the reader is past the image before it arrives', details);
+          assert(details.thinking.line.frames > 10 && details.thinking.line.worst <= 1, 'AC-012 the image does not move the line they read', details);
           return details;
         } finally {
           await slow(cdp, false);

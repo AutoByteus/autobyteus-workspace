@@ -12,6 +12,7 @@ import { createMemoryHistory, createRouter } from 'vue-router';
 import AgentEventMonitor from '../../AgentEventMonitor.vue';
 import { WORKSPACE_TOOL_REVEAL_KEY } from '~/composables/layout/useWorkspaceToolReveal';
 import { createWorkspaceContextAttachment } from '~/utils/contextFiles/contextAttachmentModel';
+import { stubImageLoading } from '~/test-support/imageLoading';
 import type { Conversation } from '~/types/conversation';
 
 const runtime = vi.hoisted(() => ({ phone: false }));
@@ -74,6 +75,7 @@ describe('a run another node runs: its file paths name that node (autobyteus-471
     runtime.phone = false;
     files.openFile.mockReset(); files.openFilePreview.mockReset();
     fetchSpy.mockReset(); vi.stubGlobal('fetch', fetchSpy);
+    stubImageLoading(() => 'load');
   });
   afterEach(() => { vi.unstubAllGlobals(); });
 

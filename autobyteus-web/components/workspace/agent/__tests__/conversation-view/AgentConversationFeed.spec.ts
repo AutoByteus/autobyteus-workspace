@@ -34,14 +34,6 @@ const defineFeedGeometry = (element: HTMLElement, scrollTop = 120) => {
   });
 };
 
-/** The reader stands at the latest message (600 of 1,000 with a view of 400) and scrolls up to 100. */
-const scrollUpFromLatest = (element: HTMLElement) => {
-  defineFeedGeometry(element, 600);
-  element.dispatchEvent(new Event('scroll'));
-  element.scrollTop = 100;
-  element.dispatchEvent(new Event('scroll'));
-};
-
 const dispatchTrusted = (
   element: HTMLElement,
   type: string,
@@ -413,8 +405,12 @@ describe('AgentConversationFeed', () => {
       },
     });
     const feed = wrapper.get('[data-testid="agent-conversation-feed"]');
-    scrollUpFromLatest(feed.element as HTMLElement);
-    await nextTick();
+    Object.defineProperties(feed.element, {
+      scrollHeight: { configurable: true, value: 1000 },
+      clientHeight: { configurable: true, value: 400 },
+      scrollTop: { configurable: true, writable: true, value: 100 },
+    });
+    await feed.trigger('scroll');
 
     await wrapper.setProps({ presentationRevision: 1 });
     const jump = wrapper.get('[data-testid="event-monitor-jump-to-latest"]');
@@ -447,8 +443,12 @@ describe('AgentConversationFeed', () => {
       global: { stubs: { UserMessage: { template: '<div />' }, AIMessage: { template: '<div />' }, Icon: iconStub }, mocks: { $t: () => 'Jump to latest activity' } },
     });
     const feed = wrapper.get('[data-testid="agent-conversation-feed"]');
-    scrollUpFromLatest(feed.element as HTMLElement);
-    await nextTick();
+    Object.defineProperties(feed.element, {
+      scrollHeight: { configurable: true, value: 1000 },
+      clientHeight: { configurable: true, value: 400 },
+      scrollTop: { configurable: true, writable: true, value: 100 },
+    });
+    await feed.trigger('scroll');
     await wrapper.setProps({ presentationRevision: 1 });
     expect(wrapper.find('[data-testid="event-monitor-jump-to-latest"]').exists()).toBe(true);
     expect((feed.element as HTMLElement).scrollTop).toBe(100);
@@ -457,36 +457,6 @@ describe('AgentConversationFeed', () => {
     await new Promise((resolve) => setTimeout(resolve, 0));
     expect((feed.element as HTMLElement).scrollTop).toBe(1000);
     expect(wrapper.find('[data-testid="event-monitor-jump-to-latest"]').exists()).toBe(false);
-    wrapper.unmount();
-  });
-
-  // autobyteus-1002 REQ-004: a picture that arrives after its text makes the rows taller without a component update.
-  it('stays at the latest message when a picture makes its rows taller, and does not move a reader who scrolled up', () => {
-    const observed: { element: Element; resized: () => void }[] = [];
-    vi.stubGlobal('ResizeObserver', class {
-      constructor(private readonly resized: () => void) {}
-      observe(element: Element) { observed.push({ element, resized: this.resized }); }
-      disconnect() {}
-    });
-    const wrapper = mount(AgentConversationFeed, {
-      props: { conversation: conversationOfUsers('run-late-picture', ['m-1']) },
-      global: { stubs: { Icon: iconStub }, mocks: { $t: (key: string) => key } },
-    });
-    const feed = wrapper.get('[data-testid="agent-conversation-feed"]').element as HTMLElement;
-    const rows = observed.find(({ element }) => element.querySelector('.conv-row'))!;
-    expect(rows.element.parentElement).toBe(feed);
-    defineFeedGeometry(feed, 600);
-    feed.dispatchEvent(new Event('scroll'));
-
-    Object.defineProperty(feed, 'scrollHeight', { configurable: true, value: 1_490 });
-    rows.resized();
-    expect(feed.scrollTop).toBe(1_490);
-
-    feed.scrollTop = 700;
-    feed.dispatchEvent(new Event('scroll'));
-    Object.defineProperty(feed, 'scrollHeight', { configurable: true, value: 1_980 });
-    rows.resized();
-    expect(feed.scrollTop).toBe(700);
     wrapper.unmount();
   });
 
@@ -527,7 +497,8 @@ describe('AgentConversationFeed', () => {
       },
     });
     const feed = wrapper.get('[data-testid="agent-conversation-feed"]').element as HTMLElement;
-    scrollUpFromLatest(feed);
+    defineFeedGeometry(feed, 100);
+    feed.dispatchEvent(new Event('scroll'));
     await nextTick();
 
     for (const state of ['idle', 'error', 'loading', 'renewing'] as const) {
@@ -565,7 +536,8 @@ describe('AgentConversationFeed', () => {
     });
 
     const feed = wrapper.get('[data-testid="agent-conversation-feed"]').element as HTMLElement;
-    scrollUpFromLatest(feed);
+    defineFeedGeometry(feed, 100);
+    feed.dispatchEvent(new Event('scroll'));
     await wrapper.setProps({ presentationRevision: 1 });
 
     const targetClasses = [
@@ -806,7 +778,8 @@ describe('AgentConversationFeed', () => {
       },
     });
     const feed = wrapper.get('[data-testid="agent-conversation-feed"]').element as HTMLElement;
-    scrollUpFromLatest(feed);
+    defineFeedGeometry(feed, 100);
+    feed.dispatchEvent(new Event('scroll'));
     await wrapper.setProps({ presentationRevision: 1 });
     expect(wrapper.find('[data-testid="event-monitor-jump-to-latest"]').exists()).toBe(true);
 
