@@ -43,6 +43,7 @@ import {
   resetSecretVaultRuntimeForTests,
 } from '../../autobyteus-server-ts/src/secret-management/secret-vault-runtime.js';
 import type { SecretManagementService } from '../../autobyteus-server-ts/src/secret-management/services/secret-management-service.js';
+import { useMigratedTestDatabase } from '../../autobyteus-server-ts/tests/helpers/migrated-test-database.js';
 import { initializeLiveServerVault } from '../test-vault/live-server-vault.js';
 import { createGeminiRuntimeResolver } from '../../autobyteus-server-ts/src/llm-management/services/gemini-runtime-resolver-adapter.js';
 import { getGeminiConfigurationService } from '../../autobyteus-server-ts/src/llm-management/services/gemini-configuration-service.js';
@@ -73,7 +74,6 @@ import {
   liveE2eScenarios,
   type LiveE2eScenario,
 } from './live-e2e-scenarios.mjs';
-import { initializePrisma, shutdownPrisma } from 'repository_prisma';
 import {
   executeGraphql,
   persistentTestRuntimeRoot,
@@ -1221,6 +1221,7 @@ export class LiveE2eScenarioExecution {
 export class LiveE2eHarness {
   private constructor(
     private readonly detachOwner: () => void,
+    private readonly releaseDatabase: () => Promise<void>,
     private readonly serverUrl: string,
     private readonly management: SecretManagementService,
   ) {}
@@ -1233,7 +1234,7 @@ export class LiveE2eHarness {
     if (!owner) throw new Error('TEST_SERVER_OWNER_REQUIRED');
     const expectedDatabaseTarget = databaseTargetFromEnvironment();
     await resetSecretVaultRuntimeForTests();
-    const runtime = await withoutAmbientTestDatabaseUrls(async () => {
+    const { runtime, releaseDatabase } = await withoutAmbientTestDatabaseUrls(async () => {
       appConfigProvider.resetForTests();
       const config = appConfigProvider.initialize({ appDataDir: runtimeRoot });
       config.initialize();
@@ -1241,16 +1242,16 @@ export class LiveE2eHarness {
       if (!databaseTargetsMatch(databaseLocation, expectedDatabaseTarget)) {
         throw new Error('LIVE_E2E_DATABASE_TARGET_MISMATCH');
       }
-      await initializePrisma({ datasourceUrl: databaseLocation.databaseUrl });
+      const releaseDatabase = await useMigratedTestDatabase(databaseLocation);
       // The same vault source as the run's server: the test vault when selected.
       await initializeLiveServerVault({
         databaseLocation,
         appDataDir: runtimeRoot,
       });
-      return getSecretVaultRuntime();
+      return { runtime: getSecretVaultRuntime(), releaseDatabase };
     });
     const management = runtime.requireService();
-    return new LiveE2eHarness(attachOwnerCredential(serverUrl, owner), serverUrl, management);
+    return new LiveE2eHarness(attachOwnerCredential(serverUrl, owner), releaseDatabase, serverUrl, management);
   }
 
   async preflight(scenarioId: string): Promise<LiveE2ePreflight> {
@@ -1369,7 +1370,7 @@ export class LiveE2eHarness {
   async close(): Promise<void> {
     this.detachOwner();
     await resetSecretVaultRuntimeForTests();
-    await shutdownPrisma();
+    await this.releaseDatabase();
     appConfigProvider.resetForTests();
   }
 }
