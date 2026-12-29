@@ -1,0 +1,25 @@
+REFUSED org 0: DEFINITION_REVISION_CONFLICT The definition changed after this draft was loaded. Refresh it and apply the draft again.
+REFUSED org 1: DEFINITION_REVISION_CONFLICT The definition changed after this draft was loaded. Refresh it and apply the draft again.
+REFUSED team 0: DEFINITION_REVISION_CONFLICT The definition changed after this draft was loaded. Refresh it and apply the draft again.
+REFUSED team 1: DEFINITION_REVISION_CONFLICT The definition changed after this draft was loaded. Refresh it and apply the draft again.
+     × leaves no folder for a new definition with a blank name 16ms
+     × leaves only the saved folder, unchanged, for an edit to a blank name 24ms
+     × names the broken file and why, and overwrites nothing (file 0) 15ms
+     × names the broken file and why, and overwrites nothing (file 1) 14ms
+     × leaves no folder for a new definition with a blank name 8ms
+     × leaves only the saved folder, unchanged, for an edit to a blank name 16ms
+     × names the broken file and why, and overwrites nothing (file 0) 12ms
+     × names the broken file and why, and overwrites nothing (file 1) 12ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 8 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected [ Array(1) ] to deeply equal []
++   "agent-org.stage.33529.27313d35-b9d3-4fc5-b04a-0015ba6ea3ba",
+AssertionError: expected [ 'kept', …(1) ] to deeply equal [ 'kept' ]
++   "kept.stage.33529.7f11086b-2f7a-4094-9d37-813b4c212d32",
+AssertionError: expected DefinitionRevisionConflictError: The defi… { …(3) } to match object { code: 'DEFINITION_CONTRACT_INVALID' }
++   "code": "DEFINITION_REVISION_CONFLICT",
+     67|     console.log(`REFUSED ${kind} ${index}:`, (error as { code?: string…
+AssertionError: expected [ Array(1) ] to deeply equal []
++   "team.stage.33529.f5523bdc-cc3b-4fae-9138-f49a27e93e29",
+AssertionError: expected [ 'kept', …(1) ] to deeply equal [ 'kept' ]
++   "kept.stage.33529.c10a1919-a270-4c9f-8a03-348851d4a80d",
+      Tests  8 failed | 2 passed (10)
