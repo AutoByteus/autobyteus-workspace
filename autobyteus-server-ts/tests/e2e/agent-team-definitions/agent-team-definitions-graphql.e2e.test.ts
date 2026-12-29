@@ -24,6 +24,9 @@ import { configureE2eStudioApplicationApiServices } from "../helpers/studio-appl
 //   TDG-004 a coordinator that is not a member is refused with its message.
 //   TDG-005 a Team cannot be a member of a Team.
 //   TDG-006 an Org of Agents and Teams: create → update with its revision → delete.
+//   TDG-007 a refused create or update (Team and Org) adds no folder, so the next reload lists no leftover as a problem.
+//   TDG-008 a save over a definition file that no longer reads (Team and Org) names the file and reason, writes nothing,
+//           and the same draft saves once the file is repaired.
 
 function uniqueId(prefix: string): string {
   return `${prefix}_${Date.now()}_${Math.random().toString(16).slice(2)}`;
@@ -93,6 +96,25 @@ const CREATE_TEAM = `mutation CreateTeam($input: CreateAgentTeamDefinitionInput!
 const UPDATE_TEAM = `mutation UpdateTeam($input: UpdateAgentTeamDefinitionInput!) { updateAgentTeamDefinition(input: $input) { ${TEAM_FIELDS} } }`;
 const GET_TEAM = `query GetTeam($id: String!) { agentTeamDefinition(id: $id) { ${TEAM_FIELDS} } }`;
 const DELETE_TEAM = `mutation DeleteTeam($id: String!) { deleteAgentTeamDefinition(id: $id) { success message } }`;
+const CREATE_ORG = `mutation CreateOrg($input: CreateAgentOrgDefinitionInput!) { createAgentOrgDefinition(input: $input) { id revision } }`;
+const UPDATE_ORG = `mutation UpdateOrg($input: UpdateAgentOrgDefinitionInput!) { updateAgentOrgDefinition(input: $input) { id revision } }`;
+const PROBLEMS = `query Problems($kind: DefinitionKind!) { definitionProblems(kind: $kind) { definitionPath } }`;
+
+// The two definition kinds that share the refused-save behavior, each with a valid create input over one shared Agent.
+const savedKinds = (agentId: string, unique: string) => [
+  {
+    kind: "AGENT_TEAM", folder: "agent-teams", markdown: "team.md", reason: "team.md frontmatter missing required 'name' field",
+    create: CREATE_TEAM, created: "createAgentTeamDefinition", update: UPDATE_TEAM,
+    input: { name: `Team ${unique}`, description: "Before", instructions: "Run.", coordinatorMemberName: "lead",
+      nodes: [{ memberName: "lead", ref: agentId, refScope: "SHARED" }] },
+  },
+  {
+    kind: "AGENT_ORG", folder: "agent-orgs", markdown: "org.md", reason: "org.md frontmatter requires name.",
+    create: CREATE_ORG, created: "createAgentOrgDefinition", update: UPDATE_ORG,
+    input: { name: `Org ${unique}`, description: "Before", instructions: "Run.",
+      members: [{ memberName: "solo", ref: agentId, refType: "AGENT", refScope: "SHARED" }] },
+  },
+];
 
 describe("Agent team definitions GraphQL e2e", () => {
   let schema: GraphQLSchema;
@@ -141,6 +163,12 @@ describe("Agent team definitions GraphQL e2e", () => {
   const readConfig = async (teamDir: string) => JSON.parse(await fs.readFile(path.join(teamDir, "team-config.json"), "utf-8")) as Record<string, any>;
   const reload = async () => {
     await agentDefinitionService.reloadAgentPackageDefinitions();
+  };
+  // The reload the folder watcher would do reads every folder on disk, then the problems of one kind are listed.
+  const reloadedProblemPaths = async (kind: string) => {
+    await reload();
+    const listed = await execGraphql<{ definitionProblems: Array<{ definitionPath: string }> }>(PROBLEMS, { kind });
+    return listed.definitionProblems.map((problem) => problem.definitionPath).sort();
   };
 
   it("TDG-001 creates, updates, keeps and clears the default, lists templates and deletes a Team", async () => {
@@ -417,6 +445,63 @@ describe("Agent team definitions GraphQL e2e", () => {
     const deleted = await execGraphql<{ deleteAgentOrgDefinition: boolean }>(`mutation($id: String!) { deleteAgentOrgDefinition(id: $id) }`, { id: created.id });
     expect(deleted.deleteAgentOrgDefinition).toBe(true);
     await expect(fs.access(orgDir)).rejects.toThrow();
+  });
+
+  it("TDG-007 adds no folder for a refused Team or Org create or update, so a reload lists no leftover", async () => {
+    const unique = uniqueId("refused_save");
+    const dataDir = appConfigProvider.config.getAppDataDir();
+    const agentId = `refused_agent_${unique}`;
+    cleanupPaths.add(await writeSharedAgentFixture(dataDir, agentId, `Refused Agent ${unique}`));
+    await reload();
+
+    for (const subject of savedKinds(agentId, unique)) {
+      const root = path.join(dataDir, subject.folder);
+      const created = (await execGraphql<Record<string, { id: string; revision: string }>>(subject.create, { input: subject.input }))[subject.created]!;
+      cleanupPaths.add(path.join(root, created.id));
+      const folders = (await fs.readdir(root)).sort();
+      const problems = await reloadedProblemPaths(subject.kind);
+
+      const refusedCreate = await runGraphql(subject.create, { input: { ...subject.input, name: "   " } });
+      const refusedUpdate = await runGraphql(subject.update, { input: { id: created.id, expectedRevision: created.revision, name: "   " } });
+      // Refused for the blank name. Team and Org answer with different codes, so the reason is what is asserted.
+      for (const refused of [refusedCreate, refusedUpdate]) expect(refused.errors?.[0]?.message, subject.kind).toContain(subject.reason);
+      expect((await fs.readdir(root)).sort(), subject.kind).toEqual(folders);
+      // A leftover folder would now be listed as a broken definition.
+      expect(await reloadedProblemPaths(subject.kind), subject.kind).toEqual(problems);
+    }
+  });
+
+  it("TDG-008 refuses a Team or Org save over a broken definition file with that file and its reason", async () => {
+    const unique = uniqueId("broken_save");
+    const dataDir = appConfigProvider.config.getAppDataDir();
+    const agentId = `broken_agent_${unique}`;
+    cleanupPaths.add(await writeSharedAgentFixture(dataDir, agentId, `Broken Agent ${unique}`));
+    await reload();
+
+    for (const subject of savedKinds(agentId, unique)) {
+      const root = path.join(dataDir, subject.folder);
+      const created = (await execGraphql<Record<string, { id: string; revision: string }>>(subject.create, { input: subject.input }))[subject.created]!;
+      const definitionDir = path.join(root, created.id);
+      cleanupPaths.add(definitionDir);
+      const file = path.join(definitionDir, subject.markdown);
+      const readable = await fs.readFile(file, "utf-8");
+      const broken = "---\ndescription: hand edit\n---\n\nRun.\n";
+      await fs.writeFile(file, broken, "utf-8");
+      const folders = (await fs.readdir(root)).sort();
+      const draft = { id: created.id, expectedRevision: created.revision, description: "Draft" };
+
+      const refused = await runGraphql(subject.update, { input: draft });
+      expect(refused.errors?.[0]?.extensions?.code, subject.kind).toBe("DEFINITION_CONTRACT_INVALID");
+      expect(refused.errors?.[0]?.message, subject.kind).toContain("The definition's files cannot be read, so nothing was saved.");
+      expect(refused.errors?.[0]?.message, subject.kind).toContain(`${file}: ${subject.reason}`);
+      expect(await fs.readFile(file, "utf-8")).toBe(broken);
+      expect((await fs.readdir(root)).sort(), subject.kind).toEqual(folders);
+
+      await fs.writeFile(file, readable, "utf-8");
+      await reload();
+      await execGraphql(subject.update, { input: draft });
+      expect(await fs.readFile(file, "utf-8")).toContain("description: Draft");
+    }
   });
 });
 
