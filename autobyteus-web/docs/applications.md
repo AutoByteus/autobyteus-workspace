@@ -365,9 +365,10 @@ Model choices in Agent and Team Launch Setup come from the backend's normalized
 offered catalog. An inherited or saved exact Claude `default` is instead a
 current-only value: the editors request its exact descriptor/schema from the
 backend and do not add it to new choices or rewrite it to the recommended
-sibling. Server readiness resolves that exact effective ID separately from
-offered membership, so an existing valid saved override remains `VALID` and
-`RUNNABLE` when `default` is filtered from new offers. `applicationLaunchProfile.ts`
+sibling. The server's setup view resolves no model ID and asks no runtime
+(autobyteus-68), so an existing valid saved override remains `VALID` and
+`RUNNABLE` when `default` is filtered from new offers; whether the runtime still
+takes the model, the agent's start says. `applicationLaunchProfile.ts`
 unwraps reactive `llmConfig` before cloning sparse saved Agent, Team-default,
 and member overrides into drafts; reopening a saved setup in a new page must
 not pass a Vue Proxy to `structuredClone` or lose the saved selection/config.

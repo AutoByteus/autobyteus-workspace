@@ -235,9 +235,11 @@ the platform does not silently repair or delete it. Explicit reset removes the
 override and reveals the package baseline again.
 
 Package baselines must be bundle-owned, complete for every entry (every entry
-counts toward readiness), and portable across Studio and standalone. Host
-validation re-resolves current definitions and credentials before accepting an
-override or declaring a launch runnable. Agent configurations can include
+counts toward readiness), and portable across Studio and standalone. Saving an
+override re-resolves the current definitions before it stores it, and refuses an
+AutoByteus model that cannot be used. Neither saving nor calling a launch
+runnable reads a provider key or a sign-in, or asks a runtime (below). Agent
+configurations can include
 `runtimeKind`, `llmModelIdentifier`, `llmConfig` and `workspaceRootPath`. Team
 configurations use shared defaults plus member runtime/model/`llmConfig`
 overrides, with `workspaceRootPath` on the shared defaults. Saved members are
@@ -247,7 +249,8 @@ that joined follows the team. A stored row written before autobyteus-774 may
 name another team in `resource_ref_json`; the column is no longer read (new
 rows write it `NULL`), so the application's own team is used with the row's
 run settings.
-For an effective saved/seeded model, host validation resolves the exact current
+For an effective saved/seeded model, host validation (the standalone host's
+start check, below) resolves the exact current
 descriptor through `ModelCatalogService.resolveExactCurrentLlmModel`, rather
 than treating the selection-facing offered list as the authority for an
 existing value. A Claude `default` omitted as a redundant new choice can
