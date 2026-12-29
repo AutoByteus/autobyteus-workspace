@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ToolConfig } from "autobyteus-ts/tools/tool-config.js";
+import type { AgentExecutionStatus } from "@autobyteus/collaboration-stream-contracts";
 import { DelegatedRunResolver } from "../../../../src/agent-collaboration/execution/task/delegated-run-resolver.js";
 import { DelegatedAgentStatus } from "../../../../src/agent-collaboration/execution/task/delegated-agent-status.js";
 import { DelegatedRuntimeModel } from "../../../../src/agent-collaboration/execution/task/delegated-runtime-model.js";
@@ -11,6 +12,7 @@ import { delegatedAgentToolClass } from "../../../../src/agent-tools/delegated-a
 import { setDelegatedAgentServices } from "../../../../src/agent-tools/delegated-agents/agent-status-contract.js";
 import { DelegatedAgentsMcpAdapterProvider } from "../../../../src/agent-tools/mcp/providers/delegated-agents-mcp-adapter-provider.js";
 import { testExecutionTree, testAgentNode } from "../../../fixtures/current-team-run-fixtures.js";
+import { RunTraceFixture } from "../../../helpers/turn-failure-fakes.js";
 
 const team = { target_team_run_id: "team" };
 const agent = { target_agent_run_id: "agent" };
@@ -24,7 +26,10 @@ const get = "get_agent_runtime_model", status = "get_agent_status", update = "up
 let release: () => void;
 afterEach(() => release?.());
 
-function fixture(live = true) {
+type State = Readonly<{ status: AgentExecutionStatus; backgroundTasks?: number }>;
+/** `folders`: each agent's memory folder, by its run ID. `states`: the live agent's (first) and the live members' states. */
+function fixture(live = true, folders: Readonly<Record<string, string>> = {},
+  states: readonly State[] = [{ status: "idle" }, { status: "offline" }, { status: "error", backgroundTasks: 1 }]) {
   const tree = testExecutionTree({ children: ["a", "b", "c"].map(n => testAgentNode("/" + n)), coordinatorAddress: "/a", rootTeamRunId: "team" });
   const members = tree.rootTeam.members;
   const entry = (id: string, linkedAt = "1", delegatorAgentRunId = "caller") => ({
@@ -51,15 +56,16 @@ function fixture(live = true) {
       llmModelIdentifier: request.model, llmConfig: request.settings ?? null } }])), launchNotes: [],
   }));
   const runs = {
-    agentRuns: { getAgentRun: () => live ? { getStatusSnapshot: () => ({ status: "idle", background_tasks_running: 0 }) } : null },
+    agentRuns: { getAgentRun: () => live ? { getStatusSnapshot: () => ({ status: states[0]!.status, background_tasks_running: 0 }) } : null },
     teamRuns: { getActiveTeamRun: () => live ? { getLeafAgentStatusSnapshots: () => members.map((m, i) => ({
       execution: { agentRunId: m.agentRunId, memberAddress: m.address },
-      details: { status: ["idle", "offline", "error"][i], backgroundTasksRunning: i === 2 ? 1 : 0 },
+      details: { status: states[i]!.status, backgroundTasksRunning: states[i]!.backgroundTasks ?? 0 },
     })) } : null },
   };
-  release = setDelegatedAgentServices({ status: new DelegatedAgentStatus(resolver, runs as never, configs as never),
+  const listRootAgentMemoryDirs = vi.fn(async (_run: unknown) => new Map(Object.entries(folders)));
+  release = setDelegatedAgentServices({ status: new DelegatedAgentStatus(resolver, runs as never, configs as never, { listRootAgentMemoryDirs }),
     model: new DelegatedRuntimeModel(resolver, configs as never, { check } as never) });
-  return { ...configs, saved, check, own };
+  return { ...configs, saved, check, own, listRootAgentMemoryDirs };
 }
 
 async function native(name: string, args: Record<string, unknown>) {
@@ -95,6 +101,62 @@ describe.each([native, mcp])("delegated run tools via %s", call => {
     expect(await call(get, agent)).toMatchObject({ ...agent, model: "test-model" });
     expect(f.updateTeamRunSelections).not.toHaveBeenCalled();
     expect(f.updateAgentRunSelection).not.toHaveBeenCalled();
+  });
+
+  describe("a failed turn (autobyteus-998)", () => {
+    const reason = "You've hit your usage limit. Visit https://chatgpt.com/settings/usage to purchase more credits or try again at Jan 4th, 2027 4:44 AM.";
+    const traces: RunTraceFixture[] = [];
+    afterEach(() => { for (const run of traces.splice(0)) run.cleanup(); });
+    const traced = () => { const run = new RunTraceFixture("status-998-"); traces.push(run); return run; };
+    const failedRun = () => traced().user("turn-1").failure("turn-1", { message: reason });
+    const workedRun = () => traced().user("turn-1").assistant("turn-1");
+
+    it.each([["stopped", false], ["error", true]] as const)("a failed agent that reads %s says why, in the runtime's own words", async (state, live) => {
+      const f = fixture(live, { agent: failedRun().dir }, [{ status: "error" }]);
+      expect(await call(status, agent)).toEqual({ ...agent, name: "agent", status: state, reason });
+      expect(f.listRootAgentMemoryDirs.mock.calls).toEqual([[{ kind: "agent", runId: "agent" }]]);
+    });
+
+    it("a failure that is no usage limit gives its message too", async () => {
+      const crash = "Codex app server process closed unexpectedly (0).";
+      fixture(false, { agent: traced().user("turn-1").failure("turn-1", { message: crash, errorKind: null }).dir });
+      expect(await call(status, agent)).toEqual({ ...agent, name: "agent", status: "stopped", reason: crash });
+    });
+
+    it("a live error that was no failed turn has no reason", async () => {
+      fixture(true, { agent: workedRun().dir }, [{ status: "error" }]);
+      expect(await call(status, agent)).toEqual({ ...agent, name: "agent", status: "error" });
+    });
+
+    it("a stopped team stays stopped; only the failed member says why", async () => {
+      const f = fixture(false, { "run-a": workedRun().dir, "run-b": failedRun().dir });
+      expect(await call(status, team)).toEqual({ ...team, name: "team", status: "stopped", members: [
+        { name: "a", target_agent_run_id: "run-a", status: "stopped" },
+        { name: "b", target_agent_run_id: "run-b", status: "stopped", reason },
+        { name: "c", target_agent_run_id: "run-c", status: "stopped" },
+      ] });
+      expect(f.listRootAgentMemoryDirs.mock.calls).toEqual([[{ kind: "agent_team", runId: "team" }]]);
+    });
+
+    it.each([["idle", "offline", "stopped"], ["running", "offline", "stopped"], ["error", "error", "error"]] as const)(
+      "a live team reads %s, as before, with a failed member that is %s; the member says why", async (teamState, memberState, shown) => {
+        const other = teamState === "running" ? "running" : "idle";
+        fixture(true, { "run-b": failedRun().dir }, [{ status: other }, { status: memberState }, { status: "idle" }]);
+        expect(await call(status, team)).toEqual({ ...team, name: "team", status: teamState, members: [
+          { name: "a", target_agent_run_id: "run-a", status: other },
+          { name: "b", target_agent_run_id: "run-b", status: shown, reason },
+          { name: "c", target_agent_run_id: "run-c", status: "idle" }] });
+      });
+
+    it("an agent that worked again since is idle, then stopped, without the old reason; an idle one is not looked up", async () => {
+      const folders = { agent: failedRun().continueNotice("turn-2").assistant("turn-2").dir };
+      const f = fixture(true, folders);
+      expect(await call(status, agent)).toEqual({ ...agent, name: "agent", status: "idle" });
+      expect(f.listRootAgentMemoryDirs).not.toHaveBeenCalled();
+      release();
+      fixture(false, folders);
+      expect(await call(status, agent)).toEqual({ ...agent, name: "agent", status: "stopped" });
+    });
   });
 
   it("only lets the latest local delegator read a run, including after Task deletion", async () => {

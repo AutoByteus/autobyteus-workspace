@@ -1,0 +1,528 @@
+{
+ "header": {
+  "check": "API-05 … API-13, API-15",
+  "command": "(cd autobyteus-server-ts; DELEGATED_FAILURE_REASON_E2E_EVIDENCE_DIR=<folder> pnpm exec vitest run tests/e2e/agent-collaboration/delegated-agent-failure-reason-built-server.e2e.test.ts --no-watch --reporter=verbose)",
+  "commit": "f95c9d289c (product code 07cd5913bd) plus the new suite as committed with this file",
+  "environment": "macOS 26.7.5 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH, temp HOME, TMPDIR",
+  "date": "2026-12-29 CET",
+  "what": "every get_agent_status answer and tool description the suite observed, as returned"
+ },
+ "DSR-E2E-001": [
+  {
+   "label": "live",
+   "value": {
+    "target_team_run_id": "dsr_crew_6b556d_4a65b9f5b0e8484bbce04ad5c095a022",
+    "name": "dsr_crew_6b556d",
+    "status": "error",
+    "members": [
+     {
+      "name": "lead",
+      "target_agent_run_id": "dsr_worker_be8372_b2bf5f1f2f964f4888584384ae442b35",
+      "status": "idle"
+     },
+     {
+      "name": "reviewer",
+      "target_agent_run_id": "dsr_worker_be8372_fde92ab0a5c843019126fdf09c58bda3",
+      "status": "error",
+      "reason": "You've hit your usage limit. Try again later."
+     },
+     {
+      "name": "tester",
+      "target_agent_run_id": "dsr_worker_be8372_2c3b45e929ff4f8a818d14264089ce47",
+      "status": "error",
+      "reason": "Model service unavailable."
+     }
+    ]
+   }
+  },
+  {
+   "label": "what search_tools gave the native delegator's model",
+   "value": "Found 1 tool. Call one with call_tool: {\"name\": \"<tool name>\", \"arguments\": {<its arguments>}}.\n{\"name\":\"get_agent_status\",\"description\":\"Read the status (running, idle, error or stopped) of a local agent or team you delegated, including each team member. A reason says that its last turn failed, and why; one that stopped normally has none. Starts nothing.\",\"parameters\":{\"type\":\"object\",\"properties\":{\"target_agent_run_id\":{\"description\":\"An individual agent run you delegated. Give exactly one of the two run IDs.\",\"type\":\"string\"},\"target_team_run_id\":{\"description\":\"A team run you delegated. Use its team ID, not a member's run ID.\",\"type\":\"string\"}},\"required\":[],\"additionalProperties\":false}}"
+  }
+ ],
+ "DSR-E2E-002": [
+  {
+   "label": "stopped by a user",
+   "value": {
+    "target_team_run_id": "dsr_crew_6b556d_3ed0aead1400477e9e55e0bcbe62cb8c",
+    "name": "dsr crew 6b556d",
+    "status": "stopped",
+    "members": [
+     {
+      "name": "lead",
+      "target_agent_run_id": "dsr_worker_be8372_fe9a266acea440e1834653ae406cc173",
+      "status": "stopped"
+     },
+     {
+      "name": "reviewer",
+      "target_agent_run_id": "dsr_worker_be8372_78773c36a11945a8a008560e2d963328",
+      "status": "stopped",
+      "reason": "You've hit your usage limit. Try again later."
+     },
+     {
+      "name": "tester",
+      "target_agent_run_id": "dsr_worker_be8372_eceef1e5e5ea4664ad23b9050431454b",
+      "status": "stopped",
+      "reason": "Model service unavailable."
+     }
+    ]
+   }
+  },
+  {
+   "label": "after a server restart",
+   "value": {
+    "target_team_run_id": "dsr_crew_6b556d_3ed0aead1400477e9e55e0bcbe62cb8c",
+    "name": "dsr crew 6b556d",
+    "status": "stopped",
+    "members": [
+     {
+      "name": "lead",
+      "target_agent_run_id": "dsr_worker_be8372_fe9a266acea440e1834653ae406cc173",
+      "status": "stopped"
+     },
+     {
+      "name": "reviewer",
+      "target_agent_run_id": "dsr_worker_be8372_78773c36a11945a8a008560e2d963328",
+      "status": "stopped",
+      "reason": "You've hit your usage limit. Try again later."
+     },
+     {
+      "name": "tester",
+      "target_agent_run_id": "dsr_worker_be8372_eceef1e5e5ea4664ad23b9050431454b",
+      "status": "stopped",
+      "reason": "Model service unavailable."
+     }
+    ]
+   }
+  }
+ ],
+ "DSR-E2E-003": [
+  {
+   "label": "live",
+   "value": [
+    {
+     "target_agent_run_id": "dsr_writer_8c5602_6f2358738b264e2cbd2bb03543c41cd1",
+     "name": "dsr_writer_8c5602",
+     "status": "error",
+     "reason": "You've hit your usage limit. Try again later."
+    },
+    {
+     "target_agent_run_id": "dsr_writer_8c5602_1316157fd85a4de48377e6dd62f7b694",
+     "name": "dsr_writer_8c5602",
+     "status": "error",
+     "reason": "You've hit your usage limit. Try again later."
+    }
+   ]
+  },
+  {
+   "label": "stopped by a user",
+   "value": {
+    "target_agent_run_id": "dsr_writer_8c5602_6f2358738b264e2cbd2bb03543c41cd1",
+    "name": "dsr writer 8c5602",
+    "status": "stopped",
+    "reason": "You've hit your usage limit. Try again later."
+   }
+  },
+  {
+   "label": "after a server restart",
+   "value": [
+    {
+     "target_agent_run_id": "dsr_writer_8c5602_6f2358738b264e2cbd2bb03543c41cd1",
+     "name": "dsr writer 8c5602",
+     "status": "stopped",
+     "reason": "You've hit your usage limit. Try again later."
+    },
+    {
+     "target_agent_run_id": "dsr_writer_8c5602_1316157fd85a4de48377e6dd62f7b694",
+     "name": "dsr writer 8c5602",
+     "status": "stopped",
+     "reason": "You've hit your usage limit. Try again later."
+    }
+   ]
+  }
+ ],
+ "DSR-E2E-004": [
+  {
+   "label": "live, the coordinator working",
+   "value": {
+    "target_team_run_id": "dsr_crew_6b556d_e34b2dd76ef54a81bb804a3d72c618cd",
+    "name": "dsr_crew_6b556d",
+    "status": "running",
+    "members": [
+     {
+      "name": "lead",
+      "target_agent_run_id": "dsr_worker_be8372_df24a726094a46f3b80edc18b8110cea",
+      "status": "running"
+     },
+     {
+      "name": "reviewer",
+      "target_agent_run_id": "dsr_worker_be8372_a0038a9731a847398d5a46bb0a9ca1b5",
+      "status": "stopped",
+      "reason": "You've hit your usage limit. Try again later."
+     },
+     {
+      "name": "tester",
+      "target_agent_run_id": "dsr_worker_be8372_60beb575f8f340e0a617930bd3c38918",
+      "status": "stopped",
+      "reason": "Model service unavailable."
+     }
+    ]
+   }
+  },
+  {
+   "label": "live, everyone resting",
+   "value": {
+    "target_team_run_id": "dsr_crew_6b556d_e34b2dd76ef54a81bb804a3d72c618cd",
+    "name": "dsr_crew_6b556d",
+    "status": "idle",
+    "members": [
+     {
+      "name": "lead",
+      "target_agent_run_id": "dsr_worker_be8372_df24a726094a46f3b80edc18b8110cea",
+      "status": "idle"
+     },
+     {
+      "name": "reviewer",
+      "target_agent_run_id": "dsr_worker_be8372_a0038a9731a847398d5a46bb0a9ca1b5",
+      "status": "stopped",
+      "reason": "You've hit your usage limit. Try again later."
+     },
+     {
+      "name": "tester",
+      "target_agent_run_id": "dsr_worker_be8372_60beb575f8f340e0a617930bd3c38918",
+      "status": "stopped",
+      "reason": "Model service unavailable."
+     }
+    ]
+   }
+  }
+ ],
+ "DSR-E2E-005": [
+  {
+   "label": "after the user's Continue on the reviewer",
+   "value": {
+    "target_team_run_id": "dsr_crew_6b556d_5fe7f75ccd3244fcbec8a6fef850e30a",
+    "name": "dsr_crew_6b556d",
+    "status": "error",
+    "members": [
+     {
+      "name": "lead",
+      "target_agent_run_id": "dsr_worker_be8372_aa4f0a0d7e5a44fdb1c0cde2370cb4e7",
+      "status": "idle"
+     },
+     {
+      "name": "reviewer",
+      "target_agent_run_id": "dsr_worker_be8372_afd93552b4d34246ad0ec4c43cb93264",
+      "status": "idle"
+     },
+     {
+      "name": "tester",
+      "target_agent_run_id": "dsr_worker_be8372_a652d7b319e349b2bfb67793f8ff0270",
+      "status": "error",
+      "reason": "Model service unavailable."
+     }
+    ]
+   }
+  },
+  {
+   "label": "all worked again",
+   "value": [
+    {
+     "target_team_run_id": "dsr_crew_6b556d_5fe7f75ccd3244fcbec8a6fef850e30a",
+     "name": "dsr_crew_6b556d",
+     "status": "idle",
+     "members": [
+      {
+       "name": "lead",
+       "target_agent_run_id": "dsr_worker_be8372_aa4f0a0d7e5a44fdb1c0cde2370cb4e7",
+       "status": "idle"
+      },
+      {
+       "name": "reviewer",
+       "target_agent_run_id": "dsr_worker_be8372_afd93552b4d34246ad0ec4c43cb93264",
+       "status": "idle"
+      },
+      {
+       "name": "tester",
+       "target_agent_run_id": "dsr_worker_be8372_a652d7b319e349b2bfb67793f8ff0270",
+       "status": "idle"
+      }
+     ]
+    },
+    {
+     "target_agent_run_id": "dsr_writer_8c5602_98e808ef2336405f8922b637cd7a9181",
+     "name": "dsr_writer_8c5602",
+     "status": "idle"
+    }
+   ]
+  },
+  {
+   "label": "stopped",
+   "value": [
+    {
+     "target_team_run_id": "dsr_crew_6b556d_5fe7f75ccd3244fcbec8a6fef850e30a",
+     "name": "dsr crew 6b556d",
+     "status": "stopped",
+     "members": [
+      {
+       "name": "lead",
+       "target_agent_run_id": "dsr_worker_be8372_aa4f0a0d7e5a44fdb1c0cde2370cb4e7",
+       "status": "stopped"
+      },
+      {
+       "name": "reviewer",
+       "target_agent_run_id": "dsr_worker_be8372_afd93552b4d34246ad0ec4c43cb93264",
+       "status": "stopped"
+      },
+      {
+       "name": "tester",
+       "target_agent_run_id": "dsr_worker_be8372_a652d7b319e349b2bfb67793f8ff0270",
+       "status": "stopped"
+      }
+     ]
+    },
+    {
+     "target_agent_run_id": "dsr_writer_8c5602_98e808ef2336405f8922b637cd7a9181",
+     "name": "dsr writer 8c5602",
+     "status": "stopped"
+    }
+   ]
+  },
+  {
+   "label": "after a server restart",
+   "value": [
+    {
+     "target_team_run_id": "dsr_crew_6b556d_5fe7f75ccd3244fcbec8a6fef850e30a",
+     "name": "dsr crew 6b556d",
+     "status": "stopped",
+     "members": [
+      {
+       "name": "lead",
+       "target_agent_run_id": "dsr_worker_be8372_aa4f0a0d7e5a44fdb1c0cde2370cb4e7",
+       "status": "stopped"
+      },
+      {
+       "name": "reviewer",
+       "target_agent_run_id": "dsr_worker_be8372_afd93552b4d34246ad0ec4c43cb93264",
+       "status": "stopped"
+      },
+      {
+       "name": "tester",
+       "target_agent_run_id": "dsr_worker_be8372_a652d7b319e349b2bfb67793f8ff0270",
+       "status": "stopped"
+      }
+     ]
+    },
+    {
+     "target_agent_run_id": "dsr_writer_8c5602_98e808ef2336405f8922b637cd7a9181",
+     "name": "dsr writer 8c5602",
+     "status": "stopped"
+    }
+   ]
+  }
+ ],
+ "DSR-E2E-006": [
+  {
+   "label": "stopped, after the model change",
+   "value": {
+    "target_agent_run_id": "dsr_writer_8c5602_883c4407420e4134998d8aa327f20ff9",
+    "name": "dsr writer 8c5602",
+    "status": "stopped",
+    "reason": "You've hit your usage limit. Try again later."
+   }
+  },
+  {
+   "label": "worked on the native runtime",
+   "value": {
+    "target_agent_run_id": "dsr_writer_8c5602_883c4407420e4134998d8aa327f20ff9",
+    "name": "dsr_writer_8c5602",
+    "status": "idle"
+   }
+  },
+  {
+   "label": "stopped again",
+   "value": {
+    "target_agent_run_id": "dsr_writer_8c5602_883c4407420e4134998d8aa327f20ff9",
+    "name": "dsr writer 8c5602",
+    "status": "stopped"
+   }
+  }
+ ],
+ "DSR-E2E-007": [
+  {
+   "label": "retrying",
+   "value": {
+    "target_agent_run_id": "dsr_writer_8c5602_f0b7bbf496e34a0ab610d623bd7732d7",
+    "name": "dsr_writer_8c5602",
+    "status": "running"
+   }
+  },
+  {
+   "label": "retrying",
+   "value": {
+    "target_agent_run_id": "dsr_writer_8c5602_42860dc78d28463e8dcb6efde4638a69",
+    "name": "dsr_writer_8c5602",
+    "status": "running"
+   }
+  },
+  {
+   "label": "the retry stopped by a user",
+   "value": {
+    "target_agent_run_id": "dsr_writer_8c5602_f0b7bbf496e34a0ab610d623bd7732d7",
+    "name": "dsr writer 8c5602",
+    "status": "stopped"
+   }
+  },
+  {
+   "label": "after a server restart during the other retry",
+   "value": [
+    {
+     "target_agent_run_id": "dsr_writer_8c5602_f0b7bbf496e34a0ab610d623bd7732d7",
+     "name": "dsr writer 8c5602",
+     "status": "stopped"
+    },
+    {
+     "target_agent_run_id": "dsr_writer_8c5602_42860dc78d28463e8dcb6efde4638a69",
+     "name": "dsr writer 8c5602",
+     "status": "stopped"
+    }
+   ]
+  }
+ ],
+ "DSR-E2E-008": [
+  {
+   "label": "live",
+   "value": [
+    {
+     "target_team_run_id": "dsr_duo_8e00c5_0964341358534d5a8ac46fdfab3ab8ff",
+     "name": "dsr_duo_8e00c5",
+     "status": "error",
+     "members": [
+      {
+       "name": "lead",
+       "target_agent_run_id": "dsr_worker_be8372_2def18be6c304686bcdc1fa7c040b945",
+       "status": "error",
+       "reason": "You've hit your usage limit. Try again later."
+      },
+      {
+       "name": "helper",
+       "target_agent_run_id": "dsr_worker_be8372_d3f8112c163444098d6fade7738c7213",
+       "status": "error",
+       "reason": "You've hit your usage limit. Try again later."
+      }
+     ]
+    },
+    {
+     "target_agent_run_id": "dsr_writer_8c5602_f4ab7b1e04da4430b9f1fcd80b4c5e24",
+     "name": "dsr_writer_8c5602",
+     "status": "error",
+     "reason": "You've hit your usage limit. Try again later."
+    }
+   ]
+  },
+  {
+   "label": "shut down by themselves 60 s after the last failure",
+   "value": [
+    {
+     "target_team_run_id": "dsr_duo_8e00c5_0964341358534d5a8ac46fdfab3ab8ff",
+     "name": "dsr duo 8e00c5",
+     "status": "stopped",
+     "members": [
+      {
+       "name": "lead",
+       "target_agent_run_id": "dsr_worker_be8372_2def18be6c304686bcdc1fa7c040b945",
+       "status": "stopped",
+       "reason": "You've hit your usage limit. Try again later."
+      },
+      {
+       "name": "helper",
+       "target_agent_run_id": "dsr_worker_be8372_d3f8112c163444098d6fade7738c7213",
+       "status": "stopped",
+       "reason": "You've hit your usage limit. Try again later."
+      }
+     ]
+    },
+    {
+     "target_agent_run_id": "dsr_writer_8c5602_f4ab7b1e04da4430b9f1fcd80b4c5e24",
+     "name": "dsr writer 8c5602",
+     "status": "stopped",
+     "reason": "You've hit your usage limit. Try again later."
+    }
+   ]
+  }
+ ],
+ "DSR-E2E-009": [
+  {
+   "label": "the tool listed over MCP",
+   "value": {
+    "name": "get_agent_status",
+    "description": "Read the status (running, idle, error or stopped) of a local agent or team you delegated, including each team member. A reason says that its last turn failed, and why; one that stopped normally has none. Starts nothing.",
+    "inputSchema": {
+     "type": "object",
+     "properties": {
+      "target_agent_run_id": {
+       "description": "An individual agent run you delegated. Give exactly one of the two run IDs.",
+       "type": "string"
+      },
+      "target_team_run_id": {
+       "description": "A team run you delegated. Use its team ID, not a member's run ID.",
+       "type": "string"
+      }
+     },
+     "required": [],
+     "additionalProperties": false
+    }
+   }
+  },
+  {
+   "label": "live, over MCP",
+   "value": {
+    "target_agent_run_id": "dsr_writer_8c5602_0dc45b43d9124ba1b058301766a75d39",
+    "name": "dsr_writer_8c5602",
+    "status": "error",
+    "reason": "You've hit your usage limit. Try again later."
+   }
+  },
+  {
+   "label": "stopped, over MCP",
+   "value": {
+    "target_agent_run_id": "dsr_writer_8c5602_0dc45b43d9124ba1b058301766a75d39",
+    "name": "dsr writer 8c5602",
+    "status": "stopped",
+    "reason": "You've hit your usage limit. Try again later."
+   }
+  }
+ ],
+ "DSR-E2E-010": [
+  {
+   "label": "the failed turn as the app's history page sends it",
+   "value": {
+    "turn_id": "turn_0001",
+    "code": "LLM_PROVIDER_ERROR",
+    "message": "429 The usage limit of this model has been reached.",
+    "error_kind": null,
+    "runtime_kind": "autobyteus",
+    "llm_model_identifier": "dsr-native:lmstudio@127.0.0.1:56822",
+    "occurred_at": "2026-12-29T04:52:08.545Z"
+   }
+  },
+  {
+   "label": "live",
+   "value": {
+    "target_agent_run_id": "dsr_writer_8c5602_2168560c2f0f484ba6d91f2b436df808",
+    "name": "dsr_writer_8c5602",
+    "status": "error",
+    "reason": "429 The usage limit of this model has been reached."
+   }
+  },
+  {
+   "label": "after a server restart",
+   "value": {
+    "target_agent_run_id": "dsr_writer_8c5602_2168560c2f0f484ba6d91f2b436df808",
+    "name": "dsr writer 8c5602",
+    "status": "stopped",
+    "reason": "429 The usage limit of this model has been reached."
+   }
+  }
+ ]
+}

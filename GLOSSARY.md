@@ -324,7 +324,8 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
   run's own raw traces, shown as one card at the turn, live and after a reload.
   The run's **Error** status shows for it while the failure is open, also on a
   stopped run (`last_turn_failed` beside `status`; `status: offline` still means
-  not live). **Continue** on the card posts the notice "Continue the task where
+  not live), and the tool `get_agent_status` gives its message as `reason`
+  (autobyteus-998). **Continue** on the card posts the notice "Continue the task where
   it was left off." (shown as "Continued after an error") and starts a new turn;
   "Switch model" switches the run's model first. One failure has one continue.
 - **Shown preface** (autobyteus-83): the runtime hand-over text an agent read in
