@@ -9,7 +9,7 @@ Two tools of the app: one starts a separate, temporary AutoByteus to test an age
 - Behavior-defining supplements: none for part 1 (no page changes)
 - User approval of the design: `Pending`. The user, 2026-12-29: "After you finish the design, don't send to architecture review immediately … I want to review first."
 - Design status: `Draft`, complete, waiting for the user
-- Investigation notes: [investigation-notes.md](investigation-notes.md), E-28 to E-46
+- Investigation notes: [investigation-notes.md](investigation-notes.md), E-28 to E-47
 - Authorities read (2026-12-29): `references/design-principles.md`; project `DESIGN.md`; `docs/design/node_access_model.md`; headings of `references/design-examples.md`
 - Conflicts with project principles: none
 
@@ -297,7 +297,8 @@ All in `autobyteus-server-ts`.
 | Option | Why not |
 | --- | --- |
 | Keys through Key Vault sharing with a temporary grant (my first idea) | Sharing would have to be on for the whole app, or get a second kind of grant in security code; it does not work for a user whose app takes its keys from another node (E-41). Cost of the choice: the keys lie encrypted in the instance's folder while it lives |
-| Models through this node's relay, as computers do | Claude and Codex would run differently than for the user, and Antigravity would need an API key |
+| All models through this node's relay, as computers do | A relayed node sends every runtime through the relay: Claude and Codex would run differently than for the user, Antigravity would need an API key, and Anthropic does not allow passing the Claude login on (DEC-024) |
+| Only the API keys through the relay, subscriptions direct (the user's question, 2026-12-29; E-47) | Gain: no key in the instance. But the relay has no such mix today; it does not cover custom providers or the keys for images, sound and search, so those would be copied anyway: two ways instead of one. It also needs the instance paired with this node. The gain is small, because the tested agent works on this computer with the user's rights either way |
 | A third tool "send a message to the tested agent" | Simpler for the builder, but the app would then own how a test talks and waits, and improving that would need an app release (REQ-019). It can come later without changing these two |
 | The tools in an extension | One more thing the user has to install (REQ-023) |
 | The instance's folder inside this node's data folder (my first version) | The user expects it apart from his real data, as with the isolated app of our software tests; an agent that searches the home folder would find it |

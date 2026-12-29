@@ -343,3 +343,4 @@
 - Requirements: REQ-016, AC-012, AC-023 now say what the design already did: nothing in the app's data folder, test chats removed, gone after 60 minutes without activity, results copied out first; DEC-036 new, limit of 6 in DEC-013. DEC-024, DEC-029 and wording corrected.
 - Design: no decision changed; title, evidence table and scope line only.
 - Open: the user's review; DEC-032 and DEC-033 are proposed.
+- The user, the same day: why copy the keys and not use the relay? Checked (E-47): possible only with a new mix in the relay, and not for all keys. Recommended: stay with copying (DEC-033); his answer is open.
