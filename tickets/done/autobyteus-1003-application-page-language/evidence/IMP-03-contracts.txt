@@ -1,0 +1,48 @@
+IMP-03-contracts | commit 83abd264ac | 2026-12-29 | macOS 26.7.5 arm64, node v22.23.1, pnpm 10.28.2
+pnpm -C autobyteus-application-sdk-contracts test
+TAP excerpt: commands, test names, totals and exit status; per-test durations omitted.
+> @autobyteus/application-sdk-contracts@0.10.0 test /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-1003-application-page-language/autobyteus-application-sdk-contracts
+> pnpm build && node --test tests/application-iframe-contract.test.mjs tests/application-configuration.test.mjs tests/application-computers.test.mjs tests/application-required-extensions.test.mjs tests/application-agent-bindings.test.mjs tests/application-translations.test.mjs
+> @autobyteus/application-sdk-contracts@0.10.0 build /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-1003-application-page-language/autobyteus-application-sdk-contracts
+> tsc -p tsconfig.build.json
+ok 1 - the member of a run is found among the current members and those that left, by run and not by address
+ok 2 - a run that is no member's has none: an unknown run, the Team run, and a single Agent's run
+ok 3 - the computers error codes are the three of the contract
+ok 4 - ApplicationComputersError carries its code and message
+ok 5 - instanceof recognises another copy of the class by name and code, and nothing else
+ok 6 - parses every kind and keeps declared order
+ok 7 - absent or null means no fields
+ok 8 - refuses invalid declarations and names the field
+ok 9 - validates values per kind, pattern is a full match
+ok 10 - ApplicationConfigurationError is recognised by name and code, also across copies of the class
+ok 11 - application agent target URL codec round-trips logical root and nested member identities
+ok 12 - application agent target URL decoder rejects non-canonical and incomplete paths
+ok 13 - readApplicationIframeLaunchHints parses a valid v4 iframe launch-hint query string
+ok 14 - readApplicationIframeLaunchHints rejects missing, stale, or invalid launch-hint input
+ok 15 - packaged host-origin normalization preserves the file/null equivalence rule
+ok 16 - ready and bootstrap validators accept tight v4 envelopes and reject malformed variants
+ok 17 - the host sends a language tag for one launch without changing the v4 bootstrap
+ok 18 - the language message requires the right channel, event, version and exactly three non-empty fields
+ok 19 - the open-link event (autobyteus-749, L) is additive within contract "4" and carries exactly the app, the launch and the URL
+ok 20 - the voice-input request (autobyteus-39 app chat voice) is additive within contract "4" and takes exactly the four requests
+ok 21 - the voice-input update carries only availability, the state of one dictation and its words
+ok 22 - the computer-viewer request (autobyteus-986) is additive within contract "4" and takes exactly the three requests
+ok 23 - the computer-viewer update carries only that the host has a viewer, or that one view is over
+ok 24 - the six states a required extension can be in
+ok 25 - requiredExtensions absent, null or empty declares none
+ok 26 - requiredExtensions keeps the declared ids in their order, whatever their form
+ok 27 - requiredExtensions that is not an array is refused, naming the field
+ok 28 - an entry that is not a non-empty text is refused, naming its place
+ok 29 - an id declared twice is refused, naming the id
+ok 30 - translations absent, null or empty are none
+ok 31 - translations give a name, a description or both by language tag, trimmed, also for a language AutoByteus does not offer
+ok 32 - translations that are not an object are refused, naming the field
+ok 33 - a key that is not a language tag in its canonical form is refused, with the right tag when there is one
+ok 34 - the texts of a language that are wrong are refused, naming the language and the field
+# tests 34
+# pass 34
+# fail 0
+# cancelled 0
+# skipped 0
+# duration_ms 68.154084
+Exit: 0

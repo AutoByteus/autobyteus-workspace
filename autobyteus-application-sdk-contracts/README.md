@@ -75,26 +75,35 @@ Types only; nothing here checks a value at run time.
 - `ApplicationDeclaredManifest` and the mappings from an `application.json`'s declarations to types: `ApplicationDeclaredAgentToolInputs<M>` (each tool's input from its `inputSchema`), `ApplicationDeclaredConfigurationValues<M>` and `ApplicationDeclaredSecretKey<M>`. The handler context and handler types take the declared manifest as `M`; without it (`undefined`, the default) they are the untyped types above. The backend SDK supplies `M` from the generated `.autobyteus/types/application-declarations.d.ts`.
 - `ApplicationBackendCalls`, `ApplicationBackendCallArgs<H>`, `ApplicationBackendCallResult<H>` and `JsonSerialized<T>`: a page's typed calls to its backend, read from the backend definition's type (used by the frontend SDK's `ApplicationClient<D>`).
 
-### Iframe / bootstrap contract
+### Iframe startup and language
 
 - `APPLICATION_IFRAME_CHANNEL`
 - `APPLICATION_IFRAME_CONTRACT_VERSION`
 - `APPLICATION_IFRAME_READY_EVENT`
 - `APPLICATION_IFRAME_BOOTSTRAP_EVENT`
+- `APPLICATION_IFRAME_LANGUAGE_EVENT`
 - `ApplicationIframeLaunchHints`
 - `ApplicationHostTransport`
 - `ApplicationUiReadyEnvelope`
 - `ApplicationHostBootstrapEnvelope`
+- `ApplicationLanguagePayload` / `ApplicationLanguageEnvelope`
 - `createApplicationUiReadyEnvelope(...)`
 - `createApplicationHostBootstrapEnvelope(...)`
+- `createApplicationLanguageEnvelope(...)`
 - `isApplicationUiReadyEnvelope(...)`
 - `isApplicationHostBootstrapEnvelope(...)`
+- `isApplicationLanguageEnvelope(...)`
 - `readApplicationIframeLaunchHints(...)`
 - `normalizeApplicationHostOrigin(...)`
 - `doesApplicationHostOriginMatch(...)`
 - `resolveApplicationHostTargetOrigin(...)`
 
-`iframeLaunchId` is an ephemeral iframe bootstrap correlation id only. It is not app business identity and is not included in normal backend request context.
+`iframeLaunchId` identifies one page launch across iframe messages. It is not the application's identity
+and is not included in normal backend requests.
+
+The host sends `autobyteus.application.host.language` immediately before bootstrap and whenever its language
+changes. The payload is `{ applicationId, iframeLaunchId, language }`. The language tag is a suggestion for
+the page, not a new field in the bootstrap payload. Earlier SDKs ignore the separate event.
 
 ### Runtime-orchestration contracts
 

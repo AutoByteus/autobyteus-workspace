@@ -5,6 +5,9 @@ Frontend helper package for application UIs running in AutoByteus Studio or the 
 ## What it owns
 
 - `startApplication(...)`
+- `language` (`ApplicationLanguage`) in the `onBootstrapped` context. Read `language.current()` for the first screen and
+  call `language.onChange(listener)` for switches in AutoByteus. Standalone, the tag is the browser's language at startup.
+  The page supplies its own translations. See "Your page in the user's language" in `docs/custom-application-development.md`.
 - `createApplicationClient(...)`
 - `createApplicationBackendMountTransport(...)`
 - provider-neutral startup states for bootstrap acquisition, application handoff, failure, and disposal

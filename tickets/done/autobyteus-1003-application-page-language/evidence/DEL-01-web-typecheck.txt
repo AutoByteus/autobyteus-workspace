@@ -1,0 +1,43 @@
+DEL-01 | d0560253c75526abc29ff085eddd2a97fd81f2d3 | 2026-12-29 | macOS ARM64, Node 22.23.1 / pnpm 10.28.2
+Worktree: npm_config_workspace_concurrency=1 nice -n 19 pnpm -C autobyteus-web typecheck (load 30.96, exit 1)
+[typecheck] FAIL: Nuxt app (tsconfig.json): the compiler ended by signal SIGABRT (FATAL ERROR: Ineffective mark-compacts near heap limit Allocation failed - JavaScript heap out of memory)
+[typecheck] production errors: 0; test-file errors: 26 in 7 files (baseline 84 in 34 files)
+
+Clean: git clone -q --depth 1 --single-branch --no-local "$PWD" "$d/clean"; cd "$d/clean"
+nice -n 19 pnpm install --frozen-lockfile (load 31.29, exit 0)
+npm_config_workspace_concurrency=1 nice -n 19 pnpm -C autobyteus-web typecheck (load 31.67, exit 0)
+[typecheck] Nuxt app (tsconfig.json): 58 errors, exit 2, 52.5s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 2.3s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 0.6s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 28.9s
+[typecheck] production errors: 0; test-file errors: 84 in 34 files (baseline 84 in 34 files)
+[typecheck] PASS
+
+Autobyteus-1018 diagnostic. The same 4096 MiB gate; not a change to types or baselines.
+diff -u between clean and ticket autobyteus-web/.nuxt/tsconfig.json:
+apart from a generated manifest ID, only the node_modules exclusion differs.
+Clean: "../../node_modules"; ticket under an outer pnpm workspace: "../../../../node_modules".
+The ticket exclusion misses the repository's own node_modules. Root-file comparison below:
+Only in the worktree (180 entries):
+ 179 nuxt/dist
+   1 vue-router/vue-router.node.mjs
+Only in clean: 0
+
+Reproduce in each autobyteus-web after the gate (parse only; no config written).
+The second read models the clean exclusion in memory, not a gate override.
+const ts = require('typescript'), path = require('node:path')
+for (const modelClean of [false, true]) {
+  const api = {...ts.sys, readFile(name, ...args) {
+    const s = ts.sys.readFile(name, ...args)
+    return modelClean && name.endsWith('.nuxt/tsconfig.json')
+      ? s.replace('"../../../../node_modules"', '"../../node_modules"') : s
+  }}
+  const c = ts.getParsedCommandLineOfConfigFile(path.resolve('tsconfig.json'), {}, api)
+  console.log(modelClean, c.fileNames.length, c.fileNames.filter(n => n.includes('/nuxt/dist/')).length)
+}
+Worktree (model, total TS roots, Nuxt dist roots):
+false 2480 179
+true 2300 0
+Clean:
+false 2300 0
+true 2300 0

@@ -1,0 +1,48 @@
+API-09 2026-12-29 6f53ebd4ee macOS arm64 Node v22.23.1 pnpm 10.28.2
+npm install --prefix $D/old --ignore-scripts --no-audit --no-fund @autobyteus/application-frontend-sdk@0.9.1; from clone 137d710df3 pnpm --silent isolated-app start --from-worktree, CDP window + public import, Settings and Enter, change and return, stop by ID and list per consumer.
+18:39  up 4 days, 23 mins, 8 users, load averages: 29.71 34.01 33.06
+SDK earlier 0.9.1 Electron Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) autobyteus/1.5.22-beta.7 Chrome/148.0.7778.280 Electron/42.11.16 Safari/537.36 instance iso-60859-ce7c 60860 60859
+installed on embedded node garden-earlier
+first {"name":"Garden Planner","heading":"My notebook","lang":"","note":"","loadId":"0.wjgw1x8zqi"} page file requests 2
+in Settings {"name":"Garden Planner","heading":"My notebook","lang":"","note":"water the roses","loadId":"0.wjgw1x8zqi"}
+after {"name":"Garden Planner","heading":"My notebook","lang":"","note":"water the roses","loadId":"0.wjgw1x8zqi"} additional page requests 0
+edit after return ok; browser errors 0
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "stop",
+  "result": {
+    "instanceId": "iso-60859-ce7c",
+    "wasRunning": true,
+    "forced": true,
+    "dataRoot": "/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-isolated-root-IopPIn",
+    "dataRootRemoved": true,
+    "controlPortReleased": true,
+    "serverPortReleased": true,
+    "logPath": null
+  }
+}
+checked list after stop of iso-60859-ce7c: absent
+18:40  up 4 days, 23 mins, 8 users, load averages: 25.62 32.73 32.63
+SDK current 0.10.0 Electron Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) autobyteus/1.5.22-beta.7 Chrome/148.0.7778.280 Electron/42.11.16 Safari/537.36 instance iso-60945-a229 60946 60945
+installed on embedded node garden-current
+first {"name":"Garden Planner","heading":"你的花圃","lang":"zh-CN","history":[{"tag":"zh-CN","heading":"你的花圃"}],"note":"","loadId":"ont8vaqxak"} page file requests 2
+in Settings {"name":"Garden Planner","heading":"Your beds","lang":"en","history":[{"tag":"zh-CN","heading":"你的花圃"},{"tag":"en","heading":"Your beds"}],"note":"water the roses","loadId":"ont8vaqxak"}
+after {"name":"Garden Planner","heading":"Your beds","lang":"en","history":[{"tag":"zh-CN","heading":"你的花圃"},{"tag":"en","heading":"Your beds"}],"note":"water the roses","loadId":"ont8vaqxak"} additional page requests 0
+edit after return ok; browser errors 0
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "stop",
+  "result": {
+    "instanceId": "iso-60945-a229",
+    "wasRunning": true,
+    "forced": true,
+    "dataRoot": "/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-isolated-root-dZRRqK",
+    "dataRootRemoved": true,
+    "controlPortReleased": true,
+    "serverPortReleased": true,
+    "logPath": null
+  }
+}
+checked list after stop of iso-60945-a229: absent

@@ -5,6 +5,7 @@ import {
   APPLICATION_IFRAME_COMPUTER_VIEWER_REQUEST_EVENT,
   APPLICATION_IFRAME_COMPUTER_VIEWER_UPDATE_EVENT,
   APPLICATION_IFRAME_CONTRACT_VERSION,
+  APPLICATION_IFRAME_LANGUAGE_EVENT,
   APPLICATION_IFRAME_OPEN_LINK_EVENT,
   APPLICATION_IFRAME_READY_EVENT,
   APPLICATION_IFRAME_VOICE_INPUT_REQUEST_EVENT,
@@ -12,6 +13,7 @@ import {
   createApplicationComputerViewerRequestEnvelope,
   createApplicationComputerViewerUpdateEnvelope,
   createApplicationHostBootstrapEnvelope,
+  createApplicationLanguageEnvelope,
   createApplicationOpenLinkEnvelope,
   createApplicationUiReadyEnvelope,
   createApplicationVoiceInputRequestEnvelope,
@@ -23,6 +25,7 @@ import {
   isApplicationComputerViewerRequestEnvelope,
   isApplicationComputerViewerUpdateEnvelope,
   isApplicationHostBootstrapEnvelope,
+  isApplicationLanguageEnvelope,
   isApplicationOpenLinkEnvelope,
   isApplicationUiReadyEnvelope,
   isApplicationVoiceInputRequestEnvelope,
@@ -183,6 +186,45 @@ test('ready and bootstrap validators accept tight v4 envelopes and reject malfor
     }),
     false,
   );
+});
+
+test('the host sends a language tag for one launch without changing the v4 bootstrap', () => {
+  const bootstrap = buildBootstrapEnvelope();
+  const ids = { applicationId: bootstrap.payload.application.applicationId, iframeLaunchId: IFRAME_LAUNCH_ID };
+  assert.equal(APPLICATION_IFRAME_LANGUAGE_EVENT, 'autobyteus.application.host.language');
+  assert.equal(isApplicationHostBootstrapEnvelope({
+    ...bootstrap, payload: { ...bootstrap.payload, language: 'zh-CN' },
+  }), false);
+
+  for (const language of ['zh-CN', 'en', 'fr-CA']) {
+    const envelope = createApplicationLanguageEnvelope({ ...ids, language });
+    assert.deepEqual(envelope, {
+      channel: 'autobyteus.application.host',
+      contractVersion: '4',
+      eventName: 'autobyteus.application.host.language',
+      payload: { ...ids, language },
+    });
+    assert.equal(isApplicationLanguageEnvelope(envelope), true);
+    assert.equal(isApplicationHostBootstrapEnvelope(envelope), false);
+  }
+});
+
+test('the language message requires the right channel, event, version and exactly three non-empty fields', () => {
+  const payload = { applicationId: 'garden', iframeLaunchId: IFRAME_LAUNCH_ID, language: 'en' };
+  const envelope = createApplicationLanguageEnvelope(payload);
+  for (const change of [
+    { channel: 'other' },
+    { eventName: APPLICATION_IFRAME_BOOTSTRAP_EVENT },
+    { contractVersion: '5' },
+    { payload: { ...payload, applicationId: ' ' } },
+    { payload: { ...payload, iframeLaunchId: '' } },
+    { payload: { applicationId: 'garden', iframeLaunchId: IFRAME_LAUNCH_ID } },
+    { payload: { ...payload, language: ' ' } },
+    { payload: { ...payload, language: 42 } },
+    { payload: { ...payload, extra: true } },
+  ]) {
+    assert.equal(isApplicationLanguageEnvelope({ ...envelope, ...change }), false, JSON.stringify(change));
+  }
 });
 
 test('the open-link event (autobyteus-749, L) is additive within contract "4" and carries exactly the app, the launch and the URL', () => {
