@@ -1,0 +1,41 @@
+SD-01 | base 6d2bf0d5a1 | 2026-12-29 | macOS arm64, 64 GB, Node 22.23.1, pnpm 10.28.2, Nuxt 3.21.11 | load 25-50 throughout
+"Nested": this ticket's worktree, below /Users/normy/autobyteus_org (has its own pnpm-workspace.yaml).
+"Standalone": depth-1 clone of the same commit in /tmp, pnpm install --frozen-lockfile.
+Command, in autobyteus-web, after `pnpm prepare:shared-types` and `nuxt prepare`:
+  /usr/bin/time -l node --max-old-space-size=<MB> node_modules/vue-tsc/bin/vue-tsc.js -p tsconfig.json --noEmit --pretty false --extendedDiagnostics
+Files: the same compiler with --listFilesOnly.
+
+checkout                                   heap MB  files  result                     memory used K   max RSS bytes
+nested, as is                              4096     5382   heap out of memory (134)   -               4,489,003,008
+nested, as is                              8192     5382   58 errors                  4,834,876       5,087,215,616
+standalone, as is                          3584     5236   heap out of memory         -               3,958,013,952
+standalone, as is                          3840     5236   heap out of memory         -               4,222,402,560
+standalone, as is                          4096     5236   58 errors                  4,182,941       4,441,473,024
+standalone, as is                          5120     5236   58 errors                  4,188,067       4,587,814,912
+standalone, as is                          6144     5236   58 errors                  4,287,991       4,545,183,744
+standalone, as is                          8192     5236   58 errors                  4,826,795       5,086,560,256
+standalone, server/ts/devkit dist built    4096     5249   the same 58 errors         4,183,594       4,430,102,528
+nested, workspaceDir '..'                  4096     5236   58 errors (2 of 2 runs)    4,194,795 / 4,188,765
+nested, workspaceDir '..'                  4608     5236   58 errors                  4,252,260       4,516,397,056
+nested, workspaceDir '..'                  6144     5236   58 errors                  4,292,115       4,560,650,240
+
+"Memory used" near a limit only says how late the collector ran; the needed heap is between 3840 and 4096 MB.
+
+With workspaceDir '..': the nested .nuxt/tsconfig.json equals the standalone one except the generated manifest ID, and the
+two file lists are equal. In the standalone clone the setting changes nothing in .nuxt/tsconfig.json but that ID.
+Resolved workspaceDir (loadNuxtConfig; the same with BUILD_TARGET=electron):
+  nested, as is   /Users/normy/autobyteus_org          nested, '..'    <the worktree>          standalone, as is   <the clone>
+
+Whole gate, nested, workspaceDir '..' and NUXT_APP_HEAP_MB 6144: `pnpm typecheck`
+  Nuxt app 58 errors 48.7s; Electron main 26; build scripts 0; cross-package tests 0
+  production errors: 0; test-file errors: 84 in 34 files (baseline 84 in 34 files); PASS
+Cross-package tests program (limit 4096, unchanged): aborts at 2560, passes at 3072.
+
+What other packages' build output adds (13 declaration files): autobyteus-server-ts/dist 7, autobyteus-ts/dist 6. They come
+from tests/e2e/fixtures/hold-usage-limit-listener.mjs and tests/e2e/fixtures/settings-refresh-desktop.mjs, which import the built server.
+
+Ways to compile less (standalone, 8192; unlimited-looking heap, compare with 4,826,795 K):
+  checkJs false                4,678,306 K   the same 58 errors
+  tests/**/*.mjs left out      4,353,721 K   the same 58 errors (206 files fewer; the probes are then not parsed)
+  allowJs false                4,155,991 K   77 errors: 19 new ones in specs that import our own .mjs
+  no tests at all              2,532,678 K   the tests are about half the program; they need the app's sources too
