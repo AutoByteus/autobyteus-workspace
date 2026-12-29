@@ -2,14 +2,15 @@
 
 ## Document Status
 
-- Status: `Draft` as a whole (the page's design waits for the user's final approval). **Part 1, the test tools: designed in [design-spec.md](design-spec.md), `Ready for Approval`**: the user reads the design first
-- Current solution revision ID: SR-046
+- Status: `Draft` as a whole (the page's design waits for the user's final approval). **Part 1, the test tools: designed in [design-spec.md](design-spec.md), `Approved`** (SR-047)
+- Current solution revision ID: SR-047
 - Package identifier: `agent-evaluation-place-927`
 - Request / ticket: autobyteus-927
 - Requested by: `/project_task_manager`, on the user's words of 2026-12-23; since SR-004 on his words in this conversation
 - Requirements owner: Solution Designer
 - Date: 2026-12-23
-- Approved by and reference: not yet
+- Approved by and reference: **part 1** by the user, 2026-12-29, in this conversation, after reading and questioning the design: "since you validated send for review". He had been told that sending it
+  means yes to the account in use (DEC-032) and to the order of the parts. Parts 2 and 3: not yet
 - Behavior-defining supplements: the Product Team's `ui-ux-spec.md` (design ticket `evaluations-927`, commit `61b237a7` for the page; its specification and the older pictures are being brought into line),
   checked against SR-029. The first brief, now old: [product-design-request.md](product-design-request.md)
 
@@ -69,7 +70,7 @@
 
 ## Parts
 
-Proposed to the user on 2026-12-29 at his question whether the tools can come first. Each part is useful without the next one.
+Agreed with the user on 2026-12-29, after his question whether the tools can come first. Each part is useful without the next one.
 
 | Part | What | Requirements |
 | --- | --- | --- |
@@ -228,7 +229,7 @@ Verification intent is completed after the design, with real runs for AC-002, AC
 | DEC-027 | Does the page explain itself? | Yes, because without it a user asks why there is a second chat: two small diagrams side by side at the top of the page, each with its word and sentence in a stylish font; title and field stay in the middle. They are always there, also without a builder. Create: "Describe your task and get an agent or agent team." Improve: "Drag and drop an agent or agent team. Say what bothers you, or let it decide." Nothing more: "Nobody wants to read so many words". No cards: "It makes people feel … I can click it". Diagrams, drawn in the code: "some kind of infographics" | User, 2026-12-24; the last parts told to the Product Team's designer | Decided |
 | DEC-028 | Typical orders to click? | Yes: a click fills the field and he can change the text (REQ-026). First as three buttons below the field; since 2026-12-28 more of them, whole sentences. Tried in the tab Builder at the right, then moved back below the field in the main area ("put the question at the bottom of the main chat area, like earlier"). Sentences like questions, no boxes and no short labels: "looks like a button user can click instead of like questions or ideas" | User, 2026-12-24 and 2026-12-28 | Decided; the words are proposed |
 | DEC-029 | Who starts the evaluation instances? | The app, through a tool for one instance per call: it knows its own path on every system, cleans up after a crash, and the user does not read commands. Replaces the script in the skill (DEC-024 stays otherwise) | The user's idea, 2026-12-24; recommended by the Solution Designer | Decided with the user's direction to build these tools (2026-12-29) |
-| DEC-032 | Which account does a test use? | The one in use in the app for each runtime, also an added one. Narrows DEC-024 ("only the default account"), which came from the wish that a test needs no second account and no sign-in; that stays true. The user asked on 2026-12-29 that it works with his two accounts; tried in E-38 | Solution Designer | Proposed with the design of part 1 |
+| DEC-032 | Which account does a test use? | The one in use in the app for each runtime, also an added one. Narrows DEC-024 ("only the default account"), which came from the wish that a test needs no second account and no sign-in; that stays true. The user asked on 2026-12-29 that it works with his two accounts; tried in E-38 | User, 2026-12-29, with the approval of part 1 | Decided |
 | DEC-033 | How does an evaluation instance get the API keys? | The app puts the keys in use into the instance's own Key Vault; they are deleted with it. Not the sharing of the Key Vault: that would have to be on for the whole app, and does not work when the app itself takes its keys from another node (E-41) | User, 2026-12-29: "you can copy" | Decided |
 | DEC-034 | Where is the data of an evaluation instance? | In a private temporary folder outside the app's data folder, deleted at the end. The user: "It's not in our production data folder, right? … similar to how the test instance works" | User, 2026-12-29 | Decided |
 | DEC-036 | When does a forgotten instance go? | When its conversation ended, or after 60 minutes in which nothing happened in it. All its data goes with it, so the tools tell the builder to save results as soon as a run ends | Solution Designer | Decided |

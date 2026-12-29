@@ -347,3 +347,10 @@
 - The user: "Okay, anyway, you can copy". DEC-033 decided. Proven so far with an invented key and a small fake model (E-41); a real key by copying, and image, sound and search keys, are for the implementation to prove.
 - The user: are all returned fields necessary for the evaluator? Checked against its skill: five are, `agents`, `teams` and `runtimes` save calls and stay. `node` renamed to `nodeJsProgram`.
 - The user: the evaluator's journals show what is necessary. Analysed (E-48); this replaces the line above: `runtimes` is removed from the answer, a missing login or key shows in the first message to the tested agent. The other fields stay.
+
+### SR-047: part 1 approved, to architecture review
+
+- The user, 2026-12-29: "since you validated send for review". With it DEC-032 (account in use) and the order tools, skill, page are decided; both were named to him as part of this yes. DEC-033, DEC-034, DEC-035 were his own decisions before.
+- Prior status: part 1 `Ready for Approval`, design `Draft`. Now: part 1 `Approved`, design `Ready for Architecture Review`. Parts 2 and 3 unchanged, not approved.
+- Checked before sending: `origin/personal` `f348a5a549`, 28 commits newer than this branch's last merge; of the files the design touches only `GLOSSARY.md` changed there.
+- Classification: `Architecture Design Complete`, size `Medium`, risk `High`. Route: architecture review ([handoff-architecture-review.md](handoff-architecture-review.md)).

@@ -4,11 +4,11 @@ Two tools of the app: one starts a separate, temporary AutoByteus to test an age
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: SR-046
-- Approved requirements baseline: **not approved yet.** Part 1 of [requirements-doc.md](requirements-doc.md) is `Ready for Approval`
+- Current solution revision ID: SR-047
+- Approved requirements baseline: part 1 of [requirements-doc.md](requirements-doc.md), approved by the user on 2026-12-29 (SR-047)
 - Behavior-defining supplements: none for part 1 (no page changes)
-- User approval of the design: `Pending`. The user, 2026-12-29: "After you finish the design, don't send to architecture review immediately … I want to review first."
-- Design status: `Draft`, complete, waiting for the user
+- User approval of the design: `Approved`, 2026-12-29. He wanted to read it before the review, asked about the inputs, the returned fields, the keys, the data folder and the evaluator's use, and then said: "since you validated send for review"
+- Design status: `Ready for Architecture Review`
 - Investigation notes: [investigation-notes.md](investigation-notes.md), E-28 to E-48
 - Authorities read (2026-12-29): `references/design-principles.md`; project `DESIGN.md`; `docs/design/node_access_model.md`; headings of `references/design-examples.md`
 - Conflicts with project principles: none
@@ -17,7 +17,7 @@ Two tools of the app: one starts a separate, temporary AutoByteus to test an age
 
 An agent whose definition lists the tools can call `start_evaluation_instance` with one or more agent packages. The app starts its own
 server a second time with an empty private data folder, gives it the model access this node uses now, loads the packages and
-answers with an address and what is ready. `stop_evaluation_instance` removes all of it. The app removes a forgotten one itself.
+answers with an address and what was loaded. `stop_evaluation_instance` removes all of it. The app removes a forgotten one itself.
 What happens in between (messages, comparing, judging) is the calling agent's work, through the instance's normal API (part 2).
 
 ## Change Scope
