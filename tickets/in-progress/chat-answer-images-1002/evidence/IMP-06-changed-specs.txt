@@ -1,0 +1,16 @@
+==== excerpt of /tmp/1002-checks/IMP-06-changed-specs.log
+# check: IMP-06
+# command: (cd autobyteus-web; NUXT_TEST=true pnpm exec vitest run --maxWorkers=2 components/workspace/agent/__tests__/user-files components/workspace/agent/__tests__/agent-runs tests/e2e/__tests__/phone/mobile-shell-case-ids.spec.ts)
+# commit: fea35e67eb
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.1, env -i with PATH HOME TMPDIR
+# date: 2026-12-29 08:40 CET, load 23.76 24.01 28.86
+ ✓ components/workspace/agent/__tests__/user-files/ArtifactContentViewer.spec.ts (24 tests) 121ms
+ ✓ components/workspace/agent/__tests__/user-files/AgentEventMonitor.remoteRunFiles.spec.ts (8 tests) 287ms
+ ✓ components/workspace/agent/__tests__/agent-runs/AgentEventMonitor.spec.ts (14 tests) 92ms
+ ✓ components/workspace/agent/__tests__/user-files/ArtifactList.spec.ts (4 tests) 53ms
+ ✓ tests/e2e/__tests__/phone/mobile-shell-case-ids.spec.ts (5 tests) 18ms
+ ✓ components/workspace/agent/__tests__/user-files/ArtifactsTab.spec.ts (3 tests) 39ms
+ Test Files  6 passed (6)
+      Tests  58 passed (58)
+   Duration  17.84s (transform 6.06s, setup 29.95s, collect 1.42s, tests 610ms, environment 1.45s, prepare 899ms)
+exit 0

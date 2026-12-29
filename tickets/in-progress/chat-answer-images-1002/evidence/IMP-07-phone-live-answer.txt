@@ -1,0 +1,279 @@
+==== excerpt of /tmp/1002-checks/IMP-07-build-mobile.log
+# check: IMP-07
+# command: (cd <repository root>; pnpm -C autobyteus-web build:mobile-web)
+# commit: d80ebea5e7
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-29 08:50 CET, load 21.54 16.77 22.48
+exit 0
+
+==== excerpt of /tmp/1002-checks/IMP-07-phone.log
+# check: IMP-07
+# command: (cd <repository root>; pnpm -C autobyteus-web test:e2e:mobile-shell --cases=MSP-1002-1,MSP-1002-3,MSP-30,MSP-1002-2 --output-dir=/tmp/1002-checks/phone-7)
+# commit: d80ebea5e7
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-29 08:50 CET, load 18.92 16.78 22.26
+> autobyteus@1.5.22-beta.4 test:e2e:mobile-shell <worktree>/autobyteus-web
+> node tests/e2e/phone/mobile-shell-probe.mjs --cases=MSP-1002-1,MSP-1002-3,MSP-30,MSP-1002-2 --output-dir=/tmp/1002-checks/phone-7
+[mobile-shell] MSP-1002-1 …
+[mobile-shell] MSP-1002-1 Pass
+[mobile-shell] MSP-1002-3 …
+[mobile-shell] MSP-1002-3 Pass
+[mobile-shell] MSP-30 …
+[mobile-shell] MSP-30 Pass
+[mobile-shell] MSP-1002-2 …
+[mobile-shell] MSP-1002-2 Pass
+mobile-shell probe: Pass
+exit 0
+
+==== excerpt of /tmp/1002-checks/IMP-07-case-ids.log
+# check: IMP-07
+# command: (cd autobyteus-web; NUXT_TEST=true pnpm exec vitest run tests/e2e/__tests__/phone/mobile-shell-case-ids.spec.ts)
+# commit: d80ebea5e7
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.1, env -i with PATH HOME TMPDIR
+# date: 2026-12-29 08:58 CET, load 8.08 10.22 16.49
+stderr | tests/e2e/__tests__/phone/mobile-shell-case-ids.spec.ts
+stdout | tests/e2e/__tests__/phone/mobile-shell-case-ids.spec.ts
+ ✓ tests/e2e/__tests__/phone/mobile-shell-case-ids.spec.ts (5 tests) 17ms
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+   Duration  9.04s (transform 5.06s, setup 8.37s, collect 17ms, tests 17ms, environment 211ms, prepare 155ms)
+exit 0
+
+==== recorded measurements of MSP-1002-1
+{
+ "result": "Pass",
+ "seconds": 22.6,
+ "arrivedAt": {
+  "Outside": 1934,
+  "Inside": 3687,
+  "Spaced": 5506,
+  "Uri": 7243
+ },
+ "feedRecord": [
+  {
+   "shown": 0,
+   "fromBottom": 12
+  },
+  {
+   "shown": 0,
+   "fromBottom": 0
+  },
+  {
+   "shown": 1,
+   "fromBottom": 0
+  },
+  {
+   "shown": 1,
+   "fromBottom": 0
+  },
+  {
+   "shown": 2,
+   "fromBottom": 0
+  },
+  {
+   "shown": 2,
+   "fromBottom": 0
+  },
+  {
+   "shown": 3,
+   "fromBottom": 0
+  },
+  {
+   "shown": 3,
+   "fromBottom": 0
+  },
+  {
+   "shown": 4,
+   "fromBottom": 0
+  }
+ ],
+ "samples": [
+  {
+   "at": 188,
+   "shown": []
+  },
+  {
+   "at": 1934,
+   "shown": [
+    "Outside"
+   ]
+  },
+  {
+   "at": 3687,
+   "shown": [
+    "Outside",
+    "Inside"
+   ]
+  },
+  {
+   "at": 5506,
+   "shown": [
+    "Outside",
+    "Inside",
+    "Spaced"
+   ]
+  },
+  {
+   "at": 7243,
+   "shown": [
+    "Outside",
+    "Inside",
+    "Spaced",
+    "Uri"
+   ]
+  }
+ ],
+ "settled": {
+  "fromBottom": 0,
+  "scrollTop": 2755,
+  "images": [
+   {
+    "alt": "Outside",
+    "width": 900,
+    "height": 600,
+    "src": "blob",
+    "error": null
+   },
+   {
+    "alt": "Inside",
+    "width": 900,
+    "height": 600,
+    "src": "blob",
+    "error": null
+   },
+   {
+    "alt": "Gone",
+    "width": 0,
+    "height": 0,
+    "src": null,
+    "error": "load-failed"
+   },
+   {
+    "alt": "Spaced",
+    "width": 900,
+    "height": 600,
+    "src": "blob",
+    "error": null
+   },
+   {
+    "alt": "Uri",
+    "width": 900,
+    "height": 600,
+    "src": "blob",
+    "error": null
+   }
+  ]
+ },
+ "requests": [
+  {
+   "address": "/rest/node-files/content",
+   "type": "fetch",
+   "status": 200,
+   "keyInHeader": true,
+   "keyInUrl": false
+  },
+  {
+   "address": "/rest/node-files/content",
+   "type": "fetch",
+   "status": 200,
+   "keyInHeader": true,
+   "keyInUrl": false
+  },
+  {
+   "address": "/rest/node-files/content",
+   "type": "fetch",
+   "status": 404,
+   "keyInHeader": true,
+   "keyInUrl": false
+  },
+  {
+   "address": "/rest/node-files/content",
+   "type": "fetch",
+   "status": 200,
+   "keyInHeader": true,
+   "keyInUrl": false
+  },
+  {
+   "address": "/rest/node-files/content",
+   "type": "fetch",
+   "status": 200,
+   "keyInHeader": true,
+   "keyInUrl": false
+  }
+ ],
+ "reader": {
+  "shownBefore": [],
+  "before": 219,
+  "fromBottomBefore": 512,
+  "after": 219,
+  "fromBottomAfter": 1386,
+  "allShown": true
+ },
+ "remote": {
+  "alt": "OnZeta",
+  "width": 0,
+  "height": 0,
+  "src": null,
+  "error": "other-node"
+ },
+ "remoteReads": []
+}
+==== recorded measurements of MSP-1002-2
+{
+ "result": "Pass",
+ "seconds": 12.2,
+ "images": [
+  {
+   "alt": "Desktop",
+   "width": 900,
+   "height": 600,
+   "src": "/rest/node-files/content"
+  },
+  {
+   "alt": "DesktopUri",
+   "width": 900,
+   "height": 600,
+   "src": "/rest/node-files/content"
+  }
+ ],
+ "reads": [
+  {
+   "route": "/rest/node-files/content",
+   "status": 200
+  }
+ ],
+ "fromBottom": 0
+}
+==== recorded measurements of MSP-1002-3
+{
+ "result": "Pass",
+ "seconds": 11.7,
+ "frames": 646,
+ "seenFrom": [
+  156,
+  442
+ ],
+ "endedAt": 595,
+ "requests": [
+  {
+   "address": "/rest/node-files/content",
+   "status": 200,
+   "keyInHeader": true,
+   "keyInUrl": false
+  },
+  {
+   "address": "/rest/node-files/content",
+   "status": 200,
+   "keyInHeader": true,
+   "keyInUrl": false
+  }
+ ],
+ "heightChanges": 22,
+ "farthestFromBottom": 0,
+ "framesWithoutAShownImage": [
+  0,
+  0
+ ]
+}
+
+unknown browser errors: 0
