@@ -1,0 +1,14 @@
+Check: IMP-23-catalog
+Command: (cd .)  pnpm check:test-catalog
+Commit: 21719fbc10
+Node: v22.23.1  Load: 28.02 40.26 63.10
+Tue Dec 29 11:00:30 CET 2026
+Environment: macOS arm64; clean env, temporary HOME (probes/check.sh)
+! Corepack is about to download https://registry.npmjs.org/pnpm/-/pnpm-10.28.2.tgz
+
+> autobyteus-workspace@ check:test-catalog /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-827-test-follow-ups
+> node scripts/test-catalog/check.mjs
+
+check:test-catalog: 3763 test files in 80 groups, 763 folder lines; OK
+exit 0
+Tue Dec 29 11:00:32 CET 2026
