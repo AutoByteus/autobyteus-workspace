@@ -1,0 +1,11 @@
+Check: IMP-08
+Command: pnpm -C autobyteus-server-ts build; pnpm -C autobyteus-web build:mobile-web
+Commit: tree of aec0f19ceb (server built before the commit, its sources unchanged since; the phone bundle rebuilt right before IMP-09)
+Environment: macOS 26 (arm64), Node v22.23.1, pnpm 10.28.2
+Date: 2026-12-29
+
+== server build exit 0
+== mobile build exit 0
+The /mobile build holds no demo code.
+Mobile web assets written to /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-996-phone-agent-computers/autobyteus-web/dist-mobile/public
+mobile build 0

@@ -1,0 +1,38 @@
+Check: IMP-09
+Command: pnpm -C autobyteus-web build:mobile-web; pnpm test:e2e:mobile-shell --output-dir=/tmp/autobyteus-996-probe-full (in autobyteus-web)
+Commit: tree of aec0f19ceb (started before the commit, sources unchanged since)
+Environment: macOS 26 (arm64), Node v22.23.1, pnpm 10.28.2, headless Chrome
+Date: 2026-12-29 (06:22 to 07:39, loaded machine)
+
+[mobile-shell] MSP-08 Pass
+[mobile-shell] MSP-98 skipped: set RUN_MOBILE_SHELL_LIVE_TOOL_LOGS=1 and AUTOBYTEUS_TEST_VAULT (a real model)
+[mobile-shell] MSP-106, MSP-107 skipped: set RUN_MOBILE_SHELL_LIVE_ORDER=1 and AUTOBYTEUS_TEST_VAULT (real models)
+[mobile-shell] MSP-986-1 Pass
+[mobile-shell] MSP-986-2 Pass
+[mobile-shell] MSP-986-3 Pass
+[mobile-shell] MSP-986-4 Pass
+[mobile-shell] MSP-986-5 Pass
+[mobile-shell] MSP-986-8 Pass
+[mobile-shell] MSP-986-11 Pass
+[mobile-shell] MSP-986-9 Pass
+[mobile-shell] MSP-986-10 Pass
+[mobile-shell] MSP-996-6 Pass
+[mobile-shell] MSP-986-6 Pass
+[mobile-shell] MSP-986-7 Pass
+[mobile-shell] MSP-996-1 Pass
+[mobile-shell] MSP-996-2 Pass
+[mobile-shell] MSP-996-3 Pass
+[mobile-shell] MSP-996-4 Pass
+[mobile-shell] MSP-996-5 Pass
+mobile-shell probe: Pass
+exit 0
+
+From mobile-shell-probe.json:
+cases: 196 passed: 196
+unexplained browser errors: 0
+cleanup: {"frontendExited": true, "serversLeft": 0, "rootRemoved": true}
+MSP-996-1 {"result": "Pass", "rows": [{"computer": "cmp_probe996_agent", "text": "Researcher's computer Running · Temporary", "opens": true, "height": 72, "starts": false}, {"computer": "cmp_probe996_books", "text": "Books Stopped Start", "opens": false, "height": 72, "starts": true}, {"computer": "cmp_probe996_travel", "text": "Travel Stopped Start", "opens": false, "height": 72, "starts": true}]}
+MSP-996-2 {"result": "Pass", "card": {"text": "Open", "name": "Open computer"}}
+MSP-996-4 {"result": "Pass", "refused": {"note": "4 computers are running, the most at a time. Stop one first.", "state": "Stopped"}}
+MSP-996-5 {"result": "Pass", "again": {"title": "Researcher's computer", "mode": "view", "status": "This computer was removed", "query": {"screen": "desktop", "computerId": "cmp_probe996_agent"}}}
+MSP-996-6 {"result": "Pass", "page": {"says": "This computer was removed", "tryAgain": false, "pictures": 0, "streams": 0}}

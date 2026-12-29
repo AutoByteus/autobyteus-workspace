@@ -1,0 +1,19 @@
+Check: IMP-02
+Command: env -i PATH="$PATH" HOME="$HOME" TMPDIR="$TMPDIR" pnpm -C autobyteus-server-ts exec vitest run <the five files below> --no-watch (two runs)
+Commit: aec0f19ceb
+Environment: macOS 26 (arm64), Node v22.23.1, pnpm 10.28.2
+Date: 2026-12-29
+
+ ✓ tests/e2e/node-access/phone-computers-access.e2e.test.ts (3 tests) 455ms
+ ✓ tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts (11 tests) 1576ms
+ ✓ tests/e2e/node-access/phone-list-surface.e2e.test.ts (5 tests) 1197ms
+ Test Files  3 passed (3)
+      Tests  19 passed (19)
+   Start at  07:40:41
+
+ ✓ tests/e2e/node-access/node-access-model.e2e.test.ts (28 tests) 2618ms
+ ✓ tests/e2e/node-access/phone-owner-boundary.e2e.test.ts (8 tests) 2170ms
+ Test Files  2 passed (2)
+      Tests  36 passed (36)
+   Start at  07:41:05
+
