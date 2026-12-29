@@ -1,0 +1,76 @@
+# IMP-15 | f6f5405ba5 | 2026-12-29T16:41:48Z | Linux aarch64, Node v22.23.5, env -i, empty HOME, uid 0
+# (repository root) python3 scripts/check_repository_artifact_hygiene.py
+Repository artifact hygiene check passed.
+Tracked files scanned: 135099
+Path-length threshold: 200
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presentation-dto.js
+# exit 0
+
+# IMP-15 | f6f5405ba5 | 2026-12-29T16:41:38Z | Linux aarch64, Node v22.23.5, env -i, empty HOME, uid 0
+# (repository root) pnpm check:contract-dist
+
+> autobyteus-workspace@ check:contract-dist
+> node scripts/check-contract-dist.mjs
+
+[check:contract-dist] building autobyteus-agent-presentation-contracts, autobyteus-collaboration-stream-contracts, autobyteus-team-stream-contracts
+Scope: 3 of 14 workspace projects
+autobyteus-agent-presentation-contracts build$ tsc -p tsconfig.build.json
+autobyteus-agent-presentation-contracts build: Done
+...byteus-collaboration-stream-contracts build$ tsc -p tsconfig.build.json
+...byteus-collaboration-stream-contracts build: Done
+autobyteus-team-stream-contracts build$ tsc -p tsconfig.build.json
+autobyteus-team-stream-contracts build: Done
+[check:contract-dist] PASS: the tracked dist/ of 3 contract packages matches their source.
+# exit 0
+
+# IMP-15 | f6f5405ba5 | 2026-12-29T16:41:43Z | Linux aarch64, Node v22.23.5, env -i, empty HOME, uid 0
+# (repository root) python3 scripts/check_licensing.py
+Licensing is consistent.
+Tracked files scanned: 10191
+# exit 0
+
+# IMP-15 | f6f5405ba5 | 2026-12-29T16:41:55Z | Linux aarch64, Node v22.23.5, env -i, empty HOME, uid 0
+# (repository root) pnpm -C autobyteus-web guard:localization-boundary
+
+> autobyteus@1.5.22-beta.7 guard:localization-boundary autobyteus-web
+> node ./scripts/guard-localization-boundary.mjs
+
+[guard:localization-boundary] Passed.
+# exit 0
+
+# IMP-15 | f6f5405ba5 | 2026-12-29T16:41:57Z | Linux aarch64, Node v22.23.5, env -i, empty HOME, uid 0
+# (repository root) pnpm -C autobyteus-web audit:localization-literals
+
+> autobyteus@1.5.22-beta.7 audit:localization-literals autobyteus-web
+> node ./scripts/audit-localization-literals.mjs
+
+[audit:localization-literals] Passed with zero unresolved findings.
+(node:6452) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file://autobyteus-web/localization/audit/migrationScopes.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to autobyteus-web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+# exit 0
+
+# IMP-15 | f6f5405ba5 | 2026-12-29T16:41:53Z | Linux aarch64, Node v22.23.5, env -i, empty HOME, uid 0
+# (repository root) bash scripts/check_secrets.sh origin/personal..HEAD
+secret gate: scanning 13 commit(s) in origin/personal..HEAD
+secret gate: PASS (no secrets found)
+# exit 0
+
+# IMP-15 | f6f5405ba5 | 2026-12-29T16:41:26Z | Linux aarch64, Node v22.23.5, env -i, empty HOME, uid 0
+# (repository root) pnpm check:test-catalog
+
+> autobyteus-workspace@ check:test-catalog
+> node scripts/test-catalog/check.mjs
+
+check:test-catalog: 3779 test files in 80 groups, 762 folder lines; OK
+# exit 0
+
+# IMP-15 | f6f5405ba5 | 2026-12-29T16:41:54Z | Linux aarch64, Node v22.23.5, env -i, empty HOME, uid 0
+# (repository root) pnpm -C autobyteus-web guard:web-boundary
+
+> autobyteus@1.5.22-beta.7 guard:web-boundary autobyteus-web
+> node ./scripts/guard-web-boundary.mjs
+
+[guard:web-boundary] Passed.
+# exit 0

@@ -31,14 +31,11 @@ type StoredDefinitionFolder = {
 };
 
 /** A read-only view of one stored definition; `definition` is a copy owned by the caller. */
-export type AgentPackageDefinitionEntry<K extends AgentPackageDefinitionKind> = Readonly<{
-  kind: K;
+type AgentPackageDefinitionEntry<K extends AgentPackageDefinitionKind> = Readonly<{
   id: string;
   definition: DefinitionByKind[K] | null;
   issue: DefinitionLoadIssue | null;
   location: DefinitionFolderLocation;
-  folder: DefinitionFolderRef;
-  isFolderRoot: boolean;
 }>;
 
 /** Deep copy that keeps class prototypes, so callers can never mutate a stored definition. */
@@ -165,10 +162,6 @@ export class AgentPackageDefinitionStore {
     return stored ? this.toEntry(folder, stored) as AgentPackageDefinitionEntry<K> : null;
   }
 
-  getDefinition<K extends AgentPackageDefinitionKind>(kind: K, id: string): DefinitionByKind[K] | null {
-    return this.getEntry(kind, id)?.definition ?? null;
-  }
-
   /** The own definition of every definition folder of a kind, in reload order. */
   listFolderRoots<K extends AgentPackageDefinitionKind>(kind: K): AgentPackageDefinitionEntry<K>[] {
     return [...this.folders[kind].values()].map((folder) => this.toEntry(folder, folder.root) as AgentPackageDefinitionEntry<K>);
@@ -261,13 +254,10 @@ export class AgentPackageDefinitionStore {
 
   private toEntry(folder: StoredDefinitionFolder, stored: StoredDefinition): AgentPackageDefinitionEntry<AgentPackageDefinitionKind> {
     return Object.freeze({
-      kind: stored.kind,
       id: stored.id,
       definition: stored.definition ? cloneValue(stored.definition) : null,
       issue: stored.issue,
       location: folder.location,
-      folder: Object.freeze({ kind: folder.kind, folderId: folder.folderId }),
-      isFolderRoot: stored === folder.root,
     });
   }
 

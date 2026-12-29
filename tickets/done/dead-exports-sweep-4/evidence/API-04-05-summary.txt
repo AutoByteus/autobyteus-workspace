@@ -1,0 +1,102 @@
+# API-04, API-05
+# excerpt of API-04-05-broken-orgs-and-saves.jsonl (head run; the base run is identical apart from the "which code" line)
+# commit: c40c68caa1; base: 7c1708ef9f; date: 2026-12-29
+
+## which code {"hasRemovedExport": false}
+## S0 start  | announced types=['connected'] lists=[]
+   Org []
+## S1 import the package  | announced types=['agent_package_definitions_changed'] lists=['agent_orgs', 'agent_packages', 'agent_teams', 'agents']
+   ok: {"importAgentPackage": [{"packageId": "built-in:default"}, {"packageId": "local:%2Fhome%2Fautobyteus%2Fworkspace%2F.code
+   Org [('acme', 'P152 Acme')]
+## B1 org.md without frontmatter  | announced types=['agent_package_definitions_changed'] lists=['agent_orgs']
+   Org [('acme', 'P152 Acme', ('issues', 1))]
+   problem AGENT_ORG acme DEFINITION_CONTRACT_INVALID | org.md must start with '---' (/home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-4/autobyteus-server-ts/tests/.tmp/api152-probe-X/pkg/agen | lastGood True
+## B2 org.md not closed  | announced types=['agent_package_definitions_changed'] lists=['agent_orgs']
+   Org [('acme', 'P152 Acme', ('issues', 1))]
+   problem AGENT_ORG acme DEFINITION_CONTRACT_INVALID | org.md is missing its closing frontmatter delimiter. | lastGood True
+## B3 org.md without name  | announced types=['agent_package_definitions_changed'] lists=['agent_orgs']
+   Org [('acme', 'P152 Acme', ('issues', 1))]
+   problem AGENT_ORG acme DEFINITION_CONTRACT_INVALID | org.md frontmatter requires name. | lastGood True
+## U1 save the package org while its org.md is broken  | announced types=[] lists=[]
+   refused: [('DEFINITION_REVISION_CONFLICT', 'The definition changed after this draft was loaded. Refresh it and apply the draft again.')]
+   {'orgFilesUnchanged': True}
+   Org [('acme', 'P152 Acme', ('issues', 1))]
+   problem AGENT_ORG acme DEFINITION_CONTRACT_INVALID | org.md frontmatter requires name. | lastGood True
+## B4 org.md fixed, config with an unknown key  | announced types=['agent_package_definitions_changed'] lists=['agent_orgs']
+   Org [('acme', 'P152 Acme', ('issues', 1))]
+   problem AGENT_ORG acme DEFINITION_CONTRACT_INVALID | AgentOrg Definition Config must contain exactly avatarUrl, defaultLaunchConfig, handoffs, members. Unsupported keys: extra. Missing keys: none. | lastGood True
+## B5 padded member name in config  | announced types=['agent_package_definitions_changed'] lists=['agent_orgs']
+   Org [('acme', 'P152 Acme', ('issues', 1))]
+   problem AGENT_ORG acme DEFINITION_CONTRACT_INVALID | members[0].memberName must be a non-empty trimmed string. | lastGood True
+## B6 config is not JSON  | announced types=['agent_package_definitions_changed'] lists=['agent_orgs']
+   Org [('acme', 'P152 Acme', ('issues', 1))]
+   problem AGENT_ORG acme DEFINITION_CONTRACT_INVALID | Invalid JSON: Expected property name or '}' in JSON at position 1 (line 1 column 2) | lastGood True
+## U2 save the package org while its config is broken  | announced types=[] lists=[]
+   refused: [('DEFINITION_REVISION_CONFLICT', 'The definition changed after this draft was loaded. Refresh it and apply the draft again.')]
+   {'orgFilesUnchanged': True}
+   Org [('acme', 'P152 Acme', ('issues', 1))]
+   problem AGENT_ORG acme DEFINITION_CONTRACT_INVALID | Invalid JSON: Expected property name or '}' in JSON at position 1 (line 1 column 2) | lastGood True
+## B7 both fixed again  | announced types=['agent_package_definitions_changed'] lists=['agent_orgs']
+   Org [('acme', 'P152 Acme renamed')]
+## C1 create a valid org (control)  | announced types=['agent_package_definitions_changed'] lists=['agent_orgs']
+   ok: {"createAgentOrgDefinition": {"id": "p152-created", "name": "P152 Created", "description": "d", "instructions": "Run.", 
+   Org [('acme', 'P152 Acme renamed'), ('p152-created', 'P152 Created')]
+## created id {"createdId": "p152-created", "entries": ["p152-created"]}
+## C2 create with a blank name  | announced types=['agent_package_definitions_changed'] lists=['agent_orgs']
+   refused: [('DEFINITION_CONTRACT_INVALID', 'org.md frontmatter requires name.')]
+   {'folder': {'entries': ['agent-org.stage.PID.UUID', 'p152-created']}}
+   Org [('acme', 'P152 Acme renamed'), ('p152-created', 'P152 Created')]
+   problem AGENT_ORG agent-org.stage.PID.UUID DEFINITION_CONTRACT_INVALID | org.md frontmatter requires name. | lastGood False
+## C3 create with a padded member name  | announced types=[] lists=[]
+   refused: [('COLLABORATION_MEMBER_NAME_INVALID', "memberName ' solo ' must be a non-empty trimmed path-safe member name.")]
+   {'folder': {'entries': ['agent-org.stage.PID.UUID', 'p152-created']}}
+   Org [('acme', 'P152 Acme renamed'), ('p152-created', 'P152 Created')]
+   problem AGENT_ORG agent-org.stage.PID.UUID DEFINITION_CONTRACT_INVALID | org.md frontmatter requires name. | lastGood False
+## C3b create with a padded ref  | announced types=[] lists=[]
+   refused: [('COLLABORATION_TARGET_NOT_FOUND', "AgentOrg 'P152 Created ref' member 'solo' references missing Agent ' alpha '.")]
+   {'folder': {'entries': ['agent-org.stage.PID.UUID', 'p152-created']}}
+   Org [('acme', 'P152 Acme renamed'), ('p152-created', 'P152 Created')]
+   problem AGENT_ORG agent-org.stage.PID.UUID DEFINITION_CONTRACT_INVALID | org.md frontmatter requires name. | lastGood False
+## C3c create with a padded launch setting  | announced types=[] lists=[]
+   refused: [('DEFINITION_CONTRACT_INVALID', 'defaultLaunchConfig.llmModelIdentifier must be a non-empty trimmed string.')]
+   {'folder': {'entries': ['agent-org.stage.PID.UUID', 'p152-created']}}
+   Org [('acme', 'P152 Acme renamed'), ('p152-created', 'P152 Created')]
+   problem AGENT_ORG agent-org.stage.PID.UUID DEFINITION_CONTRACT_INVALID | org.md frontmatter requires name. | lastGood False
+## C4 update to a blank name  | announced types=['agent_package_definitions_changed'] lists=['agent_orgs']
+   refused: [('DEFINITION_CONTRACT_INVALID', 'org.md frontmatter requires name.')]
+   {'orgFilesUnchanged': True, 'folder': {'entries': ['agent-org.stage.PID.UUID', 'p152-created', 'p152-created.stage.PID.UUID']}}
+   Org [('acme', 'P152 Acme renamed'), ('p152-created', 'P152 Created')]
+   problem AGENT_ORG agent-org.stage.PID.UUID DEFINITION_CONTRACT_INVALID | org.md frontmatter requires name. | lastGood False
+   problem AGENT_ORG p152-created.stage.PID.UUID DEFINITION_CONTRACT_INVALID | org.md frontmatter requires name. | lastGood False
+## C5 update to a padded member name  | announced types=[] lists=[]
+   refused: [('COLLABORATION_MEMBER_NAME_INVALID', "memberName ' solo ' must be a non-empty trimmed path-safe member name.")]
+   {'orgFilesUnchanged': True, 'folder': {'entries': ['agent-org.stage.PID.UUID', 'p152-created', 'p152-created.stage.PID.UUID']}}
+   Org [('acme', 'P152 Acme renamed'), ('p152-created', 'P152 Created')]
+   problem AGENT_ORG agent-org.stage.PID.UUID DEFINITION_CONTRACT_INVALID | org.md frontmatter requires name. | lastGood False
+   problem AGENT_ORG p152-created.stage.PID.UUID DEFINITION_CONTRACT_INVALID | org.md frontmatter requires name. | lastGood False
+## C6 valid update (control)  | announced types=['agent_package_definitions_changed'] lists=['agent_orgs']
+   ok: {"updateAgentOrgDefinition": {"id": "p152-created", "name": "P152 Created", "description": "changed", "instructions": "R
+   {'orgFilesUnchanged': False}
+   Org [('acme', 'P152 Acme renamed'), ('p152-created', 'P152 Created')]
+   problem AGENT_ORG agent-org.stage.PID.UUID DEFINITION_CONTRACT_INVALID | org.md frontmatter requires name. | lastGood False
+   problem AGENT_ORG p152-created.stage.PID.UUID DEFINITION_CONTRACT_INVALID | org.md frontmatter requires name. | lastGood False
+## C7 break the created org on disk, then save it  | announced types=['agent_package_definitions_changed'] lists=['agent_orgs']
+   refused: [('DEFINITION_REVISION_CONFLICT', 'The definition changed after this draft was loaded. Refresh it and apply the draft again.')]
+   {'orgFilesUnchanged': True}
+   Org [('acme', 'P152 Acme renamed'), ('p152-created', 'P152 Created', ('issues', 1))]
+   problem AGENT_ORG agent-org.stage.PID.UUID DEFINITION_CONTRACT_INVALID | org.md frontmatter requires name. | lastGood False
+   problem AGENT_ORG p152-created.stage.PID.UUID DEFINITION_CONTRACT_INVALID | org.md frontmatter requires name. | lastGood False
+   problem AGENT_ORG p152-created DEFINITION_CONTRACT_INVALID | org.md must start with '---' (/home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-4/autobyteus-server-ts/tests/.tmp/api152-probe-X/data/age | lastGood True
+## R1 restart with the created org broken (no last good)  | announced types=['connected'] lists=[]
+   Org [('acme', 'P152 Acme renamed')]
+   problem AGENT_ORG agent-org.stage.PID.UUID DEFINITION_CONTRACT_INVALID | org.md frontmatter requires name. | lastGood False
+   problem AGENT_ORG p152-created DEFINITION_CONTRACT_INVALID | org.md must start with '---' (/home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-4/autobyteus-server-ts/tests/.tmp/api152-probe-X/data/age | lastGood False
+   problem AGENT_ORG p152-created.stage.PID.UUID DEFINITION_CONTRACT_INVALID | org.md frontmatter requires name. | lastGood False
+## C8 delete the created org  | announced types=['agent_package_definitions_changed'] lists=['agent_orgs']
+   ok: {"deleteAgentOrgDefinition": true}
+   Org [('acme', 'P152 Acme renamed')]
+   problem AGENT_ORG agent-org.stage.PID.UUID DEFINITION_CONTRACT_INVALID | org.md frontmatter requires name. | lastGood False
+   problem AGENT_ORG p152-created.stage.PID.UUID DEFINITION_CONTRACT_INVALID | org.md frontmatter requires name. | lastGood False
+## org folders at the end {"data": {"agent-org.stage.PID.UUID/org-config.json": "1d825e96d25a", "agent-org.stage.PID.UUID/org.md": "681a97fe285b", "p152-created.stage.PID.UUID/org-config.json": "1d825e96d25a", "p152-created.stage.PID.UUID/org.md": "681a97fe285b"}, "pkg": {"acme/agent-teams/crew/agents/lead/agent-config.json": "f
+## server log warnings []
+## done {"ok": true}
