@@ -95,7 +95,7 @@ start_evaluation_instance { "agentPackages": ["/abs/path/new-version"] }        
     "instanceId": "ei_3f9a1c20be",
     "address": "http://127.0.0.1:62388",
     "credentialFile": "/…/autobyteus-evaluation-…-ei_3f9a1c20be/credential",       // a path, never the credential itself
-    "node": "/…/autobyteus-evaluation-…-ei_3f9a1c20be/node",                       // runs a JavaScript file; nothing to install
+    "nodeJsProgram": "/…/autobyteus-evaluation-…-ei_3f9a1c20be/node",              // runs a JavaScript file; nothing to install
     "memoryFolder": "/…/autobyteus-evaluation-…-ei_3f9a1c20be/server-data/memory", // what the tested agents did
     "agents": [{ "id": "invoice-checker", "name": "Invoice Checker" }],   // plus "loadIssue" when a file is broken
     "teams": [],
@@ -113,10 +113,14 @@ stop_evaluation_instance { "instanceId": "ei_3f9a1c20be" } → { "stopped": true
 | `agentPackages` | Folders with `agents/` or `agent-teams/`; used in place, so the caller gives copies it does not change during a test | caller | start |
 | `instanceId` | Names one instance | start | stop, caller |
 | `address`, `credentialFile` | How the caller's script reaches the instance's API | start | caller's script (part 2) |
-| `node` | A small program file that runs JavaScript with the app's own program (E-31) | start | caller's script |
-| `memoryFolder` | Run records of the tests | instance | caller |
+| `nodeJsProgram` | A small program file that runs JavaScript with the app's own program (E-31). Not called `node`: that word means an AutoByteus server, also in `delegate_task` | start | caller's script |
+| `memoryFolder` | Run records of the tests. The evaluator's scripts wait for an answer, find the members of a team and scan a run in these files | instance | caller |
 | `agents`, `teams` | What the packages brought, with the IDs to start a run | instance | caller |
 | `runtimes[].problem` | `NOT_INSTALLED`, `SIGNED_OUT`, `NOT_CHECKED`, `NO_API_KEY` | instance, for `autobyteus` this node | caller, who tells the user |
+
+Checked against what the evaluator does today (`live-checks.md`, 2026-12-29): it cannot work without `instanceId`, `address`, `credentialFile`, `memoryFolder` and, on a computer
+without Node.js, `nodeJsProgram`. `agents`, `teams` and `runtimes` it could ask the instance for; they stay, because every test needs them, a broken file is seen at once,
+and readiness takes several calls and does not list the AutoByteus runtime (E-40). Models are not returned: the caller asks for those of the one runtime it uses.
 
 Both descriptions say that a stop, also the automatic one after 60 minutes without activity, deletes everything in the instance: copy the results and transcripts
 you need into your own work folder first, as soon as a run ends (E-46).
