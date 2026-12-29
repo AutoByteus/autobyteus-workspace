@@ -45,6 +45,15 @@ Each application bundle lives under `applications/<application-id>/` and must sa
   invalid declaration quarantines the application with a diagnostic naming the
   field. The parsed list is `ApplicationBundle.configurationFields`; the
   catalog entry and GraphQL `Application` type do not carry it.
+- `translations` is optional: the name and description by language tag
+  (`parseApplicationTranslations` in the contracts package, used here and by the
+  devkit validator). Wrong translations quarantine the application. The parsed
+  object is `ApplicationBundle.translations` and goes out as `translations`
+  (`null` without any) on the GraphQL types `Application` and
+  `UnavailableApplication`; a refused application whose translations are the
+  reason has `null`. The server sends both names and chooses none: the web shows
+  the one of its language. The server's own sentences, records that keep an
+  application's name, and the page's start data use the manifest's `name`.
 - `requiredExtensions[]` is optional and names the extensions the application
   needs, by id, each once (`parseApplicationRequiredExtensions` in the contracts
   package, used here and by the devkit validator). An invalid list quarantines

@@ -93,10 +93,11 @@ Each catalog entry carries only:
 
 - stable application id
 - the `packageId` of the package it came from (the Applications page joins an application with its install and its list entry by it; it is not rendered)
-- name and description
+- name and description, in AutoByteus's language ([below](#names-in-autobyteuss-language-autobyteus-1001))
 - transport-neutral `iconAssetPath`
 
-The detail fetch extends that catalog record with `technicalDetails`, which contains:
+The detail fetch extends that catalog record with `manifestName`, the name in the application's `application.json` (only
+the page's start data uses it), and `technicalDetails`, which contains:
 
 - local application id
 - `writable` source metadata
@@ -107,6 +108,27 @@ That split is intentional: internal bootstrap/package identifiers remain availab
 The generic host no longer treats one singular bundle resource as the required launch-time runtime target. The catalog exposes what the bundle contains; application backends decide if and when to use those resources.
 
 The store also owns stale-response protection for node switches: late catalog or detail responses from the old bound node are discarded instead of repopulating stale application state after `bindingRevision` changes.
+
+### Names in AutoByteus's language (autobyteus-1001)
+
+An application's package may give its name and description in other languages (`translations`,
+[`application.json`](../../autobyteus-server-ts/docs/modules/applications.md#applicationjson)). The node sends them with
+the manifest's own texts; `applicationStore` keeps what it sent to itself and returns shown applications only:
+`applications`, `unavailableApplications` and the detail records are computed from it and the window's language with
+`applicationTextOf` (that language's text, else the manifest's, for each of the two). So every screen that reads the
+store is translated, and a language switch changes all of them at once with no new read and no reload of an open
+application page.
+
+- **A name another record kept** (a run's owner, a folder of the run list, a computer's owner, the owner of an agent or a
+  team, a Key Vault secret's owner) is shown through `applicationStore.nameOf(applicationId, recordedName)`: the shown
+  name of an installed application, runnable or refused, else the recorded one. `utils/definitionOwnership.ts` and
+  `utils/catalog/agentDefinitionOriginGroups.ts` take `nameOf` from their callers. The replace question uses
+  `namesOfInstall`, as the cards do. Search in Agents and Agent Teams finds an application by either name.
+- **Order:** lists of applications, the groups of the Agents page and the applications in Key Vault → Others are sorted
+  by the shown name in AutoByteus's language.
+- **When the list is read:** `ApplicationFullModeHost` reads it once the node sent its first running list, so these names
+  are right without a visit to Applications, and again when a running or shown application is missing from it (installed
+  in another window). A failed read is tried again at the next change of either.
 
 ## Entering, Leaving And Stopping An Application (autobyteus-732)
 
@@ -369,7 +391,8 @@ Such a run carries its owner (`application { applicationId name }` on run histor
 payloads; `useApplicationRunOwner`, recorded by the hydration services so a run opened by link knows it too). Its view is
 read-only: `ApplicationOwnedRunNotice.vue` replaces the message box (enter the app, or open its page when it is not
 running), no "+" for a new run, its settings read-only; its row has no delete (Archive stays). An application's own folder
-in the run list shows the app's tile and name, and offers no new run.
+in the run list shows the app's tile and name, and offers no new run. All of them show the app's name of today
+([Names in AutoByteus's language](#names-in-autobyteuss-language-autobyteus-1001)), not the one the run recorded.
 
 Since autobyteus-80 an application's runs live on the node's one run machinery, so the view and the run-list row show
 the run's real status and follow it live (working, idle, offline after it ended), for an agent run, a team run and its
@@ -427,7 +450,7 @@ The v4 query contract uses:
 The v4 bootstrap payload contains:
 
 - `host.origin`
-- `application { applicationId, localApplicationId, packageId, name }`
+- `application { applicationId, localApplicationId, packageId, name }` (`name` is the manifest's own, in every language)
 - top-level `iframeLaunchId`
 - `requestContext { applicationId }`
 - exact `transport` fields for backend request/response, backend notifications, optional custom backend WebSockets, and standard application-agent communication
@@ -500,8 +523,7 @@ mark of a card this window just changed.
   stop it as Stop does, with its agents and teams, and it starts again when the user enters it. Its conversations are
   kept. See [`applications.md`](../../autobyteus-server-ts/docs/modules/applications.md#package-source-presentation).
 - **Available** (`ApplicationAvailableCard.vue`, owner window): the list's applications this node has not
-  installed, with version, publisher and description in the app's language (`types/applicationListing.ts`,
-  `applicationListingTextOf`), and Install when compatible. An older listing says "Made for an older AutoByteus"
+  installed, with version, publisher and description in the app's language (`applicationTextOf`, `utils/application/applicationText.ts`), and Install when compatible. An older listing says "Made for an older AutoByteus"
   with no Install or minimum. An app needing a newer node says "Needs AutoByteus {minimum}+" if the verified
   listing supplies a valid `minimumAutoByteus`, otherwise "Needs a newer AutoByteus". This optional label does
   not decide compatibility; the node checks `requires`. The list is fetched when the page opens. A
