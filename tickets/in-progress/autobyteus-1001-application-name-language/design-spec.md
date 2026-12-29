@@ -2,8 +2,8 @@
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: `SR-001`; requirements approved by the Solution Designer within the direction, user informed (requirements-doc.md)
-- Supplements: two probes (evidence)
+- Current solution revision ID: `SR-002` (answers ARCH-REV-001: AR-001 to AR-004); requirements approved by the Solution Designer within the direction, user informed (requirements-doc.md)
+- Supplements: three probes (evidence)
 - User approval of the design: `Not required`
 - Design status: `Ready`
 - Investigation notes: `investigation-notes.md`
@@ -27,7 +27,8 @@
 | Contract probe | Today's server and devkit refuse the key; the listing reader reads the shape | New optional key, one shape for package and listing |
 | `applicationStore.ts` and its readers | One store feeds every Applications screen | The store shows names in the window's language; its readers do not change |
 | Records with a copied name | Each holds the application's id (the replace question: its package id) | Resolve on the web by id; no server record changes |
-| `ApplicationFullModeHost.vue:186` | The list is loaded only when an application runs or is shown | Load it whenever the window's node answers |
+| `ApplicationFullModeHost.vue:186` | The list is loaded only when an application runs or is shown | Load it when the window's node answers, and again for an application it does not hold |
+| `RunningApplicationRows.vue`; list-load probe | A row without a name is dropped. Today the first running application causes the read, so it is in it; an earlier read alone would lose the row of one installed later in another window | The second read (AR-001) |
 | `ApplicationSurface.vue`, `ApplicationKeptPage.vue` | An open page depends on ids only | A switch does not reload it |
 
 ## Intended Change
@@ -39,6 +40,7 @@
 - In scope: UC-001 to UC-007; the files in the mapping below.
 - Derived consumers: `ApplicationBundle` and `ApplicationCatalogDiagnostic` get a field, read only by the two GraphQL lists. Test fixtures and mocked `ListApplications` answers in the web's e2e probes need it.
 - Deliberately left alone: run owner, computer, definition and Key Vault records and routes; the page's start data and SDK (autobyteus-1003); the server's own English sentences; the standalone host, which has no Studio screens; the listing contract and its reader; samples and the starter template; `DESIGN.md`, `TESTING.md`, `RELEASE.md`; SDK version numbers and the version tables (written at the SDK release).
+- Already changed with the design: `docs/design-cases.md` (case 92).
 - Follow-ups: none.
 
 ## Terminology
@@ -59,7 +61,7 @@
 
 ## Relevant Supplemental Task Artifacts
 
-The two probes and `evidence/translations-contract-probe.txt`.
+The three probes, `probes/list-load-rule.diff.txt` and `evidence/translations-contract-probe.txt`.
 
 ## Task Design Health Assessment (Mandatory)
 
@@ -134,8 +136,8 @@ Refusal texts: "translations has the key 'zh-cn': use the language tag 'zh-CN'."
 ## Spine Narratives (Mandatory)
 
 - **DS-001.** Both readers call the parser. A wrong value throws an error that names the language and field; the devkit reports `INVALID_MANIFEST` at `translations`, the server refuses the application, exactly as for `requiredExtensions`. `release` reads a package that already passed validation and copies the object; without translations it writes no key.
-- **DS-002.** The store keeps what the node sent as records (`applicationRecords`, `unavailableApplicationRecords`, `applicationDetailRecords`). `applications`, `unavailableApplications` and `applicationDetails` become computed from them and `localizationRuntime.resolvedLocale`, with the shown name and description, sorted by shown name in that locale. A switch recomputes them. For a refused application the server reads name and translations leniently: broken translations give `null`.
-- **DS-003.** `nameOf(applicationId, recordedName)` answers the shown name from the runnable or refused applications, else the recorded name. The window loads the list as soon as its node's first list of running applications arrives (`running.received`), so the names are there without a visit to Applications. A failed read leaves the recorded names; the next trigger is, as today, an application that runs or is shown, or the Applications page.
+- **DS-002.** The store keeps what the node sent as records (`applicationRecords`, `unavailableApplicationRecords`, `applicationDetailRecords`, not returned). `applications`, `unavailableApplications` and `applicationDetails` become computed from them and `localizationRuntime.resolvedLocale`, with the shown name and description, sorted by shown name in that locale. A switch recomputes them. Every other list sorted by application name uses the same locale: the Applications page, the names of one install, the applications in Key Vault → Others (today in the server's order by manifest name) and the application and team groups on the Agents page (today in the browser's locale). For a refused application the server reads name and translations leniently: broken translations give `null`.
+- **DS-003.** `nameOf(applicationId, recordedName)` answers the shown name from the runnable or refused applications, else the recorded name. `ApplicationFullModeHost` reads the list in two cases. **First:** it is not fetched, and the node's first list of running applications is here (`running.received`) or an application is shown; so the names are there without a visit to Applications, and again after a change of node. **Again, forced:** it is fetched, and a running or shown application is not in it, because it was installed in another window of this node. One read for each change of the missing ids, so an application the list never holds causes one read, not a loop. A failed read leaves the recorded names; the next change of either condition or the Applications page reads again.
 
 ## Ownership Map
 
@@ -150,7 +152,7 @@ applicationTextOf (autobyteus-web/utils/application/applicationText.ts; planned,
 
 applicationStore (autobyteus-web; existing, modified)
 - Decides: an application's shown name everywhere in the web, by application id
-- Holds: the node's records
+- Holds: the node's records, inside the store; it returns only shown applications
 - Does not own: recorded names; it only prefers its own
 ```
 
@@ -158,7 +160,7 @@ applicationStore (autobyteus-web; existing, modified)
 
 | Concern | Spine | Serves | Responsibility |
 | --- | --- | --- | --- |
-| Loading the list | DS-003 | `applicationStore` | `ApplicationFullModeHost`, which is mounted for the window's whole life |
+| Loading the list | DS-003 | `applicationStore` | `ApplicationFullModeHost`, which is mounted for the window's whole life: the two reads of DS-003 |
 
 ## Existing Capability / Subsystem Reuse Check
 
@@ -184,7 +186,7 @@ applicationStore (autobyteus-web; existing, modified)
 
 ## Ownership Boundaries
 
-Screens read shown applications or `nameOf`; only the store and the listing card see `translations`. Records are exposed by the store for its own tests, not for screens.
+Screens read shown applications or `nameOf`; only the store and the listing card see `translations`. The three record refs stay inside the store and are not returned (DESIGN.md rule 11): nothing in production needs them, and a screen that read one would stay English unnoticed. The one manifest name that leaves the store is `manifestName` on the detail record. Tests fill the store through the node's mocked answer and `fetchApplications` or `fetchApplicationById`.
 
 ## Dependency Rules
 
@@ -192,7 +194,7 @@ Screens read shown applications or `nameOf`; only the store and the listing card
 | --- | --- | --- |
 | `applicationStore` | `localizationRuntime`, `applicationTextOf` | Allowed |
 | `utils/definitionOwnership.ts`, `utils/catalog/agentDefinitionOriginGroups.ts` | A store | Forbidden: callers pass `nameOf` as an argument |
-| Screens | `applicationRecords` and its siblings, `translations` | Forbidden |
+| Screens | `translations` | Forbidden; the records cannot be reached |
 
 ## Interface Boundary Mapping
 
@@ -224,14 +226,14 @@ Contracts package (shape, parser), devkit (validation, release), server `applica
 | `autobyteus-server-ts/src/api/graphql/types/application.ts` | Modify | The field on both types, in the three queries |
 | `autobyteus-web/graphql/queries/applicationQueries.ts`, `generated/graphql.ts` (codegen) | Modify | Field in all three selections |
 | `autobyteus-web/utils/application/applicationText.ts`; `types/applicationListing.ts`; `components/applications/ApplicationAvailableCard.vue`; the test moves too | Add; Modify | `applicationTextOf` |
-| `autobyteus-web/stores/applicationStore.ts` | Modify | Records, computed shown lists, `nameOf`, `manifestName` on the detail record, sort by locale. `upsertApplicationSummary` writes records |
+| `autobyteus-web/stores/applicationStore.ts` | Modify | Records inside, computed shown lists returned, `nameOf`, `manifestName` on the detail record, sort by locale. `upsertApplicationSummary` writes records |
 | `autobyteus-web/stores/applicationsPageStore.ts`, `pages/applications/index.vue` | Modify | Sort by the locale |
 | `autobyteus-web/components/applications/ApplicationSurface.vue` | Modify | Start data's `name` from `manifestName` |
-| `autobyteus-web/components/applications/fullMode/ApplicationFullModeHost.vue` | Modify | Load the list when `running.received` and not fetched, beside today's trigger |
+| `autobyteus-web/components/applications/fullMode/ApplicationFullModeHost.vue` | Modify | The two reads of DS-003, replacing today's one watch |
 | `autobyteus-web/components/applications/{ApplicationOwnedRunNotice,ApplicationInstallDialog}.vue`, `components/workspace/history/WorkspaceHistoryWorkspaceSection.vue`, `components/settings/sharedFolders/{ComputerRow,EngineRestartDialog}.vue` | Modify | `nameOf`; the dialog: `namesOfInstall(packageId)[0]`, else the question's name |
-| `autobyteus-web/components/settings/vault/VaultOtherSecretsTab.vue` | Modify | One computed list of owners, applications with their shown name; everything below it, notices included, reads that |
-| `autobyteus-web/utils/{definitionOwnership,catalog/agentDefinitionOriginGroups}.ts`; `components/agents/{AgentCard,AgentDetail,AgentEdit,AgentList}.vue`, `components/agentTeams/{AgentTeamCard,AgentTeamList,TeamLocalAgentMemberDetails}.vue` | Modify | Pass `nameOf`; search matches the shown and the recorded name |
-| `docs/custom-application-development.md` (section "Name and description in other languages", with **Versions** as for required extensions), contracts and devkit READMEs, `autobyteus-server-ts/docs/modules/{applications,application_listing}.md`, `autobyteus-web/docs/applications.md` | Modify | Documents. No version number of a release that does not exist |
+| `autobyteus-web/components/settings/vault/VaultOtherSecretsTab.vue` | Modify | One computed list of owners: applications with their shown name, sorted by it in AutoByteus's locale, the other kinds in their present order. Groups, the first choice, the details and notices read that |
+| `autobyteus-web/utils/{definitionOwnership,catalog/agentDefinitionOriginGroups}.ts`; `components/agents/{AgentCard,AgentDetail,AgentEdit,AgentList}.vue`, `components/agentTeams/{AgentTeamCard,AgentTeamList,TeamLocalAgentMemberDetails}.vue` | Modify | Pass `nameOf`; search matches the shown and the recorded name. `buildAgentDefinitionOriginSections(definitions, nameOf, locale)`: `compareGroups` sorts by the label in that locale; the order of agents inside a group stays |
+| `docs/custom-application-development.md` (section "Name and description in other languages", with **Versions** as for required extensions), contracts and devkit READMEs, `autobyteus-server-ts/docs/modules/{applications,application_listing}.md`, `autobyteus-web/docs/applications.md`, `GLOSSARY.md` | Modify | Documents. `GLOSSARY.md`: **Manifest name** and **Shown name** beside **Application catalog**. The developer document says that Chinese is exactly `zh-CN`, so `zh` or `zh-Hans` passes the check and is not shown. No version number of a release that does not exist |
 | Card, tile, info, shell, menus, dialogs, running rows, sidebar strip, the phone's screens | Keep | They read the store |
 
 Folder boundary check: clear.
@@ -274,13 +276,13 @@ Avoided: `nameTranslations` beside every recorded name in five server records; a
 
 ## Key Tradeoffs
 
-- The window now reads the application list once at its start. It is one small local query from the node's in-memory catalog, and it makes the names right on the first screen.
+- The window now reads the application list at its start, and once more for a running application it does not know. It is one small local query from the node's in-memory catalog, and it makes the names right on the first screen.
 - In the store `name` means the shown name. The one reader of the manifest name has its own field; the opposite choice would need a change in some twenty screens, and a forgotten one would stay English.
 
 ## Risks
 
 - A place that names an application and is not in the mapping stays English: AC-005 opens each.
-- `applications` can no longer be assigned. Tests that did so (`applicationStore`, `applicationsPageStore`, `ApplicationInstallDialog`, `applications-recovery`) set the records.
+- `applications` can no longer be assigned. Tests that did so (`applicationStore`, `applicationsPageStore`, `ApplicationInstallDialog`, `applications-recovery`) fill the store with the node's answer.
 - Release order when the user decides one: an AutoByteus with this change first, then the SDK packages, whose devkit then requires that AutoByteus.
 
 ## Design Walk (Mandatory)
@@ -292,6 +294,10 @@ Avoided: `nameTranslations` beside every recorded name in five server records; a
 | UC-003: switch while a page is open | Pass | The surface's reload depends on ids; the kept record keeps the manifest name |
 | UC-004: first screen after start, Applications never opened | Fixed | The list was not loaded: trigger on `received` |
 | UC-004: slow node at start | Fixed | A load at mount could time out and never repeat: `received` comes only from a node that answers |
+| UC-004, UC-008: installed and entered in another window of this node | Fixed (AR-001) | Reading once at the start lost its running row, tile and names: read again for an unknown running or shown id |
+| UC-008: a running application the list never holds | Pass | One read for each change of the missing ids (probe) |
+| UC-004: an application is shown before the node's first running list | Pass | Reads as today (probe) |
+| UC-002, UC-004: Key Vault → Others and the Agents page's groups in Chinese | Fixed (AR-002) | They kept the server's and the browser's order: AutoByteus's locale |
 | UC-004: window changes to another node | Pass | `received` becomes false, the store empties, then both come again |
 | UC-004: application removed, its runs stay | Pass | Recorded name |
 | UC-004: install replaces an application | Pass | Both package stores empty the list and read it again; names fall back meanwhile |
@@ -303,5 +309,6 @@ Avoided: `nameTranslations` beside every recorded name in five server records; a
 
 ## Guidance For Implementation
 
+- `probes/list-load-rule.diff.txt` is the watch as tried. Keep the three cases of `probes/list-load-probe.spec.ts.txt` as tests of the host.
 - Tests with invented applications only. A rendered check in both languages needs a package whose manifest has `translations`: make it in the test's own folder.
 - `autobyteus-web/tests/e2e` probes that answer `ListApplications` themselves need `translations` (`null`) in their answers; find them by the query's name.

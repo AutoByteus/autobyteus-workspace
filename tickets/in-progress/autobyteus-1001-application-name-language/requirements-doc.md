@@ -3,14 +3,14 @@
 ## Document Status
 
 - Status: `Approved`
-- Current solution revision ID: `SR-001`
+- Current solution revision ID: `SR-002`
 - Package identifier: autobyteus-1001
 - Request / ticket: "Applications in the user's language, first step: an application's name shows in English or Chinese", Project `project_a1377344-25db-482a-97cc-ecfdb0fb495a`
 - Requested by: Project Task Manager, run `project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`
 - Requirements owner: Solution Designer
 - Date: 2026-12-29
 - Approved by and reference: `Solution Designer within the direction (user informed)`: the user's words of 2026-12-29 (below) set the direction; the contract, its validation and DEC-001 are told to him in the conversation before the handoff
-- Exact approved requirements baseline: SR-001
+- Exact approved requirements baseline: SR-001; SR-002 changes no intended behavior and adds AC-012 and the order lists in AC-003 as checks of REQ-005 and REQ-008
 - Behavior-defining supplements: none
 
 ## Problem And Desired Outcome
@@ -92,7 +92,7 @@ As the template: a blocking finding cites an approved requirement, criterion or 
 | --- | --- | --- | --- | --- | --- | --- |
 | AC-001 | REQ-001, REQ-008 | UC-001, UC-008 | `"translations": { "zh-CN": { "name": "花园规划", "description": "…" } }`; only a name; absent; `null` | `validate` and `pack` pass; the node lists the application with the translations, or `null` | A language AutoByteus does not offer is accepted and not shown | Contracts, devkit, server tests |
 | AC-002 | REQ-002 | UC-001 | Not an object; key `zh-cn`, `zh_CN` or `""`; `{}` for a language; an unknown key; an empty or non-text value | `validate` and `pack` fail and the node refuses the package, each naming the language and field; `zh-cn` is answered with `zh-CN` | — | Contracts, devkit, server tests |
-| AC-003 | REQ-003, REQ-005 | UC-002 | AutoByteus in Chinese; one application with both texts, one with only a name, one without | Applications page, application page, info, sidebar, running rows, menus and dialogs show the translated texts, each missing text in the default; lists follow the shown names | In English: exactly as today | Store and component tests; rendered page in both languages |
+| AC-003 | REQ-003, REQ-005 | UC-002 | AutoByteus in Chinese; one application with both texts, one with only a name, one without | Applications page, application page, info, sidebar, running rows, menus and dialogs show the translated texts, each missing text in the default; lists follow the shown names, also Key Vault → Others and the Agents page's groups | In English: exactly as today | Store and component tests; rendered page in both languages |
 | AC-004 | REQ-004 | UC-003 | Switch English → Chinese → English in Settings with an application running and its page open | Names change at once each time | The page's document is not loaded again | Rendered page |
 | AC-005 | REQ-003 | UC-004 | The run list's application folder, the run notice, a computer's owner, an agent's and a team's owner and groups, the replace question, Key Vault → Others, each opened first after start, without visiting Applications | The shown name | Application not in the list, or the list unreadable: the recorded name, no error | Component tests; one rendered check after a fresh start |
 | AC-006 | REQ-006 | UC-005 | Chinese; search Agents and Teams by `花园` and by `Garden` | Both find the application's agents and teams | — | Component tests |
@@ -100,6 +100,7 @@ As the template: a blocking finding cites an approved requirement, criterion or 
 | AC-008 | REQ-003 | UC-007 | Phone in Chinese | Applications list and header show the translated name | — | Phone component test or rendered phone page |
 | AC-009 | REQ-007 | UC-001 | `release` of a package with, and one without translations | The entry has the same `translations`; no key | — | Devkit test |
 | AC-010 | REQ-008 | UC-009 | Chinese; the application's page starts | Its start data has the manifest's `name` | — | Surface test |
+| AC-012 | REQ-008, REQ-003 | UC-008, UC-004 | A window is open; an application is installed and entered in another window of the same node | The open window shows its running row with the right name, without a visit to Applications | An application the list never holds: one more read, no loop | Component test with the real store |
 | AC-011 | REQ-009 | UC-001 | — | `docs/custom-application-development.md` explains the field, the languages shown and what older versions do | — | Doc read |
 
 ## UI, Interaction, And Experience Requirements
@@ -131,6 +132,7 @@ As the template: a blocking finding cites an approved requirement, criterion or 
 | --- | --- | --- | --- | --- |
 | `probes/translations-contract-probe.test.ts.txt`, `evidence/translations-contract-probe.txt` | Contract validation | REQ-001, REQ-002, REQ-005, REQ-007 | Done | N/A |
 | `probes/name-language-store-probe.spec.ts.txt` | Live switch | REQ-003, REQ-004 | Done | N/A |
+| `probes/list-load-probe.spec.ts.txt`, `probes/list-load-rule.diff.txt` | When the list is read | REQ-003, REQ-008 | Done | N/A |
 
 ## Assumptions
 
@@ -156,7 +158,7 @@ None.
 | REQ-005 | UC-002 | AC-003 | Contract probe (sort) |
 | REQ-006 | UC-005 | AC-006 | — |
 | REQ-007 | UC-001 | AC-009 | Contract probe (listing reader) |
-| REQ-008 | UC-008, UC-009 | AC-001, AC-010 | Contract probe |
+| REQ-008 | UC-008, UC-009 | AC-001, AC-010, AC-012 | Contract probe, list-load probe |
 | REQ-009 | UC-001 | AC-011 | — |
 
 ## Readiness Check

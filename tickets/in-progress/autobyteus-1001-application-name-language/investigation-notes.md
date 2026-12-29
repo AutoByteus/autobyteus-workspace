@@ -6,7 +6,7 @@
 - Worktree: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-1001-application-name-language`, branch `codex/autobyteus-1001-application-name-language`
 - Base and finalization target: `origin/personal`, created at `1b88350f44`; no newer commit at the design's end (fetched 2026-12-29)
 - Bootstrap: done 2026-12-29; no blocker. Dependencies installed (`pnpm install --frozen-lockfile --offline`); the SDK packages' `dist` was built for the probes and removed again: build it before tests (`pnpm --filter "@autobyteus/application-devkit..." run build`), and never commit it: git does not ignore it
-- Current solution revision ID: `SR-001`
+- Current solution revision ID: `SR-002`
 - Authorities read (2026-12-29): `references/requirements-engineering.md`, `ticket-scope.md`, `finding-the-cause.md`, `design-principles.md`, `DESIGN.md`
 - Status: complete for the design
 
@@ -39,8 +39,11 @@
 | Same probe | Sorting five mixed names | `en`: Latin first; `zh-CN`: 备忘录 花园规划 日历 Brief Todo | Reproduced | Sort with AutoByteus's locale, not the browser's |
 | `probes/name-language-store-probe.spec.ts.txt` (in `autobyteus-web/stores/__tests__/*.spec.ts`) | A small store that keeps records and computes shown names; `en → zh-CN → en` on the real localization runtime | Names and order change on each switch; an unknown id gives the recorded name | Reproduced | The store design |
 
+| `probes/list-load-probe.spec.ts.txt` with `probes/list-load-rule.diff.txt` applied (in `components/applications/fullMode/__tests__/`; extends the reviewer's `review-list-load-probe`) | Installed and entered in another window; an application the list never holds; one shown before the first running list | The row appears after a second read; one read for the unknown one, none for a known one; one read for the shown one. The host's 10 tests pass | Reproduced | DS-003's two reads |
+| Code | `utils/catalog/agentDefinitionOriginGroups.ts` `compareGroups`; `other-secrets.ts` | Groups sort in the browser's locale; the vault keeps the server's order by manifest name | Read | AR-002 |
+
 - 21 of 21 and 1 of 1 pass on 2026-12-29. Not proven by a run: that a switch does not reload an open page (read in the code; AC-004 checks it).
-- Temporary diagnostics: the two probe files, removed from the source tree.
+- Temporary diagnostics: the two probe files, removed from the source tree; the host component was restored.
 
 ## Persisted Data And State Facts
 
@@ -52,6 +55,7 @@ None affected.
 | --- | --- | --- | --- | --- |
 | `probes/translations-contract-probe.test.ts.txt`, `evidence/translations-contract-probe.txt` | Solution Designer | Contract validation | REQ-001, REQ-002, REQ-005, REQ-007 | Done |
 | `probes/name-language-store-probe.spec.ts.txt` | Solution Designer | Live switch | REQ-003, REQ-004 | Done |
+| `probes/list-load-probe.spec.ts.txt`, `probes/list-load-rule.diff.txt` | Solution Designer | When the list is read | REQ-003, REQ-008 | Done |
 
 ## Assumptions, Unknowns, And Risks
 
