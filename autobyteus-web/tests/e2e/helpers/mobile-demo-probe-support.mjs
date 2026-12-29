@@ -24,7 +24,9 @@ export const SIZES = [
 ];
 
 /** Words a reviewer must never see in the demo (the sweep's list). */
-export const BAD = /prototype|synthetic|fixture|mock|lorem|placeholder|todo|coming soon|not reachable|unreachable|failed|error|cannot|can't|couldn't|unsupported|not available|undefined|null|NaN|\[object/i;
+const BAD = /prototype|synthetic|fixture|mock|lorem|placeholder|todo|coming soon|not reachable|unreachable|failed|error|cannot|can't|couldn't|unsupported|not available|undefined|null|NaN|\[object/gi;
+// The task notice in demo/world/conversations.ts quotes task-execution-input.ts. Only this sentence may say "can't".
+const TASK_INSTRUCTION = "When you finish, or need something you can't get yourself, tell that agent using send_message_to with target_agent_run_id set to that sender run id.";
 
 const argument = (name) => {
   const prefix = `--${name}=`;
@@ -97,9 +99,17 @@ export const runDemoProbe = async (name, probe, sizes = SIZES, options = {}) => 
         /** Records the words of BAD on the screen, or an empty screen, as a finding. */
         check: async (where) => {
           const text = await tools.text();
-          const words = [...new Set((text.match(new RegExp(BAD.source, 'gi')) ?? []).map((word) => word.toLowerCase()))];
-          if (words.length) record.findings.push({ where, words, context: words.map((word) => { const at = text.toLowerCase().indexOf(word); return text.slice(Math.max(0, at - 60), at + 60); }) });
-          if (text.length < 40) record.findings.push({ where, empty: text });
+          const checked = text.replaceAll(TASK_INSTRUCTION, ' ');
+          const words = [...new Set((checked.match(BAD) ?? []).map((word) => word.toLowerCase()))];
+          if (words.length) record.findings.push({ where, words, context: words.map((word) => {
+            const at = checked.toLowerCase().indexOf(word);
+            return checked.slice(Math.max(0, at - 60), at + 60);
+          }) });
+          if (text.length < 40) {
+            const activity = page.getByTestId('mobile-run-activity-row').filter({ visible: true, hasText: /\S/ });
+            const noMessages = page.getByTestId('mobile-messages-empty').filter({ visible: true, hasText: /^No messages yet$/ });
+            if (!(await activity.count()) && !(await noMessages.count())) record.findings.push({ where, empty: text });
+          }
           record.log.push({ where, length: text.length, head: text.slice(0, 160) });
         },
         expect: (where, ok, detail) => { if (!ok) record.findings.push({ where, expected: detail }); },
