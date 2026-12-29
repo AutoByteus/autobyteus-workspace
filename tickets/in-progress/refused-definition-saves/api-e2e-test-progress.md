@@ -15,3 +15,5 @@
 | 2026-12-29T18:58:17Z | API-04 | Started |  | web probe: explore run first, then the journey |
 | 2026-12-29T19:01:45Z | API-04 | Completed | Pass | web journey 19/19 checks: Org banner keeps message and draft through list reload, Team toast shows path and reason (closes ~3.4 s, FU-003), repair then save works |
 | 2026-12-29T19:04:32Z | API-05 | Completed | Pass | TDG-007/008 added; head 8/8; base-source control: TDG-007 and TDG-008 fail (leftover stage folders; DEFINITION_REVISION_CONFLICT), 6 pass; sources restored |
+| 2026-12-29T19:13:59Z | API-06 | Started |  | typechecks done on the committed test content; now the gates on the committed head |
+| 2026-12-29T19:16:00Z | API-06 | Completed | Pass | both typechecks at baseline; cycle check, test catalog, secrets, gitleaks, hygiene, licensing exit 0 on dfa67d2668 |
