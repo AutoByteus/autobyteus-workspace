@@ -1,0 +1,99 @@
+# API-02
+# command: python3 -I faults.py (one source edit at a time, the head's test file, then restore)
+# commit: c40c68caa1 (no file outside tickets/ changed since d90c7f040b); base: 7c1708ef9f
+# environment: Linux 6.12.54-linuxkit, node v22.23.5, scratch HOME under env -i; worktree dead-exports-sweep-4
+# date: 2026-12-29 (UTC)
+# look for: the failing case names per fault; M4 'Tests  14 passed | 1 skipped'; every block ends 'source restored: True'. R6 was not reproducible from SD-05's wording by flipping the caller's if (10 failed); R6b, the inverted folder check, gives SD-05's 11
+
+# code c40c68caa1; command per fault: vitest run <file> --reporter=verbose
+== M1 2026-12-29T17:03:45Z | SD-05 expects 1 failed | agent-package-folder-watcher.test.ts
+   source diff while running (added removed file): 1	2	autobyteus-server-ts/src/agent-package-definitions/monitor/agent-package-folder-watcher.ts
+   × tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts > AgentPackageFolderWatcher catch-up request > asks for nothing once the watch is UNAVAILABLE 5ms
+   Test Files  1 failed (1)
+   Tests  1 failed | 20 passed | 1 skipped (22)
+   vitest exit 1; source restored: True
+== M2 2026-12-29T17:03:47Z | SD-05 expects 7 failed | agent-package-folder-watcher.test.ts
+   source diff while running (added removed file): 1	2	autobyteus-server-ts/src/agent-package-definitions/monitor/agent-package-folder-watcher.ts
+   × tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts > AgentPackageFolderWatcher catch-up request > asks once per quiet period after added or removed folders, however many there are 16ms
+   × tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts > AgentPackageFolderWatcher catch-up request > asks for nothing after close() 4ms
+   × tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts > AgentPackageFolderWatcher catch-up request > stops for a process exit without closing its OS watches, handles no event after it, and a later close() doe
+   × tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts > AgentPackageFolderWatcher catch-up request > asks for nothing once the package folder is missing 4ms
+   × tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts > AgentPackageFolderWatcher catch-up request > asks for nothing once the watch is UNAVAILABLE 3ms
+   × tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts > AgentPackageFolderWatcher catch-up request > checks that the package folder is still there first: a folder renamed away is reported missing, with no cov
+   × tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts > AgentPackageFolderWatcher catch-up request > drops the request of a watch that was re-armed and asks again for the new watch 6ms
+   Test Files  1 failed (1)
+   Tests  7 failed | 14 passed | 1 skipped (22)
+   vitest exit 1; source restored: True
+== M3 2026-12-29T17:03:48Z | SD-05 expects 1 failed | agent-package-folder-watcher.test.ts
+   source diff while running (added removed file): 1	1	autobyteus-server-ts/src/agent-package-definitions/monitor/agent-package-folder-watcher.ts
+   × tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts > AgentPackageFolderWatcher catch-up request > stops for a process exit without closing its OS watches, handles no event after it, and a later close() doe
+   Test Files  1 failed (1)
+   Tests  1 failed | 20 passed | 1 skipped (22)
+   vitest exit 1; source restored: True
+== M4 2026-12-29T17:04:04Z | SD-05 expects 0 failed | package-auto-refresh.integration.test.ts
+   source diff while running (added removed file): 1	0	autobyteus-server-ts/src/agent-package-definitions/monitor/agent-package-folder-watcher.ts
+   Test Files  1 passed (1)
+   Tests  14 passed | 1 skipped (15)
+   vitest exit 0; source restored: True
+== R1 2026-12-29T17:04:07Z | SD-05 expects 1 failed | agent-package-definition-reloader.test.ts
+   source diff while running (added removed file): 1	1	autobyteus-server-ts/src/agent-package-definitions/services/agent-package-definition-reloader.ts
+   × tests/unit/agent-package-definitions/agent-package-definition-reloader.test.ts > AgentPackageDefinitionReloader > caps the settle window for a continuous burst 1020ms
+   Test Files  1 failed (1)
+   Tests  1 failed | 16 passed (17)
+   vitest exit 1; source restored: True
+== R2 2026-12-29T17:04:10Z | SD-05 expects 1 failed | agent-package-definition-reloader.test.ts
+   source diff while running (added removed file): 1	1	autobyteus-server-ts/src/agent-package-definitions/services/agent-package-definition-reloader.ts
+   × tests/unit/agent-package-definitions/agent-package-definition-reloader.test.ts > AgentPackageDefinitionReloader > caps the settle window for a continuous burst 1012ms
+   Test Files  1 failed (1)
+   Tests  1 failed | 16 passed (17)
+   vitest exit 1; source restored: True
+== R3 2026-12-29T17:04:11Z | SD-05 expects 1 failed | agent-package-definition-reloader.test.ts
+   source diff while running (added removed file): 1	1	autobyteus-server-ts/src/agent-package-definitions/services/agent-package-definition-reloader.ts
+   × tests/unit/agent-package-definitions/agent-package-definition-reloader.test.ts > AgentPackageDefinitionReloader > reconcilePackageFolder (the watcher's catch-up) > announces nothing and re-reads each folder once for an unchanged
+   Test Files  1 failed (1)
+   Tests  1 failed | 16 passed (17)
+   vitest exit 1; source restored: True
+== R4 2026-12-29T17:04:13Z | SD-05 expects 1 failed | agent-package-definition-reloader.test.ts
+   source diff while running (added removed file): 1	1	autobyteus-server-ts/src/agent-package-definitions/services/agent-package-definition-reloader.ts
+   × tests/unit/agent-package-definitions/agent-package-definition-reloader.test.ts > AgentPackageDefinitionReloader > re-reads a folder a read applied mid-write once after the quiet window, even without a further event 7ms
+   Test Files  1 failed (1)
+   Tests  1 failed | 16 passed (17)
+   vitest exit 1; source restored: True
+== R5 2026-12-29T17:04:15Z | SD-05 expects 1 failed | agent-package-definition-reloader.test.ts
+   source diff while running (added removed file): 1	1	autobyteus-server-ts/src/agent-package-definitions/services/agent-package-definition-reloader.ts
+   × tests/unit/agent-package-definitions/agent-package-definition-reloader.test.ts > AgentPackageDefinitionReloader > keeps the folders of a registered root whose folder is missing, and recovers when it returns 6ms
+   Test Files  1 failed (1)
+   Tests  1 failed | 16 passed (17)
+   vitest exit 1; source restored: True
+== R6 2026-12-29T17:04:16Z | SD-05 expects 11 failed | agent-package-definition-reloader.test.ts
+   source diff while running (added removed file): 1	1	autobyteus-server-ts/src/agent-package-definitions/services/agent-package-definition-reloader.ts
+   × tests/unit/agent-package-definitions/agent-package-definition-reloader.test.ts > AgentPackageDefinitionReloader > populates once on the first read, shared by concurrent reads, without publishing 6ms
+   × tests/unit/agent-package-definitions/agent-package-definition-reloader.test.ts > AgentPackageDefinitionReloader > re-reads a folder a read applied mid-write once after the quiet window, even without a further event 3ms
+   × tests/unit/agent-package-definitions/agent-package-definition-reloader.test.ts > AgentPackageDefinitionReloader > does not publish when a reconcile changes nothing (in-app write echoes) 2ms
+   × tests/unit/agent-package-definitions/agent-package-definition-reloader.test.ts > AgentPackageDefinitionReloader > keeps the last good definition through an invalid edit and publishes the issue 1ms
+   × tests/unit/agent-package-definitions/agent-package-definition-reloader.test.ts > AgentPackageDefinitionReloader > isolates a folder read failure: other folders still reconcile and the failed folder is kept 2ms
+   × tests/unit/agent-package-definitions/agent-package-definition-reloader.test.ts > AgentPackageDefinitionReloader > reloadAllPackages reconciles every folder, coalesces concurrent calls and announces every list 2ms
+   × tests/unit/agent-package-definitions/agent-package-definition-reloader.test.ts > AgentPackageDefinitionReloader > reconcilePackageFolder (the watcher's catch-up) > lists a folder nobody marked after the quiet window, and announc
+   × tests/unit/agent-package-definitions/agent-package-definition-reloader.test.ts > AgentPackageDefinitionReloader > reconcilePackageFolder (the watcher's catch-up) > announces nothing and re-reads each folder once for an unchanged
+   × tests/unit/agent-package-definitions/agent-package-definition-reloader.test.ts > AgentPackageDefinitionReloader > reconcilePackageFolder (the watcher's catch-up) > is applied by the next read before it answers 2ms
+   × tests/unit/agent-package-definitions/agent-package-definition-reloader.test.ts > AgentPackageDefinitionReloader > keeps the folders of a registered root whose folder is missing, and recovers when it returns 2ms
+   Test Files  1 failed (1)
+   Tests  10 failed | 7 passed (17)
+   vitest exit 1; source restored: True
+# code c40c68caa1; command per fault: vitest run <file> --reporter=verbose
+== R6b 2026-12-29T17:04:27Z | SD-05 expects 11 failed | agent-package-definition-reloader.test.ts
+   source diff while running (added removed file): 1	1	autobyteus-server-ts/src/agent-package-definitions/services/agent-package-definition-reloader.ts
+   × tests/unit/agent-package-definitions/agent-package-definition-reloader.test.ts > AgentPackageDefinitionReloader > populates once on the first read, shared by concurrent reads, without publishing 6ms
+   × tests/unit/agent-package-definitions/agent-package-definition-reloader.test.ts > AgentPackageDefinitionReloader > re-reads a folder a read applied mid-write once after the quiet window, even without a further event 3ms
+   × tests/unit/agent-package-definitions/agent-package-definition-reloader.test.ts > AgentPackageDefinitionReloader > does not publish when a reconcile changes nothing (in-app write echoes) 2ms
+   × tests/unit/agent-package-definitions/agent-package-definition-reloader.test.ts > AgentPackageDefinitionReloader > keeps the last good definition through an invalid edit and publishes the issue 1ms
+   × tests/unit/agent-package-definitions/agent-package-definition-reloader.test.ts > AgentPackageDefinitionReloader > isolates a folder read failure: other folders still reconcile and the failed folder is kept 2ms
+   × tests/unit/agent-package-definitions/agent-package-definition-reloader.test.ts > AgentPackageDefinitionReloader > reloadAllPackages reconciles every folder, coalesces concurrent calls and announces every list 1ms
+   × tests/unit/agent-package-definitions/agent-package-definition-reloader.test.ts > AgentPackageDefinitionReloader > reconcilePackageFolder (the watcher's catch-up) > lists a folder nobody marked after the quiet window, and announc
+   × tests/unit/agent-package-definitions/agent-package-definition-reloader.test.ts > AgentPackageDefinitionReloader > reconcilePackageFolder (the watcher's catch-up) > announces nothing and re-reads each folder once for an unchanged
+   × tests/unit/agent-package-definitions/agent-package-definition-reloader.test.ts > AgentPackageDefinitionReloader > reconcilePackageFolder (the watcher's catch-up) > is applied by the next read before it answers 2ms
+   × tests/unit/agent-package-definitions/agent-package-definition-reloader.test.ts > AgentPackageDefinitionReloader > reconcilePackageFolder (the watcher's catch-up) > keeps the last loaded definitions of a package folder that is mi
+   × tests/unit/agent-package-definitions/agent-package-definition-reloader.test.ts > AgentPackageDefinitionReloader > keeps the folders of a registered root whose folder is missing, and recovers when it returns 1ms
+   Test Files  1 failed (1)
+   Tests  11 failed | 6 passed (17)
+   vitest exit 1; source restored: True

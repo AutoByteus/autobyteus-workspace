@@ -9,21 +9,21 @@ import type {
   AgentOrgMemberRefScope,
 } from "../domain/agent-org-definition.js";
 
-export type AgentOrgDefinitionConfigMember = Readonly<{
+type AgentOrgDefinitionConfigMember = Readonly<{
   memberName: string;
   ref: string;
   refType: "agent" | "agent_team";
   refScope: AgentOrgMemberRefScope;
 }>;
 
-export type AgentOrgDefinitionConfigFile = Readonly<{
+type AgentOrgDefinitionConfigFile = Readonly<{
   members: readonly AgentOrgDefinitionConfigMember[];
   handoffs: readonly CollaborationHandoff[];
   avatarUrl: string | null;
   defaultLaunchConfig: DefaultLaunchConfig | null;
 }>;
 
-export class AgentOrgDefinitionConfigParseError extends Error {
+class AgentOrgDefinitionConfigParseError extends Error {
   readonly code = "DEFINITION_CONTRACT_INVALID";
 
   constructor(message: string) {

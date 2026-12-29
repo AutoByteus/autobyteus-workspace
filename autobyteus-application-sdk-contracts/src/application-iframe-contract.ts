@@ -22,6 +22,11 @@ export const APPLICATION_IFRAME_VOICE_INPUT_UPDATE_EVENT = "autobyteus.applicati
  */
 export const APPLICATION_IFRAME_COMPUTER_VIEWER_REQUEST_EVENT = "autobyteus.application.ui.computer-viewer" as const;
 export const APPLICATION_IFRAME_COMPUTER_VIEWER_UPDATE_EVENT = "autobyteus.application.host.computer-viewer" as const;
+/**
+ * AutoByteus tells the page the user's language (autobyteus-1003): once right before the bootstrap, and at each change.
+ * Its own event, because a built page refuses a bootstrap with a key it does not know. Additive within contract "4".
+ */
+export const APPLICATION_IFRAME_LANGUAGE_EVENT = "autobyteus.application.host.language" as const;
 export const APPLICATION_IFRAME_QUERY_CONTRACT_VERSION = "autobyteusContractVersion" as const;
 export const APPLICATION_IFRAME_QUERY_APPLICATION_ID = "autobyteusApplicationId" as const;
 export const APPLICATION_IFRAME_QUERY_IFRAME_LAUNCH_ID = "autobyteusIframeLaunchId" as const;
@@ -145,6 +150,18 @@ export type ApplicationComputerViewerUpdatePayload = {
 export type ApplicationComputerViewerUpdateEnvelope =
   ApplicationIframeEnvelope<ApplicationComputerViewerUpdatePayload> & {
     eventName: typeof APPLICATION_IFRAME_COMPUTER_VIEWER_UPDATE_EVENT;
+  };
+
+export type ApplicationLanguagePayload = {
+  applicationId: string;
+  iframeLaunchId: string;
+  /** The language AutoByteus is shown in, as a language tag: `en` or `zh-CN` today. */
+  language: string;
+};
+
+export type ApplicationLanguageEnvelope =
+  ApplicationIframeEnvelope<ApplicationLanguagePayload> & {
+    eventName: typeof APPLICATION_IFRAME_LANGUAGE_EVENT;
   };
 
 export type ApplicationBootstrapPayload = {
@@ -410,6 +427,18 @@ export const isApplicationComputerViewerUpdateEnvelope = (
   && isApplicationComputerViewerUpdate(value.payload.update)
 );
 
+export const isApplicationLanguageEnvelope = (
+  value: unknown,
+): value is ApplicationLanguageEnvelope => (
+  isApplicationIframeEnvelope(value)
+  && value.contractVersion === APPLICATION_IFRAME_CONTRACT_VERSION
+  && value.eventName === APPLICATION_IFRAME_LANGUAGE_EVENT
+  && hasOnlyKeys(value.payload, ["applicationId", "iframeLaunchId", "language"])
+  && isNonEmptyString(value.payload.applicationId)
+  && isNonEmptyString(value.payload.iframeLaunchId)
+  && isNonEmptyString(value.payload.language)
+);
+
 const isApplicationHostTransport = (
   value: unknown,
 ): value is ApplicationHostTransport => {
@@ -466,68 +495,47 @@ export const isApplicationHostBootstrapEnvelope = (
   && isApplicationBootstrapPayload(value.payload)
 );
 
-export const createApplicationUiReadyEnvelope = (
-  payload: ApplicationUiReadyPayload,
-): ApplicationUiReadyEnvelope => ({
+const createIframeEnvelope = <Name extends string, Payload extends UnknownRecord>(
+  eventName: Name,
+  payload: Payload,
+) => ({
   channel: APPLICATION_IFRAME_CHANNEL,
   contractVersion: APPLICATION_IFRAME_CONTRACT_VERSION,
-  eventName: APPLICATION_IFRAME_READY_EVENT,
+  eventName,
   payload,
-});
+} as const);
+
+export const createApplicationUiReadyEnvelope = (
+  payload: ApplicationUiReadyPayload,
+): ApplicationUiReadyEnvelope => createIframeEnvelope(APPLICATION_IFRAME_READY_EVENT, payload);
 
 export const createApplicationOpenLinkEnvelope = (
   payload: ApplicationOpenLinkPayload,
-): ApplicationOpenLinkEnvelope => ({
-  channel: APPLICATION_IFRAME_CHANNEL,
-  contractVersion: APPLICATION_IFRAME_CONTRACT_VERSION,
-  eventName: APPLICATION_IFRAME_OPEN_LINK_EVENT,
-  payload,
-});
+): ApplicationOpenLinkEnvelope => createIframeEnvelope(APPLICATION_IFRAME_OPEN_LINK_EVENT, payload);
 
 export const createApplicationVoiceInputRequestEnvelope = (
   payload: ApplicationVoiceInputRequestPayload,
-): ApplicationVoiceInputRequestEnvelope => ({
-  channel: APPLICATION_IFRAME_CHANNEL,
-  contractVersion: APPLICATION_IFRAME_CONTRACT_VERSION,
-  eventName: APPLICATION_IFRAME_VOICE_INPUT_REQUEST_EVENT,
-  payload,
-});
+): ApplicationVoiceInputRequestEnvelope => createIframeEnvelope(APPLICATION_IFRAME_VOICE_INPUT_REQUEST_EVENT, payload);
 
 export const createApplicationVoiceInputUpdateEnvelope = (
   payload: ApplicationVoiceInputUpdatePayload,
-): ApplicationVoiceInputUpdateEnvelope => ({
-  channel: APPLICATION_IFRAME_CHANNEL,
-  contractVersion: APPLICATION_IFRAME_CONTRACT_VERSION,
-  eventName: APPLICATION_IFRAME_VOICE_INPUT_UPDATE_EVENT,
-  payload,
-});
+): ApplicationVoiceInputUpdateEnvelope => createIframeEnvelope(APPLICATION_IFRAME_VOICE_INPUT_UPDATE_EVENT, payload);
 
 export const createApplicationComputerViewerRequestEnvelope = (
   payload: ApplicationComputerViewerRequestPayload,
-): ApplicationComputerViewerRequestEnvelope => ({
-  channel: APPLICATION_IFRAME_CHANNEL,
-  contractVersion: APPLICATION_IFRAME_CONTRACT_VERSION,
-  eventName: APPLICATION_IFRAME_COMPUTER_VIEWER_REQUEST_EVENT,
-  payload,
-});
+): ApplicationComputerViewerRequestEnvelope => createIframeEnvelope(APPLICATION_IFRAME_COMPUTER_VIEWER_REQUEST_EVENT, payload);
 
 export const createApplicationComputerViewerUpdateEnvelope = (
   payload: ApplicationComputerViewerUpdatePayload,
-): ApplicationComputerViewerUpdateEnvelope => ({
-  channel: APPLICATION_IFRAME_CHANNEL,
-  contractVersion: APPLICATION_IFRAME_CONTRACT_VERSION,
-  eventName: APPLICATION_IFRAME_COMPUTER_VIEWER_UPDATE_EVENT,
-  payload,
-});
+): ApplicationComputerViewerUpdateEnvelope => createIframeEnvelope(APPLICATION_IFRAME_COMPUTER_VIEWER_UPDATE_EVENT, payload);
+
+export const createApplicationLanguageEnvelope = (
+  payload: ApplicationLanguagePayload,
+): ApplicationLanguageEnvelope => createIframeEnvelope(APPLICATION_IFRAME_LANGUAGE_EVENT, payload);
 
 export const createApplicationHostBootstrapEnvelope = (
   payload: ApplicationBootstrapPayload,
-): ApplicationHostBootstrapEnvelope => ({
-  channel: APPLICATION_IFRAME_CHANNEL,
-  contractVersion: APPLICATION_IFRAME_CONTRACT_VERSION,
-  eventName: APPLICATION_IFRAME_BOOTSTRAP_EVENT,
-  payload,
-});
+): ApplicationHostBootstrapEnvelope => createIframeEnvelope(APPLICATION_IFRAME_BOOTSTRAP_EVENT, payload);
 
 export const readApplicationIframeLaunchHints = (
   search: string,

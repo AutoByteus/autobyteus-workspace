@@ -14,8 +14,6 @@ export type AgentPackageDefinitions = Readonly<{
 
 export const createAgentPackageDefinitions = (input: {
   appConfig: PackageRootConfig;
-  settleQuietMs?: number;
-  settleCapMs?: number;
 }): AgentPackageDefinitions => {
   const store = new AgentPackageDefinitionStore();
   const reloader = new AgentPackageDefinitionReloader({
@@ -26,8 +24,6 @@ export const createAgentPackageDefinitions = (input: {
       agent_org: new AgentOrgFolderReader(),
     },
     listPackageRoots: () => listRegisteredPackageRoots(input.appConfig),
-    settleQuietMs: input.settleQuietMs,
-    settleCapMs: input.settleCapMs,
   });
   return Object.freeze({ store, reloader });
 };

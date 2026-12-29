@@ -15,7 +15,7 @@ import type {
 import { listChildDirNames, readOptionalText } from "../domain/definition-files.js";
 import { duplicatedFolderResult, findPresentDefinitionFolders, isDefinitionFolderName, listDefinitionFolderNames } from "./definition-folder-presence.js";
 
-export const TEAM_DEFINITION_FILES = ["team.md", "team-config.json"] as const;
+const TEAM_DEFINITION_FILES = ["team.md", "team-config.json"] as const;
 
 /**
  * The Team name its local agents carry: the current name when the Team reads, else the name in a
@@ -74,8 +74,6 @@ export const readTeamLocalAgents = async (input: {
  * package definitions; the Team service reads them on demand.
  */
 export class AgentTeamFolderReader implements DefinitionFolderReader<"agent_team"> {
-  readonly kind = "agent_team" as const;
-
   listFolderIds(roots: readonly RegisteredPackageRoot[]): Promise<readonly string[]> {
     return listDefinitionFolderNames(roots, "agent-teams");
   }

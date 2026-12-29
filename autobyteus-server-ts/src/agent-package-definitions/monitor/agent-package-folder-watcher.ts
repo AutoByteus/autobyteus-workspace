@@ -6,7 +6,7 @@ import type { AgentPackageDefinitionKind, RegisteredPackageRoot } from "../domai
 import { errorText, kindFoldersUnreadableError } from "../domain/definition-files.js";
 import { findDefinitionFolderForPath, isWatchedPackagePath, listWatchedLayoutDirectories } from "./agent-package-layout.js";
 
-export type PackageFolderWatchState = "WATCHING" | "FOLDER_MISSING" | "UNAVAILABLE";
+type PackageFolderWatchState = "WATCHING" | "FOLDER_MISSING" | "UNAVAILABLE";
 export type PackageFolderWatchStatus = Readonly<{ state: PackageFolderWatchState; message: string | null }>;
 
 /** The part of the reloader the watcher reports to. It never reads definitions itself. */
@@ -63,7 +63,6 @@ type PackageFolderEntry = {
   /** While armed: the package folder's parent (detects rename away or replacement). While missing: the nearest existing ancestor. */
   presenceWatch: { close(): void } | null;
   identity: string | null;
-  ready: Promise<void>;
   generation: number;
   /** Pending catch-up request; restarted by every arming and every added or removed folder. */
   catchUpTimer: NodeJS.Timeout | null;
@@ -101,7 +100,6 @@ export class AgentPackageFolderWatcher {
   private readonly createWatcher: PackageFolderWatchFactory;
   private readonly createParentFolderWatch: ParentFolderWatchFactory;
   private readonly logger: Pick<Console, "warn">;
-  private readonly catchUpDelayMs: number;
   private chain: Promise<void> = Promise.resolve();
   private closed = false;
 
@@ -110,13 +108,10 @@ export class AgentPackageFolderWatcher {
     createWatcher?: PackageFolderWatchFactory;
     createParentFolderWatch?: ParentFolderWatchFactory;
     logger?: Pick<Console, "warn">;
-    /** Catch-up quiet period; tests shorten it. */
-    catchUpDelayMs?: number;
   }>) {
     this.createWatcher = options.createWatcher ?? defaultWatcherFactory;
     this.createParentFolderWatch = options.createParentFolderWatch ?? defaultParentFolderWatchFactory;
     this.logger = options.logger ?? console;
-    this.catchUpDelayMs = options.catchUpDelayMs ?? PACKAGE_CATCH_UP_DELAY_MS;
   }
 
   /** Starts watching new package folders, stops removed ones, re-arms failed or replaced ones. Never waits for watcher readiness. */
@@ -134,7 +129,7 @@ export class AgentPackageFolderWatcher {
         if (!entry) {
           const created: PackageFolderEntry = {
             root, state: "WATCHING", message: null, watcher: null, presenceWatch: null, identity: null,
-            ready: Promise.resolve(), generation: 0, catchUpTimer: null, coverageRepairedFor: null,
+            generation: 0, catchUpTimer: null, coverageRepairedFor: null,
           };
           this.entries.set(root.rootPath, created);
           await this.arm(created);
@@ -157,12 +152,6 @@ export class AgentPackageFolderWatcher {
   getPackageFolderWatchStatus(rootPath: string): PackageFolderWatchStatus | null {
     const entry = this.entries.get(path.resolve(rootPath)) ?? this.entries.get(rootPath);
     return entry ? Object.freeze({ state: entry.state, message: entry.message }) : null;
-  }
-
-  /** Resolves when every current package folder watch has finished its initial scan (tests and probes). */
-  async whenReady(): Promise<void> {
-    await this.chain;
-    await Promise.all([...this.entries.values()].map((entry) => entry.ready));
   }
 
   close(): Promise<void> {
@@ -246,10 +235,6 @@ export class AgentPackageFolderWatcher {
     entry.watcher = watcher;
     entry.state = "WATCHING";
     entry.message = null;
-    entry.ready = new Promise<void>((resolve) => {
-      watcher.on("ready", () => resolve());
-      watcher.on("error", () => resolve());
-    });
     // "ready" does not mean the OS watches are live: ask for a catch-up re-read once the watch has settled.
     watcher.on("ready", () => {
       if (generation === entry.generation && !this.closed) this.scheduleCatchUp(entry);
@@ -309,7 +294,7 @@ export class AgentPackageFolderWatcher {
     const timer = setTimeout(() => {
       entry.catchUpTimer = null;
       if (this.isStillArmed(entry, generation)) void this.serial(() => this.runCatchUp(entry, generation));
-    }, this.catchUpDelayMs);
+    }, PACKAGE_CATCH_UP_DELAY_MS);
     timer.unref?.();
     entry.catchUpTimer = timer;
   }
@@ -388,7 +373,6 @@ export class AgentPackageFolderWatcher {
     this.clearCatchUp(entry);
     entry.state = "UNAVAILABLE";
     entry.message = `${errorText(error)}. Use Reload after changing this package.`;
-    entry.ready = Promise.resolve();
   }
 
   private becomeMissing(entry: PackageFolderEntry): void {
@@ -396,7 +380,6 @@ export class AgentPackageFolderWatcher {
     entry.state = "FOLDER_MISSING";
     entry.message = MISSING_MESSAGE;
     entry.identity = null;
-    entry.ready = Promise.resolve();
     this.watchAncestor(entry);
   }
 

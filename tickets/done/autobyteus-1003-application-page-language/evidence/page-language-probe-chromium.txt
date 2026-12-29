@@ -1,0 +1,11 @@
+Pass P1 page of SDK 0.9.1, `language` added to the start message: the page does not start
+     {"told":[],"screens":["Preparing application","Application failed to start"],"htmlLang":"","input":null,"loadId":0.9155209119925551,"lastScreen":"!\nAUTOBYTEUS APPLICATION\nApplication failed to start\n\nThe application could not complete runtime startup.\n\nThe Studio application received an invalid bootstrap "}
+Pass P2 page of SDK 0.9.1, language as its own message: starts and works as before
+     {"told":["no language in this SDK"],"screens":["Preparing application","Your beds"],"htmlLang":"","input":"","loadId":0.9511961346729713}
+Pass P3 new SDK: first own screen Chinese (never English), then a switch without a reload; another launch's message ignored
+     {"first":{"told":["zh-CN"],"screens":["Preparing application","你的花圃"],"htmlLang":"zh-CN","input":"","loadId":0.9641050216488888},"then":{"told":["zh-CN","en"],"screens":["Preparing application","你的花圃","Your beds"],"htmlLang":"en","input":"my note","loadId":0.9641050216488888}}
+Pass P4 new SDK, an AutoByteus that says nothing: the browser's language
+     {"told":["zh-CN"],"screens":["Preparing application","你的花圃"],"htmlLang":"zh-CN","input":"","loadId":0.785901493843704}
+Pass P5 new SDK, standalone: the browser's language
+     {"told":["zh-CN"],"screens":["Preparing application","你的花圃"],"htmlLang":"zh-CN","input":"","loadId":0.6892912800297313}
+chromium 145.0.7632.6: 5/5

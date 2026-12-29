@@ -1,0 +1,24 @@
+IMP-06-boundaries | commit 83abd264ac | 2026-12-29 | macOS 26.7.5 arm64, node v22.23.1, pnpm 10.28.2
+pnpm -C autobyteus-web guard:web-boundary
+pnpm -C autobyteus-web guard:localization-boundary
+pnpm -C autobyteus-web audit:localization-literals
+
+> autobyteus@1.5.22-beta.7 guard:web-boundary /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-1003-application-page-language/autobyteus-web
+> node ./scripts/guard-web-boundary.mjs
+
+[guard:web-boundary] Passed.
+
+> autobyteus@1.5.22-beta.7 guard:localization-boundary /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-1003-application-page-language/autobyteus-web
+> node ./scripts/guard-localization-boundary.mjs
+
+[guard:localization-boundary] Passed.
+
+> autobyteus@1.5.22-beta.7 audit:localization-literals /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-1003-application-page-language/autobyteus-web
+> node ./scripts/audit-localization-literals.mjs
+
+[audit:localization-literals] Passed with zero unresolved findings.
+(node:51208) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-1003-application-page-language/autobyteus-web/localization/audit/migrationScopes.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-1003-application-page-language/autobyteus-web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+Exit: 0

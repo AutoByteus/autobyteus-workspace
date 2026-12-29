@@ -1,6 +1,7 @@
 // MSP-1001-1 (autobyteus-1001: AC-008, AC-007, AC-010; UC-006, UC-007). A paired phone whose language is Chinese names
 // each application in Chinese; the same phone in English shows the manifests' own names, as before.
-// Run: `pnpm -C autobyteus-web test:e2e:mobile-shell --cases=MSP-1001-1 --output-dir=<new folder>` after the server and
+// MSP-1003-1: the page itself starts in Chinese despite an English browser (AC-003).
+// Run: `pnpm -C autobyteus-web test:e2e:mobile-shell --cases=MSP-1001-1,MSP-1003-1 --output-dir=<new folder>` after the server and
 // mobile builds.
 //
 // Stack (owned by the case, removed at its end): one node (apps1001) on the scripted AGY CLI with four applications
@@ -35,11 +36,11 @@ const APPLICATIONS = {
   'broken-probe': { name: 'Broken Probe', description: 'Refused.' },
 };
 
-const buildPackage = async (workDir, id) => {
+const buildPackage = async (workDir, id, pageEntry) => {
   const built = buildConfigurationProbePackage({ destination: path.join(workDir, `package-${id}`), applicationId: id, fields: [] });
   const esbuild = createRequire(path.join(repoRoot, 'autobyteus-application-devkit/package.json'))('esbuild');
-  const entry = path.join(workDir, 'page-1001.mjs');
-  await fs.writeFile(entry, PAGE);
+  const entry = pageEntry ?? path.join(workDir, 'page-1001.mjs');
+  if (!pageEntry) await fs.writeFile(entry, PAGE);
   await esbuild.build({ entryPoints: [entry], bundle: true, format: 'esm', outfile: path.join(built.applicationRoot, 'ui', 'app.js'), logLevel: 'silent',
     nodePaths: [path.join(repoRoot, 'autobyteus-application-devkit/node_modules'), path.join(repoRoot, 'node_modules')],
     alias: { '@autobyteus/application-frontend-sdk': path.join(repoRoot, 'autobyteus-application-frontend-sdk/dist') } });
@@ -55,38 +56,46 @@ const buildPackage = async (workDir, id) => {
  *   `evidence`, `waitFor`, `assert`, `redact`.
  */
 export const runMobileApplications1001Cases = async ({ runCase, serverAt, freePort, chromium, executablePath, outputDir, evidence, waitFor, assert, redact }) => {
-  await runCase('MSP-1001-1', async () => {
+  await runCase('MSP-1001-1', () => openGarden('MSP-1001-1'));
+  await runCase('MSP-1003-1', () => openGarden('MSP-1003-1'));
+
+  async function openGarden(caseId) {
+    const bilingual = caseId === 'MSP-1003-1';
+    const nodeName = bilingual ? 'apps1003' : 'apps1001';
     const hidePass = text => redact(String(text)).replace(/pp\.device_[0-9a-f]+\.[A-Za-z0-9_-]+/g, 'pp.…');
     let node = null;
     let browser = null;
     try {
-      node = await serverAt('apps1001', await freePort());
+      node = await serverAt(nodeName, await freePort());
       const workDir = path.dirname(node.dataDir);
+      const entry = bilingual ? fileURLToPath(new URL('../helpers/bilingual-application-page.mjs', import.meta.url)) : undefined;
       const packages = {};
-      for (const id of Object.keys(APPLICATIONS)) {
-        packages[id] = await buildPackage(workDir, id);
+      for (const id of bilingual ? ['garden-planner'] : Object.keys(APPLICATIONS)) {
+        packages[id] = await buildPackage(workDir, id, entry);
         await node.gql('mutation($input: ImportApplicationPackageInput!){importApplicationPackage(input:$input){packageId}}', { input: { sourceKind: 'LOCAL_PATH', source: packages[id].packageRoot } });
       }
       const installed = (await node.gql('query{listApplications{id localApplicationId}}')).listApplications;
       const ids = Object.fromEntries(installed.map(entry => [entry.localApplicationId, entry.id]));
-      // Two installed applications become refused ones: a contract AutoByteus does not support, and wrong translations.
-      const edit = (id, change) => fs.writeFile(packages[id].manifestPath, JSON.stringify({ ...packages[id].manifest, ...change }, null, 2));
-      await edit('radar-probe', { ui: { ...packages['radar-probe'].manifest.ui, frontendSdkContractVersion: '6' } });
-      await edit('broken-probe', { translations: { 'zh-cn': { name: '坏的' } } });
-      await node.stop();
-      await node.start();
-      for (const id of ['garden-planner', 'zebra-notes']) {
+      if (!bilingual) {
+        // Two installed applications become refused ones: a contract AutoByteus does not support, and wrong translations.
+        const edit = (id, change) => fs.writeFile(packages[id].manifestPath, JSON.stringify({ ...packages[id].manifest, ...change }, null, 2));
+        await edit('radar-probe', { ui: { ...packages['radar-probe'].manifest.ui, frontendSdkContractVersion: '6' } });
+        await edit('broken-probe', { translations: { 'zh-cn': { name: '坏的' } } });
+        await node.stop();
+        await node.start();
+      }
+      for (const id of bilingual ? ['garden-planner'] : ['garden-planner', 'zebra-notes']) {
         const ready = await node.rest('POST', `/applications/${encodeURIComponent(ids[id])}/backend/ensure-ready`);
-        assert(ready.status === 200, `apps1001: ${id} is ready`, ready.status);
+        assert(ready.status === 200, `${nodeName}: ${id} is ready`, ready.status);
       }
 
       const origin = `http://${PHONE_HOST}:${node.port}`;
       const settings = await node.rest('PUT', '/remote-access/settings', { phoneAccessEnabled: true });
-      assert(settings.status === 200, 'apps1001 Phone Access on', settings.status);
+      assert(settings.status === 200, 'Phone Access on', settings.status);
       const pairing = await node.rest('POST', '/remote-access/pairing-sessions', { connectionWay: 'local_network', serverBaseUrl: origin, serverName: 'Apps Test Node', trustedPrivateHttpAcknowledged: true });
-      assert(pairing.status === 201 && pairing.body.mobileUrl, 'apps1001 pairing session', pairing.status);
+      assert(pairing.status === 201 && pairing.body.mobileUrl, 'pairing session', pairing.status);
       browser = await chromium.launch({ headless: true, executablePath, args: ['--no-sandbox', '--disable-dev-shm-usage', `--host-resolver-rules=MAP ${PHONE_HOST} 127.0.0.1`] });
-      /** A phone whose system language is `locale`; AutoByteus was never told a language, so it follows it. */
+      /** The first case follows the system language; the bilingual page tests an explicit choice. */
       const openPhone = async (locale, storageState) => {
         const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2, timezoneId: 'UTC', locale, ...(storageState ? { storageState } : {}) });
         const page = await context.newPage();
@@ -94,9 +103,9 @@ export const runMobileApplications1001Cases = async ({ runCase, serverAt, freePo
         page.on('console', message => {
           if (message.type() !== 'error') return;
           const favicon = /status of 401/.test(message.text()) && (message.location()?.url ?? '').endsWith('/favicon.ico');
-          evidence.browserErrors.push({ case: 'MSP-1001-1', line: hidePass(`apps1001 phone console: ${message.text()}`), known: favicon });
+          evidence.browserErrors.push({ case: caseId, line: hidePass(`${nodeName} phone console: ${message.text()}`), known: favicon });
         });
-        page.on('pageerror', error => evidence.browserErrors.push({ case: 'MSP-1001-1', line: hidePass(`apps1001 pageerror ${error.message}`), known: false }));
+        page.on('pageerror', error => evidence.browserErrors.push({ case: caseId, line: hidePass(`${nodeName} pageerror ${error.message}`), known: false }));
         return { context, page };
       };
       const openList = async page => {
@@ -109,15 +118,34 @@ export const runMobileApplications1001Cases = async ({ runCase, serverAt, freePo
       const listIn = async (page, names) => {
         await waitFor('the four rows', async () => (await rows(page).count()) === names.length, 60_000);
         const texts = await rowTexts(page);
-        assert(names.every((name, index) => texts[index].includes(name)), `apps1001: rows in order ${names.join(', ')}`, texts);
+        assert(names.every((name, index) => texts[index].includes(name)), `${nodeName}: rows in order ${names.join(', ')}`, texts);
         return texts;
       };
 
-      const chinese = await openPhone('zh-CN');
+      // An English browser makes an absent host message observable: navigator.language is NOT zh-CN.
+      const chinese = bilingual ? await openPhone('en-US', { cookies: [], origins: [
+        { origin, localStorage: [{ name: 'autobyteus.localization.preference-mode', value: 'zh-CN' }] },
+      ] }) : await openPhone('zh-CN');
       const page = chinese.page;
       await page.goto(pairing.body.mobileUrl, { waitUntil: 'domcontentloaded', timeout: 120_000 });
       await page.locator(sel('mobile-pair-button')).click({ timeout: 60_000 });
       await openList(page);
+      if (bilingual) {
+        const row = page.locator(sel(`mobile-application-row-${ids['garden-planner']}`));
+        await row.waitFor();
+        assert((await row.innerText()).includes('花园规划'), 'phone shell in Chinese');
+        await row.tap();
+        await page.locator(`${sel('mobile-application-screen')}[data-state="open"]`).waitFor({ timeout: 90_000 });
+        const heading = page.frameLocator('iframe').locator('#beds');
+        await heading.waitFor({ timeout: 90_000 });
+        const first = await heading.evaluate(el => ({
+          browser: navigator.language, lang: document.documentElement.lang, text: el.innerText, history: window.__renders,
+        }));
+        assert(first.browser === 'en-US' && first.lang === 'zh-CN' && first.text === '你的花圃'
+          && first.history.length === 1 && first.history[0].tag === 'zh-CN', 'Chinese first own screen', first);
+        await page.screenshot({ path: path.join(outputDir, 'MSP-1003-1-first.png') });
+        return first;
+      }
       // By shown name in zh-CN (斑 ban, 花 hua); refused rows after the runnable ones (雷 before Latin).
       const zhRows = await listIn(page, ['斑马笔记', '花园规划', '雷达探针', 'Broken Probe']);
       assert(zhRows[0].includes('Striped notes.') && zhRows[1].includes('规划你的花圃。'), 'apps1001: each text in Chinese, else the manifest\'s', zhRows);
@@ -155,5 +183,5 @@ export const runMobileApplications1001Cases = async ({ runCase, serverAt, freePo
       if (browser) await browser.close().catch(() => undefined);
       if (node) await node.stop();
     }
-  });
+  }
 };

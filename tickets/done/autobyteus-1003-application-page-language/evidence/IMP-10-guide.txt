@@ -1,0 +1,25 @@
+IMP-10-guide | commit 83abd264ac | 2026-12-29 | macOS 26.7.5 arm64, node v22.23.1, pnpm 10.28.2
+out=/private/tmp/ab1003-impl-Bcb6zn/guide
+mkdir -p "$out/node_modules/@autobyteus"
+ln -s "$PWD/autobyteus-application-frontend-sdk" "$out/node_modules/@autobyteus/application-frontend-sdk"
+sed -n "/^## Your page in the user's language/,/^## Required extensions/p" docs/custom-application-development.md | sed -n '/^```ts$/,/^```$/p' | sed '1d;$d' > "$out/example.mts"
+test -s "$out/example.mts"
+cat "$out/example.mts"
+autobyteus-application-frontend-sdk/node_modules/.bin/tsc --module NodeNext --target ES2022 --strict --skipLibCheck --noEmit "$out/example.mts"
+import { startApplication } from '@autobyteus/application-frontend-sdk'
+
+startApplication({
+  rootElement: document.getElementById('app'),
+  onBootstrapped: ({ rootElement, language }) => {
+    const heading = document.createElement('h1')
+    rootElement.replaceChildren(heading)
+    const show = (tag: string) => {
+      const chinese = tag === 'zh-CN' || tag === 'zh'
+      document.documentElement.lang = chinese ? 'zh-CN' : 'en'
+      heading.textContent = chinese ? '你的花圃' : 'Your beds'
+    }
+    show(language.current())
+    language.onChange(show)
+  },
+})
+Exit: 0

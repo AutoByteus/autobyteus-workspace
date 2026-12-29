@@ -1,4 +1,5 @@
 import type { ApplicationBackendCalls, ApplicationRuntimeBootstrap } from "@autobyteus/application-sdk-contracts";
+import type { ApplicationLanguage } from "../application-language.js";
 import type { ApplicationClient } from "../application-client.js";
 
 export type ApplicationRootElement = HTMLElement;
@@ -13,6 +14,8 @@ export type ApplicationBootstrappedContext<D extends ApplicationBackendCalls = A
    * checks it as it checks a link click; in a standalone page it opens a new tab. Only `http:`/`https:` addresses.
    */
   openExternalLink: (url: string) => void;
+  /** The user's language, known before the first screen, and its changes (autobyteus-1003). */
+  language: ApplicationLanguage;
 };
 
 export type StartApplicationOptions<D extends ApplicationBackendCalls = ApplicationBackendCalls> = {

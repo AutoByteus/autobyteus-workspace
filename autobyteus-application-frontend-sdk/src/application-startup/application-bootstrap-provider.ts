@@ -1,9 +1,12 @@
 import type { ApplicationRuntimeBootstrap } from "@autobyteus/application-sdk-contracts";
+import type { ApplicationLanguageSource } from "../application-language.js";
 import type { ApplicationExternalLinks, ApplicationLinksWindow } from "../application-external-links.js";
 import type { ApplicationVoiceInput } from "../application-voice-input.js";
 import type { HostComputerViewer } from "../host-computer-viewer.js";
 
 export type ApplicationBootstrapProvider = {
+  /** Listen before `acquire`: the host sends the language before the bootstrap. */
+  createLanguage: () => ApplicationLanguageSource;
   acquire: (signal: AbortSignal) => Promise<ApplicationRuntimeBootstrap>;
   /** After bootstrap: how this page opens outside links (autobyteus-749). */
   createExternalLinks: () => ApplicationExternalLinks;
@@ -25,6 +28,7 @@ export type ApplicationStartupWindow = ApplicationLinksWindow & {
     protocol: string;
     search: string;
   };
+  navigator: { language: string };
   parent: unknown;
   fetch: typeof fetch;
   postMessage?: (message: unknown, targetOrigin: string) => void;

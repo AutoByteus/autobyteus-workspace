@@ -562,6 +562,9 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
   starts, whatever AutoByteus's language is.
 - **Shown name** (of an application, autobyteus-1001): the name AutoByteus's screens use: `translations.<language>.name`
   of its `application.json` for AutoByteus's language, else the manifest name. The web computes it; nothing stores it.
+- **Language** (of an application's page, autobyteus-1003): the language tag AutoByteus shows in this window
+  (`en` or `zh-CN` today), or the browser's tag at startup when the page receives no language from AutoByteus.
+  The page reads it through the frontend SDK's `language.current()` and listens for switches with `language.onChange`.
 - **Required extension** (of an application, autobyteus-72): an extension id in `requiredExtensions` of
   `application.json`. It only informs: the application's screens and page say when it is not ready, and no entry,
   launch or update depends on it. Its states on a node: `ready`, `notInstalled`, `off`, `notReady`,

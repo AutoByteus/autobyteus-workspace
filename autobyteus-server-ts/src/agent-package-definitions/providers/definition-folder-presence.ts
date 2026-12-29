@@ -7,7 +7,7 @@ import type {
 } from "../domain/agent-package-definition-types.js";
 import { listChildDirNames, pathExists } from "../domain/definition-files.js";
 
-export type PresentDefinitionFolder = Readonly<{ root: RegisteredPackageRoot; folderDir: string }>;
+type PresentDefinitionFolder = Readonly<{ root: RegisteredPackageRoot; folderDir: string }>;
 
 /** True when a folder name can be a definition folder (templates start with `_`). */
 export const isDefinitionFolderName = (name: string): boolean => name.length > 0 && !name.startsWith("_");

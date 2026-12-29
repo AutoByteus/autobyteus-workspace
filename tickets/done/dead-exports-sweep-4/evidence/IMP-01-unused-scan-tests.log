@@ -1,0 +1,45 @@
+# IMP-01 | f6f5405ba5 | 2026-12-29T16:42:37Z | Linux aarch64, Node v22.23.5, env -i, empty HOME, uid 0
+# (repository root) node /home/autobyteus/data/memory/semantic/team-local-agent%3Asoftware-engineering-team%3Aimplementation-engineer/scripts/unused-scan.cjs autobyteus-server-ts tsconfig.tests.json  /home/autobyteus/.cache/imp152/changed-tests.txt
+changed TS files: 8; files read for uses: 8; leads: 41
+key-all  autobyteus-server-ts/tests/integration/agent-package-definitions/package-auto-refresh.integration.test.ts:112 getAppDataDir
+key-all  autobyteus-server-ts/tests/integration/agent-package-definitions/package-auto-refresh.integration.test.ts:113 getAgentsDir
+key-all  autobyteus-server-ts/tests/integration/agent-package-definitions/package-auto-refresh.integration.test.ts:114 getAgentTeamsDir
+key-all  autobyteus-server-ts/tests/integration/agent-package-definitions/package-auto-refresh.integration.test.ts:115 getAgentOrgsDir
+key-all  autobyteus-server-ts/tests/integration/agent-package-definitions/package-auto-refresh.integration.test.ts:116 getAgentMdPath
+key-all  autobyteus-server-ts/tests/integration/agent-package-definitions/package-auto-refresh.integration.test.ts:117 getAgentConfigPath
+key-all  autobyteus-server-ts/tests/integration/agent-package-definitions/package-auto-refresh.integration.test.ts:118 getRegisteredAgentPackageRoots
+key-all  autobyteus-server-ts/tests/integration/agent-package-definitions/package-auto-refresh.integration.test.ts:119 getAdditionalAgentPackageRoots
+key-all  autobyteus-server-ts/tests/integration/agent-package-definitions/package-auto-refresh.integration.test.ts:120 get
+key-all  autobyteus-server-ts/tests/integration/agent-package-definitions/package-auto-refresh.integration.test.ts:341 conflicts
+key-all  autobyteus-server-ts/tests/integration/agent-package-definitions/package-auto-refresh.integration.test.ts:341 notices
+key-all  autobyteus-server-ts/tests/unit/agent-org-definition/agent-org-owned-definition-correlation.test.ts:17 memberName
+key-all  autobyteus-server-ts/tests/unit/agent-org-definition/agent-org-owned-definition-correlation.test.ts:17 ref
+key-all  autobyteus-server-ts/tests/unit/agent-org-definition/agent-org-owned-definition-correlation.test.ts:17 refScope
+key-all  autobyteus-server-ts/tests/unit/agent-org-definition/agent-org-owned-definition-correlation.test.ts:17 refType
+key-all  autobyteus-server-ts/tests/unit/agent-org-definition/agent-org-owned-definition-correlation.test.ts:19 avatarUrl
+key-all  autobyteus-server-ts/tests/unit/agent-org-definition/agent-org-owned-definition-correlation.test.ts:19 defaultLaunchConfig
+key-all  autobyteus-server-ts/tests/unit/agent-org-definition/agent-org-owned-definition-correlation.test.ts:19 handoffs
+key-all  autobyteus-server-ts/tests/unit/agent-org-definition/agent-org-owned-definition-correlation.test.ts:19 members
+member   autobyteus-server-ts/tests/integration/agent-package-definitions/package-auto-refresh.integration.test.ts:52 ref
+member   autobyteus-server-ts/tests/integration/agent-package-definitions/package-auto-refresh.integration.test.ts:52 refScope
+member   autobyteus-server-ts/tests/integration/agent-package-definitions/package-auto-refresh.integration.test.ts:53 from
+member   autobyteus-server-ts/tests/integration/agent-package-definitions/package-auto-refresh.integration.test.ts:53 rules
+member   autobyteus-server-ts/tests/integration/agent-package-definitions/package-auto-refresh.integration.test.ts:53 to
+member   autobyteus-server-ts/tests/unit/agent-definition/agent-definition-service-processors.test.ts:16 getOrderedProcessorOptions
+member   autobyteus-server-ts/tests/unit/agent-definition/agent-definition-service-processors.test.ts:27 getTemplates
+member   autobyteus-server-ts/tests/unit/agent-definition/agent-definition-service-processors.test.ts:28 listApplicationOwnedTeamLocalAgents
+member   autobyteus-server-ts/tests/unit/agent-definition/agent-definition-service-processors.test.ts:30 delete
+member   autobyteus-server-ts/tests/unit/agent-definition/agent-definition-service-processors.test.ts:49 notifyChanged
+member   autobyteus-server-ts/tests/unit/agent-definition/agent-definition-service-processors.test.ts:7 isMandatory
+member   autobyteus-server-ts/tests/unit/agent-definition/agent-definition-service-processors.test.ts:7 name
+member   autobyteus-server-ts/tests/unit/agent-package-definitions/agent-package-definition-reloader.test.ts:42 listFolderIds
+member   autobyteus-server-ts/tests/unit/agent-package-definitions/agent-package-definition-reloader.test.ts:43 readFolder
+member   autobyteus-server-ts/tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts:60 on
+member   autobyteus-server-ts/tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts:66 getWatched
+member   autobyteus-server-ts/tests/unit/agent-package-definitions/definition-folder-readers.test.ts:36 memberName
+member   autobyteus-server-ts/tests/unit/agent-package-definitions/definition-folder-readers.test.ts:36 ref
+member   autobyteus-server-ts/tests/unit/agent-package-definitions/definition-folder-readers.test.ts:36 refScope
+member   autobyteus-server-ts/tests/unit/agent-package-definitions/definition-folder-readers.test.ts:36 refType
+no-call  autobyteus-server-ts/tests/integration/agent-package-definitions/package-auto-refresh.integration.test.ts:120 get(fallback)
+supplied autobyteus-server-ts/tests/integration/agent-package-definitions/package-auto-refresh.integration.test.ts:30 changedLists
+# exit 0

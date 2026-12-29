@@ -32,8 +32,6 @@ type OrgConfig = ReturnType<typeof readAgentOrgDefinitionConfig>;
  * registered agent package is an issue-only duplicate.
  */
 export class AgentOrgFolderReader implements DefinitionFolderReader<"agent_org"> {
-  readonly kind = "agent_org" as const;
-
   listFolderIds(roots: readonly RegisteredPackageRoot[]): Promise<readonly string[]> {
     return listDefinitionFolderNames(roots, "agent-orgs");
   }

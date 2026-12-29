@@ -11,7 +11,7 @@ import { readPackageAvatar } from "../../agent-package-definitions/domain/defini
 const ORG_FILES = ["org.md", "org-config.json"] as const;
 
 /** The AgentOrg revision used for optimistic concurrency: a hash of its two definition files. */
-export const orgRevisionFor = (files: Readonly<Record<(typeof ORG_FILES)[number], string>>): string => {
+const orgRevisionFor = (files: Readonly<Record<(typeof ORG_FILES)[number], string>>): string => {
   const hash = createHash("sha256");
   for (const name of [...ORG_FILES].sort()) hash.update(name).update("\0").update(files[name]).update("\0");
   return hash.digest("hex");

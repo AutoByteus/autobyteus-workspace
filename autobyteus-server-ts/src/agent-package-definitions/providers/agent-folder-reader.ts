@@ -9,7 +9,7 @@ import type {
 import { listChildDirNames } from "../domain/definition-files.js";
 
 /** True when an agent folder name can be a definition folder (templates start with `_`). */
-export const isAgentFolderName = (name: string): boolean => name.length > 0 && !name.startsWith("_");
+const isAgentFolderName = (name: string): boolean => name.length > 0 && !name.startsWith("_");
 
 /**
  * Shared agent folders: the first registered agent package where the ID is present wins
@@ -17,8 +17,6 @@ export const isAgentFolderName = (name: string): boolean => name.length > 0 && !
  * the agent service reads them on demand.
  */
 export class AgentFolderReader implements DefinitionFolderReader<"agent"> {
-  readonly kind = "agent" as const;
-
   async listFolderIds(roots: readonly RegisteredPackageRoot[]): Promise<readonly string[]> {
     const ids = new Set<string>();
     for (const root of roots) {
