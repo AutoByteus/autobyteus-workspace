@@ -65,6 +65,7 @@ const createTestRootSettingsStore = (defaultRoot: string): AgentPackageRootSetti
   new AgentPackageRootSettingsStore(
     {
       getAppDataDir: () => defaultRoot,
+      getAppRootDir: () => path.join(defaultRoot, "app-root"),
       getRegisteredAgentPackageRoots: () => parseAdditionalRoots(),
       get: (key: string, defaultValue?: string) => process.env[key] ?? defaultValue,
     },
@@ -400,7 +401,6 @@ describe("Agent package private skills GraphQL e2e", () => {
 
     delete process.env.AUTOBYTEUS_AGENT_PACKAGE_ROOTS;
     delete process.env.AUTOBYTEUS_SKILLS_PATHS;
-    AgentPackageService.resetInstance();
     SkillService.resetInstance();
     await AgentDefinitionService.getInstance().reloadAgentPackageDefinitions();
   });
@@ -429,10 +429,10 @@ describe("Agent package private skills GraphQL e2e", () => {
     cleanupPaths.add(registryRoot);
     cleanupPaths.add(externalRoot);
 
-    AgentPackageService.getInstance({
+    vi.spyOn(AgentPackageService, "getInstance").mockReturnValue(new AgentPackageService({
       rootSettingsStore: createTestRootSettingsStore(dataRoot),
       registryStore: createTestRegistryStore(registryRoot),
-    });
+    }));
 
     return { registryRoot, externalRoot };
   };

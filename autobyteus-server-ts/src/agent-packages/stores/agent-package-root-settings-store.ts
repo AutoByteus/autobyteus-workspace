@@ -6,7 +6,7 @@ import { resolveBundledApplicationResourceRoot } from "../../application-bundles
 type AppConfigLike = {
   getAppDataDir(): string;
   getRegisteredAgentPackageRoots(): string[];
-  getAppRootDir?: () => string;
+  getAppRootDir(): string;
   get(key: string, defaultValue?: string): string | undefined;
 };
 
@@ -50,10 +50,7 @@ export class AgentPackageRootSettingsStore {
     return path.resolve(this.config.getAppDataDir());
   }
 
-  private getBuiltInApplicationRootPath(): string | null {
-    if (typeof this.config.getAppRootDir !== "function") {
-      return null;
-    }
+  private getBuiltInApplicationRootPath(): string {
     return resolveBundledApplicationResourceRoot(this.config.getAppRootDir());
   }
 

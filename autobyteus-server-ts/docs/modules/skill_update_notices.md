@@ -71,7 +71,7 @@ Out of scope:
 ## Change Detection
 
 - **Watched folders.** `SkillFolderWatcher` runs **one chokidar instance per used skill folder**. A folder is watched only while at least one tracked run uses it. When the last such run ends, that folder's instance is closed, which releases exactly its OS handles and drops any pending change for it. Folders still in use keep their instance, so there is no watch gap.
-- **Settle window.** Changes are reported after **1000 ms of quiet, capped at 3000 ms** from the first pending change. Both are injectable for tests. A deleted skill folder is reported as that folder.
+- **Settle window.** Changes are reported after **1000 ms of quiet, capped at 3000 ms** from the first pending change. A deleted skill folder is reported as that folder.
 - **Ignored noise:** `.git`, `node_modules`, `.venv`, `venv`, `__pycache__`, `.pytest_cache`, `.mypy_cache`, `dist`, `build`, `.DS_Store`, `*.swp`, `*~`, `.#*`, and whatever the skill folder's own `.gitignore` excludes (through the existing `GitIgnoreStrategy`). Legitimate folders such as `lib/` or `env/` are not ignored.
 - **No-op saves.** Files are compared by SHA-256, so a save with identical content produces no notice.
 - **Re-resolution by name.** On a settled change, the service re-resolves each affected skill **by name**:

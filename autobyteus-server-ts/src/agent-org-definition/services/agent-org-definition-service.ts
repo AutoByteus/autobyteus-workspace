@@ -30,7 +30,6 @@ type AgentOrgAdmissionEntry = Readonly<{
   issue: DefinitionLoadIssue | null;
   definitionPath: string;
   packageRoot: string;
-  sourceClass: "server_data" | "implementation_repository" | "registered_package";
 }>;
 
 export class AgentOrgDefinitionService {
@@ -86,7 +85,6 @@ export class AgentOrgDefinitionService {
       issue: entry.issue,
       definitionPath: entry.definition?.source?.definitionPath ?? entry.issue?.definitionPath ?? entry.location.folderDir,
       packageRoot: entry.location.packageRoot,
-      sourceClass: entry.location.sourceClass,
     }));
   }
 

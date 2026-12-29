@@ -1,9 +1,7 @@
 import type { AgentTeamDefinition } from "../../agent-team-definition/domain/agent-team-definition.js";
 import type { AgentOrgDefinition } from "../../agent-org-definition/domain/agent-org-definition.js";
-import type { DefinitionSourceClass } from "./definition-source-descriptor.js";
 
 export type RootSubjectKind = "agent_team" | "agent_org";
-export type DefinitionExpectedFamily = "agent_team" | "agent_org";
 export type DefinitionAdmissionDiagnosticCode =
   | "DEFINITION_FAMILY_MISMATCH"
   | "DEFINITION_CONTRACT_INVALID"
@@ -22,15 +20,12 @@ export type AvailableDefinitionAdmissionResult = Readonly<{
 export type UnavailableDefinitionAdmissionResult = Readonly<{
   status: "unavailable";
   subjectKind: RootSubjectKind;
-  sourceClass: DefinitionSourceClass;
   packageRoot: string;
   definitionPath: string;
-  definitionId?: string;
-  expectedFamily: DefinitionExpectedFamily;
+  definitionId: string;
   code: DefinitionAdmissionDiagnosticCode;
   reason: string;
   dependencyChain: readonly string[];
-  ownerAction: string;
 }>;
 
 export type DefinitionAdmissionResult =

@@ -7,7 +7,6 @@ import type { FastifyInstance } from "fastify";
 import { create } from "tar";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { appConfigProvider } from "../../../../src/config/app-config-provider.js";
-import { AgentPackageService } from "../../../../src/agent-packages/services/agent-package-service.js";
 import { SkillSourceService } from "../../../../src/skills/services/skill-source-service.js";
 import { SkillService } from "../../../../src/skills/services/skill-service.js";
 import { setGitHubRateLimitGateForTests } from "../../../../src/integrations/github/github-rate-limit-gate.js";
@@ -175,7 +174,7 @@ describe("Package pictures through the real GitHub import and update (fake GitHu
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
     setGitHubRateLimitGateForTests(null);
-    for (const owner of [AgentPackageService, SkillSourceService, SkillService]) owner.resetInstance();
+    for (const owner of [SkillSourceService, SkillService]) owner.resetInstance();
     appConfigProvider.resetForTests();
     for (const [key, value] of savedEnv) { if (value === undefined) delete process.env[key]; else process.env[key] = value; }
     if (base) await fs.rm(base, { recursive: true, force: true });

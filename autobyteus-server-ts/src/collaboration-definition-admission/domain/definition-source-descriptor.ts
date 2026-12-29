@@ -10,14 +10,8 @@ export type DefinitionSourceClass =
   | "implementation_repository"
   | "registered_package";
 
-export type DefinitionMutationOwner =
-  | "server_definition_migration_and_provider"
-  | "implementation_change"
-  | "package_author";
-
 export type DefinitionSourceDescriptor = Readonly<{
   sourceClass: DefinitionSourceClass;
-  mutationOwner: DefinitionMutationOwner;
   packageRoot: string;
   definitionPath: string;
 }>;
@@ -32,14 +26,8 @@ export const createDefinitionSourceDescriptor = (input: {
   if (definitionPath !== packageRoot && !definitionPath.startsWith(`${packageRoot}${path.sep}`)) {
     throw new Error("Definition path must be contained by its registered package root.");
   }
-  const mutationOwner: DefinitionMutationOwner = input.sourceClass === "server_data"
-    ? "server_definition_migration_and_provider"
-    : input.sourceClass === "implementation_repository"
-      ? "implementation_change"
-      : "package_author";
   return Object.freeze({
     sourceClass: input.sourceClass,
-    mutationOwner,
     packageRoot,
     definitionPath,
   });

@@ -6,10 +6,10 @@ import type { SeenSkillVersions, SkillFolderSnapshot } from "../domain/skill-upd
 export const SEEN_SKILL_VERSIONS_FILE_NAME = "seen_skill_versions.json";
 
 /** A run as far as its seen-versions record is concerned. */
-export type SeenSkillVersionsOwner = Readonly<{ runId: string; memoryDir: string | null }>;
+type SeenSkillVersionsOwner = Readonly<{ runId: string; memoryDir: string | null }>;
 
 /** `written`; `folder_missing` (no memory folder yet, retry later); `aborted` (stopped by `shouldContinue`). */
-export type SeenSkillVersionsWriteResult = "written" | "folder_missing" | "aborted";
+type SeenSkillVersionsWriteResult = "written" | "folder_missing" | "aborted";
 
 type StoredSkill = { skillDir: string; skillMdPath: string; files: Record<string, string> };
 
@@ -55,7 +55,7 @@ export class SeenSkillVersionsStore {
   async write(
     owner: SeenSkillVersionsOwner,
     versions: SeenSkillVersions,
-    shouldContinue: () => boolean = () => true,
+    shouldContinue: () => boolean,
   ): Promise<SeenSkillVersionsWriteResult> {
     if (!owner.memoryDir) {
       this.inMemory.set(owner.runId, new Map(versions));

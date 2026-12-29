@@ -21,7 +21,7 @@ import type { GitHubAgentPackageInstaller } from "../installers/github-agent-pac
 export const KEPT_BACKUPS = 5;
 const KINDS = ["agent", "agent_team", "agent_org"] as const satisfies readonly AgentPackageDefinitionKind[];
 
-export type PackageEditCaptureInput = Readonly<{
+type PackageEditCaptureInput = Readonly<{
   source: GitHubRepositorySource;
   /** The commit the package was installed from; null for a package installed before revision tracking. */
   installedRevision: string | null;
@@ -84,18 +84,14 @@ const sameBytes = async (left: string, right: string): Promise<boolean> => {
  * backed up, with a warning.
  */
 export class PackageEditCapture {
-  private readonly readers: DefinitionFolderReaders;
+  private readonly readers: DefinitionFolderReaders = { agent: new AgentFolderReader(), agent_team: new AgentTeamFolderReader(), agent_org: new AgentOrgFolderReader() };
 
   constructor(private readonly deps: {
     installer: Pick<GitHubAgentPackageInstaller, "downloadRevision">;
     personalSettings: () => Pick<PersonalSettingsService, "captureFromPackageEdits">;
     appDataDir?: () => string;
-    readers?: DefinitionFolderReaders;
-    now?: () => Date;
     logger?: Logger;
-  }) {
-    this.readers = deps.readers ?? { agent: new AgentFolderReader(), agent_team: new AgentTeamFolderReader(), agent_org: new AgentOrgFolderReader() };
-  }
+  }) {}
 
   async captureAndBackUp(input: PackageEditCaptureInput): Promise<void> {
     if (!input.installedRevision) {
@@ -195,7 +191,7 @@ export class PackageEditCapture {
   /** `<UTC time>`, or `<UTC time>-<n>` when a backup of the same second exists. */
   private async newBackupDir(backupsDir: string): Promise<string> {
     await fs.mkdir(backupsDir, { recursive: true });
-    const time = compactUtcTime(this.deps.now?.() ?? new Date());
+    const time = compactUtcTime(new Date());
     for (let attempt = 1; ; attempt += 1) {
       const candidate = path.join(backupsDir, attempt === 1 ? time : `${time}-${attempt}`);
       try {

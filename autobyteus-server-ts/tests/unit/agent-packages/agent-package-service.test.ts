@@ -9,6 +9,7 @@ import {
 import { AgentPackageService } from "../../../src/agent-packages/services/agent-package-service.js";
 import { AgentPackageRegistryStore } from "../../../src/agent-packages/stores/agent-package-registry-store.js";
 import { AgentPackageRootSettingsStore } from "../../../src/agent-packages/stores/agent-package-root-settings-store.js";
+import type { ManagedGitHubInstallResult } from "../../../src/agent-packages/types.js";
 import type { GitHubRepositoryRevisionMetadata, GitHubRepositorySource } from "../../../src/integrations/github/types.js";
 import type { RepositoryHead } from "../../../src/integrations/github/git-ls-refs.js";
 import { UNUSED_GITHUB_CLIENT } from "../../helpers/unused-github-client.js";
@@ -30,6 +31,7 @@ const createRootSettingsStore = (defaultRoot: string): AgentPackageRootSettingsS
   new AgentPackageRootSettingsStore(
     {
       getAppDataDir: () => defaultRoot,
+      getAppRootDir: () => path.join(defaultRoot, "app-root"),
       getRegisteredAgentPackageRoots: () => parseAdditionalRoots(),
       get: (key: string, defaultValue?: string) =>
         process.env[key] ?? defaultValue,
@@ -140,11 +142,7 @@ describe("AgentPackageService", () => {
         return path.join(managedRoot, installKey);
       }
 
-      override async installPackage(source: GitHubRepositorySource): Promise<{
-        rootPath: string;
-        managedInstallPath: string;
-        canonicalSourceUrl: string;
-      }> {
+      override async installPackage(source: GitHubRepositorySource): Promise<ManagedGitHubInstallResult> {
         const installDir = this.getManagedInstallDir(source.installKey);
         await fs.mkdir(path.join(installDir, "agents", "demo-agent"), {
           recursive: true,
@@ -159,6 +157,8 @@ describe("AgentPackageService", () => {
           rootPath: installDir,
           managedInstallPath: installDir,
           canonicalSourceUrl: source.canonicalUrl,
+          defaultBranch: "main",
+          installedRevision: "installed-sha",
         };
       }
     }
@@ -201,11 +201,7 @@ describe("AgentPackageService", () => {
         return path.join(managedRoot, installKey);
       }
 
-      override async installPackage(source: GitHubRepositorySource): Promise<{
-        rootPath: string;
-        managedInstallPath: string;
-        canonicalSourceUrl: string;
-      }> {
+      override async installPackage(source: GitHubRepositorySource): Promise<ManagedGitHubInstallResult> {
         const installDir = this.getManagedInstallDir(source.installKey);
         await fs.mkdir(path.join(installDir, "agents", "demo-agent"), {
           recursive: true,
@@ -220,6 +216,8 @@ describe("AgentPackageService", () => {
           rootPath: installDir,
           managedInstallPath: installDir,
           canonicalSourceUrl: source.canonicalUrl,
+          defaultBranch: "main",
+          installedRevision: "installed-sha",
         };
       }
     }
@@ -272,11 +270,7 @@ describe("AgentPackageService", () => {
         return path.join(managedRoot, installKey);
       }
 
-      override async installPackage(source: GitHubRepositorySource): Promise<{
-        rootPath: string;
-        managedInstallPath: string;
-        canonicalSourceUrl: string;
-      }> {
+      override async installPackage(source: GitHubRepositorySource): Promise<ManagedGitHubInstallResult> {
         const installDir = this.getManagedInstallDir(source.installKey);
         await fs.mkdir(path.join(installDir, "agents", "demo-agent"), {
           recursive: true,
@@ -291,6 +285,8 @@ describe("AgentPackageService", () => {
           rootPath: installDir,
           managedInstallPath: installDir,
           canonicalSourceUrl: source.canonicalUrl,
+          defaultBranch: "main",
+          installedRevision: "installed-sha",
         };
       }
     }
@@ -465,7 +461,7 @@ describe("AgentPackageService", () => {
     const registryStore = new AgentPackageRegistryStore({
       getAppDataDir: () => registryRoot,
     });
-    const record = await registryStore.upsertManagedGitHubPackageRecord({
+    await registryStore.upsertManagedGitHubPackageRecord({
       normalizedSource: "autobyteus/autobyteus-agents",
       source: "https://github.com/AutoByteus/autobyteus-agents",
       rootPath: installDir,
@@ -481,6 +477,7 @@ describe("AgentPackageService", () => {
         },
       },
     });
+    const record = (await registryStore.findGitHubPackageBySource("autobyteus/autobyteus-agents"))!;
 
     const githubClient = {
       ...UNUSED_GITHUB_CLIENT,
@@ -493,7 +490,7 @@ describe("AgentPackageService", () => {
 
       override async stagePackageReplacement(
         source: GitHubRepositorySource,
-        metadata: GitHubRepositoryRevisionMetadata,
+        _metadata: GitHubRepositoryRevisionMetadata,
         targetInstallDir: string,
       ): Promise<ManagedGitHubPackageReplacement> {
         await writeAgentPackageRoot(targetInstallDir, "github-agent", "new");
@@ -501,8 +498,6 @@ describe("AgentPackageService", () => {
           rootPath: targetInstallDir,
           managedInstallPath: targetInstallDir,
           canonicalSourceUrl: source.canonicalUrl,
-          defaultBranch: metadata.defaultBranch,
-          installedRevision: metadata.latestRevision,
           commit: async () => undefined,
           rollback: async () => undefined,
         };
@@ -553,7 +548,7 @@ describe("AgentPackageService", () => {
     const registryStore = new AgentPackageRegistryStore({
       getAppDataDir: () => registryRoot,
     });
-    const record = await registryStore.upsertManagedGitHubPackageRecord({
+    await registryStore.upsertManagedGitHubPackageRecord({
       normalizedSource: "autobyteus/autobyteus-agents",
       source: "https://github.com/AutoByteus/autobyteus-agents",
       rootPath: installDir,
@@ -569,6 +564,7 @@ describe("AgentPackageService", () => {
         },
       },
     });
+    const record = (await registryStore.findGitHubPackageBySource("autobyteus/autobyteus-agents"))!;
 
     const githubClient = {
       ...UNUSED_GITHUB_CLIENT,
@@ -581,7 +577,7 @@ describe("AgentPackageService", () => {
 
       override async stagePackageReplacement(
         source: GitHubRepositorySource,
-        metadata: GitHubRepositoryRevisionMetadata,
+        _metadata: GitHubRepositoryRevisionMetadata,
         targetInstallDir: string,
       ): Promise<ManagedGitHubPackageReplacement> {
         const agentFile = path.join(
@@ -596,8 +592,6 @@ describe("AgentPackageService", () => {
           rootPath: targetInstallDir,
           managedInstallPath: targetInstallDir,
           canonicalSourceUrl: source.canonicalUrl,
-          defaultBranch: metadata.defaultBranch,
-          installedRevision: metadata.latestRevision,
           commit: async () => undefined,
           rollback: async () => {
             await fs.writeFile(agentFile, previousContents, "utf-8");
@@ -649,7 +643,7 @@ describe("AgentPackageService", () => {
     const registryStore = new AgentPackageRegistryStore({
       getAppDataDir: () => registryRoot,
     });
-    const record = await registryStore.upsertManagedGitHubPackageRecord({
+    await registryStore.upsertManagedGitHubPackageRecord({
       normalizedSource: "autobyteus/autobyteus-agents",
       source: "https://github.com/AutoByteus/autobyteus-agents",
       rootPath: installDir,
@@ -665,6 +659,7 @@ describe("AgentPackageService", () => {
         },
       },
     });
+    const record = (await registryStore.findGitHubPackageBySource("autobyteus/autobyteus-agents"))!;
 
     const githubClient = {
       ...UNUSED_GITHUB_CLIENT,
@@ -728,7 +723,7 @@ describe("AgentPackageService", () => {
     const registryStore = new AgentPackageRegistryStore({
       getAppDataDir: () => registryRoot,
     });
-    const record = await registryStore.upsertManagedGitHubPackageRecord({
+    await registryStore.upsertManagedGitHubPackageRecord({
       normalizedSource: "autobyteus/autobyteus-agents",
       source: "https://github.com/AutoByteus/autobyteus-agents",
       rootPath: installDir,
@@ -744,6 +739,7 @@ describe("AgentPackageService", () => {
         },
       },
     });
+    const record = (await registryStore.findGitHubPackageBySource("autobyteus/autobyteus-agents"))!;
 
     const githubClient = {
       ...UNUSED_GITHUB_CLIENT,

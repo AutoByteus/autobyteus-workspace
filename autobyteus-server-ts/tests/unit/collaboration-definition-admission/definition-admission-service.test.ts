@@ -69,16 +69,14 @@ describe('DefinitionAdmissionService', () => {
     expect((await service.requireAvailable('agent_org', 'org-1')).definition.id).toBe('org-1');
   });
 
-  it('reports current Org family/path/key/action without a numeric diagnostic', async () => {
-    const subjectKind = 'agent_org';
+  it('reports current Org family/path/key without a numeric diagnostic', async () => {
     const dataRoot = await temporaryRoot(), externalRoot = await temporaryRoot();
     const packagePath = await writePackage(externalRoot, 'agent-orgs', 'versioned', { ...orgConfig(), schemaVersion: 1 });
     const configPath = path.join(packagePath, 'org-config.json'), before = await fs.readFile(configPath);
     const { service } = build({ dataRoot, externalRoots: [externalRoot] });
     const result = (await service.scan()).find((r) => r.definitionId === 'versioned');
-    expect(result).toMatchObject({ status: 'unavailable', expectedFamily: subjectKind, definitionPath: configPath,
-      packageRoot: externalRoot, code: 'DEFINITION_CONTRACT_INVALID', reason: expect.stringContaining('Unsupported keys: schemaVersion'),
-      ownerAction: expect.stringContaining('current definition format') });
+    expect(result).toMatchObject({ status: 'unavailable', subjectKind: 'agent_org', definitionPath: configPath,
+      packageRoot: externalRoot, code: 'DEFINITION_CONTRACT_INVALID', reason: expect.stringContaining('Unsupported keys: schemaVersion') });
     expect(result).not.toHaveProperty('expectedSchemaVersion'); expect(await fs.readFile(configPath)).toEqual(before);
   });
 
@@ -106,7 +104,7 @@ describe('DefinitionAdmissionService', () => {
     const before = { bytes: await fs.readFile(configPath, 'base64'), stats: await fs.stat(configPath) };
     const { service } = build({ dataRoot, externalRoots: [externalRoot] });
     const result = (await service.scan()).find((item) => item.definitionId === 'legacy');
-    expect(result).toMatchObject({ status: 'unavailable', sourceClass: 'registered_package', expectedFamily: 'agent_team', code: 'DEFINITION_CONTRACT_INVALID' });
+    expect(result).toMatchObject({ status: 'unavailable', subjectKind: 'agent_team', code: 'DEFINITION_CONTRACT_INVALID' });
     expect(result).not.toHaveProperty('expectedSchemaVersion');
     const after = { bytes: await fs.readFile(configPath, 'base64'), stats: await fs.stat(configPath) };
     expect(after.bytes).toBe(before.bytes);

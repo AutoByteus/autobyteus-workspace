@@ -10,7 +10,7 @@ export type SkillFolderSnapshot = Readonly<{
 export type SeenSkillVersions = ReadonlyMap<string, SkillFolderSnapshot>;
 
 /** How one file of a skill differs from the version a run saw. */
-export type SkillFileChangeStatus = "changed" | "added" | "removed";
+type SkillFileChangeStatus = "changed" | "added" | "removed";
 
 /** One file of a skill that differs, by path relative to the skill folder. */
 export type SkillFileChange = Readonly<{ path: string; status: SkillFileChangeStatus }>;

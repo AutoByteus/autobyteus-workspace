@@ -4,8 +4,6 @@ import os from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
-  DEFAULT_SKILL_SETTLE_CAP_MS,
-  DEFAULT_SKILL_SETTLE_QUIET_MS,
   SkillFolderWatcher,
   type SkillFolderWatchFactory,
 } from "../../../src/skill-update-notices/monitor/skill-folder-watcher.js";
@@ -38,7 +36,9 @@ const createFakeWatches = () => {
   };
   /** The open (not closed) watch of a folder. */
   const of = (dir: string) => created.find((watch) => watch.dir === dir && watch.close.mock.calls.length === 0)!;
-  return { factory, created, of };
+  /** The folders whose watch is open. */
+  const openFolders = () => created.filter((watch) => watch.close.mock.calls.length === 0).map((watch) => watch.dir).sort();
+  return { factory, created, of, openFolders };
 };
 
 /** Open file descriptors of this process (macOS: one per watched file or folder; Linux: one inotify fd). */
@@ -59,11 +59,6 @@ const write = async (filePath: string, content: string) => {
 };
 
 describe("SkillFolderWatcher", () => {
-  it("uses 1000 ms quiet and 3000 ms cap by default", () => {
-    expect(DEFAULT_SKILL_SETTLE_QUIET_MS).toBe(1000);
-    expect(DEFAULT_SKILL_SETTLE_CAP_MS).toBe(3000);
-  });
-
   it("reports a burst of writes once after the quiet period, by skill folder", async () => {
     vi.useFakeTimers();
     const watches = createFakeWatches();
@@ -119,7 +114,6 @@ describe("SkillFolderWatcher", () => {
     await watcher.close();
 
     expect(watches.created.map((watch) => watch.close.mock.calls.length)).toEqual([0, 0]);
-    expect(watcher.watchedFolders()).toEqual([]);
     expect(settled).not.toHaveBeenCalled();
   });
 
@@ -144,7 +138,7 @@ describe("SkillFolderWatcher", () => {
     const watchA = watches.of("/skills/a");
     const watchB = watches.of("/skills/b");
     watcher.syncWatchedFolders(["/skills/b", "/skills/c"]);
-    expect(watcher.watchedFolders()).toEqual(["/skills/b", "/skills/c"]);
+    expect(watches.openFolders()).toEqual(["/skills/b", "/skills/c"]);
     expect(watches.created.map((watch) => watch.dir)).toEqual(["/skills/a", "/skills/b", "/skills/c"]);
     expect(watchA.close).toHaveBeenCalledOnce(); // released, not merely muted
     expect(watchB.close).not.toHaveBeenCalled(); // still used: kept, no watch gap
@@ -191,17 +185,17 @@ describe("SkillFolderWatcher", () => {
     const skillDir = path.join(root, "code-review");
     await fs.mkdir(path.join(skillDir, "node_modules"), { recursive: true });
     await fs.writeFile(path.join(skillDir, "SKILL.md"), "v1");
-    const watcher = new SkillFolderWatcher({ settleQuietMs: 150, settleCapMs: 600 });
+    const watcher = new SkillFolderWatcher({});
     const settled = vi.fn();
     watcher.onSettledChange(settled);
     watcher.syncWatchedFolders([skillDir]);
     // chokidar ready; macOS FSEvents may still report the pre-watch write once (harmless in
-    // production: the digest diff finds nothing new), so drain it first.
-    await new Promise((resolve) => setTimeout(resolve, 700));
+    // production: the digest diff finds nothing new), so drain it first (its 1000 ms of quiet included).
+    await new Promise((resolve) => setTimeout(resolve, 1700));
     settled.mockClear();
 
     await fs.writeFile(path.join(skillDir, "node_modules", "x.js"), "noise");
-    await new Promise((resolve) => setTimeout(resolve, 500));
+    await new Promise((resolve) => setTimeout(resolve, 1500));
     expect(settled).not.toHaveBeenCalled();
 
     await fs.writeFile(path.join(skillDir, "SKILL.md"), "v2");
@@ -222,7 +216,7 @@ describe("SkillFolderWatcher", () => {
       await write(path.join(dir, "SKILL.md"), "v1");
       for (let index = 0; index < 20; index += 1) await write(path.join(dir, "references", `r${index}.md`), "r");
     }
-    const watcher = new SkillFolderWatcher({ settleQuietMs: 150, settleCapMs: 600 });
+    const watcher = new SkillFolderWatcher({});
     const settled = vi.fn();
     watcher.onSettledChange(settled);
     const baseline = openDescriptors();
@@ -231,7 +225,7 @@ describe("SkillFolderWatcher", () => {
     const watchingBoth = openDescriptors();
 
     watcher.syncWatchedFolders([kept]);
-    await new Promise((resolve) => setTimeout(resolve, 500));
+    await new Promise((resolve) => setTimeout(resolve, 1000));
     const watchingKept = openDescriptors();
     if (process.platform === "darwin" && baseline !== null) {
       // macOS: one handle per watched file and folder (22 per skill folder here).
@@ -246,7 +240,7 @@ describe("SkillFolderWatcher", () => {
 
     // Watched again: changes are reported again.
     watcher.syncWatchedFolders([released, kept]);
-    await new Promise((resolve) => setTimeout(resolve, 1000));
+    await new Promise((resolve) => setTimeout(resolve, 1700));
     settled.mockClear();
     await fs.writeFile(path.join(released, "references", "r3.md"), "r3");
     await vi.waitFor(() => expect(settled).toHaveBeenCalledWith([released]), { timeout: OS_FILE_EVENT_WAIT_MS });
@@ -255,6 +249,6 @@ describe("SkillFolderWatcher", () => {
     await new Promise((resolve) => setTimeout(resolve, 500));
     if (process.platform === "darwin" && baseline !== null) expect(openDescriptors()).toBeLessThanOrEqual(baseline);
     await watcher.close();
-    // Real file watches: 3 s of fixed waits plus two OS file-event waits.
+    // Real file watches: 4 s of fixed waits plus two OS file-event waits.
   }, FILE_EVENT_TEST_TIMEOUT_MS);
 });

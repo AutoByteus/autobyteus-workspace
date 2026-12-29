@@ -22,7 +22,7 @@ import {
   TOOL_LIST_UPDATE_NOTICE_SENDER_ID,
 } from "../../../src/agent-execution/domain/system-task-notification-senders.js";
 import { SEEN_TOOL_NAMES_FILE_NAME } from "../../../src/tool-list-updates/providers/seen-tool-names-store.js";
-import { createToolListUpdates, type ToolListUpdates } from "../../../src/tool-list-updates/tool-list-updates.js";
+import { createToolListUpdates } from "../../../src/tool-list-updates/tool-list-updates.js";
 import { TOOL_LIST_UPDATE_NOTICE_HEADER } from "../../../src/tool-list-updates/services/tool-list-update-notice-builder.js";
 import { createSkillUpdateNotices, type SkillUpdateNotices } from "../../../src/skill-update-notices/skill-update-notices.js";
 import {
@@ -34,6 +34,7 @@ import { McpTransportType } from "autobyteus-ts/tools/mcp/types.js";
 import { McpConfigService } from "../../../src/mcp-server-management/services/mcp-config-service.js";
 import type { McpServerSecretFields } from "../../../src/mcp-server-management/services/mcp-server-secret-fields.js";
 import { createStoppableAgentRun } from "../../helpers/stoppable-agent-run.js";
+import { runTracked } from "../../helpers/tracked-skill-run.js";
 
 /** The MCP config file, in memory: only the McpConfigService cases below use it (AC-006). */
 const mcpConfigs = vi.hoisted(() => ({
@@ -507,8 +508,7 @@ describe("AgentRunPlatformNotices: tool list and skill notices behind one slot",
     const agent = createAgentRun({
       runId: "run-skill", definitionId: "def", memoryDir, inputPreface: notices, runtime: createRuntime(["alpha"], "immediate"),
     });
-    notices.runPublished(agent.run, "new");
-    await skills.tracker.whenTracked("run-skill");
+    await runTracked(() => notices.runPublished(agent.run, "new"));
     await settle();
 
     await fs.writeFile(path.join(skillDir, "SKILL.md"), "v2");
@@ -529,8 +529,7 @@ describe("AgentRunPlatformNotices: tool list and skill notices behind one slot",
       runId: "run-both", definitionId: "def", memoryDir: path.join(world.root, "memory", "run-both"),
       inputPreface: notices, runtime: createRuntime(["alpha"], "immediate"),
     });
-    notices.runPublished(agent.run, "new");
-    await skills.tracker.whenTracked("run-both");
+    await runTracked(() => notices.runPublished(agent.run, "new"));
     await settle();
 
     await fs.writeFile(path.join(skillDir, "SKILL.md"), "v2");
@@ -571,8 +570,7 @@ describe("AgentRunPlatformNotices: tool list and skill notices behind one slot",
       runId: "run-save", definitionId: "def", memoryDir: path.join(world.root, "memory", "run-save"),
       inputPreface: notices, runtime: createRuntime(["alpha"], "immediate"),
     });
-    notices.runPublished(agent.run, "new");
-    await skills.tracker.whenTracked("run-save");
+    await runTracked(() => notices.runPublished(agent.run, "new"));
     await settle();
 
     // One save of the definition: a tool and a skill added.

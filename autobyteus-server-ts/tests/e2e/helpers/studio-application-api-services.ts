@@ -34,7 +34,7 @@ export const configureE2eStudioApplicationApiServices = (
   const agentDefinitionService = overrides.agentDefinitionService
     ?? AgentDefinitionService.getInstance();
   const agentTeamDefinitionService = overrides.agentTeamDefinitionService
-    ?? AgentTeamDefinitionService.getInstance({ agentDefinitionService });
+    ?? AgentTeamDefinitionService.getInstance();
 
   return configureStudioApplicationApiServices(studioServicesWith({
     ...overrides,
