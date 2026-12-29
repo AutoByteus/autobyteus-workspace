@@ -45,6 +45,7 @@ const commands = {
     fs.writeFileSync(path.join(data, ".env"), `APP_ENV=production\nLOG_LEVEL=INFO\nAUTOBYTEUS_SERVER_HOST=http://127.0.0.1:${port}\n`);
     // Nothing of the user's node reaches the copy: only what a login shell needs.
     const env = Object.fromEntries(["HOME", "USER", "LOGNAME", "SHELL", "LANG", "TMPDIR", "PATH"].filter((k) => process.env[k]).map((k) => [k, process.env[k]]));
+    Object.assign(env, JSON.parse(args.env ?? "{}")); // e.g. the folder of another account
     const out = fs.openSync(file("server.log"), "a");
     const keeper = spawn(app.program, [fileURLToPath(import.meta.url), "keep", "--dir", dir, "--program", app.program, "--entry", app.entry,
       "--port", String(port), "--owner", String(app.pid), "--hours", args.hours ?? "6"],

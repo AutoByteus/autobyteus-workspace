@@ -318,3 +318,5 @@
 - The user, 2026-12-29: first work on the tools; and "it should work for all the different runtime". REQ-013 changed, AC-025 new, E-36.
 - Proposed to him, open: split into test tool, builder skill, page, in this order; a test uses the account in use instead of only the default one (would change DEC-024 and the scope).
 - For the architecture: sign-ins from the vendor programs; keys through Key Vault sharing between app and copy, to be tried; keys of custom providers are not shared today.
+- 2026-12-29, at the user's request all runtimes were tried before the design: all six work in one copy (E-37); other accounts work by environment variable, Antigravity only when `HOME` is given to its program alone (E-38); faults and traces in E-39.
+- For the architecture: the tool gives the copy the account folder per runtime (not `HOME` for the whole copy); keys by a grant made for one copy and revoked with it, without turning on sharing for others; `--host 127.0.0.1`; the check before the first run names a missing login; the vendors' leftovers.
