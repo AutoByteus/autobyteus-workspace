@@ -10,21 +10,21 @@
 - Supplemental task artifacts: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-1001-application-name-language/tickets/in-progress/autobyteus-1001-application-name-language/probes/` (both list-load probes are now tests, see Coverage decisions), `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-1001-application-name-language/tickets/in-progress/autobyteus-1001-application-name-language/evidence/translations-contract-probe.txt`
 - Design review report: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-1001-application-name-language/tickets/in-progress/autobyteus-1001-application-name-language/design-review-report.md`
 - Architecture review revision record: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-1001-application-name-language/tickets/in-progress/autobyteus-1001-application-name-language/architecture-review-revision-record.md`
-- Triggering rework report, revision record, or evidence: `N/A` (first round)
+- Triggering rework report, revision record, or evidence: `code-review-report.md`, `code-review-revision-record.md` (CRR-001, same folder)
 
 ## Current Implementation Summary
 
 `application.json` may carry `translations` (name, description or both, by language tag). One parser in the contracts package decides what is valid; the devkit's `validate` and `pack` and the node use it, and `release` copies the object into the listing entry. The node sends it, or `null`, on both application lists. The web's application store keeps the node's records to itself and returns shown applications, computed from the records and AutoByteus's language, so every screen that reads the store follows the language at once. Records that kept a name (runs, folders, computers, agents, teams, secrets) are shown through `applicationStore.nameOf`. An application's page still starts with the manifest's own name. The window reads the list once the node sent its first running list, and again when a running or shown application is missing from it.
 
-- Implementation cycle: `Initial`
+- Implementation cycle: `Rework` (`Local Fix`)
 - Implementation revision record: `implementation-revision-record.md` (same folder)
-- Current implementation revision ID: `IR-001`
+- Current implementation revision ID: `IR-002`
 - Related solution revision IDs: `SR-001`, `SR-002`, `SR-003`
 - Related architecture-review revision IDs: `ARCH-REV-003`
-- Related code-review revision IDs: `N/A`
+- Related code-review revision IDs: `CRR-001`
 - Related API/E2E revision IDs: `N/A`
 - Related delivery revision IDs: `N/A`
-- Triggering finding IDs: `N/A`
+- Triggering finding IDs: `CR-001`, `CR-002`
 
 ## Routing Classification (Mandatory)
 
@@ -32,7 +32,7 @@
 - Architecture risk: `High`
 - Design classification section / evidence reference: `design-spec.md`, "Task size", "Architectural risk"
 - Classification confirmed or changed: `Confirmed`
-- Evidence and rationale: a new key in the public package contract and a new GraphQL field, as designed; nothing is stored. The change stayed inside the designed files.
+- Evidence and rationale: a new key in the public package contract and a new GraphQL field, as designed; nothing is stored. IR-002 only removes code: two GraphQL fields of `Application` that no client in the repository asked for except the web's own query, which asked and never used them.
 - Selected route: `Code Review`
 - Lightweight implementation self-review completed for the direct route: `Not Applicable`
 - New design impact or escalation trigger: `None`
@@ -64,6 +64,7 @@
 ## Important Assumptions
 
 - AutoByteus's Chinese is `zh-CN`, exactly; `zh` and `zh-Hans` pass the check and are not shown (design, documented).
+- An older window or phone cannot read an application's details from a newer node, whose `Application` no longer has `writable` and `bundleResources`; an older node already could not answer a newer window (DESIGN.md rule 9: both run the same version).
 - An older AutoByteus refuses a package with the key; the developer document says so and names no version, because no release has it yet.
 
 ## Known Risks
@@ -83,7 +84,7 @@
 
 - Backward-compatibility mechanisms introduced: `None`
 - Legacy old-behavior retained in scope: `No`
-- Dead code in the touched files and modules removed (Core Principle 17): `Yes` (`readApplicationManifestName`, `applicationListingTextOf`, `ApplicationListingTranslations`, the catalog entry's unread `__typename`)
+- Dead code in the touched files and modules removed (Core Principle 17): `Yes`. IR-001: `readApplicationManifestName`, `applicationListingTextOf`, `ApplicationListingTranslations`, the catalog entry's unread `__typename`. IR-002: the four items of CR-001, and three more that the same search found in the touched files: `applicationStore.applicationIdOfPackage` (only its spec called it), `applicationsPageStore.opened` (written, never read), and the bundle provider's constructor, which took and ignored arguments. How I searched: every store and provider member and every export of the touched files for a reader outside tests; then both compilers with `--noUnusedLocals --noUnusedParameters` (web 94 and server 230 reports elsewhere, none in a touched file)
 - Dead code found elsewhere, added to `follow-ups.md`: None (`follow-ups.md` has FU-001, fixed English words in an owner line)
 - Shared structures remain tight: `Yes`
 - Canonical shared design guidance was reapplied during implementation: `Yes`
@@ -177,7 +178,21 @@ Coverage decisions:
 | The other specs of the picked groups' folders named in IMP-02 and IMP-05 | — | `Still Valid` | AC-001 (UC-008) | They run unchanged and pass |
 | `ApplicationFullModeHost.spec.ts`, `EngineRestartDialog.spec.ts`, `AgentCard`, `AgentDetail`, `AgentTeamCard` specs | — | `Still Valid` | — | Behavior without translations |
 
-- Selected to run: IMP-01 to IMP-09
+- Selected to run: IMP-01 to IMP-09 (round 2: IMP-02 to IMP-08)
+
+### Round 2 (IR-002: CR-001, CR-002)
+
+Removal only: `clearError`, `applicationDetails` in the store's return, `applicationIdOfPackage`, `writable` and `bundleResources` on the detail path, `listBundles`, the provider's constructor that took and ignored arguments. Picked groups: `app-pages`, `app-catalog`, `app-runtime`, `phone`, `team-org-definitions` (they read the store or the provider) and `others` (the generated file). No test file is added, moved or removed, so the Group Evaluation below stands. Search: `git grep -nP` for each removed name and for `new FileApplicationBundleProvider(` over the whole repository.
+
+| Test Path Or Case | Group | Decision | Reason |
+| --- | --- | --- | --- |
+| `applicationStore.spec.ts` | `app-pages` | `Needs Update` | Reads the detail record by `getApplicationById`; the case of `applicationIdOfPackage` goes with it (nothing in the product called it); the IDs of CR-002 |
+| `ApplicationSurface.spec.ts`, `test-support/applicationCatalogFixture.ts` | `app-pages` | `Needs Update` | The detail record's shape |
+| `applicationShownNames.spec.ts`, `ApplicationFullModeHost.catalogLoad.spec.ts`, `applications-language.spec.ts` | `app-pages` | `Needs Update` | The IDs of CR-002, comments only |
+| `file-application-bundle-provider.test.ts` | `app-catalog` | `Needs Update` | Reads `getCatalogSnapshot(...).applications` |
+| `application-team-start-admission.test.ts` | `team-org-definitions` | `Needs Update` | The same |
+| `brief-studio-agent-tool-mcp.integration.test.ts`, `brief-studio-imported-package.integration.test.ts` | `app-runtime` | `Needs Update` | Construct the provider without the ignored arguments |
+| `web-generated-graphql-current.test.ts` | `others` | `Still Valid` | The committed `generated/graphql.ts` equals the schema and the queries |
 
 ### Group Evaluation
 
@@ -195,7 +210,7 @@ Coverage decisions:
 
 ## Checks Run
 
-macOS arm64, Node v22.23.1, pnpm 10.28. Source and tests are complete at `86cc9c0b53`; it differs from `0dbf7a05df` in one web spec only (the phone's header case), so only what reads that spec ran again. The builds IMP-02 to IMP-08 need were made before them in this worktree and are removed now; IMP-09 builds everything from a clean clone.
+macOS arm64, Node v22.23.1, pnpm 10.28. This table is round 1 (IR-001: `0dbf7a05df`, and `86cc9c0b53`, which adds one web spec case). **Round 2 below replaces every row it lists**; IMP-01 and IMP-09 stand. The builds the checks need were made before them in this worktree and are removed now; IMP-09 builds everything from a clean clone.
 
 | Check ID | Command Or Steps | Commit Tested | Environment | Code It Exercises | Behavior / Criteria IDs | Result (`Pass`/`Fail`) | Evidence Files | Look For |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -208,6 +223,21 @@ macOS arm64, Node v22.23.1, pnpm 10.28. Source and tests are complete at `86cc9c
 | IMP-07 | `node evidence/IMP-07-rendered-check.mjs --output-dir=<new folder>`: a built node with its own data, seven invented applications, the real web app in Chromium | `0dbf7a05df` | Headless Chromium, 1440x900 | Manifest to screen | AC-003 to AC-007, AC-010, AC-012 | Pass | `evidence/IMP-07-rendered-result.txt`, `evidence/IMP-07-AC-*.png` | `"result": "Pass"`; under `switch`: `sameLoad` true twice, `before` equal to `after`; `"pageStartName": "Garden Planner"` |
 | IMP-08 | `NUXT_TEST=true pnpm -C autobyteus-web exec vitest run scripts/__tests__/build-release/mobileBuildChecks.spec.ts` | `0dbf7a05df` | As above | The phone demo's operation coverage | — | Pass | `evidence/IMP-08-demo-operations.txt` | `Tests  10 passed (10)` |
 | IMP-09 | Fresh-start build from a clean clone: frozen install, the four SDK packages built and tested, `application-sdk:verify`, `verify-packed`, the macOS arm64 desktop build, the phone demo build | `0dbf7a05df` | A new folder and `HOME` | The build inputs this change touches | — | Pass | `evidence/IMP-09-fresh-build.txt` | Every step `exit 0`; `The demo answers all 285 compiled operations` |
+
+### Round 2 (IR-002), on `fa5ab5dd72`
+
+`cbdb48faef` after it changes one sentence of a server document. The files are in `evidence/`.
+
+| Check ID | What Ran | Result | Evidence File | Look For |
+| --- | --- | --- | --- | --- |
+| IMP-02 | The same server unit folders and `collaboration-definition-admission`; after `test:integration:prepare`, all of `tests/integration/application-backend` and `application-packages` | Pass | `IMP-02-server-tests-round-2.txt` | Unit `Test Files  98 passed (98)`, `Tests  898 passed (898)`, with `web-generated-graphql-current.test.ts`; integration `18 passed (18)`, `48 passed (48)`, both Brief Studio files |
+| IMP-03, IMP-04 | Both typechecks | Pass | `IMP-03-04-typechecks-round-2.txt` | `baseline 712 in 242 files`, `baseline 84 in 34 files`: no count fell, so no baseline changed |
+| IMP-05 | The same web folders | Pass | `IMP-05-web-specs-round-2.txt` | `Test Files  234 passed (234)`, `Tests  2017 passed (2017)` |
+| IMP-06 | The same gates | Pass | `IMP-06-gates-round-2.txt` | Every `exit 0`; the module check first refused (exit 2) because I was editing that document meanwhile, and says `no new reciprocal folder pair (exit 0)` on `cbdb48faef` |
+| IMP-07 | The same rendered check | Pass | `IMP-07-rendered-result-round-2.txt` | `"result": "Pass"`, `"pageStartName": "Garden Planner"`, `before` equal to `after` |
+| IMP-08 | The phone demo's operations, since a query changed | Pass | `IMP-08-demo-operations-round-2.txt` | `Tests  10 passed (10)` |
+
+Not run again: IMP-01 (no SDK package changed) and IMP-09, the clean-clone build (no build input, dependency or package changed; both typechecks and the server build ran here).
 
 - Base merged this round: `No` (`origin/personal` had nothing newer when I fetched before the handoff)
 

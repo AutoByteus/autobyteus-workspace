@@ -1,0 +1,25 @@
+==== excerpt of IMP-06-guards.log
+# check: IMP-06
+# command: (cd <repository root>; bash -c for c in "pnpm check:test-catalog" "pnpm check:contract-dist" "pnpm check:module-cycles --ticket" "pnpm -C autobyteus-web guard:web-boundary" "pnpm -C autobyteus-web guard:localization-boundary" "pnpm -C autobyteus-web audit:localization-literals" "pnpm -C autobyteus-web icons:check" "python3 scripts/check_licensing.py" "python3 scripts/check_repository_artifact_hygiene.py"; do out=$($c 2>&1); code=$?; echo "result: $c: exit $code"; [ $code = 0 ] || { echo "$out" | tail -15; bad=1; }; done; exit ${bad:-0})
+# commit: fa5ab5dd72
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-29 09:14 CET, load 7.90 14.19 16.78
+result: pnpm check:test-catalog: exit 0
+result: pnpm check:contract-dist: exit 0
+result: pnpm check:module-cycles --ticket: exit 2
+module-cycles: cannot compare (exit 2): uncommitted changes in files the check reads (it reads committed trees only): autobyteus-server-ts/docs/modules/applications.md; commit or stash them and rerun
+result: pnpm -C autobyteus-web guard:web-boundary: exit 0
+result: pnpm -C autobyteus-web guard:localization-boundary: exit 0
+result: pnpm -C autobyteus-web audit:localization-literals: exit 0
+result: pnpm -C autobyteus-web icons:check: exit 0
+result: python3 scripts/check_licensing.py: exit 0
+result: python3 scripts/check_repository_artifact_hygiene.py: exit 0
+exit 1
+
+# check: IMP-06, the module check again with that document committed
+# command: pnpm check:module-cycles --ticket
+# commit: cbdb48faef
+# date: 2026-12-29 09:14 CET
+result: no new reciprocal folder pair (exit 0)
+review: no finding
+exit 0
