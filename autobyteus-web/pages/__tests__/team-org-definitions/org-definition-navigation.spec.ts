@@ -109,7 +109,7 @@ describe('definition inspection return through actual pages and stores', () => {
   }
   const expectTeamOrder = (count: number) => {
     expect(wrapper!.findAll('section').map(section => section.get('h2').text())).toEqual([
-      'Description', `Members (${count})`, 'Instructions', 'Handoffs',
+      'Description', `Members (${count})`, 'Tools', 'Instructions', 'Handoffs',
     ])
   }
 

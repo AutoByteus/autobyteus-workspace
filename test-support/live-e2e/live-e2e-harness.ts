@@ -73,6 +73,7 @@ import {
   liveE2eScenarios,
   type LiveE2eScenario,
 } from './live-e2e-scenarios.mjs';
+import { initializePrisma, shutdownPrisma } from 'repository_prisma';
 import {
   executeGraphql,
   persistentTestRuntimeRoot,
@@ -1220,7 +1221,6 @@ export class LiveE2eScenarioExecution {
 export class LiveE2eHarness {
   private constructor(
     private readonly detachOwner: () => void,
-    private readonly runtimeRoot: string,
     private readonly serverUrl: string,
     private readonly management: SecretManagementService,
   ) {}
@@ -1237,21 +1237,20 @@ export class LiveE2eHarness {
       appConfigProvider.resetForTests();
       const config = appConfigProvider.initialize({ appDataDir: runtimeRoot });
       config.initialize();
-      if (!databaseTargetsMatch(
-        config.getOperationalDatabaseLocation(),
-        expectedDatabaseTarget,
-      )) {
+      const databaseLocation = config.getOperationalDatabaseLocation();
+      if (!databaseTargetsMatch(databaseLocation, expectedDatabaseTarget)) {
         throw new Error('LIVE_E2E_DATABASE_TARGET_MISMATCH');
       }
+      await initializePrisma({ datasourceUrl: databaseLocation.databaseUrl });
       // The same vault source as the run's server: the test vault when selected.
       await initializeLiveServerVault({
-        databaseLocation: config.getOperationalDatabaseLocation(),
+        databaseLocation,
         appDataDir: runtimeRoot,
       });
       return getSecretVaultRuntime();
     });
     const management = runtime.requireService();
-    return new LiveE2eHarness(attachOwnerCredential(serverUrl, owner), runtimeRoot, serverUrl, management);
+    return new LiveE2eHarness(attachOwnerCredential(serverUrl, owner), serverUrl, management);
   }
 
   async preflight(scenarioId: string): Promise<LiveE2ePreflight> {
@@ -1370,7 +1369,7 @@ export class LiveE2eHarness {
   async close(): Promise<void> {
     this.detachOwner();
     await resetSecretVaultRuntimeForTests();
+    await shutdownPrisma();
     appConfigProvider.resetForTests();
-    void this.runtimeRoot;
   }
 }
