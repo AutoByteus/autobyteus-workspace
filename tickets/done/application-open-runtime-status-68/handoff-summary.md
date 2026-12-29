@@ -25,4 +25,6 @@ The one merge conflict was in `docs/design-cases.md` (this ticket's case renumbe
 
 ## Release
 
-A beta after finalization (requirements' Delivery Conditions and the user's standing rule). No stable release. The beta also carries what `personal` gained since `v1.5.22-beta.5`: autobyteus-1001, 827 and 1005.
+`v1.5.22-beta.6` is released: merge `b3c93e4486`, release commit `db7a7106bc`, all four workflows succeeded (three runner drops' reruns, the platform's), 30 assets verified. No stable release, no SDK publish. The beta also carries autobyteus-1001, 1005 and 827.
+
+**For the user:** update every other node (Docker, Mac) to this beta together with the computer; until both have it, a window cannot read that node's applications (autobyteus-1001).
