@@ -84,7 +84,7 @@ describe.each(["org", "team"] as const)("a refused %s save", (kind) => {
       const files = f.files.map((file) => path.join(f.dir, "kept", file));
       await DAMAGE[damage](files[index]!);
       const before = await contentsOf(files);
-      const error = await f.update("kept", created.revision!, { description: "Edited" }).catch((cause) => cause as Error & { code?: string });
+      const error = await f.update("kept", created.revision!, { description: "Edited" }).catch((cause) => cause as Error);
       const [shown] = await f.shownIssues("kept");
       expect(shown?.issue.definitionPath).toBe(files[index]);
       expect(error).toMatchObject({ code: "DEFINITION_CONTRACT_INVALID" });
