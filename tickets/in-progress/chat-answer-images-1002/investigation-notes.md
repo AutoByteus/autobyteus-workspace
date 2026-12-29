@@ -66,7 +66,10 @@ All runs: real node from this worktree, production phone bundle, 390×844, 8 Mbi
 | INV-17 | SR-003 prototype, `MSP-1002-1…3` | Pass, twice. An earlier build failed `MSP-1002-2` (278 px off): a picture named twice in one message was held at its first place only; fixed in the prototype | Measured | `evidence/SR-003-prototype-source.patch` |
 | INV-18 | SR-003 prototype: unit tests, typecheck, cycle check | The feed's **original** spec from the base passes unchanged. 6 picture tests fail because the test environment never loads images. Typecheck passes. No new reciprocal folder pair | Measured | — |
 | INV-19 | An answer is still being written; the person taps "Thinking" at the latest message; base and prototype, both engines | The feed pulls them to the bottom in most rounds; once they have scrolled they stay. The same on the base | Reproduced on the base | FU-006 |
+| INV-20 | A touch on text that is still being written (API/E2E, `evidence/API-16-touch-on-written-text.txt`; Chromium and iOS 26.1) | A touch sends all its events to the element it began on. The renderer replaces that element with each piece of the answer, so the feed never hears the end, and its "a finger is on the feed" stays true until the next touch. The element itself got its `touchend` in every such run, also off the page | Measured by API/E2E | CR-3 |
+| INV-21 | SR-004 prototype: the feed listens for the end at the element the touch began on (`evidence/SR-004-touch-end-prototype.txt`) | Component test with the element removed: `touchend` and `touchcancel` pass, both fail without the change; element still there: one lift, put in once. The feed's base spec passes unchanged (19 of 19). API-16 in Chromium: the picture shows without a second touch. iOS not run with the change | Measured | the evidence file |
 
+- **Why CR-3 was missed:** I took the feed's `activeTouch` over as a fact and did not ask when it is wrong. On the base a flag that stayed true cost little; now pictures wait for it. My finger check (INV-16) used finished text.
 - **Why the first solution failed** (CR-1, CR-2): it read a height change and a scroll event afterwards and guessed what had caused them. A section that a person opens looks the same as a picture that arrives. My check of it had the pictures below the reader and measured `scrollTop`, which does not change when the text moves.
 - The probe's overall verdict was "Fail" in the prototype runs although both cases passed. I assume it counts the browser's error line for the deliberately missing file; not confirmed.
 - Temporary diagnostics: logging in the feed; removed. The product source is back at the base.
@@ -95,6 +98,7 @@ Not requested; no new screen, control or text.
 | `SR-003-prototype-source.patch` | Working prototype of the current design, on commit `42a378b5cf`; not production code | REQ-003, 004, 008 | Reference; replaces `prototype-source.patch` for the feed and the renderer |
 | `SR-003-phone-probe.mjs` | API/E2E's probe with the cases MORE and LIVE added | AC-006, 007, 012 | Reference |
 | `SR-003-keep-place-check.mjs`, `SR-003-ios-touch-check/` | Standalone checks of the correction and of the finger | AC-007, AC-013 | Reference |
+| `SR-004-touch-end-prototype.txt` | The change that ends CR-3, with its results | AC-014 | Reference |
 | `follow-latest-check.mjs` | Check of the withdrawn follow rule | — | Superseded |
 | `streaming-redraw-check.mjs` | Standalone browser check | REQ-003 | Reference |
 | `phone-before.png`, `phone-prototype.png`, `desktop-other-node-before.png`, `desktop-other-node-prototype.png` | Before and with the prototype | REQ-001 | Reference |

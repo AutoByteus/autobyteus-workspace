@@ -7,6 +7,7 @@
 | SR-001 | Requirements | Task autobyteus-1002, reproduction and prototype | N/A | N/A | Approved | UC-001 to 007, REQ-001 to 007, AC-001 to 011 | Requirements baseline |
 | SR-002 | Design | SR-001 approved | N/A | N/A | Ready | All | Design complete, `Medium` / `Low` |
 | SR-003 | Mixed | Code review CRR-001 on API/E2E round 1 | CR-1, CR-2 (API-06, API-07, API-10) | Approved / Ready | Approved / Ready | UC-004, UC-008, REQ-003, REQ-004, REQ-008, AC-004, 006, 007, 012, 013 | Follow rule withdrawn; a picture is loaded first and put in with the place corrected in one step |
+| SR-004 | Mixed | Code review CRR-002 on API/E2E round 2 | CR-3 (API-16) | Approved / Ready | Approved / Ready | UC-001, UC-004, REQ-003, AC-014, DEC-007 | The feed hears the end of a touch at the element it began on |
 
 ## Revision Entries
 
@@ -45,4 +46,19 @@
 - Classification of the solution: `Medium` / `Low`, unchanged; rationale updated
 - Added: FU-006 (old behavior, reproduced on the base); a design case in `docs/design-cases.md`
 - Remaining gaps: AC-013 on the phone page; a real iPhone (UNK-2)
+- Handoff: `solution-handoff.md`, to `/implementation_engineer`
+
+### SR-004 — Hear the finger lift at the element it touched
+
+- Classification: `Design Impact` (CR-3), with REQ-003 made precise
+- Trigger: `code-review-report.md` CRR-002 on `api-e2e-execution-coverage-report.md` round 2
+- Reality check: accepted. Swiping or resting a thumb on an answer while it is being written is daily use on the phone, and the picture then stays away until another touch
+- What was wrong: SR-003 made pictures wait for the feed's `activeTouch` without asking when that flag is wrong; my finger check used finished text
+- Requirements: REQ-003 now names the wait at the latest message and that lifting the finger ends it; AC-014 added; DEC-007 reworded. Nothing removed
+- Intended behavior changed: `No`; the wait at the latest message was already designed and told to the user, and is now written in the requirement
+- Approval: Solution Designer within the direction; user informed 2026-12-29
+- Evidence: INV-20, INV-21; `evidence/SR-004-touch-end-prototype.txt`
+- Design: one handler of the feed and two template listeners, now in the Change Scope. Everything else unchanged; results for AC-001 to AC-013 stay valid
+- Classification of the solution: `Medium` / `Low`, unchanged; no architecture review
+- Remaining gaps: iOS with this change (AC-014); a real iPhone (UNK-2)
 - Handoff: `solution-handoff.md`, to `/implementation_engineer`

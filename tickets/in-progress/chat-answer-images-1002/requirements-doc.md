@@ -3,14 +3,14 @@
 ## Document Status
 
 - Status: `Approved`
-- Current solution revision ID: `SR-003`
+- Current solution revision ID: `SR-004`
 - Package identifier: `chat-answer-images-1002`
 - Request / ticket: autobyteus-1002, Project `project_a1377344-25db-482a-97cc-ecfdb0fb495a`
 - Requested by: `/project_task_manager` (run `project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`), for Ryan
 - Requirements owner: Solution Designer
 - Date: 2026-12-29
-- Approved by and reference: `Solution Designer within the direction (user informed)`; reference: the messages in the Solution Designer's conversation of 2026-12-29: the one with the first handoff, and the one that explains the simpler solution ("wait until your finger is up and the page is still")
-- Exact approved requirements baseline: `SR-003` (`SR-001`, with UC-008, REQ-008, DEC-006, DEC-007, AC-012 and AC-013 added, and UC-004, REQ-003, REQ-004, AC-004, AC-006, AC-007 made precise)
+- Approved by and reference: `Solution Designer within the direction (user informed)`; reference: the messages in the Solution Designer's conversation of 2026-12-29: the one with the first handoff, and the one that explains the simpler solution ("wait until your finger is up and the page is still"); for SR-004, the one that explains the picture that stayed away after a swipe
+- Exact approved requirements baseline: `SR-004` (`SR-003`, with REQ-003 made precise and AC-014 added; `SR-003` is `SR-001`, with UC-008, REQ-008, DEC-006, DEC-007, AC-012 and AC-013 added, and UC-004, REQ-003, REQ-004, AC-004, AC-006, AC-007 made precise)
 - Behavior-defining supplements: none
 
 ## Problem And Desired Outcome
@@ -81,7 +81,7 @@ None.
 | --- | --- | --- | --- | --- | --- | --- |
 | REQ-001 | A picture that a conversation message names by an absolute path or a `file://` address shows in every window of the node: phone, desktop app, a window on another node, browser | UC-001, UC-002, UC-003 | Must | The reported bug | Prototype D: phone and desktop-window cases pass | Task |
 | REQ-002 | A paired phone reads nothing it cannot read today, and its key never appears in an address | UC-001 | Must | Task constraint | Prototype uses the existing read route; key seen only in the header | Task |
-| REQ-003 | Several pictures in a message show one after another, in order, each as soon as it has arrived. A picture above what the person sees may wait until the finger is up and the page is still. A picture that is shown stays shown while others arrive and while the message grows | UC-001, UC-002 | Must | On an 8 Mbit/s link four 1.6 MB pictures otherwise show nothing for 7 s | Prototype C: 1.9, 3.5, 5.2, 6.9 s | DEC-001 |
+| REQ-003 | Several pictures in a message show one after another, in order, each as soon as it has arrived. A picture above what the person sees may wait until the finger is up and the page is still; one that arrives at the latest message may wait while a finger is on the conversation. Lifting the finger ends the wait, also when the text under it has been written anew meanwhile. A picture that is shown stays shown while others arrive and while the message grows | UC-001, UC-002 | Must | On an 8 Mbit/s link four 1.6 MB pictures otherwise show nothing for 7 s | Prototype C: 1.9, 3.5, 5.2, 6.9 s; INV-20 | DEC-001, DEC-007 |
 | REQ-004 | A conversation that stands at its latest message stays there when a picture arrives. For a reader below an arriving picture, the line they read stays where it is on the screen, in every browser the product runs in | UC-004 | Must | Otherwise pictures push the text out of view | INV-14 to INV-17: 0 px in Chromium, WebKit 26.0 and iOS 26.1 | DEC-002, DEC-006 |
 | REQ-005 | A picture that cannot be read (missing, or closed to the phone) shows the icon and its name; the other pictures still show | UC-001, UC-002, UC-003 | Must | Today's look for a failed picture | Prototype D: 404 | DEC-003 |
 | REQ-006 | For a run that another node runs, this node reads no file for its pictures; the icon and name show | UC-005 | Must | This node may hold a different file at that path | Prototype A and D: no read | DEC-004 |
@@ -104,6 +104,7 @@ None.
 | AC-010 | REQ-007 | UC-006, UC-007 | Web, `data:`, `//host`, relative pictures; workspace-relative pictures in a file preview; message media | As before | — | Existing and new unit tests |
 | AC-012 | REQ-008 | UC-008 | At the latest message, tap "Thinking"; then scroll down in it while its own pictures above the reader arrive | The tapped header does not move; the line read stays (1 px or less) | "Full message" opens in place too | Phone page in Chromium and WebKit; desktop app |
 | AC-013 | REQ-004 | UC-004 | iOS: pictures above arrive while a finger drags the page, and while the page glides after a fling | The page follows the finger and glides on as without pictures; no jump | The pictures are in place once the page is still | iOS simulator with a real drag and fling |
+| AC-014 | REQ-003 | UC-001, UC-004 | The agent is still writing; the person touches the text being written, rests or swipes, and lifts the finger; then a picture arrives. Once at the latest message, once with the picture above a reader who swiped up | The picture shows without another touch: at the latest message as soon as it has arrived, above the reader once the page is still | The same when the system takes the touch over (`touchcancel`) | Component test for both ends of a touch; phone page in Chromium and on the iOS simulator with a real touch |
 | AC-011 | REQ-002 | UC-001 | The finished change | No file under `autobyteus-server-ts/src` changed | — | Diff |
 
 ## UI, Interaction, And Experience Requirements
@@ -147,7 +148,7 @@ None that define behavior. Evidence is listed in `investigation-notes.md`.
 | DEC-004 | A run on another node | This node may hold another file at that path | Read here (wrong file), fetch from the peer (new contract), or refuse | Refuse, as file links do; fetching is FU-001 | Solution Designer | Decided |
 | DEC-005 | Should the desktop app on the same computer keep reading from disk? | One path or two | Two paths by window, or the node's route everywhere | The node's route everywhere: one rule, and the window need not share the node's disk | Solution Designer | Decided |
 | DEC-006 | Who holds the reader's line where the browser does not (iPhone)? | Ryan reads on the phone; 660 px off the screen (CR-2) | Leave it out for iOS 26 and older; or correct it in code | Correct it: the iPhone is the main case of this ticket, and the correction is one measured step | Solution Designer | Decided |
-| DEC-007 | What about a finger on the screen? | iOS drops a correction made under a finger, and stops a glide at one (INV-16) | Correct anyway; or let the picture wait until the page is still | Wait: such a picture is above the view, so nobody sees the wait | Solution Designer | Decided |
+| DEC-007 | What about a finger on the screen? | iOS drops a correction made under a finger, and stops a glide at one (INV-16) | Correct anyway; or let the picture wait until the page is still | Wait. A picture above the view waits unseen; one at the latest message shows its name only while the finger is down | Solution Designer | Decided |
 
 ## Traceability
 
@@ -155,7 +156,7 @@ None that define behavior. Evidence is listed in `investigation-notes.md`.
 | --- | --- | --- |
 | REQ-001 | UC-001, 002, 003 | AC-001, 002, 003 |
 | REQ-002 | UC-001 | AC-001, 011 |
-| REQ-003 | UC-001, 002 | AC-004, 005 |
+| REQ-003 | UC-001, 002, 004 | AC-004, 005, 014 |
 | REQ-004 | UC-004 | AC-006, 007, 013 |
 | REQ-005 | UC-001, 002, 003 | AC-008 |
 | REQ-006 | UC-005 | AC-009 |

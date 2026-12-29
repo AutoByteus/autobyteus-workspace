@@ -2,8 +2,8 @@
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: `SR-003`
-- Approved requirements: `SR-003`, approved by the Solution Designer within the direction, user informed (2026-12-29)
+- Current solution revision ID: `SR-004`
+- Approved requirements: `SR-004`, approved by the Solution Designer within the direction, user informed (2026-12-29)
 - Behavior-defining supplements: none
 - User approval of the design: `Not required`
 - Design status: `Ready`
@@ -17,14 +17,14 @@ Paths below are under `autobyteus-web/` unless they say otherwise.
 
 `MarkdownRenderer` can already resolve pictures through a resolver, but only file previews pass one. A conversation passes none, so a path becomes the picture's address unchanged. The loader for protected pictures (`useAuthorizedObjectUrlMap`) publishes only when all have loaded and starts over on every change. The feed follows the latest message only on component updates, and a picture that arrives later pushes it off. Evidence: INV-01 to INV-07.
 
-`SR-002` is implemented (`aeb4407e0d`). Its resolver, its use of the node's route and its loader passed API/E2E and stay. Its follow rule failed (CR-1, CR-2) and is replaced here.
+`SR-002` is implemented (`aeb4407e0d`). Its resolver, its use of the node's route and its loader passed API/E2E and stay. Its follow rule failed (CR-1, CR-2) and was replaced by `SR-003`, implemented in `9e53dc45b7` and proven for AC-001 to AC-013. `SR-004` changes one thing on it: how the feed learns that a finger is up (CR-3).
 
 ## Task Size And Architectural Risk (Mandatory)
 
 - Task size: `Medium`
-- Size rationale: against the base about 9 source files and 3 new small ones, their specs, three docs, one probe module; all in the web app, within existing owners. This revision touches the renderer, the feed and two new composables, and removes one.
+- Size rationale: against the base about 9 source files and 3 new small ones, their specs, three docs, one probe module; all in the web app, within existing owners. `SR-004` changes one handler of the feed.
 - Architectural risk: `Low`
-- Risk rationale: no change to the server, a route, a permission, stored data or a cross-boundary shape. The feed goes back to its own rule on the base, plus one call. The new part is one measured step, proven on the real phone page in Chromium and WebKit, and with a real finger on iOS 26.1 in a standalone page.
+- Risk rationale: no change to the server, a route, a permission, stored data or a cross-boundary shape. The feed keeps its own rules from the base; it gains one call, and hears the end of a touch at another element. The new part is one measured step, proven on the real phone page in Chromium and WebKit, and with a real finger on iOS 26.1 in a standalone page.
 - Escalation trigger: return a `Design Impact` if a picture does not have its full height in the step that puts it in, on any engine; if the phone page on iOS jumps under a finger or in a glide (AC-013); or if the feed's original spec needs a change.
 
 ## Architecture Investigation Evidence
@@ -36,6 +36,7 @@ Paths below are under `autobyteus-web/` unless they say otherwise.
 | INV-05, CR-1 | From a height change or a scroll event nobody can tell a picture from a section a person opened | Act on the arrival itself, which our own code makes; leave the follow rule alone |
 | INV-14, INV-15 | A picture that is loaded first has its full height in the step that puts it in | Measure, put in and correct in one step |
 | INV-16 | iOS drops a correction under a finger and ends a glide at one | A picture that needs a correction waits for rest |
+| INV-20, INV-21 | A touch ends at the element it began on, which may be off the page by then | The feed listens for the end there |
 | INV-13, INV-18 | No new folder cycle | Imports as listed below |
 
 ## Intended Change
@@ -44,10 +45,10 @@ The run view tells its messages how to load a picture: by the node's existing fi
 
 ## Change Scope (Mandatory)
 
-- In scope: UC-001 to UC-005 and UC-008; the conversation's picture resolver, the map loader, how a picture is put on the page, the feed's place at that moment, their tests and docs.
+- In scope: UC-001 to UC-005 and UC-008; the conversation's picture resolver, the map loader, how a picture is put on the page, the feed's place at that moment, where the feed hears the end of a touch (`handleTouchStart` and the two listeners in its template), their tests and docs.
 - Derived consumers: `useAuthorizedObjectUrlMap` is also used by `MediaSegment.vue:119`; its result keeps its three fields, so `MediaSegment` is not edited. It gains one-by-one arrival.
-- Deliberately left alone: the server; `useAuthorizedObjectUrl` (single source); `MarkdownPreviewer` and its resolver; the feed's follow rule, earlier-page and input-intent code, as on the base; other content that arrives late (web pictures, message media); `CollaborationMessagesPanel.vue`; `DESIGN.md`, `TESTING.md`, `RELEASE.md`.
-- Also written: a design case in `docs/design-cases.md`.
+- Deliberately left alone: the server; `useAuthorizedObjectUrl` (single source); `MarkdownPreviewer` and its resolver; the feed's follow rule and earlier-page code, and the rest of its input-intent code, as on the base (what `handleTouchEnd` and `handleTouchCancel` do; `touchmove`, which is lost in the same way and which no picture waits for); other content that arrives late (web pictures, message media); `CollaborationMessagesPanel.vue`; `DESIGN.md`, `TESTING.md`, `RELEASE.md`.
+- Also written: a design case in `docs/design-cases.md` (Case 92; `SR-004` adds one point, written with this revision).
 - Follow-ups: FU-001 to FU-006.
 
 ## Terminology
@@ -135,7 +136,8 @@ provideKeepPlace / useKeepPlace (composables/workspace/useKeepPlace.ts; planned)
 
 AgentConversationFeed (components/workspace/agent/AgentConversationFeed.vue; existing, modified)
 - Now: uses useLatestEdgeFollow
-- After: the base's file, plus a ref on the content element and one call of provideKeepPlace
+- After: the base's file, plus a ref on the content element, one call of provideKeepPlace, and the end of a touch heard at the element it began on
+- Decides: whether a finger is on it (activeTouch), the one holder of that fact
 ```
 
 ## Rules
@@ -176,6 +178,12 @@ This holds for every use of the renderer's managed pictures. A file preview has 
 4. The correction: read the bottom of the content on the screen, make the change, read it again, add the difference to `scrollTop`. Less than 1 px is the browser's rounding and is left. Where the browser has corrected the place itself, the difference is 0.
 5. It writes `scrollTop` directly, not through the feed's guarded write: that one pauses loading earlier pages, and a correction never moves the feed toward its top.
 6. On unmount nothing waits any more.
+
+**A finger on the feed** (`AgentConversationFeed`, SR-004)
+
+1. In `handleTouchStart`, after its guard, `handleTouchEnd` and `handleTouchCancel` are added to `event.target` for `touchend` and `touchcancel`, each with `once`. The browser sends the end of a touch to that element, also when it is no longer on the page.
+2. The template's `@touchend` and `@touchcancel` go. So one lift is heard once, whether the element is still there or not. A second finger on the same element adds nothing (same function).
+3. What the two handlers do stays. No second flag for the finger, and no timer that guesses its end.
 
 ```ts
 type KeepPlace = (image: Element, change: () => void) => void;
@@ -261,7 +269,7 @@ All singular, explicit identity, ambiguity risk low.
 | `composables/workspace/useKeepPlace.ts` | Add | `provideKeepPlace`, `useKeepPlace` |
 | `composables/useLoadedImages.ts` | Add | Loading pictures off the page |
 | `composables/workspace/useLatestEdgeFollow.ts` and its spec | Remove | Replaced by the feed's own rule on the base, and `useKeepPlace.ts` |
-| `components/workspace/agent/AgentConversationFeed.vue` | Modify | The base's file, a `ref` on the content element, one call |
+| `components/workspace/agent/AgentConversationFeed.vue` | Modify | The base's file, a `ref` on the content element, one call; SR-004: the end of a touch |
 | `components/workspace/agent/__tests__/conversation-view/AgentConversationFeed.spec.ts` | Restore | The base's file, unchanged |
 | `components/workspace/agent/AgentEventMonitor.vue` | Modify | Provides the resolver |
 | `components/conversation/segments/renderer/MarkdownRenderer.vue` | Modify | Resolver from the prop, else the run view; puts pictures in by the rules above |
@@ -269,7 +277,7 @@ All singular, explicit identity, ambiguity risk low.
 | `tests/e2e/phone/mobile-file-open-cases.mjs` | Modify | Cases `MSP-1002-1` to `MSP-1002-3`, and the module's header list |
 | `docs/agent_execution_architecture.md` | Modify | The sentence on `useLatestEdgeFollow` (about line 1231) goes; the feed's rule is the base's |
 | Specs beside the changed files | Add / Modify | See Guidance |
-| `docs/content_rendering.md` | Modify | The sentence that rendering a message never "fetches bytes" (about line 100), the "Workspace-Relative Images" bullet that conversations keep browser behavior (about line 370), and the section "Pictures In A Conversation": its last sentence names `useKeepPlace` and the wait for rest |
+| `docs/content_rendering.md` | Modify | The sentence that rendering a message never "fetches bytes" (about line 100), the "Workspace-Relative Images" bullet that conversations keep browser behavior (about line 370), and the section "Pictures In A Conversation": its last sentence names `useKeepPlace` and the wait for rest. SR-004: nothing to add |
 | `docs/remote_access.md` | Modify | The phone's conversation (from line 24): pictures by path, one by one, another node's run |
 
 ## Legacy Removal Policy (Mandatory)
@@ -297,11 +305,12 @@ All singular, explicit identity, ambiguity risk low.
 | Address | `![a](/tmp/my%20chart.png)` → `<rest>/node-files/content?path=%2Ftmp%2Fmy%20chart.png` | The key in the address |
 | Two pictures, the first shown, the text still growing with a third | List grows by one: the first two stay, the third is read | Dropping all and starting over |
 | A picture above the reader is 220 px tall | The content's bottom moves down 220 px; `scrollTop` + 220; the line has not moved | Watching the height afterwards and asking whether the reader left |
+| A finger lifts after the text under it was written anew | The element that was touched tells the feed | A listener on the feed alone, which hears nothing; or a timer |
 | A person opens "Thinking" at the latest message | Nobody reacts | "The content grew, so scroll to the bottom" |
 
 ## Change Sequence
 
-On the implemented `SR-002`: 1. Restore the feed and its spec from the base (`1b88350f44`) and remove `useLatestEdgeFollow.ts` with its spec. 2. `useLoadedImages`, then the renderer. 3. `useKeepPlace`, then the feed's one call. 4. Specs, cases, docs.
+For `SR-004`, on the implemented `SR-003`: the feed's handler and template, then its spec, then the phone checks. Done before, on `SR-002`: 1. Restore the feed and its spec from the base (`1b88350f44`) and remove `useLatestEdgeFollow.ts` with its spec. 2. `useLoadedImages`, then the renderer. 3. `useKeepPlace`, then the feed's one call. 4. Specs, cases, docs.
 
 ## Key Tradeoffs
 
@@ -312,7 +321,7 @@ On the implemented `SR-002`: 1. Restore the feed and its spec from the base (`1b
 
 ## Risks
 
-- iOS: the finger check ran on a standalone page; AC-013 repeats it on the phone page. A real iPhone was not used (UNK-2).
+- iOS: AC-013 was proven on the phone page in a simulator; `SR-004` was not run there yet (AC-014). A real iPhone was not used (UNK-2).
 - The renderer waits for the browser to load each picture. A browser that did not reuse it in the same step would show it one step later, uncorrected. Measured in Chromium and WebKit for PNG and SVG; the phone page showed all five formats, but their size in that step was not measured for JPEG, GIF and WebP.
 - A file rewritten at the same path during one session may keep showing its old picture in a desktop window until the page reloads (browsers reuse a picture they already show). Reading from disk has the same limit by the same reasoning; not tested.
 
@@ -325,6 +334,8 @@ On the implemented `SR-002`: 1. Restore the feed and its spec from the base (`1b
 | UC-004: the same picture named twice | Fixed | Rule 2 names each `<img>` (INV-17) |
 | UC-004: the message is drawn again while a picture waits | Pass | The old `<img>` is no longer connected; the new one is put in by rule 2 |
 | UC-008: opened, scrolled down in it, its own pictures arrive | Pass | — |
+| UC-001, UC-004: the finger lifts after the text under it was written anew; the system takes the touch over; two fingers on one element or on two | Fixed | "A finger on the feed" was added after CR-3. With two fingers the first lift ends the wait, as on the base |
+| UC-004: the feed goes away while a finger is down | Pass | The handlers then only set values and one timer that finds nothing |
 | UC-005 | Pass | — |
 | UC-006, `//host` | Pass | Rule 1 names `//` first, since it looks like an absolute path |
 | UC-007 | Pass | `MediaSegment` keeps its three fields |
@@ -333,6 +344,11 @@ On the implemented `SR-002`: 1. Restore the feed and its spec from the base (`1b
 
 ## Guidance For Implementation
 
+- **For `SR-004`:** the change is in `evidence/SR-004-touch-end-prototype.txt` (three lines, tried and taken back). To prove:
+  - a new spec for the feed: touch a node inside it, remove the node, end the touch on it with `touchend` and with `touchcancel`; a picture that waits is put in. With the node still there: put in once. The first two fail without the change. The base's `AgentConversationFeed.spec.ts` stays unchanged, so this goes in a file of its own.
+  - `evidence/API-06-17-r2-phone-probe.mjs --case=API-16` in Chromium, and `evidence/API-16-ios-touch/` on iOS (gestures rest and swipe), each also with a picture above a reader who swiped up on the text being written.
+  - AC-006, 007 and 013 need no full new run: nothing they use changes except when the finger counts as up. One round each on iOS with the drag is enough.
+- The points below were for `SR-003` and are done; they stay for reference.
 - Reproduction to start from: `evidence/SR-003-phone-probe.mjs`, run from the repository root after `pnpm -C autobyteus-web build:mobile-web`: `node <file> --worktree=$PWD --out=<fresh dir> --case=<API-06|API-07|MORE>`. API-06 and API-07 fail on `42a378b5cf`; all must hold in both engines.
 - The prototype is a reference. It differs from this design in names (`useLoadedPictures` -> `useLoadedImages`).
 - The feed's spec from the base must pass **unchanged**. That is the proof that the follow rule is the old one.
