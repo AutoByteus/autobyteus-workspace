@@ -89,6 +89,9 @@ Not requested. The visible change is Enter being on, the phone opening the appli
 | --- | --- | --- | --- |
 | `probes/open-timing.mts`, `probes/slow-codex.mjs` | Solution Designer | the server-side before/after measurement | current |
 | `evidence/baseline-server.json` | Solution Designer | the "before" numbers | current |
+| `probes/silent-claude-with-end.mjs`, `probes/reading-rules.mjs` | Solution Designer | SR-003: a given end stops a silent Claude; the rule for following reads ends | current |
+| `evidence/design-revision-checks.txt` | Solution Designer | their results | current |
+| `evidence/architecture-review/` | Architecture Reviewer | the review's own probes (AR-001, AR-002) | current |
 
 ## Assumptions, Unknowns, And Risks
 
@@ -110,6 +113,16 @@ Not requested. The visible change is Enter being on, the phone opening the appli
 7. Browsers allow about six connections to one server on HTTP/1.1. A waiting request per application would block the opening itself, so no request of the pages may wait for a runtime. Settings → Agent Runtimes already works by short reads every 2 s (`useAgentRuntimes.ts`).
 
 8. `pnpm check:module-cycles` with stubs of the planned imports, in a throwaway worktree: exit 0, no new reciprocal folder pair; the existing cyclic group grows from 451 to 453 files (the two new ones).
+
+### After architecture review round 1 (SR-003)
+
+9. Claude's model list has no limit when no deadline is given (`claude-sdk-control-query.ts:25-29`; the reviewer's probe: still waiting after 300 s). Run with the server's own query function and a 3 s deadline: it ends after 3.0 s with the deadline's error, and the program is gone; a second ask behaves the same (`evidence/design-revision-checks.txt`).
+10. The limits of the others, read in the code: Codex 120 s per request (`codex-app-server-launch-config.ts:16`); Antigravity 10 s and 30 s (`antigravity-cli-capability.ts:12-13`); Grok 10 s per probe and 90 s for the handshake, its sign-in 15 s (`grok-build-capability.ts:15`, `acp-discovery-handshake.ts:13`, `grok-agent-runtime-strategy.ts:17`); DeepSeek Harness its version command and the same handshake; Claude's sign-in 10 s; a custom endpoint 15 s (`openai-compatible-endpoint-discovery.ts:3`). Ollama's and LM Studio's list requests carry no limit (`ollama-provider.ts:100-177`, `lmstudio-provider.ts:50-52`).
+11. A team's start starts no member. A member starts at its first input, from the application or a teammate, and answers `AGENT_RUN_ACTIVATION_FAILED` when it cannot (`configured-agent-execution-handle.ts:189-216`). A single agent starts in `createAgentRun`; a continued one at its next input. Every one of these goes through `AgentRunManager.beginActivation` → `profile.backendFactories[runtimeKind].beginPreparation(…).prepare()`, and an application's run always has the Application profile (`agent-run-manager.ts:132-160`). All five backend factories build their preparation with `createBackendPreparation`, a plain object.
+12. Before that, both start paths check that the saved model is still offered (`run-model-selection-refusal.ts:45`). This refusal does not pass the factory.
+13. An unreadable account file makes `accountForRead` throw (`runtime-accounts-file.ts:68`).
+14. The notice's own sign-in emits the same `check-again` as its button (`ApplicationLaunchReadinessNotice.vue:20`).
+15. The import check was run again with stubs of the revised plan: exit 0, no new reciprocal folder pair, the same cyclic group 451 → 453 files.
 
 ## Requirement Implications
 

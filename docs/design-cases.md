@@ -1121,3 +1121,13 @@ Principle 3 (one meaning per field), `DESIGN.md`: remove unnecessary work before
 - **How it was found:** the user asked why the sign-in is checked every time.
 - **The fix adopted:** two fields. `readiness` is what is saved and decides about opening. `runtimeProblems` is what the runtimes said; the node keeps it, renews it without anybody waiting, and an agent's start uses it.
 - **How to notice it:** a yes/no field that is computed from a file and from another program. List its readers and write beside each which part it needs. Then ask for each reader what the person sees when the other program does not answer.
+
+### Case 93: A Shared Question Without An End (autobyteus-68, AR-001 and AR-002)
+
+Principle 19 (walk each use case to its end), applied to **single-flight with a kept answer**.
+
+- **The design said:** one question to a runtime at a time, later callers join it, and a page reads every 2 seconds until the answer is there. The walk of the silent runtime ended with "refused after the runtime's own limit".
+- **What it missed:** two ends. One runtime had no limit of its own: before, each caller waited alone and the next try asked anew; joined, one lost question would have blocked every later caller until a restart. And the read that followed a check also began checks, so with two silent runtimes the one that had finished was asked again while the other ran, for 15 minutes.
+- **How it was found:** the architecture review ran the real client against a program that never answers, and simulated the reading rules with two runtimes.
+- **The fix adopted:** the owner of the asking says for each kind who ends a question, in a record that does not compile when a kind is missing. A read says whether it opens or follows, and a following read begins nothing for an answer that is kept.
+- **How to notice it:** "later callers join it". Write down what frees the place, for each kind of question, and run the slowest one against something that never answers. For "read again until it is done", ask whether the reading itself can start what it waits for, and try it with two.

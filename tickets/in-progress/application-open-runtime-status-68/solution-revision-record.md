@@ -6,6 +6,7 @@
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | SR-001 | Requirements | Initial coherent baseline | N/A | N/A | Approved | UC-001–UC-010, REQ-001–REQ-009, AC-001–AC-011, DEC-001–DEC-006 | Requirements approved within the direction |
 | SR-002 | Design | Approved requirements SR-001 | N/A | N/A | Ready | same | Medium, High risk: architecture review |
+| SR-003 | Design | Architecture review ARCH-REV-001 round 1, Fail | AR-001 to AR-006 | Ready | Ready | UC-002, UC-004, UC-005, UC-010; REQ-004 to REQ-007 | all six accepted and resolved; round 2 |
 
 ## Revision Entries
 
@@ -36,3 +37,27 @@
 - Handoff outcome: `Architecture Design Complete` → architecture reviewer (`handoff-solution-design.md`)
 - Remaining gaps: none that block
 - Next action: independent architecture review
+
+### SR-003 — Every question ends, and only an opening begins one
+
+- Phase and classification: Design; `Design Impact`
+- Trigger: `design-review-report.md`, ARCH-REV-001 round 1 (Fail), AR-001 to AR-006
+- Reality check: all six pass. Each is an ordinary case of the Task (a runtime that does not answer, two runtimes with a problem, a first opening with a key missing, a team's first input), and two were measured by the reviewer
+- Prior status: design Ready (SR-002); current: Ready
+- Resolution:
+
+| Finding | Decision | Where in `design-spec.md` |
+| --- | --- | --- |
+| AR-001 | the reader owns the end of every question: a runtime's own limit, or its 120 s for Claude's list and an AutoByteus model on demand; a total record per runtime kind | DS-005 "Every question ends"; Ownership; walk UC-004 |
+| AR-002 | a read says whether it opens, follows (`runtimes=follow`) or asks again; a following read begins a question only where nothing is kept. The 10-second rule is gone. An unreadable account file has its own identity, so its answer is kept | Data Contract; DS-003; DS-005; walk UC-002, UC-010 |
+| AR-003 | `savedSetupAllowsEntry` in the gate's file is the one owner; its result goes to the notice as `canBeEntered`; unsaved changes do not change the text | "Notice and gate, without a loop" |
+| AR-004 | the mark is set by the Application profile's backend factories, where every start of an application's agent passes, with its runtime kind. Neither the launch service nor the host service is touched for it. The proposed place (the input's result) would miss a member started by a teammate | DS-005 "Failed start"; walk UC-004 |
+| AR-005 | "Checking…" lasts until `DONE`, the notice stays meanwhile, also after its own sign-in; what ends it otherwise, and three failed reads | DS-003 "What the person sees" |
+| AR-006 | hold, list and sign-in in the home folder | Ownership, reader |
+
+- Sections: `design-spec.md` as above, File Mapping, Dependency Rules, Risks, Tradeoffs, Guidance; `investigation-notes.md`, findings 9 to 15; `docs/design-cases.md` Case 93
+- Supplements: `probes/silent-claude-with-end.mjs`, `probes/reading-rules.mjs`, `evidence/design-revision-checks.txt`
+- Intended behavior changed: No. Approval impact: none; SR-001 stays the basis
+- Classification: unchanged, Medium and High
+- Remaining gaps: none that block
+- Next action: architecture review round 2
