@@ -1,0 +1,14 @@
+# IMP-13 | f6f5405ba5 | 2026-12-29T16:42:18Z | Linux aarch64, Node v22.23.5, env -i, empty HOME, uid 0
+# (repository root) node --test scripts/module-cycles/check.test.mjs scripts/module-cycles/compare.test.mjs scripts/module-cycles/dependency-graph.test.mjs scripts/module-cycles/git-snapshot.test.mjs scripts/module-cycles/imports.test.mjs scripts/module-cycles/source-index.test.mjs scripts/test-catalog/catalog.test.mjs scripts/test-catalog/commands.test.mjs
+# excerpt of 709 lines (full log outside the repository: /home/autobyteus/.cache/imp152/run/IMP-13-scripts.log)
+# tests 116
+# pass 116
+# fail 0
+# skipped 0
+# last lines:
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2207.780751
+# exit 0
