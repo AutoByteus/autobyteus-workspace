@@ -1,3 +1,5 @@
+import { GraphQLJSON } from "graphql-scalars";
+import type { ApplicationTranslations } from "@autobyteus/application-sdk-contracts";
 import { Arg, Ctx, Field, ObjectType, Query, Resolver, registerEnumType } from "type-graphql";
 import type { GraphqlRequestContext } from "../graphql-request-context.js";
 import { isOwner } from "../owner-access.js";
@@ -42,6 +44,10 @@ export class Application {
   @Field(() => String, { nullable: true })
   description?: string | null;
 
+  /** The name and description in other languages, by language tag (autobyteus-1001); null when it has none. */
+  @Field(() => GraphQLJSON, { nullable: true })
+  translations!: ApplicationTranslations | null;
+
   @Field(() => String, { nullable: true })
   iconAssetPath?: string | null;
 
@@ -73,6 +79,10 @@ export class UnavailableApplication {
 
   @Field(() => String)
   name!: string;
+
+  /** The manifest's, when valid. */
+  @Field(() => GraphQLJSON, { nullable: true })
+  translations!: ApplicationTranslations | null;
 
   @Field(() => String, { nullable: true })
   installedVersion!: string | null;
@@ -111,6 +121,7 @@ export class ApplicationResolver {
       packageId: application.packageId,
       name: application.name,
       description: application.description,
+      translations: application.translations,
       iconAssetPath: application.iconAssetPath,
       writable: application.writable,
       bundleResources: application.bundleResources.map((resource) => ({
@@ -148,6 +159,7 @@ export class ApplicationResolver {
       packageId: application.packageId,
       name: application.name,
       description: application.description,
+      translations: application.translations,
       iconAssetPath: application.iconAssetPath,
       writable: application.writable,
       bundleResources: application.bundleResources.map((resource) => ({

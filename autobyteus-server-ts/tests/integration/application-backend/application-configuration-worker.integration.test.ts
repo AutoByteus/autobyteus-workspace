@@ -63,6 +63,7 @@ const bundleOf = (id: string, applicationRootPath: string): ApplicationBundle =>
   packageId: "pkg",
   name: "Configuration Probe",
   description: "Application configuration fixture",
+  translations: null,
   iconAssetPath: null,
   bundleResources: [],
   executionResourceSlots: [],

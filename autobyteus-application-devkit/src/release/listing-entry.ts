@@ -1,5 +1,6 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { parseApplicationTranslations, type ApplicationTranslations } from '@autobyteus/application-sdk-contracts';
 
 /** The listing reader's icon limit (`application_listing.md`, C-1). */
 const MAX_ICON_LENGTH = 65_536;
@@ -19,6 +20,7 @@ export type ReleaseListingEntry = {
   publisher: string;
   version: string;
   icon?: string;
+  translations?: ApplicationTranslations;
   requires: Record<string, string>;
   packageUrl: string;
   sha256: string;
@@ -47,9 +49,9 @@ const readIcon = async (applicationRoot: string, iconPath: unknown): Promise<{ i
 };
 
 /**
- * The listing entry for a package file, read from the packed package (what AutoByteus will read): name, description
- * and icon from the packed `application.json`, `requires` from its manifest version, its frontend SDK contract and the
- * backend bundle's definition contract. Notes say what the publisher must still fill in.
+ * The listing entry for a package file, read from the packed package (what AutoByteus will read): name, description,
+ * translations and icon from the packed `application.json`, `requires` from its manifest version, its frontend SDK
+ * contract and the backend bundle's definition contract. Notes say what the publisher must still fill in.
  */
 export const buildListingEntry = async (input: {
   packageRoot: string;
@@ -67,6 +69,7 @@ export const buildListingEntry = async (input: {
   const backendBundle = await readJsonObject(path.join(applicationRoot, 'backend', 'bundle.json'));
   const ui = (manifest.ui ?? {}) as JsonObject;
   const sdkCompatibility = (backendBundle.sdkCompatibility ?? {}) as JsonObject;
+  const translations = parseApplicationTranslations(manifest.translations);
   const { icon, note } = await readIcon(applicationRoot, manifest.icon);
   return {
     entry: {
@@ -76,6 +79,7 @@ export const buildListingEntry = async (input: {
       publisher: '<publisher>',
       version: input.version,
       ...(icon ? { icon } : {}),
+      ...(translations ? { translations } : {}),
       requires: {
         manifestVersion: textOf(manifest.manifestVersion),
         frontendSdkContractVersion: textOf(ui.frontendSdkContractVersion),

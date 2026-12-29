@@ -176,6 +176,7 @@ export class ApplicationBundleService {
         applicationId: diagnostic.applicationId,
         packageId: diagnostic.packageId,
         name: listingRecord?.name || diagnostic.name || diagnostic.localApplicationId,
+        translations: diagnostic.translations,
         installedVersion: listingRecord?.version ?? null,
         sourceKind: entry.sourceKind,
         removable: entry.isRemovable,

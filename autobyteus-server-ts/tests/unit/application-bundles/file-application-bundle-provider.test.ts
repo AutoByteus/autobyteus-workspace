@@ -588,6 +588,39 @@ describe("FileApplicationBundleProvider", () => {
     expect(snapshot.diagnostics[0]?.message).toContain(message);
   });
 
+  it("keeps the name and description in other languages on the bundle, and null when there are none (autobyteus-1001)", async () => {
+    const translations = { "zh-CN": { name: "花园规划", description: "规划你的花圃。" }, fr: { name: "Jardin" } };
+    await writeBundle(builtInRoot, { manifestOverrides: { name: "Garden Planner", translations } });
+    expect((await buildProvider().listBundles())[0]).toMatchObject({ name: "Garden Planner", translations });
+
+    for (const none of [null, {}]) {
+      await writeBundle(builtInRoot, { manifestOverrides: { translations: none } });
+      expect((await buildProvider().listBundles())[0]?.translations).toBeNull();
+    }
+    await writeBundle();
+    expect((await buildProvider().listBundles())[0]?.translations).toBeNull();
+  });
+
+  it.each([
+    ["not an object", ["花园规划"], "translations must be an object of languages."],
+    ["a tag not in its canonical form", { "zh-cn": { name: "花园规划" } }, "translations has the key 'zh-cn': use the language tag 'zh-CN'."],
+    ["a key that is no language tag", { zh_CN: { name: "花园规划" } }, "translations has the key 'zh_CN': use a language tag such as 'zh-CN'."],
+    ["an empty key", { "": { name: "花园规划" } }, "translations has the key '': use a language tag such as 'zh-CN'."],
+    ["a language without a text", { "zh-CN": {} }, "translations.zh-CN must have a name or a description."],
+    ["an unknown key", { "zh-CN": { nmae: "花园规划" } }, "translations.zh-CN contains unsupported key 'nmae'."],
+    ["an empty text", { "zh-CN": { name: " " } }, "translations.zh-CN.name must be a non-empty text."],
+    ["a value that is not a text", { "zh-CN": { description: 7 } }, "translations.zh-CN.description must be a non-empty text."],
+  ])("refuses an application whose translations have %s, naming the language and field, and keeps its own name (autobyteus-1001)", async (_name, translations, message) => {
+    await writeBundle(builtInRoot, { manifestOverrides: { translations } });
+
+    const snapshot = await buildProvider().getCatalogSnapshot();
+
+    expect(snapshot.applications).toHaveLength(0);
+    expect(snapshot.diagnostics).toEqual([
+      expect.objectContaining({ message, refusal: "INVALID", name: "Sample App", translations: null }),
+    ]);
+  });
+
   it("surfaces legacy top-level resourceSlots as diagnostics instead of silently dropping slots", async () => {
     await writeBundle(builtInRoot, {
       manifestOverrides: {
@@ -793,6 +826,17 @@ describe("FileApplicationBundleProvider", () => {
     });
   });
   describe("refusal kind and name of a refused application (autobyteus-816, Data Contract A)", () => {
+    it("keeps the valid translations of an application refused for another reason (autobyteus-1001)", async () => {
+      const translations = { "zh-CN": { name: "花园规划" } };
+      await writeBundle(builtInRoot, { manifestOverrides: { manifestVersion: "4", translations } });
+
+      const snapshot = await buildProvider().getCatalogSnapshot();
+
+      expect(snapshot.diagnostics).toEqual([
+        expect.objectContaining({ refusal: "MADE_FOR_OLDER_AUTOBYTEUS", name: "Sample App", translations }),
+      ]);
+    });
+
     const backendManifestPath = () => path.join(builtInRoot, "applications", "sample-app", "backend", "bundle.json");
     const rewriteBackendManifest = async (change: (manifest: Record<string, any>) => void): Promise<void> => {
       const manifest = JSON.parse(await fs.readFile(backendManifestPath(), "utf8"));
@@ -856,7 +900,7 @@ describe("FileApplicationBundleProvider", () => {
       const snapshot = await buildProvider().getCatalogSnapshot();
 
       expect(snapshot.diagnostics).toEqual([
-        expect.objectContaining({ localApplicationId: "sample-app", name: null }),
+        expect.objectContaining({ localApplicationId: "sample-app", name: null, translations: null }),
       ]);
     });
   });
