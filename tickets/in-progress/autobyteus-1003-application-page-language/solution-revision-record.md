@@ -9,6 +9,7 @@
 | SR-003 | Requirements | The user's question in the conversation | N/A | Approved | Approved | AC-008, DEC-007 | One sentence added to the guide's content; behavior unchanged |
 | SR-004 | Design | The user's question in the conversation | N/A | Ready | Ready | DEC-008 | Design confirmed on a new reason; nothing changes |
 | SR-005 | Evidence decision | API/E2E, API-04 | N/A | Approved; design Ready | Unchanged | DEC-009 | Evidence Decision |
+| SR-006 | Blocker resolved | Delivery, DR-001 | N/A | Approved; design Ready | Unchanged | DEC-006 | Delivery resumes with the repository's own Git and `gh` access |
 
 ## Revision Entries
 
@@ -62,3 +63,12 @@
 - Decision: DEC-009. Run them here now, one at a time, capped, with the load recorded
 - Decided by: Solution Designer, 2026-12-29, on the user's standing word that no work pauses for the load
 - Applied handoff rule: Evidence Decision → `/api_e2e_engineer`
+
+### SR-006 — Delivery's GitHub access
+
+- Phase and classification: external blocker resolved; requirements and design unchanged
+- Trigger: DR-001: the GitHub integration's check found no connection in the run and forbids other logins
+- Resolution: the user has already decided this for workspace deliveries: direct Git and `gh` on this Mac, as RELEASE.md describes (autobyteus-844, autobyteus-852), and "Of course ... we have always been using GitHub login" (autobyteus-884). The integration skill is not the route for this repository's finalization
+- Limits: RELEASE.md's gates and DEC-006 stay; no release, no tag
+- FU-001 and FU-002 sent to the Project Task Manager
+- Next action: Delivery Engineer resumes
