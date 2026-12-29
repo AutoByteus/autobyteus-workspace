@@ -13,7 +13,7 @@ Finalize into `personal` on `origin`. No release, publication or deployment.
 ## Handoff Summary
 
 - Handoff summary artifact: [handoff-summary.md](handoff-summary.md), `Updated`
-- Delivery revision record: [delivery-revision-record.md](delivery-revision-record.md), `DR-001`
+- Delivery revision record: [delivery-revision-record.md](delivery-revision-record.md), `DR-002`
 
 ## Initial Delivery Integration Refresh
 
@@ -97,7 +97,14 @@ If saving a Team or AgentOrg misbehaves, revert the target merge with `git rever
 - Ticket branch: `codex/refused-definition-saves`
 - Ticket branch push result: not pushed (project guide pushes `personal` only)
 - Finalization target: `origin` / `personal`
-- Merge, gates, push and user's checkout: recorded in DR-002 after they happen.
+- Ticket branch commit result: `ae2d26213f`
+- Target advanced after verification: `No` (fetched again before the merge and before the push: `f348a5a549`)
+- Merge into target result: **`aa3842d330d7c4aefcede349a51d46cce344e0f8`**, parents `f348a5a549` and `ae2d26213f`, tree equal to the ticket tip
+- Gates on the merge, all passed: module cycles (integrated strict) 75/217/248, 0 new; test catalog 3781 files; licensing; artifact hygiene; Secret Gate over 13 commits. The typechecks stand (same tree as verified). Log: [DEL-02-finalization.log](evidence/DEL-02-finalization.log)
+- Push target branch result: `f348a5a549..aa3842d330`, confirmed by `git ls-remote`
+- User's checkout of the target branch (`/home/autobyteus/workspace/autobyteus-workspace`): updated from `1afe212b18` to `aa3842d330` by fast-forward (no local commit). Its four untracked folders are unchanged. The later records commit is reported in the terminal message.
+- Stale lock removed in that checkout first: `.git/index.lock`, 0 bytes, unchanged since 2026-12-29 17:56:51 UTC, no git process or holder on this node, older than the server restart at 19:07; nothing staged, no merge or rebase in progress. Basis: the user's answer on 2026-12-02 about such a lock ("you decide, you don't have to ask me", Project Task Manager's reflection record 2026-12-02-R2). It is not one of this delivery's files; a process outside this container could not have been seen.
+- Repository finalization status: `Completed`
 
 ## Release / Publication / Deployment
 
@@ -108,9 +115,12 @@ If saving a Team or AgentOrg misbehaves, revert the target merge with `git rever
 ## Post-Finalization Cleanup
 
 - Dedicated ticket worktree: `/home/autobyteus/workspace/.codex/worktrees/refused-definition-saves`
+- Planned after this record is pushed: remove the worktree and the local branches `codex/refused-definition-saves` and `finalize/refused-definition-saves`. No remote ticket branch exists to delete. The result is reported in the terminal message.
 
 ## Final Status
 
 - Verification complete: `Yes`
-- Repository finalization complete: `No` (next)
+- Repository finalization complete: `Yes`
+- Applicable release/deployment/rollout complete or not required: `Yes` (not required)
+- Applicable safe cleanup: follows this record; result in the terminal message
 - Unresolved blocker: `None`
