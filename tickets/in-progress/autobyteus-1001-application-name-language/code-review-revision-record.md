@@ -7,6 +7,7 @@
 | CRR-001 | `code-review-report.md` | Implementation Review, round 1 / IR-001 | N/A | `Fail` (9.8) | CR-001, CR-002 |
 | CRR-002 | `code-review-report.md` | Implementation Review, round 2 / IR-002 | `Fail` (9.8) | `Pass` (10) | CR-001, CR-002 |
 | CRR-003 | `api-e2e-test-review-report.md` | Test-code review, round 1 / API-REV-001 | `Pass` (CRR-002, source review) | `Fail` | TR-001, TR-002 |
+| CRR-004 | `api-e2e-test-review-report.md` | Test-code review, round 2 / API-REV-002 | `Fail` (CRR-003) | `Pass` | TR-001, TR-002 |
 
 ## Revision Entries
 
@@ -87,3 +88,31 @@ None
 - Material score or classification changes: `N/A`
 - Recommended recipient: `/api_e2e_engineer`
 - Remaining risks or uncertainty: none beyond the execution report's
+
+### CRR-004 — Test-code review passes: both cases prove what they claim
+
+- Canonical review report updated: `api-e2e-test-review-report.md`
+- Review entry point and round: successful API/E2E test-code review, round 2
+- Review scope: `N/A` (test review)
+- Triggering role, report path, and finding or case IDs: API/E2E engineer, `api-e2e-execution-coverage-report.md`; NL-06, NL-07, NL-14, CTRL-01
+- Relevant solution revision IDs: `SR-003`
+- Relevant architecture-review revision IDs: `ARCH-REV-003`
+- Relevant implementation revision IDs: `IR-002`
+- Relevant API/E2E revision IDs: `API-REV-002`
+- Relevant delivery revision IDs: `N/A`
+- Prior authoritative result: `Fail` (CRR-003)
+- Current authoritative result: `Pass`
+- What changed in the review result and why: both findings are resolved in `47e49d576b`; only the desktop probe changed.
+- Supported product scenario / material-premise basis changes: none
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| TR-001 | Open | Resolved | API-REV-002, `47e49d576b` | NL-06 and NL-07 search for `Garden Planner`, each from the full list. CTRL-01 fails exactly these two cases when the product no longer searches by the manifest's name |
+| TR-002 | Open | Resolved | API-REV-002, `47e49d576b` | NL-14 requires `count the stripes` in the folder with the removed application's workspace root and no application tile; seen in `evidence/NL-14-after-removal.png` |
+
+- New or remaining finding IDs: None
+- Material score or classification changes: `N/A`
+- Recommended recipient: `/delivery_engineer`
+- Remaining risks or uncertainty: those of the execution report
