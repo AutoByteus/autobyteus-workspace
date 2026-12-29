@@ -403,12 +403,24 @@ export const runFileOpenCases = async (probe) => {
           const samples = [];
           for (;;) {
             const state = await read();
-            const sample = { at: Date.now() - from, fromBottom: state.fromBottom, scrollTop: state.scrollTop, shown: shownNames.filter((name) => widthsOf(state)[name] === 900) };
+            const sample = { at: Date.now() - from, shown: shownNames.filter((name) => widthsOf(state)[name] === 900) };
             if (JSON.stringify({ ...sample, at: 0 }) !== JSON.stringify({ ...samples.at(-1), at: 0 })) samples.push(sample);
             if (allShown(state) || Date.now() - from > 30_000) return samples;
             await sleep(100);
           }
         };
+        /**
+         * Records where the feed stands at each change of its height, in the page and before the browser paints it. A read
+         * from outside can fall between an image's load and that moment, a state no reader sees.
+         */
+        const recordFeed = () => conv.evaluate((el) => {
+          const feed = el.querySelector('[data-testid="agent-conversation-feed"]');
+          globalThis.feedRecord1002 = [];
+          new ResizeObserver(() => globalThis.feedRecord1002.push({
+            shown: [...feed.querySelectorAll('.markdown-body img')].filter((img) => img.naturalWidth === 900).length,
+            fromBottom: Math.round(feed.scrollHeight - feed.scrollTop - feed.clientHeight),
+          })).observe(feed.firstElementChild);
+        });
         const slow = async (session, on) => session.send('Network.emulateNetworkConditions', { offline: false, latency: on ? 80 : 0, downloadThroughput: on ? 1_000_000 : -1, uploadThroughput: on ? 1_000_000 : -1 }); // 8 Mbit/s
 
         await toList();
@@ -416,9 +428,11 @@ export const runFileOpenCases = async (probe) => {
         await slow(cdp, true);
         const from = Date.now();
         await openRun(`agent:${imageRun}`, 'IMAGES-1002');
+        await recordFeed();
         const samples = await watchArrivals(from);
         await sleep(500);
         const settled = await read();
+        const feedRecord = await conv.evaluate(() => globalThis.feedRecord1002);
         const requests = netSince(from).filter((entry) => entry.type === 'image' || /\/node-files\//.test(entry.path)).map(({ path: address, type, status, keyInHeader, keyInUrl }) => ({ address, type, status, keyInHeader, keyInUrl }));
         await shot(page, 'MSP-1002-1-phone');
 
@@ -455,10 +469,8 @@ export const runFileOpenCases = async (probe) => {
         await shot(page, 'MSP-1002-1-remote');
 
         const arrivedAt = Object.fromEntries(shownNames.map((name) => [name, samples.find((sample) => sample.shown.includes(name))?.at ?? null]));
-        // The last sample with each number of images shown: the feed has settled after that arrival.
-        const fromBottomAfterEach = shownNames.map((_, index) => samples.filter((sample) => sample.shown.length === index + 1).at(-1)?.fromBottom ?? null);
         const gone = settled.images.find((entry) => entry.alt === 'Gone');
-        const details = { arrivedAt, fromBottomAfterEach, samples, settled, requests, reader, remote, remoteReads };
+        const details = { arrivedAt, feedRecord, samples, settled, requests, reader, remote, remoteReads };
         assert(settled.images.filter((entry) => shownNames.includes(entry.alt)).every((entry) => entry.width === 900 && entry.height === 600) && allShown(settled), 'AC-001 every image shows at its real size', details);
         assert(requests.length === 5 && requests.every((entry) => entry.address.endsWith('/rest/node-files/content') && entry.keyInHeader && !entry.keyInUrl && entry.status === (entry === requests[2] ? 404 : 200)),
           'AC-001, AC-005 each is read once through the node\'s file route with the key in the header only', details);
@@ -466,7 +478,7 @@ export const runFileOpenCases = async (probe) => {
         assert(times.every((time, index) => index === 0 || time - times[index - 1] > 500), 'AC-004 the images show one after another, in order', details);
         assert(times[0] < times.at(-1) / 2, 'AC-004 the first shows in well under the time of all four', details);
         assert(samples.every((sample, index) => index === 0 || samples[index - 1].shown.every((name) => sample.shown.includes(name))), 'AC-004 a shown image is never blanked', details);
-        assert(fromBottomAfterEach.every((distance) => distance !== null && distance <= 40) && settled.fromBottom <= 40, 'AC-006 the feed stays at its latest message after each arrival', details);
+        assert(shownNames.every((_, index) => feedRecord.some((entry) => entry.shown === index + 1)) && feedRecord.every((entry) => entry.fromBottom <= 40) && settled.fromBottom <= 40, 'AC-006 the feed stays at its latest message after each arrival', details);
         assert(reader.shownBefore.length === 0 && reader.allShown && reader.fromBottomBefore >= 400 && reader.fromBottomAfter > reader.fromBottomBefore + 600 && Math.abs(reader.after - reader.before) <= 1, 'AC-007 the images do not move a reader who scrolled up', details);
         assert(gone.width === 0 && gone.src === null && gone.error === 'load-failed', 'AC-008 the missing image between them shows its icon and name', details);
         assert(remote.width === 0 && remote.src === null && remote.error === 'other-node' && remoteReads.length === 0, 'AC-009 an image of a run on another node is not read from this one', details);
