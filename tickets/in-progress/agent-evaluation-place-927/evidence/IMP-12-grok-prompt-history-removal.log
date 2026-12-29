@@ -1,0 +1,13 @@
+Check: IMP-12
+Command: built VendorChatRemoval run on real vendor data of this Mac
+Commit: 6d5ade92b9 (dirty: 2 source paths)
+Environment: macOS 25.6.0, Node v22.23.1
+Date: 2026-12-29 22:12:04 CET
+Full log: /private/tmp/927-groups.FzGZwk/grok-prompts.log
+---
+Chats the built-app runs and controls had left, by exact ID (2 Claude, 2 Codex, 1 Antigravity control or diagnostic chats; 3 Grok IDs,
+of which 2 were chats of evaluation instances whose own entries the stop had already removed).
+before:  entries named after these IDs in ~/.claude ~/.codex ~/.gemini ~/.grok: 14
+         Grok prompt_history.jsonl files of the probe's folders, each holding the test prompt: 3
+step:    node <VendorChatRemoval of the server built from the fix>.remove(<these IDs>)
+after:   entries: 0; prompt_history.jsonl files: 0; their folders: gone

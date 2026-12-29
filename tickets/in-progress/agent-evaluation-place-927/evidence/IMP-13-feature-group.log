@@ -1,0 +1,16 @@
+Check: IMP-13
+Command: vitest run tests/unit/evaluation-instances tests/unit/agent-tools/evaluation-instances
+Commit: 6d5ade92b9 (dirty: 2 source paths)
+Environment: macOS 25.6.0, Node v22.23.1
+Date: 2026-12-29 22:12:27 CET
+Full log: /private/tmp/927-groups.FzGZwk/imp13.log
+---
+ ✓ tests/unit/evaluation-instances/vendor-chat-removal.test.ts (7 tests) 34ms
+ ✓ tests/unit/evaluation-instances/evaluation-instance-process.test.ts (6 tests) 1409ms
+ ✓ tests/unit/evaluation-instances/evaluation-instances.test.ts (21 tests) 883ms
+ ✓ tests/unit/evaluation-instances/evaluation-instance-model-access.test.ts (8 tests) 660ms
+ ✓ tests/unit/evaluation-instances/evaluation-instance-run-records.test.ts (5 tests) 85ms
+ ✓ tests/unit/agent-tools/evaluation-instances/evaluation-instance-tools.test.ts (7 tests) 7ms
+ ✓ tests/unit/evaluation-instances/evaluation-instance-caller.test.ts (4 tests) 2ms
+ Test Files  7 passed (7)
+      Tests  58 passed (58)
