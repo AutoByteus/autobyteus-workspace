@@ -7,7 +7,7 @@ import {
   normalizeStandaloneBootstrap,
   StandaloneSameOriginBootstrapProvider,
 } from '../dist/application-startup/standalone-same-origin-bootstrap-provider.js';
-import { createStandaloneLanguage } from '../dist/application-language.js';
+import { createStandaloneLanguage, languageFor } from '../dist/application-language.js';
 import { voiceInputOf } from '../dist/application-voice-input.js';
 import { hostComputerViewerOf } from '../dist/host-computer-viewer.js';
 
@@ -200,4 +200,61 @@ test('standalone bootstrap normalization resolves visible same-origin HTTP and W
     backendWebSocketBaseUrl: 'wss://apps.example.test/_autobyteus/backend/ws',
     agentCommunicationWebSocketBaseUrl: 'wss://apps.example.test/_autobyteus/agent',
   });
+});
+
+test('startup draws in the browser language first and the host language through failure, before disposal', async () => {
+  const screens = [];
+  let tag = 'en-GB';
+  let disposed = false;
+  let found;
+  const rootElement = { set innerHTML(html) { screens.push({ html, disposed }); } };
+  const handle = startApplicationWithDependencies({
+    rootElement,
+    onBootstrapped: ({ applicationClient }) => {
+      found = languageFor(applicationClient).current();
+      throw new Error('Failed <sample>');
+    },
+  }, {
+    startupWindow: { navigator: { language: 'zh' } },
+    provider: {
+      ...testProvider,
+      createLanguage: () => ({ current: () => tag, onChange: () => () => {}, dispose: () => { disposed = true; } }),
+      acquire: async () => { tag = 'zh-CN'; return runtimeBootstrap; },
+    },
+  });
+  await flush();
+  assert.equal(found, 'zh-CN');
+  assert.equal(screens.length, 4);
+  assert.match(screens[0].html, /正在查找应用宿主/);
+  assert.match(screens[1].html, /Preparing application/);
+  assert.match(screens[2].html, /正在启动应用/);
+  assert.match(screens[3].html, /应用启动失败/);
+  assert.match(screens[3].html, /Failed &lt;sample&gt;/);
+  assert.equal(screens[3].disposed, false);
+  assert.equal(disposed, true);
+  handle.dispose();
+});
+
+test('the browser language holds when the provider fails, and a standalone page can start in Chinese', async () => {
+  for (const fail of [true, false]) {
+    const screens = [];
+    const handle = startApplicationWithDependencies({
+      rootElement: { set innerHTML(html) { screens.push(html); } },
+      onBootstrapped() {},
+    }, {
+      startupWindow: { navigator: { language: 'zh-SG' } },
+      provider: {
+        ...testProvider,
+        createLanguage: () => {
+          if (fail) throw new Error('No host');
+          return createStandaloneLanguage({ navigator: { language: 'zh-SG' } });
+        },
+      },
+    });
+    await flush();
+    for (const html of screens) assert.match(html, /lang="zh-CN"/);
+    if (!fail) assert.match(screens[1], /正在准备应用/);
+    assert.match(screens.at(-1), fail ? /应用启动失败/ : /正在启动应用/);
+    handle.dispose();
+  }
 });

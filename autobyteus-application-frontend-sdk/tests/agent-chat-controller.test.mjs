@@ -525,3 +525,62 @@ test('a dictation begun with no conversation is cancelled when the next one show
   panel.arrive('too late');
   assert.equal(panel.input.value, 'B\'s own');
 });
+
+test('setTexts changes only named texts, resets defaults and leaves the box and subtitle alone', async (t) => {
+  const panel = await draftPanel(t, conversationOf('garden'));
+  const { handle, input } = panel;
+  handle.setSubtitle('Notes');
+  panel.type('draft');
+  handle.close();
+  handle.setTexts({
+    agentName: 'Garden Guide', placeholder: 'Type here', launcherLabel: 'Ask',
+    emptyTitle: 'Garden', emptyText: 'Seedlings', suggestions: ['Plant', 'Water'],
+  });
+  assertLauncherName(by('launcher'), 'Ask');
+  handle.open();
+  assert.equal(by('panel').getAttribute('aria-label'), 'Chat with Garden Guide');
+  assert.equal(input.getAttribute('aria-label'), 'Message Garden Guide');
+  assert.equal(input.placeholder, 'Type here');
+  assert.equal(doc.body.querySelector('.abc-avatar').textContent, 'GG');
+  assert.equal(by('empty').textContent, 'GGGardenSeedlingsPlantWater');
+  handle.setTexts({ agentName: undefined, placeholder: undefined, emptyTitle: undefined, suggestions: ['Prune'] });
+  assert.equal(input.placeholder, 'Message the agent');
+  assert.equal(by('empty').textContent, 'GGAsk Garden GuideSeedlingsPrune');
+  assert.equal(doc.body.querySelector('.abc-title-sub').textContent, 'Notes');
+  handle.setTexts({ emptyText: undefined, suggestions: undefined, launcherLabel: undefined });
+  assert.equal(by('empty').textContent, 'GGAsk Garden Guide');
+  assert.equal(input.value, 'draft');
+  handle.close();
+  assertLauncherName(by('launcher'), 'Chat with the agent');
+  assert.equal(panel.calls.reads, 1);
+});
+
+test('setTexts asks the current conversation again for step and error words, not stored user messages', async (t) => {
+  const tool = { kind: 'TOOL_CALL', entryId: 's1', turnId: 't1', invocationId: 'tool', at: null,
+    toolName: 'read', arguments: { page: 5 }, outcome: 'SUCCEEDED' };
+  const { agent, calls } = fakeAgent([{ ...FAILED_SECOND_TURN, entries: [FIRST_TURN[0], tool, FAILED_SECOND_TURN.entries.at(-1)] }]);
+  let label = 'first';
+  let presented = 0;
+  const conversation = {
+    address: ADDRESS,
+    describeStep: (step) => label + step.arguments.page,
+    describeError: ({ during, message }) => ({ title: label + during, reason: label + message }),
+    presentUserMessage: ({ text }) => { presented++; return text; },
+  };
+  const handle = mount(agent, conversation);
+  t.after(() => handle.dispose());
+  await flush();
+  doc.body.querySelector('.abc-activity-toggle').dispatch('click');
+  assert.match(by('log').textContent, /first5firstturnfirstThe model/);
+  label = 'second';
+  handle.setTexts({});
+  assert.match(by('log').textContent, /second5secondturnsecondThe model/);
+  assert.equal(presented, 1);
+  assert.equal(calls.reads, 1);
+  handle.setConversation({ address: ADDRESS });
+  await flush();
+  doc.body.querySelector('.abc-activity-toggle').dispatch('click');
+  handle.setTexts({});
+  assert.match(by('log').textContent, /readThe agent couldn't finish/);
+  assert.doesNotMatch(by('log').textContent, /second/);
+});
