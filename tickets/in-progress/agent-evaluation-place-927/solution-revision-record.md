@@ -336,3 +336,10 @@
 - For part 2: a person without Git needs a copy of a normal folder as the test project; the skill describes only Git.
 - Open: the user's review.
 - The user again, the same day: the data belongs in a temporary folder and is thrown away, or the evaluator names the folder. Taken: always the temporary folder; no argument.
+
+### SR-046: requirements brought into line with the design
+
+- The user, 2026-12-29: "do you need to update your requirement or you need to update your design?" Both read against each other.
+- Requirements: REQ-016, AC-012, AC-023 now say what the design already did: nothing in the app's data folder, test chats removed, gone after 60 minutes without activity, results copied out first; DEC-036 new, limit of 6 in DEC-013. DEC-024, DEC-029 and wording corrected.
+- Design: no decision changed; title, evidence table and scope line only.
+- Open: the user's review; DEC-032 and DEC-033 are proposed.

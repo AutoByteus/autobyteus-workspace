@@ -1,10 +1,10 @@
-# Design Spec: Test Tools (part 1 of autobyteus-927)
+# Design Spec: Evaluation Instance Tools (part 1 of autobyteus-927)
 
 Two tools of the app: one starts a separate, temporary AutoByteus to test an agent in, the other removes it.
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: SR-045
+- Current solution revision ID: SR-046
 - Approved requirements baseline: **not approved yet.** Part 1 of [requirements-doc.md](requirements-doc.md) is `Ready for Approval`
 - Behavior-defining supplements: none for part 1 (no page changes)
 - User approval of the design: `Pending`. The user, 2026-12-29: "After you finish the design, don't send to architecture review immediately … I want to review first."
@@ -22,7 +22,7 @@ What happens in between (messages, comparing, judging) is the calling agent's wo
 
 ## Change Scope
 
-- **In scope:** UC-014, UC-008, UC-007 and UC-009 as far as they concern the instances. `autobyteus-server-ts` only: a new area
+- **In scope:** UC-014, UC-008, UC-007, UC-009 and UC-011 as far as they concern the instances. `autobyteus-server-ts` only: a new area
   `src/evaluation-instances/`, its two tools and their wiring, one reaction in the server's shutdown owner, documents.
 - **Derived consumers:** `N/A`; no shared stored structure changes.
 - **Deliberately left alone:** Key Vault sharing (E-41), the provider relay (it changes how Claude and Codex sign in), computers and
@@ -62,8 +62,9 @@ What happens in between (messages, comparing, judging) is the calling agent's wo
 | E-42 | With the parent channel, everything is gone 1 s after a `kill -9` of the starter | No watcher process |
 | E-37, E-38 | All six runtimes work; other accounts by variable; `HOME` only for Antigravity's program | The environment |
 | E-43 | One stored ID finds every file of a test chat | Removing test chats |
-| E-45 | Which left programs survive a stop; where the isolated app keeps its data | Limits; the place of the data |
 | E-44 | Extension tools need an installation by the user | Built-in tools |
+| E-45 | Which left programs survive a stop; where the isolated app keeps its data | Limits; the place of the data |
+| E-46 | The evaluator always used temporary data folders and saved results before the stop | The place of the data; the warning in both tools |
 
 ## Use Cases And Production Paths
 
