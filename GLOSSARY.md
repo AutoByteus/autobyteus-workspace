@@ -557,6 +557,11 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
   `storage.runtimePath`). Not where its agents work.
 - **Application catalog:** the installed applications a node discovered from its package roots (what the Applications
   page shows). Not the application listing.
+- **Manifest name** (of an application, autobyteus-1001): `name` in its `application.json`, the default for every
+  language without its own text. Records that name an application keep it, and the application's page gets it when it
+  starts, whatever AutoByteus's language is.
+- **Shown name** (of an application, autobyteus-1001): the name AutoByteus's screens use: `translations.<language>.name`
+  of its `application.json` for AutoByteus's language, else the manifest name. The web computes it; nothing stores it.
 - **Required extension** (of an application, autobyteus-72): an extension id in `requiredExtensions` of
   `application.json`. It only informs: the application's screens and page say when it is not ready, and no entry,
   launch or update depends on it. Its states on a node: `ready`, `notInstalled`, `off`, `notReady`,

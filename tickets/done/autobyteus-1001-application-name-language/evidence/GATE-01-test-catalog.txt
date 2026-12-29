@@ -1,0 +1,14 @@
+# case: GATE-01 test catalog
+# command: node scripts/test-catalog/check.mjs (in the ticket worktree, with this round's new files)
+# commit: b0404a0b01 + uncommitted probe and phone case
+# environment: Darwin 25.6.0, Node v22.23.1
+# date: 2026-12-29 09:56 CET
+check:test-catalog: 3768 test files in 80 groups, 762 folder lines; OK
+exit 0
+
+## Rerun on the final files (11:16 CET): exit 0
+check:test-catalog: 3768 test files in 80 groups, 762 folder lines; OK
+
+## Secret gate (11:20 CET): scripts/check_secrets.sh df4dd6b941..848deb4e13
+secret gate: scanning 12 commit(s) in df4dd6b941..HEAD
+secret gate: PASS (no secrets found)

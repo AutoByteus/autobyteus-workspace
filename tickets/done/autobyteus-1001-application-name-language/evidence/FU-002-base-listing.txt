@@ -1,0 +1,47 @@
+Case: FU-002 (evidence): the unchanged application listing probe on the base commit
+Command: pnpm -C autobyteus-web test:e2e:application-listing --output-dir=<new folder> --browser-executable=<Chromium 145>
+Commit: df4dd6b941 (base), clean clone: pnpm install --frozen-lockfile; builds of sdk-contracts, frontend-sdk and server
+Environment: macOS arm64, Node 22.23.1, env -i PATH HOME=<temp> TMPDIR
+Date: 2026-12-29 10:23-10:29 CET
+Look for: "failedPhase": "P08"; waiting for application-file-replace-stops; refused running-socket lines in the node log
+----
+== 10:23:28 git clone -q --no-local <ticket worktree> base
+result -> exit 0
+== 10:25:05 git checkout -q df4dd6b941
+result -> exit 0
+commit: df4dd6b9410881062215d73e5d08005804be551e
+== 10:25:06 run pnpm install --frozen-lockfile
+result -> exit 0
+== 10:25:15 run pnpm -C autobyteus-application-sdk-contracts build
+result -> exit 0
+== 10:25:16 run pnpm -C autobyteus-application-frontend-sdk build
+result -> exit 0
+== 10:25:18 run pnpm -C autobyteus-server-ts build
+result -> exit 0
+== 10:25:40 run pnpm -C autobyteus-web test:e2e:application-listing --output-dir=/private/tmp/api1001.eMXzql/out/BASE-listing --browser-executable=<Chromium 145>
+result -> exit 1
+
+{
+  "startedAt": "2026-12-29T09:25:41.209Z",
+  "result": "Fail",
+  "failedPhase": "P08",
+  "cases": {
+    "P01": "Pass",
+    "P02": "Pass",
+    "P03": "Pass",
+    "P04": "Pass",
+    "P05": "Pass",
+    "P06": "Pass",
+    "P07": "Pass",
+    "P08": "Fail"
+  },
+  "error": [
+    "locator.waitFor: Timeout 180000ms exceeded.",
+    "Call log:",
+    "  - waiting for locator('[data-testid=\"application-file-replace-stops\"]') to be visible"
+  ]
+}
+
+node log: 30 lines like:
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/applications/running from 127.0.0.1
+Node request refused NODE_CREDENTIAL_REQUIRED /ws/applications/running from 127.0.0.1

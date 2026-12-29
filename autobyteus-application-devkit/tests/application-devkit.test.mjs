@@ -322,6 +322,38 @@ test('pack and validate accept required extensions, and refuse a wrong declarati
   await assert.rejects(packApplicationProject({ projectRoot: target }), /requiredExtensions contains duplicate id 'computer-engine'\./);
 });
 
+test('pack and validate accept an application\'s name in other languages, and refuse a wrong declaration naming the language and field', async () => {
+  const target = path.join(await createTempDirectory('translations'), 'sample-app');
+  await materializeApplicationTemplate({ targetDirectory: target, applicationId: 'sample-app', applicationName: 'Garden Planner' });
+  const manifestPath = path.join(target, 'dist/importable-package/applications/sample-app/application.json');
+  for (const translations of [{ 'zh-CN': { name: '花园规划', description: '规划你的花圃。' } }, { 'zh-CN': { name: '花园规划' } }, { fr: { name: 'Jardin' } }, null]) {
+    await rewriteApplicationManifest(target, { translations });
+    const result = await packApplicationProject({ projectRoot: target });
+    assert.deepEqual((await validateApplicationPackage(result.packageRoot)).diagnostics, []);
+    assert.deepEqual(JSON.parse(await fs.readFile(manifestPath, 'utf8')).translations, translations);
+  }
+
+  const packed = JSON.parse(await fs.readFile(manifestPath, 'utf8'));
+  for (const [translations, message] of [
+    [['花园规划'], 'translations must be an object of languages.'],
+    [{ 'zh-cn': { name: '花园规划' } }, "translations has the key 'zh-cn': use the language tag 'zh-CN'."],
+    [{ zh_CN: { name: '花园规划' } }, "translations has the key 'zh_CN': use a language tag such as 'zh-CN'."],
+    [{ '': { name: '花园规划' } }, "translations has the key '': use a language tag such as 'zh-CN'."],
+    [{ 'zh-CN': {} }, 'translations.zh-CN must have a name or a description.'],
+    [{ 'zh-CN': { nmae: '花园规划' } }, "translations.zh-CN contains unsupported key 'nmae'."],
+    [{ 'zh-CN': { name: ' ' } }, 'translations.zh-CN.name must be a non-empty text.'],
+    [{ 'zh-CN': { description: 7 } }, 'translations.zh-CN.description must be a non-empty text.'],
+  ]) {
+    await fs.writeFile(manifestPath, `${JSON.stringify({ ...packed, translations }, null, 2)}\n`);
+    const validation = await validateApplicationPackage(path.join(target, 'dist/importable-package'));
+    assert.equal(validation.valid, false);
+    assert.deepEqual(validation.diagnostics.map(({ code, path: at, message: said }) => [code, at, said]), [['INVALID_MANIFEST', 'translations', message]]);
+  }
+
+  await rewriteApplicationManifest(target, { translations: { 'zh-cn': { name: '花园规划' } } });
+  await assert.rejects(packApplicationProject({ projectRoot: target }), /translations has the key 'zh-cn': use the language tag 'zh-CN'\./);
+});
+
 test('validator reports actionable diagnostics for missing generated files', async () => {
   const target = path.join(await createTempDirectory('invalid'), 'sample-app');
   await materializeApplicationTemplate({

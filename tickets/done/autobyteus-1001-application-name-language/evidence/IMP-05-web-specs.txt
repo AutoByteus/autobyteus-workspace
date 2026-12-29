@@ -1,0 +1,153 @@
+==== excerpt of /tmp/imp1001/logs/IMP-05-web-specs.log
+# check: IMP-05
+# command: (cd autobyteus-web; pnpm test:nuxt utils/application utils/catalog stores/__tests__/app-pages stores/__tests__/app-catalog stores/__tests__/agent-packages components/applications components/agents components/agentTeams components/definitions components/settings/__tests__ components/settings/sharedFolders components/workspace/history components/workspace/agent/__tests__/agent-runs components/mobile/applications components/layout composables pages/__tests__/app-pages --run --maxWorkers=2)
+# commit: 0dbf7a05df
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.1, env -i with PATH HOME TMPDIR
+# date: 2026-12-29 08:04 CET, load 34.83 33.27 32.39
+ ✓ components/workspace/history/__tests__/RunSectionPanel.spec.ts (59 tests) 1964ms
+ ✓ components/workspace/history/__tests__/WorkspaceHistoryFamilyPublication.spec.ts (9 tests) 159ms
+ ✓ components/settings/__tests__/secrets/KeyVault.spec.ts (23 tests) 457ms
+ ✓ components/workspace/history/__tests__/WorkspaceAgentOrgDisclosure.spec.ts (11 tests) 180ms
+ ✓ components/settings/__tests__/updates/AboutSettingsManager.spec.ts (32 tests) 151ms
+ ✓ components/workspace/history/__tests__/WorkspaceHistoryWorkspaceSection.spec.ts (17 tests) 652ms
+ ✓ components/workspace/history/__tests__/WorkspaceAgentOrgActivityPublication.spec.ts (6 tests) 740ms
+ ✓ components/applications/__tests__/ApplicationShell.spec.ts (7 tests) 471ms
+ ✓ components/settings/__tests__/extensions/ExtensionsManager.spec.ts (27 tests) 280ms
+ ✓ components/settings/__tests__/memory-sync/MemorySyncCard.spec.ts (7 tests) 65ms
+ ✓ components/settings/__tests__/settings/ServerSettingsManager.spec.ts (10 tests) 81ms
+ ✓ components/settings/__tests__/nodes/NodeManager.spec.ts (10 tests) 68ms
+ ✓ stores/__tests__/app-pages/applicationHostStore.spec.ts (13 tests) 219ms
+ ✓ components/applications/__tests__/applicationShownNames.spec.ts (16 tests) 235ms
+ ✓ components/applications/__tests__/ApplicationUnavailableCard.spec.ts (45 tests) 231ms
+ ✓ components/applications/__tests__/ApplicationInstallDialog.spec.ts (20 tests) 235ms
+ ✓ components/settings/__tests__/media-tools/MediaDefaultModelsCard.spec.ts (4 tests) 75ms
+ ✓ components/settings/__tests__/updates/UpdateChecksCard.spec.ts (10 tests) 140ms
+ ✓ components/workspace/history/__tests__/DelegatedStopButton.spec.ts (31 tests) 136ms
+ ✓ components/workspace/history/__tests__/WorkspaceAgentOrgDelegatedRows.spec.ts (6 tests) 152ms
+ ✓ components/workspace/history/__tests__/HistoricalTeamLazyHydration.integration.spec.ts (1 test) 111ms
+ ✓ components/settings/__tests__/settings/FeaturedCatalogItemsCard.spec.ts (3 tests) 65ms
+ ✓ components/settings/__tests__/settings/ServerSettingsEndpointCards.spec.ts (5 tests) 63ms
+ ✓ components/workspace/history/__tests__/AgentRunTaskRowsDisclosure.spec.ts (4 tests) 173ms
+ ✓ components/applications/__tests__/ApplicationLaunchSetupPanel.notRunnable.spec.ts (16 tests) 150ms
+ ✓ components/agentTeams/__tests__/AgentTeamDefinitionForm.spec.ts (13 tests) 164ms
+ ✓ components/applications/fullMode/__tests__/ApplicationFullModeHost.spec.ts (10 tests) 148ms
+ ✓ stores/__tests__/app-pages/applicationStore.spec.ts (11 tests) 152ms
+ ✓ components/mobile/applications/__tests__/MobileApplicationConfigure.spec.ts (11 tests) 131ms
+ ✓ components/mobile/applications/__tests__/MobileApplicationHost.spec.ts (10 tests) 134ms
+ ✓ components/agents/__tests__/AgentList.spec.ts (14 tests) 132ms
+ ✓ components/applications/fullMode/__tests__/ApplicationControlsMenu.spec.ts (11 tests) 104ms
+ ✓ components/workspace/history/__tests__/RunSectionPanel.regressions.spec.ts (3 tests) 106ms
+ ✓ components/applications/fullMode/__tests__/ApplicationLinkConfirm.spec.ts (13 tests) 74ms
+ ✓ components/settings/__tests__/agent-packages/AgentPackagesManager.spec.ts (13 tests) 105ms
+ ✓ components/agents/__tests__/AgentDefinitionForm.personalSettings.spec.ts (10 tests) 102ms
+ ✓ components/workspace/history/__tests__/TaskWorkerTaskSummaryRow.spec.ts (6 tests) 88ms
+ ✓ components/applications/__tests__/ApplicationLaunchSetupPanel.conversationSwitches.spec.ts (5 tests) 71ms
+ ✓ components/agentTeams/__tests__/AgentTeamDetail.spec.ts (10 tests) 88ms
+ ✓ components/workspace/history/__tests__/TaskWorkerTaskSummaryHosts.spec.ts (4 tests) 73ms
+ ✓ components/agentTeams/__tests__/SearchableGroupedSelect.spec.ts (15 tests) 79ms
+ ✓ components/applications/setup/__tests__/ApplicationConfigurationSection.spec.ts (7 tests) 73ms
+ ✓ components/workspace/history/__tests__/ProjectsRunsTree.spec.ts (6 tests) 76ms
+ ✓ components/applications/setup/__tests__/ApplicationTeamLaunchProfileEditor.spec.ts (13 tests) 53ms
+ ✓ components/mobile/applications/__tests__/MobileApplicationsScreen.language.spec.ts (1 test) 49ms
+ ✓ components/mobile/applications/__tests__/MobileApplicationsScreen.spec.ts (5 tests) 49ms
+ ✓ stores/__tests__/app-pages/applicationsPageStore.spec.ts (13 tests) 19ms
+ ✓ components/applications/setup/__tests__/ApplicationRuntimeSignInFix.spec.ts (13 tests) 40ms
+ ✓ utils/application/__tests__/applicationExternalLinkOpener.spec.ts (19 tests) 10ms
+ ✓ utils/application/__tests__/applicationRunSettings.spec.ts (17 tests) 16ms
+ ✓ stores/__tests__/app-catalog/applicationPackagesStore.spec.ts (9 tests) 10ms
+ ✓ utils/application/__tests__/applicationLaunchReadinessNotice.spec.ts (13 tests) 7ms
+ ✓ stores/__tests__/app-catalog/applicationListingStore.spec.ts (9 tests) 12ms
+ ✓ components/applications/__tests__/ApplicationCard.spec.ts (12 tests) 79ms
+ ✓ components/applications/__tests__/ApplicationRequiredExtensionsNotice.spec.ts (7 tests) 49ms
+ ✓ components/applications/__tests__/ApplicationLaunchSetupPanel.newConversationsNote.spec.ts (5 tests) 73ms
+ ✓ components/agents/__tests__/AgentDefinitionForm.spec.ts (6 tests) 66ms
+ ✓ pages/__tests__/app-pages/applications-language.spec.ts (1 test) 71ms
+ ✓ components/applications/__tests__/ApplicationLaunchSetupPanel.spec.ts (6 tests) 63ms
+ ✓ components/workspace/history/__tests__/WorkspaceDelegatedRunRow.spec.ts (12 tests) 63ms
+ ✓ components/workspace/history/__tests__/WorkspaceHistoryGroupArchiveHeaders.spec.ts (6 tests) 62ms
+ ✓ components/applications/__tests__/ApplicationLaunchSetupPanel.configuration.spec.ts (5 tests) 62ms
+ ✓ components/workspace/history/__tests__/AgentRunTaskRowsSelect.spec.ts (5 tests) 63ms
+ ✓ components/applications/fullMode/__tests__/ApplicationFullModeHost.catalogLoad.spec.ts (7 tests) 56ms
+ ✓ components/agentTeams/__tests__/AgentTeamList.spec.ts (6 tests) 56ms
+ ✓ components/agentTeams/__tests__/AgentTeamHandoffLocalization.spec.ts (1 test) 49ms
+ ✓ components/agents/__tests__/AgentDetail.spec.ts (6 tests) 49ms
+ ✓ components/agents/__tests__/AgentExtensionsField.spec.ts (7 tests) 47ms
+ ✓ components/applications/__tests__/ApplicationSurface.spec.ts (9 tests) 46ms
+ ✓ components/applications/__tests__/applicationRunOwnership.spec.ts (10 tests) 43ms
+ ✓ components/applications/setup/__tests__/ApplicationAgentLaunchProfileEditor.spec.ts (10 tests) 30ms
+ ✓ utils/catalog/__tests__/agent-definitions/agentDefinitionOriginGroups.spec.ts (6 tests) 15ms
+ ✓ components/settings/__tests__/compaction/ServerSettingsCompactionFailure.spec.ts (2 tests) 41ms
+ ✓ components/applications/setup/__tests__/ApplicationLaunchReadinessNotice.spec.ts (7 tests) 37ms
+ ✓ stores/__tests__/agent-packages/agentPackagesStore.spec.ts (8 tests) 7ms
+ ✓ components/settings/__tests__/computers/DockerNodeStartGuideCard.spec.ts (4 tests) 37ms
+ ✓ stores/__tests__/app-pages/runningApplicationsStore.spec.ts (7 tests) 6ms
+ ✓ utils/application/__tests__/applicationRequiredExtensionsNotice.spec.ts (14 tests) 19ms
+ ✓ components/settings/__tests__/compaction/CompactionConfigCard.spec.ts (6 tests) 46ms
+ ✓ components/settings/__tests__/codex-runtime/CodexFullAccessCard.spec.ts (10 tests) 50ms
+ ✓ components/settings/__tests__/updates/AboutSettingsManager.autoCheck.spec.ts (6 tests) 61ms
+ ✓ utils/application/__tests__/applicationSetupGate.spec.ts (10 tests) 14ms
+ ✓ components/settings/__tests__/settings/DisplaySettingsManager.spec.ts (3 tests) 20ms
+ ✓ components/settings/__tests__/claude-runtime/ClaudeRuntimeCard.spec.ts (9 tests) 51ms
+ ✓ utils/application/__tests__/applicationSlotScope.spec.ts (3 tests) 4ms
+ ✓ components/workspace/history/__tests__/AgentRunTaskRowsLeave.spec.ts (2 tests) 52ms
+ ✓ pages/__tests__/app-pages/applications-recovery.spec.ts (5 tests) 60ms
+ ✓ components/workspace/history/__tests__/RunSectionHeader.spec.ts (5 tests) 51ms
+ ✓ components/workspace/history/__tests__/WorkspaceDelegatedRunRowRemote.spec.ts (6 tests) 55ms
+ ✓ components/workspace/history/__tests__/useRevealSelectedTreeRow.spec.ts (11 tests) 41ms
+ ✓ components/settings/sharedFolders/__tests__/SharedRoot.spec.ts (3 tests) 46ms
+ ✓ components/applications/fullMode/__tests__/ApplicationStopDialog.spec.ts (5 tests) 36ms
+ ✓ components/workspace/history/__tests__/WorkspaceRowsBackgroundTasks.spec.ts (4 tests) 34ms
+ ✓ components/applications/__tests__/ApplicationRemoveDialog.spec.ts (4 tests) 33ms
+ ✓ components/agents/__tests__/AgentCard.spec.ts (6 tests) 28ms
+ ✓ components/applications/__tests__/ApplicationAvailableCard.spec.ts (8 tests) 25ms
+ ✓ components/settings/__tests__/migrations/ServerMigrationsManager.spec.ts (3 tests) 40ms
+ ✓ components/workspace/history/__tests__/WorkspaceMemberLeavingTag.spec.ts (3 tests) 25ms
+ ✓ components/applications/__tests__/ApplicationIframeHost.spec.ts (5 tests) 23ms
+ ✓ components/workspace/history/__tests__/useLeavingTreeRows.spec.ts (5 tests) 12ms
+ ✓ components/workspace/history/__tests__/workspaceHistoryTeamBranchStatus.spec.ts (39 tests) 7ms
+ ✓ components/workspace/history/__tests__/workspaceHistoryTeamDefinitionGroups.spec.ts (2 tests) 3ms
+ ✓ components/settings/__tests__/settings/ServerSettingsBasicsPanel.spec.ts (2 tests) 34ms
+ ✓ components/settings/__tests__/token-usage/TokenUsageRunDetailsView.spec.ts (5 tests) 67ms
+ ✓ components/settings/__tests__/settings/ShowInternalAgentsCard.spec.ts (4 tests) 35ms
+ ✓ components/agents/__tests__/AgentDefinitionDetailSections.extensions.spec.ts (3 tests) 24ms
+ ✓ components/applications/__tests__/ApplicationInfoDialog.spec.ts (3 tests) 21ms
+ ✓ components/settings/__tests__/app-pages/ApplicationRunsCard.spec.ts (4 tests) 18ms
+ ✓ components/mobile/applications/__tests__/MobileUnavailableApplicationRow.spec.ts (4 tests) 23ms
+ ✓ components/applications/fullMode/__tests__/ApplicationKeptPage.spec.ts (3 tests) 14ms
+ ✓ utils/application/__tests__/applicationLaunchProfile.adoptCheckedLaunchView.spec.ts (4 tests) 13ms
+ ✓ components/settings/sharedFolders/__tests__/EngineRestartDialog.spec.ts (2 tests) 14ms
+ ✓ components/settings/__tests__/settings/LiveResponseStreamingCard.spec.ts (8 tests) 47ms
+ ✓ utils/application/__tests__/applicationLaunchReadiness.spec.ts (2 tests) 3ms
+ ✓ components/settings/__tests__/updates/UpdateChecksCard.githubWait.spec.ts (1 test) 46ms
+ ✓ utils/application/__tests__/applicationAssetUrl.spec.ts (3 tests) 3ms
+ ✓ components/settings/sharedFolders/__tests__/SharedFolderRow.spec.ts (2 tests) 29ms
+ ✓ components/applications/__tests__/ApplicationMicrophoneNotice.spec.ts (3 tests) 15ms
+ ✓ components/agentTeams/__tests__/AgentTeamCard.spec.ts (1 test) 11ms
+ ✓ utils/catalog/__tests__/llm-providers/featuredCatalogItems.spec.ts (5 tests) 4ms
+ ✓ components/settings/__tests__/settings/LanguageSettingsManager.spec.ts (2 tests) 15ms
+ ✓ components/settings/__tests__/runtime-accounts/agentRuntimesPresentation.spec.ts (10 tests) 3ms
+ ✓ components/settings/__tests__/token-usage/TokenUsageStatistics.spec.ts (1 test) 15ms
+ ✓ components/agents/__tests__/AgentDefinitionDetailSections.semanticMemory.spec.ts (1 test) 11ms
+ ✓ utils/application/__tests__/applicationText.spec.ts (5 tests) 3ms
+ ✓ components/settings/__tests__/settings/LanguageSettingsManager.integration.spec.ts (1 test) 21ms
+ ✓ utils/application/__tests__/applicationHostTransport.spec.ts (3 tests) 2ms
+ ✓ components/mobile/applications/__tests__/MobileApplicationLinkConfirm.spec.ts (1 test) 11ms
+ Test Files  234 passed (234)
+      Tests  2017 passed (2017)
+   Duration  279.53s (transform 12.36s, setup 410.05s, collect 31.91s, tests 17.24s, environment 40.70s, prepare 23.65s)
+exit 0
+
+# check: IMP-05, rerun of the one folder changed after 0dbf7a05df (a test only)
+# command: NUXT_TEST=true pnpm -C autobyteus-web exec vitest run components/mobile/applications
+# commit: 86cc9c0b53
+# environment: Darwin 25.6.0 arm64, Node v22.23.1
+# date: 2026-12-29 08:19 CET
+ ✓ components/mobile/applications/__tests__/MobileApplicationLinkConfirm.spec.ts (1 test) 13ms
+ ✓ components/mobile/applications/__tests__/MobileUnavailableApplicationRow.spec.ts (4 tests) 17ms
+ ✓ components/mobile/applications/__tests__/MobileApplicationsScreen.spec.ts (5 tests) 51ms
+ ✓ components/mobile/applications/__tests__/MobileApplicationConfigure.spec.ts (11 tests) 171ms
+ ✓ components/mobile/applications/__tests__/mobileApplicationsLanguage.spec.ts (2 tests) 63ms
+ ✓ components/mobile/applications/__tests__/MobileApplicationHost.spec.ts (10 tests) 139ms
+ Test Files  6 passed (6)
+      Tests  33 passed (33)
+exit 0

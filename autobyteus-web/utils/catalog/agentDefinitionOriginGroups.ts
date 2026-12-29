@@ -2,6 +2,7 @@ import type { AgentDefinition } from '~/stores/agentDefinitionStore'
 import {
   formatApplicationOwnershipName,
   normalizeDefinitionOwnershipScope,
+  type ApplicationNameOf,
 } from '~/utils/definitionOwnership'
 
 export interface AgentDefinitionOriginGroup {
@@ -39,11 +40,11 @@ const sortDefinitions = (definitions: AgentDefinition[]): AgentDefinition[] => (
   [...definitions].sort(compareDefinitions)
 )
 
-const compareGroups = (left: AgentDefinitionOriginGroup, right: AgentDefinitionOriginGroup): number => {
+const compareGroups = (locale: string) => (left: AgentDefinitionOriginGroup, right: AgentDefinitionOriginGroup): number => {
   const leftLabel = normalizeSortValue(left.label)
   const rightLabel = normalizeSortValue(right.label)
   if (leftLabel !== rightLabel) {
-    return leftLabel.localeCompare(rightLabel)
+    return leftLabel.localeCompare(rightLabel, locale)
   }
   return normalizeSortValue(left.key).localeCompare(normalizeSortValue(right.key))
 }
@@ -63,15 +64,13 @@ const applicationGroupKey = (definition: AgentDefinition): string => (
   || 'unknown-application'
 )
 
-const applicationGroupLabel = (definition: AgentDefinition): string => formatApplicationOwnershipName(definition)
-
 const teamGroupKey = (definition: AgentDefinition): string => (
   trimValue(definition.ownerTeamId)
   || trimValue(definition.ownerTeamName)
   || `${applicationGroupKey(definition)}:unknown-team`
 )
 
-const teamGroupLabel = (definition: AgentDefinition): string => {
+const teamGroupLabel = (definition: AgentDefinition, nameOf: ApplicationNameOf): string => {
   const teamLabel = trimValue(definition.ownerTeamName)
     || trimValue(definition.ownerTeamId)
     || 'Unknown team'
@@ -80,7 +79,7 @@ const teamGroupLabel = (definition: AgentDefinition): string => {
     return teamLabel
   }
 
-  return `${formatApplicationOwnershipName(definition)} / ${teamLabel}`
+  return `${formatApplicationOwnershipName(definition, nameOf)} / ${teamLabel}`
 }
 
 const addDefinitionToGroup = (
@@ -104,7 +103,7 @@ const addDefinitionToGroup = (
   })
 }
 
-const finalizeGroups = (groupsByKey: Map<string, MutableOriginGroup>): AgentDefinitionOriginGroup[] => (
+const finalizeGroups = (groupsByKey: Map<string, MutableOriginGroup>, locale: string): AgentDefinitionOriginGroup[] => (
   Array.from(groupsByKey.values())
     .map((group) => {
       const agentDefinitions = sortDefinitions(group.agentDefinitions)
@@ -114,11 +113,14 @@ const finalizeGroups = (groupsByKey: Map<string, MutableOriginGroup>): AgentDefi
         agentDefinitions,
       }
     })
-    .sort(compareGroups)
+    .sort(compareGroups(locale))
 )
 
+/** The Agents page's sections. An application's groups carry its shown name (`nameOf`) and stand in `locale`'s order. */
 export const buildAgentDefinitionOriginSections = (
   regularDefinitions: AgentDefinition[],
+  nameOf: ApplicationNameOf,
+  locale: string,
 ): AgentDefinitionOriginSections => {
   const teamLocalGroupsByKey = new Map<string, MutableOriginGroup>()
   const applicationGroupsByKey = new Map<string, MutableOriginGroup>()
@@ -131,7 +133,7 @@ export const buildAgentDefinitionOriginSections = (
       addDefinitionToGroup(
         teamLocalGroupsByKey,
         teamGroupKey(definition),
-        teamGroupLabel(definition),
+        teamGroupLabel(definition, nameOf),
         definition,
         hasApplicationProvenance(definition),
       )
@@ -142,7 +144,7 @@ export const buildAgentDefinitionOriginSections = (
       addDefinitionToGroup(
         applicationGroupsByKey,
         applicationGroupKey(definition),
-        applicationGroupLabel(definition),
+        formatApplicationOwnershipName(definition, nameOf),
         definition,
       )
       continue
@@ -152,8 +154,8 @@ export const buildAgentDefinitionOriginSections = (
   }
 
   return {
-    teamLocalGroups: finalizeGroups(teamLocalGroupsByKey),
-    applicationGroups: finalizeGroups(applicationGroupsByKey),
+    teamLocalGroups: finalizeGroups(teamLocalGroupsByKey, locale),
+    applicationGroups: finalizeGroups(applicationGroupsByKey, locale),
     sharedAgentDefinitions: sortDefinitions(sharedAgentDefinitions),
   }
 }

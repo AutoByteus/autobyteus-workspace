@@ -164,6 +164,7 @@ import {
   splitFeaturedCatalogDefinitions,
 } from '~/utils/catalog/featuredCatalogItems';
 import { buildAgentDefinitionOriginSections } from '~/utils/catalog/agentDefinitionOriginGroups';
+import { useApplicationStore } from '~/stores/applicationStore';
 import { useExtensionsStore } from '~/stores/extensionsStore';
 import { useLocalization } from '~/composables/useLocalization';
 import { extensionNameOf } from '~/utils/extensionKit';
@@ -179,6 +180,7 @@ const serverSettingsStore = useServerSettingsStore();
 const { $t } = useNuxtApp();
 const { resolvedLocale } = useLocalization();
 const extensionsStore = useExtensionsStore();
+const applicationStore = useApplicationStore();
 
 const agentDefinitions = computed(() => agentDefinitionStore.agentDefinitions);
 const discoverableAgentDefinitions = computed(() => agentDefinitions.value.filter(
@@ -217,7 +219,9 @@ const filteredAgentDefinitions = computed(() => {
     const name = agent.name?.toLowerCase() ?? '';
     const description = agent.description?.toLowerCase() ?? '';
     const ownerTeamName = agent.ownerTeamName?.toLowerCase() ?? '';
-    const ownerApplicationName = agent.ownerApplicationName?.toLowerCase() ?? '';
+    // The shown name and the application's own: either finds its agents.
+    const recordedApplicationName = agent.ownerApplicationName ?? '';
+    const ownerApplicationNames = [applicationStore.nameOf(agent.ownerApplicationId, recordedApplicationName), recordedApplicationName].join('\n').toLowerCase();
     const ownerPackageId = agent.ownerPackageId?.toLowerCase() ?? '';
     const tools = (agent.toolNames ?? []).join(' ').toLowerCase();
     const skills = (agent.skillNames ?? []).join(' ').toLowerCase();
@@ -230,7 +234,7 @@ const filteredAgentDefinitions = computed(() => {
       name.includes(lowerCaseQuery)
       || description.includes(lowerCaseQuery)
       || ownerTeamName.includes(lowerCaseQuery)
-      || ownerApplicationName.includes(lowerCaseQuery)
+      || ownerApplicationNames.includes(lowerCaseQuery)
       || ownerPackageId.includes(lowerCaseQuery)
       || tools.includes(lowerCaseQuery)
       || skills.includes(lowerCaseQuery)
@@ -257,7 +261,9 @@ const regularAgentDefinitions = computed(() => (
   splitAgentDefinitions.value.regularDefinitions
 ));
 
-const originSections = computed(() => buildAgentDefinitionOriginSections(regularAgentDefinitions.value));
+const originSections = computed(() => buildAgentDefinitionOriginSections(
+  regularAgentDefinitions.value, applicationStore.nameOf, String(resolvedLocale.value ?? 'en'),
+));
 const hasOriginSections = computed(() => (
   originSections.value.applicationGroups.length > 0
   || originSections.value.sharedAgentDefinitions.length > 0

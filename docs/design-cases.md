@@ -1121,3 +1121,14 @@ Principle 19 (walk every use case); Principle 1 (list the entry forms).
 - **How it was found:** the architecture review built the two tables on the real store and navigation and ran them.
 - **The fix adopted:** the redirect belongs to the arrival and is decided once. The store says when the answer it shows was asked for, and the screen decides only from one asked for since he arrived. ← from the desktop's viewer with nothing below it goes to the conversation.
 - **How to notice it:** a screen that sends the user on by itself. Walk it by arriving, by coming back, and after a restore with nothing below it. When it decides from a shared store, ask how old the answer is on the second look: an old list that is harmless as a picture is not harmless as a decision.
+
+### Case 93: Read Earlier, And Never Again (autobyteus-1001, ARCH-REV-001 AR-001, ARCH-REV-002 AR-005)
+
+Principle 19 (walk every use case, those that only pass through too).
+
+- **The design said:** a window reads the list of applications as soon as its node answers, so that their names are right on the first screen.
+- **What it missed:** the list was read once, by the first application that ran, and so it always held that one. Read earlier, it no longer held an application the user installed and entered in another window of the same node, and that one's row in the sidebar was missing.
+- **How it was found:** the architecture review ran the real store, host and rows with the new trigger.
+- **The first fix missed the failure:** one watch read an unfetched list and another a fetched one. After a failed read neither fired again, while the old one had tried again with every application that ran.
+- **The fix adopted:** the list is read early, and at each change of the running or shown applications it does not hold, whether or not it was ever read.
+- **How to notice it:** when a read moves to an earlier moment, ask what its old moment guaranteed, and who tells the window about anything that comes afterwards, and what tries again when the read fails.

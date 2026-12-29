@@ -48,6 +48,7 @@ export * from "./application-configuration.js";
 export * from "./application-page.js";
 export * from "./application-computers.js";
 export * from "./application-required-extensions.js";
+export * from "./application-translations.js";
 export * from "./application-declared-types.js";
 export * from "./application-backend-calls.js";
 

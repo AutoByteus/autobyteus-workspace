@@ -3,6 +3,7 @@ import { mount } from '@vue/test-utils';
 import { createTestingPinia } from '@pinia/testing';
 import { setActivePinia } from 'pinia';
 import AgentList from '../AgentList.vue';
+import { useApplicationStore } from '~/stores/applicationStore';
 import { useAgentDefinitionStore } from '~/stores/agentDefinitionStore';
 import { useServerSettingsStore } from '~/stores/serverSettings';
 import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore';
@@ -164,6 +165,27 @@ describe('AgentList', () => {
       'app-agent',
       'shared-agent',
     ]);
+  });
+
+  it('names an application\'s group by its shown name, and search finds its agents by that and by its own name (autobyteus-1001)', async () => {
+    const wrapper = await mountComponent({
+      agentDefs: [
+        { id: 'app-agent', name: 'Collector', ownershipScope: 'APPLICATION_OWNED', ownerApplicationId: 'app-research', ownerApplicationName: 'Research Workspace' },
+        { id: 'shared-agent', name: 'Shared Agent', ownershipScope: 'SHARED' },
+      ],
+    });
+    (useApplicationStore() as any).applications = [{ id: 'app-research', name: '研究空间' }];
+    await wrapper.vm.$nextTick();
+    expect(wrapper.text()).toContain('研究空间');
+    expect(wrapper.text()).not.toContain('Research Workspace');
+
+    const found = () => wrapper.findAllComponents({ name: 'AgentCard' }).map((card) => (card.props('agentDef') as any).id);
+    for (const query of ['研究', 'research work']) {
+      await wrapper.find('input[name="agent-search"]').setValue(query);
+      expect(found(), query).toEqual(['app-agent']);
+    }
+    await wrapper.find('input[name="agent-search"]').setValue('花园');
+    expect(found()).toEqual([]);
   });
 
   it('hides featured grouping during search and searches the full agent list', async () => {
