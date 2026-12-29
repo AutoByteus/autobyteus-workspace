@@ -8,6 +8,7 @@ The latest [design-review-report.md](design-review-report.md) is authoritative. 
 | --- | --- | --- | --- | --- | --- | --- |
 | ARCH-REV-001 | Round 1, handoff of part 1 | SR-047 | N/A | Fail | 9.2; 8 (categories 2, 3, 6, 11) | AR-001 to AR-009 |
 | ARCH-REV-002 | Round 2, revised design | SR-048 | Fail | Fail | 9.5; 8 (categories 2, 5, 11) | AR-001 to AR-009 resolved; AR-010 to AR-012 new |
+| ARCH-REV-003 | Round 3, revised design | SR-049 | Fail | Pass | 9.95; 9.5 (category 1) | AR-010 to AR-012 resolved; AR-013 new (`Low`) |
 
 ## Revision Entries
 
@@ -59,4 +60,28 @@ None.
 - Material classification changes: none; `Medium` / `High` confirmed
 - Score change and the findings behind it: 9.2 to 9.5. Categories 1, 3, 6 and 9 rose to 10 (AR-009, AR-002, AR-001, AR-008). Category 5 fell to 8 (AR-010). Categories 2 and 11 stay at 8 (AR-012, AR-011)
 - Recommended recipient: `/solution_designer`
+- Remaining risks or uncertainty: Linux, Windows and real added accounts are untried; no build, test suite or live vendor call was run in this review
+
+### ARCH-REV-003 — Pass
+
+- Canonical design review report: [design-review-report.md](design-review-report.md)
+- Review round and trigger: round 3, the design revised after ARCH-REV-002
+- Triggering role, report path, and finding IDs: Solution Designer, [handoff-architecture-review.md](handoff-architecture-review.md), AR-010 to AR-012
+- Relevant solution revision IDs: SR-049
+- Prior authoritative decision: `Fail`
+- Current authoritative decision: `Pass`
+- What changed in the review result: the three findings of round 2 are resolved; the design is ready for implementation
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| AR-010 | Open | Resolved | SR-049 | `InstanceCaller` keeps the root and asks `RootHistory.stateOf`; the imports are gone; graph check exit 0 |
+| AR-011 | Open | Resolved | SR-049, E-52 | Trial repeated: ordinary keys and working providers stored within 0.1 s; the silent ones refused after 15 s with their reason |
+| AR-012 | Open | Resolved | SR-049, E-52 | Trial repeated: the user's own settings are there, the saved key and the app's own settings are not. All names the server reads were checked |
+
+- New or remaining finding IDs: AR-013 (`Low`)
+- Material classification changes: none; `Medium` / `High` confirmed
+- Score change and the findings behind it: 9.5 to 9.95. Categories 2, 5 and 11 rose to 10 (AR-012, AR-010, AR-011). Category 1 is at 9.5 (AR-013)
+- Recommended recipient: `/implementation_engineer`, with a note to `/solution_designer`
 - Remaining risks or uncertainty: Linux, Windows and real added accounts are untried; no build, test suite or live vendor call was run in this review

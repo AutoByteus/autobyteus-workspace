@@ -8,7 +8,7 @@ Two tools of the app: one starts a separate, temporary AutoByteus to test an age
 - Approved requirements baseline: part 1 of [requirements-doc.md](requirements-doc.md), approved by the user on 2026-12-29 (SR-047)
 - Behavior-defining supplements: none for part 1 (no page changes)
 - User approval of the design: `Approved`, 2026-12-29. He wanted to read it before the review, asked about the inputs, the returned fields, the keys, the data folder and the evaluator's use, and then said: "since you validated send for review"
-- Design status: `Ready for Architecture Review`
+- Design status: `Reviewed`, Pass (ARCH-REV-003, SR-049); AR-013 (Low, one sentence in the Change Scope) corrected afterwards
 - Investigation notes: [investigation-notes.md](investigation-notes.md), E-28 to E-52
 - Authorities read (2026-12-29): `references/design-principles.md`; project `DESIGN.md`; `docs/design/node_access_model.md`; headings of `references/design-examples.md`
 - Conflicts with project principles: none
@@ -27,7 +27,7 @@ What happens in between (messages, comparing, judging) is the calling agent's wo
 - **Derived consumers:** `N/A`; no shared stored structure changes.
 - **Deliberately left alone:** Key Vault sharing (E-41), the provider relay (it changes how Claude and Codex sign in), computers and
   their tools, runtime accounts (read only), the web UI (the normal tool card shows the call), `autobyteus-agents` (part 2).
-- **Not given to an instance:** the user's agents, memory, projects, settings, MCP servers with their secrets, integrations, extensions, browser.
+- **Not given to an instance:** the user's agents, memory, projects, MCP servers with their secrets, integrations, extensions, browser, and the settings that "The instance's environment" removes.
 - **Project documents:** one case added to `docs/design-cases.md` (Case 96: AR-006 and AR-010).
 - **Follow-ups:** none new.
 

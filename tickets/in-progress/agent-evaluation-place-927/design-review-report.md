@@ -1,24 +1,24 @@
 # Design Review Report
 
-**Result of round 2: Fail (`Design Impact`), overall 9.5/10.** All nine findings of round 1 are resolved. The revision brings three new ones, all Medium: a new owner repeats an existing one (AR-010), one silent key service makes other keys look missing (AR-011), and settings the user added himself are dropped (AR-012). None changes approved behavior.
+**Result of round 3: Pass, overall 9.95/10.** All twelve earlier findings are resolved. One Low remains, a sentence in the Change Scope (AR-013). The design is ready for implementation.
 
 ## Review Round Meta
 
 - Upstream Requirements Doc: [requirements-doc.md](requirements-doc.md), part 1 only
-- Upstream Investigation Notes: [investigation-notes.md](investigation-notes.md), E-28 to E-51
+- Upstream Investigation Notes: [investigation-notes.md](investigation-notes.md), E-28 to E-52
 - Upstream Solution Revision Record: [solution-revision-record.md](solution-revision-record.md)
 - Reviewed Design Spec: [design-spec.md](design-spec.md)
 - Supplemental Task Artifacts Reviewed: [handoff-architecture-review.md](handoff-architecture-review.md), `probes/revision/`, `docs/design-cases.md` Case 96
-- Relevant Solution Revision IDs: SR-048
+- Relevant Solution Revision IDs: SR-049
 - Architecture Review Revision Record: [architecture-review-revision-record.md](architecture-review-revision-record.md)
-- Current Architecture Review Revision ID: `ARCH-REV-002`
-- Current Review Round: 2
-- Trigger: the design revised after ARCH-REV-001
-- Prior Review Round Reviewed: 1
-- Latest Authoritative Round: 2
-- Current-State Evidence Basis: code and documents at `641a3ff653`; two small trials with the installed app's compiled code, 1.5.22-beta.7 (AR-011, AR-012), invented values only; the module-graph check with stub files in a throwaway copy. No product build, test suite, live vendor call, Linux or Windows run. The designer's trials E-50 and E-51 were read, not repeated.
+- Current Architecture Review Revision ID: `ARCH-REV-003`
+- Current Review Round: 3
+- Trigger: the design revised after ARCH-REV-002
+- Prior Review Round Reviewed: 2
+- Latest Authoritative Round: 3
+- Current-State Evidence Basis: code and documents at `4ca65a35a2`; the designer's trial `probes/revision/env-and-keys.mjs` repeated with the installed app 1.5.22-beta.7 and invented values, with the same result; the module-graph check with stub files in a throwaway copy. No product build, test suite, live vendor call, Linux or Windows run.
 
-Paths below are relative to `autobyteus-server-ts/src` unless they start with `docs/` or another package. Verdicts not touched by the revision are carried from ARCH-REV-001.
+Paths below are relative to `autobyteus-server-ts/src` unless they start with `docs/` or another package. Verdicts not touched by the revision are carried from ARCH-REV-001 and ARCH-REV-002.
 
 ## Routing Classification Review
 
@@ -37,15 +37,15 @@ Paths below are relative to `autobyteus-server-ts/src` unless they start with `d
 - Every prospective blocking `Design Impact` finding is traceable to an approved ID: `Yes`
 - Remaining material ambiguity: none in the requirements
 - Use cases missing from the design: none
-- Statements about existing code, opened at their lines: hold, except that keys can be put in side by side (AR-011)
+- Statements about existing code, opened at their lines: hold
 
 | UC ID | UC Status | Alignment With Approved Intent | Trigger And Current-State Evidence | Spines And Target Outcome | Review Status | Required Action |
 | --- | --- | --- | --- | --- | --- | --- |
-| UC-014 | New | Pass | Pass | Pass | Confirmed | AR-012 |
-| UC-008 | New | Pass | Pass | Pass | Confirmed | AR-011 |
+| UC-014 | New | Pass | Pass | Pass | Confirmed | - |
+| UC-008 | New | Pass | Pass | Pass | Confirmed | - |
 | UC-007 | New | Pass | Pass | Pass | Confirmed | - |
 | UC-009 | New | Pass | Pass | Pass | Confirmed | - |
-| UC-011 | New | Pass | Pass | Pass | Confirmed | AR-010 |
+| UC-011 | New | Pass | Pass | Pass | Confirmed | - |
 | UC-012 | Passing through | Pass | Pass | Pass | Confirmed | - |
 
 ## Supplemental Artifact Coherence Verdict
@@ -71,8 +71,8 @@ Paths below are relative to `autobyteus-server-ts/src` unless they start with `d
 | --- | --- | --- | --- | --- | --- | --- |
 | Two tools | Pass | Pass | Pass | Pass | Pass | Pass |
 | `instance.json` | Pass | Pass | Pass | Pass | Pass | Pass |
-| `keysNotCopied` | Pass | Pass | Pass | Pass | Pass | Pass; how it is filled: AR-011 |
-| The instance's environment | Pass | Pass | Fail | Fail | Pass | Fail (AR-012) |
+| `keysNotCopied` | Pass | Pass | Pass | Pass | Pass | Pass |
+| The instance's environment | Pass | Pass | Pass | Pass | Pass | Pass |
 
 ## Persisted-Data Transition Verdict
 
@@ -105,7 +105,7 @@ Paths below are relative to `autobyteus-server-ts/src` unless they start with `d
 | End of a server | Pass | Pass | N/A | Pass | One reaction in the existing owner |
 | Lifecycle | Pass | Pass | Pass | Pass | Computers have containers, pairing and a relay |
 | Chat IDs from disk | Pass | Pass | Pass | Pass | `RunRecords` uses the existing readers |
-| Was this conversation stopped, archived or deleted? | Fail | Fail | Fail | Fail | AR-010 |
+| Was this conversation stopped, archived or deleted? | Pass | Pass | N/A | Pass | `RootHistory.stateOf`, asked by `InstanceCaller` |
 
 ## Ownership Overlap Verdict
 
@@ -116,13 +116,14 @@ Paths below are relative to `autobyteus-server-ts/src` unless they start with `d
 | Account of a runtime | `RuntimeAccounts` | One | Pass | - |
 | Ending what a server started | `ServerProcessShutdown` | One | Pass | - |
 | Checking a package folder | `computers`, the instance's import | Separate | Pass | - |
-| Whether a conversation has ended | `restart-resume/root-history.ts:32`, `InstanceCaller` | Not listed | Fail | AR-010 |
+| Whether a conversation has ended | `restart-resume/root-history.ts:32` | One | Pass | - |
+| Which setting holds a secret | `services/server-setting-secret-names.ts` | One | Pass | - |
 
 ## Dependency Graph Verdict
 
-Module graph: the project's `check.mjs --base HEAD~1`, type-only imports included, on `641a3ff653` with stub files for every import in the design's table. Exit 0, no new pair of folders that import each other; also with `RootHistory` in place of the history catalogs (AR-010). As in round 1, three findings need a recorded reason in the implementation.
+Module graph: the project's `check.mjs --base HEAD~1`, type-only imports included, on `4ca65a35a2` with stub files for every import in the design's table. Exit 0, no new pair of folders that import each other. Three findings need a recorded reason in the implementation, because the new area joins the existing cyclic group.
 
-The planned graph is explicit: `Pass`. AR-010 changes the row of `evaluation-instance-caller.ts`.
+The planned graph is explicit: `Pass`. `RunningAgents`, `RootHistory` and the Org containers come in as functions, as in `runtime-account-restart-composition.ts`.
 
 | Common Dependency Break | Added? | Evidence | Cause and move | Verdict |
 | --- | --- | --- | --- | --- |
@@ -207,7 +208,7 @@ Derived consumers: `N/A`. Domain words: `Pass`.
 
 ## Design Walk Verdict
 
-`Fail`: AR-011. The walks of UC-009 and UC-011 now hold, also for a sleeping run, a hanging stop and a tested team.
+`Pass`. Walked again: a silent Qwen and a silent custom provider, the user's own settings, a run inside an Org, a history that can't be read, an application's agent, and the 50 s of the start.
 
 ## Material Premise Validation
 
@@ -245,7 +246,7 @@ Derived consumers: `N/A`. Domain words: `Pass`.
 - Forward path: the user has a Qwen key and a Claude subscription → `start_evaluation_instance` for a Claude agent → the Qwen key is put in → the check fails
 - Preconditions and consequence: the test needs no Qwen key, but the design does not say whether the start fails
 - Reachability: `Reachable`
-- Review consequence: AR-007, resolved; what a silent Qwen does to the other keys is AR-011
+- Review consequence: AR-007, resolved; AR-011, resolved
 
 ### MP-004 — The user saved a setting of his own that agents need
 
@@ -257,7 +258,7 @@ Derived consumers: `N/A`. Domain words: `Pass`.
 - Forward path: the user saves `HTTPS_PROXY` → `AppConfig.set` writes the settings file and `process.env` → agents of the app start with it → an evaluation instance starts
 - Preconditions and consequence: step 2 of the design's table removes every saved name, and step 3 does not bring this one back. The tested agent can't reach its model, although the runtime works in the app
 - Reachability: `Reachable`
-- Review consequence: AR-012
+- Review consequence: AR-012, resolved
 
 ## Unresolved Approved-Behavior Or Current-State Gaps
 
@@ -265,96 +266,61 @@ None.
 
 ## Review Decision
 
-`Fail`
+`Pass`
 
 ## Findings
 
-AR-001 to AR-009 are resolved ([record](architecture-review-revision-record.md)). The three below are new, `Design Impact`, `Within Approved Scope`, change no approved behavior, and go to the Solution Designer.
+AR-001 to AR-012 are resolved ([record](architecture-review-revision-record.md)).
 
-### AR-010 — `InstanceCaller` decides again what `RootHistory` already answers
+### AR-013 — The Change Scope still says that settings are not given to an instance
 
-- Severity and category: `Medium`, 5. Protects: AC-023, UC-011
-- Problem: the rule for "ended" is right, but the app already has one owner for it. With a second one, a later change of what counts as stopped reaches only one of them: the app would wake a conversation whose instance is gone, or the other way round. The overlap check does not name it.
-- Evidence:
-  - `restart-resume/root-history.ts:32`: "whether a root was stopped on purpose, archived or deleted". `stateOf(root)` returns `present`, `terminated`, `archived` or `gone`, from the same three catalogs and the same two fields.
-  - An agent inside an Org: `compositions/runtime-account-restart-composition.ts:44` finds the Org with `containedInOf`; `RootHistory` then answers for it.
-  - `build-studio-server.ts:402` already hands `restartResume.history` to another area.
-- Required update: `InstanceCaller` keeps the calling root, with the Org for a run inside one, and asks `RootHistory.stateOf`, passed in by the composition. The imports of the three catalogs and of `RunOwnAgentsReader` go. Add the row to the overlap check.
-- Proportionate because: it removes code and four imports. The graph check passes.
-
-### AR-011 — One silent key service makes other keys look missing
-
-- Severity and category: `Medium`, 11. Protects: REQ-012, AC-025, UC-008. Premise: MP-003
-- Problem: "The keys are put in side by side, so one slow provider costs 10 s at most" does not hold. The instance's Key Vault makes one change after another, and Qwen's check runs inside its turn. When Qwen gives no answer, the keys behind it pass their 10 s too. They are named in `keysNotCopied` and stored a moment later, so the caller tells the user that a working key is missing.
-- Evidence: `key-vault/key-vault.ts:59` (`serialized`) and `:176`; the check may wait 15 s (`autobyteus-ts/src/llm/openai-compatible-endpoint-discovery.ts:3`). Tried with the installed app's `KeyVault` and a Qwen check without an answer:
-
-| Key | At 10 s | In the end |
-| --- | --- | --- |
-| Qwen | given up | not stored |
-| OpenAI | given up | stored at 15 s |
-| Anthropic | given up | stored at 15 s |
-
-- Required update: an order and a limit that fit the queue, for example all other keys first and Qwen last. Say what `keysNotCopied` means when a key arrives after its limit, and that it fits into the 50 s of the start together with the custom providers, which ask their provider as well (`llm-provider-service.ts:120`).
-- Proportionate because: an order and one sentence. Key Vault stays as it is.
-
-### AR-012 — Settings the user added himself are missing in an instance
-
-- Severity and category: `Medium`, 2. Protects: REQ-013, AC-025. Premise: MP-004
-- Problem: step 2 removes every name in the settings file, and step 3 brings back a fixed list. The settings page also takes names of the user's own, and the app gives those to its agents. A proxy saved there is lost, against step 1, which wants proxies kept.
-- Evidence: MP-004. Tried by applying the design's rule to invented settings, with the installed app's check of allowed names:
-
-| Setting | Settings page accepts it | In the instance |
-| --- | --- | --- |
-| `HTTPS_PROXY`, `NODE_EXTRA_CA_CERTS` | yes | no |
-| `CODEX_APP_SERVER_APPROVAL_POLICY` | yes | no |
-| `MEDIA_OPERATION_TIMEOUT_MS` (a setting of the app) | yes | no |
-| `OLLAMA_HOSTS` | yes | yes |
-
-- Required update: remove the names the app itself knows and those that hold a secret (`isSensitiveSettingName`), and keep what the user added. Say which list decides. Add `MEDIA_OPERATION_TIMEOUT_MS` and `CODEX_APP_SERVER_APPROVAL_POLICY` to step 3, or say why not.
-- Proportionate because: one changed rule in the table.
+- Type, severity and category: `Design Impact`, `Low`, 1. Protects: REQ-013
+- Scope status: `Within Approved Scope`. Changes approved behavior: `No`
+- Problem: "Not given to an instance: the user's agents, memory, projects, settings, ..." contradicts the environment table, by which most settings go along. The table is clear and more exact, so nothing is built differently.
+- Required update: say "settings that belong to this app (see The instance's environment)". No new round is needed; it can go along with the next change of the design.
+- Recommended recipient: `/solution_designer`
 
 ## Review Scorecard
 
 | # | Category | Score | Open finding IDs |
 | --- | --- | --- | --- |
-| 1 | `Use Cases And Behavior Basis` | 10 | - |
-| 2 | `Data Contract And Persisted Data` | 8 | AR-012 |
-| 3 | `Data-Flow Spines` | 10 | - |
-| 4 | `Boundary Encapsulation` | 10 | - (carried from ARCH-REV-001) |
-| 5 | `Ownership Overlap And Reuse` | 8 | AR-010 |
+| 1 | `Use Cases And Behavior Basis` | 9.5 | AR-013 |
+| 2 | `Data Contract And Persisted Data` | 10 | - |
+| 3 | `Data-Flow Spines` | 10 | - (carried from ARCH-REV-002) |
+| 4 | `Boundary Encapsulation` | 10 | - (carried from ARCH-REV-002) |
+| 5 | `Ownership Overlap And Reuse` | 10 | - |
 | 6 | `Dependency Graph` | 10 | - |
-| 7 | `Interface Boundaries` | 10 | - |
-| 8 | `Shared Structures` | 10 | - (carried from ARCH-REV-001) |
-| 9 | `Owner-To-File Mapping` | 10 | - |
-| 10 | `Removal And Legacy` | 10 | - (carried from ARCH-REV-001) |
-| 11 | `Design Walk` | 8 | AR-011 |
+| 7 | `Interface Boundaries` | 10 | - (carried from ARCH-REV-002) |
+| 8 | `Shared Structures` | 10 | - (carried from ARCH-REV-002) |
+| 9 | `Owner-To-File Mapping` | 10 | - (carried from ARCH-REV-002) |
+| 10 | `Removal And Legacy` | 10 | - (carried from ARCH-REV-002) |
+| 11 | `Design Walk` | 10 | - |
 
-Overall: 9.5/10 (104 of 110).
+Overall: 9.95/10 (109.5 of 110).
 
 ## Classification
 
-`Design Impact`
+`Pass`. The one Low is a wording point.
 
 ## Recommended Recipient
 
-`/solution_designer`
+`/implementation_engineer`, and a short note to `/solution_designer`
 
 ## Residual Risks
 
-Not findings; the design may take them up.
+Not findings. The first two are for the implementation to keep in mind.
 
-- **Applications:** an application can let a quiet agent sleep with `shutDownIfIdle`, and that is recorded as `terminatedAt` (`agent-run-service.ts:198`), so its instance goes. A member of an application's Team has no history row of its own, so by the rule its start would count as ended at once. No application with these tools is known. Refusing them there with `EVALUATION_INSTANCE_UNAVAILABLE` would settle both.
-- **Model change:** the design's row holds. A user stops the conversation before he changes its model, and AC-023 lets the instance go after a stop.
-- **Codex's `thread/delete`:** `CodexAppServerClientManager` takes the environment from the account it is given. Give it one with the stored folder and an ID of its own; with the ID of an account in use it may join that account's running client.
-- **Settings in an instance:** limits such as the compaction ratio start with `AUTOBYTEUS_` and are removed, so a tested agent on the AutoByteus runtime uses the defaults.
+- **No root:** when `RunningAgents.rootOf` answers `null` for an agent that is not an application's, the design does not say what happens. No supported case is known. Refuse the start with `EVALUATION_INSTANCE_UNAVAILABLE`; an instance without a known owner could never be seen as ended.
+- **Settings without the prefix:** I went through all names the server reads and found none that must be stopped and has no row. `APP_ENV` only names the database file in the instance's own folder. The debug switches of the runtimes go along and may write to the folder a developer named.
+- **Proxy:** the user's proxy setting reaches the instance; that a vendor program then uses it was not tried.
 - **Leftovers:** Claude may leave an empty project folder. A chat from before a change of runtime in the same run is not found, because its ID was replaced.
 - **Long paths:** the instance's data path is too long for the local control socket. The code logs that and goes on.
 - **File size:** `build-studio-server.ts` has 503 lines, 498 of them not empty. The planned line keeps it at the limit.
-- **Linux and Windows** are untried. The design makes that a condition of delivery, which is right.
+- **Linux and Windows** are untried, and so are real added accounts in an instance. The design makes Linux and Windows a condition of delivery.
 
 ## Latest Authoritative Result
 
-- Review Decision: `Fail` (ARCH-REV-002)
+- Review Decision: `Pass` (ARCH-REV-003)
 - Material-Premise Gate: `Pass`
-- Score: overall 9.5/10; below 10: category 2 at 8 (AR-012), 5 at 8 (AR-010), 11 at 8 (AR-011)
-- Notes: no finding needs new user approval.
+- Score: overall 9.95/10; below 10: category 1 at 9.5 (AR-013)
+- Notes: ready for implementation. Only part 1 was reviewed; parts 2 and 3 are not approved.

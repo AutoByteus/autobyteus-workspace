@@ -387,3 +387,4 @@
 - From the residual risks: an application's agent is refused with `EVALUATION_INSTANCE_UNAVAILABLE`; the two compaction limits reach an instance; Codex's delete uses an account entry of its own.
 - Found while revising: `OWNER_RUN_NETWORK_VISIBLE` is on when absent, so the three visibility settings are set to `false` instead of removed.
 - Classification unchanged: `Medium`, `High`. Route: architecture review again.
+- Review result: Pass, ARCH-REV-003, 2026-12-29; handed to implementation by the reviewer. AR-013 (Low): the Change Scope said that no settings go along, against the environment table; the sentence is corrected, the design is unchanged.
