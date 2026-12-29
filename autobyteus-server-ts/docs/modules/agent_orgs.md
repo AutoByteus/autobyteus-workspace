@@ -158,7 +158,10 @@ extraction, publication, copying or migration. Reads leave authored files intact
 An Org from a registered agent package is saved and deleted in its package
 folder like the package's Agents and Teams (source class `registered_package`);
 only implementation-repository sources are refused. Saves stay one atomic Org
-package write with a revision check.
+package write with a revision check. A refused save leaves nothing on disk, and
+when `org.md` or `org-config.json` cannot be read the error names that file and
+why instead of a revision conflict, by the same rule as for
+[Teams](./agent_team_definition.md).
 
 `AgentOrgDefinition.loadIssues` lists every load issue in the definition folder
 (the Org first, then nested definitions in path order) with `kind`, `definitionId`, `name`, `code`,

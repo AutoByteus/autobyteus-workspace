@@ -3,10 +3,10 @@ import path from "node:path";
 import { createHash, randomUUID } from "node:crypto";
 import { withFilePathLock } from "../../persistence/file/store-utils.js";
 
-export class DefinitionRevisionConflictError extends Error {
+class DefinitionRevisionConflictError extends Error {
   readonly code = "DEFINITION_REVISION_CONFLICT";
 
-  constructor(readonly expectedRevision: string, readonly actualRevision: string | null) {
+  constructor() {
     super("The definition changed after this draft was loaded. Refresh it and apply the draft again.");
     this.name = "DefinitionRevisionConflictError";
   }
@@ -47,24 +47,6 @@ const revisionFor = (files: Readonly<Record<string, string>>): string => {
 
 /** Atomic aggregate publication for ordinary definition authoring only. */
 export class DefinitionPackageTransaction {
-  async read(input: {
-    packagePath: string;
-    fileNames: readonly string[];
-    validatePackage(packagePath: string): Promise<void>;
-  }): Promise<{ files: Readonly<Record<string, string>>; revision: string } | null> {
-    const canonicalPath = path.resolve(input.packagePath);
-    return withFilePathLock(this.lockPath(canonicalPath), async () => {
-      await this.recover(canonicalPath, input.validatePackage);
-      if (!(await exists(canonicalPath))) return null;
-      await input.validatePackage(canonicalPath);
-      const files: Record<string, string> = {};
-      for (const fileName of input.fileNames) {
-        files[fileName] = await fs.readFile(path.join(canonicalPath, fileName), "utf8");
-      }
-      return Object.freeze({ files: Object.freeze(files), revision: revisionFor(files) });
-    });
-  }
-
   async commit(input: {
     packagePath: string;
     files: Readonly<Record<string, string>>;
@@ -79,7 +61,7 @@ export class DefinitionPackageTransaction {
         ? await this.currentRevision(canonicalPath, Object.keys(input.files))
         : null;
       if (input.expectedRevision !== undefined && input.expectedRevision !== actualRevision) {
-        throw new DefinitionRevisionConflictError(input.expectedRevision ?? "", actualRevision);
+        throw new DefinitionRevisionConflictError();
       }
 
       const suffix = `${process.pid}.${randomUUID()}`;
@@ -87,10 +69,10 @@ export class DefinitionPackageTransaction {
       const backupPath = `${canonicalPath}.backup.${suffix}`;
       const journalPath = this.journalPath(canonicalPath);
       await fs.mkdir(path.dirname(canonicalPath), { recursive: true });
-      // Copy links as authored: a relative link inside a package (as in a git checkout) must stay relative.
-      if (currentExists) await fs.cp(canonicalPath, stagePath, { recursive: true, errorOnExist: true, verbatimSymlinks: true });
-      else await fs.mkdir(stagePath, { recursive: false });
       try {
+        // Copy links as authored: a relative link inside a package (as in a git checkout) must stay relative.
+        if (currentExists) await fs.cp(canonicalPath, stagePath, { recursive: true, errorOnExist: true, verbatimSymlinks: true });
+        else await fs.mkdir(stagePath, { recursive: false });
         for (const [relativePath, content] of Object.entries(input.files)) {
           if (path.isAbsolute(relativePath) || relativePath.split(/[\\/]/).includes("..")) {
             throw new Error(`Definition package relative path '${relativePath}' is invalid.`);
@@ -105,6 +87,12 @@ export class DefinitionPackageTransaction {
           backupPath,
         };
         await writeAtomic(journalPath, encode(journal));
+      } catch (error) {
+        // No journal names the staging folder yet, so `recover` would never find it.
+        await fs.rm(stagePath, { recursive: true, force: true }).catch(() => undefined);
+        throw error;
+      }
+      try {
         if (currentExists) await fs.rename(canonicalPath, backupPath);
         await fs.rename(stagePath, canonicalPath);
         await input.validatePackage(canonicalPath);

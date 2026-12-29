@@ -7,6 +7,7 @@ import {
   getProcessAgentPackageDefinitions,
   type AgentPackageDefinitions,
 } from "../../agent-package-definitions/services/agent-package-definitions.js";
+import { refuseDefinitionSave } from "../../agent-package-definitions/services/refused-definition-save.js";
 import type { DefinitionLoadIssue, DefinitionLoadIssueEntry } from "../../agent-package-definitions/domain/agent-package-definition-types.js";
 import { AgentOrgDefinition, AgentOrgDefinitionUpdate } from "../domain/agent-org-definition.js";
 import { FileAgentOrgDefinitionProvider } from "../providers/file-agent-org-definition-provider.js";
@@ -164,7 +165,8 @@ export class AgentOrgDefinitionService {
     });
     if (!personal || this.fileStore.rendersDifferently(existing, candidate)) {
       await this.validate(candidate);
-      const updated = await this.fileStore.update(candidate);
+      const updated = await this.fileStore.update(candidate)
+        .catch((error: unknown) => refuseDefinitionSave(this.packageDefinitions, "agent_org", id, error));
       await this.packageDefinitions.reloader.reloadFoldersNow("agent_org", [id]);
       if (!personal) return updated;
     }

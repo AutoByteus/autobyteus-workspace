@@ -97,6 +97,13 @@ legacy `refType` and the trailing newline of `team.md`, so a package checkout
 shows a one-time diff. A process whose working directory is inside the swapped
 folder is left in the replaced directory.
 
+A save that is refused before the swap removes its staging folder, so it leaves
+nothing on disk. When the write is refused and `team.md` or `team-config.json`
+cannot be read, the error names that file and why, with the load issue's code
+(for example `DEFINITION_CONTRACT_INVALID`): no refresh helps until the file is
+fixed. A readable file that changed is still `DEFINITION_REVISION_CONFLICT`. An
+application-owned Team has no loaded load issue and keeps the writer's own error.
+
 Org-owned Team exact reads and their Team-local Agent reads share the indexed
 owner/source lookup. An unavailable owner does not fall back to a same-named
 shared Team, and org-owned Teams never enter the public Team list. See
