@@ -745,6 +745,7 @@ text and tool steps, a waiting message while the agent works, and Stop. On a swi
 the header shows the model and lets you change it while idle. The current failed turn offers Continue and
 Switch model, with the reset time when known. Earlier cards keep their explanation but lose their actions.
 A refused send before a turn starts still offers Try again.
+For the panel's language and changing your own texts with `setTexts`, see [Your page in the user's language](#your-page-in-the-users-language).
 
 ```ts
 import { mountAgentChat } from "@autobyteus/application-frontend-sdk/agent-chat";
@@ -952,7 +953,24 @@ stop listening. Disposing the startup handle stops all listeners.
 - **Standalone** (`autobyteus-app dev` or `start`): you get the browser's language at startup, with no switch
   notifications. A browser can give you tags such as `en-US` or `zh`. When there is no exact match, you can try the
   part before the hyphen if the same texts suit those variants.
-- **What stays separate.** The SDK's startup screen, agent chat and computer viewer still use English. Your backend
+- **Ready-made parts.** Rebuild your page with the updated frontend SDK. Its startup screen uses the browser's
+  language until AutoByteus supplies one, then uses that language for the next screen, including a failure. The
+  chat and computer viewer follow the language of the client you got at startup, including switches, without losing
+  a draft or reconnecting. They show Simplified Chinese for `zh`, `zh-CN`, `zh-SG`, `zh-Hans` and tags starting with
+  `zh-Hans-` (case insensitive), English otherwise.
+- **Your own setting.** Pass a `language` option to `mountAgentChat` and `mountComputerViewer` to follow your setting
+  instead. Give it the same two functions as the startup language: `current()` returns the tag; `onChange(listener)`
+  tells the listener each new tag and returns a function to stop listening. If your page supports only one language,
+  give both parts that fixed language, for example `language: { current: () => 'en', onChange: () => () => {} }`.
+- **Your chat texts.** When your language changes, update the chat in place, for example
+  `chat.setTexts({ agentName: '向导', placeholder: '想种什么？', suggestions: ['开始播种'] })`. You can also set
+  `launcherLabel`, `emptyTitle` and `emptyText`. Omit a key to keep it. Pass `undefined` to restore the default
+  (except for `agentName`, which keeps its value). Use `chat.setSubtitle(text)` for the subtitle.
+  The chat asks `describeStep` and `describeError` again each time it draws. Have them just compute words in the
+  current language. Even if these are your only custom words, call `chat.setTexts({})` after updating them: your
+  listener may run after the chat's. Notes already added with `addNote` keep their words.
+- **What stays separate.** Messages, runtime and model names, and reasons sent by the node stay as sent. The chat
+  translates its own connection errors; you supply the words for errors from your own backend calls. Your backend
   and agents do not receive the language automatically. If a call needs it, pass `language.current()` with that call.
 - **Versions.** A page built with an earlier SDK keeps working but has no `language` in its startup context. Rebuild
   with a frontend SDK that provides it to use this feature. On an older AutoByteus that sends no language, that
@@ -1028,7 +1046,8 @@ page and backend. Unlike the other two samples it is AGPL-3.0-only ([`LICENSING.
 - **The page shows a computer** with the computer viewer, the separate entry
   `@autobyteus/application-frontend-sdk/computer-viewer`: the computer's screen with its state ("View only" or "You have
   control"), **Take over** / **Give back**, **Maximize**, and what is said when the screen ends, with **Try again** where
-  that can help. Your page keeps no mode, control buttons or screen messages of its own:
+  that can help. For the controls' language, see [Your page in the user's language](#your-page-in-the-users-language).
+  Your page keeps no mode, control buttons or screen messages of its own:
 
   ```ts
   import { mountComputerViewer } from "@autobyteus/application-frontend-sdk/computer-viewer";
