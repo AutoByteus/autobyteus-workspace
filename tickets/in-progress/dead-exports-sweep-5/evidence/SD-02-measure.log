@@ -1,4 +1,5 @@
-# SD-02 Measurements. Trial commit bcb74f82d3 (never pushed) on f32d3d37a1.
+# SD-02 Measurements. Trial on f32d3d37a1 (local commit, never pushed). Sections 1, 2, 3, 4, 5 and 7 were measured again for SR-003; section 6 is of SR-002,
+# whose change differs by AR-01-probe-fix.diff (two scan lines of agent-package-service.ts move) and one moved comment.
 # f32d3d37a1 has no change in autobyteus-server-ts/src against d6fa808bec, where the first measurements ran.
 
 ## 1. Flags (rank-dead.py): base 1636, trial 1609
@@ -46,8 +47,8 @@ TEST-ONLY src/skill-update-notices/services/skill-update-notice-builder.ts inlin
 > UNUSED-EXPORT src/tool-list-updates/tool-list-updates.ts ToolListUpdates
 
 ## 2. Typecheck gate, trial on f32d3d37a1
-[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 20.4s
-[typecheck] server tests (tsconfig.tests.json): 711 errors, exit 2, 72.8s
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 17.6s
+[typecheck] server tests (tsconfig.tests.json): 711 errors, exit 2, 60.1s
 [typecheck] production errors: 0; test-file errors: 711 in 242 files (baseline 711 in 242 files)
 [typecheck] PASS
 
@@ -55,7 +56,7 @@ TEST-ONLY src/skill-update-notices/services/skill-update-notice-builder.ts inlin
 scope:     ticket (evidence before integration only)
 target:    origin/personal = f32d3d37a11a9526c7706333b72e609fd2b7de53
 base:      f32d3d37a11a9526c7706333b72e609fd2b7de53
-candidate: bcb74f82d35b69435bf1a61e739c3de9ae7d306d (HEAD)
+candidate: the trial
 tool:      scripts/module-cycles 44a3c7001612a0df; typescript 5.9.3, vue compiler-sfc 3.5.44
   autobyteus-server-ts/docker/starter: files 20; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
   autobyteus-server-ts/src: files 2275; depth 1 87/709/61; depth 2 318/2090/105; depth 3 374/2518/122
@@ -387,7 +388,7 @@ CTX src/skill-update-notices/skill-update-notices.ts:67 service CallExpression
 CTX src/skill-update-notices/skill-update-notices.ts:68 watcher CallExpression
 CTX src/skill-update-notices/skill-update-notices.ts:69 close CallExpression
 
-## 7. Emitted JavaScript, base against trial (comments removed)
+## 7. Emitted JavaScript, base against trial (comments removed; comment moves do not show)
 === autobyteus-server-ts/src/agent-org-definition/services/agent-org-definition-service.ts
 @@ -63,7 +63,6 @@
              issue: entry.issue,
@@ -608,7 +609,7 @@ CTX src/skill-update-notices/skill-update-notices.ts:69 close CallExpression
      path: record.rootPath,
 
 === autobyteus-server-ts/src/agent-packages/services/agent-package-service.ts
-@@ -19,15 +19,10 @@
+@@ -19,21 +19,15 @@
  const GITHUB_SOURCE_KIND = "GITHUB_REPOSITORY";
  export class AgentPackageService {
      static instance = null;
@@ -626,7 +627,23 @@ CTX src/skill-update-notices/skill-update-notices.ts:69 close CallExpression
      rootSettingsStore;
      registryStore;
      installer;
-@@ -234,13 +229,11 @@
+     githubUpdates;
+     reloadAgentPackageDefinitions;
+-    packageFolderWatchStatus;
+     skillNames;
+     operations = new Map();
+     githubSourceStateListener = null;
+@@ -48,9 +42,6 @@
+         this.reloadAgentPackageDefinitions =
+             dependencies.reloadAgentPackageDefinitions ??
+                 (() => AgentDefinitionService.getInstance().reloadAgentPackageDefinitions());
+-        this.packageFolderWatchStatus =
+-            dependencies.packageFolderWatchStatus ??
+-                ((rootPath) => AgentPackageFolderWatcher.getProcessInstance()?.getPackageFolderWatchStatus(rootPath) ?? null);
+         this.skillNames = dependencies.skillNames ?? SkillService.getInstance();
+         this.githubUpdates = new GitHubAgentPackageUpdates({
+             registryStore: this.registryStore,
+@@ -234,13 +225,11 @@
                  rootPath: installedPackage.rootPath,
                  managedInstallPath: installedPackage.managedInstallPath,
                  sourceMetadata: githubSourceMetadata(buildGitHubSourceMetadata({
@@ -645,6 +662,16 @@ CTX src/skill-update-notices/skill-update-notices.ts:69 close CallExpression
                  })),
              });
              await this.reloadAgentPackageDefinitions();
+@@ -272,6 +261,9 @@
+         }
+         return targetPackage;
+     }
++    packageFolderWatchStatus(rootPath) {
++        return AgentPackageFolderWatcher.getProcessInstance()?.getPackageFolderWatchStatus(rootPath) ?? null;
++    }
+     sortPackageEntries(packages) {
+         return [...packages].sort((left, right) => {
+             if (left.isDefault) {
 
 === autobyteus-server-ts/src/agent-packages/services/package-edit-capture.ts
 @@ -44,10 +44,9 @@

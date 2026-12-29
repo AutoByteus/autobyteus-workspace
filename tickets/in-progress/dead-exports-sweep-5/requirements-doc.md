@@ -2,7 +2,7 @@
 
 ## Document Status
 
-- Status: **Approved** (SR-001, 2026-12-29) by the Solution Designer, within the user's standing direction for Task 98 and Task autobyteus-159's saved text. No decision needs the user.
+- Status: **Approved** (SR-001, revised by SR-003, 2026-12-29) by the Solution Designer, within the user's standing direction for Task 98 and Task autobyteus-159's saved text. No decision needs the user.
 - Task **autobyteus-159** (part of autobyteus-98). Requested by /project_task_manager. Base origin/personal `f32d3d37a1`.
 - Evidence: investigation-notes.md E1–E13. S = `autobyteus-server-ts`.
 
@@ -80,8 +80,8 @@
 | AC-002 | REQ-002 · UC-002–UC-005 | Emitted JavaScript differs per touched file only by the removals of In Scope. | Emitted-JS comparison (SD-02, section 7) |
 | AC-003 | REQ-002, REQ-004 · All | `pnpm -C autobyteus-server-ts typecheck` passes: production 0, tests 711 in 242. The baseline file changes in one number (5 → 4, a test that now compiles better). | Typecheck gate |
 |  |  | `check.mjs`: 75/217/248, 0 new pairs, no finding. | Cycle check |
-|  |  | The 143 suites of SD-03: none fails; the four gated ones skip. | Suites, under `env -i` |
-| AC-004 | REQ-003 · UC-002–UC-005 | Each of the 16 faults of SD-05 fails at least one test. | Mutants, run once and not kept |
+|  |  | The 168 suites of SD-03: none fails; the six gated ones skip (one is AC-005's). | Suites, under `env -i` |
+| AC-004 | REQ-003 · UC-002–UC-005 | Each of the 16 faults M01–M16 of SD-05 fails at least one test, and so do N01–N03: a record is retried after 1, 5, 15 and 60 s, and again after that. No fault of SD-05 that the base's tests catch gets past the new tests. | Mutants, run once and not kept |
 | AC-005 | REQ-002 · UC-002 | The real public GitHub import works (no key needed): `RUN_GITHUB_AGENT_PACKAGE_E2E=1`. | One live run |
 
 ## Data Continuity And Acceptable Loss
@@ -99,7 +99,7 @@
 | DEC-001 | Part 5 of the sweep, as the Task text sets it. | User (standing Task 98 rule) · Applies |
 | DEC-002 | Of the 9 TEST-ONLY exports, 5 stay: production runs them in their own file and the export only lets a test name a real value or type (Rounds 31–35 ruled the same). `extractTarGzArchive` and the two settle constants lose the export, because the tests now drive them through the installer and the clock. `buildTarExtractionCommandSpecs` goes: it exists only so a test can see the command order. | Solution Designer · Decided |
 | DEC-003 | An option goes when only a test sets it to change a time, a platform, a command, a file read or a clock. A real archive, a fake clock, a scripted `tar.exe` on a temporary PATH and a spy do the same without production code (DESIGN.md rule 11; Round 35 DEC-005). | Solution Designer · Decided |
-| DEC-004 | An option stays when it stands for the operating system's file events (`createWatch`) or the console (`logger`), or when it is a neighbouring object given in a constructor whose default production runs (`config`, stores, client, installer, skill service). Round 34 (AR-05) and Round 35 ruled the same. | Solution Designer · Decided |
+| DEC-004 | An option stays when it stands for the operating system's file events (`createWatch`) or the console (`logger`), or when it is a neighbouring object given in a constructor whose default production runs and that a test really replaces (`config`, stores, client, installer, skill service). Round 34 (AR-05) and Round 35 ruled the same. One that nobody sets, not even a test, goes (`packageFolderWatchStatus`, the watcher's `logger`). Corrected by SR-003 after AR-001. | Solution Designer · Decided |
 | DEC-005 | The metadata label `skill_update_notice` goes. No code in the server, `autobyteus-ts` or the web has read it since its first commit (`02c1d8b92d`); a notice is recognised by its sender ID, which stays. | Solution Designer · Decided |
 | DEC-006 | `code` on the errors stays: the GraphQL layer reads it from any error (`"code" in error`; Round 35 DEC-004). | Solution Designer · Decided |
 | DEC-007 | No fresh-start proof (DESIGN.md rule 12): no build input changes. | Solution Designer · Decided |

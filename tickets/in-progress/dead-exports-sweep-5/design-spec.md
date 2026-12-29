@@ -2,8 +2,8 @@
 
 ## Solution And Approval Basis
 
-- Requirements: requirements-doc.md, **Approved** SR-001 (UC-001–005, REQ-001–004, AC-001–005, DEC-001–008). Task autobyteus-159.
-- Evidence: investigation-notes.md E1–E13. Design: SR-002, 2026-12-29 UTC, Solution Designer.
+- Requirements: requirements-doc.md, **Approved** SR-001, revised by SR-003 (UC-001–005, REQ-001–004, AC-001–005, DEC-001–008). Task autobyteus-159.
+- Evidence: investigation-notes.md E1–E13. Design: SR-003 (SR-002 with AR-001 to AR-003 resolved), 2026-12-29 UTC, Solution Designer.
 - Authorities read: design-principles.md (17; 8, 10); `DESIGN.md` (rules 11, 12); `TESTING.md`; `TEST-CATALOG.md`; ticket-scope.md; Round 35's design and follow-ups.
 
 ## Current-State Read
@@ -13,7 +13,7 @@
 
 ## Task Size And Architectural Risk (Mandatory)
 
-- **task_size: Small.** 24 source files (+114/−322), 27 test files (+262/−275), 2 docs, 1 number in the typecheck baseline. Many files, but each edit is a removal in place; no new module and no new owner.
+- **task_size: Small.** 24 source files (+126/−337), 27 test files (+280/−278), 2 docs, 1 number in the typecheck baseline. Many files, but each edit is a removal in place; no new module and no new owner.
 - **architectural_risk: Low.** Emitted JavaScript loses only what production does not use (AC-002). No stored data, contract, build input or folder pair changes (E9). The one path with real logic in the edit, unpacking an archive, keeps its commands and order and has its own faults (M01–M03).
 - **Escalation trigger:** any difference in emitted JavaScript other than the listed removals, or a fault of SD-05 that the new tests miss.
 - **Route:** Small/Low matches the direct rule. The user requires the Architecture Reviewer first, then an independent code review.
@@ -26,7 +26,7 @@
 | E3–E6 | What the flag tool cannot see | Steps 1–5, DEC-003, DEC-004 |
 | E7 | Two copies of one rule | Step 6 |
 | E8 | Each remaining hit has a reader or a reason | Whole-file check |
-| E9–E12 | Gates, 143 suites, live import, 16 faults | REQ-002, REQ-003 |
+| E9–E12 | Gates, 168 suites, live import, faults on purpose | REQ-002, REQ-003 |
 
 ## Data Contract
 
@@ -39,7 +39,7 @@
 1. **`S/src/agent-packages`**
    - `types.ts`: the four const arrays become plain union types; `AgentPackageSourceKind` and `AgentPackageUpdateStatus` lose `export`; `defaultBranch` and `installedRevision` of an install result are required.
    - Installer: no `extractArchiveImpl`, `platform`, `spawnImpl` or command list. `extractTarGzArchive` is private: on Windows `tar.exe`, and `tar` only when `tar.exe` does not exist; elsewhere `tar`. Rollback no longer asks `replacementActive`. A replacement holds the three fields its caller reads, `commit` and `rollback`.
-   - Service: `getInstance()` takes nothing, `resetInstance()` goes, an import always records `UP_TO_DATE` with the installer's branch and commit.
+   - Service: `getInstance()` takes nothing, `resetInstance()` goes, an import always records `UP_TO_DATE` with the installer's branch and commit. The option `packageFolderWatchStatus` with its type and field goes; a private method asks the process's folder watcher, as the default did.
    - Registry store: without `findPackageByRootPath` and the two JSON function parameters; its writers return nothing; `sourceMetadata` is required.
    - Root settings store: `getAppRootDir` is required. Mappers: `record` and `autoRefresh` are required. `PackageEditCapture`: no `readers`, no `now`.
 2. **`S/src/collaboration-definition-admission`** and its readers
@@ -53,11 +53,11 @@
    - The watcher takes only `createWatch`; 1000 and 3000 ms are private constants. `Math.max(cap, quiet)` goes: 3000 is more than 1000. `watchedFolders()` and the `logger` option go; it writes to `console` as before.
    - `createSkillUpdateNotices` loses the two settle options, the retry option and the `tracker` member. The tracker uses its delays (1, 5, 15, 60 s, the last repeats) directly.
    - The seen-versions `write` requires `shouldContinue`.
-   - The metadata label `skill_update_notice` goes (DEC-005). Seven more names lose `export`.
+   - The metadata label `skill_update_notice` goes (DEC-005). Seven more names lose `export`. The class comment of `RunSkillTracker` moves from above a type to the class.
 5. **Tests** (no new production code for them; DEC-003)
    - GitHub: `githubArchiveResponse` (in the existing `tests/e2e/helpers/github-head-read-stub.ts`) answers with a real `.tar.gz`, so the real extraction runs. Three Windows cases use a scripted `tar.exe` on a temporary PATH; the third is new: a failing `tar.exe` is not retried.
    - `AgentPackageService.getInstance` is mocked with a spy that returns a built service, instead of `getInstance(deps)` and `resetInstance()`.
-   - Clock: watcher cases run on a fake clock with 1000 and 3000 ms. The capture test fakes only `Date`. Cases that watch real files wait for the production times.
+   - Clock: watcher cases run on a fake clock with 1000 and 3000 ms. The capture test fakes only `Date`. Cases that watch real files wait for the production times. The case "a record waits for the runtime to create the memory folder" steps a fake clock through 1, 5, 15 and 60 s, then one more 60 s, so it proves that the retry repeats (AR-002).
    - Watched folders are read from the fake watches still open. New helper `tests/helpers/tracked-skill-run.ts` waits for the tracker's own promise through a pass-through spy.
    - Removed: the case "uses 1000/3000 by default" (every clock case now proves it) and the transaction-only link case (merged into the registered Team save, the way production gets there).
    - One expectation follows the real installer: `UP_TO_DATE` after an import (E12).
@@ -68,7 +68,7 @@
 ## Change Scope (Mandatory)
 
 - The 54 files of SD-01.
-- Left alone nearby: the five TEST-ONLY exports (DEC-002), the options of DEC-004, FU-001 to FU-004.
+- Left alone nearby: the five TEST-ONLY exports (DEC-002), the options of DEC-004, FU-001 to FU-005.
 
 ## Terminology
 
@@ -84,7 +84,6 @@
 ## Task Design Health Assessment (Mandatory)
 
 - Smaller interfaces show what the modules really offer. No refactor is needed for this change.
-- The class comment of `RunSkillTracker` stands above a type, not the class: old, harmless, left.
 
 ## Spines / Ownership Map
 
@@ -133,11 +132,11 @@
 ## Change / Refactor Sequence
 
 1. One commit: `git apply evidence/SD-01-trial.diff`.
-2. Checks: AC-001 flags, scans and unused names; cycle and test-catalog checks (commit first); typecheck gate; emitted JavaScript; the 143 suites; the live import.
+2. Checks: AC-001 flags, scans and unused names; cycle and test-catalog checks (commit first); typecheck gate; emitted JavaScript; the 168 suites; the live import.
 
 ## Test Groups
 
-- Picked from TEST-CATALOG.md: `agent-packages`, `team-org-definitions`, `agent-definitions`, `running-agent-updates`, `skills`, `github-connection`, `updates`, and `others` for the architecture checks. SD-03 is their server part that imports or shares a touched module.
+- Picked from TEST-CATALOG.md: `agent-packages`, `team-org-definitions`, `agent-definitions`, `running-agent-updates`, `skills`, `github-connection`, `updates`, and `others` for the architecture checks. SD-03 is their server part, with every suite that names a touched file or uses an edited helper.
 - No test moves to another group. The implementer writes the Test Impact Plan and the group evaluation.
 
 ## DESIGN.md Rule 12 Obligations
@@ -149,15 +148,16 @@
 - The Windows extraction is proven here with a changed platform name and a scripted `tar.exe`, not on Windows. The base had no better proof.
 - Tests that unpack a real archive need `tar` on the machine, as the product does.
 - The skill-notice integration suite waits for real 1 s windows and is some seconds slower.
+- On macOS, "notices a SKILL.md edit end to end" now edits as soon as the watch is ready; it used to wait 700 ms. It edits an existing file, which chokidar watches on its own, so it should be safe. If it ever fails on a Mac, look here first (reviewer's note).
 
 ## Design Walk (Mandatory)
 
-- Measured on the trial: UC-001 by AC-001; UC-002 by M01–M04, M10, M15, M16, the GraphQL suites and the live import; UC-003 by M11, M12, M14; UC-004 by M05–M09; UC-005 by M13.
+- Measured on the trial: UC-001 by AC-001; UC-002 by M01–M04, M10, M15, M16, the GraphQL suites and the live import; UC-003 by M11, M12, M14; UC-004 by M05–M09 and N01–N03; UC-005 by M13.
 
 ## Guidance For Implementation
 
 - Setup is done in this worktree: install, `prepare:shared`, `test:integration:prepare`; pnpm is at `PATH=/tmp/pnpmbin:$PATH`. The local branch `trial-r36-local` holds the trial commit for comparison: never push it, delete it at the end.
-- Suites, from `S`: `env -i PATH="$PATH" HOME=<empty folder> NODE_OPTIONS=--max-old-space-size=5000 node node_modules/vitest/vitest.mjs run --no-watch --maxWorkers=2 $(cat <ticket>/evidence/SD-03-test-files.txt)`. About 7 minutes; the first output comes after about 40 s.
+- Suites, from `S`: `env -i PATH="$PATH" HOME=<empty folder> NODE_OPTIONS=--max-old-space-size=5000 node node_modules/vitest/vitest.mjs run --no-watch --maxWorkers=2 $(cat <ticket>/evidence/SD-03-test-files.txt)`. About 8 minutes; expect 162 files passed, 6 skipped; the first output comes after about 40 s.
 - Live import, from `S`: the same with `RUN_GITHUB_AGENT_PACKAGE_E2E=1` and the one file `tests/integration/agent-definition/agent-packages/github-agent-package-import.integration.test.ts`. It reads a public repository without a key.
 - Scans: `node <tools>/scan-….cjs <absolute S> <commit before the change>` after committing; `<tools>` is in investigation-notes.md.
 - Constraints: one heavy job at a time; no user node or real data; no release or tag; never commit `dist/` (stage by path); do not touch `codex/user-file-stale-etag`, its worktree or `app-data-migrations/frozen/`; run `PATH=/root/.local/bin:$PATH scripts/check_secrets.sh origin/personal..HEAD` before any push and look for PASS.

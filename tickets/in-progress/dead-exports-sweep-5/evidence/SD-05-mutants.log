@@ -1,4 +1,6 @@
-# SD-05 Faults put into the trial on purpose, one at a time (SD-05-mutants.py). M10's first pattern did not match; its rerun is the last entry.
+# SD-05 Faults put into the code on purpose, one at a time.
+
+## 1. M01-M16 (SD-05-mutants.py), SR-003 trial: all caught
 CAUGHT  M01 Windows runs tar, not its tar.exe (sites 1)
       FAIL  tests/unit/agent-packages/github-agent-package-installer.test.ts > GitHubAgentPackageInstaller downloads through the GitHub client > extraction on Windows > extracts with Windows' own tar.exe
       FAIL  tests/unit/agent-packages/github-agent-package-installer.test.ts > GitHubAgentPackageInstaller downloads through the GitHub client > extraction on Windows > a tar.exe that fails ends the install; it is not tried again with t
@@ -24,7 +26,8 @@ CAUGHT  M08 first retry after 10 s (sites 1)
       FAIL  tests/integration/skill-update-notices/skill-update-notice-service.integration.test.ts > SkillUpdateNoticeService tracking off the input path (CR-001) > DR-001: a record waits for the runtime to create the memory folder, and
 CAUGHT  M09 seen versions written after release (sites 3)
       FAIL  tests/unit/skill-update-notices/skill-update-notice-parts.test.ts > SeenSkillVersionsStore > never creates a missing memory folder, and stops (leaving no temp file) once told to (DR-001)
-M10 registry record without its GitHub state NO MATCH src/agent-packages/stores/agent-package-registry-store.ts
+CAUGHT  M10 registry record without its GitHub state (sites 1)
+      FAIL  tests/unit/agent-packages/agent-package-registry-store.test.ts > AgentPackageRegistryStore > persists linked local and managed GitHub package records
 CAUGHT  M11 links rewritten on save (sites 1)
       FAIL  tests/unit/collaboration-definition-admission/registered-package-definition-writes.test.ts > registered package definitions are writable (SR-003) > a registered Team save keeps relative links inside its folder exactly as aut
 CAUGHT  M12 a stale save is accepted (sites 1)
@@ -38,5 +41,127 @@ CAUGHT  M15 import state UNKNOWN (sites 1)
       FAIL  tests/e2e/agent-definitions/agent-packages/agent-packages-graphql.e2e.test.ts > Agent packages GraphQL e2e > checks and updates a managed GitHub package through GraphQL with staged directory replacement
 CAUGHT  M16 rollback does not restore the installed package (sites 1)
       FAIL  tests/e2e/agent-definitions/agent-packages/agent-packages-graphql.e2e.test.ts > Agent packages GraphQL e2e > rolls back managed GitHub directory replacement and persists failed status on GraphQL update failure
-CAUGHT  M10 registry record without its GitHub state (sites 1)
-      FAIL  tests/unit/agent-packages/agent-package-registry-store.test.ts > AgentPackageRegistryStore > persists linked local and managed GitHub package records
+
+## 2. N01-N63 (SD-05-more-faults.py), after AR-002: was any other check weakened?
+# 'new': SR-003 trial with its tests. Every fault that survives there was also put into the base's code with the base's tests ('base').
+# Result: 41 faults, 24 caught, 17 survive; each of those survives on the base too.
+
+### new
+CAUGHT   new N01 the record is retried only once (sites 1, failing 1) ['Tests  1 failed | 65 passed (66)']
+      FAIL  tests/integration/skill-update-notices/skill-update-notice-service.integration.test.ts > SkillUpdateNoticeService tracking off the input path (CR-001) > DR-001: a record waits for the runtime to create the memory folder, and
+CAUGHT   new N02 no retry after the last listed delay (sites 1, failing 1) ['Tests  1 failed | 65 passed (66)']
+      FAIL  tests/integration/skill-update-notices/skill-update-notice-service.integration.test.ts > SkillUpdateNoticeService tracking off the input path (CR-001) > DR-001: a record waits for the runtime to create the memory folder, and
+CAUGHT   new N03 second retry after 6 s (sites 1, failing 1) ['Tests  1 failed | 65 passed (66)']
+      FAIL  tests/integration/skill-update-notices/skill-update-notice-service.integration.test.ts > SkillUpdateNoticeService tracking off the input path (CR-001) > DR-001: a record waits for the runtime to create the memory folder, and
+CAUGHT   new N04 a restored run hears nothing (record ignored) (sites 1, failing 2) ['Tests  2 failed | 64 passed (66)']
+      FAIL  tests/integration/skill-update-notices/skill-update-notice-service.integration.test.ts > SkillUpdateNoticeService (integration) > AC-002/AC-003/AC-008: a restored run hears about changes made while it was stopped, added skil
+      FAIL  tests/integration/skill-update-notices/skill-update-notice-service.integration.test.ts > SkillUpdateNoticeService tracking off the input path (CR-001) > a restored run's first input waits for its check and carries the notice
+SURVIVED new N05 a change of a dropped folder is still reported (sites 1, failing 0) ['Tests  66 passed (66)']
+CAUGHT   new N06 ignored files are reported (sites 1, failing 2) ['Tests  2 failed | 64 passed (66)']
+      FAIL  tests/unit/skill-update-notices/skill-folder-watcher.test.ts > SkillFolderWatcher > ignores noise inside a folder and paths outside every watched folder
+      FAIL  tests/unit/skill-update-notices/skill-folder-watcher.test.ts > SkillFolderWatcher > reports changes in a real skill folder, and a deleted folder as that folder
+SURVIVED new N07 nested folder belongs to the outer one (sites 1, failing 0) ['Tests  66 passed (66)']
+SURVIVED new N08 events after close are reported (sites 1, failing 0) ['Tests  66 passed (66)']
+SURVIVED new N09 the cap window never restarts (sites 1, failing 0) ['Tests  66 passed (66)']
+CAUGHT   new N10 a later write moves the first pending time (sites 1, failing 1) ['Tests  1 failed | 65 passed (66)']
+      FAIL  tests/unit/skill-update-notices/skill-folder-watcher.test.ts > SkillFolderWatcher > caps a continuous burst at 3000 ms from its first change
+CAUGHT   new N11 temp file kept after an abort (sites 1, failing 1) ['Tests  1 failed | 65 passed (66)']
+      FAIL  tests/unit/skill-update-notices/skill-update-notice-parts.test.ts > SeenSkillVersionsStore > never creates a missing memory folder, and stops (leaving no temp file) once told to (DR-001)
+CAUGHT   new N12 the store creates a missing memory folder (sites 1, failing 3) ['Tests  3 failed | 63 passed (66)']
+      FAIL  tests/integration/skill-update-notices/skill-update-notice-service.integration.test.ts > SkillUpdateNoticeService tracking off the input path (CR-001) > DR-001: a record waits for the runtime to create the memory folder, and
+      FAIL  tests/integration/skill-update-notices/skill-update-notice-service.integration.test.ts > SkillUpdateNoticeService tracking off the input path (CR-001) > DR-001: a run released and deleted while its skills are being scanned d
+      FAIL  tests/unit/skill-update-notices/skill-update-notice-parts.test.ts > SeenSkillVersionsStore > never creates a missing memory folder, and stops (leaving no temp file) once told to (DR-001)
+CAUGHT   new N13 an unreadable record is taken as empty (sites 1, failing 1) ['Tests  1 failed | 65 passed (66)']
+      FAIL  tests/unit/skill-update-notices/skill-update-notice-parts.test.ts > SeenSkillVersionsStore > treats a missing or invalid record as none, and keeps runs without a memory folder in memory
+CAUGHT   new N20 staging folder stays after an install (sites 1, failing 2) ['Tests  2 failed | 61 passed (63)']
+      FAIL  tests/unit/agent-packages/github-agent-package-installer.test.ts > GitHubAgentPackageInstaller downloads through the GitHub client > a failed download leaves no install and no staging
+      FAIL  tests/unit/agent-packages/github-agent-package-installer.test.ts > GitHubAgentPackageInstaller downloads through the GitHub client > installs the commit the client's metadata names, downloading it into the staging folder
+SURVIVED new N21 staging folder stays after a failed replacement (sites 1, failing 0) ['Tests  63 passed (63)']
+CAUGHT   new N22 the GitHub top folder stays in the path (sites 1, failing 6) ['Tests  6 failed | 57 passed (63)']
+      FAIL  tests/e2e/agent-definitions/agent-packages/agent-packages-graphql.e2e.test.ts > Agent packages GraphQL e2e > checks and updates a managed GitHub package through GraphQL with staged directory replacement
+      FAIL  tests/e2e/agent-definitions/agent-packages/agent-packages-graphql.e2e.test.ts > Agent packages GraphQL e2e > rolls back managed GitHub directory replacement and persists failed status on GraphQL update failure
+      FAIL  tests/unit/agent-packages/github-agent-package-installer.test.ts > GitHubAgentPackageInstaller downloads through the GitHub client > downloadRevision fetches exactly the given commit under the caller's folder
+SURVIVED new N23 an archive that is no package is installed (sites 2, failing 0) ['Tests  63 passed (63)']
+SURVIVED new N24 commit leaves the backup (sites 1, failing 0) ['Tests  63 passed (63)']
+CAUGHT   new N25 a wrong commit is downloaded (sites 1, failing 4) ['Tests  4 failed | 59 passed (63)']
+      FAIL  tests/e2e/agent-definitions/agent-packages/agent-packages-graphql.e2e.test.ts > Agent packages GraphQL e2e > checks and updates a managed GitHub package through GraphQL with staged directory replacement
+      FAIL  tests/e2e/agent-definitions/agent-packages/agent-packages-graphql.e2e.test.ts > Agent packages GraphQL e2e > rolls back managed GitHub directory replacement and persists failed status on GraphQL update failure
+      FAIL  tests/unit/agent-packages/github-agent-package-installer.test.ts > GitHubAgentPackageInstaller downloads through the GitHub client > downloadRevision fetches exactly the given commit under the caller's folder
+CAUGHT   new N26 tar failure is ignored (sites 1, failing 1) ['Tests  1 failed | 62 passed (63)']
+      FAIL  tests/unit/agent-packages/github-agent-package-installer.test.ts > GitHubAgentPackageInstaller downloads through the GitHub client > extraction on Windows > a tar.exe that fails ends the install; it is not tried again with t
+CAUGHT   new N30 same-second backup overwrites (sites 1, failing 1) ['Tests  1 failed | 54 passed (55)']
+      FAIL  tests/unit/agent-packages/package-edit-capture.test.ts > PackageEditCapture.captureAndBackUp > two backups in the same second do not overwrite each other
+CAUGHT   new N31 every backup is kept (sites 1, failing 1) ['Tests  1 failed | 54 passed (55)']
+      FAIL  tests/unit/agent-packages/package-edit-capture.test.ts > PackageEditCapture.captureAndBackUp > keeps the latest 5 backups of a package
+CAUGHT   new N32 an update is recorded without backup (sites 1, failing 7) ['Tests  7 failed | 48 passed (55)']
+      FAIL  tests/unit/agent-packages/package-edit-capture.test.ts > GitHubAgentPackageUpdates with capture > a staging failure after capture keeps the record and backup; effective values are unchanged; the next update succeeds
+      FAIL  tests/unit/agent-packages/package-edit-capture.test.ts > PackageEditCapture.captureAndBackUp > a malformed agent-config.json on disk: not captured, a warning names the file, the file is backed up; the rest is captured (MP-00
+      FAIL  tests/unit/agent-packages/package-edit-capture.test.ts > PackageEditCapture.captureAndBackUp > backup failure: the error is thrown, no partial backup, no record
+CAUGHT   new N33 edits of the user are not captured (sites 1, failing 7) ['Tests  7 failed | 48 passed (55)']
+      FAIL  tests/unit/agent-packages/package-edit-capture.test.ts > GitHubAgentPackageUpdates with capture > a staging failure after capture keeps the record and backup; effective values are unchanged; the next update succeeds
+      FAIL  tests/unit/agent-packages/package-edit-capture.test.ts > PackageEditCapture.captureAndBackUp > a malformed agent-config.json on disk: not captured, a warning names the file, the file is backed up; the rest is captured (MP-00
+      FAIL  tests/unit/agent-packages/package-edit-capture.test.ts > PackageEditCapture.captureAndBackUp > captures an extension ticked in the package's file, also when nothing else differs
+CAUGHT   new N34 capture staging stays (sites 1, failing 3) ['Tests  3 failed | 52 passed (55)']
+      FAIL  tests/unit/agent-packages/package-edit-capture.test.ts > PackageEditCapture.captureAndBackUp > backup failure: the error is thrown, no partial backup, no record
+      FAIL  tests/unit/agent-packages/package-edit-capture.test.ts > PackageEditCapture.captureAndBackUp > captures edits of the four settings and backs up exactly the changed files (AC-002)
+      FAIL  tests/unit/agent-packages/package-edit-capture.test.ts > PackageEditCapture.captureAndBackUp > download failure: the error is thrown and nothing is written (AC-004)
+SURVIVED new N40 createdAt lost on an upsert (sites 1, failing 0) ['Tests  55 passed (55)']
+CAUGHT   new N41 a replaced record is duplicated (sites 1, failing 4) ['Tests  4 failed | 51 passed (55)']
+      FAIL  tests/unit/agent-packages/agent-package-service.test.ts > AgentPackageService > marks update failed when GitHub revision metadata fetch fails
+      FAIL  tests/unit/agent-packages/agent-package-service.test.ts > AgentPackageService > marks update failed when package replacement staging fails before returning
+      FAIL  tests/unit/agent-packages/agent-package-service.test.ts > AgentPackageService > rolls back a managed GitHub update when cache refresh fails
+CAUGHT   new N42 upsert duplicates the record (sites 1, failing 4) ['Tests  4 failed | 51 passed (55)']
+      FAIL  tests/unit/agent-packages/agent-package-github-update-state.test.ts > AgentPackageService GitHub update state > a check queued behind an update reads the record the update wrote
+      FAIL  tests/unit/agent-packages/agent-package-github-update-state.test.ts > AgentPackageService GitHub update state > a check started before an update never overwrites the update's installed revision (AF-05, AR-003)
+      FAIL  tests/unit/agent-packages/agent-package-service.test.ts > AgentPackageService > updates a managed GitHub package and records the installed revision
+SURVIVED new N43 bad rows are read (sites 1, failing 0) ['Tests  55 passed (55)']
+SURVIVED new N44 metadata set on a local package (sites 1, failing 0) ['Tests  55 passed (55)']
+CAUGHT   new N45 a skill-name conflict does not stop an import (sites 1, failing 6) ['Tests  6 failed | 49 passed (55)']
+      FAIL  tests/unit/agent-packages/agent-package-skill-name-validation.test.ts > AgentPackageService skill-name validation (REQ-023) > R-3: a rejected reload keeps the registration; the catalog and banner show the on-disk duplicate
+      FAIL  tests/unit/agent-packages/agent-package-skill-name-validation.test.ts > AgentPackageService skill-name validation (REQ-023) > deletes a rejected GitHub download and records nothing
+      FAIL  tests/unit/agent-packages/agent-package-skill-name-validation.test.ts > AgentPackageService skill-name validation (REQ-023) > rejects a local import whose only duplicate is an Agent Org skill (SR-018), with nothing changed
+CAUGHT   new N46 no folder-watch state in the list (sites 1, failing 4) ['Tests  4 failed | 87 passed | 3 skipped (94)']
+      FAIL  tests/e2e/agent-definitions/agent-packages/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary > DCF-E2E-002 (AC-001…005, AC-007, REQ-009, REQ-014): an
+      FAIL  tests/e2e/agent-definitions/agent-packages/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary > DCF-E2E-003 (AC-011, AC-012, REQ-015): a package folde
+      FAIL  tests/e2e/agent-definitions/agent-packages/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary > DCF-E2E-005 (AC-009, REQ-013, DSN-001): a GitHub packa
+SURVIVED new N50 the installed copy is not checked again (sites 1, failing 0) ['Tests  253 passed | 2 skipped (255)']
+CAUGHT   new N51 staging folder stays after a refusal (sites 1, failing 4) ['Tests  4 failed | 249 passed | 2 skipped (255)']
+      FAIL  tests/unit/collaboration-definition-admission/refused-definition-saves.test.ts > a refused org save > leaves no folder for a new definition with a blank name
+      FAIL  tests/unit/collaboration-definition-admission/refused-definition-saves.test.ts > a refused org save > leaves only the saved folder, unchanged, for an edit to a blank name
+      FAIL  tests/unit/collaboration-definition-admission/refused-definition-saves.test.ts > a refused team save > leaves no folder for a new definition with a blank name
+SURVIVED new N52 an interrupted save is not recovered (sites 1, failing 0) ['Tests  253 passed | 2 skipped (255)']
+SURVIVED new N53 a path outside the folder is accepted (sites 1, failing 0) ['Tests  253 passed | 2 skipped (255)']
+SURVIVED new N54 a create over an existing folder is accepted (sites 1, failing 0) ['Tests  253 passed | 2 skipped (255)']
+CAUGHT   new N60 the chain of an unavailable Org is empty (sites 1, failing 1) ['Tests  1 failed | 252 passed | 2 skipped (255)']
+      FAIL  tests/unit/collaboration-definition-admission/definition-admission-service.test.ts > DefinitionAdmissionService > reports an unavailable Team dependency with both physical definition paths
+SURVIVED new N61 a broken Team counts as available (sites 1, failing 0) ['Tests  253 passed | 2 skipped (255)']
+SURVIVED new N62 family mismatch not told apart (sites 1, failing 0) ['Tests  253 passed | 2 skipped (255)']
+SURVIVED new N63 results out of order (sites 1, failing 0) ['Tests  253 passed | 2 skipped (255)']
+
+### base
+CAUGHT   base N01 the record is retried only once (sites 1, failing 1) ['Tests  1 failed | 66 passed (67)']
+      FAIL  tests/integration/skill-update-notices/skill-update-notice-service.integration.test.ts > SkillUpdateNoticeService tracking off the input path (CR-001) > DR-001: a record waits for the runtime to create the memory folder, and
+CAUGHT   base N02 no retry after the last listed delay (sites 1, failing 1) ['Tests  1 failed | 66 passed (67)']
+      FAIL  tests/integration/skill-update-notices/skill-update-notice-service.integration.test.ts > SkillUpdateNoticeService tracking off the input path (CR-001) > DR-001: a record waits for the runtime to create the memory folder, and
+SURVIVED base N03 second retry after 6 s (sites 1, failing 0) ['Tests  67 passed (67)']
+SURVIVED base N05 a change of a dropped folder is still reported (sites 1, failing 0) ['Tests  67 passed (67)']
+SURVIVED base N07 nested folder belongs to the outer one (sites 1, failing 0) ['Tests  67 passed (67)']
+SURVIVED base N08 events after close are reported (sites 1, failing 0) ['Tests  67 passed (67)']
+SURVIVED base N09 the cap window never restarts (sites 1, failing 0) ['Tests  67 passed (67)']
+SURVIVED base N21 staging folder stays after a failed replacement (sites 1, failing 0) ['Tests  62 passed (62)']
+SURVIVED base N23 an archive that is no package is installed (sites 2, failing 0) ['Tests  62 passed (62)']
+SURVIVED base N24 commit leaves the backup (sites 1, failing 0) ['Tests  62 passed (62)']
+SURVIVED base N40 createdAt lost on an upsert (sites 1, failing 0) ['Tests  54 passed (54)']
+SURVIVED base N43 bad rows are read (sites 1, failing 0) ['Tests  54 passed (54)']
+SURVIVED base N44 metadata set on a local package (sites 1, failing 0) ['Tests  54 passed (54)']
+CAUGHT   base N45 a skill-name conflict does not stop an import (sites 1, failing 6) ['Tests  6 failed | 48 passed (54)']
+      FAIL  tests/unit/agent-packages/agent-package-skill-name-validation.test.ts > AgentPackageService skill-name validation (REQ-023) > R-3: a rejected reload keeps the registration; the catalog and banner show the on-disk duplicate
+      FAIL  tests/unit/agent-packages/agent-package-skill-name-validation.test.ts > AgentPackageService skill-name validation (REQ-023) > deletes a rejected GitHub download and records nothing
+      FAIL  tests/unit/agent-packages/agent-package-skill-name-validation.test.ts > AgentPackageService skill-name validation (REQ-023) > rejects a local import whose only duplicate is an Agent Org skill (SR-018), with nothing changed
+SURVIVED base N50 the installed copy is not checked again (sites 1, failing 0) ['Tests  254 passed | 2 skipped (256)']
+SURVIVED base N52 an interrupted save is not recovered (sites 1, failing 0) ['Tests  254 passed | 2 skipped (256)']
+SURVIVED base N53 a path outside the folder is accepted (sites 1, failing 0) ['Tests  254 passed | 2 skipped (256)']
+SURVIVED base N54 a create over an existing folder is accepted (sites 1, failing 0) ['Tests  254 passed | 2 skipped (256)']
+SURVIVED base N61 a broken Team counts as available (sites 1, failing 0) ['Tests  254 passed | 2 skipped (256)']
+SURVIVED base N62 family mismatch not told apart (sites 1, failing 0) ['Tests  254 passed | 2 skipped (256)']
+SURVIVED base N63 results out of order (sites 1, failing 0) ['Tests  254 passed | 2 skipped (256)']
