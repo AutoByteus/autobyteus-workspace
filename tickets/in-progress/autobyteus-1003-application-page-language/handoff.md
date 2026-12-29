@@ -66,3 +66,11 @@ In `tickets/in-progress/autobyteus-1003-application-page-language/`: `requiremen
 - Code and tests: unchanged.
 - Delivery, in the docs sync: add to `docs/custom-application-development.md`, "Your page in the user's language", after its first paragraph, in these or equal words: "Your application owns its language. What AutoByteus sends is a suggestion: you decide which languages you have and which one you show, and a language setting of your own can take precedence."
 - Each application's own translations are later, separate work.
+
+## Evidence Decision DEC-009 (SR-005)
+
+- Requested by API/E2E for API-04, 05, 07, 08 and 09 (AC-001, AC-002, AC-003, AC-005, AC-007): the Mac's load is above 20.
+- Decision: run them on this Mac now; do not wait for a lower load. One heavy run at a time, capped workers, one browser probe at a time, no wait loops, no process of the user touched. Record `uptime` beside each result.
+- The user's standing word, 2026-12-12 and 2026-12-15, overrides TESTING.md's threshold when the heavy run is the remaining work.
+- A timing failure under load is examined as any failure (TESTING.md Rule 9); the load alone is not its cause.
+- Requirements and design unchanged; no risk accepted. Rule applied: Evidence Decision → `/api_e2e_engineer`

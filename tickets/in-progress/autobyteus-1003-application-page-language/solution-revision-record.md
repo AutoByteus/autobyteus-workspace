@@ -8,6 +8,7 @@
 | SR-002 | Evidence decision | API/E2E, API-01 | N/A | Approved; design Ready | Unchanged | DEC-006 | Evidence Decision |
 | SR-003 | Requirements | The user's question in the conversation | N/A | Approved | Approved | AC-008, DEC-007 | One sentence added to the guide's content; behavior unchanged |
 | SR-004 | Design | The user's question in the conversation | N/A | Ready | Ready | DEC-008 | Design confirmed on a new reason; nothing changes |
+| SR-005 | Evidence decision | API/E2E, API-04 | N/A | Approved; design Ready | Unchanged | DEC-009 | Evidence Decision |
 
 ## Revision Entries
 
@@ -53,3 +54,11 @@
 - Trigger: the user, 2026-12-29: applications are in development and nobody uses them; why not put the language in the start message?
 - Decision: DEC-008. The separate message stays because one message covers the start and each switch
 - Intended behavior, code, tests and earlier reviews: unchanged. No handoff needed
+
+### SR-005 — The heavy checks run now, on this Mac
+
+- Phase and classification: `Evidence Decision`; requirements and design unchanged
+- Trigger: API/E2E, `evidence/API-04-load.txt`: load about 31 on 10 cores, API-04, 05, 07, 08, 09 not started
+- Decision: DEC-009. Run them here now, one at a time, capped, with the load recorded
+- Decided by: Solution Designer, 2026-12-29, on the user's standing word that no work pauses for the load
+- Applied handoff rule: Evidence Decision → `/api_e2e_engineer`
