@@ -1,0 +1,173 @@
+# DEL-01 · autobyteus-158 delivery · checks on the integrated head c7c8fa6a89 · 2026-12-29T19:23Z · Linux aarch64, Node v22.23.5
+# origin/personal f348a5a549 merged into the ticket head 41f4bfc095 (no conflict). Rerun plan: release-deployment-report.md.
+
+## sets
+own (1afe212b18..41f4bfc095, outside tickets/):  8 files changed, 300 insertions(+), 28 deletions(-)
+incoming (41f4bfc095..c7c8fa6a89, outside tickets/):  25 files changed, 604 insertions(+), 177 deletions(-)
+  GLOSSARY.md
+  autobyteus-application-frontend-sdk/README.md
+  autobyteus-application-frontend-sdk/package.json
+  autobyteus-application-frontend-sdk/src/application-language.ts
+  autobyteus-application-frontend-sdk/src/application-startup/application-bootstrap-provider.ts
+  autobyteus-application-frontend-sdk/src/application-startup/application-startup-coordinator.ts
+  autobyteus-application-frontend-sdk/src/application-startup/application-startup-types.ts
+  autobyteus-application-frontend-sdk/src/application-startup/standalone-same-origin-bootstrap-provider.ts
+  autobyteus-application-frontend-sdk/src/application-startup/studio-iframe-bootstrap-provider.ts
+  autobyteus-application-frontend-sdk/src/index.ts
+  autobyteus-application-frontend-sdk/tests/application-language.test.mjs
+  autobyteus-application-frontend-sdk/tests/application-startup.test.mjs
+  autobyteus-application-frontend-sdk/tests/application-startup.type-test.ts
+  autobyteus-application-sdk-contracts/README.md
+  autobyteus-application-sdk-contracts/src/application-iframe-contract.ts
+  autobyteus-application-sdk-contracts/tests/application-iframe-contract.test.mjs
+  autobyteus-web/components/applications/ApplicationIframeHost.vue
+  autobyteus-web/components/applications/__tests__/ApplicationIframeHost.spec.ts
+  autobyteus-web/docs/application-bundle-iframe-contract.md
+  autobyteus-web/docs/applications.md
+  autobyteus-web/tests/e2e/app-pages/application-name-language-probe.mjs
+  autobyteus-web/tests/e2e/helpers/bilingual-application-page.mjs
+  autobyteus-web/tests/e2e/phone/mobile-applications-1001-cases.mjs
+  autobyteus-web/tests/e2e/phone/mobile-shell-probe.mjs
+  docs/custom-application-development.md
+both: 0 files
+
+## changed test files: skips/retries added, lines removed
+added .skip/.only/.todo/skipIf/runIf/retry: 0
+85	0	autobyteus-server-ts/tests/e2e/agent-team-definitions/agent-team-definitions-graphql.e2e.test.ts
+155	0	autobyteus-server-ts/tests/unit/collaboration-definition-admission/refused-definition-saves.test.ts
+
+## gates (env -i, scratch HOME/TMPDIR, private network with loopback only; commands are the ## lines; typechecks one after the other)
+step 0: # exit=0 (0s)
+step 5: # exit=0 (1s)
+step 4: # exit=0 (13s)
+step 2: # exit=0 (14s)
+step 3: # exit=0 (14s)
+step 6: # exit=0 (20s)
+step 1: # exit=0 (21s)
+step 7: # exit=0 (91s)
+step 8: # exit=0 (174s)
+## git rev-parse HEAD origin/personal
+c7c8fa6a89d6170286e60526c918b0b2c8799bad
+f348a5a5498c34c11efe27651462d2d916b57e88
+# exit=0 (0s)
+## pnpm check:module-cycles
+
+> autobyteus-workspace@ check:module-cycles /home/autobyteus/workspace/.codex/worktrees/refused-definition-saves
+> node scripts/module-cycles/check.mjs
+
+module-cycles: reciprocal folder pairs at depths 1, 2 and 3, committed trees only
+scope:     integrated (strict)
+target:    origin/personal = f348a5a5498c34c11efe27651462d2d916b57e88
+base:      f348a5a5498c34c11efe27651462d2d916b57e88
+candidate: c7c8fa6a89d6170286e60526c918b0b2c8799bad (HEAD)
+tool:      scripts/module-cycles 44a3c7001612a0df; typescript 5.9.3, vue compiler-sfc 3.5.44
+inputs:    4825 source files in 17 scopes (base), 4826 in 17 (candidate); the working tree and the index are not read
+
+counts (modules/edges/pairs per depth; base -> candidate):
+  applications/brief-studio: files 31; depth 1 2/1/0; depth 2 9/13/0; depth 3 9/13/0
+  applications/computer-desk/src: files 3; depth 1 2/1/0; depth 2 2/1/0; depth 3 2/1/0
+  applications/socratic-math-teacher: files 25; depth 1 2/1/0; depth 2 8/11/0; depth 3 8/11/0
+  autobyteus-agent-presentation-contracts/src: files 13; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-application-backend-sdk/src: files 4; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-application-devkit/src: files 50; depth 1 12/27/0; depth 2 12/27/0; depth 3 12/27/0
+  autobyteus-application-devkit/templates/basic/src: files 2; depth 1 2/1/0; depth 2 2/1/0; depth 3 2/1/0
+  autobyteus-application-frontend-sdk/src: files 45; depth 1 4/4/1; depth 2 4/4/1; depth 3 4/4/1
+  autobyteus-application-sdk-contracts/src: files 20; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-collaboration-stream-contracts/src: files 9; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-message-gateway/src: files 90; depth 1 8/17/0; depth 2 16/36/0; depth 3 23/58/0
+  autobyteus-message-gateway/tools/wechaty-sidecar/src: files 1; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-server-ts/docker/starter: files 20; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-server-ts/src: files 2274 -> 2275; depth 1 87/709/61; depth 2 318/2090/105; depth 3 374/2518/122
+  autobyteus-team-stream-contracts/src: files 9; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-ts/src: files 484; depth 1 12/32/2; depth 2 65/303/41; depth 3 80/354/46
+  autobyteus-web: files 1745; depth 1 21/73/11; depth 2 171/1009/70; depth 3 218/1281/79
+  total pairs: depth 1 75; depth 2 217; depth 3 248
+  package directions: 23
+
+new reciprocal folder pairs: 0
+removed pairs (listed, never credited): 0
+
+result: no new reciprocal folder pair (exit 0)
+review: no finding
+# exit=0 (21s)
+## pnpm check:test-catalog
+
+> autobyteus-workspace@ check:test-catalog /home/autobyteus/workspace/.codex/worktrees/refused-definition-saves
+> node scripts/test-catalog/check.mjs
+
+check:test-catalog: 3781 test files in 80 groups, 762 folder lines; OK
+# exit=0 (14s)
+## python3 scripts/check_licensing.py
+Licensing is consistent.
+Tracked files scanned: 10196
+# exit=0 (14s)
+## python3 scripts/check_repository_artifact_hygiene.py
+Repository artifact hygiene check passed.
+Tracked files scanned: 135265
+Path-length threshold: 200
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presentation-dto.js
+# exit=0 (13s)
+## bash scripts/check_secrets.sh origin/personal..HEAD
+secret gate: scanning 11 commit(s) in origin/personal..HEAD
+secret gate: PASS (no secrets found)
+# exit=0 (1s)
+## pnpm -C autobyteus-server-ts prepare:source
+
+> autobyteus-server-ts@0.1.1 prepare:source /home/autobyteus/workspace/.codex/worktrees/refused-definition-saves/autobyteus-server-ts
+> pnpm prepare:shared && pnpm exec prisma generate --schema ./prisma/schema.prisma
+
+
+> autobyteus-server-ts@0.1.1 prepare:shared /home/autobyteus/workspace/.codex/worktrees/refused-definition-saves/autobyteus-server-ts
+> pnpm -C .. --filter autobyteus-ts --filter @autobyteus/application-sdk-contracts --filter @autobyteus/application-backend-sdk build
+
+Scope: 3 of 14 workspace projects
+autobyteus-ts build$ node ./scripts/clean-dist.mjs && tsc -p tsconfig.build.json && node ./scripts/verify-runtime-dependencies.mjs
+autobyteus-application-sdk-contracts build$ tsc -p tsconfig.build.json
+autobyteus-application-sdk-contracts build: Done
+autobyteus-ts build: [verify:runtime-deps] OK
+autobyteus-ts build: Done
+autobyteus-application-backend-sdk build$ tsc -p tsconfig.build.json
+autobyteus-application-backend-sdk build: Done
+Prisma schema loaded from prisma/schema.prisma
+
+✔ Generated Prisma Client (v5.22.0) to ./../node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client in 276ms
+
+Start by importing your Prisma Client (See: https://pris.ly/d/importing-client)
+
+Tip: Want to react to database changes in your app as they happen? Discover how with Pulse: https://pris.ly/tip-1-pulse
+
+# exit=0 (20s)
+## bash -c cd autobyteus-server-ts && node ./scripts/typecheck.mjs
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 21.9s
+[typecheck] server tests (tsconfig.tests.json): 712 errors, exit 2, 68.7s
+[typecheck] production errors: 0; test-file errors: 712 in 242 files (baseline 712 in 242 files)
+[typecheck] PASS
+# exit=0 (91s)
+## bash -c cd autobyteus-web && pnpm exec nuxt prepare && node ./scripts/typecheck.mjs
+isElectronBuild false
+[Electron Module] Skipping electron module setup: BUILD_TARGET is not electron
+
+ WARN  Duplicated imports "actions", the one from "/home/autobyteus/workspace/.codex/worktrees/refused-definition-saves/autobyteus-web/stores/fileSharesStore.ts" has been ignored and "/home/autobyteus/workspace/.codex/worktrees/refused-definition-saves/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+
+
+ WARN  Duplicated imports "getters", the one from "/home/autobyteus/workspace/.codex/worktrees/refused-definition-saves/autobyteus-web/stores/applicationsPageStore.ts" has been ignored and "/home/autobyteus/workspace/.codex/worktrees/refused-definition-saves/autobyteus-web/stores/serverStore.ts" is used
+
+
+ WARN  Duplicated imports "getters", the one from "/home/autobyteus/workspace/.codex/worktrees/refused-definition-saves/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/home/autobyteus/workspace/.codex/worktrees/refused-definition-saves/autobyteus-web/stores/serverStore.ts" is used
+
+
+ WARN  Duplicated imports "getters", the one from "/home/autobyteus/workspace/.codex/worktrees/refused-definition-saves/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/home/autobyteus/workspace/.codex/worktrees/refused-definition-saves/autobyteus-web/stores/serverStore.ts" is used
+
+
+ WARN  Duplicated imports "actions", the one from "/home/autobyteus/workspace/.codex/worktrees/refused-definition-saves/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/home/autobyteus/workspace/.codex/worktrees/refused-definition-saves/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+
+│
+◆  Types generated in .nuxt.
+[typecheck] Nuxt app (tsconfig.json): 58 errors, exit 2, 112.0s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 4.4s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 1.3s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 52.0s
+[typecheck] production errors: 0; test-file errors: 84 in 34 files (baseline 84 in 34 files)
+[typecheck] PASS
+# exit=0 (174s)
+steps ok: 9/9
