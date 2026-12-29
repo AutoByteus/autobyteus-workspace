@@ -1,7 +1,7 @@
-# Handoff: Architecture Review, part 1 of autobyteus-927
+# Handoff: Architecture Review, part 1 of autobyteus-927, round 2
 
 - **Result:** `Architecture Design Complete`. Task size `Medium`, architectural risk `High`
-- **Package:** `agent-evaluation-place-927`, SR-047, 2026-12-29. First architecture review of this ticket
+- **Package:** `agent-evaluation-place-927`, SR-048, 2026-12-29. Answers ARCH-REV-001 (Fail, `Design Impact`, AR-001 to AR-009)
 - **From:** Solution Designer. **Route:** `/architecture_reviewer` (risk is High)
 - **Worktree:** `/Users/normy/autobyteus_org/autobyteus-worktrees/agent-evaluation-place-927`, branch `codex/autobyteus-927-agent-evaluation-place`, not pushed.
   Base and finalization target: `origin/personal`; 28 newer commits there, of the files the design touches only `GLOSSARY.md`
@@ -13,39 +13,45 @@ A page where a user creates, evaluates and improves agents by talking to a build
 evaluation instance, (2) the builder's skill, (3) the page. **Only part 1 is up for review.** Any user with the downloaded app, without our source code, must be able
 to evaluate, on every runtime. Parts 2 and 3 are not approved and stay in this ticket; the Task stays open after part 1.
 
-## What Is Designed
+## The Findings
 
-`start_evaluation_instance { agentPackages }` starts this node's own server a second time with a private temporary folder and the model access this node uses.
-`stop_evaluation_instance { instanceId }` removes it. The app removes forgotten ones. All in `autobyteus-server-ts`: a new area `src/evaluation-instances/`,
-two built-in tools, one new reaction in `ServerProcessShutdown`, documents.
+All nine are accepted. None changed intended behavior, so requirements and approval stand.
 
-## Approval
-
-- Requirements of part 1 (REQ-007, REQ-012, REQ-013, REQ-016, of REQ-009 and REQ-023 what concerns the instances; AC-012, AC-013, AC-023, AC-025) and the design: the user, 2026-12-29,
-  "since you validated send for review", after reading and questioning the design.
-- Fixed by him: the temporary folder outside the app's data (DEC-034), the name (DEC-035), copying the keys (DEC-033), the account in use (DEC-032), every runtime (REQ-013).
-- My own: the limit of 6, removal after 60 minutes without activity (DEC-013, DEC-036), no list of ready runtimes in the answer (E-48).
+| Finding | Answer | Where in `design-spec.md` |
+| --- | --- | --- |
+| AR-001 imports | Every import with file and spine step; node ID and "relayed" come in as values | Interfaces And Dependencies |
+| AR-002 chat IDs | New owner `RunRecords`: agent runs and team trees, former members too, read from the instance's files after its end. Codex's `thread/delete` runs with the stored folder | Narratives "The test chats"; DS-002, DS-004 |
+| AR-003 file tools | Row dropped. The file is protected by its rights, by opening one instance only, and by its removal | File Mapping, NA-8 |
+| AR-004 environment | Seven steps, the last wins, `.env` empty, update checks off | "The instance's environment" |
+| AR-005 force | 20 s, then `terminateServerProcessTree` with the instance's `pid`, then the instance | Lifecycle, "Ending the process" |
+| AR-006 "ended" | New owner `InstanceCaller`: what the run history records for the root the caller runs in. Table of what happens to a conversation | Lifecycle |
+| AR-007 a key that fails | The start goes on; optional field `keysNotCopied` | Data Contract; "The keys" |
+| AR-008 documents | `agent_execution.md`, "Launch credential" | File Mapping |
+| AR-009 notes header | Corrected | `investigation-notes.md` |
+| Residual | Start limit 50 s; `EVALUATION_INSTANCE_UNAVAILABLE` on a relayed node or without the Studio. An instance in an instance after a power failure is left as it is: the user said power failures are not ours to handle | Refusals; Start |
 
 ## Where To Look Hardest
 
-1. **Keys** go into the instance's own Key Vault through the existing route and are deleted with its folder. Relay and Key Vault sharing were rejected (E-41, E-47).
-2. **The credential file** and the changes to NA-5, NA-8 and NA-15 in the node access model.
-3. **Deleting in the user's home:** test chats of Claude, Codex, Antigravity and Grok, by complete ID only (E-43).
-4. **End of processes:** the broken parent channel in `ServerProcessShutdown`, and the sweep that ends a left process by `pid` after a restart (is it really ours?).
-5. **Antigravity's own `HOME`** through a small program file, because one `HOME` for all signs out the others (E-38).
+1. **"Ended"** and its table: is there a way to end or pause a conversation that it misses?
+2. **The environment table:** a name that must be passed on or removed and is not in it.
+3. **`keysNotCopied`** is a new field of the answer since the user's approval. He was told; it follows from REQ-012 (say what is missing).
 
 ## Proven And Not Proven
 
-- **Proven by a prototype on the user's Mac**, installed app 1.5.22-beta.6 (`probes/instance/`): start in 3 s, credential, only reachable from this computer; an invented key copied in reached a small
-  fake model; everything gone 1 s after `kill -9` of the starter; four vendors' test chats found and deleted. All six runtimes worked in one instance (E-37).
-- **The reaction to the broken channel was added from outside** in the prototype; the server does not have it yet.
+- **New trials** with the compiled code of the installed app 1.5.22-beta.7 (`probes/revision/`, E-50, E-51), no model calls, no real keys: the forced end left nothing where killing
+  only the server left two programs; the existing readers gave the chat IDs of an agent and of a team member from another memory folder; an instance started with
+  the environment rule was healthy in 3.3 s with the right settings.
+- **Before** (`probes/instance/`, app 1.5.22-beta.6, the user's Mac): all six runtimes in one instance, an invented key copied in, everything gone 1 s after `kill -9` of the starter, four vendors'
+  test chats found and deleted. The reaction to the broken channel was added from outside; the server does not have it yet.
+- **Read in the code, not tried:** `InstanceCaller`, `thread/delete` through `CodexAppServerClientManager` with a stored folder, `GEMINI_SETUP_MODE`.
 - **Not proven:** Linux and Windows; a real key by copying; image, sound and search keys; signed-in added accounts of Codex, Grok and Antigravity in an instance; the error of a missing login
   for the runtimes other than Codex and Grok; the minute sweeps; an app update while an instance runs. No build and no test suite was run.
 
 ## Open Risks
 
-The design's sections "Limits To Tell The User" and "Risks". The user accepts that a tested agent works with his rights (DEC-024). Follow-ups: FU-001 is sent; no new one.
+The design's sections "Limits To Tell The User" and "Risks". The user accepts that a tested agent works with his rights (DEC-024). FU-001 is sent; no new follow-up.
+A lesson from AR-006 is in `docs/design-cases.md`, Case 96.
 
 ## Expected Next
 
-The independent review. Findings on requirements or design come back to the Solution Designer.
+Round 2 of the independent review. A pass goes on to implementation; findings on requirements or design come back to the Solution Designer.

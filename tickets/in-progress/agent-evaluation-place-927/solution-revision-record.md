@@ -354,3 +354,22 @@
 - Prior status: part 1 `Ready for Approval`, design `Draft`. Now: part 1 `Approved`, design `Ready for Architecture Review`. Parts 2 and 3 unchanged, not approved.
 - Checked before sending: `origin/personal` `f348a5a549`, 28 commits newer than this branch's last merge; of the files the design touches only `GLOSSARY.md` changed there.
 - Classification: `Architecture Design Complete`, size `Medium`, risk `High`. Route: architecture review ([handoff-architecture-review.md](handoff-architecture-review.md)).
+
+### SR-048: design revised after ARCH-REV-001
+
+- Trigger: [design-review-report.md](design-review-report.md), round 1, Fail, `Design Impact`, AR-001 to AR-009. All nine accepted: each names a real sequence or a real gap. Requirements and their approval are unchanged.
+
+| Finding | What changed in the design |
+| --- | --- |
+| AR-001 | The dependency table lists every import with its file and spine step; the node ID and "relayed" come in as values |
+| AR-002 | New owner `RunRecords` reads the chat IDs from the instance's files, team members included; Codex's delete runs with the stored account folder (E-50) |
+| AR-003 | The protection against file tools is dropped, as proposed. NA-8 says what protects the files |
+| AR-004 | New table "The instance's environment": seven steps, last one wins, update checks off (E-51) |
+| AR-005 | 20 s, then the whole process tree by force, with the existing sweep (E-50) |
+| AR-006 | New owner `InstanceCaller`: "ended" is what the run history records; a sleeping run keeps its instance (E-49) |
+| AR-007 | The start goes on without that key; new field `keysNotCopied`, only when there is one; test-only keyrings left out |
+| AR-008 | `agent_execution.md` and "Launch credential" in the glossary added |
+| AR-009 | Header of the investigation notes corrected |
+
+- From the residual risks: the start limit is 50 s instead of 120 s, below the 60 s after which some runtimes give up a tool call; a relayed node refuses with `EVALUATION_INSTANCE_UNAVAILABLE`. An instance inside an instance after a power failure is left as it is: the user, 2026-12-29: "Loose power is not within our control."
+- Classification unchanged: `Medium`, `High`. Route: architecture review again.
