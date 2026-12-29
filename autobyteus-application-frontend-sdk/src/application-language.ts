@@ -65,3 +65,13 @@ export const createStudioIframeLanguage = (
     },
   };
 };
+
+const languages = new WeakMap<object, ApplicationLanguage>();
+
+export const offerLanguage = (client: object, language: ApplicationLanguage): void => {
+  languages.set(client, language);
+};
+
+/** A client created outside startup has no host language. */
+export const languageFor = (client: object, own?: ApplicationLanguage): ApplicationLanguage =>
+  own ?? languages.get(client) ?? createStandaloneLanguage(globalThis);

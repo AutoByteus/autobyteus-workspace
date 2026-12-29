@@ -1,5 +1,7 @@
 import type { ApplicationVoiceInputPhase } from "@autobyteus/application-sdk-contracts";
 import type { ApplicationVoiceInput } from "../application-voice-input.js";
+import type { ShownLanguage } from "../shown-language.js";
+import { AGENT_CHAT_WORDS } from "./agent-chat-texts.js";
 
 /**
  * The chat panel's voice controls (autobyteus-39, app chat voice): the microphone button, the status line above the box
@@ -7,24 +9,12 @@ import type { ApplicationVoiceInput } from "../application-voice-input.js";
  * and nothing is ever sent by dictation. Words of a dictation this has cancelled, or never started, are dropped.
  */
 export type AgentChatVoiceOptions = {
+  shown: () => ShownLanguage;
   /** The client's voice service; `null` (standalone, or an AutoByteus without it): the button never shows. */
   voiceInput: ApplicationVoiceInput | null;
   addWords: (words: string) => void;
 };
 
-/** The words AutoByteus's own message box uses. */
-const BUTTON_NAMES = {
-  idle: "Start voice input",
-  starting: "Starting microphone...",
-  recording: "Stop recording",
-  transcribing: "Transcribing...",
-};
-const STATUS_TEXTS: Record<ApplicationVoiceInputPhase, string> = {
-  starting: "Starting microphone...",
-  recording: "Recording... Tap stop when you are done.",
-  transcribing: "Transcribing voice input...",
-};
-const SLOW_NOTE = "Still transcribing. The first recording after a pause can take up to 30 seconds.";
 const SLOW_NOTE_AFTER_MS = 2_000;
 const MIC_ICON = '<svg viewBox="0 0 20 20" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M10 2a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M5.5 9a1 1 0 0 0-2 0 6.5 6.5 0 0 0 5.5 6.4V17H7a1 1 0 1 0 0 2h6a1 1 0 1 0 0-2h-2v-1.6A6.5 6.5 0 0 0 16.5 9a1 1 0 1 0-2 0 4.5 4.5 0 1 1-9 0Z"/></svg>';
 const STOP_ICON = '<svg viewBox="0 0 20 20" width="14" height="14" fill="currentColor" aria-hidden="true"><rect x="3" y="3" width="14" height="14" rx="2"/></svg>';
@@ -66,18 +56,18 @@ export const createAgentChatVoice = (doc: Document, options: AgentChatVoiceOptio
   const mark = el("span", "abc-voice-mark");
   const text = el("span", "abc-voice-text");
   const note = el("span", "abc-voice-slow");
-  note.textContent = SLOW_NOTE;
   const time = el("span", "abc-voice-time");
   mark.setAttribute("aria-hidden", "true");
   time.setAttribute("aria-hidden", "true"); // the state is announced, not each second
 
   let icon = "";
   const draw = (): void => {
+    const words = AGENT_CHAT_WORDS[options.shown()];
     const phase = current?.phase ?? null;
     button.hidden = !voiceInput || (!available && !current);
     // `aria-disabled`, not `disabled`: the button keeps the keyboard focus through the states.
     button.setAttribute("aria-disabled", String(current ? phase !== "recording" : busy));
-    const name = BUTTON_NAMES[phase ?? "idle"];
+    const name = words.voiceButton[phase ?? "idle"];
     button.setAttribute("aria-label", name);
     button.title = name;
     button.classList.toggle("abc-mic-recording", phase === "recording");
@@ -90,7 +80,8 @@ export const createAgentChatVoice = (doc: Document, options: AgentChatVoiceOptio
     }
     if (status.children.length === 0) status.append(mark, text, time, note);
     status.classList.toggle("abc-voice-recording", phase === "recording");
-    if (text.textContent !== STATUS_TEXTS[phase]) text.textContent = STATUS_TEXTS[phase];
+    if (text.textContent !== words.voiceStatus[phase]) text.textContent = words.voiceStatus[phase];
+    if (note.textContent !== words.slowNote) note.textContent = words.slowNote;
     note.hidden = !slow;
     time.hidden = phase !== "recording";
     time.textContent = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
@@ -153,6 +144,7 @@ export const createAgentChatVoice = (doc: Document, options: AgentChatVoiceOptio
   draw();
 
   return {
+    draw,
     button,
     status,
     /** Asks AutoByteus whether dictation is available, now and on changes: at mount and each time the panel opens. */

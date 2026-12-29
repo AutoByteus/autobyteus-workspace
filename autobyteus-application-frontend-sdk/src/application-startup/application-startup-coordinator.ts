@@ -6,7 +6,7 @@ import type {
   ApplicationStartupWindow,
 } from "./application-bootstrap-provider.js";
 import { resolveApplicationStartupWindow } from "./application-bootstrap-provider.js";
-import type { ApplicationLanguageSource } from "../application-language.js";
+import { offerLanguage, type ApplicationLanguageSource } from "../application-language.js";
 import type { ApplicationExternalLinks } from "../application-external-links.js";
 import { offerVoiceInput, type ApplicationVoiceInput } from "../application-voice-input.js";
 import { offerHostComputerViewer, type HostComputerViewer } from "../host-computer-viewer.js";
@@ -53,7 +53,10 @@ export const startApplicationWithDependencies = <D extends ApplicationBackendCal
       return;
     }
     state = nextState;
-    render({ rootElement, state, errorMessage });
+    render({
+      rootElement, state, errorMessage,
+      language: language?.current() ?? dependencies.startupWindow?.navigator.language ?? navigator.language,
+    });
   };
 
   const run = async (): Promise<void> => {
@@ -83,6 +86,7 @@ export const startApplicationWithDependencies = <D extends ApplicationBackendCal
             runtimeBootstrap.transport.agentCommunicationWebSocketBaseUrl,
         }),
       });
+      offerLanguage(applicationClient, language);
       if (voiceInput) offerVoiceInput(applicationClient, voiceInput);
       if (hostComputerViewer) offerHostComputerViewer(applicationClient, hostComputerViewer);
       await Promise.resolve(options.onBootstrapped({
@@ -97,14 +101,14 @@ export const startApplicationWithDependencies = <D extends ApplicationBackendCal
       }
     } catch (error) {
       if (!disposed) {
+        setState("startup_failed", toErrorMessage(error));
         language?.dispose();
         language = null;
-        setState("startup_failed", toErrorMessage(error));
       }
     }
   };
 
-  render({ rootElement, state });
+  setState(state);
   void run();
 
   return {
