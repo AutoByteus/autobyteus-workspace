@@ -6,6 +6,7 @@
 | --- | --- | --- | --- | --- | --- | --- |
 | ARCH-REV-001 | Round 1, architecture design complete | SR-001, SR-002 | N/A | Fail | 9.4; Design Walk 7 | AR-001 to AR-006 |
 | ARCH-REV-002 | Round 2, SR-003 | SR-001, SR-003 | Fail | Fail | 9.8; Design Walk 8 | AR-001 to AR-006 resolved; AR-007, AR-008 new |
+| ARCH-REV-003 | Round 3, SR-005 (new design) | SR-005 | Fail | Fail | 9.7; Design Walk 7 | AR-001 to AR-008 obsolete; AR-009, AR-010 new |
 
 ## Revision Entries
 
@@ -53,5 +54,29 @@ None
 - New or remaining finding IDs: AR-007 (Medium), AR-008 (Low)
 - Material classification changes: none
 - Score change and the findings behind it: 9.4 to 9.8. Data-Flow Spines 8 to 10 (AR-002), Ownership Overlap 8 to 10 (AR-003), Design Walk 7 to 8 (AR-001, AR-004, AR-005, AR-006 resolved, AR-007 new), Dependency Graph 10 to 9.5 (AR-008)
+- Recommended recipient: Solution Designer
+- Remaining risks or uncertainty: see Residual Risks in the report
+
+### ARCH-REV-003 — No check any more; one refusal is lost with it
+
+- Canonical design review report: `design-review-report.md`
+- Review round and trigger: 3, a new design after the user's decision that no runtime is checked for an application
+- Triggering role, report path, and finding IDs: Solution Designer, `handoff-solution-design.md`, AR-007, AR-008
+- Relevant solution revision IDs: SR-005 (replaces SR-002 to SR-004)
+- Prior authoritative decision: Fail
+- Current authoritative decision: Fail (Design Impact)
+- What changed: the kept runtime answers are gone. The whole design was reviewed as new: the meaning of `readiness`, the Codex client part in a prototype, the readers of what is removed, the planned edges with the import check, and a start with a model that is no longer offered on the built server
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | How It Was Verified |
+| --- | --- | --- | --- |
+| AR-001 to AR-006 | Resolved in round 2 | Obsolete | the kept answers, their questions and their ends are not in SR-005 |
+| AR-007 | Open, Medium | Obsolete | no kept answer and no "Check again"; the requirement it protected is gone (SR-005 numbers the requirements anew) |
+| AR-008 | Open, Low | Obsolete | the wrapped factories are not in SR-005 |
+
+- New or remaining finding IDs: AR-009 (High), AR-010 (Low)
+- Material classification changes: none
+- Score change and the findings behind it: scored anew, 9.7. Design Walk 7 (AR-009, AR-010); all others 10
 - Recommended recipient: Solution Designer
 - Remaining risks or uncertainty: see Residual Risks in the report

@@ -31,3 +31,22 @@ the Solution Designer's probes, run again
 module cycles, own stubs of the revised plan in a throwaway clone
   exit 0; new reciprocal folder pairs: 0; the cyclic group of autobyteus-server-ts/src 451 -> 453 files;
   one new type edge application-platform/execution -> agent-execution/backends (AR-008)
+
+2026-12-29, architecture review round 3, Node 22, design commit 38a0e3503b, server built from the base commit
+(the probes of rounds 1 and 2 belong to the dropped design and are kept as history)
+
+start-model-not-offered.mts (scripted Codex app-server that offers one model; the application saved another)
+  build as it is, agent                 readiness HOST_REQUIREMENT_MISSING; start refused; no turn
+  build as it is, team                  the same
+  check taken out, agent                readiness RUNNABLE; start 200; the turn is sent with the model that is not offered
+  check taken out, team                 start refused: RUN_MODEL_NOT_OFFERED, "probe can't start: its saved model ... is not offered by Codex App Server now."
+
+prototype of the Codex client part in a scratch copy of the build (removed), 4 cases x 18 timings of the first request
+  exit code 127                         always "isn't installed"; no uncaught exception
+  exit code 1                           always "closed unexpectedly (1)"
+  missing program / missing folder      remembered error looked at first: always the right sentence;
+                                        only when the process object is gone: at 2 of 18 timings the request waits for its time limit
+  errors of the closed stdin            heard by the listener 11 times
+
+module cycles, own stubs of the planned edges in a throwaway clone
+  exit 0; new reciprocal folder pairs: 0

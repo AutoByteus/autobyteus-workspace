@@ -2,19 +2,19 @@
 
 ## Review Round Meta
 
-- Upstream Requirements Doc: `requirements-doc.md` (SR-001)
+- Upstream Requirements Doc: `requirements-doc.md` (SR-005)
 - Upstream Investigation Notes: `investigation-notes.md`
 - Upstream Solution Revision Record: `solution-revision-record.md`
-- Reviewed Design Spec: `design-spec.md` (SR-003, commit 413383e58d)
-- Supplemental Task Artifacts Reviewed: `probes/open-timing.mts`, `probes/slow-codex.mjs`, `probes/reading-rules.mjs`, `probes/silent-claude-with-end.mjs`, `evidence/baseline-server.json`, `evidence/design-revision-checks.txt`; Cases 92 and 93 in `docs/design-cases.md`
-- Relevant Solution Revision IDs: SR-001, SR-003
+- Reviewed Design Spec: `design-spec.md` (SR-005, commit 38a0e3503b)
+- Supplemental Task Artifacts Reviewed: `probes/open-timing.mts`, `slow-codex.mjs`, `start-without-check.mts`, `codex-exits-at-once.mjs`; `evidence/baseline-server.json`, `evidence/start-without-check.json`; Case 92 in `docs/design-cases.md`
+- Relevant Solution Revision IDs: SR-005 (replaces SR-002 to SR-004)
 - Architecture Review Revision Record: `architecture-review-revision-record.md`
-- Current Architecture Review Revision ID: ARCH-REV-002
-- Current Review Round: 2
-- Trigger: SR-003, the revision after round 1
-- Prior Review Round Reviewed: 1 (ARCH-REV-001, Fail)
-- Latest Authoritative Round: 2
-- Current-State Evidence Basis: the code at the base commit, opened at the cited lines; own probes, the designer's probes run again, and an own run of the import check with the revised plan (`evidence/architecture-review/`)
+- Current Architecture Review Revision ID: ARCH-REV-003
+- Current Review Round: 3
+- Trigger: SR-005, a new and smaller design after the user's decision of 2026-12-29
+- Prior Review Round Reviewed: 2 (ARCH-REV-002, Fail)
+- Latest Authoritative Round: 3
+- Current-State Evidence Basis: the code at the base commit, opened at the cited lines; an own run of the built server; a prototype of the Codex client part; an own run of the import check (`evidence/architecture-review/results.txt`, round 3)
 
 Paths: `LC/` = `autobyteus-server-ts/src/application-platform/launch-configuration/`; other server paths are under `autobyteus-server-ts/src/`, web paths under `autobyteus-web/`.
 
@@ -22,67 +22,65 @@ Paths: `LC/` = `autobyteus-server-ts/src/application-platform/launch-configurati
 
 - Task size: Medium
 - Architectural risk: High
-- Classification rationale reviewed: yes; a shared field changes its meaning, new kept state with concurrent readers, a changed refusal rule
+- Classification rationale reviewed: yes; the promise of `requireRunnable` to every application changes, and an optional field leaves a shared contract
 - Independent Architecture Review required by the classification: Yes
 - Classification evidence or correction required: none
 
 ## Use Cases And Behavior Basis
 
 - Overall Basis Status: Confirmed
-- Approved requirements / intended behavior understood: opening reads only what is saved; the node keeps and shares each runtime's answer; an agent's start uses a good one and otherwise asks once
-- Relevant existing behavior and evidence confirmed: yes. The validator asks per team and member; the view is the only thing both ways of opening wait for; Studio's `prepare()` uses only the package issues
+- Approved requirements / intended behavior understood: opening and `requireRunnable` read the disk only; the start or the first message says what is wrong with a runtime; Codex that is not installed says so in plain words and never ends the server; the standalone host's start still checks
+- Relevant existing behavior and evidence confirmed: yes
 - Scope guardrail confirmed: yes
 - Approved change, preserved behavior, and outside scope understood: yes
 - Every prospective blocking `Design Impact` finding is traceable: Yes
 - Remaining material ambiguity: none
 - Use cases missing from the design: none
-- Statements about existing code, opened at their lines: they hold, except one. "The next start asks anew, and works when the runtime answers again" (walk, UC-004) is false for a local model server (AR-007)
+- Statements about existing code, opened at their lines: they hold, except one. "both start paths check that the saved model is still offered" is false for the first start of a single agent (AR-009). One path is written short: `agent-runtime-installs/runtime-shim.ts` is under `runtime-management/`
 
 | UC ID | UC Status | Design Alignment With Approved Intent | Trigger / Contract And Current-State Evidence | Has Its Spines; Outcome / Path Coherence | Review Status | Required Action |
 | --- | --- | --- | --- | --- | --- | --- |
 | UC-001 | Changed | Pass | Pass | Pass | Confirmed | none |
 | UC-002 | Changed | Pass | Pass | Pass | Confirmed | none |
 | UC-003 | Changed | Pass | Pass | Pass | Confirmed | none |
-| UC-004 | Changed | Pass | Pass | Fail | Needs Correction | AR-007 |
-| UC-005 | Changed | Pass | Pass | Fail | Needs Correction | AR-007 |
+| UC-004 | Changed | Pass | Pass | Fail | Needs Correction | AR-009 |
+| UC-005 | Changed | Pass | Pass | Pass | Confirmed | none |
 | UC-006 | Changed | Pass | Pass | Pass | Confirmed | none |
 | UC-007 | Changed | Pass | Pass | Pass | Confirmed | none |
 | UC-008 | Passing through | Pass | Pass | Pass | Confirmed | none |
 | UC-009 | Passing through | Pass | Pass | Pass | Confirmed | none |
-| UC-010 | Changed | Pass | Pass | Pass | Confirmed | none |
 
-The rows to correct are design corrections; the use cases themselves are right.
+The row to correct is a design correction; the use case itself is right.
 
 ## Supplemental Artifact Coherence Verdict
 
 | Artifact | Purpose Clear? | Linked? | Complete? | Consistent? | Status Clear? | Required Action |
 | --- | --- | --- | --- | --- | --- | --- |
-| `probes/*`, `evidence/baseline-server.json` | Pass | Pass | Pass | Pass | Pass | none |
+| `probes/*`, `evidence/*.json` | Pass | Pass | Pass | Pass | Pass | none; no case has a model that is no longer offered (AR-009) |
 
 ## Task Design Health Assessment Verdict
 
 | Assessment Area | Result | Evidence | Required Action |
 | --- | --- | --- | --- |
-| Assessment present | Pass | Performance and Behavior Change | none |
-| Root cause explicit and evidence-backed | Pass | one field with two meanings; the reader table matches the code | none |
-| Refactor decision explicit | Pass | yes, inside launch configuration | none |
-| Decision supported by the design | Pass | unnecessary work is removed before the kept state is added (`DESIGN.md` rule 5) | none |
+| Assessment present | Pass | behavior change with removal | none |
+| Root cause explicit and evidence-backed | Pass | a check in a view that needs only the disk | none |
+| Refactor decision explicit | Pass | the removal is the repair | none |
+| Decision supported by the design | Pass | nothing is kept, nothing new runs | none |
 
 ## Data Contract Verdict
 
 | Record / Message | Fields: Meaning, Writer, Reader? | Identity And Lifecycle? | Flows Walked, Examples? | Checked Against Reality? | Layers Follow It? | Verdict |
 | --- | --- | --- | --- | --- | --- | --- |
-| `ApplicationLaunchConfigurationView` | Pass | Pass | Pass | Pass | Pass | Pass |
-| `?runtimes=again\|follow` | Pass | Pass | Pass | N/A | Pass | Pass |
-| 409 `APPLICATION_SETUP_REQUIRED` | Pass | Pass | Pass | Pass | Pass | Pass |
+| `ApplicationLaunchConfigurationView`, `readiness` | Pass | N/A | Pass | Pass | Pass | Pass |
+| `ApplicationLaunchIssue` without `cause` | Pass | N/A | Pass | Pass | Pass | Pass |
 
-Splitting the two questions into two fields is right. `HOST_CAPABILITY` still stands in `readiness` only in the refusal, and the design says so.
+`readiness` gets one meaning: the package and the saved choices are valid. The status name `HOST_REQUIREMENT_MISSING` now says less than its words. The design defines it and keeps it, so stored or published readers do not change; that reason holds. An invalid package leaves every `effectiveConfiguration` empty, so the standalone check is not asked then, as today.
 
 ## Persisted-Data Transition Verdict
 
 | Stored Subject | Decision | Evidence Sufficient? | Proportionate? | Migration Safety | Verdict | Notes |
 | --- | --- | --- | --- | --- | --- | --- |
-| saved overrides | Not Affected | Pass | Pass | N/A | Pass | the kept answers are in memory |
+| saved overrides | Not Affected | Pass | Pass | N/A | Pass | |
 
 ## Spine Inventory Verdict
 
@@ -90,151 +88,120 @@ Splitting the two questions into two fields is right. `HOST_CAPABILITY` still st
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | DS-001 | Primary | Pass | Pass | Pass | Pass | Pass | Pass | N/A | Pass |
 | DS-002 | Primary | Pass | Pass | Pass | Pass | Pass | Pass | N/A | Pass |
-| DS-003 | Return-Event | Pass | Pass | N/A | Pass | Pass | Pass | Pass | Pass: a following read begins nothing for a kept answer |
+| DS-003 | Return-Event | Pass | Pass | N/A | Pass | Pass | Pass | Pass | Pass |
 | DS-004 | Primary | Pass | Pass | N/A | Pass | Pass | Pass | N/A | Pass |
-| DS-005 | Bounded Local | Pass | Pass | N/A | Pass | Pass | Pass | Pass | Pass: every question ends, and the reader owns the end |
 
 ## Boundary Encapsulation Verdict
 
 | Boundary / Owner | Entry Point Clear? | Internals Internal? | Bypass Controlled? | Verdict | Notes |
 | --- | --- | --- | --- | --- | --- |
 | Configuration service | Pass | Pass | Pass | Pass | |
-| Validator | Pass | Pass | Pass | Pass | |
-| Answers | Pass | Pass | Pass | Pass | `markOutdated` reaches the execution profile as a function, given at construction |
+| Codex client | Pass | Pass | Pass | Pass | the new file is used by the client only |
 
 ## Existing Capability / Subsystem Reuse Verdict
 
 | Need | Checked? | Decision Sound? | New Piece Justified? | Verdict | Notes |
 | --- | --- | --- | --- | --- | --- |
-| Kept runtime answers | Pass | Pass | Pass | Pass | Searched again. The status service is filled by its page and has no models; the report service promises fresh reads and reads usage limits; neither exists in the standalone host |
-| Sign-in, account and revision, `holdClient` | Pass | Pass | N/A | Pass | |
-| The end of a question | Pass | Pass | N/A | Pass | `ReadDeadline`, `raceDeadline` |
-| Seeing a failed start | Pass | Pass | Pass | Pass | see "The place of the mark" below |
+| Error of a failed start or turn | Pass | Pass | N/A | Pass | sign-in and send again is covered by the account-change machinery, also for application runs |
+| Guard for the closed stdin | Pass | Pass | N/A | Pass | as `runtime-management/acp/acp-agent-process.ts:35` |
+| Refusal of a model that is not offered | Pass | Pass | N/A | Pass | the right mechanism; where it is called is AR-009 |
 
 ## Ownership Overlap Verdict
 
 | Item | Owners | Design's Verdict | Holds? | Problem |
 | --- | --- | --- | --- | --- |
-| "is this runtime signed in" | `AgentRuntimeSignInReader`; status rows; answers | separate | Pass | none |
-| "is this model offered" | catalogs; answers | one each | Pass | none |
-| when to ask again | validator | one | Pass | none |
-| "may it be entered" | `savedSetupAllowsEntry`; the gate adds drafts and saves | one per question | Pass | none; notice and gate no longer depend on each other in a loop |
-| the end of a question | the reader; the clients for their own requests | one | Pass | none |
+| "can this runtime run it now" | the start; the standalone host's start, on purpose | one in AutoByteus | Pass | none |
+| how the Codex process ended | Codex client | one | Pass | none |
 
 ## Dependency Graph Verdict
 
-Module graph: `pnpm check:module-cycles`, type-only imports included, on 413383e58d with own stubs of the revised plan. Exit 0, no new reciprocal folder pair, one cyclic group grows from 451 to 453 files. This is the design's own result.
+Module graph: `pnpm check:module-cycles`, type-only imports included, on 38a0e3503b with own stubs of the planned edges. Exit 0, no new reciprocal folder pair.
 
-The planned graph is explicit, except one type edge (AR-008, Low). Edges have paths and a use; the forbidden ones are listed; collaborators come from the composition root.
+The planned graph is explicit: Pass.
 
 | Common Dependency Break | Adds Or Extends? | Evidence | Cause | Verdict |
 | --- | --- | --- | --- | --- |
-| A cycle between modules | Extends one file group by the two new files | `check:module-cycles` | they take over imports the validator has in that group already | Pass — deviation recorded, reason holds |
-| An edge pointing back against a spine | No | reader → validator forbidden; types live in the reader | — | Pass |
-| A lower module depending on a higher one | No | — | — | Pass |
+| A cycle between modules | No | the checker; `LC/` does not import `application-platform/runtime` | — | Pass |
+| An edge pointing back against a spine | No | — | — | Pass |
+| A lower module depending on a higher one | No | `@autobyteus/agent-presentation-contracts` imports only its schema library | — | Pass |
 | A boundary bypass | No | — | — | Pass |
-| A hidden dependency | No | `accountForRead` uses the process's accounts, set at start by both hosts (`build-studio-server.ts:123`, `start-standalone-application-host.ts:118`); a missing one throws | — | Pass |
-| An unused or missing edge | One missing in the table | the profile builder's code example names `AgentRunBackendFactory` | written omission | Pass, AR-008 (Low) |
-| A connection made after construction | No | the answers are built before the execution scope, in `build-application-platform-runtime.ts`; both hosts build through it | — | Pass |
+| A hidden dependency | No | the validator is a required constructor argument | — | Pass |
+| An unused or missing edge | No | — | — | Pass |
 
 Claims about imports: Pass.
-
-### The place of the mark (AR-004), looked at closely
-
-The execution profile is a better place than the one the finding suggested. Checked in the code:
-
-- Every start of an application's agent takes its factory from the Application profile: `AgentRunManager.beginActivation` is the only caller, and the run's own record decides the profile (`agent-run-manager.ts:145-152`). That holds for a new run, a member's first input, a teammate's message, a restore and a continued run.
-- All backend factories build their preparation with `createBackendPreparation`, a plain object whose methods do not use `this`. The wrapper in the design keeps `cancel` and `release`.
-- `prepare()` answers the same promise when called again. A second mark would change nothing.
-- Normal runs use the General profile and are not touched. The host service and the launch service stay as they are.
-- `onStartFailed` is given at construction; the profile does not import launch configuration. No lookup, no cycle.
 
 ## Interface Boundary Verdict
 
 | Interface | Subject? | Singular? | Identity? | Generic Risk | Verdict |
 | --- | --- | --- | --- | --- | --- |
-| `getSavedLaunchSetup`, the view, `requireRunnableConfiguration`, `checkRuntimeProblems` | Pass | Pass | Pass | Low | Pass |
-| validator `known(…, reading)`, `check` | Pass | Pass | Pass | Low | Pass |
-| answers, reader, `onStartFailed` | Pass | Pass | Pass | Low | Pass |
+| all rows of the design's Interface Boundary Mapping | Pass | Pass | Pass | Low | Pass |
 
-Empty indirection check: Pass. Answers hold state; the reader combines four existing readers.
+Empty indirection check: Pass; none is added.
 
 ## Subsystem / Capability-Area Allocation Verdict
 
 | Area | Clear? | Decision Sound? | Right Spine Owners? | Verdict | Notes |
 | --- | --- | --- | --- | --- | --- |
-| launch configuration; orchestration services; web gate and notice | Pass | Pass | Pass | Pass | |
+| application platform; Codex client; web applications area | Pass | Pass | Pass | Pass | |
 
 ## Reusable Owned Structures Verdict
 
 | Structure | Extraction Evaluated? | File Sound? | Ownership Clear? | Verdict | Notes |
 | --- | --- | --- | --- | --- | --- |
-| question and answer types | Pass | Pass | Pass | Pass | in the lowest of the three files |
+| text of an ended or unstartable Codex process | Pass | Pass | Pass | Pass | |
 
 ## Shared Structure Tightness Verdict
 
 | Structure | One Meaning? | Redundancy Removed? | Overlap Controlled? | Core / Variant? | Verdict | Notes |
 | --- | --- | --- | --- | --- | --- | --- |
-| `ApplicationRuntimeQuestion`, `ApplicationRuntimeAnswer` | Pass | Pass | Pass | Pass | Pass | |
+| `ApplicationLaunchIssue`, `readiness` | Pass | Pass | Pass | N/A | Pass | |
 
-Derived consumers listed with a decision: Pass. Domain words: Pass, with the glossary entry the design plans.
+Derived consumers listed with a decision: Pass. Domain words: Pass.
 
 ## File Responsibility Mapping Verdict
 
 | File | Singular? | Right Owner? | Re-Tightened? | Verdict | Notes |
 | --- | --- | --- | --- | --- | --- |
-| all rows of the file mapping | Pass | Pass | Pass | Pass | keeping and asking are rightly two files |
+| all rows of the file mapping | Pass | Pass | Pass | Pass | |
 
 ## Subsystem / Folder / File Placement Verdict
 
 | Path | Clear? | Folder Matches? | Risk | Verdict | Notes |
 | --- | --- | --- | --- | --- | --- |
-| `LC/application-runtime-{reader,answers}.ts`, `application-platform/runtime/create-application-runtime-answers.ts` | Pass | Pass | Low | Pass | |
+| `runtime-management/codex/client/codex-app-server-process-failure.ts` | Pass | Pass | Low | Pass | |
 
 ## Removal / Decommission Completeness Verdict
 
 | Item | Named? | Replacement? | Scope? | Verdict | Notes |
 | --- | --- | --- | --- | --- | --- |
-| asking loop, `codex_workspace`, cache keys, host issues in Studio | Pass | Pass | Pass | Pass | |
-| `evaluateApplicationReadiness` | Pass | N/A | Pass | Pass | no caller, searched again |
+| the runtime question in the view, `cause`, `missing`, `evaluateApplicationReadiness` | Pass | Pass | Pass | Pass | searched in the whole repository: only the readers the design lists |
+| the web's sign-in fix, notice kinds, "Check again", `adoptCheckedLaunchView` | Pass | Pass | Pass | Pass | `checkOnRebind` and the three `check…` texts have other users and stay |
 
 ## Legacy / Backward-Compatibility Verdict
 
 | Area | Compatibility Path? | Clean Cut? | Verdict | Notes |
 | --- | --- | --- | --- | --- |
-| view contract | No | Pass | Pass | `DESIGN.md` rule 9 |
+| view contract | No | Pass | Pass | |
 
 ## Change / Refactor Safety Verdict
 
 | Area | Realistic? | Seams Explicit? | Cleanup Explicit? | Verdict |
 | --- | --- | --- | --- | --- |
-| the five steps | Pass | Pass | Pass | Pass |
+| the five steps | Pass | Pass | Pass | Pass: the Codex texts are there before the check goes |
 
 ## Example Adequacy Verdict
 
 | Topic | Needed? | Clear? | Avoided Shape? | Verdict | Notes |
 | --- | --- | --- | --- | --- | --- |
-| view examples, `mustAsk`, `known`, the ends, the wrapped factories | Yes | Pass | Pass | Pass | |
+| readiness from the slots' issues | Yes | Pass | Pass | Pass | |
 
 ## Design Walk Verdict
 
-Fail, for one runtime. My own walk: UC-001 to 003 and 006 to 010 carry through. UC-004 and UC-005 carry through for Codex, Claude, Antigravity, Grok and DeepSeek Harness, a silent one, an account switch, an unreadable account file, two entries and a team's members included. For an AutoByteus model of a local model server they do not: a fixed problem is never seen (AR-007).
+Fail, for one refusal. UC-001 to UC-003 and UC-005 to UC-009 carry through. UC-004 carries through for a runtime that is signed out, not installed, without its key or silent. For a model that is no longer offered it carries through for a team's member, not for a single agent (AR-009).
 
 ## Material Premise Validation
 
-### MP-003 — A local model server is not running when an application asks for its model, and is started afterwards
-
-- Related approved requirement: REQ-005, REQ-007, UC-004, UC-005, DEC-003
-- Relevant use case(s): UC-004, UC-005
-- Initiating basis kind: User
-- Independent trigger: a person uses a model of Ollama or LM Studio for an application, opens it before that program runs, reads the notice, starts the program and presses "Check again"
-- Support evidence: Ollama and LM Studio are AutoByteus's own on-demand providers; the design has them in its table of ends and in its walk
-- Forward path: page or start → validator → answers `ask` → reader → current-model policy → `ModelAvailabilityService.ensureModelAvailable` → `ModelCatalogService.ensureProviderModelCatalog` → `DynamicModelSourceLifecycle.ensure(spec, false)`, which returns the earlier attempt's result, or the request still open
-- Consequence: run with the server's own services, no request is sent any more (`evidence/architecture-review/results.txt`, round 2)
-- Reachability: Reachable
-- Response: AR-007
-
-MP-001 (a silent Claude) and MP-002 (two runtimes with a problem) of round 1 are answered by the design; see the revision record.
+None. AR-009 rests on UC-004 and AC-007, which name the case themselves.
 
 ## Unresolved Approved-Behavior Or Current-State Gaps
 
@@ -242,31 +209,44 @@ None.
 
 ## Review Decision
 
-**Fail** (Design Impact). All six findings of round 1 are resolved. One new finding is `Medium`: for a model of a local model server the design promises, and demands a test for, something the code it leaves alone does not do. One is `Low`.
+**Fail** (Design Impact). The new design is sound: it removes the cause, its meaning of `readiness` holds, nothing else reads what is removed, and the Codex part works in a prototype. One approved refusal is lost for a single agent.
 
 ## Findings
 
-### AR-007 — A local model server is never asked again after a failed or lost ask
+### AR-009 — A single agent starts on a model that is no longer offered
 
-- Type: Design Impact; severity Medium; category 11
-- Protects: REQ-005 ("renewed … when it says something is wrong"), REQ-007 ("Check again" asks anew), UC-004, UC-005, DEC-003 ("so a fixed problem never blocks a start"); Within Approved Scope; changes approved behavior: No
-- Problem: the design says of a failed answer "the next opening and every start ask again", and in the walk of UC-004 for a local model server: "the next start asks anew, and works when the runtime answers again". The answers do ask the reader again, but the question stops one step further down. `DynamicModelSourceLifecycle.ensure` (`llm-management/services/dynamic-model-source-lifecycle.ts:62-65`) keeps its own state for each provider: while a request is open every caller joins it, and after one failed attempt it returns that result without a request, until somebody loads the provider by force. A custom endpoint is loaded the same way. So:
-  - Ollama not running at the first opening, then started: Check again, a new opening and every start still say that the model is not offered. This is the ordinary case.
-  - Ollama silent: after the reader's 120 s the next start joins the same lost request, waits another 120 s, and is refused also when Ollama answers again.
-- The design leaves the model catalogs alone and asks for a test ("The same for a local model server that accepts and does not answer": the next start "asks anew and goes on once it answers"). Both together cannot be built; implementation would have to decide.
-- Today's code has the same weakness, and round 1 did not see it. It belongs here because the ticket promises that a fixed problem is seen, and this runtime is one of its kinds.
-- Evidence: MP-003; `evidence/architecture-review/local-model-server-recovery.mjs`
-- Required update: a question about an on-demand AutoByteus model that is not registered loads its provider by force, so that a failed or lost attempt does not answer for it. The mechanism exists: `ModelCatalogService.reloadProviderModelCatalog`, which `available-agent-runtimes-service.ts:426-428` uses with a deadline to read the models as they are now. In the probe it helped in both cases, also while the lost request was still open. Say which owner turns the model's identifier into its provider: `ModelAvailabilityService` does it today, privately, and the reader should not repeat it. The other callers of `ensureModelAvailable` (media tools, the building of a model for a run) keep their behavior. A registered model asks nothing, as today. Add the walk row and the test "not running, then started, Check again".
-- Proportionate because: it is the choice between two existing calls at one place, and the agent's own start then finds the model registered.
-- If you judge that this runtime should stay as it is today, that is an exception to REQ-005 and REQ-007 and belongs in the requirements; the walk row and the test then have to go.
+- Type: Design Impact; severity High (an approved acceptance criterion is not met on a supported path, and a refusal of today goes away); category 11
+- Protects: AC-007, REQ-003, UC-004; Within Approved Scope; changes approved behavior: No
+- Problem: the design calls AC-007 done "without a change", because "both start paths check that the saved model is still offered". The refusal is called at three kinds of start only:
+  - every start of a team's member, the first included (`agent-collaboration/execution/backends/configured-agent-execution-handle.ts:433`);
+  - a single agent that was started before (`agent-execution/services/standalone-agent-run-lifecycle-service.ts:271`, in `activateStarted`);
+  - not the first start of a single agent: `activateOnce` goes to `activatePrepared` (`:258`, `:280`), which has no such check. An application's `startAgent` takes this way. `requireCurrentSelection` before it checks AutoByteus models only.
+
+  So today only the check that this design removes refuses it.
+- Evidence: `evidence/architecture-review/start-model-not-offered.mts`, the built server with a scripted Codex that does not offer the saved model:
+
+  | Build | Single agent | Team |
+  | --- | --- | --- |
+  | as it is | refused, "… is not offered by Codex App Server now …" | refused, the same |
+  | check taken out, as the design plans | **starts; the first turn is sent with the missing model** | refused, "probe can't start: its saved model … is not offered by Codex App Server now. …" |
+
+  With a real Codex the turn would probably fail with the provider's text; I did not test that. AC-007 asks for a refused start with the run's own words. The agent did not change to another model, so that half of AC-007 holds here.
+- Required update: say which owner refuses this at a single agent's first start, and correct the evidence row, the walk row and "Deliberately left alone: … the start services". Two places fit:
+  1. `StandaloneAgentRunLifecycleService`, before `activatePrepared` on the first start. It owns this rule for single agents already, and a team's member has it at every start. Consequence to state: it holds for every single agent, not only for applications, and each first start then reads the runtime's list (at most 8 s; a list that cannot be read lets the start go on).
+  2. `ApplicationRunBindingLaunchService.startAgent`, beside `requireCurrentSelection`. It changes applications only, but gives the rule a second caller for single agents.
+
+  I prefer the first. A run without a conversation goes from `activateStarted` to `activatePrepared` too, so the check should stand where it is not asked twice.
+- Name both subjects in the test of AC-007: a single agent and a team's member. The actual words are "is not offered by … now", not "isn't offered".
+- If you judge that a single agent's turn may report this instead, that changes AC-007 and belongs in the requirements first, with evidence of what each runtime says.
+- Proportionate because: the rule, its text and its collaborators exist in that service; it is one more call.
 - Recipient: Solution Designer
 
-### AR-008 — One type edge is missing in the Dependency Rules
+### AR-010 — The order of the remembered error is not written
 
-- Type: Design Impact; severity Low; category 6
-- Protects: REQ-005, UC-004; Within Approved Scope; changes approved behavior: No
-- Problem: the code example of the wrapped factories names `AgentRunBackendFactory`. That is a new type import from `application-platform/execution` to `agent-execution/backends`. The table lists only what is forbidden for the profile builder. The checker accepts the edge (exit 0, no new pair).
-- Required update: one row, or take the type from `AgentRunBackendFactories` in `agent-run-execution-profile.ts`, which the builder imports already.
+- Type: Design Impact; severity Low; category 11
+- Protects: REQ-005, AC-006, UC-004; Within Approved Scope; changes approved behavior: No
+- Problem: the remembered error is thrown "instead of 'Codex app server client is not started.' when there is one". That sentence is thrown today only when the process object is gone. After `error` and before `close` the object is still there. A build that looks at the remembered error only in that branch lets a request made in this moment wait for its time limit (120 s). In the prototype this happened for a missing program at two of 18 timings. Checked first, every timing gave the right sentence. The client manager does not reach this moment today, because it asks in the same step as it starts; so this is wording, not a broken path.
+- Required update: "`ensureStarted` and `writeFrame` look at the remembered error first, before they look at the process."
 - Recipient: Solution Designer
 
 ## Review Scorecard
@@ -275,44 +255,42 @@ None.
 | --- | --- | --- | --- |
 | 1 | `Use Cases And Behavior Basis` | 10 | none |
 | 2 | `Data Contract And Persisted Data` | 10 | none |
-| 3 | `Data-Flow Spines` | 10 | none (AR-002 resolved) |
+| 3 | `Data-Flow Spines` | 10 | none |
 | 4 | `Boundary Encapsulation` | 10 | none |
-| 5 | `Ownership Overlap And Reuse` | 10 | none (AR-003 resolved) |
-| 6 | `Dependency Graph` | 9.5 | AR-008 |
+| 5 | `Ownership Overlap And Reuse` | 10 | none |
+| 6 | `Dependency Graph` | 10 | none (AR-008 obsolete) |
 | 7 | `Interface Boundaries` | 10 | none |
 | 8 | `Shared Structures` | 10 | none |
 | 9 | `Owner-To-File Mapping` | 10 | none |
 | 10 | `Removal And Legacy` | 10 | none |
-| 11 | `Design Walk` | 8 | AR-007 |
+| 11 | `Design Walk` | 7 | AR-009, AR-010 (AR-007 obsolete) |
 
-Overall: 9.8.
+Overall: 9.7. The whole design is new, so every category was scored anew.
 
 ## Classification
 
-Design Impact. No requirement needs a change.
+Design Impact. No requirement needs a change, unless you choose to let the turn report it (AR-009).
 
 ## Recommended Recipient
 
 Solution Designer.
 
-## Answers To The Four Points Of The Handoff
+## Answers To The Three Points Of The Handoff
 
-1. AR-004 in the execution profile: sound, and better than the place round 1 suggested ("The place of the mark").
-2. "Who begins a question" and the table of ends: sound. The ends hold; what follows after the end does not for a local model server (AR-007).
-3. "What the person sees": complete. A fixed problem stays visible until the slowest runtime has ended; the design says so, and nobody waits for it to enter or to start an agent.
-4. `savedSetupAllowsEntry`: sound, no loop. Unsaved changes rightly do not change a text about what is saved.
+1. The Codex client: sound. In the prototype, exit code 127 always gave the "isn't installed" sentence, exit code 1 always "closed unexpectedly (…)", a missing folder kept today's text, and nothing ended the process. Only the order of the remembered error has to be written (AR-010).
+2. The meaning of `readiness`: sound, one meaning, and each reader needs only that.
+3. Readers of what is removed: none beyond the design's list.
 
 ## Residual Risks
 
-- Check again joins a question that was already running, so an answer from before the fix can come back once. The next press asks anew. Accepted.
-- `application-orchestration-host-service.ts` already has 527 lines, over the 500-line limit. The design says that it must not grow.
-- A start that fails for a reason of its own after the runtime was reached, or that was cancelled, marks the answer too. It costs one more ask, as the design says.
-- `createApplicationRuntimeAnswers` is best called before the tool assembly begins in `build-application-platform-runtime.ts`; an error there would otherwise leave the assembly open. For implementation.
-- DEC-005 (a sign-out in a terminal is noticed by the agent's own error for up to 5 minutes) is an approved decision.
+- The refusal for a team's member ends with "Stop it, then choose a runtime and model for … in Settings", while an application's choice is made in its own setup. The text exists today; a suggestion, not a finding.
+- `codex-app-server-client.test.ts` imports `describeCodexAppServerSpawnFailure` from the client's file; the import moves with the function.
+- `TEST-CATALOG.md:59,75` and some comments speak of the application's launch readiness. They stay true for the standalone host; look at them when the documents are changed.
+- Exit code 127 for another reason is an accepted risk of the design.
 
 ## Latest Authoritative Result
 
 - Review Decision: Fail
 - Material-Premise Gate: Pass
-- Score: 9.8/10; Dependency Graph 9.5 (AR-008), Design Walk 8 (AR-007)
-- Notes: only AR-007 blocks; the rest of the design is ready
+- Score: 9.7/10; Design Walk 7 (AR-009, AR-010)
+- Notes: only AR-009 blocks; the rest of the design is ready
