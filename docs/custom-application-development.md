@@ -42,6 +42,7 @@ The four packages always carry the same version. A version records the applicati
 | 0.7.1 | 5 | 7 | 7 | 1 | 1.5.22-beta.2 |
 | 0.8.0 | 5 | 7 | 7 | 1 | 1.5.22-beta.3 |
 | 0.9.0 | 5 | 7 | 7 | 1 | 1.5.22-beta.4 |
+| 0.9.1 | 5 | 7 | 7 | 1 | 1.5.22-beta.5 |
 
 **0.4.1:** The chat panel now shows the result or error of a turn that finishes before the panel connects.
 
@@ -78,6 +79,11 @@ phone. No manifest or contract version change.
 Take over / Give back, Maximize and what is said when the screen ends, so an application no longer tracks who has
 control. `showComputerScreen` is unchanged. An application gets it after a rebuild with this SDK and a reinstall. No
 manifest or contract version change.
+
+**0.9.1:** A computer screen that had shown its computer now ends with `removed`, not `not-available`, when AutoByteus
+refuses it afterwards, for example when the computer was removed while a paired phone watched it in AutoByteus's viewer
+([Computers](#computers)). An application gets it after a rebuild with this SDK and a reinstall. No manifest or contract
+version change.
 
 **Upgrading from frontend contract 6 to 7:** Update the SDK packages and devkit together and use an AutoByteus engine that supports contract 7. Set `ui.frontendSdkContractVersion` to `"7"` in `application.json`, rebuild, validate the package and reinstall it. A contract-7 engine rejects a package that still declares `"6"`. If you handle agent events directly, treat `ERROR` as the end of the turn, not as an event followed by completion.
 
