@@ -1,0 +1,8 @@
+API-10 2026-12-29 137d710df3 macOS arm64 Node v22.23.1 pnpm 10.28.2
+Clean pnpm -C autobyteus-web test:nuxt tests/e2e/__tests__/phone/mobile-shell-case-ids.spec.ts --run --maxWorkers=1
+ ✓ tests/e2e/__tests__/phone/mobile-shell-case-ids.spec.ts (5 tests) 18ms
+
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+   Start at  18:24:33
+   Duration  8.07s (transform 4.55s, setup 7.53s, collect 15ms, tests 18ms, environment 204ms, prepare 132ms)

@@ -1,0 +1,72 @@
+API-04 2026-12-29 137d710df3 macOS arm64 Node v22.23.1 pnpm 10.28.2
+Fresh macOS clone; non-publishing ARM64 packaging, job verification commands (terminal spawn check on the packaged Electron)
+set -ex
+D=$1
+git clone -q --no-local --depth=1 --single-branch "$D/sdk" "$D/mac"
+cd "$D/mac"
+git rev-parse HEAD
+python3 scripts/check_repository_artifact_hygiene.py
+python3 scripts/check_licensing.py
+pnpm install --frozen-lockfile
+ulimit -n 65536 || ulimit -n 10240
+(cd autobyteus-web && NO_TIMESTAMP=1 AUTOBYTEUS_BUILD_FLAVOR=personal PRISMA_CLI_BINARY_TARGETS=darwin-arm64,debian-openssl-1.1.x,debian-openssl-3.0.x CSC_IDENTITY_AUTO_DISCOVERY=false GITHUB_REPOSITORY=AutoByteus/autobyteus-workspace pnpm build:electron:mac -- --arm64)
+ENGINES_DIR="$(find autobyteus-web/resources/server/node_modules -maxdepth 6 -type d -path '*/@prisma/engines' | head -n1)"
+test -n "$ENGINES_DIR"
+echo "Prisma engines dir: $ENGINES_DIR"
+test -f "$ENGINES_DIR/schema-engine-darwin-arm64"
+CLIENT_DIR="$(find autobyteus-web/resources/server/node_modules -maxdepth 10 -type d -path '*/node_modules/.prisma/client' | head -n1)"
+test -n "$CLIENT_DIR"
+echo "Prisma client dir: $CLIENT_DIR"
+test -f "$CLIENT_DIR/libquery_engine-darwin-arm64.dylib.node"
+node autobyteus-web/scripts/verify-packaged-terminal-runtime.mjs \
+  --server-root autobyteus-web/resources/server \
+  --platform darwin \
+  --arch arm64
+APP_SERVER_ROOT="$(find autobyteus-web/electron-dist -path '*/AutoByteus.app/Contents/Resources/server' -type d -print -quit)"
+test -n "$APP_SERVER_ROOT"
+node autobyteus-web/scripts/verify-packaged-terminal-runtime.mjs \
+  --server-root "$APP_SERVER_ROOT" \
+  --platform darwin \
+  --arch arm64
+if [ "$(node -p 'process.platform')" = "darwin" ] && [ "$(node -p 'process.arch')" = "arm64" ]; then
+  APP_BUNDLE="${APP_SERVER_ROOT%/Contents/Resources/server}"
+  ELECTRON_RUN_AS_NODE=1 "$APP_BUNDLE/Contents/MacOS/AutoByteus" \
+    autobyteus-web/scripts/verify-packaged-terminal-runtime.mjs \
+    --server-root "$APP_SERVER_ROOT" \
+    --platform darwin \
+    --arch arm64 \
+    --spawn-probe
+else
+  echo "Skipping ARM64 Electron Node terminal spawn probe on host $(node -p 'process.platform + \"/\" + process.arch')"
+fi
+echo "Finished ARM64 checks"
+137d710df3b8eaa52038595ebb6440e4f124f861
+Repository artifact hygiene check passed.
+Licensing is consistent.
+Done in 8.3s using pnpm v10.28.2
+18:29  up 4 days, 12 mins, 8 users, load averages: 21.67 29.00 29.82
+[typecheck] production errors: 0; test-file errors: 84 in 34 files (baseline 84 in 34 files)
+[typecheck] PASS
+  • packaging       platform=darwin arch=arm64 electron=42.11.16 appOutDir=electron-dist/mac-arm64
+  • building        target=DMG arch=arm64 file=electron-dist/AutoByteus_personal_macos-arm64-1.5.22-beta.7.dmg
+  • building        target=macOS zip arch=arm64 file=electron-dist/AutoByteus_personal_macos-arm64-1.5.22-beta.7.zip
++ echo 'Prisma engines dir: autobyteus-web/resources/server/node_modules/.pnpm/@prisma+engines@5.22.0/node_modules/@prisma/engines'
+Prisma engines dir: autobyteus-web/resources/server/node_modules/.pnpm/@prisma+engines@5.22.0/node_modules/@prisma/engines
++ test -f autobyteus-web/resources/server/node_modules/.pnpm/@prisma+engines@5.22.0/node_modules/@prisma/engines/schema-engine-darwin-arm64
++ test -f autobyteus-web/resources/server/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/.prisma/client/libquery_engine-darwin-arm64.dylib.node
++ node autobyteus-web/scripts/verify-packaged-terminal-runtime.mjs --server-root autobyteus-web/resources/server --platform darwin --arch arm64
+[terminal-runtime] node-pty root: /private/tmp/e2e1003.6zfvpq/mac/autobyteus-web/resources/server/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty
+[terminal-runtime] ok target helper: /private/tmp/e2e1003.6zfvpq/mac/autobyteus-web/resources/server/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty/prebuilds/darwin-arm64/spawn-helper
+[terminal-runtime] ok selected helper: /private/tmp/e2e1003.6zfvpq/mac/autobyteus-web/resources/server/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty/build/Release/spawn-helper
++ node autobyteus-web/scripts/verify-packaged-terminal-runtime.mjs --server-root autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/Resources/server --platform darwin --arch arm64
+[terminal-runtime] node-pty root: /private/tmp/e2e1003.6zfvpq/mac/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/Resources/server/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty
+[terminal-runtime] ok target helper: /private/tmp/e2e1003.6zfvpq/mac/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/Resources/server/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty/prebuilds/darwin-arm64/spawn-helper
+[terminal-runtime] ok selected helper: /private/tmp/e2e1003.6zfvpq/mac/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/Resources/server/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty/build/Release/spawn-helper
++ autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/MacOS/AutoByteus autobyteus-web/scripts/verify-packaged-terminal-runtime.mjs --server-root autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/Resources/server --platform darwin --arch arm64 --spawn-probe
+[terminal-runtime] node-pty root: /private/tmp/e2e1003.6zfvpq/mac/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/Resources/server/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty
+[terminal-runtime] ok target helper: /private/tmp/e2e1003.6zfvpq/mac/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/Resources/server/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty/prebuilds/darwin-arm64/spawn-helper
+[terminal-runtime] ok selected helper: /private/tmp/e2e1003.6zfvpq/mac/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/Resources/server/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty/build/Release/spawn-helper
+[terminal-runtime] ok: node-pty spawn probe
++ echo 'Finished ARM64 checks'
+Finished ARM64 checks
+18:35  up 4 days, 19 mins, 8 users, load averages: 38.68 36.12 33.31

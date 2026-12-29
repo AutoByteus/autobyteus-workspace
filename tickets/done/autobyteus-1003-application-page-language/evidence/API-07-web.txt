@@ -1,0 +1,139 @@
+API-07 2026-12-29 6f53ebd4ee macOS arm64 Node v22.23.1 pnpm 10.28.2
+Clean pnpm -C autobyteus-web test:e2e:application-name-language -- --output-dir=$D/nl --browser-executable=<Google Chrome>
+18:36  up 4 days, 20 mins, 8 users, load averages: 27.26 33.92 32.71
+Overall: Pass 159.0.8154.113
+Cases: {'NL-01': 'Pass', 'NL-04': 'Pass', 'NL-05': 'Pass', 'NL-06': 'Pass', 'NL-07': 'Pass', 'NL-08': 'Pass', 'NL-09': 'Pass', 'NL-02': 'Pass', 'NL-10': 'Pass', 'NL-03': 'Pass', 'NL-12': 'Pass', 'NL-11': 'Pass', 'NL-13': 'Pass', 'NL-14': 'Pass', 'NL-15': 'Pass'}
+Unexpected browser errors: 0
+NL-10 {
+  "title": "Chinese: the application page header; the started page reads the manifest name",
+  "result": "Pass",
+  "observed": {
+    "header": "花园\n花园规划\n运行中\n\n规划你的花圃。\n\n停止\n进入",
+    "first": {
+      "history": [
+        {
+          "tag": "zh-CN",
+          "heading": "你的花圃"
+        }
+      ],
+      "heading": "你的花圃",
+      "lang": "zh-CN"
+    },
+    "pageReads": "Garden Planner"
+  },
+  "error": null
+}
+NL-03 {
+  "title": "A language switch in Settings with the page open changes every name at once",
+  "result": "Pass",
+  "observed": {
+    "first": {
+      "history": [
+        {
+          "tag": "en",
+          "heading": "Your beds"
+        }
+      ],
+      "heading": "Your beds",
+      "lang": "en"
+    },
+    "steps": [
+      {
+        "language": "zh-CN",
+        "kept": {
+          "history": [
+            {
+              "tag": "en",
+              "heading": "Your beds"
+            },
+            {
+              "tag": "zh-CN",
+              "heading": "你的花圃"
+            }
+          ],
+          "heading": "你的花圃",
+          "lang": "zh-CN"
+        },
+        "returned": {
+          "history": [
+            {
+              "tag": "en",
+              "heading": "Your beds"
+            },
+            {
+              "tag": "zh-CN",
+              "heading": "你的花圃"
+            }
+          ],
+          "heading": "你的花圃",
+          "lang": "zh-CN"
+        },
+        "row": "花园规划\n运行中",
+        "note": "kept through the switch",
+        "sameLoad": true,
+        "menu": "花园规划 的 AutoByteus 控制",
+        "menuButton": "花园规划 的 AutoByteus 控制",
+        "stopQuestion": "停止 花园规划？\n\n花园规划 将立即停止。已保存的内容会保留。下次进入时它会重新启动。\n\n取消\n停止应用",
+        "stripMenu": "花园 花园规划 全屏 智能体活动 配置 重新加载页面 停止应用"
+      },
+      {
+        "language": "en",
+        "kept": {
+          "history": [
+            {
+              "tag": "en",
+              "heading": "Your beds"
+            },
+            {
+              "tag": "zh-CN",
+              "heading": "你的花圃"
+            },
+            {
+              "tag": "en",
+              "heading": "Your beds"
+            }
+          ],
+          "heading": "Your beds",
+          "lang": "en"
+        },
+        "returned": {
+          "history": [
+            {
+              "tag": "en",
+              "heading": "Your beds"
+            },
+            {
+              "tag": "zh-CN",
+              "heading": "你的花圃"
+            },
+            {
+              "tag": "en",
+              "heading": "Your beds"
+            }
+          ],
+          "heading": "Your beds",
+          "lang": "en"
+        },
+        "row": "Garden Planner\nRunning",
+        "note": "kept through the switch",
+        "sameLoad": true,
+        "menu": "AutoByteus controls for Garden Planner",
+        "menuButton": "AutoByteus controls for Garden Planner",
+        "stopQuestion": "Stop Garden Planner?\n\nGarden Planner stops now. What it saved is kept. It starts again the next time you enter it.\n\nCancel\nStop application",
+        "stripMenu": "GP Garden Planner Full screen Agent activity Configure Reload page Stop application"
+      }
+    ],
+    "requests": {
+      "before": {
+        "pageRequests": 2,
+        "listReads": 1
+      },
+      "after": {
+        "pageRequests": 2,
+        "listReads": 1
+      }
+    }
+  },
+  "error": null
+}
+Cleanup: {'frontend': 'terminated:24714', 'backend': 'terminated:24682', 'tempRoot': 'removed'}

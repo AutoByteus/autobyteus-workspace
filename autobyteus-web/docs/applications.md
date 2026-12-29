@@ -114,6 +114,7 @@ the manifest's own texts; `applicationStore` keeps what it sent to itself and re
 store is translated, and a language switch changes all of them at once with no new read and no reload of an open
 application page.
 
+- **Inside the page**, the application chooses its own texts using [the language from the SDK](../../docs/custom-application-development.md#your-page-in-the-users-language). Its startup name remains the manifest name.
 - **A name another record kept** (a run's owner, a folder of the run list, a computer's owner, the owner of an agent or a
   team, a Key Vault secret's owner) is shown through `applicationStore.nameOf(applicationId, recordedName)`: the shown
   name of an installed application, runnable or refused, else the recorded one. `utils/definitionOwnership.ts` and
@@ -414,7 +415,7 @@ It owns:
 - delivery of the bootstrap envelope into the iframe
 - the host-side reveal boundary, which still completes on bootstrap delivery
 
-`ApplicationIframeHost.vue` is an internal bridge only. It renders the iframe, validates the raw ready message against the current iframe window/origin/application/iframe launch identity, and posts the supplied bootstrap envelope back to the iframe.
+`ApplicationIframeHost.vue` is an internal bridge only. It renders the iframe, validates the raw ready message against the current iframe window/origin/application/iframe launch identity, and posts the language and the supplied bootstrap envelope to the iframe. It also sends language changes to the running page.
 
 Inside the bundle, `startApplication(...)` from `@autobyteus/application-frontend-sdk` becomes the authoritative bundle-local startup owner. It owns:
 
@@ -430,6 +431,8 @@ Direct/raw bundle entry without valid host launch context is intentionally unsup
 ## Iframe Bootstrap v4
 
 Before it commits a launch, `ApplicationSurface` asks the node where the application's page lives: `GET /rest/applications/:applicationId/page` returns `{ pagePath, entryAssetPath }` (autobyteus-39). The host resolves `entryAssetPath` against the bound REST base, appends the versioned iframe launch hints, and loads it in a sandboxed iframe (`sandbox="allow-scripts allow-forms allow-modals"`, `allow="clipboard-write"`), so the page runs in an opaque origin. `ApplicationIframeHost` accepts the ready event only from the iframe's own window with origin `"null"`, only for the current `iframeLaunchId` while the launch waits for it, and posts the bootstrap once per launch with target origin `*`. The bootstrap transport is built from `pagePath` (`buildApplicationHostTransport`). Neither component logs the iframe src or the transport, which hold the page token. If the descriptor cannot be fetched, the surface shows its failure state with Retry. See the [iframe contract](application-bundle-iframe-contract.md#isolation-of-the-application-page) and the node's [application page rule](../../autobyteus-server-ts/docs/design/node_access_model.md#application-pages).
+
+The [language message](application-bundle-iframe-contract.md#language-message) goes immediately before the bootstrap and at each language switch, not in the bootstrap payload or URL.
 
 The shared contract definitions live in `@autobyteus/application-sdk-contracts`.
 
@@ -448,7 +451,7 @@ The v4 bootstrap payload contains:
 - `requestContext { applicationId }`
 - exact `transport` fields for backend request/response, backend notifications, optional custom backend WebSockets, and standard application-agent communication
 
-The payload intentionally does **not** contain a platform-owned execution id, session id, app instance id, or prelaunched runtime summary. The iframe launch id is only an ephemeral bootstrap correlation id.
+The payload intentionally does **not** contain a platform-owned execution id, session id, app instance id, or prelaunched runtime summary. The iframe launch id identifies one page launch, not an execution on the node.
 
 ## Backend API Gateway And SDK Boundary
 

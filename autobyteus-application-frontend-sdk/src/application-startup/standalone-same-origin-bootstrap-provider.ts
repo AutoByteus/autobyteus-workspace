@@ -8,6 +8,7 @@ import type {
   ApplicationBootstrapProvider,
   ApplicationStartupWindow,
 } from "./application-bootstrap-provider.js";
+import { createStandaloneLanguage } from "../application-language.js";
 import { createStandaloneExternalLinks } from "../application-external-links.js";
 
 const BOOTSTRAP_PATH = "/_autobyteus/bootstrap";
@@ -59,6 +60,10 @@ export const normalizeStandaloneBootstrap = (input: {
 
 export class StandaloneSameOriginBootstrapProvider implements ApplicationBootstrapProvider {
   constructor(private readonly startupWindow: ApplicationStartupWindow) {}
+
+  createLanguage() {
+    return createStandaloneLanguage(this.startupWindow);
+  }
 
   createExternalLinks() {
     return createStandaloneExternalLinks(this.startupWindow);

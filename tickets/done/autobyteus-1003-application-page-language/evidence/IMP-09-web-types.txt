@@ -1,0 +1,36 @@
+IMP-09-web-types | commit 83abd264ac | 2026-12-29 | macOS 26.7.5 arm64, node v22.23.1, pnpm 10.28.2
+git clone -q --depth 1 --single-branch --no-local "$PWD" /private/tmp/ab1003-impl-Bcb6zn/clean
+cd /private/tmp/ab1003-impl-Bcb6zn/clean
+git rev-parse HEAD
+pnpm install --frozen-lockfile
+time pnpm -C autobyteus-web typecheck
+Excerpt: omitted dependency progress, sample devkit bin warnings on fresh install and existing Nuxt auto-import warnings.
+83abd264ac60d92881352a359d0bf40bbee6e87a
+autobyteus-ts postinstall$ node ./scripts/fix-node-pty-permissions.mjs
+autobyteus-ts postinstall: [node-pty-fix] repaired: /private/tmp/ab1003-impl-Bcb6zn/clean/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty/prebuilds/darwin-arm64/spawn-helper
+autobyteus-ts postinstall: Done
+Done in 9.5s using pnpm v10.28.2
+> autobyteus@1.5.22-beta.7 typecheck /private/tmp/ab1003-impl-Bcb6zn/clean/autobyteus-web
+> pnpm prepare:shared-types && nuxt prepare && node ./scripts/typecheck.mjs
+> autobyteus@1.5.22-beta.7 prepare:shared-types /private/tmp/ab1003-impl-Bcb6zn/clean/autobyteus-web
+> pnpm -C ../autobyteus-server-ts prepare:source
+> autobyteus-server-ts@0.1.1 prepare:source /private/tmp/ab1003-impl-Bcb6zn/clean/autobyteus-server-ts
+> pnpm prepare:shared && pnpm exec prisma generate --schema ./prisma/schema.prisma
+> autobyteus-server-ts@0.1.1 prepare:shared /private/tmp/ab1003-impl-Bcb6zn/clean/autobyteus-server-ts
+> pnpm -C .. --filter autobyteus-ts --filter @autobyteus/application-sdk-contracts --filter @autobyteus/application-backend-sdk build
+autobyteus-ts build$ node ./scripts/clean-dist.mjs && tsc -p tsconfig.build.json && node ./scripts/verify-runtime-dependencies.mjs
+autobyteus-application-sdk-contracts build$ tsc -p tsconfig.build.json
+autobyteus-application-sdk-contracts build: Done
+autobyteus-ts build: [verify:runtime-deps] OK
+autobyteus-ts build: Done
+autobyteus-application-backend-sdk build$ tsc -p tsconfig.build.json
+autobyteus-application-backend-sdk build: Done
+◆  Types generated in .nuxt.
+[typecheck] Nuxt app (tsconfig.json): 58 errors, exit 2, 50.2s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 2.2s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 0.6s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 26.9s
+[typecheck] production errors: 0; test-file errors: 84 in 34 files (baseline 84 in 34 files)
+[typecheck] PASS
+real	1m30.530s
+Exit: 0

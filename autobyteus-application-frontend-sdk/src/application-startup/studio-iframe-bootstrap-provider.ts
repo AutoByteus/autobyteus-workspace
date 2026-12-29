@@ -14,6 +14,7 @@ import type {
   ApplicationMessageEvent,
   ApplicationStartupWindow,
 } from "./application-bootstrap-provider.js";
+import { createStudioIframeLanguage } from "../application-language.js";
 import { createStudioIframeExternalLinks } from "../application-external-links.js";
 import { createStudioIframeVoiceInput } from "../application-voice-input.js";
 import { createStudioIframeHostComputerViewer } from "../host-computer-viewer.js";
@@ -23,6 +24,10 @@ export class StudioIframeBootstrapProvider implements ApplicationBootstrapProvid
     private readonly startupWindow: ApplicationStartupWindow,
     private readonly launchHints: ApplicationIframeLaunchHints,
   ) {}
+
+  createLanguage() {
+    return createStudioIframeLanguage(this.startupWindow, this.launchHints);
+  }
 
   createExternalLinks() {
     return createStudioIframeExternalLinks(this.startupWindow, this.launchHints);
