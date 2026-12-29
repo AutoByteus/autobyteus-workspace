@@ -1,0 +1,16 @@
+# check: IMP-22: swipes on text still being written whose end iOS never sent to the touched element (AC-014)
+# command: (cd <scratch>; node run.mjs --worktree=<worktree> --out=<dir> --udid=<own simulator> --project=<generated copy>), with evidence/IMP-22-ios-swipes/ as its first comment says
+# environment: Darwin 25.6.0 arm64, iPhone 17 simulator, iOS 26.1, WKWebView, touches by XCUITest; production phone bundle, paired phone, test-owned node with a temporary data root, scripted model; own simulator, deleted afterwards
+# free = the test page holds nothing; held = it keeps the last touched element
+
+== feed of c3c25d0f63 (hears the end at the touched element, does not hold it) ==
+# date: 2026-12-29T14:23:24.436Z
+free swipes 60 lost 4 [17, 23, 37, 58]
+held swipes 60 lost 0 []
+free swipes 60 lost 5 [14, 21, 35, 37, 44]
+held swipes 60 lost 0 []
+
+== feed of 3f842d9a52 (holds the touched element) ==
+# date: 2026-12-29T14:47:03.138Z
+free swipes 60 lost 0 []
+free swipes 60 lost 0 []

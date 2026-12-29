@@ -1,0 +1,39 @@
+==== excerpt of /tmp/1002-checks/IMP-17-touch-end-red.log
+# check: IMP-17
+# command: (cd autobyteus-web; NUXT_TEST=true pnpm exec vitest run components/workspace/agent/__tests__/conversation-view/AgentConversationFeed.touchEnd.spec.ts)
+# commit: c3c25d0f63, with its change to AgentConversationFeed.vue taken out (git apply -R) for this run
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.1, env -i with PATH HOME TMPDIR
+# date: 2026-12-29 12:46 CET, load 30.88 35.46 71.42
+   × AgentConversationFeed, the end of a touch > at the latest message: text replaced under the finger, then touchend: the picture shows without another touch 29ms
+     → expected undefined to be '/rest/node-files/content?path=chart' // Object.is equality
+   × AgentConversationFeed, the end of a touch > at the latest message: text replaced under the finger, then touchcancel: the picture shows without another touch 8ms
+     → expected undefined to be '/rest/node-files/content?path=chart' // Object.is equality
+   × AgentConversationFeed, the end of a touch > below the picture: text replaced under the finger, then touchend: the picture shows without another touch 6ms
+     → expected undefined to be '/rest/node-files/content?path=chart' // Object.is equality
+   × AgentConversationFeed, the end of a touch > below the picture: text replaced under the finger, then touchcancel: the picture shows without another touch 6ms
+     → expected undefined to be '/rest/node-files/content?path=chart' // Object.is equality
+   ✓ AgentConversationFeed, the end of a touch > text still on the page, then touchend: the picture is put in once 10ms
+   ✓ AgentConversationFeed, the end of a touch > text still on the page, then touchcancel: the picture is put in once 5ms
+ FAIL  components/workspace/agent/__tests__/conversation-view/AgentConversationFeed.touchEnd.spec.ts > AgentConversationFeed, the end of a touch > at the latest message: text replaced under the finger, then touchend: the
+ FAIL  components/workspace/agent/__tests__/conversation-view/AgentConversationFeed.touchEnd.spec.ts > AgentConversationFeed, the end of a touch > at the latest message: text replaced under the finger, then touchcancel:
+ FAIL  components/workspace/agent/__tests__/conversation-view/AgentConversationFeed.touchEnd.spec.ts > AgentConversationFeed, the end of a touch > below the picture: text replaced under the finger, then touchend: the pic
+ FAIL  components/workspace/agent/__tests__/conversation-view/AgentConversationFeed.touchEnd.spec.ts > AgentConversationFeed, the end of a touch > below the picture: text replaced under the finger, then touchcancel: the
+AssertionError: expected undefined to be '/rest/node-files/content?path=chart' // Object.is equality
+ Test Files  1 failed (1)
+      Tests  4 failed | 2 passed (6)
+   Duration  8.26s (transform 4.45s, setup 7.36s, collect 235ms, tests 65ms, environment 207ms, prepare 128ms)
+exit 1
+
+==== excerpt of /tmp/1002-checks/IMP-17-touch-end-green.log
+# check: IMP-17
+# command: (cd autobyteus-web; NUXT_TEST=true pnpm exec vitest run components/workspace/agent/__tests__/conversation-view)
+# commit: c3c25d0f63
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.1, env -i with PATH HOME TMPDIR
+# date: 2026-12-29 12:46 CET, load 36.16 36.35 71.10
+ ✓ components/workspace/agent/__tests__/conversation-view/AgentConversationFeed.touchEnd.spec.ts (6 tests) 58ms
+ ✓ components/workspace/agent/__tests__/conversation-view/AgentEventMonitor.messageSender.spec.ts (4 tests) 72ms
+ ✓ components/workspace/agent/__tests__/conversation-view/AgentConversationFeed.spec.ts (19 tests) 128ms
+ Test Files  3 passed (3)
+      Tests  29 passed (29)
+   Duration  7.90s (transform 4.60s, setup 20.88s, collect 793ms, tests 258ms, environment 484ms, prepare 369ms)
+exit 0

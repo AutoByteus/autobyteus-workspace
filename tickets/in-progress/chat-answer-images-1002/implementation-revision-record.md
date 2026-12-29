@@ -6,6 +6,7 @@
 | --- | --- | --- | --- | --- | --- |
 | IR-001 | Solution Designer, `solution-handoff.md`, first round | `N/A` | `Initial Baseline` | `SR-001`, `SR-002` | Implemented; own checks pass |
 | IR-002 | Solution Designer, `solution-handoff.md`, second round, for `code-review-report.md` CRR-001 | CR-1, CR-2 (API-06, API-07, API-10) | `Rework` after `Design Impact` | `SR-003`, `CRR-001`, `API-REV-001` | Implemented; own checks pass |
+| IR-003 | Solution Designer, `solution-handoff.md`, third round, for `code-review-report.md` CRR-002 | CR-3 (API-16) | `Rework` after `Design Impact` | `SR-004`, `CRR-002`, `API-REV-002` | Implemented; own checks pass |
 
 ## Revision Entries
 
@@ -41,3 +42,19 @@
 - Local validation and result: `implementation-handoff.md`, "Checks Run"
 - Next recipient or routing: `/api_e2e_engineer` (Medium, Low)
 - Remaining limitations or risks: not run on a real phone; the old behavior in FU-006 remains
+
+### IR-003 — The feed hears the finger lift, also when the touched text is gone
+
+- Triggering role, report path, and round: Solution Designer, `solution-handoff.md`, third round, after `code-review-report.md` (CRR-002) on API/E2E round 2
+- Triggering finding IDs: CR-3 (API-16: a picture stayed away after a finger rested on text being written)
+- Classification: `Rework` after `Design Impact`
+- Prior authoritative result: IR-002; API/E2E round 2 `Fail` (API-16)
+- Current authoritative result: implemented as revised, and the feed also holds the touched element; IMP-17 to IMP-24 pass
+- Related solution revision IDs: `SR-004`; code review `CRR-002`; API/E2E `API-REV-002`; architecture review and delivery `N/A`
+- Why this revision is recorded: a touch ends at the element it began on, which the growing answer replaces; and iOS WebKit drops that end when the replaced element has been collected
+- Approved behavior or requirement IDs affected: REQ-003; AC-014
+- Implementation delta: `handleTouchStart` adds the two end handlers to the touched element, once each; the template's two listeners go; the flag `activeTouch` becomes `touchedElement`, the element itself
+- Changed files or areas: `AgentConversationFeed.vue`, new `AgentConversationFeed.touchEnd.spec.ts`; commits `c3c25d0f63`, `3f842d9a52`
+- Local validation and result: `implementation-handoff.md`, "Checks Run", round 3
+- Next recipient or routing: `/api_e2e_engineer` (Medium, Low)
+- Remaining limitations or risks: not run on a real phone; `design-spec.md` still calls the fact `activeTouch`
