@@ -3,14 +3,14 @@
 ## Document Status
 
 - Status: `Approved`
-- Current solution revision ID: `SR-001`
+- Current solution revision ID: `SR-002`
 - Package identifier: autobyteus-1029
 - Request / ticket: "The application SDK's ready-made parts (agent chat, computer viewer, startup screen) show in English or Chinese", Project `project_a1377344-25db-482a-97cc-ecfdb0fb495a`
 - Requested by: Project Task Manager (`/project_task_manager`, run `project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`)
 - Requirements owner: Solution Designer
 - Date: 2026-12-29
 - Approved by and reference: `Solution Designer within the direction (user informed)`: the Task and the user's words below; contract and decisions told in the conversation of 2026-12-29
-- Exact approved requirements baseline: SR-001
+- Exact approved requirements baseline: SR-002 (SR-001 with two clarifications, AC-001 and AC-004; intended behavior unchanged)
 - Behavior-defining supplements: none (the Chinese wording is in the design spec)
 - Release: **not part of this ticket** ("No release without his word")
 
@@ -86,10 +86,10 @@ As the template: a blocking finding cites an approved requirement, criterion or 
 
 | ID | REQ | UC | Preconditions / Trigger | Observable Expected Outcome | Alternate Or Failure Outcome | Verification Intent |
 | --- | --- | --- | --- | --- | --- | --- |
-| AC-001 | REQ-001, REQ-002 | UC-001 | Page language `zh-CN`; the chat in each of its states: closed (idle, working, new reply), empty, loading, not loaded, conversation with steps, notices, queued message, stopped, both error kinds, failed-turn card with each refusal, picker, dictation's phases, each phone size | No English word of the SDK's own, visible or as an accessible name or tooltip | Names and reasons that were sent stay as sent | Test that reads all texts of each state; rendered page |
+| AC-001 | REQ-001, REQ-002 | UC-001 | Page language `zh-CN`; the chat in each of its states: closed (idle, working, new reply), empty, loading, not loaded, conversation with steps, notices, queued message, stopped, both error kinds, failed-turn card with each refusal, picker, dictation's phases, each phone size | No English word of the SDK's own, visible or as an accessible name or tooltip | Names and reasons that were sent stay as sent. A sentence the SDK writes itself, as when the node cannot be reached, is one of its own. An error of the application's own backend call is the application's | Test that reads all texts of each state; rendered page |
 | AC-002 | REQ-001, REQ-002 | UC-002 | `zh-CN`; the viewer connecting, viewing, in control, maximized, and at each end | 〃 | — | 〃 |
 | AC-003 | REQ-001, REQ-002 | UC-003 | `zh-CN`; the page starts; a start that fails | The screen drawn after AutoByteus told its language is Chinese, the failure too | Nothing told yet: the browser's language | SDK test |
-| AC-004 | REQ-003 | UC-004 | Built node: a text typed in the chat's box, a conversation shown, scrolled up; switch to the other language in Settings and come back | The chat's words changed; typed text, conversation and reading position are the same; the page was not loaded again | Also with the picker open with a choice made, and with dictation running (SDK or browser probe) | Rendered page |
+| AC-004 | REQ-003 | UC-004 | Built node: a text typed in the chat's box, a conversation shown, scrolled up; switch to the other language in Settings and come back | The chat's words changed; typed text and conversation are the same, and the entry the user was reading is where it was, also when texts above it take more or fewer lines; the page was not loaded again | Also with the picker open with a choice made, and with dictation running (SDK or browser probe) | Rendered page |
 | AC-005 | REQ-003 | UC-004 | The viewer in control and connected; the language changes | Words changed; same connection, still in control | An ended screen's message changes too | Browser probe |
 | AC-006 | REQ-004 | UC-005 | The application gives a language of its own | The part shows that and follows only that; AutoByteus's switches change nothing | A fixed one never changes | SDK test |
 | AC-007 | REQ-005 | UC-006 | `setTexts` on a mounted chat | Name, placeholder, launcher name, empty state and suggestions change; shown steps and errors get the words `describeStep` / `describeError` give now; the rest is as in AC-004 | Keys not given stay | SDK test |
