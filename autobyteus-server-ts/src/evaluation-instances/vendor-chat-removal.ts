@@ -39,6 +39,12 @@ const CHAT_PLACES: Readonly<Record<string, readonly (readonly string[])[]>> = Ob
 /** A vendor's ID is long and plain; anything else could match entries of other chats and is left alone. */
 const COMPLETE_CHAT_ID = /^[A-Za-z0-9_-]{20,}$/;
 
+/** The chat a line of Grok's prompt history belongs to; `""` for a line that names none. */
+const chatIdOf = (line: string): string => {
+  try { return String((JSON.parse(line) as { session_id?: unknown }).session_id ?? ""); }
+  catch { return ""; }
+};
+
 const entriesOf = (folder: string): fs.Dirent[] => {
   try { return fs.readdirSync(folder, { withFileTypes: true }); }
   catch (error) {
@@ -66,6 +72,7 @@ export class VendorChatRemoval {
       try {
         if (runtimeKind === RuntimeKind.CODEX_APP_SERVER) await this.removeCodexChats(instanceId, ids, folder);
         else this.removeEntries(ids, folder, CHAT_PLACES[runtimeKind] ?? []);
+        if (runtimeKind === RuntimeKind.GROK_BUILD) this.removeGrokPrompts(instanceId, ids, folder);
       } catch (error) {
         console.warn("EVALUATION_INSTANCE_CHATS_LEFT", { instanceId, runtimeKind, chats: ids.length, reason: String(error) });
       }
@@ -76,6 +83,28 @@ export class VendorChatRemoval {
     for (const folder of places.flatMap((segments) => foldersAt(root, segments))) {
       for (const entry of entriesOf(folder)) {
         if (ids.some((id) => entry.name.includes(id))) fs.rmSync(path.join(folder, entry.name), { recursive: true, force: true });
+      }
+    }
+  }
+
+  /**
+   * Grok also lists the prompts of all chats of one working folder in one file there. Only the lines of the test chats
+   * are taken out; the file and its folder go only when nothing else is in them.
+   */
+  private removeGrokPrompts(instanceId: string, ids: readonly string[], grokHome: string): void {
+    for (const folder of foldersAt(grokHome, ["sessions", "*"])) {
+      const history = path.join(folder, "prompt_history.jsonl");
+      if (!fs.existsSync(history)) continue;
+      const lines = fs.readFileSync(history, "utf8").split("\n");
+      const kept = lines.filter((line) => !ids.includes(chatIdOf(line)));
+      if (kept.length === lines.length) continue;
+      if (kept.some((line) => line.trim())) {
+        const written = `${history}.${instanceId}`;
+        fs.writeFileSync(written, kept.join("\n"), { mode: fs.statSync(history).mode });
+        fs.renameSync(written, history);
+      } else {
+        fs.rmSync(history);
+        if (!entriesOf(folder).length) fs.rmdirSync(folder);
       }
     }
   }

@@ -92,8 +92,10 @@ command line, an environment variable or a log.
 
 Claude, Codex, Antigravity and Grok also keep a chat in the user's home. When an instance's process has ended, the chat IDs are read
 from its run records (every agent run, and every team member, former ones included). Codex deletes its own (`thread/delete`); for the
-others, every entry with a complete ID in its name goes, in that runtime's known chat folders only. A chat that can't be removed is
-logged and left. The other runtimes keep their chats in the instance's folder.
+others, every entry with a complete ID in its name goes, in that runtime's known chat folders only. Grok also lists the prompts of a
+working folder's chats in one `prompt_history.jsonl`: only the lines of the test chats are taken out, and the file goes when nothing
+else is in it. A chat that can't be removed is logged and left. The other runtimes keep their chats in the instance's folder. A
+vendor's own logs and databases are not edited, and an empty project folder may stay.
 
 ## Lifecycle
 
