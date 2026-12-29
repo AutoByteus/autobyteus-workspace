@@ -3,43 +3,47 @@
 ## Document Status
 
 - Status: `Approved`
-- Current solution revision ID: SR-004
+- Current solution revision ID: SR-005
 - Package identifier: `application-open-runtime-status-68`
 - Request / ticket: Task autobyteus-68 (urgent)
 - Requested by: `/project_task_manager`
 - Requirements owner: Solution Designer
 - Date: 2026-12-29
-- Approved by and reference: Solution Designer within the direction (user informed in the Solution Designer's conversation, 2026-12-29)
-- Exact approved baseline: SR-004 (SR-001 with DEC-004 and DEC-005 changed on the user's word of 2026-12-29: "once the user is logged in, normally it's not knocked out for a very long time, for example for one month or even more than two months")
+- Approved by and reference: the user, in the Solution Designer's conversation, 2026-12-29. Two messages:
+  - "what I can accept is that we don't even need to check it to be honest and let the system handle it."
+  - "as long as the agent shows error … the user will just go to the settings and log in their provider … Then I don't have to check it at all to be honest."
+- Decided by the Solution Designer within that direction, the user informed: DEC-003, DEC-005, DEC-006, DEC-007
+- Exact approved baseline: SR-005. It replaces SR-001 and SR-004, where the node kept each runtime's answer and renewed it
 - Behavior-defining supplements: none
 
 ## Problem And Desired Outcome
 
-- Problem: opening an application asks its agents' runtime, every time and once per agent, whether it is there, signed in and offers the model. When the runtime is slow, opening is slow; when it does not answer, the application is replaced by "isn't set up yet" and what it has saved cannot be read.
+- Problem: opening an application asks its agents' runtime, every time and once per agent, whether it is there, signed in and offers the model. When the runtime is slow, opening is slow; when it does not answer, "isn't set up yet" replaces the application and what it has saved cannot be read.
 - Affected: a person opening an application on the desktop or the phone.
-- Desired outcome: an application opens without waiting for a runtime. The node keeps each runtime's answer and reuses it. A changed sign-in or account shows correctly.
+- Desired outcome: AutoByteus does not check a runtime for an application. The application opens. When its agent cannot run, the agent says so and where to fix it, in the application's chat and in the agents area, as every other agent does.
 - Success: measured before and after, on phone and desktop views.
 
 ## Use Cases
 
 | UC ID | Kind | Actor And Trigger | Steps -> Expected Outcome | Error And Refusal Outcomes | Status | Current Behavior | Desired Behavior | Validity |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| UC-001 | User | A person taps a stopped application on the phone | "Opening…" → "Starting…" → the application | package invalid, saved choice invalid, or a required setting missing: "X isn’t set up yet", as today | Changed | waits for the runtime; its problem blocks | opens; no runtime is waited for, whatever it answers | Supported Normal Scenario |
-| UC-002 | User | A person opens an application's page on the desktop and presses Enter | Enter is on as soon as the saved setup is read | as UC-001: Enter off with its reason | Changed | Enter off until the runtime answered, and while it has a problem | Enter does not depend on a runtime; a known problem shows as a notice beside it | Supported Normal Scenario |
-| UC-003 | User | A person opens the phone's Applications list | rows at once; "Not set up" where the node knows a problem | a reading that fails marks nothing | Changed | asks every application's runtime | asks nothing it waits for; the mark uses what the node knows | Supported Normal Scenario |
-| UC-004 | Contract | An application's backend asks for its agent's or team's configuration and starts it | the start goes on | runtime missing, signed out, key missing, model not offered, or no answer: 409 `APPLICATION_SETUP_REQUIRED` with the reason, as today | Changed | asks the runtime for every agent of every entry | a good kept answer is used; otherwise the runtime is asked once, for the asked entry only | Supported Normal Scenario |
-| UC-005 | User | A person reads the notice, fixes the problem (signs in, switches the account, saves a key, chooses another model), presses Check again or opens the page again | the notice goes away | the check fails: "Couldn't check again", as today | Changed | asks everything again | the same outcome; asked once per runtime | Supported Normal Scenario |
-| UC-006 | User | A person saves or resets the agents' setup, or picks a model in a chat | saved, with the new view | an unusable AutoByteus model is refused on Save, as today | Changed | the answer waits for the runtimes | the answer does not wait | Supported Normal Scenario |
+| UC-001 | User | A person taps a stopped application on the phone | "Opening…" → "Starting…" → the application | package invalid, saved choice invalid, or a required setting missing: "X isn’t set up yet", as today | Changed | waits for the runtime; its problem blocks | opens; no runtime is asked | Supported Normal Scenario |
+| UC-002 | User | A person opens an application's page on the desktop and presses Enter | Enter is on as soon as the saved setup is read | as UC-001: Enter off with its reason | Changed | Enter off until the runtime answered, and while it has a problem | Enter does not depend on a runtime | Supported Normal Scenario |
+| UC-003 | User | A person opens the phone's Applications list | rows at once; "Not set up" for a saved choice or a required setting that is missing | a reading that fails marks nothing | Changed | asks every application's runtime | asks no runtime | Supported Normal Scenario |
+| UC-004 | Contract | An application's backend asks for its agent's or team's configuration and starts it | the start goes on | the runtime is signed out, not installed, without its key or silent, or the model is not offered: the start, or the first message, fails with a sentence that says what is wrong; the server goes on | Changed | asks the runtime for every agent of every entry, then refuses with 409 `APPLICATION_SETUP_REQUIRED` | the start and the turn report, as for every other agent | Supported Normal Scenario |
+| UC-005 | User | A person reads in the chat or the agents area that the runtime is not signed in, signs in under Settings → Agent Runtimes, and sends again | the agent answers | still signed out: the same message again | Changed | a notice before entering, with a sign-in button and "Check again" | the agent's own message; nothing to check again | Supported Normal Scenario |
+| UC-006 | User | A person saves or resets the agents' setup, or picks a model in a chat | saved, with the new view | an unusable AutoByteus model is refused on Save, as today | Changed | the answer waits for the runtimes | asks no runtime for the answer | Supported Normal Scenario |
 | UC-007 | Operational | AutoByteus starts, or an application is installed, updated or reloaded | applications are ready | a definition error quarantines the application, as today | Changed | asks every application's runtimes and uses none of it | asks no runtime | Supported Normal Scenario |
 | UC-008 | Operational | The standalone host starts one application | runs | a missing runtime, sign-in, key or model ends the start with the reason | Passing through | as described | Same as current | Supported Normal Scenario |
 | UC-009 | User | A person opens a running application | its page opens | — | Passing through | no check today | Same as current | Supported Normal Scenario |
-| UC-010 | User | A person switches the account or signs in again in Settings → Agent Runtimes, then opens an application | the application shows the state of the account now in use | the new account is signed out or does not offer the model: the notice says so once the node has asked | Changed | asked anew each time | an answer of another account or an earlier sign-in is never shown | Supported Normal Scenario |
+
+UC-010 (a switched account shows in the notice) is dropped: nothing is kept, so nothing can be out of date.
 
 ### Rejected Or Unclear Scenarios
 
 | Scenario | Validity | Why Not |
 | --- | --- | --- |
-| A runtime signed in only through a project file in an application's work folder (Codex `.codex/config.toml`) while the node's own Codex is signed out | Technically possible, unsupported | AutoByteus has no way to set it, and every other sign-in reading uses the home folder |
+| An application that reads `APPLICATION_SETUP_REQUIRED` to tell a signed-out runtime from other failures | Technically possible, unsupported | none of the sample applications does; the start's own error carries the reason |
 
 ## Scope Guardrail (Mandatory)
 
@@ -49,19 +53,20 @@ The use cases with status Changed.
 
 ### Out Of Scope
 
-- Normal (non-application) launches, delegations, Settings → Agent Runtimes and `list_available_agent_runtimes`: they keep reading as they do.
-- The runtime and model pickers in Configure.
-- How long an application's own program needs to start (`ensure-ready`). It is measured, not changed.
-- How long a runtime may take to answer; its limits stay.
+- Normal (non-application) launches, delegations, Settings → Agent Runtimes and `list_available_agent_runtimes`.
+- The runtime and model pickers in Configure and in an application's chat (the chat's picker is Task autobyteus-89).
+- How long an application's own program needs to start (`ensure-ready`): measured, not changed.
+- How long a runtime may take at an agent's start (Codex: 120 s).
+- The start check of the standalone host (DEC-006).
 
 ### Non-Goals
 
-- Keeping answers over a restart of AutoByteus.
-- Noticing a sign-out done in a terminal at once.
+- Keeping a runtime's status or model list for applications.
+- A warning before the first message that a runtime is signed out.
 
 ### Preserved Behavior Boundary
 
-UC-008, UC-009; an invalid package quarantines; an invalid saved choice or a missing required setting still keeps the application from opening and says why; Save's checks; the causes and texts of a refused start; the desktop's unsaved changes survive a check.
+UC-008, UC-009. An invalid package quarantines. An invalid saved choice or a missing required setting still keeps the application from opening and says why. Save still refuses an AutoByteus model that cannot be used. The texts of `RUNTIME_NOT_SIGNED_IN` and of a missing key.
 
 ### Prerequisites
 
@@ -77,15 +82,16 @@ None.
 
 | Requirement ID | Requirement | Use Cases | Priority | Rationale | Feasibility Evidence | Source |
 | --- | --- | --- | --- | --- | --- | --- |
-| REQ-001 | Opening an application (phone, desktop) never waits for an agent runtime, and no answer of a runtime, or none, keeps it from opening. | UC-001, UC-002 | Critical | the Task's outcome | the wait is only in the setup read (measured) | user, Task |
-| REQ-002 | Only the package, the saved choice and the application's own required settings can keep an application from opening, with the texts of today. | UC-001, UC-002 | High | nothing else is needed to show what it has saved | N/A | DEC-001 |
-| REQ-003 | The node keeps, for each agent runtime and the account in use, whether it is there, signed in and which models it offers, and reuses it for every application and every agent. | UC-001–UC-006 | Critical | "keep the status and reuse it" | N/A | user |
-| REQ-004 | A runtime is asked at most once at a time, whatever number of applications and agents want its answer. | all | High | today once per agent | N/A | measurement |
-| REQ-005 | A kept answer is renewed without anybody waiting: when it says something is wrong, after an agent could not start or was told that the runtime is not signed in, and otherwise once a day. An answer of another account or an earlier sign-in is never used. | UC-001–UC-005, UC-010 | Critical | "a changed sign-in or account shows correctly" | account and sign-in revision exist in the code | user, DEC-004 |
-| REQ-006 | An agent's start uses a good kept answer. Without one it asks the runtime once and waits for that, for the asked entry only. A problem in the new answer refuses the start as today. | UC-004 | High | the check belongs to the use of an agent | N/A | DEC-003 |
-| REQ-007 | The desktop page and Configure show what the node knows about the agents' runtime, follow a check that is running, and say that the application can be entered while its agents cannot start. "Check again" asks anew. | UC-002, UC-005 | High | the person must still learn about a signed-out runtime | N/A | DEC-002 |
-| REQ-008 | The phone's list keeps its "Not set up" mark for an application the node knows cannot run its agents; opening it still works. | UC-003 | Medium | keeps today's mark | N/A | DEC-002 |
-| REQ-009 | A start of AutoByteus, an install, an update or a reload asks no runtime. The standalone host's start still does and still refuses. | UC-007, UC-008 | High | the answers were not used | measured: 8 lists, 10 processes for 2 applications | code |
+| REQ-001 | In AutoByteus, opening an application, its page, Configure, the phone's list, Save, Reset, a start of AutoByteus, an install, an update and a reload ask no agent runtime whether it is there, signed in or offers a model. | UC-001–UC-003, UC-006, UC-007 | Critical | the user's words | with the check taken out, the setup is read in 0.01–0.03 s | user |
+| REQ-002 | Only the package, the saved choice and the application's own required settings can keep an application from opening, with the texts of today. | UC-001, UC-002, UC-003 | High | nothing else is needed to show what it has saved | N/A | DEC-001 |
+| REQ-003 | Before an agent starts, an application's configuration is refused only for the reasons of REQ-002. Whether the runtime can run it, the start and the turn say. | UC-004 | Critical | "let the system handle it" | measured, `evidence/start-without-check.json` | user |
+| REQ-004 | When a runtime cannot run an application's agent, the application gets the sentence that says what is wrong and where to fix it. A failed turn is also shown at that agent in the agents area. This holds for an agent and for a team member. | UC-004, UC-005 | Critical | "as long as the agent shows error" | measured for Codex and Claude signed out, a missing Claude and a missing key | user |
+| REQ-005 | When Codex is not installed, that sentence is "Codex App Server isn't installed on this node. Install it in Settings → Agent Runtimes." instead of technical text with folder names. | UC-004 | High | the check that goes away was what said it in plain words | the cause is known where Codex is started | DEC-007 |
+| REQ-006 | A `codex` program that ends at once never ends the AutoByteus server. | UC-004 | Critical | the agent cannot report its error when the server is gone | reproduced, `probes/codex-exits-at-once.mjs` | DEC-007 |
+| REQ-007 | The notices and controls that only explained a runtime problem before entering go away: its lines, the sign-in button, the link to install, "Choose another runtime or model" and "Check again". The notice stays for a saved choice that no longer works. | UC-002, UC-005 | High | they would never show | N/A | DEC-005 |
+| REQ-008 | The standalone host's start still checks and still refuses. | UC-008 | High | it has no Settings page | N/A | DEC-006 |
+
+REQ-009 of SR-001 is now part of REQ-001 and REQ-008.
 
 ## Acceptance Criteria
 
@@ -93,21 +99,20 @@ None.
 | --- | --- | --- | --- | --- | --- |
 | AC-001 | REQ-001 | UC-001 | phone; the application's runtime never answers; tap | the application's page opens, in the same time (within 1 s) as with an answering runtime; saved content can be read | phone view against a built server |
 | AC-002 | REQ-001 | UC-002 | desktop; the runtime never answers | Enter is on within 1 s of the page's setup being shown; Enter opens the application | desktop view against a built server |
-| AC-003 | REQ-001, REQ-002 | UC-001, UC-002 | the runtime is signed out, or missing | the application opens; its agent's start is refused with the reason | both views; server test |
-| AC-004 | REQ-002 | UC-001, UC-002 | saved choice invalid, or a required setting missing | does not open, with today's words | existing tests |
-| AC-005 | REQ-003, REQ-004 | UC-001–UC-004 | 2 applications, each a team of 3 on one runtime; read both setups twice, then start both teams, some hours later on the test's clock | the runtime's model list was asked once and its sign-in once for these readings (the agents' own processes apart) | server test with counts |
-| AC-006 | REQ-005 | UC-005, UC-010 | switch the account; sign in anew; sign out while the page is open and press Check again | the next reading never shows the earlier account's or sign-in's answer; the notice follows the new state without a reload | server test; desktop view |
-| AC-007 | REQ-005, REQ-006 | UC-004 | the kept answer says signed out; the person signs in in a terminal; the application starts its agent | the start asks anew and goes on | server test |
-| AC-008 | REQ-009 | UC-007, UC-008 | start with 2 applications; install one | 0 questions to a runtime; the standalone host with a signed-out runtime still ends its start with the reason | server tests |
+| AC-003 | REQ-003, REQ-004 | UC-004, UC-005 | the runtime is signed out; the application opens and sends its agent a message; then the runtime is signed in and the application sends again | the chat shows "{runtime} isn't signed in …" and the agents area shows it at the same agent; after the sign-in the same conversation answers, with nothing reopened. Once for an agent, once for a team member | server test; desktop view with a screenshot of both places |
+| AC-004 | REQ-002 | UC-001–UC-003 | saved choice invalid, or a required setting missing | does not open, with today's words; the phone's row says "Not set up" | existing tests |
+| AC-005 | REQ-001 | UC-001–UC-003, UC-006, UC-007 | 2 applications, each a team of 3 on a scripted runtime; start of the server, import, reload, two setup reads, Save, Reset | 0 programs of the runtime started, 0 model lists asked | server test with counts |
+| AC-006 | REQ-005, REQ-006 | UC-004 | no `codex` program; and a `codex` that ends at once with 127, started 20 times | each start fails with the sentence of REQ-005, without a path; the server answers the next request | client unit test; server test |
+| AC-007 | REQ-003 | UC-004 | the saved model is not offered any more | the start is refused with the run's own words ("… isn't offered …"); no agent starts on another model | server test |
+| AC-008 | REQ-008 | UC-008 | standalone host with a signed-out runtime | its start ends with the reason, as today | existing test |
 | AC-009 | REQ-001 | UC-001, UC-002 | the same test AutoByteus on the base commit and on this branch, runtime answering at once, after 3 s, and never | a before/after table of tap → page (phone) and page → Enter on → application (desktop), the application's own program start shown separately | API/E2E |
-| AC-010 | REQ-007 | UC-005 | a runtime problem while the application can be entered | the notice's title and effect say that the agents cannot start and that the application can be entered, in English and Chinese; unsaved changes stay | component tests; screenshot |
-| AC-011 | REQ-008 | UC-003 | list with one application whose runtime is known to be signed out | the row says "Not set up"; a tap opens it | phone view |
+| AC-010 | REQ-007 | UC-002 | a saved choice that no longer works | the notice says so with its fix, in English and Chinese, without a sign-in, an install link or "Check again" | component tests |
+| AC-011 | REQ-001 | UC-003 | the list with an application whose runtime is signed out | the row has no "Not set up"; a tap opens it | phone view |
 
 ## UI, Interaction, And Experience Requirements
 
-- Applicable: yes, small. No Product Design.
-- Notice while the application can be entered: title "{app}'s agents can't start yet"; effect "You can enter {app} and see what it has saved. Until this is fixed, it can't start its agents." Problems, fixes and Check again are unchanged. When the application itself cannot be entered, title, effect and the reason under Enter stay as today.
-- Nothing shows while the node asks a runtime for the first time: no spinner beside Enter.
+- Applicable: yes, small; it removes. No Product Design.
+- No new text on a page. New text of the server: REQ-005.
 
 ## Data Continuity And Acceptable Loss
 
@@ -117,23 +122,25 @@ None.
 
 | Contract | Constraint |
 | --- | --- |
-| `@autobyteus/application-sdk-contracts` `ApplicationLaunchConfigurationView` | the setup view's shape changes; its readers are AutoByteus's own pages. The `requireRunnable` result and the refusal's shape do not change |
+| `context.agentResources.requireRunnable(slotKey)` | same shape and the same refusal `APPLICATION_SETUP_REQUIRED`; it no longer says that the runtime is ready |
+| `ApplicationLaunchIssue.cause` in `@autobyteus/application-sdk-contracts` | removed with its only reader; optional, never needed by an application |
 | Phone permissions | no new route |
 
 ## Assumptions
 
-None open; unknowns are in the investigation notes (U-1 to U-3).
+None open; unknowns are in the investigation notes (U-1, U-2).
 
 ## Decisions
 
 | ID | Question | Reasoning And Recommendation | Owner | Status |
 | --- | --- | --- | --- | --- |
-| DEC-001 | What may keep an application from opening? | Its page works without agents, and the user wants to read what it saved. Only what the application itself needs: a valid package, a saved choice that can be read, its required settings. Follows the Task's outcome, and also covers an application whose runtime is missing (a comment in the Task) | Solution Designer | Decided |
-| DEC-002 | How does a person learn that the runtime is signed out, if nothing stops him? | The kept status says so: in the notice on the desktop page and in Configure, and by the phone list's mark. At first use the start's own refusal says it, as today | Solution Designer | Decided |
-| DEC-003 | Is the runtime checked at an agent's start? | Not when the kept answer is good: the start itself talks to the runtime, and a runtime that has signed out since then says so. When the kept answer is bad or missing, it is asked, so a fixed problem never blocks a start | Solution Designer | Decided |
-| DEC-004 | How long is a good answer used without asking again? | A sign-in lasts for weeks (the user, 2026-12-29), so time is no reason to doubt it; an event is: a sign-in or account switch in AutoByteus, an agent that could not start or was told it is not signed in, Check again, a restart of AutoByteus. Once a day the next opening or start asks behind the scenes, without anybody waiting, for what no event tells, e.g. a model that the runtime no longer offers. First decided as 5 minutes, which asked for something that almost never changes | Solution Designer, on the user's word | Decided |
-| DEC-005 | Signed out in a terminal while the kept answer says signed in? | The notice is missing and an agent's start goes on, until the first agent says that the runtime is not signed in, as it does for every other agent. That marks the answer, so the next opening shows the notice. Accepted: rare, clear and harmless | Solution Designer | Decided |
-| DEC-006 | A runtime that gives no answer at an agent's start | Refused with the reason after the runtime's own limit, as today, but asked once and not once per agent. Shorter limits would refuse a slow computer that works today | Solution Designer | Decided |
+| DEC-001 | What may keep an application from opening? | Its page works without agents, and the user wants to read what it saved. Only a valid package, a saved choice that can be read, and its required settings. It also covers an application whose runtime is missing (a comment in the Task) | Solution Designer | Decided |
+| DEC-002 | How does a person learn that a runtime is signed out? | From the agent, when it is used: in the chat and in the agents area, with the way to Settings. The platform does this for every agent already | The user | Decided |
+| DEC-003 | Is the runtime checked before an application's agent starts? | No. The start talks to the runtime anyway and says what is wrong. A run's own check that its saved model is still offered stays, as for every run | Solution Designer, on the user's word | Decided |
+| DEC-004 | Keep the runtime's status and reuse it (SR-001 to SR-004)? | Dropped. The Task asked for it as a way to avoid the repeated check. With no check there is nothing to keep, to renew or to get wrong | The user | Decided |
+| DEC-005 | What about the notice with the sign-in button, "Check again" and the phone's "Not set up" for a runtime (autobyteus-55)? | They need the check, so they go. The user was told | Solution Designer, on the user's word | Decided |
+| DEC-006 | The standalone host | Unchanged: it has no Settings page where a person could sign in, whoever starts it reads the reason, and the user speaks of opening applications in AutoByteus | Solution Designer | Decided |
+| DEC-007 | Codex not installed: technical text, and in one case the server ends | In scope: the removed check was the only plain sentence for it, and REQ-004 needs a server that goes on. The crash exists today for every agent on such a node. The other runtimes already say it in words | Solution Designer | Decided |
 
 ## Delivery Conditions
 
@@ -144,15 +151,13 @@ None open; unknowns are in the investigation notes (U-1 to U-3).
 
 | REQ | UC | AC |
 | --- | --- | --- |
-| REQ-001 | UC-001, UC-002 | AC-001, AC-002, AC-003, AC-009 |
-| REQ-002 | UC-001, UC-002 | AC-003, AC-004 |
-| REQ-003 | UC-001–UC-006 | AC-005 |
-| REQ-004 | all | AC-005 |
-| REQ-005 | UC-001–UC-005, UC-010 | AC-006, AC-007 |
-| REQ-006 | UC-004 | AC-003, AC-007 |
-| REQ-007 | UC-002, UC-005 | AC-006, AC-010 |
-| REQ-008 | UC-003 | AC-011 |
-| REQ-009 | UC-007, UC-008 | AC-008 |
+| REQ-001 | UC-001–UC-003, UC-006, UC-007 | AC-001, AC-002, AC-005, AC-009, AC-011 |
+| REQ-002 | UC-001–UC-003 | AC-004 |
+| REQ-003 | UC-004 | AC-003, AC-007 |
+| REQ-004 | UC-004, UC-005 | AC-003 |
+| REQ-005, REQ-006 | UC-004 | AC-006 |
+| REQ-007 | UC-002, UC-005 | AC-010 |
+| REQ-008 | UC-008 | AC-008 |
 
 ## Readiness Check
 

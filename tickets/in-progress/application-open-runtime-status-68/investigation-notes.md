@@ -10,7 +10,7 @@
 - Resolved base: `origin/personal` at `aae0b37b50` (AutoByteus 1.5.22-beta.4); nothing newer on 2026-12-29
 - Finalization target: `personal` on origin
 - Bootstrap result: worktree created, dependencies installed, server built; no blocker
-- Current solution revision ID: SR-001 (requirements), SR-002 (design)
+- Current solution revision ID: SR-005
 - Authorities read (2026-12-29): `references/requirements-engineering.md`, `ticket-scope.md`, `finding-the-cause.md`, `reality-check.md`, `design-principles.md`, `project-documents.md`, `handoff.md`; project `AGENTS.md`, `DESIGN.md`, `TESTING.md` (environment sections), `GLOSSARY.md` (agent runtimes, applications), the newest design cases
 - Investigation status: complete for the design; limits under Assumptions, Unknowns, And Risks
 
@@ -18,6 +18,7 @@
 
 - Original request, the user's words: "Currently opening… vertical application is extremely slow. I think the reason is that every time it will check like whether certain provider runtime is logged in or not… why do we need to just check every time… if the system provides a status for the runtime provider. And then we can reuse that." (2026-12-28) "I think once I logged in, you never logged out… there should be a cache strategy or something…" and "Do we really need to check the login status for the configured agent runtime every time?" (2026-12-29)
 - User-supplied direction: do not check the runtime again on every open; keep the status and reuse it. How is the Solution Designer's to work out from the code.
+- The user in the Solution Designer's conversation, 2026-12-29: a sign-in lasts "for one month or even more than two months"; then "what I can accept is that we don't even need to check it to be honest and let the system handle it… I'm not sure what is the current behavior, if it's not logged in, the platform report error is like that"; then "as long as the agent shows error… the user will just go to the settings and log in their provider… Then I don't have to check it at all to be honest". This is the direction in force
 - The Project Task Manager's idea (to verify, not a decision): opening asks no runtime; the runtime is checked when an agent is used; status and model list are kept on the node, shared, refreshed on sign-in, account switch, a failed use and in the background.
 - Constraints: repository rules; the repository is public, so nothing of the private applications; never use or change the user's running AutoByteus or accounts.
 
@@ -77,11 +78,11 @@ Earlier evidence attached to the Task (AutoByteus 1.5.21-beta.2, real Codex, pho
 
 ## Persisted Data And State Facts
 
-No stored data is involved. The kept answers live in the server's memory.
+No stored data is involved.
 
 ## Product Design
 
-Not requested. The visible change is Enter being on, the phone opening the application, and two sentences of an existing notice.
+Not requested. The visible change is Enter being on, the phone opening the application, and a notice that loses its runtime part.
 
 ## Supplemental Artifact Inventory
 
@@ -89,9 +90,9 @@ Not requested. The visible change is Enter being on, the phone opening the appli
 | --- | --- | --- | --- |
 | `probes/open-timing.mts`, `probes/slow-codex.mjs` | Solution Designer | the server-side before/after measurement | current |
 | `evidence/baseline-server.json` | Solution Designer | the "before" numbers | current |
-| `probes/silent-claude-with-end.mjs`, `probes/reading-rules.mjs` | Solution Designer | SR-003: a given end stops a silent Claude; the rule for following reads ends | current |
-| `evidence/design-revision-checks.txt` | Solution Designer | their results | current |
-| `evidence/architecture-review/` | Architecture Reviewer | the review's own probes (AR-001, AR-002) | current |
+| `probes/start-without-check.mts`, `evidence/start-without-check.json` | Solution Designer | SR-005: what an application's agent reports when nothing checked its runtime | current |
+| `probes/codex-exits-at-once.mjs` | Solution Designer | SR-005: a `codex` that ends at once ends the server | current |
+| `evidence/architecture-review/` | Architecture Reviewer | the review's own probes for the design of SR-002 and SR-003 | history |
 
 ## Assumptions, Unknowns, And Risks
 
@@ -100,7 +101,6 @@ Not requested. The visible change is Enter being on, the phone opening the appli
 | U-1 | Unknown | How much of the slowness the user sees is this check. The application's own program start (about 1.3 s in the earlier phone evidence, 4 s here under load) is separate | AC-009 measures both parts before and after; reported as they are |
 | U-2 | Unknown | "Before" numbers on phone and desktop views in this version | API/E2E measures them on the base commit (AC-009) |
 | U-3 | Unknown | Timing with Claude, Antigravity and Grok | not needed: the fix is the same for every runtime; scripted programs prove it |
-| R-1 | Risk | A person signs out in a terminal; the kept answer still says signed in | bounded: see DEC-005 |
 
 ## Architecture Investigation Findings
 
@@ -116,7 +116,9 @@ Not requested. The visible change is Enter being on, the phone opening the appli
 
 ### After architecture review round 1 (SR-003)
 
-9. Claude's model list has no limit when no deadline is given (`claude-sdk-control-query.ts:25-29`; the reviewer's probe: still waiting after 300 s). Run with the server's own query function and a 3 s deadline: it ends after 3.0 s with the deadline's error, and the program is gone; a second ask behaves the same (`evidence/design-revision-checks.txt`).
+Findings 9 to 15 belong to the dropped design (kept answers); 11 and 12 still hold for every start.
+
+9. Claude's model list has no limit when no deadline is given (`claude-sdk-control-query.ts:25-29`; the reviewer's probe: still waiting after 300 s). Run with the server's own query function and a 3 s deadline: it ends after 3.0 s with the deadline's error, and the program is gone; a second ask behaves the same.
 10. The limits of the others, read in the code: Codex 120 s per request (`codex-app-server-launch-config.ts:16`); Antigravity 10 s and 30 s (`antigravity-cli-capability.ts:12-13`); Grok 10 s per probe and 90 s for the handshake, its sign-in 15 s (`grok-build-capability.ts:15`, `acp-discovery-handshake.ts:13`, `grok-agent-runtime-strategy.ts:17`); DeepSeek Harness its version command and the same handshake; Claude's sign-in 10 s; a custom endpoint 15 s (`openai-compatible-endpoint-discovery.ts:3`). Ollama's and LM Studio's list requests carry no limit (`ollama-provider.ts:100-177`, `lmstudio-provider.ts:50-52`).
 11. A team's start starts no member. A member starts at its first input, from the application or a teammate, and answers `AGENT_RUN_ACTIVATION_FAILED` when it cannot (`configured-agent-execution-handle.ts:189-216`). A single agent starts in `createAgentRun`; a continued one at its next input. Every one of these goes through `AgentRunManager.beginActivation` → `profile.backendFactories[runtimeKind].beginPreparation(…).prepare()`, and an application's run always has the Application profile (`agent-run-manager.ts:132-160`). All five backend factories build their preparation with `createBackendPreparation`, a plain object.
 12. Before that, both start paths check that the saved model is still offered (`run-model-selection-refusal.ts:45`). This refusal does not pass the factory.
@@ -124,6 +126,24 @@ Not requested. The visible change is Enter being on, the phone opening the appli
 14. The notice's own sign-in emits the same `check-again` as its button (`ApplicationLaunchReadinessNotice.vue:20`).
 15. The import check was run again with stubs of the revised plan: exit 0, no new reciprocal folder pair, the same cyclic group 451 → 453 files.
 
+### What the platform says without the check (SR-005)
+
+16. The built server with the check taken out of the setup view, the probe application with one agent and one team, the real Codex and Claude programs with an empty home (`evidence/start-without-check.json`). The setup is read in 0.01 to 0.03 s and says `RUNNABLE`; the application opens. Then:
+
+| The runtime | What the application gets | Agents area |
+| --- | --- | --- |
+| Codex signed out | the message fails after 3 to 5 s: "Codex App Server isn't signed in on the node this agent runs on. Sign in to Codex App Server in Settings → Agent Runtimes for that node." | the same failure is in the run's own record, for the agent and for the team member |
+| Claude signed out | the same sentence for Claude, after 3 to 4 s | the same |
+| Claude not installed | "CLAUDE_PROCESS_EXITED: Claude Code native binary not found at claude. Please ensure Claude Code is installed…" | the same |
+| No API key (AutoByteus runtime) | "The OpenAI key can't be used. The owner of this AutoByteus can fix it in Settings → Key Vault." | the same |
+| Codex not installed | the start fails at once with technical text: "Codex app server process error: Error: spawn … ENOENT …" with folder names | no turn, so nothing |
+| Codex never answers | the start fails after 120 s: "Codex app server request timed out: initialize" | no turn, so nothing |
+
+17. **Reproduced: a `codex` that ends at once can end the AutoByteus server.** `CodexAppServerClient` writes to the process's stdin and nobody listens for that stream's error; after the process has gone the write raises `EPIPE`, which ends Node. On the test server the start's request was cut off; at the client directly it happened in 1 of 3 runs (`probes/codex-exits-at-once.mjs`), a race. AutoByteus itself writes such a program for a runtime that is not installed on a node (`runtime-shim.ts:17`: message, exit 127). It exists today for every Codex agent. The ACP runtimes have the listener (`acp-agent-process.ts:35`).
+18. The view's `cause` and the credential adapter's `missing` have one reader, the web's notice.
+19. The three sample applications call `requireRunnable` and use only the returned configuration.
+20. Nothing on `origin/personal` after the base touches these files (2026-12-29, 10 commits of autobyteus-998).
+
 ## Requirement Implications
 
-Opening needs the package, the saved choice and the application's own required settings, all on this computer's disk. What a runtime says matters to an agent's start and to the notice. That separation removes the wait; keeping the answer removes the repeated questions.
+Opening needs the package, the saved choice and the application's own required settings, all on this computer's disk. What a runtime says matters when an agent runs, and there the runtime says it itself, in the two places a person looks at.

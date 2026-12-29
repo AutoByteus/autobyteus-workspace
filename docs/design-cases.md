@@ -1119,15 +1119,6 @@ Principle 3 (one meaning per field), `DESIGN.md`: remove unnecessary work before
 - **The design said:** an application's `readiness` says whether it can run: its package is valid, the saved choice is valid, and this computer's agent runtimes are there, signed in and offer the models. Everything that needed one of the three read the one field.
 - **What it missed:** opening an application needs only the first two. The third asked the runtime again for every agent, at every opening, for every row of the phone's list, and at every start of AutoByteus, where nobody used the answer. With a runtime that did not answer, the application was replaced by "isn't set up yet" and what it had saved could not be read.
 - **How it was found:** the user asked why the sign-in is checked every time.
-- **The fix adopted:** two fields. `readiness` is what is saved and decides about opening. `runtimeProblems` is what the runtimes said; the node keeps it, renews it without anybody waiting, and an agent's start uses it.
-- **How to notice it:** a yes/no field that is computed from a file and from another program. List its readers and write beside each which part it needs. Then ask for each reader what the person sees when the other program does not answer.
-
-### Case 93: A Shared Question Without An End (autobyteus-68, AR-001 and AR-002)
-
-Principle 19 (walk each use case to its end), applied to **single-flight with a kept answer**.
-
-- **The design said:** one question to a runtime at a time, later callers join it, and a page reads every 2 seconds until the answer is there. The walk of the silent runtime ended with "refused after the runtime's own limit".
-- **What it missed:** two ends. One runtime had no limit of its own: before, each caller waited alone and the next try asked anew; joined, one lost question would have blocked every later caller until a restart. And the read that followed a check also began checks, so with two silent runtimes the one that had finished was asked again while the other ran, for 15 minutes.
-- **How it was found:** the architecture review ran the real client against a program that never answers, and simulated the reading rules with two runtimes.
-- **The fix adopted:** the owner of the asking says for each kind who ends a question, in a record that does not compile when a kind is missing. A read says whether it opens or follows, and a following read begins nothing for an answer that is kept.
-- **How to notice it:** "later callers join it". Write down what frees the place, for each kind of question, and run the slowest one against something that never answers. For "read again until it is done", ask whether the reading itself can start what it waits for, and try it with two.
+- **The first repair, and why it was dropped:** two fields, with each runtime's answer kept on the node, renewed, shared and marked outdated. Three design rounds went into who asks, who ends a question and when an answer is too old. Then the user asked why it has to be checked at all: the agent says it is not signed in, in the chat and in the agents area.
+- **The fix adopted:** no check. `readiness` is what is saved. Whether a runtime can run the agent, the agent's start and its turn say, as for every other agent. This was measured with the check taken out before it was decided.
+- **How to notice it:** a yes/no field that is computed from a file and from another program. List its readers and write beside each which part it needs. Then ask for each reader what the person sees when the other program does not answer. And before keeping a slow check's answer, take the check out and look at what happens without it.

@@ -8,6 +8,7 @@
 | SR-002 | Design | Approved requirements SR-001 | N/A | N/A | Ready | same | Medium, High risk: architecture review |
 | SR-003 | Design | Architecture review ARCH-REV-001 round 1, Fail | AR-001 to AR-006 | Ready | Ready | UC-002, UC-004, UC-005, UC-010; REQ-004 to REQ-007 | all six accepted and resolved; round 2 |
 | SR-004 | Requirements, Design | The user's word of 2026-12-29 | N/A | Approved; Ready | Approved; Ready | REQ-005, AC-005, DEC-004, DEC-005; UC-004 | a good answer is kept for a day, and a turn that says "not signed in" ends it |
+| SR-005 | Requirements, Design | The user's two messages of 2026-12-29 (no check at all) | AR-007, AR-008 | Approved; Ready (review round 2: Fail) | Approved; Ready | all; UC-010 dropped | no runtime is asked; the agent reports; the kept answers are dropped |
 
 ## Revision Entries
 
@@ -74,3 +75,17 @@
 - Intended behavior changed: Yes, in the direction the user set. Approval: the user's word for the long time; the exact value and the signal by the Solution Designer, who told the user in the conversation
 - Classification: unchanged, Medium and High
 - Next action: part of architecture review round 2
+
+### SR-005 — No check at all: the agent says what is wrong
+
+- Phase and classification: Requirements and Design, user change
+- Trigger: the user, 2026-12-29: "what I can accept is that we don't even need to check it to be honest and let the system handle it", and "as long as the agent shows error … the user will just go to the settings and log in their provider … Then I don't have to check it at all to be honest"
+- His open question, whether the platform shows such an error: yes. Run on the built server with the check taken out, Codex and Claude signed out: the application's conversation gets "{runtime} isn't signed in on the node this agent runs on. Sign in to {runtime} in Settings → Agent Runtimes for that node." 3 to 5 s after the start, for an agent and for a team member, and the run's own record, which the agents area draws, has it too (`evidence/start-without-check.json`)
+- Prior status: requirements Approved (SR-004), design Ready, review round 2 Fail; current: Approved, Ready
+- Changed: requirements and design written anew. The kept answers, their renewal, the runtime part of the notice, "Check again" and the phone's mark for a runtime are dropped. UC-010 dropped. REQ and AC numbers name new content from SR-005 on
+- New: REQ-005 and REQ-006 (Codex not installed: a plain sentence; a `codex` that ends at once must not end the server, reproduced)
+- Findings: AR-007 (a local model server is not asked again) and AR-008 (a type import of the execution profile) concern the dropped mechanism and no longer apply. AR-001 to AR-006 likewise
+- Removed: `probes/silent-claude-with-end.mjs`, `probes/reading-rules.mjs`, `evidence/design-revision-checks.txt`, `docs/design-cases.md` Case 93; Case 92 has the new fix
+- Intended behavior changed: Yes. Approval: the user, both messages above. Solution details by the Solution Designer (DEC-003, DEC-005 to DEC-007), told to the user
+- Classification: Medium, High (the promise of `requireRunnable` and a shared contract field)
+- Next action: architecture review round 3, on this package only
