@@ -252,7 +252,7 @@ try {
 
   if (settings) {
     await page.waitForLoadState('networkidle', { timeout: 30_000 }).catch(() => undefined);
-    const { runSwitchSettings } = await import('../settings/switch-settings-cases.mjs');
+    const { runSwitchSettings } = await import('../run-settings/switch-settings-cases.mjs');
     await runSwitchSettings({ settings, provider, runCase, gql, baseUrl, frontendUrl, workspaceDir, chromium, executablePath,
       listenerHeld: async id => (await fs.readFile(path.join(outputDir, 'server.log'), 'utf8')).includes('AC-030 held listener for ' + id),
       page, shot, assert, waitFor, setCodex, turnsOf, note, restart: async () => {

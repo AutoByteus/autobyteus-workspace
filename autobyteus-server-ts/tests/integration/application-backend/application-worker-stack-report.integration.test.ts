@@ -29,6 +29,7 @@ const bundleOf = (applicationRootPath: string): ApplicationBundle => ({
   packageId: "pkg",
   name: "Stack Report",
   description: "Stack report fixture",
+  translations: null,
   iconAssetPath: null,
   bundleResources: [],
   executionResourceSlots: [],

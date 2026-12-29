@@ -1,0 +1,19 @@
+Check: IMP-03
+Command: vitest run tests/unit/{application-platform,application-orchestration,standalone-application-host,api/rest/app-runtime}; the two failed files again with --testTimeout=60000
+Commit: 947848aa33 plus the uncommitted change, committed as eca3f6b7fe with the same source and tests
+Environment: Linux, Node 22.23, env -i with a scratch HOME and TMPDIR; no provider keys
+Date: 2026-12-29
+
+--- first run: 551 of 553 (one missed test edit, fixed; one case over vitest's 5 s on a spinning disk)
+ FAIL  tests/unit/application-platform/application-platform-runtime-isolation.test.ts > application platform runtime isolation > builds isolated services over the process's run access, attaching the Application profile, without starting a run (autobyteus-80)
+ FAIL  tests/unit/application-platform/application-provider-credential-readiness-adapter.test.ts > ApplicationProviderCredentialReadinessAdapter > Antigravity and Grok: their own login decides (autobyteus-774 SR-008, CRR-002 CR-005) > on a relayed node passes on the reader's relayed reading: Antigravity and Grok ask the relay
+ Test Files  2 failed | 55 passed (57)
+      Tests  2 failed | 551 passed (553)
+
+--- rerun of the two files
+ ✓ tests/unit/application-platform/application-platform-runtime-isolation.test.ts (2 tests) 94ms
+ ✓ tests/unit/application-platform/application-provider-credential-readiness-adapter.test.ts (25 tests) 21ms
+ Test Files  2 passed (2)
+      Tests  27 passed (27)
+   Start at  08:16:32
+   Duration  46.15s (transform 5.81s, setup 399ms, import 7.94s, tests 115ms, environment 0ms)

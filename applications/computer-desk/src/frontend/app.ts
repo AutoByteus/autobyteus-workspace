@@ -8,19 +8,8 @@ import {
 // Types only: the page's backend calls are checked against the backend's handlers.
 import type backend from "../backend/index.js";
 import type { DeskEvent } from "../backend/desk-store.js";
-import {
-  showComputerScreen,
-  type ApplicationComputerScreenMode,
-  type ComputerScreen,
-  type ComputerScreenEndReason,
-} from "@autobyteus/application-frontend-sdk/computer-screen";
-
-const END_MESSAGES: Record<ComputerScreenEndReason, string> = {
-  removed: "The computer was removed.",
-  "not-available": "This computer's screen is not available (it is not ready, or it is gone).",
-  "too-many-screens": "AutoByteus shows 4 screens at a time. Close another screen and try again.",
-  "connection-failed": "The screen could not be reached.",
-};
+// The ready-made part that shows a computer: its screen, Take over / Give back, Maximize, and what it says at its end.
+import { mountComputerViewer, type ComputerViewerHandle } from "@autobyteus/application-frontend-sdk/computer-viewer";
 
 /** Said after an extension's name when the agent's computers cannot be had yet. */
 const EXTENSION_GAPS: Record<Exclude<ApplicationRequiredExtensionState, "ready">, string> = {
@@ -51,18 +40,8 @@ const LAYOUT = `
         <ul class="list events" data-events></ul>
       </div>
     </section>
-    <section class="panel">
-      <div class="card screen-card">
-        <div class="row card-header">
-          <h2 data-screen-title>Screen</h2>
-          <div class="row" role="group" aria-label="Screen mode">
-            <button type="button" data-mode="view" aria-pressed="true">View</button>
-            <button type="button" data-mode="control" aria-pressed="false">Control</button>
-          </div>
-        </div>
-        <p class="muted notice" data-screen-notice hidden></p>
-        <div class="screen" data-screen><span>Choose a ready computer to see its screen.</span></div>
-      </div>
+    <section class="viewer" data-screen>
+      <p class="muted">Choose a ready computer to see its screen.</p>
     </section>
   </div>`;
 
@@ -72,38 +51,21 @@ const startDesk = (client: ApplicationClient<typeof backend>, root: HTMLElement)
   const computersList = $("[data-computers]");
   const computersNotice = $("[data-computers-notice]");
   const eventsList = $("[data-events]");
-  const screenHost = $("[data-screen]");
-  const screenNotice = $("[data-screen-notice]");
-  const screenTitle = $("[data-screen-title]");
+  const viewerHost = $("[data-screen]");
   const askStatus = $("[data-ask-status]");
 
   let computers: ApplicationComputer[] = [];
-  let shown: { computerId: string; screen: ComputerScreen } | null = null;
-  let mode: ApplicationComputerScreenMode = "view";
+  let shown: { computerId: string; viewer: ComputerViewerHandle } | null = null;
 
   const notice = (element: HTMLElement, text: string | null): void => {
     element.textContent = text ?? "";
     element.hidden = !text;
   };
 
-  const closeScreen = (message: string | null): void => {
-    shown?.screen.close();
-    shown = null;
-    screenHost.replaceChildren(Object.assign(document.createElement("span"), { textContent: "Choose a ready computer to see its screen." }));
-    screenTitle.textContent = "Screen";
-    notice(screenNotice, message);
-  };
-
-  const showScreen = (computerId: string): void => {
-    closeScreen(null);
-    screenHost.replaceChildren();
-    screenTitle.replaceChildren("Screen · ", Object.assign(document.createElement("code"), { textContent: computerId }));
-    const screen = showComputerScreen(client, screenHost, computerId, { mode });
-    screen.onEnded((reason) => {
-      if (shown?.screen === screen) closeScreen(END_MESSAGES[reason]);
-      renderComputers();
-    });
-    shown = { computerId, screen };
+  const showComputer = (computerId: string): void => {
+    shown?.viewer.dispose();
+    viewerHost.replaceChildren();
+    shown = { computerId, viewer: mountComputerViewer({ client, element: viewerHost, computerId }) };
     renderComputers();
   };
 
@@ -122,7 +84,7 @@ const startDesk = (client: ApplicationClient<typeof backend>, root: HTMLElement)
       actions.className = "row";
       const show = Object.assign(document.createElement("button"), { type: "button", textContent: "Show" });
       show.disabled = computer.state !== "ready" || shown?.computerId === computer.computerId;
-      show.addEventListener("click", () => showScreen(computer.computerId));
+      show.addEventListener("click", () => showComputer(computer.computerId));
       const remove = Object.assign(document.createElement("button"), { type: "button", textContent: "Remove" });
       remove.addEventListener("click", async () => {
         remove.disabled = true;
@@ -202,16 +164,6 @@ const startDesk = (client: ApplicationClient<typeof backend>, root: HTMLElement)
     }
   });
 
-  for (const button of root.querySelectorAll<HTMLButtonElement>("[data-mode]")) {
-    button.addEventListener("click", () => {
-      mode = button.dataset.mode as ApplicationComputerScreenMode;
-      for (const other of root.querySelectorAll<HTMLButtonElement>("[data-mode]")) {
-        other.setAttribute("aria-pressed", String(other === button));
-      }
-      shown?.screen.setMode(mode);
-    });
-  }
-
   $("[data-refresh]").addEventListener("click", () => void refresh());
   // The backend tells the page when a computer became ready or was removed; a starting computer shows on the next refresh.
   const subscription = client.notifications.subscribe((message) => {
@@ -222,7 +174,7 @@ const startDesk = (client: ApplicationClient<typeof backend>, root: HTMLElement)
   return () => {
     clearInterval(poll);
     subscription.close();
-    shown?.screen.close();
+    shown?.viewer.dispose();
   };
 };
 

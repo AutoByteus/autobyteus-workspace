@@ -1,0 +1,26 @@
+Check: round 3, API-10: the desktop keeps the application's picture, View and Control, with this change's SDK and with SDK 0.7.1
+Command: pnpm isolated-app start --app <AutoByteus.app built in the fresh clone> --data-root <temp>; node desktop-flow.mjs <controlPort> <text> "Computer Desk=<id>" "Computer Desk 0.7.1=<id>" (temporary harness)
+Commit: 11eca44540
+Environment: macOS arm64, isolated desktop instance with its own data and ports; journey node with real computers
+Date: 2026-12-28
+
+--- Computer Desk cmp_23e7c78042
+ok  Computer Desk: the page lists its computer {"frames":2}
+ok  Computer Desk: the picture is the computer's screen {"width":1920,"height":1080,"field":{"x":702,"y":308,"n":34768},"button":{"x":640,"y":447,"n":29306}}
+ok  Computer Desk: in View a click reaches nothing {"before":0,"after":0}
+ok  Computer Desk: the desktop opens no viewer of its own {"hostViewers":0}
+ok  Computer Desk: Control, the typed text is in the field {"f":"the typed text","presses":1,"last":[689,207,"f"],"shownWidth":483}
+ok  Computer Desk: the button was pressed once {"ok":1,"presses":2,"last":[630,346,"b"]}
+ok  Computer Desk: still no viewer of the desktop's own
+ok  Computer Desk: back in View a click reaches nothing
+--- Computer Desk 0.7.1 cmp_ae60092f52
+ok  Computer Desk 0.7.1: the page lists its computer {"frames":3}
+ok  Computer Desk 0.7.1: the picture is the computer's screen {"width":1920,"height":1080,"field":{"x":702,"y":327,"n":34768},"button":{"x":640,"y":466,"n":29306}}
+ok  Computer Desk 0.7.1: in View a click reaches nothing {"before":0,"after":0}
+ok  Computer Desk 0.7.1: the desktop opens no viewer of its own {"hostViewers":0}
+ok  Computer Desk 0.7.1: Control, the typed text is in the field {"f":"the typed text","presses":1,"last":[690,208,"f"],"shownWidth":462}
+ok  Computer Desk 0.7.1: the button was pressed once {"ok":1,"presses":2,"last":[628,349,"b"]}
+ok  Computer Desk 0.7.1: still no viewer of the desktop's own
+ok  Computer Desk 0.7.1: back in View a click reaches nothing
+console lines 31, errors 0, noVNC secure-context lines 0, with a page pass 0, with the typed text 0
+API-10 failures 0

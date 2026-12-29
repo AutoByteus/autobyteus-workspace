@@ -1,0 +1,19 @@
+# Check: API-06, API-09 AC-008 stream count
+# Commit: 0f588502d2 (code), ba01e95da3 (HEAD)
+# Environment: macOS 26.6, temporary harness, not part of the repository
+# Date: 2026-12-28
+# TEMPORARY (autobyteus-986 AC-008): the most desktop streams open at once through the forwarders, and the longest overlap.
+import json,sys,urllib.request
+info=json.load(open("/tmp/a986-api/stack/stack-info.json"))
+streams=json.load(urllib.request.urlopen(f"http://127.0.0.1:{info['controlPort']}/streams",timeout=20))
+via=sys.argv[1] if len(sys.argv)>1 else None
+S=[s for s in streams if via in (None,s["via"])]
+now=max([s["closedAt"] or s["openedAt"] for s in S] or [0])
+events=sorted([(s["openedAt"],1) for s in S]+[((s["closedAt"] if s["closedAt"] is not None else now+1),-1) for s in S],key=lambda e:(e[0],e[1]))
+open_=0; most=0; over_start=None; overlaps=[]
+for t,d in events:
+    open_+=d
+    most=max(most,open_)
+    if open_>=2 and over_start is None: over_start=t
+    if open_<2 and over_start is not None: overlaps.append(t-over_start); over_start=None
+print(json.dumps({"via":via or "all","streams":len(S),"control":sum("mode=control" in s["path"] for s in S),"mostAtOnce":most,"overlaps":len(overlaps),"longestOverlapMs":max(overlaps or [0]),"openNow":sum(s["closedAt"] is None for s in S)}))

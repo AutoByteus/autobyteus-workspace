@@ -1,0 +1,8 @@
+IMP-10-web-guard | 2026-12-29 13:33:18 CET | 31d9ebd977 | Darwin arm64 Node v22.23.1 pnpm 10.28.2
+env -i PATH=$PATH HOME=<isolated> TMPDIR=$TMPDIR pnpm -C autobyteus-web guard:web-boundary
+
+> autobyteus@1.5.22-beta.5 guard:web-boundary /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-1005-five-red-tests/autobyteus-web
+> node ./scripts/guard-web-boundary.mjs
+
+[guard:web-boundary] Passed.
+Exit: 0

@@ -1,0 +1,11 @@
+Check: API-09
+Command: delete the line ": openDesktopTarget.value?.kind === 'computer' ? computersQuery()" from useMobileNavigation.ts, build:mobile-web, then --cases=MSP-996-7; restored and rebuilt after
+Commit: mutation of 44337673cf
+Environment: macOS 26 (arm64), Node v22.23.1, headless Chrome
+Date: 2026-12-29
+
+[mobile-shell] MSP-996-7 Fail: locator.waitFor: Timeout 30000ms exceeded.
+locator.waitFor: Timeout 30000ms exceeded.
+Call log:
+  - waiting for locator('[data-testid="mobile-computers"]').locator('[data-testid="mobile-computers-list"]') to be visible
+

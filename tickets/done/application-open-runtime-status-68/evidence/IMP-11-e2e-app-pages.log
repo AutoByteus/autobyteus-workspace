@@ -1,0 +1,25 @@
+Check: IMP-11
+Command: vitest run application-agent-key-problem.e2e.test.ts, then application-update-skill-folders.e2e.test.ts (built server)
+Commit: e1d5853cd0 (server built from 1c83ab3471; e1d5853cd0 changes one test comment)
+Environment: Linux, Node 22.23, env -i with a scratch HOME and TMPDIR; no provider keys
+Date: 2026-12-29
+
+--- e2e-key-problem.log
+ ✓ tests/e2e/applications/app-pages/application-agent-key-problem.e2e.test.ts (4 tests) 78392ms
+     ✓ agent: refused on first and later inputs, Continue and reopen  720ms
+     ✓ agent: missing on first and later inputs, Continue and reopen  992ms
+     ✓ team member: refused on first and later inputs, Continue and reopen  1046ms
+     ✓ team member: missing on first and later inputs, Continue and reopen  960ms
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  09:17:34
+   Duration  214.38s (transform 17.37s, setup 379ms, import 28.51s, tests 78.39s, environment 0ms)
+
+--- e2e-update-skill-folders.log
+ ✓ tests/e2e/applications/app-pages/application-update-skill-folders.e2e.test.ts (2 tests) 94845ms
+     ✓ replaced while it runs: both conversations go on with the moved skills, and the renamed agent starts a new one  20226ms
+     ✓ replaced while its program is off: both open conversations stay open and go on with the moved skills  28545ms
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  09:21:09
+   Duration  144.49s (transform 289ms, setup 329ms, import 68ms, tests 94.84s, environment 0ms)

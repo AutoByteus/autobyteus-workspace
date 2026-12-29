@@ -48,7 +48,7 @@ const installBriefStudio = async (builtInRoot: string): Promise<string> => {
 
 const discoverTeamSources = async (builtInRoot: string): Promise<ApplicationOwnedDefinitionSource[]> => {
   const provider = new FileApplicationBundleProvider();
-  const [bundle] = await provider.listBundles({
+  const { applications: [bundle] } = await provider.getCatalogSnapshot({
     packages: [{
       packageId: BUILT_IN_APPLICATION_PACKAGE_ID, displayName: "Platform Applications", packageRootPath: builtInRoot,
       sourceKind: "BUILT_IN", source: builtInRoot, applicationCount: 0, isPlatformOwned: true, isRemovable: false,

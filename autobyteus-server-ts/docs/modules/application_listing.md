@@ -50,7 +50,7 @@ refuses a list signed with another key). It is a key of its own, not the Extensi
 | `name`, `description`, `publisher` | the card text; `name` is also stored in the registry record |
 | `version` | `x.y.z` of the released package; a higher one is offered as an update |
 | `icon` | `data:image/(png\|svg+xml\|webp\|jpeg);base64,…`, at most 65 536 characters |
-| `translations` | optional, per app language `{ name?, description? }` |
+| `translations` | optional, per app language `{ name?, description? }`; `release` copies them from the package's `application.json` |
 | `minimumAutoByteus` | Optional release matching `^\d+\.\d+\.\d+(-[0-9A-Za-z.]+)?$`. This names the minimum release on cards, e.g. **Needs AutoByteus 1.5.16-beta.9+**. Missing or malformed values read as null. Only an entry needing a newer node exposes the minimum on its listing item. It never replaces the compatibility check below. |
 | `requires` | what the application needs from AutoByteus: key → required value (text). Today `manifestVersion`, `frontendSdkContractVersion`, `backendDefinitionContractVersion`; the node knows the supported values from `@autobyteus/application-sdk-contracts`. Only exact matches run. A lower numeric requirement shows **Made for an older AutoByteus**. Unknown keys, higher values and other mismatches take priority and show **Needs a newer AutoByteus** (with the minimum when known). Neither offers Install, Update or Reinstall |
 | `packageUrl` | an `https:` URL of the package file |

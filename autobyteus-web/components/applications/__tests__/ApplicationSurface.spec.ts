@@ -89,7 +89,7 @@ const ApplicationIframeHostStub = defineComponent({
       default: null,
     },
   },
-  emits: ['ready', 'bootstrap-delivered', 'bridge-error', 'open-link', 'voice-input'],
+  emits: ['ready', 'bootstrap-delivered', 'bridge-error', 'open-link', 'voice-input', 'computer-viewer'],
   setup(props, { expose }) {
     expose({ postVoiceInput: hostHarness.postVoice })
     return () => {
@@ -103,14 +103,11 @@ const ApplicationIframeHostStub = defineComponent({
 const buildApplication = (): ApplicationDetailRecord => ({
   id: 'bundle-app__pkg__sample-app',
   packageId: 'pkg',
-  name: 'Sample App',
-  description: 'Sample description',
+  name: '示例应用',
+  description: '示例说明',
+  manifestName: 'Sample App',
   iconAssetPath: null,
-  technicalDetails: {
-    localApplicationId: 'sample-app',
-    writable: true,
-    bundleResources: [],
-  },
+  localApplicationId: 'sample-app',
 })
 
 const mountSurface = async (): Promise<VueWrapper> => {
@@ -248,7 +245,7 @@ describe('ApplicationSurface', () => {
 
     await host.vm.$emit('ready', { applicationId, iframeLaunchId, iframeOrigin: 'null' })
     await host.vm.$emit('bootstrap-delivered', { applicationId, iframeLaunchId })
-    expect(hostHarness.dictation!.page.value).toEqual({ applicationId, iframeLaunchId })
+    expect(hostHarness.dictation!.page.value).toEqual({ applicationId, iframeLaunchId, pagePath: PAGE_PATH })
 
     await host.vm.$emit('voice-input', { kind: 'watch' })
     expect(hostHarness.handleVoice).toHaveBeenCalledWith({ kind: 'watch' })
@@ -260,6 +257,28 @@ describe('ApplicationSurface', () => {
     await wrapper.setProps({ iframeLaunchId: 'bundle-app__pkg__sample-app::iframe-launch-2' })
     expect(hostHarness.props.descriptor!.iframeLaunchId).toBe(iframeLaunchId)
     expect(hostHarness.dictation!.page.value).toBeNull()
+  })
+
+  it('autobyteus-986: hands a computer-viewer request up with the page\'s identity, only while bootstrapped and still the wanted launch', async () => {
+    const wrapper = await mountSurface()
+    const host = wrapper.getComponent(ApplicationIframeHostStub)
+    const { applicationId, iframeLaunchId } = hostHarness.props.descriptor!
+    const request = { kind: 'watch' as const }
+    const reply = vi.fn()
+    await host.vm.$emit('computer-viewer', request, reply)
+    expect(wrapper.emitted('computer-viewer')).toBeUndefined()
+
+    await host.vm.$emit('ready', { applicationId, iframeLaunchId, iframeOrigin: 'null' })
+    await host.vm.$emit('bootstrap-delivered', { applicationId, iframeLaunchId })
+    await host.vm.$emit('computer-viewer', request, reply)
+    expect(wrapper.emitted('computer-viewer')).toEqual([[
+      { page: { applicationId, iframeLaunchId, pagePath: PAGE_PATH }, request, reply },
+    ]])
+
+    await wrapper.setProps({ iframeLaunchId: `${applicationId}::iframe-launch-9` })
+    await host.vm.$emit('computer-viewer', request, reply)
+    expect(wrapper.emitted('computer-viewer')).toHaveLength(1)
+    wrapper.unmount()
   })
 
   it('autobyteus-781 in the phone presentation mounts the page, draws no overlays, reports each launch state and retries on request', async () => {

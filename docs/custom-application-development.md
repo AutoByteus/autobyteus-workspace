@@ -40,6 +40,10 @@ The four packages always carry the same version. A version records the applicati
 | 0.6.1 | 5 | 7 | 7 | 1 | 1.5.21-beta.5 |
 | 0.7.0 | 5 | 7 | 7 | 1 | 1.5.21-beta.9 |
 | 0.7.1 | 5 | 7 | 7 | 1 | 1.5.22-beta.2 |
+| 0.8.0 | 5 | 7 | 7 | 1 | 1.5.22-beta.3 |
+| 0.9.0 | 5 | 7 | 7 | 1 | 1.5.22-beta.4 |
+| 0.9.1 | 5 | 7 | 7 | 1 | 1.5.22-beta.5 |
+| 0.10.0 | 5 | 7 | 7 | 1 | 1.5.22-beta.6 |
 
 **0.4.1:** The chat panel now shows the result or error of a turn that finishes before the panel connects.
 
@@ -66,6 +70,29 @@ change.
 `applicationMemberOfRun` finds the member behind a run, so that a file or computer from a removed member can still be
 placed. The chat panel connects again after the user picks a model, so it goes on showing the agent's work; an
 application gets that after a rebuild with this SDK and a reinstall. No manifest or contract version change.
+
+**0.8.0:** On a paired phone, an application's computer opens in AutoByteus's own viewer, which zooms, types and
+pastes ([Computers](#computers)), and a computer screen reports its mode with `screen.onModeChanged`. An application
+gets this after a rebuild with this SDK and a reinstall; AutoByteus 1.5.22-beta.3 is the first with computers on the
+phone. No manifest or contract version change.
+
+**0.9.0:** A ready-made [computer viewer](#computers): `mountComputerViewer` shows the agent's computer with its state,
+Take over / Give back, Maximize and what is said when the screen ends, so an application no longer tracks who has
+control. `showComputerScreen` is unchanged. An application gets it after a rebuild with this SDK and a reinstall. No
+manifest or contract version change.
+
+**0.9.1:** A computer screen that had shown its computer now ends with `removed`, not `not-available`, when AutoByteus
+refuses it afterwards, for example when the computer was removed while a paired phone watched it in AutoByteus's viewer
+([Computers](#computers)). An application gets it after a rebuild with this SDK and a reinstall. No manifest or contract
+version change.
+
+**0.10.0:** New: `translations` in `application.json` gives an application's
+[name and description in other languages](#name-and-description-in-other-languages), and `release` puts them into the
+listing entry. AutoByteus 1.5.22-beta.6 is the first that accepts the key; an earlier one refuses a package that
+declares it. Removed: the type `ApplicationLaunchIssueCause` and the field `cause` on a launch issue, so an application
+that uses them no longer compiles. Changed with AutoByteus 1.5.22-beta.6: `requireRunnable` checks only what is saved;
+whether a runtime can run the agent is reported by the start or the first message. No manifest or contract version
+change.
 
 **Upgrading from frontend contract 6 to 7:** Update the SDK packages and devkit together and use an AutoByteus engine that supports contract 7. Set `ui.frontendSdkContractVersion` to `"7"` in `application.json`, rebuild, validate the package and reinstall it. A contract-7 engine rejects a package that still declares `"6"`. If you handle agent events directly, treat `ERROR` as the end of the turn, not as an event followed by completion.
 
@@ -232,7 +259,8 @@ application from a repository URL.
    It type-checks, packs without source maps, and writes `dist/<app-id>-<version>.tar.gz` in the layout AutoByteus
    installs: under `applications/` exactly one folder, `applications/<app-id>/` (at its root also the `README.md` the
    devkit writes), only files and folders (no links), at most 100 MiB. It prints the file's size, its sha256 and a
-   listing entry for step 3, with `<publisher>` and `packageUrl` for you to fill in. A version that is not `x.y.z`, a
+   listing entry for step 3 (with your [translations](#name-and-description-in-other-languages), when you have some),
+   with `<publisher>` and `packageUrl` for you to fill in. A version that is not `x.y.z`, a
    type error or a failed check leaves no file. `release` publishes nothing: upload the file where anyone can download
    it without signing in, for example as a release asset of your repository, and that address is the `packageUrl`.
 2. **Share the file.** Send the `.tar.gz` to a person. They save it on the computer their AutoByteus node runs on and
@@ -857,6 +885,36 @@ itself (the sandbox above is unchanged). AutoByteus opens them for it:
   0.1.2 on an older AutoByteus: plain outside links do nothing (the older host ignores the request), so say which
   AutoByteus version your application needs.
 
+## Name and description in other languages
+
+AutoByteus shows your application's `name` and `description` on its own screens: the Applications page, the
+application's page, the sidebar, the run list, the phone and others. Give them in other languages in `application.json`,
+under the optional top-level key `translations` (manifest version `5` is unchanged):
+
+```json
+"name": "Garden Planner",
+"description": "Plan your beds.",
+"translations": { "zh-CN": { "name": "花园规划", "description": "规划你的花圃。" } }
+```
+
+- Each key is a language tag in its canonical form (`zh-CN`, `fr`; not `zh-cn` or `zh_CN`). Each language has a `name`, a
+  `description` or both, each a non-empty text, and no other key. Absent, `null` or `{}` means none. Anything else is
+  refused by `validate` and `pack`, and by AutoByteus at import, naming the language and the field.
+- Your top-level `name` and `description` stay as they are. They are shown in every language you give no text for,
+  English included, and a language that gives only one of the two shows the other from there.
+- AutoByteus shows the texts of the language it is set to, and changes them at once when the user switches it. Today it
+  is in English and Chinese, and its Chinese is exactly `zh-CN`: `zh` or `zh-Hans` passes the check and is not shown. A
+  language AutoByteus does not offer is accepted and not shown.
+- Lists of applications are sorted by the name shown.
+- `release` copies `translations` into the listing entry it prints, so the card is translated before the install too.
+
+**Your page is not translated by this.** Its texts are its own, and the application name it gets when it starts is
+`name` from `application.json`, whatever AutoByteus's language is.
+
+**Versions.** `translations` needs Application SDK 0.10.0 or later and AutoByteus 1.5.22-beta.6 or later. An older
+AutoByteus refuses a package that declares the key (`contains unsupported key 'translations'`), and so do `validate` and
+`pack` of an older devkit. Declare it only when the AutoByteus you require has it. Without the key nothing changes.
+
 ## Required extensions
 
 An application can say which AutoByteus extensions it needs (autobyteus-72), so the user hears it before a feature
@@ -924,21 +982,61 @@ page and backend. Unlike the other two samples it is AGPL-3.0-only ([`LICENSING.
   "autobyteus"` is a computer with AutoByteus (its own node). `agentRunId` is the run that created it (for a team, the
   member's run: find the member with `applicationMemberOfRun(binding, agentRunId)`). A computer being removed is not
   listed.
-- **The page shows a screen** with the separate entry `@autobyteus/application-frontend-sdk/computer-screen` (it bundles
-  noVNC, so import it only where you show a screen):
+- **The page shows a computer** with the computer viewer, the separate entry
+  `@autobyteus/application-frontend-sdk/computer-viewer`: the computer's screen with its state ("View only" or "You have
+  control"), **Take over** / **Give back**, **Maximize**, and what is said when the screen ends, with **Try again** where
+  that can help. Your page keeps no mode, control buttons or screen messages of its own:
+
+  ```ts
+  import { mountComputerViewer } from "@autobyteus/application-frontend-sdk/computer-viewer";
+
+  const viewer = mountComputerViewer({ client: applicationClient, element, computerId: computer.computerId });
+  doneButton.addEventListener("click", () => { viewer.giveBack(); /* then answer the agent */ });
+  viewer.dispose(); // when the user leaves this part of your page, or before you show another computer
+  ```
+
+  - Show a `ready` computer. The viewer is put into `element` and opens in View only; after Take over the user types and
+    points on the computer, which keeps it in use.
+  - `giveBack()` gives the computer back when the user took it over with the viewer; otherwise nothing happens. Call it
+    when a button of your own ends the user's turn.
+  - The viewer is as wide as `element` and shows the screen 16:9. Give `element` a height and the viewer never grows past
+    it.
+  - Maximize fills your application's page. In View only, Escape brings the viewer back; in control, Escape goes to the
+    computer.
+  - Its colours and corners come from your CSS: `--computer-viewer-accent` (#2563eb), `--computer-viewer-surface`
+    (#fff), `--computer-viewer-subtle` (#f1f5f9), `--computer-viewer-border` (#e2e8f0), `--computer-viewer-text`
+    (#0f172a), `--computer-viewer-muted` (#64748b) and `--computer-viewer-radius` (10px). The font is your page's.
+  - It loads the screen library (noVNC) when a viewer is first mounted, so an application whose bundler splits code does
+    not load it before that.
+- **For controls of your own**, show the bare screen with the entry
+  `@autobyteus/application-frontend-sdk/computer-screen` (it bundles noVNC, so import it only where you show a screen):
 
   ```ts
   import { showComputerScreen } from "@autobyteus/application-frontend-sdk/computer-screen";
 
   const screen = showComputerScreen(applicationClient, element, computer.computerId, { mode: "view" });
   screen.setMode("control"); // "view" watches; "control" also types and points, which keeps the computer in use
+  screen.onModeChanged((mode) => { /* keep your View/Control switch in step */ });
   screen.onEnded((reason) => { /* "removed" | "not-available" | "too-many-screens" | "connection-failed" */ });
   screen.close(); // your own close does not call onEnded
   ```
 
-  Show a `ready` computer. `not-available`: not ready, removed, or not your application's. `too-many-screens`:
+  Show a `ready` computer. `not-available`: AutoByteus will not show it (not ready, removed, or not your application's)
+  and this screen never showed it. `removed`: it was removed, also when AutoByteus refuses a computer this screen had
+  shown, since a computer only goes from ready to removed (on a phone the screen counts as having shown it once
+  AutoByteus's viewer of it closed). `too-many-screens`:
   AutoByteus shows 4 screens at a time, Studio's own included. `connection-failed`: anything else, also an AutoByteus
   without computers for applications. A mode switch reconnects.
+- **On a paired phone** the page's picture is too small to work in, so AutoByteus shows the computer in its own viewer,
+  which zooms, types and pastes. It opens over your page on **Take over** and **Maximize** of the computer viewer, on
+  `setMode("control")` of a bare screen, and on a tap on the picture. When the user leaves it, the picture is back in your
+  element in View only. While your page is hidden the picture is closed and comes back in View only.
+  - With the computer viewer you write nothing for this. Control that the user takes inside AutoByteus's own viewer (one
+    opened in View only by Maximize or a tap) is not reported to your page, and `giveBack()` does not end it: it ends
+    when the user leaves that viewer.
+  - With a bare screen, its mode is what AutoByteus's viewer was opened with: follow `onModeChanged` (a mode you asked for
+    yourself is reported too, when it changes) rather than assuming the mode you set. Put the screen in an element with a
+    height and width of its own: on the phone the SDK places its picture in a box filling it.
 - **The backend** has `context.computers.list()` (the same list) and `context.computers.remove(computerId)`, which
   removes one of your computers (`COMPUTER_NOT_FOUND` for an unknown one or another's). Its agent then gets
   `COMPUTER_NOT_FOUND` from the computer tools; a `create_computer` still starting ends with
@@ -967,7 +1065,9 @@ page and backend. Unlike the other two samples it is AGPL-3.0-only ([`LICENSING.
   `COMPUTERS_UNAVAILABLE` (an AutoByteus without computers for applications, one that cannot be reached, or a refusal).
 - **Trust.** A computer runs what the agent runs; the user can watch and take control of its screen in Studio's
   Computers tab and in your page. Treat what an agent reads on a web page as untrusted input, as everywhere.
-- **Versions.** Computers need SDK 0.1.4 or later and AutoByteus 1.5.16-beta.3 or later
+- **Phone versions.** The phone's viewer and `onModeChanged` need SDK 0.8.0 or later and AutoByteus 1.5.22-beta.3 or
+  later. A page built with an earlier SDK shows the picture in itself on the phone too.
+- **Versions.** The computer viewer needs SDK 0.9.0 or later. Computers need SDK 0.1.4 or later and AutoByteus 1.5.16-beta.3 or later
   ([table above](#versions-and-compatibility)). An application built with an older SDK is not affected. A page built with
   the new SDK on an older AutoByteus gets `COMPUTERS_UNAVAILABLE` from `list()` and `connection-failed` from a screen, and an older
   backend host does not offer `context.computers`: say which AutoByteus version your application needs.

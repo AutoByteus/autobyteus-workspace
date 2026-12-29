@@ -8,6 +8,7 @@ import type {
 import { resolveApplicationStartupWindow } from "./application-bootstrap-provider.js";
 import type { ApplicationExternalLinks } from "../application-external-links.js";
 import { offerVoiceInput, type ApplicationVoiceInput } from "../application-voice-input.js";
+import { offerHostComputerViewer, type HostComputerViewer } from "../host-computer-viewer.js";
 import type {
   ApplicationStartupHandle,
   ApplicationStartupState,
@@ -40,6 +41,7 @@ export const startApplicationWithDependencies = <D extends ApplicationBackendCal
   let disposed = false;
   let externalLinks: ApplicationExternalLinks | null = null;
   let voiceInput: ApplicationVoiceInput | null = null;
+  let hostComputerViewer: HostComputerViewer | null = null;
 
   const setState = (
     nextState: ApplicationStartupState,
@@ -66,6 +68,7 @@ export const startApplicationWithDependencies = <D extends ApplicationBackendCal
       setState("starting_application");
       externalLinks = provider.createExternalLinks();
       voiceInput = provider.createVoiceInput();
+      hostComputerViewer = provider.createHostComputerViewer();
 
       const applicationClient = createApplicationClient<D>({
         applicationId: runtimeBootstrap.application.applicationId,
@@ -78,6 +81,7 @@ export const startApplicationWithDependencies = <D extends ApplicationBackendCal
         }),
       });
       if (voiceInput) offerVoiceInput(applicationClient, voiceInput);
+      if (hostComputerViewer) offerHostComputerViewer(applicationClient, hostComputerViewer);
       await Promise.resolve(options.onBootstrapped({
         runtimeBootstrap,
         applicationClient,
@@ -107,6 +111,7 @@ export const startApplicationWithDependencies = <D extends ApplicationBackendCal
       abortController.abort();
       externalLinks?.dispose();
       voiceInput?.dispose();
+      hostComputerViewer?.dispose();
     },
     getState: () => state,
   };

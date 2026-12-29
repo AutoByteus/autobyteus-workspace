@@ -111,7 +111,7 @@ class DesktopFullScreenController(private val display: Display, private val sdkI
     }
 
     companion object {
-        /** The viewer's stage colour (`MobileNodeDesktop`, `#1e1e1e`). */
+        /** The viewer's stage colour (`MobileDesktopViewer`, `#1e1e1e`). */
         const val STAGE_COLOR: Int = 0xFF1E1E1E.toInt()
 
         fun forActivity(activity: Activity): DesktopFullScreenController =

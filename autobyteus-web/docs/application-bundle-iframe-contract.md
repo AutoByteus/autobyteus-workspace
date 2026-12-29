@@ -133,6 +133,44 @@ export type ApplicationBootstrapPayload = {
 }
 ```
 
+## Computer viewer request and update
+
+Since autobyteus-986 the page can ask the host to show one of its application's computers in the host's own screen
+viewer. Only the phone's application host has one. The contract version stays `4` (an older page never sends the
+request; an older host, the desktop and a standalone host never answer it, and the page keeps the picture in itself).
+
+```ts
+// page → host
+{
+  channel: 'autobyteus.application.host',
+  contractVersion: '4',
+  eventName: 'autobyteus.application.ui.computer-viewer',
+  payload: { applicationId: string, iframeLaunchId: string, request:            // exactly these keys
+    | { kind: 'watch' }                                                        // is there a viewer?
+    | { kind: 'open', viewId: string, computerId: string, mode: 'view' | 'control' }
+    | { kind: 'close', viewId: string } }
+}
+// host → page
+{
+  channel: 'autobyteus.application.host',
+  contractVersion: '4',
+  eventName: 'autobyteus.application.host.computer-viewer',
+  payload: { applicationId: string, iframeLaunchId: string, update:             // exactly these keys
+    | { kind: 'available' }                                                    // the answer to `watch`
+    | { kind: 'closed', viewId: string } }                                     // that view is over, or was refused
+}
+```
+
+- `computerId` is an ID from the page's computer list, never an address. The host builds the stream's address from its
+  own page path, so a page cannot point the viewer elsewhere, and the node's ownership check decides whether the
+  computer is the application's. The viewer gives the page nothing but `closed`.
+- `ApplicationIframeHost.vue` accepts a request only from its own iframe's window, origin `"null"`, for its own
+  `applicationId` and `iframeLaunchId`, and logs the kind and those IDs only. `ApplicationSurface.vue` passes it up only
+  for the current bootstrapped page, to the phone's `composables/mobile/useMobileApplicationComputer.ts`, which opens
+  the viewer only for the application on screen, with nothing over it, one at a time.
+- The SDK sends these for `showComputerScreen` and its computer viewer (`mountComputerViewer`); what application authors
+  need to know is written once, in [Computers](../../docs/custom-application-development.md#computers).
+
 The payload intentionally does **not** contain a platform-owned execution id, app session id, or prelaunched runtime summary. `iframeLaunchId` is not a durable app instance, run, or business identity.
 
 ### One page base (autobyteus-752)
@@ -147,7 +185,8 @@ base, so the frontend SDK can derive the page's other URLs without a new bootstr
   `GET <HTTP page base>/computers` → `200 { computers }`; the standalone host answers
   `409 { code: "COMPUTERS_NEED_STUDIO", message: "Computers need AutoByteus Studio." }`.
 - WebSocket page base = `agentCommunicationWebSocketBaseUrl` without its last path segment. A computer's desktop
-  stream is `<WS page base>/computers/<computerId>/desktop?mode=view|control` (Studio only; owner-only, like the list).
+  stream is `<WS page base>/computers/<computerId>/desktop?mode=view|control` (Studio only; like the list, for the
+  owner and, on a paired phone, with the phone's page pass).
   Its closes: 4400 an invalid request or viewer protocol, 4404 a computer that is unknown, not ready, removed or not this
   application's, 4429 too many streams on the node, 4502 the computer's desktop went away. With a `null`
   agent-communication base the SDK's screen ends with `connection-failed`.

@@ -11,7 +11,7 @@ export type AgentPackageDefinitionKind = (typeof AGENT_PACKAGE_DEFINITION_KINDS)
 export const AGENT_PACKAGE_DEFINITION_LISTS = ["agents", "agent_teams", "agent_orgs", "agent_packages"] as const;
 export type AgentPackageDefinitionList = (typeof AGENT_PACKAGE_DEFINITION_LISTS)[number];
 
-export type DefinitionLoadIssueCode =
+type DefinitionLoadIssueCode =
   | "DEFINITION_CONTRACT_INVALID"
   | "DEFINITION_FAMILY_MISMATCH"
   | "DEFINITION_SOURCE_UNAVAILABLE"
@@ -104,7 +104,6 @@ export type DefinitionFolderReadContext<K extends AgentPackageDefinitionKind> = 
 
 /** Lists and reads the definition folders of one kind (agent folders, team folders or org folders). */
 export interface DefinitionFolderReader<K extends AgentPackageDefinitionKind> {
-  readonly kind: K;
   /** Definition folder IDs present under the given package folders, in precedence order. */
   listFolderIds(roots: readonly RegisteredPackageRoot[]): Promise<readonly string[]>;
   readFolder(folderId: string, context: DefinitionFolderReadContext<K>): Promise<DefinitionFolderReadResult>;

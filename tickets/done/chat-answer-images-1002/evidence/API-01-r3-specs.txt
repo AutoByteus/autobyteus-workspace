@@ -1,0 +1,11 @@
+# check: API-01 (round 3): the specs that name the feed or its host and lie outside IMP-18's folders, with the new touch-end spec (AC-014, UC-008)
+# command: (cd autobyteus-web; env -i PATH HOME TMPDIR NUXT_TEST=true pnpm exec vitest run components/layout/__tests__/WorkspaceToolShell.spec.ts components/workspace/agent/__tests__/conversation-view/AgentConversationFeed.touchEnd.spec.ts localization/messages/__tests__/eventMonitorFeedCatalog.spec.ts)
+# commit: 311457ade6 (app source 3f842d9a52)
+# environment: Darwin 25.6.0 arm64, Node v22.23.1
+# date: 2026-12-29T15:29Z
+ ✓ localization/messages/__tests__/eventMonitorFeedCatalog.spec.ts (1 test) 2ms
+ ✓ components/workspace/agent/__tests__/conversation-view/AgentConversationFeed.touchEnd.spec.ts (6 tests) 60ms
+ ✓ components/layout/__tests__/WorkspaceToolShell.spec.ts (15 tests) 354ms
+ Test Files  3 passed (3)
+      Tests  22 passed (22)
+exit 0

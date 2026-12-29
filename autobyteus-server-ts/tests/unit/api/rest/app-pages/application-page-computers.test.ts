@@ -58,12 +58,13 @@ describe("an application page's computer list (Studio)", () => {
     expect(computers.list).not.toHaveBeenCalled();
   });
 
-  it("NAS-71 a phone is refused 403 NODE_ROUTE_NOT_PERMITTED and no credential 401, before the service", async () => {
-    const phone = await get(pageUrl(APP_A), { authorization: `Bearer ${PHONE}` });
-    expect(phone.statusCode).toBe(403);
-    expect(phone.json()).toMatchObject({ code: "NODE_ROUTE_NOT_PERMITTED" });
+  it("NAS-71 a paired phone gets the path's application's computers (autobyteus-986); no credential is 401 before the service", async () => {
     expect((await get(pageUrl(APP_A), {})).statusCode).toBe(401);
     expect(computers.list).not.toHaveBeenCalled();
+    const phone = await get(pageUrl(APP_A), { authorization: `Bearer ${PHONE}` });
+    expect(phone.statusCode).toBe(200);
+    expect(phone.json()).toEqual({ computers: [COMPUTER] });
+    expect(computers.list).toHaveBeenCalledExactlyOnceWith(APP_A);
   });
 
   it("a failure of the service is not a contract answer (the page reads it as COMPUTERS_UNAVAILABLE)", async () => {

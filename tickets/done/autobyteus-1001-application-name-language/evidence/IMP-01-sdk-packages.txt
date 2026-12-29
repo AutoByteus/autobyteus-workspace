@@ -1,0 +1,21 @@
+==== excerpt of /tmp/imp1001/logs/IMP-01-contracts.log
+# check: IMP-01
+# command: (cd <repository root>; pnpm -C autobyteus-application-sdk-contracts test)
+# commit: 0dbf7a05df
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-29 08:00 CET, load 32.72 33.30 32.06
+# tests 32
+# pass 32
+# fail 0
+exit 0
+
+==== excerpt of /tmp/imp1001/logs/IMP-01-devkit.log
+# check: IMP-01
+# command: (cd <repository root>; pnpm -C autobyteus-application-devkit test)
+# commit: 0dbf7a05df
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-29 08:00 CET, load 32.72 33.30 32.06
+# tests 129
+# pass 129
+# fail 0
+exit 0

@@ -122,6 +122,7 @@ import { useAgentTeamDefinitionStore, type AgentTeamDefinition } from '~/stores/
 import AgentTeamCard from '~/components/agentTeams/AgentTeamCard.vue';
 import DefinitionProblemsNotice from '~/components/definitions/DefinitionProblemsNotice.vue';
 import { useRunStart } from '~/composables/runSettings/useRunStart';
+import { useApplicationStore } from '~/stores/applicationStore';
 import { useServerSettingsStore } from '~/stores/serverSettings';
 import {
   FEATURED_CATALOG_ITEMS_SETTING_KEY,
@@ -134,6 +135,7 @@ const emit = defineEmits(['navigate']);
 const store = useAgentTeamDefinitionStore();
 const runStart = useRunStart();
 const serverSettingsStore = useServerSettingsStore();
+const applicationStore = useApplicationStore();
 
 const teamDefinitions = computed(() => store.rootAgentTeamDefinitions);
 const loading = computed(() => store.loading);
@@ -154,6 +156,7 @@ const filteredTeamDefinitions = computed(() => {
     teamDef.name.toLowerCase().includes(query)
     || (teamDef.description || '').toLowerCase().includes(query)
     || (teamDef.ownerApplicationName || '').toLowerCase().includes(query)
+    || applicationStore.nameOf(teamDef.ownerApplicationId, teamDef.ownerApplicationName || '').toLowerCase().includes(query)
     || (teamDef.ownerPackageId || '').toLowerCase().includes(query)
   ));
 });

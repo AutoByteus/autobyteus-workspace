@@ -1,0 +1,33 @@
+const A = 'cmp_9246e1955d', B = 'cmp_d2d90d8c6e';
+const row = (id) => frame.locator('[data-computers] li.computer').filter({ hasText: id });
+const ended = async () => { for (let i = 0; i < 120; i++) { const l = await h.look(); if (l.says) return l; await h.sleep(250); } return h.look(); };
+const brief = async (l) => ({ says: l.says, retry: l.retry, bar: l.bar, maximized: l.maximized, canvases: l.canvases, focus: l.focus, viewerFrame: l.frame, listed: await frame.evaluate(() => [...document.querySelectorAll('[data-computers] li.computer code')].map((e) => e.textContent)), events: await frame.evaluate(() => [...document.querySelectorAll('[data-events] li')].slice(0, 3).map((e) => e.textContent.replace(/^[^·]*· /, ''))), streams: await streams() });
+const out = {};
+// (a) watching in view, the user presses the page's Remove for the computer shown.
+await row(B).getByRole('button', { name: 'Show' }).click(); await picture(); await h.sleep(1500);
+out.watchingB = { state: (await h.look()).state, streams: await streams() };
+await row(B).getByRole('button', { name: 'Remove' }).click();
+out.removedInView = await brief(await ended());
+await h.sleep(4000);
+out.removedInViewLater = await brief(await h.look());
+await shot('API-13-desktop-1-removed-in-view');
+// (b) maximized and in control, the agent destroys the computer.
+await row(A).getByRole('button', { name: 'Show' }).click(); await picture(); await h.sleep(1500);
+await frame.locator('section.acv .acv-take').click(); await h.sleep(1500);
+await frame.locator('section.acv .acv-icon').click(); await h.sleep(1500);
+const before = await h.look();
+out.controllingA = { state: before.state, maximized: before.maximized, focus: before.focus, streams: await streams() };
+await shot('API-13-desktop-2-before-agent-destroys');
+const asked = ctl(`/ask?app=current&tool=destroy_computer&args=${encodeURIComponent(JSON.stringify({ computerId: A }))}`);
+out.removedInControl = await brief(await ended());
+const answer = await asked;
+out.destroyTool = { sent: answer.sent, ok: answer.ok, result: answer.result, error: answer.error };
+await h.sleep(3000);
+out.removedInControlLater = await brief(await h.look());
+await shot('API-13-desktop-3-removed-while-controlling');
+const address = h.hide(page.url()).slice(-80);
+await page.keyboard.press('Escape'); await h.sleep(1500);
+out.escapeAfter = { studioStays: h.hide(page.url()).slice(-80) === address, frameStillThere: !!h.frame(), says: (await h.look()).says };
+out.computers = (await ctl('/computers')).computers.map((c) => `${c.computerId}:${c.state}`);
+out.dialogs = h.dialogs; out.errors = h.consoleLines.filter((l) => / error |pageerror/.test(l)).slice(-6);
+return out;

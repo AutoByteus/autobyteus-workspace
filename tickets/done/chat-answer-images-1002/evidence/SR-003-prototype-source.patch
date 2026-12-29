@@ -1,0 +1,528 @@
+diff --git a/autobyteus-web/components/conversation/segments/renderer/MarkdownRenderer.vue b/autobyteus-web/components/conversation/segments/renderer/MarkdownRenderer.vue
+index d2624ab688..904dcd9ea9 100644
+--- a/autobyteus-web/components/conversation/segments/renderer/MarkdownRenderer.vue
++++ b/autobyteus-web/components/conversation/segments/renderer/MarkdownRenderer.vue
+@@ -20,9 +20,11 @@
+ <script setup lang="ts">
+ import { hasLongUnbrokenRun } from '~/utils/text/longUnbrokenRun';
+ import { openExternalLink } from '~/utils/externalLink';
+-import { computed, ref, watch, onMounted, nextTick } from 'vue';
++import { computed, ref, watch, onMounted } from 'vue';
+ import { useMarkdownSegments } from '~/composables/useMarkdownSegments';
+ import { useAuthorizedObjectUrlMap } from '~/composables/useAuthorizedObjectUrl';
++import { useLoadedPictures } from '~/composables/useLoadedPictures';
++import { useKeepPlace } from '~/composables/workspace/useKeepPlace';
+ import { useLocalization } from '~/composables/useLocalization';
+ import { useRunViewFiles } from '~/composables/remoteRuns/remoteRunFile';
+ import type { MarkdownImageResourceResolver } from '~/utils/markdownImageResource';
+@@ -67,30 +69,44 @@ const segments = computed(() => parsedSegments.value);
+ 
+ const markdownRendererContainer = ref<HTMLElement | null>(null);
+ 
++const keepPlace = useKeepPlace();
++const managedImages = () => [...markdownRendererContainer.value?.querySelectorAll<HTMLImageElement>('img[data-markdown-image-source]') ?? []];
++const addressOf = (image: HTMLImageElement): string | null => {
++  const resolvedUrl = resolvedUrlsBySource.value[image.dataset.markdownImageSource ?? ''];
++  return resolvedUrl ? `${resolvedUrl}${image.dataset.markdownImageFragment ?? ''}` : null;
++};
++/** The pictures already on the page: drawn again, one is put in at once and no place changes. */
++const shownAddresses = new Set<string>();
++const putPicture = (image: HTMLImageElement, address: string) => {
++  shownAddresses.add(address);
++  if (image.getAttribute('src') !== address) image.src = address;
++};
++/** A picture that has just been loaded, at each place that names it: the feed around it keeps its place. */
++const arrive = (image: HTMLImageElement, address: string) => {
++  keepPlace(image, () => { if (addressOf(image) === address) putPicture(image, address); });
++};
++const bindManagedImage = (image: HTMLImageElement) => {
++  const address = addressOf(image);
++  const load = address ? loadedPictures.loadOf(address) : null;
++  if (!address || load !== 'loaded') image.removeAttribute('src');
++  else if (shownAddresses.has(address)) putPicture(image, address);
++  else arrive(image, address);
++  if (load === 'failed' || errorsBySource.value[image.dataset.markdownImageSource ?? '']) image.dataset.markdownImageError = 'load-failed';
++  else image.removeAttribute('data-markdown-image-error');
++};
+ const applyManagedImageBindings = () => {
+-  const container = markdownRendererContainer.value;
+-  if (!container) return;
+-
+-  const managedImages = container.querySelectorAll<HTMLImageElement>(
+-    'img[data-markdown-image-source]',
+-  );
+-  for (const image of managedImages) {
+-    const source = image.dataset.markdownImageSource ?? '';
+-    const resolvedUrl = resolvedUrlsBySource.value[source];
+-    if (resolvedUrl) {
+-      const src = `${resolvedUrl}${image.dataset.markdownImageFragment ?? ''}`;
+-      // A picture that is shown is left alone when another one arrives.
+-      if (image.getAttribute('src') !== src) image.src = src;
+-    } else {
+-      image.removeAttribute('src');
+-    }
+-    if (errorsBySource.value[source]) image.dataset.markdownImageError = 'load-failed';
+-    else image.removeAttribute('data-markdown-image-error');
+-  }
++  const images = managedImages();
++  loadedPictures.keepOnly(new Set(images.map(addressOf).filter((address): address is string => address !== null)));
++  images.forEach(bindManagedImage);
+ };
+-
+-const applyPostRenderEffects = async () => {
+-  await nextTick();
++const loadedPictures = useLoadedPictures((address) => {
++  const images = managedImages().filter((image) => addressOf(image) === address);
++  if (loadedPictures.loadOf(address) === 'loaded') images.forEach((image) => arrive(image, address));
++  else images.forEach(bindManagedImage);
++});
++
++// In the flush that drew the message, before anything measures it: a picture already shown keeps its size.
++const applyPostRenderEffects = () => {
+   applyManagedImageBindings();
+   applyFileActionAccessibility();
+ };
+@@ -181,7 +197,7 @@ const handleKeydown = (event: KeyboardEvent) => {
+ };
+ 
+ onMounted(applyPostRenderEffects);
+-watch(segments, applyPostRenderEffects, { deep: true });
++watch(segments, applyPostRenderEffects, { deep: true, flush: 'post' });
+ watch(
+   [resolvedUrlsBySource, errorsBySource],
+   applyManagedImageBindings,
+diff --git a/autobyteus-web/components/workspace/agent/AgentConversationFeed.vue b/autobyteus-web/components/workspace/agent/AgentConversationFeed.vue
+index 4d5f91f337..4449bddca6 100644
+--- a/autobyteus-web/components/workspace/agent/AgentConversationFeed.vue
++++ b/autobyteus-web/components/workspace/agent/AgentConversationFeed.vue
+@@ -62,7 +62,8 @@
+ </template>
+ 
+ <script setup lang="ts">
+-import { computed, getCurrentInstance, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
++import { computed, getCurrentInstance, nextTick, onBeforeUnmount, onMounted, onUpdated, ref, watch } from 'vue';
++import { useOncePerFrame } from '~/composables/useOncePerFrame';
+ import { Icon } from '@iconify/vue';
+ import type { Conversation, UserMessage } from '~/types/conversation';
+ import type { CompactionActivity } from '~/types/activity/RunActivity';
+@@ -72,7 +73,7 @@ import type { ConversationFileLink } from '~/utils/eventMonitorFilePaths/absolut
+ import EventMonitorLatestRow from './EventMonitorLatestRow.vue';
+ import type { EarlierHistoryState } from '~/services/agentStreaming/earlierHistory';
+ import { useOwnSendFollow } from '~/composables/workspace/useOwnSendFollow';
+-import { useLatestEdgeFollow } from '~/composables/workspace/useLatestEdgeFollow';
++import { provideKeepPlace } from '~/composables/workspace/useKeepPlace';
+ 
+ const props = withDefaults(defineProps<{
+   conversation: Conversation;
+@@ -114,6 +115,7 @@ const emit = defineEmits<{
+   (event: 'back-to-latest'): void;
+ }>();
+ 
++const NEAR_BOTTOM_THRESHOLD_PX = 40;
+ const TOP_TRIGGER_PX = 24;
+ const TOP_REARM_PX = 96;
+ const DIRECT_INPUT_EFFECT_MS = 200;
+@@ -134,6 +136,7 @@ type EarlierPageAnchor = { scrollHeight: number; scrollTop: number; visualId: st
+ const runId = computed(() => props.runId || props.conversation.id);
+ const instanceUid = getCurrentInstance()?.uid ?? Math.floor(Math.random() * 1_000_000);
+ const conversationScrollContainerId = computed(() => `agent-conversation-scroll-${runId.value}-${instanceUid}`);
++const shouldStickToBottom = ref(true);
+ const hasUnseenActivity = ref(false);
+ const revisionBaseline = ref(props.presentationRevision);
+ const pendingAnchor = ref<EarlierPageAnchor | null>(null);
+@@ -148,7 +151,7 @@ const loadingDotDelays = ['0ms', '120ms', '240ms'];
+ const readingHistory = computed(() => props.historyState === 'loading' || props.historyState === 'renewing');
+ const feedItems = computed(() => buildRecentEventMonitorPresentation(props.conversation, props.compactionActivities, props.pendingMessages));
+ // For unseen new rows, and to leave the earlier pages read while away from the latest (DEC-006).
+-const showJumpToLatest = computed(() => hasUnseenActivity.value || (props.earlierPagesLoaded && !following.value));
++const showJumpToLatest = computed(() => hasUnseenActivity.value || (props.earlierPagesLoaded && !shouldStickToBottom.value));
+ const totalUsageText = computed(() => getRecentEventMonitorTotalUsageText(feedItems.value));
+ 
+ let nextIntentId = 0, lastDirectInputAt = 0;
+@@ -252,10 +255,17 @@ const writeScrollTop = (write: (el: HTMLElement) => void): void => {
+   void settleScrollWork(epoch);
+ };
+ 
+-const { following, readPosition, scrollToLatest, follow } = useLatestEdgeFollow({
+-  container: getConversationScrollContainer, content: conversationContent, writeScrollTop,
+-});
+-watch(following, isFollowing => { if (isFollowing) hasUnseenActivity.value = false; }, { flush: 'sync' });
++const getDistanceFromBottom = (el: HTMLElement): number => el.scrollHeight - el.scrollTop - el.clientHeight;
++const isNearBottom = (el: HTMLElement): boolean => getDistanceFromBottom(el) <= NEAR_BOTTOM_THRESHOLD_PX;
++provideKeepPlace({ container: getConversationScrollContainer, content: () => conversationContent.value, isAtLatest: isNearBottom, isTouched: () => activeTouch });
++const updatePinnedStateFromScrollPosition = (el?: HTMLElement | null): void => {
++  const target = el ?? getConversationScrollContainer();
++  if (!target) return;
++  shouldStickToBottom.value = isNearBottom(target);
++  if (shouldStickToBottom.value) hasUnseenActivity.value = false;
++};
++const scrollToBottom = (): void => { writeScrollTop(el => { el.scrollTop = el.scrollHeight; }); };
++const followLatest = (): void => { shouldStickToBottom.value = true; hasUnseenActivity.value = false; void nextTick(scrollToBottom); };
+ const captureAnchor = (): EarlierPageAnchor | null => {
+   const el = getConversationScrollContainer();
+   if (!el) return null;
+@@ -303,7 +313,7 @@ const jumpToLatest = (): void => {
+   beginScrollWork();
+   if (props.earlierPagesLoaded) emit('back-to-latest');
+   pendingAnchor.value = null;
+-  follow();
++  followLatest();
+ };
+ 
+ const inputCanQualifyScroll = (session: IntentSession, inputAt: number): boolean => {
+@@ -328,9 +338,8 @@ const maybeRequestEarlier = (el: HTMLElement): void => {
+ };
+ const handleConversationScroll = (event: Event): void => {
+   const el = event.currentTarget as HTMLElement | null;
+-  if (!el) return;
+-  readPosition(el);
+-  maybeRequestEarlier(el);
++  updatePinnedStateFromScrollPosition(el);
++  if (el) maybeRequestEarlier(el);
+ };
+ const handleWheelInput = (event: WheelEvent): void => {
+   if (!isTrusted(event)) return;
+@@ -417,11 +426,17 @@ const handlePointerCancel = (event: PointerEvent): void => {
+   if (gateMode.value === 'blocked') void settleScrollWork(scrollWorkEpoch.value);
+ };
+ 
++const syncAutoScrollIfPinned = (): void => {
++  const el = getConversationScrollContainer();
++  if (!el || !shouldStickToBottom.value || isNearBottom(el)) return;
++  scrollToBottom();
++};
++const scheduleAutoScrollCheck = useOncePerFrame(syncAutoScrollIfPinned); // a layout read: once per frame (autobyteus-358)
+ const resetForSubject = (): void => {
+   beginScrollWork();
+   pendingAnchor.value = null;
+   revisionBaseline.value = props.presentationRevision;
+-  follow();
++  followLatest();
+ };
+ const invalidateForLostInteraction = (): void => {
+   activeTouch = false;
+@@ -440,8 +455,9 @@ onMounted(() => {
+   window.addEventListener('pointerup', handlePointerUp as EventListener);
+   window.addEventListener('pointercancel', handlePointerCancel as EventListener);
+   document.addEventListener('visibilitychange', handleVisibilityChange);
+-  scrollToLatest();
++  scrollToBottom();
+ });
++onUpdated(scheduleAutoScrollCheck);
+ onBeforeUnmount(() => {
+   window.removeEventListener('blur', invalidateForLostInteraction);
+   window.removeEventListener('pointerup', handlePointerUp as EventListener);
+@@ -453,7 +469,7 @@ onBeforeUnmount(() => {
+ });
+ 
+ watch(() => [props.conversation.id, props.runId], resetForSubject);
+-useOwnSendFollow(() => [...props.conversation.messages, ...props.pendingMessages], follow); // DC-007
++useOwnSendFollow(() => [...props.conversation.messages, ...props.pendingMessages], followLatest); // DC-007
+ watch(() => props.presentationRevision, revision => {
+   if (revision <= revisionBaseline.value) {
+     revisionBaseline.value = revision;
+@@ -463,7 +479,7 @@ watch(() => props.presentationRevision, revision => {
+   revisionBaseline.value = revision;
+   // A loaded earlier page is not new activity: the anchor keeps what the person reads in place.
+   if (pendingAnchor.value) return;
+-  if (following.value) void nextTick(scrollToLatest);
++  if (shouldStickToBottom.value) void nextTick(scrollToBottom);
+   else hasUnseenActivity.value = true;
+ });
+ watch(readingHistory, reading => {
+diff --git a/autobyteus-web/composables/__tests__/conversation-view/useLatestEdgeFollow.spec.ts b/autobyteus-web/composables/__tests__/conversation-view/useLatestEdgeFollow.spec.ts
+deleted file mode 100644
+index 37e35350a6..0000000000
+--- a/autobyteus-web/composables/__tests__/conversation-view/useLatestEdgeFollow.spec.ts
++++ /dev/null
+@@ -1,111 +0,0 @@
+-// autobyteus-1002 REQ-004: a feed at its latest message stays there when its content grows, a picture that arrives late
+-// included; only the reader's own move up stops it.
+-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+-import { defineComponent, h, nextTick, ref } from 'vue';
+-import { mount } from '@vue/test-utils';
+-import { useLatestEdgeFollow } from '~/composables/workspace/useLatestEdgeFollow';
+-
+-const VIEW_HEIGHT = 400;
+-let contentResized: () => void;
+-const disconnect = vi.fn();
+-
+-beforeEach(() => {
+-  disconnect.mockReset();
+-  vi.stubGlobal('ResizeObserver', class {
+-    constructor(callback: () => void) { contentResized = callback; }
+-    observe() {}
+-    disconnect = disconnect;
+-  });
+-});
+-afterEach(() => { vi.unstubAllGlobals(); });
+-
+-/** A feed as a browser scrolls it: its position never passes its bottom. */
+-const mountFeed = (contentHeight: number) => {
+-  let height = contentHeight;
+-  let top = 0;
+-  const el = document.createElement('div');
+-  Object.defineProperties(el, {
+-    scrollHeight: { get: () => height },
+-    clientHeight: { value: VIEW_HEIGHT },
+-    scrollTop: { get: () => top, set: (value: number) => { top = Math.max(0, Math.min(value, height - VIEW_HEIGHT)); } },
+-  });
+-  let follow!: ReturnType<typeof useLatestEdgeFollow>;
+-  const wrapper = mount(defineComponent({
+-    setup() {
+-      const content = ref<HTMLElement | null>(null);
+-      follow = useLatestEdgeFollow({ container: () => el, content, writeScrollTop: (write) => write(el) });
+-      return () => h('div', { ref: content });
+-    },
+-  }));
+-  follow.scrollToLatest();
+-  return {
+-    follow, wrapper,
+-    fromBottom: () => height - top - VIEW_HEIGHT,
+-    top: () => top,
+-    setHeight: (next: number) => { height = next; el.scrollTop = top; },
+-    scrollBy: (delta: number) => { el.scrollTop = top + delta; follow.readPosition(el); },
+-    scrollEvent: () => follow.readPosition(el),
+-  };
+-};
+-
+-describe('useLatestEdgeFollow', () => {
+-  it('stays at the latest message when a picture makes the content taller', () => {
+-    const feed = mountFeed(1_000);
+-    feed.setHeight(1_490);
+-    contentResized();
+-    expect(feed.fromBottom()).toBe(0);
+-  });
+-
+-  it('keeps following when the browser reports a scroll after the content grew and before the feed moved', () => {
+-    const feed = mountFeed(1_000);
+-    feed.setHeight(1_490);
+-    feed.scrollEvent();
+-    expect(feed.follow.following.value).toBe(true);
+-    contentResized();
+-    expect(feed.fromBottom()).toBe(0);
+-  });
+-
+-  it('keeps following through a small shrink (the picture\'s name goes) that the browser reports after the growth', () => {
+-    const feed = mountFeed(1_000);
+-    feed.setHeight(976);
+-    contentResized();
+-    feed.setHeight(1_466);
+-    feed.scrollEvent();
+-    contentResized();
+-    expect(feed.fromBottom()).toBe(0);
+-  });
+-
+-  it('leaves a reader who moved up where they are, also when more arrives, until they return', () => {
+-    const feed = mountFeed(2_000);
+-    feed.scrollBy(-500);
+-    expect(feed.follow.following.value).toBe(false);
+-    feed.setHeight(2_490);
+-    contentResized();
+-    expect(feed.top()).toBe(1_100);
+-
+-    feed.scrollBy(1_000);
+-    expect(feed.follow.following.value).toBe(true);
+-    feed.setHeight(2_600);
+-    contentResized();
+-    expect(feed.fromBottom()).toBe(0);
+-  });
+-
+-  it('follows again on request, and a shorter conversation\'s bottom replaces the old edge', async () => {
+-    const feed = mountFeed(5_000);
+-    feed.scrollBy(-500);
+-    feed.setHeight(1_000); // another run in the same feed
+-    feed.follow.follow();
+-    await nextTick();
+-    expect(feed.fromBottom()).toBe(0);
+-    // With the old run's edge (4,600) every position of this one would read as a move up.
+-    feed.setHeight(1_490);
+-    feed.scrollEvent();
+-    expect(feed.follow.following.value).toBe(true);
+-  });
+-
+-  it('stops observing the content on unmount', () => {
+-    const feed = mountFeed(1_000);
+-    feed.wrapper.unmount();
+-    expect(disconnect).toHaveBeenCalledTimes(1);
+-  });
+-});
+diff --git a/autobyteus-web/composables/useLoadedPictures.ts b/autobyteus-web/composables/useLoadedPictures.ts
+new file mode 100644
+index 0000000000..89084f15f3
+--- /dev/null
++++ b/autobyteus-web/composables/useLoadedPictures.ts
+@@ -0,0 +1,32 @@
++import { onBeforeUnmount } from 'vue';
++
++export type PictureLoad = 'loading' | 'loaded' | 'failed';
++
++/**
++ * Loads pictures off the page (autobyteus-1002): one that is loaded has its full size in the step that puts it on the
++ * page, also when its message is drawn again. `settled` is called once per address, when it is loaded or has failed.
++ */
++export const useLoadedPictures = (settled: (address: string) => void): {
++  loadOf: (address: string) => PictureLoad;
++  keepOnly: (addresses: ReadonlySet<string>) => void;
++} => {
++  const loads = new Map<string, { image: HTMLImageElement; state: PictureLoad }>();
++  const start = (address: string): PictureLoad => {
++    const load = { image: new Image(), state: 'loading' as PictureLoad };
++    loads.set(address, load);
++    const settle = (state: PictureLoad) => () => {
++      if (loads.get(address) !== load) return;
++      load.state = state;
++      settled(address);
++    };
++    load.image.onload = settle('loaded');
++    load.image.onerror = settle('failed');
++    load.image.src = address;
++    return load.state;
++  };
++  onBeforeUnmount(() => loads.clear());
++  return {
++    loadOf: (address) => loads.get(address)?.state ?? start(address),
++    keepOnly: (addresses) => { for (const address of [...loads.keys()]) if (!addresses.has(address)) loads.delete(address); },
++  };
++};
+diff --git a/autobyteus-web/composables/workspace/useKeepPlace.ts b/autobyteus-web/composables/workspace/useKeepPlace.ts
+new file mode 100644
+index 0000000000..d1055e6ce6
+--- /dev/null
++++ b/autobyteus-web/composables/workspace/useKeepPlace.ts
+@@ -0,0 +1,63 @@
++import { inject, onBeforeUnmount, provide, type InjectionKey } from 'vue';
++
++/** Makes `change`, which gives `picture` its size, and leaves what the person sees where it stands. */
++export type KeepPlace = (picture: Element, change: () => void) => void;
++
++const KEEP_PLACE_KEY: InjectionKey<KeepPlace> = Symbol('keepPlace');
++const REST_CHECK_MS = 50;
++const REST_CHECKS = 3;
++
++/**
++ * A scrolling feed keeps its place when a picture arrives in it (autobyteus-1002): at its latest message it stays there;
++ * a reader below the picture keeps their line; a picture on the screen or below it opens in place. The place is measured,
++ * the picture put in and the place corrected in one step; where the browser has corrected it, nothing is left to do.
++ * iOS drops a correction made under a finger and ends a glide at one, so a picture that needs one waits for rest: it is
++ * above the view, or the feed is at its latest message, and nobody misses it there.
++ */
++export const provideKeepPlace = (feed: Readonly<{
++  container: () => HTMLElement | null;
++  content: () => HTMLElement | null;
++  isAtLatest: (container: HTMLElement) => boolean;
++  isTouched: () => boolean;
++}>): void => {
++  const waiting: { picture: Element; change: () => void }[] = [];
++  let restTimer: ReturnType<typeof setInterval> | null = null;
++
++  const isAbove = (picture: Element, container: HTMLElement): boolean =>
++    picture.getBoundingClientRect().top < container.getBoundingClientRect().top;
++  const put = (picture: Element, change: () => void): void => {
++    const container = feed.container();
++    const content = feed.content();
++    if (!container || !content || (!isAbove(picture, container) && !feed.isAtLatest(container))) return change();
++    const bottom = content.getBoundingClientRect().bottom;
++    change();
++    const moved = content.getBoundingClientRect().bottom - bottom;
++    if (Math.abs(moved) >= 1) container.scrollTop += moved; // less is the browser's rounding
++  };
++  const stopWaiting = (): void => { if (restTimer) clearInterval(restTimer); restTimer = null; };
++  const putAtRest = (): void => {
++    let top = feed.container()?.scrollTop;
++    let restingChecks = 0;
++    restTimer = setInterval(() => {
++      const now = feed.container()?.scrollTop;
++      restingChecks = !feed.isTouched() && now === top ? restingChecks + 1 : 0;
++      top = now;
++      if (restingChecks < REST_CHECKS) return;
++      stopWaiting();
++      for (const { picture, change } of waiting.splice(0)) if (picture.isConnected) put(picture, change);
++    }, REST_CHECK_MS);
++  };
++  onBeforeUnmount(() => { stopWaiting(); waiting.length = 0; });
++
++  provide(KEEP_PLACE_KEY, (picture, change) => {
++    const container = feed.container();
++    const mustWait = container !== null
++      && (feed.isAtLatest(container) ? feed.isTouched() : isAbove(picture, container));
++    if (!mustWait) return put(picture, change);
++    waiting.push({ picture, change });
++    if (!restTimer) putAtRest();
++  });
++};
++
++/** The feed around this component; outside one a change is just made. */
++export const useKeepPlace = (): KeepPlace => inject(KEEP_PLACE_KEY, (_picture, change) => change());
+diff --git a/autobyteus-web/composables/workspace/useLatestEdgeFollow.ts b/autobyteus-web/composables/workspace/useLatestEdgeFollow.ts
+deleted file mode 100644
+index 29f56b404c..0000000000
+--- a/autobyteus-web/composables/workspace/useLatestEdgeFollow.ts
++++ /dev/null
+@@ -1,66 +0,0 @@
+-import { nextTick, onBeforeUnmount, onMounted, onUpdated, ref, type Ref } from 'vue';
+-import { useOncePerFrame } from '~/composables/useOncePerFrame';
+-
+-const NEAR_BOTTOM_THRESHOLD_PX = 40;
+-
+-const isNearBottom = (el: HTMLElement): boolean =>
+-  el.scrollHeight - el.scrollTop - el.clientHeight <= NEAR_BOTTOM_THRESHOLD_PX;
+-
+-/**
+- * Whether a scrolling feed follows its latest message, and the move there. A feed that stands at its latest message stays
+- * there when its content changes: a new row, a longer answer, or a picture that arrives after its text
+- * (autobyteus-1002). Only the reader stops it, by moving up; content that grows below never does.
+- */
+-export const useLatestEdgeFollow = (feed: Readonly<{
+-  container: () => HTMLElement | null;
+-  /** The element that holds the rows: a picture that arrives changes its height without a component update. */
+-  content: Readonly<Ref<HTMLElement | null>>;
+-  /** The feed's own guarded scroll write. */
+-  writeScrollTop: (write: (el: HTMLElement) => void) => void;
+-}>): {
+-  following: Readonly<Ref<boolean>>;
+-  readPosition: (el: HTMLElement) => void;
+-  scrollToLatest: () => void;
+-  follow: () => void;
+-} => {
+-  const following = ref(true);
+-  /** The scroll position at which the feed last stood at its latest message: only a position above it is the reader's. */
+-  let latestEdgeTop = 0;
+-
+-  const readPosition = (el: HTMLElement): void => {
+-    if (isNearBottom(el)) {
+-      following.value = true;
+-      latestEdgeTop = el.scrollTop;
+-    } else if (el.scrollTop < latestEdgeTop) {
+-      following.value = false;
+-    }
+-  };
+-  const scrollToLatest = (): void => {
+-    feed.writeScrollTop((el) => {
+-      el.scrollTop = el.scrollHeight;
+-      latestEdgeTop = el.scrollTop;
+-    });
+-  };
+-  const follow = (): void => {
+-    following.value = true;
+-    void nextTick(scrollToLatest);
+-  };
+-  const stayAtLatest = (): void => {
+-    const el = feed.container();
+-    if (!el || !following.value) return;
+-    if (isNearBottom(el)) latestEdgeTop = el.scrollTop;
+-    else scrollToLatest();
+-  };
+-
+-  onUpdated(useOncePerFrame(stayAtLatest)); // a layout read: once per frame (autobyteus-358)
+-  // Runs in the frame the content changed, before the browser reports the scroll it made to keep its own anchor.
+-  let contentHeight: ResizeObserver | null = null;
+-  onMounted(() => {
+-    if (typeof ResizeObserver === 'undefined' || !feed.content.value) return;
+-    contentHeight = new ResizeObserver(stayAtLatest);
+-    contentHeight.observe(feed.content.value);
+-  });
+-  onBeforeUnmount(() => contentHeight?.disconnect());
+-
+-  return { following, readPosition, scrollToLatest, follow };
+-};

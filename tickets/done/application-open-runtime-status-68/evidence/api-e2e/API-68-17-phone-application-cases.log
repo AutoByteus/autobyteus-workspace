@@ -1,0 +1,54 @@
+Case: API-68-17
+Command: /home/ryan-ai/hdd_drive/autobyteus_org/scratch-68-api-e2e/run-phone-apps.sh
+Commit: 3d3afbd332 (6 tracked files modified)
+Environment: Linux x64, Node v22.23.2, env -i with a temporary HOME; no provider keys
+Date: 2026-12-29 12:37
+
+! Corepack is about to download https://registry.npmjs.org/pnpm/-/pnpm-10.28.2.tgz
+> autobyteus@1.5.22-beta.4 test:e2e:mobile-shell /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-68-application-open-runtime-status/autobyteus-web
+> node tests/e2e/phone/mobile-shell-probe.mjs --cases=MSP-39-1,MSP-72-1,MSP-781-1,MSP-781-2,MSP-781-3,MSP-781-4,MSP-781-5,MSP-781-6,MSP-781-7,MSP-781-8,MSP-789-1,MSP-789-2,MSP-86-1,MSP-816-1,MSP-816-2,MSP-986-1,MSP-986-2,MSP-986-3,MSP-986-4,MSP-986-5,MSP-986-6,MSP-986-7,MSP-986-8,MSP-986-9,MSP-986-10,MSP-986-11,MSP-98-1 --output-dir=/home/ryan-ai/hdd_drive/autobyteus_org/scratch-68-api-e2e/phone-apps
+(node:1747626) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+[mobile-shell] MSP-816-1 …
+[mobile-shell] MSP-816-1 Pass
+[mobile-shell] MSP-816-2 …
+[mobile-shell] MSP-816-2 Pass
+[mobile-shell] MSP-72-1 …
+[mobile-shell] MSP-72-1 Pass
+[mobile-shell] MSP-98-1 …
+[mobile-shell] MSP-98-1 Pass
+[mobile-shell] MSP-781-1 …
+[mobile-shell] MSP-781-1 Pass
+[mobile-shell] MSP-781-2 …
+[mobile-shell] MSP-781-2 Pass
+[mobile-shell] MSP-781-3 …
+[mobile-shell] MSP-781-3 Pass
+[mobile-shell] MSP-781-4 …
+[mobile-shell] MSP-781-4 Pass
+[mobile-shell] MSP-781-5 …
+[mobile-shell] MSP-781-5 Pass
+[mobile-shell] MSP-781-6 …
+[mobile-shell] MSP-781-6 Pass
+[mobile-shell] MSP-789-1 …
+[mobile-shell] MSP-789-1 Pass
+[mobile-shell] MSP-789-2 …
+[mobile-shell] MSP-789-2 Pass
+[mobile-shell] MSP-86-1 …
+[mobile-shell] MSP-86-1 Pass
+[mobile-shell] MSP-39-1 …
+[mobile-shell] MSP-39-1 Pass
+[mobile-shell] MSP-781-8 …
+[mobile-shell] MSP-781-8 Pass
+[mobile-shell] MSP-781-7 …
+[mobile-shell] MSP-781-7 Pass
+mobile-shell probe: Fail
+Error: apps986: Computer Desk builds
+    at assert (file:///home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-68-application-open-runtime-status/autobyteus-web/tests/e2e/phone/mobile-shell-probe.mjs:411:87)
+    at runMobileApplications986Cases (file:///home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-68-application-open-runtime-status/autobyteus-web/tests/e2e/phone/mobile-applications-986-cases.mjs:239:5)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async runCases (file:///home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-68-application-open-runtime-status/autobyteus-web/tests/e2e/phone/mobile-shell-probe.mjs:2891:3)
+    at async file:///home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-68-application-open-runtime-status/autobyteus-web/tests/e2e/phone/mobile-shell-probe.mjs:2936:5
+"\n> @autobyteus-example/computer-desk-authoring@ build /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-68-application-open-runtime-status/applications/computer-desk\n> autobyteus-app pack\n\n ELIFECYCLE  Command failed.\n\nsh: 1: autobyteus-app: not found\n"
+ ELIFECYCLE  Command failed with exit code 1.
+
+exit: 1  finished: 2026-12-29 12:43

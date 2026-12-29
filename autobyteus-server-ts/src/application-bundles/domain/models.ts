@@ -5,6 +5,7 @@ import type {
   ApplicationExecutionResourceKind,
   ApplicationAgentToolDeclaration,
   ApplicationConfigurationFieldDeclaration,
+  ApplicationTranslations,
 } from "@autobyteus/application-sdk-contracts";
 
 export type ApplicationBundleExecutionResource = {
@@ -35,6 +36,8 @@ export type ApplicationCatalogEntry = {
   packageId: string;
   name: string;
   description: string | null;
+  /** The name and description in other languages (autobyteus-1001). */
+  translations: ApplicationTranslations | null;
   iconAssetPath: string | null;
   bundleResources: ApplicationBundleExecutionResource[];
   executionResourceSlots: ApplicationExecutionResourceSlotDeclaration[];
@@ -72,6 +75,7 @@ export type ValidatedApplicationBundle = {
   applicationRootPath: string;
   name: string;
   description: string | null;
+  translations: ApplicationTranslations | null;
   iconRelativePath: string | null;
   entryHtmlRelativePath: string;
   executionResourceSlots: ApplicationExecutionResourceSlotDeclaration[];

@@ -1,0 +1,10 @@
+Check: IMP-12
+Command: probe case MSP-986-1 with a temporary, uncommitted step: the window set to 1280x800 (application frame 900 px wide, two-column layout), the picture measured; the edit was reverted
+Commit: 0f588502d2
+Environment: macOS (Darwin 25.6.0), Node v22.23.1, pnpm 10.28.2, headless Chrome
+Date: 2026-12-28
+---
+
+IMP-12 wide {"room":{"x":365,"y":68,"width":506,"height":655},"wrapper":{"x":365,"y":68,"width":506,"height":655},"canvas":{"x":365,"y":253,"width":506,"height":285},"pageWidth":900,"window":900}
+[mobile-shell] MSP-986-1 Pass
+mobile-shell probe: Pass

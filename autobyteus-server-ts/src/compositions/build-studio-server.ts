@@ -8,6 +8,7 @@ import { composeVaultSharing } from "./key-vault-composition.js";
 import { installNodeHttpsPort } from "../node-https/node-https-port.js";
 import { createCredentialProxyHost, type CredentialProxyHost } from "../credential-proxy/credential-proxy-host.js";
 import { TurnFailureClaims } from "../agent-execution/turn-failures/turn-failure-claims.js";
+import { AgentMemoryLocationService } from "../agent-memory/services/agent-memory-location-service.js";
 import { AgentRunMemoryRecorder } from "../agent-memory/services/agent-run-memory-recorder.js";
 import type { ListenAddress } from "../server-addressing/listen-address.js";
 import { composeRemoteFiles } from "./remote-files-composition.js";
@@ -372,7 +373,7 @@ export const buildStudioServer = async (input: {
     releaseDelegatedAgentServices = setDelegatedAgentServices({
       status: new DelegatedAgentStatus(currentCollaboration.delegatedRuns, {
         agentRuns: processRunSupervisor.agentRunService, teamRuns: processRunSupervisor.teamRunService,
-      }, runModelConfigService),
+      }, runModelConfigService, new AgentMemoryLocationService({ memoryDir: input.appConfig.getMemoryDir() })),
       model: new DelegatedRuntimeModel(currentCollaboration.delegatedRuns, runModelConfigService, {
         check: input => getCollaboratorAdmission().choiceCheck.check(input),
       }),

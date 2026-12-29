@@ -1,0 +1,18 @@
+Check: IMP-03-history
+Command: (cd .)  pnpm test:native-input-history
+Commit: 93aca71e84
+Node: v22.23.1  Load: 48.83 72.10 105.17
+Tue Dec 29 10:43:08 CET 2026
+Environment: macOS arm64; clean env, temporary HOME (probes/check.sh)
+Excerpt: individual cases/files and summary; setup logs and traces omitted.
+[guard:web-boundary] Passed.
+ RUN  v3.2.7 /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-827-test-follow-ups/autobyteus-web
+ ✓ ../test-support/native-input-history/native-accepted-input-history.integration.test.ts (2 tests) 12855ms
+   ✓ native accepted input, held and queued, on a page of its run > a run’s own page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once  6456ms
+   ✓ native accepted input, held and queued, on a page of its run > a Team member’s page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once  6398ms
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  10:43:12
+   Duration  27.68s (transform 8.74s, setup 8.15s, collect 6.07s, tests 12.85s, environment 243ms, prepare 148ms)
+exit 0
+Tue Dec 29 10:43:40 CET 2026

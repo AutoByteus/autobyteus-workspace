@@ -1,0 +1,858 @@
+diff --git a/a986-proto.mjs b/a986-proto.mjs
+new file mode 100644
+index 0000000000..8d0cdc79b8
+--- /dev/null
++++ b/a986-proto.mjs
+@@ -0,0 +1,73 @@
++import fs from 'node:fs/promises'; import path from 'node:path'; import { spawn, execFileSync } from 'node:child_process'; import { createRequire } from 'node:module';
++const W=path.dirname(new URL(import.meta.url).pathname); const out='/private/tmp/a986/out';
++const { probeNodeEnvironment, ownerHeaders } = await import(W+'/autobyteus-web/tests/e2e/fixtures/probe-node-access.mjs');
++const { importPhoneProbeApplications } = await import(W+'/autobyteus-web/tests/e2e/phone/mobile-applications-781-cases.mjs');
++const req=createRequire(W+'/autobyteus-web/package.json'); const { chromium }=req('playwright-core');
++const sleep=ms=>new Promise(r=>setTimeout(r,ms)); const port=Number(process.env.PORT||47911); const host=process.env.PHONE_HOST||'PHONE_REACHABLE_HOST';
++const root=await fs.mkdtemp('/private/tmp/a986/node-'); await fs.mkdir(root+'/data'); await fs.mkdir(root+'/home');
++const base=`http://127.0.0.1:${port}`; await fs.writeFile(root+'/data/.env',`AUTOBYTEUS_SERVER_HOST=${base}\nAPP_ENV=test\nLOG_LEVEL=WARN\n`);
++const child=spawn(process.execPath,[W+'/autobyteus-server-ts/dist/app.js','--host',process.env.BIND||'127.0.0.1','--port',String(port),'--data-dir',root+'/data'],{cwd:W+'/autobyteus-server-ts',stdio:['ignore',(await fs.open(out+'/server.log','w')).fd,'inherit'],
++ env:{PATH:process.env.PATH,HOME:root+'/home',TMPDIR:'/private/tmp/a986',APP_ENV:'test',LOG_LEVEL:'WARN',AUTOBYTEUS_SERVER_HOST:base,A986_SCREEN_PORT:'47986',
++ ANTIGRAVITY_CLI_COMMAND:W+'/autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs',AGY_FAKE_CASE:'linked_skills',...probeNodeEnvironment()}});
++const stop=()=>child.kill('SIGTERM'); process.on('exit',stop); process.on('SIGTERM',()=>process.exit(0)); process.on('SIGINT',()=>process.exit(0));
++for(let i=0;i<200;i++){ if(await fetch(base+'/rest/health').then(r=>r.ok).catch(()=>false))break; await sleep(500);}
++const gql=async(query,variables)=>{const b=await(await fetch(base+'/graphql',{method:'POST',headers:ownerHeaders({'content-type':'application/json'}),body:JSON.stringify({query,variables})})).json(); if(b.errors)throw new Error(JSON.stringify(b.errors)); return b.data};
++const rest=async(m,r,b)=>{const x=await fetch(base+'/rest'+r,{method:m,headers:ownerHeaders(b?{'content-type':'application/json'}:{}),body:b?JSON.stringify(b):undefined});const t=await x.text();let j;try{j=JSON.parse(t)}catch{j=t}return{status:x.status,body:j}};
++const page0=`
++import { startApplication } from "@autobyteus/application-frontend-sdk";
++import { showComputerScreen } from "@autobyteus/application-frontend-sdk/computer-screen.js";
++startApplication({ rootElement: document.getElementById("app"), onBootstrapped: async ({ rootElement, applicationClient }) => {
++  document.head.insertAdjacentHTML("beforeend", \`<style>*{box-sizing:border-box}body{margin:0;font:15px/1.45 system-ui,sans-serif;color:#1a1d35;background:#fff}
++  .h{display:flex;flex-wrap:wrap;gap:10px;align-items:center;width:calc(100% - 40px);margin:auto;padding:16px 0 0}.h h1{flex:1 1 9em;font-size:19px;margin:0}.b{width:36px;height:44px;border:0;background:none;font-size:24px}
++  .a{display:flex;gap:18px;margin-left:auto}.btn{min-height:42px;padding:10px 17px;border-radius:9px;border:1px solid #d6dae6;background:#fff;font-size:15px;font-weight:610;color:inherit}.p{background:#5b48e8;color:#fff;border-color:#4b3bd5}
++  .v{width:calc(100% - 40px);margin:16px auto;aspect-ratio:16/9;background:#dfe3ec;border-radius:12px;overflow:hidden;border:1px solid #dfe3ec}.c{border:3px solid #5b48e8}</style>\`);
++  let list = null; try { list = await applicationClient.computers.list(); } catch (e) { rootElement.innerHTML = '<div class=h><h1>Refused: '+e.code+'</h1></div>'; window.__list = e.code; document.body.dataset.ready = "1"; return; }
++  window.__list = list;
++  rootElement.innerHTML = '<div class=h><button class=b>←</button><h1>Your turn: Sign in to LinkedIn</h1><div class=a><button class=btn id=t>Take over</button><button class="btn p">Done</button></div></div><div class=v></div>';
++  const v = rootElement.querySelector(".v"), t = rootElement.querySelector("#t");
++  const s = window.__screen = showComputerScreen(applicationClient, v, list[0].computerId, { mode: "view" });
++  s.onEnded(r => { window.__ended = r; });
++  const show = m => { t.textContent = m === "control" ? "Give back" : "Take over"; v.classList.toggle("c", m === "control"); };
++  s.onModeChanged?.(show);
++  t.onclick = () => { const m = t.textContent === "Take over" ? "control" : "view"; show(m); s.setMode(m); };
++  document.body.dataset.ready = "1";
++}});`;
++const { app }=await importPhoneProbeApplications({gql,packagesRoot:root+'/packages',linkUrl:'http://x.test',specs:[{localId:'phone-probe',name:'Marketing',fields:[{key:'greeting',label:'G',kind:'text',default:'h',maxLength:9}],page:page0}]});
++const id=app['phone-probe']; console.log('started',(await rest('POST',`/applications/${encodeURIComponent(id)}/backend/ensure-ready`)).status);
++await rest('PUT','/remote-access/settings',{phoneAccessEnabled:true});
++const origin=`http://${host}:${port}`;
++const pair=async()=>(await rest('POST','/remote-access/pairing-sessions',{connectionWay:'local_network',serverBaseUrl:origin,serverName:'Ryan’s Mac',trustedPrivateHttpAcknowledged:true})).body;
++if(process.env.SERVE){ await fs.writeFile('/private/tmp/a986/secrets.json',JSON.stringify({lanPairingLink:(await pair()).mobileUrl}),{mode:0o600}); await fs.writeFile('/private/tmp/a986/stack-info.json','{}'); console.log('serving',port); await new Promise(()=>{}); }
++const browser=await chromium.launch({headless:true,executablePath:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',args:['--disable-features=IsolateSandboxedIframes,IsolateOrigins,site-per-process','--use-mock-keychain','--password-store=basic',`--host-resolver-rules=MAP ${host} 127.0.0.1`]});
++const facts={};
++try{
++ const ctx=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:3,locale:'en-US'}); const page=await ctx.newPage(); page.setDefaultTimeout(20000);
++ const sockets=[]; page.on('websocket',s=>{const u=new URL(s.url()); if(u.pathname.includes('/computers/')){const e={mode:u.search.replace(/access_token=.*/,'TOKEN'),open:true};sockets.push(e);s.on('close',()=>{e.open=false})}}); page.on('pageerror',e=>console.log('pageerror',e.message.slice(0,200)));
++ const shot=n=>page.screenshot({path:`${out}/${n}.png`}); const sel=i=>`[data-testid="${i}"]`;
++ const desk=js=>execFileSync('docker',['exec','a986-proto-desktop','python3','-c',js]).toString().trim();
++ await page.goto((await pair()).mobileUrl); await page.locator(sel('mobile-pair-button')).click(); await page.locator(sel('mobile-run-list')).waitFor({timeout:60000});
++ await page.locator(sel('mobile-menu-button')).click(); await page.locator(sel('mobile-menu-applications')).click(); await page.locator(sel(`mobile-application-row-${id}`)).click();
++ let frame; for(let i=0;i<120&&!frame;i++){ frame=page.frames().find(f=>f.url().includes('/assets/')); if(frame&&!await frame.evaluate(()=>document.body?.dataset.ready==='1').catch(()=>false))frame=null; await sleep(250);} 
++ await sleep(2500); facts.list=await frame.evaluate(()=>window.__list); await shot('1-app-screen-view'); 
++ if(typeof facts.list==='string')throw new Error('refused '+facts.list);
++ await frame.locator('#t').tap(); await page.locator('[data-testid="mobile-node-desktop-status"]').waitFor(); await sleep(3000);
++ facts.status=await page.locator(sel('mobile-node-desktop-status')).textContent(); await shot('2-taken-over'); facts.sockets1=structuredClone(sockets);
++ const cdp=await ctx.newCDPSession(page);
++ const canvasBox=()=>page.evaluate(()=>{const r=document.querySelector('.node-desktop-display canvas').getBoundingClientRect();return{x:r.x,y:r.y,w:r.width,h:r.height}});
++ facts.fit=await canvasBox();
++ const touch=(type,pts)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:pts.map((p,i)=>({x:p[0],y:p[1],id:i}))});
++ const at=async(dx,dy)=>{const b=await canvasBox();return[b.x+dx/1920*b.w,b.y+dy/1080*b.h]};
++ const tapAt0=async(p)=>{const[x,y]=await at(...p);await page.touchscreen.tap(x,y);await sleep(700)};
++ const pinch=async(cx,cy,from,to)=>{await touch('touchStart',[[cx,cy-from]]);await touch('touchStart',[[cx,cy-from],[cx,cy+from]]);for(let i=1;i<=12;i++){const d=from+(to-from)*i/12;await touch('touchMove',[[cx,cy-d],[cx,cy+d]]);await sleep(30)}await touch('touchEnd',[]);await sleep(500)};
++ await page.evaluate(()=>{window.__g=[];const c=document.querySelector('.node-desktop-display canvas');for(const e of ['touchstart','touchend','touchcancel','gesturestart','gestureend'])c.addEventListener(e,v=>window.__g.push(e+':'+(v.detail?.type??(v.changedTouches?.length+'/'+v.touches?.length))),true)});
++ const cur=()=>execFileSync('docker',['exec','-u','vncuser','-e','DISPLAY=:99','a986-proto-desktop','xdotool','getmouselocation']).toString().trim();
++ if(process.env.V!=='pinch'){await tapAt0([480,334]);facts.cur1=cur();await tapAt0([480,402]);facts.cur2=cur();} facts.g0=await page.evaluate(()=>window.__g.splice(0));
++ const [cx,cy]=await at(480,430); await pinch(cx,cy,30,150); facts.zoomed=await canvasBox(); await shot('3-pinched-in-control');
++ const gs=()=>page.evaluate(()=>{const g=window.__rfb._gestures;return{s:g._state,t:g._tracked.length,i:g._ignored.length,w:g._waitingRelease,two:g._twoTouchTimeoutId!==null}}); facts.s1=await gs(); if(process.env.SCROLL){} facts.g1=await page.evaluate(()=>window.__g.splice(0)); const POS=JSON.parse(process.env.POS);
++ const tapAt=async(p)=>{const[x,y]=await at(...p);await page.touchscreen.tap(x,y);await sleep(700)};
++ await tapAt(POS.u); facts.s2=await gs(); facts.cur3=cur(); facts.g2=await page.evaluate(()=>window.__g.splice(0)); await shot('4a-after-first-tap'); await page.locator(sel('mobile-node-desktop-keyboard')).click(); await page.keyboard.type('ryan@example.test'); await sleep(500); await shot('4b-after-email');
++ await tapAt(POS.p); await page.locator(sel('mobile-node-desktop-keyboard')).click(); await page.keyboard.type('secret'); await tapAt(POS.h); await shot('4-typed'); await tapAt(POS.b); await sleep(600); await shot('5-signed-in');
++ await page.setViewportSize({width:390,height:520}); await sleep(800); facts.keyboardOpen=await canvasBox(); await shot('6-keyboard-height'); await page.setViewportSize({width:390,height:844}); await sleep(500);
++ await page.locator(sel('mobile-node-desktop-full-screen')).click(); await sleep(400); await page.setViewportSize({width:844,height:390}); await sleep(1200); facts.landscapeFit=await canvasBox(); await shot('7-landscape-full'); await page.setViewportSize({width:390,height:844}); await page.goBack(); await sleep(400); 
++ await page.goBack(); await sleep(3000); facts.afterBack=await frame.evaluate(()=>({btn:document.querySelector('#t').textContent,ended:window.__ended??null,canvas:!!document.querySelector('.v canvas')})); await shot('8-given-back'); facts.sockets2=sockets;
++}catch(e){console.log('ERR',e.message.slice(0,600))} finally{await fs.writeFile(out+'/facts.json',JSON.stringify(facts,null,1));console.log(JSON.stringify(facts));await browser.close();stop();process.exit(0)}
+diff --git a/autobyteus-application-frontend-sdk/src/application-computer-viewer.ts b/autobyteus-application-frontend-sdk/src/application-computer-viewer.ts
+new file mode 100644
+index 0000000000..54db8902d0
+--- /dev/null
++++ b/autobyteus-application-frontend-sdk/src/application-computer-viewer.ts
+@@ -0,0 +1,29 @@
++import {
++  APPLICATION_IFRAME_CHANNEL, APPLICATION_IFRAME_COMPUTER_VIEWER_REQUEST_EVENT, APPLICATION_IFRAME_COMPUTER_VIEWER_UPDATE_EVENT,
++  doesApplicationHostOriginMatch, resolveApplicationHostTargetOrigin, type ApplicationIframeLaunchHints,
++} from "@autobyteus/application-sdk-contracts";
++export type ApplicationComputerViewer = {
++  available: () => boolean;
++  open: (computerId: string, mode: "view" | "control", onClosed: () => void) => void;
++  dispose: () => void;
++};
++export const createStudioIframeComputerViewer = (w: any, hints: ApplicationIframeLaunchHints): ApplicationComputerViewer => {
++  let available = false; let closed: (() => void) | null = null;
++  const send = (request: unknown): void => w.parent.postMessage({ channel: APPLICATION_IFRAME_CHANNEL, contractVersion: "4",
++    eventName: APPLICATION_IFRAME_COMPUTER_VIEWER_REQUEST_EVENT, payload: { applicationId: hints.applicationId, iframeLaunchId: hints.iframeLaunchId, request } },
++    resolveApplicationHostTargetOrigin(hints.hostOrigin));
++  const onMessage = (event: any): void => {
++    if (event.source !== w.parent || !doesApplicationHostOriginMatch(hints.hostOrigin, event.origin)) return;
++    if (event.data?.eventName !== APPLICATION_IFRAME_COMPUTER_VIEWER_UPDATE_EVENT) return;
++    const update = event.data.payload.update;
++    if (update.kind === "status") available = update.available;
++    if (update.kind === "closed") { const tell = closed; closed = null; tell?.(); }
++  };
++  w.addEventListener("message", onMessage);
++  send({ kind: "watch" });
++  return { available: () => available, open: (computerId, mode, onClosed) => { closed = onClosed; send({ kind: "open", computerId, mode }); },
++    dispose: () => w.removeEventListener("message", onMessage) };
++};
++const viewers = new WeakMap<object, ApplicationComputerViewer>();
++export const offerComputerViewer = (client: object, viewer: ApplicationComputerViewer): void => { viewers.set(client, viewer); };
++export const computerViewerOf = (client: object): ApplicationComputerViewer | null => viewers.get(client) ?? null;
+diff --git a/autobyteus-application-frontend-sdk/src/application-startup/application-startup-coordinator.ts b/autobyteus-application-frontend-sdk/src/application-startup/application-startup-coordinator.ts
+index 46c97d3d28..ed94a47210 100644
+--- a/autobyteus-application-frontend-sdk/src/application-startup/application-startup-coordinator.ts
++++ b/autobyteus-application-frontend-sdk/src/application-startup/application-startup-coordinator.ts
+@@ -7,6 +7,7 @@ import type {
+ } from "./application-bootstrap-provider.js";
+ import { resolveApplicationStartupWindow } from "./application-bootstrap-provider.js";
+ import type { ApplicationExternalLinks } from "../application-external-links.js";
++import { offerComputerViewer } from "../application-computer-viewer.js";
+ import { offerVoiceInput, type ApplicationVoiceInput } from "../application-voice-input.js";
+ import type {
+   ApplicationStartupHandle,
+@@ -78,6 +79,8 @@ export const startApplicationWithDependencies = <D extends ApplicationBackendCal
+         }),
+       });
+       if (voiceInput) offerVoiceInput(applicationClient, voiceInput);
++      const viewer = (provider as any).createComputerViewer?.();
++      if (viewer) offerComputerViewer(applicationClient, viewer);
+       await Promise.resolve(options.onBootstrapped({
+         runtimeBootstrap,
+         applicationClient,
+diff --git a/autobyteus-application-frontend-sdk/src/application-startup/studio-iframe-bootstrap-provider.ts b/autobyteus-application-frontend-sdk/src/application-startup/studio-iframe-bootstrap-provider.ts
+index 783352ebea..b9f1be4f5a 100644
+--- a/autobyteus-application-frontend-sdk/src/application-startup/studio-iframe-bootstrap-provider.ts
++++ b/autobyteus-application-frontend-sdk/src/application-startup/studio-iframe-bootstrap-provider.ts
+@@ -15,6 +15,7 @@ import type {
+   ApplicationStartupWindow,
+ } from "./application-bootstrap-provider.js";
+ import { createStudioIframeExternalLinks } from "../application-external-links.js";
++import { createStudioIframeComputerViewer } from "../application-computer-viewer.js";
+ import { createStudioIframeVoiceInput } from "../application-voice-input.js";
+ 
+ export class StudioIframeBootstrapProvider implements ApplicationBootstrapProvider {
+@@ -31,6 +32,10 @@ export class StudioIframeBootstrapProvider implements ApplicationBootstrapProvid
+     return createStudioIframeVoiceInput(this.startupWindow, this.launchHints);
+   }
+ 
++  createComputerViewer() {
++    return createStudioIframeComputerViewer(this.startupWindow, this.launchHints);
++  }
++
+   acquire(signal: AbortSignal) {
+     return new Promise<ReturnType<typeof normalizeStudioIframeBootstrap>>((resolve, reject) => {
+       let settled = false;
+diff --git a/autobyteus-application-frontend-sdk/src/computer-screen.ts b/autobyteus-application-frontend-sdk/src/computer-screen.ts
+index fc759cb772..4765d6e2ce 100644
+--- a/autobyteus-application-frontend-sdk/src/computer-screen.ts
++++ b/autobyteus-application-frontend-sdk/src/computer-screen.ts
+@@ -2,6 +2,7 @@ import RFB from "@novnc/novnc";
+ import type { ApplicationBackendCalls } from "@autobyteus/application-sdk-contracts";
+ import type { ApplicationClient } from "./application-client.js";
+ import { computerDesktopUrlOf } from "./application-client.js";
++import { computerViewerOf } from "./application-computer-viewer.js";
+ import type { ApplicationComputerScreenMode } from "./application-client-transport.js";
+ import { createComputerScreenSession, type ComputerScreen } from "./computer-screen-session.js";
+ 
+@@ -20,9 +21,36 @@ export const showComputerScreen = <D extends ApplicationBackendCalls>(
+   element: HTMLElement,
+   computerId: string,
+   options: { mode: ApplicationComputerScreenMode },
+-): ComputerScreen => createComputerScreenSession({
+-  mode: options.mode,
+-  desktopUrl: (mode) => computerDesktopUrlOf(applicationClient, computerId, mode),
++): ComputerScreen => {
++  const hostViewer = computerViewerOf(applicationClient);
++  let inline = open(applicationClient, element, computerId, options.mode);
++  if (!hostViewer?.available()) return Object.assign(inline, { onModeChanged: () => () => undefined }) as never;
++  const ended = new Set<(r: any) => void>(); const modes = new Set<(m: ApplicationComputerScreenMode) => void>();
++  let gone = false; let away = false;
++  const wire = () => inline.onEnded((r) => ended.forEach((l) => l(r)));
++  wire();
++  const toViewer = (mode: ApplicationComputerScreenMode): void => {
++    if (gone || away) return;
++    away = true; inline.close();
++    hostViewer.open(computerId, mode, () => {
++      away = false; if (gone) return;
++      inline = open(applicationClient, element, computerId, "view"); wire();
++      modes.forEach((l) => l("view"));
++    });
++  };
++  const onTap = (): void => toViewer("view");
++  element.addEventListener("click", onTap);
++  return {
++    setMode: (m: ApplicationComputerScreenMode) => { if (m === "control") toViewer("control"); },
++    close: () => { gone = true; element.removeEventListener("click", onTap); inline.close(); },
++    onEnded: (l: any) => { ended.add(l); return () => { ended.delete(l); }; },
++    onModeChanged: (l: any) => { modes.add(l); return () => { modes.delete(l); }; },
++  } as never;
++};
++
++const open = (applicationClient: object, element: HTMLElement, computerId: string, mode: ApplicationComputerScreenMode): ComputerScreen => createComputerScreenSession({
++  mode,
++  desktopUrl: (m) => computerDesktopUrlOf(applicationClient, computerId, m),
+   connect: (url, onClose) => {
+     const socket = new WebSocket(url);
+     // Before noVNC sets its own `onclose` (in its constructor): the close code is read before its `disconnect`.
+diff --git a/autobyteus-application-sdk-contracts/src/application-iframe-contract.ts b/autobyteus-application-sdk-contracts/src/application-iframe-contract.ts
+index 15b0b113c3..d8447bb529 100644
+--- a/autobyteus-application-sdk-contracts/src/application-iframe-contract.ts
++++ b/autobyteus-application-sdk-contracts/src/application-iframe-contract.ts
+@@ -13,6 +13,8 @@ export const APPLICATION_IFRAME_OPEN_LINK_EVENT = "autobyteus.application.ui.ope
+  */
+ export const APPLICATION_IFRAME_VOICE_INPUT_REQUEST_EVENT = "autobyteus.application.ui.voice-input" as const;
+ export const APPLICATION_IFRAME_VOICE_INPUT_UPDATE_EVENT = "autobyteus.application.host.voice-input" as const;
++export const APPLICATION_IFRAME_COMPUTER_VIEWER_REQUEST_EVENT = "autobyteus.application.ui.computer-viewer" as const;
++export const APPLICATION_IFRAME_COMPUTER_VIEWER_UPDATE_EVENT = "autobyteus.application.host.computer-viewer" as const;
+ export const APPLICATION_IFRAME_QUERY_CONTRACT_VERSION = "autobyteusContractVersion" as const;
+ export const APPLICATION_IFRAME_QUERY_APPLICATION_ID = "autobyteusApplicationId" as const;
+ export const APPLICATION_IFRAME_QUERY_IFRAME_LAUNCH_ID = "autobyteusIframeLaunchId" as const;
+diff --git a/autobyteus-ios/AutoByteusMobileUITests/A986ProtoUITests.swift b/autobyteus-ios/AutoByteusMobileUITests/A986ProtoUITests.swift
+new file mode 100644
+index 0000000000..1c8a949c1a
+--- /dev/null
++++ b/autobyteus-ios/AutoByteusMobileUITests/A986ProtoUITests.swift
+@@ -0,0 +1,135 @@
++import XCTest
++
++/// autobyteus-781 on the iOS simulator against a real node (API/E2E; AC-001, AC-002, AC-006, AC-007, AC-008 in the real
++/// WKWebView): the node is `tickets/…/autobyteus-781-applications-on-phone/evidence/api-e2e/native-apps-node.mjs` (this
++/// worktree's built node with the public list's Lead Radar and Proofline and the phone probe's link application), started
++/// with this computer's LAN address (a pairing link may not name a loopback host). Skipped unless
++/// `TEST_RUNNER_AUTOBYTEUS_781_REAL_NODE_INFO` names its `stack-info.json` and `TEST_RUNNER_AUTOBYTEUS_781_REAL_NODE_SECRETS`
++/// its secrets file (the one-time pairing link, read here only and never printed). The tests run in name order on one
++/// fresh stack: `test0…` pairs through the app's `autobyteus://` link, the others reopen the saved node. The link test
++/// checks that a tap inside an application's sandboxed frame carries its user activation to the phone page (the link
++/// opener refuses a request without one) and that Open hands the address to Safari. Screenshots are kept as attachments
++/// (`xcrun xcresulttool export attachments`). With `TEST_RUNNER_AUTOBYTEUS_781_LANDSCAPE=1` the tests run in landscape
++/// (the iPad's two panes).
++final class A986ProtoUITests: XCTestCase {
++    private let timeout: TimeInterval = 90
++
++    override func setUp() { continueAfterFailure = false }
++
++    func testTakeOver() throws {
++        let app = try launchAndPair()
++        openApplicationsFromMenu(app)
++        XCTAssertTrue(row(app, "Marketing").waitForExistence(timeout: timeout))
++        row(app, "Marketing").tap()
++        let take = app.webViews.buttons["Take over"]
++        XCTAssertTrue(take.waitForExistence(timeout: timeout))
++        Thread.sleep(forTimeInterval: 5); keep(app, "1-view")
++        take.tap()
++        let keyboard = app.webViews.buttons["Keyboard"]
++        XCTAssertTrue(keyboard.waitForExistence(timeout: 30))
++        Thread.sleep(forTimeInterval: 4); keep(app, "2-control")
++        let web = app.webViews.firstMatch
++        web.pinch(withScale: 2.4, velocity: 2)
++        Thread.sleep(forTimeInterval: 2); keep(app, "3-pinched")
++        app.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.723)).tap()
++        Thread.sleep(forTimeInterval: 2); keep(app, "4-tapped")
++        keyboard.tap()
++        Thread.sleep(forTimeInterval: 3); keep(app, "5-keyboard")
++        app.typeText("ryan@x.test")
++        Thread.sleep(forTimeInterval: 2); keep(app, "6-typed")
++        app.typeText("\tsecret\t \n")
++        Thread.sleep(forTimeInterval: 2); keep(app, "7-more")
++        app.webViews.buttons["Back"].firstMatch.tap()
++        XCTAssertTrue(take.waitForExistence(timeout: 20)); Thread.sleep(forTimeInterval: 4); keep(app, "8-back")
++    }
++
++    // MARK: Helpers
++
++    private struct Stack { let info: [String: Any]; let pairingLink: String }
++
++    private func stack() throws -> Stack {
++        let environment = ProcessInfo.processInfo.environment
++        guard let infoPath = environment["AUTOBYTEUS_781_REAL_NODE_INFO"], let secretsPath = environment["AUTOBYTEUS_781_REAL_NODE_SECRETS"] else {
++            throw XCTSkip("Start native-apps-node.mjs and set TEST_RUNNER_AUTOBYTEUS_781_REAL_NODE_INFO and _SECRETS.")
++        }
++        let info = try JSONSerialization.jsonObject(with: Data(contentsOf: URL(fileURLWithPath: infoPath))) as? [String: Any] ?? [:]
++        let secrets = try JSONSerialization.jsonObject(with: Data(contentsOf: URL(fileURLWithPath: secretsPath))) as? [String: Any] ?? [:]
++        guard let link = secrets["lanPairingLink"] as? String else { throw XCTSkip("no pairing link in the secrets file") }
++        return Stack(info: info, pairingLink: link)
++    }
++
++    private var landscape: Bool { ProcessInfo.processInfo.environment["AUTOBYTEUS_781_LANDSCAPE"] == "1" }
++
++    /// A fresh app given the pairing link through its URL scheme (`autobyteus://open?input=<link>`), as a shared link.
++    private func launchAndPair() throws -> XCUIApplication {
++        let stack = try stack()
++        XCUIDevice.shared.orientation = landscape ? .landscapeLeft : .portrait
++        let app = XCUIApplication()
++        app.launchEnvironment["AUTOBYTEUS_CONNECTION_TIMEOUT_SECONDS"] = "60"
++        app.launchEnvironment["AUTOBYTEUS_RESET_SAVED_NODES"] = "1"
++        app.launch()
++        var components = URLComponents()
++        components.scheme = "autobyteus"
++        components.host = "open"
++        components.queryItems = [URLQueryItem(name: "input", value: stack.pairingLink)]
++        XCUIDevice.shared.system.open(components.url!)
++        // iOS asks before a link opens an app ("Open in “AutoByteus”?"): Open, as a person does.
++        let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
++        let open = springboard.buttons["Open"]
++        if open.waitForExistence(timeout: 10) { open.tap() }
++        return app
++    }
++
++    /// The app with the node it paired with earlier (the pairing link is one-time), on its Applications list.
++    private func openApplications() throws -> XCUIApplication {
++        _ = try stack()
++        XCUIDevice.shared.orientation = landscape ? .landscapeLeft : .portrait
++        let app = XCUIApplication()
++        app.launchEnvironment["AUTOBYTEUS_CONNECTION_TIMEOUT_SECONDS"] = "60"
++        app.launch()
++        openApplicationsFromMenu(app)
++        XCTAssertTrue(row(app, "Phone Probe").waitForExistence(timeout: timeout), "the Applications list")
++        return app
++    }
++
++    /// Applications is a row of the run list's menu (autobyteus-902).
++    private func openApplicationsFromMenu(_ app: XCUIApplication) {
++        let menu = labelled(app, "Menu")
++        XCTAssertTrue(menu.waitForExistence(timeout: timeout), "the run list's menu button")
++        menu.tap()
++        let applications = labelled(app, "Applications")
++        XCTAssertTrue(applications.waitForExistence(timeout: 10), "the menu's Applications")
++        applications.tap()
++    }
++
++    private func row(_ app: XCUIApplication, _ name: String) -> XCUIElement {
++        app.webViews.buttons.matching(NSPredicate(format: "label == %@ OR label BEGINSWITH %@", name, "\(name),")).firstMatch
++    }
++
++    private func webText(_ app: XCUIApplication, _ text: String) -> XCUIElement {
++        app.webViews.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@ AND NOT (label BEGINSWITH %@)", text, "\(text),")).element(boundBy: 0)
++    }
++
++    /// A web element by its accessible name, whatever role WebKit gives it (a menu item is not always a button).
++    private func labelled(_ app: XCUIApplication, _ label: String) -> XCUIElement {
++        app.webViews.descendants(matching: .any).matching(NSPredicate(format: "label == %@", label)).firstMatch
++    }
++
++    private func keep(_ app: XCUIApplication, _ name: String) {
++        let shot = XCTAttachment(screenshot: app.screenshot())
++        shot.name = name
++        shot.lifetime = .keepAlways
++        add(shot)
++    }
++
++    private func mark(_ event: String) { print("MARK \(event) \(Int(Date().timeIntervalSince1970 * 1000))") }
++
++    private func wait(_ timeout: TimeInterval, until condition: @escaping () -> Bool) -> Bool {
++        let deadline = Date().addingTimeInterval(timeout)
++        while Date() < deadline {
++            if condition() { return true }
++            Thread.sleep(forTimeInterval: 0.1)
++        }
++        return false
++    }
++}
+diff --git a/autobyteus-server-ts/src/api/security/phone-permissions.ts b/autobyteus-server-ts/src/api/security/phone-permissions.ts
+index b7fac52491..c128408961 100644
+--- a/autobyteus-server-ts/src/api/security/phone-permissions.ts
++++ b/autobyteus-server-ts/src/api/security/phone-permissions.ts
+@@ -47,6 +47,7 @@ export const PHONE_REST_ROUTES: ReadonlySet<string> = new Set([
+   // An application's own page; never its computers (autobyteus-752).
+   "GET /rest/application-pages/:applicationId/:pageToken/assets/*",
+   "GET /rest/application-pages/:applicationId/:pageToken/required-extensions",
++  "GET /rest/application-pages/:applicationId/:pageToken/computers",
+   "POST /rest/application-pages/:applicationId/:pageToken/backend/queries/:queryName",
+   "POST /rest/application-pages/:applicationId/:pageToken/backend/commands/:commandName",
+   "POST /rest/application-pages/:applicationId/:pageToken/backend/graphql",
+@@ -84,6 +85,7 @@ export const PHONE_WEBSOCKET_ROUTES: ReadonlySet<string> = new Set([
+   "/ws/application-pages/:applicationId/:pageToken/backend/notifications",
+   "/ws/application-pages/:applicationId/:pageToken/backend/routes/*",
+   "/ws/application-pages/:applicationId/:pageToken/agent-communication/*",
++  "/ws/application-pages/:applicationId/:pageToken/computers/:computerId/desktop",
+   "/ws/applications/running",
+ ]);
+ 
+diff --git a/autobyteus-server-ts/src/application-computers/studio-application-computer-service.ts b/autobyteus-server-ts/src/application-computers/studio-application-computer-service.ts
+index 7c6a730699..88586c2d76 100644
+--- a/autobyteus-server-ts/src/application-computers/studio-application-computer-service.ts
++++ b/autobyteus-server-ts/src/application-computers/studio-application-computer-service.ts
+@@ -36,6 +36,7 @@ export class StudioApplicationComputerService implements ApplicationComputerServ
+   }
+ 
+   async list(applicationId: string): Promise<ApplicationComputer[]> {
++    if (process.env.A986_SCREEN_PORT) return [{ computerId: "cmp_proto", state: "ready", kind: "plain", agentRunId: "r", bindingId: "b" } as never];
+     return (await this.owned(applicationId)).map(({ computer, owner, runId }) => ({
+       computerId: computer.computerId,
+       state: computer.state,
+@@ -46,6 +47,7 @@ export class StudioApplicationComputerService implements ApplicationComputerServ
+   }
+ 
+   async desktopOf(applicationId: string, computerId: string): Promise<ApplicationComputerDesktop | null> {
++    if (process.env.A986_SCREEN_PORT) return computerId === "cmp_proto" ? { target: { host: "127.0.0.1", port: Number(process.env.A986_SCREEN_PORT) }, noteControlInput: () => undefined } as never : null;
+     if (!(await this.find(applicationId, computerId))) return null;
+     const target = await this.deps.computers.desktopTarget(computerId);
+     if (!target) return null;
+diff --git a/autobyteus-web/components/applications/ApplicationIframeHost.vue b/autobyteus-web/components/applications/ApplicationIframeHost.vue
+index e3e3a10578..ed729f78bc 100644
+--- a/autobyteus-web/components/applications/ApplicationIframeHost.vue
++++ b/autobyteus-web/components/applications/ApplicationIframeHost.vue
+@@ -14,6 +14,8 @@
+ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+ import {
+   APPLICATION_IFRAME_CHANNEL,
++  APPLICATION_IFRAME_COMPUTER_VIEWER_REQUEST_EVENT,
++  APPLICATION_IFRAME_COMPUTER_VIEWER_UPDATE_EVENT,
+   APPLICATION_IFRAME_CONTRACT_VERSION,
+   APPLICATION_IFRAME_OPEN_LINK_EVENT,
+   APPLICATION_IFRAME_READY_EVENT,
+@@ -47,6 +49,7 @@ const emit = defineEmits<{
+   openLink: [url: string]
+   /** autobyteus-39 (app chat voice): this page asks to dictate; `useApplicationDictation` decides. */
+   voiceInput: [request: ApplicationVoiceInputRequest]
++  computerViewer: [request: { kind: 'watch' } | { kind: 'open'; computerId: string; mode: 'view' | 'control' }]
+ }>()
+ 
+ /** A sandboxed page has an opaque origin: its messages come from `"null"`, and the host posts to it with `"*"`. */
+@@ -119,6 +122,10 @@ const handleIframeMessage = (event: MessageEvent): void => {
+     handleOpenLink(payload)
+     return
+   }
++  if (payload.eventName === APPLICATION_IFRAME_COMPUTER_VIEWER_REQUEST_EVENT) {
++    emit('computerViewer', (payload as any).payload.request)
++    return
++  }
+   if (payload.eventName === APPLICATION_IFRAME_VOICE_INPUT_REQUEST_EVENT) {
+     handleVoiceInput(payload)
+     return
+@@ -183,7 +190,12 @@ const postVoiceInput = (update: ApplicationVoiceInputUpdate): void => {
+   }), '*')
+ }
+ 
+-defineExpose({ postVoiceInput })
++const postComputerViewer = (update: unknown): void => {
++  iframeRef.value?.contentWindow?.postMessage({ channel: APPLICATION_IFRAME_CHANNEL, contractVersion: '4', eventName: APPLICATION_IFRAME_COMPUTER_VIEWER_UPDATE_EVENT,
++    payload: { applicationId: props.descriptor.applicationId, iframeLaunchId: props.descriptor.iframeLaunchId, update } }, '*')
++}
++
++defineExpose({ postVoiceInput, postComputerViewer })
+ 
+ // The src holds the page token: log the application and the launch only (the desktop keeps console lines in its log).
+ const handleIframeLoad = (): void => {
+diff --git a/autobyteus-web/components/applications/ApplicationSurface.vue b/autobyteus-web/components/applications/ApplicationSurface.vue
+index 8516e0b97f..8700e9bad1 100644
+--- a/autobyteus-web/components/applications/ApplicationSurface.vue
++++ b/autobyteus-web/components/applications/ApplicationSurface.vue
+@@ -22,6 +22,7 @@
+           @ready="handleReady"
+           @open-link="handleOpenLink"
+           @voice-input="dictation.handle"
++          @computer-viewer="handleComputerViewer"
+         />
+       </div>
+ 
+@@ -89,6 +90,7 @@ import ApplicationIframeHost from '~/components/applications/ApplicationIframeHo
+ import { useApplicationDictation, type ApplicationDictationPage } from '~/composables/applications/useApplicationDictation'
+ import { useLocalization } from '~/composables/useLocalization'
+ import { useApplicationLinksStore } from '~/stores/applicationLinksStore'
++import { useApplicationHostStore } from '~/stores/applicationHostStore'
+ import type { ApplicationDetailRecord } from '~/stores/applicationStore'
+ import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore'
+ import {
+@@ -355,6 +357,18 @@ const dictation = useApplicationDictation({
+   post: (update) => iframeHost.value?.postVoiceInput(update),
+ })
+ 
++const applicationHost = useApplicationHostStore()
++const handleComputerViewer = (request: { kind: string; computerId?: string; mode?: 'view' | 'control' }): void => {
++  const descriptor = launchDescriptor.value
++  if (!descriptor) return
++  if (request.kind === 'watch') { iframeHost.value?.postComputerViewer({ kind: 'status', available: props.presentation === 'phone' }); return }
++  if (request.kind !== 'open' || props.presentation !== 'phone' || launchState.value !== 'bootstrapped') return
++  const base = buildApplicationHostTransport(windowNodeContextStore.getBoundEndpoints(), descriptor.pagePath).agentCommunicationWebSocketBaseUrl!
++  applicationHost.computerViewer = { applicationId: descriptor.applicationId, computerId: request.computerId!, mode: request.mode!,
++    streamUrl: `${base.replace(/\/agent-communication$/, '')}/computers/${encodeURIComponent(request.computerId!)}/desktop`,
++    closed: () => iframeHost.value?.postComputerViewer({ kind: 'closed' }) }
++}
++
+ const handleBridgeError = (message: string): void => {
+   failLaunch(message)
+ }
+diff --git a/autobyteus-web/components/mobile/applications/MobileApplicationHost.vue b/autobyteus-web/components/mobile/applications/MobileApplicationHost.vue
+index 18ca1f7c9d..76226f1f34 100644
+--- a/autobyteus-web/components/mobile/applications/MobileApplicationHost.vue
++++ b/autobyteus-web/components/mobile/applications/MobileApplicationHost.vue
+@@ -76,6 +76,14 @@
+       <MobileApplicationLinkConfirm v-if="pendingLinkUrl" :url="pendingLinkUrl" @cancel="links.cancel()" @open="links.confirm(false)" />
+     </div>
+ 
++    <MobileNodeDesktop
++      v-if="host.computerViewer && navigation.applicationComputerOpen.value"
++      :target="{ kind: 'application-computer', streamUrl: host.computerViewer.streamUrl }"
++      :title="appName"
++      :first-mode="host.computerViewer.mode"
++      @back="navigation.back()"
++    />
++
+     <MobileApplicationConfigure
+       v-if="currentId && navigation.applicationConfigureOpen.value"
+       :application-id="currentId"
+@@ -95,6 +103,7 @@ import ApplicationMicrophoneNotice from '~/components/applications/ApplicationMi
+ import ApplicationKeptPage from '~/components/applications/fullMode/ApplicationKeptPage.vue';
+ import MobileApplicationConfigure from '~/components/mobile/applications/MobileApplicationConfigure.vue';
+ import MobileApplicationLinkConfirm from '~/components/mobile/applications/MobileApplicationLinkConfirm.vue';
++import MobileNodeDesktop from '~/components/mobile/views/MobileNodeDesktop.vue';
+ import MobileApplicationState from '~/components/mobile/applications/MobileApplicationState.vue';
+ import { useMobileApplicationOpening } from '~/composables/mobile/useMobileApplicationOpening';
+ import { useMobileNavigation } from '~/composables/mobile/useMobileNavigation';
+@@ -161,6 +170,8 @@ onBeforeUnmount(() => {
+   host.setControlsMenuOpen(false);
+ });
+ 
++watch(() => host.computerViewer, (viewer) => { if (viewer && !navigation.applicationComputerOpen.value) void navigation.openApplicationComputer(viewer.computerId); });
++watch(() => navigation.applicationComputerOpen.value, (open, was) => { if (was && !open && host.computerViewer) { const v = host.computerViewer; host.computerViewer = null; v.closed(); } });
+ const menuButton = ref<HTMLButtonElement | null>(null);
+ const closeMenu = (): void => { menuOpen.value = false; menuButton.value?.focus(); };
+ const reload = (): void => { menuOpen.value = false; opening.reload(); };
+diff --git a/autobyteus-web/components/mobile/views/MobileNodeDesktop.vue b/autobyteus-web/components/mobile/views/MobileNodeDesktop.vue
+index 322c7f65d4..f697950534 100644
+--- a/autobyteus-web/components/mobile/views/MobileNodeDesktop.vue
++++ b/autobyteus-web/components/mobile/views/MobileNodeDesktop.vue
+@@ -4,15 +4,16 @@
+        (in the Android app also landscape without Android's bars, in a browser its own full screen; autobyteus-432). -->
+   <section
+     class="fixed inset-0 z-20 flex h-[100dvh] flex-col bg-white text-slate-900"
++    :style="seen ? { height: `${seen.height}px`, top: `${seen.top}px`, bottom: 'auto' } : undefined"
+     data-testid="mobile-node-desktop"
+     :data-mode="mode"
+     :data-full-screen="fullScreen ? 'true' : 'false'"
+   >
+     <template v-if="!fullScreen">
+-      <MobileScreenBar :title="t('mobile.nodeDesktop.title')" @back="$emit('back')">
++      <MobileScreenBar :title="title ?? t('mobile.nodeDesktop.title')" @back="$emit('back')">
+         <template #actions>
+           <button
+-            v-if="mode === 'view' && scale > 1"
++            v-if="scale > 1"
+             type="button"
+             :class="barButtonClass"
+             data-testid="mobile-node-desktop-fit"
+@@ -77,8 +78,8 @@
+       </div>
+     </template>
+ 
+-    <div class="relative min-h-0 flex-1 overflow-hidden bg-[#1e1e1e]" data-testid="mobile-node-desktop-stage">
+-      <div class="absolute inset-0 origin-top-left" :style="{ transform: mode === 'view' ? transform : 'none' }" data-testid="mobile-node-desktop-picture">
++    <div ref="stage" class="relative min-h-0 flex-1 overflow-hidden bg-[#1e1e1e]" data-testid="mobile-node-desktop-stage">
++      <div class="absolute" :style="box" data-testid="mobile-node-desktop-picture">
+         <div ref="screen" class="node-desktop-display absolute inset-0" />
+       </div>
+       <!-- View only: gestures transform the picture and never reach the desktop. -->
+@@ -145,7 +146,7 @@
+ </template>
+ 
+ <script setup lang="ts">
+-import { computed, onBeforeUnmount, ref, watch } from 'vue';
++import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+ import { Icon } from '@iconify/vue';
+ import MobileScreenBar from '~/components/mobile/common/MobileScreenBar.vue';
+ import MobileNodeDesktopClipboard from '~/components/mobile/views/MobileNodeDesktopClipboard.vue';
+@@ -155,27 +156,80 @@ import { useMobileNavigation } from '~/composables/mobile/useMobileNavigation';
+ import { useLocalization } from '~/composables/useLocalization';
+ import { useDesktopConnection } from '~/composables/useDesktopConnection';
+ import { useVncSession } from '~/composables/useVncSession';
+-import { NODE_DESKTOP_TARGET } from '~/utils/desktopStreamClient';
++import { NODE_DESKTOP_TARGET, type DesktopMode, type DesktopTarget } from '~/utils/desktopStreamClient';
+ 
+ defineEmits<{ (event: 'back'): void }>();
+ 
+ const { t } = useLocalization();
+ const navigation = useMobileNavigation();
+-const session = useVncSession(NODE_DESKTOP_TARGET);
++const props = defineProps<{ target?: DesktopTarget; title?: string; firstMode?: DesktopMode }>();
++const session = useVncSession(props.target ?? NODE_DESKTOP_TARGET);
++const stage = ref<HTMLElement | null>(null);
+ const { isConnected, isConnecting, mode, streamEnd, typeText, pressKey, remoteClipboardText } = session;
+ 
+ const screen = ref<HTMLElement | null>(null);
+ const gestureLayer = ref<HTMLElement | null>(null);
+ const keyboardInput = ref<HTMLTextAreaElement | null>(null);
+-const { offer, openViewOnly, switchMode } = useDesktopConnection(session, screen);
++const { offer, openViewOnly, switchMode } = useDesktopConnection(session, screen, { firstMode: props.firstMode });
+ 
+ const fullScreen = computed(() => navigation.desktopFullScreen.value);
+ const leaveFullScreen = () => { void navigation.back(); };
+-const { scale, transform, reset: resetZoom } = usePictureZoom(gestureLayer, {
++const { scale, x, y, box, place, reset: resetZoom } = usePictureZoom(gestureLayer, {
+   // View only, full screen: one tap anywhere shows the controls again.
+   onSingleTap: () => { if (fullScreen.value) leaveFullScreen(); },
+   picture: () => screen.value?.querySelector('canvas') ?? null,
++  stage,
++  keepVisible: () => { const at = lastTouch; lastTouch = null; return at; },
+ });
++let lastTouch: { x: number; y: number } | null = null;
++
++// Control: one finger is the computer's; with a second finger down the gesture is the picture's until all are lifted.
++const canvasOf = () => screen.value?.querySelector('canvas') ?? null;
++const tellNoVnc = (type: string, ids: number[]) => canvasOf()?.dispatchEvent(Object.assign(new Event(type, { cancelable: true }), { changedTouches: ids.map((identifier) => ({ identifier, clientX: 0, clientY: 0 })) }));
++let two: { distance: number; at: { x: number; y: number }; scale: number; x: number; y: number; kind: null | 'zoom' | 'pan' | 'scroll'; scrolled: { x: number; y: number } } | null = null;
++let ours = false;
++// The finger noVNC has been told of (it breaks on the end of one it never saw).
++let passed: number | null = null;
++const measure = (event: TouchEvent) => {
++  const rect = stage.value!.getBoundingClientRect(); const [a, b] = [event.touches[0]!, event.touches[1]!];
++  return { distance: Math.max(Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY), 1), at: { x: (a.clientX + b.clientX) / 2 - rect.left, y: (a.clientY + b.clientY) / 2 - rect.top }, rect };
++};
++const onTouch = (event: TouchEvent) => {
++  if (event.type === 'touchstart' && event.touches?.length === 1) { ours = false; two = null; }
++  if (mode.value !== 'control' || !stage.value || !event.touches) return;
++  if (event.type === 'touchstart' && event.touches.length === 1) { lastTouch = { x: event.touches[0]!.clientX, y: event.touches[0]!.clientY }; passed = event.target === canvasOf() ? event.touches[0]!.identifier : null; }
++  if (event.type === 'touchstart' && event.touches.length === 2 && !ours) {
++    ours = true;
++    if (passed !== null) { tellNoVnc('touchstart', [-1, -2, -3, -4]); tellNoVnc('touchend', [passed, -1, -2, -3, -4]); passed = null; }
++    two = { ...measure(event), scale: scale.value, x: x.value, y: y.value, kind: null, scrolled: { x: 0, y: 0 } };
++  }
++  if (!ours) { if (event.touches.length === 0) passed = null; return; }
++  event.stopPropagation(); event.preventDefault();
++  if (event.type === 'touchmove' && two && event.touches.length === 2) {
++    const now = measure(event);
++    const dx = now.at.x - two.at.x; const dy = now.at.y - two.at.y; const spread = Math.abs(now.distance - two.distance);
++    if (!two.kind) { if (Math.max(spread, Math.hypot(dx, dy)) < 12) return; two.kind = spread > Math.hypot(dx, dy) ? 'zoom' : two.scale > 1 ? 'pan' : 'scroll'; }
++    if (two.kind === 'scroll') {
++      canvasOf()?.dispatchEvent(new WheelEvent('wheel', { deltaX: two.scrolled.x - dx, deltaY: two.scrolled.y - dy, clientX: two.at.x + now.rect.left, clientY: two.at.y + now.rect.top, cancelable: true }));
++      two.scrolled = { x: dx, y: dy };
++      return;
++    }
++    const next = two.kind === 'zoom' ? Math.min(4, Math.max(1, two.scale * now.distance / two.distance)) : two.scale;
++    place(next, now.at.x - (two.at.x - two.x) / two.scale * next, now.at.y - (two.at.y - two.y) / two.scale * next);
++  }
++  if (event.touches.length === 0) { ours = false; two = null; }
++};
++watch(stage, (element) => { for (const type of ['touchstart', 'touchmove', 'touchend', 'touchcancel']) element?.addEventListener(type, onTouch as EventListener, { capture: true, passive: false }); }, { flush: 'post' });
++
++// iOS lays the keyboard over the page: the view takes the height that is still seen.
++const seen = ref<{ height: number; top: number } | null>(null);
++const onSeen = () => {
++  const view = window.visualViewport!;
++  seen.value = view.height < window.innerHeight - 1 ? { height: view.height, top: view.offsetTop } : null;
++  void nextTick(() => window.dispatchEvent(new Event('resize')));
++};
++onMounted(() => { window.visualViewport?.addEventListener('resize', onSeen); window.visualViewport?.addEventListener('scroll', onSeen); });
++onBeforeUnmount(() => { window.visualViewport?.removeEventListener('resize', onSeen); window.visualViewport?.removeEventListener('scroll', onSeen); });
+ 
+ // The route's full screen decides; the display follows it, also when a page reopens with `full=1`.
+ const display = useDesktopFullScreenDisplay({ onBrowserExit: () => { if (fullScreen.value) leaveFullScreen(); } });
+@@ -203,7 +257,6 @@ const sendToDesktopClipboard = (text: string) => {
+ };
+ 
+ const toggleMode = () => {
+-  resetZoom();
+   switchMode(mode.value === 'view' ? 'control' : 'view');
+ };
+ 
+diff --git a/autobyteus-web/composables/mobile/useMobileNavigation.ts b/autobyteus-web/composables/mobile/useMobileNavigation.ts
+index de1479e45d..f05ffca3f3 100644
+--- a/autobyteus-web/composables/mobile/useMobileNavigation.ts
++++ b/autobyteus-web/composables/mobile/useMobileNavigation.ts
+@@ -14,7 +14,7 @@ const SCREENS: readonly MobileScreen[] = ['run', 'artifacts', 'files', 'messages
+ /** `full=1`: the Computers view's in-page full screen, its own entry, so Back leaves full screen first. */
+ /** `activityItem`: an Activity row's details (autobyteus-590 D-6), its activity id. */
+ /** `app`, `configure=1`: the open application and its Configure, an entry above it (autobyteus-781). */
+-const SCREEN_KEYS = ['screen', 'file', 'workspace', 'nodeFile', 'contextFile', 'contextFileName', 'reference', 'message', 'full', 'activityItem', 'app', 'configure'] as const;
++const SCREEN_KEYS = ['screen', 'file', 'workspace', 'nodeFile', 'contextFile', 'contextFileName', 'reference', 'message', 'full', 'activityItem', 'app', 'configure', 'computer'] as const;
+ /** The Org route keys, built only by `agentOrgRouteQuery`; `activeWorkspaceTarget` resolves the open Org from them. */
+ const ORG_KEYS = ['rootSubjectKind', 'definitionId', 'orgRunId', 'mode', 'memberAddress', 'agentRunId'] as const;
+ /**
+@@ -57,7 +57,7 @@ export function useMobileNavigation() {
+     const locator = screen.value === 'files' ? one(route.query.contextFile) : '';
+     return locator ? { locator, name: one(route.query.contextFileName) || locator.split('/').at(-1) || locator } : null;
+   });
+-  const desktopFullScreen = computed(() => screen.value === 'desktop' && one(route.query.full) === '1');
++  const desktopFullScreen = computed(() => (screen.value === 'desktop' || (screen.value === 'app' && one(route.query.computer) !== '')) && one(route.query.full) === '1');
+   const openReference = computed(() => {
+     if (screen.value !== 'messages') return null;
+     const messageId = one(route.query.message);
+@@ -136,7 +136,9 @@ export function useMobileNavigation() {
+   const openView = (view: MobileView) => push({ ...subjectKeys(), screen: view });
+   const openNewRun = () => push({ ...subjectKeys(), screen: 'new' });
+   /** Full screen is an entry above the Computers view; leaving it is `back()`. */
+-  const openDesktopFullScreen = () => push({ ...subjectKeys(), screen: 'desktop', full: '1' });
++  const openDesktopFullScreen = () => push(screen.value === 'app' ? { ...route.query, full: '1' } : { ...subjectKeys(), screen: 'desktop', full: '1' });
++  const applicationComputerOpen = computed(() => screen.value === 'app' && one(route.query.computer) !== '');
++  const openApplicationComputer = (computerId: string) => push({ ...route.query, computer: computerId });
+   const openFile = (input: { workspaceId: string; path: string }) =>
+     push({ ...subjectKeys(), screen: 'files', workspace: input.workspaceId, file: input.path });
+   /** Opens a node file by its absolute path on the Files screen (a history entry; Back closes it). */
+@@ -180,7 +182,7 @@ export function useMobileNavigation() {
+ 
+   return {
+     screen, openRowKey, openFilePath, openFileWorkspaceId, openNodeFilePath, openContextFileEntry, openReference, desktopFullScreen,
+-    openActivityItemId, openApplicationId, applicationConfigureOpen,
++    openActivityItemId, openApplicationId, applicationConfigureOpen, applicationComputerOpen, openApplicationComputer,
+     back, toList, replaceRowKey, openRun, openView, openNewRun, openFile, openNodeFile, openContextFile, openMessageReference,
+     openDesktopFullScreen, openActivityItem, openApplications, openApplication, openApplicationConfigure, openAccounts,
+   };
+diff --git a/autobyteus-web/composables/useDesktopConnection.ts b/autobyteus-web/composables/useDesktopConnection.ts
+index aa1c9ac81c..032a8bb0ea 100644
+--- a/autobyteus-web/composables/useDesktopConnection.ts
++++ b/autobyteus-web/composables/useDesktopConnection.ts
+@@ -14,7 +14,8 @@ export type DesktopOffer = 'connect' | 'reconnect' | 'retry' | null;
+  * again (REQ-008, REQ-016), and ends it when the viewer unmounts. Every stream it opens on its own,
+  * and every Connect/Reconnect/Retry, starts in View only (REQ-005); only `switchMode` opens Control.
+  */
+-export function useDesktopConnection(session: VncSession, screen: Ref<HTMLElement | null>) {
++export function useDesktopConnection(session: VncSession, screen: Ref<HTMLElement | null>, options: { firstMode?: DesktopMode } = {}) {
++  let firstMode: DesktopMode = options.firstMode ?? 'view';
+   const { isConnected, isConnecting, streamEnd } = session;
+   /** Open a stream as soon as the screen has a size. */
+   let pendingConnect = false;
+@@ -44,7 +45,8 @@ export function useDesktopConnection(session: VncSession, screen: Ref<HTMLElemen
+       return;
+     }
+     pendingConnect = false;
+-    session.connect('view');
++    session.connect(firstMode);
++    firstMode = 'view';
+   };
+ 
+   /** Ends the stream as the user's choice: it does not come back when the page is visible again. */
+diff --git a/autobyteus-web/composables/usePictureZoom.ts b/autobyteus-web/composables/usePictureZoom.ts
+index 066a9bd258..06243c9fb0 100644
+--- a/autobyteus-web/composables/usePictureZoom.ts
++++ b/autobyteus-web/composables/usePictureZoom.ts
+@@ -38,6 +38,9 @@ export function usePictureZoom(
+     onSingleTap?: () => void;
+     picture?: () => { width: number; height: number } | null;
+     onCommit?: (state: PictureZoomState) => void;
++    stage?: Ref<HTMLElement | null>;
++    /** Client coordinates to keep in view when the stage gets shorter (the keyboard). */
++    keepVisible?: () => { x: number; y: number } | null;
+   } = {},
+ ) {
+   const scale = ref(1);
+@@ -56,7 +59,9 @@ export function usePictureZoom(
+   let singleTapTimer: ReturnType<typeof setTimeout> | null = null;
+   let attached: HTMLElement | null = null;
+ 
+-  const size = () => ({ width: attached?.clientWidth ?? 0, height: attached?.clientHeight ?? 0 });
++  const area = () => options.stage?.value ?? attached;
++  const size = () => ({ width: area()?.clientWidth ?? 0, height: area()?.clientHeight ?? 0 });
++  const box = computed(() => ({ left: `${x.value}px`, top: `${y.value}px`, width: `${scale.value * 100}%`, height: `${scale.value * 100}%` }));
+ 
+   /** The fitted picture's box at scale 1: the picture's size fitted into the layer, centred (as noVNC places it). */
+   const pictureBox = (): Box => {
+@@ -118,7 +123,7 @@ export function usePictureZoom(
+   };
+ 
+   const local = (event: { clientX: number; clientY: number }): Point => {
+-    const rect = attached!.getBoundingClientRect();
++    const rect = area()!.getBoundingClientRect();
+     return { x: event.clientX - rect.left, y: event.clientY - rect.top };
+   };
+ 
+@@ -227,7 +232,7 @@ export function usePictureZoom(
+     attached = element;
+     pointers.clear();
+     clearSingleTap();
+-    reset();
++    if (!options.stage) reset();
+     if (!element) return;
+     element.addEventListener('pointerdown', onPointerDown);
+     element.addEventListener('pointermove', onPointerMove);
+@@ -238,14 +243,31 @@ export function usePictureZoom(
+   };
+ 
+   watch(layer, attach);
++  let lastWidth = 0;
++  let last = { box: { left: 0, top: 0, width: 0, height: 0 } as Box, height: 0 };
++  const remember = () => { last = { box: pictureBox(), height: size().height }; };
++  const onResize = () => { if (options.stage && size().width === lastWidth && last.box.height > 0) {
++    // Only the height changed: keep the size the picture is shown at, and where it is; then lift the touched point into view.
++    const before = { w: last.box.width * scale.value, left: x.value + last.box.left * scale.value, top: y.value + last.box.top * scale.value };
++    const now = pictureBox();
++    const next = before.w / now.width;
++    let top = before.top;
++    const keep = options.keepVisible?.();
++    if (keep) { const at = keep.y - area()!.getBoundingClientRect().top; const h = size().height; if (at > h - 40) top -= at - h / 2; }
++    place(next, before.left - now.left * next, top - now.top * next);
++    remember();
++    return;
++  } lastWidth = size().width; reset(); remember(); };
+   onMounted(() => {
+     attach(layer.value);
+-    window.addEventListener('resize', reset);
++    lastWidth = size().width;
++    remember();
++    window.addEventListener('resize', onResize);
+   });
+   onBeforeUnmount(() => {
+     attach(null);
+-    window.removeEventListener('resize', reset);
++    window.removeEventListener('resize', onResize);
+   });
+ 
+-  return { scale, transform, reset, restore };
++  return { scale, x, y, transform, box, reset, restore, place };
+ }
+diff --git a/autobyteus-web/composables/useVncSession.ts b/autobyteus-web/composables/useVncSession.ts
+index 573918d10d..4733b888e2 100644
+--- a/autobyteus-web/composables/useVncSession.ts
++++ b/autobyteus-web/composables/useVncSession.ts
+@@ -109,6 +109,7 @@ export function useVncSession(desktop: DesktopTarget) {
+       return;
+     }
+     rfb.value = session;
++    (window as any).__rfb = session;
+     applyViewportStrategy(session);
+ 
+     session.addEventListener('connect', () => {
+diff --git a/autobyteus-web/stores/applicationHostStore.ts b/autobyteus-web/stores/applicationHostStore.ts
+index 658a89e759..5eb039c5d4 100644
+--- a/autobyteus-web/stores/applicationHostStore.ts
++++ b/autobyteus-web/stores/applicationHostStore.ts
+@@ -66,6 +66,7 @@ export const useApplicationHostStore = defineStore('applicationHost', () => {
+   const visit = ref(0)
+   const screen = typeof document === 'undefined' ? null : createApplicationFullScreen(document)
+   /** The shown app's open side panel. */
++  const computerViewer = ref<{ applicationId: string; computerId: string; mode: 'view' | 'control'; streamUrl: string; closed: () => void } | null>(null)
+   const sidePanel = ref<ApplicationSidePanel | null>(null)
+   /** A ⋯ (row) or strip controls menu is open (on the phone also Configure); it covers the page, see `isPageCovered`. */
+   const controlsMenuOpen = ref(false)
+@@ -400,6 +401,7 @@ export const useApplicationHostStore = defineStore('applicationHost', () => {
+   registerWatchers()
+ 
+   return {
++    computerViewer,
+     launches,
+     keptApplicationIds,
+     shownApplicationId,
+diff --git a/autobyteus-web/utils/desktopStreamClient.ts b/autobyteus-web/utils/desktopStreamClient.ts
+index c369a77e3a..b338dae419 100644
+--- a/autobyteus-web/utils/desktopStreamClient.ts
++++ b/autobyteus-web/utils/desktopStreamClient.ts
+@@ -14,7 +14,7 @@ import { isNeedsConnectingClose } from '~/utils/nodeCredentialRefusal';
+ export type DesktopMode = 'view' | 'control';
+ 
+ /** Which screen a viewer shows: the node desktop or one computer's. */
+-export type DesktopTarget = Readonly<{ kind: 'node' }> | Readonly<{ kind: 'computer'; computerId: string }>;
++export type DesktopTarget = Readonly<{ kind: 'node' }> | Readonly<{ kind: 'computer'; computerId: string }> | Readonly<{ kind: 'application-computer'; streamUrl: string }>;
+ 
+ /** `gone`: the computer was removed (or is not ready); its tile has nothing more to show. */
+ export type DesktopViewerState = 'not-allowed' | 'unavailable' | 'gone' | 'too-many' | 'disconnected' | 'unreachable' | 'closed';
+@@ -46,6 +46,7 @@ export function desktopStreamUrl(
+   mode: DesktopMode,
+   credential: string | null,
+ ): string {
++  if (target.kind === 'application-computer') return `${target.streamUrl}?mode=${mode}`;
+   const url = new URL(target.kind === 'node' ? endpoints.nodeDesktopWs : endpoints.computerDesktopWs);
+   if (target.kind === 'computer') url.searchParams.set('computerId', target.computerId);
+   url.searchParams.set('mode', mode);

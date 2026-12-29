@@ -1,0 +1,144 @@
+# check: IMP-07, rendered check, round 2
+# command: as in IMP-07-rendered-result.txt (the same script)
+# commit: fa5ab5dd72
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, built server, Nuxt dev server, headless Chromium 1440x900
+# date: 2026-12-29 09:12 CET
+# folder paths in the package ids are shortened
+{
+  "startedAt": "2026-12-29T08:12:41.427Z",
+  "result": "Pass",
+  "cases": {
+    "contract": {
+      "listApplications": [
+        {
+          "name": "Garden Planner",
+          "description": "Plan your beds.",
+          "translations": {
+            "zh-CN": {
+              "name": "花园规划",
+              "description": "规划你的花圃。"
+            }
+          }
+        },
+        {
+          "name": "Plain Probe",
+          "description": "Only English.",
+          "translations": null
+        },
+        {
+          "name": "Zebra Notes",
+          "description": "Striped notes.",
+          "translations": {
+            "zh-CN": {
+              "name": "斑马笔记"
+            },
+            "fr": {
+              "name": "Notes zébrées"
+            }
+          }
+        }
+      ],
+      "listUnavailableApplications": [
+        {
+          "name": "Broken Probe",
+          "translations": null,
+          "refusal": "INVALID",
+          "detail": "translations has the key 'zh-cn': use the language tag 'zh-CN'."
+        },
+        {
+          "name": "Radar Probe",
+          "translations": {
+            "zh-CN": {
+              "name": "雷达探针"
+            }
+          },
+          "refusal": "MADE_FOR_OLDER_AUTOBYTEUS",
+          "detail": "Unsupported ui.frontendSdkContractVersion '6'."
+        }
+      ]
+    },
+    "runList": {
+      "folder": [
+        "花",
+        "花园规划"
+      ]
+    },
+    "runNotice": "此智能体由 花园规划 运行。请在 花园规划 中更改它的工作。\n打开 花园规划",
+    "agents": {
+      "groupsInChinese": [
+        "斑马笔记",
+        "Application: 斑马笔记 · application-local:<folder>%2Fzebra-notes",
+        "花园规划",
+        "Application: 花园规划 · application-local:<folder>%2Fgarden-planner",
+        "Plain Probe",
+        "Application: Plain Probe · application-local:<folder>%2Fplain-probe"
+      ]
+    },
+    "vault": [
+      "应用",
+      "花园规划",
+      "未设置",
+      "花园规划",
+      "",
+      "API key"
+    ],
+    "applicationsInChinese": {
+      "expectedOrder": [
+        "斑马笔记",
+        "花园规划",
+        "雷达探针",
+        "Broken Probe",
+        "Plain Probe"
+      ],
+      "order": [
+        "斑马笔记",
+        "花园规划",
+        "雷达探针",
+        "Broken Probe",
+        "Plain Probe"
+      ]
+    },
+    "replaceQuestion": "替换 文件探针？\n\n文件探针 已从文件安装。它的数据和设置会保留。\n\n取消\n替换",
+    "pageStartName": "Garden Planner",
+    "switch": {
+      "steps": [
+        {
+          "language": "zh-CN",
+          "row": "花园规划\n运行中",
+          "note": "kept through the switch",
+          "sameLoad": true,
+          "frames": 1
+        },
+        {
+          "language": "en",
+          "row": "Garden Planner\nRunning",
+          "note": "kept through the switch",
+          "sameLoad": true,
+          "frames": 1
+        }
+      ],
+      "before": {
+        "documentRequests": 2,
+        "listReads": 1
+      },
+      "after": {
+        "documentRequests": 2,
+        "listReads": 1
+      }
+    },
+    "installedElsewhere": [
+      "花园规划\n运行中",
+      "后来的探针\n运行中"
+    ]
+  },
+  "browserErrors": [],
+  "cleanup": {
+    "frontend": "terminated:51829",
+    "backend": "terminated:51691",
+    "tempRoot": "removed"
+  },
+  "error": null,
+  "warmupBrowserErrors": [],
+  "unexpectedBrowserErrors": [],
+  "finishedAt": "2026-12-29T08:13:51.975Z"
+}

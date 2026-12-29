@@ -1,0 +1,85 @@
+Check: AC-002 on Android: a tap on the picture while the soft keyboard is open
+Command: node android.mjs <worktree> emulator-5590 9333 <stack dir> <out> <computer> <steps> (temporary driver: adb input tap/swipe, touchscreen events for two fingers, taps on Gboard's keys)
+Commit: ba01e95da3 (code 0f588502d2)
+Environment: ENV-4, Android 15 (API 35) emulator 1080x2400, AutoByteus Android app (assembleDebug), Gboard; journey node over LAN
+Date: 2026-12-28
+Look for: keyboardStillOpen false, ok 0, and the trace's focusout textarea -> resize -> 'pointer to computer' y=0 / y=1075.
+Desktop is 1920x1080; 'computerGot' is the page's last press inside the computer.
+
+== run android-4
+step takeOver
+ok AC-002 the viewer opened in Control with one stream
+ok the viewer is titled with the application's name
+step type
+ok two fingers zoomed the picture
+ok AC-002 a tap on the field arrived once
+ok AC-002 the field is above the keyboard
+FAILED timed out: the button pressed (false)
+
+== run android-7
+step typeThenTapKeyboardOpen
+round 0 nothing {"aimedAt":876,"buttonAfterTap":1281,"presses":1,"ok":0,"hit":[629,961,"HTML"],"field":"hello986"}
+round 1 nothing {"aimedAt":876,"buttonAfterTap":1281,"presses":1,"ok":0,"hit":[629,961,"HTML"],"field":"hello986"}
+round 2 letters {"aimedAt":876,"buttonAfterTap":1281,"presses":1,"ok":0,"hit":[629,961,"HTML"],"field":"hello986"}
+round 3 letters {"aimedAt":876,"buttonAfterTap":1281,"presses":1,"ok":0,"hit":[629,961,"HTML"],"field":"hello986"}
+round 4 digits {"aimedAt":876,"buttonAfterTap":1281,"presses":1,"ok":0,"hit":[629,961,"HTML"],"field":"hello986"}
+FAILED timed out: Keyboard on screen (null)
+
+== run android-8
+step takeOver
+ok AC-002 the viewer opened in Control with one stream
+ok the viewer is titled with the application's name
+step pinchIn
+ok two fingers zoomed the picture
+step tapsWithKeyboardOpen
+{"zoomed":true,"pressMs":0,"target":"magenta","aimedAtY":876,"shownAtYAfter":1281,"keyboardStillOpen":false,"presses":1,"ok":0,"computerGot":[629,961,"HTML"]}
+{"zoomed":true,"pressMs":120,"target":"magenta","aimedAtY":876,"shownAtYAfter":1281,"keyboardStillOpen":false,"presses":0,"ok":0,"computerGot":[629,961,"HTML"]}
+{"zoomed":true,"pressMs":120,"target":"cyan","aimedAtY":1046,"shownAtYAfter":1451,"keyboardStillOpen":false,"presses":1,"ok":0,"computerGot":[679,129,"HTML"]}
+{"zoomed":true,"pressMs":120,"target":"green","aimedAtY":728,"shownAtYAfter":1133,"keyboardStillOpen":false,"presses":0,"ok":0,"computerGot":[679,129,"HTML"]}
+{"zoomed":false,"pressMs":0,"target":"magenta","aimedAtY":908,"shownAtYAfter":1318,"keyboardStillOpen":false,"presses":1,"ok":0,"computerGot":[628,959,"HTML"]}
+{"zoomed":false,"pressMs":120,"target":"magenta","aimedAtY":908,"shownAtYAfter":1318,"keyboardStillOpen":false,"presses":0,"ok":0,"computerGot":[628,959,"HTML"]}
+{"zoomed":false,"pressMs":120,"target":"cyan","aimedAtY":998,"shownAtYAfter":1408,"keyboardStillOpen":false,"presses":0,"ok":0,"computerGot":[628,959,"HTML"]}
+{"zoomed":false,"pressMs":120,"target":"green","aimedAtY":829,"shownAtYAfter":1239,"keyboardStillOpen":false,"presses":0,"ok":0,"computerGot":[628,959,"HTML"]}
+done takeOver,pinchIn,tapsWithKeyboardOpen
+
+== run android-10
+step traceTap
+tap {"pressMs":0,"aimedAtScreenY":908,"presses":1,"ok":0,"keyboardStillOpen":false}
+   [5401,"touchstart","canvas y=294",[0,194,412,232]]
+   [5401,"focusout","textarea",[0,194,412,232]]
+   [5402,"focusin","canvas",[0,194,412,232]]
+   [5402,"touchend","canvas y=294",[0,38,412,232]]
+   [5403,"pointer to computer","buttons=0 x=638 y=1075",[0,38,412,232]]
+   [5403,"pointer to computer","buttons=1 x=638 y=1075",[0,38,412,232]]
+   [5403,"pointer to computer","buttons=0 x=638 y=1075",[0,38,412,232]]
+   [5420,"resize","innerHeight=527",[0,38,412,232]]
+   [5442,"resize","innerHeight=839",[0,194,412,232]]
+   [5444,"resize","innerHeight=839",[0,350,412,232]]
+tap {"pressMs":120,"aimedAtScreenY":908,"presses":0,"ok":0,"keyboardStillOpen":false}
+   [11411,"touchstart","canvas y=294",[0,194,412,232]]
+   [11411,"focusout","textarea",[0,194,412,232]]
+   [11411,"focusin","canvas",[0,194,412,232]]
+   [11442,"resize","innerHeight=527",[0,38,412,232]]
+   [11453,"resize","innerHeight=839",[0,194,412,232]]
+   [11453,"resize","innerHeight=839",[0,350,412,232]]
+   [11568,"touchend","canvas y=294",[0,350,412,232]]
+   [11569,"pointer to computer","buttons=0 x=638 y=0",[0,350,412,232]]
+   [11570,"pointer to computer","buttons=1 x=638 y=0",[0,350,412,232]]
+   [11570,"pointer to computer","buttons=0 x=638 y=0",[0,350,412,232]]
+done traceTap
+
+== after closing the keyboard first (taps land): runs android-5 and android-6
+step afterKeyboard
+round 0 {"magentaOpen":{"x":200,"y":876,"width":1080,"height":2400},"magentaClosed":{"x":200,"y":1281,"width":1080,"height":2400},"innerHeight":839,"visual":839,"presses":1,"ok":1,"hit":[629,349,"b"]}
+round 1 {"magentaOpen":{"x":200,"y":876,"width":1080,"height":2400},"magentaClosed":{"x":200,"y":1281,"width":1080,"height":2400},"innerHeight":839,"visual":839,"presses":1,"ok":1,"hit":[629,349,"b"]}
+round 2 {"magentaOpen":{"x":200,"y":876,"width":1080,"height":2400},"magentaClosed":{"x":200,"y":1281,"width":1080,"height":2400},"innerHeight":839,"visual":839,"presses":1,"ok":1,"hit":[629,349,"b"]}
+done afterKeyboard
+step soonAfterKeyboard
+keyboard top as my helper reads it 1517 {"field":{"x":266,"y":728,"width":1080,"height":2400},"button":{"x":200,"y":876,"width":1080,"height":2400}}
+round 0 wait 0 ms {"aimedAt":876,"buttonAfterTap":1281,"presses":0,"ok":0,"hit":[629,349,"b"]}
+round 1 wait 0 ms {"aimedAt":876,"buttonAfterTap":1281,"presses":0,"ok":0,"hit":[629,349,"b"]}
+round 2 wait 300 ms {"aimedAt":1281,"buttonAfterTap":1281,"presses":1,"ok":1,"hit":[629,349,"b"]}
+round 3 wait 300 ms {"aimedAt":1281,"buttonAfterTap":1281,"presses":1,"ok":1,"hit":[629,349,"b"]}
+round 4 wait 800 ms {"aimedAt":1281,"buttonAfterTap":1281,"presses":1,"ok":1,"hit":[629,349,"b"]}
+round 5 wait 800 ms {"aimedAt":1281,"buttonAfterTap":1281,"presses":1,"ok":1,"hit":[629,349,"b"]}
+done soonAfterKeyboard

@@ -1,0 +1,1029 @@
+Check: round 3, API-06, API-07, API-14, API-15, API-19: the iPhone tests
+Command: ios-run.sh <name> <via> <app> <key> <computer> <test>...
+Commit: e7bd801a5d (product code as 11eca44540; the merge and the test move change no product source)
+Environment: temporary harness, not part of the repository
+Date: 2026-12-28
+Note: -
+import UIKit
+import XCTest
+
+/// TEMPORARY (autobyteus-986 API/E2E, API-06, API-07, API-09): the iPhone app against the journey node's real computer.
+/// Removed after the run; a copy is kept in the ticket's evidence. Real touches and the software keyboard; what arrived
+/// is read from the page's title inside the computer, through the journey node's control port. Targets are found on the
+/// phone's screen by their colours: the field green, the button magenta, the tap target cyan.
+final class Tmp986UITests: XCTestCase {
+    private let timeout: TimeInterval = 90
+    private var environment: [String: String] { ProcessInfo.processInfo.environment }
+    private var control: String { environment["A986_CONTROL"] ?? "" }
+    private var via: String { environment["A986_VIA"] ?? "lan" }
+    private var appName: String { environment["A986_APP"] ?? "Computer Desk" }
+    private var computer: String { environment["A986_COMPUTER"] ?? "" }
+
+    private let green: (Int, Int, Int) = (0, 255, 0)
+    private let magenta: (Int, Int, Int) = (255, 0, 255)
+    private let cyan: (Int, Int, Int) = (0, 255, 255)
+
+    override func setUpWithError() throws {
+        continueAfterFailure = false
+        try XCTSkipIf(control.isEmpty, "Set TEST_RUNNER_A986_CONTROL")
+        XCUIDevice.shared.orientation = .portrait
+    }
+
+    // MARK: AC-001 (and the pairing)
+
+    func testAPairsAndShowsTheLivePicture() throws {
+        _ = try ask("/pairing?via=\(via)")
+        let secretsPath = try XCTUnwrap(environment["A986_SECRETS"])
+        let secrets = try JSONSerialization.jsonObject(with: Data(contentsOf: URL(fileURLWithPath: secretsPath))) as? [String: Any] ?? [:]
+        let link = try XCTUnwrap(secrets["pairingLink"] as? String)
+        let app = XCUIApplication()
+        app.launchEnvironment["AUTOBYTEUS_CONNECTION_TIMEOUT_SECONDS"] = "60"
+        app.launchEnvironment["AUTOBYTEUS_RESET_SAVED_NODES"] = "1"
+        app.launch()
+        var components = URLComponents()
+        components.scheme = "autobyteus"
+        components.host = "open"
+        components.queryItems = [URLQueryItem(name: "input", value: link)]
+        let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        // A prompt left over from an earlier link would be tapped instead of this one.
+        if springboard.buttons["Cancel"].exists { springboard.buttons["Cancel"].tap() }
+        // Round 3: on the newly created simulator `XCUIDevice.shared.system.open` raised no prompt at all (90 s), while
+        // `simctl openurl` does. The host sends the same link when it reads this line.
+        mark("send the pairing link now")
+        _ = components
+        let asked = Date()
+        let prompted = springboard.buttons["Open"].waitForExistence(timeout: 90)
+        mark("pairing prompt shown: \(prompted), after \(Int(Date().timeIntervalSince(asked))) s")
+        if prompted { springboard.buttons["Open"].tap() }
+        openApplication(app)
+        showComputer(app)
+        keep(app, "01-page-picture")
+        let open = try openStreams()
+        mark("AC-001 page picture; open streams: \(open)")
+        XCTAssertEqual(open, ["view"], "one view-only stream while the picture is in the page")
+    }
+
+    // MARK: AC-002, AC-003, AC-005
+
+    func testBTakesOverZoomsTypesTapsAndGivesBack() throws {
+        let app = launch()
+        openApplication(app)
+        showComputer(app)
+        takeOver(app)
+        keep(app, "02-viewer-control")
+        XCTAssertEqual(try openStreams(), ["control"], "one stream, the viewer's, in Control")
+        XCTAssertTrue(web(app, appName).exists, "the viewer is titled with the application's name")
+
+        // Pinch in, then tap the field.
+        stage(app).pinch(withScale: 1.7, velocity: 2.0)
+        XCTAssertTrue(button(app, "Fit").waitForExistence(timeout: 10), "two fingers zoomed the picture")
+        let before = try state()
+        tap(app, try XCTUnwrap(locate(app, green), "the field on the zoomed picture"))
+        try waitState("the tap on the field") { ($0["presses"] as? Int) == (before["presses"] as! Int) + 1 && self.target($0) == "f" }
+
+        // Keyboard, type.
+        button(app, "Keyboard").tap()
+        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 10), "the iPhone's software keyboard is open")
+        Thread.sleep(forTimeInterval: 1.0)
+        app.typeText("hello986")
+        try waitState("the typed text in the field") { ($0["f"] as? String) == "hello986" }
+        keep(app, "03-keyboard-open-typed")
+        let keyboardTop = app.keyboards.firstMatch.frame.minY
+        let field = try XCTUnwrap(locate(app, green), "the field stays in sight with the keyboard open")
+        mark("AC-002 field at y=\(Int(field.y)), keyboard top y=\(Int(keyboardTop)), screen height \(Int(app.frame.height))")
+        XCTAssertLessThan(field.y, keyboardTop, "the field is above the keyboard")
+
+        // Tap the button, with the keyboard still open when it is in sight.
+        var keyboardStillOpen = true
+        if locate(app, magenta) == nil {
+            dismissKeyboard(app)
+            keyboardStillOpen = false
+        }
+        let okBefore = try state()["ok"] as! Int
+        tap(app, try XCTUnwrap(locate(app, magenta), "the button on the picture"))
+        try waitState("the button pressed") { ($0["ok"] as? Int) == okBefore + 1 }
+        if keyboardStillOpen {
+            Thread.sleep(forTimeInterval: 2)
+            XCTAssertTrue(app.keyboards.firstMatch.exists, "the keyboard stays open after the tap on the button")
+        }
+        mark("AC-002 button pressed; keyboard still open at that tap: \(keyboardStillOpen)")
+        keep(app, "04-button-pressed")
+        if app.keyboards.firstMatch.exists { dismissKeyboard(app) }
+
+        // AC-005: ten pinches, each followed by one tap.
+        var rounds: [String] = []
+        for round in 0..<10 {
+            let start = try state()["presses"] as! Int
+            let zoomIn = round % 2 == 0
+            stage(app).pinch(withScale: zoomIn ? 1.4 : 0.7, velocity: zoomIn ? 1.5 : -1.5)
+            Thread.sleep(forTimeInterval: 1.2)
+            let afterGesture = try state()["presses"] as! Int
+            var place = locate(app, cyan)
+            if place == nil {
+                stage(app).pinch(withScale: 0.4, velocity: -2.0)
+                Thread.sleep(forTimeInterval: 1.2)
+                place = locate(app, cyan)
+            }
+            tap(app, try XCTUnwrap(place, "the tap target after pinch \(round)"))
+            try waitState("the tap after pinch \(round)") { ($0["presses"] as? Int) == afterGesture + 1 && self.target($0) == "c" }
+            Thread.sleep(forTimeInterval: 1.1)
+            let end = try state()
+            rounds.append("\(round): gesture \(afterGesture - start), tap \((end["presses"] as! Int) - afterGesture)")
+            XCTAssertEqual(afterGesture, start, "pinch \(round) pressed nothing on the computer")
+            XCTAssertEqual(end["presses"] as! Int, afterGesture + 1, "tap \(round) arrived once")
+        }
+        mark("AC-005 rounds \(rounds.joined(separator: " | "))")
+        keep(app, "05-after-ten-pinches")
+
+        // Full screen and back to the bars.
+        button(app, "Full screen").tap()
+        XCTAssertTrue(button(app, "Show controls").waitForExistence(timeout: 10), "full screen")
+        Thread.sleep(forTimeInterval: 1.0)
+        keep(app, "06-full-screen")
+        button(app, "Show controls").tap()
+        XCTAssertTrue(button(app, "Keyboard").waitForExistence(timeout: 10), "the bars are back")
+
+        // AC-003: the arrow gives the computer back.
+        back(app)
+        XCTAssertTrue(waitUntil(20) { !self.button(app, "Keyboard").exists }, "the viewer is gone")
+        XCTAssertTrue(button(app, "Control").waitForExistence(timeout: 10), "the page's own Control again")
+        // Full screen turned the phone, which moves the page's scroll place; a user scrolls to the picture.
+        XCTAssertTrue(waitUntil(60) {
+            if self.locate(app, self.cyan) != nil { return true }
+            app.webViews.firstMatch.swipeUp(velocity: .slow)
+            return self.locate(app, self.cyan) != nil
+        }, "the picture is back in the page")
+        keep(app, "07-given-back")
+        XCTAssertTrue(waitUntil(10) { (try? self.openStreams()) == ["view"] }, "no controlling stream, one view stream")
+        mark("AC-003 streams after back: \(try openStreams())")
+    }
+
+    // MARK: the phone turned while in Control
+
+    func testCTurnedSidewaysInControl() throws {
+        let app = launch()
+        openApplication(app)
+        showComputer(app)
+        takeOver(app)
+        XCUIDevice.shared.orientation = .landscapeLeft
+        Thread.sleep(forTimeInterval: 3)
+        XCTAssertTrue(button(app, "Keyboard").waitForExistence(timeout: 15), "still in Control")
+        keep(app, "08-sideways-control")
+        XCTAssertFalse(button(app, "Fit").exists, "the picture stayed fitted")
+        let before = try state()["presses"] as! Int
+        tap(app, try XCTUnwrap(locate(app, cyan), "the tap target sideways"))
+        try waitState("the tap sideways") { ($0["presses"] as? Int) == before + 1 && self.target($0) == "c" }
+        XCUIDevice.shared.orientation = .portrait
+        Thread.sleep(forTimeInterval: 2)
+        // Full screen as the user sees it (the screenshots of that moment are taken from outside, by simctl).
+        button(app, "Full screen").tap()
+        XCTAssertTrue(button(app, "Show controls").waitForExistence(timeout: 10), "full screen")
+        mark("full screen shown")
+        Thread.sleep(forTimeInterval: 8)
+        mark("full screen ends")
+        button(app, "Show controls").tap()
+        XCTAssertTrue(button(app, "Keyboard").waitForExistence(timeout: 10), "the bars are back")
+        back(app)
+    }
+
+    // MARK: AC-013 (the page's picture) and UC-008 (the viewer)
+
+    func testDLeavingTheAppWithThePagePicture() throws {
+        let app = launch()
+        openApplication(app)
+        showComputer(app)
+        let openedBefore = try streams().count
+        XCUIDevice.shared.press(.home)
+        Thread.sleep(forTimeInterval: 65)
+        let whileAway = try openStreams()
+        app.activate()
+        XCTAssertTrue(waitUntil(30) { (try? self.openStreams()) == ["view"] && self.locate(app, self.cyan) != nil }, "the picture is live again without a tap")
+        Thread.sleep(forTimeInterval: 3)
+        keep(app, "09-back-after-a-minute")
+        let opened = try streams().count - openedBefore
+        mark("AC-013 open while away: \(whileAway); new streams after return: \(opened)")
+        XCTAssertEqual(whileAway, [], "no stream while the app was away")
+        XCTAssertFalse(web(app, "could not be reached").exists, "no error in the page")
+        XCTAssertFalse(web(app, "not available").exists, "no error in the page")
+    }
+
+    func testELockingThePhoneDuringControl() throws {
+        let app = launch()
+        openApplication(app)
+        showComputer(app)
+        takeOver(app)
+        XCUIDevice.shared.perform(NSSelectorFromString("pressLockButton"))
+        Thread.sleep(forTimeInterval: 30)
+        let whileLocked = try openStreams()
+        XCUIDevice.shared.press(.home)
+        Thread.sleep(forTimeInterval: 2)
+        app.activate()
+        XCTAssertTrue(button(app, "View only").waitForExistence(timeout: 30), "the viewer is back in View only")
+        XCTAssertFalse(button(app, "Keyboard").exists, "not in Control")
+        XCTAssertTrue(waitUntil(30) { (try? self.openStreams()) == ["view"] && self.locate(app, self.cyan) != nil }, "live again")
+        keep(app, "10-unlocked-view-only")
+        mark("UC-008 open while locked: \(whileLocked); after unlock: \(try openStreams())")
+        XCTAssertEqual(whileLocked, [], "the stream ended while the phone was locked")
+        back(app)
+    }
+
+    // MARK: take over again at once (the slow path)
+
+    func testFTakesOverAgainAtOnce() throws {
+        let app = launch()
+        openApplication(app)
+        showComputer(app)
+        for round in 0..<3 {
+            takeOver(app)
+            back(app)
+            XCTAssertTrue(button(app, "Control").waitForExistence(timeout: 15), "the page again (\(round))")
+            button(app, "Control").tap()
+            XCTAssertTrue(button(app, "Keyboard").waitForExistence(timeout: 20), "taken over again (\(round))")
+            XCTAssertFalse(web(app, "Too many viewers").exists, "not refused (\(round))")
+            back(app)
+            XCTAssertTrue(button(app, "Control").waitForExistence(timeout: 15), "the page again")
+        }
+        XCTAssertTrue(waitUntil(20) { (try? self.openStreams()) == ["view"] }, "one view stream at the end")
+        let started = Date()
+        let drawn = waitUntil(30) { self.locate(app, self.cyan) != nil }
+        mark("after quick take overs: page picture drawn=\(drawn) after \(Int(Date().timeIntervalSince(started) * 1000)) ms, open streams \(try openStreams())")
+        keep(app, "11-after-quick-take-overs")
+        XCTAssertTrue(drawn, "the picture is drawn in the page again")
+    }
+
+    // MARK: AC-007 and a computer that goes away, with the viewer open
+
+    func testGTheAgentRemovesTheComputerWhileItIsWatched() throws {
+        let app = launch()
+        openApplication(app)
+        showComputer(app)
+        takeOver(app)
+        let answer = try ask("/ask?app=\(environment["A986_APP_KEY"] ?? "current")&tool=destroy_computer&args=\(encoded("{\"computerId\":\"\(computer)\"}"))")
+        mark("destroy_computer ok=\(String(describing: (answer as? [String: Any])?["ok"]))")
+        XCTAssertTrue(waitUntil(60) { self.web(app, "The computer disconnected").exists || self.web(app, "This computer was removed").exists || !self.button(app, "Keyboard").exists }, "the viewer says so or closes")
+        Thread.sleep(forTimeInterval: 2)
+        keep(app, "12-computer-removed-viewer")
+        XCTAssertTrue(waitUntil(20) { (try? self.openStreams()) == [] }, "no stream to a removed computer")
+        if web(app, "The computer disconnected").exists || web(app, "This computer was removed").exists { back(app) }
+        XCTAssertTrue(waitUntil(30) { self.web(app, "The computer was removed").exists || self.web(app, "No computers yet").exists || self.web(app, "not available").exists }, "the page says so")
+        keep(app, "13-computer-removed-page")
+    }
+
+    func testHTheNodeRestartsWhileItIsWatched() throws {
+        let app = launch()
+        openApplication(app)
+        showComputer(app)
+        takeOver(app)
+        _ = try ask("/restart-node", seconds: 240)
+        Thread.sleep(forTimeInterval: 8)
+        keep(app, "14-after-node-restart")
+        let closed = !button(app, "Keyboard").exists
+        mark("node restart: viewer closed=\(closed) open streams=\(try openStreams())")
+        XCTAssertTrue(closed, "the viewer closed back to the application")
+        XCTAssertEqual(try openStreams(), [], "no stream survives the restart")
+    }
+
+    func testIRemovingThePhoneWhileItIsWatched() throws {
+        let app = launch()
+        openApplication(app)
+        showComputer(app)
+        takeOver(app)
+        mark("remove phones: \(try ask("/remove-phones"))")
+        XCTAssertTrue(waitUntil(30) { !self.button(app, "Keyboard").exists }, "the viewer is gone")
+        XCTAssertTrue(waitUntil(20) { (try? self.openStreams()) == [] }, "its stream ended")
+        Thread.sleep(forTimeInterval: 3)
+        keep(app, "15-phone-removed")
+    }
+
+    // MARK: an application of the earlier SDK (AC-009): picture and taps in the page
+
+    func testJTheEarlierSdkApplication() throws {
+        let app = launch()
+        openApplication(app)
+        showComputer(app)
+        keep(app, "16-earlier-sdk-picture")
+        button(app, "Control").tap()
+        Thread.sleep(forTimeInterval: 4)
+        XCTAssertFalse(button(app, "Keyboard").exists, "no viewer opens for the earlier SDK's page")
+        XCTAssertTrue(waitUntil(20) { (try? self.openStreams()) == ["control"] }, "the page's own Control stream")
+        let before = try state()["presses"] as! Int
+        tap(app, try XCTUnwrap(locate(app, cyan), "the tap target in the page's picture"))
+        try waitState("the tap in the page's picture") { ($0["presses"] as? Int) == before + 1 && self.target($0) == "c" }
+        keep(app, "17-earlier-sdk-tap")
+        mark("AC-009 tap in the earlier page arrived once")
+    }
+
+    // MARK: helpers
+
+    // MARK: probe: does giving back move the page? Which step in the viewer does it?
+
+    func testKWhereThePageIsAfterGivingBack() throws {
+        let app = launch()
+        openApplication(app)
+        showComputer(app)
+        let pageControlY = { () -> Int in Int(self.button(app, "Control").frame.minY) }
+        let swipes = { () -> Void in
+            app.webViews.firstMatch.swipeUp(velocity: .slow)
+            app.webViews.firstMatch.swipeUp(velocity: .slow)
+        }
+        let nothing: () -> Void = {}
+        let keyboard = { () -> Void in
+            self.button(app, "Keyboard").tap()
+            XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 10))
+            Thread.sleep(forTimeInterval: 1.0)
+            self.dismissKeyboard(app)
+        }
+        let pinch = { () -> Void in
+            self.stage(app).pinch(withScale: 1.7, velocity: 2.0)
+            Thread.sleep(forTimeInterval: 1.5)
+        }
+        let fullScreen = { () -> Void in
+            self.button(app, "Full screen").tap()
+            XCTAssertTrue(self.button(app, "Show controls").waitForExistence(timeout: 10))
+            Thread.sleep(forTimeInterval: 1.0)
+            self.button(app, "Show controls").tap()
+            XCTAssertTrue(self.button(app, "Keyboard").waitForExistence(timeout: 10))
+        }
+        // (name, what happens on the page before the Take over, what happens in the viewer)
+        let variants: [(String, () -> Void, () -> Void)] = [
+            ("first", swipes, nothing), ("again, no swipe", nothing, nothing), ("again, after swipes", swipes, nothing),
+            ("again, no swipe (2)", nothing, nothing), ("keyboard", nothing, keyboard), ("pinch", nothing, pinch),
+            ("full screen", nothing, fullScreen),
+        ]
+        for (index, variant) in variants.enumerated() {
+            variant.1()
+            Thread.sleep(forTimeInterval: 2)
+            let before = pageControlY()
+            var taps = 0
+            while taps < 3 && !button(app, "Keyboard").exists {
+                button(app, "Control").tap()
+                taps += 1
+                _ = button(app, "Keyboard").waitForExistence(timeout: 8)
+            }
+            let opened = button(app, "Keyboard").exists
+            mark("TAPS \(variant.0): opened=\(opened) after \(taps) tap(s) on Control, page Control y=\(before)")
+            guard opened else { keep(app, "2\(index)-probe-not-opened"); continue }
+            XCTAssertTrue(waitUntil(30) { self.locate(app, self.cyan) != nil }, "the viewer shows the computer")
+            Thread.sleep(forTimeInterval: 1)
+            variant.2()
+            back(app)
+            XCTAssertTrue(waitUntil(20) { !self.button(app, "Keyboard").exists }, "the viewer is gone")
+            Thread.sleep(forTimeInterval: 3)
+            mark("SCROLL \(variant.0): page Control y before=\(before), 3 s after back=\(pageControlY())")
+            keep(app, "2\(index)-probe-after")
+        }
+    }
+
+    // MARK: controls for the probe: the phone turned with no viewer; which swipe makes the next tap go missing
+
+    func testLControlsForThePageMoveAndTheMissedTap() throws {
+        let app = launch()
+        openApplication(app)
+        showComputer(app)
+        let pageControlY = { () -> Int in Int(self.button(app, "Control").frame.minY) }
+        let drag = { (from: CGFloat, to: CGFloat) -> Void in
+            let origin = app.coordinate(withNormalizedOffset: .zero)
+            for _ in 0..<2 {
+                origin.withOffset(CGVector(dx: 200, dy: from)).press(forDuration: 0.05, thenDragTo: origin.withOffset(CGVector(dx: 200, dy: to)))
+                Thread.sleep(forTimeInterval: 0.5)
+            }
+        }
+        let onPicture = { () -> Void in drag(650, 420) }
+        let abovePicture = { () -> Void in drag(330, 180) }
+
+        onPicture()
+        Thread.sleep(forTimeInterval: 2)
+        let before = pageControlY()
+        XCUIDevice.shared.orientation = .landscapeLeft
+        Thread.sleep(forTimeInterval: 3)
+        XCUIDevice.shared.orientation = .portrait
+        Thread.sleep(forTimeInterval: 3)
+        mark("SCROLL phone turned, no viewer: page Control y before=\(before), after=\(pageControlY())")
+        keep(app, "30-turned-without-viewer")
+
+        let rounds: [(String, () -> Void)] = [
+            ("swipe on the picture, never taken over", onPicture),
+            ("swipe on the picture, after a give back", onPicture),
+            ("swipe above the picture, after a give back", abovePicture),
+            ("no swipe, after a give back", {}),
+            ("swipe on the picture, after a give back (2)", onPicture),
+            ("swipe above the picture, after a give back (2)", abovePicture),
+        ]
+        onPicture()
+        for round in rounds {
+            // Back to where the picture shows whole, when the control above moved the page.
+            if pageControlY() > 500 { onPicture(); onPicture() }
+            round.1()
+            Thread.sleep(forTimeInterval: 3)
+            var taps = 0
+            while taps < 3 && !button(app, "Keyboard").exists {
+                button(app, "Control").tap()
+                taps += 1
+                _ = button(app, "Keyboard").waitForExistence(timeout: 8)
+            }
+            mark("TAPS \(round.0): opened=\(button(app, "Keyboard").exists) after \(taps) tap(s)")
+            if button(app, "Keyboard").exists {
+                Thread.sleep(forTimeInterval: 2)
+                back(app)
+                XCTAssertTrue(waitUntil(20) { !self.button(app, "Keyboard").exists }, "the viewer is gone")
+                Thread.sleep(forTimeInterval: 2)
+            }
+        }
+    }
+
+    // MARK: which drag makes the next tap go missing (also on a page built with the earlier SDK)
+
+    func testMWhichDragEatsTheNextTap() throws {
+        let app = launch()
+        openApplication(app)
+        showComputer(app)
+        let control = { () -> XCUIElement in self.button(app, "Control") }
+        let drag = { (from: CGPoint, by: CGFloat) -> Void in
+            let origin = app.coordinate(withNormalizedOffset: .zero)
+            for _ in 0..<2 {
+                origin.withOffset(CGVector(dx: from.x, dy: from.y)).press(forDuration: 0.05, thenDragTo: origin.withOffset(CGVector(dx: from.x, dy: from.y - by)))
+                Thread.sleep(forTimeInterval: 0.5)
+            }
+        }
+        // Bring the page to its end first, so that each drag starts from the same place.
+        drag(CGPoint(x: 200, y: control().frame.midY + 200), 200)
+        Thread.sleep(forTimeInterval: 1)
+        // The viewer on a current page (its Control reads pressed a moment before the viewer is up); the switch itself on an earlier one.
+        let earlier = appName.contains("0.7.1")
+        let opened = { () -> Bool in earlier ? (control().value as? String) == "1" : self.button(app, "Keyboard").exists }
+        let onPicture = { () -> Void in drag(CGPoint(x: 200, y: control().frame.midY + 240), 200) }
+        let onTitle = { () -> Void in drag(CGPoint(x: 100, y: control().frame.midY), 200) }
+        let rounds: [(String, () -> Void)] = [
+            ("drag on the picture", onPicture), ("drag on the Screen title", onTitle),
+            ("drag on the picture (2)", onPicture), ("drag on the Screen title (2)", onTitle),
+            ("drag on the picture (3)", onPicture), ("no drag", {}),
+        ]
+        for round in rounds {
+            round.1()
+            Thread.sleep(forTimeInterval: 3)
+            let y = Int(control().frame.midY)
+            var taps = 0
+            while taps < 3 && !opened() {
+                control().tap()
+                taps += 1
+                _ = waitUntil(8) { opened() }
+            }
+            mark("TAPS \(appName), \(round.0): opened=\(opened()) after \(taps) tap(s), page Control y=\(y)")
+            if button(app, "Keyboard").exists {
+                Thread.sleep(forTimeInterval: 2)
+                back(app)
+                XCTAssertTrue(waitUntil(20) { !self.button(app, "Keyboard").exists }, "the viewer is gone")
+            } else {
+                for _ in 0..<3 where (control().value as? String) == "1" { button(app, "View").tap(); Thread.sleep(forTimeInterval: 1.5) }
+            }
+            Thread.sleep(forTimeInterval: 2)
+        }
+    }
+
+    // MARK: round 2 (fix 299c3266da): the keyboard stays open at a touch; put away, it stays away
+
+    func testNKeyboardStaysOpenAndStaysAway() throws {
+        let app = launch()
+        openApplication(app)
+        showComputer(app)
+        takeOver(app)
+        stage(app).pinch(withScale: 1.7, velocity: 2.0)
+        XCTAssertTrue(button(app, "Fit").waitForExistence(timeout: 10), "two fingers zoomed the picture")
+        try keyboardJourney(app)
+        openKeyboard(app)
+        back(app)
+        XCTAssertTrue(waitUntil(20) { !self.button(app, "Keyboard").exists }, "AC-003 the arrow with the keyboard open gives the computer back")
+        XCTAssertTrue(waitUntil(20) { (try? self.openStreams()) == ["view"] }, "one view stream after giving back")
+        XCTAssertFalse(app.keyboards.firstMatch.exists, "no keyboard left over the page")
+        keep(app, "33-given-back-from-keyboard")
+    }
+
+    func testOTheComputersView() throws {
+        let app = launch()
+        let row = app.webViews.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Desk Operator")).firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: timeout), "the run is listed")
+        row.tap()
+        let more = labelled(app, "More")
+        XCTAssertTrue(more.waitForExistence(timeout: 20), "the run's menu")
+        more.tap()
+        let computers = labelled(app, "Computers")
+        XCTAssertTrue(computers.waitForExistence(timeout: 10), "Computers in the run's menu")
+        computers.tap()
+        XCTAssertTrue(button(app, "View only").waitForExistence(timeout: 30), "AC-012 the Computers view opens in View only")
+        XCTAssertTrue(web(app, "Computers").exists, "titled Computers")
+        XCTAssertTrue(waitUntil(40) { self.locate(app, self.cyan) != nil }, "the node's desktop is drawn")
+        XCTAssertFalse(button(app, "Keyboard").exists, "no Keyboard in View only")
+        keep(app, "40-computers-view")
+
+        // AC-012: in landscape a fitted picture stays fitted when Control connects and when full screen is left.
+        XCUIDevice.shared.orientation = .landscapeLeft
+        Thread.sleep(forTimeInterval: 3)
+        button(app, "View only").tap()
+        XCTAssertTrue(button(app, "Keyboard").waitForExistence(timeout: 30), "Control, sideways")
+        Thread.sleep(forTimeInterval: 3)
+        XCTAssertFalse(button(app, "Fit").exists, "fitted stays fitted when Control connects")
+        keep(app, "41a-computers-sideways-before-full-screen")
+        press(app, button(app, "Full screen"))
+        XCTAssertTrue(button(app, "Show controls").waitForExistence(timeout: 10), "full screen")
+        Thread.sleep(forTimeInterval: 2)
+        button(app, "Show controls").tap()
+        XCTAssertTrue(button(app, "Keyboard").waitForExistence(timeout: 10), "the bars are back")
+        Thread.sleep(forTimeInterval: 3)
+        XCTAssertFalse(button(app, "Fit").exists, "fitted stays fitted when full screen is left")
+        keep(app, "41-computers-sideways-control")
+        XCUIDevice.shared.orientation = .portrait
+        Thread.sleep(forTimeInterval: 3)
+
+        stage(app).pinch(withScale: 1.7, velocity: 2.0)
+        XCTAssertTrue(button(app, "Fit").waitForExistence(timeout: 10), "two fingers zoom in Control")
+        try keyboardJourney(app)
+        openKeyboard(app)
+        back(app)
+        XCTAssertTrue(waitUntil(20) { !self.button(app, "Keyboard").exists }, "the Computers view is left")
+        XCTAssertTrue(waitUntil(20) { (try? self.openStreams())?.isEmpty ?? false }, "no stream left")
+    }
+
+    // MARK: API-15 (O-3): which touches the next tap goes missing after, and what the page receives
+
+    /// The page's own record of what it received (the "events" copy of the sample application), if this page has one.
+    private func pageLog(_ app: XCUIApplication) -> String {
+        let text = app.webViews.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'LOG '")).firstMatch
+        return text.exists ? String(text.label.suffix(420)) : "-"
+    }
+
+    func testPWhatEatsTheNextTap() throws {
+        let app = launch()
+        openApplication(app)
+        showComputer(app)
+        let control = { () -> XCUIElement in self.button(app, "Control") }
+        let origin = app.coordinate(withNormalizedOffset: .zero)
+        let at = { (x: CGFloat, y: CGFloat) -> XCUICoordinate in origin.withOffset(CGVector(dx: x, dy: y)) }
+        // A drag up by 200 points from a place, as testM does it (lifted at speed), or held still before lifting.
+        let drag = { (x: CGFloat, y: CGFloat, hold: Bool) -> Void in
+            for _ in 0..<2 {
+                if hold {
+                    at(x, y).press(forDuration: 0.05, thenDragTo: at(x, y - 200), withVelocity: .slow, thenHoldForDuration: 0.6)
+                } else {
+                    at(x, y).press(forDuration: 0.05, thenDragTo: at(x, y - 200))
+                }
+                Thread.sleep(forTimeInterval: 0.5)
+            }
+        }
+        // A drag "on the picture" starts on the computer's own tap target as the page shows it, so it is on the picture for sure.
+        let onPicture = { (hold: Bool) -> Void in
+            guard let start = self.locate(app, self.cyan) else { XCTFail("the picture is not in sight"); return }
+            self.mark("drag starts on the picture at y=\(Int(start.y)), Control y=\(Int(control().frame.midY))")
+            drag(start.x, start.y, hold)
+        }
+        let onTitle = { () -> Void in drag(100, control().frame.midY, false) }
+        drag(200, control().frame.midY + 200, false)
+        Thread.sleep(forTimeInterval: 1)
+        // Open = the phone viewer is up, in either mode (a tap on the picture itself opens it in View only).
+        let viewerOpen = { () -> Bool in self.button(app, "Keyboard").exists || self.button(app, "View only").exists }
+        let rounds: [(String, Double, () -> Void)] = [
+            ("drag on the picture, lifted moving", 3, { onPicture(false) }),
+            ("drag on the picture, held still before lifting", 3, { onPicture(true) }),
+            ("drag on the title", 3, onTitle),
+            ("drag on the picture, lifted moving (2)", 3, { onPicture(false) }),
+            ("drag on the picture, lifted moving, 12 s before the tap", 12, { onPicture(false) }),
+            ("no drag", 3, {}),
+        ]
+        for round in rounds {
+            round.2()
+            Thread.sleep(forTimeInterval: round.1)
+            XCTAssertFalse(viewerOpen(), "no viewer from a drag (\(round.0))")
+            let y = Int(control().frame.midY)
+            let received = pageLog(app)
+            var taps = 0
+            while taps < 3 && !viewerOpen() {
+                control().tap()
+                taps += 1
+                _ = waitUntil(8) { viewerOpen() }
+                if taps == 1 && !viewerOpen() { mark("LOG after the lost tap: \(pageLog(app))") }
+            }
+            mark("TAPS \(appName), \(round.0): opened=\(viewerOpen()) after \(taps) tap(s), Control y=\(y)")
+            mark("LOG before the tap: \(received)")
+            if viewerOpen() {
+                Thread.sleep(forTimeInterval: 2)
+                back(app)
+                XCTAssertTrue(waitUntil(20) { !viewerOpen() }, "the viewer is gone")
+            }
+            Thread.sleep(forTimeInterval: 2)
+            // Back to where the picture shows whole.
+            if control().frame.midY < 150 { drag(100, control().frame.midY, false); Thread.sleep(forTimeInterval: 1) }
+        }
+    }
+
+    // MARK: round 3, AC-004: the tap on the page's picture and the scroll from it, with the changed tap layer
+
+    func testTTapOnThePicture() throws {
+        let app = launch()
+        openApplication(app)
+        showComputer(app)
+        let before = try state()
+        for round in 0..<3 {
+            let spot = try XCTUnwrap(locate(app, cyan), "the picture is in sight")
+            tap(app, spot)
+            XCTAssertTrue(button(app, "View only").waitForExistence(timeout: 30), "a tap on the picture opens the viewer in View only (\(round))")
+            XCTAssertFalse(button(app, "Keyboard").exists, "not in Control (\(round))")
+            XCTAssertTrue(waitUntil(20) { (try? self.openStreams()) == ["view"] && self.locate(app, self.cyan) != nil }, "one view stream, drawn")
+            tap(app, try XCTUnwrap(locate(app, cyan)))
+            Thread.sleep(forTimeInterval: 2)
+            back(app)
+            XCTAssertTrue(waitUntil(20) { !self.button(app, "View only").exists }, "the viewer is gone")
+            Thread.sleep(forTimeInterval: 2)
+        }
+        let after = try state()
+        mark("AC-004 three taps on the page's picture and three in the viewer: presses \(before["presses"]!) -> \(after["presses"]!), field unchanged \((before["f"] as! String) == (after["f"] as! String))")
+        XCTAssertEqual(after["presses"] as! Int, before["presses"] as! Int, "nothing reaches the computer")
+        XCTAssertEqual(after["f"] as! String, before["f"] as! String, "nothing is typed")
+    }
+
+    func testUDragOnThePictureScrolls() throws {
+        let app = launch()
+        openApplication(app)
+        showComputer(app)
+        let before = try state()["presses"] as! Int
+        let origin = app.coordinate(withNormalizedOffset: .zero)
+        let at = { (x: CGFloat, y: CGFloat) -> XCUICoordinate in origin.withOffset(CGVector(dx: x, dy: y)) }
+        let viewerOpen = { () -> Bool in self.button(app, "Keyboard").exists || self.button(app, "View only").exists }
+        for round in 0..<3 {
+            var seen: [Int] = [Int(button(app, "Control").frame.midY)]
+            for dy in [CGFloat(-200), 200] {
+                let start = try XCTUnwrap(locate(app, cyan), "the picture is in sight")
+                at(start.x, start.y).press(forDuration: 0.05, thenDragTo: at(start.x, start.y + dy))
+                Thread.sleep(forTimeInterval: 2)
+                XCTAssertFalse(viewerOpen(), "a drag opens nothing (\(round))")
+                seen.append(Int(button(app, "Control").frame.midY))
+            }
+            mark("SCROLL from the picture (\(round)): Control y \(seen[0]), after a drag up \(seen[1]), after a drag down \(seen[2])")
+            XCTAssertLessThan(seen[1], seen[0] - 50, "the page scrolled up")
+            XCTAssertGreaterThan(seen[2], seen[1] + 50, "the page scrolled back down")
+        }
+        XCTAssertEqual(try state()["presses"] as! Int, before, "the drags pressed nothing on the computer")
+    }
+
+    /// The same parts alone in iOS Safari: does a drag that starts on a block cost the next tap there too?
+    func testQSafariAlone() throws {
+        let base = try XCTUnwrap(environment["A986_O3"])
+        let safari = XCUIApplication(bundleIdentifier: "com.apple.mobilesafari")
+        for layer in ["click", "plain", "none"] {
+            XCUIDevice.shared.system.open(URL(string: "\(base)/?layer=\(layer)&n=\(Int(Date().timeIntervalSince1970))")!)
+            let count = { () -> XCUIElement in safari.webViews.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Count '")).firstMatch }
+            XCTAssertTrue(count().waitForExistence(timeout: 30), "the page is shown in Safari (\(layer))")
+            Thread.sleep(forTimeInterval: 2)
+            let origin = safari.coordinate(withNormalizedOffset: .zero)
+            let at = { (x: CGFloat, y: CGFloat) -> XCUICoordinate in origin.withOffset(CGVector(dx: x, dy: y)) }
+            let log = { () -> String in
+                let text = safari.webViews.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'LOG '")).firstMatch
+                return text.exists ? String(text.label.suffix(300)) : "-"
+            }
+            for (name, fromBlock, hold) in [("drag on the block", true, false), ("drag on the block, held still", true, true),
+                                             ("drag on the title", false, false), ("drag on the block (2)", true, false), ("no drag", false, false)] {
+                let y = count().frame.midY
+                if name != "no drag" {
+                    let from = fromBlock ? y + 180 : y - 70
+                    if hold {
+                        at(200, from).press(forDuration: 0.05, thenDragTo: at(200, from - 60), withVelocity: .slow, thenHoldForDuration: 0.6)
+                    } else {
+                        at(200, from).press(forDuration: 0.05, thenDragTo: at(200, from - 60))
+                    }
+                }
+                Thread.sleep(forTimeInterval: 3)
+                let start = count().label
+                var taps = 0
+                while taps < 3 && count().label == start { count().tap(); taps += 1; Thread.sleep(forTimeInterval: 2) }
+                mark("SAFARI layer=\(layer), \(name): counted after \(taps) tap(s); \(log())")
+                // Back to the top of the page for the next round.
+                for _ in 0..<2 { at(380, 300).press(forDuration: 0.05, thenDragTo: at(380, 600)); Thread.sleep(forTimeInterval: 0.8) }
+            }
+        }
+    }
+
+    /// One pinch at a time with the keyboard open: does the picture change size, with no press and nothing typed?
+    func testRTwoFingersWithTheKeyboard() throws {
+        let app = launch()
+        openApplication(app)
+        showComputer(app)
+        takeOver(app)
+        XCTAssertTrue(try tapOnce(app, cyan, "c", "a tap on the tap target"))
+        openKeyboard(app)
+        for (index, scale) in [CGFloat(2.0), 1.6, 0.5].enumerated() {
+            let before = try state()
+            let seen = bounds(app, cyan)
+            keep(app, "5\(index)-before-pinch")
+            stage(app).pinch(withScale: scale, velocity: scale > 1 ? 2.0 : -2.0)
+            Thread.sleep(forTimeInterval: 2)
+            let end = try state()
+            mark("pinch \(scale): tap target box was \(String(describing: seen)), now \(String(describing: bounds(app, cyan))), presses \((end["presses"] as! Int) - (before["presses"] as! Int)), keyboard open \(app.keyboards.firstMatch.exists), Fit \(button(app, "Fit").exists)")
+            XCTAssertEqual(end["presses"] as! Int, before["presses"] as! Int, "two fingers press nothing")
+            XCTAssertEqual(end["f"] as! String, before["f"] as! String, "two fingers type nothing")
+            XCTAssertTrue(app.keyboards.firstMatch.exists, "the keyboard stays open at two fingers")
+        }
+        keep(app, "53-after-pinches")
+        XCTAssertTrue(try tapOnce(app, cyan, "c", "a tap after the pinches, keyboard open"))
+        XCTAssertTrue(app.keyboards.firstMatch.exists, "still open")
+        back(app)
+    }
+
+    /// The application page's structure without the product's code (structure.html): the same two drags from the block.
+    func testSStructureAloneInSafari() throws {
+        let base = try XCTUnwrap(environment["A986_O3"])
+        let safari = XCUIApplication(bundleIdentifier: "com.apple.mobilesafari")
+        for query in ["kind=canvas&frame=1", "kind=canvas", "kind=plain&frame=1", "kind=canvas&frame=1&listen=1"] {
+            XCUIDevice.shared.system.open(URL(string: "\(base)/structure.html?\(query)&n=\(Int(Date().timeIntervalSince1970))")!)
+            let count = { () -> XCUIElement in safari.webViews.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Count '")).firstMatch }
+            XCTAssertTrue(count().waitForExistence(timeout: 30), "the page is shown (\(query))")
+            Thread.sleep(forTimeInterval: 2)
+            let origin = safari.coordinate(withNormalizedOffset: .zero)
+            let at = { (x: CGFloat, y: CGFloat) -> XCUICoordinate in origin.withOffset(CGVector(dx: x, dy: y)) }
+            let twice = { (x: CGFloat, y: CGFloat) -> Void in
+                for _ in 0..<2 { at(x, y).press(forDuration: 0.05, thenDragTo: at(x, y - 200)); Thread.sleep(forTimeInterval: 0.5) }
+            }
+            // The page to its end first, as in the application.
+            twice(200, count().frame.midY + 190)
+            Thread.sleep(forTimeInterval: 2)
+            for (name, offset) in [("drag on the block", CGFloat(150)), ("drag on the title", CGFloat(-110)), ("drag on the block (2)", CGFloat(150)),
+                                   ("drag on the block (3)", CGFloat(150)), ("no drag", CGFloat(0))] {
+                let y = count().frame.midY
+                if offset != 0 { twice(200, y + offset) }
+                Thread.sleep(forTimeInterval: 3)
+                let start = count().label
+                var taps = 0
+                while taps < 3 && count().label == start { count().tap(); taps += 1; Thread.sleep(forTimeInterval: 2) }
+                mark("STRUCTURE \(query), \(name): counted after \(taps) tap(s); button y=\(Int(count().frame.midY))")
+            }
+        }
+    }
+
+    private func press(_ app: XCUIApplication, _ element: XCUIElement) {
+        let frame = element.frame
+        mark("press \(element.label) at frame \(frame), app \(app.frame.size)")
+        tap(app, CGPoint(x: frame.midX, y: max(frame.midY, 8)))
+    }
+
+    private func openKeyboard(_ app: XCUIApplication) {
+        if !app.keyboards.firstMatch.exists { button(app, "Keyboard").tap() }
+        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 10), "the iPhone's software keyboard is open")
+        Thread.sleep(forTimeInterval: 1.0)
+    }
+
+    /// One press of the computer for one tap at `colour`'s middle, on the element expected there.
+    @discardableResult
+    private func tapOnce(_ app: XCUIApplication, _ colour: (Int, Int, Int), _ expected: String, _ what: String) throws -> Bool {
+        guard let aim = locate(app, colour) else { mark("cannot aim: \(what)"); return false }
+        let before = try state()["presses"] as! Int
+        tap(app, aim)
+        try waitState(what) { ($0["presses"] as? Int) == before + 1 && self.target($0) == expected }
+        Thread.sleep(forTimeInterval: 2)
+        XCTAssertEqual(try state()["presses"] as! Int, before + 1, "\(what): exactly one press")
+        mark("ok \(what): aimed y=\(Int(aim.y)), arrived on \(expected)")
+        return true
+    }
+
+    private func keyboardJourney(_ app: XCUIApplication) throws {
+        let okAtStart = try state()["ok"] as! Int
+        XCTAssertTrue(try tapOnce(app, green, "f", "a tap on the field, keyboard closed"))
+        openKeyboard(app)
+        app.typeText("one")
+        try waitState("the typed text") { (($0["f"] as? String) ?? "").contains("one") }
+        keep(app, "30-keyboard-open-typed")
+        // Each tap with the keyboard open arrives once where it is seen, and the keyboard stays.
+        var buttonTapped = false
+        for (colour, id, name) in [(magenta, "b", "the button"), (cyan, "c", "the tap target"), (green, "f", "the field")] {
+            if try tapOnce(app, colour, id, "a tap on \(name) with the keyboard open") {
+                XCTAssertTrue(app.keyboards.firstMatch.exists, "the keyboard stays open after a tap on \(name)")
+                if id == "b" { buttonTapped = true }
+            }
+        }
+        if !buttonTapped {
+            // The button was under the keyboard at this zoom: drag the picture with two fingers is not available to
+            // XCUITest, so zoom out until it shows, keyboard open.
+            stage(app).pinch(withScale: 0.6, velocity: -1.0)
+            Thread.sleep(forTimeInterval: 1.5)
+            XCTAssertTrue(app.keyboards.firstMatch.exists, "the keyboard stays open at two fingers")
+            XCTAssertTrue(try tapOnce(app, magenta, "b", "a tap on the button with the keyboard open, zoomed out"))
+            XCTAssertTrue(app.keyboards.firstMatch.exists, "the keyboard stays open after a tap on the button")
+        }
+        try waitState("the button was pressed") { ($0["ok"] as? Int) == okAtStart + 1 }
+        // Typing goes on after the taps: the field was tapped last or is tapped again.
+        XCTAssertTrue(try tapOnce(app, green, "f", "the field again, keyboard open"))
+        XCTAssertTrue(app.keyboards.firstMatch.exists, "still open")
+        app.typeText("two")
+        try waitState("typing goes on") { (($0["f"] as? String) ?? "").contains("two") }
+        // Two fingers with the keyboard open: no press, keyboard open.
+        // Only a pinch apart: on a pinch together XCUITest starts a finger outside the visible picture, on the keyboard
+        // (measured: it typed "m"). Zooming out with the keyboard open is run on Android.
+        for (index, scale) in [CGFloat(1.8)].enumerated() {
+            let before = try state()["presses"] as! Int
+            let seen = bounds(app, green)
+            let typed = try state()["f"] as! String
+            stage(app).pinch(withScale: scale, velocity: scale > 1 ? 1.0 : -1.0)
+            Thread.sleep(forTimeInterval: 1.5)
+            let after = try state()["presses"] as! Int
+            mark("two fingers \(index) scale \(scale): field box was \(String(describing: seen)), now \(String(describing: bounds(app, green))), presses \(after - before), keyboard open \(app.keyboards.firstMatch.exists)")
+            XCTAssertEqual(try state()["f"] as! String, typed, "two fingers type nothing")
+            XCTAssertEqual(after, before, "two fingers press nothing")
+            XCTAssertTrue(app.keyboards.firstMatch.exists, "the keyboard stays open at two fingers")
+        }
+        keep(app, "31-after-two-fingers")
+        // The tick on the keyboard's bar puts it away; a tap after that must not bring it back.
+        dismissKeyboard(app)
+        var aimed = 0
+        for (colour, id, name) in [(cyan, "c", "the tap target"), (magenta, "b", "the button"), (green, "f", "the field")] {
+            if try tapOnce(app, colour, id, "a tap on \(name) after the keyboard was put away") {
+                aimed += 1
+                Thread.sleep(forTimeInterval: 2)
+                XCTAssertFalse(app.keyboards.firstMatch.exists, "the keyboard stays away after a tap on \(name)")
+            }
+        }
+        XCTAssertGreaterThanOrEqual(aimed, 2, "at least two taps checked after the keyboard was put away")
+        keep(app, "32-keyboard-stays-away")
+        // Keyboard brings it back.
+        openKeyboard(app)
+        app.typeText("three")
+        try waitState("typing after Keyboard again") { (($0["f"] as? String) ?? "").contains("three") }
+        // The phone turned with the keyboard open.
+        XCUIDevice.shared.orientation = .landscapeLeft
+        Thread.sleep(forTimeInterval: 4)
+        let open = app.keyboards.firstMatch.exists
+        keep(app, "34-sideways-keyboard")
+        var sidewaysTapped = false
+        for (colour, id, name) in [(cyan, "c", "the tap target"), (magenta, "b", "the button"), (green, "f", "the field")] where !sidewaysTapped {
+            sidewaysTapped = try tapOnce(app, colour, id, "a tap on \(name) sideways")
+        }
+        mark("sideways: keyboard open before the tap=\(open), after=\(app.keyboards.firstMatch.exists), tapped=\(sidewaysTapped)")
+        XCUIDevice.shared.orientation = .portrait
+        Thread.sleep(forTimeInterval: 3)
+        mark("upright again: keyboard open=\(app.keyboards.firstMatch.exists)")
+        // Full screen from the open keyboard, then back to the bars.
+        openKeyboard(app)
+        button(app, "Full screen").tap()
+        XCTAssertTrue(button(app, "Show controls").waitForExistence(timeout: 10), "full screen")
+        Thread.sleep(forTimeInterval: 2)
+        mark("full screen from the keyboard: keyboard open=\(app.keyboards.firstMatch.exists), app \(app.frame.size)")
+        keep(app, "35-full-screen-from-keyboard")
+        var fullTapped = false
+        for (colour, id, name) in [(cyan, "c", "the tap target"), (magenta, "b", "the button"), (green, "f", "the field")] where !fullTapped {
+            fullTapped = try tapOnce(app, colour, id, "a tap on \(name) in full screen")
+        }
+        press(app, button(app, "Show controls"))
+        XCTAssertTrue(button(app, "Keyboard").waitForExistence(timeout: 10), "the bars are back")
+        Thread.sleep(forTimeInterval: 2)
+        XCUIDevice.shared.orientation = .portrait
+        Thread.sleep(forTimeInterval: 2)
+    }
+
+    private func launch() -> XCUIApplication {
+        let app = XCUIApplication()
+        app.launchEnvironment["AUTOBYTEUS_CONNECTION_TIMEOUT_SECONDS"] = "60"
+        app.launch()
+        return app
+    }
+
+    private func openApplication(_ app: XCUIApplication) {
+        let menu = labelled(app, "Menu")
+        XCTAssertTrue(menu.waitForExistence(timeout: timeout), "the run list's menu")
+        menu.tap()
+        let applications = labelled(app, "Applications")
+        XCTAssertTrue(applications.waitForExistence(timeout: 10), "the menu's Applications")
+        applications.tap()
+        let row = app.webViews.buttons.matching(NSPredicate(format: "label == %@ OR label BEGINSWITH %@", appName, "\(appName),")).firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: timeout), "\(appName) is listed")
+        row.tap()
+    }
+
+    private func showComputer(_ app: XCUIApplication) {
+        let show = button(app, "Show")
+        XCTAssertTrue(show.waitForExistence(timeout: timeout), "the page lists its computer")
+        if show.isEnabled { show.tap() }
+        XCTAssertTrue(waitUntil(60) {
+            if self.locate(app, self.cyan) != nil { return true }
+            app.webViews.firstMatch.swipeUp(velocity: .slow)
+            return self.locate(app, self.cyan) != nil
+        }, "the computer's picture is shown in the page")
+        // The computer on screen must be the one whose own page the test reads.
+        XCTAssertTrue(web(app, computer).waitForExistence(timeout: 10), "the page shows the computer under test, \(computer)")
+    }
+
+    private func takeOver(_ app: XCUIApplication) {
+        let control = button(app, "Control")
+        XCTAssertTrue(control.waitForExistence(timeout: timeout), "the page's Control")
+        if !control.isHittable { app.webViews.firstMatch.swipeDown() }
+        control.tap()
+        XCTAssertTrue(button(app, "Keyboard").waitForExistence(timeout: 40), "the viewer opened in Control")
+        XCTAssertTrue(waitUntil(30) { self.locate(app, self.cyan) != nil }, "the viewer shows the computer")
+        Thread.sleep(forTimeInterval: 1)
+    }
+
+    /// The viewer's Back arrow: the topmost "Back" that can be tapped.
+    private func back(_ app: XCUIApplication) {
+        let query = app.webViews.buttons.matching(NSPredicate(format: "label == 'Back'"))
+        XCTAssertTrue(query.firstMatch.waitForExistence(timeout: 10), "a Back arrow")
+        let hittable = query.allElementsBoundByIndex.filter { $0.isHittable }
+        (hittable.last ?? query.firstMatch).tap()
+    }
+
+    private func dismissKeyboard(_ app: XCUIApplication) {
+        let done = app.buttons["Done"]
+        if done.exists && done.isHittable { done.tap() } else { app.toolbars.buttons.firstMatch.tap() }
+        XCTAssertTrue(waitUntil(10) { !app.keyboards.firstMatch.exists }, "the keyboard closed")
+        Thread.sleep(forTimeInterval: 1)
+    }
+
+    private func stage(_ app: XCUIApplication) -> XCUIElement { app.webViews.firstMatch }
+    /// A button or a pressed/unpressed button (iOS exposes `aria-pressed` buttons as switches).
+    private func button(_ app: XCUIApplication, _ label: String) -> XCUIElement {
+        let kinds = [XCUIElement.ElementType.button.rawValue, XCUIElement.ElementType.switch.rawValue]
+        return app.webViews.descendants(matching: .any)
+            .matching(NSPredicate(format: "label == %@ AND (elementType == %d OR elementType == %d)", label, Int(kinds[0]), Int(kinds[1]))).firstMatch
+    }
+    private func labelled(_ app: XCUIApplication, _ label: String) -> XCUIElement {
+        app.webViews.descendants(matching: .any).matching(NSPredicate(format: "label == %@", label)).firstMatch
+    }
+    private func web(_ app: XCUIApplication, _ text: String) -> XCUIElement {
+        app.webViews.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", text)).firstMatch
+    }
+
+    /// The middle of the pixels of `colour` on the app's screen, in points; nil when there are too few.
+    private func locate(_ app: XCUIApplication, _ colour: (Int, Int, Int)) -> CGPoint? {
+        bounds(app, colour).map { CGPoint(x: $0.midX, y: $0.midY) }
+    }
+
+    /// The box around the pixels of `colour`, in the interface's points; nil when there are too few.
+    private func bounds(_ app: XCUIApplication, _ colour: (Int, Int, Int)) -> CGRect? {
+        // The screen's raw pixels, in points. Sideways, they stay in the portrait framebuffer (`app.screenshot()` crops).
+        let image = XCUIScreen.main.screenshot().image
+        guard let raw = image.cgImage else { return nil }
+        let width = Int(CGFloat(raw.width) / image.scale), height = Int(CGFloat(raw.height) / image.scale)
+        var pixels = [UInt8](repeating: 0, count: width * height * 4)
+        guard let context = CGContext(data: &pixels, width: width, height: height, bitsPerComponent: 8, bytesPerRow: width * 4,
+                                      space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return nil }
+        context.draw(raw, in: CGRect(x: 0, y: 0, width: width, height: height))
+        var minX = Int.max, minY = Int.max, maxX = -1, maxY = -1, count = 0
+        for y in 0..<height {
+            for x in 0..<width {
+                let i = (y * width + x) * 4
+                if abs(Int(pixels[i]) - colour.0) < 45 && abs(Int(pixels[i + 1]) - colour.1) < 45 && abs(Int(pixels[i + 2]) - colour.2) < 45 {
+                    count += 1
+                    minX = min(minX, x); maxX = max(maxX, x); minY = min(minY, y); maxY = max(maxY, y)
+                }
+            }
+        }
+        guard count >= 40 else { return nil }
+        let box = CGRect(x: minX, y: minY, width: maxX - minX, height: maxY - minY)
+        // Sideways, the screenshot stays in the portrait framebuffer with the interface's top at its right edge.
+        if app.frame.width > app.frame.height && width < height { return CGRect(x: box.minY, y: CGFloat(width) - box.maxX, width: box.height, height: box.width) }
+        return box
+    }
+
+    private func tap(_ app: XCUIApplication, _ point: CGPoint) {
+        app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: point.x, dy: point.y)).tap()
+    }
+
+    private func encoded(_ text: String) -> String { text.addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? "" }
+
+    @discardableResult
+    private func ask(_ route: String, seconds: TimeInterval = 260) throws -> Any {
+        var request = URLRequest(url: URL(string: control + route)!)
+        request.timeoutInterval = seconds
+        let done = DispatchSemaphore(value: 0)
+        var body: Data?
+        var failure: Error?
+        URLSession.shared.dataTask(with: request) { data, _, error in body = data; failure = error; done.signal() }.resume()
+        _ = done.wait(timeout: .now() + seconds)
+        if let failure { throw failure }
+        return try JSONSerialization.jsonObject(with: body ?? Data("{}".utf8), options: [.fragmentsAllowed])
+    }
+
+    private func state() throws -> [String: Any] { try XCTUnwrap(try ask("/state?computer=\(computer)") as? [String: Any], "the computer's page") }
+    private func target(_ state: [String: Any]) -> String { (state["last"] as? [Any])?.last as? String ?? "" }
+    private func waitState(_ what: String, _ accept: @escaping ([String: Any]) -> Bool) throws {
+        var last: [String: Any] = [:]
+        let ok = waitUntil(20) { last = (try? self.state()) ?? [:]; return accept(last) }
+        XCTAssertTrue(ok, "\(what); the computer's page: \(last)")
+    }
+    private func streams() throws -> [[String: Any]] { try ask("/streams") as? [[String: Any]] ?? [] }
+    /** The modes of the streams open now. */
+    private func openStreams() throws -> [String] {
+        try streams().filter { $0["closedAt"] is NSNull }.map { ($0["path"] as? String ?? "").contains("mode=control") ? "control" : "view" }.sorted()
+    }
+
+    private func keep(_ app: XCUIApplication, _ name: String) {
+        let shot = XCTAttachment(screenshot: app.screenshot())
+        shot.name = "986-ios-\(via)-\(name)"
+        shot.lifetime = .keepAlways
+        add(shot)
+    }
+
+    private func mark(_ event: String) { print("MARK \(Int(Date().timeIntervalSince1970 * 1000)) \(event)") }
+
+    private func waitUntil(_ seconds: TimeInterval, _ condition: @escaping () -> Bool) -> Bool {
+        let deadline = Date().addingTimeInterval(seconds)
+        while Date() < deadline {
+            if condition() { return true }
+            Thread.sleep(forTimeInterval: 0.25)
+        }
+        return false
+    }
+}

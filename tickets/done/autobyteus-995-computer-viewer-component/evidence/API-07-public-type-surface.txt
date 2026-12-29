@@ -1,0 +1,26 @@
+Check: API-07
+Command: build both versions' declarations with tsc (tsconfig.build.json) in scratch, then node public-surface.mjs <typescript> <base package> <head package>
+Commit: base cd65def067 against HEAD 86b79c181f (code ee8048cb1a)
+Environment: macOS 26.7.5 (arm64), Node v22.23.1
+Date: 2026-12-28
+
+## entry "."
+exports: base 64, head 64; removed: none; added: none
+reached declarations: base 150, head 150; differing: 0
+
+## entry "./computer-screen"
+exports: base 4, head 4; removed: none; added: none
+reached declarations: base 87, head 87; differing: 0
+
+## entry "./agent-chat"
+exports: base 8, head 8; removed: none; added: none
+reached declarations: base 122, head 122; differing: 0
+
+## entry "./computer-viewer"
+new entry; exports: ComputerViewerHandle, ComputerViewerOptions, mountComputerViewer
+reaches: ApplicationAgentConnection, ApplicationAgentConnectionOptions, ApplicationAgentConnectionState, ApplicationAgentConversationClient, ApplicationBackendClient, ApplicationBackendWebSocketCloseEvent, ApplicationBackendWebSocketConnectOptions, ApplicationBackendWebSocketConnection, ApplicationBackendWebSocketConnectionError, ApplicationBackendWebSocketConnectionErrorCode, ApplicationBackendWebSocketConnectionState, ApplicationClient, ComputerViewerHandle, ComputerViewerOptions, ConversationFetch, ConversationFetchResponse, D, K, address, agentCommunication, applicationId, backend, body, change, client, close, code, command, commandName, computerId, computers, connect, connectOptions, connectWebSocket, continueTurn, createApplicationAgentConversationClient, dispose, element, error, event, fetchImpl, frame, getApplicationInfo, giveBack, graphql, headers, init, input, interrupt, json, list, listener, message, method, mountComputerViewer, notifications, onClose, onError, onEvent, onMessage, options, pageBaseUrl, path, query, queryName, read, readConversation, ready, reason, recoverable, reopen, request, requestContext, requiredExtensions, route, send, sendInput, signal, state, status, subscribe, switchModel, switchOptions, turnId, wasClean
+
+removed public entries or names: 0
+exit=0
+
+Self-check: with "removed" taken out of ComputerScreenEndReason in the scratch head build, the script reports the type as differing under entry "./computer-screen" (then restored).

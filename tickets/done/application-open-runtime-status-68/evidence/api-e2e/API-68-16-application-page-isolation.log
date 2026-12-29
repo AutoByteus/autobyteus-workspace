@@ -1,0 +1,68 @@
+Case: API-68-16
+Command: bash -c pnpm -C autobyteus-web test:e2e:application-page-isolation -- --output-dir=/home/ryan-ai/hdd_drive/autobyteus_org/scratch-68-api-e2e/probe-application-page-isolation 2>&1 | grep -v '^\s*$' | tail -60; exit ${PIPESTATUS[0]}
+Commit: 3d3afbd332 (6 tracked files modified)
+Environment: Linux x64, Node v22.23.2, env -i with a temporary HOME; no provider keys
+Date: 2026-12-29 13:00
+
+        "ok": false,
+        "error": "Failed to fetch"
+      },
+      "studioRest": {
+        "label": "studioRest",
+        "ok": false,
+        "error": "Failed to fetch"
+      },
+      "ownerAction": {
+        "label": "ownerAction",
+        "ok": false,
+        "error": "Failed to fetch"
+      },
+      "otherPage": {
+        "label": "otherPage",
+        "ok": true,
+        "value": 404
+      },
+      "studioSocket": "refused",
+      "localStorage": {
+        "label": "localStorage",
+        "ok": false,
+        "error": "Failed to read the 'localStorage' property from 'Window': The document is sandboxed and lacks the 'allow-same-origin' flag."
+      },
+      "parentDom": {
+        "label": "parentDom",
+        "ok": false,
+        "error": "Failed to read a named property 'document' from 'Window': Blocked a frame with origin \"null\" from accessing a cross-origin frame."
+      },
+      "directToNode": {
+        "graphql": 403,
+        "studioRest": 403,
+        "ownerAction": 403,
+        "descriptor": 403
+      }
+    },
+    "e": {
+      "origin": "null",
+      "storage": "SecurityError",
+      "graphql": "Failed to fetch"
+    },
+    "f": {
+      "afterReload": {
+        "origin": "null",
+        "query": true,
+        "notifications": "opened"
+      },
+      "afterRemoval": {
+        "pageQueryOk": false,
+        "descriptorStatus": 404
+      }
+    },
+    "d": {
+      "consoleLines": 41,
+      "consoleLinesWithToken": 0,
+      "backendLogLinesWithToken": 0
+    }
+  },
+  "error": null
+}
+
+exit: 0  finished: 2026-12-29 13:01

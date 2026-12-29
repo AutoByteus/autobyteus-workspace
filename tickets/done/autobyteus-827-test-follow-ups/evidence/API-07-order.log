@@ -1,0 +1,13 @@
+Check: API-07-order
+Command: (cd .) npm_config_workspace_concurrency=1 pnpm test:conversation-order --maxWorkers=1
+Commit: 0987062123
+Node: v22.23.1  Load: 152.26 181.88 140.76
+Tue Dec 29 11:16:49 CET 2026
+Excerpt; local full log /tmp/api827.s4WEd8/API-07-order.log
+ ✓ ../test-support/conversation-order/history-frames-writers.integration.test.ts (11 tests) 249ms
+ ✓ ../test-support/conversation-order/compaction-card.integration.test.ts (24 tests) 154200ms
+ ✓ ../test-support/conversation-order/conversation-order.integration.test.ts (50 tests) 4141ms
+ Test Files  3 passed (3)
+      Tests  85 passed (85)
+   Duration  177.80s (transform 7.83s, setup 10.44s, collect 7.63s, tests 158.59s, environment 411ms, prepare 272ms)
+exit 0

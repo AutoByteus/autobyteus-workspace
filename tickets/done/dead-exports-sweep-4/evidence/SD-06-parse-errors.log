@@ -1,0 +1,11 @@
+SD-06 · org.md / org-config.json errors before and after (temporary test calling the real parsers, the folder reader and the provider's create; not kept)
+diff base vs trial: only the random stage folder name differs
+PARSE nofront OrgMdParseError|DEFINITION_CONTRACT_INVALID|org.md must start with '---' (/p/org.md).
+READ nofront {"status":"invalid","code":"DEFINITION_CONTRACT_INVALID","reason":"org.md must start with '---' (/tmp/r35-probe-dir/agent-orgs/nofront/org.md).","definitionPath":"/tmp/r35-probe-dir/agent-orgs/nofront/org.md"}
+PARSE noclose OrgMdParseError|DEFINITION_CONTRACT_INVALID|org.md is missing its closing frontmatter delimiter.
+READ noclose {"status":"invalid","code":"DEFINITION_CONTRACT_INVALID","reason":"org.md is missing its closing frontmatter delimiter.","definitionPath":"/tmp/r35-probe-dir/agent-orgs/noclose/org.md"}
+PARSE noname OrgMdParseError|DEFINITION_CONTRACT_INVALID|org.md frontmatter requires name.
+READ noname {"status":"invalid","code":"DEFINITION_CONTRACT_INVALID","reason":"org.md frontmatter requires name.","definitionPath":"/tmp/r35-probe-dir/agent-orgs/noname/org.md"}
+CONFIG AgentOrgDefinitionConfigParseError|DEFINITION_CONTRACT_INVALID|AgentOrg Definition Config must contain exactly avatarUrl, defaultLaunchConfig, handoffs, members. Unsupported keys: a. Missing keys: defaultLaunchConfig, handoffs, members.
+CREATE OrgMdParseError|DEFINITION_CONTRACT_INVALID|org.md frontmatter requires name.
+LEFT agent-org.stage.50266.70decfb7-6bf2-43ea-8431-3b7c526d82f8,noclose,nofront,noname

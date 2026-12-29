@@ -1,0 +1,11 @@
+{
+  "fifth": {
+    "opened": false,
+    "status": null,
+    "closeCode": 4429,
+    "reason": "COMPUTER_DESKTOP_TOO_MANY_VIEWERS"
+  },
+  "afterClosingFour": {
+    "opened": true
+  }
+}

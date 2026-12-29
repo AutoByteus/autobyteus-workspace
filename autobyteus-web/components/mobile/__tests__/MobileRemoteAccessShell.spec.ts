@@ -43,6 +43,7 @@ const streams = vi.hoisted(() => ({ closeAll: vi.fn() }));
 vi.mock('~/services/liveStreamLifecycle/closeAllLiveStreams', () => ({ closeAllLiveStreams: streams.closeAll }));
 
 import MobileRemoteAccessShell from '../MobileRemoteAccessShell.vue';
+import MobileApplicationHost from '../applications/MobileApplicationHost.vue';
 import { useMobileNodeSessionStore } from '~/stores/mobileNodeSessionStore';
 import { useRunHistoryStore } from '~/stores/runHistoryStore';
 import { useAgentContextsStore } from '~/stores/agentContextsStore';
@@ -231,6 +232,18 @@ describe('MobileRemoteAccessShell', () => {
     expect(wrapper.find('[data-testid="mobile-run-list"]').exists()).toBe(false);
     // The session ended: every live stream the page holds is closed (autobyteus-435 AC-010-2).
     expect(streams.closeAll).toHaveBeenCalledTimes(1);
+    wrapper.unmount();
+  });
+
+  // autobyteus-986 AC-007: the application's computer viewer says the node refused its stream.
+  it('checks the credential when an application\'s viewer is refused, so a removed phone leaves at once', async () => {
+    credential.outcomes = ['reachable', 'session_rejected'];
+    const { wrapper } = await mountShell();
+    const session = useMobileNodeSessionStore();
+    expect(session.rejectLocalSessionForAuthFailure).not.toHaveBeenCalled();
+    wrapper.getComponent(MobileApplicationHost).vm.$emit('check-session');
+    await flushPromises();
+    expect(session.rejectLocalSessionForAuthFailure).toHaveBeenCalledTimes(1);
     wrapper.unmount();
   });
 

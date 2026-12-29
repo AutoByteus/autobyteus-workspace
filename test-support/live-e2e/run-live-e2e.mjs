@@ -40,7 +40,7 @@ try {
       'exec',
       'vitest',
       'run',
-      'tests/e2e/secret-management/node-access/real-e2e-provider-capabilities.e2e.test.ts',
+      'tests/e2e/secret-management/secrets/real-e2e-provider-capabilities.e2e.test.ts',
       'tests/e2e/secret-management/compaction/real-e2e-compaction-quality.e2e.test.ts',
       '--no-watch',
     ],

@@ -1,0 +1,11 @@
+==== excerpt of IMP-08-demo-operations.log
+# check: IMP-08
+# command: (cd <repository root>; env NUXT_TEST=true pnpm -C autobyteus-web exec vitest run scripts/__tests__/build-release/mobileBuildChecks.spec.ts)
+# commit: fa5ab5dd72
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-29 09:12 CET, load 11.40 16.63 17.84
+ ✓ scripts/__tests__/build-release/mobileBuildChecks.spec.ts (10 tests) 128ms
+ Test Files  1 passed (1)
+      Tests  10 passed (10)
+exit 0
+

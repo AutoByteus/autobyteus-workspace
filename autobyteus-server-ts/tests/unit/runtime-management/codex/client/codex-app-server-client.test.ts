@@ -1,9 +1,9 @@
 import { EventEmitter } from "node:events";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { CodexAppServerClient } from "../../../../../src/runtime-management/codex/client/codex-app-server-client.js";
 import {
-  CodexAppServerClient,
   describeCodexAppServerSpawnFailure,
-} from "../../../../../src/runtime-management/codex/client/codex-app-server-client.js";
+} from "../../../../../src/runtime-management/codex/client/codex-app-server-process-failure.js";
 
 const spawnMock = vi.hoisted(() => vi.fn());
 const spawnSyncMock = vi.hoisted(() => vi.fn(() => ({ status: 0 })));
@@ -13,11 +13,12 @@ vi.mock("node:child_process", () => ({ spawn: spawnMock, spawnSync: spawnSyncMoc
 vi.mock("../../../../../src/utils/process-tree.js", () => processTree);
 
 /** `pid: null`: the spawn failed (Node leaves `pid` undefined). */
-type MockChild = EventEmitter & Record<string, unknown> & { stdin: { write: ReturnType<typeof vi.fn>; end: ReturnType<typeof vi.fn> } };
+type MockStdin = EventEmitter & { write: ReturnType<typeof vi.fn>; end: ReturnType<typeof vi.fn> };
+type MockChild = EventEmitter & Record<string, unknown> & { stdin: MockStdin };
 const mockChildProcess = (pid: number | null = 4321): MockChild => {
   const child = new EventEmitter() as MockChild;
   child.pid = pid ?? undefined;
-  child.stdin = { write: vi.fn(), end: vi.fn() };
+  child.stdin = Object.assign(new EventEmitter(), { write: vi.fn(), end: vi.fn() });
   child.stdout = new EventEmitter();
   child.stderr = new EventEmitter();
   child.kill = vi.fn();
@@ -186,6 +187,100 @@ describe("CodexAppServerClient stop (autobyteus-43)", () => {
       child.emit("close", 0, null);
       expect(client.isGone).toBe(true);
     });
+  });
+});
+
+describe("CodexAppServerClient, a process that ended on its own (autobyteus-68)", () => {
+  const NOT_INSTALLED = "Codex App Server isn't installed on this node. Install it in Settings → Agent Runtimes.";
+  const spawnError = (code: string) => Object.assign(new Error(`spawn test-owned-codex ${code}`), { code });
+  const runningClient = async (cwd = process.cwd()) => {
+    const child = mockChildProcess();
+    spawnMock.mockReturnValue(child);
+    const client = new CodexAppServerClient({ command: "test-owned-codex", args: ["app-server"], cwd });
+    await client.start();
+    return { child, client };
+  };
+  const refusal = (request: Promise<unknown>) => request.then(() => "answered", (error: Error) => error.message);
+
+  beforeEach(() => {
+    spawnMock.mockReset();
+    vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+  });
+  afterEach(() => vi.restoreAllMocks());
+
+  it("says that Codex is not installed for a missing program, also before the process closed", async () => {
+    const { child, client } = await runningClient();
+    const closed = vi.fn(); client.onClose(closed);
+    const pending = refusal(client.request("initialize", {}));
+
+    child.emit("error", spawnError("ENOENT"));
+
+    expect(await pending).toBe(NOT_INSTALLED);
+    // Between `error` and `close` the process object is still there: a request must not wait for its time limit.
+    expect(await refusal(client.request("initialize", {}))).toBe(NOT_INSTALLED);
+    child.emit("close", -2, null);
+    expect(await refusal(client.request("initialize", {}))).toBe(NOT_INSTALLED);
+    expect(() => client.notify("initialized")).toThrow(NOT_INSTALLED);
+    expect(closed.mock.calls[0]?.[0]?.message).toBe(NOT_INSTALLED);
+  });
+
+  it.each([
+    ["ENOENT of a missing folder", "ENOENT", "/test-owned/no-such-folder"],
+    ["another spawn error", "EACCES", process.cwd()],
+  ])("keeps the technical text for %s", async (_label, code, cwd) => {
+    const { child, client } = await runningClient(cwd);
+    const pending = refusal(client.request("initialize", {}));
+
+    child.emit("error", spawnError(code));
+
+    expect(await pending).toContain(`Codex app server process error: Error: spawn test-owned-codex ${code}.`);
+    expect(await pending).toContain(`code=${code}`);
+  });
+
+  it("says that Codex is not installed for exit 127 before any answer, and fails later requests with it", async () => {
+    const { child, client } = await runningClient();
+    const pending = refusal(client.request("initialize", {}));
+
+    child.emit("exit", 127, null); child.emit("close", 127, null);
+
+    expect(await pending).toBe(NOT_INSTALLED);
+    expect(await refusal(client.request("initialize", {}))).toBe(NOT_INSTALLED);
+  });
+
+  it.each([
+    ["127 after it had answered", 127, true],
+    ["another code", 1, false],
+  ])("keeps the exit code's text for %s", async (_label, code, answers) => {
+    const { child, client } = await runningClient();
+    if (answers) {
+      const answered = client.request("initialize", {});
+      (child.stdout as EventEmitter).emit("data", Buffer.from('{"id":1,"result":{}}\n'));
+      await answered;
+    }
+    const pending = refusal(client.request("account/read", {}));
+
+    child.emit("exit", code, null); child.emit("close", code, null);
+
+    const expected = `Codex app server process closed unexpectedly (${code}).`;
+    expect(await pending).toBe(expected);
+    expect(await refusal(client.request("account/read", {}))).toBe(expected);
+  });
+
+  it("hears a failed write to the process's stdin", async () => {
+    const { child } = await runningClient();
+
+    expect(() => child.stdin.emit("error", spawnError("EPIPE"))).not.toThrow();
+  });
+
+  it("remembers no end of a close it was asked for", async () => {
+    const { child, client } = await runningClient();
+    processTree.signalProcessGroups.mockReset(); processTree.processGroupsInactive.mockReturnValue(true);
+    const closing = client.close();
+    child.emit("exit", 0, null); child.emit("close", 0, null);
+    await closing;
+
+    expect(await refusal(client.request("initialize", {}))).toBe("Codex app server client is not started.");
   });
 });
 

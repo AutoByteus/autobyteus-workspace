@@ -1,0 +1,7 @@
+Check: IMP-11
+Command: pnpm -C autobyteus-web test:e2e:application-computer-viewer --output-dir=/tmp/autobyteus-996-viewer-probe
+Commit: 08f12bb57a
+Environment: macOS 26 (arm64), Node v22.23.1, pnpm 10.28.2, Playwright Chromium
+Date: 2026-12-29
+
+Pass (chromium, 16/16 cases): /tmp/autobyteus-996-viewer-probe/result.json

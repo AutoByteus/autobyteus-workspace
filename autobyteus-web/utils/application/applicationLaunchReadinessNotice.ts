@@ -1,4 +1,3 @@
-import { agentRuntimeName } from '@autobyteus/agent-presentation-contracts'
 import type {
   ApplicationLaunchIssue,
   ApplicationLaunchReadiness,
@@ -8,26 +7,12 @@ import type { ApplicationLaunchSetupTranslate } from '~/utils/application/applic
 
 const KEY = 'applications.components.applications.ApplicationSetup'
 
-/** The command that signs a runtime in from its command line (the notice's fix when Studio cannot sign in for it). */
-const SIGN_IN_COMMANDS: Readonly<Record<string, string>> = {
-  codex_app_server: 'codex login',
-  grok_build: 'grok login --oauth',
-  claude_agent_sdk: 'claude auth login',
-  antigravity_cli: 'agy',
-}
+export type ApplicationNoticeProblemKind = 'SAVED' | 'OTHER'
 
-export type ApplicationNoticeProblemKind = 'SIGN_IN' | 'KEY_PROVIDER' | 'KEY_RUNTIME' | 'RUNTIME' | 'MODEL' | 'SAVED' | 'OTHER'
-
-/** One line of the notice: identical problems of several members or agents and teams are one line (DEC-005). */
+/** One line of the notice: a saved choice that no longer works, or what the page has no words of its own for. */
 export type ApplicationNoticeProblem = Readonly<{ kind: ApplicationNoticeProblemKind; text: string }>
 
-/** A way to fix it, in the order the user should try them; the view renders each kind with its control. */
-export type ApplicationNoticeFix =
-  | Readonly<{ kind: 'CHOOSE'; text: string }>
-  | Readonly<{ kind: 'SIGN_IN'; runtimeKind: string; runtimeName: string; command: string | null }>
-  /** A sentence with a link to a Settings section inside it: `before`, the link's `link` text going `to`, then `after`. */
-  | Readonly<{ kind: 'API_KEY' | 'INSTALL'; before: string; link: string; after: string; to: string }>
-  | Readonly<{ kind: 'SAVED'; text: string }>
+export type ApplicationNoticeFix = Readonly<{ kind: 'SAVED'; text: string }>
 
 export type ApplicationLaunchReadinessNoticeModel = Readonly<{
   title: string
@@ -38,27 +23,11 @@ export type ApplicationLaunchReadinessNoticeModel = Readonly<{
   entryReason: string
 }>
 
-type Group = { kind: ApplicationNoticeProblemKind; runtimeKind: string; providerName: string | null; resourceNames: string[] }
-
-const groupOf = (issue: ApplicationLaunchIssue, resourceName: string): Group => {
-  const cause = issue.cause
-  if (cause?.kind === 'SIGN_IN_REQUIRED') return { kind: 'SIGN_IN', runtimeKind: cause.runtimeKind, providerName: null, resourceNames: [resourceName] }
-  if (cause?.kind === 'API_KEY_REQUIRED') {
-    return { kind: cause.providerName ? 'KEY_PROVIDER' : 'KEY_RUNTIME', runtimeKind: cause.runtimeKind, providerName: cause.providerName, resourceNames: [resourceName] }
-  }
-  if (cause?.kind === 'RUNTIME_NOT_AVAILABLE') return { kind: 'RUNTIME', runtimeKind: cause.runtimeKind, providerName: null, resourceNames: [resourceName] }
-  if (cause?.kind === 'MODEL_NOT_OFFERED') return { kind: 'MODEL', runtimeKind: cause.runtimeKind, providerName: null, resourceNames: [resourceName] }
-  if (issue.scope === 'HOST_OVERRIDE' && issue.code.startsWith('SAVED_')) return { kind: 'SAVED', runtimeKind: '', providerName: null, resourceNames: [resourceName] }
-  return { kind: 'OTHER', runtimeKind: '', providerName: null, resourceNames: [resourceName] }
-}
-
-const groupKey = (group: Group): string =>
-  group.kind === 'SAVED' ? `SAVED:${group.resourceNames[0]}` : `${group.kind}:${group.runtimeKind}:${group.providerName ?? ''}`
-
 /**
- * The page's plain account of a launch readiness that is not runnable (autobyteus-55): the host issues grouped by what
- * is missing (the issue's `cause`, never its server text), the fixes in the order REQ-005 gives, and the reason under
- * Enter. `null` when the application can run.
+ * The page's plain account of a setup that does not let the application run (autobyteus-55): one line for each agent or
+ * team whose saved choice no longer works, one for anything else, never the server's sentence, and the reason under
+ * Enter. `null` when the application can run. Nothing here is about a runtime: no runtime is asked before an agent starts
+ * (autobyteus-68).
  */
 export const buildLaunchReadinessNotice = (input: {
   readiness: ApplicationLaunchReadiness | null
@@ -74,95 +43,27 @@ export const buildLaunchReadinessNotice = (input: {
   if (!input.readiness || input.readiness.status === 'RUNNABLE') return null
   const { t, appName } = input
   const node = input.nodeName?.trim() || null
-  /** The problem sentences that say where: the node variant names the node. */
-  const where = (key: string, params: Record<string, string>): string =>
-    node ? t(`${KEY}.${key}Node`, { ...params, node }) : t(`${KEY}.${key}`, params)
   const nameOf = (slotKey: string): string => input.views.find((view) => view.slot.slotKey === slotKey)?.resourceName ?? slotKey
+  /** The agent or team whose saved choice the issue is about; `null` for any other issue. */
+  const savedChoiceOf = (issue: ApplicationLaunchIssue): string | null =>
+    issue.scope === 'HOST_OVERRIDE' && issue.code.startsWith('SAVED_') ? nameOf(issue.slotKey) : null
 
-  const groups = new Map<string, Group>()
-  for (const issue of input.readiness.issues) {
-    const group = groupOf(issue, nameOf(issue.slotKey))
-    const known = groups.get(groupKey(group))
-    if (known) known.resourceNames.push(...group.resourceNames)
-    else groups.set(groupKey(group), group)
-  }
-  if (groups.size === 0) groups.set('OTHER::', { kind: 'OTHER', runtimeKind: '', providerName: null, resourceNames: [] })
-
-  const problems: ApplicationNoticeProblem[] = []
-  const shortReasons: string[] = []
-  const fixes: ApplicationNoticeFix[] = []
-  const fixKeys = new Set<string>()
-  const addFix = (key: string, fix: ApplicationNoticeFix) => { if (!fixKeys.has(key)) { fixKeys.add(key); fixes.push(fix) } }
-
-  for (const group of groups.values()) {
-    const runtime = group.runtimeKind ? agentRuntimeName(group.runtimeKind) : ''
-    const provider = group.providerName ?? runtime
-    const resourceName = group.resourceNames[0] ?? ''
-    switch (group.kind) {
-      case 'SIGN_IN':
-        problems.push({ kind: 'SIGN_IN', text: where('problemSignIn', { app: appName, runtime }) })
-        shortReasons.push(t(`${KEY}.shortSignIn`, { runtime }))
-        addFix(`SIGN_IN:${group.runtimeKind}`, { kind: 'SIGN_IN', runtimeKind: group.runtimeKind, runtimeName: runtime, command: SIGN_IN_COMMANDS[group.runtimeKind] ?? null })
-        break
-      case 'KEY_PROVIDER':
-      case 'KEY_RUNTIME':
-        problems.push({ kind: group.kind, text: group.kind === 'KEY_PROVIDER'
-          ? t(`${KEY}.problemKeyProvider`, { app: appName, provider })
-          : t(`${KEY}.problemKeyRuntime`, { app: appName, runtime }) })
-        shortReasons.push(t(`${KEY}.shortKey`))
-        addFix(`API_KEY:${provider}`, {
-          kind: 'API_KEY',
-          before: t(`${KEY}.fixKeyBefore`, { provider }),
-          link: t(`${KEY}.linkApiKeys`),
-          after: t(`${KEY}.fixKeyAfter`, { provider }),
-          to: '/settings?section=vault',
-        })
-        break
-      case 'RUNTIME':
-        problems.push({ kind: 'RUNTIME', text: where('problemRuntime', { app: appName, runtime }) })
-        shortReasons.push(t(`${KEY}.shortRuntime`, { runtime }))
-        addFix(`INSTALL:${group.runtimeKind}`, {
-          kind: 'INSTALL',
-          before: t(`${KEY}.fixInstallBefore`, { runtime }),
-          link: t(`${KEY}.linkAgentRuntimes`),
-          after: t(`${KEY}.fixInstallAfter`, { runtime }),
-          to: '/settings?section=agent-runtimes',
-        })
-        break
-      case 'MODEL':
-        problems.push({ kind: 'MODEL', text: where('problemModel', { app: appName, runtime }) })
-        shortReasons.push(t(`${KEY}.shortModel`))
-        break
-      case 'SAVED':
-        problems.push({ kind: 'SAVED', text: t(`${KEY}.problemSaved`, { app: appName, slot: resourceName }) })
-        shortReasons.push(t(`${KEY}.shortSaved`))
-        addFix('SAVED', { kind: 'SAVED', text: t(`${KEY}.fixSaved`) })
-        break
-      case 'OTHER':
-        problems.push({ kind: 'OTHER', text: where('problemOther', { app: appName }) })
-        shortReasons.push(t(`${KEY}.shortOther`))
-        break
-    }
-  }
-
-  // "Choose another" comes first, for the agents and teams whose runtime or model cannot run here (a stale saved choice
-  // has its own fix); the owner can always choose another (REQ-013). An application with one agent or team needs no
-  // name; with several, the fix names them (TXT-FIX-CHOOSE-SLOT).
-  const choosable = [...new Set(input.readiness.issues
-    .filter((issue) => issue.scope === 'HOST_CAPABILITY')
-    .map((issue) => nameOf(issue.slotKey)))]
-  const chooseFix: ApplicationNoticeFix[] = choosable.length === 0
-    ? []
-    : [{
-      kind: 'CHOOSE',
-      text: input.views.length > 1 ? t(`${KEY}.fixChooseSlot`, { slot: choosable.join(', ') }) : t(`${KEY}.fixChoose`),
-    }]
+  const subjects = [...new Set(input.readiness.issues.map(savedChoiceOf))]
+  if (subjects.length === 0) subjects.push(null)
+  const other = (): string => (node
+    ? t(`${KEY}.problemOtherNode`, { app: appName, node })
+    : t(`${KEY}.problemOther`, { app: appName }))
+  const problems = subjects.map((slot): ApplicationNoticeProblem => (slot === null
+    ? { kind: 'OTHER', text: other() }
+    : { kind: 'SAVED', text: t(`${KEY}.problemSaved`, { app: appName, slot }) }))
 
   return {
     title: t(`${KEY}.noticeTitle`, { app: appName }),
     problems,
     effect: t(`${KEY}.noticeEffect`, { app: appName }),
-    fixes: [...chooseFix, ...fixes],
-    entryReason: t(`${KEY}.entryNotRunnable`, { reason: shortReasons[0] ?? t(`${KEY}.shortOther`) }),
+    fixes: problems.some((problem) => problem.kind === 'SAVED') ? [{ kind: 'SAVED', text: t(`${KEY}.fixSaved`) }] : [],
+    entryReason: t(`${KEY}.entryNotRunnable`, {
+      reason: t(`${KEY}.${problems[0]!.kind === 'SAVED' ? 'shortSaved' : 'shortOther'}`),
+    }),
   }
 }

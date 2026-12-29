@@ -62,12 +62,10 @@ button {
 
 button.primary { background: #2563eb; border-color: #2563eb; color: #fff; }
 button:disabled { opacity: 0.5; cursor: default; }
-button[aria-pressed="true"] { background: #e0e7ff; border-color: #6366f1; }
 
 .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .card-header { justify-content: space-between; margin-bottom: 8px; }
 .card-header h2 { margin: 0; }
-.card-header h2 code { text-transform: none; letter-spacing: 0; font-weight: 500; }
 .row.end { justify-content: flex-end; margin-top: 8px; }
 
 .list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
@@ -99,17 +97,14 @@ button[aria-pressed="true"] { background: #e0e7ff; border-color: #6366f1; }
 
 .badge.ready { background: #dcfce7; color: #166534; }
 
-.screen-card { flex: 1; display: flex; flex-direction: column; min-height: 420px; }
+/* Where the computer viewer goes: it is never higher than this, so it fits the window. */
+.viewer { min-width: 0; height: calc(100vh - 32px); }
+.viewer > p { margin: 0; }
 
-.screen {
-  flex: 1;
-  min-height: 360px;
-  background: #0f172a;
-  border-radius: 8px;
-  overflow: hidden;
-  display: grid;
-  place-items: center;
-  color: #94a3b8;
+/* A phone: one column, so that the screen has the page's width, and the viewer takes the height it needs. */
+@media (max-width: 640px) {
+  .desk { grid-template-columns: minmax(0, 1fr); align-content: start; }
+  .viewer { height: auto; }
 }
 
 .notice { color: #b45309; }

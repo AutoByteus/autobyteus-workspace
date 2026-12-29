@@ -1,6 +1,6 @@
 {
-  "composables/__tests__/run-history/useWorkspaceHistorySubjectActions.coldHistory.spec.ts": 2,
-  "composables/__tests__/run-history/useWorkspaceHistoryTreeState.spec.ts": 2,
+  "composables/__tests__/run-list/useWorkspaceHistorySubjectActions.coldHistory.spec.ts": 2,
+  "composables/__tests__/run-list/useWorkspaceHistoryTreeState.spec.ts": 2,
   "composables/__tests__/web-shell/useAccessibleDrawer.spec.ts": 9,
   "composables/projects/__tests__/useProjectTaskDraft.spec.ts": 1,
   "composables/projects/__tests__/useProjectTaskPage.spec.ts": 1,
@@ -22,7 +22,7 @@
   "tests/e2e/fixtures/task-agent-sibling-sidebar.page.vue": 1,
   "tests/e2e/fixtures/team-activity-presentation.page.vue": 10,
   "tests/integration/extensions/composer-voice-lifetime.integration.test.ts": 1,
-  "tests/integration/teams/agent-team-definition.integration.test.ts": 2,
+  "tests/integration/team-org-definitions/agent-team-definition.integration.test.ts": 2,
   "tests/setup/websocket.ts": 2,
   "tests/stores/llm-providers/llmProviderConfigStore.test.ts": 2,
   "utils/__tests__/orgs/agentOrgLaunchPatch.spec.ts": 1,

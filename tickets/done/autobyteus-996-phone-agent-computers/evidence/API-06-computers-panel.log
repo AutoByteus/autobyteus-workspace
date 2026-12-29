@@ -1,0 +1,15 @@
+Check: API-06
+Command: env -i … DOCKER_HOST=<test engine> node autobyteus-web/tests/e2e/computers/computers-panel-probe.mjs --image=autobyteus/chrome-vnc@sha256:665ba198…
+Commit: 44337673cf (web code and this probe as at 08f12bb57a)
+Environment: macOS 26 (arm64), Node v22.23.1, Google Chrome headless, one real plain computer in the test engine
+Date: 2026-12-29
+
+result: Pass; failures: 0
+CP-01 ok a ready computer's tile connects and draws its screen; a starting computer shows a card
+CP-01 ok the node desktop error card shows, and its Retry asks again
+CP-02 ok Open computer on the successful card (only) focuses and connects its tile | label=Open name=Open computer
+CP-06 ok View sends no input; in Control, typing reaches the computer's Chromium
+CP-03 ok a stream that ends gone shows its overlay and asks the node again; none listed shows the empty state
+CP-04 ok the list error shows with Retry; Retry asks again and shows the answer
+CP-05 ok zh-CN labels | zh card=打开 | 打开电脑
+cleanup: {"container":"removed","page":"removed"}

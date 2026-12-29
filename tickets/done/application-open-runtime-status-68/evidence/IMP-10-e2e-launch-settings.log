@@ -1,0 +1,18 @@
+Check: IMP-10
+Command: vitest run tests/e2e/applications/app-config/application-launch-settings.e2e.test.ts
+Commit: 947848aa33 plus the uncommitted change, committed as eca3f6b7fe with the same source and tests
+Environment: Linux, Node 22.23, env -i with a scratch HOME and TMPDIR; no provider keys
+Date: 2026-12-29
+
+--- e2e-launch-settings.log
+ ✓ tests/e2e/applications/app-config/application-launch-settings.e2e.test.ts (6 tests) 143806ms
+     ✓ LS-01 a package whose entry carries every retired key and allows nothing imports; any change saves and the next run starts with it (AC-015, AC-016, REQ-016)  16271ms
+     ✓ LS-02 a member's Thinking on the inherited model runs on that model; the team Model change as the web saves it runs everyone on the new model without it (AC-013, walks (a)/(b))  9564ms
+     ✓ LS-03 a member's Thinking saved with its model keeps that model when an app update changes the team's own model; the others run the new model (walk (c))  12909ms
+     ✓ LS-04 saved settings follow a changed team: A keeps its own model, B's are dropped, C follows the team, no issue; then A's agent changes and A follows (AC-017, REQ-015)  11925ms
+     ✓ LS-05 a row a released build wrote for another (shared) team: the app runs its own team with the row's team values; the other team's member is dropped (AC-016, REQ-014)  4219ms
+     ✓ LS-06 a team on Antigravity or on Grok reads runnable signed out, asking no runtime; its start then says why (CR-005, autobyteus-68)  21579ms
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+   Start at  08:47:25
+   Duration  182.71s (transform 263ms, setup 308ms, import 42ms, tests 143.81s, environment 0ms)

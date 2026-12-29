@@ -1,0 +1,14 @@
+Check: IMP-16
+Command: pnpm -C autobyteus-web build:mobile-web; test:e2e:mobile-shell --cases=MSP-781-1,MSP-781-3,MSP-86-1
+Commit: 947848aa33 plus the uncommitted change, committed as eca3f6b7fe with the same source and tests
+Environment: Linux, Node 22.23, env -i with a scratch HOME and TMPDIR; no provider keys
+Date: 2026-12-29
+
+--- mobile-probe-1.log
+[mobile-shell] MSP-781-1 …
+[mobile-shell] MSP-781-1 Pass
+[mobile-shell] MSP-781-3 …
+[mobile-shell] MSP-781-3 Pass
+[mobile-shell] MSP-86-1 …
+[mobile-shell] MSP-86-1 Pass
+mobile-shell probe: Pass

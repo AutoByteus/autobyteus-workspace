@@ -1,0 +1,23 @@
+Check: INV-24-item-4-message-box
+Command: (cd autobyteus-web)  pnpm test:e2e:application-chat-message-box --output-dir=/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-827-test-follow-ups/tickets/in-progress/autobyteus-827-test-follow-ups/evidence/INV-24-message-box
+Commit: f547dadce7
+Node: v22.23.1  Load: 92.77 118.80 140.45
+Tue Dec 29 10:31:30 CET 2026
+! Corepack is about to download https://registry.npmjs.org/pnpm/-/pnpm-10.28.1.tgz
+
+> autobyteus@1.5.22-beta.5 test:e2e:application-chat-message-box /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-827-test-follow-ups/autobyteus-web
+> node tests/e2e/app-pages/application-chat-message-box-probe.mjs --output-dir=/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-827-test-follow-ups/tickets/in-progress/autobyteus-827-test-follow-ups/evidence/INV-24-message-box
+
+browserType.launch: Executable doesn't exist at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/tmp.LYGcjFLJ2v/Library/Caches/ms-playwright/chromium_headless_shell-1208/chrome-headless-shell-mac-arm64/chrome-headless-shell
+╔═════════════════════════════════════════════════════════════════════════╗
+║ Looks like Playwright Test or Playwright was just installed or updated. ║
+║ Please run the following command to download new browsers:              ║
+║                                                                         ║
+║     pnpm exec playwright install                                        ║
+║                                                                         ║
+║ <3 Playwright Team                                                      ║
+╚═════════════════════════════════════════════════════════════════════════╝
+Fail: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-827-test-follow-ups/tickets/in-progress/autobyteus-827-test-follow-ups/evidence/INV-24-message-box/result.json
+ ELIFECYCLE  Command failed with exit code 1.
+exit 1
+Tue Dec 29 10:31:32 CET 2026

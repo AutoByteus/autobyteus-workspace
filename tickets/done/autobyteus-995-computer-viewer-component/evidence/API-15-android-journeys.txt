@@ -1,0 +1,46 @@
+Check: API-15
+Command: node android.mjs emulator-5580 <cdp port> <out dir> <computer id> <step>... (script: evidence/API-08-17-harness/android.mjs.txt); the five invocations below
+Commit: 86b79c181f (code ee8048cb1a)
+Environment: Android app (debug build of the worktree) on my own headless Pixel 7 AVD, Android 35 arm64; phone paired to the journey node through 10.0.2.2; phone web pages built from the worktree (build:mobile-web); sample Computer Desk; real computers in the test engine VM
+Date: 2026-12-28
+
+Look for: AC-005 (viewer in control, tap and typed text arrive, page back to View only); AC-006 (Maximize opens the viewer in view, a tap reaches nothing); AC-007 removed in the page. In the fourth run, removed while AutoByteus's viewer showed it: the page says "can't be shown" with Try again (design-spec, Risks), and Try again repeats it (fifth run).
+
+=== run 1
+MARK 2026-12-28T19:55:17.338Z step pair
+MARK 2026-12-28T19:55:27.669Z step openApp
+MARK 2026-12-28T19:55:35.843Z step show
+MARK 2026-12-28T19:55:37.398Z ok the computer under test is listed ["cmp_6678f79e82","cmp_923e0053f0"]
+MARK 2026-12-28T19:55:42.307Z ok AC-001 the page's viewer shows the computer: View only, Take over {"viewer":true,"bar":true,"state":"View only","take":"Take over","says":null,"retry":false,"maximizedInPage":false,"canvases":1}
+MARK 2026-12-28T19:55:42.756Z done pair,openApp,show
+=== run 2
+MARK 2026-12-28T19:55:45.841Z step takeOver
+MARK 2026-12-28T19:55:52.420Z ok AC-005 Take over opens AutoByteus's viewer of the computer in control {"viewer":{"mode":"control","title":"Computer Desk","keyboard":true,"status":"Connected · Control"},"streams":["control"]}
+MARK 2026-12-28T19:55:59.603Z ok AC-005 a tap and typed text reach the computer {"presses":1,"typed":"phone995"}
+MARK 2026-12-28T19:56:02.491Z step leave
+MARK 2026-12-28T19:56:06.831Z ok AC-005 after leaving AutoByteus's viewer the page says View only and offers Take over {"viewer":true,"bar":true,"state":"View only","take":"Take over","says":null,"retry":false,"maximizedInPage":false,"canvases":1}
+MARK 2026-12-28T19:56:07.731Z step maximize
+MARK 2026-12-28T19:56:16.395Z ok AC-006 Maximize opens AutoByteus's viewer in View only, not a layer over the page {"viewer":{"mode":"view","title":"Computer Desk","keyboard":false,"status":"Connected · View only"},"maximizedInPage":false,"streams":["view"]}
+MARK 2026-12-28T19:56:19.242Z ok AC-006 a tap in that viewer reaches nothing {"presses":0}
+MARK 2026-12-28T19:56:22.610Z ok AC-006 back in the page: View only, Take over {"viewer":true,"bar":true,"state":"View only","take":"Take over","says":null,"retry":false,"maximizedInPage":false,"canvases":1}
+MARK 2026-12-28T19:56:22.610Z step tapPicture
+MARK 2026-12-28T19:56:25.359Z ok a tap on the picture opens AutoByteus's viewer in View only {"viewer":{"mode":"view","title":"Computer Desk","keyboard":false,"status":"Connected · View only"}}
+MARK 2026-12-28T19:56:28.219Z ok back in the page after the tap: View only, Take over {"viewer":true,"bar":true,"state":"View only","take":"Take over","says":null,"retry":false,"maximizedInPage":false,"canvases":1}
+MARK 2026-12-28T19:56:28.219Z done takeOver,leave,maximize,tapPicture
+=== run 3
+MARK 2026-12-28T19:56:32.242Z step removedInPage
+MARK 2026-12-28T19:56:32.875Z destroy_computer {"sent":200,"ok":true,"result":{"removed":true,"foldersKept":true},"error":null}
+MARK 2026-12-28T19:56:34.576Z ok AC-007 removed while watched in the page {"viewer":true,"bar":false,"state":"View only","take":"Take over","says":"This computer was removed","retry":false,"maximizedInPage":false,"canvases":0}
+MARK 2026-12-28T19:56:34.576Z done removedInPage
+=== run 4
+MARK 2026-12-28T19:56:34.760Z step show
+MARK 2026-12-28T19:56:37.302Z ok the computer under test is listed ["cmp_6678f79e82"]
+MARK 2026-12-28T19:56:41.012Z ok AC-001 the page's viewer shows the computer: View only, Take over {"viewer":true,"bar":true,"state":"View only","take":"Take over","says":null,"retry":false,"maximizedInPage":false,"canvases":1}
+MARK 2026-12-28T19:56:41.298Z step removedInHostViewer
+MARK 2026-12-28T19:56:43.516Z destroy_computer {"sent":200,"ok":true,"result":{"removed":true,"foldersKept":true},"error":null}
+MARK 2026-12-28T19:56:44.545Z ok removed while AutoByteus's viewer showed it: what is said {"inHost":"The computer disconnected","inPage":"This computer can't be shown","retry":true}
+MARK 2026-12-28T19:56:44.545Z done show,removedInHostViewer
+=== run 5
+MARK 2026-12-28T19:57:09.628Z step tryAgain
+MARK 2026-12-28T19:57:16.945Z ok Try again for the removed computer: what is said {"says":"This computer can't be shown","retry":true,"canvases":0,"streams":[]}
+MARK 2026-12-28T19:57:16.945Z done tryAgain

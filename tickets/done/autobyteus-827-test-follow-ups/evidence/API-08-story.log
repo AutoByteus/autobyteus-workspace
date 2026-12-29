@@ -1,0 +1,46 @@
+Check: API-08-story
+Command: (cd autobyteus-server-ts) RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND=/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-827-test-follow-ups/autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs CONTRACT_STORIES_EVIDENCE_DIR=/tmp/api827.s4WEd8/story08 pnpm exec vitest run --no-watch --maxWorkers=1 tests/e2e/projects/collaboration/collaboration-contract-stories.e2e.test.ts -t §5.1
+Commit: 0987062123
+Node: v22.23.1  Load: 97.34 138.88 130.50
+Tue Dec 29 11:19:58 CET 2026
+Excerpt; local full log /tmp/api827.s4WEd8/API-08-story.log
+ ✓ tests/e2e/projects/collaboration/collaboration-contract-stories.e2e.test.ts (3 tests | 2 skipped) 867194ms
+     ✓ §5.1 S0 … S27: a standalone agent delegates on its node and to a peer node  867169ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 2 skipped (3)
+   Start at  11:20:00
+   Duration  882.11s (transform 10.59s, setup 305ms, import 14.01s, tests 867.19s, environment 0ms)
+
+exit 0
+Tue Dec 29 11:34:42 CET 2026
+Step comparisons vs contract §5.1; known counts vs INV-10; refused.code per contract, verified by story settle
+Known difference patterns and reasons unchanged vs INV-10
+S0 RUN-1 diffs 0 known 4 INV-10 4 -
+S1 DL-1 diffs 0 known 10 INV-10 10 -
+S2 IN-2,IN-1,A-4 diffs 0 known 10 INV-10 10 -
+S3 B-1,E-3 diffs 0 known 10 INV-10 10 -
+S4 R-1,E-2,C-1 diffs 0 known 10 INV-10 10 -
+S5 DL-5 diffs 0 known 14 INV-10 14 -
+S6 DL-5 diffs 0 known 18 INV-10 18 -
+S7 B-2,R-3,R-4,C-2 diffs 0 known 18 INV-10 18 -
+S8 T-4 diffs 0 known 18 INV-10 18 -
+S9 T-4,R-3 diffs 0 known 18 INV-10 18 -
+S10 T-1,R-8 diffs 0 known 18 INV-10 18 TASK_AGENT_RESOURCE_CLOSED
+S11 T-2,R-6 diffs 0 known 19 INV-10 19 -
+S12 DL-7 diffs 0 known 18 INV-10 18 -
+S13 DL-12 diffs 0 known 22 INV-10 22 -
+S14 T-1,DL-12 diffs 0 known 22 INV-10 22 -
+S15 DL-13 diffs 0 known 26 INV-10 26 -
+S23 DL-11 diffs 0 known 27 INV-10 27 TASK_AGENT_RESOURCE_OWNED_SENDER
+S24 A-5,A-6 diffs 0 known 26 INV-10 26 COLLABORATION_TARGET_NOT_FOUND
+S16 T-3,R-9 diffs 0 known 26 INV-10 26 -
+S17 DL-9,DL-10,DL-8 diffs 0 known 35 INV-10 35 -
+S18 R-10 diffs 0 known 35 INV-10 35 -
+S19 T-1,R-8,R-10 diffs 0 known 34 INV-10 34 TASK_AGENT_RESOURCE_CLOSED
+S20 R-8,R-7 diffs 0 known 38 INV-10 38 TASK_AGENT_RESOURCE_CLOSED
+S21 IN-7 diffs 0 known 38 INV-10 38 COLLABORATION_SELF_TARGET_REJECTED
+S22 C-1,C-3 diffs 0 known 38 INV-10 38 COLLABORATION_TARGET_NOT_FOUND
+S25 DL-9,DL-11 diffs 0 known 43 INV-10 43 -
+S26 T-5 diffs 0 known 43 INV-10 43 None
+S27 T-4,T-8,R-11 diffs 0 known 36 INV-10 36 TARGET_AGENT_RUN_NOT_ACTIVE

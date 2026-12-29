@@ -1,0 +1,19 @@
+Check: IMP-19-revert
+Command: (cd .)  bash -ec git diff --exit-code f547dadce7 -- "*/src/*"; echo "Zero product source differences"; git diff --exit-code f547dadce7 -- autobyteus-server-ts/src/agent-team-execution/services/team-run-service.ts autobyteus-server-ts/src/agent-org-execution/container/compose-agent-org-containers.ts autobyteus-server-ts/tests/unit/agent-collaboration/execution/services/root-restore-admission.test.ts autobyteus-server-ts/tests/e2e/runtime/antigravity-runtime/agy-stop-waiting-messages.e2e.test.ts; echo "Four withdrawn files identical to f547dadce7"; git diff --exit-code 08aa8c45c2 -- autobyteus-server-ts/tests/e2e/projects/collaboration/collaboration-contract-stories.e2e.test.ts autobyteus-web test-support/native-input-history; echo "D-4 to D-7 identical to 08aa8c45c2"; git diff --name-status f547dadce7 HEAD -- ":!tickets"; git diff --check f547dadce7 HEAD -- ":!tickets"
+Commit: 21719fbc10
+Node: v22.23.1  Load: 34.24 47.63 70.09
+Tue Dec 29 10:57:37 CET 2026
+Environment: macOS arm64; clean env, temporary HOME (probes/check.sh)
+Zero product source differences
+Four withdrawn files identical to f547dadce7
+D-4 to D-7 identical to 08aa8c45c2
+M	autobyteus-server-ts/tests/e2e/projects/collaboration/collaboration-contract-stories.e2e.test.ts
+M	autobyteus-web/components/runList/__tests__/RunListRow.agent.spec.ts
+M	autobyteus-web/components/workspace/history/__tests__/AgentRunTaskRowsDisclosure.spec.ts
+M	autobyteus-web/tests/e2e/app-pages/application-chat-message-box-probe.mjs
+M	autobyteus-web/tests/e2e/helpers/mobile-demo-probe-support.mjs
+M	autobyteus-web/tests/e2e/phone/mobile-demo-crawl-probe.mjs
+M	test-support/native-input-history/README.md
+M	test-support/native-input-history/native-accepted-input-history.integration.test.ts
+exit 0
+Tue Dec 29 10:57:38 CET 2026

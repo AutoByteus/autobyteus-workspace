@@ -1,0 +1,27 @@
+Check: IMP-02-lifecycle
+Command: (cd autobyteus-server-ts)  pnpm exec vitest run --no-watch --maxWorkers=1 tests/unit/agent-execution/agent-runs/owner-and-routed-stop.test.ts tests/unit/agent-team-execution/teams/agent-team-run-manager-restore-self-heal.test.ts tests/unit/agent-team-execution/teams/root-team-run-termination.test.ts tests/unit/agent-team-execution/teams/team-run-service.test.ts tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts tests/unit/agent-org-execution/container/agent-org-container-lifecycle.test.ts tests/unit/agent-org-execution/container/live-agent-org-container-unit-root.test.ts tests/unit/agent-org-execution/container/org-container-messaging.test.ts tests/unit/services/agent-streaming/orgs/agent-org-stream-handler.test.ts tests/unit/agent-collaboration/execution/services/root-restore-admission.test.ts tests/unit/run-history/services/team-run-history-catalog-service.test.ts tests/unit/application-platform/application-execution-scope.test.ts tests/unit/remote-collaboration/remote-collaboration/run-agent-access.test.ts
+Commit: 1711665ef0
+Node: v22.23.1  Load: 49.14 74.22 106.88
+Tue Dec 29 10:42:43 CET 2026
+Environment: macOS arm64; clean env, temporary HOME (probes/check.sh)
+Excerpt: individual cases/files and summary; setup logs and traces omitted.
+ RUN  v4.1.12 /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-827-test-follow-ups/autobyteus-server-ts
+ ✓ tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts (43 tests) 254ms
+ ✓ tests/unit/services/agent-streaming/orgs/agent-org-stream-handler.test.ts (39 tests) 246ms
+ ✓ tests/unit/agent-team-execution/teams/team-run-service.test.ts (24 tests) 17ms
+ ✓ tests/unit/application-platform/application-execution-scope.test.ts (21 tests) 21ms
+ ✓ tests/unit/agent-org-execution/container/org-container-messaging.test.ts (13 tests) 21ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/run-agent-access.test.ts (7 tests) 14ms
+ ✓ tests/unit/agent-team-execution/teams/root-team-run-termination.test.ts (8 tests) 64ms
+ ✓ tests/unit/agent-execution/agent-runs/owner-and-routed-stop.test.ts (8 tests) 7ms
+ ✓ tests/unit/run-history/services/team-run-history-catalog-service.test.ts (7 tests) 362ms
+ ✓ tests/unit/agent-collaboration/execution/services/root-restore-admission.test.ts (12 tests) 12ms
+ ✓ tests/unit/agent-org-execution/container/agent-org-container-lifecycle.test.ts (4 tests) 39ms
+ ✓ tests/unit/agent-org-execution/container/live-agent-org-container-unit-root.test.ts (6 tests) 5ms
+ ✓ tests/unit/agent-team-execution/teams/agent-team-run-manager-restore-self-heal.test.ts (3 tests) 5ms
+ Test Files  13 passed (13)
+      Tests  195 passed (195)
+   Start at  10:42:44
+   Duration  14.46s (transform 3.95s, setup 710ms, import 11.17s, tests 1.07s, environment 1ms)
+exit 0
+Tue Dec 29 10:42:58 CET 2026

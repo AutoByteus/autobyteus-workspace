@@ -1,0 +1,142 @@
+diff --git a/autobyteus-web/tests/e2e/phone/mobile-file-open-cases.mjs b/autobyteus-web/tests/e2e/phone/mobile-file-open-cases.mjs
+index 24fa01bf6f..e70032529e 100644
+--- a/autobyteus-web/tests/e2e/phone/mobile-file-open-cases.mjs
++++ b/autobyteus-web/tests/e2e/phone/mobile-file-open-cases.mjs
+@@ -66,7 +66,7 @@ import fs from 'node:fs/promises';
+ import path from 'node:path';
+ import zlib from 'node:zlib';
+ import { execFileSync } from 'node:child_process';
+-import { randomUUID } from 'node:crypto';
++import { randomBytes, randomUUID } from 'node:crypto';
+ import { attachToBrowserContext, ownerSocketUrl, pairNodes } from '../fixtures/probe-node-access.mjs';
+ import { waitForDevServerReady } from '../fixtures/dev-server-ready.mjs';
+ 
+@@ -89,6 +89,13 @@ const png = (width, height) => {
+   return Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), chunk('IHDR', header),
+     chunk('IDAT', zlib.deflateSync(Buffer.concat(Array.from({ length: height }, () => row)))), chunk('IEND', Buffer.alloc(0))]);
+ };
++/** Noise, so the PNG is as heavy as a real screenshot. */
++const noisePng = (width, height) => {
++  const chunk = (type, data) => { const body = Buffer.concat([Buffer.from(type, 'ascii'), data]); const length = Buffer.alloc(4); length.writeUInt32BE(data.length); const crc = Buffer.alloc(4); crc.writeUInt32BE(zlib.crc32(body) >>> 0); return Buffer.concat([length, body, crc]); };
++  const header = Buffer.alloc(13); header.writeUInt32BE(width, 0); header.writeUInt32BE(height, 4); header[8] = 8; header[9] = 2;
++  const raw = randomBytes(height * (1 + width * 3)); for (let y = 0; y < height; y += 1) raw[y * (1 + width * 3)] = 0;
++  return Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), chunk('IHDR', header), chunk('IDAT', zlib.deflateSync(raw)), chunk('IEND', Buffer.alloc(0))]);
++};
+ /** A one-page PDF showing `text`. */
+ const pdf = (text) => {
+   const stream = `BT /F1 18 Tf 20 100 Td (${text}) Tj ET`;
+@@ -150,7 +157,7 @@ export const runFileOpenCases = async (probe) => {
+     page.on('requestfailed', request => evidence.failedRequests.push({ case: caseOf(), label, url: redact(request.url()), error: request.failure()?.errorText ?? null }));
+   };
+ 
+-  if (['MSP-28', 'MSP-29', 'MSP-30', 'MSP-89', 'MSP-91', 'MSP-92'].some(wants)) {
++  if (['MSP-1002-1', 'MSP-28', 'MSP-29', 'MSP-30', 'MSP-89', 'MSP-91', 'MSP-92'].some(wants)) {
+     const [epsilon, zeta] = await Promise.all([serverAt('epsilon', await freePort(), { AGY_FAKE_CASE: 'linked_skills' }), serverAt('zeta', await freePort(), { AGY_FAKE_CASE: 'linked_skills' })]);
+     const phoneOrigin = `http://${PHONE_HOST}:${epsilon.port}`;
+     let phoneBrowser = null;
+@@ -357,6 +364,61 @@ export const runFileOpenCases = async (probe) => {
+         return details;
+       });
+ 
++
++      await runCase('MSP-1002-1', async () => {
++        currentCase = 'MSP-1002-1';
++        const dir = path.join(epsilon.dataDir, '..', 'pictures-1002');
++        const picture = { outside: path.join(dir, 'outside.png'), spaced: path.join(dir, 'with space.png'), fileUri: path.join(dir, 'uri.png'), inside: path.join(workspace, 'images', 'inside.png') };
++        await fs.mkdir(dir, { recursive: true });
++        for (const target of Object.values(picture)) await fs.writeFile(target, noisePng(900, 600));
++        const zetaPicture = path.join(dir, 'on-zeta.png');
++        await fs.writeFile(zetaPicture, noisePng(30, 20)); // the same path on the paired node: must never stand in for zeta's
++        const images = `![Outside](${picture.outside}) ![Inside](${picture.inside}) ![Spaced](<${picture.spaced}>) ![Uri](file://${picture.fileUri}) ![Gone](${path.join(dir, 'gone.png')})`;
++        await linkMessage('PICTURES-1002', [['uri.png', picture.fileUri]]);
++        await sendOver(epsilon, run, `ECHO_INPUT PICTURES-1002-B ${images}`);
++        await waitFor('the echo of the pictures', async () => (await conversationOf(epsilon, run)).split('PICTURES-1002-B').length > 2, 60_000);
++        await sendOver(zeta, remoteRun, `ECHO_INPUT REMOTE-PICTURE-1002 ![OnZeta](${zetaPicture})`);
++        await waitFor('the echo on zeta', async () => (await conversationOf(zeta, remoteRun)).split('REMOTE-PICTURE-1002').length > 2, 60_000);
++        await toList();
++        const cdp = await page.context().newCDPSession(page);
++        await cdp.send('Network.emulateNetworkConditions', { offline: false, latency: 80, downloadThroughput: 8000 * 1024 / 8, uploadThroughput: 8000 * 1024 / 8 });
++        const from = Date.now();
++        await openRun(`agent:${run}`, 'PICTURES-1002-B');
++        const read = () => conv.evaluate((el) => {
++          const feed = el.querySelector('[data-testid="agent-conversation-feed"]') ?? el;
++          return { fromBottom: Math.round(feed.scrollHeight - feed.scrollTop - feed.clientHeight), images: [...el.querySelectorAll('.markdown-body img')].map((img) => ({ alt: img.alt, src: (img.getAttribute('src') ?? '').replace(/^.*\/(?=[^/]*$)/, '').slice(0, 60),
++            scheme: /^[a-z]+:/i.exec(img.getAttribute('src') ?? '')?.[0] ?? null, complete: img.complete, width: img.naturalWidth, error: img.dataset.markdownImageError ?? null })) };
++        });
++        const timeline = []; let last = '';
++        while (Date.now() - from < 20_000) {
++          const now = await read(); const sig = JSON.stringify([now.fromBottom, now.images.map((i) => i.width)]);
++          if (sig !== last) { timeline.push({ at: Date.now() - from, fromBottom: now.fromBottom, widths: now.images.map((i) => i.width) }); last = sig; }
++          await sleep(100);
++        }
++        const phone = await read();
++        // The reader who scrolls up while pictures arrive stays where they are (a second open, the network still slow).
++        await toList(); await openRun(`agent:${run}`, 'PICTURES-1002-B'); await sleep(300);
++        await conv.evaluate((el) => { const f = el.querySelector('[data-testid="agent-conversation-feed"]'); f.scrollTop -= 500; });
++        await sleep(9_000);
++        const readerAway = (await read()).fromBottom;
++        await conv.evaluate((el) => { const f = el.querySelector('[data-testid="agent-conversation-feed"]'); f.scrollTop = f.scrollHeight; });
++        await shot(page, 'MSP-1002-1-phone');
++        await cdp.send('Network.emulateNetworkConditions', { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
++        const requests = netSince(from).filter((e) => e.type === 'image' || /node-files/.test(e.path)).map((e) => ({ path: e.path.replace(/^.*\//, ''), type: e.type, status: e.status, keyInHeader: e.keyInHeader, keyInUrl: e.keyInUrl }));
++        await toList();
++        const hostKey = `agent:${run}`; const host = page.locator(`[data-testid="mobile-run-row-${hostKey}"]`);
++        if ((await host.getAttribute('aria-expanded')) === 'false') await host.locator('[data-testid="mobile-run-toggle"]').click();
++        const remoteFrom = Date.now();
++        await openRun(`${hostKey}/peer_agent:${remoteRun}`, 'REMOTE-PICTURE-1002');
++        await sleep(3_000);
++        const remote = await read();
++        await shot(page, 'MSP-1002-1-remote');
++        const remoteReads = netSince(remoteFrom).filter((e) => /node-files|on-zeta/.test(e.path)).map((e) => ({ path: e.path, status: e.status }));
++        const details = { timeline, readerAway, phone, requests, remote, remoteReads };
++        const shown = (alt) => phone.images.some((i) => i.alt === alt && i.width === 900);
++        assert(['Outside', 'Inside', 'Spaced', 'Uri'].every(shown), 'the pictures of an answer show on the phone', details);
++        return details;
++      });
+       await runCase('MSP-30', async () => {
+         currentCase = 'MSP-30';
+         await toList();
+@@ -883,6 +945,43 @@ export const runFileOpenCases = async (probe) => {
+     });
+   }
+ 
++  if (wants('MSP-1002-2')) {
++    const { browser, alpha, stack, desktopRunsView } = probe;
++    await runCase('MSP-1002-2', async () => {
++      const dir = path.join(path.dirname(stack.workspace), 'pictures-1002');
++      await fs.mkdir(dir, { recursive: true });
++      const target = path.join(dir, 'desktop.png');
++      await fs.writeFile(target, noisePng(900, 600));
++      const created = (await alpha.gql('mutation($i:CreateAgentRunInput!){createAgentRun(input:$i){success message runId}}', { i: { agentDefinitionId: stack.ids.checker, ...stack.runConfig } })).createAgentRun;
++      assert(created.success, created.message);
++      const run = created.runId;
++      await stack.agentSay(run, `ECHO_INPUT PICTURES-DESKTOP-1002 ![Desktop](${target})`);
++      await waitFor('the echo', async () => { const text = await stack.projection(run); return text.includes('ECHO:') && text.includes('PICTURES-DESKTOP-1002'); }, 60_000);
++      const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, locale: 'en-US', timezoneId: 'UTC' });
++      await attachToBrowserContext(context);
++      await context.addInitScript(() => localStorage.setItem('autobyteus.localization.preference-mode', 'en'));
++      const page = await context.newPage();
++      const reads = [];
++      page.on('response', (response) => { if (response.request().resourceType() === 'image' || /node-files/.test(response.url())) reads.push({ url: redact(response.url()).slice(0, 160), status: response.status() }); });
++      try {
++        await waitForDevServerReady(stack.frontendUrl, { timeoutMs: 120_000 });
++        await page.goto(stack.frontendUrl, { waitUntil: 'networkidle', timeout: 240_000 }).catch(() => undefined);
++        await sleep(3_000);
++        await page.goto(stack.frontendUrl, { waitUntil: 'domcontentloaded', timeout: 240_000 });
++        await desktopRunsView(page);
++        const showOlder = page.locator('[data-test="run-list-show-older"]');
++        if (await showOlder.count() && (await showOlder.innerText()).startsWith('Show older')) await showOlder.click();
++        await page.locator(`[data-test="run-list-row"][data-run-id="${run}"] [data-test="workspace-agent-run-row"]`).first().click({ timeout: 60_000 });
++        await page.locator('.markdown-body img').first().waitFor({ state: 'attached', timeout: 60_000 });
++        await sleep(4_000);
++        const images = await page.evaluate(() => [...document.querySelectorAll('.markdown-body img')].map((img) => ({ alt: img.alt, src: (img.getAttribute('src') ?? '').slice(0, 60), width: img.naturalWidth })));
++        await shot(page, 'MSP-1002-2-desktop');
++        const details = { images, reads };
++        assert(images.some((i) => i.alt === 'Desktop' && i.width === 900), 'the picture shows in a desktop window that does not share the node\'s files', details);
++        return details;
++      } finally { await context.close().catch(() => undefined); }
++    });
++  }
+   if (wants('MSP-37')) {
+     const { browser, alpha, stack, desktopRunsView } = probe;
+     await runCase('MSP-37', async () => {

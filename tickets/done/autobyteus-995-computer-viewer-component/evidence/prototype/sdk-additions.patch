@@ -1,0 +1,95 @@
+--- a/src/computer-screen.ts
++++ b/src/computer-screen.ts
+@@ -23,7 +23,7 @@
+   applicationClient: ApplicationClient<D>,
+   element: HTMLElement,
+   computerId: string,
+-  options: { mode: ApplicationComputerScreenMode },
++  options: { mode: ApplicationComputerScreenMode; background?: string },
+ ): ComputerScreen => {
+   const openIn = (target: HTMLElement, mode: ApplicationComputerScreenMode): ComputerScreen => createComputerScreenSession({
+     mode,
+@@ -32,7 +32,9 @@
+       const socket = new WebSocket(url);
+       // Before noVNC sets its own `onclose` (in its constructor): the close code is read before its `disconnect`.
+       socket.addEventListener("close", (event) => onClose(event.code));
+-      return { socket, viewer: new RFB(target, socket, { shared: true }) };
++      const viewer = new RFB(target, socket, { shared: true });
++      if (options.background) (viewer as any).background = options.background;
++      return { socket, viewer };
+     },
+   });
+ 
+--- a/src/computer-screen-session.ts
++++ b/src/computer-screen-session.ts
+@@ -19,6 +19,9 @@
+    * (autobyteus-986); returns the unsubscribe.
+    */
+   onModeChanged: (listener: (mode: ApplicationComputerScreenMode) => void) => () => void;
++  onConnected?: (listener: (connected: boolean) => void) => void;
++  focus?: () => void;
++  enlarge?: () => boolean;
+ };
+ 
+ /** The desktop stream's closes (the node's `computer-desktop-closes.ts`); any other end is `connection-failed`. */
+@@ -71,6 +74,7 @@
+   const listeners = new Set<(reason: ComputerScreenEndReason) => void>();
+   const modeListeners = new Set<(mode: ApplicationComputerScreenMode) => void>();
+   let mode = input.mode;
++  let tell: (connected: boolean) => void = () => undefined;
+   let current: { socket: SocketLike; viewer: ViewerLike } | null = null;
+   let finished = false;
+   let cancelSwitch: (() => void) | null = null;
+@@ -103,7 +107,7 @@
+     }
+     current = stream;
+     applyMode(stream.viewer);
+-    stream.viewer.addEventListener("connect", () => { if (current === stream) applyMode(stream.viewer); });
++    stream.viewer.addEventListener("connect", () => { if (current === stream) { applyMode(stream.viewer); tell(true); } });
+     stream.viewer.addEventListener("disconnect", () => {
+       if (current !== stream) return;
+       end(END_REASON_BY_CLOSE_CODE[lastCode ?? 0] ?? "connection-failed");
+@@ -146,11 +150,14 @@
+ 
+   open();
+   return {
++    onConnected: (listener) => { tell = listener; },
++    focus: () => (current?.viewer as unknown as { focus?: (o: FocusOptions) => void })?.focus?.({ preventScroll: true }),
+     setMode: (next) => {
+       if (finished || next === mode) return;
+       mode = next;
+       cancelSwitch?.();
+       cancelSwitch = null;
++      tell(false);
+       reopenAfter(drop());
+       for (const listener of [...modeListeners]) listener(next);
+     },
+--- a/src/hosted-computer-screen.ts
++++ b/src/hosted-computer-screen.ts
+@@ -35,6 +35,7 @@
+   /** The mode the page knows of. */
+   let mode = input.mode;
+   let shown: Shown = { kind: "away" };
++  let connectedNow: (c: boolean) => void = () => undefined;
+   let stopWatchingPage: () => void = () => undefined;
+ 
+   const tellMode = (next: ApplicationComputerScreenMode): void => {
+@@ -62,6 +63,8 @@
+   const showInline = (inlineMode: ApplicationComputerScreenMode): void => {
+     const screen = input.openInline(inlineMode);
+     shown = { kind: "inline", screen, removeTapLayer: tapLayerFor(inlineMode) };
++    connectedNow(false);
++    screen.onConnected?.((c) => connectedNow(c));
+     screen.onEnded((reason) => {
+       if (shown.kind !== "inline" || shown.screen !== screen) return;
+       shown.removeTapLayer();
+@@ -103,6 +106,9 @@
+   });
+ 
+   return {
++    onConnected: (listener) => { connectedNow = listener; if (shown.kind === "inline") shown.screen.onConnected?.(listener); },
++    focus: () => { if (shown.kind === "inline") shown.screen.focus?.(); },
++    enlarge: () => { if (shown.kind !== "inline" || !input.viewer.available()) return false; showHosted("view"); return true; },
+     setMode: (next) => {
+       if (shown.kind === "hosted") {
+         if (next === "view") shown.closeView();

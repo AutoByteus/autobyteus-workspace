@@ -1,0 +1,289 @@
+Check: INV-20-item-5-migrations
+Command: (cd autobyteus-server-ts)  pnpm exec vitest run --no-watch --maxWorkers=2 tests/unit/app-data-migrations tests/app-data-migrations tests/release/record-released-migration-order.test.ts tests/integration/app-data-migrations tests/architecture/others/app-data-migration-boundaries.test.ts
+Commit: 1b88350f44
+Node: v22.23.1  Load: 151.36 181.34 183.30
+Tue Dec 29 10:08:52 CET 2026
+! Corepack is about to download https://registry.npmjs.org/pnpm/-/pnpm-10.28.2.tgz
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.12 [39m[90m/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-827-test-follow-ups/autobyteus-server-ts[39m
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-827-test-follow-ups/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+Applying migration `20261223120000_token_usage_runtime_models`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+  └─ 20261223120000_token_usage_runtime_models/
+    └─ migration.sql
+
+(node:32743) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+[90mstdout[2m | tests/unit/app-data-migrations/app-data-migration-runner.test.ts[2m > [22m[2mAppDataMigrationRunner[2m > [22m[2mregisters the token-usage, application folder and application memory migrations as the holders of their capabilities
+[22m[39mPlatform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-827-test-follow-ups/autobyteus-server-ts
+App data directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-827-test-follow-ups/autobyteus-server-ts/tests/.tmp/server-data
+
+ [32m✓[39m tests/unit/app-data-migrations/app-data-migration-runner.test.ts [2m([22m[2m25 tests[22m[2m)[22m[32m 32[2mms[22m[39m
+(node:32744) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+[90mstdout[2m | tests/app-data-migrations/application-memory-folders/stored-run-paths.test.ts
+[22m[39mAgentFactory (Singleton) initialized.
+
+ [32m✓[39m tests/app-data-migrations/application-memory-folders/stored-run-paths.test.ts [2m([22m[2m16 tests[22m[2m)[22m[33m 9156[2mms[22m[39m
+     [33m[2m✓[22m[39m sends the pictures of the history of 'an Agent run' to the model (F-13) [33m 699[2mms[22m[39m
+     [33m[2m✓[22m[39m sends the pictures of the history of 'a Team member' to the model (F-13) [33m 1012[2mms[22m[39m
+     [33m[2m✓[22m[39m sends the pictures of a history of 'an Agent run' written before pinning, which names context_files/ (F-14) [33m 974[2mms[22m[39m
+     [33m[2m✓[22m[39m sends the pictures of a history of 'a Team member' written before pinning, which names context_files/ (F-14) [33m 609[2mms[22m[39m
+     [33m[2m✓[22m[39m opens the attached files of 'an Agent run', from the active, sealed and older traces (F-15) [33m 548[2mms[22m[39m
+     [33m[2m✓[22m[39m opens the attached files of 'a Team member', from the active, sealed and older traces (F-15) [33m 564[2mms[22m[39m
+     [33m[2m✓[22m[39m opens the received and the changed files of 'an Agent run' (F-16, F-17) [33m 515[2mms[22m[39m
+     [33m[2m✓[22m[39m opens the received and the changed files of 'a Team member' (F-16, F-17) [33m 487[2mms[22m[39m
+     [33m[2m✓[22m[39m changes nothing but those paths: what was said, published files, the user's files and every time stay [33m 486[2mms[22m[39m
+     [33m[2m✓[22m[39m leaves no stored path of a moved run naming its old folder, outside what is kept [33m 497[2mms[22m[39m
+     [33m[2m✓[22m[39m changes nothing at a second run [33m 535[2mms[22m[39m
+     [33m[2m✓[22m[39m corrects runs that were renamed before the attempt stopped [33m 510[2mms[22m[39m
+     [33m[2m✓[22m[39m fails on a file it cannot write, corrects the other runs, and finishes it at the next start [33m 535[2mms[22m[39m
+     [33m[2m✓[22m[39m leaves a part that is not JSON and names the old folder, with a warning, and an unfinished last line [33m 507[2mms[22m[39m
+     [33m[2m✓[22m[39m finds the memory folder with JSON's doubled backslashes and with forward slashes, and keeps each file's style [33m 321[2mms[22m[39m
+     [33m[2m✓[22m[39m changes a folder of the same start, a path elsewhere and other fields not at all [33m 356[2mms[22m[39m
+(node:33129) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+[90mstdout[2m | tests/app-data-migrations/application-memory-folders/application-memory-folders-migration.test.ts[2m > [22m[2mits place in the registry[2m > [22m[2mclassifies every earlier migration, and waits for each one that reads or writes run folders
+[22m[39mPlatform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-827-test-follow-ups/autobyteus-server-ts
+App data directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-827-test-follow-ups/autobyteus-server-ts/tests/.tmp/server-data
+
+ [32m✓[39m tests/app-data-migrations/application-memory-folders/application-memory-folders-migration.test.ts [2m([22m[2m15 tests[22m[2m)[22m[32m 109[2mms[22m[39m
+(node:33131) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+[90mstdout[2m | tests/app-data-migrations/extension-private-network-tailscale-id/extension-private-network-tailscale-id-migration.test.ts
+[22m[39mAgentFactory (Singleton) initialized.
+
+[90mstdout[2m | tests/app-data-migrations/extension-private-network-tailscale-id/extension-private-network-tailscale-id-migration.test.ts[2m > [22m[2mExtensionPrivateNetworkTailscaleIdMigration (20261206_extension_private_network_tailscale_id)[2m > [22m[2mis registered after the released migrations, before the peer provider migration, runs at startup only and holds nothing back
+[22m[39mPlatform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-827-test-follow-ups/autobyteus-server-ts
+App data directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-827-test-follow-ups/autobyteus-server-ts/tests/.tmp/server-data
+
+ [32m✓[39m tests/app-data-migrations/extension-private-network-tailscale-id/extension-private-network-tailscale-id-migration.test.ts [2m([22m[2m12 tests[22m[2m)[22m[32m 140[2mms[22m[39m
+(node:33153) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+[90mstderr[2m | tests/app-data-migrations/application-short-folders/application-short-folders-migration.test.ts[2m > [22m[2mApplicationShortFoldersMigration (20261204_application_short_folders)[2m > [22m[2mfinds an app by a recovery query or by its decoded folder name; a folder without identity is left as it is
+[22m[39m20261204_application_short_folders: bundle-app__x__0000000000000000000000000000000000000000000000000000000000000000: left as it is: no application could be found for this folder
+20261204_application_short_folders: stray-folder: left as it is: no application could be found for this folder
+
+[90mstderr[2m | tests/app-data-migrations/application-short-folders/application-short-folders-migration.test.ts[2m > [22m[2mApplicationShortFoldersMigration (20261204_application_short_folders)[2m > [22m[2mgives -2 to a second package with the same local ID (in application-ID order) and to a name already on disk
+[22m[39m20261204_application_short_folders: proofline: left as it is: no application could be found for this folder
+
+[90mstderr[2m | tests/app-data-migrations/application-short-folders/application-short-folders-migration.test.ts[2m > [22m[2mApplicationShortFoldersMigration (20261204_application_short_folders)[2m > [22m[2mleaves a folder whose app already has a row under another name untouched, with a warning, and inserts no second row
+[22m[39m20261204_application_short_folders: bundle-app__6c6f63616c3a2f7061636b616765732f6c6561642d7261646172__6c6561642d7261646172: left as it is: application bundle-app__6c6f63616c3a2f7061636b616765732f6c6561642d7261646172__6c6561642d7261646172 already has the folder 'lead-radar-copy'
+
+[90mstdout[2m | tests/app-data-migrations/application-short-folders/application-short-folders-migration.test.ts[2m > [22m[2mApplicationShortFoldersMigration (20261204_application_short_folders)[2m > [22m[2mis appended after every earlier migration, holds back application_storage, and classifies every earlier migration (none writes an old folder path late)
+[22m[39mPlatform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-827-test-follow-ups/autobyteus-server-ts
+App data directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-827-test-follow-ups/autobyteus-server-ts/tests/.tmp/server-data
+
+ [32m✓[39m tests/app-data-migrations/application-short-folders/application-short-folders-migration.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 126[2mms[22m[39m
+(node:33158) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+[90mstdout[2m | tests/app-data-migrations/token-usage-earlier-usage-rows/token-usage-earlier-usage-rows-migration.test.ts
+[22m[39mAgentFactory (Singleton) initialized.
+
+ [32m✓[39m tests/app-data-migrations/token-usage-earlier-usage-rows/token-usage-earlier-usage-rows-migration.test.ts [2m([22m[2m16 tests[22m[2m)[22m[33m 2268[2mms[22m[39m
+     [33m[2m✓[22m[39m more records than one read holds all get their row; a second run and a run that already has rows change nothing [33m 395[2mms[22m[39m
+(node:34015) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+[90mstdout[2m | tests/app-data-migrations/sandboxes-to-computers/sandboxes-to-computers-migration.test.ts[2m > [22m[2mSandboxesToComputersMigration (20261207_sandboxes_to_computers)[2m > [22m[2mis registered after its prerequisite; startup only; holds nothing back
+[22m[39mPlatform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-827-test-follow-ups/autobyteus-server-ts
+App data directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-827-test-follow-ups/autobyteus-server-ts/tests/.tmp/server-data
+
+ [32m✓[39m tests/app-data-migrations/sandboxes-to-computers/sandboxes-to-computers-migration.test.ts [2m([22m[2m13 tests[22m[2m)[22m[33m 3010[2mms[22m[39m
+     [33m[2m✓[22m[39m records with 2 rows: their containers and a labelled one removed, the records file gone, folders moved with their files [33m 318[2mms[22m[39m
+     [33m[2m✓[22m[39m Docker hanging: the run ends within the bound as FAILED to retry [33m 1005[2mms[22m[39m
+     [33m[2m✓[22m[39m a second run after success changes nothing [33m 313[2mms[22m[39m
+(node:35390) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+[90mstdout[2m | tests/app-data-migrations/peer-private-network-provider/peer-private-network-provider-migration.test.ts[2m > [22m[2mPeerPrivateNetworkProviderMigration (20261206_peer_private_network_provider)[2m > [22m[2mis registered after every released migration, runs at startup only and holds nothing back
+[22m[39mPlatform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-827-test-follow-ups/autobyteus-server-ts
+App data directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-827-test-follow-ups/autobyteus-server-ts/tests/.tmp/server-data
+
+ [32m✓[39m tests/app-data-migrations/peer-private-network-provider/peer-private-network-provider-migration.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 51[2mms[22m[39m
+(node:35392) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+[90mstdout[2m | tests/app-data-migrations/remove-docker-desktop-computers/remove-docker-desktop-computers-migration.test.ts[2m > [22m[2mRemoveDockerDesktopComputersMigration (20261211_remove_docker_desktop_computers)[2m > [22m[2mis registered after its prerequisite and before the model routing logs migration; startup only; holds nothing back
+[22m[39mPlatform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-827-test-follow-ups/autobyteus-server-ts
+App data directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-827-test-follow-ups/autobyteus-server-ts/tests/.tmp/server-data
+
+ [32m✓[39m tests/app-data-migrations/remove-docker-desktop-computers/remove-docker-desktop-computers-migration.test.ts [2m([22m[2m8 tests[22m[2m)[22m[33m 2938[2mms[22m[39m
+     [33m[2m✓[22m[39m a plain and a node-kind record: their containers and one labelled with this node removed with their volumes; no app data written [33m 315[2mms[22m[39m
+     [33m[2m✓[22m[39m Docker not answering or refusing: SUCCEEDED_WITH_WARNINGS naming the containers to remove in Docker Desktop; never retried [33m 1018[2mms[22m[39m
+     [33m[2m✓[22m[39m a removal that does not answer names the containers not yet removed [33m 1276[2mms[22m[39m
+(node:35593) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+[90mstdout[2m | tests/app-data-migrations/peers-to-node-keys/peers-to-node-keys-migration.test.ts[2m > [22m[2mPeersToNodeKeysMigration (20261201_peers_to_node_keys)[2m > [22m[2mis registered after every released migration and runs on startup without holding back anything (no lockout: the rest of the node works)
+[22m[39mPlatform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-827-test-follow-ups/autobyteus-server-ts
+App data directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-827-test-follow-ups/autobyteus-server-ts/tests/.tmp/server-data
+
+ [32m✓[39m tests/app-data-migrations/peers-to-node-keys/peers-to-node-keys-migration.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 40[2mms[22m[39m
+(node:35626) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+[90mstdout[2m | tests/app-data-migrations/message-sender-marks/message-sender-marks-app-data-migration.test.ts[2m > [22m[2m20261130_message_sender_marks[2m > [22m[2mconverts every released packet into a New task notice and marks every peer owner message, everywhere stored; every other line keeps its bytes
+[22m[39m20261130_message_sender_marks: 8 trace file(s) scanned, 8 converted (20 work packet(s), 4 peer owner message(s)), 0 failed.
+
+[90mstdout[2m | tests/app-data-migrations/message-sender-marks/message-sender-marks-app-data-migration.test.ts[2m > [22m[2m20261130_message_sender_marks[2m > [22m[2ma second attempt finds every file current and changes nothing (no backup, no rewrite)
+[22m[39m20261130_message_sender_marks: 8 trace file(s) scanned, 8 converted (20 work packet(s), 4 peer owner message(s)), 0 failed.
+
+[90mstdout[2m | tests/app-data-migrations/message-sender-marks/message-sender-marks-app-data-migration.test.ts[2m > [22m[2m20261130_message_sender_marks[2m > [22m[2ma second attempt finds every file current and changes nothing (no backup, no rewrite)
+[22m[39m20261130_message_sender_marks: 8 trace file(s) scanned, 0 converted (0 work packet(s), 0 peer owner message(s)), 0 failed.
+
+[90mstdout[2m | tests/app-data-migrations/message-sender-marks/message-sender-marks-app-data-migration.test.ts[2m > [22m[2m20261130_message_sender_marks[2m > [22m[2mN-3: what an interrupted attempt left (a copy of a now current file, a temporary file) is never restored, and goes
+[22m[39m20261130_message_sender_marks: 8 trace file(s) scanned, 8 converted (20 work packet(s), 4 peer owner message(s)), 0 failed.
+
+[90mstdout[2m | tests/app-data-migrations/message-sender-marks/message-sender-marks-app-data-migration.test.ts[2m > [22m[2m20261130_message_sender_marks[2m > [22m[2mN-3: what an interrupted attempt left (a copy of a now current file, a temporary file) is never restored, and goes
+[22m[39m20261130_message_sender_marks: 8 trace file(s) scanned, 0 converted (0 work packet(s), 0 peer owner message(s)), 0 failed.
+
+[90mstderr[2m | tests/app-data-migrations/message-sender-marks/message-sender-marks-app-data-migration.test.ts[2m > [22m[2m20261130_message_sender_marks[2m > [22m[2mN-4: a file that cannot be parsed is left exactly as it is, counted, and the attempt succeeds with warnings
+[22m[39m20261130_message_sender_marks: 1 trace file(s) that cannot be parsed were left as they are. [
+  [32m'agents/writer_run_1/raw_traces_active.jsonl (line 2 is not a JSON object)'[39m
+]
+
+[90mstdout[2m | tests/app-data-migrations/message-sender-marks/message-sender-marks-app-data-migration.test.ts[2m > [22m[2m20261130_message_sender_marks[2m > [22m[2mN-4: a file that cannot be parsed is left exactly as it is, counted, and the attempt succeeds with warnings
+[22m[39m20261130_message_sender_marks: 8 trace file(s) scanned, 7 converted (19 work packet(s), 3 peer owner message(s)), 0 failed.
+
+[90mstdout[2m | tests/app-data-migrations/message-sender-marks/message-sender-marks-app-data-migration.test.ts[2m > [22m[2m20261130_message_sender_marks[2m > [22m[2ma failed rewrite restores the original byte for byte, fails the attempt with no copy left, and the next start converts it
+[22m[39m20261130_message_sender_marks: 8 trace file(s) scanned, 7 converted (16 work packet(s), 4 peer owner message(s)), 1 failed.
+
+[90mstdout[2m | tests/app-data-migrations/message-sender-marks/message-sender-marks-app-data-migration.test.ts[2m > [22m[2m20261130_message_sender_marks[2m > [22m[2ma failed rewrite restores the original byte for byte, fails the attempt with no copy left, and the next start converts it
+[22m[39m20261130_message_sender_marks: 8 trace file(s) scanned, 1 converted (4 work packet(s), 0 peer owner message(s)), 0 failed.
+
+[90mstdout[2m | tests/app-data-migrations/message-sender-marks/message-sender-marks-app-data-migration.test.ts[2m > [22m[2m20261130_message_sender_marks[2m > [22m[2ma rewrite that does not read back as written is restored too
+[22m[39m20261130_message_sender_marks: 8 trace file(s) scanned, 7 converted (16 work packet(s), 4 peer owner message(s)), 1 failed.
+
+[90mstdout[2m | tests/app-data-migrations/message-sender-marks/message-sender-marks-app-data-migration.test.ts[2m > [22m[2m20261130_message_sender_marks[2m > [22m[2mis registered with no earlier migration to wait for and holds back nothing
+[22m[39mPlatform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-827-test-follow-ups/autobyteus-server-ts
+App data directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-827-test-follow-ups/autobyteus-server-ts/tests/.tmp/server-data
+
+ [32m✓[39m tests/app-data-migrations/message-sender-marks/message-sender-marks-app-data-migration.test.ts [2m([22m[2m7 tests[22m[2m)[22m[33m 745[2mms[22m[39m
+ [32m✓[39m tests/integration/app-data-migrations/app-data-migration-summary-schema-migration.integration.test.ts [2m([22m[2m7 tests[22m[2m)[22m[33m 6172[2mms[22m[39m
+     [33m[2m✓[22m[39m rewrites a large released summary in place and preserves nullable and scalar evidence [33m 1193[2mms[22m[39m
+     [33m[2m✓[22m[39m applies cleanly to a fresh database [33m 463[2mms[22m[39m
+     [33m[2m✓[22m[39m rolls back the legacy schema and value for wrong JSON source type [33m 922[2mms[22m[39m
+     [33m[2m✓[22m[39m rolls back the legacy schema and value for negative integer [33m 896[2mms[22m[39m
+     [33m[2m✓[22m[39m rolls back the legacy schema and value for fractional number [33m 878[2mms[22m[39m
+     [33m[2m✓[22m[39m rolls back the legacy schema and value for missing count [33m 908[2mms[22m[39m
+     [33m[2m✓[22m[39m rolls back the legacy schema and value for malformed JSON [33m 912[2mms[22m[39m
+ [32m✓[39m tests/architecture/others/app-data-migration-boundaries.test.ts [2m([22m[2m3 tests[22m[2m)[22m[33m 1843[2mms[22m[39m
+     [33m[2m✓[22m[39m allows no import between production code and migration code, nor between migration folders [33m 822[2mms[22m[39m
+     [33m[2m✓[22m[39m reaches every frozen file from a migration folder [33m 971[2mms[22m[39m
+(node:37449) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+[90mstdout[2m | tests/unit/app-data-migrations/app-data-migration-registry-order.test.ts
+[22m[39mPlatform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-827-test-follow-ups/autobyteus-server-ts
+App data directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-827-test-follow-ups/autobyteus-server-ts/tests/.tmp/server-data
+
+ [32m✓[39m tests/unit/app-data-migrations/app-data-migration-registry-order.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+ [32m✓[39m tests/app-data-migrations/label-saved-keys/label-saved-keys-migration.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m tests/unit/app-data-migrations/app-data-migration-record-repository.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 44[2mms[22m[39m
+(node:37798) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ [2m[90m↓[39m[22m tests/release/record-released-migration-order.test.ts [2m([22m[2m1 test[22m[2m | [22m[33m1 skipped[39m[2m)[22m
+ [32m✓[39m tests/unit/app-data-migrations/remove-old-model-routing-logs.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 7[2mms[22m[39m
+ [32m✓[39m tests/unit/app-data-migrations/app-data-migration-summary-formatter.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 3[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m18 passed[39m[22m[2m | [22m[33m1 skipped[39m[90m (19)[39m
+[2m      Tests [22m [1m[32m160 passed[39m[22m[2m | [22m[33m1 skipped[39m[90m (161)[39m
+[2m   Start at [22m 10:08:53
+[2m   Duration [22m 37.19s[2m (transform 3.85s, setup 1.09s, import 7.24s, tests 26.69s, environment 1ms)[22m
+
+exit 0
+Tue Dec 29 10:09:30 CET 2026

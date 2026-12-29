@@ -182,9 +182,15 @@ const activity = useApplicationAgentActivity(computed(() => (host.sidePanel === 
 let releaseFeed: (() => void) | null = getRunningApplicationsFeed().retain()
 onBeforeUnmount(() => { releaseFeed?.(); releaseFeed = null })
 
-// The catalog names the running and shown apps (rows, strip tile).
-watch(() => running.runningIds.length + (shownId.value ? 1 : 0), (count) => {
-  if (count > 0 && !applicationStore.hasFetched) void applicationStore.fetchApplications().catch(() => undefined)
+// The catalog names the running and shown apps (rows, strip tile) and every application a run, a computer, a definition
+// or a secret names (autobyteus-1001): read once the node's first running list is here, and again whenever a running or
+// shown app is missing from it. A failed read is tried again at the next change of either.
+const missingIds = computed(() => [...new Set([...running.runningIds, ...(shownId.value ? [shownId.value] : [])])]
+  .filter((id) => !applicationStore.getCatalogEntryById(id)).sort().join('\n'))
+watch([() => running.received, missingIds], ([received, missing]) => {
+  if ((received && !applicationStore.hasFetched) || missing) {
+    void applicationStore.fetchApplications(applicationStore.hasFetched).catch(() => undefined)
+  }
 }, { immediate: true })
 
 // A route alone never enters (SR-004, SR-005): it shows a kept page; without one, once the node's first list is here, it

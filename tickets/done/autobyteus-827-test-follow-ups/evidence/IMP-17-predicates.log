@@ -1,0 +1,55 @@
+Check: IMP-17-predicates
+Command: (cd .) node --input-type=module (stdin below; unit predicates only, no browser)
+Commit: 08aa8c45c2
+Node: v22.23.1  Load: 45.51 53.33 85.63
+Tue Dec 29 10:48:30 CET 2026
+Environment: macOS arm64; clean env, temporary HOME (probes/check.sh)
+Demo: exact quotation and both meaningful short screens allowed; extra can't, altered quotation and blank screen detected
+Crawl aggregate: rejects zero runs with messages, accepts one
+Box: CLI > env > installed > default; rejects 145/146 with version guidance, accepts 147/159
+
+Input:
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { runInNewContext } from 'node:vm';
+const source = path => readFileSync('autobyteus-web/tests/e2e/' + path + '.mjs','utf8');
+const clip = (s,a,b) => {const start=s.indexOf(a), end=s.indexOf(b,start); assert(start>=0 && end>start); return s.slice(start,end);};
+const demo = source('helpers/mobile-demo-probe-support');
+const screenCheck = clip(demo,'const BAD =','const argument')+'(async (where) => {'+clip(demo,'const text = await tools.text();','record.log.push({ where, length:')+'})("test")';
+const check = async (text,markers={}) => {
+  const record={findings:[]};
+  const page={getByTestId: id=>({ filter:({hasText,visible})=>({ count:()=>Number(visible && hasText.test(markers[id] ?? '')) }) })};
+  await runInNewContext(screenCheck,{ tools:{text:()=>text},page,record });
+  return record.findings;
+};
+const quote = readFileSync('autobyteus-web/demo/world/conversations.ts','utf8').match(/When you finish,.*sender run id\./)[0].replace('\\', '');
+assert.equal((await check(quote)).length,0);
+assert.equal((await check(quote + " I can't continue."))[0].words[0],"can't");
+assert.equal((await check(quote.replace('yourself','alone')))[0].words[0],"can't");
+assert.equal((await check(''))[0].empty,'');
+assert.equal((await check('Messages No messages yet',{'mobile-messages-empty':'No messages yet'})).length,0);
+assert.equal((await check('Activity write_file launch/checklist.md',{'mobile-run-activity-row':'write_file launch/checklist.md'})).length,0);
+console.log("Demo: exact quotation and both meaningful short screens allowed; extra can't, altered quotation and blank screen detected");
+const crawl=source('phone/mobile-demo-crawl-probe');
+const aggregate=clip(crawl,"record.log.push({ where: 'Messages'","\n});");
+for(const runsWithMessages of [0,1]) {
+  const record={log:[]},tools={expect:(_,ok)=>assert.equal(ok,runsWithMessages>0)};
+  runInNewContext(aggregate,{runsWithMessages,record,tools});
+}
+console.log('Crawl aggregate: rejects zero runs with messages, accepts one');
+const box=source('app-pages/application-chat-message-box-probe');
+const choose=clip(box,'const arg =','const root =')+clip(box,'const chromeCandidates','const { probeOutputDir')+'executablePath';
+const resolve=(argv,env,installed)=>runInNewContext(choose,{process:{argv,env:{PLAYWRIGHT_CHROME_EXECUTABLE_PATH:env}},existsSync:p=>p===installed});
+const chrome='/usr/bin/google-chrome';
+assert.equal(resolve(['--browser-executable=cli'],'env',chrome),'cli');
+assert.equal(resolve([],'env',chrome),'env');
+assert.equal(resolve([],undefined,chrome),chrome);
+assert.equal(resolve([],undefined,undefined),undefined);
+const guard=clip(box,'assert(Number(evidence.browserVersion','const heights');
+const gate=browserVersion=>runInNewContext(guard,{assert,evidence:{browserVersion}});
+assert.throws(()=>gate('145.0.7632.6'),/needs Chromium 147 or newer \(found 145\.0\.7632\.6\)/);
+assert.throws(()=>gate('146.0.0.0'),/needs Chromium 147 or newer/);
+gate('147.0.0.0'); gate('159.0.8154.113');
+console.log('Box: CLI > env > installed > default; rejects 145/146 with version guidance, accepts 147/159');
+exit 0
+Tue Dec 29 10:48:30 CET 2026

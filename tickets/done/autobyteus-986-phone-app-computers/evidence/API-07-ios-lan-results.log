@@ -1,0 +1,20 @@
+Check: iPhone: computer destroyed, node restart, phone removed
+Command: ios-run.sh <name> lan <app> <key> <computer> <tests> (xcodebuild test-without-building, Tmp986UITests); result lines only
+Commit: ba01e95da3 (code 0f588502d2)
+Environment: ENV-3, iOS 26.1 iPhone 17 simulator, AutoByteus iOS app, journey node over LAN
+Date: 2026-12-28
+
+== run G
+MARK 1798444760751 destroy_computer ok=Optional(1)
+Test Case '-[AutoByteusMobileUITests.Tmp986UITests testGTheAgentRemovesTheComputerWhileItIsWatched]' passed (18.124 seconds).
+** TEST EXECUTE SUCCEEDED **
+
+== run H
+MARK 1798444814291 node restart: viewer closed=true open streams=[]
+Test Case '-[AutoByteusMobileUITests.Tmp986UITests testHTheNodeRestartsWhileItIsWatched]' passed (25.635 seconds).
+** TEST EXECUTE SUCCEEDED **
+
+== run I
+MARK 1798444845243 remove phones: (
+Test Case '-[AutoByteusMobileUITests.Tmp986UITests testIRemovingThePhoneWhileItIsWatched]' passed (18.202 seconds).
+** TEST EXECUTE SUCCEEDED **

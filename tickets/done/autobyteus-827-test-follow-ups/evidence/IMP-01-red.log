@@ -1,0 +1,35 @@
+Check: IMP-01-red
+Command: (cd autobyteus-server-ts)  pnpm exec vitest run --no-watch --maxWorkers=1 tests/unit/agent-collaboration/execution/services/root-restore-admission.test.ts
+Commit: f29f33a1b8
+Node: v22.23.1  Load: 54.30 79.08 110.28
+Tue Dec 29 10:41:58 CET 2026
+Environment: macOS arm64; clean env, temporary HOME (probes/check.sh)
+Excerpt: individual cases/files and summary; setup logs and traces omitted.
+ RUN  v4.1.12 /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-827-test-follow-ups/autobyteus-server-ts
+     ✓ keeps 'NO_KEY_IN_USE' with the owner's Team restore refusal 4ms
+     ✓ keeps 'KEY_REJECTED_BY_PROVIDER' with the owner's Team restore refusal 1ms
+     ✓ a team root: base's token-usage reason first, then the catalog's; nothing is read when admitted 1ms
+     ✓ a team root's first input: refused by admission with its reason, nothing restored; a restore failing after admission is not restorable, no schema text 1ms
+     × restoreForInput restores a stopping Team instead of returning it 4ms
+     × resolveManagedTeamRun restores a stopping Team instead of returning it 1ms
+     ✓ restoreForInput uses the running Team a concurrent restore registered first 0ms
+     × resolveManagedTeamRun uses the running Team a concurrent restore registered first 1ms
+     × does not send input to the still registered Team if its stop cannot finish 2ms
+     × records the Team's end before doing failed-turn file work so a waiting restore can clear it 1ms
+     ✓ CR-461-083 (F-65): a damaged stored file is the reason, in plain words, with what to do; the parser's text stays in the log 1ms
+     ✓ an org root: the catalog's reason; a restore failing after admission is not restorable 0ms
+ FAIL  tests/unit/agent-collaboration/execution/services/root-restore-admission.test.ts > the restore admission of a stopped team or org root (SR-078, CR-461-069) > restoreForInput restores a stopping Team instead of returning it
+ FAIL  tests/unit/agent-collaboration/execution/services/root-restore-admission.test.ts > the restore admission of a stopped team or org root (SR-078, CR-461-069) > resolveManagedTeamRun restores a stopping Team instead of returning it
+AssertionError: expected { teamRunId: 'team', …(2) } to be { teamRunId: 'team', …(2) } // Object.is equality
+ FAIL  tests/unit/agent-collaboration/execution/services/root-restore-admission.test.ts > the restore admission of a stopped team or org root (SR-078, CR-461-069) > resolveManagedTeamRun uses the running Team a concurrent restore registered first
+AssertionError: expected null to be { teamRunId: 'team', …(2) } // Object.is equality
+ FAIL  tests/unit/agent-collaboration/execution/services/root-restore-admission.test.ts > the restore admission of a stopped team or org root (SR-078, CR-461-069) > does not send input to the still registered Team if its stop cannot finish
+AssertionError: expected { teamRunId: 'team', …(2) } to match object { accepted: false, …(1) }
+ FAIL  tests/unit/agent-collaboration/execution/services/root-restore-admission.test.ts > the restore admission of a stopped team or org root (SR-078, CR-461-069) > records the Team's end before doing failed-turn file work so a waiting restore can clear it
+AssertionError: expected "vi.fn()" to have been called before "vi.fn()"
+ Test Files  1 failed (1)
+      Tests  5 failed | 7 passed (12)
+   Start at  10:42:00
+   Duration  5.89s (transform 3.67s, setup 262ms, import 5.00s, tests 17ms, environment 0ms)
+exit 1
+Tue Dec 29 10:42:06 CET 2026

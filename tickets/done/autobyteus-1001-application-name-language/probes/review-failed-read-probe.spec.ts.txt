@@ -1,0 +1,61 @@
+// Architecture review probe, round 2 (autobyteus-1001, AR-005). Copy to autobyteus-web/components/applications/fullMode/__tests__/*.spec.ts;
+// needs the contracts package built and `npx nuxt prepare`. Invented data only. `fail` makes that many reads of the list throw.
+// Base (today's watch): 4 of 4 pass. With list-load-rule.diff.txt (SR-002): A and B fail, 1 query and no row.
+// With review-list-load-rule.diff.txt: 4 of 4 pass, and so do list-load-probe (3), review-list-load-probe (1) and the host's 10 tests.
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { createPinia, setActivePinia } from 'pinia'
+import { flushPromises, mount } from '@vue/test-utils'
+import { reactive } from 'vue'
+
+const m = vi.hoisted(() => ({ installed: [] as { id: string; packageId: string; name: string }[], queries: 0, fail: 0, route: null as any }))
+vi.mock('vue-router', () => ({ useRoute: () => m.route, useRouter: () => ({ push: vi.fn(), replace: vi.fn() }) }))
+vi.mock('~/composables/useLocalization', () => ({ useLocalization: () => ({ t: (k: string, p?: any) => (p?.name ? `${k}:${p.name}` : k) }) }))
+vi.mock('~/services/runningApplications/runningApplicationsFeed', () => ({ getRunningApplicationsFeed: () => ({ retain: () => () => undefined }) }))
+vi.mock('~/stores/windowNodeContextStore', () => ({ useWindowNodeContextStore: () => ({ bindingRevision: 0, lastReadyError: null, waitForBoundBackendReady: async () => true, getBoundEndpoints: () => ({ rest: 'http://x/rest' }) }) }))
+vi.mock('~/utils/apolloClient', () => ({ getApolloClient: () => ({ query: async () => { m.queries += 1; if (m.fail > 0) { m.fail -= 1; throw new Error('socket hang up') } return { data: { listApplications: m.installed.map((a) => ({ ...a })), listUnavailableApplications: [] }, errors: [] } } }) }))
+vi.mock('~/composables/applications/useApplicationAgentActivity', async () => { const { ref } = await import('vue'); return { useApplicationAgentActivity: () => ({ rows: ref([]), loaded: ref(true), error: ref(null) }) } })
+vi.mock('~/composables/useApplicationEntry', async (orig) => ({ ...(await orig<any>()), useApplicationEntry: () => ({ enterApplication: vi.fn() }) }))
+
+import Host from '../ApplicationFullModeHost.vue'
+import Rows from '../../RunningApplicationRows.vue'
+import { useRunningApplicationsStore } from '~/stores/runningApplicationsStore'
+
+const feed = (ids: string[]) => useRunningApplicationsStore().applyMessage({ type: 'RUNNING_APPLICATIONS', payload: { applications: ids.map((applicationId) => ({ applicationId, state: 'RUNNING' as const, workingAgentCount: 0, agentActivityRevision: 0 })), stoppedApplicationIds: [], nodeInstanceId: 'n' } })
+
+describe('an application installed and opened in another window of the node', () => {
+  beforeEach(() => { setActivePinia(createPinia()); m.queries = 0; m.route = reactive({ path: '/chat', query: {}, fullPath: '/chat' }) })
+  it('has its running row here', async () => {
+    m.installed = [{ id: 'brief', packageId: 'p1', name: 'Brief' }]
+    mount(Host, { global: { stubs: { ApplicationKeptPage: true, ApplicationLaunchSetupPanel: true, ApplicationAgentActivityList: true, ApplicationStopDialog: true, ApplicationLinkConfirm: true } } })
+    const rows = mount(Rows, { global: { stubs: { ApplicationControlsMenu: true } } })
+    feed([]); await flushPromises()
+    console.log('queries after start:', m.queries)
+    m.installed.push({ id: 'garden', packageId: 'p2', name: 'Garden Planner' })
+    feed(['garden']); await flushPromises()
+    console.log('queries after it runs:', m.queries, 'rows:', JSON.stringify(rows.findAll('[data-test="running-application-row"]').map((r) => r.text())))
+    expect(rows.text()).toContain('Garden Planner')
+  })
+  const host = () => mount(Host, { global: { stubs: { ApplicationKeptPage: true, ApplicationLaunchSetupPanel: true, ApplicationAgentActivityList: true, ApplicationStopDialog: true, ApplicationLinkConfirm: true } } })
+  const text = (r: any) => JSON.stringify(r.findAll('[data-test="running-application-row"]').map((x: any) => x.text()))
+  it('A: first read fails, then an application runs', async () => {
+    m.installed = [{ id: 'brief', packageId: 'p1', name: 'Brief' }]; m.fail = 1
+    host(); const rows = mount(Rows, { global: { stubs: { ApplicationControlsMenu: true } } })
+    feed([]); await flushPromises(); const q = m.queries; m.fail = q ? m.fail : 0
+    feed(['brief']); await flushPromises()
+    console.log('A queries', q, '->', m.queries, text(rows)); expect(rows.text()).toContain('Brief')
+  })
+  it('B: an application runs, its read fails, then a second runs', async () => {
+    m.installed = [{ id: 'brief', packageId: 'p1', name: 'Brief' }, { id: 'garden', packageId: 'p2', name: 'Garden Planner' }]; m.fail = 1
+    host(); const rows = mount(Rows, { global: { stubs: { ApplicationControlsMenu: true } } })
+    feed(['brief']); await flushPromises(); const q = m.queries
+    feed(['brief', 'garden']); await flushPromises()
+    console.log('B queries', q, '->', m.queries, text(rows)); expect(rows.text()).toContain('Garden Planner')
+  })
+  it('C: package store empties the list and reads it again while one runs', async () => {
+    m.installed = [{ id: 'brief', packageId: 'p1', name: 'Brief' }]
+    host(); feed(['brief']); await flushPromises(); const q = m.queries
+    const { useApplicationStore } = await import('~/stores/applicationStore'); const s = useApplicationStore()
+    s.invalidateApplications(); await Promise.all([s.fetchApplications(true)]); await flushPromises()
+    console.log('C queries', q, '->', m.queries, s.applications.length); expect(s.applications.length).toBe(1)
+  })
+})

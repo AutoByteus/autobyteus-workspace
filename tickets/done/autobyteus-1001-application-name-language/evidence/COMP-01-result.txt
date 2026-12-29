@@ -1,0 +1,71 @@
+Case: COMP-01 (AC-005; UC-004): temporary probe
+Command: env -i PATH=... HOME=<temp> TMPDIR=... node comp01.mjs <clean clone> <output folder> <Chromium 145 executable>  (source: COMP-01-probe-source.txt)
+Commit: b0404a0b01 (clean clone, built)
+Environment: macOS arm64, Node 22.23.1; built node with an empty data folder; web dev server; headless Chromium as the desktop's own window through a stand-in window.electronAPI
+Stand-ins: Computer Engine extension (signed loopback catalog; one tool that calls ctx.computers.create), docker (a shell script writing only its own files), scripted AGY CLI. The node's PATH docker refuses; it was never called.
+Date: 2026-12-29 10:03-10:05 CET
+Look for: "result": "Pass"; computers[0].owner.application.name 'Workshop Probe' (recorded); zh.listLine and zh.question show 工坊探针; en.* show Workshop Probe; refusedDockerCalls []
+Note on screenshots: the two red update-check toasts come from the stand-in desktop shell, which answers no updater calls.
+----
+{
+  "startedAt": "2026-12-29T09:03:05.509Z",
+  "result": "Pass",
+  "error": null,
+  "engine": {
+    "id": "computer-engine",
+    "state": "installed",
+    "enabled": true,
+    "ready": true,
+    "failureMessage": null
+  },
+  "application": {
+    "localApplicationId": "computer-probe",
+    "name": "Workshop Probe",
+    "translations": {
+      "zh-CN": {
+        "name": "工坊探针"
+      }
+    }
+  },
+  "toolCall": {
+    "name": "open_probe_computer",
+    "result": "{\"computerId\":\"cmp_2d1c02ee85\",\"name\":null,\"workspaceFolder\":\"/private/var/folde"
+  },
+  "computers": [
+    {
+      "computerId": "cmp_2d1c02ee85",
+      "state": "ready",
+      "owner": {
+        "kind": "run",
+        "agentName": "Computer Agent",
+        "application": {
+          "name": "Workshop Probe"
+        }
+      }
+    }
+  ],
+  "sharedFolderAdded": 201,
+  "zh": {
+    "listLine": "在应用 工坊探针 中",
+    "question": "重新启动计算机引擎？ 这会关闭 1 台智能体的电脑： Computer Agent 的电脑 · 在应用 工坊探针 中 其中打开的网页和登录会丢失；工作区中的文件会保留。 大约需要 20 秒。 取消 重新启动"
+  },
+  "en": {
+    "listLine": "In the application Workshop Probe",
+    "question": "Restart the Computer Engine? This closes 1 agent's computer: Computer Agent's computer · In the application Workshop Probe Pages open in them and their logins are lost; the files in their workspaces stay. It takes about 20 seconds. Cancel Restart"
+  },
+  "fakeDockerCalls": [
+    "ps",
+    "volume",
+    "image",
+    "run",
+    "exec"
+  ],
+  "refusedDockerCalls": [],
+  "browserErrors": [],
+  "cleanup": {
+    "browser": "closed",
+    "frontend": "terminated:3847",
+    "backend": "terminated:3017",
+    "root": "removed"
+  }
+}

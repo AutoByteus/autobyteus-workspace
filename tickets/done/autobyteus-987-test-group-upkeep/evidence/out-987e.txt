@@ -1,0 +1,198 @@
+
+===== collaboration Collaboration and delegation
+- Proves: Delegation, collaborators, task agents, inter-agent messages, collaboration admission and streams.
+- Needed when: Changes to delegating work or agents talking to each other.
+- Code: `autobyteus-server-ts/src/agent-collaboration`; `autobyteus-server-ts/src/agent-communication`; `autobyteus-server-ts/src/collaboration-definition-admission`; autobyteus-web/{components,services,composables,utils,stores}/ named agentcollaboration, collaboration, collaborationmessages, collaborators, peerruns; `autobyteus-server-ts/src/services/team-communication`
+  autobyteus-server-ts/tests/e2e/agent-collaboration [4]: agent-tools-mcp-json-text-lists, message-sender-built-server, message-sender-upgrade, send-message-json-text-reference-files-built-server
+  autobyteus-server-ts/tests/e2e/agent-team-runs/collaboration [1]: task-delegation-api-surface
+  autobyteus-server-ts/tests/e2e/projects/collaboration [7]: collaboration-contract-stories, collaboration-model-contract, collaboration-prompt-wording, daily-assistant-collaborator, delegated-run-outlives-delegator-live, delegation-runtime-choice, delegator-view-follows-child
+  autobyteus-server-ts/tests/e2e/runtime/collaboration [3]: agent-initiated-collaborators, mixed-task-delegation-approval-and-team, mixed-task-delegation
+  autobyteus-server-ts/tests/integration/agent-collaboration [1]: team-member-reopen-failure
+  autobyteus-server-ts/tests/integration/api/collaboration [1]: team-communication-api
+  autobyteus-server-ts/tests/integration/collaboration-definition-admission [1]: org-owned-team-local-agent
+  autobyteus-server-ts/tests/unit/agent-collaboration/collaboration [13]: collaboration-launch-configuration-resolver, collaboration-logical-address, communication-commit-path, configured-agent-activation-planner, configured-agent-execution-handle, configured-agent-switch-activation, configured-root-first-work, frozen-root-termination-scope, member-session-renewal, org-handoff-compilation, refusal-texts-vocabulary, result-catalogue, root-event-publisher-live-sequence
+  autobyteus-server-ts/tests/unit/agent-collaboration/collaborators [12]: catalog-address-map, collaborator-admission-launch-defaults, collaborator-admission, collaborator-launch-resolver-defaults-only, collaborator-launch-resolver-model-routing, collaborator-launch-resolver-used-up, collaborator-launch-resolver, collaborator-member-launch, internal-agent-eligibility, launch-configuration-notes, message-recipient-resolution, runtime-choice
+  autobyteus-server-ts/tests/unit/agent-collaboration/delegation [27]: child-rows-feed, collaboration-tree-context, collaboration-tree-in-run, collaboration-tree-own-step, collaboration-tree-reach, cross-run-message-delivery, delegated-run-starter, delegation-index-agents, delegation-index-child-rows, delegation-index-forest, delegation-index, delegator-source, listed-top-run, message-view-scope, peer-run-link, run-display-name, run-messages-feed, run-tree-changes, run-tree-records, run
+  autobyteus-server-ts/tests/unit/agent-collaboration/execution [23]: communication/received-message-envelope, communication/root-communication-engine-publication, communication/root-communication-engine-received-files, communication/root-communication-engine-recorded-refusal, communication/root-communication-engine-refusals, communication/root-message-append, error-classified-presentation, member-instance-scope, peer-run-state-notices, remote/delegation-notices, remote/outgoing-files,
+  autobyteus-server-ts/tests/unit/agent-collaboration/message-sender [1]: message-sender-runtime-marks
+  autobyteus-server-ts/tests/unit/agent-collaboration/running [2]: running-agents-listing, running-agents
+  autobyteus-server-ts/tests/unit/agent-communication [3]: global-agent-run-message-router, global-agent-run-message-runtime-builders, send-message-target-selector
+  autobyteus-server-ts/tests/unit/agent-execution/collaboration [1]: agent-run-input-row-order-collaboration
+  autobyteus-server-ts/tests/unit/agent-execution/prompt/collaboration [1]: collaboration-prompt-sections
+  autobyteus-server-ts/tests/unit/agent-team-execution/collaboration [4]: application-owned-member-delegation, inter-agent-message-delivery-intent-builder, inter-agent-message-delivery, inter-agent-message-runtime-builders
+  autobyteus-server-ts/tests/unit/api/graphql/collaboration [2]: collaboration-participant-messages, pending-remote-starts-resolver
+  autobyteus-server-ts/tests/unit/api/rest/collaboration [1]: collaboration-message-references
+  autobyteus-server-ts/tests/unit/collaboration-definition-admission [9]: application-team-start-admission, definition-admission-service, definition-authoring, optional-avatar-config, optional-avatar-placement, org-avatar-delete, org-local-roundtrip, registered-package-definition-writes, tolerant-team-package-reading
+  autobyteus-server-ts/tests/unit/services/agent-streaming/collaboration [2]: agent-collaboration-stream-handler, peer-run-stream-session
+  autobyteus-server-ts/tests/unit/services/team-communication [1]: team-communication-port
+  autobyteus-web/components/collaboration [1]: handoffs/__tests__/HandoffManager
+  autobyteus-web/components/workspace/collaboration [4]: __tests__/CollaborationMessageReferenceViewer, __tests__/CollaborationMessagesOrgRoot, __tests__/CollaborationMessagesPanel, __tests__/CollaborationOverviewPanel
+  autobyteus-web/composables/agentCollaboration [1]: __tests__/useAgentRunCollaborationSync
+  autobyteus-web/demo/__tests__/collaboration [1]: demoParticipantMessages
+  autobyteus-web/services/agentCollaboration [4]: __tests__/agentRunCollaborationContext, __tests__/agentRunCollaborationHydration, __tests__/agentRunCollaborationStreamingService.reconnect, __tests__/agentRunCollaborationStreamingService
+  autobyteus-web/services/collaborationMessages [1]: __tests__/collaborationParticipantMessages
+  autobyteus-web/services/collaborators [3]: __tests__/agentSourceSelectors, __tests__/collaboratorAddFailures, __tests__/collaboratorCandidatesService
+  autobyteus-web/services/peerRuns [1]: __tests__/peerRunStreams
+  autobyteus-web/stores/__tests__/collaboration [6]: agentRunCollaborationParticipantReloads, agentRunCollaborationStore, delegatedLaunchDraftStore, delegatedRunsNotListed, delegatedRunsStore, taskWorkerTaskStore
+  autobyteus-web/tests/e2e/collaboration [10]: cross-scope-agent-mentions-live-probe, delegated-copies-large-hub-probe, delegated-copy-own-file-cases, delegated-launch-defaults-probe, delegated-team-default-collapse-probe, message-sender-probe, stopped-delegator-org-lookups-cases, stopped-delegator-views-probe, task-agent-sibling-sidebar-probe, task-closure-tree-probe
+  autobyteus-web/utils/collaboration [2]: __tests__/memberDisplayName, __tests__/memberRoleLabel
+  autobyteus-web/utils/collaborators [3]: __tests__/collaborationIneligibleAgentDefinitionIds.contract, __tests__/collaboratorMentionText, __tests__/draftMentionEligibility
+
+===== run-history Run history and run list
+- Proves: Run history, the run list and run tree, reopening runs, workspace history groups.
+- Needed when: Changes to the run list, history or reopening.
+- Code: `autobyteus-server-ts/src/run-history`; autobyteus-web/{components,services,composables,utils,stores}/ named runhistory, runlist, runtree
+  autobyteus-server-ts/tests/e2e/run-history [9]: history-list-read-timing, large-run-activation-timing, open-task-tree-upgrade-startup, recent-run-projection-graphql, removed-remote-provider-saved-selection-graphql, removed-skill-access-mode-history-graphql, run-projection-toolcalls-graphql, standalone-unreadable-tree-containment, stopped-run-model-config-graphql
+  autobyteus-server-ts/tests/e2e/workspaces/run-history [2]: archive-run-history-graphql, workspace-run-history-graphql
+  autobyteus-server-ts/tests/integration/run-history [4]: application-owned-studio-run-model-config, application-run-visibility, codex-mcp-tool-args-projection, memory-layout-and-projection
+  autobyteus-server-ts/tests/unit/api/graphql/run-history [1]: run-history-window-schema
+  autobyteus-server-ts/tests/unit/api/graphql/types/run-history [2]: run-history, team-run-history
+  autobyteus-server-ts/tests/unit/run-history [65]: agent-org-member-history-window, agent-org-run-execution-tree-tolerance, agent-run-metadata-service, atomic-run-package-file-commit-writer, collaboration-member-file-change-reads, current-execution-tree-runtime-admission, domain/runtime-selection-rule, message-reference-content-reader, projection/conversation-turn-ids, projection/history-window, projection/local-memory-run-view-projection-provider, projection/native-
+  autobyteus-web/components/runList [4]: __tests__/RunListPanel, __tests__/RunListRow.agent, __tests__/RunListRow.arrow-751, __tests__/RunListRow.org
+  autobyteus-web/components/workspace/history [25]: __tests__/AgentRunTaskRowsDisclosure, __tests__/AgentRunTaskRowsLeave, __tests__/AgentRunTaskRowsSelect, __tests__/DelegatedStopButton, __tests__/HistoricalTeamLazyHydration, __tests__/ProjectsRunsTree, __tests__/RunSectionHeader, __tests__/RunSectionPanel.regressions, __tests__/RunSectionPanel, __tests__/TaskWorkerTaskSummaryHosts, __tests__/TaskWorkerTaskSummaryRow, __tests__/WorkspaceAgentOrgActivityPublication, _
+  autobyteus-web/composables/__tests__/run-history [8]: useRunListArchiveOlder, useRunListDisclosure, useWorkspaceHistoryGroupArchive, useWorkspaceHistoryMutations, useWorkspaceHistorySelectionActions, useWorkspaceHistorySubjectActions.coldHistory, useWorkspaceHistorySubjectActions, useWorkspaceHistoryTreeState
+  autobyteus-web/composables/runHistory [1]: __tests__/useRunHistorySectionLoad
+  autobyteus-web/graphql [2]: queries/__tests__/operationDocuments, queries/__tests__/runHistoryQueries
+  autobyteus-web/stores/__tests__/run-history [17]: runHistoryListedFolders, runHistoryListedRuns, runHistoryNavigationProjection, runHistoryNavigationStoredTitle, runHistoryOpenRunRemoval, runHistoryReadModel, runHistoryReadWindow, runHistoryReconcileActivationPending, runHistoryReconcileUnlistedRuns, runHistorySelectionActions, runHistoryStore, runHistoryTeamExecutionRows, runHistoryTeamMemberInspectionActions, runHistoryTeamRows, runListStore, runSectionModeStore, 
+  autobyteus-web/tests/e2e/run-history [5]: large-runs-load-less-cases, run-expand-motion-live-cases, run-expand-motion-probe, run-history-read-budget-probe, unlisted-open-run-probe
+  autobyteus-web/tests/integration/run-history [1]: workspace-history-draft-send
+  autobyteus-web/utils/__tests__/run-history [5]: runListProjection, runTreeDisplayRowsTurnFailed, runTreeLiveStatusMerge, runTreeProjection, runTreeSummary.skillRequest
+  autobyteus-web/utils/runTree [1]: __tests__/teamRowsAboveAgent
+
+===== agent-runs Agent runs: lifecycle
+- Proves: Starting, sending to, stopping, interrupting and failing an agent run; run events; turn failures; standalone runs.
+- Needed when: Changes to how a run starts, receives messages, ends or fails.
+- Code: `autobyteus-server-ts/src/run-events`; `autobyteus-server-ts/src/standalone-agent-run-root`; autobyteus-web/{components,services,composables,utils,stores}/ named eventmonitor, rootexecution, runcontinuation, runinterrupt, runopen, runstatus; autobyteus-server-ts/src/agent-execution (outside backends/<runtime>); `autobyteus-server-ts/src/agent-execution/backends/shared`; `autobyteus-web/services/{runOpen,runSt
+  autobyteus-server-ts/tests/e2e/agent-run [1]: stop-nothing-to-stop
+  autobyteus-server-ts/tests/e2e/agent [3]: agent-command-correlated-status, run-stream-early-command, standalone-error-termination-lifecycle
+  autobyteus-server-ts/tests/e2e/projects/agent-runs [1]: hand-started-run-refusal
+  autobyteus-server-ts/tests/e2e/run-events [3]: turn-failure-continue-built-server, usage-limit-switch-built-server, usage-limit-switch-peer-run
+  autobyteus-server-ts/tests/e2e/runtime/agent-runs [6]: agent-runtime-graphql, all-runtime-send-message-matrix, lost-session-renewal-built-server, lost-session-renewal-live, platform-notice-identity, stopped-run-edit-root-built-server
+  autobyteus-server-ts/tests/integration/agent-execution/agent-runs [5]: agent-run-manager, agent-run-manager.memory-layout.real, agent-run-prompt-fallback, agent-run-service, single-run-unsent-input-failure
+  autobyteus-server-ts/tests/integration/agent [3]: agent-status-websocket, agent-websocket, run-stream-not-ready
+  autobyteus-server-ts/tests/unit/agent-execution/agent-runs [31]: agent-api-status-projectors, agent-run-command-coordinator, agent-run-command-registry, agent-run-create-service, agent-run-create-undo, agent-run-empty-never-started-removal, agent-run-error-evidence, agent-run-event-time, agent-run-id, agent-run-identity-allocator, agent-run-input-preface, agent-run-input-row-order-runtimes, agent-run-input-row-order, agent-run-lifecycle-observation, agent-run-manager, agent-run-pr
+  autobyteus-server-ts/tests/unit/agent-execution/backends/shared/agent-runs [4]: conversation-account, late-usage-limit-classification, model-call-request-boundary, unread-message-watch
+  autobyteus-server-ts/tests/unit/agent-execution/domain/agent-runs [1]: agent-run-file-path-identity
+  autobyteus-server-ts/tests/unit/agent-execution/events/agent-runs [7]: agent-run-event-dispatch-queue, agent-run-event-pipeline, agent-segment-lifecycle-event-transformer, agent-turn-ledger, default-agent-run-event-pipeline-lifecycle, lifecycle-status-event-transformer, turn-failures
+  autobyteus-server-ts/tests/unit/agent-execution/input/agent-runs [2]: agent-run-input-admission-state, unsent-input-failure-observer
+  autobyteus-server-ts/tests/unit/agent-execution/prompt/agent-runs [1]: carpenter-prompt-composer
+  autobyteus-server-ts/tests/unit/agent-execution/runtime [2]: agent-run-activation-registry, application-conversation-runs
+  autobyteus-server-ts/tests/unit/agent-execution/services [1]: agent-run-activation-operation
+  autobyteus-server-ts/tests/unit/agent-execution/shared/agent-runs [3]: context-image-source, runtime-agent-tool-exposure, task-tool-runtime-parity
+  autobyteus-server-ts/tests/unit/agent-execution/turn-failures [6]: continue-notice, lazy-failure-flag, status-carriers, turn-failure-claims, turn-failure-records, turn-failure-stops
+  autobyteus-server-ts/tests/unit/api/graphql/types/agent-runs [1]: agent-run
+  autobyteus-server-ts/tests/unit/run-events [3]: run-event-hub, usage-limit-detector, usage-limit-listener
+  autobyteus-server-ts/tests/unit/standalone-agent-run-root/agent-runs [9]: closed-task-input-fence, closure-stop-during-delivery, delegated-run-idle-shutdown-rules, delegated-run-idle-shutdown, standalone-agent-run-root, standalone-host-member-context-tools, standalone-root-collaborator-port, standalone-root-inherited-launch, standalone-run-agent-handle
+  autobyteus-web/components/workspace/agent/__tests__/agent-runs [2]: AgentEventMonitor.remoteRunFiles, AgentEventMonitor
+  autobyteus-web/services/eventMonitor/__tests__/agent-runs [4]: recentEventMonitorMutationCoordinator, recentEventMonitorPresentationWitness, recentEventMonitorWindow.clockOrder, recentEventMonitorWindow
+  autobyteus-web/services/rootExecution [1]: __tests__/rootExecutionViewState
+  autobyteus-web/services/runContinuation [4]: __tests__/continueFailedTurn, __tests__/nodeReadingCatalog, __tests__/nodeRuntimeReading, __tests__/switchProposalReading
+  autobyteus-web/services/runInterrupt [2]: __tests__/orgInterruptOutcome, __tests__/runInterrupt
+  autobyteus-web/services/runOpen [7]: __tests__/agentRunOpenCoordinator, __tests__/agentRunOpenCoordinator, __tests__/runOpenStrategyPolicy, __tests__/teamMemberInspectionCoordinator, __tests__/teamRunOpenCoordinator, __tests__/teamStreamAutoRecovery, __tests__/teamStreamAutoRecovery
+  autobyteus-web/services/runStatus [3]: __tests__/agentRuntimeStatusState, __tests__/heldRuns, __tests__/runStatusFeed
+  autobyteus-web/stores/__tests__/agent-runs [6]: activeContextStore, agentContextsStore, agentRunStore, agentSelectionStore, runStatusStoreLastActivity, runStatusStoreTurnFailed
+  autobyteus-web/tests/e2e/agent-runs [5]: desktop-stopped-call-trace-cases, runtime-error-transport-probe, standalone-agent-error-stop-probe, turn-failure-demo-probe, turn-failure-desktop-probe
+  autobyteus-web/types/agent/__tests__/agent-runs [1]: AgentContext
+  autobyteus-web/utils/__tests__/agent-runs [1]: runStatusDisplay
+
+===== app-runtime Applications: engine and backend
+- Proves: The application engine, platform, backends, workers, storage, orchestration and application agents.
+- Needed when: Changes to how applications run on the server.
+- Code: `autobyteus-server-ts/src/application-agent-communication`; `autobyteus-server-ts/src/application-agent-streaming`; `autobyteus-server-ts/src/application-agent-tools`; `autobyteus-server-ts/src/application-backend-api-gateway`; `autobyteus-server-ts/src/application-engine`; `autobyteus-server-ts/src/application-orchestration`; `autobyteus-server-ts/src/application-platform`; `autobyteus-server-ts/src/applicat
+  autobyteus-server-ts/tests/e2e/applications/app-runtime [2]: application-team-member-leaving, application-tools-after-error
+  autobyteus-server-ts/tests/integration/application-backend [17]: application-agent-communication-ws, application-agent-tool-worker, application-backend-custom-websocket, application-backend-mount-route-transport, application-backend-rest-ws, application-configuration-worker, application-context-capabilities, application-worker-completion-coupling, application-worker-message-channel, application-worker-stack-report, brief-package-team-prompt, brief-studio-agent-tool-mcp, brief-stud
+  autobyteus-server-ts/tests/integration/application-orchestration [4]: application-replacement-stop, application-run-binding-deletion, application-run-single-stop, application-team-member-leaving
+  autobyteus-server-ts/tests/integration/application-platform [1]: application-removed-never-opened-reconciliation
+  autobyteus-server-ts/tests/unit/api/rest/app-runtime [3]: application-backend-node-credential, application-backends-execution-resource-configurations, application-backends-prefix
+  autobyteus-server-ts/tests/unit/application-agent-communication [3]: application-agent-communication-session, application-agent-conversation-service, application-agent-input-validator
+  autobyteus-server-ts/tests/unit/application-agent-streaming [5]: application-agent-account-move, application-agent-runtime-source, application-agent-stream-event-projector, application-agent-stream-subscription, application-agent-turn-end-filter
+  autobyteus-server-ts/tests/unit/application-agent-tools [2]: application-agent-tool-gateway, application-agent-tool-worker-invoker
+  autobyteus-server-ts/tests/unit/application-backend-api-gateway [2]: application-backend-api-gateway-service, application-backend-websocket-session-service
+  autobyteus-server-ts/tests/unit/application-backend [7]: app-owned-graphql-executors, app-owned-launch-request-correlation, app-published-artifact-semantic-path-resolvers, brief-agent-tool, brief-artifact-startup-catchup, brief-studio-agent-prompt-contract, socratic-lesson-target-address
+  autobyteus-server-ts/tests/unit/application-engine [11]: application-agent-stream-observer-activation-barrier, application-backend-definition-loader, application-engine-client, application-engine-context-capability-handler, application-engine-control-request, application-engine-controller, application-handler-context-factory, application-websocket-session-registry, application-worker-host-bridge-client, application-worker-output-redactor, application-worker-secret
+  autobyteus-server-ts/tests/unit/application-orchestration [36]: application-agent-activity-service, application-agent-target-authorization-service, application-availability-service, application-catalog-transition-plan, application-catalog-transition-service, application-conversation-change-validator, application-conversation-picker, application-execution-event-dispatch-service, application-execution-event-journal-recovery, application-execution-event-journal-store, application-ex
+  autobyteus-server-ts/tests/unit/application-platform [15]: application-current-model-selection-guard, application-current-model-selection-policy, application-definition-runtime-readiness, application-execution-scope, application-execution-shutdown-coordinator, application-launch-configuration-service, application-launch-host-capability-validator, application-launch-team-scope-projection, application-platform-lifecycle, application-platform-runtime-isolation, application-port
+  autobyteus-server-ts/tests/unit/application-storage [4]: application-platform-state-store, application-storage-lifecycle-service, application-storage-paths, open-application-database
+  autobyteus-server-ts/tests/unit/services/agent-streaming/app-runtime [1]: application-run-status-sd01
+  autobyteus-server-ts/tests/unit/standalone-application-host [3]: host-session-renewal-wiring, standalone-application-host-delegation, standalone-application-host-lifecycle
+
+===== phone Phone app
+- Proves: The phone shell and its cases: every phone screen, sheet and flow.
+- Needed when: Changes visible on the phone.
+- Code: autobyteus-web/{components,services,composables,utils,stores}/ named phoneaccess; `autobyteus-web/components/mobile`; `autobyteus-web/composables/mobile`; autobyteus-web mobile shell
+  autobyteus-web/components/conversation/__tests__/phone [1]: UserMessageMobileAttachments
+  autobyteus-web/components/mobile [26]: __tests__/MobilePairingBootstrap, __tests__/MobileRemoteAccessShell, accounts/__tests__/MobileAccounts, applications/__tests__/MobileApplicationConfigure, applications/__tests__/MobileApplicationHost, applications/__tests__/MobileApplicationLinkConfirm, applications/__tests__/MobileApplicationsScreen, applications/__tests__/MobileUnavailableApplicationRow, connection/__tests__/MobileConnectionSheet, newRun/__tests__/
+  autobyteus-web/components/workspace/agent/__tests__/phone [2]: AgentEventMonitor.mobileFileOpen, AgentEventMonitor.phoneConversation
+  autobyteus-web/composables/__tests__/phone [1]: useEventMonitorFilePreview.mobileBoundary
+  autobyteus-web/composables/mobile [15]: __tests__/useDesktopFullScreenDisplay, __tests__/useMobileAccounts, __tests__/useMobileAttachmentOpening, __tests__/useMobileFileDownload, __tests__/useMobileKeyboardScrollRestore, __tests__/useMobileLaunchWorkspaces, __tests__/useMobileNavigation, __tests__/useMobileNodeFile, __tests__/useMobileRouteRunSync, __tests__/useMobileRunOpening, __tests__/useMobileRunTreeHolds, __tests__/useMobileRunTreeRevealRow, __tests_
+  autobyteus-web/display [1]: fontSize/__tests__/phoneTextSizeSteps
+  autobyteus-web/middleware [1]: __tests__/mobileFeatureGate.global
+  autobyteus-web/pages/__tests__/phone [2]: mobile-root-shell, mobile-root
+  autobyteus-web/stores/__tests__/phone [4]: appFontSizeStore.phoneTextSize, mobileNodeSessionStore.checks, mobileRunOpeningStore, phoneAccessStore
+  autobyteus-web/tests/e2e/__tests__/phone [1]: mobile-shell-case-ids
+  autobyteus-web/tests/e2e/phone [46]: mobile-accounts-902-cases, mobile-activity-details-cases, mobile-any-type-context-files-cases, mobile-applications-39-cases, mobile-applications-72-cases, mobile-applications-781-cases, mobile-applications-789-cases, mobile-applications-816-cases, mobile-applications-98-cases, mobile-background-tasks-cases, mobile-closed-delegation-cases, mobile-closed-task-rows-cases, mobile-code-wrap-cases, mobile-compaction-card-c
+  autobyteus-web/utils/__tests__/phone [1]: mobileFeatureGates
+  autobyteus-web/utils/mobile [2]: __tests__/mobileRunListRows, __tests__/mobileRunSettingsScope
+  autobyteus-web/utils/phoneAccess [5]: __tests__/phoneConnectionWays, __tests__/phoneNodeName, __tests__/phoneSetupTextKey, __tests__/tailscaleServeCommand, __tests__/vpnPhoneStep
+  autobyteus-web/utils/remoteAccess/__tests__/phone [2]: mobileConnectionDiagnostics, mobileSessionBootstrap
+
+===== projects Projects and project tasks
+- Proves: Projects, project tasks, task search, project manager views and navigation.
+- Needed when: Changes to projects or tasks.
+- Code: `autobyteus-server-ts/src/projects`; autobyteus-web/{components,services,composables,utils,stores}/ named projects
+  autobyteus-server-ts/tests/e2e/projects/projects [27]: ad-hoc-task-delegation, background-step-stop-own-view, closed-run-attachments, closed-task-input-fence, delegated-copy-member-contact-host, delegated-copy-model-change, delegated-copy-project-folder-live, delegated-copy-project-folder, delegated-launch-config-defaults, get-project-task-worker-scope, message-references-every-view, project-change-feed, project-mutation-node-locality, project-run-history, project-task-b
+  autobyteus-server-ts/tests/integration/projects [1]: project-task-index-status-load
+  autobyteus-server-ts/tests/unit/agent-execution/shared/projects [1]: project-tool-runtime-parity
+  autobyteus-server-ts/tests/unit/api/graphql/projects [2]: project-tasks-schema, projects-schema
+  autobyteus-server-ts/tests/unit/api/graphql/types/projects [1]: projects
+  autobyteus-server-ts/tests/unit/projects [31]: ad-hoc-tasks, project-change-hub, project-change-publication, project-change-publisher, project-new-delegated-run-folder, project-run-service, project-service, project-store-per-folder, project-store-task-keys, project-summary, project-task-comments, project-task-context-store, project-task-index-status, project-task-keys-and-dependencies, project-task-local-context-files, project-task-parts, project-task-search, pro
+  autobyteus-web/components/projects [16]: __tests__/ProjectDetail, __tests__/ProjectEditor, __tests__/ProjectTaskBoard, __tests__/ProjectTaskDetail.parts, __tests__/ProjectTaskDetail.taskReference, __tests__/ProjectTaskDraftEditor, __tests__/ProjectTaskRow, __tests__/ProjectTaskWorkers, __tests__/ProjectsList, __tests__/TaskCommentsSection, __tests__/TaskDescriptionComposer, __tests__/TaskKeysAndDependencies, __tests__/TaskParts, __tests__/TempTasks, panel/_
+  autobyteus-web/composables/projects [6]: __tests__/useProjectNotice, __tests__/useProjectTaskDraft, __tests__/useProjectTaskPage, __tests__/useTaskRootNavigationDisclosure, __tests__/useTaskRootNavigationTopRun, __tests__/useTaskWorkerTasks
+  autobyteus-web/services/projects [2]: __tests__/projectChangeFeed, __tests__/projectTaskContextClient
+  autobyteus-web/stores/__tests__/projects [8]: chatDraftProjectChoice, projectLiveChanges, projectRunsProjection, projectRunsStore, projectStore, projectTaskStore, projectsPanelStore, taskLocatorStore
+  autobyteus-web/tests/e2e/projects [6]: project-manager-ux-probe, project-manager-ux-task-locator-cases, projects-feature-probe, projects-left-navigation-probe, projects-primary-navigation-probe, projects-voice-cases
+  autobyteus-web/utils/projects [7]: __tests__/pathBreakSegments, __tests__/taskDependencies, __tests__/taskParts, __tests__/taskRootPresentation, __tests__/taskRootPresentationFailed, __tests__/taskStatusPresentation, __tests__/taskText
+
+===== teams Agent teams
+- Proves: Team definitions and team runs: launch, members, team streams, team views.
+- Needed when: Changes to teams.
+- Code: `autobyteus-server-ts/src/agent-team-definition`; `autobyteus-server-ts/src/agent-team-execution`; autobyteus-web/{components,services,composables,utils,stores}/ named agentteams, teamexecution
+  autobyteus-server-ts/tests/e2e/agent-team-definitions [4]: agent-team-definitions-graphql, application-team-tools, registered-package-definition-edit, team-tools-in-runs
+  autobyteus-server-ts/tests/e2e/agent-team-runs/teams [2]: team-run-config-graphql, team-run-follows-definition
+  autobyteus-server-ts/tests/e2e/projects/teams [2]: delegated-team-lazy-member-activation, team-tab-subtree-messages
+  autobyteus-server-ts/tests/e2e/runtime/teams [6]: mixed-team-runtime-graphql, team-busy-member-mid-turn-delivery, team-run-current-graphql-documents, team-run-follows-definition-live, team-task-event-current-contract, team-tools-real-runtimes
+  autobyteus-server-ts/tests/integration/agent-team-definition [1]: registered-package-team-update-graphql
+  autobyteus-server-ts/tests/integration/agent-team-execution [8]: agent-team-run-manager, configured-scope-readiness, mixed-team-run-backend, team-agent-segment-admission, team-agent-tools-mcp-lifecycle, team-conversation-target-websocket, team-run-follows-definition, team-run-service
+  autobyteus-server-ts/tests/unit/agent-team-definition [3]: agent-team-definition-config, agent-team-definition-service, utils/team-local-definition-id
+  autobyteus-server-ts/tests/unit/agent-team-execution/container [1]: contained-team-boundary
+  autobyteus-server-ts/tests/unit/agent-team-execution/membership [5]: team-change-notice-source, team-membership-change, team-membership-committer, team-membership-planner, team-run-membership
+  autobyteus-server-ts/tests/unit/agent-team-execution/services [1]: team-member-input-event-builder
+  autobyteus-server-ts/tests/unit/agent-team-execution/teams [34]: agent-team-collaboration-llm-contract, agent-team-run-manager-lifecycle, agent-team-run-manager-project-start, agent-team-run-manager-restore-self-heal, closure-stop-during-delivery-team, delegated-team-idle-shutdown-rules, delegated-team-outside-handoff, flat-team-execution-factory, flat-team-execution-manager-routing, flat-team-topology-planner, member-collaboration-instruction-provider-parity, member-team-context-
+  autobyteus-server-ts/tests/unit/api/graphql/types/teams [1]: agent-team-run
+  autobyteus-server-ts/tests/unit/services/agent-streaming/teams [4]: agent-team-stream-handler, team-execution-view-projector, team-org-view-base-shapes, team-tool-approval-command-handler
+  autobyteus-web/components/agentTeams [6]: __tests__/AgentTeamCard, __tests__/AgentTeamDefinitionForm, __tests__/AgentTeamDetail, __tests__/AgentTeamHandoffLocalization, __tests__/AgentTeamList, __tests__/SearchableGroupedSelect
+  autobyteus-web/components/workspace/team [4]: __tests__/AgentTeamEventMonitor, __tests__/TeamCanonicalPlus, __tests__/TeamFocusSendWorkflow, __tests__/TeamWorkspaceView
+  autobyteus-web/services/teamExecution [4]: __tests__/teamCollaborationMessagesViewReferences, __tests__/teamExecutionContextFactory, __tests__/teamExecutionTreeSelectors, __tests__/teamExecutionViewState
+  autobyteus-web/stores/__tests__/teams [6]: agentTeamContextsStore, agentTeamDefinitionRefresh, agentTeamDefinitionStore, agentTeamRunStore, agentTeamRunStore.streamRecovery, teamRunConfigStore
+  autobyteus-web/tests/e2e/teams [5]: agent-team-detail-probe, team-activity-presentation-probe, team-group-icon-probe, team-reload-member-freshness-probe, team-status-live-probe
+  autobyteus-web/tests/integration/teams [1]: agent-team-definition
+  autobyteus-web/types/agent/__tests__/teams [1]: TeamRunConfig
+  autobyteus-web/utils/__tests__/teams [4]: teamLaunchReadinessCore, teamRunConfigUtils, teamRunLaunchHierarchy, workspaceTeamAggregateStatus
+
+===== runtime-management Runtimes: availability and capabilities
+- Proves: Which runtimes are available, signed in, offered models, runtime capabilities, the Agent Runtimes settings; on image nodes, the node's own installs and updates of the agent runtimes (store, shims, rollback, the automatic switch; on a real image node in the gated `agent-runtime-node-installs-container.e2e.test.ts`).
+- Needed when: Adding a runtime, changing availability, sign-in checks, model lists, how a node installs or updates agent runtimes, or the image's agent runtimes.
+- Code: `autobyteus-server-ts/src/available-agent-runtimes`; `autobyteus-server-ts/src/runtime-management`; `autobyteus-server-ts/src/launch-preferences`; autobyteus-web/{components,services,composables,utils,stores}/ named capabilities
+  autobyteus-server-ts/tests/e2e/runtime/runtime-management [18]: agent-runtime-node-installs-container, agent-runtimes-graphql, agent-runtimes-running-agents, agent-runtimes-sign-in-before-check, application-account-switch, available-agent-runtimes-graphql, available-agent-runtimes-live-agents, claude-sign-in-with-inherited-api-key, runtime-account-first-sign-in, runtime-account-switch-agents, runtime-account-switch-by-agent-members, runtime-account-switch-by-agent-timing, runtime
+  autobyteus-server-ts/tests/integration/runtime-management [4]: claude/client/claude-sdk-client, codex/client/codex-app-server-client-manager, codex/client/codex-app-server-client, codex/client/codex-native-multi-agent-disabled
+  autobyteus-server-ts/tests/unit/api/graphql/runtime-management [1]: agent-runtimes-resolver
+  autobyteus-server-ts/tests/unit/available-agent-runtimes [5]: available-agent-runtimes-accounts, available-agent-runtimes-concurrency, available-agent-runtimes-dependencies, available-agent-runtimes-service, usage-limit-model-matching
+  autobyteus-server-ts/tests/unit/launch-preferences [1]: launch-usability-check
+  autobyteus-server-ts/tests/unit/runtime-management [47]: acp/acp-agent-capabilities, acp/acp-client-connection, acp/acp-discovery-handshake, acp/acp-layer-neutrality, agent-runtime-installs/agent-runtime-node-installs, agent-runtime-installs/agent-runtime-node-policy, agent-runtime-installs/grok-node-channels, agent-runtime-installs/home-script-install, agent-runtime-installs/node-installs-files, agent-runtimes/agent-runtime-status-node-installs, agent-runtimes/agent-runti
+  autobyteus-web/components/settings/__tests__/runtime-management [2]: ClaudeRuntimeCard, CodexFullAccessCard
+  autobyteus-web/components/settings/agent-runtimes [2]: __tests__/AgentRuntimesManager, __tests__/agentRuntimesPresentation
+  autobyteus-web/components/settings/model-routing/__tests__/runtime-management [1]: AgentRuntimesNowSection
+  autobyteus-web/composables/settings [1]: __tests__/useAgentRuntimes.readOnly
+  autobyteus-web/stores/__tests__/runtime-management [1]: runtimeCapabilitiesStore
+  autobyteus-web/stores/capabilities [1]: __tests__/createBoundNodeCapabilityStore
+  autobyteus-web/tests/e2e/runtime-management [2]: account-failure-cases, agent-runtimes-settings-probe

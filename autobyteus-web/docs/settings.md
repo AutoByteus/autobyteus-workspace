@@ -852,7 +852,7 @@ states.
   (download bytes or loading), Not downloaded with **Download** (which prepares
   it; no Cancel), or Unavailable with the reason and **Retry**. While the model
   is unavailable every Project shows Unavailable without actions.
-- `tests/e2e/llm-providers/embedding-settings-probe.mjs` (`pnpm test:e2e:embedding-settings`)
+- `tests/e2e/embeddings/embedding-settings-probe.mjs` (`pnpm test:e2e:embedding-settings`)
   drives the section against a real node on a fresh data root, with real
   downloads of the small LEAF-IR model.
 
@@ -972,7 +972,7 @@ below).
   identities stay on the node; Settings and failed-turn cards look up
   emails there. The terminal keeps only recent output in memory for
   reconnecting windows, never a saved transcript.
-- `tests/e2e/runtime-management/agent-runtimes-settings-probe.mjs`
+- `tests/e2e/agent-runtimes-page/agent-runtimes-settings-probe.mjs`
   (`pnpm test:e2e:agent-runtimes-settings`) drives the section in a real
   browser against a real server on a fresh data root, with scripted runtime
   CLIs and vendor sources (`tests/e2e/fixtures/agent-runtimes-vendor-sources.mjs`).
@@ -1076,10 +1076,10 @@ read through the GraphQL query
   `graphql/queries/modelRoutingQueries.ts`, `graphql/mutations/modelRoutingMutations.ts`;
   types `types/modelRouting.ts`. Copy:
   `localization/messages/{en,zh-CN}/modelRoutingSettings.ts`.
-- Tests: `components/settings/model-routing/__tests__/llm-providers/ModelRoutingManager.spec.ts`
+- Tests: `components/settings/model-routing/__tests__/model-routing/ModelRoutingManager.spec.ts`
   (the page), `AgentRuntimesNowSection.spec.ts`;
-  `tests/e2e/llm-providers/model-routing-settings-probe.mjs`
-  (`pnpm test:e2e:model-routing-settings`, after a server build) drives the
+  `tests/e2e/runtime-availability/agent-runtimes-now-probe.mjs`
+  (`pnpm test:e2e:agent-runtimes-now`, after a server build) drives the
   section in a real browser against two real nodes on fresh data roots, with
   scripted runtime CLIs and provider endpoints answered inside each node
   (`tests/e2e/fixtures/model-routing-provider-usage.mjs`).

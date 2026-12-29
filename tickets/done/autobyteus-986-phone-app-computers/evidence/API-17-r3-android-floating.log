@@ -1,0 +1,18 @@
+Check: round 3, API-17: Gboard switched to its floating keyboard while typing into the computer
+Command: adb shell input tap on Gboard's own menu (grid icon, Floating) and keys; computer state read after each step; adb dumpsys input_method for mInputShown
+Commit: e7bd801a5d (product code as 11eca44540; the merge and the test move change no product source)
+Environment: Android 15 (API 35) emulator 1080x2400 (own AVD, no window), Gboard 14.2.09, AutoByteus Android app (assembleDebug); journey node over LAN; real computer
+Date: 2026-12-28
+Note: Observed outputs copied from the run. Screenshots API-17-r3-android-floating-typing.png, -floating-after-tap.png, -docked-again.png.
+
+Docked keyboard, field focused, 'ab' typed: field 'hellx2x1ghabfsllo986fs' (the caret stands inside the text), mInputShown=true
+Gboard grid icon, then Floating: mInputShown=true; viewer {"mode":"control","full":"false"}; innerHeight 839 (the keyboard takes no room); focus on mobile-desktop-viewer-keyboard-input
+before typing: f='hellx2x1ghabfsllo986fs' presses=40 ok=24 last=[690, 210, 'f'] mInputShown=true
+after typing cv on the floating keyboard: f='hellx2x1ghabcvfsllo986fs' presses=40 ok=24 last=[690, 210, 'f'] mInputShown=true
+5 s later: mInputShown=true
+after shift + key: f='hellx2x1ghabcvEfsllo986fs' presses=40 ok=24 last=[690, 210, 'f'] mInputShown=true
+tap on the OK button with the keyboard floating: f='hellx2x1ghabcvEfsllo986fs' presses=41 ok=25 last=[593, 350, 'b'] mInputShown=false   <- one press; the floating keyboard closes
+tap on the field, then the page's Keyboard button: presses=42 ok=25 last=[593, 210, 'f'] mInputShown=true (opens floating again)
+cv again: f='hellx2cvx1ghabcvEfsllo986fs' presses=42 ok=25 mInputShown=true
+8 s later: mInputShown=true
+Gboard grid icon, then Floating again: docked keyboard, mInputShown=true, picture fitted above it

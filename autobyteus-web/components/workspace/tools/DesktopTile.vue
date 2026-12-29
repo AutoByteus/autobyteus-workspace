@@ -111,14 +111,14 @@ import { Icon } from '@iconify/vue';
 import { useLocalization } from '~/composables/useLocalization';
 import { useDesktopConnection } from '~/composables/useDesktopConnection';
 import { useVncSession } from '~/composables/useVncSession';
-import type { DesktopStreamEnd, DesktopTarget } from '~/utils/desktopStreamClient';
+import type { DesktopStreamEnd, NodeDesktopTarget } from '~/utils/desktopStreamClient';
 
 /**
  * One screen of the bound node: its node desktop or one computer's (autobyteus-739). Connect, View only / Control,
  * Maximize; a computer that is no longer on the node shows as gone.
  */
 /** `label`, `tag` (autobyteus-808): a computer's name replaces the ID title; an agent's computer is tagged Temporary. */
-const props = defineProps<{ target: DesktopTarget; label?: string; tag?: string }>();
+const props = defineProps<{ target: NodeDesktopTarget; label?: string; tag?: string }>();
 const emit = defineEmits<{ (event: 'stream-ended', end: DesktopStreamEnd): void }>();
 
 const { t } = useLocalization();

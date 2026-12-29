@@ -1,0 +1,14 @@
+Check: IMP-08
+Command: vitest run tests/e2e/runtime/app-config/application-setup-without-default-runtime-{startup,import}.e2e.test.ts
+Commit: 947848aa33 plus the uncommitted change, committed as eca3f6b7fe with the same source and tests
+Environment: Linux, Node 22.23, env -i with a scratch HOME and TMPDIR; no provider keys
+Date: 2026-12-29
+
+--- e2e-setup-without-default.log
+ ✓ tests/e2e/runtime/app-config/application-setup-without-default-runtime-startup.e2e.test.ts (4 tests) 1939ms
+     ✓ SU-03 a launch goes ahead, and the first turn says at the team member that Codex isn't signed in (autobyteus-68 AC-003)  616ms
+ ✓ tests/e2e/runtime/app-config/application-setup-without-default-runtime-import.e2e.test.ts (4 tests) 756ms
+ Test Files  2 passed (2)
+      Tests  8 passed (8)
+   Start at  08:35:09
+   Duration  73.80s (transform 14.53s, setup 550ms, import 23.31s, tests 2.69s, environment 0ms)

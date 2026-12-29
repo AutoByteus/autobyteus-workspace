@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { buildApplicationHostTransport } from '../applicationHostTransport'
+import type { NodeEndpoints } from '~/types/node'
+import { applicationComputerStreamUrl, buildApplicationHostTransport } from '../applicationHostTransport'
 
 const endpoints = {
   graphqlHttp: 'http://127.0.0.1:43123/graphql',
@@ -23,4 +24,12 @@ describe('buildApplicationHostTransport', () => {
     expect(buildApplicationHostTransport({ ...endpoints, rest: 'https://node.example/rest' }, PAGE_PATH).backendNotificationsUrl)
       .toBe(`wss://node.example/ws${PAGE_PATH}/backend/notifications`)
   })
-})
+
+
+  it('gives the host\'s own viewer a computer\'s stream under the same page path (autobyteus-986)', () => {
+    const node = endpoints as NodeEndpoints
+    expect(applicationComputerStreamUrl(node, PAGE_PATH, 'computer/1 a'))
+      .toBe(`ws://127.0.0.1:43123/ws${PAGE_PATH}/computers/computer%2F1%20a/desktop`)
+    expect(applicationComputerStreamUrl({ ...node, rest: 'https://node.example/rest/' }, PAGE_PATH, 'pc'))
+      .toBe(`wss://node.example/ws${PAGE_PATH}/computers/pc/desktop`)
+  })})

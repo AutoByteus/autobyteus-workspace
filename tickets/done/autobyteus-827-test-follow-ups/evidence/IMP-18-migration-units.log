@@ -1,0 +1,56 @@
+Check: IMP-18-migration-units
+Command: (cd autobyteus-server-ts)  pnpm exec vitest run --no-watch --maxWorkers=1 tests/unit/app-data-migrations tests/app-data-migrations tests/architecture/others/app-data-migration-boundaries.test.ts --exclude tests/unit/app-data-migrations/app-data-migration-registry-order.test.ts
+Commit: 08aa8c45c2
+Node: v22.23.1  Load: 72.08 59.49 86.43
+Tue Dec 29 10:49:11 CET 2026
+Environment: macOS arm64; clean env, temporary HOME (probes/check.sh)
+Excerpt: individual cases/files and summary; setup logs and traces omitted.
+ RUN  v4.1.12 /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-827-test-follow-ups/autobyteus-server-ts
+ ✓ tests/app-data-migrations/application-memory-folders/stored-run-paths.test.ts (16 tests) 8448ms
+     ✓ sends the pictures of the history of 'an Agent run' to the model (F-13)  527ms
+     ✓ sends the pictures of the history of 'a Team member' to the model (F-13)  491ms
+     ✓ sends the pictures of a history of 'an Agent run' written before pinning, which names context_files/ (F-14)  736ms
+     ✓ sends the pictures of a history of 'a Team member' written before pinning, which names context_files/ (F-14)  485ms
+     ✓ opens the attached files of 'an Agent run', from the active, sealed and older traces (F-15)  517ms
+     ✓ opens the attached files of 'a Team member', from the active, sealed and older traces (F-15)  502ms
+     ✓ opens the received and the changed files of 'an Agent run' (F-16, F-17)  526ms
+     ✓ opens the received and the changed files of 'a Team member' (F-16, F-17)  578ms
+     ✓ changes nothing but those paths: what was said, published files, the user's files and every time stay  497ms
+     ✓ leaves no stored path of a moved run naming its old folder, outside what is kept  560ms
+     ✓ changes nothing at a second run  654ms
+     ✓ corrects runs that were renamed before the attempt stopped  572ms
+     ✓ fails on a file it cannot write, corrects the other runs, and finishes it at the next start  595ms
+     ✓ leaves a part that is not JSON and names the old folder, with a warning, and an unfinished last line  515ms
+     ✓ finds the memory folder with JSON's doubled backslashes and with forward slashes, and keeps each file's style  347ms
+     ✓ changes a folder of the same start, a path elsewhere and other fields not at all  345ms
+ ✓ tests/app-data-migrations/sandboxes-to-computers/sandboxes-to-computers-migration.test.ts (13 tests) 3017ms
+     ✓ records with 2 rows: their containers and a labelled one removed, the records file gone, folders moved with their files  309ms
+     ✓ Docker hanging: the run ends within the bound as FAILED to retry  1005ms
+     ✓ a second run after success changes nothing  304ms
+ ✓ tests/app-data-migrations/remove-docker-desktop-computers/remove-docker-desktop-computers-migration.test.ts (8 tests) 2940ms
+     ✓ a plain and a node-kind record: their containers and one labelled with this node removed with their volumes; no app data written  327ms
+     ✓ Docker not answering or refusing: SUCCEEDED_WITH_WARNINGS naming the containers to remove in Docker Desktop; never retried  1020ms
+     ✓ a removal that does not answer names the containers not yet removed  1300ms
+ ✓ tests/app-data-migrations/token-usage-earlier-usage-rows/token-usage-earlier-usage-rows-migration.test.ts (16 tests) 2775ms
+     ✓ shape 1: one priced model is a named row with equal values, and the record keeps its own  570ms
+     ✓ shape 9: a Claude model has its one name; two names of it in one record cannot be told from two models  391ms
+ ✓ tests/architecture/others/app-data-migration-boundaries.test.ts (3 tests) 1007ms
+     ✓ allows no import between production code and migration code, nor between migration folders  622ms
+     ✓ reaches every frozen file from a migration folder  378ms
+ ✓ tests/app-data-migrations/message-sender-marks/message-sender-marks-app-data-migration.test.ts (7 tests) 715ms
+ ✓ tests/app-data-migrations/extension-private-network-tailscale-id/extension-private-network-tailscale-id-migration.test.ts (12 tests) 101ms
+ ✓ tests/app-data-migrations/application-short-folders/application-short-folders-migration.test.ts (8 tests) 148ms
+ ✓ tests/app-data-migrations/application-memory-folders/application-memory-folders-migration.test.ts (15 tests) 133ms
+ ✓ tests/app-data-migrations/peer-private-network-provider/peer-private-network-provider-migration.test.ts (9 tests) 34ms
+ ✓ tests/unit/app-data-migrations/app-data-migration-record-repository.test.ts (1 test) 24ms
+ ✓ tests/app-data-migrations/peers-to-node-keys/peers-to-node-keys-migration.test.ts (8 tests) 33ms
+ ✓ tests/unit/app-data-migrations/app-data-migration-runner.test.ts (25 tests) 30ms
+ ✓ tests/unit/app-data-migrations/remove-old-model-routing-logs.test.ts (1 test) 8ms
+ ✓ tests/app-data-migrations/label-saved-keys/label-saved-keys-migration.test.ts (5 tests) 6ms
+ ✓ tests/unit/app-data-migrations/app-data-migration-summary-formatter.test.ts (1 test) 3ms
+ Test Files  16 passed (16)
+      Tests  148 passed (148)
+   Start at  10:49:12
+   Duration  29.67s (transform 3.69s, setup 978ms, import 7.39s, tests 19.42s, environment 1ms)
+exit 0
+Tue Dec 29 10:49:41 CET 2026

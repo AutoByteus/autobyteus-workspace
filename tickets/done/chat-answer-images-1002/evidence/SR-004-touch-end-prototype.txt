@@ -1,0 +1,39 @@
+# SR-004 prototype: the feed hears the end of a touch at the element it began on (CR-3)
+# commit: 923dfaf7bf plus the change below, not committed; phone bundle built from it (dist/public holds the listener, checked)
+# date: 2026-12-29T11:42:13Z; Darwin 25.6.0 arm64; Google Chrome, 390x844, paired phone, test-owned node
+
+diff --git a/autobyteus-web/components/workspace/agent/AgentConversationFeed.vue b/autobyteus-web/components/workspace/agent/AgentConversationFeed.vue
+index 4449bddca6..5e38725df5 100644
+--- a/autobyteus-web/components/workspace/agent/AgentConversationFeed.vue
++++ b/autobyteus-web/components/workspace/agent/AgentConversationFeed.vue
+@@ -4,7 +4,6 @@
+       data-testid="agent-conversation-feed" :aria-busy="readingHistory ? 'true' : undefined"
+       @scroll="handleConversationScroll" @wheel="handleWheelInput" @keydown="handleKeyInput"
+       @touchstart="handleTouchStart" @touchmove="handleTouchMove"
+-      @touchend="handleTouchEnd" @touchcancel="handleTouchCancel"
+       @pointerdown="handlePointerDown" @pointermove="handlePointerMove" @pointerup="handlePointerUp"
+       @pointercancel="handlePointerCancel" @lostpointercapture="handlePointerCancel">
+       <div ref="conversationContent" class="rounded-xl bg-white">
+@@ -368,6 +367,9 @@ const handleTouchStart = (event: TouchEvent): void => {
+   if (!isTrusted(event) || event.touches.length === 0) return;
+   activeTouch = true;
+   lastTouchY = event.touches[0].clientY;
++  // A touch ends at the element it began on, which the answer being written may have replaced: then the feed hears nothing.
++  event.target?.addEventListener('touchend', handleTouchEnd, { once: true });
++  event.target?.addEventListener('touchcancel', handleTouchCancel, { once: true });
+   if (gateMode.value === 'blocked') recordDirectInput();
+ };
+ const handleTouchMove = (event: TouchEvent): void => {
+
+== component test in the feed (touch a node in it, remove the node, end the touch on it; a picture waits meanwhile)
+with the change:    touchend, removed: pass | touchcancel, removed: pass | touchend, still on the page: pass (put in once)
+without the change: touchend, removed: FAIL | touchcancel, removed: FAIL | touchend, still on the page: pass
+AgentConversationFeed.spec.ts, unchanged, with the change: 19 of 19 pass
+
+== API-16 (API-06-17-r2-phone-probe.mjs --case=API-16), Chromium
+onWrittenText: {"touched":{"point":{"x":52,"y":642},"box":{"y":634,"height":51}},"heard":{"feedStart":1,"feedEnd":0,"targetEnd":1,"touchedElementStillOnPage":false},"fiveSecondsAfterTheAnswer":{"naturalWidth":900,"hasSrc":true,"height":244,"onScreen":true,"fromBottom":0},"reads":1,"afterAnotherTouch":{"naturalWidth":900,"hasSrc":true,"height":244,"onScreen":true,"fromBottom":0}}
+onStillText: {"touched":{"point":{"x":52,"y":300},"box":{"y":292,"height":51}},"heard":{"feedStart":1,"feedEnd":1,"targetEnd":1,"touchedElementStillOnPage":true},"fiveSecondsAfterTheAnswer":{"naturalWidth":900,"hasSrc":true,"height":244,"onScreen":true,"fromBottom":0},"reads":2}
+noTouch: {"touched":null,"heard":{"feedStart":0,"feedEnd":0,"targetEnd":0,"touchedElementStillOnPage":false},"fiveSecondsAfterTheAnswer":{"naturalWidth":900,"hasSrc":true,"height":244,"onScreen":true,"fromBottom":0},"reads":3}
+errors []; cleanup {"rootRemoved":true}
+
+== not run here: iOS with this change. That the touched element gets its touchend there, also off the page: API-16, rounds 6 and 7.

@@ -6,6 +6,7 @@ import {
   type ApplicationClient,
 } from '../dist/index.js';
 import { showComputerScreen, type ComputerScreenEndReason } from '../dist/computer-screen.js';
+import { mountComputerViewer, type ComputerViewerHandle } from '../dist/computer-viewer/index.js';
 
 type Equal<Left, Right> =
   (<Value>() => Value extends Left ? 1 : 2) extends
@@ -84,4 +85,20 @@ void pageClient.computers.list().then(([computer]) => {
   screen.close();
   // @ts-expect-error the screen's modes are view and control
   screen.setMode('watch');
+  // autobyteus-995: what the SDK's own viewer needs of a screen stays off the published one.
+  // @ts-expect-error internal to the SDK
+  screen.onPicture(() => {});
+  // @ts-expect-error internal to the SDK
+  screen.focus();
+  // @ts-expect-error internal to the SDK
+  screen.openHostViewer();
+  // @ts-expect-error `showComputerScreen` takes no colour around the picture
+  showComputerScreen(pageClient, rootElement, computer.computerId, { mode: 'view', background: 'transparent' });
+
+  // autobyteus-995: the ready-made viewer of one computer, through the `computer-viewer` entry.
+  const viewer: ComputerViewerHandle = mountComputerViewer({ client: pageClient, element: rootElement, computerId: computer.computerId });
+  viewer.giveBack();
+  viewer.dispose();
+  // @ts-expect-error the viewer has no start mode: it opens in View only
+  mountComputerViewer({ client: pageClient, element: rootElement, computerId: computer.computerId, mode: 'control' });
 });

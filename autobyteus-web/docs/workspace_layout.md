@@ -142,7 +142,7 @@ Right-tool order is also centralized there and should remain:
    [Computers](../../autobyteus-server-ts/docs/modules/computers.md)). The node's one list (`GET /rest/computers`,
    `stores/managedComputersStore.ts`) is asked for when the tab opens, when a `create_computer`, `stop_computer` or
    `destroy_computer` call of the run settles, and when a computer tile's stream ends as gone or disconnected; a `create_computer` card's
-   **Open computer**, and **Open** on a computer in Settings, open the tab and connect that tile. In the desktop app
+   **Open** button (named Open computer), and **Open** on a computer in Settings, open the tab and connect that tile. In the desktop app
    the tab ends with a link to the Shared folders in Settings.
    A tile disconnects when the window is hidden and reconnects in View only.
 

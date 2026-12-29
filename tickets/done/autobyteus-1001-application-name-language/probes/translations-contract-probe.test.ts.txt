@@ -1,0 +1,99 @@
+// Probe (autobyteus-1001): the contract's flows on a draft parser, and what today's readers do with `translations`.
+// Invented data only. Run from autobyteus-server-ts/tests/unit/application-bundles/.
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { describe, expect, it } from "vitest";
+import { parseApplicationManifest } from "../../../src/application-bundles/utils/application-manifest.js";
+import { validateApplicationRoot } from "../../../../autobyteus-application-devkit/src/validation/application-root-validator.js";
+import { readApplicationListingEntry } from "../../../src/application-packages/listing/application-listing-entry.js";
+
+type Translation = { name?: string; description?: string };
+type Translations = Readonly<Record<string, Translation>>;
+const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
+const canonical = (tag: string): string | null => { try { return Intl.getCanonicalLocales(tag)[0] ?? null; } catch { return null; } };
+const parse = (value: unknown, field = "application.json.translations"): Translations | null => {
+  if (value === undefined || value === null) return null;
+  if (!isRecord(value)) throw new Error(`${field} must be an object of languages.`);
+  const out: Record<string, Translation> = {};
+  for (const [language, texts] of Object.entries(value)) {
+    const tag = canonical(language);
+    if (tag !== language) throw new Error(`${field} has the key '${language}': use a language tag${tag ? ` ('${tag}')` : " such as 'zh-CN'"}.`);
+    if (!isRecord(texts)) throw new Error(`${field}.${language} must be an object.`);
+    const keys = Object.keys(texts);
+    const unknown = keys.find((key) => key !== "name" && key !== "description");
+    if (unknown) throw new Error(`${field}.${language} contains unsupported key '${unknown}'.`);
+    if (keys.length === 0) throw new Error(`${field}.${language} must have a name or a description.`);
+    const entry: Translation = {};
+    for (const key of ["name", "description"] as const) {
+      if (texts[key] === undefined) continue;
+      if (typeof texts[key] !== "string" || !(texts[key] as string).trim()) throw new Error(`${field}.${language}.${key} must be a non-empty text.`);
+      entry[key] = (texts[key] as string).trim();
+    }
+    out[language] = entry;
+  }
+  return Object.keys(out).length ? out : null;
+};
+const textOf = (app: { name: string; description: string | null; translations: Translations | null }, locale: string) => ({
+  name: app.translations?.[locale]?.name ?? app.name, description: app.translations?.[locale]?.description ?? app.description,
+});
+
+const manifest = {
+  manifestVersion: "5", id: "garden-planner", name: "Garden Planner", description: "Plan your beds.",
+  ui: { entryHtml: "ui/index.html", frontendSdkContractVersion: "7" }, backend: { bundleManifest: "backend/bundle.json" },
+};
+const zh = { "zh-CN": { name: "花园规划", description: "规划你的花圃。" } };
+
+describe("today's readers", () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "translations-probe-"));
+  fs.mkdirSync(path.join(root, "ui")); fs.writeFileSync(path.join(root, "ui/index.html"), "<p></p>");
+  fs.mkdirSync(path.join(root, "backend")); fs.writeFileSync(path.join(root, "backend/bundle.json"), "{}");
+  it("the server accepts the manifest without the key and refuses it with the key", () => {
+    const file = path.join(root, "application.json");
+    fs.writeFileSync(file, JSON.stringify(manifest));
+    expect(parseApplicationManifest(root, file).name).toBe("Garden Planner");
+    fs.writeFileSync(file, JSON.stringify({ ...manifest, translations: zh }));
+    let message = ""; try { parseApplicationManifest(root, file); } catch (e) { message = (e as Error).message; }
+    console.log("server today:", message);
+    expect(message).toContain("unsupported key 'translations'");
+  });
+  it("the devkit refuses the key", async () => {
+    const packageRoot = path.join(root, "package"), app = path.join(packageRoot, "applications/garden-planner");
+    fs.mkdirSync(app, { recursive: true });
+    fs.writeFileSync(path.join(app, "application.json"), JSON.stringify({ ...manifest, translations: zh }));
+    const diagnostics: Array<{ message: string }> = [];
+    await validateApplicationRoot({ packageRoot, localApplicationId: "garden-planner", diagnostics } as never);
+    const found = diagnostics.find(({ message }) => message.includes("translations"));
+    console.log("devkit today:", JSON.stringify(found));
+    expect(found).toBeDefined();
+  });
+  it("the listing reader already reads the same shape", () => {
+    const entry = readApplicationListingEntry({
+      id: "sample/garden-planner", name: "Garden Planner", description: "Plan your beds.", publisher: "Sample", version: "1.0.0",
+      icon: "data:image/png;base64,AAAA", requires: {}, packageUrl: "https://example.invalid/a.zip", sha256: "0".repeat(64), translations: parse(zh),
+    });
+    expect(entry.translations).toEqual(zh);
+  });
+});
+
+describe("the contract's flows", () => {
+  const of = (translations: unknown) => ({ name: manifest.name, description: manifest.description, translations: parse(translations) });
+  it.each([
+    ["none, Chinese", undefined, "zh-CN", "Garden Planner", "Plan your beds."],
+    ["null, Chinese", null, "zh-CN", "Garden Planner", "Plan your beds."],
+    ["both, Chinese", zh, "zh-CN", "花园规划", "规划你的花圃。"],
+    ["both, English", zh, "en", "Garden Planner", "Plan your beds."],
+    ["only a name", { "zh-CN": { name: "花园规划" } }, "zh-CN", "花园规划", "Plan your beds."],
+    ["a language not offered", { "fr": { name: "Jardin" } }, "zh-CN", "Garden Planner", "Plan your beds."],
+  ])("%s", (_case, translations, locale, name, description) => expect(textOf(of(translations), locale)).toEqual({ name, description }));
+  it.each([[[]], ["x"], [{ "zh-cn": { name: "a" } }], [{ zh_CN: { name: "a" } }], [{ "zh-CN": {} }], [{ "zh-CN": { name: " " } }], [{ "zh-CN": { nmae: "a" } }], [{ "zh-CN": { name: 1 } }], [{ "zh-CN": "a" }], [{ "": { name: "a" } }]])("refuses %j", (value) => {
+    let message = ""; try { parse(value); } catch (e) { message = (e as Error).message; }
+    console.log("refused:", JSON.stringify(value), "->", message);
+    expect(message).not.toBe("");
+  });
+  it("keys such as __proto__ do no harm", () => expect(() => parse(JSON.parse('{"__proto__":{"name":"a"}}'))).toThrow());
+  it("sorts", () => {
+    const names = ["日历", "Todo", "花园规划", "Brief", "备忘录"];
+    console.log("sorted en:", [...names].sort((a, b) => a.localeCompare(b, "en")).join(" "), "| zh-CN:", [...names].sort((a, b) => a.localeCompare(b, "zh-CN")).join(" "));
+  });
+});

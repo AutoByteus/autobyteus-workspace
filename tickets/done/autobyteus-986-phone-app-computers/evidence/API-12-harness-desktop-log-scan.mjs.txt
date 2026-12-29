@@ -1,0 +1,25 @@
+// Check: API-12 desktop logs
+// Commit: 0f588502d2 (code), ba01e95da3 (HEAD)
+// Environment: macOS 26.6, temporary harness, not part of the repository
+// Date: 2026-12-28
+// TEMPORARY (autobyteus-986 API-12, AC-010): counts the owner's page tokens, phone page passes and typed text in the desktop
+// session's logs. Only counts are printed.
+import fs from 'node:fs';
+const info = JSON.parse(fs.readFileSync('/tmp/a986-api/stack/stack-info.json', 'utf8'));
+const { result } = JSON.parse(fs.readFileSync('/tmp/a986-api/desktop-start.json', 'utf8'));
+const call = async route => (await (await fetch(`http://127.0.0.1:${info.controlPort}${route}`)).json());
+await call('/streams'); // flushes node.log
+const tokens = [];
+for (const app of Object.values(info.apps)) {
+  const page = await call(`/rest?${new URLSearchParams({ method: 'GET', route: `/applications/${encodeURIComponent(app)}/page` })}`);
+  const token = String(page.body?.pagePath ?? '').split('/').pop();
+  if (token.length > 20) tokens.push(token);
+}
+console.log(`owner page tokens obtained: ${tokens.length}; one is the token the desktop frame used: ${tokens.some(t => t.startsWith('rvZFrz'))}`);
+const logs = { 'desktop instance log': result.logPath, "desktop's own server.log": `${result.dataRoot}/server-data/logs/server.log`, "desktop's app.log": `${result.dataRoot}/logs/app.log`, "journey node log": '/tmp/a986-api/stack/node.log', "journey node test output": '/tmp/a986-api/logs/stack.log' };
+for (const [name, file] of Object.entries(logs)) {
+  if (!fs.existsSync(file)) { console.log(`${name}: MISSING`); continue; }
+  const lines = fs.readFileSync(file, 'utf8').split('\n');
+  const count = test => lines.filter(test).length;
+  console.log(`${name}: lines=${lines.length} owner-token-hits=${count(l => tokens.some(t => l.includes(t)))} page-pass-hits=${count(l => /(^|[^A-Za-z])pp\.[a-z]+_[0-9a-f]{16,}/.test(l))} typed-text-hits=${count(l => /hello986|studio986|desk986|clip986/.test(l))} application-page-lines=${count(l => l.includes('application-pages'))}`);
+}

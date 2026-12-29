@@ -9,9 +9,11 @@ import {
   type ApplicationExecutionResourceKind,
   type ApplicationAgentToolDeclaration,
   type ApplicationConfigurationFieldDeclaration,
+  type ApplicationTranslations,
   parseApplicationAgentToolDeclarations,
   parseApplicationConfigurationFields,
   parseApplicationRequiredExtensions,
+  parseApplicationTranslations,
 } from "@autobyteus/application-sdk-contracts";
 import type { ApplicationRefusal } from "../domain/application-catalog-snapshot.js";
 import { contractVersionRefusal } from "./application-contract-refusal.js";
@@ -24,6 +26,7 @@ type ParsedManifest = {
   id: string;
   name: string;
   description: string | null;
+  translations: ApplicationTranslations | null;
   iconRelativePath: string | null;
   entryHtmlRelativePath: string;
   backendBundleManifestRelativePath: string;
@@ -208,7 +211,7 @@ export const parseApplicationManifest = (
 
   const manifest = payload as ApplicationManifest & Record<string, unknown>;
   rejectLegacyField(manifest, "application manifest", "resourceSlots", "executionResourceSlots");
-  rejectUnknownFields(manifest, ["manifestVersion", "id", "name", "description", "icon", "ui", "backend", "executionResourceSlots", "agentTools", "configurationFields", "requiredExtensions"], "Application manifest");
+  rejectUnknownFields(manifest, ["manifestVersion", "id", "name", "description", "translations", "icon", "ui", "backend", "executionResourceSlots", "agentTools", "configurationFields", "requiredExtensions"], "Application manifest");
   if (!manifest.ui || typeof manifest.ui !== "object" || Array.isArray(manifest.ui)) {
     throw new ApplicationManifestParseError("ui must be an object.");
   }
@@ -242,6 +245,7 @@ export const parseApplicationManifest = (
     id: normalizeRequiredString(manifest.id, "id"),
     name: normalizeRequiredString(manifest.name, "name"),
     description: normalizeOptionalString(manifest.description),
+    translations: parseApplicationTranslations(manifest.translations),
     iconRelativePath:
       manifest.icon === undefined || manifest.icon === null
         ? null
@@ -270,17 +274,30 @@ export const parseApplicationManifest = (
 export const getApplicationManifestPath = (bundleRootPath: string): string =>
   path.join(bundleRootPath, APPLICATION_MANIFEST_FILE_NAME);
 
-/**
- * The name a refused application gives itself (autobyteus-816): its `application.json`'s non-empty string `name` when
- * the file reads as JSON, whatever else it holds; null otherwise. It never throws.
- */
-export const readApplicationManifestName = (bundleRootPath: string): string | null => {
+/** The manifest's translations when they are valid, whatever else is wrong with the application; null otherwise. */
+const readableTranslationsOf = (value: unknown): ApplicationTranslations | null => {
   try {
-    const payload: unknown = JSON.parse(fs.readFileSync(getApplicationManifestPath(bundleRootPath), "utf-8"));
-    if (!payload || typeof payload !== "object" || Array.isArray(payload)) return null;
-    const name = (payload as Record<string, unknown>).name;
-    return typeof name === "string" && name.trim() ? name.trim() : null;
+    return parseApplicationTranslations(value);
   } catch {
     return null;
   }
+};
+
+/**
+ * The texts a refused application gives itself (autobyteus-816): its `application.json`'s non-empty string `name` and
+ * its valid `translations` when the file reads as JSON, whatever else it holds; null for each otherwise. It never throws.
+ */
+export const readApplicationManifestTexts = (
+  bundleRootPath: string,
+): { name: string | null; translations: ApplicationTranslations | null } => {
+  let manifest: Partial<Record<string, unknown>> | null = null;
+  try {
+    manifest = JSON.parse(fs.readFileSync(getApplicationManifestPath(bundleRootPath), "utf-8"));
+  } catch {
+    // Unreadable: it has no texts.
+  }
+  return {
+    name: normalizeOptionalString(manifest?.name),
+    translations: readableTranslationsOf(manifest?.translations),
+  };
 };

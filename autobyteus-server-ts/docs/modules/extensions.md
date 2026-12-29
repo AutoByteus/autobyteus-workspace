@@ -302,7 +302,7 @@ stopped. Core's side: [computers.md](./computers.md#the-computer-engine).
 ##### `ctx.computers` (version 10)
 
 The provider gives agents [tools](#tools-and-skills-for-agents) for computers. Their names belong to the role, since
-AutoByteus shows calls of them specially (a `create_computer` card offers **Open computer**, the Computers tab reads
+AutoByteus shows calls of them specially (a `create_computer` card offers **Open**, which opens that computer, the Computers tab reads
 again, the work journal writes a line): `create_computer`, `run_in_computer`, `stop_computer`, `destroy_computer` and
 `list_computers`. The handlers answer them through `ctx.computers`, given to this role only. Every call is for the run
 that called the tool (`run.id`):

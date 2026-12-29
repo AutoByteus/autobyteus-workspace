@@ -7,6 +7,7 @@ import {
   type JsonSerialized,
 } from '../dist/index.js';
 import { showComputerScreen } from '../dist/computer-screen.js';
+import { mountComputerViewer } from '../dist/computer-viewer/index.js';
 import { mountAgentChat } from '../dist/agent-chat/index.js';
 
 type Equal<Left, Right> =
@@ -78,10 +79,11 @@ type DefaultContext = Assert<Equal<ApplicationBootstrappedContext['applicationCl
 const defaultContext: DefaultContext = true;
 void defaultContext;
 
-// A typed client is accepted where the SDK takes a client: the computer screen.
+// A typed client is accepted where the SDK takes a client: the computer screen and the computer viewer.
 declare const typedClient: ApplicationClient<typeof backend>;
 const screen = showComputerScreen(typedClient, document.createElement('div'), 'computer-1', { mode: 'view' });
 screen.close();
+mountComputerViewer({ client: typedClient, element: document.createElement('div'), computerId: 'computer-1' }).dispose();
 // …and anywhere an untyped `ApplicationClient` is taken (an app's own helpers, the agent chat).
 const asUntyped: ApplicationClient = typedClient;
 void asUntyped;

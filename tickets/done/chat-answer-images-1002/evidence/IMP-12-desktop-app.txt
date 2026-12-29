@@ -1,0 +1,146 @@
+# check: IMP-12
+# command: (cd <repository root>; node tickets/in-progress/chat-answer-images-1002/evidence/IMP-05-desktop-app-check.mjs <worktree> /tmp/1002-checks/desktop-r2 --build)
+# commit: 6c59e01de6
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-29 11:23 CET, load 103.31 131.25 130.20
+# the two thought-*.png are requested twice: the script holds their responses back by interception, which turns Chrome's cache off; without it (live, reopened) each picture is requested once; IMP-16 measures the same without interception
+{
+ "startedAt": "2026-12-29T10:23:26.324Z",
+ "result": "Pass",
+ "executable": "autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/MacOS/AutoByteus",
+ "windowUrl": "file://\u2026/renderer/index.html#/",
+ "live": {
+  "fromBottom": 0,
+  "ended": true,
+  "images": [
+   {
+    "alt": "Outside",
+    "width": 900,
+    "height": 600,
+    "address": "/rest/node-files/content"
+   },
+   {
+    "alt": "Inside",
+    "width": 900,
+    "height": 600,
+    "address": "/rest/node-files/content"
+   },
+   {
+    "alt": "Gone",
+    "width": 0,
+    "height": 0,
+    "address": null
+   },
+   {
+    "alt": "Spaced",
+    "width": 900,
+    "height": 600,
+    "address": "/rest/node-files/content"
+   },
+   {
+    "alt": "Uri",
+    "width": 900,
+    "height": 600,
+    "address": "/rest/node-files/content"
+   }
+  ]
+ },
+ "reopened": {
+  "fromBottom": 0,
+  "ended": true,
+  "images": [
+   {
+    "alt": "Outside",
+    "width": 900,
+    "height": 600,
+    "address": "/rest/node-files/content"
+   },
+   {
+    "alt": "Inside",
+    "width": 900,
+    "height": 600,
+    "address": "/rest/node-files/content"
+   },
+   {
+    "alt": "Gone",
+    "width": 0,
+    "height": 0,
+    "address": null
+   },
+   {
+    "alt": "Spaced",
+    "width": 900,
+    "height": 600,
+    "address": "/rest/node-files/content"
+   },
+   {
+    "alt": "Uri",
+    "width": 900,
+    "height": 600,
+    "address": "/rest/node-files/content"
+   }
+  ]
+ },
+ "thinking": {
+  "fromBottomBefore": 0,
+  "header": {
+   "worst": 0,
+   "frames": 40
+  },
+  "imagesBefore": [
+   {
+    "alt": "ThinkOne",
+    "height": 28,
+    "top": -686
+   },
+   {
+    "alt": "ThinkTwo",
+    "height": 28,
+    "top": -626
+   }
+  ],
+  "line": {
+   "worst": 0.1875,
+   "frames": 392
+  },
+  "imagesAfter": [
+   {
+    "alt": "ThinkOne",
+    "height": 444,
+    "top": -1519
+   },
+   {
+    "alt": "ThinkTwo",
+    "height": 444,
+    "top": -1043
+   }
+  ]
+ },
+ "requests": [
+  "gone.png 404 /rest/node-files/content other query names []",
+  "outside.png 200 /rest/node-files/content other query names []",
+  "inside.png 200 /rest/node-files/content other query names []",
+  "with space.png 200 /rest/node-files/content other query names []",
+  "uri.png 200 /rest/node-files/content other query names []",
+  "gone.png 404 /rest/node-files/content other query names []",
+  "inside.png 200 /rest/node-files/content other query names []",
+  "uri.png 200 /rest/node-files/content other query names []",
+  "outside.png 200 /rest/node-files/content other query names []",
+  "with space.png 200 /rest/node-files/content other query names []",
+  "thought-1.png 200 /rest/node-files/content other query names []",
+  "thought-2.png 200 /rest/node-files/content other query names []",
+  "thought-1.png 200 /rest/node-files/content other query names []",
+  "thought-2.png 200 /rest/node-files/content other query names []"
+ ],
+ "consoleErrors": [
+  "Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "Failed to load resource: the server responded with a status of 404 (Not Found)"
+ ],
+ "stopped": {
+  "dataRootRemoved": true,
+  "controlPortReleased": true,
+  "serverPortReleased": true
+ },
+ "finishedAt": "2026-12-29T10:30:12.832Z"
+}
+exit 0

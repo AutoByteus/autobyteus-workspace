@@ -1,0 +1,15 @@
+# compare-affected.py before (c6f7f8ce80) after (a5c6558261) try-split.txt; exit 0
+before: 837 tests in 86 files; statuses {'skipped': 31, 'passed': 791, 'Pass': 14, 'Not applicable': 1}
+after: 837 tests in 86 files; statuses {'skipped': 31, 'passed': 791, 'Pass': 14, 'Not applicable': 1}
+skipped files:
+   autobyteus-server-ts/tests/e2e/runtime/runtime-availability/available-agent-runtimes-live-agents.e2e.test.ts 12
+   autobyteus-server-ts/tests/e2e/runtime/runtime-installs/agent-runtime-node-installs-container.e2e.test.ts 6
+   autobyteus-server-ts/tests/integration/runtime-management/claude/client/claude-sdk-client.integration.test.ts 5
+   autobyteus-server-ts/tests/integration/runtime-management/codex/client/codex-app-server-client-manager.integration.test.ts 2
+   autobyteus-server-ts/tests/integration/runtime-management/codex/client/codex-native-multi-agent-disabled.integration.test.ts 4
+identical
+
+# control: the same comparison with one passed test changed to skipped; exit 1
+ONLY BEFORE [passed] autobyteus-server-ts/tests/e2e/runtime/runtime-accounts/runtime-accounts-graphql.e2e.test.ts :: isolates 'codex' PTY sign-in, Use, its own conversations and logout x1
+ONLY AFTER [skipped] autobyteus-server-ts/tests/e2e/runtime/runtime-accounts/runtime-accounts-graphql.e2e.test.ts :: isolates 'codex' PTY sign-in, Use, its own conversations and logout x1
+DIFFERENT

@@ -38,7 +38,8 @@ export const callerAndTarget = async (context: TaskDelegationToolContext, args: 
 
 export const statusTool = {
   name: "get_agent_status",
-  description: "Read the status (running, idle, error or stopped) of a local agent or team you delegated, including each team member. Starts nothing.",
+  description: "Read the status (running, idle, error or stopped) of a local agent or team you delegated, including each team member. " +
+    "A reason says that its last turn failed, and why; one that stopped normally has none. Starts nothing.",
   inputSchema: new ParameterSchema(targetFields()),
   async execute(context: TaskDelegationToolContext, args: unknown) {
     const { target, services } = await callerAndTarget(context, targetSchema.parse(args));

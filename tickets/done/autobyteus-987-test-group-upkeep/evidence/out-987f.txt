@@ -1,0 +1,47 @@
+e2e/probe files 557
+e2e/probe files inside picks: median 137 mean 174 max 557
+server e2e only at 22 s/file, hours, median 0.55
+tickets with named e2e runs 37 median named files 6 median in picks 211
+autobyteus-779-vault-server ran 37 of 499
+grok-update-channels-882 ran 1 of 478
+router-pick-at-usage-limit ran 9 of 460
+grok-node-managed-channels-884 ran 1 of 459
+model-router-outcome-feedback ran 7 of 456
+application-memory-978 ran 25 of 454
+runtime-accounts-498 ran 20 of 439
+autobyteus-844-app-runtime-switch ran 6 of 410
+autobyteus-784-test-fixes ran 34 of 366
+token-area-per-provider ran 24 of 360
+team-member-stop-729 ran 9 of 353
+autobyteus-961-computer-engine-agent-kit ran 15 of 348
+autobyteus-834-shared-file-system ran 10 of 346
+autobyteus-925-message-to-busy-agent ran 42 of 322
+autobyteus-965-team-tools ran 9 of 305
+switch-continues-agents-959 ran 20 of 275
+claude-email-unknown-923 ran 5 of 254
+autobyteus-863-model-submenu ran 3 of 213
+autobyteus-204-retire-old-migrations ran 14 of 211
+autobyteus-782-phone-owner-boundary ran 13 of 192
+autobyteus-910-agent-kept-computers ran 8 of 181
+autobyteus-344-harnesses-on-every-node ran 4 of 179
+voice-input-transcription-853 ran 1 of 177
+account-usage-switching-979 ran 10 of 174
+phone-dictation-848 ran 1 of 173
+collaboration files 157 picked 38 changed in 19 median files changed when hit 2 files never touched 115
+run-history files 152 picked 34 changed in 8 median files changed when hit 1.5 files never touched 128
+agent-runs files 129 picked 35 changed in 21 median files changed when hit 3 files never touched 73
+app-runtime files 116 picked 46 changed in 19 median files changed when hit 2 files never touched 59
+phone files 110 picked 39 changed in 15 median files changed when hit 2 files never touched 82
+projects files 108 picked 36 changed in 6 median files changed when hit 1.0 files never touched 93
+teams files 103 picked 35 changed in 15 median files changed when hit 2 files never touched 66
+runtime-management files 86 picked 24 changed in 16 median files changed when hit 5.0 files never touched 32
+app-pages files 83 picked 29 changed in 14 median files changed when hit 2.5 files never touched 45
+memory files 80 picked 19 changed in 9 median files changed when hit 2 files never touched 46
+ts-agent files 126 picked 8 changed in 5 median files changed when hit 4 files never touched 107
+ts-llm files 115 picked 6 changed in 4 median files changed when hit 6.5 files never touched 89
+ts-tools files 115 picked 5 changed in 3 median files changed when hit 4 files never touched 103
+remote-collaboration files 97 picked 42 changed in 16 median files changed when hit 3.0 files never touched 35
+web-shell files 66 picked 32 changed in 5 median files changed when hit 1 files never touched 63
+message-gateway files 86 picked 2 changed in 0 median files changed when hit 0 files never touched 86
+orgs files 65 picked 35 changed in 11 median files changed when hit 1 files never touched 52
+node-access files 68 picked 39 changed in 24 median files changed when hit 2.0 files never touched 16

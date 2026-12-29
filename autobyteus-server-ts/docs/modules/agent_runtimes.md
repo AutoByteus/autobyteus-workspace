@@ -393,17 +393,20 @@ the port.
 
 ## Application Launch Readiness
 
+The launch check (`application-launch-host-capability-validator.ts`) runs at the
+standalone host's start. In AutoByteus, opening, saving and starting an
+application ask no agent runtime; a runtime that cannot run an application's
+agent fails that agent's start or turn with its own reason (autobyteus-68,
+[`application_orchestration.md`](./application_orchestration.md)). The check's
 `application-provider-credential-readiness-adapter.ts` reads runtime sign-in
 through `AgentRuntimeSignInReader` (built in
 `create-application-orchestration-services.ts`) instead of running its own
 commands: Codex per workspace, and Claude, Antigravity and Grok by their own
 login, once per process and runtime (authority `runtime_sign_in`; autobyteus-774).
-A signed-out reading is a missing sign-in (`SIGN_IN_REQUIRED`); an unknown
-reading is not configured with no cause. A Claude status read that times out
-takes 10 s and gives the reason "Command timed out after 10000ms.". The
-launch check (`application-launch-host-capability-validator.ts`) reports a
-runtime whose availability is signed out (Antigravity's `agy models`) as
-`RUNTIME_AUTHENTICATION_UNAVAILABLE` with `SIGN_IN_REQUIRED`, not as
+A signed-out or unknown reading is not configured, with its reason. A Claude
+status read that times out takes 10 s and gives the reason "Command timed out
+after 10000ms.". The check reports a runtime whose availability is signed out
+(Antigravity's `agy models`) as `RUNTIME_AUTHENTICATION_UNAVAILABLE`, not as
 unavailable, as normal launches do. On a relayed node the reader's relayed
 reading decides: Antigravity requires the Gemini relay with an API key.
 
@@ -546,30 +549,36 @@ used-up limits covering it). AutoByteus providers are read by
 
 - Unit: `tests/unit/runtime-management/agent-runtime-installs/` (the store,
   shims, state, private Node, catalog, policy and `AgentRuntimeNodeInstalls`
-  over fake image programs, a fake Node tarball and fake installs),
+  over fake image programs, a fake Node tarball and fake installs; version
+  order, a user's own installs, the update offer and automatic updates),
   `tests/unit/update-notifications/agent-runtime-rollback-notifications.test.ts`
   (C-11 with the real update pass),
-  `tests/unit/runtime-management/agent-runtimes/` (including
+  `tests/unit/runtime-management/agent-runtimes/` (the page's status service,
+  its sign-in terminal and vendor processes),
+  `tests/unit/runtime-management/runtime-accounts/`,
+  `tests/unit/runtime-management/runtime-availability/` (the availability
+  service, the probe time bound, read deadlines, each runtime's strategy, and
   `usage-limits/`, from the recorded answers in
-  `tests/fixtures/usage-limits/`), `tests/unit/available-agent-runtimes/`
+  `tests/fixtures/usage-limits/`),
+  `tests/unit/available-agent-runtimes/`
   (service, concurrency, matching, dependency direction),
-  `tests/unit/api/graphql/runtime-management/agent-runtimes-resolver.test.ts`,
+  `tests/unit/api/graphql/agent-runtimes-page/agent-runtimes-resolver.test.ts`,
   `tests/unit/application-platform/`.
 - E2E on a real studio server with scripted CLIs
   (`tests/fixtures/agent-runtimes-fake-cli.mjs`, selected through
   `CODEX_APP_SERVER_COMMAND`, `CLAUDE_CODE_EXECUTABLE_PATH`,
   `ANTIGRAVITY_CLI_COMMAND`, `GROK_BUILD_COMMAND`):
-  `tests/e2e/runtime/runtime-management/agent-runtimes-graphql.e2e.test.ts` and
-  `tests/e2e/runtime/runtime-management/agent-runtimes-running-agents.e2e.test.ts` (the latter
+  `tests/e2e/runtime/agent-runtimes-page/agent-runtimes-graphql.e2e.test.ts` and
+  `tests/e2e/runtime/agent-runtimes-page/agent-runtimes-running-agents.e2e.test.ts` (the latter
   needs `pnpm test:integration:prepare` for Brief Studio), and
-  `tests/e2e/runtime/runtime-management/available-agent-runtimes-graphql.e2e.test.ts` (AAR-01…06:
+  `tests/e2e/runtime/runtime-availability/available-agent-runtimes-graphql.e2e.test.ts` (AAR-01…06:
   the `availableAgentRuntimes` answer with 0 tokens, sign-in and install rules,
   step time-outs, the tool over Agent Tools MCP and shared reads, no secrets
   in any output, discovered providers; provider endpoints, LM Studio and a
   custom endpoint are answered by an in-process stub). Run them with a
   clean environment and a temporary `HOME`, so no real account is read.
 - Live (gated, real signed-in CLIs, spends model tokens):
-  `tests/e2e/runtime/runtime-management/available-agent-runtimes-live-agents.e2e.test.ts`: per
+  `tests/e2e/runtime/runtime-availability/available-agent-runtimes-live-agents.e2e.test.ts`: per
   enabled runtime (`RUN_CODEX_E2E`, `RUN_CLAUDE_E2E`, `RUN_AGY_E2E`,
   `RUN_GROK_E2E`; AutoByteus with `RUN_LMSTUDIO_E2E` or `RUN_DEEPSEEK_E2E`, the
   key from `AUTOBYTEUS_TEST_VAULT`), LR-1 an agent without the

@@ -1,16 +1,42 @@
 import type { ApplicationComputerScreenMode } from "./application-client-transport.js";
 
-/** Why a computer's screen ended without the page closing it (autobyteus-752, C4). */
+/**
+ * Why a computer's screen ended without the page closing it (autobyteus-752, C4). `not-available`: the node will not show
+ * it and this screen never did. `removed`: it is gone, also when the node refuses one this screen had shown
+ * (autobyteus-996).
+ */
 export type ComputerScreenEndReason = "removed" | "not-available" | "too-many-screens" | "connection-failed";
 
 /** One computer's screen in a page element: switch its mode, close it, hear when it ends. */
 export type ComputerScreen = {
-  /** Reconnects in the other mode (the node fixes the mode per stream). */
+  /**
+   * Reconnects in the other mode (the node fixes the mode per stream). On a phone (autobyteus-986), `control` hands the
+   * computer to AutoByteus's viewer, and `view` takes it back.
+   */
   setMode: (mode: ApplicationComputerScreenMode) => void;
   /** Ends the screen; `onEnded` is not called for it. */
   close: () => void;
   /** Called once when the screen ends by itself; returns the unsubscribe. */
   onEnded: (listener: (reason: ComputerScreenEndReason) => void) => () => void;
+  /**
+   * Called after every mode change, by the page or because the user gave the computer back in AutoByteus's viewer
+   * (autobyteus-986); returns the unsubscribe.
+   */
+  onModeChanged: (listener: (mode: ApplicationComputerScreenMode) => void) => () => void;
+};
+
+/** The picture in the page, with what the SDK's own viewer also needs of it; not part of `showComputerScreen`'s contract. */
+export type InlineComputerScreen = ComputerScreen & {
+  /** `true` when the picture has arrived, `false` when a new stream is being opened. Returns the unsubscribe. */
+  onPicture: (listener: (arrived: boolean) => void) => () => void;
+  /** Gives the picture the keyboard, without scrolling the page. */
+  focus: () => void;
+};
+
+/** A screen as `openComputerScreen` gives it: in the page, or moving between the page and the host's viewer. */
+export type ComputerScreenForViewer = InlineComputerScreen & {
+  /** Opens the host's viewer in view; `false` when the host has none. */
+  openHostViewer: () => boolean;
 };
 
 /** The desktop stream's closes (the node's `computer-desktop-closes.ts`); any other end is `connection-failed`. */
@@ -34,6 +60,7 @@ type ViewerLike = {
   scaleViewport: boolean;
   clipViewport: boolean;
   resizeSession: boolean;
+  focus: (options?: FocusOptions) => void;
   addEventListener: (type: "connect" | "disconnect", listener: () => void) => void;
   disconnect: () => void;
 };
@@ -59,8 +86,10 @@ export const createComputerScreenSession = (input: {
   desktopUrl: (mode: ApplicationComputerScreenMode) => string | null;
   connect: ComputerScreenConnector;
   mode: ApplicationComputerScreenMode;
-}): ComputerScreen => {
+}): InlineComputerScreen => {
   const listeners = new Set<(reason: ComputerScreenEndReason) => void>();
+  const modeListeners = new Set<(mode: ApplicationComputerScreenMode) => void>();
+  const pictureListeners = new Set<(arrived: boolean) => void>();
   let mode = input.mode;
   let current: { socket: SocketLike; viewer: ViewerLike } | null = null;
   let finished = false;
@@ -71,6 +100,10 @@ export const createComputerScreenSession = (input: {
     finished = true;
     current = null;
     for (const listener of [...listeners]) listener(reason);
+  };
+
+  const tellPicture = (arrived: boolean): void => {
+    for (const listener of [...pictureListeners]) listener(arrived);
   };
 
   const applyMode = (viewer: ViewerLike): void => {
@@ -94,7 +127,11 @@ export const createComputerScreenSession = (input: {
     }
     current = stream;
     applyMode(stream.viewer);
-    stream.viewer.addEventListener("connect", () => { if (current === stream) applyMode(stream.viewer); });
+    stream.viewer.addEventListener("connect", () => {
+      if (current !== stream) return;
+      applyMode(stream.viewer);
+      tellPicture(true);
+    });
     stream.viewer.addEventListener("disconnect", () => {
       if (current !== stream) return;
       end(END_REASON_BY_CLOSE_CODE[lastCode ?? 0] ?? "connection-failed");
@@ -114,6 +151,27 @@ export const createComputerScreenSession = (input: {
     return stream.socket;
   };
 
+  /** Opens the current mode's stream once the old one has closed (or after a short wait). */
+  const reopenAfter = (closing: SocketLike | null): void => {
+    if (!closing || closing.readyState === SOCKET_CLOSED) return open();
+    let done = false;
+    const reopen = (): void => {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      closing.removeEventListener("close", reopen);
+      cancelSwitch = null;
+      open();
+    };
+    const timer = setTimeout(reopen, MODE_SWITCH_CLOSE_WAIT_MS);
+    closing.addEventListener("close", reopen);
+    cancelSwitch = () => {
+      done = true;
+      clearTimeout(timer);
+      closing.removeEventListener("close", reopen);
+    };
+  };
+
   open();
   return {
     setMode: (next) => {
@@ -121,35 +179,31 @@ export const createComputerScreenSession = (input: {
       mode = next;
       cancelSwitch?.();
       cancelSwitch = null;
-      const closing = drop();
-      if (!closing || closing.readyState === SOCKET_CLOSED) return open();
-      let done = false;
-      const reopen = (): void => {
-        if (done) return;
-        done = true;
-        clearTimeout(timer);
-        closing.removeEventListener("close", reopen);
-        cancelSwitch = null;
-        open();
-      };
-      const timer = setTimeout(reopen, MODE_SWITCH_CLOSE_WAIT_MS);
-      closing.addEventListener("close", reopen);
-      cancelSwitch = () => {
-        done = true;
-        clearTimeout(timer);
-        closing.removeEventListener("close", reopen);
-      };
+      tellPicture(false);
+      reopenAfter(drop());
+      for (const listener of [...modeListeners]) listener(next);
     },
     close: () => {
       cancelSwitch?.();
       cancelSwitch = null;
       finished = true;
       listeners.clear();
+      modeListeners.clear();
+      pictureListeners.clear();
       drop();
     },
     onEnded: (listener) => {
       listeners.add(listener);
       return () => { listeners.delete(listener); };
     },
+    onModeChanged: (listener) => {
+      modeListeners.add(listener);
+      return () => { modeListeners.delete(listener); };
+    },
+    onPicture: (listener) => {
+      pictureListeners.add(listener);
+      return () => { pictureListeners.delete(listener); };
+    },
+    focus: () => current?.viewer.focus({ preventScroll: true }),
   };
 };

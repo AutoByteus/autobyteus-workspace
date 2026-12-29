@@ -1,0 +1,14 @@
+Check: IMP-05
+Command: break computer-viewer.ts one way at a time, run the viewer probe (Chromium), restore the file
+Commit: 49774da74d32ad22392c5593855151e37a04265d (computer-viewer.ts and the SDK source are unchanged up to ee8048cb1a)
+Environment: macOS 26.7.5 (arm64), Node 22.23.1, pnpm 10.28.2
+Date: 2026-12-28
+
+1. no focus kept on give back (AR-001): fails CV-06
+2. mode not reset for a new screen (AR-003): fails CV-09
+3. giveBack asks without control (AR-002): fails CV-15
+4. picture not given the keyboard: fails CV-03, CV-04, CV-06, CV-07, CV-09, CV-16
+5. Escape default not prevented: fails CV-11
+6. press beside the picture not held: fails CV-07
+7. no colour asked for around the picture: fails CV-14
+8. screen code imported statically (QR-002): fails CV-01

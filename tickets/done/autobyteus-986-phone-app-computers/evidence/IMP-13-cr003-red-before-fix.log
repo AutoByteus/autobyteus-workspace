@@ -1,0 +1,29 @@
+Check: IMP-13 (red before the fix)
+Command: env -i ... pnpm -C autobyteus-web test:e2e:mobile-shell --cases=MSP-986-11 --output-dir=<fresh>
+Commit: 07f7c2aa6c plus the new probe case only (product code 0f588502d2)
+Environment: macOS (Darwin 25.6.0), Node v22.23.1, headless Chrome, scripted 1920x1080 screen
+Date: 2026-12-28
+Look for: oneFinger atPlace false, y 1075 (API-08 on Android: y=1075), focus canvas.
+---
+
+[mobile-shell] MSP-986-11 Fail: AC-002 a tap on the picture leaves the focus in the keyboard field
+withoutField {"presses": [{"x": 960, "y": 540}], "atPlace": true, "focus": "canvas"}
+fitted 390
+firstTyped "ab"
+oneFinger {"presses": [{"x": 960, "y": 1075}], "atPlace": false, "focus": "canvas", "typed": "cd"}
+twoOfThem {"presses": 0, "zoomedWidth": 1170, "movedBy": 80, "focus": "canvas", "typed": "ef"}
+zoomedTap {"presses": [{"x": 828, "y": 860}], "atPlace": true, "focus": "canvas"}
+afterClose {"presses": [{"x": 828, "y": 540}], "atPlace": true, "focus": "canvas"}
+
+=== Second red: the put-away step (added after the Android run) on the bundle without that change ===
+Commit: 07f7c2aa6c plus IR-002 without useKeyboardHeight onPutAway
+
+[mobile-shell] MSP-986-11 Fail: a keyboard put away takes the focus off the field
+withoutField {"presses": [{"x": 960, "y": 540}], "atPlace": true, "focus": "canvas"}
+fitted 390
+firstTyped "ab"
+oneFinger {"presses": [{"x": 960, "y": 540}], "atPlace": true, "focus": "mobile-desktop-viewer-keyboard-input", "typed": "cd"}
+twoOfThem {"presses": 0, "zoomedWidth": 1170, "movedBy": 80, "focus": "mobile-desktop-viewer-keyboard-input", "typed": "ef"}
+zoomedTap {"presses": [{"x": 828, "y": 540}], "atPlace": true, "focus": "mobile-desktop-viewer-keyboard-input"}
+putAway "mobile-desktop-viewer-keyboard-input"
+afterPutAway {"presses": [{"x": 828, "y": 540}], "atPlace": true, "focus": "mobile-desktop-viewer-keyboard-input"}

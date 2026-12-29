@@ -65,13 +65,13 @@ afterEach(async () => {
 // autobyteus-669 S-1 (REQ-001, REQ-002, AC-001, AC-002): an agent, team or org package carries its picture in its folder.
 describe("definition readers and the package picture", () => {
   it("reads the picture of an agent, a team and an org from their own folders", () => {
-    expect(packageDefinitions.store.getDefinition("agent", "writer")?.packageAvatar).toMatchObject({
+    expect(packageDefinitions.store.getEntry("agent", "writer")?.definition?.packageAvatar).toMatchObject({
       folder: path.join(packageRoot, "agents", "writer"), fileName: "avatar.png", mimeType: "image/png",
     });
-    expect(packageDefinitions.store.getDefinition("agent_team", "crew")?.packageAvatar).toMatchObject({
+    expect(packageDefinitions.store.getEntry("agent_team", "crew")?.definition?.packageAvatar).toMatchObject({
       folder: path.join(packageRoot, "agent-teams", "crew"), fileName: "avatar.png",
     });
-    expect(packageDefinitions.store.getDefinition("agent_org", "studio")?.packageAvatar).toMatchObject({
+    expect(packageDefinitions.store.getEntry("agent_org", "studio")?.definition?.packageAvatar).toMatchObject({
       folder: path.join(packageRoot, "agent-orgs", "studio"), fileName: "avatar.png",
     });
   });
@@ -81,11 +81,11 @@ describe("definition readers and the package picture", () => {
     ["agent_team", "crew", path.join("agent-teams", "crew")],
     ["agent_org", "studio", path.join("agent-orgs", "studio")],
   ] as const)("a replaced %s picture reloads the definition, like a changed definition file, with a new version", async (kind, id, folder) => {
-    const before = packageDefinitions.store.getDefinition(kind, id)!.packageAvatar!.version;
+    const before = packageDefinitions.store.getEntry(kind, id)!.definition!.packageAvatar!.version;
     announced = [];
     await write(path.join(packageRoot, folder, "avatar.png"), PNG_2);
     await packageDefinitions.reloader.reloadFoldersNow(kind, [id]);
-    expect(packageDefinitions.store.getDefinition(kind, id)!.packageAvatar!.version).not.toBe(before);
+    expect(packageDefinitions.store.getEntry(kind, id)!.definition!.packageAvatar!.version).not.toBe(before);
     expect(announced.flat()).toContain(kind === "agent" ? "agents" : kind === "agent_team" ? "agent_teams" : "agent_orgs");
   });
 
@@ -100,7 +100,7 @@ describe("definition readers and the package picture", () => {
     await write(path.join(packageRoot, "agents", "writer", "avatar.webp"), "not a picture");
     await packageDefinitions.reloader.reloadFoldersNow("agent", ["writer"]);
     await packageDefinitions.reloader.reloadFoldersNow("agent", ["writer"]);
-    const writer = packageDefinitions.store.getDefinition("agent", "writer");
+    const writer = packageDefinitions.store.getEntry("agent", "writer")?.definition;
     expect(writer?.name).toBe("Writer");
     expect(writer?.packageAvatar).toBeNull();
     expect(packageDefinitions.store.getEntry("agent", "writer")?.issue ?? null).toBeNull();
@@ -110,6 +110,6 @@ describe("definition readers and the package picture", () => {
   it("a definition without a picture has none", async () => {
     await writeAgent(path.join(packageRoot, "agents", "plain"), "Plain");
     await packageDefinitions.reloader.reloadFoldersNow("agent", ["plain"]);
-    expect(packageDefinitions.store.getDefinition("agent", "plain")?.packageAvatar).toBeNull();
+    expect(packageDefinitions.store.getEntry("agent", "plain")?.definition?.packageAvatar).toBeNull();
   });
 });

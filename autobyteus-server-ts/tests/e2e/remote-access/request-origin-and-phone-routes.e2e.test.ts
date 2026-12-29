@@ -277,7 +277,7 @@ describe("Node allowed-origin gate and phone WebSocket routes", () => {
       expect({ routePattern, registered: started.fastify.hasRoute({ method: "GET", url: routePattern }) })
         .toEqual({ routePattern, registered: true });
     }
-    // autobyteus-781: the page's three WebSockets are phone routes now; the route rule admits the phone, and the page
+    // autobyteus-781, autobyteus-986: the page's four WebSockets are phone routes; the route rule admits the phone, and the page
     // hook still answers a made-up page path 404 (no application has that page token). A real page path opens them with
     // the phone's page pass: application-owner-actions-and-link-trust.e2e.test.ts OA-02 (NAS-72).
     const isPageRoute = (routePattern: string) => routePattern.startsWith("/ws/application-pages/");
@@ -294,10 +294,10 @@ describe("Node allowed-origin gate and phone WebSocket routes", () => {
       const reason = outcome.kind === "opened" ? outcome.close?.reason ?? "" : "";
       expect(reason, routePattern).not.toMatch(/^(REMOTE_ACCESS_|PHONE_ACCESS_)/);
     });
-    expect(routes.filter(isPageRoute)).toHaveLength(3);
+    expect(routes.filter(isPageRoute)).toHaveLength(4);
     // Only the page hook refused (the made-up page path), never the route rule; the page token stays redacted.
     expect(refusalLines()).toEqual([
-      "backend/notifications", "backend/routes/phone-probe", "agent-communication/phone-probe",
+      "backend/notifications", "backend/routes/phone-probe", "agent-communication/phone-probe", "computers/phone-probe/desktop",
     ].map((rest) => `Node request refused APPLICATION_PAGE_NOT_FOUND /ws/application-pages/phone-probe/[REDACTED]/${rest}?access_token=%5BREDACTED%5D from 127.0.0.1`));
   });
 

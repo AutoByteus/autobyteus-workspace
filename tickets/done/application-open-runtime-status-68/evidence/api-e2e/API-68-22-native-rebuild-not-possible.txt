@@ -1,0 +1,26 @@
+Case: API-68-22 (the one step that did not pass)
+Command: env AUTOBYTEUS_ELECTRON_LINUX_TARGET_ARCH=x64 pnpm -C autobyteus-web run prepare-server
+Commit: 3d3afbd332, fresh clone
+Environment: Linux x64, Node v22.23.2
+Date: 2026-12-29 14:05
+
+Compilers and make on this host:
+  gcc: not found
+  g++: not found
+  cc: not found
+  c++: not found
+  clang: not found
+  make: not found
+
+Dependency files the ticket changes (package.json, lockfile, workspace file) - expected none:
+  none
+
+Where scripts/prepare-server.sh stopped: 'Rebuilding native modules for Electron' (electron-rebuild of node-pty).
+Before it, and present in the clone's resources/server afterwards:
+  dist/app.js present
+  mobile-web/index.html present
+  prisma/schema.prisma present
+  node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty/package.json present
+After it, not run: normalising node-pty's spawn-helper bits and removing symlinks that point outside the bundle.
+
+The later steps of the job (generate:electron, transpile-electron, tsc -p build/tsconfig.json) ran in the same clone and passed.

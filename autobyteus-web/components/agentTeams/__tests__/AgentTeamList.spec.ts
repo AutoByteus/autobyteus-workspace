@@ -3,6 +3,7 @@ import { flushPromises, mount } from '@vue/test-utils';
 import { createTestingPinia } from '@pinia/testing';
 import { setActivePinia } from 'pinia';
 import AgentTeamList from '../AgentTeamList.vue';
+import { useApplicationStore } from '~/stores/applicationStore';
 import { useAgentTeamDefinitionStore } from '~/stores/agentTeamDefinitionStore';
 import { useServerSettingsStore } from '~/stores/serverSettings';
 import { FEATURED_CATALOG_ITEMS_SETTING_KEY } from '~/utils/catalog/featuredCatalogItems';
@@ -120,6 +121,18 @@ describe('AgentTeamList', () => {
     const cards = wrapper.findAllComponents({ name: 'AgentTeamCard' });
     expect(cards).toHaveLength(2);
     expect(cards.map((card) => (card.props('teamDef') as any).id)).toEqual(['t1', 't2']);
+  });
+
+  it('finds an application\'s teams by its shown name and by its own name (autobyteus-1001)', async () => {
+    const wrapper = await mountComponent();
+    useAgentTeamDefinitionStore().agentTeamDefinitions = [
+      ...mockTeamDefs, { ...mockTeamDefs[0], id: 't3', name: 'Launch Team', ownerApplicationId: 'app-research', ownerApplicationName: 'Research Workspace' },
+    ] as any;
+    (useApplicationStore() as any).applications = [{ id: 'app-research', name: '研究空间' }];
+    for (const query of ['研究', 'research work']) {
+      await wrapper.find('#team-search').setValue(query);
+      expect(wrapper.findAllComponents({ name: 'AgentTeamCard' }).map((card) => (card.props('teamDef') as any).id), query).toEqual(['t3']);
+    }
   });
 
   it('reloads team definitions when reload is clicked', async () => {

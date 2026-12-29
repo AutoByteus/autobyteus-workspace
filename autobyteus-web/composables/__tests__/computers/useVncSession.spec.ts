@@ -34,6 +34,7 @@ interface MockRfb {
   resizeSession: boolean;
   scaleViewport: boolean;
   clipViewport: boolean;
+  focusOnClick: boolean;
   resizeSessionWrites: boolean[];
   disconnect: ReturnType<typeof vi.fn>;
   sendKey: ReturnType<typeof vi.fn>;
@@ -46,6 +47,7 @@ vi.mock('@novnc/novnc', () => {
     viewOnly = true;
     scaleViewport = false;
     clipViewport = true;
+    focusOnClick = true;
     resizeSessionWrites: boolean[] = [];
     private resize = false;
     disconnect = vi.fn();
@@ -155,6 +157,38 @@ describe('useVncSession', () => {
     session.connect('control');
     expect(FakeWebSocket.instances[0]!.url)
       .toBe('ws://node-a.example:8001/ws/node-desktop?mode=control&access_token=mra_phone');
+  });
+
+  describe("an application's computer (autobyteus-986): the page pass is in its stream address", () => {
+    const streamUrl = 'ws://node-a.example:8001/ws/application-pages/app-a/PAGEPASS/computers/cmp_0a1b2c3d4e/desktop';
+    const target = { kind: 'application-computer', streamUrl } as const;
+    const logged = () => JSON.stringify([vi.mocked(console.info).mock.calls, vi.mocked(console.error).mock.calls]);
+
+    it('opens the given address with the mode and no access token, and logs only its kind and mode', () => {
+      vi.spyOn(console, 'error').mockImplementation(() => undefined);
+      credential.value = 'mra_phone';
+      const session = useVncSession(target);
+      session.setContainer(createContainer());
+      session.connect('control');
+
+      expect(FakeWebSocket.instances[0]!.url).toBe(`${streamUrl}?mode=control`);
+      expect(console.info).toHaveBeenCalledWith('[vncSession] connecting', { kind: 'application-computer', mode: 'control' });
+      expect(logged()).not.toContain('PAGEPASS');
+    });
+
+    it('names a failed setup by the error\'s name alone, whose text can quote the address', () => {
+      vi.spyOn(console, 'error').mockImplementation(() => undefined);
+      vi.stubGlobal('WebSocket', class {
+        constructor(url: string) { throw new SyntaxError(`'${url}' is not a valid URL`); }
+      });
+      const session = useVncSession(target);
+      session.setContainer(createContainer());
+      session.connect();
+
+      expect(session.streamEnd.value?.state).toBe('unreachable');
+      expect(console.error).toHaveBeenCalledWith('[vncSession] connection setup failed:', 'SyntaxError');
+      expect(logged()).not.toContain('PAGEPASS');
+    });
   });
 
   it('starts in View only, scales to fit and never resizes the agent desktop', () => {
@@ -349,6 +383,75 @@ describe('useVncSession', () => {
     expect(FakeWebSocket.instances.at(-1)!.url).toBe('ws://node-a.example:8001/ws/node-desktop?mode=view');
     expect(session.streamEnd.value).toBeNull();
     expect(rfbs().at(-1)!.viewOnly).toBe(true);
+  });
+
+  describe('two fingers in Control (autobyteus-986)', () => {
+    const withCanvas = (mode: 'view' | 'control') => {
+      const session = useVncSession(NODE_DESKTOP_TARGET);
+      const container = createContainer();
+      const canvas = container.appendChild(document.createElement('canvas'));
+      const events: Event[] = [];
+      for (const type of ['wheel', 'touchstart', 'touchend']) canvas.addEventListener(type, (event) => events.push(event));
+      session.setContainer(container);
+      session.connect(mode);
+      rfbs().at(-1)!.emit('connect');
+      return { session, events };
+    };
+
+    it('scrolls at a client point as a mouse wheel there, and settles a finger with made-up ones around it', () => {
+      // happy-dom's WheelEvent is not a MouseEvent and drops the pointer's place; a browser's keeps it.
+      vi.stubGlobal('WheelEvent', class extends MouseEvent {
+        readonly deltaX: number;
+        readonly deltaY: number;
+        constructor(type: string, init: WheelEventInit) {
+          super(type, init);
+          this.deltaX = init.deltaX ?? 0;
+          this.deltaY = init.deltaY ?? 0;
+        }
+      });
+      const { session, events } = withCanvas('control');
+      session.scrollAt({ x: 150, y: 100 }, 4, -50);
+      const wheel = events[0] as WheelEvent;
+      expect([wheel.type, wheel.clientX, wheel.clientY, wheel.deltaX, wheel.deltaY]).toEqual(['wheel', 150, 100, 4, -50]);
+
+      events.length = 0;
+      session.cancelTouch(7);
+      const identifiers = events.map((event) => [event.type, (event as unknown as TouchEvent).changedTouches].map(
+        (part) => (typeof part === 'string' ? part : Array.from(part, (touch) => touch.identifier))));
+      expect(identifiers).toEqual([['touchstart', [-1, -2, -3, -4]], ['touchend', [7, -1, -2, -3, -4]]]);
+    });
+
+    it('does neither in View only', () => {
+      const { session, events } = withCanvas('view');
+      session.scrollAt({ x: 150, y: 100 }, 0, 50);
+      session.cancelTouch(7);
+      expect(events).toEqual([]);
+    });
+  });
+
+  describe('whether a touch on the screen takes the keyboard focus (autobyteus-986 CR-003)', () => {
+    it('lets it, as noVNC does by itself, until told otherwise', () => {
+      const { session, rfb } = connectedSession('control');
+      expect(rfb.focusOnClick).toBe(true);
+      session.setScreenTakesFocus(false);
+      expect(rfb.focusOnClick).toBe(false);
+      session.setScreenTakesFocus(true);
+      expect(rfb.focusOnClick).toBe(true);
+    });
+
+    it('keeps what it was told on the running stream and on every later one', () => {
+      const { session, rfb } = connectedSession('control');
+      session.setScreenTakesFocus(false);
+      session.refreshViewport();
+      rfb.emit('connect');
+      expect(rfb.focusOnClick).toBe(false);
+
+      rfb.socket.fireClose(4502, 'NODE_DESKTOP_DISCONNECTED');
+      rfb.emit('disconnect');
+      session.connect('control');
+      expect(rfbs().at(-1)).not.toBe(rfb);
+      expect(rfbs().at(-1)!.focusOnClick).toBe(false);
+    });
   });
 
   describe('clipboard (autobyteus-426 REQ-005)', () => {

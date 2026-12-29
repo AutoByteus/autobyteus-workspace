@@ -29,17 +29,19 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue';
 import { useLocalization } from '~/composables/useLocalization';
+import { useApplicationStore } from '~/stores/applicationStore';
 import { useManagedComputersStore } from '~/stores/managedComputersStore';
 import type { NodeComputer } from '~/utils/computersClient';
 import { computerTitleOf } from '~/utils/computerTitle';
 
 const { t } = useLocalization();
 const store = useManagedComputersStore();
+const applicationStore = useApplicationStore();
 const cancel = ref<HTMLButtonElement | null>(null);
 const closing = computed(() => store.temporary);
 const keptRunning = computed(() => store.kept.some((computer) => computer.state === 'ready' || computer.state === 'starting'));
 const lineOf = (computer: NodeComputer) => (computer.owner.kind !== 'run' ? ''
-  : computer.owner.application ? t('computers.applicationLine', { application: computer.owner.application.name })
+  : computer.owner.application ? t('computers.applicationLine', { application: applicationStore.nameOf(computer.owner.application.applicationId, computer.owner.application.name) })
     : computer.owner.conversation ?? '');
 onMounted(() => cancel.value?.focus());
 </script>

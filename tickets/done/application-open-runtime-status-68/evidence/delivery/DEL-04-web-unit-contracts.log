@@ -1,0 +1,312 @@
+# HEAD fabec34e9b717f10bdc11a38b5b1f1d73c31bb3a
+
+$ pnpm -C autobyteus-web test:nuxt components/applications/__tests__/ApplicationLaunchSetupPanel.notRunnable.spec.ts components/applications/setup/__tests__/ApplicationLaunchReadinessNotice.spec.ts components/mobile/applications/__tests__/MobileApplicationConfigure.spec.ts utils/application/__tests__/applicationLaunchReadinessNotice.spec.ts components/applications/fullMode/__tests__/ApplicationFullModeHost.catalogLoad.spec.ts components/mobile/applications/__tests__/MobileApplicationHost.spec.ts components/mobile/applications/__tests__/mobileApplicationsLanguage.spec.ts --run --maxWorkers=2
+
+> autobyteus@1.5.22-beta.5 test:nuxt /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-68-application-open-runtime-status/autobyteus-web
+> cross-env NUXT_TEST=true vitest components/applications/__tests__/ApplicationLaunchSetupPanel.notRunnable.spec.ts components/applications/setup/__tests__/ApplicationLaunchReadinessNotice.spec.ts components/mobile/applications/__tests__/MobileApplicationConfigure.spec.ts utils/application/__tests__/applicationLaunchReadinessNotice.spec.ts components/applications/fullMode/__tests__/ApplicationFullModeHost.catalogLoad.spec.ts components/mobile/applications/__tests__/MobileApplicationHost.spec.ts components/mobile/applications/__tests__/mobileApplicationsLanguage.spec.ts --run --maxWorkers=2
+
+isElectronBuild false
+[Electron Module] Skipping electron module setup: BUILD_TARGET is not electron
+Duplicated imports "actions", the one from "/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-68-application-open-runtime-status/autobyteus-web/stores/fileSharesStore.ts" has been ignored and "/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-68-application-open-runtime-status/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+Duplicated imports "getters", the one from "/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-68-application-open-runtime-status/autobyteus-web/stores/applicationsPageStore.ts" has been ignored and "/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-68-application-open-runtime-status/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-68-application-open-runtime-status/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-68-application-open-runtime-status/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-68-application-open-runtime-status/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-68-application-open-runtime-status/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-68-application-open-runtime-status/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-68-application-open-runtime-status/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+
+ RUN  v3.2.7 /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-68-application-open-runtime-status/autobyteus-web
+
+Duplicated imports "actions", the one from "/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-68-application-open-runtime-status/autobyteus-web/stores/fileSharesStore.ts" has been ignored and "/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-68-application-open-runtime-status/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+Duplicated imports "getters", the one from "/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-68-application-open-runtime-status/autobyteus-web/stores/applicationsPageStore.ts" has been ignored and "/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-68-application-open-runtime-status/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-68-application-open-runtime-status/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-68-application-open-runtime-status/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-68-application-open-runtime-status/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-68-application-open-runtime-status/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-68-application-open-runtime-status/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-68-application-open-runtime-status/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+stderr | components/mobile/applications/__tests__/MobileApplicationConfigure.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | components/mobile/applications/__tests__/MobileApplicationHost.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | components/mobile/applications/__tests__/MobileApplicationHost.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | components/mobile/applications/__tests__/MobileApplicationConfigure.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ components/mobile/applications/__tests__/MobileApplicationConfigure.spec.ts (11 tests) 223ms
+ ✓ components/mobile/applications/__tests__/MobileApplicationHost.spec.ts (10 tests) 209ms
+stderr | components/applications/__tests__/ApplicationLaunchSetupPanel.notRunnable.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | components/applications/fullMode/__tests__/ApplicationFullModeHost.catalogLoad.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | components/applications/__tests__/ApplicationLaunchSetupPanel.notRunnable.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | components/applications/fullMode/__tests__/ApplicationFullModeHost.catalogLoad.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ components/applications/__tests__/ApplicationLaunchSetupPanel.notRunnable.spec.ts (8 tests) 136ms
+stderr | components/applications/fullMode/__tests__/ApplicationFullModeHost.catalogLoad.spec.ts > ApplicationFullModeHost reads the application list > again after a failed first read, when an application runs
+Failed to fetch applications: Error: socket hang up
+    at Object.<anonymous> [90m(/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-68-application-open-runtime-status/autobyteus-web/[39mcomponents/applications/fullMode/__tests__/ApplicationFullModeHost.catalogLoad.spec.ts:46:56[90m)[39m
+    at Object.mockCall (file:///home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-68-application-open-runtime-status/node_modules/[4m.pnpm[24m/@vitest+spy@3.2.7/node_modules/[4m@vitest/spy[24m/dist/index.js:96:15)
+    at Object.spy [as query] (file:///home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-68-application-open-runtime-status/node_modules/[4m.pnpm[24m/tinyspy@4.0.6/node_modules/[4mtinyspy[24m/dist/index.js:47:80)
+    at Proxy.fetchApplications [90m(/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-68-application-open-runtime-status/autobyteus-web/[39mstores/applicationStore.ts:200:45[90m)[39m
+
+stderr | components/applications/fullMode/__tests__/ApplicationFullModeHost.catalogLoad.spec.ts > ApplicationFullModeHost reads the application list > again after the read for a running application failed, when a second one runs
+Failed to fetch applications: Error: socket hang up
+    at Object.<anonymous> [90m(/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-68-application-open-runtime-status/autobyteus-web/[39mcomponents/applications/fullMode/__tests__/ApplicationFullModeHost.catalogLoad.spec.ts:46:56[90m)[39m
+    at Object.mockCall (file:///home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-68-application-open-runtime-status/node_modules/[4m.pnpm[24m/@vitest+spy@3.2.7/node_modules/[4m@vitest/spy[24m/dist/index.js:96:15)
+    at Object.spy [as query] (file:///home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-68-application-open-runtime-status/node_modules/[4m.pnpm[24m/tinyspy@4.0.6/node_modules/[4mtinyspy[24m/dist/index.js:47:80)
+    at Proxy.fetchApplications [90m(/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-68-application-open-runtime-status/autobyteus-web/[39mstores/applicationStore.ts:200:45[90m)[39m
+
+ ✓ components/applications/fullMode/__tests__/ApplicationFullModeHost.catalogLoad.spec.ts (7 tests) 77ms
+stderr | components/applications/setup/__tests__/ApplicationLaunchReadinessNotice.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | utils/application/__tests__/applicationLaunchReadinessNotice.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | components/applications/setup/__tests__/ApplicationLaunchReadinessNotice.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ components/applications/setup/__tests__/ApplicationLaunchReadinessNotice.spec.ts (5 tests) 23ms
+stdout | utils/application/__tests__/applicationLaunchReadinessNotice.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ utils/application/__tests__/applicationLaunchReadinessNotice.spec.ts (9 tests) 7ms
+stderr | components/mobile/applications/__tests__/mobileApplicationsLanguage.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | components/mobile/applications/__tests__/mobileApplicationsLanguage.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ components/mobile/applications/__tests__/mobileApplicationsLanguage.spec.ts (2 tests) 76ms
+
+ Test Files  7 passed (7)
+      Tests  52 passed (52)
+   Start at  14:25:42
+   Duration  23.81s (transform 8.22s, setup 36.46s, collect 2.19s, tests 752ms, environment 2.49s, prepare 1.63s)
+
+exit: 0
+
+$ pnpm -C autobyteus-application-sdk-contracts test
+
+> @autobyteus/application-sdk-contracts@0.9.1 test /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-68-application-open-runtime-status/autobyteus-application-sdk-contracts
+> pnpm build && node --test tests/application-iframe-contract.test.mjs tests/application-configuration.test.mjs tests/application-computers.test.mjs tests/application-required-extensions.test.mjs tests/application-agent-bindings.test.mjs tests/application-translations.test.mjs
+
+
+> @autobyteus/application-sdk-contracts@0.9.1 build /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-68-application-open-runtime-status/autobyteus-application-sdk-contracts
+> tsc -p tsconfig.build.json
+
+TAP version 13
+# Subtest: the member of a run is found among the current members and those that left, by run and not by address
+ok 1 - the member of a run is found among the current members and those that left, by run and not by address
+  ---
+  duration_ms: 2.152261
+  type: 'test'
+  ...
+# Subtest: a run that is no member's has none: an unknown run, the Team run, and a single Agent's run
+ok 2 - a run that is no member's has none: an unknown run, the Team run, and a single Agent's run
+  ---
+  duration_ms: 0.305574
+  type: 'test'
+  ...
+# Subtest: the computers error codes are the three of the contract
+ok 3 - the computers error codes are the three of the contract
+  ---
+  duration_ms: 1.751031
+  type: 'test'
+  ...
+# Subtest: ApplicationComputersError carries its code and message
+ok 4 - ApplicationComputersError carries its code and message
+  ---
+  duration_ms: 0.461803
+  type: 'test'
+  ...
+# Subtest: instanceof recognises another copy of the class by name and code, and nothing else
+ok 5 - instanceof recognises another copy of the class by name and code, and nothing else
+  ---
+  duration_ms: 0.306042
+  type: 'test'
+  ...
+# Subtest: parses every kind and keeps declared order
+ok 6 - parses every kind and keeps declared order
+  ---
+  duration_ms: 3.356639
+  type: 'test'
+  ...
+# Subtest: absent or null means no fields
+ok 7 - absent or null means no fields
+  ---
+  duration_ms: 0.245318
+  type: 'test'
+  ...
+# Subtest: refuses invalid declarations and names the field
+ok 8 - refuses invalid declarations and names the field
+  ---
+  duration_ms: 1.977878
+  type: 'test'
+  ...
+# Subtest: validates values per kind, pattern is a full match
+ok 9 - validates values per kind, pattern is a full match
+  ---
+  duration_ms: 2.798614
+  type: 'test'
+  ...
+# Subtest: ApplicationConfigurationError is recognised by name and code, also across copies of the class
+ok 10 - ApplicationConfigurationError is recognised by name and code, also across copies of the class
+  ---
+  duration_ms: 0.399001
+  type: 'test'
+  ...
+# Subtest: application agent target URL codec round-trips logical root and nested member identities
+ok 11 - application agent target URL codec round-trips logical root and nested member identities
+  ---
+  duration_ms: 2.566974
+  type: 'test'
+  ...
+# Subtest: application agent target URL decoder rejects non-canonical and incomplete paths
+ok 12 - application agent target URL decoder rejects non-canonical and incomplete paths
+  ---
+  duration_ms: 0.375105
+  type: 'test'
+  ...
+# Subtest: readApplicationIframeLaunchHints parses a valid v4 iframe launch-hint query string
+ok 13 - readApplicationIframeLaunchHints parses a valid v4 iframe launch-hint query string
+  ---
+  duration_ms: 0.472543
+  type: 'test'
+  ...
+# Subtest: readApplicationIframeLaunchHints rejects missing, stale, or invalid launch-hint input
+ok 14 - readApplicationIframeLaunchHints rejects missing, stale, or invalid launch-hint input
+  ---
+  duration_ms: 0.312716
+  type: 'test'
+  ...
+# Subtest: packaged host-origin normalization preserves the file/null equivalence rule
+ok 15 - packaged host-origin normalization preserves the file/null equivalence rule
+  ---
+  duration_ms: 0.38142
+  type: 'test'
+  ...
+# Subtest: ready and bootstrap validators accept tight v4 envelopes and reject malformed variants
+ok 16 - ready and bootstrap validators accept tight v4 envelopes and reject malformed variants
+  ---
+  duration_ms: 0.694847
+  type: 'test'
+  ...
+# Subtest: the open-link event (autobyteus-749, L) is additive within contract "4" and carries exactly the app, the launch and the URL
+ok 17 - the open-link event (autobyteus-749, L) is additive within contract "4" and carries exactly the app, the launch and the URL
+  ---
+  duration_ms: 0.507892
+  type: 'test'
+  ...
+# Subtest: the voice-input request (autobyteus-39 app chat voice) is additive within contract "4" and takes exactly the four requests
+ok 18 - the voice-input request (autobyteus-39 app chat voice) is additive within contract "4" and takes exactly the four requests
+  ---
+  duration_ms: 0.78204
+  type: 'test'
+  ...
+# Subtest: the voice-input update carries only availability, the state of one dictation and its words
+ok 19 - the voice-input update carries only availability, the state of one dictation and its words
+  ---
+  duration_ms: 0.859805
+  type: 'test'
+  ...
+# Subtest: the computer-viewer request (autobyteus-986) is additive within contract "4" and takes exactly the three requests
+ok 20 - the computer-viewer request (autobyteus-986) is additive within contract "4" and takes exactly the three requests
+  ---
+  duration_ms: 1.082484
+  type: 'test'
+  ...
+# Subtest: the computer-viewer update carries only that the host has a viewer, or that one view is over
+ok 21 - the computer-viewer update carries only that the host has a viewer, or that one view is over
+  ---
+  duration_ms: 0.460023
+  type: 'test'
+  ...
+# Subtest: the six states a required extension can be in
+ok 22 - the six states a required extension can be in
+  ---
+  duration_ms: 2.943651
+  type: 'test'
+  ...
+# Subtest: requiredExtensions absent, null or empty declares none
+ok 23 - requiredExtensions absent, null or empty declares none
+  ---
+  duration_ms: 0.303994
+  type: 'test'
+  ...
+# Subtest: requiredExtensions keeps the declared ids in their order, whatever their form
+ok 24 - requiredExtensions keeps the declared ids in their order, whatever their form
+  ---
+  duration_ms: 0.289056
+  type: 'test'
+  ...
+# Subtest: requiredExtensions that is not an array is refused, naming the field
+ok 25 - requiredExtensions that is not an array is refused, naming the field
+  ---
+  duration_ms: 0.700562
+  type: 'test'
+  ...
+# Subtest: an entry that is not a non-empty text is refused, naming its place
+ok 26 - an entry that is not a non-empty text is refused, naming its place
+  ---
+  duration_ms: 0.52158
+  type: 'test'
+  ...
+# Subtest: an id declared twice is refused, naming the id
+ok 27 - an id declared twice is refused, naming the id
+  ---
+  duration_ms: 0.993209
+  type: 'test'
+  ...
+# Subtest: translations absent, null or empty are none
+ok 28 - translations absent, null or empty are none
+  ---
+  duration_ms: 1.476646
+  type: 'test'
+  ...
+# Subtest: translations give a name, a description or both by language tag, trimmed, also for a language AutoByteus does not offer
+ok 29 - translations give a name, a description or both by language tag, trimmed, also for a language AutoByteus does not offer
+  ---
+  duration_ms: 1.395537
+  type: 'test'
+  ...
+# Subtest: translations that are not an object are refused, naming the field
+ok 30 - translations that are not an object are refused, naming the field
+  ---
+  duration_ms: 0.741589
+  type: 'test'
+  ...
+# Subtest: a key that is not a language tag in its canonical form is refused, with the right tag when there is one
+ok 31 - a key that is not a language tag in its canonical form is refused, with the right tag when there is one
+  ---
+  duration_ms: 0.528951
+  type: 'test'
+  ...
+# Subtest: the texts of a language that are wrong are refused, naming the language and the field
+ok 32 - the texts of a language that are wrong are refused, naming the language and the field
+  ---
+  duration_ms: 1.642016
+  type: 'test'
+  ...
+1..32
+# tests 32
+# suites 0
+# pass 32
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 114.0442
+exit: 0

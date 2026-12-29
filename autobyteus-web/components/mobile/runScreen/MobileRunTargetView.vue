@@ -14,7 +14,7 @@
           </span>
         </span>
       </div>
-      <MobileRunMenu :show-messages="showMessages" :show-desktop="showDesktop" @open-view="$emit('open-view', $event)" />
+      <MobileRunMenu :show-messages="showMessages" :show-computers="showComputers" @open-view="$emit('open-view', $event)" />
     </header>
 
     <WorkspaceRecoveryNotice v-if="recoveryNotice" class="flex-shrink-0" :message="recoveryNotice" data-testid="mobile-run-recovery-notice" />
@@ -55,7 +55,6 @@ import WorkspaceRecoveryNotice from '~/components/workspace/common/WorkspaceReco
 import { useTeamStreamRecoveryStore } from '~/stores/teamStreamRecoveryStore';
 import { useAgentRunStreamReachabilityStore } from '~/stores/agentRunStreamReachabilityStore';
 import type { MobileView } from '~/composables/mobile/useMobileNavigation';
-import { useNodeDesktopAvailability } from '~/composables/useNodeDesktopAvailability';
 import { useTargetConversation } from '~/composables/workspace/useTargetConversation';
 import type { ActiveAgentWorkspaceTarget } from '~/types/workspace/activeAgentWorkspaceTarget';
 import { useLocalization } from '~/composables/useLocalization';
@@ -92,7 +91,6 @@ const subtitle = computed(() => subjectLine.value.subtitle);
  */
 const showMessages = computed(() => 'collaborationMessages' in props.target);
 
-/** The paired node's desktop, for a run on that node only: a remote run's screen is on another node (DEC-S3-2). */
-const { availability: desktopAvailability } = useNodeDesktopAvailability();
-const showDesktop = computed(() => desktopAvailability.value === 'available' && !remote.value);
+/** Computers, for every run on the paired node: a remote run's computers are on another node (DEC-S3-2). */
+const showComputers = computed(() => !remote.value);
 </script>

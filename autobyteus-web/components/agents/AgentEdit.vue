@@ -41,6 +41,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, toRefs } from 'vue';
 import { useLocalization } from '~/composables/useLocalization';
+import { useApplicationStore } from '~/stores/applicationStore';
 import { useAgentDefinitionStore, type UpdateAgentDefinitionInput } from '~/stores/agentDefinitionStore';
 import AgentDefinitionForm from '~/components/agents/AgentDefinitionForm.vue';
 import { formatApplicationOwnershipLabel } from '~/utils/definitionOwnership';
@@ -52,6 +53,7 @@ const emit = defineEmits(['navigate']);
 
 const agentDefinitionStore = useAgentDefinitionStore();
 const { t: $t } = useLocalization();
+const applicationStore = useApplicationStore();
 const agentDef = computed(() => agentDefinitionStore.getAgentDefinitionById(agentDefinitionId.value));
 const teamLabel = computed(() => {
   const definition = agentDef.value;
@@ -65,7 +67,7 @@ const applicationLabel = computed(() => {
   if (!definition || (!definition.ownerApplicationId && !definition.ownerApplicationName)) {
     return '';
   }
-  return formatApplicationOwnershipLabel(definition);
+  return formatApplicationOwnershipLabel(definition, applicationStore.nameOf);
 });
 const loading = ref(false);
 const isSubmitting = ref(false);

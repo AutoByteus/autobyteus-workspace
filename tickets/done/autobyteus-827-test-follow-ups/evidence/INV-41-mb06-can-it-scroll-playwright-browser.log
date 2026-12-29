@@ -1,0 +1,43 @@
+Check: INV-41-mb06-can-it-scroll-playwright-browser
+Command: (cd .) PLAYWRIGHT_BROWSERS_PATH=/Users/normy/Library/Caches/ms-playwright node /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-827-test-follow-ups/tickets/in-progress/autobyteus-827-test-follow-ups/probes/mb06-can-it-scroll.mjs
+Commit: 1b88350f44
+Node: v22.23.1  Load: 150.47 155.09 168.47
+Tue Dec 29 10:16:46 CET 2026
+browser 145.0.7632.6
+  control not found 1 px 0.76 1280 6 lines {"height":151.99424743652344,"client":149,"scroll":150,"moved":0,"bar":0.36841999999999997,"padding":"10px/10px","border":"1.31579px","line":"21.75px"}
+  control not found 1 px 0.76 1280 6 lines {"height":151.99424743652344,"client":149,"scroll":150,"moved":0,"bar":0.36841999999999997,"padding":"10px/10px","border":"1.31579px","line":"21.75px"}
+  control not found 1 px 0.76 390 2 lines {"height":67.98931121826172,"client":65,"scroll":66,"moved":0,"bar":-0.63158,"padding":"10px/10px","border":"1.31579px","line":"23.2px"}
+  control not found 1 px 0.76 390 5 lines {"height":137.56167602539062,"client":135,"scroll":136,"moved":0,"bar":-0.63158,"padding":"10px/10px","border":"1.31579px","line":"23.2px"}
+  control not found 1 px 0.76 390 2 lines {"height":67.98931121826172,"client":65,"scroll":66,"moved":0,"bar":-0.63158,"padding":"10px/10px","border":"1.31579px","line":"23.2px"}
+  control not found 1 px 0.76 390 5 lines {"height":137.56167602539062,"client":135,"scroll":136,"moved":0,"bar":-0.63158,"padding":"10px/10px","border":"1.31579px","line":"23.2px"}
+  control not found 1 px 0.76 320 2 lines {"height":67.98931121826172,"client":65,"scroll":66,"moved":0,"bar":0.36841999999999997,"padding":"10px/10px","border":"1.31579px","line":"23.2px"}
+  control not found 1 px 0.76 320 5 lines {"height":137.56167602539062,"client":135,"scroll":136,"moved":0,"bar":0.36841999999999997,"padding":"10px/10px","border":"1.31579px","line":"23.2px"}
+  control not found 1 px 0.76 320 2 lines {"height":67.98931121826172,"client":65,"scroll":66,"moved":0,"bar":0.36841999999999997,"padding":"10px/10px","border":"1.31579px","line":"23.2px"}
+  control not found 1 px 0.76 320 5 lines {"height":137.56167602539062,"client":135,"scroll":136,"moved":0,"bar":0.36841999999999997,"padding":"10px/10px","border":"1.31579px","line":"23.2px"}
+0.91 1280x850 border-box 3 lines {"height":87.345458984375,"client":85,"scroll":85,"moved":1.0989010334014893,"bar":-0.19779999999999998,"padding":"10px/10px","border":"1.0989px","line":"21.75px"}
+0.91 1280x850 border-box 6 lines {"height":152.50686645507812,"client":150,"scroll":151,"moved":0,"bar":-0.19779999999999998,"padding":"10px/10px","border":"1.0989px","line":"21.75px"}
+0.91 1280x850 border-box long wrapping line {"height":87.345458984375,"client":85,"scroll":85,"moved":1.0989010334014893,"bar":-0.19779999999999998,"padding":"10px/10px","border":"1.0989px","line":"21.75px"}
+0.91 1280x850 content-box 3 lines {"height":87.345458984375,"client":85,"scroll":85,"moved":1.0989010334014893,"bar":-0.19779999999999998,"padding":"10px/10px","border":"1.0989px","line":"21.75px"}
+0.91 1280x850 content-box 6 lines {"height":152.50686645507812,"client":150,"scroll":151,"moved":0,"bar":-0.19779999999999998,"padding":"10px/10px","border":"1.0989px","line":"21.75px"}
+0.91 1280x850 content-box long wrapping line {"height":87.345458984375,"client":85,"scroll":85,"moved":1.0989010334014893,"bar":-0.19779999999999998,"padding":"10px/10px","border":"1.0989px","line":"21.75px"}
+0.91 390x720 border-box 3 lines {"height":91.6723861694336,"client":89,"scroll":90,"moved":1.0989010334014893,"bar":-0.19779999999999998,"padding":"10px/10px","border":"1.0989px","line":"23.2px"}
+0.91 390x720 border-box long wrapping line {"height":91.6723861694336,"client":89,"scroll":90,"moved":1.0989010334014893,"bar":-0.19779999999999998,"padding":"10px/10px","border":"1.0989px","line":"23.2px"}
+0.91 390x720 content-box 3 lines {"height":91.6723861694336,"client":89,"scroll":90,"moved":1.0989010334014893,"bar":-0.19779999999999998,"padding":"10px/10px","border":"1.0989px","line":"23.2px"}
+0.91 390x720 content-box long wrapping line {"height":91.6723861694336,"client":89,"scroll":90,"moved":1.0989010334014893,"bar":-0.19779999999999998,"padding":"10px/10px","border":"1.0989px","line":"23.2px"}
+0.91 320x575 border-box 3 lines {"height":91.6723861694336,"client":89,"scroll":90,"moved":1.0989010334014893,"bar":-0.19779999999999998,"padding":"10px/10px","border":"1.0989px","line":"23.2px"}
+0.91 320x575 content-box 3 lines {"height":91.6723861694336,"client":89,"scroll":90,"moved":1.0989010334014893,"bar":-0.19779999999999998,"padding":"10px/10px","border":"1.0989px","line":"23.2px"}
+  control not found 1 px 1.25 1280 empty {"height":43,"client":41,"scroll":42,"moved":0,"bar":-0.6000000000000001,"padding":"10px/10px","border":"0.8px","line":"21.75px"}
+  control not found 1 px 1.25 1280 1 lines {"height":43,"client":41,"scroll":42,"moved":0,"bar":-0.6000000000000001,"padding":"10px/10px","border":"0.8px","line":"21.75px"}
+  control not found 1 px 1.25 1280 empty {"height":43,"client":41,"scroll":42,"moved":0,"bar":0.3999999999999999,"padding":"10px/10px","border":"0.8px","line":"21.75px"}
+  control not found 1 px 1.25 1280 1 lines {"height":43,"client":41,"scroll":42,"moved":0,"bar":0.3999999999999999,"padding":"10px/10px","border":"0.8px","line":"21.75px"}
+  control not found 1 px 1.5 1280 empty {"height":43,"client":42,"scroll":42,"moved":0,"bar":-0.333334,"padding":"10px/10px","border":"0.666667px","line":"21.75px"}
+  control not found 1 px 1.5 1280 1 lines {"height":43,"client":42,"scroll":42,"moved":0,"bar":-0.333334,"padding":"10px/10px","border":"0.666667px","line":"21.75px"}
+  control not found 1 px 1.5 1280 empty {"height":43,"client":42,"scroll":42,"moved":0,"bar":-0.333334,"padding":"10px/10px","border":"0.666667px","line":"21.75px"}
+  control not found 1 px 1.5 1280 1 lines {"height":43,"client":42,"scroll":42,"moved":0,"bar":-0.333334,"padding":"10px/10px","border":"0.666667px","line":"21.75px"}
+  control not found 1 px 1.75 1280 empty {"height":43.000003814697266,"client":42,"scroll":42,"moved":0,"bar":-0.14285799999999993,"padding":"10px/10px","border":"0.571429px","line":"21.75px"}
+  control not found 1 px 1.75 1280 1 lines {"height":43.000003814697266,"client":42,"scroll":42,"moved":0,"bar":-0.14285799999999993,"padding":"10px/10px","border":"0.571429px","line":"21.75px"}
+  control not found 1 px 1.75 1280 empty {"height":43.000003814697266,"client":42,"scroll":42,"moved":0,"bar":-0.14285799999999993,"padding":"10px/10px","border":"0.571429px","line":"21.75px"}
+  control not found 1 px 1.75 1280 1 lines {"height":43.000003814697266,"client":42,"scroll":42,"moved":0,"bar":-0.14285799999999993,"padding":"10px/10px","border":"0.571429px","line":"21.75px"}
+{ suspects: 12, really: 10, controls: 1296, controlFound: 1274 }
+exit 0
+Tue Dec 29 10:17:00 CET 2026

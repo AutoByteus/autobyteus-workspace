@@ -1,0 +1,65 @@
+Check: AC-006 live: what a paired phone, and the application page's pass, are refused with real computers
+Command: node api11.mjs <stack dir> (temporary; upgrade requests read on the wire)
+Commit: ba01e95da3 (code 0f588502d2)
+Environment: ENV-2 journey node
+Date: 2026-12-28 09:50
+
+{
+ "made": {
+  "keptStatus": 201,
+  "keptId": "cmp_c4c18e97b4",
+  "plainRunComputerId": "cmp_1271339f63",
+  "runStarted": true
+ },
+ "noCredential": 401,
+ "phoneNodeList": 403,
+ "phoneKeptStream": {
+  "opened": false,
+  "status": 403
+ },
+ "phonePlainRunStream": {
+  "opened": false,
+  "status": 403
+ },
+ "phoneAppComputerOnOwnerRoute": {
+  "opened": false,
+  "status": 403
+ },
+ "pageStatus": 200,
+ "pageList": {
+  "status": 200,
+  "ids": [
+   "cmp_28bce627f9"
+  ]
+ },
+ "pageKeptStream": {
+  "opened": false,
+  "code": 4404,
+  "reason": "COMPUTER_DESKTOP_UNAVAILABLE"
+ },
+ "pagePlainRunStream": {
+  "opened": false,
+  "code": 4404,
+  "reason": "COMPUTER_DESKTOP_UNAVAILABLE"
+ },
+ "pageKeptControl": {
+  "opened": false,
+  "code": 4404,
+  "reason": "COMPUTER_DESKTOP_UNAVAILABLE"
+ },
+ "pagePlainRunControl": {
+  "opened": false,
+  "code": 4404,
+  "reason": "COMPUTER_DESKTOP_UNAVAILABLE"
+ },
+ "pageOwnAppStream": {
+  "opened": true,
+  "first": "RFB 003.008"
+ },
+ "ids": {
+  "kept": "cmp_c4c18e97b4",
+  "plainRun": "cmp_1271339f63",
+  "app": "cmp_28bce627f9"
+ }
+}
+API-11 Pass

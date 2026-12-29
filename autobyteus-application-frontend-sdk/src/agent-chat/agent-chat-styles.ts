@@ -1,3 +1,5 @@
+import { addPageStyleOnce } from "../page-style.js";
+
 /**
  * The chat panel's stylesheet (autobyteus-789 DS-F4, AR-008), from the approved design (lead-radar-design
  * `prototype/sdk/agent-chat.css`). It has no brand of its own: the font is the page's, and every colour and the radius
@@ -252,10 +254,4 @@ export const AGENT_CHAT_STYLES = `
 const STYLE_MARKER = "data-autobyteus-agent-chat";
 
 /** Adds the panel's one style element to the page's document the first time a panel mounts; later mounts reuse it. */
-export const ensureAgentChatStyles = (doc: Document): void => {
-  if (doc.head.querySelector(`style[${STYLE_MARKER}]`)) return;
-  const style = doc.createElement("style");
-  style.setAttribute(STYLE_MARKER, "");
-  style.textContent = AGENT_CHAT_STYLES;
-  doc.head.append(style);
-};
+export const ensureAgentChatStyles = (doc: Document): void => addPageStyleOnce(doc, STYLE_MARKER, AGENT_CHAT_STYLES);

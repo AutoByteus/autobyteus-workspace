@@ -82,7 +82,6 @@ const createHarness = (input: {
   slots?: ApplicationExecutionResourceSlotDeclaration[];
   resolve?: (ref: ApplicationExecutionResourceSlotDeclaration["defaultExecutionResourceRef"]) => ApplicationExecutionResourceSummary;
   buildBaseline?: (slot: ApplicationExecutionResourceSlotDeclaration) => ApplicationResolvedResourceLaunchBaseline;
-  validate?: (slotKey: string) => unknown[];
   initialStored?: StoredApplicationLaunchOverride | null;
   ensureAutoByteusModelAvailable?: (modelIdentifier: string) => Promise<void>;
   requireCurrentAutoByteusModelIdentifier?: (modelIdentifier: string) => Promise<void>;
@@ -104,8 +103,6 @@ const createHarness = (input: {
     slot: ApplicationExecutionResourceSlotDeclaration;
     resource: ApplicationExecutionResourceSummary;
   }) => input.buildBaseline ? input.buildBaseline(request.slot) : buildBaseline());
-  const validate = vi.fn(async (configuration: { slotKey: string }) =>
-    input.validate ? input.validate(configuration.slotKey) : []);
   const requireCurrentAutoByteusModelIdentifier = vi.fn(
     input.requireCurrentAutoByteusModelIdentifier ?? (async () => undefined),
   );
@@ -117,7 +114,6 @@ const createHarness = (input: {
     overrideStore: { listOverrides, getOverride, upsertOverride, removeOverride } as never,
     executionResourceResolver: { resolveExecutionResource } as never,
     baselineBuilder: { build } as never,
-    hostCapabilityValidator: { validate } as never,
     currentModelSelectionPolicy: new ApplicationCurrentModelSelectionPolicy({
       ensureAutoByteusModelAvailable,
       requireCurrentAutoByteusModelIdentifier,
@@ -128,10 +124,10 @@ const createHarness = (input: {
     service,
     build,
     resolveExecutionResource,
-    validate,
     upsertOverride,
     removeOverride,
     ensureAutoByteusModelAvailable,
+    requireCurrentAutoByteusModelIdentifier,
     getStored: () => stored ? structuredClone(stored) : null,
   };
 };
@@ -177,7 +173,25 @@ describe("ApplicationLaunchConfigurationService (the application's own agent or 
     expect(harness.resolveExecutionResource).toHaveBeenCalledOnce();
     expect(harness.resolveExecutionResource).toHaveBeenCalledWith(applicationId, packageRef);
     expect(harness.build).toHaveBeenCalledWith({ slot, resource: teamResource });
-    expect(harness.validate).toHaveBeenCalledWith(row.effectiveConfiguration);
+  });
+
+  // autobyteus-68 (REQ-001): reading the setup asks no runtime, not even for an AutoByteus model, whose question
+  // may load its provider's model list over the network.
+  it("never asks a runtime to read the setup or to give an entry's configuration, also for a model that is gone", async () => {
+    const harness = createHarness({
+      requireCurrentAutoByteusModelIdentifier: async () => { throw new CurrentModelSelectionRequiredError("removed-model"); },
+      buildBaseline: () => buildBaseline(DEFAULT_LEAVES.map((leaf) => ({
+        ...leaf, runtimeKind: "autobyteus", llmModelIdentifier: "removed-model",
+      }))),
+    });
+
+    const view = await harness.service.getApplicationLaunchConfigurationView(applicationId);
+    const configuration = await harness.service.requireRunnableConfiguration(applicationId, slot.slotKey);
+
+    expect(view.readiness).toEqual({ status: "RUNNABLE", issues: [] });
+    expect(configuration.leaves.map((leaf) => leaf.llmModelIdentifier)).toEqual(["removed-model", "removed-model"]);
+    expect(harness.ensureAutoByteusModelAvailable).not.toHaveBeenCalled();
+    expect(harness.requireCurrentAutoByteusModelIdentifier).not.toHaveBeenCalled();
   });
 
   it("reports an agent or team that cannot be resolved as PACKAGE_RESOURCE_UNAVAILABLE, named by its localId", async () => {
@@ -204,28 +218,25 @@ describe("ApplicationLaunchConfigurationService (the application's own agent or 
     expect(view.readiness.status).toBe("INVALID_PACKAGE");
   });
 
-  it("counts every entry toward readiness: one entry missing a host requirement keeps the app from running", async () => {
-    const agentSlot: ApplicationExecutionResourceSlotDeclaration = {
+  it("counts every entry toward readiness: one invalid saved choice keeps the app from running", async () => {
+    const reviewerSlot: ApplicationExecutionResourceSlotDeclaration = {
       slotKey: "reviewer",
-      defaultExecutionResourceRef: { source: "bundle", kind: "AGENT", localId: "reviewer" },
+      defaultExecutionResourceRef: { source: "bundle", kind: "AGENT_TEAM", localId: "brief-team" },
     };
     const harness = createHarness({
-      slots: [slot, agentSlot],
-      buildBaseline: (current) => current.slotKey === "reviewer"
-        ? { ...buildBaseline([{ memberAddress: "/reviewer", agentDefinitionId: "reviewer" }]), slotKey: "reviewer" }
-        : buildBaseline(),
-      validate: (slotKey) => slotKey === "reviewer"
-        ? [{ severity: "blocking", scope: "HOST_CAPABILITY", code: "RUNTIME_UNAVAILABLE", slotKey, message: "No runtime." }]
-        : [],
+      slots: [slot, reviewerSlot],
+      // The one stored row is the drafting team's: a single agent's choice saved for a team.
+      initialStored: storedRow({ kind: "AGENT", llmModelIdentifier: "not-a-team-override" }),
     });
 
     const view = await harness.service.getApplicationLaunchConfigurationView(applicationId);
 
+    expect(view.slots[1]!.issues).toEqual([]);
     expect(view.readiness).toEqual({
       status: "HOST_REQUIREMENT_MISSING",
-      issues: [expect.objectContaining({ slotKey: "reviewer", code: "RUNTIME_UNAVAILABLE" })],
+      issues: [expect.objectContaining({ slotKey: slot.slotKey, scope: "HOST_OVERRIDE" })],
     });
-    await expect(harness.service.requireRunnableConfiguration(applicationId, slot.slotKey))
+    await expect(harness.service.requireRunnableConfiguration(applicationId, reviewerSlot.slotKey))
       .rejects.toBeInstanceOf(ApplicationLaunchConfigurationError);
   });
 

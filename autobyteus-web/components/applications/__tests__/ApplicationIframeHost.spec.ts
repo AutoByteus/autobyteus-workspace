@@ -2,6 +2,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
 import { nextTick } from 'vue'
 import {
+  createApplicationComputerViewerRequestEnvelope,
+  createApplicationComputerViewerUpdateEnvelope,
   createApplicationHostBootstrapEnvelope,
   createApplicationOpenLinkEnvelope,
   createApplicationUiReadyEnvelope,
@@ -289,4 +291,44 @@ describe('ApplicationIframeHost', () => {
     expect(info.mock.calls.flat().join(' ')).toContain('received voice-input request kind=start')
     expect(info.mock.calls.flat().join(' ')).not.toContain('private words')
   })
-})
+
+
+  it('autobyteus-986: takes computer-viewer requests only from this frame\'s page, and its reply reaches that launch only', async () => {
+    const info = vi.spyOn(console, 'info').mockImplementation(() => undefined)
+    const wrapper = mount(ApplicationIframeHost, { props: { descriptor, bootstrapEnvelope: null } })
+    const contentWindowMock = { postMessage: vi.fn() }
+    Object.defineProperty(wrapper.get('iframe').element, 'contentWindow', { value: contentWindowMock, configurable: true })
+    const send = async (data: unknown, origin: string = PAGE_ORIGIN, source: unknown = contentWindowMock) => {
+      const event = new MessageEvent('message', { data, origin })
+      Object.defineProperty(event, 'source', { value: source, configurable: true })
+      window.dispatchEvent(event)
+      await nextTick()
+    }
+    const ids = { applicationId: descriptor.applicationId, iframeLaunchId: descriptor.iframeLaunchId }
+    const request = { kind: 'open' as const, viewId: 'view-1', computerId: 'private-computer', mode: 'control' as const }
+    const open = createApplicationComputerViewerRequestEnvelope({ ...ids, request })
+
+    await send(open, NODE_ORIGIN)
+    await send(open, PAGE_ORIGIN, window)
+    await send({ ...open, contractVersion: '5' })
+    await send(createApplicationComputerViewerRequestEnvelope({ ...ids, applicationId: 'bundle-app__pkg__other', request }))
+    await send(createApplicationComputerViewerRequestEnvelope({ ...ids, iframeLaunchId: 'earlier-launch', request }))
+    await send({ ...open, payload: { ...ids, request: { ...request, address: 'ws://elsewhere' } } })
+    expect(wrapper.emitted('computerViewer')).toBeUndefined()
+
+    await send(open)
+    const [passed, reply] = wrapper.emitted('computerViewer')![0] as [unknown, (update: unknown) => void]
+    expect(passed).toEqual(request)
+    reply({ kind: 'closed', viewId: 'view-1' })
+    expect(contentWindowMock.postMessage).toHaveBeenCalledWith(
+      createApplicationComputerViewerUpdateEnvelope({ ...ids, update: { kind: 'closed', viewId: 'view-1' } }), '*')
+    expect(info.mock.calls.flat().join(' ')).toContain('received computer-viewer request kind=open')
+    expect(info.mock.calls.flat().join(' ')).not.toContain('private-computer')
+
+    // Reload page: the earlier launch's reply reaches nobody.
+    contentWindowMock.postMessage.mockClear()
+    await wrapper.setProps({ descriptor: { ...descriptor, iframeLaunchId: `${descriptor.applicationId}::iframe-launch-2` } })
+    reply({ kind: 'available' })
+    expect(contentWindowMock.postMessage).not.toHaveBeenCalled()
+    wrapper.unmount()
+  })})

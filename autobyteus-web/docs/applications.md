@@ -58,7 +58,6 @@ Shows Applications as a first-class top-level module (always on since autobyteus
 - `components/applications/setup/ApplicationConfigurationSection.vue`
 - `components/applications/setup/ApplicationConfigurationFieldInput.vue`
 - `components/applications/setup/ApplicationLaunchReadinessNotice.vue`
-- `components/applications/setup/ApplicationRuntimeSignInFix.vue`
 - `components/applications/setup/ApplicationLinksSection.vue`
 - `utils/application/applicationLaunchReadinessNotice.ts`
 - `composables/useApplicationConfiguration.ts`
@@ -93,20 +92,41 @@ Each catalog entry carries only:
 
 - stable application id
 - the `packageId` of the package it came from (the Applications page joins an application with its install and its list entry by it; it is not rendered)
-- name and description
+- name and description, in AutoByteus's language ([below](#names-in-autobyteuss-language-autobyteus-1001))
 - transport-neutral `iconAssetPath`
 
-The detail fetch extends that catalog record with `technicalDetails`, which contains:
-
-- local application id
-- `writable` source metadata
-- bundled execution resources exposed as `bundleResources[]`
+The detail fetch extends that catalog record with `manifestName`, the name in the application's `application.json` (only
+the page's start data uses it), and `localApplicationId`, the application's id inside its package.
 
 That split is intentional: internal bootstrap/package identifiers remain available for iframe bootstrap and diagnostics, but the normal catalog/setup path should not casually render them.
 
-The generic host no longer treats one singular bundle resource as the required launch-time runtime target. The catalog exposes what the bundle contains; application backends decide if and when to use those resources.
+The generic host has no single bundle resource as launch-time runtime target, and the catalog does not list what a bundle contains: application backends decide if and when to use those resources.
 
 The store also owns stale-response protection for node switches: late catalog or detail responses from the old bound node are discarded instead of repopulating stale application state after `bindingRevision` changes.
+
+### Names in AutoByteus's language (autobyteus-1001)
+
+An application's package may give its name and description in other languages (`translations`,
+[`application.json`](../../autobyteus-server-ts/docs/modules/applications.md#applicationjson)). The node sends them with
+the manifest's own texts; `applicationStore` keeps what it sent to itself and returns shown applications only:
+`applications`, `unavailableApplications` and the detail records are computed from it and the window's language with
+`applicationTextOf` (that language's text, else the manifest's, for each of the two). So every screen that reads the
+store is translated, and a language switch changes all of them at once with no new read and no reload of an open
+application page.
+
+- **A name another record kept** (a run's owner, a folder of the run list, a computer's owner, the owner of an agent or a
+  team, a Key Vault secret's owner) is shown through `applicationStore.nameOf(applicationId, recordedName)`: the shown
+  name of an installed application, runnable or refused, else the recorded one. `utils/definitionOwnership.ts` and
+  `utils/catalog/agentDefinitionOriginGroups.ts` take `nameOf` from their callers. The replace question uses
+  `namesOfInstall`, as the cards do. Search in Agents and Agent Teams finds an application by either name.
+- **Order:** lists of applications, the groups of the Agents page and the applications in Key Vault → Others are sorted
+  by the shown name in AutoByteus's language.
+- **When the list is read:** `ApplicationFullModeHost` reads it once the node sent its first running list, so these names
+  are right without a visit to Applications, and again when a running or shown application is missing from it (installed
+  in another window). A failed read is tried again at the next change of either.
+
+`tests/e2e/app-pages/application-name-language-probe.mjs` (`pnpm test:e2e:application-name-language`) walks these names on
+a built node in a real browser, and the phone case `MSP-1001-1` on a paired phone.
 
 ## Entering, Leaving And Stopping An Application (autobyteus-732)
 
@@ -213,8 +233,8 @@ That gate:
 - loads the application's launch view: per slot, the agent or team the app's package names, its package baseline and
   the saved run settings,
 - lets the user save run settings and the folder before entry,
-- keeps `Enter` disabled while setup is loading, saving, dirty, missing required saved state, or not runnable on the
-  bound node, with the plain reason under it, and
+- keeps `Enter` disabled while setup is loading, saving, dirty, missing required saved state, or while the package or a
+  saved choice is not valid, with the plain reason under it (no agent runtime is asked, autobyteus-68), and
 - only allows host launch after the setup panel reports `launch-ready`. A running application is entered as it is.
 
 The application page (`ApplicationShell.vue`, DEC-012) shows only what users need: the app's tile, name and description,
@@ -271,28 +291,22 @@ members with a field of their own are saved. Editor writes are a sparse `launchO
 saved setup the node cannot read stays visible and cannot launch; the server does not repair or delete it. Reset deletes
 only the saved setup, revealing the package baseline again.
 
-### When an application cannot run yet (autobyteus-55)
+### When an application cannot be entered (autobyteus-55, autobyteus-68)
 
-An application whose slot cannot run on the bound node (the runtime is not signed in or not available, a key is
-missing, the model is not offered, the saved choice no longer works) is not quarantined: its page loads and saves, and
-only launching is refused (see `../../autobyteus-server-ts/docs/modules/applications.md`).
+Three things keep an application from opening: its package is not valid (it is quarantined), a saved choice of an agent
+or team no longer works, or one of its required settings is missing. No agent runtime is asked (autobyteus-68): the
+page, Configure, the phone's list, Save and Reset read what is on the node's disk. A runtime that cannot run the
+application's agent (signed out, not installed, without its key, or no longer offering the model) is reported when the
+agent starts or gets its message, in the application and in the agents area, as for every other agent (see
+`../../autobyteus-server-ts/docs/modules/applications.md`). The page has no notice, sign-in button or "Check again" for
+a runtime.
 
-- **One notice** at the top of "Agents", on the page and in the Configure panel of an entered application:
-  what is missing, what it affects, the fixes, and **Check again**.
-  `applicationLaunchReadinessNotice.ts` builds it from each readiness issue's `scope`, `code` and `cause`, never from
-  its server sentence. Identical problems of several members or slots are one line. Visible text holds no application
-  id, slot key, member address, issue code or server sentence. Runtime names come from `agentRuntimeName`.
-- **Fixes, in this order:** choose another runtime or model (only for slots that cannot run for a runtime or model
-  reason and let the user choose), then the fix for what is missing: sign in; Settings → Key Vault; Settings → Agent
-  Runtimes; or, for a saved choice that no longer works, Reset to defaults or choose again.
-- **Sign in** (`ApplicationRuntimeSignInFix.vue`) reuses Studio's own sign-in (`useAgentRuntimes`, see `settings.md`).
-  Where this window can sign the runtime in, it is a button, and the page checks again by itself when the sign-in
-  finishes; otherwise it is the terminal command with Copy. The component only reads the runtimes and never starts a
-  check. A refused start says so and also shows the command; a sign-in that ends without signing in says so and keeps
-  the button.
-- **Check again** reads only the agents' setup. A slot with unsaved changes keeps its view and draft, other slots take
-  the new state (`adoptCheckedLaunchView`), and Settings drafts are not touched. A failed read changes nothing and says
-  so; a save or reset that answers meanwhile wins.
+- **One notice** at the top of "Agents", on the page and in the Configure panel of an entered application, when the node
+  reads the agents' setup as not runnable: what is wrong, what it affects and, for a saved choice that no longer works,
+  what to do (Reset to defaults, or choose again). `applicationLaunchReadinessNotice.ts` builds it from each readiness
+  issue's `scope` and `code`, never from its server sentence: one line for each agent or team whose saved choice no
+  longer works, and one general line when the issues are all of another kind. Visible text holds no application id,
+  slot key, member address, issue code or server sentence. The notice has no button and no link.
 - **Under Enter:** `applicationSetupGate.ts` shows the notice's short reason ("Can't run yet: …") after its other
   reasons (loading, saving, unsaved changes, settings).
 - **An agent or team the app's package names but the node cannot read** shows its name and no editor; the notice
@@ -351,9 +365,10 @@ Model choices in Agent and Team Launch Setup come from the backend's normalized
 offered catalog. An inherited or saved exact Claude `default` is instead a
 current-only value: the editors request its exact descriptor/schema from the
 backend and do not add it to new choices or rewrite it to the recommended
-sibling. Server readiness resolves that exact effective ID separately from
-offered membership, so an existing valid saved override remains `VALID` and
-`RUNNABLE` when `default` is filtered from new offers. `applicationLaunchProfile.ts`
+sibling. The server's setup view resolves no model ID and asks no runtime
+(autobyteus-68), so an existing valid saved override remains `VALID` and
+`RUNNABLE` when `default` is filtered from new offers; whether the runtime still
+takes the model, the agent's start says. `applicationLaunchProfile.ts`
 unwraps reactive `llmConfig` before cloning sparse saved Agent, Team-default,
 and member overrides into drafts; reopening a saved setup in a new page must
 not pass a Vue Proxy to `structuredClone` or lose the saved selection/config.
@@ -369,7 +384,8 @@ Such a run carries its owner (`application { applicationId name }` on run histor
 payloads; `useApplicationRunOwner`, recorded by the hydration services so a run opened by link knows it too). Its view is
 read-only: `ApplicationOwnedRunNotice.vue` replaces the message box (enter the app, or open its page when it is not
 running), no "+" for a new run, its settings read-only; its row has no delete (Archive stays). An application's own folder
-in the run list shows the app's tile and name, and offers no new run.
+in the run list shows the app's tile and name, and offers no new run. All of them show the app's name of today
+([Names in AutoByteus's language](#names-in-autobyteuss-language-autobyteus-1001)), not the one the run recorded.
 
 Since autobyteus-80 an application's runs live on the node's one run machinery, so the view and the run-list row show
 the run's real status and follow it live (working, idle, offline after it ended), for an agent run, a team run and its
@@ -427,7 +443,7 @@ The v4 query contract uses:
 The v4 bootstrap payload contains:
 
 - `host.origin`
-- `application { applicationId, localApplicationId, packageId, name }`
+- `application { applicationId, localApplicationId, packageId, name }` (`name` is the manifest's own, in every language)
 - top-level `iframeLaunchId`
 - `requestContext { applicationId }`
 - exact `transport` fields for backend request/response, backend notifications, optional custom backend WebSockets, and standard application-agent communication
@@ -500,8 +516,7 @@ mark of a card this window just changed.
   stop it as Stop does, with its agents and teams, and it starts again when the user enters it. Its conversations are
   kept. See [`applications.md`](../../autobyteus-server-ts/docs/modules/applications.md#package-source-presentation).
 - **Available** (`ApplicationAvailableCard.vue`, owner window): the list's applications this node has not
-  installed, with version, publisher and description in the app's language (`types/applicationListing.ts`,
-  `applicationListingTextOf`), and Install when compatible. An older listing says "Made for an older AutoByteus"
+  installed, with version, publisher and description in the app's language (`applicationTextOf`, `utils/application/applicationText.ts`), and Install when compatible. An older listing says "Made for an older AutoByteus"
   with no Install or minimum. An app needing a newer node says "Needs AutoByteus {minimum}+" if the verified
   listing supplies a valid `minimumAutoByteus`, otherwise "Needs a newer AutoByteus". This optional label does
   not decide compatibility; the node checks `requires`. The list is fetched when the page opens. A
@@ -542,7 +557,8 @@ unsupported notice, and `middleware/mobileFeatureGate.global.ts` sends the deskt
 
 - **Screens** (`components/mobile/applications/`, in the phone's `MobilePairedShell`; `useMobileNavigation` screens
   `applications` and `app`): `MobileApplicationsScreen` (`?screen=applications`, opened by **Applications** in the run
-  list's menu; one row per application with its icon, a "Running" chip, and "Not set up" for one that cannot run yet;
+  list's menu; one row per application with its icon, a "Running" chip, and "Not set up" for one whose saved setup or
+  required settings keep it from opening;
   nothing to install, update, remove or stop). An unavailable app still counts as installed:
   `MobileUnavailableApplicationRow` shows only the name and reason, with no tap action, diagnostic, instruction,
   version or listing request. The empty state requires both lists to be empty. `MobileApplicationHost` (`?screen=app&app=<id>`, mounted once for the paired
@@ -561,8 +577,9 @@ unsupported notice, and `middleware/mobileFeatureGate.global.ts` sends the deskt
   send the phone's header; `applicationHostTransport.ts` treats the path as opaque. The page's three WebSockets and the
   running list open for the phone with the pass or its `access_token`. Revoking the phone, or turning Phone Access off,
   closes them at once.
-- **Not set up** (AC-010, DEC-016, DEC-017): a missing runtime or model shows the desktop's notice text and Configure;
-  a missing key shows "Finish setting it up in AutoByteus on your computer." with Try again, because the phone never writes
+- **Not set up** (AC-010, DEC-016, DEC-017): a saved choice that no longer works, or a missing required setting, shows
+  the desktop's reason for it and Configure (no runtime is asked, so a signed-out runtime is not "Not set up",
+  autobyteus-68); a missing key shows "Finish setting it up in AutoByteus on your computer." with Try again, because the phone never writes
   a key. Configure has one Save over every agent or team and the settings (the phone's run Settings pattern), the Folder row as
   New run, and key rows that show only "Saved", "Not set" or "Can't be saved right now". A save that would set or clear a key
   is refused by the node (`APPLICATION_SECRET_OWNER_ONLY`). Above the agents and teams it shows the desktop's sentence about
@@ -575,8 +592,12 @@ unsupported notice, and `middleware/mobileFeatureGate.global.ts` sends the deskt
 - **Dictation** (autobyteus-39): an app's chat has the microphone when the node has Voice Input on and the phone app can
   record; the rules and the notice are App chat dictation's above. The notice stands in the application bar between ← (its
   "Applications" label is read but not drawn meanwhile) and ⋮; ⋮ and ← discard a recording.
+- **Computers** (autobyteus-986): the page lists its application's computers and shows their screens, as in Studio. Take
+  over, or a tap on the picture, opens the phone's desktop viewer over the application, which zooms, types and pastes; so
+  does **Maximize** of the SDK's computer viewer (autobyteus-995), in View only
+  ([An application's computer on the phone](./remote_access.md#an-applications-computer-on-the-phone)).
 - **Stays on the computer:** installing, updating and removing applications, Stop, the backend Reload (the phone's Reload page
-  loads the page again and leaves the backend running), link trust settings, the page's computers and keys.
+  loads the page again and leaves the backend running), link trust settings and keys.
 - **Tests:** web specs next to the components; `tests/e2e/phone/mobile-applications-781-cases.mjs` (MSP-781-1..8, part of
   `pnpm test:e2e:mobile-shell`), `mobile-applications-789-cases.mjs` (MSP-789-1..2, and MSP-86-1: Configure's sentence about
   new and existing conversations) and `mobile-applications-39-cases.mjs` (MSP-39-1, dictation in an app's chat; the desktop

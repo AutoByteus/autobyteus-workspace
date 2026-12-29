@@ -172,14 +172,7 @@ describe("Brief Studio production application Agent Tool through MCP", () => {
     const builtInRoot = path.join(tempRoot, "built-in");
     const appDataRoot = path.join(tempRoot, "app-data");
     await fs.mkdir(builtInRoot, { recursive: true });
-    const provider = new FileApplicationBundleProvider(
-      { getAppRootDir: () => builtInRoot } as never,
-      {
-        getBuiltInRootPath: () => builtInRoot,
-        listAdditionalRootPaths: () => [IMPORTABLE_PACKAGE_ROOT],
-      } as never,
-      { listPackageRecords: async () => [] } as never,
-    );
+    const provider = new FileApplicationBundleProvider();
     const registrySnapshot = packageRegistrySnapshot(builtInRoot);
     const bundleService = new ApplicationBundleService({
       provider,

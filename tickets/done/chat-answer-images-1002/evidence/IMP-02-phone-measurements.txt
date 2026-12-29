@@ -1,0 +1,210 @@
+# check: IMP-02
+# command: cases MSP-1002-1 and MSP-1002-2 of the run in IMP-02-phone-probe.txt, their recorded measurements
+# commit: 52cd33cc08
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-29 08:10 CET
+{
+ "MSP-1002-1": {
+  "result": "Pass",
+  "seconds": 23.9,
+  "arrivedAt": {
+   "Outside": 1867,
+   "Inside": 3575,
+   "Spaced": 5505,
+   "Uri": 7195
+  },
+  "feedRecord": [
+   {
+    "shown": 0,
+    "fromBottom": 12
+   },
+   {
+    "shown": 0,
+    "fromBottom": 0
+   },
+   {
+    "shown": 1,
+    "fromBottom": 0
+   },
+   {
+    "shown": 1,
+    "fromBottom": 0
+   },
+   {
+    "shown": 2,
+    "fromBottom": 0
+   },
+   {
+    "shown": 2,
+    "fromBottom": 0
+   },
+   {
+    "shown": 3,
+    "fromBottom": 0
+   },
+   {
+    "shown": 3,
+    "fromBottom": 0
+   },
+   {
+    "shown": 4,
+    "fromBottom": 0
+   }
+  ],
+  "samples": [
+   {
+    "at": 178,
+    "shown": []
+   },
+   {
+    "at": 1867,
+    "shown": [
+     "Outside"
+    ]
+   },
+   {
+    "at": 3575,
+    "shown": [
+     "Outside",
+     "Inside"
+    ]
+   },
+   {
+    "at": 5505,
+    "shown": [
+     "Outside",
+     "Inside",
+     "Spaced"
+    ]
+   },
+   {
+    "at": 7195,
+    "shown": [
+     "Outside",
+     "Inside",
+     "Spaced",
+     "Uri"
+    ]
+   }
+  ],
+  "settled": {
+   "fromBottom": 0,
+   "scrollTop": 2755,
+   "images": [
+    {
+     "alt": "Outside",
+     "width": 900,
+     "height": 600,
+     "src": "blob",
+     "error": null
+    },
+    {
+     "alt": "Inside",
+     "width": 900,
+     "height": 600,
+     "src": "blob",
+     "error": null
+    },
+    {
+     "alt": "Gone",
+     "width": 0,
+     "height": 0,
+     "src": null,
+     "error": "load-failed"
+    },
+    {
+     "alt": "Spaced",
+     "width": 900,
+     "height": 600,
+     "src": "blob",
+     "error": null
+    },
+    {
+     "alt": "Uri",
+     "width": 900,
+     "height": 600,
+     "src": "blob",
+     "error": null
+    }
+   ]
+  },
+  "requests": [
+   {
+    "address": "/rest/node-files/content",
+    "type": "fetch",
+    "status": 200,
+    "keyInHeader": true,
+    "keyInUrl": false
+   },
+   {
+    "address": "/rest/node-files/content",
+    "type": "fetch",
+    "status": 200,
+    "keyInHeader": true,
+    "keyInUrl": false
+   },
+   {
+    "address": "/rest/node-files/content",
+    "type": "fetch",
+    "status": 404,
+    "keyInHeader": true,
+    "keyInUrl": false
+   },
+   {
+    "address": "/rest/node-files/content",
+    "type": "fetch",
+    "status": 200,
+    "keyInHeader": true,
+    "keyInUrl": false
+   },
+   {
+    "address": "/rest/node-files/content",
+    "type": "fetch",
+    "status": 200,
+    "keyInHeader": true,
+    "keyInUrl": false
+   }
+  ],
+  "reader": {
+   "shownBefore": [],
+   "before": 219,
+   "fromBottomBefore": 512,
+   "after": 219,
+   "fromBottomAfter": 1386,
+   "allShown": true
+  },
+  "remote": {
+   "alt": "OnZeta",
+   "width": 0,
+   "height": 0,
+   "src": null,
+   "error": "other-node"
+  },
+  "remoteReads": []
+ },
+ "MSP-1002-2": {
+  "result": "Pass",
+  "seconds": 8.7,
+  "images": [
+   {
+    "alt": "Desktop",
+    "width": 900,
+    "height": 600,
+    "src": "/rest/node-files/content"
+   },
+   {
+    "alt": "DesktopUri",
+    "width": 900,
+    "height": 600,
+    "src": "/rest/node-files/content"
+   }
+  ],
+  "reads": [
+   {
+    "route": "/rest/node-files/content",
+    "status": 200
+   }
+  ],
+  "fromBottom": 0
+ }
+}

@@ -1,0 +1,19 @@
+# Check: API-14: the node desktop forwarder
+# Commit: 299c3266da (code), dff559d2b0 (HEAD)
+# Environment: macOS 26.7.5, temporary harness, not part of the repository
+# Date: 2026-12-28
+// TEMPORARY (autobyteus-986 round 2, API-14): the node desktop of the journey node. A unix socket whose connections go to
+// the screen server of the computer whose port stands in desk.port. Logs only times of opening and closing.
+import fs from 'node:fs';
+import net from 'node:net';
+const SOCKET = '/tmp/a986-api/desk.sock';
+fs.rmSync(SOCKET, { force: true });
+net.createServer((client) => {
+  const port = Number(fs.readFileSync('/tmp/a986-api/desk.port', 'utf8'));
+  const upstream = net.connect(port, '127.0.0.1');
+  console.log(`${new Date().toISOString()} open -> ${port}`);
+  client.pipe(upstream).pipe(client);
+  const end = () => { client.destroy(); upstream.destroy(); };
+  client.on('error', end); upstream.on('error', end);
+  client.on('close', () => { console.log(`${new Date().toISOString()} close`); end(); });
+}).listen(SOCKET, () => console.log('listening'));

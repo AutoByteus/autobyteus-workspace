@@ -1,27 +1,32 @@
 import { expect } from "vitest";
 
 /**
- * The checks that an application whose bundled default (Codex App Server, signed out) cannot run is still set up-able
- * (autobyteus-55), shared by the startup case and the import/reload case: its setup is served, each host issue says in
- * `cause` what is missing, launches stay refused, and the user's other choice saves and runs without a restart.
+ * The checks that an application whose bundled default (Codex App Server, signed out) cannot run is set up as any other
+ * (autobyteus-55, autobyteus-68), shared by the startup case and the import/reload case: its setup is served and reads
+ * runnable, the user's other choice saves without a restart, and reading, saving and resetting ask no runtime.
  */
 
 export type SetupRest = (method: "GET" | "POST" | "PUT" | "DELETE", route: string, body?: unknown) => Promise<{ status: number; body: any }>;
 
 type LaunchView = {
-  readiness: { status: string; issues: Array<{ code: string; scope: string; memberAddress?: string; message: string; cause?: unknown }> };
-  slots: Array<{ slot: { slotKey: string; defaultExecutionResourceRef: unknown }; resourceName: string; effectiveConfiguration: { leaves: Array<{ memberAddress: string; displayName: string; agentDefinitionId: string }> } }>;
+  readiness: { status: string; issues: unknown[] };
+  slots: Array<{ slot: { slotKey: string; defaultExecutionResourceRef: unknown }; resourceName: string; effectiveConfiguration: { leaves: Array<{ memberAddress: string; displayName: string; agentDefinitionId: string; runtimeKind: string }> } }>;
 };
 
 export const CODEX = "codex_app_server";
 export const CLAUDE = "claude_agent_sdk";
 export const CLAUDE_MODEL = "claude-fake-sonnet";
-export const CODEX_SIGNED_OUT_MESSAGE = "Codex App Server authentication is unavailable: no logged-in account.";
+
+/** Every start of a scripted runtime program that is more than a version read, as `<runtime> <args>` (cli-calls.log). */
+export const runtimeAsks = (cliCallsLog: string | null): string[] => (cliCallsLog ?? "").split("\n").filter(Boolean)
+  .map((line) => line.split(" ").slice(2).join(" ")).filter((call) => !call.endsWith("--version"));
 
 export const createSetupChecks = (input: Readonly<{
   rest: SetupRest;
   applicationId: string;
   setAccount: (runtime: "codex" | "claude", state: "signedIn" | "signedOut") => void;
+  /** What runtimes were asked so far (`runtimeAsks`). */
+  asked: () => string[];
 }>) => {
   const id = encodeURIComponent(input.applicationId);
   const base = `/applications/${id}`;
@@ -33,14 +38,11 @@ export const createSetupChecks = (input: Readonly<{
     return response.body as LaunchView;
   };
 
-  const expectSignedOutCodexView = async (label: string): Promise<LaunchView> => {
+  /** The signed-out default reads as runnable: whether Codex can run it is for the start and the turn to say. */
+  const expectRunnableDefaultView = async (label: string): Promise<LaunchView> => {
     const current = await view();
-    expect(current.readiness.status, label).toBe("HOST_REQUIREMENT_MISSING");
-    expect(current.readiness.issues.map((entry) => [entry.scope, entry.code, entry.memberAddress, entry.message, entry.cause]), label)
-      .toEqual(["/", "/researcher", "/writer"].map((address) => [
-        "HOST_CAPABILITY", "RUNTIME_AUTHENTICATION_UNAVAILABLE", address, CODEX_SIGNED_OUT_MESSAGE,
-        { kind: "SIGN_IN_REQUIRED", runtimeKind: CODEX },
-      ]));
+    expect(current.readiness, label).toEqual({ status: "RUNNABLE", issues: [] });
+    expect(current.slots[0]!.effectiveConfiguration.leaves.map((leaf) => leaf.runtimeKind), label).toEqual([CODEX, CODEX]);
     return current;
   };
 
@@ -60,36 +62,28 @@ export const createSetupChecks = (input: Readonly<{
   };
   const putClaude = (current: LaunchView) => putChoice(current, CLAUDE, CLAUDE_MODEL);
 
-  /** The application's setup works, the choices save, launches stay refused until a slot can run, no restart. */
+  /** The application's setup works, another choice saves and a reset returns to the default: no restart, no runtime asked. */
   const expectSetupServedWithoutDefaultRuntime = async (): Promise<void> => {
-    // The application is available: its setup is read (before the fix: 503 QUARANTINED).
-    const signedOut = await expectSignedOutCodexView("signed-out default");
+    const before = input.asked();
+    // The application is available: its setup is read (before autobyteus-55: 503 QUARANTINED).
+    const signedOut = await expectRunnableDefaultView("signed-out default");
     const status = await input.rest("GET", `${base}/backend/status`);
     expect(status.status, brief(status.body)).toBe(200);
 
-    // A choice that cannot run either saves, stays not runnable and says what is missing for that runtime.
+    // Another runtime saves, signed out too, and is what the setup shows.
     input.setAccount("claude", "signedOut");
-    const unrunnable = await putClaude(signedOut);
-    expect(unrunnable.status, brief(unrunnable.body)).toBe(200);
-    const claudeOut = await view();
-    expect(claudeOut.readiness.status).toBe("HOST_REQUIREMENT_MISSING");
-    expect(new Set(claudeOut.readiness.issues.map((entry) => JSON.stringify(entry.cause))))
-      .toEqual(new Set([JSON.stringify({ kind: "SIGN_IN_REQUIRED", runtimeKind: CLAUDE })]));
-
-    // A choice the node can run: the save is accepted and the setup is runnable, with Codex still signed out.
-    input.setAccount("claude", "signedIn");
-    const saved = await putClaude(claudeOut);
+    const saved = await putClaude(signedOut);
     expect(saved.status, brief(saved.body)).toBe(200);
     expect(saved.body.readiness, brief(saved.body)).toEqual({ status: "RUNNABLE", issues: [] });
-    expect((await view()).readiness).toEqual({ status: "RUNNABLE", issues: [] });
+    expect((await view()).slots[0]!.effectiveConfiguration.leaves.map((leaf) => leaf.runtimeKind)).toEqual([CLAUDE, CLAUDE]);
 
-    // Reset to package defaults: back to the signed-out Codex default, then sign in (no restart): runnable.
+    // Reset to package defaults: back to the Codex default.
     const removed = await input.rest("DELETE", `${base}/execution-resource-configurations/${signedOut.slots[0]!.slot.slotKey}`);
     expect(removed.status, brief(removed.body)).toBe(200);
-    await expectSignedOutCodexView("after reset");
-    input.setAccount("codex", "signedIn");
-    expect((await view()).readiness).toEqual({ status: "RUNNABLE", issues: [] });
-    input.setAccount("codex", "signedOut");
+    await expectRunnableDefaultView("after reset");
+
+    expect(input.asked(), "reading, saving and resetting the setup ask no runtime").toEqual(before);
+    input.setAccount("claude", "signedIn");
   };
 
   /** A drafting run launched as Brief Studio's own UI launches it: a brief, then `launchDraftRun` on its backend. */
@@ -104,5 +98,5 @@ export const createSetupChecks = (input: Readonly<{
       { input: { briefId: created.body.result.data.createBrief.briefId } })).body;
   };
 
-  return { view, putChoice, launchDraft, expectSignedOutCodexView, expectSetupServedWithoutDefaultRuntime };
+  return { view, putChoice, launchDraft, expectRunnableDefaultView, expectSetupServedWithoutDefaultRuntime };
 };

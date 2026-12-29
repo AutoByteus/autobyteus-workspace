@@ -1,0 +1,31 @@
+# check: IMP-07
+# command: (cd autobyteus-server-ts; RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND=/Users/normy/autobyteus_org/autobyteus-worktrees/delegated-failure-status-998/autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs pnpm exec vitest run tests/e2e/projects/projects/delegated-copy-model-change.e2e.test.ts --no-watch)
+# commit: 07cd5913bd
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-29 05:26 CET, load 27.09 28.17 20.69
+# excerpt: result lines of the full log
+
+ ✓ tests/e2e/projects/projects/delegated-copy-model-change.e2e.test.ts (20 tests) 123891ms
+     ✓ DCM-001 / DCM-002 / DCM-003: a live Team run's agent and Team copies, then a stopped run's combined Save  3565ms
+     ✓ DCM-004: the standalone Agent root stops a copy, saves its choice and resumes it on that model  1359ms
+     ✓ DCM-005: the Org root: an agent copy and a Team copy are stopped, changed and resumed; an outside address is not found; the view publishes the choice; a later copy uses normal resolution  2772ms
+     ✓ DCM-006: Stop of a Team copy interrupts a member mid-turn and keeps its nested copy (a run of its own) and the PM and another copy running; a root-only patch leaves members unchanged  16117ms
+     ✓ DCM-008: one member of a Team copy gets its own model: it resumes on it in the same conversation while its teammates keep theirs; separate root and reviewer writes leave other members untouched  3463ms
+     ✓ DCM-007: a copy woken while edited refuses the Save and keeps nothing; invalid settings are refused; the Team stream publishes the choice; a provider refusal at resume is visible and recoverable in the same conversation  1874ms
+     ✓ DCM-009: team root: a stopped agent copy switches its agent runtime; the next message archives exactly the AGY agent's records as one segment and starts Grok under one marker  4257ms
+     ✓ DCM-009: org root: a stopped agent copy switches its agent runtime; the next message archives exactly the AGY agent's records as one segment and starts Grok under one marker  4232ms
+     ✓ DCM-009: agent root: a stopped agent copy switches its agent runtime; the next message archives exactly the AGY agent's records as one segment and starts Grok under one marker  4161ms
+     ✓ DCM-010: team root: a stopped agent copy saved onto the Claude Agent SDK runtime follows the CLI's current model list; each refusal says what to do and saves nothing  1222ms
+     ✓ DCM-010: agent root: a stopped agent copy saved onto the Claude Agent SDK runtime follows the CLI's current model list; each refusal says what to do and saves nothing  985ms
+     ✓ DCM-729: interrupt only with permission, report interrupted even on release refusal (false)  10601ms
+     ✓ DCM-729: interrupt only with permission, report interrupted even on release refusal (true)  8742ms
+     ✓ DCM-730: the manager can change a running agent and a whole Team only with permission; reads leave both stopped  14767ms
+     ✓ DCM-731: teammate delivery waits for the live Settings write before activating the stopped worker  1620ms
+     ✓ DCM-732: a user message during a tool's whole-Team Save restores after the end record, on the new choice  2211ms
+     ✓ DCM-733: three-member status, all-or-none validation and a stopped reviewer's runtime switch with effort  33698ms
+     ✓ DCM-734: idle individual change interlocks a user message; the wrong sender and shape cannot update it  2788ms
+     ✓ DCM-735: only the opted-in Team member sees the delegated run tools over MCP  1111ms
+     ✓ DCM-736: a teammate cannot wake a stopped member on a retired model; delivery recovers when offered  1341ms
+ Test Files  1 passed (1)
+      Tests  20 passed (20)
+exit 0

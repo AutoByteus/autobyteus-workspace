@@ -76,13 +76,14 @@
 import { computed } from 'vue'
 import { Icon } from '@iconify/vue'
 import { useLocalization } from '~/composables/useLocalization'
-import { applicationListingTextOf, type ApplicationListingItem } from '~/types/applicationListing'
+import type { ApplicationListingItem } from '~/types/applicationListing'
+import { applicationTextOf } from '~/utils/application/applicationText'
 
 const props = defineProps<{ item: ApplicationListingItem; canInstall: boolean; pending: string | null; failure: string | null }>()
 defineEmits<{ install: [listingId: string] }>()
 const { t: $t, resolvedLocale } = useLocalization()
 
-const shown = computed(() => applicationListingTextOf(props.item, String(resolvedLocale.value ?? 'en')))
+const shown = computed(() => applicationTextOf(props.item, String(resolvedLocale.value ?? 'en')))
 const initials = computed(() => {
   const parts = shown.value.name.trim().split(/\s+/).filter(Boolean).slice(0, 2)
   if (parts.length === 0) return 'AP'

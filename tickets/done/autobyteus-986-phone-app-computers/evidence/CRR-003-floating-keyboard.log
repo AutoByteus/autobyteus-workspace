@@ -1,0 +1,79 @@
+Check: CRR-003, a floating keyboard and Android's Back against the "keyboard put away" rule
+Steps: the real `autobyteus-web/composables/mobile/useKeyboardHeight.ts` (299c3266da) in a small test page with one text field,
+  opened in Chrome on a throwaway Android 15 emulator with Gboard 14.2.09; adb taps. Not the AutoByteus app, no noVNC.
+Date: 2026-12-28
+First part: the page blurs the field on the put-away report, as MobileDesktopViewer does.
+Part from "NOBLUR" on: the same report, but the field is not blurred.
+Look for: "== floating": PUT-AWAY and blur (the keyboard closed, InputShown false); "== Keyboard again": opens floating, no PUT-AWAY.
+  "ROUND2": Back, then the page's Keyboard button opens the keyboard again without the blur; "floating3": typing goes on.
+Voice typing did not start on this emulator ("== mic"), and this Gboard has no small voice bar: not measured.
+A first try in the "NOBLUR" part missed the page's button (the page had moved sideways): ignore its last two steps.
+In "ROUND2", the step "floating, noblur" hit Gboard's Translate instead: ignore it.
+---
+3975525 {"kind":"focus","vv":783,"inner":1420,"focus":"TEXTAREA"}
+3976862 {"kind":"resize","vv":471,"inner":1420,"focus":"TEXTAREA"}
+3977004 {"kind":"height","vv":471,"inner":1420,"focus":"TEXTAREA","height":312}
+== floating
+4002223 {"kind":"resize","vv":759,"inner":1420,"focus":"TEXTAREA"}
+4002520 {"kind":"blur","vv":759,"inner":1420,"focus":"BODY"}
+4002645 {"kind":"PUT-AWAY","vv":759,"inner":1420,"focus":"TEXTAREA"}
+4002646 {"kind":"height","vv":759,"inner":1420,"focus":"BODY","height":0}
+4002709 {"kind":"resize","vv":735,"inner":1376,"focus":"BODY"}
+4002710 {"kind":"resize","vv":783,"inner":1420,"focus":"BODY"}
+== Keyboard again
+4008515 {"kind":"focus","vv":783,"inner":1420,"focus":"TEXTAREA"}
+4009219 {"kind":"resize","vv":759,"inner":1420,"focus":"TEXTAREA"}
+4009342 {"kind":"height","vv":759,"inner":1420,"focus":"TEXTAREA","height":24}
+4009414 {"kind":"height","vv":735,"inner":1376,"focus":"TEXTAREA","height":48}
+4009445 {"kind":"resize","vv":735,"inner":1376,"focus":"TEXTAREA"}
+4030010 {"kind":"resize","vv":759,"inner":1376,"focus":"TEXTAREA"}
+4030012 {"kind":"height","vv":759,"inner":1376,"focus":"TEXTAREA","height":24}
+4030468 {"kind":"height","vv":783,"inner":1420,"focus":"TEXTAREA","height":0}
+4030473 {"kind":"resize","vv":783,"inner":1420,"focus":"TEXTAREA"}
+== docked again
+4044460 {"kind":"resize","vv":489,"inner":1420,"focus":"TEXTAREA"}
+4044505 {"kind":"height","vv":489,"inner":1420,"focus":"TEXTAREA","height":294}
+4044505 {"kind":"resize","vv":471,"inner":1420,"focus":"TEXTAREA"}
+4044505 {"kind":"height","vv":471,"inner":1420,"focus":"TEXTAREA","height":312}
+== mic
+4067590 {"kind":"blur","vv":471,"inner":1420,"focus":"TEXTAREA"}
+4067785 {"kind":"resize","vv":783,"inner":1420,"focus":"TEXTAREA"}
+4067796 {"kind":"PUT-AWAY","vv":783,"inner":1420,"focus":"TEXTAREA"}
+4067827 {"kind":"height","vv":783,"inner":1420,"focus":"BODY","height":0}
+4071029 {"kind":"resize","vv":783,"inner":1420,"focus":"BODY"}
+== NOBLUR open
+4073645 {"kind":"focus","vv":783,"inner":1420,"focus":"TEXTAREA"}
+4073658 {"kind":"height","vv":783,"inner":1420,"focus":"TEXTAREA","height":56}
+4075646 {"kind":"resize","vv":471,"inner":1420,"focus":"TEXTAREA"}
+4075663 {"kind":"height","vv":471,"inner":1420,"focus":"TEXTAREA","height":368}
+== Back
+4078247 {"kind":"resize","vv":783,"inner":1420,"focus":"TEXTAREA"}
+4078249 {"kind":"PUT-AWAY","vv":783,"inner":1420,"focus":"TEXTAREA"}
+4078257 {"kind":"height","vv":783,"inner":1420,"focus":"TEXTAREA","height":56}
+== Keyboard after Back, field still focused
+4081914 {"kind":"blur","vv":783,"inner":1420,"focus":"BODY"}
+4081931 {"kind":"height","vv":783,"inner":1420,"focus":"BODY","height":0}
+== floating, noblur
+== ROUND2 open
+4101566 {"kind":"focus","vv":783,"inner":1420,"focus":"TEXTAREA"}
+4101572 {"kind":"height","vv":783,"inner":1420,"focus":"TEXTAREA","height":56}
+4102051 {"kind":"resize","vv":471,"inner":1420,"focus":"TEXTAREA"}
+4102065 {"kind":"height","vv":471,"inner":1420,"focus":"TEXTAREA","height":368}
+== Back
+4106030 {"kind":"resize","vv":783,"inner":1420,"focus":"TEXTAREA"}
+4106033 {"kind":"PUT-AWAY","vv":783,"inner":1420,"focus":"TEXTAREA"}
+4106044 {"kind":"height","vv":783,"inner":1420,"focus":"TEXTAREA","height":56}
+== Keyboard after Back, field still focused
+4109132 {"kind":"blur","vv":783,"inner":1420,"focus":"BODY"}
+4109132 {"kind":"height","vv":783,"inner":1420,"focus":"BODY","height":0}
+4109138 {"kind":"height","vv":783,"inner":1420,"focus":"TEXTAREA","height":56}
+4109139 {"kind":"focus","vv":783,"inner":1420,"focus":"TEXTAREA"}
+4109263 {"kind":"resize","vv":471,"inner":1420,"focus":"TEXTAREA"}
+4109280 {"kind":"height","vv":471,"inner":1420,"focus":"TEXTAREA","height":368}
+== floating, noblur
+== floating3, noblur
+4131676 {"kind":"resize","vv":783,"inner":1420,"focus":"TEXTAREA"}
+4131688 {"kind":"PUT-AWAY","vv":783,"inner":1420,"focus":"TEXTAREA"}
+4131697 {"kind":"height","vv":783,"inner":1420,"focus":"TEXTAREA","height":56}
+4135978 {"kind":"input","vv":783,"inner":1420,"focus":"TEXTAREA","value":"h"}
+4135986 {"kind":"input","vv":783,"inner":1420,"focus":"TEXTAREA","value":"hi"}

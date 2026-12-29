@@ -1,0 +1,27 @@
+# AC-005 run of the moved and relisted tests
+# commit: c6f7f8ce80; changed test paths against it: 0
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, env -i with PATH HOME USER LOGNAME TMPDIR; no gate variable
+# date: 2026-12-28T09:31:48Z; files: 87
+# command: run-affected.sh <worktree> before affected-before.txt
+server-unit-integration: exit 0; 146s; load { 40.76 36.71 29.15 }
+e2e-agent-runtime-node-installs-container: exit 0; 3s; load { 47.11 38.09 29.68 }
+e2e-agent-runtimes-graphql: exit 0; 39s; load { 49.15 39.61 30.58 }
+e2e-agent-runtimes-running-agents: exit 0; 25s; load { 56.23 41.94 31.67 }
+e2e-agent-runtimes-sign-in-before-check: exit 0; 13s; load { 58.76 43.29 32.34 }
+e2e-application-account-switch: exit 0; 111s; load { 28.53 36.66 31.04 }
+e2e-available-agent-runtimes-graphql: exit 0; 124s; load { 22.06 33.07 30.49 }
+e2e-available-agent-runtimes-live-agents: exit 0; 13s; load { 18.50 31.74 30.06 }
+e2e-claude-sign-in-with-inherited-api-key: exit 0; 11s; load { 17.20 31.03 29.82 }
+e2e-runtime-account-first-sign-in: exit 0; 18s; load { 24.01 31.61 30.06 }
+e2e-runtime-account-switch-agents: exit 0; 275s; load { 30.99 31.03 30.36 }
+e2e-runtime-account-switch-by-agent-members: exit 0; 26s; load { 27.97 30.27 30.10 }
+e2e-runtime-account-switch-by-agent-timing: exit 0; 85s; load { 25.16 29.78 29.99 }
+e2e-runtime-account-switch-by-agent: exit 0; 38s; load { 35.98 31.94 30.76 }
+e2e-runtime-account-switch-every-runtime: exit 0; 33s; load { 40.88 33.60 31.41 }
+e2e-runtime-account-switch-org-units: exit 0; 58s; load { 51.20 37.84 33.14 }
+e2e-runtime-account-switch-restart-built-server: exit 0; 51s; load { 34.18 35.32 32.48 }
+e2e-runtime-accounts-graphql: exit 0; 24s; load { 33.85 35.18 32.51 }
+e2e-runtime-capability-graphql: exit 0; 10s; load { 35.64 35.53 32.67 }
+web-nuxt: exit 0; 17s; load { 36.44 35.69 32.77 }
+web-probe: exit 0; 158s; load { 39.42 40.17 35.30 }
+done

@@ -1,0 +1,37 @@
+Case: API-68-17
+Command: bash -c pnpm -C autobyteus-web test:e2e:mobile-shell --cases=MSP-986-1,MSP-986-2,MSP-986-3,MSP-986-4,MSP-986-5,MSP-986-6,MSP-986-7,MSP-986-8,MSP-986-9,MSP-986-10,MSP-986-11 --output-dir=/home/ryan-ai/hdd_drive/autobyteus_org/scratch-68-api-e2e/phone-986 2>&1 | grep -v '^\s*$' | tail -60; exit ${PIPESTATUS[0]}
+Commit: 3d3afbd332 (6 tracked files modified)
+Environment: Linux x64, Node v22.23.2, env -i with a temporary HOME; no provider keys
+Date: 2026-12-29 12:46
+
+! Corepack is about to download https://registry.npmjs.org/pnpm/-/pnpm-10.28.2.tgz
+> autobyteus@1.5.22-beta.4 test:e2e:mobile-shell /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-68-application-open-runtime-status/autobyteus-web
+> node tests/e2e/phone/mobile-shell-probe.mjs --cases=MSP-986-1,MSP-986-2,MSP-986-3,MSP-986-4,MSP-986-5,MSP-986-6,MSP-986-7,MSP-986-8,MSP-986-9,MSP-986-10,MSP-986-11 --output-dir=/home/ryan-ai/hdd_drive/autobyteus_org/scratch-68-api-e2e/phone-986
+(node:1755968) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+[mobile-shell] MSP-986-1 …
+[mobile-shell] MSP-986-1 Pass
+[mobile-shell] MSP-986-2 …
+[mobile-shell] MSP-986-2 Pass
+[mobile-shell] MSP-986-3 …
+[mobile-shell] MSP-986-3 Pass
+[mobile-shell] MSP-986-4 …
+[mobile-shell] MSP-986-4 Pass
+[mobile-shell] MSP-986-5 …
+[mobile-shell] MSP-986-5 Pass
+[mobile-shell] MSP-986-8 …
+[mobile-shell] MSP-986-8 Pass
+[mobile-shell] MSP-986-11 …
+[mobile-shell] MSP-986-11 Pass
+[mobile-shell] MSP-986-9 …
+[mobile-shell] MSP-986-9 Fail: AC-009 a tap on the earlier page's picture arrives once at its place
+[mobile-shell] MSP-986-10 …
+[mobile-shell] MSP-986-10 Pass
+[mobile-shell] MSP-986-6 …
+[mobile-shell] MSP-986-6 Pass
+[mobile-shell] MSP-986-7 …
+[mobile-shell] MSP-986-7 Pass
+mobile-shell probe: Fail
+ ELIFECYCLE  Command failed with exit code 1.
+
+exit: 1  finished: 2026-12-29 12:48

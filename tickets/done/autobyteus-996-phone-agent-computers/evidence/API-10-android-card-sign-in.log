@@ -1,0 +1,68 @@
+# API-10  agent's kept computer: card Open -> viewer -> Control -> sign in -> back; finger-sized taps on Open
+# command: node android.mjs <steps> (temporary driver; copy in evidence/API-10-17-harness/)
+# commit: 44337673cf (product code identical to 08f12bb57a)
+# environment: own headless emulator AVD a996 (pixel_7, android-35, emulator-5580), debug APK from this commit; own journey node from this worktree on its own test engine VM; image autobyteus/chrome-vnc@sha256:665ba198007c
+# date: 2026-12-29 (times are UTC)
+# lines are the driver's MARK lines, some cut to the width the run printed
+# look for: "card tapped" sizeDp 48x27; "ok the sign-in page on the computer received the press" signedIn signer996; "after ←" streams []; taps at offsets open the viewer, the -60 dp body tap does not
+MARK 2026-12-29T08:09:34.857Z step pair
+MARK 2026-12-29T08:09:45.423Z shot 00-paired
+MARK 2026-12-29T08:09:45.506Z after pairing {"query":{},"history":1,"back":"none","viewer":null,"rows":null,"listText":null,"conversation":false,"runList":true}
+MARK 2026-12-29T08:09:45.506Z step openRun=A
+MARK 2026-12-29T08:09:50.915Z run A {"query":{"screen":"run"},"history":2,"back":"entry below","viewer":null,"rows":null,"listText":null,"conversation":true,"runList":true}
+MARK 2026-12-29T08:09:50.915Z step shot=API-10-1-conversation
+MARK 2026-12-29T08:09:51.120Z shot API-10-1-conversation
+MARK 2026-12-29T08:09:51.121Z done pair openRun=A shot=API-10-1-conversation
+MARK 2026-12-29T08:09:57.802Z step card=1
+MARK 2026-12-29T08:10:01.762Z card tapped {"sizeDp":"48x27","cards":2,"offsetDp":[0,0],"label":null,"after":{"query":{"screen":"desktop","computerId":"cmp_ead00c3bd1"},"history":3,"back":"entry below","viewer":{"mode":"view","full":"false","title":"Shop","status":"Connected · View only","connect":false},"rows":null,"listText":null,"conversation":false,"runList":true}}
+MARK 2026-12-29T08:10:01.762Z step viewer
+MARK 2026-12-29T08:10:03.532Z viewer {"screen":{"query":{"screen":"desktop","computerId":"cmp_ead00c3bd1"},"history":3,"back":"entry below","viewer":{"mode":"view","full":"false","title":"Shop","status":"Connected · View only","connect":false},"rows":null,"listText":null,"conversation":false,"runList":true},"streams":["view"]}
+MARK 2026-12-29T08:10:03.533Z step shot=API-10-2-viewer-from-card
+MARK 2026-12-29T08:10:03.782Z shot API-10-2-viewer-from-card
+MARK 2026-12-29T08:10:03.782Z step control
+MARK 2026-12-29T08:10:07.410Z in control {"screen":{"query":{"screen":"desktop","computerId":"cmp_ead00c3bd1"},"history":3,"back":"entry below","viewer":{"mode":"control","full":"false","title":"Shop","status":"Connected · Control","connect":false},"rows":null,"listText":null,"conversation":false,"runList":true},"streams":["control"]}
+MARK 2026-12-29T08:10:07.410Z step shot=API-10-3-control
+MARK 2026-12-29T08:10:07.671Z shot API-10-3-control
+MARK 2026-12-29T08:10:07.671Z step signIn=K/signer996
+MARK 2026-12-29T08:10:07.718Z ok the computer shows the sign-in form {"signedIn":null,"u":"","presses":0,"focused":"","w":945,"h":973}
+MARK 2026-12-29T08:10:12.655Z shot signin-typed-signer996
+MARK 2026-12-29T08:10:12.704Z ok a tap and typed text reach the computer {"signedIn":null,"u":"signer996","presses":1,"focused":"u","w":945,"h":973}
+MARK 2026-12-29T08:10:13.207Z ok the sign-in page on the computer received the press {"signedIn":"signer996"}
+MARK 2026-12-29T08:10:14.966Z shot signin-done-signer996
+MARK 2026-12-29T08:10:16.623Z step screenBack
+MARK 2026-12-29T08:10:19.803Z after ← {"screen":{"query":{"screen":"run"},"history":3,"back":"entry below","viewer":null,"rows":null,"listText":null,"conversation":true,"runList":true},"streams":[]}
+MARK 2026-12-29T08:10:19.803Z step shot=API-10-4-back
+MARK 2026-12-29T08:10:20.018Z shot API-10-4-back
+MARK 2026-12-29T08:10:20.018Z done card=1 viewer shot=API-10-2-viewer-from-card control shot=API-10-3-control signIn=K/signer996 screenBack shot=API-10-4-back
+MARK 2026-12-29T08:10:38.635Z step card=1/0/12
+MARK 2026-12-29T08:10:42.550Z card tapped {"sizeDp":"48x27","cards":2,"offsetDp":[0,12],"label":null,"after":{"query":{"screen":"desktop","computerId":"cmp_ead00c3bd1"},"back":"entry below","viewer":{"mode":"view","full":"false","title":"Shop","status":"Connected · View only","connect":false},"conversation":false}}
+MARK 2026-12-29T08:10:42.551Z step shot=API-10-5-tap-low
+MARK 2026-12-29T08:10:42.817Z shot API-10-5-tap-low
+MARK 2026-12-29T08:10:42.817Z step back
+MARK 2026-12-29T08:10:45.468Z after Android Back {"screen":{"query":{"screen":"run"},"back":"entry below","viewer":null,"conversation":true},"streams":[],"activity":"org.autobyteus.mobile/.MainActivity"}
+MARK 2026-12-29T08:10:45.468Z step card=1/0/-12
+MARK 2026-12-29T08:10:49.412Z card tapped {"sizeDp":"48x27","cards":2,"offsetDp":[0,-12],"label":null,"after":{"query":{"screen":"desktop","computerId":"cmp_ead00c3bd1"},"back":"entry below","viewer":{"mode":"view","full":"false","title":"Shop","status":"Connected · View only","connect":false},"conversation":false}}
+MARK 2026-12-29T08:10:49.412Z step back
+MARK 2026-12-29T08:10:52.061Z after Android Back {"screen":{"query":{"screen":"run"},"back":"entry below","viewer":null,"conversation":true},"streams":[],"activity":"org.autobyteus.mobile/.MainActivity"}
+MARK 2026-12-29T08:10:52.061Z step card=1/0/18
+MARK 2026-12-29T08:10:55.905Z card tapped {"sizeDp":"48x27","cards":2,"offsetDp":[0,18],"label":null,"after":{"query":{"screen":"desktop","computerId":"cmp_ead00c3bd1"},"back":"entry below","viewer":{"mode":"view","full":"false","title":"Shop","status":"Connected · View only","connect":false},"conversation":false}}
+MARK 2026-12-29T08:10:55.905Z step shot=API-10-6-tap-below
+MARK 2026-12-29T08:10:56.154Z shot API-10-6-tap-below
+MARK 2026-12-29T08:10:56.154Z step back
+MARK 2026-12-29T08:10:58.809Z after Android Back {"screen":{"query":{"screen":"run"},"back":"entry below","viewer":null,"conversation":true},"streams":[],"activity":"org.autobyteus.mobile/.MainActivity"}
+MARK 2026-12-29T08:10:58.809Z step card=1/0/-18
+MARK 2026-12-29T08:11:02.612Z card tapped {"sizeDp":"48x27","cards":2,"offsetDp":[0,-18],"label":null,"after":{"query":{"screen":"desktop","computerId":"cmp_ead00c3bd1"},"back":"entry below","viewer":{"mode":"view","full":"false","title":"Shop","status":"Connected · View only","connect":false},"conversation":false}}
+MARK 2026-12-29T08:11:02.612Z step back
+MARK 2026-12-29T08:11:05.270Z after Android Back {"screen":{"query":{"screen":"run"},"back":"entry below","viewer":null,"conversation":true},"streams":[],"activity":"org.autobyteus.mobile/.MainActivity"}
+MARK 2026-12-29T08:11:05.270Z step card=1/-28/0
+MARK 2026-12-29T08:11:09.161Z card tapped {"sizeDp":"48x27","cards":2,"offsetDp":[-28,0],"label":null,"after":{"query":{"screen":"desktop","computerId":"cmp_ead00c3bd1"},"back":"entry below","viewer":{"mode":"view","full":"false","title":"Shop","status":"Connected · View only","connect":false},"conversation":false}}
+MARK 2026-12-29T08:11:09.161Z step back
+MARK 2026-12-29T08:11:11.812Z after Android Back {"screen":{"query":{"screen":"run"},"back":"entry below","viewer":null,"conversation":true},"streams":[],"activity":"org.autobyteus.mobile/.MainActivity"}
+MARK 2026-12-29T08:11:11.812Z done card=1/0/12 shot=API-10-5-tap-low back card=1/0/-12 back card=1/0/18 shot=API-10-6-tap-below back card=1/0/-18 back card=1/-28/0 back
+MARK 2026-12-29T08:11:17.071Z step card=1/-60/0
+MARK 2026-12-29T08:11:20.851Z card tapped {"sizeDp":"48x27","cards":2,"offsetDp":[-60,0],"label":{"text":"Open","name":"Open computer"},"after":{"query":{"screen":"run"},"back":"entry below","viewer":null,"conversation":true}}
+MARK 2026-12-29T08:11:20.852Z step shot=API-10-7-tap-body
+MARK 2026-12-29T08:11:21.056Z shot API-10-7-tap-body
+MARK 2026-12-29T08:11:21.056Z step back
+MARK 2026-12-29T08:11:23.726Z after Android Back {"screen":{"query":{},"back":"none","viewer":null,"conversation":false},"streams":[],"activity":"org.autobyteus.mobile/.MainActivity"}
+MARK 2026-12-29T08:11:23.726Z done card=1/-60/0 shot=API-10-7-tap-body back

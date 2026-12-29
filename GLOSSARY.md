@@ -270,9 +270,12 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
   **desktop stream** in `src/desktop-streams/`). It is not
   the desktop app and not the user's own screen. A **viewer** is one client
   connection showing it; its **mode** is `view` ("View only") or `control`
-  ("Control"), fixed per stream. **Desktop full screen** is the phone
-  viewer's full screen (route `full=1`); in the Android app it also means
-  landscape and hidden system bars (shell-bridge message `desktopFullScreen`).
+  ("Control"), fixed per stream. The phone's **desktop viewer**
+  (`MobileDesktopViewer`) shows the node desktop or one computer: from the
+  phone's **Computers** view (autobyteus-996), from a `create_computer` card, or
+  of an open application. **Desktop full screen** is its full screen
+  (route `full=1`); in the Android app it also means landscape and hidden
+  system bars (shell-bridge message `desktopFullScreen`).
 - **Sibling:** a run shown at the same level as another run in the run tree
   (for example two runs one run delegated to). It is not a peer.
 
@@ -321,7 +324,8 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
   run's own raw traces, shown as one card at the turn, live and after a reload.
   The run's **Error** status shows for it while the failure is open, also on a
   stopped run (`last_turn_failed` beside `status`; `status: offline` still means
-  not live). **Continue** on the card posts the notice "Continue the task where
+  not live), and the tool `get_agent_status` gives its message as `reason`
+  (autobyteus-998). **Continue** on the card posts the notice "Continue the task where
   it was left off." (shown as "Continued after an error") and starts a new turn;
   "Switch model" switches the run's model first. One failure has one continue.
 - **Shown preface** (autobyteus-83): the runtime hand-over text an agent read in
@@ -553,6 +557,11 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
   `storage.runtimePath`). Not where its agents work.
 - **Application catalog:** the installed applications a node discovered from its package roots (what the Applications
   page shows). Not the application listing.
+- **Manifest name** (of an application, autobyteus-1001): `name` in its `application.json`, the default for every
+  language without its own text. Records that name an application keep it, and the application's page gets it when it
+  starts, whatever AutoByteus's language is.
+- **Shown name** (of an application, autobyteus-1001): the name AutoByteus's screens use: `translations.<language>.name`
+  of its `application.json` for AutoByteus's language, else the manifest name. The web computes it; nothing stores it.
 - **Required extension** (of an application, autobyteus-72): an extension id in `requiredExtensions` of
   `application.json`. It only informs: the application's screens and page say when it is not ready, and no entry,
   launch or update depends on it. Its states on a node: `ready`, `notInstalled`, `off`, `notReady`,
@@ -782,7 +791,10 @@ The Shared File System extension (autobyteus-834,
   Its screen shows in Studio's **Computers** tab (formerly "VNC Viewer"), one
   tile per computer of the viewed run, and in the desktop app the kept computers, above the node desktop tile
   (`/rest/computers`, `/ws/computer-desktop`, `src/computers/`), and an
-  application's computer also in that application's page (autobyteus-752). Not the user's
+  application's computer also in that application's page (autobyteus-752), on a
+  paired phone too (autobyteus-986). A paired phone's **Computers** view (a run's
+  ⋮ menu, autobyteus-996) lists the open run's computers, the kept ones and the
+  node desktop, and starts a stopped kept computer. Not the user's
   own machine, which this glossary and the docs also call "this computer"; it
   replaced autobyteus-581's "sandbox" (a word kept only for Chromium's,
   Electron's, the runtimes' and the iframes' sandboxes).
@@ -819,6 +831,10 @@ The Shared File System extension (autobyteus-834,
 - **Screen / desktop stream:** two aspects of one thing. *Screen* is what a person sees and operates of a computer
   (UI, SDK `showComputerScreen`, docs); *desktop stream* is its RFB-over-WebSocket transport (routes ending
   `…/desktop`, `COMPUTER_DESKTOP_*` closes, `DesktopStream`).
+- **Computer viewer:** the application SDK's ready-made part for an application's page: one computer's screen with its
+  controls, the state, Take over / Give back and Maximize (`mountComputerViewer`, entry `computer-viewer`). On a phone it
+  opens AutoByteus's own viewer of the computer (the desktop viewer, `MobileDesktopViewer`), which the SDK's code calls
+  the host's viewer.
 - **Removal reason:** why a temporary computer was removed: `destroyed_by_agent`, `closed_by_user`, `idle`, `removed_by_application`,
   `application_stopped`, `node_restarted`, `computer_engine_stopped` (the Computer Engine was turned off, updated or
   removed) (reported to the application in `COMPUTER_REMOVED` when the computer was ready), `application_removed`, `run_deleted` and `start_failed` (never reported).

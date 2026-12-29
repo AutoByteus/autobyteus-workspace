@@ -1,0 +1,52 @@
+Check: iPhone journey over LAN, every attempt in order
+Command: ios-run.sh <name> lan <app> <key> <computer> <tests> (xcodebuild test-without-building, Tmp986UITests); result lines only
+Commit: ba01e95da3 (code 0f588502d2)
+Environment: ENV-3, iOS 26.1 iPhone 17 simulator, AutoByteus iOS app, journey node over LAN
+Date: 2026-12-28
+Note: the failed testC attempts (CF, C2) were my screen-reading helper (app.screenshot() is cropped sideways); C3F is the corrected helper.
+
+== run A-pair
+MARK 1798443983302 AC-001 page picture; open streams: ["view"]
+Test Case '-[AutoByteusMobileUITests.Tmp986UITests testAPairsAndShowsTheLivePicture]' passed (20.148 seconds).
+** TEST EXECUTE SUCCEEDED **
+
+== run B-takeover
+MARK 1798444174503 AC-002 field at y=362, keyboard top y=573, screen height 874
+MARK 1798444175742 AC-002 button pressed; keyboard still open at that tap: true
+MARK 1798444220003 AC-005 rounds 0: gesture 0, tap 1 | 1: gesture 0, tap 1 | 2: gesture 0, tap 1 | 3: gesture 0, tap 1 | 4: gesture 0, tap 1 | 5: gesture 0, tap 1 | 6: gesture 0, tap 1 | 7: gesture 0, tap 1 | 8: gesture 0, tap 1 | 9: gesture 0, tap 1
+MARK 1798444227761 AC-003 streams after back: ["view"]
+Test Case '-[AutoByteusMobileUITests.Tmp986UITests testBTakesOverZoomsTypesTapsAndGivesBack]' passed (73.918 seconds).
+** TEST EXECUTE SUCCEEDED **
+
+== run CF
+autobyteus-ios/AutoByteusMobileUITests/Tmp986UITests.swift:410: error: -[AutoByteusMobileUITests.Tmp986UITests testCTurnedSidewaysInControl] : XCTAssertTrue failed - the tap sideways; the computer's page: ["f": hello986, "last": <__NSArrayI 0x600000d0fcc0>(
+Test Case '-[AutoByteusMobileUITests.Tmp986UITests testCTurnedSidewaysInControl]' failed (39.250 seconds).
+MARK 1798444433837 AC-013 open while away: []; new streams after return: 1
+Test Case '-[AutoByteusMobileUITests.Tmp986UITests testDLeavingTheAppWithThePagePicture]' passed (79.659 seconds).
+MARK 1798444482126 UC-008 open while locked: []; after unlock: ["view"]
+Test Case '-[AutoByteusMobileUITests.Tmp986UITests testELockingThePhoneDuringControl]' passed (49.889 seconds).
+Test Case '-[AutoByteusMobileUITests.Tmp986UITests testFTakesOverAgainAtOnce]' passed (48.091 seconds).
+** TEST EXECUTE FAILED **
+
+== run C2
+autobyteus-ios/AutoByteusMobileUITests/Tmp986UITests.swift:413: error: -[AutoByteusMobileUITests.Tmp986UITests testCTurnedSidewaysInControl] : XCTAssertTrue failed - the tap sideways; the computer's page: ["f": hello986, "h": 973, "ok": 1, "last": <__NSArrayI 0x600000d18570>(
+Test Case '-[AutoByteusMobileUITests.Tmp986UITests testCTurnedSidewaysInControl]' failed (39.126 seconds).
+** TEST EXECUTE FAILED **
+
+== run C3F
+MARK 1798444675707 full screen shown
+MARK 1798444683712 full screen ends
+Test Case '-[AutoByteusMobileUITests.Tmp986UITests testCTurnedSidewaysInControl]' passed (34.175 seconds).
+MARK 1798444731536 after quick take overs: page picture drawn=true after 669 ms, open streams ["view"]
+Test Case '-[AutoByteusMobileUITests.Tmp986UITests testFTakesOverAgainAtOnce]' passed (44.701 seconds).
+** TEST EXECUTE SUCCEEDED **
+
+== run A2
+MARK 1798444887253 AC-001 page picture; open streams: ["view"]
+Test Case '-[AutoByteusMobileUITests.Tmp986UITests testAPairsAndShowsTheLivePicture]' passed (21.433 seconds).
+** TEST EXECUTE SUCCEEDED **
+
+== run J
+MARK 1798444909979 AC-009 tap in the earlier page arrived once
+Test Case '-[AutoByteusMobileUITests.Tmp986UITests testJTheEarlierSdkApplication]' passed (15.054 seconds).
+** TEST EXECUTE SUCCEEDED **

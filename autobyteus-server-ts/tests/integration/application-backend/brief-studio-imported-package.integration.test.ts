@@ -437,18 +437,7 @@ describe("Brief Studio imported package integration", () => {
         appConfigProvider.resetForTests();
     appConfigProvider.initialize({ appDataDir: appDataRoot });
 
-    const provider = new FileApplicationBundleProvider(
-      {
-        getAppRootDir: () => builtInAppRoot,
-      } as never,
-      {
-        getBuiltInRootPath: () => builtInAppRoot,
-        listAdditionalRootPaths: () => [IMPORTABLE_PACKAGE_ROOT],
-      } as never,
-      {
-        listPackageRecords: async () => [],
-      } as never,
-    );
+    const provider = new FileApplicationBundleProvider();
 
     bundleService = new ApplicationBundleService({
       provider,

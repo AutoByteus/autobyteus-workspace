@@ -395,15 +395,17 @@ with stale shares.
 screen through the same input filter and stream bridge as the node desktop. Closes: 4400
 `COMPUTER_DESKTOP_INVALID_REQUEST` / `COMPUTER_DESKTOP_VIEWER_PROTOCOL`, 4404 `COMPUTER_DESKTOP_UNAVAILABLE` (no such
 computer, not ready, or removed), 4429 `COMPUTER_DESKTOP_TOO_MANY_VIEWERS` (one count with the node desktop: 4 on
-the node, 2 per phone), 4502 `COMPUTER_DESKTOP_DISCONNECTED` (the computer went away while viewed). Both routes are
-the owner's: a paired phone is refused (`NODE_ROUTE_NOT_PERMITTED`); phones come later (FU-739-05). Studio's
-Computers tab shows the viewed run's computers and, in the desktop app, the kept computers (a stopped one as a tile with
-Start) above the node desktop tile; the `create_computer` card offers **Open computer**
-(`autobyteus-web/docs/terminal.md`).
+the node, 2 per phone), 4502 `COMPUTER_DESKTOP_DISCONNECTED` (the computer went away while viewed). The stream is the
+owner's and a paired phone's (autobyteus-996); removing the phone or turning Phone Access off closes its open screens.
+Studio's Computers tab shows the viewed run's computers and, in the desktop app, the kept computers (a stopped one as a
+tile with Start) above the node desktop tile. A phone's Computers (the run's ⋮ menu) lists the open run's computers, the
+kept ones and the node desktop, and shows one in full. On both, a `create_computer` card's **Open** button (named Open
+computer) opens that computer (`autobyteus-web/docs/terminal.md`, `autobyteus-web/docs/remote_access.md`).
 
 ## The app's routes
 
-Owner actions only (a paired phone or peer is refused `NODE_ROUTE_NOT_PERMITTED`). A refusal answers
+Owner actions, except `GET /rest/computers` and `POST /rest/computers/:id/start`, which a paired phone may use too
+(autobyteus-996); it is refused `NODE_ROUTE_NOT_PERMITTED` on every other, and a peer on all of them. A refusal answers
 `{ code, message, … }`: 404 for `COMPUTER_NOT_FOUND` and `SHARED_FOLDER_NOT_FOUND`, 400 for what was asked
 (`COMPUTER_NAME_INVALID`, `COMPUTER_SHARED_FOLDER_NOT_LISTED`, `COMPUTER_ARGUMENT_INVALID`, `SHARED_FOLDER_REFUSED` with
 its `reason` and `entry`, `SHARED_FOLDER_NAME_INVALID`, `SHARED_FOLDER_NOT_WRITABLE_HERE`), 409 for the rest
@@ -450,10 +452,13 @@ gets the computer tools by ticking the Computer Engine in its `agent-config.json
   computer no application owns, or the reasons `application_removed`, `run_deleted` and `start_failed`, give none). `producer` is
   the creating run with the team member's name.
 
-Routes (owner-only, behind the page token): `GET /rest/application-pages/:applicationId/:pageToken/computers` and
+Routes (behind the page token; the owner's and, through the phone page pass in the page path, a paired phone's,
+autobyteus-986): `GET /rest/application-pages/:applicationId/:pageToken/computers` and
 `/ws/application-pages/:applicationId/:pageToken/computers/:computerId/desktop?mode=view|control` (the same desktop
 stream, input filter, viewer count and closes as `/ws/computer-desktop`; the closes live in
-`src/api/websocket/computer-desktop-closes.ts`; Control input counts as use). Standalone: `GET /_autobyteus/computers`
+`src/api/websocket/computer-desktop-closes.ts`; Control input counts as use). A phone gets exactly the computers of the
+page's application, never another of the node's; removing the phone or turning Phone Access off closes its open screens
+(node access model NAS-71, NA-11). Standalone: `GET /_autobyteus/computers`
 → `409 COMPUTERS_NEED_STUDIO`. The backend's `context.computers.list()` and `.remove(computerId)` go through the
 engine's `computers` capability. Stopping an application removes its computers (`application_stopped`), after its
 bindings; Stop reports a computer that could not be removed, and **Try again** removes it. Removing a package removes
