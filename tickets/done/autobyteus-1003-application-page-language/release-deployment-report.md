@@ -1,7 +1,7 @@
 # Delivery report — autobyteus-1003
 
 DR-002 · 2026-12-29 · Medium / High · independent architecture, source and test reviews.
-**DR-001 access blocker resolved by SR-006; pre-merge verification pending.** Local evidence and documentation complete.
+**Delivered to origin/personal. SR-006 resolved the DR-001 access blocker.** Local evidence and documentation complete.
 [Handoff](handoff-summary.md) updated; [revision record](delivery-revision-record.md).
 Guide: RELEASE.md on fetched origin/personal 1afe212b18 (blob dd85785c9a5c). No guide changes or deviations.
 
@@ -66,4 +66,18 @@ API-03-sdk.txt: four packages built and tested locally; packed starter paths via
 
 - Solution Designer confirmed the standing workspace Git and gh route. Push permission and workflow read access confirmed; no account change. Both follow-ups sent.
 - Fetched origin/personal again, still 1afe212b18. Changes since the checked tree d0560253c7: delivery documentation, evidence and ticket records only (84ab128fb6 and aaa5d4808a). No new integration or behavioral reruns. AC-001–008 and the same review route stand. No waiver.
-- Moved the ticket into tickets/done/autobyteus-1003-application-page-language before the final branch commit. DEC-006 still requires a passing verify job on that exact commit before the target merge.
+- Moved the ticket into tickets/done/autobyteus-1003-application-page-language before the final branch commit. DEC-006 closed before the target merge, as recorded below.
+
+### Finalization record
+
+- Branch codex/autobyteus-1003-application-page-language, final SHA **17ee28f62f6acd594a99a77ceae1ea5275c7ef12**. Tracked-path hygiene (135,205 paths; longest 200), strict cycles (zero new pairs), diff check and Secret Gate (18 commits including SR-006 and archive) passed. Pushed this branch alone, no tags.
+- DEC-006 / API-01: [run 52580947700](https://github.com/AutoByteus/autobyteus-workspace/actions/runs/52580947700), push to that branch at that exact SHA. Verified via gh run watch --exit-status and gh run view: **Verify the four packages**, job 162697401079, success, Publish to npm skipped. Confirmed remote branch tip before merge. Includes packed installs and npm dry runs.
+- Fetched origin/personal before merging and again before pushing; unchanged at 1afe212b1853626fe14758f8b81e1f20de519677. Created finalize/autobyteus-1003-application-page-language there and merged --no-ff. Confirmed second parent equals the verified branch SHA and both trees equal 13001c626fe0c9b9b1c1c36d6e8bc0bab3fec0f7. No conflicts or new inputs: DR-001 typechecks, contract check and behavior results stand.
+- On **9911672d62a1ea435477b0a1216b89b739291383**: git diff --check origin/personal HEAD, scripts/check_secrets.sh (19 commits), python3 scripts/check_repository_artifact_hygiene.py, python3 scripts/check_licensing.py, pnpm check:test-catalog and pnpm check:module-cycles all passed. Strict cycles against target/base origin/personal 1afe212b18: no new pair or warning. Pushed HEAD:personal; ls-remote confirmed merge SHA.
+- [Run 52582000551](https://github.com/AutoByteus/autobyteus-workspace/actions/runs/52582000551) on that merge: verify job 162701039968 successful, publish skipped. Both runs reported a non-blocking Node 20 action deprecation annotation; actions ran on Node 24. No failed jobs.
+- User checkout /Users/normy/autobyteus_org/autobyteus-workspace-superrepo: **not updated**. After fetch, personal at 6377e29e6d32886160ea9020ba13eaf9cb3fe46c has one local-only commit (receipt for autobyteus-827); fast-forward impossible. No changes made to its files, index or branch. Archive available on origin/personal and as a separate receipt copy in /Users/normy/autobyteus_org/autobyteus-worktrees/_delivery-receipts/autobyteus-1003-application-page-language/tickets/done/autobyteus-1003-application-page-language/.
+- Removed remote ticket branch with expected tip pinned after confirming containment, removed clean ticket worktree /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-1003-application-page-language and deleted both merged local branches. No stale worktree to prune. The detached reporting checkout is temporary; the final receipt supplies this records-only commit SHA, last fetch result and removal confirmation.
+
+### Final status
+
+Verification complete, repository change merged and pushed, ticket cleanup complete. No unresolved blocker or accepted unverified risk. No release notes, release, version bump, publication, deployment or data migration required. If page startup, selection or switching regresses, revert the target merge via git revert -m 1 9911672d62 through the normal delivery process. No terminal claim until the records push and temporary checkout removal are confirmed.
