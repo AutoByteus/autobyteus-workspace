@@ -1,7 +1,7 @@
 # Handoff: Architecture Design Complete
 
 - Package: `application-open-runtime-status-68`, Task autobyteus-68 (urgent), requested by `/project_task_manager`
-- Solution revision: SR-003 on requirements SR-001 (approved by the Solution Designer within the direction, user informed 2026-12-29)
+- Solution revision: SR-004 on requirements SR-004 (approved by the Solution Designer within the direction, user informed 2026-12-29)
 - task_size: Medium; architectural_risk: High
 - Route: architecture review round 2 (round 1: Fail, Design Impact, ARCH-REV-001), then implementation
 - Worktree folder and branch: `autobyteus-68-application-open-runtime-status`, `fix/autobyteus-68-application-open-runtime-status`; base `origin/personal` at `aae0b37b50`; finalization target `personal` on origin
@@ -24,6 +24,8 @@ All six findings are accepted; the requirements are unchanged. `solution-revisio
 2. The table "Who begins a question" and the table of ends (DS-005). The 10-second rule is gone.
 3. "What the person sees" (DS-003): during a check the person started, the notice stays as it was, marked "Checking…", until the node has the answer.
 4. `savedSetupAllowsEntry` and the notice (off-spine section), and that unsaved changes do not change the text.
+
+5. New with SR-004, on the user's word: a good answer is kept for a day, not 5 minutes, and `RUNTIME_NOT_SIGNED_IN` in a turn marks it outdated (DS-005).
 
 ## Constraints
 

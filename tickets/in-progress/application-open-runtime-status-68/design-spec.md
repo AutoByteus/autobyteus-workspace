@@ -2,8 +2,8 @@
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: SR-003 (after architecture review ARCH-REV-001 round 1, findings AR-001 to AR-006)
-- Approved requirements baseline: SR-001, approved by the Solution Designer within the direction; the user was informed in the Solution Designer's conversation on 2026-12-29
+- Current solution revision ID: SR-004 (SR-003 resolved architecture review ARCH-REV-001 round 1; SR-004: a good answer is kept for a day, on the user's word)
+- Approved requirements baseline: SR-004, approved by the Solution Designer within the direction; the user was informed in the Solution Designer's conversation on 2026-12-29
 - Behavior-defining supplements: none
 - User approval of the design: Not required
 - Design status: Ready
@@ -189,10 +189,10 @@ Rules of the kept state:
 
 | Caller | Begins a question when | Waits |
 | --- | --- | --- |
-| an opening (`known`, `"opening"`): a page's first read, the phone's list, the view after a Save | nothing kept; outdated; older than 5 minutes; shows a problem for the configuration at hand; or an AutoByteus model | never |
+| an opening (`known`, `"opening"`): a page's first read, the phone's list, the view after a Save | nothing kept; outdated; older than a day; shows a problem for the configuration at hand; or an AutoByteus model | never |
 | a following read (`known`, `"following"`) | nothing kept, e.g. after an account switch | never |
 | Check again (`known`, `"again"`) | always, or joins the one in progress | never |
-| a start (`check`) | as an opening | for every question it began or joined, except behind a good answer that is only older than 5 minutes |
+| a start (`check`) | as an opening | for every question it began or joined, except behind a good answer that is only older than a day |
 
   Only an opening, a start and Check again react to age or to a problem. So reads in a row cannot ask in a circle, with any number of runtimes, and no minimum age is needed. An AutoByteus model is asked at each opening and start because nothing outside AutoByteus is asked for a built-in one, so it stays as fresh as today.
 - **Every question ends; the reader owns that.** The ends, for one runtime that never answers:
@@ -209,8 +209,9 @@ Rules of the kept state:
   The reader holds this as one total record, `Record<RuntimeKind, "own" | number>`, so a new runtime kind does not compile without its end. A number becomes a `ReadDeadline`: passed to `runtimeModelSelectionCatalog(kind, home, { deadline })` for Claude, raced around the question for an AutoByteus model. 120 s is Codex's limit, so these two get as long as Codex gets. The existing limits are not touched.
 - **Recovery:** a failure, an ended question included, is an answer too ("could not be read", without a `cause`) and counts as a problem, so the next opening and every start ask again.
 - **Failed start:** when the runtime of an application's agent could not be started, the answer of that runtime is marked outdated (`markOutdated(runtimeKind)` sets a time; an answer asked for before it counts as outdated). It is seen where the start really happens: the Application execution profile wraps its backend factories, and a rejected `prepare()` reports the runtime kind. That covers a single agent, each team member at its first input (from the application or from a teammate), and a continued run, without a change to the run machinery or to the 527-line host service.
-  - Not a failed start: whatever is refused before a runtime is started (a wrong input, a missing definition or work folder, and the run's own check that its saved model is still offered; that refusal already says what is wrong, and the kept list is renewed within 5 minutes), and a turn that ends with "not signed in" (DEC-005).
+  - Not a failed start: whatever is refused before a runtime is started (a wrong input, a missing definition or work folder, and the run's own check that its saved model is still offered; that refusal already says what is wrong, and the kept list is renewed within a day).
   - A start that was cancelled marks too. It costs one more ask.
+- **Not signed in during a turn (Codex, Claude):** these two start while signed out and say it in the first turn, as the run's `ERROR` event with the code `RUNTIME_NOT_SIGNED_IN`. The profile's lifecycle observer hears every published run of an application (`runPublished`); one more source there listens to the run's events, reports the runtime kind on this code through the same function, and stops listening at `runReleased`. No text is read, only the code. Since a good answer is kept for a day, this event, not its age, is what brings the notice back.
 
 ## Spine Narratives (Mandatory)
 
@@ -456,7 +457,7 @@ Single-flight with a kept last answer, in `ApplicationRuntimeAnswers`. It serves
 | `application-platform/runtime/create-application-runtime-answers.ts` | Add | builds the current-model policy, reader and answers | composition only |
 | `application-platform/runtime/build-application-platform-runtime.ts` | Modify | calls it before the scope; passes the results on | 418 lines today |
 | `application-platform/runtime/create-application-orchestration-services.ts` | Modify | takes answers and policy; builds the validator with them | gets shorter |
-| `application-platform/execution/application-execution-profile-builder.ts`, `application-execution-scope-contracts.ts` (its build input) | Modify | `onStartFailed`: the wrapped backend factories | |
+| `application-platform/execution/application-execution-profile-builder.ts`, `application-execution-scope-contracts.ts` (its build input) | Modify | `onStartFailed`: the wrapped backend factories, and the lifecycle source for `RUNTIME_NOT_SIGNED_IN` | |
 | `application-orchestration/services/application-orchestration-host-service.ts` | Modify | passes `reading` on, on the lines that exist | 527 lines today: must not grow |
 | `application-orchestration/services/application-launch-save-service.ts` | Modify | `savePick` reads `getSavedLaunchSetup` | |
 | `api/rest/application-execution-resources.ts` | Modify | query `runtimes` → `reading`; another value 400 | |
@@ -507,7 +508,7 @@ pages → REST → host service → configuration service → validator → answ
 const mustAsk = (kept: KeptAnswer | null, reading: "opening" | "following" | "again", hasProblem: boolean): boolean =>
   !kept || reading === "again"
   || (reading === "opening" && (kept.outdated || hasProblem || kept.question.kind === "autobyteus_model"
-    || Date.now() - kept.answeredAt > GOOD_ANSWER_MS)); // 5 minutes
+    || Date.now() - kept.answeredAt > GOOD_ANSWER_MS)); // a day
 
 known(configurations, reading) {
   const questions = this.questionsOf(configurations);              // one per runtime, one per AutoByteus model
@@ -545,7 +546,8 @@ Order of an answer's problems for one agent: runtime not registered; signed out 
 
 ## Key Tradeoffs
 
-- A good kept answer is used at a start: faster and as the user asked, but a sign-out done in a terminal is noticed by the agent's own error for up to 5 minutes (DEC-005).
+- A good kept answer is used at a start: faster and as the user asked, but a sign-out done in a terminal is noticed only when an agent says so (DEC-005).
+- A model that the runtime stops offering is missing from the notice for up to a day. A start with it is refused by the run's own check, which names it.
 - After AutoByteus starts, the first list on the phone may show no mark and the first page shows its notice a moment later, because nothing is known yet.
 - A Claude, Ollama or LM Studio that needs more than 120 s for its model list is now told as "could not be read"; today it was waited for without end.
 - While a check the person started runs, the notice shows the state of before, marked "Checking…". With one silent runtime among several, a problem already fixed stays in it until the slowest has ended; entering and starting agents do not wait for it.
@@ -574,9 +576,10 @@ Order of an answer's problems for one agent: runtime not registered; signed out 
 | UC-002 unsaved changes while the check finishes | Pass | the following reads change only the notice |
 | UC-002 Save during a running check | Pass | a read that started before another view was adopted is dropped; the Save's view has its own `runtimeCheck` |
 | UC-003 mark | Pass | only a problem with a `cause`: "could not be read" marks nothing |
-| UC-004 good answer | Pass | no wait; older than 5 minutes: asked behind |
+| UC-004 good answer | Pass | no wait; older than a day: asked behind |
 | UC-004 kept: signed out; signed in meanwhile in a terminal | Pass | a problem is asked again before refusing |
-| UC-004 kept: good; signed out meanwhile | Pass | the start or the turn ends with the runtime's sign-in error (evidence row 7); a runtime that refuses the start (Antigravity, Grok) marks its answer outdated, also for a team member at its first input (AR-004); the next opening and the next start ask |
+| UC-004 kept: good; signed out meanwhile in a terminal | Pass | Antigravity, Grok: the start is refused; Codex, Claude: the first turn says "not signed in". Both mark the answer, also for a team member at its first input (AR-004); the next opening shows the notice, the next start asks |
+| UC-001 signed in weeks ago, opened many times a day | Pass (SR-004) | at most one ask a day per runtime, and nobody waits for it |
 | UC-004 a team: the application starts it, sends the first input, the member's runtime refuses | Fixed (AR-004) | the team's start starts no member, so a mark there never came; the profile's factory sees the member's start |
 | UC-004 a member started by a teammate's message, its runtime refuses | Pass | same place |
 | UC-004 a continued run whose runtime refuses | Pass | same place |
@@ -605,9 +608,9 @@ Order of an answer's problems for one agent: runtime not registered; signed out 
 
 - Reproduction to start from: `probes/open-timing.mts` (command in the investigation notes). After the change its setup reads must ask nothing they wait for: the silent-runtime rows drop from 61 s to well under 1 s, and the model lists are asked once for both applications. The probe reads `readiness`; let it also print `runtimeProblems` and `runtimeCheck`.
 - Tests that hold today's rule and change with it: server `application-launch-host-capability-validator`, `application-launch-configuration-service`, `application-provider-credential-readiness-adapter`, `application-definition-runtime-readiness`, `application-execution-profile-builder`, `application-launch-save-service`, `application-picked-model-save`, `application-backends-execution-resource-configurations` (unit); `application-launch-settings` (LS-06), `application-import-codex-launch`, `application-setup-without-default-runtime-checks`, `application-account-switch` (e2e); web `useApplicationLaunchSetup`, `ApplicationLaunchSetupPanel*`, `ApplicationLaunchReadinessNotice`, `applicationLaunchReadinessNotice`, `applicationSetupGate`, `MobileApplicationHost`, `MobileApplicationsScreen`, and the phone cases 781 and 986. An e2e test that expects a runtime problem reads with `runtimes=follow` until `runtimeCheck` is `DONE`.
-- New tests, server: the DS-005 rules (join, identity, late answer, outdated mark, 5 minutes with a fake clock); each row of "who begins a question"; `known` returns while a question is open; counts of AC-005 and AC-008; two runtimes with a problem, read as the page does: one ask each, then `DONE`; an unreadable account file: `DONE` with the problem.
+- New tests, server: the DS-005 rules (join, identity, late answer, outdated mark, a day with a fake clock); each row of "who begins a question"; `known` returns while a question is open; counts of AC-005 and AC-008; two runtimes with a problem, read as the page does: one ask each, then `DONE`; an unreadable account file: `DONE` with the problem.
 - New test for AR-001: a scripted `claude` that never answers (as in `probes/silent-claude-with-end.mjs`), the reader's limit shortened through its constructor: the first start is refused, no program is left, the next start asks anew and goes on once it answers. The same for a local model server that accepts and does not answer.
-- New test for AR-004: a team whose member's runtime refuses to start at the first input, and a single agent: after each, the next reading asks that runtime again. One test wraps every runtime kind of the profile.
+- New test for AR-004: a team whose member's runtime refuses to start at the first input, and a single agent: after each, the next reading asks that runtime again. One test wraps every runtime kind of the profile. And a turn that ends with `RUNTIME_NOT_SIGNED_IN`: the next opening asks and shows the notice; another error of a turn asks nothing.
 - New tests, web: the table "What the person sees" (`checking` until `DONE`; the notice stays through a sign-in; Save ends it; three failed reads; stops with the scope; drafts kept), and the table "Notice and gate", first of all a missing required setting together with a signed-out runtime, on the desktop and the phone.
 - `ask` must not reject: every reader error becomes part of the answer; map model-list errors exactly as the validator does today, so no raw vendor text gets out.
 - `spawnSync` in the availability check blocks the server for its duration, as today; it now runs once per ask.

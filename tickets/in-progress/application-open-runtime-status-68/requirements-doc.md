@@ -3,14 +3,14 @@
 ## Document Status
 
 - Status: `Approved`
-- Current solution revision ID: SR-001
+- Current solution revision ID: SR-004
 - Package identifier: `application-open-runtime-status-68`
 - Request / ticket: Task autobyteus-68 (urgent)
 - Requested by: `/project_task_manager`
 - Requirements owner: Solution Designer
 - Date: 2026-12-29
 - Approved by and reference: Solution Designer within the direction (user informed in the Solution Designer's conversation, 2026-12-29)
-- Exact approved baseline: SR-001
+- Exact approved baseline: SR-004 (SR-001 with DEC-004 and DEC-005 changed on the user's word of 2026-12-29: "once the user is logged in, normally it's not knocked out for a very long time, for example for one month or even more than two months")
 - Behavior-defining supplements: none
 
 ## Problem And Desired Outcome
@@ -81,7 +81,7 @@ None.
 | REQ-002 | Only the package, the saved choice and the application's own required settings can keep an application from opening, with the texts of today. | UC-001, UC-002 | High | nothing else is needed to show what it has saved | N/A | DEC-001 |
 | REQ-003 | The node keeps, for each agent runtime and the account in use, whether it is there, signed in and which models it offers, and reuses it for every application and every agent. | UC-001–UC-006 | Critical | "keep the status and reuse it" | N/A | user |
 | REQ-004 | A runtime is asked at most once at a time, whatever number of applications and agents want its answer. | all | High | today once per agent | N/A | measurement |
-| REQ-005 | A kept answer is renewed without anybody waiting: when it is older than 5 minutes, when it says something is wrong, and after a failed agent start. An answer of another account or an earlier sign-in is never used. | UC-001–UC-005, UC-010 | Critical | "a changed sign-in or account shows correctly" | account and sign-in revision exist in the code | user, DEC-004 |
+| REQ-005 | A kept answer is renewed without anybody waiting: when it says something is wrong, after an agent could not start or was told that the runtime is not signed in, and otherwise once a day. An answer of another account or an earlier sign-in is never used. | UC-001–UC-005, UC-010 | Critical | "a changed sign-in or account shows correctly" | account and sign-in revision exist in the code | user, DEC-004 |
 | REQ-006 | An agent's start uses a good kept answer. Without one it asks the runtime once and waits for that, for the asked entry only. A problem in the new answer refuses the start as today. | UC-004 | High | the check belongs to the use of an agent | N/A | DEC-003 |
 | REQ-007 | The desktop page and Configure show what the node knows about the agents' runtime, follow a check that is running, and say that the application can be entered while its agents cannot start. "Check again" asks anew. | UC-002, UC-005 | High | the person must still learn about a signed-out runtime | N/A | DEC-002 |
 | REQ-008 | The phone's list keeps its "Not set up" mark for an application the node knows cannot run its agents; opening it still works. | UC-003 | Medium | keeps today's mark | N/A | DEC-002 |
@@ -95,7 +95,7 @@ None.
 | AC-002 | REQ-001 | UC-002 | desktop; the runtime never answers | Enter is on within 1 s of the page's setup being shown; Enter opens the application | desktop view against a built server |
 | AC-003 | REQ-001, REQ-002 | UC-001, UC-002 | the runtime is signed out, or missing | the application opens; its agent's start is refused with the reason | both views; server test |
 | AC-004 | REQ-002 | UC-001, UC-002 | saved choice invalid, or a required setting missing | does not open, with today's words | existing tests |
-| AC-005 | REQ-003, REQ-004 | UC-001–UC-004 | 2 applications, each a team of 3 on one runtime; read both setups twice, then start both teams, within 5 minutes | the runtime's model list was asked once and its sign-in once for these readings (the agents' own processes apart) | server test with counts |
+| AC-005 | REQ-003, REQ-004 | UC-001–UC-004 | 2 applications, each a team of 3 on one runtime; read both setups twice, then start both teams, some hours later on the test's clock | the runtime's model list was asked once and its sign-in once for these readings (the agents' own processes apart) | server test with counts |
 | AC-006 | REQ-005 | UC-005, UC-010 | switch the account; sign in anew; sign out while the page is open and press Check again | the next reading never shows the earlier account's or sign-in's answer; the notice follows the new state without a reload | server test; desktop view |
 | AC-007 | REQ-005, REQ-006 | UC-004 | the kept answer says signed out; the person signs in in a terminal; the application starts its agent | the start asks anew and goes on | server test |
 | AC-008 | REQ-009 | UC-007, UC-008 | start with 2 applications; install one | 0 questions to a runtime; the standalone host with a signed-out runtime still ends its start with the reason | server tests |
@@ -131,8 +131,8 @@ None open; unknowns are in the investigation notes (U-1 to U-3).
 | DEC-001 | What may keep an application from opening? | Its page works without agents, and the user wants to read what it saved. Only what the application itself needs: a valid package, a saved choice that can be read, its required settings. Follows the Task's outcome, and also covers an application whose runtime is missing (a comment in the Task) | Solution Designer | Decided |
 | DEC-002 | How does a person learn that the runtime is signed out, if nothing stops him? | The kept status says so: in the notice on the desktop page and in Configure, and by the phone list's mark. At first use the start's own refusal says it, as today | Solution Designer | Decided |
 | DEC-003 | Is the runtime checked at an agent's start? | Not when the kept answer is good: the start itself talks to the runtime, and a runtime that has signed out since then says so. When the kept answer is bad or missing, it is asked, so a fixed problem never blocks a start | Solution Designer | Decided |
-| DEC-004 | How long is a good answer used without asking again? | Its age never makes anybody wait. After 5 minutes the next opening or start asks behind the scenes. That is seldom enough not to cost, and short enough that a change made outside AutoByteus shows soon | Solution Designer | Decided |
-| DEC-005 | Signed out in a terminal while the kept answer says signed in? | For up to 5 minutes the notice is missing and an agent's start goes on; the agent then says that the runtime is not signed in, as it does for every other agent. Accepted: rare, clear and harmless | Solution Designer | Decided |
+| DEC-004 | How long is a good answer used without asking again? | A sign-in lasts for weeks (the user, 2026-12-29), so time is no reason to doubt it; an event is: a sign-in or account switch in AutoByteus, an agent that could not start or was told it is not signed in, Check again, a restart of AutoByteus. Once a day the next opening or start asks behind the scenes, without anybody waiting, for what no event tells, e.g. a model that the runtime no longer offers. First decided as 5 minutes, which asked for something that almost never changes | Solution Designer, on the user's word | Decided |
+| DEC-005 | Signed out in a terminal while the kept answer says signed in? | The notice is missing and an agent's start goes on, until the first agent says that the runtime is not signed in, as it does for every other agent. That marks the answer, so the next opening shows the notice. Accepted: rare, clear and harmless | Solution Designer | Decided |
 | DEC-006 | A runtime that gives no answer at an agent's start | Refused with the reason after the runtime's own limit, as today, but asked once and not once per agent. Shorter limits would refuse a slow computer that works today | Solution Designer | Decided |
 
 ## Delivery Conditions

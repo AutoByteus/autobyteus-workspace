@@ -7,6 +7,7 @@
 | SR-001 | Requirements | Initial coherent baseline | N/A | N/A | Approved | UC-001–UC-010, REQ-001–REQ-009, AC-001–AC-011, DEC-001–DEC-006 | Requirements approved within the direction |
 | SR-002 | Design | Approved requirements SR-001 | N/A | N/A | Ready | same | Medium, High risk: architecture review |
 | SR-003 | Design | Architecture review ARCH-REV-001 round 1, Fail | AR-001 to AR-006 | Ready | Ready | UC-002, UC-004, UC-005, UC-010; REQ-004 to REQ-007 | all six accepted and resolved; round 2 |
+| SR-004 | Requirements, Design | The user's word of 2026-12-29 | N/A | Approved; Ready | Approved; Ready | REQ-005, AC-005, DEC-004, DEC-005; UC-004 | a good answer is kept for a day, and a turn that says "not signed in" ends it |
 
 ## Revision Entries
 
@@ -61,3 +62,15 @@
 - Classification: unchanged, Medium and High
 - Remaining gaps: none that block
 - Next action: architecture review round 2
+
+### SR-004 — A sign-in lasts for weeks: a good answer is kept for a day
+
+- Phase and classification: Requirements and Design, user change
+- Trigger: the user, 2026-12-29, on the explanation of SR-003: "once the user is logged in, normally it's not knocked out for a very long time, for example for one month or even more than two months"
+- Prior status: requirements Approved (SR-001), design Ready (SR-003); current: the same, on SR-004
+- Changed: REQ-005 and DEC-004 (once a day instead of every 5 minutes), DEC-005 (until an agent says so, instead of up to 5 minutes), AC-005's time
+- Design: the age in "Who begins a question"; new: `RUNTIME_NOT_SIGNED_IN` in a turn marks the answer, heard by the Application profile's lifecycle observer. Without it, a Codex or Claude signed out in a terminal could have been missing from the notice for a day
+- Evidence: `codex-sign-in-failure.ts:94-106`, `claude-session-output-events.ts:116-118` and `:127-138` (the code is set by both backends); `agent-run-lifecycle-observer.ts`, `agent-run.ts:226` (every published run, its events)
+- Intended behavior changed: Yes, in the direction the user set. Approval: the user's word for the long time; the exact value and the signal by the Solution Designer, who told the user in the conversation
+- Classification: unchanged, Medium and High
+- Next action: part of architecture review round 2
