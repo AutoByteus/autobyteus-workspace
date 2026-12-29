@@ -61,7 +61,9 @@ export const composeAgentOrgContainers = (input: Readonly<{
         : layout.getStandaloneRunDirPath(agentRunId),
     }),
     roots: {
-      team: (teamRunId, restore) => restore ? input.teamRuns().resolveManagedTeamRun(teamRunId) : Promise.resolve(input.teamRuns().getManagedTeamRun(teamRunId)),
+      // The Org stays live while stopping. Restoring a stopping unit here would leave it running in a stopped Org.
+      team: async (teamRunId, restore) => input.teamRuns().getManagedTeamRun(teamRunId)
+        ?? (restore ? await input.teamRuns().resolveManagedTeamRun(teamRunId) : null),
       agent: (agentRunId, restore) => restore ? input.standaloneRoots().resolveRoot(agentRunId) : Promise.resolve(input.standaloneRoots().getActive(agentRunId)),
     },
   });

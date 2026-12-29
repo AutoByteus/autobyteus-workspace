@@ -258,20 +258,20 @@ export class TeamRunService {
   }
 
   /**
-   * A stopped run restored for its first input (SR-046, SR-078): the managed run, else base's admission answers with its
-   * own reason; a restore that fails after admission is answered as a run that cannot be restored (the detail logged).
+   * Only a running Team can take input. The manager's restore waits for a stop in progress.
+   * Keep the admission's own refusal; after admission, report a failed restore without exposing its details.
    */
   async restoreForInput(teamRunId: string): Promise<RootTeamRun | RootRestoreRefusal> {
     const normalized = required(teamRunId, "teamRunId");
-    const managed = this.getManagedTeamRun(normalized);
-    if (managed) return managed;
+    const active = this.getActiveTeamRun(normalized);
+    if (active) return active;
     const refused = await this.restoreRefusal(normalized);
     if (refused) return refused;
     try {
       return await this.restoreTeamRun(normalized);
     } catch (error) {
       // A concurrent restore registered it first.
-      return this.getManagedTeamRun(normalized) ?? unrestorableRoot({ kind: "Team run", code: "TEAM_RUN_NOT_RESTORABLE", runId: normalized, error });
+      return this.getActiveTeamRun(normalized) ?? unrestorableRoot({ kind: "Team run", code: "TEAM_RUN_NOT_RESTORABLE", runId: normalized, error });
     }
   }
 
@@ -287,9 +287,11 @@ export class TeamRunService {
     if (active || this.manager.hasManagedTeamRun(normalized)) return active;
     return this.restoreTeamRun(normalized).catch(() => null);
   }
+  /** A peer owner's message needs a running Team. Restore waits for a stop in progress; another input may restore first. */
   async resolveManagedTeamRun(teamRunId: string): Promise<RootTeamRun | null> {
     const normalized = required(teamRunId, "teamRunId");
-    return this.getManagedTeamRun(normalized) ?? this.restoreTeamRun(normalized).catch(() => null);
+    return this.getActiveTeamRun(normalized)
+      ?? this.restoreTeamRun(normalized).catch(() => this.getActiveTeamRun(normalized));
   }
   /** N-303 / N-304: the stored-link check before a peer's request restores a Team run. */
   storedRemoteLinkCheck(teamRunId: string, query: RemoteInboundQuery): Promise<StoredRemoteLinkCheck> {
@@ -326,8 +328,9 @@ export class TeamRunService {
     const unit = Boolean(this.manager.getManagedTeamRun(teamRunId)?.getExecutionTreeSnapshot().containedIn);
     const success = await this.manager.terminateTeamRun(teamRunId);
     if (success) {
-      if (!unit) await this.turnFailureStops.record({ kind: "agent_team", runId: teamRunId });
+      // Queue the end before a waiting restore records the new start, not after failed-turn file work.
       await this.catalog.recordTeamRunTerminated({ teamRunId });
+      if (!unit) await this.turnFailureStops.record({ kind: "agent_team", runId: teamRunId });
     }
     return success;
   }
