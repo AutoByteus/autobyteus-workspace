@@ -44,3 +44,7 @@
 `requirements-doc.md`, `investigation-notes.md`, `design-spec.md`, `solution-revision-record.md`, `design-review-report.md`, `architecture-review-revision-record.md`, `probes/`, `evidence/`, all in this folder.
 
 Expected next: architecture re-review of SR-003.
+
+## Receipt (2026-12-29)
+
+`Terminal`. Checked by the Solution Designer: the merge `5cb1e0a5ed` and the records `54869095f4` are in `origin/personal`; the shared parser is used by the server and the devkit there; every evidence file the reports name exists; the 15 desktop cases pass and the Chinese Applications page was looked at. The developer document says what an application does and what older versions refuse. Worktree and branches are gone. Not released: neither `v1.5.22-beta.5` nor Application SDK `0.9.1` has it. Accepted unverified risks: none; not tested: the Electron window, a physical phone, the real computer engine, Windows, Linux. FU-001 and FU-004 go to the Project Task Manager with the result; FU-002 and FU-003 were sent before.
