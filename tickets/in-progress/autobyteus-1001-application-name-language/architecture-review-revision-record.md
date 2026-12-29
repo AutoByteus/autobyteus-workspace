@@ -6,6 +6,7 @@
 | --- | --- | --- | --- | --- | --- | --- |
 | ARCH-REV-001 | Round 1, first review | SR-001 | N/A | Fail (Design Impact) | 9.5; 7 (category 11) | AR-001 to AR-004 |
 | ARCH-REV-002 | Round 2, SR-002 | SR-002 | Fail (Design Impact) | Fail (Design Impact) | 9.8; 8 (category 11) | AR-005; AR-001 to AR-004 resolved |
+| ARCH-REV-003 | Round 3, SR-003 | SR-003 | Fail (Design Impact) | Pass | 10; 10 | AR-005 resolved |
 
 ## Revision Entries
 
@@ -53,3 +54,25 @@ None
 - Score change and the resolved or new findings behind it: 9.5 to 9.8; category 4 from 8 to 10 (AR-003), 5 from 9.5 to 10 (AR-004), 11 from 7 to 8 (AR-001 and AR-002 resolved, AR-005 new)
 - Recommended recipient: `/solution_designer`
 - Remaining risks or uncertainty: how often a first read fails was not measured; that a switch does not load an open page again is read in the code, not run (AC-004)
+
+### ARCH-REV-003 — The load rule reads again after a failure; the design passes
+
+- Canonical design review report: `design-review-report.md`
+- Review round and trigger: round 3, SR-003 at `66bd842686`
+- Triggering role, report path, and finding IDs: `/solution_designer`; `handoff.md`; AR-005
+- Relevant solution revision IDs: `SR-003`
+- Prior authoritative decision: `Fail`, `Design Impact` (ARCH-REV-002)
+- Current authoritative decision: `Pass`
+- What changed in the review: only the load rule and the texts that name it; all else is carried from round 2, with the source and the base unchanged.
+
+#### Prior Finding Resolution
+
+| Finding | Prior Status | Current Status | Evidence |
+| --- | --- | --- | --- |
+| AR-005 | Open, Medium | Resolved | DS-003, walk, mapping, AC-012, `probes/list-load-rule.diff.txt`; 50 of 50 tests in `components/applications/fullMode` with the rule applied, the three probes included |
+
+- New or remaining finding IDs: none
+- Material classification changes: none (`Medium`, `High`)
+- Score change and the resolved or new findings behind it: 9.8 to 10; category 11 from 8 to 10 (AR-005)
+- Recommended recipient: `/implementation_engineer`
+- Remaining risks or uncertainty: that a switch does not load an open page again is read in the code, not run (AC-004)
