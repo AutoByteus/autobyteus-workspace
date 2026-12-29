@@ -79,7 +79,16 @@ A release request has no change to prove; the release guide's checks are the ver
 
 - Carried commit: `6377e29e6d` merged into the records branch as `c10bb182ab` (`git merge --no-ff`); identity check and
   secret gate pass.
-- PENDING: records commit, push, merge into `personal`, user's checkout.
+- Ticket moved to `tickets/done/autobyteus-1020-beta-and-application-sdk/`; records commit `6829781730`; secret gate and
+  identity check pass; repository hygiene pass.
+- Records branch pushed, then merged `--no-ff` into a finalize branch from `origin/personal` `9e637a8631` as
+  `94bbc65b28` and pushed to `personal`. `6377e29e6d` and autobyteus-1002's "Sent" column are on it.
+- User's checkout (`/Users/normy/autobyteus_org/autobyteus-workspace-superrepo`, on `personal`): **updated** from
+  `6377e29e6d` to `94bbc65b28` with `git merge --ff-only --no-overwrite-ignore origin/personal`. Before it: no local
+  commit the remote lacked, and no modified, untracked or ignored file among the incoming paths. After it: the 12
+  modified and 2626 untracked files have the same content (sha256 of each before and after). No stash, reset or clean.
+  It is fast-forwarded once more to the commit holding this final record.
+- Repository finalization status: `Completed`.
 
 ## Release / Publication / Deployment
 
@@ -158,8 +167,20 @@ Merged into `personal` after the beta was cut (17:22), so in neither v1.5.22-bet
 
 ## Post-Finalization Cleanup
 
-PENDING.
+- Remote branches `codex/autobyteus-1020-beta-and-application-sdk` and `release/application-sdk-0.10.0`: deleted after
+  each tip was confirmed on `personal`; `git ls-remote` shows neither.
+- Local branches `codex/autobyteus-1020-beta-and-application-sdk`, `release/application-sdk-0.10.0`,
+  `finalize/application-sdk-0.10.0`: deleted.
+- Ticket worktree, `finalize/autobyteus-1020` and the scratch folder `/tmp/dlv1020`: removed right after this record
+  commit.
+- The background watch, rerun and keep-awake tasks have all ended.
 
 ## Final Status
 
-PENDING.
+- Verification complete: `Yes`
+- Repository finalization complete: `Yes`
+- Applicable release complete: `Yes` (beta and Application SDK)
+- Applicable safe cleanup complete: `Yes`, with the removals named above following this commit
+- Unresolved blocker: `None`
+- Successful terminal package eligible for return: `Yes`
+- Terminal package sent to the Solution Designer: right after this record commit
