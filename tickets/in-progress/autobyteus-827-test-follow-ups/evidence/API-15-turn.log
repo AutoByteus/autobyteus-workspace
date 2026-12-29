@@ -1,0 +1,9 @@
+Check: API-15-turn
+Command: (cd autobyteus-web)  node tests/e2e/agent-runs/turn-failure-demo-probe.mjs --output-dir=/tmp/api827.s4WEd8/turn
+Commit: 0987062123
+Node: v22.23.1  Load: 16.40 47.36 89.35
+Tue Dec 29 12:41:51 CET 2026
+turn-failure-demo iphone-440x956: 0 findings, 0 errors
+turn-failure-switch-demo iphone-440x956: 0 findings, 0 errors
+exit 0
+Tue Dec 29 12:42:25 CET 2026
