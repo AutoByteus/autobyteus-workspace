@@ -388,7 +388,9 @@ publishes each as an object URL as soon as it is there. A change to the Markdown
 content, document path, workspace, or bound node reads only the resource URLs it
 adds: an image whose resource URL is unchanged stays shown and is not read
 again. A changed credential reads them all again. Stale requests cannot rebind
-an image, and obsolete object URLs are revoked.
+an image, and obsolete object URLs are revoked. An image is loaded off the page
+first (`useLoadedImages`) and put in when it is complete, so it has its full
+height in the step that puts it in.
 
 The server remains authoritative for containment. Workspace content paths are
 resolved lexically below the selected workspace root, and absolute or sibling
@@ -412,12 +414,19 @@ shows (`imageResourceResolver` of `RUN_VIEW_FILES_KEY`,
 - **Every other address** (web, `data:`, `//host/…`, relative) stays as written.
 
 On the phone the pictures of one message are read one after another in the
-message's order, and each shows as soon as it is there. While an answer is still
+message's order, and each shows when it is complete. While an answer is still
 being written, a picture that is already shown stays and is not read again. A
 file that is missing or cannot be read shows the icon and the name, and the
-pictures after it still load. The feed stays at its latest message when a picture
-arrives ([Agent execution architecture](./agent_execution_architecture.md),
-`useLatestEdgeFollow`).
+pictures after it still load.
+
+What a person sees does not move when a picture arrives. The feed gives its
+messages `useKeepPlace`, which measures, puts the picture in and corrects the
+feed's place in one step: at its latest message the feed stays there, and a
+picture above the reader leaves their line where it is on the screen. A picture
+on the screen or below it opens in place. iOS drops a correction made under a
+finger and ends a glide at one, so a picture above the reader waits, showing its
+name, until the page has been still for 150 ms, and one that arrives at the
+latest message until the finger is up.
 
 ### HTML Preview Source Selection
 
