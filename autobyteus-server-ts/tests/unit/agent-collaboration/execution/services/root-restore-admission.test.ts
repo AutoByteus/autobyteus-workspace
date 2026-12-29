@@ -5,7 +5,7 @@ import { TeamRunService } from "../../../../../src/agent-team-execution/services
 import { AgentOrgRunService } from "../../../../../src/agent-org-execution/services/agent-org-run-service.js";
 import { TokenUsageCapabilityUnavailableError } from "../../../../../src/token-usage/providers/token-usage-capability.js";
 import { StoredFileDamagedError } from "../../../../../src/run-history/store/stored-file-damaged-error.js";
-import { NO_ROUTED_RUNS, NO_TURN_FAILURE_STOPS } from "../../../../helpers/run-routing-fakes.js";
+import { NO_ROUTED_RUNS } from "../../../../helpers/run-routing-fakes.js";
 
 /**
  * autobyteus-461 SR-078 (CR-461-069): base's restore admission of a stopped team or org root, asked before its stored file
@@ -19,13 +19,33 @@ const tokenUsagePending = { assertCurrentSchemaReady() {}, assertExistingRunRest
 } };
 const SCHEMA_ERROR = new Error("team-run-v1: rootTeam.members[0].memberRouteKey is required");
 
-const teams = (input: Readonly<{ cataloged?: boolean; tokenUsage?: typeof ready; restore?: () => Promise<unknown>; managed?: unknown }>) => {
-  const manager = { isCatalogedPackage: vi.fn(async () => input.cataloged ?? true), getManagedTeamRun: vi.fn(() => input.managed ?? null),
-    restoreTeamRun: vi.fn(input.restore ?? (async () => ({ teamRunId: "team", getExecutionTreeSnapshot: () => ({}) }))) };
-  const service = new TeamRunService({ ...NO_ROUTED_RUNS, turnFailureStops: NO_TURN_FAILURE_STOPS, agentTeamRunManager: manager as never, teamDefinitionService: {} as never, workspaceManager: {} as never,
-    teamRunHistoryCatalogService: { recordTeamRunRestored: vi.fn(async () => undefined) } as never, definitionAdmissionService: {} as never,
+const teamRoot = (active: boolean) => ({ teamRunId: "team", isActive: () => active, getExecutionTreeSnapshot: () => ({}) });
+const teams = (input: Readonly<{
+  cataloged?: boolean;
+  tokenUsage?: typeof ready;
+  restore?: () => Promise<unknown>;
+  managed?: () => ReturnType<typeof teamRoot> | null;
+}>) => {
+  const getManagedTeamRun = input.managed ?? (() => null);
+  const manager = {
+    isCatalogedPackage: vi.fn(async () => input.cataloged ?? true),
+    getManagedTeamRun,
+    getActiveTeamRun: () => {
+      const root = getManagedTeamRun();
+      return root?.isActive() ? root : null;
+    },
+    restoreTeamRun: vi.fn(input.restore ?? (async () => teamRoot(true))),
+    terminateTeamRun: vi.fn(async () => true),
+  };
+  const catalog = {
+    recordTeamRunRestored: vi.fn(async () => undefined),
+    recordTeamRunTerminated: vi.fn(async () => undefined),
+  };
+  const turnFailureStops = { record: vi.fn(async () => undefined) };
+  const service = new TeamRunService({ ...NO_ROUTED_RUNS, turnFailureStops, agentTeamRunManager: manager as never, teamDefinitionService: {} as never, workspaceManager: {} as never,
+    teamRunHistoryCatalogService: catalog as never, definitionAdmissionService: {} as never,
     tokenUsageReadiness: input.tokenUsage ?? ready, agentRunIdentityAllocator: {} as never, teamRunIdentityAllocator: {} as never });
-  return { service, manager };
+  return { service, manager, catalog, turnFailureStops };
 };
 const orgs = (input: Readonly<{ cataloged?: boolean; restore?: () => Promise<unknown> }>) => {
   const manager = { isCatalogedPackage: vi.fn(async () => input.cataloged ?? true), getActive: vi.fn(() => null),
@@ -62,11 +82,39 @@ describe("the restore admission of a stopped team or org root (SR-078, CR-461-06
       message: "Team run 'team' cannot be restored: its saved state cannot be read. Its files were left unchanged." });
     expect(JSON.stringify(answer)).not.toContain("memberRouteKey");
     await expect(teams({}).service.restoreForInput("team")).resolves.toMatchObject({ teamRunId: "team" });
-    // A concurrent restore registered it first: that run.
-    const raced = teams({ restore: async () => { throw new Error("RootTeamRun 'team' is already managed."); } });
-    const registered = { teamRunId: "team" };
-    raced.manager.getManagedTeamRun.mockReturnValueOnce(null).mockReturnValue(registered);
-    await expect(raced.service.restoreForInput("team")).resolves.toBe(registered);
+  });
+
+  it.each(["restoreForInput", "resolveManagedTeamRun"] as const)("%s restores a stopping Team instead of returning it", async (resolve) => {
+    const stopping = teamRoot(false);
+    const restored = teamRoot(true);
+    const { service, manager } = teams({ managed: () => stopping, restore: async () => restored });
+    await expect(service[resolve]("team")).resolves.toBe(restored);
+    expect(manager.restoreTeamRun).toHaveBeenCalledWith("team");
+  });
+
+  it.each(["restoreForInput", "resolveManagedTeamRun"] as const)("%s uses the running Team a concurrent restore registered first", async (resolve) => {
+    const winner = teamRoot(true);
+    let managed: typeof winner | null = null;
+    const { service } = teams({ managed: () => managed, restore: async () => {
+      managed = winner;
+      throw new Error("RootTeamRun 'team' is already managed.");
+    } });
+    await expect(service[resolve]("team")).resolves.toBe(winner);
+  });
+
+  it("does not send input to the still registered Team if its stop cannot finish", async () => {
+    const stopping = teamRoot(false);
+    const { service } = teams({ managed: () => stopping, restore: async () => { throw new Error("TEAM_RUN_STOP_INCOMPLETE: member busy"); } });
+    await expect(service.restoreForInput("team")).resolves.toMatchObject({ accepted: false, code: "TEAM_RUN_NOT_RESTORABLE" });
+    await expect(service.resolveManagedTeamRun("team")).resolves.toBeNull();
+  });
+
+  it("records the Team's end before doing failed-turn file work so a waiting restore can clear it", async () => {
+    const { service, catalog, turnFailureStops } = teams({ managed: () => teamRoot(true) });
+    await expect(service.terminateTeamRunAsOwner("team")).resolves.toBe(true);
+    expect(catalog.recordTeamRunTerminated).toHaveBeenCalledWith({ teamRunId: "team" });
+    expect(turnFailureStops.record).toHaveBeenCalledWith({ kind: "agent_team", runId: "team" });
+    expect(catalog.recordTeamRunTerminated).toHaveBeenCalledBefore(turnFailureStops.record);
   });
 
   it("CR-461-083 (F-65): a damaged stored file is the reason, in plain words, with what to do; the parser's text stays in the log", async () => {
