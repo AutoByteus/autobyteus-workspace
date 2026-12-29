@@ -58,6 +58,30 @@ describe('managedComputersStore', () => {
     expect(store.limits).toEqual({ running: 2, kept: 2 });
   });
 
+  it('says when the answer it shows was asked for, a failed answer too; an answer overtaken by a later ask is not it', async () => {
+    const clock = vi.spyOn(performance, 'now');
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const store = useManagedComputersStore();
+    expect(store.answerAskedAt).toBe(-1);
+
+    clock.mockReturnValue(100);
+    let giveFirst!: (value: unknown) => void;
+    client.list.mockImplementationOnce(() => new Promise((resolve) => { giveFirst = resolve; }));
+    const first = store.refresh();
+    clock.mockReturnValue(200);
+    await store.refresh();
+    expect(store.answerAskedAt).toBe(200);
+    giveFirst(answer());
+    await first;
+    expect(store.answerAskedAt).toBe(200);
+
+    clock.mockReturnValue(300);
+    client.list.mockRejectedValueOnce(new Error('down'));
+    await store.refresh();
+    expect([store.status, store.answerAskedAt]).toEqual(['error', 300]);
+    vi.restoreAllMocks();
+  });
+
   it('shows the node list split into kept and temporary computers, with what runs and the limits', async () => {
     computers = [kept('Research', { computerId: 'c1', state: 'ready' }), kept('Books', { computerId: 'c2' }), temporary('t1', 'run_1', 'starting')];
     const store = useManagedComputersStore();

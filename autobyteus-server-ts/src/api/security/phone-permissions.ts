@@ -44,7 +44,8 @@ export const PHONE_REST_ROUTES: ReadonlySet<string> = new Set([
   "PUT /rest/applications/:applicationId/execution-resource-configurations/:slotKey",
   "DELETE /rest/applications/:applicationId/execution-resource-configurations/:slotKey",
 
-  // An application's own page, with the list of its own computers (autobyteus-986). Never the node's computers.
+  // An application's own page, with the list of its own computers (autobyteus-986). Never the node's computers: those are
+  // the Computers view's routes below.
   "GET /rest/application-pages/:applicationId/:pageToken/assets/*",
   "GET /rest/application-pages/:applicationId/:pageToken/required-extensions",
   "POST /rest/application-pages/:applicationId/:pageToken/backend/queries/:queryName",
@@ -62,6 +63,12 @@ export const PHONE_REST_ROUTES: ReadonlySet<string> = new Set([
   "POST /rest/application-pages/:applicationId/:pageToken/agent-conversations/:bindingId/model",
   "POST /rest/application-pages/:applicationId/:pageToken/agent-conversations/:bindingId/reopen",
   "GET /rest/application-pages/:applicationId/:pageToken/computers",
+
+  // The phone's Computers view (autobyteus-996): the list the desktop's tab reads, and Start of a computer that stays.
+  // Creating, stopping, editing, deleting and closing a computer, its access code, the shared folders and the Computer
+  // Engine stay the owner's.
+  "GET /rest/computers",
+  "POST /rest/computers/:computerId/start",
 
   // Dictation and the node's desktop.
   "GET /rest/voice-input",
@@ -81,6 +88,8 @@ export const PHONE_WEBSOCKET_ROUTES: ReadonlySet<string> = new Set([
   "/ws/agent-package-definitions",
   "/ws/file-explorer/:workspaceId",
   "/ws/node-desktop",
+  // autobyteus-996: the screen of a computer, watched or controlled.
+  "/ws/computer-desktop",
   // autobyteus-781: an application page's WebSockets, among them the screens of its own computers (autobyteus-986),
   // and the running applications.
   "/ws/application-pages/:applicationId/:pageToken/backend/notifications",

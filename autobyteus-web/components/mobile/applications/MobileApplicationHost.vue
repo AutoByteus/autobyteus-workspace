@@ -94,7 +94,7 @@
       :title="appName"
       :first-mode="computer.view.value.mode"
       @back="navigation.back()"
-      @refused="$emit('check-session')"
+      @stream-ended="onViewerStreamEnded"
     />
   </section>
 </template>
@@ -116,9 +116,10 @@ import { getRunningApplicationsFeed } from '~/services/runningApplications/runni
 import { useApplicationHostStore } from '~/stores/applicationHostStore';
 import { useApplicationLinksStore } from '~/stores/applicationLinksStore';
 import { useApplicationStore } from '~/stores/applicationStore';
+import type { DesktopStreamEnd } from '~/utils/desktopStreamClient';
 
 const props = defineProps<{ nodeName: string; connected: boolean }>();
-defineEmits<{
+const emit = defineEmits<{
   (event: 'open-connection'): void;
   /** Check the phone's credential: a removed phone leaves with its viewer (autobyteus-986 AC-007). */
   (event: 'check-session'): void;
@@ -186,6 +187,7 @@ const closeMenu = (): void => { menuOpen.value = false; menuButton.value?.focus(
 const reload = (): void => { menuOpen.value = false; opening.reload(); };
 const configure = (): void => { void navigation.openApplicationConfigure(); };
 const tryAgain = (): void => opening.tryAgain();
+const onViewerStreamEnded = (end: DesktopStreamEnd): void => { if (end.state === 'not-allowed') emit('check-session'); };
 
 /** Saved in Configure: back to the application; one that was waiting for its setup (or failed to start) starts now. */
 const onConfigured = async (): Promise<void> => {

@@ -128,18 +128,20 @@ describe('MobileDesktopViewer', () => {
     expect(session.current.connect).toHaveBeenCalledWith('view');
   });
 
-  // autobyteus-986 AC-007: who opened the viewer checks the phone's credential then (a removed phone loses its session).
-  it('says when the node refuses the stream, and not when it ends otherwise', async () => {
+  // Who opened the viewer acts on why it ended: a phone's credential is checked when the node refuses the stream
+  // (autobyteus-986 AC-007), the computers are asked again when one is gone or disconnected (autobyteus-996).
+  it('says why the stream ended, each time one ends', async () => {
     const { wrapper } = await mountView();
     const end = async (state: DesktopStreamEnd['state']) => {
       session.current.streamEnd.value = { state, messageKey: 'workspace.components.workspace.tools.DesktopTile.not_allowed' };
       await flushPromises();
     };
+    expect(wrapper.emitted('stream-ended')).toBeUndefined();
     await end('disconnected');
     await end('gone');
-    expect(wrapper.emitted('refused')).toBeUndefined();
     await end('not-allowed');
-    expect(wrapper.emitted('refused')).toHaveLength(1);
+    expect(wrapper.emitted('stream-ended')!.map((event) => (event[0] as DesktopStreamEnd).state))
+      .toEqual(['disconnected', 'gone', 'not-allowed']);
   });
 
   describe('keyboard bridge (REQ-S3-2, AR-S3-009)', () => {

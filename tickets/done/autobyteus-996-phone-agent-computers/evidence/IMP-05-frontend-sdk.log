@@ -1,0 +1,30 @@
+Check: IMP-05
+Command: pnpm -C autobyteus-application-frontend-sdk run test
+Commit: aec0f19ceb
+Environment: macOS 26 (arm64), Node v22.23.1, pnpm 10.28.2
+Date: 2026-12-29
+
+> pnpm --filter "@autobyteus/application-frontend-sdk..." run build && node --test tests/application-startup.test.mjs tests/application-connections.test.mjs tests/application-external-links.test.mjs tests/application-computers.test.mjs tests/application-required-extensions.test.mjs tests/computer-screen-session.test.mjs tests/application-agent-conversations.test.mjs tests/agent-chat-controller.test.mjs tests/application-voice-input.test.mjs tests/agent-chat-voice.test.mjs tests/host-computer-viewer.test.mjs tests/hosted-computer-screen.test.mjs tests/computer-tap-layer.test.mjs && tsc -p tsconfig.type-tests.json --noEmit
+
+The new cases of hosted-computer-screen.test.mjs:
+ok 15 - text written while no conversation is shown goes to the next one, unless that one has its own
+ok 19 - a dictation begun with no conversation is cancelled when the next one shown has its own text
+ok 52 - standard connection rejects removed event shapes, nullable producers, and extra fields
+ok 91 - the layer over the picture reports a tap and goes when it is removed
+ok 92 - the document hears touches while the layer is shown, so an iPhone does not take the next tap for a hover
+ok 97 - Take over hands the computer to the viewer: the picture closes first, and the page is told the mode
+ok 108 - a computer that was shown and is refused was removed: the picture came into the page (autobyteus-996)
+ok 109 - a computer that was shown and is refused was removed: the picture came, the page was hidden and visible again (autobyteus-996)
+ok 110 - a computer that was shown and is refused was removed: Take over before the picture came (autobyteus-996)
+ok 111 - a computer that was shown and is refused was removed: a tap on the picture before it came (autobyteus-996)
+ok 112 - a computer that was shown and is refused was removed: Maximize before the picture came (autobyteus-996)
+ok 113 - a computer that was shown and is refused was removed: a page that opens it in control on a phone (autobyteus-996)
+ok 114 - a computer that was shown and is refused was removed: the host's viewer closed while the page was hidden (autobyteus-996)
+ok 115 - a computer never shown stays not-available: refused at once, or after the page was hidden (autobyteus-996)
+ok 116 - after it was shown, the other reasons keep their own words (autobyteus-996)
+
+1..116
+# tests 116
+# pass 116
+# fail 0
+# skipped 0

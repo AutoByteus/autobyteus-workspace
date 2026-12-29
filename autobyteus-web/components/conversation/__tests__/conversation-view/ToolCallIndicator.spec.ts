@@ -1,4 +1,4 @@
-import { mount } from '@vue/test-utils';
+import { flushPromises, mount } from '@vue/test-utils';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const setActiveTab = vi.fn();
@@ -35,6 +35,12 @@ vi.mock('~/composables/useRightSideTabs', () => ({
 const phone = vi.hoisted(() => ({ isPhone: false }));
 vi.mock('~/utils/remoteAccess/mobileRuntime', () => ({ isMobileRemoteAccessRuntime: () => phone.isPhone }));
 
+const otherNode = vi.hoisted(() => ({ runs: false }));
+vi.mock('~/composables/remoteRuns/useRemoteRun', async () => {
+  const { computed } = await import('vue');
+  return { useRemoteRun: () => computed(() => (otherNode.runs ? { nodeName: 'office-mac' } : null)) };
+});
+
 vi.mock('~/stores/agentActivityStore', () => ({
   useAgentActivityStore: () => ({
     setHighlightedActivity,
@@ -42,6 +48,7 @@ vi.mock('~/stores/agentActivityStore', () => ({
 }));
 
 import ToolCallIndicator from '../../ToolCallIndicator.vue';
+import { createMobileTestRouter } from '~/composables/mobile/__tests__/mobileTestRouter';
 import { buildToolCardPresentation } from '~/utils/toolCardPresentation';
 import { toolActivityStatusPresentation } from '~/utils/activity/toolActivityPresentation';
 
@@ -59,7 +66,7 @@ const baseSegment = {
   error: null,
 };
 
-const mountIndicator = (overrides: Record<string, unknown>) => mount(ToolCallIndicator, {
+const mountIndicator = (overrides: Record<string, unknown>, plugins: unknown[] = []) => mount(ToolCallIndicator, {
   props: { presentation: buildToolCardPresentation({
     ...baseSegment,
     ...overrides,
@@ -67,6 +74,7 @@ const mountIndicator = (overrides: Record<string, unknown>) => mount(ToolCallInd
     error: overrides.errorMessage ?? baseSegment.error,
   } as any) },
   global: {
+    plugins: plugins as never[],
     mocks: {
       $t: (key: string) => {
         if (key.endsWith('.approve')) return 'Approve';
@@ -221,13 +229,14 @@ describe('ToolCallIndicator.vue', () => {
   describe('Open computer (autobyteus-739)', () => {
     const created = { computerId: 'cmp_0a1b2c3d4e', workspaceFolder: '/w', sharedFolders: [], node: null };
 
-    beforeEach(() => { phone.isPhone = false; });
+    beforeEach(() => { phone.isPhone = false; otherNode.runs = false; });
 
     it('a successful create_computer card opens the Computers tab and asks for that tile, without opening Activity', async () => {
       const { useComputerFocus } = await import('~/composables/useComputerFocus');
       const wrapper = mountIndicator({ toolName: 'create_computer', result: created });
       const button = wrapper.get('[data-testid="tool-card-open-computer"]');
-      expect(button.text()).toBe('workspace.components.conversation.ToolCallIndicator.open_computer');
+      expect(button.text()).toBe('workspace.components.conversation.ToolCallIndicator.open');
+      expect(button.attributes('aria-label')).toBe('workspace.components.conversation.ToolCallIndicator.open_computer');
       await button.trigger('click');
       expect(setActiveTab).toHaveBeenCalledTimes(1);
       expect(setActiveTab).toHaveBeenCalledWith('computers');
@@ -235,13 +244,33 @@ describe('ToolCallIndicator.vue', () => {
       expect(useComputerFocus().focusRequest.value?.computerId).toBe('cmp_0a1b2c3d4e');
     });
 
-    it('offers nothing for a refused create_computer, another tool, or on the phone', () => {
+    it('offers nothing for a refused create_computer or another tool', () => {
       expect(mountIndicator({ toolName: 'create_computer', status: 'error', result: { error: { code: 'X', message: 'm' } } })
         .find('[data-testid="tool-card-open-computer"]').exists()).toBe(false);
       expect(mountIndicator({ toolName: 'destroy_computer', result: { computerId: 'cmp_0a1b2c3d4e' } })
         .find('[data-testid="tool-card-open-computer"]').exists()).toBe(false);
+    });
+
+    it("on the phone opens the computer's viewer above the conversation (autobyteus-996)", async () => {
       phone.isPhone = true;
-      expect(mountIndicator({ toolName: 'create_computer', result: created })
+      const router = await createMobileTestRouter({ row: 'agent:run-1', screen: 'run' });
+      const wrapper = mountIndicator({ toolName: 'create_computer', result: created }, [router]);
+      const button = wrapper.get('[data-testid="tool-card-open-computer"]');
+      expect(button.text()).toBe('workspace.components.conversation.ToolCallIndicator.open');
+      await button.trigger('click');
+      await flushPromises();
+      expect(router.currentRoute.value.query).toEqual({ row: 'agent:run-1', screen: 'desktop', computerId: 'cmp_0a1b2c3d4e' });
+      expect(setActiveTab).not.toHaveBeenCalled();
+      router.back();
+      await flushPromises();
+      expect(router.currentRoute.value.query).toEqual({ row: 'agent:run-1', screen: 'run' });
+    });
+
+    it('on the phone offers nothing for a run on another node, whose computers are not on this one', async () => {
+      phone.isPhone = true;
+      otherNode.runs = true;
+      const router = await createMobileTestRouter({ row: 'agent:run-1', screen: 'run' });
+      expect(mountIndicator({ toolName: 'create_computer', result: created }, [router])
         .find('[data-testid="tool-card-open-computer"]').exists()).toBe(false);
     });
   });

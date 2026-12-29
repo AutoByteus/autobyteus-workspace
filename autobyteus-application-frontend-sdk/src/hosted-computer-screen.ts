@@ -16,6 +16,10 @@ type Shown =
  * With a viewer, Take over (`setMode('control')`) and a tap on the picture open it; when it closes, the picture is back
  * in View only. Without one, the screen is the picture in the page, as ever. The noVNC and DOM parts come in as
  * functions.
+ *
+ * A computer the page shows only goes away by being removed, so once this screen has shown it, a refusal to show it
+ * again is reported as `removed` (autobyteus-996). Shown: the picture came into the page, or the host's viewer had it
+ * and closed (the page hears only that it closed).
  */
 export const createHostedComputerScreen = (input: {
   computerId: string;
@@ -36,6 +40,7 @@ export const createHostedComputerScreen = (input: {
   /** The mode the page knows of. */
   let mode = input.mode;
   let shown: Shown = { kind: "away" };
+  let wasShown = false;
   let stopWatchingPage: () => void = () => undefined;
 
   const tellMode = (next: ApplicationComputerScreenMode): void => {
@@ -45,6 +50,7 @@ export const createHostedComputerScreen = (input: {
   };
 
   const tellPicture = (arrived: boolean): void => {
+    if (arrived) wasShown = true;
     for (const listener of [...pictureListeners]) listener(arrived);
   };
 
@@ -75,7 +81,8 @@ export const createHostedComputerScreen = (input: {
       if (shown.kind !== "inline" || shown.screen !== screen) return;
       shown.removeTapLayer();
       finish();
-      for (const listener of [...endListeners]) listener(reason);
+      const said = wasShown && reason === "not-available" ? "removed" : reason;
+      for (const listener of [...endListeners]) listener(said);
       endListeners.clear();
     });
   };
@@ -86,6 +93,7 @@ export const createHostedComputerScreen = (input: {
     shown = view;
     view.closeView = input.viewer.open(input.computerId, viewMode, () => {
       if (shown !== view) return;
+      wasShown = true;
       if (input.pageVisibility.isHidden()) {
         shown = { kind: "away" };
         return;

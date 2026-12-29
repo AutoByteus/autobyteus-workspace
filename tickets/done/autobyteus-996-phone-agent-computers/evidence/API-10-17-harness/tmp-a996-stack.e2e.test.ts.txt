@@ -1,0 +1,336 @@
+/**
+ * TEMPORARY (autobyteus-996 API/E2E, API-10..API-17): one isolated node with real computers, for the Android app.
+ * Not part of the test suite: removed after the run; a copy is kept in the evidence. Derived from the autobyteus-995
+ * journey node.
+ *
+ * The node is this worktree's `dist/app.js` on 127.0.0.1 (node access on, no node desktop of its own), with a Computer
+ * Engine installed from a test-signed catalog (the test engine VM) and the scripted AGY CLI as every agent's runtime.
+ * Ordinary runs call the engine's real tools (`create_computer`, ...). The sample Computer Desk (built with this
+ * worktree's SDK) is imported for the application case. The Android emulator reaches the node at 10.0.2.2 through one
+ * loopback forwarder that records when each desktop stream opened and closed.
+ * Control: `http://127.0.0.1:<control>/...`. The pairing link goes to a mode-600 file and is never printed.
+ */
+import fs from "node:fs";
+import http from "node:http";
+import net from "node:net";
+import os from "node:os";
+import path from "node:path";
+import { randomUUID } from "node:crypto";
+import { describe, expect, it } from "vitest";
+import {
+  createSanitizedTestEnvironment,
+  removeOwnedTestRuntime,
+  reserveLoopbackPort,
+  startBuiltTestServer,
+  testRuntimeRoot,
+} from "../../test-support/live-e2e/test-runtime-bootstrap.mjs";
+import {
+  COMPUTER_ENGINE_ID,
+  TestExtensionCatalog,
+  computerEnginePackageFolder,
+  engineDocker,
+  installStandInEngine,
+  recordingDockerShim,
+  testEngineEndpoint,
+} from "./e2e/computers/helpers/test-engine.js";
+import { disposeHarness } from "./e2e/applications/helpers/listing-harness.js";
+
+type Json = Record<string, any>;
+const STACK = process.env.A996_STACK_DIR ?? "";
+const repo = path.resolve(import.meta.dirname, "../..");
+const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+const log = (line: string) => fs.appendFileSync(path.join(STACK, "stack.log"), `${new Date().toISOString()} ${line}\n`);
+
+describe.skipIf(!STACK)("autobyteus-996 journey node", () => {
+  it("serves until told to quit", async () => {
+    const ENGINE = testEngineEndpoint()!;
+    const PACKAGE = computerEnginePackageFolder()!;
+    const docker = engineDocker(ENGINE);
+    const runtimeRoot = path.join(testRuntimeRoot, `a996-journey-${process.pid}`);
+    const home = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "a996-home-")));
+    const scratch = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "a996-pkg-")));
+    const toolLogFile = path.join(home, "agy-tool-calls.jsonl");
+    const catalog = new TestExtensionCatalog();
+    const hostDocker = recordingDockerShim(path.join(scratch, "bin"));
+    const port = await reserveLoopbackPort();
+    const fwdPort = await reserveLoopbackPort();
+    const controlPort = await reserveLoopbackPort();
+    const seen = new Set<string>();
+    let server: Awaited<ReturnType<typeof startBuiltTestServer>>;
+    let url = "";
+
+    const start = async () => startBuiltTestServer({
+      runtimeRoot, port, timeoutMs: 240_000,
+      environment: createSanitizedTestEnvironment({
+        HOME: home, PATH: `${hostDocker}:${process.env.PATH ?? "/usr/bin:/bin"}`, ...catalog.nodeEnvironment(),
+        OLLAMA_HOSTS: "http://127.0.0.1:9", LMSTUDIO_HOSTS: "http://127.0.0.1:9", LOG_LEVEL: "DEBUG", AUTOBYTEUS_HTTP_ACCESS_LOG_MODE: "all",
+        ANTIGRAVITY_CLI_COMMAND: path.join(repo, "autobyteus-server-ts/tests/fixtures/tmp-a996-agy-cli.mjs"),
+        RUN_AGY_FAILURE_E2E: "1", AGY_FAKE_CASE: "linked_skills", AGY_FAKE_TOOL_LOG: toolLogFile,
+        ...(process.env.A996_ALLOWED_ORIGINS ? { AUTOBYTEUS_ALLOWED_ORIGINS: process.env.A996_ALLOWED_ORIGINS } : {}),
+      }),
+    });
+    /** Everything the node has written, across restarts, in one file (AC-010). */
+    let kept = "";
+    const flushNodeLog = () => fs.writeFileSync(path.join(STACK, "node.log"), kept + server.output(), { mode: 0o600 });
+
+    const gql = async (query: string, variables: Json = {}): Promise<Json> => {
+      const response = await fetch(`${url}/graphql`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ query, variables }) });
+      const body = await response.json() as Json;
+      if (body.errors?.length) throw new Error(`GraphQL: ${body.errors.map((e: Json) => e.message).join(" | ").slice(0, 400)}`);
+      return body.data;
+    };
+    const rest = async (method: string, route: string, body?: unknown, headers: Json = {}) => {
+      const response = await fetch(`${url}/rest${route}`, {
+        method, headers: { ...(body === undefined ? {} : { "content-type": "application/json" }), ...headers },
+        body: body === undefined ? undefined : JSON.stringify(body),
+      });
+      const text = await response.text();
+      let parsed: any = null;
+      try { parsed = text ? JSON.parse(text) : null; } catch { parsed = text.slice(0, 300); }
+      return { status: response.status, body: parsed };
+    };
+
+    await catalog.start();
+    server = await start();
+    url = server.serverUrl;
+    log(`node healthy on ${port}`);
+    await installStandInEngine(url, catalog, ENGINE, PACKAGE);
+    log("computer engine installed");
+
+    // ---- applications ----------------------------------------------------------------------------------------------
+    const current = path.join(repo, "applications/computer-desk/dist/importable-package");
+
+    const apps: Record<string, string> = {};
+    const listIds = async () => (await gql("{ listApplications { id localApplicationId } }")).listApplications as Json[];
+    for (const [label, source] of [["current", current]] as const) {
+      const before = new Set((await listIds()).map((entry) => entry.id));
+      await gql("mutation($input: ImportApplicationPackageInput!) { importApplicationPackage(input: $input) { packageId } }", { input: { sourceKind: "LOCAL_PATH", source } });
+      apps[label] = (await listIds()).find((entry) => !before.has(entry.id))!.id;
+      const configured = await rest("PUT", `/applications/${encodeURIComponent(apps[label]!)}/execution-resource-configurations/deskAgent`,
+        { launchOverride: { kind: "AGENT", runtimeKind: "antigravity_cli", llmModelIdentifier: "gemini-3.8-flash-low", llmConfig: null } });
+      expect(configured.status).toBe(200);
+    }
+    log("applications imported");
+    expect((await rest("PUT", "/remote-access/settings", { phoneAccessEnabled: true })).status).toBe(200);
+
+    // ---- the forwarder ----------------------------------------------------------------------------------------------
+    const sockets = new Set<net.Socket>();
+    /** Desktop streams through the forwarder: when each opened and closed. */
+    const streams: Array<{ openedAt: string; closedAt: string | null; who: string; mode: string }> = [];
+    const forwarder = net.createServer((client) => {
+      const upstream = net.connect(port, "127.0.0.1");
+      sockets.add(client); sockets.add(upstream);
+      let stream: (typeof streams)[number] | null = null;
+      client.on("data", (chunk) => {
+        if (chunk.subarray(0, 4).toString() === "GET ") {
+          const line = chunk.subarray(0, 900).toString().split("\r\n", 1)[0]!;
+          if (/(\/desktop|\/computer-desktop)(\?|\s)/.test(line) && /upgrade: websocket/i.test(chunk.toString())) {
+            stream = { openedAt: new Date().toISOString(), closedAt: null, who: /application-pages/.test(line) ? "application page" : "phone or other viewer", mode: /mode=control/.test(line) ? "control" : "view" };
+            streams.push(stream);
+          }
+        }
+        if (!upstream.destroyed) upstream.write(chunk);
+      });
+      upstream.on("data", (chunk) => { if (!client.destroyed) client.write(chunk); });
+      for (const [from, to] of [[client, upstream], [upstream, client]] as const) {
+        from.on("end", () => to.end());
+        from.on("error", () => to.destroy());
+        from.on("close", () => { if (stream && stream.closedAt === null) stream.closedAt = new Date().toISOString(); sockets.delete(from); to.destroy(); });
+      }
+    });
+    await new Promise<void>((resolve) => forwarder.listen(fwdPort, "127.0.0.1", resolve));
+    // ---- the application's agent and its computer ------------------------------------------------------------------
+    const pagePath = async (app: string) => (await rest("GET", `/applications/${encodeURIComponent(app)}/page`)).body.pagePath as string;
+    const toolLog = (): Json[] => (fs.existsSync(toolLogFile) ? fs.readFileSync(toolLogFile, "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l)) : []);
+    const ask = async (label: string, name: string, args: Json) => {
+      const from = toolLog().length;
+      const answer = await rest("POST", `${await pagePath(apps[label]!)}/backend/commands/ask`, { input: { text: `CALL_TOOL:${JSON.stringify({ name, arguments: args })}` } });
+      if (answer.status !== 200) return { sent: answer.status, error: answer.body };
+      const deadline = Date.now() + 240_000;
+      while (Date.now() < deadline) {
+        const entry = toolLog().slice(from).find((e) => e.name === name);
+        if (entry) {
+          const mcp = entry.result ?? null;
+          let structured: Json | null = mcp?.structuredContent ?? null;
+          if (!structured && typeof mcp?.content?.[0]?.text === "string") { try { structured = JSON.parse(mcp.content[0].text); } catch { structured = null; } }
+          if (structured?.computerId) seen.add(structured.computerId);
+          return { sent: 200, ok: Boolean(mcp) && !mcp.isError, result: structured, error: entry.error?.message ?? structured?.error ?? null };
+        }
+        await wait(300);
+      }
+      return { sent: 200, error: "no tool result in 240 s" };
+    };
+    const SITE = `
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from urllib.parse import parse_qs, quote, unquote
+FORM = """<!doctype html><meta charset="utf-8"><title>{}</title><body style="margin:0;background:#fff;font-family:sans-serif">
+<form method="post" action="/login" autocomplete="off"><input id="u" name="u" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"
+ style="position:fixed;left:480px;top:170px;width:420px;height:80px;font-size:44px;background:#00ff00;border:0;outline:0">
+<button id="b" style="position:fixed;left:480px;top:300px;width:300px;height:100px;background:#ff00ff;border:0;font-size:40px">Sign in</button></form>
+<script>let presses=0;const show=()=>{document.title=JSON.stringify({signedIn:null,u:u.value,presses,focused:document.activeElement&&document.activeElement.id,w:innerWidth,h:innerHeight})};
+addEventListener('mousedown',()=>{presses++;setTimeout(show,0)},true);u.addEventListener('input',show);u.addEventListener('focus',show);show();</script>"""
+class Site(BaseHTTPRequestHandler):
+    def log_message(self, *args):
+        pass
+    def page(self, body):
+        data = body.encode()
+        self.send_response(200)
+        self.send_header("content-type", "text/html; charset=utf-8")
+        self.send_header("cache-control", "no-store")
+        self.send_header("content-length", str(len(data)))
+        self.end_headers()
+        self.wfile.write(data)
+    def do_GET(self):
+        who = ""
+        for part in (self.headers.get("cookie") or "").split(";"):
+            name, _, value = part.strip().partition("=")
+            if name == "who":
+                who = "".join(ch for ch in unquote(value) if ch.isalnum() or ch in "-_ .")
+        if who:
+            title = '{"signedIn":"' + who + '"}'
+            self.page('<!doctype html><meta charset="utf-8"><title>' + title + '</title><body style="margin:0;background:#dfe;font-family:sans-serif"><div style="position:fixed;left:300px;top:200px;font-size:56px">Signed in as ' + who + '</div>')
+        else:
+            self.page(FORM)
+    def do_POST(self):
+        length = int(self.headers.get("content-length") or 0)
+        who = parse_qs(self.rfile.read(length).decode()).get("u", [""])[0]
+        self.send_response(303)
+        if who:
+            self.send_header("set-cookie", "who=" + quote(who) + "; Max-Age=86400; Path=/; HttpOnly; SameSite=Lax")
+        self.send_header("location", "/")
+        self.send_header("content-length", "0")
+        self.end_headers()
+ThreadingHTTPServer(("127.0.0.1", 8123), Site).serve_forever()
+`;
+    const inComputer = async (computerId: string, script: string) => docker("exec", `autobyteus-${computerId}`, "bash", "-lc", script);
+    const openSite = async (computerId: string) => {
+      await inComputer(computerId, `echo ${Buffer.from(SITE).toString("base64")} | base64 -d > /tmp/a996-site.py`);
+      await inComputer(computerId, "curl -s -m 2 -o /dev/null http://127.0.0.1:8123/ || (nohup python3 /tmp/a996-site.py >/tmp/a996-site.log 2>&1 &)");
+      await wait(1500);
+      return inComputer(computerId, "curl -s -m 10 -o /dev/null -w '%{http_code}' -X PUT 'http://127.0.0.1:9222/json/new?http://127.0.0.1:8123/'");
+    };
+    const siteState = async (computerId: string) => {
+      const listed = await inComputer(computerId, "curl -s -m 5 http://127.0.0.1:9222/json/list");
+      try {
+        const tabs = (JSON.parse(listed.stdout) as Json[]).filter((entry) => String(entry.url).startsWith("http://127.0.0.1:8123/"));
+        return tabs.length ? JSON.parse(String(tabs[0]!.title).replaceAll("&quot;", "\"").replaceAll("&amp;", "&")) : null;
+      } catch { return null; }
+    };
+
+    // ---- ordinary runs whose agents use the engine's tools ----------------------------------------------------------
+    const runs: Record<string, string> = {};
+    const newRun = async (label: string) => {
+      const definition = (await gql("mutation($i: CreateAgentDefinitionInput!) { createAgentDefinition(input: $i) { id } }", { i: {
+        name: label, role: "assistant", description: "works on computers", instructions: "Use the tools.",
+        category: "test", toolNames: [], skillNames: [], extensionIds: [COMPUTER_ENGINE_ID] } })).createAgentDefinition.id;
+      const workspace = path.join(home, `work-${Object.keys(runs).length + 1}`);
+      fs.mkdirSync(workspace, { recursive: true });
+      const run = (await gql("mutation($i: CreateAgentRunInput!) { createAgentRun(input: $i) { success message runId } }", { i: {
+        agentDefinitionId: definition, workspaceRootPath: workspace, llmModelIdentifier: "gemini-3.8-flash-low", autoExecuteTools: true,
+        runtimeKind: "antigravity_cli", llmConfig: null } })).createAgentRun;
+      if (!run.success) throw new Error(run.message);
+      runs[label] = run.runId;
+      return run.runId as string;
+    };
+    const turn = async (label: string, name: string, args: Json) => {
+      const { default: NodeSocket } = await import("ws");
+      const from = toolLog().length;
+      const socket = new NodeSocket(`ws://127.0.0.1:${port}/ws/agent/${runs[label]}?access_token=${encodeURIComponent(server.ownerCredential)}`);
+      const frames: Json[] = [];
+      socket.on("message", (data) => { try { frames.push(JSON.parse(String(data))); } catch { /* not a frame */ } });
+      await new Promise((resolve, reject) => { socket.once("open", resolve); socket.once("error", reject); });
+      const id = `a996-${randomUUID()}`;
+      socket.send(JSON.stringify({ type: "SEND_MESSAGE", payload: { message_id: id, dedupe_key: `agent_run_input:a996:${id}`, context_file_paths: [], image_urls: [], content: `TOOL_STEP:${JSON.stringify({ name, arguments: args })}` } }));
+      const deadline = Date.now() + 240_000;
+      while (Date.now() < deadline && !frames.some((f) => f.type === "TURN_COMPLETED" || (f.type === "ERROR" && f.payload?.error_effect !== "diagnostic"))) await wait(200);
+      socket.close();
+      const entry = toolLog().slice(from).filter((e) => e.name === name).at(-1);
+      const mcp = entry?.result ?? null;
+      let structured: Json | null = mcp?.structuredContent ?? null;
+      if (!structured && typeof mcp?.content?.[0]?.text === "string") { try { structured = JSON.parse(mcp.content[0].text); } catch { structured = null; } }
+      if (structured?.computerId) seen.add(structured.computerId);
+      return { ok: Boolean(mcp) && !mcp.isError, result: structured, error: entry?.error?.message ?? structured?.error ?? (entry ? null : "no tool result"), completed: frames.some((f) => f.type === "TURN_COMPLETED") };
+    };
+
+    // ---- control ---------------------------------------------------------------------------------------------------
+    let quit: () => void = () => undefined;
+    const quitted = new Promise<void>((resolve) => { quit = resolve; });
+    const control = http.createServer(async (request, response) => {
+      const route = new URL(request.url!, "http://control");
+      const q = Object.fromEntries(route.searchParams);
+      let out: unknown = { error: "unknown route" };
+      try {
+        flushNodeLog();
+        switch (route.pathname) {
+          case "/pairing": {
+            const origin = `http://10.0.2.2:${fwdPort}`;
+            const session = await rest("POST", "/remote-access/pairing-sessions", { connectionWay: "local_network", serverBaseUrl: origin, serverName: "Computers Node", trustedPrivateHttpAcknowledged: true });
+            if (session.status !== 201 || !session.body?.mobileUrl) { out = { status: session.status, code: session.body?.code ?? null }; break; }
+            const file = path.join(STACK, "secrets.json");
+            fs.rmSync(file, { force: true });
+            fs.writeFileSync(file, JSON.stringify({ pairingLink: session.body.mobileUrl }), { mode: 0o600 });
+            out = { written: true, origin };
+            break;
+          }
+          case "/access-code": {
+            const { formatAccessCode } = await import(path.join(repo, "autobyteus-server-ts/dist/node-access/domain/access-code.js"));
+            const status = await rest("GET", "/remote-access/status");
+            const issued = await rest("POST", "/node-access/setup-codes");
+            const file = path.join(STACK, "secrets.json");
+            fs.rmSync(file, { force: true });
+            if (status.body?.nodeId && issued.body?.setupCode) {
+              const accessCode = formatAccessCode({ nodeId: status.body.nodeId, address: `127.0.0.1:${fwdPort}`, otherAddresses: [], setupCode: issued.body.setupCode, expiresAt: issued.body.expiresAt });
+              fs.writeFileSync(file, JSON.stringify({ accessCode }), { mode: 0o600 });
+            }
+            out = { written: fs.existsSync(file), status: status.status, issued: issued.status };
+            break;
+          }
+          case "/run-new": out = { runId: await newRun(q.label!) }; break;
+          case "/turn": out = await turn(q.run!, q.tool!, q.args ? JSON.parse(q.args) : {}); break;
+          case "/ask": out = await ask(q.app!, q.tool!, q.args ? JSON.parse(q.args) : {}); break;
+          case "/site": out = { opened: (await openSite(q.computer!)).stdout, state: await siteState(q.computer!) }; break;
+          case "/state": out = await siteState(q.computer!); break;
+          case "/exec": out = await inComputer(q.computer!, q.script!); break;
+          case "/computers": out = (await rest("GET", "/computers")).body; break;
+          case "/owner-file": {
+            // For the web dev proxy, as `pnpm dev` hands it over: written to a mode-600 file, never printed.
+            const file = path.join(STACK, "owner.txt");
+            fs.rmSync(file, { force: true });
+            fs.writeFileSync(file, server.ownerCredential, { mode: 0o600 });
+            out = { written: true };
+            break;
+          }
+          case "/streams": out = streams; break;
+          case "/rest": out = await rest(q.method ?? "GET", q.route!, q.body ? JSON.parse(q.body) : undefined, q.bearer ? { authorization: `Bearer ${q.bearer}` } : {}); break;
+          case "/ids": out = { port, fwdPort, apps, runtimeRoot }; break;
+          case "/quit": quit(); out = { quitting: true }; break;
+        }
+      } catch (error) { out = { error: String((error as Error)?.message ?? error).slice(0, 500) }; }
+      response.setHeader("content-type", "application/json");
+      response.end(JSON.stringify(out, null, 1));
+    });
+    await new Promise<void>((resolve) => control.listen(controlPort, "127.0.0.1", resolve));
+    fs.writeFileSync(path.join(STACK, "stack-info.json"), JSON.stringify({ port, fwdPort, controlPort, apps }, null, 2));
+    log(`ready: control ${controlPort}`);
+
+    try {
+      await quitted;
+    } finally {
+      kept += server.output();
+      fs.writeFileSync(path.join(STACK, "node.log"), kept, { mode: 0o600 });
+      control.close(); forwarder.close();
+      for (const socket of sockets) socket.destroy();
+      await server.stop().catch(() => server.child.kill("SIGKILL"));
+      const left: string[] = [];
+      for (const id of seen) {
+        const listed = await docker("ps", "-a", "--filter", `name=^/autobyteus-${id}$`, "--format", "{{.Names}}");
+        if (listed.stdout.trim()) { left.push(id); await docker("rm", "-f", "-v", `autobyteus-${id}`); }
+      }
+      log(`cleanup: computers seen ${seen.size}, containers removed ${left.length}`);
+      await catalog.stop().catch(() => undefined);
+      await disposeHarness().catch(() => undefined);
+      await removeOwnedTestRuntime(runtimeRoot);
+      for (const folder of [home, scratch]) fs.rmSync(folder, { recursive: true, force: true });
+    }
+  }, 6 * 60 * 60_000);
+});

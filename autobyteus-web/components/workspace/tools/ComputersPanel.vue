@@ -84,30 +84,22 @@ import { ref, computed, nextTick, onBeforeUnmount, watch } from 'vue';
 import DesktopTile from '~/components/workspace/tools/DesktopTile.vue';
 import StoppedComputerTile from '~/components/workspace/tools/StoppedComputerTile.vue';
 import { useComputerFocus, type ComputerFocusRequest } from '~/composables/useComputerFocus';
+import { useListedComputers } from '~/composables/useListedComputers';
 import { useLocalization } from '~/composables/useLocalization';
 import { useNodeDesktopAvailability } from '~/composables/useNodeDesktopAvailability';
-import { useActiveContextStore } from '~/stores/activeContextStore';
-import { useAgentActivityStore } from '~/stores/agentActivityStore';
 import { useManagedComputersStore } from '~/stores/managedComputersStore';
-import { computerTitleOf } from '~/utils/computerTitle';
-import { changesRunComputers } from '~/utils/computerToolResult';
-import type { NodeComputer } from '~/utils/computersClient';
 import { NODE_DESKTOP_TARGET, type DesktopStreamEnd } from '~/utils/desktopStreamClient';
 
 /**
  * The Computers tab (autobyteus-739 DS-004, autobyteus-808 flow 5.3): a tile per computer of the viewed run and per
- * computer the user keeps (in the desktop app), above the node desktop tile when the node has one. The node's list is
- * asked for while the tab shows, and again when one of the run's `create_computer` / `stop_computer` /
- * `destroy_computer` calls settles.
+ * computer the user keeps (in the desktop app), above the node desktop tile when the node has one. Which computers, in
+ * what order and under what names is `useListedComputers`; the node's list is asked for while the tab shows.
  */
 type TileHandle = { focus: () => void };
-type Item = { computer: NodeComputer; title: string; temporary: boolean };
 
 const { t } = useLocalization();
 const node = useWindowNodeContextStore();
 const desktop = ref<TileHandle | null>(null);
-const activeContextStore = useActiveContextStore();
-const activityStore = useAgentActivityStore();
 const store = useManagedComputersStore();
 const release = store.observe();
 onBeforeUnmount(release);
@@ -116,28 +108,7 @@ const { focusRequest, settleFocusRequest } = useComputerFocus();
 /** Kept computers are the user's, managed in the desktop app. */
 const isDesktopApp = typeof window !== 'undefined' && Boolean(window.electronAPI);
 
-const runId = computed(() => activeContextStore.activeAgentContext?.state.runId ?? null);
-const runComputers = computed(() => store.temporary.filter((computer) => computer.owner.kind === 'run' && computer.owner.runId === runId.value));
-const yours = computed(() => (isDesktopApp ? store.kept : []));
-/** Each computer keeps the place it had when it first showed (stopped after running), so Start turns it on in place. */
-const firstRank = new Map<string, number>();
-const items = computed<Item[]>(() => {
-  const listed = [...runComputers.value.map((computer) => ({ computer, temporary: true })), ...yours.value.map((computer) => ({ computer, temporary: false }))]
-    .map((entry): Item => ({ ...entry, title: computerTitleOf(entry.computer, t) }));
-  for (const item of listed) if (!firstRank.has(item.computer.computerId)) firstRank.set(item.computer.computerId, Number(item.computer.state === 'stopped'));
-  // Within a rank, the node's order (oldest first): a new computer comes last and none moves.
-  return listed.sort((a, b) => firstRank.get(a.computer.computerId)! - firstRank.get(b.computer.computerId)!);
-});
-
-/** The run's settled calls that add, stop or remove a computer: a new one means the list may have changed. */
-const settledComputerCalls = computed(() => (runId.value
-  ? activityStore.getToolActivities(runId.value)
-    .filter((activity) => changesRunComputers(activity.toolName) && (activity.status === 'success' || activity.status === 'error'))
-    .map((activity) => activity.invocationId)
-  : []));
-watch(settledComputerCalls, (now, before) => {
-  if (now.some((invocationId) => !before.includes(invocationId))) void store.refresh();
-});
+const { items } = useListedComputers({ includeKept: isDesktopApp });
 
 const tiles = new Map<string, TileHandle>();
 const setTile = (computerId: string, tile: unknown) => {

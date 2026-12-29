@@ -1,6 +1,7 @@
 <template>
-  <!-- The phone's desktop viewer (autobyteus-407): one desktop, the node's own (the Computers view, titled so by
-       autobyteus-739) or a computer of an open application (autobyteus-986, titled with its name). View only and fitted
+  <!-- The phone's desktop viewer (autobyteus-407): one desktop, the node's own or a computer on the Computers screen
+       (autobyteus-996, titled "Computers" or with the computer's name), or a computer of an open application
+       (autobyteus-986, titled with the application's name). View only and fitted
        by default; pinch to zoom in both modes; in View only also pan and Fit ↔ Fill; Control by a deliberate switch (or
        asked for by the application), with a keyboard bridge and the picture kept above the keyboard; full screen
        (in the Android app also landscape without Android's bars, in a browser its own full screen; autobyteus-432). -->
@@ -163,7 +164,7 @@ import { useMobileNavigation } from '~/composables/mobile/useMobileNavigation';
 import { useLocalization } from '~/composables/useLocalization';
 import { useDesktopConnection } from '~/composables/useDesktopConnection';
 import { useVncSession } from '~/composables/useVncSession';
-import type { DesktopMode, DesktopTarget } from '~/utils/desktopStreamClient';
+import type { DesktopMode, DesktopStreamEnd, DesktopTarget } from '~/utils/desktopStreamClient';
 
 const props = defineProps<{
   /** Which desktop. Read once: another desktop is another viewer. */
@@ -174,8 +175,8 @@ const props = defineProps<{
 }>();
 const emit = defineEmits<{
   (event: 'back'): void;
-  /** The node refused the stream. */
-  (event: 'refused'): void;
+  /** The stream ended: refused (`not-allowed`), the computer gone or disconnected, or another reason. */
+  (event: 'stream-ended', end: DesktopStreamEnd): void;
 }>();
 
 const { t } = useLocalization();
@@ -189,7 +190,7 @@ const gestureLayer = ref<HTMLElement | null>(null);
 const keyboardInput = ref<HTMLTextAreaElement | null>(null);
 const { offer, openViewOnly, switchMode } = useDesktopConnection(session, screen, { firstMode: props.firstMode });
 
-watch(() => streamEnd.value?.state, (state) => { if (state === 'not-allowed') emit('refused'); });
+watch(streamEnd, (end) => { if (end) emit('stream-ended', end); });
 
 const fullScreen = computed(() => navigation.desktopFullScreen.value);
 const leaveFullScreen = () => { void navigation.back(); };

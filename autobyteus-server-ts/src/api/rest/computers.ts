@@ -24,9 +24,10 @@ const answer = async (reply: FastifyReply, work: () => Promise<unknown>, status 
 };
 
 /**
- * The node's computers for the app (autobyteus-808 C-E), owner actions (node-route-permissions): the list of every
- * computer, the user's kept computers (create, start, stop, restart, edit, delete, access code), Close of a temporary
- * computer, and Restart now of the Computer Engine. Thin transport: `ComputerManager` decides everything.
+ * The node's computers for the app (autobyteus-808 C-E): the list of every computer, the user's kept computers (create,
+ * start, stop, restart, edit, delete, access code), Close of a temporary computer, and Restart now of the Computer
+ * Engine. Who may call (`phone-permissions.ts`): the owner; a paired phone only the list and Start (autobyteus-996).
+ * Thin transport: `ComputerManager` decides everything.
  */
 export async function registerComputerRoutes(
   app: FastifyInstance,

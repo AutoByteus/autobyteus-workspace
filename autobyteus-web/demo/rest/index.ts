@@ -1,5 +1,6 @@
 /** The demo node's REST answers (autobyteus-279), by method and path, as the node's own routes answer them. */
 import type { RemoteAccessStatus } from '~/types/remoteAccess';
+import type { NodeComputers } from '~/utils/computersClient';
 import { DEMO_NODE_ID } from '../demoIdentity';
 import type { DemoWorld } from '../world/DemoWorld';
 import { contentRoutes } from './content';
@@ -25,6 +26,11 @@ export const demoRestRoutes: DemoRestRoute[] = [
   },
   // autobyteus-server-ts/src/api/rest/node-desktop.ts: the demo node has a node desktop (its RFB is the demo's own).
   { method: 'GET', match: path('/rest/node-desktop'), answer: () => json({ available: true }) },
+  // autobyteus-server-ts/src/api/rest/computers.ts: the demo node has no computers, so Computers opens its desktop.
+  {
+    method: 'GET', match: path('/rest/computers'),
+    answer: () => json({ computers: [], limits: { running: 4, kept: 8 }, firstDownload: { plain: false, autobyteus: false } } satisfies NodeComputers),
+  },
   ...contentRoutes,
   ...contextFileRoutes,
 ];

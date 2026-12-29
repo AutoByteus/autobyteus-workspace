@@ -1,0 +1,53 @@
+Check: API-09
+Command: pnpm -C autobyteus-web test:e2e:mobile-shell --cases=MSP-996-1,MSP-996-2,MSP-996-3,MSP-996-4,MSP-996-5,MSP-996-7 (env -i), then --cases=MSP-996-7 alone
+Commit: product code 08f12bb57a; probe case committed as 44337673cf
+Environment: macOS 26 (arm64), Node v22.23.1, headless Chrome
+Date: 2026-12-29
+
+== the six cases
+[mobile-shell] MSP-996-1 Pass
+[mobile-shell] MSP-996-2 Pass
+[mobile-shell] MSP-996-3 Pass
+[mobile-shell] MSP-996-4 Pass
+[mobile-shell] MSP-996-5 Pass
+[mobile-shell] MSP-996-7 Pass
+
+== MSP-996-7 facts (combined run)
+{
+ "id": "MSP-996-7",
+ "result": "Pass",
+ "seconds": 0.9,
+ "full": {
+  "query": {
+   "screen": "desktop",
+   "computerId": "cmp_probe996_books",
+   "full": "1"
+  },
+  "fullScreen": "true",
+  "streams": 1
+ },
+ "viewerStep": {
+  "query": {
+   "screen": "desktop",
+   "computerId": "cmp_probe996_books"
+  },
+  "title": "Books",
+  "streams": 1
+ },
+ "listStep": {
+  "query": {
+   "screen": "desktop"
+  },
+  "streams": 0
+ },
+ "runStep": {
+  "query": {
+   "screen": "run"
+  },
+  "computersScreens": 0
+ }
+}
+unknown browser errors: 0
+
+== MSP-996-7 alone
+[mobile-shell] MSP-996-7 Pass

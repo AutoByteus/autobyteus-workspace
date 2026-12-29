@@ -1,0 +1,29 @@
+Check: IMP-10
+Command: hosted-computer-screen.ts as at aae0b37b50, frontend SDK rebuilt, then: pnpm test:e2e:mobile-shell --cases=MSP-986-1,MSP-996-6 --output-dir=/tmp/autobyteus-996-probe-5 (in autobyteus-web)
+Commit: mutation of the tree committed as aec0f19ceb (SDK rule removed); restored and rebuilt after
+Environment: macOS 26 (arm64), Node v22.23.1, pnpm 10.28.2
+Date: 2026-12-29
+
+> autobyteus@1.5.22-beta.4 test:e2e:mobile-shell /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-996-phone-agent-computers/autobyteus-web
+> node tests/e2e/phone/mobile-shell-probe.mjs --cases=MSP-986-1,MSP-996-6 --output-dir=/tmp/autobyteus-996-probe-5
+[mobile-shell] MSP-986-1 …
+[mobile-shell] MSP-986-1 Pass
+[mobile-shell] MSP-996-6 …
+[mobile-shell] MSP-996-6 Fail: AC-007 the page says the computer was removed and offers no Try again
+mobile-shell probe: Fail
+
+MSP-996-6 details from mobile-shell-probe.json:
+{
+ "result": "Fail",
+ "seconds": 32.1,
+ "error": "AC-007 the page says the computer was removed and offers no Try again",
+ "details": {
+  "inViewer": "The computer disconnected",
+  "page": {
+   "says": "This computer can't be shown",
+   "tryAgain": true,
+   "pictures": 0,
+   "streams": 0
+  }
+ }
+}
