@@ -1,0 +1,17 @@
+# check: API-14 (round 2): a Markdown file preview opened from a chat link, with a large, a missing and an SVG workspace picture (REQ-007, AC-010)
+# command: (cd <scratch>; env -i PATH HOME TMPDIR node API-06-17-r2-phone-probe.mjs --worktree=<root> --out=<dir> --case=API-14)
+# commit: f40b797d67 (app source 9e53dc45b7; phone bundle built at 6c59e01de6, no app source change since)
+# environment: Darwin 25.6.0 arm64; production phone bundle /mobile, paired phone, test-owned node; Chrome 159.0.8154.113 and Playwright WebKit 26.0 at 390x844
+# date: 2026-12-29T11:31:17.548Z
+# held: the read of the large picture, 2.5 s
+chromium-head:
+  while the large one loads [{"alt":"chart","width":0,"height":0,"scheme":null,"error":null},{"alt":"gone","width":0,"height":0,"scheme":null,"error":null},{"alt":"diagram","width":0,"height":0,"scheme":null,"error":null}]
+  loaded [{"alt":"chart","width":900,"height":600,"scheme":"blob","error":null},{"alt":"gone","width":0,"height":0,"scheme":null,"error":"load-failed"},{"alt":"diagram","width":320,"height":200,"scheme":"blob","error":null}]
+  reads [{"route":"/rest/workspaces/agent_ws_:id/content","file":"chart.png","status":200,"keyInHeader":true},{"route":"/rest/workspaces/agent_ws_:id/content","file":"none.png","status":404,"keyInHeader":true},{"route":"/rest/workspaces/agent_ws_:id/content","file":"diagram.svg","status":200,"keyInHeader":true}]
+  pageErrors []; refused ["404 GET /rest/workspaces/agent_ws_:id/content"]
+webkit-head:
+  while the large one loads [{"alt":"chart","width":0,"height":0,"scheme":null,"error":null},{"alt":"gone","width":0,"height":0,"scheme":null,"error":null},{"alt":"diagram","width":0,"height":0,"scheme":null,"error":null}]
+  loaded [{"alt":"chart","width":900,"height":600,"scheme":"blob","error":null},{"alt":"gone","width":0,"height":0,"scheme":null,"error":"load-failed"},{"alt":"diagram","width":320,"height":200,"scheme":"blob","error":null}]
+  reads [{"route":"/rest/workspaces/agent_ws_:id/content","file":"chart.png","status":200,"keyInHeader":true},{"route":"/rest/workspaces/agent_ws_:id/content","file":"none.png","status":404,"keyInHeader":true},{"route":"/rest/workspaces/agent_ws_:id/content","file":"diagram.svg","status":200,"keyInHeader":true}]
+  pageErrors []; refused ["404 GET /rest/workspaces/agent_ws_:id/content"]
+errors []; cleanup {"rootRemoved":true}

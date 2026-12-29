@@ -1,0 +1,50 @@
+==== excerpt of /tmp/1002-checks/IMP-03-web-specs.log
+# check: IMP-03
+# command: (cd autobyteus-web; NUXT_TEST=true pnpm exec vitest run --maxWorkers=2 components/workspace/agent components/conversation components/workspace/__tests__ components/workspace/remote components/workspace/team components/fileExplorer/viewers components/layout/__tests__/WorkspaceToolShell.spec.ts components/mobile composables utils/eventMonitorFilePaths utils/fileExplorer stores/__tests__/orgs/agentOrgRetainedRecovery.spec.ts tests/e2e/__tests__/phone tests/integration/others)
+# commit: 346a6e9175
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.1, env -i with PATH HOME TMPDIR
+# date: 2026-12-29 08:06 CET, load 34.43 31.31 31.57
+ ✓ components/conversation/segments/renderer/__tests__/MarkdownRenderer.spec.ts (25 tests) 176ms
+ ✓ components/workspace/agent/__tests__/conversation-view/AgentConversationFeed.spec.ts (20 tests) 163ms
+ ✓ components/workspace/agent/__tests__/agent-runs/AgentEventMonitor.spec.ts (14 tests) 66ms
+ ✓ components/workspace/agent/__tests__/conversation-view/AgentEventMonitor.messageSender.spec.ts (4 tests) 92ms
+ ✓ components/workspace/agent/__tests__/compaction/AgentCompactionLiveFlow.spec.ts (5 tests) 60ms
+ ✓ components/workspace/agent/__tests__/phone/AgentEventMonitor.phoneConversation.spec.ts (2 tests) 554ms
+ ✓ components/workspace/agent/__tests__/agent-runs/AgentEventMonitor.remoteRunFiles.spec.ts (8 tests) 276ms
+ ✓ components/workspace/agent/__tests__/phone/AgentEventMonitor.mobileFileOpen.spec.ts (2 tests) 253ms
+ ✓ components/workspace/agent/__tests__/user-files/ArtifactContentViewer.spec.ts (24 tests) 120ms
+ ✓ composables/__tests__/user-files/usePictureZoom.spec.ts (13 tests) 38ms
+ ✓ composables/__tests__/user-files/useAuthorizedObjectUrl.spec.ts (12 tests) 28ms
+ ✓ composables/__tests__/user-files/useEventMonitorFilePreview.spec.ts (25 tests) 27ms
+ ✓ components/workspace/agent/__tests__/person-profile/AgentEventMonitor.personAvatar.spec.ts (3 tests) 61ms
+ ✓ components/conversation/segments/renderer/__tests__/MermaidDiagram.spec.ts (7 tests) 64ms
+ ✓ utils/eventMonitorFilePaths/__tests__/absoluteFilePathAction.spec.ts (46 tests) 7ms
+ ✓ components/conversation/segments/renderer/__tests__/MarkdownRenderer.headingLinks.spec.ts (13 tests) 206ms
+ ✓ components/conversation/segments/renderer/__tests__/MermaidDiagramViewer.spec.ts (5 tests) 55ms
+ ✓ composables/__tests__/user-files/usePdfPinchZoom.spec.ts (9 tests) 32ms
+ ✓ components/workspace/agent/__tests__/workspaces/AgentWorkspaceView.spec.ts (7 tests) 49ms
+ ✓ tests/integration/others/app-font-size-fixed-px-audit.integration.test.ts (2 tests) 30ms
+ ✓ composables/__tests__/conversation-view/useLatestEdgeFollow.spec.ts (6 tests) 11ms
+ ✓ composables/__tests__/user-files/useEventMonitorFilePreview.runRelative.spec.ts (9 tests) 9ms
+ ✓ tests/integration/others/localization-boundary-guard.integration.test.ts (8 tests) 346ms
+ ✓ components/workspace/agent/__tests__/user-files/ArtifactList.spec.ts (4 tests) 35ms
+ ✓ components/workspace/agent/__tests__/user-files/ArtifactsTab.spec.ts (3 tests) 29ms
+ ✓ components/workspace/agent/__tests__/workspaces/AgentWorkspaceSurfaceRemote.spec.ts (2 tests) 28ms
+ ✓ composables/__tests__/conversation-view/useMarkdownSegments.spec.ts (4 tests) 23ms
+ ✓ components/workspace/agent/__tests__/compaction/CompactionStatusRow.spec.ts (3 tests) 16ms
+ ✓ components/conversation/segments/renderer/__tests__/mermaidDiagramViewport.spec.ts (5 tests) 3ms
+ ✓ components/workspace/agent/__tests__/workspaces/AgentWorkspaceSurfaceTitle.spec.ts (1 test) 18ms
+ ✓ tests/e2e/__tests__/phone/mobile-shell-case-ids.spec.ts (5 tests) 21ms
+ ✓ tests/integration/others/web-boundary-guard.integration.test.ts (3 tests) 131ms
+ ✓ components/workspace/agent/__tests__/workspaces/AgentWorkspaceSurface.spec.ts (1 test) 15ms
+ ✓ composables/__tests__/user-files/useAuthorizedObjectUrl.reload.spec.ts (3 tests) 12ms
+ ✓ utils/eventMonitorFilePaths/__tests__/conversationImage.spec.ts (16 tests) 4ms
+ ✓ utils/eventMonitorFilePaths/__tests__/runRelativeFileLink.spec.ts (13 tests) 4ms
+ ✓ tests/integration/others/prompt-engineering-removal.integration.test.ts (1 test) 3ms
+ ✓ tests/integration/others/md-centric-graphql-documents.integration.test.ts (2 tests) 3ms
+ ✓ composables/__tests__/conversation-view/useMarkdownSegments.wrapping.spec.ts (5 tests) 51ms
+ ✓ composables/__tests__/conversation-view/useMarkdownSegments.sanitization.spec.ts (3 tests) 34ms
+ Test Files  191 passed (191)
+      Tests  1759 passed (1759)
+   Duration  229.03s (transform 9.94s, setup 335.45s, collect 26.77s, tests 13.39s, environment 33.35s, prepare 19.80s)
+exit 0

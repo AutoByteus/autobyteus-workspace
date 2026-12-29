@@ -1,0 +1,101 @@
+# check: IMP-09
+# command: (cd <repository root>; node evidence/SR-003-phone-probe.mjs --worktree=<root> --out=<dir> --case=API-06, API-07, MORE, API-08, LIVE)
+# commit: 6c59e01de6 (bundle built from it by IMP-13)
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, Google Chrome 159 and Playwright WebKit 26, headless, a phone's viewport and touch
+# date: 2026-12-29 11:44-11:56 CET (start times below, UTC)
+# growing.reads 2 in WebKit: its run already held the picture of Chromium's answer; IMP-10 repeats it with a run per engine
+# liveTextScrolledInThinking -453 in Chromium: FU-006, the old follow rule. A text chunk arrived between tap and scroll. LIVE shows it: pulled down at the tap, or not moved once scrolled
+
+== API-06  started 2026-12-29T10:44:35.033Z  errors []
+-- chromium-head 159.0.8154.113
+   THINKSHORT: {"headerMovedBy": 0, "fromBottomBefore": 12, "fromBottomAfter": 1783}
+   THINKLONG: {"headerMovedBy": 0, "fromBottomBefore": 1275, "fromBottomAfter": 3046}
+   requests: 0 picture reads; status []; key in header True; key in an address False
+   pageErrors: []
+   refused: []
+   console errors: ['Failed to load resource: the server responded with a status of 401 (Unauthorized) [at /favicon.ico]']
+-- webkit-head 26.0
+   THINKSHORT: {"headerMovedBy": 0, "fromBottomBefore": 12, "fromBottomAfter": 1769}
+   THINKLONG: {"headerMovedBy": 0, "fromBottomBefore": 1248, "fromBottomAfter": 3006}
+   requests: 0 picture reads; status []; key in header True; key in an address False
+   pageErrors: []
+   refused: []
+   console errors: []
+
+== API-07  started 2026-12-29T10:45:18.766Z  errors []
+-- chromium-head 159.0.8154.113
+   atLatestBeforePictures: {"scrollTop": 2581, "fromBottom": 12, "scrollHeight": 3244, "clientHeight": 651, "anchorSupported": true, "widths": [0, 0, 0]}
+   readerAbovePictures: {"movedBy": 0, "topByPicturesShown": [{"shown": 0, "top": 354}, {"shown": 1, "top": 354}, {"shown": 2, "top": 354}, {"shown": 3, "top": 354}]}
+   requests: 3 picture reads; status [200]; key in header True; key in an address False
+   pageErrors: []
+   refused: []
+   console errors: ['Failed to load resource: the server responded with a status of 401 (Unauthorized) [at /favicon.ico]']
+-- webkit-head 26.0
+   atLatestBeforePictures: {"scrollTop": 2530, "fromBottom": 12, "scrollHeight": 3193, "clientHeight": 651, "anchorSupported": false, "widths": [0, 0, 0]}
+   readerAbovePictures: {"movedBy": 0, "topByPicturesShown": [{"shown": 0, "top": 369}, {"shown": 1, "top": 369}, {"shown": 2, "top": 369}, {"shown": 3, "top": 369}]}
+   requests: 3 picture reads; status [200]; key in header True; key in an address False
+   pageErrors: []
+   refused: []
+   console errors: []
+
+== MORE  started 2026-12-29T10:46:05.636Z  errors []
+-- chromium-head 159.0.8154.113
+   picturesLastAtLatest: {"worstFromBottom": 12, "frames": 278, "scrollTop": 2101, "fromBottom": 10, "scrollHeight": 2762, "clientHeight": 651, "anchorSupported": true}
+   openedThinking: {"headerMovedByTap": 0, "widthsBefore": [0, 0], "lineMovedByPictures": 1, "worstFrame": 0}
+   growing: {"frames": 518, "blank": 0, "worstFromBottom": 0, "atEnd": {"scrollTop": 1714, "fromBottom": 0, "scrollHeight": 2365, "clientHeight": 651, "anchorSupported": true}, "reads": 1}
+   liveTextScrolledInThinking: {"headerMovedBy": -453, "textGrewBy": 525}
+   liveTextOnlyTapped: {"headerMovedBy": 0, "textGrewBy": 647}
+   requests: 6 picture reads; status [200]; key in header True; key in an address False
+   pageErrors: []
+   refused: []
+   console errors: ['Failed to load resource: the server responded with a status of 401 (Unauthorized) [at /favicon.ico]']
+-- webkit-head 26.0
+   picturesLastAtLatest: {"worstFromBottom": 12, "frames": 276, "scrollTop": 2071, "fromBottom": 12, "scrollHeight": 2734, "clientHeight": 651, "anchorSupported": false}
+   openedThinking: {"headerMovedByTap": 0, "widthsBefore": [0, 0], "lineMovedByPictures": 0, "worstFrame": 0}
+   growing: {"frames": 332, "blank": 0, "worstFromBottom": 0, "atEnd": {"scrollTop": 2599, "fromBottom": 0, "scrollHeight": 3250, "clientHeight": 651, "anchorSupported": false}, "reads": 2}
+   liveTextScrolledInThinking: {"headerMovedBy": 0, "textGrewBy": 269}
+   liveTextOnlyTapped: {"headerMovedBy": 0, "textGrewBy": 626}
+   requests: 7 picture reads; status [200]; key in header True; key in an address False
+   pageErrors: []
+   refused: []
+   console errors: []
+
+== API-08  started 2026-12-29T10:48:17.413Z  errors []
+-- chromium-head 159.0.8154.113
+   whenLeft: [{"alt": "png", "width": 320, "height": 200, "scheme": "blob", "error": null}, {"alt": "jpg", "width": 0, "height": 0, "scheme": null, "error": null}, {"alt": "gif", "width": 0, "height": 0, "scheme": null, "error": null}, {"alt": "webp", "width": 0, "height": 0, "scheme": null, "error": null}, {"alt": "svg", "width": 0, "height": 0, "scheme": null, "error": null}]
+   readsWhileAway: 0
+   requestsBeforeReturn: ["shot.png", "photo.jpg"]
+   afterReturn: [{"alt": "png", "width": 320, "height": 200, "scheme": "blob", "error": null}, {"alt": "jpg", "width": 320, "height": 200, "scheme": "blob", "error": null}, {"alt": "gif", "width": 320, "height": 200, "scheme": "blob", "error": null}, {"alt": "webp", "width": 320, "height": 200, "scheme": "blob", "error": null}, {"alt": "svg", "width": 320, "height": 200, "scheme": "blob", "error": null}]
+   atLatest: {"scrollTop": 1739, "fromBottom": 10, "scrollHeight": 2400, "clientHeight": 651, "anchorSupported": true}
+   requests: 7 picture reads; status [200]; key in header True; key in an address False
+   pageErrors: []
+   refused: []
+   console errors: ['Failed to load resource: the server responded with a status of 401 (Unauthorized) [at /favicon.ico]']
+-- webkit-head 26.0
+   whenLeft: [{"alt": "png", "width": 320, "height": 200, "scheme": "blob", "error": null}, {"alt": "jpg", "width": 0, "height": 0, "scheme": null, "error": null}, {"alt": "gif", "width": 0, "height": 0, "scheme": null, "error": null}, {"alt": "webp", "width": 0, "height": 0, "scheme": null, "error": null}, {"alt": "svg", "width": 0, "height": 0, "scheme": null, "error": null}]
+   readsWhileAway: 0
+   requestsBeforeReturn: ["shot.png", "photo.jpg"]
+   afterReturn: [{"alt": "png", "width": 320, "height": 200, "scheme": "blob", "error": null}, {"alt": "jpg", "width": 320, "height": 200, "scheme": "blob", "error": null}, {"alt": "gif", "width": 320, "height": 200, "scheme": "blob", "error": null}, {"alt": "webp", "width": 320, "height": 200, "scheme": "blob", "error": null}, {"alt": "svg", "width": 320, "height": 200, "scheme": "blob", "error": null}]
+   atLatest: {"scrollTop": 1720, "fromBottom": 12, "scrollHeight": 2383, "clientHeight": 651, "anchorSupported": false}
+   requests: 7 picture reads; status [200]; key in header True; key in an address False
+   pageErrors: []
+   refused: []
+   console errors: []
+
+== LIVE (an answer is still written; the state 0.4 s after the tap, after the scroll, 2.5 s later)
+-- chromium-head
+   scrolls   tapped: header 524, from bottom 1771; then: header 224, from bottom 1533; later: header 224, from bottom 1839;
+   scrolls   tapped: header -1151, from bottom 0; then: header -1151, from bottom 0; later: header -1248, from bottom 0;
+   scrolls   tapped: header -1151, from bottom 0; then: header -1151, from bottom 0; later: header -1248, from bottom 0;
+   scrolls   tapped: header -1150, from bottom 0; then: header -1150, from bottom 0; later: header -1247, from bottom 0;
+   only taps tapped: header -1151, from bottom 0; then: header -1151, from bottom 0; later: header -1212, from bottom 0;
+   only taps tapped: header 654, from bottom 1772; then: header 654, from bottom 1772; later: header -1150, from bottom 0;
+   only taps tapped: header -1151, from bottom 0; then: header -1151, from bottom 0; later: header -1248, from bottom 0;
+-- webkit-head
+   scrolls   tapped: header 654, from bottom 1758; then: header 354, from bottom 1490; later: header 354, from bottom 1585;
+   scrolls   tapped: header -1136, from bottom 0; then: header -1136, from bottom 0; later: header -1231, from bottom 0;
+   scrolls   tapped: header -1136, from bottom 0; then: header -1136, from bottom 0; later: header -1232, from bottom 0;
+   scrolls   tapped: header 654, from bottom 1758; then: header 354, from bottom 1490; later: header 354, from bottom 1585;
+   only taps tapped: header 654, from bottom 1758; then: header 654, from bottom 1758; later: header -1136, from bottom 0;
+   only taps tapped: header -1136, from bottom 0; then: header -1136, from bottom 0; later: header -1232, from bottom 0;
+   only taps tapped: header -1136, from bottom 0; then: header -1136, from bottom 0; later: header -1231, from bottom 0;

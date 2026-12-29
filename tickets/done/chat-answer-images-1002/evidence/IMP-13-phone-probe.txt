@@ -1,0 +1,29 @@
+==== excerpt of /tmp/1002-checks/IMP-13-build-mobile.log
+# check: IMP-13
+# command: (cd <repository root>; pnpm -C autobyteus-web build:mobile-web)
+# commit: 6c59e01de6
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-29 11:30 CET, load 41.44 66.30 98.42
+exit 0
+
+==== excerpt of /tmp/1002-checks/IMP-13-phone-r2.log
+# check: IMP-13
+# command: (cd <repository root>; pnpm -C autobyteus-web test:e2e:mobile-shell --cases=MSP-28,MSP-29,MSP-30,MSP-89,MSP-1002-1,MSP-1002-2,MSP-1002-3,MSP-688-1,MSP-688-2,MSP-685-1,MSP-44,MSP-45,MSP-46 --output-dir=/tmp/1002-checks/phone-r2)
+# commit: 6c59e01de6
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-29 11:30 CET, load 35.96 62.61 95.97
+[mobile-shell] MSP-685-1 Pass
+[mobile-shell] MSP-688-1 Pass
+[mobile-shell] MSP-688-2 Pass
+[mobile-shell] MSP-28 Pass
+[mobile-shell] MSP-29 Pass
+[mobile-shell] MSP-1002-1 Pass
+[mobile-shell] MSP-1002-3 Pass
+[mobile-shell] MSP-30 Pass
+[mobile-shell] MSP-89 Pass
+[mobile-shell] MSP-1002-2 Pass
+[mobile-shell] MSP-44 Pass
+[mobile-shell] MSP-45 Pass
+[mobile-shell] MSP-46 Pass
+mobile-shell probe: Pass
+exit 0

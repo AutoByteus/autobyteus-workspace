@@ -1,0 +1,40 @@
+==== excerpt of /tmp/1002-checks/IMP-19-gates.log
+# check: IMP-19
+# command: (cd <repository root>; bash /tmp/1002-checks/gates.sh)
+# commit: 3f842d9a52
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-29 15:32 CET, load 11.11 77.28 101.00
++ pnpm -C autobyteus-web typecheck
+[typecheck] production errors: 0; test-file errors: 84 in 34 files (baseline 84 in 34 files)
+[typecheck] PASS
+result web-typecheck 0
++ pnpm -C autobyteus-server-ts typecheck
+[typecheck] production errors: 0; test-file errors: 712 in 242 files (baseline 712 in 242 files)
+[typecheck] PASS
+result server-typecheck 0
++ pnpm -C autobyteus-web guard:web-boundary
+result guard:web-boundary 0
++ pnpm -C autobyteus-web guard:localization-boundary
+result guard:localization-boundary 0
++ pnpm -C autobyteus-web audit:localization-literals
+result audit:localization-literals 0
++ pnpm -C autobyteus-web icons:check
+result icons:check 0
++ pnpm check:test-catalog
+check:test-catalog: 3764 test files in 80 groups, 763 folder lines; OK
+result test-catalog 0
++ python3 scripts/check_licensing.py
+Licensing is consistent.
+Tracked files scanned: 10166
+result licensing 0
++ python3 scripts/check_repository_artifact_hygiene.py
+Tracked files scanned: 134449
+result hygiene 0
++ pnpm check:module-cycles --ticket
+review: cyclic groups new, enlarged, merged, or with a new internal edge (membership, not size) (2)
+result: no new reciprocal folder pair (exit 0)
+review: 2 finding(s) above need a recorded disposition; they do not change the exit status
+result module-cycles 0
++ git diff --name-only 1b88350f44 HEAD -- autobyteus-server-ts/src
+       0
+exit 0

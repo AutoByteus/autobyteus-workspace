@@ -1,0 +1,50 @@
+# check: DEL-01: delivery rerun plan after merging origin/personal into the ticket branch (autobyteus-1002)
+# commit: a96d387d76 (merge of db7a7106bc); module cycles, licensing and hygiene again on e824e37fba (merge of the records-only 3cf637ad68)
+# commands: clean detached checkout; pnpm install --frozen-lockfile --offline; then env -i for every command (/tmp/dlv1002/checks.sh, not kept):
+#   check_licensing.py, check_repository_artifact_hygiene.py, check:test-catalog, check:contract-dist, check:module-cycles, both typechecks, web codegen:check;
+#   vitest run --maxWorkers=2 components/workspace/agent components/conversation components/mobile composables/__tests__/conversation-view composables/__tests__/user-files/useAuthorizedObjectUrl.spec.ts utils/eventMonitorFilePaths/__tests__/conversationImage.spec.ts tests/integration/others;
+#   build:mobile-web; test:e2e:mobile-shell --cases=MSP-1002-1,MSP-1002-2,MSP-1002-3,MSP-688-1,MSP-688-2,MSP-685-1
+# environment: macOS (Darwin 25.6.0) arm64; Google Chrome 159.0.8154.113 (the probe default); 2026-12-29
+
+== gates and specs (exit codes) ==
+install exit=0 seconds=7
+test-catalog exit=0 seconds=2
+licensing exit=0 seconds=3
+hygiene exit=0 seconds=3
+contract-dist exit=0 seconds=5
+module-cycles exit=0 seconds=6
+server-typecheck exit=0 seconds=51
+web-typecheck exit=0 seconds=91
+codegen-check exit=0 seconds=23
+web-specs exit=0 seconds=75
+server-build exit=0 seconds=20
+devkit-build exit=0 seconds=3
+relink exit=0 seconds=1
+mobile-bundle exit=0 seconds=26
+[typecheck] production errors: 0; test-file errors: 712 in 242 files (baseline 712 in 242 files)
+[typecheck] production errors: 0; test-file errors: 84 in 34 files (baseline 84 in 34 files)
+check:test-catalog: 3779 test files in 80 groups, 762 folder lines; OK
+autobyteus-web/generated/graphql.ts is current.
+ Test Files  78 passed (78)
+      Tests  749 passed (749)
+
+== module cycles on e824e37fba ==
+target:    origin/personal = 3cf637ad68d27669d1081846beefb04ae5d7802c
+candidate: e824e37fbab1a885f789aa5319a5cbfd2f322009 (HEAD)
+result: no new reciprocal folder pair (exit 0)
+review notes (2): new imports inside groups that were already cyclic, all the design's (MarkdownRenderer -> useKeepPlace, remoteRunFile; two type imports of markdownImageResource). Disposition: accepted.
+
+== phone cases, Chrome 159, a96d387d76 ==
+[mobile-shell] MSP-685-1 Pass
+[mobile-shell] MSP-688-1 Pass
+[mobile-shell] MSP-688-2 Pass
+[mobile-shell] MSP-1002-1 Pass
+[mobile-shell] MSP-1002-3 Pass
+[mobile-shell] MSP-1002-2 Pass
+mobile-shell probe: Pass
+MSP-1002-2: both pictures 900x600 from /rest/node-files/content (200), fromBottom 0
+MSP-1002-3: farthestFromBottom 0; reader line worst 0.5 px; Thinking header 0 px
+node log: NODE_CREDENTIAL_REQUIRED 0
+
+== earlier delivery runs that do not count ==
+Four runs passed --browser-executable = Playwright chromium-1208 (Chromium 145). With it the desktop stand-in window's WebSocket connections are refused (NODE_CREDENTIAL_REQUIRED: 193 lines in the six-case run, 76 on the pre-merge tree ccde6fd0c6), the run stays "Initializing" and MSP-1002-2, MSP-685-1 and MSP-688-2 fail. The same six cases on the same commit with Chrome 159: all pass, 0 refusals. Cause: the browser chosen by delivery, not the change or the merge.

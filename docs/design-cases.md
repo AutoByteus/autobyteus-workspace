@@ -1146,3 +1146,17 @@ Principle 3 (one meaning per field), `DESIGN.md`: remove unnecessary work before
 - **The first repair, and why it was dropped:** two fields, with each runtime's answer kept on the node, renewed, shared and marked outdated. Three design rounds went into who asks, who ends a question and when an answer is too old. Then the user asked why it has to be checked at all: the agent says it is not signed in, in the chat and in the agents area.
 - **The fix adopted:** no check. `readiness` is what is saved. Whether a runtime can run the agent, the agent's start and its turn say, as for every other agent. This was measured with the check taken out before it was decided.
 - **How to notice it:** a yes/no field that is computed from a file and from another program. List its readers and write beside each which part it needs. Then ask for each reader what the person sees when the other program does not answer. And before keeping a slow check's answer, take the check out and look at what happens without it.
+
+### Case 95: The Cause Was Guessed From Its Effects (autobyteus-1002, CRR-001 CR-1 and CR-2)
+
+Cited as Case 92 in autobyteus-1002's records.
+
+Principle 8 (behavior by absence), and a check that could not see the failure.
+
+- **The design said:** a picture that arrives late makes the chat's content taller, so whenever the content grows and the chat was at its latest message, scroll to the bottom; and only a scroll upward means that the reader left.
+- **What it missed:** a section that a person opens makes the content taller too. Tapping "Thinking" threw them to the bottom. And on the iPhone, a picture above the reader pushed their line 660 px off the screen, because nobody held it.
+- **Why the check passed:** it ran in both browsers, but its pictures were below the reader, and it measured `scrollTop`, which does not change when the text moves.
+- **How it was found:** API/E2E tapped what a person taps, and measured where the line stood on the screen.
+- **The fix adopted:** our own code puts the picture in, so it knows. The picture is loaded first; then measuring, putting in and correcting are one step. The old follow rule came back unchanged. A real finger on an iOS simulator then showed that iOS drops a correction made under a finger, so such a picture waits until the page is still.
+- **Then once more (CR-3):** the waiting relied on the chat's old "a finger is on it" flag. A touch reports its end to the element it began on. While the agent writes, that element is replaced, so the chat never heard the finger lift, and the picture stayed away until the next touch. The flag had always been able to stick; nothing had waited for it before. The chat now listens at the touched element itself. Before you wait for an existing fact, ask when it is wrong, and what that will cost now.
+- **How to notice it:** a rule that watches a general signal (height, scroll, focus) to learn about one event of our own. Ask what else causes that signal, and whether the code that causes the event can say so. For a display, measure what the person sees, not the number the code writes.

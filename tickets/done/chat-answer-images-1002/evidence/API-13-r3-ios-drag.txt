@@ -1,0 +1,17 @@
+# check: API-13 (round 3): iOS drag while pictures arrive above the reader, with its control, and a finger held at the latest message (AC-006, AC-007, AC-013)
+# command: (cd <scratch>; env -i PATH HOME TMPDIR node run.mjs --worktree=<root> --out=<dir> --udid=<own simulator> --project=<generated copy>) with IMP-11-ios-phone-page/ and T.swift cut to drag [app, spacer] and atlatest [app]; python3 -I read-frames.py IOS-result.json
+# commit: 311457ade6 (app source 3f842d9a52; phone bundle built from 3f842d9a52)
+# environment: Darwin 25.6.0 arm64, iPhone 17 simulator, iOS 26.1, WKWebView, own simulator deleted afterwards, XCUITest drag; production phone bundle, paired phone, test-owned node with a temporary data root, scripted model
+# date: 2026-12-29T15:25:48.982Z
+# look for: drag app: line moved by the pictures 0.0 px and no step over 150 px; spacer (control, corrects under the finger): jumps; atlatest: stays 12 px from the latest message, so the text above moves up by the pictures' height
+# not rerun here: the fling (AC-013) - reused from IMP-23 on 3f842d9a52
+run 2026-12-29T15:25:48.982Z  errors []  XCUITest exit 0
+drag     app     round 1: line travelled 296.0 px in 265 frames; largest step 6 px; steps over 150 px: 0
+    put in 3, with a finger on the feed 0; 103 ms after the finger went up; heights [252, 252, 252]
+    line moved by the pictures: 0.0 px; in the 59 frames from just before them to the end: 0.0 px
+    from the latest message: 712 px at the start, at most 1008 from the pictures on; pictures' heights before [26, 26, 26], above the view [True, True, True]
+drag     spacer  round 2: line travelled 1028.0 px in 264 frames; largest step 256 px; steps over 150 px: 5
+atlatest app     round 1: line travelled -678.0 px in 273 frames; largest step 678 px; steps over 150 px: 1
+    put in 3, with a finger on the feed 0; 154 ms after the finger went up; heights [252, 252, 252]
+    line moved by the pictures: 678.0 px; in the 63 frames from just before them to the end: 678.0 px
+    from the latest message: 12 px at the start, at most 12 from the pictures on; pictures' heights before [26, 26, 26], above the view [False, False, False]
