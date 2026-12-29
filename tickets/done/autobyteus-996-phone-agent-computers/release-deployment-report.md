@@ -39,6 +39,18 @@ Merge into `origin/personal`, a new AutoByteus beta, then the application SDK on
 
 The recorded results of implementation and API/E2E stand.
 
+## Commit IDs Changed At Delivery
+
+Two lines of `evidence/API-16-android-access-ends.log` held this computer's name, and this repository is public. The privacy gate stopped the first push, so nothing had left the machine. The name was replaced in the commit that added the file; the commits after it were rebuilt with the same authors, dates and messages. `git diff` between the old and new heads lists that log only. Earlier reports cite the old IDs:
+
+| Cited in earlier reports | On the branch now |
+| --- | --- |
+| `92279be0ba` | `745ff2824a` |
+| `ecfb1a20dc` | `dbadc1534e` |
+| `512b30c7e1` | `ad4ca40dfd` |
+
+The product commits (`aec0f19ceb` to `08f12bb57a`) are unchanged.
+
 ## Verification
 
 - Evidence judged: `Sufficient`
