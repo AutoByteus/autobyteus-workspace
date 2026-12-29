@@ -24,7 +24,7 @@ startApplication({
         address: { bindingId: 'garden', memberAddress: null },
         describeStep: ({ arguments: args }) => language.current() === 'zh-CN'
           ? '读取花圃 ' + args.bed + ' 的土壤湿度'
-          : 'Read the latest soil moisture measurements for every sensor in garden bed ' + args.bed,
+          : 'Read the latest soil moisture measurements from the irrigation controller for every sensor in garden bed ' + args.bed,
       },
     });
     language.onChange(() => chat.setTexts({}));
