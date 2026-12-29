@@ -277,19 +277,27 @@ editors show it as the Default folder whether or not a custom folder is saved. A
 reported separately so an invalid override cannot be confused with a missing
 package default.
 
+The view is read from this computer's disk: the package, the agent definitions
+and the saved run settings. It asks no agent runtime whether it is there, is
+signed in or offers a model, and nothing that opens an application does
+(autobyteus-68). `RUNNABLE` therefore says that the package and every saved
+choice are valid, not that a runtime can run them: the agent's start or its
+message says that, with the sentence every other agent gets (a runtime that is
+not signed in, a missing key, a Codex that is not installed). In the view,
+`HOST_REQUIREMENT_MISSING` means that a saved choice is not valid.
+
 Only the issue's scope decides what quarantines: `PACKAGE` issues are definition
 errors and quarantine the application; `HOST_OVERRIDE` and `HOST_CAPABILITY`
-issues (this computer or a saved run setting lacks something) never do, so an
-application whose bundled default cannot run (for example Codex is signed out)
-stays `ACTIVE` with its setup readable and savable, and a launch of it is
-refused with 409 `APPLICATION_SETUP_REQUIRED` until a slot can run. A
-`HOST_CAPABILITY` issue may carry `cause` (`RUNTIME_NOT_AVAILABLE`,
-`SIGN_IN_REQUIRED`, `API_KEY_REQUIRED` with the provider name, or
-`MODEL_NOT_OFFERED`, each with the `runtimeKind`), set by
-`hostCapabilityIssue()` in the host-capability validator module (the
-current-model-selection guard builds its issues with the same function); it is
-absent when the server cannot say what is missing (an unreadable model list, a
-missing workspace, an unknown credential reading).
+issues (a saved run setting no longer works, or this computer lacks something)
+never do, so the application stays `ACTIVE` with its setup readable and savable.
+A launch while a saved choice is not valid is refused with 409
+`APPLICATION_SETUP_REQUIRED`. `HOST_CAPABILITY` issues are not part of the view.
+They are raised in two places: Save refuses an AutoByteus model that cannot be
+used, and the standalone host's start asks
+`ApplicationLaunchHostCapabilityValidator` about every entry
+(`ApplicationDefinitionRuntimeReadiness`, for selected applications only) and
+fails on what it reports, because that host has no Settings page where a person
+could sign in.
 
 Application backends still keep business launch timing app-owned. They consume
 the resolved effective configuration through the shared helpers in

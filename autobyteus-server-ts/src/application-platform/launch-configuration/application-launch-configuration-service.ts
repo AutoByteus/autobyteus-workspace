@@ -16,7 +16,6 @@ import type {
   ApplicationLaunchOverrideStore,
   StoredApplicationLaunchOverride,
 } from "../../application-orchestration/stores/application-launch-override-store.js";
-import { ApplicationLaunchHostCapabilityValidator } from "./application-launch-host-capability-validator.js";
 import {
   ApplicationLaunchResourceBaselineBuilder,
   ApplicationLaunchResourceBaselineError,
@@ -69,11 +68,14 @@ export class ApplicationLaunchConfigurationService {
     overrideStore: ApplicationLaunchOverrideStore;
     executionResourceResolver: ApplicationExecutionResourceResolver;
     baselineBuilder: ApplicationLaunchResourceBaselineBuilder;
-    hostCapabilityValidator: ApplicationLaunchHostCapabilityValidator;
     currentModelSelectionPolicy: ApplicationCurrentModelSelectionPolicy;
     resolveWorkspaceRootPath: (applicationId: string) => string;
   }) {}
 
+  /**
+   * What is saved for the application's entries, and whether that is valid. It reads this computer's disk only and asks
+   * no agent runtime: whether a runtime can run an agent, the agent's start or turn says (autobyteus-68).
+   */
   async getApplicationLaunchConfigurationView(
     applicationId: string,
   ): Promise<ApplicationLaunchConfigurationView> {
@@ -119,27 +121,14 @@ export class ApplicationLaunchConfigurationService {
     if (hasInvalidPackage) {
       readiness = { status: "INVALID_PACKAGE", issues: packageIssues };
     } else {
-      // Every agent or team the application lists is always used, so every one must be runnable.
-      const hostIssues = views.flatMap((view) => view.issues);
-      for (const view of views) {
-        if (view.effectiveConfiguration && view.issues.length === 0) {
-          const capabilityIssues = await this.dependencies.hostCapabilityValidator
-            .validate(view.effectiveConfiguration);
-          view.issues.push(...capabilityIssues);
-          hostIssues.push(...capabilityIssues);
-        }
-      }
-      const missingConfiguration = views.some((view) => !view.effectiveConfiguration);
-      readiness = hostIssues.length > 0 || missingConfiguration
-        ? { status: "HOST_REQUIREMENT_MISSING", issues: hostIssues }
+      // Every agent or team the application lists is always used, so every saved choice must be valid.
+      const issues = views.flatMap((view) => view.issues);
+      readiness = issues.length > 0 || views.some((view) => !view.effectiveConfiguration)
+        ? { status: "HOST_REQUIREMENT_MISSING", issues }
         : { status: "RUNNABLE", issues: [] };
     }
     // Record L (autobyteus-732, SR-009): the default folder, also while a custom folder is saved.
     return { applicationId, slots: views, readiness, defaultWorkspaceRootPath: this.dependencies.resolveWorkspaceRootPath(applicationId) };
-  }
-
-  async evaluateApplicationReadiness(applicationId: string): Promise<ApplicationLaunchReadiness> {
-    return (await this.getApplicationLaunchConfigurationView(applicationId)).readiness;
   }
 
   async requireRunnableConfiguration(

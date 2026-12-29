@@ -393,17 +393,20 @@ the port.
 
 ## Application Launch Readiness
 
+The launch check (`application-launch-host-capability-validator.ts`) runs at the
+standalone host's start. In AutoByteus, opening, saving and starting an
+application ask no agent runtime; a runtime that cannot run an application's
+agent fails that agent's start or turn with its own reason (autobyteus-68,
+[`application_orchestration.md`](./application_orchestration.md)). The check's
 `application-provider-credential-readiness-adapter.ts` reads runtime sign-in
 through `AgentRuntimeSignInReader` (built in
 `create-application-orchestration-services.ts`) instead of running its own
 commands: Codex per workspace, and Claude, Antigravity and Grok by their own
 login, once per process and runtime (authority `runtime_sign_in`; autobyteus-774).
-A signed-out reading is a missing sign-in (`SIGN_IN_REQUIRED`); an unknown
-reading is not configured with no cause. A Claude status read that times out
-takes 10 s and gives the reason "Command timed out after 10000ms.". The
-launch check (`application-launch-host-capability-validator.ts`) reports a
-runtime whose availability is signed out (Antigravity's `agy models`) as
-`RUNTIME_AUTHENTICATION_UNAVAILABLE` with `SIGN_IN_REQUIRED`, not as
+A signed-out or unknown reading is not configured, with its reason. A Claude
+status read that times out takes 10 s and gives the reason "Command timed out
+after 10000ms.". The check reports a runtime whose availability is signed out
+(Antigravity's `agy models`) as `RUNTIME_AUTHENTICATION_UNAVAILABLE`, not as
 unavailable, as normal launches do. On a relayed node the reader's relayed
 reading decides: Antigravity requires the Gemini relay with an API key.
 

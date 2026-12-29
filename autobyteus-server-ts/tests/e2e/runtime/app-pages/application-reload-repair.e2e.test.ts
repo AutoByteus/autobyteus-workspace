@@ -4,7 +4,8 @@
  * Reentry (package reload, repair) recovers bindings, makes the application ACTIVE with its worker stopped, resumes
  * pending-event dispatch and opens its tools; the worker starts on demand, so its own host calls on start are
  * admitted. A live catalog change that finds an application not ready (a definition error: an agent names a tool that is
- * not registered) quarantines it with its readiness reason; a host issue (Codex signed out) never does (autobyteus-55).
+ * not registered) quarantines it with its readiness reason; a runtime that cannot run (Codex signed out) never does
+ * (autobyteus-55), and its setup reads as usual, without asking it (autobyteus-68).
  *
  * Real studio server over HTTP, started without the package. A copy of the Brief Studio sample application (its
  * importable package, built by `pnpm -C autobyteus-server-ts test:integration:prepare`) is imported through GraphQL, reloaded
@@ -175,9 +176,7 @@ describe("Application reload and repair (real studio server, Brief Studio, scrip
       const { applicationId } = imported;
       const served = await rest("GET", `/applications/${encodeURIComponent(applicationId)}/execution-resource-configurations`);
       expect(served.status, brief(served.body)).toBe(200);
-      expect(served.body.readiness.status).toBe("HOST_REQUIREMENT_MISSING");
-      expect(served.body.readiness.issues.map((entry: any) => entry.message))
-        .toEqual(["/", "/researcher", "/writer"].map(() => "Codex App Server authentication is unavailable: no logged-in account."));
+      expect(served.body.readiness, brief(served.body.readiness)).toEqual({ status: "RUNNABLE", issues: [] });
 
       states.set("codex-account", "signedIn");
       const repaired = await repair(applicationId);

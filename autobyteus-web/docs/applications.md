@@ -58,7 +58,6 @@ Shows Applications as a first-class top-level module (always on since autobyteus
 - `components/applications/setup/ApplicationConfigurationSection.vue`
 - `components/applications/setup/ApplicationConfigurationFieldInput.vue`
 - `components/applications/setup/ApplicationLaunchReadinessNotice.vue`
-- `components/applications/setup/ApplicationRuntimeSignInFix.vue`
 - `components/applications/setup/ApplicationLinksSection.vue`
 - `utils/application/applicationLaunchReadinessNotice.ts`
 - `composables/useApplicationConfiguration.ts`
@@ -213,8 +212,8 @@ That gate:
 - loads the application's launch view: per slot, the agent or team the app's package names, its package baseline and
   the saved run settings,
 - lets the user save run settings and the folder before entry,
-- keeps `Enter` disabled while setup is loading, saving, dirty, missing required saved state, or not runnable on the
-  bound node, with the plain reason under it, and
+- keeps `Enter` disabled while setup is loading, saving, dirty, missing required saved state, or while the package or a
+  saved choice is not valid, with the plain reason under it (no agent runtime is asked, autobyteus-68), and
 - only allows host launch after the setup panel reports `launch-ready`. A running application is entered as it is.
 
 The application page (`ApplicationShell.vue`, DEC-012) shows only what users need: the app's tile, name and description,
@@ -271,28 +270,22 @@ members with a field of their own are saved. Editor writes are a sparse `launchO
 saved setup the node cannot read stays visible and cannot launch; the server does not repair or delete it. Reset deletes
 only the saved setup, revealing the package baseline again.
 
-### When an application cannot run yet (autobyteus-55)
+### When an application cannot be entered (autobyteus-55, autobyteus-68)
 
-An application whose slot cannot run on the bound node (the runtime is not signed in or not available, a key is
-missing, the model is not offered, the saved choice no longer works) is not quarantined: its page loads and saves, and
-only launching is refused (see `../../autobyteus-server-ts/docs/modules/applications.md`).
+Three things keep an application from opening: its package is not valid (it is quarantined), a saved choice of an agent
+or team no longer works, or one of its required settings is missing. No agent runtime is asked (autobyteus-68): the
+page, Configure, the phone's list, Save and Reset read what is on the node's disk. A runtime that cannot run the
+application's agent (signed out, not installed, without its key, or no longer offering the model) is reported when the
+agent starts or gets its message, in the application and in the agents area, as for every other agent (see
+`../../autobyteus-server-ts/docs/modules/applications.md`). The page has no notice, sign-in button or "Check again" for
+a runtime.
 
-- **One notice** at the top of "Agents", on the page and in the Configure panel of an entered application:
-  what is missing, what it affects, the fixes, and **Check again**.
-  `applicationLaunchReadinessNotice.ts` builds it from each readiness issue's `scope`, `code` and `cause`, never from
-  its server sentence. Identical problems of several members or slots are one line. Visible text holds no application
-  id, slot key, member address, issue code or server sentence. Runtime names come from `agentRuntimeName`.
-- **Fixes, in this order:** choose another runtime or model (only for slots that cannot run for a runtime or model
-  reason and let the user choose), then the fix for what is missing: sign in; Settings → Key Vault; Settings → Agent
-  Runtimes; or, for a saved choice that no longer works, Reset to defaults or choose again.
-- **Sign in** (`ApplicationRuntimeSignInFix.vue`) reuses Studio's own sign-in (`useAgentRuntimes`, see `settings.md`).
-  Where this window can sign the runtime in, it is a button, and the page checks again by itself when the sign-in
-  finishes; otherwise it is the terminal command with Copy. The component only reads the runtimes and never starts a
-  check. A refused start says so and also shows the command; a sign-in that ends without signing in says so and keeps
-  the button.
-- **Check again** reads only the agents' setup. A slot with unsaved changes keeps its view and draft, other slots take
-  the new state (`adoptCheckedLaunchView`), and Settings drafts are not touched. A failed read changes nothing and says
-  so; a save or reset that answers meanwhile wins.
+- **One notice** at the top of "Agents", on the page and in the Configure panel of an entered application, when the node
+  reads the agents' setup as not runnable: what is wrong, what it affects and, for a saved choice that no longer works,
+  what to do (Reset to defaults, or choose again). `applicationLaunchReadinessNotice.ts` builds it from each readiness
+  issue's `scope` and `code`, never from its server sentence: one line for each agent or team whose saved choice no
+  longer works, and one general line when the issues are all of another kind. Visible text holds no application id,
+  slot key, member address, issue code or server sentence. The notice has no button and no link.
 - **Under Enter:** `applicationSetupGate.ts` shows the notice's short reason ("Can't run yet: …") after its other
   reasons (loading, saving, unsaved changes, settings).
 - **An agent or team the app's package names but the node cannot read** shows its name and no editor; the notice
@@ -542,7 +535,8 @@ unsupported notice, and `middleware/mobileFeatureGate.global.ts` sends the deskt
 
 - **Screens** (`components/mobile/applications/`, in the phone's `MobilePairedShell`; `useMobileNavigation` screens
   `applications` and `app`): `MobileApplicationsScreen` (`?screen=applications`, opened by **Applications** in the run
-  list's menu; one row per application with its icon, a "Running" chip, and "Not set up" for one that cannot run yet;
+  list's menu; one row per application with its icon, a "Running" chip, and "Not set up" for one whose saved setup or
+  required settings keep it from opening;
   nothing to install, update, remove or stop). An unavailable app still counts as installed:
   `MobileUnavailableApplicationRow` shows only the name and reason, with no tap action, diagnostic, instruction,
   version or listing request. The empty state requires both lists to be empty. `MobileApplicationHost` (`?screen=app&app=<id>`, mounted once for the paired
@@ -561,8 +555,9 @@ unsupported notice, and `middleware/mobileFeatureGate.global.ts` sends the deskt
   send the phone's header; `applicationHostTransport.ts` treats the path as opaque. The page's three WebSockets and the
   running list open for the phone with the pass or its `access_token`. Revoking the phone, or turning Phone Access off,
   closes them at once.
-- **Not set up** (AC-010, DEC-016, DEC-017): a missing runtime or model shows the desktop's notice text and Configure;
-  a missing key shows "Finish setting it up in AutoByteus on your computer." with Try again, because the phone never writes
+- **Not set up** (AC-010, DEC-016, DEC-017): a saved choice that no longer works, or a missing required setting, shows
+  the desktop's reason for it and Configure (no runtime is asked, so a signed-out runtime is not "Not set up",
+  autobyteus-68); a missing key shows "Finish setting it up in AutoByteus on your computer." with Try again, because the phone never writes
   a key. Configure has one Save over every agent or team and the settings (the phone's run Settings pattern), the Folder row as
   New run, and key rows that show only "Saved", "Not set" or "Can't be saved right now". A save that would set or clear a key
   is refused by the node (`APPLICATION_SECRET_OWNER_ONLY`). Above the agents and teams it shows the desktop's sentence about

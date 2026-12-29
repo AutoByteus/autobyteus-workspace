@@ -13,7 +13,7 @@
 //   outside link (`openExternalLink`).
 //     Phone Probe   runnable, stopped at the start          (MSP-781-2: a tap starts it)
 //     Phone Second  runnable, started by the owner first     (MSP-781-1: Running; MSP-781-2: one kept page)
-//     Phone Model   its team's model is one the runtime does not list   (MSP-781-3 (i): the phone finishes setup)
+//     Phone Model   a saved choice the node can't read                  (MSP-781-3 (i): the phone finishes setup)
 //     Phone Key     a required key, not set                 (MSP-781-3 (ii): the computer finishes setup)
 // - The phone: headless Chrome mapping 192.168.77.31 to 127.0.0.1, so the bundle is loaded from
 //   `http://192.168.77.31:<port>/mobile` with that Host and Origin and paired through Phone Access (390×844). The outside
@@ -51,6 +51,7 @@
 //                  refused 403 `REMOTE_ACCESS_DEVICE_REVOKED`, and the phone's existing removed-phone path ends on its pairing
 //                  screen with the session gone (by itself, or at ← and the node sheet's Check, as MSP-13; the steps between
 //                  are recorded). Last: the phone is gone afterwards.
+import { DatabaseSync } from 'node:sqlite';
 import fs from 'node:fs/promises';
 import http from 'node:http';
 import path from 'node:path';
@@ -132,9 +133,26 @@ const keyField = required => ({ key: 'apiKey', label: 'API key', kind: 'secret',
 export const PHONE_PROBE_APPLICATIONS = [
   { localId: 'phone-probe', name: 'Phone Probe', fields: [textField, keyField(false)] },
   { localId: 'phone-second', name: 'Phone Second', fields: [textField] },
-  { localId: 'phone-model', name: 'Phone Model', fields: [textField, keyField(false)], model: 'gemini-retired-781' },
+  { localId: 'phone-model', name: 'Phone Model', fields: [textField, keyField(false)], model: 'gemini-retired-781', unreadableSavedChoice: true },
   { localId: 'phone-key', name: 'Phone Key', fields: [textField, keyField(true)] },
 ];
+
+/**
+ * Leaves the team of the application `spec.localId` with a saved choice the node can no longer read, so the application is
+ * "Not set up" and choosing a model on the phone fixes it. A model the runtime doesn't list no longer does that: no runtime
+ * is asked before an agent starts (autobyteus-68).
+ */
+const makeSavedTeamChoiceUnreadable = async ({ node, applicationId, localId }) => {
+  const saved = await node.rest('PUT', `/applications/${encodeURIComponent(applicationId)}/execution-resource-configurations/probeTeam`,
+    { launchOverride: { kind: 'AGENT_TEAM', defaults: { runtimeKind: 'antigravity_cli', llmModelIdentifier: MODEL }, memberProfiles: [] } });
+  if (saved.status !== 200) throw new Error(`no saved choice for ${localId}: ${JSON.stringify(saved)}`);
+  const db = new DatabaseSync(path.join(node.dataDir, 'applications', localId, 'db', 'platform.sqlite'));
+  db.exec('PRAGMA busy_timeout = 5000');
+  const changes = Number(db.prepare('UPDATE __autobyteus_resource_configurations SET launch_profile_json = ? WHERE slot_key = ?')
+    .run(JSON.stringify({ kind: 'AGENT' }), 'probeTeam').changes);
+  db.close();
+  if (changes !== 1) throw new Error(`the saved row of ${localId} was not rewritten (${changes} changed)`);
+};
 
 /**
  * Builds `specs` (entries of `PHONE_PROBE_APPLICATIONS`) under `packagesRoot`, each with the probe page whose link button
@@ -202,6 +220,7 @@ export const runMobileApplications781Cases = async (probe) => {
     const specs = PHONE_PROBE_APPLICATIONS;
     const { app, listed } = await importPhoneProbeApplications({ gql: node.gql, packagesRoot: path.join(path.dirname(node.dataDir), 'packages'), linkUrl, specs });
     assert(specs.every(spec => app[spec.localId]), 'apps781: the four applications imported', { listed });
+    for (const spec of specs.filter(entry => entry.unreadableSavedChoice)) await makeSavedTeamChoiceUnreadable({ node, applicationId: app[spec.localId], localId: spec.localId });
     ev.applications = app;
     const route = (id, suffix) => `/applications/${encodeURIComponent(id)}${suffix}`;
     const owner = (method, id, suffix, body) => node.rest(method, route(id, suffix), body);
@@ -445,7 +464,7 @@ export const runMobileApplications781Cases = async (probe) => {
 
     await runCase('MSP-781-3', async () => {
       currentCase = 'MSP-781-3';
-      // (i) the model is missing: the phone finishes setup.
+      // (i) the saved choice can't be read: the phone finishes setup.
       const modelId = app['phone-model'];
       await openRow(modelId);
       await waitState('Phone Model', ['not_set_up', 'open', 'start_failed'], 60_000);
@@ -515,7 +534,7 @@ export const runMobileApplications781Cases = async (probe) => {
       const keyOpened = { state: await screenState(), running: (await runningIds()).includes(keyId) };
       const facts = { modelScreen, configureBefore, modelRows, chosen, greetingRow, readinessAfterSave, afterSave, savedGreeting, savedModel, runningModel, keyScreen, afterTryAgain, keySet: keySet.status, keyOpened };
       assert(modelScreen.state === 'not_set_up' && /Phone Model isn.t set up yet/.test(modelScreen.title ?? '') && modelScreen.configure === 1 && modelScreen.tryAgain === 0 && !modelScreen.running,
-        'AC-010 (i) a missing model: the not-set-up screen offers Configure, nothing started', facts);
+        'AC-010 (i) an unreadable saved choice: the not-set-up screen offers Configure, nothing started', facts);
       assert(configureBefore.keyState === 'Not set' && !configureBefore.keyInput && configureBefore.keyLock && !configureBefore.keyTap
         && configureBefore.settings.includes('mobile-application-setting-greeting'),
         'AC-011 Configure: settings editable, the key shown by its state only (a lock, nothing to tap)', facts);
@@ -640,7 +659,7 @@ export const runMobileApplications781Cases = async (probe) => {
     });
 
     // autobyteus-789: phone Configure on this stack (`mobile-applications-789-cases.mjs`), before the iPad split and the removal.
-    await runMobileApplications789Cases({ runCase, selected: probe.selected, page, node, probeId: app['phone-probe'], shot, text, waitFor, assert, sleep, toApplications, waitState, layout, outputDir,
+    await runMobileApplications789Cases({ runCase, selected: probe.selected, page, node, makeSavedTeamChoiceUnreadable, probeId: app['phone-probe'], shot, text, waitFor, assert, sleep, toApplications, waitState, layout, outputDir,
       importApplications: specs789 => importPhoneProbeApplications({ gql: node.gql, packagesRoot: path.join(path.dirname(node.dataDir), 'packages-789'), linkUrl, specs: specs789 }),
       setCase: (id) => { currentCase = id; } });
 

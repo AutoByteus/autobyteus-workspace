@@ -45,10 +45,10 @@ export const LEAD_RADAR_FIELDS = [
 /**
  * @param ctx the 781 stack: `runCase`, `selected`, `page`, `node`, `importApplications(specs)` (→ `{ app }`), `probeId`
  *   (Phone Probe's application ID), `shot`, `text`, `waitFor`, `assert`, `sleep`, `toApplications`, `waitState`, `layout`,
- *   `setCase`, `outputDir`.
+ *   `setCase`, `outputDir`, `makeSavedTeamChoiceUnreadable({ node, applicationId, localId })`.
  */
 export const runMobileApplications789Cases = async (ctx) => {
-  const { runCase, selected, page, node, importApplications, probeId, shot, text, waitFor, assert, sleep, toApplications, waitState, layout, setCase, outputDir } = ctx;
+  const { runCase, selected, page, node, makeSavedTeamChoiceUnreadable, importApplications, probeId, shot, text, waitFor, assert, sleep, toApplications, waitState, layout, setCase, outputDir } = ctx;
   if (selected && !MOBILE_APPLICATIONS_789_CASE_IDS.some(id => selected.has(id))) return;
   const sel = id => `[data-testid="${id}"]`;
   const row = key => `mobile-application-setting-${key}`;
@@ -237,12 +237,13 @@ export const runMobileApplications789Cases = async (ctx) => {
     const name = 'Phone Sentence';
     const { app } = await importApplications([
       { localId: 'phone-sentence', name, fields: [{ key: 'greeting', label: 'Greeting', kind: 'text', default: 'hello', maxLength: 40 }] },
-      // Its team's model is one the runtime does not list, so it cannot run and Configure shows the notice.
+      // Its saved choice can't be read, so it cannot run and Configure shows the notice.
       { localId: 'phone-sentence-blocked', name: 'Phone Sentence Blocked', fields: [], model: 'gemini-retired-86' },
     ]);
     const id = app['phone-sentence'];
     const blockedId = app['phone-sentence-blocked'];
     assert(Boolean(id) && Boolean(blockedId), 'the two test applications imported', { app });
+    await makeSavedTeamChoiceUnreadable({ node, applicationId: blockedId, localId: 'phone-sentence-blocked' });
     // A list the phone already shows does not hold them yet (MSP-789-2 ends on it): leave it, so it is read again.
     await toApplications();
     await page.locator(`${sel('mobile-applications')} ${sel('mobile-screen-back')}`).click();
