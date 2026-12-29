@@ -1,0 +1,31 @@
+import { describe, expect, it, vi } from 'vitest'
+import { mount } from '@vue/test-utils'
+import { nextTick } from 'vue'
+import { createApplicationHostBootstrapEnvelope } from '@autobyteus/application-sdk-contracts'
+import ApplicationIframeHost from '../ApplicationIframeHost.vue'
+import { localizationRuntime } from '~/localization/runtime/localizationRuntime'
+
+const descriptor = { applicationId: 'garden', pagePath: '/p', entryHtmlUrl: 'http://127.0.0.1:1/index.html', normalizedHostOrigin: 'file://', contractVersion: '4', iframeLaunchId: 'l1' } as const
+const envelope = createApplicationHostBootstrapEnvelope({ host: { origin: 'file://' }, application: { applicationId: 'garden', localApplicationId: 'g', packageId: 'p', name: 'Garden Planner' }, iframeLaunchId: 'l1', requestContext: { applicationId: 'garden' }, transport: { backendBaseUrl: null, backendNotificationsUrl: null, backendWebSocketBaseUrl: null, agentCommunicationWebSocketBaseUrl: null } })
+
+describe('the page language, real component and real localization runtime', () => {
+  it('sends the language before the bootstrap, then at each switch, and nothing before the start or without a change', async () => {
+    await localizationRuntime.setPreference('en')
+    const wrapper = mount(ApplicationIframeHost, { props: { descriptor, bootstrapEnvelope: null } })
+    const frame = { postMessage: vi.fn() }
+    Object.defineProperty(wrapper.get('iframe').element, 'contentWindow', { value: frame, configurable: true })
+    const sent = () => frame.postMessage.mock.calls.map(([m]) => m.payload.language ?? m.eventName.split('.').pop())
+    await localizationRuntime.setPreference('zh-CN'); await nextTick()
+    expect(sent()).toEqual([])
+    await wrapper.setProps({ bootstrapEnvelope: envelope }); await nextTick()
+    await wrapper.setProps({ bootstrapEnvelope: null })
+    expect(sent()).toEqual(['zh-CN', 'bootstrap'])
+    await localizationRuntime.setPreference('en'); await nextTick()
+    await localizationRuntime.setPreference('en'); await nextTick()
+    await localizationRuntime.setPreference('zh-CN'); await nextTick()
+    expect(sent()).toEqual(['zh-CN', 'bootstrap', 'en', 'zh-CN'])
+    wrapper.unmount()
+    await localizationRuntime.setPreference('en'); await nextTick()
+    expect(sent()).toHaveLength(4)
+  })
+})

@@ -1,0 +1,5 @@
+# Follow-ups
+
+| ID | Found by (role, document) | What is wrong, where | Evidence | Why it is outside this ticket | Urgent (`Yes`/`No`) | Suggested Task description | Sent (to, date) |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| FU-001 | Solution Designer, `investigation-notes.md` | The application SDK's own texts are English only: the agent chat (buttons, hints, "Today", errors, the model picker, dictation), the computer viewer (Take over, Give back, …) and the startup screen. An application whose page is in Chinese still shows them in English. `autobyteus-application-frontend-sdk/src/agent-chat/`, `src/computer-viewer/computer-viewer.ts`, `src/application-startup/default-application-startup-screen.ts` | About sixty texts in those files (`grep`) | A page can learn the language and show its own texts without it; it is wording and rework of ready-made parts, and it builds on this ticket's `language` | No | Show the application SDK's ready-made parts (agent chat, computer viewer, startup screen) in the user's language, English and Chinese, following `context.language` and its changes; applications get it by a rebuild with the new SDK | |

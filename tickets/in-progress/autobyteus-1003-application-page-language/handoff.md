@@ -1,0 +1,52 @@
+# Handoff — An application's page can learn the user's language
+
+- Package: `autobyteus-1003-application-page-language`; Project Task autobyteus-1003
+- Classification: `Architecture Design Complete`, `Medium` / `High` (a new message in the public contract between AutoByteus and application pages)
+- Current solution revision: `SR-001`; requirements Approved, design Ready
+- Handoff rule applied: Architecture Design Complete with High risk → `/architecture_reviewer`
+- Next action: independent architecture review; on Pass, implementation
+
+## The Request
+
+Delegated by the Project Task Manager (run `project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`). The user, 2026-12-29: "the second thing is I want to support multi-language for different applications." Languages, the user's choice: "English and Chinese".
+
+Outcome: an application's page can learn the user's language (English or zh-CN today, more possible later), so it can show its own pages in it.
+
+Constraints:
+
+- Applications built on an earlier SDK keep working.
+- This repository is public: name no private application in code, documents, tickets or tests. Tests use invented data only.
+- No release without the user's word.
+
+Done when: merged into `personal`, verified and cleaned up, follow-ups recorded, and the Project Task Manager told what an application has to do to use it (the Solution Designer does the last).
+
+## The Solution
+
+AutoByteus sends the page one new message, `autobyteus.application.host.language` with `{ applicationId, iframeLaunchId, language }`, right before the start message and at each switch. The SDK gives the application `language.current()` and `language.onChange(…)` in `onBootstrapped`. A page of an earlier SDK ignores the message. Standalone, the value is the browser's language.
+
+## Approval Basis
+
+Approved by the Solution Designer within the direction, 2026-12-29; the user is informed in the conversation. No decision was left for the user. DEC-001 to DEC-005 are in the requirements.
+
+## Workspace
+
+- Worktree: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-1003-application-page-language`
+- Branch: `codex/autobyteus-1003-application-page-language`, from `origin/personal` at `ae0a702392`
+- Finalization target: `origin/personal`
+
+## Evidence
+
+- Chromium and WebKit probes with the published SDK 0.9.1 and with a prototype: 5 of 5 each (`evidence/`). A new key in the start message stops a page built with 0.9.1; the separate message does not.
+- Prototype against the current suites: `components/applications/__tests__` 177 pass, 2 fail; frontend SDK 109 pass, 7 fail. The two failures are a `useLocalization` double without `resolvedLocale`; the seven are provider doubles without `createLanguage`. Both are in the file mapping.
+- The prototype is reverted; `probes/page-language-prototype.diff.txt` keeps it.
+
+## Known Limits
+
+- Not run: a built node, desktop or phone app, and the web typecheck.
+- The web typecheck is at its memory limit (autobyteus-1018, not started). If this change runs into it, tell the Solution Designer, who tells the Project Task Manager.
+- Another team is releasing application SDK 0.10.0 (autobyteus-1020): take in `origin/personal` before touching the SDK packages.
+- FU-001: the SDK's ready-made parts keep English texts. Not urgent, not sent yet.
+
+## Documents
+
+In `tickets/in-progress/autobyteus-1003-application-page-language/`: `requirements-doc.md`, `investigation-notes.md`, `design-spec.md`, `solution-revision-record.md`, `follow-ups.md`, `probes/`, `evidence/`.

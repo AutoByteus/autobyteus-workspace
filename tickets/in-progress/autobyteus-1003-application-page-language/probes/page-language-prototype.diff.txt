@@ -1,0 +1,345 @@
+diff --git a/autobyteus-application-frontend-sdk/src/application-language.ts b/autobyteus-application-frontend-sdk/src/application-language.ts
+new file mode 100644
+index 0000000000..d403d98d9a
+--- /dev/null
++++ b/autobyteus-application-frontend-sdk/src/application-language.ts
+@@ -0,0 +1,65 @@
++import {
++  doesApplicationHostOriginMatch,
++  isApplicationLanguageEnvelope,
++  type ApplicationIframeLaunchHints,
++} from "@autobyteus/application-sdk-contracts";
++
++/** The user's language, for a page that has its texts in more than one (autobyteus-1003). */
++export type ApplicationLanguage = {
++  /** The language now, as a language tag: inside AutoByteus the one it is shown in, standalone the browser's. */
++  current: () => string;
++  /** Called with the new language when the user switches it in AutoByteus; returns how to stop. */
++  onChange: (listener: (language: string) => void) => () => void;
++};
++
++/** `ApplicationLanguage` with its end, for the startup only. */
++export type ApplicationLanguageSource = ApplicationLanguage & { dispose: () => void };
++
++type LanguageMessageListener = (event: { data: unknown; origin: string; source: unknown }) => void;
++
++export type ApplicationLanguageWindow = {
++  navigator: { language: string };
++  parent: unknown;
++  addEventListener: (type: "message", listener: LanguageMessageListener) => void;
++  removeEventListener: (type: "message", listener: LanguageMessageListener) => void;
++};
++
++/** A standalone page: the browser's language when the page opened. */
++export const createStandaloneLanguage = (languageWindow: Pick<ApplicationLanguageWindow, "navigator">): ApplicationLanguageSource => {
++  const language = languageWindow.navigator.language;
++  return { current: () => language, onChange: () => () => undefined, dispose: () => undefined };
++};
++
++/**
++ * Inside AutoByteus. It listens from before the page says it is ready: AutoByteus sends the language right before the
++ * bootstrap, so the application's first screen is already in it. Only the parent window's messages for this launch count.
++ */
++export const createStudioIframeLanguage = (
++  languageWindow: ApplicationLanguageWindow,
++  launchHints: ApplicationIframeLaunchHints,
++): ApplicationLanguageSource => {
++  const listeners = new Set<(language: string) => void>();
++  let language = languageWindow.navigator.language;
++
++  const onMessage: LanguageMessageListener = (event) => {
++    if (event.source !== languageWindow.parent || !doesApplicationHostOriginMatch(launchHints.hostOrigin, event.origin)) return;
++    if (!isApplicationLanguageEnvelope(event.data)) return;
++    const { payload } = event.data;
++    if (payload.applicationId !== launchHints.applicationId || payload.iframeLaunchId !== launchHints.iframeLaunchId) return;
++    language = payload.language;
++    for (const listener of [...listeners]) listener(language);
++  };
++  languageWindow.addEventListener("message", onMessage);
++
++  return {
++    current: () => language,
++    onChange: (listener) => {
++      listeners.add(listener);
++      return () => { listeners.delete(listener); };
++    },
++    dispose: () => {
++      languageWindow.removeEventListener("message", onMessage);
++      listeners.clear();
++    },
++  };
++};
+diff --git a/autobyteus-application-frontend-sdk/src/application-startup/application-bootstrap-provider.ts b/autobyteus-application-frontend-sdk/src/application-startup/application-bootstrap-provider.ts
+index 5e9d0a3a61..538de1a805 100644
+--- a/autobyteus-application-frontend-sdk/src/application-startup/application-bootstrap-provider.ts
++++ b/autobyteus-application-frontend-sdk/src/application-startup/application-bootstrap-provider.ts
+@@ -1,9 +1,12 @@
+ import type { ApplicationRuntimeBootstrap } from "@autobyteus/application-sdk-contracts";
++import type { ApplicationLanguageSource } from "../application-language.js";
+ import type { ApplicationExternalLinks, ApplicationLinksWindow } from "../application-external-links.js";
+ import type { ApplicationVoiceInput } from "../application-voice-input.js";
+ import type { HostComputerViewer } from "../host-computer-viewer.js";
+ 
+ export type ApplicationBootstrapProvider = {
++  /** Before `acquire`, so that no message about it is missed: the user's language (autobyteus-1003). */
++  createLanguage: () => ApplicationLanguageSource;
+   acquire: (signal: AbortSignal) => Promise<ApplicationRuntimeBootstrap>;
+   /** After bootstrap: how this page opens outside links (autobyteus-749). */
+   createExternalLinks: () => ApplicationExternalLinks;
+@@ -25,6 +28,7 @@ export type ApplicationStartupWindow = ApplicationLinksWindow & {
+     protocol: string;
+     search: string;
+   };
++  navigator: { language: string };
+   parent: unknown;
+   fetch: typeof fetch;
+   postMessage?: (message: unknown, targetOrigin: string) => void;
+diff --git a/autobyteus-application-frontend-sdk/src/application-startup/application-startup-coordinator.ts b/autobyteus-application-frontend-sdk/src/application-startup/application-startup-coordinator.ts
+index 76a15182d3..91da8d03d9 100644
+--- a/autobyteus-application-frontend-sdk/src/application-startup/application-startup-coordinator.ts
++++ b/autobyteus-application-frontend-sdk/src/application-startup/application-startup-coordinator.ts
+@@ -6,6 +6,7 @@ import type {
+   ApplicationStartupWindow,
+ } from "./application-bootstrap-provider.js";
+ import { resolveApplicationStartupWindow } from "./application-bootstrap-provider.js";
++import type { ApplicationLanguageSource } from "../application-language.js";
+ import type { ApplicationExternalLinks } from "../application-external-links.js";
+ import { offerVoiceInput, type ApplicationVoiceInput } from "../application-voice-input.js";
+ import { offerHostComputerViewer, type HostComputerViewer } from "../host-computer-viewer.js";
+@@ -39,6 +40,7 @@ export const startApplicationWithDependencies = <D extends ApplicationBackendCal
+   const render = dependencies.render ?? renderDefaultApplicationStartupScreen;
+   let state: ApplicationStartupState = "resolving_provider";
+   let disposed = false;
++  let language: ApplicationLanguageSource | null = null;
+   let externalLinks: ApplicationExternalLinks | null = null;
+   let voiceInput: ApplicationVoiceInput | null = null;
+   let hostComputerViewer: HostComputerViewer | null = null;
+@@ -60,6 +62,7 @@ export const startApplicationWithDependencies = <D extends ApplicationBackendCal
+         ?? resolveApplicationBootstrapProvider(
+           dependencies.startupWindow ?? resolveApplicationStartupWindow(),
+         );
++      language = provider.createLanguage();
+       setState("acquiring_bootstrap");
+       const runtimeBootstrap = await provider.acquire(abortController.signal);
+       if (disposed) {
+@@ -87,6 +90,7 @@ export const startApplicationWithDependencies = <D extends ApplicationBackendCal
+         applicationClient,
+         rootElement,
+         openExternalLink: externalLinks.openExternalLink,
++        language,
+       }));
+       if (!disposed) {
+         state = "handoff_complete";
+@@ -109,6 +113,7 @@ export const startApplicationWithDependencies = <D extends ApplicationBackendCal
+       disposed = true;
+       state = "disposed";
+       abortController.abort();
++      language?.dispose();
+       externalLinks?.dispose();
+       voiceInput?.dispose();
+       hostComputerViewer?.dispose();
+diff --git a/autobyteus-application-frontend-sdk/src/application-startup/application-startup-types.ts b/autobyteus-application-frontend-sdk/src/application-startup/application-startup-types.ts
+index 116b49e81b..935eae7d99 100644
+--- a/autobyteus-application-frontend-sdk/src/application-startup/application-startup-types.ts
++++ b/autobyteus-application-frontend-sdk/src/application-startup/application-startup-types.ts
+@@ -1,4 +1,5 @@
+ import type { ApplicationBackendCalls, ApplicationRuntimeBootstrap } from "@autobyteus/application-sdk-contracts";
++import type { ApplicationLanguage } from "../application-language.js";
+ import type { ApplicationClient } from "../application-client.js";
+ 
+ export type ApplicationRootElement = HTMLElement;
+@@ -13,6 +14,8 @@ export type ApplicationBootstrappedContext<D extends ApplicationBackendCalls = A
+    * checks it as it checks a link click; in a standalone page it opens a new tab. Only `http:`/`https:` addresses.
+    */
+   openExternalLink: (url: string) => void;
++  /** The user's language, known before the first screen, and its changes (autobyteus-1003). */
++  language: ApplicationLanguage;
+ };
+ 
+ export type StartApplicationOptions<D extends ApplicationBackendCalls = ApplicationBackendCalls> = {
+diff --git a/autobyteus-application-frontend-sdk/src/application-startup/standalone-same-origin-bootstrap-provider.ts b/autobyteus-application-frontend-sdk/src/application-startup/standalone-same-origin-bootstrap-provider.ts
+index cb0f2a29f8..2a1f55edb5 100644
+--- a/autobyteus-application-frontend-sdk/src/application-startup/standalone-same-origin-bootstrap-provider.ts
++++ b/autobyteus-application-frontend-sdk/src/application-startup/standalone-same-origin-bootstrap-provider.ts
+@@ -8,6 +8,7 @@ import type {
+   ApplicationBootstrapProvider,
+   ApplicationStartupWindow,
+ } from "./application-bootstrap-provider.js";
++import { createStandaloneLanguage } from "../application-language.js";
+ import { createStandaloneExternalLinks } from "../application-external-links.js";
+ 
+ const BOOTSTRAP_PATH = "/_autobyteus/bootstrap";
+@@ -60,6 +61,10 @@ export const normalizeStandaloneBootstrap = (input: {
+ export class StandaloneSameOriginBootstrapProvider implements ApplicationBootstrapProvider {
+   constructor(private readonly startupWindow: ApplicationStartupWindow) {}
+ 
++  createLanguage() {
++    return createStandaloneLanguage(this.startupWindow);
++  }
++
+   createExternalLinks() {
+     return createStandaloneExternalLinks(this.startupWindow);
+   }
+diff --git a/autobyteus-application-frontend-sdk/src/application-startup/studio-iframe-bootstrap-provider.ts b/autobyteus-application-frontend-sdk/src/application-startup/studio-iframe-bootstrap-provider.ts
+index b39ced4799..d7ead7064c 100644
+--- a/autobyteus-application-frontend-sdk/src/application-startup/studio-iframe-bootstrap-provider.ts
++++ b/autobyteus-application-frontend-sdk/src/application-startup/studio-iframe-bootstrap-provider.ts
+@@ -14,6 +14,7 @@ import type {
+   ApplicationMessageEvent,
+   ApplicationStartupWindow,
+ } from "./application-bootstrap-provider.js";
++import { createStudioIframeLanguage } from "../application-language.js";
+ import { createStudioIframeExternalLinks } from "../application-external-links.js";
+ import { createStudioIframeVoiceInput } from "../application-voice-input.js";
+ import { createStudioIframeHostComputerViewer } from "../host-computer-viewer.js";
+@@ -24,6 +25,10 @@ export class StudioIframeBootstrapProvider implements ApplicationBootstrapProvid
+     private readonly launchHints: ApplicationIframeLaunchHints,
+   ) {}
+ 
++  createLanguage() {
++    return createStudioIframeLanguage(this.startupWindow, this.launchHints);
++  }
++
+   createExternalLinks() {
+     return createStudioIframeExternalLinks(this.startupWindow, this.launchHints);
+   }
+diff --git a/autobyteus-application-frontend-sdk/src/index.ts b/autobyteus-application-frontend-sdk/src/index.ts
+index b4bb35c2b1..0e87baaf32 100644
+--- a/autobyteus-application-frontend-sdk/src/index.ts
++++ b/autobyteus-application-frontend-sdk/src/index.ts
+@@ -31,6 +31,7 @@ export type {
+   ApplicationBackendMountTransportOptions,
+   ApplicationBackendMountRouteRequest,
+ } from "./create-application-backend-mount-transport.js";
++export type { ApplicationLanguage } from "./application-language.js";
+ export type { ApplicationClientTransport, ApplicationComputerScreenMode } from "./application-client-transport.js";
+ export type {
+   ApplicationBackendWebSocketCloseEvent,
+diff --git a/autobyteus-application-sdk-contracts/src/application-iframe-contract.ts b/autobyteus-application-sdk-contracts/src/application-iframe-contract.ts
+index 7e1589f805..867f3077b3 100644
+--- a/autobyteus-application-sdk-contracts/src/application-iframe-contract.ts
++++ b/autobyteus-application-sdk-contracts/src/application-iframe-contract.ts
+@@ -22,6 +22,11 @@ export const APPLICATION_IFRAME_VOICE_INPUT_UPDATE_EVENT = "autobyteus.applicati
+  */
+ export const APPLICATION_IFRAME_COMPUTER_VIEWER_REQUEST_EVENT = "autobyteus.application.ui.computer-viewer" as const;
+ export const APPLICATION_IFRAME_COMPUTER_VIEWER_UPDATE_EVENT = "autobyteus.application.host.computer-viewer" as const;
++/**
++ * AutoByteus tells the page the user's language (autobyteus-1003): once right before the bootstrap, and at each change.
++ * Its own event, because a built page refuses a bootstrap with a key it does not know. Additive within contract "4".
++ */
++export const APPLICATION_IFRAME_LANGUAGE_EVENT = "autobyteus.application.host.language" as const;
+ export const APPLICATION_IFRAME_QUERY_CONTRACT_VERSION = "autobyteusContractVersion" as const;
+ export const APPLICATION_IFRAME_QUERY_APPLICATION_ID = "autobyteusApplicationId" as const;
+ export const APPLICATION_IFRAME_QUERY_IFRAME_LAUNCH_ID = "autobyteusIframeLaunchId" as const;
+@@ -147,6 +152,18 @@ export type ApplicationComputerViewerUpdateEnvelope =
+     eventName: typeof APPLICATION_IFRAME_COMPUTER_VIEWER_UPDATE_EVENT;
+   };
+ 
++export type ApplicationLanguagePayload = {
++  applicationId: string;
++  iframeLaunchId: string;
++  /** The language AutoByteus is shown in, as a language tag: `en` or `zh-CN` today. */
++  language: string;
++};
++
++export type ApplicationLanguageEnvelope =
++  ApplicationIframeEnvelope<ApplicationLanguagePayload> & {
++    eventName: typeof APPLICATION_IFRAME_LANGUAGE_EVENT;
++  };
++
+ export type ApplicationBootstrapPayload = {
+   host: {
+     origin: string;
+@@ -410,6 +427,18 @@ export const isApplicationComputerViewerUpdateEnvelope = (
+   && isApplicationComputerViewerUpdate(value.payload.update)
+ );
+ 
++export const isApplicationLanguageEnvelope = (
++  value: unknown,
++): value is ApplicationLanguageEnvelope => (
++  isApplicationIframeEnvelope(value)
++  && value.contractVersion === APPLICATION_IFRAME_CONTRACT_VERSION
++  && value.eventName === APPLICATION_IFRAME_LANGUAGE_EVENT
++  && hasOnlyKeys(value.payload, ["applicationId", "iframeLaunchId", "language"])
++  && isNonEmptyString(value.payload.applicationId)
++  && isNonEmptyString(value.payload.iframeLaunchId)
++  && isNonEmptyString(value.payload.language)
++);
++
+ const isApplicationHostTransport = (
+   value: unknown,
+ ): value is ApplicationHostTransport => {
+@@ -520,6 +549,15 @@ export const createApplicationComputerViewerUpdateEnvelope = (
+   payload,
+ });
+ 
++export const createApplicationLanguageEnvelope = (
++  payload: ApplicationLanguagePayload,
++): ApplicationLanguageEnvelope => ({
++  channel: APPLICATION_IFRAME_CHANNEL,
++  contractVersion: APPLICATION_IFRAME_CONTRACT_VERSION,
++  eventName: APPLICATION_IFRAME_LANGUAGE_EVENT,
++  payload,
++});
++
+ export const createApplicationHostBootstrapEnvelope = (
+   payload: ApplicationBootstrapPayload,
+ ): ApplicationHostBootstrapEnvelope => ({
+diff --git a/autobyteus-web/components/applications/ApplicationIframeHost.vue b/autobyteus-web/components/applications/ApplicationIframeHost.vue
+index d79f08dc94..9c2ad64b2f 100644
+--- a/autobyteus-web/components/applications/ApplicationIframeHost.vue
++++ b/autobyteus-web/components/applications/ApplicationIframeHost.vue
+@@ -20,6 +20,7 @@ import {
+   APPLICATION_IFRAME_READY_EVENT,
+   APPLICATION_IFRAME_VOICE_INPUT_REQUEST_EVENT,
+   createApplicationComputerViewerUpdateEnvelope,
++  createApplicationLanguageEnvelope,
+   createApplicationVoiceInputUpdateEnvelope,
+   isApplicationComputerViewerRequestEnvelope,
+   isApplicationIframeEnvelope,
+@@ -62,7 +63,7 @@ const emit = defineEmits<{
+ /** A sandboxed page has an opaque origin: its messages come from `"null"`, and the host posts to it with `"*"`. */
+ const OPAQUE_PAGE_ORIGIN = 'null'
+ 
+-const { t: $t } = useLocalization()
++const { t: $t, resolvedLocale } = useLocalization()
+ const iframeRef = ref<HTMLIFrameElement | null>(null)
+ const deliveredBootstrapKey = ref<string | null>(null)
+ 
+@@ -79,6 +80,15 @@ const emitBridgeError = (message: string): void => {
+   emit('bridgeError', message)
+ }
+ 
++/** Tells this frame's page the language AutoByteus is shown in (autobyteus-1003). */
++const postLanguage = (): void => {
++  iframeRef.value?.contentWindow?.postMessage(createApplicationLanguageEnvelope({
++    applicationId: props.descriptor.applicationId,
++    iframeLaunchId: props.descriptor.iframeLaunchId,
++    language: resolvedLocale.value,
++  }), '*')
++}
++
+ const postBootstrapEnvelope = (envelope: ApplicationHostBootstrapEnvelope): void => {
+   const bootstrapKey = `${envelope.payload.application.applicationId}::${envelope.payload.iframeLaunchId}`
+   if (deliveredBootstrapKey.value === bootstrapKey) {
+@@ -92,6 +102,8 @@ const postBootstrapEnvelope = (envelope: ApplicationHostBootstrapEnvelope): void
+   }
+ 
+   try {
++    // First the language, so the page knows it when it draws its first screen.
++    postLanguage()
+     // The bootstrap carries no secret beyond the page's own URLs, and only this iframe's window receives it.
+     contentWindow.postMessage(envelope, '*')
+   } catch (error) {
+@@ -245,6 +257,11 @@ watch(
+   { immediate: true },
+ )
+ 
++// The page stays as it is when the user switches the language; it is told, also while it is kept out of sight.
++watch(resolvedLocale, () => {
++  if (deliveredBootstrapKey.value) postLanguage()
++})
++
+ onMounted(() => {
+   window.addEventListener('message', handleIframeMessage)
+ })
