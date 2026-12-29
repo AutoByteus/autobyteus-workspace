@@ -1,7 +1,7 @@
 # Delivery report — autobyteus-1003
 
-DR-001 · 2026-12-29 · Medium / High · independent architecture, source and test reviews.
-**Blocked: GitHub integration missing for DEC-006.** Local evidence and documentation complete.
+DR-002 · 2026-12-29 · Medium / High · independent architecture, source and test reviews.
+**DR-001 access blocker resolved by SR-006; pre-merge verification pending.** Local evidence and documentation complete.
 [Handoff](handoff-summary.md) updated; [revision record](delivery-revision-record.md).
 Guide: RELEASE.md on fetched origin/personal 1afe212b18 (blob dd85785c9a5c). No guide changes or deviations.
 
@@ -55,17 +55,15 @@ Sufficient for AC-001–008. No accepted unverified risks, no user check request
 
 API-03-sdk.txt: four packages built and tested locally; packed starter paths via npm and pnpm 10/11/12, dry runs only. API-09 uses scripted runtime readiness, not inference. Neither this nor the unsigned Mac build proves publication, signing, other OS builds or hosted CI. DEC-006 requires actual GitHub evidence as a separate pre-merge gate. DEC-009 waived no coverage.
 
-## Docs, decision and repository state
+## DR-001: docs, decision and repository state
 
 - [Docs sync](docs-sync-report.md): updated application guide and contracts README. No product or test changes by delivery.
 - No release: handoff.md and guide default. No version, tag, release notes, publish, signing, deployment or data transition required. Rollout not started. If the branch check fails, keep personal unchanged and diagnose before retrying.
 - Bootstrap per handoff.md: codex/autobyteus-1003-application-page-language → origin/personal. Local checkpoint only; ticket remains in tickets/in-progress/autobyteus-1003-application-page-language. No archive or final commit. GitHub preflight after integration: github-integration/scripts/check-access.sh exit 3, AUTOBYTEUS_GITHUB_API_URL not set. No push, no workflow ID, no target merge, no second fetch or update of the main checkout. No alternate credentials used for push or CI.
 - Cleanup: temporary clone, home, logs and generated untracked SDK dist folders moved to Trash. No processes left running by this round. Keep the worktree and branch to resume; no remote branch created by delivery.
 
-## Blocker and next action
+## DR-002: finalization after SR-006
 
-Non-deployment access blocker → Solution Designer. Connect GitHub in AutoByteus, give the delivery agent the GitHub integration and start a new run. Do not substitute local checks, tokens or CLI login. Relay DEL-01 to the Project Task Manager for autobyteus-1018.
-
-Resume on the same branch. Re-fetch personal, integrate any further changes and revalidate by impact. Archive the ticket before the final commit, check path hygiene and run the Secret Gate over the entire outgoing range. Push **only the ticket branch**, no tag. Record a successful Verify the four packages job in release-application-sdk.yml for the exact final ticket SHA and its run ID. No pass, no merge. Recheck target freshness, follow RELEASE.md for the no-ff merge, merged Secret Gate and target push, then update the user's checkout if safe and clean up. Record results in the next revision.
-
-Verification from evidence complete; repository finalization and associated cleanup incomplete. No terminal package eligible or sent.
+- Solution Designer confirmed the standing workspace Git and gh route. Push permission and workflow read access confirmed; no account change. Both follow-ups sent.
+- Fetched origin/personal again, still 1afe212b18. Changes since the checked tree d0560253c7: delivery documentation, evidence and ticket records only (84ab128fb6 and aaa5d4808a). No new integration or behavioral reruns. AC-001–008 and the same review route stand. No waiver.
+- Moved the ticket into tickets/done/autobyteus-1003-application-page-language before the final branch commit. DEC-006 still requires a passing verify job on that exact commit before the target merge.

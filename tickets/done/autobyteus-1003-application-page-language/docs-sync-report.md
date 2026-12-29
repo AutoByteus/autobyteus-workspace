@@ -13,4 +13,4 @@ Bootstrap ae0a702392 → origin/personal 1afe212b18 merged at d0560253c7. Checks
 | TESTING.md | No change | Existing app, mobile and clean-build gates apply. No new harness or global command. The typecheck resource issue belongs to autobyteus-1018 (FU-002). |
 | RELEASE.md | No change | Branch verification required; no release or new compatibility row. |
 
-Docs sync **Pass**. No SDK publication claimed. FU-001 remains English SDK-owned text. Delivery awaits GitHub access for DEC-006.
+Docs sync **Pass**. No SDK publication claimed. FU-001 remains English SDK-owned text. DR-002: SR-006 resolved access; the documented behavior is unchanged.
