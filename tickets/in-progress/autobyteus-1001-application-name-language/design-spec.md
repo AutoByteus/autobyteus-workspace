@@ -2,8 +2,8 @@
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: `SR-002` (answers ARCH-REV-001: AR-001 to AR-004); requirements approved by the Solution Designer within the direction, user informed (requirements-doc.md)
-- Supplements: three probes (evidence)
+- Current solution revision ID: `SR-003` (answers ARCH-REV-001: AR-001 to AR-004, and ARCH-REV-002: AR-005); requirements approved by the Solution Designer within the direction, user informed (requirements-doc.md)
+- Supplements: the probes (evidence)
 - User approval of the design: `Not required`
 - Design status: `Ready`
 - Investigation notes: `investigation-notes.md`
@@ -61,7 +61,7 @@
 
 ## Relevant Supplemental Task Artifacts
 
-The three probes, `probes/list-load-rule.diff.txt` and `evidence/translations-contract-probe.txt`.
+The probes, `probes/list-load-rule.diff.txt` and `evidence/translations-contract-probe.txt`.
 
 ## Task Design Health Assessment (Mandatory)
 
@@ -137,7 +137,7 @@ Refusal texts: "translations has the key 'zh-cn': use the language tag 'zh-CN'."
 
 - **DS-001.** Both readers call the parser. A wrong value throws an error that names the language and field; the devkit reports `INVALID_MANIFEST` at `translations`, the server refuses the application, exactly as for `requiredExtensions`. `release` reads a package that already passed validation and copies the object; without translations it writes no key.
 - **DS-002.** The store keeps what the node sent as records (`applicationRecords`, `unavailableApplicationRecords`, `applicationDetailRecords`, not returned). `applications`, `unavailableApplications` and `applicationDetails` become computed from them and `localizationRuntime.resolvedLocale`, with the shown name and description, sorted by shown name in that locale. A switch recomputes them. Every other list sorted by application name uses the same locale: the Applications page, the names of one install, the applications in Key Vault → Others (today in the server's order by manifest name) and the application and team groups on the Agents page (today in the browser's locale). For a refused application the server reads name and translations leniently: broken translations give `null`.
-- **DS-003.** `nameOf(applicationId, recordedName)` answers the shown name from the runnable or refused applications, else the recorded name. `ApplicationFullModeHost` reads the list in two cases. **First:** it is not fetched, and the node's first list of running applications is here (`running.received`) or an application is shown; so the names are there without a visit to Applications, and again after a change of node. **Again, forced:** it is fetched, and a running or shown application is not in it, because it was installed in another window of this node. One read for each change of the missing ids, so an application the list never holds causes one read, not a loop. A failed read leaves the recorded names; the next change of either condition or the Applications page reads again.
+- **DS-003.** `nameOf(applicationId, recordedName)` answers the shown name from the runnable or refused applications, else the recorded name. `ApplicationFullModeHost` has one watch, on `running.received` and the **missing ids**: the running or shown applications the store does not hold, whether or not the list was fetched. At each change of either it reads the list when the node's first list of running applications is here and the application list is not fetched, or when an id is missing; forced only when the list was fetched. So the names are there without a visit to Applications, and again after a change of node; an application installed in another window of this node is found when it runs; and an application the list never holds causes one read, not a loop. After a failed read the recorded names stay, and the next application that runs or is shown, or the Applications page, reads again, as today.
 
 ## Ownership Map
 
@@ -160,7 +160,7 @@ applicationStore (autobyteus-web; existing, modified)
 
 | Concern | Spine | Serves | Responsibility |
 | --- | --- | --- | --- |
-| Loading the list | DS-003 | `applicationStore` | `ApplicationFullModeHost`, which is mounted for the window's whole life: the two reads of DS-003 |
+| Loading the list | DS-003 | `applicationStore` | `ApplicationFullModeHost`, which is mounted for the window's whole life: the watch of DS-003 |
 
 ## Existing Capability / Subsystem Reuse Check
 
@@ -229,7 +229,7 @@ Contracts package (shape, parser), devkit (validation, release), server `applica
 | `autobyteus-web/stores/applicationStore.ts` | Modify | Records inside, computed shown lists returned, `nameOf`, `manifestName` on the detail record, sort by locale. `upsertApplicationSummary` writes records |
 | `autobyteus-web/stores/applicationsPageStore.ts`, `pages/applications/index.vue` | Modify | Sort by the locale |
 | `autobyteus-web/components/applications/ApplicationSurface.vue` | Modify | Start data's `name` from `manifestName` |
-| `autobyteus-web/components/applications/fullMode/ApplicationFullModeHost.vue` | Modify | The two reads of DS-003, replacing today's one watch |
+| `autobyteus-web/components/applications/fullMode/ApplicationFullModeHost.vue` | Modify | The one watch of DS-003, replacing today's |
 | `autobyteus-web/components/applications/{ApplicationOwnedRunNotice,ApplicationInstallDialog}.vue`, `components/workspace/history/WorkspaceHistoryWorkspaceSection.vue`, `components/settings/sharedFolders/{ComputerRow,EngineRestartDialog}.vue` | Modify | `nameOf`; the dialog: `namesOfInstall(packageId)[0]`, else the question's name |
 | `autobyteus-web/components/settings/vault/VaultOtherSecretsTab.vue` | Modify | One computed list of owners: applications with their shown name, sorted by it in AutoByteus's locale, the other kinds in their present order. Groups, the first choice, the details and notices read that |
 | `autobyteus-web/utils/{definitionOwnership,catalog/agentDefinitionOriginGroups}.ts`; `components/agents/{AgentCard,AgentDetail,AgentEdit,AgentList}.vue`, `components/agentTeams/{AgentTeamCard,AgentTeamList,TeamLocalAgentMemberDetails}.vue` | Modify | Pass `nameOf`; search matches the shown and the recorded name. `buildAgentDefinitionOriginSections(definitions, nameOf, locale)`: `compareGroups` sorts by the label in that locale; the order of agents inside a group stays |
@@ -296,6 +296,7 @@ Avoided: `nameTranslations` beside every recorded name in five server records; a
 | UC-004: slow node at start | Fixed | A load at mount could time out and never repeat: `received` comes only from a node that answers |
 | UC-004, UC-008: installed and entered in another window of this node | Fixed (AR-001) | Reading once at the start lost its running row, tile and names: read again for an unknown running or shown id |
 | UC-008: a running application the list never holds | Pass | One read for each change of the missing ids (probe) |
+| UC-008: the first read fails, then an application runs; one runs and its read fails, then a second runs | Fixed (AR-005) | Two watches, one asking for "not fetched" and one for "fetched", never read again: one watch on the missing ids (probe) |
 | UC-004: an application is shown before the node's first running list | Pass | Reads as today (probe) |
 | UC-002, UC-004: Key Vault → Others and the Agents page's groups in Chinese | Fixed (AR-002) | They kept the server's and the browser's order: AutoByteus's locale |
 | UC-004: window changes to another node | Pass | `received` becomes false, the store empties, then both come again |
@@ -309,6 +310,6 @@ Avoided: `nameTranslations` beside every recorded name in five server records; a
 
 ## Guidance For Implementation
 
-- `probes/list-load-rule.diff.txt` is the watch as tried. Keep the three cases of `probes/list-load-probe.spec.ts.txt` as tests of the host.
+- `probes/list-load-rule.diff.txt` is the watch as tried. Keep as tests of the host the three cases of `probes/list-load-probe.spec.ts.txt` and the four of `probes/review-failed-read-probe.spec.ts.txt` (its first is the one of the reviewer's first probe).
 - Tests with invented applications only. A rendered check in both languages needs a package whose manifest has `translations`: make it in the test's own folder.
 - `autobyteus-web/tests/e2e` probes that answer `ListApplications` themselves need `translations` (`null`) in their answers; find them by the query's name.

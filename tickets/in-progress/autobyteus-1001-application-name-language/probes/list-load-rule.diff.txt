@@ -1,20 +1,16 @@
 diff --git a/autobyteus-web/components/applications/fullMode/ApplicationFullModeHost.vue b/autobyteus-web/components/applications/fullMode/ApplicationFullModeHost.vue
-index 2ac9399ab5..492892ba8e 100644
+index 2ac9399ab5..9f60c9b7ea 100644
 --- a/autobyteus-web/components/applications/fullMode/ApplicationFullModeHost.vue
 +++ b/autobyteus-web/components/applications/fullMode/ApplicationFullModeHost.vue
-@@ -183,9 +183,12 @@ let releaseFeed: (() => void) | null = getRunningApplicationsFeed().retain()
+@@ -183,8 +183,9 @@ let releaseFeed: (() => void) | null = getRunningApplicationsFeed().retain()
  onBeforeUnmount(() => { releaseFeed?.(); releaseFeed = null })
  
  // The catalog names the running and shown apps (rows, strip tile).
 -watch(() => running.runningIds.length + (shownId.value ? 1 : 0), (count) => {
 -  if (count > 0 && !applicationStore.hasFetched) void applicationStore.fetchApplications().catch(() => undefined)
--}, { immediate: true })
-+const readCatalog = (force: boolean): void => { void applicationStore.fetchApplications(force).catch(() => undefined) }
-+watch(() => (running.received || shownId.value !== null) && !applicationStore.hasFetched, (wanted) => { if (wanted) readCatalog(false) }, { immediate: true })
-+const missingIds = computed(() => (applicationStore.hasFetched
-+  ? [...new Set([...running.runningIds, ...(shownId.value ? [shownId.value] : [])])].filter((id) => !applicationStore.getCatalogEntryById(id)).sort().join('\n')
-+  : ''))
-+watch(missingIds, (ids) => { if (ids) readCatalog(true) })
++const missingIds = computed(() => [...new Set([...running.runningIds, ...(shownId.value ? [shownId.value] : [])])].filter((id) => !applicationStore.getCatalogEntryById(id)).sort().join('\n'))
++watch([() => running.received, missingIds], ([received, missing]) => {
++  if ((received && !applicationStore.hasFetched) || missing) void applicationStore.fetchApplications(applicationStore.hasFetched).catch(() => undefined)
+ }, { immediate: true })
  
  // A route alone never enters (SR-004, SR-005): it shows a kept page; without one, once the node's first list is here, it
- // attaches a new page to an app the node runs, or otherwise opens the app's page, which offers Enter.

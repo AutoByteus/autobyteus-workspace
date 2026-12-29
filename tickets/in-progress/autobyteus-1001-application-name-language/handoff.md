@@ -1,6 +1,6 @@
 # Handoff: autobyteus-1001, An application's name in the user's language
 
-- Result: `Architecture Design Complete`, SR-002 (answers ARCH-REV-001: AR-001 to AR-004). `task_size=Medium`, `architectural_risk=High` (new key in the public package contract, changed GraphQL shape).
+- Result: `Architecture Design Complete`, SR-003 (answers ARCH-REV-002: AR-005). `task_size=Medium`, `architectural_risk=High` (new key in the public package contract, changed GraphQL shape).
 - Route: `/architecture_reviewer` (rule: Architecture Design Complete with architectural_risk=High).
 - Requested by: Project Task Manager, run `project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`; Task autobyteus-1001 in Project `project_a1377344-25db-482a-97cc-ecfdb0fb495a`.
 - The user's words, 2026-12-29: "each application, the name of the application only supports English… if I switch to Chinese… the application name can also be Chinese"; "we should first work on enable the multi-language for the application name itself."
@@ -13,7 +13,7 @@
 
 ## Changed since SR-001
 
-- AR-001: two reads of the application list (design-spec.md, DS-003), tried in `probes/list-load-probe.spec.ts.txt`; AC-012.
+- AR-005 (SR-003) and AR-001: when the window reads the application list: one watch on the applications the list does not hold (design-spec.md, DS-003), tried in `probes/list-load-rule.diff.txt`; AC-012.
 - AR-002: Key Vault → Others and the Agents page's groups sort by the shown name in AutoByteus's locale.
 - AR-003: the store does not return its records.
 - AR-004: `GLOSSARY.md` is in the mapping; design case 92 is in `docs/design-cases.md`.
@@ -35,7 +35,7 @@
 
 ## Evidence and open points
 
-- Run: contract probe 21 of 21, store probe 1 of 1, list-load probe 3 of 3 with the host's 10 tests. Read only, not run: a switch does not reload an open page (AC-004 checks it).
+- Run: contract probe 21 of 21, store probe 1 of 1, list-load probes 3 of 3 and 4 of 4 with the host's 10 tests. Read only, not run: a switch does not reload an open page (AC-004 checks it).
 - RISK-001: a missed place that names an application stays English (AC-005 opens each).
 - Follow-ups: none.
 
@@ -43,4 +43,4 @@
 
 `requirements-doc.md`, `investigation-notes.md`, `design-spec.md`, `solution-revision-record.md`, `design-review-report.md`, `architecture-review-revision-record.md`, `probes/`, `evidence/`, all in this folder.
 
-Expected next: architecture re-review of SR-002.
+Expected next: architecture re-review of SR-003.

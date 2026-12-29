@@ -1112,12 +1112,13 @@ Principle 1 (walk each supported scenario to its end), applied to **what a model
 - **The fix adopted:** the platform's way, with the one thing that was missing: a notice, so that an agent stopped at its work goes on by itself. The standard is now written down in `autobyteus-server-ts/docs/design/runtime_switch.md`.
 - **How to notice it:** before designing what a feature does when something is busy, refused or fails, write down what the platform does today in that case. A difference from it needs the user's word, asked with the platform's behavior beside it. When reviews keep finding cases in one mechanism, ask who wanted the mechanism.
 
-### Case 92: Read Earlier, And Never Again (autobyteus-1001, ARCH-REV-001 AR-001)
+### Case 92: Read Earlier, And Never Again (autobyteus-1001, ARCH-REV-001 AR-001, ARCH-REV-002 AR-005)
 
 Principle 19 (walk every use case, those that only pass through too).
 
 - **The design said:** a window reads the list of applications as soon as its node answers, so that their names are right on the first screen.
 - **What it missed:** the list was read once, by the first application that ran, and so it always held that one. Read earlier, it no longer held an application the user installed and entered in another window of the same node, and that one's row in the sidebar was missing.
 - **How it was found:** the architecture review ran the real store, host and rows with the new trigger.
-- **The fix adopted:** the list is read early, and once more when a running or shown application is not in it.
-- **How to notice it:** when a read moves to an earlier moment, ask what its old moment guaranteed, and who tells the window about anything that comes afterwards.
+- **The first fix missed the failure:** one watch read an unfetched list and another a fetched one. After a failed read neither fired again, while the old one had tried again with every application that ran.
+- **The fix adopted:** the list is read early, and at each change of the running or shown applications it does not hold, whether or not it was ever read.
+- **How to notice it:** when a read moves to an earlier moment, ask what its old moment guaranteed, and who tells the window about anything that comes afterwards, and what tries again when the read fails.

@@ -3,14 +3,14 @@
 ## Document Status
 
 - Status: `Approved`
-- Current solution revision ID: `SR-002`
+- Current solution revision ID: `SR-003`
 - Package identifier: autobyteus-1001
 - Request / ticket: "Applications in the user's language, first step: an application's name shows in English or Chinese", Project `project_a1377344-25db-482a-97cc-ecfdb0fb495a`
 - Requested by: Project Task Manager, run `project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`
 - Requirements owner: Solution Designer
 - Date: 2026-12-29
 - Approved by and reference: `Solution Designer within the direction (user informed)`: the user's words of 2026-12-29 (below) set the direction; the contract, its validation and DEC-001 are told to him in the conversation before the handoff
-- Exact approved requirements baseline: SR-001; SR-002 changes no intended behavior and adds AC-012 and the order lists in AC-003 as checks of REQ-005 and REQ-008
+- Exact approved requirements baseline: SR-001; SR-002 and SR-003 change no intended behavior; they add AC-012 and the order lists in AC-003 as checks of REQ-005 and REQ-008
 - Behavior-defining supplements: none
 
 ## Problem And Desired Outcome
@@ -100,7 +100,7 @@ As the template: a blocking finding cites an approved requirement, criterion or 
 | AC-008 | REQ-003 | UC-007 | Phone in Chinese | Applications list and header show the translated name | — | Phone component test or rendered phone page |
 | AC-009 | REQ-007 | UC-001 | `release` of a package with, and one without translations | The entry has the same `translations`; no key | — | Devkit test |
 | AC-010 | REQ-008 | UC-009 | Chinese; the application's page starts | Its start data has the manifest's `name` | — | Surface test |
-| AC-012 | REQ-008, REQ-003 | UC-008, UC-004 | A window is open; an application is installed and entered in another window of the same node | The open window shows its running row with the right name, without a visit to Applications | An application the list never holds: one more read, no loop | Component test with the real store |
+| AC-012 | REQ-008, REQ-003 | UC-008, UC-004 | A window is open; an application is installed and entered in another window of the same node | The open window shows its running row with the right name, without a visit to Applications | An application the list never holds: one more read, no loop. An earlier read of the list failed: the row appears all the same | Component test with the real store |
 | AC-011 | REQ-009 | UC-001 | — | `docs/custom-application-development.md` explains the field, the languages shown and what older versions do | — | Doc read |
 
 ## UI, Interaction, And Experience Requirements
