@@ -45,7 +45,7 @@
 | API-03 | UC-002, UC-003; AC-002 | built server: definitions on disk, read over GraphQL, announced on `/ws/agent-package-definitions` | import a local package; edit, add, remove agents, Org-owned agent and team member, pictures, `org.md`; move the package folder away and back; edit again; manual reload; remove the package; edit once more | ENV-3, ENV-4 | `Pass` | `API-03-summary.txt`, `API-03-disk-changes.jsonl`, `API-03-probe.mjs`, `API-03-run-probe.sh` | head and base identical from line 2; `S2b` reads `Insider NEW.`; `S6` problems `SOURCE_UNAVAILABLE` with last good values kept; `S12` `lists=-`; `server log warnings []` | |
 | API-04 | UC-004; AC-002 | built server: broken `org.md` and `org-config.json` listed with the reason | three `org.md` faults, an unknown config key, a padded member name, a config that is not JSON; fix; restart with a broken Org | ENV-3, ENV-4 | `Pass` | `API-04-05-summary.txt` (B1 to B7, R1), `API-04-05-broken-orgs-and-saves.jsonl` | `DEFINITION_CONTRACT_INVALID` with `org.md must start with '---'`, `missing its closing frontmatter delimiter`, `requires name`; head and base identical from line 2 | |
 | API-05 | UC-004; AC-002 | built server: AgentOrg create, save, delete through GraphQL | valid create and save; refused creates and saves; saves of an Org whose files are broken; delete | ENV-3, ENV-4 | `Pass` | same files (U1, U2, C1 to C8) | C2 and C4 refused `DEFINITION_CONTRACT_INVALID` `org.md frontmatter requires name.` with `orgFilesUnchanged: True`; C3c (in the `.jsonl`) refused `DEFINITION_CONTRACT_INVALID` `defaultLaunchConfig.llmModelIdentifier must be a non-empty trimmed string.`; head and base identical | What gets which code, on both sides: content that fails the file check, `DEFINITION_CONTRACT_INVALID`; a save of an Org whose files are already broken, `DEFINITION_REVISION_CONFLICT` (U1, U2, C7; FU-005); a padded member name in a request is refused earlier by the service (C3, C5) |
-| API-06 | all; AC-003 | cycle check and repository gates on the evidence commit | pending | ENV-1 | `Not Tested` | | | runs on the commit that holds this report |
+| API-06 | all; AC-003 | cycle check and repository gates on the evidence commit | `pnpm check:module-cycles --ticket`; secrets, artifact hygiene, licensing, test catalog | ENV-1 | `Pass` | `API-06-cycles-and-gates.log` | `total pairs: depth 1 75; depth 2 217; depth 3 248`, `review: no finding`, `secret gate: PASS`, `3779 test files in 80 groups` | run on `4c51ad52e1` |
 
 ## Acceptance-Criteria Proof
 
@@ -118,5 +118,5 @@ None.
 - Result: `Pass`
 - Criteria not proven, parts only the user can check, or accepted as unverified risk: `None`
 - Evidence decisions requested: `None`
-- Next recipient from `get_handoff_rules`: pending
+- Next recipient from `get_handoff_rules`: `/delivery_engineer`
 - Notes: follow-ups for the Solution Designer: FU-005 (new, not urgent) and a note widening FU-003 (a refused save leaves a staging folder too, and the web form is not how one gets there). Neither comes from this change.

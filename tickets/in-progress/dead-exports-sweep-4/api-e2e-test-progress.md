@@ -12,3 +12,4 @@
 | 2026-12-29T17:04:27Z | API-02 | Completed | as SD-05 recorded | R6b gives SD-05's 11; source restored after each |
 | 2026-12-29T17:07:00Z | API-03/04/05 | Started |  | start time approximate; probe on head and base; reruns added Org-owned definitions, pictures, package removal, config-check saves |
 | 2026-12-29T17:15:44Z | API-03/04/05 | Completed | head = base | evidence/API-03-*, API-04-05-* |
+| 2026-12-29T17:19:07Z | API-06 | Completed | exit 0 | five checks on 4c51ad52e1 |
