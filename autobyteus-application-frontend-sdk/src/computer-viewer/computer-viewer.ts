@@ -1,11 +1,16 @@
 import type { ApplicationBackendCalls, ApplicationComputerScreenMode } from "@autobyteus/application-sdk-contracts";
 import type { ApplicationClient } from "../application-client.js";
 import type { ComputerScreenEndReason, ComputerScreenForViewer } from "../computer-screen-session.js";
+import { languageFor, type ApplicationLanguage } from "../application-language.js";
+import { shownLanguageOf } from "../shown-language.js";
+import { COMPUTER_VIEWER_WORDS } from "./computer-viewer-texts.js";
 import { ensureComputerViewerStyles } from "./computer-viewer-styles.js";
 
 export type ComputerViewerOptions<D extends ApplicationBackendCalls = ApplicationBackendCalls> = {
   /** The client from startup. */
   client: ApplicationClient<D>;
+  /** The language to show. Default: the language of the client's page. */
+  language?: ApplicationLanguage;
   /** Where the viewer goes; it is appended to it. */
   element: HTMLElement;
   /** A `ready` computer from `client.computers.list()`. */
@@ -25,14 +30,6 @@ export type ComputerViewerHandle = {
 /** A shorter wait for the picture is not worth a message. */
 const CONNECTING_AFTER_MS = 600;
 
-/** What is said when the screen has ended, and whether trying again can help. */
-const ENDS: Record<ComputerScreenEndReason, { text: string; retry: boolean }> = {
-  removed: { text: "This computer was removed", retry: false },
-  "not-available": { text: "This computer can't be shown", retry: true },
-  "too-many-screens": { text: "Too many screens are open. Close one first.", retry: true },
-  "connection-failed": { text: "This computer can't be shown", retry: true },
-};
-
 const icon = (className: string, path: string): string =>
   `<svg class="${className}" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${path}"/></svg>`;
 
@@ -45,7 +42,7 @@ const MARKUP = `<div class="acv-frame" tabindex="-1">
   </div>
   <div class="acv-stage">
     <div class="acv-screen"></div>
-    <div class="acv-says"><span role="status"></span><button type="button" class="acv-btn acv-again">Try again</button></div>
+    <div class="acv-says"><span role="status"></span><button type="button" class="acv-btn acv-again"></button></div>
   </div>
 </div>`;
 
@@ -64,7 +61,7 @@ export function mountComputerViewer<D extends ApplicationBackendCalls>(
   ensureComputerViewerStyles(doc);
   const root = doc.createElement("section");
   root.className = "acv";
-  root.setAttribute("aria-label", "The agent's computer");
+  const language = languageFor(client, options.language);
   root.innerHTML = MARKUP;
   const part = <T extends HTMLElement = HTMLElement>(selector: string): T => root.querySelector<T>(selector)!;
   const frame = part(".acv-frame");
@@ -90,18 +87,23 @@ export function mountComputerViewer<D extends ApplicationBackendCalls>(
   let disposed = false;
 
   const draw = (): void => {
+    const shown = shownLanguageOf(language.current());
+    const words = COMPUTER_VIEWER_WORDS[shown];
+    root.lang = shown;
+    root.setAttribute("aria-label", words.viewer);
     root.dataset.mode = mode;
     bar.hidden = ended !== null;
-    stateText.textContent = mode === "control" ? "You have control" : "View only";
-    takeButton.textContent = mode === "control" ? "Give back" : "Take over";
+    stateText.textContent = mode === "control" ? words.control : words.view;
+    takeButton.textContent = mode === "control" ? words.giveBack : words.takeOver;
     takeButton.disabled = !screen;
-    const action = large ? "Restore" : "Maximize";
+    const action = large ? words.restore : words.maximize;
     maximizeButton.setAttribute("aria-label", action);
     // In control, Escape goes to the computer, so only View only offers it.
-    maximizeButton.title = large && mode === "view" ? "Restore (Esc)" : action;
+    maximizeButton.title = large && mode === "view" ? words.restoreEsc : action;
     panel.hidden = !ended && !slow;
-    panelText.textContent = ended ? ENDS[ended].text : slow ? "Connecting…" : "";
-    retryButton.hidden = !ended || !ENDS[ended].retry;
+    panelText.textContent = ended ? words.ended[ended] : slow ? words.connecting : "";
+    retryButton.textContent = words.retry;
+    retryButton.hidden = !ended || ended === "removed";
   };
 
   /**
@@ -197,6 +199,7 @@ export function mountComputerViewer<D extends ApplicationBackendCalls>(
   });
 
   element.append(root);
+  const stopListening = language.onChange(draw);
   void open();
 
   return {
@@ -206,6 +209,7 @@ export function mountComputerViewer<D extends ApplicationBackendCalls>(
     },
     dispose: () => {
       disposed = true;
+      stopListening();
       clearTimeout(slowTimer);
       screen?.close();
       screen = null;

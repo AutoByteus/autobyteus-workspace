@@ -1,0 +1,16 @@
+Architecture review round 2, autobyteus-1029, SR-002 (f5ecf29a01). Invented data.
+== 1. File cycles of the frontend SDK's src with the planned imports
+planned SR-002, old edge conversation-actions -> agent-chat-switch still there: [
+  'agent-chat/agent-chat-switch.ts <-> agent-chat/model-picker.ts',
+  'agent-chat/agent-chat-switch.ts <-> agent-chat/conversation-actions.ts',
+  'agent-chat/agent-chat-switch.ts <-> agent-chat/agent-chat-texts.ts',
+  'agent-chat/conversation-actions.ts <-> agent-chat/model-picker.ts',
+  'agent-chat/agent-chat-texts.ts <-> agent-chat/model-picker.ts',
+  'agent-chat/agent-chat-texts.ts <-> agent-chat/conversation-actions.ts'
+]
+planned SR-002 as designed (that edge gone): []
+== 2. How far the first visible entry moves (px) when wrapping step words become one line, and back; today's view with the planned holding patched in
+1280 px, five step lists open above, same scrollTop: {"toChinese":-280,"andBack":0}
+1280 px, five step lists open above, first visible entry held: {"toChinese":0,"andBack":0}
+320 px, five step lists open above, same scrollTop: {"toChinese":-280,"andBack":0}
+320 px, five step lists open above, first visible entry held: {"toChinese":0,"andBack":0}

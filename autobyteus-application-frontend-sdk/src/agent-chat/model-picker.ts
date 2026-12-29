@@ -2,13 +2,15 @@ import type {
   ApplicationAgentModelChoice as Choice, ApplicationAgentModelRef as ModelRef,
   ApplicationAgentSwitchOption as ModelOption, ApplicationAgentSwitchOptions,
 } from "@autobyteus/application-sdk-contracts";
-import { T, ICON, el, button, spinner, refusalLine } from "./switch-controls.js";
+import { ICON, el, button, spinner, refusalLine } from "./switch-controls.js";
+import { reasonText, type AgentChatWords } from "./agent-chat-texts.js";
+import { chatReasonOf, type ChatReason } from "./agent-chat-model.js";
 
 type Level = string | boolean;
 type Thinking = { name: string; values: Level[]; initial: Level | null };
-const levelLabel = (level: Level | null) => {
-  if (level === null) return "Default";
-  if (typeof level === "boolean") return level ? "On" : "Off";
+const levelLabel = (level: Level | null, words: AgentChatWords) => {
+  if (level === null) return words.level.default;
+  if (typeof level === "boolean") return level ? words.level.on : words.level.off;
   return level.charAt(0).toUpperCase() + level.slice(1);
 };
 
@@ -17,7 +19,7 @@ const same = (a: ModelRef | null, b: ModelRef | null) =>
 
 export type PickerState = {
   loading: boolean;
-  error: string | null;
+  error: ChatReason | null;
   options: ModelOption[];
   suggested: ModelOption | null;
   current: Choice | null;
@@ -75,13 +77,14 @@ export const loadPicker = async (state: PickerState, read: Promise<ApplicationAg
     state.suggested = models.find((model) => same(model, state.proposal)) ?? null;
     choose(state, current ?? state.suggested);
   } catch (error) {
-    state.error = error instanceof Error ? error.message : String(error);
+    state.error = chatReasonOf(error);
   }
   state.loading = false;
   redraw();
 };
 
 type PickerView = {
+  words: AgentChatWords;
   key: string;
   state: PickerState;
   /** "Switch and continue" (the card) or "Switch" (the header). */
@@ -98,7 +101,7 @@ type PickerView = {
 };
 
 export const drawPicker = (view: PickerView): HTMLElement => {
-  const { state, key } = view;
+  const { state, key, words } = view;
   const box = el("div", "abc-picker");
   box.setAttribute("role", "group");
   box.setAttribute("aria-label", view.ariaLabel);
@@ -107,19 +110,19 @@ export const drawPicker = (view: PickerView): HTMLElement => {
   if (state.loading) {
     const loading = el("div", "abc-picker-loading");
     loading.setAttribute("role", "status");
-    loading.append(spinner(), el("span", "", T.loading));
+    loading.append(spinner(), el("span", "", words.loading));
     box.append(loading);
     return box;
   }
   const actions = el("div", "abc-picker-actions");
-  const cancel = button("abc-btn abc-btn-secondary", T.cancel, `${key}:cancel`);
+  const cancel = button("abc-btn abc-btn-secondary", words.cancel, `${key}:cancel`);
   cancel.disabled = state.submitting;
   cancel.dataset.testid = "agent-chat-picker-cancel";
   cancel.addEventListener("click", view.onCancel);
   actions.append(cancel);
 
   if (state.options.length === 0) {
-    const empty = el("p", "abc-picker-empty", state.error ?? T.empty);
+    const empty = el("p", "abc-picker-empty", state.error ? reasonText(state.error, words) : words.empty);
     empty.setAttribute("role", "status");
     box.append(empty, actions);
     return box;
@@ -128,7 +131,7 @@ export const drawPicker = (view: PickerView): HTMLElement => {
   const rows = el("div", "abc-picker-rows");
   // Model: a select with the model's name, its runtime under it, and "Suggested" while the node's pick is chosen.
   const modelRow = el("div", "abc-picker-row");
-  const modelLabel = el("span", "abc-picker-label", T.model);
+  const modelLabel = el("span", "abc-picker-label", words.model);
   modelLabel.id = `${key}-model-label`;
   const modelSelect = button("abc-select", undefined, `${key}:model`);
   modelSelect.setAttribute("aria-haspopup", "listbox");
@@ -140,7 +143,7 @@ export const drawPicker = (view: PickerView): HTMLElement => {
   value.id = `${key}-model-value`;
   const line = el("span", "abc-select-line");
   line.append(el("span", "abc-select-name", state.chosen?.modelName ?? "—"));
-  if (state.chosen && same(state.chosen, state.suggested)) line.append(el("span", "abc-suggested", T.suggested));
+  if (state.chosen && same(state.chosen, state.suggested)) line.append(el("span", "abc-suggested", words.suggested));
   value.append(line, el("span", "abc-select-sub", state.chosen?.runtimeName ?? ""));
   const chevron = el("span", "abc-select-chevron");
   chevron.innerHTML = ICON.down;
@@ -152,7 +155,7 @@ export const drawPicker = (view: PickerView): HTMLElement => {
 
   // Thinking: the chosen model's levels, or a note when the model has none.
   const thinkingRow = el("div", "abc-picker-row");
-  const thinkingLabel = el("span", "abc-picker-label", T.thinking);
+  const thinkingLabel = el("span", "abc-picker-label", words.thinking);
   thinkingLabel.id = `${key}-thinking-label`;
   thinkingRow.append(thinkingLabel);
   if (state.thinking) {
@@ -163,13 +166,13 @@ export const drawPicker = (view: PickerView): HTMLElement => {
     thinkingSelect.disabled = state.submitting;
     const thinkingChevron = el("span", "abc-select-chevron");
     thinkingChevron.innerHTML = ICON.down;
-    const selected = el("span", "abc-select-name", levelLabel(state.level));
+    const selected = el("span", "abc-select-name", levelLabel(state.level, words));
     selected.id = `${key}-thinking-value`;
     thinkingSelect.append(selected, thinkingChevron);
     thinkingSelect.addEventListener("click", () => { state.list = state.list === "thinking" ? null : "thinking"; view.redraw(); if (state.list) view.revealList(); });
     thinkingRow.append(thinkingSelect);
   } else {
-    thinkingRow.append(el("span", "abc-picker-na", T.noThinking));
+    thinkingRow.append(el("span", "abc-picker-na", words.noThinking));
   }
   rows.append(thinkingRow);
   if (state.list === "thinking" && state.thinking) rows.append(drawThinkingList(view, state.thinking));
@@ -183,7 +186,7 @@ export const drawPicker = (view: PickerView): HTMLElement => {
     submit.disabled = state.submitting;
     submit.dataset.testid = "agent-chat-picker-submit";
     if (state.submitting) { submit.setAttribute("aria-busy", "true"); submit.append(spinner()); }
-    submit.append(el("span", "", state.submitting ? T.submitting : view.submitLabel));
+    submit.append(el("span", "", state.submitting ? words.submitting : view.submitLabel));
     submit.addEventListener("click", () => {
       if (!state.chosen || state.submitting) return;
       view.onSubmit(selection(state));
@@ -195,10 +198,10 @@ export const drawPicker = (view: PickerView): HTMLElement => {
 };
 
 const drawModelList = (view: PickerView): HTMLElement => {
-  const { state, key } = view;
+  const { state, key, words } = view;
   const list = el("div", "abc-options");
   list.setAttribute("role", "listbox");
-  list.setAttribute("aria-label", T.groupAria);
+  list.setAttribute("aria-label", words.groupAria);
   list.dataset.testid = "agent-chat-picker-models";
   const option = (entry: ModelOption): HTMLElement => {
     const selected = same(entry, state.chosen);
@@ -207,7 +210,7 @@ const drawModelList = (view: PickerView): HTMLElement => {
     row.setAttribute("role", "option");
     row.setAttribute("aria-selected", String(selected));
     row.append(el("span", "abc-option-name", entry.modelName));
-    if (same(entry, state.current)) row.append(el("span", "abc-option-tag", T.current));
+    if (same(entry, state.current)) row.append(el("span", "abc-option-tag", words.current));
     const mark = el("span", "abc-option-check");
     if (selected) mark.innerHTML = ICON.check;
     row.append(mark);
@@ -221,7 +224,7 @@ const drawModelList = (view: PickerView): HTMLElement => {
   // The node's pick first ("Suggested"), then each runtime with its models; the pick is not repeated below.
   const showSuggested = Boolean(state.suggested);
   if (state.suggested) {
-    list.append(el("div", "abc-options-group", T.suggested), option(state.suggested));
+    list.append(el("div", "abc-options-group", words.suggested), option(state.suggested));
   }
   const runtimes = [...new Set(state.options.map((entry) => entry.runtimeName))];
   for (const runtime of runtimes) {
@@ -233,10 +236,10 @@ const drawModelList = (view: PickerView): HTMLElement => {
 };
 
 const drawThinkingList = (view: PickerView, setting: Thinking): HTMLElement => {
-  const { state, key } = view;
+  const { state, key, words } = view;
   const list = el("div", "abc-options");
   list.setAttribute("role", "listbox");
-  list.setAttribute("aria-label", T.thinking);
+  list.setAttribute("aria-label", words.thinking);
   const levels = setting.initial === null ? [null, ...setting.values] : setting.values;
   for (const level of levels) {
     const selected = level === state.level;
@@ -246,7 +249,7 @@ const drawThinkingList = (view: PickerView, setting: Thinking): HTMLElement => {
     row.setAttribute("aria-selected", String(selected));
     const mark = el("span", "abc-option-check");
     if (selected) mark.innerHTML = ICON.check;
-    row.append(el("span", "abc-option-name", levelLabel(level)), mark);
+    row.append(el("span", "abc-option-name", levelLabel(level, words)), mark);
     row.addEventListener("click", () => { state.level = level; state.list = null; view.redraw(); });
     list.append(row);
   }

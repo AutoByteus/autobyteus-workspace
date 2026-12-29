@@ -119,7 +119,9 @@ export class FakeElement {
 }
 
 /** Installs a fresh fake `document` (wide screen) on `globalThis` and returns it. */
-export const installFakeDocument = () => {
+export const installFakeDocument = (browserLanguage) => {
+  // Node also reads the machine's locale. Let English regression tests declare their own browser.
+  if (browserLanguage) Object.defineProperty(navigator, 'language', { configurable: true, value: browserLanguage });
   const media = { matches: true, addEventListener() {}, removeEventListener() {} };
   const documentElement = new FakeElement('html');
   const head = new FakeElement('head');
@@ -141,3 +143,19 @@ export const installFakeDocument = () => {
   globalThis.document = doc;
   return doc;
 };
+
+/** The page's or the application's language, changeable during a test. */
+export const languageSource = (tag) => {
+  const listeners = new Set();
+  return {
+    current: () => tag,
+    onChange(listener) { listeners.add(listener); return () => listeners.delete(listener); },
+    change(next) { tag = next; for (const listener of listeners) listener(next); },
+    count: () => listeners.size,
+  };
+};
+
+/** Include accessible names, hints and hidden controls, not CSS or icons. */
+export const panelWords = (root) => [root, ...root.descendants()]
+  .flatMap((node) => [node.text, node.getAttribute('aria-label'), node.title, node.placeholder])
+  .filter(Boolean).join(' ');

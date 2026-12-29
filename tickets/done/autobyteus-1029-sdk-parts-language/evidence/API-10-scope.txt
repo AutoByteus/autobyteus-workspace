@@ -1,0 +1,9 @@
+API-10 2026-12-29 2e7cb2be98 macOS arm64 Node v22.23.1 pnpm 10.28.2
+Read RELEASE.md and compare workflow vs branch path
+20:23  up 4 days,  2:07, 8 users, load averages: 56.63 49.06 43.58
+- **Dry run.** Publishing happens only for a tag push. Before merging a change to the four packages,
+  `scripts/application-sdk/`, the workflow or the lockfile, push the ticket branch (after the
+  [Secret Gate](#secret-gate)) and confirm its `verify` run passed:
+  `gh run list --workflow release-application-sdk.yml --branch <ticket-branch>`, then
+  `gh run watch <id> --exit-status`. A branch run never reaches the credential. After the merge,
+  `gh workflow run release-application-sdk.yml --ref personal` runs `verify` on `personal`

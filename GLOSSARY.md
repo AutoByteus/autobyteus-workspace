@@ -565,6 +565,8 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
 - **Language** (of an application's page, autobyteus-1003): the language tag AutoByteus shows in this window
   (`en` or `zh-CN` today), or the browser's tag at startup when the page receives no language from AutoByteus.
   The page reads it through the frontend SDK's `language.current()` and listens for switches with `language.onChange`.
+- **Shown language** (of a ready-made application SDK part, autobyteus-1029): the language it shows for the
+  page's tag or the application's override: English (`en`) or Simplified Chinese (`zh-CN`).
 - **Required extension** (of an application, autobyteus-72): an extension id in `requiredExtensions` of
   `application.json`. It only informs: the application's screens and page say when it is not ready, and no entry,
   launch or update depends on it. Its states on a node: `ready`, `notInstalled`, `off`, `notReady`,

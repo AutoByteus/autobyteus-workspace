@@ -3,11 +3,12 @@ import type {
   ApplicationAgentSwitchOptions,
 } from "@autobyteus/application-sdk-contracts";
 import { drawPicker, loadPicker, newPicker, type PickerState } from "./model-picker.js";
-import { T, ICON, el, button, spinner, refusalLine } from "./switch-controls.js";
+import { ICON, el, button, spinner, refusalLine } from "./switch-controls.js";
 
+import { dateLocaleOf, type ShownLanguage } from "../shown-language.js";
+import { AGENT_CHAT_WORDS, reasonText, type AgentChatWords } from "./agent-chat-texts.js";
 import type { TurnFailure } from "./agent-chat-model.js";
-
-export type Outcome = { outcome: "accepted" | keyof typeof T.refusal; reason?: string };
+import type { Outcome } from "./conversation-actions.js";
 export type SwitchingConversation = {
   offered: () => boolean;
   launch: () => ApplicationAgentConversationModel | null;
@@ -17,23 +18,23 @@ export type SwitchingConversation = {
 };
 
 /** "11:26" today, "Dec 19, 11:26" on another day (the main product's reset time). */
-const localTime = (iso: string): string => {
+const localTime = (iso: string, shown: ShownLanguage): string => {
   const at = new Date(iso);
   const time: Intl.DateTimeFormatOptions = { hour: "numeric", minute: "2-digit" };
   return at.toDateString() === new Date().toDateString()
-    ? new Intl.DateTimeFormat(undefined, time).format(at)
-    : new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric", ...time }).format(at);
+    ? new Intl.DateTimeFormat(dateLocaleOf(shown), time).format(at)
+    : new Intl.DateTimeFormat(dateLocaleOf(shown), { month: "short", day: "numeric", ...time }).format(at);
 };
 
-const refusalText = (outcome: Outcome): string => {
-  if (outcome.outcome === "switch_refused") return T.refusal.switch_refused(outcome.reason ?? "");
+const refusalText = (outcome: Outcome, words: AgentChatWords): string => {
+  if (outcome.outcome === "switch_refused") return words.switchRefused(reasonText(outcome.reason, words));
   if (outcome.outcome === "accepted") return "";
-  return T.refusal[outcome.outcome];
+  return words.refusal[outcome.outcome];
 };
 
 // ---- The failed-turn card ------------------------------------------------------------------------------------------
 
-type CardState = { pending: "continue" | "switch" | null; refusal: string | null; picker: PickerState | null; messageOpen: boolean };
+type CardState = { pending: "continue" | "switch" | null; refusal: Outcome | null; picker: PickerState | null; messageOpen: boolean };
 
 export type SwitchingPanel = {
   /**
@@ -55,6 +56,7 @@ export type SwitchingPanel = {
 
 export const createSwitching = (options: {
   conversation: SwitchingConversation;
+  shown: () => ShownLanguage;
   redraw: () => void;
   /** A phone: the sheet grows to full height so the picker (on the card or under the header) fits. */
   makeRoom: () => void;
@@ -63,7 +65,7 @@ export const createSwitching = (options: {
 }): SwitchingPanel => {
   const { conversation, redraw } = options;
   const cards = new Map<string, CardState>();
-  let layer: { from: ApplicationAgentConversationModel; picker: PickerState; refusal: string | null } | null = null;
+  let layer: { from: ApplicationAgentConversationModel; picker: PickerState; refusal: Outcome | null } | null = null;
   const cardOf = (turnId: string): CardState => {
     let card = cards.get(turnId);
     if (!card) { card = { pending: null, refusal: null, picker: null, messageOpen: false }; cards.set(turnId, card); }
@@ -75,15 +77,17 @@ export const createSwitching = (options: {
     if (card.picker) card.picker.submitting = false;
     if (outcome.outcome === "accepted") { card.picker = null; card.refusal = null; }
     else {
-      card.refusal = refusalText(outcome);
+      card.refusal = outcome;
       // A refused switch keeps the picker open, so another model can be picked (UC-006).
-      if (outcome.outcome !== "switch_refused" && outcome.outcome !== "already_switched") card.picker = null;
+      if (!["switch_refused", "already_switched", "agent_working"].includes(outcome.outcome)) card.picker = null;
     }
     redraw();
     if (card.picker) options.reveal(`picker:${turnId}`, "card");
   };
 
   const drawCard = (failure: TurnFailure, open: boolean, reason: string): HTMLElement => {
+    const shown = options.shown();
+    const words = AGENT_CHAT_WORDS[shown];
     const card = cardOf(failure.turnId);
     if (!open) card.picker = null;
     const usageLimit = failure.usageLimit;
@@ -95,22 +99,22 @@ export const createSwitching = (options: {
     const icon = el("span", "abc-error-icon");
     icon.innerHTML = ICON.x;
     const body = el("div", "abc-error-body");
-    const title = el("strong", "abc-failure-title", usageLimit ? T.usageLimit(failure.runtimeName) : T.other);
+    const title = el("strong", "abc-failure-title", usageLimit ? words.usageLimit(failure.runtimeName) : words.other);
     title.id = `abc-failure-${failure.turnId}`;
     body.append(title);
-    if (usageLimit && failure.resetsAt) body.append(el("p", "abc-failure-reset", T.resets(localTime(failure.resetsAt))));
+    if (usageLimit && failure.resetsAt) body.append(el("p", "abc-failure-reset", words.resets(localTime(failure.resetsAt, shown))));
     if (!usageLimit) body.append(el("p", "abc-failure-message", reason));
-    body.append(el("p", "abc-failure-guide", !usageLimit ? T.guideOther : failure.resetsAt ? T.guideLimit : T.guideLimitLater));
+    body.append(el("p", "abc-failure-guide", !usageLimit ? words.guideOther : failure.resetsAt ? words.guideLimit : words.guideLimitLater));
 
     if (open) {
       const actions = el("div", "abc-failure-actions");
       const busy = card.pending !== null;
       const continueButton = button("abc-btn abc-btn-primary", undefined, `${failure.turnId}:continue`);
-      continueButton.setAttribute("aria-label", T.continueAria);
+      continueButton.setAttribute("aria-label", words.continueAria);
       continueButton.disabled = busy;
       continueButton.dataset.testid = "agent-chat-continue";
       if (card.pending === "continue") { continueButton.setAttribute("aria-busy", "true"); continueButton.append(spinner()); }
-      continueButton.append(el("span", "", card.pending === "continue" ? T.continuing : T.continue));
+      continueButton.append(el("span", "", card.pending === "continue" ? words.continuing : words.continue));
       continueButton.addEventListener("click", () => {
         card.picker = null;
         card.pending = "continue";
@@ -118,8 +122,8 @@ export const createSwitching = (options: {
         redraw();
         void conversation.continueTurn(failure, null).then((outcome) => settle(card, outcome, failure.turnId));
       });
-      const switchButton = button("abc-btn abc-btn-secondary", T.switchModel, `${failure.turnId}:switch`);
-      switchButton.setAttribute("aria-label", T.switchModelAria);
+      const switchButton = button("abc-btn abc-btn-secondary", words.switchModel, `${failure.turnId}:switch`);
+      switchButton.setAttribute("aria-label", words.switchModelAria);
       switchButton.setAttribute("aria-haspopup", "true");
       switchButton.setAttribute("aria-expanded", String(card.picker !== null));
       switchButton.disabled = busy;
@@ -136,14 +140,15 @@ export const createSwitching = (options: {
       actions.append(continueButton, switchButton);
       body.append(actions);
     }
-    if (card.refusal) body.append(refusalLine(card.refusal, "abc-failure-refusal"));
+    if (card.refusal) body.append(refusalLine(refusalText(card.refusal, words), "abc-failure-refusal"));
     if (open && card.picker) {
       body.append(drawPicker({
+        words,
         key: `picker:${failure.turnId}`,
         state: card.picker,
-        submitLabel: T.submit,
+        submitLabel: words.submit,
         submitOnlyWhenChanged: false,
-        ariaLabel: T.pickerTitle,
+        ariaLabel: words.pickerTitle,
         refusal: null,
         redraw,
         revealList: () => options.reveal(`picker:${failure.turnId}`, "list"),
@@ -165,7 +170,7 @@ export const createSwitching = (options: {
       summary.dataset.focusKey = `${failure.turnId}:message`;
       const caret = el("span", "abc-caret");
       caret.innerHTML = ICON.caret;
-      summary.append(caret, el("span", "", T.showMessage));
+      summary.append(caret, el("span", "", words.showMessage));
       const pre = el("pre", "", failure.message);
       details.append(summary, pre);
       body.append(details);
@@ -204,7 +209,7 @@ export const createSwitching = (options: {
     trigger.dataset.testid = "agent-chat-model";
     trigger.setAttribute("aria-haspopup", "dialog");
     trigger.setAttribute("aria-expanded", String(layer !== null));
-    trigger.setAttribute("aria-label", `Model: ${launch.modelName}, ${launch.runtimeName}. ${T.headerTitle}`);
+    trigger.setAttribute("aria-label", AGENT_CHAT_WORDS[options.shown()].headerAria(launch.modelName, launch.runtimeName));
     const chevron = el("span", "abc-model-chevron");
     chevron.innerHTML = ICON.down;
     trigger.append(...parts(), chevron);
@@ -222,21 +227,23 @@ export const createSwitching = (options: {
 
   const drawLayer = (): HTMLElement | null => {
     if (!layer) return null;
+    const words = AGENT_CHAT_WORDS[options.shown()];
     const current = layer;
     const wrap = el("div", "abc-layer-wrap");
     const scrim = el("div", "abc-scrim");
     scrim.addEventListener("click", () => { if (current.picker.submitting) return; layer = null; redraw(); });
     const sheet = el("div", "abc-layer");
     sheet.setAttribute("role", "dialog");
-    sheet.setAttribute("aria-label", T.headerTitle);
+    sheet.setAttribute("aria-label", words.headerTitle);
     sheet.dataset.testid = "agent-chat-model-layer";
     sheet.append(drawPicker({
+      words,
       key: "header",
       state: current.picker,
-      submitLabel: T.headerSubmit,
+      submitLabel: words.headerSubmit,
       submitOnlyWhenChanged: true,
-      ariaLabel: T.headerTitle,
-      refusal: current.refusal,
+      ariaLabel: words.headerTitle,
+      refusal: current.refusal && refusalText(current.refusal, words),
       redraw,
       revealList: () => options.reveal("header", "list"),
       onCancel: () => { layer = null; redraw(); },
@@ -248,7 +255,7 @@ export const createSwitching = (options: {
           current.picker.submitting = false;
           if (current !== layer) return;
           if (outcome.outcome === "accepted") layer = null;
-          else current.refusal = refusalText(outcome);
+          else current.refusal = outcome;
           redraw();
         });
       },

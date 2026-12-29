@@ -1,0 +1,13 @@
+IMP-docs | commit de7120ec4f | 2026-12-29 macOS arm64 | read against AgentChatOptions, AgentChatHandle, ComputerViewerOptions and language tables
+For the panel's language and changing your own texts with `setTexts`, see [Your page in the user's language](#your-page-in-the-users-language).
+- **Ready-made parts.** Rebuild your page with the updated frontend SDK. Its startup screen uses the browser's
+- **Your own setting.** Pass a `language` option to `mountAgentChat` and `mountComputerViewer` to follow your setting
+  `chat.setTexts({ agentName: '向导', placeholder: '想种什么？', suggestions: ['开始播种'] })`. You can also set
+  current language. Even if these are your only custom words, call `chat.setTexts({})` after updating them: your
+  listener may run after the chat's. Notes already added with `addNote` keep their words.
+- **What stays separate.** Messages, runtime and model names, and reasons sent by the node stay as sent. The chat
+  translates its own connection errors; you supply the words for errors from your own backend calls. Your backend
+  The startup screen uses English or Simplified Chinese. The page supplies its own translations. See "Your page in the user's language" in `docs/custom-application-development.md`.
+  The panel follows the page in English or Simplified Chinese unless you pass your own `language`; update your texts with `chat.setTexts(…)`.
+    The viewer follows the page in English or Simplified Chinese unless you pass your own `language`.
+- **Shown language** (of a ready-made application SDK part, autobyteus-1029): the language it shows for the

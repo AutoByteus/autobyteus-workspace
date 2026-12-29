@@ -1,0 +1,31 @@
+API-11 2026-12-29 3c2a616611 macOS arm64 Node v22.23.1 pnpm 10.28.2
+browser node $D/round.cjs "$CH"
+20:32  up 4 days,  2:15, 8 users, load averages: 17.13 29.84 36.22
+const {chromium}=require(process.cwd()+'/autobyteus-web/node_modules/playwright-core');
+(async()=>{
+ const browser=await chromium.launch({executablePath:process.argv[2]});
+ try {
+ const page=await browser.newPage({viewport:{width:1440,height:900}});
+ await page.setContent('<!doctype html><div style="height:600px;overflow:auto"><div style="height:1800px"></div></div>');
+ console.log(browser.version(), await page.evaluate(()=>{
+   const el=document.querySelector('div');
+   // Child's unscrolled position = scroll + relative offset on each leg.
+   const rows=[], tops=[703-6.25,478-6.75,704-7.25];
+   let offset=-6.25;
+   for (const top of tops.slice(1)) {
+     const target=top-offset;
+     el.scrollTop=target;
+     offset=top-el.scrollTop;
+     rows.push({top,target,actual:el.scrollTop,offset});
+   }
+   return {dpr:devicePixelRatio,rows};
+ }));
+ } finally {await browser.close()}
+})();
+159.0.8154.113 {
+  dpr: 1,
+  rows: [
+    { top: 471.25, target: 477.5, actual: 478, offset: -6.75 },
+    { top: 696.75, target: 703.5, actual: 704, offset: -7.25 }
+  ]
+}

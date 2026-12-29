@@ -1,7 +1,8 @@
 // MSP-1001-1 (autobyteus-1001: AC-008, AC-007, AC-010; UC-006, UC-007). A paired phone whose language is Chinese names
 // each application in Chinese; the same phone in English shows the manifests' own names, as before.
 // MSP-1003-1: the page itself starts in Chinese despite an English browser (AC-003).
-// Run: `pnpm -C autobyteus-web test:e2e:mobile-shell --cases=MSP-1001-1,MSP-1003-1 --output-dir=<new folder>` after the server and
+// MSP-1029-1: the chat on a paired phone uses Chinese despite an English browser (autobyteus-1029 AC-001).
+// Run: `pnpm -C autobyteus-web test:e2e:mobile-shell --cases=MSP-1001-1,MSP-1003-1,MSP-1029-1 --output-dir=<new folder>` after the server and
 // mobile builds.
 //
 // Stack (owned by the case, removed at its end): one node (apps1001) on the scripted AGY CLI with four applications
@@ -12,6 +13,7 @@
 //     screen readers: the bar itself reads "Applications") and the Configure screen's visible header; the
 //     application's own page still reads the manifest's name;
 //   - the list in English, with the same pairing: the manifests' names, ordered by them.
+import { serveGardenChat } from '../helpers/garden-chat.mjs';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { createRequire } from 'node:module';
@@ -59,9 +61,11 @@ export const runMobileApplications1001Cases = async ({ runCase, serverAt, freePo
   await runCase('MSP-1001-1', () => openGarden('MSP-1001-1'));
   await runCase('MSP-1003-1', () => openGarden('MSP-1003-1'));
 
+  await runCase('MSP-1029-1', () => openGarden('MSP-1029-1'));
+
   async function openGarden(caseId) {
-    const bilingual = caseId === 'MSP-1003-1';
-    const nodeName = bilingual ? 'apps1003' : 'apps1001';
+    const bilingual = caseId !== 'MSP-1001-1';
+    const nodeName = 'apps' + caseId.split('-')[1];
     const hidePass = text => redact(String(text)).replace(/pp\.device_[0-9a-f]+\.[A-Za-z0-9_-]+/g, 'pp.…');
     let node = null;
     let browser = null;
@@ -127,6 +131,7 @@ export const runMobileApplications1001Cases = async ({ runCase, serverAt, freePo
         { origin, localStorage: [{ name: 'autobyteus.localization.preference-mode', value: 'zh-CN' }] },
       ] }) : await openPhone('zh-CN');
       const page = chinese.page;
+      if (bilingual) await serveGardenChat(page);
       await page.goto(pairing.body.mobileUrl, { waitUntil: 'domcontentloaded', timeout: 120_000 });
       await page.locator(sel('mobile-pair-button')).click({ timeout: 60_000 });
       await openList(page);
@@ -143,7 +148,19 @@ export const runMobileApplications1001Cases = async ({ runCase, serverAt, freePo
         }));
         assert(first.browser === 'en-US' && first.lang === 'zh-CN' && first.text === '你的花圃'
           && first.history.length === 1 && first.history[0].tag === 'zh-CN', 'Chinese first own screen', first);
-        await page.screenshot({ path: path.join(outputDir, 'MSP-1003-1-first.png') });
+        if (caseId === 'MSP-1029-1') {
+          const frame = page.frameLocator('iframe');
+          await frame.getByRole('button', { name: '与智能体对话', exact: true }).tap();
+          await frame.getByText('Sensor 31: 71%', { exact: true }).waitFor();
+          const input = frame.getByTestId('agent-chat-input');
+          first.placeholder = await input.getAttribute('placeholder');
+          first.panel = await frame.locator('.abc-panel').getAttribute('aria-label');
+          assert(first.placeholder === '给智能体发消息' && first.panel === '与 Fern 对话', 'Chinese SDK panel', first);
+          await page.screenshot({ path: path.join(outputDir, caseId + '-placeholder.png') });
+          await input.fill('浇水');
+          await frame.getByRole('button', { name: '发送', exact: true }).waitFor();
+        }
+        await page.screenshot({ path: path.join(outputDir, caseId + '-first.png') });
         return first;
       }
       // By shown name in zh-CN (斑 ban, 花 hua); refused rows after the runnable ones (雷 before Latin).
