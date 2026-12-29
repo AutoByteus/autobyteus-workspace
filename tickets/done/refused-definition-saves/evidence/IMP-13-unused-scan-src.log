@@ -1,0 +1,18 @@
+# IMP-13 | 38832d2c55 | 2026-12-29T18:06:37Z | Linux aarch64, Node v22.23.5, env -i, empty HOME, uid 0
+# (repository root) node /home/autobyteus/data/memory/semantic/team-local-agent%3Asoftware-engineering-team%3Aimplementation-engineer/scripts/unused-scan.cjs autobyteus-server-ts tsconfig.build.json . /home/autobyteus/.cache/imp158/changed-src.txt
+changed TS files: 4; files read for uses: 818; leads: 14
+member   autobyteus-server-ts/src/agent-org-definition/services/agent-org-definition-service.ts:153 code
+member   autobyteus-server-ts/src/agent-org-definition/services/agent-org-definition-service.ts:28 definitionId
+member   autobyteus-server-ts/src/agent-org-definition/services/agent-org-definition-service.ts:31 definitionPath
+member   autobyteus-server-ts/src/agent-org-definition/services/agent-org-definition-service.ts:32 packageRoot
+member   autobyteus-server-ts/src/agent-org-definition/services/agent-org-definition-service.ts:33 sourceClass
+member   autobyteus-server-ts/src/agent-package-definitions/services/refused-definition-save.ts:6 code
+member   autobyteus-server-ts/src/agent-team-definition/services/agent-team-definition-service.ts:270 usingLastGood
+member   autobyteus-server-ts/src/agent-team-definition/services/agent-team-definition-service.ts:331 code
+member   autobyteus-server-ts/src/agent-team-definition/services/agent-team-definition-service.ts:58 definitionId
+member   autobyteus-server-ts/src/agent-team-definition/services/agent-team-definition-service.ts:61 definitionPath
+member   autobyteus-server-ts/src/agent-team-definition/services/agent-team-definition-service.ts:62 packageRoot
+member   autobyteus-server-ts/src/agent-team-definition/services/agent-team-definition-service.ts:63 sourceClass
+member   autobyteus-server-ts/src/collaboration-definition-admission/providers/definition-package-transaction.ts:7 code
+param    autobyteus-server-ts/src/agent-team-definition/services/agent-team-definition-service.ts:154 getInstance(options) calls: 3
+# exit 0

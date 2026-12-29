@@ -1,0 +1,154 @@
+diff --git a/autobyteus-server-ts/src/agent-org-definition/services/agent-org-definition-service.ts b/autobyteus-server-ts/src/agent-org-definition/services/agent-org-definition-service.ts
+index e918ca5118..583929d4ac 100644
+--- a/autobyteus-server-ts/src/agent-org-definition/services/agent-org-definition-service.ts
++++ b/autobyteus-server-ts/src/agent-org-definition/services/agent-org-definition-service.ts
+@@ -7,6 +7,7 @@ import {
+   getProcessAgentPackageDefinitions,
+   type AgentPackageDefinitions,
+ } from "../../agent-package-definitions/services/agent-package-definitions.js";
++import { refuseDefinitionSave } from "../../agent-package-definitions/services/refused-definition-save.js";
+ import type { DefinitionLoadIssue, DefinitionLoadIssueEntry } from "../../agent-package-definitions/domain/agent-package-definition-types.js";
+ import { AgentOrgDefinition, AgentOrgDefinitionUpdate } from "../domain/agent-org-definition.js";
+ import { FileAgentOrgDefinitionProvider } from "../providers/file-agent-org-definition-provider.js";
+@@ -164,7 +165,8 @@ export class AgentOrgDefinitionService {
+     });
+     if (!personal || this.fileStore.rendersDifferently(existing, candidate)) {
+       await this.validate(candidate);
+-      const updated = await this.fileStore.update(candidate);
++      const updated = await this.fileStore.update(candidate)
++        .catch((error: unknown) => refuseDefinitionSave(this.packageDefinitions, "agent_org", id, error));
+       await this.packageDefinitions.reloader.reloadFoldersNow("agent_org", [id]);
+       if (!personal) return updated;
+     }
+diff --git a/autobyteus-server-ts/src/agent-package-definitions/services/refused-definition-save.ts b/autobyteus-server-ts/src/agent-package-definitions/services/refused-definition-save.ts
+new file mode 100644
+index 0000000000..4bd379e06d
+--- /dev/null
++++ b/autobyteus-server-ts/src/agent-package-definitions/services/refused-definition-save.ts
+@@ -0,0 +1,30 @@
++import type { DefinitionLoadIssue } from "../domain/agent-package-definition-types.js";
++import type { AgentPackageDefinitions } from "./agent-package-definitions.js";
++
++/** A save refused because the definition's own files on disk cannot be read; it has the load issue's code. */
++class UnreadableDefinitionSaveError extends Error {
++  readonly code: DefinitionLoadIssue["code"];
++
++  constructor(issue: DefinitionLoadIssue) {
++    super(`The definition's files cannot be read, so nothing was saved. ${issue.definitionPath}: ${issue.reason}`);
++    this.name = "UnreadableDefinitionSaveError";
++    this.code = issue.code;
++  }
++}
++
++/**
++ * Reports a refused file write of a Team or AgentOrg folder. Its files are read again now: when they are broken, the
++ * error names the broken file and why, because no refresh helps until that file is fixed; otherwise it is the write's
++ * own error. A definition without a folder of its own (org-owned, application-owned) keeps the write's error.
++ */
++export const refuseDefinitionSave = async (
++  definitions: AgentPackageDefinitions,
++  kind: "agent_team" | "agent_org",
++  id: string,
++  writeError: unknown,
++): Promise<never> => {
++  if (!definitions.store.folderLocation(kind, id)) throw writeError;
++  await definitions.reloader.reloadFoldersNow(kind, [id]);
++  const issue = definitions.store.getEntry(kind, id)?.issue;
++  throw issue ? new UnreadableDefinitionSaveError(issue) : writeError;
++};
+diff --git a/autobyteus-server-ts/src/agent-team-definition/services/agent-team-definition-service.ts b/autobyteus-server-ts/src/agent-team-definition/services/agent-team-definition-service.ts
+index cf2a87b734..2b4c19d8d8 100644
+--- a/autobyteus-server-ts/src/agent-team-definition/services/agent-team-definition-service.ts
++++ b/autobyteus-server-ts/src/agent-team-definition/services/agent-team-definition-service.ts
+@@ -17,6 +17,7 @@ import {
+   getProcessAgentPackageDefinitions,
+   type AgentPackageDefinitions,
+ } from "../../agent-package-definitions/services/agent-package-definitions.js";
++import { refuseDefinitionSave } from "../../agent-package-definitions/services/refused-definition-save.js";
+ import type { DefinitionLoadIssue, DefinitionLoadIssueEntry } from "../../agent-package-definitions/domain/agent-package-definition-types.js";
+ import {
+   PersonalSettingsService,
+@@ -345,7 +346,8 @@ export class AgentTeamDefinitionService {
+           getAgentById: async (id) => this.agentDefinitionService.getAgentDefinitionById(id),
+         },
+       });
+-      const updated = await this.fileStore.update(candidate);
++      const updated = await this.fileStore.update(candidate)
++        .catch((error: unknown) => refuseDefinitionSave(this.packageDefinitions, "agent_team", definitionId, error));
+       await this.reloadOwningFolder(definitionId);
+       // An application-owned Team is read on demand, with no folder reload to announce it.
+       if (parseCanonicalApplicationOwnedTeamId(definitionId)) this.changeSignal?.notifyChanged();
+diff --git a/autobyteus-server-ts/src/collaboration-definition-admission/providers/definition-package-transaction.ts b/autobyteus-server-ts/src/collaboration-definition-admission/providers/definition-package-transaction.ts
+index e7c8871d54..8a961dcb18 100644
+--- a/autobyteus-server-ts/src/collaboration-definition-admission/providers/definition-package-transaction.ts
++++ b/autobyteus-server-ts/src/collaboration-definition-admission/providers/definition-package-transaction.ts
+@@ -6,7 +6,7 @@ import { withFilePathLock } from "../../persistence/file/store-utils.js";
+ export class DefinitionRevisionConflictError extends Error {
+   readonly code = "DEFINITION_REVISION_CONFLICT";
+ 
+-  constructor(readonly expectedRevision: string, readonly actualRevision: string | null) {
++  constructor() {
+     super("The definition changed after this draft was loaded. Refresh it and apply the draft again.");
+     this.name = "DefinitionRevisionConflictError";
+   }
+@@ -47,24 +47,6 @@ const revisionFor = (files: Readonly<Record<string, string>>): string => {
+ 
+ /** Atomic aggregate publication for ordinary definition authoring only. */
+ export class DefinitionPackageTransaction {
+-  async read(input: {
+-    packagePath: string;
+-    fileNames: readonly string[];
+-    validatePackage(packagePath: string): Promise<void>;
+-  }): Promise<{ files: Readonly<Record<string, string>>; revision: string } | null> {
+-    const canonicalPath = path.resolve(input.packagePath);
+-    return withFilePathLock(this.lockPath(canonicalPath), async () => {
+-      await this.recover(canonicalPath, input.validatePackage);
+-      if (!(await exists(canonicalPath))) return null;
+-      await input.validatePackage(canonicalPath);
+-      const files: Record<string, string> = {};
+-      for (const fileName of input.fileNames) {
+-        files[fileName] = await fs.readFile(path.join(canonicalPath, fileName), "utf8");
+-      }
+-      return Object.freeze({ files: Object.freeze(files), revision: revisionFor(files) });
+-    });
+-  }
+-
+   async commit(input: {
+     packagePath: string;
+     files: Readonly<Record<string, string>>;
+@@ -79,7 +61,7 @@ export class DefinitionPackageTransaction {
+         ? await this.currentRevision(canonicalPath, Object.keys(input.files))
+         : null;
+       if (input.expectedRevision !== undefined && input.expectedRevision !== actualRevision) {
+-        throw new DefinitionRevisionConflictError(input.expectedRevision ?? "", actualRevision);
++        throw new DefinitionRevisionConflictError();
+       }
+ 
+       const suffix = `${process.pid}.${randomUUID()}`;
+@@ -87,10 +69,10 @@ export class DefinitionPackageTransaction {
+       const backupPath = `${canonicalPath}.backup.${suffix}`;
+       const journalPath = this.journalPath(canonicalPath);
+       await fs.mkdir(path.dirname(canonicalPath), { recursive: true });
+-      // Copy links as authored: a relative link inside a package (as in a git checkout) must stay relative.
+-      if (currentExists) await fs.cp(canonicalPath, stagePath, { recursive: true, errorOnExist: true, verbatimSymlinks: true });
+-      else await fs.mkdir(stagePath, { recursive: false });
+       try {
++        // Copy links as authored: a relative link inside a package (as in a git checkout) must stay relative.
++        if (currentExists) await fs.cp(canonicalPath, stagePath, { recursive: true, errorOnExist: true, verbatimSymlinks: true });
++        else await fs.mkdir(stagePath, { recursive: false });
+         for (const [relativePath, content] of Object.entries(input.files)) {
+           if (path.isAbsolute(relativePath) || relativePath.split(/[\\/]/).includes("..")) {
+             throw new Error(`Definition package relative path '${relativePath}' is invalid.`);
+@@ -105,6 +87,12 @@ export class DefinitionPackageTransaction {
+           backupPath,
+         };
+         await writeAtomic(journalPath, encode(journal));
++      } catch (error) {
++        // No journal names the staging folder yet, so `recover` would never find it.
++        await fs.rm(stagePath, { recursive: true, force: true }).catch(() => undefined);
++        throw error;
++      }
++      try {
+         if (currentExists) await fs.rename(canonicalPath, backupPath);
+         await fs.rename(stagePath, canonicalPath);
+         await input.validatePackage(canonicalPath);

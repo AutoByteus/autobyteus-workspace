@@ -1,0 +1,14 @@
+# IMP-15 | b7df99c9d5 | 2026-12-29T18:36:54Z | Linux aarch64, Node v22.23.5, env -i, empty HOME, uid 0
+# (cd autobyteus-server-ts) env RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND=autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs NODE_OPTIONS=--import=data:text/javascript,process.getuid=()=>65534 setpriv --inh-caps=-dac_override,-dac_read_search --bounding-set=-dac_override,-dac_read_search -- node node_modules/vitest/vitest.mjs run tests/unit/collaboration-definition-admission/registered-package-definition-writes.test.ts tests/e2e/agent-team-definitions/registered-package-definition-edit.e2e.test.ts --no-watch --maxWorkers=1
+# excerpt of 426 lines (full log outside the repository: /home/autobyteus/.cache/imp158/run/IMP-15-readonly-as-root.log)
+ ✓ tests/unit/collaboration-definition-admission/registered-package-definition-writes.test.ts (8 tests) 115ms
+ ✓ tests/e2e/agent-team-definitions/registered-package-definition-edit.e2e.test.ts (8 tests) 4521ms
+ Test Files  2 passed (2)
+      Tests  16 passed (16)
+# last lines:
+ Test Files  2 passed (2)
+      Tests  16 passed (16)
+   Start at  18:36:55
+   Duration  26.89s (transform 14.52s, setup 367ms, import 21.00s, tests 4.64s, environment 0ms)
+
+# exit 0
