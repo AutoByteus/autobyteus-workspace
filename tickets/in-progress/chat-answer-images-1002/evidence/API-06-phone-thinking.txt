@@ -1,0 +1,304 @@
+# API-06 - phone: tap "Thinking" at the latest message, base 1b88350f44 and head
+# Command: env -i PATH HOME TMPDIR node API-06-08-phone-probe.mjs --worktree=<worktree> --out=<dir> --case=API-06 --base-public=<base checkout>/autobyteus-web/dist/public
+# Commit: 50e2038980 (app source aeb4407e0d, phone bundle built at d80ebea5e7)
+# Environment: macOS 26 (Darwin 25.6.0) arm64; test-owned node from the worktree's server dist on loopback with a temporary data root; scripted OpenAI-compatible model; paired phone page /mobile (production bundle) in Chrome 159 and Playwright WebKit 26.0, viewport 390x844
+# Date: 2026-12-29 (times inside are UTC)
+
+{
+  "probe": "phone-probe",
+  "case": "API-06",
+  "startedAt": "2026-12-29T08:12:33.647Z",
+  "engines": {
+    "chromium-head": {
+      "version": "159.0.8154.113",
+      "THINKSHORT": {
+        "atOpen": {
+          "scrollTop": 589,
+          "fromBottom": 12,
+          "scrollHeight": 1252,
+          "clientHeight": 651,
+          "anchorSupported": true
+        },
+        "headerVisibleWithoutScrolling": true,
+        "before": {
+          "headerTop": 597,
+          "scrollTop": 589,
+          "fromBottom": 12,
+          "scrollHeight": 1252,
+          "clientHeight": 651,
+          "anchorSupported": true
+        },
+        "after": {
+          "headerTop": -1186,
+          "scrollTop": 2372,
+          "fromBottom": 0,
+          "scrollHeight": 3023,
+          "clientHeight": 651,
+          "anchorSupported": true
+        },
+        "headerMovedBy": -1783,
+        "firstReasoningLine": {
+          "top": -1130,
+          "onScreen": false
+        }
+      },
+      "THINKLONG": {
+        "atOpen": {
+          "scrollTop": 2083,
+          "fromBottom": 12,
+          "scrollHeight": 2746,
+          "clientHeight": 651,
+          "anchorSupported": true
+        },
+        "headerVisibleWithoutScrolling": false,
+        "before": {
+          "headerTop": 366,
+          "scrollTop": 820,
+          "fromBottom": 1275,
+          "scrollHeight": 2746,
+          "clientHeight": 651,
+          "anchorSupported": true
+        },
+        "after": {
+          "headerTop": 366,
+          "scrollTop": 820,
+          "fromBottom": 3046,
+          "scrollHeight": 4517,
+          "clientHeight": 651,
+          "anchorSupported": true
+        },
+        "headerMovedBy": 0,
+        "firstReasoningLine": {
+          "top": 422,
+          "onScreen": true
+        }
+      },
+      "requests": [],
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+        "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+        "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+        "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+        "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+        "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+        "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      ],
+      "pageErrors": [],
+      "refused": []
+    },
+    "chromium-base": {
+      "version": "159.0.8154.113",
+      "THINKSHORT": {
+        "atOpen": {
+          "scrollTop": 589,
+          "fromBottom": 12,
+          "scrollHeight": 1252,
+          "clientHeight": 651,
+          "anchorSupported": true
+        },
+        "headerVisibleWithoutScrolling": true,
+        "before": {
+          "headerTop": 597,
+          "scrollTop": 589,
+          "fromBottom": 12,
+          "scrollHeight": 1252,
+          "clientHeight": 651,
+          "anchorSupported": true
+        },
+        "after": {
+          "headerTop": 597,
+          "scrollTop": 589,
+          "fromBottom": 1783,
+          "scrollHeight": 3023,
+          "clientHeight": 651,
+          "anchorSupported": true
+        },
+        "headerMovedBy": 0,
+        "firstReasoningLine": {
+          "top": 653,
+          "onScreen": true
+        }
+      },
+      "THINKLONG": {
+        "atOpen": {
+          "scrollTop": 2083,
+          "fromBottom": 12,
+          "scrollHeight": 2746,
+          "clientHeight": 651,
+          "anchorSupported": true
+        },
+        "headerVisibleWithoutScrolling": false,
+        "before": {
+          "headerTop": 366,
+          "scrollTop": 820,
+          "fromBottom": 1275,
+          "scrollHeight": 2746,
+          "clientHeight": 651,
+          "anchorSupported": true
+        },
+        "after": {
+          "headerTop": 366,
+          "scrollTop": 820,
+          "fromBottom": 3046,
+          "scrollHeight": 4517,
+          "clientHeight": 651,
+          "anchorSupported": true
+        },
+        "headerMovedBy": 0,
+        "firstReasoningLine": {
+          "top": 422,
+          "onScreen": true
+        }
+      },
+      "requests": [],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "baseBundleRequests": 77,
+      "refused": []
+    },
+    "webkit-head": {
+      "version": "26.0",
+      "THINKSHORT": {
+        "atOpen": {
+          "scrollTop": 572,
+          "fromBottom": 12,
+          "scrollHeight": 1235,
+          "clientHeight": 651,
+          "anchorSupported": false
+        },
+        "headerVisibleWithoutScrolling": true,
+        "before": {
+          "headerTop": 598,
+          "scrollTop": 572,
+          "fromBottom": 12,
+          "scrollHeight": 1235,
+          "clientHeight": 651,
+          "anchorSupported": false
+        },
+        "after": {
+          "headerTop": -1171,
+          "scrollTop": 2341,
+          "fromBottom": 0,
+          "scrollHeight": 2992,
+          "clientHeight": 651,
+          "anchorSupported": false
+        },
+        "headerMovedBy": -1769,
+        "firstReasoningLine": {
+          "top": -1115,
+          "onScreen": false
+        }
+      },
+      "THINKLONG": {
+        "atOpen": {
+          "scrollTop": 2041,
+          "fromBottom": 12,
+          "scrollHeight": 2704,
+          "clientHeight": 651,
+          "anchorSupported": false
+        },
+        "headerVisibleWithoutScrolling": false,
+        "before": {
+          "headerTop": 365,
+          "scrollTop": 805,
+          "fromBottom": 1248,
+          "scrollHeight": 2704,
+          "clientHeight": 651,
+          "anchorSupported": false
+        },
+        "after": {
+          "headerTop": 365,
+          "scrollTop": 805,
+          "fromBottom": 3006,
+          "scrollHeight": 4462,
+          "clientHeight": 651,
+          "anchorSupported": false
+        },
+        "headerMovedBy": 0,
+        "firstReasoningLine": {
+          "top": 421,
+          "onScreen": true
+        }
+      },
+      "requests": [],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "refused": []
+    },
+    "webkit-base": {
+      "version": "26.0",
+      "THINKSHORT": {
+        "atOpen": {
+          "scrollTop": 572,
+          "fromBottom": 12,
+          "scrollHeight": 1235,
+          "clientHeight": 651,
+          "anchorSupported": false
+        },
+        "headerVisibleWithoutScrolling": true,
+        "before": {
+          "headerTop": 598,
+          "scrollTop": 572,
+          "fromBottom": 12,
+          "scrollHeight": 1235,
+          "clientHeight": 651,
+          "anchorSupported": false
+        },
+        "after": {
+          "headerTop": 598,
+          "scrollTop": 572,
+          "fromBottom": 1769,
+          "scrollHeight": 2992,
+          "clientHeight": 651,
+          "anchorSupported": false
+        },
+        "headerMovedBy": 0,
+        "firstReasoningLine": {
+          "top": 654,
+          "onScreen": true
+        }
+      },
+      "THINKLONG": {
+        "atOpen": {
+          "scrollTop": 2041,
+          "fromBottom": 12,
+          "scrollHeight": 2704,
+          "clientHeight": 651,
+          "anchorSupported": false
+        },
+        "headerVisibleWithoutScrolling": false,
+        "before": {
+          "headerTop": 365,
+          "scrollTop": 805,
+          "fromBottom": 1248,
+          "scrollHeight": 2704,
+          "clientHeight": 651,
+          "anchorSupported": false
+        },
+        "after": {
+          "headerTop": 365,
+          "scrollTop": 805,
+          "fromBottom": 3006,
+          "scrollHeight": 4462,
+          "clientHeight": 651,
+          "anchorSupported": false
+        },
+        "headerMovedBy": 0,
+        "firstReasoningLine": {
+          "top": 421,
+          "onScreen": true
+        }
+      },
+      "requests": [],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "baseBundleRequests": 45,
+      "refused": []
+    }
+  },
+  "errors": [],
+  "cleanup": {
+    "rootRemoved": true
+  },
+  "finishedAt": "2026-12-29T08:13:16.294Z"
+}

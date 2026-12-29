@@ -1,0 +1,203 @@
+# API-07 - phone, head: reader scrolls up 600 px before the pictures above arrive (each picture answer held 1.5 s)
+# Command: env -i PATH HOME TMPDIR node API-06-08-phone-probe.mjs --worktree=<worktree> --out=<dir> --case=API-07
+# Commit: 50e2038980 (app source aeb4407e0d, phone bundle built at d80ebea5e7)
+# Environment: macOS 26 (Darwin 25.6.0) arm64; test-owned node from the worktree's server dist on loopback with a temporary data root; scripted OpenAI-compatible model; paired phone page /mobile (production bundle) in Chrome 159 and Playwright WebKit 26.0, viewport 390x844
+# Date: 2026-12-29 (times inside are UTC)
+
+{
+  "probe": "phone-probe",
+  "case": "API-07",
+  "startedAt": "2026-12-29T08:13:39.809Z",
+  "engines": {
+    "chromium-head": {
+      "version": "159.0.8154.113",
+      "atLatestBeforePictures": {
+        "scrollTop": 2581,
+        "fromBottom": 12,
+        "scrollHeight": 3244,
+        "clientHeight": 651,
+        "anchorSupported": true,
+        "widths": [
+          0,
+          0,
+          0
+        ]
+      },
+      "readerAbovePictures": {
+        "before": {
+          "line": "analysis line 16 o",
+          "top": 354,
+          "widths": [
+            0,
+            0,
+            0
+          ],
+          "scrollTop": 1981,
+          "fromBottom": 612,
+          "scrollHeight": 3244,
+          "clientHeight": 651,
+          "anchorSupported": true
+        },
+        "after": {
+          "line": "analysis line 16 o",
+          "top": 354,
+          "widths": [
+            900,
+            900,
+            900
+          ],
+          "scrollTop": 2636,
+          "fromBottom": 613,
+          "scrollHeight": 3900,
+          "clientHeight": 651,
+          "anchorSupported": true
+        },
+        "movedBy": 0,
+        "topByPicturesShown": [
+          {
+            "shown": 0,
+            "top": 354
+          },
+          {
+            "shown": 1,
+            "top": 354
+          },
+          {
+            "shown": 2,
+            "top": 354
+          },
+          {
+            "shown": 3,
+            "top": 354
+          }
+        ],
+        "delayedResponses": 3
+      },
+      "requests": [
+        {
+          "path": "/rest/node-files/content",
+          "file": "one.png",
+          "status": 200,
+          "keyInHeader": true,
+          "keyInUrl": false
+        },
+        {
+          "path": "/rest/node-files/content",
+          "file": "two.png",
+          "status": 200,
+          "keyInHeader": true,
+          "keyInUrl": false
+        },
+        {
+          "path": "/rest/node-files/content",
+          "file": "three.png",
+          "status": 200,
+          "keyInHeader": true,
+          "keyInUrl": false
+        }
+      ],
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+        "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      ],
+      "pageErrors": [],
+      "refused": []
+    },
+    "webkit-head": {
+      "version": "26.0",
+      "atLatestBeforePictures": {
+        "scrollTop": 2530,
+        "fromBottom": 12,
+        "scrollHeight": 3193,
+        "clientHeight": 651,
+        "anchorSupported": false,
+        "widths": [
+          0,
+          0,
+          0
+        ]
+      },
+      "readerAbovePictures": {
+        "before": {
+          "line": "analysis line 16 o",
+          "top": 369,
+          "widths": [
+            0,
+            0,
+            0
+          ],
+          "scrollTop": 1930,
+          "fromBottom": 612,
+          "scrollHeight": 3193,
+          "clientHeight": 651,
+          "anchorSupported": false
+        },
+        "after": {
+          "line": "analysis line 16 o",
+          "top": 1029,
+          "widths": [
+            900,
+            900,
+            900
+          ],
+          "scrollTop": 1930,
+          "fromBottom": 1272,
+          "scrollHeight": 3853,
+          "clientHeight": 651,
+          "anchorSupported": false
+        },
+        "movedBy": 660,
+        "topByPicturesShown": [
+          {
+            "shown": 0,
+            "top": 369
+          },
+          {
+            "shown": 1,
+            "top": 589
+          },
+          {
+            "shown": 2,
+            "top": 809
+          },
+          {
+            "shown": 3,
+            "top": 1029
+          }
+        ],
+        "delayedResponses": 3
+      },
+      "requests": [
+        {
+          "path": "/rest/node-files/content",
+          "file": "one.png",
+          "status": 200,
+          "keyInHeader": true,
+          "keyInUrl": false
+        },
+        {
+          "path": "/rest/node-files/content",
+          "file": "two.png",
+          "status": 200,
+          "keyInHeader": true,
+          "keyInUrl": false
+        },
+        {
+          "path": "/rest/node-files/content",
+          "file": "three.png",
+          "status": 200,
+          "keyInHeader": true,
+          "keyInUrl": false
+        }
+      ],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "refused": []
+    }
+  },
+  "errors": [],
+  "cleanup": {
+    "rootRemoved": true
+  },
+  "finishedAt": "2026-12-29T08:14:00.989Z"
+}

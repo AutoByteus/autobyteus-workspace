@@ -1,0 +1,500 @@
+# API-09 and API-10 - packaged desktop app, window bound to a second test node
+# Command: env -i PATH HOME TMPDIR USER LANG node API-09-10-desktop-probe.mjs <worktree> <out dir>
+# Commit: 50e2038980; app packaged at 52cd33cc08 (since then only two test files and ticket documents changed)
+# Environment: macOS 26 (Darwin 25.6.0) arm64; isolated app instance (pnpm isolated-app start --from-worktree); second node from the worktree's server dist on loopback with a temporary data root, added and connected with its setup code, opened with openNodeWindow; scripted OpenAI-compatible model
+# Date: 2026-12-29 (times inside are UTC)
+
+{
+  "startedAt": "2026-12-29T08:20:05.643Z",
+  "checks": {
+    "API-09 the window is bound to the other node": {
+      "ok": true,
+      "detail": {
+        "entryIdMatches": true,
+        "nodeSharesThisComputer": true
+      }
+    },
+    "API-09 live: every picture shows at its real size": {
+      "ok": true
+    },
+    "API-09 live: every picture comes from the other node's file route": {
+      "ok": true
+    },
+    "API-09 live: requests go to the other node with its credential in a header, nothing to the embedded node or the disk": {
+      "ok": true
+    },
+    "API-09 live: a shown picture stays in every later frame": {
+      "ok": true,
+      "detail": {
+        "png": 0,
+        "jpg": 0,
+        "gif": 0,
+        "webp": 0,
+        "svg": 0,
+        "spaced": 0,
+        "uri": 0
+      }
+    },
+    "API-09 live: the first picture shows while the answer is still being written": {
+      "ok": true
+    },
+    "API-09 live: each picture is asked for once": {
+      "ok": true,
+      "detail": {
+        "shot.png": 1,
+        "photo.jpg": 1,
+        "loop.gif": 1,
+        "chart.webp": 1,
+        "diagram.svg": 1,
+        "with space 图.png": 1,
+        "uri.png": 1,
+        "gone.png": 6
+      }
+    },
+    "API-09 live: the feed stays at its latest message": {
+      "ok": true,
+      "detail": {
+        "farthest": 28,
+        "end": 0
+      }
+    },
+    "API-09 live: the missing picture shows no picture and is marked failed or keeps its name": {
+      "ok": true,
+      "detail": {
+        "alt": "gone",
+        "width": 0,
+        "height": 0,
+        "from": "other-node",
+        "route": "/rest/node-files/content",
+        "error": null
+      }
+    },
+    "API-09 reopened: every picture shows from the other node": {
+      "ok": true
+    },
+    "API-09 reopened: the feed stands at its latest message": {
+      "ok": true,
+      "detail": 0
+    },
+    "API-10 opening Thinking at the latest message leaves its header where it was": {
+      "ok": false,
+      "detail": {
+        "before": {
+          "headerTop": 475,
+          "headerOnScreen": true,
+          "fromBottom": 0,
+          "feedHeight": 546
+        },
+        "after": {
+          "headerTop": -1468,
+          "headerOnScreen": false,
+          "fromBottom": 1,
+          "feedHeight": 546
+        },
+        "headerMovedBy": -1943
+      }
+    }
+  },
+  "errors": [],
+  "app": {
+    "executable": "autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/MacOS/AutoByteus",
+    "dataRootIsOwn": true
+  },
+  "connected": {
+    "keys": [
+      "ok",
+      "states"
+    ],
+    "ok": true
+  },
+  "windowUrl": "file://…/renderer/index.html#/",
+  "live": {
+    "state": {
+      "fromBottom": 0,
+      "ended": true,
+      "images": [
+        {
+          "alt": "png",
+          "width": 320,
+          "height": 200,
+          "from": "other-node",
+          "route": "/rest/node-files/content",
+          "error": null
+        },
+        {
+          "alt": "jpg",
+          "width": 320,
+          "height": 200,
+          "from": "other-node",
+          "route": "/rest/node-files/content",
+          "error": null
+        },
+        {
+          "alt": "gif",
+          "width": 320,
+          "height": 200,
+          "from": "other-node",
+          "route": "/rest/node-files/content",
+          "error": null
+        },
+        {
+          "alt": "gone",
+          "width": 0,
+          "height": 0,
+          "from": "other-node",
+          "route": "/rest/node-files/content",
+          "error": null
+        },
+        {
+          "alt": "webp",
+          "width": 320,
+          "height": 200,
+          "from": "other-node",
+          "route": "/rest/node-files/content",
+          "error": null
+        },
+        {
+          "alt": "svg",
+          "width": 320,
+          "height": 200,
+          "from": "other-node",
+          "route": "/rest/node-files/content",
+          "error": null
+        },
+        {
+          "alt": "spaced",
+          "width": 320,
+          "height": 200,
+          "from": "other-node",
+          "route": "/rest/node-files/content",
+          "error": null
+        },
+        {
+          "alt": "uri",
+          "width": 320,
+          "height": 200,
+          "from": "other-node",
+          "route": "/rest/node-files/content",
+          "error": null
+        }
+      ]
+    },
+    "frames": 620,
+    "heightChanges": 20,
+    "farthestFromBottom": 28,
+    "endedAtFrame": 518,
+    "firstSeen": {
+      "png": 73,
+      "jpg": 137,
+      "gif": 170,
+      "webp": 302,
+      "svg": 368,
+      "spaced": 435,
+      "uri": 501
+    },
+    "framesWithoutAShownPicture": {
+      "png": 0,
+      "jpg": 0,
+      "gif": 0,
+      "webp": 0,
+      "svg": 0,
+      "spaced": 0,
+      "uri": 0
+    }
+  },
+  "liveRequests": [
+    {
+      "to": "other-node",
+      "route": "/rest/node-files/content",
+      "file": "shot.png",
+      "status": 200,
+      "type": "image",
+      "credentialAttached": true,
+      "extraQueryNames": []
+    },
+    {
+      "to": "other-node",
+      "route": "/rest/node-files/content",
+      "file": "photo.jpg",
+      "status": 200,
+      "type": "image",
+      "credentialAttached": true,
+      "extraQueryNames": []
+    },
+    {
+      "to": "other-node",
+      "route": "/rest/node-files/content",
+      "file": "loop.gif",
+      "status": 200,
+      "type": "image",
+      "credentialAttached": true,
+      "extraQueryNames": []
+    },
+    {
+      "to": "other-node",
+      "route": "/rest/node-files/content",
+      "file": "gone.png",
+      "status": 404,
+      "type": "image",
+      "credentialAttached": true,
+      "extraQueryNames": []
+    },
+    {
+      "to": "other-node",
+      "route": "/rest/node-files/content",
+      "file": "gone.png",
+      "status": 404,
+      "type": "image",
+      "credentialAttached": true,
+      "extraQueryNames": []
+    },
+    {
+      "to": "other-node",
+      "route": "/rest/node-files/content",
+      "file": "chart.webp",
+      "status": 200,
+      "type": "image",
+      "credentialAttached": true,
+      "extraQueryNames": []
+    },
+    {
+      "to": "other-node",
+      "route": "/rest/node-files/content",
+      "file": "gone.png",
+      "status": 404,
+      "type": "image",
+      "credentialAttached": true,
+      "extraQueryNames": []
+    },
+    {
+      "to": "other-node",
+      "route": "/rest/node-files/content",
+      "file": "diagram.svg",
+      "status": 200,
+      "type": "image",
+      "credentialAttached": true,
+      "extraQueryNames": []
+    },
+    {
+      "to": "other-node",
+      "route": "/rest/node-files/content",
+      "file": "gone.png",
+      "status": 404,
+      "type": "image",
+      "credentialAttached": true,
+      "extraQueryNames": []
+    },
+    {
+      "to": "other-node",
+      "route": "/rest/node-files/content",
+      "file": "with space 图.png",
+      "status": 200,
+      "type": "image",
+      "credentialAttached": true,
+      "extraQueryNames": []
+    },
+    {
+      "to": "other-node",
+      "route": "/rest/node-files/content",
+      "file": "gone.png",
+      "status": 404,
+      "type": "image",
+      "credentialAttached": true,
+      "extraQueryNames": []
+    },
+    {
+      "to": "other-node",
+      "route": "/rest/node-files/content",
+      "file": "uri.png",
+      "status": 200,
+      "type": "image",
+      "credentialAttached": true,
+      "extraQueryNames": []
+    },
+    {
+      "to": "other-node",
+      "route": "/rest/node-files/content",
+      "file": "gone.png",
+      "status": 404,
+      "type": "image",
+      "credentialAttached": true,
+      "extraQueryNames": []
+    }
+  ],
+  "reopened": {
+    "fromBottom": 0,
+    "ended": true,
+    "images": [
+      {
+        "alt": "png",
+        "width": 320,
+        "height": 200,
+        "from": "other-node",
+        "route": "/rest/node-files/content",
+        "error": null
+      },
+      {
+        "alt": "jpg",
+        "width": 320,
+        "height": 200,
+        "from": "other-node",
+        "route": "/rest/node-files/content",
+        "error": null
+      },
+      {
+        "alt": "gif",
+        "width": 320,
+        "height": 200,
+        "from": "other-node",
+        "route": "/rest/node-files/content",
+        "error": null
+      },
+      {
+        "alt": "gone",
+        "width": 0,
+        "height": 0,
+        "from": "other-node",
+        "route": "/rest/node-files/content",
+        "error": null
+      },
+      {
+        "alt": "webp",
+        "width": 320,
+        "height": 200,
+        "from": "other-node",
+        "route": "/rest/node-files/content",
+        "error": null
+      },
+      {
+        "alt": "svg",
+        "width": 320,
+        "height": 200,
+        "from": "other-node",
+        "route": "/rest/node-files/content",
+        "error": null
+      },
+      {
+        "alt": "spaced",
+        "width": 320,
+        "height": 200,
+        "from": "other-node",
+        "route": "/rest/node-files/content",
+        "error": null
+      },
+      {
+        "alt": "uri",
+        "width": 320,
+        "height": 200,
+        "from": "other-node",
+        "route": "/rest/node-files/content",
+        "error": null
+      }
+    ]
+  },
+  "reopenedRequests": [
+    {
+      "to": "other-node",
+      "route": "/rest/node-files/content",
+      "file": "gone.png",
+      "status": 404,
+      "type": "image",
+      "credentialAttached": true,
+      "extraQueryNames": []
+    },
+    {
+      "to": "other-node",
+      "route": "/rest/node-files/content",
+      "file": "photo.jpg",
+      "status": 200,
+      "type": "image",
+      "credentialAttached": true,
+      "extraQueryNames": []
+    },
+    {
+      "to": "other-node",
+      "route": "/rest/node-files/content",
+      "file": "shot.png",
+      "status": 200,
+      "type": "image",
+      "credentialAttached": true,
+      "extraQueryNames": []
+    },
+    {
+      "to": "other-node",
+      "route": "/rest/node-files/content",
+      "file": "loop.gif",
+      "status": 200,
+      "type": "image",
+      "credentialAttached": true,
+      "extraQueryNames": []
+    },
+    {
+      "to": "other-node",
+      "route": "/rest/node-files/content",
+      "file": "chart.webp",
+      "status": 200,
+      "type": "image",
+      "credentialAttached": true,
+      "extraQueryNames": []
+    },
+    {
+      "to": "other-node",
+      "route": "/rest/node-files/content",
+      "file": "diagram.svg",
+      "status": 200,
+      "type": "image",
+      "credentialAttached": true,
+      "extraQueryNames": []
+    },
+    {
+      "to": "other-node",
+      "route": "/rest/node-files/content",
+      "file": "with space 图.png",
+      "status": 200,
+      "type": "image",
+      "credentialAttached": true,
+      "extraQueryNames": []
+    },
+    {
+      "to": "other-node",
+      "route": "/rest/node-files/content",
+      "file": "uri.png",
+      "status": 200,
+      "type": "image",
+      "credentialAttached": true,
+      "extraQueryNames": []
+    }
+  ],
+  "thinking": {
+    "before": {
+      "headerTop": 475,
+      "headerOnScreen": true,
+      "fromBottom": 0,
+      "feedHeight": 546
+    },
+    "after": {
+      "headerTop": -1468,
+      "headerOnScreen": false,
+      "fromBottom": 1,
+      "feedHeight": 546
+    },
+    "headerMovedBy": -1943
+  },
+  "consoleErrors": [
+    "Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ],
+  "stopped": {
+    "dataRootRemoved": true,
+    "controlPortReleased": true,
+    "serverPortReleased": true
+  },
+  "otherNodeStopped": true,
+  "rootRemoved": true,
+  "finishedAt": "2026-12-29T08:20:41.425Z"
+}

@@ -1,0 +1,307 @@
+# API-08 - phone, head: png/jpg/gif/webp/svg; leave the run while they load, then return
+# Command: env -i PATH HOME TMPDIR node API-06-08-phone-probe.mjs --worktree=<worktree> --out=<dir> --case=API-08
+# Commit: 50e2038980 (app source aeb4407e0d, phone bundle built at d80ebea5e7)
+# Environment: macOS 26 (Darwin 25.6.0) arm64; test-owned node from the worktree's server dist on loopback with a temporary data root; scripted OpenAI-compatible model; paired phone page /mobile (production bundle) in Chrome 159 and Playwright WebKit 26.0, viewport 390x844
+# Date: 2026-12-29 (times inside are UTC)
+
+{
+  "probe": "phone-probe",
+  "case": "API-08",
+  "startedAt": "2026-12-29T08:16:30.441Z",
+  "engines": {
+    "chromium-head": {
+      "version": "159.0.8154.113",
+      "whenLeft": [
+        {
+          "alt": "png",
+          "width": 320,
+          "height": 200,
+          "scheme": "blob",
+          "error": null
+        },
+        {
+          "alt": "jpg",
+          "width": 0,
+          "height": 0,
+          "scheme": null,
+          "error": null
+        },
+        {
+          "alt": "gif",
+          "width": 0,
+          "height": 0,
+          "scheme": null,
+          "error": null
+        },
+        {
+          "alt": "webp",
+          "width": 0,
+          "height": 0,
+          "scheme": null,
+          "error": null
+        },
+        {
+          "alt": "svg",
+          "width": 0,
+          "height": 0,
+          "scheme": null,
+          "error": null
+        }
+      ],
+      "readsWhileAway": 0,
+      "requestsBeforeReturn": [
+        "shot.png",
+        "photo.jpg"
+      ],
+      "afterReturn": [
+        {
+          "alt": "png",
+          "width": 320,
+          "height": 200,
+          "scheme": "blob",
+          "error": null
+        },
+        {
+          "alt": "jpg",
+          "width": 320,
+          "height": 200,
+          "scheme": "blob",
+          "error": null
+        },
+        {
+          "alt": "gif",
+          "width": 320,
+          "height": 200,
+          "scheme": "blob",
+          "error": null
+        },
+        {
+          "alt": "webp",
+          "width": 320,
+          "height": 200,
+          "scheme": "blob",
+          "error": null
+        },
+        {
+          "alt": "svg",
+          "width": 320,
+          "height": 200,
+          "scheme": "blob",
+          "error": null
+        }
+      ],
+      "atLatest": {
+        "scrollTop": 1749,
+        "fromBottom": 0,
+        "scrollHeight": 2400,
+        "clientHeight": 651,
+        "anchorSupported": true
+      },
+      "requests": [
+        {
+          "path": "/rest/node-files/content",
+          "file": "shot.png",
+          "status": 200,
+          "keyInHeader": true,
+          "keyInUrl": false
+        },
+        {
+          "path": "/rest/node-files/content",
+          "file": "photo.jpg",
+          "status": 200,
+          "keyInHeader": true,
+          "keyInUrl": false
+        },
+        {
+          "path": "/rest/node-files/content",
+          "file": "shot.png",
+          "status": 200,
+          "keyInHeader": true,
+          "keyInUrl": false
+        },
+        {
+          "path": "/rest/node-files/content",
+          "file": "photo.jpg",
+          "status": 200,
+          "keyInHeader": true,
+          "keyInUrl": false
+        },
+        {
+          "path": "/rest/node-files/content",
+          "file": "loop.gif",
+          "status": 200,
+          "keyInHeader": true,
+          "keyInUrl": false
+        },
+        {
+          "path": "/rest/node-files/content",
+          "file": "chart.webp",
+          "status": 200,
+          "keyInHeader": true,
+          "keyInUrl": false
+        },
+        {
+          "path": "/rest/node-files/content",
+          "file": "diagram.svg",
+          "status": 200,
+          "keyInHeader": true,
+          "keyInUrl": false
+        }
+      ],
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 401 (Unauthorized) [at /favicon.ico]",
+        "Failed to load resource: the server responded with a status of 401 (Unauthorized) [at /favicon.ico]"
+      ],
+      "pageErrors": [],
+      "refused": []
+    },
+    "webkit-head": {
+      "version": "26.0",
+      "whenLeft": [
+        {
+          "alt": "png",
+          "width": 320,
+          "height": 200,
+          "scheme": "blob",
+          "error": null
+        },
+        {
+          "alt": "jpg",
+          "width": 0,
+          "height": 0,
+          "scheme": null,
+          "error": null
+        },
+        {
+          "alt": "gif",
+          "width": 0,
+          "height": 0,
+          "scheme": null,
+          "error": null
+        },
+        {
+          "alt": "webp",
+          "width": 0,
+          "height": 0,
+          "scheme": null,
+          "error": null
+        },
+        {
+          "alt": "svg",
+          "width": 0,
+          "height": 0,
+          "scheme": null,
+          "error": null
+        }
+      ],
+      "readsWhileAway": 0,
+      "requestsBeforeReturn": [
+        "shot.png",
+        "photo.jpg"
+      ],
+      "afterReturn": [
+        {
+          "alt": "png",
+          "width": 320,
+          "height": 200,
+          "scheme": "blob",
+          "error": null
+        },
+        {
+          "alt": "jpg",
+          "width": 320,
+          "height": 200,
+          "scheme": "blob",
+          "error": null
+        },
+        {
+          "alt": "gif",
+          "width": 320,
+          "height": 200,
+          "scheme": "blob",
+          "error": null
+        },
+        {
+          "alt": "webp",
+          "width": 320,
+          "height": 200,
+          "scheme": "blob",
+          "error": null
+        },
+        {
+          "alt": "svg",
+          "width": 320,
+          "height": 200,
+          "scheme": "blob",
+          "error": null
+        }
+      ],
+      "atLatest": {
+        "scrollTop": 1732,
+        "fromBottom": 0,
+        "scrollHeight": 2383,
+        "clientHeight": 651,
+        "anchorSupported": false
+      },
+      "requests": [
+        {
+          "path": "/rest/node-files/content",
+          "file": "shot.png",
+          "status": 200,
+          "keyInHeader": true,
+          "keyInUrl": false
+        },
+        {
+          "path": "/rest/node-files/content",
+          "file": "photo.jpg",
+          "status": 200,
+          "keyInHeader": true,
+          "keyInUrl": false
+        },
+        {
+          "path": "/rest/node-files/content",
+          "file": "shot.png",
+          "status": 200,
+          "keyInHeader": true,
+          "keyInUrl": false
+        },
+        {
+          "path": "/rest/node-files/content",
+          "file": "photo.jpg",
+          "status": 200,
+          "keyInHeader": true,
+          "keyInUrl": false
+        },
+        {
+          "path": "/rest/node-files/content",
+          "file": "loop.gif",
+          "status": 200,
+          "keyInHeader": true,
+          "keyInUrl": false
+        },
+        {
+          "path": "/rest/node-files/content",
+          "file": "chart.webp",
+          "status": 200,
+          "keyInHeader": true,
+          "keyInUrl": false
+        },
+        {
+          "path": "/rest/node-files/content",
+          "file": "diagram.svg",
+          "status": 200,
+          "keyInHeader": true,
+          "keyInUrl": false
+        }
+      ],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "refused": []
+    }
+  },
+  "errors": [],
+  "cleanup": {
+    "rootRemoved": true
+  },
+  "finishedAt": "2026-12-29T08:17:18.236Z"
+}
