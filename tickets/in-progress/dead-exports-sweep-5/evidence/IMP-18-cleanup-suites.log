@@ -1,0 +1,19 @@
+# IMP-18 | 160b65fe4e | 2026-12-29T22:17:18Z | Linux aarch64, Node v22.23.5, env -i, empty HOME, uid 0
+# (cd /autobyteus-server-ts) node node_modules/vitest/vitest.mjs run --no-watch --maxWorkers=2 tests/e2e/agent-definitions/agent-definitions/definition-avatars-github.e2e.test.ts tests/e2e/personal-settings/package-personal-settings.e2e.test.ts tests/e2e/update-notifications/update-notifications-live.e2e.test.ts tests/integration/skill-update-notices/skill-update-notice-service.integration.test.ts
+# excerpt of 1326 lines (full log outside the repository: /home/autobyteus/.cache/imp159/run/IMP-18-cleanup-suites.log)
+ ✓ tests/e2e/update-notifications/update-notifications-live.e2e.test.ts (12 tests) 15952ms
+ ✓ tests/integration/skill-update-notices/skill-update-notice-service.integration.test.ts (33 tests) 3157ms
+ ✓ tests/integration/tool-list-updates/tool-list-update-service.integration.test.ts (24 tests) 2175ms
+ ✓ tests/e2e/personal-settings/package-personal-settings.e2e.test.ts (8 tests) 1117ms
+ ✓ tests/e2e/agent-definitions/agent-definitions/definition-avatars-github.e2e.test.ts (2 tests) 553ms
+ ✓ tests/unit/collaboration-definition-admission/registered-package-definition-writes.test.ts (7 tests | 1 skipped) 85ms
+ ✓ tests/unit/collaboration-definition-admission/definition-admission-service.test.ts (7 tests) 56ms
+ Test Files  7 passed (7)
+      Tests  92 passed | 1 skipped (93)
+# last lines:
+ Test Files  7 passed (7)
+      Tests  92 passed | 1 skipped (93)
+   Start at  22:17:18
+   Duration  52.53s (transform 11.44s, setup 744ms, import 27.02s, tests 23.10s, environment 0ms)
+
+# exit 0

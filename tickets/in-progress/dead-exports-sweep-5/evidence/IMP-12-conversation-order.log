@@ -1,0 +1,16 @@
+# IMP-12 | 376637b09b | 2026-12-29T22:11:54Z | Linux aarch64, Node v22.23.5, env -i, empty HOME, uid 0
+# (cd ) pnpm test:conversation-order --maxWorkers=2
+# excerpt of 21494 lines (full log outside the repository: /home/autobyteus/.cache/imp159/run/IMP-12-conversation-order.log)
+[guard:web-boundary] Passed.
+ ✓ ../test-support/conversation-order/history-frames-writers.integration.test.ts (11 tests) 287ms
+ ✓ ../test-support/conversation-order/conversation-order.integration.test.ts (50 tests) 4187ms
+ ✓ ../test-support/conversation-order/compaction-card.integration.test.ts (24 tests) 34019ms
+ Test Files  3 passed (3)
+      Tests  85 passed (85)
+# last lines:
+ Test Files  3 passed (3)
+      Tests  85 passed (85)
+   Start at  22:12:00
+   Duration  52.95s (transform 14.11s, setup 27.26s, collect 14.98s, tests 38.49s, environment 1.74s, prepare 854ms)
+
+# exit 0

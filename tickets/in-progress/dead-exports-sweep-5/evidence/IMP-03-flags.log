@@ -1,0 +1,10 @@
+# IMP-03 | 376637b09b | 2026-12-29T21:55:49Z | Linux aarch64, Node v22.23.5, env -i, empty HOME, uid 0
+# python3 -I <tools>/rank-dead.py autobyteus-server-ts   (<tools>: investigation-notes.md, "Supplement Inventory")
+flags in src: 1609
+in the four folders:
+TEST-ONLY src/agent-packages/installers/github-agent-package-installer.ts ManagedGitHubPackageReplacement
+TEST-ONLY src/agent-packages/services/package-edit-capture.ts KEPT_BACKUPS
+TEST-ONLY src/skill-update-notices/providers/seen-skill-versions-store.ts SEEN_SKILL_VERSIONS_FILE_NAME
+TEST-ONLY src/skill-update-notices/services/skill-update-notice-builder.ts inlineCode
+TEST-ONLY src/skill-update-notices/skill-update-notices.ts SkillUpdateNotices
+# exit 0

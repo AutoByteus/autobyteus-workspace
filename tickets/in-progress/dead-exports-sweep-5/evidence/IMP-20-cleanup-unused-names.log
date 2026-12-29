@@ -1,0 +1,7 @@
+# IMP-20 | 160b65fe4e | 2026-12-29T22:19:38Z | Linux aarch64, Node v22.23.5, env -i, empty HOME, uid 0
+# (autobyteus-server-ts) tsc -p tsconfig.build.json|tsconfig.tests.json --noEmit --noUnusedLocals --noUnusedParameters, filtered to the touched .ts files
+tsconfig.build.json: unused-name errors in the whole project 41, in the 51 touched .ts files:
+(end)
+tsconfig.tests.json: unused-name errors in the whole project 232, in the 51 touched .ts files:
+(end)
+# exit 0
