@@ -3,7 +3,7 @@
 | ID | What | Why not here | Urgent | Sent |
 | --- | --- | --- | --- | --- |
 | FU-001 | An address on the owner's AutoByteus VPN for a page that runs on his computer, as Tailscale Serve gives one today. Details below | The VPN is another feature; found when the user wanted to see this ticket's design page | No | `/project_task_manager`, 2026-12-28, at the user's request |
-| FU-002 | The web type gate fails: the Nuxt app's compiler runs out of its 4096 MB heap, so `pnpm -C autobyteus-web typecheck` is red. Details below | No file this ticket changes is in that program | Yes (a gate that fails on unchanged inputs) | |
+| FU-002 | On this Mac the web type gate runs out of its 4096 MB heap, so `pnpm -C autobyteus-web typecheck` is red and the desktop app cannot be built locally. Details below | No file this ticket changes is in that program | Yes (it blocks local desktop builds) | `/project_task_manager`, 2026-12-29, as evidence for the existing autobyteus-1018 |
 
 ## FU-001: a VPN address for a local page
 
@@ -25,20 +25,33 @@
 - A page on another port of the node's address is another origin; check it against the node's origin rules.
 - Dev servers may refuse an unknown host name or address (Vite's allowed hosts).
 
-## FU-002: the web type gate runs out of memory
+## FU-002: the web type gate runs out of memory on this Mac
 
 **Found by:** implementation engineer, `implementation-handoff.md` (IR-001), 2026-12-29.
 
-**What:** `autobyteus-web/scripts/typecheck.mjs` gives the Nuxt app's compiler `NUXT_APP_HEAP_MB = 4096`. It now ends
-with `JavaScript heap out of memory`. The gate then reads the files that compiler never checked as "fewer errors than
-the baseline", which hides the cause among 27 such lines.
+**What:** `autobyteus-web/scripts/typecheck.mjs` gives the Nuxt app's compiler `NUXT_APP_HEAP_MB = 4096`. Here it ends
+with `JavaScript heap out of memory`: 3 of 3 runs (two gate runs, one `pnpm isolated-app start --build`, which runs the
+gate). The gate then lists the files that compiler never checked as "fewer errors than the baseline", which hides the
+cause among 27 such lines.
 
-**Evidence:** `evidence/IMP-08-web-typecheck.log`. Out of memory in two runs. The same program alone with an 8192 MB heap
-finishes with 58 test-file errors in 27 files, none above `typecheck-baseline.json`; with the 26 of the Electron program
-that is the baseline's 84.
+**Not broken everywhere:** this branch's web code equals `v1.5.22-beta.7`, whose desktop release build in GitHub Actions
+passed the same gate on 2026-12-29. So the cap has little or no margin, and it depends on the machine.
 
-**Base:** `tsc --listFilesOnly` shows that no file this ticket changes is in the Nuxt app program, so its inputs equal the
-base's. Not run on a separate base copy. `origin/personal` at `6d2bf0d5a1` has the same limit.
+**Evidence:** `evidence/IMP-08-web-typecheck.log`. The same program with an 8192 MB heap finishes with 58 test-file
+errors, none above `typecheck-baseline.json` (58 + 26 of the Electron program = 84, the baseline), and reports
+`Memory used: 4921419K`. `tsc --listFilesOnly` shows that no file this ticket changes is in that program.
 
-**Suggested Task:** make the web type gate complete again: raise the limit (or split the program), check that it still
-fits the 7 GB release runners, and make a compiler that ends by a signal fail without reporting its files as improved.
+**Suggested Task:** give the web type gate memory headroom (raise the limit or split the program, within what the 7 GB
+release runners hold), and make a compiler that ends by a signal fail without reporting its files as improved.
+
+**Checked by the Solution Designer, 2026-12-29 (belongs to the existing Task autobyteus-1018):** the difference is where the checkout lies, not the machine. This worktree lies inside
+`/Users/normy/autobyteus_org`, which is a pnpm workspace itself (`pnpm-workspace.yaml`, `node_modules`). There Nuxt writes `../../../../node_modules` into the `exclude` list of
+`autobyteus-web/.nuxt/tsconfig.json` instead of `../../node_modules`, so the compiler also reads 146 files of the repository's own packages, 132 of them Nuxt's.
+
+| `exclude` | Files read | Result with 4096 MB |
+| --- | --- | --- |
+| as generated here | 5393 | out of memory |
+| only that one entry corrected | 5247 | finishes, 2 of 2 runs: 58 errors in 27 test files, the same as with 8192 MB |
+
+Run with the program alone (`vue-tsc -p … --noEmit`) and a temporary copy of the config, not through the gate. How to make Nuxt write the right entry was not looked into. The margin is small in a clean
+checkout too (99% of the limit, autobyteus-1018).
