@@ -1,0 +1,14 @@
+Check: IMP-10-l10n
+Command: (cd autobyteus-web)  pnpm guard:localization-boundary
+Commit: 08aa8c45c2
+Node: v22.23.1  Load: 32.76 60.79 97.34
+Tue Dec 29 10:44:41 CET 2026
+Environment: macOS arm64; clean env, temporary HOME (probes/check.sh)
+! Corepack is about to download https://registry.npmjs.org/pnpm/-/pnpm-10.28.1.tgz
+
+> autobyteus@1.5.22-beta.5 guard:localization-boundary /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-827-test-follow-ups/autobyteus-web
+> node ./scripts/guard-localization-boundary.mjs
+
+[guard:localization-boundary] Passed.
+exit 0
+Tue Dec 29 10:44:43 CET 2026

@@ -1,0 +1,19 @@
+Check: IMP-14-migration-order
+Command: (cd autobyteus-server-ts)  pnpm exec vitest run --no-watch --maxWorkers=1 --reporter=verbose tests/unit/app-data-migrations/app-data-migration-registry-order.test.ts
+Commit: 08aa8c45c2
+Node: v22.23.1  Load: 41.56 58.17 93.68
+Tue Dec 29 10:45:48 CET 2026
+Environment: macOS arm64; clean env, temporary HOME (probes/check.sh)
+Excerpt: individual cases/files and summary; setup logs and traces omitted.
+ RUN  v4.1.12 /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-827-test-follow-ups/autobyteus-server-ts
+ ✓ tests/unit/app-data-migrations/app-data-migration-registry-order.test.ts > app-data migration registry order (CR-461-048) > the released order is recorded (a release writes it) and is not empty 1ms
+ ✓ tests/unit/app-data-migrations/app-data-migration-registry-order.test.ts > app-data migration registry order (CR-461-048) > the released migrations come first, in their released order 1ms
+ ✓ tests/unit/app-data-migrations/app-data-migration-registry-order.test.ts > app-data migration registry order (CR-461-048) > every later migration runs after them, in date order, none dated before the newest released one 0ms
+ ✓ tests/unit/app-data-migrations/app-data-migration-registry-order.test.ts > app-data migration registry order (CR-461-048) > the registry meets the rule 0ms
+ ✓ tests/unit/app-data-migrations/app-data-migration-registry-order.test.ts > app-data migration registry order (CR-461-048) > AC-009: moving a released entry, inserting one before it, or appending one dated earlier breaks the rule 1ms
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+   Start at  10:45:49
+   Duration  1.17s (transform 539ms, setup 265ms, import 418ms, tests 4ms, environment 0ms)
+exit 0
+Tue Dec 29 10:45:50 CET 2026
