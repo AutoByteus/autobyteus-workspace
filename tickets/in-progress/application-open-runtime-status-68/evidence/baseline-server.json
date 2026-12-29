@@ -1,0 +1,103 @@
+[
+  {
+    "what": "import application 1 of 2",
+    "seconds": 2.49,
+    "modelListsAsked": 4,
+    "codexProcessesStarted": 5
+  },
+  {
+    "what": "import application 2 of 2",
+    "seconds": 2.54,
+    "modelListsAsked": 8,
+    "codexProcessesStarted": 10
+  },
+  {
+    "what": "setup read 1, model list after 0 ms, 1 team of 3",
+    "seconds": 1.09,
+    "modelListsAsked": 4,
+    "codexProcessesStarted": 5,
+    "answer": {
+      "status": 200,
+      "readiness": "RUNNABLE",
+      "codes": []
+    }
+  },
+  {
+    "what": "setup read 2, model list after 0 ms, 1 team of 3",
+    "seconds": 1.06,
+    "modelListsAsked": 4,
+    "codexProcessesStarted": 5,
+    "answer": {
+      "status": 200,
+      "readiness": "RUNNABLE",
+      "codes": []
+    }
+  },
+  {
+    "what": "setup read 1, model list after 1000 ms, 1 team of 3",
+    "seconds": 5.11,
+    "modelListsAsked": 4,
+    "codexProcessesStarted": 5,
+    "answer": {
+      "status": 200,
+      "readiness": "RUNNABLE",
+      "codes": []
+    }
+  },
+  {
+    "what": "setup read 2, model list after 1000 ms, 1 team of 3",
+    "seconds": 5.23,
+    "modelListsAsked": 4,
+    "codexProcessesStarted": 5,
+    "answer": {
+      "status": 200,
+      "readiness": "RUNNABLE",
+      "codes": []
+    }
+  },
+  {
+    "what": "setup read 1, model list after never ms, 1 team of 3",
+    "seconds": 60.95,
+    "modelListsAsked": 4,
+    "codexProcessesStarted": 4,
+    "answer": {
+      "status": 200,
+      "readiness": "HOST_REQUIREMENT_MISSING",
+      "codes": [
+        "RUNTIME_AUTHENTICATION_UNAVAILABLE"
+      ]
+    }
+  },
+  {
+    "what": "setup read 2, model list after never ms, 1 team of 3",
+    "seconds": 61.03,
+    "modelListsAsked": 4,
+    "codexProcessesStarted": 4,
+    "answer": {
+      "status": 200,
+      "readiness": "HOST_REQUIREMENT_MISSING",
+      "codes": [
+        "RUNTIME_AUTHENTICATION_UNAVAILABLE"
+      ]
+    }
+  },
+  {
+    "what": "start the application (ensure-ready)",
+    "seconds": 4.01,
+    "modelListsAsked": 0,
+    "codexProcessesStarted": 0,
+    "answer": 200
+  },
+  {
+    "what": "server start with 2 applications, model list after 0 ms",
+    "seconds": 89.29,
+    "modelListsAsked": 8,
+    "codexProcessesStarted": 10
+  },
+  {
+    "what": "server start with 2 applications, model list after 1000 ms",
+    "seconds": 39.32,
+    "modelListsAsked": 8,
+    "codexProcessesStarted": 10
+  }
+]

@@ -1111,3 +1111,13 @@ Principle 1 (walk each supported scenario to its end), applied to **what a model
 - **How it was found:** the user asked what "a busy agent finishes first" means, and then what the main application does in each case.
 - **The fix adopted:** the platform's way, with the one thing that was missing: a notice, so that an agent stopped at its work goes on by itself. The standard is now written down in `autobyteus-server-ts/docs/design/runtime_switch.md`.
 - **How to notice it:** before designing what a feature does when something is busy, refused or fails, write down what the platform does today in that case. A difference from it needs the user's word, asked with the platform's behavior beside it. When reviews keep finding cases in one mechanism, ask who wanted the mechanism.
+
+### Case 92: Opening Asked What Only A Start Needs (autobyteus-68)
+
+Principle 3 (one meaning per field), `DESIGN.md`: remove unnecessary work before adding caches.
+
+- **The design said:** an application's `readiness` says whether it can run: its package is valid, the saved choice is valid, and this computer's agent runtimes are there, signed in and offer the models. Everything that needed one of the three read the one field.
+- **What it missed:** opening an application needs only the first two. The third asked the runtime again for every agent, at every opening, for every row of the phone's list, and at every start of AutoByteus, where nobody used the answer. With a runtime that did not answer, the application was replaced by "isn't set up yet" and what it had saved could not be read.
+- **How it was found:** the user asked why the sign-in is checked every time.
+- **The fix adopted:** two fields. `readiness` is what is saved and decides about opening. `runtimeProblems` is what the runtimes said; the node keeps it, renews it without anybody waiting, and an agent's start uses it.
+- **How to notice it:** a yes/no field that is computed from a file and from another program. List its readers and write beside each which part it needs. Then ask for each reader what the person sees when the other program does not answer.
