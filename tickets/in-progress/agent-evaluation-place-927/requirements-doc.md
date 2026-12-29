@@ -2,8 +2,8 @@
 
 ## Document Status
 
-- Status: `Draft`; a chat page with the builder, all agents beside it, and tests in two test copies on the same computer (SR-042); the design follows
-- Current solution revision ID: SR-042
+- Status: `Draft`; a chat page with the builder, all agents beside it, and tests in two test copies on the same computer (SR-043); the design follows
+- Current solution revision ID: SR-043
 - Package identifier: `agent-evaluation-place-927`
 - Request / ticket: autobyteus-927
 - Requested by: `/project_task_manager`, on the user's words of 2026-12-23; since SR-004 on his words in this conversation
@@ -144,7 +144,7 @@ Creator (E-03). All are `Supported Normal Scenario`; the basis is the user's dir
 | REQ-010 | Pieces of work stay until the user deletes them, and survive a restart of the app. They are listed in the place, not in Workspaces | UC-009, UC-011 | Runs an application starts are left out of Workspaces today (E-12) |
 | REQ-011 | What was tested is kept with the piece of work, so a later test can compare with it, also without Git | UC-009 | A definition is a folder of files (E-08) |
 | REQ-012 | When a test is not possible, the user knows what is missing: a login or key, or a tool that does not exist in a test copy. A login other than the default one is not used | UC-008 | E-28 |
-| REQ-013 | Test runs use the runtime and model the agent normally runs on; when none is saved for it, those of the builder. Old and new use the same, and the result names it. The user can name another in the conversation | UC-005 | Only 2 of our 29 agents and teams save one in their package (E-22) |
+| REQ-013 | Test runs use the runtime and model the agent normally runs on; when none is saved for it, those of the builder. Old and new use the same, and the result names it. The user can name another in the conversation. This works for every runtime the app has: Claude, Codex, Antigravity, Grok, DeepSeek Harness and AutoByteus with an API key (the user, 2026-12-29) | UC-005 | Only 2 of our 29 agents and teams save one in their package (E-22) |
 
 ## Acceptance Criteria
 
@@ -172,6 +172,7 @@ Creator (E-03). All are `Supported Normal Scenario`; the basis is the user's dir
 | AC-021 | REQ-026 | UC-001 to UC-003 | A click on an idea puts its text into the field with the cursor behind it; nothing is sent. Another idea replaces the first while that is unchanged; words of his own stay, and the idea is added below them. An unchanged idea goes when the agent it was for is taken out or replaced. Putting an agent in changes the sentences to those for improving, and it is marked in the list, which stays; taking it out brings back those for creating |
 | AC-022 | REQ-027 | UC-004, UC-005 | While the builder works, the tab shows which step is running and which are done; a published file appears there and opens. After a restart of the app both are still there. The tab is on the Agent Builder's main page and in its conversations, first and open; everywhere else it is absent. Beside it all other tabs work as in New chat and in any conversation |
 | AC-023 | REQ-016 | UC-014 | A copy that the tool made is gone after the builder removed it, after its conversation was stopped or deleted, and after a crash or restart of the app |
+| AC-025 | REQ-012, REQ-013 | UC-002, UC-008 | For each runtime of REQ-013 that is ready in the app, an agent answers in a test copy without a new sign-in and without the user entering a key again. For one that is not ready, the missing login or key is named |
 | AC-011 | REQ-015 | UC-001 | With one builder on the node, the opening page names it below the title and has no choice of a builder. With a second one it has, ours is chosen, and the first message goes to the chosen one. In Agents, New chat and @ the Agent Package Creator is found as today |
 
 Verification intent is completed after the design, with real runs for AC-002, AC-004, AC-005, AC-007 and AC-009.

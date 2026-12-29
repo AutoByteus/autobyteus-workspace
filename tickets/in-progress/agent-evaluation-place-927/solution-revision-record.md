@@ -312,3 +312,9 @@
 - Checked: design `489cae6b`, five pictures seen and the page clicked: sentences below the field, "More", replacing, the list stays with the chosen agent marked. No finding. In a low window (1280 x 600) two to three of the four sentences are seen without scrolling; accepted. The final approval is open.
 - The user: the question "Which agent or team should get better?" above the list goes; the tab begins with the switch and the search. With the designer. No requirement changes.
 - Checked: design `990fc206`, seen on the page: the question is gone, switch and search are one row of the same height. No finding. The final approval is open.
+
+### SR-043: tests work with every runtime
+
+- The user, 2026-12-29: first work on the tools; and "it should work for all the different runtime". REQ-013 changed, AC-025 new, E-36.
+- Proposed to him, open: split into test tool, builder skill, page, in this order; a test uses the account in use instead of only the default one (would change DEC-024 and the scope).
+- For the architecture: sign-ins from the vendor programs; keys through Key Vault sharing between app and copy, to be tried; keys of custom providers are not shared today.
