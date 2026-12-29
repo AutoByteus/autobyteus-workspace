@@ -20,15 +20,15 @@ import { shellWord } from "./evaluation-instance-folder.js";
  * own, the runtime accounts in use, the keys in use and the custom providers. Read only.
  */
 
-export type ModelKey = Readonly<{
+type ModelKey = Readonly<{
   keyring: string; name: string; label: string; value: SecretValue; baseUrl?: string; servingConfig?: string;
 }>;
-export type ModelProvider = Readonly<{ name: string; baseUrl: string; apiKey: SecretValue }>;
+type ModelProvider = Readonly<{ name: string; baseUrl: string; apiKey: SecretValue }>;
 export type ModelKeys = Readonly<{
   keys: readonly ModelKey[]; providers: readonly ModelProvider[]; notCopied: readonly KeyNotCopied[];
 }>;
 
-export type ModelEnvironment = Readonly<{
+type ModelEnvironment = Readonly<{
   env: NodeJS.ProcessEnv;
   /** The `agy` program of an added Antigravity account; `null` with the default account. */
   antigravityScript: string | null;

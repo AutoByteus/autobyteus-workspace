@@ -24,7 +24,7 @@ export const EVALUATION_INSTANCE_LIMITS = Object.freeze({
 
 export type EvaluationInstanceLimits = Readonly<Record<keyof typeof EVALUATION_INSTANCE_LIMITS, number>>;
 
-export type EvaluationInstanceRefusalCode =
+type EvaluationInstanceRefusalCode =
   | "EVALUATION_INSTANCE_UNAVAILABLE"
   | "EVALUATION_INSTANCE_LIMIT_REACHED"
   | "EVALUATION_INSTANCE_PACKAGE_INVALID"

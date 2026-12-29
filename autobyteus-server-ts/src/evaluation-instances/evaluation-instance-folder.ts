@@ -9,7 +9,7 @@ import type { VendorFolders } from "./vendor-chat-removal.js";
  */
 
 /** What a later start of the app needs to remove what is left: the process, and where its test chats are. */
-export type EvaluationInstanceRecord = Readonly<{ pid: number; vendorFolders: VendorFolders }>;
+type EvaluationInstanceRecord = Readonly<{ pid: number; vendorFolders: VendorFolders }>;
 
 const LOG_TAIL_BYTES = 4_000;
 const LOG_TAIL_LINES = 15;

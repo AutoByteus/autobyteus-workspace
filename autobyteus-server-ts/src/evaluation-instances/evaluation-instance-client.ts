@@ -5,8 +5,8 @@ import type { LoadedDefinition } from "./evaluation-instance-calls.js";
  * through the routes a person's settings use. Every call ends within the time it is given, or rejects.
  */
 
-export type InstanceKey = Readonly<{ label: string; value: string; baseUrl?: string; servingConfig?: string }>;
-export type InstanceCustomProvider = Readonly<{ name: string; baseUrl: string; apiKey: string }>;
+type InstanceKey = Readonly<{ label: string; value: string; baseUrl?: string; servingConfig?: string }>;
+type InstanceCustomProvider = Readonly<{ name: string; baseUrl: string; apiKey: string }>;
 export type InstanceDefinitions = Readonly<{ agents: readonly LoadedDefinition[]; teams: readonly LoadedDefinition[] }>;
 
 type Problem = Readonly<{ definitionId: string; reason: string }>;

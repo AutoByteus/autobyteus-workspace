@@ -14,7 +14,7 @@ import type { ModelKeys } from "./evaluation-instance-model-access.js";
 
 export type InstanceApi = Pick<EvaluationInstanceClient, "addKey" | "addCustomProvider" | "importPackage" | "definitions">;
 
-export type InstanceContents = Pick<StartedEvaluationInstance, "agents" | "teams" | "keysNotCopied">;
+type InstanceContents = Pick<StartedEvaluationInstance, "agents" | "teams" | "keysNotCopied">;
 
 const QWEN_KEYRING: string = providerSecretId("QWEN", "apiKey");
 const PACKAGE_FOLDERS = ["agents", "agent-teams"];

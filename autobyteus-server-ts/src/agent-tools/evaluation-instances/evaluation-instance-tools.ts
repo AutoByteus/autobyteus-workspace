@@ -20,7 +20,7 @@ const answered = (answer: object | string): string => {
 };
 
 /** The opt-in `start_evaluation_instance` tool on the AutoByteus runtime; the asking run is the agent that runs it. */
-export class AutoByteusStartEvaluationInstanceTool extends BaseTool<unknown, Record<string, unknown>, string> {
+class AutoByteusStartEvaluationInstanceTool extends BaseTool<unknown, Record<string, unknown>, string> {
   static CATEGORY = ToolCategory.SYSTEM;
 
   static getName() { return START_EVALUATION_INSTANCE_TOOL_NAME; }
@@ -32,7 +32,7 @@ export class AutoByteusStartEvaluationInstanceTool extends BaseTool<unknown, Rec
   }
 }
 
-export class AutoByteusStopEvaluationInstanceTool extends BaseTool<unknown, Record<string, unknown>, string> {
+class AutoByteusStopEvaluationInstanceTool extends BaseTool<unknown, Record<string, unknown>, string> {
   static CATEGORY = ToolCategory.SYSTEM;
 
   static getName() { return STOP_EVALUATION_INSTANCE_TOOL_NAME; }
