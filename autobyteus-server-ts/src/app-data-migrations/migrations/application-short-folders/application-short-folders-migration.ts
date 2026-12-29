@@ -6,10 +6,8 @@ import type {
   AppDataMigrationExecutionResult,
   AppDataMigrationItemDetail,
 } from "../../domain/app-data-migration-types.js";
-import {
-  parseReleasedCanonicalApplicationId,
-  releasedApplicationStorageKey,
-} from "./frozen/released-application-storage-key.js";
+import { freeFolderName, preferredFolderName } from "../../frozen/application-folders/application-folder-naming.js";
+import { releasedApplicationStorageKey } from "../../frozen/application-folders/released-application-storage-key.js";
 import {
   readReleasedApplicationIdFromDatabase,
   releasedApplicationIdOfFolder,
@@ -19,7 +17,7 @@ import {
   applicationsRootOf,
   GLOBAL_FOLDER_NAME,
   type ApplicationFolderRow,
-} from "./application-folder-records.js";
+} from "../../frozen/application-folders/application-folder-records.js";
 import {
   foldersMovedByRecords,
   rewriteLaunchOverrides,
@@ -29,13 +27,6 @@ import {
 } from "./application-folder-references.js";
 
 export const APPLICATION_SHORT_FOLDERS_MIGRATION_ID = "20261204_application_short_folders";
-
-/** A short folder name: the app's local ID when it is one, lower-cased; else `app`. The rule of record A's allocation. */
-const SAFE_FOLDER_NAME = /^[a-z0-9][a-z0-9._-]{0,63}$/;
-const preferredFolderName = (applicationId: string): string => {
-  const localId = (parseReleasedCanonicalApplicationId(applicationId)?.localApplicationId ?? applicationId).trim().toLowerCase();
-  return SAFE_FOLDER_NAME.test(localId) ? localId : "app";
-};
 
 const message = (error: unknown): string => error instanceof Error ? error.message : String(error);
 
@@ -149,9 +140,7 @@ export class ApplicationShortFoldersMigration implements AppDataMigrationDefinit
       const recordedNames = new Set(current.map((row) => row.folderName));
       const isTaken = (name: string): boolean => name !== candidate.folderName
         && (recordedNames.has(name) || fs.existsSync(path.join(applicationsRoot, name)));
-      const preferred = preferredFolderName(candidate.applicationId);
-      let name = preferred;
-      for (let suffix = 2; isTaken(name); suffix += 1) name = `${preferred}-${suffix}`;
+      const name = freeFolderName(preferredFolderName(candidate.applicationId), isTaken);
       if (name !== candidate.folderName) {
         try {
           fs.renameSync(oldPath, path.join(applicationsRoot, name));

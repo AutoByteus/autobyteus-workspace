@@ -13,8 +13,7 @@ import { memberStreamPath } from "../helpers/agent-stream-frames.js";
 // Stop is answered `accepted`:
 //   - a Stop to an idle run (no turn);
 //   - two Stops sent together (they join; the turn ends once);
-//   - a second Stop after the first ended the turn. AGY takes its run offline after a Stop, so for the standalone run
-//     the second Stop reaches a run that is no longer active; for the Team member it finds no active turn.
+//   - a second Stop after the first ended the turn: it finds no active turn (a Stop does not end the run).
 // Gate and command (in autobyteus-server-ts):
 //   env -i PATH="$PATH" HOME="$(cd "$(mktemp -d)" && pwd -P)" TMPDIR="$TMPDIR" RUN_AGY_FAILURE_E2E=1 \
 //     ANTIGRAVITY_CLI_COMMAND=$PWD/tests/fixtures/agy-failure-cli.mjs \

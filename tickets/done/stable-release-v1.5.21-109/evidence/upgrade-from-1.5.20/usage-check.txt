@@ -1,0 +1,9 @@
+run records 7 | earlier-usage rows 7 | days 7 | figure columns compared 20
+  probe_solo_0a3fcfc4a6a calls 1 in 20 out 10 status price_missing          -> model openai-compatible:provider_upgrade_fake:fake-model billing unknown unpriced 30 equal
+  upgrade_computer_user_ calls 1 in 20 out 10 status price_missing          -> model openai-compatible:provider_upgrade_fake:fake-model billing unknown unpriced 30 equal
+  upgrade_helper_23f594a calls 1 in 20 out 10 status price_missing          -> model openai-compatible:provider_upgrade_fake:fake-model billing unknown unpriced 30 equal
+  upgrade_helper_3bf14bb calls 1 in 20 out 10 status local_no_api_bill      -> model fake-model:lmstudio@127.0.0.1:47571 billing local unpriced 0 equal
+  upgrade_helper_be7b076 calls 1 in 20 out 10 status price_missing          -> model openai-compatible:provider_upgrade_fake:fake-model billing unknown unpriced 30 equal
+  upgrade_helper_c9c13b6 calls 1 in 20 out 10 status price_missing          -> model qwen:deepseek-v4-flash-0731 billing unknown unpriced 30 equal
+  upgrade_helper_e9a76a0 calls 2 in 40 out 20 status mixed                  -> model None billing unknown unpriced None equal
+not equal: 0

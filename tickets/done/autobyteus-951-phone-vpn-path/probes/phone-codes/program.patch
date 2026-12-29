@@ -1,0 +1,465 @@
+diff --git a/go.mod b/go.mod
+index aeab697..7c3a4db 100644
+--- a/go.mod
++++ b/go.mod
+@@ -104,4 +104,5 @@ require (
+ 	golang.zx2c4.com/wireguard/windows v1.0.1 // indirect
+ 	gvisor.dev/gvisor v0.0.0-20261117040555-0303b2605d5e // indirect
+ 	honnef.co/go/tools v0.8.1 // indirect
++	rsc.io/qr v0.2.0 // indirect
+ )
+diff --git a/go.sum b/go.sum
+index d801f11..3d8df12 100644
+--- a/go.sum
++++ b/go.sum
+@@ -258,6 +258,8 @@ honnef.co/go/tools v0.8.1 h1:+JKf3xJ1ni4CwrhVg4/pqsfPGP6vNAXcKbMXJodYx3w=
+ honnef.co/go/tools v0.8.1/go.mod h1:XA+OnlRA9EDh/ukGvXMNSZNKGwFQJ+5dER0ioUkOxks=
+ howett.net/plist v1.0.0 h1:7CrbWYbPPO/PyNy38b2EB/+gYbjCe2DXBxgtOOZbSQM=
+ howett.net/plist v1.0.0/go.mod h1:lqaXoTrLY4hg8tnEzNru53gicrbv7rrk+2xJA/7hw9g=
++rsc.io/qr v0.2.0 h1:6vBLea5/NRMVTz8V66gipeLycZMl/+UlFmk8DvqQ6WY=
++rsc.io/qr v0.2.0/go.mod h1:IF+uZjkb9fqyeF/4tlBoynqmQxUoPfWEKh921coOuXs=
+ software.sslmate.com/src/go-pkcs12 v0.7.3 h1:JBQD3FDqYjTeyDAeZQklj2ar88ykBLtALloPJHyAauU=
+ software.sslmate.com/src/go-pkcs12 v0.7.3/go.mod h1:Qiz0EyvDRJjjxGyUQa2cCNZn/wMyzrRJ/qcDXOQazLI=
+ tailscale.com v1.106.1 h1:MEOYydLTNoxRsrI3X7v6fdtFZO+ZZjBkZc23cYPjvhc=
+diff --git a/internal/vpn/codes/qr.go b/internal/vpn/codes/qr.go
+new file mode 100644
+index 0000000..d1d8790
+--- /dev/null
++++ b/internal/vpn/codes/qr.go
+@@ -0,0 +1,28 @@
++package codes
++
++import (
++	"strings"
++
++	"rsc.io/qr"
++)
++
++// DrawQR is a QR code as rows of "1" (dark) and "0".
++func DrawQR(text string) ([]string, error) {
++	code, err := qr.Encode(text, qr.M)
++	if err != nil {
++		return nil, err
++	}
++	rows := make([]string, code.Size)
++	for y := range rows {
++		var row strings.Builder
++		for x := 0; x < code.Size; x++ {
++			if code.Black(x, y) {
++				row.WriteByte('1')
++			} else {
++				row.WriteByte('0')
++			}
++		}
++		rows[y] = row.String()
++	}
++	return rows, nil
++}
+diff --git a/internal/vpn/server/devices.go b/internal/vpn/server/devices.go
+index 62f730f..e3d843b 100644
+--- a/internal/vpn/server/devices.go
++++ b/internal/vpn/server/devices.go
+@@ -4,6 +4,8 @@ import (
+ 	"errors"
+ 	"net/netip"
+ 	"strings"
++	"strconv"
++	"time"
+ 
+ 	"github.com/AutoByteus/autobyteus-tailscale/internal/vpn"
+ 	"github.com/AutoByteus/autobyteus-tailscale/internal/vpn/codes"
+@@ -113,8 +115,9 @@ func fileName(server string) string {
+ 
+ // Phone is a phone's new WireGuard configuration.
+ type Phone struct {
+-	Device string `json:"device"`
+-	QRText string `json:"qrText"`
++	Device    string    `json:"device"`
++	ExpiresAt time.Time `json:"expiresAt"`
++	QR        []string  `json:"qr"`
+ }
+ 
+ // phoneName is a phone's name until it pairs and says its own.
+@@ -143,30 +146,33 @@ func (s *Server) addPhone(id string) (Phone, error) {
+ 			return Phone{}, errors.New("there is no phone with this id")
+ 		}
+ 	}
+-	for i := range s.file.Devices {
+-		each := &s.file.Devices[i]
+-		if device == nil && each.Kind == state.KindPhone && each.LastSeenAt == nil {
+-			device = each
+-		}
+-	}
+ 	if device == nil {
++		if err := s.dropPhonesLocked(func(state.Device) bool { return true }); err != nil {
++			return Phone{}, err
++		}
+ 		var err error
+-		if device, err = s.addLocked(state.KindPhone, phoneName); err != nil {
++		if device, err = s.addLocked(state.KindPhone, s.freeNameLocked(phoneName, "")); err != nil {
+ 			return Phone{}, err
+ 		}
+ 	}
++	until := s.env.Now().Add(codeLife).UTC().Truncate(time.Second)
++	device.CodeUntil = &until
+ 	text, err := s.deviceConfigLocked(device)
+ 	if err != nil {
+ 		return Phone{}, err
+ 	}
+-	return Phone{Device: device.ID, QRText: text}, nil
++	rows, err := s.env.DrawQR(text)
++	if err != nil {
++		return Phone{}, err
++	}
++	return Phone{Device: device.ID, ExpiresAt: until, QR: rows}, nil
+ }
+ 
+ // PhoneState says whether a phone has connected with its latest code.
+ type PhoneState struct {
+ 	Device    string `json:"device"`
+ 	Name      string `json:"name"`
+-	OnNetwork bool   `json:"onNetwork"`
++	State string   `json:"state"`
+ }
+ 
+ // Phones lists the phones.
+@@ -178,7 +184,7 @@ func (s *Server) Phones() []PhoneState {
+ 	for _, device := range s.file.Devices {
+ 		if device.Kind == state.KindPhone {
+ 			// Where a device was seen is forgotten with each new key, so it says: seen with this one.
+-			phones = append(phones, PhoneState{Device: device.ID, Name: device.Name, OnNetwork: device.LastEndpoint != nil})
++			phones = append(phones, PhoneState{Device: device.ID, Name: device.Name, State: s.deviceStateLocked(device, s.env.Now())})
+ 		}
+ 	}
+ 	return phones
+@@ -194,7 +200,7 @@ func (s *Server) NamePhone(id, name string) error {
+ 	}
+ 	var err error
+ 	if name = vpn.CleanName(name); name != "" && name != device.Name {
+-		device.Name = name
++		device.Name = s.freeNameLocked(name, id)
+ 		err = s.save()
+ 	}
+ 	s.mu.Unlock()
+@@ -245,3 +251,51 @@ func (s *Server) remove(id string) error {
+ 	s.forgetChangeLocked()
+ 	return s.save()
+ }
++
++// dropPhonesLocked forgets the phones that never connected and that end says are over.
++func (s *Server) dropPhonesLocked(end func(state.Device) bool) error {
++	kept, dropped := s.file.Devices[:0:0], false
++	for _, device := range s.file.Devices {
++		if device.Kind != state.KindPhone || s.lastSeenLocked(device) != nil || !end(device) {
++			kept = append(kept, device)
++			continue
++		}
++		if s.tunnel != nil && !device.PublicKey.IsZero() {
++			if err := s.tunnel.RemovePeer(device.PublicKey); err != nil {
++				return err
++			}
++		}
++		dropped = true
++	}
++	if !dropped {
++		return nil
++	}
++	s.file.Devices = kept
++	return s.save()
++}
++
++func (s *Server) dropUnusedLocked() {
++	now, current := s.env.Now(), s.currentLocked()
++	if err := s.dropPhonesLocked(func(d state.Device) bool {
++		return d.CodeUntil == nil || !now.Before(*d.CodeUntil) || (current != "" && d.Knows != current)
++	}); err != nil {
++		s.env.Logf("an unused phone could not be dropped: %v", err)
++	}
++}
++
++// freeNameLocked is the name, or the name with the first free number, when another device has it.
++func (s *Server) freeNameLocked(name, id string) string {
++	taken := func(candidate string) bool {
++		for _, device := range s.file.Devices {
++			if device.ID != id && device.Name == candidate {
++				return true
++			}
++		}
++		return false
++	}
++	free := name
++	for n := 2; taken(free); n++ {
++		free = name + " (" + strconv.Itoa(n) + ")"
++	}
++	return free
++}
+diff --git a/internal/vpn/server/env.go b/internal/vpn/server/env.go
+index 1d5bfbb..f4a7dec 100644
+--- a/internal/vpn/server/env.go
++++ b/internal/vpn/server/env.go
+@@ -8,6 +8,7 @@ import (
+ 	"time"
+ 
+ 	"github.com/AutoByteus/autobyteus-tailscale/internal/vpn/address"
++	"github.com/AutoByteus/autobyteus-tailscale/internal/vpn/codes"
+ 	"github.com/AutoByteus/autobyteus-tailscale/internal/vpn/tunnel"
+ )
+ 
+@@ -31,6 +32,7 @@ type Env struct {
+ 	// at its address.
+ 	ServeNode func(ctx context.Context, listener net.Listener, machineAt func(netip.Addr) (string, bool))
+ 	Now       func() time.Time
++	DrawQR func(string) ([]string, error)
+ 	// ObserveEvery is how often the devices are looked at.
+ 	ObserveEvery time.Duration
+ 	Logf         func(string, ...any)
+@@ -43,6 +45,9 @@ func (e *Env) defaults() {
+ 	if e.OwnAddresses == nil {
+ 		e.OwnAddresses = ownAddresses
+ 	}
++	if e.DrawQR == nil {
++		e.DrawQR = codes.DrawQR
++	}
+ 	if e.Now == nil {
+ 		e.Now = time.Now
+ 	}
+diff --git a/internal/vpn/server/view.go b/internal/vpn/server/view.go
+index 1df3e86..1c8a04b 100644
+--- a/internal/vpn/server/view.go
++++ b/internal/vpn/server/view.go
+@@ -51,6 +51,8 @@ type PageDevice struct {
+ 	Name       string     `json:"name"`
+ 	State      string     `json:"state"`
+ 	LastSeenAt *time.Time `json:"lastSeenAt"`
++	// Code of a phone: "open" while its latest code waits for it, "used", or "ended".
++	Code string `json:"code,omitempty"`
+ }
+ 
+ // PageCode is the newest join code.
+@@ -99,9 +101,11 @@ func (s *Server) deviceStateLocked(device state.Device, now time.Time) string {
+ 	current := s.currentLocked()
+ 	until, moving := s.moving[device.ID]
+ 	switch {
++	case device.Kind == state.KindPhone && s.lastSeenLocked(device) == nil:
++		return "new"
+ 	case moving && now.Before(until):
+ 		return "moving"
+-	case current != "" && device.Knows != current:
++	case current != "" && device.Knows != current, device.CodeUntil != nil:
+ 		return "old"
+ 	case s.lastSeenLocked(device) == nil:
+ 		return "new"
+@@ -129,6 +133,18 @@ func (s *Server) placementLocked() string {
+ 	return "home"
+ }
+ 
++func (s *Server) codeLocked(device state.Device, now time.Time) string {
++	switch {
++	case device.Kind != state.KindPhone:
++		return ""
++	case device.CodeUntil == nil:
++		return "used"
++	case now.Before(*device.CodeUntil) && device.Knows == s.currentLocked():
++		return "open"
++	}
++	return "ended"
++}
++
+ // Page is the server as the page shows it.
+ func (s *Server) Page() Page {
+ 	s.mu.Lock()
+@@ -148,7 +164,7 @@ func (s *Server) Page() Page {
+ 	}
+ 	for _, device := range s.file.Devices {
+ 		page.Devices = append(page.Devices, PageDevice{ID: device.ID, Kind: device.Kind, Name: device.Name,
+-			State: s.deviceStateLocked(device, now), LastSeenAt: s.lastSeenLocked(device)})
++			State: s.deviceStateLocked(device, now), LastSeenAt: s.lastSeenLocked(device), Code: s.codeLocked(device, now)})
+ 	}
+ 	if code := s.lastCode; code != nil {
+ 		page.LastCode = &PageCode{ID: code.id, ExpiresAt: code.expires}
+diff --git a/internal/vpn/server/watch.go b/internal/vpn/server/watch.go
+index 781b79a..eb6e87a 100644
+--- a/internal/vpn/server/watch.go
++++ b/internal/vpn/server/watch.go
+@@ -22,6 +22,7 @@ func (s *Server) watch() {
+ 		s.mu.Lock()
+ 		s.observeLocked()
+ 		s.dropExpiredLocked()
++		s.dropUnusedLocked()
+ 		s.mu.Unlock()
+ 	}
+ }
+@@ -55,6 +56,9 @@ func (s *Server) noteLocked(peers map[wgkey.Key]tunnel.PeerStatus) {
+ 		}
+ 		if !peer.LastHandshake.IsZero() {
+ 			s.shook[device.ID] = peer.LastHandshake
++			if device.CodeUntil != nil {
++				device.CodeUntil, changed = nil, true
++			}
+ 			if peer.LastHandshake.After(s.seen[device.ID]) {
+ 				s.seen[device.ID] = peer.LastHandshake
+ 			}
+diff --git a/internal/vpn/state/state.go b/internal/vpn/state/state.go
+index 97de392..5af8410 100644
+--- a/internal/vpn/state/state.go
++++ b/internal/vpn/state/state.go
+@@ -67,6 +67,8 @@ type Device struct {
+ 	LastEndpoint *netip.AddrPort `json:"lastEndpoint"`
+ 	// LastSeenAt is null until the device connects for the first time.
+ 	LastSeenAt *time.Time `json:"lastSeenAt"`
++	// CodeUntil is until when a phone's latest code waits for it; null once the phone connected with it.
++	CodeUntil *time.Time `json:"codeUntil,omitempty"`
+ }
+ 
+ // Server is the file of a computer that runs its own VPN.
+diff --git a/internal/vpnprogram/probe951_test.go b/internal/vpnprogram/probe951_test.go
+new file mode 100644
+index 0000000..752fd8e
+--- /dev/null
++++ b/internal/vpnprogram/probe951_test.go
+@@ -0,0 +1,123 @@
++package vpnprogram
++
++import (
++	"encoding/json"
++	"fmt"
++	"os"
++	"strings"
++	"sync/atomic"
++	"testing"
++	"time"
++
++	"github.com/AutoByteus/autobyteus-tailscale/internal/vpn/codes"
++)
++
++type probePhone struct {
++	Device    string
++	ExpiresAt time.Time
++	QR        []string
++}
++type probeRow struct{ ID, Kind, Name, State, Code string }
++
++func TestProbe951(t *testing.T) {
++	var shift atomic.Int64
++	home, _ := startServerAt(t, outsideAt("203.0.113.7"), func(c *Config) {
++		c.DrawQR = func(text string) ([]string, error) { return []string{text}, nil }
++		c.Now = func() time.Time { return time.Now().Add(time.Duration(shift.Load())) }
++	})
++	add := func(device string) probePhone {
++		var in any
++		if device != "" {
++			in = map[string]any{"device": device}
++		}
++		var p probePhone
++		if err := json.Unmarshal([]byte(home.json("addPhone", in)), &p); err != nil || p.Device == "" {
++			t.Fatalf("%v %+v", err, p)
++		}
++		return p
++	}
++	rows := func() []probeRow {
++		var page struct{ Devices []probeRow }
++		_ = json.Unmarshal([]byte(home.json("page", nil)), &page)
++		return page.Devices
++	}
++	until := func(what, want string) {
++		t.Helper()
++		eventually(t, 8*time.Second, func() error {
++			var got []string
++			for _, r := range rows() {
++				got = append(got, r.Name+":"+r.State+":"+r.Code)
++			}
++			if s := strings.Join(got, ","); s != want {
++				return fmt.Errorf("%s: %s, want %s", what, s, want)
++			}
++			return nil
++		})
++		t.Logf("PASS %-52s %s", what, want)
++	}
++	first := add("")
++	second := add("")
++	if first.Device == second.Device {
++		t.Fatal("the replaced code keeps its device")
++	}
++	third := add("")
++	until("three codes made, none used: one entry", "Phone:new:open")
++	one := startPhone(t, third.QR[0])
++	until("the third scanned: on the VPN", "Phone:connected:used")
++	other := add("")
++	until("a second phone's code: its own name", "Phone:connected:used,Phone (2):new:open")
++	two := startPhone(t, other.QR[0])
++	until("both on the VPN", "Phone:connected:used,Phone (2):connected:used")
++	home.do("namePhone", map[string]any{"device": third.Device, "name": "Pixel 9"})
++	home.do("namePhone", map[string]any{"device": other.Device, "name": "Pixel 9"})
++	home.do("namePhone", map[string]any{"device": other.Device, "name": "Pixel 9"})
++	until("both say Pixel 9, one says it twice", "Pixel 9:connected:used,Pixel 9 (2):connected:used")
++	unused := add("")
++	until("a third code waits", "Pixel 9:connected:used,Pixel 9 (2):connected:used,Phone:new:open")
++	shift.Store(int64(31 * time.Minute))
++	eventually(t, 5*time.Second, func() error {
++		if n := len(rows()); n != 2 {
++			return fmt.Errorf("%d", n)
++		}
++		return nil
++	})
++	late := startPhone(t, unused.QR[0])
++	if body, err := late.get("10.94.0.1", 2*time.Second); err == nil {
++		t.Fatalf("an expired code still works: %s", body)
++	}
++	t.Log("PASS expired unused code: entry gone, key refused")
++	shift.Store(0)
++	add("")
++	home.do("setAddress", map[string]any{"address": "127.0.0.1", "port": freePort(t), "domainUpdate": nil})
++	until("the port changes: unused code gone, phones old", "Pixel 9:old:used,Pixel 9 (2):old:used")
++	renewed := add(third.Device)
++	eventually(t, 3*time.Second, func() error {
++		if r := rows()[0]; r.ID != third.Device || r.State != "old" || r.Code != "open" {
++			return fmt.Errorf("%+v", r)
++		}
++		return nil
++	})
++	t.Log("PASS new code for one: same device, still old until it is scanned")
++	one.tunnel.Close()
++	two.tunnel.Close()
++	startPhone(t, renewed.QR[0])
++	eventually(t, 8*time.Second, func() error {
++		if r := rows()[0]; r.State != "connected" || r.Code != "used" {
++			return fmt.Errorf("%+v", r)
++		}
++		return nil
++	})
++	t.Log("PASS it is back: connected and used")
++	t.Log(home.json("phones", nil))
++}
++
++func TestProbe951Drawing(t *testing.T) {
++	text := codes.DeviceConfig{Address: "vpn.a-rather-long-name.example.com", Port: 51820}.Text()
++	rows, err := codes.DrawQR(text)
++	if err != nil {
++		t.Fatal(err)
++	}
++	body, _ := json.Marshal(map[string]any{"text": text, "rows": rows})
++	t.Logf("%d characters, %d rows, answer %d bytes", len(text), len(rows), len(body))
++	_ = os.WriteFile("/tmp/p951/qr.json", body, 0o600)
++}
+diff --git a/internal/vpnprogram/program.go b/internal/vpnprogram/program.go
+index 661e2ab..2f9ff73 100644
+--- a/internal/vpnprogram/program.go
++++ b/internal/vpnprogram/program.go
+@@ -44,6 +44,8 @@ type Config struct {
+ 	ProviderURL  func(provider, updateAddress string) (string, bool)
+ 	Resolve      func(ctx context.Context, name string) (netip.Addr, error)
+ 	OwnAddresses func() []netip.Addr
++	DrawQR       func(string) ([]string, error)
++	Now          func() time.Time
+ }
+ 
+ // relayNetwork is the network the relay serves.
+@@ -163,7 +165,7 @@ func (p *program) roles() (*server.Server, *member.Member) {
+ }
+ 
+ func (p *program) serverEnv() server.Env {
+-	return server.Env{Dir: p.config.StateDir, NewBind: p.config.NewBind, Lookup: p.config.Lookup, Updates: p.config.Updates,
++	return server.Env{DrawQR: p.config.DrawQR, Now: p.config.Now, Dir: p.config.StateDir, NewBind: p.config.NewBind, Lookup: p.config.Lookup, Updates: p.config.Updates,
+ 		UserAgent: "AutoByteus VPN/" + p.config.Version, ProviderURL: p.config.ProviderURL, OwnAddresses: p.config.OwnAddresses,
+ 		ServeNode: p.serveNode, Logf: p.config.Logf}
+ }

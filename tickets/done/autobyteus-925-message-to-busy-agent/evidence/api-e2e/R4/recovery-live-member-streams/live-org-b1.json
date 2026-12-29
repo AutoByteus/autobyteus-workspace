@@ -1,0 +1,72 @@
+{
+  "case": "LIVE-ORG-B1",
+  "model": "gemini-4-hydrogen-medium",
+  "orgRunId": "agy_recovery_org_60e37e02_92d6_48a8_a715_6bc2e5920cea_266b6ebcef204b2293f9a1901845cbaf",
+  "directorRunId": "agy_recovery_director_60e37e02_92d6_48a8_a715_6b_5af99309647949d3894e900da62acdca",
+  "workerRunId": "agy_recovery_worker_60e37e02_92d6_48a8_a715_6bc2_d7f2692781b645a98e7cc97339e32c07",
+  "remember": {
+    "ack": {
+      "root_subject_kind": "agent_org",
+      "root_run_id": "agy_recovery_org_60e37e02_92d6_48a8_a715_6bc2e5920cea_266b6ebcef204b2293f9a1901845cbaf",
+      "command_id": "fcb14701-c54e-4851-bc15-650d3e93d987",
+      "command_type": "SEND_MESSAGE",
+      "target_agent_run_id": "agy_recovery_director_60e37e02_92d6_48a8_a715_6b_5af99309647949d3894e900da62acdca",
+      "state": "accepted",
+      "code": null,
+      "message": null
+    },
+    "turnEnd": "TURN_COMPLETED",
+    "text": "OK",
+    "start": 4
+  },
+  "crashed": {
+    "pid": 50359,
+    "command": "agy --new-project --agent autobyteus-6f48132a75d505ec --add-dir /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-recovery-live-U6Hqmm/workspace --model gemini-4-hydrogen-medium --input-format stream-json --output-format stream-json --dangerously-skip-permissions"
+  },
+  "stateAfterCrash": {
+    "configIsActive": true,
+    "inspectionIsActive": true
+  },
+  "terminate": {
+    "success": true,
+    "message": "Agent organization run terminated successfully."
+  },
+  "stateAfterTerminate": {
+    "configIsActive": false,
+    "inspectionIsActive": false
+  },
+  "secondTerminate": {
+    "success": false,
+    "message": "Agent organization run not found."
+  },
+  "stateAfterSecondTerminate": {
+    "configIsActive": false,
+    "inspectionIsActive": false
+  },
+  "restore": {
+    "success": true,
+    "message": "",
+    "agentOrgRunId": "agy_recovery_org_60e37e02_92d6_48a8_a715_6bc2e5920cea_266b6ebcef204b2293f9a1901845cbaf"
+  },
+  "stateAfterRestore": {
+    "configIsActive": true,
+    "inspectionIsActive": true
+  },
+  "recall": {
+    "ack": {
+      "root_subject_kind": "agent_org",
+      "root_run_id": "agy_recovery_org_60e37e02_92d6_48a8_a715_6bc2e5920cea_266b6ebcef204b2293f9a1901845cbaf",
+      "command_id": "9dd1e5ac-9516-440c-92af-bcf7d59c6e83",
+      "command_type": "SEND_MESSAGE",
+      "target_agent_run_id": "agy_recovery_director_60e37e02_92d6_48a8_a715_6b_5af99309647949d3894e900da62acdca",
+      "state": "accepted",
+      "code": null,
+      "message": null
+    },
+    "turnEnd": "TURN_COMPLETED",
+    "text": "I have no active subagents or background tasks from before the restart, and I am ready to continue. What would you like me to do next?\n",
+    "start": 4
+  },
+  "result": "Fail",
+  "error": "AssertionError: expected 'I have no active subagents or backgro…' to contain 'CODE-D-a87eb239'"
+}

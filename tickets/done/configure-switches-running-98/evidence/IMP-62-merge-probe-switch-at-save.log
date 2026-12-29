@@ -1,0 +1,25 @@
+Check: IMP-62
+Command: env -i node tickets/in-progress/configure-switches-running-98/probes/implementation-switch-at-save.mjs <new folder> (built server, scripted models)
+Commit: 435890c5bf (server build of edfc3dd529, the same server sources)
+Environment: Linux 7.0, Node 22, `env -i` with a scratch HOME (no keys, no live providers)
+Date: 2026-12-27
+
+Pass  S0 an unspoken AutoByteus run reopens
+Pass  S1 switched, live, no end, nothing sent
+Pass  S1 the first message is answered by the saved model
+Pass  S2 switched, live, no end
+Pass  S2 the empty chat gets no notice and the run no marker
+Pass  S2 the first message is answered by the saved model, with no hand-over
+Pass  S3 switched, live, no end
+Pass  S3 the first message is answered by the saved model
+Pass  S4 saved, not started, with the reason
+Pass  S4 ended and down on the new launch, the switch still pending
+Pass  S4 the usable launch answers the first message, with no hand-over
+Pass  S5 saved, not started, with the reason
+Pass  S5 ended and down on the new model
+Pass  S5 the old model, saved again, answers the first message, with no hand-over
+Pass  S6 both saves switch and keep the chat live
+Pass  S6 the next message is answered by the last saved model, with the hand-over
+
+checks: 16 passed, 0 failed
+error: None

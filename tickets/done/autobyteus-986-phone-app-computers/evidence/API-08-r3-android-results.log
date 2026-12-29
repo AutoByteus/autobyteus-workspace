@@ -1,0 +1,121 @@
+Check: round 3, API-08 on Android: keyboard, Back, leaving and locking
+Command: node android.mjs <worktree> emulator-5590 9333 <stack dir> <out> <computer> <steps> (temporary driver: adb input tap, Gboard's own keys, Android's Back)
+Commit: e7bd801a5d (product code as 11eca44540; the merge and the test move change no product source)
+Environment: Android 15 (API 35) emulator 1080x2400 (own AVD, no window), Gboard 14.2.09, AutoByteus Android app (assembleDebug); journey node over LAN; real computer
+Date: 2026-12-28
+Note: MARK lines only. presses/ok are counted by the page inside the computer; hit is [x, y, element] there (b button, c tap target, f field). The node was started again before these runs (the account switch stopped the first one). Three mistakes of my driver were fixed before the passing full-screen run: a button tap had taken the computer's focus before I typed, and my tap on the field landed on the full-screen strip that covers its middle.
+
+== type
+MARK 2026-12-28T14:03:13.788Z step pair
+MARK 2026-12-28T14:03:22.539Z step openApp
+MARK 2026-12-28T14:03:36.396Z step picture
+MARK 2026-12-28T14:03:42.450Z ok AC-001 the picture is live in the page over one view stream
+MARK 2026-12-28T14:03:42.450Z step takeOver
+MARK 2026-12-28T14:03:46.912Z ok AC-002 the viewer opened in Control with one stream
+MARK 2026-12-28T14:03:46.913Z ok the viewer is titled with the application's name
+MARK 2026-12-28T14:03:46.913Z step type
+MARK 2026-12-28T14:03:49.072Z ok two fingers zoomed the picture
+MARK 2026-12-28T14:03:49.759Z ok AC-002 a tap on the field arrived once
+MARK 2026-12-28T14:03:58.830Z ok AC-002 the field is above the keyboard
+MARK 2026-12-28T14:03:59.957Z ok AC-002 the button was pressed (keyboard still open at that tap: true)
+MARK 2026-12-28T14:04:01.950Z ok closing the keyboard with Back keeps the viewer
+MARK 2026-12-28T14:04:01.950Z done pair,openApp,picture,takeOver,type
+
+== taps
+MARK 2026-12-28T14:04:16.698Z step typeThenTapKeyboardOpen
+MARK 2026-12-28T14:04:25.636Z round 0 nothing {"aimedAt":876,"buttonAfterTap":876,"presses":1,"ok":1,"hit":[629,349,"b"],"field":"hello986"}
+MARK 2026-12-28T14:04:29.104Z round 1 nothing {"aimedAt":876,"buttonAfterTap":876,"presses":1,"ok":1,"hit":[629,349,"b"],"field":"hello986"}
+MARK 2026-12-28T14:04:33.214Z round 2 letters {"aimedAt":876,"buttonAfterTap":876,"presses":1,"ok":1,"hit":[629,349,"b"],"field":"hello986"}
+MARK 2026-12-28T14:04:37.354Z round 3 letters {"aimedAt":876,"buttonAfterTap":876,"presses":1,"ok":1,"hit":[629,349,"b"],"field":"hello986"}
+MARK 2026-12-28T14:04:43.553Z round 4 digits {"aimedAt":876,"buttonAfterTap":876,"presses":1,"ok":1,"hit":[629,349,"b"],"field":"hello986"}
+MARK 2026-12-28T14:04:54.147Z round 5 digits {"aimedAt":876,"buttonAfterTap":876,"presses":1,"ok":1,"hit":[629,349,"b"],"field":"hello986"}
+MARK 2026-12-28T14:05:07.781Z round 6 digits, 3 s wait {"aimedAt":876,"buttonAfterTap":876,"presses":1,"ok":1,"hit":[629,349,"b"],"field":"hello986"}
+MARK 2026-12-28T14:05:09.316Z step tapsWithKeyboardOpen
+MARK 2026-12-28T14:05:15.588Z {"zoomed":true,"pressMs":0,"target":"magenta","aimedAtY":876,"shownAtYAfter":876,"keyboardStillOpen":true,"presses":1,"ok":1,"computerGot":[629,349,"b"]}
+MARK 2026-12-28T14:05:19.131Z {"zoomed":true,"pressMs":120,"target":"magenta","aimedAtY":876,"shownAtYAfter":876,"keyboardStillOpen":true,"presses":1,"ok":1,"computerGot":[629,349,"b"]}
+MARK 2026-12-28T14:05:22.651Z {"zoomed":true,"pressMs":120,"target":"cyan","aimedAtY":1046,"shownAtYAfter":1046,"keyboardStillOpen":true,"presses":1,"ok":0,"computerGot":[679,509,"c"]}
+MARK 2026-12-28T14:05:26.134Z {"zoomed":true,"pressMs":120,"target":"green","aimedAtY":728,"shownAtYAfter":728,"keyboardStillOpen":true,"presses":1,"ok":0,"computerGot":[691,210,"f"]}
+MARK 2026-12-28T14:05:34.621Z {"zoomed":false,"pressMs":0,"target":"magenta","aimedAtY":908,"shownAtYAfter":908,"keyboardStillOpen":true,"presses":1,"ok":1,"computerGot":[628,349,"b"]}
+MARK 2026-12-28T14:05:38.065Z {"zoomed":false,"pressMs":120,"target":"magenta","aimedAtY":908,"shownAtYAfter":908,"keyboardStillOpen":true,"presses":1,"ok":1,"computerGot":[628,349,"b"]}
+MARK 2026-12-28T14:05:41.477Z {"zoomed":false,"pressMs":120,"target":"cyan","aimedAtY":998,"shownAtYAfter":998,"keyboardStillOpen":true,"presses":1,"ok":0,"computerGot":[678,509,"c"]}
+MARK 2026-12-28T14:05:44.918Z {"zoomed":false,"pressMs":120,"target":"green","aimedAtY":829,"shownAtYAfter":829,"keyboardStillOpen":true,"presses":1,"ok":0,"computerGot":[690,209,"f"]}
+MARK 2026-12-28T14:05:44.918Z done typeThenTapKeyboardOpen,tapsWithKeyboardOpen
+
+== full-turn
+MARK 2026-12-28T14:09:38.183Z step backInFullScreen
+MARK 2026-12-28T14:09:49.754Z tap the field at {"point":{"x":770,"y":83},"box":[730,18,1154,98]}
+MARK 2026-12-28T14:09:51.498Z ok a tap on the field with the keyboard open arrives once, keyboard open
+MARK 2026-12-28T14:09:51.731Z ok typing arrives ("fs")
+MARK 2026-12-28T14:09:54.893Z ok Back in full screen closes the keyboard only
+MARK 2026-12-28T14:09:58.046Z tap after Back {"where":"in full screen","tap":1,"presses":1,"hit":[629,350,"b"],"keyboardCameBack":false,"focused":"CANVAS"}
+MARK 2026-12-28T14:09:58.046Z ok a tap after Back in full screen arrives once, no keyboard
+MARK 2026-12-28T14:10:01.157Z tap after Back {"where":"in full screen","tap":2,"presses":1,"hit":[629,350,"b"],"keyboardCameBack":false,"focused":"CANVAS"}
+MARK 2026-12-28T14:10:01.157Z ok a tap after Back in full screen arrives once, no keyboard
+MARK 2026-12-28T14:10:06.521Z ok the strip's Keyboard opens it again in full screen
+MARK 2026-12-28T14:10:06.794Z tap the field at {"point":{"x":770,"y":83},"box":[730,18,1154,98]}
+MARK 2026-12-28T14:10:08.517Z ok a tap on the field with the keyboard open arrives once, keyboard open
+MARK 2026-12-28T14:10:08.746Z ok typing arrives ("gh")
+MARK 2026-12-28T14:10:11.042Z ok Back closes the keyboard, full screen stays
+MARK 2026-12-28T14:10:14.360Z ok the next Back leaves full screen, still in Control
+MARK 2026-12-28T14:10:14.360Z step backAfterTurning
+MARK 2026-12-28T14:10:19.544Z tap the field at {"point":{"x":1004,"y":351},"box":[964,318,1238,366]}
+MARK 2026-12-28T14:10:21.292Z ok a tap on the field with the keyboard open arrives once, keyboard open
+MARK 2026-12-28T14:10:26.018Z turned with the keyboard open {"keyboard":true,"focused":"mobile-desktop-viewer-keyboard-input"}
+MARK 2026-12-28T14:10:26.351Z ok typing arrives ("lx1")
+MARK 2026-12-28T14:10:29.432Z ok Back sideways closes the keyboard only
+MARK 2026-12-28T14:10:32.480Z tap after Back {"where":"sideways","tap":1,"presses":1,"hit":[629,349,"b"],"keyboardCameBack":false,"focused":"CANVAS"}
+MARK 2026-12-28T14:10:32.480Z ok a tap after Back sideways arrives once, no keyboard
+MARK 2026-12-28T14:10:35.538Z tap after Back {"where":"sideways","tap":2,"presses":1,"hit":[629,349,"b"],"keyboardCameBack":false,"focused":"CANVAS"}
+MARK 2026-12-28T14:10:35.538Z ok a tap after Back sideways arrives once, no keyboard
+MARK 2026-12-28T14:10:40.925Z ok Keyboard opens it again sideways
+MARK 2026-12-28T14:10:45.651Z turned upright with the keyboard open {"keyboard":true,"focused":"mobile-desktop-viewer-keyboard-input"}
+MARK 2026-12-28T14:10:48.553Z ok Back upright again closes the keyboard only
+MARK 2026-12-28T14:10:51.589Z tap after Back {"where":"upright again","tap":1,"presses":1,"hit":[628,527,"c"],"keyboardCameBack":false,"focused":"CANVAS"}
+MARK 2026-12-28T14:10:51.589Z ok a tap after Back upright again arrives once, no keyboard
+MARK 2026-12-28T14:10:54.649Z tap after Back {"where":"upright again","tap":2,"presses":1,"hit":[628,350,"b"],"keyboardCameBack":false,"focused":"CANVAS"}
+MARK 2026-12-28T14:10:54.649Z ok a tap after Back upright again arrives once, no keyboard
+MARK 2026-12-28T14:11:00.064Z tap the field at {"point":{"x":316,"y":836},"box":[276,806,514,851]}
+MARK 2026-12-28T14:11:01.841Z ok a tap on the field with the keyboard open arrives once, keyboard open
+MARK 2026-12-28T14:11:06.604Z turned with the keyboard open {"keyboard":true,"focused":"mobile-desktop-viewer-keyboard-input"}
+MARK 2026-12-28T14:11:06.947Z ok typing arrives ("lx2")
+MARK 2026-12-28T14:11:10.009Z ok Back sideways closes the keyboard only
+MARK 2026-12-28T14:11:13.092Z tap after Back {"where":"sideways","tap":1,"presses":1,"hit":[629,349,"b"],"keyboardCameBack":false,"focused":"CANVAS"}
+MARK 2026-12-28T14:11:13.092Z ok a tap after Back sideways arrives once, no keyboard
+MARK 2026-12-28T14:11:16.142Z tap after Back {"where":"sideways","tap":2,"presses":1,"hit":[629,349,"b"],"keyboardCameBack":false,"focused":"CANVAS"}
+MARK 2026-12-28T14:11:16.142Z ok a tap after Back sideways arrives once, no keyboard
+MARK 2026-12-28T14:11:21.514Z ok Keyboard opens it again sideways
+MARK 2026-12-28T14:11:26.224Z turned upright with the keyboard open {"keyboard":true,"focused":"mobile-desktop-viewer-keyboard-input"}
+MARK 2026-12-28T14:11:29.126Z ok Back upright again closes the keyboard only
+MARK 2026-12-28T14:11:32.164Z tap after Back {"where":"upright again","tap":1,"presses":1,"hit":[628,527,"c"],"keyboardCameBack":false,"focused":"CANVAS"}
+MARK 2026-12-28T14:11:32.164Z ok a tap after Back upright again arrives once, no keyboard
+MARK 2026-12-28T14:11:35.195Z tap after Back {"where":"upright again","tap":2,"presses":1,"hit":[628,350,"b"],"keyboardCameBack":false,"focused":"CANVAS"}
+MARK 2026-12-28T14:11:35.195Z ok a tap after Back upright again arrives once, no keyboard
+MARK 2026-12-28T14:11:35.436Z done backInFullScreen,backAfterTurning
+
+== back-away
+MARK 2026-12-28T14:11:40.277Z step backWithKeyboard
+MARK 2026-12-28T14:11:48.115Z ok Back with the keyboard open closes the keyboard only
+MARK 2026-12-28T14:11:51.277Z tap after Back {"colour":"green","tap":1,"presses":1,"keyboardCameBack":false,"focused":"CANVAS"}
+MARK 2026-12-28T14:11:51.277Z ok a tap after Back arrives once and does not bring the keyboard back
+MARK 2026-12-28T14:11:54.307Z tap after Back {"colour":"green","tap":2,"presses":1,"keyboardCameBack":false,"focused":"CANVAS"}
+MARK 2026-12-28T14:11:54.307Z ok a tap after Back arrives once and does not bring the keyboard back
+MARK 2026-12-28T14:11:59.515Z ok Back with the keyboard open closes the keyboard only
+MARK 2026-12-28T14:12:02.570Z tap after Back {"colour":"magenta","tap":1,"presses":1,"keyboardCameBack":false,"focused":"CANVAS"}
+MARK 2026-12-28T14:12:02.570Z ok a tap after Back arrives once and does not bring the keyboard back
+MARK 2026-12-28T14:12:05.626Z tap after Back {"colour":"magenta","tap":2,"presses":1,"keyboardCameBack":false,"focused":"CANVAS"}
+MARK 2026-12-28T14:12:05.626Z ok a tap after Back arrives once and does not bring the keyboard back
+MARK 2026-12-28T14:12:10.826Z ok Back with the keyboard open closes the keyboard only
+MARK 2026-12-28T14:12:13.874Z tap after Back {"colour":"cyan","tap":1,"presses":1,"keyboardCameBack":false,"focused":"CANVAS"}
+MARK 2026-12-28T14:12:13.875Z ok a tap after Back arrives once and does not bring the keyboard back
+MARK 2026-12-28T14:12:16.914Z tap after Back {"colour":"cyan","tap":2,"presses":1,"keyboardCameBack":false,"focused":"CANVAS"}
+MARK 2026-12-28T14:12:16.914Z ok a tap after Back arrives once and does not bring the keyboard back
+MARK 2026-12-28T14:12:20.263Z ok Keyboard opens it again
+MARK 2026-12-28T14:12:22.097Z ok AC-003 first Back: the keyboard; the viewer stays
+MARK 2026-12-28T14:12:22.310Z ok AC-003 second Back leaves the viewer and ends its control stream
+MARK 2026-12-28T14:12:22.310Z step away
+MARK 2026-12-28T14:13:40.870Z ok AC-013 the page's picture stopped while locked and is live again without a tap
+MARK 2026-12-28T14:13:40.870Z step awayInControl
+MARK 2026-12-28T14:13:45.724Z ok AC-002 the viewer opened in Control with one stream
+MARK 2026-12-28T14:13:45.724Z ok the viewer is titled with the application's name
+MARK 2026-12-28T14:14:14.477Z ok UC-008 the viewer comes back in View only
+MARK 2026-12-28T14:14:15.318Z done backWithKeyboard,away,awayInControl

@@ -2,6 +2,7 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
+import { memorySyncFoldersOf } from "../../../src/compositions/application-memory-composition.js";
 import { LocalMemoryExportScanner } from "../../../src/memory-sync/source/local-memory-export-scanner.js";
 
 /** org-teams-follow-definition, design R-5: an Org container's unit runs are not synced (as an Org's memory was not; FU-001). */
@@ -22,7 +23,7 @@ describe("LocalMemoryExportScanner: Org container units", () => {
     await write(path.join(memoryDir, "agent_teams", "set_team_1", "team_run_execution_tree.json"), JSON.stringify({ containedIn: { orgRunId: "sdd_org_1", address: "/set" } }));
     await write(path.join(memoryDir, "agent_teams", "set_team_1", "lead_1", "raw_traces.jsonl"), "{}\n");
     await write(path.join(memoryDir, "agent_teams", "team_1", "team_run_execution_tree.json"), JSON.stringify({ rootTeam: {} }));
-    const { files } = await new LocalMemoryExportScanner({ getMemoryDir: () => memoryDir }).scan();
+    const { files } = await new LocalMemoryExportScanner(memorySyncFoldersOf(memoryDir)).scan();
     const paths = files.map((file) => `${file.kind}/${file.relativePath}`);
     expect(paths.some((entry) => entry.includes("concierge_1") || entry.includes("set_team_1"))).toBe(false);
     expect(paths).toEqual(expect.arrayContaining(["agents/solo_1/raw_traces.jsonl", "agent_teams/team_1/team_run_execution_tree.json"]));

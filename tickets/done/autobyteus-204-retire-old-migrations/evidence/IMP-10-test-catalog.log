@@ -1,0 +1,11 @@
+# check: IMP-10
+# command: (cd .; pnpm check:test-catalog)
+# commit: b7ab937230 plus 1 changed tracked files
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, env -i with PATH HOME(temporary) TMPDIR
+# date: 2026-12-27 09:05 CET, load 35.90 32.69 36.60
+
+> autobyteus-workspace@ check:test-catalog /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-204-retire-old-migrations
+> node scripts/test-catalog/check.mjs
+
+check:test-catalog: 3726 test files in 66 groups, 720 folder lines; OK
+exit 0

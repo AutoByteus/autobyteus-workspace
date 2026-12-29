@@ -1,0 +1,29 @@
+# R4-L5-SIGNOUT: the Antigravity sign-in ends between a Stop and the next message (real agy 1.6.4, gemini-4-hydrogen-medium)
+# Probe: probes/api-signout-probe.e2e.test.ts.txt, run from tests/e2e/runtime/antigravity-runtime/ and removed after; ANTIGRAVITY_CLI_COMMAND = probes/api-signout-agy-wrapper.sh
+# Signed out means: agy gets an empty HOME that holds only this conversation's own files (no credentials), and `open` is stubbed. The real sign-in is not touched.
+# Branch d58becc94b, macOS arm64, 2026-12-25. Look for: the error frame's message, 'offline', and the code recalled after sign-in.
+
+## Run
+t+4.0 s send "Remember this code for later: KIWI-7314. Reply with only the word OK. Do not use any tool."
+t+5.5 s first reply ["OK"]
+t+5.5 s send "Run the shell command `sleep 60` in the foreground, wait for it to finish, then reply with only DONE."
+t+7.5 s Stop done, idle
+t+7.5 s send "What is 2 + 3? Reply with only the number."
+t+10.8 s signed out: statuses ["idle","initializing","running","idle","initializing","running","idle","initializing","offline"]
+t+10.8 s signed out: error frames [{"code":"RUNTIME_COMMAND_FAILED","message":"Antigravity CLI isn't signed in on the node this agent runs on. Sign in to Antigravity CLI in Settings → Agent Runtimes for that node. (Antigravity CLI said: authentication failed or timed out.)","error_scope":null,"error_effect":null,"turn_id":null,"occurred_at":"2026-12-25T12:47:58.001Z"}]
+t+10.8 s signed out: error statuses []
+t+10.8 s signed out: rows added []
+t+10.9 s send "Which code did I ask you to remember? Reply with only the code. Do not use any tool."
+t+18.4 s signed in again: replies ["OK","KIWI-7314"]
+t+18.6 s terminated
+
+## Server line
+AGY_PROGRAM_REOPEN_FAILED run=r4probe_f145965eeca14649b704b5cd51233bc5: RuntimeNotSignedInStartError: Antigravity CLI isn't signed in on the node this agent runs on. Sign in to Antigravity CLI in Settings → Agent Runtimes for that node. (Antigravity CLI said: authentication failed or timed out.)
+
+## Vitest
+ ✓ tests/e2e/runtime/antigravity-runtime/zz-r4-signout-probe.e2e.test.ts (1 test) 18649ms
+     ✓ shows the reason, ends the run, and works again once signed in  18366ms
+      Tests  1 passed (1)
+
+## First attempt, not counted: the empty HOME held no conversation, so agy reported the saved session missing, and my assertion matched the word 'signout' inside the run ID
+t+12.9 s signed out: error frames [{"code":"RUNTIME_COMMAND_FAILED","message":"The saved antigravity_cli session '80cdd355-3cd5-4d1c-bd5b-7f53d85cfd18' of this run no longer exists.","error_scope":null,"error_effect":null,"turn_id":null,"occurred_at":"2026-12-25T12:47:07.556Z"}]

@@ -59,14 +59,14 @@ describe('a delegated run opened from its delegator\'s view (CR-461-044)', () =>
     expect(useRunListStore().entries.map((entry) => entry.runId)).toEqual(['own-run'])
   })
 
-  it('keeps its stream and status through the list\'s poll; a run the user opened that is not listed is torn down as before', async () => {
+  it('keeps its stream and status through the list\'s poll, as does a run the user opened that the list does not hold (autobyteus-69)', async () => {
     useAgentContextsStore().runs.set('worker-run', context('worker-run'))
     useAgentContextsStore().runs.set('own-run', context('own-run'))
     useDelegatedRunsStore().ensureOpen({ kind: 'agent', agentRunId: 'worker-run' })
     const disconnect = vi.spyOn(useAgentRunStore(), 'disconnectAgentStream').mockImplementation(() => undefined)
     await reconcileDiscoveredActiveRuns(emptyList())
-    expect(disconnect).toHaveBeenCalledWith('own-run')
-    expect(disconnect).not.toHaveBeenCalledWith('worker-run')
+    expect(disconnect).not.toHaveBeenCalled()
     expect(useAgentContextsStore().getRun('worker-run')!.state.currentStatus).toBe(AgentStatus.Running)
+    expect(useAgentContextsStore().getRun('own-run')!.state.currentStatus).toBe(AgentStatus.Running)
   })
 })

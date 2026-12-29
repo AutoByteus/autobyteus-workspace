@@ -1,0 +1,58 @@
+Check: IMP-35
+Command: the new step 8 unit tests run against the source of fa1f62646c (failures expected: that source has no row agent, no joins)
+Commit: tests of 0c28ee9964 on source of fa1f62646c
+Environment: Linux 7.0, Node 22, `env -i` with a scratch HOME (no keys, no live providers)
+Date: 2026-12-27
+
+## ir4-red.log
+
+ Test Files  5 failed (5)
+      Tests  16 failed | 121 passed (137)
+   Start at  05:34:53
+   Duration  36.44s (transform 717ms, setup 750ms, import 570ms, tests 514ms, environment 1ms)
+
+     × drops the switch of an agent that has left a ATTACHED Team, another agent at its address or nobody, and switches the others 11ms
+     × drops the switch of an agent that has left a FAILED Team, another agent at its address or nobody, and switches the others 2ms
+     × keeps the switch of an agent that has yet to join an ended Team, and does not ask again by itself 2ms
+     × keeps the switch of a member whose stored run can't be read, and switches nothing by its address 2ms
+     × switches an agent that takes the place of another after the restore, before the reopened binding is answered 2ms
+     × switches an agent that is new at its address after the restore, before the reopened binding is answered 1ms
+     × switches an agent that takes the place of another after the restore, before a Continue's turn 1ms
+     × switches an agent that is new at its address after the restore, before a Continue's turn 1ms
+     × rebuilds the lookup rows of an ended binding that are missing, and observes only the open bindings (SR-008) 18ms
+     × closes only target admission, drains an admitted call, stops the worker, then recovers, activates and dispatches with the worker stopped 72ms
+     × keeps one switch per conversation, written and replaced with the Save that asks for it 14ms
+     × writes a Reset's switches too, also when there was no saved choice to remove 10ms
+     × removes whichever switch a conversation has when no time is named (a pick), and no other conversation's 8ms
+     × writes a switch for each changed leaf of the entry, whatever members a binding has now, naming the leaf's agent 10ms
+     × names the agent of an agent's binding too 3ms
+     × counts each conversation once: not switched before waiting before switched, unchanged not at all, by reason 2ms
+ FAIL  tests/unit/application-orchestration/application-conversation-switch-store.test.ts > ApplicationConversationSwitchStore (waiting switches, autobyteus-98) > keeps one switch per conversation, written and replaced w
+AssertionError: expected [ { bindingId: 'b1', …(5) } ] to deeply equal [ { bindingId: 'b1', …(6) } ]
+ FAIL  tests/unit/application-orchestration/application-conversation-switch-store.test.ts > ApplicationConversationSwitchStore (waiting switches, autobyteus-98) > writes a Reset's switches too, also when there was no sav
+AssertionError: expected [ { bindingId: 'b1', …(5) } ] to deeply equal [ { bindingId: 'b1', …(6) } ]
+ FAIL  tests/unit/application-orchestration/application-conversation-switch-store.test.ts > ApplicationConversationSwitchStore (waiting switches, autobyteus-98) > removes whichever switch a conversation has when no time
+AssertionError: expected [ { bindingId: 'b2', …(5) } ] to deeply equal [ { bindingId: 'b2', …(6) } ]
+ FAIL  tests/unit/application-orchestration/application-launch-save-service.test.ts > ApplicationLaunchSaveService: Save and Reset (autobyteus-98) > writes a switch for each changed leaf of the entry, whatever members a
+AssertionError: expected [ [ '/writer', undefined ] ] to deeply equal [ [ '/writer', 'def-/writer' ], …(1) ]
+ FAIL  tests/unit/application-orchestration/application-launch-save-service.test.ts > ApplicationLaunchSaveService: Save and Reset (autobyteus-98) > names the agent of an agent's binding too
+AssertionError: expected [ { bindingId: 'b1', …(5) } ] to match object [ { bindingId: 'b1', …(2) } ]
+ FAIL  tests/unit/application-orchestration/application-launch-save-service.test.ts > ApplicationLaunchSaveService: Save and Reset (autobyteus-98) > counts each conversation once: not switched before waiting before switc
+AssertionError: expected { switched: 1, waiting: 2, …(1) } to deeply equal { switched: 2, waiting: 2, …(1) }
+ FAIL  tests/unit/application-orchestration/application-orchestration-recovery-service.test.ts > ApplicationOrchestrationRecoveryService > rebuilds the lookup rows of an ended binding that are missing, and observes only
+AssertionError: expected "vi.fn()" to not be called at all, but actually been called 1 times
+ FAIL  tests/unit/application-orchestration/application-reentry-service.test.ts > ApplicationReentryService application-tool participant lifecycle > closes only target admission, drains an admitted call, stops the worker
+AssertionError: expected [ 'app-a.recovery.resume', …(3) ] to deeply equal [ 'app-a.recovery.resume', …(4) ]
+ FAIL  tests/unit/application-orchestration/application-run-binding-continuation-service.test.ts > ApplicationRunBindingContinuationService: whose waiting switch it is (autobyteus-98 DS-005) > drops the switch of an agen
+ FAIL  tests/unit/application-orchestration/application-run-binding-continuation-service.test.ts > ApplicationRunBindingContinuationService: whose waiting switch it is (autobyteus-98 DS-005) > drops the switch of an agen
+AssertionError: expected [ { kind: 'switched' }, …(2) ] to deeply equal [ { kind: 'already' }, …(2) ]
+ FAIL  tests/unit/application-orchestration/application-run-binding-continuation-service.test.ts > ApplicationRunBindingContinuationService: whose waiting switch it is (autobyteus-98 DS-005) > keeps the switch of an agen
+AssertionError: expected [ { kind: 'switched' }, …(2) ] to deeply equal [ { kind: 'joins' }, …(2) ]
+ FAIL  tests/unit/application-orchestration/application-run-binding-continuation-service.test.ts > ApplicationRunBindingContinuationService: whose waiting switch it is (autobyteus-98 DS-005) > keeps the switch of a membe
+AssertionError: expected [ { kind: 'switched' } ] to deeply equal [ { kind: 'refused', …(1) } ]
+ FAIL  tests/unit/application-orchestration/application-run-binding-continuation-service.test.ts > ApplicationRunBindingContinuationService: whose waiting switch it is (autobyteus-98 DS-005) > switches an agent that take
+ ❯ tests/unit/application-orchestration/application-run-binding-continuation-service.test.ts (102 tests | 8 failed) 216ms
+ ❯ tests/unit/application-orchestration/application-orchestration-recovery-service.test.ts (6 tests | 1 failed) 114ms
+ ❯ tests/unit/application-orchestration/application-reentry-service.test.ts (5 tests | 1 failed) 80ms
+ ❯ tests/unit/application-orchestration/application-conversation-switch-store.test.ts (6 tests | 3 failed) 67ms
+ ❯ tests/unit/application-orchestration/application-launch-save-service.test.ts (18 tests | 3 failed) 36ms

@@ -120,7 +120,11 @@ credentials. Added accounts have their own private vendor home or config
 folder. Only specified settings link to the user's normal folder.
 Conversations are never shared between accounts, and nothing is written
 into the user's normal folder. Deleting an account's folder never follows a
-link. If the node cannot read the selection and an added folder exists, it
+link. The account in use changes only on the user's word: by his own action on
+Settings -> Agent Runtimes or the phone, or by an agent he asked
+(`switch_agent_runtime_account`, see
+[Agent Runtimes tools](agent_tools.md#agent-runtimes-tool)). Nothing switches by
+itself. If the node cannot read the selection and an added folder exists, it
 refuses a start rather than guessing.
 
 Each run knows its process account (account, sign-in revision, identity)
@@ -133,27 +137,36 @@ account was signed in again since (`RuntimeAccounts.isOutdated`). A reading
 that finds another person after a sign-in also makes the runs started in
 between outdated.
 
-- **The stop.** After a Switch, a sign-in on a listed line, such a reading
-  and before Remove, `RuntimeAccountRunStopper` stops every outdated run of
+- **The stop.** After a Switch (the page's or an agent's; an asking agent on
+  the switched runtime is stopped last, after its turn:
+  [After an account change](restart_resume.md#after-an-account-change)), a
+  sign-in on a listed line, such a reading
+  and before Remove, `RuntimeAccountRestart` stops every outdated run of
   the runtime, idle or working, each through its owner: its live root, or
   `AgentRunService`. The interrupt waits at most 10 seconds for the
   program's answer, then the run is released. The mutation answers how
-  many working agents were stopped and how many could not be.
+  many could not be stopped.
+- **Continuing.** Runs that were working, and runs that had stopped at the
+  usage limit of the account that was left, then continue by themselves with
+  the account change notice, and so does an asking agent whose turn failed;
+  idle ones are not woken. See
+  [After an account change](restart_resume.md#after-an-account-change).
 - **A run that could not be stopped** takes no input: a message is refused
   with an error. The user's Stop, or another Switch or Remove, ends it once
   its program answers.
-- **The next message** starts the run on the account in use.
+- **The next input** starts the run on the account in use.
   `conversation_account.json` in the run's folder says on which account and
   identity its vendor conversation was begun. If that is another one, no
   program is asked to reopen it: the run continues in a new conversation
   whose first input tells the agent to read its work journal (the renewal
-  of a lost session). A run nobody spoke with simply starts new.
+  of a lost session). A run nobody spoke with simply starts new, as at any
+  start of such a run ([Run History](run_history.md)).
 - **A start that a change overtook** is repeated by the owner of the start
   (`StandaloneAgentRunLifecycleService`, `ConfiguredAgentExecutionHandle`)
   before its message is posted, so the message arrives once, on the account
   in use.
 - **An application's bound run** must stay live: it is started again right
-  after the stop. The application keeps its binding and event stream. If
+  after the stop. The platform does not continue it. The application keeps its binding and event stream. If
   that start fails, the application can reopen its binding.
 
 A failed turn stores only the opaque identity id, never an email. A card resolves
@@ -251,8 +264,14 @@ installed version. A failed sign-in read gives `UNKNOWN`.
   sign-in, discarding an unconfirmed Add or reporting the outcome.
   An interrupted Add has a pending marker for cleanup on restart.
 - `useAgentRuntimeAccount` checks the chosen sign-in before switching, then
-  stops the runtime's outdated runs. It answers `workingAgentsStopped` and
-  `agentsNotStopped`; neither undoes the switch.
+  stops the runtime's outdated runs. It and the tool
+  `switch_agent_runtime_account` are one switch,
+  `AgentRuntimeStatusService.useAccount`; on a runtime nothing has checked since
+  the start it reads the installed version first, so it also works when nobody
+  opened the page. It answers `agentsNotStopped`, which does
+  not undo the switch. The runs that were working, or had stopped at the usage
+  limit, then continue
+  ([After an account change](restart_resume.md#after-an-account-change)).
   `removeAgentRuntimeAccount` refuses the user's own or active account. It
   stops outdated runs first and refuses while one could not be stopped
   (`ACCOUNT_AGENTS_NOT_STOPPED`). Only then does it sign out and delete the
@@ -374,17 +393,20 @@ the port.
 
 ## Application Launch Readiness
 
+The launch check (`application-launch-host-capability-validator.ts`) runs at the
+standalone host's start. In AutoByteus, opening, saving and starting an
+application ask no agent runtime; a runtime that cannot run an application's
+agent fails that agent's start or turn with its own reason (autobyteus-68,
+[`application_orchestration.md`](./application_orchestration.md)). The check's
 `application-provider-credential-readiness-adapter.ts` reads runtime sign-in
 through `AgentRuntimeSignInReader` (built in
 `create-application-orchestration-services.ts`) instead of running its own
 commands: Codex per workspace, and Claude, Antigravity and Grok by their own
 login, once per process and runtime (authority `runtime_sign_in`; autobyteus-774).
-A signed-out reading is a missing sign-in (`SIGN_IN_REQUIRED`); an unknown
-reading is not configured with no cause. A Claude status read that times out
-takes 10 s and gives the reason "Command timed out after 10000ms.". The
-launch check (`application-launch-host-capability-validator.ts`) reports a
-runtime whose availability is signed out (Antigravity's `agy models`) as
-`RUNTIME_AUTHENTICATION_UNAVAILABLE` with `SIGN_IN_REQUIRED`, not as
+A signed-out or unknown reading is not configured, with its reason. A Claude
+status read that times out takes 10 s and gives the reason "Command timed out
+after 10000ms.". The check reports a runtime whose availability is signed out
+(Antigravity's `agy models`) as `RUNTIME_AUTHENTICATION_UNAVAILABLE`, not as
 unavailable, as normal launches do. On a relayed node the reader's relayed
 reading decides: Antigravity requires the Gemini relay with an API key.
 
@@ -477,9 +499,31 @@ gives: install → left out; sign-in → `signIn: "not checked"`; models →
 `"unknown: …"` (an empty model list is never "no models"); limits →
 `"unknown: …"`.
 
+### Accounts and their limits
+
+A limit belongs to the account it was read for; what can run now belongs to the
+runtime. The service reads into that model (`runtime-reading.ts`:
+`RuntimeReading` with the `AccountReading` of the account in use; an account
+reading is made by `runtime-account-read.ts` in two steps, sign-in with the
+reported identity recorded, then limits), and two answers are views of it:
+
+- **By runtime** (`AvailableAgentRuntimesReport`): what this node can run now,
+  with the limits of the account in use on the runtime's entry. Its readers ask
+  exactly that: the page, the conversation cards, Model Routing, the launch
+  usability rule, peers and every agent without the switch tool. It names no
+  account.
+- **By account** (`AccountsReport`, `readAccounts`, autobyteus-979): for an
+  agent whose tools include `switch_agent_runtime_account`, on its own node. A
+  runtime that runs on an account (its own sign-in, not an API key or a relay)
+  holds `accountInUse` and `otherAccounts`, each with its own limits, and has no
+  limits on its entry. The other accounts are read in parallel after the node's
+  shared read, for that caller only, each within the sign-in and limits caps; an
+  account that is signed out or cannot be read says so in its own place. They
+  carry no models. Nothing is switched and no tokens are spent.
+
 **Limits** (`AgentRuntimeStrategy.readUsageLimits`, parsers in
-`usage-limits/`; plans, tiers, credits, account data and vendor texts are
-dropped):
+`usage-limits/`; plans, tiers, credits and vendor texts are dropped, and only
+the by-account answer names accounts):
 
 | Runtime | Source (0 tokens) | Limits | A model is blocked when |
 | --- | --- | --- | --- |
@@ -505,30 +549,36 @@ used-up limits covering it). AutoByteus providers are read by
 
 - Unit: `tests/unit/runtime-management/agent-runtime-installs/` (the store,
   shims, state, private Node, catalog, policy and `AgentRuntimeNodeInstalls`
-  over fake image programs, a fake Node tarball and fake installs),
+  over fake image programs, a fake Node tarball and fake installs; version
+  order, a user's own installs, the update offer and automatic updates),
   `tests/unit/update-notifications/agent-runtime-rollback-notifications.test.ts`
   (C-11 with the real update pass),
-  `tests/unit/runtime-management/agent-runtimes/` (including
+  `tests/unit/runtime-management/agent-runtimes/` (the page's status service,
+  its sign-in terminal and vendor processes),
+  `tests/unit/runtime-management/runtime-accounts/`,
+  `tests/unit/runtime-management/runtime-availability/` (the availability
+  service, the probe time bound, read deadlines, each runtime's strategy, and
   `usage-limits/`, from the recorded answers in
-  `tests/fixtures/usage-limits/`), `tests/unit/available-agent-runtimes/`
+  `tests/fixtures/usage-limits/`),
+  `tests/unit/available-agent-runtimes/`
   (service, concurrency, matching, dependency direction),
-  `tests/unit/api/graphql/runtime-management/agent-runtimes-resolver.test.ts`,
+  `tests/unit/api/graphql/agent-runtimes-page/agent-runtimes-resolver.test.ts`,
   `tests/unit/application-platform/`.
 - E2E on a real studio server with scripted CLIs
   (`tests/fixtures/agent-runtimes-fake-cli.mjs`, selected through
   `CODEX_APP_SERVER_COMMAND`, `CLAUDE_CODE_EXECUTABLE_PATH`,
   `ANTIGRAVITY_CLI_COMMAND`, `GROK_BUILD_COMMAND`):
-  `tests/e2e/runtime/runtime-management/agent-runtimes-graphql.e2e.test.ts` and
-  `tests/e2e/runtime/runtime-management/agent-runtimes-running-agents.e2e.test.ts` (the latter
+  `tests/e2e/runtime/agent-runtimes-page/agent-runtimes-graphql.e2e.test.ts` and
+  `tests/e2e/runtime/agent-runtimes-page/agent-runtimes-running-agents.e2e.test.ts` (the latter
   needs `pnpm test:integration:prepare` for Brief Studio), and
-  `tests/e2e/runtime/runtime-management/available-agent-runtimes-graphql.e2e.test.ts` (AAR-01…06:
+  `tests/e2e/runtime/runtime-availability/available-agent-runtimes-graphql.e2e.test.ts` (AAR-01…06:
   the `availableAgentRuntimes` answer with 0 tokens, sign-in and install rules,
   step time-outs, the tool over Agent Tools MCP and shared reads, no secrets
   in any output, discovered providers; provider endpoints, LM Studio and a
   custom endpoint are answered by an in-process stub). Run them with a
   clean environment and a temporary `HOME`, so no real account is read.
 - Live (gated, real signed-in CLIs, spends model tokens):
-  `tests/e2e/runtime/runtime-management/available-agent-runtimes-live-agents.e2e.test.ts`: per
+  `tests/e2e/runtime/runtime-availability/available-agent-runtimes-live-agents.e2e.test.ts`: per
   enabled runtime (`RUN_CODEX_E2E`, `RUN_CLAUDE_E2E`, `RUN_AGY_E2E`,
   `RUN_GROK_E2E`; AutoByteus with `RUN_LMSTUDIO_E2E` or `RUN_DEEPSEEK_E2E`, the
   key from `AUTOBYTEUS_TEST_VAULT`), LR-1 an agent without the

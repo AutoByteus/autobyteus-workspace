@@ -50,7 +50,6 @@ This directory mirrors the module documentation layout used in `autobyteus-serve
 | Prompt Engineering | [prompt_engineering.md](./prompt_engineering.md) |
 | Run History | [run_history.md](./run_history.md) |
 | Computers (disposable desktops an agent creates, uses and removes, plain or with AutoByteus; their screens in Studio) | [computers.md](./computers.md) |
-| Desktop Control (agents see and operate the user's own desktop, through the extension of that role) | [desktop-control.md](./desktop-control.md) |
 | Private network (the caller socket, visibility, Found lists, the network relay, local DNS-SD discovery) | [private_network.md](./private_network.md) |
 | Search | [search.md](./search.md) |
 | Secret Management | [secret_management.md](./secret_management.md) |
@@ -76,8 +75,7 @@ This directory mirrors the module documentation layout used in `autobyteus-serve
   `token_usage_run_runtime_models` as one row per AgentRun and runtime model.
   A separate compact UTC daily projection serves observation-time analytics and
   advances atomically with changed run folds; it never backfills lifetime rows.
-  Released ledger tables and decoders are migration-only, not current runtime
-  accounting or analytics sources.
+  The released ledger table is not a runtime accounting or analytics source.
 - GraphQL resolvers in `src/api/graphql/types` are thin adapters over services.
 - Startup registration and background initialization run through `src/startup`.
 - Application bundles, orchestration, backend API gateway, engine lifecycle, and app storage now have separate authoritative owners instead of one mixed application subsystem.

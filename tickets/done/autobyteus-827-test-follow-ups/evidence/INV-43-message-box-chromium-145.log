@@ -1,0 +1,21 @@
+Check: INV-43-message-box-chromium-145
+Command: (cd autobyteus-web) PLAYWRIGHT_BROWSERS_PATH=/Users/normy/Library/Caches/ms-playwright pnpm test:e2e:application-chat-message-box --output-dir=/tmp/827-mb-145
+Commit: 1b88350f44
+Node: v22.23.1  Load: 161.32 157.17 168.04
+Tue Dec 29 10:18:07 CET 2026
+! Corepack is about to download https://registry.npmjs.org/pnpm/-/pnpm-10.28.1.tgz
+
+> autobyteus@1.5.22-beta.4 test:e2e:application-chat-message-box /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-827-test-follow-ups/autobyteus-web
+> node tests/e2e/app-pages/application-chat-message-box-probe.mjs --output-dir=/tmp/827-mb-145
+
+Fail MB-06 border-box 1280x850 at 0.91: 6 lines: 1 px higher than the box
+Fail MB-06 content-box 1280x850 at 0.91: 6 lines: 1 px higher than the box
+Fail MB-06 border-box 390x720 at 0.91: 3 lines: 1 px higher than the box; long wrapping line: 1 px higher than the box
+Fail MB-06 content-box 390x720 at 0.91: 3 lines: 1 px higher than the box; long wrapping line: 1 px higher than the box
+Fail MB-06 border-box 320x575 at 0.91: 3 lines: 1 px higher than the box
+Fail MB-06 content-box 320x575 at 0.91: 3 lines: 1 px higher than the box
+6 of 97 cases failed
+Fail: /tmp/827-mb-145/result.json
+ ELIFECYCLE  Command failed with exit code 1.
+exit 1
+Tue Dec 29 10:18:19 CET 2026

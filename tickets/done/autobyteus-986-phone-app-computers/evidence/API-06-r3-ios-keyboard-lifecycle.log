@@ -1,0 +1,28 @@
+Check: round 3, API-06: iPhone keyboard (CR-004 change), leaving the app and locking the phone
+Command: bash ios-run.sh r3-kb lan "Computer Desk" current <computer> testNKeyboardStaysOpenAndStaysAway testDLeavingTheAppWithThePagePicture testELockingThePhoneDuringControl (temporary XCUITest; the fourth test of that run, testO, failed because this round's node had no listed run yet: see API-14-r3)
+Commit: e373138023 (product code of 11eca44540; fix c31068982a)
+Environment: macOS arm64; iOS 26.1 simulator, iPhone 17; phone bundle built with build:mobile-web; journey node over LAN; real computer
+Date: 2026-12-28
+Note: XCUITest taps, two-finger pinch apart and XCUITest typing into the iOS keyboard; not a real finger. "cannot aim" = that target was hidden by the keyboard or off the picture, so no tap was made. Every tap made is checked on the computer.
+
+AC-013 open while away: []; new streams after return: 1
+Test Case '-[AutoByteusMobileUITests.Tmp986UITests testDLeavingTheAppWithThePagePicture]' passed (79.836 seconds).
+UC-008 open while locked: []; after unlock: ["view"]
+Test Case '-[AutoByteusMobileUITests.Tmp986UITests testELockingThePhoneDuringControl]' passed (50.625 seconds).
+ok a tap on the field, keyboard closed: aimed y=367, arrived on f
+ok a tap on the button with the keyboard open: aimed y=437, arrived on b
+cannot aim: a tap on the tap target with the keyboard open
+ok a tap on the field with the keyboard open: aimed y=350, arrived on f
+ok the field again, keyboard open: aimed y=350, arrived on f
+two fingers 0 scale 1.8: field box was Optional((0.0, 325.0, 172.0, 50.0)), now Optional((0.0, 288.0, 163.0, 67.0)), presses 0, keyboard open true
+ok a tap on the tap target after the keyboard was put away: aimed y=571, arrived on c
+ok a tap on the button after the keyboard was put away: aimed y=438, arrived on b
+ok a tap on the field after the keyboard was put away: aimed y=321, arrived on f
+cannot aim: a tap on the tap target sideways
+ok a tap on the button sideways: aimed y=167, arrived on b
+sideways: keyboard open before the tap=true, after=true, tapped=true
+upright again: keyboard open=true
+full screen from the keyboard: keyboard open=false, app (874.0, 402.0)
+ok a tap on the tap target in full screen: aimed y=226, arrived on c
+press Show controls at frame (459.0, 0.0, 116.0, 28.0), app (874.0, 402.0)
+Test Case '-[AutoByteusMobileUITests.Tmp986UITests testNKeyboardStaysOpenAndStaysAway]' passed (87.732 seconds).

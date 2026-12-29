@@ -1,0 +1,42 @@
+==== excerpt of /tmp/1002-checks/IMP-02-build-mobile.log
+# check: IMP-02
+# command: (cd <repository root>; pnpm -C autobyteus-web build:mobile-web)
+# commit: 346a6e9175
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-29 07:59 CET, load 32.72 33.30 32.06
+exit 0
+
+==== excerpt of /tmp/1002-checks/IMP-02-phone-3.log
+# check: IMP-02
+# command: (cd <repository root>; pnpm -C autobyteus-web test:e2e:mobile-shell --cases=MSP-28,MSP-29,MSP-30,MSP-89,MSP-1002-1,MSP-1002-2,MSP-688-1,MSP-688-2,MSP-685-1,MSP-44,MSP-45,MSP-46 --output-dir=/tmp/1002-checks/phone-3)
+# commit: 52cd33cc08
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-29 08:10 CET, load 24.63 30.56 31.34
+> autobyteus@1.5.22-beta.4 test:e2e:mobile-shell <worktree>/autobyteus-web
+> node tests/e2e/phone/mobile-shell-probe.mjs --cases=MSP-28,MSP-29,MSP-30,MSP-89,MSP-1002-1,MSP-1002-2,MSP-688-1,MSP-688-2,MSP-685-1,MSP-44,MSP-45,MSP-46 --output-dir=/tmp/1002-checks/phone-3
+[mobile-shell] MSP-685-1 …
+[mobile-shell] MSP-685-1 Pass
+[mobile-shell] MSP-688-1 …
+[mobile-shell] MSP-688-1 Pass
+[mobile-shell] MSP-688-2 …
+[mobile-shell] MSP-688-2 Pass
+[mobile-shell] MSP-28 …
+[mobile-shell] MSP-28 Pass
+[mobile-shell] MSP-29 …
+[mobile-shell] MSP-29 Pass
+[mobile-shell] MSP-1002-1 …
+[mobile-shell] MSP-1002-1 Pass
+[mobile-shell] MSP-30 …
+[mobile-shell] MSP-30 Pass
+[mobile-shell] MSP-89 …
+[mobile-shell] MSP-89 Pass
+[mobile-shell] MSP-1002-2 …
+[mobile-shell] MSP-1002-2 Pass
+[mobile-shell] MSP-44 …
+[mobile-shell] MSP-44 Pass
+[mobile-shell] MSP-45 …
+[mobile-shell] MSP-45 Pass
+[mobile-shell] MSP-46 …
+[mobile-shell] MSP-46 Pass
+mobile-shell probe: Pass
+exit 0

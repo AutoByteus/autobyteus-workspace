@@ -97,6 +97,8 @@ folder is removed when the launch is released, after its process stopped.
   them allow. A write to the agent's semantic memory folder or the node's global one
   ([Agent Memory](./agent_memory.md#semantic-memory)) is outside that sandbox, so with auto-execute off it asks an escalation; dsh has no option to add a writable folder.
 - **Stop:** `session/cancel` ends the turn and its command.
+- **A message to a busy agent** waits for the turn to end (see
+  [When A Busy Agent Reads A Message](./agent_execution.md#when-a-busy-agent-reads-a-message)).
 
 ## Models
 

@@ -1,0 +1,9 @@
+==== excerpt of /private/tmp/ab950.WbG2F3/logs/IMP-59-web-typecheck.log
+# check: IMP-59
+# command: (cd <repository root>; caffeinate -i pnpm -C autobyteus-web typecheck)
+# commit: ab07820624
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-25 18:50 CET, load 17.95 9.20 13.88
+[typecheck] production errors: 0; test-file errors: 84 in 34 files (baseline 84 in 34 files)
+[typecheck] PASS
+exit 0

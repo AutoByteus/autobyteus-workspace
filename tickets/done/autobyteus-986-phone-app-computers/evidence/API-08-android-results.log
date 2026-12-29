@@ -1,0 +1,89 @@
+Check: Android journey, result lines of each run in order
+Command: node android.mjs <worktree> emulator-5590 9333 <stack dir> <out> <computer> <steps> (temporary driver: adb input tap/swipe, touchscreen events for two fingers, taps on Gboard's keys)
+Commit: ba01e95da3 (code 0f588502d2)
+Environment: ENV-4, Android 15 (API 35) emulator 1080x2400, AutoByteus Android app (assembleDebug), Gboard; journey node over LAN
+Date: 2026-12-28
+Note: android-2 failed on my gesture event names; android-3/4 type: keys tapped by position (the UI dump lists no Gboard keys); android-11 back failed on Android's first-time 'Viewing full screen' notice, rerun in android-13.
+
+== run android-1
+step pair
+step openApp
+step picture
+ok AC-001 the picture is live in the page over one view stream
+done pair,openApp,picture
+
+== run android-2
+step takeOver
+ok AC-002 the viewer opened in Control with one stream
+ok the viewer is titled with the application's name
+step type
+FAILED two fingers zoomed the picture: {"viewer":{"mode":"control","full":"false","title":"Computer Desk","fit":false,"keyboard":true,"status":"Connected · Control"},"innerHeight":839,"visual":839,"dpr":2.625,"path":"/mobile/"}
+
+== run android-3
+step type
+ok two fingers zoomed the picture
+ok AC-002 a tap on the field arrived once
+keyboard keys seen 0 
+FAILED no key for h: 
+
+== run android-4
+step takeOver
+ok AC-002 the viewer opened in Control with one stream
+ok the viewer is titled with the application's name
+step type
+ok two fingers zoomed the picture
+ok AC-002 a tap on the field arrived once
+ok AC-002 the field is above the keyboard
+FAILED timed out: the button pressed (false)
+
+== run android-11
+step gestures
+ok AC-005 round 0: no press from two fingers, then one tap at its place
+ok AC-005 round 1: no press from two fingers, then one tap at its place
+ok AC-005 round 2: no press from two fingers, then one tap at its place
+ok AC-005 round 3: no press from two fingers, then one tap at its place
+ok AC-005 round 4: no press from two fingers, then one tap at its place
+ok AC-005 round 5: no press from two fingers, then one tap at its place
+ok AC-005 round 6: no press from two fingers, then one tap at its place
+ok AC-005 round 7: no press from two fingers, then one tap at its place
+ok AC-005 round 8: no press from two fingers, then one tap at its place
+ok AC-005 round 9: no press from two fingers, then one tap at its place
+AC-005 rounds 0: gesture 0, tap 1 on c | 1: gesture 0, tap 1 on c | 2: gesture 0, tap 1 on c | 3: gesture 0, tap 1 on c | 4: gesture 0, tap 1 on c | 5: gesture 0, tap 1 on c | 6: gesture 0, tap 1 on c | 7: gesture 0, tap 1 on c | 8: gesture 0, tap 1 on c | 9: gesture 0, tap 1 on c
+step back
+FAILED timed out: out of full screen (false)
+
+== run android-13
+step back
+ok AC-003 from full screen, Android back leaves full screen first
+ok AC-003 Android back gives the computer back: the page's picture and Control again, one view stream
+step away
+ok AC-013 the page's picture stopped while locked and is live again without a tap
+step awayInControl
+ok AC-002 the viewer opened in Control with one stream
+ok the viewer is titled with the application's name
+ok UC-008 the viewer comes back in View only
+step sideways
+ok AC-002 the viewer opened in Control with one stream
+ok the viewer is titled with the application's name
+ok sideways the picture stays fitted in Control and a tap arrives once
+done back,away,awayInControl,sideways
+
+== run android-14
+step openApp
+step picture
+ok AC-001 the picture is live in the page over one view stream
+step earlierTap
+ok AC-009 the earlier SDK's page shows the picture and takes a tap; no viewer opens
+done openApp,picture,earlierTap
+
+== run android-15
+step openApp
+step picture
+ok AC-001 the picture is live in the page over one view stream
+step dragThenTap
+drag on the picture round 0: viewer open after 1 tap(s)
+drag on the title round 1: viewer open after 1 tap(s)
+drag on the picture round 2: viewer open after 1 tap(s)
+drag on the title round 3: viewer open after 1 tap(s)
+drag on the picture round 4: viewer open after 1 tap(s)
+done openApp,picture,dragThenTap

@@ -164,6 +164,10 @@ import {
   splitFeaturedCatalogDefinitions,
 } from '~/utils/catalog/featuredCatalogItems';
 import { buildAgentDefinitionOriginSections } from '~/utils/catalog/agentDefinitionOriginGroups';
+import { useApplicationStore } from '~/stores/applicationStore';
+import { useExtensionsStore } from '~/stores/extensionsStore';
+import { useLocalization } from '~/composables/useLocalization';
+import { extensionNameOf } from '~/utils/extensionKit';
 import { normalizeDefinitionOwnershipScope } from '~/utils/definitionOwnership';
 
 const emit = defineEmits(['navigate']);
@@ -174,6 +178,9 @@ const { addToast } = useToasts();
 const { deleteResult } = storeToRefs(agentDefinitionStore);
 const serverSettingsStore = useServerSettingsStore();
 const { $t } = useNuxtApp();
+const { resolvedLocale } = useLocalization();
+const extensionsStore = useExtensionsStore();
+const applicationStore = useApplicationStore();
 
 const agentDefinitions = computed(() => agentDefinitionStore.agentDefinitions);
 const discoverableAgentDefinitions = computed(() => agentDefinitions.value.filter(
@@ -212,18 +219,26 @@ const filteredAgentDefinitions = computed(() => {
     const name = agent.name?.toLowerCase() ?? '';
     const description = agent.description?.toLowerCase() ?? '';
     const ownerTeamName = agent.ownerTeamName?.toLowerCase() ?? '';
-    const ownerApplicationName = agent.ownerApplicationName?.toLowerCase() ?? '';
+    // The shown name and the application's own: either finds its agents.
+    const recordedApplicationName = agent.ownerApplicationName ?? '';
+    const ownerApplicationNames = [applicationStore.nameOf(agent.ownerApplicationId, recordedApplicationName), recordedApplicationName].join('\n').toLowerCase();
     const ownerPackageId = agent.ownerPackageId?.toLowerCase() ?? '';
     const tools = (agent.toolNames ?? []).join(' ').toLowerCase();
     const skills = (agent.skillNames ?? []).join(' ').toLowerCase();
+    // Its ticked extensions: their names, and the names of their tools and skills.
+    const extensions = (agent.extensionIds ?? []).flatMap((id) => {
+      const item = extensionsStore.itemOf(id);
+      return [extensionNameOf(item, id, String(resolvedLocale.value ?? 'en')), ...item?.agentTools ?? [], ...item?.agentSkills ?? []];
+    }).join(' ').toLowerCase();
     return (
       name.includes(lowerCaseQuery)
       || description.includes(lowerCaseQuery)
       || ownerTeamName.includes(lowerCaseQuery)
-      || ownerApplicationName.includes(lowerCaseQuery)
+      || ownerApplicationNames.includes(lowerCaseQuery)
       || ownerPackageId.includes(lowerCaseQuery)
       || tools.includes(lowerCaseQuery)
       || skills.includes(lowerCaseQuery)
+      || extensions.includes(lowerCaseQuery)
     );
   });
 });
@@ -246,7 +261,9 @@ const regularAgentDefinitions = computed(() => (
   splitAgentDefinitions.value.regularDefinitions
 ));
 
-const originSections = computed(() => buildAgentDefinitionOriginSections(regularAgentDefinitions.value));
+const originSections = computed(() => buildAgentDefinitionOriginSections(
+  regularAgentDefinitions.value, applicationStore.nameOf, String(resolvedLocale.value ?? 'en'),
+));
 const hasOriginSections = computed(() => (
   originSections.value.applicationGroups.length > 0
   || originSections.value.sharedAgentDefinitions.length > 0
@@ -261,6 +278,11 @@ const formatAgentCount = (count: number): string => (
     ? $t('agents.components.agents.AgentList.agentCountSingular', { count })
     : $t('agents.components.agents.AgentList.agentCountPlural', { count })
 );
+
+// The cards and the search name an agent's ticked extensions, so the node's extensions are read when one has a tick.
+watch(() => agentDefinitions.value.some((definition) => definition.extensionIds?.length), (ticked) => {
+  if (ticked) void extensionsStore.readList();
+}, { immediate: true });
 
 onMounted(() => {
   // Fetch main agent definitions

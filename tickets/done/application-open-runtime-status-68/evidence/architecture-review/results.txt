@@ -1,0 +1,59 @@
+2026-12-29, architecture review round 1, Node 22, base commit aae0b37b50 with design commit 8fba2ec491
+
+silent-claude-probe.mjs (the same calls, run from a scratch copy)
+  still waiting after 300 s
+
+short-reads-simulation.mjs (DS-005 and DS-003 as written; the durations are the readers' own limits in the code)
+  one runtime, signed out, answers in 1 s                        DONE after 2 s asks 1 reads 2
+  one runtime silent 120 s (Codex)                               DONE after 120 s asks 1 reads 61
+  Codex silent 120 s + another signed out (1.5 s)                DONE after 122 s asks 1/11 reads 62
+  Codex silent 120 s + Antigravity silent 30 s                   DONE after 120 s asks 1/3 reads 61
+  Codex silent 120 s + Grok silent 90 s                          DONE after 912 s asks 7/9 reads 457
+  Antigravity silent 30 s + Grok silent 90 s                     DONE after 198 s asks 5/2 reads 100
+  Codex 120 + Antigravity 30 + Grok 90                           DONE after 912 s asks 7/22/9 reads 457
+  account file cannot be read (answer has no identity, not kept) DONE after never (30 min) asks 901 reads 901
+
+module cycles, own stubs of the planned imports in a throwaway clone (check.mjs --base <design commit>)
+  exit 0; new reciprocal folder pairs: 0; one cyclic group of autobyteus-server-ts/src grows from 451 to 453 files
+
+2026-12-29, architecture review round 2, Node 22, design commit 413383e58d, server built from the base commit
+
+local-model-server-recovery.mjs (a scripted Ollama, the server's own ModelAvailabilityService, asked as the reader would ask)
+  server not running, then started:   first ask fails; second and third ask fail without a request; available after a forced load
+  server silent, then answering:      first ask ends by its deadline; the second joins the lost request and ends the same way;
+                                      after the lost request has ended the third fails at once, without a request
+  the same with a forced load:        the second ask is "available", also while the lost request is still open
+
+the Solution Designer's probes, run again
+  reading-rules.mjs                   as recorded: DONE with the slowest runtime, one ask each
+  silent-claude-with-end.mjs          as recorded: ended by its deadline after 3.0 s, twice; no program left
+
+module cycles, own stubs of the revised plan in a throwaway clone
+  exit 0; new reciprocal folder pairs: 0; the cyclic group of autobyteus-server-ts/src 451 -> 453 files;
+  one new type edge application-platform/execution -> agent-execution/backends (AR-008)
+
+2026-12-29, architecture review round 3, Node 22, design commit 38a0e3503b, server built from the base commit
+(the probes of rounds 1 and 2 belong to the dropped design and are kept as history)
+
+start-model-not-offered.mts (scripted Codex app-server that offers one model; the application saved another)
+  build as it is, agent                 readiness HOST_REQUIREMENT_MISSING; start refused; no turn
+  build as it is, team                  the same
+  check taken out, agent                readiness RUNNABLE; start 200; the turn is sent with the model that is not offered
+  check taken out, team                 start refused: RUN_MODEL_NOT_OFFERED, "probe can't start: its saved model ... is not offered by Codex App Server now."
+
+prototype of the Codex client part in a scratch copy of the build (removed), 4 cases x 18 timings of the first request
+  exit code 127                         always "isn't installed"; no uncaught exception
+  exit code 1                           always "closed unexpectedly (1)"
+  missing program / missing folder      remembered error looked at first: always the right sentence;
+                                        only when the process object is gone: at 2 of 18 timings the request waits for its time limit
+  errors of the closed stdin            heard by the listener 11 times
+
+module cycles, own stubs of the planned edges in a throwaway clone
+  exit 0; new reciprocal folder pairs: 0
+
+2026-12-29, architecture review round 4, Node 22, design commit 465d5ff6ed (SR-006)
+
+dsh-unknown-model.mjs (published DeepSeek Harness 0.4.0-rc.1 from npm, installed in a temporary folder; empty home, placeholder key)
+  session/set_config_option with a model it does not offer:
+    -32602 "Invalid params: unknown model option: ["deepseek-official","deepseek-gone-1"]"; nothing asked of the provider
+  acp-agent-session.ts:158 passes this error on, so the start fails with it

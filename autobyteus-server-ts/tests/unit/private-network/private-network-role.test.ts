@@ -85,20 +85,40 @@ describe("PrivateNetworkRole", () => {
       }
     });
 
-    it("asks for a phone's code, lists the phones and names one; a refusal is kept", async () => {
-      const f = roleWith(VPN, { addPhone: { device: "dev_1", qrText: "[Interface]" }, phones: [{ device: "dev_1", name: "Phone", onNetwork: false }], namePhone: {} });
-      await expect(f.role.addPhone(null)).resolves.toEqual({ device: "dev_1", qrText: "[Interface]" });
-      await expect(f.role.addPhone("dev_1")).resolves.toEqual({ device: "dev_1", qrText: "[Interface]" });
-      await expect(f.role.phones()).resolves.toEqual([{ device: "dev_1", name: "Phone", onNetwork: false }]);
+    /** The provider as installed at `contractVersion`, answering `phones` with `phones`. */
+    const phonesRole = (contractVersion: number, phones: unknown) => {
+      const callAction = vi.fn(async (_id: string, action: string, _input: unknown) => (action === "phones" ? phones : {}));
+      return { callAction, role: new PrivateNetworkRole({ extensions: { enabledProvider: async () => VPN, callAction,
+        installedDescription: async () => ({ provides: "private-network", ownerRun: true, contractVersion }) } as never }) };
+    };
+
+    it("autobyteus-951: lists the phones with their state, and names one", async () => {
+      const phones = (["old", "connected", "away"] as const).map((state, index) => ({ device: `dev_${index}`, name: `Phone ${index}`, state }));
+      const f = phonesRole(9, phones);
+      await expect(f.role.statesPhones()).resolves.toBe(true);
+      await expect(f.role.phones()).resolves.toEqual(phones);
+      await expect(f.role.phoneDevices()).resolves.toEqual(["dev_0", "dev_1", "dev_2"]);
       await f.role.namePhone("dev_1", "Sam's iPhone");
-      expect(f.callAction.mock.calls.map((call) => [call[1], (call as unknown[])[2]])).toEqual([
-        ["addPhone", { json: {}, bytes: null }], ["addPhone", { json: { device: "dev_1" }, bytes: null }],
-        ["phones", { json: null, bytes: null }], ["namePhone", { json: { device: "dev_1", name: "Sam's iPhone" }, bytes: null }],
+      expect(f.callAction.mock.calls.map((call) => [call[1], call[2]])).toEqual([
+        ["phones", { json: null, bytes: null }], ["phones", { json: null, bytes: null }],
+        ["namePhone", { json: { device: "dev_1", name: "Sam's iPhone" }, bytes: null }],
       ]);
-      await expect(roleWith(VPN, { addPhone: { refused: "noAddress" } }).role.addPhone(null)).resolves.toEqual({ refused: "noAddress" });
-      for (const bad of [{ addPhone: { refused: "other" } }, { phones: [{ device: "dev_1" }] }]) {
-        const role = roleWith(VPN, bad).role;
-        await expect("addPhone" in bad ? role.addPhone(null) : role.phones()).rejects.toMatchObject({ code: "PRIVATE_NETWORK_BAD_ANSWER" });
+      // Version 9 must answer each phone's state.
+      for (const bad of [{}, [{ device: "dev_1", name: "Phone" }], [{ device: "dev_1", name: "Phone", state: "new" }],
+        [{ device: "dev_1", name: "Phone", onNetwork: true }]]) {
+        for (const call of [(role: PrivateNetworkRole) => role.phones(), (role: PrivateNetworkRole) => role.phoneDevices()]) {
+          await expect(call(phonesRole(9, bad).role)).rejects.toMatchObject({ code: "PRIVATE_NETWORK_BAD_ANSWER" });
+        }
+      }
+    });
+
+    it("autobyteus-951: finds the phone devices of an extension at contract 6 to 8, which answers no state", async () => {
+      for (const version of [6, 7, 8]) {
+        const f = phonesRole(version, [{ device: "dev_1", name: "Phone", onNetwork: false }]);
+        await expect(f.role.statesPhones()).resolves.toBe(false);
+        await expect(f.role.phoneDevices()).resolves.toEqual(["dev_1"]);
+        await expect(phonesRole(version, [{ device: "dev_1", name: "Phone" }]).role.phoneDevices())
+          .rejects.toMatchObject({ code: "PRIVATE_NETWORK_BAD_ANSWER" });
       }
     });
 

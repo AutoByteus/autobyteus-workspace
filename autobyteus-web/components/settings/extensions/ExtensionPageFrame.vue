@@ -20,10 +20,10 @@
 
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref } from 'vue';
-import { useRouter } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 import { useLocalization } from '~/composables/useLocalization';
 import { pickFolderPath } from '~/composables/useNativeFolderDialog';
-import { connectExtensionPage } from '~/services/extensions/extensionPageBridge';
+import { connectExtensionPage, type ExtensionPageOpen } from '~/services/extensions/extensionPageBridge';
 import { useExtensionsStore } from '~/stores/extensionsStore';
 import { useNodeStore } from '~/stores/nodeStore';
 import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore';
@@ -39,6 +39,7 @@ import { deriveNodeEndpoints } from '~/utils/nodeEndpoints';
 const props = defineProps<{ extensionId: string; title: string }>();
 const { t, resolvedLocale } = useLocalization();
 const store = useExtensionsStore();
+const route = useRoute();
 const router = useRouter();
 const windowNode = useWindowNodeContextStore();
 const nodeStore = useNodeStore();
@@ -53,6 +54,16 @@ const pickFolder = async (): Promise<string | null> => {
   const chosen = await pickFolderPath(() => { failed = true; });
   if (failed) throw new Error('The folder window could not be opened.');
   return chosen && 'path' in chosen ? chosen.path : null;
+};
+/**
+ * What a link from another page asked this page to open (contract 9 `open`): read once from the address and taken out of
+ * it, so that reloading or going back asks for nothing again. Only the frame of the extension the link names reads it.
+ */
+const takeOpen = (): ExtensionPageOpen | null => {
+  const { add, renew, ...query } = route.query;
+  if (route.query.extension !== props.extensionId || (add !== 'phone' && typeof renew !== 'string')) return null;
+  void router.replace({ query, hash: route.hash });
+  return add === 'phone' ? { panel: 'addPhone' } : { panel: 'newCode', device: renew as string };
 };
 const frame = ref<HTMLIFrameElement | null>(null);
 const height = ref(120);
@@ -73,9 +84,9 @@ const bridge = connectExtensionPage({
   // Contract §5 `statusChanged` (autobyteus-834): the card reads now, not at its next poll.
   statusChanged: () => { void store.refresh(); },
   // Contract §5 `openPage` and `saveFile` (autobyteus-945).
-  openPage: (page, device) => {
+  openPage: (page) => {
     void router.push(page === 'phoneSetup'
-      ? { path: '/nodes', query: { nodeTab: 'phoneSetup', way: 'vpn', ...(device ? { renew: device } : {}) } }
+      ? { path: '/nodes', query: { nodeTab: 'phoneSetup', way: 'vpn' } }
       : { path: '/nodes', query: { nodeTab: 'manage' }, hash: '#found-on-vpn' });
   },
   saveFile: saveTextFile,
@@ -84,6 +95,7 @@ const onLoad = () => bridge.pageLoaded({
   locale: String(resolvedLocale.value ?? 'en'),
   ownComputer: ownComputer(),
   nodeName: nodeStore.getEntryById(windowNode.entryId)?.name ?? t('extensions.page.thisNode'),
+  open: takeOpen(),
 });
 onBeforeUnmount(() => bridge.dispose());
 </script>

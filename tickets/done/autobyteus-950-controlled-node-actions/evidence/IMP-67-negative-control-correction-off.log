@@ -1,0 +1,20 @@
+==== excerpt of /private/tmp/ab950.WbG2F3/logs/IMP-67-negative-control-correction-off.log
+# check: IMP-67
+# step: negative control. In autobyteus-web/stores/nodeListStore.ts the record correction was switched off
+#       (`if (false && remote && ...)`) for this run only; the file was restored and `git diff` is clean after it.
+# expected: the three cases that need the correction fail; the two Unpair cases pass.
+# command: (cd <repository root>; RUN_PRIVATE_NETWORK_E2E=1 pnpm -C autobyteus-web exec vitest run tests/integration/remote-collaboration/controlled-node-pair-record.integration.test.ts)
+# commit: ab07820624
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-25 19:00 CET, load 7.23 7.86 11.26
+   × a controlled node's pair says own (window stores → two real servers; autobyteus-950) > AC-003 AC-006 paired by request, then listed: opening the page makes both records own, changes nothing else, and the extension r
+   × a controlled node's pair says own (window stores → two real servers; autobyteus-950) > AC-002 the other order: the listed node asks and this node accepts; the reading that follows Accept makes both records own 30111
+   × a controlled node's pair says own (window stores → two real servers; autobyteus-950) > AC-009 AC-010 Control on a paired row: a used code leaves the row and the records; a good code naming another address moves it 3
+ FAIL  tests/integration/remote-collaboration/controlled-node-pair-record.integration.test.ts > a controlled node's pair says own (window stores → two real servers; autobyteus-950) > AC-003 AC-006 paired by request, then
+ FAIL  tests/integration/remote-collaboration/controlled-node-pair-record.integration.test.ts > a controlled node's pair says own (window stores → two real servers; autobyteus-950) > AC-002 the other order: the listed no
+ FAIL  tests/integration/remote-collaboration/controlled-node-pair-record.integration.test.ts > a controlled node's pair says own (window stores → two real servers; autobyteus-950) > AC-009 AC-010 Control on a paired row
+AssertionError: expected [ 'teammate', 'teammate' ] to deeply equal [ 'own', 'own' ]
+ Test Files  1 failed (1)
+      Tests  3 failed | 2 passed (5)
+   Duration  97.22s (transform 533ms, setup 96ms, collect 840ms, tests 96.03s, environment 0ms, prepare 50ms)
+exit 1

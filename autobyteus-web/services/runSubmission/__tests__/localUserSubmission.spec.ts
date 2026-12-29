@@ -199,6 +199,76 @@ describe('localUserSubmission', () => {
     });
   });
 
+  // autobyteus-925 UC-016: the message box sends into a running turn.
+  describe('a send while the agent works', () => {
+    const working = () => {
+      const context = buildContext();
+      context.state.currentStatus = AgentStatus.Running;
+      context.state.backgroundTasksRunning = 1;
+      context.state.pendingMessages.push({
+        type: 'user', messageId: 'earlier', text: 'still waiting', timestamp: null,
+        pendingInput: { runInstanceId: 'run-instance', state: 'queued' },
+      });
+      return context;
+    };
+    const rows = (context: any) => context.state.conversation.messages.map((message: any) => message.type);
+
+    it.each([
+      ['an ordinary send', undefined],
+      ['a held send', [{ name: 'Product Team', kind: 'agent_team', definitionId: 'product-team' }] as any],
+    ])('%s ends "sending" once the node has it: a working agent may send no further status for hours', (_case, mentions) => {
+      const context = working();
+      const handle = beginLocalUserSubmission(context, { text: 'hi', attachments: [], navigationTarget: null, mentions });
+      expect(context.submissionPending).toBe(true);
+
+      acceptLocalSubmission(handle);
+
+      expect(context.submissionPending).toBe(false);
+      expect(context.state.pendingMessages.map((message: any) => message.text)).toEqual(['still waiting', 'hi']);
+    });
+
+    it.each([AgentStatus.Idle, AgentStatus.Initializing, AgentStatus.Offline])(
+      'keeps "sending" at acceptance while the agent is %s: the status that follows ends it',
+      (status) => {
+        const context = buildContext();
+        context.state.currentStatus = status;
+        const handle = beginLocalUserSubmission(context, { text: 'hi', attachments: [], navigationTarget: null });
+
+        acceptLocalSubmission(handle);
+
+        expect(context.submissionPending).toBe(true);
+      },
+    );
+
+    it('a failed send leaves the agent working, with its waiting messages and task count; the message stands above its error', () => {
+      const context = working();
+      const handle = beginLocalUserSubmission(context, { text: 'hi', attachments: [], navigationTarget: null });
+
+      expect(failLocalSubmission(handle, new Error('refused'), { failedStatus: AgentStatus.Error })).toBe('failed');
+
+      expect(context.state.currentStatus).toBe(AgentStatus.Running);
+      expect(context.state.backgroundTasksRunning).toBe(1);
+      expect(context.state.pendingMessages.map((message: any) => message.messageId)).toEqual(['earlier']);
+      expect(rows(context)).toEqual(['user', 'ai']);
+      expect(context.submissionPending).toBe(false);
+    });
+
+    it('an agent that is not working takes the failed status, and a message the node had listed as waiting stays above its error', () => {
+      const context = buildContext();
+      const handle = beginLocalUserSubmission(context, {
+        text: 'hi', attachments: [], navigationTarget: null, identity: { messageId: 'm1', dedupeKey: 'd1' },
+      });
+      context.state.pendingMessages[0].pendingInput = { runInstanceId: 'run-instance', state: 'queued' };
+
+      failLocalSubmission(handle, new Error('activation failed'), { failedStatus: AgentStatus.Error });
+
+      expect(context.state.currentStatus).toBe(AgentStatus.Error);
+      expect(context.state.pendingMessages).toEqual([]);
+      expect(rows(context)).toEqual(['user', 'ai']);
+      expect(context.state.conversation.messages[0].pendingInput).toBeUndefined();
+    });
+  });
+
   describe('a send with @ mentions is held until the root accepts it (AR-007)', () => {
     const mention = { name: 'Product Team', kind: 'agent_team', definitionId: 'product-team' } as const;
 

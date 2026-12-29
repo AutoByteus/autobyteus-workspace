@@ -1,15 +1,13 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
-import {
-  CollaborationRunHistoryCatalogCore,
-  resetCollaborationRunHistoryCatalogState,
-} from "../../../../src/run-history/services/collaboration-run-history-catalog-core.js";
+import { describe, expect, it, vi } from "vitest";
+import { CollaborationRunHistoryCatalogCore } from "../../../../src/run-history/services/collaboration-run-history-catalog-core.js";
 
 type Row = { id: string; summary: string; createdAt: string; terminatedAt: string | null };
-const roots = ["/tmp/core-parity-a", "/tmp/core-parity-b"];
-afterEach(() => {
-  for (const root of roots) for (const family of ["agent_team", "agent_org"] as const)
-    resetCollaborationRunHistoryCatalogState(root, family);
-});
+let cases = 0;
+/** Two folder names no other case uses: the catalog keeps its state per folder for the whole process. */
+const ownRoots = (): readonly [string, string] => {
+  cases += 1;
+  return [`/tmp/core-parity-${cases}-a`, `/tmp/core-parity-${cases}-b`];
+};
 const makeCore = (root: string, family: "agent_team" | "agent_org", persisted: Row[], admitted: Set<string>) => {
   const readRows = vi.fn(async () => persisted);
   const writeRows = vi.fn(async (rows: readonly Row[]) => { persisted = [...rows]; });
@@ -26,6 +24,7 @@ describe("CollaborationRunHistoryCatalogCore", () => {
   for (const family of ["agent_team", "agent_org"] as const) {
     it(`${family}: fresh instances query only admitted index rows without writes`, async () => {
       const admitted = new Set(["visible"]);
+      const roots = ownRoots();
       const first = makeCore(roots[0], family, [row("visible", "  hello  "), row("hidden")], admitted);
       expect(await first.core.listCatalogRows()).toEqual([row("visible", "hello")]);
       expect(await first.core.getCatalogRow("hidden")).toBeNull();
@@ -48,6 +47,7 @@ describe("CollaborationRunHistoryCatalogCore", () => {
 
   it("isolates directories and families while sharing same-family queued commits", async () => {
     const admitted = new Set(["one"]);
+    const roots = ownRoots();
     const team = makeCore(roots[0], "agent_team", [row("one")], admitted);
     const sameFamily = makeCore(roots[0], "agent_team", [], admitted);
     const org = makeCore(roots[0], "agent_org", [], admitted);
@@ -78,7 +78,7 @@ describe("CollaborationRunHistoryCatalogCore", () => {
   it("retries strict read failures without overwriting the index", async () => {
     const readRows = vi.fn().mockRejectedValueOnce(new Error("corrupt index")).mockResolvedValueOnce([]);
     const writeRows = vi.fn();
-    const core = new CollaborationRunHistoryCatalogCore<Row>(roots[0], "agent_team", {
+    const core = new CollaborationRunHistoryCatalogCore<Row>(ownRoots()[0], "agent_team", {
       idOf: (value) => value.id, readRows, writeRows,
       awaitReady: async () => undefined, isAdmitted: () => true,
     });

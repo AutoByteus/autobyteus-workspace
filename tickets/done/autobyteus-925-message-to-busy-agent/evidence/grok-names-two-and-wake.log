@@ -1,0 +1,39 @@
+  6250 queue/changed {"entries":[],"runningPromptId":"U1","runningKind":"prompt"}
+  6364    MODEL asked, answers sleep 3; echo job
+  6392 tool_call run_terminal_command | _meta.promptId U1
+  6392 tool_call_update Execute `sleep 3; echo job` | _meta.promptId U1
+  6435    MODEL asked, answers STARTED
+  6449 tool_call_update [bg] sleep 3; echo job (923943) | _meta.promptId U1
+  6449 agent_message_chunk STARTED | _meta.promptId U1
+  6467 turn_completed {"prompt_id":"U1","stop_reason":"end_turn","usage":true}
+  6467 queue/changed {"entries":[]}
+  6467 prompt response end_turn
+  6467 >> interject Missed 1
+  6467 >> interject Missed 2
+  6496 steer_settled {"interjectionId":"U2","state":"queued_for_next_turn","resentText":"Missed 1"}
+  6496 interject answer {"result":{"status":"queued"}}
+  6498 steer_settled {"interjectionId":"U3","state":"queued_for_next_turn","resentText":"Missed 2"}
+  6498 queue/changed {"entries":[],"runningPromptId":"remote-turn-U4","runningKind":"prompt"}
+  6498 interject answer {"result":{"status":"queued"}}
+  6508 queue/changed {"entries":[{"id":"remote-turn-U5","version":0,"kind":"prompt","text":"Missed 2","position":0}],"runningPromptId":"remote-turn-U4","runningKind":"prompt"}
+  6516    MODEL asked, answers ANSWER 1
+  9453 tool_call_update  | _meta.promptId none
+ 11534 agent_message_chunk ANSWER 1 | _meta.promptId remote-turn-U4
+ 11555 queue/changed {"entries":[{"id":"remote-turn-U5","version":0,"kind":"prompt","text":"Missed 2","position":0}]}
+ 11555 turn_completed {"prompt_id":"remote-turn-U4","stop_reason":"end_turn","usage":false}
+ 11568 queue/changed {"entries":[],"runningPromptId":"remote-turn-U5","runningText":"Missed 2","runningKind":"prompt"}
+ 11582 queue/changed {"entries":[],"runningPromptId":"remote-turn-U5","runningKind":"prompt"}
+ 11591    MODEL asked, answers NEXT A
+ 12106 agent_message_chunk NEXT A | _meta.promptId remote-turn-U5
+ 12131 queue/changed {"entries":[]}
+ 12131 turn_completed {"prompt_id":"remote-turn-U5","stop_reason":"end_turn","usage":false}
+ 12137 queue/changed {"entries":[],"runningPromptId":"remote-turn-U6","runningKind":"prompt"}
+ 12151 user_message_chunk <system-reminder>
+Background task "923943" completed (exit code: 0).
+Description: sleep 3; echo job | Duration: 3.0s
+Use Await("923943") to see the full output.
+</system-reminder> | _meta.promptId task-completed-call_o9ycz8#U6
+ 12158    MODEL asked, answers NEXT B
+ 12669 agent_message_chunk NEXT B | _meta.promptId task-completed-call_o9ycz8#U6
+ 12685 turn_completed {"prompt_id":"task-completed-call_o9ycz8#U6","stop_reason":"end_turn","usage":true}
+ 12685 queue/changed {"entries":[]}

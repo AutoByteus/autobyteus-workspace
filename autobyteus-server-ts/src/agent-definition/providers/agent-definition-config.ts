@@ -11,6 +11,7 @@ export type AgentConfigRecord = {
   toolNames?: string[];
   skillNames?: string[];
   skillScope?: AgentSkillScope;
+  extensionIds?: string[];
   inputProcessorNames?: string[];
   llmResponseProcessorNames?: string[];
   toolExecutionResultProcessorNames?: string[];
@@ -29,6 +30,7 @@ export const defaultAgentConfig = (): AgentConfigRecord => ({
   toolNames: [],
   skillNames: [],
   skillScope: DEFAULT_AGENT_SKILL_SCOPE,
+  extensionIds: [],
   inputProcessorNames: [],
   llmResponseProcessorNames: [],
   toolExecutionResultProcessorNames: [],
@@ -44,6 +46,7 @@ export const normalizeAgentConfigRecord = (
   toolNames: normalizeStringArray(value?.toolNames),
   skillNames: normalizeStringArray(value?.skillNames),
   skillScope: normalizeAgentSkillScope(value?.skillScope),
+  extensionIds: normalizeStringArray(value?.extensionIds),
   inputProcessorNames: normalizeStringArray(value?.inputProcessorNames),
   llmResponseProcessorNames: normalizeStringArray(value?.llmResponseProcessorNames),
   toolExecutionResultProcessorNames: normalizeStringArray(value?.toolExecutionResultProcessorNames),
@@ -58,6 +61,7 @@ export const buildAgentConfigRecord = (domainObj: AgentDefinition): AgentConfigR
   toolNames: domainObj.toolNames ?? [],
   skillNames: domainObj.skillNames ?? [],
   skillScope: domainObj.skillScope ?? DEFAULT_AGENT_SKILL_SCOPE,
+  extensionIds: domainObj.extensionIds ?? [],
   inputProcessorNames: domainObj.inputProcessorNames ?? [],
   llmResponseProcessorNames: domainObj.llmResponseProcessorNames ?? [],
   toolExecutionResultProcessorNames: domainObj.toolExecutionResultProcessorNames ?? [],

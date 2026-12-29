@@ -1,0 +1,167 @@
+{
+  "checkout": "base",
+  "startedAt": "2026-12-29T12:09:07.790Z",
+  "capMs": 150000,
+  "modes": {
+    "now": {
+      "nodeStartMs": 4035,
+      "phone": {
+        "requests": {
+          "setupView": [
+            {
+              "ms": 802,
+              "status": 200
+            }
+          ],
+          "ensureReady": [
+            {
+              "ms": 131,
+              "status": 200
+            }
+          ]
+        },
+        "tapToPageOpenMs": 1052,
+        "screenAtEnd": "ApplicationsOpen Phone"
+      },
+      "desktop": {
+        "requests": {
+          "setupView": [
+            {
+              "ms": 398,
+              "status": 200
+            }
+          ],
+          "ensureReady": [
+            {
+              "ms": 112,
+              "status": 200
+            }
+          ]
+        },
+        "pageToSetupShownMs": 2669,
+        "pageToEnterOnMs": 2685,
+        "enterToApplicationMs": 202,
+        "wallMs": 2977
+      },
+      "codexStartsInMeasuredRun": [
+        "--version",
+        "app-server -c agents.enabled=false",
+        "app-server -c agents.enabled=false",
+        "--version",
+        "app-server -c agents.enabled=false",
+        "--version",
+        "app-server -c agents.enabled=false",
+        "app-server -c agents.enabled=false",
+        "--version",
+        "app-server -c agents.enabled=false",
+        "--version",
+        "app-server -c agents.enabled=false",
+        "--version",
+        "app-server -c agents.enabled=false",
+        "app-server -c agents.enabled=false",
+        "--version",
+        "app-server -c agents.enabled=false",
+        "--version",
+        "app-server -c agents.enabled=false",
+        "--version",
+        "app-server -c agents.enabled=false",
+        "app-server -c agents.enabled=false",
+        "--version",
+        "app-server -c agents.enabled=false",
+        "--version",
+        "app-server -c agents.enabled=false",
+        "app-server -c agents.enabled=false",
+        "--version",
+        "app-server -c agents.enabled=false",
+        "app-server -c agents.enabled=false"
+      ]
+    },
+    "slow": {
+      "nodeStartMs": 15125,
+      "phone": {
+        "requests": {
+          "setupView": [
+            {
+              "ms": 17999,
+              "status": 200
+            }
+          ]
+        },
+        "tapToPageOpenMs": "> 150000 (the application page not reached)",
+        "screenAtEnd": "ApplicationsOpen PhoneOPOpen Phone isn’t set up yetCan't run yet: Codex App Server isn't available.Configure"
+      },
+      "desktop": {
+        "requests": {
+          "setupView": [
+            {
+              "ms": 6028,
+              "status": 200
+            }
+          ]
+        },
+        "pageToSetupShownMs": 8273,
+        "pageToEnterOnMs": "> 150000 (Enter on not reached)",
+        "wallMs": 158340
+      },
+      "codexStartsInMeasuredRun": [
+        "--version",
+        "--version",
+        "--version",
+        "--version",
+        "--version",
+        "--version",
+        "--version",
+        "--version",
+        "--version",
+        "--version",
+        "--version",
+        "--version",
+        "app-server -c agents.enabled=false"
+      ]
+    },
+    "never": {
+      "nodeStartMs": 15108,
+      "phone": {
+        "requests": {
+          "setupView": [
+            {
+              "ms": 18006,
+              "status": 200
+            }
+          ]
+        },
+        "tapToPageOpenMs": "> 150000 (the application page not reached)",
+        "screenAtEnd": "ApplicationsOpen PhoneOPOpen Phone isn’t set up yetCan't run yet: Codex App Server isn't available.Configure"
+      },
+      "desktop": {
+        "requests": {
+          "setupView": [
+            {
+              "ms": 6027,
+              "status": 200
+            }
+          ]
+        },
+        "pageToSetupShownMs": 8448,
+        "pageToEnterOnMs": "> 150000 (Enter on not reached)",
+        "wallMs": 158563
+      },
+      "codexStartsInMeasuredRun": [
+        "--version",
+        "--version",
+        "--version",
+        "--version",
+        "--version",
+        "--version",
+        "--version",
+        "--version",
+        "--version",
+        "--version",
+        "--version",
+        "--version",
+        "app-server -c agents.enabled=false"
+      ]
+    }
+  },
+  "finishedAt": "2026-12-29T12:20:51.980Z"
+}

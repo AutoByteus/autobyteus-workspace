@@ -1,0 +1,1166 @@
+{
+  "case": "native-standalone-host-shutdown",
+  "date": "2026-12-27T00:03:11.486Z",
+  "own": "~/hdd_drive/t98-api/tmp/native-standalone-shutdown-z5qsgs",
+  "steps": [
+    {
+      "step": "host IPC",
+      "value": {
+        "kind": "ready",
+        "url": "http://127.0.0.1:45183",
+        "model": "shutdown-fixture:lmstudio@127.0.0.1:46581"
+      },
+      "at": "2026-12-27T00:05:06.823Z"
+    },
+    {
+      "step": "model",
+      "value": {
+        "calls": 1,
+        "turn": 1,
+        "invoke": true,
+        "tools": [
+          "run_bash",
+          "read_file",
+          "edit_file",
+          "write_file",
+          "search_tools",
+          "call_tool"
+        ]
+      },
+      "at": "2026-12-27T00:05:14.173Z"
+    },
+    {
+      "step": "application start",
+      "value": {
+        "result": {
+          "bindingId": "44397b4d-4e09-4b60-bbbf-2509807f7d2f",
+          "applicationId": "bundle-app__7374616e64616c6f6e65__66697874757265",
+          "launchRequestId": "owned-1",
+          "status": "ATTACHED",
+          "executionResourceRef": {
+            "source": "bundle",
+            "kind": "AGENT",
+            "localId": "worker"
+          },
+          "createdAt": "2026-12-27T00:05:10.178Z",
+          "updatedAt": "2026-12-27T00:05:10.178Z",
+          "terminatedAt": null,
+          "lastErrorMessage": null,
+          "runtime": {
+            "subject": "AGENT_RUN",
+            "agentRunId": "worker_cd2abd4c58364a7a8f700fe9384a2d3c",
+            "definitionId": "bundle-agent__7374616e64616c6f6e65__66697874757265__776f726b6572",
+            "members": []
+          }
+        }
+      },
+      "at": "2026-12-27T00:05:14.735Z"
+    },
+    {
+      "step": "model",
+      "value": {
+        "calls": 2,
+        "turn": 1,
+        "invoke": false,
+        "tools": [
+          "run_bash",
+          "read_file",
+          "edit_file",
+          "write_file",
+          "search_tools",
+          "call_tool"
+        ]
+      },
+      "at": "2026-12-27T00:05:15.351Z"
+    },
+    {
+      "step": "application events",
+      "value": {
+        "result": [
+          {
+            "sequence": 1,
+            "observedAt": "2026-12-27T00:05:14.139Z",
+            "applicationId": "bundle-app__7374616e64616c6f6e65__66697874757265",
+            "address": {
+              "bindingId": "44397b4d-4e09-4b60-bbbf-2509807f7d2f",
+              "memberAddress": null
+            },
+            "runtimeSubject": "AGENT_RUN",
+            "producer": {
+              "agentRunId": "worker_cd2abd4c58364a7a8f700fe9384a2d3c",
+              "displayName": null
+            },
+            "event": {
+              "type": "TURN_STARTED"
+            }
+          },
+          {
+            "sequence": 2,
+            "observedAt": "2026-12-27T00:05:14.619Z",
+            "applicationId": "bundle-app__7374616e64616c6f6e65__66697874757265",
+            "address": {
+              "bindingId": "44397b4d-4e09-4b60-bbbf-2509807f7d2f",
+              "memberAddress": null
+            },
+            "runtimeSubject": "AGENT_RUN",
+            "producer": {
+              "agentRunId": "worker_cd2abd4c58364a7a8f700fe9384a2d3c",
+              "displayName": null
+            },
+            "event": {
+              "type": "TOOL_STARTED",
+              "invocationId": "call-1-0",
+              "toolName": "run_bash",
+              "arguments": {
+                "command": "'~/.nvm/versions/node/v22.23.2/bin/node' -e 'const fs=require('\\''fs'\\''),http=require('\\''http'\\'');process.on('\\''SIGTERM'\\'',()=>fs.writeFileSync(\"~/hdd_drive/t98-api/tmp/native-standalone-shutdown-z5qsgs/workspace/listener-1-0.json.term\",'\\''observed'\\''));const server=http.createServer((q,r)=>{r.writeHead(426);r.end('\\''owned'\\'')});server.listen(0,'\\''127.0.0.1'\\'',()=>fs.writeFileSync(\"~/hdd_drive/t98-api/tmp/native-standalone-shutdown-z5qsgs/workspace/listener-1-0.json\",JSON.stringify({pid:process.pid,port:server.address().port})));'",
+                "cwd": "~/hdd_drive/t98-api/tmp/native-standalone-shutdown-z5qsgs/workspace",
+                "run_in_background": true
+              }
+            }
+          },
+          {
+            "sequence": 3,
+            "observedAt": "2026-12-27T00:05:14.688Z",
+            "applicationId": "bundle-app__7374616e64616c6f6e65__66697874757265",
+            "address": {
+              "bindingId": "44397b4d-4e09-4b60-bbbf-2509807f7d2f",
+              "memberAddress": null
+            },
+            "runtimeSubject": "AGENT_RUN",
+            "producer": {
+              "agentRunId": "worker_cd2abd4c58364a7a8f700fe9384a2d3c",
+              "displayName": null
+            },
+            "event": {
+              "type": "TOOL_STARTED",
+              "invocationId": "call-1-1",
+              "toolName": "run_bash",
+              "arguments": {
+                "command": "'~/.nvm/versions/node/v22.23.2/bin/node' -e 'const fs=require('\\''fs'\\''),http=require('\\''http'\\'');const server=http.createServer((q,r)=>{r.writeHead(426);r.end('\\''owned'\\'')});server.listen(0,'\\''127.0.0.1'\\'',()=>fs.writeFileSync(\"~/hdd_drive/t98-api/tmp/native-standalone-shutdown-z5qsgs/workspace/listener-1-1.json\",JSON.stringify({pid:process.pid,port:server.address().port})));' > '~/hdd_drive/t98-api/tmp/native-standalone-shutdown-z5qsgs/workspace/listener-1-1.json.log' 2>&1 & while [ ! -s '~/hdd_drive/t98-api/tmp/native-standalone-shutdown-z5qsgs/workspace/listener-1-1.json' ]; do sleep 0.01; done",
+                "cwd": "~/hdd_drive/t98-api/tmp/native-standalone-shutdown-z5qsgs/workspace"
+              }
+            }
+          },
+          {
+            "sequence": 4,
+            "observedAt": "2026-12-27T00:05:15.154Z",
+            "applicationId": "bundle-app__7374616e64616c6f6e65__66697874757265",
+            "address": {
+              "bindingId": "44397b4d-4e09-4b60-bbbf-2509807f7d2f",
+              "memberAddress": null
+            },
+            "runtimeSubject": "AGENT_RUN",
+            "producer": {
+              "agentRunId": "worker_cd2abd4c58364a7a8f700fe9384a2d3c",
+              "displayName": null
+            },
+            "event": {
+              "type": "TOOL_FINISHED",
+              "invocationId": "call-1-0",
+              "toolName": "run_bash",
+              "outcome": "SUCCEEDED",
+              "error": null
+            }
+          },
+          {
+            "sequence": 5,
+            "observedAt": "2026-12-27T00:05:15.154Z",
+            "applicationId": "bundle-app__7374616e64616c6f6e65__66697874757265",
+            "address": {
+              "bindingId": "44397b4d-4e09-4b60-bbbf-2509807f7d2f",
+              "memberAddress": null
+            },
+            "runtimeSubject": "AGENT_RUN",
+            "producer": {
+              "agentRunId": "worker_cd2abd4c58364a7a8f700fe9384a2d3c",
+              "displayName": null
+            },
+            "event": {
+              "type": "TOOL_FINISHED",
+              "invocationId": "call-1-1",
+              "toolName": "run_bash",
+              "outcome": "SUCCEEDED",
+              "error": null
+            }
+          }
+        ]
+      },
+      "at": "2026-12-27T00:05:15.352Z"
+    },
+    {
+      "step": "application events",
+      "value": {
+        "result": [
+          {
+            "sequence": 1,
+            "observedAt": "2026-12-27T00:05:14.139Z",
+            "applicationId": "bundle-app__7374616e64616c6f6e65__66697874757265",
+            "address": {
+              "bindingId": "44397b4d-4e09-4b60-bbbf-2509807f7d2f",
+              "memberAddress": null
+            },
+            "runtimeSubject": "AGENT_RUN",
+            "producer": {
+              "agentRunId": "worker_cd2abd4c58364a7a8f700fe9384a2d3c",
+              "displayName": null
+            },
+            "event": {
+              "type": "TURN_STARTED"
+            }
+          },
+          {
+            "sequence": 2,
+            "observedAt": "2026-12-27T00:05:14.619Z",
+            "applicationId": "bundle-app__7374616e64616c6f6e65__66697874757265",
+            "address": {
+              "bindingId": "44397b4d-4e09-4b60-bbbf-2509807f7d2f",
+              "memberAddress": null
+            },
+            "runtimeSubject": "AGENT_RUN",
+            "producer": {
+              "agentRunId": "worker_cd2abd4c58364a7a8f700fe9384a2d3c",
+              "displayName": null
+            },
+            "event": {
+              "type": "TOOL_STARTED",
+              "invocationId": "call-1-0",
+              "toolName": "run_bash",
+              "arguments": {
+                "command": "'~/.nvm/versions/node/v22.23.2/bin/node' -e 'const fs=require('\\''fs'\\''),http=require('\\''http'\\'');process.on('\\''SIGTERM'\\'',()=>fs.writeFileSync(\"~/hdd_drive/t98-api/tmp/native-standalone-shutdown-z5qsgs/workspace/listener-1-0.json.term\",'\\''observed'\\''));const server=http.createServer((q,r)=>{r.writeHead(426);r.end('\\''owned'\\'')});server.listen(0,'\\''127.0.0.1'\\'',()=>fs.writeFileSync(\"~/hdd_drive/t98-api/tmp/native-standalone-shutdown-z5qsgs/workspace/listener-1-0.json\",JSON.stringify({pid:process.pid,port:server.address().port})));'",
+                "cwd": "~/hdd_drive/t98-api/tmp/native-standalone-shutdown-z5qsgs/workspace",
+                "run_in_background": true
+              }
+            }
+          },
+          {
+            "sequence": 3,
+            "observedAt": "2026-12-27T00:05:14.688Z",
+            "applicationId": "bundle-app__7374616e64616c6f6e65__66697874757265",
+            "address": {
+              "bindingId": "44397b4d-4e09-4b60-bbbf-2509807f7d2f",
+              "memberAddress": null
+            },
+            "runtimeSubject": "AGENT_RUN",
+            "producer": {
+              "agentRunId": "worker_cd2abd4c58364a7a8f700fe9384a2d3c",
+              "displayName": null
+            },
+            "event": {
+              "type": "TOOL_STARTED",
+              "invocationId": "call-1-1",
+              "toolName": "run_bash",
+              "arguments": {
+                "command": "'~/.nvm/versions/node/v22.23.2/bin/node' -e 'const fs=require('\\''fs'\\''),http=require('\\''http'\\'');const server=http.createServer((q,r)=>{r.writeHead(426);r.end('\\''owned'\\'')});server.listen(0,'\\''127.0.0.1'\\'',()=>fs.writeFileSync(\"~/hdd_drive/t98-api/tmp/native-standalone-shutdown-z5qsgs/workspace/listener-1-1.json\",JSON.stringify({pid:process.pid,port:server.address().port})));' > '~/hdd_drive/t98-api/tmp/native-standalone-shutdown-z5qsgs/workspace/listener-1-1.json.log' 2>&1 & while [ ! -s '~/hdd_drive/t98-api/tmp/native-standalone-shutdown-z5qsgs/workspace/listener-1-1.json' ]; do sleep 0.01; done",
+                "cwd": "~/hdd_drive/t98-api/tmp/native-standalone-shutdown-z5qsgs/workspace"
+              }
+            }
+          },
+          {
+            "sequence": 4,
+            "observedAt": "2026-12-27T00:05:15.154Z",
+            "applicationId": "bundle-app__7374616e64616c6f6e65__66697874757265",
+            "address": {
+              "bindingId": "44397b4d-4e09-4b60-bbbf-2509807f7d2f",
+              "memberAddress": null
+            },
+            "runtimeSubject": "AGENT_RUN",
+            "producer": {
+              "agentRunId": "worker_cd2abd4c58364a7a8f700fe9384a2d3c",
+              "displayName": null
+            },
+            "event": {
+              "type": "TOOL_FINISHED",
+              "invocationId": "call-1-0",
+              "toolName": "run_bash",
+              "outcome": "SUCCEEDED",
+              "error": null
+            }
+          },
+          {
+            "sequence": 5,
+            "observedAt": "2026-12-27T00:05:15.154Z",
+            "applicationId": "bundle-app__7374616e64616c6f6e65__66697874757265",
+            "address": {
+              "bindingId": "44397b4d-4e09-4b60-bbbf-2509807f7d2f",
+              "memberAddress": null
+            },
+            "runtimeSubject": "AGENT_RUN",
+            "producer": {
+              "agentRunId": "worker_cd2abd4c58364a7a8f700fe9384a2d3c",
+              "displayName": null
+            },
+            "event": {
+              "type": "TOOL_FINISHED",
+              "invocationId": "call-1-1",
+              "toolName": "run_bash",
+              "outcome": "SUCCEEDED",
+              "error": null
+            }
+          },
+          {
+            "sequence": 6,
+            "observedAt": "2026-12-27T00:05:15.551Z",
+            "applicationId": "bundle-app__7374616e64616c6f6e65__66697874757265",
+            "address": {
+              "bindingId": "44397b4d-4e09-4b60-bbbf-2509807f7d2f",
+              "memberAddress": null
+            },
+            "runtimeSubject": "AGENT_RUN",
+            "producer": {
+              "agentRunId": "worker_cd2abd4c58364a7a8f700fe9384a2d3c",
+              "displayName": null
+            },
+            "event": {
+              "type": "TEXT_DELTA",
+              "delta": "Owned work submitted."
+            }
+          },
+          {
+            "sequence": 7,
+            "observedAt": "2026-12-27T00:05:15.553Z",
+            "applicationId": "bundle-app__7374616e64616c6f6e65__66697874757265",
+            "address": {
+              "bindingId": "44397b4d-4e09-4b60-bbbf-2509807f7d2f",
+              "memberAddress": null
+            },
+            "runtimeSubject": "AGENT_RUN",
+            "producer": {
+              "agentRunId": "worker_cd2abd4c58364a7a8f700fe9384a2d3c",
+              "displayName": null
+            },
+            "event": {
+              "type": "TURN_COMPLETED"
+            }
+          }
+        ]
+      },
+      "at": "2026-12-27T00:05:15.913Z"
+    },
+    {
+      "step": "application end",
+      "value": {
+        "result": {
+          "bindingId": "44397b4d-4e09-4b60-bbbf-2509807f7d2f",
+          "applicationId": "bundle-app__7374616e64616c6f6e65__66697874757265",
+          "launchRequestId": "owned-1",
+          "status": "TERMINATED",
+          "executionResourceRef": {
+            "source": "bundle",
+            "kind": "AGENT",
+            "localId": "worker"
+          },
+          "createdAt": "2026-12-27T00:05:10.178Z",
+          "updatedAt": "2026-12-27T00:05:17.093Z",
+          "terminatedAt": "2026-12-27T00:05:17.093Z",
+          "lastErrorMessage": null,
+          "runtime": {
+            "subject": "AGENT_RUN",
+            "agentRunId": "worker_cd2abd4c58364a7a8f700fe9384a2d3c",
+            "definitionId": "bundle-agent__7374616e64616c6f6e65__66697874757265__776f726b6572",
+            "members": []
+          }
+        }
+      },
+      "at": "2026-12-27T00:05:19.127Z"
+    },
+    {
+      "step": "run end stopped its commands",
+      "value": {
+        "elapsedMs": 3171
+      },
+      "at": "2026-12-27T00:05:19.136Z"
+    },
+    {
+      "step": "live work",
+      "value": {
+        "turn": 1,
+        "binding": {
+          "bindingId": "44397b4d-4e09-4b60-bbbf-2509807f7d2f",
+          "applicationId": "bundle-app__7374616e64616c6f6e65__66697874757265",
+          "launchRequestId": "owned-1",
+          "status": "ATTACHED",
+          "executionResourceRef": {
+            "source": "bundle",
+            "kind": "AGENT",
+            "localId": "worker"
+          },
+          "createdAt": "2026-12-27T00:05:10.178Z",
+          "updatedAt": "2026-12-27T00:05:10.178Z",
+          "terminatedAt": null,
+          "lastErrorMessage": null,
+          "runtime": {
+            "subject": "AGENT_RUN",
+            "agentRunId": "worker_cd2abd4c58364a7a8f700fe9384a2d3c",
+            "definitionId": "bundle-agent__7374616e64616c6f6e65__66697874757265__776f726b6572",
+            "members": []
+          }
+        },
+        "current": [
+          {
+            "pid": 3380358,
+            "port": 34165,
+            "receipt": "~/hdd_drive/t98-api/tmp/native-standalone-shutdown-z5qsgs/workspace/listener-1-0.json",
+            "anchor": 3380347
+          },
+          {
+            "pid": 3380374,
+            "port": 41753,
+            "receipt": "~/hdd_drive/t98-api/tmp/native-standalone-shutdown-z5qsgs/workspace/listener-1-1.json",
+            "anchor": 3380364
+          }
+        ]
+      },
+      "at": "2026-12-27T00:05:19.136Z"
+    },
+    {
+      "step": "model",
+      "value": {
+        "calls": 3,
+        "turn": 2,
+        "invoke": true,
+        "tools": [
+          "run_bash",
+          "read_file",
+          "edit_file",
+          "write_file",
+          "search_tools",
+          "call_tool"
+        ]
+      },
+      "at": "2026-12-27T00:05:24.978Z"
+    },
+    {
+      "step": "application start",
+      "value": {
+        "result": {
+          "bindingId": "bbd9dee8-81de-48e0-9c4d-806ea004df41",
+          "applicationId": "bundle-app__7374616e64616c6f6e65__66697874757265",
+          "launchRequestId": "owned-2",
+          "status": "ATTACHED",
+          "executionResourceRef": {
+            "source": "bundle",
+            "kind": "AGENT",
+            "localId": "worker"
+          },
+          "createdAt": "2026-12-27T00:05:20.850Z",
+          "updatedAt": "2026-12-27T00:05:20.850Z",
+          "terminatedAt": null,
+          "lastErrorMessage": null,
+          "runtime": {
+            "subject": "AGENT_RUN",
+            "agentRunId": "worker_c8a17dbeb6af409ab0b8716824fe02b1",
+            "definitionId": "bundle-agent__7374616e64616c6f6e65__66697874757265__776f726b6572",
+            "members": []
+          }
+        }
+      },
+      "at": "2026-12-27T00:05:25.487Z"
+    },
+    {
+      "step": "model",
+      "value": {
+        "calls": 4,
+        "turn": 2,
+        "invoke": false,
+        "tools": [
+          "run_bash",
+          "read_file",
+          "edit_file",
+          "write_file",
+          "search_tools",
+          "call_tool"
+        ]
+      },
+      "at": "2026-12-27T00:05:26.101Z"
+    },
+    {
+      "step": "application events",
+      "value": {
+        "result": [
+          {
+            "sequence": 1,
+            "observedAt": "2026-12-27T00:05:14.139Z",
+            "applicationId": "bundle-app__7374616e64616c6f6e65__66697874757265",
+            "address": {
+              "bindingId": "44397b4d-4e09-4b60-bbbf-2509807f7d2f",
+              "memberAddress": null
+            },
+            "runtimeSubject": "AGENT_RUN",
+            "producer": {
+              "agentRunId": "worker_cd2abd4c58364a7a8f700fe9384a2d3c",
+              "displayName": null
+            },
+            "event": {
+              "type": "TURN_STARTED"
+            }
+          },
+          {
+            "sequence": 2,
+            "observedAt": "2026-12-27T00:05:14.619Z",
+            "applicationId": "bundle-app__7374616e64616c6f6e65__66697874757265",
+            "address": {
+              "bindingId": "44397b4d-4e09-4b60-bbbf-2509807f7d2f",
+              "memberAddress": null
+            },
+            "runtimeSubject": "AGENT_RUN",
+            "producer": {
+              "agentRunId": "worker_cd2abd4c58364a7a8f700fe9384a2d3c",
+              "displayName": null
+            },
+            "event": {
+              "type": "TOOL_STARTED",
+              "invocationId": "call-1-0",
+              "toolName": "run_bash",
+              "arguments": {
+                "command": "'~/.nvm/versions/node/v22.23.2/bin/node' -e 'const fs=require('\\''fs'\\''),http=require('\\''http'\\'');process.on('\\''SIGTERM'\\'',()=>fs.writeFileSync(\"~/hdd_drive/t98-api/tmp/native-standalone-shutdown-z5qsgs/workspace/listener-1-0.json.term\",'\\''observed'\\''));const server=http.createServer((q,r)=>{r.writeHead(426);r.end('\\''owned'\\'')});server.listen(0,'\\''127.0.0.1'\\'',()=>fs.writeFileSync(\"~/hdd_drive/t98-api/tmp/native-standalone-shutdown-z5qsgs/workspace/listener-1-0.json\",JSON.stringify({pid:process.pid,port:server.address().port})));'",
+                "cwd": "~/hdd_drive/t98-api/tmp/native-standalone-shutdown-z5qsgs/workspace",
+                "run_in_background": true
+              }
+            }
+          },
+          {
+            "sequence": 3,
+            "observedAt": "2026-12-27T00:05:14.688Z",
+            "applicationId": "bundle-app__7374616e64616c6f6e65__66697874757265",
+            "address": {
+              "bindingId": "44397b4d-4e09-4b60-bbbf-2509807f7d2f",
+              "memberAddress": null
+            },
+            "runtimeSubject": "AGENT_RUN",
+            "producer": {
+              "agentRunId": "worker_cd2abd4c58364a7a8f700fe9384a2d3c",
+              "displayName": null
+            },
+            "event": {
+              "type": "TOOL_STARTED",
+              "invocationId": "call-1-1",
+              "toolName": "run_bash",
+              "arguments": {
+                "command": "'~/.nvm/versions/node/v22.23.2/bin/node' -e 'const fs=require('\\''fs'\\''),http=require('\\''http'\\'');const server=http.createServer((q,r)=>{r.writeHead(426);r.end('\\''owned'\\'')});server.listen(0,'\\''127.0.0.1'\\'',()=>fs.writeFileSync(\"~/hdd_drive/t98-api/tmp/native-standalone-shutdown-z5qsgs/workspace/listener-1-1.json\",JSON.stringify({pid:process.pid,port:server.address().port})));' > '~/hdd_drive/t98-api/tmp/native-standalone-shutdown-z5qsgs/workspace/listener-1-1.json.log' 2>&1 & while [ ! -s '~/hdd_drive/t98-api/tmp/native-standalone-shutdown-z5qsgs/workspace/listener-1-1.json' ]; do sleep 0.01; done",
+                "cwd": "~/hdd_drive/t98-api/tmp/native-standalone-shutdown-z5qsgs/workspace"
+              }
+            }
+          },
+          {
+            "sequence": 4,
+            "observedAt": "2026-12-27T00:05:15.154Z",
+            "applicationId": "bundle-app__7374616e64616c6f6e65__66697874757265",
+            "address": {
+              "bindingId": "44397b4d-4e09-4b60-bbbf-2509807f7d2f",
+              "memberAddress": null
+            },
+            "runtimeSubject": "AGENT_RUN",
+            "producer": {
+              "agentRunId": "worker_cd2abd4c58364a7a8f700fe9384a2d3c",
+              "displayName": null
+            },
+            "event": {
+              "type": "TOOL_FINISHED",
+              "invocationId": "call-1-0",
+              "toolName": "run_bash",
+              "outcome": "SUCCEEDED",
+              "error": null
+            }
+          },
+          {
+            "sequence": 5,
+            "observedAt": "2026-12-27T00:05:15.154Z",
+            "applicationId": "bundle-app__7374616e64616c6f6e65__66697874757265",
+            "address": {
+              "bindingId": "44397b4d-4e09-4b60-bbbf-2509807f7d2f",
+              "memberAddress": null
+            },
+            "runtimeSubject": "AGENT_RUN",
+            "producer": {
+              "agentRunId": "worker_cd2abd4c58364a7a8f700fe9384a2d3c",
+              "displayName": null
+            },
+            "event": {
+              "type": "TOOL_FINISHED",
+              "invocationId": "call-1-1",
+              "toolName": "run_bash",
+              "outcome": "SUCCEEDED",
+              "error": null
+            }
+          },
+          {
+            "sequence": 6,
+            "observedAt": "2026-12-27T00:05:15.551Z",
+            "applicationId": "bundle-app__7374616e64616c6f6e65__66697874757265",
+            "address": {
+              "bindingId": "44397b4d-4e09-4b60-bbbf-2509807f7d2f",
+              "memberAddress": null
+            },
+            "runtimeSubject": "AGENT_RUN",
+            "producer": {
+              "agentRunId": "worker_cd2abd4c58364a7a8f700fe9384a2d3c",
+              "displayName": null
+            },
+            "event": {
+              "type": "TEXT_DELTA",
+              "delta": "Owned work submitted."
+            }
+          },
+          {
+            "sequence": 7,
+            "observedAt": "2026-12-27T00:05:15.553Z",
+            "applicationId": "bundle-app__7374616e64616c6f6e65__66697874757265",
+            "address": {
+              "bindingId": "44397b4d-4e09-4b60-bbbf-2509807f7d2f",
+              "memberAddress": null
+            },
+            "runtimeSubject": "AGENT_RUN",
+            "producer": {
+              "agentRunId": "worker_cd2abd4c58364a7a8f700fe9384a2d3c",
+              "displayName": null
+            },
+            "event": {
+              "type": "TURN_COMPLETED"
+            }
+          },
+          {
+            "sequence": 1,
+            "observedAt": "2026-12-27T00:05:24.973Z",
+            "applicationId": "bundle-app__7374616e64616c6f6e65__66697874757265",
+            "address": {
+              "bindingId": "bbd9dee8-81de-48e0-9c4d-806ea004df41",
+              "memberAddress": null
+            },
+            "runtimeSubject": "AGENT_RUN",
+            "producer": {
+              "agentRunId": "worker_c8a17dbeb6af409ab0b8716824fe02b1",
+              "displayName": null
+            },
+            "event": {
+              "type": "TURN_STARTED"
+            }
+          },
+          {
+            "sequence": 2,
+            "observedAt": "2026-12-27T00:05:25.403Z",
+            "applicationId": "bundle-app__7374616e64616c6f6e65__66697874757265",
+            "address": {
+              "bindingId": "bbd9dee8-81de-48e0-9c4d-806ea004df41",
+              "memberAddress": null
+            },
+            "runtimeSubject": "AGENT_RUN",
+            "producer": {
+              "agentRunId": "worker_c8a17dbeb6af409ab0b8716824fe02b1",
+              "displayName": null
+            },
+            "event": {
+              "type": "TOOL_STARTED",
+              "invocationId": "call-2-0",
+              "toolName": "run_bash",
+              "arguments": {
+                "command": "'~/.nvm/versions/node/v22.23.2/bin/node' -e 'const fs=require('\\''fs'\\''),http=require('\\''http'\\'');process.on('\\''SIGTERM'\\'',()=>fs.writeFileSync(\"~/hdd_drive/t98-api/tmp/native-standalone-shutdown-z5qsgs/workspace/listener-2-0.json.term\",'\\''observed'\\''));const server=http.createServer((q,r)=>{r.writeHead(426);r.end('\\''owned'\\'')});server.listen(0,'\\''127.0.0.1'\\'',()=>fs.writeFileSync(\"~/hdd_drive/t98-api/tmp/native-standalone-shutdown-z5qsgs/workspace/listener-2-0.json\",JSON.stringify({pid:process.pid,port:server.address().port})));'",
+                "cwd": "~/hdd_drive/t98-api/tmp/native-standalone-shutdown-z5qsgs/workspace",
+                "run_in_background": true
+              }
+            }
+          },
+          {
+            "sequence": 3,
+            "observedAt": "2026-12-27T00:05:25.471Z",
+            "applicationId": "bundle-app__7374616e64616c6f6e65__66697874757265",
+            "address": {
+              "bindingId": "bbd9dee8-81de-48e0-9c4d-806ea004df41",
+              "memberAddress": null
+            },
+            "runtimeSubject": "AGENT_RUN",
+            "producer": {
+              "agentRunId": "worker_c8a17dbeb6af409ab0b8716824fe02b1",
+              "displayName": null
+            },
+            "event": {
+              "type": "TOOL_STARTED",
+              "invocationId": "call-2-1",
+              "toolName": "run_bash",
+              "arguments": {
+                "command": "'~/.nvm/versions/node/v22.23.2/bin/node' -e 'const fs=require('\\''fs'\\''),http=require('\\''http'\\'');const server=http.createServer((q,r)=>{r.writeHead(426);r.end('\\''owned'\\'')});server.listen(0,'\\''127.0.0.1'\\'',()=>fs.writeFileSync(\"~/hdd_drive/t98-api/tmp/native-standalone-shutdown-z5qsgs/workspace/listener-2-1.json\",JSON.stringify({pid:process.pid,port:server.address().port})));' > '~/hdd_drive/t98-api/tmp/native-standalone-shutdown-z5qsgs/workspace/listener-2-1.json.log' 2>&1 & while [ ! -s '~/hdd_drive/t98-api/tmp/native-standalone-shutdown-z5qsgs/workspace/listener-2-1.json' ]; do sleep 0.01; done",
+                "cwd": "~/hdd_drive/t98-api/tmp/native-standalone-shutdown-z5qsgs/workspace"
+              }
+            }
+          },
+          {
+            "sequence": 4,
+            "observedAt": "2026-12-27T00:05:25.891Z",
+            "applicationId": "bundle-app__7374616e64616c6f6e65__66697874757265",
+            "address": {
+              "bindingId": "bbd9dee8-81de-48e0-9c4d-806ea004df41",
+              "memberAddress": null
+            },
+            "runtimeSubject": "AGENT_RUN",
+            "producer": {
+              "agentRunId": "worker_c8a17dbeb6af409ab0b8716824fe02b1",
+              "displayName": null
+            },
+            "event": {
+              "type": "TOOL_FINISHED",
+              "invocationId": "call-2-0",
+              "toolName": "run_bash",
+              "outcome": "SUCCEEDED",
+              "error": null
+            }
+          },
+          {
+            "sequence": 5,
+            "observedAt": "2026-12-27T00:05:25.892Z",
+            "applicationId": "bundle-app__7374616e64616c6f6e65__66697874757265",
+            "address": {
+              "bindingId": "bbd9dee8-81de-48e0-9c4d-806ea004df41",
+              "memberAddress": null
+            },
+            "runtimeSubject": "AGENT_RUN",
+            "producer": {
+              "agentRunId": "worker_c8a17dbeb6af409ab0b8716824fe02b1",
+              "displayName": null
+            },
+            "event": {
+              "type": "TOOL_FINISHED",
+              "invocationId": "call-2-1",
+              "toolName": "run_bash",
+              "outcome": "SUCCEEDED",
+              "error": null
+            }
+          }
+        ]
+      },
+      "at": "2026-12-27T00:05:26.103Z"
+    },
+    {
+      "step": "application events",
+      "value": {
+        "result": [
+          {
+            "sequence": 1,
+            "observedAt": "2026-12-27T00:05:14.139Z",
+            "applicationId": "bundle-app__7374616e64616c6f6e65__66697874757265",
+            "address": {
+              "bindingId": "44397b4d-4e09-4b60-bbbf-2509807f7d2f",
+              "memberAddress": null
+            },
+            "runtimeSubject": "AGENT_RUN",
+            "producer": {
+              "agentRunId": "worker_cd2abd4c58364a7a8f700fe9384a2d3c",
+              "displayName": null
+            },
+            "event": {
+              "type": "TURN_STARTED"
+            }
+          },
+          {
+            "sequence": 2,
+            "observedAt": "2026-12-27T00:05:14.619Z",
+            "applicationId": "bundle-app__7374616e64616c6f6e65__66697874757265",
+            "address": {
+              "bindingId": "44397b4d-4e09-4b60-bbbf-2509807f7d2f",
+              "memberAddress": null
+            },
+            "runtimeSubject": "AGENT_RUN",
+            "producer": {
+              "agentRunId": "worker_cd2abd4c58364a7a8f700fe9384a2d3c",
+              "displayName": null
+            },
+            "event": {
+              "type": "TOOL_STARTED",
+              "invocationId": "call-1-0",
+              "toolName": "run_bash",
+              "arguments": {
+                "command": "'~/.nvm/versions/node/v22.23.2/bin/node' -e 'const fs=require('\\''fs'\\''),http=require('\\''http'\\'');process.on('\\''SIGTERM'\\'',()=>fs.writeFileSync(\"~/hdd_drive/t98-api/tmp/native-standalone-shutdown-z5qsgs/workspace/listener-1-0.json.term\",'\\''observed'\\''));const server=http.createServer((q,r)=>{r.writeHead(426);r.end('\\''owned'\\'')});server.listen(0,'\\''127.0.0.1'\\'',()=>fs.writeFileSync(\"~/hdd_drive/t98-api/tmp/native-standalone-shutdown-z5qsgs/workspace/listener-1-0.json\",JSON.stringify({pid:process.pid,port:server.address().port})));'",
+                "cwd": "~/hdd_drive/t98-api/tmp/native-standalone-shutdown-z5qsgs/workspace",
+                "run_in_background": true
+              }
+            }
+          },
+          {
+            "sequence": 3,
+            "observedAt": "2026-12-27T00:05:14.688Z",
+            "applicationId": "bundle-app__7374616e64616c6f6e65__66697874757265",
+            "address": {
+              "bindingId": "44397b4d-4e09-4b60-bbbf-2509807f7d2f",
+              "memberAddress": null
+            },
+            "runtimeSubject": "AGENT_RUN",
+            "producer": {
+              "agentRunId": "worker_cd2abd4c58364a7a8f700fe9384a2d3c",
+              "displayName": null
+            },
+            "event": {
+              "type": "TOOL_STARTED",
+              "invocationId": "call-1-1",
+              "toolName": "run_bash",
+              "arguments": {
+                "command": "'~/.nvm/versions/node/v22.23.2/bin/node' -e 'const fs=require('\\''fs'\\''),http=require('\\''http'\\'');const server=http.createServer((q,r)=>{r.writeHead(426);r.end('\\''owned'\\'')});server.listen(0,'\\''127.0.0.1'\\'',()=>fs.writeFileSync(\"~/hdd_drive/t98-api/tmp/native-standalone-shutdown-z5qsgs/workspace/listener-1-1.json\",JSON.stringify({pid:process.pid,port:server.address().port})));' > '~/hdd_drive/t98-api/tmp/native-standalone-shutdown-z5qsgs/workspace/listener-1-1.json.log' 2>&1 & while [ ! -s '~/hdd_drive/t98-api/tmp/native-standalone-shutdown-z5qsgs/workspace/listener-1-1.json' ]; do sleep 0.01; done",
+                "cwd": "~/hdd_drive/t98-api/tmp/native-standalone-shutdown-z5qsgs/workspace"
+              }
+            }
+          },
+          {
+            "sequence": 4,
+            "observedAt": "2026-12-27T00:05:15.154Z",
+            "applicationId": "bundle-app__7374616e64616c6f6e65__66697874757265",
+            "address": {
+              "bindingId": "44397b4d-4e09-4b60-bbbf-2509807f7d2f",
+              "memberAddress": null
+            },
+            "runtimeSubject": "AGENT_RUN",
+            "producer": {
+              "agentRunId": "worker_cd2abd4c58364a7a8f700fe9384a2d3c",
+              "displayName": null
+            },
+            "event": {
+              "type": "TOOL_FINISHED",
+              "invocationId": "call-1-0",
+              "toolName": "run_bash",
+              "outcome": "SUCCEEDED",
+              "error": null
+            }
+          },
+          {
+            "sequence": 5,
+            "observedAt": "2026-12-27T00:05:15.154Z",
+            "applicationId": "bundle-app__7374616e64616c6f6e65__66697874757265",
+            "address": {
+              "bindingId": "44397b4d-4e09-4b60-bbbf-2509807f7d2f",
+              "memberAddress": null
+            },
+            "runtimeSubject": "AGENT_RUN",
+            "producer": {
+              "agentRunId": "worker_cd2abd4c58364a7a8f700fe9384a2d3c",
+              "displayName": null
+            },
+            "event": {
+              "type": "TOOL_FINISHED",
+              "invocationId": "call-1-1",
+              "toolName": "run_bash",
+              "outcome": "SUCCEEDED",
+              "error": null
+            }
+          },
+          {
+            "sequence": 6,
+            "observedAt": "2026-12-27T00:05:15.551Z",
+            "applicationId": "bundle-app__7374616e64616c6f6e65__66697874757265",
+            "address": {
+              "bindingId": "44397b4d-4e09-4b60-bbbf-2509807f7d2f",
+              "memberAddress": null
+            },
+            "runtimeSubject": "AGENT_RUN",
+            "producer": {
+              "agentRunId": "worker_cd2abd4c58364a7a8f700fe9384a2d3c",
+              "displayName": null
+            },
+            "event": {
+              "type": "TEXT_DELTA",
+              "delta": "Owned work submitted."
+            }
+          },
+          {
+            "sequence": 7,
+            "observedAt": "2026-12-27T00:05:15.553Z",
+            "applicationId": "bundle-app__7374616e64616c6f6e65__66697874757265",
+            "address": {
+              "bindingId": "44397b4d-4e09-4b60-bbbf-2509807f7d2f",
+              "memberAddress": null
+            },
+            "runtimeSubject": "AGENT_RUN",
+            "producer": {
+              "agentRunId": "worker_cd2abd4c58364a7a8f700fe9384a2d3c",
+              "displayName": null
+            },
+            "event": {
+              "type": "TURN_COMPLETED"
+            }
+          },
+          {
+            "sequence": 1,
+            "observedAt": "2026-12-27T00:05:24.973Z",
+            "applicationId": "bundle-app__7374616e64616c6f6e65__66697874757265",
+            "address": {
+              "bindingId": "bbd9dee8-81de-48e0-9c4d-806ea004df41",
+              "memberAddress": null
+            },
+            "runtimeSubject": "AGENT_RUN",
+            "producer": {
+              "agentRunId": "worker_c8a17dbeb6af409ab0b8716824fe02b1",
+              "displayName": null
+            },
+            "event": {
+              "type": "TURN_STARTED"
+            }
+          },
+          {
+            "sequence": 2,
+            "observedAt": "2026-12-27T00:05:25.403Z",
+            "applicationId": "bundle-app__7374616e64616c6f6e65__66697874757265",
+            "address": {
+              "bindingId": "bbd9dee8-81de-48e0-9c4d-806ea004df41",
+              "memberAddress": null
+            },
+            "runtimeSubject": "AGENT_RUN",
+            "producer": {
+              "agentRunId": "worker_c8a17dbeb6af409ab0b8716824fe02b1",
+              "displayName": null
+            },
+            "event": {
+              "type": "TOOL_STARTED",
+              "invocationId": "call-2-0",
+              "toolName": "run_bash",
+              "arguments": {
+                "command": "'~/.nvm/versions/node/v22.23.2/bin/node' -e 'const fs=require('\\''fs'\\''),http=require('\\''http'\\'');process.on('\\''SIGTERM'\\'',()=>fs.writeFileSync(\"~/hdd_drive/t98-api/tmp/native-standalone-shutdown-z5qsgs/workspace/listener-2-0.json.term\",'\\''observed'\\''));const server=http.createServer((q,r)=>{r.writeHead(426);r.end('\\''owned'\\'')});server.listen(0,'\\''127.0.0.1'\\'',()=>fs.writeFileSync(\"~/hdd_drive/t98-api/tmp/native-standalone-shutdown-z5qsgs/workspace/listener-2-0.json\",JSON.stringify({pid:process.pid,port:server.address().port})));'",
+                "cwd": "~/hdd_drive/t98-api/tmp/native-standalone-shutdown-z5qsgs/workspace",
+                "run_in_background": true
+              }
+            }
+          },
+          {
+            "sequence": 3,
+            "observedAt": "2026-12-27T00:05:25.471Z",
+            "applicationId": "bundle-app__7374616e64616c6f6e65__66697874757265",
+            "address": {
+              "bindingId": "bbd9dee8-81de-48e0-9c4d-806ea004df41",
+              "memberAddress": null
+            },
+            "runtimeSubject": "AGENT_RUN",
+            "producer": {
+              "agentRunId": "worker_c8a17dbeb6af409ab0b8716824fe02b1",
+              "displayName": null
+            },
+            "event": {
+              "type": "TOOL_STARTED",
+              "invocationId": "call-2-1",
+              "toolName": "run_bash",
+              "arguments": {
+                "command": "'~/.nvm/versions/node/v22.23.2/bin/node' -e 'const fs=require('\\''fs'\\''),http=require('\\''http'\\'');const server=http.createServer((q,r)=>{r.writeHead(426);r.end('\\''owned'\\'')});server.listen(0,'\\''127.0.0.1'\\'',()=>fs.writeFileSync(\"~/hdd_drive/t98-api/tmp/native-standalone-shutdown-z5qsgs/workspace/listener-2-1.json\",JSON.stringify({pid:process.pid,port:server.address().port})));' > '~/hdd_drive/t98-api/tmp/native-standalone-shutdown-z5qsgs/workspace/listener-2-1.json.log' 2>&1 & while [ ! -s '~/hdd_drive/t98-api/tmp/native-standalone-shutdown-z5qsgs/workspace/listener-2-1.json' ]; do sleep 0.01; done",
+                "cwd": "~/hdd_drive/t98-api/tmp/native-standalone-shutdown-z5qsgs/workspace"
+              }
+            }
+          },
+          {
+            "sequence": 4,
+            "observedAt": "2026-12-27T00:05:25.891Z",
+            "applicationId": "bundle-app__7374616e64616c6f6e65__66697874757265",
+            "address": {
+              "bindingId": "bbd9dee8-81de-48e0-9c4d-806ea004df41",
+              "memberAddress": null
+            },
+            "runtimeSubject": "AGENT_RUN",
+            "producer": {
+              "agentRunId": "worker_c8a17dbeb6af409ab0b8716824fe02b1",
+              "displayName": null
+            },
+            "event": {
+              "type": "TOOL_FINISHED",
+              "invocationId": "call-2-0",
+              "toolName": "run_bash",
+              "outcome": "SUCCEEDED",
+              "error": null
+            }
+          },
+          {
+            "sequence": 5,
+            "observedAt": "2026-12-27T00:05:25.892Z",
+            "applicationId": "bundle-app__7374616e64616c6f6e65__66697874757265",
+            "address": {
+              "bindingId": "bbd9dee8-81de-48e0-9c4d-806ea004df41",
+              "memberAddress": null
+            },
+            "runtimeSubject": "AGENT_RUN",
+            "producer": {
+              "agentRunId": "worker_c8a17dbeb6af409ab0b8716824fe02b1",
+              "displayName": null
+            },
+            "event": {
+              "type": "TOOL_FINISHED",
+              "invocationId": "call-2-1",
+              "toolName": "run_bash",
+              "outcome": "SUCCEEDED",
+              "error": null
+            }
+          },
+          {
+            "sequence": 6,
+            "observedAt": "2026-12-27T00:05:26.405Z",
+            "applicationId": "bundle-app__7374616e64616c6f6e65__66697874757265",
+            "address": {
+              "bindingId": "bbd9dee8-81de-48e0-9c4d-806ea004df41",
+              "memberAddress": null
+            },
+            "runtimeSubject": "AGENT_RUN",
+            "producer": {
+              "agentRunId": "worker_c8a17dbeb6af409ab0b8716824fe02b1",
+              "displayName": null
+            },
+            "event": {
+              "type": "TEXT_DELTA",
+              "delta": "Owned work submitted."
+            }
+          },
+          {
+            "sequence": 7,
+            "observedAt": "2026-12-27T00:05:26.406Z",
+            "applicationId": "bundle-app__7374616e64616c6f6e65__66697874757265",
+            "address": {
+              "bindingId": "bbd9dee8-81de-48e0-9c4d-806ea004df41",
+              "memberAddress": null
+            },
+            "runtimeSubject": "AGENT_RUN",
+            "producer": {
+              "agentRunId": "worker_c8a17dbeb6af409ab0b8716824fe02b1",
+              "displayName": null
+            },
+            "event": {
+              "type": "TURN_COMPLETED"
+            }
+          }
+        ]
+      },
+      "at": "2026-12-27T00:05:26.641Z"
+    },
+    {
+      "step": "live work",
+      "value": {
+        "turn": 2,
+        "binding": {
+          "bindingId": "bbd9dee8-81de-48e0-9c4d-806ea004df41",
+          "applicationId": "bundle-app__7374616e64616c6f6e65__66697874757265",
+          "launchRequestId": "owned-2",
+          "status": "ATTACHED",
+          "executionResourceRef": {
+            "source": "bundle",
+            "kind": "AGENT",
+            "localId": "worker"
+          },
+          "createdAt": "2026-12-27T00:05:20.850Z",
+          "updatedAt": "2026-12-27T00:05:20.850Z",
+          "terminatedAt": null,
+          "lastErrorMessage": null,
+          "runtime": {
+            "subject": "AGENT_RUN",
+            "agentRunId": "worker_c8a17dbeb6af409ab0b8716824fe02b1",
+            "definitionId": "bundle-agent__7374616e64616c6f6e65__66697874757265__776f726b6572",
+            "members": []
+          }
+        },
+        "current": [
+          {
+            "pid": 3380436,
+            "port": 42433,
+            "receipt": "~/hdd_drive/t98-api/tmp/native-standalone-shutdown-z5qsgs/workspace/listener-2-0.json",
+            "anchor": 3380425
+          },
+          {
+            "pid": 3380452,
+            "port": 41857,
+            "receipt": "~/hdd_drive/t98-api/tmp/native-standalone-shutdown-z5qsgs/workspace/listener-2-1.json",
+            "anchor": 3380437
+          }
+        ]
+      },
+      "at": "2026-12-27T00:05:26.694Z"
+    },
+    {
+      "step": "host IPC",
+      "value": {
+        "kind": "closed"
+      },
+      "at": "2026-12-27T00:05:27.377Z"
+    },
+    {
+      "step": "post close",
+      "value": [
+        {
+          "pid": 3380358,
+          "port": 34165,
+          "receipt": "~/hdd_drive/t98-api/tmp/native-standalone-shutdown-z5qsgs/workspace/listener-1-0.json",
+          "anchor": 3380347,
+          "absent": true,
+          "anchorAbsent": true,
+          "listenerStatus": null,
+          "termObserved": true
+        },
+        {
+          "pid": 3380374,
+          "port": 41753,
+          "receipt": "~/hdd_drive/t98-api/tmp/native-standalone-shutdown-z5qsgs/workspace/listener-1-1.json",
+          "anchor": 3380364,
+          "absent": true,
+          "anchorAbsent": true,
+          "listenerStatus": null,
+          "termObserved": false
+        },
+        {
+          "pid": 3380436,
+          "port": 42433,
+          "receipt": "~/hdd_drive/t98-api/tmp/native-standalone-shutdown-z5qsgs/workspace/listener-2-0.json",
+          "anchor": 3380425,
+          "absent": true,
+          "anchorAbsent": true,
+          "listenerStatus": null,
+          "termObserved": true
+        },
+        {
+          "pid": 3380452,
+          "port": 41857,
+          "receipt": "~/hdd_drive/t98-api/tmp/native-standalone-shutdown-z5qsgs/workspace/listener-2-1.json",
+          "anchor": 3380437,
+          "absent": true,
+          "anchorAbsent": true,
+          "listenerStatus": null,
+          "termObserved": false
+        }
+      ],
+      "at": "2026-12-27T00:05:27.449Z"
+    }
+  ],
+  "hostPid": 3379157,
+  "elapsedMs": 752,
+  "observations": [
+    {
+      "pid": 3380358,
+      "port": 34165,
+      "receipt": "~/hdd_drive/t98-api/tmp/native-standalone-shutdown-z5qsgs/workspace/listener-1-0.json",
+      "anchor": 3380347,
+      "absent": true,
+      "anchorAbsent": true,
+      "listenerStatus": null,
+      "termObserved": true
+    },
+    {
+      "pid": 3380374,
+      "port": 41753,
+      "receipt": "~/hdd_drive/t98-api/tmp/native-standalone-shutdown-z5qsgs/workspace/listener-1-1.json",
+      "anchor": 3380364,
+      "absent": true,
+      "anchorAbsent": true,
+      "listenerStatus": null,
+      "termObserved": false
+    },
+    {
+      "pid": 3380436,
+      "port": 42433,
+      "receipt": "~/hdd_drive/t98-api/tmp/native-standalone-shutdown-z5qsgs/workspace/listener-2-0.json",
+      "anchor": 3380425,
+      "absent": true,
+      "anchorAbsent": true,
+      "listenerStatus": null,
+      "termObserved": true
+    },
+    {
+      "pid": 3380452,
+      "port": 41857,
+      "receipt": "~/hdd_drive/t98-api/tmp/native-standalone-shutdown-z5qsgs/workspace/listener-2-1.json",
+      "anchor": 3380437,
+      "absent": true,
+      "anchorAbsent": true,
+      "listenerStatus": null,
+      "termObserved": false
+    }
+  ],
+  "sentinel": 200,
+  "data": "preserve owned data",
+  "result": "Pass",
+  "childrenAbsent": true,
+  "rootRemoved": true
+}

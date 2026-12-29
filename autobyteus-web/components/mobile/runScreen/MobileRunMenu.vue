@@ -1,7 +1,7 @@
 <template>
   <!-- The ⋮ menu (UIS-003, VIS-006, 026): the open agent's views; Messages only for a member of a Team or Org; Computers
-       only when the paired node has a node desktop and the run is on that node (autobyteus-407); Settings last, for every
-       run (autobyteus-458, autobyteus-522, autobyteus-534). The phone's Text size is on the run list (autobyteus-525). -->
+       for every run on the paired node (autobyteus-996); Settings last, for every run (autobyteus-458, autobyteus-522,
+       autobyteus-534). The phone's Text size is on the run list (autobyteus-525). -->
   <div class="relative flex-shrink-0">
     <button
       ref="buttonRef"
@@ -41,7 +41,7 @@ import { Icon } from '@iconify/vue';
 import type { MobileView } from '~/composables/mobile/useMobileNavigation';
 import { useLocalization } from '~/composables/useLocalization';
 
-const props = defineProps<{ showMessages: boolean; showDesktop: boolean }>();
+const props = defineProps<{ showMessages: boolean; showComputers: boolean }>();
 const emit = defineEmits<{ (event: 'open-view', view: MobileView): void }>();
 
 const VIEWS: readonly { id: MobileView; label: string; icon: string }[] = [
@@ -55,7 +55,7 @@ const { t } = useLocalization();
 /** Artifacts, Files, Messages, Activity, Computers, Settings: Messages and Computers when they apply; Settings last, for
  *  every run (autobyteus-522, autobyteus-534). */
 const views = computed(() => [
-  ...VIEWS.filter((view) => !((view.id === 'messages' && !props.showMessages) || (view.id === 'desktop' && !props.showDesktop))),
+  ...VIEWS.filter((view) => !((view.id === 'messages' && !props.showMessages) || (view.id === 'desktop' && !props.showComputers))),
   { id: 'settings' as const, label: t('mobile.settings.menuEntry'), icon: 'heroicons:cog-6-tooth-20-solid' },
 ]);
 const open = ref(false);

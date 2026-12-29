@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { mount } from '@vue/test-utils'
+import { createPinia, setActivePinia } from 'pinia'
 import AgentCard from '../AgentCard.vue'
 import type { AgentDefinition } from '~/stores/agentDefinitionStore'
+import { useExtensionsStore } from '~/stores/extensionsStore'
 
 const mockTranslations: Record<string, string> = {
   'agents.components.agents.AgentCard.teamLabel': 'Team: {{team}}',
@@ -16,6 +18,7 @@ const buildAgentDefinition = (overrides: Partial<AgentDefinition> = {}): AgentDe
   toolNames: ['tool-a'],
   skillNames: ['skill-a'],
   skillScope: 'CONFIGURED',
+  extensionIds: [],
   inputProcessorNames: [],
   llmResponseProcessorNames: [],
   toolExecutionResultProcessorNames: [],
@@ -121,5 +124,21 @@ describe('AgentCard', () => {
 
     expect(wrapper.text()).toContain('agents.components.agents.AgentCard.allInstalledSkills')
     expect(wrapper.text()).not.toContain('agents.components.agents.AgentCard.none')
+  })
+
+  it('names the ticked extensions on their own line, by id when the node\'s list does not have one', () => {
+    setActivePinia(createPinia())
+    useExtensionsStore().list = {
+      catalog: 'verified', platform: 'linux-x64', extensions: [{ id: 'desktop-control', name: 'Desktop Control', translations: null }],
+    } as never
+    const card = (extensionIds: string[]) => mount(AgentCard, {
+      props: { agentDef: buildAgentDefinition({ extensionIds }) },
+      global: { mocks: { $t: (key: string) => key } },
+    })
+
+    const line = card(['desktop-control', 'gone']).get('[data-testid="agent-card-extensions"]')
+    expect(line.text()).toContain('extensions.agent.title')
+    expect(line.findAll('span').slice(1).map((name) => name.text())).toEqual(['Desktop Control', 'gone'])
+    expect(card([]).find('[data-testid="agent-card-extensions"]').exists()).toBe(false)
   })
 })

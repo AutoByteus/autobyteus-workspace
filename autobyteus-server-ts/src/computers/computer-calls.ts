@@ -1,11 +1,11 @@
 import type { FolderRequest } from "./shared-folders.js";
 
 /*
- * What the computer tools pass to `ComputerManager` and get back (data-contract §1, §2): who asks, what a new computer
- * needs, and the answers of create, run and list (stop answers as list does).
+ * What `ctx.computers` passes to `ComputerManager` for an agent and gets back (data-contract §1, §2): who asks, what a new
+ * computer needs, and the answers of create, run and list (stop answers as list does).
  */
 
-/** Who asks through the tools: the run of an agent that has them (the user acts over the owner routes). */
+/** Who asks for an agent: the run that called a computer tool (the user acts over the owner routes). */
 export type ComputerCaller = Readonly<{ kind: "run"; runId: string }>;
 
 export type CreateComputerInput = Readonly<{
@@ -44,7 +44,7 @@ export type ComputerCommandResult = Readonly<{
   truncated: boolean;
 }>;
 
-/** Which computer an agent means (C-F `run_in_computer`): exactly one of its ID or a kept computer's name. */
+/** Which computer an agent means (C-F): exactly one of its ID or a kept computer's name. */
 export type ComputerSelector = Readonly<{ computerId: string }> | Readonly<{ computerName: string }>;
 
 /** The kept computer the user makes (C-E `POST /rest/computers`). */

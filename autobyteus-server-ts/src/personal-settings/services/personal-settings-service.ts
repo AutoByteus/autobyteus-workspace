@@ -13,6 +13,7 @@ import {
   type AgentPackageDefinitionChangePublisher,
 } from "../../agent-package-definitions/services/agent-package-definition-reloader.js";
 import {
+  FIELDS_OF_KIND,
   FIELDS_OF_SETTING,
   isPersonalLaunchConfig,
   isSettingName,
@@ -30,10 +31,11 @@ import { PersonalSettingsStore } from "../stores/personal-settings-store.js";
 /** Where a definition was read from (the store entry's source class). */
 export type PersonalSettingsSourceClass = RegisteredPackageRoot["sourceClass"];
 
-/** The settings of a definition's base value (tools and skills only for agents). */
+/** The settings of a definition's base value; a list only where the kind has it (`FIELDS_OF_KIND`). */
 export type PersonalSettingValues = Readonly<{
   toolNames?: readonly string[];
   skillNames?: readonly string[];
+  extensionIds?: readonly string[];
   avatarUrl?: string | null;
   defaultLaunchConfig: DefaultLaunchConfig | null;
 }>;
@@ -42,6 +44,7 @@ export type PersonalSettingValues = Readonly<{
 export type PersonalSettingEdits = Readonly<{
   toolNames?: readonly string[];
   skillNames?: readonly string[];
+  extensionIds?: readonly string[];
   avatarUrl?: string | null;
   defaultLaunchConfig?: DefaultLaunchConfig | null;
 }>;
@@ -58,7 +61,15 @@ export type PackageEdit = Readonly<{
 export type PersonalSettingsView = Readonly<{ base: PersonalSettingsBase | null; settings: readonly PersonalSetting[] }>;
 
 const BUILT_IN_AGENT_IDS: ReadonlySet<string> = new Set(BUILT_IN_AGENT_DEFINITIONS.map((definition) => definition.id));
-const LISTS = [["toolNames", "toolsAdded", "toolsRemoved"], ["skillNames", "skillsAdded", "skillsRemoved"]] as const;
+const LISTS = [
+  ["toolNames", "toolsAdded", "toolsRemoved"],
+  ["skillNames", "skillsAdded", "skillsRemoved"],
+  ["extensionIds", "extensionsAdded", "extensionsRemoved"],
+] as const;
+type ListName = (typeof LISTS)[number][0];
+
+/** The list settings a kind holds: the definition's list, its additions and its removals. */
+const listsOf = (kind: AgentPackageDefinitionKind) => LISTS.filter(([, added]) => FIELDS_OF_KIND[kind].includes(added));
 
 const uniqueNames = (names: readonly string[] | undefined): string[] => [...new Set((names ?? []).filter(isSettingName))];
 
@@ -85,7 +96,7 @@ const copyDefinition = <T extends object>(definition: T): T =>
   Object.assign(Object.create(Object.getPrototypeOf(definition) as object) as T, definition);
 
 /**
- * The node's personal settings (personal-settings-file-contract.md): the user's own tools, skills,
+ * The node's personal settings (personal-settings-file-contract.md): the user's own tools, skills, extensions,
  * avatar and runtime/model for definitions from agent packages and for built-in agents, kept outside
  * their files and applied on top of the base value when a definition is read. The only reader and
  * writer of the personal settings file; a change is announced through the publisher set on it.
@@ -147,10 +158,9 @@ export class PersonalSettingsService {
     const record = this.store.get(personalSettingKey(kind, id));
     if (!record) return definition;
     const effective = copyDefinition(definition);
-    if (kind === "agent") {
-      const agent = effective as DefinitionByKind["agent"];
-      agent.toolNames = effectiveList(agent.toolNames, record.toolsAdded, record.toolsRemoved);
-      agent.skillNames = effectiveList(agent.skillNames, record.skillsAdded, record.skillsRemoved);
+    const lists = effective as unknown as Record<ListName, string[]>;
+    for (const [list, added, removed] of listsOf(kind)) {
+      lists[list] = effectiveList(lists[list], record[added], record[removed]);
     }
     if (record.avatarUrl !== undefined) effective.avatarUrl = record.avatarUrl;
     if (record.defaultLaunchConfig !== undefined) {
@@ -185,14 +195,12 @@ export class PersonalSettingsService {
     const key = personalSettingKey(kind, definitionId);
     const current = this.store.get(key);
     const next: Record<string, unknown> = { ...current };
-    if (kind === "agent") {
-      for (const [list, added, removed] of LISTS) {
-        if (edited[list] === undefined) continue;
-        const baseNames = uniqueNames(base[list]);
-        const editedNames = uniqueNames(edited[list]);
-        next[added] = editedNames.filter((name) => !baseNames.includes(name));
-        next[removed] = baseNames.filter((name) => !editedNames.includes(name));
-      }
+    for (const [list, added, removed] of listsOf(kind)) {
+      if (edited[list] === undefined) continue;
+      const baseNames = uniqueNames(base[list]);
+      const editedNames = uniqueNames(edited[list]);
+      next[added] = editedNames.filter((name) => !baseNames.includes(name));
+      next[removed] = baseNames.filter((name) => !editedNames.includes(name));
     }
     if (edited.avatarUrl !== undefined) {
       // A definition-avatar address is never the user's picture: it clears, as null and "" do (autobyteus-669 S-2).
@@ -227,18 +235,16 @@ export class PersonalSettingsService {
       const key = personalSettingKey(edit.kind, edit.definitionId);
       const current = changes.get(key)?.next ?? this.store.get(key);
       const next: Record<string, unknown> = { ...current };
-      if (edit.kind === "agent") {
-        for (const [list, addedField, removedField] of LISTS) {
-          const installed = uniqueNames(edit.installed[list]);
-          const onDisk = uniqueNames(edit.onDisk[list]);
-          const add = onDisk.filter((name) => !installed.includes(name));
-          const remove = installed.filter((name) => !onDisk.includes(name));
-          const priorRemoved = (next[removedField] as string[] | undefined) ?? [];
-          const added = [...new Set([...((next[addedField] as string[] | undefined) ?? []), ...add])]
-            .filter((name) => !priorRemoved.includes(name) || add.includes(name));
-          next[addedField] = added;
-          next[removedField] = [...new Set([...priorRemoved, ...remove])].filter((name) => !added.includes(name));
-        }
+      for (const [list, addedField, removedField] of listsOf(edit.kind)) {
+        const installed = uniqueNames(edit.installed[list]);
+        const onDisk = uniqueNames(edit.onDisk[list]);
+        const add = onDisk.filter((name) => !installed.includes(name));
+        const remove = installed.filter((name) => !onDisk.includes(name));
+        const priorRemoved = (next[removedField] as string[] | undefined) ?? [];
+        const added = [...new Set([...((next[addedField] as string[] | undefined) ?? []), ...add])]
+          .filter((name) => !priorRemoved.includes(name) || add.includes(name));
+        next[addedField] = added;
+        next[removedField] = [...new Set([...priorRemoved, ...remove])].filter((name) => !added.includes(name));
       }
       const avatarUrl = edit.onDisk.avatarUrl?.trim() || null;
       if (avatarUrl !== (edit.installed.avatarUrl?.trim() || null) && next.avatarUrl === undefined && avatarUrl) next.avatarUrl = avatarUrl;

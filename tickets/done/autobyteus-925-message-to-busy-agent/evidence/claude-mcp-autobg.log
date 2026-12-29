@@ -1,0 +1,22 @@
+   0.0 >>> SEND Call the slow_lookup tool of the probe MCP server with q='a'. Then report the value.
+   0.1 command_lifecycle {"type":"command_lifecycle","command_uuid":"21ae52dd-b3c7-4794-bcf0-afb9eeee7d7d","state":"queued","written_at":"2026-12-24T07:51:05.555Z"}
+   0.1 command_lifecycle {"type":"command_lifecycle","command_uuid":"21ae52dd-b3c7-4794-bcf0-afb9eeee7d7d","state":"started","written_at":"2026-12-24T07:51:05.566Z"}
+   0.2 init 2.1.357 claude-haiku-5-5
+   1.1 TOOL_USE ToolSearch {"query":"select:mcp__probe__slow_lookup"}
+   1.1 USER-FRAME tool_result [{"type":"tool_reference","tool_name":"mcp__probe__slow_lookup"}]
+   2.7 TOOL_USE mcp__probe__slow_lookup {"q":"a"}
+   7.1 >>> SEND Message from the user while you work: what is 17 + 25? Answer me now, then tell me whether your command is still running and what you will do with it.
+   7.1 command_lifecycle {"type":"command_lifecycle","command_uuid":"0122ee32-b92a-4c88-8aae-ac864951ffa5","state":"queued","written_at":"2026-12-24T07:51:12.485Z"}
+   7.1 A backgroundTasks -> true 4 ms
+  32.8 tool_progress {"type":"tool_progress","tool_use_id":"toolu_01Hey9mNbQnCf43WX3Ad4GxZ-heartbeat-0","tool_name":"mcp__probe__slow_lookup","parent_tool_use_id":"toolu_01Hey9mNbQnCf43WX3Ad4GxZ","elapsed_time_seconds":30,"heartbeat":true,"written_at":"2026-12-24T07:51:38.173Z"}
+  62.8 tool_progress {"type":"tool_progress","tool_use_id":"toolu_01Hey9mNbQnCf43WX3Ad4GxZ-heartbeat-1","tool_name":"mcp__probe__slow_lookup","parent_tool_use_id":"toolu_01Hey9mNbQnCf43WX3Ad4GxZ","elapsed_time_seconds":60,"heartbeat":true,"written_at":"2026-12-24T07:52:08.173Z"}
+  62.8 USER-FRAME tool_result [{"type":"text","text":"value=42"}]
+  62.8 command_lifecycle {"type":"command_lifecycle","command_uuid":"0122ee32-b92a-4c88-8aae-ac864951ffa5","state":"started","written_at":"2026-12-24T07:52:08.181Z"}
+  64.8 AGENT: 17 + 25 = 42.
+
+The slow_lookup call has already finished. It returned `value=42`, so nothing is still running and I have no further action to take on it.
+
+The slow_lookup result for q='a' is **value=42**.
+  64.8 command_lifecycle {"type":"command_lifecycle","command_uuid":"0122ee32-b92a-4c88-8aae-ac864951ffa5","state":"completed","written_at":"2026-12-24T07:52:10.241Z"}
+  64.8 RESULT success answers 2 origin undefined
+  64.8 command_lifecycle {"type":"command_lifecycle","command_uuid":"21ae52dd-b3c7-4794-bcf0-afb9eeee7d7d","state":"completed","written_at":"2026-12-24T07:52:10.242Z"}

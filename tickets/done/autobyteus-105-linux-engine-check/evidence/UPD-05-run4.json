@@ -1,0 +1,80 @@
+{
+  "packaged": {
+    "toolNames": [
+      "create_computer",
+      "destroy_computer",
+      "run_in_computer"
+    ],
+    "extensionIds": []
+  },
+  "namesOnly": {
+    "native": {
+      "started": true,
+      "turnCompleted": true,
+      "errors": [
+        "Tool 'list_computers' not found or configured for agent 'agent_package_creator_0f867cba8f93462997a37e1a2cd4c293'."
+      ],
+      "offeredDirectly": [
+        "run_bash",
+        "read_file",
+        "edit_file",
+        "write_file",
+        "search_tools",
+        "call_tool"
+      ],
+      "foundBySearch": [],
+      "searchAnswer": "Found 3 tools. Call one with call_tool: {\"name\": \"<tool name>\", \"arguments\": {<its arguments>}}.\n{\"name\":\"delegate_task\",\"description\":\"Delegate a task to an ag",
+      "listComputers": "Error: Tool 'list_computers' not found or configured for agent 'agent_package_creator_0f867cba8f93462997a37e1a2cd4c293'."
+    },
+    "scriptedCli": {
+      "started": true,
+      "answers": {
+        "create_computer": "MCP_CALL_ERROR: Unknown MCP tool",
+        "run_in_computer": "MCP_CALL_ERROR: Unknown MCP tool",
+        "stop_computer": "MCP_CALL_ERROR: Unknown MCP tool",
+        "destroy_computer": "MCP_CALL_ERROR: Unknown MCP tool",
+        "list_computers": "MCP_CALL_ERROR: Unknown MCP tool"
+      }
+    }
+  },
+  "withTick": {
+    "native": {
+      "started": true,
+      "turnCompleted": true,
+      "errors": [],
+      "offeredDirectly": [
+        "run_bash",
+        "read_file",
+        "edit_file",
+        "write_file",
+        "search_tools",
+        "call_tool"
+      ],
+      "foundBySearch": [
+        "create_computer",
+        "destroy_computer",
+        "list_computers",
+        "run_in_computer",
+        "stop_computer"
+      ],
+      "searchAnswer": "Found 5 tools. Call one with call_tool: {\"name\": \"<tool name>\", \"arguments\": {<its arguments>}}.\n{\"name\":\"create_computer\",\"description\":\"Create a computer: a L",
+      "listComputers": "{}"
+    },
+    "scriptedCli": {
+      "started": true,
+      "answers": {
+        "create_computer": "COMPUTER_SHARED_FOLDER_NOT_LISTED: No shared folder is named 'zz-none'. Ask the user to add it in Settings → Extensions → Computer Engine → Shared folders.",
+        "run_in_computer": "COMPUTER_NOT_FOUND: There is no computer zz-none on this node (your list of computers shows the ones you may use; a temporary computer unuse",
+        "stop_computer": "COMPUTER_NOT_FOUND: There is no computer zz-none on this node (your list of computers shows the ones you may use; a temporary computer unuse",
+        "destroy_computer": "COMPUTER_NOT_FOUND: There is no computer cmp_0000000000 on this node (your list of computers shows the ones you may use; a temporary compute",
+        "list_computers": "ok"
+      }
+    }
+  },
+  "log": [
+    "Tool 'create_computer' defined in agent definition 'Agent Package Creator' not found in registry. Skipping.",
+    "Tool 'run_in_computer' defined in agent definition 'Agent Package Creator' not found in registry. Skipping.",
+    "Tool 'destroy_computer' defined in agent definition 'Agent Package Creator' not found in registry. Skipping.",
+    "Skill 'autobyteus-computers' defined in agent definition 'Agent Package Creator' could not be resolved. Recording an unresolved binding for workspace reconciliation."
+  ]
+}

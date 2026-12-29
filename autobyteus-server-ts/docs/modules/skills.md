@@ -275,16 +275,23 @@ agents use. An agent that ships its own copy of a name uses it only if that copy
 is the catalog's (DEC-017); import validation keeps custom sources free of such
 duplicates.
 
-`SkillService.resolveConfiguredSkillBindingsForAgent(agentDefinition)` keeps
+`SkillService.resolveConfiguredSkillBindingsForAgent(agentDefinition, run)` keeps
 one ordered result for every safe configured name: a `resolved` binding carries
 the catalog `Skill`, while an `unresolved` binding
 preserves the validated logical name for runtime workspace reconciliation.
 Consumers that need only available skills use the resolved-only
-`resolveConfiguredSkillsForAgent(agentDefinition)` projection. Unsafe configured
+`resolveConfiguredSkillsForAgent(agentDefinition, run)` projection. Unsafe configured
 names (absolute paths, path separators, empty names, `..` traversal) are skipped
 with a warning. Missing configured skills remain non-blocking.
 
 Every runtime, AGY included, uses these bindings.
+
+**Extension skills.** The skills of an agent's ticked extensions are added to
+these bindings, read-only and whatever the skill scope; a skill of the agent's
+own with the same name wins. They come from the extension's package, not from the
+catalog ([Extensions](./extensions.md#tools-and-skills-for-agents)). An
+application's run gets only the computer engine's; every lookup of a run's skills
+therefore takes the run's kind (`profileKindOf` of its config).
 
 **Boundary: application-owned agents.** Agents with
 `ownershipScope: 'application_owned'` are sandboxed bundles, not installed
@@ -299,7 +306,7 @@ When an agent definition has `skillScope: ALL_INSTALLED`,
 It builds bindings from the enabled catalog records at run start, so a skill
 bundled inside another agent package folder binds to that folder.
 
-`SkillService.hasEffectiveSkills(agentDefinition)` answers whether the
+`SkillService.hasEffectiveSkills(agentDefinition, run)` answers whether the
 definition would expose any skill under its scope (any non-empty configured name for
 `CONFIGURED`; any enabled catalog record for `ALL_INSTALLED`). Runtime
 factories use it instead of inspecting `skillNames` so that an

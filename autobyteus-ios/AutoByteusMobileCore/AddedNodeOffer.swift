@@ -3,6 +3,8 @@ import Foundation
 /// What the node list shows about the computer that has just added this phone to its VPN.
 public enum AddedNodeState: Equatable {
     case nothing
+    /// The phone has no address in the VPN's network, so nothing was asked. The node list shows nothing for it.
+    case notOnVPN
     case looking
     case found(String)
 }
@@ -30,7 +32,7 @@ public final class AddedNodeOffer {
     public func look(_ onState: @escaping (AddedNodeState) -> Void) {
         generation += 1
         let current = generation
-        guard source.onVPN() else { return show(.nothing, onState) }
+        guard source.onVPN() else { return show(.notOnVPN, onState) }
         // A computer already offered stays while it is asked again, so the screen doesn't blink.
         if case .found = shown { show(shown, onState) } else { show(.looking, onState) }
         Task { [weak self, source] in

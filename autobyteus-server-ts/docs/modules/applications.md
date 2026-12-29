@@ -45,6 +45,15 @@ Each application bundle lives under `applications/<application-id>/` and must sa
   invalid declaration quarantines the application with a diagnostic naming the
   field. The parsed list is `ApplicationBundle.configurationFields`; the
   catalog entry and GraphQL `Application` type do not carry it.
+- `translations` is optional: the name and description by language tag
+  (`parseApplicationTranslations` in the contracts package, used here and by the
+  devkit validator). Wrong translations quarantine the application. The parsed
+  object is `ApplicationBundle.translations` and goes out as `translations`
+  (`null` without any) on the GraphQL types `Application` and
+  `UnavailableApplication`; a refused application whose translations are the
+  reason has `null`. The server sends both names and chooses none: the web shows
+  the one of its language. The server's own sentences, records that keep an
+  application's name, and the page's start data use the manifest's `name`.
 - `requiredExtensions[]` is optional and names the extensions the application
   needs, by id, each once (`parseApplicationRequiredExtensions` in the contracts
   package, used here and by the devkit validator). An invalid list quarantines
@@ -52,7 +61,7 @@ Each application bundle lives under `applications/<application-id>/` and must sa
   like `configurationFields` it is not on the catalog entry or the GraphQL type.
   See [Required Extensions](#required-extensions).
 
-There is no longer a bundle-level `runtimeTarget`. Instead, bundle-owned agents and teams are discovered from `agents/` and `agent-teams/` and surfaced to callers as `bundleResources[]`. Applications may also declare `executionResourceSlots[]` in `application.json` to describe the app-consumable execution resources that the host setup flow must configure before entry. The generic Applications host does not auto-launch any one of them.
+There is no longer a bundle-level `runtimeTarget`. Instead, bundle-owned agents and teams are discovered from `agents/` and `agent-teams/` and kept on the node's catalog entry as `bundleResources[]`, which only the node's own services read. Applications may also declare `executionResourceSlots[]` in `application.json` to describe the app-consumable execution resources that the host setup flow must configure before entry. The generic Applications host does not auto-launch any one of them.
 
 ### Backend bundle manifest (`backend.bundleManifest`)
 
@@ -223,14 +232,14 @@ These are authoring/sample roots, not current shipped built-ins. Future built-in
   applications, including adapters that are unavailable in the current host;
   an invalid collision quarantines the application rather than shadowing the
   platform tool.
-- GraphQL exposes the transport-neutral icon asset path (`iconAssetPath`) plus `bundleResources[]` and manifest-declared `executionResourceSlots[]` rather than host-usable absolute URLs or launch-time runtime state.
+- GraphQL exposes the transport-neutral icon asset path (`iconAssetPath`), not a host-usable absolute URL, and no launch-time runtime state. What a bundle contains (`bundleResources[]`, `executionResourceSlots[]`) stays on the node.
 - An application's page is not in the catalog: Studio asks `GET /rest/applications/:applicationId/page` for its page path and entry file (`{ pagePath, entryAssetPath }`), and the node serves the page under `/rest/application-pages/<applicationId>/<pageToken>/assets/*` with the application page sandbox policy (autobyteus-39; [Node Access Model, Application pages](../design/node_access_model.md#application-pages)). `/rest/application-bundles/:applicationId/assets/*` stays for catalog icons and sends the same policy. Both send `Referrer-Policy: no-referrer`. A paired phone gets its phone page pass in the page path instead of the token (autobyteus-781; [Node Access Model, Application pages](../design/node_access_model.md#application-pages)).
 - The catalog does not carry the agents and teams an application uses; the setup view (`GET …/execution-resource-configurations`) names each with `resourceName` (autobyteus-774).
 - Backend exposures are not surfaced as raw public URLs in the catalog; they stay behind the platform-owned backend API gateway and iframe bootstrap transport. The standard application-bound agent connection is a separate direct host capability and does not traverse that gateway or the application worker.
 - The standard application-agent target is logical and binding-owned: `{ bindingId, memberAddress: null }` selects the bound Agent or Team root, while a canonical rooted member address selects one configured Team member. Packages and SDKs never use a physical run ID as the public selector; orchestration authorization performs the sole translation to exact runtime identities.
 - Bundles may expose zero or more bundled execution resources. Application backends can also choose shared agents/teams later through `context.agentResources`.
 - Discovery now produces a diagnostic-aware catalog snapshot: valid bundles remain visible while invalid bundles are quarantined with per-application diagnostics instead of aborting the whole catalog refresh.
-- App-scoped reload/reentry can repair one quarantined application and return it to service without restarting unrelated applications. Re-entry preserves `REENTERING` until binding recovery finishes, then returns the app to `ACTIVE` with the worker still stopped (a crashed worker is reset to stopped too), then resumes pending-event dispatch; the next `ensure-ready`, application tool call or pending event boots a fresh worker. An application with a definition error after a catalog change (a package-scope launch issue, or a failed definition check such as a missing definition, an unregistered tool or a missing skill) is quarantined with its readiness diagnostics (`Application setup is required: …`), as at startup. A slot that cannot run for a host reason (the runtime is not signed in, its key is missing, the runtime or model is not available, a saved run setting no longer works) does not quarantine: the application stays `ACTIVE`, its setup is read and saved, and its launches are refused (409 `APPLICATION_SETUP_REQUIRED`) until the slot can run. Each such issue carries an optional `cause` (`ApplicationLaunchIssue.cause`: what is missing for which runtime or provider) so a client can explain it and offer the fix. The standalone host keeps failing at startup on any setup issue. See [`application_orchestration.md`](./application_orchestration.md).
+- App-scoped reload/reentry can repair one quarantined application and return it to service without restarting unrelated applications. Re-entry preserves `REENTERING` until binding recovery finishes, then returns the app to `ACTIVE` with the worker still stopped (a crashed worker is reset to stopped too), then resumes pending-event dispatch; the next `ensure-ready`, application tool call or pending event boots a fresh worker. An application with a definition error after a catalog change (a package-scope launch issue, or a failed definition check such as a missing definition, an unregistered tool or a missing skill) is quarantined with its readiness diagnostics (`Application setup is required: …`), as at startup. A saved run setting that no longer works does not quarantine: the application stays `ACTIVE`, its setup is read and saved, and its launches are refused (409 `APPLICATION_SETUP_REQUIRED`) until it is saved again or reset. No agent runtime is asked about an application in AutoByteus (autobyteus-68): a runtime that is not signed in or not installed, a missing key or a model that is no longer offered is reported by the agent's own start or message, as for every other agent. The standalone host still checks these at startup and fails on any setup issue. See [`application_orchestration.md`](./application_orchestration.md).
 - When a package is removed or temporarily undiscoverable but platform state still exists, persisted-known reconciliation keeps the real canonical `applicationId` under `QUARANTINED` ownership instead of dropping admission ownership or falling back to the hashed storage-key identity.
 
 ## Required Extensions
@@ -321,11 +330,19 @@ Each answers `200 { requiredExtensions }`, or the application routes' error.
   current application's working folders
   (`<data>/applications/<folder name>/runtime` and `…/workspace`, through
   `ApplicationStorageLifecycleService.ensureWorkingDirectoriesPrepared`), as
-  startup does, before launch readiness runs, so a readiness probe that starts
-  a runtime in that folder (Codex) works for an application imported or
-  reloaded while the server runs; and then reconciles, recovers, or quarantines
+  startup does, before launch readiness runs, so a runtime that is started in
+  that folder (Codex: an agent's start, or the standalone host's start check)
+  finds it for an application imported or reloaded while the server runs; and then reconciles, recovers, or quarantines
   only the affected applications. An `update` swaps the files of an installed listing or file package under the same
   package ID (the application keeps its identity, data and configuration) and swaps them back if the commit fails.
+- **Replacing a running application stops it first** (autobyteus-87). Before an `update` or `reload` is prepared, each
+  application of the package that is running (or whose last Stop did not finish) is stopped exactly as the user's Stop
+  does (`ApplicationRunControlService.stopBeforeReplacement`): its worker, its agents and teams. A stop that fails
+  refuses the change with its reason and nothing is replaced. The application then stays stopped until the user enters
+  it, also when the install fails and the old files are put back; a folder's Reload has no old files to put back, so the
+  application is then unavailable with the reason. An application that was not running is not stopped or marked, and its
+  open conversations are taken up on the new version (see
+  [Application Orchestration](./application_orchestration.md#continuing-a-binding-reopen-and-idle-shutdown-autobyteus-789)).
 - Every operation that installs, updates, reloads or removes a package is an owner action (none of them is on the phone list, `phone-permissions.ts`): installing runs code on the node.
 - Default list rows hide empty platform-owned built-in packages, show non-empty built-ins as `Platform Applications`, and keep raw internal built-in paths behind explicit details.
 - Linked local package rows may show the user-chosen root path directly; `LISTING` rows are named by the listing, `FILE` rows by the application and the file name; the managed folders AutoByteus owns for them (`<data>/application-packages/{listing,file}/…`) stay in details/debug-only surfaces.
@@ -339,7 +356,7 @@ Each answers `200 { requiredExtensions }`, or the application routes' error.
 ## Runtime Handoff
 
 - The applications module owns discovery, validation, catalog metadata, app-scoped availability diagnostics, and asset serving only; it does not own live run bindings, event journals, backend request handling, worker lifecycle, or per-app storage.
-- After a catalog entry is selected, the generic host loads the application's saved launch setup for declared `executionResourceSlots[]`, blocks entry until every agent and team it uses is launch-ready, and only then ensures the application backend is ready and boots the iframe.
+- After a catalog entry is selected, the generic host loads the application's saved launch setup for declared `executionResourceSlots[]`, blocks entry until the package and every saved choice are valid and its required settings are filled in (no agent runtime is asked), and only then ensures the application backend is ready and boots the iframe.
 - If the application backend later wants runtime work, it calls the named `context.agentExecution`, `context.agentResources`, or `context.publishedArtifacts` capability through the application-orchestration boundary.
 - Selected application-owned tool names are resolved against the exact
   application's immutable declaration snapshot. Claude/Codex receive those
@@ -356,8 +373,8 @@ design's):
 
 | Record | Where | Owner | What it says |
 | --- | --- | --- | --- |
-| A, folder name | `__autobyteus_application_folders` in `_global/db/orchestration.sqlite` | `ApplicationFolderStore` | where an app's folder is: `applications/<folder name>/` with `runtime/` and `workspace/`; see [Application Storage](./application_storage.md#storage-layout) |
-| C, stopped by the user | `__autobyteus_user_stopped_applications` in the same database | `ApplicationStopMarks`, written only by `ApplicationRunControlService` | Stop marks it, Enter clears it; it survives a restart |
+| A, folder name | `__autobyteus_application_folders` in `_global/db/orchestration.sqlite` | `ApplicationFolderStore` | where an app's folder is: `applications/<folder name>/` with `runtime/`, `workspace/` and `memory/` (its [memory home](./agent_memory.md#memory-homes-autobyteus-978)); see [Application Storage](./application_storage.md#storage-layout) |
+| C, stopped by the user | `__autobyteus_user_stopped_applications` in the same database | `ApplicationStopMarks`, written only by `ApplicationRunControlService` | Stop marks it (the user's, or the one before a replacement of its package), Enter clears it; it survives a restart |
 | D, how a run ended | `ended_as` (`DONE`, `STOPPED` or `FAILED`; default `DONE`) on `__autobyteus_run_bindings` (per-app `platform.sqlite`) | `ApplicationRunBindingStore`, written once at a binding's terminal transition | `FAILED` when the binding was failed at its end; else `STOPPED` when its run was still working; else `DONE`. Agent activity shows it for an ended binding |
 | L, default folder | `defaultWorkspaceRootPath` in the launch configuration view (`GET …/execution-resource-configurations`) | `ApplicationLaunchConfigurationService`, from the app's storage layout | the app's own folder for its agents and teams (`<folder name>/workspace`), shown as the Default folder whether or not a custom folder is saved |
 

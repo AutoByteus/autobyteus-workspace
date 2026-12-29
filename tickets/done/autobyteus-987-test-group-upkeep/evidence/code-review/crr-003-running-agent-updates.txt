@@ -1,0 +1,13 @@
+2026-10-17 Merge verified active-run-skill-update-notice (active runs get one not {'skill-notices': 10, 'tool-lists': 0, 'skills': 0, 'mcp': 0}
+2026-10-18 Merge verified skill-update-notice-changed-files (the Skill updated no {'skill-notices': 3, 'tool-lists': 0, 'skills': 0, 'mcp': 0}
+2026-10-28 Merge web-ui-cleanup-round (web UI cleanup round: text-only Settings m {'skill-notices': 1, 'tool-lists': 0, 'skills': 0, 'mcp': 4}
+2026-10-29 Merge live-tool-list-updates (running agents take their definition's n {'skill-notices': 1, 'tool-lists': 5, 'skills': 0, 'mcp': 0}
+2026-11-13 Merge running-agent-config-reload-460 (a running agent takes skills ad {'skill-notices': 7, 'tool-lists': 0, 'skills': 0, 'mcp': 0}
+2026-11-18 Merge native-follow-ups-524-r2: a built server's stop no longer closes {'skill-notices': 1, 'tool-lists': 0, 'skills': 0, 'mcp': 0}
+2026-11-18 Merge restored-run-turn-ids round 1 (a restored native run's turn ids  {'skill-notices': 2, 'tool-lists': 2, 'skills': 0, 'mcp': 0}
+2026-12-03 merge(conversation-order-688 Part B): every agent conversation is its  {'skill-notices': 2, 'tool-lists': 2, 'skills': 0, 'mcp': 0}
+2026-12-06 Merge tool-list-vanished-tools (running agents keep and regain configu {'skill-notices': 0, 'tool-lists': 2, 'skills': 0, 'mcp': 2}
+2026-12-25 Merge codex/autobyteus-925-message-to-busy-agent into personal         {'skill-notices': 1, 'tool-lists': 1, 'skills': 0, 'mcp': 0}
+2026-12-26 Merge codex/extension-tools-and-skills: extensions bring their own too {'skill-notices': 1, 'tool-lists': 2, 'skills': 1, 'mcp': 1}
+2026-12-26 Merge autobyteus-961: the Computer Engine brings its own agent tools a {'skill-notices': 2, 'tool-lists': 0, 'skills': 1, 'mcp': 0}
+['2026-10-29']

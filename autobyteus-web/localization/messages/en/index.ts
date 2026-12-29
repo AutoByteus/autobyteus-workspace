@@ -30,7 +30,7 @@ import privateNetworkNodesMessages from './privateNetworkNodes';
 import ownVpnMessages from './ownVpn';
 import autobyteusVpnMessages from './autobyteusVpn';
 import remoteRunsMessages from './remoteRuns';
-import mobileNodeDesktopMessages from './mobileNodeDesktop';
+import mobileDesktopViewerMessages from './mobileDesktopViewer';
 import mobileSettingsMessages from './mobileSettings';
 import mobileMenuMessages from './mobileMenu';
 import mobileAccountsMessages from './mobileAccounts';
@@ -93,7 +93,7 @@ const enMessages: TranslationCatalog = {
   ...ownVpnMessages,
   ...autobyteusVpnMessages,
   ...remoteRunsMessages,
-  ...mobileNodeDesktopMessages,
+  ...mobileDesktopViewerMessages,
   ...mobileSettingsMessages,
   ...mobileMenuMessages,
   ...mobileAccountsMessages,

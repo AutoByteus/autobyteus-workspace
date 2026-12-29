@@ -1,0 +1,28 @@
+# case: EXT-01
+# command: env -i HOME PATH TMPDIR; npm test; node scripts/pack.mjs computer-engine --expect-version 2.0.0
+# commit: extensions 1d26e8f76f391aba509a219103a4c9b07ef9cdd0 (fresh clone, no build output)
+# environment: macOS 26.7.5 arm64, Node v22.24.0 (nodejs.org, SHASUMS256 checked)
+# date: 2026-12-26T13:23:20+0100
+# load before: 9.57 9.83 13.25
+
+==== npm test (summary)
+# tests 266
+# pass 265
+# fail 0
+# cancelled 0
+# skipped 1
+# duration_ms 47297.306625
+==== the skipped test
+ok 118 - a portal without the app registry is too old for it # SKIP runs /usr/bin/python3
+==== pack
+dist/computer-engine-2.0.0.tar.gz 6f8f874f89d96d9126ce3bb2c58513e6c25d79cabb609eb6d2e6dd3ad7865450
+==== archive check
+computer-engine-2.0.0.tar.gz: OK
+server/
+skills/
+skills/autobyteus-computers/
+ui/
+extension.json
+server/index.mjs
+skills/autobyteus-computers/SKILL.md
+ui/index.html

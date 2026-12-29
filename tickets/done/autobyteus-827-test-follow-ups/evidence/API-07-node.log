@@ -1,0 +1,15 @@
+Check: API-07-node
+Command: (cd .) npm_config_workspace_concurrency=1 node --test --test-concurrency=1 scripts/module-cycles/check.test.mjs scripts/module-cycles/compare.test.mjs scripts/module-cycles/dependency-graph.test.mjs scripts/module-cycles/git-snapshot.test.mjs scripts/module-cycles/imports.test.mjs scripts/module-cycles/source-index.test.mjs scripts/test-catalog/catalog.test.mjs scripts/test-catalog/commands.test.mjs
+Commit: 0987062123
+Node: v22.23.1  Load: 269.22 202.63 142.71
+Tue Dec 29 11:15:18 CET 2026
+Excerpt; local full log /tmp/api827.s4WEd8/API-07-node.log
+# tests 116
+# suites 0
+# pass 116
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 22464.931458
+exit 0

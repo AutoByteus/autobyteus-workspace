@@ -282,7 +282,8 @@ export class SkillUpdateNoticeService implements AgentRunInputPreface, AgentRunL
     try {
       const result = await tracked.run.postUserMessage(buildSkillUpdateNoticeMessage(text, id), {
         lifecycleObserver: (fact: AgentRunInputLifecycle) => {
-          if (fact.kind === "forwarded") settle(true);
+          // A Stop or Terminate can end the notice's turn before its text is written: the agent has not heard it.
+          if (fact.kind === "forwarded") settle(!fact.interruptedBeforeDelivery);
           else if (fact.kind === "failed" || fact.kind === "cancelled") settle(false);
         },
       });

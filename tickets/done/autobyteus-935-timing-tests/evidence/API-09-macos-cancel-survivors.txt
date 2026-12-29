@@ -1,0 +1,21 @@
+# check: API-09 and API-10 (macOS)
+# command: python3 -I probes/api-cancel-survivors.py <copy>; ROUNDS=120 node --test tests/zz-probe.mjs, once with the base's server part, once with the change's
+# commit: server part ae4dba9 (base) and 7665027a22 (change); harness from 7665027a22
+# environment: macOS 26.7.5 arm64, Node v22.24.0, own HOME; the two test series ran beside it
+# date: 2026-12-26 11:06, recorded by api_e2e_engineer
+
+== base server part, load 31.93 27.22 22.03
+RESULT API-09 darwin rounds=120 rounds_with_a_program_left=73 programs_left=80 slowest_stop_ms=143
+RESULT API-10 darwin first_kill_missed=true programs_left=1 stop_ms=420 calls=["limactl list --json","limactl stop c"]
+# tests 2
+# pass 2
+# fail 0
+exit 0
+== head server part, load 30.39 28.60 23.31
+RESULT API-09 darwin rounds=120 rounds_with_a_program_left=0 programs_left=0 slowest_stop_ms=118
+RESULT API-10 darwin first_kill_missed=true programs_left=0 stop_ms=421 calls=["limactl list --json","limactl stop c"]
+# tests 2
+# pass 2
+# fail 0
+exit 0
+programs of the probe alive after both: 0

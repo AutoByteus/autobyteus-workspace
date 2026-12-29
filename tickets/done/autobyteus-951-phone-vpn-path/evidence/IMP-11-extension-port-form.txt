@@ -1,0 +1,29 @@
+IMP-11  CRR-001 fix: "Change the port" in a phone's panel, and the removed-phone test
+Repository: AutoByteus/autobyteus-extensions, branch codex/autobyteus-951-phone-vpn-path, commit a2e9622.
+Date: 2026-12-26. Environment: macOS 26.7.5, Node v22.23.1.
+
+Before the fix (59f9159 with only the new tests):
+  node --test tests/private-network-autobyteus.test.mjs
+  not ok 28 - Change the port in a phone's panel while the page reports a problem: ...
+  not ok 29 - a problem that comes up while a phone's panel is open: ...
+  # tests 30   # pass 28   # fail 2
+
+CR-951-02: the removed-phone case passes on the unchanged rule. With the rule (ui/phone.js, "if (!device && phone.renew)")
+removed in a scratch copy of the extension:
+  not ok 1 - a phone whose AutoByteus is not connected: its row leads to Phone Setup, and a new code ends on the next step
+  # tests 1   # pass 0   # fail 1
+
+On a2e9622:
+  npm test  -> exit 0
+  # tests 253   # pass 252   # fail 0   # skipped 1   (the skip is the one of IMP-02)
+  node scripts/pack.mjs private-network-autobyteus --expect-version 1.1.0  -> exit 0
+  gitleaks git --log-opts="origin/main..HEAD" --redact .  -> 2 commits scanned, no leaks found
+
+Rendered (the fixed ui/ in a host page that answers its calls with made-up data, in the browser; problem
+domainUnreachable, a phone with an old address):
+  New code -> How to open it -> Change the port: the form opens in the phone's panel, the port selected, code still there
+  Cancel: focus back on the panel's "Change the port"
+  port 51900, Save: calls addPhone, setAddress, addPhone; "UDP port 51900 may still be closed", help still open
+  then the computer on another network: the box says so; the panel keeps its code and instructions, no port button or form
+Picture: IMP-11-port-form-in-panel.png (the made-up code is painted over).
+Not rendered: the refusal sentence under domainRefused (unit case only). Not a real program or node.

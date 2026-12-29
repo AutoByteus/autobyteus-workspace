@@ -1,0 +1,29 @@
+Commit IDs of autobyteus-979 before and after the delivery rewrite (2026-12-27)
+
+Before the first push, delivery rewrote one identity field: the committer of 227e762878 was not a
+@localhost identity and became that commit's author identity. Trees, authors, dates and messages
+are unchanged; the IDs of that commit and of every commit after it changed.
+The ticket's reports cite the old IDs; this table gives the pushed commit for each.
+
+old         new         subject
+227e762878  57533a7b29  docs(autobyteus-979): merge hold lifted, v1.5.21 is tagged
+e8533edfec  6b5e312d1c  docs(autobyteus-979): limits belong to their account; answer the first architecture review
+ccf7bd403d  855daf3473  refactor(runtimes): read limits into the account they belong to (979)
+6bee13c952  efd4b2b8d8  feat(runtimes): list every account's limits to an agent that can switch (979)
+b037af28fd  0babbd9d85  feat(accounts): stop the agent that asked for an account switch last (979)
+c72ae1ee65  12b54d8520  feat(accounts): switch a runtime's account with an agent tool (979)
+16495e111c  c159b9d987  test(accounts): an agent switches accounts on the built server (979)
+fa3aac317f  b86982407e  docs(autobyteus-979): the outdated account-switch test joins this ticket
+ba051d7d96  0c879adaaf  test(accounts): the application switch test follows the binding rule and cleans up after each case (979)
+f659130f53  7b6987e539  docs(autobyteus-979): implementation handoff, evidence and the architecture review
+fda422b4b4  a4b0a6fbb1  docs(autobyteus-979): repository and secret gates on the committed package
+40bd667e87  23f39422ac  docs(autobyteus-979): the asking agent continues after any failed turn; first code review
+cdb86a9f45  343e6e31d7  docs(autobyteus-979): a failing asking agent is no case of this ticket (the user's decision)
+a1bba6b59b  c2416dfd21  docs(autobyteus-979): the continuation after a failed turn stays after all
+10eb0f1242  b40ec045e7  fix(accounts): continue the asking agent after any failed turn (979)
+7f33774440  3495fbd33c  fix(accounts): say what a busy account switch refusal means (979)
+832d608a54  3c7bb9c6d0  docs(autobyteus-979): second implementation round, evidence and the third architecture review
+1bdf2edc11  24c33a491f  test(979): the agent's own account switch across member kinds and timing
+2ed7515f05  78bfd1326f  docs(979): API/E2E gate results
+072ffa23ce  b2ae29e483  docs(979): cite the module-cycle disposition in the gate row
+db9ddcc388  929f12e5d1  docs(autobyteus-979): record the test-code review (Pass)

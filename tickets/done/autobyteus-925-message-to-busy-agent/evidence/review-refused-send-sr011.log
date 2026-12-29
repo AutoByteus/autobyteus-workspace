@@ -1,0 +1,14 @@
+# round 7: the same probe with SR-011 modelled (showFailedSend in pendingTray.ts, called by the projector), at 5dd55bd5b6
+   ✓ AgentStreamingService > keeps canonical error for ordinary TOOL_EXECUTION_FAILED activity 0ms
+REV refused, at once | status running | tray [] | ai(open): command executing / user:hi / ai(done): error "Input was refused."
+REV refused, command and turn ended | status running | tray [] | ai(open): command success / user:hi / ai(done): error "Input was refused." / ai(done): text "finished"
+REV failed locally, at once | status running | tray [] | ai(open): command executing / user:hi / ai(done): error "attachment could not be stored"
+REV failed locally, command and turn ended | status running | tray [] | ai(open): command success / user:hi / ai(done): error "attachment could not be stored" / ai(done): text "finished"
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  services/agentStreaming/__tests__/AgentStreamingService.spec.ts > AgentStreamingService > reports every SEND_MESSAGE ack to onSendMessageCommandAck and still projects it
+ FAIL  services/agentStreaming/__tests__/AgentStreamingService.spec.ts > AgentStreamingService > applies command ack status and surfaces rejected commands as errors
+ Test Files  1 failed | 34 passed (35)
+      Tests  2 failed | 380 passed | 1 skipped (383)
+# the two failures above: the fixture of AgentStreamingService.spec.ts has no pendingMessages; with it added:
+ Test Files  1 passed (1)
+      Tests  45 passed (45)

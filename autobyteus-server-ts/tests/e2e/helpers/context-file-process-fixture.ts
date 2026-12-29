@@ -8,16 +8,13 @@ import { pathToFileURL } from "node:url";
 import { once } from "node:events";
 import { randomUUID } from "node:crypto";
 import WebSocket from "ws";
-import { serverDatabasePath } from "../../../src/config/server-database-location.js";
 
 /** The `APP_ENV` the fixture's server runs with (its data folder's `.env`), which names its database (autobyteus-623). */
-export const CONTEXT_FILE_FIXTURE_APP_ENV = "test";
-
-/** The database the fixture's server opens in `dataDir` (a copy of the root included): the server's own naming rule. */
-export const contextFileFixtureDatabasePath = (dataDir: string): string => serverDatabasePath(dataDir, CONTEXT_FILE_FIXTURE_APP_ENV);
+const CONTEXT_FILE_FIXTURE_APP_ENV = "test";
 import { expect } from "vitest";
 import { sendE2eSendMessageCommand } from "./websocket-command-helpers.js";
 import { builtServerLaunchEnvironment } from "./built-server-launch-credential.js";
+import { memberStreamPath } from "./agent-stream-frames.js";
 
 export type Attachment = { storedFilename: string; displayName: string; locator: string; phase: string };
 export type Event = { type: string; payload: Record<string, any> };
@@ -29,6 +26,33 @@ export const until = async (check: () => boolean | Promise<boolean>, label: stri
     await new Promise(resolve => setTimeout(resolve, 50));
   }
   throw new Error(`Timed out: ${label}`);
+};
+
+/**
+ * An LM Studio stand-in (no key needed): one model, `attachment-fixture`, that answers every chat with one line and
+ * keeps each request body in `requests`.
+ */
+export const startLmStudioStandIn = async (requests: any[]) => {
+  const server = http.createServer(async (req, res) => {
+    if (req.url === "/api/v1/models") {
+      res.setHeader("content-type", "application/json");
+      res.end(JSON.stringify({ models: [{ key: "attachment-fixture", max_context_length: 32768,
+        loaded_instances: [{ config: { context_length: 32768 } }] }] })); return;
+    }
+    let body = "";
+    for await (const chunk of req) body += chunk;
+    if (req.url !== "/v1/chat/completions") { res.writeHead(404); res.end(); return; }
+    requests.push(JSON.parse(body));
+    res.writeHead(200, { "content-type": "text/event-stream" });
+    const base = { id: randomUUID(), object: "chat.completion.chunk", created: 1, model: "attachment-fixture" };
+    for (const choice of [
+      { index: 0, delta: { role: "assistant", content: "Attachment received." }, finish_reason: null },
+      { index: 0, delta: {}, finish_reason: "stop" },
+    ]) res.write(`data: ${JSON.stringify({ ...base, choices: [choice] })}\n\n`);
+    res.end("data: [DONE]\n\n");
+  });
+  server.listen(0, "127.0.0.1"); await once(server, "listening");
+  return { server, origin: `http://127.0.0.1:${(server.address() as { port: number }).port}` };
 };
 
 /** Real Studio child and filesystem; only the external inference service is emulated. */
@@ -43,26 +67,8 @@ export class ContextFileProcessFixture {
 
   async setup(options: { seed?: (root: string) => Promise<void> } = {}) {
     this.root = await fs.mkdtemp(path.join(os.tmpdir(), "context-file-process-e2e-"));
-    this.provider = http.createServer(async (req, res) => {
-      if (req.url === "/api/v1/models") {
-        res.setHeader("content-type", "application/json");
-        res.end(JSON.stringify({ models: [{ key: "attachment-fixture", max_context_length: 32768,
-          loaded_instances: [{ config: { context_length: 32768 } }] }] })); return;
-      }
-      let body = "";
-      for await (const chunk of req) body += chunk;
-      if (req.url !== "/v1/chat/completions") { res.writeHead(404); res.end(); return; }
-      this.requests.push(JSON.parse(body));
-      res.writeHead(200, { "content-type": "text/event-stream" });
-      const base = { id: randomUUID(), object: "chat.completion.chunk", created: 1, model: "attachment-fixture" };
-      for (const choice of [
-        { index: 0, delta: { role: "assistant", content: "Attachment received." }, finish_reason: null },
-        { index: 0, delta: {}, finish_reason: "stop" },
-      ]) res.write(`data: ${JSON.stringify({ ...base, choices: [choice] })}\n\n`);
-      res.end("data: [DONE]\n\n");
-    });
-    this.provider.listen(0, "127.0.0.1"); await once(this.provider, "listening");
-    this.providerOrigin = `http://127.0.0.1:${(this.provider.address() as { port: number }).port}`;
+    const provider = await startLmStudioStandIn(this.requests);
+    this.provider = provider.server; this.providerOrigin = provider.origin;
     await fs.writeFile(path.join(this.root, ".env"), `APP_ENV=${CONTEXT_FILE_FIXTURE_APP_ENV}\nAUTOBYTEUS_SERVER_HOST=http://127.0.0.1:8000\n`);
     await options.seed?.(this.root);
     await this.start();
@@ -101,7 +107,7 @@ export class ContextFileProcessFixture {
     const runId = resume.getTeamRunResumeConfig.executionTree.root_team.members[0].agent_run_id as string;
     return { runId, teamRunId, directory: path.join(this.root, "memory", "agent_teams", teamRunId, runId) };
   }
-  async start(options: { interruptAfterTraceCommit?: boolean } = {}) {
+  async start() {
     await fs.access(path.resolve("dist/app.js")); // Caller must build current sources first.
     const env = { ...process.env };
     // The server opens its data folder's own database (autobyteus-623); no location is passed.
@@ -109,21 +115,7 @@ export class ContextFileProcessFixture {
     env.LMSTUDIO_HOSTS = this.providerOrigin;
     env.AUTOBYTEUS_AGENT_PACKAGE_ROOTS = ""; // Never discover unrelated user packages in durable fixtures.
     this.logs = "";
-    let entry = "dist/app.js";
-    if (options.interruptAfterTraceCommit) {
-      entry = path.join(this.root, "interrupt-after-rename.mjs");
-      // App-data migrations write through their own frozen copy of the writer (autobyteus-280), so patch that one.
-      const migrationWriter = "dist/app-data-migrations/frozen/server/run-history/store/atomic-run-package-file-commit-writer.js";
-      await fs.writeFile(entry, `import {AtomicRunPackageFileCommitWriter as Writer} from ${JSON.stringify(pathToFileURL(path.resolve(migrationWriter)).href)};
-        import {startServer} from ${JSON.stringify(pathToFileURL(path.resolve("dist/app.js")).href)};
-        const write = Writer.prototype.writeSerializedText;
-        Writer.prototype.writeSerializedText = async function(input) {
-          const result = await write.call(this, input);
-          if(input.file === 'context-record' && input.filePath.endsWith('raw_traces_active.jsonl') && result.outcome === 'committed') process.kill(process.pid, 'SIGKILL');
-          return result;
-        };
-        await startServer();`);
-    }
+    const entry = "dist/app.js";
     this.child = spawn(process.execPath, [entry, "--data-dir", this.root, "--host", "127.0.0.1", "--port", "0"],
       { cwd: process.cwd(), env: { ...env, ...builtServerLaunchEnvironment() }, stdio: ["ignore", "pipe", "pipe"] });
     const capture = (data: Buffer) => { this.logs += data.toString(); };
@@ -193,20 +185,35 @@ export class ContextFileProcessFixture {
     expect(response.status, await response.clone().text()).toBe(200);
     return (await response.json() as { attachments: Attachment[] }).attachments;
   }
+  /**
+   * Sends on `socketPath` and returns that stream's frames. The reply and the idle after it are read from the run's own
+   * stream: a Team's stream takes the command and shows the member's input but carries no member content (autobyteus-688
+   * C-6), so for a Team member (`agentRunId` set) the member's own stream is open too.
+   */
   async send(socketPath: string, agentRunId: string | null, content: string, attachments: Attachment[]): Promise<Event[]> {
-    const ws = new WebSocket(this.origin.replace("http:", "ws:") + socketPath);
-    const events: Event[] = [];
-    ws.on("message", raw => events.push(JSON.parse(String(raw))));
-    try {
+    const sockets: WebSocket[] = [];
+    const listen = async (streamPath: string) => {
+      const ws = new WebSocket(this.origin.replace("http:", "ws:") + streamPath);
+      const events: Event[] = [];
+      ws.on("message", raw => events.push(JSON.parse(String(raw))));
+      sockets.push(ws);
       await until(() => events.some(e => e.type === "CONNECTED"), "socket connected");
-      sendE2eSendMessageCommand(ws, { ...(agentRunId ? { agent_run_id: agentRunId } : {}), content, context_file_paths: attachments.map(a => a.locator) });
+      return { ws, events };
+    };
+    try {
+      const sent = await listen(socketPath);
+      const own = agentRunId ? await listen(memberStreamPath(agentRunId, "agent_team", socketPath.split("/").pop()!)) : sent;
+      sendE2eSendMessageCommand(sent.ws, { ...(agentRunId ? { agent_run_id: agentRunId } : {}), content, context_file_paths: attachments.map(a => a.locator) });
       await until(() => {
-        const error = events.find(e => e.type === "ERROR");
+        const error = [...sent.events, ...own.events].find(e => e.type === "ERROR");
         if (error) throw new Error(JSON.stringify(error));
-        return events.some(e => e.type === "ASSISTANT_COMPLETE");
+        return own.events.some(e => e.type === "ASSISTANT_COMPLETE");
       }, "provider response");
-      await until(() => events.some(e => e.type === "AGENT_STATUS" && e.payload.status === "idle"), "idle after response");
-      return events;
-    } finally { const closed = once(ws, "close"); ws.close(); await closed; }
+      await until(() => own.events.slice(own.events.findIndex(e => e.type === "ASSISTANT_COMPLETE"))
+        .some(e => e.type === "AGENT_STATUS" && e.payload.status === "idle"), "idle after response");
+      return sent.events;
+    } finally {
+      for (const ws of sockets) { const closed = once(ws, "close"); ws.close(); await closed; }
+    }
   }
 }

@@ -264,7 +264,6 @@ describe("ClaudeBackgroundTaskRegistry background-task view (DS-002)", () => {
 
     feed(bgChanged([["bg1", "Nightly tests"]]), taskStarted("bg1", true, { description: "Nightly tests" }), taskNotification("bg1"));
 
-    expect(registry.pendingCount).toBe(1);
     expect(registry.drainForProviderTurn()).toBe("Background task completed: Nightly tests (completed)");
   });
 });

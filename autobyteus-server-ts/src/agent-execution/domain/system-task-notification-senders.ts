@@ -81,3 +81,17 @@ export const TASK_DELEGATION_NOTICE_SENDER_ID = "system.task_delegation";
  * (autobyteus-771 UC-007): started on the other node (with the run IDs), or cancelled by the person.
  */
 export const DELEGATION_NOTICE_SENDER_ID = "system.delegation";
+
+/**
+ * `sender_id` of the notice that continues a run after the account of its runtime was switched or signed in again
+ * (autobyteus-959). Shared by the account change notice, which produces it, agent memory, which records it in the run's
+ * conversation, and the turn failure records, for which it continues a failed turn.
+ */
+export const ACCOUNT_CHANGE_NOTICE_SENDER_ID = "system.account_change";
+
+/**
+ * `sender_id` of the notice that tells a run stopped at work for a change of its runtime or model to go on
+ * (autobyteus-98). Shared by the runtime change notice, which produces it, agent memory, which records it in the run's
+ * conversation, and the turn failure records, for which it continues a failed turn.
+ */
+export const RUNTIME_CHANGE_NOTICE_SENDER_ID = "system.runtime_change";

@@ -266,6 +266,8 @@ export class ApplicationPackageCommandService {
         },
       });
     } catch (error) {
+      // A change refused before it was applied (a running application that could not be stopped) leaves no `<root>.new`.
+      await installer.discardPending(root);
       throw error instanceof ApplicationPackageError ? error : new ApplicationPackageError("APPLICATION_PACKAGE_REFUSED", errorMessage(error));
     }
     this.announceDefinitionChanges();

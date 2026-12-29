@@ -27,7 +27,7 @@
           aria-hidden="true"
         >{{ folderOwnerInitials }}</span>
         <Icon v-else icon="heroicons:folder-20-solid" class="mr-1.5 h-4 w-4 text-gray-500" />
-        <span class="truncate">{{ folderOwner?.name ?? workspaceNode.workspaceName }}</span>
+        <span class="truncate">{{ folderOwnerName ?? workspaceNode.workspaceName }}</span>
       </button>
     </div>
 
@@ -58,6 +58,7 @@ import { computed } from 'vue';
 import { Icon } from '@iconify/vue';
 import RunDefinitionGroups from '~/components/workspace/history/RunDefinitionGroups.vue';
 import { useApplicationRunOwner } from '~/composables/applications/useApplicationRunOwner';
+import { useApplicationStore } from '~/stores/applicationStore';
 import type {
   WorkspaceHistoryAvatarBindings,
   WorkspaceHistorySectionActions,
@@ -78,8 +79,10 @@ const props = defineProps<{
   actions: WorkspaceHistorySectionActions;
 }>();
 const workspacePresentationId = computed(() => props.workspaceNode.stableKey);
+const applicationStore = useApplicationStore();
 const { applicationOwnerOfFolder } = useApplicationRunOwner();
 const folderOwner = computed(() => applicationOwnerOfFolder(props.workspaceNode.workspaceRootPath));
-const folderOwnerInitials = computed(() => (folderOwner.value?.name ?? '').split(/\s+/).filter(Boolean).slice(0, 2)
+const folderOwnerName = computed(() => folderOwner.value && applicationStore.nameOf(folderOwner.value.applicationId, folderOwner.value.name));
+const folderOwnerInitials = computed(() => (folderOwnerName.value ?? '').split(/\s+/).filter(Boolean).slice(0, 2)
   .map((word) => word[0]?.toUpperCase()).join(''));
 </script>

@@ -1610,7 +1610,8 @@ describe("application framework architecture boundaries", () => {
     // autobyteus-816: + ApplicationUnavailableCard, ApplicationRefusalInfo.
     // autobyteus-39 (app chat voice): + ApplicationMicrophoneNotice.
     // autobyteus-72 (required extensions): + ApplicationRequiredExtensionsNotice.
-    expect(result.vueFiles).toHaveLength(35);
+    // autobyteus-68 (no runtime check for an application): − ApplicationRuntimeSignInFix.
+    expect(result.vueFiles).toHaveLength(34);
     expect(result.templateProfiles).toEqual(["devkit-template:basic"]);
     // autobyteus-80: the application platform constructs none of the run machinery.
     expect([...result.constructionCounts.entries()]).toEqual([]);
@@ -1704,8 +1705,6 @@ describe("application framework architecture boundaries", () => {
       { key: "core", name: undefined, modulePath: "autobyteus-ts/tools/register-tools.js", exportName: "registerTools" },
       { key: "project_tasks", name: undefined, modulePath: "../agent-tools/project-tasks/project-task-native-tools.js", exportName: "registerProjectTaskTools" },
       { key: "memory", name: undefined, modulePath: "../agent-tools/memory/memory-native-tools.js", exportName: "registerMemoryTools" },
-      { key: "computers", name: undefined, modulePath: "../agent-tools/computers/computer-native-tools.js", exportName: "registerComputerTools" },
-      { key: "desktop_control", name: undefined, modulePath: "../agent-tools/desktop-control/desktop-control-native-tools.js", exportName: "registerDesktopControlTools" },
       { key: "browser", name: undefined, modulePath: "../agent-tools/browser/register-browser-tools.js", exportName: "registerBrowserTools" },
       { key: "task_delegation", name: undefined, modulePath: "../agent-tools/task-delegation/register-task-delegation-tools.js", exportName: "registerTaskDelegationTools" },
       { key: "delegated_agents", name: undefined, modulePath: "../agent-tools/delegated-agents/register-delegated-agents-tools.js", exportName: "registerDelegatedAgentsTools" },
@@ -2567,13 +2566,6 @@ describe("application framework architecture boundaries", () => {
       "applicationRunOwnership: currentApplicationRuntime.hostManagement.runOwnership",
     );
 
-    // Migrations read definition names through the registry's definition-name port, which reads definitions
-    // straight from their files (the file providers that replaced the persistence providers in 9777af682c), never
-    // through the cached definition services (autobyteus-280 SR-003).
-    const migrationRegistry = readServerSource("app-data-migrations/app-data-migration-registry.ts");
-    expect(migrationRegistry).toMatch(/\bFileAgentDefinitionProvider\b/);
-    expect(migrationRegistry).toMatch(/\bFileAgentTeamDefinitionProvider\b/);
-    expect(migrationRegistry).not.toMatch(/DefinitionService\.getInstance\s*\(/);
     const cachePreloader = readServerSource("startup/cache-preloader.ts");
     expect(cachePreloader).not.toContain("AgentDefinitionService");
     expect(cachePreloader).not.toContain("AgentTeamDefinitionService");

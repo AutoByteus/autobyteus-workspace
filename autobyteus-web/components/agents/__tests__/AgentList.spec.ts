@@ -3,10 +3,12 @@ import { mount } from '@vue/test-utils';
 import { createTestingPinia } from '@pinia/testing';
 import { setActivePinia } from 'pinia';
 import AgentList from '../AgentList.vue';
+import { useApplicationStore } from '~/stores/applicationStore';
 import { useAgentDefinitionStore } from '~/stores/agentDefinitionStore';
 import { useServerSettingsStore } from '~/stores/serverSettings';
 import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore';
 import { useNodeStore } from '~/stores/nodeStore';
+import { useExtensionsStore } from '~/stores/extensionsStore';
 import { FEATURED_CATALOG_ITEMS_SETTING_KEY } from '~/utils/catalog/featuredCatalogItems';
 
 const { addToastMock } = vi.hoisted(() => ({
@@ -165,6 +167,27 @@ describe('AgentList', () => {
     ]);
   });
 
+  it('names an application\'s group by its shown name, and search finds its agents by that and by its own name (autobyteus-1001)', async () => {
+    const wrapper = await mountComponent({
+      agentDefs: [
+        { id: 'app-agent', name: 'Collector', ownershipScope: 'APPLICATION_OWNED', ownerApplicationId: 'app-research', ownerApplicationName: 'Research Workspace' },
+        { id: 'shared-agent', name: 'Shared Agent', ownershipScope: 'SHARED' },
+      ],
+    });
+    (useApplicationStore() as any).applications = [{ id: 'app-research', name: '研究空间' }];
+    await wrapper.vm.$nextTick();
+    expect(wrapper.text()).toContain('研究空间');
+    expect(wrapper.text()).not.toContain('Research Workspace');
+
+    const found = () => wrapper.findAllComponents({ name: 'AgentCard' }).map((card) => (card.props('agentDef') as any).id);
+    for (const query of ['研究', 'research work']) {
+      await wrapper.find('input[name="agent-search"]').setValue(query);
+      expect(found(), query).toEqual(['app-agent']);
+    }
+    await wrapper.find('input[name="agent-search"]').setValue('花园');
+    expect(found()).toEqual([]);
+  });
+
   it('hides featured grouping during search and searches the full agent list', async () => {
     const wrapper = await mountComponent({
       featuredSettingValue: JSON.stringify({
@@ -290,5 +313,27 @@ describe('AgentList', () => {
 
     expect(addToastMock).toHaveBeenCalledWith(message, 'success');
     expect(agentDefinitionStore.clearDeleteResult).toHaveBeenCalledTimes(1);
+  });
+
+  it('reads the extensions when an agent has a tick, and finds it by the extension, a tool or a skill', async () => {
+    const wrapper = await mountComponent({
+      agentDefs: [mockAgentDefs[0], { ...mockAgentDefs[1], extensionIds: ['desktop-control'] }],
+    });
+    const extensions = useExtensionsStore();
+    expect(extensions.readList).toHaveBeenCalledTimes(1);
+    extensions.list = {
+      catalog: 'verified', platform: 'linux-x64',
+      extensions: [{ id: 'desktop-control', name: 'Desktop Control', translations: null, agentTools: ['desktop_see'], agentSkills: ['screen-work'] }],
+    } as never;
+
+    for (const query of ['desktop control', 'desktop_see', 'screen-work']) {
+      await wrapper.find('input[name="agent-search"]').setValue(query);
+      expect(wrapper.findAllComponents(AgentCardStub).map((card) => card.props('agentDef').id)).toEqual(['2']);
+    }
+  });
+
+  it('does not read the extensions when no agent has a tick', async () => {
+    await mountComponent();
+    expect(useExtensionsStore().readList).not.toHaveBeenCalled();
   });
 });

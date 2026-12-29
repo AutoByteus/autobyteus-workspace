@@ -1,0 +1,114 @@
+{
+  "case": "LIVE-STANDALONE-INT",
+  "model": "gemini-4-hydrogen-medium",
+  "runId": "agy_recovery_director_919f2ffd_1d50_4aa8_bd89_d9_8e16bdc346934ee08b6ca8e58a07c629",
+  "previousAliveAtImmediateSend": true,
+  "immediate": {
+    "previous": {
+      "pid": 38852,
+      "command": "agy --new-project --agent autobyteus-cc18b2a14e4b6d65 --add-dir /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-recovery-live-ob25Gw/workspace --model gemini-4-hydrogen-medium --input-format stream-json --output-format stream-json --dangerously-skip-permissions"
+    },
+    "recallAck": {
+      "command_type": "SEND_MESSAGE",
+      "run_id": "agy_recovery_director_919f2ffd_1d50_4aa8_bd89_d9_8e16bdc346934ee08b6ca8e58a07c629",
+      "message_id": "e2e-30800845-51c0-4cb6-afc5-ee567c1d30d8",
+      "dedupe_key": "agent_run_input:e2e:e2e-30800845-51c0-4cb6-afc5-ee567c1d30d8",
+      "state": "accepted",
+      "accepted": true,
+      "duplicate": false,
+      "status": {
+        "status": "initializing",
+        "background_tasks_running": 0,
+        "last_turn_failed": false,
+        "recoverableBlock": null,
+        "agent_id": "agy_recovery_director_919f2ffd_1d50_4aa8_bd89_d9_8e16bdc346934ee08b6ca8e58a07c629"
+      },
+      "occurred_at": "2026-12-25T11:46:21.121Z"
+    },
+    "secondAck": {
+      "command_type": "SEND_MESSAGE",
+      "run_id": "agy_recovery_director_919f2ffd_1d50_4aa8_bd89_d9_8e16bdc346934ee08b6ca8e58a07c629",
+      "message_id": "e2e-78550f1f-457a-4328-813c-a302f06bb505",
+      "dedupe_key": "agent_run_input:e2e:e2e-78550f1f-457a-4328-813c-a302f06bb505",
+      "state": "accepted",
+      "accepted": true,
+      "duplicate": false,
+      "status": {
+        "status": "initializing",
+        "background_tasks_running": 0,
+        "last_turn_failed": false,
+        "recoverableBlock": null,
+        "agent_id": "agy_recovery_director_919f2ffd_1d50_4aa8_bd89_d9_8e16bdc346934ee08b6ca8e58a07c629"
+      },
+      "occurred_at": "2026-12-25T11:46:21.120Z"
+    },
+    "interruptAck": {
+      "command_type": "INTERRUPT_GENERATION",
+      "command_id": "interrupt-d2de85c3-cbd5-4ef3-9760-4d14b8d23f31",
+      "target": {
+        "target_kind": "standalone_run",
+        "run_id": "agy_recovery_director_919f2ffd_1d50_4aa8_bd89_d9_8e16bdc346934ee08b6ca8e58a07c629"
+      },
+      "state": "accepted"
+    },
+    "recallText": "SECOND-OK\nCODE-S-ca1b39c7\n",
+    "agyAfter": [
+      {
+        "pid": 38956,
+        "command": "agy --conversation 141b0d84-1609-4a79-aa58-779b97671e3c --agent autobyteus-cc18b2a14e4b6d65 --add-dir /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-recovery-live-ob25Gw/workspace --model gemini-4-hydrogen-medium --input-format stream-json --output-format stream-json --dangerously-skip-permissions"
+      }
+    ]
+  },
+  "later": {
+    "previous": {
+      "pid": 38956,
+      "command": "agy --conversation 141b0d84-1609-4a79-aa58-779b97671e3c --agent autobyteus-cc18b2a14e4b6d65 --add-dir /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-recovery-live-ob25Gw/workspace --model gemini-4-hydrogen-medium --input-format stream-json --output-format stream-json --dangerously-skip-permissions"
+    },
+    "ack": {
+      "command_type": "SEND_MESSAGE",
+      "run_id": "agy_recovery_director_919f2ffd_1d50_4aa8_bd89_d9_8e16bdc346934ee08b6ca8e58a07c629",
+      "message_id": "e2e-22438bfb-6c4d-46fd-94ca-1d9f4683be82",
+      "dedupe_key": "agent_run_input:e2e:e2e-22438bfb-6c4d-46fd-94ca-1d9f4683be82",
+      "state": "accepted",
+      "accepted": true,
+      "duplicate": false,
+      "status": {
+        "status": "initializing",
+        "background_tasks_running": 0,
+        "last_turn_failed": false,
+        "recoverableBlock": null,
+        "agent_id": "agy_recovery_director_919f2ffd_1d50_4aa8_bd89_d9_8e16bdc346934ee08b6ca8e58a07c629"
+      },
+      "occurred_at": "2026-12-25T11:46:31.919Z"
+    },
+    "agyAfter": [
+      {
+        "pid": 39123,
+        "command": "agy --conversation 141b0d84-1609-4a79-aa58-779b97671e3c --agent autobyteus-cc18b2a14e4b6d65 --add-dir /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-recovery-live-ob25Gw/workspace --model gemini-4-hydrogen-medium --input-format stream-json --output-format stream-json --dangerously-skip-permissions"
+      }
+    ]
+  },
+  "statuses": [
+    "idle",
+    "initializing",
+    "running",
+    "idle",
+    "initializing",
+    "running",
+    "idle",
+    "initializing",
+    "running",
+    "idle",
+    "initializing",
+    "running",
+    "idle",
+    "initializing",
+    "running",
+    "idle",
+    "initializing",
+    "running",
+    "idle"
+  ],
+  "rejectedAcks": [],
+  "result": "Pass"
+}

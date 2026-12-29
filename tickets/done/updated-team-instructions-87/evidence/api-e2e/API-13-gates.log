@@ -1,0 +1,191 @@
+Check: API-13
+Command: each '### ' line below, in the worktree
+Commit: a92157442e (clean but for untracked build output and ticket documents)
+Environment: Linux 7.0.0-48-generic, Node 22.23.2, env -i with a scratch HOME and TMPDIR, umask 022
+Date: 2026-12-27 04:01 (file written)
+
+### pnpm -C autobyteus-server-ts typecheck
+! Corepack is about to download https://registry.npmjs.org/pnpm/-/pnpm-10.28.2.tgz
+
+> autobyteus-server-ts@0.1.1 pretypecheck /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-87-updated-team-instructions/autobyteus-server-ts
+> pnpm prepare:source
+
+
+> autobyteus-server-ts@0.1.1 prepare:source /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-87-updated-team-instructions/autobyteus-server-ts
+> pnpm prepare:shared && pnpm exec prisma generate --schema ./prisma/schema.prisma
+
+
+> autobyteus-server-ts@0.1.1 prepare:shared /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-87-updated-team-instructions/autobyteus-server-ts
+> pnpm -C .. --filter autobyteus-ts --filter @autobyteus/application-sdk-contracts --filter @autobyteus/application-backend-sdk build
+
+Scope: 3 of 14 workspace projects
+autobyteus-ts build$ node ./scripts/clean-dist.mjs && tsc -p tsconfig.build.json && node ./scripts/verify-runtime-dependencies.mjs
+autobyteus-application-sdk-contracts build$ tsc -p tsconfig.build.json
+autobyteus-application-sdk-contracts build: Done
+autobyteus-ts build: [verify:runtime-deps] OK
+autobyteus-ts build: Done
+autobyteus-application-backend-sdk build$ tsc -p tsconfig.build.json
+autobyteus-application-backend-sdk build: Done
+Prisma schema loaded from prisma/schema.prisma
+
+✔ Generated Prisma Client (v5.22.0) to ./../node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client in 1.67s
+
+Start by importing your Prisma Client (See: https://pris.ly/d/importing-client)
+
+Tip: Curious about the SQL queries Prisma ORM generates? Optimize helps you enhance your visibility: https://pris.ly/tip-2-optimize
+
+
+> autobyteus-server-ts@0.1.1 typecheck /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-87-updated-team-instructions/autobyteus-server-ts
+> node ./scripts/typecheck.mjs
+
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 38.8s
+[typecheck] server tests (tsconfig.tests.json): 759 errors, exit 2, 110.3s
+[typecheck] production errors: 0; test-file errors: 759 in 261 files (baseline 759 in 261 files)
+[typecheck] PASS
+### EXIT 0
+### pnpm -C autobyteus-web typecheck
+
+> autobyteus@1.5.21-beta.16 typecheck /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-87-updated-team-instructions/autobyteus-web
+> pnpm prepare:shared-types && nuxt prepare && node ./scripts/typecheck.mjs
+
+! Corepack is about to download https://registry.npmjs.org/pnpm/-/pnpm-10.28.1.tgz
+
+> autobyteus@1.5.21-beta.16 prepare:shared-types /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-87-updated-team-instructions/autobyteus-web
+> pnpm -C ../autobyteus-server-ts prepare:source
+
+
+> autobyteus-server-ts@0.1.1 prepare:source /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-87-updated-team-instructions/autobyteus-server-ts
+> pnpm prepare:shared && pnpm exec prisma generate --schema ./prisma/schema.prisma
+
+
+> autobyteus-server-ts@0.1.1 prepare:shared /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-87-updated-team-instructions/autobyteus-server-ts
+> pnpm -C .. --filter autobyteus-ts --filter @autobyteus/application-sdk-contracts --filter @autobyteus/application-backend-sdk build
+
+Scope: 3 of 14 workspace projects
+autobyteus-ts build$ node ./scripts/clean-dist.mjs && tsc -p tsconfig.build.json && node ./scripts/verify-runtime-dependencies.mjs
+autobyteus-application-sdk-contracts build$ tsc -p tsconfig.build.json
+autobyteus-application-sdk-contracts build: Done
+autobyteus-ts build: [verify:runtime-deps] OK
+autobyteus-ts build: Done
+autobyteus-application-backend-sdk build$ tsc -p tsconfig.build.json
+autobyteus-application-backend-sdk build: Done
+Prisma schema loaded from prisma/schema.prisma
+
+✔ Generated Prisma Client (v5.22.0) to ./../node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client in 1.61s
+
+Start by importing your Prisma Client (See: https://pris.ly/d/importing-client)
+
+Tip: Want to react to database changes in your app as they happen? Discover how with Pulse: https://pris.ly/tip-1-pulse
+
+isElectronBuild false
+[Electron Module] Skipping electron module setup: BUILD_TARGET is not electron
+
+ WARN  Duplicated imports "actions", the one from "/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-87-updated-team-instructions/autobyteus-web/stores/fileSharesStore.ts" has been ignored and "/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-87-updated-team-instructions/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+
+
+ WARN  Duplicated imports "getters", the one from "/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-87-updated-team-instructions/autobyteus-web/stores/applicationsPageStore.ts" has been ignored and "/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-87-updated-team-instructions/autobyteus-web/stores/serverStore.ts" is used
+
+
+ WARN  Duplicated imports "getters", the one from "/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-87-updated-team-instructions/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-87-updated-team-instructions/autobyteus-web/stores/serverStore.ts" is used
+
+
+ WARN  Duplicated imports "getters", the one from "/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-87-updated-team-instructions/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-87-updated-team-instructions/autobyteus-web/stores/serverStore.ts" is used
+
+
+ WARN  Duplicated imports "actions", the one from "/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-87-updated-team-instructions/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-87-updated-team-instructions/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+
+│
+◆  Types generated in .nuxt.
+[typecheck] Nuxt app (tsconfig.json): 58 errors, exit 2, 103.7s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 10.4s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 2.0s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 64.8s
+[typecheck] production errors: 0; test-file errors: 84 in 34 files (baseline 84 in 34 files)
+[typecheck] PASS
+### EXIT 0
+### python3 scripts/check_licensing.py
+Licensing is consistent.
+Tracked files scanned: 10496
+### EXIT 0
+### python3 scripts/check_repository_artifact_hygiene.py
+Repository artifact hygiene check passed.
+Tracked files scanned: 133563
+Path-length threshold: 200
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presentation-dto.js
+### EXIT 0
+### pnpm check:test-catalog
+
+> autobyteus-workspace@ check:test-catalog /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-87-updated-team-instructions
+> node scripts/test-catalog/check.mjs
+
+check:test-catalog: 3827 test files in 66 groups, 724 folder lines; OK
+### EXIT 0
+### pnpm check:contract-dist
+
+> autobyteus-workspace@ check:contract-dist /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-87-updated-team-instructions
+> node scripts/check-contract-dist.mjs
+
+[check:contract-dist] building autobyteus-agent-presentation-contracts, autobyteus-collaboration-stream-contracts, autobyteus-team-stream-contracts
+Scope: 3 of 14 workspace projects
+autobyteus-agent-presentation-contracts build$ tsc -p tsconfig.build.json
+autobyteus-agent-presentation-contracts build: Done
+...byteus-collaboration-stream-contracts build$ tsc -p tsconfig.build.json
+...byteus-collaboration-stream-contracts build: Done
+autobyteus-team-stream-contracts build$ tsc -p tsconfig.build.json
+autobyteus-team-stream-contracts build: Done
+[check:contract-dist] PASS: the tracked dist/ of 3 contract packages matches their source.
+### EXIT 0
+### pnpm check:module-cycles --ticket (on the clean commit ba77c5eb28)
+! Corepack is about to download https://registry.npmjs.org/pnpm/-/pnpm-10.28.2.tgz
+
+> autobyteus-workspace@ check:module-cycles /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-87-updated-team-instructions
+> node scripts/module-cycles/check.mjs --ticket
+
+module-cycles: reciprocal folder pairs at depths 1, 2 and 3, committed trees only
+scope:     ticket (evidence before integration only)
+target:    origin/personal = 9f784903c0f303980875f8117cf40e3bac88b435
+base:      9f784903c0f303980875f8117cf40e3bac88b435
+candidate: ba77c5eb285a3779144c96973b26c6e556616190 (HEAD)
+tool:      scripts/module-cycles 44a3c7001612a0df; typescript 5.9.3, vue compiler-sfc 3.5.44
+inputs:    5061 source files in 17 scopes (base), 5061 in 17 (candidate); the working tree and the index are not read
+
+counts (modules/edges/pairs per depth; base -> candidate):
+  applications/brief-studio: files 31; depth 1 2/1/0; depth 2 9/13/0; depth 3 9/13/0
+  applications/computer-desk/src: files 3; depth 1 2/1/0; depth 2 2/1/0; depth 3 2/1/0
+  applications/socratic-math-teacher: files 25; depth 1 2/1/0; depth 2 8/11/0; depth 3 8/11/0
+  autobyteus-agent-presentation-contracts/src: files 12; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-application-backend-sdk/src: files 4; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-application-devkit/src: files 50; depth 1 12/27/0; depth 2 12/27/0; depth 3 12/27/0
+  autobyteus-application-devkit/templates/basic/src: files 2; depth 1 2/1/0; depth 2 2/1/0; depth 3 2/1/0
+  autobyteus-application-frontend-sdk/src: files 36; depth 1 3/3/1; depth 2 3/3/1; depth 3 3/3/1
+  autobyteus-application-sdk-contracts/src: files 19; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-collaboration-stream-contracts/src: files 9; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-message-gateway/src: files 90; depth 1 8/17/0; depth 2 16/36/0; depth 3 23/58/0
+  autobyteus-message-gateway/tools/wechaty-sidecar/src: files 1; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-server-ts/docker/starter: files 20; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-server-ts/src: files 2531; depth 1 87/711/61 -> 87/712/61; depth 2 317/2085/105 -> 317/2087/105; depth 3 415/2670/125 -> 415/2672/125
+  autobyteus-team-stream-contracts/src: files 9; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-ts/src: files 484; depth 1 12/32/2; depth 2 65/303/41; depth 3 80/354/46
+  autobyteus-web: files 1735; depth 1 21/73/11; depth 2 171/1006/70; depth 3 218/1276/79
+  total pairs: depth 1 75; depth 2 217; depth 3 251
+  package directions: 23
+
+new reciprocal folder pairs: 0
+removed pairs (listed, never credited): 0
+
+review: cyclic groups new, enlarged, merged, or with a new internal edge (membership, not size) (3)
+  folders at depth 1 of autobyteus-server-ts/src: unchanged, 80 members; prior groups [80]; members that were in no cyclic group: none
+    new edge inside the group: application-agent-streaming -> agent-collaboration  T/V/D 0/1/0  autobyteus-server-ts/src/application-agent-streaming/services/application-agent-stream-runtime-source.ts:5 -> autobyteus-server-ts/src/agent-collaboration/domain/agent-team-address.ts (V)
+  folders at depth 2 of autobyteus-server-ts/src: unchanged, 247 members; prior groups [247]; members that were in no cyclic group: none
+    new edge inside the group: application-agent-streaming/services -> agent-collaboration/domain  T/V/D 0/1/0  autobyteus-server-ts/src/application-agent-streaming/services/application-agent-stream-runtime-source.ts:5 -> autobyteus-server-ts/src/agent-collaboration/domain/agent-team-address.ts (V)
+    new edge inside the group: application-orchestration/domain -> agent-collaboration/domain  T/V/D 0/1/0  autobyteus-server-ts/src/application-orchestration/domain/models.ts:12 -> autobyteus-server-ts/src/agent-collaboration/domain/agent-team-address.ts (V)
+  folders at depth 3 of autobyteus-server-ts/src: unchanged, 281 members; prior groups [281]; members that were in no cyclic group: none
+    new edge inside the group: application-agent-streaming/services -> agent-collaboration/domain  T/V/D 0/1/0  autobyteus-server-ts/src/application-agent-streaming/services/application-agent-stream-runtime-source.ts:5 -> autobyteus-server-ts/src/agent-collaboration/domain/agent-team-address.ts (V)
+    new edge inside the group: application-orchestration/domain -> agent-collaboration/domain  T/V/D 0/1/0  autobyteus-server-ts/src/application-orchestration/domain/models.ts:12 -> autobyteus-server-ts/src/agent-collaboration/domain/agent-team-address.ts (V)
+
+result: no new reciprocal folder pair (exit 0)
+review: 3 finding(s) above need a recorded disposition; they do not change the exit status
+### EXIT 0
+### scripts/check_secrets.sh
+secret gate: scanning 35 commit(s) in origin/personal..HEAD
+secret gate: PASS (no secrets found)

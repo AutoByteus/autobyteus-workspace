@@ -1,0 +1,14 @@
+# IMP-65: integration files
+# Command: env -i PATH HOME=<temp> TMPDIR pnpm exec vitest run <AutoByteus append and factory, Codex rejection logging, background-task-notices, skill-update-notices, tool-list-updates, app-data-migrations> --maxWorkers=2
+# Commit: 569d39421b (f63b058dbb merged with origin/personal 5e77d09f71); macOS arm64, Node v22.23.1; 2026-12-25; Check ID: IMP-65
+ ✓ tests/integration/app-data-migrations/app-data-migration-summary-schema-migration.integration.test.ts (7 tests) 6478ms
+ ✓ tests/integration/agent-execution/autobyteus-runtime/autobyteus-active-turn-append.integration.test.ts (4 tests) 7379ms
+ ✓ tests/integration/skill-update-notices/skill-update-notice-service.integration.test.ts (31 tests) 2967ms
+ ✓ tests/integration/tool-list-updates/tool-list-update-service.integration.test.ts (23 tests) 2254ms
+ ✓ tests/integration/background-task-notices/background-task-notice-service.integration.test.ts (7 tests) 1162ms
+ ✓ tests/integration/agent-execution/codex-runtime/codex-segment-turn-rejection-logging.integration.test.ts (4 tests) 1034ms
+ ✓ tests/integration/agent-execution/autobyteus-runtime/autobyteus-agent-run-backend-factory.integration.test.ts (4 tests) 322ms
+ ✓ tests/integration/skill-update-notices/native-skill-notice-history.integration.test.ts (2 tests) 10ms
+ Test Files  8 passed (8)
+      Tests  82 passed (82)
+   Duration  32.61s (transform 3.54s, setup 453ms, import 9.41s, tests 21.61s, environment 0ms)

@@ -1,0 +1,46 @@
+# check: IMP-22
+# command: env -i ... AUTOBYTEUS_TEST_VAULT=<sharing node> RUN_COMPUTER_LIVE_E2E=1 COMPUTER_LIVE_E2E_IMAGE=ie961-node:a59c485884 COMPUTER_LIVE_E2E_DOCKER_HOST/_COMMAND=<test engine> COMPUTER_LIVE_E2E_PACKAGE=<extensions>/computer-engine caffeinate -i pnpm -C autobyteus-server-ts exec vitest run tests/e2e/computers/computer-live.e2e.test.ts --no-watch (temporary copy: IMP-22-temporary-changes-*.diff; second and third log with -t CMP-01)
+# commit: host: server d3ad6cc557 (APFS clone, built); computers: image of a59c485884; extensions fa44233
+# environment: macOS (Darwin 25.6.0, arm64), Node 22.23.1, pnpm 10.28.2
+# date: 2026-12-26T10:27:16+0100
+
+==== excerpt of logs/computer-live-102157.log
+     × CMP-01 (AC-003, QR-002): create, peer role, network, sign-ins, one relayed turn per runtime, direct turns on the host 169709ms
+     ✓ CMP-02 (581 QR-002): the relay adds at most 1 s to the time to the first streamed content  14850ms
+     ✓ CMP-03 (AC-003): delegation into the computer; the answer and its file arrive; folders, transcript; nothing leaked  12499ms
+     ✓ CMP-04 (AC-004): another run is refused; the creator's destroy leaves nothing but the folders  1339ms
+     × CMP-05 (581 AC-003): the host unpairs a running computer; its next call is refused before any provider call 8633ms
+     ✓ CMP-06 (AC-004, DS-009): a delegated run working on the computer's node is use, with no run_in_computer  76277ms
+     ✓ CMP-07 (AC-004 restart): after a host crash with a computer alive and its record lost, the next start removes it  16442ms
+     ✓ CMP-08: sharing the home folder is refused and creates nothing 214ms
+     ✓ CMP-09 (autobyteus-344 AC-003): a kept computer With AutoByteus starts with its image's five agent runtimes and updates them itself  11546ms
+ FAIL  tests/e2e/computers/computer-live.e2e.test.ts > computers with AutoByteus end to end (autobyteus-739) > CMP-01 (AC-003, QR-002): create, peer role, network, sign-ins, one relayed turn per runtime, direct turns on
+AssertionError: antigravity_cli: AGY_TURN_ERROR: Our servers are experiencing high traffic right now, please try again in a minute. (agent executor error: generating and executing: Error 429, Message: Quota exceeded for
+ FAIL  tests/e2e/computers/computer-live.e2e.test.ts > computers with AutoByteus end to end (autobyteus-739) > CMP-05 (581 AC-003): the host unpairs a running computer; its next call is refused before any provider call
+AssertionError: LLM_PROVIDER_ERROR: Error in OPENAI Responses API streaming: 403 The relay node (srv_15u-nEJGDRD3wog1Ew-DAOvBSD2bsRXP) is not a paired peer of this node.: expected false to be true // Object.is equality
+ Test Files  1 failed (1)
+      Tests  2 failed | 7 passed (9)
+   Duration  317.93s (transform 336ms, setup 256ms, import 188ms, tests 316.90s, environment 0ms)
+
+==== excerpt of logs/computer-live-102740.log
+     × CMP-01 (AC-003, QR-002): create, peer role, network, sign-ins, one relayed turn per runtime, direct turns on the host 157862ms
+     ↓ CMP-02 (581 QR-002): the relay adds at most 1 s to the time to the first streamed content
+     ↓ CMP-03 (AC-003): delegation into the computer; the answer and its file arrive; folders, transcript; nothing leaked
+     ↓ CMP-04 (AC-004): another run is refused; the creator's destroy leaves nothing but the folders
+     ↓ CMP-05 (581 AC-003): the host unpairs a running computer; its next call is refused before any provider call
+     ↓ CMP-06 (AC-004, DS-009): a delegated run working on the computer's node is use, with no run_in_computer
+     ↓ CMP-07 (AC-004 restart): after a host crash with a computer alive and its record lost, the next start removes it
+     ↓ CMP-08: sharing the home folder is refused and creates nothing
+     ↓ CMP-09 (autobyteus-344 AC-003): a kept computer With AutoByteus starts with its image's five agent runtimes and updates them itself
+ FAIL  tests/e2e/computers/computer-live.e2e.test.ts > computers with AutoByteus end to end (autobyteus-739) > CMP-01 (AC-003, QR-002): create, peer role, network, sign-ins, one relayed turn per runtime, direct turns on
+AssertionError: antigravity_cli: AGY_TURN_ERROR: Our servers are experiencing high traffic right now, please try again in a minute. (agent executor error: generating and executing: Error 429, Message: Quota exceeded for
+ Test Files  1 failed (1)
+      Tests  1 failed | 8 skipped (9)
+   Duration  166.19s (transform 441ms, setup 328ms, import 242ms, tests 164.71s, environment 0ms)
+
+==== excerpt of logs/computer-live-103035.log
+ ✓ tests/e2e/computers/computer-live.e2e.test.ts (9 tests | 8 skipped) 27049ms
+     ✓ CMP-01 (AC-003, QR-002): create, peer role, network, sign-ins, one relayed turn per runtime, direct turns on the host  20988ms
+ Test Files  1 passed (1)
+      Tests  1 passed | 8 skipped (9)
+   Duration  27.93s (transform 269ms, setup 209ms, import 159ms, tests 27.05s, environment 0ms)

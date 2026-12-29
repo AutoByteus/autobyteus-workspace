@@ -1,0 +1,4 @@
+Check: code review round 4 (CRR-004): the node refuses a message while the agent's answer is being written
+Command: probes/review-refused-mid-text.spec.ts, as its header says, at 42fcf0b2d6. Date: 2026-12-25
+Rows after the turn: [["ai",[["text","Hello world"]]],["user","hi"],["ai",[["error","no"]]]]; entries in the tray: 0
+Test Files 1 passed (1), Tests 1 passed (1)

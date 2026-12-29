@@ -1,0 +1,54 @@
+==== excerpt of /private/tmp/ab950.WbG2F3/logs/IMP-62-conversation-order.log
+# check: IMP-62
+# command: (cd <repository root>; COREPACK_HOME=<home>/.cache/node/corepack pnpm test:conversation-order)
+# commit: ab07820624
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-25 18:52 CET, load 16.03 13.07 14.89
+   × Step 1 writer gate: each runtime's stored history folds to its live rows > Grok/ACP (its session over the recorded prompt traffic): tools, replies 70ms
+      "run_id"
+      "run_summary_after_event"
+   × Step 1 writer gate: each runtime's stored history folds to its live rows > Grok/ACP (its session over the recorded mcp2 traffic): tools, replies 59ms
+      "run_id"
+      "run_summary_after_event"
+   × Step 1 writer gate: each runtime's stored history folds to its live rows > Antigravity (its stream converter over the recorded CLI capture multi_turn) 12ms
+      "run_id"
+      "run_summary_after_event"
+   × Step 1 writer gate: each runtime's stored history folds to its live rows > Antigravity (its stream converter over the recorded CLI capture run_command_allowed) 6ms
+      "run_id"
+      "run_summary_after_event"
+   × Step 1 writer gate: each runtime's stored history folds to its live rows > Antigravity (its stream converter over the recorded CLI capture run_command_nonzero) 9ms
+      "run_id"
+      "run_summary_after_event"
+   × Step 1 writer gate: each runtime's stored history folds to its live rows > Antigravity (its stream converter over the recorded CLI capture run_command_denied) 7ms
+      "run_id"
+      "run_summary_after_event"
+   × Step 1 writer gate: each runtime's stored history folds to its live rows > Antigravity (its stream converter over the recorded CLI capture file_write_allowed) 23ms
+      "run_id"
+      "run_summary_after_event"
+   × Step 1 writer gate: each runtime's stored history folds to its live rows > Antigravity (its stream converter over the recorded CLI capture view_file) 7ms
+      "run_id"
+      "run_summary_after_event"
+ FAIL  ../test-support/conversation-order/history-frames-writers.integration.test.ts > Step 1 writer gate: each runtime's stored history folds to its live rows > Grok/ACP (its session over the recorded prompt traffic): t
+ FAIL  ../test-support/conversation-order/history-frames-writers.integration.test.ts > Step 1 writer gate: each runtime's stored history folds to its live rows > Grok/ACP (its session over the recorded mcp2 traffic): too
+ZodError: [
+      "run_id"
+      "run_summary_after_event"
+ ❯ tokenUsageUpdateOf ../autobyteus-server-ts/src/agent-execution/domain/token-usage-update.ts:7:38
+      5| export const tokenUsageUpdateOf = (payload: object): AgentTokenUsageUp…
+      8|     run_id: usage.run_id,
+ FAIL  ../test-support/conversation-order/history-frames-writers.integration.test.ts > Step 1 writer gate: each runtime's stored history folds to its live rows > Antigravity (its stream converter over the recorded CLI ca
+ FAIL  ../test-support/conversation-order/history-frames-writers.integration.test.ts > Step 1 writer gate: each runtime's stored history folds to its live rows > Antigravity (its stream converter over the recorded CLI ca
+ FAIL  ../test-support/conversation-order/history-frames-writers.integration.test.ts > Step 1 writer gate: each runtime's stored history folds to its live rows > Antigravity (its stream converter over the recorded CLI ca
+ FAIL  ../test-support/conversation-order/history-frames-writers.integration.test.ts > Step 1 writer gate: each runtime's stored history folds to its live rows > Antigravity (its stream converter over the recorded CLI ca
+ FAIL  ../test-support/conversation-order/history-frames-writers.integration.test.ts > Step 1 writer gate: each runtime's stored history folds to its live rows > Antigravity (its stream converter over the recorded CLI ca
+ FAIL  ../test-support/conversation-order/history-frames-writers.integration.test.ts > Step 1 writer gate: each runtime's stored history folds to its live rows > Antigravity (its stream converter over the recorded CLI ca
+ZodError: [
+      "run_id"
+      "run_summary_after_event"
+ ❯ tokenUsageUpdateOf ../autobyteus-server-ts/src/agent-execution/domain/token-usage-update.ts:7:38
+      5| export const tokenUsageUpdateOf = (payload: object): AgentTokenUsageUp…
+      8|     run_id: usage.run_id,
+ Test Files  1 failed | 2 passed (3)
+      Tests  8 failed | 77 passed (85)
+   Duration  156.29s (transform 7.77s, setup 21.10s, collect 10.94s, tests 156.68s, environment 628ms, prepare 371ms)
+exit 1

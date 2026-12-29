@@ -1,0 +1,336 @@
+{
+ "startedAt": "2026-12-25T08:46:38.149Z",
+ "seconds": 20,
+ "cases": {
+  "R9": {
+   "listed": false,
+   "samples": [
+    {
+     "s": 0,
+     "shown": null,
+     "truth": "WORKING"
+    },
+    {
+     "s": 1,
+     "shown": null,
+     "truth": "WORKING"
+    },
+    {
+     "s": 2,
+     "shown": "Running",
+     "truth": "WORKING"
+    },
+    {
+     "s": 3,
+     "shown": "Running",
+     "truth": "WORKING"
+    },
+    {
+     "s": 4,
+     "shown": "Running",
+     "truth": "WORKING"
+    },
+    {
+     "s": 5,
+     "shown": "Running",
+     "truth": "WORKING"
+    },
+    {
+     "s": 6,
+     "shown": "Running",
+     "truth": "WORKING"
+    },
+    {
+     "s": 7,
+     "shown": "Running",
+     "truth": "WORKING"
+    }
+   ],
+   "stoppedAs": "stopped",
+   "whileDown": [
+    {
+     "s": 0,
+     "shown": "Running"
+    },
+    {
+     "s": 1,
+     "shown": "Running"
+    },
+    {
+     "s": 2,
+     "shown": "Running"
+    },
+    {
+     "s": 3,
+     "shown": "Running"
+    },
+    {
+     "s": 4,
+     "shown": "Running"
+    },
+    {
+     "s": 5,
+     "shown": "Running"
+    }
+   ],
+   "afterRestart": [
+    {
+     "s": 0,
+     "shown": "Running",
+     "truth": "DONE"
+    },
+    {
+     "s": 1,
+     "shown": "Running",
+     "truth": "DONE"
+    },
+    {
+     "s": 2,
+     "shown": "Running",
+     "truth": "DONE"
+    },
+    {
+     "s": 3,
+     "shown": "Running",
+     "truth": "DONE"
+    },
+    {
+     "s": 4,
+     "shown": "Idle",
+     "truth": "DONE"
+    },
+    {
+     "s": 5,
+     "shown": "Idle",
+     "truth": "DONE"
+    },
+    {
+     "s": 6,
+     "shown": "Idle",
+     "truth": "DONE"
+    },
+    {
+     "s": 7,
+     "shown": "Idle",
+     "truth": "DONE"
+    },
+    {
+     "s": 8,
+     "shown": "Idle",
+     "truth": "DONE"
+    },
+    {
+     "s": 9,
+     "shown": "Idle",
+     "truth": "DONE"
+    },
+    {
+     "s": 10,
+     "shown": "Idle",
+     "truth": "DONE"
+    },
+    {
+     "s": 11,
+     "shown": "Idle",
+     "truth": "DONE"
+    },
+    {
+     "s": 12,
+     "shown": "Idle",
+     "truth": "DONE"
+    },
+    {
+     "s": 13,
+     "shown": "Idle",
+     "truth": "DONE"
+    },
+    {
+     "s": 14,
+     "shown": "Idle",
+     "truth": "DONE"
+    },
+    {
+     "s": 15,
+     "shown": "Idle",
+     "truth": "DONE"
+    },
+    {
+     "s": 16,
+     "shown": "Idle",
+     "truth": "DONE"
+    },
+    {
+     "s": 17,
+     "shown": "Idle",
+     "truth": "DONE"
+    },
+    {
+     "s": 18,
+     "shown": "Idle",
+     "truth": "DONE"
+    },
+    {
+     "s": 19,
+     "shown": "Idle",
+     "truth": "DONE"
+    },
+    {
+     "s": 20,
+     "shown": "Idle",
+     "truth": "DONE"
+    },
+    {
+     "s": 21,
+     "shown": "Idle",
+     "truth": "DONE"
+    },
+    {
+     "s": 22,
+     "shown": "Idle",
+     "truth": "DONE"
+    },
+    {
+     "s": 23,
+     "shown": "Idle",
+     "truth": "DONE"
+    },
+    {
+     "s": 24,
+     "shown": "Idle",
+     "truth": "DONE"
+    },
+    {
+     "s": 25,
+     "shown": "Idle",
+     "truth": "DONE"
+    },
+    {
+     "s": 26,
+     "shown": "Idle",
+     "truth": "DONE"
+    },
+    {
+     "s": 27,
+     "shown": "Idle",
+     "truth": "DONE"
+    },
+    {
+     "s": 28,
+     "shown": "Idle",
+     "truth": "DONE"
+    },
+    {
+     "s": 29,
+     "shown": "Idle",
+     "truth": "DONE"
+    }
+   ],
+   "nodeAfter": {
+    "isActive": true
+   },
+   "sockets": [
+    {
+     "t": 1298,
+     "event": "open",
+     "where": "/ws/agent/probe_solo_cedfa2a0c9ae409883990761ecd26a47"
+    },
+    {
+     "t": 1298,
+     "event": "open",
+     "where": "/ws/agent-collaboration/probe_solo_cedfa2a0c9ae409883990761ecd26a47"
+    },
+    {
+     "t": 1340,
+     "event": "close",
+     "where": "/ws/agent-collaboration/probe_solo_cedfa2a0c9ae409883990761ecd26a47"
+    },
+    {
+     "t": 8189,
+     "event": "close",
+     "where": "/ws/agent-package-definitions"
+    },
+    {
+     "t": 8189,
+     "event": "close",
+     "where": "/ws/agent/probe_solo_cedfa2a0c9ae409883990761ecd26a47"
+    },
+    {
+     "t": 9197,
+     "event": "open",
+     "where": "/ws/agent-package-definitions"
+    },
+    {
+     "t": 9205,
+     "event": "close",
+     "where": "/ws/agent-package-definitions"
+    },
+    {
+     "t": 9248,
+     "event": "open",
+     "where": "/ws/agent/probe_solo_cedfa2a0c9ae409883990761ecd26a47"
+    },
+    {
+     "t": 9255,
+     "event": "close",
+     "where": "/ws/agent/probe_solo_cedfa2a0c9ae409883990761ecd26a47"
+    },
+    {
+     "t": 11210,
+     "event": "open",
+     "where": "/ws/agent-package-definitions"
+    },
+    {
+     "t": 11214,
+     "event": "close",
+     "where": "/ws/agent-package-definitions"
+    },
+    {
+     "t": 11259,
+     "event": "open",
+     "where": "/ws/agent/probe_solo_cedfa2a0c9ae409883990761ecd26a47"
+    },
+    {
+     "t": 11267,
+     "event": "close",
+     "where": "/ws/agent/probe_solo_cedfa2a0c9ae409883990761ecd26a47"
+    },
+    {
+     "t": 15214,
+     "event": "open",
+     "where": "/ws/agent-package-definitions"
+    },
+    {
+     "t": 15215,
+     "event": "close",
+     "where": "/ws/agent-package-definitions"
+    },
+    {
+     "t": 15267,
+     "event": "open",
+     "where": "/ws/agent/probe_solo_cedfa2a0c9ae409883990761ecd26a47"
+    },
+    {
+     "t": 15269,
+     "event": "close",
+     "where": "/ws/agent/probe_solo_cedfa2a0c9ae409883990761ecd26a47"
+    },
+    {
+     "t": 23221,
+     "event": "open",
+     "where": "/ws/agent-package-definitions"
+    },
+    {
+     "t": 23291,
+     "event": "open",
+     "where": "/ws/agent/probe_solo_cedfa2a0c9ae409883990761ecd26a47"
+    }
+   ]
+  }
+ },
+ "browserErrors": [],
+ "cleanup": {
+  "frontend": "stopped",
+  "backend": "stopped"
+ },
+ "error": null
+}

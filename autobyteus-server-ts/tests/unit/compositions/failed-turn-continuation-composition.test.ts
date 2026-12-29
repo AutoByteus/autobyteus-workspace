@@ -10,61 +10,60 @@ import { CONTINUE_TEXT } from "../../../src/agent-execution/domain/continue-noti
 
 /**
  * autobyteus-83 SR-014: the composition binds the root a handler restored to the agent the continuation acts on. A standalone
- * run's and an Org agent unit's folder is the run's stored one (it holds before the agent is ready); a Team member's is its
- * root's placement. Real metadata store, real binder; the roots are doubles at their own public API.
+ * run's and an Org agent unit's folder is the one the run's record is in (it holds before the agent is ready); a Team member's
+ * is its root's placement. Real metadata store, real binder; the roots are doubles at their own public API.
  */
 const memories: string[] = [];
 afterEach(async () => { await Promise.all(memories.splice(0).map((dir) => fs.rm(dir, { recursive: true, force: true }))); });
 
 const composed = async () => {
-  const memory = await fs.mkdtemp(path.join(os.tmpdir(), "failed-turn-composition-"));
-  memories.push(memory);
+  const data = await fs.mkdtemp(path.join(os.tmpdir(), "failed-turn-composition-"));
+  memories.push(data);
+  const memory = path.join(data, "memory");
   const roots = new Map<string, unknown>();
   const real = continuationOverUnattachedRecorder();
   const standaloneRuns = { inputRefusal: vi.fn(async () => null), resolveRoot: vi.fn(async (id: string) => roots.get(id) ?? null) };
   const composition = composeFailedTurnContinuation({ launchChanged: vi.fn(), memoryDir: memory, claims: real.claims, standaloneRuns: standaloneRuns as never });
-  const writeStored = (runId: string, memoryDir: string) => new AgentRunMetadataStore(memory).writeMetadata(runId, { runId, agentDefinitionId: "d", address: "/a",
-    workspaceRootPath: "/w", memoryDir, llmModelIdentifier: "m", llmConfig: null, autoExecuteTools: true, runtimeKind: "autobyteus", platformAgentRunId: null } as never);
-  return { memory, roots, real, standaloneRuns, composition, writeStored };
+  const runFolder = (runId: string) => new AgentMemoryLayout(memory).getStandaloneRunDirPath(runId);
+  /** Writes the run's record into its own run folder, which is its memory folder. */
+  const writeStored = (runId: string) => new AgentRunMetadataStore(memory).writeMetadata(runId, { runId, agentDefinitionId: "d", address: "/a",
+    workspaceRootPath: "/w", memoryDir: runFolder(runId), llmModelIdentifier: "m", llmConfig: null, autoExecuteTools: true, runtimeKind: "autobyteus",
+    platformAgentRunId: null } as never);
+  /** The raw traces in a standalone run's folder, with one failed turn. */
+  const failedTurnIn = async (runId: string) => {
+    await fs.mkdir(runFolder(runId), { recursive: true });
+    new RunTraceFixture("unused-", runFolder(runId)).user("turn-1").failure("turn-1");
+  };
+  return { memory, roots, real, standaloneRuns, composition, writeStored, runFolder, failedTurnIn };
 };
 
 describe("composeFailedTurnContinuation", () => {
-  it("a standalone run's agent is bound to its stored folder, through the root the manager resolved (not ready yet)", async () => {
-    const traces = new RunTraceFixture("composition-standalone-");
-    try {
-      traces.user("turn-1").failure("turn-1");
-      const { roots, real, composition, writeStored } = await composed();
-      await writeStored("run-1", traces.dir);
-      const root = agentRootDouble("run-1");
-      roots.set("run-1", root);
-      expect(real.recorder.memoryDirOf("run-1")).toBeNull();
-      const answered = await composition.agentStreamCommand.run("run-1", { turn_id: "turn-1", switch_to: null });
-      expect(answered.payload).toMatchObject({ agent_run_id: "run-1", turn_id: "turn-1", outcome: "accepted" });
-      expect(root.postAgentUserMessage).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ message: expect.objectContaining({ content: CONTINUE_TEXT }) }));
-    } finally {
-      traces.cleanup();
-    }
+  it("a standalone run's agent is bound to its run folder, through the root the manager resolved (not ready yet)", async () => {
+    const { roots, real, composition, writeStored, failedTurnIn } = await composed();
+    await failedTurnIn("run-1");
+    await writeStored("run-1");
+    const root = agentRootDouble("run-1");
+    roots.set("run-1", root);
+    expect(real.recorder.memoryDirOf("run-1")).toBeNull();
+    const answered = await composition.agentStreamCommand.run("run-1", { turn_id: "turn-1", switch_to: null });
+    expect(answered.payload).toMatchObject({ agent_run_id: "run-1", turn_id: "turn-1", outcome: "accepted" });
+    expect(root.postAgentUserMessage).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ message: expect.objectContaining({ content: CONTINUE_TEXT }) }));
   });
 
-  it("a run with no stored location, or one no root holds, is not continuable and nothing is claimed", async () => {
-    const traces = new RunTraceFixture("composition-none-");
-    try {
-      traces.user("turn-1").failure("turn-1");
-      const { roots, composition, writeStored } = await composed();
-      roots.set("run-1", agentRootDouble("run-1"));
-      expect((await composition.agentStreamCommand.run("run-1", { turn_id: "turn-1", switch_to: null })).payload).toMatchObject({ outcome: "not_continuable" });
-      expect((await composition.agentStreamCommand.run("run-2", { turn_id: "turn-1", switch_to: null })).payload).toMatchObject({ outcome: "not_continuable" });
-      await writeStored("run-1", traces.dir);
-      expect((await composition.agentStreamCommand.run("run-1", { turn_id: "turn-1", switch_to: null })).payload).toMatchObject({ outcome: "accepted" });
-    } finally {
-      traces.cleanup();
-    }
+  it("a run with no record, or one no root holds, is not continuable and nothing is claimed", async () => {
+    const { roots, composition, writeStored, failedTurnIn } = await composed();
+    await failedTurnIn("run-1");
+    roots.set("run-1", agentRootDouble("run-1"));
+    expect((await composition.agentStreamCommand.run("run-1", { turn_id: "turn-1", switch_to: null })).payload).toMatchObject({ outcome: "not_continuable" });
+    expect((await composition.agentStreamCommand.run("run-2", { turn_id: "turn-1", switch_to: null })).payload).toMatchObject({ outcome: "not_continuable" });
+    await writeStored("run-1");
+    expect((await composition.agentStreamCommand.run("run-1", { turn_id: "turn-1", switch_to: null })).payload).toMatchObject({ outcome: "accepted" });
   });
 
-  it("an Org agent unit's root is bound to the stored folder; a Team root's member to the root's placement", async () => {
-    const { memory, composition, writeStored } = await composed();
-    const stored = new AgentMemoryLayout(memory).getStandaloneRunDirPath("unit-1");
-    await writeStored("unit-1", stored);
+  it("an Org agent unit's root is bound to its run folder; a Team root's member to the root's placement", async () => {
+    const { composition, writeStored, runFolder } = await composed();
+    const stored = runFolder("unit-1");
+    await writeStored("unit-1");
     expect(await composition.unitInputTarget({ kind: "agent", root: agentRootDouble("unit-1") as never }, "unit-1")).toMatchObject({ agentRunId: "unit-1", memoryDir: stored });
     expect(await composition.unitInputTarget({ kind: "agent", root: agentRootDouble("unit-1") as never }, "someone-else")).toBeNull();
     const team = teamRootDouble({ "member-1": "/members/member-1" }) as never;

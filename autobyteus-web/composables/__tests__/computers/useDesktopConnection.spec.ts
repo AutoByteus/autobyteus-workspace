@@ -26,13 +26,13 @@ const setVisibility = (state: DocumentVisibilityState) => {
   document.dispatchEvent(new Event('visibilitychange'));
 };
 
-const mountPolicy = async (width = 400) => {
+const mountPolicy = async (width = 400, firstMode?: 'view' | 'control') => {
   const session = fakeSession();
   let policy!: ReturnType<typeof useDesktopConnection>;
   const wrapper = mount(defineComponent({
     setup() {
       const screen = ref<HTMLElement | null>(null);
-      policy = useDesktopConnection(session as never, screen);
+      policy = useDesktopConnection(session as never, screen, { firstMode });
       return () => h('div', { ref: screen, style: `width:${width}px` });
     },
   }), { attachTo: document.body });
@@ -101,6 +101,24 @@ describe('useDesktopConnection', () => {
     expect(policy.offer.value).toBe(offer);
     session.connectionStatus.value = 'connected';
     expect(policy.offer.value).toBeNull();
+  });
+
+  it('opens its first stream in the mode asked for, and every later one in View only (autobyteus-986)', async () => {
+    const { session } = await mountPolicy(400, 'control');
+    expect(session.connect).toHaveBeenCalledExactlyOnceWith('control');
+    session.connectionStatus.value = 'connected';
+
+    setVisibility('hidden');
+    setVisibility('visible');
+    expect(session.connect).toHaveBeenLastCalledWith('view');
+  });
+
+  it('does not take Control later when the page was hidden before the first stream (autobyteus-986)', async () => {
+    visibility = 'hidden';
+    const { session } = await mountPolicy(400, 'control');
+    expect(session.connect).not.toHaveBeenCalled();
+    setVisibility('visible');
+    expect(session.connect).toHaveBeenCalledExactlyOnceWith('view');
   });
 
   it('Retry and Reconnect open View only', async () => {

@@ -1,0 +1,15 @@
+IMP-01  VPN program: the made phone's code, the phones' states, the new refusals
+Repository: AutoByteus/autobyteus-tailscale, branch codex/autobyteus-951-phone-vpn-path, commit 00d00b5.
+Date: 2026-12-25. Environment: macOS 26.7.5 arm64, Go 1.27.4; CI on ubuntu, macos and windows.
+
+Command: go test ./... -count=1  -> exit 0
+  ok  cmd/autobyteus-tailscale   29.133s      ok  internal/vpn/codes    2.285s
+  ok  internal/control            0.507s      ok  internal/vpn/link     2.791s
+  ok  internal/handover           1.620s      ok  internal/vpn/member   2.923s
+  ok  internal/membership         0.945s      ok  internal/vpn/state    2.696s
+  ok  internal/program           91.015s      ok  internal/vpn/tunnel  11.484s
+  ok  internal/relay              2.589s      ok  internal/vpn/wgkey    1.897s
+  ok  internal/vpn/address        1.710s      ok  internal/vpnprogram 113.795s
+Also: gofmt clean; go vet for darwin, linux and windows; cross builds for the 5 release targets; the notices
+list includes rsc.io/qr; gitleaks clean.
+CI run 51854081229 on 00d00b5: success (ubuntu, macos, windows).

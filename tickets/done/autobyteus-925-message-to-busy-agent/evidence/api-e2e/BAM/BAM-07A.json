@@ -1,0 +1,21 @@
+{
+  "turns": [
+    "turn_0001",
+    "turn_0002"
+  ],
+  "messages": [
+    {
+      "role": "tool",
+      "tool_call_id": "call-3afc6a19-df0",
+      "content": "Error: Tool 'run_bash' failed: operation did not complete or was interrupted before a result was recorded (invocation 'call-3afc6a19-df0')."
+    },
+    {
+      "role": "system",
+      "content": "System note: turn 'turn_0001' was interrupted before normal completion. Reason: user_interrupt. Preserve accepted user input and completed facts as history, but treat the interrupted request as cancelled. Do not retry, resume, or execute any incomplete tool-call protocol or requested actions from that turn unless a later user message explicitly asks to perform them again. Treat the next user message as the active instruction."
+    },
+    {
+      "role": "user",
+      "content": "MSG-BAM07A What is 17 + 25?"
+    }
+  ]
+}

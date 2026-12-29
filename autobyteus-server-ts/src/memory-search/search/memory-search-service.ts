@@ -6,10 +6,11 @@ import type {
   MemoryRun,
   MemorySearchMatch,
   MemorySearchRunResult,
+  SearchScope,
 } from "../domain/memory-search-models.js";
 import { containsTerm, queryTerms, toFtsPhrase, toFtsQuery } from "../index/memory-text-normalizer.js";
 import { MEMORY_CARD_COLLECTION } from "../pipeline/memory-index-pipeline.js";
-import type { MemorySearchStore, StoredCard, TextCandidate } from "../store/memory-search-store.js";
+import { isInScope, type MemorySearchStore, type StoredCard, type TextCandidate } from "../store/memory-search-store.js";
 import { alternate } from "./alternate.js";
 import { snippetOf } from "./snippet.js";
 
@@ -32,7 +33,7 @@ export type MemorySearchOutcome = Readonly<{
   results: MemorySearchRunResult[];
   /** The query's search terms (stop words removed; ideograph runs as two-character phrases). */
   terms: string[];
-  /** The query's search terms that no chunk holds, over the whole index (the asking run's journal included). */
+  /** The query's search terms that no chunk of the scope holds (the asking run's journal included). */
   wordsNotFound: string[];
   meaning: Readonly<{ collection: "notSynced" | "synced"; readiness: EmbeddingReadiness }>;
 }>;
@@ -73,33 +74,41 @@ const parseCardId = (id: string): { runKey: string; journalFile: string } | null
  * The search sequence (DS-002): the text index's best chunks and the meaning index's nearest cards, the two
  * lists alternated run by run, the best match per run (the asking run left out), each run's matches newest
  * first with a 2–3 line snippet read from the journal, secrets masked; a text match names the query words it holds,
- * and the outcome names the words no chunk holds (UD-020). It only reads the indexes: nothing is scheduled here.
+ * and the outcome names the words no chunk holds (UD-020). Both lists and those words stay inside the search's scope,
+ * applied before their limits. It only reads the indexes: nothing is scheduled here.
  */
 export class MemorySearchService {
   constructor(private readonly deps: MemorySearchServiceDependencies) {}
 
-  async search(query: string, options: { limit: number; askingRunId?: string | null }): Promise<MemorySearchOutcome> {
+  async search(query: string, options: { limit: number; askingRunId?: string | null; scope: SearchScope }): Promise<MemorySearchOutcome> {
+    const { scope } = options;
     const terms = queryTerms(query);
     const runs = new Map(this.deps.store.listRuns().map(({ run }) => [run.runKey, run]));
     const isAsking = (runKey: string): boolean => Boolean(options.askingRunId) && runs.get(runKey)?.runId === options.askingRunId;
 
     const textByRun = new Map<string, TextCandidate[]>();
-    for (const candidate of this.deps.store.textCandidates(toFtsQuery(terms), TEXT_CANDIDATES)) {
+    for (const candidate of this.deps.store.textCandidates(toFtsQuery(terms), TEXT_CANDIDATES, scope)) {
       if (!runs.has(candidate.runKey) || isAsking(candidate.runKey)) continue;
       const list = textByRun.get(candidate.runKey);
       if (list) list.push(candidate);
       else textByRun.set(candidate.runKey, [candidate]);
     }
 
-    const nearest = await this.deps.embeddings().nearest(MEMORY_CARD_COLLECTION, query, { limit: MEANING_CANDIDATES });
+    const nearest = await this.deps.embeddings().nearest(MEMORY_CARD_COLLECTION, query, {
+      limit: MEANING_CANDIDATES,
+      keep: (id) => {
+        const card = parseCardId(id);
+        return card !== null && isInScope(scope, card.runKey);
+      },
+    });
     const meaningByRun = bestCardPerRun(nearest.matches, (runKey) => runs.has(runKey) && !isAsking(runKey));
 
     const results: MemorySearchRunResult[] = [];
     for (const runKey of alternate([...textByRun.keys()], [...meaningByRun.keys()], options.limit)) {
       results.push(await this.toResult(runs.get(runKey)!, terms, textByRun.get(runKey) ?? [], meaningByRun.get(runKey) ?? null));
     }
-    // Absence is a fact about the whole memory: one exact phrase MATCH per term (R-15: the asking run counts).
-    const wordsNotFound = terms.filter((term) => !this.deps.store.hasChunk(toFtsPhrase(term)));
+    // Absence is a fact about the whole searched memory: one exact phrase MATCH per term (R-15: the asking run counts).
+    const wordsNotFound = terms.filter((term) => !this.deps.store.hasChunk(toFtsPhrase(term), scope));
     return { results, terms, wordsNotFound, meaning: { collection: nearest.collection, readiness: nearest.readiness } };
   }
 

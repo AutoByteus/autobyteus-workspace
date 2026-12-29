@@ -1,0 +1,72 @@
+// check: IMP-09 (temporary test, run once from tests/e2e/zz-impl-scratch/, then deleted)
+// autobyteus-204 AC-002, implementation-scoped check. Temporary: run once, then deleted (a copy is kept in the ticket's evidence).
+// The built server on an empty data folder: every registered app-data migration succeeds, a Project and a run are created,
+// and a second start runs no migration again.
+import fs from "node:fs/promises";
+import os from "node:os";
+import path from "node:path";
+import { DatabaseSync } from "node:sqlite";
+import { afterAll, describe, expect, it } from "vitest";
+import { serverDatabasePath } from "../../../src/config/server-database-location.js";
+import {
+  PROJECT_TOOLS, createRoot, killBuiltStudios, managerOf, startBuiltStudio, type BuiltStudio,
+} from "../helpers/built-studio-roots.js";
+
+const cli = process.env.ANTIGRAVITY_CLI_COMMAND ?? "";
+
+describe("new install (built server, scripted AGY)", () => {
+  let root = "";
+  let server: BuiltStudio | null = null;
+  afterAll(async () => {
+    await server?.stop().catch(() => undefined);
+    killBuiltStudios();
+    if (root) await fs.rm(root, { recursive: true, force: true });
+  }, 60_000);
+
+  it("migrates an empty data folder, takes a Project and a run, and a second start changes nothing", async () => {
+    root = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), "new-install-")));
+    const workspace = path.join(root, "workspace");
+    for (const dir of ["home", "workspace"]) await fs.mkdir(path.join(root, dir));
+    await fs.writeFile(path.join(root, ".env"), "APP_ENV=test\nAUTOBYTEUS_SERVER_HOST=http://127.0.0.1:8000\n");
+    const start = () => startBuiltStudio(root, { APP_ENV: "test", ANTIGRAVITY_CLI_COMMAND: cli, AGY_FAKE_CASE: "linked_skills" });
+    const ledger = () => {
+      const database = new DatabaseSync(serverDatabasePath(root, "test"));
+      try { return database.prepare("SELECT * FROM app_data_migration_records ORDER BY migration_id").all() as Record<string, unknown>[]; }
+      finally { database.close(); }
+    };
+    const listed = `{getAppDataMigrations{migrationId status attempts}}`;
+
+    server = await start();
+    const first = ledger();
+    console.log(["LEDGER after first start:", ...first.map((row) => `  ${row.migration_id} ${row.status} attempts=${row.attempts}`)].join("\n"));
+    expect(first).toHaveLength(10);
+    expect(first.filter((row) => row.status !== "SUCCEEDED")).toEqual([]);
+    const shown = (await server.gql(listed)).getAppDataMigrations as { migrationId: string; status: string; attempts: number }[];
+    console.log(`SETTINGS lists ${shown.length}: ${shown.map((row) => row.migrationId).join(", ")}`);
+    expect(shown.map((row) => row.migrationId).sort()).toEqual(first.map((row) => row.migration_id));
+
+    const agentId = (await server.gql(`mutation($input:CreateAgentDefinitionInput!){createAgentDefinition(input:$input){id}}`,
+      { input: { name: "Fresh Manager", role: "assistant", description: "d", instructions: "Follow the request.", toolNames: PROJECT_TOOLS } })).createAgentDefinition.id as string;
+    const projectId = (await server.gql(`mutation($input:CreateProjectInput!){createProject(input:$input){projectId}}`,
+      { input: { name: "Fresh Project" } })).createProject.projectId as string;
+    await server.gql(`mutation($input:CreateProjectTaskInput!){createProjectTask(input:$input){taskId}}`,
+      { input: { projectId, title: "Fresh task", description: "Fresh task" } });
+    const run = await createRoot(server, "agent", { manager: agentId }, workspace);
+    const manager = await managerOf(server, run);
+    const tasks = await manager.call("list_project_tasks", { project_id: projectId });
+    console.log(`RUN ${run.rootId} list_project_tasks -> ${JSON.stringify(tasks).slice(0, 300)}`);
+    expect(tasks).toMatchObject({ isError: false, tasks: [{ title: "Fresh task", status: "TODO" }] });
+    manager.close();
+
+    await server.stop();
+    const beforeSecond = ledger();
+    server = await start();
+    expect(ledger()).toEqual(beforeSecond);
+    console.log("LEDGER after second start: unchanged (every column of all 10 rows)");
+    const after = await server.gql(`query($id:String!){getAgentRunResumeConfig(runId:$id){isActive metadataConfig{runtimeKind}}}`, { id: run.rootId });
+    expect(after.getAgentRunResumeConfig.metadataConfig.runtimeKind).toBe("antigravity_cli");
+    const projects = (await server.gql(`{projects{projectId}}`)).projects as { projectId: string }[];
+    expect(projects.map((project) => project.projectId)).toContain(projectId);
+    console.log(`SECOND start: run ${run.rootId} and project ${projectId} are there`);
+  }, 600_000);
+});

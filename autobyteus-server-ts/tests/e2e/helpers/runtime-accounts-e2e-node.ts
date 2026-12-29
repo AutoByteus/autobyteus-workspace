@@ -15,7 +15,7 @@ import { startStudioE2eRuntimeServer } from "./studio-runtime-test-server.js";
 import { openFixtureKeyrings } from "./test-keyrings.js";
 import { sendE2eSendMessageCommand } from "./websocket-command-helpers.js";
 
-export type AccountActionResult = { code: string | null; accountId: string | null; workingAgentsStopped: number | null; agentsNotStopped: number | null };
+export type AccountActionResult = { code: string | null; accountId: string | null; agentsNotStopped: number | null };
 
 type Client = ReturnType<typeof createGraphqlClient>;
 
@@ -36,7 +36,7 @@ export const runtimeAccountsClient = (fake: ReturnType<typeof prepareFakeRuntime
   const actionsFor = (kind: string) => async (verb: "add" | "use" | "remove", id?: string): Promise<AccountActionResult> => {
     const args = { runtimeKind: kind, ...(id && { accountId: id }) };
     const keys = Object.keys(args);
-    const stops = verb === "use" ? " workingAgentsStopped agentsNotStopped" : "";
+    const stops = verb === "use" ? " agentsNotStopped" : "";
     const response = await client.post(`mutation(${keys.map((k) => "$" + k + ": String!").join(",")}) {
       result: ${verb}AgentRuntimeAccount(${keys.map((k) => k + ": $" + k).join(",")}) { code accountId${stops} }
     }`, args);
@@ -86,7 +86,13 @@ export const runtimeAccountsClient = (fake: ReturnType<typeof prepareFakeRuntime
   };
 
   let count = 0;
-  const newFolder = () => { const folder = path.join(fake.root, "workspace-" + ++count); fs.mkdirSync(folder); return folder; };
+  /** The next free number: a client opened after a restart of the node finds the folders of the one before it. */
+  const newFolder = () => {
+    let folder: string;
+    do { folder = path.join(fake.root, "workspace-" + ++count); } while (fs.existsSync(folder));
+    fs.mkdirSync(folder);
+    return folder;
+  };
   const newDefinition = async (name: string) => (await client.post(
     "mutation($input:CreateAgentDefinitionInput!){createAgentDefinition(input:$input){id}}",
     { input: { name: name + " " + count, role: "assistant", instructions: "Help.", description: "Test", toolNames: [] } })).data.createAgentDefinition.id as string;

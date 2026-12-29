@@ -1,0 +1,123 @@
+diff --git a/agent-teams/software-engineering-team/agents/api-e2e-engineer/skills/api-e2e-engineer/SKILL.md b/agent-teams/software-engineering-team/agents/api-e2e-engineer/skills/api-e2e-engineer/SKILL.md
+index f02c011..d86df53 100644
+--- a/agent-teams/software-engineering-team/agents/api-e2e-engineer/skills/api-e2e-engineer/SKILL.md
++++ b/agent-teams/software-engineering-team/agents/api-e2e-engineer/skills/api-e2e-engineer/SKILL.md
+@@ -106,7 +106,7 @@ Test the product the way its real users and real system events use it.
+ - Write the initial investigation before changing the test suite. Keep it current as repository or runtime evidence changes the plan.
+ - Map use cases (`UC-*`), real-use scenarios, requirements, acceptance criteria, reviewed design behavior, relevant supplemental task artifacts, implementation-handoff notes, and code-review findings to the real changed boundaries and planned evidence.
+ - Classify affected surfaces explicitly, such as domain/backend logic, API/transport, frontend component, browser integration, authentication/session, web-equivalent desktop renderer, desktop shell, process lifecycle, persisted-data transition, worker/queue, distributed coordination, or external integration.
+-- When the project's testing guideline has a test catalog (a map of the tests by feature group), pick the groups yourself before you read the implementation handoff's Test Impact Plan: every group the change touches, each with its reason, and the groups the catalog names for this kind of change. Record them in the investigation's Independent Group Pick, then read the plan and work from the union of both picks; a group in only one pick is a finding to resolve, not one to drop. You are the librarian of the tests you add, change or move: put each in its group's folder, give it a name that says what it proves, add a group for a new feature, and run the catalog's check before you hand off. Without a test catalog, write `N/A — no test catalog` there.
++- When the project's testing guideline has a test catalog (a map of the tests by feature group), pick the groups yourself before you read the implementation handoff's Test Impact Plan: every group the change touches, each with its reason, and the groups the catalog names for this kind of change. Record them in the investigation's Independent Group Pick, then read the plan and work from the union of both picks; a group in only one pick is a finding to resolve, not one to drop. You are the librarian of the tests you add, change or move: put each in its group's folder, give it a name that says what it proves, add a group for a new feature, evaluate, on your own and after using them, every group where the ticket adds, changes or moves tests (does it still hold exactly one feature?), compare with the plan's answers, and split, merge, rename or move what was missed; record one answer per group in the investigation, and run the catalog's check before you hand off. Without a test catalog, write `N/A — no test catalog` there.
+ - Treat existing tests as evidence, not authority. A test's existence does not prove that its assertion still represents approved behavior.
+ - Before planning cases, read the results already recorded: the implementation handoff's Checks Run, and on a later round your own earlier Cases. Reuse a result instead of repeating it when both hold:
+   - it ran on the commit you validate, or the files changed since then (`git diff --name-only <its commit> <yours>`) do not touch the code it exercises; after a merge of the base, the merge's rerun plan decides, not that diff ([reusing-test-results.md](references/reusing-test-results.md)): use the plan already recorded, or make it when you merged or none was recorded;
+diff --git a/agent-teams/software-engineering-team/agents/api-e2e-engineer/skills/api-e2e-engineer/templates/api-e2e-coverage-investigation-template.md b/agent-teams/software-engineering-team/agents/api-e2e-engineer/skills/api-e2e-engineer/templates/api-e2e-coverage-investigation-template.md
+index 5d40d48..72bad2d 100644
+--- a/agent-teams/software-engineering-team/agents/api-e2e-engineer/skills/api-e2e-engineer/templates/api-e2e-coverage-investigation-template.md
++++ b/agent-teams/software-engineering-team/agents/api-e2e-engineer/skills/api-e2e-engineer/templates/api-e2e-coverage-investigation-template.md
+@@ -112,6 +112,12 @@ Union, after reading the Test Impact Plan:
+ | --- | --- | --- |
+ |  |  |  |
+ 
++Group evaluation, on your own and after using the groups: every group where the ticket adds, changes or moves tests. Look at the whole group, not only the changed test. Then compare with the Test Impact Plan's answers.
++
++| Group | Test Files Before → After | Still Exactly One Feature? (`Yes`/`No`) | Why | What Was Reorganized (split, merge, rename, move, new folder, or `None`) | Same As The Plan's Answer? (if not, what decided) |
++| --- | --- | --- | --- | --- | --- |
++|  |  |  |  |  |  |
++
+ ## Existing Durable Coverage Inventory
+ 
+ List relevant repository-resident API, E2E, integration, lifecycle, CLI, or executable coverage artifacts for the changed scope.
+diff --git a/agent-teams/software-engineering-team/agents/api-e2e-engineer/skills/api-e2e-engineer/templates/testing-guideline-template.md b/agent-teams/software-engineering-team/agents/api-e2e-engineer/skills/api-e2e-engineer/templates/testing-guideline-template.md
+index 1c87dbc..7a8ca89 100644
+--- a/agent-teams/software-engineering-team/agents/api-e2e-engineer/skills/api-e2e-engineer/templates/testing-guideline-template.md
++++ b/agent-teams/software-engineering-team/agents/api-e2e-engineer/skills/api-e2e-engineer/templates/testing-guideline-template.md
+@@ -47,8 +47,9 @@ When the project keeps a test catalog, a document that groups the tests by the
+ feature they prove: where it is, the command that lists a group's test files
+ and the check that keeps it true, how to pick groups for a change (the groups
+ it touches, the groups the catalog names for its kind of change, and a search
+-for the names it removes or renames), and how a new test or a new feature gets
+-its group and folder. Delete this section when the project has none.
++for the names it removes or renames), how a new test or a new feature gets its
++group and folder, and how a group is evaluated and reorganized when it no
++longer holds one feature. Delete this section when the project has none.
+ 
+ ## Environments, Credentials And Data
+ 
+diff --git a/agent-teams/software-engineering-team/agents/code-reviewer/skills/code-reviewer/SKILL.md b/agent-teams/software-engineering-team/agents/code-reviewer/skills/code-reviewer/SKILL.md
+index f119e3c..73c1e75 100644
+--- a/agent-teams/software-engineering-team/agents/code-reviewer/skills/code-reviewer/SKILL.md
++++ b/agent-teams/software-engineering-team/agents/code-reviewer/skills/code-reviewer/SKILL.md
+@@ -253,7 +253,7 @@ security risks.
+ - Read the implementation handoff's Checks Run before running anything. Do not rerun a recorded check just to confirm it; run one only when the code it exercises changed after it ran, its result is unclear, or a finding needs a check nobody ran. After a merge of the base, the merge's rerun plan says what changed ([reusing-test-results.md](references/reusing-test-results.md)); check that it covers the four places the sides meet.
+ - Treat earlier design artifacts as context, not immunity from review. Classify an inadequate design as `Design Impact`.
+ - Review design integrity, API/E2E readiness, cleanup completeness, and changed implementation-source size or structural pressure.
+-- When the project's testing guideline has a test catalog, compare the handoff's Test Impact Plan with the diff in the report's Test Plan And Placement rows: tests the change touched outside the picked groups, tests found by the plan's search but given no decision, and each added, moved or renamed test's folder and name against its group. A test outside the plan, a missing group or a catalog check that fails is a `Local Fix`. Without a test catalog, record `N/A — no test catalog`.
++- When the project's testing guideline has a test catalog, compare the handoff's Test Impact Plan with the diff in the report's Test Plan And Placement rows: tests the change touched outside the picked groups, tests found by the plan's search but given no decision, each added, moved or renamed test's folder and name against its group, and the plan's group evaluation against each group's real files. A test outside the plan, a missing group, a missing or wrong group evaluation or a catalog check that fails is a `Local Fix`. Without a test catalog, record `N/A — no test catalog`.
+ - Score every implementation-review round, including a `Fail`, from its findings, as the report's Review Scorecard defines. Raise a score only when a cited finding is resolved, verified in the current code; never because of the round count or a request to pass, and do not lower the bar or a severity to end the rounds.
+ - Apply `>500` and `>220` source thresholds only to changed implementation-source files, never to tests, fixtures, or generated coverage files. The `>500` limit belongs to this ticket when the change takes a file over it, or adds to a file that was already over it on the base branch (the change made it worse; ask for the added code in a properly owned file, or a split only if that is not possible). A file already over it that the change does not grow is a follow-up (Ticket Scope), unless the design spec decided the refactor is needed now.
+ - When persisted data may be affected, verify that implementation follows the reviewed transition decision and does not add an unnecessary migration or version-specific runtime fallback. Review migration mechanics only when the approved decision is `Migration Required`.
+@@ -279,7 +279,7 @@ security risks.
+   - unrelated scenarios are not collapsed into one unstructured file
+   - stale, duplicated, disabled-without-reason, or compatibility-only tests are not retained
+   - each test passes the [reality check](references/reality-check.md) and enters through its scenario's real trigger
+-  - when the project has a test catalog, each added, moved or renamed test sits in its group's folder with a name that says what it proves, the changed tests stay within the union of the coverage investigation's Independent Group Pick, and the catalog's check passes
++  - when the project has a test catalog, each added, moved or renamed test sits in its group's folder with a name that says what it proves, the changed tests stay within the union of the coverage investigation's Independent Group Pick, the catalog's check passes, and the investigation's group evaluation is answered and right
+ - If no durable test file changed, record `Not Applicable` and pass quickly.
+ - Do not rerun the successful API/E2E workflow by default. Run a focused command only when a changed assertion cannot be judged from the diff and existing evidence.
+ - Produce an explicit `Pass`, `Fail`, or `Not Applicable` test-review result with concise evidence. This is a real review result, but it is intentionally smaller and faster than implementation source review.
+diff --git a/agent-teams/software-engineering-team/agents/code-reviewer/skills/code-reviewer/templates/code-review-report-template.md b/agent-teams/software-engineering-team/agents/code-reviewer/skills/code-reviewer/templates/code-review-report-template.md
+index 06ad6d1..4356617 100644
+--- a/agent-teams/software-engineering-team/agents/code-reviewer/skills/code-reviewer/templates/code-review-report-template.md
++++ b/agent-teams/software-engineering-team/agents/code-reviewer/skills/code-reviewer/templates/code-review-report-template.md
+@@ -174,6 +174,7 @@ Judge each check by its purpose ([The Approach](../references/design-principles.
+ | Test Plan And Placement: tests changed outside the union of the picked groups in the handoff's Test Impact Plan (path, finding, or `None`); `N/A — no test catalog` when the project has none | 11 |  |  |  |
+ | Test Plan And Placement: each added, moved or renamed test is in its group's folder and its name says what it proves (path, folder right, name right) | 11 |  |  |  |
+ | Test Plan And Placement: catalog entries the change made or needs (a new group, a new folder line), and the catalog's check result | 11 |  |  |  |
++| Test Plan And Placement: every group with added, changed or moved tests still holds exactly one feature, or was reorganized (group, answer, right) | 11 |  |  |  |
+ | API/E2E readiness for the next workflow stage | 11 |  |  |  |
+ 
+ The source-file audit below belongs to category 7. In the legacy section, the compatibility and old-behavior rows belong to category 9; its dead-code row and the dead-items table belong to category 10.
+diff --git a/agent-teams/software-engineering-team/agents/implementation-engineer/skills/implementation-engineer/SKILL.md b/agent-teams/software-engineering-team/agents/implementation-engineer/skills/implementation-engineer/SKILL.md
+index 5548045..547ff94 100644
+--- a/agent-teams/software-engineering-team/agents/implementation-engineer/skills/implementation-engineer/SKILL.md
++++ b/agent-teams/software-engineering-team/agents/implementation-engineer/skills/implementation-engineer/SKILL.md
+@@ -80,7 +80,7 @@ Use [templates/implementation-revision-record-template.md](templates/implementat
+   of patching around an architecture-owned decision.
+ - Treat API test authoring, API test execution, E2E tests, broader executable coverage, API/E2E environment bring-up beyond normal implementation needs, and pass/fail classification as owned by `api_e2e_engineer`, not by you.
+ - Before running local checks, read the project's testing guideline: `TESTING.md`, or an equivalent `TESTING*.md`, at the repository root, plus any closer `TESTING*.md` between the root and the changed code. Take commands and preview surfaces from it; without one, use the README, development instructions, and package scripts. The guideline selects how to check, not who owns the check. Project testing rules add to this skill's rules; when they conflict, follow this skill and record the conflict in the handoff, and record a guideline command or surface that no longer works as a discrepancy.
+-- When the project's testing guideline has a test catalog (a map of the tests by feature group), plan the tests from it before you change code, as the guideline says: pick every group the change touches, each with its reason, and add the groups the catalog names for this kind of change; search all tests for every name the change removes or renames and every owner it changes; and decide `Still Valid`, `Needs Update`, `Replace`, `Stale / Remove` or `Add` for the picked groups' tests and the search's hits. Record this in the handoff's Test Impact Plan, and update it when the change grows. You are the librarian of the tests you add, change or move: put each in its group's folder, give it a name that says what it proves, add a group for a new feature, and run the catalog's check before you hand off. Without a test catalog, write `N/A — no test catalog` there and keep the plan where the guideline says.
++- When the project's testing guideline has a test catalog (a map of the tests by feature group), plan the tests from it before you change code, as the guideline says: pick every group the change touches, each with its reason, and add the groups the catalog names for this kind of change; search all tests for every name the change removes or renames and every owner it changes; and decide `Still Valid`, `Needs Update`, `Replace`, `Stale / Remove` or `Add` for the picked groups' tests and the search's hits. Record this in the handoff's Test Impact Plan, and update it when the change grows. You are the librarian of the tests you add, change or move: put each in its group's folder, give it a name that says what it proves, add a group for a new feature, evaluate every group where you add, change or move tests (does it still hold exactly one feature?) and split, merge, rename or move in the same ticket when it does not, as the guideline says; record one answer per group in the plan, and run the catalog's check before you hand off. Without a test catalog, write `N/A — no test catalog` there and keep the plan where the guideline says.
+ - If you run local checks, keep them implementation-scoped: they are not downstream API/E2E sign-off. Record each in the handoff's Checks Run table, with the commit it ran on, the code it exercises and its evidence written as [evidence-files.md](references/evidence-files.md) describes, and list the checks you did not run. Code review and API/E2E reuse an unchanged result instead of repeating it. After a later change, a fix or a merge of the base, rerun only the checks it reached and update their rows, as [reusing-test-results.md](references/reusing-test-results.md) describes; after a merge, record its rerun plan under Checks Run.
+ - Replace in-scope behavior cleanly without compatibility wrappers, dual-path reads/writes, or legacy fallback branches.
+ - Follow the design's persisted-data transition decision; do not create migration
+diff --git a/agent-teams/software-engineering-team/agents/implementation-engineer/skills/implementation-engineer/templates/implementation-handoff-template.md b/agent-teams/software-engineering-team/agents/implementation-engineer/skills/implementation-engineer/templates/implementation-handoff-template.md
+index 680c415..7499788 100644
+--- a/agent-teams/software-engineering-team/agents/implementation-engineer/skills/implementation-engineer/templates/implementation-handoff-template.md
++++ b/agent-teams/software-engineering-team/agents/implementation-engineer/skills/implementation-engineer/templates/implementation-handoff-template.md
+@@ -118,6 +118,12 @@ Coverage decisions: the picked groups' tests and the search's hits. A new test g
+ | --- | --- | --- | --- | --- |
+ |  |  |  |  |  |
+ 
++Group evaluation: every group where this change adds, changes or moves tests. Look at the whole group, not only your test.
++
++| Group | Test Files Before → After | Still Exactly One Feature? (`Yes`/`No`) | Why | What Was Reorganized (split, merge, rename, move, new folder, or `None`) |
++| --- | --- | --- | --- | --- |
++|  |  |  |  |  |
++
+ - Selected to run: <Check IDs in Checks Run>
+ 
+ ## Checks Run
+diff --git a/agent-teams/software-engineering-team/shared/ticket-scope.md b/agent-teams/software-engineering-team/shared/ticket-scope.md
+index 4144b18..9c3d0b7 100644
+--- a/agent-teams/software-engineering-team/shared/ticket-scope.md
++++ b/agent-teams/software-engineering-team/shared/ticket-scope.md
+@@ -7,7 +7,7 @@ This file defines them; each role's skill says how it acts on them.
+ 
+ | Kind | Test | What happens | When |
+ | --- | --- | --- | --- |
+-| **This ticket** | It is an inherent part of the ticket: the change introduced it (including a design problem in the code the change adds); it is a problem in the functionality the ticket changes, without which an in-scope acceptance criterion or preserved behavior fails; the design spec already places it in this change, such as a refactor its design-health assessment requires; or a team rule makes it part of every change, such as dead code in touched files (Core Principle 17, No Dead Code, in the team's design principles) or a file the change takes over or grows past the size limit, or a missing project document the team creates, or the local check for a problem a later stage caught (both in the team's `project-documents.md`). | Fixed in this ticket through the normal route. | As found. |
++| **This ticket** | It is an inherent part of the ticket: the change introduced it (including a design problem in the code the change adds); it is a problem in the functionality the ticket changes, without which an in-scope acceptance criterion or preserved behavior fails; the design spec already places it in this change, such as a refactor its design-health assessment requires; or a team rule makes it part of every change, such as dead code in touched files (Core Principle 17, No Dead Code, in the team's design principles) or a file the change takes over or grows past the size limit, or a missing project document the team creates, or the local check for a problem a later stage caught (both in the team's `project-documents.md`), or a test group whose tests the ticket adds, changes or moves and that no longer holds one feature, when the project keeps a test catalog. | Fixed in this ticket through the normal route. | As found. |
+ | **Prerequisite** | It blocks the ticket: the ticket's goal cannot be reached, or cannot be reached safely, until it is fixed. **And** it belongs to other functionality, outside the ticket's scope. Its size does not decide this. | Its own Task, done first; this ticket waits for it. | As soon as the investigation shows it, not at the end of the ticket. |
+ | **Follow-up** | Everything the ticket delivers works without it, as with a pre-existing bug or design problem in surrounding code, even code the change touches. When the ticket works and you are unsure, prefer a follow-up: it keeps the ticket small and loses nothing. | Added with its evidence to the ticket's `follow-ups.md` (Recording follow-ups below); the Solution Designer sends them when the ticket leaves the team, an urgent one at once. | As found. |
+ | **Requirement Gap** | Fixing it would need behavior the requirements do not approve. | Back to the Solution Designer, which asks the user. | As found. |

@@ -1,0 +1,128 @@
+# check: API-05
+# command: probes/implementation-checks.sh <clone> <work> forced ; the same with broken (each case in its own copy, git archive)
+# commit: ext 7665027a22, base ae4dba9
+# environment: Lima VM on this Mac: Ubuntu 24.04.5 arm64, 4 CPU, 8 GiB; Node v22.24.0; forced, broken and two-runs checks ran side by side
+# date: 2026-12-26 12:22, recorded by api_e2e_engineer
+
+== forced: -base must fail, -change must pass
+change 7665027a220addba9eccfc1b0cc933e869edaab7, base ae4dba9, node v22.24.0, Linux aarch64, 2026-12-26 12:19, load 0.56, 0.69, 0.89
+engine-sleep-late-base: exit 1, # pass 0 # fail 1 # cancelled 1 
+    not ok 1 - a stop during a start cancels it: limactl's process group killed, the machine stopped by force, the start rejects (SR-008)
+    not ok 1 - tests/computer-engine.test.mjs
+    error: |-
+    error: 'test timed out after 60000ms'
+engine-sleep-late-change: exit 0, # pass 1 # fail 0 # cancelled 0 
+engine-slow-list-base: exit 1, # pass 0 # fail 1 # cancelled 0 
+    not ok 1 - Linux lifecycle stop at the second host check invalidates a prepared fresh boot
+    error: |-
+engine-slow-list-change: exit 0, # pass 1 # fail 0 # cancelled 0 
+tailscale-read-late-base: exit 1, # pass 0 # fail 1 # cancelled 0 
+    not ok 1 - a stop during start leaves no program running; without the node's socket the start says so
+    error: |-
+tailscale-read-late-change: exit 0, # pass 1 # fail 0 # cancelled 0 
+sfs-exit-late-base: exit 1, # pass 0 # fail 1 # cancelled 0 
+    not ok 1 - a disk macOS refuses is said at the form, and nothing is kept
+    error: 'A folder is being shared.'
+sfs-exit-late-change: exit 0, # pass 1 # fail 0 # cancelled 0 
+sfs-record-late-base: exit 1, # pass 0 # fail 3 # cancelled 0 
+    not ok 1 - a refused folder is unmounted before its stream ends; an allowed one after
+    not ok 2 - a folder neither way takes away is said, and Disconnect stays there to press again
+    not ok 3 - after "Don’t Allow", Dismiss removes the row and the record of a share that ended
+    error: 'Laptop seeing Office Mac as notAllowedHere did not happen'
+    error: 'Laptop seeing Office Mac as notAllowedHere did not happen'
+sfs-record-late-change: exit 0, # pass 3 # fail 0 # cancelled 0 
+sfs-record-very-late-base: exit 1, # pass 0 # fail 1 # cancelled 0 
+    not ok 1 - a refused folder is unmounted before its stream ends; an allowed one after
+    error: 'Laptop seeing Office Mac as notAllowedHere did not happen'
+sfs-record-very-late-change: exit 0, # pass 1 # fail 0 # cancelled 0 
+sfs-disk-service-late-base: exit 1, # pass 0 # fail 1 # cancelled 0 
+    not ok 1 - a disk service still at work when stop() returned does not take a newer mount for the folder it took
+    error: |-
+sfs-disk-service-late-change: exit 0, # pass 1 # fail 0 # cancelled 0 
+vpn-answers-late-base: exit 1, # pass 0 # fail 1 # cancelled 0 
+    not ok 1 - the page: the facts in use, a VPN that connects while it is open, Stop using, and an extension turned off
+    error: |-
+vpn-answers-late-change: exit 0, # pass 1 # fail 0 # cancelled 0 
+voice-choice-late-base: exit 1, # pass 0 # fail 1 # cancelled 0 
+    not ok 1 - stop aborts start before listening; no stale late start after a provider change
+    error: |-
+voice-choice-late-change: exit 0, # pass 1 # fail 0 # cancelled 0 
+
+== broken: every case must fail
+change 7665027a220addba9eccfc1b0cc933e869edaab7, base ae4dba9, node v22.24.0, Linux aarch64, 2026-12-26 12:19, load 0.56, 0.69, 0.89
+engine-stop-kills-nothing: exit 1, # pass 0 # fail 1 # cancelled 0 
+    not ok 1 - a stop during a start cancels it: limactl's process group killed, the machine stopped by force, the start rejects (SR-008)
+    error: "timed out waiting for the start's process group gone"
+engine-stop-at-host-check-ignored: exit 1, # pass 0 # fail 1 # cancelled 0 
+    not ok 1 - Linux lifecycle stop at the second host check invalidates a prepared fresh boot
+    error: |-
+tailscale-stopped-start-keeps-program: exit 1, # pass 0 # fail 1 # cancelled 0 
+    not ok 1 - a stop during start leaves no program running; without the node's socket the start says so
+    error: 'Missing expected rejection.'
+sfs-record-never-written: exit 1, # pass 0 # fail 3 # cancelled 0 
+    not ok 1 - a refused folder is unmounted before its stream ends; an allowed one after
+    not ok 2 - a folder neither way takes away is said, and Disconnect stays there to press again
+    not ok 3 - after "Don’t Allow", Dismiss removes the row and the record of a share that ended
+    error: 'the record did not happen'
+    error: 'the record did not happen'
+sfs-refused-share-kept: exit 1, # pass 0 # fail 1 # cancelled 0 
+    not ok 1 - a disk macOS refuses is said at the form, and nothing is kept
+    error: |-
+sfs-unmount-takes-any-mount: exit 1, # pass 0 # fail 1 # cancelled 1 
+    not ok 1 - a disk service still at work when stop() returned does not take a newer mount for the folder it took
+    not ok 1 - tests/shared-file-system.test.mjs
+    error: 'the old door stopped did not happen'
+    error: 'test timed out after 60000ms'
+vpn-page-stops-asking: exit 1, # pass 0 # fail 1 # cancelled 0 
+    not ok 1 - the page: the facts in use, a VPN that connects while it is open, Stop using, and an extension turned off
+    error: 'a VPN that connects while the page is open appears'
+voice-cut-off-start-leaves-server: exit 1, # pass 0 # fail 1 # cancelled 1 
+    not ok 1 - stop aborts start before listening; no stale late start after a provider change
+    not ok 1 - tests/voice-input.test.mjs
+    error: '{"language":"auto","provider":{"kind":"endpoint","url":"http://127.0.0.1:41925","model":null,"hasApiKey":false},"status":{"ready":true,"state":"ready","reason":{"code":"ready-server","host":
+    error: 'test timed out after 60000ms'
+engine-one-kill-without-repair: exit 1, # pass 0 # fail 1 # cancelled 0 
+    not ok 1 - a program that one kill of the group misses is ended too
+    error: "timed out waiting for the start's process group gone"
+
+== first lines of the multi-line errors (from the case logs in the VM)
+== engine-sleep-late-base
+    The expression evaluated to a falsy value:
+      assert.ok(running('sleep 41.25'))
+  expected: true
+tests/computer-engine.test.mjs:703:1
+== engine-slow-list-base
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    + [
+    +   'limactl stop --force c'
+    + ]
+tests/computer-engine.test.mjs:1243:1
+== tailscale-read-late-base
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    +   message: 'Not on your Tailscale network yet. Sign in with Tailscale below.',
+    +   needsSetup: true,
+    -   message: 'Starting the network program…',
+tests/private-network-tailscale.test.mjs:207:1
+== sfs-disk-service-late-base
+    Expected values to be strictly equal:
+  expected: true
+tests/shared-file-system.test.mjs:791:1
+== vpn-answers-late-base
+    The expression evaluated to a falsy value:
+      assert.ok(root.innerHTML.includes('No VPN found on this computer.'))
+  expected: true
+tests/private-network-own-vpn.test.mjs:193:1
+== voice-choice-late-base
+    The input was expected to not match the regular expression /up/. Input:
+  expected:
+tests/voice-input.test.mjs:434:1
+== engine-stop-at-host-check-ignored (broken)
+    The expression evaluated to a falsy value:
+      assert.ok(!(await limaCalls(ctx)).some((line) => line.startsWith('limactl start')))
+tests/computer-engine.test.mjs:1265:1
+== sfs-refused-share-kept (broken)
+    Expected values to be strictly deep-equal:
+    + actual - expected
+tests/shared-file-system.test.mjs:391:1

@@ -1,0 +1,15 @@
+Test Case '-[ProtoUITests.LaunchTests testA]' started.
+    t =     0.20s Open org.sd784.proto
+    t =     0.20s     Launch org.sd784.proto
+Test Case '-[ProtoUITests.LaunchTests testA]' passed (5.893 seconds).
+Test Case '-[ProtoUITests.LaunchTests testB]' started.
+    t =     3.02s Open org.sd784.proto
+    t =     3.02s     Launch org.sd784.proto
+    t =     3.02s         Terminate org.sd784.proto:95354
+Test Case '-[ProtoUITests.LaunchTests testB]' passed (7.953 seconds).
+Test Case '-[ProtoUITests.LaunchTests testC_crash]' started.
+    t =     0.03s Open org.sd784.proto
+    t =     0.03s     Launch org.sd784.proto
+    t =     0.04s         Terminate org.sd784.proto:95547
+/tmp/sd784/ios/launchproto/UITests/LaunchTests.swift:23: error: -[ProtoUITests.LaunchTests testC_crash] : XCTAssertTrue failed
+Test Case '-[ProtoUITests.LaunchTests testC_crash]' failed (94.676 seconds).

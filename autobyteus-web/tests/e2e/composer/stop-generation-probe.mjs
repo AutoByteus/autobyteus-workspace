@@ -4,7 +4,7 @@
 //
 // Stack (probe-owned, removed in `finally`): a built node (`autobyteus-server-ts/dist/app.js`) on a temp data root and HOME,
 // with the scripted Antigravity CLI (`tests/fixtures/agy-failure-cli.mjs`: `HOLD_TURN` keeps a turn running until it is
-// stopped; a Stop takes the AGY run offline, the next message restores it), `nuxt dev` (the desktop renderer) and fresh
+// stopped; a Stop ends the turn and the AGY program, not the run), `nuxt dev` (the desktop renderer) and fresh
 // headless Chrome. The page's run sockets (`/ws/agent/…`, `/ws/agent-team/…`) pass through the probe's wire
 // (`fixtures/stop-generation-wire.mjs`), which can add latency, drop the path and log every Stop-related frame. No model,
 // no keys.
@@ -28,8 +28,8 @@
 //          (b) a refusal: the Stop does not reach the node and the page receives the node's failed answer for its stream
 //          (`INTERRUPT_EXECUTION_FAILED` with the raw run id; no scripted runtime refuses an interrupt): "Could not stop
 //          <the agent's name, as the view shows it>. Please try again."; Stop is offered again.
-// Every Stop round is followed by the next message to the same run, which restores the AGY run that the Stop took
-// offline; a message that never reaches the node is recorded as `sendStalls` (autobyteus-533 CG-07) with its frames.
+// Every Stop round is followed by the next message to the same run, which opens the conversation in a new AGY
+// program; a message that never reaches the node is recorded as `sendStalls` (autobyteus-533 CG-07) with its frames.
 //   SGD-09 (a three-member Team)  autobyteus-729 REQ-001, REQ-004, REQ-005, AC-001, AC-007  A Team "Stop Three" of
 //          members a (coordinator), b and c, each member opened by its row; all three hold a turn; the user's Stop in b's
 //          composer: exactly one Stop is sent, naming b; b leaves Running; a and c stay Running for at least 3 s and the

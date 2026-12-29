@@ -175,9 +175,7 @@ describe("PeerPrivateNetworkProviderMigration (20261206_peer_private_network_pro
       path.join("migrations", "sandboxes-to-computers", "frozen", "released-sandbox-data.ts"),
       path.join("migrations", "sandboxes-to-computers", "sandboxes-to-computers-migration.ts"),
     ]);
-    expect(await naming(/["']extensions["']|extensions\//)).toEqual([
-      "app-data-migration-registry.ts", // remove_external_messaging_data's retired extensions/messaging-gateway/, and comments
-    ]);
+    expect(await naming(/["']extensions["']|extensions\//)).toEqual([]);
     const peersToNodeKeys = await fs.readFile(path.join(root, "migrations", "peers-to-node-keys", "peers-to-node-keys-migration.ts"), "utf8");
     expect(peersToNodeKeys).not.toMatch(/\bmachine\b/);
   });

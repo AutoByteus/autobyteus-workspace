@@ -1,0 +1,31 @@
+{
+  "phoneList": {
+    "status": 200,
+    "computers": [
+      {
+        "computerId": "cmp_e6f5af84f9",
+        "state": "ready",
+        "kind": "plain",
+        "agentRunId": "computer_agent_e9f71ce44cb2404288b48125311e3c6d",
+        "bindingId": "9a7d2227-123f-49f1-beb5-223b5a6545bf"
+      },
+      {
+        "computerId": "cmp_eb03dec976",
+        "state": "ready",
+        "kind": "plain",
+        "agentRunId": "operator_cbdf077fd61c471592d03f137b229022",
+        "bindingId": "20b7b222-395d-4010-8900-a1e53d4844a2"
+      }
+    ]
+  },
+  "phoneScreen": {
+    "width": 1920,
+    "height": 1080
+  },
+  "otherApp": {
+    "opened": false,
+    "status": null,
+    "closeCode": 4404,
+    "reason": "COMPUTER_DESKTOP_UNAVAILABLE"
+  }
+}

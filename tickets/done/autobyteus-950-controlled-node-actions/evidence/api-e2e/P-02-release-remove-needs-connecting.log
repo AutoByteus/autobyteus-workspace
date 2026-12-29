@@ -1,0 +1,11 @@
+Outside this ticket, reproduced on the installed release 1.5.21-beta.9 (two isolated instances).
+Remove of a paired node whose access was revoked says the node could not be reached and is still registered there;
+it was answering, and both pairing records are gone. Pairing from a row also names this computer 'Embedded Node' there.
+
+added: 127.0.0.1 | 127.0.0.1:63785 | Server 1.5.21-beta.9 | Pair | Agents here can't work with 127.0.0.1 yet.
+paired from the row: 127.0.0.1 | 127.0.0.1:63785 | Paired | Unpair | Agents on both nodes can work together. | Server 1.5.21-beta.9 | 1 Agent | records [["127.0.0.1:own"],["Embedded Node:own"]]
+revoked on the other node: 1 entry of this app
+row: 127.0.0.1 | 127.0.0.1:63785 | Paired | Unpair | Agents on both nodes can work together. | 1 Agent | Needs connecting. This AutoByteus does not control 127.0.0.1 yet. On the computer it runs on, run “autobyteus-docker status” to find its node name (the one with port 63785), then “autobyteus-docker access-code --name <node>” (Docker node), or “node dist/node-access-cli.js access-code --data-dir <data folder>” (server install). Or create one in an AutoByteus that controls it: This node → Create access code. Then paste it here. | Access code for 127.0.0.1 | Connect
+Remove asked: Remove 127.0.0.1 from this AutoByteus? | This AutoByteus gives up control of it (its access is revoked on the node). To control it again, paste a new access code. It is unpaired first. | The node and its data are not touched. | Cancel | Remove
+after Remove the dialog says: Remove 127.0.0.1 from this AutoByteus? | This AutoByteus gives up control of it (its access is revoked on the node). To control it again, paste a new access code. It is unpaired first. | ✓ | Remove 127.0.0.1 from this node | ✗ | Remove this node from 127.0.0.1 | Nothing answers at that address and port. | ✓ | Remove 127.0.0.1 from your list | ✓ | Revoke this app's access on 127.0.0.1 | Removed here. 127.0.0.1 could not be reached, so this node is still registered there. | Close
+row left: 0 · records [[],[]]

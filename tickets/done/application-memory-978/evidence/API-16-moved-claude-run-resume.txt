@@ -1,0 +1,10 @@
+Case: API-16 — what AutoByteus passes to the Claude Agent SDK when a moved application run resumes
+Command: cd autobyteus-server-ts && pnpm exec vitest run tests/integration/agent-execution/claude-runtime/claude-moved-application-run-resume.integration.test.ts --maxWorkers=2 (env -i, throwaway HOME)
+Commit: 7cb5ac6dd1
+Environment: macOS (Darwin 25.6.0, arm64), Node v22.23.1; only the SDK's query is a stand-in
+Date: 2026-12-27T15:21:39Z
+Case ID: API-16
+
+ ✓ tests/integration/agent-execution/claude-runtime/claude-moved-application-run-resume.integration.test.ts (1 test) 64ms
+ Test Files  1 passed (1)
+      Tests  1 passed (1)

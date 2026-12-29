@@ -1,0 +1,13 @@
+# check: IMP-19
+# command: (cd autobyteus-server-ts; env RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND=/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-204-retire-old-migrations/autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs node_modules/.bin/vitest run tests/e2e/node-files/node-files.e2e.test.ts tests/e2e/projects/projects/delegated-launch-config-defaults.e2e.test.ts tests/e2e/agent-org-runs/org-container-package.e2e.test.ts --no-watch)
+# commit: 05247db94d plus 0 changed tracked files
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, env -i with PATH HOME(temporary) TMPDIR
+# date: 2026-12-27 09:46 CET, load 13.23 25.13 30.46
+# excerpt: of 8965 lines, those matching /^ [✓×↓] tests|Test Files|^ +Tests |Duration|FAIL/ and the exit line
+ ✓ tests/e2e/projects/projects/delegated-launch-config-defaults.e2e.test.ts (3 tests) 57688ms
+ ✓ tests/e2e/agent-org-runs/org-container-package.e2e.test.ts (12 tests) 21324ms
+ ✓ tests/e2e/node-files/node-files.e2e.test.ts (6 tests) 340ms
+ Test Files  3 passed (3)
+      Tests  21 passed (21)
+   Duration  93.92s (transform 7.01s, setup 279ms, import 13.63s, tests 79.35s, environment 0ms)
+exit 0

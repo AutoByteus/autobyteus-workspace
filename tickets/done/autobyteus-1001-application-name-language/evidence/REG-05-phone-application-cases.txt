@@ -1,0 +1,79 @@
+Case: REG-05 (existing phone application cases; UC-006, UC-007)
+Command: env -i PATH=... HOME=<temp> TMPDIR=... pnpm -C autobyteus-web test:e2e:mobile-shell --cases=<the 27 application cases> --browser-executable=<Chromium 145> --output-dir=<new folder>
+Look for: 16 cases Pass in run 1; MSP-986 stopped before its first case in run 1 (the devkit command was not linked in my clone); run 2: 10 of the 11 MSP-986 cases Pass and MSP-986-9 fails once; 3 repeats of MSP-986-9 Pass (FU-003)
+Commit: b0404a0b01 (clean clone, built)
+Environment: macOS arm64, Node 22.23.1; production /mobile bundle served by the built node; headless Chromium 145
+Date: 2026-12-29
+----
+## Run 1 (10:48-10:53 CET): 16 cases, all Pass; then stopped building the Computer Desk sample
+[mobile-shell] MSP-816-1 Pass
+[mobile-shell] MSP-816-2 Pass
+[mobile-shell] MSP-72-1 Pass
+[mobile-shell] MSP-98-1 Pass
+[mobile-shell] MSP-781-1 Pass
+[mobile-shell] MSP-781-2 Pass
+[mobile-shell] MSP-781-3 Pass
+[mobile-shell] MSP-781-4 Pass
+[mobile-shell] MSP-781-5 Pass
+[mobile-shell] MSP-781-6 Pass
+[mobile-shell] MSP-789-1 Pass
+[mobile-shell] MSP-789-2 Pass
+[mobile-shell] MSP-86-1 Pass
+[mobile-shell] MSP-39-1 Pass
+[mobile-shell] MSP-781-8 Pass
+[mobile-shell] MSP-781-7 Pass
+mobile-shell probe: Fail
+Error: apps986: Computer Desk builds
+"\n> @autobyteus-example/computer-desk-authoring@ build /private/tmp/api1001.eMXzql/clone/applications/computer-desk\n> autobyteus-app pack\n\n ELIFECYCLE  Command failed.\n\nsh: autobyteus-app: command not found\n"
+
+
+## Run 2 (11:07-11:09 CET): the 11 MSP-986 cases, after `test:integration:prepare` and a second `pnpm install --frozen-lockfile --offline` linked `autobyteus-app` (load average 175)
+[mobile-shell] MSP-986-1 Pass
+[mobile-shell] MSP-986-2 Pass
+[mobile-shell] MSP-986-3 Pass
+[mobile-shell] MSP-986-4 Pass
+[mobile-shell] MSP-986-5 Pass
+[mobile-shell] MSP-986-8 Pass
+[mobile-shell] MSP-986-11 Pass
+[mobile-shell] MSP-986-9 Fail: AC-009 a tap on the earlier page's picture arrives once at its place
+[mobile-shell] MSP-986-10 Pass
+[mobile-shell] MSP-986-6 Pass
+[mobile-shell] MSP-986-7 Pass
+mobile-shell probe: Fail
+
+MSP-986-9 recorded facts (expected press at x=960, y=540 on a 1920x1080 screen):
+{
+ "result": "Fail",
+ "seconds": 5.8,
+ "error": "AC-009 a tap on the earlier page's picture arrives once at its place",
+ "details": {
+  "listed": [
+   "cmp_probe986_earlier"
+  ],
+  "streams": 1,
+  "inView": {
+   "viewers": 0,
+   "reached": 0
+  },
+  "picture": {
+   "x": 0,
+   "y": 172.3125,
+   "width": 390,
+   "height": 219.375
+  },
+  "presses": [
+   {
+    "x": 960,
+    "y": 303
+   }
+  ],
+  "viewers": 0,
+  "streamsAfter": 1,
+  "ended": ""
+ }
+}
+
+## MSP-986-9 alone, unchanged, three repeats (11:10-11:14 CET)
+repeat 1: Pass, presses=[{"x": 960, "y": 540}], picture={"x": 0, "y": 172.3125, "width": 390, "height": 219.375}
+repeat 2: Pass, presses=[{"x": 960, "y": 540}], picture={"x": 0, "y": 172.3125, "width": 390, "height": 219.375}
+repeat 3: Pass, presses=[{"x": 960, "y": 540}], picture={"x": 0, "y": 172.3125, "width": 390, "height": 219.375}

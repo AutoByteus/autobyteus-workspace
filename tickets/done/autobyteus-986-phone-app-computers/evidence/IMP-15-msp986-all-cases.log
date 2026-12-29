@@ -1,0 +1,19 @@
+Check: IMP-15 (all MSP-986 phone cases after the fix)
+Command: env -i ... pnpm -C autobyteus-web test:e2e:mobile-shell --cases=MSP-986-1,...,MSP-986-11 --output-dir=<fresh>
+Commit: 07f7c2aa6c plus the whole IR-002 change (web bundle rebuilt from it)
+Environment: macOS (Darwin 25.6.0), Node v22.23.1, headless Chrome
+Date: 2026-12-28
+---
+
+MSP-986-1 Pass 2.3 s
+MSP-986-2 Pass 4.6 s
+MSP-986-3 Pass 1.8 s
+MSP-986-4 Pass 22.4 s
+MSP-986-5 Pass 1.2 s
+MSP-986-8 Pass 5.7 s
+MSP-986-11 Pass 7.4 s
+MSP-986-9 Pass 5.9 s
+MSP-986-10 Pass 13.1 s
+MSP-986-6 Pass 5.9 s
+MSP-986-7 Pass 0 s
+unexplained browser errors: 0  explained: 81

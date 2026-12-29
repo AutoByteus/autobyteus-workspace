@@ -15,7 +15,7 @@ import { ApplicationAgentToolCatalog } from "../../../../src/application-agent-t
 import { beginApplicationAgentToolCapabilityAssembly } from "../../../../src/application-agent-tools/services/application-agent-tool-capability.js";
 import { ApplicationAgentToolCallLifecycle } from "../../../../src/application-agent-tools/services/application-agent-tool-call-lifecycle.js";
 import { ApplicationAgentToolGateway } from "../../../../src/application-agent-tools/services/application-agent-tool-gateway.js";
-import { ApplicationAgentToolPayloadValidator } from "../../../../src/application-agent-tools/services/application-agent-tool-payload-validator.js";
+import { DeclaredAgentToolPayloadValidator } from "../../../../src/declared-agent-tools/declared-agent-tool-payload.js";
 import { RuntimeKind } from "../../../../src/runtime-management/runtime-kind-enum.js";
 
 const TOOL_NAME = "read_shared_name";
@@ -88,7 +88,7 @@ describe("application-owned Agent Tools MCP routes", () => {
           agentRunId: identity.producer.agentRunId,
         })),
       },
-      payloadValidator: new ApplicationAgentToolPayloadValidator(),
+      payloadValidator: new DeclaredAgentToolPayloadValidator(),
       lifecycle,
       workerInvoker: { invoke: workerInvoke } as never,
     });

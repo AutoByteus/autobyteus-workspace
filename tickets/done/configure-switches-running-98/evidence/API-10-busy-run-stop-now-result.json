@@ -1,0 +1,280 @@
+{
+  "case": "busy-run-stop-now",
+  "serverDir": "~/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-98-configure-switches-running/autobyteus-server-ts",
+  "date": "2026-12-26T23:58:56.294Z",
+  "own": "~/hdd_drive/t98-api/tmp/busy-run-stop-now-Jegkoo",
+  "tag": "BQ284_3375666_1798329536294",
+  "steps": [
+    {
+      "step": "server started",
+      "value": {
+        "label": "first",
+        "pid": 3375678,
+        "port": 42757
+      },
+      "at": "2026-12-27T00:01:01.861Z"
+    },
+    {
+      "step": "model",
+      "value": {
+        "calls": 1,
+        "label": "A",
+        "invoke": true
+      },
+      "at": "2026-12-27T00:01:03.142Z"
+    },
+    {
+      "step": "busy",
+      "value": {
+        "label": "A",
+        "runId": "busy_stop_bq284_3375666_1798329536294_39b1eb8bb5cf486eaa384e0692b2bb0a",
+        "pids": {
+          "terminate-fg": 3377197
+        }
+      },
+      "at": "2026-12-27T00:01:03.922Z"
+    },
+    {
+      "step": "terminate",
+      "value": {
+        "runId": "busy_stop_bq284_3375666_1798329536294_39b1eb8bb5cf486eaa384e0692b2bb0a",
+        "result": {
+          "success": true,
+          "message": "Agent run terminated successfully."
+        },
+        "elapsedMs": 571,
+        "foregroundGone": true
+      },
+      "at": "2026-12-27T00:01:04.493Z"
+    },
+    {
+      "step": "model",
+      "value": {
+        "calls": 2,
+        "label": "B",
+        "invoke": true
+      },
+      "at": "2026-12-27T00:01:05.302Z"
+    },
+    {
+      "step": "busy",
+      "value": {
+        "label": "B",
+        "runId": "busy_stop_bq284_3375666_1798329536294_1bd4bdce820746b88d7c97d72e7bab14",
+        "pids": {
+          "shutdown-bg": 3377249,
+          "shutdown-fg": 3377265
+        }
+      },
+      "at": "2026-12-27T00:01:06.116Z"
+    },
+    {
+      "step": "model",
+      "value": {
+        "calls": 3,
+        "label": "B",
+        "invoke": false
+      },
+      "at": "2026-12-27T00:01:07.053Z"
+    },
+    {
+      "step": "shutdown",
+      "value": {
+        "runId": "busy_stop_bq284_3375666_1798329536294_1bd4bdce820746b88d7c97d72e7bab14",
+        "serverPid": 3375678,
+        "exit": {
+          "code": 0,
+          "signal": null,
+          "at": 1798329667596
+        },
+        "elapsedMs": 1444,
+        "before": [
+          {
+            "pid": 3377238,
+            "ppid": 3375678,
+            "pgid": 3377238,
+            "command": "~/.nvm/versions/node/v22.23.2/bin/node -e  const { spawn } = require('node:child_process'); let launched = false; function send(message) {   if (!pr"
+          },
+          {
+            "pid": 3377255,
+            "ppid": 3375678,
+            "pgid": 3377255,
+            "command": "~/.nvm/versions/node/v22.23.2/bin/node -e  const { spawn } = require('node:child_process'); let launched = false; function send(message) {   if (!pr"
+          },
+          {
+            "pid": 3377246,
+            "ppid": 3377238,
+            "pgid": 3377238,
+            "command": "/usr/bin/bash --noprofile --norc -lc ( trap 'trap - TERM; kill -TERM 0' TERM   { : '~/.nvm/versions/node/v22.23.2/bin/node' -e '/*BQ284_3375666_1798"
+          },
+          {
+            "pid": 3377264,
+            "ppid": 3377255,
+            "pgid": 3377255,
+            "command": "/usr/bin/bash --noprofile --norc -lc exec 62>&1 63>&2 __ab_trap='{ __ab_rc=$?; builtin set +x; } 2>/dev/null; __ab_fg_end \"$__ab_rc\"' __ab_status() { builtin re"
+          },
+          {
+            "pid": 3377247,
+            "ppid": 3377246,
+            "pgid": 3377238,
+            "command": "/usr/bin/bash --noprofile --norc -lc ( trap 'trap - TERM; kill -TERM 0' TERM   { : '~/.nvm/versions/node/v22.23.2/bin/node' -e '/*BQ284_3375666_1798"
+          },
+          {
+            "pid": 3377265,
+            "ppid": 3377264,
+            "pgid": 3377255,
+            "command": "~/.nvm/versions/node/v22.23.2/bin/node -e /*BQ284_3375666_1798329536294_shutdown-fg*/require('fs').writeFileSync(\"~/hdd_drive/t98-api/tm"
+          },
+          {
+            "pid": 3377248,
+            "ppid": 3377247,
+            "pgid": 3377238,
+            "command": "/usr/bin/bash --noprofile --norc -lc ( trap 'trap - TERM; kill -TERM 0' TERM   { : '~/.nvm/versions/node/v22.23.2/bin/node' -e '/*BQ284_3375666_1798"
+          },
+          {
+            "pid": 3377249,
+            "ppid": 3377248,
+            "pgid": 3377238,
+            "command": "~/.nvm/versions/node/v22.23.2/bin/node -e /*BQ284_3375666_1798329536294_shutdown-bg*/require('fs').writeFileSync(\"~/hdd_drive/t98-api/tm"
+          }
+        ],
+        "survivors": [],
+        "markedLeft": [],
+        "sweepLines": []
+      },
+      "at": "2026-12-27T00:01:07.633Z"
+    },
+    {
+      "step": "server started",
+      "value": {
+        "label": "second",
+        "pid": 3377291,
+        "port": 37371
+      },
+      "at": "2026-12-27T00:01:11.795Z"
+    },
+    {
+      "step": "history",
+      "value": {
+        "terminatedRun": {
+          "runId": "busy_stop_bq284_3375666_1798329536294_39b1eb8bb5cf486eaa384e0692b2bb0a",
+          "terminatedAt": "2026-12-27T00:01:04.366Z",
+          "isActive": false
+        },
+        "shutdownRun": {
+          "runId": "busy_stop_bq284_3375666_1798329536294_1bd4bdce820746b88d7c97d72e7bab14",
+          "terminatedAt": null,
+          "isActive": false
+        }
+      },
+      "at": "2026-12-27T00:01:11.814Z"
+    }
+  ],
+  "terminate": {
+    "runId": "busy_stop_bq284_3375666_1798329536294_39b1eb8bb5cf486eaa384e0692b2bb0a",
+    "result": {
+      "success": true,
+      "message": "Agent run terminated successfully."
+    },
+    "elapsedMs": 571,
+    "foregroundGone": true
+  },
+  "shutdown": {
+    "runId": "busy_stop_bq284_3375666_1798329536294_1bd4bdce820746b88d7c97d72e7bab14",
+    "serverPid": 3375678,
+    "exit": {
+      "code": 0,
+      "signal": null,
+      "at": 1798329667596
+    },
+    "elapsedMs": 1444,
+    "before": [
+      {
+        "pid": 3377238,
+        "ppid": 3375678,
+        "pgid": 3377238,
+        "command": "~/.nvm/versions/node/v22.23.2/bin/node -e  const { spawn } = require('node:child_process'); let launched = false; function send(message) {   if (!pr"
+      },
+      {
+        "pid": 3377255,
+        "ppid": 3375678,
+        "pgid": 3377255,
+        "command": "~/.nvm/versions/node/v22.23.2/bin/node -e  const { spawn } = require('node:child_process'); let launched = false; function send(message) {   if (!pr"
+      },
+      {
+        "pid": 3377246,
+        "ppid": 3377238,
+        "pgid": 3377238,
+        "command": "/usr/bin/bash --noprofile --norc -lc ( trap 'trap - TERM; kill -TERM 0' TERM   { : '~/.nvm/versions/node/v22.23.2/bin/node' -e '/*BQ284_3375666_1798"
+      },
+      {
+        "pid": 3377264,
+        "ppid": 3377255,
+        "pgid": 3377255,
+        "command": "/usr/bin/bash --noprofile --norc -lc exec 62>&1 63>&2 __ab_trap='{ __ab_rc=$?; builtin set +x; } 2>/dev/null; __ab_fg_end \"$__ab_rc\"' __ab_status() { builtin re"
+      },
+      {
+        "pid": 3377247,
+        "ppid": 3377246,
+        "pgid": 3377238,
+        "command": "/usr/bin/bash --noprofile --norc -lc ( trap 'trap - TERM; kill -TERM 0' TERM   { : '~/.nvm/versions/node/v22.23.2/bin/node' -e '/*BQ284_3375666_1798"
+      },
+      {
+        "pid": 3377265,
+        "ppid": 3377264,
+        "pgid": 3377255,
+        "command": "~/.nvm/versions/node/v22.23.2/bin/node -e /*BQ284_3375666_1798329536294_shutdown-fg*/require('fs').writeFileSync(\"~/hdd_drive/t98-api/tm"
+      },
+      {
+        "pid": 3377248,
+        "ppid": 3377247,
+        "pgid": 3377238,
+        "command": "/usr/bin/bash --noprofile --norc -lc ( trap 'trap - TERM; kill -TERM 0' TERM   { : '~/.nvm/versions/node/v22.23.2/bin/node' -e '/*BQ284_3375666_1798"
+      },
+      {
+        "pid": 3377249,
+        "ppid": 3377248,
+        "pgid": 3377238,
+        "command": "~/.nvm/versions/node/v22.23.2/bin/node -e /*BQ284_3375666_1798329536294_shutdown-bg*/require('fs').writeFileSync(\"~/hdd_drive/t98-api/tm"
+      }
+    ],
+    "survivors": [],
+    "markedLeft": [],
+    "sweepLines": []
+  },
+  "history": {
+    "terminatedRun": {
+      "runId": "busy_stop_bq284_3375666_1798329536294_39b1eb8bb5cf486eaa384e0692b2bb0a",
+      "terminatedAt": "2026-12-27T00:01:04.366Z",
+      "isActive": false
+    },
+    "shutdownRun": {
+      "runId": "busy_stop_bq284_3375666_1798329536294_1bd4bdce820746b88d7c97d72e7bab14",
+      "terminatedAt": null,
+      "isActive": false
+    }
+  },
+  "idleShutdown": {
+    "exit": {
+      "code": 0,
+      "signal": null,
+      "at": 1798329672201
+    },
+    "elapsedMs": 387
+  },
+  "result": "Pass",
+  "calls": 3,
+  "serverLogs": [
+    {
+      "label": "first",
+      "pid": 3375678,
+      "tail": "Agent 'busy_stop_bq284_3375666_1798329536294_1bd4bdce820746b88d7c97d72e7bab14': No configured skills. Skipping skill catalog.\nAgent 'busy_stop_bq284_3375666_1798329536294_1bd4bdce820746b88d7c97d72e7bab14': Final processed system prompt configured and captured. Trace ID: rt_1798329664801_fb64380a-43c4-488e-adde-b88513c63685. Final length: 5177.\nAgent 'busy_stop_bq284_3375666_1798329536294_1bd4bdce820746b88d7c97d72e7bab14': Running bootstrap step 2 (WorkingContextSnapshotRestoreStep).\nAgentExternalEventNotifier (NotifierID: 49f7a658-533e-4e20-8e1b-e71b2f520998, AgentID: busy_stop_bq284_3375666_1798329536294_1bd4bdce820746b88d7c97d72e7bab14) emitted agent_status. Kwarg keys for emit: agent_id,payload\nAgentWorker 'busy_stop_bq284_3375666_1798329536294_1bd4bdce820746b88d7c97d72e7bab14' initialized successfully. Entering main event scheduler loop.\nAgent 'busy_stop_bq284_3375666_1798329536294_1bd4bdce820746b88d7c97d72e7bab14' has become idle.\nAgentEventStream (ID: 3a0669fe-3908-4837-b03c-9fec1a74131b) for 'busy_stop_bq284_3375666_1798329536294_1bd4bdce820746b88d7c97d72e7bab14': close() called. Unsubscribing all listeners and signaling.\nAgentEventStream (ID: 5cedc330-64e8-41e6-b7e6-81167c012b7d) initialized for agent_id 'busy_stop_bq284_3375666_1798329536294_1bd4bdce820746b88d7c97d72e7bab14'. Subscribed to notifier.\nMemory file missing: ~/hdd_drive/t98-api/tmp/busy-run-stop-now-Jegkoo/data/memory/agents/busy_stop_bq284_3375666_1798329536294_1bd4bdce820746b88d7c97d72e7bab14/raw_traces_manifest.json\nAgent websocket attached for run busy_stop_bq284_3375666_1798329536294_1bd4bdce820746b88d7c97d72e7bab14\nCreated agent session 1b901fe8-faed-432a-a97b-6eebf7cecc9a for run busy_stop_bq284_3375666_1798329536294_1bd4bdce820746b88d7c97d72e7bab14\nAgent WebSocket connected: session=1b901fe8-faed-432a-a97b-6eebf7cecc9a, run=busy_stop_bq284_3375666_1798329536294_1bd4bdce820746b88d7c97d72e7bab14\nMemory file missing: ~/hdd_drive/t98-api/tmp/busy-run-stop-now-Jegkoo/data/memory/agents/busy_stop_bq284_3375666_1798329536294_1bd4bdce820746b88d7c97d72e7bab14/raw_traces_manifest.json\nAgentExternalEventNotifier (NotifierID: 49f7a658-533e-4e20-8e1b-e71b2f520998, AgentID: busy_stop_bq284_3375666_1798329536294_1bd4bdce820746b88d7c97d72e7bab14) emitted agent_turn_started. Kwarg keys for emit: agent_id,payload\nAgentExternalEventNotifier (NotifierID: 49f7a658-533e-4e20-8e1b-e71b2f520998, AgentID: busy_stop_bq284_3375666_1798329536294_1bd4bdce820746b88d7c97d72e7bab14) emitted agent_status. Kwarg keys for emit: agent_id,payload\nAgent run 'busy_stop_bq284_3375666_1798329536294_1bd4bdce820746b88d7c97d72e7bab14': UserInputContextBuildingProcessor completed. Final content length: 30\nAgentExternalEventNotifier (NotifierID: 49f7a658-533e-4e20-8e1b-e71b2f520998, AgentID: busy_stop_bq284_3375666_1798329536294_1bd4bdce820746b88d7c97d72e7bab14) emitted agent_status. Kwarg keys for emit: agent_id,payload\nLlmStreamingResponseHandler finalized 2 tool invocations.\nAgentExternalEventNotifier (NotifierID: 49f7a658-533e-4e20-8e1b-e71b2f520998, AgentID: busy_stop_bq284_3375666_1798329536294_1bd4bdce820746b88d7c97d72e7bab14) emitted agent_status. Kwarg keys for emit: agent_id,payload\nAgentExternalEventNotifier (NotifierID: 49f7a658-533e-4e20-8e1b-e71b2f520998, AgentID: busy_stop_bq284_3375666_1798329536294_1bd4bdce820746b88d7c97d72e7bab14) emitted agent_tool_execution_started. Kwarg keys for emit: agent_id,payload\nAgentExternalEventNotifier (NotifierID: 49f7a658-533e-4e20-8e1b-e71b2f520998, AgentID: busy_stop_bq284_3375666_1798329536294_1bd4bdce820746b88d7c97d72e7bab14) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload\nAgentExternalEventNotifier (NotifierID: 49f7a658-533e-4e20-8e1b-e71b2f520998, AgentID: busy_stop_bq284_3375666_1798329536294_1bd4bdce820746b88d7c97d72e7bab14) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload\nAgentExternalEventNotifier (NotifierID: 49f7a658-533e-4e20-8e1b-e71b2f520998, AgentID: busy_stop_bq284_3375666_1798329536294_1bd4bdce820746b88d7c97d72e7bab14) emitted agent_tool_execution_started. Kwarg keys for emit: agent_id,payload\nAgentExternalEventNotifier (NotifierID: 49f7a658-533e-4e20-8e1b-e71b2f520998, AgentID: busy_stop_bq284_3375666_1798329536294_1bd4bdce820746b88d7c97d72e7bab14) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload\nRecorded 1 busy run(s) for the restart reminder\nRecorded 1 running run(s) to bring back after the restart\nAgentExternalEventNotifier (NotifierID: 49f7a658-533e-4e20-8e1b-e71b2f520998, AgentID: busy_stop_bq284_3375666_1798329536294_1bd4bdce820746b88d7c97d72e7bab14) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload\nAgentExternalEventNotifier (NotifierID: 49f7a658-533e-4e20-8e1b-e71b2f520998, AgentID: busy_stop_bq284_3375666_1798329536294_1bd4bdce820746b88d7c97d72e7bab14) emitted agent_status. Kwarg keys for emit: agent_id,payload\nAgentExternalEventNotifier (NotifierID: 49f7a658-533e-4e20-8e1b-e71b2f520998, AgentID: busy_stop_bq284_3375666_1798329536294_1bd4bdce820746b88d7c97d72e7bab14) emitted agent_tool_execution_succeeded. Kwarg keys for emit: agent_id,payload\nAgentExternalEventNotifier (NotifierID: 49f7a658-533e-4e20-8e1b-e71b2f520998, AgentID: busy_stop_bq284_3375666_1798329536294_1bd4bdce820746b88d7c97d72e7bab14) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload\nAgentExternalEventNotifier (NotifierID: 49f7a658-533e-4e20-8e1b-e71b2f520998, AgentID: busy_stop_bq284_3375666_1798329536294_1bd4bdce820746b88d7c97d72e7bab14) emitted agent_tool_execution_succeeded. Kwarg keys for emit: agent_id,payload\nAgentExternalEventNotifier (NotifierID: 49f7a658-533e-4e20-8e1b-e71b2f520998, AgentID: busy_stop_bq284_3375666_1798329536294_1bd4bdce820746b88d7c97d72e7bab14) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload\nAgent run 'busy_stop_bq284_3375666_1798329536294_1bd4bdce820746b88d7c97d72e7bab14': UserInputContextBuildingProcessor completed. Final content length: 68\nAgentExternalEventNotifier (NotifierID: 49f7a658-533e-4e20-8e1b-e71b2f520998, AgentID: busy_stop_bq284_3375666_1798329536294_1bd4bdce820746b88d7c97d72e7bab14) emitted agent_status. Kwarg keys for emit: agent_id,payload\nAgentExternalEventNotifier (NotifierID: 49f7a658-533e-4e20-8e1b-e71b2f520998, AgentID: busy_stop_bq284_3375666_1798329536294_1bd4bdce820746b88d7c97d72e7bab14) emitted agent_status. Kwarg keys for emit: agent_id,payload\nAgentExternalEventNotifier (NotifierID: 49f7a658-533e-4e20-8e1b-e71b2f520998, AgentID: busy_stop_bq284_3375666_1798329536294_1bd4bdce820746b88d7c97d72e7bab14) emitted agent_status. Kwarg keys for emit: agent_id,payload\nAgent run 'busy_stop_bq284_3375666_1798329536294_1bd4bdce820746b88d7c97d72e7bab14': MediaUrlTransformerProcessor successfully processed media URLs for the CompleteResponse.\nAgentExternalEventNotifier (NotifierID: 49f7a658-533e-4e20-8e1b-e71b2f520998, AgentID: busy_stop_bq284_3375666_1798329536294_1bd4bdce820746b88d7c97d72e7bab14) emitted agent_data_assistant_complete_response. Kwarg keys for emit: agent_id,payload\nAgentExternalEventNotifier (NotifierID: 49f7a658-533e-4e20-8e1b-e71b2f520998, AgentID: busy_stop_bq284_3375666_1798329536294_1bd4bdce820746b88d7c97d72e7bab14) emitted agent_turn_completed. Kwarg keys for emit: agent_id,payload\nAgentExternalEventNotifier (NotifierID: 49f7a658-533e-4e20-8e1b-e71b2f520998, AgentID: busy_stop_bq284_3375666_1798329536294_1bd4bdce820746b88d7c97d72e7bab14) emitted agent_status. Kwarg keys for emit: agent_id,payload\nAgentExternalEventNotifier (NotifierID: 49f7a658-533e-4e20-8e1b-e71b2f520998, AgentID: busy_stop_bq284_3375666_1798329536294_1bd4bdce820746b88d7c97d72e7bab14) emitted agent_status. Kwarg keys for emit: agent_id,payload\nClosed agent session 1672263d-276a-4619-9f44-92574279bb7b\nAgent WebSocket disconnected: 1672263d-276a-4619-9f44-92574279bb7b\nRemoving agent 'busy_stop_bq284_3375666_1798329536294_1bd4bdce820746b88d7c97d72e7bab14'. Attempting graceful shutdown.\nAgent 'busy_stop_bq284_3375666_1798329536294_1bd4bdce820746b88d7c97d72e7bab14' requesting runtime to stop (timeout: 10s).\nAgentExternalEventNotifier (NotifierID: 49f7a658-533e-4e20-8e1b-e71b2f520998, AgentID: busy_stop_bq284_3375666_1798329536294_1bd4bdce820746b88d7c97d72e7bab14) emitted agent_status. Kwarg keys for emit: agent_id,payload\nAgentWorker 'busy_stop_bq284_3375666_1798329536294_1bd4bdce820746b88d7c97d72e7bab14': Stop requested.\nAgentExternalEventNotifier (NotifierID: 49f7a658-533e-4e20-8e1b-e71b2f520998, AgentID: busy_stop_bq284_3375666_1798329536294_1bd4bdce820746b88d7c97d72e7bab14) emitted agent_status. Kwarg keys for emit: agent_id,payload\nClosed agent session 1b901fe8-faed-432a-a97b-6eebf7cecc9a\nAgent WebSocket disconnected: 1b901fe8-faed-432a-a97b-6eebf7cecc9a\nAgentWorker 'busy_stop_bq284_3375666_1798329536294_1bd4bdce820746b88d7c97d72e7bab14' asyncRun() loop has finished.\nAgentWorker 'busy_stop_bq284_3375666_1798329536294_1bd4bdce820746b88d7c97d72e7bab14': Running shutdown sequence on worker loop.\nAgentWorker 'busy_stop_bq284_3375666_1798329536294_1bd4bdce820746b88d7c97d72e7bab14': Shutdown resource cleanup completed successfully.\nAgentWorker 'busy_stop_bq284_3375666_1798329536294_1bd4bdce820746b88d7c97d72e7bab14': Shutdown sequence completed.\nUnregistered AgentContext for agent_id 'busy_stop_bq284_3375666_1798329536294_1bd4bdce820746b88d7c97d72e7bab14'.\nAgentRuntime for 'busy_stop_bq284_3375666_1798329536294_1bd4bdce820746b88d7c97d72e7bab14': Context unregistered.\nAgentRuntime for 'busy_stop_bq284_3375666_1798329536294_1bd4bdce820746b88d7c97d72e7bab14' stop() method completed.\nAgentEventStream (ID: 5cedc330-64e8-41e6-b7e6-81167c012b7d) for 'busy_stop_bq284_3375666_1798329536294_1bd4bdce820746b88d7c97d72e7bab14': close() called. Unsubscribing all listeners and signaling.\nAgentEventStream (ID: 5cedc330-64e8-41e6-b7e6-81167c012b7d) for 'busy_stop_bq284_3375666_1798329536294_1bd4bdce820746b88d7c97d72e7bab14': close() called. Unsubscribing all listeners and signaling.\n"
+    },
+    {
+      "label": "second",
+      "pid": 3377291,
+      "tail": "Pre-loaded 3 audio models into cache.\nBackground application cache pre-loading completed.\nBackground task 'Cache Pre-loading' completed successfully.\nDiscovering LM Studio models from host: http://127.0.0.1:34021\nCreating new workspace for rootPath: ~/hdd_drive/t98-api/tmp/busy-run-stop-now-Jegkoo/workspace\nCreated metadata-only FileSystemWorkspace at ~/hdd_drive/t98-api/tmp/busy-run-stop-now-Jegkoo/workspace.\nCreated and registered workspace ID: agent_ws_ffc174115905a07965cb084dfb346b9e586f4fae5884c7356c404dd679f857c2\nMediaStorageService initialized. Media root: ~/hdd_drive/t98-api/tmp/busy-run-stop-now-Jegkoo/data/media\nAgentRuntimeState initialized for agent_id 'busy_stop_bq284_3375666_1798329536294_1bd4bdce820746b88d7c97d72e7bab14'. Initial status: uninitialized. Workspace linked. AgentEventInbox pending initialization. Output data via notifier.\nAgent 'busy_stop_bq284_3375666_1798329536294_1bd4bdce820746b88d7c97d72e7bab14': LLM instance 'LMStudioLLM' and 7 tools prepared and stored in state.\nAgentContext composed for agent_id 'busy_stop_bq284_3375666_1798329536294_1bd4bdce820746b88d7c97d72e7bab14'. Config and State linked.\nInstantiating AgentRuntime for agent_id: 'busy_stop_bq284_3375666_1798329536294_1bd4bdce820746b88d7c97d72e7bab14' with config: 'Busy stop BQ284_3375666_1798329536294'.\nAgentWorker initialized for agent_id 'busy_stop_bq284_3375666_1798329536294_1bd4bdce820746b88d7c97d72e7bab14'.\nRegistered AgentContext for agent_id 'busy_stop_bq284_3375666_1798329536294_1bd4bdce820746b88d7c97d72e7bab14'. Total registered contexts: 1\nAgentRuntime initialized for agent_id 'busy_stop_bq284_3375666_1798329536294_1bd4bdce820746b88d7c97d72e7bab14'. Context registered.\nAgent facade initialized for agent_id 'busy_stop_bq284_3375666_1798329536294_1bd4bdce820746b88d7c97d72e7bab14'.\nAgent 'busy_stop_bq284_3375666_1798329536294_1bd4bdce820746b88d7c97d72e7bab14' restored and stored successfully.\nAgent 'busy_stop_bq284_3375666_1798329536294_1bd4bdce820746b88d7c97d72e7bab14' requesting runtime to start.\nAgentRuntime for 'busy_stop_bq284_3375666_1798329536294_1bd4bdce820746b88d7c97d72e7bab14': Starting worker.\nAgentWorker 'busy_stop_bq284_3375666_1798329536294_1bd4bdce820746b88d7c97d72e7bab14': Starting...\nAgentWorker 'busy_stop_bq284_3375666_1798329536294_1bd4bdce820746b88d7c97d72e7bab14' asyncRun(): Starting.\nAgent 'busy_stop_bq284_3375666_1798329536294_1bd4bdce820746b88d7c97d72e7bab14': Runtime init completed (event store initialized).\nAgent 'busy_stop_bq284_3375666_1798329536294_1bd4bdce820746b88d7c97d72e7bab14': Runtime init completed (status deriver initialized).\nAgent 'busy_stop_bq284_3375666_1798329536294_1bd4bdce820746b88d7c97d72e7bab14': Runtime init completed (AgentEventInbox initialized).\nAgent 'busy_stop_bq284_3375666_1798329536294_1bd4bdce820746b88d7c97d72e7bab14': Runtime init completed (AgentEventScheduler initialized).\nWaiting for agent 'busy_stop_bq284_3375666_1798329536294_1bd4bdce820746b88d7c97d72e7bab14' to become idle (timeout: 30s)...\nAgentEventStream (ID: b8f6b333-04d5-41ee-9e53-9b45d9e21773) initialized for agent_id 'busy_stop_bq284_3375666_1798329536294_1bd4bdce820746b88d7c97d72e7bab14'. Subscribed to notifier.\nAgent 'busy_stop_bq284_3375666_1798329536294_1bd4bdce820746b88d7c97d72e7bab14': Starting direct runtime bootstrap lifecycle.\nAgentExternalEventNotifier (NotifierID: b26b78c1-8f27-40a2-ab30-919f852989c8, AgentID: busy_stop_bq284_3375666_1798329536294_1bd4bdce820746b88d7c97d72e7bab14) emitted agent_status. Kwarg keys for emit: agent_id,payload\nAgent 'busy_stop_bq284_3375666_1798329536294_1bd4bdce820746b88d7c97d72e7bab14': Bootstrapper starting direct lifecycle execution.\nAgent 'busy_stop_bq284_3375666_1798329536294_1bd4bdce820746b88d7c97d72e7bab14': Running bootstrap step 0 (McpServerPrewarmingStep).\nAgent 'busy_stop_bq284_3375666_1798329536294_1bd4bdce820746b88d7c97d72e7bab14': Executing McpServerPrewarmingStep.\nAgent 'busy_stop_bq284_3375666_1798329536294_1bd4bdce820746b88d7c97d72e7bab14': Running bootstrap step 1 (SystemPromptProcessingStep).\nAgent 'busy_stop_bq284_3375666_1798329536294_1bd4bdce820746b88d7c97d72e7bab14': Executing SystemPromptProcessingStep.\nAgent 'busy_stop_bq284_3375666_1798329536294_1bd4bdce820746b88d7c97d72e7bab14': No configured skills. Skipping skill catalog.\nAgent 'busy_stop_bq284_3375666_1798329536294_1bd4bdce820746b88d7c97d72e7bab14': Final processed system prompt configured and captured. Trace ID: rt_1798329664801_fb64380a-43c4-488e-adde-b88513c63685. Final length: 5177.\nAgent 'busy_stop_bq284_3375666_1798329536294_1bd4bdce820746b88d7c97d72e7bab14': Running bootstrap step 2 (WorkingContextSnapshotRestoreStep).\nAgentExternalEventNotifier (NotifierID: b26b78c1-8f27-40a2-ab30-919f852989c8, AgentID: busy_stop_bq284_3375666_1798329536294_1bd4bdce820746b88d7c97d72e7bab14) emitted agent_status. Kwarg keys for emit: agent_id,payload\nAgentWorker 'busy_stop_bq284_3375666_1798329536294_1bd4bdce820746b88d7c97d72e7bab14' initialized successfully. Entering main event scheduler loop.\nAgent 'busy_stop_bq284_3375666_1798329536294_1bd4bdce820746b88d7c97d72e7bab14' has become idle.\nAgentEventStream (ID: b8f6b333-04d5-41ee-9e53-9b45d9e21773) for 'busy_stop_bq284_3375666_1798329536294_1bd4bdce820746b88d7c97d72e7bab14': close() called. Unsubscribing all listeners and signaling.\nAgentEventStream (ID: 6e69edc0-d28d-4df3-a35d-635ae6380664) initialized for agent_id 'busy_stop_bq284_3375666_1798329536294_1bd4bdce820746b88d7c97d72e7bab14'. Subscribed to notifier.\nMemory file missing: ~/hdd_drive/t98-api/tmp/busy-run-stop-now-Jegkoo/data/memory/agents/busy_stop_bq284_3375666_1798329536294_1bd4bdce820746b88d7c97d72e7bab14/raw_traces_manifest.json\nRecorded 1 running run(s) to bring back after the restart\nRunning runs after the restart: 1 brought back, 0 skipped, 0 failed\nRemoving agent 'busy_stop_bq284_3375666_1798329536294_1bd4bdce820746b88d7c97d72e7bab14'. Attempting graceful shutdown.\nAgent 'busy_stop_bq284_3375666_1798329536294_1bd4bdce820746b88d7c97d72e7bab14' requesting runtime to stop (timeout: 10s).\nAgentExternalEventNotifier (NotifierID: b26b78c1-8f27-40a2-ab30-919f852989c8, AgentID: busy_stop_bq284_3375666_1798329536294_1bd4bdce820746b88d7c97d72e7bab14) emitted agent_status. Kwarg keys for emit: agent_id,payload\nAgentWorker 'busy_stop_bq284_3375666_1798329536294_1bd4bdce820746b88d7c97d72e7bab14': Stop requested.\nAgentExternalEventNotifier (NotifierID: b26b78c1-8f27-40a2-ab30-919f852989c8, AgentID: busy_stop_bq284_3375666_1798329536294_1bd4bdce820746b88d7c97d72e7bab14) emitted agent_status. Kwarg keys for emit: agent_id,payload\nAgentWorker 'busy_stop_bq284_3375666_1798329536294_1bd4bdce820746b88d7c97d72e7bab14' asyncRun() loop has finished.\nAgentWorker 'busy_stop_bq284_3375666_1798329536294_1bd4bdce820746b88d7c97d72e7bab14': Running shutdown sequence on worker loop.\nAgentWorker 'busy_stop_bq284_3375666_1798329536294_1bd4bdce820746b88d7c97d72e7bab14': Shutdown resource cleanup completed successfully.\nAgentWorker 'busy_stop_bq284_3375666_1798329536294_1bd4bdce820746b88d7c97d72e7bab14': Shutdown sequence completed.\nUnregistered AgentContext for agent_id 'busy_stop_bq284_3375666_1798329536294_1bd4bdce820746b88d7c97d72e7bab14'.\nAgentRuntime for 'busy_stop_bq284_3375666_1798329536294_1bd4bdce820746b88d7c97d72e7bab14': Context unregistered.\nAgentRuntime for 'busy_stop_bq284_3375666_1798329536294_1bd4bdce820746b88d7c97d72e7bab14' stop() method completed.\nAgentEventStream (ID: 6e69edc0-d28d-4df3-a35d-635ae6380664) for 'busy_stop_bq284_3375666_1798329536294_1bd4bdce820746b88d7c97d72e7bab14': close() called. Unsubscribing all listeners and signaling.\nAgentEventStream (ID: 6e69edc0-d28d-4df3-a35d-635ae6380664) for 'busy_stop_bq284_3375666_1798329536294_1bd4bdce820746b88d7c97d72e7bab14': close() called. Unsubscribing all listeners and signaling.\n"
+    }
+  ],
+  "rootRemoved": true
+}

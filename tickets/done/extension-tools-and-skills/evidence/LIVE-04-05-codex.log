@@ -1,0 +1,8 @@
+# LIVE-04, LIVE-05: real Codex (codex-cli 0.180.0, ChatGPT sign-in, gpt-6.1-terra medium, throwaway CODEX_HOME)
+ ✓ tests/e2e/extensions/extension-agent-kit-live.e2e.test.ts (5 tests | 3 skipped) 101894ms
+     ✓ KIT-LIVE-codex-A: a ticked agent reads the skill and calls the tool, and still has both after a restart  17961ms
+     ✓ KIT-LIVE-codex-B: a running agent gets tool and skill after a tick and loses both after an untick  27391ms
+ Test Files  1 passed (1)
+      Tests  2 passed | 3 skipped (5)
+   Start at  23:04:25
+   Duration  130.91s (transform 409ms, setup 303ms, import 343ms, tests 101.89s, environment 0ms)

@@ -1,0 +1,17 @@
+#!/bin/bash
+# autobyteus-995 API-08: the build-input proof from a fresh clone of the commit under test.
+W=/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-995-computer-viewer-component
+D=/private/tmp/a995-api/fresh
+L=/private/tmp/a995-api/logs/fresh
+mkdir -p $L
+C=$(git -C $W rev-parse HEAD)
+git clone -q --no-local $W $D && git -C $D checkout -q $C || exit 1
+echo "clone of $C; dist/node_modules before install: $(find $D -maxdepth 3 \( -name node_modules -o -name dist \) -type d | grep -c . )"
+cd $D || exit 1
+step() { local name="$1"; shift; local t=$(date +%s); env -i PATH="$PATH" HOME="$HOME" CI=true "$@" > $L/$name.log 2>&1; local x=$?; echo "STEP $name: exit $x ($(( $(date +%s) - t ))s): $*"; return $x; }
+step hygiene python3 -I scripts/check_repository_artifact_hygiene.py
+step licensing python3 -I scripts/check_licensing.py
+step install pnpm install --frozen-lockfile || exit 1
+step web-typecheck pnpm -C autobyteus-web typecheck
+step server-typecheck pnpm -C autobyteus-server-ts typecheck
+echo "tracked files changed by the run: $(git status --porcelain --untracked-files=no | wc -l | tr -d ' ')"

@@ -1,0 +1,9 @@
+API-11 (round 2)  The merged node on the beta 13 data, before the extension is updated
+Date: 2026-12-26 03:58:34. Node: merged tree (0d040ee112; product code of merge 1b482c607b), same data folder and ports.
+
+Phone Setup, AutoByteus VPN (API-11-r2-phone-setup-update-first.png): "Update AutoByteus VPN first. After that,
+phones are added on its page." + Open AutoByteus VPN; the paired phone is listed under Connected phones.
+GET /rest/private-network/phones (signed-in page): {"server":{"name":"Home Mac","here":true,"port":52995},"outdated":true,"phones":[]}
+The paired phone's app, force-stopped before and opened again: "Home Mac, Connected" (API-11-r2-app-still-connected.png).
+Extensions card (API-11-r2-extensions-update-offered.png): "1.0.0 On, 1.1.0 available", Update to 1.1.0.
+Open AutoByteus VPN goes to that card.

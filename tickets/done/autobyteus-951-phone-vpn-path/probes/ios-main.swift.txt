@@ -1,0 +1,20 @@
+import UIKit
+import WebKit
+import Network
+final class Delegate: UIResponder, UIApplicationDelegate, WKNavigationDelegate {
+  var window: UIWindow?
+  func webView(_ w: WKWebView, didFailProvisionalNavigation n: WKNavigation!, withError e: Error) { NSLog("PROBE page error %@", e.localizedDescription) }
+  func webView(_ w: WKWebView, didFinish n: WKNavigation!) { NSLog("PROBE page finished") }
+  func application(_ a: UIApplication, didFinishLaunchingWithOptions o: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
+    let args = ProcessInfo.processInfo.arguments
+    StartPhone(strdup(args[1]), strdup(args[2]), strdup(args[3]))
+    let store = WKWebsiteDataStore.default()
+    store.proxyConfigurations = [ProxyConfiguration(httpCONNECTProxy: .hostPort(host: "127.0.0.1", port: 18080))]
+    let c = WKWebViewConfiguration(); c.websiteDataStore = store
+    let view = WKWebView(frame: UIScreen.main.bounds, configuration: c); view.navigationDelegate = self
+    let v = UIViewController(); v.view = view; window = UIWindow(frame: UIScreen.main.bounds); window!.rootViewController = v; window!.makeKeyAndVisible()
+    DispatchQueue.main.asyncAfter(deadline: .now() + 2) { view.load(URLRequest(url: URL(string: "http://10.94.0.1:8000/")!)) }
+    return true
+  }
+}
+UIApplicationMain(CommandLine.argc, CommandLine.unsafeArgv, nil, NSStringFromClass(Delegate.self))

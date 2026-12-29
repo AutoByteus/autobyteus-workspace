@@ -1,0 +1,24 @@
+Check: IMP-18
+Command: pnpm -C autobyteus-server-ts exec vitest run brief-studio-imported-package.integration.test.ts -t AC-004
+Commit: fail: the merge 0ce528f281 with this round's server, SDK and test changes and both sample applications unchanged; pass: the tree committed as 7c332d61bf
+Environment: Linux 7.0.0-48-generic, Node 22.23.2, env -i with a short scratch HOME and TMPDIR, umask 022
+Date: 2026-12-26
+Excerpt; the full logs are in the implementer's scratch folder, not committed.
+
+With the sample applications unchanged:
+--- r3-ac004-failfirst.log
+     × shows the draft of a writer that was replaced while it drafted: delivered live (autobyteus-87 AC-004) 1261ms
+     × shows the draft of a writer that was replaced while it drafted: missed live and found by the catch-up (autobyteus-87 AC-004) 345ms
+Error: Brief Studio binding does not contain producer AgentRun 'team-run-1::writer'.
++ Received
+-   "status": "draft_ready",
++   "status": "researching",
+ Test Files  1 failed (1)
+      Tests  2 failed | 3 skipped (5)
+
+With the change:
+--- r3-ac004-pass.log
+ ✓ tests/integration/application-backend/brief-studio-imported-package.integration.test.ts > Brief Studio imported package integration > shows the draft of a writer that was replaced while it drafted: delivered live (autobyteus-87 AC-004) 4
+ ✓ tests/integration/application-backend/brief-studio-imported-package.integration.test.ts > Brief Studio imported package integration > shows the draft of a writer that was replaced while it drafted: missed live and found by the catch-up (
+ Test Files  1 passed (1)
+      Tests  2 passed | 3 skipped (5)

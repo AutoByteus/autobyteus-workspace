@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { JsonlLogDamagedError, readJsonlRecords } from "autobyteus-ts/memory/store/jsonl-log-file.js";
 import { RunMemoryFileStore } from "autobyteus-ts/memory/store/run-memory-file-store.js";
-import { TASK_DELEGATION_NOTICE_SENDER_ID } from "../../agent-execution/domain/system-task-notification-senders.js";
+import { MODEL_ROUTER_REQUEST_SENDER_ID, TASK_DELEGATION_NOTICE_SENDER_ID } from "../../agent-execution/domain/system-task-notification-senders.js";
 
 /** For `indeterminate`, `error.message` is a plain-words reason the user can read (e.g. "line 120 of … is damaged"). */
 export type AgentConversationActivity =
@@ -63,16 +63,23 @@ const resolveSegmentPath = (store: RunMemoryFileStore, fileName: unknown): strin
 };
 
 /**
- * A record is conversation when it is a `user` or `assistant` record, or a delegation work packet: a
- * `system_task_notification` from `TASK_DELEGATION_NOTICE_SENDER_ID` (the run's Task, shown as "New task" in the
- * chat). Other notices (skill update, tool list, background task, team change, hand-over, usage limit, restart
- * resume, provider turn) do not count, with or without a `sender_id` (QR-002).
+ * The notices that give an agent its work: a delegation's work packet (`TASK_DELEGATION_NOTICE_SENDER_ID`, the run's
+ * Task, shown as "New task" in the chat) and Model Routing's request to its router (`MODEL_ROUTER_REQUEST_SENDER_ID`,
+ * autobyteus-98: a router may answer with its tool only). A new kind of input that gives an agent its work as a notice
+ * must be added here: a run that reads as `none` starts as if nothing was ever said, without its session.
+ */
+const WORK_NOTICE_SENDER_IDS: ReadonlySet<unknown> = new Set([TASK_DELEGATION_NOTICE_SENDER_ID, MODEL_ROUTER_REQUEST_SENDER_ID]);
+
+/**
+ * A record is conversation when it is a `user` or `assistant` record, or a `system_task_notification` that gives the
+ * agent its work. Other notices (skill update, tool list, background task, team change, hand-over, usage limit,
+ * restart resume, provider turn) do not count, with or without a `sender_id` (QR-002).
  */
 const hasConversationRecord = (records: readonly Record<string, unknown>[]): boolean =>
   records.some((record) =>
     record.trace_type === "user" ||
     record.trace_type === "assistant" ||
-    (record.trace_type === "system_task_notification" && record.sender_id === TASK_DELEGATION_NOTICE_SENDER_ID));
+    (record.trace_type === "system_task_notification" && WORK_NOTICE_SENDER_IDS.has(record.sender_id)));
 
 /** Read-only classification across active and complete archived traces; never changes a file. */
 export class AgentConversationActivityInspector {

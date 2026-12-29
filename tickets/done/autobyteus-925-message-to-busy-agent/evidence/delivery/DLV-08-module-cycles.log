@@ -1,0 +1,12 @@
+# command: pnpm check:module-cycles
+# directory: 
+# commit: b308d48bb1
+# date: 2026-12-25T21:08:38Z
+# load: 12.70 10.64 11.10
+
+> autobyteus-workspace@ check:module-cycles /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-925-message-to-busy-agent
+> node scripts/module-cycles/check.mjs
+
+module-cycles: cannot compare (exit 2): uncommitted changes in files the check reads (it reads committed trees only): autobyteus-server-ts/docs/modules/token_usage.md; commit or stash them and rerun
+ ELIFECYCLE  Command failed with exit code 2.
+===== exit 2

@@ -10,8 +10,6 @@ export type RequiredAgentToolUnitKey =
   | "delegated_agents"
   | "project_tasks"
   | "memory"
-  | "computers"
-  | "desktop_control"
   | "agent_communication"
   | "agent_discovery"
   | "agent_runtimes"
@@ -50,8 +48,6 @@ const coreSpec: LoaderSpec = {
 const serverOwnedSpecs: LoaderSpec[] = [
   {key: "project_tasks", displayName: "Project Task Tools", modulePath: "../agent-tools/project-tasks/project-task-native-tools.js", exportName: "registerProjectTaskTools"},
   {key: "memory", displayName: "Memory Tools", modulePath: "../agent-tools/memory/memory-native-tools.js", exportName: "registerMemoryTools"},
-  {key: "computers", displayName: "Computer Tools", modulePath: "../agent-tools/computers/computer-native-tools.js", exportName: "registerComputerTools"},
-  {key: "desktop_control", displayName: "Desktop Control Tools", modulePath: "../agent-tools/desktop-control/desktop-control-native-tools.js", exportName: "registerDesktopControlTools"},
   {
     key: "browser",
     displayName: "Browser Tools",

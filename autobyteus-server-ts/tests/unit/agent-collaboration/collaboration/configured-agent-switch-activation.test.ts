@@ -28,7 +28,7 @@ const build = (input: { target?: RuntimeKind; history?: "none" | "present" | "in
   const identity = createCollaborationMemberExecutionIdentity({ root, memberAddress: "/Worker", agentRunId: "agent-run" });
   const scope = createRootExecutionPhysicalScope({ root, ancestorTeamRunIds: [] });
   const memberExecutionContext = new MemberExecutionContext({
-    teamScoped: true, collaborationRole: "team_member", inOrganization: false, identity, authoredEnclosingScopeInstruction: "Stay in scope.",
+    teamScoped: true, collaborationRole: "team_member", inOrganization: false, identity, authoredEnclosingScopeInstruction: "Stay in scope.", teamToolNames: null,
     collaboration: new MemberCollaborationContext({ deliverLogicalMessage: async () => ({ accepted: true }) }),
     tasks: { root, delegationSource: vi.fn(), ownedTaskOf: () => null, submitTaskResult: vi.fn(), reviewTaskResult: vi.fn() } as never,
   });
@@ -63,7 +63,7 @@ const build = (input: { target?: RuntimeKind; history?: "none" | "present" | "in
       agentDefinitionId: "agent-definition", llmModelIdentifier: "gpt-5", llmConfig: null, autoExecuteTools: false,
       runtimeKind: target, workspaceRootPath: null, platformAgentRunId: null, ...(pending ? { pendingRuntimeSwitch: pending } : {}),
     },
-    activationMode: "restore", memberExecutionContext,
+    activationMode: "restore", buildMemberExecutionContext: async () => memberExecutionContext,
     callbacks: { publishAgentEvent: vi.fn(), commitPlatformBindingChange },
     agentRunManager: testActivationManager({
       newPreparation: prepareNewAgentRun, platformPreparation: prepareRestoreFromPlatform, restorePreparation: prepareRestore,

@@ -36,8 +36,8 @@ const readIfPresent = async (filePath: string): Promise<string | null> => {
  * 60 s per removal) → `SUCCEEDED_WITH_WARNINGS` naming the containers to remove in Docker Desktop; a records file that
  * cannot be read → `SUCCEEDED_WITH_WARNINGS`, nothing removed.
  * Predecessors: only `20261207_sandboxes_to_computers` (its prerequisite) writes under `computers/` (it moves sandbox
- * folders there, never the records file); no migration writes `computers.json` or the node identity file after
- * `20261024_node_identity_file_name`. So no earlier migration finishing late changes what this one reads.
+ * folders there, never the records file); no migration writes `computers.json` or the node identity file. So no
+ * earlier migration finishing late changes what this one reads.
  */
 export class RemoveDockerDesktopComputersMigration implements AppDataMigrationDefinition {
   readonly id = REMOVE_DOCKER_DESKTOP_COMPUTERS_MIGRATION_ID;

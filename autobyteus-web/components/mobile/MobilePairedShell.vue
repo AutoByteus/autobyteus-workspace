@@ -49,7 +49,7 @@
       <MobileFiles v-else-if="navigation.screen.value === 'files'" :target="viewTarget" @back="navigation.back()" />
       <MobileMessages v-else-if="navigation.screen.value === 'messages'" :target="viewTarget" @back="navigation.back()" />
       <MobileActivity v-else-if="navigation.screen.value === 'activity'" :target="viewTarget" @back="navigation.back()" />
-      <MobileNodeDesktop v-else-if="navigation.screen.value === 'desktop'" @back="navigation.back()" />
+      <MobileComputers v-else-if="navigation.screen.value === 'desktop'" :page-visible="pageVisible" />
       <MobileRunSettings
         v-else-if="navigation.screen.value === 'settings'"
         :target="viewTarget"
@@ -85,6 +85,7 @@
       :node-name="nodeName"
       :connected="connected"
       @open-connection="showConnection = true"
+      @check-session="checkStatus()"
     />
     </div>
 
@@ -117,9 +118,9 @@ import MobileRunList from '~/components/mobile/runList/MobileRunList.vue';
 import MobileRunScreen from '~/components/mobile/runScreen/MobileRunScreen.vue';
 import MobileActivity from '~/components/mobile/views/MobileActivity.vue';
 import MobileArtifacts from '~/components/mobile/views/MobileArtifacts.vue';
+import MobileComputers from '~/components/mobile/views/MobileComputers.vue';
 import MobileFiles from '~/components/mobile/views/MobileFiles.vue';
 import MobileMessages from '~/components/mobile/views/MobileMessages.vue';
-import MobileNodeDesktop from '~/components/mobile/views/MobileNodeDesktop.vue';
 import MobileRunSettings from '~/components/mobile/views/MobileRunSettings.vue';
 import { useAgentRunCollaborationSync } from '~/composables/agentCollaboration/useAgentRunCollaborationSync';
 import { useMobileAccounts } from '~/composables/mobile/useMobileAccounts';

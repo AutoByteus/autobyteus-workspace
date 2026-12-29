@@ -1,0 +1,14 @@
+# check: IMP-05
+# command: (cd <repository root>; pnpm check:module-cycles --ticket)
+# commit: 07cd5913bd
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-29 05:26 CET, load 21.84 27.45 20.27
+# excerpt: result lines of the full log
+
+new reciprocal folder pairs: 0
+review: cyclic groups new, enlarged, merged, or with a new internal edge (membership, not size) (2)
+    new edge inside the group: autobyteus-server-ts/src/agent-collaboration/execution/task/delegated-agent-status.ts -> autobyteus-server-ts/src/agent-memory/services/agent-memory-location-service.ts  T/V/D 1/0/0  autobyteus-server-ts/src/agent-collaboration/execution/task/delegated-agent-status.ts:4 -> autobyteus-server-ts/src/agent-memory/services/agent-memory-location-service.ts (T)
+    new edge inside the group: agent-collaboration/execution/task -> agent-execution/turn-failures  T/V/D 0/1/0  autobyteus-server-ts/src/agent-collaboration/execution/task/delegated-agent-status.ts:3 -> autobyteus-server-ts/src/agent-execution/turn-failures/turn-failure-records.ts (V)
+result: no new reciprocal folder pair (exit 0)
+review: 2 finding(s) above need a recorded disposition; they do not change the exit status
+exit 0

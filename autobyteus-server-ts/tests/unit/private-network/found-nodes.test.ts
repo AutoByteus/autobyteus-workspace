@@ -181,7 +181,7 @@ describe.skipIf(process.platform === "win32")("FoundNodes over a network", () =>
       info: new NodeInfoResponder({ visibility: { state: async () => visible }, ownNodeId: async () => B, ownName: async () => "linux-box" }),
       role: { relay: async () => { throw new Error("not asked"); } },
       providerSwitch: { preview: async () => { throw new Error("not asked"); }, start: async () => { throw new Error("not asked"); } },
-      phones: { add: async () => { throw new Error("not asked"); }, list: async () => { throw new Error("not asked"); } },
+      phones: { list: async () => { throw new Error("not asked"); } },
     }), { prefix: "/rest" });
     await appB.listen({ host: "127.0.0.1", port: 0 });
     const dataDir = fs.mkdtempSync(path.join("/tmp", "pnf-"));

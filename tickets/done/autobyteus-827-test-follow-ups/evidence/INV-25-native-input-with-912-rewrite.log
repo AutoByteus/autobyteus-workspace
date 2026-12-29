@@ -1,0 +1,1130 @@
+Check: INV-25-native-input-with-912-rewrite
+Command: (cd .)  pnpm test:native-input-history
+Commit: 1b88350f44
+Node: v22.23.1  Load: 159.05 159.76 168.24
+Tue Dec 29 10:19:24 CET 2026
+! Corepack is about to download https://registry.npmjs.org/pnpm/-/pnpm-10.28.2.tgz
+
+> autobyteus-workspace@ test:native-input-history /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-827-test-follow-ups
+> pnpm -C autobyteus-web guard:web-boundary && pnpm -C autobyteus-web test:nuxt --config ../test-support/native-input-history/vitest.config.mts --run
+
+
+> autobyteus@1.5.22-beta.4 guard:web-boundary /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-827-test-follow-ups/autobyteus-web
+> node ./scripts/guard-web-boundary.mjs
+
+[guard:web-boundary] Passed.
+
+> autobyteus@1.5.22-beta.4 test:nuxt /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-827-test-follow-ups/autobyteus-web
+> cross-env NUXT_TEST=true vitest --config ../test-support/native-input-history/vitest.config.mts --run
+
+isElectronBuild false
+[Electron Module] Skipping electron module setup: BUILD_TARGET is not electron
+Duplicated imports "actions", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-827-test-follow-ups/autobyteus-web/stores/fileSharesStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-827-test-follow-ups/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-827-test-follow-ups/autobyteus-web/stores/applicationsPageStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-827-test-follow-ups/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-827-test-follow-ups/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-827-test-follow-ups/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-827-test-follow-ups/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-827-test-follow-ups/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-827-test-follow-ups/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-827-test-follow-ups/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+
+ RUN  v3.2.7 /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-827-test-follow-ups/autobyteus-web
+
+Duplicated imports "actions", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-827-test-follow-ups/autobyteus-web/stores/fileSharesStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-827-test-follow-ups/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-827-test-follow-ups/autobyteus-web/stores/applicationsPageStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-827-test-follow-ups/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-827-test-follow-ups/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-827-test-follow-ups/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-827-test-follow-ups/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-827-test-follow-ups/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-827-test-follow-ups/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-827-test-follow-ups/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+stderr | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts
+AgentFactory (Singleton) initialized.
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a run’s own page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+AgentRuntimeState initialized for agent_id 'recovery_tester_4919'. Initial status: uninitialized. Workspace linked. AgentEventInbox pending initialization. Output data via notifier.
+Agent 'recovery_tester_4919': No tools provided in config.
+Agent 'recovery_tester_4919': LLM instance 'Parent' and 0 tools prepared and stored in state.
+AgentContext composed for agent_id 'recovery_tester_4919'. Config and State linked.
+Instantiating AgentRuntime for agent_id: 'recovery_tester_4919' with config: 'recovery'.
+AgentWorker initialized for agent_id 'recovery_tester_4919'.
+Registered AgentContext for agent_id 'recovery_tester_4919'. Total registered contexts: 1
+AgentRuntime initialized for agent_id 'recovery_tester_4919'. Context registered.
+Agent facade initialized for agent_id 'recovery_tester_4919'.
+Agent 'recovery_tester_4919' created and stored successfully.
+Agent 'recovery_tester_4919' requesting runtime to start.
+AgentRuntime for 'recovery_tester_4919': Starting worker.
+AgentWorker 'recovery_tester_4919': Starting...
+AgentWorker 'recovery_tester_4919' asyncRun(): Starting.
+Agent 'recovery_tester_4919': Runtime init completed (event store initialized).
+Agent 'recovery_tester_4919': Runtime init completed (status deriver initialized).
+Agent 'recovery_tester_4919': Runtime init completed (AgentEventInbox initialized).
+Agent 'recovery_tester_4919': Runtime init completed (AgentEventScheduler initialized).
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a run’s own page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+Agent 'recovery_tester_4919': Starting direct runtime bootstrap lifecycle.
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a run’s own page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+AgentExternalEventNotifier (NotifierID: e7677505-3a88-4a50-96aa-1c6dbe1dc200, AgentID: recovery_tester_4919) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a run’s own page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+Agent 'recovery_tester_4919': Bootstrapper starting direct lifecycle execution.
+Agent 'recovery_tester_4919': Running bootstrap step 0 (McpServerPrewarmingStep).
+Agent 'recovery_tester_4919': Executing McpServerPrewarmingStep.
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a run’s own page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+Agent 'recovery_tester_4919': Running bootstrap step 1 (SystemPromptProcessingStep).
+Agent 'recovery_tester_4919': Executing SystemPromptProcessingStep.
+Agent 'recovery_tester_4919': No configured skills. Skipping skill catalog.
+Agent 'recovery_tester_4919': Final processed system prompt configured and captured. Trace ID: rt_1798535981895_2f209f34-f129-45a7-8b6a-097671c28404. Final length: 28.
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a run’s own page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+Agent 'recovery_tester_4919': Running bootstrap step 2 (WorkingContextSnapshotRestoreStep).
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a run’s own page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+AgentExternalEventNotifier (NotifierID: e7677505-3a88-4a50-96aa-1c6dbe1dc200, AgentID: recovery_tester_4919) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a run’s own page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+AgentWorker 'recovery_tester_4919' initialized successfully. Entering main event scheduler loop.
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a run’s own page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+AgentEventStream (ID: 42e65e83-e1f9-4af5-804f-6cea56861e02) initialized for agent_id 'recovery_tester_4919'. Subscribed to notifier.
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a run’s own page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+AgentExternalEventNotifier (NotifierID: e7677505-3a88-4a50-96aa-1c6dbe1dc200, AgentID: recovery_tester_4919) emitted agent_turn_started. Kwarg keys for emit: agent_id,payload
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a run’s own page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+AgentExternalEventNotifier (NotifierID: e7677505-3a88-4a50-96aa-1c6dbe1dc200, AgentID: recovery_tester_4919) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a run’s own page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+AgentExternalEventNotifier (NotifierID: e7677505-3a88-4a50-96aa-1c6dbe1dc200, AgentID: recovery_tester_4919) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a run’s own page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+AgentExternalEventNotifier (NotifierID: e7677505-3a88-4a50-96aa-1c6dbe1dc200, AgentID: recovery_tester_4919) emitted agent_token_usage_updated. Kwarg keys for emit: agent_id,payload
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a run’s own page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+AgentExternalEventNotifier (NotifierID: e7677505-3a88-4a50-96aa-1c6dbe1dc200, AgentID: recovery_tester_4919) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a run’s own page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+AgentExternalEventNotifier (NotifierID: e7677505-3a88-4a50-96aa-1c6dbe1dc200, AgentID: recovery_tester_4919) emitted agent_data_assistant_complete_response. Kwarg keys for emit: agent_id,payload
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a run’s own page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+AgentExternalEventNotifier (NotifierID: e7677505-3a88-4a50-96aa-1c6dbe1dc200, AgentID: recovery_tester_4919) emitted agent_turn_completed. Kwarg keys for emit: agent_id,payload
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a run’s own page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+AgentExternalEventNotifier (NotifierID: e7677505-3a88-4a50-96aa-1c6dbe1dc200, AgentID: recovery_tester_4919) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a run’s own page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+AgentExternalEventNotifier (NotifierID: e7677505-3a88-4a50-96aa-1c6dbe1dc200, AgentID: recovery_tester_4919) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stderr | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a run’s own page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+Failed to fold token usage event 'c3955c78-1310-4f60-8254-8468a2d9c6af' for run 'recovery_tester_4919': TokenUsageCapabilityUnavailableError: TOKEN_USAGE_CURRENT_SCHEMA_REQUIRED: Token usage current-schema readiness has not been initialized.
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a run’s own page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+AgentExternalEventNotifier (NotifierID: e7677505-3a88-4a50-96aa-1c6dbe1dc200, AgentID: recovery_tester_4919) emitted agent_turn_started. Kwarg keys for emit: agent_id,payload
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a run’s own page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+AgentExternalEventNotifier (NotifierID: e7677505-3a88-4a50-96aa-1c6dbe1dc200, AgentID: recovery_tester_4919) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a run’s own page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+AgentExternalEventNotifier (NotifierID: e7677505-3a88-4a50-96aa-1c6dbe1dc200, AgentID: recovery_tester_4919) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a run’s own page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+AgentExternalEventNotifier (NotifierID: e7677505-3a88-4a50-96aa-1c6dbe1dc200, AgentID: recovery_tester_4919) emitted agent_token_usage_updated. Kwarg keys for emit: agent_id,payload
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a run’s own page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+AgentExternalEventNotifier (NotifierID: e7677505-3a88-4a50-96aa-1c6dbe1dc200, AgentID: recovery_tester_4919) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a run’s own page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+AgentExternalEventNotifier (NotifierID: e7677505-3a88-4a50-96aa-1c6dbe1dc200, AgentID: recovery_tester_4919) emitted agent_data_assistant_complete_response. Kwarg keys for emit: agent_id,payload
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a run’s own page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+AgentExternalEventNotifier (NotifierID: e7677505-3a88-4a50-96aa-1c6dbe1dc200, AgentID: recovery_tester_4919) emitted agent_turn_completed. Kwarg keys for emit: agent_id,payload
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a run’s own page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+AgentExternalEventNotifier (NotifierID: e7677505-3a88-4a50-96aa-1c6dbe1dc200, AgentID: recovery_tester_4919) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a run’s own page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+AgentExternalEventNotifier (NotifierID: e7677505-3a88-4a50-96aa-1c6dbe1dc200, AgentID: recovery_tester_4919) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stderr | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a run’s own page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+Failed to fold token usage event '68961c10-36ab-4be1-9b2d-29b8ec91c3a2' for run 'recovery_tester_4919': TokenUsageCapabilityUnavailableError: TOKEN_USAGE_CURRENT_SCHEMA_REQUIRED: Token usage current-schema readiness has not been initialized.
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a run’s own page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+AgentExternalEventNotifier (NotifierID: e7677505-3a88-4a50-96aa-1c6dbe1dc200, AgentID: recovery_tester_4919) emitted agent_turn_started. Kwarg keys for emit: agent_id,payload
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a run’s own page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+AgentExternalEventNotifier (NotifierID: e7677505-3a88-4a50-96aa-1c6dbe1dc200, AgentID: recovery_tester_4919) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a run’s own page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+AgentExternalEventNotifier (NotifierID: e7677505-3a88-4a50-96aa-1c6dbe1dc200, AgentID: recovery_tester_4919) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a run’s own page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+AgentExternalEventNotifier (NotifierID: e7677505-3a88-4a50-96aa-1c6dbe1dc200, AgentID: recovery_tester_4919) emitted agent_token_usage_updated. Kwarg keys for emit: agent_id,payload
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a run’s own page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+AgentExternalEventNotifier (NotifierID: e7677505-3a88-4a50-96aa-1c6dbe1dc200, AgentID: recovery_tester_4919) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a run’s own page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+AgentExternalEventNotifier (NotifierID: e7677505-3a88-4a50-96aa-1c6dbe1dc200, AgentID: recovery_tester_4919) emitted agent_data_assistant_complete_response. Kwarg keys for emit: agent_id,payload
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a run’s own page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+AgentExternalEventNotifier (NotifierID: e7677505-3a88-4a50-96aa-1c6dbe1dc200, AgentID: recovery_tester_4919) emitted agent_turn_completed. Kwarg keys for emit: agent_id,payload
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a run’s own page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+AgentExternalEventNotifier (NotifierID: e7677505-3a88-4a50-96aa-1c6dbe1dc200, AgentID: recovery_tester_4919) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a run’s own page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+AgentExternalEventNotifier (NotifierID: e7677505-3a88-4a50-96aa-1c6dbe1dc200, AgentID: recovery_tester_4919) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stderr | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a run’s own page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+Failed to fold token usage event 'eca154ca-fadc-44a8-9ca7-fbc7d1591dcb' for run 'recovery_tester_4919': TokenUsageCapabilityUnavailableError: TOKEN_USAGE_CURRENT_SCHEMA_REQUIRED: Token usage current-schema readiness has not been initialized.
+
+stderr | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a run’s own page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/server-recovery-T7UDXV/raw_traces_manifest.json
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a run’s own page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+Agent WebSocket connected
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a run’s own page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+Created agent session 371cb9d8-a383-4684-bc7b-852c9fe8e46a for run recovery_tester_4919
+Agent WebSocket connected: session=371cb9d8-a383-4684-bc7b-852c9fe8e46a, run=recovery_tester_4919
+
+stderr | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a run’s own page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/server-recovery-T7UDXV/raw_traces_manifest.json
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a run’s own page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+AgentExternalEventNotifier (NotifierID: e7677505-3a88-4a50-96aa-1c6dbe1dc200, AgentID: recovery_tester_4919) emitted agent_turn_started. Kwarg keys for emit: agent_id,payload
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a run’s own page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+AgentExternalEventNotifier (NotifierID: e7677505-3a88-4a50-96aa-1c6dbe1dc200, AgentID: recovery_tester_4919) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a run’s own page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+AgentExternalEventNotifier (NotifierID: e7677505-3a88-4a50-96aa-1c6dbe1dc200, AgentID: recovery_tester_4919) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a run’s own page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+compaction_requested {
+  agent_id: [32m'recovery_tester_4919'[39m,
+  phase: [32m'requested'[39m,
+  turn_id: [32m'turn_0004'[39m,
+  compaction_operation_id: [32m'compaction_operation_my8hvxec_1'[39m,
+  requested_turn_id: [32m'turn_0004'[39m,
+  execution_turn_id: [1mnull[22m,
+  selected_block_count: [1mnull[22m,
+  compacted_block_count: [1mnull[22m,
+  raw_trace_count: [1mnull[22m
+}
+AgentExternalEventNotifier (NotifierID: e7677505-3a88-4a50-96aa-1c6dbe1dc200, AgentID: recovery_tester_4919) emitted agent_compaction_status_updated. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: e7677505-3a88-4a50-96aa-1c6dbe1dc200, AgentID: recovery_tester_4919) emitted agent_status. Kwarg keys for emit: agent_id,payload
+compaction_started {
+  agent_id: [32m'recovery_tester_4919'[39m,
+  turn_id: [32m'turn_0004'[39m,
+  compaction_operation_id: [32m'compaction_operation_my8hvxec_1'[39m,
+  requested_turn_id: [32m'turn_0004'[39m,
+  execution_turn_id: [32m'turn_0004'[39m,
+  selected_block_count: [33m3[39m,
+  raw_trace_count: [33m3[39m,
+  phase: [32m'started'[39m
+}
+AgentExternalEventNotifier (NotifierID: e7677505-3a88-4a50-96aa-1c6dbe1dc200, AgentID: recovery_tester_4919) emitted agent_compaction_status_updated. Kwarg keys for emit: agent_id,payload
+
+stderr | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a run’s own page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+compaction_summary_attempt_failed {
+  agent_id: [32m'recovery_tester_4919'[39m,
+  compaction_operation_id: [32m'compaction_operation_my8hvxec_1'[39m,
+  mode: [32m'transcript'[39m,
+  attempt: [33m1[39m,
+  code: [32m'generation_failure'[39m
+}
+
+stderr | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a run’s own page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+compaction_summary_attempt_failed {
+  agent_id: [32m'recovery_tester_4919'[39m,
+  compaction_operation_id: [32m'compaction_operation_my8hvxec_1'[39m,
+  mode: [32m'transcript'[39m,
+  attempt: [33m2[39m,
+  code: [32m'generation_failure'[39m
+}
+
+stderr | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a run’s own page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+compaction_summary_attempt_failed {
+  agent_id: [32m'recovery_tester_4919'[39m,
+  compaction_operation_id: [32m'compaction_operation_my8hvxec_1'[39m,
+  mode: [32m'transcript'[39m,
+  attempt: [33m3[39m,
+  code: [32m'generation_failure'[39m
+}
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a run’s own page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+AgentExternalEventNotifier (NotifierID: e7677505-3a88-4a50-96aa-1c6dbe1dc200, AgentID: recovery_tester_4919) emitted agent_compaction_status_updated. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: e7677505-3a88-4a50-96aa-1c6dbe1dc200, AgentID: recovery_tester_4919) emitted agent_compaction_blocked. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: e7677505-3a88-4a50-96aa-1c6dbe1dc200, AgentID: recovery_tester_4919) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stderr | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a run’s own page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+compaction_failed {
+  agent_id: [32m'recovery_tester_4919'[39m,
+  turn_id: [32m'turn_0004'[39m,
+  compaction_operation_id: [32m'compaction_operation_my8hvxec_1'[39m,
+  requested_turn_id: [32m'turn_0004'[39m,
+  execution_turn_id: [32m'turn_0004'[39m,
+  selected_block_count: [33m3[39m,
+  raw_trace_count: [33m3[39m,
+  compaction_model_identifier: [32m'parent'[39m,
+  summarizer_provider: [32m'OPENAI'[39m,
+  compaction_invocation_id: [32m'compaction_compaction_operation_my8hvxec_1_3'[39m,
+  completion_status: [32m'unknown'[39m,
+  completion_reason: [1mnull[22m,
+  phase: [32m'failed'[39m,
+  error_message: [32m'Memory compaction failed [generation_failure]: controlled compaction failure'[39m
+}
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a run’s own page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+AgentExternalEventNotifier (NotifierID: e7677505-3a88-4a50-96aa-1c6dbe1dc200, AgentID: recovery_tester_4919) emitted agent_error_output_generation. Kwarg keys for emit: agent_id,payload
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a run’s own page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+AgentExternalEventNotifier (NotifierID: e7677505-3a88-4a50-96aa-1c6dbe1dc200, AgentID: recovery_tester_4919) emitted agent_compaction_blocked. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: e7677505-3a88-4a50-96aa-1c6dbe1dc200, AgentID: recovery_tester_4919) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a run’s own page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+Agent WebSocket connected
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a run’s own page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+Created agent session bc74cefb-de86-4f03-843c-359048db3b17 for run recovery_tester_4919
+Agent WebSocket connected: session=bc74cefb-de86-4f03-843c-359048db3b17, run=recovery_tester_4919
+
+stderr | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a run’s own page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/server-recovery-T7UDXV/raw_traces_manifest.json
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a run’s own page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+Agent WebSocket connected
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a run’s own page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+Created agent session c4bb2e53-401f-4f4d-952d-d36210baf021 for run recovery_tester_4919
+Agent WebSocket connected: session=c4bb2e53-401f-4f4d-952d-d36210baf021, run=recovery_tester_4919
+
+stderr | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a run’s own page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/server-recovery-T7UDXV/raw_traces_manifest.json
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a run’s own page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+AgentExternalEventNotifier (NotifierID: e7677505-3a88-4a50-96aa-1c6dbe1dc200, AgentID: recovery_tester_4919) emitted agent_compaction_resumed. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: e7677505-3a88-4a50-96aa-1c6dbe1dc200, AgentID: recovery_tester_4919) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a run’s own page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+AgentExternalEventNotifier (NotifierID: e7677505-3a88-4a50-96aa-1c6dbe1dc200, AgentID: recovery_tester_4919) emitted agent_compaction_resumed. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: e7677505-3a88-4a50-96aa-1c6dbe1dc200, AgentID: recovery_tester_4919) emitted agent_status. Kwarg keys for emit: agent_id,payload
+compaction_started {
+  agent_id: [32m'recovery_tester_4919'[39m,
+  turn_id: [32m'turn_0004'[39m,
+  compaction_operation_id: [32m'compaction_operation_my8hvxec_1'[39m,
+  requested_turn_id: [32m'turn_0004'[39m,
+  execution_turn_id: [32m'turn_0004'[39m,
+  selected_block_count: [33m3[39m,
+  raw_trace_count: [33m3[39m,
+  phase: [32m'started'[39m
+}
+AgentExternalEventNotifier (NotifierID: e7677505-3a88-4a50-96aa-1c6dbe1dc200, AgentID: recovery_tester_4919) emitted agent_compaction_status_updated. Kwarg keys for emit: agent_id,payload
+
+stderr | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a run’s own page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+compaction_summary_attempt_failed {
+  agent_id: [32m'recovery_tester_4919'[39m,
+  compaction_operation_id: [32m'compaction_operation_my8hvxec_1'[39m,
+  mode: [32m'transcript'[39m,
+  attempt: [33m1[39m,
+  code: [32m'generation_failure'[39m
+}
+
+stderr | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a run’s own page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+compaction_summary_attempt_failed {
+  agent_id: [32m'recovery_tester_4919'[39m,
+  compaction_operation_id: [32m'compaction_operation_my8hvxec_1'[39m,
+  mode: [32m'transcript'[39m,
+  attempt: [33m2[39m,
+  code: [32m'generation_failure'[39m
+}
+
+stderr | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a run’s own page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+compaction_summary_attempt_failed {
+  agent_id: [32m'recovery_tester_4919'[39m,
+  compaction_operation_id: [32m'compaction_operation_my8hvxec_1'[39m,
+  mode: [32m'transcript'[39m,
+  attempt: [33m3[39m,
+  code: [32m'generation_failure'[39m
+}
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a run’s own page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+AgentExternalEventNotifier (NotifierID: e7677505-3a88-4a50-96aa-1c6dbe1dc200, AgentID: recovery_tester_4919) emitted agent_compaction_status_updated. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: e7677505-3a88-4a50-96aa-1c6dbe1dc200, AgentID: recovery_tester_4919) emitted agent_compaction_blocked. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: e7677505-3a88-4a50-96aa-1c6dbe1dc200, AgentID: recovery_tester_4919) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stderr | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a run’s own page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+compaction_failed {
+  agent_id: [32m'recovery_tester_4919'[39m,
+  turn_id: [32m'turn_0004'[39m,
+  compaction_operation_id: [32m'compaction_operation_my8hvxec_1'[39m,
+  requested_turn_id: [32m'turn_0004'[39m,
+  execution_turn_id: [32m'turn_0004'[39m,
+  selected_block_count: [33m3[39m,
+  raw_trace_count: [33m3[39m,
+  compaction_model_identifier: [32m'parent'[39m,
+  summarizer_provider: [32m'OPENAI'[39m,
+  compaction_invocation_id: [32m'compaction_compaction_operation_my8hvxec_1_3'[39m,
+  completion_status: [32m'unknown'[39m,
+  completion_reason: [1mnull[22m,
+  phase: [32m'failed'[39m,
+  error_message: [32m'Memory compaction failed [generation_failure]: second controlled compaction failure'[39m
+}
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a run’s own page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+AgentExternalEventNotifier (NotifierID: e7677505-3a88-4a50-96aa-1c6dbe1dc200, AgentID: recovery_tester_4919) emitted agent_error_output_generation. Kwarg keys for emit: agent_id,payload
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a run’s own page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+AgentExternalEventNotifier (NotifierID: e7677505-3a88-4a50-96aa-1c6dbe1dc200, AgentID: recovery_tester_4919) emitted agent_compaction_blocked. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: e7677505-3a88-4a50-96aa-1c6dbe1dc200, AgentID: recovery_tester_4919) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a run’s own page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+Agent WebSocket connected
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a run’s own page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+Created agent session b47a56e2-b352-4b28-b4d1-ffdb21498010 for run recovery_tester_4919
+Agent WebSocket connected: session=b47a56e2-b352-4b28-b4d1-ffdb21498010, run=recovery_tester_4919
+
+stderr | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a run’s own page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/server-recovery-T7UDXV/raw_traces_manifest.json
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a run’s own page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+AgentExternalEventNotifier (NotifierID: e7677505-3a88-4a50-96aa-1c6dbe1dc200, AgentID: recovery_tester_4919) emitted agent_compaction_resumed. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: e7677505-3a88-4a50-96aa-1c6dbe1dc200, AgentID: recovery_tester_4919) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a run’s own page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+AgentExternalEventNotifier (NotifierID: e7677505-3a88-4a50-96aa-1c6dbe1dc200, AgentID: recovery_tester_4919) emitted agent_compaction_resumed. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: e7677505-3a88-4a50-96aa-1c6dbe1dc200, AgentID: recovery_tester_4919) emitted agent_status. Kwarg keys for emit: agent_id,payload
+compaction_started {
+  agent_id: [32m'recovery_tester_4919'[39m,
+  turn_id: [32m'turn_0004'[39m,
+  compaction_operation_id: [32m'compaction_operation_my8hvxec_1'[39m,
+  requested_turn_id: [32m'turn_0004'[39m,
+  execution_turn_id: [32m'turn_0004'[39m,
+  selected_block_count: [33m3[39m,
+  raw_trace_count: [33m3[39m,
+  phase: [32m'started'[39m
+}
+AgentExternalEventNotifier (NotifierID: e7677505-3a88-4a50-96aa-1c6dbe1dc200, AgentID: recovery_tester_4919) emitted agent_compaction_status_updated. Kwarg keys for emit: agent_id,payload
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a run’s own page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+compaction_completed {
+  agent_id: [32m'recovery_tester_4919'[39m,
+  turn_id: [32m'turn_0004'[39m,
+  compaction_operation_id: [32m'compaction_operation_my8hvxec_1'[39m,
+  requested_turn_id: [32m'turn_0004'[39m,
+  execution_turn_id: [32m'turn_0004'[39m,
+  selected_block_count: [33m3[39m,
+  raw_trace_count: [33m3[39m,
+  compaction_model_identifier: [32m'parent'[39m,
+  summarizer_provider: [32m'OPENAI'[39m,
+  compaction_invocation_id: [32m'compaction_compaction_operation_my8hvxec_1_1'[39m,
+  completion_status: [32m'unknown'[39m,
+  completion_reason: [1mnull[22m,
+  summary_char_count: [33m664[39m,
+  summary_token_count: [33m180[39m,
+  phase: [32m'completed'[39m,
+  compacted_block_count: [33m3[39m
+}
+AgentExternalEventNotifier (NotifierID: e7677505-3a88-4a50-96aa-1c6dbe1dc200, AgentID: recovery_tester_4919) emitted agent_compaction_status_updated. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: e7677505-3a88-4a50-96aa-1c6dbe1dc200, AgentID: recovery_tester_4919) emitted agent_compaction_resumed. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: e7677505-3a88-4a50-96aa-1c6dbe1dc200, AgentID: recovery_tester_4919) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stderr | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a run’s own page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+Failed to download from URL https://node.invalid/files/preview-image.svg: AxiosError: Failed to execute "fetch()" on "Window" with URL "https://node.invalid/files/preview-image.svg": getaddrinfo ENOTFOUND node.invalid
+
+stderr | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a run’s own page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+[media-input] The image input was invalid or empty and was omitted from this request.
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a run’s own page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+AgentExternalEventNotifier (NotifierID: e7677505-3a88-4a50-96aa-1c6dbe1dc200, AgentID: recovery_tester_4919) emitted agent_token_usage_updated. Kwarg keys for emit: agent_id,payload
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a run’s own page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+AgentExternalEventNotifier (NotifierID: e7677505-3a88-4a50-96aa-1c6dbe1dc200, AgentID: recovery_tester_4919) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a run’s own page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+AgentExternalEventNotifier (NotifierID: e7677505-3a88-4a50-96aa-1c6dbe1dc200, AgentID: recovery_tester_4919) emitted agent_data_assistant_complete_response. Kwarg keys for emit: agent_id,payload
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a run’s own page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+AgentExternalEventNotifier (NotifierID: e7677505-3a88-4a50-96aa-1c6dbe1dc200, AgentID: recovery_tester_4919) emitted agent_turn_completed. Kwarg keys for emit: agent_id,payload
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a run’s own page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+AgentExternalEventNotifier (NotifierID: e7677505-3a88-4a50-96aa-1c6dbe1dc200, AgentID: recovery_tester_4919) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a run’s own page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+AgentExternalEventNotifier (NotifierID: e7677505-3a88-4a50-96aa-1c6dbe1dc200, AgentID: recovery_tester_4919) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a run’s own page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-827-test-follow-ups/autobyteus-server-ts
+App data directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-827-test-follow-ups/autobyteus-server-ts
+
+stderr | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a run’s own page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+Failed to fold token usage event '0f217e54-5d32-4d65-8fe1-bb11267e0235' for run 'recovery_tester_4919': TokenUsageCapabilityUnavailableError: TOKEN_USAGE_CURRENT_SCHEMA_REQUIRED: Token usage current-schema readiness has not been initialized.
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a run’s own page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+AgentExternalEventNotifier (NotifierID: e7677505-3a88-4a50-96aa-1c6dbe1dc200, AgentID: recovery_tester_4919) emitted agent_turn_started. Kwarg keys for emit: agent_id,payload
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a run’s own page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+AgentExternalEventNotifier (NotifierID: e7677505-3a88-4a50-96aa-1c6dbe1dc200, AgentID: recovery_tester_4919) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a run’s own page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+AgentExternalEventNotifier (NotifierID: e7677505-3a88-4a50-96aa-1c6dbe1dc200, AgentID: recovery_tester_4919) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stderr | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a run’s own page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+Failed to download from URL https://node.invalid/files/preview-image.svg: AxiosError: Failed to execute "fetch()" on "Window" with URL "https://node.invalid/files/preview-image.svg": getaddrinfo ENOTFOUND node.invalid
+
+stderr | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a run’s own page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+[media-input] The image input was invalid or empty and was omitted from this request.
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a run’s own page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+AgentExternalEventNotifier (NotifierID: e7677505-3a88-4a50-96aa-1c6dbe1dc200, AgentID: recovery_tester_4919) emitted agent_token_usage_updated. Kwarg keys for emit: agent_id,payload
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a run’s own page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+AgentExternalEventNotifier (NotifierID: e7677505-3a88-4a50-96aa-1c6dbe1dc200, AgentID: recovery_tester_4919) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a run’s own page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+AgentExternalEventNotifier (NotifierID: e7677505-3a88-4a50-96aa-1c6dbe1dc200, AgentID: recovery_tester_4919) emitted agent_data_assistant_complete_response. Kwarg keys for emit: agent_id,payload
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a run’s own page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+AgentExternalEventNotifier (NotifierID: e7677505-3a88-4a50-96aa-1c6dbe1dc200, AgentID: recovery_tester_4919) emitted agent_turn_completed. Kwarg keys for emit: agent_id,payload
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a run’s own page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+AgentExternalEventNotifier (NotifierID: e7677505-3a88-4a50-96aa-1c6dbe1dc200, AgentID: recovery_tester_4919) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a run’s own page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+AgentExternalEventNotifier (NotifierID: e7677505-3a88-4a50-96aa-1c6dbe1dc200, AgentID: recovery_tester_4919) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stderr | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a run’s own page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+Failed to fold token usage event '150904ad-1262-4a8d-9b1a-9bf54f24f25e' for run 'recovery_tester_4919': TokenUsageCapabilityUnavailableError: TOKEN_USAGE_CURRENT_SCHEMA_REQUIRED: Token usage current-schema readiness has not been initialized.
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a run’s own page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+AgentExternalEventNotifier (NotifierID: e7677505-3a88-4a50-96aa-1c6dbe1dc200, AgentID: recovery_tester_4919) emitted agent_turn_started. Kwarg keys for emit: agent_id,payload
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a run’s own page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+AgentExternalEventNotifier (NotifierID: e7677505-3a88-4a50-96aa-1c6dbe1dc200, AgentID: recovery_tester_4919) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a run’s own page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+AgentExternalEventNotifier (NotifierID: e7677505-3a88-4a50-96aa-1c6dbe1dc200, AgentID: recovery_tester_4919) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stderr | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a run’s own page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+Failed to download from URL https://node.invalid/files/preview-image.svg: AxiosError: Failed to execute "fetch()" on "Window" with URL "https://node.invalid/files/preview-image.svg": getaddrinfo ENOTFOUND node.invalid
+
+stderr | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a run’s own page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+[media-input] The image input was invalid or empty and was omitted from this request.
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a run’s own page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+AgentExternalEventNotifier (NotifierID: e7677505-3a88-4a50-96aa-1c6dbe1dc200, AgentID: recovery_tester_4919) emitted agent_token_usage_updated. Kwarg keys for emit: agent_id,payload
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a run’s own page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+AgentExternalEventNotifier (NotifierID: e7677505-3a88-4a50-96aa-1c6dbe1dc200, AgentID: recovery_tester_4919) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a run’s own page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+AgentExternalEventNotifier (NotifierID: e7677505-3a88-4a50-96aa-1c6dbe1dc200, AgentID: recovery_tester_4919) emitted agent_data_assistant_complete_response. Kwarg keys for emit: agent_id,payload
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a run’s own page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+AgentExternalEventNotifier (NotifierID: e7677505-3a88-4a50-96aa-1c6dbe1dc200, AgentID: recovery_tester_4919) emitted agent_turn_completed. Kwarg keys for emit: agent_id,payload
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a run’s own page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+AgentExternalEventNotifier (NotifierID: e7677505-3a88-4a50-96aa-1c6dbe1dc200, AgentID: recovery_tester_4919) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a run’s own page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+AgentExternalEventNotifier (NotifierID: e7677505-3a88-4a50-96aa-1c6dbe1dc200, AgentID: recovery_tester_4919) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stderr | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a run’s own page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+Failed to fold token usage event 'c1b42460-0e06-402a-85f1-ea112ca0bd82' for run 'recovery_tester_4919': TokenUsageCapabilityUnavailableError: TOKEN_USAGE_CURRENT_SCHEMA_REQUIRED: Token usage current-schema readiness has not been initialized.
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a run’s own page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+Agent WebSocket connected
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a run’s own page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+Created agent session d856b189-2fd8-492a-93da-1687c2297668 for run recovery_tester_4919
+Agent WebSocket connected: session=d856b189-2fd8-492a-93da-1687c2297668, run=recovery_tester_4919
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a run’s own page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+Closed agent session 371cb9d8-a383-4684-bc7b-852c9fe8e46a
+Agent WebSocket disconnected: 371cb9d8-a383-4684-bc7b-852c9fe8e46a
+Closed agent session bc74cefb-de86-4f03-843c-359048db3b17
+Agent WebSocket disconnected: bc74cefb-de86-4f03-843c-359048db3b17
+Closed agent session c4bb2e53-401f-4f4d-952d-d36210baf021
+Agent WebSocket disconnected: c4bb2e53-401f-4f4d-952d-d36210baf021
+Closed agent session b47a56e2-b352-4b28-b4d1-ffdb21498010
+Agent WebSocket disconnected: b47a56e2-b352-4b28-b4d1-ffdb21498010
+Closed agent session d856b189-2fd8-492a-93da-1687c2297668
+Agent WebSocket disconnected: d856b189-2fd8-492a-93da-1687c2297668
+Agent 'recovery_tester_4919' requesting runtime to stop (timeout: 2s).
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a run’s own page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+AgentExternalEventNotifier (NotifierID: e7677505-3a88-4a50-96aa-1c6dbe1dc200, AgentID: recovery_tester_4919) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a run’s own page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+AgentWorker 'recovery_tester_4919': Stop requested.
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a run’s own page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+AgentExternalEventNotifier (NotifierID: e7677505-3a88-4a50-96aa-1c6dbe1dc200, AgentID: recovery_tester_4919) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a run’s own page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+AgentWorker 'recovery_tester_4919' asyncRun() loop has finished.
+AgentWorker 'recovery_tester_4919': Running shutdown sequence on worker loop.
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a run’s own page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+AgentWorker 'recovery_tester_4919': Shutdown resource cleanup completed successfully.
+AgentWorker 'recovery_tester_4919': Shutdown sequence completed.
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a run’s own page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+Unregistered AgentContext for agent_id 'recovery_tester_4919'.
+AgentRuntime for 'recovery_tester_4919': Context unregistered.
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a run’s own page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+AgentRuntime for 'recovery_tester_4919' stop() method completed.
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a Team member’s page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+AgentRuntimeState initialized for agent_id 'recovery_tester_1441'. Initial status: uninitialized. Workspace linked. AgentEventInbox pending initialization. Output data via notifier.
+Agent 'recovery_tester_1441': No tools provided in config.
+Agent 'recovery_tester_1441': LLM instance 'Parent' and 0 tools prepared and stored in state.
+AgentContext composed for agent_id 'recovery_tester_1441'. Config and State linked.
+Instantiating AgentRuntime for agent_id: 'recovery_tester_1441' with config: 'recovery'.
+AgentWorker initialized for agent_id 'recovery_tester_1441'.
+Registered AgentContext for agent_id 'recovery_tester_1441'. Total registered contexts: 1
+AgentRuntime initialized for agent_id 'recovery_tester_1441'. Context registered.
+Agent facade initialized for agent_id 'recovery_tester_1441'.
+Agent 'recovery_tester_1441' created and stored successfully.
+Agent 'recovery_tester_1441' requesting runtime to start.
+AgentRuntime for 'recovery_tester_1441': Starting worker.
+AgentWorker 'recovery_tester_1441': Starting...
+AgentWorker 'recovery_tester_1441' asyncRun(): Starting.
+Agent 'recovery_tester_1441': Runtime init completed (event store initialized).
+Agent 'recovery_tester_1441': Runtime init completed (status deriver initialized).
+Agent 'recovery_tester_1441': Runtime init completed (AgentEventInbox initialized).
+Agent 'recovery_tester_1441': Runtime init completed (AgentEventScheduler initialized).
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a Team member’s page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+Agent 'recovery_tester_1441': Starting direct runtime bootstrap lifecycle.
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a Team member’s page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+AgentExternalEventNotifier (NotifierID: 4f953582-c810-46dc-a474-a064a47a37d9, AgentID: recovery_tester_1441) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a Team member’s page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+Agent 'recovery_tester_1441': Bootstrapper starting direct lifecycle execution.
+Agent 'recovery_tester_1441': Running bootstrap step 0 (McpServerPrewarmingStep).
+Agent 'recovery_tester_1441': Executing McpServerPrewarmingStep.
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a Team member’s page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+Agent 'recovery_tester_1441': Running bootstrap step 1 (SystemPromptProcessingStep).
+Agent 'recovery_tester_1441': Executing SystemPromptProcessingStep.
+Agent 'recovery_tester_1441': No configured skills. Skipping skill catalog.
+Agent 'recovery_tester_1441': Final processed system prompt configured and captured. Trace ID: rt_1798535988335_f639ed4f-dddf-4c1c-a866-711e88feaa09. Final length: 28.
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a Team member’s page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+Agent 'recovery_tester_1441': Running bootstrap step 2 (WorkingContextSnapshotRestoreStep).
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a Team member’s page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+AgentExternalEventNotifier (NotifierID: 4f953582-c810-46dc-a474-a064a47a37d9, AgentID: recovery_tester_1441) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a Team member’s page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+AgentWorker 'recovery_tester_1441' initialized successfully. Entering main event scheduler loop.
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a Team member’s page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+AgentEventStream (ID: 5df9e576-c1fc-4fae-a1cf-ce33c849c6e0) initialized for agent_id 'recovery_tester_1441'. Subscribed to notifier.
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a Team member’s page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+AgentExternalEventNotifier (NotifierID: 4f953582-c810-46dc-a474-a064a47a37d9, AgentID: recovery_tester_1441) emitted agent_turn_started. Kwarg keys for emit: agent_id,payload
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a Team member’s page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+AgentExternalEventNotifier (NotifierID: 4f953582-c810-46dc-a474-a064a47a37d9, AgentID: recovery_tester_1441) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a Team member’s page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+AgentExternalEventNotifier (NotifierID: 4f953582-c810-46dc-a474-a064a47a37d9, AgentID: recovery_tester_1441) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a Team member’s page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+AgentExternalEventNotifier (NotifierID: 4f953582-c810-46dc-a474-a064a47a37d9, AgentID: recovery_tester_1441) emitted agent_token_usage_updated. Kwarg keys for emit: agent_id,payload
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a Team member’s page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+AgentExternalEventNotifier (NotifierID: 4f953582-c810-46dc-a474-a064a47a37d9, AgentID: recovery_tester_1441) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a Team member’s page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+AgentExternalEventNotifier (NotifierID: 4f953582-c810-46dc-a474-a064a47a37d9, AgentID: recovery_tester_1441) emitted agent_data_assistant_complete_response. Kwarg keys for emit: agent_id,payload
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a Team member’s page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+AgentExternalEventNotifier (NotifierID: 4f953582-c810-46dc-a474-a064a47a37d9, AgentID: recovery_tester_1441) emitted agent_turn_completed. Kwarg keys for emit: agent_id,payload
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a Team member’s page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+AgentExternalEventNotifier (NotifierID: 4f953582-c810-46dc-a474-a064a47a37d9, AgentID: recovery_tester_1441) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a Team member’s page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+AgentExternalEventNotifier (NotifierID: 4f953582-c810-46dc-a474-a064a47a37d9, AgentID: recovery_tester_1441) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stderr | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a Team member’s page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+Failed to fold token usage event '6f4a3fe8-d692-44c9-a16d-871023c982cd' for run 'recovery_tester_1441': TokenUsageCapabilityUnavailableError: TOKEN_USAGE_CURRENT_SCHEMA_REQUIRED: Token usage current-schema readiness has not been initialized.
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a Team member’s page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+AgentExternalEventNotifier (NotifierID: 4f953582-c810-46dc-a474-a064a47a37d9, AgentID: recovery_tester_1441) emitted agent_turn_started. Kwarg keys for emit: agent_id,payload
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a Team member’s page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+AgentExternalEventNotifier (NotifierID: 4f953582-c810-46dc-a474-a064a47a37d9, AgentID: recovery_tester_1441) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a Team member’s page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+AgentExternalEventNotifier (NotifierID: 4f953582-c810-46dc-a474-a064a47a37d9, AgentID: recovery_tester_1441) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a Team member’s page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+AgentExternalEventNotifier (NotifierID: 4f953582-c810-46dc-a474-a064a47a37d9, AgentID: recovery_tester_1441) emitted agent_token_usage_updated. Kwarg keys for emit: agent_id,payload
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a Team member’s page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+AgentExternalEventNotifier (NotifierID: 4f953582-c810-46dc-a474-a064a47a37d9, AgentID: recovery_tester_1441) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a Team member’s page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+AgentExternalEventNotifier (NotifierID: 4f953582-c810-46dc-a474-a064a47a37d9, AgentID: recovery_tester_1441) emitted agent_data_assistant_complete_response. Kwarg keys for emit: agent_id,payload
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a Team member’s page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+AgentExternalEventNotifier (NotifierID: 4f953582-c810-46dc-a474-a064a47a37d9, AgentID: recovery_tester_1441) emitted agent_turn_completed. Kwarg keys for emit: agent_id,payload
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a Team member’s page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+AgentExternalEventNotifier (NotifierID: 4f953582-c810-46dc-a474-a064a47a37d9, AgentID: recovery_tester_1441) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a Team member’s page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+AgentExternalEventNotifier (NotifierID: 4f953582-c810-46dc-a474-a064a47a37d9, AgentID: recovery_tester_1441) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stderr | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a Team member’s page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+Failed to fold token usage event 'c2aded2d-c7cd-419f-8590-a5522ead4e2c' for run 'recovery_tester_1441': TokenUsageCapabilityUnavailableError: TOKEN_USAGE_CURRENT_SCHEMA_REQUIRED: Token usage current-schema readiness has not been initialized.
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a Team member’s page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+AgentExternalEventNotifier (NotifierID: 4f953582-c810-46dc-a474-a064a47a37d9, AgentID: recovery_tester_1441) emitted agent_turn_started. Kwarg keys for emit: agent_id,payload
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a Team member’s page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+AgentExternalEventNotifier (NotifierID: 4f953582-c810-46dc-a474-a064a47a37d9, AgentID: recovery_tester_1441) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a Team member’s page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+AgentExternalEventNotifier (NotifierID: 4f953582-c810-46dc-a474-a064a47a37d9, AgentID: recovery_tester_1441) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a Team member’s page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+AgentExternalEventNotifier (NotifierID: 4f953582-c810-46dc-a474-a064a47a37d9, AgentID: recovery_tester_1441) emitted agent_token_usage_updated. Kwarg keys for emit: agent_id,payload
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a Team member’s page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+AgentExternalEventNotifier (NotifierID: 4f953582-c810-46dc-a474-a064a47a37d9, AgentID: recovery_tester_1441) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a Team member’s page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+AgentExternalEventNotifier (NotifierID: 4f953582-c810-46dc-a474-a064a47a37d9, AgentID: recovery_tester_1441) emitted agent_data_assistant_complete_response. Kwarg keys for emit: agent_id,payload
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a Team member’s page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+AgentExternalEventNotifier (NotifierID: 4f953582-c810-46dc-a474-a064a47a37d9, AgentID: recovery_tester_1441) emitted agent_turn_completed. Kwarg keys for emit: agent_id,payload
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a Team member’s page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+AgentExternalEventNotifier (NotifierID: 4f953582-c810-46dc-a474-a064a47a37d9, AgentID: recovery_tester_1441) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a Team member’s page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+AgentExternalEventNotifier (NotifierID: 4f953582-c810-46dc-a474-a064a47a37d9, AgentID: recovery_tester_1441) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stderr | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a Team member’s page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+Failed to fold token usage event '2d0f898b-1c38-4d21-8bba-aae5f805297b' for run 'recovery_tester_1441': TokenUsageCapabilityUnavailableError: TOKEN_USAGE_CURRENT_SCHEMA_REQUIRED: Token usage current-schema readiness has not been initialized.
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a Team member’s page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+Agent WebSocket connected
+
+stderr | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a Team member’s page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/server-recovery-S9zHAG/raw_traces_manifest.json
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a Team member’s page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+Created agent session ee80652b-be79-49e6-a6ab-62d962b078ea for run recovery_tester_1441
+Agent WebSocket connected: session=ee80652b-be79-49e6-a6ab-62d962b078ea, run=recovery_tester_1441
+
+stderr | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a Team member’s page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/server-recovery-S9zHAG/raw_traces_manifest.json
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a Team member’s page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+AgentExternalEventNotifier (NotifierID: 4f953582-c810-46dc-a474-a064a47a37d9, AgentID: recovery_tester_1441) emitted agent_turn_started. Kwarg keys for emit: agent_id,payload
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a Team member’s page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+AgentExternalEventNotifier (NotifierID: 4f953582-c810-46dc-a474-a064a47a37d9, AgentID: recovery_tester_1441) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a Team member’s page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+AgentExternalEventNotifier (NotifierID: 4f953582-c810-46dc-a474-a064a47a37d9, AgentID: recovery_tester_1441) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a Team member’s page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+compaction_requested {
+  agent_id: [32m'recovery_tester_1441'[39m,
+  phase: [32m'requested'[39m,
+  turn_id: [32m'turn_0004'[39m,
+  compaction_operation_id: [32m'compaction_operation_my8hw2ci_1'[39m,
+  requested_turn_id: [32m'turn_0004'[39m,
+  execution_turn_id: [1mnull[22m,
+  selected_block_count: [1mnull[22m,
+  compacted_block_count: [1mnull[22m,
+  raw_trace_count: [1mnull[22m
+}
+AgentExternalEventNotifier (NotifierID: 4f953582-c810-46dc-a474-a064a47a37d9, AgentID: recovery_tester_1441) emitted agent_compaction_status_updated. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 4f953582-c810-46dc-a474-a064a47a37d9, AgentID: recovery_tester_1441) emitted agent_status. Kwarg keys for emit: agent_id,payload
+compaction_started {
+  agent_id: [32m'recovery_tester_1441'[39m,
+  turn_id: [32m'turn_0004'[39m,
+  compaction_operation_id: [32m'compaction_operation_my8hw2ci_1'[39m,
+  requested_turn_id: [32m'turn_0004'[39m,
+  execution_turn_id: [32m'turn_0004'[39m,
+  selected_block_count: [33m3[39m,
+  raw_trace_count: [33m3[39m,
+  phase: [32m'started'[39m
+}
+AgentExternalEventNotifier (NotifierID: 4f953582-c810-46dc-a474-a064a47a37d9, AgentID: recovery_tester_1441) emitted agent_compaction_status_updated. Kwarg keys for emit: agent_id,payload
+
+stderr | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a Team member’s page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+compaction_summary_attempt_failed {
+  agent_id: [32m'recovery_tester_1441'[39m,
+  compaction_operation_id: [32m'compaction_operation_my8hw2ci_1'[39m,
+  mode: [32m'transcript'[39m,
+  attempt: [33m1[39m,
+  code: [32m'generation_failure'[39m
+}
+
+stderr | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a Team member’s page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+compaction_summary_attempt_failed {
+  agent_id: [32m'recovery_tester_1441'[39m,
+  compaction_operation_id: [32m'compaction_operation_my8hw2ci_1'[39m,
+  mode: [32m'transcript'[39m,
+  attempt: [33m2[39m,
+  code: [32m'generation_failure'[39m
+}
+
+stderr | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a Team member’s page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+compaction_summary_attempt_failed {
+  agent_id: [32m'recovery_tester_1441'[39m,
+  compaction_operation_id: [32m'compaction_operation_my8hw2ci_1'[39m,
+  mode: [32m'transcript'[39m,
+  attempt: [33m3[39m,
+  code: [32m'generation_failure'[39m
+}
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a Team member’s page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+AgentExternalEventNotifier (NotifierID: 4f953582-c810-46dc-a474-a064a47a37d9, AgentID: recovery_tester_1441) emitted agent_compaction_status_updated. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 4f953582-c810-46dc-a474-a064a47a37d9, AgentID: recovery_tester_1441) emitted agent_compaction_blocked. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 4f953582-c810-46dc-a474-a064a47a37d9, AgentID: recovery_tester_1441) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stderr | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a Team member’s page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+compaction_failed {
+  agent_id: [32m'recovery_tester_1441'[39m,
+  turn_id: [32m'turn_0004'[39m,
+  compaction_operation_id: [32m'compaction_operation_my8hw2ci_1'[39m,
+  requested_turn_id: [32m'turn_0004'[39m,
+  execution_turn_id: [32m'turn_0004'[39m,
+  selected_block_count: [33m3[39m,
+  raw_trace_count: [33m3[39m,
+  compaction_model_identifier: [32m'parent'[39m,
+  summarizer_provider: [32m'OPENAI'[39m,
+  compaction_invocation_id: [32m'compaction_compaction_operation_my8hw2ci_1_3'[39m,
+  completion_status: [32m'unknown'[39m,
+  completion_reason: [1mnull[22m,
+  phase: [32m'failed'[39m,
+  error_message: [32m'Memory compaction failed [generation_failure]: controlled compaction failure'[39m
+}
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a Team member’s page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+AgentExternalEventNotifier (NotifierID: 4f953582-c810-46dc-a474-a064a47a37d9, AgentID: recovery_tester_1441) emitted agent_error_output_generation. Kwarg keys for emit: agent_id,payload
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a Team member’s page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+AgentExternalEventNotifier (NotifierID: 4f953582-c810-46dc-a474-a064a47a37d9, AgentID: recovery_tester_1441) emitted agent_compaction_blocked. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 4f953582-c810-46dc-a474-a064a47a37d9, AgentID: recovery_tester_1441) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a Team member’s page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+Agent WebSocket connected
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a Team member’s page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+Created agent session a115336f-274b-4fee-b394-b8cd1659bddd for run recovery_tester_1441
+Agent WebSocket connected: session=a115336f-274b-4fee-b394-b8cd1659bddd, run=recovery_tester_1441
+
+stderr | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a Team member’s page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/server-recovery-S9zHAG/raw_traces_manifest.json
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a Team member’s page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+Agent WebSocket connected
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a Team member’s page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+Created agent session a666c506-08a9-4b38-a495-f661aeed2ae1 for run recovery_tester_1441
+Agent WebSocket connected: session=a666c506-08a9-4b38-a495-f661aeed2ae1, run=recovery_tester_1441
+
+stderr | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a Team member’s page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/server-recovery-S9zHAG/raw_traces_manifest.json
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a Team member’s page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+AgentExternalEventNotifier (NotifierID: 4f953582-c810-46dc-a474-a064a47a37d9, AgentID: recovery_tester_1441) emitted agent_compaction_resumed. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 4f953582-c810-46dc-a474-a064a47a37d9, AgentID: recovery_tester_1441) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a Team member’s page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+AgentExternalEventNotifier (NotifierID: 4f953582-c810-46dc-a474-a064a47a37d9, AgentID: recovery_tester_1441) emitted agent_compaction_resumed. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 4f953582-c810-46dc-a474-a064a47a37d9, AgentID: recovery_tester_1441) emitted agent_status. Kwarg keys for emit: agent_id,payload
+compaction_started {
+  agent_id: [32m'recovery_tester_1441'[39m,
+  turn_id: [32m'turn_0004'[39m,
+  compaction_operation_id: [32m'compaction_operation_my8hw2ci_1'[39m,
+  requested_turn_id: [32m'turn_0004'[39m,
+  execution_turn_id: [32m'turn_0004'[39m,
+  selected_block_count: [33m3[39m,
+  raw_trace_count: [33m3[39m,
+  phase: [32m'started'[39m
+}
+AgentExternalEventNotifier (NotifierID: 4f953582-c810-46dc-a474-a064a47a37d9, AgentID: recovery_tester_1441) emitted agent_compaction_status_updated. Kwarg keys for emit: agent_id,payload
+
+stderr | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a Team member’s page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+compaction_summary_attempt_failed {
+  agent_id: [32m'recovery_tester_1441'[39m,
+  compaction_operation_id: [32m'compaction_operation_my8hw2ci_1'[39m,
+  mode: [32m'transcript'[39m,
+  attempt: [33m1[39m,
+  code: [32m'generation_failure'[39m
+}
+
+stderr | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a Team member’s page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+compaction_summary_attempt_failed {
+  agent_id: [32m'recovery_tester_1441'[39m,
+  compaction_operation_id: [32m'compaction_operation_my8hw2ci_1'[39m,
+  mode: [32m'transcript'[39m,
+  attempt: [33m2[39m,
+  code: [32m'generation_failure'[39m
+}
+
+stderr | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a Team member’s page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+compaction_summary_attempt_failed {
+  agent_id: [32m'recovery_tester_1441'[39m,
+  compaction_operation_id: [32m'compaction_operation_my8hw2ci_1'[39m,
+  mode: [32m'transcript'[39m,
+  attempt: [33m3[39m,
+  code: [32m'generation_failure'[39m
+}
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a Team member’s page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+AgentExternalEventNotifier (NotifierID: 4f953582-c810-46dc-a474-a064a47a37d9, AgentID: recovery_tester_1441) emitted agent_compaction_status_updated. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 4f953582-c810-46dc-a474-a064a47a37d9, AgentID: recovery_tester_1441) emitted agent_compaction_blocked. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 4f953582-c810-46dc-a474-a064a47a37d9, AgentID: recovery_tester_1441) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stderr | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a Team member’s page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+compaction_failed {
+  agent_id: [32m'recovery_tester_1441'[39m,
+  turn_id: [32m'turn_0004'[39m,
+  compaction_operation_id: [32m'compaction_operation_my8hw2ci_1'[39m,
+  requested_turn_id: [32m'turn_0004'[39m,
+  execution_turn_id: [32m'turn_0004'[39m,
+  selected_block_count: [33m3[39m,
+  raw_trace_count: [33m3[39m,
+  compaction_model_identifier: [32m'parent'[39m,
+  summarizer_provider: [32m'OPENAI'[39m,
+  compaction_invocation_id: [32m'compaction_compaction_operation_my8hw2ci_1_3'[39m,
+  completion_status: [32m'unknown'[39m,
+  completion_reason: [1mnull[22m,
+  phase: [32m'failed'[39m,
+  error_message: [32m'Memory compaction failed [generation_failure]: second controlled compaction failure'[39m
+}
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a Team member’s page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+AgentExternalEventNotifier (NotifierID: 4f953582-c810-46dc-a474-a064a47a37d9, AgentID: recovery_tester_1441) emitted agent_error_output_generation. Kwarg keys for emit: agent_id,payload
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a Team member’s page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+AgentExternalEventNotifier (NotifierID: 4f953582-c810-46dc-a474-a064a47a37d9, AgentID: recovery_tester_1441) emitted agent_compaction_blocked. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 4f953582-c810-46dc-a474-a064a47a37d9, AgentID: recovery_tester_1441) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a Team member’s page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+Agent WebSocket connected
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a Team member’s page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+Created agent session a08a838e-880f-4f9b-9efe-5f592ae40d19 for run recovery_tester_1441
+Agent WebSocket connected: session=a08a838e-880f-4f9b-9efe-5f592ae40d19, run=recovery_tester_1441
+
+stderr | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a Team member’s page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/server-recovery-S9zHAG/raw_traces_manifest.json
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a Team member’s page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+AgentExternalEventNotifier (NotifierID: 4f953582-c810-46dc-a474-a064a47a37d9, AgentID: recovery_tester_1441) emitted agent_compaction_resumed. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 4f953582-c810-46dc-a474-a064a47a37d9, AgentID: recovery_tester_1441) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a Team member’s page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+AgentExternalEventNotifier (NotifierID: 4f953582-c810-46dc-a474-a064a47a37d9, AgentID: recovery_tester_1441) emitted agent_compaction_resumed. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 4f953582-c810-46dc-a474-a064a47a37d9, AgentID: recovery_tester_1441) emitted agent_status. Kwarg keys for emit: agent_id,payload
+compaction_started {
+  agent_id: [32m'recovery_tester_1441'[39m,
+  turn_id: [32m'turn_0004'[39m,
+  compaction_operation_id: [32m'compaction_operation_my8hw2ci_1'[39m,
+  requested_turn_id: [32m'turn_0004'[39m,
+  execution_turn_id: [32m'turn_0004'[39m,
+  selected_block_count: [33m3[39m,
+  raw_trace_count: [33m3[39m,
+  phase: [32m'started'[39m
+}
+AgentExternalEventNotifier (NotifierID: 4f953582-c810-46dc-a474-a064a47a37d9, AgentID: recovery_tester_1441) emitted agent_compaction_status_updated. Kwarg keys for emit: agent_id,payload
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a Team member’s page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+compaction_completed {
+  agent_id: [32m'recovery_tester_1441'[39m,
+  turn_id: [32m'turn_0004'[39m,
+  compaction_operation_id: [32m'compaction_operation_my8hw2ci_1'[39m,
+  requested_turn_id: [32m'turn_0004'[39m,
+  execution_turn_id: [32m'turn_0004'[39m,
+  selected_block_count: [33m3[39m,
+  raw_trace_count: [33m3[39m,
+  compaction_model_identifier: [32m'parent'[39m,
+  summarizer_provider: [32m'OPENAI'[39m,
+  compaction_invocation_id: [32m'compaction_compaction_operation_my8hw2ci_1_1'[39m,
+  completion_status: [32m'unknown'[39m,
+  completion_reason: [1mnull[22m,
+  summary_char_count: [33m664[39m,
+  summary_token_count: [33m180[39m,
+  phase: [32m'completed'[39m,
+  compacted_block_count: [33m3[39m
+}
+AgentExternalEventNotifier (NotifierID: 4f953582-c810-46dc-a474-a064a47a37d9, AgentID: recovery_tester_1441) emitted agent_compaction_status_updated. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 4f953582-c810-46dc-a474-a064a47a37d9, AgentID: recovery_tester_1441) emitted agent_compaction_resumed. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 4f953582-c810-46dc-a474-a064a47a37d9, AgentID: recovery_tester_1441) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stderr | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a Team member’s page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+Failed to download from URL https://node.invalid/files/preview-image.svg: AxiosError: Failed to execute "fetch()" on "Window" with URL "https://node.invalid/files/preview-image.svg": getaddrinfo ENOTFOUND node.invalid
+
+stderr | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a Team member’s page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+[media-input] The image input was invalid or empty and was omitted from this request.
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a Team member’s page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+AgentExternalEventNotifier (NotifierID: 4f953582-c810-46dc-a474-a064a47a37d9, AgentID: recovery_tester_1441) emitted agent_token_usage_updated. Kwarg keys for emit: agent_id,payload
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a Team member’s page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+AgentExternalEventNotifier (NotifierID: 4f953582-c810-46dc-a474-a064a47a37d9, AgentID: recovery_tester_1441) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a Team member’s page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+AgentExternalEventNotifier (NotifierID: 4f953582-c810-46dc-a474-a064a47a37d9, AgentID: recovery_tester_1441) emitted agent_data_assistant_complete_response. Kwarg keys for emit: agent_id,payload
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a Team member’s page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+AgentExternalEventNotifier (NotifierID: 4f953582-c810-46dc-a474-a064a47a37d9, AgentID: recovery_tester_1441) emitted agent_turn_completed. Kwarg keys for emit: agent_id,payload
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a Team member’s page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+AgentExternalEventNotifier (NotifierID: 4f953582-c810-46dc-a474-a064a47a37d9, AgentID: recovery_tester_1441) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a Team member’s page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+AgentExternalEventNotifier (NotifierID: 4f953582-c810-46dc-a474-a064a47a37d9, AgentID: recovery_tester_1441) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stderr | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a Team member’s page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+Failed to fold token usage event '28243dd8-56c8-499b-bc27-57e154a199b4' for run 'recovery_tester_1441': TokenUsageCapabilityUnavailableError: TOKEN_USAGE_CURRENT_SCHEMA_REQUIRED: Token usage current-schema readiness has not been initialized.
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a Team member’s page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+AgentExternalEventNotifier (NotifierID: 4f953582-c810-46dc-a474-a064a47a37d9, AgentID: recovery_tester_1441) emitted agent_turn_started. Kwarg keys for emit: agent_id,payload
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a Team member’s page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+AgentExternalEventNotifier (NotifierID: 4f953582-c810-46dc-a474-a064a47a37d9, AgentID: recovery_tester_1441) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a Team member’s page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+AgentExternalEventNotifier (NotifierID: 4f953582-c810-46dc-a474-a064a47a37d9, AgentID: recovery_tester_1441) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stderr | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a Team member’s page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+Failed to download from URL https://node.invalid/files/preview-image.svg: AxiosError: Failed to execute "fetch()" on "Window" with URL "https://node.invalid/files/preview-image.svg": getaddrinfo ENOTFOUND node.invalid
+
+stderr | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a Team member’s page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+[media-input] The image input was invalid or empty and was omitted from this request.
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a Team member’s page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+AgentExternalEventNotifier (NotifierID: 4f953582-c810-46dc-a474-a064a47a37d9, AgentID: recovery_tester_1441) emitted agent_token_usage_updated. Kwarg keys for emit: agent_id,payload
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a Team member’s page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+AgentExternalEventNotifier (NotifierID: 4f953582-c810-46dc-a474-a064a47a37d9, AgentID: recovery_tester_1441) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a Team member’s page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+AgentExternalEventNotifier (NotifierID: 4f953582-c810-46dc-a474-a064a47a37d9, AgentID: recovery_tester_1441) emitted agent_data_assistant_complete_response. Kwarg keys for emit: agent_id,payload
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a Team member’s page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+AgentExternalEventNotifier (NotifierID: 4f953582-c810-46dc-a474-a064a47a37d9, AgentID: recovery_tester_1441) emitted agent_turn_completed. Kwarg keys for emit: agent_id,payload
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a Team member’s page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+AgentExternalEventNotifier (NotifierID: 4f953582-c810-46dc-a474-a064a47a37d9, AgentID: recovery_tester_1441) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a Team member’s page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+AgentExternalEventNotifier (NotifierID: 4f953582-c810-46dc-a474-a064a47a37d9, AgentID: recovery_tester_1441) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stderr | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a Team member’s page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+Failed to fold token usage event '1aad10ec-0fa1-4399-a52d-5354e439928e' for run 'recovery_tester_1441': TokenUsageCapabilityUnavailableError: TOKEN_USAGE_CURRENT_SCHEMA_REQUIRED: Token usage current-schema readiness has not been initialized.
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a Team member’s page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+AgentExternalEventNotifier (NotifierID: 4f953582-c810-46dc-a474-a064a47a37d9, AgentID: recovery_tester_1441) emitted agent_turn_started. Kwarg keys for emit: agent_id,payload
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a Team member’s page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+AgentExternalEventNotifier (NotifierID: 4f953582-c810-46dc-a474-a064a47a37d9, AgentID: recovery_tester_1441) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a Team member’s page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+AgentExternalEventNotifier (NotifierID: 4f953582-c810-46dc-a474-a064a47a37d9, AgentID: recovery_tester_1441) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stderr | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a Team member’s page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+Failed to download from URL https://node.invalid/files/preview-image.svg: AxiosError: Failed to execute "fetch()" on "Window" with URL "https://node.invalid/files/preview-image.svg": getaddrinfo ENOTFOUND node.invalid
+
+stderr | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a Team member’s page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+[media-input] The image input was invalid or empty and was omitted from this request.
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a Team member’s page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+AgentExternalEventNotifier (NotifierID: 4f953582-c810-46dc-a474-a064a47a37d9, AgentID: recovery_tester_1441) emitted agent_token_usage_updated. Kwarg keys for emit: agent_id,payload
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a Team member’s page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+AgentExternalEventNotifier (NotifierID: 4f953582-c810-46dc-a474-a064a47a37d9, AgentID: recovery_tester_1441) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a Team member’s page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+AgentExternalEventNotifier (NotifierID: 4f953582-c810-46dc-a474-a064a47a37d9, AgentID: recovery_tester_1441) emitted agent_data_assistant_complete_response. Kwarg keys for emit: agent_id,payload
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a Team member’s page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+AgentExternalEventNotifier (NotifierID: 4f953582-c810-46dc-a474-a064a47a37d9, AgentID: recovery_tester_1441) emitted agent_turn_completed. Kwarg keys for emit: agent_id,payload
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a Team member’s page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+AgentExternalEventNotifier (NotifierID: 4f953582-c810-46dc-a474-a064a47a37d9, AgentID: recovery_tester_1441) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a Team member’s page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+AgentExternalEventNotifier (NotifierID: 4f953582-c810-46dc-a474-a064a47a37d9, AgentID: recovery_tester_1441) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stderr | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a Team member’s page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+Failed to fold token usage event '342f3c01-331f-4de2-9359-3aad407775de' for run 'recovery_tester_1441': TokenUsageCapabilityUnavailableError: TOKEN_USAGE_CURRENT_SCHEMA_REQUIRED: Token usage current-schema readiness has not been initialized.
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a Team member’s page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+Agent WebSocket connected
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a Team member’s page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+Created agent session 54621978-2cbd-41b7-814a-8b9d7916fdc9 for run recovery_tester_1441
+Agent WebSocket connected: session=54621978-2cbd-41b7-814a-8b9d7916fdc9, run=recovery_tester_1441
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a Team member’s page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+Closed agent session ee80652b-be79-49e6-a6ab-62d962b078ea
+Agent WebSocket disconnected: ee80652b-be79-49e6-a6ab-62d962b078ea
+Closed agent session a115336f-274b-4fee-b394-b8cd1659bddd
+Agent WebSocket disconnected: a115336f-274b-4fee-b394-b8cd1659bddd
+Closed agent session a666c506-08a9-4b38-a495-f661aeed2ae1
+Agent WebSocket disconnected: a666c506-08a9-4b38-a495-f661aeed2ae1
+Closed agent session a08a838e-880f-4f9b-9efe-5f592ae40d19
+Agent WebSocket disconnected: a08a838e-880f-4f9b-9efe-5f592ae40d19
+Closed agent session 54621978-2cbd-41b7-814a-8b9d7916fdc9
+Agent WebSocket disconnected: 54621978-2cbd-41b7-814a-8b9d7916fdc9
+Agent 'recovery_tester_1441' requesting runtime to stop (timeout: 2s).
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a Team member’s page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+AgentExternalEventNotifier (NotifierID: 4f953582-c810-46dc-a474-a064a47a37d9, AgentID: recovery_tester_1441) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a Team member’s page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+AgentWorker 'recovery_tester_1441': Stop requested.
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a Team member’s page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+AgentExternalEventNotifier (NotifierID: 4f953582-c810-46dc-a474-a064a47a37d9, AgentID: recovery_tester_1441) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a Team member’s page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+AgentWorker 'recovery_tester_1441' asyncRun() loop has finished.
+AgentWorker 'recovery_tester_1441': Running shutdown sequence on worker loop.
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a Team member’s page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+AgentWorker 'recovery_tester_1441': Shutdown resource cleanup completed successfully.
+AgentWorker 'recovery_tester_1441': Shutdown sequence completed.
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a Team member’s page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+Unregistered AgentContext for agent_id 'recovery_tester_1441'.
+AgentRuntime for 'recovery_tester_1441': Context unregistered.
+
+stdout | ../test-support/native-input-history/native-accepted-input-history.integration.test.ts > native accepted input, held and queued, on a page of its run > a Team member’s page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once
+AgentRuntime for 'recovery_tester_1441' stop() method completed.
+
+ ✓ ../test-support/native-input-history/native-accepted-input-history.integration.test.ts (2 tests) 12842ms
+   ✓ native accepted input, held and queued, on a page of its run > a run’s own page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once  6443ms
+   ✓ native accepted input, held and queued, on a page of its run > a Team member’s page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once  6398ms
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  10:19:28
+   Duration  26.06s (transform 7.61s, setup 7.72s, collect 4.91s, tests 12.84s, environment 204ms, prepare 158ms)
+
+exit 0
+Tue Dec 29 10:19:54 CET 2026

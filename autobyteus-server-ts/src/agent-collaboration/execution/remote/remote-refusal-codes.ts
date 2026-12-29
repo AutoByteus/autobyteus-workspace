@@ -21,8 +21,6 @@ export const REMOTE_REFUSAL = Object.freeze({
   /** autobyteus-492: no running agent of that node has the run ID of a message sent by run ID only (`run_message`). */
   TARGET_NOT_RUNNING: "REMOTE_TARGET_NOT_RUNNING",
   BAD_REQUEST: "REMOTE_REQUEST_INVALID",
-  /** autobyteus-290: this node's or the peer's identity is waiting for its data migration (capability `node_identity`). */
-  NODE_IDENTITY_NOT_MIGRATED: "NODE_IDENTITY_NOT_MIGRATED",
   /** autobyteus-437: the two nodes do not share a peer secret (paired before peers paired, or unpaired on one side). */
   PEER_NOT_PAIRED: "PEER_NOT_PAIRED",
   /** autobyteus-587 (RFC-001 § 5): reference files sent to another node, refused before anything is delivered. */

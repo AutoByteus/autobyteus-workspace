@@ -1,0 +1,48 @@
+# check: API-08
+# command: probes/api-series.sh <clone> … jitter probes/jitter.mjs, seeds 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 101 102 103 104 105 106 107 108 109 110 111 112 113 114 115 116 117 118 119 120
+# commit: ext 7665027a22 (base ae4dba9)
+# environment: macOS 26.7.5 (Darwin 25.6.0, arm64), Node v22.24.0 from nodejs.org (SHASUMS256 checked), fresh clone, own HOME, the system TMPDIR
+# date: 2026-12-26 11:15, recorded by api_e2e_engineer
+
+series head-jitter: clone 7665027, node v22.24.0, Darwin arm64, started 2026-12-26 11:15:37, load 41.48
+head-jitter seed 1: exit 0 | tests 262 pass 261 fail 0 cancelled 0 skipped 1 | 151 s | left behind 0 | load 33.69
+head-jitter seed 2: exit 0 | tests 262 pass 261 fail 0 cancelled 0 skipped 1 | 140 s | left behind 0 | load 18.89
+head-jitter seed 3: exit 0 | tests 262 pass 261 fail 0 cancelled 0 skipped 1 | 150 s | left behind 0 | load 64.84
+head-jitter seed 4: exit 0 | tests 262 pass 261 fail 0 cancelled 0 skipped 1 | 149 s | left behind 0 | load 53.21
+head-jitter seed 5: exit 0 | tests 262 pass 261 fail 0 cancelled 0 skipped 1 | 142 s | left behind 0 | load 25.42
+head-jitter seed 6: exit 0 | tests 262 pass 261 fail 0 cancelled 0 skipped 1 | 139 s | left behind 0 | load 18.53
+head-jitter seed 7: exit 0 | tests 262 pass 261 fail 0 cancelled 0 skipped 1 | 134 s | left behind 0 | load 8.55
+head-jitter seed 8: exit 0 | tests 262 pass 261 fail 0 cancelled 0 skipped 1 | 139 s | left behind 0 | load 29.35
+head-jitter seed 9: exit 0 | tests 262 pass 261 fail 0 cancelled 0 skipped 1 | 139 s | left behind 0 | load 47.77
+head-jitter seed 10: exit 0 | tests 262 pass 261 fail 0 cancelled 0 skipped 1 | 145 s | left behind 0 | load 31.76
+head-jitter seed 11: exit 0 | tests 262 pass 261 fail 0 cancelled 0 skipped 1 | 142 s | left behind 0 | load 37.40
+head-jitter seed 12: exit 0 | tests 262 pass 261 fail 0 cancelled 0 skipped 1 | 147 s | left behind 0 | load 57.50
+head-jitter seed 13: exit 0 | tests 262 pass 261 fail 0 cancelled 0 skipped 1 | 158 s | left behind 0 | load 66.41
+head-jitter seed 14: exit 0 | tests 262 pass 261 fail 0 cancelled 0 skipped 1 | 149 s | left behind 0 | load 41.41
+head-jitter seed 15: exit 0 | tests 262 pass 261 fail 0 cancelled 0 skipped 1 | 144 s | left behind 0 | load 24.10
+head-jitter seed 16: exit 0 | tests 262 pass 261 fail 0 cancelled 0 skipped 1 | 139 s | left behind 0 | load 56.03
+head-jitter seed 17: exit 0 | tests 262 pass 261 fail 0 cancelled 0 skipped 1 | 153 s | left behind 0 | load 84.19
+head-jitter seed 18: exit 0 | tests 262 pass 261 fail 0 cancelled 0 skipped 1 | 150 s | left behind 0 | load 69.21
+head-jitter seed 19: exit 0 | tests 262 pass 261 fail 0 cancelled 0 skipped 1 | 142 s | left behind 0 | load 43.58
+head-jitter seed 20: exit 0 | tests 262 pass 261 fail 0 cancelled 0 skipped 1 | 155 s | left behind 0 | load 35.27
+head-jitter seed 101: exit 0 | tests 262 pass 261 fail 0 cancelled 0 skipped 1 | 152 s | left behind 0 | load 46.30
+head-jitter seed 102: exit 0 | tests 262 pass 261 fail 0 cancelled 0 skipped 1 | 152 s | left behind 0 | load 75.81
+head-jitter seed 103: exit 0 | tests 262 pass 261 fail 0 cancelled 0 skipped 1 | 155 s | left behind 0 | load 56.22
+head-jitter seed 104: exit 0 | tests 262 pass 261 fail 0 cancelled 0 skipped 1 | 147 s | left behind 0 | load 40.57
+head-jitter seed 105: exit 0 | tests 262 pass 261 fail 0 cancelled 0 skipped 1 | 149 s | left behind 0 | load 32.85
+head-jitter seed 106: exit 0 | tests 262 pass 261 fail 0 cancelled 0 skipped 1 | 142 s | left behind 0 | load 29.47
+head-jitter seed 107: exit 0 | tests 262 pass 261 fail 0 cancelled 0 skipped 1 | 146 s | left behind 0 | load 29.71
+head-jitter seed 108: exit 0 | tests 262 pass 261 fail 0 cancelled 0 skipped 1 | 156 s | left behind 0 | load 20.71
+head-jitter seed 109: exit 0 | tests 262 pass 261 fail 0 cancelled 0 skipped 1 | 149 s | left behind 0 | load 16.67
+head-jitter seed 110: exit 0 | tests 262 pass 261 fail 0 cancelled 0 skipped 1 | 159 s | left behind 0 | load 48.08
+head-jitter seed 111: exit 0 | tests 262 pass 261 fail 0 cancelled 0 skipped 1 | 153 s | left behind 0 | load 32.21
+head-jitter seed 112: exit 0 | tests 262 pass 261 fail 0 cancelled 0 skipped 1 | 168 s | left behind 0 | load 46.48
+head-jitter seed 113: exit 0 | tests 262 pass 261 fail 0 cancelled 0 skipped 1 | 146 s | left behind 0 | load 20.04
+head-jitter seed 114: exit 0 | tests 262 pass 261 fail 0 cancelled 0 skipped 1 | 146 s | left behind 0 | load 23.81
+head-jitter seed 115: exit 0 | tests 262 pass 261 fail 0 cancelled 0 skipped 1 | 147 s | left behind 0 | load 35.82
+head-jitter seed 116: exit 0 | tests 262 pass 261 fail 0 cancelled 0 skipped 1 | 135 s | left behind 0 | load 21.97
+head-jitter seed 117: exit 0 | tests 262 pass 261 fail 0 cancelled 0 skipped 1 | 142 s | left behind 0 | load 9.21
+head-jitter seed 118: exit 0 | tests 262 pass 261 fail 0 cancelled 0 skipped 1 | 135 s | left behind 0 | load 12.46
+head-jitter seed 119: exit 0 | tests 262 pass 261 fail 0 cancelled 0 skipped 1 | 130 s | left behind 0 | load 10.76
+head-jitter seed 120: exit 0 | tests 262 pass 261 fail 0 cancelled 0 skipped 1 | 131 s | left behind 0 | load 33.96
+series head-jitter: ended 2026-12-26 12:54:28, load 33.96

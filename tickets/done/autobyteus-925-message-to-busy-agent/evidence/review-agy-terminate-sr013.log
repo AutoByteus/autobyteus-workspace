@@ -1,0 +1,71 @@
+# Architecture review round 9 (SR-013): the design's rule for the end of an Antigravity program, modelled over the real AgentRun
+# Command: probes/review-agy-terminate-sr013.spec.ts, run as its header says (vitest, 4 cases)
+# Commit: b86232e357; 2026-12-25T08:44:23Z; macOS arm64; no model, no keys; the agy program is a fake
+
+## two messages wait, Stop, a slow end
+   0 ms program 1 runs
+   0 ms status initializing
+   0 ms status running
+   0 ms TURN_STARTED
+   0 ms program 1 gets "long job"
+  50 ms Stop
+  50 ms TURN_INTERRUPTED
+  50 ms status idle
+  50 ms "long job" interrupted: 
+  50 ms status initializing
+ 450 ms program 1 is gone
+ 500 ms program 2 runs
+ 500 ms status running
+ 500 ms TURN_STARTED
+ 500 ms program 2 gets "first"
+ 750 ms TURN_COMPLETED
+ 750 ms status idle
+ 750 ms status initializing
+ 750 ms status running
+ 750 ms TURN_STARTED
+ 750 ms program 2 gets "second"
+ 850 ms TURN_COMPLETED
+ 850 ms status idle
+
+## Stop fails, then the release, twice; then the program ends after all
+   0 ms program 1 runs
+   0 ms status initializing
+   0 ms status running
+   0 ms TURN_STARTED
+   0 ms program 1 gets "long job"
+   0 ms Stop
+  50 ms TURN_INTERRUPTED
+  50 ms status idle
+  50 ms "long job" interrupted: 
+  50 ms status initializing
+ 100 ms Stop failed: AGY_EXACT_STOP_UNCONFIRMED
+ 150 ms "first" failed: Error: AGY_EXACT_STOP_UNCONFIRMED
+ 150 ms status offline
+ 200 ms release refused: AGY_EXACT_STOP_UNCONFIRMED; alive: program 1
+ 250 ms release refused: AGY_EXACT_STOP_UNCONFIRMED; alive: program 1
+ 300 ms program 1 is gone
+ 300 ms release accepted=true; alive: none
+
+## Stop before the text is written: the message behind follows
+   0 ms program 1 runs
+   0 ms status initializing
+   0 ms status running
+   0 ms TURN_STARTED
+   0 ms Stop
+   0 ms TURN_INTERRUPTED
+   0 ms status idle
+   0 ms "cancelled early" failed: Provider rejected input after publishing a canonical turn start.
+   0 ms status initializing
+  50 ms program 1 is gone
+ 100 ms program 2 runs
+ 100 ms status running
+ 100 ms TURN_STARTED
+ 100 ms program 2 gets "behind"
+ 200 ms TURN_COMPLETED
+ 200 ms status idle
+
+## the release at every moment after a Stop with two waiting messages
+208 releases: 208 x accepted=true; alive: none
+a turn or a program after the answer: 0
+most programs alive at once: 1
+

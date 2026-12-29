@@ -1,0 +1,14 @@
+API-52  The release job's Pack step on the fix, and what differs from the unpublished 1.1.0 (PASS)
+Written 2026-12-26 06:12:33. Commit: d2067fe against dbd64c6. Node 22.24.0, macOS, fresh clones.
+Command: node scripts/pack.mjs private-network-autobyteus --expect-version 1.1.1
+
+f7beec73c24751b237ebf381d3d150206aeae2766c7715181ba91a8e5933ac68  private-network-autobyteus-1.1.1.tar.gz
+files in the package: 6
+== diff -r <1.1.0 package from dbd64c6> <1.1.1 package from d2067fe>
+diff -r a/extension.json b/extension.json
+5c5
+<   "version": "1.1.0",
+---
+>   "version": "1.1.1",
+
+Not run here: the job's Publish step (needs the pushed tag and the repository's token).

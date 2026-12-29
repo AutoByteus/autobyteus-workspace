@@ -1,0 +1,8 @@
+Check: API-59 (round 4): no run or override settings in the node log
+Command: count and search of out/r4-api59b/node.log (the live run's node; not committed: local paths)
+Commit: f2453ef263
+Date: 2026-12-27 19:06
+
+log lines: 359
+lines naming a settings key (llmModelIdentifier|llmConfig|launchOverride|memberProfiles|runtimeKind|workspaceRootPath|reasoning_effort|reasoningEffort): 0
+lines with WARN or ERROR: 0

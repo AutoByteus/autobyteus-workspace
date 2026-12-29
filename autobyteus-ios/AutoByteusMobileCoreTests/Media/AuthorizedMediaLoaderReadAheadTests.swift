@@ -61,13 +61,13 @@ final class AuthorizedMediaLoaderReadAheadTests: XCTestCase {
         loader.queue.async { loader.serve(read) }
     }
 
-    private func done(_ read: Read, timeout: TimeInterval = 15) async throws {
+    private func done(_ read: Read, timeout: TimeInterval = TestLimits.mustHappenSeconds) async throws {
         try await wait("the read of \(read.first)…\(read.last)", timeout: timeout) { read.finished || read.error != nil }
         XCTAssertNil(read.error)
         XCTAssertEqual(read.received, file.subdata(in: Int(read.first)..<Int(read.last + 1)), "the file's bytes")
     }
 
-    private func wait(_ what: String, timeout: TimeInterval = 15, until condition: () -> Bool) async throws {
+    private func wait(_ what: String, timeout: TimeInterval = TestLimits.mustHappenSeconds, until condition: () -> Bool) async throws {
         let deadline = Date().addingTimeInterval(timeout)
         while Date() < deadline {
             if condition() { return }
@@ -221,6 +221,8 @@ final class AuthorizedMediaLoaderReadAheadTests: XCTestCase {
             loader.serve(cancelled)
             loader.cancel { $0 === cancelled }
         }
+        try await wait("the first step") { cancelled.responses > 0 }
+        // Long enough for a second step to show, were it not cancelled.
         try await Task.sleep(nanoseconds: 200_000_000)
         XCTAssertEqual(cancelled.responses, 1, "a cancel between two steps stops the rest")
         XCTAssertFalse(cancelled.finished)

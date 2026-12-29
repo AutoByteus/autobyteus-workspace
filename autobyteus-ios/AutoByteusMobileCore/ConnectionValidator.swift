@@ -84,7 +84,7 @@ public final class ConnectionValidator {
         do {
             let (data, response) = try await session.data(for: request)
             guard let http = response as? HTTPURLResponse else {
-                return .failed(ConnectionDiagnosticMapper.webViewLoadFailed("The node returned a non-HTTP response."))
+                return .failed(ConnectionDiagnosticMapper.webViewLoadFailed())
             }
             return mapStatusResponse(statusCode: http.statusCode, data: data, entry: entry)
         } catch {
@@ -107,7 +107,7 @@ public final class ConnectionValidator {
             }
             return .reachable(entry: entry, status: status)
         } catch {
-            return .failed(ConnectionDiagnosticMapper.webViewLoadFailed("The Phone Access status response could not be parsed."))
+            return .failed(ConnectionDiagnosticMapper.webViewLoadFailed())
         }
     }
 }

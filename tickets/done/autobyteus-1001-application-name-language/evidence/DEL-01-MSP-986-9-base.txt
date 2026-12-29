@@ -1,0 +1,18 @@
+# case: DEL-01 MSP-986-9 (existing phone case) fails on the base commit in the group's order, and passes alone
+# command (alone): pnpm -C autobyteus-web test:e2e:mobile-shell --cases=MSP-986-9 --browser-executable=<Chromium 145> --output-dir=<fresh>
+# command (group): the same with --cases=MSP-986-1,MSP-986-2,MSP-986-3,MSP-986-4,MSP-986-5,MSP-986-8,MSP-986-11,MSP-986-9
+# commits: base f547dadce7 (origin/personal); merge 2bbc8fdb31 (the ticket with that base); each a clean checkout, built
+# environment: macOS arm64, env -i with a scratch HOME; 1-minute load about 28 to 60 during the runs
+# date: 2026-12-29
+# look for: base group run Fail with a press at (960, 303); the expected press is (960, 540)
+
+alone, base f547dadce7:   4 of 4 Pass, press (960, 540), picture y 172.3125
+alone, merge 2bbc8fdb31:  4 of 4 Pass, press (960, 540), picture y 172.3125
+group, base f547dadce7:   Fail  "AC-009 a tap on the earlier page's picture arrives once at its place"
+                          presses [{x: 960, y: 303}], picture y 172.3125, the 7 cases before it Pass
+group, merge 2bbc8fdb31:  Fail, the same error, presses [{x: 960, y: 303}], picture y 172.3125
+whole selection, merge 2bbc8fdb31 (MSP-1001-1, 12 application-computer cases, MSP-996-1): 13 Pass, only MSP-986-9 Fail, press (960, 303)
+group, base, second run:  void (the browser was closed when the desktop application restarted)
+
+The press is 237 screen pixels high: 48 CSS px at the picture's size of 390 x 219.375, the height of the phone's header bar.
+The cause inside the case or the product is not traced.

@@ -1,0 +1,18 @@
+Check: IMP-23
+Command: NUXT_TEST=true vitest NodeRow.spec PrivateNetworkCard.spec controlled-node-pair-record.integration mobileBuildChecks.spec
+Commit: ce3703047b (merge of origin/personal 86c21f019a)
+Environment: Linux 7.0.0-48 x86_64, Node 22.23.2, clean environment (env -i), test-owned HOME and XDG_DATA_HOME
+Date: 2026-12-26
+
+(result lines only; the full log is <org>/scratch-ets/logs/ir4/web-merge-cases.log)
+
+ RUN  v3.2.7 <org>/autobyteus-worktrees/extension-tools-and-skills/autobyteus-web
+ ✓ components/settings/nodes/__tests__/remote-collaboration/PrivateNetworkCard.spec.ts (9 tests) 224ms
+ ✓ components/settings/nodes/__tests__/remote-collaboration/NodeRow.spec.ts (42 tests) 643ms
+ ✓ scripts/__tests__/build-release/mobileBuildChecks.spec.ts (10 tests) 81ms
+ ↓ tests/integration/remote-collaboration/controlled-node-pair-record.integration.test.ts (5 tests | 5 skipped)
+ Test Files  3 passed | 1 skipped (4)
+      Tests  61 passed | 5 skipped (66)
+   Start at  00:45:22
+   Duration  20.19s (transform 10.93s, setup 32.71s, collect 2.82s, tests 949ms, environment 1.30s, prepare 949ms)
+exit 0

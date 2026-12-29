@@ -1,5 +1,6 @@
 import type { SignedListStatus } from "../../distribution/signed-list.js";
 import type { ExtensionDescription, ExtensionNetworkKind, ExtensionRole, ExtensionTranslations } from "./extension-description.js";
+import type { DesktopRequirement, UserDesktop } from "./extension-requirements.js";
 
 /**
  * What a node answers about its extensions (extension-contract.md §6; the exact payload is design-spec.md, Data
@@ -9,8 +10,11 @@ import type { ExtensionDescription, ExtensionNetworkKind, ExtensionRole, Extensi
 
 export type ExtensionState = "notAvailableHere" | "notInstalled" | "installing" | "updating" | "installed" | "failed";
 
-/** `container` (autobyteus-736 C-5): the extension needs the computer's own network, and this node runs in a container. */
-export type ExtensionNotAvailableReason = "platform" | "newerAutoByteus" | "container";
+/**
+ * `container` (autobyteus-736 C-5): the extension needs the computer's own network, and this node runs in a container.
+ * `desktop` (autobyteus-94): it needs a desktop, and the node does not see one of those here.
+ */
+export type ExtensionNotAvailableReason = "platform" | "newerAutoByteus" | "container" | "desktop";
 
 export type ExtensionUpdate = "available" | "needsNewerAutoByteus" | "none";
 
@@ -39,6 +43,12 @@ export type ExtensionItem = Readonly<{
   networkKind: ExtensionNetworkKind | null;
   /** A network the owner makes in the extension's settings (contract 6). */
   ownerRun: boolean;
+  /** The names of the tools an agent with this extension ticked gets; the installed package's, else the catalog entry's. */
+  agentTools: readonly string[];
+  /** The names of the skills it gets; only an installed package tells them. */
+  agentSkills: readonly string[];
+  /** The desktops it says it needs: from the installed package, else the catalog entry; empty when it names none. */
+  requiredDesktops: readonly DesktopRequirement[];
   state: ExtensionState;
   /** The catalog's version; `null` when no verified catalog lists the extension. */
   catalogVersion: string | null;
@@ -80,6 +90,8 @@ export type ExtensionList = Readonly<{
   catalog: SignedListStatus;
   /** This node's `<os>-<cpu>`: the card names it when an extension has no build for it. */
   platform: string;
+  /** The user's desktop this node sees (autobyteus-94); `null` when it sees none. */
+  userDesktop: UserDesktop | null;
   extensions: readonly ExtensionItem[];
 }>;
 
@@ -98,6 +110,9 @@ export const blankExtensionItem = (id: string, shown: ExtensionDescription | nul
   provides: shown?.provides ?? null,
   networkKind: shown?.networkKind ?? null,
   ownerRun: shown?.ownerRun ?? false,
+  agentTools: shown?.agentTools.map((tool) => tool.name) ?? [],
+  agentSkills: [],
+  requiredDesktops: shown?.requires?.desktops ?? [],
   catalogVersion: versions.catalog,
   notAvailableReason: null,
   progress: null,

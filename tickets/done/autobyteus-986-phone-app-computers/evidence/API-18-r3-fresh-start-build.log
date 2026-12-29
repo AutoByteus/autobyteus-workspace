@@ -1,0 +1,45 @@
+Check: round 3, API-18: the release jobs build from a fresh clone (desktop macOS arm64 job; Application SDK workflow verify job)
+Command: git clone; pnpm install --frozen-lockfile; then each job's steps in its order (temporary scripts fresh.sh, fresh2.sh, verify-desktop.sh)
+Commit: 11eca44540
+Environment: macOS arm64, empty temporary HOME, no build output in the clone
+Date: 2026-12-28
+Note: sdk-verify-packed first failed because Corepack in the empty HOME fetched pnpm 12.31.0, which cannot start; with pnpm 10.28.2 installed as the workflow does, it passes (last block). Server Docker image and signed builds need Docker and the runner: not tested.
+
+commit 11eca44540; dist folders before install: 3
+14:05:10 hygiene exit=0 83s-total 2s
+14:05:12 licensing exit=0 85s-total 2s
+14:05:18 publish-step-test exit=0 91s-total 6s
+14:06:02 install exit=0 135s-total 44s
+14:06:03 build-sdk-contracts exit=0 136s-total 1s
+14:06:04 build-frontend-sdk exit=0 137s-total 1s
+14:06:05 build-backend-sdk exit=0 138s-total 1s
+14:06:06 build-devkit exit=0 139s-total 1s
+14:06:08 test-sdk-contracts exit=0 141s-total 2s
+14:06:11 test-frontend-sdk exit=0 144s-total 3s
+14:06:14 test-backend-sdk exit=0 147s-total 3s
+14:06:51 test-devkit exit=0 184s-total 37s
+14:06:54 sdk-release-units exit=0 187s-total 3s
+14:06:54 sdk-verify exit=0 187s-total 0s
+14:06:56 sdk-verify-packed exit=1 189s-total 2s
+14:06:56 publish-dry-autobyteus-application-backend-sdk-0.7.1 exit=0 189s-total 0s
+14:06:57 publish-dry-autobyteus-application-devkit-0.7.1 exit=0 190s-total 1s
+14:06:57 publish-dry-autobyteus-application-frontend-sdk-0.7.1 exit=0 191s-total 1s
+14:06:58 publish-dry-autobyteus-application-sdk-contracts-0.7.1 exit=0 191s-total 0s
+SDK-JOB-DONE
+14:13:39 desktop-build exit=0 592s-total 401s
+DONE
+14:15:03 sdk-verify-packed (runner pnpm) exit=0
+14:15:04 publish dry run autobyteus-application-backend-sdk-0.7.1.tgz exit=0
+14:15:04 publish dry run autobyteus-application-devkit-0.7.1.tgz exit=0
+14:15:04 publish dry run autobyteus-application-frontend-sdk-0.7.1.tgz exit=0
+14:15:05 publish dry run autobyteus-application-sdk-contracts-0.7.1.tgz exit=0
+
+exit=0
+[terminal-runtime] ok target helper: /private/tmp/a986-fresh/repo/autobyteus-web/resources/server/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty/prebuilds/darwin-arm64/spawn-helper
+[terminal-runtime] ok selected helper: /private/tmp/a986-fresh/repo/autobyteus-web/resources/server/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty/build/Release/spawn-helper
+[terminal-runtime] ok target helper: /private/tmp/a986-fresh/repo/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/Resources/server/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty/prebuilds/darwin-arm64/spawn-helper
+[terminal-runtime] ok selected helper: /private/tmp/a986-fresh/repo/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/Resources/server/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty/build/Release/spawn-helper
+[terminal-runtime] ok target helper: /private/tmp/a986-fresh/repo/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/Resources/server/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty/prebuilds/darwin-arm64/spawn-helper
+[terminal-runtime] ok selected helper: /private/tmp/a986-fresh/repo/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/Resources/server/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty/build/Release/spawn-helper
+[terminal-runtime] ok: node-pty spawn probe
+exit=0

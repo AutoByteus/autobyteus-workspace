@@ -1,0 +1,36 @@
+# check: IMP-01
+# command: probes/implementation-checks.sh <extensions worktree> <work> forced (and forced sfs-record-very-late)
+# commit: a5235791ac (autobyteus-extensions), base ae4dba9
+# environment: macOS (Darwin 25.6.0 arm64), Node v22.23.1; each case in its own copy (git archive)
+# date: 2026-12-26 10:19, load 15.71 11.44 10.95
+
+Each delay is the one that made the test fail: "-base" must fail, "-change" must pass.
+engine-sleep-late-base: exit 1, # pass 0 # fail 1 # cancelled 1
+    error: The expression evaluated to a falsy value: assert.ok(running('sleep 41.25'))  [tests/computer-engine.test.mjs:710]
+engine-sleep-late-change: exit 0, # pass 1 # fail 0 # cancelled 0
+engine-slow-list-base: exit 1, # pass 0 # fail 1 # cancelled 0
+    error: Expected values to be strictly deep-equal: + actual - expected + [ +   'limactl stop --force c' + ] - []  [tests/computer-engine.test.mjs:1254]
+engine-slow-list-change: exit 0, # pass 1 # fail 0 # cancelled 0
+tailscale-read-late-base: exit 1, # pass 0 # fail 1 # cancelled 0
+    error: Expected values to be strictly deep-equal: + actual - expected { +   message: 'Not on your Tailscale network yet. Sign in with Tailscale below.', +   needsSetup: t  [tests/private-network-tailscale.test.mjs:213]
+tailscale-read-late-change: exit 0, # pass 1 # fail 0 # cancelled 0
+sfs-exit-late-base: exit 1, # pass 0 # fail 1 # cancelled 0
+    error: 'A folder is being shared.'  [tests/shared-file-system.test.mjs:407]
+sfs-exit-late-change: exit 0, # pass 1 # fail 0 # cancelled 0
+sfs-record-late-base: exit 1, # pass 1 # fail 2 # cancelled 0
+    error: 'Laptop seeing Office Mac as notAllowedHere did not happen'  [tests/shared-file-system.test.mjs:267]
+sfs-record-late-change: exit 0, # pass 3 # fail 0 # cancelled 0
+sfs-disk-service-late-base: exit 1, # pass 0 # fail 1 # cancelled 0
+    error: Expected values to be strictly equal: false !== true  [tests/shared-file-system.test.mjs:808]
+sfs-disk-service-late-change: exit 0, # pass 1 # fail 0 # cancelled 0
+vpn-answers-late-base: exit 1, # pass 0 # fail 1 # cancelled 0
+    error: The expression evaluated to a falsy value: assert.ok(root.innerHTML.includes('No VPN found on this computer.'))  [tests/private-network-own-vpn.test.mjs:235]
+vpn-answers-late-change: exit 0, # pass 1 # fail 0 # cancelled 0
+voice-choice-late-base: exit 1, # pass 0 # fail 1 # cancelled 0
+    error: The input was expected to not match the regular expression /up/. Input: 'prepare\nstart\nup\n'  [tests/voice-input.test.mjs:444]
+voice-choice-late-change: exit 0, # pass 1 # fail 0 # cancelled 0
+
+The :682 test alone, the record 2 s late (at 300 ms it passes on the base too):
+sfs-record-very-late-base: exit 1, # pass 0 # fail 1 # cancelled 0
+    error: 'Laptop seeing Office Mac as notAllowedHere did not happen'  [tests/shared-file-system.test.mjs:267]
+sfs-record-very-late-change: exit 0, # pass 1 # fail 0 # cancelled 0

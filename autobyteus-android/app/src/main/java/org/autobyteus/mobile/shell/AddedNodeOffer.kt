@@ -5,6 +5,9 @@ import java.util.concurrent.Executor
 
 /** What the node list shows about the computer that has just added this phone to its VPN. */
 sealed class AddedNodeState {
+    /** The phone has no address in the VPN, so nobody was asked. */
+    object NotOnVpn : AddedNodeState()
+    /** On the VPN, and no computer there says it has just added this phone. */
     object None : AddedNodeState()
     object Looking : AddedNodeState()
     data class Found(val name: String) : AddedNodeState()
@@ -30,7 +33,7 @@ class AddedNodeOffer(
             shown = state
             onState(state)
         }
-        if (!source.onVpn()) return show(AddedNodeState.None)
+        if (!source.onVpn()) return show(AddedNodeState.NotOnVpn)
         // A computer already offered stays while it is asked again, so the screen doesn't blink.
         show(shown as? AddedNodeState.Found ?: AddedNodeState.Looking)
         var answered = false

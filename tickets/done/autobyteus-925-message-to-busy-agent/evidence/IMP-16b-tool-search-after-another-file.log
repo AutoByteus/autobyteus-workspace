@@ -1,0 +1,17 @@
+Check: IMP-16
+Command: echo "## the tool search file in one vitest run after another in-process server file (one test database per run)"; TH=$(cd "$(mktemp -d)" && pwd -P); caffeinate -i env -i PATH="$PATH" HOME="$TH" TMPDIR="$TMPDIR" RUN_PLATFORM_NOTICE_IDENTITY_E2E=1 pnpm -C autobyteus-server-ts exec vitest run tests/e2e/runtime/agent-runs/platform-notice-identity.e2e.test.ts tests/e2e/runtime/autobyteus-runtime/autobyteus-native-tool-search.e2e.test.ts --no-watch > /tmp/ab925-nts2.log 2>&1; c=$?; sed "s/\x1b\[[0-9;]*m//g" /tmp/ab925-nts2.log | grep -E "✓|×|↓|❯ tests/|Test Files|^ +Tests |SecretVaultError| FAIL " | cut -c1-260; echo "vitest exit $c"
+Commit: 0e8a43c18e (changed tracked files outside the ticket folder: 0)
+Environment: macOS 26.7.5 (Darwin 25.6.0), Node v22.23.1, pnpm 10.28.2
+Date: 2026-12-24
+----
+## the tool search file in one vitest run after another in-process server file (one test database per run)
+ ✓ tests/e2e/runtime/autobyteus-runtime/autobyteus-native-tool-search.e2e.test.ts (1 test) 67960ms
+     ✓ NTS-E2E-001…005: search and call a found tool with approval, restore, add and remove a tool; history names the real tools  7389ms
+ ✓ tests/e2e/runtime/agent-runs/platform-notice-identity.e2e.test.ts (4 tests | 1 skipped) 29137ms
+     ✓ PNI-01: native agent: the live frame's message_id is the stored notice's messageId; a reconnect gives it at most once  10391ms
+     ✓ PNI-02: a Team member: the frame on its own stream carries its message_id; the member's stored conversation has it once  7722ms
+     ✓ PNI-03: an Org member: the frame on its own stream carries its message_id; the member's stored conversation has it once  7663ms
+ Test Files  2 passed (2)
+      Tests  4 passed | 1 skipped (5)
+vitest exit 0
+---- exit 0 after 115 s

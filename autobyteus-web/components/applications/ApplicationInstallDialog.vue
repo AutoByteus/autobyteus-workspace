@@ -90,8 +90,11 @@
 
         <!-- the same application is already installed from a file: replace only after a confirmation -->
         <div v-else class="rounded-lg border border-blue-200 bg-blue-50 p-4" role="alertdialog" aria-labelledby="application-file-replace-title" aria-describedby="application-file-replace-text" data-testid="application-file-replace">
-          <p id="application-file-replace-title" class="break-words text-sm font-semibold text-blue-900">{{ t('applicationsPage.file.replaceTitle', { name: question.application.name }) }}</p>
-          <p id="application-file-replace-text" class="mt-1 break-words text-sm leading-6 text-blue-900">{{ t('applicationsPage.file.replaceText', { name: question.application.name }) }}</p>
+          <p id="application-file-replace-title" class="break-words text-sm font-semibold text-blue-900">{{ t('applicationsPage.file.replaceTitle', { name: replacedName }) }}</p>
+          <div id="application-file-replace-text" class="mt-1 break-words text-sm leading-6 text-blue-900">
+            <p>{{ t('applicationsPage.file.replaceText', { name: replacedName }) }}</p>
+            <p v-if="replacesRunning" class="mt-1" data-testid="application-file-replace-stops">{{ t('applicationsPage.file.replaceStops') }}</p>
+          </div>
           <div class="mt-3 flex justify-end gap-2">
             <button type="button" class="inline-flex h-9 items-center rounded-lg border border-blue-300 bg-white px-3.5 text-sm font-medium text-blue-900 hover:bg-blue-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 disabled:opacity-50" :disabled="working" data-testid="application-file-replace-cancel" @click="cancelQuestion">{{ t('applicationsPage.dialog.cancel') }}</button>
             <button type="button" class="inline-flex h-9 items-center gap-1.5 rounded-lg bg-blue-600 px-3.5 text-sm font-medium text-white hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 disabled:opacity-60" :disabled="working" data-testid="application-file-replace-confirm" @click="install({ acceptUncheckedFile: true, replace: true })">
@@ -110,7 +113,9 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { Icon } from '@iconify/vue'
 import { useLocalization } from '~/composables/useLocalization'
 import { useApplicationPackagesStore, type ApplicationImportQuestion } from '~/stores/applicationPackagesStore'
+import { useApplicationStore } from '~/stores/applicationStore'
 import { useApplicationsPageStore } from '~/stores/applicationsPageStore'
+import { useRunningApplicationsStore } from '~/stores/runningApplicationsStore'
 import { messageOf } from '~/utils/ownerRefusal'
 
 const props = defineProps<{ nodeName: string; reinstallPackageId?: string }>()
@@ -118,17 +123,30 @@ const emit = defineEmits<{ close: [] }>()
 const { t } = useLocalization()
 const packages = useApplicationPackagesStore()
 const page = useApplicationsPageStore()
+const applications = useApplicationStore()
+const running = useRunningApplicationsStore()
 
 const panel = ref<HTMLElement | null>(null)
 const pathInput = ref<HTMLInputElement | null>(null)
 const path = ref('')
 /** What the node asked about the typed path; its answer takes the field's place. */
 const question = ref<ApplicationImportQuestion | null>(null)
+/** The application being replaced, as its card names it; the node's question carries the manifest's own name. */
+const replacedName = computed(() => question.value?.kind === 'replace'
+  ? page.namesOfInstall(question.value.application.packageId)[0] ?? question.value.application.name
+  : '')
 const problem = ref('')
 const working = ref(false)
 
 /** The last part of the typed path, for the warning; the node may run Windows. */
 const fileName = computed(() => path.value.trim().split(/[\\/]/).filter(Boolean).pop() ?? '')
+
+/** Whether an application of the package to replace runs now (starting, ready or stopping): replacing it stops it. */
+const replacesRunning = computed(() => {
+  if (question.value?.kind !== 'replace') return false
+  const { packageId } = question.value.application
+  return applications.applications.some((application) => application.packageId === packageId && running.stateOf(application.id) !== null)
+})
 
 const close = (): void => { if (!working.value) emit('close') }
 const cancelQuestion = (): void => { question.value = null }

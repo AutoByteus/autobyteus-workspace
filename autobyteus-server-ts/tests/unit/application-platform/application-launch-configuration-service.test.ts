@@ -15,6 +15,7 @@ import {
 import {
   ApplicationCurrentModelSelectionPolicy,
 } from "../../../src/application-platform/launch-configuration/application-current-model-selection-policy.js";
+import type { ApplicationLaunchSaved } from "../../../src/application-platform/launch-configuration/application-launch-configuration-service.js";
 import type {
   ApplicationLaunchOverrideWrite,
   StoredApplicationLaunchOverride,
@@ -74,11 +75,13 @@ const storedRow = (launchOverride: unknown): StoredApplicationLaunchOverride => 
   updatedAt: "2026-12-01T10:00:00.000Z",
 });
 
+/** What Configure's Save asks of the models. */
+const CONFIGURE = { requireUsableModels: true };
+
 const createHarness = (input: {
   slots?: ApplicationExecutionResourceSlotDeclaration[];
   resolve?: (ref: ApplicationExecutionResourceSlotDeclaration["defaultExecutionResourceRef"]) => ApplicationExecutionResourceSummary;
   buildBaseline?: (slot: ApplicationExecutionResourceSlotDeclaration) => ApplicationResolvedResourceLaunchBaseline;
-  validate?: (slotKey: string) => unknown[];
   initialStored?: StoredApplicationLaunchOverride | null;
   ensureAutoByteusModelAvailable?: (modelIdentifier: string) => Promise<void>;
   requireCurrentAutoByteusModelIdentifier?: (modelIdentifier: string) => Promise<void>;
@@ -93,14 +96,13 @@ const createHarness = (input: {
   const removeOverride = vi.fn(async () => {
     stored = null;
   });
+  const getOverride = vi.fn(async () => stored ? structuredClone(stored) : null);
   const resolveExecutionResource = vi.fn(async (_applicationId: string, ref: typeof packageRef) =>
     input.resolve ? input.resolve(ref) : structuredClone(teamResource));
   const build = vi.fn(async (request: {
     slot: ApplicationExecutionResourceSlotDeclaration;
     resource: ApplicationExecutionResourceSummary;
   }) => input.buildBaseline ? input.buildBaseline(request.slot) : buildBaseline());
-  const validate = vi.fn(async (configuration: { slotKey: string }) =>
-    input.validate ? input.validate(configuration.slotKey) : []);
   const requireCurrentAutoByteusModelIdentifier = vi.fn(
     input.requireCurrentAutoByteusModelIdentifier ?? (async () => undefined),
   );
@@ -109,10 +111,9 @@ const createHarness = (input: {
     applicationBundleService: {
       getApplicationById: vi.fn(async () => ({ id: applicationId, executionResourceSlots: input.slots ?? [slot] })),
     } as never,
-    overrideStore: { listOverrides, upsertOverride, removeOverride } as never,
+    overrideStore: { listOverrides, getOverride, upsertOverride, removeOverride } as never,
     executionResourceResolver: { resolveExecutionResource } as never,
     baselineBuilder: { build } as never,
-    hostCapabilityValidator: { validate } as never,
     currentModelSelectionPolicy: new ApplicationCurrentModelSelectionPolicy({
       ensureAutoByteusModelAvailable,
       requireCurrentAutoByteusModelIdentifier,
@@ -123,10 +124,10 @@ const createHarness = (input: {
     service,
     build,
     resolveExecutionResource,
-    validate,
     upsertOverride,
     removeOverride,
     ensureAutoByteusModelAvailable,
+    requireCurrentAutoByteusModelIdentifier,
     getStored: () => stored ? structuredClone(stored) : null,
   };
 };
@@ -172,7 +173,25 @@ describe("ApplicationLaunchConfigurationService (the application's own agent or 
     expect(harness.resolveExecutionResource).toHaveBeenCalledOnce();
     expect(harness.resolveExecutionResource).toHaveBeenCalledWith(applicationId, packageRef);
     expect(harness.build).toHaveBeenCalledWith({ slot, resource: teamResource });
-    expect(harness.validate).toHaveBeenCalledWith(row.effectiveConfiguration);
+  });
+
+  // autobyteus-68 (REQ-001): reading the setup asks no runtime, not even for an AutoByteus model, whose question
+  // may load its provider's model list over the network.
+  it("never asks a runtime to read the setup or to give an entry's configuration, also for a model that is gone", async () => {
+    const harness = createHarness({
+      requireCurrentAutoByteusModelIdentifier: async () => { throw new CurrentModelSelectionRequiredError("removed-model"); },
+      buildBaseline: () => buildBaseline(DEFAULT_LEAVES.map((leaf) => ({
+        ...leaf, runtimeKind: "autobyteus", llmModelIdentifier: "removed-model",
+      }))),
+    });
+
+    const view = await harness.service.getApplicationLaunchConfigurationView(applicationId);
+    const configuration = await harness.service.requireRunnableConfiguration(applicationId, slot.slotKey);
+
+    expect(view.readiness).toEqual({ status: "RUNNABLE", issues: [] });
+    expect(configuration.leaves.map((leaf) => leaf.llmModelIdentifier)).toEqual(["removed-model", "removed-model"]);
+    expect(harness.ensureAutoByteusModelAvailable).not.toHaveBeenCalled();
+    expect(harness.requireCurrentAutoByteusModelIdentifier).not.toHaveBeenCalled();
   });
 
   it("reports an agent or team that cannot be resolved as PACKAGE_RESOURCE_UNAVAILABLE, named by its localId", async () => {
@@ -199,28 +218,25 @@ describe("ApplicationLaunchConfigurationService (the application's own agent or 
     expect(view.readiness.status).toBe("INVALID_PACKAGE");
   });
 
-  it("counts every entry toward readiness: one entry missing a host requirement keeps the app from running", async () => {
-    const agentSlot: ApplicationExecutionResourceSlotDeclaration = {
+  it("counts every entry toward readiness: one invalid saved choice keeps the app from running", async () => {
+    const reviewerSlot: ApplicationExecutionResourceSlotDeclaration = {
       slotKey: "reviewer",
-      defaultExecutionResourceRef: { source: "bundle", kind: "AGENT", localId: "reviewer" },
+      defaultExecutionResourceRef: { source: "bundle", kind: "AGENT_TEAM", localId: "brief-team" },
     };
     const harness = createHarness({
-      slots: [slot, agentSlot],
-      buildBaseline: (current) => current.slotKey === "reviewer"
-        ? { ...buildBaseline([{ memberAddress: "/reviewer", agentDefinitionId: "reviewer" }]), slotKey: "reviewer" }
-        : buildBaseline(),
-      validate: (slotKey) => slotKey === "reviewer"
-        ? [{ severity: "blocking", scope: "HOST_CAPABILITY", code: "RUNTIME_UNAVAILABLE", slotKey, message: "No runtime." }]
-        : [],
+      slots: [slot, reviewerSlot],
+      // The one stored row is the drafting team's: a single agent's choice saved for a team.
+      initialStored: storedRow({ kind: "AGENT", llmModelIdentifier: "not-a-team-override" }),
     });
 
     const view = await harness.service.getApplicationLaunchConfigurationView(applicationId);
 
+    expect(view.slots[1]!.issues).toEqual([]);
     expect(view.readiness).toEqual({
       status: "HOST_REQUIREMENT_MISSING",
-      issues: [expect.objectContaining({ slotKey: "reviewer", code: "RUNTIME_UNAVAILABLE" })],
+      issues: [expect.objectContaining({ slotKey: slot.slotKey, scope: "HOST_OVERRIDE" })],
     });
-    await expect(harness.service.requireRunnableConfiguration(applicationId, slot.slotKey))
+    await expect(harness.service.requireRunnableConfiguration(applicationId, reviewerSlot.slotKey))
       .rejects.toBeInstanceOf(ApplicationLaunchConfigurationError);
   });
 
@@ -230,9 +246,9 @@ describe("ApplicationLaunchConfigurationService (the application's own agent or 
     expect((await harness.service.getApplicationLaunchConfigurationView(applicationId)).defaultWorkspaceRootPath)
       .toBe("/runtime/brief-app");
 
-    const saved = await harness.service.upsertOverride(applicationId, slot.slotKey, {
+    const { view: saved } = await harness.service.upsertOverride(applicationId, slot.slotKey, {
       launchOverride: { kind: "AGENT_TEAM", defaults: { workspaceRootPath: "/home/me/briefs" }, memberProfiles: [] },
-    });
+    }, CONFIGURE);
     expect(saved.slots[0]!.effectiveConfiguration?.leaves[0]).toMatchObject({
       workspaceRootPath: "/home/me/briefs",
       provenance: expect.objectContaining({ workspaceRootPath: "HOST_OVERRIDE" }),
@@ -243,7 +259,7 @@ describe("ApplicationLaunchConfigurationService (the application's own agent or 
   it("saves {launchOverride} with every field accepted, writes no resource choice, and re-inherits a cleared field", async () => {
     const harness = createHarness();
 
-    const firstView = await harness.service.upsertOverride(applicationId, slot.slotKey, {
+    const { view: firstView } = await harness.service.upsertOverride(applicationId, slot.slotKey, {
       launchOverride: {
         kind: "AGENT_TEAM",
         defaults: {
@@ -253,7 +269,7 @@ describe("ApplicationLaunchConfigurationService (the application's own agent or 
         },
         memberProfiles: [{ ...identity(DEFAULT_LEAVES[1]!), llmModelIdentifier: "host-writer-model" }],
       },
-    });
+    }, CONFIGURE);
 
     expect(harness.upsertOverride).toHaveBeenCalledWith(applicationId, {
       slotKey: slot.slotKey,
@@ -289,9 +305,9 @@ describe("ApplicationLaunchConfigurationService (the application's own agent or 
       }),
     ]);
 
-    const clearedView = await harness.service.upsertOverride(applicationId, slot.slotKey, {
+    const { view: clearedView } = await harness.service.upsertOverride(applicationId, slot.slotKey, {
       launchOverride: { kind: "AGENT_TEAM", defaults: null, memberProfiles: [] },
-    });
+    }, CONFIGURE);
     const clearedWriter = clearedView.slots[0]!.effectiveConfiguration!.leaves[1]!;
     expect(clearedWriter.llmModelIdentifier).toBe("gpt-5.6-luna");
     expect(clearedWriter.provenance.llmModelIdentifier).toEqual({
@@ -383,7 +399,7 @@ describe("ApplicationLaunchConfigurationService (the application's own agent or 
     expect(row.issues).toEqual([expect.objectContaining({ scope: "HOST_OVERRIDE", code: "SAVED_OVERRIDE_MALFORMED" })]);
     expect(row.savedOverride?.launchOverride).toEqual(expect.objectContaining({ kind: "AGENT_TEAM" }));
 
-    const reset = await harness.service.removeOverride(applicationId, slot.slotKey);
+    const { view: reset } = await harness.service.removeOverride(applicationId, slot.slotKey);
     expect(harness.removeOverride).toHaveBeenCalledWith(applicationId, slot.slotKey);
     expect(reset.readiness).toEqual({ status: "RUNNABLE", issues: [] });
     expect(reset.slots[0]).toEqual(expect.objectContaining({
@@ -402,7 +418,7 @@ describe("ApplicationLaunchConfigurationService (the application's own agent or 
 
     await expect(harness.service.upsertOverride(applicationId, slot.slotKey, {
       launchOverride: { kind: "AGENT_TEAM", defaults: { llmModelIdentifier: "m1" }, memberProfiles: [] },
-    })).rejects.toMatchObject({
+    }, CONFIGURE)).rejects.toMatchObject({
       readiness: {
         status: "INVALID_PACKAGE",
         issues: [expect.objectContaining({ code: "PACKAGE_RESOURCE_UNAVAILABLE" })],
@@ -425,7 +441,7 @@ describe("ApplicationLaunchConfigurationService (the application's own agent or 
     });
     const prior = harness.getStored();
 
-    await expect(harness.service.upsertOverride(applicationId, slot.slotKey, { launchOverride: null }))
+    await expect(harness.service.upsertOverride(applicationId, slot.slotKey, { launchOverride: null }, CONFIGURE))
       .rejects.toMatchObject({
         readiness: {
           status: "HOST_REQUIREMENT_MISSING",
@@ -455,7 +471,7 @@ describe("ApplicationLaunchConfigurationService (the application's own agent or 
     });
     const prior = harness.getStored();
 
-    await expect(harness.service.upsertOverride(applicationId, slot.slotKey, { launchOverride: null }))
+    await expect(harness.service.upsertOverride(applicationId, slot.slotKey, { launchOverride: null }, CONFIGURE))
       .rejects.toMatchObject({
         readiness: {
           status: "HOST_REQUIREMENT_MISSING",
@@ -466,5 +482,70 @@ describe("ApplicationLaunchConfigurationService (the application's own agent or 
     expect(harness.ensureAutoByteusModelAvailable).toHaveBeenNthCalledWith(2, identifierB);
     expect(harness.upsertOverride).not.toHaveBeenCalled();
     expect(harness.getStored()).toEqual(prior);
+  });
+
+  it("saves without asking the models when told to, and still checks the entry, the package and the shape (a pick)", async () => {
+    const off = buildOpenAICompatibleEndpointModelIdentifier("provider-a", "model-a");
+    const serverOff = async () => { throw new Error("the model server is off"); };
+    const onTheServer = () => buildBaseline(DEFAULT_LEAVES.map((leaf) => ({ ...leaf, runtimeKind: "autobyteus", llmModelIdentifier: off })));
+    const harness = createHarness({ ensureAutoByteusModelAvailable: serverOff, buildBaseline: onTheServer });
+    const noChange = { launchOverride: { kind: "AGENT_TEAM" as const, defaults: null, memberProfiles: [] } };
+
+    await expect(harness.service.upsertOverride(applicationId, slot.slotKey, noChange, CONFIGURE))
+      .rejects.toBeInstanceOf(ApplicationLaunchConfigurationError);
+    await harness.service.upsertOverride(applicationId, slot.slotKey, noChange, { requireUsableModels: false });
+    expect(harness.upsertOverride).toHaveBeenCalledTimes(1);
+    expect(harness.ensureAutoByteusModelAvailable).toHaveBeenCalledTimes(DEFAULT_LEAVES.length);
+
+    const PICK = { requireUsableModels: false };
+    await expect(harness.service.upsertOverride(applicationId, "no-such-entry", noChange, PICK)).rejects.toThrow(/not declared/);
+    await expect(harness.service.upsertOverride(applicationId, slot.slotKey,
+      { launchOverride: { kind: "AGENT", llmModelIdentifier: "m1" } }, PICK)).rejects.toBeInstanceOf(ApplicationLaunchConfigurationError);
+    const broken = createHarness({ resolve: () => { throw new Error("the package resource is gone"); } });
+    await expect(broken.service.upsertOverride(applicationId, slot.slotKey, noChange, PICK))
+      .rejects.toMatchObject({ readiness: { status: "INVALID_PACKAGE" } });
+    expect(harness.upsertOverride).toHaveBeenCalledTimes(1);
+    expect(broken.upsertOverride).not.toHaveBeenCalled();
+  });
+
+  describe("the launches a Save or Reset answers for the conversations already there (autobyteus-98)", () => {
+    const writerOn = (llmModelIdentifier: string) => ({ launchOverride: {
+      kind: "AGENT_TEAM" as const, defaults: null, memberProfiles: [{ ...identity(DEFAULT_LEAVES[1]!), llmModelIdentifier }],
+    } });
+    const modelsOf = (launch: ApplicationLaunchSaved["after"]) => launch?.leaves.map((leaf) => leaf.llmModelIdentifier) ?? null;
+
+    it("answers the entry's launch before and after, and what Configure gives now", async () => {
+      const harness = createHarness();
+
+      const saved = await harness.service.upsertOverride(applicationId, slot.slotKey, writerOn("gpt-b"), CONFIGURE);
+
+      expect(saved.slot).toEqual(slot);
+      expect(modelsOf(saved.before)).toEqual(["gpt-5.6-luna", "gpt-5.6-luna"]);
+      expect(modelsOf(saved.after)).toEqual(["gpt-5.6-luna", "gpt-b"]);
+      expect(modelsOf(await harness.service.getEffectiveLaunch(applicationId, slot.slotKey))).toEqual(["gpt-5.6-luna", "gpt-b"]);
+
+      const reset = await harness.service.removeOverride(applicationId, slot.slotKey);
+
+      expect(modelsOf(reset.before)).toEqual(["gpt-5.6-luna", "gpt-b"]);
+      expect(modelsOf(reset.after)).toEqual(["gpt-5.6-luna", "gpt-5.6-luna"]);
+    });
+
+    it("says the launch before is unknown when the saved choice can't be read", async () => {
+      const harness = createHarness({ initialStored: storedRow({ kind: "AGENT", llmModelIdentifier: "not-a-team-override" }) });
+
+      const saved = await harness.service.upsertOverride(applicationId, slot.slotKey, writerOn("gpt-b"), CONFIGURE);
+
+      expect(saved.before).toBeNull();
+    });
+
+    it("has no launch to switch to after a Reset while the package is invalid", async () => {
+      const harness = createHarness({ resolve: () => { throw new Error("the package resource is gone"); } });
+
+      const reset = await harness.service.removeOverride(applicationId, slot.slotKey);
+
+      expect([reset.before, reset.after]).toEqual([null, null]);
+      expect(harness.removeOverride).toHaveBeenCalledWith(applicationId, slot.slotKey);
+      await expect(harness.service.getEffectiveLaunch(applicationId, slot.slotKey)).resolves.toBeNull();
+    });
   });
 });

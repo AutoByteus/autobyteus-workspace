@@ -1,0 +1,53 @@
+Check: IMP-40
+Command: pnpm check:test-catalog; licensing check; repository artifact hygiene; secret gate over origin/personal..HEAD; module-cycles --ticket (base 802029f87b)
+Commit: 54c90eb137
+Environment: Linux 7.0, Node 22, `env -i` with a scratch HOME (no keys, no live providers)
+Date: 2026-12-27
+
+## ir4-catalog.log
+
+check:test-catalog: 3836 test files in 66 groups, 724 folder lines; OK
+
+## ir4-licensing.log
+
+Licensing is consistent.
+Tracked files scanned: 10520
+
+## ir4-hygiene.log
+
+Repository artifact hygiene check passed.
+Tracked files scanned: 133814
+Path-length threshold: 200
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dis
+
+## ir4-gate-secrets.log
+
+secret gate: scanning 59 commit(s) in origin/personal..HEAD
+secret gate: PASS (no secrets found)
+
+## ir4-gate-cycles.log (findings and result; the three findings are new type-only edges inside groups that were already cyclic, the same disposition as in earlier rounds)
+
+base:      802029f87b42b01521485704cafb90fb961a370e
+candidate: 54c90eb137e35e0a335a5c3749374a5871f97849 (HEAD)
+inputs:    5061 source files in 17 scopes (base), 5070 in 17 (candidate); the working tree and the index are not read
+counts (modules/edges/pairs per depth; base -> candidate):
+review: cyclic groups new, enlarged, merged, or with a new internal edge (membership, not size) (3)
+  files of autobyteus-server-ts/src: enlarged or merged, 445 members; prior groups [439]; members that were in no cyclic group: autobyteus-server-ts/src/agent-execution/services/standalone-activation-candidate-checks.ts, autobyteus-server-ts/src/agent-executio
+    new edge inside the group: autobyteus-server-ts/src/agent-execution/runtime/application-conversation-runs.ts -> autobyteus-server-ts/src/agent-execution/services/agent-run-manager.ts  T/V/D 1/0/0  autobyteus-server-ts/src/agent-execution/runtime/applicatio
+    new edge inside the group: autobyteus-server-ts/src/agent-execution/services/standalone-activation-candidate-checks.ts -> autobyteus-server-ts/src/agent-execution/services/agent-run-activation-candidate.ts  T/V/D 1/0/0  autobyteus-server-ts/src/agent-execu
+    new edge inside the group: autobyteus-server-ts/src/agent-execution/services/standalone-agent-run-lifecycle-service.ts -> autobyteus-server-ts/src/agent-execution/services/standalone-activation-candidate-checks.ts  T/V/D 0/1/0  autobyteus-server-ts/src/age
+    new edge inside the group: autobyteus-server-ts/src/agent-execution/services/standalone-agent-run-lifecycle-service.ts -> autobyteus-server-ts/src/agent-execution/services/switch-quiet-run-as-owner.ts  T/V/D 0/1/0  autobyteus-server-ts/src/agent-execution/
+    new edge inside the group: autobyteus-server-ts/src/agent-execution/services/switch-quiet-run-as-owner.ts -> autobyteus-server-ts/src/agent-execution/domain/agent-run.ts  T/V/D 1/0/0  autobyteus-server-ts/src/agent-execution/services/switch-quiet-run-as-ow
+    new edge inside the group: autobyteus-server-ts/src/agent-execution/services/switch-quiet-run-as-owner.ts -> autobyteus-server-ts/src/agent-execution/services/agent-run-manager.ts  T/V/D 1/0/0  autobyteus-server-ts/src/agent-execution/services/switch-quiet
+    new edge inside the group: autobyteus-server-ts/src/agent-execution/services/switch-quiet-run-as-owner.ts -> autobyteus-server-ts/src/agent-execution/services/standalone-in-place-runtime-switch.ts  T/V/D 1/0/0  autobyteus-server-ts/src/agent-execution/serv
+    new edge inside the group: autobyteus-server-ts/src/agent-execution/services/switch-quiet-run-as-owner.ts -> autobyteus-server-ts/src/run-history/services/agent-run-history-catalog-service.ts  T/V/D 1/0/0  autobyteus-server-ts/src/agent-execution/services/
+    new edge inside the group: autobyteus-server-ts/src/application-orchestration/services/application-launch-save-service.ts -> autobyteus-server-ts/src/application-orchestration/services/application-run-binding-continuation-service.ts  T/V/D 1/0/0  autobyteu
+    new edge inside the group: autobyteus-server-ts/src/application-orchestration/services/application-launch-save-service.ts -> autobyteus-server-ts/src/application-orchestration/services/application-waiting-switches.ts  T/V/D 1/0/0  autobyteus-server-ts/src/
+  folders at depth 2 of autobyteus-server-ts/src: unchanged, 247 members; prior groups [247]; members that were in no cyclic group: none
+    new edge inside the group: application-orchestration/services -> agent-execution/runtime  T/V/D 1/0/0  autobyteus-server-ts/src/application-orchestration/services/application-waiting-switch-follow-up.ts:1 -> autobyteus-server-ts/src/agent-execution/runtime
+    new edge inside the group: application-orchestration/services -> agent-execution/services  T/V/D 1/0/0  autobyteus-server-ts/src/application-orchestration/services/application-waiting-switches.ts:16 -> autobyteus-server-ts/src/agent-execution/services/swit
+    new edge inside the group: application-platform/execution -> runtime-management  T/V/D 1/0/0  autobyteus-server-ts/src/application-platform/execution/application-execution-scope.ts:3 -> autobyteus-server-ts/src/runtime-management/runtime-kind-enum.ts (T)
+    new edge inside the group: application-platform/launch-configuration -> application-orchestration/domain  T/V/D 1/0/0  autobyteus-server-ts/src/application-platform/launch-configuration/application-launch-configuration-service.ts:15 -> autobyteus-server-ts
+  folders at depth 3 of autobyteus-server-ts/src: unchanged, 281 members; prior groups [281]; members that were in no cyclic group: none
+result: no new reciprocal folder pair (exit 0)
+review: 3 finding(s) above need a recorded disposition; they do not change the exit status

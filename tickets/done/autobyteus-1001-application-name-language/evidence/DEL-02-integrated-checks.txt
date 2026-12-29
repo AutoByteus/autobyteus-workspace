@@ -1,0 +1,22 @@
+# case: DEL-02 delivery's rerun after the two base refreshes
+# environment: macOS arm64, Node 22.23.1; a clean detached checkout of the merge commit, built there
+# date: 2026-12-29; 1-minute load about 18 to 60
+# look for: the gate lines and the counts
+
+merge 2bbc8fdb31 (base f547dadce7):
+  server typecheck          PASS  production 0; test files 712 in 242 (baseline 712 in 242)
+  licensing, artifact hygiene, contract-dist, secret gate origin/personal..HEAD   exit 0
+  check:test-catalog        3771 test files in 80 groups, 762 folder lines; OK
+  check:module-cycles       no new reciprocal folder pair
+  web typecheck             PASS  production 0; test files 84 in 34 (baseline 84 in 34)
+  web-generated-graphql-current.test.ts                                           1 of 1
+  web specs (components/mobile, composables/mobile, components/applications, components/settings/sharedFolders,
+    stores/__tests__/computers, demo/__tests__, mobileBuildChecks, tests/e2e/__tests__/phone)   87 files, 931 of 931
+  phone probe MSP-1001-1, MSP-986-1..11, MSP-996-6, MSP-996-1                    13 Pass; MSP-986-9 Fail, as on the base (DEL-01)
+
+merge 99dbf87a91 (base 7abdcc0a10: SDK 0.9.1 version bumps, two document lines, autobyteus-996 records):
+  server typecheck, licensing, hygiene, test catalog, module cycles, secret gate, contract-dist   exit 0
+  web typecheck             PASS  production 0; test files 84 in 34 (baseline 84 in 34)
+  autobyteus-application-sdk-contracts test                                       32 of 32
+  autobyteus-application-devkit test                                              129 of 129
+  web specs, phone cases and the GraphQL check stand: no web, server or frontend SDK source changed

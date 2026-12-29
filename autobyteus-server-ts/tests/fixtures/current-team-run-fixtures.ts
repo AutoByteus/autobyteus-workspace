@@ -4,7 +4,7 @@ import {
   getAgentTeamAddressBasename,
   type AgentTeamAddress,
 } from "../../src/agent-collaboration/domain/agent-team-address.js";
-import { MemberCollaborationContext, MemberExecutionContext } from "../../src/agent-collaboration/execution/domain/member-execution-context.js";
+import { MemberCollaborationContext, MemberExecutionContext, type MemberTeamToolNamesReader } from "../../src/agent-collaboration/execution/domain/member-execution-context.js";
 import { createCollaborationMemberExecutionIdentity, createTeamRootExecutionIdentity } from "../../src/agent-collaboration/execution/domain/root-execution-identity.js";
 import type { MemberTaskCapability } from "../../src/agent-collaboration/execution/task/member-task-capability.js";
 import { TeamBackendKind } from "../../src/agent-team-execution/domain/team-backend-kind.js";
@@ -135,8 +135,10 @@ export const testTeamRunConfig = (input: {
   rootTeamRunId?: string;
   rootTeamDefinitionId?: string;
   handoffs?: ConstructorParameters<typeof TeamRunConfig>[0]["handoffs"];
+  applicationBinding?: ConstructorParameters<typeof TeamRunConfig>[0]["applicationBinding"];
 }): TeamRunConfig => new TeamRunConfig({
   teamBackendKind: TeamBackendKind.MIXED,
+  applicationBinding: input.applicationBinding,
   rootTeam: testAgentTeamNode({
     address: "/",
     coordinatorAddress: input.coordinatorAddress,
@@ -156,6 +158,8 @@ export const testMemberExecutionContext = (input: {
   teamInstruction?: string | null;
   taskCapability?: MemberTaskCapability;
   listAvailableAgents?: MemberCollaborationContext["listAvailableAgents"];
+  /** The member's Team tools; none by default. */
+  teamToolNames?: MemberTeamToolNamesReader | null;
 } = {}): MemberExecutionContext => {
   const memberAddress = assertAgentTeamAddress(input.memberAddress ?? "/coordinator");
   const rootTeamRunId = input.rootTeamRunId ?? "root-team-run";
@@ -168,6 +172,7 @@ export const testMemberExecutionContext = (input: {
       agentRunId,
     }),
     authoredEnclosingScopeInstruction: input.teamInstruction ?? null,
+    teamToolNames: input.teamToolNames ?? null,
     collaboration: new MemberCollaborationContext({
       outgoingHandoffs: () => input.outgoingHandoffs ?? [],
       deliverLogicalMessage: async (message) => input.deliverInterAgentMessage

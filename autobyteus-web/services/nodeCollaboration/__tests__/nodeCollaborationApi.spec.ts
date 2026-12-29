@@ -31,6 +31,15 @@ describe('nodeCollaborationApi', () => {
     expect(c.mutate.mock.calls[1]![0].variables).toEqual({ nodeId: 'srv_a' })
   })
 
+  it('autobyteus-950 AC-003 marks its peer as a node of the same owner there, and answers the peer as it is now', async () => {
+    const c = client()
+    const api = createNodeCollaborationApi('http://192.0.2.10:29695', c as never)
+    c.mutate.mockResolvedValueOnce({ data: { markPeerNodeOwn: { nodeId: 'srv_a', relation: 'own' } } })
+    await expect(api.markPeerOwn('srv_a')).resolves.toEqual({ nodeId: 'srv_a', relation: 'own' })
+    expect(c.mutate.mock.calls[0]![0].variables).toEqual({ nodeId: 'srv_a' })
+    expect(c.mutate.mock.calls[0]![0].mutation.definitions[0].name.value).toBe('MarkPeerNodeOwn')
+  })
+
   it('PC-F2: a grant for a private-network machine names it; the other node\'s machines come from its own server (null: not joined, or a node from before the private network)', async () => {
     const c = client()
     const api = createNodeCollaborationApi('http://100.117.33.119:8000', c as never)

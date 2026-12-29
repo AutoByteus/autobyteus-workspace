@@ -1,0 +1,16 @@
+Check: API-07-web
+Command: (cd autobyteus-web) npm_config_workspace_concurrency=1 pnpm test:nuxt scripts/__tests__/others tests/integration/others --run --maxWorkers=1
+Commit: 0987062123
+Node: v22.23.1  Load: 180.89 188.95 142.21
+Tue Dec 29 11:16:30 CET 2026
+Excerpt; local full log /tmp/api827.s4WEd8/API-07-web.log
+ ✓ tests/integration/others/app-font-size-fixed-px-audit.integration.test.ts (2 tests) 27ms
+ ✓ tests/integration/others/localization-boundary-guard.integration.test.ts (8 tests) 287ms
+ ✓ tests/integration/others/web-boundary-guard.integration.test.ts (3 tests) 110ms
+ ✓ tests/integration/others/prompt-engineering-removal.integration.test.ts (1 test) 2ms
+ ✓ tests/integration/others/md-centric-graphql-documents.integration.test.ts (2 tests) 3ms
+ ✓ scripts/__tests__/others/demoImportBoundary.spec.ts (2 tests) 419ms
+ Test Files  6 passed (6)
+      Tests  18 passed (18)
+   Duration  15.00s (transform 4.36s, setup 12.16s, collect 65ms, tests 849ms, environment 712ms, prepare 468ms)
+exit 0

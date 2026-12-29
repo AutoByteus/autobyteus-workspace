@@ -1,0 +1,9 @@
+Check: IMP-06
+Command: vitest run tests/unit/agent-execution/events .../agent-run-lifecycle-observation tests/unit/agent-team-execution/teams tests/unit/application-orchestration tests/unit/application-agent-streaming tests/architecture <the new e2e>
+Commit: afae71d2d9
+Environment: Linux 7.0.0-48, Node 22.23.2, env -i with a scratch HOME and TMPDIR, umask 022, 2026-12-26
+Full logs: the implementation engineer's scratch folder (not committed); these are their result lines.
+
+== result
+ Test Files  104 passed (104)
+      Tests  698 passed (698)

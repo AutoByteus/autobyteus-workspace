@@ -1,0 +1,44 @@
+Case: API-03 — changed, published and referenced files of released runs open after the update
+Command: cd autobyteus-server-ts && pnpm exec vitest run tests/e2e/app-data-migrations/application-memory-folders-files.e2e.test.ts tests/e2e/app-data-migrations/application-memory-folders-two-nodes.e2e.test.ts tests/e2e/applications/app-pages/standalone-conversation-switch.e2e.test.ts --fileParallelism --maxWorkers=2 --reporter=verbose
+Commit: 53f1f35398 (product source); the test files named were uncommitted at run time and are committed with this evidence
+Environment: macOS (Darwin 25.6.0, arm64), Node 22.23.1; `env -i` with an empty HOME; released build = v1.5.21 (d6fab8c979) built from `git archive`, `APPLICATION_MEMORY_UPGRADE_BASE_APP=<release-root>/src/autobyteus-server-ts/dist/app.js`
+Date: 2026-12-27
+Case ID: API-03
+
+=== every test of the files suite
+ ✓ tests/e2e/app-data-migrations/application-memory-folders-files.e2e.test.ts > files of application runs a released build wrote, after the update (autobyteus-978 AC-008, AC-011) > the released build kept the application's notes and files in the platform's memory 1ms
+ ✓ tests/e2e/app-data-migrations/application-memory-folders-files.e2e.test.ts > files of application runs a released build wrote, after the update (autobyteus-978 AC-008, AC-011) > opens every changed, published and referenced file as before, from the application's folder (AC-008) 1980ms
+ ✓ tests/e2e/app-data-migrations/application-memory-folders-files.e2e.test.ts > files of application runs a released build wrote, after the update (autobyteus-978 AC-008, AC-011) > leaves no stored path naming an old folder, apart from words and records nothing reads (AC-011) 4ms
+ ✓ tests/e2e/app-data-migrations/application-memory-folders-files.e2e.test.ts > files of application runs a released build wrote, after the update (autobyteus-978 AC-008, AC-011) > resumes an old run, which edits the same note in the application's folder (REQ-003, AC-008) 195ms
+ ✓ tests/e2e/app-data-migrations/application-memory-folders-files.e2e.test.ts > files of application runs a released build wrote, after the update (autobyteus-978 AC-008, AC-011) > keeps the files when the application is removed and added again (UC-008) 261ms
+ ✓ tests/e2e/app-data-migrations/application-memory-folders-files.e2e.test.ts > files of application runs a released build wrote, after the update (autobyteus-978 AC-008, AC-011) > shows an application installed on the running node in every memory view (UC-001, AC-008) 5517ms
+ ✓ tests/e2e/app-data-migrations/application-memory-folders-files.e2e.test.ts > files of application runs a released build wrote, after the update (autobyteus-978 AC-008, AC-011) > opens the same files after another start, which changes nothing (AC-011) 2038ms
+
+=== what the files suite printed
+application memory migration: {"status":"SUCCEEDED","attempts":1,"summary":"Scanned 6; migrated 6; skipped 0; failed 0."}
+changed files of probe_solo_291e14afee0346e38bc6f61140607688: applications/configuration-probe/memory/semantic/bundle-agent__6170706c69636174696f…#9f766c505148ada3/lead-sources.md, ../workspace/report.md
+changed files of probe_solo_3f99f05f971a41708c83539ab997ff33: applications/configuration-probe/memory/semantic/bundle-agent__6170706c69636174696f…#9f766c505148ada3/lead-sources.md, ../../../../report.md
+reference files of the team: applications/configuration-probe/memory/semantic/team-local-agent%3Abundle-team__6170706c69636174696f…#837a965daca25099/handover.md
+old folders still named under:
+  file_changes.json: entries.id
+  published_artifacts.json: revisions.artifactId
+  published_artifacts.json: revisions.path
+  published_artifacts.json: summaries.id
+  published_artifacts.json: summaries.path
+  raw_traces_active.jsonl: content
+  raw_traces_active.jsonl: tool_args.artifacts.path
+  raw_traces_active.jsonl: tool_args.path
+  raw_traces_active.jsonl: tool_args.reference_files
+  raw_traces_active.jsonl: tool_result
+  work_journal_active.md: (text)
+  working_context_snapshot.json: messages.content
+  working_context_snapshot.json: messages.tool_payload.tool_calls.arguments.artifacts.path
+  working_context_snapshot.json: messages.tool_payload.tool_calls.arguments.path
+  working_context_snapshot.json: messages.tool_payload.tool_calls.arguments.reference_files
+  working_context_snapshot.json: messages.tool_payload.tool_result
+the resumed run is told: applications/configuration-probe/memory/semantic/bundle-agent__6170706c69636174696f…#9f766c505148ada3 and applications/configuration-probe/memory/semantic-global
+the late application's run was on the Memory page 5 s after its turn
+
+=== totals of the three suites run together
+ Test Files  3 passed (3)
+      Tests  14 passed (14)

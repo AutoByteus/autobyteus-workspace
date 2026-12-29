@@ -1,0 +1,181 @@
+[
+  {
+    "case": "Codex signed out",
+    "subject": "agent",
+    "setup": "RUNNABLE",
+    "setupMs": 24,
+    "opened": 200,
+    "startStatus": 200,
+    "startSeconds": 2.028,
+    "errorAfterSeconds": 3.453,
+    "chatShows": [
+      "Codex App Server isn't signed in on the node this agent runs on. Sign in to Codex App Server in Settings → Agent Runtimes for that node."
+    ],
+    "runRecordsWithTheFailure": [
+      "probe_solo"
+    ]
+  },
+  {
+    "case": "Codex signed out",
+    "subject": "team",
+    "setup": "RUNNABLE",
+    "setupMs": 24,
+    "opened": 200,
+    "startStatus": 200,
+    "startSeconds": 2.299,
+    "errorAfterSeconds": 5.312,
+    "chatShows": [
+      "Codex App Server isn't signed in on the node this agent runs on. Sign in to Codex App Server in Settings → Agent Runtimes for that node."
+    ],
+    "runRecordsWithTheFailure": [
+      "probe_agent",
+      "probe_solo"
+    ]
+  },
+  {
+    "case": "Claude signed out",
+    "subject": "agent",
+    "setup": "RUNNABLE",
+    "setupMs": 20,
+    "opened": 200,
+    "startStatus": 200,
+    "startSeconds": 2.366,
+    "errorAfterSeconds": 3.751,
+    "chatShows": [
+      "Claude Agent SDK isn't signed in on the node this agent runs on. Sign in to Claude Agent SDK in Settings → Agent Runtimes for that node."
+    ],
+    "runRecordsWithTheFailure": [
+      "probe_solo"
+    ]
+  },
+  {
+    "case": "Claude signed out",
+    "subject": "team",
+    "setup": "RUNNABLE",
+    "setupMs": 20,
+    "opened": 200,
+    "startStatus": 200,
+    "startSeconds": 2.17,
+    "errorAfterSeconds": 3.397,
+    "chatShows": [
+      "Claude Agent SDK isn't signed in on the node this agent runs on. Sign in to Claude Agent SDK in Settings → Agent Runtimes for that node."
+    ],
+    "runRecordsWithTheFailure": [
+      "probe_agent",
+      "probe_solo"
+    ]
+  },
+  {
+    "case": "Claude missing",
+    "subject": "agent",
+    "setup": "RUNNABLE",
+    "setupMs": 13,
+    "opened": 200,
+    "startStatus": 200,
+    "startSeconds": 3.459,
+    "errorAfterSeconds": 3.484,
+    "chatShows": [
+      "CLAUDE_PROCESS_EXITED: Claude Code native binary not found at claude. Please ensure Claude Code is installed via native installer or specify a valid path with options.pathToClaudeCodeExecutable."
+    ],
+    "runRecordsWithTheFailure": [
+      "probe_solo"
+    ]
+  },
+  {
+    "case": "Claude missing",
+    "subject": "team",
+    "setup": "RUNNABLE",
+    "setupMs": 13,
+    "opened": 200,
+    "startStatus": 200,
+    "startSeconds": 3.665,
+    "errorAfterSeconds": 3.696,
+    "chatShows": [
+      "CLAUDE_PROCESS_EXITED: Claude Code native binary not found at claude. Please ensure Claude Code is installed via native installer or specify a valid path with options.pathToClaudeCodeExecutable."
+    ],
+    "runRecordsWithTheFailure": [
+      "probe_agent",
+      "probe_solo"
+    ]
+  },
+  {
+    "case": "Codex missing",
+    "subject": "agent",
+    "setup": "RUNNABLE",
+    "setupMs": 23,
+    "opened": 200,
+    "startStatus": 500,
+    "startSeconds": 0.446,
+    "startReply": "Codex app server process error: Error: spawn <temp>/no-codex ENOENT. [CodexAppServerClient] Failed to spawn '<temp>/no-codex' (Error: spawn <temp>/no-codex ENOENT). runtime=codex_app_server cwd=\"<app folder>\" command=\"<temp>/no-codex\" args=[\"app-server\",\"-c\",\"agents.enabled=false\"] code=ENOENT open_fds=53 fs_read=0 fs_write=3040"
+  },
+  {
+    "case": "Codex missing",
+    "subject": "team",
+    "setup": "RUNNABLE",
+    "setupMs": 23,
+    "opened": 200,
+    "startStatus": 500,
+    "startSeconds": 2.87,
+    "startReply": "Codex app server process error: Error: spawn <temp>/no-codex ENOENT. [CodexAppServerClient] Failed to spawn '<temp>/no-codex' (Error: spawn <temp>/no-codex ENOENT). runtime=codex_app_server cwd=\"<app folder>\" command=\"<temp>/no-codex\" args=[\"app-server\",\"-c\",\"agents.enabled=false\"] code=ENOENT open_fds=53 fs_read=0 fs_write=3920"
+  },
+  {
+    "case": "Codex silent",
+    "subject": "agent",
+    "setup": "RUNNABLE",
+    "setupMs": 14,
+    "opened": 200,
+    "startStatus": 500,
+    "startSeconds": 120.458,
+    "startReply": "Codex app server request timed out: initialize"
+  },
+  {
+    "case": "Codex silent",
+    "subject": "team",
+    "setup": "RUNNABLE",
+    "setupMs": 14,
+    "opened": 200,
+    "startStatus": 500,
+    "startSeconds": 131.51,
+    "startReply": "Codex app server request timed out: initialize"
+  },
+  {
+    "case": "AutoByteus, no key",
+    "subject": "agent",
+    "setup": "RUNNABLE",
+    "setupMs": 16,
+    "opened": 200,
+    "startStatus": 200,
+    "startSeconds": 3.51,
+    "errorAfterSeconds": 3.533,
+    "chatShows": [
+      "The OpenAI key can't be used. The owner of this AutoByteus can fix it in Settings → Key Vault."
+    ],
+    "runRecordsWithTheFailure": [
+      "probe_solo"
+    ]
+  },
+  {
+    "case": "AutoByteus, no key",
+    "subject": "team",
+    "setup": "RUNNABLE",
+    "setupMs": 16,
+    "opened": 200,
+    "startStatus": 200,
+    "startSeconds": 3.668,
+    "errorAfterSeconds": 3.696,
+    "chatShows": [
+      "The OpenAI key can't be used. The owner of this AutoByteus can fix it in Settings → Key Vault."
+    ],
+    "runRecordsWithTheFailure": [
+      "probe_agent",
+      "probe_solo"
+    ]
+  },
+  {
+    "case": "Codex command that exits at once with 127 (the shim of a runtime that is not installed)",
+    "subject": "agent",
+    "setup": "RUNNABLE",
+    "opened": 200,
+    "result": "the test server ended: write EPIPE on the closed stdin of the Codex process, no listener; see probes/codex-exits-at-once.mjs (1 of 3 runs, a race)"
+  }
+]

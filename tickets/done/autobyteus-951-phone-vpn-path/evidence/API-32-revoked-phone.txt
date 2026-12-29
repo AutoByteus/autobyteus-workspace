@@ -1,0 +1,12 @@
+Cases: API-32 (UC-002; UIS-003 row 3): a phone the owner stopped using
+Commit: AutoByteus 8438cb6123, extension a2e9622, program 00d00b5 (0.2.0)
+Environment: the fresh node of API-20 with one connected phone.
+Date: 2026-12-26
+
+1. Phone Setup > "Connected phones" > Revoke (no question asked). The phone was still on the VPN, and the tab said:
+   "The phone is on your VPN. Now connect AutoByteus on it." with "Show QR code".
+2. WireGuard switched off on that phone; Phone Setup opened again 2 minutes later:
+   "sdk_gphone64_arm64 is not on your VPN now. Turn on the switch in WireGuard on it." with only "Add another phone"
+   (API-32-revoked-phone.png).
+This is UIS-003 row 3 as written. The VPN still lists the revoked phone, so the sentence stays until the owner removes it
+on the VPN extension page; Phone Setup does not say so. Recorded as FU-005.

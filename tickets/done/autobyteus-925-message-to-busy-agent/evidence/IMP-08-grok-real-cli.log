@@ -1,0 +1,83 @@
+Check: IMP-08 (the built ACP session and Grok profile against the real Grok CLI)
+Command: (cd autobyteus-server-ts) GROK_BIN=/Users/normy/.grok/bin/grok pnpm vitest run tests/zz-tmp-grok-real.probe.test.ts --maxWorkers=1 --silent=false --reporter=verbose
+Probe: probes/grok-app-session.probe.ts (copy it to that path to run it; scripted local model, fake key, new HOME, auto-update off)
+Commit: b56858ce7e
+Environment: macOS 26.7.5 (Darwin 25.6.0), Node v22.23.1, Grok 2.0.25 (d45bc0d81417)
+Date: 2026-12-24
+
+PROBE command    1077 initialize agentVersion 2.0.25
+PROBE command    4046 RECV queue/changed 259d753f-7aeb-4b76-a4fb-9fd5d278e086
+PROBE command    4268 MODEL asked, answers sleep 12; echo job-done
+PROBE command    5354 >> message
+PROBE command    5355 SEND _x.ai/interject What is 17 + 25?
+PROBE command    5365 ANSWER _x.ai/interject {"result":{"status":"queued"}}
+PROBE command    8356 SEND _x.ai/terminal/background call_tojrbh
+PROBE command    8363 ANSWER _x.ai/terminal/background {"result":{}}
+PROBE command    8430 MODEL asked, answers ANSWER 42
+PROBE command    8432 RECV steer_settled delivered
+PROBE command    8435 message read after ms 3081
+PROBE command    8441 EVENT text t1-input ANSWER 42
+PROBE command    8491 RECV turn_completed 259d753f-7aeb-4b76-a4fb-9fd5d278e086 end_turn
+PROBE command    8492 RECV queue/changed (none)
+PROBE command    8492 EVENT TURN_COMPLETED t1-input 
+PROBE command   16379 RECV queue/changed remote-turn-adb4d064-6ca0-4a7b-9001-ac00fb4fa677
+PROBE command   16379 EVENT TURN_STARTED dacabb0b 
+PROBE command   16393 EVENT SYSTEM_TASK_NOTIFICATION dacabb0b Background task "579114" completed (exit code: 0). Description: sleep 12; echo job-done | 
+PROBE command   16402 MODEL asked, answers WAKE SEEN
+PROBE command   16412 EVENT text dacabb0b WAKE SEEN
+PROBE command   16431 RECV turn_completed task-completed-call_tojrbh#adb4d064-6ca0-4a7b-9001-ac00fb4fa677 end_turn
+PROBE command   16431 EVENT TURN_COMPLETED dacabb0b 
+PROBE command   16431 RECV queue/changed (none)
+PROBE command   16433 TURNS [{"origin":"input","said":"ANSWER 42","end":"TURN_COMPLETED"},{"origin":"provider","said":"WAKE SEEN","end":"TURN_COMPLETED"}]
+ ✓ tests/zz-tmp-grok-real.probe.test.ts > real Grok through the built session (autobyteus-925) > A: a message during a long command is read in the same turn while the command keeps running 16524ms
+PROBE stop       1237 initialize agentVersion 2.0.25
+PROBE stop       4252 RECV queue/changed 72369180-e9e5-4be6-bb4f-2daa07f1585f
+PROBE stop       4461 MODEL asked, answers sleep 30
+PROBE stop       5551 >> message
+PROBE stop       5551 SEND _x.ai/interject Message before Stop
+PROBE stop       5558 ANSWER _x.ai/interject {"result":{"status":"queued"}}
+PROBE stop       6159 >> Stop
+PROBE stop       6177 RECV steer_settled queued_for_next_turn
+PROBE stop       6204 RECV turn_completed 72369180-e9e5-4be6-bb4f-2daa07f1585f cancelled
+PROBE stop       6204 RECV queue/changed (none)
+PROBE stop       6205 RECV queue/changed remote-turn-bfb8fba0-2ff9-43d6-87b6-7872a697a8cd
+PROBE stop       6262 RECV queue/changed (none)
+PROBE stop       6262 RECV turn_completed remote-turn-bfb8fba0-2ff9-43d6-87b6-7872a697a8cd cancelled
+PROBE stop       6262 EVENT TURN_INTERRUPTED t1-input 
+PROBE stop      12312 TURNS [{"origin":"input","said":"","end":"TURN_INTERRUPTED"}]
+ ✓ tests/zz-tmp-grok-real.probe.test.ts > real Grok through the built session (autobyteus-925) > B: Stop while a message waits ends the turn and the message is not run 12381ms
+PROBE missed     3402 initialize agentVersion 2.0.25
+PROBE missed     6335 RECV queue/changed ea4fdbd6-cd79-4005-9eab-60227eeaff54
+PROBE missed     6538 MODEL asked, answers FIRST
+PROBE missed     6551 EVENT text t1-input FIRST
+PROBE missed     6574 >> message
+PROBE missed     6574 SEND _x.ai/interject Missed message
+PROBE missed     6574 RECV turn_completed ea4fdbd6-cd79-4005-9eab-60227eeaff54 end_turn
+PROBE missed     6574 RECV queue/changed (none)
+PROBE missed     6603 RECV steer_settled queued_for_next_turn
+PROBE missed     6603 RECV queue/changed remote-turn-ddcb2300-9fc1-4f2a-b1d6-c9b75845b9f1
+PROBE missed     6604 ANSWER _x.ai/interject {"result":{"status":"queued"}}
+PROBE missed     6623 MODEL asked, answers ANSWER TO MESSAGE
+PROBE missed     6630 EVENT text t1-input ANSWER TO MESSAGE
+PROBE missed     6644 RECV queue/changed (none)
+PROBE missed     6644 RECV turn_completed remote-turn-ddcb2300-9fc1-4f2a-b1d6-c9b75845b9f1 end_turn
+PROBE missed     6644 EVENT TURN_COMPLETED t1-input 
+PROBE missed     8656 TURNS [{"origin":"input","said":"FIRST|ANSWER TO MESSAGE","end":"TURN_COMPLETED"}]
+ ✓ tests/zz-tmp-grok-real.probe.test.ts > real Grok through the built session (autobyteus-925) > D: a message that misses Grok's turn is run by Grok next, in the same turn 8723ms
+PROBE late       1137 initialize agentVersion 2.0.25
+PROBE late       5034 RECV queue/changed 66999f1c-2c1c-4815-89d1-b186f90f664f
+PROBE late       5198 MODEL asked, answers FIRST
+PROBE late       5735 >> message
+PROBE late       5736 SEND _x.ai/interject Late message
+PROBE late       5747 ANSWER _x.ai/interject {"result":{"status":"queued"}}
+PROBE late       7214 EVENT text t1-input FIRST
+PROBE late       7233 RECV steer_settled delivered
+PROBE late       7235 MODEL asked, answers ANSWER TO MESSAGE
+PROBE late       7244 EVENT text t1-input ANSWER TO MESSAGE
+PROBE late       7263 RECV turn_completed 66999f1c-2c1c-4815-89d1-b186f90f664f end_turn
+PROBE late       7264 RECV queue/changed (none)
+PROBE late       7264 EVENT TURN_COMPLETED t1-input 
+PROBE late       9278 TURNS [{"origin":"input","said":"FIRST|ANSWER TO MESSAGE","end":"TURN_COMPLETED"}]
+ ✓ tests/zz-tmp-grok-real.probe.test.ts > real Grok through the built session (autobyteus-925) > C: a message sent while the last answer is written is answered in the same turn 9333ms
+ Test Files  1 passed (1)
+      Tests  4 passed (4)

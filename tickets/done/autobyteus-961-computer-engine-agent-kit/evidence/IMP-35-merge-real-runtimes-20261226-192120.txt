@@ -1,0 +1,25 @@
+# check: IMP-35
+# command: RUN_TEAM_TOOLS_REAL_RUNTIMES_E2E=1 TEAM_TOOLS_RUNTIMES=claude,codex,grok,deepseek,native team-tools-real-runtimes E2E (scripted model, disposable homes)
+# commit: bef6cb0365 (merge of 3fb004b0a4 onto 474f4fbf20, which merged 611f31392b)
+# environment: macOS (Darwin 25.6.0, arm64), Node 22.23.1, pnpm 10.28.2
+# date: 2026-12-26T19:41:03+0100
+# note: the stdout and stderr header lines are left out
+
+==== excerpt of merge-e2e-real-runtimes-192120.log
+19:40  up 1 day,  1:23, 8 users, load averages: 18.80 27.73 40.95
+ ✓ tests/e2e/runtime/teams/team-tools-real-runtimes.e2e.test.ts (15 tests) 28724ms
+     ✓ RTT-01 (AC-002): claude is offered the Team's tools and its own, each once, and runs the Team's MCP tool  620ms
+     ✓ RTT-01 (AC-002): codex is offered the Team's tools and its own, each once, and runs the Team's MCP tool  611ms
+     ✓ RTT-01 (AC-002): grok is offered the Team's tools and its own, each once, and runs the Team's MCP tool  7681ms
+     ✓ RTT-01 (AC-002): deepseek is offered the Team's tools and its own, each once, and runs the Team's MCP tool  2430ms
+     ✓ RTT-01 (AC-002): native is offered the Team's tools and its own, each once, and runs the Team's MCP tool  634ms
+     ✓ RTT-02 (AC-003): claude takes an added and a removed Team tool while running, and hears of it  843ms
+     ✓ RTT-02 (AC-003): grok takes an added and a removed Team tool while running, and hears of it  1618ms
+     ✓ RTT-02 (AC-003): deepseek takes an added and a removed Team tool while running, and hears of it  1012ms
+     ✓ RTT-03 (AC-004): claude keeps its own tool and loses the other Team tools  435ms
+     ✓ RTT-03 (AC-004): grok keeps its own tool and loses the other Team tools  1620ms
+     ✓ RTT-03 (AC-004): deepseek keeps its own tool and loses the other Team tools  1008ms
+ Test Files  1 passed (1)
+      Tests  15 passed (15)
+   Duration  39.17s (transform 7.80s, setup 168ms, import 9.89s, tests 28.72s, environment 0ms)
+19:41  up 1 day,  1:24, 8 users, load averages: 12.94 25.11 39.38

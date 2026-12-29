@@ -1,0 +1,9 @@
+# check: IMP-16
+# command: (cd <repository root>; node evidence/IMP-16-plain-address-step.mjs <root>)
+# commit: 6c59e01de6 (a page of its own: it exercises the two browsers, not our code)
+# environment: Darwin 25.6.0 arm64, Google Chrome and Playwright WebKit, headless
+# date: 2026-12-29 11:42 CET
+# four times each: a new <img> gets the address of a picture loaded off the page; its height in the same step
+chromium 159.0.8154.113 {"png":[249,249,249,249],"jpg":[249,249,249,249],"gif":[249,249,249,249],"webp":[249,249,249,249],"svg":[249,249,249,249]} requests ["png","jpg","gif","webp","svg"]
+webkit 26.0 {"png":[249,249,249,249],"jpg":[249,249,249,249],"gif":[249,249,249,249],"webp":[249,249,249,249],"svg":[249,249,249,249]} requests ["png","jpg","gif","webp","svg"]
+exit 0

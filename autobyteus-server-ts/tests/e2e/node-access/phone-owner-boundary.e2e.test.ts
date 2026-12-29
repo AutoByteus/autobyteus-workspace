@@ -19,11 +19,9 @@ import { composeRemoteFiles } from "../../../src/compositions/remote-files-compo
 import { computerListsFolder, computersFolder } from "../../../src/computers/computer-folders.js";
 import { appConfigProvider } from "../../../src/config/app-config-provider.js";
 import { ContextFileLayout } from "../../../src/context-files/store/context-file-layout.js";
-import { configureNodeIdentityCapability } from "../../../src/remote-access/services/node-identity-service.js";
 import { MediaStorageService } from "../../../src/services/media-storage-service.js";
 import { GitHubSkillSourceStore } from "../../../src/skills/stores/github-skill-source-store.js";
 import { InternalWorkspaces } from "../../../src/workspaces/internal-workspaces.js";
-import { configureMemorySyncCapability } from "../../../src/memory-sync/shared/memory-sync-capability.js";
 import { AdHocTasksLayout } from "../../../src/projects/stores/ad-hoc-tasks-layout.js";
 import { ProjectsLayout } from "../../../src/projects/stores/projects-layout.js";
 import { cannedStream } from "../helpers/anthropic-stream.js";
@@ -142,9 +140,6 @@ describe("A paired phone's credential (autobyteus-782): only what a phone may do
     dataDir = path.join(above, "data");
     await write(path.join(dataDir, ".env"), "AUTOBYTEUS_SERVER_HOST=http://127.0.0.1:8000\nAPP_ENV=test\n");
     appConfigProvider.config.setCustomAppDataDir(dataDir);
-    // A fresh data folder has nothing to migrate: startup marks both ready (as the other route E2Es do).
-    configureNodeIdentityCapability(true);
-    configureMemorySyncCapability(true);
     closeKeyrings = await openFixtureKeyrings();
     ownerProvider = await startProviderStandIn();
     otherAddress = await startProviderStandIn();

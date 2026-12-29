@@ -1,0 +1,21 @@
+Check: IMP-11
+Command: env -i with a temporary HOME: node autobyteus-web/tests/e2e/memory/semantic-memory-view-probe.mjs --output-dir <tmp> (built server, nuxt dev, headless Chrome, probe-written data)
+Commit: e24e4f7c5f plus the test-only edits
+Environment: macOS (Darwin 25.6.0), Node v22.23.1, pnpm 10.28.2
+Date: 2026-12-27
+
+## Result
+Pass: 55/55 checks, 0 page errors
+  SMV-070 pass: The Global title (for screen readers)
+  SMV-071 pass: The Global line (the tab's tooltip)
+  SMV-080 pass: The folders shown and the link target are byte-identical after the session
+  SMV-081 pass: No page errors
+
+## Earlier runs today
+run 1, ticket tree: 2/2, (intermediate value).getAgentSemanticMemoryDirPath is not a function
+  stale: the probe called a layout method this ticket moved to the memory home; fixed
+run 2, ticket tree: 49/49, locator.click: Timeout 30000ms exceeded.
+  at the first visit to /chat, where the dev server compiles the route (load 30-47)
+same probe, unmodified, on the base build (v1.5.21): 49/49, page.waitForURL: Timeout 30000ms exceeded.
+  the same step (leaving to Chat)
+run 3, ticket tree, warm cache: the result above

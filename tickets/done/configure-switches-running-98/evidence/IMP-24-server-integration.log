@@ -1,0 +1,84 @@
+Check: IMP-24
+Command: test:integration:prepare; vitest run of the application, run-history, agent, team, org, collaboration, memory, restart-resume, tool-list and runtime-execution integration folders; the 2 failed files after their fakes were completed; then the 9 other integration files that import application or run-lifecycle code
+Commit: bed77ac15d; fakes 50c9a4f422
+Environment: Linux 7.0, Node 22, `env -i` with a scratch HOME (no keys, no live providers)
+Date: 2026-12-26
+
+## final-integration.log
+
+ Test Files  2 failed | 48 passed | 9 skipped (59)
+      Tests  2 failed | 230 passed | 47 skipped (279)
+   Start at  20:45:08
+   Duration  185.83s (transform 17.70s, setup 4.59s, import 83.75s, tests 25.67s, environment 7ms)
+
+     × executes all named capabilities and both explicit starts through the real worker/host boundary 115ms
+     × routes agent, team, and selected-member input/events through the real SDK and WebSocket boundary 114ms
+ FAIL  tests/integration/application-backend/application-agent-communication-ws.integration.test.ts > Application agent communication WebSocket integration > routes agent, team, and selected-member input/events through t
+ FAIL  tests/integration/application-backend/application-context-capabilities.integration.test.ts > Application context capability integration > executes all named capabilities and both explicit starts through the real w
+ ✓ tests/integration/agent-execution/autobyteus-runtime/autobyteus-active-turn-append.integration.test.ts (4 tests) 6997ms
+ ✓ tests/integration/tool-list-updates/tool-list-update-service.integration.test.ts (24 tests) 2174ms
+ ✓ tests/integration/agent-memory/user-attachment-history.integration.test.ts (15 tests) 2451ms
+ ✓ tests/integration/application-packages/application-reinstall.integration.test.ts (1 test) 1717ms
+ ✓ tests/integration/application-backend/application-worker-message-channel.integration.test.ts (3 tests) 1517ms
+ ✓ tests/integration/application-backend/application-configuration-worker.integration.test.ts (5 tests) 926ms
+ ✓ tests/integration/agent-execution/agent-runs/agent-run-prompt-fallback.integration.test.ts (2 tests) 1552ms
+ ✓ tests/integration/agent-execution/codex-runtime/codex-segment-turn-rejection-logging.integration.test.ts (4 tests) 1028ms
+ ✓ tests/integration/application-backend/brief-studio-imported-package.integration.test.ts (3 tests) 674ms
+ ✓ tests/integration/application-orchestration/application-run-single-stop.integration.test.ts (7 tests) 721ms
+ ✓ tests/integration/application-backend/studio-agent-tools-listener.integration.test.ts (1 test) 528ms
+ ✓ tests/integration/application-backend/application-backend-custom-websocket.integration.test.ts (3 tests) 421ms
+ ✓ tests/integration/application-backend/application-backend-rest-ws.integration.test.ts (2 tests) 337ms
+ ✓ tests/integration/application-backend/application-agent-tool-worker.integration.test.ts (3 tests) 268ms
+ ✓ tests/integration/agent-execution/autobyteus-runtime/autobyteus-agent-run-backend-factory.integration.test.ts (4 tests) 322ms
+ ✓ tests/integration/agent-execution/claude-runtime/claude-session-manager.integration.test.ts (9 tests | 8 skipped) 277ms
+ ✓ tests/integration/application-backend/brief-studio-agent-tool-mcp.integration.test.ts (1 test) 205ms
+ ✓ tests/integration/agent-team-execution/team-conversation-target-websocket.integration.test.ts (3 tests) 219ms
+ ✓ tests/integration/application-backend/application-backend-mount-route-transport.integration.test.ts (1 test) 177ms
+ ✓ tests/integration/agent-team-execution/agent-team-run-manager.integration.test.ts (16 tests) 254ms
+ ✓ tests/integration/application-backend/application-worker-stack-report.integration.test.ts (2 tests) 239ms
+ ✓ tests/integration/application-backend/standalone-package-portable-defaults.integration.test.ts (10 tests) 147ms
+ ✓ tests/integration/application-configuration/application-catalog-transition-secrets.integration.test.ts (8 tests) 171ms
+ ✓ tests/integration/agent-execution/agent-runs/agent-run-manager.memory-layout.real.integration.test.ts (1 test) 199ms
+ ❯ tests/integration/application-backend/application-context-capabilities.integration.test.ts (2 tests | 1 failed) 136ms
+ ✓ tests/integration/agent-team-execution/team-agent-tools-mcp-lifecycle.integration.test.ts (1 test) 176ms
+ ✓ tests/integration/agent-team-execution/configured-scope-readiness.test.ts (5 tests) 158ms
+ ✓ tests/integration/agent-collaboration/team-member-reopen-failure.integration.test.ts (2 tests) 162ms
+ ✓ tests/integration/agent-execution/agent-runs/single-run-unsent-input-failure.integration.test.ts (2 tests) 174ms
+ ✓ tests/integration/application-backend/standalone-application-server.integration.test.ts (2 tests) 176ms
+ ❯ tests/integration/application-backend/application-agent-communication-ws.integration.test.ts (1 test | 1 failed) 117ms
+ ✓ tests/integration/application-configuration/application-configuration-service.integration.test.ts (11 tests) 131ms
+ ✓ tests/integration/agent-org-execution/org-container-stored.integration.test.ts (9 tests) 137ms
+ ✓ tests/integration/agent-team-execution/team-run-follows-definition.integration.test.ts (3 tests) 103ms
+ ✓ tests/integration/application-orchestration/application-run-binding-deletion.integration.test.ts (5 tests) 104ms
+ ✓ tests/integration/run-history/application-run-visibility.integration.test.ts (5 tests) 73ms
+ ✓ tests/integration/run-history/application-owned-studio-run-model-config.integration.test.ts (3 tests) 99ms
+ ✓ tests/integration/restart-resume/restart-reminder-preface.integration.test.ts (1 test) 66ms
+ ✓ tests/integration/run-history/memory-layout-and-projection.integration.test.ts (6 tests) 79ms
+ ✓ tests/integration/application-backend/brief-package-team-prompt.integration.test.ts (1 test) 37ms
+
+## final-integration-rerun.log
+
+ Test Files  2 passed (2)
+      Tests  3 passed (3)
+   Start at  20:48:54
+   Duration  90.81s (transform 1.46s, setup 408ms, import 1.94s, tests 312ms, environment 0ms)
+
+ ✓ tests/integration/application-backend/application-context-capabilities.integration.test.ts (2 tests) 176ms
+ ✓ tests/integration/application-backend/application-agent-communication-ws.integration.test.ts (1 test) 136ms
+
+## final-integration-more.log
+
+ Test Files  9 passed (9)
+      Tests  87 passed (87)
+   Start at  20:50:39
+   Duration  140.78s (transform 6.83s, setup 792ms, import 16.43s, tests 14.78s, environment 1ms)
+
+ ✓ tests/integration/agent-package-definitions/package-auto-refresh.integration.test.ts (15 tests) 9680ms
+ ✓ tests/integration/skill-update-notices/skill-update-notice-service.integration.test.ts (33 tests) 3003ms
+ ✓ tests/integration/agent-definition/agent-definitions/md-centric-provider.integration.test.ts (7 tests) 1178ms
+ ✓ tests/integration/application-computers/run-binding-deletion-computers.integration.test.ts (7 tests) 310ms
+ ✓ tests/integration/collaboration-definition-admission/org-owned-team-local-agent.test.ts (17 tests) 223ms
+ ✓ tests/integration/agent-definition/agent-definitions/org-owned-cached-graphql.integration.test.ts (4 tests) 175ms
+ ✓ tests/integration/agent-tools/mcp/application-agent-tools-mcp-routes.integration.test.ts (1 test) 101ms
+ ✓ tests/integration/agent-team-definition/registered-package-team-update-graphql.integration.test.ts (1 test) 66ms
+ ✓ tests/integration/extensions/extension-agent-kits-composition.integration.test.ts (2 tests) 43ms

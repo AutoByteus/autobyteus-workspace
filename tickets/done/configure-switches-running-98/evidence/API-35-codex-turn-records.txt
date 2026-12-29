@@ -1,0 +1,15 @@
+Check: API-35, API-36: which model ran each marked turn (the script's own matcher missed a marker that follows an escaped newline)
+Command: python3 -I probes/api-e2e/codex-records.py <throwaway CODEX_HOME> Q16,Q18,Q22,Q23,Q24,Q26,Q27
+Commit: 92defaa047
+Environment: Linux 7.0, Node 22, env -i with a scratch HOME; built node; real codex-cli 0.180.0 and its provider (throwaway CODEX_HOME with a link to the user's sign-in file); real Claude Code 2.1.358 with a local stand-in model; data on the HDD
+Date: 2026-12-27 03:01
+Note: read from the Codex session records that run wrote, before they were removed
+
+session files read: 7
+Q16 [{"session": "1a2b537-c40d-75c1-b0cf-0d34ef9459d7", "model": "gpt-6.1-terra", "effort": "medium", "handOverInTurn": false, "at": "01:57:51"}]
+Q18 [{"session": "1a2b538-74c4-7da3-bdf5-f71684c12bb4", "model": "gpt-6.1-terra", "effort": "medium", "handOverInTurn": false, "at": "01:58:33"}]
+Q22 [{"session": "1a2b539-6729-7b83-ac50-a15f417db8f8", "model": "gpt-6.1-terra", "effort": "medium", "handOverInTurn": true, "at": "01:59:29"}]
+Q23 [{"session": "1a2b539-bc2a-7f21-91f1-3b9f37cf31d6", "model": "gpt-6.1-terra", "effort": "medium", "handOverInTurn": true, "at": "01:59:52"}]
+Q24 [{"session": "1a2b539-ea86-7722-933c-9ec92c13f28a", "model": "gpt-6.1-terra", "effort": "medium", "handOverInTurn": true, "at": "02:00:04"}]
+Q26 [{"session": "1a2b53a-76db-7c63-902c-2a81329e8329", "model": "gpt-6.1-terra", "effort": "medium", "handOverInTurn": true, "at": "02:00:47"}]
+Q27 [{"session": "1a2b53a-76db-7c63-902c-2a81329e8329", "model": "gpt-6.1-terra", "effort": "medium", "handOverInTurn": false, "at": "02:01:09"}]

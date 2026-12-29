@@ -8,11 +8,11 @@ import {
 } from '~/services/eventMonitor/recentEventMonitorMutationCoordinator';
 import { useRunHistoryStore } from '~/stores/runHistoryStore';
 import { resolveRunTitleSummary } from '~/utils/runTreeSummary';
-import { showOwnSend, withdrawOwnSend } from '~/services/agentStreaming/pendingTray';
+import { showFailedSend, showOwnSend, withdrawOwnSend } from '~/services/agentStreaming/pendingTray';
 import { CollaboratorAddRejection } from '~/services/collaborators/collaboratorAddFailures';
 import { MessageNotDeliveredError, type MessageNotDeliveredCertainty } from './messageNotDelivered';
 import { applyOfflineOrTerminalCleanup } from '~/services/runStatus/agentRuntimeStatusState';
-import type { AgentStatus } from '~/types/agent/AgentStatus';
+import { AgentStatus } from '~/types/agent/AgentStatus';
 
 export interface BeginLocalUserSubmissionOptions {
   text: string;
@@ -135,8 +135,13 @@ const showSubmittedMessage = (handle: LocalUserSubmissionHandle): void => {
   applyLocalSubmissionNavigation(context, handle.navigationTarget);
 };
 
-/** The root accepted a held send: show it and clear the composer. No effect for an ordinary send. */
+/**
+ * The root has the message. A working agent takes it into its turn and may send no further status for hours
+ * (autobyteus-925), so "sending" ends here; otherwise the status that follows ends it. A held send is shown now and
+ * clears the composer.
+ */
 export const acceptLocalSubmission = (handle: LocalUserSubmissionHandle): void => {
+  if (handle.context.state.currentStatus === AgentStatus.Running) handle.context.submissionPending = false;
   if (!handle.held) return;
   handle.held = false;
   showSubmittedMessage(handle);
@@ -206,8 +211,9 @@ const returnDraft = (handle: LocalUserSubmissionHandle, error: MessageNotDeliver
  * A failed send. A held send rejected because a mentioned unit could not be involved shows the
  * notice and keeps the draft as typed (nothing was posted); returns `'kept_draft'` then.
  * A message that did not reach the node returns its draft with the not-delivered notice; returns `'returned_draft'`.
- * Neither changes the run's status. Any other failure shows the message with an error, as before, after setting the
- * run's status to `failedStatus` when given (so the navigation effect carries it).
+ * Neither changes the run's status. Any other failure shows the message with an error and sets the run's status to
+ * `failedStatus` when given (so the navigation effect carries it), unless the agent is working: a failed send says
+ * nothing about its turn (autobyteus-925).
  */
 export const failLocalSubmission = (
   handle: LocalUserSubmissionHandle,
@@ -223,26 +229,18 @@ export const failLocalSubmission = (
     returnDraft(handle, error);
     return 'returned_draft';
   }
-  if (options.failedStatus) applyOfflineOrTerminalCleanup(handle.context, options.failedStatus);
   acceptLocalSubmission(handle);
-  const message = toErrorMessage(error);
   handle.context.submissionPending = false;
-  // No turn takes it: the message becomes a row of the conversation, with its error after it.
-  const { state } = handle.context;
-  if (withdrawOwnSend(state, handle.message)) state.conversation.messages.push(handle.message);
-  state.conversation.messages.push({
-    type: 'ai',
-    text: 'Error Occurred',
+  showFailedSend(handle.context.state, handle.message, {
+    code: 'LOCAL_SUBMISSION_ERROR',
+    message: toErrorMessage(error),
+    details: error instanceof Error ? error.toString() : String(error),
     // A failure the node never saw: it has no recorded time (autobyteus-628 D-3).
-    timestamp: null,
-    isComplete: true,
-    segments: [{
-      type: 'error',
-      code: 'LOCAL_SUBMISSION_ERROR',
-      message,
-      details: error instanceof Error ? error.toString() : String(error),
-    }],
-  });
+  }, null);
+  // Only now that the message is a row: this cleanup drops the tray entries the node listed as waiting.
+  if (options.failedStatus && handle.context.state.currentStatus !== AgentStatus.Running) {
+    applyOfflineOrTerminalCleanup(handle.context, options.failedStatus);
+  }
   commitRecentEventMonitorEffect(handle.context, 'STRUCTURAL');
   applyLocalSubmissionNavigation(handle.context, handle.navigationTarget);
   return 'failed';

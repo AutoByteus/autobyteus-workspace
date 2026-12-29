@@ -1,0 +1,28 @@
+# check: IMP-17, case J-02 (AC-003, AC-010, SR-007): a real model with only the Computer Engine tick
+# what: a built node with the package packed from the extensions branch and the real engine; the turn's tool calls and results
+# commit: server content of d3ad6cc557 (APFS clone), extensions fa44233; temporary case, not committed
+# environment: macOS (Darwin 25.6.0, arm64), Node 22.23.1; native model key from the test vault, Codex on this computer's login
+# date: 2026-12-26T09:21
+
+{
+  "model": "gpt-5.5",
+  "tookMs": 150758,
+  "completed": true,
+  "errors": []
+}
+
+TOOL_EXECUTION_STARTED {"tool_name": "read_file", "arguments": {"path": "/private/tmp/i961/autobyteus-server-ts/tests/.tmp/jn-9wYtCE/extensions/computer-engine/package/skills/autobyteus-computers/SKILL.md", "start_line": 1, "end_line": 240}}
+TOOL_EXECUTION_SUCCEEDED {"tool_name": "read_file", "result": "1: ---\n2: name: autobyteus-computers\n3: description: Work with computers - Linux desktops with Chromium, each in its own container on this computer, which the user can watch and operate in the Computers tab. Use one to browse or work in a real browser, to keep logins and files for later work, to run untrusted or parallel work away from this computer, or
+TOOL_EXECUTION_STARTED {"tool_name": "search_tools", "arguments": {"query": "list_computers create_computer run_in_computer stop_computer"}}
+TOOL_EXECUTION_SUCCEEDED {"tool_name": "search_tools", "result": "Found 4 tools. Call one with call_tool: {\"name\": \"<tool name>\", \"arguments\": {<its arguments>}}.\n{\"name\":\"create_computer\",\"description\":\"Create a computer: a Linux desktop with Chromium in its own container on this computer, with nothing of AutoByteus inside, no key and no login. Drive its browser from inside with run_in_computer; the us
+TOOL_EXECUTION_STARTED {"tool_name": "list_computers", "arguments": {}}
+TOOL_EXECUTION_SUCCEEDED {"tool_name": "list_computers", "result": "{}"}
+TOOL_EXECUTION_STARTED {"tool_name": "create_computer", "arguments": {"name": "Joined notes"}}
+TOOL_EXECUTION_SUCCEEDED {"tool_name": "create_computer", "result": "{\"computerId\":\"cmp_b328b1a216\",\"name\":\"Joined notes\",\"workspaceFolder\":\"/private/tmp/i961/autobyteus-server-ts/tests/.tmp/jn-9wYtCE/computers/cmp_b328b1a216/workspace\"}"}
+TOOL_EXECUTION_STARTED {"tool_name": "run_in_computer", "arguments": {"computerId": "cmp_b328b1a216", "argv": ["bash", "-lc", "cat > page.mjs <<'EOF'\nimport fs from 'node:fs'\nconst url = process.argv[2]\nconst tab = await (await fetch('http://127.0.0.1:9222/json/new?about:blank', { method: 'PUT' })).json()\nconst socket = new WebSocket(tab.webSocketDebuggerUrl)\nawait new Promise((resolve, reject) => { socket.onope
+TOOL_EXECUTION_SUCCEEDED {"tool_name": "run_in_computer", "result": "{\"exitCode\":0,\"timedOut\":false,\"stdout\":\"Example Domain\\n\",\"truncated\":false}"}
+TOOL_EXECUTION_STARTED {"tool_name": "run_in_computer", "arguments": {"computerId": "cmp_b328b1a216", "argv": ["bash", "-lc", "test -s example-com.png && file example-com.png && pwd"], "timeoutSeconds": 60}}
+TOOL_EXECUTION_SUCCEEDED {"tool_name": "run_in_computer", "result": "{\"exitCode\":0,\"timedOut\":false,\"stdout\":\"example-com.png: PNG image data, 945 x 973, 8-bit/color RGB, non-interlaced\\n/home/autobyteus/workspace\\n\",\"truncated\":false}"}
+TOOL_EXECUTION_STARTED {"tool_name": "stop_computer", "arguments": {"computerId": "cmp_b328b1a216"}}
+TOOL_EXECUTION_SUCCEEDED {"tool_name": "stop_computer", "result": "{\"computerId\":\"cmp_b328b1a216\",\"name\":\"Joined notes\",\"kind\":\"plain\",\"state\":\"stopped\",\"temporary\":false}"}
+--- frame types {'CONNECTED': 1, 'AGENT_STATUS': 6, 'AGENT_STREAM_SNAPSHOT': 1, 'AGENT_INPUT_STATE': 4, 'AGENT_COMMAND_ACK': 1, 'SYSTEM_INSTRUCTIONS_SUPPLIED': 1, 'TURN_STARTED': 1, 'USER_MESSAGE': 1, 'SEGMENT_START': 8, 'SEGMENT_CONTENT_BATCH': 13, 'SEGMENT_END': 8, 'TOKEN_USAGE_UPDATED': 8, 'TOOL_EXECUTION_STARTED': 7, 'TOOL_LOG': 21, 'TOOL_EXECUTION_SUCCEEDED': 7, 'ASSISTANT_COMPLETE': 1, 'TURN_COMPLETED': 1}

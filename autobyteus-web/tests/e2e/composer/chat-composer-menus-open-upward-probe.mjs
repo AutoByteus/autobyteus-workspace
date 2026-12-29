@@ -64,9 +64,6 @@ const MARGIN = 16
 const FLYOUT = { listMax: 320, overhang: 5, margin: 12, chrome: 10 }
 const WIDE = [{ width: 1512, height: 952 }, { width: 1280, height: 720 }, { width: 1024, height: 520 }, { width: 1024, height: 440 }]
 const NARROW = { width: 390, height: 844 }
-// Heading position in the run-settings-ui-unification New chat layout (VIS-001: the skills/@ hint sits between the
-// heading and the composer; the old "Files are saved in …" line under the composer is removed). Same padding rule.
-const HEADING_TOP = { '1512x952': 355, '1280x720': 223 }
 const AGENT_COUNT = 9
 const SKILL_COUNT = 12
 const WORKSPACE_COUNT = 14
@@ -273,7 +270,11 @@ defineCase('U01', 'Layout at four wide viewports: pt-[14vh] pb-10, centered, 10v
       const style = getComputedStyle(inner)
       // run-settings-ui-unification: the hint line under the composer is gone (it only shows while starting).
       const parts = ['h1', '[data-test="chat-new-subtitle"]', '[data-test="chat-composer"]'].map((s) => box(inner.querySelector(s)))
-      return { paddingTop: parseFloat(style.paddingTop), paddingBottom: parseFloat(style.paddingBottom), justify: style.justifyContent, display: style.display, direction: style.flexDirection, parts, area: box(root), overflow: root.scrollHeight > root.clientHeight + 1 }
+      // Free space around the group as laid out: a child's own `relative` shift (the heading's) is taken out.
+      const laidOut = [...inner.children].map((child) => { const b = box(child); const s = getComputedStyle(child); const shift = s.position === 'relative' ? parseFloat(s.top) || 0 : 0; return { top: b.top - shift, bottom: b.bottom - shift } })
+      const column = box(inner)
+      const free = { above: laidOut[0].top - column.top - parseFloat(style.paddingTop), below: column.bottom - parseFloat(style.paddingBottom) - laidOut.at(-1).bottom }
+      return { paddingTop: parseFloat(style.paddingTop), paddingBottom: parseFloat(style.paddingBottom), justify: style.justifyContent, display: style.display, direction: style.flexDirection, parts, free, area: box(root), overflow: root.scrollHeight > root.clientHeight + 1 }
     })
     const now = await measure()
     // Baseline: the same page with the padding this ticket replaced (`pt-10 pb-[6vh]`).
@@ -290,11 +291,10 @@ defineCase('U01', 'Layout at four wide viewports: pt-[14vh] pb-10, centered, 10v
     if (now.overflow) f.push('new-chat area overflows')
     if (heading.top < now.area.top - 0.5 || composer.bottom > now.area.bottom + 0.5) f.push('group is clipped by the new-chat area')
     if (!near(moved, 0.1 * vp.height - 40, 1.5)) f.push(`group moved ${moved.toFixed(1)}px versus pt-10 pb-[6vh], not 10vh−40px (${(0.1 * vp.height - 40).toFixed(1)})`)
-    const reference = HEADING_TOP[label(vp)]
-    if (reference && !near(heading.top, reference, 4)) f.push(`heading top ${heading.top.toFixed(1)} is not the reference ${reference}`)
+    if (!near(now.free.above, now.free.below, 1)) f.push(`group is not centered: ${now.free.above.toFixed(1)}px free above it, ${now.free.below.toFixed(1)}px below`)
     if (pageErrors.length) f.push(`page errors: ${pageErrors.join(' | ')}`)
     fails.push(...tagged(label(vp), f))
-    results[label(vp)] = { paddingTop: now.paddingTop, paddingBottom: now.paddingBottom, headingTop: +heading.top.toFixed(1), composerTop: +composer.top.toFixed(1), composerBottom: +composer.bottom.toFixed(1), movedDownPx: +moved.toFixed(1), expectedMovePx: +(0.1 * vp.height - 40).toFixed(1), overflow: now.overflow }
+    results[label(vp)] = { paddingTop: now.paddingTop, paddingBottom: now.paddingBottom, headingTop: +heading.top.toFixed(1), composerTop: +composer.top.toFixed(1), composerBottom: +composer.bottom.toFixed(1), freeAbovePx: +now.free.above.toFixed(1), freeBelowPx: +now.free.below.toFixed(1), movedDownPx: +moved.toFixed(1), expectedMovePx: +(0.1 * vp.height - 40).toFixed(1), overflow: now.overflow }
     await shot(page, `U01-layout-${label(vp)}`)
     await context.close()
   }
@@ -367,20 +367,21 @@ defineCase('U02', '@ and / open above the composer card at four wide viewports; 
 })
 
 /** The Model runtime flyout: bottom-aligned with its runtime row, growing upward, list height rule. */
-const flyoutState = (page, runtime) => page.evaluate((runtime) => {
+const flyoutSelector = (runtime) => `${sel('chat-model-submenu')}[data-submenu-runtime="${runtime}"]`
+const flyoutState = (page, runtime) => page.evaluate(({ runtime, selector }) => {
   const box = (e) => { const r = e.getBoundingClientRect(); return { top: r.top, bottom: r.bottom, left: r.left, right: r.right, height: r.height } }
   const row = document.querySelector(`[data-test="chat-model-menu"] [data-runtime="${runtime}"]`)
-  const sub = row?.parentElement.querySelector('[data-test="chat-model-submenu"]')
-  if (!sub) return null
+  const sub = document.querySelector(`[data-test="chat-model-menu"] ${selector}`)
+  if (!row || !sub) return null
   const list = sub.firstElementChild
   const rows = [...sub.querySelectorAll('[role="menuitemradio"]')]
   list.scrollTop = list.scrollHeight
-  return { flyout: box(sub), row: box(row), menu: box(document.querySelector('[data-test="chat-model-menu"]')), styleBottom: sub.style.bottom, styleTop: sub.style.top, listMax: list.style.maxHeight, list: box(list), listScrolls: list.scrollHeight > list.clientHeight + 1, rows: rows.length, lastRow: rows.length ? box(rows.at(-1)) : null, hintTop: document.querySelector('[data-test="chat-new-hint"]')?.getBoundingClientRect().top ?? Infinity, vw: innerWidth, vh: innerHeight }
-}, runtime)
+  return { flyout: box(sub), row: box(row), menu: box(document.querySelector('[data-test="chat-model-menu"]')), styleTop: sub.style.top, listMax: list.style.maxHeight, list: box(list), listScrolls: list.scrollHeight > list.clientHeight + 1, rows: rows.length, lastRow: rows.length ? box(rows.at(-1)) : null, hintTop: document.querySelector('[data-test="chat-new-hint"]')?.getBoundingClientRect().top ?? Infinity, vw: innerWidth, vh: innerHeight }
+}, { runtime, selector: flyoutSelector(runtime) })
 const flyoutFails = (f) => {
   if (!f) return ['flyout not open']
   const fails = []
-  if (f.styleBottom !== `-${FLYOUT.overhang}px` || f.styleTop) fails.push(`flyout is not bottom-aligned (bottom ${f.styleBottom || '(none)'}, top ${f.styleTop || '(none)'})`)
+  if (f.styleTop) fails.push(`flyout is not bottom-aligned (top ${f.styleTop})`)
   if (!near(f.flyout.bottom, f.row.bottom + FLYOUT.overhang, 0.6)) fails.push(`flyout bottom ${f.flyout.bottom.toFixed(1)} is not its row bottom + ${FLYOUT.overhang}px (${(f.row.bottom + FLYOUT.overhang).toFixed(1)})`)
   if (f.flyout.top < FLYOUT.margin - 0.5) fails.push(`flyout top ${f.flyout.top.toFixed(1)} is inside the ${FLYOUT.margin}px margin`)
   const limit = Math.max(0, Math.min(FLYOUT.listMax, Math.floor(f.row.bottom + FLYOUT.overhang - FLYOUT.margin - FLYOUT.chrome)))
@@ -424,16 +425,42 @@ defineCase('U03', 'Workspace, Model (flyout, search) and Thinking open above the
     await page.locator(sel('chat-model-menu')).waitFor()
     await page.locator(`${sel('chat-model-menu')} [data-runtime]`).first().waitFor()
     g = await geometry(page, sel('chat-model-menu'))
-    f.push(...tagged('model', [...aboveFails(g, PREFERRED.model), ...rowsInsideFails(g)]))
+    f.push(...tagged('model', aboveFails(g, PREFERRED.model)))
     if ((await activeTest(page)) !== 'chat-model-search') f.push('model: the search box is not focused on open')
-    r.model = { menuTop: +g.menu.top.toFixed(1), menuBottom: +g.menu.bottom.toFixed(1), anchorTop: +g.anchor.top.toFixed(1), maxHeight: g.inlineMaxHeight, limit: heightLimit(g, PREFERRED.model), runtimes: g.rowCount }
+    r.model = { menuTop: +g.menu.top.toFixed(1), menuBottom: +g.menu.bottom.toFixed(1), anchorTop: +g.anchor.top.toFixed(1), maxHeight: g.inlineMaxHeight, limit: heightLimit(g, PREFERRED.model), runtimes: g.rowCount, unavailable: await page.locator(`${sel('chat-model-menu')} [data-runtime][aria-disabled="true"]`).count(), listScrolls: !!g.scroller }
+    if (!g.scroller) f.push(...tagged('model', rowsInsideFails(g)))
+    else {
+      // With the wheel to the end of the list: the last row comes inside the menu.
+      await page.mouse.move(g.scroller.left + g.scroller.width / 2, g.scroller.top + g.scroller.height / 2)
+      await page.mouse.wheel(0, g.scroller.scrollHeight)
+      await delay(400)
+      const end = await geometry(page, sel('chat-model-menu'))
+      f.push(...tagged('model scrolled', [...aboveFails(end, PREFERRED.model), ...lastRowFails(end)]))
+      await shot(page, `U03-model-scrolled-${label(vp)}`)
+      r.model.wheelScrollTop = end.scroller?.scrollTop ?? 0
+    }
     r.flyouts = {}
     const runtimes = await page.locator(`${sel('chat-model-menu')} [data-runtime]:not([aria-disabled="true"])`).evaluateAll((els) => els.map((e) => e.getAttribute('data-runtime')))
     if (!runtimes.length) f.push('model: no enabled runtime')
+    else if (r.model.listScrolls) {
+      // With the arrow keys from the search box, the list still scrolled to its end: the last available row gets the
+      // focus and is brought into the list's visible area.
+      await page.locator(sel('chat-model-search')).focus()
+      for (let step = 0; step < runtimes.length; step += 1) await page.keyboard.press('ArrowDown')
+      await delay(200)
+      const reached = await page.evaluate(() => {
+        const active = document.activeElement
+        // The row's wrapper sits in the list.
+        const row = active.getBoundingClientRect(); const list = active.parentElement.parentElement.getBoundingClientRect()
+        return { runtime: active.getAttribute('data-runtime'), inside: row.top >= list.top - 0.5 && row.bottom <= list.bottom + 0.5 }
+      })
+      r.model.keyboardReached = reached
+      if (reached.runtime !== runtimes.at(-1) || !reached.inside) f.push(`model keyboard: the last available runtime (${runtimes.at(-1)}) is not focused inside the list (${JSON.stringify(reached)})`)
+    }
     for (const runtime of runtimes) {
       // This runtime's own flyout (the previous one stays for the hover-intent delay), catalog loaded. Re-hover
       // from the menu edge when the pointer path left another runtime's flyout open.
-      const own = page.locator(`${sel('chat-model-menu')} div:has(> [data-runtime="${runtime}"]) > ${sel('chat-model-submenu')}`)
+      const own = page.locator(`${sel('chat-model-menu')} ${flyoutSelector(runtime)}`)
       for (let attempt = 0; attempt < 4 && !(await own.isVisible().catch(() => false)); attempt += 1) {
         const menuBox = await page.locator(sel('chat-model-menu')).boundingBox()
         const rowBox = await page.locator(sel(`chat-runtime-${runtime}`)).boundingBox()
@@ -527,7 +554,7 @@ defineCase('U04', 'Very short window, page scrolled: menus still open above and 
         await delay(300)
         g = await geometry(page, sel(menu))
         // No minimum height (DEC-003): at this size the limit can be smaller than a menu's fixed rows,
-        // and the runtime list never scrolls (it must not clip its flyout), so rows are only recorded.
+        // so their rows are only recorded.
         f.push(...tagged(name, aboveFails(g, preferred, { anchorTest, rows: name === 'workspace' })))
         r[name] = { limit: heightLimit(g, preferred), maxHeight: g.inlineMaxHeight, height: +g.menu.height.toFixed(1), top: +g.menu.top.toFixed(1), bottom: +g.menu.bottom.toFixed(1), rowsInside: rowsInsideFails(g).length === 0, scrolls: !!g.scroller }
         await shot(page, `U04-${name === '@' ? 'at' : name}-${label(vp)}`)

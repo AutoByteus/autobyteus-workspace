@@ -176,7 +176,7 @@ import { useNodeStore } from '~/stores/nodeStore'
 import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore'
 import { autobyteusUpdateLink } from '~/utils/autobyteusUpdateLink'
 
-const { t: $t } = useLocalization()
+const { t: $t, resolvedLocale } = useLocalization()
 const applicationStore = useApplicationStore()
 const { applications: catalog, unavailableApplications: unavailable, loading, error } = storeToRefs(applicationStore)
 const listing = useApplicationListingStore()
@@ -197,7 +197,7 @@ type InstalledEntry =
 const installed = computed((): InstalledEntry[] => [
   ...catalog.value.map((application) => ({ kind: 'runnable' as const, key: application.id, application })),
   ...unavailable.value.map((application) => ({ kind: 'unavailable' as const, key: `unavailable:${application.id}`, application })),
-].sort((a, b) => a.application.name.localeCompare(b.application.name)))
+].sort((a, b) => a.application.name.localeCompare(b.application.name, String(resolvedLocale.value))))
 const available = computed(() => listing.items.filter((item) => item.installedPackageId === null && item.version !== null))
 /** The Available section shows for an owner, with the list or with what the list could not do. */
 const showAvailable = computed(() => owner.value)

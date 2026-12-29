@@ -55,6 +55,8 @@ type ActiveTutorConnection = {
   generation: number;
   lessonId: string;
   releases: Array<() => void>;
+  /** A turn was seen on this connection (its start or its text) that has not ended yet. */
+  turnSeen: boolean;
 };
 
 export const SOCRATIC_TURN_BUSY_NOTICE =
@@ -226,10 +228,12 @@ export const createSocraticTutorSession = ({ agentCommunication, onStateChange }
     if (snapshot.status === "saved") return;
     const publicEvent = event.event;
     if (publicEvent.type === "TURN_STARTED") {
+      active.turnSeen = true;
       publish({ livePhase: "streaming" });
       return;
     }
     if (publicEvent.type === "TEXT_DELTA") {
+      active.turnSeen = true;
       publish({
         livePhase: "streaming",
         text: `${snapshot.text}${publicEvent.delta}`,
@@ -237,10 +241,14 @@ export const createSocraticTutorSession = ({ agentCommunication, onStateChange }
       return;
     }
     if (publicEvent.type === "TURN_COMPLETED") {
+      // An end with no turn says only that the conversation changed (its runtime or model): there is no answer to wait for.
+      if (!active.turnSeen) return;
+      active.turnSeen = false;
       settleLiveTerminal({ phase: "completed" });
       return;
     }
     if (publicEvent.type === "TURN_INTERRUPTED") {
+      active.turnSeen = false;
       settleLiveTerminal({
         phase: "failed",
         errorMessage: "The tutor response was interrupted.",
@@ -248,6 +256,7 @@ export const createSocraticTutorSession = ({ agentCommunication, onStateChange }
       return;
     }
     if (publicEvent.type === "ERROR") {
+      active.turnSeen = false;
       settleLiveTerminal({ phase: "failed", errorMessage: publicEvent.message });
     }
   };
@@ -289,6 +298,7 @@ export const createSocraticTutorSession = ({ agentCommunication, onStateChange }
       generation: sessionGeneration,
       lessonId: lesson.lessonId,
       releases: [],
+      turnSeen: false,
     };
     active = current;
     snapshot = {

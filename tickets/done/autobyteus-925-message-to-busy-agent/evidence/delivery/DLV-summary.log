@@ -1,0 +1,15 @@
+DLV-01-server-typecheck exit=0 21:06:27
+DLV-02-web-typecheck exit=0 21:07:58
+DLV-03-codegen-check exit=0 21:08:27
+DLV-04-contract-dist exit=0 21:08:32
+DLV-05-licensing exit=0 21:08:33
+DLV-06-hygiene exit=0 21:08:36
+DLV-07-test-catalog exit=0 21:08:38
+DLV-08-module-cycles exit=2 21:08:40
+DLV-09-web-boundary exit=0 21:08:40
+DLV-10-localization-boundary exit=0 21:08:41
+DLV-11-web-specs exit=0 21:10:31
+DLV-12-server-build exit=0 21:10:58
+DLV-13-send-delivery exit=0 21:18:04
+DLV-14-unlisted-open-run exit=0 21:25:48
+done

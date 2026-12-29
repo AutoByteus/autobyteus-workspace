@@ -1,0 +1,20 @@
+Check: IMP-01
+Command: node tickets/in-progress/updated-team-instructions-87/probes/updated-instructions.mjs (built server, stand-in model)
+Commit: before: base 402992cdf6; after: the tree committed as 36ceaaeef3
+Environment: Linux 7.0.0-48-generic, Node 22.23.2, env -i with a short scratch HOME and TMPDIR, umask 022
+Date: 2026-12-26
+Excerpt; the full logs are in the implementer's scratch folder, not committed.
+
+Before the change:
+--- probe-before-1.log
+E1 {"before": {"team": "OWN-TEAM-ONE", "agent": "OWN-LEAD-ONE", "userMessagesInContext": 1}, "openRunAfterEdit": {"team": "OWN-TEAM-ONE", "agent": "OWN-LEAD-ONE", "userMessagesInContext": 2}, "newRunAfterEdit": {"team": "OWN-TEAM-ONE", "agent": "OWN-LEAD-TWO", "userMessagesInContext": 1}, "stopped": true, "firstRunStoppedAndContinued": {"team": "OWN-TEAM-ONE", "agent": "OWN-LEAD-TWO", "userMessagesInContext": 3}}
+R1.T2_new {"team": "TEAM-TEXT-V1", "agent": "LEAD-TEXT-V2", "rules": null, "secondMember": null, "userMessagesInContext": 1, "notice": false}
+R1.A2_new {"team": null, "agent": "SOLO-TEXT-V2", "rules": null, "secondMember": null, "userMessagesInContext": 1, "notice": false}
+R1.engineAfter.state stopped
+
+After the change:
+--- probe-after-3.log
+E1 {"before": {"team": "OWN-TEAM-ONE", "agent": "OWN-LEAD-ONE", "userMessagesInContext": 1}, "openRunAfterEdit": {"team": "OWN-TEAM-ONE", "agent": "OWN-LEAD-ONE", "userMessagesInContext": 2}, "newRunAfterEdit": {"team": "OWN-TEAM-TWO", "agent": "OWN-LEAD-TWO", "userMessagesInContext": 1}, "stopped": true, "firstRunStoppedAndContinued": {"team": "OWN-TEAM-TWO", "agent": "OWN-LEAD-TWO", "userMessagesInContext": 3}}
+R1.T2_new {"team": "TEAM-TEXT-V2", "agent": "LEAD-TEXT-V2", "rules": null, "secondMember": null, "userMessagesInContext": 1, "notice": false}
+R1.A2_new {"team": null, "agent": "SOLO-TEXT-V2", "rules": null, "secondMember": null, "userMessagesInContext": 1, "notice": false}
+R1.engineAfter.state stopped

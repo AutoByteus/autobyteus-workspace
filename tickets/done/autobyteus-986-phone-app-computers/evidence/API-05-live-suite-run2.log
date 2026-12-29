@@ -1,0 +1,23 @@
+Check: API-05 live application computers suite, CFA-01..11 (second run)
+Command: env -i PATH HOME=<temp> TMPDIR RUN_COMPUTER_LIVE_E2E=1 COMPUTER_LIVE_E2E_*=<test engine> COMPUTER_LIVE_E2E_PACKAGE=<extensions>/computer-engine pnpm -C autobyteus-server-ts exec vitest run tests/e2e/applications/computers/application-computers-live.e2e.test.ts --no-watch
+Commit: ba01e95da3 (code 0f588502d2)
+Environment: built node, real computers in this run's own test engine VM (desktop image present), scripted AGY CLI, macOS arm64
+Date: 2026-12-28
+---
+live exit=0
+ ✓ tests/e2e/applications/computers/application-computers-live.e2e.test.ts (11 tests) 388659ms
+     ✓ CFA-01: the app's agent and team member each create a computer; the page lists them, the backend hears READY, the other app nothing  8479ms
+     ✓ CFA-02: the page's stream shows the screen; View drops keys (no use), Control types (use); another app, an unknown computer and a wrong token are refused  68321ms
+     ✓ CFA-10: a paired phone's page, with its page pass, lists its application's computer and watches its screen; another application's pass does not reach it (NAS-70/71)  313ms
+     ✓ CFA-03: a fifth desktop stream on the node closes 4429  6134ms
+     ✓ CFA-04: the backend removes a viewed computer (4502, removed_by_application); others' and unknown are COMPUTER_NOT_FOUND; destroy gives destroyed_by_agent  866ms
+     ✓ CFA-05: a user's own run's computer belongs to no application; the second app's computer is its own only (AC-008)  9612ms
+     ✓ CFA-06: Stop removes the app's ready computer (held until Enter); Stop while create_computer starts removes it with no event  67850ms
+     ✓ CFA-11: the backend deletes its binding whose agent has a ready computer; the computer goes at once, with no event (AC-012)  9197ms
+     ✓ CFA-07: an unused computer is removed by the idle sweep and the app hears idle  185040ms
+     ✓ CFA-08: after a node restart the app hears node_restarted; the engine's next start removes the container  18493ms
+     ✓ CFA-09: removing the application's package removes its computer; the other application is untouched  5635ms
+ Test Files  1 passed (1)
+      Tests  11 passed (11)
+
+[exited with code 0]

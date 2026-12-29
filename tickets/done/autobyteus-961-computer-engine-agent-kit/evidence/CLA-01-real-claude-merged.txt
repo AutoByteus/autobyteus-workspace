@@ -1,0 +1,25 @@
+autobyteus-961 CLA-01, round 2: the real Claude program on the MERGED built server.
+Real: claude 2.1.358, the built server of 673be21656, a test extension installed from a test-signed catalog.
+Scripted: only the model (tests/e2e/helpers/scripted-team-model.ts, copied with one added action that calls Claude's
+Skill tool). No account and no paid call. Probe source: CLA-01-probe.ts.txt (scratch, not a repository test).
+Command (env -i; scratch HOME): RUN_CLA_PROBE=1 pnpm -C autobyteus-server-ts exec vitest run
+  tests/e2e/extensions/cla-probe.e2e.test.ts --no-watch
+
+Result:
+ ✓ tests/e2e/extensions/cla-probe.e2e.test.ts (3 tests) 30232ms
+     ✓ CLA-01-A: a ticked agent is offered the tool and skill, gets text and picture back, and keeps both after a restart  8490ms
+     ✓ CLA-01-B: a running agent gains the tool and skill by a tick and loses them by an untick  15549ms
+     ✓ CLA-01-T: a Team member with a ticked extension is offered the Team's tool and the extension's tool  2775ms
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Duration  30.86s (transform 163ms, setup 167ms, import 63ms, tests 30.23s, environment 0ms)
+
+What the recorded requests show (CLA-01-requests.json):
+  A-new-run        tool offered once; skill named; Skill returned its text; tool answered text + the same PNG bytes; 1 call
+  A-after-restart  tool offered once; answered again; no change notice; skill link still in the workspace
+  B-unticked       no tool, no skill name, no skill link
+  B-ticked         tool offered and answered; skill loaded; "Now available: greet_from_kit." and the skill notice
+  B-unticked-again Claude still lists the removed tool; the call is refused (is_error), never reaches the extension;
+                   "No longer available: greet_from_kit." and the skill notice
+  T-team-member    a Team with the Team tool create_task, member ticked: create_task, list_projects and greet_from_kit
+                   offered once each; greet_from_kit answered

@@ -99,7 +99,7 @@ describe("ProjectStore Task keys and dependencies", () => {
     const { taskKey: _key, ...unkeyedTask } = raw;
     await fs.writeFile(layout.taskFile("project_A", "task_1"), JSON.stringify(unkeyedTask));
     expect(await store.listTasks("project_A")).toEqual([]);
-    // A Task file without a non-blank title is not current (project-task-titles gives existing Tasks theirs).
+    // A Task file without a non-blank title is not current.
     for (const title of [undefined, "", "  ", 7]) {
       await fs.writeFile(layout.taskFile("project_A", "task_1"), JSON.stringify({ ...raw, title }));
       expect(await store.listTasks("project_A")).toEqual([]);

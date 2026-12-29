@@ -21,6 +21,10 @@ The Tools and MCP module enables users to:
 - View tool parameters and schemas
 - Reload tool schemas after changes
 
+The tools an extension brings are not in this catalog and are not picked as tool
+names: an agent gets them when the extension is ticked on it
+([Agent Management](./agent_management.md#extensions)).
+
 ## Module Structure
 
 ```

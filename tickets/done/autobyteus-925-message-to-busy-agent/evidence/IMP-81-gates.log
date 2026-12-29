@@ -1,0 +1,27 @@
+# IMP-81: repository guards on the IR-010 commit
+# Command: pnpm check:contract-dist; pnpm check:module-cycles --ticket; pnpm check:module-cycles; check_licensing.py; check_repository_artifact_hygiene.py; pnpm check:test-catalog; git diff --check HEAD~1 HEAD
+# Commit: 7039a7c840 (origin/personal 5e77d09f71, fetched again before the run); macOS arm64, Node v22.23.1; 2026-12-25; Check ID: IMP-81
+# Look for: every step exit 0. Module-cycle 'review' line as in IMP-63: no new reciprocal folder pair
+## guards
+## pnpm check:contract-dist
+[check:contract-dist] PASS: the tracked dist/ of 3 contract packages matches their source.
+exit 0
+## pnpm check:module-cycles --ticket
+new reciprocal folder pairs: 0
+  files of autobyteus-server-ts/src: enlarged or merged, 436 members; prior groups [433]; members that were in no cyclic group: autobyteus-server-ts/src/agent-execution/backends/acp/session/acp-running-turn-delivery.ts, autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-command-backgrounding.ts, autobyteus-server-ts/src/agent-execution/backends/grok/grok-build-running-turn-messages.ts
+result: no new reciprocal folder pair (exit 0)
+exit 0
+## pnpm check:module-cycles
+new reciprocal folder pairs: 0
+  files of autobyteus-server-ts/src: enlarged or merged, 436 members; prior groups [433]; members that were in no cyclic group: autobyteus-server-ts/src/agent-execution/backends/acp/session/acp-running-turn-delivery.ts, autobyteus-server-ts/src/agent-execution/backends/claude/session/claude-command-backgrounding.ts, autobyteus-server-ts/src/agent-execution/backends/grok/grok-build-running-turn-messages.ts
+result: no new reciprocal folder pair (exit 0)
+exit 0
+## /usr/bin/python3 scripts/check_licensing.py
+exit 0
+## /usr/bin/python3 scripts/check_repository_artifact_hygiene.py
+exit 0
+## pnpm check:test-catalog
+check:test-catalog: 3779 test files in 67 groups, 723 folder lines; OK
+exit 0
+## git diff --check HEAD~1 HEAD
+exit 0

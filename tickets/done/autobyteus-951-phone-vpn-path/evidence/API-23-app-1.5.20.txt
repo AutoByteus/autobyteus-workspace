@@ -1,0 +1,11 @@
+Cases: API-23 (AC-004): phone app 1.5.20 (the released APK) on this build
+Commit: AutoByteus 8438cb6123 (product code 1623e3391a), extension a2e9622, program 00d00b5 (0.2.0)
+Environment: a fresh node built from this branch on 127.0.0.1 with its own data folder and a made-up computer name ("Home Mac") and LAN
+address; the web page in headless Chrome with a stand-in for the desktop shell; my own Android 35 emulator (virtual camera), WireGuard
+1.0.20260315, AutoByteus debug build of this branch. Codes were scanned by the emulator camera from pictures kept only in a scratch
+folder; no code, key or address of this Mac is written here.
+Date: 2026-12-26
+
+Add a phone > WireGuard scan and switch on > the page: "✓ The phone is on your VPN. Next: connect AutoByteus" > Phone Setup code >
+AutoByteus 1.5.20 camera scan > "Home Mac, Connected" (API-23-app-1.5.20-connected.png).
+Phone Setup then shows the phone as connected (API-23-phone-setup-after.png).

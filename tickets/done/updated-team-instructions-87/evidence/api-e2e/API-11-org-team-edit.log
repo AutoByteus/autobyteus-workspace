@@ -1,0 +1,18 @@
+Check: API-11
+Command: node probes/api11-org-and-api14-process.mjs <worktree> <server checkout> --case=org
+Commit: this build's server f8d55c93eb; control: server built from 9f784903c0 (base)
+Environment: Linux 7.0.0-48-generic, Node 22.23.2, env -i with a scratch HOME and TMPDIR, umask 022; stand-in model
+Date: 2026-12-27 00:30
+
+--- this build
+API11 PASS a new Org run: the member has the team's and its own text | {"team":"ORGTEAM-ONE","agent":"ORGWRITER-ONE"}
+API11 PASS the open member keeps the text it was started with | {"team":"ORGTEAM-ONE","agent":"ORGWRITER-ONE"}
+API11 PASS a member stopped alone inside its open Org run is told the new texts | {"team":"ORGTEAM-TWO","agent":"ORGWRITER-TWO"}
+API11 PASS a stopped and continued Org run tells its member the new team text | {"team":"ORGTEAM-TWO","agent":"ORGLEAD"}
+API11 failures 0
+--- base build (control, expected to fail on the team text)
+API11 PASS a new Org run: the member has the team's and its own text | {"team":"ORGTEAM-ONE","agent":"ORGWRITER-ONE"}
+API11 PASS the open member keeps the text it was started with | {"team":"ORGTEAM-ONE","agent":"ORGWRITER-ONE"}
+API11 FAIL a member stopped alone inside its open Org run is told the new texts | {"team":"ORGTEAM-ONE","agent":"ORGWRITER-TWO"}
+API11 FAIL a stopped and continued Org run tells its member the new team text | {"team":"ORGTEAM-ONE","agent":"ORGLEAD"}
+API11 failures 2

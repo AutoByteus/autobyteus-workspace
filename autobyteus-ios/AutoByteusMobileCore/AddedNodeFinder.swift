@@ -15,9 +15,6 @@ public protocol AddedNodeSource: Sendable {
 /// in the VPN's network, so a phone without it never waits (design D-11). Android's `AddedNodeFinder`.
 public final class AddedNodeFinder: AddedNodeSource {
     public static let nodeOrigin = "http://10.94.0.1:8000"
-    /// 10.94.0.0/24, the network of every AutoByteus VPN.
-    private static let networkPrefix = "10.94.0."
-
     private struct Answer: Decodable {
         let name: String?
         let mobileUrl: String?
@@ -42,7 +39,7 @@ public final class AddedNodeFinder: AddedNodeSource {
     }
 
     public func onVPN() -> Bool {
-        addresses().contains { $0.hasPrefix(Self.networkPrefix) }
+        addresses().contains { ConnectionWay.of($0) == .vpn }
     }
 
     public func name() async -> String? {

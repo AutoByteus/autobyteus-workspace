@@ -1,0 +1,35 @@
+Check: IMP-16
+Command: vitest run of the 26 ungated or fake-AGY server e2e files of agent-runs, run-history, restart-resume and memory that IMP-10 to IMP-12 did not cover (RUN_AGY_FAILURE_E2E=1); then removed-skill-access-mode-history alone, and an untracked copy of it with a 900 s test limit and a 400 s start limit, deleted afterwards
+Commit: 1353172609
+Environment: Linux 7.0, Node 22, `env -i` with a scratch HOME (no keys, no live providers)
+Date: 2026-12-26
+
+## e2e-groups.log
+
+ Test Files  1 failed | 22 passed | 3 skipped (26)
+      Tests  1 failed | 87 passed | 6 skipped (94)
+   Start at  17:24:05
+   Duration  855.29s (transform 13.89s, setup 2.19s, import 79.17s, tests 715.13s, environment 3ms)
+
+ ❯ tests/e2e/run-history/removed-skill-access-mode-history-graphql.e2e.test.ts (1 test | 1 failed) 120065ms
+     × opens stored agent, team and agent-org history through a GraphQL contract that no longer has the field 120058ms
+ FAIL  tests/e2e/run-history/removed-skill-access-mode-history-graphql.e2e.test.ts > run history stored with the removed skillAccessMode through the running server > opens stored agent, team and agent-org history through
+
+## e2e-skillaccess.log
+
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Start at  17:38:32
+   Duration  195.80s (transform 545ms, setup 315ms, import 385ms, tests 120.03s, environment 0ms)
+
+ ❯ tests/e2e/run-history/removed-skill-access-mode-history-graphql.e2e.test.ts (1 test | 1 failed) 120028ms
+     × opens stored agent, team and agent-org history through a GraphQL contract that no longer has the field 120025ms
+ FAIL  tests/e2e/run-history/removed-skill-access-mode-history-graphql.e2e.test.ts > run history stored with the removed skillAccessMode through the running server > opens stored agent, team and agent-org history through
+
+## e2e-skillaccess-long.log
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  17:45:47
+   Duration  193.21s (transform 594ms, setup 398ms, import 367ms, tests 137.48s, environment 0ms)
+

@@ -11,7 +11,7 @@ export type ApplicationComputer = {
   state: "starting" | "ready";
   /** `autobyteus`: a computer with AutoByteus (its own node); `plain`: a desktop. */
   kind: "plain" | "autobyteus";
-  /** The run that created it: for a team, the member's run (compare with `binding.runtime.members`). */
+  /** The run that created it: for a team, the member's run (find it with `applicationMemberOfRun`). */
   agentRunId: string;
   /** The application's binding that owns that run. */
   bindingId: string;
@@ -42,6 +42,26 @@ export type ApplicationComputerRemovedPayload = {
   kind: ApplicationComputer["kind"];
   reason: ApplicationComputerRemovalReason;
 };
+
+/** How a page shows a computer's screen: watch it, or operate it too (autobyteus-752). */
+export type ApplicationComputerScreenMode = "view" | "control";
+
+/**
+ * What a page asks about its host's viewer. `watch`: tell me that you have one. A view is named by the page's `viewId`
+ * from `open` to its end; `computerId` is one of the application's computers, never an address.
+ */
+export type ApplicationComputerViewerRequest =
+  | { kind: "watch" }
+  | { kind: "open"; viewId: string; computerId: string; mode: ApplicationComputerScreenMode }
+  | { kind: "close"; viewId: string };
+
+/**
+ * What AutoByteus tells a page. `available` answers `watch`. An `open` is followed by exactly one `closed` when the view
+ * is over: the user left it, the page closed it, or it could not open. Nothing else about the view reaches the page.
+ */
+export type ApplicationComputerViewerUpdate =
+  | { kind: "available" }
+  | { kind: "closed"; viewId: string };
 
 /** `context.computers`: the application's own computers. */
 export type ApplicationComputers = {

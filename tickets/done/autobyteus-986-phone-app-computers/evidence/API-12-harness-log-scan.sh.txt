@@ -1,0 +1,14 @@
+# Check: API-12 AC-010 log scan
+# Commit: 0f588502d2 (code), ba01e95da3 (HEAD)
+# Environment: macOS 26.6, temporary harness, not part of the repository
+# Date: 2026-12-28
+#!/bin/bash
+# TEMPORARY (autobyteus-986 API-12, AC-010): counts page passes and typed text in each log given. Nothing is printed but counts.
+for f in "$@"; do
+  [ -f "$f" ] || { echo "$f: MISSING"; continue; }
+  lines=$(wc -l < "$f" | tr -d ' ')
+  pass=$(grep -a -c -E '(^|[^A-Za-z])pp\.[a-z]+_[0-9a-f]{16,}' "$f")
+  typed=$(grep -a -c -E 'hello986|studio986|desk986|clip986' "$f")
+  routes=$(grep -a -c -E 'application-pages' "$f")
+  echo "$(basename "$f"): lines=$lines page-pass-hits=$pass typed-text-hits=$typed application-page-lines=$routes"
+done

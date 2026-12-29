@@ -21,10 +21,9 @@ across runs.
 `TOKEN_USAGE_UPDATED` observations are transient inputs. They carry the raw
 runtime facts needed to normalize and fold one update; no store retains one row
 or raw payload per notification. The released `token_usage_ledger_events` table
-remains declared only inside the production migration contract for direct and
-skip-version upgrades. The figure columns of `token_usage_run_records` are left
+is still declared in the Prisma schema, and nothing reads it. The figure columns of `token_usage_run_records` are left
 over too: nothing reads them or adds to them. They keep what they held before
-the update for older migrations and for an older build.
+the update for the earlier-usage migration and for an older build.
 
 Nothing here is a provider invoice or a quota source.
 
@@ -72,12 +71,8 @@ Nothing here is a provider invoice or a quota source.
   - `prisma/migrations/20260923130000_add_claude_sdk_usage_state/`
   - `prisma/migrations/20261009120000_token_meter_context_readings/`
   - `prisma/migrations/20261223120000_token_usage_runtime_models/`
-- Migration-only legacy owners (sealed: they share no code with token usage, which they read only through
-  frozen copies in `src/app-data-migrations/frozen/server/token-usage/`):
-  - `src/app-data-migrations/migrations/token-usage-custom-provider-model-value-backfill/`
-  - `src/app-data-migrations/migrations/token-usage-provider-name-snapshot-backfill/`
-  - `src/app-data-migrations/migrations/team-run-execution-tree-v1/`
-  - `src/app-data-migrations/migrations/token-usage-run-records-v1/`
+- App-data migration (sealed: it shares no code with token usage, which it reads only through frozen copies in
+  `src/app-data-migrations/frozen/server/token-usage/`):
   - `src/app-data-migrations/migrations/token-usage-earlier-usage-rows/`
 
 Production migration design follows
@@ -360,10 +355,7 @@ checkpoints, treats a missing live-sum list as empty and ignores fields it no
 longer uses. The `20261009120000_token_meter_context_readings` migration cleared
 the latest prompt, window and percentage of every Claude SDK row written before
 this change. Those values summed every call of a turn (up to 6,759 %) and cannot
-be recomputed; totals and costs were left untouched. A direct upgrade from a
-ledger-era release consolidates Claude SDK ledger rows the same way: the
-`token-usage-run-records-v1` consolidation keeps their totals and drops their
-readings.
+be recomputed; totals and costs were left untouched.
 
 Claude/Anthropic input uses `base_excludes_cache`: gross input is base input
 plus cache-read and cache-creation buckets. Per-call cache writes carry the exact
@@ -423,9 +415,12 @@ Grok 2.x can report only a total at `turn_completed`. Until any call has
 reported numbers in this session, record each positive total once
 (`grok_acp_turn`, gross input includes cache). The total updates the run's
 runtime and model and clears any older prompt reading, unlike a Claude
-reconciliation. It adds tokens, cost and the calls that the turn report names
-(`modelCalls`, as `model_calls_in_total`), but no call speed or context fill.
-A total without that number adds no calls, and the views then show none.
+reconciliation. It adds tokens, cost and a number of calls
+(`model_calls_in_total`), but no call speed or context fill. That number is the
+one the turn report names (`modelCalls`), plus the calls that Grok leaves out
+of it when a message joins the running turn after an answer
+([Grok Build Runtime, Token usage](grok_build_runtime.md#token-usage)). When
+Grok names no number, the total adds no calls, and the views then show none.
 
 ### DeepSeek Harness
 
@@ -626,92 +621,6 @@ than a fabricated zero-cost result.
 
 ## Production Data Transition
 
-### Expansion And Legacy Boundary
-
-The Prisma expansion migration creates `token_usage_run_records` with unique
-`run_id` and all current columns. `TokenUsageLedgerEvent` remains declared only
-because Prisma schema deployment precedes app-data transformation on a direct
-or skip-version upgrade. Current domain, repository, provider, GraphQL, and
-runtime code contain no legacy query, decoder, dual reader/writer, or missing-
-current-table fallback.
-
-### Released Source-Shaping Repairs
-
-The existing migration IDs
-`20260730_token_usage_custom_provider_model_value_backfill` and
-`20260730_token_usage_provider_name_snapshot_backfill` are repaired in place so
-installations already marked `FAILED` retry the corrected definitions. Both
-migrations:
-
-- select only SQL-eligible candidates and required scalar columns;
-- use keyset batches of at most 250 rows;
-- update only the target field with compare-and-set conditions;
-- validate with scalar counts rather than whole-ledger snapshots;
-- cap examples while retaining per-reason counts; and
-- leave failures truthful and retryable.
-
-The TeamRun V1 token attribution repository also lives inside its registered
-migration boundary. It may interpret released predecessor columns to correct
-legacy root attribution before consolidation, but no current token owner imports
-that repository or those legacy fields.
-
-### One-Row Consolidation
-
-Startup-only migration `20260819_token_usage_run_records_v1` runs after both
-source-shaping migrations. Inside one SQLite transaction it:
-
-1. validates nonblank canonical run IDs and zero intersection between legacy
-   and already-current run IDs;
-2. keyset-reads each run's legacy rows in batches of at most 250;
-3. deterministically folds the complete legacy run into one current record;
-4. validates per-run aggregates plus global row/run counts;
-5. inserts one current row per legacy run; and
-6. deletes every legacy source row only after all validation succeeds.
-
-Any failure rolls back both target inserts and source deletion. Ordinary startup
-retry repeats the same path. A successful consolidation leaves the legacy table
-empty and its SQLite pages reusable. It does not run startup `VACUUM`, and the
-physical legacy table/model contract remains for a separately sequenced future
-contraction.
-
-### Org Family Ownership
-
-The existing unreleased `20260901_agent_org_flat_team_families_v1` runs after
-token source shaping and one-row consolidation. Its migration-only repository
-selects claimed roots with 250-root keyset pages and proves exact Agent membership
-from selected or exact current Org execution trees. Native flat-Team and
-standalone ownership outside that cohort is unchanged.
-
-For each selected Org, one SQL transaction validates claimant membership and
-member records, then changes only:
-
-- `root_team_run_id`: the exact old root ID to `NULL`;
-- `root_attribution_status`: `single` to `unknown`; and
-- `identity_summary_json.rootTeamRunIds`: the exact single old root to
-  `{ "status": "unknown" }`.
-
-This is the native Org representation, not a new Org statistics schema. The
-remaining identity-summary dimensions are preserved. Already-correct rows are
-zero-write; absent rows stay absent; contradictory ownership fails rather than
-being guessed. A full-row allowed-difference reread protects exact stored numbers,
-costs, timestamps, revisions, cumulative-series checkpoints and deduplication
-state. No domain upsert, usage refold, repricing or analytics-facet rebuild performs
-this correction. Historical display names remain descriptive, not ownership
-routing authorities; existing statistics readers naturally stop grouping these
-Agent records under the retired Team root.
-
-History and token source discovery are independent. An ordinary retry/invocation
-can have no history candidates but remaining stale token rows. It reads exact
-ownership metadata rather than traversing completed histories. Successful ledger
-entries still skip normally; there is no automatic success replay or reset.
-
-Org restore checks existing current records for the exact execution-tree Agent
-IDs through `TokenUsageRunStore.assertAgentOrgRecordsReady`, in batches of 250,
-before runtime materialization. Invalid Team attribution or unavailable token
-readiness yields `AGENT_ORG_TOKEN_OWNERSHIP_NOT_READY`, not a runtime repair or a
-weakened event validator. See [AgentOrg migration](agent_orgs.md#migration-and-external-publication)
-for staged filesystem recovery and the separate attachment-readiness boundary.
-
 ### Additive Analytics Schema
 
 Migration `20260822090000_add_token_usage_analytics` adds the empty daily-facet
@@ -730,25 +639,31 @@ constraint before app-data migration execution:
 - missing current schema is `CRITICAL_CURRENT_SCHEMA_FAILURE`; the embedded
   server exits with bounded `TOKEN_USAGE_CURRENT_SCHEMA_INVALID` evidence and
   no old-ledger runtime fallback;
-- successful consolidation is `READY`; current history, summaries, and restore
-  paths are available; and
-- failed/incomplete consolidation with a valid current schema is
-  `HISTORY_MIGRATION_PENDING`; the application and newly allocated runs remain
-  available, but historical token reads and restoration/continuation of a
-  pre-existing canonical run are rejected before provider startup, with the
-  codes `TOKEN_USAGE_HISTORY_MIGRATION_REQUIRED` and
+- once every run's earlier usage has its row (see
+  [Usage From Before Runtime Model Rows](#usage-from-before-runtime-model-rows))
+  the capability is `READY`; current history, summaries, and restore paths are
+  available; and
+- until then, with a valid current schema, it is `HISTORY_MIGRATION_PENDING`;
+  the application and newly allocated runs remain available, but historical
+  token reads and restoration/continuation of a pre-existing canonical run are
+  rejected before provider startup, with the codes
+  `TOKEN_USAGE_HISTORY_MIGRATION_REQUIRED` and
   `TOKEN_USAGE_EXISTING_RUN_RESTORE_MIGRATION_REQUIRED`.
 
-Token usage never asks about a migration. `20260819_token_usage_run_records_v1`
-declares that it holds back the `token_usage_history` capability; the migration
-runner answers which capabilities are ready, and
-`src/startup/app-data-capability-readiness.ts` applies the answer at startup
-(both hosts) and after a successful Settings retry, so a retry takes effect
-without a restart.
+Token usage never asks about a migration.
+`20261223_token_usage_earlier_usage_rows` declares that it holds back the
+`token_usage_history` capability; the migration runner answers which capabilities
+are ready, and `src/startup/app-data-capability-readiness.ts` applies the answer
+at startup (both hosts) and after a successful Settings retry, so a retry takes
+effect without a restart.
 
-New runs write only the current table. Global run-ID allocation plus the restore
-gate keeps their IDs disjoint from legacy IDs; retry validates that disjointness
-again before import. Users recover from a migration defect by installing a
+Org restore checks existing current records for the exact execution-tree Agent
+IDs through `TokenUsageRunStore.assertAgentOrgRecordsReady`, in batches of 250,
+before runtime materialization. Invalid Team attribution or unavailable token
+readiness yields `AGENT_ORG_TOKEN_OWNERSHIP_NOT_READY`, not a runtime repair or a
+weakened event validator.
+
+New runs write only the current table. Users recover from a migration defect by installing a
 corrected release and restarting. No manual production-data surgery or migration
 status fabrication is part of the supported path.
 
@@ -763,7 +678,7 @@ and model only when the record had exactly one of each; usage of several cannot 
 split afterwards. Its billing is `local` or `unknown`, and it has no key. Its
 `unpriced_tokens` is empty when the record had a price only in part, also after
 new calls. The migration only adds, a repeated run changes nothing, and it holds back
-`token_usage_history` like the consolidation before it.
+`token_usage_history`.
 
 ## GraphQL And Statistics
 
@@ -851,12 +766,11 @@ reconstruct the execution topology, or round token totals. "No price" is not $0.
 - Built-process restart coverage proves that existing current rows remain
   directly usable through run, Team, and member GraphQL reads without a data
   migration, rewritten row identity, or duplicate fold.
-- Built-server coverage exercises released-row upgrade/relaunch, degraded new
-  work, retry, overlap rejection, rollback, empty-source relaunch, and critical
-  current-schema failure.
-- Released-scale evidence covers approximately 154,000 legacy rows, 1,269 runs,
-  bounded source shaping, single-transaction consolidation, reusable SQLite
-  pages, and absence of startup `VACUUM`.
+- Built-server coverage
+  (`tests/e2e/app-data-migrations/token-usage-earlier-usage-startup.e2e.test.ts`)
+  exercises the earlier-usage rows on upgraded data: relaunch, a failed migration
+  with new work still running and existing runs held back, retry, and the
+  standalone application host.
 - A Chromium probe with made-up data (`autobyteus-web/tests/e2e/token-usage/`)
   checks Analytics, filters, Run details and both languages on a desktop and a
   390px page. It covers the web renderer, not the Electron shell.

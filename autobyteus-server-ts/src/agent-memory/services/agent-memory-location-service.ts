@@ -44,12 +44,12 @@ export class AgentMemoryLocationService {
     this.orgLocations = input.orgLocationService ?? new AgentOrgExecutionTreeLocationService({ memoryDir });
   }
 
-  getStandaloneLocation(input: { agentRunId: string; storedMemoryDir?: string | null }): StandaloneAgentMemoryLocation {
+  getStandaloneLocation(input: { agentRunId: string }): StandaloneAgentMemoryLocation {
     const agentRunId = required(input.agentRunId, "agentRunId");
     return {
       kind: "standalone",
       agentRunId,
-      memoryDir: optional(input.storedMemoryDir) ?? this.layout.getStandaloneRunDirPath(agentRunId),
+      memoryDir: this.layout.getStandaloneRunDirPath(agentRunId),
     };
   }
 

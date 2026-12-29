@@ -1,4 +1,4 @@
-import type { ApplicationAgentBindingRecord } from "../domain/models.js";
+import { bindingMember, bindingRunIds, type ApplicationAgentBindingRecord } from "../domain/models.js";
 import type { ObservedRunLifecycleEvent } from "../../runtime-management/domain/observed-run-lifecycle-event.js";
 import type { BoundRunRuntimeDescriptor } from "../domain/models.js";
 import { ApplicationBoundRunLifecycleGateway } from "./application-bound-run-lifecycle-gateway.js";
@@ -32,6 +32,9 @@ type ObserverRegistration = {
   working: boolean;
 };
 
+/** A failure or an end of the run: any event but the members report. */
+type ObservedRunEndEvent = Exclude<ObservedRunLifecycleEvent, { phase: "MEMBERS" }>;
+
 const isWorkingPhase = (phase: ObservedRunLifecycleEvent["phase"]): phase is "WORKING" | "WAITING" =>
   phase === "WORKING" || phase === "WAITING";
 
@@ -40,13 +43,10 @@ const buildRuntimeDescriptor = (binding: ApplicationAgentBindingRecord): BoundRu
     ? { runtimeSubject: "AGENT_RUN", agentRunId: binding.runtime.agentRunId }
     : { runtimeSubject: "TEAM_RUN", teamRunId: binding.runtime.teamRunId };
 
-const collectBindingRunIds = (binding: ApplicationAgentBindingRecord): string[] =>
-  Array.from(
-    new Set([
-      binding.runtime.subject === "AGENT_RUN" ? binding.runtime.agentRunId : binding.runtime.teamRunId,
-      ...binding.runtime.members.map((member) => member.agentRunId),
-    ]),
-  );
+/** A Team binding's member runs, current and former, in one comparable value. */
+const memberRuns = (runtime: Extract<ApplicationAgentBindingRecord["runtime"], { subject: "TEAM_RUN" }>): string =>
+  JSON.stringify([runtime.members, runtime.formerMembers ?? []].map((list) =>
+    list.map((member) => [member.memberAddress, member.agentRunId])));
 
 const createDeferredPromise = (): DeferredPromise => {
   let resolve!: () => void;
@@ -218,6 +218,10 @@ export class ApplicationRunObserverService {
       return;
     }
 
+    if (event.phase === "MEMBERS") {
+      await this.handleMembers(currentBinding, event);
+      return;
+    }
     if (event.phase === "ATTACHED") {
       await this.handleAttached(bindingId, currentBinding);
       return;
@@ -254,7 +258,7 @@ export class ApplicationRunObserverService {
     this.lookupStore.replaceBindingLookups(
       attachedBinding.applicationId,
       attachedBinding.bindingId,
-      collectBindingRunIds(attachedBinding),
+      bindingRunIds(attachedBinding),
     );
 
     if (!registration.emitAttachedEventPending) {
@@ -276,10 +280,27 @@ export class ApplicationRunObserverService {
     }
   }
 
+  /** The team follows its definition: stores its current members and those it removed. The status is not touched. */
+  private async handleMembers(
+    binding: ApplicationAgentBindingRecord,
+    event: Extract<ObservedRunLifecycleEvent, { phase: "MEMBERS" }>,
+  ): Promise<void> {
+    if (binding.runtime.subject !== "TEAM_RUN") return;
+    const runtime = {
+      ...binding.runtime,
+      members: event.members.map((member) => bindingMember(member)),
+      formerMembers: event.formerMembers.map((member) => bindingMember(member)),
+    };
+    if (memberRuns(runtime) === memberRuns(binding.runtime)) return;
+    const followed: ApplicationAgentBindingRecord = { ...binding, runtime, updatedAt: event.occurredAt };
+    await this.bindingStore.persistBinding(followed);
+    this.lookupStore.replaceBindingLookups(followed.applicationId, followed.bindingId, bindingRunIds(followed));
+  }
+
   private async handleFailed(
     bindingId: string,
     binding: ApplicationAgentBindingRecord,
-    event: ObservedRunLifecycleEvent,
+    event: ObservedRunEndEvent,
   ): Promise<void> {
     if (binding.status === "TERMINATED" || binding.status === "ORPHANED") {
       this.releaseRegistration(bindingId);
@@ -306,7 +327,7 @@ export class ApplicationRunObserverService {
   private async handleTerminated(
     bindingId: string,
     binding: ApplicationAgentBindingRecord,
-    event: ObservedRunLifecycleEvent,
+    event: ObservedRunEndEvent,
   ): Promise<void> {
     if (binding.status === "TERMINATED" || binding.status === "ORPHANED") {
       this.releaseRegistration(bindingId);

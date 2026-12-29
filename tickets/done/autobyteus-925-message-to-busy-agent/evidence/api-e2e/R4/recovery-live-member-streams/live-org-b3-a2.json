@@ -1,0 +1,64 @@
+{
+  "case": "LIVE-ORG-B3+A2",
+  "model": "gemini-4-hydrogen-medium",
+  "orgRunId": "agy_recovery_org_60e37e02_92d6_48a8_a715_6bc2e5920cea_96a6ce8d49364740970ba12b53a6c12a",
+  "directorRunId": "agy_recovery_director_60e37e02_92d6_48a8_a715_6b_2cba3cd2ed9a4144acc76df803288d0a",
+  "workerRunId": "agy_recovery_worker_60e37e02_92d6_48a8_a715_6bc2_05ba9c421ed646399403dd530a5ceba9",
+  "port": 60893,
+  "directorAgyBefore": [
+    {
+      "pid": 51335,
+      "command": "agy --new-project --agent autobyteus-6e0472e0188aac89 --add-dir /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-recovery-live-U6Hqmm/workspace --model gemini-4-hydrogen-medium --input-format stream-json --output-format stream-json --dangerously-skip-permissions"
+    }
+  ],
+  "crashed": {
+    "pid": 51284,
+    "command": "agy --new-project --agent autobyteus-4546b7657518612c --add-dir /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-recovery-live-U6Hqmm/workspace --model gemini-4-hydrogen-medium --input-format stream-json --output-format stream-json --dangerously-skip-permissions"
+  },
+  "stateAfterCrash": {
+    "configIsActive": true,
+    "inspectionIsActive": true
+  },
+  "recall": {
+    "ack": {
+      "root_subject_kind": "agent_org",
+      "root_run_id": "agy_recovery_org_60e37e02_92d6_48a8_a715_6bc2e5920cea_96a6ce8d49364740970ba12b53a6c12a",
+      "command_id": "a957c5f6-27b9-4618-bbc1-f619e5f23b26",
+      "command_type": "SEND_MESSAGE",
+      "target_agent_run_id": "agy_recovery_worker_60e37e02_92d6_48a8_a715_6bc2_05ba9c421ed646399403dd530a5ceba9",
+      "state": "accepted",
+      "code": null,
+      "message": null
+    },
+    "turnEnd": "TURN_COMPLETED",
+    "text": "CODE-W-6c235341\n",
+    "start": 40
+  },
+  "resumedAgy": [
+    {
+      "pid": 52104,
+      "command": "agy --conversation d909dc02-23a8-4e14-a1f0-529313ac29ef --agent autobyteus-4546b7657518612c --add-dir /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-recovery-live-U6Hqmm/workspace --model gemini-4-hydrogen-medium --input-format stream-json --output-format stream-json --dangerously-skip-permissions"
+    }
+  ],
+  "daemonTurn": {
+    "ack": {
+      "root_subject_kind": "agent_org",
+      "root_run_id": "agy_recovery_org_60e37e02_92d6_48a8_a715_6bc2e5920cea_96a6ce8d49364740970ba12b53a6c12a",
+      "command_id": "9dfd2346-44e6-4db0-bb05-bb7c44b6dde1",
+      "command_type": "SEND_MESSAGE",
+      "target_agent_run_id": "agy_recovery_director_60e37e02_92d6_48a8_a715_6b_2cba3cd2ed9a4144acc76df803288d0a",
+      "state": "accepted",
+      "code": null,
+      "message": null
+    },
+    "turnEnd": "TURN_COMPLETED",
+    "text": "DAEMON_STARTED\n",
+    "start": 56
+  },
+  "terminate": {
+    "success": true,
+    "message": "Agent organization run terminated successfully."
+  },
+  "daemonClosedAfterOrgTerminateMs": 0,
+  "result": "Pass"
+}

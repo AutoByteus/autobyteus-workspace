@@ -1,0 +1,6 @@
+# Check IMP-43: live and stored conversation order
+# Command: env -i PATH HOME TMPDIR caffeinate -i pnpm test:conversation-order
+# Commit: 3c7e207605 fix(autobyteus-925): on Antigravity a Stop ends the turn and the program, not the run; server dist built from it; load: 7.97 8.78 10.94; 2026-12-25T10:50:24Z
+ Test Files  3 passed (3)
+      Tests  85 passed (85)
+   Duration  167.64s (transform 7.78s, setup 20.12s, collect 10.72s, tests 166.67s, environment 675ms, prepare 457ms)

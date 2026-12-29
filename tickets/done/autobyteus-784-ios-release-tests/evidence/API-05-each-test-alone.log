@@ -1,0 +1,29 @@
+check: API-05
+command: api05-alone.sh (beside this file as API-05-each-test-alone.sh): build-for-testing of a copy of autobyteus-ios, the whole smoke UI suite, then xcodebuild test-without-building -only-testing:<one test> for each of the ten
+commit: d3582442b9; environment: macOS 26.7.5, Xcode 26.1.1, iOS 26.1 simulator ab784-e2e (iPhone 17, created and deleted by the script), fake node on 127.0.0.1:29877
+date: 2026-12-26 19:29 +0100
+--- whole suite
+Test Case '-[AutoByteusMobileUITests.AddedNodeUITests testOffersTheComputerConnectsOnTapAndOffersItAboveSavedNodes]' passed (11.065 seconds).
+Test Case '-[AutoByteusMobileUITests.AutoByteusMobileUITests testFakeNodeOpensAndRestoresWithFakeMobileMarker]' passed (25.653 seconds).
+Test Case '-[AutoByteusMobileUITests.AutoByteusMobileUITests testUnreachableNodeShowsNativeDiagnosticWhenSmokeEnvironmentIsPresent]' passed (18.995 seconds).
+Test Case '-[AutoByteusMobileUITests.DemoUITests testAKeptShareIsUsedOnce]' passed (9.412 seconds).
+Test Case '-[AutoByteusMobileUITests.DemoUITests testFirstScreen]' passed (6.092 seconds).
+Test Case '-[AutoByteusMobileUITests.DemoUITests testScanningTheDemoCodeOpensTheDemo]' passed (8.437 seconds).
+Test Case '-[AutoByteusMobileUITests.DemoUITests testTheDemoLinkOpensTheDemo]' passed (13.322 seconds).
+Test Case '-[AutoByteusMobileUITests.DemoUITests testTheDemoOpensATeamAMemberAndAnOrg]' passed (23.322 seconds).
+Test Case '-[AutoByteusMobileUITests.DemoUITests testTheDemoWebViewBlocksTheNetwork]' passed (6.089 seconds).
+Test Case '-[AutoByteusMobileUITests.DemoUITests testTryDemoThenLeaveDemoThenColdLaunch]' passed (17.276 seconds).
+	 Executed 10 tests, with 0 failures (0 unexpected) in 139.662 (139.672) seconds
+--- each test alone, on the simulator the suite left
+whole suite: exit 0; Executed 10 tests, with 0 failures (0 unexpected) in 139.662 (139.672) seconds
+alone DemoUITests/testAKeptShareIsUsedOnce: exit 0; Executed 1 test, with 0 failures (0 unexpected) in 9.124 (9.126) seconds
+alone DemoUITests/testFirstScreen: exit 0; Executed 1 test, with 0 failures (0 unexpected) in 5.855 (5.857) seconds
+alone DemoUITests/testScanningTheDemoCodeOpensTheDemo: exit 0; Executed 1 test, with 0 failures (0 unexpected) in 8.151 (8.153) seconds
+alone DemoUITests/testTheDemoLinkOpensTheDemo: exit 0; Executed 1 test, with 0 failures (0 unexpected) in 13.057 (13.059) seconds
+alone DemoUITests/testTheDemoOpensATeamAMemberAndAnOrg: exit 0; Executed 1 test, with 0 failures (0 unexpected) in 23.281 (23.285) seconds
+alone DemoUITests/testTheDemoWebViewBlocksTheNetwork: exit 0; Executed 1 test, with 0 failures (0 unexpected) in 5.826 (5.828) seconds
+alone DemoUITests/testTryDemoThenLeaveDemoThenColdLaunch: exit 0; Executed 1 test, with 0 failures (0 unexpected) in 17.207 (17.210) seconds
+alone AutoByteusMobileUITests/testFakeNodeOpensAndRestoresWithFakeMobileMarker: exit 0; Executed 1 test, with 0 failures (0 unexpected) in 25.269 (25.274) seconds
+alone AutoByteusMobileUITests/testUnreachableNodeShowsNativeDiagnosticWhenSmokeEnvironmentIsPresent: exit 0; Executed 1 test, with 0 failures (0 unexpected) in 18.686 (18.689) seconds
+alone AddedNodeUITests/testOffersTheComputerConnectsOnTapAndOffersItAboveSavedNodes: exit 0; Executed 1 test, with 0 failures (0 unexpected) in 8.068 (8.070) seconds
+tests that did not pass alone: 0

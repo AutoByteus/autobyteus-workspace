@@ -1,0 +1,21 @@
+# Copies the MARK lines my Android driver printed (as my own tool results recorded them), in time order, without repeats.
+import json, re, sys
+lines = {}
+def walk(node):
+    if isinstance(node, str):
+        for line in node.split('\n'):
+            m = re.match(r'^MARK (2026-12-29T[0-9:.]+Z) ', line)
+            if m:
+                if len(line) > len(lines.get(line[:80], '')):
+                    lines[line[:80]] = line
+    elif isinstance(node, list):
+        for item in node: walk(item)
+    elif isinstance(node, dict):
+        if node.get('type') == 'tool_result': walk(node.get('content'))
+        else:
+            for value in node.values(): walk(value)
+for raw in open(sys.argv[1], encoding='utf-8'):
+    try: walk(json.loads(raw))
+    except ValueError: pass
+for line in sorted(lines.values(), key=lambda l: l.split()[1]):
+    print(line)

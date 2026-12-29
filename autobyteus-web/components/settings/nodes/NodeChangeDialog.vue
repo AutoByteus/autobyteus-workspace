@@ -9,11 +9,16 @@
         :aria-busy="plan.phase === 'running'"
         :data-testid="`node-change-dialog-${plan.kind}`"
       >
-        <h3 :id="titleId" class="flex items-center gap-2.5 text-lg font-semibold" :class="plan.kind === 'remove' ? 'text-red-700' : 'text-gray-900'">
+        <h3 :id="titleId" class="flex items-center gap-2.5 text-lg font-semibold text-gray-900">
           <RemoteCollaborationIcon v-if="plan.kind !== 'remove'" size-class="h-6 w-6 flex-shrink-0 text-emerald-600" />
           {{ t(k(TEXT[kind].title), { name: plan.target.name }) }}
         </h3>
-        <p class="mt-2 text-sm text-gray-600">{{ t(k(TEXT[kind].lead), { name: plan.target.name }) }}<template v-if="plan.kind === 'remove' && removePaired">{{ ' ' }}{{ t(k('dialog.removePaired')) }}</template></p>
+        <p v-if="plan.kind === 'finish'" class="mt-2 text-sm text-gray-600">{{ t(k('dialog.fixLead'), { name: plan.target.name }) }}</p>
+        <!-- autobyteus-950: Remove says what he loses and what adding it again takes, one short sentence a line -->
+        <div v-else-if="plan.phase !== 'failed'" class="mt-2 text-sm leading-6 text-gray-600" data-testid="node-change-remove-text">
+          <p>{{ removeText }}</p>
+          <p>{{ t('nodes.change.undoRemove') }}</p>
+        </div>
 
         <!-- extensions-ui-516 (Solution Designer 2026-11-25): Remove says what it does in words; its steps show only when one fails -->
         <div v-if="plan.kind !== 'remove' || plan.phase === 'failed'" class="mt-4 space-y-4">
@@ -54,9 +59,7 @@
         <p v-if="plan.phase === 'failed'" class="mt-4 text-sm text-slate-700" role="status" data-testid="node-change-partial">
           {{ partialText }}
         </p>
-        <p v-else-if="plan.kind === 'disconnect'" class="mt-4 text-sm text-slate-600">{{ t(k('dialog.offNote'), { name: plan.target.name }) }}</p>
-        <p v-else-if="plan.kind === 'remove'" class="mt-4 text-sm text-slate-600">{{ t(k('dialog.removeNote')) }}</p>
-        <p v-if="plan.kind === 'connect' || plan.kind === 'finish'" class="mt-4 text-xs text-slate-500" data-testid="node-change-trusted">{{ t(k('dialog.trusted')) }}</p>
+        <p v-if="plan.kind === 'finish'" class="mt-4 text-xs text-slate-500" data-testid="node-change-trusted">{{ t(k('dialog.trusted')) }}</p>
 
         <div class="mt-6 flex justify-end gap-3">
           <template v-if="plan.phase === 'failed'">
@@ -80,13 +83,15 @@ import { computed, nextTick, ref, watch } from 'vue'
 import RemoteCollaborationIcon from '~/components/settings/nodes/RemoteCollaborationIcon.vue'
 import NodeAddressHint from '~/components/settings/nodes/NodeAddressHint.vue'
 import { useLocalization } from '~/composables/useLocalization'
+import { useNodeAccessStore } from '~/stores/nodeAccessStore'
 import { useNodeChangeDialogStore } from '~/stores/nodeChangeDialogStore'
 import type { NodeChangeStep, NodeChangeStepStatus } from '~/services/nodeCollaboration/nodeChangePlan'
 import { addressHintOf, failureText, NODES_PAGE_KEY } from '~/utils/nodeConnectionErrorText'
 
 /**
- * The one confirmation (UIS-004) for turn on, finish, turn off and remove: every change on both nodes, grouped by
- * the node it happens on (pairing happens on both), then each step while it runs, a partial result and Try again.
+ * The one confirmation (UIS-004) for finishing a pair and for Remove: finishing shows every change on both nodes, grouped
+ * by the node it happens on (pairing happens on both); Remove says what it does in words. Then each step while it runs,
+ * a partial result and Try again.
  */
 const emit = defineEmits<{ guide: [] }>()
 const { t } = useLocalization()
@@ -99,10 +104,8 @@ const titleId = 'node-change-title'
 watch(plan, async (current, previous) => { if (current && current !== previous) { await nextTick(); confirmButton.value?.focus() } })
 
 const TEXT = {
-  connect: { title: 'dialog.onTitle', lead: 'dialog.onLead', confirm: 'dialog.confirmOn' },
-  finish: { title: 'dialog.fixTitle', lead: 'dialog.fixLead', confirm: 'dialog.confirmFix' },
-  disconnect: { title: 'dialog.offTitle', lead: 'dialog.offLead', confirm: 'dialog.confirmOff' },
-  remove: { title: 'dialog.removeTitle', lead: 'dialog.removeLead', confirm: 'dialog.confirmRemove' },
+  finish: { title: 'dialog.fixTitle', confirm: 'dialog.confirmFix' },
+  remove: { title: 'dialog.removeTitle', confirm: 'dialog.confirmRemove' },
 } as const
 const kind = computed(() => plan.value!.kind as keyof typeof TEXT)
 const busy = computed(() => plan.value?.phase === 'running')
@@ -121,8 +124,8 @@ const lines = computed<Line[]>(() => (plan.value?.steps ?? []).map((step) => ({ 
 
 const groups = computed(() => {
   const p = plan.value!
-  // Turning off and removing are short: one plain list, each line names its node.
-  if (p.kind === 'disconnect' || p.kind === 'remove') return [{ id: 'all', title: '', lines: lines.value }]
+  // Removing is short: one plain list, each line names its node.
+  if (p.kind === 'remove') return [{ id: 'all', title: '', lines: lines.value }]
   return [
     { id: 'here', title: t(k('dialog.here'), { name: p.here.name }), lines: lines.value.filter((line) => SIDE[line.step.id] === 'here') },
     { id: 'there', title: t(k('dialog.there'), { name: p.target.name }), lines: lines.value.filter((line) => SIDE[line.step.id] === 'there') },
@@ -176,4 +179,11 @@ const onEscape = (): void => dialog.cancel()
 const goGuide = (): void => { dialog.cancel(); emit('guide') }
 /** A paired node is unpaired first when it is removed (its peer records on both sides go). */
 const removePaired = computed(() => Boolean(plan.value?.steps.some((step) => step.id === 'removeHere' || step.id === 'removeThere')))
+const access = useNodeAccessStore()
+/** What Remove ends: control (a node that needs connecting has none any more, only its place in the list), and the pairing. */
+const removeText = computed(() => {
+  const entryId = plan.value!.target.entryIds[0]
+  const held = !entryId || access.stateOf(entryId) !== 'needs_connecting'
+  return t(`nodes.change.${held ? 'removeControl' : 'removeEntry'}${removePaired.value ? 'Paired' : ''}`)
+})
 </script>

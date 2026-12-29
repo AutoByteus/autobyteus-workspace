@@ -29,6 +29,7 @@ import type { ClaudeSessionDependencies, ClaudeSessionStateInput } from "./claud
 import { dispatchRuntimeEvent } from "../../shared/runtime-event-dispatch.js";
 import { captureClaudeSystemInstructions } from "./claude-system-instruction-capture.js";
 import { ClaudeBackgroundTaskRegistry } from "./claude-background-task-registry.js";
+import { ClaudeCommandBackgrounding } from "./claude-command-backgrounding.js";
 import {
   ClaudeTurnTracker,
   type ClaudeInputDispatch,
@@ -43,9 +44,6 @@ import {
 import { CLAUDE_BACKGROUND_TASK_NOTICE_SENDER_ID } from "../../../domain/system-task-notification-senders.js";
 import { buildBackgroundTaskUpdatedPayload } from "../../../domain/agent-background-task.js";
 import type { ClaudeSdkSessionBinding } from "../../../../runtime-management/claude/client/claude-sdk-session-binding.js";
-import {
-  CLAUDE_CANCEL_QUEUED_CAPABILITY,
-} from "../../../../runtime-management/claude/client/claude-sdk-streaming-session.js";
 import type { ClaudeSdkSelectedBinding } from "../../../domain/claude-sdk-usage.js";
 import type { AgentBackgroundTask } from "../../../domain/agent-background-task.js";
 import type { RuntimeAgentToolExposure } from "../../../shared/runtime-agent-tool-exposure.js";
@@ -84,6 +82,7 @@ export class ClaudeSession {
   private readonly compactionTracker = new ClaudeCompactionOperationTracker();
   private readonly callUsageTracker: ClaudeCallUsageTracker;
   private readonly process: ClaudeSessionProcess;
+  private readonly commandBackgrounding: ClaudeCommandBackgrounding;
   private readonly interruptTasks = new Map<string, Promise<void>>();
   private textProjector: ClaudeTextSegmentProjector | null = null;
   /** The account the run works on, from its first process; it stays while that process is closed, so its last errors name it. */
@@ -117,11 +116,15 @@ export class ClaudeSession {
       emitEvent: (event) => this.emitRuntimeEvent(event),
     });
     this.process = new ClaudeSessionProcess({
+      runId: this.runId,
       lifecycle: this.providerSessionLifecycle,
       beginOpenSession: (binding, diagnostics) => this.beginOpenStreamingSession(binding, diagnostics),
       onOpened: (opened) => this.handleProcessOpened(opened),
       onFrame: (frame) => this.handleFrame(frame),
       onExit: (error) => this.handleProcessExit(error),
+    });
+    this.commandBackgrounding = new ClaudeCommandBackgrounding({
+      runId: this.runId, tracker: this.turnTracker, registry: this.taskRegistry, process: this.process,
     });
   }
 
@@ -233,7 +236,7 @@ export class ClaudeSession {
         message,
         systemNotes: carryOver.notes,
       });
-      if (!this.turnTracker.isSendCancelled(registration.uuid)) {
+      if (this.turnTracker.isOpenInput(registration.uuid)) {
         this.process.send(sdkMessage);
         this.turnTracker.markSent(registration.uuid);
         this.taskRegistry.clearCarryOver(carryOver.taskIds);
@@ -319,6 +322,7 @@ export class ClaudeSession {
   private async interruptActiveTurn(turnId: string): Promise<void> {
     const settled = this.turnTracker.whenSettled(turnId);
     this.isInterruptingActiveTurn = true;
+    this.commandBackgrounding.clear();
     this.emitRuntimeEvent({
       method: ClaudeSessionEventName.STATUS_CHANGED,
       params: { turnId },
@@ -350,6 +354,7 @@ export class ClaudeSession {
       diagnostics,
       agentToolsMcpSessionState: this.agentToolsMcpSessionState,
       toolingCoordinator: this.dependencies.toolingCoordinator,
+      hooks: this.commandBackgrounding.hooks,
       integrationRunAccess: this.dependencies.integrationRunAccess ?? null,
       providerRelayAccess: this.dependencies.providerRelayAccess ?? null,
       takeAccount: () => this.takeAccount(binding),
@@ -372,6 +377,7 @@ export class ClaudeSession {
       suppliedAt: Date.now() / 1000, emitEvent: event => this.emitRuntimeEvent(event) });
     this.selectedBinding = bindClaudeSelectedModel.initial(this.model);
     this.callUsageTracker.reset();
+    this.commandBackgrounding.processOpened();
     this.openProcess = openProcessStateOf(opened, this.model);
   }
 
@@ -388,15 +394,9 @@ export class ClaudeSession {
       this.providerSessionLifecycle.confirmProviderSessionId(reportedSessionId);
     }
     const openProcess = this.openProcess;
-    if (openProcess && isFrameOfType(frame, "system", "init") && !openProcess.capabilitiesChecked) {
-      openProcess.capabilitiesChecked = true;
+    if (openProcess && isFrameOfType(frame, "system", "init") && !openProcess.startMessageRead) {
+      openProcess.startMessageRead = true;
       openProcess.billing = claudeBillingOf(frame);
-      if (!this.process.capabilities?.has(CLAUDE_CANCEL_QUEUED_CAPABILITY)) {
-        logger.warn(
-          `Claude CLI for run '${this.runId}' does not advertise '${CLAUDE_CANCEL_QUEUED_CAPABILITY}'; ` +
-            "Stop cannot cancel input the CLI has already queued.",
-        );
-      }
     }
     if (isFrameOfType(frame, "stream_event")) {
       // Partial-message frames carry per-call usage only; they never reach turn projection. The
@@ -407,6 +407,7 @@ export class ClaudeSession {
     if (openProcess && isFrameOfType(frame, "result")) {
       this.selectedBinding = await openProcess.selectedBinding;
     }
+    this.commandBackgrounding.observeFrame(frame);
     this.turnTracker.observe(frame);
   }
 
@@ -482,6 +483,7 @@ export class ClaudeSession {
   }
 
   private handleTurnSettled(turnId: string, settlement: ClaudeTurnSettlement): void {
+    this.commandBackgrounding.clear();
     const reason = resolveClaudeCompactionCloseReason(settlement);
     for (const event of this.compactionTracker.closeOpenOperation({ turnId, sessionId: this.sessionId, reason })) {
       this.emitRuntimeEvent(event);

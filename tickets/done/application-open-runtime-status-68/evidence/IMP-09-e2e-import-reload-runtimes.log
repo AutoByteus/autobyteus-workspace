@@ -1,0 +1,21 @@
+Check: IMP-09
+Command: vitest run application-import-codex-launch, application-reload-repair and agent-runtimes-running-agents e2e files
+Commit: 947848aa33 plus the uncommitted change, committed as eca3f6b7fe with the same source and tests
+Environment: Linux, Node 22.23, env -i with a scratch HOME and TMPDIR; no provider keys
+Date: 2026-12-29
+
+--- e2e-import-reload-runtimes.log
+ ✓ tests/e2e/runtime/app-pages/application-reload-repair.e2e.test.ts (6 tests) 3436ms
+     ✓ RE-01 an ACTIVE application stays usable after a package reload (AC-001)  431ms
+     ✓ RE-04 after the worker process crashes, a repair resets it to stopped and the application is usable again (MP-001)  497ms
+     ✓ RE-05 a run event recorded while the application is quarantined is dispatched after a repair makes it ACTIVE (BEH-002)  1156ms
+ ✓ tests/e2e/runtime/agent-runtimes-page/agent-runtimes-running-agents.e2e.test.ts (4 tests) 8127ms
+     ✓ RA-03 Update is refused while a standalone Codex agent runs and allowed once it has ended (AC-004)  2590ms
+     ✓ RA-04 a live Application team member counts too: Brief Studio's drafting run blocks Codex's Update, alone and with a standalone agent (AC-004, SR-011/AR-008)  2173ms
+ ✓ tests/e2e/runtime/app-config/application-import-codex-launch.e2e.test.ts (3 tests) 6142ms
+     ✓ IC-01 imports Brief Studio, reads it as runnable and launches its Codex drafting team without a restart (AC-001)  521ms
+     ✓ IC-03 the launched bundled agent has its semantic memory, its episodic catalog and its Memory page folder under one shortened name, and its run is told both folders (autobyteus-554 AC-013)  5001ms
+ Test Files  3 passed (3)
+      Tests  13 passed (13)
+   Start at  08:36:43
+   Duration  93.74s (transform 13.33s, setup 469ms, import 24.09s, tests 17.71s, environment 0ms)

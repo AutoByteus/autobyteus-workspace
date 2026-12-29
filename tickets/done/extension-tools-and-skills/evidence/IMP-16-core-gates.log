@@ -1,0 +1,171 @@
+Check: IMP-16
+Command: codegen:check, check:test-catalog, check_licensing, check_repository_artifact_hygiene, check:contract-dist, check:module-cycles, check_secrets; then, after the second merge, module-cycles, licensing, hygiene and secrets again
+Commit: ce3703047b (merge of origin/personal 86c21f019a), then 928e1d75bd (merge of origin/personal 6a9444ac13)
+Environment: Linux 7.0.0-48 x86_64, Node 22.23.2, clean environment (env -i), test-owned HOME and XDG_DATA_HOME
+Date: 2026-12-26
+
+--- on ce3703047b (module-cycles exit 2: origin/personal had moved to 6a9444ac13 during the run) ---
+== pnpm -C autobyteus-web codegen:check
+
+> autobyteus@1.5.21-beta.11 codegen:check <org>/autobyteus-worktrees/extension-tools-and-skills/autobyteus-web
+> node ./scripts/codegen-local.mjs --check
+
+
+> autobyteus-server-ts@0.1.1 prebuild <org>/autobyteus-worktrees/extension-tools-and-skills/autobyteus-server-ts
+> pnpm prepare:source
+
+
+> autobyteus-server-ts@0.1.1 prepare:source <org>/autobyteus-worktrees/extension-tools-and-skills/autobyteus-server-ts
+> pnpm prepare:shared && pnpm exec prisma generate --schema ./prisma/schema.prisma
+
+
+> autobyteus-server-ts@0.1.1 prepare:shared <org>/autobyteus-worktrees/extension-tools-and-skills/autobyteus-server-ts
+> pnpm -C .. --filter autobyteus-ts --filter @autobyteus/application-sdk-contracts --filter @autobyteus/application-backend-sdk build
+
+Scope: 3 of 14 workspace projects
+autobyteus-ts build$ node ./scripts/clean-dist.mjs && tsc -p tsconfig.build.json && node ./scripts/verify-runtime-dependencies.mjs
+autobyteus-application-sdk-contracts build$ tsc -p tsconfig.build.json
+autobyteus-application-sdk-contracts build: Done
+autobyteus-ts build: [verify:runtime-deps] OK
+autobyteus-ts build: Done
+autobyteus-application-backend-sdk build$ tsc -p tsconfig.build.json
+autobyteus-application-backend-sdk build: Done
+Prisma schema loaded from prisma/schema.prisma
+
+✔ Generated Prisma Client (v5.22.0) to ./../node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client in 641ms
+
+Start by importing your Prisma Client (See: https://pris.ly/d/importing-client)
+
+Tip: Want to react to database changes in your app as they happen? Discover how with Pulse: https://pris.ly/tip-1-pulse
+
+
+> autobyteus-server-ts@0.1.1 build <org>/autobyteus-worktrees/extension-tools-and-skills/autobyteus-server-ts
+> pnpm run build:full
+
+
+> autobyteus-server-ts@0.1.1 build:full <org>/autobyteus-worktrees/extension-tools-and-skills/autobyteus-server-ts
+> node ./scripts/clean-build-output.mjs && tsc -p tsconfig.build.json && node ./scripts/copy-build-assets.mjs && node ./scripts/write-release-identity.mjs && node ./scripts/run-sanitized-built-in-agents-bootstrap-smoke.mjs
+
+AgentFactory (Singleton) initialized.
+Built-in agents bootstrap smoke check passed.
+Sanitized built-module/bootstrap smoke passed without DATABASE_URL.
+AgentFactory (Singleton) initialized.
+[STARTED] Parse Configuration
+[SUCCESS] Parse Configuration
+[STARTED] Generate outputs
+[STARTED] Generate to /tmp/abets/codegen-local-MApK8R/graphql.ts
+[STARTED] Load GraphQL schemas
+[SUCCESS] Load GraphQL schemas
+[STARTED] Load GraphQL documents
+[SUCCESS] Load GraphQL documents
+[STARTED] Generate
+[SUCCESS] Generate
+[SUCCESS] Generate to /tmp/abets/codegen-local-MApK8R/graphql.ts
+[SUCCESS] Generate outputs
+autobyteus-web/generated/graphql.ts is current.
+exit 0
+== pnpm check:test-catalog
+
+> autobyteus-workspace@ check:test-catalog <org>/autobyteus-worktrees/extension-tools-and-skills
+> node scripts/test-catalog/check.mjs
+
+check:test-catalog: 3789 test files in 66 groups, 722 folder lines; OK
+exit 0
+== python3 scripts/check_licensing.py
+Licensing is consistent.
+Tracked files scanned: 10425
+exit 0
+== python3 scripts/check_repository_artifact_hygiene.py
+Repository artifact hygiene check passed.
+Tracked files scanned: 132532
+Path-length threshold: 200
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presentation-dto.js
+exit 0
+== pnpm check:contract-dist
+
+> autobyteus-workspace@ check:contract-dist <org>/autobyteus-worktrees/extension-tools-and-skills
+> node scripts/check-contract-dist.mjs
+
+[check:contract-dist] building autobyteus-agent-presentation-contracts, autobyteus-collaboration-stream-contracts, autobyteus-team-stream-contracts
+Scope: 3 of 14 workspace projects
+autobyteus-agent-presentation-contracts build$ tsc -p tsconfig.build.json
+autobyteus-agent-presentation-contracts build: Done
+...byteus-collaboration-stream-contracts build$ tsc -p tsconfig.build.json
+...byteus-collaboration-stream-contracts build: Done
+autobyteus-team-stream-contracts build$ tsc -p tsconfig.build.json
+autobyteus-team-stream-contracts build: Done
+[check:contract-dist] PASS: the tracked dist/ of 3 contract packages matches their source.
+exit 0
+== pnpm check:module-cycles (target origin/personal)
+
+> autobyteus-workspace@ check:module-cycles <org>/autobyteus-worktrees/extension-tools-and-skills
+> node scripts/module-cycles/check.mjs
+
+module-cycles: cannot compare (exit 2): origin/personal (6a9444ac139c9515310808e5fe8fd91524469805) is not contained in HEAD (ce3703047bc8ea681e40e91b4c33ed1cb9c6b1e8); fetch, integrate origin/personal into the branch, commit, and rerun; use --ticket only for evidence before integration
+ ELIFECYCLE  Command failed with exit code 2.
+exit 2
+== bash scripts/check_secrets.sh
+secret gate: scanning 28 commit(s) in origin/personal..HEAD
+secret gate: PASS (no secrets found)
+exit 0
+
+--- on 928e1d75bd ---
+== pnpm check:module-cycles (target origin/personal)
+
+> autobyteus-workspace@ check:module-cycles <org>/autobyteus-worktrees/extension-tools-and-skills
+> node scripts/module-cycles/check.mjs
+
+module-cycles: reciprocal folder pairs at depths 1, 2 and 3, committed trees only
+scope:     integrated (strict)
+target:    origin/personal = 6a9444ac139c9515310808e5fe8fd91524469805
+base:      6a9444ac139c9515310808e5fe8fd91524469805
+candidate: 928e1d75bd8ec15640495f138cf678f847c57623 (HEAD)
+tool:      scripts/module-cycles 44a3c7001612a0df; typescript 5.9.3, vue compiler-sfc 3.5.44
+inputs:    5044 source files in 17 scopes (base), 5050 in 17 (candidate); the working tree and the index are not read
+
+counts (modules/edges/pairs per depth; base -> candidate):
+  applications/brief-studio: files 31; depth 1 2/1/0; depth 2 9/13/0; depth 3 9/13/0
+  applications/computer-desk/src: files 3; depth 1 2/1/0; depth 2 2/1/0; depth 3 2/1/0
+  applications/socratic-math-teacher: files 25; depth 1 2/1/0; depth 2 8/11/0; depth 3 8/11/0
+  autobyteus-agent-presentation-contracts/src: files 12; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-application-backend-sdk/src: files 4; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-application-devkit/src: files 50; depth 1 12/27/0; depth 2 12/27/0; depth 3 12/27/0
+  autobyteus-application-devkit/templates/basic/src: files 2; depth 1 2/1/0; depth 2 2/1/0; depth 3 2/1/0
+  autobyteus-application-frontend-sdk/src: files 36; depth 1 3/3/1; depth 2 3/3/1; depth 3 3/3/1
+  autobyteus-application-sdk-contracts/src: files 19; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-collaboration-stream-contracts/src: files 9; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-message-gateway/src: files 90; depth 1 8/17/0; depth 2 16/36/0; depth 3 23/58/0
+  autobyteus-message-gateway/tools/wechaty-sidecar/src: files 1; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-server-ts/docker/starter: files 20; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-server-ts/src: files 2526; depth 1 87/701/61 -> 87/710/61; depth 2 318/2065/107 -> 318/2077/107; depth 3 416/2650/127 -> 416/2662/127
+  autobyteus-team-stream-contracts/src: files 9; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-ts/src: files 484; depth 1 12/32/2; depth 2 65/303/41; depth 3 80/354/46
+  autobyteus-web: files 1723 -> 1729; depth 1 21/73/11; depth 2 171/1005/70 -> 171/1006/70; depth 3 218/1274/79 -> 218/1275/79
+  total pairs: depth 1 75; depth 2 219; depth 3 253
+  package directions: 23
+
+new reciprocal folder pairs: 0
+removed pairs (listed, never credited): 0
+
+review: cyclic groups new, enlarged, merged, or with a new internal edge (membership, not size) (1)
+  files of autobyteus-server-ts/src: enlarged or merged, 437 members; prior groups [436]; members that were in no cyclic group: autobyteus-server-ts/src/agent-execution/backends/autobyteus/extension-agent-tool.ts
+    new edge inside the group: autobyteus-server-ts/src/agent-execution/backends/autobyteus/application-agent-tools/application-agent-tool-composer.ts -> autobyteus-server-ts/src/agent-execution/backends/autobyteus/extension-agent-tool.ts  T/V/D 0/1/0  autobyteus-server-ts/src/agent-execution/backends/autobyteus/application-agent-tools/application-agent-tool-composer.ts:10 -> autobyteus-server-ts/src/agent-execution/backends/autobyteus/extension-agent-tool.ts (V)
+    new edge inside the group: autobyteus-server-ts/src/agent-execution/backends/autobyteus/extension-agent-tool.ts -> autobyteus-server-ts/src/agent-execution/backends/autobyteus/autobyteus-agent-tool-resolver.ts  T/V/D 1/0/0  autobyteus-server-ts/src/agent-execution/backends/autobyteus/extension-agent-tool.ts:13 -> autobyteus-server-ts/src/agent-execution/backends/autobyteus/autobyteus-agent-tool-resolver.ts (T)
+
+result: no new reciprocal folder pair (exit 0)
+review: 1 finding(s) above need a recorded disposition; they do not change the exit status
+exit 0
+== python3 scripts/check_licensing.py
+Licensing is consistent.
+Tracked files scanned: 10425
+exit 0
+== python3 scripts/check_repository_artifact_hygiene.py
+Repository artifact hygiene check passed.
+Tracked files scanned: 132532
+Path-length threshold: 200
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presentation-dto.js
+exit 0
+== bash scripts/check_secrets.sh
+secret gate: scanning 29 commit(s) in origin/personal..HEAD
+secret gate: PASS (no secrets found)
+exit 0

@@ -56,7 +56,7 @@ class ConnectionDiagnosticMapperTest {
         for (error in errors) assertNoAddress(ConnectionDiagnosticMapper.fromException(error))
         assertEquals("The phone could not reach the node.", ConnectionDiagnosticMapper.fromException(UnknownHostException("x")).message)
         assertEquals("The connection check failed.", ConnectionDiagnosticMapper.fromException(IllegalStateException("x")).message)
-        assertEquals(CantReachReason.NoSharedNetwork, ConnectionDiagnosticMapper.cantReachReasonFor(ConnectionDiagnosticMapper.fromException(errors[0])))
+        assertEquals(null, ConnectionDiagnosticMapper.answeredReasonFor(ConnectionDiagnosticMapper.fromException(errors[0])))
     }
 
     // AC-007: the in-page overlays' texts, word for word; none takes a URL.
@@ -65,7 +65,7 @@ class ConnectionDiagnosticMapperTest {
         val diagnostic = ConnectionDiagnosticMapper.pageLoadFailed("Test Desktop")
         assertEquals(ConnectionFailureKind.WebViewLoadFailed, diagnostic.kind)
         assertEquals("Can’t reach Test Desktop", diagnostic.title)
-        assertEquals("Check that Tailscale or your Wi-Fi is on and the computer is awake.", diagnostic.message)
+        assertEquals("Check this phone’s network, and that the computer is on and awake.", diagnostic.message)
         assertEquals("Then tap Retry.", diagnostic.recoveryAction)
     }
 
@@ -125,20 +125,44 @@ class ConnectionDiagnosticMapperTest {
     }
 
     @Test
-    fun givesTheDesignsPlainReasonsForTheCantReachScreen() {
+    fun givesTheDesignsReasonByTheKindOfAddressAndWhetherThePhoneIsOnTheVpn() {
+        fun text(way: ConnectionWay, onVpn: Boolean) =
+            ConnectionDiagnosticMapper.cantReachText(CantReachReason.unanswered(way, onVpn), "Home Mac")
+
+        assertEquals("Turn on Tailscale on this phone.", text(ConnectionWay.Tailscale, onVpn = false))
         assertEquals(
-            CantReachReason.NoSharedNetwork,
-            ConnectionDiagnosticMapper.cantReachReasonFor(ConnectionDiagnosticMapper.fromException(SocketTimeoutException("timeout"))),
+            "This connection uses Tailscale, and WireGuard is on instead. On your computer, open Nodes › Phone Setup and scan its code.",
+            text(ConnectionWay.Tailscale, onVpn = true),
+        )
+        assertEquals("Turn on the switch in WireGuard.", text(ConnectionWay.Vpn, onVpn = false))
+        assertEquals("Home Mac didn’t answer. Check that the computer is on and awake.", text(ConnectionWay.Vpn, onVpn = true))
+        listOf(false, true).forEach { onVpn ->
+            assertEquals("Connect this phone to the same Wi-Fi as the computer.", text(ConnectionWay.HomeNetwork, onVpn))
+            assertEquals(
+                "Home Mac didn’t answer. Check this phone’s network, and that the computer is on and awake.",
+                text(ConnectionWay.Other, onVpn),
+            )
+        }
+    }
+
+    @Test
+    fun anAppIsOfferedOnlyWhereItHelps_andScanStandsFirstOnlyWhereRetryCannotHelp() {
+        assertEquals(
+            mapOf(CantReachReason.TailscaleOff to HelpingApp.Tailscale, CantReachReason.VpnOff to HelpingApp.WireGuard),
+            CantReachReason.values().mapNotNull { reason -> reason.app?.let { reason to it } }.toMap(),
+        )
+        assertEquals(listOf(CantReachReason.TailscaleReplaced), CantReachReason.values().filter { it.scanFirst })
+    }
+
+    @Test
+    fun anAnswerGivesItsReason() {
+        assertEquals(
+            CantReachReason.NoAnswer,
+            ConnectionDiagnosticMapper.answeredReasonFor(ConnectionDiagnosticMapper.fromHttpStatus(502, "Docker node 2")),
         )
         assertEquals(
-            "Connect to the same Wi-Fi or VPN as the computer, or turn on Tailscale.",
-            ConnectionDiagnosticMapper.cantReachText(CantReachReason.NoSharedNetwork, "Docker node 2"),
-        )
-        assertTrue(CantReachReason.NoSharedNetwork.offersTailscale)
-        assertEquals(CantReachReason.NoAnswer, ConnectionDiagnosticMapper.cantReachReasonFor(ConnectionDiagnosticMapper.fromHttpStatus(502, "Docker node 2")))
-        assertEquals(
-            "Docker node 2 didn’t answer. Check that the computer is on and awake.",
-            ConnectionDiagnosticMapper.cantReachText(CantReachReason.NoAnswer, "Docker node 2"),
+            CantReachReason.PhoneAccessOff,
+            ConnectionDiagnosticMapper.answeredReasonFor(ConnectionDiagnosticMapper.phoneAccessDisabled("Docker node 2")),
         )
         assertEquals("That isn’t an AutoByteus QR code.", ConnectionDiagnosticMapper.cantReachText(CantReachReason.NotAnAutoByteusCode, ""))
         assertEquals(false, CantReachReason.NotAnAutoByteusCode.canRetry)

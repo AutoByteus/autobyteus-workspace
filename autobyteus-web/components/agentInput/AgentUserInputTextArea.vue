@@ -380,7 +380,8 @@ const handleKeyDown = (event: KeyboardEvent) => {
   if (skillMenu.onKeydown(event)) return;
   if (event.key === 'Enter' && !event.shiftKey && !event.ctrlKey && !event.altKey) {
     event.preventDefault();
-    handlePrimaryAction();
+    // Enter only sends, never stops (autobyteus-925 DEC-012): the box is empty after a send, and its button is Stop again.
+    if (primaryAction.value.kind === 'send') handlePrimaryAction();
   }
 };
 

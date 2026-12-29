@@ -67,6 +67,21 @@ describe("isClosedToPhone (autobyteus-782)", () => {
     expect(isClosedToPhone(report)).toBe(false);
   });
 
+  it("NAS-96 opens an application's memory and workspace, and keeps its database, logs and runtime closed (autobyteus-978 AC-010)", () => {
+    const application = path.join(root, "data", "applications", "brief-studio");
+    const files = ["memory/agents/run-1/context_files/brief.pdf", "memory/semantic/writer/notes.md", "workspace/report.md",
+      "db/app.sqlite", "logs/app.log", "runtime/engine.json", "manifest.json", "memory-old/notes.md"];
+    for (const file of files) {
+      fs.mkdirSync(path.dirname(path.join(application, file)), { recursive: true });
+      fs.writeFileSync(path.join(application, file), "made up\n");
+    }
+    const closed = files.filter((file) => isClosedToPhone(path.join(application, file)));
+    expect(closed).toEqual(["db/app.sqlite", "logs/app.log", "runtime/engine.json", "manifest.json", "memory-old/notes.md"]);
+    // A link in the memory to the database opens the database, so it is closed.
+    fs.symlinkSync(path.join(application, "db", "app.sqlite"), path.join(application, "memory", "linked.sqlite"));
+    expect(isClosedToPhone(path.join(application, "memory", "linked.sqlite"))).toBe(true);
+  });
+
   it("closes a file it cannot judge, also when what is missing is not the file", () => {
     useDataFolder(path.join(root, "no-data-folder"));
     expect(isClosedToPhone(report)).toBe(true);

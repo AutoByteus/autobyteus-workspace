@@ -1,0 +1,54 @@
+Check: IMP-04
+Command: pnpm -C autobyteus-web test:nuxt <the 40 files below> --run --maxWorkers=2
+Commit: a249b63ada
+Environment: macOS (Darwin 25.6.0), Node v22.23.1, pnpm 10.28.2
+Date: 2026-12-28
+This is an excerpt of the run's log.
+---
+
+## Files
+components/applications/__tests__/ApplicationCard.spec.ts
+components/applications/__tests__/ApplicationIframeHost.spec.ts
+components/applications/__tests__/ApplicationShell.spec.ts
+components/applications/__tests__/ApplicationSurface.spec.ts
+components/applications/__tests__/applicationRunOwnership.spec.ts
+components/applications/fullMode/__tests__/ApplicationControlsMenu.spec.ts
+components/applications/fullMode/__tests__/ApplicationFullModeHost.spec.ts
+components/applications/fullMode/__tests__/ApplicationKeptPage.spec.ts
+components/applications/fullMode/__tests__/ApplicationLinkConfirm.spec.ts
+components/applications/fullMode/__tests__/ApplicationStopDialog.spec.ts
+components/fileExplorer/viewers/__tests__/MarkdownPreviewer.relativeLinks.spec.ts
+components/layout/__tests__/LeftSidebarStrip.spec.ts
+components/mobile/__tests__/MobileRemoteAccessShell.spec.ts
+components/mobile/applications/__tests__/MobileApplicationHost.spec.ts
+components/mobile/views/__tests__/MobileActivityDetail.spec.ts
+components/mobile/views/__tests__/MobileDesktopViewer.spec.ts
+components/workspace/agent/__tests__/phone/AgentEventMonitor.mobileFileOpen.spec.ts
+components/workspace/agent/__tests__/phone/AgentEventMonitor.phoneConversation.spec.ts
+components/workspace/tools/__tests__/computers/ComputersPanel.spec.ts
+components/workspace/tools/__tests__/computers/DesktopTile.spec.ts
+composables/__tests__/computers/useDesktopConnection.spec.ts
+composables/__tests__/computers/useNodeDesktopAvailability.spec.ts
+composables/__tests__/computers/usePictureZoomArea.spec.ts
+composables/__tests__/computers/useVncSession.spec.ts
+composables/__tests__/user-files/usePictureZoom.spec.ts
+composables/applications/__tests__/useApplicationDictation.spec.ts
+composables/mobile/__tests__/useControlTouchGestures.spec.ts
+composables/mobile/__tests__/useKeyboardHeight.spec.ts
+composables/mobile/__tests__/useMobileApplicationComputer.spec.ts
+composables/mobile/__tests__/useMobileAttachmentOpening.spec.ts
+composables/mobile/__tests__/useMobileNavigation.spec.ts
+composables/mobile/__tests__/useMobileRouteRunSync.spec.ts
+composables/mobile/__tests__/useMobileSubjectRestore.spec.ts
+stores/__tests__/app-pages/applicationHostStore.spec.ts
+stores/__tests__/app-pages/runningApplicationsStore.spec.ts
+tests/integration/computers/novnc-gesture-cancel.integration.test.ts
+tests/integration/computers/novnc-package-contract.integration.test.ts
+tests/integration/others/app-font-size-fixed-px-audit.integration.test.ts
+utils/__tests__/computers/desktopStreamClient.spec.ts
+utils/application/__tests__/applicationHostTransport.spec.ts
+
+## Result (tests-web-final.log)
+ Test Files  40 passed (40)
+      Tests  460 passed (460)
+

@@ -1,0 +1,69 @@
+Check: IMP-37
+Command: vitest run tests/unit/{application-orchestration,application-platform,application-agent-streaming,agent-communication,application-computers,architecture,standalone-application-host}; then the two files with a stale fake and a stale assertion again
+Commit: 0c28ee9964 (first run: before the two test edits)
+Environment: Linux 7.0, Node 22, `env -i` with a scratch HOME (no keys, no live providers)
+Date: 2026-12-27
+
+## ir4-app-unit.log
+
+ Test Files  2 failed | 64 passed (66)
+      Tests  2 failed | 658 passed (660)
+   Start at  05:20:49
+   Duration  115.16s (transform 10.90s, setup 5.74s, import 42.99s, tests 21.36s, environment 9ms)
+
+     × lets reload/reentry dispatch existing journal state once the application is active again (autobyteus-296) 22ms
+     × rebuilds the lookup rows of an ended binding that are missing, and observes only the open bindings (SR-008) 17ms
+ FAIL  tests/unit/application-orchestration/application-execution-event-journal-recovery.test.ts > application execution-event journal recovery > lets reload/reentry dispatch existing journal state once the application i
+AssertionError: expected { …(4) } to match object { state: 'ACTIVE', detail: null }
+ FAIL  tests/unit/application-orchestration/application-orchestration-recovery-service.test.ts > ApplicationOrchestrationRecoveryService > rebuilds the lookup rows of an ended binding that are missing, and observes only
+AssertionError: expected "vi.fn()" to be called 1 times, but got 2 times
+ ✓ tests/unit/application-computers/application-computer-event-relay.test.ts (11 tests) 582ms
+ ✓ tests/unit/application-orchestration/application-native-run-failure-reporting.test.ts (4 tests) 15939ms
+ ✓ tests/unit/application-orchestration/application-key-problem.test.ts (16 tests) 561ms
+ ✓ tests/unit/application-orchestration/application-run-binding-store.test.ts (7 tests) 509ms
+ ❯ tests/unit/application-orchestration/application-execution-event-journal-recovery.test.ts (6 tests | 1 failed) 376ms
+ ✓ tests/unit/application-orchestration/application-run-control-service.test.ts (24 tests) 335ms
+ ✓ tests/unit/application-platform/application-required-extension-service.test.ts (9 tests) 314ms
+ ✓ tests/unit/application-orchestration/application-run-binding-continuation-service.test.ts (102 tests) 182ms
+ ✓ tests/unit/application-platform/application-scope-session-renewal.test.ts (2 tests) 320ms
+ ✓ tests/unit/standalone-application-host/host-session-renewal-wiring.test.ts (1 test) 179ms
+ ✓ tests/unit/application-orchestration/application-run-failure-reporting.test.ts (9 tests) 136ms
+ ✓ tests/unit/standalone-application-host/standalone-application-host-delegation.test.ts (2 tests) 119ms
+ ❯ tests/unit/application-orchestration/application-orchestration-recovery-service.test.ts (6 tests | 1 failed) 80ms
+ ✓ tests/unit/application-orchestration/application-picked-model-save.test.ts (4 tests) 115ms
+ ✓ tests/unit/application-platform/application-platform-runtime-isolation.test.ts (2 tests) 79ms
+ ✓ tests/unit/application-orchestration/application-catalog-transition-service.test.ts (33 tests) 88ms
+ ✓ tests/unit/application-platform/application-platform-lifecycle.test.ts (7 tests) 91ms
+ ✓ tests/unit/application-orchestration/application-launch-override-store.test.ts (4 tests) 150ms
+ ✓ tests/unit/application-orchestration/application-orchestration-host-service.test.ts (9 tests) 77ms
+ ✓ tests/unit/application-orchestration/application-reentry-service.test.ts (5 tests) 71ms
+ ✓ tests/unit/application-orchestration/application-published-artifact-relay-service.test.ts (2 tests) 57ms
+ ✓ tests/unit/application-orchestration/application-execution-event-dispatch-service.test.ts (2 tests) 66ms
+ ✓ tests/unit/application-orchestration/services/application-published-artifact-delivery-service.test.ts (2 tests) 63ms
+ ✓ tests/unit/application-orchestration/application-conversation-switch-store.test.ts (6 tests) 53ms
+ ✓ tests/unit/application-orchestration/application-run-at-rest.test.ts (8 tests) 59ms
+ ✓ tests/unit/application-agent-communication/application-agent-conversation-service.test.ts (17 tests) 32ms
+ ✓ tests/unit/standalone-application-host/standalone-application-host-lifecycle.test.ts (19 tests) 48ms
+ ✓ tests/unit/application-orchestration/application-tools-after-error.test.ts (7 tests) 42ms
+ ✓ tests/unit/application-agent-streaming/application-agent-stream-subscription.test.ts (12 tests) 46ms
+ ✓ tests/unit/application-platform/application-execution-scope.test.ts (21 tests) 34ms
+ ✓ tests/unit/application-platform/application-launch-configuration-service.test.ts (15 tests) 35ms
+ ✓ tests/unit/application-orchestration/application-run-binding-launch-service.test.ts (14 tests) 38ms
+ ✓ tests/unit/application-orchestration/application-execution-event-journal-store.test.ts (2 tests) 27ms
+ ✓ tests/unit/application-platform/application-launch-host-capability-validator.test.ts (25 tests) 23ms
+ ✓ tests/unit/application-orchestration/application-run-ownership-service.test.ts (23 tests) 19ms
+ ✓ tests/unit/application-agent-streaming/application-agent-account-move.test.ts (8 tests) 26ms
+ ✓ tests/unit/application-orchestration/application-team-input-root-dispatch.test.ts (4 tests) 16ms
+ ✓ tests/unit/application-agent-communication/application-agent-input-validator.test.ts (2 tests) 16ms
+ ✓ tests/unit/application-orchestration/application-launch-save-service.test.ts (18 tests) 29ms
+ ✓ tests/unit/application-orchestration/application-link-trust-service.test.ts (3 tests) 18ms
+
+## ir4-two.log
+
+ Test Files  2 passed (2)
+      Tests  12 passed (12)
+   Start at  05:22:58
+   Duration  47.19s (transform 488ms, setup 414ms, import 351ms, tests 553ms, environment 0ms)
+
+ ✓ tests/unit/application-orchestration/application-execution-event-journal-recovery.test.ts (6 tests) 441ms
+ ✓ tests/unit/application-orchestration/application-orchestration-recovery-service.test.ts (6 tests) 113ms

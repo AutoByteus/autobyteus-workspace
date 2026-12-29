@@ -1,0 +1,17 @@
+Check: IMP-03
+Command: pnpm -C autobyteus-web test:nuxt <files> --run --maxWorkers=2
+Commit: run 1 on e34cf66aa9 plus the change before the Chinese translator moved to test support; runs 2 and 3 on the content of f92a00678c
+Environment: Linux 7.0.0-48, Node v22.23.2, test-owned instances and invented data, `env -i` with a scratch HOME
+Date: 2026-12-25
+
+Run 1: every web spec of app-pages, phone, web-shell, app-config and others (182 files)
+ Test Files  182 passed (182)
+      Tests  1490 passed (1490)
+
+Run 2: the 12 spec files under components, composables, pages, tests and stores that use the edited fixtures
+ Test Files  12 passed (12)
+      Tests  137 passed (137)
+
+Run 3: the other 3 spec files that use them, under utils/
+ Test Files  3 passed (3)
+      Tests  31 passed (31)

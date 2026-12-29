@@ -1,0 +1,58 @@
+{
+  "case": "LIVE-TEAM-D4",
+  "model": "gemini-4-hydrogen-medium",
+  "teamRunId": "agy_recovery_pair_dec8abd7_760e_4dc0_81a7_57fc62_54acbf352deb40c59c1f8d89ebab3e79",
+  "alpha": "agy_recovery_alpha_dec8abd7_760e_4dc0_81a7_57fc6_4cd1502a64b34609be14109a0c4179f1",
+  "beta": "agy_recovery_beta_dec8abd7_760e_4dc0_81a7_57fc62_604b182344af4a22baab6700b0aa07f7",
+  "port": 61674,
+  "betaAgy": [
+    {
+      "pid": 55650,
+      "command": "agy --new-project --agent autobyteus-0a60df87a13495e9 --add-dir /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-recovery-live-8docGa/workspace --model gemini-4-hydrogen-medium --input-format stream-json --output-format stream-json --dangerously-skip-permissions"
+    }
+  ],
+  "crashed": {
+    "pid": 55589,
+    "command": "agy --new-project --agent autobyteus-4ed5b162f4b5d4a5 --add-dir /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-recovery-live-8docGa/workspace --model gemini-4-hydrogen-medium --input-format stream-json --output-format stream-json --dangerously-skip-permissions"
+  },
+  "teamActiveAfterCrash": true,
+  "terminate": {
+    "success": true,
+    "message": "Agent team run terminated successfully."
+  },
+  "daemonClosedAfterTeamTerminateMs": 0,
+  "teamActiveAfterTerminate": false,
+  "secondTerminate": {
+    "success": false,
+    "message": "Agent team run not found."
+  },
+  "teamActiveAfterSecondTerminate": false,
+  "restore": {
+    "success": true,
+    "message": "",
+    "teamRunId": "agy_recovery_pair_dec8abd7_760e_4dc0_81a7_57fc62_54acbf352deb40c59c1f8d89ebab3e79"
+  },
+  "recall": {
+    "end": "TURN_COMPLETED",
+    "endPayload": {
+      "turn_id": "2f95d9e3-35da-48f5-99c1-f657bfd4838d",
+      "provider_status": "SUCCESS",
+      "agent_run_id": "agy_recovery_alpha_dec8abd7_760e_4dc0_81a7_57fc6_4cd1502a64b34609be14109a0c4179f1"
+    },
+    "text": "CODE-A-c3e9c640\n"
+  },
+  "terminateRestoreRace": {
+    "terminate": {
+      "success": true,
+      "message": "Agent team run terminated successfully."
+    },
+    "restore": {
+      "success": true,
+      "message": "",
+      "teamRunId": "agy_recovery_pair_dec8abd7_760e_4dc0_81a7_57fc62_54acbf352deb40c59c1f8d89ebab3e79"
+    },
+    "activeAfter": false
+  },
+  "result": "Fail",
+  "error": "AssertionError: expected false to be true // Object.is equality"
+}

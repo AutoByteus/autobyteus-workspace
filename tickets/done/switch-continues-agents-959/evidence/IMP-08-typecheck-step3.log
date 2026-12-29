@@ -1,0 +1,9 @@
+==== excerpt of /tmp/check-logs-959/IMP-08-typecheck-step3.log
+# check: IMP-08
+# command: (cd autobyteus-server-ts; caffeinate -i pnpm typecheck)
+# commit: b22dcf2db8
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-26 09:13 CET, load 7.97 9.44 16.43
+[typecheck] production errors: 0; test-file errors: 760 in 261 files (baseline 760 in 261 files)
+[typecheck] PASS
+exit 0

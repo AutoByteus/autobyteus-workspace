@@ -1,0 +1,1061 @@
+{
+ "startedAt": "2026-12-27T04:37:22.679Z",
+ "commit": "54c90eb137",
+ "steps": {
+  "API-20": {
+   "before": {
+    "header": "Gemini test Antigravity CLI",
+    "run": {
+     "runtimeKind": "antigravity_cli",
+     "model": "A",
+     "folder": "workspace"
+    }
+   },
+   "sentence": [
+    "New conversations start with the runtime, model and folder set here. When you save another runtime or model, the conversations you already have switch to it and continue; an agent that is working finishes first. A model you pick in a chat is saved here too. Existing conversations keep their folder."
+   ],
+   "message": "Saved. 1 conversation switched.",
+   "colour": "green",
+   "headerAfterSave": "second-runtime-model AutoByteus",
+   "headerSecondsAfterSave": 0,
+   "noticesAfterSave": 1,
+   "backendTurnShown": {
+    "message": 1,
+    "answer": 1,
+    "messageAfterAnswerMs": 208
+   },
+   "after": {
+    "run": {
+     "runtimeKind": "autobyteus",
+     "model": "B",
+     "folder": "workspace"
+    },
+    "runs": 1,
+    "notices": 1,
+    "header": "second-runtime-model AutoByteus"
+   },
+   "handOver": true,
+   "noticeText": "AGENT RUNTIME CHANGED Agent runtime changed from Antigravity CLI (gemini-3.8-flash-low) to AutoByteus (second-runtime-model:lmstudio@127.0.0.1:46055).",
+   "told": [
+    {
+     "family": "RUN_STARTED",
+     "bindingId": "9d90f833-6aa2-4a91-ac6a-39264055c2be"
+    }
+   ]
+  },
+  "API-25": {
+   "message": "Defaults restored. 1 conversation switched.",
+   "header": "Gemini test Antigravity CLI",
+   "run": {
+    "runtimeKind": "antigravity_cli",
+    "model": "A",
+    "folder": "workspace"
+   },
+   "saved": null
+  },
+  "API-24": {
+   "before": {
+    "run": {
+     "runtimeKind": "antigravity_cli",
+     "model": "A",
+     "folder": "workspace"
+    },
+    "launches": 3,
+    "notices": 4,
+    "header": "Gemini test Antigravity CLI"
+   },
+   "message": "Saved.",
+   "after": {
+    "run": {
+     "runtimeKind": "antigravity_cli",
+     "model": "A",
+     "folder": "workspace"
+    },
+    "launches": 3,
+    "notices": 4,
+    "header": "Gemini test Antigravity CLI"
+   },
+   "afterMessage": {
+    "run": {
+     "runtimeKind": "antigravity_cli",
+     "model": "A",
+     "folder": "workspace"
+    },
+    "lastLaunch": {
+     "model": "gemini-3.8-flash-low",
+     "folder": "workspace"
+    }
+   }
+  },
+  "API-23": {
+   "picked": {
+    "header": "Retiring test model Antigravity CLI",
+    "configure": "Retiring test model Antigravity CLI",
+    "saved": "second-test-model",
+    "X": "C",
+    "Y": "C"
+   },
+   "socketsAfterPick": 7,
+   "savedB": {
+    "message": "Saved. 2 conversations switched.",
+    "header": "second-runtime-model AutoByteus",
+    "configure": "second-runtime-model:lmstudio@127.0.0.1:46055 AutoByteus",
+    "saved": "B",
+    "X": "B",
+    "Y": "B",
+    "openChatFollowed": true,
+    "notices": 5,
+    "server": {
+     "runtimeKind": "autobyteus",
+     "llmModelIdentifier": "second-runtime-model:lmstudio@<stand-in>",
+     "llmConfig": null,
+     "runtimeName": "AutoByteus",
+     "modelName": "second-runtime-model"
+    },
+    "openSockets": 7
+   },
+   "afterNextMessage": {
+    "header": "second-runtime-model AutoByteus",
+    "notices": 5,
+    "openSockets": 7
+   },
+   "pickedAgain": {
+    "header": "Retiring test model Antigravity CLI",
+    "configure": "Retiring test model Antigravity CLI",
+    "saved": "second-test-model",
+    "X": "C",
+    "Y": "C"
+   },
+   "newConversation": {
+    "runtimeKind": "antigravity_cli",
+    "model": "C",
+    "folder": "workspace"
+   }
+  },
+  "API-23c": {
+   "socketsAtStart": 9,
+   "first": {
+    "header": "Retiring test model Antigravity CLI",
+    "openSockets": 9
+   },
+   "second": {
+    "message": "Saved. 3 conversations switched.",
+    "openChatFollowed": true,
+    "header": "second-runtime-model AutoByteus",
+    "notices": 7,
+    "openSockets": 9
+   },
+   "applicationWorkShown": true
+  },
+  "API-23b": {
+   "socketsAtStart": 11,
+   "afterPick": {
+    "header": "Retiring test model Antigravity CLI",
+    "openSockets": 11,
+    "server": {
+     "runtimeKind": "antigravity_cli",
+     "llmModelIdentifier": "second-test-model",
+     "llmConfig": null,
+     "runtimeName": "Antigravity CLI",
+     "modelName": "Retiring test model"
+    }
+   },
+   "applicationWorkShown": true,
+   "shownNow": {
+    "occurrences": 2,
+    "openSockets": 11
+   },
+   "afterReload": {
+    "occurrences": 2,
+    "header": "Retiring test model Antigravity CLI"
+   }
+  },
+  "API-21": {
+   "conversations": 3,
+   "message": "Saved. 2 conversations switched. 1 conversation switches when its agent has finished.",
+   "colour": "green",
+   "savedSecondsIntoTheTurn": 5,
+   "whileWorking": {
+    "header": "second-runtime-model AutoByteus",
+    "run": {
+     "runtimeKind": "autobyteus",
+     "model": "B",
+     "folder": "workspace"
+    },
+    "answered": 0
+   },
+   "switchedSecondsAfterAnswer": 0,
+   "after": {
+    "header": "Gemini test Antigravity CLI",
+    "run": {
+     "runtimeKind": "antigravity_cli",
+     "model": "A",
+     "folder": "workspace"
+    }
+   }
+  },
+  "API-29": {
+   "noticesBefore": 11,
+   "first": "Saved. 2 conversations switched. 1 conversation switches when its agent has finished.",
+   "second": "Saved. 2 conversations switched.",
+   "savedBackSecondsIntoTheTurn": 11,
+   "waitingOver": {
+    "runtimeKind": "autobyteus",
+    "model": "B",
+    "folder": "workspace"
+   },
+   "after": {
+    "header": "second-runtime-model AutoByteus",
+    "run": {
+     "runtimeKind": "autobyteus",
+     "model": "B",
+     "folder": "workspace"
+    },
+    "notices": 11
+   },
+   "handOver": false
+  },
+  "API-28": {
+   "message": "Saved. 2 conversations switched. 1 conversation switches when its agent has finished.",
+   "savedSecondsSinceSend": 11,
+   "whileTaskRuns": {
+    "secondsSinceSend": 20,
+    "header": "Gemini test Antigravity CLI",
+    "run": {
+     "runtimeKind": "antigravity_cli",
+     "model": "A",
+     "folder": "workspace"
+    },
+    "headerStatic": false
+   },
+   "switchedSecondsSinceSend": 41,
+   "run": {
+    "runtimeKind": "autobyteus",
+    "model": "B",
+    "folder": "workspace"
+   }
+  },
+  "API-27": {
+   "failed": {
+    "bindings": [
+     "FAILED"
+    ],
+    "header": "second-runtime-model AutoByteus"
+   },
+   "openSinceBefore": {
+    "message": "Saved. 3 conversations switched.",
+    "run": {
+     "runtimeKind": "antigravity_cli",
+     "model": "A",
+     "folder": "workspace"
+    },
+    "bindings": [
+     "ATTACHED"
+    ]
+   },
+   "openedAfter": {
+    "headerBefore": "second-runtime-model AutoByteus",
+    "inputEnabled": true,
+    "message": "Saved. 3 conversations switched.",
+    "header": "Gemini test Antigravity CLI",
+    "run": {
+     "runtimeKind": "antigravity_cli",
+     "model": "A",
+     "folder": "workspace"
+    }
+   },
+   "told": [
+    {
+     "family": "RUN_STARTED",
+     "bindingId": "9d90f833-6aa2-4a91-ac6a-39264055c2be"
+    },
+    {
+     "family": "RUN_STARTED",
+     "bindingId": "24203cb3-cfc5-4913-bb6b-aeaa6cf4f6b9"
+    },
+    {
+     "family": "RUN_STARTED",
+     "bindingId": "cb64fc7c-4983-4788-a541-88d19ca0fd8b"
+    },
+    {
+     "family": "RUN_FAILED",
+     "bindingId": "9d90f833-6aa2-4a91-ac6a-39264055c2be"
+    },
+    {
+     "family": "RUN_FAILED",
+     "bindingId": "9d90f833-6aa2-4a91-ac6a-39264055c2be"
+    }
+   ]
+  },
+  "API-22": {
+   "setup": "Saved. 3 conversations switched.",
+   "message": "Saved. 3 conversations switched. 1 conversation could not switch: AGY_STARTUP_REFUSED: the scripted program could not start in this folder. It is tried again with its next message.",
+   "colour": "amber",
+   "stored": {
+    "X": "A",
+    "Z": "B",
+    "others": [
+     "A",
+     "A"
+    ]
+   },
+   "afterMessage": {
+    "Z": "B",
+    "status": "ATTACHED"
+   },
+   "triedAgain": "A"
+  },
+  "API-20-zh": {
+   "sentence": [
+    "新对话使用此处设置的运行时、模型和文件夹。保存其他运行时或模型后，已有的对话会切换过去并继续；正在工作的智能体会先完成手头的工作。在聊天中选择的模型也会保存到这里。已有的对话保留各自的文件夹。"
+   ],
+   "message": "已保存。4 个对话已切换。",
+   "conversations": 4
+  },
+  "API-42": {
+   "setup": 200,
+   "start": {
+    "header": "Gemini test Antigravity CLI",
+    "server": "A",
+    "saved": {
+     "team": "A",
+     "members": []
+    }
+   },
+   "savedForTeam": {
+    "message": "Saved. 1 conversation switched.",
+    "openChatFollowed": true,
+    "header": "second-runtime-model AutoByteus",
+    "server": "B",
+    "openSockets": 24,
+    "notices": 1
+   },
+   "picked": {
+    "header": "Retiring test model Antigravity CLI",
+    "server": "C",
+    "saved": {
+     "team": "B",
+     "members": [
+      {
+       "member": "/probe",
+       "model": "C"
+      }
+     ]
+    },
+    "openSockets": 24
+   },
+   "savedAgain": {
+    "message": "Saved. 1 conversation switched.",
+    "openChatFollowed": true,
+    "header": "second-runtime-model AutoByteus",
+    "server": "B",
+    "applicationWorkShown": true,
+    "openSockets": 24
+   }
+  }
+ },
+ "checks": [
+  {
+   "case": "API-20",
+   "name": "Configure says the one conversation switched",
+   "result": "Pass",
+   "found": {
+    "message": "Saved. 1 conversation switched.",
+    "colour": "green"
+   }
+  },
+  {
+   "case": "API-20",
+   "name": "REQ-005 sentence shown once",
+   "result": "Pass",
+   "found": [
+    "New conversations start with the runtime, model and folder set here. When you save another runtime or model, the conversations you already have switch to it and continue; an agent that is working finishes first. A model you pick in a chat is saved here too. Existing conversations keep their folder."
+   ]
+  },
+  {
+   "case": "API-20",
+   "name": "the open chat header names B without a reload (AC-001)",
+   "result": "Pass",
+   "found": {
+    "header": "second-runtime-model AutoByteus",
+    "before": "Gemini test Antigravity CLI"
+   }
+  },
+  {
+   "case": "API-20",
+   "name": "work given by the application shows live in the open chat (AC-014)",
+   "result": "Pass",
+   "found": {
+    "message": 1,
+    "answer": 1,
+    "messageAfterAnswerMs": 208
+   }
+  },
+  {
+   "case": "API-20",
+   "name": "same conversation, answered by B with the hand-over (AC-001)",
+   "result": "Pass",
+   "found": {
+    "after": {
+     "run": {
+      "runtimeKind": "autobyteus",
+      "model": "B",
+      "folder": "workspace"
+     },
+     "runs": 1,
+     "notices": 1,
+     "header": "second-runtime-model AutoByteus"
+    },
+    "handOver": true
+   }
+  },
+  {
+   "case": "API-20",
+   "name": "\"Agent runtime changed\" is in the chat (AC-001)",
+   "result": "Pass",
+   "found": "AGENT RUNTIME CHANGED Agent runtime changed from Antigravity CLI (gemini-3.8-flash-low) to AutoByteus (second-runtime-model:lmstudio@127.0.0.1:46055)."
+  },
+  {
+   "case": "API-38",
+   "name": "the backend was told of one start and no end (AC-009) after API-20",
+   "result": "Pass",
+   "found": [
+    {
+     "family": "RUN_STARTED",
+     "bindingId": "9d90f833-6aa2-4a91-ac6a-39264055c2be"
+    }
+   ]
+  },
+  {
+   "case": "API-25",
+   "name": "Reset switches the conversation back to the application model (AC-011)",
+   "result": "Pass",
+   "found": {
+    "message": "Defaults restored. 1 conversation switched.",
+    "header": "Gemini test Antigravity CLI",
+    "run": {
+     "runtimeKind": "antigravity_cli",
+     "model": "A",
+     "folder": "workspace"
+    },
+    "saved": null
+   }
+  },
+  {
+   "case": "API-24",
+   "name": "a folder alone switches nothing and restarts nothing (AC-005)",
+   "result": "Pass",
+   "found": {
+    "before": {
+     "run": {
+      "runtimeKind": "antigravity_cli",
+      "model": "A",
+      "folder": "workspace"
+     },
+     "launches": 3,
+     "notices": 4,
+     "header": "Gemini test Antigravity CLI"
+    },
+    "message": "Saved.",
+    "after": {
+     "run": {
+      "runtimeKind": "antigravity_cli",
+      "model": "A",
+      "folder": "workspace"
+     },
+     "launches": 3,
+     "notices": 4,
+     "header": "Gemini test Antigravity CLI"
+    },
+    "afterMessage": {
+     "run": {
+      "runtimeKind": "antigravity_cli",
+      "model": "A",
+      "folder": "workspace"
+     },
+     "lastLaunch": {
+      "model": "gemini-3.8-flash-low",
+      "folder": "workspace"
+     }
+    }
+   }
+  },
+  {
+   "case": "API-23",
+   "name": "a pick shows in Configure and the other conversation follows (AC-012)",
+   "result": "Pass",
+   "found": {
+    "header": "Retiring test model Antigravity CLI",
+    "configure": "Retiring test model Antigravity CLI",
+    "saved": "second-test-model",
+    "X": "C",
+    "Y": "C"
+   }
+  },
+  {
+   "case": "API-23",
+   "name": "then Save B: Configure and both conversations on B (AC-004)",
+   "result": "Pass",
+   "found": {
+    "message": "Saved. 2 conversations switched.",
+    "header": "second-runtime-model AutoByteus",
+    "configure": "second-runtime-model:lmstudio@127.0.0.1:46055 AutoByteus",
+    "saved": "B",
+    "X": "B",
+    "Y": "B",
+    "openChatFollowed": true,
+    "notices": 5,
+    "server": {
+     "runtimeKind": "autobyteus",
+     "llmModelIdentifier": "second-runtime-model:lmstudio@<stand-in>",
+     "llmConfig": null,
+     "runtimeName": "AutoByteus",
+     "modelName": "second-runtime-model"
+    },
+    "openSockets": 7
+   }
+  },
+  {
+   "case": "API-23",
+   "name": "then Save B: the open chat header names B without a reload (AC-001, AC-004, REQ-007)",
+   "result": "Pass",
+   "found": {
+    "message": "Saved. 2 conversations switched.",
+    "header": "second-runtime-model AutoByteus",
+    "configure": "second-runtime-model:lmstudio@127.0.0.1:46055 AutoByteus",
+    "saved": "B",
+    "X": "B",
+    "Y": "B",
+    "openChatFollowed": true,
+    "notices": 5,
+    "server": {
+     "runtimeKind": "autobyteus",
+     "llmModelIdentifier": "second-runtime-model:lmstudio@<stand-in>",
+     "llmConfig": null,
+     "runtimeName": "AutoByteus",
+     "modelName": "second-runtime-model"
+    },
+    "openSockets": 7
+   }
+  },
+  {
+   "case": "API-23",
+   "name": "picking C again: C again everywhere (AC-004)",
+   "result": "Pass",
+   "found": {
+    "header": "Retiring test model Antigravity CLI",
+    "configure": "Retiring test model Antigravity CLI",
+    "saved": "second-test-model",
+    "X": "C",
+    "Y": "C"
+   }
+  },
+  {
+   "case": "API-23",
+   "name": "a new conversation starts on the pick (AC-012)",
+   "result": "Pass",
+   "found": {
+    "runtimeKind": "antigravity_cli",
+    "model": "C",
+    "folder": "workspace"
+   }
+  },
+  {
+   "case": "API-23c",
+   "name": "two changes made in Configure both reach the open chat, and application work shows live (control)",
+   "result": "Pass",
+   "found": {
+    "socketsAtStart": 9,
+    "first": {
+     "header": "Retiring test model Antigravity CLI",
+     "openSockets": 9
+    },
+    "second": {
+     "message": "Saved. 3 conversations switched.",
+     "openChatFollowed": true,
+     "header": "second-runtime-model AutoByteus",
+     "notices": 7,
+     "openSockets": 9
+    },
+    "applicationWorkShown": true
+   }
+  },
+  {
+   "case": "API-23b",
+   "name": "after a pick in the chat, work given by the application shows live in the open chat (REQ-007, AC-014)",
+   "result": "Pass",
+   "found": {
+    "socketsAtStart": 11,
+    "afterPick": {
+     "header": "Retiring test model Antigravity CLI",
+     "openSockets": 11,
+     "server": {
+      "runtimeKind": "antigravity_cli",
+      "llmModelIdentifier": "second-test-model",
+      "llmConfig": null,
+      "runtimeName": "Antigravity CLI",
+      "modelName": "Retiring test model"
+     }
+    },
+    "applicationWorkShown": true,
+    "shownNow": {
+     "occurrences": 2,
+     "openSockets": 11
+    },
+    "afterReload": {
+     "occurrences": 2,
+     "header": "Retiring test model Antigravity CLI"
+    }
+   }
+  },
+  {
+   "case": "API-21",
+   "name": "Configure says one waits (REQ-006)",
+   "result": "Pass",
+   "found": {
+    "message": "Saved. 2 conversations switched. 1 conversation switches when its agent has finished.",
+    "expected": "Saved. 2 conversations switched. 1 conversation switches when its agent has finished."
+   }
+  },
+  {
+   "case": "API-21",
+   "name": "the running answer completes on the old model (AC-003)",
+   "result": "Pass",
+   "found": {
+    "header": "second-runtime-model AutoByteus",
+    "run": {
+     "runtimeKind": "autobyteus",
+     "model": "B",
+     "folder": "workspace"
+    },
+    "answered": 0
+   }
+  },
+  {
+   "case": "API-21",
+   "name": "the switch follows by itself and the next message is on the new model (AC-003)",
+   "result": "Pass",
+   "found": {
+    "conversations": 3,
+    "message": "Saved. 2 conversations switched. 1 conversation switches when its agent has finished.",
+    "colour": "green",
+    "savedSecondsIntoTheTurn": 5,
+    "whileWorking": {
+     "header": "second-runtime-model AutoByteus",
+     "run": {
+      "runtimeKind": "autobyteus",
+      "model": "B",
+      "folder": "workspace"
+     },
+     "answered": 0
+    },
+    "switchedSecondsAfterAnswer": 0,
+    "after": {
+     "header": "Gemini test Antigravity CLI",
+     "run": {
+      "runtimeKind": "antigravity_cli",
+      "model": "A",
+      "folder": "workspace"
+     }
+    }
+   }
+  },
+  {
+   "case": "API-29",
+   "name": "a Save taken back while the agent works switches nothing for it",
+   "result": "Pass",
+   "found": {
+    "noticesBefore": 11,
+    "first": "Saved. 2 conversations switched. 1 conversation switches when its agent has finished.",
+    "second": "Saved. 2 conversations switched.",
+    "savedBackSecondsIntoTheTurn": 11,
+    "waitingOver": {
+     "runtimeKind": "autobyteus",
+     "model": "B",
+     "folder": "workspace"
+    },
+    "after": {
+     "header": "second-runtime-model AutoByteus",
+     "run": {
+      "runtimeKind": "autobyteus",
+      "model": "B",
+      "folder": "workspace"
+     },
+     "notices": 11
+    },
+    "handOver": false
+   }
+  },
+  {
+   "case": "API-28",
+   "name": "Configure says one waits while a background task runs",
+   "result": "Pass",
+   "found": "Saved. 2 conversations switched. 1 conversation switches when its agent has finished."
+  },
+  {
+   "case": "API-28",
+   "name": "it is not switched while the task runs, and switches by itself after it",
+   "result": "Pass",
+   "found": {
+    "message": "Saved. 2 conversations switched. 1 conversation switches when its agent has finished.",
+    "savedSecondsSinceSend": 11,
+    "whileTaskRuns": {
+     "secondsSinceSend": 20,
+     "header": "Gemini test Antigravity CLI",
+     "run": {
+      "runtimeKind": "antigravity_cli",
+      "model": "A",
+      "folder": "workspace"
+     },
+     "headerStatic": false
+    },
+    "switchedSecondsSinceSend": 41,
+    "run": {
+     "runtimeKind": "autobyteus",
+     "model": "B",
+     "folder": "workspace"
+    }
+   }
+  },
+  {
+   "case": "API-27",
+   "name": "chat open since before the failure: switched, header A, the next message answered (AC-015)",
+   "result": "Pass",
+   "found": {
+    "failed": {
+     "bindings": [
+      "FAILED"
+     ],
+     "header": "second-runtime-model AutoByteus"
+    },
+    "openSinceBefore": {
+     "message": "Saved. 3 conversations switched.",
+     "run": {
+      "runtimeKind": "antigravity_cli",
+      "model": "A",
+      "folder": "workspace"
+     },
+     "bindings": [
+      "ATTACHED"
+     ]
+    },
+    "openedAfter": {
+     "headerBefore": "second-runtime-model AutoByteus",
+     "inputEnabled": true,
+     "message": "Saved. 3 conversations switched.",
+     "header": "Gemini test Antigravity CLI",
+     "run": {
+      "runtimeKind": "antigravity_cli",
+      "model": "A",
+      "folder": "workspace"
+     }
+    },
+    "told": [
+     {
+      "family": "RUN_STARTED",
+      "bindingId": "9d90f833-6aa2-4a91-ac6a-39264055c2be"
+     },
+     {
+      "family": "RUN_STARTED",
+      "bindingId": "24203cb3-cfc5-4913-bb6b-aeaa6cf4f6b9"
+     },
+     {
+      "family": "RUN_STARTED",
+      "bindingId": "cb64fc7c-4983-4788-a541-88d19ca0fd8b"
+     },
+     {
+      "family": "RUN_FAILED",
+      "bindingId": "9d90f833-6aa2-4a91-ac6a-39264055c2be"
+     },
+     {
+      "family": "RUN_FAILED",
+      "bindingId": "9d90f833-6aa2-4a91-ac6a-39264055c2be"
+     }
+    ]
+   }
+  },
+  {
+   "case": "API-27",
+   "name": "chat opened after the failure: switched, header A, the next message answered (AC-015)",
+   "result": "Pass",
+   "found": {
+    "headerBefore": "second-runtime-model AutoByteus",
+    "inputEnabled": true,
+    "message": "Saved. 3 conversations switched.",
+    "header": "Gemini test Antigravity CLI",
+    "run": {
+     "runtimeKind": "antigravity_cli",
+     "model": "A",
+     "folder": "workspace"
+    }
+   }
+  },
+  {
+   "case": "API-38",
+   "name": "no run end told after the failures and switches (AC-009)",
+   "result": "Pass",
+   "found": {
+    "RUN_STARTED": 3,
+    "RUN_FAILED": 2
+   }
+  },
+  {
+   "case": "API-22",
+   "name": "Configure names one failure with its reason, amber, and counts the others (AC-006)",
+   "result": "Pass",
+   "found": {
+    "message": "Saved. 3 conversations switched. 1 conversation could not switch: AGY_STARTUP_REFUSED: the scripted program could not start in this folder. It is tried again with its next message.",
+    "colour": "amber",
+    "expectedSwitched": 3
+   }
+  },
+  {
+   "case": "API-22",
+   "name": "the others switched and the failed one still answers on its old model (AC-006)",
+   "result": "Pass",
+   "found": {
+    "stored": {
+     "X": "A",
+     "Z": "B",
+     "others": [
+      "A",
+      "A"
+     ]
+    },
+    "after": {
+     "Z": "B",
+     "status": "ATTACHED"
+    }
+   }
+  },
+  {
+   "case": "API-22",
+   "name": "it is tried again with its next message and switches once it can start",
+   "result": "Pass",
+   "found": "A"
+  },
+  {
+   "case": "API-20",
+   "name": "Chinese: REQ-005 sentence (AC-010)",
+   "result": "Pass",
+   "found": [
+    "新对话使用此处设置的运行时、模型和文件夹。保存其他运行时或模型后，已有的对话会切换过去并继续；正在工作的智能体会先完成手头的工作。在聊天中选择的模型也会保存到这里。已有的对话保留各自的文件夹。"
+   ]
+  },
+  {
+   "case": "API-20",
+   "name": "Chinese: message of a real Save (AC-010)",
+   "result": "Pass",
+   "found": {
+    "message": "已保存。4 个对话已切换。",
+    "conversations": 4
+   }
+  },
+  {
+   "case": "API-42",
+   "name": "a Save for the Team: the member's open chat header names B without a reload, and its next message is answered by B (AC-001, AC-002, REQ-007)",
+   "result": "Pass",
+   "found": {
+    "message": "Saved. 1 conversation switched.",
+    "openChatFollowed": true,
+    "header": "second-runtime-model AutoByteus",
+    "server": "B",
+    "openSockets": 24,
+    "notices": 1
+   }
+  },
+  {
+   "case": "API-42",
+   "name": "\"Agent runtime changed\" shows for the member with its next message (REQ-007)",
+   "result": "Pass",
+   "found": {
+    "message": "Saved. 1 conversation switched.",
+    "openChatFollowed": true,
+    "header": "second-runtime-model AutoByteus",
+    "server": "B",
+    "openSockets": 24,
+    "notices": 1
+   }
+  },
+  {
+   "case": "API-42",
+   "name": "a pick in the member's chat is saved in Configure for that member (AC-012)",
+   "result": "Pass",
+   "found": {
+    "header": "Retiring test model Antigravity CLI",
+    "server": "C",
+    "saved": {
+     "team": "B",
+     "members": [
+      {
+       "member": "/probe",
+       "model": "C"
+      }
+     ]
+    },
+    "openSockets": 24
+   }
+  },
+  {
+   "case": "API-42",
+   "name": "after the pick a further Save reaches the member's open chat, and application work shows live (REQ-007, AC-014)",
+   "result": "Pass",
+   "found": {
+    "message": "Saved. 1 conversation switched.",
+    "openChatFollowed": true,
+    "header": "second-runtime-model AutoByteus",
+    "server": "B",
+    "applicationWorkShown": true,
+    "openSockets": 24
+   }
+  }
+ ],
+ "browserErrors": [],
+ "error": null,
+ "models": {
+  "A": "antigravity_cli gemini-3.8-flash-low",
+  "C": "antigravity_cli second-test-model",
+  "B": "autobyteus second-runtime-model:lmstudio@<stand-in>"
+ },
+ "sockets": [
+  {
+   "socket": 1,
+   "opened": "04:39:12.559",
+   "closed": null
+  },
+  {
+   "socket": 2,
+   "opened": "04:39:23.079",
+   "closed": null
+  },
+  {
+   "socket": 3,
+   "opened": "04:39:35.228",
+   "closed": null
+  },
+  {
+   "socket": 4,
+   "opened": "04:39:43.169",
+   "closed": null
+  },
+  {
+   "socket": 5,
+   "opened": "04:39:46.731",
+   "closed": null
+  },
+  {
+   "socket": 6,
+   "opened": "04:40:05.822",
+   "closed": null
+  },
+  {
+   "socket": 7,
+   "opened": "04:40:09.946",
+   "closed": "04:40:18.938"
+  },
+  {
+   "socket": 8,
+   "opened": "04:40:18.957",
+   "closed": "04:40:34.667"
+  },
+  {
+   "socket": 9,
+   "opened": "04:40:34.674",
+   "closed": null
+  },
+  {
+   "socket": 10,
+   "opened": "04:40:43.012",
+   "closed": null
+  },
+  {
+   "socket": 11,
+   "opened": "04:40:51.674",
+   "closed": null
+  },
+  {
+   "socket": 12,
+   "opened": "04:41:07.664",
+   "closed": null
+  },
+  {
+   "socket": 13,
+   "opened": "04:41:14.674",
+   "closed": "04:41:17.928"
+  },
+  {
+   "socket": 14,
+   "opened": "04:41:17.940",
+   "closed": null
+  },
+  {
+   "socket": 15,
+   "opened": "04:41:23.280",
+   "closed": null
+  },
+  {
+   "socket": 16,
+   "opened": "04:41:25.705",
+   "closed": null
+  },
+  {
+   "socket": 17,
+   "opened": "04:41:38.597",
+   "closed": null
+  },
+  {
+   "socket": 18,
+   "opened": "04:42:27.655",
+   "closed": null
+  },
+  {
+   "socket": 19,
+   "opened": "04:42:36.396",
+   "closed": null
+  },
+  {
+   "socket": 20,
+   "opened": "04:43:33.137",
+   "closed": null
+  },
+  {
+   "socket": 21,
+   "opened": "04:43:41.609",
+   "closed": null
+  },
+  {
+   "socket": 22,
+   "opened": "04:44:26.982",
+   "closed": null
+  },
+  {
+   "socket": 23,
+   "opened": "04:44:39.833",
+   "closed": null
+  },
+  {
+   "socket": 24,
+   "opened": "04:45:00.342",
+   "closed": null
+  },
+  {
+   "socket": 25,
+   "opened": "04:45:09.146",
+   "closed": null
+  },
+  {
+   "socket": 26,
+   "opened": "04:45:12.352",
+   "closed": null
+  },
+  {
+   "socket": 27,
+   "opened": "04:46:01.185",
+   "closed": null
+  }
+ ],
+ "cleanup": {
+  "frontend": "stopped",
+  "backend": "stopped"
+ }
+}

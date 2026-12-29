@@ -1,0 +1,6 @@
+     ✓ KIT-LIVE-claude-A: a ticked agent reads the skill and calls the tool, and still has both after a restart  18204ms
+     × KIT-LIVE-claude-B: a running agent gets tool and skill after a tick and loses both after an untick 27937ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: the skill left the workspace: expected [ Array(1) ] to deeply equal []
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed | 3 skipped (5)

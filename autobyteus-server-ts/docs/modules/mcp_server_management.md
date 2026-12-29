@@ -17,7 +17,9 @@ surfaces reuse the registered tools it creates:
 
 After this subsystem discovers and registers external MCP tools as
 `ToolOrigin.MCP` definitions with `metadata.mcp_server_id`, agent definitions
-select those registered tool names in the same `toolNames` list as local tools.
+(and [Team definitions](./agent_team_definition.md#team-tools), for every
+member) select those registered tool names in the same `toolNames` list as local
+tools.
 Native AutoByteus executes them through the existing registry-created MCP tool
 path. Codex App Server and Claude Agent SDK receive the same selected registered
 names through the run-scoped `autobyteus_agent_tools` MCP descriptor instead of

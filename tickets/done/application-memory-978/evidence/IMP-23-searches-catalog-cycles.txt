@@ -1,0 +1,53 @@
+Check: IMP-23
+Commit: 3477e9e52e plus the IR-003 working tree (as later committed)
+Date: 2026-12-27
+
+## Source searches
+$ git grep -n storedMemoryDir -- autobyteus-server-ts autobyteus-web autobyteus-ts
+(no match)
+
+$ git grep -niE renames only|only renames -- autobyteus-server-ts/src autobyteus-server-ts/docs docs
+(no match)
+
+$ git grep -n getStandaloneLocation( -- autobyteus-server-ts/src
+autobyteus-server-ts/src/agent-execution/runtime/application-conversation-runs.ts:59:      const { memoryDir } = input.memoryLocations.getStandaloneLocation({ agentRunId: run.agentRunId });
+autobyteus-server-ts/src/agent-memory/services/agent-memory-location-service.ts:47:  getStandaloneLocation(input: { agentRunId: string }): StandaloneAgentMemoryLocation {
+autobyteus-server-ts/src/agent-memory/services/agent-memory-location-service.ts:61:    if (root.kind === "agent") return this.getStandaloneLocation({ agentRunId }).memoryDir;
+autobyteus-server-ts/src/agent-memory/services/agent-memory-location-service.ts:70:    if (root.kind === "agent") return new Map([[root.runId, this.getStandaloneLocation({ agentRunId: root.runId }).memoryDir]]);
+autobyteus-server-ts/src/compositions/collaboration-composition.ts:388:      return stored ? noticeLocations.getStandaloneLocation({ agentRunId }).memoryDir : null;
+autobyteus-server-ts/src/compositions/failed-turn-continuation-composition.ts:31:    return stored ? locations.getStandaloneLocation({ agentRunId }).memoryDir : null;
+autobyteus-server-ts/src/compositions/run-failure-facts.ts:26:        memoryDir: locations.getStandaloneLocation({ agentRunId }).memoryDir,
+
+## Test catalog
+check:test-catalog: 3735 test files in 66 groups, 720 folder lines; OK
+
+## Module cycles
+$ pnpm check:module-cycles --ticket   (candidate 2a1320d736)
+base:      23ac2b2fac85e11b66d60d93d9a9deaac3a49b9f
+candidate: 2a1320d736624838c3337b5484eb2407ae1881b2 (HEAD)
+  total pairs: depth 1 75; depth 2 217; depth 3 248
+new reciprocal folder pairs: 0
+removed pairs (listed, never credited): 0
+review: cyclic groups new, enlarged, merged, or with a new internal edge (membership, not size) (3)
+  folders at depth 1 of autobyteus-server-ts/src: unchanged, 80 members; prior groups [80]; members that were in no cyclic group: none
+    new edge inside the group: app-data-migrations -> agent-memory  T/V/D 0/1/0  autobyteus-server-ts/src/app-data-migrations/app-data-migration-registry.ts:4 -> autobyteus-server-ts/src/agent-memory/store/memory-homes.ts (V)
+    new edge inside the group: startup -> agent-memory  T/V/D 0/1/0  autobyteus-server-ts/src/startup/app-data-capability-readiness.ts:4 -> autobyteus-server-ts/src/agent-memory/application-memory-capability.ts (V)
+  folders at depth 2 of autobyteus-server-ts/src: enlarged or merged, 247 members; prior groups [246]; members that were in no cyclic group: application-bundles/utils
+    new edge inside the group: agent-execution/prompt -> agent-memory/services  T/V/D 2/0/0  autobyteus-server-ts/src/agent-execution/prompt/carpenter-prompt-composer.ts:4 -> autobyteus-server-ts/src/agent-memory/services/agent-semantic-memory.ts (T)
+    new edge inside the group: app-data-migrations -> agent-memory/store  T/V/D 0/1/0  autobyteus-server-ts/src/app-data-migrations/app-data-migration-registry.ts:4 -> autobyteus-server-ts/src/agent-memory/store/memory-homes.ts (V)
+    new edge inside the group: application-bundles/utils -> agent-team-definition/utils  T/V/D 0/1/0  autobyteus-server-ts/src/application-bundles/utils/application-of-definition.ts:1 -> autobyteus-server-ts/src/agent-team-definition/utils/team-local-definition-id.ts (V)
+    new edge inside the group: compositions -> application-bundles/utils  T/V/D 0/2/0  autobyteus-server-ts/src/compositions/application-memory-composition.ts:3 -> autobyteus-server-ts/src/application-bundles/utils/application-bundle-identity.ts (V)
+    new edge inside the group: memory-search -> agent-memory/store  T/V/D 0/1/0  autobyteus-server-ts/src/memory-search/memory-search.ts:5 -> autobyteus-server-ts/src/agent-memory/store/memory-homes.ts (V)
+    new edge inside the group: memory-search/semantic -> agent-memory/store  T/V/D 2/1/0  autobyteus-server-ts/src/memory-search/semantic/memory-owners.ts:5 -> autobyteus-server-ts/src/agent-memory/store/definition-folder-name.ts (V)
+    new edge inside the group: memory-search/store -> agent-memory/store  T/V/D 0/1/0  autobyteus-server-ts/src/memory-search/store/memory-search-store.ts:4 -> autobyteus-server-ts/src/agent-memory/store/memory-homes.ts (V)
+  folders at depth 3 of autobyteus-server-ts/src: enlarged or merged, 279 members; prior groups [278]; members that were in no cyclic group: application-bundles/utils
+    new edge inside the group: agent-execution/prompt -> agent-memory/services  T/V/D 2/0/0  autobyteus-server-ts/src/agent-execution/prompt/carpenter-prompt-composer.ts:4 -> autobyteus-server-ts/src/agent-memory/services/agent-semantic-memory.ts (T)
+    new edge inside the group: app-data-migrations -> agent-memory/store  T/V/D 0/1/0  autobyteus-server-ts/src/app-data-migrations/app-data-migration-registry.ts:4 -> autobyteus-server-ts/src/agent-memory/store/memory-homes.ts (V)
+    new edge inside the group: application-bundles/utils -> agent-team-definition/utils  T/V/D 0/1/0  autobyteus-server-ts/src/application-bundles/utils/application-of-definition.ts:1 -> autobyteus-server-ts/src/agent-team-definition/utils/team-local-definition-id.ts (V)
+    new edge inside the group: compositions -> application-bundles/utils  T/V/D 0/2/0  autobyteus-server-ts/src/compositions/application-memory-composition.ts:3 -> autobyteus-server-ts/src/application-bundles/utils/application-bundle-identity.ts (V)
+    new edge inside the group: memory-search -> agent-memory/store  T/V/D 0/1/0  autobyteus-server-ts/src/memory-search/memory-search.ts:5 -> autobyteus-server-ts/src/agent-memory/store/memory-homes.ts (V)
+    new edge inside the group: memory-search/semantic -> agent-memory/store  T/V/D 2/1/0  autobyteus-server-ts/src/memory-search/semantic/memory-owners.ts:5 -> autobyteus-server-ts/src/agent-memory/store/definition-folder-name.ts (V)
+    new edge inside the group: memory-search/store -> agent-memory/store  T/V/D 0/1/0  autobyteus-server-ts/src/memory-search/store/memory-search-store.ts:4 -> autobyteus-server-ts/src/agent-memory/store/memory-homes.ts (V)
+result: no new reciprocal folder pair (exit 0)
+review: 3 finding(s) above need a recorded disposition; they do not change the exit status
+The three findings are those of IMP-09, dispositioned in the handoff under Known Risks; no file of IR-003 appears in them.

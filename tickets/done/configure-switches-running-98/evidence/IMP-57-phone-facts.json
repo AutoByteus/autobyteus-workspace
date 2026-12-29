@@ -1,0 +1,38 @@
+[
+  {
+    "lang": "en",
+    "width": 390,
+    "text": "Saved. 1 conversation switched. 2 conversations switched, but the new runtime could not start: Codex E2E fake: threads are refused. They try again with their next message. 1 conversation could not switch: switch-first:lmstudio@127.0.0.1:44211 can't run now: its runtime does not offer it. Choose the model in its chat to try again.",
+    "right": 374,
+    "overflow": 0,
+    "sideways": 0,
+    "saveBar": false
+  },
+  {
+    "lang": "en",
+    "width": 360,
+    "text": "Saved. 1 conversation switched. 2 conversations switched, but the new runtime could not start: Codex E2E fake: threads are refused. They try again with their next message. 1 conversation could not switch: switch-first:lmstudio@127.0.0.1:44211 can't run now: its runtime does not offer it. Choose the model in its chat to try again.",
+    "right": 344,
+    "overflow": 0,
+    "sideways": 0,
+    "saveBar": false
+  },
+  {
+    "lang": "zh-CN",
+    "width": 390,
+    "text": "已保存。1 个对话已切换。2 个对话已切换，但新的运行时无法启动：Codex E2E fake: threads are refused。它们会在收到下一条消息时重试。1 个对话无法切换：switch-first:lmstudio@127.0.0.1:44211 can't run now: its runtime does not offer it。可在对话中重新选择模型再试。",
+    "right": 374,
+    "overflow": 0,
+    "sideways": 0,
+    "saveBar": false
+  },
+  {
+    "lang": "zh-CN",
+    "width": 360,
+    "text": "已保存。1 个对话已切换。2 个对话已切换，但新的运行时无法启动：Codex E2E fake: threads are refused。它们会在收到下一条消息时重试。1 个对话无法切换：switch-first:lmstudio@127.0.0.1:44211 can't run now: its runtime does not offer it。可在对话中重新选择模型再试。",
+    "right": 344,
+    "overflow": 0,
+    "sideways": 0,
+    "saveBar": false
+  }
+]

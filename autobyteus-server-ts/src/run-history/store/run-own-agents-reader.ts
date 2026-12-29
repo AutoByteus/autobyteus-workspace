@@ -236,11 +236,12 @@ export class RunOwnAgentsReader implements RunFilesReader {
 
   /** The stored team run with this member, read from each team run's own file; one that cannot be read is skipped, named. */
   private async teamRunOfMember(agentRunId: string): Promise<RootExecutionIdentity | null> {
-    const entries = await fs.readdir(this.layout.getTeamRootDirPath(), { withFileTypes: true }).catch((error: NodeJS.ErrnoException) => {
-      if (error.code === "ENOENT") return [];
-      throw error;
-    });
-    for (const entry of entries) {
+    const listed = await Promise.all(this.layout.runRootDirPaths("agent_team").map((root) =>
+      fs.readdir(root, { withFileTypes: true }).catch((error: NodeJS.ErrnoException) => {
+        if (error.code === "ENOENT") return [];
+        throw error;
+      })));
+    for (const entry of listed.flat()) {
       if (!entry.isDirectory()) continue;
       const tree = await this.stores.team.read(this.layout.getTeamDirPath({ rootTeamRunId: entry.name, ancestorTeamRunIds: [] }), entry.name)
         .catch((error: unknown) => { console.warn(`Team run '${entry.name}' is skipped: its file cannot be read: ${error instanceof Error ? error.message : String(error)}`); return null; });

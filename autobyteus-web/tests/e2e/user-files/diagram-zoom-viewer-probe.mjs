@@ -360,10 +360,18 @@ const revealAndClickExpand = async (component) => {
   await button.click();
 };
 
+// An open viewer has taken the focus at its close control (the fourth action), and fits the diagram once more in the
+// first frame after it opened (its ResizeObserver's first call): a step taken before that frame would be undone.
+const waitForViewerSettled = async (page) => {
+  await page.locator('.mermaid-viewer-dialog').waitFor({ state: 'visible', timeout: timeoutMs });
+  await waitFor('viewer close control focus', () => page.evaluate(() => document.activeElement === document.querySelectorAll('.mermaid-viewer-action')[3]));
+  await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+};
+
 const openConversationViewer = async (page) => {
   const component = page.locator('[data-test="conversation-surface"] .mermaid-diagram-component').first();
   await revealAndClickExpand(component);
-  await page.locator('.mermaid-viewer-dialog').waitFor({ state: 'visible', timeout: timeoutMs });
+  await waitForViewerSettled(page);
   return component;
 };
 
@@ -462,11 +470,14 @@ const removeHybridCoarseCssomOverride = async (page) => await page.evaluate(() =
   document.querySelector('style[data-diagram-probe-hybrid-override="true"]')?.remove();
 });
 
-const closeViewerWithButton = async (page) => {
+// `opener` is the diagram's expand control, which gets the focus back a frame after the viewer is gone; without the
+// wait it would take the focus back from whatever the probe focused next. A viewer the fixture opens itself has none.
+const closeViewerWithButton = async (page, opener = null) => {
   const actions = page.locator('.mermaid-viewer-action');
   assert(await actions.count() === 4, 'Viewer must expose exactly four persistent actions');
   await actions.nth(3).click();
   await page.locator('.mermaid-viewer-dialog').waitFor({ state: 'detached', timeout: timeoutMs });
+  if (opener) await waitFor('focus return to the opener', () => opener.evaluate((element) => document.activeElement === element));
 };
 
 const getLinkInventory = async (root) => await root.locator('a').evaluateAll((anchors) => anchors.map((anchor, index) => ({
@@ -720,7 +731,7 @@ try {
     await page.screenshot({ path: path.join(outputDir, 'DZV-BR-001-inline-focus-light.png'), fullPage: false });
 
     await page.keyboard.press('Enter');
-    await page.locator('.mermaid-viewer-dialog').waitFor({ state: 'visible' });
+    await waitForViewerSettled(page);
     assert(await component.locator('.mermaid-svg-container > svg').count() === 0, 'Inline SVG must unmount while viewer owns the current SVG');
     assert(await page.locator('.mermaid-diagram-stage > svg').count() === 1, 'Viewer must mount one transferred SVG');
     assert(await rootSvgCount(page) === 3, 'Opening must not duplicate any root SVG');
@@ -737,19 +748,19 @@ try {
       assert(action.style.display !== 'none' && action.style.visibility === 'visible' && Number.parseFloat(action.style.opacity) > 0.4, 'Viewer actions must remain visibly present without viewer hover', { index, action });
     }
     await page.screenshot({ path: path.join(outputDir, 'DZV-BR-001-viewer-wide-light.png'), fullPage: false });
-    await closeViewerWithButton(page);
+    await closeViewerWithButton(page, component.locator('.mermaid-expand-button'));
     assert(await rootSvgCount(page) === 3, 'Closing must restore exactly one root SVG per diagram');
     assert(await component.locator('.mermaid-svg-container > svg').getAttribute('id') === originalSvgId, 'Closing must restore current SVG identity');
     assert(await page.evaluate(() => window.scrollY) === sourceScrollY, 'Open/close must preserve source scroll position');
 
     await page.locator('[data-test="background-action"]').focus();
     await revealAndClickExpand(component);
-    await page.locator('.mermaid-viewer-dialog').waitFor({ state: 'visible' });
-    await closeViewerWithButton(page);
+    await waitForViewerSettled(page);
+    await closeViewerWithButton(page, component.locator('.mermaid-expand-button'));
 
     await preview.click({ position: { x: 8, y: Math.max(8, rest.preview.height - 8) } });
-    await page.locator('.mermaid-viewer-dialog').waitFor({ state: 'visible' });
-    await closeViewerWithButton(page);
+    await waitForViewerSettled(page);
+    await closeViewerWithButton(page, component.locator('.mermaid-expand-button'));
 
     return { layout, finePointerPresentation: { rest, hover, leave, keyboardFocus, focusTabs, lightToolbar } };
   }, page);
@@ -897,7 +908,7 @@ try {
     const fittedStageWidth = await stage.evaluate((element) => element.getBoundingClientRect().width);
     approximately(fittedStageWidth, initial.stage.width, 1, 'Fit must restore initial fitted size');
     await page.screenshot({ path: path.join(outputDir, 'DZV-BR-002-fit.png'), fullPage: false });
-    await closeViewerWithButton(page);
+    await closeViewerWithButton(page, page.locator('[data-test="conversation-surface"] .mermaid-expand-button').first());
 
     return { initial, beforeFocal, afterFocal, zoomInAttempts, maximumZoomAttempts, maximum, nativeEdges, beforeMousePan, afterMousePan, beforeTouchPan, afterTouchPan, fitted };
   }, page);
@@ -926,7 +937,7 @@ try {
     assert(openerBox, 'Revealed scrolled-source expand action must remain physically reachable');
     await page.mouse.click(openerBox.x + openerBox.width / 2, openerBox.y + openerBox.height / 2);
     const dialog = page.locator('.mermaid-viewer-dialog');
-    await dialog.waitFor({ state: 'visible' });
+    await waitForViewerSettled(page);
     assert(await page.evaluate(() => document.body.style.overflow) === 'hidden', 'Open viewer must lock body scrolling');
     assert(await page.evaluate(() => window.scrollY) === initialScrollY, 'Opening must preserve document scroll position');
     assert(await page.locator('[data-test="conversation-scroll-owner"]').evaluate((element) => element.scrollTop) === initialSourceScrollTop, 'Opening must preserve source-container scroll position');
@@ -945,27 +956,27 @@ try {
     assert(await background.textContent() === beforeActivation, 'Backdrop/dialog coverage must block physical background activation');
     assert(await dialog.isVisible(), 'Background activation attempt must not dismiss through dialog content');
 
-    await closeViewerWithButton(page);
+    await closeViewerWithButton(page, component.locator('.mermaid-expand-button'));
     assert(await page.evaluate(() => document.body.style.overflow) === 'clip', 'Close must restore exact prior body overflow value');
     assert(await page.evaluate(() => window.scrollY) === initialScrollY, 'Close must preserve document scroll position');
     assert(await page.locator('[data-test="conversation-scroll-owner"]').evaluate((element) => element.scrollTop) === initialSourceScrollTop, 'Close must preserve source-container scroll position');
     await waitFor('close focus return', () => opener.evaluate((element) => document.activeElement === element));
 
     await opener.click();
-    await dialog.waitFor({ state: 'visible' });
+    await waitForViewerSettled(page);
     await page.keyboard.press('Escape');
     await dialog.waitFor({ state: 'detached' });
     await waitFor('Escape focus return', () => opener.evaluate((element) => document.activeElement === element));
     assert(await page.evaluate(() => document.body.style.overflow) === 'clip', 'Escape must restore exact body overflow');
 
     await opener.click();
-    await dialog.waitFor({ state: 'visible' });
+    await waitForViewerSettled(page);
     await page.mouse.click(3, 3);
     await dialog.waitFor({ state: 'detached' });
     await waitFor('backdrop focus return', () => opener.evaluate((element) => document.activeElement === element));
 
     await opener.click();
-    await dialog.waitFor({ state: 'visible' });
+    await waitForViewerSettled(page);
     await page.evaluate(() => window.__diagramProbe.replaceConversationSource());
     await dialog.waitFor({ state: 'detached' });
     assert(await page.evaluate(() => document.body.style.overflow) === 'clip', 'Source invalidation must restore exact body overflow');
@@ -998,7 +1009,7 @@ try {
 
     await revealAndClickExpand(component);
     const viewer = page.locator('.mermaid-diagram-stage');
-    await viewer.waitFor({ state: 'visible' });
+    await waitForViewerSettled(page);
     const expandedInventory = await getLinkInventory(viewer);
     const expandedHttp = await clickHttpAnchor(viewer);
     await waitFor('browser expanded window.open capture', async () => (await page.evaluate(() => window.__diagramProbeWindowOpenCalls.length)) === 2);
@@ -1011,7 +1022,7 @@ try {
     });
     assert(expandedLocalResult.dispatched && !expandedLocalResult.defaultPrevented, 'Expanded non-HTTP Mermaid anchor must retain native unprevented behavior', { expandedLocalResult, expandedInventory });
     assert(await page.evaluate(() => window.__diagramProbeWindowOpenCalls.length) === 2, 'Non-HTTP anchors must not use browser external authority');
-    await closeViewerWithButton(page);
+    await closeViewerWithButton(page, component.locator('.mermaid-expand-button'));
 
     await page.evaluate(() => {
       window.__diagramProbeElectronCalls = [];
@@ -1025,14 +1036,14 @@ try {
     await clickHttpAnchor(component.locator('.mermaid-svg-container'));
     await waitFor('Electron inline bridge capture', async () => (await page.evaluate(() => window.__diagramProbeElectronCalls.length)) === 1);
     await revealAndClickExpand(component);
-    await page.locator('.mermaid-diagram-stage').waitFor({ state: 'visible' });
+    await waitForViewerSettled(page);
     await clickHttpAnchor(page.locator('.mermaid-diagram-stage'));
     await waitFor('Electron expanded bridge capture', async () => (await page.evaluate(() => window.__diagramProbeElectronCalls.length)) === 2);
     const electronCalls = await page.evaluate(() => window.__diagramProbeElectronCalls);
     const browserCalls = await page.evaluate(() => window.__diagramProbeWindowOpenCalls);
     assert(electronCalls.every((url) => url === 'https://example.com/diagram-docs'), 'Electron renderer branch must receive normalized HTTP URL twice', electronCalls);
     assert(browserCalls.length === 2, 'Electron branch must not fall through to browser window.open', { browserCalls, electronCalls });
-    await closeViewerWithButton(page);
+    await closeViewerWithButton(page, component.locator('.mermaid-expand-button'));
 
     return { inlineInventory, expandedInventory, inlineHttp, expandedHttp, localResult, expandedLocalResult, browserCalls, electronCalls };
   }, page);
@@ -1067,7 +1078,7 @@ try {
       assert(coarseInline.text === '' && coarseInline.ariaLabel && coarseInline.title === coarseInline.ariaLabel && coarseInline.iconPaths > 0, 'Pure coarse inline action must remain icon-only and named', coarseInline);
       await localePage.screenshot({ path: path.join(outputDir, `DZV-BR-005-${locale}-inline-coarse.png`), fullPage: false });
       await component.locator('.mermaid-expand-button').tap();
-      await localePage.locator('.mermaid-viewer-dialog').waitFor({ state: 'visible' });
+      await waitForViewerSettled(localePage);
       await localePage.waitForFunction(() => {
         const actions = Array.from(document.querySelectorAll('.mermaid-viewer-action'));
         return actions.length === 4 && actions.every((action) => {
@@ -1142,7 +1153,7 @@ try {
     ]) {
       await page.locator(fixture.trigger).scrollIntoViewIfNeeded();
       await page.locator(fixture.trigger).click();
-      await page.locator('.mermaid-viewer-dialog').waitFor({ state: 'visible' });
+      await waitForViewerSettled(page);
       const geometry = await page.evaluate(() => {
         const stage = document.querySelector('.mermaid-diagram-stage');
         const canvas = document.querySelector('.mermaid-viewer-canvas');
@@ -1213,7 +1224,7 @@ try {
     await darkPage.screenshot({ path: path.join(outputDir, 'DZV-BR-007-inline-hover-dark.png'), fullPage: false });
 
     await revealAndClickExpand(component);
-    await darkPage.locator('.mermaid-viewer-dialog').waitFor({ state: 'visible', timeout: timeoutMs });
+    await waitForViewerSettled(darkPage);
     await waitForToolbarIcons(darkPage);
     const toolbar = await readToolbarVisualState(darkPage);
     assert(toolbar.media.dark && toolbar.actions.length === 4, 'Dark viewer must expose all four actions under dark media', toolbar);
@@ -1225,7 +1236,7 @@ try {
       assert(action.style.background === 'rgb(30, 41, 59)' && action.style.borderColor === 'rgb(71, 85, 105)', 'Dark viewer buttons must retain distinguishable surface and border tones', action);
     }
     await darkPage.screenshot({ path: path.join(outputDir, 'DZV-BR-007-viewer-wide-dark.png'), fullPage: false });
-    await closeViewerWithButton(darkPage);
+    await closeViewerWithButton(darkPage, component.locator('.mermaid-expand-button'));
     await darkContext.close();
     return { rest, hover, toolbar };
   }, page);
@@ -1253,7 +1264,7 @@ try {
     await coarsePage.screenshot({ path: path.join(outputDir, 'DZV-BR-008-inline-wide-coarse.png'), fullPage: false });
 
     await coarseComponent.locator('.diagram-content').tap({ position: { x: 8, y: Math.max(8, coarseInline.preview.height - 8) } });
-    await coarsePage.locator('.mermaid-viewer-dialog').waitFor({ state: 'visible', timeout: timeoutMs });
+    await waitForViewerSettled(coarsePage);
     await waitForToolbarIcons(coarsePage);
     const coarseToolbar = await readToolbarVisualState(coarsePage);
     assert(coarseToolbar.actions.length === 4 && coarseToolbar.media.anyCoarse, 'Wide pure-coarse viewer must expose all four actions', coarseToolbar);
@@ -1298,7 +1309,7 @@ try {
     await page.screenshot({ path: path.join(outputDir, 'DZV-BR-008-inline-hybrid-cssom.png'), fullPage: false });
 
     await hybridComponent.locator('.mermaid-expand-button').click();
-    await page.locator('.mermaid-viewer-dialog').waitFor({ state: 'visible', timeout: timeoutMs });
+    await waitForViewerSettled(page);
     await waitForToolbarIcons(page);
     const hybridToolbar = await readToolbarVisualState(page);
     assert(hybridToolbar.actions.length === 4, 'Hybrid proxy viewer must retain four actions', hybridToolbar);
@@ -1308,7 +1319,7 @@ try {
       assert(action.text === '' && action.iconPaths > 0, 'Hybrid proxy viewer action must remain icon-only', action);
     }
     await page.screenshot({ path: path.join(outputDir, 'DZV-BR-008-viewer-hybrid-cssom.png'), fullPage: false });
-    await closeViewerWithButton(page);
+    await closeViewerWithButton(page, hybridComponent.locator('.mermaid-expand-button'));
     await removeHybridCoarseCssomOverride(page);
     await page.locator('[data-test="background-action"]').focus();
     await page.mouse.move(1, 1);
@@ -1361,7 +1372,7 @@ try {
     const dialog = page.locator('.mermaid-viewer-dialog');
     const openNestedViewer = async () => {
       await revealAndClickExpand(component);
-      await dialog.waitFor({ state: 'visible', timeout: timeoutMs });
+      await waitForViewerSettled(page);
       await waitForToolbarIcons(page);
       await waitFor('nested viewer fitted layout', () => page.evaluate(() => {
         const canvas = document.querySelector('.mermaid-viewer-canvas');

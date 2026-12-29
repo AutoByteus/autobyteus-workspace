@@ -1,0 +1,12 @@
+==== excerpt of /tmp/check-logs-959/IMP-23-server-integration-picked.log
+# check: IMP-23
+# command: (cd autobyteus-server-ts; HOME=/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/tmp.cmyeUOJiIM USER=normy COREPACK_HOME=<home>/.cache/node/corepack bash -c caffeinate -i pnpm exec vitest run $(cat /tmp/check-logs-959/srv-int.txt) --maxWorkers=3 --no-watch)
+# commit: 66dd2bcc32
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-26 09:59 CET, load 9.03 9.84 12.43
+# note: 64 per-file pass or skip lines left out; the summary counts them
+# files: the server-integration files of `pnpm test-catalog:files restart-resume runtime-management runtime-switch agent-runs memory collaboration background-tasks conversation-view streaming run-history teams orgs app-runtime phone web-shell server-lifecycle migrations projects remote-collaboration others`
+ Test Files  58 passed | 6 skipped (64)
+      Tests  257 passed | 16 skipped (273)
+   Duration  92.96s (transform 8.90s, setup 2.72s, import 45.63s, tests 38.71s, environment 3ms)
+exit 0

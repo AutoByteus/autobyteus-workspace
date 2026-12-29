@@ -13,6 +13,8 @@ import tempfile
 import sys
 from pathlib import Path
 
+from ios_ui_test_rerun_contract import check_ui_test_rerun
+
 
 def fail(message: str) -> None:
     prefix = "::error::" if os.environ.get("GITHUB_ACTIONS") == "true" else "error: "
@@ -292,6 +294,26 @@ def check_simulator_wiring(workflow_path: Path, workflow: str, smoke_path: Path,
     check_simulator_chooser(chooser)
 
 
+SIMULATOR_BOOT = "autobyteus-ios/scripts/boot-ios-simulator.sh"
+
+
+def check_simulator_boot(workflow_path: Path, workflow: str, smoke_path: Path, smoke: str, boot: Path) -> None:
+    """autobyteus-784: the core tests are the first to run in the simulator, so it has finished booting before them; both
+    callers boot it through the one script."""
+    job = workflow_job_block(workflow_path, workflow, "build-ios")
+    require_contains(workflow_path, job, 'echo "IOS_SIMULATOR_UDID=$UDID" >> "$GITHUB_ENV"')
+    require_order(
+        workflow_path, job, f'{SIMULATOR_BOOT} "$IOS_SIMULATOR_UDID"', "-only-testing:AutoByteusMobileCoreTests",
+        "build-ios simulator boot",
+    )
+    require_contains(smoke_path, smoke, '"$ROOT_DIR/scripts/boot-ios-simulator.sh" "$UDID"')
+    for path, text in ((workflow_path, workflow), (smoke_path, smoke)):
+        if re.search(r"simctl (boot|bootstatus)\b", text):
+            fail(f"{path} still boots a simulator inline; use {SIMULATOR_BOOT}.")
+    if not os.access(boot, os.X_OK):
+        fail(f"{boot} must be executable; its callers run it directly.")
+
+
 APP_ICON_SET = "autobyteus-ios/AutoByteusMobile/Assets.xcassets/AppIcon.appiconset"
 APP_INFO_PLIST = "autobyteus-ios/AutoByteusMobile/Info.plist"
 ICON_CHECK_STEP = "      - name: Check the app icon against the logo"
@@ -465,6 +487,8 @@ def check_static_files(repo_root: Path) -> None:
     require_contains(smoke_path, smoke, "iOS marketing version: $MARKETING_VERSION")
 
     check_simulator_wiring(workflow_path, workflow, smoke_path, smoke, repo_root / SIMULATOR_CHOOSER)
+    check_simulator_boot(workflow_path, workflow, smoke_path, smoke, repo_root / SIMULATOR_BOOT)
+    check_ui_test_rerun(repo_root, fail)
     check_icon_step(workflow_path, workflow)
     check_app_icon(repo_root)
     check_export_compliance(repo_root)

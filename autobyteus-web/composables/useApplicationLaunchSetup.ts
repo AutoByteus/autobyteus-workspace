@@ -1,4 +1,5 @@
 import { computed, reactive, ref, watch, type Ref } from 'vue'
+import type { ApplicationConversationSwitches } from '@autobyteus/agent-presentation-contracts'
 import type {
   ApplicationLaunchConfigurationView,
   ApplicationLaunchReadiness,
@@ -8,7 +9,6 @@ import { useApplicationConfiguration } from '~/composables/useApplicationConfigu
 import { useLocalization } from '~/composables/useLocalization'
 import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore'
 import {
-  adoptCheckedLaunchView,
   buildDraftFromView,
   buildLaunchProfile,
   hasUnsavedDraftChanges,
@@ -16,10 +16,14 @@ import {
   type ApplicationSlotEditorReadiness,
 } from '~/utils/application/applicationLaunchProfile'
 import { buildLaunchReadinessNotice } from '~/utils/application/applicationLaunchReadinessNotice'
+import { buildApplicationSaveMessage, type ApplicationSaveMessage } from '~/utils/application/applicationSaveMessage'
 import { fetchApplicationJson } from '~/utils/application/applicationRestClient'
 import { buildLaunchSetupGateState, type ApplicationLaunchSetupGateState } from '~/utils/application/applicationSetupGate'
 
 const KEY = 'applications.components.applications.ApplicationLaunchSetupPanel'
+
+/** What a Save or Reset answers (autobyteus-98): the new view, and what happened to the conversations already there. */
+type LaunchSaveAnswer = ApplicationLaunchConfigurationView & Readonly<{ conversationSwitches: ApplicationConversationSwitches }>
 
 /**
  * One application's setup (moved from `ApplicationLaunchSetupPanel`, autobyteus-781 AR-003): its agents' and teams'
@@ -50,10 +54,10 @@ export const useApplicationLaunchSetup = (input: {
   const drafts = ref<Record<string, ApplicationSlotDraft>>({})
   const slotReadinessByKey = ref<Record<string, ApplicationSlotEditorReadiness>>({})
   const savingSlotKeys = ref<string[]>([])
-  const saveMessages = ref<Record<string, string | null>>({})
+  const saveMessages = ref<Record<string, ApplicationSaveMessage | null>>({})
   const saveErrors = ref<Record<string, string | null>>({})
 
-  const setSlotMessage = (slotKey: string, message: string | null): void => {
+  const setSlotMessage = (slotKey: string, message: ApplicationSaveMessage | null): void => {
     saveMessages.value = { ...saveMessages.value, [slotKey]: message }
   }
   const setSlotError = (slotKey: string, error: string | null): void => {
@@ -121,30 +125,6 @@ export const useApplicationLaunchSetup = (input: {
     }
   }
 
-  /** autobyteus-55 "Check again": re-reads only the agents' setup, keeping unsaved changes and the settings; a failed read adopts nothing. */
-  const checking = ref(false)
-  const checkFailed = ref(false)
-  watch(launchReadiness, () => { checkFailed.value = false }) // a newer reading (load, save, reset) supersedes a failed check
-  const checkAgain = async (): Promise<void> => {
-    if (checking.value) return
-    checking.value = true
-    checkFailed.value = false
-    const readingBefore = launchReadiness.value
-    try {
-      const next = await fetchJson<ApplicationLaunchConfigurationView>(slotsPath())
-      if (launchReadiness.value !== readingBefore) return // a save or reset answered meanwhile: its reading is the newer one
-      const adopted = adoptCheckedLaunchView({ views: configurationViews.value, drafts: drafts.value, next: next.slots })
-      configurationViews.value = adopted.views
-      drafts.value = adopted.drafts
-      launchReadiness.value = next.readiness
-      defaultWorkspaceRootPath.value = next.defaultWorkspaceRootPath
-    } catch {
-      checkFailed.value = true
-    } finally {
-      checking.value = false
-    }
-  }
-
   const updateDraft = (slotKey: string, draft: ApplicationSlotDraft): void => {
     if (!drafts.value[slotKey]) return
     drafts.value = { ...drafts.value, [slotKey]: draft }
@@ -162,16 +142,22 @@ export const useApplicationLaunchSetup = (input: {
   const isSaving = (slotKey: string): boolean => savingSlotKeys.value.includes(slotKey)
   const isSlotDirty = (view: ApplicationLaunchSlotView): boolean => hasUnsavedDraftChanges(view, drafts.value[view.slot.slotKey])
 
+  /** Adopts a Save's or Reset's view, and says at its entry what it did (`stored`: that the choice is stored). */
+  const adoptSaveAnswer = (slotKey: string, answer: LaunchSaveAnswer, stored: string): void => {
+    adoptLaunchView(answer)
+    setSlotMessage(slotKey, buildApplicationSaveMessage(stored, answer.conversationSwitches, t))
+  }
+
   /** One slot's PUT with the given draft; the node's new view is adopted. Throws the node's refusal. */
   const putSlot = async (slotKey: string, draft: ApplicationSlotDraft): Promise<void> => {
     savingSlotKeys.value = [...savingSlotKeys.value, slotKey]
     clearSlotResult(slotKey)
     try {
-      adoptLaunchView(await fetchJson<ApplicationLaunchConfigurationView>(slotPath(slotKey), {
+      adoptSaveAnswer(slotKey, await fetchJson<LaunchSaveAnswer>(slotPath(slotKey), {
         method: 'PUT',
         headers: { 'content-type': 'application/json', accept: 'application/json' },
         body: JSON.stringify({ launchOverride: buildLaunchProfile(draft) }),
-      }))
+      }), t(`${KEY}.saved`))
     } finally {
       savingSlotKeys.value = savingSlotKeys.value.filter((key) => key !== slotKey)
     }
@@ -183,7 +169,6 @@ export const useApplicationLaunchSetup = (input: {
     if (!draft) return
     try {
       await putSlot(view.slot.slotKey, draft)
-      setSlotMessage(view.slot.slotKey, t(`${KEY}.saved`))
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error)
       await load()
@@ -195,8 +180,8 @@ export const useApplicationLaunchSetup = (input: {
     const slotKey = view.slot.slotKey
     savingSlotKeys.value = [...savingSlotKeys.value, slotKey]
     try {
-      adoptLaunchView(await fetchJson<ApplicationLaunchConfigurationView>(slotPath(slotKey), { method: 'DELETE', headers: { accept: 'application/json' } }))
-      setSlotMessage(slotKey, t(`${KEY}.packageDefaultsRestored`))
+      adoptSaveAnswer(slotKey, await fetchJson<LaunchSaveAnswer>(slotPath(slotKey), { method: 'DELETE', headers: { accept: 'application/json' } }),
+        t(`${KEY}.packageDefaultsRestored`))
     } catch (error) {
       setSlotError(slotKey, error instanceof Error ? error.message : String(error))
     } finally {
@@ -233,7 +218,7 @@ export const useApplicationLaunchSetup = (input: {
 
   return reactive({
     configuration, loading, loadError, configurationViews, defaultWorkspaceRootPath, drafts,
-    slotReadinessByKey, saveMessages, saveErrors, notice, gateState, checking, checkFailed,
-    load, checkAgain, updateDraft, updateSlotReadiness, resetDraft, isSaving, isSlotDirty, saveSlot, resetPackageDefaults, saveAll,
+    slotReadinessByKey, saveMessages, saveErrors, notice, gateState,
+    load, updateDraft, updateSlotReadiness, resetDraft, isSaving, isSlotDirty, saveSlot, resetPackageDefaults, saveAll,
   })
 }

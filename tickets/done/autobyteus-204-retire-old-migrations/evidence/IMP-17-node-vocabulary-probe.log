@@ -1,0 +1,17 @@
+# check: IMP-17
+# command: (cd autobyteus-web; pnpm test:e2e:node-vocabulary --output-dir=/private/tmp/ab204.acItJy/probe-nv)
+# commit: d34a4c6e44 plus 0 changed tracked files
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, env -i with PATH HOME(temporary) TMPDIR
+# date: 2026-12-27 09:24 CET, load 47.92 42.86 40.32
+
+> autobyteus@1.5.21 test:e2e:node-vocabulary /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-204-retire-old-migrations/autobyteus-web
+> node tests/e2e/remote-collaboration/node-vocabulary-probe.mjs --output-dir=/private/tmp/ab204.acItJy/probe-nv
+
+[probe] NVP-01 started
+[probe] NVP-01 Pass
+[probe] NVP-03 started
+[probe] NVP-03 Pass
+[probe] NVP-04 started
+[probe] NVP-04 Pass
+[probe] result Pass; evidence /private/tmp/ab204.acItJy/probe-nv
+exit 0

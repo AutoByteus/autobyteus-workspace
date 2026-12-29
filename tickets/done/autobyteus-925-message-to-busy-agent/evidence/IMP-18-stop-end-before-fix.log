@@ -1,0 +1,31 @@
+Check: IMP-18
+Command: bash /tmp/ab925-repro.sh
+Commit: 5445e6340c (changed tracked files outside the ticket folder: 0)
+Environment: macOS 26.7.5 (Darwin 25.6.0), Node v22.23.1, pnpm 10.28.2; load  9.64 12.47 20.34 
+Date: 2026-12-24
+----
+## build (test:integration:prepare)
+build ok
+## reviewer's probe: endInStopCall out of 30, collected at once, then 10 ms later
+{"collectAfterMs":0,"runs":30,"shellAliveAtCollect":28,"endInStopCall":2,"takeEndsSinceMs":{"median":0,"max":65}}
+{"collectAfterMs":10,"runs":30,"shellAliveAtCollect":0,"endInStopCall":30,"takeEndsSinceMs":{"median":62,"max":65}}
+## BAM-03 end to end
+     ↓ BAM-01 reads the message in the same turn, keeps the command and its output, and is told its end
+     ↓ BAM-02 reads another agent's message the same way
+     × BAM-03 lets the agent stop the command with the text's own command and run an adjusted one, in one turn 31176ms
+     ↓ BAM-04 returns the normal result when the command ends within 3 s of the message
+     ↓ BAM-05 does not start the step's second command before the message is read
+     ↓ BAM-06 gives the model two messages in one request, in order, each once
+     ↓ BAM-07a starts the next turn with a message that Stop caught waiting
+     ↓ BAM-07b keeps a moved command running after Stop
+     ↓ BAM-08 moves nothing during a long tool call that is not a shell command
+     ↓ BAM-09 reads a platform notice during a command
+     ↓ BAM-10 leaves no process when the run is ended after a move
+ FAIL  tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts > A message for a busy AutoByteus agent (real server and processes, scripted model) > BAM-03 lets the agent stop the command with the text's own command a
+AssertionError: expected [ …(3) ] to deeply equal [ …(3) ]
+- Expected
++ Received
+ Test Files  1 failed (1)
+      Tests  1 failed | 10 skipped (11)
+vitest exit 1
+---- exit 1 after 134 s

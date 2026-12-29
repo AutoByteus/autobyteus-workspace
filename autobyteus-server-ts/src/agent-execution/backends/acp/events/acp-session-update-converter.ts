@@ -78,6 +78,11 @@ export class AcpSessionUpdateConverter {
     return false;
   }
 
+  /** The turn's tool calls that are pending or in progress. */
+  openToolCalls(): AcpToolCallSnapshot[] {
+    return [...this.toolCalls.values()].flatMap((call) => (call.terminal ? [] : [call.snapshot]));
+  }
+
   startTurn(turnId: string, origin: AgentRunTurnStartOrigin): AgentRunEvent[] {
     if (this.turnId) throw new Error("ACP_TURN_ALREADY_ACTIVE");
     this.turnId = turnId;

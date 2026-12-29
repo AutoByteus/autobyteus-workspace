@@ -11,18 +11,26 @@
 //   codex-update-to              version `codex update` installs (default 0.163.0)
 //   claude-update                upToDate (exit 0, version unchanged) | fail   (default upToDate)
 //   agy-update                   fail (exit 1, coloured error) | succeed        (default fail)
+//   grok-session-signed-out      `refuse`: signed out, Grok ACP `session/new` answers "Authentication required"
 //   grok-channel                 stable | alpha | none (default none; opt in only with vendor sources stubbed)
 //   grok-switch                  refuse (default) | succeed; grok-unified-version defaults to 2.0.25
 //   grok-switch-finish           wait to hold a successful switch in progress; complete to release it
 //   grok-latest                  latest version `grok update --check --json` reports (default = installed)
 //   <codex|grok>-login           write `complete` to let a waiting login finish signed in
 //   codex-models                 comma-separated model ids for app-server `model/list` (default gpt-5.6-luna)
+//   codex-unlisted-model         `refuse`: a turn sent with a model that `codex-models` doesn't list fails as Codex's
+//                                does for a model the account no longer has; every turn's model in codex-turn-models.log
 //   codex-resume                 fail, or hold until release-resume=complete (with codex-track-accounts)
 //   codex-track-accounts         yes records synthetic turns, keeps thread ids on resume and supports
 //                                holdLimit (fail on release-limit=complete) and expire (401 retry) in codex-turn.
 //   codex-turn                   inProgress (a turn runs until it is stopped) | complete (each turn ends at once,
-//                                with no output, as a real turn ends)                               (default inProgress)
-//   grok-turn / agy-turn         as codex-turn; agy also background (the turn ends, its background command goes on)
+//                                with no output, as a real turn ends) | held (it ends as complete once
+//                                release-turn=complete)                                             (default inProgress)
+//   codex-reply                  text a completing turn answers with, as one assistant message (default: no output)
+//   <account file>-used          Codex and Claude: an account's own used percent of its first limit, in place of the
+//                                recorded one (`<account file>`: <runtime>-account, or -account-<added id>)
+//   grok-turn / agy-turn         complete or inProgress; agy also held, and background (the turn ends, its background
+//                                command goes on)
 //   claude-turn                  complete; command (it runs a command until it is stopped, and then says what Claude Code
 //                                2.1.354 says of a stopped call: the user doesn't want to proceed); default: a turn runs until it is stopped
 // A turn of Grok or Antigravity is recorded in turns.jsonl as Codex's is, Claude's in claude-turns.jsonl; every reopened
@@ -48,6 +56,7 @@
 // Records: <runtime>-<command>.pid (pid of a running login/update), emitted-secrets.log (every secret-looking
 // value this fake printed, so a secret scan can prove it had something to find), app-server-requests.log,
 // codex-thread-start-configs.jsonl (each `thread/start` params.config, e.g. its Agent Tools MCP server),
+// agy-tool-server-configs.jsonl (each Antigravity run's `.agents/mcp_config.json`, read from its project),
 // codex-thread-start-instructions.jsonl (each `thread/start` params.baseInstructions, the run's prompt; same order),
 // claude-stdin-frames.log (`<type> <subtype>` of every frame the SDK wrote to the CLI, so a test can prove no `user`
 // message was sent), grok-acp-requests.log, hung-pids.log (`<runtime> <step> <pid>` of every call told to hang), and
@@ -89,6 +98,8 @@ const hang = (step) => { append("hung-pids.log", `${name} ${step} ${process.pid}
 // Every call: `<epoch ms> <pid> <runtime> <args>` (cli-calls.log), so a test can see what ran and when.
 append("cli-calls.log", `${Date.now()} ${process.pid} ${name} ${joined}`);
 const usageFixture = (file) => fs.readFileSync(path.join(path.dirname(fs.realpathSync(process.argv[1])), "usage-limits", file), "utf8");
+/** An account's own used percent, so two accounts can have different limits; null: the recorded answer as it is. */
+const ownUsedPercent = () => (state(`${accountFile}-used`, "") ? Number(state(`${accountFile}-used`, "")) : null);
 
 const DEFAULT_VERSIONS = { codex: "0.150.0", claude: "2.1.200", agy: "1.4.3", grok: "1.0.62" };
 const version = () => state(`${name}-version`, DEFAULT_VERSIONS[name]);
@@ -149,6 +160,13 @@ const codexAppServer = () => {
           for (const entry of [answer.rateLimits, ...Object.values(answer.rateLimitsByLimitId)]) entry.credits = { hasCredits: true, unlimited: false, balance: "12" };
           answer.ordinaryUsageAllowed = true;
         }
+        if (ownUsedPercent() !== null) {
+          for (const entry of [answer.rateLimits, ...Object.values(answer.rateLimitsByLimitId)]) {
+            entry.primary.usedPercent = ownUsedPercent();
+            entry.rateLimitReachedType = null;
+          }
+          answer.ordinaryUsageAllowed = true;
+        }
         result = answer;
         break;
       }
@@ -188,6 +206,19 @@ const codexAppServer = () => {
         send({ id: message.id, result });
         // By default the turn stays in progress: the agent keeps running until it is stopped.
         send({ method: "turn/started", params: { threadId: message.params?.threadId, turn: result.turn } });
+        if (state("codex-unlisted-model", "") === "refuse") {
+          const model = message.params?.model ?? null;
+          append("codex-turn-models.log", String(model));
+          if (!state("codex-models", "gpt-5.6-luna").split(",").includes(model)) {
+            const threadId = message.params?.threadId;
+            // What a ChatGPT account answers for a model it no longer has (recorded from a real Codex run).
+            const error = { message: JSON.stringify({ detail: `The '${model}' model is not supported when using Codex with a ChatGPT account.` }), codexErrorInfo: "other" };
+            send({ method: "error", params: { threadId, turnId: result.turn.id, error, willRetry: false } });
+            send({ method: "thread/status/changed", params: { threadId, status: { type: "failed" } } });
+            send({ method: "turn/completed", params: { threadId, turn: { id: result.turn.id, status: "failed", error } } });
+            return;
+          }
+        }
         if (state("codex-track-accounts", "") === "yes") {
           const threadId = message.params.threadId;
           const text = message.params.input.map(item => item.text ?? "").join(" ");
@@ -206,9 +237,22 @@ const codexAppServer = () => {
             });
           }
         }
-        if (state("codex-turn", "inProgress") === "complete") {
-          send({ method: "thread/status/changed", params: { threadId: message.params?.threadId, status: { type: "idle" } } });
-          send({ method: "turn/completed", params: { threadId: message.params?.threadId, turn: { id: result.turn.id, status: "completed", error: null } } });
+        {
+          const threadId = message.params?.threadId;
+          const turnId = result.turn.id;
+          const complete = () => {
+            const reply = state("codex-reply", "");
+            if (reply) {
+              const item = { type: "agentMessage", id: `${turnId}-reply`, text: reply };
+              send({ method: "item/started", params: { threadId, turnId, item: { ...item, text: "" } } });
+              send({ method: "item/agentMessage/delta", params: { threadId, turnId, itemId: item.id, delta: reply } });
+              send({ method: "item/completed", params: { threadId, turnId, item } });
+            }
+            send({ method: "thread/status/changed", params: { threadId, status: { type: "idle" } } });
+            send({ method: "turn/completed", params: { threadId, turn: { id: turnId, status: "completed", error: null } } });
+          };
+          if (state("codex-turn", "inProgress") === "complete") complete();
+          if (state("codex-turn", "") === "held") void waitFor("release-turn").then(complete);
         }
         return;
       case "turn/interrupt":
@@ -259,6 +303,9 @@ const grokAcpAgent = () => {
     if (message.method === "session/cancel" && prompt) return endPrompt("cancelled");
     if (message.id === undefined || !message.method) return;
     if (message.method === "session/new") {
+      // Opt-in: what Grok CLI 1.0.97 answers when signed out.
+      if (state("grok-session-signed-out", "") === "refuse" && state(accountFile, "signedOut") !== "signedIn")
+        return send({ jsonrpc: "2.0", id: message.id, error: { code: -32000, message: "Authentication required", data: "no auth method id provided" } });
       const sessionId = randomUUID();
       conversations.begin(sessionId);
       return void openSession(message, sessionId);
@@ -390,8 +437,13 @@ const main = async () => {
         if (frame.type !== "control_request") return;
         if (frame.request?.subtype === "get_usage") {
           if (state("claude-usage", "recorded") === "hang") { append("hung-pids.log", `claude get_usage ${process.pid}`); return; }
+          const usage = JSON.parse(usageFixture("claude-get-usage.json"));
+          if (ownUsedPercent() !== null) {
+            usage.rate_limits.five_hour.utilization = ownUsedPercent();
+            usage.rate_limits.limits[0].percent = ownUsedPercent();
+          }
           out(`${JSON.stringify({ type: "control_response", response: { subtype: "success", request_id: frame.request_id,
-            response: JSON.parse(usageFixture("claude-get-usage.json")) } })}\n`);
+            response: usage } })}\n`);
           return;
         }
         // The interrupted turn's result, after the interrupt's response; told to ignore, the turn just goes on.
@@ -445,6 +497,9 @@ const main = async () => {
         cwd: process.cwd(), permission_mode: "always-proceed", tools: ["view_file", "write_to_file", "replace_file_content", "grep_search",
           "list_dir", "find_by_name", "run_command", "generate_image"] } });
       let step = 0;
+      // The run's tool server as the program finds it in its project (the current directory).
+      const toolServers = path.join(process.cwd(), ".agents", "mcp_config.json");
+      if (fs.existsSync(toolServers)) append("agy-tool-server-configs.jsonl", JSON.stringify(JSON.parse(fs.readFileSync(toolServers, "utf8"))));
       readline.createInterface({ input: process.stdin }).on("line", (line) => {
         if (!line.trim()) return;
         recordTurn("turns.jsonl", conversation_id, String(JSON.parse(line).message?.content ?? ""));
@@ -457,8 +512,12 @@ const main = async () => {
           emit({ event: "step_update", step_update: { conversation_id, step_index: ++step, step_type: "tool", state: "ACTIVE", tool_name: "run_command",
             tool_info: { parameters: { CommandLine: "npm run watch", IsDaemon: true } } } });
         }
-        emit({ event: "step_update", step_update: { conversation_id, step_index: ++step, step_type: "agent_response", state: "DONE", text_delta: "Done." } });
-        emit({ event: "result", result: { conversation_id, status: "SUCCESS", response: "Done." } });
+        const finish = () => {
+          emit({ event: "step_update", step_update: { conversation_id, step_index: ++step, step_type: "agent_response", state: "DONE", text_delta: "Done." } });
+          emit({ event: "result", result: { conversation_id, status: "SUCCESS", response: "Done." } });
+        };
+        if (mode === "held") void waitFor("release-turn").then(finish);
+        else finish();
       }).on("close", () => process.exit(0));
       return;
     }

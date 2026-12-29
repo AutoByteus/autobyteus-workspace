@@ -5,7 +5,7 @@ This guide covers the iOS app shell in `autobyteus-ios`. The app loads the exist
 ## Ownership boundaries
 
 - **iOS app:** the scan-first start screen and connect flow (as on Android), QR scanning, saved node metadata, Phone Access status checks, trusted `WKWebView` containment with the shell bridge, diagnostics, the demo web view, share handling, build/signing-readiness discovery.
-- **Existing `/mobile` shell:** the run list, the run screen with its ⋮ views (Artifacts, Files, Messages, Activity), New run for agent runs, the connection sheet, pairing bootstrap, and WebView-local mobile credential storage.
+- **Existing `/mobile` shell:** the run list, the run screen with its ⋮ views (Artifacts, Files, Messages, Activity, and Computers for a run on the paired node), New run for agent runs, the connection sheet, pairing bootstrap, and WebView-local mobile credential storage. Computers lists the node's computers and its desktop and streams one through the node's own server (see `autobyteus-web/docs/remote_access.md`, "Computers and the node desktop on the phone"); the demo node has no computers, so there it opens the demo's desktop.
 - **Remote Access backend:** Phone Access status, pairing sessions, pairing exchange, mobile credentials, revocation, and protected route authorization.
 - **Tailscale:** private network reachability only; it is not AutoByteus authorization.
 
@@ -53,6 +53,8 @@ Expected simulator scenarios:
 7. Exercise an unreachable node and confirm Can't reach <node> with Retry instead of a raw WebView error page.
 8. The demo: Try demo, the injected demo code and `autobyteus://demo` open the demo run list; Leave demo and a cold launch return to the first screen; a kept share is used once; the demo's web view blocks the network; a Team, another member of it and an Org each open their member's conversation.
 9. Record simulator UDID/runtime, fake URL, `.xcresult`, test log, screenshots, and signing-readiness output.
+
+The smoke boots the simulator before anything runs in it, as the release workflow does before its core tests (`autobyteus-ios/scripts/boot-ios-simulator.sh`). A UI test runs a second time, once, only when XCTest never got the app started for it and nothing else failed; the run's warnings, the job summary and `summary.txt` name it and why. Every other failure, and any failure of the second run, keeps the job red (`autobyteus-ios/README.md` has the details).
 
 ## Video and audio
 
@@ -120,7 +122,7 @@ IOS_ARTIFACT_PREFIX
 
 Release tags with prerelease suffixes are valid for artifacts but not for iOS bundle short versions. For `v1.2.7-rc1`, the workflow builds with `MARKETING_VERSION=1.2.7`, names artifacts with `artifact_version=1.2.7-rc1`, records `prerelease_label=rc1`, and uses numeric `GITHUB_RUN_NUMBER` as `CURRENT_PROJECT_VERSION`.
 
-Use `autobyteus-ios/scripts/ios-release-contract-check.py` as the quick local guard when changing iOS release metadata, bundle IDs, workflow build settings, profile verification, or upload wiring.
+Use `autobyteus-ios/scripts/ios-release-contract-check.py` as the quick local guard when changing iOS release metadata, bundle IDs, workflow build settings, the simulator boot or the smoke's second run, profile verification, or upload wiring.
 
 Do not reuse macOS desktop `APPLE_*` secrets or `Developer ID Application` identities for iOS. The workflow verifies App Store profiles for both the app bundle and share extension bundle and rejects development/wildcard profiles for App Store export.
 

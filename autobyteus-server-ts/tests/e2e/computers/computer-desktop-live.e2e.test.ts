@@ -3,8 +3,9 @@
  * DS-004..DS-006, DS-009). A test-owned IN-PROCESS Studio server (the real composition, node access gate,
  * `GET /rest/computers` and `/ws/computer-desktop`) creates real computers in the test engine (autobyteus-770: a Computer
  * Engine virtual machine, `helpers/test-engine.ts`) through the real tools. `ComputerEngineRole` itself is mocked
- * (`vi.mock` below: `start` answers the test engine's endpoint, `stop` leaves it running); no provider or extension is
- * involved. The real role with the real provider is proven in `computer-engine-live.e2e.test.ts` (CEL), and the real
+ * (`vi.mock` below: `start` answers the test engine's endpoint, `stop` leaves it running); the tools and their skill are
+ * those of a stand-in placed as the installed extension (`placeStandInEngine`, from the real package, autobyteus-961),
+ * which the agents tick. The real role with the real provider is proven in `computer-engine-live.e2e.test.ts` (CEL), and the real
  * role with a catalog-installed stand-in provider in `computer-live.e2e.test.ts` and
  * `../applications/computers/application-computers-live.e2e.test.ts`. The tools are called by the scripted AGY runtime (`CALL_TOOL:`; each result read from its tool log, AGY_FAKE_TOOL_LOG). Before the
  * base image is published (DEC-008), the plain computer's image is the locally built base with the Chromium switch, and
@@ -21,28 +22,30 @@
  * - DSK-03 (AC-004, SCN-A2): two computers, real time, real idle sweep: one only watched (a View stream open all along)
  *   is removed after the idle time and its stream ends 4502; one the user types into in Control every 70 s outlives the
  *   idle time, then is removed once the typing stops. Folders stay.
- * - DSK-04 (data-contract §2.1, QR-003): a paired phone is refused `GET /rest/computers` and the stream (403
- *   NODE_ROUTE_NOT_PERMITTED); a removed or unknown computer's stream closes 4404; a fifth desktop stream on the node
- *   closes 4429.
+ * - DSK-04 (data-contract §2.1, QR-003; autobyteus-996): a paired phone reads the run's computer in
+ *   `GET /rest/computers` and watches its screen over the stream; a removed or unknown computer's stream closes 4404;
+ *   a fifth desktop stream on the node closes 4429.
  * - DSK-05 (AC-004 limit, SCN-A1): four runs create a computer at the same moment, all ready; a fifth run's is refused
  *   `COMPUTER_LIMIT_REACHED` with nothing created; each creator destroys its own.
  * - DSK-06 (AC-004 delegated work, SCN-A3; vault and node image): a computer with AutoByteus, paired as a computer peer
  *   with no network provider, whose delegated run makes model calls for longer than the idle time is kept; after the
  *   run ends it is removed by the idle sweep.
- * - DSK-07 (SCN-001, SCN-A4, AC-002, REQ-012; vault): a Claude agent with the three tools and the skills
- *   `autobyteus-computers` and `browser-automation` is asked for a secret behind a sign-in page; it creates a computer,
+ * - DSK-07 (SCN-001, SCN-A4, AC-002, REQ-012; vault): a Claude agent with Computer Engine ticked (its tools and the
+ *   skill `autobyteus-computers`) and the skill `browser-automation` is asked for a secret behind a sign-in page; it creates a computer,
  *   drives its Chromium with the browser-automation launcher, asks the user to sign in; the user (this test) types the
  *   password over the Control stream; the agent reads the secret and destroys the computer.
  *
  * Gate: RUN_COMPUTER_LIVE_E2E=1 on an Apple silicon Mac or Linux x86_64, the test engine (COMPUTER_LIVE_E2E_DOCKER_HOST and
- * COMPUTER_LIVE_E2E_DOCKER_COMMAND, as `helpers/test-engine-host.mjs` prints them), COMPUTER_DESKTOP_LIVE_E2E_IMAGE (a
+ * COMPUTER_LIVE_E2E_DOCKER_COMMAND, as `helpers/test-engine-host.mjs` prints them), COMPUTER_LIVE_E2E_PACKAGE (the
+ * extensions repository's `computer-engine` folder), COMPUTER_DESKTOP_LIVE_E2E_IMAGE (a
  * base image with the Chromium switch in that engine, e.g. the pinned `autobyteus/chrome-vnc@sha256:…`), ANTIGRAVITY_CLI_COMMAND (absolute path of
  * `tests/fixtures/agy-failure-cli.mjs`). DSK-06 also needs AUTOBYTEUS_TEST_VAULT and COMPUTER_DESKTOP_LIVE_E2E_NODE_IMAGE
  * (an image running this worktree's server package on that base, TESTING.md § Computers); DSK-07 needs
- * AUTOBYTEUS_TEST_VAULT and COMPUTER_DESKTOP_LIVE_E2E_SKILLS (a folder holding the `autobyteus-computers` and
- * `browser-automation` skills). Command (repository root; about 25 minutes):
+ * AUTOBYTEUS_TEST_VAULT and COMPUTER_DESKTOP_LIVE_E2E_SKILLS (a folder holding the `browser-automation` skill; the
+ * `autobyteus-computers` skill comes with the package). Command (repository root; about 25 minutes):
  *   env -i PATH="$PATH" HOME="$HOME" USER="$USER" LOGNAME="$LOGNAME" TMPDIR="$TMPDIR" AUTOBYTEUS_TEST_VAULT=https://127.0.0.1:29780 \
  *     COMPUTER_LIVE_E2E_DOCKER_HOST=<unix://…> COMPUTER_LIVE_E2E_DOCKER_COMMAND=<docker> \
+ *     COMPUTER_LIVE_E2E_PACKAGE=<extensions>/computer-engine \
  *     RUN_COMPUTER_LIVE_E2E=1 COMPUTER_DESKTOP_LIVE_E2E_IMAGE=<base> COMPUTER_DESKTOP_LIVE_E2E_NODE_IMAGE=<node image> \
  *     COMPUTER_DESKTOP_LIVE_E2E_SKILLS=<skills folder> ANTIGRAVITY_CLI_COMMAND=$PWD/autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs \
  *     pnpm -C autobyteus-server-ts exec vitest run tests/e2e/computers/computer-desktop-live.e2e.test.ts --no-watch
@@ -53,11 +56,12 @@ import { randomUUID } from "node:crypto";
 import fs from "node:fs";
 import http from "node:http";
 import net from "node:net";
-import os from "node:os";
 import path from "node:path";
 import WebSocket from "ws";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
-import { engineDocker, testEngineEndpoint } from "./helpers/test-engine.js";
+import {
+  COMPUTER_ENGINE_ID, computerEnginePackageFolder, engineDocker, placeStandInEngine, testEngineEndpoint,
+} from "./helpers/test-engine.js";
 import { KEY, openRfb, typeAddress, type Rfb } from "./helpers/rfb-viewer.js";
 
 const IMAGE = process.env.COMPUTER_DESKTOP_LIVE_E2E_IMAGE?.trim() ?? "";
@@ -65,14 +69,15 @@ const NODE_IMAGE = process.env.COMPUTER_DESKTOP_LIVE_E2E_NODE_IMAGE?.trim() ?? "
 const SKILLS = process.env.COMPUTER_DESKTOP_LIVE_E2E_SKILLS?.trim() ?? "";
 const AGY = process.env.ANTIGRAVITY_CLI_COMMAND?.trim() ?? "";
 const ENGINE = testEngineEndpoint();
-const READY = process.env.RUN_COMPUTER_LIVE_E2E === "1" && Boolean(IMAGE) && Boolean(AGY) && ENGINE !== null;
+const PACKAGE = computerEnginePackageFolder();
+const READY = process.env.RUN_COMPUTER_LIVE_E2E === "1" && Boolean(IMAGE) && Boolean(AGY) && ENGINE !== null && PACKAGE !== null;
 
 // Before the server modules load: the local base for plain computers and a 2-minute idle time (TESTING.md § Computers).
 vi.mock("../../../src/computers/computer-images.js", async (original) => ({
   ...(await original<typeof import("../../../src/computers/computer-images.js")>()),
   plainComputerImage: () => process.env.COMPUTER_DESKTOP_LIVE_E2E_IMAGE?.trim() || null,
 }));
-// `ComputerEngineRole` mocked: its `start` answers the test engine, no provider or extension (autobyteus-770).
+// `ComputerEngineRole` mocked: its `start` answers the test engine, no provider (autobyteus-770).
 vi.mock("../../../src/computers/computer-engine-role.js", async () => {
   const { testEngineEndpoint: endpointOf } = await import("./helpers/test-engine.js");
   const endpoint = endpointOf();
@@ -105,7 +110,6 @@ const hoisted = await vi.hoisted(async () => {
 });
 
 import { appConfigProvider } from "../../../src/config/app-config-provider.js";
-import { configureNodeIdentityCapability } from "../../../src/remote-access/services/node-identity-service.js";
 import { startStudioE2eRuntimeServer } from "../helpers/studio-runtime-test-server.js";
 import { testClaudeEnv } from "../helpers/test-owned-claude.js";
 import { prepareLiveHome } from "../helpers/live-test-home.js";
@@ -180,7 +184,7 @@ const callTool = async (runId: string, name: string, args: Json): Promise<Outcom
 const evaluatorRun = async (): Promise<string> => {
   const def = (await gql("mutation($i: CreateAgentDefinitionInput!) { createAgentDefinition(input: $i) { id } }", { i: {
     name: `dsk-agent-${randomUUID().slice(0, 6)}`, role: "assistant", description: "computer desktop live", instructions: "Use the tools.",
-    category: "test", toolNames: ["create_computer", "run_in_computer", "destroy_computer"], skillNames: [] } })).createAgentDefinition.id;
+    category: "test", toolNames: [], skillNames: [], extensionIds: [COMPUTER_ENGINE_ID] } })).createAgentDefinition.id;
   const run = (await gql("mutation($i: CreateAgentRunInput!) { createAgentRun(input: $i) { success message runId } }", { i: {
     agentDefinitionId: def, workspaceRootPath: hoisted.home, llmModelIdentifier: "gemini-3.8-flash-low", autoExecuteTools: true,
     runtimeKind: "antigravity_cli", llmConfig: null } })).createAgentRun;
@@ -228,6 +232,7 @@ describe.skipIf(!READY)("a computer's screen and lifetime through the node's rea
     const advertised = `http://127.0.0.1:${(forwarder.address() as net.AddressInfo).port}`;
     fs.writeFileSync(path.join(dataDir, ".env"), `AUTOBYTEUS_SERVER_HOST=${advertised}\nAPP_ENV=test\n`);
     appConfigProvider.config.setCustomAppDataDir(dataDir);
+    placeStandInEngine(dataDir, ENGINE!, PACKAGE!);
     if (VAULT) {
       const removeAccess = prepareLiveHome(hoisted.home, hoisted.sourceHome);
       try {
@@ -235,9 +240,6 @@ describe.skipIf(!READY)("a computer's screen and lifetime through the node's rea
         for (const [name, value] of Object.entries(await testClaudeEnv(hoisted.home))) vi.stubEnv(name, value);
       } finally { removeAccess?.(); }
     }
-    // A real start applies the app-data capability readiness before composing the studio (server-runtime.ts); this
-    // in-process host does not run that step, so the node identity is made ready here, as the other in-process suites do.
-    configureNodeIdentityCapability(true);
     server = await startStudioE2eRuntimeServer();
     base = server.mainUrl.toString().replace(/\/$/, "");
     serverPort = Number(server.mainUrl.port);
@@ -346,7 +348,7 @@ describe.skipIf(!READY)("a computer's screen and lifetime through the node's rea
     expect(folders).toEqual([true, true]);
   }, CASE_TIMEOUT);
 
-  it("DSK-04: a phone is refused; a removed or unknown computer closes 4404; a fifth desktop stream closes 4429", async () => {
+  it("DSK-04: a phone lists and watches the computer; a removed or unknown computer closes 4404; a fifth desktop stream closes 4429", async () => {
     const run = await evaluatorRun();
     const made = await callTool(run, "create_computer", {});
     expect(made.ok, `${made.code}: ${made.message}`).toBe(true);
@@ -362,7 +364,10 @@ describe.skipIf(!READY)("a computer's screen and lifetime through the node's rea
     const phone = (await exchange.json() as Json).credential as string;
     expect(typeof phone).toBe("string");
     const phoneList = await listFor(run, { authorization: `Bearer ${phone}` });
-    const phoneStream = await openRfb(streamUrl(id, "view", phone)).then(() => ({ opened: true }), (error) => ({ opened: false, status: error.status ?? null, closeCode: error.closeCode ?? null }));
+    const watched = await openRfb(streamUrl(id, "view", phone));
+    const phoneStream = { width: watched.width, height: watched.height };
+    watched.close();
+    await watched.closed;
     // Five desktop streams on the node: the fifth is refused.
     const viewers: Rfb[] = [];
     for (let i = 0; i < 4; i += 1) viewers.push(await openRfb(streamUrl(id, "view")));
@@ -372,10 +377,9 @@ describe.skipIf(!READY)("a computer's screen and lifetime through the node's rea
     expect((await callTool(run, "destroy_computer", { computerId: id })).ok).toBe(true);
     created.delete(id);
     const removed = await openRfb(streamUrl(id, "view")).then((r) => r.closed, (error) => ({ code: error.closeCode ?? null, reason: String(error.message) }));
-    evidence("DSK-04", { phoneList: { status: phoneList.status, code: phoneList.body?.code ?? null }, phoneStream, fifthViewer: fifth, unknownComputer: unknown, removedComputer: removed });
-    expect(phoneList).toMatchObject({ status: 403, body: { code: "NODE_ROUTE_NOT_PERMITTED" } });
-    expect(phoneStream.opened).toBe(false);
-    expect([403, 4403]).toContain((phoneStream as Json).status ?? (phoneStream as Json).closeCode);
+    evidence("DSK-04", { phoneList, phoneStream, fifthViewer: fifth, unknownComputer: unknown, removedComputer: removed });
+    expect(phoneList).toMatchObject({ status: 200, body: { computers: [{ computerId: id, state: "ready" }] } });
+    expect(phoneStream.width).toBeGreaterThan(0);
     expect(fifth.code).toBe(4429);
     expect(unknown.code).toBe(4404);
     expect(removed.code).toBe(4404);
@@ -480,7 +484,7 @@ describe.skipIf(!READY)("a computer's screen and lifetime through the node's rea
       const model = ids.find((m) => /sonnet/i.test(m)) ?? ids[0]!;
       const def = (await gql("mutation($i: CreateAgentDefinitionInput!) { createAgentDefinition(input: $i) { id } }", { i: {
         name: "Web Helper", role: "assistant", description: "Uses a computer's browser.", instructions: "You are a helpful assistant.", category: "test",
-        toolNames: ["create_computer", "run_in_computer", "destroy_computer"], skillNames: ["autobyteus-computers", "browser-automation"] } })).createAgentDefinition.id;
+        toolNames: [], skillNames: ["browser-automation"], extensionIds: [COMPUTER_ENGINE_ID] } })).createAgentDefinition.id;
       const workspace = fs.mkdtempSync(path.join(hoisted.home, "agent-ws-"));
       const run = (await gql("mutation($i: CreateAgentRunInput!) { createAgentRun(input: $i) { success message runId } }", { i: {
         agentDefinitionId: def, workspaceRootPath: workspace, llmModelIdentifier: model, autoExecuteTools: true, runtimeKind: "claude_agent_sdk", llmConfig: null } })).createAgentRun;

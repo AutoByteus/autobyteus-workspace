@@ -1,0 +1,70 @@
+IMP-09-render | 2026-12-29 13:33:08 CET | 31d9ebd977 | Darwin arm64 Node v22.23.1 pnpm 10.28.2
+env -i PATH=$PATH HOME=<isolated> TMPDIR=$TMPDIR pnpm -C autobyteus-web test:nuxt components/settings/__tests__/settings/zz-1005-render.spec.ts --run --maxWorkers=1
+
+> autobyteus@1.5.22-beta.5 test:nuxt /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-1005-five-red-tests/autobyteus-web
+> cross-env NUXT_TEST=true vitest components/settings/__tests__/settings/zz-1005-render.spec.ts --run --maxWorkers=1
+
+isElectronBuild false
+[Electron Module] Skipping electron module setup: BUILD_TARGET is not electron
+Duplicated imports "actions", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-1005-five-red-tests/autobyteus-web/stores/fileSharesStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-1005-five-red-tests/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-1005-five-red-tests/autobyteus-web/stores/applicationsPageStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-1005-five-red-tests/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-1005-five-red-tests/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-1005-five-red-tests/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-1005-five-red-tests/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-1005-five-red-tests/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-1005-five-red-tests/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-1005-five-red-tests/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+
+ RUN  v3.2.7 /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-1005-five-red-tests/autobyteus-web
+
+Duplicated imports "actions", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-1005-five-red-tests/autobyteus-web/stores/fileSharesStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-1005-five-red-tests/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-1005-five-red-tests/autobyteus-web/stores/applicationsPageStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-1005-five-red-tests/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-1005-five-red-tests/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-1005-five-red-tests/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-1005-five-red-tests/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-1005-five-red-tests/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-1005-five-red-tests/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-1005-five-red-tests/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+stderr | components/settings/__tests__/settings/zz-1005-render.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | components/settings/__tests__/settings/zz-1005-render.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | components/settings/__tests__/settings/zz-1005-render.spec.ts > displays the two server descriptions in the chosen language
+en OWNER_RUN_NETWORK_VISIBLE Visible on my private network, for a network you run yourself (AutoByteus VPN): only devices you added are on it. Defaults to on.
+en AUTOBYTEUS_MODEL_ROUTING_TIME_LIMIT_MINUTES Time the Model Router may take per request, in whole minutes (1–30). Default: 10. Set on Settings → Model Routing.
+
+stdout | components/settings/__tests__/settings/zz-1005-render.spec.ts > displays the two server descriptions in the chosen language
+zh-CN OWNER_RUN_NETWORK_VISIBLE 在我的私有网络中可见，适用于你自己运行的网络（AutoByteus VPN）：其中只有你添加的设备。默认开启。
+zh-CN AUTOBYTEUS_MODEL_ROUTING_TIME_LIMIT_MINUTES 模型路由器每个请求最多可用的时间，以整分钟计（1–30）。默认：10。在“设置 → 模型路由”中设置。
+
+ ✓ components/settings/__tests__/settings/zz-1005-render.spec.ts (1 test) 42ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  13:33:10
+   Duration  7.71s (transform 4.82s, setup 6.73s, collect 551ms, tests 42ms, environment 130ms, prepare 99ms)
+
+Exit: 0
+
+Temporary preview: use the lines before the first describe() in ServerSettingsManager.spec.ts plus this case in a sibling zz-1005-render.spec.ts, removed after use.
+it('displays the two server descriptions in the chosen language', async () => {
+  const { localizationRuntime } = await import('~/localization/runtime/localizationRuntime')
+  const rows = [
+    {key:'OWNER_RUN_NETWORK_VISIBLE', value:'true', description:'fallback'},
+    {key:'AUTOBYTEUS_MODEL_ROUTING_TIME_LIMIT_MINUTES', value: '10', description:'fallback'}
+  ]
+  const {wrapper} = await mountComponent(rows, { sectionMode: 'advanced' })
+  for (const language of ['en','zh-CN'] as const) {
+    await localizationRuntime.setPreference(language)
+    await flushPromises()
+    const buttons = wrapper.findAll('button')
+    await buttons[1].trigger('click')
+    expect(wrapper.find('[data-testid="server-monitor-stub"]').exists()).toBe(true)
+    await buttons[0].trigger('click')
+    for (const row of rows) {
+      const cell = wrapper.get('[data-testid="server-setting-description-' + row.key + '"]')
+      console.log(language, row.key, cell.text())
+      expect(cell.text()).toMatch(language === 'zh-CN' ? /[\u4e00-\u9fff]/ : /^(Visible on my private network|Time the Model Router)/)
+      expect(cell.element.closest('tr')?.textContent).toContain(row.key)
+    }
+  }
+  wrapper.unmount()
+  await localizationRuntime.setPreference('en')
+})

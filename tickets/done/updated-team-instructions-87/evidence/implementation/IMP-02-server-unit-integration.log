@@ -1,0 +1,16 @@
+Check: IMP-02
+Command: pnpm -C autobyteus-server-ts exec vitest run <548 files of the picked groups and search hits>; the 7 files that failed again after pnpm test:integration:prepare and without my --hookTimeout flag
+Commit: the tree committed as 36ceaaeef3
+Environment: Linux 7.0.0-48-generic, Node 22.23.2, env -i with a short scratch HOME and TMPDIR, umask 022
+Date: 2026-12-26
+Excerpt; the full logs are in the implementer's scratch folder, not committed.
+
+--- server-picked-1.log
+ Test Files  7 failed | 541 passed (548)
+      Tests  22 failed | 4139 passed (4161)
+--- server-picked-rerun.log
+ Test Files  7 passed (7)
+      Tests  22 passed (22)
+--- unit-continuation.log
+ Test Files  1 passed (1)
+      Tests  63 passed (63)

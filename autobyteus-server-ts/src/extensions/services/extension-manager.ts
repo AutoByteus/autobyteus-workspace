@@ -3,25 +3,24 @@ import path from "node:path";
 import { compareReleaseVersions } from "../../distribution/release-version.js";
 import type { SignedList } from "../../distribution/signed-list.js";
 import { notAvailableText, roleUnavailableReason, unavailableReason, type ExtensionHost } from "../domain/extension-availability.js";
+import { extensionAgentKit, type ExtensionAgentKit } from "../domain/extension-agent-kit.js";
 import { isExtensionId, type ExtensionCatalogEntry, type ExtensionDescription, type ExtensionRole } from "../domain/extension-description.js";
 import { ExtensionError, errorMessage } from "../domain/extension-error.js";
 import {
   blankExtensionItem, type ExtensionItem, type ExtensionList, type ExtensionProgress, type ExtensionUpdate, type ExtensionUpdateFailure,
 } from "../domain/extension-item.js";
+import type { UserDesktop } from "../domain/extension-requirements.js";
 import { withLeftover, type ExtensionPackageInstaller, type PackageSwap } from "../packages/extension-package-installer.js";
 import { sweepUnfinishedInstalls } from "./extension-install-sweep.js";
+import { ExtensionAgentKitListeners, type AgentKitListener } from "./extension-agent-kit-listeners.js";
 import { ExtensionCalls } from "./extension-calls.js";
 import { ExtensionStarts } from "./extension-starts.js";
 import { ExtensionStoppingListeners, type StoppingListener } from "./extension-stopping-listeners.js";
-import {
-  SERVER_PART_STOP_TIMEOUT_MS,
-  type LoadedServerPart,
-  type ServerPartActionInput,
-  type ServerPartHost,
-} from "../server-parts/server-part-host.js";
+import { SERVER_PART_STOP_TIMEOUT_MS, type LoadedServerPart, type ServerPartActionInput, type ServerPartHost } from "../server-parts/server-part-host.js";
 import type { ExtensionLog } from "../storage/extension-log.js";
 import type { ExtensionStateStore, ExtensionStates } from "../storage/extension-state-store.js";
 import { readInstalledExtension, type InstalledExtension } from "../storage/installed-extension.js";
+import { readAgentSkillFolders } from "../storage/packaged-skill-folders.js";
 
 export type ExtensionManagerDependencies = Readonly<{
   catalog: SignedList<ExtensionCatalogEntry>;
@@ -34,7 +33,9 @@ export type ExtensionManagerDependencies = Readonly<{
   /** Whether this node is the desktop app's own node, where `desktop-node` extensions are offered. */
   isDesktopNode: boolean;
   /** autobyteus-736: this node runs in a container, where an extension that `needsHostNetwork` is not available. */
-  runsInContainer?: boolean;
+  runsInContainer: boolean;
+  /** autobyteus-94: the user's desktop this node sees, for an extension that needs one. */
+  readUserDesktop: () => Promise<UserDesktop | null>;
 }>;
 
 type Operation = Readonly<{ kind: "install" | "update"; progress: ExtensionProgress }>;
@@ -62,6 +63,7 @@ export class ExtensionManager {
   private readonly starts: ExtensionStarts;
   private readonly removedListeners = new Set<(removed: RemovedExtension) => void>();
   private readonly stopping = new ExtensionStoppingListeners();
+  private readonly agentKitChanged = new ExtensionAgentKitListeners();
   readonly calls: ExtensionCalls;
 
   constructor(private readonly deps: ExtensionManagerDependencies) {
@@ -89,9 +91,32 @@ export class ExtensionManager {
     return this.stopping.add(listener);
   }
 
+  /**
+   * Told after an Install, On, Off, Update (also a failed one) or Remove of an extension: what it gives agents may have
+   * changed. Awaited before the step goes on, so after Off its tools are gone before its part stops.
+   */
+  onAgentKitMayHaveChanged(listener: AgentKitListener): () => void {
+    return this.agentKitChanged.add(listener);
+  }
+
+  /** The ids of the extensions that have a package here. */
+  installedIds(): Promise<string[]> {
+    return this.deps.store.packagedIds();
+  }
+
+  /** What this extension gives agents now; `null` when it is off, not installed or cannot be read. */
+  async agentKitOf(id: string): Promise<ExtensionAgentKit | null> {
+    if (!isExtensionId(id) || (await this.deps.store.read())[id]?.enabled !== true) return null;
+    const installed = await this.readInstalled(id);
+    if (installed.kind !== "readable") return null;
+    const skillFolders = await readAgentSkillFolders(installed.description, this.deps.store.packageDir(id),
+      (name, reason) => this.deps.log.append(id, `skill ${name} is left out: ${reason}`));
+    return extensionAgentKit(id, installed.description.agentTools, skillFolders, installed.description.provides);
+  }
+
   /** The availability rule's local part for a role (autobyteus-770 C-3 step 1): `container` when this node cannot run it. */
   roleUnavailableHere(role: ExtensionRole): "container" | null {
-    return roleUnavailableReason(role, this.host());
+    return roleUnavailableReason(role, this.deps);
   }
 
   /** The extensions of this node: `refreshCatalog` fetches the catalog first (≤ 10 s), otherwise the copy in memory. */
@@ -105,12 +130,10 @@ export class ExtensionManager {
       ...this.operations.keys(),
       ...this.installFailures.keys(),
     ])];
-    const items = await Promise.all(ids.map((id) => this.itemOf(id, offered.find((entry) => entry.id === id) ?? null, states)));
-    return {
-      catalog: catalog.status,
-      platform: this.deps.platform,
-      extensions: items.filter((item): item is ExtensionItem => item !== null),
-    };
+    const host = await this.host();
+    const items = await Promise.all(ids.map((id) => this.itemOf(id, offered.find((entry) => entry.id === id) ?? null, states, host)));
+    const extensions = items.filter((item): item is ExtensionItem => item !== null);
+    return { catalog: catalog.status, platform: host.platform, userDesktop: host.userDesktop, extensions };
   }
 
   /** Whether this node lists an extension (REQ-011): `desktop-node` ones only on the desktop app's own node. */
@@ -176,6 +199,7 @@ export class ExtensionManager {
         this.updateFailures.delete(id);
         this.starts.clearFailure(id);
         this.warned.forEach((key) => { if (key.startsWith(`${id}\n`)) this.warned.delete(key); });
+        await this.agentKitChanged.tell(id);
       }
     }, false);
     const done: RemovedExtension | null = removed;
@@ -194,6 +218,7 @@ export class ExtensionManager {
       await this.deps.store.update((states) => { states[id] = { enabled }; });
       this.starts.clearFailure(id);
       this.deps.log.append(id, enabled ? "turned on" : "turned off");
+      await this.agentKitChanged.tell(id);
       if (enabled) {
         this.starts.start(id);
         return;
@@ -306,15 +331,18 @@ export class ExtensionManager {
 
   private async item(id: string): Promise<ExtensionItem | null> {
     const entry = this.deps.catalog.current().entries.find((candidate) => candidate.id === id && this.isOfferedHere(candidate)) ?? null;
-    return this.itemOf(id, entry, await this.deps.store.read());
+    return this.itemOf(id, entry, await this.deps.store.read(), await this.host());
   }
 
-  private async itemOf(id: string, entry: ExtensionCatalogEntry | null, states: ExtensionStates): Promise<ExtensionItem | null> {
+  private async itemOf(id: string, entry: ExtensionCatalogEntry | null, states: ExtensionStates, host: ExtensionHost): Promise<ExtensionItem | null> {
     const installed = await this.readInstalled(id);
     const shown = installed.kind === "readable" ? installed.description : entry;
-    const base = blankExtensionItem(id, shown, {
+    // The names an installed package holds, on or off; folders that cannot be listed are none here.
+    const skills = installed.kind === "readable"
+      ? await readAgentSkillFolders(installed.description, this.deps.store.packageDir(id)).catch(() => []) : [];
+    const base = { ...blankExtensionItem(id, shown, {
       catalog: entry?.version ?? null, installed: installed.kind === "readable" ? installed.description.version : null,
-    });
+    }), agentSkills: skills.map((folder) => folder.name) };
     const operation = this.operations.get(id);
     if (operation) return { ...base, state: operation.kind === "install" ? "installing" : "updating", progress: operation.progress };
     const installFailure = this.installFailures.get(id);
@@ -326,7 +354,7 @@ export class ExtensionManager {
     }
     if (installed.kind === "none") {
       if (!entry) return null;
-      const notAvailableReason = unavailableReason(entry, this.host());
+      const notAvailableReason = unavailableReason(entry, host);
       return notAvailableReason ? { ...base, state: "notAvailableHere", notAvailableReason } : { ...base, state: "notInstalled" };
     }
     if (this.removing.has(id)) return { ...base, state: "installed", enabled: states[id]?.enabled === true, ready: false };
@@ -350,7 +378,7 @@ export class ExtensionManager {
       removeWarning: status.removeWarning,
       updateFailure,
       starting: this.starts.isStarting(id, states[id]?.enabled === true),
-      update: this.updateOf(installed.description, entry),
+      update: this.updateOf(installed.description, entry, host),
     };
   }
 
@@ -365,14 +393,16 @@ export class ExtensionManager {
   }
 
   /** The newer-version comparison is the update's own; whether that version can run here is the availability rule's. */
-  private updateOf(installed: ExtensionDescription, entry: ExtensionCatalogEntry | null): ExtensionUpdate {
+  private updateOf(installed: ExtensionDescription, entry: ExtensionCatalogEntry | null, host: ExtensionHost): ExtensionUpdate {
     if (!entry || compareReleaseVersions(entry.version, installed.version) <= 0) return "none";
-    const reason = unavailableReason(entry, this.host());
+    const reason = unavailableReason(entry, host);
     return reason === null ? "available" : reason === "newerAutoByteus" ? "needsNewerAutoByteus" : "none";
   }
 
-  private host(): ExtensionHost {
-    return { platform: this.deps.platform, runsInContainer: this.deps.runsInContainer ?? false };
+  /** The facts the availability rule needs, read once for a whole list. */
+  private async host(): Promise<ExtensionHost> {
+    const { platform, runsInContainer } = this.deps;
+    return { platform, runsInContainer, userDesktop: await this.deps.readUserDesktop() };
   }
 
   private readInstalled(id: string): Promise<InstalledExtension> {
@@ -399,8 +429,9 @@ export class ExtensionManager {
     }
     const entry = catalog.entries.find((candidate) => candidate.id === id && this.isOfferedHere(candidate));
     if (!entry) throw new ExtensionError("EXTENSION_NOT_OFFERED", `${id} is not offered on this node.`);
-    const reason = unavailableReason(entry, this.host());
-    if (reason) throw new ExtensionError("EXTENSION_NOT_AVAILABLE", notAvailableText(reason, entry, this.deps.platform));
+    const host = await this.host();
+    const reason = unavailableReason(entry, host);
+    if (reason) throw new ExtensionError("EXTENSION_NOT_AVAILABLE", notAvailableText(reason, entry, host));
     return entry;
   }
 
@@ -424,6 +455,7 @@ export class ExtensionManager {
       this.deps.log.append(id, `install failed: ${errorMessage(error)}`);
       await this.deps.installer.discard(staged).catch(() => undefined);
     } finally {
+      await this.agentKitChanged.tell(id);
       this.operations.delete(id);
       this.busy.delete(id);
     }
@@ -447,6 +479,7 @@ export class ExtensionManager {
       this.deps.log.append(id, `update to ${entry.version} failed: ${errorMessage(error)}`);
       await this.deps.installer.discard(staged).catch(() => undefined);
     } finally {
+      await this.agentKitChanged.tell(id);
       this.operations.delete(id);
       this.busy.delete(id);
     }

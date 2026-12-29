@@ -1,0 +1,144 @@
+Before = af8ebbc166, after = 72ba04faef (gated: 807b6b3134). Exit codes per step, then the comparison test by test.
+
+## before2
+# commit af8ebbc166; Darwin arm64; Node v22.23.1; env -i; no gate variable; 2026-12-28T10:32:02Z
+server-unit: exit 0; 18s
+web-nuxt: exit 1; 100s
+web-electron: exit 0; 3s
+e2e-github-private-repository-built-server: exit 0; 18s
+e2e-github-private-repository-docker-node: exit 0; 2s
+e2e-github-private-repository-graphql: exit 0; 14s
+e2e-github-private-repository-live: exit 0; 2s
+e2e-embedding-settings: exit 0; 16s
+e2e-current-database-import-lifecycle: exit 0; 8s
+e2e-environment-key-source: exit 0; 7s
+e2e-provider-secret-lifecycle-graphql: exit 0; 5s
+e2e-real-e2e-provider-capabilities: exit 0; 9s
+e2e-removed-remote-provider-leftover-startup: exit 0; 9s
+e2e-secret-vault-independent-process-initialization: exit 0; 3s
+e2e-server-restart-secret-lifecycle: exit 0; 6s
+e2e-shared-node-outage: exit 0; 74s
+e2e-test-vault-selection: exit 0; 26s
+probe-person-avatar-probe: exit 1; 1s
+probe-github-connection-line-probe: exit 1; 24s
+probe-integrations-page-probe: exit 1; 191s
+probe-embedding-settings-probe: exit 0; 81s
+probe-model-routing-decisions-probe: exit 1; 135s
+probe-model-routing-settings-probe: exit 1; 111s
+probe-node-vocabulary-probe: exit 0; 55s
+probe-nodes-sections-layout-probe: exit 0; 85s
+probe-remote-nodes-page-probe: exit 0; 221s
+probe-run-expand-motion-probe: exit 0; 35s
+probe-unlisted-open-run-probe: exit 1; 27s
+probe-agent-team-detail-probe: exit 0; 17s
+probe-registered-cases: exit 0; 260s
+done
+
+## after2
+# commit 72ba04faef; Darwin arm64; Node v22.23.1; env -i; no gate variable; 2026-12-28T11:18:20Z
+server-unit: exit 0; 18s
+web-nuxt: exit 1; 64s
+web-electron: exit 0; 1s
+e2e-github-private-repository-built-server: exit 0; 11s
+e2e-github-private-repository-docker-node: exit 0; 1s
+e2e-github-private-repository-graphql: exit 0; 7s
+e2e-github-private-repository-live: exit 0; 2s
+e2e-embedding-settings: exit 0; 14s
+e2e-current-database-import-lifecycle: exit 0; 6s
+e2e-environment-key-source: exit 0; 6s
+e2e-provider-secret-lifecycle-graphql: exit 0; 3s
+e2e-real-e2e-provider-capabilities: exit 0; 6s
+e2e-removed-remote-provider-leftover-startup: exit 0; 7s
+e2e-secret-vault-independent-process-initialization: exit 0; 3s
+e2e-server-restart-secret-lifecycle: exit 0; 5s
+e2e-shared-node-outage: exit 0; 71s
+e2e-test-vault-selection: exit 0; 12s
+probe-person-avatar-probe: exit 1; 41s
+probe-github-connection-line-probe: exit 1; 18s
+probe-integrations-page-probe: exit 1; 185s
+probe-embedding-settings-probe: exit 0; 65s
+probe-model-routing-decisions-probe: exit 1; 103s
+probe-model-routing-settings-probe: exit 1; 97s
+probe-node-vocabulary-probe: exit 0; 59s
+probe-nodes-sections-layout-probe: exit 0; 92s
+probe-remote-nodes-page-probe: exit 0; 218s
+probe-run-expand-motion-probe: exit 0; 21s
+probe-unlisted-open-run-probe: exit 1; 19s
+probe-agent-team-detail-probe: exit 0; 15s
+probe-registered-cases: exit 0; 247s
+done
+
+## extra-before
+# commit af8ebbc166 2026-12-28T11:01:50Z
+e2e-message-references-every-view: exit 0; 11s
+e2e-stopped-run-model-config-graphql: exit 0; 18s
+probe-person-avatar-probe: exit 1; 43s
+probe-unlisted-open-run-probe: exit 0; 462s
+probe-AFS: exit 0; 306s
+probe-switch-settings: exit 0; 67s
+done
+
+## extra-after
+# commit 72ba04faef 2026-12-28T11:42:05Z
+e2e-message-references-every-view: exit 0; 11s
+e2e-stopped-run-model-config-graphql: exit 0; 17s
+probe-person-avatar-probe: exit 1; 51s
+probe-unlisted-open-run-probe: exit 0; 460s
+probe-AFS: exit 0; 310s
+probe-switch-settings: exit 0; 69s
+done
+
+## Comparison: main run
+vitest tests: 875 875 {'passed': 865, 'skipped': 7, 'failed': 3} -> {'passed': 865, 'skipped': 7, 'failed': 3}
+same   probe-agent-team-detail-probe.log 0 cases, failing: none 
+same   probe-embedding-settings-probe.log 8 cases, failing: none 
+same   probe-github-connection-line-probe.log 1 cases, failing: ['WEB-627-01-not-connected-import'] 
+same   probe-integrations-page-probe.log 12 cases, failing: ['INT-011'] 
+same   probe-model-routing-decisions-probe.log 9 cases, failing: ['MRD-04'] 
+DIFFER probe-model-routing-settings-probe.log 7 cases, failing: ['MRP-01', 'MRP-07'] [('MRP-01', 'fail'), ('MRP-01', 'pass')]
+same   probe-node-vocabulary-probe.log 3 cases, failing: none 
+same   probe-nodes-sections-layout-probe.log 0 cases, failing: none 
+DIFFER probe-person-avatar-probe.log 0 cases, failing: ['S-001'] [('B-001', 'pass'), ('D-001', 'pass'), ('D-002', 'pass'), ('D-003', 'pass'), ('O-001', 'pass'), ('P-001', 'pass'), ('P-002', 'pass'), ('R-001', 'pass'), ('S-001', 'fail')]
+same   probe-registered-cases.log 8 cases, failing: none 
+same   probe-remote-nodes-page-probe.log 9 cases, failing: none 
+same   probe-run-expand-motion-probe.log 8 cases, failing: none 
+same   probe-unlisted-open-run-probe.log 0 cases, failing: none 
+2 differences
+
+## Comparison: extra run
+vitest tests: 6 6 {'passed': 5, 'skipped': 1} -> {'passed': 5, 'skipped': 1}
+same   probe-AFS.log 4 cases, failing: none 
+same   probe-person-avatar-probe.log 9 cases, failing: ['S-001'] 
+same   probe-switch-settings.log 0 cases, failing: none 
+same   probe-unlisted-open-run-probe.log 6 cases, failing: none 
+identical
+
+## Comparison: gated files (scripted CLI, emulated GitHub, two real test nodes)
+vitest tests: 6 6 {'skipped': 1, 'passed': 5} -> {'skipped': 1, 'passed': 5}
+identical
+
+## Comparison: agy-skill-update-notice-roots
+vitest tests: 3 3 {'passed': 3} -> {'passed': 3}
+identical
+
+MRP-01: failed once after the move with 'checked line Checked 12:29 PM'. The check compares that line with the clock. Two reruns at the new path pass. Taken as the minute changing in between; not proved.
+
+## Fixes for CRR-001 (before = a6ec56f4ba, after = 35cefb24be)
+
+- `AboutSettingsManager` specs: 38 tests, the same names, all pass on both sides.
+- `agent-org-role-labels-probe`: all 5 cases pass on both sides (with PLAYWRIGHT_BROWSERS_PATH set; without it no case starts, on both sides).
+- `agent-runtimes-now-probe` (was `model-routing-settings-probe`): 6 pass, MRP-07 fails, on both sides.
+- Personal settings and node files: catalog lines only, no file moved.
+- The seven tests that `af8ebbc166` moved: run at their new path by the code reviewer, `code-review/second-commit-moves-run.txt`.
+
+## Fixes for CRR-002 (before = aa940c5904, after = a875a4e82c)
+
+vitest tests: 63 63 {'skipped': 8, 'passed': 55} -> {'skipped': 8, 'passed': 55}
+same   probe-tlu.log 1 cases, failing: none 
+identical
+The 8 skipped tests need real provider accounts (three live files).
+
+## Fix for CRR-003 (before = 2c46ee092c, after = 06e428a09a)
+
+vitest tests: 8 8 {'passed': 8} -> {'passed': 8}
+identical

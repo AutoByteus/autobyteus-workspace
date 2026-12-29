@@ -1,0 +1,30 @@
+Check: API-35, API-36
+Command: env -i … node probes/api-e2e/live-host.mjs --cases=API-35,API-36 --real-home=<home> --output-dir=<folder> --keep-data
+Commit: 92defaa047
+Environment: Linux 7.0, Node 22, env -i with a scratch HOME; built node; real codex-cli 0.180.0 and its provider (throwaway CODEX_HOME with a link to the user's sign-in file); real Claude Code 2.1.358 with a local stand-in model; data on the HDD
+Date: 2026-12-27 03:01
+Note: home directory written as ~; lines over 900 characters are cut
+
+[01:56:49] node ready
+[01:57:22] setup codexModels: ["gpt-5.6-luna","gpt-6-astra","gpt-6-luna","gpt-6-sol","gpt-6.1-terra","gpt-6.1-sol","gpt-6.2-astra","gpt-6.2-sol","gpt-6.3-astra"]
+[01:57:22] setup claudeModels: ["fable","haiku","opus","sonnet"]
+[01:57:25] setup agyModels: ["gemini-4-carbon-high","gemini-4-carbon-low","gemini-4-carbon-medium","gemini-helium-high","gemini-helium-low","gemini-helium-medium","gemini-helium-xhigh","gemini-4-hydrogen-high","gemini-4-hydrogen-low","gemini-4-hydrogen-medium","gemini-4-hydrogen-xhigh","gemini-4-neon-high","gemini-4-neon-low","gemini-4-neon-medium"]
+[01:57:25] setup models: {"codex1":"gpt-6.1-terra","codex2":"gpt-5.6-luna","claude1":"haiku","claude2":"sonnet"}
+[01:57:25] --- API-35
+[01:57:35] API-35 savedFirst: {"agent":{"status":200,"switches":{"switched":0,"waiting":0,"notSwitched":[]},"error":null},"team":{"status":200,"switches":{"switched":0,"waiting":0,"notSwitched":[]},"error":null}}
+[01:58:59] API-35 era1: {"helper1":{"error":null,"entries":[{"kind":"AGENT_TEXT","text":"HELPER"}]}}
+[01:59:08] API-35 era2: {"toClaude":{"agent":{"status":200,"switches":{"switched":1,"waiting":0,"notSwitched":[]},"error":null},"team":{"status":200,"switches":{"switched":1,"waiting":0,"notSwitched":[]},"error":null}},"solo2":{"error":null,"entries":[{"kind":"AGENT_TEXT","text":"Claude stand-in answer to Q19."}]},"lead2":{"error":null,"entries":[{"kind":"AGENT_TEXT","text":"Claude stand-in answer to Q20."}]},"helper2":{"error":null,"entries":[{"kind":"AGENT_TEXT","text":"Claude stand-in answer to Q21."}]},"handOvers":
+[01:59:08] PASS API-35 Codex to Claude: agent and both members answer on Claude with the hand-over
+[01:59:28] node restarted
+[02:00:08] API-35 era3: {"back":{"agent":{"status":200,"switches":{"switched":1,"waiting":0,"notSwitched":[]},"error":null},"team":{"status":200,"switches":{"switched":1,"waiting":0,"notSwitched":[]},"error":null}},"solo3":{"error":null,"entries":[{"kind":"TOOL_CALL","text":"run_bash"},{"kind":"TOOL_CALL","text":"run_bash"},{"kind":"AGENT_TEXT","text":"TEAL"}]},"lead3":{"error":null,"entries":[{"kind":"TOOL_CALL","text":"run_bash"},{"kind":"AGENT_TEXT","text":"LEAD AGAIN"}]},"helper3":{"error":null,"entries":[{"kind":"
+[02:00:08] FAIL API-35 back to Codex after a restart: agent and both members answer on Codex with the hand-over (Rule 10) :: {"back":{"agent":{"status":200,"switches":{"switched":1,"waiting":0,"notSwitched":[]},"error":null},"team":{"status":200,"switches":{"switched":1,"waiting":0,"notSwitched":[]},"error":null}},"solo3":{"error":null,"entries":[{"kind":"TOOL_CALL","text":"run_bash"},{"kind":"TOOL_CALL","text":"run_bash"},{"kind":"AGENT_TEXT","text":"TEAL"}]},"lead3":{"error":null,"entries":[{"kind":"TOOL_CALL","text":"run_bash"},{"kind":"AGENT_TEXT","text":"LEAD AGAIN"}]},"helper3":{"error":null,"entries":[{"kind":"AGENT_TEXT","text":"HELPER AGAIN"}]},"records":[null,null,null]}
+[02:00:08] API-35 recall: {"colour":["TEAL"]}
+[02:00:08] --- API-36
+[02:00:33] node restarted
+[02:00:53] API-36 signedOut: {"saved":{"status":200,"switches":{"switched":2,"waiting":0,"notSwitched":[]},"error":null},"model":{"runtimeKind":"codex_app_server","model":"gpt-6.1-terra","config":{"reasoning_effort":"medium"}},"next":{"error":null,"entries":[{"kind":"TURN_FAILURE","text":"Codex App Server isn't signed in on the node this agent runs on. Sign in to Codex App Server in Settings → Agent Runtimes for that node."}]},"status":"FAILED"}
+[02:00:53] PASS API-36 signed-out Codex: Configure or the chat says why, and the conversation stays usable (AC-006)
+[02:01:02] node restarted
+[02:01:12] API-36 signedIn: {"again":{"status":200,"switches":{"switched":0,"waiting":0,"notSwitched":[]},"error":null},"afterSignIn":{"error":null,"entries":[{"kind":"AGENT_TEXT","text":"BACK"}]},"model":{"runtimeKind":"codex_app_server","model":"gpt-6.1-terra","config":{"reasoning_effort":"medium"}}}
+[02:01:12] PASS API-36 signed in again, the next message is answered on the saved runtime and model (REQ-006: tried again)
+[02:01:12] API-38 toldSinceLastStart: {}
+checks: 3 passed, 1 failed: API-35 back to Codex after a restart: agent and both members answer on Codex with the hand-over (Rule 10)

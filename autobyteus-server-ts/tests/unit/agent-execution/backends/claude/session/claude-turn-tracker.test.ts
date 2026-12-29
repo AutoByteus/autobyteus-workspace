@@ -10,6 +10,8 @@ import {
 
 // Frame builders mirror the unfiltered probe captures (probe-evidence/probe{E,F,J,M,O,P,Q}.log).
 const SID = "f7d36746-0000-4000-8000-000000000000";
+/** What the registry answers when no completion waits for a provider turn. */
+const NOTHING_PENDING = "Claude started a turn on its own.";
 const init = () => ({ type: "system", subtype: "init", session_id: SID, capabilities: ["interrupt_cancel_queued_v1"] });
 const lifecycle = (state: string) => ({ type: "command_lifecycle", state, session_id: SID });
 const assistant = (text = "…") => ({ type: "assistant", session_id: SID, message: { id: "m", role: "assistant", content: [{ type: "text", text }] } });
@@ -153,14 +155,19 @@ describe("ClaudeTurnTracker (probe frame sequences)", () => {
   });
 
   it("consumes a completion absorbed mid-turn by a tool_result then an assistant frame (probe J)", () => {
-    const { feed, sendAndStart, registry, lifecycleOnly } = createTracker();
-    const { uuid } = sendAndStart();
-    feed(init(), toolUse(), toolUse(), bgChanged([["bg", "Background sleep"]]), taskStarted("bg", true), toolResult("Command running in background"), taskStarted("fg", false));
-    feed(bgChanged([]), taskUpdated("bg"), taskNotification("bg"), taskNotification("fg"));
-    expect(registry.pendingCount).toBe(1);
+    const completedMidTurn = () => {
+      const tracked = createTracker();
+      const { uuid } = tracked.sendAndStart();
+      tracked.feed(init(), toolUse(), toolUse(), bgChanged([["bg", "Background sleep"]]), taskStarted("bg", true), toolResult("Command running in background"), taskStarted("fg", false));
+      tracked.feed(bgChanged([]), taskUpdated("bg"), taskNotification("bg"), taskNotification("fg"));
+      return { ...tracked, uuid };
+    };
+    // Until a later model call ran, the completion is pending.
+    expect(completedMidTurn().registry.drainForProviderTurn()).toBe("Background task completed: Background sleep (completed)");
+    const { uuid, feed, registry, lifecycleOnly } = completedMidTurn();
     feed(toolResult("FG_DONE"), assistant(), assistant("The background command completed earlier"), success([uuid]));
 
-    expect(registry.pendingCount).toBe(0);
+    expect(registry.drainForProviderTurn()).toBe(NOTHING_PENDING);
     expect(lifecycleOnly()).toEqual([["started", "t1", "input"], ["settled", "t1", "completed"]]);
   });
 
@@ -196,7 +203,7 @@ describe("ClaudeTurnTracker (probe frame sequences)", () => {
     feed(init(), bgChanged([["bg", "Lint"]]), assistant(), success([first.uuid]));
     const next = sendAndStart();
     feed(taskNotification("bg"), init(), assistant(), success([], { origin: { kind: "task-notification" } }));
-    expect(registry.pendingCount).toBe(0);
+    expect(registry.drainForProviderTurn()).toBe(NOTHING_PENDING);
     feed(init(), assistant(), success([next.uuid]));
     expect(tracker.activeTurnId).toBeNull();
     expect(() => append("t2")).toThrow("CLAUDE_APPEND_TURN_MISMATCH");
@@ -242,7 +249,7 @@ describe("ClaudeTurnTracker (probe frame sequences)", () => {
     const { uuid } = start();
     tracker.failInput(uuid, { code: "CLAUDE_RUNTIME_TURN_FAILED", message: "open failed" }, false);
     expect(lifecycleOnly()).toEqual([["started", "t1", "input"], ["settled", "t1", "error"]]);
-    expect(tracker.isSendCancelled(uuid)).toBe(true);
+    expect(tracker.isOpenInput(uuid)).toBe(false);
   });
 
   it("accounts a failed appended input without failing a turn the CLI is still running (I-3)", () => {
@@ -298,7 +305,7 @@ describe("ClaudeTurnTracker interrupt (SPINE-5, IC-1)", () => {
     const a = start();
     expect(tracker.requestInterrupt(a.turnId)).toEqual({ sdkInterruptRequired: false });
     expect(lifecycleOnly()).toEqual([["started", "t1", "input"], ["settled", "t1", "interrupted"]]);
-    expect(tracker.isSendCancelled(a.uuid)).toBe(true);
+    expect(tracker.isOpenInput(a.uuid)).toBe(false);
   });
 
   it("requires the SDK interrupt for a provider-initiated turn with no input of ours (IC-1)", () => {
@@ -318,7 +325,7 @@ describe("ClaudeTurnTracker interrupt (SPINE-5, IC-1)", () => {
     expect(raced.turnId).toBe("t1");
 
     expect(tracker.requestInterrupt("t1")).toEqual({ sdkInterruptRequired: true });
-    expect(tracker.isSendCancelled(raced.uuid)).toBe(true);
+    expect(tracker.isOpenInput(raced.uuid)).toBe(false);
     expect(tracker.activeTurnId).toBe("t1");
     tracker.applyInterruptResponse("t1", []);
     feed(aborted([]));
@@ -387,7 +394,6 @@ describe("ClaudeBackgroundTaskRegistry consumption and carry-over (SPINE-3, ARCH
     feed(aborted([a.uuid]));
 
     expect(registry.peekCarryOver().notes).toEqual([]);
-    expect(registry.pendingCount).toBe(1);
     feed(init(), assistant("I see the build finished"), success([], { origin: { kind: "task-notification" } }));
     expect(lifecycleOnly()).toEqual([
       ["started", "t1", "input"],
@@ -399,11 +405,15 @@ describe("ClaudeBackgroundTaskRegistry consumption and carry-over (SPINE-3, ARCH
   });
 
   it("clears pending completions and carry-over when the process exits", () => {
-    const { feed, registry, tracker } = createTracker();
-    feed(bgChanged([["bg", "x"]]), taskNotification("bg"));
-    expect(registry.pendingCount).toBe(1);
+    const completed = () => {
+      const tracked = createTracker();
+      tracked.feed(bgChanged([["bg", "x"]]), taskNotification("bg"));
+      return tracked;
+    };
+    expect(completed().registry.drainForProviderTurn()).toBe("Background task completed: x (completed)");
+    const { registry, tracker } = completed();
     tracker.processExited({ code: "CLAUDE_PROCESS_EXITED", message: "gone" });
-    expect(registry.pendingCount).toBe(0);
+    expect(registry.drainForProviderTurn()).toBe(NOTHING_PENDING);
   });
 });
 

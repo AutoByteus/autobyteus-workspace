@@ -10,6 +10,7 @@ import type { ApplicationStopMarks } from "../stores/application-stop-marks-stor
 import type { ApplicationExecutionEventDispatchService } from "./application-execution-event-dispatch-service.js";
 import type { ApplicationOrchestrationHostService } from "./application-orchestration-host-service.js";
 import type { ApplicationComputerRemoval } from "../domain/application-computer-removal.js";
+import { runningStateOf } from "./running-applications-feed.js";
 
 /**
  * Enter and Stop of an application (autobyteus-732, DS-001, DS-003): the only writer of record C (stopped by the user).
@@ -50,50 +51,71 @@ export class ApplicationRunControlService {
    * worker stop keeps the mark and comes back as `lastFailure`; Try again repeats Stop, which is idempotent.
    */
   stop(applicationId: string): Promise<ApplicationEngineStatus> {
-    return this.serialized(applicationId, async () => {
-      const { stopMarks, eventDispatch, toolCallLifecycle, controller } = this.dependencies;
-      stopMarks.mark(applicationId);
-      eventDispatch.suspendApplication(applicationId);
-      await toolCallLifecycle.quiesceAndDrain(applicationId);
-      toolCallLifecycle.closeAsStopped(applicationId, await this.stoppedError(applicationId));
-      controller.updateStatus(applicationId, { ...controller.getStatus(applicationId), state: "stopping", ready: false });
+    return this.serialized(applicationId, () => this.stopNow(applicationId));
+  }
 
-      const failures: string[] = [];
-      for (const binding of await this.dependencies.bindingStore.listNonterminalBindings(applicationId)) {
-        try {
-          await this.dependencies.orchestrationHost.endRunBinding(applicationId, binding.bindingId, "application_stopped");
-        } catch (error) {
-          failures.push(applicationFailureText(error));
-        }
+  /**
+   * An application about to be replaced (autobyteus-87): stopped as `stop` does when it runs, or when its last Stop did
+   * not finish (marked stopped, a binding still open). Otherwise nothing happens, and no mark is set. Rejects with
+   * Stop's own failure, so that nothing is replaced under agents that are still alive.
+   */
+  stopBeforeReplacement(applicationId: string): Promise<void> {
+    return this.serialized(applicationId, async () => {
+      const open = await this.dependencies.bindingStore.listNonterminalBindings(applicationId);
+      const unfinishedStop = this.dependencies.stopMarks.isStopped(applicationId) && open.length > 0;
+      if (!runningStateOf(this.dependencies.controller.getStatus(applicationId)) && !unfinishedStop) return;
+      const status = await this.stopNow(applicationId);
+      if (status.lastFailure) {
+        const bundle = await this.dependencies.applicationBundleService.getApplicationById(applicationId);
+        throw new Error(`${bundle?.name ?? applicationId} could not be stopped, so it was not replaced: ${status.lastFailure}`);
       }
-      for (const failure of await this.dependencies.computers.removeAll(applicationId, "application_stopped")) {
-        failures.push(failure.computerId
-          ? `Computer ${failure.computerId} was not removed: ${applicationFailureText(failure.error)}`
-          : `The application's computers could not be listed: ${applicationFailureText(failure.error)}`);
-      }
+    });
+  }
+
+  /** The steps of `stop`, for a caller that already holds the application's turn. */
+  private async stopNow(applicationId: string): Promise<ApplicationEngineStatus> {
+    const { stopMarks, eventDispatch, toolCallLifecycle, controller } = this.dependencies;
+    stopMarks.mark(applicationId);
+    eventDispatch.suspendApplication(applicationId);
+    await toolCallLifecycle.quiesceAndDrain(applicationId);
+    toolCallLifecycle.closeAsStopped(applicationId, await this.stoppedError(applicationId));
+    controller.updateStatus(applicationId, { ...controller.getStatus(applicationId), state: "stopping", ready: false });
+
+    const failures: string[] = [];
+    for (const binding of await this.dependencies.bindingStore.listNonterminalBindings(applicationId)) {
       try {
-        await this.dependencies.launcher.stop(applicationId);
+        await this.dependencies.orchestrationHost.endRunBinding(applicationId, binding.bindingId, "application_stopped");
       } catch (error) {
         failures.push(applicationFailureText(error));
       }
+    }
+    for (const failure of await this.dependencies.computers.removeAll(applicationId, "application_stopped")) {
+      failures.push(failure.computerId
+        ? `Computer ${failure.computerId} was not removed: ${applicationFailureText(failure.error)}`
+        : `The application's computers could not be listed: ${applicationFailureText(failure.error)}`);
+    }
+    try {
+      await this.dependencies.launcher.stop(applicationId);
+    } catch (error) {
+      failures.push(applicationFailureText(error));
+    }
 
-      const status = controller.getStatus(applicationId);
-      if (failures.length === 0) {
-        // A stopped app answers stopped, without an earlier start's failure: the window reads `lastFailure` as Stop's own.
-        if (status.state === "stopped" && !status.lastFailure) return status;
-        const stopped: ApplicationEngineStatus = { ...status, state: "stopped", ready: false, lastFailure: null };
-        controller.updateStatus(applicationId, stopped);
-        return stopped;
-      }
-      const failed: ApplicationEngineStatus = {
-        ...status,
-        // A worker that did not stop is not left `stopping` (a frozen STOPPING in the running feed).
-        ...(status.state === "stopping" ? { state: "failed" as const, ready: false } : {}),
-        lastFailure: failures.join(" "),
-      };
-      controller.updateStatus(applicationId, failed);
-      return failed;
-    });
+    const status = controller.getStatus(applicationId);
+    if (failures.length === 0) {
+      // A stopped app answers stopped, without an earlier start's failure: the window reads `lastFailure` as Stop's own.
+      if (status.state === "stopped" && !status.lastFailure) return status;
+      const stopped: ApplicationEngineStatus = { ...status, state: "stopped", ready: false, lastFailure: null };
+      controller.updateStatus(applicationId, stopped);
+      return stopped;
+    }
+    const failed: ApplicationEngineStatus = {
+      ...status,
+      // A worker that did not stop is not left `stopping` (a frozen STOPPING in the running feed).
+      ...(status.state === "stopping" ? { state: "failed" as const, ready: false } : {}),
+      lastFailure: failures.join(" "),
+    };
+    controller.updateStatus(applicationId, failed);
+    return failed;
   }
 
   /**

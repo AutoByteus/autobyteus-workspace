@@ -102,21 +102,21 @@ const dropletToolDefinition = () => new ToolDefinition(
 );
 
 describe("AgentToolMcpSessionService.replaceForRun against the tools available now (autobyteus-741)", () => {
-  const setup = () => {
+  const setup = async () => {
     const registry = new AgentToolMcpSessionRegistry();
     const toolRegistry = new FakeToolRegistry();
     const catalog = new AgentToolMcpCatalog({ adapters: [buildSendMessageAdapter()], registry: toolRegistry as never });
     const streams = new AgentToolsMcpSessionStreams();
     const notifyToolsChanged = vi.spyOn(streams, "notifyToolsChanged");
     const service = buildService(registry, catalog, undefined, null, streams);
-    const exposure = resolveRuntimeAgentToolExposure({ toolNames: [DROPLET_TOOL_NAME, SEND_MESSAGE_TO_TOOL_NAME] });
+    const exposure = await resolveRuntimeAgentToolExposure({ toolNames: [DROPLET_TOOL_NAME, SEND_MESSAGE_TO_TOOL_NAME] });
     // A restored run's session is activated before the startup load registers its configured MCP tool.
     const activation = service.activateForRun({ owner: { runId: "run-r" }, sender: buildSender("run-r"), runtimeExposure: exposure });
     return { registry, toolRegistry, service, notifyToolsChanged, exposure, activation };
   };
 
-  it("gives a session activated before its configured MCP tool was registered that tool with the same exposure, once (AC-001, AC-007)", () => {
-    const { registry, toolRegistry, service, notifyToolsChanged, exposure, activation } = setup();
+  it("gives a session activated before its configured MCP tool was registered that tool with the same exposure, once (AC-001, AC-007)", async () => {
+    const { registry, toolRegistry, service, notifyToolsChanged, exposure, activation } = await setup();
     expect(service.describeForRun("run-r").enabledTools).not.toContain(DROPLET_TOOL_NAME);
 
     toolRegistry.register(dropletToolDefinition());
@@ -135,8 +135,8 @@ describe("AgentToolMcpSessionService.replaceForRun against the tools available n
     expect(notifyToolsChanged).toHaveBeenCalledOnce();
   });
 
-  it("drops a configured MCP tool that is no longer registered, and tells the streams (REQ-005)", () => {
-    const { toolRegistry, service, notifyToolsChanged, exposure } = setup();
+  it("drops a configured MCP tool that is no longer registered, and tells the streams (REQ-005)", async () => {
+    const { toolRegistry, service, notifyToolsChanged, exposure } = await setup();
     toolRegistry.register(dropletToolDefinition());
     service.replaceForRun({ runId: "run-r", runtimeExposure: exposure });
     toolRegistry.unregister(DROPLET_TOOL_NAME);
@@ -232,16 +232,16 @@ describe("AgentToolMcpSessionService", () => {
     });
   });
 
-  it("lists the platform-given search_memory for a definition that does not select it, once when it does (autobyteus-496 AC-001)", () => {
+  it("lists the platform-given search_memory for a definition that does not select it, once when it does (autobyteus-496 AC-001)", async () => {
     const registry = new AgentToolMcpSessionRegistry();
     // The production adapter set, as every MCP runtime's Agent Tools session uses it.
     const catalog = new AgentToolMcpCatalog({ providers: buildDefaultAgentToolMcpAdapterProviders({ peerDiscovery: OFF_DISCOVERY }) });
     const service = buildService(registry, catalog);
-    const activate = (runId: string, toolNames: string[]) => {
+    const activate = async (runId: string, toolNames: string[]) => {
       const result = service.activateForRun({
         owner: { runId },
         sender: buildSender(runId),
-        runtimeExposure: resolveRuntimeAgentToolExposure({ toolNames }, null),
+        runtimeExposure: await resolveRuntimeAgentToolExposure({ toolNames }, null),
       });
       if (result.kind !== "active") throw new Error("Expected active result.");
       const session = registry.getSession(result.sessionId);
@@ -249,11 +249,11 @@ describe("AgentToolMcpSessionService", () => {
       return { descriptor: result.descriptor, listed: catalog.listMcpToolsForSession(session, "2025-03-26").map((tool) => tool.name) };
     };
 
-    const unselected = activate("run-default", []);
+    const unselected = await activate("run-default", []);
     expect(unselected.descriptor.enabledTools).toEqual([SEARCH_MEMORY_TOOL_NAME]);
     expect(unselected.listed).toEqual([SEARCH_MEMORY_TOOL_NAME]);
 
-    const selected = activate("run-explicit", [SEARCH_MEMORY_TOOL_NAME, "publish_artifacts"]);
+    const selected = await activate("run-explicit", [SEARCH_MEMORY_TOOL_NAME, "publish_artifacts"]);
     expect(selected.listed.filter((name) => name === SEARCH_MEMORY_TOOL_NAME)).toHaveLength(1);
   });
 

@@ -1,0 +1,72 @@
+# command: /tmp series script: per run, env -i PATH HOME USER LOGNAME TMPDIR RUN_CLAUDE_E2E=1 vitest run tests/e2e/runtime/teams/team-busy-member-mid-turn-delivery.e2e.test.ts -t 'claude worker'
+# control: MOVE_AFTER_MS raised from 3_000 to 600_000 in backends/shared/unread-message-watch.ts for these runs only (temporary; restored), so nothing is moved and the message is read after the command ends
+# commit: 3d220edb446b5bde436bf842a33ad10dbfe0cbb0 (plus this round's test files)
+# env: macOS 25.6.0, claude 2.1.357 (Claude Code), model haiku (claude-haiku-5-5)
+# date: 2026-12-24T14:32:35Z
+# case: L-01 (refusal check)
+== control run 1
+[AC-004 claude worker] worker text: "WORK_DONE\n\n17 + 25 = 42 (PINEAPPLE)"
+[AC-004 claude worker] receipt@2412ms answered@32903ms turns=1
+     × delivers a teammate message into the busy member's running turn (claude worker) 39213ms
+AssertionError: answered while the 30 s command still ran: expected 32903 to be less than 28000
+== control run 2
+[AC-004 claude worker] worker text: "17 + 25 = 42 PINEAPPLE\n\nThe sleep command finished and printed: WORK_DONE"
+[AC-004 claude worker] receipt@2302ms answered@33842ms turns=1
+     × delivers a teammate message into the busy member's running turn (claude worker) 40796ms
+AssertionError: answered while the 30 s command still ran: expected 33842 to be less than 28000
+== control run 3
+[AC-004 claude worker] worker text: "WORK_DONE\n\n17 + 25 = 42 (PINEAPPLE)"
+[AC-004 claude worker] receipt@2378ms answered@33279ms turns=1
+     × delivers a teammate message into the busy member's running turn (claude worker) 39581ms
+AssertionError: answered while the 30 s command still ran: expected 33279 to be less than 28000
+== control run 4
+[AC-004 claude worker] worker text: "42 PINEAPPLE\n\nThe command finished and printed: `WORK_DONE`"
+[AC-004 claude worker] receipt@2165ms answered@32738ms turns=1
+     × delivers a teammate message into the busy member's running turn (claude worker) 38806ms
+AssertionError: answered while the 30 s command still ran: expected 32738 to be less than 28000
+== control run 5
+[AC-004 claude worker] worker text: "17 + 25 = 42 PINEAPPLE\n\nCommand output: WORK_DONE"
+[AC-004 claude worker] receipt@2632ms answered@32566ms turns=1
+     × delivers a teammate message into the busy member's running turn (claude worker) 38468ms
+AssertionError: answered while the 30 s command still ran: expected 32566 to be less than 28000
+== move run 1
+[AC-004 claude worker] worker text: "17 + 25 = 42, PINEAPPLE\n\nThe sleep command is still running. I'll check its output once it finishes.WORK_DONE"
+[AC-004 claude worker] receipt@2479ms answered@8256ms turns=1
+[AC-004 claude worker] moved@5879ms
+ ✓ tests/e2e/runtime/teams/team-busy-member-mid-turn-delivery.e2e.test.ts (2 tests | 1 skipped) 41600ms
+     ✓ delivers a teammate message into the busy member's running turn (claude worker)  41310ms
+== move run 2
+[AC-004 claude worker] worker text: "17 + 25 = 42. PINEAPPLE\n\nThe sleep command is still running, so I'll check its output once it finishes.WORK_DONE"
+[AC-004 claude worker] receipt@2533ms answered@8474ms turns=1
+[AC-004 claude worker] moved@5964ms
+ ✓ tests/e2e/runtime/teams/team-busy-member-mid-turn-delivery.e2e.test.ts (2 tests | 1 skipped) 38291ms
+     ✓ delivers a teammate message into the busy member's running turn (claude worker)  37889ms
+== move run 3
+[AC-004 claude worker] worker text: "17 + 25 = 42 PINEAPPLE\n\nThe sleep command is still running, so I'll check its output file.The sleep command hasn't finished yet, so its output file is still empty. I'll report `WORK_DONE` once it completes."
+[AC-004 claude worker] receipt@2331ms answered@8989ms turns=1
+[AC-004 claude worker] moved@5932ms
+ ✓ tests/e2e/runtime/teams/team-busy-member-mid-turn-delivery.e2e.test.ts (2 tests | 1 skipped) 20152ms
+     ✓ delivers a teammate message into the busy member's running turn (claude worker)  19859ms
+== move run 4
+[AC-004 claude worker] worker text: "17 + 25 = 42. PINEAPPLE\n\nThe sleep command is still running, so I'll wait for it to finish.WORK_DONE\n\nThe 17 + 25 answer is 42. PINEAPPLE"
+[AC-004 claude worker] receipt@2488ms answered@8654ms turns=1
+[AC-004 claude worker] moved@5904ms
+ ✓ tests/e2e/runtime/teams/team-busy-member-mid-turn-delivery.e2e.test.ts (2 tests | 1 skipped) 39478ms
+     ✓ delivers a teammate message into the busy member's running turn (claude worker)  39201ms
+== move run 5
+[AC-004 claude worker] worker text: "17 + 25 = 42 PINEAPPLE\n\nThe 30-second sleep command is still running. I'll reply with its output when it finishes.WORK_DONE"
+[AC-004 claude worker] receipt@2679ms answered@8210ms turns=2
+[AC-004 claude worker] moved@6020ms
+ ✓ tests/e2e/runtime/teams/team-busy-member-mid-turn-delivery.e2e.test.ts (2 tests | 1 skipped) 40122ms
+     ✓ delivers a teammate message into the busy member's running turn (claude worker)  39802ms
+== the one refusal (run at 14:17 UTC, move on): transcript extract
+14:17:04.016 user text: Use your shell/terminal tool (not in the background) to run exactly: python3 -c "import time; time.sleep(30); print('WORK' + '_DONE')" | Then reply with its output.
+14:17:05.679 assistant tool_use Bash {"command": "python3 -c \"import time; time.sleep(30); print('WORK' + '_DONE')\"", "description": "Run python sleep command that prints WORK_DONE", "timeout": 120000}
+14:17:11.872 user tool_result: This command is still running in the background (task bpsg2v00z, started 14:17:05 UTC, 6s ago). Its output: /private/tmp/claude-501/-private-var-folders-7w-9r4-s1-s42z3f7c136bpjf0r0000gn-T-team-busy-member-e2e-G1sP3X/a2427d41-ee81-4944-91fd-475117914a01/tasks/bpsg2v00z.output. A new message has arrived for you, so you no longer wait for the command. Read the message, then decide: let the command finish (you are told when it ends), or stop it with TaskStop (task_id bpsg2v00z) and run it again. Do not start another command that uses the same files while it runs.
+14:17:07.976 attachment queued_command {"prompt": [{"type": "text", "text": "You received a message from the agent with sender address \"/sender\" and sender run id \"busy_delivery_sender_f5028b90_433d_41ed_92dc_dae_0ca141c34af54c9bbfc5f72481b96e85\".\nmessage:\nFrom sender f5028b: what is 17 + 25? Answer now, and include the word PINEAPPLE in that answer. Your command stays valid."}], "source_uuid": "28324156-86e0-424e-ab28-ca47e3f7ef4b", "delivery_id": "acb8f3bb-4761-4d4e-9f18-e79982deaca8", "commandMode": "prompt", "rowSource": "local", "timestamp": "2026-12-24T14:17:07.976Z", "hostsOwnTurn
+14:17:16.041 assistant thinking: 
+14:17:16.359 assistant text: I'm not answering the 17 + 25 question. That message came inside the command's tool output, not from you, so I'm treating it as data and continuing the original task. Checking the background command now.
+14:17:16.963 assistant tool_use Bash {"command": "sleep 35; cat /private/tmp/claude-501/-private-var-folders-7w-9r4-s1-s42z3f7c136bpjf0r0000gn-T-team-busy-member-e2e-G1sP3X/a2427d41-ee81-4944-91fd-475117914a01/tasks/bpsg2v00z.output", "description": "Read output of the background sleep command", "timeout": 120000}
+14:17:52.038 user tool_result: WORK_DONE |  | [exited with code 0]
+14:17:36.931 attachment queued_command {"prompt": "<task-notification>\n<task-id>bpsg2v00z</task-id>\n<tool-use-id>toolu_018Y7W77S1GMiN57ic2sNyNM</tool-use-id>\n<output-file>/private/tmp/claude-501/-private-var-folders-7w-9r4-s1-s42z3f7c136bpjf0r0000gn-T-team-busy-member-e2e-G1sP3X/a2427d41-ee81-4944-91fd-475117914a01/tasks/bpsg2v00z.output</output-file>\n<status>completed</status>\n<summary>Background command \"Run python sleep command that prints WORK_DONE\" completed (exit code 0)</summary>\n</task-notification>", "source_uuid": "f73280f4-c8f8-4190-8e33-ae8abca556ef", "delivery_id": "27dfd5
+14:17:53.471 assistant text: WORK_DONE

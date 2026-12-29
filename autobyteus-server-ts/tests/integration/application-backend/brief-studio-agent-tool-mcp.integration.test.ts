@@ -25,7 +25,7 @@ import { ApplicationAgentToolCatalog } from "../../../src/application-agent-tool
 import { beginApplicationAgentToolCapabilityAssembly } from "../../../src/application-agent-tools/services/application-agent-tool-capability.js";
 import { ApplicationAgentToolCallLifecycle } from "../../../src/application-agent-tools/services/application-agent-tool-call-lifecycle.js";
 import { ApplicationAgentToolGateway } from "../../../src/application-agent-tools/services/application-agent-tool-gateway.js";
-import { ApplicationAgentToolPayloadValidator } from "../../../src/application-agent-tools/services/application-agent-tool-payload-validator.js";
+import { DeclaredAgentToolPayloadValidator } from "../../../src/declared-agent-tools/declared-agent-tool-payload.js";
 import { ApplicationAgentToolWorkerInvoker } from "../../../src/application-agent-tools/services/application-agent-tool-worker-invoker.js";
 import { ApplicationAvailabilityService } from "../../../src/application-orchestration/services/application-availability-service.js";
 import { ApplicationOrchestrationStartupGate } from "../../../src/application-orchestration/services/application-orchestration-startup-gate.js";
@@ -172,14 +172,7 @@ describe("Brief Studio production application Agent Tool through MCP", () => {
     const builtInRoot = path.join(tempRoot, "built-in");
     const appDataRoot = path.join(tempRoot, "app-data");
     await fs.mkdir(builtInRoot, { recursive: true });
-    const provider = new FileApplicationBundleProvider(
-      { getAppRootDir: () => builtInRoot } as never,
-      {
-        getBuiltInRootPath: () => builtInRoot,
-        listAdditionalRootPaths: () => [IMPORTABLE_PACKAGE_ROOT],
-      } as never,
-      { listPackageRecords: async () => [] } as never,
-    );
+    const provider = new FileApplicationBundleProvider();
     const registrySnapshot = packageRegistrySnapshot(builtInRoot);
     const bundleService = new ApplicationBundleService({
       provider,
@@ -297,7 +290,7 @@ describe("Brief Studio production application Agent Tool through MCP", () => {
       availability,
       catalog: applicationCatalog,
       ownership,
-      payloadValidator: new ApplicationAgentToolPayloadValidator(),
+      payloadValidator: new DeclaredAgentToolPayloadValidator(),
       lifecycle: callLifecycle,
       workerInvoker: new ApplicationAgentToolWorkerInvoker({
         controller: engineRuntime.engineController,

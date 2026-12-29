@@ -1,0 +1,40 @@
+# check: IMP-11
+# command: (cd <repository root>; node evidence/IMP-11-ios-phone-page/run.mjs --worktree=<root> --out=<dir> --udid=<own simulator> --project=<generated copy>); figures by read-frames.py
+# commit: 6c59e01de6 (the phone bundle was built just before 9e53dc45b7 from the same source; only specs, a probe module and docs were edited between)
+# environment: Darwin 25.6.0 arm64, iPhone 17 simulator, iOS 26.1, WKWebView; own simulator, deleted afterwards
+# date: 2026-12-29 11:19 CET
+# modes: app = the page as built; spacer = the control: 244 px come in above and are corrected at once, without the wait; none = nothing arrives
+# touches: XCUITest press-and-drag (160 pt/s, then held), fling (1800 pt/s), and a finger held about 3 s at the latest message
+run 2026-12-29T10:19:47.046Z  errors []  XCUITest exit 0
+drag     app     round 1: line travelled 296.0 px in 280 frames; largest step 6 px; steps over 150 px: 0
+    put in 3, with a finger on the feed 0; 109 ms after the finger went up; heights [252, 252, 252]
+    line moved by the pictures: 0.0 px; in the 59 frames from just before them to the end: 0.0 px
+    from the latest message: 712 px at the start, at most 1008 from the pictures on; pictures' heights before [26, 26, 26], above the view [True, True, True]
+drag     app     round 2: line travelled 296.0 px in 268 frames; largest step 6 px; steps over 150 px: 0
+    put in 3, with a finger on the feed 0; 149 ms after the finger went up; heights [252, 252, 252]
+    line moved by the pictures: 0.0 px; in the 56 frames from just before them to the end: 0.0 px
+    from the latest message: 712 px at the start, at most 1008 from the pictures on; pictures' heights before [26, 26, 26], above the view [True, True, True]
+drag     spacer  round 3: line travelled 1028.0 px in 270 frames; largest step 253 px; steps over 150 px: 5
+drag     none    round 4: line travelled 293.0 px in 272 frames; largest step 6 px; steps over 150 px: 0
+fling    app     round 1: line travelled 972.0 px in 290 frames; largest step 41 px; steps over 150 px: 0
+    put in 3, with a finger on the feed 0; 2684 ms after the finger went up; heights [252, 252, 252]
+    line moved by the pictures: 0.0 px; in the 57 frames from just before them to the end: 0.0 px
+    from the latest message: 712 px at the start, at most 1684 from the pictures on; pictures' heights before [26, 26, 26], above the view [True, True, True]
+fling    app     round 2: line travelled 972.0 px in 289 frames; largest step 39 px; steps over 150 px: 0
+    put in 3, with a finger on the feed 0; 2683 ms after the finger went up; heights [252, 252, 252]
+    line moved by the pictures: 0.0 px; in the 57 frames from just before them to the end: 0.0 px
+    from the latest message: 712 px at the start, at most 1684 from the pictures on; pictures' heights before [26, 26, 26], above the view [True, True, True]
+fling    app     round 3: line travelled 972.0 px in 290 frames; largest step 44 px; steps over 150 px: 0
+    put in 3, with a finger on the feed 0; 2667 ms after the finger went up; heights [252, 252, 252]
+    line moved by the pictures: 0.0 px; in the 57 frames from just before them to the end: 0.0 px
+    from the latest message: 712 px at the start, at most 1684 from the pictures on; pictures' heights before [26, 26, 26], above the view [True, True, True]
+fling    spacer  round 4: line travelled 522.0 px in 153 frames; largest step 275 px; steps over 150 px: 2
+fling    none    round 5: line travelled 972.0 px in 289 frames; largest step 35 px; steps over 150 px: 0
+atlatest app     round 1: line travelled -678.0 px in 267 frames; largest step 678 px; steps over 150 px: 1
+    put in 3, with a finger on the feed 0; 133 ms after the finger went up; heights [252, 252, 252]
+    line moved by the pictures: 678.0 px; in the 62 frames from just before them to the end: 0.0 px
+    from the latest message: 12 px at the start, at most 12 from the pictures on; pictures' heights before [26, 26, 26], above the view [False, False, False]
+atlatest app     round 2: line travelled -678.0 px in 271 frames; largest step 678 px; steps over 150 px: 1
+    put in 3, with a finger on the feed 0; 120 ms after the finger went up; heights [252, 252, 252]
+    line moved by the pictures: 678.0 px; in the 62 frames from just before them to the end: 0.0 px
+    from the latest message: 12 px at the start, at most 12 from the pictures on; pictures' heights before [26, 26, 26], above the view [False, False, False]

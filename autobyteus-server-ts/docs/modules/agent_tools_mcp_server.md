@@ -294,7 +294,7 @@ one canonical AutoByteus tool name. The default adapter set
 - `delegate_task` from `src/agent-tools/task-delegation`
 - `publish_artifacts` from `src/agent-tools/published-artifacts`
 - `list_available_agents`, `list_peer_nodes` and `list_running_agents` from `src/agent-tools/agent-discovery`
-- `list_available_agent_runtimes` from `src/agent-tools/agent-runtimes`
+- `list_available_agent_runtimes` and `switch_agent_runtime_account` from `src/agent-tools/agent-runtimes`
 - `propose_runtime_and_model` (the Model Router's answer for starts and switches) from `src/agent-tools/model-routing`
 - `list_projects`, `list_project_tasks`, `search_project_tasks`, `get_project_task`, `create_project`, `update_project`,
   `create_task`, `update_task` from

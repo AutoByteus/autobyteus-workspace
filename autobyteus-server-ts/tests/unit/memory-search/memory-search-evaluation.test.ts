@@ -46,8 +46,8 @@ describe("memory search evaluation", () => {
       "green giraffe": { ...result(["x"], [match("meaning", "firstRequest")]), wordsNotFound: ["green"] },
       "cluster autoscaler": { ...result(["x"], [match("text", null)]), wordsNotFound: ["autoscaler"] },
     };
-    const askedAs: Array<string | null | undefined> = [];
-    const memory = { searchEpisodicMemory: async (query: string, options: { askingRunId?: string | null }) => { askedAs.push(options.askingRunId); return answers[query] ?? result([]); } };
+    const askedAs: Array<string | undefined> = [];
+    const memory = { searchEpisodicMemory: async (query: string, options: { asker?: { runId: string | null } | null }) => { askedAs.push(options.asker?.runId ?? undefined); return answers[query] ?? result([]); } };
     const report = await evaluateMemorySearch(memory, [
       { id: "Q1", q: "first", kind: "answerable", accept: ["r1"] },
       // A prefix of a run ID accepts the run (question files may hold shortened IDs).
@@ -57,7 +57,7 @@ describe("memory search evaluation", () => {
       { id: "N1", q: "purple elephant", kind: "offTopic", accept: [] },
       { id: "N2", q: "green giraffe", kind: "offTopic", accept: [] },
       { id: "P1", q: "cluster autoscaler", kind: "partial", accept: [] },
-    ], { askingRunId: "author_run", absentTerms: new Set(["elephant", "giraffe", "autoscaler"]) });
+    ], { asker: { runId: "author_run", memoryDir: "/m" }, absentTerms: new Set(["elephant", "giraffe", "autoscaler"]) });
     expect(report.questions).toBe(4);
     expect(new Set(askedAs)).toEqual(new Set(["author_run"]));
     expect(report.perQuestion.map(({ id, rank, foundAtSearch }) => ({ id, rank, foundAtSearch }))).toEqual([

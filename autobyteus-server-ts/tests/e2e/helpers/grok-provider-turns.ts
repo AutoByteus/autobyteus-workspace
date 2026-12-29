@@ -155,14 +155,21 @@ export function providerTurns(fixture: Fixture) {
     } finally { fail(); socket.close(); await fixture.stop(run); }
   }, 60000);
 
+  // `gap`: the message is sent while the user's turn still runs, as its command ends. Grok 1 holds it and runs it in the
+  // command's own turn. Grok 2 takes it into the running turn (autobyteus-925), and the command's note follows in a turn
+  // of its own. Without `gap` the message joins the command's turn, on both.
   for (const gap of [false, true]) for (const stop of [false, true]) {
-    it((stop ? "stops" : "answers") + " a message " + (gap ? "waiting at command hand-over" : "joining a command wake"), () =>
+    const taken = gap && unified;
+    it((stop ? "stops" : "answers") + " a message " + (taken ? "taken into the running turn as its command ends"
+      : gap ? "waiting at command hand-over" : "joining a command wake"), () =>
       scenario(async (t, m) => {
         let resume!: (answer: string) => void;
         const hold = new Promise<string>(resolve => { resume = resolve; });
+        const started = gap ? async () => { await pause(3800); return "STARTED"; } : "STARTED";
         try {
-          m.steps.push(background("sleep 2; echo finished"), gap ? async () => { await pause(3800); return "STARTED"; } : "STARTED",
-            () => hold);
+          // The third model request is the one held: the command's own turn, or, when the running turn took the
+          // message, the step of that turn that carries it.
+          m.steps.push(background("sleep 2; echo finished"), started, () => hold);
           t.say("Start job");
           if (gap) {
             await t.until("user turn running", () => m.requests.length === 2);
@@ -170,6 +177,19 @@ export function providerTurns(fixture: Fixture) {
             await t.until("accepted during input", () => t.ofType("AGENT_COMMAND_ACK")
               .filter(f => f.payload.command_type === "SEND_MESSAGE" && f.payload.accepted).length === 2);
             expect(t.frames.filter(ended)).toHaveLength(0);
+          }
+          if (taken) {
+            await t.until("the running turn takes it", () => m.requests.length === 3
+              && t.turn(0).filter(f => f.type === "USER_MESSAGE").length === 2);
+            expect(JSON.stringify(m.requests[2])).toContain("FOLLOW-1");
+            if (!stop) { m.steps.push("AFTER"); resume("ANSWER"); }
+            await t.finish(stop ? 1 : 2, stop);
+            expect(t.turn(0).filter(f => f.type === "SYSTEM_TASK_NOTIFICATION")).toEqual([]);
+            if (stop) return [[2]];
+            t.note(1, completed);
+            expect(contentTextOf(t.turn(0))).toMatch(/STARTED.*ANSWER/s);
+            expect(contentTextOf(t.turn(1))).toContain("AFTER");
+            return [[3], [1]];
           }
           await t.until("command wake", () => m.requests.length === 3 && t.ofType("TURN_STARTED").length === 2);
           if (!gap) await t.join(1, 1);
@@ -181,7 +201,8 @@ export function providerTurns(fixture: Fixture) {
             expect(JSON.stringify(m.requests[3])).toContain("FOLLOW-1");
             expect(contentTextOf(t.turn(1))).toMatch(/NOTED.*ANSWER/s);
           }
-          return [[2], stop ? [] : [1, 1]];
+          // Grok 2 answers the joined message inside the command's prompt (one usage report), Grok 1 as a prompt of its own.
+          return [[2], stop ? [] : unified ? [2] : [1, 1]];
         } finally { resume("UNUSED"); }
       }), 60000);
   }
@@ -198,7 +219,8 @@ export function providerTurns(fixture: Fixture) {
           t.say("Start goal");
           await t.until("second goal prompt", () => m.requests.length === 4 && t.ofType("TURN_STARTED").length === 3);
           await t.join(2, 2);
-          if (!stop) { m.steps.push("FIRST", "SECOND", complete, "DONE"); resume("WORKING"); }
+          // One answer for both messages; the goal's next step closes it.
+          if (!stop) { m.steps.push("FIRST", complete, "DONE"); resume("WORKING"); }
           await t.finish(stop ? 3 : 4, stop);
           for (const index of stop ? [1, 2] : [1, 2, 3]) t.note(index, /Continuing the goal: finish the job/);
           if (stop) {
@@ -208,11 +230,13 @@ export function providerTurns(fixture: Fixture) {
             await t.finish(4);
             return [[2], [1], [], [2]];
           }
-          expect(JSON.stringify(m.requests[4])).toContain("FOLLOW-1");
-          expect(JSON.stringify(m.requests[5])).toContain("FOLLOW-2");
-          expect(contentTextOf(t.turn(2))).toMatch(/WORKING.*FIRST.*SECOND/s);
+          // Both messages reach the model in one request, in order, each once; then the goal continues.
+          const taken = JSON.stringify(m.requests[4]);
+          expect(["FOLLOW-1", "FOLLOW-2"].map(marker => taken.split(marker).length - 1)).toEqual([1, 1]);
+          expect(taken.indexOf("FOLLOW-1")).toBeLessThan(taken.indexOf("FOLLOW-2"));
+          expect(contentTextOf(t.turn(2))).toMatch(/WORKING.*FIRST/s);
           expect(contentTextOf(t.turn(3))).toContain("DONE");
-          return [[2], [1], [1, 1, 1], [2]];
+          return [[2], [1], [2], [2]];
         } finally { resume("UNUSED"); }
       }), 60000);
   }

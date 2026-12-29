@@ -301,16 +301,9 @@ export const useActiveContextStore = defineStore('activeContext', () => {
     const context = activeAgentContext.value;
     _assertContext(context);
 
-    const action = resolveAgentPrimaryAction({
-      hasContext: true,
-      status: context.state.currentStatus,
-      submissionPending: context.submissionPending,
-      interruptPending: context.interruptPending,
-      isUploading: contextFileUploadStore.isUploading,
-      hasDraft: hasSendableDraft(context),
-    });
-    if (action.kind !== 'interrupt') {
-      console.warn(`Interrupt action aborted: Primary action is '${action.kind}'.`);
+    // A Stop depends on the run working, not on what the box holds (autobyteus-925: with a draft its button is Send).
+    if (context.state.currentStatus !== AgentStatus.Running) {
+      console.warn(`Interrupt action aborted: the run is '${context.state.currentStatus}'.`);
       return;
     }
 

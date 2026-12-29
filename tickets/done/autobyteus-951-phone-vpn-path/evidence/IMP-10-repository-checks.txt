@@ -1,0 +1,16 @@
+IMP-10  Repository checks
+Commit: 25c8c9255b (clean working tree but for the handoff being written). Date: 2026-12-26.
+Environment: macOS 26.7.5, under env -i.
+
+pnpm check:test-catalog                 -> exit 0
+  check:test-catalog: 3778 test files in 67 groups, 723 folder lines; OK
+pnpm check:module-cycles --ticket       -> exit 0
+  new reciprocal folder pairs: 0
+  result: no new reciprocal folder pair (exit 0); review: no finding
+bash scripts/check_secrets.sh origin/personal..HEAD -> exit 0
+  secret gate: scanning 20 commit(s) in origin/personal..HEAD
+  secret gate: PASS (no secrets found)
+
+Base: origin/personal moved to 0f25ddf902 (autobyteus-925) after this branch's merge base 8fe116875f.
+git merge-tree: clean; the one file both changed is GLOSSARY.md. Its extension contract versions are still 1-7.
+Not merged here.

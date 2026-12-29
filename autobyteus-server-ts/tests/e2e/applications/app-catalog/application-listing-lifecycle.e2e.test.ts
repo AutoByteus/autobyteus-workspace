@@ -160,6 +160,9 @@ describe("application listing: owner gate, data, restart, busy, refusals, offlin
     publisher.publishListing([publisher.publish(notes11, "1.1.0")]);
     expect((await studio.update()).errors).toBeUndefined();
     expect(await studio.applicationId()).toBe(applicationId);
+    // The application was running, so the Update stopped it first (autobyteus-87): it stays stopped until it is entered.
+    expect((await studio.query(applicationId, "readNotes")).body).toMatchObject({ code: "APPLICATION_STOPPED" });
+    expect((await studio.rest("POST", `/applications/${encodeURIComponent(applicationId)}/backend/ensure-ready`)).body.state).toBe("ready");
     expect((await studio.query(applicationId, "readNotes")).body).toMatchObject({ result: { notes: ["before the update"] } });
     const states = Object.fromEntries((await studio.configuration(applicationId)).body.fields.map((entry: Json) => [entry.field.key, entry.state]));
     expect(states.greeting).toMatchObject({ source: "SAVED", value: "hola" });

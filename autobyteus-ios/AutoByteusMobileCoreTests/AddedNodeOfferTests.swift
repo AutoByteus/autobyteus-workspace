@@ -1,17 +1,17 @@
 import XCTest
 @testable import AutoByteusMobileCore
 
+/// Calls that answer when the test says, oldest first.
+@MainActor
+final class Held<Value: Sendable> {
+    private var waiting: [CheckedContinuation<Value, Never>] = []
+    var count: Int { waiting.count }
+    func wait() async -> Value { await withCheckedContinuation { waiting.append($0) } }
+    func answer(_ value: Value) { waiting.removeFirst().resume(returning: value) }
+}
+
 @MainActor
 final class AddedNodeOfferTests: XCTestCase {
-    /// Calls that answer when the test says, oldest first.
-    @MainActor
-    private final class Held<Value: Sendable> {
-        private var waiting: [CheckedContinuation<Value, Never>] = []
-        var count: Int { waiting.count }
-        func wait() async -> Value { await withCheckedContinuation { waiting.append($0) } }
-        func answer(_ value: Value) { waiting.removeFirst().resume(returning: value) }
-    }
-
     private final class Source: AddedNodeSource, @unchecked Sendable {
         var vpn = true
         let names: Held<String?>
@@ -38,7 +38,8 @@ final class AddedNodeOfferTests: XCTestCase {
     }
 
     private func until(_ condition: () -> Bool) async throws {
-        for _ in 0..<2_000 where !condition() { try await Task.sleep(nanoseconds: 1_000_000) }
+        let deadline = Date().addingTimeInterval(TestLimits.mustHappenSeconds)
+        while !condition() && Date() < deadline { try await Task.sleep(nanoseconds: 1_000_000) }
         XCTAssertTrue(condition())
     }
 
@@ -51,7 +52,7 @@ final class AddedNodeOfferTests: XCTestCase {
         try await look()
         try await pause()
 
-        XCTAssertEqual(states, [.nothing])
+        XCTAssertEqual(states, [.notOnVPN], "told apart from a computer that offers nothing")
         XCTAssertEqual(names.count + limits.count, 0)
     }
 

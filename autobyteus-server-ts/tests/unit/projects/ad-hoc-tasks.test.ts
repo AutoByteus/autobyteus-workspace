@@ -156,15 +156,6 @@ describe("ad-hoc Tasks (no Project)", () => {
     await expect(tasks.linkNewTaskExecution(linked)).rejects.toMatchObject({ code: "TASK_NOT_FOUND" });
   });
 
-  it("works while the Projects migration is pending; Project operations still report it (AC-013)", async () => {
-    const projectTask = await tasks.createTask({ projectId, title: "Project work", description: "Project work" });
-    await fs.writeFile(layout.releasedProjectsFile(), "[]");
-    const { taskId } = await delegate("copy-1");
-    await expect(tasks.updateTaskById({ taskId, status: "DONE" })).resolves.toEqual({ projectId: null, taskId, taskReference: taskId, status: "DONE" });
-    await expect(tasks.updateTaskById({ taskId: projectTask.taskId, status: "DONE" })).rejects.toMatchObject({ code: "PROJECTS_MIGRATION_PENDING" });
-    await expect(tasks.listTasks(projectId)).rejects.toMatchObject({ code: "PROJECTS_MIGRATION_PENDING" });
-  });
-
   it("a permanent run delete removes only that root's ad-hoc Tasks, from the view and from disk (AC-010)", async () => {
     const mine = await delegate("copy-1");
     await tasks.linkNewTaskExecution({ role: "subWork", recipientAddress: "/worker", delegatedFrom: { delegatingRun: { rootSubjectKind: "agent", rootRunId: "copy-1" }, delegatorAgentRunId: "copy-1" }, execution: { agentRunId: "sub-1" } });

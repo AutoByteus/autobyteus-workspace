@@ -1,0 +1,17 @@
+autobyteus-961 UPG-03, round 2: the MERGED build (desktop app 1.5.21-beta.15 built from the clone of 673be21656) started on the
+released app's data folder, engine still 1.0.0; test catalog on 127.0.0.1 listing 2.0.0 packed from E 27a54b9. 2026-12-26.
+
+Screen (UPG-03-round2-merged-app-engine-100-settings.png): Computer Engine 1.0.0, On, "2.0.0 available", button Update to 2.0.0;
+Show settings lists AutoByteus-Shared, team-docs and the computer Research (Plain, team-docs, Stopped).
+The editor of a new agent lists no computer tool and, with engine 1.0.0, nothing to tick.
+
+== Old Names Tester (names the five tools; new run)
+USER: Call list_computers. If you have no such tool, say NO-TOOL and name the tools you do have.
+  search_tools {"query": "list_computers"} -> no computer tool among the matches
+  AGENT: NO-TOOL. Tools I have: run_bash, read_file, edit_file, write_file, search_tools, call_tool, parallel.
+
+== Ticked Tester (extensionIds computer-engine in its definition, as a package sets it)
+USER: Call list_computers. If you have no such tool, say NO-TOOL and name the tools you do have.
+  search_tools {"query": "list_computers"} -> no computer tool among the matches
+  AGENT: NO-TOOL. Tools I have: run_bash, read_file, edit_file, write_file, search_tools, call_tool, multi_tool_use.parallel, delegate_task.
+

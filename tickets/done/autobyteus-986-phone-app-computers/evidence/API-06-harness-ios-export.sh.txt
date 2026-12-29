@@ -1,0 +1,23 @@
+# Check: API-06, API-09 screenshot export
+# Commit: 0f588502d2 (code), ba01e95da3 (HEAD)
+# Environment: macOS 26.6, temporary harness, not part of the repository
+# Date: 2026-12-28
+#!/bin/bash
+# TEMPORARY: copy the kept screenshots of one result bundle into the ticket's evidence, small. Usage: ios-export.sh <result name> <case id>
+NAME=$1; CASE=$2
+W=/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-986-phone-app-computers
+EV=$W/tickets/in-progress/autobyteus-986-phone-app-computers/evidence
+OUT=$(mktemp -d /private/tmp/a986-api/tmp/att.XXXXXX)
+xcrun xcresulttool export attachments --path "/tmp/a986-api/ios-results/$NAME.xcresult" --output-path "$OUT" >/dev/null || exit 1
+python3 -I - "$OUT" "$EV" "$CASE" <<'PY'
+import json,sys,os,re,subprocess
+out,ev,case=sys.argv[1:]
+for t in json.load(open(os.path.join(out,"manifest.json"))):
+    for a in t.get("attachments",[]):
+        human=a.get("suggestedHumanReadableName","")
+        m=re.match(r"(986-ios-[a-z]+-[0-9]+-[a-z-]+?)_\d+_",human)
+        if not m: continue
+        target=os.path.join(ev,f"{case}-{m.group(1)[4:]}.png")
+        subprocess.run(["sips","-Z","900",os.path.join(out,a["exportedFileName"]),"--out",target],check=True,stdout=subprocess.DEVNULL)
+        print(os.path.basename(target))
+PY

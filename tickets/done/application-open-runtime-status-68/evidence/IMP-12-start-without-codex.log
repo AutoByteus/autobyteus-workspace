@@ -1,0 +1,61 @@
+Check: IMP-12
+Command: probes/start-without-check.mts against the built branch server, cases 'Codex missing' and 'Codex not installed yet' only (scripted, no login)
+Commit: 947848aa33 plus the uncommitted change, committed as eca3f6b7fe with the same source and tests
+Environment: Linux, Node 22.23, env -i with a scratch HOME and TMPDIR; no provider keys
+Date: 2026-12-29
+
+--- after-Codex-missing.json
+[
+  {
+    "case": "Codex missing",
+    "subject": "agent",
+    "setup": "RUNNABLE",
+    "setupMs": 12,
+    "opened": 200,
+    "startStatus": 500,
+    "startSeconds": 0.53,
+    "startReply": {
+      "detail": "Codex App Server isn't installed on this node. Install it in Settings → Agent Runtimes."
+    }
+  },
+  {
+    "case": "Codex missing",
+    "subject": "team",
+    "setup": "RUNNABLE",
+    "setupMs": 12,
+    "opened": 200,
+    "startStatus": 500,
+    "startSeconds": 2.801,
+    "startReply": {
+      "detail": "Codex App Server isn't installed on this node. Install it in Settings → Agent Runtimes."
+    }
+  }
+]
+
+--- after-not-installed.json
+[
+  {
+    "case": "Codex not installed yet",
+    "subject": "agent",
+    "setup": "RUNNABLE",
+    "setupMs": 20,
+    "opened": 200,
+    "startStatus": 500,
+    "startSeconds": 0.558,
+    "startReply": {
+      "detail": "Codex App Server isn't installed on this node. Install it in Settings → Agent Runtimes."
+    }
+  },
+  {
+    "case": "Codex not installed yet",
+    "subject": "team",
+    "setup": "RUNNABLE",
+    "setupMs": 20,
+    "opened": 200,
+    "startStatus": 500,
+    "startSeconds": 3.721,
+    "startReply": {
+      "detail": "Codex App Server isn't installed on this node. Install it in Settings → Agent Runtimes."
+    }
+  }
+]

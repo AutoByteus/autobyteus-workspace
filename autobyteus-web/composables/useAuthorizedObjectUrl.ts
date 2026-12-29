@@ -111,93 +111,76 @@ export function useAuthorizedObjectUrl(source: UrlSource, options: Readonly<{ re
   return { resolvedUrl, error, loading, progress, refresh };
 }
 
+/**
+ * Displayable URLs for a list of resources, each published as soon as it is there: the URL itself where no node key is
+ * needed, else an object URL of its bytes. The protected ones are read one after another in listed order, so on a slow
+ * link the first shows first (autobyteus-1002). A changed list reads only what it adds; a changed key reads all again.
+ */
 export function useAuthorizedObjectUrlMap(sourceUrls: () => string[]): {
   resolvedUrlsBySource: Ref<Record<string, string>>;
   errorsBySource: Ref<Record<string, string>>;
   resolveUrl: (sourceUrl: string) => string | null;
-  refresh: () => Promise<void>;
 } {
   const resolvedUrlsBySource = ref<Record<string, string>>({});
   const errorsBySource = ref<Record<string, string>>({});
-  let objectUrls: string[] = [];
-  let loadToken = 0;
   const { activeCredential } = storeToRefs(useMobileNodeSessionStore());
+  let listed: string[] = [];
+  let credential: string | null = null;
+  let sourceBeingRead: string | null = null;
+  /** The current pass over the list; an answer that arrives for an earlier pass is ignored. */
+  let currentPass = 0;
 
-  const clearObjectUrls = (): void => {
-    for (const objectUrl of objectUrls) {
-      revokeObjectUrl(objectUrl);
+  const readInOrder = async (): Promise<void> => {
+    const pass = ++currentPass;
+    for (;;) {
+      const source = listed.find((candidate) => !(candidate in resolvedUrlsBySource.value) && !(candidate in errorsBySource.value));
+      sourceBeingRead = source ?? null;
+      if (!source) return;
+      try {
+        const blob = await fetchAuthorizedResourceBlob(source, {}, credential);
+        if (pass !== currentPass) return;
+        resolvedUrlsBySource.value = { ...resolvedUrlsBySource.value, [source]: URL.createObjectURL(blob) };
+      } catch (fetchError) {
+        if (pass !== currentPass) return;
+        errorsBySource.value = { ...errorsBySource.value, [source]: fetchError instanceof Error ? fetchError.message : String(fetchError) };
+      }
     }
-    objectUrls = [];
   };
 
-  const refresh = async (): Promise<void> => {
-    const currentToken = ++loadToken;
-    const uniqueSources = normalizedSources(sourceUrls());
-    const credentialSnapshot = activeCredential.value;
-    resolvedUrlsBySource.value = {};
-    errorsBySource.value = {};
-    clearObjectUrls();
-
-    const nextResolved: Record<string, string> = {};
-    const nextErrors: Record<string, string> = {};
-    const generationObjectUrls: string[] = [];
-    const cleanStaleGeneration = (): void => {
-      for (const objectUrl of generationObjectUrls) {
-        revokeObjectUrl(objectUrl);
-      }
-    };
-    for (const sourceUrl of uniqueSources) {
-      if (!shouldLoadResourceThroughAuthorizedFetchWithCredential(sourceUrl, credentialSnapshot)) {
-        nextResolved[sourceUrl] = sourceUrl;
-        continue;
-      }
-
-      try {
-        const blob = await fetchAuthorizedResourceBlob(sourceUrl, {}, credentialSnapshot);
-        if (currentToken !== loadToken) {
-          cleanStaleGeneration();
-          return;
-        }
-        const objectUrl = URL.createObjectURL(blob);
-        generationObjectUrls.push(objectUrl);
-        nextResolved[sourceUrl] = objectUrl;
-      } catch (fetchError) {
-        if (currentToken !== loadToken) {
-          cleanStaleGeneration();
-          return;
-        }
-        nextErrors[sourceUrl] = fetchError instanceof Error ? fetchError.message : String(fetchError);
-      }
-    }
-
-    if (currentToken === loadToken) {
-      objectUrls = generationObjectUrls;
-      resolvedUrlsBySource.value = nextResolved;
-      errorsBySource.value = nextErrors;
-    } else {
-      cleanStaleGeneration();
-    }
+  /** Keeps the results of the sources in `kept`, publishes `direct` as they are, and revokes the object URLs dropped. */
+  const publish = (kept: string[], direct: string[]): void => {
+    const pick = (record: Record<string, string>): Record<string, string> =>
+      Object.fromEntries(Object.entries(record).filter(([source]) => kept.includes(source)));
+    const dropped = Object.entries(resolvedUrlsBySource.value).filter(([source, url]) => url !== source && !kept.includes(source));
+    resolvedUrlsBySource.value = { ...pick(resolvedUrlsBySource.value), ...Object.fromEntries(direct.map((source) => [source, source])) };
+    errorsBySource.value = pick(errorsBySource.value);
+    for (const [, objectUrl] of dropped) revokeObjectUrl(objectUrl);
   };
 
   watch(
     [() => JSON.stringify(normalizedSources(sourceUrls())), activeCredential],
     () => {
-      void refresh();
+      const credentialChanged = activeCredential.value !== credential;
+      credential = activeCredential.value;
+      listed = normalizedSources(sourceUrls());
+      publish(
+        credentialChanged ? [] : listed,
+        listed.filter((source) => !shouldLoadResourceThroughAuthorizedFetchWithCredential(source, credential)),
+      );
+      const stillReading = !credentialChanged && sourceBeingRead !== null && listed.includes(sourceBeingRead);
+      if (!stillReading) void readInOrder();
     },
     { immediate: true, flush: 'sync' },
   );
 
   onBeforeUnmount(() => {
-    loadToken += 1;
-    resolvedUrlsBySource.value = {};
-    errorsBySource.value = {};
-    clearObjectUrls();
+    currentPass += 1;
+    publish([], []);
   });
 
   return {
     resolvedUrlsBySource,
     errorsBySource,
     resolveUrl: (sourceUrl: string) => resolvedUrlsBySource.value[sourceUrl] ?? null,
-    refresh,
   };
 }

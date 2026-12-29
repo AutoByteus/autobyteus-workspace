@@ -1,0 +1,134 @@
+--- agy-runtime-stop-recovery-live.e2e.test.ts	2026-12-25 13:03:36
++++ agy-runtime-stop-recovery-live.r4-probe.e2e.test.ts	2026-12-25 13:11:34
+@@ -11,7 +11,7 @@
+ import { appConfigProvider } from "../../../../src/config/app-config-provider.js";
+ import { startStudioE2eRuntimeServer } from "../../helpers/studio-runtime-test-server.js";
+ import { sendE2eSendMessageCommand } from "../../helpers/websocket-command-helpers.js";
+-import { agentStreamFramesOf } from "../../helpers/agent-stream-frames.js";
++import { agentStreamFramesOf, memberStreamPath, waitConnected } from "../../helpers/agent-stream-frames.js";
+ import { flattenE2eConfiguredAgentExecutions } from "../../helpers/team-run-metadata-helpers.js";
+ import { restoreByMemberMessage } from "../../helpers/restore-by-member-message.js";
+ import { AGY_LIVE_MODEL, agentRunLaunch, expectAgyLaunch, requireOfferedAgyModel } from "../../helpers/agy-live-model.js";
+@@ -127,12 +127,32 @@
+     catch (error) { evidence[key] = { error: String(error) }; throw error; }
+   };
+ 
++  /** API/E2E 925 round 4 (temporary): a member's turns, text and tools are only on its own stream (autobyteus-688 C-6). */
++  const mirrorMember = async (runId: string, rootKind: "agent_team" | "agent_org", rootRunId: string,
++    push: (type: string, payload: Json) => void) => {
++    const socket = new WebSocket(`ws://${url.hostname}:${url.port}${memberStreamPath(runId, rootKind, rootRunId)}`);
++    sockets.push(socket);
++    const seen: Array<{ type: string }> = [];
++    socket.on("message", (raw: unknown) => {
++      try {
++        for (const frame of agentStreamFramesOf(JSON.parse(String(raw)))) {
++          seen.push(frame);
++          if (/^(TURN_|SEGMENT_|TOOL_|ERROR$)/.test(frame.type)) push(frame.type, frame.payload);
++        }
++      } catch { /* ignore */ }
++    });
++    await new Promise<void>((resolve, reject) => { socket.once("open", resolve); socket.once("error", reject); });
++    await waitConnected(seen);
++    return socket;
++  };
++
+   // ---- Org GraphQL ----
+   const terminateOrg = async (orgRunId: string) => (await graphql<{ terminateAgentOrgRun: { success: boolean; message: string } }>(
+     "mutation($id: String!) { terminateAgentOrgRun(agentOrgRunId: $id) { success message } }", { id: orgRunId })).terminateAgentOrgRun;
+   /** Restores a stopped Org as the app does: a message to one of its agents on its view (autobyteus-461 CR-461-008). */
+   const restoreOrg = async (orgRunId: string, memberRunId: string) => {
+     await restoreByMemberMessage({ url: String(url).replace(/\/$/, ""), gql: (query, variables) => graphql(query, variables), kind: "org", runId: orgRunId, memberRunId });
++    await wait(30_000); // API/E2E 925 round 4: the restore's own `Continue.` turn ends before the next question
+     return { success: true, message: "", agentOrgRunId: orgRunId };
+   };
+   const orgConfig = async (orgRunId: string) => (await graphql<{ getAgentOrgRunConfig: { isActive: boolean; executionTree: Json } }>(
+@@ -190,6 +210,13 @@
+     const readyDeadline = Date.now() + 15_000;
+     while (Date.now() < readyDeadline && !frames.some((f) => f.type === "ROOT_LIFECYCLE" && f.payload["is_active"] === true)) await wait(100);
+     expect(frames.some((f) => f.type === "ROOT_LIFECYCLE" && f.payload["is_active"] === true), JSON.stringify(frames)).toBe(true);
++    const members = orgMembers((await orgConfig(orgRunId)).executionTree);
++    const mirrors: WebSocket[] = [];
++    for (const member of [members.director, members.worker]) {
++      const memberRunId = String(member["agentRunId"]);
++      mirrors.push(await mirrorMember(memberRunId, "agent_org", orgRunId, (type, payload) => frames.push({ at: Date.now() - t0,
++        type: "ROOT_EXECUTION_EVENT", payload: { event: { kind: "agent_presentation", agent_run_id: memberRunId, message: { type, payload } } } })));
++    }
+     await wait(100);
+     const memberEvent = (f: Frame, runId: string) => {
+       if (f.type !== "ROOT_EXECUTION_EVENT") return null;
+@@ -237,7 +264,7 @@
+         turnEnd: (turnEnd(start, runId)?.["type"] as string | undefined) ?? null,
+         agyGone: agy.length === 1 ? await waitGone(agy[0]!.pid) : null };
+     };
+-    const close = () => { if (socket.readyState === WebSocket.OPEN) socket.close(); };
++    const close = () => { for (const open of [socket, ...mirrors]) if (open.readyState === WebSocket.OPEN) open.close(); };
+     return { frames, ask, stopMidTurn, close, command, ack };
+   };
+ 
+@@ -505,6 +532,9 @@
+         });
+         await new Promise<void>((resolve, reject) => { socket.once("open", resolve); socket.once("error", reject); });
+         await wait(500);
++        const mirrors: WebSocket[] = [];
++        for (const memberRunId of [alpha, beta]) mirrors.push(await mirrorMember(memberRunId, "agent_team", teamRunId,
++          (type, payload) => frames.push({ at: Date.now(), type, payload: { ...payload, agent_run_id: memberRunId } })));
+         const ask = async (runId: string, content: string) => {
+           const start = frames.length;
+           sendE2eSendMessageCommand(socket, { agent_run_id: runId, content });
+@@ -516,7 +546,7 @@
+             .map((f) => String(f.payload["delta"] ?? "")).join("");
+           return { end: end()?.type ?? null, endPayload: end()?.payload ?? null, text };
+         };
+-        return { ask, close: () => socket.close() };
++        return { ask, close: () => { for (const open of [socket, ...mirrors]) open.close(); } };
+       };
+ 
+       const code = `CODE-A-${randomUUID().slice(0, 8)}`;
+@@ -550,6 +580,7 @@
+       // Restores the stopped team as the app does: a message to one of its members on its view (autobyteus-461 CR-461-008).
+       const restoreTeam = async () => {
+         await restoreByMemberMessage({ url: String(url).replace(/\/$/, ""), gql: (query, variables) => graphql(query, variables), kind: "team", runId: teamRunId, memberRunId: alpha });
++        await wait(30_000); // API/E2E 925 round 4: the restore's own `Continue.` turn ends before the next question
+         return { success: true, message: "", teamRunId };
+       };
+       const restored = await record(evidence, "restore", restoreTeam);
+@@ -568,14 +599,27 @@
+         const terminating = graphql<{ terminateAgentTeamRun: { success: boolean; message: string } }>(
+           "mutation($id: String!) { terminateAgentTeamRun(teamRunId: $id) { success message } }", { id: teamRunId });
+         await wait(20);
+-        const restoring = restoreTeam();
+-        const [t, r] = await Promise.all([terminating, restoring]);
+-        return { terminate: t.terminateAgentTeamRun, restore: r, activeAfter: (await teamConfig()).isActive };
++        const issued = Date.now(); let terminateDoneMs = -1; let helperDoneMs = -1;
++        const terminated = terminating.then((value) => { terminateDoneMs = Date.now() - issued; return value; });
++        // As the suite calls it (no added wait here): when does the helper return, and when is the Terminate done?
++        const restoring = restoreByMemberMessage({ url: String(url).replace(/\/$/, ""), gql: (query, variables) => graphql(query, variables), kind: "team", runId: teamRunId, memberRunId: alpha })
++          .then(() => { helperDoneMs = Date.now() - issued; return { success: true, message: "", teamRunId }; });
++        const [t, r] = await Promise.all([terminated, restoring]);
++        const activeAfter = (await teamConfig()).isActive;
++        return { terminate: t.terminateAgentTeamRun, restore: r, activeAfter, terminateDoneMs, helperDoneMs };
+       });
+       expect(race.terminate.success, race.terminate.message).toBe(true);
+       expect(race.restore.message ?? "").not.toMatch(/already managed/i);
+       expect(race.restore.success, race.restore.message).toBe(true);
+-      expect(race.activeAfter).toBe(true);
++      // After the Terminate is done, one more message restores the Team and the member still has its conversation.
++      await restoreTeam();
++      evidence.activeAfterLaterRestore = (await teamConfig()).isActive;
++      expect(evidence.activeAfterLaterRestore).toBe(true);
++      team = await openTeam();
++      const recallAgain = await record(evidence, "recallAfterRace", () => team.ask(alpha,
++        "Which code did I ask you to remember earlier in this conversation? Reply with the code only."));
++      expect(recallAgain.text).toContain(code);
++      team.close();
+       evidence.result = "Pass";
+     } catch (error) {
+       evidence.result = "Fail"; evidence.error = String(error); throw error;
+@@ -728,6 +772,7 @@
+       });
+       await new Promise<void>((resolve, reject) => { socket.once("open", resolve); socket.once("error", reject); });
+       await wait(500);
++      await mirrorMember(alpha, "agent_team", teamRunId, (type, payload) => frames.push({ at: Date.now(), type, payload: { ...payload, agent_run_id: alpha } }));
+       const until = async (predicate: () => boolean, ms: number) => {
+         const deadline = Date.now() + ms;
+         while (Date.now() < deadline && !predicate()) await wait(100);

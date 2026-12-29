@@ -4,7 +4,8 @@
  * Reentry (package reload, repair) recovers bindings, makes the application ACTIVE with its worker stopped, resumes
  * pending-event dispatch and opens its tools; the worker starts on demand, so its own host calls on start are
  * admitted. A live catalog change that finds an application not ready (a definition error: an agent names a tool that is
- * not registered) quarantines it with its readiness reason; a host issue (Codex signed out) never does (autobyteus-55).
+ * not registered) quarantines it with its readiness reason; a runtime that cannot run (Codex signed out) never does
+ * (autobyteus-55), and its setup reads as usual, without asking it (autobyteus-68).
  *
  * Real studio server over HTTP, started without the package. A copy of the Brief Studio sample application (its
  * importable package, built by `pnpm -C autobyteus-server-ts test:integration:prepare`) is imported through GraphQL, reloaded
@@ -18,9 +19,10 @@
  *   signed out (available, its setup served), then sign-in and repair; RE-03b a definition error quarantines with its
  *   reason, and fixing it and repairing returns the application to ACTIVE; RE-04 the application's worker crashes (the
  *   real worker process is killed): a repair resets it to stopped and the application is usable again; RE-05 a run event
- *   recorded while the application is quarantined (a package reload with a definition error, then the drafting run's
- *   runtime process dies) is dispatched once a repair makes it ACTIVE: the dispatch drain starts the worker and the brief
- *   shows the event.
+ *   recorded while the application is quarantined (its worker has crashed, then a package reload with a definition error,
+ *   then the drafting run's runtime process dies) is dispatched once a repair makes it ACTIVE: the dispatch drain starts
+ *   the worker and the brief shows the event. The crash comes first because a reload stops a running application, and its
+ *   runs with it (autobyteus-87).
  *
  * Command (resolved temp HOME, TESTING.md):
  *   env -i PATH="$PATH" HOME="$(cd "$(mktemp -d)" && pwd -P)" TMPDIR="$TMPDIR" \
@@ -174,9 +176,7 @@ describe("Application reload and repair (real studio server, Brief Studio, scrip
       const { applicationId } = imported;
       const served = await rest("GET", `/applications/${encodeURIComponent(applicationId)}/execution-resource-configurations`);
       expect(served.status, brief(served.body)).toBe(200);
-      expect(served.body.readiness.status).toBe("HOST_REQUIREMENT_MISSING");
-      expect(served.body.readiness.issues.map((entry: any) => entry.message))
-        .toEqual(["/", "/researcher", "/writer"].map(() => "Codex App Server authentication is unavailable: no logged-in account."));
+      expect(served.body.readiness, brief(served.body.readiness)).toEqual({ status: "RUNNABLE", issues: [] });
 
       states.set("codex-account", "signedIn");
       const repaired = await repair(applicationId);
@@ -241,6 +241,10 @@ describe("Application reload and repair (real studio server, Brief Studio, scrip
     await until(readBrief, (value) => value?.latestRunId === runId && value?.latestBindingStatus === "ATTACHED", "the brief records the live run");
     // The drafting run's Codex runtime: the app-server process this server started for the run.
     const runtimePids = await until(async () => childPids("app-server").filter((pid) => !before.has(pid)), (pids) => pids.length === 1, "the run's runtime process");
+
+    // The application is off when its package changes, so its run stays alive: a running one would be stopped first.
+    process.kill(workerPids()[0]!, "SIGKILL");
+    await until(() => status(applicationId), (value) => value.state === "failed", "worker reported failed");
 
     try {
       // A package reload with a definition error quarantines the application with its reason.

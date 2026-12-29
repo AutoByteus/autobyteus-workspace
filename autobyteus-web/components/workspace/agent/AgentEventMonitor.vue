@@ -73,6 +73,8 @@ import { useEarlierHistory } from '~/services/agentStreaming/earlierHistory';
 import type { AgentContext } from '~/types/agent/AgentContext';
 import type { AgentRunReadSubject } from '~/types/agent/agentRunReadSubject';
 import { FILE_ON_OTHER_NODE_MESSAGE_KEY, RUN_VIEW_FILES_KEY, remoteRunFileNode } from '~/composables/remoteRuns/remoteRunFile';
+import { resolveConversationImage } from '~/utils/eventMonitorFilePaths/conversationImage';
+import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore';
 import { useLocalization } from '~/composables/useLocalization';
 import { usePersonProfileStore } from '~/stores/personProfileStore';
 
@@ -97,6 +99,7 @@ const props = defineProps<{
 }>();
 
 const activityStore = useAgentActivityStore();
+const windowNodeContextStore = useWindowNodeContextStore();
 const effectiveRunId = computed(() => props.runId || props.conversation.id);
 // The person's picture beside their messages (autobyteus-674 W-3), read once per page. `UserMessage` shows it only on a
 // message this node's person wrote: in a run another node runs, the message that node marks as this node's owner's
@@ -121,13 +124,17 @@ const earlier = useEarlierHistory({ context: () => props.historyContext ?? null,
 
 const { t } = useLocalization();
 // A path attachment of a message in a remote run is on that run's node: this status line says so and nothing is read
-// (autobyteus-471 REQ-003). File links decide the same in `useEventMonitorFilePreview`.
+// (autobyteus-471 REQ-003). File links decide the same in `useEventMonitorFilePreview`, pictures in the resolver here.
 provide(RUN_VIEW_FILES_KEY, {
   refuseRemoteRunPath: () => {
     const node = remoteRunFileNode(effectiveRunId.value);
     if (node) filePreviewStatus.value = t(FILE_ON_OTHER_NODE_MESSAGE_KEY, { node });
     return node !== null;
   },
+  imageResourceResolver: (source) => resolveConversationImage(source, {
+    restBaseUrl: windowNodeContextStore.boundEndpoints.rest,
+    onOtherNode: peerRunNode.value !== null,
+  }),
 });
 const handleFilePathAction = async (action: ConversationFileLink): Promise<void> => {
   // Keep the launcher effect boundary out of Markdown rendering and passive

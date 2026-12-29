@@ -1,0 +1,17 @@
+Cases: API-25 (AC-006): the port was never reached from outside
+Commit: AutoByteus 8438cb6123 (product code 1623e3391a), extension a2e9622, program 00d00b5 (0.2.0)
+Environment: a fresh node built from this branch on 127.0.0.1 with its own data folder and a made-up computer name ("Home Mac") and LAN
+address; the web page in headless Chrome with a stand-in for the desktop shell; my own Android 35 emulator (virtual camera), WireGuard
+1.0.20260315, AutoByteus debug build of this branch. Codes were scanned by the emulator camera from pictures kept only in a scratch
+folder; no code, key or address of this Mac is written here.
+Date: 2026-12-26
+
+Panel: "UDP port 47954 may still be closed: no device has come in from outside yet. How to open it".
+"How to open it" opened in the panel: "Open UDP port 47954 | At home: in your router, forward it to this computer, <stand-in LAN
+address>. | On a cloud server: allow it in your provider's firewall. | Already used on your router? Change the port | The first device
+that connects shows that it works. This Mac may then ask whether “autobyteus-vpn” may accept incoming connections. Click Allow."
+"Change the port" inside the panel, 47954 to 47955: the panel stayed open with a new WireGuard code for port 47955; the list rows
+showed "Old address / New code", with the note "... don't know the change yet. Give each a new code above."
+Not run here: "the warning is gone after a phone came in from outside" needs a public source address, which only the tests can give
+(IMP-01: TestAPortIsProvenOnlyByADeviceThatReachedIt; IMP-02/IMP-11: the extension page's tests with portProven true).
+No picture: the panel shows the stand-in LAN address.

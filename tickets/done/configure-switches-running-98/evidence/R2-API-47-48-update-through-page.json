@@ -1,0 +1,305 @@
+{
+ "startedAt": "2026-12-27T07:06:18.042Z",
+ "commit": "166ef48ef6",
+ "steps": {
+  "API-47": {
+   "working": {
+    "probe": {
+     "model": "B",
+     "working": true,
+     "ended": false,
+     "notices": []
+    },
+    "helper": {
+     "model": "B",
+     "working": true,
+     "ended": false,
+     "notices": []
+    }
+   },
+   "message": "Saved. 1 conversation switches when its agent has finished.",
+   "afterSave": {
+    "probe": {
+     "model": "B",
+     "working": true,
+     "ended": false,
+     "notices": []
+    },
+    "helper": {
+     "model": "B",
+     "working": true,
+     "ended": false,
+     "notices": []
+    }
+   },
+   "asked": [
+    "unchecked",
+    "replace",
+    "says it stops the application"
+   ],
+   "reopened": {
+    "status": "ATTACHED"
+   },
+   "members": "ATTACHED",
+   "probe": {
+    "model": "A",
+    "working": false,
+    "ended": false,
+    "notices": [
+     "MODEL_CHANGED"
+    ],
+    "reply": "ECHO:\"[System: runtime hand-over]\\nAnother agent worked on this run before you and kept a work journal as it went. You a",
+    "askedRuntimeB": false,
+    "handOver": null
+   },
+   "helper": {
+    "model": "C",
+    "working": false,
+    "ended": false,
+    "notices": [],
+    "reply": "ECHO:\"Q95 ECHO_INPUT\"",
+    "askedRuntimeB": false,
+    "handOver": null
+   },
+   "helperChat": {
+    "header": "Retiring test model Antigravity CLI",
+    "notices": 0
+   }
+  },
+  "API-48": {
+   "ended": true,
+   "asked": [
+    "unchecked",
+    "replace",
+    "says it stops the application"
+   ],
+   "beforeSave": [
+    "TERMINATED"
+   ],
+   "message": "Saved. 1 conversation switched.",
+   "reopened": {
+    "status": "ATTACHED"
+   },
+   "probe": {
+    "model": "A",
+    "working": false,
+    "ended": false,
+    "notices": [
+     "MODEL_CHANGED"
+    ],
+    "reply": "ECHO:\"[System: runtime hand-over]\\nAnother agent worked on this run before you and kept a work journal as it went. You a",
+    "askedRuntimeB": false,
+    "handOver": null
+   },
+   "helper": {
+    "model": "A",
+    "working": false,
+    "ended": false,
+    "notices": [],
+    "reply": "ECHO:\"Q99 ECHO_INPUT\"",
+    "askedRuntimeB": false,
+    "handOver": null
+   },
+   "checker": {
+    "model": "A",
+    "working": false,
+    "ended": false,
+    "notices": [],
+    "reply": "ECHO:\"Q100 ECHO_INPUT\"",
+    "askedRuntimeB": false,
+    "handOver": null
+   },
+   "helperChat": {
+    "header": "Gemini test Antigravity CLI"
+   }
+  }
+ },
+ "checks": [
+  {
+   "case": "API-47",
+   "name": "the team works on the old model while the Save waits",
+   "result": "Pass",
+   "found": {
+    "message": "Saved. 1 conversation switches when its agent has finished.",
+    "working": {
+     "probe": {
+      "model": "B",
+      "working": true,
+      "ended": false,
+      "notices": []
+     },
+     "helper": {
+      "model": "B",
+      "working": true,
+      "ended": false,
+      "notices": []
+     }
+    },
+    "afterSave": {
+     "probe": {
+      "model": "B",
+      "working": true,
+      "ended": false,
+      "notices": []
+     },
+     "helper": {
+      "model": "B",
+      "working": true,
+      "ended": false,
+      "notices": []
+     }
+    }
+   }
+  },
+  {
+   "case": "API-47",
+   "name": "after the update through the page, the unchanged member answers on the saved model (AC-018)",
+   "result": "Pass",
+   "found": {
+    "model": "A",
+    "working": false,
+    "ended": false,
+    "notices": [
+     "MODEL_CHANGED"
+    ],
+    "reply": "ECHO:\"[System: runtime hand-over]\\nAnother agent worked on this run before you and kept a work journal as it went. You a",
+    "askedRuntimeB": false,
+    "handOver": null
+   }
+  },
+  {
+   "case": "API-47",
+   "name": "the agent that replaced a member starts as any member that joins, on its own default: not on that Save, with no switch row and no hand-over (AC-018)",
+   "result": "Pass",
+   "found": {
+    "helper": {
+     "model": "C",
+     "working": false,
+     "ended": false,
+     "notices": [],
+     "reply": "ECHO:\"Q95 ECHO_INPUT\"",
+     "askedRuntimeB": false,
+     "handOver": null
+    },
+    "chat": {
+     "header": "Retiring test model Antigravity CLI",
+     "notices": 0
+    }
+   }
+  },
+  {
+   "case": "API-47",
+   "name": "no browser error",
+   "result": "Pass",
+   "found": []
+  },
+  {
+   "case": "API-48",
+   "name": "an ended conversation of the team: Configure says it switched (AC-019)",
+   "result": "Pass",
+   "found": {
+    "ended": true,
+    "message": "Saved. 1 conversation switched.",
+    "beforeSave": [
+     "TERMINATED"
+    ]
+   }
+  },
+  {
+   "case": "API-48",
+   "name": "continued, the unchanged, the replaced and the added member all answer on the saved model (AC-019)",
+   "result": "Pass",
+   "found": {
+    "ended": true,
+    "asked": [
+     "unchecked",
+     "replace",
+     "says it stops the application"
+    ],
+    "beforeSave": [
+     "TERMINATED"
+    ],
+    "message": "Saved. 1 conversation switched.",
+    "reopened": {
+     "status": "ATTACHED"
+    },
+    "probe": {
+     "model": "A",
+     "working": false,
+     "ended": false,
+     "notices": [
+      "MODEL_CHANGED"
+     ],
+     "reply": "ECHO:\"[System: runtime hand-over]\\nAnother agent worked on this run before you and kept a work journal as it went. You a",
+     "askedRuntimeB": false,
+     "handOver": null
+    },
+    "helper": {
+     "model": "A",
+     "working": false,
+     "ended": false,
+     "notices": [],
+     "reply": "ECHO:\"Q99 ECHO_INPUT\"",
+     "askedRuntimeB": false,
+     "handOver": null
+    },
+    "checker": {
+     "model": "A",
+     "working": false,
+     "ended": false,
+     "notices": [],
+     "reply": "ECHO:\"Q100 ECHO_INPUT\"",
+     "askedRuntimeB": false,
+     "handOver": null
+    },
+    "helperChat": {
+     "header": "Gemini test Antigravity CLI"
+    }
+   }
+  },
+  {
+   "case": "API-48",
+   "name": "no browser error",
+   "result": "Pass",
+   "found": []
+  }
+ ],
+ "browserErrors": [],
+ "error": null,
+ "sdk": {
+  "bundledFrom": "the worktree source",
+  "version": "0.7.0",
+  "followsAfterPick": true
+ },
+ "models": {
+  "A": "antigravity_cli gemini-3.8-flash-low",
+  "C": "antigravity_cli second-test-model",
+  "B": "autobyteus second-runtime-model:lmstudio@<stand-in>"
+ },
+ "sockets": [
+  {
+   "socket": 1,
+   "opened": "07:08:38.986",
+   "closed": null
+  },
+  {
+   "socket": 2,
+   "opened": "07:08:51.772",
+   "closed": null
+  },
+  {
+   "socket": 3,
+   "opened": "07:09:50.294",
+   "closed": "07:09:53.115"
+  },
+  {
+   "socket": 4,
+   "opened": "07:10:58.160",
+   "closed": null
+  }
+ ],
+ "cleanup": {
+  "frontend": "stopped",
+  "backend": "stopped"
+ }
+}

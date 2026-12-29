@@ -1,0 +1,29 @@
+Check: IMP-16
+Command: scripts/check_licensing.py; scripts/check_repository_artifact_hygiene.py; pnpm check:test-catalog; scripts/check_secrets.sh; pnpm check:module-cycles --ticket
+Commit: 1b9945bfa5
+Environment: Linux 7.0.0-48-generic, Node 22.23.2, env -i with a short scratch HOME and TMPDIR, umask 022
+Date: 2026-12-26
+Excerpt; the full logs are in the implementer's scratch folder, not committed.
+
+--- crr-licensing.log
+Licensing is consistent.
+Tracked files scanned: 10486
+--- crr-hygiene.log
+Repository artifact hygiene check passed.
+--- crr-catalog.log
+> autobyteus-workspace@ check:test-catalog <worktree>
+> node scripts/test-catalog/check.mjs
+check:test-catalog: 3822 test files in 66 groups, 724 folder lines; OK
+--- crr-secrets.log
+secret gate: scanning 19 commit(s) in origin/personal..HEAD
+secret gate: PASS (no secrets found)
+--- crr-cycles.log
+new reciprocal folder pairs: 0
+review: cyclic groups new, enlarged, merged, or with a new internal edge (membership, not size) (3)
+    new edge inside the group: application-agent-streaming -> agent-collaboration  T/V/D 0/1/0  autobyteus-server-ts/src/application-agent-streaming/services/application-agent-stream-runtime-source.ts:5 -> autobyteus-server-ts/src/agent-col
+    new edge inside the group: application-agent-streaming/services -> agent-collaboration/domain  T/V/D 0/1/0  autobyteus-server-ts/src/application-agent-streaming/services/application-agent-stream-runtime-source.ts:5 -> autobyteus-server-
+    new edge inside the group: application-orchestration/domain -> agent-collaboration/domain  T/V/D 0/1/0  autobyteus-server-ts/src/application-orchestration/domain/models.ts:12 -> autobyteus-server-ts/src/agent-collaboration/domain/agent-
+    new edge inside the group: application-agent-streaming/services -> agent-collaboration/domain  T/V/D 0/1/0  autobyteus-server-ts/src/application-agent-streaming/services/application-agent-stream-runtime-source.ts:5 -> autobyteus-server-
+    new edge inside the group: application-orchestration/domain -> agent-collaboration/domain  T/V/D 0/1/0  autobyteus-server-ts/src/application-orchestration/domain/models.ts:12 -> autobyteus-server-ts/src/agent-collaboration/domain/agent-
+result: no new reciprocal folder pair (exit 0)
+review: 3 finding(s) above need a recorded disposition; they do not change the exit status

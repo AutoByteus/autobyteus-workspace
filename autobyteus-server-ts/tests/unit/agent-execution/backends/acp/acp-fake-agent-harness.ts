@@ -41,6 +41,12 @@ export const fakeAcpLaunchProfile = (agentLabel: string, fixtureEnv: () => Recor
 export const readFixture = (name: string): FixtureRow[] =>
   fs.readFileSync(path.join(GROK_ACP_FIXTURES, `${name}.jsonl`), "utf8").split("\n").filter(Boolean).map((line) => JSON.parse(line));
 
+/** The recorded handshake as Grok 2 answers it: the first version that takes a message into a running turn. */
+export const readGrok2Handshake = (): FixtureRow[] => readFixture("handshake").map((row) =>
+  row.dir === "in" && row.msg.result?.protocolVersion
+    ? { ...row, msg: { ...row.msg, result: { ...row.msg.result, _meta: { ...row.msg.result._meta, agentVersion: "2.0.25" } } } }
+    : row);
+
 /** Recorded session id of a fixture (from its `session/new` result or `session/load` request). */
 export const fixtureSessionId = (name: string): string => {
   for (const { dir, msg } of readFixture(name)) {

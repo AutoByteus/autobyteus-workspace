@@ -1,0 +1,9 @@
+(version 1)
+(allow default)
+(deny network-outbound (remote ip "*:*"))
+(allow network-outbound (remote ip "localhost:*"))
+
+(deny file-read* file-write* (subpath "<home>/.gemini") (subpath "<home>/.claude") (literal "<home>/.claude.json") (subpath "<home>/.codex") (subpath "<home>/.grok") (subpath "<home>/Library/Keychains") (subpath "<home>/.autobyteus") (subpath "<home>/.autobyteus-test") (subpath "<home>/Library/Application Support/Antigravity"))
+(deny file-write* (subpath "<home>/.local") (subpath "<home>/Library"))
+(deny process-exec (literal "/usr/bin/security") (literal "/usr/bin/open"))
+(deny mach-lookup (global-name "com.apple.securityd") (global-name "com.apple.SecurityServer") (global-name "com.apple.coreservices.launchservicesd"))

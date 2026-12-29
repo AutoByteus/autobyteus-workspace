@@ -74,7 +74,7 @@ export class ConfiguredAgentExecutionHandle implements RetainedAgentExecutionCon
     memoryPlacement: AgentRunMemoryPlacement;
     execution: ConfiguredAgentExecutionSpec;
     activationMode: ConfiguredAgentActivationMode;
-    memberExecutionContext: MemberExecutionContext;
+    buildMemberExecutionContext(): Promise<MemberExecutionContext>; // what this member is told, read anew at each start
     applicationExecutionContext?: ApplicationExecutionContext | null;
     /** The root Team run whose Project its members are told (DS-005); absent for task agents and Org members. */
     projectRunRoot?: RunProjectRoot | null;
@@ -91,9 +91,6 @@ export class ConfiguredAgentExecutionHandle implements RetainedAgentExecutionCon
     this.physicalScope = createRootExecutionPhysicalScope(options.physicalScope);
     if (!sameRootExecutionIdentity(this.identity.root, this.physicalScope.root)) {
       throw new Error("Agent identity and physical scope must belong to the same root.");
-    }
-    if (!sameCollaborationMemberExecutionIdentity(this.identity, options.memberExecutionContext.identity)) {
-      throw new Error("Agent identity and member context must identify the same execution.");
     }
     if (!options.callbacks || typeof options.callbacks.publishAgentEvent !== "function"
       || typeof options.callbacks.commitPlatformBindingChange !== "function") {
@@ -229,7 +226,7 @@ export class ConfiguredAgentExecutionHandle implements RetainedAgentExecutionCon
    */
   async releaseRuntimeForUserStop(): Promise<AgentOperationResult> {
     const hadRuntime = Boolean(this.agentRun || this.activationOperation);
-    if (this.agentRun?.isActive()) await this.agentRun.interrupt().catch(() => undefined);
+    if (this.agentRun?.isActive()) await this.manager.interruptWithLimit(this.agentRun);
     const result = await this.releaseRuntime(false);
     if (result.accepted && hadRuntime) this.publishStatus();
     return result;
@@ -239,7 +236,7 @@ export class ConfiguredAgentExecutionHandle implements RetainedAgentExecutionCon
     return this.activationFence.runHoldingInputs(() => this.readinessAttempt, async () => {
       const run = this.agentRun;
       if (!run?.isActive() || !isOnOutdatedAccount(run)) return { accepted: true };
-      await this.manager.interruptForAccountChange(run);
+      await this.manager.interruptWithLimit(run);
       const result = await this.releaseRuntime(false);
       if (result.accepted) this.publishStatus();
       return result;
@@ -470,6 +467,10 @@ export class ConfiguredAgentExecutionHandle implements RetainedAgentExecutionCon
         );
       }
     }
+    const memberExecutionContext = await this.options.buildMemberExecutionContext();
+    if (!sameCollaborationMemberExecutionIdentity(this.identity, memberExecutionContext.identity)) {
+      throw new Error("Agent identity and member context must identify the same execution.");
+    }
     return new AgentRunConfig({
       agentDefinitionId: execution.agentDefinitionId,
       llmModelIdentifier: execution.llmModelIdentifier,
@@ -478,7 +479,7 @@ export class ConfiguredAgentExecutionHandle implements RetainedAgentExecutionCon
       memoryDir: this.memoryDir(),
       llmConfig: execution.llmConfig as Record<string, unknown> | null,
       runtimeKind: execution.runtimeKind,
-      memberExecutionContext: this.options.memberExecutionContext,
+      memberExecutionContext,
       applicationExecutionContext: this.options.applicationExecutionContext ?? null,
       project: this.options.projectRunRoot ? await readRunProjectContext(this.options.projectRunRoot) : null,
     });
@@ -505,8 +506,8 @@ export class ConfiguredAgentExecutionHandle implements RetainedAgentExecutionCon
   private get manager(): AgentRunManager { return this.options.agentRunManager ?? AgentRunManager.getInstance(); }
 
   /**
-   * A run the manager no longer publishes died and was already removed (with its resources released)
-   * on inactive discovery, so it has nothing left to fence or terminate.
+   * A run the manager no longer gives out died and was removed on inactive discovery, or is ending in
+   * its own stop, which releases its resources: either way it has nothing left to fence or terminate.
    */
   private isStale(run: AgentRun): boolean {
     try {

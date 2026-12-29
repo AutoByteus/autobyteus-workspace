@@ -1,0 +1,40 @@
+# API-22: control, the same file with the 6 changed runtime files at base a7fef927d4 in dist
+# command: pnpm -C autobyteus-server-ts exec vitest run tests/e2e/applications/app-runtime/application-tools-after-error.e2e.test.ts --no-watch; env -i, TMPDIR on tmpfs, Node v22.23.2, Linux; 2026-12-26 18:08
+# commit: 559289209d plus the uncommitted test file
+
+TAE-5: RUN_FAILED journalled; while the helper's model call is held the binding reads {"status":"FAILED","lastErrorMessage":"400 The scripted model refuses this turn."}
+     ✓ TAE-1 single agent: after an error the runtime mends, the application's tool runs; ATTACHED, no RUN_FAILED (AC-002) 188ms
+     × TAE-2 single agent: after failed turns the application's tool runs and the binding is ATTACHED again (AC-004) 90100ms
+     × TAE-3 team: after an error the runtime mends, the application's tool runs; ATTACHED, no RUN_FAILED (AC-001) 90249ms
+     × TAE-4 team: after failed turns the application's tool runs and the binding is ATTACHED again (AC-003) 116ms
+     × TAE-5 team: one member fails while the other is in its turn; the other's tool runs and the run is attached again (AC-005) 90376ms
+     × TAE-6 team: a member's turn cannot save its memory; told once, the next message is answered and the run is attached (AC-011) 90245ms
+     × TAE-7 single agent: a turn cannot save its memory; told once, the next message is answered and the run is attached (AC-011) 90228ms
+     × TAE-8 team: a member's compaction pauses, is retried and pauses again, then succeeds; told for each pause, attached after (AC-010) 90144ms
+ FAIL  tests/e2e/applications/app-runtime/application-tools-after-error.e2e.test.ts > an application's tools after an error, on a real node (autobyteus-97) > TAE-2 single agent: after failed turns the application's tool runs and the binding is ATTACHED again (
+Error: Timed out: the tool result of solo-ok1; got ["Error: Error executing tool 'record_result' (ID: call-5): ApplicationAgentToolError: Application tool execution failed."]; …
+ FAIL  tests/e2e/applications/app-runtime/application-tools-after-error.e2e.test.ts > an application's tools after an error, on a real node (autobyteus-97) > TAE-3 team: after an error the runtime mends, the application's tool runs; ATTACHED, no RUN_FAILED (AC
+Error: Timed out: the tool result of pair-mend; got ["Error: Tool 'no_such_tool' not found or configured for agent 'lead_399d1d1e5d184801b5c94b13b4c70274'.","Error: Error executing tool 'record_result' (ID: call-8): ApplicationAgentToolError: Application tool 
+ FAIL  tests/e2e/applications/app-runtime/application-tools-after-error.e2e.test.ts > an application's tools after an error, on a real node (autobyteus-97) > TAE-4 team: after failed turns the application's tool runs and the binding is ATTACHED again (AC-003)
+AssertionError: expected [ 'RUN_STARTED', 'RUN_FAILED', …(1) ] to deeply equal [ 'RUN_STARTED', 'RUN_FAILED' ]
+ FAIL  tests/e2e/applications/app-runtime/application-tools-after-error.e2e.test.ts > an application's tools after an error, on a real node (autobyteus-97) > TAE-5 team: one member fails while the other is in its turn; the other's tool runs and the run is atta
+Error: Timed out: the tool result of helper; got ["Error: Error executing tool 'record_result' (ID: call-12): ApplicationAgentToolError: Application tool execution failed."]; …
+ FAIL  tests/e2e/applications/app-runtime/application-tools-after-error.e2e.test.ts > an application's tools after an error, on a real node (autobyteus-97) > TAE-6 team: a member's turn cannot save its memory; told once, the next message is answered and the ru
+Error: Timed out: the RUN_FAILED of pair-disk; logs: 6
+ FAIL  tests/e2e/applications/app-runtime/application-tools-after-error.e2e.test.ts > an application's tools after an error, on a real node (autobyteus-97) > TAE-7 single agent: a turn cannot save its memory; told once, the next message is answered and the run
+Error: Timed out: the RUN_FAILED of solo-disk; logs: eys for emit: agent_id,payload
+ FAIL  tests/e2e/applications/app-runtime/application-tools-after-error.e2e.test.ts > an application's tools after an error, on a real node (autobyteus-97) > TAE-8 team: a member's compaction pauses, is retried and pauses again, then succeeds; told for each pa
+Error: Timed out: the tool result of cmp-history1; got ["Error: Error executing tool 'record_result' (ID: call-16): ApplicationAgentToolError: Application tool execution failed."]; …
+ Test Files  1 failed (1)
+      Tests  7 failed | 1 passed (8)
+   Duration  627.12s (transform 320ms, setup 344ms, import 69ms, tests 570.57s, environment 0ms)
+exit 1
+
+## TAE-8 alone at base (vitest -t TAE-8), so it does not inherit the team binding left FAILED by earlier tests; 2026-12-26 18:21
+     × TAE-8 team: a member's compaction pauses, is retried and pauses again, then succeeds; told for each pause, attached after (AC-010) 4721ms
+ FAIL  tests/e2e/applications/app-runtime/application-tools-after-error.e2e.test.ts > an application's tools after an error, on a real node (autobyteus-97) > TAE-8 team: a member's compaction pauses, is retried and pauses again, then succeeds; told for each pa
+AssertionError: expected { status: 'FAILED', …(1) } to deeply equal { status: 'FAILED', …(1) }
+ Test Files  1 failed (1)
+      Tests  1 failed | 7 skipped (8)
+   Duration  102.99s (transform 628ms, setup 627ms, import 108ms, tests 33.18s, environment 0ms)
+exit 1

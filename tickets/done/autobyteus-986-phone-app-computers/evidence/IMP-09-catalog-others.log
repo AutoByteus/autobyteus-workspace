@@ -1,0 +1,37 @@
+Check: IMP-09
+Command: the catalog group "others": node --test <script tests>; pnpm -C autobyteus-server-ts exec vitest run <the 38 files of the group> --no-watch; pnpm -C autobyteus-web test:nuxt scripts/__tests__/others/demoImportBoundary.spec.ts tests/integration/others --run; pnpm -C autobyteus-ts exec vitest run tests/unit/others --no-watch; pnpm test:conversation-order; pnpm test:native-input-history (each under env -i)
+Commit: a249b63ada
+Environment: macOS (Darwin 25.6.0), Node v22.23.1, pnpm 10.28.2
+Date: 2026-12-28
+This is an excerpt of the run's log.
+---
+
+## Script tests (others-scripts.log)
+# tests 116
+# pass 116
+# fail 0
+# skipped 0
+
+## Server (1 red: FU-004, the same on the base) (others-server.log)
+ FAIL  tests/unit/e2e-helpers/team-stream-clients-wait-for-connected.test.ts > Team and Org stream test clients wait for CONNECTED before sending > every E2E and integration test source waits
++   "tests/e2e/runtime/runtime-management/runtime-account-switch-by-agent-members.e2e.test.ts: opens a Team or Org stream and sends a command without waiting for CONNECTED",
+ Test Files  1 failed | 37 passed (38)
+      Tests  1 failed | 185 passed (186)
+
+## Web (others-web.log)
+ Test Files  6 passed (6)
+      Tests  18 passed (18)
+
+## autobyteus-ts (others-ts.log)
+ Test Files  2 passed (2)
+      Tests  4 passed (4)
+
+## conversation-order (8 red: recorded on the base by autobyteus-953 and 959) (others-convo.log)
+ Test Files  1 failed | 2 passed (3)
+      Tests  8 failed | 77 passed (85)
+
+## native-input-history (red on the base: recorded by autobyteus-823) (others-native.log)
+Error: Failed to resolve import "~/services/agentCollaboration/agentRunCollaborationChildHydration" from "../test-support/native-input-history/native-accepted-input-history.integration.test.ts". Does the file exist?
+ Test Files  1 failed (1)
+      Tests  no tests
+

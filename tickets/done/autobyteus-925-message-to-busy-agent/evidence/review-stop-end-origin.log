@@ -1,0 +1,12 @@
+# command: env -i node review-stop-end-origin.mjs <autobyteus-ts>
+# commit: 42554a47c276357fca8ab7b4f359a3442a5444ba (autobyteus-ts dist; product code 9d872a16cd)
+# env: macOS, node v22.23.1, load 8.64 13.39 22.41
+# date: 2026-12-24T15:45:40Z
+# case: BAM-03, failure origin (code reviewer)
+{"collectAfterMs":0,"runs":30,"shellAliveAtCollect":28,"endInStopCall":2,"takeEndsSinceMs":{"median":0,"max":66}}
+{"collectAfterMs":10,"runs":30,"shellAliveAtCollect":0,"endInStopCall":30,"takeEndsSinceMs":{"median":42,"max":44}}
+
+Timing in a separate 20-run measurement, same package and computer (milliseconds after the stop call returned):
+{"name":"moved, bash wrapper","runs":20,"endInStopCall":3,"watchedPidGoneAfterCallMs":{"min":0,"median":0,"max":4},"endRecordedAfterCallMs":{"min":49,"median":52,"max":58}}
+{"name":"moved, with & job","runs":20,"endInStopCall":0,"watchedPidGoneAfterCallMs":{"min":0,"median":2,"max":3},"endRecordedAfterCallMs":{"min":48,"median":51,"max":56}}
+{"name":"run_in_background","runs":20,"endInStopCall":20,"watchedPidGoneAfterCallMs":{"min":0,"median":0,"max":0},"endRecordedAfterCallMs":{"min":0,"median":0,"max":0}}

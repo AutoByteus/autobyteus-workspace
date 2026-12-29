@@ -46,18 +46,7 @@ describe("FileApplicationBundleProvider", () => {
     additionalRootPaths?: string[];
     registryRecords?: Array<{ packageId: string; rootPath: string }>;
   }) => {
-    const provider = new FileApplicationBundleProvider(
-      {
-        getAppRootDir: () => appRoot,
-      } as never,
-      {
-        getBuiltInRootPath: () => builtInRoot,
-        listAdditionalRootPaths: () => options?.additionalRootPaths ?? [],
-      } as never,
-      {
-        listPackageRecords: async () => options?.registryRecords ?? [],
-      } as never,
-    );
+    const provider = new FileApplicationBundleProvider();
     const registryByRootPath = new Map(
       (options?.registryRecords ?? []).map((record) => [path.resolve(record.rootPath), record]),
     );
@@ -100,11 +89,6 @@ describe("FileApplicationBundleProvider", () => {
     }
 
     return {
-      listBundles: () => provider.listBundles({
-        packages: packageEntries,
-        diagnostics: [],
-        refreshedAt: new Date().toISOString(),
-      }),
       getCatalogSnapshot: () => provider.getCatalogSnapshot({
         packages: packageEntries,
         diagnostics: [],
@@ -275,7 +259,7 @@ describe("FileApplicationBundleProvider", () => {
     const bundleProvider = buildProvider();
     const snapshot = await bundleProvider.getCatalogSnapshot();
     expect(snapshot.diagnostics).toEqual([]);
-    const [bundle] = await bundleProvider.listBundles();
+    const [bundle] = snapshot.applications;
     expect(bundle).toBeDefined();
     const agentSources = bundleProvider.buildApplicationOwnedAgentSources(bundle!);
     const teamSources = bundleProvider.buildApplicationOwnedTeamSources(bundle!);
@@ -325,10 +309,37 @@ describe("FileApplicationBundleProvider", () => {
     services.close();
   });
 
+  it("reads the ticked extensions of an application's own agent and of its team's member (autobyteus-961)", async () => {
+    await writeBundle();
+    const applicationRoot = path.join(builtInRoot, "applications", "sample-app");
+    await writeFile(path.join(applicationRoot, "agent-teams", "sample-team", "agents", "sample-agent", "agent-config.json"),
+      JSON.stringify({ extensionIds: ["computer-engine", "desktop-control"] }));
+    await writeFile(path.join(applicationRoot, "agents", "direct", "agent.md"), "---\nname: Direct\ndescription: Test\n---\n\nExact instructions.\n");
+    await writeFile(path.join(applicationRoot, "agents", "direct", "agent-config.json"), JSON.stringify({ extensionIds: ["computer-engine"] }));
+    const bundleProvider = buildProvider();
+    const [bundle] = (await bundleProvider.getCatalogSnapshot()).applications;
+    const agentSources = bundleProvider.buildApplicationOwnedAgentSources(bundle!);
+    const teamSources = bundleProvider.buildApplicationOwnedTeamSources(bundle!);
+    const agents = new FileAgentDefinitionProvider({
+      appConfig: {
+        getAgentsDir: () => path.join(appDataRoot, "agents"), getAgentTeamsDir: () => path.join(appDataRoot, "agent-teams"),
+        getAgentOrgsDir: () => path.join(appDataRoot, "agent-orgs"), getAdditionalAgentPackageRoots: () => [],
+      } as unknown as AppConfig,
+      applicationBundleService: {
+        getApplicationOwnedAgentSourceById: async (id: string) => agentSources.find(source => source.definitionId === id) ?? null,
+        getApplicationOwnedTeamSourceById: async (id: string) => teamSources.find(source => source.definitionId === id) ?? null,
+      } as unknown as ApplicationBundleService,
+    });
+
+    expect(await agents.getById(agentSources[0]!.definitionId))
+      .toMatchObject({ ownershipScope: "application_owned", extensionIds: ["computer-engine"] });
+    expect(await agents.getById(buildTeamLocalAgentDefinitionId(teamSources[0]!.definitionId, "sample-agent")))
+      .toMatchObject({ ownershipScope: "team_local", extensionIds: ["computer-engine", "desktop-control"] });
+  });
+
   it("treats an empty managed built-in application root as a valid steady state", async () => {
     const provider = buildProvider();
 
-    await expect(provider.listBundles()).resolves.toEqual([]);
     await expect(provider.getCatalogSnapshot()).resolves.toMatchObject({
       applications: [],
       diagnostics: [],
@@ -339,7 +350,7 @@ describe("FileApplicationBundleProvider", () => {
     await writeBundle();
     const provider = buildProvider();
 
-    const bundles = await provider.listBundles();
+    const bundles = (await provider.getCatalogSnapshot()).applications;
 
     expect(bundles).toHaveLength(1);
     expect(bundles[0]).toMatchObject({
@@ -509,7 +520,7 @@ describe("FileApplicationBundleProvider", () => {
       },
     });
 
-    const [bundle] = await buildProvider().listBundles();
+    const [bundle] = (await buildProvider().getCatalogSnapshot()).applications;
 
     expect(bundle?.configurationFields.map((field) => [field.key, field.kind])).toEqual([
       ["disclosureName", "text"], ["draftTone", "choice"], ["tavilyApiKey", "secret"],
@@ -518,7 +529,7 @@ describe("FileApplicationBundleProvider", () => {
 
   it("gives an application without configuration fields an empty list", async () => {
     await writeBundle();
-    const [bundle] = await buildProvider().listBundles();
+    const [bundle] = (await buildProvider().getCatalogSnapshot()).applications;
     expect(bundle?.configurationFields).toEqual([]);
   });
 
@@ -540,10 +551,10 @@ describe("FileApplicationBundleProvider", () => {
 
   it("keeps the required extensions on the bundle in declared order, and none when not declared (autobyteus-72)", async () => {
     await writeBundle(builtInRoot, { manifestOverrides: { requiredExtensions: ["voice-input", "computer-engine"] } });
-    expect((await buildProvider().listBundles())[0]?.requiredExtensions).toEqual(["voice-input", "computer-engine"]);
+    expect((await buildProvider().getCatalogSnapshot()).applications[0]?.requiredExtensions).toEqual(["voice-input", "computer-engine"]);
 
     await writeBundle();
-    expect((await buildProvider().listBundles())[0]?.requiredExtensions).toEqual([]);
+    expect((await buildProvider().getCatalogSnapshot()).applications[0]?.requiredExtensions).toEqual([]);
   });
 
   it.each([
@@ -558,6 +569,39 @@ describe("FileApplicationBundleProvider", () => {
     expect(snapshot.applications).toHaveLength(0);
     expect(snapshot.diagnostics).toHaveLength(1);
     expect(snapshot.diagnostics[0]?.message).toContain(message);
+  });
+
+  it("keeps the name and description in other languages on the bundle, and null when there are none (autobyteus-1001)", async () => {
+    const translations = { "zh-CN": { name: "花园规划", description: "规划你的花圃。" }, fr: { name: "Jardin" } };
+    await writeBundle(builtInRoot, { manifestOverrides: { name: "Garden Planner", translations } });
+    expect((await buildProvider().getCatalogSnapshot()).applications[0]).toMatchObject({ name: "Garden Planner", translations });
+
+    for (const none of [null, {}]) {
+      await writeBundle(builtInRoot, { manifestOverrides: { translations: none } });
+      expect((await buildProvider().getCatalogSnapshot()).applications[0]?.translations).toBeNull();
+    }
+    await writeBundle();
+    expect((await buildProvider().getCatalogSnapshot()).applications[0]?.translations).toBeNull();
+  });
+
+  it.each([
+    ["not an object", ["花园规划"], "translations must be an object of languages."],
+    ["a tag not in its canonical form", { "zh-cn": { name: "花园规划" } }, "translations has the key 'zh-cn': use the language tag 'zh-CN'."],
+    ["a key that is no language tag", { zh_CN: { name: "花园规划" } }, "translations has the key 'zh_CN': use a language tag such as 'zh-CN'."],
+    ["an empty key", { "": { name: "花园规划" } }, "translations has the key '': use a language tag such as 'zh-CN'."],
+    ["a language without a text", { "zh-CN": {} }, "translations.zh-CN must have a name or a description."],
+    ["an unknown key", { "zh-CN": { nmae: "花园规划" } }, "translations.zh-CN contains unsupported key 'nmae'."],
+    ["an empty text", { "zh-CN": { name: " " } }, "translations.zh-CN.name must be a non-empty text."],
+    ["a value that is not a text", { "zh-CN": { description: 7 } }, "translations.zh-CN.description must be a non-empty text."],
+  ])("refuses an application whose translations have %s, naming the language and field, and keeps its own name (autobyteus-1001)", async (_name, translations, message) => {
+    await writeBundle(builtInRoot, { manifestOverrides: { translations } });
+
+    const snapshot = await buildProvider().getCatalogSnapshot();
+
+    expect(snapshot.applications).toHaveLength(0);
+    expect(snapshot.diagnostics).toEqual([
+      expect.objectContaining({ message, refusal: "INVALID", name: "Sample App", translations: null }),
+    ]);
   });
 
   it("surfaces legacy top-level resourceSlots as diagnostics instead of silently dropping slots", async () => {
@@ -613,7 +657,7 @@ describe("FileApplicationBundleProvider", () => {
 
     expect(snapshot.diagnostics).toEqual([]);
     expect(snapshot.applications).toHaveLength(1);
-    expect((await buildProvider().listBundles())[0]?.executionResourceSlots).toEqual([
+    expect((await buildProvider().getCatalogSnapshot()).applications[0]?.executionResourceSlots).toEqual([
       {
         slotKey: "draftingTeam",
         defaultExecutionResourceRef: { source: "bundle", kind: "AGENT_TEAM", localId: "sample-team" },
@@ -737,7 +781,7 @@ describe("FileApplicationBundleProvider", () => {
     );
 
     const provider = buildProvider();
-    const bundles = await provider.listBundles();
+    const bundles = (await provider.getCatalogSnapshot()).applications;
 
     expect(bundles).toHaveLength(1);
     expect(bundles[0]?.localApplicationId).toBe("sample-app");
@@ -755,7 +799,7 @@ describe("FileApplicationBundleProvider", () => {
       ],
     });
 
-    const bundles = await provider.listBundles();
+    const bundles = (await provider.getCatalogSnapshot()).applications;
 
     expect(bundles).toHaveLength(1);
     expect(bundles[0]).toMatchObject({
@@ -765,6 +809,17 @@ describe("FileApplicationBundleProvider", () => {
     });
   });
   describe("refusal kind and name of a refused application (autobyteus-816, Data Contract A)", () => {
+    it("keeps the valid translations of an application refused for another reason (autobyteus-1001)", async () => {
+      const translations = { "zh-CN": { name: "花园规划" } };
+      await writeBundle(builtInRoot, { manifestOverrides: { manifestVersion: "4", translations } });
+
+      const snapshot = await buildProvider().getCatalogSnapshot();
+
+      expect(snapshot.diagnostics).toEqual([
+        expect.objectContaining({ refusal: "MADE_FOR_OLDER_AUTOBYTEUS", name: "Sample App", translations }),
+      ]);
+    });
+
     const backendManifestPath = () => path.join(builtInRoot, "applications", "sample-app", "backend", "bundle.json");
     const rewriteBackendManifest = async (change: (manifest: Record<string, any>) => void): Promise<void> => {
       const manifest = JSON.parse(await fs.readFile(backendManifestPath(), "utf8"));
@@ -828,7 +883,7 @@ describe("FileApplicationBundleProvider", () => {
       const snapshot = await buildProvider().getCatalogSnapshot();
 
       expect(snapshot.diagnostics).toEqual([
-        expect.objectContaining({ localApplicationId: "sample-app", name: null }),
+        expect.objectContaining({ localApplicationId: "sample-app", name: null, translations: null }),
       ]);
     });
   });

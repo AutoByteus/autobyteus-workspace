@@ -390,7 +390,7 @@ pnpm test:nuxt components/fileExplorer/__tests__/FileItem.spec.ts --run --report
 If your environment limits worker processes (e.g., containers):
 
 ```bash
-pnpm test:nuxt components/settings/__tests__/settings/KeyVault.spec.ts --run --pool threads --maxWorkers 1 --no-file-parallelism --no-isolate
+pnpm test:nuxt components/settings/__tests__/secrets/KeyVault.spec.ts --run --pool threads --maxWorkers 1 --no-file-parallelism --no-isolate
 ```
 
 ### Workspace Responsive Browser Probe

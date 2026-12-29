@@ -12,7 +12,8 @@
  * - CFA-02 (AC-002, AC-003): the page's desktop stream of a ready computer shows the screen; View drops keys (Chromium's
  *   tabs unchanged) and is not use (`lastUsedAt` unchanged), Control types into Chromium and is use; another
  *   application's page, an unknown computer and a wrong page token are refused (4404, 4404, 404).
- * - CFA-10 (NAS-70/71): a paired phone is refused both page routes (the list and the desktop stream).
+ * - CFA-10 (NAS-70/71, autobyteus-986): a paired phone's page, with its page pass alone, lists its application's computer
+ *   and watches its screen; with another application's pass that computer is not there (4404).
  * - CFA-03 (AC-002 limit): a fifth desktop stream on the node closes 4429.
  * - CFA-04 (AC-005, AC-006): the backend removes the member's computer while a page views it (the stream ends 4502;
  *   `computerRemoved` reason `removed_by_application`); another application's and an unknown computer are refused
@@ -41,10 +42,12 @@
  *
  * Gate: RUN_COMPUTER_LIVE_E2E=1 on an Apple silicon Mac or Linux x86_64 with the test engine (COMPUTER_LIVE_E2E_DOCKER_HOST and
  * COMPUTER_LIVE_E2E_DOCKER_COMMAND, as `../../computers/helpers/test-engine-host.mjs` prints them; the pinned desktop image
- * is pulled into it at the first computer). Prerequisite: `pnpm -C autobyteus-server-ts build`.
+ * is pulled into it at the first computer) and COMPUTER_LIVE_E2E_PACKAGE (the extensions repository's `computer-engine`
+ * folder, whose tools the app's agents and the user's run get). Prerequisite: `pnpm -C autobyteus-server-ts build`.
  * Run (repository root; about 20 minutes):
  *   env -i PATH="$PATH" HOME="$(cd "$(mktemp -d)" && pwd -P)" TMPDIR="$TMPDIR" RUN_COMPUTER_LIVE_E2E=1 \
  *     COMPUTER_LIVE_E2E_DOCKER_HOST=<unix://…> COMPUTER_LIVE_E2E_DOCKER_COMMAND=<docker> \
+ *     COMPUTER_LIVE_E2E_PACKAGE=<extensions>/computer-engine \
  *     pnpm -C autobyteus-server-ts exec vitest run tests/e2e/applications/computers/application-computers-live.e2e.test.ts --no-watch
  * APPLICATION_COMPUTERS_LIVE_EVIDENCE_DIR (optional) keeps one value-free JSON summary per case. Afterwards no
  * container this test created is left (the failsafe removes them by exact name).
@@ -64,7 +67,9 @@ import {
 } from "../../../../../test-support/live-e2e/test-runtime-bootstrap.mjs";
 import { buildComputerProbePackage, COMPUTER_PROBE_APPLICATION_ID } from "../../../fixtures/application-computers/build-package.mjs";
 import {
+  COMPUTER_ENGINE_ID,
   TestExtensionCatalog,
+  computerEnginePackageFolder,
   dockerCallsOf,
   engineDocker,
   installStandInEngine,
@@ -77,7 +82,8 @@ type RunningServer = Awaited<ReturnType<typeof startBuiltTestServer>>;
 type Json = Record<string, any>;
 
 const ENGINE = testEngineEndpoint();
-const READY = process.env.RUN_COMPUTER_LIVE_E2E === "1" && ENGINE !== null;
+const PACKAGE = computerEnginePackageFolder();
+const READY = process.env.RUN_COMPUTER_LIVE_E2E === "1" && ENGINE !== null && PACKAGE !== null;
 const AGY_CLI = path.resolve(import.meta.dirname, "../../../fixtures/agy-failure-cli.mjs");
 const SHORT_IDLE_HOOK = path.resolve(import.meta.dirname, "../../../fixtures/application-computers/short-idle-hook.mjs");
 const IDLE_MINUTES = Number(process.env.COMPUTER_PROBE_IDLE_MINUTES ?? "3");
@@ -333,7 +339,7 @@ describe.skipIf(!READY)("computers for applications through the built Studio ser
   const userRun = async (): Promise<string> => {
     const definition = (await graphql("mutation($i: CreateAgentDefinitionInput!) { createAgentDefinition(input: $i) { id } }", { i: {
       name: `cfa-user-${randomUUID().slice(0, 6)}`, role: "assistant", description: "a user's own run", instructions: "Use the tools.",
-      category: "test", toolNames: ["create_computer", "run_in_computer", "destroy_computer"], skillNames: [] } })).createAgentDefinition.id;
+      category: "test", toolNames: [], skillNames: [], extensionIds: [COMPUTER_ENGINE_ID] } })).createAgentDefinition.id;
     const run = (await graphql("mutation($i: CreateAgentRunInput!) { createAgentRun(input: $i) { success message runId } }", { i: {
       agentDefinitionId: definition, workspaceRootPath: tempFolder("user-ws"), llmModelIdentifier: "gemini-3.8-flash-low", autoExecuteTools: true,
       runtimeKind: "antigravity_cli", llmConfig: null } })).createAgentRun;
@@ -367,7 +373,7 @@ describe.skipIf(!READY)("computers for applications through the built Studio ser
     await catalog.start();
     server = await start();
     url = server.serverUrl;
-    await installStandInEngine(url, catalog, ENGINE!);
+    await installStandInEngine(url, catalog, ENGINE!, PACKAGE!);
     // The import answers every installed package, so the new application is the one not listed before it.
     const applications = async () => (await graphql("{ listApplications { id localApplicationId packageId } }")).listApplications as Json[];
     for (const label of ["a", "b"]) {
@@ -497,16 +503,28 @@ describe.skipIf(!READY)("computers for applications through the built Studio ser
     expect(badMode).toMatchObject({ opened: false, closeCode: 4400 });
   }, CASE_TIMEOUT);
 
-  it("CFA-10: a paired phone is refused the page's list and its desktop stream (NAS-70/71)", async () => {
+  it("CFA-10: a paired phone's page, with its page pass, lists its application's computer and watches its screen; another application's pass does not reach it (NAS-70/71)", async () => {
     const phone = await pairedPhone();
-    const list = await pageList(appA, { authorization: `Bearer ${phone}` });
-    const stream = await refusalOf(await screenUrl(appA, computerX, "view", phone));
-    const ownerStill = await pageList(appA);
-    evidence("CFA-10", { phoneList: { status: list.status, code: list.body?.code ?? null }, phoneStream: stream, ownerList: ownerStill.status });
-    expect(list).toMatchObject({ status: 403, body: { code: "NODE_ROUTE_NOT_PERMITTED" } });
-    expect(stream.opened).toBe(false);
-    expect([403, 4403]).toContain((stream as Refusal).status ?? (stream as Refusal).closeCode);
-    expect(ownerStill.status).toBe(200);
+    const passPathOf = async (applicationId: string): Promise<string> => {
+      const page = await rest("GET", `/applications/${encodeURIComponent(applicationId)}/page`, undefined, { authorization: `Bearer ${phone}` });
+      expect(page.status, JSON.stringify(page.body)).toBe(200);
+      expect(page.body.pagePath).toMatch(/\/pp\./);
+      return page.body.pagePath as string;
+    };
+    const passScreenUrl = (passPath: string) => `${url.replace(/^http/, "ws")}/ws${passPath}/computers/${encodeURIComponent(computerX)}/desktop?mode=view`;
+    const passA = await passPathOf(appA);
+    const list = await rest("GET", `${passA}/computers`, undefined, { origin: "null" });
+    const view = await openRfb(passScreenUrl(passA));
+    await waitUntil("a framebuffer update for the phone", () => view.framebufferBytes(), (bytes) => bytes > 10_000, 30_000);
+    view.close();
+    const otherApp = await refusalOf(passScreenUrl(await passPathOf(appB)));
+    const ownerList = await pageList(appA);
+    evidence("CFA-10", { phoneList: { status: list.status, computers: list.body?.computers ?? null }, phoneScreen: { width: view.width, height: view.height }, otherApp });
+    expect(list.status).toBe(200);
+    expect(list.body).toEqual(ownerList.body);
+    expect((list.body.computers as Json[]).map((c) => c.computerId)).toContain(computerX);
+    expect(view.width).toBeGreaterThan(0);
+    expect(otherApp).toMatchObject({ opened: false, closeCode: 4404 });
   }, CASE_TIMEOUT);
 
   it("CFA-03: a fifth desktop stream on the node closes 4429", async () => {

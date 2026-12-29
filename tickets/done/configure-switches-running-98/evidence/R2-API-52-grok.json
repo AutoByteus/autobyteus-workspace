@@ -1,0 +1,273 @@
+{
+ "startedAt": "2026-12-27T08:21:20.671Z",
+ "commit": "fe93e5f5ef",
+ "versions": {
+  "codex": "codex-cli 0.180.0",
+  "claude": "2.1.358 (Claude Code)",
+  "agy": "1.6.4",
+  "grok": "grok 2.0.25 (d45bc0d81417, public 1.0.116) [unified]"
+ },
+ "steps": {
+  "setup": {
+   "codexModels": [
+    "gpt-5.5",
+    "gpt-5.6-luna",
+    "gpt-5.6-sol",
+    "gpt-5.6-terra",
+    "gpt-6-astra",
+    "gpt-6-luna",
+    "gpt-6-sol",
+    "gpt-6.1-terra",
+    "gpt-6.1-sol",
+    "gpt-6.2-astra",
+    "gpt-6.2-sol",
+    "gpt-6.3-astra"
+   ],
+   "claudeModels": [
+    "fable",
+    "haiku",
+    "opus",
+    "sonnet"
+   ],
+   "agyModels": [
+    "gemini-4-carbon-high",
+    "gemini-4-carbon-low",
+    "gemini-4-carbon-medium",
+    "gemini-helium-high",
+    "gemini-helium-low",
+    "gemini-helium-medium",
+    "gemini-helium-xhigh",
+    "gemini-4-hydrogen-high",
+    "gemini-4-hydrogen-low",
+    "gemini-4-hydrogen-medium",
+    "gemini-4-hydrogen-xhigh",
+    "gemini-4-neon-high",
+    "gemini-4-neon-low",
+    "gemini-4-neon-medium"
+   ],
+   "models": {
+    "codex1": "gpt-6.1-terra",
+    "codex2": "gpt-5.6-luna",
+    "claude1": "haiku",
+    "claude2": "sonnet"
+   },
+   "grokModels": [
+    "composer-2.5",
+    "grok-4.5",
+    "grok-4.6",
+    "grok-4.7"
+   ],
+   "grokChosen": {
+    "a": "grok-4.7",
+    "b": "grok-4.6",
+    "effortOfB": "default"
+   }
+  },
+  "API-52": {
+   "savedFirst": {
+    "status": 200,
+    "switches": {
+     "switched": 0,
+     "waiting": 0,
+     "notSwitched": []
+    },
+    "error": null
+   },
+   "unspoken": {
+    "quietSave": {
+     "status": 200,
+     "switches": {
+      "switched": 1,
+      "waiting": 0,
+      "notSwitched": []
+     },
+     "error": null
+    },
+    "first": {
+     "error": null,
+     "entries": [
+      {
+       "kind": "AGENT_TEXT",
+       "text": "READY"
+      }
+     ]
+    },
+    "ran": {
+     "session": "0c8b4ef7d455",
+     "model": "grok-4.6",
+     "effort": null,
+     "handOver": false
+    },
+    "notices": [],
+    "lost": []
+   },
+   "spoken": {
+    "before": {
+     "session": "6fd3522216b9",
+     "model": "grok-4.7",
+     "effort": null,
+     "handOver": false
+    },
+    "saved": {
+     "status": 200,
+     "switches": {
+      "switched": 2,
+      "waiting": 0,
+      "notSwitched": []
+     },
+     "error": null
+    },
+    "second": {
+     "error": null,
+     "entries": [
+      {
+       "kind": "AGENT_TEXT",
+       "text": "JUNIPER"
+      }
+     ]
+    },
+    "ran": {
+     "session": "6fd3522216b9",
+     "model": "grok-4.6",
+     "effort": null,
+     "handOver": false
+    },
+    "notices": []
+   },
+   "afterRestart": {
+    "back": {
+     "status": 200,
+     "switches": {
+      "switched": 2,
+      "waiting": 0,
+      "notSwitched": []
+     },
+     "error": null
+    },
+    "third": {
+     "error": null,
+     "entries": [
+      {
+       "kind": "AGENT_TEXT",
+       "text": "JUNIPER"
+      }
+     ]
+    },
+    "ran": {
+     "session": "6fd3522216b9",
+     "model": "grok-4.7",
+     "effort": null,
+     "handOver": false
+    },
+    "lost": []
+   }
+  },
+  "API-38": {
+   "toldSinceLastStart": {}
+  }
+ },
+ "checks": [
+  {
+   "case": "API-52",
+   "name": "unspoken: the first message is answered by Grok on the saved model, no hand-over, no line (AC-008, AC-016)",
+   "result": "Pass",
+   "found": {
+    "quietSave": {
+     "status": 200,
+     "switches": {
+      "switched": 1,
+      "waiting": 0,
+      "notSwitched": []
+     },
+     "error": null
+    },
+    "first": {
+     "error": null,
+     "entries": [
+      {
+       "kind": "AGENT_TEXT",
+       "text": "READY"
+      }
+     ]
+    },
+    "ran": {
+     "session": "0c8b4ef7d455",
+     "model": "grok-4.6",
+     "effort": null,
+     "handOver": false
+    }
+   }
+  },
+  {
+   "case": "API-52",
+   "name": "spoken: a Save at rest switches; the same Grok session answers on the saved model and setting and still knows the word (AC-001)",
+   "result": "Pass",
+   "found": {
+    "before": {
+     "session": "6fd3522216b9",
+     "model": "grok-4.7",
+     "effort": null,
+     "handOver": false
+    },
+    "saved": {
+     "status": 200,
+     "switches": {
+      "switched": 2,
+      "waiting": 0,
+      "notSwitched": []
+     },
+     "error": null
+    },
+    "second": {
+     "error": null,
+     "entries": [
+      {
+       "kind": "AGENT_TEXT",
+       "text": "JUNIPER"
+      }
+     ]
+    },
+    "ran2": {
+     "session": "6fd3522216b9",
+     "model": "grok-4.6",
+     "effort": null,
+     "handOver": false
+    }
+   }
+  },
+  {
+   "case": "API-52",
+   "name": "saved, restarted, then written: answered on the saved model in the same session with the word, no lost-session line",
+   "result": "Pass",
+   "found": {
+    "back": {
+     "status": 200,
+     "switches": {
+      "switched": 2,
+      "waiting": 0,
+      "notSwitched": []
+     },
+     "error": null
+    },
+    "third": {
+     "error": null,
+     "entries": [
+      {
+       "kind": "AGENT_TEXT",
+       "text": "JUNIPER"
+      }
+     ]
+    },
+    "ran3": {
+     "session": "6fd3522216b9",
+     "model": "grok-4.7",
+     "effort": null,
+     "handOver": false
+    }
+   }
+  }
+ ],
+ "error": null,
+ "codexProvider": "a local stand-in (scripted model); the Codex program is the real one",
+ "standinRequests": []
+}

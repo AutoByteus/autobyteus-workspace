@@ -156,6 +156,8 @@ describe('AgentUserInputTextArea', () => {
     expect(wrapper.get('[role="status"]').text().toLowerCase()).toContain('compaction');
     const send=wrapper.get('button[title="Send message"]');expect(send.attributes('disabled')).toBeUndefined();
     await send.trigger('click');expect(activeContextStoreMock.send).toHaveBeenCalledOnce();
+    // The retry message is on its way, so the box is empty, as a real send leaves it (with a draft it would offer Send).
+    c.requirement='';activeContextStoreMock.currentRequirement='';
     c.state.recoverableBlock.state='recovering';activeContextStoreMock.currentStatus=AgentStatus.Running;
     await nextTick();expect(wrapper.find('[role="status"]').exists()).toBe(false);
     expect(wrapper.find('button[title="Stop generation"]').exists()).toBe(true);
@@ -302,15 +304,36 @@ describe('AgentUserInputTextArea', () => {
     expect(activeContextStoreMock.interruptGeneration).not.toHaveBeenCalled()
   })
 
-  it('applies the same running interrupt policy to Enter', async () => {
+  // autobyteus-925 REQ-011: while the agent works, a typed message is sent into the turn.
+  it('while the agent works, a typed message shows Send, and Enter and the button send it without stopping', async () => {
     activeContextStoreMock.currentStatus = AgentStatus.Running
-    selectContext(createContext('ctx-running-enter', 'draft is ignored while running'))
+    selectContext(createContext('ctx-running-draft', 'one more thing'))
 
     const wrapper = mount(withActiveComposerTarget(AgentUserInputTextArea))
+    await nextTick()
+    expect(wrapper.find('button[title="Stop generation"]').exists()).toBe(false)
     await wrapper.find('textarea').trigger('keydown', { key: 'Enter' })
+    await flushPromises()
+    await wrapper.find('button[title="Send message"]').trigger('click')
+    await flushPromises()
 
-    expect(activeContextStoreMock.interruptGeneration).toHaveBeenCalledTimes(1)
+    expect(activeContextStoreMock.send).toHaveBeenCalledTimes(2)
+    expect(activeContextStoreMock.interruptGeneration).not.toHaveBeenCalled()
+  })
+
+  // DEC-012: the box is empty after a send, so a second Enter must not meet a Stop.
+  it('while the agent works, an empty box shows Stop; Enter does nothing there and only the button stops', async () => {
+    activeContextStoreMock.currentStatus = AgentStatus.Running
+    selectContext(createContext('ctx-running-empty', ''))
+
+    const wrapper = mount(withActiveComposerTarget(AgentUserInputTextArea))
+    await nextTick()
+    await wrapper.find('textarea').trigger('keydown', { key: 'Enter' })
+    expect(activeContextStoreMock.interruptGeneration).not.toHaveBeenCalled()
     expect(activeContextStoreMock.send).not.toHaveBeenCalled()
+
+    await wrapper.find('button[title="Stop generation"]').trigger('click')
+    expect(activeContextStoreMock.interruptGeneration).toHaveBeenCalledTimes(1)
   })
 
   it('leaves Shift+Enter to the textarea without invoking the primary action', async () => {

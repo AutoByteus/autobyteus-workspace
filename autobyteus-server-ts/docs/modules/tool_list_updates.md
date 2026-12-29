@@ -2,10 +2,11 @@
 
 ## Scope
 
-When an agent definition's tools change, or the configured MCP tools available
-change (the startup load, a re-discovery, a server enabled, disabled or deleted;
-autobyteus-741), every running agent concerned gets its new tool list, with its
-conversation kept:
+When an agent definition's tools change, its
+[Team's tools](./agent_team_definition.md#team-tools) change, or the configured
+MCP tools available change (the startup load, a re-discovery, a server enabled,
+disabled or deleted; autobyteus-741), every running agent concerned gets its new
+tool list, with its conversation kept:
 
 - at once where its runtime can take a new list in a running session
   (AutoByteus, Claude, Antigravity): from the runtime's next model call;
@@ -15,6 +16,15 @@ conversation kept:
 A removed tool stops working at once on every runtime, because the Agent Tools
 MCP endpoint refuses it from the next request on. The agent gets one short
 notice of what changed, and the user sees a "Tools updated" notice row in the run.
+
+Two limits:
+
+- A run that an application starts is not updated while it runs: the
+  application execution profile composes no tool list updates. The
+  application's next run has the new list.
+- Claude Code (seen on 2.1.358) keeps a removed MCP tool's definition in its
+  model requests while the session's process runs. The agent is told the tool
+  is gone, and a call of it is refused.
 
 ## TS Source
 
@@ -37,9 +47,11 @@ notice of what changed, and the user sees a "Tools updated" notice row in the ru
 ## Change Signals
 
 Two signals start a pass: `onDefinitionsChanged` for definition changes and
-`onConfiguredToolsChanged` for changes of configured MCP tools (see
-[Configured MCP Tools](#configured-mcp-tools)). Both request the same coalesced
-pass.
+`onAvailableToolsChanged` for a change of what can be given: the configured MCP
+tools (see [Configured MCP Tools](#configured-mcp-tools)) or the
+[extensions' tools](./extensions.md#tools-and-skills-for-agents) (their agent
+kits tell it after every reload, also when nothing in them changed). Both request
+the same coalesced pass.
 
 `AgentDefinitionChangeSignal` is one signal for every way an agent definition
 can change. It carries no IDs: definitions are read on demand by ID, so the
@@ -49,6 +61,7 @@ team-local, org-owned and application-owned agents alike. Its sources:
 - the agent package definition reloader's publisher (in-app saves, file edits
   and Reload; `agent-package-definition-feed-composition.ts`);
 - `AgentDefinitionService.updateAgentDefinition` for application-owned agents,
+  and `AgentTeamDefinitionService.updateDefinition` for application-owned Teams,
   which have no folder reload;
 - `ApplicationPackageCommandService` after a committed import, reload or removal.
 
@@ -57,7 +70,11 @@ team-local, org-owned and application-owned agents alike. Its sources:
 On each signal `ToolListUpdateService` runs one pass over the tracked runs (a
 signal during a pass asks for exactly one more pass). For each run it re-reads
 the run's definition (a missing definition leaves the run as it is) and calls
-`AgentRun.applyDefinitionTools(definition)`. The backend always resolves the
+`AgentRun.applyDefinitionTools(definition)`. The backend resolves it with the
+member context, so a team member's run also reads its
+[Team's tools](./agent_team_definition.md#team-tools) as they are now: a change
+of a Team's tools reaches its running members in the same pass, with the same
+notice as a change of an agent's own tools. The backend always resolves the
 definition against the tools available now, even an unchanged definition (a
 configured MCP tool may have come or gone), and returns `{ kind, toolNames }`.
 Whether anything changed is decided by the owner of the resolution:
@@ -87,7 +104,7 @@ server's tools (the startup load `loadAllAndRegister`, a re-discovery, the
 re-registration after a move to the vault) runs inside `runReplacement`, which
 tells the listeners when it ends, with success or failure; an unregistration
 (a server disabled or deleted) calls `notifyChanged`. The signal carries no
-data. `createToolListUpdates` subscribes `onConfiguredToolsChanged` to it.
+data. `createToolListUpdates` subscribes `onAvailableToolsChanged` to it.
 
 The configured MCP tools are **settled** when no declared startup load is
 pending and no replacement runs. A new signal is settled. The Studio start path
@@ -101,7 +118,7 @@ tools, passes `NO_CONFIGURED_MCP_TOOL_CHANGES`.
 
 A removal is announced only when it is **confirmed** for the run: the tools are
 settled, and the run was re-resolved after the last configured-tool change
-(`onConfiguredToolsChanged` counts each change at once; each run keeps the count
+(`onAvailableToolsChanged` counts each change at once; each run keeps the count
 it read before its last re-resolution). Until then neither the notice nor the
 seen record changes, so a run restored before its MCP servers are loaded never
 hears that their tools are gone; if the load ends without a tool, the removal is
@@ -182,7 +199,9 @@ search_memory." once, when its seen record was written before that.
   busy run too; a notice already on its way is not sent twice.
 - A delivered notice publishes the run's `SYSTEM_TASK_NOTIFICATION`; the web
   shows it as a "Tools updated" notice row (its own light row, autobyteus-585) with "Now available: … No longer
-  available: …". A notice not delivered stays pending for the next input.
+  available: …". A notice not delivered stays pending for the next input, also
+  when a Stop or Terminate ended its turn before its text reached the program
+  (Antigravity).
 
 ## Persisted State
 

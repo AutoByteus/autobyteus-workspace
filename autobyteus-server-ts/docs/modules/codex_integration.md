@@ -247,6 +247,18 @@ the input's outcome is known.
   (`RUN_CODEX_E2E=1`, POSIX) reproduces it with a fault-injecting launch
   command.
 
+**A `codex` that cannot run** (autobyteus-68). `CodexAppServerClient`
+remembers the error its process ended with, and every later request gets it, so
+a start fails the same way whether its first request comes before or after the
+process ended. Two cases read "Codex App Server isn't installed on this node.
+Install it in Settings → Agent Runtimes.": the program is not there (`ENOENT`
+while the folder exists), and it exits with 127 before it answered anything
+(the shell's "command not found", also what the placeholder of a runtime that
+is not installed returns). Any other exit keeps "Codex app server process
+closed unexpectedly (…)", and the log keeps the command, folder and
+descriptors. A write to the stdin of a process that has ended is logged and
+does not end the server.
+
 **Server log.** Each lifecycle event is one line from `console.warn` or
 `console.error`, in the form
 `[CodexAppServerClientManager] <event> runtime=codex_app_server cwd="<folder>" <fields>`.
@@ -269,7 +281,9 @@ selection and serializes concurrent submissions. After readiness, an idle
 thread sends `turn/start`; a thread with identified active turn A sends only
 `turn/steer` with `expectedTurnId: A`. Callers do not select the method or
 supply their own expected turn, and a rejected/mismatched steer must never fall
-back to `turn/start` and create a phantom B.
+back to `turn/start` and create a phantom B. Codex reads a steered message at
+once, also while a command runs; the other runtimes are compared in
+[When A Busy Agent Reads A Message](./agent_execution.md#when-a-busy-agent-reads-a-message).
 
 Start and steer responses use separate strict response parsers. A start response
 installs its returned turn only when start/terminal notifications have not

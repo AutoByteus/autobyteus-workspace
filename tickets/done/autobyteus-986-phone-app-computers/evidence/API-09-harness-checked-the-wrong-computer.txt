@@ -1,0 +1,9 @@
+Check: why testB over https read no press (first attempt H9BF)
+Command: GET /state?computer=<id> on the journey node, for both computers of Computer Desk, right after the run
+Commit: ba01e95da3
+Environment: ENV-2 journey node, iPhone simulator iOS 26.1
+Date: 2026-12-28 09:06
+
+The viewer's page was headed 'Screen · cmp_c4e3099678' (screen recording); the test compared cmp_84f1c4c8df.
+cmp_c4e3099678: {"f":"","ok":0,"presses":1,"last":[766,209,"f"],"w":945,"h":973,"x":10,"y":29}
+cmp_84f1c4c8df: {"f":"","ok":0,"presses":0,"last":null,"w":945,"h":973,"x":10,"y":10}

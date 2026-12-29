@@ -142,6 +142,7 @@ jobs:
           set -euo pipefail
           UDID="$(autobyteus-ios/scripts/select-ios-simulator.py)"
           echo "IOS_SIMULATOR_DESTINATION=platform=iOS Simulator,id=$UDID" >> "$GITHUB_ENV"
+          echo "IOS_SIMULATOR_UDID=$UDID" >> "$GITHUB_ENV"
           echo "Selected simulator UDID: $UDID"
 
       - name: Setup pnpm
@@ -193,6 +194,9 @@ jobs:
             MARKETING_VERSION="$MARKETING_VERSION" \
             CURRENT_PROJECT_VERSION="$CURRENT_PROJECT_VERSION" \
             build 2>&1 | tee "$BUILD_DIR/xcodebuild-simulator-build.log"
+
+          # The core tests are the first to run in the simulator: a simulator that is still starting stalls them.
+          autobyteus-ios/scripts/boot-ios-simulator.sh "$IOS_SIMULATOR_UDID" 2>&1 | tee "$BUILD_DIR/boot-simulator.log"
 
           rm -rf "$BUILD_DIR/AutoByteusMobileCoreTests.xcresult"
           xcodebuild \

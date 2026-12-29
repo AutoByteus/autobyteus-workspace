@@ -1,72 +1,68 @@
 <template>
-  <div v-if="part === 'cell' && entry && entry.connection !== 'unknown'" class="min-w-0 text-[0.8125rem] leading-5 text-slate-600" aria-live="polite" :data-testid="`node-server-${row.key}`">
-    <span v-if="entry.connection === 'restarting'" class="inline-flex items-center gap-2" :data-testid="`node-server-progress-${row.key}`">
-      <span class="inline-block h-3 w-3 animate-spin rounded-full border-2 border-slate-200 border-t-slate-500" aria-hidden="true" />
+  <!-- autobyteus-950: the version; a second line only for an update, its progress, or a node newer than this app -->
+  <div v-if="part === 'cell' && entry && entry.connection !== 'unknown'" class="min-w-0" aria-live="polite" :data-testid="`node-server-${row.key}`">
+    <span v-if="entry.connection === 'restarting'" class="nr-line gap-2 text-slate-600" :data-testid="`node-server-progress-${row.key}`">
+      <span class="inline-block h-3 w-3 flex-shrink-0 animate-spin rounded-full border-2 border-slate-200 border-t-slate-500 motion-reduce:animate-none" aria-hidden="true" />
       {{ t(k('update.restarting')) }}
     </span>
-    <span v-else-if="entry.connection === 'unreachable'" class="text-slate-500" :data-testid="`node-server-unreachable-${row.key}`">
-      {{ lastStep ? t(k('update.notReachableLast'), { version: lastStep }) : t(k('update.notReachable')) }}
+    <!-- "Not reachable" is the note's (or the dot's) to say; the cell says only what it was doing -->
+    <span v-else-if="entry.connection === 'unreachable'" class="nr-line text-slate-500" :data-testid="`node-server-unreachable-${row.key}`">
+      <template v-if="lastStep">{{ t(k('update.notReachableLast'), { version: lastStep }) }}</template>
+      <template v-else><span aria-hidden="true">–</span><span class="sr-only">{{ t(k('update.notReachable')) }}</span></template>
     </span>
     <template v-else>
-      <p class="truncate tabular-nums" :title="versionText" :data-testid="`node-server-version-${row.key}`">{{ versionText }}</p>
-      <p v-if="progressText" class="mt-1 inline-flex items-center gap-2 text-slate-600" :data-testid="`node-server-progress-${row.key}`">
-        <span class="inline-block h-3 w-3 animate-spin rounded-full border-2 border-slate-200 border-t-slate-500" aria-hidden="true" />
+      <p class="nr-line text-slate-900" :title="versionTitle" :data-testid="`node-server-version-${row.key}`"><span class="truncate">{{ versionText }}</span></p>
+      <p v-if="progressText" class="nr-line nr-line--second gap-2 text-slate-600" :data-testid="`node-server-progress-${row.key}`">
+        <span class="inline-block h-3 w-3 flex-shrink-0 animate-spin rounded-full border-2 border-slate-200 border-t-slate-500 motion-reduce:animate-none" aria-hidden="true" />
         {{ progressText }}
       </p>
-      <p v-else-if="offer" class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
+      <p v-else-if="offer" class="nr-line nr-line--second">
         <button
           type="button"
-          class="h-7 rounded-md border border-blue-200 bg-blue-50 px-2.5 text-xs font-medium text-blue-700 transition hover:bg-blue-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 disabled:cursor-not-allowed disabled:opacity-60"
+          class="nr-link text-left"
+          :title="t(k('update.sameAsApp'))"
+          :aria-label="`${t(k('update.button'), { version: offer })}: ${row.name}`"
           :disabled="entry.requesting"
           :data-testid="`node-server-update-${row.key}`"
           @click="updates.requestUpdate(row.key)"
         >{{ entry.requesting ? t(k('update.starting')) : t(k('update.button'), { version: offer }) }}</button>
-        <span class="text-xs text-slate-500">{{ t(k('update.sameAsApp')) }}</span>
       </p>
-      <p v-else-if="status?.target?.relation === 'older' && status.inPlaceUpdate === 'available'" class="mt-0.5 text-xs text-slate-500" :data-testid="`node-server-newer-${row.key}`">
+      <p v-else-if="status?.target?.relation === 'older' && status.inPlaceUpdate === 'available'" class="nr-line nr-line--second text-slate-500" :data-testid="`node-server-newer-${row.key}`">
         {{ t(k('update.newerThanApp')) }}
       </p>
     </template>
-    <!-- autobyteus-356: the desktop keeps this node on this app's version, through the row's first desktop entry. -->
-    <NodeAutoUpdate v-if="autoUpdateEntryId" :entry-id="autoUpdateEntryId" :can-update="status?.inPlaceUpdate === 'available'" />
   </div>
 
-  <div
+  <span v-else-if="part === 'cell' && !list.views[row.key]?.checking" class="nr-line text-slate-400"><span aria-hidden="true">–</span><span class="sr-only">{{ t('nodes.row.versionUnknown') }}</span></span>
+
+  <NodeRowNote
     v-else-if="part === 'notice' && notice && entry && entry.connection === 'ok'"
-    class="flex flex-wrap items-start justify-between gap-x-3 gap-y-2 rounded-lg border px-3 py-2 text-sm"
-    :class="notice.tone === 'ok' ? 'border-emerald-200 bg-emerald-50 text-emerald-900' : 'border-amber-200 bg-amber-50 text-amber-900'"
+    :tone="notice.tone"
     :data-testid="`node-server-notice-${row.key}`"
-  >
-    <div class="flex min-w-0 flex-1 basis-56 items-start gap-2.5">
-      <NodeNoticeIcon class="mt-0.5" :tone="notice.tone === 'ok' ? 'ok' : 'warn'" />
-      <p class="min-w-0 flex-1 leading-5">{{ notice.text }}</p>
-    </div>
-    <button
-      v-if="notice.command"
+  >{{ notice.text }}<template v-if="notice.command" #action>&ensp;<button
       type="button"
-      class="-my-0.5 h-7 flex-shrink-0 rounded-md border border-amber-300 bg-white px-2.5 text-xs font-medium text-amber-900 hover:bg-amber-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+      class="nr-link"
       :title="notice.command"
       :data-testid="`node-server-copy-${row.key}`"
       @click="copy(notice.command)"
-    >{{ copied ? t(k('update.copied')) : t(k('update.copyCommand')) }}</button>
-  </div>
+    >{{ copied ? t(k('update.copied')) : t(k('update.copyCommand')) }}</button></template></NodeRowNote>
 </template>
 
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
-import NodeNoticeIcon from '~/components/settings/nodes/NodeNoticeIcon.vue'
+import NodeRowNote from '~/components/settings/nodes/NodeRowNote.vue'
 import { useLocalization } from '~/composables/useLocalization'
 import { useNodeListStore } from '~/stores/nodeListStore'
 import type { NodeRow } from '~/stores/nodeRowStatus'
 import { useNodeServerUpdateStore } from '~/stores/nodeServerUpdateStore'
 import { NODES_PAGE_KEY } from '~/utils/nodeConnectionErrorText'
-import NodeAutoUpdate from '~/components/settings/nodes/NodeAutoUpdate.vue'
 import { useNodeAutoUpdateStore } from '~/stores/nodeAutoUpdateStore'
 
 /**
- * A remote node's server version and in-place update (305), in two parts of its row (363): the cell in the server column
- * (version, progress, "Update to …"; a live region, so progress is announced) and the notice under the row (a result or
- * blocker, inside the row's notice live region). Only the cell asks the node, so it is asked once per row.
+ * A remote node's server version and in-place update (305), in two parts of its row (363; autobyteus-950): the cell in the
+ * version column (version, progress, "Update to …"; a live region, so progress is announced) and the notice under the row
+ * (a result or blocker, inside the row's notice live region). Only the cell asks the node, so it is asked once per row.
+ * The automatic update (356) is `NodeAutoUpdate`, which the row places beside this.
  */
 const props = defineProps<{ row: NodeRow; part: 'cell' | 'notice' }>()
 const { t } = useLocalization()
@@ -105,7 +101,9 @@ watch(() => `${status.value?.version}|${status.value?.update?.state}|${autoEntry
   if (props.part !== 'cell' || !status.value || !entryId || autoEntry.value?.outcome !== 'AUTO_FAILED') return
   autoUpdates.recheck(entryId).catch((cause) => console.warn('Failed to ask the desktop to check the node again:', cause))
 }, { immediate: true })
-const versionText = computed(() => status.value?.version ? t(k('update.version'), { version: status.value.version }) : t(k('update.versionUnknown')))
+/** The column's heading says that it is the server's version; the tooltip says it in full. */
+const versionTitle = computed(() => status.value?.version ? t(k('update.version'), { version: status.value.version }) : t(k('update.versionUnknown')))
+const versionText = computed(() => status.value?.version ?? t('nodes.row.versionUnknown'))
 
 const STEP_KEYS: Record<string, string> = {
   checking: 'update.step.checking', downloading: 'update.step.downloading', preparing: 'update.step.preparing',

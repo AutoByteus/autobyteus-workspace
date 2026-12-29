@@ -1,0 +1,26 @@
+Check: API-15
+Command: vitest run <the new file> <a copy without the four formerMembers assertion lines> --no-watch, in a local clone at 305b61e3f5 (the ticket before the leaving-member fixes), server built there
+Commit: server 305b61e3f5; test file from 34042f9ea3
+Environment: Linux 7.0.0-48-generic, Node 22.23.2, env -i with a scratch HOME and TMPDIR, umask 022
+Date: 2026-12-27 00:12
+
+     × replaced while it works, it keeps the application's tool, and the file it publishes reaches the application as its own 4415ms
+     × removed while it works, it goes on until the page's Stop for the whole team, which reaches it 4443ms
+     × replaced while it works, it keeps the application's tool, and the file it publishes reaches the application as its own 12781ms
+     × removed while it works, it goes on until the page's Stop for the whole team, which reaches it 42560ms
+ FAIL  tests/e2e/applications/app-runtime/application-team-member-leaving.e2e.test.ts > a member replaced or removed while it works finishes its turn in the application (autobyteus-87) > replaced while it works, it keeps the application's tool, and the file it publishes reaches the application as its own
+AssertionError: expected undefined to deeply equal [ ObjectContaining{…} ]
+ ❯ tests/e2e/applications/app-runtime/application-team-member-leaving.e2e.test.ts:264:69
+ FAIL  tests/e2e/applications/app-runtime/application-team-member-leaving.e2e.test.ts > a member replaced or removed while it works finishes its turn in the application (autobyteus-87) > removed while it works, it goes on until the page's Stop for the whole team, which reaches it
+AssertionError: expected undefined to deeply equal [ ObjectContaining{…} ]
+ ❯ tests/e2e/applications/app-runtime/application-team-member-leaving.e2e.test.ts:291:69
+ FAIL  tests/e2e/applications/app-runtime/zz-without-former-members.e2e.test.ts > a member replaced or removed while it works finishes its turn in the application (autobyteus-87) > replaced while it works, it keeps the application's tool, and the file it publishes reaches the application as its own
+AssertionError: expected 'Error: Error executing tool \'search_…' to contain 'APP-TOOL-ANSWERED'
+Expected: "APP-TOOL-ANSWERED"
+Received: "Error: Error executing tool 'search_with_key' (ID: call_a2daa182): ApplicationAgentToolError: Application tool execution failed."
+ ❯ tests/e2e/applications/app-runtime/zz-without-former-members.e2e.test.ts:269:33
+ FAIL  tests/e2e/applications/app-runtime/zz-without-former-members.e2e.test.ts > a member replaced or removed while it works finishes its turn in the application (autobyteus-87) > removed while it works, it goes on until the page's Stop for the whole team, which reaches it
+Error: Timed out waiting for the removed writer's turn stopped; last value: false
+ ❯ tests/e2e/applications/app-runtime/zz-without-former-members.e2e.test.ts:295:5
+ Test Files  2 failed (2)
+      Tests  4 failed (4)

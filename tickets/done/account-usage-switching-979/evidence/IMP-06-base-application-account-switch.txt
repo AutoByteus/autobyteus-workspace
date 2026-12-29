@@ -1,0 +1,39 @@
+# check: IMP-06 (base side)
+# command: (cd autobyteus-server-ts; pnpm exec vitest run tests/e2e/runtime/runtime-management/application-account-switch.e2e.test.ts --no-watch) in a temporary worktree at the base commit, under env -i with a temporary HOME, after pnpm install --frozen-lockfile and test:integration:prepare
+# commit: e8533edfec (the branch before this ticket's implementation)
+# environment: Darwin 25.6.0 arm64, Node v22.23.1
+# date: 2026-12-27 09:00 CET
+
+==== as committed on the base
+   ✓ keeps the original stream across repeated switches, re-login and removal (Team: false)  3313ms
+   ✓ keeps the original stream across repeated switches, re-login and removal (Team: true)  3447ms
+   × continues on Default after the added account hits a limit; subsequent events still arrive 11909ms
+   × stop waits for the replacement that a Switch is still starting 283ms
+   × subscribe waits for the replacement that a Switch is still starting 278ms
+   × send waits for the replacement that a Switch is still starting 279ms
+   × a failed start during Switch ends the binding; the Switch stands, and the binding can be reopened 278ms
+   × Switch stops a working agent; its next message is handed over (Team: false) 277ms
+   × Switch stops a working agent; its next message is handed over (Team: true) 276ms
+   × a Switch while an agent is being launched: its first message arrives once, on the account in use at the end 276ms
+   ✓ 'claude' chosen in the application's setup: there, and back while it works (Team: false)  2259ms
+   ✓ 'claude' chosen in the application's setup: there, and back while it works (Team: true)  2142ms
+   ✓ 'grok' chosen in the application's setup: there, and back while it works (Team: false)  14764ms
+   ✓ 'grok' chosen in the application's setup: there, and back while it works (Team: true)  24140ms
+   ✓ 'agy' chosen in the application's setup: there, and back while it works (Team: false)  2940ms
+   ✓ 'agy' chosen in the application's setup: there, and back while it works (Team: true)  3075ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 8 ⎯⎯⎯⎯⎯⎯⎯
+Error: Timed out waiting for binding FAILED and events 6
+AssertionError: expected 'alreadyListed' to be 'added' // Object.is equality
+AssertionError: expected 'alreadyListed' to be 'added' // Object.is equality
+AssertionError: expected 'alreadyListed' to be 'added' // Object.is equality
+AssertionError: expected 'alreadyListed' to be 'added' // Object.is equality
+ Test Files  1 failed (1)
+      Tests  8 failed | 8 passed (16)
+
+==== the same, with only the two expectations after continueTurn changed from "FAILED" to "ATTACHED"
+ Test Files  1 passed (1)
+      Tests  16 passed (16)
+
+==== this branch with the same temporary change (the file was restored afterwards)
+ Test Files  1 passed (1)
+      Tests  16 passed (16)

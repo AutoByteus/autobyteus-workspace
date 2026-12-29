@@ -1,0 +1,8 @@
+['both-1', 'core.log'] tests 131 failed [] slowest [('ATSDecisionPerAddress', 5.054), ('TenMinutesReachThePageInta', 4.887), ('TheLeastRecentlyUsedEntryI', 3.326), ('OverASlowLinkAReadBeyondTh', 2.867)]
+['both-1', 'fake.log'] tests 0 failed [] slowest []
+['both-1', 'ui1.log'] tests 10 failed [] slowest [('FakeNodeOpensAndRestoresWi', 84.454), ('TheDemoOpensATeamAMemberAn', 46.191), ('TryDemoThenLeaveDemoThenCo', 42.376), ('OffersTheComputerConnectsO', 36.935)]
+   terminate n 12 med 1.7 p90 8.9 max [3.2, 8.9, 11.0] [('testFakeNodeOpensAndRestoresWithFakeMobileMarker', 11.0), ('testAKeptShareIsUsedOnce', 8.9)]
+['both-1', 'ui2.log'] tests 10 failed [] slowest [('FakeNodeOpensAndRestoresWi', 56.816), ('TryDemoThenLeaveDemoThenCo', 44.777), ('TheDemoOpensATeamAMemberAn', 38.911), ('UnreachableNodeShowsNative', 35.966)]
+   terminate n 12 med 1.6 p90 6.5 max [3.6, 6.5, 9.6] [('testUnreachableNodeShowsNativeDiagnosticWhenSmokeEnvironmentIsPresent', 9.6)]
+['both-1', 'ui3.log'] tests 10 failed [] slowest [('TryDemoThenLeaveDemoThenCo', 50.679), ('FakeNodeOpensAndRestoresWi', 50.446), ('TheDemoOpensATeamAMemberAn', 36.943), ('AKeptShareIsUsedOnce', 27.291)]
+   terminate n 12 med 1.4 p90 2.5 max [1.6, 2.5, 11.5] [('testTryDemoThenLeaveDemoThenColdLaunch', 11.5)]

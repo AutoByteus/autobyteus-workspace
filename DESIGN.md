@@ -58,7 +58,7 @@ how to apply them; they do not replace user-approved product requirements.
    shapes living side by side, which current code forbids, and it goes stale when
    the shape changes. Old shapes live only inside migrations: name a frozen copy
    after the migration that owns it or the period it comes from (for example
-   `released-trees-before-task-agent-own-run.ts`), not after an invented shape
+   `released-node-identity-file.ts`), not after an invented shape
    number. Product or external names that contain a number (a model name, an
    external API version) are not schema versions.
 10. **Stored names stay in sync with the code.** Code and stored data use the
@@ -570,6 +570,12 @@ update it in the same change.
   coordination, and where each run's memory and messages are stored. Changes to
   Teams, Orgs, standalone collaboration, Tasks, messaging or run storage follow
   it or update it in the same change.
+- **Switching an agent's runtime or model:**
+  [Agent Runtime Switch: The Standard Behavior](autobyteus-server-ts/docs/design/runtime_switch.md)
+  is the canonical behavior for every place that changes the runtime, model or
+  model settings of an agent that has a conversation: stop, update, hand over;
+  no waiting, no going back, no later retry. A feature uses it as it is.
+  Something beyond it needs the user's decision, and changes that page.
 - **Node access and security:** the
   [Node Access Model](autobyteus-server-ts/docs/design/node_access_model.md)
   is the canonical contract for who may reach a node: network admission, the

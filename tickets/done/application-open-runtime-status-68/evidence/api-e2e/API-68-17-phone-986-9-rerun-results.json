@@ -1,0 +1,177 @@
+{
+  "startedAt": "2026-12-29T11:48:40.703Z",
+  "result": "Pass",
+  "node": "v22.23.2",
+  "servers": {
+    "beta": {
+      "port": 35259,
+      "nodeId": "srv_gwcoRewyqpLs4ja0lZuHMay5APjKZP5e",
+      "statusFields": [
+        "nodeId",
+        "pairingAvailable",
+        "phoneAccessEnabled"
+      ]
+    },
+    "alpha": {
+      "port": 35549,
+      "nodeId": "srv_i8n3LE8lIZxDzOfgMa_DSuvWypiBqRyk",
+      "statusFields": [
+        "nodeId",
+        "pairingAvailable",
+        "phoneAccessEnabled"
+      ]
+    },
+    "apps986": {
+      "port": 33659,
+      "nodeId": "srv_u2rOrK6OYFccLxosW4c_KgKkrJ3yHje2",
+      "statusFields": [
+        "nodeId",
+        "pairingAvailable",
+        "phoneAccessEnabled"
+      ]
+    }
+  },
+  "runs": {
+    "ptm": "project_task_manager_d44f06c54ccc426b841559e147a8bfc3",
+    "writerRun": "release_notes_writer_b8b9aacc97174cf9b7ffb25ffecfe38d",
+    "squadRun": "docs_review_team_9dc84e8753e047e8847fd8ee33354767",
+    "reviewer": "release_notes_writer_93fa4694c9864c5993b9b6a099c56907",
+    "memberDelegated": "fact_checker_1253f0a938264112a842306ab3962f86",
+    "remoteAgentRun": "publisher_7f2342f17282412c8365381bfcaa933e",
+    "remoteTeamRun": "studio_team_96bc88c4457948cd98039067594a2066",
+    "plain": [
+      "fact_checker_efef16b194b047d28b7a4e5065e1839d",
+      "fact_checker_3255c80ef2234129b1378eb7d6b0b4fe",
+      "fact_checker_81b7081a0f4348d590e74bd20220a132"
+    ],
+    "org": "delivery_org_6f461f5de33f46adbaad9699c1268746",
+    "orgPlanner": "release_notes_writer_c06f81a646324bb7ac5dc095665066f2",
+    "reviewOrg": "review_org_839c96bbb4844403a747ced9b948dc8e",
+    "reviewOrgCoordinator": {
+      "address": "/squad/reviewer",
+      "agentRunId": "release_notes_writer_134330f287c64cedb1886c7c19d1824b",
+      "teamRunId": null
+    },
+    "delivery": "delivery_team_2a2348a51a5649c7b66b0310a6e79bc2",
+    "deliveryLead": "fact_checker_0ca7675b9d2140aba80c71ec8daff902",
+    "deliveryMate": "release_notes_writer_c3f3154a06154b2e894900fa70a29c13",
+    "leadDelegated": "changelog_helper_661fdf9c07e74a5ba7ebe05f2928aacd",
+    "approver": "approver_2ae4d580e21742a8aaca4a11f7e9a49c",
+    "taskA": "launch-6f2110-1",
+    "taskB": "launch-6f2110-2"
+  },
+  "cases": {
+    "MSP-986-9": {
+      "result": "Pass",
+      "seconds": 5.4,
+      "listed": [
+        "cmp_probe986_earlier"
+      ],
+      "streams": 1,
+      "inView": {
+        "viewers": 0,
+        "reached": 0
+      },
+      "picture": {
+        "x": 0,
+        "y": 176.3125,
+        "width": 390,
+        "height": 219.375
+      },
+      "presses": [
+        {
+          "x": 960,
+          "y": 540
+        }
+      ],
+      "viewers": 0,
+      "streamsAfter": 1,
+      "ended": ""
+    }
+  },
+  "browserErrors": [
+    {
+      "case": "apps986-setup",
+      "line": "apps986 phone console: Failed to load resource: the server responded with a status of 401 (Unauthorized) (/favicon.ico)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (no credential)"
+    },
+    {
+      "case": "apps986-setup",
+      "line": "apps986 phone console: Failed to load resource: the server responded with a status of 401 (Unauthorized) (/favicon.ico)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (no credential)"
+    },
+    {
+      "case": "MSP-986-9",
+      "line": "apps986 phone console: Failed to load resource: the server responded with a status of 401 (Unauthorized) (/favicon.ico)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (no credential)"
+    },
+    {
+      "case": "MSP-986-9",
+      "line": "apps986 phone console: Failed to load resource: the server responded with a status of 401 (Unauthorized) (/favicon.ico)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (no credential)"
+    },
+    {
+      "case": "MSP-986-9",
+      "line": "apps986 phone console: Failed to load resource: the server responded with a status of 401 (Unauthorized) (/favicon.ico)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (no credential)"
+    },
+    {
+      "case": "MSP-986-9",
+      "line": "apps986 phone console: noVNC requires a secure context (TLS). Expect crashes! (/rest/application-pages/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466d6f62696c652d7368656c6c2d70726f62652d557039416d4725324661707073393836253246636f6d70757465722d6465736b2d6561726c6965722d7061636b616765__636f6d70757465722d6465736b/pp.…/assets/ui/app.js)",
+      "known": true,
+      "cause": "noVNC's own line on an http address (the home network), as on the Computers screen"
+    },
+    {
+      "case": "MSP-986-9",
+      "line": "apps986 phone console: noVNC requires a secure context (TLS). Expect crashes! (/rest/application-pages/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466d6f62696c652d7368656c6c2d70726f62652d557039416d4725324661707073393836253246636f6d70757465722d6465736b2d6561726c6965722d7061636b616765__636f6d70757465722d6465736b/pp.…/assets/ui/app.js)",
+      "known": true,
+      "cause": "noVNC's own line on an http address (the home network), as on the Computers screen"
+    }
+  ],
+  "failedRequests": [
+    {
+      "case": "setup",
+      "label": "phone",
+      "url": "http://192.168.77.10:35549/rest/health",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "case": "setup",
+      "label": "phone",
+      "url": "http://192.168.77.10:35549/rest/health",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "case": "setup",
+      "label": "phone",
+      "url": "http://192.168.77.10:35549/rest/health",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "case": "setup",
+      "label": "phone",
+      "url": "http://192.168.77.10:35549/rest/health",
+      "error": "net::ERR_ABORTED"
+    }
+  ],
+  "openFailures": [],
+  "network": {},
+  "cleanup": {
+    "frontendExited": true,
+    "serversLeft": 0,
+    "rootRemoved": true
+  },
+  "error": null,
+  "summary": {
+    "cases": {
+      "MSP-986-9": "Pass"
+    },
+    "unknownBrowserErrors": 0
+  },
+  "finishedAt": "2026-12-29T11:49:57.088Z"
+}

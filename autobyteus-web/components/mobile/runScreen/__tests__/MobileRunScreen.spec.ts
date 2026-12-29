@@ -6,11 +6,6 @@ import { createPinia, setActivePinia, type Pinia } from 'pinia';
 const active = vi.hoisted(() => ({ state: null as null | { target: any } }));
 vi.mock('~/stores/activeContextStore', () => ({ useActiveContextStore: () => ({ get activeWorkspaceTarget() { return active.state!.target; } }) }));
 const remote = vi.hoisted(() => ({ unreachable: false, onOtherNode: false }));
-const desktop = vi.hoisted(() => ({ availability: 'unavailable' }));
-vi.mock('~/composables/useNodeDesktopAvailability', async () => {
-  const { computed: c } = await import('vue');
-  return { useNodeDesktopAvailability: () => ({ availability: c(() => desktop.availability), reload: vi.fn() }) };
-});
 vi.mock('~/composables/remoteRuns/useRemoteRunView', async () => {
   const { computed: c } = await import('vue');
   return { useRemoteRunView: () => ({
@@ -51,7 +46,7 @@ const mountScreen = async (parentName: string | null = null) => {
 
 // autobyteus-277 REQ-003, AR-001, MP-001.
 describe('MobileRunScreen', () => {
-  beforeEach(() => { pinia = createPinia(); setActivePinia(pinia); active.state = reactive({ target: null }); remote.unreachable = false; remote.onOtherNode = false; desktop.availability = 'unavailable'; });
+  beforeEach(() => { pinia = createPinia(); setActivePinia(pinia); active.state = reactive({ target: null }); remote.unreachable = false; remote.onOtherNode = false; });
 
   it('while an open is pending it shows "Opening…" only, never the previous target', async () => {
     active.state!.target = targetOf('standalone_agent', 'previous-run', 'Previous Agent');
@@ -125,27 +120,23 @@ describe('MobileRunScreen', () => {
     const { wrapper } = await mountScreen();
     await wrapper.get('[data-testid="mobile-run-menu-button"]').trigger('click');
     const items = wrapper.findAll('[role="menuitem"]').map((item) => item.text());
-    expect(items).toEqual(['Artifacts', 'Files', ...(messages ? ['Messages'] : []), 'Activity', 'Settings']);
+    expect(items).toEqual(['Artifacts', 'Files', ...(messages ? ['Messages'] : []), 'Activity', ...(onOtherNode ? [] : ['Computers']), 'Settings']);
   });
 
+  // autobyteus-996 REQ-003: always there for a run on the paired node, as the desktop's tab; the menu asks the node
+  // nothing. A remote run's computers are on another node (DEC-S3-2).
   it.each([
-    ['available', false, true],
-    ['unavailable', false, false],
-    ['loading', false, false],
-    ['error', false, false],
-    ['available', true, false],
-  ])('Computers is offered when the node desktop is %s and the run is remote=%s: %s (AC-S3-2)', async (availability, onOtherNode, shown) => {
-    desktop.availability = availability;
+    [false, ['Artifacts', 'Files', 'Activity', 'Computers', 'Settings']],
+    [true, ['Artifacts', 'Files', 'Activity', 'Settings']],
+  ])('Computers is offered unless the run is on another node (remote=%s)', async (onOtherNode, entries) => {
     remote.onOtherNode = onOtherNode;
     active.state!.target = targetOf('standalone_agent', 'r', 'Agent');
     const { wrapper } = await mountScreen();
     await wrapper.get('[data-testid="mobile-run-menu-button"]').trigger('click');
-    expect(wrapper.find('[data-testid="mobile-run-menu-desktop"]').exists()).toBe(shown);
-    if (shown) expect(wrapper.findAll('[role="menuitem"]').map((item) => item.text())).toEqual(['Artifacts', 'Files', 'Activity', 'Computers', 'Settings']);
+    expect(wrapper.findAll('[role="menuitem"]').map((item) => item.text())).toEqual(entries);
   });
 
   it('Computers opens the desktop screen', async () => {
-    desktop.availability = 'available';
     active.state!.target = targetOf('standalone_agent', 'r', 'Agent');
     const { router, wrapper } = await mountScreen();
     await wrapper.get('[data-testid="mobile-run-menu-button"]').trigger('click');

@@ -1,0 +1,29 @@
+Check: API-31, API-32b (control), API-32
+Command: env -i … node probes/api-e2e/live-host.mjs --cases=API-31,API-32b,API-32 --real-home=<home> --output-dir=<folder> --keep-data
+Commit: 92defaa047
+Environment: Linux 7.0, Node 22, env -i with a scratch HOME; built node; real codex-cli 0.180.0 and its provider (throwaway CODEX_HOME holding a link to the user's sign-in file); data on the HDD
+Date: 2026-12-27 02:50
+Note: home directory written as ~; lines over 900 characters are cut
+
+[01:46:16] node ready
+[01:46:24] setup codexModels: ["gpt-5.6-luna","gpt-6-astra","gpt-6-luna","gpt-6-sol","gpt-6.1-terra","gpt-6.1-sol","gpt-6.2-astra","gpt-6.2-sol","gpt-6.3-astra"]
+[01:46:25] setup claudeModels: ["fable","haiku","opus","sonnet"]
+[01:46:27] setup agyModels: ["gemini-4-carbon-high","gemini-4-carbon-low","gemini-4-carbon-medium","gemini-helium-high","gemini-helium-low","gemini-helium-medium","gemini-helium-xhigh","gemini-4-hydrogen-high","gemini-4-hydrogen-low","gemini-4-hydrogen-medium","gemini-4-hydrogen-xhigh","gemini-4-neon-high","gemini-4-neon-low","gemini-4-neon-medium"]
+[01:46:27] setup models: {"codex1":"gpt-6.1-terra","codex2":"gpt-5.6-luna","claude1":"haiku","claude2":"sonnet"}
+[01:46:27] --- API-31
+[01:46:30] API-31 savedFirst: {"status":200,"switches":{"switched":0,"waiting":0,"notSwitched":[]},"error":null}
+[01:46:40] API-31 saveEffort: {"status":200,"switches":{"switched":1,"waiting":0,"notSwitched":[]},"error":null}
+[01:46:43] API-31 afterEffort: {"effort":{"error":null,"entries":[{"kind":"AGENT_TEXT","text":"MARIGOLD"}]},"effortRecord":{"session":"1a2b52d-98d5-7481-99f2-3cd527b7335e","model":"gpt-6.1-terra","effort":"low","handOverInTurn":false,"lines":30}}
+[01:46:43] PASS API-31 another model setting switches at Save; the same conversation answers
+[01:46:53] API-31 afterModel: {"other":{"status":200,"switches":{"switched":1,"waiting":0,"notSwitched":[]},"error":null},"model":{"error":null,"entries":[{"kind":"AGENT_TEXT","text":"MARIGOLD"}]},"modelRecord":{"session":"1a2b52d-98d5-7481-99f2-3cd527b7335e","model":"gpt-5.6-luna","effort":"low","handOverInTurn":false,"lines":46},"notices":[]}
+[01:46:53] PASS API-31 another model switches at Save; answered on it in the same session
+[01:46:53] --- API-32b
+[01:48:43] API-32b control: {"turnOverAt":6,"save":null,"runningBeforeSave":null,"runningAfterSave":null,"saveAt":null,"ranSeconds":90}
+[01:48:44] PASS API-32b with no Save the command outlives its turn and runs its 90 s (control)
+[01:48:44] --- API-32
+[01:49:48] API-32 whileRunning: {"turnOverAt":5,"save":{"status":200,"switches":{"switched":3,"waiting":0,"notSwitched":[]},"error":null},"runningBeforeSave":true,"runningAfterSave":false,"saveAt":15,"modelAfterSave":{"runtimeKind":"codex_app_server","model":"gpt-5.6-luna","config":{"reasoning_effort":"low"}},"ranSeconds":19}
+[01:50:41] API-32 next: {"next":{"error":null,"entries":[{"kind":"AGENT_TEXT","text":"DONE"}]},"record":{"session":"1a2b52f-ca09-7dd2-bb2f-e44309445294","model":"gpt-5.6-luna","effort":"low","handOverInTurn":false,"lines":52}}
+[01:50:41] FAIL API-32 a Save while a background command runs waits and does not cut it off (REQ-003) :: {"turnOverAt":5,"save":{"status":200,"switches":{"switched":3,"waiting":0,"notSwitched":[]},"error":null},"runningBeforeSave":true,"runningAfterSave":false,"saveAt":15,"modelAfterSave":{"runtimeKind":"codex_app_server","model":"gpt-5.6-luna","config":{"reasoning_effort":"low"}},"ranSeconds":19}
+[01:50:41] PASS API-32 the next message is answered on the saved model
+[01:50:41] API-38 toldSinceLastStart: {"RUN_STARTED":3}
+checks: 4 passed, 1 failed: API-32 a Save while a background command runs waits and does not cut it off (REQ-003)

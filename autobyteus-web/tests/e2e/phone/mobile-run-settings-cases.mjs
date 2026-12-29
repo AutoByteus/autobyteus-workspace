@@ -342,7 +342,7 @@ export const runRunSettingsCases = async (probe) => {
     const name = (el) => `${el.tagName.toLowerCase()}${el.getAttribute('data-testid') ? `[${el.getAttribute('data-testid')}]` : ''} "${(el.textContent || el.getAttribute('aria-label') || '').replace(/\s+/g, ' ').trim().slice(0, 40)}"`;
     const past = []; const cut = [];
     for (const el of document.querySelectorAll('body *')) {
-      if (!shown(el) || el.closest('svg') || el.closest('[data-testid="mobile-node-desktop-picture"]') || el.closest('.monaco-editor')) continue;
+      if (!shown(el) || el.closest('svg') || el.closest('[data-testid="mobile-desktop-viewer-picture"]') || el.closest('.monaco-editor')) continue;
       const r = el.getBoundingClientRect();
       if ((r.right > width + 1 || r.left < -1) && r.right > 0 && !scrollsSideways(el)) past.push(`${name(el)} ${Math.round(r.left)}…${Math.round(r.right)}`);
       const s = getComputedStyle(el);

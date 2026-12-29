@@ -18,6 +18,13 @@ const identity = (value: unknown) => {
   return { promptId: uuid ?? name, startedByAgent: name !== uuid };
 };
 
+/**
+ * Grok announces every prompt it starts itself as `remote-turn-<uuid>`, its own wake-ups too. A wake gets its real name
+ * later, in its note and its end; a message that missed its turn keeps this one to its end, as does a wake that did
+ * nothing (autobyteus-925).
+ */
+const hasNoRealName = (value: unknown): boolean => nonEmptyString(value)?.startsWith("remote-turn-") === true;
+
 /** Keep the reason for waking up, not instructions surrounding a goal or a watched task. */
 const noticeText = (text: string): string => {
   const reminder = /^<system-reminder>([\s\S]*)<\/system-reminder>$/.exec(text);
@@ -43,7 +50,9 @@ const noticeFor = (value: unknown): AcpPromptNotice | null => {
 export const interpretGrokQueueChanged = (params: Record<string, unknown>): AcpSessionEffect | null => {
   const prompt = identity(params.runningPromptId);
   if (!prompt) return null;
-  return { kind: "prompt_running", ...prompt, notice: prompt.startedByAgent ? noticeFor(params.runningText) : null };
+  // The text of a `remote-turn-` announcement is no note: it can be the user's own message, and a wake's note follows.
+  const hasNote = prompt.startedByAgent && !hasNoRealName(params.runningPromptId);
+  return { kind: "prompt_running", ...prompt, notice: hasNote ? noticeFor(params.runningText) : null };
 };
 
 /** Grok 2.x sends the note separately. The prompt id belongs to params, not update._meta. */
@@ -73,5 +82,6 @@ export const interpretGrokTurnCompleted = (update: Record<string, unknown>): Ext
   return {
     kind: "prompt_completed", promptId: prompt.promptId, stopReason,
     failure: stopReason === "error" ? failureText(update) : null,
+    mayBeResentMessage: hasNoRealName(update.prompt_id),
   };
 };

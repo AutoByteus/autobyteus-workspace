@@ -1,5 +1,6 @@
 import { handleAgentInputState } from './handlers/agentInputStateHandler';
 import { handleUserMessageRow } from './handlers/userMessageProjection';
+import { showFailedSend } from './pendingTray';
 import { refreshConversationUpdatedAt } from '~/utils/conversation/conversationRowTimes';
 import type { AgentContext } from '~/types/agent/AgentContext';
 import type { ServerMessage } from './protocol';
@@ -144,18 +145,12 @@ export const foldAgentFrame = (
       }
       // A rejected add posted nothing: the notice above the composer reports it, not the conversation.
       if (!message.payload.accepted && message.payload.code !== 'COLLABORATOR_ADD_FAILED') {
-        const eventMonitor = handleError({
+        // The refusal is about this send alone, never about the run or its running turn (autobyteus-925).
+        showFailedSend(context.state, { messageId: message.payload.message_id, dedupeKey: message.payload.dedupe_key }, {
           code: message.payload.code ?? 'AGENT_COMMAND_REJECTED',
           message: message.payload.message ?? 'Agent command was not accepted.',
-          error_scope: null,
-          error_effect: null,
-          turn_id: null,
-          occurred_at: message.payload.occurred_at,
-        }, context);
-        effects = mergeAgentStreamMutationEffects(
-          effects,
-          conversationResult(eventMonitor !== 'NONE', eventMonitor),
-        );
+        }, new Date(message.payload.occurred_at));
+        effects = mergeAgentStreamMutationEffects(effects, conversationResult(true, 'STRUCTURAL'));
       }
       return effects;
     }

@@ -1,0 +1,30 @@
+==== excerpt of /private/tmp/ab950.WbG2F3/logs/IMP-70-remote-nodes-page-probe.log
+# check: IMP-70
+# command: (cd <repository root>; node autobyteus-web/tests/e2e/remote-collaboration/remote-nodes-page-probe.mjs --output-dir=/private/tmp/ab950.WbG2F3/probe-remote)
+# commit: ab07820624
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-25 19:04 CET, load 4.70 6.39 9.76
+[probe] MN-01 started
+[probe] MN-01 Pass
+[probe] MN-02 started
+[probe] MN-02 Pass
+[probe] MN-03 started
+[probe] MN-03 Pass
+[probe] MN-04 started
+[probe] MN-04 Pass
+[probe] MN-05 started
+[probe] MN-05 Pass
+[probe] MN-E3-2 started
+[probe] MN-E3-2 Pass
+[probe] MN-06 started
+[probe] MN-06 Pass
+[probe] MN-07 started
+[probe] MN-07 Pass
+[probe] MN-08 started
+[probe] MN-08 Pass
+[probe] MN-P started
+[probe] MN-P Pass
+[probe] MN-C2 started
+[probe] MN-C2 Pass
+remote-nodes-page probe: Pass
+exit 0

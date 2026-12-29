@@ -1,0 +1,12 @@
+Case: E2E-03 (AC-007 / UC-004) — data in the shape before v1.5.13, opened with released v1.5.21, then this build
+Commit: ce1723a3e4 (code final at 05247db94d); writers: exports of tags v1.5.12 (8338f97e59) and v1.5.21 (d6fab8c979), built from their tags
+Command: env -i PATH HOME=<temp> TMPDIR API204_V1512=<v1.5.12 dist/app.js> API204_V1521=<v1.5.21 dist/app.js> pnpm -C autobyteus-server-ts exec vitest run tests/e2e/zz-api204-scratch/older-data-via-1521.e2e.test.ts --no-watch
+Environment: macOS, Node v22.23.1, data folder in a test-owned mktemp root, scripted LM Studio stand-in (no real provider)
+Date: 2026-12-27 10:20
+Probe source (temporary, removed from tests/): E2E-03-older-data-probe.ts.txt
+Look for: 'Tests  1 passed (1)'; in E2E-03-receipt.json: writtenBy1512.ledger 35 rows -> openedBy1521.ledger 82 rows -> thisBuild.ledger the same 82; thisBuild.shown ten SUCCEEDED; thisBuild.pages every old 'ACK API204-OLD-*'; thisBuild.lists == openedBy1521.lists
+-----
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  10:19:37
+   Duration  20.26s (transform 294ms, setup 218ms, import 205ms, tests 19.33s, environment 0ms)

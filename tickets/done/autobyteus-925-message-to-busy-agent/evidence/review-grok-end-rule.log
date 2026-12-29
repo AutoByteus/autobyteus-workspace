@@ -1,0 +1,16 @@
+#### rule: uses up only a settled message
+idle           T1{input run U1 "FIRST" M1 run U3 "ANSWER TO MESSAGE" }end_turn
+error          T1{input run U1 "FIRST" M1 run U3 }FAILED
+empty          T1{input run U1 "FIRST" M1 run U3 "EXTRA" }end_turn
+two-and-wake   T1{input run U1 "STARTED" M1 M2 run U4 "ANSWER 1" run U5 "NEXT A" }end_turn T2{U6 note U6 "NEXT B" }end_turn
+goal-end       T1{input run U1 "STARTED" M1 run U3 note U3 "A" run U4 "B" }end_turn T2{U5 note U5 "C" }end_turn T3{U6 note U6 "D" }end_turn T4{U7 }end_turn
+goal-empty     T1{input run U1 "STARTED" }end_turn T2{U2 note U2 "A" }end_turn T3{U3 note U3 "B" }end_turn T4{U4 note U4 "C" }end_turn T5{U5 M1 run U7 "D" }end_turn T6{U8 note U8 "E" }end_turn T7{U9 note U9 "EXTRA" }end_turn T8{U10 note U10 "EXTRA" }end_turn T9{U11 }end_turn
+stop-and-wake  T1{input run U1 M1 run U3 cancel "A" }end_turn T2{U4 note U4 "B" }end_turn
+#### rule: uses up any expected message
+idle           T1{input run U1 "FIRST" M1 run U3 "ANSWER TO MESSAGE" }end_turn
+error          T1{input run U1 "FIRST" M1 run U3 }FAILED
+empty          T1{input run U1 "FIRST" M1 run U3 "EXTRA" }end_turn
+two-and-wake   T1{input run U1 "STARTED" M1 M2 run U4 "ANSWER 1" run U5 "NEXT A" }end_turn T2{U6 note U6 "NEXT B" }end_turn
+goal-end       T1{input run U1 "STARTED" M1 run U3 note U3 "A" run U4 "B" }end_turn T2{U5 note U5 "C" }end_turn T3{U6 note U6 "D" }end_turn T4{U7 }end_turn
+goal-empty     T1{input run U1 "STARTED" }end_turn T2{U2 note U2 "A" }end_turn T3{U3 note U3 "B" }end_turn T4{U4 note U4 "C" }end_turn T5{U5 M1 }end_turn T6{U7 "D" }end_turn T7{U8 note U8 "E" }end_turn T8{U9 note U9 "EXTRA" }end_turn T9{U10 note U10 "EXTRA" }end_turn T10{U11 }end_turn
+stop-and-wake  T1{input run U1 M1 run U3 cancel "A" }end_turn T2{U4 note U4 "B" }end_turn

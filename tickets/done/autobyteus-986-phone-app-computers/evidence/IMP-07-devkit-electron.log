@@ -1,0 +1,19 @@
+Check: IMP-07
+Command: pnpm -C autobyteus-application-devkit test; pnpm -C autobyteus-web test:electron electron/__tests__/rendererConsoleDiagnostics.spec.ts --run
+Commit: 380f4c5fea
+Environment: macOS (Darwin 25.6.0), Node v22.23.1, pnpm 10.28.2
+Date: 2026-12-28
+This is an excerpt of the run's log.
+---
+
+## Devkit (devkit-final.log)
+# tests 127
+# pass 127
+# fail 0
+# skipped 0
+
+## Electron console diagnostics (tests-electron-step6.log)
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+
+Still valid at a249b63ada: since 380f4c5fea only a type-only move inside the contracts package (public exports unchanged), one web template line and one web spec changed.

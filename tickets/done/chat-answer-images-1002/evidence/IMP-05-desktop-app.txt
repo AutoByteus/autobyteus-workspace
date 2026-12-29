@@ -1,0 +1,175 @@
+# check: IMP-05
+# command: (cd <repository root>; node tickets/in-progress/chat-answer-images-1002/evidence/IMP-05-desktop-app-check.mjs <worktree> /tmp/1002-checks/desktop-3)
+# commit: fea35e67eb
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-29 08:27 CET, load 10.70 24.50 30.63
+# app: this worktree's own build (pnpm build:electron:mac, run at 08:16 CET on 52cd33cc08 by the same script with --build); later commits touch no app source
+{
+  "startedAt": "2026-12-29T07:27:59.414Z",
+  "result": "Pass",
+  "executable": "autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/MacOS/AutoByteus",
+  "windowUrl": "file://…/renderer/index.html",
+  "live": {
+    "fromBottom": 0,
+    "ended": true,
+    "images": [
+      {
+        "alt": "Outside",
+        "width": 900,
+        "height": 600,
+        "address": "/rest/node-files/content"
+      },
+      {
+        "alt": "Inside",
+        "width": 900,
+        "height": 600,
+        "address": "/rest/node-files/content"
+      },
+      {
+        "alt": "Gone",
+        "width": 0,
+        "height": 0,
+        "address": "/rest/node-files/content"
+      },
+      {
+        "alt": "Spaced",
+        "width": 900,
+        "height": 600,
+        "address": "/rest/node-files/content"
+      },
+      {
+        "alt": "Uri",
+        "width": 900,
+        "height": 600,
+        "address": "/rest/node-files/content"
+      }
+    ]
+  },
+  "reopened": {
+    "fromBottom": 0,
+    "ended": true,
+    "images": [
+      {
+        "alt": "Outside",
+        "width": 900,
+        "height": 600,
+        "address": "/rest/node-files/content"
+      },
+      {
+        "alt": "Inside",
+        "width": 900,
+        "height": 600,
+        "address": "/rest/node-files/content"
+      },
+      {
+        "alt": "Gone",
+        "width": 0,
+        "height": 0,
+        "address": "/rest/node-files/content"
+      },
+      {
+        "alt": "Spaced",
+        "width": 900,
+        "height": 600,
+        "address": "/rest/node-files/content"
+      },
+      {
+        "alt": "Uri",
+        "width": 900,
+        "height": 600,
+        "address": "/rest/node-files/content"
+      }
+    ]
+  },
+  "requests": [
+    {
+      "route": "/rest/node-files/content",
+      "file": "gone.png",
+      "type": "image",
+      "status": 404,
+      "extraQueryNames": []
+    },
+    {
+      "route": "/rest/node-files/content",
+      "file": "inside.png",
+      "type": "image",
+      "status": 200,
+      "extraQueryNames": []
+    },
+    {
+      "route": "/rest/node-files/content",
+      "file": "outside.png",
+      "type": "image",
+      "status": 200,
+      "extraQueryNames": []
+    },
+    {
+      "route": "/rest/node-files/content",
+      "file": "gone.png",
+      "type": "image",
+      "status": 404,
+      "extraQueryNames": []
+    },
+    {
+      "route": "/rest/node-files/content",
+      "file": "with space.png",
+      "type": "image",
+      "status": 200,
+      "extraQueryNames": []
+    },
+    {
+      "route": "/rest/node-files/content",
+      "file": "uri.png",
+      "type": "image",
+      "status": 200,
+      "extraQueryNames": []
+    },
+    {
+      "route": "/rest/node-files/content",
+      "file": "gone.png",
+      "type": "image",
+      "status": 404,
+      "extraQueryNames": []
+    },
+    {
+      "route": "/rest/node-files/content",
+      "file": "uri.png",
+      "type": "image",
+      "status": 200,
+      "extraQueryNames": []
+    },
+    {
+      "route": "/rest/node-files/content",
+      "file": "outside.png",
+      "type": "image",
+      "status": 200,
+      "extraQueryNames": []
+    },
+    {
+      "route": "/rest/node-files/content",
+      "file": "inside.png",
+      "type": "image",
+      "status": 200,
+      "extraQueryNames": []
+    },
+    {
+      "route": "/rest/node-files/content",
+      "file": "with space.png",
+      "type": "image",
+      "status": 200,
+      "extraQueryNames": []
+    }
+  ],
+  "consoleErrors": [
+    "Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ],
+  "stopped": {
+    "dataRootRemoved": true,
+    "controlPortReleased": true,
+    "serverPortReleased": true
+  },
+  "finishedAt": "2026-12-29T07:28:19.581Z"
+}
+exit 0

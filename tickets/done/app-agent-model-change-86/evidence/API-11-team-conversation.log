@@ -1,0 +1,153 @@
+Check: API-11
+Command: node tickets/in-progress/app-agent-model-change-86/probes/api-e2e-team-conversation.mjs --output-dir=<fresh>
+Commit: 278c267daa (product source of f92a00678c)
+Environment: Linux 7.0.0-48, Node v22.23.2, Google Chrome headless, test-owned instances and invented data, `env -i` with a scratch HOME
+Date: 2026-12-26
+
+PASS T1 the team conversation starts on runtime A in the default folder
+PASS T2 Configure holds the team on runtime B and the custom folder
+PASS T3 the coordinator of the existing conversation keeps runtime A and its folder
+PASS T4 after a restart, the second member's first work in that conversation is on runtime A in its folder
+PASS T5 a new team conversation has every member on runtime B in the folder set in Configure
+checks: 5 passed, 0 failed
+
+result.json:
+{
+ "startedAt": "2026-12-25T23:02:51.224Z",
+ "cases": {
+  "T1": {
+   "members": {
+    "/probe": {
+     "runtimeKind": "antigravity_cli",
+     "model": "gemini-3.8-flash-low",
+     "folder": "<test-data>/server-data/applications/configuration-probe/workspace"
+    },
+    "/helper": {
+     "runtimeKind": "antigravity_cli",
+     "model": "gemini-3.8-flash-low",
+     "folder": "<test-data>/server-data/applications/configuration-probe/workspace"
+    }
+   },
+   "launches": [
+    {
+     "agent": "autobyteus-0cad42a1321c292b",
+     "model": "gemini-3.8-flash-low",
+     "folder": "<test-data>/server-data/applications/configuration-probe/workspace"
+    }
+   ],
+   "standInRequests": 0
+  },
+  "T2": {
+   "status": 200,
+   "saved": {
+    "kind": "AGENT_TEAM",
+    "defaults": {
+     "llmModelIdentifier": "second-runtime-model:lmstudio@127.0.0.1:42657",
+     "runtimeKind": "autobyteus",
+     "workspaceRootPath": "<test-data>/seed-catalogue"
+    },
+    "memberProfiles": []
+   }
+  },
+  "T3": {
+   "members": {
+    "/probe": {
+     "runtimeKind": "antigravity_cli",
+     "model": "gemini-3.8-flash-low",
+     "folder": "<test-data>/server-data/applications/configuration-probe/workspace"
+    },
+    "/helper": {
+     "runtimeKind": "antigravity_cli",
+     "model": "gemini-3.8-flash-low",
+     "folder": "<test-data>/server-data/applications/configuration-probe/workspace"
+    }
+   },
+   "launches": [
+    {
+     "agent": "autobyteus-0cad42a1321c292b",
+     "model": "gemini-3.8-flash-low",
+     "folder": "<test-data>/server-data/applications/configuration-probe/workspace"
+    }
+   ],
+   "standInRequests": 0
+  },
+  "T4": {
+   "nodeStopped": "stopped",
+   "members": {
+    "/probe": {
+     "runtimeKind": "antigravity_cli",
+     "model": "gemini-3.8-flash-low",
+     "folder": "<test-data>/server-data/applications/configuration-probe/workspace"
+    },
+    "/helper": {
+     "runtimeKind": "antigravity_cli",
+     "model": "gemini-3.8-flash-low",
+     "folder": "<test-data>/server-data/applications/configuration-probe/workspace"
+    }
+   },
+   "launchesSinceRestart": [
+    {
+     "agent": "autobyteus-43dc7902708aaa4f",
+     "model": "gemini-3.8-flash-low",
+     "folder": "<test-data>/server-data/applications/configuration-probe/workspace"
+    }
+   ],
+   "standInRequests": 0,
+   "teamRuns": 1
+  },
+  "T5": {
+   "members": {
+    "/probe": {
+     "runtimeKind": "autobyteus",
+     "model": "second-runtime-model:lmstudio@127.0.0.1:42657",
+     "folder": "<test-data>/seed-catalogue"
+    },
+    "/helper": {
+     "runtimeKind": "autobyteus",
+     "model": "second-runtime-model:lmstudio@127.0.0.1:42657",
+     "folder": "<test-data>/seed-catalogue"
+    }
+   },
+   "asked": [
+    {
+     "model": "second-runtime-model",
+     "systemNamesCustomFolder": true
+    }
+   ]
+  }
+ },
+ "checks": [
+  {
+   "name": "T1 the team conversation starts on runtime A in the default folder",
+   "result": "Pass"
+  },
+  {
+   "name": "T2 Configure holds the team on runtime B and the custom folder",
+   "result": "Pass"
+  },
+  {
+   "name": "T3 the coordinator of the existing conversation keeps runtime A and its folder",
+   "result": "Pass"
+  },
+  {
+   "name": "T4 after a restart, the second member's first work in that conversation is on runtime A in its folder",
+   "result": "Pass"
+  },
+  {
+   "name": "T5 a new team conversation has every member on runtime B in the folder set in Configure",
+   "result": "Pass"
+  }
+ ],
+ "error": null,
+ "models": {
+  "A": "antigravity_cli gemini-3.8-flash-low",
+  "B": "autobyteus second-runtime-model:lmstudio@127.0.0.1:42657"
+ },
+ "members": {
+  "coordinator": "/probe",
+  "helper": "/helper"
+ },
+ "cleanup": {
+  "backend": "stopped"
+ }
+}

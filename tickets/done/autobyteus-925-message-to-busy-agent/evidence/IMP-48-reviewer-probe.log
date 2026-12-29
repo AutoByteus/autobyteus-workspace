@@ -1,0 +1,15 @@
+# IMP-48: the reviewer's TR-001 probe, before and after the fix
+# Probe: probes/review-agy-terminate-message.spec.ts, copied into autobyteus-server-ts/tests/unit/agent-execution/backends/antigravity/ for the run, then removed
+# Command: env -i PATH HOME=<temp> pnpm exec vitest run <the copy> --maxWorkers=2; real AgentRun and backend, fake agy program and opener
+# Commit: before = 73534c596d (sources unchanged since 01f3dca144); after = 277699671a
+# Environment: macOS arm64, Node v22.23.1; Date: 2026-12-25; Check ID: IMP-48
+
+## Before (73534c596d): the waiting message fails with the internal protocol text
+REVIEW {"end":{"accepted":true},"failures":[{"text":"waits","kind":"failed","message":"Provider rejected input after publishing a canonical turn start."}],"sent":["long job"],"nothingLeft":true}
+ ✓ tests/unit/agent-execution/backends/antigravity/zz-review-crr007.test.ts (1 test) 107ms
+      Tests  1 passed (1)
+
+## After (277699671a): no failure
+REVIEW {"end":{"accepted":true},"failures":[],"sent":["long job"],"nothingLeft":true}
+ ✓ tests/unit/agent-execution/backends/antigravity/zz-review-crr007.test.ts (1 test) 110ms
+      Tests  1 passed (1)

@@ -1,0 +1,13 @@
+# check: IMP-16
+# command: (cd autobyteus-server-ts; env APPLICATION_FOLDERS_UPGRADE_BASE_APP=/private/tmp/ab204.acItJy/beta11/autobyteus-server-ts/dist/app.js APPLICATION_FOLDERS_UPGRADE_EVIDENCE_DIR=/tmp/ab204.acItJy/upgrade-evidence pnpm exec vitest run --reporter=verbose tests/e2e/app-data-migrations/application-short-folders-upgrade.e2e.test.ts)
+# commit: 17456a0c22 plus 3 changed tracked files
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, env -i with PATH HOME(temporary) TMPDIR
+# date: 2026-12-27 09:23 CET, load 28.38 39.68 39.10
+# excerpt: of 109 lines, those matching /^ +(✓|×|↓) |Test Files|^ +Tests / and the exit line
+ ✓ tests/e2e/app-data-migrations/application-short-folders-upgrade.e2e.test.ts > application folders a base build wrote, upgraded by this build (autobyteus-732 AC-010) > UP-01 gives each app a short folder, keeps its files, settings and runs, rewrites every reference, and a second start changes nothing 10290ms
+ ✓ tests/e2e/app-data-migrations/application-short-folders-upgrade.e2e.test.ts > application folders a base build wrote, upgraded by this build (autobyteus-732 AC-010) > UP-02 a folder that cannot be renamed keeps its old name, with a warning, and the app enters and runs where it is; the other app still moves 4456ms
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+exit 0
+# note: the base build is tag v1.5.15-beta.11 (a650d25c4b), built in its own worktree (pnpm install --frozen-lockfile, server build);
+# the three changed tracked files at run time are the repair committed next

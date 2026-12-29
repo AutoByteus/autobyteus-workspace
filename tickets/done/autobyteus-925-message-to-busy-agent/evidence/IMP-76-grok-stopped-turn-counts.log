@@ -1,0 +1,61 @@
+# IMP-76: what Grok 2.0.25 names for a stopped or failed prompt that took a message; the design's counting rule against it
+# Command: probes/impl-grok-call-count-stopped.mjs <grok 2.0.25> <case>, once per case, empty HOME, scripted local model, no account; then probes/impl-grok-call-count-rule.py over the 8 logs, as designed and --amended
+# Commit: the probe runs Grok alone, no AutoByteus code; macOS arm64, Node v22.23.1; 2026-12-25; Check ID: IMP-76
+# Look for: 'WRONG' in the design's table (Grok names its tool rounds, at least 1, and a finished answer before the message is in neither number); 'wrong: 0' in the amended table
+## the rule as designed
+rule: as designed
+case                                prompt  end         true  Grok  rule
+error-tool-answer-taken             1       error          2     1     1  WRONG
+error-two-tools-answer-taken        1       error          3     2     2  WRONG
+stop-no-tool-two-messages           1       cancelled      2     1     2
+stop-tool-answer-taken-then-tool    1       cancelled      3     2     3
+stop-tool-answer-taken              1       cancelled      2     1     1  WRONG
+stop-tool-taken-before-answer       1       cancelled      2     1     1  WRONG
+stop-tool-two-messages              1       cancelled      3     1     2  WRONG
+stop-two-tools-answer-taken         1       cancelled      3     2     2  WRONG
+wrong: 6
+## amended
+rule: amended: a cut call is taken off only in a prompt without a tool call
+case                                prompt  end         true  Grok  rule
+error-tool-answer-taken             1       error          2     1     2
+error-two-tools-answer-taken        1       error          3     2     3
+stop-no-tool-two-messages           1       cancelled      2     1     2
+stop-tool-answer-taken-then-tool    1       cancelled      3     2     3
+stop-tool-answer-taken              1       cancelled      2     1     2
+stop-tool-taken-before-answer       1       cancelled      2     1     2
+stop-tool-two-messages              1       cancelled      3     1     3
+stop-two-tools-answer-taken         1       cancelled      3     2     3
+wrong: 0
+## frames of stop-tool-answer-taken (side requests left out, lines cut at 420 characters)
+  4769 CASE stop-tool-answer-taken grok 2.0.25
+  4928    MODEL request 1, answers echo a
+  4951 tool_call run_terminal_command
+  5020    MODEL request 2, answers FIRST ANSWER
+  5024 agent_message_chunk FIRST
+  5722 >> interject Message at 700
+  6529 agent_message_chunk ANSWER
+  6554    MODEL request 3, answers ANSWER TO MESSAGE
+  6556 session/steer_settled {"interjectionId":"U2","state":"delivered"}
+  6558 agent_message_chunk ANSWER TO
+  7271 >> session/cancel
+  7290 session_notification {"update":{"sessionUpdate":"turn_completed","prompt_id":"U1","stop_reason":"cancelled","usage":{"inputTokens":3000,"outputTokens":40,"totalTokens":3040,"cachedReadTokens":0,"cacheCreationTokens":0,"reasoningTokens":0,"modelCalls":1,"apiDurationMs":2250,"modelUsage":{"grok-4.7":{"inputTokens":3000,"outputTokens":40,"totalTokens":3040,"cachedReadTokens":0,"cacheCreationTokens":0,"reasoningTo
+ 10298 MODEL REQUESTS IN ALL 3
+## frames of stop-tool-two-messages (side requests left out, lines cut at 420 characters)
+  4682 CASE stop-tool-two-messages grok 2.0.25
+  4838    MODEL request 1, answers echo a
+  4862 tool_call run_terminal_command
+  4933    MODEL request 2, answers FIRST ANSWER
+  4938 agent_message_chunk FIRST
+  5434 >> interject Message at 500
+  5941 agent_message_chunk ANSWER
+  5958 session/steer_settled {"interjectionId":"U2","state":"delivered"}
+  5960    MODEL request 3, answers SECOND ANSWER
+  5963 agent_message_chunk SECOND
+  6461 >> interject Message at 500
+  6967 agent_message_chunk ANSWER
+  6983 session/steer_settled {"interjectionId":"U3","state":"delivered"}
+  6985    MODEL request 4, answers ANSWER TO MESSAGE
+  6989 agent_message_chunk ANSWER TO
+  7883 >> session/cancel
+  7902 session_notification {"update":{"sessionUpdate":"turn_completed","prompt_id":"U1","stop_reason":"cancelled","usage":{"inputTokens":6000,"outputTokens":60,"totalTokens":6060,"cachedReadTokens":0,"cacheCreationTokens":0,"reasoningTokens":0,"modelCalls":1,"apiDurationMs":2938,"modelUsage":{"grok-4.7":{"inputTokens":6000,"outputTokens":60,"totalTokens":6060,"cachedReadTokens":0,"cacheCreationTokens":0,"reasoningTo
+ 10913 MODEL REQUESTS IN ALL 4

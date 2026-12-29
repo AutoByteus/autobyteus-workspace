@@ -1,0 +1,15 @@
+Check: IMP-18
+Command: echo "## the new moved-command cases run against autobyteus-ts/src/tools/terminal as at HEAD (the fix removed for this run)"; caffeinate -i pnpm -C autobyteus-ts exec vitest run tests/unit/tools/terminal/moved-command.test.ts --maxWorkers=2 > /tmp/ab925-mut.log 2>&1; c=$?; sed "s/\x1b\[[0-9;]*m//g" /tmp/ab925-mut.log | grep -E "✓|×|Test Files|^ +Tests | FAIL " | cut -c1-220; echo "vitest exit $c"
+Commit: 5445e6340c (changed tracked files outside the ticket folder: 2)
+Environment: macOS 26.7.5 (Darwin 25.6.0), Node v22.23.1, pnpm 10.28.2; load  31.64 28.18 25.56 
+Date: 2026-12-24
+----
+## the new moved-command cases run against autobyteus-ts/src/tools/terminal as at HEAD (the fix removed for this run)
+     × reports its end in the run_bash call that stops it, every time, and leaves nothing for a notice 1118ms
+     × reports it in the stop call also when the process table takes longer to read than 300 ms 4601ms
+ FAIL  tests/unit/tools/terminal/moved-command.test.ts > a foreground command moved to the background > reports its end in the run_bash call that stops it, every time, and leaves nothing for a notice
+ FAIL  tests/unit/tools/terminal/moved-command.test.ts > a foreground command moved to the background > reports it in the stop call also when the process table takes longer to read than 300 ms
+ Test Files  1 failed (1)
+      Tests  2 failed | 11 passed (13)
+vitest exit 1
+---- exit 0 after 21 s

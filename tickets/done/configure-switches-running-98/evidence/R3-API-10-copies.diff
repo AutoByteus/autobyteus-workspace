@@ -1,0 +1,64 @@
+--- busy-application-terminate-fixture.mjs
++++ zz-ab98-busy-app-fixture.mjs
+@@ -76 +76 @@
+-  await wait(() => { if (host.exitCode !== null) throw Error(`host exited ${host.exitCode}\n${logs}`); return ready; }, 'standalone ready', 45_000);
++  await wait(() => { if (host.exitCode !== null) throw Error(`host exited ${host.exitCode}\n${logs}`); return ready; }, 'standalone ready', 300_000);
+--- native-standalone-host-fixture.mjs
++++ zz-ab98-native-fixture.mjs
+@@ -18 +18 @@
+-let cleaning = false; const executionDeadline = Date.now() + 90_000;
++let cleaning = false; const executionDeadline = Date.now() + 600_000;
+@@ -79 +79 @@
+-  await wait(() => { if (host.exitCode !== null) throw Error(`host exited ${host.exitCode}\n${logs}`); return ready; }, 'standalone ready', 45_000);
++  await wait(() => { if (host.exitCode !== null) throw Error(`host exited ${host.exitCode}\n${logs}`); return ready; }, 'standalone ready', 300_000);
+--- busy-run-stop-now.e2e.test.ts
++++ zz-ab98-busy-run.e2e.test.ts
+@@ -22 +22 @@
+-      cwd: process.cwd(), timeout: 150_000, maxBuffer: 8 * 1024 * 1024,
++      cwd: process.cwd(), timeout: 900_000, maxBuffer: 8 * 1024 * 1024,
+@@ -45 +45 @@
+-  }, 160_000);
++  }, 960_000);
+@@ -48 +48 @@
+-    const receipt = await runFixture('busy-application-terminate-fixture.mjs');
++    const receipt = await runFixture('zz-ab98-busy-app-fixture.mjs');
+@@ -51 +51 @@
+-  }, 160_000);
++  }, 960_000);
+--- native-standalone-host-shutdown.e2e.test.ts
++++ zz-ab98-native.e2e.test.ts
+@@ -15,2 +15,2 @@
+-      const result = await promisify(execFile)(process.execPath, [resolve('tests/e2e/shutdown/native-standalone-host-fixture.mjs')], {
+-        cwd: process.cwd(), timeout: 150_000, maxBuffer: 8 * 1024 * 1024,
++      const result = await promisify(execFile)(process.execPath, [resolve('tests/e2e/shutdown/zz-ab98-native-fixture.mjs')], {
++        cwd: process.cwd(), timeout: 900_000, maxBuffer: 8 * 1024 * 1024,
+@@ -30 +30 @@
+-  }, 160_000);
++  }, 960_000);
+--- busy-run-stop-now-fixture.mjs
++++ zz-ab98-run-fixture.mjs
+@@ -28 +28 @@
+-const wait = async (fn, label, timeout = 30_000) => { const end = Date.now() + timeout; while (Date.now() < end) { if (await fn()) return; await delay(50); } throw Error(`Timed out: ${label}`); };
++const wait = async (fn, label, timeout = 30_000) => { if (label === 'first health' || timeout === 30_000) timeout = 300_000; const end = Date.now() + timeout; while (Date.now() < end) { if (await fn()) return; await delay(50); } throw Error(`Timed out: ${label}`); };
+--- busy-run-stop-now.e2e.test.ts
++++ zz-ab98-run.e2e.test.ts
+@@ -22 +22 @@
+-      cwd: process.cwd(), timeout: 150_000, maxBuffer: 8 * 1024 * 1024,
++      cwd: process.cwd(), timeout: 900_000, maxBuffer: 8 * 1024 * 1024,
+@@ -37 +37 @@
+-    const receipt = await runFixture('busy-run-stop-now-fixture.mjs');
++    const receipt = await runFixture('zz-ab98-run-fixture.mjs');
+@@ -45 +45 @@
+-  }, 160_000);
++  }, 960_000);
+@@ -51 +51 @@
+-  }, 160_000);
++  }, 960_000);
+--- ../startup/data-folder-state-locations.e2e.test.ts
++++ ../startup/zz-ab98-state.e2e.test.ts
+@@ -69 +69 @@
+-    const deadline = Date.now() + 90_000;
++    const deadline = Date.now() + 600_000;
+@@ -100 +100 @@
+-  }, 120_000);
++  }, 660_000);

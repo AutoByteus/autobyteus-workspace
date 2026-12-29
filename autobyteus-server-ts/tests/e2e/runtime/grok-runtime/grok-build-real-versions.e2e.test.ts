@@ -30,6 +30,7 @@ import { AgentToolsMcpLocalServer } from "../../../../src/agent-tools/mcp/agent-
 import { restoreStoppedAgentRun } from "../../helpers/restore-agent-run.js";
 import { releaseAgent, releaseTurn } from "../../helpers/grok-release-turn.js";
 import { expectClosed, providerTurns } from "../../helpers/grok-provider-turns.js";
+import { busyMessages } from "../../helpers/grok-busy-messages.js";
 import { offeredTools, startGrokLocalModel } from "../../../support/grok-local-model.js";
 
 import { capturedTestVaultSetting } from "../../../../../test-support/test-vault/test-vault-selection.js";
@@ -179,7 +180,10 @@ async function change(runId: string, llmModelIdentifier: string, effort?: string
   expect(data.updateStoppedAgentRunSelection.success, data.updateStoppedAgentRunSelection.message).toBe(true);
 }
 
-/** Both lines count every call: 1.x reports each, 2.x names their number in the turn's total. */
+/**
+ * Both lines count every call: 1.x reports each; 2.x names their number in the turn's total, and the server adds the
+ * ones that a message taken into the turn makes Grok leave out.
+ */
 async function tokens(runId: string, calls: number, unified: boolean) {
   await vi.waitFor(async () => {
     const result = await graphql<{ getAgentRunTokenUsageSummary: object }>(
@@ -477,6 +481,9 @@ for (const { line, installer } of versions) {
 
     providerTurns({ unified, model: () => model, host: () => server.mainUrl.host, stop, tokens,
       start: async () => runAgent(await definition(name(), "Provider turn test")) });
+
+    busyMessages({ unified, model: () => model, host: () => server.mainUrl.host, stop, shell, root: () => root,
+      start: async (workspaceRootPath) => runAgent(await definition(name(), "Busy message test"), { workspaceRootPath }) });
 
     it("waits for a late tool read; retries a failed reopen without accepting a previous read", async () => {
       const marker = randomUUID();

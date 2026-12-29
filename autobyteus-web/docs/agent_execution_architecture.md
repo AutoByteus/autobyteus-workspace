@@ -441,6 +441,16 @@ invocation ids. Authoritative lifecycle remains the backend's later
 `TOOL_APPROVED`, `TOOL_DENIED`, `TOOL_EXECUTION_*`, `ERROR`, and status events.
 A visible tool card is not by itself approval authority.
 
+**The composer's one button (autobyteus-925).** While the agent works, the run view's composer shows Stop when there is
+nothing to send, and Send as soon as there is something; Enter only sends and never stops
+(`resolveAgentPrimaryAction`, `AgentUserInputTextArea.vue`). A Stop asks only whether the run is `running`, whatever the
+box holds (`activeContextStore.interruptGeneration`). A message sent to a working agent goes into its running turn:
+"sending" (`submissionPending`) ends once the node has it, because the run may send no further status for hours (the
+standalone `AGENT_COMMAND_ACK`; `acceptLocalSubmission` for Team, Org and held sends). A send that fails, or that the
+node refuses, shows the message and its error as rows of their own (`showFailedSend` in
+`services/agentStreaming/pendingTray.ts`): the running turn's cards are left alone, and a working agent keeps its status,
+its waiting messages and its background task count.
+
 Interrupt dispatch and interrupt result are control traffic, not lifecycle or
 transcript events (autobyteus-533). The composer's Stop, on desktop and phone and
 for every run kind, goes `activeContextStore.interruptGeneration` → `runInterrupt`
@@ -529,7 +539,7 @@ and transport state:
   status and count to text, dot and icon: an `idle` agent with a count above 0 shows "Background task running" /
   "{count} background tasks running" with the active, non-pulsing dot; a Team row shows its agents' sum by
   busy > background > error > idle > offline (`teamActivityOf`). The Stop button and the input read the status
-  word only;
+  word, not the count (with something to send, the button is Send);
 - root team liveness uses `TEAM_RUN_LIFECYCLE { team_run_id, is_active }` and is
   stored as `AgentTeamContext.isActive`;
 - WebSocket connection state is stored separately as `AgentTeamContext.isSubscribed`;
@@ -592,6 +602,19 @@ run opens `Offline`. When another part of the page built the run's context while
 read it, the open reads once more with the context it now holds; if that changed again, it
 keeps and selects the current context and patches nothing. "changed before projection
 commit" is no longer thrown, and only a failed read is an error.
+
+The run list decides only about the runs and Teams it holds (autobyteus-69), and it
+holds only a part of them: an application's runs are not in it unless "Show application
+runs" is on, nor are a standalone run beyond the six newest of its agent and folder
+(Team runs have no such limit), archived runs, hidden internal agents' runs and
+delegated runs. A listed run or Team that is active is loaded and connected. A listed
+run that is not active has its stream closed and reads `Offline` (an `error` stays an
+`error`), and a listed Team that is not active reads `Offline` unless its stream is
+connected. An open run or Team that is missing from the read keeps its status and its
+stream, because a missing row says nothing about whether it works: its own stream tells
+its status, its messages and its end, and a lost connection comes back by that stream's
+reconnection. Such a stream stays connected after the run ended. A delegated run opened
+from its delegator's view keeps its own stream also when the list holds it.
 
 Standalone run-history termination eligibility is a separate lifecycle fact from
 the displayed five-state health value and from the Stop button. A current local run
@@ -2176,6 +2199,7 @@ for that evidence-free case.
   - **Skill updated**;
   - **Tools updated**;
   - **Agent runtime changed**: `system.runtime_handover`;
+  - **Agent runtime or model changed**: `system.runtime_change`, the notice to an agent a Save stopped at its work (autobyteus-98);
   - **Background tasks finished**: `system.background_task_notifier`, or `[Platform notice — background tasks finished]`;
   - **New task**: `system.task_delegation`, a delegation's work packet, the delegated run's first row (autobyteus-677). It is
     never a "You" row: the server presents the packet as a notice, live (its own stream, a Team's or an Org's, which carry
@@ -2519,16 +2543,6 @@ Team final owners are `{ kind: 'team_member_final', teamRunId, agentRunId }`, wh
 Drafts retain their separate temporary scope and member address. Send captures the
 selected AgentRun before awaits; hydration focus changes cannot retarget it.
 
-The existing startup-only `20260926_team_context_file_execution_locators_v1`
-migration retains the same ID. Eligible pending/failed attempts transform each
-source once and use the existing atomic writer only for changed files. Terminal
-SUCCEEDED/SUCCEEDED_WITH_WARNINGS installations stay skipped; no new migration or
-forced replay is introduced. Unavailable references preserve their source and
-warn; real IO/commit failures remain FAILED. Attachment blobs and unrelated data
-remain unchanged. The old hash/journal/backup machinery is removed; any already
-created originals/manifests remain inert and untouched, never restored over newer
-writes.
-
 Studio and standalone retain structural current-package admission but no longer
 scan all historical attachment references at startup or unrelated run creation.
 There is no dependency closure or background audit. Exact execution ownership and
@@ -2536,9 +2550,3 @@ physical containment are enforced when the requested attachment is accessed;
 a missing attachment fails that operation, not the otherwise valid conversation
 or unrelated new work. Structurally invalid roots remain preserved and excluded.
 Runtime provides no old-format address fallback.
-
-Upgrade matching web/Electron and server together. Stop writers and use the normal
-operator snapshot procedure when an eligible migration will run; do not reset the
-live ledger to test it. The converter's temporary atomic-write file is not a backup.
-
-Operational procedure: [Team attachment cutover and recovery](../../autobyteus-server-ts/docs/FILE_RENDERING_AND_MEDIA_PIPELINE.md#exact-team-attachment-cutover-and-operations). Migration success on disposable test data is not installed-data rollout evidence.

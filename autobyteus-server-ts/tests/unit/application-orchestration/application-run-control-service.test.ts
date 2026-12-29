@@ -204,6 +204,63 @@ describe("ApplicationRunControlService (autobyteus-732, Stop and Enter)", () => 
     expect(stopMarks.isStopped(APP)).toBe(true);
   });
 
+  it.each(["ready", "starting_worker", "preparing_storage", "stopping"] as const)(
+    "stops a %s application before it is replaced, as its user's Stop does (autobyteus-87)", async (state) => {
+      const { service, order, controller } = buildHarness({ bindings: ["binding-a"] });
+      controller.updateStatus(APP, { ...controller.getStatus(APP), state, ready: state === "ready" });
+
+      await service.stopBeforeReplacement(APP);
+
+      expect(order).toEqual(["events.suspend", "binding.end:binding-a:stopping", "computers.removeAll:app:application_stopped", "launcher.stop"]);
+      expect(stopMarks.isStopped(APP)).toBe(true);
+    });
+
+  it.each([
+    { state: "stopped", marked: false, bindings: ["binding-a"], why: "its program is off and it has open conversations" },
+    { state: "failed", marked: false, bindings: [], why: "it failed to start" },
+    { state: "stopped", marked: true, bindings: [], why: "its user's Stop already finished" },
+  ] as const)("leaves an application alone before a replacement when $why", async ({ state, marked, bindings }) => {
+    const { service, order, controller } = buildHarness({ bindings: [...bindings] });
+    controller.updateStatus(APP, { ...controller.getStatus(APP), state, ready: false });
+    if (marked) stopMarks.mark(APP);
+
+    await service.stopBeforeReplacement(APP);
+
+    expect(order).toEqual([]);
+    expect(stopMarks.isStopped(APP)).toBe(marked);
+  });
+
+  it("repeats a Stop that did not finish (marked, a conversation still open), though nothing is running", async () => {
+    const { service, orchestrationHost, controller } = buildHarness({ bindings: ["binding-a"] });
+    controller.updateStatus(APP, { ...controller.getStatus(APP), state: "stopped", ready: false });
+    stopMarks.mark(APP);
+
+    await service.stopBeforeReplacement(APP);
+
+    expect(orchestrationHost.endRunBinding).toHaveBeenCalledWith(APP, "binding-a", "application_stopped");
+  });
+
+  it("rejects a replacement with the Stop's own failure, keeping the application stopped", async () => {
+    const { service } = buildHarness({ bindings: ["binding-a"], endRunBinding: async () => { throw new Error("The run did not end."); } });
+
+    await expect(service.stopBeforeReplacement(APP))
+      .rejects.toThrow("Brief Studio could not be stopped, so it was not replaced: The run did not end.");
+    expect(stopMarks.isStopped(APP)).toBe(true);
+  });
+
+  it("takes its turn behind an Enter of the same application", async () => {
+    const { service, order, launcher } = buildHarness({ bindings: [] });
+    const starting = deferred<void>();
+    launcher.ensureReady.mockImplementationOnce((async () => { await starting.promise; order.push("entered"); }) as never);
+    const entering = service.enter(APP);
+    const stopping = service.stopBeforeReplacement(APP);
+    await vi.waitFor(() => expect(launcher.ensureReady).toHaveBeenCalledOnce());
+    expect(order).not.toContain("events.suspend");
+    starting.resolve();
+    await Promise.all([entering, stopping]);
+    expect(order.indexOf("entered")).toBeLessThan(order.indexOf("events.suspend"));
+  });
+
   it("enters in order: clear the mark, open the tools, start, resume the held events", async () => {
     const { service, order, toolCallLifecycle } = buildHarness({ bindings: [] });
     await service.stop(APP);

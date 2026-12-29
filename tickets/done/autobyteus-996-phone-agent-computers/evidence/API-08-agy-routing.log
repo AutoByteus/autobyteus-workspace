@@ -1,0 +1,8 @@
+Check: API-08
+Command: pnpm -C autobyteus-server-ts exec vitest run tests/unit/agent-execution/backends/antigravity/agy-failure-cli-routing.test.ts --no-watch
+Commit: 44337673cf
+Environment: macOS 26 (arm64), Node v22.23.1
+Date: 2026-12-29
+
+ Test Files  1 passed (1)
+      Tests  19 passed (19)

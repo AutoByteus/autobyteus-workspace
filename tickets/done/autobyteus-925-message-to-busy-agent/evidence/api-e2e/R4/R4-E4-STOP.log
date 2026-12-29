@@ -1,0 +1,28 @@
+# E4-STOP: the new scripted suite agy-stop-waiting-messages.e2e.test.ts (four cases E4-STOP-A, -T, -TERM, -SIGNOUT)
+# Command: env -i PATH HOME=<empty> RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND=<abs>/tests/fixtures/agy-failure-cli.mjs pnpm exec vitest run <file> --reporter=verbose
+# Commit: 59bd4576c7 plus this round's test files
+# Environment: in-process server, scripted Antigravity CLI, macOS arm64, Node v22.23.1
+# Date: 2026-12-25T11:29:58Z
+# Look for: 'Tests 4 passed (4)'; then, on the pre-fix sources of d1b4e0f508 (three Antigravity files, restored after), 'Tests 4 failed (4)'
+
+## With the fix
+ ✓ tests/e2e/runtime/antigravity-runtime/agy-stop-waiting-messages.e2e.test.ts > AGY Stop keeps the run and what waits for it > starts the waiting messages as turns, in order, in the same conversation; after a Stop with nothing waiting it is idle and works 4966ms
+ ✓ tests/e2e/runtime/antigravity-runtime/agy-stop-waiting-messages.e2e.test.ts > AGY Stop keeps the run and what waits for it > keeps a Team member's waiting messages, the user's and a teammate's 5995ms
+ ✓ tests/e2e/runtime/antigravity-runtime/agy-stop-waiting-messages.e2e.test.ts > AGY Stop keeps the run and what waits for it > leaves no program, and starts nothing, when the agent is ended right after a Stop 5715ms
+AGY_PROGRAM_REOPEN_FAILED run=stopwaitingmanager_eeda3bf6896846468d91836ad96e5934: RuntimeNotSignedInStartError: Antigravity CLI isn't signed in on the node this agent runs on. Sign in to Antigravity CLI in Settings → Agent Runtimes for that node. (Antigravity CLI said: authentication failed or timed out.)
+ ✓ tests/e2e/runtime/antigravity-runtime/agy-stop-waiting-messages.e2e.test.ts > AGY Stop keeps the run and what waits for it > says why when the conversation cannot be opened again after a Stop, and works once that is put right 2794ms
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+
+## Same file on the pre-fix sources
+ × tests/e2e/runtime/antigravity-runtime/agy-stop-waiting-messages.e2e.test.ts > AGY Stop keeps the run and what waits for it > starts the waiting messages as turns, in order, in the same conversation; after a Stop with nothing waiting it is idle and works 61048ms
+   → Timed out waiting for both waiting messages are answered
+ × tests/e2e/runtime/antigravity-runtime/agy-stop-waiting-messages.e2e.test.ts > AGY Stop keeps the run and what waits for it > keeps a Team member's waiting messages, the user's and a teammate's 62761ms
+   → Timed out waiting for both waiting messages are answered
+ × tests/e2e/runtime/antigravity-runtime/agy-stop-waiting-messages.e2e.test.ts > AGY Stop keeps the run and what waits for it > leaves no program, and starts nothing, when the agent is ended right after a Stop 1093ms
+   → expected [ { event: 'launch', …(4) } ] to deeply equal []
+ × tests/e2e/runtime/antigravity-runtime/agy-stop-waiting-messages.e2e.test.ts > AGY Stop keeps the run and what waits for it > says why when the conversation cannot be opened again after a Stop, and works once that is put right 30266ms
+   → Timed out waiting for the agent is idle
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  1 failed (1)
+      Tests  4 failed (4)

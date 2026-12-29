@@ -1,0 +1,40 @@
+Check: IMP-12
+Command: the others folders of TEST-CATALOG.md (server vitest under env -i; web and autobyteus-ts vitest; node --test for scripts/), then pnpm test:conversation-order and pnpm test:native-input-history
+Commit: 08f12bb57a (the base failures: first run on aec0f19ceb)
+Environment: macOS 26 (arm64), Node v22.23.1, pnpm 10.28.2
+Date: 2026-12-29
+
+Before the two baseline fixes (on aec0f19ceb). The rerun wrote over these logs, so these lines are copied from the
+output of the first runs:
+[server]
+ AssertionError: expected [ Array(1) ] to deeply equal []
+ +   "tests/e2e/runtime/runtime-accounts/runtime-account-switch-by-agent-members.e2e.test.ts: opens a Team or Org stream and sends a command without waiting for CONNECTED",
+ Test Files  1 failed | 37 passed (38)
+      Tests  1 failed | 185 passed (186)
+   Start at  07:41:30
+[pnpm test:conversation-order]
+ ZodError (run_id, run_summary_after_event: received undefined) at tokenUsageUpdateOf, 2 Grok/ACP and 6 Antigravity cases
+ Test Files  1 failed | 2 passed (3)
+      Tests  8 failed | 77 passed (85)
+
+After the two baseline fixes, on 08f12bb57a:
+[server]
+ Test Files  38 passed (38)
+      Tests  186 passed (186)
+[web]
+ Test Files  6 passed (6)
+      Tests  18 passed (18)
+[ts]
+ Test Files  2 passed (2)
+      Tests  4 passed (4)
+[scripts]
+# tests 116
+# pass 116
+# fail 0
+[pnpm test:conversation-order]
+ Test Files  3 passed (3)
+      Tests  85 passed (85)
+[pnpm test:native-input-history] (not fixed here)
+Error: Failed to resolve import "~/services/agentCollaboration/agentRunCollaborationChildHydration" from "../test-support/native-input-history/native-accepted-input-history.integration.test.ts". Does the file exist?
+ Test Files  1 failed (1)
+      Tests  no tests

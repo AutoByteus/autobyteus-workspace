@@ -1,0 +1,13 @@
+Check: IMP-02 (why the unchanged probe stalled)
+Command: a temporary diagnostic copy of the probe that logged the application chat's WebSocket frames (not committed)
+Commit: e34cf66aa9 (product source unchanged)
+Environment: Linux 7.0.0-48, Node v22.23.2, test-owned instance, scripted CLI that replies at once
+Date: 2026-12-25
+Note: message types only, in the order the page got them. The turn completes before the input is accepted.
+
+recv  READY
+sent  INPUT
+recv  EVENT / TURN_STARTED
+recv  EVENT / TEXT_DELTA
+recv  EVENT / TURN_COMPLETED
+recv  INPUT_ACCEPTED

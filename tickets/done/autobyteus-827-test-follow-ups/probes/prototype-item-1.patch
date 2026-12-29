@@ -1,0 +1,56 @@
+diff --git a/autobyteus-server-ts/src/agent-org-execution/container/compose-agent-org-containers.ts b/autobyteus-server-ts/src/agent-org-execution/container/compose-agent-org-containers.ts
+index 89431e937a..776880574b 100644
+--- a/autobyteus-server-ts/src/agent-org-execution/container/compose-agent-org-containers.ts
++++ b/autobyteus-server-ts/src/agent-org-execution/container/compose-agent-org-containers.ts
+@@ -61,7 +61,8 @@ export const composeAgentOrgContainers = (input: Readonly<{
+         : layout.getStandaloneRunDirPath(agentRunId),
+     }),
+     roots: {
+-      team: (teamRunId, restore) => restore ? input.teamRuns().resolveManagedTeamRun(teamRunId) : Promise.resolve(input.teamRuns().getManagedTeamRun(teamRunId)),
++      team: async (teamRunId, restore) => input.teamRuns().getManagedTeamRun(teamRunId)
++        ?? (restore ? await input.teamRuns().resolveManagedTeamRun(teamRunId) : null),
+       agent: (agentRunId, restore) => restore ? input.standaloneRoots().resolveRoot(agentRunId) : Promise.resolve(input.standaloneRoots().getActive(agentRunId)),
+     },
+   });
+diff --git a/autobyteus-server-ts/src/agent-team-execution/services/team-run-service.ts b/autobyteus-server-ts/src/agent-team-execution/services/team-run-service.ts
+index 947d5df2c0..7a9e3ceb15 100644
+--- a/autobyteus-server-ts/src/agent-team-execution/services/team-run-service.ts
++++ b/autobyteus-server-ts/src/agent-team-execution/services/team-run-service.ts
+@@ -263,15 +263,15 @@ export class TeamRunService {
+    */
+   async restoreForInput(teamRunId: string): Promise<RootTeamRun | RootRestoreRefusal> {
+     const normalized = required(teamRunId, "teamRunId");
+-    const managed = this.getManagedTeamRun(normalized);
+-    if (managed) return managed;
++    const active = this.getActiveTeamRun(normalized);
++    if (active) return active;
+     const refused = await this.restoreRefusal(normalized);
+     if (refused) return refused;
+     try {
+       return await this.restoreTeamRun(normalized);
+     } catch (error) {
+       // A concurrent restore registered it first.
+-      return this.getManagedTeamRun(normalized) ?? unrestorableRoot({ kind: "Team run", code: "TEAM_RUN_NOT_RESTORABLE", runId: normalized, error });
++      return this.getActiveTeamRun(normalized) ?? unrestorableRoot({ kind: "Team run", code: "TEAM_RUN_NOT_RESTORABLE", runId: normalized, error });
+     }
+   }
+ 
+@@ -289,7 +289,7 @@ export class TeamRunService {
+   }
+   async resolveManagedTeamRun(teamRunId: string): Promise<RootTeamRun | null> {
+     const normalized = required(teamRunId, "teamRunId");
+-    return this.getManagedTeamRun(normalized) ?? this.restoreTeamRun(normalized).catch(() => null);
++    return this.getActiveTeamRun(normalized) ?? this.restoreTeamRun(normalized).catch(() => this.getActiveTeamRun(normalized));
+   }
+   /** N-303 / N-304: the stored-link check before a peer's request restores a Team run. */
+   storedRemoteLinkCheck(teamRunId: string, query: RemoteInboundQuery): Promise<StoredRemoteLinkCheck> {
+@@ -326,8 +326,8 @@ export class TeamRunService {
+     const unit = Boolean(this.manager.getManagedTeamRun(teamRunId)?.getExecutionTreeSnapshot().containedIn);
+     const success = await this.manager.terminateTeamRun(teamRunId);
+     if (success) {
+-      if (!unit) await this.turnFailureStops.record({ kind: "agent_team", runId: teamRunId });
+       await this.catalog.recordTeamRunTerminated({ teamRunId });
++      if (!unit) await this.turnFailureStops.record({ kind: "agent_team", runId: teamRunId });
+     }
+     return success;
+   }

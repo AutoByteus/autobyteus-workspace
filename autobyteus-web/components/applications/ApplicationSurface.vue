@@ -22,6 +22,7 @@
           @ready="handleReady"
           @open-link="handleOpenLink"
           @voice-input="dictation.handle"
+          @computer-viewer="handleComputerViewer"
         />
       </div>
 
@@ -81,6 +82,8 @@ import { computed, onBeforeUnmount, ref, shallowRef, watch } from 'vue'
 import {
   APPLICATION_IFRAME_READY_EVENT,
   createApplicationHostBootstrapEnvelope,
+  type ApplicationComputerViewerRequest,
+  type ApplicationComputerViewerUpdate,
   type ApplicationHostBootstrapEnvelope,
   type ApplicationPageDescriptor,
   type ApplicationIframeReadySignal,
@@ -109,6 +112,15 @@ export type ApplicationSurfaceLaunchState = Readonly<{
   reason: string | null
 }>
 
+/** A current page's request about, or for, the host's viewer of one of its computers (autobyteus-986). */
+export type ApplicationComputerViewerCall = Readonly<{
+  /** The page that asks; `pagePath` holds its page pass, so it is never logged. */
+  page: Readonly<{ applicationId: string; iframeLaunchId: string; pagePath: string }>
+  request: ApplicationComputerViewerRequest
+  /** Answers that page; does nothing once its frame is gone. */
+  reply: (update: ApplicationComputerViewerUpdate) => void
+}>
+
 const props = withDefaults(defineProps<{
   application: ApplicationDetailRecord | null
   iframeLaunchId: string | null
@@ -121,6 +133,7 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{
   'launch-state': [ApplicationSurfaceLaunchState]
+  'computer-viewer': [ApplicationComputerViewerCall]
 }>()
 
 const { t: $t } = useLocalization()
@@ -295,9 +308,9 @@ const handleReady = (signal: ApplicationIframeReadySignal): void => {
     },
     application: {
       applicationId: currentApplication.id,
-      localApplicationId: currentApplication.technicalDetails.localApplicationId,
+      localApplicationId: currentApplication.localApplicationId,
       packageId: currentApplication.packageId,
-      name: currentApplication.name,
+      name: currentApplication.manifestName,
     },
     iframeLaunchId: descriptor.iframeLaunchId,
     requestContext: {
@@ -340,20 +353,28 @@ const handleOpenLink = (url: string): void => {
 }
 
 /**
- * autobyteus-39 (app chat voice): this page's dictation. The page counts while it is bootstrapped and still the wanted
- * launch: on Reload page the new launch ID arrives here before the old frame goes.
+ * The page that AutoByteus acts for: bootstrapped and still the wanted launch (on Reload page the new launch ID arrives
+ * here before the old frame goes). Dictation (autobyteus-39) and the computer viewer (autobyteus-986) count only for it.
  */
-const iframeHost = ref<InstanceType<typeof ApplicationIframeHost> | null>(null)
-const dictationPage = computed<ApplicationDictationPage | null>(() => {
+const currentPage = computed<(ApplicationDictationPage & { pagePath: string }) | null>(() => {
   const descriptor = launchDescriptor.value
   if (!descriptor || launchState.value !== 'bootstrapped') return null
   if (descriptor.iframeLaunchId !== props.iframeLaunchId?.trim()) return null
-  return { applicationId: descriptor.applicationId, iframeLaunchId: descriptor.iframeLaunchId }
+  return { applicationId: descriptor.applicationId, iframeLaunchId: descriptor.iframeLaunchId, pagePath: descriptor.pagePath }
 })
+
+/** autobyteus-39 (app chat voice): this page's dictation. */
+const iframeHost = ref<InstanceType<typeof ApplicationIframeHost> | null>(null)
 const dictation = useApplicationDictation({
-  page: dictationPage,
+  page: currentPage,
   post: (update) => iframeHost.value?.postVoiceInput(update),
 })
+
+/** autobyteus-986: handed up with the page's identity; whether a viewer opens is the phone's application host's. */
+const handleComputerViewer = (request: ApplicationComputerViewerRequest, reply: (update: ApplicationComputerViewerUpdate) => void): void => {
+  const page = currentPage.value
+  if (page) emit('computer-viewer', { page, request, reply })
+}
 
 const handleBridgeError = (message: string): void => {
   failLaunch(message)

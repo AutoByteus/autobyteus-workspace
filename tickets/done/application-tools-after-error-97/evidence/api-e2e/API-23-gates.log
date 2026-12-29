@@ -1,0 +1,31 @@
+# API-23: gates on the committed branch, commit 6a1aa0c622, 2026-12-26 18:37; env -i, Node v22.23.2, Linux
+# module-cycles disposition: the one finding is the one code review accepted (code-review-report.md, Dependency graph, on 5ba1d1b9ba); no product source changed since
+
+== catalog: exit 0
+check:test-catalog: 3803 test files in 66 groups, 723 folder lines; OK
+
+== licensing: exit 0
+Licensing is consistent.
+Tracked files scanned: 10452
+
+== hygiene: exit 0
+Repository artifact hygiene check passed.
+Tracked files scanned: 132819
+Path-length threshold: 200
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presentation-dto.js
+
+== cycles: exit 0
+new reciprocal folder pairs: 0
+removed pairs (listed, never credited): 0
+review: cyclic groups new, enlarged, merged, or with a new internal edge (membership, not size) (1)
+  files of autobyteus-server-ts/src: enlarged or merged, 438 members; prior groups [437]; members that were in no cyclic group: autobyteus-server-ts/src/agent-team-execution/services/team-run-lifecycle-observer.ts
+    new edge inside the group: autobyteus-server-ts/src/agent-team-execution/services/team-run-lifecycle-observer.ts -> autobyteus-server-ts/src/agent-team-execution/domain/root-team-run.ts  T/V/D 1/0/0  autobyteus-server-ts/src/agent-team-execution/services/t
+    new edge inside the group: autobyteus-server-ts/src/agent-team-execution/services/team-run-service.ts -> autobyteus-server-ts/src/agent-team-execution/services/team-run-lifecycle-observer.ts  T/V/D 0/1/0  autobyteus-server-ts/src/agent-team-execution/servi
+result: no new reciprocal folder pair (exit 0)
+review: 1 finding(s) above need a recorded disposition; they do not change the exit status
+
+== typecheck: exit 0
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 27.1s
+[typecheck] server tests (tsconfig.tests.json): 760 errors, exit 2, 77.4s
+[typecheck] production errors: 0; test-file errors: 760 in 261 files (baseline 760 in 261 files)
+[typecheck] PASS

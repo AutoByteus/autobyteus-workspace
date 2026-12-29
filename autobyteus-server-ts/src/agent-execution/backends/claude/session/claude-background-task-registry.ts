@@ -95,6 +95,11 @@ export class ClaudeBackgroundTaskRegistry {
   /** Commands of tool calls in flight by tool_use id, until their task starts or their result arrives. */
   private readonly pendingToolCommands = new Map<string, string>();
   private readonly commands = new Map<string, string>();
+  /** The tool calls in flight that the main agent made, not one of its subagents. */
+  private readonly mainAgentToolUseIds = new Set<string>();
+  /** Task id to tool_use id of the main agent's shell commands that run in the foreground. */
+  private readonly foregroundShell = new Map<string, string>();
+  private readonly commandStarts = new Map<string, string>();
   private readonly view = new Map<string, AgentBackgroundTask>();
   private pending: BackgroundTaskCompletion[] = [];
   private carryOver: BackgroundTaskCompletion[] = [];
@@ -111,8 +116,15 @@ export class ClaudeBackgroundTaskRegistry {
     return this.sequence;
   }
 
-  get pendingCount(): number {
-    return this.pending.length;
+  foregroundShellCommands(): readonly Readonly<{ taskId: string; toolUseId: string }>[] {
+    return [...this.foregroundShell].map(([taskId, toolUseId]) => ({ taskId, toolUseId }));
+  }
+
+  /** The command's real start, for a task that enters the background after its command has run for a while. */
+  recordCommandStart(taskId: string, startedAt: string): void {
+    this.commandStarts.set(taskId, startedAt);
+    const task = this.view.get(taskId);
+    if (task && task.startedAt !== startedAt) this.publish({ ...task, startedAt });
   }
 
   observeTaskFrame(frame: Record<string, unknown>): void {
@@ -136,10 +148,13 @@ export class ClaudeBackgroundTaskRegistry {
     if (subtype === "task_started") {
       this.recordIdentity(taskId, asString(frame.description), asString(frame.task_type));
       // Consumed even when not backgrounded, so a later move to the background keeps the command.
-      this.recordCommand(taskId, asString(frame.tool_use_id));
+      const toolUseId = asString(frame.tool_use_id);
+      this.recordCommand(taskId, toolUseId);
       if (frame.is_backgrounded === true) {
         this.backgroundTaskIds.add(taskId);
         this.enterBackground(taskId);
+      } else if (toolUseId && this.mainAgentToolUseIds.has(toolUseId) && this.taskTypes.get(taskId) === "local_bash") {
+        this.foregroundShell.set(taskId, toolUseId);
       }
       return;
     }
@@ -254,6 +269,9 @@ export class ClaudeBackgroundTaskRegistry {
     this.descriptions.clear();
     this.pendingToolCommands.clear();
     this.commands.clear();
+    this.mainAgentToolUseIds.clear();
+    this.foregroundShell.clear();
+    this.commandStarts.clear();
     this.pending = [];
     this.carryOver = [];
     this.cliTurnOpen = false;
@@ -273,9 +291,12 @@ export class ClaudeBackgroundTaskRegistry {
         const toolUseId = asString(block.id);
         const command = toolUseCommand(block);
         if (toolUseId && command) this.pendingToolCommands.set(toolUseId, command);
+        if (toolUseId && command && !asString(frame.parent_tool_use_id)) this.mainAgentToolUseIds.add(toolUseId);
       } else if (block.type === "tool_result") {
         const toolUseId = asString(block.tool_use_id);
-        if (toolUseId) this.pendingToolCommands.delete(toolUseId);
+        if (!toolUseId) continue;
+        this.pendingToolCommands.delete(toolUseId);
+        this.mainAgentToolUseIds.delete(toolUseId);
       }
     }
   }
@@ -294,6 +315,7 @@ export class ClaudeBackgroundTaskRegistry {
 
   /** First sight of a background task adds it as running. */
   private enterBackground(taskId: string): void {
+    this.foregroundShell.delete(taskId);
     if (this.view.has(taskId)) {
       return;
     }
@@ -306,7 +328,7 @@ export class ClaudeBackgroundTaskRegistry {
       summary: null,
       endReason: null,
       exitCode: null,
-      startedAt: this.now().toISOString(),
+      startedAt: this.commandStarts.get(taskId) ?? this.now().toISOString(),
     });
   }
 
@@ -315,6 +337,7 @@ export class ClaudeBackgroundTaskRegistry {
    * ended first gets the summary, end reason and exit code that its later notification reports, where still null.
    */
   private finishTask(taskId: string, status: AgentBackgroundTaskStatus, summary: string | null, end: ClaudeTaskEnd): void {
+    this.foregroundShell.delete(taskId);
     const task = this.view.get(taskId);
     if (!task) {
       return;

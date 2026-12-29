@@ -1,0 +1,19 @@
+IMP-15  The merged node, the repacked extension and the program joined: the number decides the phones answer
+Commit: workspace 1b482c607b (node built from it, web dev server); autobyteus-extensions 1689baa (packed by the
+harness, test catalog); autobyteus-tailscale 00d00b5, built for darwin-arm64 with its address service set to
+http://127.0.0.1:9. Date: 2026-12-26. Harness: probes/joined-run/. Environment: macOS; one test-owned node on
+127.0.0.1 under env -i with a made-up computer name and LAN address; VPN on UDP 52991, address 203.0.113.10 (a
+documentation address); headless Chrome. No Android and no phone in this run (IMP-09 stands for those).
+
+Steps and results (all passed)
+ 1. Extensions: AutoByteus VPN 1.1.0, Not installed -> Install -> the page offers Start.
+ 2. Start -> address saved -> "Open UDP port 51820" -> port changed to 52991 -> "Open UDP port 52991".
+ 3. GET /rest/private-network/phones: {"server":{"name":"Home Mac","here":true,"port":52991},"outdated":false,
+    "phones":[]}. outdated false = the node read the package's contract 9 and takes its phones with their state.
+ 4. Phone Setup, AutoByteus VPN: "No phone is on your VPN yet." -> Add a phone -> the VPN page's panel
+    "Step 1 of 2" with the code and "Waiting for the phone"; add=phone left the address. The code is on the page
+    only after ctx.privateNetwork.phoneAdded has answered.
+ 5. The phone list stays empty, and Phone Setup unchanged, while the code is unused (by design: an unused code is
+    not a phone).
+Logs of the run (86 files): no line with a configuration or a key name; no type error or refused answer. No script
+error on the pages.

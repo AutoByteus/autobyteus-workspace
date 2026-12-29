@@ -1,0 +1,17 @@
+# IMP-62: install, build and typecheck of the merged tree
+# Command: pnpm install --frozen-lockfile; pnpm -C autobyteus-server-ts test:integration:prepare; pnpm -C autobyteus-server-ts typecheck (twice: after the merge, and after the two test files were adapted)
+# Commit: 569d39421b (f63b058dbb merged with origin/personal 5e77d09f71); macOS arm64, Node v22.23.1; 2026-12-25; Check ID: IMP-62
+## install
+Done in 1.2s using pnpm v10.28.2
+## prepare
+Integration test prerequisites are present.
+## typecheck-after-172233.log
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 11.1s
+[typecheck] server tests (tsconfig.tests.json): 760 errors, exit 2, 33.7s
+[typecheck] production errors: 0; test-file errors: 760 in 261 files (baseline 760 in 261 files)
+[typecheck] PASS
+## typecheck-server-162550.log
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 10.0s
+[typecheck] server tests (tsconfig.tests.json): 760 errors, exit 2, 31.9s
+[typecheck] production errors: 0; test-file errors: 760 in 261 files (baseline 760 in 261 files)
+[typecheck] PASS

@@ -1,0 +1,10 @@
+IMP-07 — excerpt
+Command: pnpm -C autobyteus-server-ts test:integration:prepare, then vitest run of the application-backend and admission folders
+Code under test: commit fe7d8846ac (run on the same source before it was committed); production server code unchanged since
+Environment: macOS 26 (Darwin 25.6.0)
+Date: 2026-12-26
+
+ Test Files  26 passed (26)
+      Tests  140 passed (140)
+   Start at  14:44:19
+   Duration  30.50s (transform 8.39s, setup 1.24s, import 20.61s, tests 6.05s, environment 1ms)

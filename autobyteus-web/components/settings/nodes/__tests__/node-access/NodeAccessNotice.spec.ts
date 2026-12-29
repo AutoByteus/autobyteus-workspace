@@ -43,33 +43,43 @@ describe('NodeAccessNotice', () => {
     access.connect = connect as never
   })
 
-  it('names the access-code commands and exchanges the setup code inside the access code', async () => {
+  it('exchanges the setup code inside the access code, then asks the row again', async () => {
     const wrapper = await submit(row(), `  ${code()}  `)
-    expect(wrapper.text()).toContain('“autobyteus-docker access-code --name <node>” (Docker node)')
-    expect(wrapper.text()).toContain('This node → Create access code')
+    expect(wrapper.get(`[data-testid="node-access-${B}"]`).text()).toContain('Needs connecting.')
     expect(connect).toHaveBeenCalledWith('remote-1', 'made-up-setup-code')
     expect(h.list.askAgain).toHaveBeenCalledWith(B)
   })
 
-  describe('autobyteus-22 D.1: the launcher command and how to find the node name', () => {
+  describe('autobyteus-950 (U "Notices of node-connect-start-952"): one short line, and the ways to get a code when asked for', () => {
     afterEach(async () => { await localizationRuntime.setPreference('en') })
-    const docker = row({ windowAddress: 'http://localhost:8002', name: 'Docker 8002' })
-    const hint = () => mount(NodeAccessNotice, { props: { row: docker } }).get(`[data-testid="node-access-${B}"] p`).text().replace(/\s+/g, ' ')
+    const open = async () => {
+      const wrapper = mount(NodeAccessNotice, { props: { row: row() } })
+      const line = wrapper.get('form').text().replace(/\s+/g, ' ')
+      expect(wrapper.find(`[data-testid="node-access-help-${B}-ways"]`).exists()).toBe(false)
+      const help = wrapper.get(`[data-testid="node-access-help-${B}"]`)
+      expect(help.attributes('aria-expanded')).toBe('false')
+      await help.trigger('click')
+      expect(help.attributes('aria-expanded')).toBe('true')
+      return { wrapper, line, ways: wrapper.get(`[data-testid="node-access-help-${B}-ways"]`).text().replace(/\s+/g, ' ') }
+    }
 
-    it('en: names autobyteus-docker status with the node\'s port, then access-code --name <node>', () => {
-      expect(hint()).toBe('Needs connecting. This AutoByteus does not control Docker 8002 yet. On the computer it runs on, run “autobyteus-docker status” to find its node name (the one with port 8002), then “autobyteus-docker access-code --name <node>” (Docker node), or “node dist/node-access-cli.js access-code --data-dir <data folder>” (server install). Or create one in an AutoByteus that controls it: This node → Create access code. Then paste it here.')
-      expect(hint()).not.toContain('access-code Docker 8002')
+    it('en: the line, then the app, the Docker node (with how to find its name, autobyteus-22 D.1) and the server install', async () => {
+      const { wrapper, line, ways } = await open()
+      expect(line).toContain('Needs connecting. Paste an access code from studio.')
+      expect(line).toContain('How to get one')
+      expect(ways).toContain('In its own AutoByteus window: Nodes → This node → Create access code')
+      expect(ways).toContain('autobyteus-docker access-code --name <node>')
+      expect(ways).toContain('Its name is listed by autobyteus-docker status')
+      expect(ways).toContain('node dist/node-access-cli.js access-code --data-dir <data folder>')
+      expect(wrapper.get(`[data-testid="node-access-code-${B}"]`).attributes()).toMatchObject({ 'aria-label': 'Access code for studio', placeholder: 'Access code (abps_…)' })
     })
 
-    it('zh-CN: the same steps, with the node\'s port', async () => {
+    it('zh-CN: the same parts', async () => {
       await localizationRuntime.setPreference('zh-CN')
-      expect(hint()).toContain('运行“autobyteus-docker status”，找到它的节点名（端口为 8002 的那个）')
-      expect(hint()).toContain('“autobyteus-docker access-code --name <node>”（Docker 节点）')
-    })
-
-    it('the port is the scheme\'s default when the address has none', () => {
-      const https = mount(NodeAccessNotice, { props: { row: row({ windowAddress: 'https://studio.example.com' }) } })
-      expect(https.text()).toContain('(the one with port 443)')
+      const { line, ways } = await open()
+      expect(line).toContain('studio')
+      expect(ways).toContain('autobyteus-docker access-code --name <节点名>')
+      expect(ways).toContain('查看节点名： autobyteus-docker status')
     })
   })
 

@@ -1,0 +1,26 @@
+Check: IMP-32
+Command: vitest run application-agent-conversation-switch.e2e.test.ts -t SV-08 on the built server, before the step 7 fix and after it (pnpm build between)
+Commit: before: c12ee2b503 plus the case; after: ccff8ce607
+Environment: Linux 7.0, Node 22, `env -i` with a scratch HOME (no keys, no live providers)
+Date: 2026-12-27
+
+## ir4-sv08-before.log
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 19 skipped (20)
+   Start at  04:37:49
+   Duration  133.08s (transform 314ms, setup 305ms, import 152ms, tests 95.45s, environment 0ms)
+
+       × SV-08: a member's command still running in the background holds its switch, while the other works, until it ends (AC-003) 10476ms
+ FAIL  tests/e2e/applications/app-pages/application-agent-conversation-switch.e2e.test.ts > An app chat switches runtime and model and continues its failed turn (built server, autobyteus-844) > a Save in Configure reache
+AssertionError: expected 'autobyteus' to be 'codex_app_server' // Object.is equality
+ ❯ tests/e2e/applications/app-pages/application-agent-conversation-switch.e2e.test.ts (20 tests | 1 failed | 19 skipped) 95449ms
+
+## ir4-sv08-after.log
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 19 skipped (20)
+   Start at  04:41:08
+   Duration  154.08s (transform 462ms, setup 461ms, import 169ms, tests 116.65s, environment 0ms)
+
+ ✓ tests/e2e/applications/app-pages/application-agent-conversation-switch.e2e.test.ts (20 tests | 19 skipped) 116654ms

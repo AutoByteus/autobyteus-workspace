@@ -1,0 +1,13 @@
+Check: IMP-19
+Command: node ./scripts/typecheck.mjs (autobyteus-server-ts)
+Commit: 360ab04319
+Environment: Linux 7.0, Node 22, `env -i` with a scratch HOME (no keys, no live providers)
+Date: 2026-12-26
+
+## step4-typecheck.log
+
+(no totals: see the lines below)
+
+[typecheck] server tests (tsconfig.tests.json): 760 errors, exit 2, 137.4s
+[typecheck] production errors: 0; test-file errors: 760 in 261 files (baseline 760 in 261 files)
+[typecheck] PASS

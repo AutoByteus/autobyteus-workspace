@@ -1,0 +1,45 @@
+# check: API-16: a finger on text while it is still being written, then the answer reaches a picture (REQ-003, UC-001)
+# command: (cd <scratch>; env -i PATH HOME TMPDIR node API-06-17-r2-phone-probe.mjs --worktree=<root> --out=<dir> --case=API-16)  ;  (cd <scratch>/ios; node API-16-ios-touch/run.mjs --worktree=<root> --out=<dir> --udid=<own simulator> --project=<xcodegen of API-16-ios-touch/project.yml>)
+# commit: f40b797d67 (app source 9e53dc45b7; phone bundle built at 6c59e01de6, no app source change since)
+# environment: Darwin 25.6.0 arm64; production phone bundle /mobile, paired phone, test-owned node on loopback with a temporary data root, scripted model; Chrome 159.0.8154.113 and Playwright WebKit 26.0 at 390x844
+# date: 2026-12-29T11:15:06.044Z (Chromium), 2026-12-29T11:18:48.091Z (iOS)
+# iOS: iPhone 17 simulator, iOS 26.1 runtime, WKWebView, own simulator, deleted afterwards; touches by XCUITest
+# scripted: the answer is written piece by piece (Chromium: one piece per 120 ms; iOS: per 200 ms); the picture comes near its end
+# picture fields: naturalWidth 0 and hasSrc false with height 26 = the broken-picture placeholder with the alt text
+
+== Chromium (Google Chrome, CDP Input.dispatchTouchEvent, 450 ms touch) ==
+onWrittenText: {"touched":{"point":{"x":52,"y":642},"box":{"y":634,"height":51}},"heard":{"feedStart":1,"feedEnd":0,"targetEnd":1,"touchedElementStillOnPage":false},"fiveSecondsAfterTheAnswer":{"naturalWidth":0,"hasSrc":false,"height":26,"onScreen":true,"fromBottom":0},"reads":1,"afterAnotherTouch":{"naturalWidth":900,"hasSrc":true,"height":244,"onScreen":true,"fromBottom":0}}
+onStillText: {"touched":{"point":{"x":52,"y":300},"box":{"y":292,"height":51}},"heard":{"feedStart":1,"feedEnd":1,"targetEnd":1,"touchedElementStillOnPage":true},"fiveSecondsAfterTheAnswer":{"naturalWidth":900,"hasSrc":true,"height":244,"onScreen":true,"fromBottom":0},"reads":2}
+noTouch: {"touched":null,"heard":{"feedStart":0,"feedEnd":0,"targetEnd":0,"touchedElementStillOnPage":false},"fiveSecondsAfterTheAnswer":{"naturalWidth":900,"hasSrc":true,"height":244,"onScreen":true,"fromBottom":0},"reads":3}
+pageErrors []; refused []; errors []; cleanup {"rootRemoved":true}
+
+== iOS 26.1 (XCUITest: rest = press 0.4 s, swipe = short upward swipe, tap = quick tap, still = press 0.4 s on finished text, none) ==
+Rounds 1 (rest) and 2 (swipe) recorded nothing: the app did not reach READY within 150 s while the machine load was above 280 (XCTest "not ready"; test exit 65). Rounds 6 and 7 repeat both gestures.
+round 3 tap: picture 5 s after the answer {"naturalWidth":900,"hasSrc":true,"height":252,"onScreen":true,"fromBottom":0}; after another touch {"naturalWidth":900,"hasSrc":true,"height":252,"onScreen":true,"fromBottom":0}
+    {"at":3927,"by":"feed","what":"touchstart","on":"early line 15 of this te","answerFinished":false}
+    {"at":3998,"by":"touched element","what":"touchend","stillOnPage":true}
+    {"at":3998,"by":"feed","what":"touchend","on":"early line 15 of this te","answerFinished":false}
+    {"at":31443,"by":"feed","what":"touchstart","on":"Here is what I found so ","answerFinished":true}
+    {"at":31565,"by":"touched element","what":"touchend","stillOnPage":true}
+    {"at":31565,"by":"feed","what":"touchend","on":"Here is what I found so ","answerFinished":true}
+round 4 still: picture 5 s after the answer {"naturalWidth":900,"hasSrc":true,"height":252,"onScreen":true,"fromBottom":0}; after another touch {"naturalWidth":900,"hasSrc":true,"height":252,"onScreen":true,"fromBottom":0}
+    {"at":3828,"by":"feed","what":"touchstart","on":"earlier line 10 of this ","answerFinished":false}
+    {"at":4248,"by":"touched element","what":"touchend","stillOnPage":true}
+    {"at":4248,"by":"feed","what":"touchend","on":"earlier line 10 of this ","answerFinished":false}
+    {"at":31601,"by":"feed","what":"touchstart","on":"Here is what I found so ","answerFinished":true}
+    {"at":31731,"by":"touched element","what":"touchend","stillOnPage":true}
+    {"at":31731,"by":"feed","what":"touchend","on":"Here is what I found so ","answerFinished":true}
+round 5 none: picture 5 s after the answer {"naturalWidth":900,"hasSrc":true,"height":252,"onScreen":true,"fromBottom":0}
+round 6 rest: picture 5 s after the answer {"naturalWidth":0,"hasSrc":false,"height":26,"onScreen":true,"fromBottom":0}; after another touch {"naturalWidth":900,"hasSrc":true,"height":252,"onScreen":true,"fromBottom":0}
+    {"at":3815,"by":"feed","what":"touchstart","on":"early line 15 of this te","answerFinished":false}
+    {"at":4234,"by":"touched element","what":"touchend","stillOnPage":false}
+    {"at":31649,"by":"feed","what":"touchstart","on":"point 1 holds. point 2 h","answerFinished":true}
+    {"at":31783,"by":"touched element","what":"touchend","stillOnPage":true}
+    {"at":31784,"by":"feed","what":"touchend","on":"point 1 holds. point 2 h","answerFinished":true}
+round 7 swipe: picture 5 s after the answer {"naturalWidth":0,"hasSrc":false,"height":26,"onScreen":true,"fromBottom":0}; after another touch {"naturalWidth":900,"hasSrc":true,"height":252,"onScreen":true,"fromBottom":0}
+    {"at":4350,"by":"feed","what":"touchstart","on":"early line 16 of this te","answerFinished":false}
+    {"at":4862,"by":"touched element","what":"touchend","stillOnPage":false}
+    {"at":31571,"by":"feed","what":"touchstart","on":"point 1 holds. point 2 h","answerFinished":true}
+    {"at":31696,"by":"touched element","what":"touchend","stillOnPage":true}
+    {"at":31696,"by":"feed","what":"touchend","on":"point 1 holds. point 2 h","answerFinished":true}
+errors []; cleanup {"rootRemoved":true}

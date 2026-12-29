@@ -1,0 +1,12 @@
+# HEAD fabec34e9b717f10bdc11a38b5b1f1d73c31bb3a (same phone build as DEL-06)
+$ pnpm -C autobyteus-web test:e2e:mobile-shell --cases=MSP-986-9 --output-dir=<fresh>
+
+> autobyteus@1.5.22-beta.5 test:e2e:mobile-shell /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-68-application-open-runtime-status/autobyteus-web
+> node tests/e2e/phone/mobile-shell-probe.mjs --cases=MSP-986-9 --output-dir=/tmp/a68-delivery/phone-986-9
+
+(node:1900441) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+[mobile-shell] MSP-986-9 …
+[mobile-shell] MSP-986-9 Pass
+mobile-shell probe: Pass
+exit: 0

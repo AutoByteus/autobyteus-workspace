@@ -1,0 +1,19 @@
+# check: IMP-23: a drag, a fling and a finger held at the latest message while pictures arrive, one round each, and the control (AC-006, AC-007, AC-013)
+# command: (cd <scratch>; node evidence/IMP-11-ios-phone-page/run.mjs --worktree=<worktree> --out=<dir> --udid=<own simulator> --project=<generated copy, T.swift cut to these four rounds>); figures by read-frames.py
+# commit: 3f842d9a52 (phone bundle built there)
+# environment: Darwin 25.6.0 arm64, iPhone 17 simulator, iOS 26.1, WKWebView, touches by XCUITest; production phone bundle, paired phone, test-owned node with a temporary data root, scripted model; own simulator, deleted afterwards
+# atlatest: the feed follows its latest message, so the line above moves by the pictures' height and the feed stays 12 px from its end
+run 2026-12-29T14:50:39.728Z  errors []  XCUITest exit 0
+drag     app     round 1: line travelled 296.0 px in 265 frames; largest step 7 px; steps over 150 px: 0
+    put in 3, with a finger on the feed 0; 134 ms after the finger went up; heights [252, 252, 252]
+    line moved by the pictures: 0.0 px; in the 58 frames from just before them to the end: 0.0 px
+    from the latest message: 712 px at the start, at most 1008 from the pictures on; pictures' heights before [26, 26, 26], above the view [True, True, True]
+drag     spacer  round 2: line travelled 1028.0 px in 264 frames; largest step 253 px; steps over 150 px: 7
+fling    app     round 1: line travelled 987.0 px in 285 frames; largest step 45 px; steps over 150 px: 0
+    put in 3, with a finger on the feed 0; 2702 ms after the finger went up; heights [252, 252, 252]
+    line moved by the pictures: 0.0 px; in the 55 frames from just before them to the end: 0.0 px
+    from the latest message: 712 px at the start, at most 1699 from the pictures on; pictures' heights before [26, 26, 26], above the view [True, True, True]
+atlatest app     round 1: line travelled -678.0 px in 273 frames; largest step 678 px; steps over 150 px: 1
+    put in 3, with a finger on the feed 0; 146 ms after the finger went up; heights [252, 252, 252]
+    line moved by the pictures: 678.0 px; in the 63 frames from just before them to the end: 678.0 px
+    from the latest message: 12 px at the start, at most 12 from the pictures on; pictures' heights before [26, 26, 26], above the view [False, False, False]

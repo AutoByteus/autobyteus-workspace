@@ -9,12 +9,13 @@
     :iframe-launch-id="iframeLaunchId"
     :presentation="presentation"
     @launch-state="emit('launch-state', $event)"
+    @computer-viewer="emit('computer-viewer', $event)"
   />
 </template>
 
 <script setup lang="ts">
 import { ref, shallowRef, watch } from 'vue'
-import ApplicationSurface, { type ApplicationSurfaceLaunchState } from '~/components/applications/ApplicationSurface.vue'
+import ApplicationSurface, { type ApplicationComputerViewerCall, type ApplicationSurfaceLaunchState } from '~/components/applications/ApplicationSurface.vue'
 import { useApplicationStore, type ApplicationDetailRecord } from '~/stores/applicationStore'
 
 const props = withDefaults(defineProps<{
@@ -23,7 +24,7 @@ const props = withDefaults(defineProps<{
   /** The surface's presentation: the phone's application host draws the launch states itself (autobyteus-781). */
   presentation?: 'window' | 'phone'
 }>(), { presentation: 'window' })
-const emit = defineEmits<{ 'launch-state': [ApplicationSurfaceLaunchState] }>()
+const emit = defineEmits<{ 'launch-state': [ApplicationSurfaceLaunchState]; 'computer-viewer': [ApplicationComputerViewerCall] }>()
 const applicationStore = useApplicationStore()
 const surface = ref<InstanceType<typeof ApplicationSurface> | null>(null)
 

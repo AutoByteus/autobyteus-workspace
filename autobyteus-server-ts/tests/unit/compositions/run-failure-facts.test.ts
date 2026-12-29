@@ -8,18 +8,23 @@ import { TeamRunExecutionTreeLocationService } from "../../../src/run-history/se
 import { AgentRunMetadataStore } from "../../../src/run-history/store/agent-run-metadata-store.js";
 
 describe("run failure facts use the same execution root as Continue", () => {
+  let data: string;
   let memory: string;
-  beforeEach(async () => { memory = await fs.mkdtemp(path.join(os.tmpdir(), "failure-facts-")); });
+  beforeEach(async () => {
+    data = await fs.mkdtemp(path.join(os.tmpdir(), "failure-facts-"));
+    memory = path.join(data, "memory");
+  });
   afterEach(async () => {
     vi.restoreAllMocks();
-    await fs.rm(memory, { recursive: true, force: true });
+    await fs.rm(data, { recursive: true, force: true });
   });
 
-  it("reads a task agent's own stored folder, not its delegator's; ownership comes from the live run when present", async () => {
-    const memoryDir = path.join(memory, "custom-folder");
+  it("reads a task agent's own run folder, not its delegator's; ownership comes from the live run when present", async () => {
+    const memoryDir = path.join(memory, "agents", "worker");
     await new AgentRunMetadataStore(memory).writeMetadata("worker", {
       runId: "worker", agentDefinitionId: "writer", address: "/worker", workspaceRootPath: "/work",
-      memoryDir, llmModelIdentifier: "m", llmConfig: null, autoExecuteTools: true, runtimeKind: "autobyteus", platformAgentRunId: null,
+      memoryDir: path.join(memory, "where-it-was"), llmModelIdentifier: "m", llmConfig: null, autoExecuteTools: true, runtimeKind: "autobyteus",
+      platformAgentRunId: null,
     } as never);
     const root = { kind: "agent", runId: "worker" } as const;
     const stopped = createRunFailureFacts(memory, () => null);

@@ -1,0 +1,13 @@
+Check: IMP-09
+Command: applications/socratic-math-teacher vitest
+Commit: tree committed as 91d6daa465
+Environment: Linux 7.0, Node 22, `env -i` with a scratch HOME (no keys, no live providers)
+Date: 2026-12-26
+
+## sample-test.log
+
+ Test Files  4 passed (4)
+      Tests  28 passed (28)
+   Start at  13:41:02
+   Duration  2.89s (transform 728ms, setup 0ms, import 873ms, tests 1.68s, environment 2.18s)
+

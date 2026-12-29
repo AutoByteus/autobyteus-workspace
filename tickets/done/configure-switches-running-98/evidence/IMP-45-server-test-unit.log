@@ -1,0 +1,28 @@
+Check: IMP-45
+Command: pnpm -C autobyteus-server-ts test:unit; then vitest run tests/architecture/others/tracked-imports.test.ts
+Commit: eac3eda3cb (the run started on the same tree before the commit)
+Environment: Linux 7.0, Node 22, `env -i` with a scratch HOME (no keys, no live providers)
+Date: 2026-12-27
+
+## ir6c-unit-full.log
+
+ Test Files  1 failed | 1352 passed | 5 skipped (1358)
+      Tests  1 failed | 12502 passed | 10 skipped (12513)
+   Start at  10:24:51
+   Duration  1423.36s (transform 41.12s, setup 100.57s, import 679.92s, tests 418.16s, environment 159ms)
+
+     × finds no tracked code importing an untracked file in this repository 5068ms
+ FAIL  tests/architecture/others/tracked-imports.test.ts > tracked imports > finds no tracked code importing an untracked file in this repository
+AssertionError: expected 'Tracked-import check failed.\n\nTrack…' to contain 'Tracked-import check passed.'
+ ❯ tests/architecture/others/tracked-imports.test.ts (2 tests | 1 failed) 5286ms
+
+## ir6c-tracked.log
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  10:48:42
+   Duration  53.93s (transform 236ms, setup 315ms, import 11ms, tests 2.24s, environment 0ms)
+
+
+
+Note: the one failure is the check for tracked code importing an untracked file. It ran while the three new source files were not yet in the index; they are committed in eac3eda3cb and the test passes (second log).

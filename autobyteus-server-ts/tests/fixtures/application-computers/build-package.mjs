@@ -1,10 +1,12 @@
-// Builds an importable test application for computers for applications (autobyteus-752, API/E2E).
+// Builds an importable test application for computers for applications (autobyteus-752, API/E2E), also used for what an
+// application's agents get from their ticked extensions (autobyteus-961).
 //
 // The package: `applications/<id>/{application.json, ui/, backend/, agents/, agent-teams/}` with
 // - one agent (`computer-agent`, slot `deskAgent`) and a one-member team (`computer-team`, member `operator`, slot
-//   `deskTeam`), both with the three computer tools and the scripted AGY runtime by default, so a test makes them call
-//   `create_computer`, `run_in_computer` or `destroy_computer` exactly (`CALL_TOOL:`);
-// - a backend whose queries start them (`launchAgent`, `launchTeam`), send them input (`sendInput`), list and remove the
+//   `deskTeam`), both with the Computer Engine ticked (or the extensions a test names) and the scripted AGY runtime by
+//   default, so a test makes them call `create_computer`, `run_in_computer` or `destroy_computer` exactly (`CALL_TOOL:`);
+// - a backend whose queries start them (`launchAgent`, `launchTeam`), start a user's own agent by its definition ID
+//   (`launchShared`), send input (`sendInput`), list and remove the
 //   application's computers (`context.computers.list/remove`, `listComputers`, `removeComputer`), delete a binding
 //   with its runs (`context.agentExecution.delete`, `deleteBinding`, autobyteus-80; AC-012), and read back every
 //   delivery of `COMPUTER_READY` / `COMPUTER_REMOVED` that its `computerReady` / `computerRemoved` handlers received
@@ -60,6 +62,15 @@ export default {
       });
       return { bindingId: binding.bindingId, agentRunId: binding.runtime.agentRunId };
     },
+    // A user's own agent, which the application starts by its definition ID (a shared resource).
+    launchShared: async (input, context) => {
+      const desk = await context.agentResources.requireRunnable("deskAgent");
+      const binding = await context.agentExecution.startAgent({
+        launchRequestId: input.launchRequestId, executionResourceRef: { source: "shared", kind: "AGENT", definitionId: input.definitionId },
+        launch: agentLaunch(desk), initialInput: { text: input.text },
+      });
+      return { bindingId: binding.bindingId, agentRunId: binding.runtime.agentRunId };
+    },
     launchTeam: async (input, context) => {
       const team = await context.agentResources.requireRunnable("deskTeam");
       const binding = await context.agentExecution.startAgentTeam({
@@ -96,20 +107,22 @@ export default {
 };
 `;
 
-const AGENT_CONFIG = (defaults) => `${JSON.stringify({
-  toolNames: ["create_computer", "run_in_computer", "destroy_computer"],
+const AGENT_CONFIG = (extensionIds, defaults) => `${JSON.stringify({
+  toolNames: [],
+  extensionIds,
   skillNames: [],
   defaultLaunchConfig: defaults,
 }, null, 2)}\n`;
 
 /**
- * @param {{ destination: string, applicationId?: string, name?: string, runtimeKind?: string, model?: string }} options
+ * @param {{ destination: string, applicationId?: string, name?: string, runtimeKind?: string, model?: string, extensionIds?: string[] }} options
  * @returns {{ packageRoot: string, applicationRoot: string }}
  */
 export const buildComputerProbePackage = (options) => {
   const applicationId = options.applicationId ?? COMPUTER_PROBE_APPLICATION_ID;
   const packageRoot = path.resolve(options.destination);
   const applicationRoot = path.join(packageRoot, "applications", applicationId);
+  const extensionIds = options.extensionIds ?? ["computer-engine"];
   const defaults = { runtimeKind: options.runtimeKind ?? "antigravity_cli", llmModelIdentifier: options.model ?? "gemini-3.8-flash-low" };
   const manifest = {
     manifestVersion: "5",
@@ -150,7 +163,7 @@ export const buildComputerProbePackage = (options) => {
   fs.mkdirSync(agentRoot, { recursive: true });
   fs.writeFileSync(path.join(agentRoot, "agent.md"),
     "---\nname: Computer Agent\ndescription: Uses computers.\ncategory: Testing\nrole: Operator\n---\nYou use the computer tools when asked.\n");
-  fs.writeFileSync(path.join(agentRoot, "agent-config.json"), AGENT_CONFIG(defaults));
+  fs.writeFileSync(path.join(agentRoot, "agent-config.json"), AGENT_CONFIG(extensionIds, defaults));
 
   const teamRoot = path.join(applicationRoot, "agent-teams", "computer-team");
   const memberRoot = path.join(teamRoot, "agents", "operator");
@@ -166,6 +179,6 @@ export const buildComputerProbePackage = (options) => {
   }, null, 2)}\n`);
   fs.writeFileSync(path.join(memberRoot, "agent.md"),
     "---\nname: Operator\ndescription: Uses computers.\ncategory: Testing\nrole: Operator\n---\nYou use the computer tools when asked.\n");
-  fs.writeFileSync(path.join(memberRoot, "agent-config.json"), AGENT_CONFIG(defaults));
+  fs.writeFileSync(path.join(memberRoot, "agent-config.json"), AGENT_CONFIG(extensionIds, defaults));
   return { packageRoot, applicationRoot };
 };

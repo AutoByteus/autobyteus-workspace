@@ -1,0 +1,12 @@
+Check: IMP-03
+Command: pnpm -C autobyteus-server-ts exec vitest run tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts tests/e2e/node-access/phone-list-surface.e2e.test.ts tests/e2e/applications/app-pages/application-owner-actions-and-link-trust.e2e.test.ts tests/e2e/applications/app-pages/application-page-isolation.e2e.test.ts --no-watch; then vitest run tests/architecture/others/phone-permissions-match-phone-page.test.ts (1/1 passed, also part of IMP-09)
+Commit: d533436050
+Environment: macOS (Darwin 25.6.0), Node v22.23.1, pnpm 10.28.2
+Date: 2026-12-28
+This is an excerpt of the run's log.
+---
+
+## Result (tests-server-step5-e2e.log)
+ Test Files  4 passed (4)
+      Tests  29 passed (29)
+

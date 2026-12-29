@@ -1,0 +1,12 @@
+==== excerpt of /private/tmp/ab950.WbG2F3/logs/IMP-60-integration.log
+# check: IMP-60
+# command: (cd <repository root>; RUN_PRIVATE_NETWORK_E2E=1 caffeinate -i pnpm -C autobyteus-web exec vitest run tests/integration/remote-collaboration --maxWorkers=1)
+# commit: ab07820624
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-25 18:52 CET, load 22.68 13.82 15.21
+ ✓ tests/integration/remote-collaboration/controlled-node-pair-record.integration.test.ts (5 tests) 7577ms
+ ✓ tests/integration/remote-collaboration/private-network-one-click-pair.integration.test.ts (3 tests) 3537ms
+ Test Files  2 passed (2)
+      Tests  8 passed (8)
+   Duration  12.72s (transform 560ms, setup 174ms, collect 1.10s, tests 11.11s, environment 0ms, prepare 84ms)
+exit 0

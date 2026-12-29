@@ -1,0 +1,20 @@
+// Copy to autobyteus-server-ts/tests/e2e/secret-management/secrets/zz-1005-probe.e2e.test.ts to run; see the command in investigation-notes.md.
+// Ticket probe (autobyteus-1005), not a suite: the preflight against a test-owned sharing node with invented keys.
+import { spawnSync } from 'node:child_process';
+import { spawn } from 'node:child_process';
+import { expect, it } from 'vitest';
+import { startSharingFixture } from '../../helpers/key-vault.js';
+
+it('preflight reads a sharing node', async () => {
+  const fixture = await startSharingFixture({ 'provider.openai.api-key': 'invented-openai-key', 'search.serper.api-key': 'invented-serper-key' });
+  try {
+    const child = spawn(process.execPath, ['../test-support/live-e2e/run-live-e2e.mjs', '--preflight'], {
+      cwd: process.cwd(), env: { PATH: process.env.PATH, HOME: fixture.home, TMPDIR: process.env.TMPDIR, AUTOBYTEUS_TEST_VAULT: fixture.address } });
+    let out = ''; child.stdout.on('data', d => { out += d; }); child.stderr.on('data', d => { out += d; });
+    const code = await new Promise(r => child.once('close', r));
+    console.log(out);
+    expect(code).toBe(0);
+    expect(out).toContain('"scenarioId":"serper.search","health":"READY","configured":["search.serper.api-key"]');
+    expect(out).toContain('"scenarioId":"openai.llm","health":"READY","configured":["provider.openai.api-key"]');
+  } finally { await fixture.close(); }
+}, 180_000);

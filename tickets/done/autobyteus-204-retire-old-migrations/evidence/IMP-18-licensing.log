@@ -1,0 +1,8 @@
+# check: IMP-18
+# command: (cd .; python3 scripts/check_licensing.py)
+# commit: d34a4c6e44 plus 0 changed tracked files
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, env -i with PATH HOME(temporary) TMPDIR
+# date: 2026-12-27 09:29 CET, load 50.59 44.44 41.40
+Licensing is consistent.
+Tracked files scanned: 10065
+exit 0

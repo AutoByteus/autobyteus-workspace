@@ -1,0 +1,31 @@
+Check: API-20, API-21, API-23, API-28, API-29 rerun
+Command: env -i … node probes/api-e2e/browser-journey.mjs --cases=API-20,API-23,API-21,API-29,API-28 --output-dir=<folder>
+Commit: 524fd50c61 plus the uncommitted journey
+Environment: Linux 7.0, Node 22, env -i with a scratch HOME; built node, nuxt dev, Google Chrome 151; scripted AGY (A, C) and a stand-in model server (B); data on the HDD
+Date: 2026-12-27 02:27 to 02:35
+Note: home directory written as ~; lines over 600 characters are cut
+
+--- API-20 01:28:53
+PASS API-20 Configure says the one conversation switched
+PASS API-20 REQ-005 sentence shown once
+PASS API-20 the open chat header names B without a reload (AC-001)
+PASS API-20 work given by the application shows live in the open chat (AC-014)
+PASS API-20 same conversation, answered by B with the hand-over (AC-001)
+PASS API-20 "Agent runtime changed" is in the chat (AC-001)
+PASS API-38 the backend was told of one start and no end (AC-009) after API-20
+--- API-23 01:29:02
+PASS API-23 a pick shows in Configure and the other conversation follows (AC-012)
+PASS API-23 then Save B: Configure and both conversations on B (AC-004)
+FAIL API-23 then Save B: the open chat header names B without a reload (AC-001, AC-004, REQ-007) :: {"message":"Saved. 2 conversations switched.","header":"Retiring test model Antigravity CLI","configure":"second-runtime-model:lmstudio@127.0.0.1:46565 AutoByteus","saved":"B","X":"B","Y":"B","openChatFollowed":false,"notices":2,"server":{"runtimeKind":"autobyteus","llmModelIdentifier":"second-runtime-model:lmstudio@<stand-in>","llmConfig":null,"runtimeName":"AutoByteus","modelName":"second-runtime-model"},"openSockets":2}
+PASS API-23 picking C again: C again everywhere (AC-004)
+PASS API-23 a new conversation starts on the pick (AC-012)
+--- API-21 01:30:44
+PASS API-21 Configure says one waits (REQ-006)
+PASS API-21 the running answer completes on the old model (AC-003)
+PASS API-21 the switch follows by itself and the next message is on the new model (AC-003)
+--- API-29 01:31:56
+PASS API-29 a Save taken back while the agent works switches nothing for it
+--- API-28 01:33:07
+PASS API-28 Configure says one waits while a background task runs
+PASS API-28 it is not switched while the task runs, and switches by itself after it
+checks: 17 passed, 1 failed: API-23 then Save B: the open chat header names B without a reload (AC-001, AC-004, REQ-007)

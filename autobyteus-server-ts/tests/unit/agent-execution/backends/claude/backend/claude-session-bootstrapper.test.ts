@@ -12,6 +12,7 @@ import { Skill } from "../../../../../../src/skills/domain/models.js";
 import type { ConfiguredAgentSkillBinding } from "../../../../../../src/skills/domain/configured-agent-skill-binding.js";
 import { testMemberExecutionContext } from "../../../../../fixtures/current-team-run-fixtures.js";
 import { testPreparationGuard } from "../../../../../fixtures/run-workspace-skills-fixtures.js";
+import { applicationSemanticSections } from "../../../../../helpers/application-memory-prompt.js";
 
 // A test-owned workspace: preparation creates its `.claude/skills` folder (SR-004).
 const WORKING_DIRECTORY = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "claude-bootstrapper-workspace-")));
@@ -38,6 +39,8 @@ const createRunContext = (input: {
   autoExecuteTools: boolean;
   memberExecutionContext?: MemberExecutionContext | null;
   project?: { projectId: string; name: string } | null;
+  /** The memory folder of the semantic memory the bootstrapper was made with, or an application's. */
+  memoryDir?: string;
 }) =>
   new AgentRunContext({
     runId: input.memberExecutionContext?.agentRunId ?? "run-claude-standalone",
@@ -47,6 +50,8 @@ const createRunContext = (input: {
       llmModelIdentifier: "haiku",
       autoExecuteTools: input.autoExecuteTools,
       workspaceId: "workspace-claude",
+      // A run's own folder lies in a memory home; its semantic folders are that home's.
+      memoryDir: path.join(input.memoryDir ?? MEMORY_DIR, "agents", "run-claude"),
       memberExecutionContext: input.memberExecutionContext ?? null,
       project: input.project ?? null,
     }),
@@ -109,6 +114,15 @@ describe("ClaudeSessionBootstrapper", () => {
     expect(runContext.runtimeContext.carpenterSystemPrompt).not.toContain("## File And Directory Practice");
   });
 
+  // autobyteus-965: a member's Team tools are part of the run's tools on this runtime.
+  it("gives a Team member the tools set on its Team", async () => {
+    const { bootstrapper } = createBootstrapper();
+    const member = testMemberExecutionContext({ agentRunId: "run-claude-team", teamToolNames: async () => ["open_tab"] });
+    const runContext = await bootstrapper.bootstrapForCreate(
+      createRunContext({ autoExecuteTools: false, memberExecutionContext: member }), testPreparationGuard(bootstrapper));
+    expect(runContext.runtimeContext.runtimeToolExposure.enabledBrowserToolNames).toEqual(["open_tab"]);
+  });
+
   it.each([undefined, false, true])("gives every agent (stored key: %s) both semantic folders: the sections, the folders created, and both as additional directories (autobyteus-554 AC-001, AC-009)", async (storedKey) => {
     const { bootstrapper } = createBootstrapper([], "CONFIGURED", WORKING_DIRECTORY, storedKey);
     const runContext = await bootstrapper.bootstrapForCreate(createRunContext({ autoExecuteTools: false }), testPreparationGuard(bootstrapper));
@@ -127,7 +141,7 @@ describe("ClaudeSessionBootstrapper", () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
     try {
       const { bootstrapper } = createBootstrapper([], "CONFIGURED", WORKING_DIRECTORY, undefined, new AgentSemanticMemory({ memoryDir }));
-      const runContext = await bootstrapper.bootstrapForCreate(createRunContext({ autoExecuteTools: false }), testPreparationGuard(bootstrapper));
+      const runContext = await bootstrapper.bootstrapForCreate(createRunContext({ autoExecuteTools: false, memoryDir }), testPreparationGuard(bootstrapper));
       const globalFolder = path.join(memoryDir, "semantic-global");
       expect(runContext.runtimeContext.carpenterSystemPrompt).not.toContain("## Semantic Memory\n");
       expect(runContext.runtimeContext.carpenterSystemPrompt).toContain(`## Global Semantic Memory\n\nThe global semantic memory of this node is the folder \`${globalFolder}\`.`);
@@ -136,6 +150,20 @@ describe("ClaudeSessionBootstrapper", () => {
     } finally {
       warn.mockRestore();
       fs.rmSync(memoryDir, { recursive: true, force: true });
+    }
+  });
+
+  it("tells a run in an application's memory home that application's folders (autobyteus-978 REQ-002, AC-004)", async () => {
+    const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), "claude-application-memory-"));
+    try {
+      const appMemory = path.join(dataDir, "applications", "brief-studio", "memory");
+      const { bootstrapper } = createBootstrapper([], "CONFIGURED", WORKING_DIRECTORY, undefined, new AgentSemanticMemory({ memoryDir: path.join(dataDir, "memory") }));
+      const runContext = await bootstrapper.bootstrapForCreate(createRunContext({ autoExecuteTools: false, memoryDir: appMemory }), testPreparationGuard(bootstrapper));
+      const folders = [path.join(appMemory, "semantic", "agent-def-claude"), path.join(appMemory, "semantic-global")] as const;
+      expect(runContext.runtimeContext.carpenterSystemPrompt).toContain(applicationSemanticSections(...folders));
+      expect(runContext.runtimeContext.sessionConfig.additionalDirectories).toEqual([...folders]);
+    } finally {
+      fs.rmSync(dataDir, { recursive: true, force: true });
     }
   });
 

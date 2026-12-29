@@ -1,0 +1,387 @@
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-925-message-to-busy-agent/autobyteus-server-ts
+App data directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-925-message-to-busy-agent/autobyteus-server-ts/tests/.tmp/lost-session-live-busy-claude-6758-1798126041018
+Config file path: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-925-message-to-busy-agent/autobyteus-server-ts/tests/.tmp/lost-session-live-busy-claude-6758-1798126041018/.env
+Loading environment from: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-925-message-to-busy-agent/autobyteus-server-ts/tests/.tmp/lost-session-live-busy-claude-6758-1798126041018/.env
+◇ injected env (2) from tests/.tmp/lost-session-live-busy-claude-6758-1798126041018/.env // tip: ◈ encrypted .env [www.dotenvx.com]
+Environment variables loaded successfully
+Server public base URL configured to: http://127.0.0.1:50360
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-925-message-to-busy-agent/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://127.0.0.1:50360
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-925-message-to-busy-agent/autobyteus-server-ts
+APP DATA DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-925-message-to-busy-agent/autobyteus-server-ts/tests/.tmp/lost-session-live-busy-claude-6758-1798126041018
+DB DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-925-message-to-busy-agent/autobyteus-server-ts/tests/.tmp/lost-session-live-busy-claude-6758-1798126041018/db
+LOGS DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-925-message-to-busy-agent/autobyteus-server-ts/tests/.tmp/lost-session-live-busy-claude-6758-1798126041018/logs
+DOWNLOAD DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-925-message-to-busy-agent/autobyteus-server-ts/tests/.tmp/lost-session-live-busy-claude-6758-1798126041018/download
+MEMORY DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-925-message-to-busy-agent/autobyteus-server-ts/tests/.tmp/lost-session-live-busy-claude-6758-1798126041018/memory
+============================================================
+AgentFactory (Singleton) initialized.
+Running Prisma migrations...
+Using Prisma engine overrides from bundled: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-925-message-to-busy-agent/node_modules/.pnpm/@prisma+engines@5.22.0/node_modules/@prisma/engines (query=libquery_engine-darwin-arm64.dylib.node, schema=schema-engine-darwin-arm64)
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-925-message-to-busy-agent/autobyteus-server-ts/tests/.tmp/lost-session-live-busy-claude-6758-1798126041018/db/test.db"
+
+SQLite database test.db created at file:/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-925-message-to-busy-agent/autobyteus-server-ts/tests/.tmp/lost-session-live-busy-claude-6758-1798126041018/db/test.db
+
+27 migrations found in prisma/migrations
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+      
+All migrations have been successfully applied.
+Database migrations completed successfully.
+(node:6791) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+prisma:info Starting a sqlite pool with 21 connections.
+[2026-12-24T15:27:23.691Z] [INFO] [secret-management.vault] Secret vault: application database
+20261130_message_sender_marks: 0 trace file(s) scanned, 0 converted (0 work packet(s), 0 peer owner message(s)), 0 failed.
+Initialized server settings service with 42 predefined settings
+CachedMcpServerConfigProvider initialized with a full in-memory cache strategy.
+AgentRunManager initialized.
+Node access: local control socket not opened. The node's local control socket path is 197 bytes, longer than the 103 bytes a Unix socket path may have: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-925-message-to-busy-agent/autobyteus-server-ts/tests/.tmp/lost-session-live-busy-claude-6758-1798126041018/node-access/local-control.sock. Use a shorter data folder path.
+Private network: caller socket not opened. The private network's caller socket path is 194 bytes, longer than the 103 bytes a Unix socket path may have: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-925-message-to-busy-agent/autobyteus-server-ts/tests/.tmp/lost-session-live-busy-claude-6758-1798126041018/private-network/caller.sock. Use a shorter data folder path.
+Loading workspace packages to trigger registration...
+Successfully loaded workspace packages.
+Creating temp workspace at: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-925-message-to-busy-agent/autobyteus-server-ts/tests/.tmp/lost-session-live-busy-claude-6758-1798126041018/temp_workspace
+Created metadata-only FileSystemWorkspace at /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-925-message-to-busy-agent/autobyteus-server-ts/tests/.tmp/lost-session-live-busy-claude-6758-1798126041018/temp_workspace.
+Initialized TempWorkspace at /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-925-message-to-busy-agent/autobyteus-server-ts/tests/.tmp/lost-session-live-busy-claude-6758-1798126041018/temp_workspace with fixed ID 'temp_ws_default'
+Temp workspace created and cached with ID: temp_ws_default
+Registering agent customization processors...
+Input processor definition 'WorkspacePathSanitizationProcessor' (class: 'WorkspacePathSanitizationProcessor') registered successfully.
+Registered input processor 'WorkspacePathSanitizationProcessor'.
+Input processor definition 'UserInputContextBuildingProcessor' (class: 'UserInputContextBuildingProcessor') registered successfully.
+Registered input processor 'UserInputContextBuildingProcessor'.
+LLM response processor definition 'MediaUrlTransformerProcessor' (class: 'MediaUrlTransformerProcessor') registered successfully.
+Registered LLM response processor 'MediaUrlTransformerProcessor'.
+Agent customization processor registration complete.
+Successfully registered tool definition: 'read_file'
+Successfully registered tool definition: 'write_file'
+Successfully registered tool definition: 'edit_file'
+Successfully registered tool definition: 'run_bash'
+Successfully registered tool definition: 'search_web'
+Successfully registered tool definition: 'download_media'
+Successfully registered tool definition: 'read_url'
+Registered required tool unit: Core Tools
+Successfully registered tool definition: 'get_project_task'
+Successfully registered tool definition: 'list_projects'
+Successfully registered tool definition: 'list_project_tasks'
+Successfully registered tool definition: 'search_project_tasks'
+Successfully registered tool definition: 'create_project'
+Successfully registered tool definition: 'update_project'
+Successfully registered tool definition: 'create_task'
+Successfully registered tool definition: 'update_task'
+Successfully registered tool definition: 'delegate_task'
+Successfully registered tool definition: 'get_agent_status'
+Successfully registered tool definition: 'get_agent_runtime_model'
+Successfully registered tool definition: 'update_agent_runtime_model'
+Successfully registered tool definition: 'generate_image'
+Successfully registered tool definition: 'edit_image'
+Successfully registered tool definition: 'generate_speech'
+Successfully registered tool definition: 'generate_video'
+Registered required tool unit: Project Task Tools
+Registered required tool unit: Task Delegation Tools
+Registered required tool unit: Delegated Agent Tools
+Registered required tool unit: Media Tools
+Successfully registered tool definition: 'create_computer'
+Successfully registered tool definition: 'run_in_computer'
+Successfully registered tool definition: 'stop_computer'
+Successfully registered tool definition: 'destroy_computer'
+Successfully registered tool definition: 'list_computers'
+Registered required tool unit: Computer Tools
+Successfully registered tool definition: 'list_available_agents'
+Successfully registered tool definition: 'list_peer_nodes'
+Successfully registered tool definition: 'list_running_agents'
+Registered required tool unit: Agent Discovery Tools
+Successfully registered tool definition: 'send_message_to'
+Successfully registered tool definition: 'get_handoff_rules'
+Registered required tool unit: Agent Communication Tools
+Successfully registered tool definition: 'list_available_agent_runtimes'
+Successfully registered tool definition: 'propose_runtime_and_model'
+Registered required tool unit: Agent Runtime Tools
+Successfully registered tool definition: 'publish_artifacts'
+Registered required tool unit: Published Artifact Tools
+Registered required tool unit: Browser Tools
+Successfully registered tool definition: 'search_memory'
+Registered required tool unit: Memory Tools
+Overwriting existing tool definition for name: 'search_web'
+Successfully registered tool definition: 'search_web'
+Registered required tool unit: Search Tools
+{"level":30,"time":1798126044113,"pid":6791,"hostname":"MacBookPro","msg":"Server listening at http://127.0.0.1:50361"}
+{"level":30,"time":1798126044139,"pid":6791,"hostname":"MacBookPro","msg":"Server listening at http://127.0.0.1:50360"}
+[2026-12-24T15:27:24.139Z] [INFO] [server.runtime] Server listening on 127.0.0.1:50360
+Scheduling Studio-only non-critical startup tasks...
+Background cache pre-loading process has started.
+Populating MCP server config cache for the first time...
+Running MCP tool registration background task...
+Loading and registering all MCP server configurations from file...
+Background task 'Memory Sync Worker' completed successfully.
+Background task 'Memory Hub Staging Sweep' completed successfully.
+Background task 'Memory Search' completed successfully.
+MCP server config cache populated with 0 items.
+Found 0 total MCP server configs.
+Synchronized cached configurations with the core MCP config service.
+Pre-loaded 0 MCP server configs into cache.
+Finished loading and registering all MCP server configurations.
+Background task 'MCP Tool Registration' completed successfully.
+Pre-loaded 33 LLM models into cache.
+Pre-loaded 7 image models into cache.
+Pre-loaded 3 audio models into cache.
+Background application cache pre-loading completed.
+Background task 'Cache Pre-loading' completed successfully.
+Agent Definition created successfully with ID: busy-bcm-01-36bd60
+Creating new workspace for rootPath: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-925-message-to-busy-agent/autobyteus-server-ts/tests/.tmp/lost-session-live-busy-claude-6758-1798126041018/workspace-WQePGi
+Created metadata-only FileSystemWorkspace at /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-925-message-to-busy-agent/autobyteus-server-ts/tests/.tmp/lost-session-live-busy-claude-6758-1798126041018/workspace-WQePGi.
+Created and registered workspace ID: agent_ws_d7091d4fbce8d674f0bd5a3a36c469c84b3c69b5dd73c8e6ec966ccf51544613
+Creating new workspace for rootPath: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-925-message-to-busy-agent/autobyteus-server-ts/tests/.tmp/lost-session-live-busy-claude-6758-1798126041018/workspace-WQePGi
+Created metadata-only FileSystemWorkspace at /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-925-message-to-busy-agent/autobyteus-server-ts/tests/.tmp/lost-session-live-busy-claude-6758-1798126041018/workspace-WQePGi.
+Reusing registered workspace ID: agent_ws_d7091d4fbce8d674f0bd5a3a36c469c84b3c69b5dd73c8e6ec966ccf51544613
+Memory file missing: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-925-message-to-busy-agent/autobyteus-server-ts/tests/.tmp/lost-session-live-busy-claude-6758-1798126041018/memory/agents/busy_bcm_01_36bd60_3d6a3415e37c45d596e8dce5ab9b093e/raw_traces_manifest.json
+Agent websocket attached for run busy_bcm_01_36bd60_3d6a3415e37c45d596e8dce5ab9b093e
+Created agent session d728951c-925b-4a1c-9695-5bfc8c87eaa3 for run busy_bcm_01_36bd60_3d6a3415e37c45d596e8dce5ab9b093e
+Agent WebSocket connected: session=d728951c-925b-4a1c-9695-5bfc8c87eaa3, run=busy_bcm_01_36bd60_3d6a3415e37c45d596e8dce5ab9b093e
+Memory file missing: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-925-message-to-busy-agent/autobyteus-server-ts/tests/.tmp/lost-session-live-busy-claude-6758-1798126041018/memory/agents/busy_bcm_01_36bd60_3d6a3415e37c45d596e8dce5ab9b093e/raw_traces_manifest.json
+{"level":40,"time":1798126045218,"pid":6791,"hostname":"MacBookPro","reqId":"req-1","method":"POST","url":"/mcp/agent-tools/agtrun_yMUop-ZQR2C5H81R56t1eRV77-X8nYFR8X0DEzLvkQg","statusCode":400,"elapsedMs":0.9270000000001346,"msg":"http request completed"}
+Claude run 'busy_bcm_01_36bd60_3d6a3415e37c45d596e8dce5ab9b093e' dropped a message_delta without a paired message_start or usage.
+Claude run 'busy_bcm_01_36bd60_3d6a3415e37c45d596e8dce5ab9b093e' dropped a message_delta without a paired message_start or usage.
+Claude run 'busy_bcm_01_36bd60_3d6a3415e37c45d596e8dce5ab9b093e' dropped a message_delta without a paired message_start or usage.
+Claude run 'busy_bcm_01_36bd60_3d6a3415e37c45d596e8dce5ab9b093e' dropped a message_delta without a paired message_start or usage.
+Closed agent session d728951c-925b-4a1c-9695-5bfc8c87eaa3
+Agent WebSocket disconnected: d728951c-925b-4a1c-9695-5bfc8c87eaa3
+Agent Definition created successfully with ID: busy-bcm-02-c4b8de
+Creating new workspace for rootPath: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-925-message-to-busy-agent/autobyteus-server-ts/tests/.tmp/lost-session-live-busy-claude-6758-1798126041018/workspace-FisMef
+Created metadata-only FileSystemWorkspace at /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-925-message-to-busy-agent/autobyteus-server-ts/tests/.tmp/lost-session-live-busy-claude-6758-1798126041018/workspace-FisMef.
+Created and registered workspace ID: agent_ws_f925188a8e89b96c7671ff5404b6a03c21173e606b003413ebd01688ef77de14
+Creating new workspace for rootPath: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-925-message-to-busy-agent/autobyteus-server-ts/tests/.tmp/lost-session-live-busy-claude-6758-1798126041018/workspace-FisMef
+Created metadata-only FileSystemWorkspace at /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-925-message-to-busy-agent/autobyteus-server-ts/tests/.tmp/lost-session-live-busy-claude-6758-1798126041018/workspace-FisMef.
+Reusing registered workspace ID: agent_ws_f925188a8e89b96c7671ff5404b6a03c21173e606b003413ebd01688ef77de14
+Memory file missing: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-925-message-to-busy-agent/autobyteus-server-ts/tests/.tmp/lost-session-live-busy-claude-6758-1798126041018/memory/agents/busy_bcm_02_c4b8de_061ced1433444cb1aef36183edfbbc08/raw_traces_manifest.json
+Agent websocket attached for run busy_bcm_02_c4b8de_061ced1433444cb1aef36183edfbbc08
+Created agent session 529b1eb7-621c-4a54-b2b1-71e9ebdbb2fa for run busy_bcm_02_c4b8de_061ced1433444cb1aef36183edfbbc08
+Agent WebSocket connected: session=529b1eb7-621c-4a54-b2b1-71e9ebdbb2fa, run=busy_bcm_02_c4b8de_061ced1433444cb1aef36183edfbbc08
+Memory file missing: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-925-message-to-busy-agent/autobyteus-server-ts/tests/.tmp/lost-session-live-busy-claude-6758-1798126041018/memory/agents/busy_bcm_02_c4b8de_061ced1433444cb1aef36183edfbbc08/raw_traces_manifest.json
+{"level":40,"time":1798126058405,"pid":6791,"hostname":"MacBookPro","reqId":"req-7","method":"POST","url":"/mcp/agent-tools/agtrun_yyJBO2WAjaWd_4l2-n6OFhhJRUBiZSvtrYno2M-Un4U","statusCode":400,"elapsedMs":0.4181669999998121,"msg":"http request completed"}
+Claude run 'busy_bcm_02_c4b8de_061ced1433444cb1aef36183edfbbc08' dropped a message_delta without a paired message_start or usage.
+Claude run 'busy_bcm_02_c4b8de_061ced1433444cb1aef36183edfbbc08' dropped a message_delta without a paired message_start or usage.
+Claude run 'busy_bcm_02_c4b8de_061ced1433444cb1aef36183edfbbc08' dropped a message_delta without a paired message_start or usage.
+Claude run 'busy_bcm_02_c4b8de_061ced1433444cb1aef36183edfbbc08' dropped a message_delta without a paired message_start or usage.
+Claude run 'busy_bcm_02_c4b8de_061ced1433444cb1aef36183edfbbc08' dropped a message_delta without a paired message_start or usage.
+{"level":40,"time":1798126066851,"pid":6791,"hostname":"MacBookPro","reqId":"req-d","method":"GET","url":"/mcp/agent-tools/agtrun_yyJBO2WAjaWd_4l2-n6OFhhJRUBiZSvtrYno2M-Un4U","statusCode":404,"elapsedMs":0.32137499999953434,"msg":"http request completed"}
+Closed agent session 529b1eb7-621c-4a54-b2b1-71e9ebdbb2fa
+Agent WebSocket disconnected: 529b1eb7-621c-4a54-b2b1-71e9ebdbb2fa
+Agent Definition created successfully with ID: busy-bcm-03-384e2b
+Creating new workspace for rootPath: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-925-message-to-busy-agent/autobyteus-server-ts/tests/.tmp/lost-session-live-busy-claude-6758-1798126041018/workspace-qIDkqq
+Created metadata-only FileSystemWorkspace at /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-925-message-to-busy-agent/autobyteus-server-ts/tests/.tmp/lost-session-live-busy-claude-6758-1798126041018/workspace-qIDkqq.
+Created and registered workspace ID: agent_ws_4ea7edf164769d1e8aa97a7fe7c2c29ebb81a6c3f40878266c122ed852d7a82b
+Creating new workspace for rootPath: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-925-message-to-busy-agent/autobyteus-server-ts/tests/.tmp/lost-session-live-busy-claude-6758-1798126041018/workspace-qIDkqq
+Created metadata-only FileSystemWorkspace at /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-925-message-to-busy-agent/autobyteus-server-ts/tests/.tmp/lost-session-live-busy-claude-6758-1798126041018/workspace-qIDkqq.
+Reusing registered workspace ID: agent_ws_4ea7edf164769d1e8aa97a7fe7c2c29ebb81a6c3f40878266c122ed852d7a82b
+Memory file missing: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-925-message-to-busy-agent/autobyteus-server-ts/tests/.tmp/lost-session-live-busy-claude-6758-1798126041018/memory/agents/busy_bcm_03_384e2b_c1bf8a9b4f484df1b7059973ca88704a/raw_traces_manifest.json
+Agent websocket attached for run busy_bcm_03_384e2b_c1bf8a9b4f484df1b7059973ca88704a
+Created agent session 3777b3a3-8326-42db-89ed-4df0f29f69b7 for run busy_bcm_03_384e2b_c1bf8a9b4f484df1b7059973ca88704a
+Agent WebSocket connected: session=3777b3a3-8326-42db-89ed-4df0f29f69b7, run=busy_bcm_03_384e2b_c1bf8a9b4f484df1b7059973ca88704a
+Memory file missing: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-925-message-to-busy-agent/autobyteus-server-ts/tests/.tmp/lost-session-live-busy-claude-6758-1798126041018/memory/agents/busy_bcm_03_384e2b_c1bf8a9b4f484df1b7059973ca88704a/raw_traces_manifest.json
+{"level":40,"time":1798126068617,"pid":6791,"hostname":"MacBookPro","reqId":"req-e","method":"POST","url":"/mcp/agent-tools/agtrun_8qPTBBoxKk838vprKQl7AwWf4FIh8PCFkDcG4cWLfWE","statusCode":400,"elapsedMs":0.2729170000020531,"msg":"http request completed"}
+Claude run 'busy_bcm_03_384e2b_c1bf8a9b4f484df1b7059973ca88704a' dropped a message_delta without a paired message_start or usage.
+Claude run 'busy_bcm_03_384e2b_c1bf8a9b4f484df1b7059973ca88704a' dropped a message_delta without a paired message_start or usage.
+Claude run 'busy_bcm_03_384e2b_c1bf8a9b4f484df1b7059973ca88704a' dropped a message_delta without a paired message_start or usage.
+Claude run 'busy_bcm_03_384e2b_c1bf8a9b4f484df1b7059973ca88704a' dropped a message_delta without a paired message_start or usage.
+Closed agent session 3777b3a3-8326-42db-89ed-4df0f29f69b7
+Agent WebSocket disconnected: 3777b3a3-8326-42db-89ed-4df0f29f69b7
+Agent Definition created successfully with ID: busy-bcm-04-ce780c
+Creating new workspace for rootPath: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-925-message-to-busy-agent/autobyteus-server-ts/tests/.tmp/lost-session-live-busy-claude-6758-1798126041018/workspace-jGjA2m
+Created metadata-only FileSystemWorkspace at /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-925-message-to-busy-agent/autobyteus-server-ts/tests/.tmp/lost-session-live-busy-claude-6758-1798126041018/workspace-jGjA2m.
+Created and registered workspace ID: agent_ws_19f71532f5754b21bb8b542a2f7677126c174a583e1e60d353b0949921e2a077
+Creating new workspace for rootPath: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-925-message-to-busy-agent/autobyteus-server-ts/tests/.tmp/lost-session-live-busy-claude-6758-1798126041018/workspace-jGjA2m
+Created metadata-only FileSystemWorkspace at /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-925-message-to-busy-agent/autobyteus-server-ts/tests/.tmp/lost-session-live-busy-claude-6758-1798126041018/workspace-jGjA2m.
+Reusing registered workspace ID: agent_ws_19f71532f5754b21bb8b542a2f7677126c174a583e1e60d353b0949921e2a077
+Memory file missing: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-925-message-to-busy-agent/autobyteus-server-ts/tests/.tmp/lost-session-live-busy-claude-6758-1798126041018/memory/agents/busy_bcm_04_ce780c_bdc12f30ad7342179d6167b70841d2ce/raw_traces_manifest.json
+Agent websocket attached for run busy_bcm_04_ce780c_bdc12f30ad7342179d6167b70841d2ce
+Created agent session 800f9c7f-fa65-4f4b-93c4-6561166a4884 for run busy_bcm_04_ce780c_bdc12f30ad7342179d6167b70841d2ce
+Agent WebSocket connected: session=800f9c7f-fa65-4f4b-93c4-6561166a4884, run=busy_bcm_04_ce780c_bdc12f30ad7342179d6167b70841d2ce
+Memory file missing: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-925-message-to-busy-agent/autobyteus-server-ts/tests/.tmp/lost-session-live-busy-claude-6758-1798126041018/memory/agents/busy_bcm_04_ce780c_bdc12f30ad7342179d6167b70841d2ce/raw_traces_manifest.json
+{"level":40,"time":1798126075591,"pid":6791,"hostname":"MacBookPro","reqId":"req-k","method":"POST","url":"/mcp/agent-tools/agtrun_kUVhxyyi1JYl7exw1skR7UokiWiEvsiqqccVqMNLP0I","statusCode":400,"elapsedMs":0.46395900000061374,"msg":"http request completed"}
+Claude run 'busy_bcm_04_ce780c_bdc12f30ad7342179d6167b70841d2ce' dropped a message_delta without a paired message_start or usage.
+Claude run 'busy_bcm_04_ce780c_bdc12f30ad7342179d6167b70841d2ce' dropped a message_delta without a paired message_start or usage.
+Closed agent session 800f9c7f-fa65-4f4b-93c4-6561166a4884
+Agent WebSocket disconnected: 800f9c7f-fa65-4f4b-93c4-6561166a4884
+Agent Definition created successfully with ID: busy-bcm-05a-ba9e16
+Creating new workspace for rootPath: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-925-message-to-busy-agent/autobyteus-server-ts/tests/.tmp/lost-session-live-busy-claude-6758-1798126041018/workspace-8wBe68
+Created metadata-only FileSystemWorkspace at /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-925-message-to-busy-agent/autobyteus-server-ts/tests/.tmp/lost-session-live-busy-claude-6758-1798126041018/workspace-8wBe68.
+Created and registered workspace ID: agent_ws_1acf9e87f039e5b69ade0801d2dcd2e283b44411895b6e424f4642ccb3e55d5d
+Creating new workspace for rootPath: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-925-message-to-busy-agent/autobyteus-server-ts/tests/.tmp/lost-session-live-busy-claude-6758-1798126041018/workspace-8wBe68
+Created metadata-only FileSystemWorkspace at /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-925-message-to-busy-agent/autobyteus-server-ts/tests/.tmp/lost-session-live-busy-claude-6758-1798126041018/workspace-8wBe68.
+Reusing registered workspace ID: agent_ws_1acf9e87f039e5b69ade0801d2dcd2e283b44411895b6e424f4642ccb3e55d5d
+Memory file missing: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-925-message-to-busy-agent/autobyteus-server-ts/tests/.tmp/lost-session-live-busy-claude-6758-1798126041018/memory/agents/busy_bcm_05a_ba9e16_8c55726efbb044c2a2b4d6e3515217b2/raw_traces_manifest.json
+Agent websocket attached for run busy_bcm_05a_ba9e16_8c55726efbb044c2a2b4d6e3515217b2
+Created agent session 235ebb76-95bf-481a-9691-a4d8b7f04881 for run busy_bcm_05a_ba9e16_8c55726efbb044c2a2b4d6e3515217b2
+Agent WebSocket connected: session=235ebb76-95bf-481a-9691-a4d8b7f04881, run=busy_bcm_05a_ba9e16_8c55726efbb044c2a2b4d6e3515217b2
+Memory file missing: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-925-message-to-busy-agent/autobyteus-server-ts/tests/.tmp/lost-session-live-busy-claude-6758-1798126041018/memory/agents/busy_bcm_05a_ba9e16_8c55726efbb044c2a2b4d6e3515217b2/raw_traces_manifest.json
+{"level":40,"time":1798126081858,"pid":6791,"hostname":"MacBookPro","reqId":"req-q","method":"POST","url":"/mcp/agent-tools/agtrun_LNXNkImx-DYtR_mhB3CLK5K69cl2HH6PKsm8sQnatS0","statusCode":400,"elapsedMs":0.27524999999877764,"msg":"http request completed"}
+Claude run 'busy_bcm_05a_ba9e16_8c55726efbb044c2a2b4d6e3515217b2' dropped a message_delta without a paired message_start or usage.
+Claude run 'busy_bcm_05a_ba9e16_8c55726efbb044c2a2b4d6e3515217b2' dropped a message_delta without a paired message_start or usage.
+Closed agent session 235ebb76-95bf-481a-9691-a4d8b7f04881
+Agent WebSocket disconnected: 235ebb76-95bf-481a-9691-a4d8b7f04881
+Agent Definition created successfully with ID: busy-bcm-05b-8d94de
+Creating new workspace for rootPath: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-925-message-to-busy-agent/autobyteus-server-ts/tests/.tmp/lost-session-live-busy-claude-6758-1798126041018/workspace-yJjIBi
+Created metadata-only FileSystemWorkspace at /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-925-message-to-busy-agent/autobyteus-server-ts/tests/.tmp/lost-session-live-busy-claude-6758-1798126041018/workspace-yJjIBi.
+Created and registered workspace ID: agent_ws_6718797795b1e12d4d531599f074e3a66d9211524c7e57b71883e1621ad840c8
+Creating new workspace for rootPath: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-925-message-to-busy-agent/autobyteus-server-ts/tests/.tmp/lost-session-live-busy-claude-6758-1798126041018/workspace-yJjIBi
+Created metadata-only FileSystemWorkspace at /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-925-message-to-busy-agent/autobyteus-server-ts/tests/.tmp/lost-session-live-busy-claude-6758-1798126041018/workspace-yJjIBi.
+Reusing registered workspace ID: agent_ws_6718797795b1e12d4d531599f074e3a66d9211524c7e57b71883e1621ad840c8
+Memory file missing: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-925-message-to-busy-agent/autobyteus-server-ts/tests/.tmp/lost-session-live-busy-claude-6758-1798126041018/memory/agents/busy_bcm_05b_8d94de_756dc63b2f2e41f79dd011b58f1c83ea/raw_traces_manifest.json
+Agent websocket attached for run busy_bcm_05b_8d94de_756dc63b2f2e41f79dd011b58f1c83ea
+Created agent session a1393aba-acde-4e6d-bc16-9032f58eeb64 for run busy_bcm_05b_8d94de_756dc63b2f2e41f79dd011b58f1c83ea
+Agent WebSocket connected: session=a1393aba-acde-4e6d-bc16-9032f58eeb64, run=busy_bcm_05b_8d94de_756dc63b2f2e41f79dd011b58f1c83ea
+Memory file missing: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-925-message-to-busy-agent/autobyteus-server-ts/tests/.tmp/lost-session-live-busy-claude-6758-1798126041018/memory/agents/busy_bcm_05b_8d94de_756dc63b2f2e41f79dd011b58f1c83ea/raw_traces_manifest.json
+{"level":40,"time":1798126090864,"pid":6791,"hostname":"MacBookPro","reqId":"req-w","method":"POST","url":"/mcp/agent-tools/agtrun_LVJQvtraOTt2dGrR2IOWlNf6wmBrvQ-Xa_ojww9ZDEU","statusCode":400,"elapsedMs":0.30191699999704724,"msg":"http request completed"}
+Claude run 'busy_bcm_05b_8d94de_756dc63b2f2e41f79dd011b58f1c83ea' dropped a message_delta without a paired message_start or usage.
+Closed agent session a1393aba-acde-4e6d-bc16-9032f58eeb64
+Agent WebSocket disconnected: a1393aba-acde-4e6d-bc16-9032f58eeb64
+Configuring MCP server with ID: busy
+In-memory cache: Added new MCP config busy.
+Attempting to discover and register tools for server ID: busy
+Overwriting existing MCP config with server_id 'busy'.
+Successfully registered tool definition: 'busy_echo'
+Successfully registered tool definition: 'busy_add'
+Successfully registered tool definition: 'busy_fail'
+Successfully registered tool definition: 'busy_slow'
+Successfully registered tool definition: 'busy_report_env_and_cwd'
+Successfully discovered and registered 5 tools for server ID: busy
+Agent Definition created successfully with ID: busy-bcm-06-9d7f52
+Creating new workspace for rootPath: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-925-message-to-busy-agent/autobyteus-server-ts/tests/.tmp/lost-session-live-busy-claude-6758-1798126041018/workspace-JVqNY9
+Created metadata-only FileSystemWorkspace at /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-925-message-to-busy-agent/autobyteus-server-ts/tests/.tmp/lost-session-live-busy-claude-6758-1798126041018/workspace-JVqNY9.
+Created and registered workspace ID: agent_ws_bc046d6c065fb5f631ff2ff0610bfd331e704f51e28b8e636fb7de58d817ead6
+Creating new workspace for rootPath: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-925-message-to-busy-agent/autobyteus-server-ts/tests/.tmp/lost-session-live-busy-claude-6758-1798126041018/workspace-JVqNY9
+Created metadata-only FileSystemWorkspace at /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-925-message-to-busy-agent/autobyteus-server-ts/tests/.tmp/lost-session-live-busy-claude-6758-1798126041018/workspace-JVqNY9.
+Reusing registered workspace ID: agent_ws_bc046d6c065fb5f631ff2ff0610bfd331e704f51e28b8e636fb7de58d817ead6
+Memory file missing: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-925-message-to-busy-agent/autobyteus-server-ts/tests/.tmp/lost-session-live-busy-claude-6758-1798126041018/memory/agents/busy_bcm_06_9d7f52_a61bc42d59a34e8c9790ac7e335079d0/raw_traces_manifest.json
+Agent websocket attached for run busy_bcm_06_9d7f52_a61bc42d59a34e8c9790ac7e335079d0
+Created agent session 5582bef8-6069-4572-bf39-4be4138e12b9 for run busy_bcm_06_9d7f52_a61bc42d59a34e8c9790ac7e335079d0
+Agent WebSocket connected: session=5582bef8-6069-4572-bf39-4be4138e12b9, run=busy_bcm_06_9d7f52_a61bc42d59a34e8c9790ac7e335079d0
+Memory file missing: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-925-message-to-busy-agent/autobyteus-server-ts/tests/.tmp/lost-session-live-busy-claude-6758-1798126041018/memory/agents/busy_bcm_06_9d7f52_a61bc42d59a34e8c9790ac7e335079d0/raw_traces_manifest.json
+{"level":40,"time":1798126100484,"pid":6791,"hostname":"MacBookPro","reqId":"req-12","method":"POST","url":"/mcp/agent-tools/agtrun_kfn-pvpau6z-YECY9QZOlf8HCWlV7FQalTb325uEsns","statusCode":400,"elapsedMs":0.3978330000027199,"msg":"http request completed"}
+Claude run 'busy_bcm_06_9d7f52_a61bc42d59a34e8c9790ac7e335079d0' dropped a message_delta without a paired message_start or usage.
+Claude run 'busy_bcm_06_9d7f52_a61bc42d59a34e8c9790ac7e335079d0' dropped a message_delta without a paired message_start or usage.
+Closed agent session 5582bef8-6069-4572-bf39-4be4138e12b9
+Agent WebSocket disconnected: 5582bef8-6069-4572-bf39-4be4138e12b9
+Agent Definition created successfully with ID: busy-bcm-07-408c64
+Creating new workspace for rootPath: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-925-message-to-busy-agent/autobyteus-server-ts/tests/.tmp/lost-session-live-busy-claude-6758-1798126041018/workspace-nx0bIK
+Created metadata-only FileSystemWorkspace at /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-925-message-to-busy-agent/autobyteus-server-ts/tests/.tmp/lost-session-live-busy-claude-6758-1798126041018/workspace-nx0bIK.
+Created and registered workspace ID: agent_ws_a5a82cc4e4398a6e8de2e0063ee3373094b067b0cbbcc2c63d2132cf040fca1f
+Creating new workspace for rootPath: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-925-message-to-busy-agent/autobyteus-server-ts/tests/.tmp/lost-session-live-busy-claude-6758-1798126041018/workspace-nx0bIK
+Created metadata-only FileSystemWorkspace at /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-925-message-to-busy-agent/autobyteus-server-ts/tests/.tmp/lost-session-live-busy-claude-6758-1798126041018/workspace-nx0bIK.
+Reusing registered workspace ID: agent_ws_a5a82cc4e4398a6e8de2e0063ee3373094b067b0cbbcc2c63d2132cf040fca1f
+Memory file missing: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-925-message-to-busy-agent/autobyteus-server-ts/tests/.tmp/lost-session-live-busy-claude-6758-1798126041018/memory/agents/busy_bcm_07_408c64_d70b275b13894e5abd2080b692bae146/raw_traces_manifest.json
+Agent websocket attached for run busy_bcm_07_408c64_d70b275b13894e5abd2080b692bae146
+Created agent session 9af58730-902f-4db5-a09b-33e3c531c62e for run busy_bcm_07_408c64_d70b275b13894e5abd2080b692bae146
+Agent WebSocket connected: session=9af58730-902f-4db5-a09b-33e3c531c62e, run=busy_bcm_07_408c64_d70b275b13894e5abd2080b692bae146
+Memory file missing: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-925-message-to-busy-agent/autobyteus-server-ts/tests/.tmp/lost-session-live-busy-claude-6758-1798126041018/memory/agents/busy_bcm_07_408c64_d70b275b13894e5abd2080b692bae146/raw_traces_manifest.json
+{"level":40,"time":1798126109355,"pid":6791,"hostname":"MacBookPro","reqId":"req-19","method":"POST","url":"/mcp/agent-tools/agtrun_ruEusbDbRRnWmmmJKReV54Py0f8NH7PBNeKdPKPNPNI","statusCode":400,"elapsedMs":0.375,"msg":"http request completed"}
+Claude run 'busy_bcm_07_408c64_d70b275b13894e5abd2080b692bae146' dropped a message_delta without a paired message_start or usage.
+Claude run 'busy_bcm_07_408c64_d70b275b13894e5abd2080b692bae146' dropped a message_delta without a paired message_start or usage.
+Claude run 'busy_bcm_07_408c64_d70b275b13894e5abd2080b692bae146' dropped a message_delta without a paired message_start or usage.
+Claude run 'busy_bcm_07_408c64_d70b275b13894e5abd2080b692bae146' dropped a message_delta without a paired message_start or usage.
+{"level":40,"time":1798126122698,"pid":6791,"hostname":"MacBookPro","reqId":"req-1f","method":"GET","url":"/mcp/agent-tools/agtrun_ruEusbDbRRnWmmmJKReV54Py0f8NH7PBNeKdPKPNPNI","statusCode":404,"elapsedMs":0.2988749999931315,"msg":"http request completed"}
+Closed agent session 9af58730-902f-4db5-a09b-33e3c531c62e
+Agent WebSocket disconnected: 9af58730-902f-4db5-a09b-33e3c531c62e
+Agent Definition created successfully with ID: busy-bcm-08-84f5b6
+Creating new workspace for rootPath: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-925-message-to-busy-agent/autobyteus-server-ts/tests/.tmp/lost-session-live-busy-claude-6758-1798126041018/workspace-GkkbXk
+Created metadata-only FileSystemWorkspace at /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-925-message-to-busy-agent/autobyteus-server-ts/tests/.tmp/lost-session-live-busy-claude-6758-1798126041018/workspace-GkkbXk.
+Created and registered workspace ID: agent_ws_53793c263462644a8180b6b7219a37c4cd343b5818f91a1c2aabcb04a2941496
+Creating new workspace for rootPath: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-925-message-to-busy-agent/autobyteus-server-ts/tests/.tmp/lost-session-live-busy-claude-6758-1798126041018/workspace-GkkbXk
+Created metadata-only FileSystemWorkspace at /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-925-message-to-busy-agent/autobyteus-server-ts/tests/.tmp/lost-session-live-busy-claude-6758-1798126041018/workspace-GkkbXk.
+Reusing registered workspace ID: agent_ws_53793c263462644a8180b6b7219a37c4cd343b5818f91a1c2aabcb04a2941496
+Memory file missing: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-925-message-to-busy-agent/autobyteus-server-ts/tests/.tmp/lost-session-live-busy-claude-6758-1798126041018/memory/agents/busy_bcm_08_84f5b6_6124eba9f09b4a3fa5756d4a14c88cc4/raw_traces_manifest.json
+Agent websocket attached for run busy_bcm_08_84f5b6_6124eba9f09b4a3fa5756d4a14c88cc4
+Created agent session 4c64fb36-bee9-4370-844a-891b1bb0b2fd for run busy_bcm_08_84f5b6_6124eba9f09b4a3fa5756d4a14c88cc4
+Agent WebSocket connected: session=4c64fb36-bee9-4370-844a-891b1bb0b2fd, run=busy_bcm_08_84f5b6_6124eba9f09b4a3fa5756d4a14c88cc4
+Memory file missing: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-925-message-to-busy-agent/autobyteus-server-ts/tests/.tmp/lost-session-live-busy-claude-6758-1798126041018/memory/agents/busy_bcm_08_84f5b6_6124eba9f09b4a3fa5756d4a14c88cc4/raw_traces_manifest.json
+{"level":40,"time":1798126124363,"pid":6791,"hostname":"MacBookPro","reqId":"req-1g","method":"POST","url":"/mcp/agent-tools/agtrun_DX1K2pV-DicRN3V7sPQl6gA7KCzDMqcVCALL11VS-zw","statusCode":400,"elapsedMs":0.4194580000039423,"msg":"http request completed"}
+Claude run 'busy_bcm_08_84f5b6_6124eba9f09b4a3fa5756d4a14c88cc4' dropped a message_delta without a paired message_start or usage.
+Claude run 'busy_bcm_08_84f5b6_6124eba9f09b4a3fa5756d4a14c88cc4' dropped a message_delta without a paired message_start or usage.
+{"level":40,"time":1798126130547,"pid":6791,"hostname":"MacBookPro","reqId":"req-1m","method":"GET","url":"/mcp/agent-tools/agtrun_DX1K2pV-DicRN3V7sPQl6gA7KCzDMqcVCALL11VS-zw","statusCode":404,"elapsedMs":0.4532909999979893,"msg":"http request completed"}

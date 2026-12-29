@@ -233,6 +233,16 @@ describe("AgentConversationActivityInspector", () => {
       expect(new AgentConversationActivityInspector().inspect({ agentRunId: "run-1", memoryDir: runDir })).toEqual({ kind: "present" });
     });
 
+    it("Model Routing's request to its router counts too: a router that answered with its tool only (autobyteus-98, AR-008)", async () => {
+      const runDir = await createRunDir();
+      await writeJsonl(new RunMemoryFileStore(runDir).getRawTracesPath(), [
+        setup, workPacket({ content: "Choose a model for this task ...", sender_id: "system.model_router" }),
+        { id: "tool-1", ts: 3, turn_id: "t-1", seq: 2, trace_type: "tool_call", tool_name: "choose_model" },
+        { id: "tool-1r", ts: 4, turn_id: "t-1", seq: 3, trace_type: "tool_result" },
+      ]);
+      expect(new AgentConversationActivityInspector().inspect({ agentRunId: "run-1", memoryDir: runDir })).toEqual({ kind: "present" });
+    });
+
     it("a notice without a sender id is not a work packet, so it does not count (QR-002, legacy-shaped record)", async () => {
       const runDir = await createRunDir();
       await writeJsonl(new RunMemoryFileStore(runDir).getRawTracesPath(), [

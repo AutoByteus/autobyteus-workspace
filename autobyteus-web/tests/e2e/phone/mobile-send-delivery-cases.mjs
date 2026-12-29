@@ -1,11 +1,11 @@
 // A message sent from the phone is never lost silently (autobyteus-540 REQ-001…REQ-005, AC-002…AC-004, QR-001). Cases of
 // `pnpm -C autobyteus-web test:e2e:mobile-shell`, run by `mobile-shell-probe.mjs` on its paired phone page
 // (`--cases=MSP-85,MSP-86,MSP-87,MSP-88` runs only these). Every run here is the cases' own, on the scripted Antigravity
-// runtime (`HOLD_TURN` keeps a turn running; a Stop takes the AGY run offline, the next message restores it). The phone's
+// runtime (`HOLD_TURN` keeps a turn running; a Stop ends the turn and the AGY program, not the run). The phone's
 // sockets pass through the probe's wire (`fixtures/stop-generation-wire.mjs`), which logs each message with the node's
 // answers and can drop the phone's whole path or lose the phone's next message on the way.
 //
-//   MSP-85 AC-002  A standalone run: 10 rounds of a message right after a Stop took the run offline, and 5 rounds of a
+//   MSP-85 AC-002  A standalone run: 10 rounds of a message right after a Stop, and 5 rounds of a
 //                  message sent at once after the phone's path dropped and came back: each starts its turn, leaves only on a
 //                  bound stream (after its link's `CONNECTED`), no `SESSION_NOT_READY`, no notice.
 //   MSP-86 AC-004 (a)  The same run, live: a message lost on the way: text (a) above the phone's message box, the

@@ -1,0 +1,10 @@
+Check: API-09
+Command: pnpm -C autobyteus-web test:e2e:application-computer-viewer --browser=webkit --output-dir=<new folder> (with the two added waits)
+Commit: 86b79c181f plus this round's probe change
+Environment: macOS arm64, Node v22.23.1, webkit 26.0
+Date: 2026-12-28
+
+Result: Pass, 16/16 cases
+CV-05 canvas/stage after Restore (once the probe's wait has passed) 638x359/638x359
+CV-13 canvas/stage tall window 1461x822/1866x822; element narrowed to 390px 388x218/388x218
+Cases: CV-01 Pass, CV-02 Pass, CV-03 Pass, CV-04 Pass, CV-05 Pass, CV-06 Pass, CV-07 Pass, CV-08 Pass, CV-09 Pass, CV-10 Pass, CV-11 Pass, CV-12 Pass, CV-13 Pass, CV-14 Pass, CV-15 Pass, CV-16 Pass

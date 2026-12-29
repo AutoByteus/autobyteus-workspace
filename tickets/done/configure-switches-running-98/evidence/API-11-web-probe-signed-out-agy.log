@@ -1,0 +1,15 @@
+Check: API-11 first runs: the unmodified web configuration probe, and a copy that records the entry reason at the failing step
+Command: env -i PATH HOME=<scratch> TMPDIR=<hdd> corepack pnpm -C autobyteus-web test:e2e:application-configuration -- --output-dir=<new>
+Commit: c825dd44bc
+Environment: Ubuntu 26.04, Node 22; the real agy 1.6.4 on PATH, signed out under the scratch HOME
+Date: 2026-12-27 03:51
+
+--- run 1
+Error: Timed out waiting for Enter enabled
+    at async file://~/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-98-configure-switches-running/autobyteus-web/tests/e2e/app-config/application-configuration-probe.mjs:261:3
+Fail: ~/hdd_drive/t98-api/web-probe/result.json
+--- run 2 (copy with diagnostics at the same step)
+DIAG entry reason: Can't run yet: the model isn't offered.
+DIAG page text: Chat Agents Agent Teams Agent Orgs Projects Applications Skills Memory Nodes Integrations Workspaces No runs in any folder yet A folder is listed here once it has a run. Start one with Chat and choose its folder. Settings Applications CP Configuration Probe Test fixture (autobyteus-37): declares every configuration field kind; its backend uses them and, on purpose, mishandles the resolved secret. Enter Can't run yet: the model isn't offered. Configuration Probe can't run yet Configuration Probe is set to use a model that Antigravity CLI doesn't offer on this computer. Until this is fixed, Configuration Probe can't start its agents, so you can't enter it yet. Fix it in one of these ways: Choose another runtime or model below (for example Claude, a model with an API key, or a local model), then press Save. Check again New conversations start with the runtime, model and folder set here. When you save another runtime or model, the conversations you already have switch to it and continue; an agent that is working finishes first. A model you pick in a chat is saved here too. Existing conversations keep their folder. PT Team: Probe Team Model gemini-3.8-flash-low Antigravity CLI Thinking Not available for this model Folder Default folder Custom folder ~/hdd_drive/t98p/autobyteus-app-config-probe-XrUZ8h/server-data/applications/configuration-probe/workspace Members P probe gemini-3.8-flash-low · Antigravity CLI Settings Operator name Required Greeting Draft tone Not selected Friendly Direct Platforms Reddit Hacker News Maximum leads Verbose Enabled API key Required Save Cancel Saved. Links Ask before opening
+Error: Timed out waiting for Enter enabled
+Fail: ~/hdd_drive/t98-api/web-probe-2/result.json

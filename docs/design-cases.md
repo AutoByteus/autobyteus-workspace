@@ -1,6 +1,6 @@
 # AutoByteus Design Cases
 
-Real design mistakes from this project's reviews: what the design said, the fix that was adopted, and how to notice the shape next time. Each case names its tickets and findings; the ticket folders (`tickets/done/<name>/`) hold the full story. The general lesson of each case is in the software engineering team's design case studies; this file keeps our provenance.
+Real design mistakes from this project's reviews: what the design said, the fix that was adopted, and how to notice the shape next time. Each case names its tickets and findings; the ticket folders (`tickets/done/<name>/`) hold the full story. A retired app-data migration that a case names, and its frozen shapes, are read at the v1.5.21 tag. The general lesson of each case is in the software engineering team's design case studies; this file keeps our provenance.
 
 When the Solution Designer fixes a design mistake that the design principles describe, it adds a case here in the same shape: ticket and finding, what the design said, the fix, why it mattered, and how to notice it. When a new mistake repeats an existing case, add its ticket to that case instead of a new entry.
 
@@ -526,7 +526,7 @@ Principle 1 (trace through the real path), applied to **who can reach** a path, 
 - **Why it mattered:** a Large / High change (a stored field, cross-node marking, contract packages) for a case that cannot occur. The prototype passed because it tested only the reachable case, so it could not show that the design was unnecessary.
 - **Notice it by:** a design motivated by "another party could …". Before designing for that party, trace the admission check of every route it would use. A prototype proves a contract works, not that the case it guards exists.
 
-### Case 37: Moving A Stored Location's Owner Without Listing Every Reader (autobyteus-623 SR-004, found in autobyteus-707)
+### Case 37: Moving A Stored Location's Owner Without Listing Every Reader (autobyteus-623 SR-004, found in autobyteus-707; autobyteus-978, ARCH-REV-001 AR-001, AR-002, CRR-001 CR-001)
 
 Principle 11 (each fact has one owner; list the code that reads a changed structure and what derives from it), applied to a **location**: where a database file is.
 
@@ -537,7 +537,9 @@ Principle 11 (each fact has one owner; list the code that reads a changed struct
   - Both sat behind gates, so 623's validation never ran them.
 - **The fix (707):** one exported naming rule, `serverDatabasePath(dataDir, appEnv)`, which `AppConfig` and the tests share. The suites give their data folder the migrated test database. No production option.
 - **Why it mattered:** a correct product change left gated suites red or silently skipped for days. A bisect was needed to tell it from an environment problem.
-- **Notice it by:** a change of where something is stored. List every reader of that location, including identity checks and tests that compute the path themselves, and run the gated suites that touch it before the change is called validated.
+- **Again in autobyteus-978 (AR-001, AR-002):** application runs move out of the one memory folder. The design searched for code that joins the folder's names (`"agents"`, `"agent_teams"`) and missed code that only checks "is this path inside the memory folder?": attachments would have been "not found", and silently left out of what the agent gets; files from another node would have been refused. The second was not walked, because the requirements said "the policy refuses it", which holds only for runs an application started, not for the same agent started by the user. Fix: both checks ask for the home of the path. Search for the root itself (`getMemoryRootDirPath`, `path.relative(root`, `startsWith(root`), not only for the names below it.
+- **And a third time in autobyteus-978 (CRR-001 CR-001), now inside the moved files:** the migration only renamed the run folders. The files in them name each other by absolute path: a conversation its pictures, a message its attached file. After the move the pictures were silently left out of every request. The design had written "attachments are relative to the run folder" without tracing it, and the module's document already said that a migration that moves run folders must rewrite those paths. Fix: a table of every path the moved files store, each rewritten or kept with a reason; the words of a conversation are never changed, because signed reasoning is bound to them.
+- **Notice it by:** a change of where something is stored. Before you call a move "a rename", read every writer of the moved files for the paths they store, and the module document's rules on those files; then walk "open it and go on" to the last consumer, not to "it opens". List every reader of that location, every check that a path lies inside it, including identity checks and tests that compute the path themselves, and run the gated suites that touch it before the change is called validated.
 
 ### Case 38: A Release Gate That Checks Its Pins On The Witness Only (autobyteus-721, found in the beta.8 release autobyteus-719)
 
@@ -607,7 +609,7 @@ Principle 1 (several kinds or forms).
 - **Why it mattered:** one control looked the same on every row and behaved three ways, for a month, under a test that pinned the broken kind.
 - **Notice it by:** a control shared by several row or subject kinds that is wired per kind (`v-if="kind === 'agent'"` for the working one, `v-else` for a picture); trace and test the control for each kind the spec names.
 
-### Case 44: A New Dependency Placed Without The Repository's Boundary Tests And Without The Owner That Already Does The Same Work (autobyteus-749 SR-007 → SR-010, CRR-005 CR-004)
+### Case 44: A New Dependency Placed Without The Repository's Boundary Tests And Without The Owner That Already Does The Same Work (autobyteus-749 SR-007 → SR-010, CRR-005 CR-004; autobyteus-965 ARCH-REV-001 AR-001, AR-002; autobyteus-978 ARCH-REV-001 AR-005, AR-006; autobyteus-1005 IR-001 IMP-F01)
 
 Cited as Case 42 in autobyteus-749's records.
 
@@ -620,7 +622,10 @@ Principles 4 (capability-area reuse) and 9 (dependency direction).
   - Three design reviews and three code reviews passed the import. The whole unit suite then failed on AFB-003 in API/E2E.
 - **The fix (SR-010):** the transition owner forgets the trust of gone applications next to the secrets, through a narrow dependency, and never throws after the commit. A package update that drops an application now forgets it too, as removal does.
 - **Why it mattered:** the import broke a standing boundary rule, and the cleanup would have run in one of two places that handle the same event (gone applications).
+- **Again in autobyteus-978 (AR-005, AR-006):** the design let Memory Sync ask the memory layout for its folders and wrote "no cycle" after reading its own list of edges. `agent-memory` already imported `memory-sync`, so the two would have imported each other; and the new placing rule would have reached back to itself through `application-storage`. Fix: the composition gives each a small function. A claim about cycles is checked on the import graph of the code, not on the design's list.
 - **Notice it by:** a new import across subsystems. Before placing it, run or read the repository's architecture boundary tests, and search for the owner that already reacts to the same event (here "applications leave the catalog").
+- **Again in autobyteus-965 (AR-001, AR-002):** a tool picker shared by the agent and the Team form was placed in `components/definitions` while the tag input it needs stayed in `components/agents`, which already imports `components/definitions`: a new import cycle that `pnpm check:module-cycles` refuses. The same design moved the Team form's avatar block into a new `AgentTeamAvatarField.vue` without finding `AgentAvatarField.vue`. Fix: the tag input moves with the picker; the avatar is left alone and another part is extracted for room. Lesson: when a part becomes shared, what it imports becomes shared too. Stub the planned files in a throwaway clone and run the cycle check before handing the design on.
+- **Again in autobyteus-1005 (IMP-F01):** the live test harness in `test-support/` was to bind its database by importing `repository_prisma` itself. Only the server package depends on it, so the import ran in Vitest but failed the server type gate. The test helper `useMigratedTestDatabase` already did the binding; the design had set it aside after misreading when it copies. Fix: the harness calls the helper. Run the type gate on a prototype too, not only its tests.
 
 ### Case 45: An Interface Declared Beside Its Implementer, So The Asker's Module Depends Back (autobyteus-752, SR-006)
 
@@ -802,6 +807,7 @@ Principle 11 (dependency direction; list every planned edge).
 - **The fix (SR-004):** the type lives in `llm/utils/image-fit/image-send-limits.ts`; the Claude value stays with the Claude rows; the sanitizer's model input is a structural type, so it needs no edge to `models.ts`; the design lists every planned import, type-only ones included, and names `pnpm check:module-cycles` as the check.
 - **Notice it by:** when a new low-level folder needs a type, put the type in that folder and let the higher modules import it, not the other way round. List type-only imports in the dependency table: the cycle checker counts them.
 - **Again in autobyteus-940 (AR-001), with a check instead of a type:** a new path check was put in `application-packages/utils/` and imported a limit from `installers/`, which closed `utils -> installers -> listing -> utils`. The fix: the check sits in `services/`, beside its only caller. A rule of one command is not a general helper. Run the checker with stub files that hold the planned imports before handing the design on.
+- **Again in autobyteus-925 (AR-005), with a contract:** the terminal layer was to import the contract between a turn and its tools from `tools/`, which already exports `tools/terminal`. The fix: the terminal layer states what it needs itself, "this command can be moved" (`onMovable`), and only the tool on top knows the turn. The stub check was not run before the hand-over; the reviewer ran it.
 
 ### Case 61: A Version Offered That Nobody Had Run (autobyteus-882, SR-006)
 
@@ -888,3 +894,269 @@ Principle 19 (the design walk).
 - **Why the tests missed it:** the stand-in for macOS in the test suite refused exactly the one call the design knew about.
 - **The fix adopted:** a connection is ended when its folder is unmounted; cleaning up is tried and may fail. Every state of a row has a button that ends it. The change was tried in the released, signed app, from the first press to the next start, before it was handed on.
 - **How to notice it:** when a system refuses one call, assume that it refuses the neighbours of that call too, and walk the whole user action in the real program. In a clean-up with several steps, mark the step after which the user is done; nothing after it may keep him waiting.
+
+### Case 70: Missing From A List Read As Stopped (autobyteus-69)
+
+Principle 8 (no behavior by absence); see also Principle 10 (one owner per fact).
+
+- **The design said:** after each read of the run list, the page brings its open runs in line with it: a run that is not listed as active has stopped, so its stream is closed and it reads Offline.
+- **What it missed:** the list leaves runs out for other reasons: an application's runs are hidden by default, and only the newest six per agent and folder are read. Such a run went Offline a few seconds after it was opened, while it worked, and got no more messages.
+- **How it grew:** the rule is older than the hiding of applications' runs (autobyteus-732). That change was right by itself, but nobody asked who read a meaning into a missing row. Teams, and runs opened from their delegator, each got an exception when it showed there.
+- **The fix adopted:** the list decides only about the runs it holds. Any other open run is told by its own stream, which also reports its end.
+- **How to notice it:** when a list gets a filter or a limit, look for every reader that acts on what is *not* in it. And when a rule gets its second exception, check the rule.
+
+### Case 71: A Record Of How It Began, Read As What It Is (autobyteus-950)
+
+Principle 10 (one owner per fact).
+
+- **The design said (autobyteus-661):** a pairing record keeps whose node the other one is: `own` for a one-click pair of two nodes the app controls, `teammate` for a pair the other owner accepted. The Nodes page hid Open and Remove on a teammate's node.
+- **What it missed:** the user can gain control afterwards. He paired his own second computer by request, then added it with its access code. The record still said `teammate`, so the computer he controlled had no Open and no Remove, and the two could not use shared folders.
+- **The fix:** what the app may do follows control, not the record. When the page reads a node it controls, a record that says `teammate` is corrected on both nodes.
+- **Notice it by:** for a stored fact, list every later event that can make it untrue, and in every order. Check that a button's rule asks its own question ("do I control it?"), not a similar one ("whose is it?").
+
+### Case 72: "The Queue Is Right", Checked With One Message (autobyteus-925, ARCH-REV-001 AR-001)
+
+Principle 19 (walk the design against its use cases), Principle 1 (trace the real path); see also Case 56.
+
+- **The design said (SR-002):** the run's input queue is already right for all senders and stays as it is. The walk passed "several messages arrive while the command runs": the second is offered after the first was taken.
+- **What it missed:** on the native runtime a dispatch stays open until the running turn takes the message. The second message was therefore offered just after the model request that took the first one. It waited for the whole answer, or for the next turn, though the requirement gives every message 6 seconds. The turn itself could take any number of messages; the limit was one step before it.
+- **The fix (SR-003):** a message that waits inside a turn has its own state in the input admission and no longer blocks the next one.
+- **Notice it by:** walk a use case that says "several" with two, at the same time, through every step, and write down when the second one passes each step. Compare that with the requirement's time. "One at a time" in a queue means one until what? Name the event that ends it on each runtime.
+
+### Case 73: Dead Code Searched By Export Only (autobyteus-925, ARCH-REV-002 AR-006)
+
+Principle 17 (no dead code).
+
+- **The design said (SR-002, SR-003):** the removal plan named what the change itself makes unnecessary. Dead code that was already in the changed files was not listed; the first review searched the exports and found none.
+- **What it missed:** four getters of changed classes that nothing in the product calls. One counted the state `queued`, right beside the new state, so the implementer would have had to decide what it counts although nobody asks.
+- **The fix (SR-004):** every member and export of every changed file was searched. What is dead is in the removal plan. What only tests or a documented library entry point use is listed with the reason it stays.
+- **Notice it by:** before handing a design on, search each class member and type field of the changed files, not only the exports. Unused-export checkers do not see them.
+
+### Case 74: A Name Read As One Thing, From Recordings Of That Thing Only (autobyteus-925, IMP-DI1)
+
+Principle 1 (trace the real path through the real dependency); see also Case 61.
+
+- **The design said (SR-002 to SR-004):** Grok runs a message that missed its turn as prompt `remote-turn-<uuid>`, so a prompt with that name is such a message. It opens no turn and shows no note.
+- **What it missed:** Grok announces every prompt it starts itself with that name, its own wake-ups too. Their real name comes only later. All probes for the rule had missed messages and no wake-up; one log of the same ticket and the committed recordings of autobyteus-882 showed the other kind. Three architecture reviews passed it. The replay tests of the existing behavior found it, 13 of 22.
+- **The fix (SR-005):** the start says only what it can say, and the prompt's end, which carries the real name, decides. Seven cases were recorded on the real program first, both kinds mixed.
+- **Notice it by:** when a rule reads a kind from a name, a prefix or a field of a dependency, ask who else gets that name. Search all recordings of the repository for it, and record the other kinds on purpose, before the rule goes into the design.
+
+### Case 75: A User's Message Traced From The Server, Not From The Keyboard (autobyteus-925, SR-007)
+
+Principle 5 (a spine starts at the initiating surface); see also Case 70.
+
+- **The design said (SR-001 to SR-006):** "the user sends a message to a busy agent" starts at the run's queue on the server. The web app was left alone, because it "shows results as given".
+- **What it missed:** the app had no way to send that message. While an agent works, its message box offered only Stop, and Enter stopped the agent. Five architecture reviews and the code review passed it; the first try in the real app found it. Behind the box, the state "sending" ended only with a change of status, which an agent that is already working does not send.
+- **The fix (SR-010):** the spine starts at the Enter key. The box sends when there is something to send, and "sending" ends when the server has accepted the message.
+- **Notice it by:** when an actor in a use case is the user, name the control he uses and open its code before the first node on the server. Then follow the control's own state back to "ready again" for the new situation, not only the message.
+
+### Case 76: A Runtime Left Alone, And A New Way To Its Old Loss (autobyteus-925, SR-012)
+
+Principle 19 (walk the use cases, also in combination).
+
+- **The design said (SR-001 to SR-011):** a message to a busy Antigravity agent waits "as today, never lost", and the runtime stays unchanged. "Stop with a waiting message" was walked for the three runtimes the ticket changes.
+- **What it missed:** on Antigravity, Stop ended the run object with the queue in it, and the waiting message was gone. It had always been so, but until then the message box could not send to a working agent. The ticket opened that door for every user, and a user who sees "Queued" presses Stop.
+- **The fix (SR-012):** Stop ends the turn and the program, not the run. The run opens the conversation again for its next message, as other runtimes do.
+- **Notice it by:** "as today" is a claim to check, not a reason to skip the walk. For each runtime that keeps the old path, walk what the user does next because of what he now sees. Ask of every queue whose object holds it, and which of the user's actions ends that object.
+
+### Case 77: Every Token Was There, And The Number Beside Them Was Wrong (autobyteus-925, SR-015)
+
+Principle 19 (walk the use cases, also in combination); see also Case 72.
+
+- **The design said (SR-001 to SR-014):** a message joins Grok's running prompt. What the turn reports about its usage was not mentioned, because nothing in the ticket touched usage.
+- **What it missed:** before, such a message was a prompt of its own, with a usage report of its own. Now it changes what the report of the running prompt stands for: Grok gives all tokens, but one model call too few. At first only a statistic was off. Then another ticket, merged meanwhile, began to choose the price step by tokens per call, and the shown cost doubled. Both sides passed their own reviews, and the merge was resolved right. The wrong number stood in a recording made before the design.
+- **The fix (SR-015):** the program was run through 19 orders of answer, tool, message and Stop, with a model that shows the true number of calls. The order of the frames tells which call is missing, and the owner of Grok's usage adds it. The first version of that rule was still wrong for a stopped turn with a tool call (SR-016): the cases had each of the three, never all together.
+- **Notice it by:** when a change moves work from one unit into another (prompt, turn, call), list what is reported per unit, such as usage, duration, price and result, and check each on a recording. After merging the base, ask of each number the other side has begun to read whether your change alters it.
+
+### Case 78: One Extension's Tools In Every AutoByteus (autobyteus-60, extension-tools-and-skills)
+
+Principle 10 (one owner per fact); ownership boundaries.
+
+- **The design said:** AutoByteus offers the six desktop tools and asks the extension with the role `desktop-control` to do the work, because extensions could not offer tools. The tools' names, texts and limits, a role, a composition and journal lines went into AutoByteus.
+- **What it missed:** the tools work only with that one extension, on one kind of Linux desktop. Every change of the extension would have needed an AutoByteus release, and every AutoByteus showed tools most users can never use. Two reviews checked the design against the roles that existed and did not ask who should own the tools.
+- **How it was found:** the user saw the tools in his agent's list after the release and asked who had put them there.
+- **The fix adopted:** the missing ability was built instead: an extension brings its own tools and skills, and an agent is configured with the extension.
+- **How to notice it:** when the platform gets names, texts or limits that make sense only with one extension, application or service, the platform lacks a general ability. Build that, and leave the specifics with their owner.
+
+### Case 79: A Frozen Contract Borrowed A Format That May Change (extension-tools-and-skills, AR-003; autobyteus-961, AR-002)
+
+Principle 3 (data contract first); `DESIGN.md` rule 9.
+
+- **The design said:** an extension declares its tools in "exactly the format of an application's `agentTools`", read by the applications' parser.
+- **What it missed:** the two formats have different rules for growing. The extension contract is frozen and grows by optional fields that older nodes ignore. The applications' format is a clean cut, and its parser refuses every unknown field. One more optional field on a tool would have made the extension disappear from the list of older nodes, and a permitted change for applications could have made released extensions unreadable.
+- **How it was found:** the architecture review read an extension description with one unknown field through the real parser.
+- **The fix adopted:** the extension contract owns the form and says how it may grow; the code stays shared; a fixed description of that contract version in the tests fails when the shared code changes what it reads.
+- **Again in autobyteus-961 (AR-002):** the contract of `ctx.computers` named its answers "as in `computer-calls.ts` today", an internal file, and said nothing of errors that are no refusal. The draft then gave the agent `ENOSPC` where it had read `COMPUTER_TOOL_FAILED`. The fix: the fields stand in the contract, and AutoByteus gives every error its code.
+- **How to notice it:** when a contract reuses another's format or parser, compare how each may change, not only how they look today.
+
+### Case 80: Not Loaded Read As Stopped By The User (autobyteus-959, CRR-002 CR-002)
+
+Principle 19 (walk the use cases, also in other states); see also Case 70.
+
+- **The design said:** after an account switch, agents that had stopped at the usage limit continue. They are looked for in every loaded run and every open delegated run; "a run the user stopped or archived is not loaded".
+- **What it missed:** the sentence was read backwards. After a restart most runs are not loaded, though nobody stopped them, and an Org's agents never are. They were skipped without a word in the log. The design even claimed "also after a restart", but had checked only that a failure is continued once, not that it is found.
+- **How it was found:** the API/E2E stage restarted the built server between the limit and the switch.
+- **The fix adopted:** the runs come from the history lists, by the same rule that decides whether a run may be started. The prototype then showed a second gap: an Org's agent, started alone, worked while its Org's page said "stopped", so the Org is opened first.
+- **How to notice it:** when a design looks for something among what is loaded or running, walk it once right after a restart, for each kind of run. Ask which record says the thing exists, and use that one.
+- **Again in the same ticket (ARCH-REV-003 AR-005):** "stopped by the user" was then read from the run's history row. A Stop of one Team member is not in it, and a Stop of a whole Team or Org is wiped by the next message to any of its agents, so the switch started agents he had stopped. A Stop is now kept with the failed turn it ended. Before using a stored fact, ask who clears it and whether every way to do the thing writes it.
+
+### Case 81: "Told Once" Checked With One Event Per Failure (autobyteus-97, AR-001)
+
+Principle 19 (walk every use case); Principle 8 (no rule by assumption).
+
+- **The design said:** a team tells an application each failure once. An error that ended a turn is a failure, and the reporter remembers the last turn it told.
+- **What it missed:** one failed Codex turn arrives as two or three such errors. A usage-limit classification repeats an earlier turn's failure, sometimes after the next turn has failed too. One failure was told twice, and two were told four times.
+- **How it was found:** the architecture review sent Codex's own notifications through the real converter. The designer's reproduction had sent one invented error per failure, so it passed.
+- **The fix adopted:** the reporter remembers every told turn, as many as the source of the event can repeat.
+- **How to notice it:** for a rule that says "once", list everything that can repeat the event and in which order, and test it with events made by the real source, not by hand. "The last one" as memory is enough only when nothing can come late.
+
+### Case 82: A Field With Three Values Read As Two (autobyteus-97, CR-001)
+
+Principle 8 (no required behavior by absence); Principle 14 (list who writes a field before giving it a new reader).
+
+- **The design said:** an agent's error is a failure when its effect is `terminal`; any other error is one the runtime mends.
+- **What it missed:** the effect has a third value, none. The two senders that name none report real failures: a program that died in the middle of a turn, and a message that could not be sent. The application would no longer have been told. A paused compaction, sent as a passing error, was lost in the same way.
+- **How it was found:** the code review read every sender of the error and ran the two through their real code. The architecture review and the tests had confirmed the row as written; one test even asserted it.
+- **The fix adopted:** only the value that says "the turn goes on" means mended. No value counts as a failure, so a sender that forgets it is told, not lost.
+- **How to notice it:** a rule that ends in "any other". List the field's values, "none" included, and for each its senders and what happens after it. When something was reported for every case before, list the cases that will no longer be reported, and decide each.
+
+### Case 83: A Known Failure Left Out On A Path That Was Only Read (autobyteus-97, AR-003)
+
+Principle 19 (walk every use case); Principle 8 (no rule by assumption).
+
+- **The design said:** when an agent's turn stops on an internal error, the application need not be told. The runtime calls it "recovered", the agent is idle, and its tools work.
+- **What it missed:** the runtime had recovered the agent, not the turn. It sent the error as one the turn survives, and nothing said that the turn was over. The server read "working" for good and held back the next message. The application would have waited for a run that never answers.
+- **How it was found:** the architecture review made the error happen in the real agent and then sent a second message.
+- **The fix adopted:** the sender names the error as the end of the turn. The existing way of a failed turn then does the rest, for a team and a single agent.
+- **How to notice it:** a decision to leave out something that was reported before. Run that case, with the step after it, before deciding. When a consumer needs a rule for one error code, look first whether the sender names the error wrongly.
+
+### Case 84: Whose Agent Is It, Asked Of The Definition (autobyteus-961, AR-001)
+
+Principle 10 (one owner per fact: the ownership overlap check).
+
+- **The design said:** an application's agent gets only the Computer Engine's tools and skill. The tools asked the run whether an application started it. The skills asked the agent's definition whether an application owns it.
+- **What it missed:** an application also runs members of its own team and the user's own agents, and their definitions do not say so. Those agents would have got the skill of another extension without its tools. The overlap check listed who decides which extensions serve applications, but not who decides that an agent is an application's.
+- **How it was found:** the architecture review listed the forms an application's agent has and read each form's definition.
+- **The fix adopted:** the run answers for both, by the rule that already existed (`profileKindOf`). The skill lookup takes the answer as a required argument, and every caller is named with what it passes.
+- **How to notice it:** when a rule is about a run but the code at hand holds only a definition, list every way such a run can start, and ask whether the definition tells them apart.
+
+### Case 85: The Team's Text Was Read Once For Agents That Start Many Times (autobyteus-87, SR-004)
+
+Cited as Case 80 and then as Case 84 in autobyteus-87's records (renumbered at each merge of the base: autobyteus-959's Case 80 and autobyteus-961's Case 84 were merged first).
+
+Principle 10 (one owner per fact); `DESIGN.md`: remove before adding caches.
+
+- **The design said:** the member context builder keeps each team's instruction, so it is read once; a member's handle builds its context once and uses it at every start.
+- **What it missed:** the definition can change while the server runs, and a member starts more than once in one handle. The builder's copy was never cleared, so an updated application's new conversations got the new agent text and members, and the old team text, until AutoByteus restarted. Clearing it would have left the second copy in the handle.
+- **How it was found:** an application was updated in a running server and an agent did not follow its team's new text.
+- **The fix adopted:** neither holds the text. The handle holds a function and calls it at each start; the definition service, which already holds the current definition, is the only holder.
+- **How to notice it:** for each value given to an object when it is made, ask what else can happen to the object later (a stop and a start) and whether the value may have changed by then. For a cache, ask who clears it, and whether its source was slow at all.
+
+### Case 86: A Public List Changed Its Meaning, And Only The Server's Readers Were Searched (autobyteus-87, CR-003)
+
+Cited as Case 85 in autobyteus-87's records before the merge of autobyteus-961.
+
+Principle 19 (walk every use case); Principle 10 (one owner per fact).
+
+- **The design said:** an application's binding lists the team's current members. The runs of those that left are kept apart, as IDs, for the server's own readers; the public binding does not show them.
+- **What it missed:** the list is public. Applications look up in it whose file an event is about, and the developer guide tells them to. A member replaced while it works still finishes its turn; its file reached the application, which did not know the run and refused it.
+- **How it was found:** the implementer followed such a member's last step into a sample application.
+- **The fix adopted:** the binding also lists the members that left, with their addresses, and one function finds a run's member in both lists.
+- **How to notice it:** when a field that crosses a boundary keeps its name and changes its meaning, search its readers on the other side too: sample applications, SDK helpers and the documentation. Then ask what each reader does with an entry that is no longer there.
+
+### Case 87: A Tool's Answer Grew, And The Built-In Agent That Calls It Was Not A Reader (autobyteus-979, AR-002, AR-004)
+
+Principle 19 (walk every use case); the data contract's readers.
+
+- **The design said:** nobody but the asking agent sees the new account fields, because the report's other readers get another type.
+- **What it missed:** the readers were searched in code. The built-in Model Router calls the same tool because its skill's text tells it to, and the work journal prints every tool's answer. Each automatic launch would have read all accounts and got their emails.
+- **How it was found:** the architecture review searched the tool's name in texts and templates too.
+- **The fix adopted:** only an agent that also has the switch tool gets the accounts; the journal is named as a reader and has its line.
+- **How to notice it:** when a tool's answer changes, search its name in skills, prompts and built-in agents, not only the function in code. Every platform tool's answer is also read by the work journal.
+
+### Case 88: The Kind Of A Failure Was Asked Before Anybody Knew It (autobyteus-979, CR-001)
+
+Principle 19 (walk every use case, on every kind).
+
+- **The design said:** an agent that asked for an account switch and then reaches the old account's limit is stopped, and the existing search finds its failed turn by its kind, "usage limit".
+- **What it missed:** only one of four runtimes names the kind with the error. For the others the platform reads the limits afterwards, up to 18 seconds, and gives the answer to a live run only. The stop came first, so the kind was never known and the agent stayed stopped. The walk and the test used the runtime that names it at once.
+- **How it was found:** the code review ran the same case on a stand-in Claude, with a control that switched eight seconds later.
+- **The fix adopted:** the rule asks what is known at that moment and what matters: this agent's turn failed. No wait and no new signal.
+- **How to notice it:** when a step reads a classification, ask for each runtime who writes it and when. If one of them writes it later, either the step can do without it, or it needs the writer's signal.
+
+### Case 89: The Order Held For The First Run, And The Button Runs It Again (autobyteus-978, ARCH-REV-001 AR-003)
+
+Principle 19 (walk every use case); Principle 1 (list the entry forms).
+
+- **The design said:** a new data migration moves application runs into another folder. Every earlier migration that reads run folders is its prerequisite, so none of them can meet a moved run.
+- **What it missed:** prerequisites order the first run only. Settings lets the user run a migration again when it finished with warnings. Two old ones write the history list again from the folders they find, so the moved runs would have disappeared from it.
+- **How it was found:** the architecture review read the runner's rule for Retry. Checking the others, the designer found a third one that already empties the list today, with no move at all (Task autobyteus-982).
+- **The fix adopted:** the two old migrations also look in the new place before they drop a row. Every earlier migration that can be run again is listed with what its second run does. Before the merge, autobyteus-204 removed those migrations, and this repair went with them.
+- **How to notice it:** "cannot happen, because it runs before". Ask who can start it again: a Retry button, a restart after a failure, a support command. An old migration that writes a whole list from what it recognizes is the dangerous kind.
+
+### Case 90: Composed Again At Each Start Was Not Received At Each Start (autobyteus-978, CRR-003 CR-003)
+
+Principle 1 (walk each supported scenario to its end), applied to **what a model is told** when a conversation goes on.
+
+- **The design said:** a moved run is told its application's folders, because its instructions are composed again at each start. The walk "resume on each runtime" passed.
+- **What happens:** AutoByteus passes the new instructions, and Claude Code shows the model the ones it recorded at the conversation's first request, until it compacts. DeepSeek Harness shows both. Only a run of the real program against a scripted model showed it.
+- **The decision:** accepted and written down per runtime, for conversations begun before the update. Turning the recording off costs the prompt cache and the model's earlier thinking; telling a change in the conversation is the better way, and belongs to every change of an agent's instructions, not to one move.
+- **Notice it by:** "the prompt is composed at each start". Ask for each runtime what the model is sent on a resumed conversation, and read that request.
+
+### Case 91: A Switch With Its Own Rules Beside The Platform's (autobyteus-98, SR-014 and SR-016)
+
+`DESIGN.md`: start simple; Principle 7 (search for an existing owner first).
+
+- **The design said:** when an application's saved model changes, a working agent finishes first and then switches; a new runtime that does not start is replaced by the old one again; a switch that could not be done is stored and tried again later.
+- **What it missed:** AutoByteus already had a way to switch an agent: stop, update, hand over. The three rules were the designer's own. Only the first had been put to the user, as a choice, without saying how the platform does it. They brought a table, timers, a new lifecycle signal, questions to Codex every 2 seconds and a second path for each failure, and round after round of review found another case in them.
+- **How it was found:** the user asked what "a busy agent finishes first" means, and then what the main application does in each case.
+- **The fix adopted:** the platform's way, with the one thing that was missing: a notice, so that an agent stopped at its work goes on by itself. The standard is now written down in `autobyteus-server-ts/docs/design/runtime_switch.md`.
+- **How to notice it:** before designing what a feature does when something is busy, refused or fails, write down what the platform does today in that case. A difference from it needs the user's word, asked with the platform's behavior beside it. When reviews keep finding cases in one mechanism, ask who wanted the mechanism.
+
+### Case 92: Walked On The First Look, Used On Every Look (autobyteus-996, ARCH-REV-001 AR-001, AR-002)
+
+Principle 19 (walk every use case); Principle 1 (list the entry forms).
+
+- **The design said:** the phone's Computers opens the node's desktop at once when the list is empty, and Open on a card shows the computer or the list, by the computer's state. "While the list loads" it shows a checking text.
+- **What it missed:** both rules also ran on the way back and on the second look. ← from the desktop's viewer after a page restore came to the empty list, which opened the viewer again, so the conversation could not be reached. The store says `loading` only until its first answer ever, so from the second look on the rules decided from the list of the last look.
+- **How it was found:** the architecture review built the two tables on the real store and navigation and ran them.
+- **The fix adopted:** the redirect belongs to the arrival and is decided once. The store says when the answer it shows was asked for, and the screen decides only from one asked for since he arrived. ← from the desktop's viewer with nothing below it goes to the conversation.
+- **How to notice it:** a screen that sends the user on by itself. Walk it by arriving, by coming back, and after a restore with nothing below it. When it decides from a shared store, ask how old the answer is on the second look: an old list that is harmless as a picture is not harmless as a decision.
+
+### Case 93: Read Earlier, And Never Again (autobyteus-1001, ARCH-REV-001 AR-001, ARCH-REV-002 AR-005)
+
+Principle 19 (walk every use case, those that only pass through too).
+
+- **The design said:** a window reads the list of applications as soon as its node answers, so that their names are right on the first screen.
+- **What it missed:** the list was read once, by the first application that ran, and so it always held that one. Read earlier, it no longer held an application the user installed and entered in another window of the same node, and that one's row in the sidebar was missing.
+- **How it was found:** the architecture review ran the real store, host and rows with the new trigger.
+- **The first fix missed the failure:** one watch read an unfetched list and another a fetched one. After a failed read neither fired again, while the old one had tried again with every application that ran.
+- **The fix adopted:** the list is read early, and at each change of the running or shown applications it does not hold, whether or not it was ever read.
+- **How to notice it:** when a read moves to an earlier moment, ask what its old moment guaranteed, and who tells the window about anything that comes afterwards, and what tries again when the read fails.
+
+### Case 94: Opening Asked What Only A Start Needs (autobyteus-68)
+
+Cited as Case 92 in autobyteus-68's records.
+
+Principle 3 (one meaning per field), `DESIGN.md`: remove unnecessary work before adding caches.
+
+- **The design said:** an application's `readiness` says whether it can run: its package is valid, the saved choice is valid, and this computer's agent runtimes are there, signed in and offer the models. Everything that needed one of the three read the one field.
+- **What it missed:** opening an application needs only the first two. The third asked the runtime again for every agent, at every opening, for every row of the phone's list, and at every start of AutoByteus, where nobody used the answer. With a runtime that did not answer, the application was replaced by "isn't set up yet" and what it had saved could not be read.
+- **How it was found:** the user asked why the sign-in is checked every time.
+- **The first repair, and why it was dropped:** two fields, with each runtime's answer kept on the node, renewed, shared and marked outdated. Three design rounds went into who asks, who ends a question and when an answer is too old. Then the user asked why it has to be checked at all: the agent says it is not signed in, in the chat and in the agents area.
+- **The fix adopted:** no check. `readiness` is what is saved. Whether a runtime can run the agent, the agent's start and its turn say, as for every other agent. This was measured with the check taken out before it was decided.
+- **How to notice it:** a yes/no field that is computed from a file and from another program. List its readers and write beside each which part it needs. Then ask for each reader what the person sees when the other program does not answer. And before keeping a slow check's answer, take the check out and look at what happens without it.
+
+### Case 95: The Cause Was Guessed From Its Effects (autobyteus-1002, CRR-001 CR-1 and CR-2)
+
+Cited as Case 92 in autobyteus-1002's records.
+
+Principle 8 (behavior by absence), and a check that could not see the failure.
+
+- **The design said:** a picture that arrives late makes the chat's content taller, so whenever the content grows and the chat was at its latest message, scroll to the bottom; and only a scroll upward means that the reader left.
+- **What it missed:** a section that a person opens makes the content taller too. Tapping "Thinking" threw them to the bottom. And on the iPhone, a picture above the reader pushed their line 660 px off the screen, because nobody held it.
+- **Why the check passed:** it ran in both browsers, but its pictures were below the reader, and it measured `scrollTop`, which does not change when the text moves.
+- **How it was found:** API/E2E tapped what a person taps, and measured where the line stood on the screen.
+- **The fix adopted:** our own code puts the picture in, so it knows. The picture is loaded first; then measuring, putting in and correcting are one step. The old follow rule came back unchanged. A real finger on an iOS simulator then showed that iOS drops a correction made under a finger, so such a picture waits until the page is still.
+- **Then once more (CR-3):** the waiting relied on the chat's old "a finger is on it" flag. A touch reports its end to the element it began on. While the agent writes, that element is replaced, so the chat never heard the finger lift, and the picture stayed away until the next touch. The flag had always been able to stick; nothing had waited for it before. The chat now listens at the touched element itself. Before you wait for an existing fact, ask when it is wrong, and what that will cost now.
+- **How to notice it:** a rule that watches a general signal (height, scroll, focus) to learn about one event of our own. Ask what else causes that signal, and whether the code that causes the event can say so. For a display, measure what the person sees, not the number the code writes.

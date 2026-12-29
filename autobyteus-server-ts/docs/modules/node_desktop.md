@@ -2,7 +2,7 @@
 
 The **node desktop** is the virtual graphical desktop inside a Docker node, or inside the Windows
 app's own WSL Linux (autobyteus-792): Xvnc display `:99`, with RFB on `127.0.0.1:5900` in a Docker
-node and on a private Unix socket in WSL, where the node's agents run their browser and sign-ins. The desktop app's **Computers** tab shows it (below the tiles of the viewed run's computers, [computers.md](./computers.md)). Every viewer reaches it
+node and on a private Unix socket in WSL, where the node's agents run their browser and sign-ins. The desktop app's **Computers** tab shows it (below the tiles of the viewed run's computers, [computers.md](./computers.md)), and a paired phone's Computers lists it below them (autobyteus-996). Every viewer reaches it
 only through the node's own server address; the node decides whether it has one, checks access with
 the same rules as its other WebSocket routes, enforces View only, and never lets a viewer resize it.
 

@@ -118,7 +118,12 @@ const buildHarness = (input: {
       return [] as Array<{ computerId: string | null; error: unknown }>;
     }),
   };
+  // autobyteus-87: a running application is stopped before it is replaced.
+  const runControl = {
+    stopBeforeReplacement: vi.fn(async (applicationId: string) => { order.push(`stop:${applicationId}`); }),
+  };
   const service = new ApplicationCatalogTransitionService({
+    runControl,
     configuration,
     linkTrust,
     computers,
@@ -144,6 +149,7 @@ const buildHarness = (input: {
     reentryService,
     readiness,
     availability,
+    runControl,
   };
 };
 
@@ -188,6 +194,47 @@ describe("ApplicationCatalogTransitionService", () => {
     expect(harness.reentryService.prepareParticipants).not.toHaveBeenCalledWith(
       expect.arrayContaining(["app-c"]),
     );
+  });
+
+  it.each(["update", "reload"] as const)("stops each application of the package before an %s prepares or changes anything (autobyteus-87)", async (kind) => {
+    const harness = buildHarness({ packageCandidate: candidate([application("app-a"), application("app-b")]) });
+
+    await harness.service.runPackageTransition({
+      kind, packageId: "pkg-a",
+      applyBeforeStage: async () => { harness.order.push("apply"); },
+      rollbackSource: async () => undefined,
+    });
+
+    expect(harness.order.slice(0, 5)).toEqual(["snapshot.live", "stop:app-a", "stop:app-b", "prepare:app-a,app-b", "apply"]);
+    expect(harness.runControl.stopBeforeReplacement).not.toHaveBeenCalledWith("app-c");
+  });
+
+  it.each(["import", "remove"] as const)("stops nothing for an %s", async (kind) => {
+    const harness = buildHarness({ packageCandidate: candidate([]) });
+
+    await harness.service.runPackageTransition({
+      kind, packageId: "pkg-a", applyBeforeStage: async () => undefined, rollbackSource: async () => undefined,
+    });
+
+    expect(harness.runControl.stopBeforeReplacement).not.toHaveBeenCalled();
+  });
+
+  it("refuses the change with nothing prepared, applied or quarantined when an application cannot be stopped", async () => {
+    const harness = buildHarness();
+    const failure = new Error("Brief Studio could not be stopped, so it was not replaced: The run did not end.");
+    harness.runControl.stopBeforeReplacement.mockRejectedValueOnce(failure);
+    const apply = vi.fn(async () => undefined);
+    const rollback = vi.fn(async () => undefined);
+
+    await expect(harness.service.runPackageTransition({
+      kind: "update", packageId: "pkg-a", applyBeforeStage: apply, rollbackSource: rollback,
+    })).rejects.toBe(failure);
+
+    expect(harness.runControl.stopBeforeReplacement).toHaveBeenCalledTimes(1);
+    expect(harness.reentryService.prepareParticipants).not.toHaveBeenCalled();
+    expect(apply).not.toHaveBeenCalled();
+    expect(rollback).not.toHaveBeenCalled();
+    expect(harness.reentryService.quarantineParticipants).not.toHaveBeenCalled();
   });
 
   it("serializes concurrent package transitions while ordinary work remains outside its mutex", async () => {

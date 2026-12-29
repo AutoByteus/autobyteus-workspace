@@ -1,0 +1,12 @@
+# check: API-06 (round 2): tap "Thinking" at the latest message (REQ-008, AC-012 header part)
+# command: (cd <scratch>; env -i PATH HOME TMPDIR node API-06-17-r2-phone-probe.mjs --worktree=<root> --out=<dir> --case=API-06)
+# commit: f40b797d67 (app source 9e53dc45b7; phone bundle built at 6c59e01de6, no app source change since)
+# environment: Darwin 25.6.0 arm64; production phone bundle /mobile, paired phone, test-owned node on loopback with a temporary data root, scripted model; Chrome 159.0.8154.113 and Playwright WebKit 26.0 at 390x844
+# date: 2026-12-29T11:12:04.266Z
+chromium-head THINKSHORT: headerMovedBy 0; before {"headerTop":597,"scrollTop":589,"fromBottom":12,"scrollHeight":1252,"clientHeight":651,"anchorSupported":true}; after {"headerTop":597,"scrollTop":589,"fromBottom":1783,"scrollHeight":3023,"clientHeight":651,"anchorSupported":true}; first opened line {"top":653,"onScreen":true}
+chromium-head THINKLONG: headerMovedBy 0; before {"headerTop":366,"scrollTop":820,"fromBottom":1275,"scrollHeight":2746,"clientHeight":651,"anchorSupported":true}; after {"headerTop":366,"scrollTop":820,"fromBottom":3046,"scrollHeight":4517,"clientHeight":651,"anchorSupported":true}; first opened line {"top":422,"onScreen":true}
+webkit-head THINKSHORT: headerMovedBy 0; before {"headerTop":598,"scrollTop":572,"fromBottom":12,"scrollHeight":1235,"clientHeight":651,"anchorSupported":false}; after {"headerTop":598,"scrollTop":572,"fromBottom":1769,"scrollHeight":2992,"clientHeight":651,"anchorSupported":false}; first opened line {"top":654,"onScreen":true}
+webkit-head THINKLONG: headerMovedBy 0; before {"headerTop":365,"scrollTop":805,"fromBottom":1248,"scrollHeight":2704,"clientHeight":651,"anchorSupported":false}; after {"headerTop":365,"scrollTop":805,"fromBottom":3006,"scrollHeight":4462,"clientHeight":651,"anchorSupported":false}; first opened line {"top":421,"onScreen":true}
+chromium-head consoleErrors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized) [at /favicon.ico]"] (x7); pageErrors []; refused []
+webkit-head consoleErrors: [] (x0); pageErrors []; refused []
+errors []; cleanup {"rootRemoved":true}

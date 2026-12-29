@@ -120,14 +120,31 @@ describe("a standalone run whose saved runtime session is lost", () => {
     expect(warn.mock.calls).toEqual([["RUNTIME_ACCOUNT_CHANGED", { runId: RUN_ID, runtimeKind: RuntimeKind.CLAUDE_AGENT_SDK, lostPlatformAgentRunId: LOST }]]);
   });
 
-  it("autobyteus-498: a run nobody spoke with starts plainly on the other account: no marker, no hand-over, its first start time kept", async () => {
-    fs.rmSync(activePath());
-    const { service, getStored } = lifecycle({ restore: [otherAccount()], fresh: [async () => freshCandidate()] });
+  it.each([
+    ["an external runtime, also when its session is another account's (autobyteus-498)", RuntimeKind.CLAUDE_AGENT_SDK, FRESH],
+    ["AutoByteus's own runtime", RuntimeKind.AUTOBYTEUS, null],
+  ])("autobyteus-98: a run nobody has spoken in starts plainly on %s: no restore, no marker, no hand-over, its first start time kept",
+    async (_label, runtimeKind, platformAgentRunId) => {
+      fs.rmSync(activePath());
+      const { service, manager, getStored } = lifecycle(
+        { restore: [otherAccount()], fresh: [async () => ({ ...freshCandidate(), runtimeKind, platformAgentRunId })] },
+        { initial: { ...metadata(), runtimeKind } });
+      await service.activateRunAgent(RUN_ID, HOST);
+      expect(manager.beginActivation.mock.calls.map(([request]: any[]) => request.kind)).toEqual(["new"]);
+      expect(getStored()).toMatchObject({ runtimeKind, platformAgentRunId, startedAt: metadata().startedAt });
+      expect(fs.existsSync(manifestPath())).toBe(false);
+      expect(readPendingRuntimeHandover(runDir)).toBeNull();
+      expect(warn).not.toHaveBeenCalled();
+    });
+
+  it("autobyteus-98: a history that cannot be read is not taken for an empty one: the saved session is restored", async () => {
+    fs.writeFileSync(activePath(), `{damaged\n${JSON.stringify({ id: "rt_1", ts: 1, trace_type: "system_instruction", content: "You are…" })}\n`);
+    const { service, manager, newPreparation, getStored } = lifecycle({ restore: [async () => ({ ...freshCandidate(), platformAgentRunId: LOST })] });
     await service.activateRunAgent(RUN_ID, HOST);
-    expect(getStored()).toMatchObject({ platformAgentRunId: FRESH, startedAt: metadata().startedAt });
+    expect(manager.beginActivation.mock.calls.map(([request]: any[]) => request.kind)).toEqual(["platform_restore"]);
+    expect(newPreparation).not.toHaveBeenCalled();
+    expect(getStored().platformAgentRunId).toBe(LOST);
     expect(fs.existsSync(manifestPath())).toBe(false);
-    expect(readPendingRuntimeHandover(runDir)).toBeNull();
-    expect(warn).not.toHaveBeenCalled();
   });
 
   it("a delegated copy takes the same path with its member context (N-2, AC-005)", async () => {

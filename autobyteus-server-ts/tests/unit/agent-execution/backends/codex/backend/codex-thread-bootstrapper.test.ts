@@ -33,6 +33,7 @@ import fs from "node:fs";
 import os from "node:os";
 import { AgentSemanticMemory } from "../../../../../../src/agent-memory/services/agent-semantic-memory.js";
 import { createTestRunWorkspaceSkills, testPreparationGuard } from "../../../../../fixtures/run-workspace-skills-fixtures.js";
+import { applicationSemanticSections } from "../../../../../helpers/application-memory-prompt.js";
 
 const WORKING_DIRECTORY = "/tmp/codex-workspace";
 /** Every run creates its semantic folders (autobyteus-554): tests without their own memory folder use this one. */
@@ -47,6 +48,8 @@ const createRunContext = (input: {
   llmModelIdentifier?: string;
   applicationExecutionContext?: ApplicationExecutionContext | null;
   project?: { projectId: string; name: string } | null;
+  /** The memory folder of the semantic memory the bootstrapper was made with. */
+  memoryDir?: string;
 } = {}) =>
   new AgentRunContext({
     runId: "run-1",
@@ -56,6 +59,8 @@ const createRunContext = (input: {
       llmModelIdentifier: input.llmModelIdentifier ?? "gpt-test",
       autoExecuteTools: input.autoExecuteTools ?? false,
       workspaceId: "workspace-id",
+      // A run's own folder lies in a memory home; its semantic folders are that home's.
+      memoryDir: path.join(input.memoryDir ?? DEFAULT_MEMORY_DIR, "agents", "run-1"),
       llmConfig: input.llmConfig ?? null,
       memberExecutionContext: input.memberExecutionContext ?? null,
       project: input.project ?? null,
@@ -69,6 +74,7 @@ const createRestoreRunContext = (input: {
   autoExecuteTools?: boolean;
   memberExecutionContext?: MemberExecutionContext | null;
   project?: { projectId: string; name: string } | null;
+  memoryDir?: string;
 } = {}) =>
   new AgentRunContext({
     runId: "run-restore",
@@ -78,6 +84,8 @@ const createRestoreRunContext = (input: {
       llmModelIdentifier: "gpt-test",
       autoExecuteTools: input.autoExecuteTools ?? false,
       workspaceId: "workspace-id",
+      // A run's own folder lies in a memory home; its semantic folders are that home's.
+      memoryDir: path.join(input.memoryDir ?? DEFAULT_MEMORY_DIR, "agents", "run-1"),
       llmConfig: input.llmConfig ?? null,
       memberExecutionContext: input.memberExecutionContext ?? null,
       project: input.project ?? null,
@@ -272,6 +280,7 @@ describe("CodexThreadBootstrapper", () => {
             root, memberAddress: "/collaborator", agentRunId: "run-1",
           }),
           teamScoped: false, collaborationRole: "standalone_agent", inOrganization: false,
+          teamToolNames: null,
           collaboration: new MemberCollaborationContext({
             deliverLogicalMessage: async () => ({ accepted: true }),
           }),
@@ -299,6 +308,17 @@ describe("CodexThreadBootstrapper", () => {
       expect(restored.runtimeContext.threadId).toBe("thread-existing");
     },
   );
+
+  // autobyteus-965: a member's Team tools are part of the run's Agent Tools on this runtime, on create and restore.
+  it("gives a Team member the tools set on its Team", async () => {
+    const memberExecutionContext = testMemberExecutionContext({ agentRunId: "ping-run-1", teamToolNames: async () => ["open_tab"] });
+    const { bootstrapper, agentToolMcpRunSessions } = createBootstrapper({ skills: [], requestImplementation: async () => ({ data: [] }) });
+    await bootstrapper.bootstrapForCreate(createRunContext({ memberExecutionContext }), testPreparationGuard(bootstrapper));
+    await bootstrapper.bootstrapForRestore(createRestoreRunContext({ memberExecutionContext }), testPreparationGuard(bootstrapper));
+    const activations = vi.mocked(agentToolMcpRunSessions.activateForRun).mock.calls;
+    expect(activations).toHaveLength(2);
+    for (const [activation] of activations) expect(activation.runtimeExposure.requestedToolNames).toContain("open_tab");
+  });
 
   it("tells a run started under a Project its Project on create and restore (REQ-006, DS-005)", async () => {
     const { bootstrapper } = createBootstrapper({ skills: [], requestImplementation: async () => ({ data: [] }) });
@@ -382,8 +402,8 @@ describe("CodexThreadBootstrapper", () => {
       const { bootstrapper } = createBootstrapper({ skills: [], requestImplementation: async () => ({ data: [] }),
         semanticMemory: { memoryDir, storedKey } });
       for (const runContext of [
-        await bootstrapper.bootstrapForCreate(createRunContext({ autoExecuteTools: false }), guard),
-        await bootstrapper.bootstrapForRestore(createRestoreRunContext({ autoExecuteTools: false }), guard),
+        await bootstrapper.bootstrapForCreate(createRunContext({ autoExecuteTools: false, memoryDir }), guard),
+        await bootstrapper.bootstrapForRestore(createRestoreRunContext({ autoExecuteTools: false, memoryDir }), guard),
       ]) {
         const instructions = runContext.runtimeContext.codexThreadConfig.baseInstructions ?? "";
         expect(instructions).toContain(`## Semantic Memory\n\nYour semantic memory is the folder \`${agentFolder()}\`. It belongs to you`);
@@ -402,7 +422,7 @@ describe("CodexThreadBootstrapper", () => {
       const { bootstrapper } = createBootstrapper({ skills: [], requestImplementation: async () => ({ data: [] }),
         semanticMemory: { memoryDir },
         integrationRunAccess: { environmentForRun: async () => ({ GIT_TERMINAL_PROMPT: "0" }), integrationsStartingOnRestart: async () => [] } });
-      const runContext = await bootstrapper.bootstrapForCreate(createRunContext({ autoExecuteTools: false }), guard);
+      const runContext = await bootstrapper.bootstrapForCreate(createRunContext({ autoExecuteTools: false, memoryDir }), guard);
       expect(runContext.runtimeContext.codexThreadConfig.appServerConfig).toMatchObject({
         sandbox_workspace_write: { network_access: true, writable_roots: [agentFolder(), globalFolder()] },
       });
@@ -414,7 +434,7 @@ describe("CodexThreadBootstrapper", () => {
       const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
       try {
         const { bootstrapper } = createBootstrapper({ skills: [], requestImplementation: async () => ({ data: [] }), semanticMemory: { memoryDir } });
-        const runContext = await bootstrapper.bootstrapForCreate(createRunContext({ autoExecuteTools: false }), guard);
+        const runContext = await bootstrapper.bootstrapForCreate(createRunContext({ autoExecuteTools: false, memoryDir }), guard);
         const instructions = runContext.runtimeContext.codexThreadConfig.baseInstructions ?? "";
         expect(instructions).not.toContain("## Semantic Memory\n");
         expect(instructions).toContain(`## Global Semantic Memory\n\nThe global semantic memory of this node is the folder \`${globalFolder()}\`.`);
@@ -425,12 +445,28 @@ describe("CodexThreadBootstrapper", () => {
       }
     });
 
+    it("tells a run in an application's memory home that application's folders (autobyteus-978 REQ-002, AC-004)", async () => {
+      process.env.CODEX_APP_SERVER_SANDBOX = "workspace-write";
+      // `memoryDir` is the test's data folder here: the node's memory and an application's lie side by side in it.
+      const appMemory = path.join(memoryDir, "applications", "brief-studio", "memory");
+      const { bootstrapper } = createBootstrapper({ skills: [], requestImplementation: async () => ({ data: [] }),
+        semanticMemory: { memoryDir: path.join(memoryDir, "memory") } });
+      const folders = [path.join(appMemory, "semantic", "agent-def"), path.join(appMemory, "semantic-global")] as const;
+      for (const runContext of [
+        await bootstrapper.bootstrapForCreate(createRunContext({ autoExecuteTools: false, memoryDir: appMemory }), guard),
+        await bootstrapper.bootstrapForRestore(createRestoreRunContext({ autoExecuteTools: false, memoryDir: appMemory }), guard),
+      ]) {
+        expect(runContext.runtimeContext.codexThreadConfig.baseInstructions).toContain(applicationSemanticSections(...folders));
+        expect(runContext.runtimeContext.codexThreadConfig.appServerConfig).toMatchObject({ sandbox_workspace_write: { writable_roots: [...folders] } });
+      }
+    });
+
     it("leaves read-only read-only and full access as it is", async () => {
       process.env.CODEX_APP_SERVER_SANDBOX = "read-only";
       const { bootstrapper } = createBootstrapper({ skills: [], requestImplementation: async () => ({ data: [] }),
         semanticMemory: { memoryDir } });
       for (const autoExecuteTools of [false, true]) {
-        const runContext = await bootstrapper.bootstrapForCreate(createRunContext({ autoExecuteTools }), guard);
+        const runContext = await bootstrapper.bootstrapForCreate(createRunContext({ autoExecuteTools, memoryDir }), guard);
         expect(runContext.runtimeContext.codexThreadConfig.appServerConfig).not.toHaveProperty("sandbox_workspace_write");
         expect(runContext.runtimeContext.codexThreadConfig.baseInstructions).toContain("## Global Semantic Memory");
         // autobyteus-649 AC-001: no Long-Running Commands section; the global semantic memory section ends the instructions.

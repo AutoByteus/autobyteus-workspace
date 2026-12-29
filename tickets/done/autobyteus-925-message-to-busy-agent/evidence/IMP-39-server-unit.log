@@ -1,0 +1,23 @@
+# Check IMP-39: the whole server unit and architecture suite, then the one failed file again
+# Command: env -i HOME PATH USER LANG TMPDIR caffeinate -i pnpm -C autobyteus-server-ts test:unit --maxWorkers=2; then vitest run tests/architecture/others/tracked-imports.test.ts
+# Code: the working tree committed as 3c7e207605; 2026-12-25; macOS arm64 (Darwin 25.6.0), Node v22.23.1; load 7 to 70 from other work on the machine
+# Excerpt; the full log is at /tmp/ab925s7-server-unit.log on the implementation machine
+     × finds no tracked code importing an untracked file in this repository 2149ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/architecture/others/tracked-imports.test.ts > tracked imports > finds no tracked code importing an untracked file in this repository
++ Tracked code importing files that are not tracked: 6
++  - autobyteus-server-ts/tests/unit/agent-execution/agent-runs/agent-run-input-row-order-runtimes.test.ts -> ../../../helpers/agy-program-opener-stub.js
++  - autobyteus-server-ts/tests/unit/agent-execution/backends/antigravity/agy-native-argument-lifecycle.test.ts -> ../../../../helpers/agy-program-opener-stub.js
++  - autobyteus-server-ts/tests/unit/agent-execution/backends/antigravity/agy-native-tool-result-lifecycle.test.ts -> ../../../../helpers/agy-program-opener-stub.js
++  - autobyteus-server-ts/tests/unit/agent-execution/backends/antigravity/agy-turn-lifecycle.test.ts -> ../../../../helpers/agy-program-opener-stub.js
++  - autobyteus-server-ts/tests/unit/agent-execution/backends/mcp-and-tool-lists/immediate-tool-list-apply.test.ts -> ../../../../helpers/agy-program-opener-stub.js
++  - autobyteus-server-ts/tests/unit/agent-execution/background-tasks/agent-run-background-task-status.test.ts -> ../../../helpers/agy-program-opener-stub.js
+ Test Files  1 failed | 1302 passed | 5 skipped (1308)
+      Tests  1 failed | 11698 passed | 9 skipped (11708)
+   Duration  1041.21s (transform 27.19s, setup 61.15s, import 437.16s, tests 417.84s, environment 70ms)
+exit 1
+
+## The failed file after 'git add' of the new test helper
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Duration  3.32s (transform 131ms, setup 172ms, import 7ms, tests 2.66s, environment 0ms)

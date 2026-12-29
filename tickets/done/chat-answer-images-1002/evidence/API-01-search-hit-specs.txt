@@ -1,0 +1,79 @@
+# case: API-01
+# command: (cd autobyteus-web; NUXT_TEST=true pnpm exec vitest run --maxWorkers=2 components/workspace/collaboration components/workspace/history components/workspace/org components/agentInput/__tests__/ContextFilePathInputArea.spec.ts components/fileExplorer/__tests__ components/layout/__tests__ services/agentOrgExecution/__tests__/agentOrgComposerSubmission.spec.ts stores/__tests__/orgs localization/messages/__tests__/eventMonitorFeedCatalog.spec.ts utils/fileExplorer/__tests__/nodeFileContent.spec.ts)
+# commit: 50e2038980
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, env -i with PATH HOME TMPDIR
+# date: 2026-12-29 09:06:54 CET, load averages: 33.17 24.01 19.85
+ ✓ components/workspace/history/__tests__/WorkspaceHistoryWorkspaceSection.spec.ts (17 tests) 448ms
+ ✓ components/workspace/history/__tests__/RunSectionPanel.spec.ts (59 tests) 1608ms
+ ✓ components/agentInput/__tests__/ContextFilePathInputArea.spec.ts (29 tests) 450ms
+ ✓ components/layout/__tests__/WorkspaceAdaptiveLayout.spec.ts (27 tests) 203ms
+ ✓ services/agentOrgExecution/__tests__/agentOrgComposerSubmission.spec.ts (27 tests) 2914ms
+   ✓ Org shared composer -> exact interaction -> correlated stream > preserves the exact newer draft and focus through existing verified recovery after a pending disconnect  1156ms
+ ✓ stores/__tests__/orgs/agentOrgRetainedRecovery.spec.ts (18 tests) 244ms
+ ✓ components/workspace/collaboration/__tests__/CollaborationMessageReferenceViewer.spec.ts (24 tests) 118ms
+ ✓ components/workspace/collaboration/__tests__/CollaborationMessagesPanel.spec.ts (14 tests) 226ms
+ ✓ components/layout/__tests__/WorkspaceToolShell.spec.ts (15 tests) 414ms
+ ✓ components/layout/__tests__/RightSideTabs.workspaceTarget.spec.ts (4 tests) 1264ms
+   ✓ retains A while canonical B metadata fails; prior consumers mounted: false  639ms
+   ✓ retains A while canonical B metadata fails; prior consumers mounted: true  592ms
+ ✓ components/workspace/history/__tests__/RunSectionPanel.regressions.spec.ts (3 tests) 89ms
+ ✓ stores/__tests__/orgs/agentOrgLaunchDraftStore.spec.ts (14 tests) 31ms
+ ✓ components/fileExplorer/__tests__/FileExplorer.spec.ts (10 tests) 229ms
+ ✓ components/workspace/history/__tests__/WorkspaceAgentOrgDisclosure.spec.ts (11 tests) 173ms
+ ✓ components/layout/__tests__/LeftSidebarStrip.spec.ts (16 tests) 99ms
+ ✓ components/workspace/history/__tests__/HistoricalTeamLazyHydration.integration.spec.ts (1 test) 93ms
+ ✓ components/layout/__tests__/RightSideTabs.spec.ts (24 tests) 112ms
+ ✓ components/workspace/org/__tests__/AgentOrgWorkspaceView.spec.ts (17 tests) 165ms
+ ✓ components/fileExplorer/__tests__/FileExplorer.metadataActivation.spec.ts (14 tests) 63ms
+ ✓ components/workspace/history/__tests__/WorkspaceAgentOrgActivityPublication.spec.ts (6 tests) 701ms
+ ✓ components/workspace/history/__tests__/WorkspaceHistoryFamilyPublication.spec.ts (9 tests) 138ms
+ ✓ components/fileExplorer/__tests__/FileExplorerTabs.draftViewer.spec.ts (16 tests) 155ms
+ ✓ components/workspace/collaboration/__tests__/CollaborationMessagesOrgRoot.integration.spec.ts (4 tests) 1872ms
+   ✓ Collaboration messages on a large Agent Org root > reveals and opens the last reference with the server identity; switching member collapses the list  893ms
+   ✓ Collaboration messages on a large Agent Org root > applies a live communication message with one projection and identity work bounded by the visible rows  802ms
+ ✓ components/workspace/history/__tests__/workspaceHistoryTeamBranchStatus.spec.ts (39 tests) 5ms
+ ✓ components/workspace/history/__tests__/WorkspaceAgentOrgDelegatedRows.spec.ts (6 tests) 115ms
+ ✓ components/workspace/history/__tests__/ProjectsRunsTree.spec.ts (6 tests) 81ms
+ ✓ stores/__tests__/orgs/agentOrgHistoryApollo.spec.ts (85 tests) 9386ms
+ ✓ stores/__tests__/orgs/agentOrgInspectionApollo.spec.ts (17 tests) 858ms
+ ✓ stores/__tests__/orgs/agentOrgRunConfigPublication.spec.ts (8 tests) 21ms
+ ✓ components/workspace/history/__tests__/WorkspaceHistoryGroupArchiveHeaders.spec.ts (6 tests) 51ms
+ ✓ stores/__tests__/orgs/agentOrgRouteAgent.spec.ts (6 tests) 16ms
+ ✓ components/workspace/history/__tests__/TaskWorkerTaskSummaryRow.spec.ts (6 tests) 65ms
+ ✓ components/fileExplorer/__tests__/FileItem.spec.ts (7 tests) 51ms
+ ✓ components/workspace/history/__tests__/WorkspaceDelegatedRunRow.spec.ts (12 tests) 49ms
+ ✓ components/workspace/history/__tests__/useRevealSelectedTreeRow.spec.ts (11 tests) 39ms
+ ✓ components/workspace/history/__tests__/WorkspaceDelegatedRunRowRemote.spec.ts (6 tests) 41ms
+ ✓ components/workspace/history/__tests__/DelegatedStopButton.spec.ts (31 tests) 120ms
+ ✓ components/workspace/history/__tests__/TaskWorkerTaskSummaryHosts.spec.ts (4 tests) 62ms
+ ✓ stores/__tests__/orgs/agentOrgRunConfigRead.spec.ts (8 tests) 66ms
+ ✓ components/fileExplorer/__tests__/FileExplorerLayout.spec.ts (11 tests) 37ms
+ ✓ components/fileExplorer/__tests__/MonacoEditor.spec.ts (6 tests) 59ms
+ ✓ stores/__tests__/orgs/agentOrgInspection.spec.ts (5 tests) 14ms
+ ✓ components/fileExplorer/__tests__/FileViewer.spec.ts (9 tests) 21ms
+ ✓ components/workspace/org/__tests__/AgentOrgWorkspaceConfigBoundary.spec.ts (3 tests) 65ms
+ ✓ components/workspace/history/__tests__/AgentRunTaskRowsDisclosure.spec.ts (4 tests) 149ms
+ ✓ components/layout/__tests__/WorkspaceToolShell.taskLocate.spec.ts (6 tests) 42ms
+ ✓ components/layout/__tests__/WorkspaceRightToolDrawer.spec.ts (3 tests) 22ms
+ ✓ components/workspace/history/__tests__/AgentRunTaskRowsSelect.spec.ts (5 tests) 53ms
+ ✓ stores/__tests__/orgs/agentOrgContextsStore.spec.ts (3 tests) 17ms
+ ✓ components/workspace/history/__tests__/WorkspaceRowsBackgroundTasks.spec.ts (4 tests) 28ms
+ ✓ components/fileExplorer/__tests__/FileItem.readOnly.spec.ts (4 tests) 29ms
+ ✓ components/workspace/history/__tests__/RunSectionHeader.spec.ts (5 tests) 42ms
+ ✓ components/workspace/history/__tests__/WorkspaceMemberLeavingTag.spec.ts (3 tests) 19ms
+ ✓ components/workspace/history/__tests__/useLeavingTreeRows.spec.ts (5 tests) 10ms
+ ✓ components/workspace/history/__tests__/workspaceHistoryTeamDefinitionGroups.spec.ts (2 tests) 2ms
+ ✓ components/fileExplorer/__tests__/FileExplorerTabs.spec.ts (4 tests) 43ms
+ ✓ components/workspace/history/__tests__/AgentRunTaskRowsLeave.spec.ts (2 tests) 48ms
+ ✓ components/fileExplorer/__tests__/FileItem.icons.spec.ts (10 tests) 64ms
+ ✓ components/workspace/collaboration/__tests__/CollaborationOverviewPanel.spec.ts (2 tests) 17ms
+ ✓ utils/fileExplorer/__tests__/nodeFileContent.spec.ts (4 tests) 5ms
+ ✓ components/fileExplorer/__tests__/FileViewer.touchZoom.spec.ts (2 tests) 11ms
+ ✓ components/fileExplorer/__tests__/FileExplorerTabs.unsaved.spec.ts (2 tests) 24ms
+ ✓ components/layout/__tests__/RightSidebarStrip.spec.ts (2 tests) 14ms
+ ✓ components/fileExplorer/__tests__/FileViewer.reload.spec.ts (2 tests) 11ms
+ ✓ localization/messages/__tests__/eventMonitorFeedCatalog.spec.ts (1 test) 2ms
+ Test Files  65 passed (65)
+      Tests  746 passed (746)
+   Duration  91.85s (transform 7.47s, setup 116.51s, collect 18.09s, tests 23.68s, environment 9.23s, prepare 5.81s)
+exit 0

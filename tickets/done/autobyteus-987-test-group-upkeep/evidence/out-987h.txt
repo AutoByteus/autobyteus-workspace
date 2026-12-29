@@ -1,0 +1,14 @@
+tickets 42 unmatched 45
+rank corr hours~source files 0.5  hours~share picked 0.44  share~source 0.6
+12-14 12-20 n 14 median src 18.5 median h 0.39 median min per source file 1.29 total min/total src 0.75
+12-21 12-23 n 14 median src 22.0 median h 0.52 median min per source file 1.39 total min/total src 1.2
+12-24 12-31 n 14 median src 49.0 median h 1.18 median min per source file 1.46 total min/total src 1.83
+  src 0 15 12-14 12-20 n 7 median h 0.16
+  src 0 15 12-21 12-23 n 4 median h 0.42
+  src 0 15 12-24 12-31 n 3 median h 0.19
+  src 16 60 12-14 12-20 n 3 median h 0.54
+  src 16 60 12-21 12-23 n 8 median h 0.44
+  src 16 60 12-24 12-31 n 7 median h 1.12
+  src 61 9999 12-14 12-20 n 4 median h 1.12
+  src 61 9999 12-21 12-23 n 2 median h 2.1
+  src 61 9999 12-24 12-31 n 4 median h 2.02

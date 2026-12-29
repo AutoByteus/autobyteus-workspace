@@ -1,12 +1,10 @@
-import { serverDatabasePath } from "../../../src/config/server-database-location.js";
 import "reflect-metadata";
 import fs from "node:fs";
 import fsp from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { createHash, randomUUID } from "node:crypto";
-import { DatabaseSync } from "node:sqlite";
-import { spawn, spawnSync, type ChildProcess } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import WebSocket from "ws";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { until } from "../helpers/agy-runtime-error-fixture.js";
@@ -14,11 +12,6 @@ import { callTool, calledResults, objectsIn, stringsOf, toolResult, type Rec } f
 import { builtServerLaunchEnvironment } from "../helpers/built-server-launch-credential.js";
 import { readRunTree } from "../helpers/run-tree-delegated.js";
 import { FILE_EVENT_TEST_TIMEOUT_MS, OS_FILE_EVENT_WAIT_MS } from "../../helpers/os-latency-under-load.js";
-import { AGENT_ORG_UNITS_OWN_RUNS_V1_MIGRATION_ID } from "../../../src/app-data-migrations/migrations/agent-org-units-own-runs-v1/agent-org-units-own-runs-v1-app-data-migration.js";
-import { ORG_UNITS_FOLLOW_UPS } from "../../../src/app-data-migrations/migrations/agent-org-units-own-runs-v1/agent-org-units-follow-ups.js";
-import { BETA7, ORG, SET, writeBeta7CrossNodeOrg } from "../../fixtures/app-data-migrations/released-org-tree-v1-fixtures.js";
-import { readRootMessages, agentRunIdsOfViewTree } from "../../helpers/collaboration-participant-messages.js";
-
 import { historyEntriesOfFrames } from "../../helpers/history-entries.js";
 /**
  * org-teams-follow-definition (Task autobyteus-29), API/E2E round 1: an Org of a local agent package, run by the built server
@@ -37,7 +30,8 @@ import { historyEntriesOfFrames } from "../../helpers/history-entries.js";
  *  - OC-01 (AC-001, REQ-001, REQ-006): started from the package: a container with an agent unit and a Team unit, members
  *    Offline in the Org view, the Org's rows, units not listed as top-level runs.
  *  - OC-02 (AC-003, REQ-003): the concierge hands off to /team/writer, which hands back to /concierge: delivered by Org address
- *    both ways, each message in both units' logs (counterpart = the other's Org address), each shown once in the Org view.
+ *    both ways, each message in both units' logs (counterpart = the other's Org address), each shown once in the Org view; the
+ *    reply's reference file is served by the Org's, the Team unit's and the agent unit's routes.
  *  - OC-03 (AC-002, REQ-002): `team-config.json` gains a member: the Team unit follows, the Org shows it Offline at its Org
  *    address, the lead is told with the Org address.
  *  - OC-04 (AC-002, AC-004): the reviewer is removed mid-turn: Leaving (stored marker, Org row tag), refused by its Org address
@@ -58,16 +52,6 @@ import { historyEntriesOfFrames } from "../../helpers/history-entries.js";
  *  - OC-09 (AC-008, REQ-009): `org-config.json` unmounts /team while its lead is mid-turn and removes the added agent: /team is
  *    a leaving former unit (stored, Org row tag), refused by name; its lead's send is delivered once the gate opens, then the
  *    unit is released; the concierge is told who left.
- * A second Org (own server and data root):
- *  - OC-11 (AC-006, REQ-007): a hand-built pre-change Org run (released Org tree v1: an agent, a Team, a cross-unit message) is
- *    converted at startup by this build; it opens and is messaged; its Team unit then follows a `team-config.json` edit.
- * A third suite (own server and data root):
- *  - OC-14 (AC-006, REQ-007, design SR-017/SR-018): a hand-built released Org of the beta.7 cross-node shape
- *    (`writeBeta7CrossNodeOrg`: a Team member and the agent unit received files from another node; the member forwarded its
- *    own file to a delegated run, active and sealed log files; an ad-hoc Task names a member file; traces name the files in
- *    `file_attachments`, `media` and prose; one path under another data directory) is converted at startup by this build:
- *    every typed path names the moved folder where the file is; the Org route, the Team unit's and the agent unit's own
- *    reference routes serve the bytes; prose and the foreign path are unchanged; a second start changes no byte.
  * Prerequisites: `pnpm -C autobyteus-server-ts build` for the current worktree.
  * Run: env -i PATH="$PATH" HOME="$(cd "$(mktemp -d)" && pwd -P)" TMPDIR="$TMPDIR" RUN_AGY_FAILURE_E2E=1 \
  *   ANTIGRAVITY_CLI_COMMAND=$PWD/autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs \
@@ -350,7 +334,9 @@ suite("An Org of a package is a container whose units follow their definitions (
     const there = `HANDOFF-THERE-${u}`;
     const back = `HANDOFF-BACK-${u}`;
     const framesBefore = org.frames.length;
-    const reply = callTool("send_message_to", { recipient_address: "/concierge", content: back });
+    const note = path.join(workspace, `handoff-note-${u}.md`);
+    await fsp.writeFile(note, "NOTE BYTES");
+    const reply = callTool("send_message_to", { recipient_address: "/concierge", content: back, reference_files: [note] });
     const sent = await org.calls("/concierge", callTool("send_message_to", { recipient_address: "/team/writer", content: `${there} ${reply}` }));
     expect(sent.isError, JSON.stringify(sent)).toBe(false);
     const conciergeRun = org.unitRun("/concierge")!;
@@ -368,7 +354,13 @@ suite("An Org of a package is a container whose units follow their definitions (
       .map((frame) => ({ type: frame.type, kind: (frame.payload.event as Rec | undefined)?.kind ?? null, there: JSON.stringify(frame).includes(there), back: JSON.stringify(frame).includes(back) }));
     const shown = { there: org.communications(there, framesBefore).filter((event) => String(event.message.content).startsWith(there)).map((event) => event.message),
       back: backShown().map((event) => event.message) };
-    await keep("OC-02.json", { sent, outbound, inbound, teamLines: teamLog.filter((line) => [outbound?.messageId, inbound?.messageId].includes(line.messageId)), viewFrames, shown });
+    // The handoff back's reference, by each route that shows the message (the reference id is the web's hash of message id and path).
+    const referenceId = createHash("sha256").update(`${inbound?.messageId}\0${note}`).digest("hex");
+    const reads = await Promise.all([["agent_org", orgRunId], ["agent_team", teamRun()], ["agent", conciergeRun]].map(async ([kind, runId]) => {
+      const response = await fetch(`${server.url}/rest/collaboration-messages/${kind}/${runId}/messages/${inbound?.messageId}/references/${referenceId}/content`);
+      return [kind, response.status, await response.text()];
+    }));
+    await keep("OC-02.json", { sent, outbound, inbound, teamLines: teamLog.filter((line) => [outbound?.messageId, inbound?.messageId].includes(line.messageId)), viewFrames, shown, reads });
     expect(outbound).toMatchObject({ senderAgentRunId: conciergeRun, receiverAgentRunId: writerRun, counterpart: { address: "/team/writer", nodeId: null } });
     expect(inbound).toMatchObject({ senderAgentRunId: writerRun, receiverAgentRunId: conciergeRun, counterpart: { address: "/team/writer", nodeId: null } });
     expect(teamLog.find((line) => line.messageId === outbound.messageId)).toMatchObject({ counterpart: { address: "/concierge", nodeId: null } });
@@ -377,6 +369,8 @@ suite("An Org of a package is a container whose units follow their definitions (
     // The Org view shows each message once (the receiving unit's publication is relayed, design R-3).
     expect(shown.there.map((message: Rec) => message.messageId), JSON.stringify(viewFrames)).toEqual([outbound.messageId]);
     expect(shown.back.map((message: Rec) => message.messageId), JSON.stringify(viewFrames)).toEqual([inbound.messageId]);
+    expect(inbound.referenceFiles).toEqual([note]);
+    expect(reads).toEqual([["agent_org", 200, "NOTE BYTES"], ["agent_team", 200, "NOTE BYTES"], ["agent", 200, "NOTE BYTES"]]);
   }, 240_000);
 
   it("OC-03 (AC-002, REQ-002): team-config.json gains a member: the Team unit follows; the Org shows it Offline at its Org address; the lead is told", async () => {
@@ -644,208 +638,4 @@ suite("An Org of a package is a container whose units follow their definitions (
   }, caseTimeout(1));
 });
 
-suite("A pre-change Org run converted at startup opens and its Team unit follows its definition (built server, hand-built released fixture)", () => {
-  const u = randomUUID().slice(0, 6);
-  const ids = { concierge: `cv-concierge-${u}`, lead: `cv-lead-${u}`, writer: `cv-writer-${u}`, editor: `cv-editor-${u}` };
-  const teamName = `cv-team-${u}`;
-  const orgName = `cv-org-${u}`;
-  const orgRunId = `cv_org_${u}`;
-  const teamRunId = `cv_team_${u}`;
-  const run = { concierge: `cv_concierge_${u}`, lead: `cv_lead_${u}`, writer: `cv_writer_${u}` };
-  let root = "";
-  let workspace = "";
-  const outputs: string[] = [];
-  let server: Server;
-  let writer: ReturnType<typeof packageWriter>;
-  let teamConfig: TeamConfig;
-
-  afterAll(async () => {
-    await server?.stop().catch(() => undefined);
-    await keep("converted-server-output.log", outputs.join("\n"));
-    if (root) await fsp.rm(root, { recursive: true, force: true });
-  }, 120_000);
-
-  it("OC-11 (AC-006, REQ-007): a released Org run is converted at startup; it opens with its message; its Team unit then follows a team-config.json edit", async () => {
-    root = fs.realpathSync(await fsp.mkdtemp(path.join(os.tmpdir(), "oc-conv-e2e-")));
-    workspace = path.join(root, "workspace");
-    const packageRoot = path.join(root, "package");
-    for (const dir of [workspace, path.join(root, "home"), path.join(root, "db")]) await fsp.mkdir(dir, { recursive: true });
-    await fsp.writeFile(path.join(root, ".env"), "AUTOBYTEUS_SERVER_HOST=http://localhost:8000\nAPP_ENV=test\n");
-    writer = packageWriter(packageRoot);
-    for (const id of Object.values(ids)) await writer.agent(id);
-    teamConfig = { coordinatorMemberName: "lead", members: [member("lead", ids.lead), member("writer", ids.writer)], handoffs: [], avatarUrl: null };
-    await writer.team(teamName, teamConfig);
-    await writer.org(orgName, { members: [orgMember("concierge", ids.concierge, "agent"), orgMember("team", teamName, "agent_team")],
-      handoffs: [{ from: "/concierge", to: "/team", rules: ["When a software request arrives."] }], avatarUrl: null, defaultLaunchConfig: null });
-    // An install upgraded from the release: this build's first start records every migration; the conversion (and its
-    // follow-ups, registered after it) never ran on the data written next.
-    server = await startServer(root, "first start (ledger)", outputs);
-    await server.graphql(`mutation($input: ImportAgentPackageInput!) { importAgentPackage(input: $input) { packageId } }`, { input: { sourceKind: "LOCAL_PATH", source: packageRoot } });
-    const teamDefinitionId = ((await server.graphql("{ agentTeamDefinitions { id name } }")).agentTeamDefinitions as Rec[]).find((entry) => entry.name === teamName)!.id as string;
-    const orgDefinitionId = ((await server.graphql("{ agentOrgDefinitions { id name } }")).agentOrgDefinitions as Rec[]).find((entry) => entry.name === orgName)!.id as string;
-    const recorded = ((await server.graphql("{getAppDataMigrations{migrationId status}}")).getAppDataMigrations as Rec[]).map((entry) => String(entry.migrationId));
-    await server.stop();
-    const neverRan = recorded.slice(recorded.indexOf(AGENT_ORG_UNITS_OWN_RUNS_V1_MIGRATION_ID));
-    expect(neverRan).toEqual(expect.arrayContaining([AGENT_ORG_UNITS_OWN_RUNS_V1_MIGRATION_ID, ...ORG_UNITS_FOLLOW_UPS.map((followUp) => followUp.id)]));
-    const db = new DatabaseSync(serverDatabasePath(root, "test"));
-    for (const id of neverRan) db.prepare("DELETE FROM app_data_migration_records WHERE migration_id = ?").run(id);
-    db.close();
-    // The released Org tree v1 (hand-built in the shape the release wrote; tests/fixtures/app-data-migrations/released-org-tree-v1-fixtures.ts),
-    // naming this package's definitions: a direct agent and a Team with two members, one cross-unit message.
-    const launch = { runtimeKind: "antigravity_cli", llmModelIdentifier: "gemini-3.8-flash-low", llmConfig: null, autoExecuteTools: true, workspaceRootPath: workspace,
-      skillAccessMode: "PRELOADED_ONLY" };
-    const agentNode = (address: string, agentRunId: string, agentDefinitionId: string) => ({ address, agentDefinitionId, role: null, description: null, agentRunId,
-      platformAgentRunId: null, launchConfiguration: launch });
-    const orgDir = path.join(root, "memory", "agent_orgs", orgRunId);
-    await fsp.mkdir(orgDir, { recursive: true });
-    await fsp.writeFile(path.join(orgDir, "agent_org_run_execution_tree.json"), JSON.stringify({ subjectKind: "agent_org", createdAt: "2026-09-21T11:47:04.136Z", archivedAt: null,
-      applicationBinding: null, handoffs: [{ from: "/concierge", to: "/team", rules: ["When a software request arrives."] }],
-      rootOrg: { address: "/", orgDefinitionId, orgDefinitionName: orgName, orgRunId, defaultLaunchConfiguration: launch, members: [
-        { address: "/team", teamDefinitionId, role: null, description: null, teamRunId, coordinatorAddress: "/team/lead", defaultLaunchConfiguration: launch,
-          members: [agentNode("/team/lead", run.lead, ids.lead), agentNode("/team/writer", run.writer, ids.writer)] },
-        agentNode("/concierge", run.concierge, ids.concierge)] } }, null, 2));
-    const released = { messageId: `m_cross_${u}`, senderAgentRunId: run.concierge, receiverAgentRunId: run.lead, content: `RELEASED-CROSS-${u}`, messageType: "handoff",
-      referenceFiles: [], createdAt: "2026-11-22T10:00:00.000Z" };
-    await fsp.writeFile(path.join(orgDir, "agent_org_communication_messages_active.jsonl"), `${JSON.stringify(released)}\n`);
-    await fsp.writeFile(path.join(orgDir, "agent_org_task_delegation_records.json"), JSON.stringify({ schemaVersion: 1, subjectKind: "agent_org", orgRunId, records: [] }));
-    for (const folder of [path.join(teamRunId, run.lead), path.join(teamRunId, run.writer), run.concierge]) await fsp.mkdir(path.join(orgDir, folder), { recursive: true });
-
-    server = await startServer(root, "upgrade start", outputs);
-    const migration = ((await server.graphql("{getAppDataMigrations{migrationId status summary}}")).getAppDataMigrations as Rec[])
-      .find((entry) => entry.migrationId === AGENT_ORG_UNITS_OWN_RUNS_V1_MIGRATION_ID);
-    const org = orgHarness(root, () => server, orgRunId, workspace);
-    const converted = org.container();
-    const teamTree = org.teamTreeOf(teamRunId);
-    const conciergeMetadata = org.json(org.memory("agents", run.concierge, "run_metadata.json"));
-    const conciergeLine = org.agentLog(run.concierge).find((line) => line.messageId === released.messageId) ?? null;
-    const teamLine = org.teamLog(teamRunId).find((line) => line.messageId === released.messageId) ?? null;
-    await org.open();
-    org.send(run.lead, "Reply OK.");
-    await until(async () => okCount(await org.conversationOf("/team/lead", run.lead)) >= 1, "the converted Team unit's lead answered", 90_000);
-    await writer.team(teamName, { ...teamConfig, members: [...teamConfig.members, member("editor", ids.editor)] });
-    await until(() => org.teamMembers(teamRunId).some((entry) => entry.address === "/editor"), "the converted Team unit gained the editor", OS_FILE_EVENT_WAIT_MS);
-    const leadInput = await org.echo("/team/lead");
-    await keep("OC-11.json", { migration, converted, teamTree, conciergeMetadata, conciergeLine, teamLine, members: org.teamMembers(teamRunId), leadInput });
-    org.close();
-    expect(migration).toMatchObject({ status: "SUCCEEDED" });
-    expect(converted.rootOrg.units.map((unit: Rec) => [unit.address, unit.kind, unit.runId])).toEqual([["/team", "agent_team", teamRunId], ["/concierge", "agent", run.concierge]]);
-    expect(teamTree).toMatchObject({ containedIn: { orgRunId, address: "/team" }, rootTeam: { coordinatorAddress: "/lead" } });
-    expect(conciergeMetadata).toMatchObject({ containedIn: { orgRunId, address: "/concierge" } });
-    expect(conciergeLine).toMatchObject({ content: released.content, counterpart: { address: "/team/lead" } });
-    expect(teamLine).toMatchObject({ content: released.content, counterpart: { address: "/concierge" } });
-    expect(leadInput).toContain(`${NOTICE_HEAD}\n${joined("editor", "/team/editor")}`);
-  }, caseTimeout(1, 420_000));
-});
-
 function okCount(conversation: unknown) { return stringsOf(conversation).filter((text) => text.trim() === "OK").length; }
-
-suite("A released Org with cross-node files is converted at startup with its stored paths moved (built server, hand-built beta.7 fixture)", () => {
-  let root = "";
-  const outputs: string[] = [];
-  let server: Server | null = null;
-
-  afterAll(async () => {
-    await server?.stop().catch(() => undefined);
-    await keep("cross-node-server-output.log", outputs.join("\n"));
-    if (root) await fsp.rm(root, { recursive: true, force: true });
-  }, 120_000);
-
-  it("OC-14 (AC-006, SR-017/SR-018): every typed path names the moved folder; the Org, Team and agent routes serve the files; prose and foreign paths stay; a second start changes nothing", async () => {
-    root = fs.realpathSync(await fsp.mkdtemp(path.join(os.tmpdir(), "oc-paths-e2e-")));
-    const memory = path.join(root, "memory");
-    for (const dir of [path.join(root, "home"), path.join(root, "db")]) await fsp.mkdir(dir, { recursive: true });
-    await fsp.writeFile(path.join(root, ".env"), "AUTOBYTEUS_SERVER_HOST=http://localhost:8000\nAPP_ENV=test\n");
-    // An install upgraded from the release: this build's first start records every migration; the conversion and every
-    // migration registered after it never ran on the data written next.
-    server = await startServer(root, "first start (ledger)", outputs);
-    const recorded = ((await server.graphql("{getAppDataMigrations{migrationId}}")).getAppDataMigrations as Rec[]).map((entry) => String(entry.migrationId));
-    await server.stop();
-    const neverRan = recorded.slice(recorded.indexOf(AGENT_ORG_UNITS_OWN_RUNS_V1_MIGRATION_ID));
-    expect(neverRan).toEqual(expect.arrayContaining([AGENT_ORG_UNITS_OWN_RUNS_V1_MIGRATION_ID, ...ORG_UNITS_FOLLOW_UPS.map((followUp) => followUp.id)]));
-    const db = new DatabaseSync(serverDatabasePath(root, "test"));
-    for (const id of neverRan) db.prepare("DELETE FROM app_data_migration_records WHERE migration_id = ?").run(id);
-    db.close();
-    const old = await writeBeta7CrossNodeOrg(root, memory);
-    const moved = (file: string) => file.replace(path.join(memory, "agent_orgs", ORG, SET) + path.sep, path.join(memory, "agent_teams", SET) + path.sep)
-      .replace(path.join(memory, "agent_orgs", ORG) + path.sep, path.join(memory, "agents") + path.sep);
-    const now = { spec: moved(old.spec), notes: moved(old.notes), brief: moved(old.brief), picture: moved(old.picture) };
-    expect(now.spec).toBe(path.join(memory, "agent_teams", SET, "code_reviewer_1", "received_files", "peer_lead_1", "spec.md"));
-    expect(now.brief).toBe(path.join(memory, "agents", "concierge_1", "received_files", "peer_lead_2", "brief.pdf"));
-
-    server = await startServer(root, "upgrade start", outputs);
-    const migrations = ((await server.graphql("{getAppDataMigrations{migrationId status summary startedAt completedAt}}")).getAppDataMigrations as Rec[])
-      .filter((entry) => neverRan.includes(String(entry.migrationId)));
-    const conversion = migrations.find((entry) => entry.migrationId === AGENT_ORG_UNITS_OWN_RUNS_V1_MIGRATION_ID)!;
-    const lines = (file: string) => fs.readFileSync(file, "utf8").split("\n").filter(Boolean).map((line) => JSON.parse(line) as Rec);
-    const logOf = (dir: string, base: string) => fs.readdirSync(dir).filter((name) => name.startsWith(`${base}_`)).flatMap((name) => lines(path.join(dir, name)));
-    const teamLog = logOf(path.join(memory, "agent_teams", SET), "team_communication_messages");
-    const conciergeLog = logOf(path.join(memory, "agents", "concierge_1"), "communication_messages");
-    const byId = (log: Rec[], id: string) => log.find((line) => line.messageId === id) ?? null;
-    const delegated = path.join(memory, "agents", "delegated_writer_1");
-    const sealedForward = lines(path.join(delegated, "communication_messages_000001.jsonl"))[0]!;
-    const activeForward = lines(path.join(delegated, "communication_messages_active.jsonl"))[0]!;
-    const task = JSON.parse(fs.readFileSync(path.join(root, "ad-hoc-tasks", "task_cross", "task.json"), "utf8")) as Rec;
-    const reviewerTraces = lines(path.join(memory, "agent_teams", SET, "code_reviewer_1", "raw_traces_active.jsonl"));
-    const reviewerSealed = lines(path.join(memory, "agent_teams", SET, "code_reviewer_1", "raw_traces_000001.jsonl"))[0]!;
-    const conciergeTrace = lines(path.join(memory, "agents", "concierge_1", "raw_traces_active.jsonl"))[0]!;
-    // The app's reads: the Org view's messages, and each message's reference by its id (the renderer's hash of id and path).
-    const referenceId = (messageId: string, file: string) => createHash("sha256").update(`${messageId}\0${file}`).digest("hex");
-    const tree = await readRunTree(server.graphql, "agent_org", ORG);
-    const orgMessages = (await readRootMessages(server.graphql, { rootKind: "agent_org", rootRunId: ORG, agentRunIds: agentRunIdsOfViewTree(tree) })) as unknown as Rec[];
-    // The units' own views (a Team unit's and the agent unit's Messages), as the app reads them.
-    const teamTree = await readRunTree(server.graphql, "agent_team", SET);
-    const conciergeTree = await readRunTree(server.graphql, "agent", "concierge_1");
-    const unitViews = {
-      team: ((await readRootMessages(server.graphql, { rootKind: "agent_team", rootRunId: SET, agentRunIds: agentRunIdsOfViewTree(teamTree) })) as unknown as Rec[])
-        .map((entry) => ({ messageId: entry.messageId, referenceFiles: entry.referenceFiles })),
-      concierge: ((await readRootMessages(server.graphql, { rootKind: "agent", rootRunId: "concierge_1", agentRunIds: agentRunIdsOfViewTree(conciergeTree) })) as unknown as Rec[])
-        .map((entry) => ({ messageId: entry.messageId, referenceFiles: entry.referenceFiles })),
-    };
-    const served = async (route: string) => { const response = await fetch(`${server!.url}/rest/${route}`); return { status: response.status, text: await response.text() }; };
-    const reads = {
-      orgSpec: await served(`collaboration-messages/agent_org/${ORG}/messages/m_peer_member/references/${referenceId("m_peer_member", now.spec)}/content`),
-      orgBrief: await served(`collaboration-messages/agent_org/${ORG}/messages/m_peer_agent/references/${referenceId("m_peer_agent", now.brief)}/content`),
-      teamSpec: await served(`collaboration-messages/agent_team/${SET}/messages/m_peer_member/references/${referenceId("m_peer_member", now.spec)}/content`),
-      agentBrief: await served(`collaboration-messages/agent/concierge_1/messages/m_peer_agent/references/${referenceId("m_peer_agent", now.brief)}/content`),
-    };
-    const hashOf = (file: string) => createHash("sha256").update(fs.readFileSync(file)).digest("hex");
-    const watched = [...fs.readdirSync(path.join(memory, "agent_teams", SET)).filter((name) => name.endsWith(".jsonl")).map((name) => path.join(memory, "agent_teams", SET, name)),
-      ...fs.readdirSync(path.join(memory, "agents", "concierge_1")).filter((name) => name.endsWith(".jsonl")).map((name) => path.join(memory, "agents", "concierge_1", name)),
-      path.join(delegated, "communication_messages_000001.jsonl"), path.join(delegated, "communication_messages_active.jsonl"),
-      path.join(root, "ad-hoc-tasks", "task_cross", "task.json"), path.join(memory, "agent_teams", SET, "code_reviewer_1", "raw_traces_active.jsonl"),
-      path.join(memory, "agent_teams", SET, "code_reviewer_1", "raw_traces_000001.jsonl"), path.join(memory, "agents", "concierge_1", "raw_traces_active.jsonl"),
-      path.join(memory, "agent_orgs", ORG, "agent_org_run_execution_tree.json")];
-    const before = Object.fromEntries(watched.map((file) => [path.relative(root, file), hashOf(file)]));
-    await server.stop();
-    server = await startServer(root, "second start", outputs);
-    const after = Object.fromEntries(watched.map((file) => [path.relative(root, file), hashOf(file)]));
-    await keep("OC-14.json", { migrations, old, now, teamLine: byId(teamLog, "m_peer_member"), conciergeLine: byId(conciergeLog, "m_peer_agent"), foreignLine: byId(conciergeLog, "m_foreign"),
-      sealedForward, activeForward, task, reviewerTraces, reviewerSealed, conciergeTrace, orgMessages: orgMessages.filter((entry) => String(entry.messageId).startsWith("m_peer")), orgMessageIds: orgMessages.map((entry) => entry.messageId),
-      orgViewAgents: agentRunIdsOfViewTree(tree), unitViews, reads,
-      secondStartUnchanged: JSON.stringify(before) === JSON.stringify(after) });
-    expect(conversion).toMatchObject({ status: "SUCCEEDED" });
-    expect(migrations.filter((entry) => entry.status === "FAILED"), JSON.stringify(migrations)).toEqual([]);
-    for (const file of Object.values(now)) expect(fs.existsSync(file), file).toBe(true);
-    expect(fs.existsSync(path.join(memory, "agent_orgs", ORG, SET)), "the Team member folders moved").toBe(false);
-    expect(byId(teamLog, "m_peer_member")).toMatchObject({ referenceFiles: [now.spec], counterpart: { nodeId: BETA7.peerNode } });
-    expect(byId(conciergeLog, "m_peer_agent")).toMatchObject({ referenceFiles: [now.brief, now.picture], counterpart: { nodeId: BETA7.peerNode } });
-    expect(byId(conciergeLog, "m_foreign"), "a path under another data directory is not this conversion's").toMatchObject({ referenceFiles: [BETA7.foreign] });
-    expect(sealedForward.referenceFiles).toEqual([now.notes]);
-    expect(activeForward.referenceFiles).toEqual([now.notes, now.spec]);
-    expect(task.referenceFiles).toEqual([now.spec]);
-    expect(reviewerTraces[0]).toMatchObject({ file_attachments: [{ uri: now.spec }], content: `Message from peer_lead.\nReference files:\n- ${old.spec}` });
-    expect(reviewerTraces[1]!.content, "assistant prose unchanged").toBe(`I read ${old.spec}.`);
-    expect(reviewerSealed.file_attachments).toEqual([{ uri: now.notes, file_type: "text", file_name: "notes.md" }]);
-    expect(conciergeTrace).toMatchObject({ media: { images: [now.picture] }, file_attachments: [{ uri: now.brief }], content: `Message from peer_lead.\nReference files:\n- ${old.brief}` });
-    // MessageViewScope (autobyteus-565, 492 DEC-014; unchanged): a message with another node shows only in the view of an Agent
-    // root that is one of its runs, never in a Team or Org view. The Org's own cross-unit lines are listed; the agent unit's
-    // reader lists its peer message with the moved paths; every reference opens through its route (above).
-    expect(orgMessages.filter((entry) => String(entry.messageId).startsWith("m_peer")).map((entry) => entry.messageId),
-      "the Org view lists no message with another node (as before the change)").toEqual([]);
-    expect(orgMessages.map((entry) => entry.messageId)).toEqual(expect.arrayContaining(["m_intra", "m_cross", "m_cross_back", "m_foreign"]));
-    expect(unitViews.concierge.find((entry) => entry.messageId === "m_peer_agent")).toEqual({ messageId: "m_peer_agent", referenceFiles: [now.brief, now.picture] });
-    expect(reads).toEqual({ orgSpec: { status: 200, text: "SPEC BYTES" }, orgBrief: { status: 200, text: "BRIEF BYTES" },
-      teamSpec: { status: 200, text: "SPEC BYTES" }, agentBrief: { status: 200, text: "BRIEF BYTES" } });
-    expect(after, "a second start changes no byte").toEqual(before);
-  }, 420_000);
-});

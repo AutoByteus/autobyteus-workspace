@@ -1,0 +1,16 @@
+# J-04 (AC-002, the reverse): this app asks by address, adds the node by code, opens its window and accepts there.
+# HEAD 3cf9a4473e (last source commit 60bd785259) plus the added spec; Darwin 25.6.0 arm64; 2026-12-25
+
+Remove dialog on the unpaired row: Remove workshop-pc from this AutoByteus? | You lose control of it. | To add it again, you need a new access code. | Cancel | Remove
+removed; controlled card has it: false | records [ 'lab-pc' ] []
+asked; paired card: air | The request is accepted on that node. Pairing never gives control of either node. | Node | Owner | Agents | 127.0.0.1:60749 | Waiting to be accepted on that node | Cancel | 127.0.0.1:61281 | Waiting to be accepted on that node | Cancel | lab-pc | 127.0.0.1:61281 | Owner | – | Not known | Agents | 1 Agent | Control | Unpair
+added by code while the request waits; row: 127.0.0.1 | 127.0.0.1:60749 | Version | 1.5.21-beta.9 | Auto-update | Pairing | Not paired | Pair | Open | Remove | records [ 'lab-pc:teammate' ] []
+the node's window, opened from this app: Asking to pair | Accept a node to let agents on both nodes work together. Pairing never gives control of either node. | studio-mac at 127.0.0.1:60699 wants to pair | If you accept, its agents can work with the agents this node shares. | Reject | Accept
+the row, the page never left:
+  +0ms 127.0.0.1 | 127.0.0.1:60749 | Version | 1.5.21-beta.9 | Auto-update | Pairing | Not paired | Pair | Open | Remove
+  +659ms workshop-pc | 127.0.0.1:60749 | Version | 1.5.21-beta.9 | Auto-update | Pairing | Paired | Unpair | Open | Remove
+  +661ms workshop-pc | 127.0.0.1:60749 | Version | Auto-update | Pairing | Paired | Unpair | Open | Remove
+  +671ms workshop-pc | 127.0.0.1:60749 | Version | 1.5.21-beta.9 | Auto-update | Pairing | Paired | Unpair | Open | Remove
+  +673ms workshop-pc | 127.0.0.1:60749 | Version | 1.5.21-beta.9 | Auto-update | Pairing | Paired | Unpair | 1 Agent | Open | Remove
+  Open 1 · Remove 1 · in Paired 0 · "Teammate" in page false · records [["lab-pc:teammate","workshop-pc:own"],["studio-mac:own"]]
+  paired card still: Paired nodes | You don’t control these nodes. Their agents and this node’s agents can work together. | Pair with another node | Pair | The request is accepted on that node. Pairing never gives control of either node. | Node | Owner | Agents | lab-pc | 127.0.0.1:61281 | Owner | – | Not known | Agents | 1 Agent | Control | Unpair

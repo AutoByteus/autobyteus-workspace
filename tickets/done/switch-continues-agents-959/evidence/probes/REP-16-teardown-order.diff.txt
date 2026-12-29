@@ -1,0 +1,17 @@
+diff --git a/autobyteus-web/tests/e2e/phone/mobile-accounts-902-cases.mjs b/autobyteus-web/tests/e2e/phone/mobile-accounts-902-cases.mjs
+index 1cb8485fc1..492d86eb32 100644
+--- a/autobyteus-web/tests/e2e/phone/mobile-accounts-902-cases.mjs
++++ b/autobyteus-web/tests/e2e/phone/mobile-accounts-902-cases.mjs
+@@ -833,11 +833,11 @@ export const runAccountsCases = async (probe) => {
+       if (!ended) console.log(`[mobile-shell] MSP-902 teardown: ${name} did not end in 20 s`);
+     };
+     await teardown('release', releaseClaude);
+-    if (relay) await teardown('relay', () => relay.close());
+     for (const [index, browser] of browsers.entries()) {
+       for (const context of browser.contexts()) await teardown(`context ${index}`, () => context.close());
+       await teardown(`browser ${index}`, () => browser.close());
+     }
++    if (relay) await teardown('relay', () => relay.close());
+     await teardown('node', () => golf.stop());
+     for (const pid of await lines('codex-app-server.pids')) stopStandIn(Number(pid));
+   }

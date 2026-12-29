@@ -37,8 +37,10 @@ export class ContextFileReadService {
     await this.cleanupService.cleanupExpiredDrafts();
     const resolvedOwner = await this.ownerResolver.resolveFinalOwner(owner);
     const filePath = this.layout.getFinalFilePath(resolvedOwner, storedFilename);
+    const homeDir = this.layout.memoryHomeDirOf(filePath);
+    if (homeDir === null) return null;
     try {
-      await assertContainedContextFile(this.layout.getMemoryRootDirPath(), filePath);
+      await assertContainedContextFile(homeDir, filePath);
       return filePath;
     } catch (error) {
       if (error instanceof ContextFilePathUnavailableError || (error as NodeJS.ErrnoException).code === "ENOENT") return null;

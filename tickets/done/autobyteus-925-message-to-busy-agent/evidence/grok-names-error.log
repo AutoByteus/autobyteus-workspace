@@ -1,0 +1,13 @@
+  4816 queue/changed {"entries":[],"runningPromptId":"U1","runningKind":"prompt"}
+  4929    MODEL asked, answers FIRST
+  4944 agent_message_chunk FIRST | _meta.promptId U1
+  4963 turn_completed {"prompt_id":"U1","stop_reason":"end_turn","usage":true}
+  4963 queue/changed {"entries":[]}
+  4963 prompt response end_turn
+  4963 >> interject Missed message
+  4988 steer_settled {"interjectionId":"U2","state":"queued_for_next_turn","resentText":"Missed message"}
+  4988 queue/changed {"entries":[],"runningPromptId":"remote-turn-U3","runningKind":"prompt"}
+  4988 interject answer {"result":{"status":"queued"}}
+  5010    MODEL asked, answers 400
+  5019 queue/changed {"entries":[]}
+  5019 turn_completed {"prompt_id":"remote-turn-U3","stop_reason":"error","error":{"code":-32603,"message":"Internal error","data":{"message":"API error (status 400 Bad Request): invalid_request_error: scripted failure","http_status":400}},"agent_result":"API error (status 400 Bad Request): invalid_request_error: scripte

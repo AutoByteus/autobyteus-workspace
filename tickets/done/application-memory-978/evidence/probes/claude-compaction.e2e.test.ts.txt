@@ -1,0 +1,185 @@
+// TEMPORARY API/E2E probe for autobyteus-978 (API-15). Removed after the run; a copy is kept in the ticket's evidence.
+// Real `claude`, real built servers, only the model scripted. An application's agent is talked to on a RELEASED build,
+// the node is updated, the conversation goes on, and one reply reports a nearly full context window so that Claude Code
+// compacts by itself. Each model request is read for the knowledge folders its instructions name.
+import fs from "node:fs/promises";
+import http from "node:http";
+import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import path from "node:path";
+import { spawnSync } from "node:child_process";
+import { afterAll, describe, expect, it } from "vitest";
+import { buildConfigurationProbePackage } from "../fixtures/application-configuration/build-package.mjs";
+import type { Rec } from "../e2e/helpers/collaboration-root-harness.js";
+import { killBuiltStudios, managerOf, startBuiltStudio, until, type BuiltStudio } from "../e2e/helpers/built-studio-roots.js";
+import { restoreAgentRunByMessage } from "../e2e/helpers/restore-agent-run.js";
+import { builtFileSetting } from "../e2e/helpers/released-build-gate.js";
+
+const BASE_APP = builtFileSetting(process.env.APPLICATION_MEMORY_UPGRADE_BASE_APP);
+const OUT = process.env.PROBE_OUT ?? "";
+const PROBE = "configuration-probe";
+const NEARLY_FULL = 985_000; // above Claude Code's own threshold for a 1M window as well as a 200k one
+const commandPath = (command: string) => spawnSync("/bin/sh", ["-c", `command -v ${command}`], { encoding: "utf8" }).stdout.trim();
+const quoted = (value: string) => `'${value.replace(/'/g, `'\\''`)}'`;
+const textOf = (value: unknown): string => typeof value === "string" ? value : Array.isArray(value)
+  ? value.map((part: Rec) => part?.text ?? textOf(part?.content)).join("\n") : "";
+
+type Seen = { kind: "turn" | "compaction" | "other"; marker: string; system: string; messages: number; reported: number; model: string; beta: string };
+
+/** An Anthropic Messages stand-in: text replies only; one scripted turn reports a nearly full window. */
+const startModel = async (nearlyFull: () => string) => {
+  const seen: Seen[] = [];
+  const server = http.createServer((request, response) => {
+    const chunks: Buffer[] = [];
+    request.on("data", (chunk) => chunks.push(chunk));
+    request.on("end", () => {
+      if (request.method !== "POST" || !request.url!.startsWith("/v1/messages") || request.url!.includes("count_tokens")) {
+        response.writeHead(200, { "content-type": "application/json" });
+        return response.end(JSON.stringify({ input_tokens: 1000 }));
+      }
+      const body = JSON.parse(Buffer.concat(chunks).toString("utf8")) as Rec;
+      const messages = body.messages as Rec[];
+      const last = textOf(messages.filter((message) => message.role === "user").at(-1)?.content);
+      const system = textOf(body.system);
+      const marker = last.match(/SCRIPT-claude-\d+/g)?.at(-1) ?? "";
+      const kind = /create a detailed summary|<summary>/i.test(last) ? "compaction" : system.includes("## Agent Identity") ? "turn" : "other";
+      const reported = kind === "turn" && marker === nearlyFull() ? NEARLY_FULL : 1000;
+      seen.push({ kind, marker, system, messages: messages.length, reported, model: String(body.model), beta: String(request.headers["anthropic-beta"] ?? "") });
+      const text = kind === "compaction" ? "<analysis>Short.</analysis>\n<summary>\nThe user sent numbered test messages and got numbered replies.\n</summary>"
+        : kind === "turn" ? marker.replace("SCRIPT", "REPLY") : "ok";
+      const message = { id: `msg_${seen.length}`, type: "message", role: "assistant", model: body.model };
+      if (!body.stream) {
+        response.writeHead(200, { "content-type": "application/json" });
+        return response.end(JSON.stringify({ ...message, content: [{ type: "text", text }], stop_reason: "end_turn", stop_sequence: null,
+          usage: { input_tokens: reported, output_tokens: 10 } }));
+      }
+      response.writeHead(200, { "content-type": "text/event-stream" });
+      const send = (type: string, data: Rec) => response.write(`event: ${type}\ndata: ${JSON.stringify({ type, ...data })}\n\n`);
+      send("message_start", { message: { ...message, content: [], stop_reason: null, stop_sequence: null, usage: { input_tokens: reported, output_tokens: 1 } } });
+      send("content_block_start", { index: 0, content_block: { type: "text", text: "" } });
+      send("content_block_delta", { index: 0, delta: { type: "text_delta", text } });
+      send("content_block_stop", { index: 0 });
+      send("message_delta", { delta: { stop_reason: "end_turn", stop_sequence: null }, usage: { output_tokens: 10 } });
+      send("message_stop", {});
+      response.end();
+    });
+  });
+  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+  return { seen, origin: `http://127.0.0.1:${(server.address() as { port: number }).port}`,
+    close: () => new Promise<void>((resolve) => { server.closeAllConnections(); server.close(() => resolve()); }) };
+};
+
+describe.skipIf(!BASE_APP)("a continued Claude Code conversation across its compaction (autobyteus-978 API-15)", () => {
+  let server: BuiltStudio | null = null;
+  let model: Awaited<ReturnType<typeof startModel>> | null = null;
+  let base = "";
+  const lines: string[] = [];
+
+  afterAll(async () => {
+    if (OUT) writeFileSync(OUT, `${lines.join("\n")}\n`);
+    await server?.stop().catch(() => undefined);
+    killBuiltStudios();
+    await model?.close();
+    if (base) await fs.rm(base, { recursive: true, force: true });
+  }, 60_000);
+
+  it("keeps the old folders until Claude Code compacts, and is told the application's from then on", async () => {
+    const tmpRoot = path.resolve("tests/.tmp");
+    await fs.mkdir(tmpRoot, { recursive: true });
+    base = await fs.realpath(await fs.mkdtemp(path.join(tmpRoot, "app-memory-compaction-")));
+    const root = path.join(base, "data");
+    const workspace = path.join(base, "workspace");
+    const home = path.join(base, "home");
+    for (const dir of [root, workspace, home]) await fs.mkdir(dir, { recursive: true });
+    await fs.writeFile(path.join(root, ".env"), "APP_ENV=test\nAUTOBYTEUS_SERVER_HOST=http://127.0.0.1:9\n");
+    let fullMarker = "";
+    model = await startModel(() => fullMarker);
+    const wrapper = path.join(base, "claude");
+    await fs.writeFile(wrapper, ["#!/bin/sh", "export ANTHROPIC_API_KEY=fixture-pass", `export ANTHROPIC_BASE_URL=${quoted(model.origin)}`,
+      "export CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1", `exec ${quoted(commandPath("claude"))} "$@"`, ""].join("\n"), { mode: 0o755 });
+    const env = { HOME: home, AUTOBYTEUS_AGENT_PACKAGE_ROOTS: "", OLLAMA_HOSTS: "http://127.0.0.1:9", LMSTUDIO_HOSTS: "http://127.0.0.1:9",
+      CLAUDE_CONFIG_DIR: path.join(home, ".claude"), CLAUDE_CODE_EXECUTABLE_PATH: wrapper };
+    const version = spawnSync(commandPath("claude"), ["--version"], { encoding: "utf8", env: { PATH: process.env.PATH, HOME: home } }).stdout.trim();
+
+    const memory = (...parts: string[]) => path.join(root, "memory", ...parts);
+    const applicationMemory = (...parts: string[]) => path.join(root, "applications", PROBE, "memory", ...parts);
+    const short = (file: string) => file.replace(root, "<data>").replace(/(bundle-agent__[0-9a-f]{12})[0-9a-f_]*(#[0-9a-f]+)?/, "$1…$2");
+    const foldersIn = (system: string) => [...new Set([...system.matchAll(new RegExp(`${root}[^\\s\`'"()\\]\\[,;<>]*?/semantic(-global)?(/[A-Za-z0-9_.%#-]*[A-Za-z0-9_%#-])?`, "g"))].map((match) => match[0]))].sort();
+    const replied = (runDir: string, marker: string) => () => existsSync(runDir) && readdirSync(runDir, { withFileTypes: true, recursive: true })
+      .filter((entry) => entry.isFile() && /^raw_traces.*\.jsonl$/.test(entry.name))
+      .some((entry) => readFileSync(path.join(entry.parentPath, entry.name), "utf8").split("\n").filter(Boolean)
+        .map((line) => JSON.parse(line) as Rec).some((trace) => trace.trace_type === "assistant" && String(trace.content).includes(marker.replace("SCRIPT", "REPLY"))));
+    const turnOf = (marker: string) => model!.seen.find((request) => request.kind === "turn" && request.marker === marker)!;
+    const home_of = (folders: string[]) => folders.every((folder) => folder.startsWith(path.join(root, "memory") + path.sep)) ? "platform"
+      : folders.every((folder) => folder.startsWith(path.join(root, "applications", PROBE, "memory") + path.sep)) ? "application" : "MIXED";
+    const note = (label: string, marker: string) => {
+      const request = turnOf(marker);
+      const folders = foldersIn(request.system);
+      lines.push(`${label}: ${marker} -> instructions name ${home_of(folders)} folders ${JSON.stringify(folders.map(short))}; messages in request ${request.messages}; reply reports ${request.reported} input tokens`);
+      return { folders, where: home_of(folders), request };
+    };
+
+    lines.push("Case: API-15 — what a continued Claude Code conversation is told before and after Claude Code compacts it",
+      "Command: cd autobyteus-server-ts && APPLICATION_MEMORY_UPGRADE_BASE_APP=<v1.5.21 dist/app.js> PROBE_OUT=... pnpm exec vitest run tests/tmp-am978/claude-compaction.e2e.test.ts (temporary probe; copy in evidence/probes/)",
+      `Commit: ${spawnSync("git", ["rev-parse", "--short=10", "HEAD"], { encoding: "utf8" }).stdout.trim()} (product source = reviewed 2a1320d736)`,
+      `Environment: macOS, Node ${process.version}, claude ${version}, released build v1.5.21 (d6fab8c979), made-up data, model scripted by a local stand-in (no key, no provider)`,
+      `Date: ${new Date().toISOString()}`, "Case ID: API-15", "");
+
+    server = await startBuiltStudio(root, env, BASE_APP);
+    const built = buildConfigurationProbePackage({ destination: path.join(base, "package"), agent: true });
+    await server.gql("mutation($input:ImportApplicationPackageInput!){importApplicationPackage(input:$input){packageId}}",
+      { input: { sourceKind: "LOCAL_PATH", source: built.packageRoot } });
+    const definition = ((await server.gql("{agentDefinitions{id name}}")).agentDefinitions as Rec[]).find((d) => d.name === "Probe Solo")!.id as string;
+    let haiku = "";
+    await until(async () => {
+      const snapshots = (await server!.gql(`{providerModelCatalogSnapshots(runtimeKind:"claude_agent_sdk"){llmModels{modelIdentifier}}}`)).providerModelCatalogSnapshots as Rec[];
+      haiku = snapshots.flatMap((snapshot) => snapshot.llmModels.map((entry: Rec) => String(entry.modelIdentifier))).find((id) => /haiku/i.test(id)) ?? "";
+      return haiku;
+    }, "a claude model", 90_000);
+    const created = (await server.gql("mutation($input:CreateAgentRunInput!){createAgentRun(input:$input){success message runId}}",
+      { input: { agentDefinitionId: definition, workspaceRootPath: workspace, llmModelIdentifier: haiku, llmConfig: null, autoExecuteTools: true, runtimeKind: "claude_agent_sdk" } })).createAgentRun as Rec;
+    expect(created.success, String(created.message)).toBe(true);
+    const runId = String(created.runId);
+    const channel = await managerOf(server, { kind: "agent", rootId: runId, managerRunId: runId });
+    for (const marker of ["SCRIPT-claude-1", "SCRIPT-claude-2"]) {
+      channel.send(marker);
+      await until(replied(memory("agents", runId), marker), `${marker} on the released build`, 90_000);
+      note("released v1.5.21", marker);
+    }
+    channel.close();
+    await server.stop();
+    server = null;
+
+    server = await startBuiltStudio(root, env);
+    const runDir = applicationMemory("agents", runId);
+    const say = async (marker: string) => {
+      const ack = await restoreAgentRunByMessage({ url: server!.url, runId, content: marker, timeoutMs: 90_000 });
+      expect(ack.accepted, JSON.stringify(ack)).toBe(true);
+      await until(replied(runDir, marker), `${marker} on this build`, 90_000);
+    };
+    lines.push("", "updated to this build; the run folder moved:", `  platform copy left: ${existsSync(memory("agents", runId))}; in the application's memory: ${existsSync(runDir)}`);
+    fullMarker = "SCRIPT-claude-3";
+    await say("SCRIPT-claude-3");
+    const resumed = note("resumed, before compaction", "SCRIPT-claude-3");
+    const before = model.seen.length;
+    await say("SCRIPT-claude-4");
+    const compactions = model.seen.slice(before).filter((request) => request.kind === "compaction");
+    lines.push(`Claude Code's own compaction requests before SCRIPT-claude-4 was answered (no /compact was typed): ${compactions.length}`);
+    const after = note("after compaction", "SCRIPT-claude-4");
+    await say("SCRIPT-claude-5");
+    const next = note("after compaction, next message", "SCRIPT-claude-5");
+    await server.stop();
+    server = null;
+    server = await startBuiltStudio(root, env);
+    await say("SCRIPT-claude-6");
+    const restarted = note("after another restart of the server", "SCRIPT-claude-6");
+
+    const first = turnOf("SCRIPT-claude-3");
+    lines.push("", `model the turns asked for: ${first.model}; anthropic-beta: ${first.beta || "(none)"}`);
+    lines.push(`requests in order: ${model.seen.filter((request) => request.kind !== "other").map((request) => `${request.kind}${request.marker ? `(${request.marker.slice(-1)})` : ""}`).join(", ")}`);
+    expect(resumed.where, "before compaction: the instructions the conversation began with").toBe("platform");
+    expect(compactions.length, "Claude Code compacted by itself").toBeGreaterThan(0);
+    expect(after.where, "after compaction").toBe("application");
+    expect(next.where).toBe("application");
+    expect(restarted.where, "after a restart").toBe("application");
+  }, 600_000);
+});

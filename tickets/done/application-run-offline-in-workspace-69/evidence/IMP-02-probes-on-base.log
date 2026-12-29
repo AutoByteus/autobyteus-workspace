@@ -1,0 +1,18 @@
+Check: IMP-02
+Command: node probes/app-run-status-repro.mjs ; node probes/app-run-status-end-reopen.mjs (R7-R10), then summarize.py
+Commit: a3f36b60ab (source unchanged)
+Environment: Linux 7.0.0-48 x86_64, Node v22.23.2, env -i with scratch HOME and TMPDIR, umask 022
+Date: 2026-12-25
+----
+== probe-base browserErrors [] cleanup {'frontend': 'stopped', 'backend': 'stopped'} error None
+R1 samples={'Running/WORKING': 4, 'Offline/WORKING': 17} {} sockets [(1476, 'open', 'agent'), (3208, 'close', 'agent')]
+R2 samples={'Running/WORKING': 21} {} sockets [(1181, 'open', 'agent'), (1181, 'open', 'agent-team'), (25559, 'close', 'agent'), (25559, 'close', 'agent-team')]
+R3 samples={'Idle/DONE': 4, 'Offline/DONE': 17} {'afterSecondInput': {'shown': 'Offline', 'truth': 'WORKING', 'markerInView': False}} sockets [(1460, 'open', 'agent'), (3351, 'close', 'agent')]
+R5 samples={'Running/running': 21} {'listed': True} sockets [(31442, 'open', 'agent'), (25063, 'open', 'agent'), (25080, 'open', 'agent'), (30028, 'open', 'agent'), (30040, 'open', 'agent')]
+R4 samples={'Running/running': 6, 'Offline/running': 15} {'listed': False} sockets [(34109, 'close', 'agent'), (34109, 'close', 'agent'), (34109, 'close', 'agent'), (34109, 'close', 'agent'), (34109, 'close', 'agent'), (37240, 'open', 'agent'), (10, 'open', 'agent'), (27, 'open', 'agent'), (41, 'open', 'agent'), (53, 'open', 'agent'), (67, 'open', 'agent'), (80, 'open', 'agent'), (5118, 'close', 'agent'), (25138, 'close', 'agent'), (25138, 'close', 'agent'), (25138, 'close', 'agent'), (25138, 'close', 'agent'), (25138, 'close', 'agent'), (25138, 'close', 'agent'), (27794, 'open', 'agent'), (27
+R6 samples={'Running/WORKING': 21} {'listed': True} sockets [(7, 'open', 'agent'), (22, 'open', 'agent'), (34, 'open', 'agent-team')]
+== probe2-base browserErrors [] cleanup {'frontend': 'stopped', 'backend': 'stopped'} error None
+R7 samples={'Running/WORKING': 4, 'Offline/WORKING': 17} afterEnd={'Offline/STOPPED': 10} {'listed': False, 'ended': {'success': True, 'message': 'Agent run terminated successfully.'}} sockets [(1554, 'open', 'agent'), (3296, 'close', 'agent')]
+R8 samples={'Running/WORKING': 4, 'Offline/WORKING': 17} reopened={'Offline/WORKING': 20} {'listed': False, 'samePageSession': True} sockets [(1173, 'open', 'agent'), (3502, 'close', 'agent')]
+R9 samples={'None/WORKING': 2, 'Running/WORKING': 3, 'Offline/WORKING': 3} whileDown={'Offline/-': 6} afterRestart={'Offline/DONE': 30} {'listed': False, 'stoppedAs': 'stopped'} sockets [(1234, 'open', 'agent'), (4889, 'close', 'agent')]
+R10 samples={'Running/WORKING': 21} down={'Running/WORKING': 3, 'Offline/WORKING': 17} restored={'Offline/WORKING': 11, 'Running/WORKING': 9} {'closed': 1, 'openWhileDown': 0, 'openAfter': 1} sockets [(1212, 'open', 'agent'), (1214, 'open', 'agent-team'), (21340, 'close', 'agent-team'), (52365, 'open', 'agent-team')]

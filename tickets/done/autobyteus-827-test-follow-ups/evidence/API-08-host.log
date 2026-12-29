@@ -1,0 +1,6 @@
+API-08 preflight 0987062123 Mac arm64 Tue Dec 29 11:19:58 CET 2026
+time ps -A -o pid=,ppid=,pgid= >/dev/null
+
+real	0m0.026s
+user	0m0.004s
+sys	0m0.021s

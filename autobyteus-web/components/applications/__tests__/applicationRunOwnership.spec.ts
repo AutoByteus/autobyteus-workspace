@@ -23,7 +23,7 @@ vi.mock('~/composables/useApplicationAgentRunOpening', () => ({
   useApplicationAgentRunOpening: () => ({ openRun: mocks.openRun }),
 }))
 vi.mock('~/stores/applicationStore', () => ({
-  useApplicationStore: () => ({ getCatalogEntryById: (id: string) => (id === APP ? { id, name: 'Lead Radar' } : null) }),
+  useApplicationStore: () => ({ getCatalogEntryById: (id: string) => (id === APP ? { id, name: 'Lead Radar' } : null), nameOf: (_id: string, name: string) => name }),
 }))
 vi.mock('~/stores/runHistoryStore', () => ({
   useRunHistoryStore: () => ({

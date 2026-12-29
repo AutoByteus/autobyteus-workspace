@@ -1,0 +1,12 @@
+# E6-STOPWAIT: the first case ten times with the fixed helper; each run's Vitest summary
+# commit: 8b03949c9d2a32e349c8ba4a942dc834c3c79702 plus the test file; date 2026-12-25T18:43:15Z; load { 17.67 21.27 17.35 }
+run 1: exit 0 Tests  1 passed | 3 skipped (4)
+run 2: exit 0 Tests  1 passed | 3 skipped (4)
+run 3: exit 0 Tests  1 passed | 3 skipped (4)
+run 4: exit 0 Tests  1 passed | 3 skipped (4)
+run 5: exit 0 Tests  1 passed | 3 skipped (4)
+run 6: exit 0 Tests  1 passed | 3 skipped (4)
+run 7: exit 0 Tests  1 passed | 3 skipped (4)
+run 8: exit 0 Tests  1 passed | 3 skipped (4)
+run 9: exit 0 Tests  1 passed | 3 skipped (4)
+run 10: exit 0 Tests  1 passed | 3 skipped (4)

@@ -23,10 +23,10 @@
  * - LS-05 (AC-016, REQ-014): a row a released build wrote for an earlier choice of another (shared) team: the app uses
  *   its own team, the team values of the row are kept, the other team's member is dropped, and the run starts so.
  *
- * - LS-06 (CR-005, SR-008/SR-009): the team set to Antigravity, then to Grok. Signed in, the application is runnable;
- *   signed out, every readiness issue carries a SIGN_IN_REQUIRED cause with the runtime's own signed-out answer
- *   (Antigravity: "Run `agy` to sign in"; Grok: "You are not authenticated."), none says unsupported or not
- *   installed, and the application's backend cannot start the team.
+ * - LS-06 (CR-005, SR-008/SR-009; autobyteus-68): the team set to Antigravity, then to Grok. The application reads
+ *   runnable signed in and signed out, and reading it starts no runtime; signed out, the application's backend cannot
+ *   start the team, and the failure says the runtime isn't signed in and where to sign in, not "unsupported" or "not
+ *   installed".
  *
  * Boundary: `dist/app.js` as a child process on a test-owned runtime root (its own database), a folder-installed
  * application built from the configuration fixture with a two-member team, and the scripted Codex, Antigravity and
@@ -259,6 +259,8 @@ describe("what an application's team launches with after its Configure settings 
     fs.writeFileSync(path.join(fakeState, "codex-turn"), "complete");
     fs.writeFileSync(path.join(fakeState, "agy-account"), "signedIn");
     fs.writeFileSync(path.join(fakeState, "grok-account"), "signedIn");
+    // Signed out, the scripted Grok refuses a new session as the real one does (LS-06).
+    fs.writeFileSync(path.join(fakeState, "grok-session-signed-out"), "refuse");
     const port = await reserveLoopbackPort();
     const server = await startBuiltTestServer({
       runtimeRoot,
@@ -448,41 +450,32 @@ describe("what an application's team launches with after its Configure settings 
     });
     await reset();
   }, 300_000);
-  it("LS-06 a team on Antigravity or on Grok: runnable while its runtime is signed in; signed out, the readiness asks for its sign-in, not \"unavailable\", and the team does not start (CR-005)", async () => {
+  it("LS-06 a team on Antigravity or on Grok reads runnable signed out, asking no runtime; its start then says why (CR-005, autobyteus-68)", async () => {
     const cases = [
-      { runtimeKind: "antigravity_cli", model: "gemini-3.8-flash-low", account: "agy-account", signedOutDetail: /Run `agy` to sign in/ },
-      { runtimeKind: "grok_build", model: "grok-4.7", account: "grok-account", signedOutDetail: /You are not authenticated/ },
+      { runtimeKind: "antigravity_cli", model: "gemini-3.8-flash-low", account: "agy-account", name: "Antigravity CLI" },
+      { runtimeKind: "grok_build", model: "grok-4.7", account: "grok-account", name: "Grok Build" },
     ];
+    const runtimeAsks = () => fs.readFileSync(path.join(fakeState, "cli-calls.log"), "utf8").split("\n").filter(Boolean)
+      .map((line) => line.split(" ").slice(2).join(" ")).filter((call) => !call.endsWith("--version"));
     for (const entry of cases) {
       await save({ kind: "AGENT_TEAM", defaults: { runtimeKind: entry.runtimeKind, llmModelIdentifier: entry.model }, memberProfiles: [] });
-      fs.writeFileSync(path.join(fakeState, entry.account), "signedIn");
-      const signedIn = await view();
-      note(`LS-06.${entry.runtimeKind}.signedIn`, { readiness: signedIn.readiness, issues: signedIn.slots[0].issues });
-      expect(signedIn.readiness).toEqual({ status: "RUNNABLE", issues: [] });
-
       fs.writeFileSync(path.join(fakeState, entry.account), "signedOut");
-      const signedOut = await waitUntil(`LS-06.${entry.runtimeKind}: signed out read`, () => view(),
-        (current) => current.readiness.status !== "RUNNABLE");
-      const issues = signedOut!.readiness.issues as Json[];
-      note(`LS-06.${entry.runtimeKind}.signedOut`, { readiness: signedOut!.readiness });
-      expect(signedOut!.readiness.status).toBe("HOST_REQUIREMENT_MISSING");
-      expect(issues.length).toBeGreaterThan(0);
-      // Every issue is the sign-in one (the web shows its sign-in notice from this cause), none says the runtime is
-      // missing or unsupported.
-      for (const issue of issues) {
-        expect(JSON.stringify(issue)).toContain("SIGN_IN_REQUIRED");
-        expect(JSON.stringify(issue)).toContain(entry.runtimeKind);
-        expect(String(issue.message)).toMatch(entry.signedOutDetail);
-        expect(String(issue.message)).not.toMatch(/unsupported|not installed|runtime is unavailable/i);
-      }
+      const before = runtimeAsks();
+      const signedOut = await view();
+      note(`LS-06.${entry.runtimeKind}.signedOut`, { readiness: signedOut.readiness, issues: signedOut.slots[0].issues });
+      expect(signedOut.readiness).toEqual({ status: "RUNNABLE", issues: [] });
+      expect(runtimeAsks(), "reading the setup starts no runtime").toEqual(before);
+
       const ensured = await studio.rest("POST", `/applications/${encodedId()}/backend/ensure-ready`);
-      const page = ensured.status === 200 ? await studio.rest("GET", `/applications/${encodedId()}/page`) : null;
-      const started = page?.status === 200
-        ? await studio.rest("POST", `${page.body.pagePath as string}/backend/queries/launchProbeRun`,
-          { input: { launchRequestId: `als-${randomBytes(4).toString("hex")}`, text: "signed out" } })
-        : ensured;
+      expect(ensured.status, JSON.stringify(ensured.body)).toBe(200);
+      const page = await studio.rest("GET", `/applications/${encodedId()}/page`);
+      const started = await studio.rest("POST", `${page.body.pagePath as string}/backend/queries/launchProbeRun`,
+        { input: { launchRequestId: `als-${randomBytes(4).toString("hex")}`, text: "signed out" } });
       note(`LS-06.${entry.runtimeKind}.launchSignedOut`, { status: started.status, body: started.body });
-      expect(started.status).not.toBe(200);
+      expect(started.status, JSON.stringify(started.body)).not.toBe(200);
+      const reply = JSON.stringify(started.body);
+      expect(reply).toContain(`isn't signed in on the node this agent runs on. Sign in to ${entry.name}`);
+      expect(reply).not.toMatch(/unsupported|not installed|runtime is unavailable/i);
       fs.writeFileSync(path.join(fakeState, entry.account), "signedIn");
     }
     await reset();

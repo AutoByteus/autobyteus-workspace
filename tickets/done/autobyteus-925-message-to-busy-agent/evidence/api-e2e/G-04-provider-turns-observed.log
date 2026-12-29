@@ -1,0 +1,20 @@
+# command: env -i HOME=<temp> RUN_GROK_VERSIONS_E2E=1 vitest run grok-build-real-versions.e2e.test.ts -t "Grok 2.x.*(command hand-over|joining a command wake|two joined messages)"
+# commit: 3d220edb446b5bde436bf842a33ad10dbfe0cbb0 (product code unchanged; grok-provider-turns.ts temporarily edited for this probe, then restored)
+# env: macOS 25.6.0, node v22.23.1, Grok 2.0.25, local model
+# date: 2026-12-24T13:16:51Z
+# case: G-04
+# Temporary logging in the scenario wrapper: per model request the follow-ups and markers it carries; per turn its messages, text, end, usage.
+[22m[39mPT_DIAG after-act {"requests":[[1,["Start job"]],[2,["Start job"]],[3,["Start job","STARTED"]],[4,["Start job","STARTED","NOTED","FOLLOW-1"]]],"turns":[{"users":["Start job"],"text":"STARTED","ended":["TURN_COMPLETED"],"usage":[240],"notes":0},{"users":["FOLLOW-1"],"text":"NOTEDANSWER","ended":["TURN_COMPLETED"],"usage":[240],"notes":1}]}
+[22m[39mPT_DIAG after-act {"requests":[[1,["Start job"]],[2,["Start job"]],[3,["Start job","STARTED"]]],"turns":[{"users":["Start job"],"text":"STARTED","ended":["TURN_COMPLETED"],"usage":[240],"notes":0},{"users":["FOLLOW-1"],"text":"","ended":["TURN_INTERRUPTED"],"usage":[],"notes":1}]}
+[22m[39mPT_DIAG after-act {"requests":[[1,["Start job"]],[2,["Start job"]],[3,["Start job","STARTED","FOLLOW-1"]]],"turns":[{"users":["Start job","FOLLOW-1"],"text":"STARTED","ended":[],"usage":[],"notes":0}]}
+[22m[39mPT_DIAG after-act {"requests":[[1,["Start job"]],[2,["Start job"]],[3,["Start job","STARTED","FOLLOW-1"]]],"turns":[{"users":["Start job","FOLLOW-1"],"text":"STARTED","ended":[],"usage":[],"notes":0}]}
+[22m[39mPT_DIAG after-act {"requests":[[1,["Start goal"]],[2,["Start goal"]],[3,["Start goal","STARTED"]],[4,["Start goal","STARTED","WORK"]],[5,["Start goal","STARTED","WORK","WORKING","FOLLOW-1","FOLLOW-2"]],[6,["Start goal","STARTED","WORK","WORKING","FOLLOW-1","FOLLOW-2","FIRST"]]],"turns":[{"users":["Start goal"],"text":"STARTED","ended":["TURN_COMPLETED"],"usage":[240],"notes":0},{"users":[],"text":"WORK","ended":["TURN_COMPLETED"],"usage":[120],"notes":1},{"users":["FOLLOW-1","FOLLOW-2"],"text":"WORKINGFIRST","ended":["TURN_COMPLETED"],"usage":[240],"notes":1},{"users":[],"text":"SECOND","ended":["TURN_COMPLETED"],"usage":[120],"notes":1},{"users":[],"text":"","ended":[],"usage":[],"notes":0}]}
+[22m[39mPT_DIAG after-act {"requests":[[1,["Start goal"]],[2,["Start goal"]],[3,["Start goal","STARTED"]],[4,["Start goal","STARTED","WORK"]],[5,["Start goal","STARTED","WORK","FOLLOW-1","FOLLOW-2"]],[6,["Start goal","STARTED","WORK","FOLLOW-1","FOLLOW-2"]]],"turns":[{"users":["Start goal"],"text":"STARTED","ended":["TURN_COMPLETED"],"usage":[240],"notes":0},{"users":[],"text":"WORK","ended":["TURN_COMPLETED"],"usage":[120],"notes":1},{"users":["FOLLOW-1","FOLLOW-2"],"text":"","ended":["TURN_INTERRUPTED"],"usage":[],"notes":1},{"users":["Close goal"],"text":"ENDED","ended":["TURN_COMPLETED"],"usage":[240],"notes":0}]}
+[31m     [31m×[31m answers a message joining a command wake[39m[33m 4998[2mms[22m[39m
+     [33m[2m✓[22m[39m stops a message joining a command wake [33m 3738[2mms[22m[39m
+[31m     [31m×[31m answers a message waiting at command hand-over[39m[33m 21611[2mms[22m[39m
+[31m     [31m×[31m stops a message waiting at command hand-over[39m[33m 21658[2mms[22m[39m
+[31m     [31m×[31m answers two joined messages before continuing a goal[39m[33m 1789[2mms[22m[39m
+     [33m[2m✓[22m[39m stops a goal with two joined messages [33m 1978[2mms[22m[39m
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 4 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+[2m      Tests [22m [1m[31m4 failed[39m[22m[2m | [22m[1m[32m2 passed[39m[22m[2m | [22m[33m52 skipped[39m[90m (58)[39m

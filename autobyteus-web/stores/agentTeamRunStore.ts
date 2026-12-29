@@ -350,11 +350,10 @@ export const useAgentTeamRunStore = defineStore('agentTeamRun', {
           followCurrentMember(localSubmission, rootTeamRunId!, targetAgentRunId!);
           // A rejected add posted nothing: the notice shows and the draft stays as typed. A message that did not reach
           // the root comes back with its notice, the member's status unchanged (autobyteus-540 D-4, D-5).
-          if (failLocalSubmission(localSubmission, error) !== 'failed') return;
+          if (failLocalSubmission(localSubmission, error, { failedStatus: AgentStatus.Error }) !== 'failed') return;
           localSubmission.context.requirement = text;
           localSubmission.context.contextFilePaths = retryAttachments;
           localSubmission.context.requestedMentions = [...mentions];
-          applyOfflineOrTerminalCleanup(localSubmission.context, AgentStatus.Error);
           return;
         }
         throw error;

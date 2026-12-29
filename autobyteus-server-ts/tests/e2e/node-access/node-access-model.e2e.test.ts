@@ -24,11 +24,9 @@ import { readVaultAccessKey } from "autobyteus-ts/secrets/vault-access-key.js";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import WebSocket from "ws";
 import { appConfigProvider } from "../../../src/config/app-config-provider.js";
-import { configureMemorySyncCapability } from "../../../src/memory-sync/shared/memory-sync-capability.js";
 import { requestAccessCodeParts } from "../../../src/node-access/services/local-control-socket.js";
 import { NetworkAdmission } from "../../../src/node-access/services/network-admission.js";
 import type { PairingExchangeResult } from "../../../src/remote-access/domain/models.js";
-import { configureNodeIdentityCapability } from "../../../src/remote-access/services/node-identity-service.js";
 import { PeerClient } from "../../../src/remote-collaboration/channel/peer-client.js";
 import { PeerRequestSigner } from "../../../src/remote-collaboration/channel/peer-request-signer.js";
 import { testConnector, testNodeKey, testSigner, type TestNodeKey } from "../../helpers/peer-node-keys.js";
@@ -258,9 +256,6 @@ describe("Node access model (NA-1…NA-15): every request needs a key", () => {
       { nodeId: PEER_BEFORE_MODEL.nodeId, name: "peer-legacy", address: "http://127.0.0.1:9", addedAt },
     ] }), { mode: 0o600 });
     appConfigProvider.config.setCustomAppDataDir(dataDir);
-    // A fresh data folder has nothing to migrate: startup marks both ready (as the other route E2Es do).
-    configureNodeIdentityCapability(true);
-    configureMemorySyncCapability(true);
     closeKeyrings = await openFixtureKeyrings();
     started = await startStudioE2eRuntimeServer(THIS_COMPUTER);
     secrets.push(started.ownerCredential);
@@ -520,6 +515,12 @@ describe("Node access model (NA-1…NA-15): every request needs a key", () => {
       .toMatchObject({ statusCode: 403, body: { code: "NODE_ROUTE_NOT_PERMITTED" } });
     expect(await inject({ method: "GET", url: "/rest/node-access/owner-credentials", headers: await signedHeaders(PEER_A, "GET", "/rest/node-access/owner-credentials", null) }))
       .toMatchObject({ statusCode: 403, body: { code: "NODE_ROUTE_NOT_PERMITTED" } });
+    // autobyteus-950 QR-001: a teammate's node cannot make itself one of the owner's.
+    const mark = JSON.stringify({ query: `mutation { markPeerNodeOwn(nodeId: "${PEER_B.nodeId}") { relation } }` });
+    expect(await inject({ method: "POST", url: "/graphql", payload: mark, headers: await signedHeaders(PEER_B, "POST", "/graphql", mark) }))
+      .toMatchObject({ statusCode: 403, body: { code: "NODE_ROUTE_NOT_PERMITTED" } });
+    const peers = await graphql("{ peerNodes { nodeId relation } }", {}, { credential: started.ownerCredential });
+    expect(peers.body.data.peerNodes).toEqual(expect.arrayContaining([{ nodeId: PEER_B.nodeId, relation: "teammate" }]));
   });
 
   it("NAS-36 a request signed for another node, presented to this node, gets 401", async () => {

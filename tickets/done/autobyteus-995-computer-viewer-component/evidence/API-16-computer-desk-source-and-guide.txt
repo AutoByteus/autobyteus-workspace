@@ -1,0 +1,15 @@
+Check: API-16
+Command: grep for the viewer's button, state and end texts and the mode calls in Computer Desk's page; grep for the two entries in docs/custom-application-development.md
+Commit: HEAD 86b79c181f (code ee8048cb1a)
+Environment: source read
+Date: 2026-12-28
+
+## Computer Desk page (app.ts, styles.css, index.html): matches of Take over|Give back|You have control|View only|setMode|onModeChanged|too many|was removed|can't be shown
+applications/computer-desk/src/frontend/app.ts:11:// The ready-made part that shows a computer: its screen, Take over / Give back, Maximize, and what it says at its end.
+applications/computer-desk/src/frontend/app.ts:168:  // The backend tells the page when a computer became ready or was removed; a starting computer shows on the next refresh.
+
+## Guide: order in which the two ways to show a computer appear
+933:- **The page shows a computer** with the computer viewer, the separate entry
+941:  const viewer = mountComputerViewer({ client: applicationClient, element, computerId: computer.computerId });
+959:- **For controls of your own**, show the bare screen with the entry
+965:  const screen = showComputerScreen(applicationClient, element, computer.computerId, { mode: "view" });

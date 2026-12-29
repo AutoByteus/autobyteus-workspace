@@ -1,0 +1,63 @@
+// DESK-01 (b): Stop from the top-bar sign, Resume and Forget on the extension's page, Off/On on the card, as a person does them.
+import fs from 'node:fs'; import path from 'node:path'
+import { J, OUT, sleep, sessions, deskClick, deskShot, promptUp, until } from './env.mjs'
+import { openApp } from './ui.mjs'
+import { tell } from './talk.mjs'
+const { runId } = JSON.parse(fs.readFileSync(path.join(J, 'operator.json'), 'utf8'))
+const report = {}
+const told = (r, id) => r.received.replace(`CASE:${id} go`, '').replace(/\{"content".*$/gm, '').trim().slice(0, 700)
+const step = async (id, steps = [{ look: true }]) => { const r = await tell(runId, id, steps); report[id] = { result: r.results[0]?.slice(0, 260) ?? null, told: told(r, id), sessions: sessions() }; console.log(id, JSON.stringify(report[id])) }
+const app = await openApp({ locale: 'en' })
+const { page } = app
+const card = page.locator('[data-testid="extension-card-desktop-control"]')
+const frame = page.frameLocator('[data-testid="extension-page-desktop-control"] iframe')
+const cardText = () => app.text('[data-testid="extension-card-desktop-control"]')
+const pageText = async () => (await frame.locator('#root').innerText()).replace(/\s+/g, ' ').trim()
+const openPage = async () => {
+  await app.go('/settings?section=extensions')
+  await card.waitFor({ state: 'visible', timeout: 240_000 }); await sleep(2_000)
+  if (!(await page.locator('[data-testid="extension-page-desktop-control"] iframe').count())) await page.locator('[data-testid="extension-toggle-page-desktop-control"]').click()
+  await until('card page', async () => (await pageText()).length > 0 && !(await pageText()).includes('Loading'))
+}
+await openPage()
+await step('DESK-HOLD')
+await until('page says in use', async () => (await pageText()).includes('is using the screen'), 30_000)
+report.pageWhileInUse = await pageText(); report.sessionsBeforeStop = sessions()
+deskShot('DESK-01-before-stop')
+deskClick([1172, 16])
+await until('session ended by the sign', () => sessions() === 0, 30_000)
+await until('page says stopped', async () => (await pageText()).includes('Stopped by you'), 30_000)
+report.pageAfterStop = await pageText(); report.cardAfterStop = await cardText()
+await app.shot('DESK-01-card-stopped')
+deskShot('DESK-01-after-stop')
+await step('DESK-C')
+await frame.getByRole('button', { name: 'Resume' }).click()
+await until('page allowed', async () => /Allowed|No agent is using/.test(await pageText()), 30_000)
+report.pageAfterResume = await pageText()
+await step('DESK-D')
+const toggle = card.getByRole('switch')
+await toggle.click()
+await until('off', async () => /\bOff\b/.test(await cardText()), 60_000); await sleep(2_000)
+report.cardOff = await cardText(); report.sessionsOff = sessions()
+await step('DESK-E')
+await step('DESK-E2', [])
+await toggle.click()
+await until('on', async () => /\bOn\b/.test(await cardText()) && (await cardText()).includes('Gives agents'), 90_000); await sleep(3_000)
+report.cardOnAgain = await cardText()
+await step('DESK-F')
+report.promptAfterOffOn = promptUp()
+await step('DESK-F2', [])
+await openPage()
+await frame.getByRole('button', { name: 'Forget permission' }).click()
+await until('forgotten', async () => (await pageText()).includes('Allow control'), 30_000); await sleep(2_000)
+report.pageAfterForget = await pageText(); report.cardAfterForget = await cardText(); report.sessionsForgot = sessions()
+await step('DESK-G')
+await frame.getByRole('button', { name: 'Allow control' }).click()
+await until('the permission prompt', promptUp, 60_000)
+await sleep(2_500)
+deskShot('DESK-01-prompt-new')
+report.pageErrors = app.errors
+await app.browser.close()
+fs.writeFileSync(path.join(OUT, 'DESK-01b.json'), JSON.stringify(report, null, 1))
+console.log(JSON.stringify(report, null, 1))
+process.exit(0)

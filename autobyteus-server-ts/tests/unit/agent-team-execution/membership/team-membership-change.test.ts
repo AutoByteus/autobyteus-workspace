@@ -164,8 +164,8 @@ describe("followsTeamDefinition (D-SCOPE)", () => {
     expect(followsTeamDefinition({ ...baseTree(), delegatedFrom: { delegatingRun: { kind: "agent_team", runId: "x" } } as never })).toBe(true);
   });
 
-  it("does not follow a configured-placement copy or an application-bound run", () => {
+  it("follows an application-bound run (autobyteus-87) and no configured-placement copy", () => {
+    expect(followsTeamDefinition({ ...baseTree(), applicationBinding: {} as never })).toBe(true);
     expect(followsTeamDefinition({ ...baseTree(), copiedFrom: "configured_placement" })).toBe(false);
-    expect(followsTeamDefinition({ ...baseTree(), applicationBinding: {} as never })).toBe(false);
   });
 });

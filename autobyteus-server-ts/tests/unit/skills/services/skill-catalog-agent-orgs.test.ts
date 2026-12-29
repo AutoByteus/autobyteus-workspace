@@ -127,10 +127,10 @@ describe("SkillService catalog: Agent Org layouts (D-19)", () => {
       skillNames: ["p-team-shared", "p-team-local"], ownershipScope: "team_local",
       sourceInfo: { agentDirPath: path.join(org.teamDir, "agents", "member"), teamDirPath: org.teamDir } });
 
-    expect(service.resolveConfiguredSkillsForAgent(orgAgent).map((skill) => skill.rootPath)).toEqual([org.agentSkill]);
-    expect(service.resolveConfiguredSkillsForAgent(orgTeamMember).map((skill) => skill.rootPath)).toEqual([org.teamShared, org.teamLocal]);
+    expect(service.resolveConfiguredSkillsForAgent(orgAgent, "general").map((skill) => skill.rootPath)).toEqual([org.agentSkill]);
+    expect(service.resolveConfiguredSkillsForAgent(orgTeamMember, "general").map((skill) => skill.rootPath)).toEqual([org.teamShared, org.teamLocal]);
     const allInstalled = new AgentDefinition({ name: "Daily Assistant", description: "", instructions: "", skillNames: [], skillScope: "ALL_INSTALLED" });
-    expect(service.resolveConfiguredSkillBindingsForAgent(allInstalled).filter((binding) => binding.kind !== "resolved")).toEqual([]);
+    expect(service.resolveConfiguredSkillBindingsForAgent(allInstalled, "general").filter((binding) => binding.kind !== "resolved")).toEqual([]);
   });
 
   it("rejects a package whose Agent Org skills duplicate an installed name, and accepts unique ones", () => {

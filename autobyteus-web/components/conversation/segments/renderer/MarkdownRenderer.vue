@@ -20,10 +20,13 @@
 <script setup lang="ts">
 import { hasLongUnbrokenRun } from '~/utils/text/longUnbrokenRun';
 import { openExternalLink } from '~/utils/externalLink';
-import { computed, ref, watch, onMounted, nextTick } from 'vue';
+import { computed, ref, watch, onMounted } from 'vue';
 import { useMarkdownSegments } from '~/composables/useMarkdownSegments';
 import { useAuthorizedObjectUrlMap } from '~/composables/useAuthorizedObjectUrl';
+import { useLoadedImages } from '~/composables/useLoadedImages';
+import { useKeepPlace } from '~/composables/workspace/useKeepPlace';
 import { useLocalization } from '~/composables/useLocalization';
+import { useRunViewFiles } from '~/composables/remoteRuns/remoteRunFile';
 import type { MarkdownImageResourceResolver } from '~/utils/markdownImageResource';
 import type { AbsoluteFilePathAction, ConversationFileLink } from '~/utils/eventMonitorFilePaths/absoluteFilePathAction';
 import MermaidDiagram from './MermaidDiagram.vue'; 
@@ -35,6 +38,7 @@ import 'katex/dist/katex.min.css';
 
 const props = defineProps<{
   content: string;
+  /** How this content's pictures load; without it the run view's rule, and outside a run view as written. */
   imageResourceResolver?: MarkdownImageResourceResolver;
   enableEventMonitorFileActions?: boolean;
 }>();
@@ -47,7 +51,8 @@ const emit = defineEmits<{
 
 const { t } = useLocalization();
 const contentRef = computed(() => props.content);
-const imageResourceResolverRef = computed(() => props.imageResourceResolver);
+const runViewFiles = useRunViewFiles();
+const imageResourceResolverRef = computed(() => props.imageResourceResolver ?? runViewFiles?.imageResourceResolver);
 const { parsedSegments, managedImageSources, fileActions } = useMarkdownSegments(
   contentRef,
   imageResourceResolverRef,
@@ -64,30 +69,47 @@ const segments = computed(() => parsedSegments.value);
 
 const markdownRendererContainer = ref<HTMLElement | null>(null);
 
+const keepPlace = useKeepPlace();
+/** The address a picture loads from; null until its bytes are there. */
+const addressOf = (image: HTMLImageElement): string | null => {
+  const resolvedUrl = resolvedUrlsBySource.value[image.dataset.markdownImageSource ?? ''];
+  return resolvedUrl ? `${resolvedUrl}${image.dataset.markdownImageFragment ?? ''}` : null;
+};
+/** Where a picture is on the page: its address, and which of the places that name it. Drawn again, it is put in at once. */
+const shownPlaces = new Set<string>();
+
 const applyManagedImageBindings = () => {
-  const container = markdownRendererContainer.value;
-  if (!container) return;
+  const images = [...markdownRendererContainer.value?.querySelectorAll<HTMLImageElement>('img[data-markdown-image-source]') ?? []];
+  const namedSoFar = new Map<string, number>();
+  const pictures = images.map((image) => {
+    const address = addressOf(image);
+    if (address) namedSoFar.set(address, (namedSoFar.get(address) ?? 0) + 1);
+    return { image, address, place: address && `${namedSoFar.get(address)} ${address}` };
+  });
+  loadedImages.keepOnly(new Set(namedSoFar.keys()));
+  for (const place of [...shownPlaces]) if (!pictures.some((picture) => picture.place === place)) shownPlaces.delete(place);
 
-  const managedImages = container.querySelectorAll<HTMLImageElement>(
-    'img[data-markdown-image-source]',
-  );
-  for (const image of managedImages) {
-    const source = image.dataset.markdownImageSource;
-    image.removeAttribute('src');
-    image.removeAttribute('data-markdown-image-error');
-    if (!source) continue;
-
-    const resolvedUrl = resolvedUrlsBySource.value[source];
-    if (resolvedUrl) {
-      image.src = `${resolvedUrl}${image.dataset.markdownImageFragment ?? ''}`;
-    } else if (errorsBySource.value[source]) {
-      image.dataset.markdownImageError = 'load-failed';
+  for (const { image, address, place } of pictures) {
+    const state = address ? loadedImages.stateOf(address) : null;
+    if (!address || !place || state !== 'loaded') {
+      image.removeAttribute('src');
+    } else if (shownPlaces.has(place)) {
+      // A picture that is shown is left alone when another one arrives.
+      if (image.getAttribute('src') !== address) image.src = address;
+    } else {
+      keepPlace(image, () => {
+        if (addressOf(image) !== address) return;
+        shownPlaces.add(place);
+        image.src = address;
+      });
     }
+    if (state === 'failed' || errorsBySource.value[image.dataset.markdownImageSource ?? '']) image.dataset.markdownImageError = 'load-failed';
+    else image.removeAttribute('data-markdown-image-error');
   }
 };
+const loadedImages = useLoadedImages(applyManagedImageBindings);
 
-const applyPostRenderEffects = async () => {
-  await nextTick();
+const applyPostRenderEffects = () => {
   applyManagedImageBindings();
   applyFileActionAccessibility();
 };
@@ -178,7 +200,8 @@ const handleKeydown = (event: KeyboardEvent) => {
 };
 
 onMounted(applyPostRenderEffects);
-watch(segments, applyPostRenderEffects, { deep: true });
+// In the flush that drew the message, before anything measures it: a picture already shown keeps its size.
+watch(segments, applyPostRenderEffects, { deep: true, flush: 'post' });
 watch(
   [resolvedUrlsBySource, errorsBySource],
   applyManagedImageBindings,

@@ -2,8 +2,9 @@ import type { modelSettingsView } from "../llm-management/services/model-config-
 
 /**
  * The answer of `list_available_agent_runtimes` and of GraphQL `availableAgentRuntimes`: only what is useful for
- * choosing (REQ-004). No plans, tiers, credits, account data or vendor texts; an AutoByteus provider's money balance
- * is shown because it is that provider's limit.
+ * choosing (REQ-004). No plans, tiers, credits or vendor texts; an AutoByteus provider's money balance is shown because
+ * it is that provider's limit. `AvailableAgentRuntimesReport`, what can run now, names no account; only
+ * `AccountsReport`, the list tool's answer to an agent that can switch accounts, does (autobyteus-979).
  */
 
 /** One usage limit: what it covers and its window, how much is left, when it resets (ISO-8601). */
@@ -68,6 +69,37 @@ export type AvailableAgentRuntimesReport = Readonly<{
   /** When this read started (ISO-8601). */
   checkedAt: string;
   agentRuntimes: readonly AvailableAgentRuntimeEntry[];
+}>;
+
+/** An account as the agent and the user tell accounts apart; email and organization only where the vendor reports them. */
+export type AccountName = Readonly<{ accountId: string; email?: string; organization?: string }>;
+
+/** One account of a runtime with its own limits; a signed-out account has none. */
+export type AccountUsage = AccountName & (
+  | Readonly<{ signIn: "signed out" }>
+  | Readonly<{ signIn?: "not checked"; limits: ExternalAgentRuntimeEntry["limits"]; limitsNote?: string }>
+);
+
+/** A runtime that runs on an account: what it can run now, and every account with its limits. */
+export type AccountRuntimeEntry = Readonly<{
+  runtime: ExternalAgentRuntimeKindName;
+  name: string;
+  models: ExternalAgentRuntimeEntry["models"];
+  accountInUse: AccountUsage;
+  /** In the page's order; absent when the runtime has one account. */
+  otherAccounts?: readonly AccountUsage[];
+}>;
+
+/** By account: a runtime without an account (AutoByteus, an API key, a relay) keeps its by-runtime entry. */
+export type AccountsReport = Readonly<{
+  checkedAt: string;
+  agentRuntimes: readonly (AvailableAgentRuntimeEntry | AccountRuntimeEntry)[];
+}>;
+
+/** `AccountsReport` and the runtimes the same read found signed out, as `NodeRuntimesReading` has them. */
+export type NodeAccountsReading = Readonly<{
+  report: AccountsReport;
+  signedOutRuntimes: ReadonlySet<string>;
 }>;
 
 /**

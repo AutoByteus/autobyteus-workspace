@@ -1,0 +1,169 @@
+{
+ "check": "API-37 (the provider quota of the host sign-in was used up)",
+ "command": "env -i … node probes/api-e2e/live-host.mjs --cases=API-37 --real-home=<home> --output-dir=<folder>",
+ "commit": "92defaa047",
+ "environment": "Linux 7.0, Node 22; built node with a scratch HOME; real agy 1.6.4 with the host sign-in (real HOME for the CLI only); data on the HDD",
+ "date": "2026-12-27 03:09",
+ "startedAt": "2026-12-27T02:06:49.125Z",
+ "versions": {
+  "codex": "codex-cli 0.180.0",
+  "claude": "2.1.358 (Claude Code)",
+  "agy": "1.6.4"
+ },
+ "steps": {
+  "setup": {
+   "codexModels": [
+    "gpt-5.6-luna",
+    "gpt-6-astra",
+    "gpt-6-luna",
+    "gpt-6-sol",
+    "gpt-6.1-terra",
+    "gpt-6.1-sol",
+    "gpt-6.2-astra",
+    "gpt-6.2-sol",
+    "gpt-6.3-astra"
+   ],
+   "claudeModels": [
+    "fable",
+    "haiku",
+    "opus",
+    "sonnet"
+   ],
+   "agyModels": [
+    "gemini-4-carbon-high",
+    "gemini-4-carbon-low",
+    "gemini-4-carbon-medium",
+    "gemini-helium-high",
+    "gemini-helium-low",
+    "gemini-helium-medium",
+    "gemini-helium-xhigh",
+    "gemini-4-hydrogen-high",
+    "gemini-4-hydrogen-low",
+    "gemini-4-hydrogen-medium",
+    "gemini-4-hydrogen-xhigh",
+    "gemini-4-neon-high",
+    "gemini-4-neon-low",
+    "gemini-4-neon-medium"
+   ],
+   "models": {
+    "codex1": "gpt-6.1-terra",
+    "codex2": "gpt-5.6-luna",
+    "claude1": "haiku",
+    "claude2": "sonnet"
+   }
+  },
+  "API-37": {
+   "savedFirst": {
+    "status": 200,
+    "switches": {
+     "switched": 0,
+     "waiting": 0,
+     "notSwitched": []
+    },
+    "error": null
+   },
+   "unspoken": {
+    "saved": {
+     "status": 200,
+     "switches": {
+      "switched": 1,
+      "waiting": 0,
+      "notSwitched": []
+     },
+     "error": null
+    },
+    "first": {
+     "error": null,
+     "entries": [
+      {
+       "kind": "TURN_FAILURE",
+       "text": "Individual quota reached. Please upgrade your subscription to increase your limits. Resets in 4h7m45s."
+      }
+     ]
+    },
+    "notices": [],
+    "lost": []
+   },
+   "atRest": {
+    "atRestSave": {
+     "status": 200,
+     "switches": {
+      "switched": 1,
+      "waiting": 0,
+      "notSwitched": []
+     },
+     "error": null
+    },
+    "second": {
+     "error": null,
+     "entries": [
+      {
+       "kind": "TURN_FAILURE",
+       "text": "Individual quota reached. Please upgrade your subscription to increase your limits. Resets in 4h7m17s."
+      }
+     ]
+    }
+   }
+  },
+  "API-38": {
+   "toldSinceLastStart": {
+    "RUN_STARTED": 1,
+    "RUN_FAILED": 2
+   }
+  }
+ },
+ "checks": [
+  {
+   "case": "API-37",
+   "name": "unspoken AGY conversation: answered on the new model, no lost session (AC-016)",
+   "result": "Fail",
+   "found": {
+    "saved": {
+     "status": 200,
+     "switches": {
+      "switched": 1,
+      "waiting": 0,
+      "notSwitched": []
+     },
+     "error": null
+    },
+    "first": {
+     "error": null,
+     "entries": [
+      {
+       "kind": "TURN_FAILURE",
+       "text": "Individual quota reached. Please upgrade your subscription to increase your limits. Resets in 4h7m45s."
+      }
+     ]
+    },
+    "lastLaunchModel": "--model gemini-4-carbon-low"
+   }
+  },
+  {
+   "case": "API-37",
+   "name": "a Save at rest switches the spoken conversation; answered on it",
+   "result": "Fail",
+   "found": {
+    "atRestSave": {
+     "status": 200,
+     "switches": {
+      "switched": 1,
+      "waiting": 0,
+      "notSwitched": []
+     },
+     "error": null
+    },
+    "second": {
+     "error": null,
+     "entries": [
+      {
+       "kind": "TURN_FAILURE",
+       "text": "Individual quota reached. Please upgrade your subscription to increase your limits. Resets in 4h7m17s."
+      }
+     ]
+    }
+   }
+  }
+ ],
+ "error": null
+}

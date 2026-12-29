@@ -129,10 +129,10 @@ const writeDataRoot = async (dataRoot, outsideDir) => {
   ], handoffs: [], avatarUrl: null }, null, 2));
   await writeAgent(path.join(longTeam, 'agents', 'scribe'), 'Scribe', 'Keeps the archive notes');
   // Its semantic folder, named by the server's own rule (the built layout), never computed here.
-  const { AgentMemoryLayout } = await import(pathToFileURL(path.join(serverDir, 'dist/agent-memory/store/agent-memory-layout.js')).href);
+  const { memoryHomesOf } = await import(pathToFileURL(path.join(serverDir, 'dist/agent-memory/store/memory-homes.js')).href);
   const { buildTeamLocalAgentDefinitionId } = await import(pathToFileURL(path.join(serverDir, 'dist/agent-team-definition/utils/team-local-definition-id.js')).href);
   const longId = buildTeamLocalAgentDefinitionId(LONG_TEAM_ID, 'scribe');
-  const longFolder = new AgentMemoryLayout(memoryDir).getAgentSemanticMemoryDirPath(longId);
+  const longFolder = memoryHomesOf(memoryDir).platform.agentSemanticDir(longId);
   await fs.mkdir(longFolder, { recursive: true });
   // autobyteus-576 FU-002: relative links, to a file of the folder (with a fragment), to a missing one and out of it.
   await fs.writeFile(path.join(longFolder, 'notes.md'), '# Archive notes\n\nThe long team keeps its notes here.\n\n'
@@ -505,7 +505,7 @@ try {
   // autobyteus-608 DC-003: no title row: the heading for screen readers, the line as the Global tab's tooltip.
   check('SMV-070', (await text('[data-test="global-memory-page"] > h1')) === 'Global memory'
     && (await page.locator('[data-test="global-memory-page"] > h1').getAttribute('class')).includes('sr-only'), 'The Global title (for screen readers)');
-  check('SMV-071', (await page.locator('[data-test="memory-browse-tab-global"]').getAttribute('title')) === 'Knowledge shared by every agent, agent team and agent org on this node. Every agent reads it and writes to it.', "The Global line (the tab's tooltip)");
+  check('SMV-071', (await page.locator('[data-test="memory-browse-tab-global"]').getAttribute('title')) === 'Knowledge shared by every agent, agent team and agent org on this node. Every agent reads it and writes to it. Applications keep their own.', "The Global line (the tab's tooltip)");
   await page.locator('[data-test="semantic-memory-explorer"] .file-header', { hasText: 'product.md' }).click();
   await page.locator('text=runs agents on your own nodes').first().waitFor();
   const globalPanel = await placement('[data-test="semantic-memory-explorer"]');

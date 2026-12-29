@@ -26,7 +26,7 @@ const agentDefinition = (definition: DemoDefinition): GetAgentDefinitionsQuery['
   instructions: `You are ${definition.name}. ${descriptionOf(definition.name)}`, category: null, avatarUrl: null, userAvatarUrl: null,
   toolNames: ['read_file', 'write_file', 'edit_file', 'list_directory', 'run_terminal_command'], inputProcessorNames: [],
   llmResponseProcessorNames: [], toolExecutionResultProcessorNames: [], toolInvocationPreprocessorNames: [], lifecycleProcessorNames: [],
-  skillNames: [], skillScope: AgentSkillScope.Configured, ownershipScope: AgentDefinitionOwnershipScope.Shared, ownerTeamId: null,
+  skillNames: [], skillScope: AgentSkillScope.Configured, extensionIds: [], ownershipScope: AgentDefinitionOwnershipScope.Shared, ownerTeamId: null,
   ownerTeamName: null, ownerApplicationId: null, ownerApplicationName: null, ownerPackageId: null, ownerLocalApplicationId: null,
   // Every agent has semantic memory (autobyteus-554): its folder on the demo node, named as the node names it.
   internal: false, semanticMemoryPath: `${DEMO_MEMORY_ROOT}/semantic/${encodeURIComponent(definition.id)}`, personalSettings: [], personalSettingsBase: null,
@@ -44,7 +44,7 @@ const teamDefinition = (world: DemoWorld, definition: DemoDefinition): GetAgentT
   instructions: descriptionOf(definition.name), category: null, avatarUrl: null, userAvatarUrl: null, coordinatorMemberName: definition.members[0]!, revision: null,
   ownershipScope: AgentTeamDefinitionOwnershipScope.Shared, ownerTeamId: null, ownerTeamName: null, ownerApplicationId: null,
   ownerApplicationName: null, ownerPackageId: null, ownerLocalApplicationId: null, personalSettings: [], personalSettingsBase: null,
-  handoffs: [], defaultLaunchConfig,
+  handoffs: [], toolNames: [], defaultLaunchConfig,
   nodes: definition.members.map((memberName) => ({ __typename: 'TeamMember', memberName, ref: memberRef(world, memberName, definition), refScope: AgentMemberRefScope.Shared })),
   loadIssues: [],
 });

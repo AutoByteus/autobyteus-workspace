@@ -1,0 +1,840 @@
+{
+ "startedAt": "2026-12-27T12:38:42.101Z",
+ "commit": "0cb9b0abe0",
+ "versions": {
+  "codex": "codex-cli 0.180.0",
+  "claude": "2.1.358 (Claude Code)",
+  "agy": "1.6.4",
+  "grok": "grok 2.0.25 (d45bc0d81417, public 1.0.116) [unified]"
+ },
+ "steps": {
+  "setup": {
+   "codexModels": [
+    "gpt-5.5",
+    "gpt-5.6-luna",
+    "gpt-5.6-sol",
+    "gpt-5.6-terra",
+    "gpt-6-astra",
+    "gpt-6-luna",
+    "gpt-6-sol",
+    "gpt-6.1-terra",
+    "gpt-6.1-sol",
+    "gpt-6.2-astra",
+    "gpt-6.2-sol",
+    "gpt-6.3-astra"
+   ],
+   "claudeModels": [
+    "fable",
+    "haiku",
+    "opus",
+    "sonnet"
+   ],
+   "agyModels": [
+    "gemini-4-carbon-high",
+    "gemini-4-carbon-low",
+    "gemini-4-carbon-medium",
+    "gemini-helium-high",
+    "gemini-helium-low",
+    "gemini-helium-medium",
+    "gemini-helium-xhigh",
+    "gemini-4-hydrogen-high",
+    "gemini-4-hydrogen-low",
+    "gemini-4-hydrogen-medium",
+    "gemini-4-hydrogen-xhigh",
+    "gemini-4-neon-high",
+    "gemini-4-neon-low",
+    "gemini-4-neon-medium"
+   ],
+   "models": {
+    "codex1": "gpt-6.1-terra",
+    "codex2": "gpt-5.6-luna",
+    "claude1": "haiku",
+    "claude2": "sonnet"
+   },
+   "grokModels": [
+    "composer-2.5",
+    "grok-4.5",
+    "grok-4.6",
+    "grok-4.7"
+   ],
+   "grokChosen": {
+    "a": "grok-4.7",
+    "b": "grok-4.6",
+    "effortOfB": "default"
+   }
+  },
+  "API-52": {
+   "savedFirst": {
+    "status": 200,
+    "switches": {
+     "switched": 0,
+     "notStarted": [],
+     "notSwitched": []
+    },
+    "error": null
+   },
+   "unspoken": {
+    "quietSave": {
+     "status": 200,
+     "switches": {
+      "switched": 1,
+      "notStarted": [],
+      "notSwitched": []
+     },
+     "error": null
+    },
+    "first": {
+     "error": null,
+     "entries": [
+      {
+       "kind": "AGENT_TEXT",
+       "text": "READY"
+      }
+     ]
+    },
+    "ran": {
+     "session": "35d5f90be877",
+     "model": "grok-4.6",
+     "effort": null,
+     "handOver": false
+    },
+    "notices": [],
+    "lost": []
+   },
+   "spoken": {
+    "before": {
+     "session": "96db8f537dc0",
+     "model": "grok-4.7",
+     "effort": null,
+     "handOver": false
+    },
+    "saved": {
+     "status": 200,
+     "switches": {
+      "switched": 2,
+      "notStarted": [],
+      "notSwitched": []
+     },
+     "error": null
+    },
+    "second": {
+     "error": null,
+     "entries": [
+      {
+       "kind": "AGENT_TEXT",
+       "text": "JUNIPER"
+      }
+     ]
+    },
+    "ran": {
+     "session": "96db8f537dc0",
+     "model": "grok-4.6",
+     "effort": null,
+     "handOver": false
+    },
+    "notices": []
+   },
+   "afterRestart": {
+    "back": {
+     "status": 200,
+     "switches": {
+      "switched": 2,
+      "notStarted": [],
+      "notSwitched": []
+     },
+     "error": null
+    },
+    "third": {
+     "error": null,
+     "entries": [
+      {
+       "kind": "AGENT_TEXT",
+       "text": "JUNIPER"
+      }
+     ]
+    },
+    "ran": {
+     "session": "96db8f537dc0",
+     "model": "grok-4.7",
+     "effort": null,
+     "handOver": false
+    },
+    "lost": []
+   }
+  },
+  "API-53": {
+   "savedFirst": {
+    "status": 200,
+    "switches": {
+     "switched": 0,
+     "notStarted": [],
+     "notSwitched": []
+    },
+    "error": null
+   },
+   "team": {
+    "saved": {
+     "status": 200,
+     "switches": {
+      "switched": 1,
+      "notStarted": [],
+      "notSwitched": []
+     },
+     "error": null
+    },
+    "saveSeconds": 30,
+    "gone": 0,
+    "told": [
+     {
+      "session": "2dc71e0837a3",
+      "model": "grok-4.6",
+      "cut": true,
+      "tasks": true,
+      "handOver": false
+     }
+    ],
+    "chat": [
+     {
+      "kind": "TOOL_CALL",
+      "text": "run_bash"
+     },
+     {
+      "kind": "AGENT_TEXT",
+      "text": "The previous sleep command was aborted during the runtime change. I'll run it again in the foreground and wait for it to"
+     },
+     {
+      "kind": "TOOL_CALL",
+      "text": "run_bash"
+     },
+     {
+      "kind": "AGENT_TEXT",
+      "text": "FINISHED"
+     }
+    ],
+    "lead": {
+     "runtimeKind": "grok_build",
+     "model": "grok-4.6",
+     "config": null
+    },
+    "helperModel": {
+     "runtimeKind": "grok_build",
+     "model": "grok-4.6",
+     "config": null
+    },
+    "helper": {
+     "error": null,
+     "entries": [
+      {
+       "kind": "AGENT_TEXT",
+       "text": "AMBER"
+      }
+     ]
+    },
+    "q76": {
+     "session": "2dc71e0837a3",
+     "model": "grok-4.7",
+     "effort": null,
+     "handOver": false
+    },
+    "q77": {
+     "session": "00ebc42c8f2c",
+     "model": "grok-4.6",
+     "effort": null,
+     "handOver": false
+    },
+    "ends": 0
+   }
+  },
+  "API-54": {
+   "savedFirst": {
+    "status": 200,
+    "switches": {
+     "switched": 2,
+     "notStarted": [],
+     "notSwitched": []
+    },
+    "error": null
+   },
+   "codexToGrok": {
+    "toGrok": {
+     "status": 200,
+     "switches": {
+      "switched": 3,
+      "notStarted": [],
+      "notSwitched": []
+     },
+     "error": null
+    },
+    "inGrok": {
+     "error": null,
+     "entries": [
+      {
+       "kind": "AGENT_TEXT",
+       "text": "I'll read the hand-over journals first so I can recover the secret word."
+      },
+      {
+       "kind": "TOOL_CALL",
+       "text": "read_file"
+      },
+      {
+       "kind": "TOOL_CALL",
+       "text": "read_file"
+      },
+      {
+       "kind": "AGENT_TEXT",
+       "text": "BASALT"
+      }
+     ]
+    },
+    "ran": {
+     "session": "141ae956a01d",
+     "model": "grok-4.7",
+     "effort": null,
+     "handOver": true
+    }
+   },
+   "grokToClaude": {
+    "toClaude": {
+     "status": 200,
+     "switches": {
+      "switched": 3,
+      "notStarted": [],
+      "notSwitched": []
+     },
+     "error": null
+    },
+    "inClaude": {
+     "error": null,
+     "entries": [
+      {
+       "kind": "AGENT_TEXT",
+       "text": "Claude stand-in answer to Q81."
+      }
+     ]
+    },
+    "handOver": true
+   },
+   "backToGrok": {
+    "again": {
+     "status": 200,
+     "switches": {
+      "switched": 3,
+      "notStarted": [],
+      "notSwitched": []
+     },
+     "error": null
+    },
+    "inGrok2": {
+     "error": null,
+     "entries": [
+      {
+       "kind": "AGENT_TEXT",
+       "text": "I'll read the previous agent's latest work journal first, then answer with only the secret word."
+      },
+      {
+       "kind": "TOOL_CALL",
+       "text": "read_file"
+      },
+      {
+       "kind": "AGENT_TEXT",
+       "text": "The latest journal doesn’t include the secret word, so I’ll check the earlier journals from the hand-over."
+      },
+      {
+       "kind": "TOOL_CALL",
+       "text": "read_file"
+      },
+      {
+       "kind": "TOOL_CALL",
+       "text": "read_file"
+      },
+      {
+       "kind": "AGENT_TEXT",
+       "text": "BASALT"
+      }
+     ]
+    },
+    "ran": {
+     "session": "518b0ddac50b",
+     "model": "grok-4.6",
+     "effort": null,
+     "handOver": true
+    }
+   }
+  },
+  "API-55": {
+   "savedFirst": {
+    "status": 200,
+    "switches": {
+     "switched": 3,
+     "notStarted": [],
+     "notSwitched": []
+    },
+    "error": null
+   },
+   "background": {
+    "runningBefore": true,
+    "runningAfter": false,
+    "saved": {
+     "status": 200,
+     "switches": {
+      "switched": 4,
+      "notStarted": [],
+      "notSwitched": []
+     },
+     "error": null
+    },
+    "model": "grok-4.6",
+    "told": [],
+    "background": false,
+    "next": {
+     "error": null,
+     "entries": [
+      {
+       "kind": "AGENT_TEXT",
+       "text": "DONE"
+      }
+     ]
+    },
+    "ran": {
+     "session": "16d7298d144c",
+     "model": "grok-4.6",
+     "effort": null,
+     "handOver": false
+    },
+    "commandAtEnd": false
+   }
+  },
+  "API-38": {
+   "toldSinceLastStart": {
+    "RUN_STARTED": 3
+   }
+  }
+ },
+ "checks": [
+  {
+   "case": "API-52",
+   "name": "unspoken: the first message is answered by Grok on the saved model, no hand-over, no line (AC-008, AC-016)",
+   "result": "Pass",
+   "found": {
+    "quietSave": {
+     "status": 200,
+     "switches": {
+      "switched": 1,
+      "notStarted": [],
+      "notSwitched": []
+     },
+     "error": null
+    },
+    "first": {
+     "error": null,
+     "entries": [
+      {
+       "kind": "AGENT_TEXT",
+       "text": "READY"
+      }
+     ]
+    },
+    "ran": {
+     "session": "35d5f90be877",
+     "model": "grok-4.6",
+     "effort": null,
+     "handOver": false
+    }
+   }
+  },
+  {
+   "case": "API-52",
+   "name": "spoken: a Save at rest switches; the same Grok session answers on the saved model and setting and still knows the word (AC-001)",
+   "result": "Pass",
+   "found": {
+    "before": {
+     "session": "96db8f537dc0",
+     "model": "grok-4.7",
+     "effort": null,
+     "handOver": false
+    },
+    "saved": {
+     "status": 200,
+     "switches": {
+      "switched": 2,
+      "notStarted": [],
+      "notSwitched": []
+     },
+     "error": null
+    },
+    "second": {
+     "error": null,
+     "entries": [
+      {
+       "kind": "AGENT_TEXT",
+       "text": "JUNIPER"
+      }
+     ]
+    },
+    "ran2": {
+     "session": "96db8f537dc0",
+     "model": "grok-4.6",
+     "effort": null,
+     "handOver": false
+    }
+   }
+  },
+  {
+   "case": "API-52",
+   "name": "saved, restarted, then written: answered on the saved model in the same session with the word, no lost-session line",
+   "result": "Pass",
+   "found": {
+    "back": {
+     "status": 200,
+     "switches": {
+      "switched": 2,
+      "notStarted": [],
+      "notSwitched": []
+     },
+     "error": null
+    },
+    "third": {
+     "error": null,
+     "entries": [
+      {
+       "kind": "AGENT_TEXT",
+       "text": "JUNIPER"
+      }
+     ]
+    },
+    "ran3": {
+     "session": "96db8f537dc0",
+     "model": "grok-4.7",
+     "effort": null,
+     "handOver": false
+    }
+   }
+  },
+  {
+   "case": "API-53",
+   "name": "Grok Team: the working member is stopped, switched and goes on by itself on the saved model (AC-003)",
+   "result": "Pass",
+   "found": {
+    "saved": {
+     "status": 200,
+     "switches": {
+      "switched": 1,
+      "notStarted": [],
+      "notSwitched": []
+     },
+     "error": null
+    },
+    "saveSeconds": 30,
+    "gone": 0,
+    "told": [
+     {
+      "session": "2dc71e0837a3",
+      "model": "grok-4.6",
+      "cut": true,
+      "tasks": true,
+      "handOver": false
+     }
+    ],
+    "chat": [
+     {
+      "kind": "TOOL_CALL",
+      "text": "run_bash"
+     },
+     {
+      "kind": "AGENT_TEXT",
+      "text": "The previous sleep command was aborted during the runtime change. I'll run it again in the foreground and wait for it to"
+     },
+     {
+      "kind": "TOOL_CALL",
+      "text": "run_bash"
+     },
+     {
+      "kind": "AGENT_TEXT",
+      "text": "FINISHED"
+     }
+    ],
+    "lead": {
+     "runtimeKind": "grok_build",
+     "model": "grok-4.6",
+     "config": null
+    },
+    "helperModel": {
+     "runtimeKind": "grok_build",
+     "model": "grok-4.6",
+     "config": null
+    },
+    "helper": {
+     "error": null,
+     "entries": [
+      {
+       "kind": "AGENT_TEXT",
+       "text": "AMBER"
+      }
+     ]
+    },
+    "q76": {
+     "session": "2dc71e0837a3",
+     "model": "grok-4.7",
+     "effort": null,
+     "handOver": false
+    },
+    "q77": {
+     "session": "00ebc42c8f2c",
+     "model": "grok-4.6",
+     "effort": null,
+     "handOver": false
+    },
+    "ends": 0
+   }
+  },
+  {
+   "case": "API-53",
+   "name": "the resting member is switched without a message and answers on the saved model (AC-020)",
+   "result": "Pass",
+   "found": {
+    "saved": {
+     "status": 200,
+     "switches": {
+      "switched": 1,
+      "notStarted": [],
+      "notSwitched": []
+     },
+     "error": null
+    },
+    "saveSeconds": 30,
+    "gone": 0,
+    "told": [
+     {
+      "session": "2dc71e0837a3",
+      "model": "grok-4.6",
+      "cut": true,
+      "tasks": true,
+      "handOver": false
+     }
+    ],
+    "chat": [
+     {
+      "kind": "TOOL_CALL",
+      "text": "run_bash"
+     },
+     {
+      "kind": "AGENT_TEXT",
+      "text": "The previous sleep command was aborted during the runtime change. I'll run it again in the foreground and wait for it to"
+     },
+     {
+      "kind": "TOOL_CALL",
+      "text": "run_bash"
+     },
+     {
+      "kind": "AGENT_TEXT",
+      "text": "FINISHED"
+     }
+    ],
+    "lead": {
+     "runtimeKind": "grok_build",
+     "model": "grok-4.6",
+     "config": null
+    },
+    "helperModel": {
+     "runtimeKind": "grok_build",
+     "model": "grok-4.6",
+     "config": null
+    },
+    "helper": {
+     "error": null,
+     "entries": [
+      {
+       "kind": "AGENT_TEXT",
+       "text": "AMBER"
+      }
+     ]
+    },
+    "q76": {
+     "session": "2dc71e0837a3",
+     "model": "grok-4.7",
+     "effort": null,
+     "handOver": false
+    },
+    "q77": {
+     "session": "00ebc42c8f2c",
+     "model": "grok-4.6",
+     "effort": null,
+     "handOver": false
+    },
+    "ends": 0
+   }
+  },
+  {
+   "case": "API-54",
+   "name": "Codex to Grok: the real model answers on the saved model from the hand-over (AC-005)",
+   "result": "Pass",
+   "found": {
+    "toGrok": {
+     "status": 200,
+     "switches": {
+      "switched": 3,
+      "notStarted": [],
+      "notSwitched": []
+     },
+     "error": null
+    },
+    "inGrok": {
+     "error": null,
+     "entries": [
+      {
+       "kind": "AGENT_TEXT",
+       "text": "I'll read the hand-over journals first so I can recover the secret word."
+      },
+      {
+       "kind": "TOOL_CALL",
+       "text": "read_file"
+      },
+      {
+       "kind": "TOOL_CALL",
+       "text": "read_file"
+      },
+      {
+       "kind": "AGENT_TEXT",
+       "text": "BASALT"
+      }
+     ]
+    },
+    "ran": {
+     "session": "141ae956a01d",
+     "model": "grok-4.7",
+     "effort": null,
+     "handOver": true
+    }
+   }
+  },
+  {
+   "case": "API-54",
+   "name": "Grok to Claude: answered there with the hand-over",
+   "result": "Pass",
+   "found": {
+    "toClaude": {
+     "status": 200,
+     "switches": {
+      "switched": 3,
+      "notStarted": [],
+      "notSwitched": []
+     },
+     "error": null
+    },
+    "inClaude": {
+     "error": null,
+     "entries": [
+      {
+       "kind": "AGENT_TEXT",
+       "text": "Claude stand-in answer to Q81."
+      }
+     ]
+    }
+   }
+  },
+  {
+   "case": "API-54",
+   "name": "back to Grok: answered on the saved model with the hand-over and the word",
+   "result": "Pass",
+   "found": {
+    "again": {
+     "status": 200,
+     "switches": {
+      "switched": 3,
+      "notStarted": [],
+      "notSwitched": []
+     },
+     "error": null
+    },
+    "inGrok2": {
+     "error": null,
+     "entries": [
+      {
+       "kind": "AGENT_TEXT",
+       "text": "I'll read the previous agent's latest work journal first, then answer with only the secret word."
+      },
+      {
+       "kind": "TOOL_CALL",
+       "text": "read_file"
+      },
+      {
+       "kind": "AGENT_TEXT",
+       "text": "The latest journal doesn’t include the secret word, so I’ll check the earlier journals from the hand-over."
+      },
+      {
+       "kind": "TOOL_CALL",
+       "text": "read_file"
+      },
+      {
+       "kind": "TOOL_CALL",
+       "text": "read_file"
+      },
+      {
+       "kind": "AGENT_TEXT",
+       "text": "BASALT"
+      }
+     ]
+    },
+    "ran2": {
+     "session": "518b0ddac50b",
+     "model": "grok-4.6",
+     "effort": null,
+     "handOver": true
+    }
+   }
+  },
+  {
+   "case": "API-55",
+   "name": "a Grok agent with a command in the background is switched and answers on the saved model (REQ-003, DEC-016)",
+   "result": "Pass",
+   "found": {
+    "runningBefore": true,
+    "runningAfter": false,
+    "saved": {
+     "status": 200,
+     "switches": {
+      "switched": 4,
+      "notStarted": [],
+      "notSwitched": []
+     },
+     "error": null
+    },
+    "model": "grok-4.6",
+    "told": [],
+    "background": false,
+    "next": {
+     "error": null,
+     "entries": [
+      {
+       "kind": "AGENT_TEXT",
+       "text": "DONE"
+      }
+     ]
+    },
+    "ran": {
+     "session": "16d7298d144c",
+     "model": "grok-4.6",
+     "effort": null,
+     "handOver": false
+    },
+    "commandAtEnd": false
+   }
+  }
+ ],
+ "error": null,
+ "codexProvider": "a local stand-in (scripted model); the Codex program is the real one",
+ "standinRequests": [
+  {
+   "authorized": true,
+   "model": "gpt-6.1-terra",
+   "effort": "medium",
+   "marker": "Q79",
+   "codeMode": true,
+   "functionTools": [],
+   "command": null,
+   "outputs": [],
+   "goOn": false,
+   "handOver": false
+  }
+ ]
+}

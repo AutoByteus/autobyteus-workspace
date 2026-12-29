@@ -16,7 +16,6 @@ import type {
   ApplicationLaunchOverrideStore,
   StoredApplicationLaunchOverride,
 } from "../../application-orchestration/stores/application-launch-override-store.js";
-import { ApplicationLaunchHostCapabilityValidator } from "./application-launch-host-capability-validator.js";
 import {
   ApplicationLaunchResourceBaselineBuilder,
   ApplicationLaunchResourceBaselineError,
@@ -50,17 +49,33 @@ type StoredEvaluation = {
   issues: ApplicationLaunchIssue[];
 };
 
+/** What a save asks of the models. Configure's Save requires that each can be used now; a pick's save does not. */
+export type ApplicationLaunchModelCheck = Readonly<{ requireUsableModels: boolean }>;
+
+/** What a Save or Reset stored: the view after it, and the entry's effective launch before and after (autobyteus-98). */
+export type ApplicationLaunchSaved = Readonly<{
+  view: ApplicationLaunchConfigurationView;
+  slot: ApplicationExecutionResourceSlotDeclaration;
+  /** `null`: the launch before can't be read (an invalid saved choice). */
+  before: ApplicationEffectiveLaunchConfiguration | null;
+  /** `null`: there is no launch a conversation could be switched to. */
+  after: ApplicationEffectiveLaunchConfiguration | null;
+}>;
+
 export class ApplicationLaunchConfigurationService {
   constructor(private readonly dependencies: {
     applicationBundleService: ApplicationBundleService;
     overrideStore: ApplicationLaunchOverrideStore;
     executionResourceResolver: ApplicationExecutionResourceResolver;
     baselineBuilder: ApplicationLaunchResourceBaselineBuilder;
-    hostCapabilityValidator: ApplicationLaunchHostCapabilityValidator;
     currentModelSelectionPolicy: ApplicationCurrentModelSelectionPolicy;
     resolveWorkspaceRootPath: (applicationId: string) => string;
   }) {}
 
+  /**
+   * What is saved for the application's entries, and whether that is valid. It reads this computer's disk only and asks
+   * no agent runtime: whether a runtime can run an agent, the agent's start or turn says (autobyteus-68).
+   */
   async getApplicationLaunchConfigurationView(
     applicationId: string,
   ): Promise<ApplicationLaunchConfigurationView> {
@@ -106,27 +121,14 @@ export class ApplicationLaunchConfigurationService {
     if (hasInvalidPackage) {
       readiness = { status: "INVALID_PACKAGE", issues: packageIssues };
     } else {
-      // Every agent or team the application lists is always used, so every one must be runnable.
-      const hostIssues = views.flatMap((view) => view.issues);
-      for (const view of views) {
-        if (view.effectiveConfiguration && view.issues.length === 0) {
-          const capabilityIssues = await this.dependencies.hostCapabilityValidator
-            .validate(view.effectiveConfiguration);
-          view.issues.push(...capabilityIssues);
-          hostIssues.push(...capabilityIssues);
-        }
-      }
-      const missingConfiguration = views.some((view) => !view.effectiveConfiguration);
-      readiness = hostIssues.length > 0 || missingConfiguration
-        ? { status: "HOST_REQUIREMENT_MISSING", issues: hostIssues }
+      // Every agent or team the application lists is always used, so every saved choice must be valid.
+      const issues = views.flatMap((view) => view.issues);
+      readiness = issues.length > 0 || views.some((view) => !view.effectiveConfiguration)
+        ? { status: "HOST_REQUIREMENT_MISSING", issues }
         : { status: "RUNNABLE", issues: [] };
     }
     // Record L (autobyteus-732, SR-009): the default folder, also while a custom folder is saved.
     return { applicationId, slots: views, readiness, defaultWorkspaceRootPath: this.dependencies.resolveWorkspaceRootPath(applicationId) };
-  }
-
-  async evaluateApplicationReadiness(applicationId: string): Promise<ApplicationLaunchReadiness> {
-    return (await this.getApplicationLaunchConfigurationView(applicationId)).readiness;
   }
 
   async requireRunnableConfiguration(
@@ -141,11 +143,19 @@ export class ApplicationLaunchConfigurationService {
     return structuredClone(slot.effectiveConfiguration);
   }
 
+  /** The launch Configure gives the entry now, or `null` when there is none that can be used (autobyteus-98). */
+  async getEffectiveLaunch(applicationId: string, slotKey: string): Promise<ApplicationEffectiveLaunchConfiguration | null> {
+    const slot = await this.requireDeclaredSlot(applicationId, slotKey);
+    const { baseline } = await this.buildPackageBaseline(applicationId, slot);
+    return baseline ? this.effectiveLaunchOf(applicationId, slot, baseline) : null;
+  }
+
   async upsertOverride(
     applicationId: string,
     slotKey: string,
     input: { launchOverride?: ApplicationLaunchOverride | null },
-  ): Promise<ApplicationLaunchConfigurationView> {
+    modelCheck: ApplicationLaunchModelCheck,
+  ): Promise<ApplicationLaunchSaved> {
     const slot = await this.requireDeclaredSlot(applicationId, slotKey);
     const packageResult = await this.buildPackageBaseline(applicationId, slot);
     if (!packageResult.baseline) {
@@ -169,21 +179,39 @@ export class ApplicationLaunchConfigurationService {
         issues: evaluation.issues,
       });
     }
-    if (evaluation.effectiveConfiguration) await requireApplicationCurrentModelSelections(
+    if (modelCheck.requireUsableModels && evaluation.effectiveConfiguration) await requireApplicationCurrentModelSelections(
       this.dependencies.currentModelSelectionPolicy, evaluation.effectiveConfiguration,
     );
+    const before = await this.effectiveLaunchOf(applicationId, slot, packageResult.baseline);
     await this.dependencies.overrideStore.upsertOverride(applicationId, {
       slotKey: stored.slotKey,
       launchOverride: evaluation.savedOverride?.launchOverride ?? null,
       updatedAt: stored.updatedAt,
     });
-    return this.getApplicationLaunchConfigurationView(applicationId);
+    const view = await this.getApplicationLaunchConfigurationView(applicationId);
+    return { view, slot, before, after: evaluation.effectiveConfiguration };
   }
 
-  async removeOverride(applicationId: string, slotKey: string): Promise<ApplicationLaunchConfigurationView> {
+  async removeOverride(applicationId: string, slotKey: string): Promise<ApplicationLaunchSaved> {
     const slot = await this.requireDeclaredSlot(applicationId, slotKey);
+    // A Reset also works while the package is invalid; there is then no launch to switch a conversation to.
+    const { baseline } = await this.buildPackageBaseline(applicationId, slot);
+    const before = baseline ? await this.effectiveLaunchOf(applicationId, slot, baseline) : null;
     await this.dependencies.overrideStore.removeOverride(applicationId, slot.slotKey);
-    return this.getApplicationLaunchConfigurationView(applicationId);
+    const after = baseline
+      ? (await this.evaluateStoredOverride(applicationId, slot, baseline, null)).effectiveConfiguration
+      : null;
+    return { view: await this.getApplicationLaunchConfigurationView(applicationId), slot, before, after };
+  }
+
+  /** The entry's saved choice over the application's own values, as it is stored now. */
+  private async effectiveLaunchOf(
+    applicationId: string,
+    slot: ApplicationExecutionResourceSlotDeclaration,
+    baseline: ApplicationResolvedResourceLaunchBaseline,
+  ): Promise<ApplicationEffectiveLaunchConfiguration | null> {
+    const stored = await this.dependencies.overrideStore.getOverride(applicationId, slot.slotKey);
+    return (await this.evaluateStoredOverride(applicationId, slot, baseline, stored)).effectiveConfiguration;
   }
 
   private async getDeclaredSlots(

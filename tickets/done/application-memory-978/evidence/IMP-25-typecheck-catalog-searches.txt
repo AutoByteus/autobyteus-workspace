@@ -1,0 +1,32 @@
+Check: IMP-25
+Commit: 433d5ed64e plus the IR-004 working tree (as later committed)
+Date: 2026-12-27
+Environment: macOS (Darwin 25.6.0), Node v22.23.1, pnpm 10.28.2; the worktree path is written as <worktree>
+
+## Server typecheck (node ./scripts/typecheck.mjs, in autobyteus-server-ts); the new test file is among the test files
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 10.0s
+[typecheck] server tests (tsconfig.tests.json): 712 errors, exit 2, 32.6s
+[typecheck] production errors: 0; test-file errors: 712 in 242 files (baseline 712 in 242 files)
+[typecheck] PASS
+
+$ pnpm check:test-catalog
+> autobyteus-workspace@ check:test-catalog <worktree>
+> node scripts/test-catalog/check.mjs
+check:test-catalog: 3738 test files in 66 groups, 720 folder lines; OK
+exit 0
+
+## Old wording in the documents and sources (git grep -niP, tickets left out)
+$ git grep -niP "continued conversation and a new one both" -- ':!tickets'
+(no match)
+$ git grep -niP "searches every agent.s semantic memory" -- ':!tickets'
+(no match)
+$ git grep -niP "Antigravity run keeps the folders" -- ':!tickets'
+(no match)
+$ git grep -niP "restore where the runtime composes again" -- ':!tickets'
+(no match)
+$ git grep -niP "agents start on the new texts" -- ':!tickets'
+(no match)
+$ git grep -niP "Grok Build and Antigravity take instructions only" -- ':!tickets'
+(no match)
+$ the same search finds a phrase where it is known to be (control):
+autobyteus-server-ts/docs/modules/agent_memory.md:230:  Antigravity and Grok Build keep them for the whole conversation;

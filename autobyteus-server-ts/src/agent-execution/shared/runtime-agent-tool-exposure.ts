@@ -38,6 +38,11 @@ const asTrimmedToolName = (value: unknown): string | null =>
 
 export type RuntimeAgentToolExposure = {
   requestedToolNames: string[];
+  /**
+   * The extensions the definition has ticked, in that order: the run also gets their tools whose names none of its own
+   * tools has. Which tools those are is read from the Agent Kits when tools are resolved, never stored.
+   */
+  extensionIds: string[];
   enabledBrowserToolNames: string[];
   enabledMediaToolNames: string[];
   enabledTaskDelegationToolNames: string[];
@@ -62,6 +67,9 @@ export const isSameRuntimeAgentToolExposure = (
   const rightNames = [...new Set(right.requestedToolNames)].sort();
   return leftNames.length === rightNames.length
     && leftNames.every((name, index) => name === rightNames[index])
+    // The order of the ticks decides which of two extensions gets a name.
+    && left.extensionIds.length === right.extensionIds.length
+    && left.extensionIds.every((id, index) => id === right.extensionIds[index])
     && left.sendMessageToEnabled === right.sendMessageToEnabled
     && left.getHandoffRulesEnabled === right.getHandoffRulesEnabled
     && left.publishArtifactsEnabled === right.publishArtifactsEnabled
@@ -70,14 +78,29 @@ export const isSameRuntimeAgentToolExposure = (
     && left.listRunningAgentsEnabled === right.listRunningAgentsEnabled;
 };
 
-export const resolveRuntimeAgentToolExposure = (agentDefinition: {
+/** The tool names a run selects: the agent's own, then its Team's as the Team has them now. */
+export const selectedToolNames = async (
+  ownToolNames: readonly string[] | null | undefined,
+  memberExecutionContext: MemberExecutionContext | null | undefined,
+): Promise<string[]> => [
+  ...(ownToolNames ?? []),
+  ...(memberExecutionContext?.teamToolNames ? await memberExecutionContext.teamToolNames() : []),
+];
+
+export const resolveRuntimeAgentToolExposure = async (agentDefinition: {
   toolNames?: string[] | null;
-} | null, memberExecutionContext?: MemberExecutionContext | null): RuntimeAgentToolExposure =>
-  buildRuntimeAgentToolExposure(agentDefinition?.toolNames ?? null, memberExecutionContext);
+  extensionIds?: readonly string[] | null;
+} | null, memberExecutionContext?: MemberExecutionContext | null): Promise<RuntimeAgentToolExposure> =>
+  buildRuntimeAgentToolExposure(
+    await selectedToolNames(agentDefinition?.toolNames, memberExecutionContext),
+    memberExecutionContext,
+    agentDefinition?.extensionIds,
+  );
 
 export const buildRuntimeAgentToolExposure = (
   toolNames: Iterable<unknown> | null | undefined,
   memberExecutionContext?: MemberExecutionContext | null,
+  extensionIds?: readonly string[] | null,
 ): RuntimeAgentToolExposure => {
   const normalizedConfiguredNames = Array.from(toolNames ?? [])
     .map((value) => asTrimmedToolName(value))
@@ -91,6 +114,7 @@ export const buildRuntimeAgentToolExposure = (
 
   return {
     requestedToolNames,
+    extensionIds: Array.from(new Set(extensionIds ?? [])),
     enabledBrowserToolNames: requestedToolNames.filter((toolName) =>
       BROWSER_TOOL_NAMES.has(toolName),
     ),

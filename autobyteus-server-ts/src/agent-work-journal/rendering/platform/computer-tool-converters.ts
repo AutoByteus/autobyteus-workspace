@@ -1,7 +1,10 @@
 import { asText } from "../command-text.js";
 import { actionLine, readLine, textItems, type PlatformToolConverter } from "./platform-line-parts.js";
 
-/** The computer tools (autobyteus-739, 808, 910): create, run a command in, stop, remove and list computers. */
+/**
+ * The computer tools (autobyteus-739, 808, 910): create, run a command in, stop, remove and list computers. The Computer
+ * Engine extension declares them (autobyteus-961); their names are its role's contract, so their lines are written here.
+ */
 
 const createComputer: PlatformToolConverter = (call, result) => {
   const autobyteus = call.args.autobyteus && typeof call.args.autobyteus === "object"

@@ -1,0 +1,11 @@
+# command: pnpm -C autobyteus-web guard:web-boundary
+# directory: 
+# commit: b308d48bb1
+# date: 2026-12-25T21:08:40Z
+# load: 12.70 10.64 11.10
+
+> autobyteus@1.5.21-beta.10 guard:web-boundary /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-925-message-to-busy-agent/autobyteus-web
+> node ./scripts/guard-web-boundary.mjs
+
+[guard:web-boundary] Passed.
+===== exit 0

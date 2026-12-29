@@ -1,0 +1,346 @@
+{
+ "check": "API-39 control: the base build restarted on its own data (in this run that restart came before this build's start, so the later checks do not count)",
+ "command": "upgrade.mjs with a restart of the base build before this build",
+ "commit": "c825dd44bc",
+ "environment": "Ubuntu 26.04, Node 22; base 9f784903c0 build, then the code head, one data folder",
+ "date": "2026-12-27 03:23",
+ "startedAt": "2026-12-27T02:19:14.425Z",
+ "steps": {
+  "dist apply": "dist now holds the 9f784903c0 versions of 25 files",
+  "base save A": {
+   "agent": {
+    "status": 200,
+    "switches": null,
+    "error": null
+   },
+   "team": {
+    "status": 200,
+    "switches": null,
+    "error": null
+   }
+  },
+  "base: a Save": {
+   "agent": {
+    "status": 200,
+    "switches": null,
+    "error": null
+   },
+   "team": {
+    "status": 200,
+    "switches": null,
+    "error": null
+   }
+  },
+  "base: conversations after that Save": {
+   "failed": {
+    "binding": "FAILED",
+    "ended": true,
+    "working": false,
+    "runtime": "codex_app_server",
+    "model": "gpt-e2e",
+    "notices": 0
+   },
+   "spoken": {
+    "binding": "ATTACHED",
+    "ended": false,
+    "working": false,
+    "runtime": "autobyteus",
+    "model": "switch-first",
+    "notices": 0
+   },
+   "unspoken": {
+    "binding": "ATTACHED",
+    "ended": false,
+    "working": false,
+    "runtime": "autobyteus",
+    "model": "switch-first",
+    "notices": 0
+   },
+   "team": {
+    "binding": "ATTACHED",
+    "ended": false,
+    "working": false,
+    "runtime": "autobyteus",
+    "model": "switch-first",
+    "notices": 0
+   }
+  },
+  "base: tables": [
+   "__autobyteus_app_migrations",
+   "__autobyteus_execution_event_dispatch_cursor",
+   "__autobyteus_execution_event_journal",
+   "__autobyteus_publication_dispatch_cursor",
+   "__autobyteus_publication_journal",
+   "__autobyteus_resource_configurations",
+   "__autobyteus_run_binding_members",
+   "__autobyteus_run_bindings",
+   "__autobyteus_session_index",
+   "__autobyteus_session_projection",
+   "__autobyteus_storage_meta"
+  ],
+  "base: conversations after its own restart": {
+   "failed": {
+    "binding": "ATTACHED",
+    "ended": false,
+    "working": false,
+    "runtime": "codex_app_server",
+    "model": "gpt-e2e",
+    "notices": 0
+   },
+   "spoken": {
+    "binding": "ATTACHED",
+    "ended": false,
+    "working": false,
+    "runtime": "autobyteus",
+    "model": "switch-first",
+    "notices": 0
+   },
+   "unspoken": {
+    "binding": "ORPHANED",
+    "readError": "{\"code\":\"TARGET_NOT_AVAILABLE\",\"message\":\"The application agent target is not available.\"}"
+   },
+   "team": {
+    "binding": "ATTACHED",
+    "ended": false,
+    "working": false,
+    "runtime": "autobyteus",
+    "model": "switch-first",
+    "notices": 0
+   }
+  },
+  "dist restore": "dist restored: 25 files, checksums equal",
+  "new: at start": {
+   "failed": {
+    "binding": "ATTACHED",
+    "ended": false,
+    "working": false,
+    "runtime": "codex_app_server",
+    "model": "gpt-e2e",
+    "notices": 0
+   },
+   "spoken": {
+    "binding": "ATTACHED",
+    "ended": false,
+    "working": false,
+    "runtime": "autobyteus",
+    "model": "switch-first",
+    "notices": 0
+   },
+   "unspoken": {
+    "binding": "ORPHANED",
+    "readError": "{\"code\":\"TARGET_NOT_AVAILABLE\",\"message\":\"The application agent target is not available.\"}"
+   },
+   "team": {
+    "binding": "ATTACHED",
+    "ended": false,
+    "working": false,
+    "runtime": "autobyteus",
+    "model": "switch-first",
+    "notices": 0
+   }
+  },
+  "new: the stored value saved again": {
+   "agent": {
+    "status": 200,
+    "switches": {
+     "switched": 0,
+     "waiting": 0,
+     "notSwitched": []
+    },
+    "error": null
+   },
+   "team": {
+    "status": 200,
+    "switches": {
+     "switched": 0,
+     "waiting": 0,
+     "notSwitched": []
+    },
+    "error": null
+   }
+  },
+  "new: Save of another model": {
+   "agent": {
+    "status": 200,
+    "switches": {
+     "switched": 2,
+     "waiting": 0,
+     "notSwitched": []
+    },
+    "error": null
+   },
+   "team": {
+    "status": 200,
+    "switches": {
+     "switched": 1,
+     "waiting": 0,
+     "notSwitched": []
+    },
+    "error": null
+   }
+  }
+ },
+ "checks": [
+  {
+   "name": "the base build answers a Save without switching anything (control)",
+   "result": "Pass",
+   "found": {
+    "failed": {
+     "binding": "FAILED",
+     "ended": true,
+     "working": false,
+     "runtime": "codex_app_server",
+     "model": "gpt-e2e",
+     "notices": 0
+    },
+    "spoken": {
+     "binding": "ATTACHED",
+     "ended": false,
+     "working": false,
+     "runtime": "autobyteus",
+     "model": "switch-first",
+     "notices": 0
+    },
+    "unspoken": {
+     "binding": "ATTACHED",
+     "ended": false,
+     "working": false,
+     "runtime": "autobyteus",
+     "model": "switch-first",
+     "notices": 0
+    },
+    "team": {
+     "binding": "ATTACHED",
+     "ended": false,
+     "working": false,
+     "runtime": "autobyteus",
+     "model": "switch-first",
+     "notices": 0
+    }
+   }
+  },
+  {
+   "name": "at start nothing switches by itself: what the base build could read after its restart reads the same here",
+   "result": "Fail",
+   "found": {
+    "base": {
+     "failed": {
+      "binding": "ATTACHED",
+      "ended": false,
+      "working": false,
+      "runtime": "codex_app_server",
+      "model": "gpt-e2e",
+      "notices": 0
+     },
+     "spoken": {
+      "binding": "ATTACHED",
+      "ended": false,
+      "working": false,
+      "runtime": "autobyteus",
+      "model": "switch-first",
+      "notices": 0
+     },
+     "unspoken": {
+      "binding": "ORPHANED",
+      "readError": "{\"code\":\"TARGET_NOT_AVAILABLE\",\"message\":\"The application agent target is not available.\"}"
+     },
+     "team": {
+      "binding": "ATTACHED",
+      "ended": false,
+      "working": false,
+      "runtime": "autobyteus",
+      "model": "switch-first",
+      "notices": 0
+     }
+    },
+    "thisBuild": {
+     "failed": {
+      "binding": "ATTACHED",
+      "ended": false,
+      "working": false,
+      "runtime": "codex_app_server",
+      "model": "gpt-e2e",
+      "notices": 0
+     },
+     "spoken": {
+      "binding": "ATTACHED",
+      "ended": false,
+      "working": false,
+      "runtime": "autobyteus",
+      "model": "switch-first",
+      "notices": 0
+     },
+     "unspoken": {
+      "binding": "ORPHANED",
+      "readError": "{\"code\":\"TARGET_NOT_AVAILABLE\",\"message\":\"The application agent target is not available.\"}"
+     },
+     "team": {
+      "binding": "ATTACHED",
+      "ended": false,
+      "working": false,
+      "runtime": "autobyteus",
+      "model": "switch-first",
+      "notices": 0
+     }
+    }
+   }
+  },
+  {
+   "name": "saving the value already stored changes nothing, so it switches nothing (REQ-001: a Save that changes)",
+   "result": "Fail",
+   "found": {
+    "resaved": {
+     "agent": {
+      "status": 200,
+      "switches": {
+       "switched": 0,
+       "waiting": 0,
+       "notSwitched": []
+      },
+      "error": null
+     },
+     "team": {
+      "status": 200,
+      "switches": {
+       "switched": 0,
+       "waiting": 0,
+       "notSwitched": []
+      },
+      "error": null
+     }
+    },
+    "afterResave": {
+     "failed": {
+      "binding": "ATTACHED",
+      "ended": false,
+      "working": false,
+      "runtime": "codex_app_server",
+      "model": "gpt-e2e",
+      "notices": 0
+     },
+     "spoken": {
+      "binding": "ATTACHED",
+      "ended": false,
+      "working": false,
+      "runtime": "autobyteus",
+      "model": "switch-first",
+      "notices": 0
+     },
+     "unspoken": {
+      "binding": "ORPHANED",
+      "readError": "{\"code\":\"TARGET_NOT_AVAILABLE\",\"message\":\"The application agent target is not available.\"}"
+     },
+     "team": {
+      "binding": "ATTACHED",
+      "ended": false,
+      "working": false,
+      "runtime": "autobyteus",
+      "model": "switch-first",
+      "notices": 0
+     }
+    }
+   }
+  }
+ ],
+ "error": "Error: Timed out: all on the third model; last false\n    at until (file://~/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-98-configure-switches-running/tickets/in-progress/configure-switches-running-98/probes/api-e2e/upgrade.mjs:43:38)\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async main (file://~/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-98-configure-switches-running/tickets/in-progress/configure-switches-running-98/probes/api-e2e/upgrade.mjs:197:3)\n    at async file://~/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-98-configure-switches-running/tickets/in-progress/configure-switches-running-98/probes/api-e2e/upgrade.mjs:222:7"
+}

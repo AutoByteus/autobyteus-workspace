@@ -1,0 +1,10 @@
+Check: IMP-20
+Command: bash /tmp/ab925-core.sh
+Commit: 8fbe5f2553 (changed tracked files outside the ticket folder: 0)
+Environment: macOS 26.7.5 (Darwin 25.6.0), Node v22.23.1, pnpm 10.28.2; load  23.29 31.78 29.21 
+Date: 2026-12-24
+----
+ Test Files  48 passed | 18 skipped (66)
+      Tests  354 passed | 27 skipped (381)
+vitest exit 0
+---- exit 0 after 98 s

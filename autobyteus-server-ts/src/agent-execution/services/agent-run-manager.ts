@@ -5,7 +5,7 @@ import type {
   PreparedAgentRunTermination,
 } from "../domain/prepared-agent-run-termination.js";
 import { AgentRunContext, type RuntimeAgentRunContext } from "../domain/agent-run-context.js";
-import { AgentRunConfig } from "../domain/agent-run-config.js";
+import { AgentRunConfig, profileKindOf, type AgentRunExecutionProfileKind } from "../domain/agent-run-config.js";
 import {
   AgentCreationError,
   AgentRunActivationError,
@@ -15,9 +15,7 @@ import {
 } from "../errors.js";
 import {
   ApplicationExecutionUnavailableError,
-  profileKindOf,
   type AgentRunExecutionProfile,
-  type AgentRunExecutionProfileKind,
 } from "../runtime/agent-run-execution-profile.js";
 import {
   AgentRunActivationRegistry,
@@ -30,8 +28,11 @@ import { buildAgentRunRestoreRuntimeContext } from "./agent-run-restore-context-
 
 const logger = console;
 
-/** How long an account change waits for a program to answer the interrupt of its turn. */
-const ACCOUNT_CHANGE_INTERRUPT_LIMIT_MS = 10_000;
+/**
+ * How long a stop waits for a program to answer the interrupt of its turn: a run that is to go on (an account change, a
+ * switch of a run at work), and a member stopped by the person or for a save.
+ */
+const INTERRUPT_LIMIT_MS = 10_000;
 
 const normalizeRequiredRunId = (runId: string): string => {
   const normalized = runId.trim();
@@ -317,16 +318,19 @@ export class AgentRunManager {
     }
   }
 
-  /** Stops a run whose account changed: its turn is interrupted, then its runtime released, also when the interrupt went unanswered. */
-  async stopForAccountChange(run: AgentRun): Promise<boolean> {
-    await this.interruptForAccountChange(run);
+  /**
+   * Stops a run that is to go on: its turn is interrupted, then its runtime released, also when the interrupt went
+   * unanswered. For an account change, and for a switch of a run at work (autobyteus-98).
+   */
+  async interruptAndRelease(run: AgentRun): Promise<boolean> {
+    await this.interruptWithLimit(run);
     return (await this.releaseExactRun(run)).accepted;
   }
 
   /** Closes the run's input and interrupts its turn; waits a bounded time for the answer of the program. */
-  async interruptForAccountChange(run: AgentRun): Promise<void> {
+  async interruptWithLimit(run: AgentRun): Promise<void> {
     let timer: NodeJS.Timeout | undefined;
-    const limit = new Promise<void>((resolve) => { timer = setTimeout(resolve, ACCOUNT_CHANGE_INTERRUPT_LIMIT_MS); });
+    const limit = new Promise<void>((resolve) => { timer = setTimeout(resolve, INTERRUPT_LIMIT_MS); });
     try {
       await Promise.race([run.fenceInputAndInterruptForRootShutdown().then(() => undefined, () => undefined), limit]);
     } finally { clearTimeout(timer); }
@@ -412,8 +416,9 @@ export class AgentRunManager {
 
   /**
    * Exact-releases the run for this id that went offline and still owes its release, proving its
-   * runtime stopped before a replacement may be claimed. No-op when nothing is owed; never touches
-   * a published run. Every failure is retryable: a later call joins or repeats the same release.
+   * runtime stopped before a replacement may be claimed. No-op when nothing is owed; a published run
+   * only when its stop is under way and its runtime has ended. Every failure is retryable: a later
+   * call joins or repeats the same release.
    */
   async releaseRetiredRun(runId: string): Promise<void> {
     const retiredRun = this.activationRegistry.getRetiredRun(normalizeRequiredRunId(runId));

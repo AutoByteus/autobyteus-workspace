@@ -129,7 +129,7 @@ describe('NodeConnectService (design DS-003)', () => {
     it('is kept on a timeout, a refused connection, a 5xx, 401 without the code, 403 or 200', async () => {
       const timeout = Object.assign(new Error('timeout'), { name: 'TimeoutError' })
       for (const answer of [() => Promise.reject(timeout), () => Promise.reject(new Error('net::ERR_CONNECTION_REFUSED')),
-        () => respond(503, { code: 'NODE_IDENTITY_NOT_MIGRATED' }), () => respond(500, { code: 'NODE_CREDENTIAL_INVALID' }),
+        () => respond(503, null), () => respond(500, { code: 'NODE_CREDENTIAL_INVALID' }),
         () => respond(401, { code: 'NODE_CREDENTIAL_REQUIRED' }), () => respond(401, null), () => respond(403, { code: 'NODE_ROUTE_NOT_PERMITTED' }),
         () => respond(200, { credentials: [] })]) {
         const f = await connected(answer as () => ReturnType<NodeAccessFetch>)

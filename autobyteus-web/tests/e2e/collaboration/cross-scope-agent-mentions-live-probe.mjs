@@ -990,8 +990,8 @@ const ownedRuntimePids = () => {
   while (grew) { grew = false; for (const row of rows) if (tree.has(row.ppid) && !tree.has(row.pid)) { tree.add(row.pid); grew = true } }
   return new Set(rows.filter((row) => tree.has(row.pid) && row.pid !== backend.pid && /(^|\/)(claude|codex|agy|grok)(\s|$)/.test(row.command)).map((row) => row.pid))
 }
-// A host "crash" leaves the run inactive only where run liveness follows the runtime process (AGY:
-// isActive = active && processAlive). Claude resumes a dead CLI lazily and Codex shares one app server.
+// A host "crash" leaves the run inactive only where a runtime program that exits by itself ends the run (AGY;
+// its Stop does not). Claude resumes a dead CLI lazily and Codex shares one app server.
 const CRASH_RUNTIMES = new Set(['antigravity_cli'])
 const crashNotApplicable = () => (CRASH_RUNTIMES.has(runtime) ? null
   : { notApplicable: `host-crash cases need a process-bound runtime; run with --runtime antigravity_cli --cases L01,L02 (current: ${runtime})` })

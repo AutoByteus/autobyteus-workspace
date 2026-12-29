@@ -8,13 +8,23 @@ import { isNeedsConnectingClose } from '~/utils/nodeCredentialRefusal';
  * - the node desktop (the agent's virtual desktop inside a Docker node): `GET <rest>/node-desktop` → `{ available }`,
  *   stream `<nodeDesktopWs>?mode=view|control[&access_token=]`;
  * - a computer's screen (its list is `utils/computersClient.ts`'s), stream
- *   `<computerDesktopWs>?computerId=<id>&mode=view|control[&access_token=]`.
- * Only this file knows the routes, their queries and their close codes.
+ *   `<computerDesktopWs>?computerId=<id>&mode=view|control[&access_token=]`;
+ * - a computer of an open application, through its page: `<the page's stream address>?mode=view|control`. The address is
+ *   under the page's path (`utils/application/applicationHostTransport.ts` builds it) and holds the page pass, which is
+ *   the credential: no `access_token` goes beside it, and the address is never logged (autobyteus-986).
+ * Only this file knows the queries and close codes of these streams, and the routes of the first two.
  */
 export type DesktopMode = 'view' | 'control';
 
-/** Which screen a viewer shows: the node desktop or one computer's. */
-export type DesktopTarget = Readonly<{ kind: 'node' }> | Readonly<{ kind: 'computer'; computerId: string }>;
+/** A desktop of the node itself: its node desktop or one of its computers. */
+export type NodeDesktopTarget =
+  | Readonly<{ kind: 'node' }>
+  | Readonly<{ kind: 'computer'; computerId: string }>;
+
+/** Which screen a viewer shows: a desktop of the node, or an application's computer at its page's address. */
+export type DesktopTarget =
+  | NodeDesktopTarget
+  | Readonly<{ kind: 'application-computer'; streamUrl: string }>;
 
 /** `gone`: the computer was removed (or is not ready); its tile has nothing more to show. */
 export type DesktopViewerState = 'not-allowed' | 'unavailable' | 'gone' | 'too-many' | 'disconnected' | 'unreachable' | 'closed';
@@ -22,7 +32,7 @@ export type DesktopViewerState = 'not-allowed' | 'unavailable' | 'gone' | 'too-m
 /** How a stream ended: the viewer state and the localization key of the text the viewer shows. */
 export type DesktopStreamEnd = Readonly<{ state: DesktopViewerState; messageKey: string }>;
 
-export const NODE_DESKTOP_TARGET: DesktopTarget = Object.freeze({ kind: 'node' });
+export const NODE_DESKTOP_TARGET: NodeDesktopTarget = Object.freeze({ kind: 'node' });
 
 const MESSAGE_KEY_PREFIX = 'workspace.components.workspace.tools.DesktopTile';
 
@@ -46,6 +56,11 @@ export function desktopStreamUrl(
   mode: DesktopMode,
   credential: string | null,
 ): string {
+  if (target.kind === 'application-computer') {
+    const pageStream = new URL(target.streamUrl);
+    pageStream.searchParams.set('mode', mode);
+    return pageStream.toString();
+  }
   const url = new URL(target.kind === 'node' ? endpoints.nodeDesktopWs : endpoints.computerDesktopWs);
   if (target.kind === 'computer') url.searchParams.set('computerId', target.computerId);
   url.searchParams.set('mode', mode);

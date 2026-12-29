@@ -1,0 +1,18 @@
+API-07 (round 3), iPhone 17 simulator, iOS 26.5, product phone bundle built from e373138023, real computers on the test node.
+Run: /tmp/a986-api/ios-run.sh <name> lan "Computer Desk" current <computer> <test> (test harness: Tmp986UITests, copied into evidence).
+Look for: each 'Test Case ... passed'; the screenshots API-07-r3-ios-12/13/14/15 show what the phone showed.
+Order note: r3-removed (testG) first failed 'the page lists its computer': testH's node restart had removed the computer, as the product does;
+the page showed 'removed (node_restarted)' and 'No computers yet. Ask the agent to use one.' It passed on a new computer (r3-removed2).
+
+== r3-restart ==
+MARK 1798466113703 node restart: viewer closed=true open streams=[]
+Test Case '-[AutoByteusMobileUITests.Tmp986UITests testHTheNodeRestartsWhileItIsWatched]' passed (26.558 seconds).
+** TEST EXECUTE SUCCEEDED **
+== r3-removed2 ==
+MARK 1798466363960 destroy_computer ok=Optional(1)
+Test Case '-[AutoByteusMobileUITests.Tmp986UITests testGTheAgentRemovesTheComputerWhileItIsWatched]' passed (18.405 seconds).
+** TEST EXECUTE SUCCEEDED **
+== r3-phone ==
+MARK 1798466392561 remove phones: (
+Test Case '-[AutoByteusMobileUITests.Tmp986UITests testIRemovingThePhoneWhileItIsWatched]' passed (18.804 seconds).
+** TEST EXECUTE SUCCEEDED **

@@ -1,0 +1,14 @@
+# check: IMP-20
+# command: env -i ... RUN_COMPUTER_ENGINE_LIVE_E2E=1 ... caffeinate -i pnpm -C autobyteus-server-ts exec vitest run tests/e2e/computers/zz-update-961.e2e.test.ts --no-watch (temporary case: IMP-20-temporary-case.ts.txt)
+# commit: server d3ad6cc557 (APFS clone, built), extensions fa44233 as 2.0.0 and ae4dba9 (released 1.0.0, empty skills folder added for the test packer)
+# environment: macOS (Darwin 25.6.0, arm64), Node 22.23.1, pnpm 10.28.2
+# date: 2026-12-26T10:01:31+0100
+
+==== excerpt of logs/update-095738.log
+ ✓ tests/e2e/computers/zz-update-961.e2e.test.ts (3 tests) 231381ms
+     ✓ UPD-01 (AC-008): engine 1.0.0 on the new node: routes answer, the tick gives no computer tool, 2.0.0 is offered  31320ms
+     ✓ UPD-02 (AC-007, engine half): a kept computer with a file and a login comes through the Update  174813ms
+     ✓ UPD-03 (AC-001 untick, real package): the tick gives the tools after the Update; untick takes them from the next turn  18780ms
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Duration  232.08s (transform 175ms, setup 175ms, import 71ms, tests 231.38s, environment 0ms)

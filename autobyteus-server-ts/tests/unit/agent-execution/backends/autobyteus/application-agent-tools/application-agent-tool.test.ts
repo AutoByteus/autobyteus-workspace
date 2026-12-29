@@ -19,8 +19,10 @@ import { ApplicationAgentToolCatalog } from "../../../../../../src/application-a
 import { beginApplicationAgentToolCapabilityAssembly } from "../../../../../../src/application-agent-tools/services/application-agent-tool-capability.js";
 import { ApplicationAgentToolCallLifecycle } from "../../../../../../src/application-agent-tools/services/application-agent-tool-call-lifecycle.js";
 import { ApplicationAgentToolGateway } from "../../../../../../src/application-agent-tools/services/application-agent-tool-gateway.js";
-import { ApplicationAgentToolPayloadValidator } from "../../../../../../src/application-agent-tools/services/application-agent-tool-payload-validator.js";
-import { ApplicationAgentToolNativeSchemaProjector } from "../../../../../../src/agent-execution/backends/autobyteus/application-agent-tools/application-agent-tool-native-schema-projector.js";
+import { DeclaredAgentToolPayloadValidator } from "../../../../../../src/declared-agent-tools/declared-agent-tool-payload.js";
+import { loadedExtensionAgentKits } from "../../../../../fixtures/loaded-extension-agent-kits.js";
+import { setProcessExtensionAgentKits } from "../../../../../../src/extensions/agent-kits/extension-agent-kits-process-binding.js";
+import { DeclaredAgentToolNativeSchemaProjector } from "../../../../../../src/agent-execution/backends/autobyteus/declared-agent-tool-native-schema.js";
 import { ApplicationAgentTool } from "../../../../../../src/agent-execution/backends/autobyteus/application-agent-tools/application-agent-tool.js";
 
 const APPLICATION_ID = "app-a";
@@ -76,7 +78,7 @@ const buildTool = () => {
         memberAddress: null,
       })),
     },
-    payloadValidator: new ApplicationAgentToolPayloadValidator(),
+    payloadValidator: new DeclaredAgentToolPayloadValidator(),
     lifecycle,
     workerInvoker: { invoke: workerInvoke } as never,
   });
@@ -97,7 +99,7 @@ const buildTool = () => {
     requestedToolNames: [declaration.name],
   });
   const route = routes.get(declaration.name)!;
-  const schema = new ApplicationAgentToolNativeSchemaProjector().project(declaration.inputSchema);
+  const schema = new DeclaredAgentToolNativeSchemaProjector().project(declaration.inputSchema);
   return {
     capability,
     executionContext,
@@ -194,7 +196,7 @@ const FITTING_ARGS = { limit: 3, ratio: 3.5, enabled: true, items: [], filters: 
 
 describe("AutoByteus ApplicationAgentTool in the agent's tool search (AC-001, AC-004)", () => {
   /** The agent's tools as the run's composer builds them for an application-owned run. */
-  const composeAgentTools = () => {
+  const composeAgentTools = async () => {
     const built = buildTool();
     const agentDefinition = new AgentDefinition({
       name: "Agent A",
@@ -204,7 +206,7 @@ describe("AutoByteus ApplicationAgentTool in the agent's tool search (AC-001, AC
     });
     const resolution = resolveApplicationAwareAgentTools({
       agentDefinition,
-      runtimeToolExposure: resolveRuntimeAgentToolExposure(agentDefinition),
+      runtimeToolExposure: await resolveRuntimeAgentToolExposure(agentDefinition),
       senderRunId: RUN_ID,
       runtimeKind: RuntimeKind.AUTOBYTEUS,
       applicationExecutionContext: built.executionContext as never,
@@ -232,8 +234,8 @@ describe("AutoByteus ApplicationAgentTool in the agent's tool search (AC-001, AC
     capability.close();
   });
 
-  it("is found by the tool search by exact name and by words, with the declared schema", () => {
-    const { tools, capability } = composeAgentTools();
+  it("is found by the tool search by exact name and by words, with the declared schema", async () => {
+    const { tools, capability } = await composeAgentTools();
     expect(Object.keys(tools)).toEqual([declaration.name]);
     const toolSearch = new AgentToolSearch(["run_bash"], [...Object.keys(tools), "run_bash"]);
 
@@ -248,11 +250,50 @@ describe("AutoByteus ApplicationAgentTool in the agent's tool search (AC-001, AC
     capability.close();
   });
 
-  it("is in the request of an agent that lists every tool", () => {
-    const { tools, capability } = composeAgentTools();
+  it("is in the request of an agent that lists every tool", async () => {
+    const { tools, capability } = await composeAgentTools();
     const request = new AgentToolSearch(null, Object.keys(tools)).requestToolSchemas(tools, null);
     expect(request.map((schema) => (schema.function as { name: string }).name)).toEqual([declaration.name]);
     capability.close();
+  });
+});
+
+describe("AutoByteus composer and a ticked extension's tools", () => {
+  it("gives every ticked one to a user's run and only the computer engine's to an application's run (AC-006)", async () => {
+    setProcessExtensionAgentKits(await loadedExtensionAgentKits([
+      { id: "probe", tools: ["probe_say"] }, { id: "engine", tools: ["engine_say"], provides: "computer-engine" },
+    ]));
+    const built = buildTool();
+    try {
+      // A shared agent with both ticked, which an application's binding runs as well as the user.
+      const agentDefinition = new AgentDefinition({
+        name: "Agent A", description: "A shared agent.", instructions: "Use the tools.",
+        toolNames: [declaration.name], extensionIds: ["probe", "engine"],
+      });
+      const composed = async (run: Pick<Parameters<typeof resolveApplicationAwareAgentTools>[0], "applicationExecutionContext" | "capability">) =>
+        resolveApplicationAwareAgentTools({
+          agentDefinition,
+          runtimeToolExposure: await resolveRuntimeAgentToolExposure(agentDefinition),
+          senderRunId: RUN_ID,
+          runtimeKind: RuntimeKind.AUTOBYTEUS,
+          peerDiscovery: OFF_DISCOVERY,
+          logger: { warn: vi.fn(), error: vi.fn() },
+          ...run,
+        }).actualToolNames;
+
+      expect(await composed({})).toEqual(expect.arrayContaining(["probe_say", "engine_say"]));
+      const applicationExecutionContext = built.executionContext as never;
+      const ofApplication = await composed({ applicationExecutionContext, capability: built.capability });
+      expect(ofApplication).toEqual(expect.arrayContaining([declaration.name, "engine_say"]));
+      expect(ofApplication).not.toContain("probe_say");
+      // Also when the application offers this run no tools of its own.
+      const withoutOwnTools = await composed({ applicationExecutionContext, capability: null });
+      expect(withoutOwnTools).toContain("engine_say");
+      expect(withoutOwnTools).not.toContain("probe_say");
+    } finally {
+      built.capability.close();
+      setProcessExtensionAgentKits(null);
+    }
   });
 });
 

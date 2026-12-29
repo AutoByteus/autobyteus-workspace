@@ -7,6 +7,8 @@
  * Studio configuration route, and no `app-config` entry or platform configuration table is created.
  * The same package's agent exercises the standalone page's read, reopen and interrupt routes (autobyteus-789).
  * A scripted AGY answers the first turn and holds the second; no account or live provider needed.
+ * The host has no Settings page to sign in on, so its start still asks the runtime (autobyteus-68, AC-008): with AGY
+ * signed out it ends with the slot and the reason; signed in, the same package and data folder start.
  *
  * Prerequisites: `pnpm -C autobyteus-server-ts build` for the current worktree.
  * Run (clean environment): env -i PATH="$PATH" HOME="$(cd "$(mktemp -d)" && pwd -P)" TMPDIR="$TMPDIR" \
@@ -25,6 +27,7 @@ import {
 
 const serverRoot = path.resolve(import.meta.dirname, "../../../..");
 const AGY_CLI = path.resolve(import.meta.dirname, "../../../fixtures/agy-failure-cli.mjs");
+const RUNTIMES_CLI = path.resolve(import.meta.dirname, "../../../fixtures/agent-runtimes-fake-cli.mjs");
 const walk = (directory: string): string[] => fs.readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
   const full = path.join(directory, entry.name);
   return entry.isDirectory() ? walk(full) : [full];
@@ -141,4 +144,68 @@ try {
     expect(await page("interrupt")).toEqual({});
     await expect.poll(() => page(), poll).toMatchObject({ working: false, ended: false });
   }, 240_000);
+});
+
+describe("standalone host whose application's runtime is signed out", () => {
+  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "standalone-signed-out-")));
+  const state = path.join(root, "state");
+  const agy = path.join(root, "bin", "agy");
+  const entry = path.join(root, "host.mjs");
+  let host: ChildProcess | undefined;
+
+  beforeAll(() => {
+    if (!fs.existsSync(path.join(serverRoot, "dist", "index.js"))) throw new Error("Build the server first: pnpm -C autobyteus-server-ts build");
+    const dataRoot = path.join(root, "data");
+    for (const directory of [dataRoot, state, path.join(root, "home"), path.join(root, "bin")]) fs.mkdirSync(directory);
+    fs.symlinkSync(RUNTIMES_CLI, agy);
+    fs.writeFileSync(path.join(dataRoot, ".env"), "APP_ENV=test\n");
+    const { packageRoot } = buildConfigurationProbePackage({ destination: path.join(root, "package"), agent: true });
+    fs.writeFileSync(entry, `import { startStandaloneApplicationHost } from ${JSON.stringify(pathToFileURL(path.join(serverRoot, "dist", "index.js")).href)};
+try {
+  const host = await startStandaloneApplicationHost(${JSON.stringify({ packageRoot, localApplicationId: CONFIGURATION_PROBE_APPLICATION_ID, appDataDir: dataRoot, host: "127.0.0.1", port: 0 })});
+  process.send({ kind: "ready" });
+  process.on("message", async (message) => { if (message === "close") { await host.close(); process.exit(0); } });
+} catch (error) { console.error(error.message); process.exit(92); }
+`);
+  });
+
+  afterAll(() => {
+    host?.kill("SIGKILL");
+    fs.rmSync(root, { recursive: true, force: true });
+  });
+
+  /** Starts the host with AGY in `account`; settles when it is ready or has ended. */
+  const startHost = async (account: "signedOut" | "signedIn") => {
+    fs.writeFileSync(path.join(state, "agy-account"), account);
+    let logs = "";
+    host = spawn(process.execPath, [entry], {
+      cwd: serverRoot,
+      env: { PATH: process.env.PATH, HOME: path.join(root, "home"), TMPDIR: root, APP_ENV: "test", AUTOBYTEUS_AGENT_PACKAGE_ROOTS: "",
+        ANTIGRAVITY_CLI_COMMAND: agy, FAKE_RUNTIME_STATE_DIR: state },
+      stdio: ["ignore", "pipe", "pipe", "ipc"],
+    });
+    host.stdout!.on("data", (chunk) => { logs += chunk; });
+    host.stderr!.on("data", (chunk) => { logs += chunk; });
+    const child = host;
+    const outcome = await new Promise<"ready" | number | null>((resolve, reject) => {
+      const timer = setTimeout(() => reject(new Error(`standalone host neither started nor ended\n${logs}`)), 240_000);
+      child.on("message", () => { clearTimeout(timer); resolve("ready"); });
+      child.once("exit", (code) => { clearTimeout(timer); resolve(code); });
+    });
+    return { outcome, logs: () => logs };
+  };
+
+  it("ends with the slot and the runtime's reason when signed out, and starts once signed in (AC-008)", async () => {
+    const refused = await startHost("signedOut");
+    expect(refused.outcome, refused.logs()).toBe(92);
+    expect(refused.logs()).toContain("configuration-probe/slot:probeTeam");
+    expect(refused.logs()).toContain("Run `agy` to sign in");
+
+    const started = await startHost("signedIn");
+    expect(started.outcome, started.logs()).toBe("ready");
+    const child = host!;
+    const ended = new Promise((resolve) => child.once("exit", resolve));
+    child.send("close");
+    await ended;
+  }, 600_000);
 });

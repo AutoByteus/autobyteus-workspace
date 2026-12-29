@@ -2,14 +2,22 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import ApplicationInstallDialog from '../ApplicationInstallDialog.vue'
+import { useLocalization } from '~/composables/useLocalization'
 import { useApplicationPackagesStore, type ApplicationImportQuestion } from '~/stores/applicationPackagesStore'
 import { useApplicationsPageStore } from '~/stores/applicationsPageStore'
+import { useRunningApplicationsStore } from '~/stores/runningApplicationsStore'
+import { nodeApplication, readApplicationCatalog } from '~/test-support/applicationCatalogFixture'
+import type { RunningApplicationState } from '~/types/runningApplications'
+
+const { query } = vi.hoisted(() => ({ query: vi.fn() }))
+vi.mock('~/utils/apolloClient', () => ({ getApolloClient: () => ({ query }) }))
 
 /**
  * autobyteus-940 (REQ-001, REQ-002, REQ-003, REQ-006, REQ-007): "Install from file or folder" on the Applications page.
  * One field takes an absolute path on the window's node, of a folder or a .tar.gz file. The node asks before it installs
  * a file it has not checked, and before it replaces one; on success the dialog closes and the page marks the new card;
  * the node's reason keeps it open with the path. There is no file button and no Browse….
+ * autobyteus-87 (DEC-006): the Replace question of an app that runs also says that replacing it stops it.
  */
 const unchecked: ApplicationImportQuestion = { kind: 'unchecked' }
 const replaceFileProbe: ApplicationImportQuestion = { kind: 'replace', application: { packageId: 'application-file:file-probe', name: 'File Probe' } }
@@ -38,6 +46,20 @@ const typeAndInstall = async (wrapper: Wrapper, path: string) => {
   await wrapper.get('[data-testid="application-install-path"]').trigger('submit')
   await flushPromises()
 }
+/** The node's running list: each named application in that state, and no others. */
+const nodeRuns = (states: Record<string, RunningApplicationState> = {}) => useRunningApplicationsStore().applyMessage({
+  type: 'RUNNING_APPLICATIONS',
+  payload: {
+    applications: Object.entries(states).map(([applicationId, state]) => ({ applicationId, state, workingAgentCount: 0, agentActivityRevision: 0 })),
+    stoppedApplicationIds: [],
+    nodeInstanceId: 'node-1',
+  },
+})
+/** The installed applications: File Probe of the package to replace, and one of another package. */
+const installProbeAndAnother = (translations: Record<string, { name: string }> | null = null) => readApplicationCatalog(query, [
+  nodeApplication({ id: 'app-file-probe', packageId: 'application-file:file-probe', name: 'File Probe', translations }),
+  nodeApplication({ id: 'app-other', packageId: 'application-file:other', name: 'Other' }),
+])
 /** Esc where the focus is, as the keyboard sends it. */
 const escape = () => document.activeElement?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
 
@@ -159,6 +181,69 @@ describe('ApplicationInstallDialog', () => {
       expect(markNewInstalls).toHaveBeenCalledWith(expect.any(Set), 'replaced', 'application-file:file-probe')
       expect(wrapper.emitted('close')).toHaveLength(1)
       wrapper.unmount()
+    })
+
+    const askReplace = async (translations: Record<string, { name: string }> | null = null) => {
+      await installProbeAndAnother(translations)
+      const rendered = render()
+      rendered.install.mockResolvedValueOnce(replaceFileProbe)
+      await typeAndInstall(rendered.wrapper, '/srv/probe-2.tar.gz')
+      return rendered
+    }
+    const stopsIt = 'It is running. Replacing it stops it and its agents. It starts again the next time you enter it.'
+
+    it.each(['STARTING', 'RUNNING', 'STOPPING'] as const)('says in the Replace question that replacing stops an app that is %s', async (state) => {
+      nodeRuns({ 'app-file-probe': state })
+      const { wrapper } = await askReplace()
+      expect(wrapper.get('[data-testid="application-file-replace-stops"]').text()).toBe(stopsIt)
+      wrapper.unmount()
+    })
+
+    it('says nothing about a stop when the app of the package does not run, though another app does', async () => {
+      nodeRuns({ 'app-other': 'RUNNING' })
+      const { wrapper } = await askReplace()
+      expect(byId(wrapper, 'application-file-replace').text()).toContain('Replace File Probe?')
+      expect(byId(wrapper, 'application-file-replace-stops').exists()).toBe(false)
+      wrapper.unmount()
+    })
+
+    it('follows the node\'s running list while the Replace question is open', async () => {
+      const { wrapper } = await askReplace()
+      expect(byId(wrapper, 'application-file-replace-stops').exists()).toBe(false)
+      nodeRuns({ 'app-file-probe': 'RUNNING' })
+      await flushPromises()
+      expect(byId(wrapper, 'application-file-replace-stops').exists()).toBe(true)
+      nodeRuns()
+      await flushPromises()
+      expect(byId(wrapper, 'application-file-replace-stops').exists()).toBe(false)
+      wrapper.unmount()
+    })
+
+    it('says that replacing stops the app in Chinese', async () => {
+      await useLocalization().setPreference('zh-CN')
+      try {
+        nodeRuns({ 'app-file-probe': 'RUNNING' })
+        const { wrapper } = await askReplace()
+        expect(wrapper.get('[data-testid="application-file-replace-stops"]').text()).toBe('它正在运行。替换会停止它和它的智能体。下次进入时它会重新启动。')
+        wrapper.unmount()
+      } finally {
+        await useLocalization().setPreference('system')
+      }
+    })
+
+    it('asks with the application\'s shown name, as its card has it, and follows a language switch (autobyteus-1001, AC-005)', async () => {
+      const { wrapper } = await askReplace({ 'zh-CN': { name: '文件探针' } })
+      const question = byId(wrapper, 'application-file-replace')
+      expect(question.text()).toContain('Replace File Probe?')
+      await useLocalization().setPreference('zh-CN')
+      try {
+        await flushPromises()
+        expect(question.text()).toContain('替换 文件探针？')
+        expect(question.text()).not.toContain('File Probe')
+      } finally {
+        await useLocalization().setPreference('system')
+        wrapper.unmount()
+      }
     })
 
     it('returns to the field on Cancel of the Replace question', async () => {

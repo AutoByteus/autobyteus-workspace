@@ -166,6 +166,23 @@ const decodeFileUriPath = (rawDestination: string): string | null => {
 };
 
 /**
+ * The absolute path a Markdown destination (a link's or a picture's) names, decoded and normalized: an absolute path or a
+ * `file:` address of one. Null for any other destination and for a malformed one.
+ */
+export function absolutePathOfMarkdownDestination(rawDestination: string): string | null {
+  const candidate = rawDestination.trim();
+  if (FILE_URI_SCHEME.test(candidate)) {
+    const decodedPath = decodeFileUriPath(candidate);
+    return decodedPath ? normalizeAbsoluteFilePath(decodedPath) : null;
+  }
+  try {
+    return normalizeAbsoluteFilePath(decodeURIComponent(candidate));
+  } catch {
+    return null;
+  }
+}
+
+/**
  * Resolves a raw Markdown link destination without consulting browser URL
  * resolution or any runtime/file-access owner. File URI failures are distinct
  * from ordinary non-file links so Event Monitor can neutralize them safely.
@@ -173,41 +190,10 @@ const decodeFileUriPath = (rawDestination: string): string | null => {
 export function resolveEventMonitorMarkdownFileDestination(
   rawDestination: string,
 ): EventMonitorMarkdownFileDestination {
-  const candidate = rawDestination.trim();
-  if (FILE_URI_SCHEME.test(candidate)) {
-    const decodedPath = decodeFileUriPath(candidate);
-    if (!decodedPath) {
-      return invalidFileDestination(rawDestination);
-    }
-
-    const normalizedCandidate = normalizeAbsoluteFilePath(decodedPath);
-    if (!normalizedCandidate) {
-      return invalidFileDestination(rawDestination);
-    }
-
-    const previewType = determineFilePreviewType(normalizedCandidate);
-    if (previewType === 'Unsupported') {
-      return invalidFileDestination(rawDestination);
-    }
-
-    return {
-      kind: 'valid',
-      normalizedCandidate,
-      previewType,
-      rawDestination,
-    };
-  }
-
-  let decodedCandidate: string;
-  try {
-    decodedCandidate = decodeURIComponent(candidate);
-  } catch {
-    return { kind: 'not-file' };
-  }
-
-  const normalizedCandidate = normalizeAbsoluteFilePath(decodedCandidate);
+  const isFileUri = FILE_URI_SCHEME.test(rawDestination.trim());
+  const normalizedCandidate = absolutePathOfMarkdownDestination(rawDestination);
   if (!normalizedCandidate) {
-    return { kind: 'not-file' };
+    return isFileUri ? invalidFileDestination(rawDestination) : { kind: 'not-file' };
   }
   const previewType = determineFilePreviewType(normalizedCandidate);
   if (previewType === 'Unsupported') {
@@ -218,6 +204,7 @@ export function resolveEventMonitorMarkdownFileDestination(
     kind: 'valid',
     normalizedCandidate,
     previewType,
+    ...(isFileUri ? { rawDestination } : {}),
   };
 }
 

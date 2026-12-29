@@ -1,0 +1,14 @@
+{
+ "results": [
+  "{\"content\":[{\"type\":\"text\",\"text\":\"{\\\"path\\\":\\\"/home/tester/node-data/extensions/desktop-control/data/pictures/5c7338a4-c111-4c6d-93df-6068bb5feb34.png\\\",\\\"widt",
+  "{\"content\":[{\"type\":\"text\",\"text\":\"{\\\"done\\\":true}\"}],\"structuredContent\":{\"done\":true}}"
+ ],
+ "sessions": 1,
+ "extension": {
+  "id": "desktop-control",
+  "state": "installed",
+  "ready": true,
+  "message": "Allowed. An agent is using the screen."
+ },
+ "promptUp": false
+}

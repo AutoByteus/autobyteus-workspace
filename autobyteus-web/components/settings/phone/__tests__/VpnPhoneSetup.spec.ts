@@ -2,14 +2,15 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { flushPromises, mount } from '@vue/test-utils';
 import { createPinia, setActivePinia } from 'pinia';
 import type { PairedDeviceSummary } from '~/types/remoteAccess';
-import type { VpnPhones } from '~/stores/vpnPhonesStore';
+import type { VpnPhone, VpnPhones } from '~/types/vpnPhones';
 import { useExtensionsStore } from '~/stores/extensionsStore';
+import { usePhoneAccessStore } from '~/stores/phoneAccessStore';
 import PhonesPanel from '../PhonesPanel.vue';
 import WslNetworkSetupCard from '../WslNetworkSetupCard.vue';
 
 /**
- * autobyteus-945 (UC-005, REQ-013): Phone Setup on a VPN the owner runs. Synthetic node, addresses, phones and codes;
- * the WireGuard code is a placeholder text, not a key.
+ * autobyteus-945, autobyteus-951 (UIS-003): Phone Setup on a VPN the owner runs. The tab says which step comes next and
+ * shows AutoByteus's code only; the WireGuard code is on the VPN's own page. Synthetic node, addresses, phones, codes.
  */
 const NODE_ID = 'srv_desktop_00000000000000000000000000000000';
 const VPN = 'private-network-autobyteus';
@@ -64,12 +65,9 @@ const serve = () => {
     phoneAccessEnabled = body.phoneAccessEnabled;
     return { data: { settings: { phoneAccessEnabled, updatedAt: '' } } };
   });
-  apiServiceMock.post.mockImplementation(async (url: string, body: { serverBaseUrl?: string; serverName?: string; device?: string }) => {
-    if (url === '/private-network/phones') {
-      const device = body.device ?? 'dev_phone';
-      if (!phones.phones.some((entry) => entry.device === device)) phones.phones.push({ device, name: 'Phone', onNetwork: false, paired: false });
-      return { data: { device, qrText: '[Interface]\n# placeholder', expiresAt: null } };
-    }
+  // The only code this tab makes is AutoByteus's own.
+  apiServiceMock.post.mockImplementation(async (url: string, body: { serverBaseUrl: string; serverName?: string }) => {
+    if (url !== '/remote-access/pairing-sessions') throw new Error(`unexpected POST ${url}`);
     return {
       data: {
         sessionId: 'pss_00000000000000000000000000000001', qrText: `${body.serverBaseUrl}/mobile?pairing=sample`, mobileUrl: `${body.serverBaseUrl}/mobile?pairing=sample`,
@@ -129,7 +127,7 @@ beforeEach(() => {
   routeQuery.current = {};
   routerMock.replace.mockImplementation(async (to: { query: Record<string, string> }) => { routeQuery.current = to.query; });
   ownAddress.current = 'http://10.94.0.1:8000';
-  phones = { server: { name: 'Home Mac', here: true, port: 51820 }, phones: [] };
+  phones = { server: { name: 'Home Mac', here: true, port: 51820 }, outdated: false, phones: [] };
   devices = [];
   phoneAccessEnabled = true;
   wslNetworking = null;
@@ -139,136 +137,212 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
+const phone = (device: string, name: string, state: VpnPhone['state'], isPaired = false): VpnPhone => ({ device, name, state, paired: isPaired });
+const has = (names: string) => `[data-testid="${names}"]`;
+const settingsLink = `/settings?section=extensions&extension=${VPN}`;
+type Panel = Awaited<ReturnType<typeof mountPanel>>;
+const line = (wrapper: Panel) => wrapper.get(has('phone-vpn-line')).text();
+const showQr = async (wrapper: Panel) => {
+  await wrapper.get(has('phone-show-qr')).trigger('click');
+  await flushPromises();
+};
+const codeRequests = () => apiServiceMock.post.mock.calls.filter(([url]) => url === '/remote-access/pairing-sessions').length;
+
 describe('Phone Setup on a VPN the owner runs', () => {
-  it('VIS-050/051 its tab carries the VPN\'s name and opens first; the code is made on the press', async () => {
+  it('VIS-020 its tab carries the VPN\'s name and opens first; with no phone it leads to Add a phone', async () => {
     setProvider();
     const wrapper = await mountPanel();
-    const tab = wrapper.get('[data-testid="phone-tab-vpn"]');
+    const tab = wrapper.get(has('phone-tab-vpn'));
     expect(tab.text()).toContain('AutoByteus VPN');
     expect(tab.text()).toContain('Recommended');
     expect(tab.attributes('aria-selected')).toBe('true');
-    expect(wrapper.get('[data-testid="phones-subtitle"]').text()).toBe('Connect a phone to Home Mac, at home and away.');
-    expect(wrapper.findAll('[data-testid="phone-vpn-steps"] li')).toHaveLength(3);
+    expect(wrapper.get(has('phones-subtitle')).text()).toBe('Connect a phone to Home Mac, at home and away.');
+    expect(line(wrapper)).toBe('No phone is on your VPN yet.');
+    expect(wrapper.get(has('phone-vpn-add')).text()).toBe('Add a phone');
+    expect(wrapper.get(has('phone-vpn-add')).attributes('href')).toBe(`${settingsLink}&add=phone`);
+    expect(wrapper.find(has('phone-show-qr')).exists()).toBe(false);
+    expect(apiServiceMock.post).not.toHaveBeenCalled();
+    wrapper.unmount();
+  });
+
+  it('VIS-021/022/024 a phone waits for AutoByteus: its code as step 2, then the phone is named as it connects', async () => {
+    phones.phones = [phone('dev_1', 'Phone', 'connected')];
+    devices = [paired('device_old', 'Old iPhone')];
+    setProvider();
+    const wrapper = await mountPanel();
+    expect(line(wrapper)).toBe('The phone is on your VPN. Now connect AutoByteus on it.');
+    expect(wrapper.get(has('phone-show-qr')).text()).toBe('Show QR code');
     expect(apiServiceMock.post).not.toHaveBeenCalled();
 
-    await wrapper.get('[data-testid="phone-vpn-show"]').trigger('click');
-    await flushPromises();
-    expect(apiServiceMock.post).toHaveBeenCalledWith('/private-network/phones', {});
-    expect(wrapper.find('[data-testid="phone-vpn-qr"]').exists()).toBe(true);
-    expect(wrapper.get('[data-testid="phone-vpn-waiting"]').text()).toBe('Waiting for the phone…');
+    await showQr(wrapper);
+    expect(apiServiceMock.post).toHaveBeenCalledWith('/remote-access/pairing-sessions', expect.objectContaining({ serverBaseUrl: 'http://10.94.0.1:8000', connectionWay: 'vpn' }));
+    const code = wrapper.get(has('phone-code'));
+    expect(code.get(has('phone-vpn-step')).text()).toBe('Step 2 of 2');
+    expect(code.get('h4').text()).toBe('Connect AutoByteus');
+    expect(code.get(has('phone-code-caption')).text()).toBe('Scan with AutoByteus');
+    expect(code.get(has('phone-vpn-steps')).text()).toContain('No app yet? Scan with the phone’s camera to connect in the browser.');
+    expect(code.get(has('phone-vpn-steps')).text()).toContain('or tap Connect if it shows Home Mac.');
+    expect(code.find(has('phone-code-timer')).exists()).toBe(true);
+    expect(code.find(has('phone-code-footnote')).exists()).toBe(false);
+    await code.get(has('phone-vpn-trouble')).trigger('click');
+    expect(code.get(has('phone-vpn-trouble')).text()).toBe('The phone can’t reach Home Mac?');
+    expect(code.get(has('phone-vpn-trouble-text')).findAll('li').map((item) => item.text())).toEqual([
+      'Leave the switch in WireGuard on, and don’t open Tailscale.', 'In AutoByteus, tap Scan again and scan this code.',
+    ]);
+    await code.get(has('phone-about-code-toggle')).trigger('click');
+    expect(code.find(has('phone-about-code-toggle-text')).exists()).toBe(true);
+
+    phones.phones[0] = phone('dev_1', 'Pixel 9', 'connected', true);
+    devices = [...devices, paired('device_new', 'Pixel 9')];
+    await later();
+    expect(line(wrapper)).toBe('Pixel 9 is connected to Home Mac.');
+    expect(wrapper.find(has('phone-code')).exists()).toBe(false);
+    // Its row is under Connected phones at once, and its one-time code is discarded.
+    expect(wrapper.get(has('phones-active-list')).text()).toContain('Pixel 9');
+    expect(apiServiceMock.delete).toHaveBeenCalled();
+    expect(wrapper.get(has('phone-vpn-another')).attributes('href')).toBe(`${settingsLink}&add=phone`);
+    expect(wrapper.get(has('phone-show-qr')).text()).toBe('Show QR code');
     wrapper.unmount();
   });
 
-  it('VIS-052/053/055 asked from the VPN\'s page: the code at once, then the phone on the VPN, then connected', async () => {
-    routeQuery.current = { way: 'vpn' };
+  it('names only a phone that connects over the VPN while the tab is open', async () => {
+    devices = [paired('device_old', 'Old iPhone')];
     setProvider();
     const wrapper = await mountPanel();
-    expect(apiServiceMock.post).toHaveBeenCalledTimes(1);
-
-    await wrapper.get('[data-testid="phone-vpn-trouble"]').trigger('click');
-    expect(wrapper.get('[data-testid="phone-vpn-trouble-list"]').text()).toContain('51820');
-
-    phones.phones[0]!.onNetwork = true;
     await later();
-    expect(wrapper.get('[data-testid="phone-vpn-waiting"]').text()).toBe('The phone is on your VPN. Waiting for AutoByteus…');
-    expect(wrapper.get('[data-testid="phone-vpn-app-code"]').text()).toBe('AutoByteus asks for a code?');
-    expect(wrapper.find('[data-testid="phone-vpn-trouble"]').exists()).toBe(false);
-
-    phones.phones[0]!.paired = true;
-    devices = [paired('device_new', 'Phone')];
+    expect(line(wrapper)).toBe('No phone is on your VPN yet.');
+    devices = [...devices, { ...paired('device_lan', 'Galaxy S24'), connectionWay: 'local_network' }];
     await later();
-    expect(wrapper.get('[data-testid="phone-vpn-done"]').text()).toContain('Phone is connected to Home Mac.');
-    // VIS-055: the phone is in Connected phones at once, not only after the page is opened again.
-    expect(wrapper.get('[data-testid="phones-active-list"]').text()).toContain('Phone');
-    expect(wrapper.find('[data-testid="phone-vpn-qr"]').exists()).toBe(false);
-
-    await wrapper.get('[data-testid="phone-vpn-another"]').trigger('click');
-    await flushPromises();
-    expect(apiServiceMock.post).toHaveBeenCalledTimes(2);
-    expect(wrapper.find('[data-testid="phone-vpn-qr"]').exists()).toBe(true);
+    expect(line(wrapper)).toBe('No phone is on your VPN yet.');
+    // A phone that connected by itself (its app offered this computer).
+    devices = [...devices, paired('device_tap', 'Pixel 8')];
+    await later();
+    expect(line(wrapper)).toBe('Pixel 8 is connected to Home Mac.');
     wrapper.unmount();
   });
 
-  it('VIS-054 "AutoByteus asks for a code?" shows Phone Setup\'s own code with the VPN address, and only that one', async () => {
-    routeQuery.current = { way: 'vpn' };
+  it('VIS-026/027/028 says the first of these that is true for any phone, and names what it must', async () => {
+    phones.phones = [phone('dev_1', 'Pixel 9', 'connected'), phone('dev_2', 'Pixel 8', 'old', true), phone('dev_3', 'Galaxy S24', 'away', true)];
     setProvider();
     const wrapper = await mountPanel();
-    phones.phones[0]!.onNetwork = true;
-    await later();
-    await wrapper.get('[data-testid="phone-vpn-app-code"]').trigger('click');
-    await flushPromises();
-    expect(apiServiceMock.post).toHaveBeenLastCalledWith('/remote-access/pairing-sessions', expect.objectContaining({ serverBaseUrl: 'http://10.94.0.1:8000', connectionWay: 'vpn' }));
-    expect(wrapper.find('[data-testid="phone-vpn-qr"]').exists()).toBe(false);
-    expect(wrapper.find('[data-testid="phone-qr-image"]').exists()).toBe(true);
+    expect(line(wrapper)).toBe('The phone is on your VPN. Now connect AutoByteus on it.');
 
-    devices = [paired('device_new', 'Pixel 9')];
+    phones.phones[0] = phone('dev_1', 'Pixel 9', 'connected', true);
     await later();
-    expect(wrapper.get('[data-testid="phone-vpn-done"]').text()).toContain('Pixel 9 is connected to Home Mac.');
+    expect(line(wrapper)).toBe('Pixel 8 needs a new WireGuard code.');
+    expect(wrapper.get(has('phone-vpn-new-code')).text()).toBe('New code');
+    expect(wrapper.get(has('phone-vpn-new-code')).attributes('href')).toBe(`${settingsLink}&renew=dev_2`);
+    expect(wrapper.find(has('phone-show-qr')).exists()).toBe(false);
+
+    phones.phones[1] = phone('dev_2', 'Pixel 8', 'connected', true);
+    await later();
+    expect(line(wrapper)).toBe('Galaxy S24 is not on your VPN now. Turn on the switch in WireGuard on it.');
+    expect(wrapper.get(has('phone-vpn-another')).attributes('href')).toBe(`${settingsLink}&add=phone`);
+    expect(wrapper.find(has('phone-show-qr')).exists()).toBe(false);
+    phones.phones[1] = phone('dev_2', 'Pixel 8', 'away', true);
+    await later();
+    expect(line(wrapper)).toBe('Pixel 8 and Galaxy S24 are not on your VPN now. Turn on the switch in WireGuard on them.');
+
+    phones.phones = [phone('dev_1', 'Pixel 9', 'connected', true), phone('dev_2', 'Pixel 8', 'connected', true)];
+    await later();
+    expect(line(wrapper)).toBe('Pixel 9 and Pixel 8 are connected to Home Mac.');
+    expect(wrapper.find(has('phone-show-qr')).exists()).toBe(true);
     wrapper.unmount();
   });
 
-  it('with Phone access off the button says that it turns it on, also when the page asked for a code', async () => {
-    routeQuery.current = { way: 'vpn' };
+  it('VIS-035 an expired code says so and offers a new one', async () => {
+    phones.phones = [phone('dev_1', 'Phone', 'connected')];
+    setProvider();
+    const wrapper = await mountPanel();
+    await showQr(wrapper);
+    usePhoneAccessStore().markCodeExpired();
+    await flushPromises();
+    expect(wrapper.get(has('phone-qr-expired')).text()).toBe('The code expired.');
+    expect(wrapper.find(has('phone-qr-image')).exists()).toBe(false);
+    expect(wrapper.get('h4').text()).toBe('Connect AutoByteus');
+    await wrapper.get(has('phone-new-code')).trigger('click');
+    await flushPromises();
+    expect(codeRequests()).toBe(2);
+    expect(wrapper.find(has('phone-qr-image')).exists()).toBe(true);
+    await wrapper.get(has('phone-code-close')).trigger('click');
+    await flushPromises();
+    expect(line(wrapper)).toBe('The phone is on your VPN. Now connect AutoByteus on it.');
+    wrapper.unmount();
+  });
+
+  it('VIS-025 with Phone access off the button says that it turns it on', async () => {
     phoneAccessEnabled = false;
+    phones.phones = [phone('dev_1', 'Phone', 'connected')];
     setProvider();
     const wrapper = await mountPanel();
-    expect(apiServiceMock.post).not.toHaveBeenCalled();
-    expect(wrapper.get('[data-testid="phone-vpn-show"]').text()).toBe('Turn on and show QR code');
-    await wrapper.get('[data-testid="phone-vpn-show"]').trigger('click');
-    await flushPromises();
+    expect(wrapper.get(has('phone-show-qr')).text()).toBe('Turn on and show QR code');
+    await showQr(wrapper);
     expect(apiServiceMock.put).toHaveBeenCalledWith('/remote-access/settings', { phoneAccessEnabled: true });
-    expect(wrapper.find('[data-testid="phone-vpn-qr"]').exists()).toBe(true);
+    expect(wrapper.find(has('phone-qr-image')).exists()).toBe(true);
     wrapper.unmount();
   });
 
-  it('VIS-056 a computer that joined: phones are added where the VPN runs; one on the VPN gets the usual code', async () => {
-    phones = { server: { name: 'Office PC', here: false, port: 51820 }, phones: [] };
+  it('VIS-056 a computer that joined: the phone is added where the VPN runs; its code is here', async () => {
+    phones = { server: { name: 'Office PC', here: false, port: 51820 }, outdated: false, phones: [] };
     ownAddress.current = 'http://10.94.0.2:8000';
     setProvider();
     const wrapper = await mountPanel();
-    expect(wrapper.get('[data-testid="phone-vpn-elsewhere"]').text()).toContain('Office PC');
-    expect(wrapper.find('[data-testid="phone-vpn-show"]').exists()).toBe(false);
-    await wrapper.get('[data-testid="phone-show-qr"]').trigger('click');
-    await flushPromises();
+    expect(wrapper.get(has('phone-vpn-elsewhere')).text()).toBe('The phone must be on your VPN. Add it on Office PC first.');
+    await showQr(wrapper);
     expect(apiServiceMock.post).toHaveBeenCalledWith('/remote-access/pairing-sessions', expect.objectContaining({ serverBaseUrl: 'http://10.94.0.2:8000', connectionWay: 'vpn' }));
-    expect(wrapper.find('[data-testid="phone-qr-image"]').exists()).toBe(true);
+    expect(wrapper.find(has('phone-vpn-step')).exists()).toBe(false);
+    devices = [paired('device_new', 'Pixel 9')];
+    await later();
+    expect(line(wrapper)).toBe('Pixel 9 is connected to Home Mac.');
+    expect(wrapper.find(has('phone-vpn-another')).exists()).toBe(false);
     wrapper.unmount();
   });
 
-  it('VIS-057 not set up: says so and opens the extension\'s settings', async () => {
+  it('asks to update an extension older than AutoByteus, where Update stands', async () => {
+    phones = { server: { name: 'Home Mac', here: true, port: 51820 }, outdated: true, phones: [] };
+    setProvider();
+    const wrapper = await mountPanel();
+    expect(wrapper.get(has('phone-vpn-outdated')).text()).toContain('Update AutoByteus VPN first. After that, phones are added on its page.');
+    expect(wrapper.get(has('phone-vpn-open')).text()).toBe('Open AutoByteus VPN');
+    expect(wrapper.get(has('phone-vpn-open')).attributes('href')).toBe(settingsLink);
+    expect(wrapper.find(has('phone-show-qr')).exists()).toBe(false);
+    wrapper.unmount();
+  });
+
+  it('VIS-030 not set up: says so and opens the extension\'s settings', async () => {
     ownAddress.current = null;
-    phones = { server: null, phones: [] };
+    phones = { server: null, outdated: false, phones: [] };
     setProvider({ ready: false, needsSetup: true });
     const wrapper = await mountPanel();
-    await wrapper.get('[data-testid="phone-tab-vpn"]').trigger('click');
+    await wrapper.get(has('phone-tab-vpn')).trigger('click');
     await flushPromises();
-    expect(wrapper.get('[data-testid="phone-vpn-not-ready"]').text()).toContain('This node is not on the VPN yet.');
-    expect(wrapper.get('[data-testid="phone-vpn-open"]').attributes('href')).toBe(`/settings?section=extensions&extension=${VPN}`);
-    expect(wrapper.find('[data-testid="phone-vpn-show"]').exists()).toBe(false);
+    expect(wrapper.get(has('phone-vpn-not-ready')).text()).toContain('This node is not on the VPN yet.');
+    expect(wrapper.get(has('phone-vpn-open')).attributes('href')).toBe(settingsLink);
+    expect(wrapper.find(has('phone-show-qr')).exists()).toBe(false);
     wrapper.unmount();
   });
 
   it('not ready: the extension\'s own line', async () => {
     ownAddress.current = null;
-    phones = { server: null, phones: [] };
+    phones = { server: null, outdated: false, phones: [] };
     setProvider({ ready: false, message: 'Home Mac does not answer.' });
     const wrapper = await mountPanel();
-    await wrapper.get('[data-testid="phone-tab-vpn"]').trigger('click');
+    await wrapper.get(has('phone-tab-vpn')).trigger('click');
     await flushPromises();
-    expect(wrapper.get('[data-testid="phone-vpn-not-ready"]').text()).toContain('Home Mac does not answer.');
+    expect(wrapper.get(has('phone-vpn-not-ready')).text()).toContain('Home Mac does not answer.');
     wrapper.unmount();
   });
 
-  it('the VPN\'s program does not run: says why, asks again, and can add a phone once the VPN is back', async () => {
+  it('the VPN\'s program does not run: says why, asks again, and goes on once the VPN is back', async () => {
     ownAddress.current = null;
     setProvider({ ready: false, message: 'The network program stopped (exit 3).' });
     const node = listFails('The network program stopped (exit 3).');
     const wrapper = await mountPanel();
-    await wrapper.get('[data-testid="phone-tab-vpn"]').trigger('click');
+    await wrapper.get(has('phone-tab-vpn')).trigger('click');
     await flushPromises();
-    const said = () => wrapper.get('[data-testid="phone-vpn-not-ready"]').text();
+    const said = () => wrapper.get(has('phone-vpn-not-ready')).text();
     expect(said()).toContain('The network program stopped (exit 3).');
-    expect(wrapper.get('[data-testid="phone-vpn-open"]').attributes('href')).toBe(`/settings?section=extensions&extension=${VPN}`);
+    expect(wrapper.get(has('phone-vpn-open')).attributes('href')).toBe(settingsLink);
     await later();
     expect(said()).toContain('The network program stopped (exit 3).');
 
@@ -281,8 +355,8 @@ describe('Phone Setup on a VPN the owner runs', () => {
     providerBecomes();
     ownAddress.current = 'http://10.94.0.1:8000';
     await later();
-    expect(wrapper.find('[data-testid="phone-vpn-not-ready"]').exists()).toBe(false);
-    expect(wrapper.find('[data-testid="phone-vpn-show"]').exists()).toBe(true);
+    expect(wrapper.find(has('phone-vpn-not-ready')).exists()).toBe(false);
+    expect(wrapper.find(has('phone-vpn-add')).exists()).toBe(true);
     wrapper.unmount();
   });
 
@@ -290,118 +364,70 @@ describe('Phone Setup on a VPN the owner runs', () => {
     setProvider();
     const node = listFails('The node could not answer. Try again.');
     const wrapper = await mountPanel();
-    expect(wrapper.get('[data-testid="phone-vpn-not-ready"]').text()).toContain('The node could not answer. Try again.');
+    expect(wrapper.get(has('phone-vpn-not-ready')).text()).toContain('The node could not answer. Try again.');
 
     node.answer();
     await later();
-    expect(wrapper.find('[data-testid="phone-vpn-show"]').exists()).toBe(true);
-    wrapper.unmount();
-  });
-
-  it('no address from outside: no code is shown, and it says what is missing', async () => {
-    setProvider();
-    const wrapper = await mountPanel();
-    apiServiceMock.post.mockRejectedValueOnce({ response: { status: 409, data: { code: 'noAddress' } } });
-    await wrapper.get('[data-testid="phone-vpn-show"]').trigger('click');
-    await flushPromises();
-    expect(wrapper.get('[data-testid="phone-vpn-not-ready"]').text()).toContain('address');
-    expect(wrapper.find('[data-testid="phone-vpn-qr"]').exists()).toBe(false);
-    wrapper.unmount();
-  });
-
-  it('VIS-058/059 a new code for a phone the node knows: two steps, then done', async () => {
-    routeQuery.current = { way: 'vpn', renew: 'dev_old' };
-    phones.phones = [{ device: 'dev_old', name: 'Pixel 9', onNetwork: false, paired: true }];
-    setProvider();
-    const wrapper = await mountPanel();
-    expect(apiServiceMock.post).toHaveBeenCalledWith('/private-network/phones', { device: 'dev_old' });
-    expect(wrapper.findAll('[data-testid="phone-vpn-steps"] li')).toHaveLength(2);
-    expect(wrapper.get('[data-testid="phone-vpn-steps"]').text()).toContain('Pixel 9');
-
-    phones.phones[0]!.onNetwork = true;
-    await later();
-    expect(wrapper.get('[data-testid="phone-vpn-renewed"]').text()).toContain('Pixel 9');
+    expect(wrapper.find(has('phone-vpn-add')).exists()).toBe(true);
     wrapper.unmount();
   });
 });
 
-/** "Add a phone" and "New code" on the VPN's page open Phone Setup with the request in the address. */
-describe('A press on the VPN\'s page makes one code', () => {
-  const codes = () => apiServiceMock.post.mock.calls.filter(([url]) => url === '/private-network/phones').map(([, body]) => body);
-  const press = (query: Record<string, string>) => { routeQuery.current = { nodeTab: 'phoneSetup', way: 'vpn', ...query }; };
-  const knownPhone = () => { phones.phones = [{ device: 'dev_old', name: 'Pixel 9', onNetwork: false, paired: true }]; };
-  const tailscaleTabAndBack = async (wrapper: Awaited<ReturnType<typeof mountPanel>>) => {
-    await wrapper.get('[data-testid="phone-tab-tailscale"]').trigger('click');
-    await flushPromises();
-    await wrapper.get('[data-testid="phone-tab-vpn"]').trigger('click');
-    await flushPromises();
-  };
-  /** The Nodes page's own tabs, or a reload: the panel is made anew, with the address as it is then. */
-  const openedAgain = async (wrapper: Awaited<ReturnType<typeof mountPanel>>) => {
-    wrapper.unmount();
-    return mountPanel();
-  };
+/** "Next: connect AutoByteus" on the VPN's page opens Phone Setup with the request in the address. */
+describe('A press on the VPN\'s page shows one code', () => {
+  const press = () => { routeQuery.current = { nodeTab: 'phoneSetup', way: 'vpn' }; };
+  const waitingPhone = () => { phones.phones = [phone('dev_1', 'Phone', 'connected')]; };
 
-  it('"New code", the phone is back, then another tab and back, then the panel again: no other code', async () => {
-    press({ renew: 'dev_old' });
-    knownPhone();
+  it('the code is there at once, the request leaves the address, and coming back makes no other', async () => {
+    press();
+    waitingPhone();
     setProvider();
     let wrapper = await mountPanel();
-    phones.phones[0]!.onNetwork = true;
-    await later();
-    expect(wrapper.find('[data-testid="phone-vpn-renewed"]').exists()).toBe(true);
-    await tailscaleTabAndBack(wrapper);
-    expect(codes()).toEqual([{ device: 'dev_old' }]);
-    wrapper = await openedAgain(wrapper);
-    expect(codes()).toEqual([{ device: 'dev_old' }]);
-    expect(wrapper.find('[data-testid="phone-vpn-qr"]').exists()).toBe(false);
-    wrapper.unmount();
-  });
-
-  it('"Add a phone", the phone is connected, then another tab and back, then the panel again: no other code', async () => {
-    press({});
-    setProvider();
-    let wrapper = await mountPanel();
-    phones.phones[0]!.onNetwork = true; phones.phones[0]!.paired = true;
-    devices = [paired('device_new', 'Phone')];
-    await later();
-    expect(wrapper.find('[data-testid="phone-vpn-done"]').exists()).toBe(true);
-    await tailscaleTabAndBack(wrapper);
-    wrapper = await openedAgain(wrapper);
-    expect(codes()).toEqual([{}]);
-    wrapper.unmount();
-  });
-
-  it('takes the request out of the address and keeps the Nodes page\'s tab', async () => {
-    press({ renew: 'dev_old' });
-    knownPhone();
-    setProvider();
-    const wrapper = await mountPanel();
+    expect(wrapper.find(has('phone-qr-image')).exists()).toBe(true);
+    expect(codeRequests()).toBe(1);
     expect(routeQuery.current).toEqual({ nodeTab: 'phoneSetup' });
-    wrapper.unmount();
-  });
 
-  it('a later press works, for the same phone too', async () => {
-    knownPhone();
-    setProvider();
-    press({ renew: 'dev_old' });
-    (await mountPanel()).unmount();
-    press({ renew: 'dev_old' });
-    const wrapper = await mountPanel();
-    expect(codes()).toEqual([{ device: 'dev_old' }, { device: 'dev_old' }]);
-    expect(wrapper.find('[data-testid="phone-vpn-qr"]').exists()).toBe(true);
+    await wrapper.get(has('phone-tab-tailscale')).trigger('click');
+    await flushPromises();
+    await wrapper.get(has('phone-tab-vpn')).trigger('click');
+    await flushPromises();
+    wrapper.unmount();
+    wrapper = await mountPanel();
+    expect(codeRequests()).toBe(1);
+    expect(wrapper.find(has('phone-qr-image')).exists()).toBe(false);
     wrapper.unmount();
   });
 
   it('a press on a panel that still knows the last visit: one code, and it stays on screen', async () => {
-    knownPhone();
+    waitingPhone();
     setProvider();
     (await mountPanel()).unmount();
-    expect(codes()).toEqual([]);
-    press({ renew: 'dev_old' });
+    expect(codeRequests()).toBe(0);
+    press();
     const wrapper = await mountPanel();
-    expect(codes()).toEqual([{ device: 'dev_old' }]);
-    expect(wrapper.find('[data-testid="phone-vpn-qr"]').exists()).toBe(true);
+    expect(codeRequests()).toBe(1);
+    expect(wrapper.find(has('phone-qr-image')).exists()).toBe(true);
+    wrapper.unmount();
+  });
+
+  it('with Phone access off the button says that it turns it on; no code by itself', async () => {
+    press();
+    phoneAccessEnabled = false;
+    waitingPhone();
+    setProvider();
+    const wrapper = await mountPanel();
+    expect(apiServiceMock.post).not.toHaveBeenCalled();
+    expect(wrapper.get(has('phone-show-qr')).text()).toBe('Turn on and show QR code');
+    wrapper.unmount();
+  });
+
+  it('when the phone is connected already, no code is made', async () => {
+    press();
+    phones.phones = [phone('dev_1', 'Pixel 9', 'connected', true)];
+    setProvider();
+    const wrapper = await mountPanel();
+    expect(codeRequests()).toBe(0);
+    expect(line(wrapper)).toBe('Pixel 9 is connected to Home Mac.');
     wrapper.unmount();
   });
 });
@@ -411,7 +437,7 @@ describe('Phone Setup on a Windows computer that joined a VPN', () => {
   const VPN_ADDRESS = 'http://10.94.0.2:8000';
   beforeEach(() => {
     wslNetworking = 'nat';
-    phones = { server: { name: 'Office PC', here: false, port: 51820 }, phones: [] };
+    phones = { server: { name: 'Office PC', here: false, port: 51820 }, outdated: false, phones: [] };
     ownAddress.current = VPN_ADDRESS;
   });
   const codeForTheVpn = async (wrapper: Awaited<ReturnType<typeof mountPanel>>) => {
@@ -478,7 +504,7 @@ describe('Phone Setup on a Windows computer that joined a VPN', () => {
 
   it('not on a VPN yet: says so above the card; without a VPN the card stands alone', async () => {
     ownAddress.current = null;
-    phones = { server: null, phones: [] };
+    phones = { server: null, outdated: false, phones: [] };
     setProvider({ ready: false, needsSetup: true });
     const wrapper = await mountPanel();
     expect(wrapper.get('[data-testid="phone-vpn-not-ready"]').text()).toContain('This node is not on the VPN yet.');

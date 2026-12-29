@@ -12,6 +12,7 @@ import { ApplicationAgentConversationModelNames } from "../../application-agent-
 import { ConversationSwitchOptions, type ConversationSwitchSources } from "../../model-routing/services/conversation-switch-options.js";
 import { ApplicationBindingOperationQueue } from "../../application-orchestration/services/application-binding-operation-queue.js";
 import { ApplicationRunBindingContinuationService } from "../../application-orchestration/services/application-run-binding-continuation-service.js";
+import { ApplicationLaunchSaveService } from "../../application-orchestration/services/application-launch-save-service.js";
 import { ApplicationAgentEventMapper } from "../../application-agent-streaming/services/application-agent-stream-event-mapper.js";
 import { ApplicationAgentStreamingService } from "../../application-agent-streaming/services/application-agent-streaming-service.js";
 import type { ApplicationBundleService } from "../../application-bundles/services/application-bundle-service.js";
@@ -191,18 +192,6 @@ export const createApplicationOrchestrationServices = (
     // New runs work in the app's `workspace/`; `runtime/` keeps the engine's and the app backend's files.
     resolveWorkspaceRootPath: (applicationId) =>
       input.storageLifecycleService.requireStorageLayout(applicationId).workspaceDir,
-    hostCapabilityValidator: new ApplicationLaunchHostCapabilityValidator({
-      runtimeAvailabilityService: input.runtimeAvailabilityService,
-      modelCatalogService: input.modelCatalogService,
-      currentModelSelectionPolicy,
-      providerCredentialReadiness: new ApplicationProviderCredentialReadinessAdapter({
-        llmProviderService: input.llmProviderService,
-        signInReader: new AgentRuntimeSignInReader(
-          createAgentRuntimeStrategies({ codexClientManager: input.codexClientManager }),
-          getProcessProviderRelayAccess,
-        ),
-      }),
-    }),
   });
   const launchService = new ApplicationRunBindingLaunchService({
     executionResourceResolver,
@@ -227,11 +216,27 @@ export const createApplicationOrchestrationServices = (
   });
   const bindingOperationQueue = new ApplicationBindingOperationQueue();
   const switchOptions = new ConversationSwitchOptions(input.conversationSwitching);
+  const continuationService = new ApplicationRunBindingContinuationService({
+    queue: bindingOperationQueue,
+    bindingStore: input.bindingStore,
+    runObserverService,
+    terminalTransitionService,
+    agentExecution: input.agentExecution,
+    teamExecution: input.teamExecution,
+    conversationRuns: input.conversationRuns,
+    agentActivity: runningApplicationsFeed,
+  });
+  const launchSaveService = new ApplicationLaunchSaveService({
+    configurationService,
+    bindingStore: input.bindingStore,
+    continuation: continuationService,
+  });
   const orchestrationHostService = new ApplicationOrchestrationHostService({
     startupGate,
     availabilityService,
     executionResourceResolver,
     launchConfigurationService: configurationService,
+    launchSaveService,
     runBindingLaunchService: launchService,
     bindingStore: input.bindingStore,
     lookupStore: input.runLookupStore,
@@ -248,16 +253,7 @@ export const createApplicationOrchestrationServices = (
     conversationRuns: input.conversationRuns,
     switchOptions,
     queue: bindingOperationQueue,
-    continuation: new ApplicationRunBindingContinuationService({
-      queue: bindingOperationQueue,
-      bindingStore: input.bindingStore,
-      runObserverService,
-      terminalTransitionService,
-      agentExecution: input.agentExecution,
-      teamExecution: input.teamExecution,
-      conversationRuns: input.conversationRuns,
-      agentActivity: runningApplicationsFeed,
-    }),
+    continuation: continuationService,
   });
   const agentStreamingService = new ApplicationAgentStreamingService({
     orchestrationHostService,
@@ -267,6 +263,7 @@ export const createApplicationOrchestrationServices = (
   const agentCommunicationService = new ApplicationAgentCommunicationService({
     streamingService: agentStreamingService,
     orchestrationService: orchestrationHostService,
+    conversationSwitches: continuationService,
   });
   const agentConversationService = new ApplicationAgentConversationService({
     host: orchestrationHostService,
@@ -318,6 +315,18 @@ export const createApplicationOrchestrationServices = (
     agentDefinitionService: input.agentDefinitionService,
     agentTeamDefinitionService: input.agentTeamDefinitionService,
     configurationService,
+    hostCapabilityValidator: new ApplicationLaunchHostCapabilityValidator({
+      runtimeAvailabilityService: input.runtimeAvailabilityService,
+      modelCatalogService: input.modelCatalogService,
+      currentModelSelectionPolicy,
+      providerCredentialReadiness: new ApplicationProviderCredentialReadinessAdapter({
+        llmProviderService: input.llmProviderService,
+        signInReader: new AgentRuntimeSignInReader(
+          createAgentRuntimeStrategies({ codexClientManager: input.codexClientManager }),
+          getProcessProviderRelayAccess,
+        ),
+      }),
+    }),
     executionResourceResolver,
     skillService: input.skillService,
     activeApplicationIds: input.selectedApplicationIds,
@@ -327,6 +336,7 @@ export const createApplicationOrchestrationServices = (
   const reentryService = new ApplicationReentryService({
     availabilityService,
     recoveryService,
+    continuationService,
     eventDispatchService,
     engineLauncher,
     applicationAgentToolCallLifecycle: input.applicationAgentToolCallLifecycle,

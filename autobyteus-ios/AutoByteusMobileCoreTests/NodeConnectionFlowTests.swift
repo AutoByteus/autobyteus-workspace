@@ -19,6 +19,8 @@ final class NodeConnectionFlowTests: XCTestCase {
         init(done: XCTestExpectation? = nil) { self.done = done }
         func showConnecting(nodeName: String) { events.append("connecting \(nodeName)") }
         func showCantReach(nodeName: String, reason: CantReachReason) { events.append("cantReach \(nodeName) \(reason.rawValue)"); done?.fulfill() }
+        func showUnanswered(_ attempt: UnansweredAttempt) { events.append("unanswered \(attempt.nodeName) \(attempt.host)"); done?.fulfill() }
+        func showWireGuardCode() { events.append("wireGuardCode") }
         func showTypeAddress(prefill: String) { events.append("typeAddress \(prefill)"); done?.fulfill() }
         func openPage(entry: SavedNodeEntry, url: String, pairing: Bool) {
             events.append("open \(entry.displayName) pairing=\(pairing)")
@@ -29,6 +31,8 @@ final class NodeConnectionFlowTests: XCTestCase {
 
     private let pairingJSON = #"{"version":1,"serverBaseUrl":"https://desk.tailnet.ts.net","pairingCode":"abc","expiresAt":"2026-05-21T00:00:00.000Z","serverName":"Desk"}"#
     private let status = RemoteAccessStatus(phoneAccessEnabled: true, pairingAvailable: true, nodeID: "n")
+    /// A placeholder where the key stands.
+    private let wireGuardConfiguration = "[Interface]\nPrivateKey = placeholder\nAddress = 10.94.0.3/32\n"
 
     /// The flow under test; each test keeps it (the app's coordinator keeps its flow; a dropped flow's answers are dropped).
     private func flow(_ entries: Entries, _ screens: Screens, answers: ConnectionValidationResult? = nil) -> NodeConnectionFlow {
@@ -42,7 +46,7 @@ final class NodeConnectionFlowTests: XCTestCase {
         let screens = Screens(done: expectation(description: "opened"))
         let flow = flow(entries, screens)
         flow.connect(pairingJSON, form: .scan)
-        await fulfillment(of: [screens.done!], timeout: 5)
+        await fulfillment(of: [screens.done!], timeout: TestLimits.mustHappenSeconds)
         XCTAssertEqual(["connecting Desk", "open Desk pairing=true"], screens.events)
         XCTAssertTrue(entries.saved.isEmpty, "nothing is saved before the page pairs")
         XCTAssertTrue(screens.opened[0].url.contains("pairing="))
@@ -69,19 +73,54 @@ final class NodeConnectionFlowTests: XCTestCase {
         let screens = Screens(done: expectation(description: "opened"))
         let flow = flow(entries, screens)
         flow.connectTyped("desk.tailnet.ts.net", httpAcknowledged: false)
-        await fulfillment(of: [screens.done!], timeout: 5)
+        await fulfillment(of: [screens.done!], timeout: TestLimits.mustHappenSeconds)
         XCTAssertEqual(["desk.tailnet.ts.net"], entries.saved.map(\.host))
         XCTAssertEqual(false, screens.opened.first?.pairing)
     }
 
-    func testAnAddressThatDoesNotAnswerSaysWhyAndSavesNothing() async {
+    func testAnAddressThatDoesNotAnswerIsPassedOnAndSavesNothing() async {
         let entries = Entries()
-        let screens = Screens(done: expectation(description: "cant reach"))
+        let screens = Screens(done: expectation(description: "unanswered"))
         let flow = flow(entries, screens, answers: .failed(ConnectionDiagnosticMapper.fromError(URLError(.cannotConnectToHost))))
         flow.connectTyped("desk.tailnet.ts.net", httpAcknowledged: false)
-        await fulfillment(of: [screens.done!], timeout: 5)
-        XCTAssertEqual(["connecting AutoByteus node", "cantReach AutoByteus node noSharedNetwork"], screens.events, "a node with no name is never shown by its address")
+        await fulfillment(of: [screens.done!], timeout: TestLimits.mustHappenSeconds)
+        XCTAssertEqual(
+            ["connecting AutoByteus node", "unanswered AutoByteus node desk.tailnet.ts.net"], screens.events,
+            "a node with no name is never shown by its address; the host only tells which network it takes")
         XCTAssertTrue(entries.saved.isEmpty)
+    }
+
+    func testARefusalThatIsAnAnswerIsSaidAtOnce() async {
+        let screens = Screens(done: expectation(description: "cant reach"))
+        let flow = flow(Entries(), screens, answers: .failed(ConnectionDiagnosticMapper.phoneAccessDisabled()))
+        flow.connectTyped("desk.tailnet.ts.net", httpAcknowledged: false)
+        await fulfillment(of: [screens.done!], timeout: TestLimits.mustHappenSeconds)
+        XCTAssertEqual(["connecting AutoByteus node", "cantReach AutoByteus node phoneAccessOff"], screens.events)
+    }
+
+    func testAWireGuardCodeIsOnlyRecognisedHoweverItCame() {
+        let entries = Entries()
+        for form in [EntryForm.scan, .paste, .shared] {
+            let screens = Screens()
+            flow(entries, screens).connect(wireGuardConfiguration, form: form)
+            XCTAssertEqual(["wireGuardCode"], screens.events, "\(form)")
+        }
+        XCTAssertTrue(entries.saved.isEmpty)
+    }
+
+    func testAWireGuardCodeDropsAnAttemptThatIsStillRunning() async {
+        let screens = Screens()
+        let flow = flow(Entries(), screens)
+        flow.connectTyped("desk.tailnet.ts.net", httpAcknowledged: false)
+        flow.connect(wireGuardConfiguration, form: .shared)
+        try? await Task.sleep(nanoseconds: 300_000_000)
+        XCTAssertEqual(["connecting AutoByteus node", "wireGuardCode"], screens.events)
+    }
+
+    func testATypedTextThatIsNoAddressIsNotRepeated() {
+        let screens = Screens()
+        flow(Entries(), screens).connectTyped("ftp://desk.tailnet.ts.net", httpAcknowledged: false)
+        XCTAssertEqual(["cantReach  addressNotUsable"], screens.events)
     }
 
     func testASavedNodeOpensAndIsSelected() async throws {
@@ -90,7 +129,7 @@ final class NodeConnectionFlowTests: XCTestCase {
         let saved = SavedNodeEntry.fromNormalized(try NodeURLNormalizer.normalize("https://office.tailnet.ts.net"), displayName: "Office")
         let flow = flow(entries, screens)
         flow.open(saved)
-        await fulfillment(of: [screens.done!], timeout: 5)
+        await fulfillment(of: [screens.done!], timeout: TestLimits.mustHappenSeconds)
         XCTAssertEqual([saved.id], entries.selected)
         XCTAssertTrue(entries.saved.isEmpty)
     }
@@ -103,7 +142,7 @@ final class NodeConnectionFlowTests: XCTestCase {
         let migrated = SavedNodeEntry.fromNormalized(try NodeURLNormalizer.normalize("https://office.tailnet.ts.net"), displayName: "Office.Tailnet.TS.net")
         let flow = flow(entries, screens)
         flow.open(migrated)
-        await fulfillment(of: [screens.done!], timeout: 5)
+        await fulfillment(of: [screens.done!], timeout: TestLimits.mustHappenSeconds)
         XCTAssertEqual(["connecting AutoByteus node", "open Office.Tailnet.TS.net pairing=false"], screens.events)
         flow.onPaired(pageNodeName: " Test Node 279 ")
         XCTAssertEqual(["Test Node 279"], entries.saved.map(\.displayName))
@@ -115,7 +154,7 @@ final class NodeConnectionFlowTests: XCTestCase {
         let named = SavedNodeEntry.fromNormalized(try NodeURLNormalizer.normalize("https://office.tailnet.ts.net"), displayName: "Office")
         let flow = flow(entries, screens)
         flow.open(named)
-        await fulfillment(of: [screens.done!], timeout: 5)
+        await fulfillment(of: [screens.done!], timeout: TestLimits.mustHappenSeconds)
         flow.onPaired(pageNodeName: "Something Else")
         XCTAssertTrue(entries.saved.isEmpty, "a named node is never renamed by its page")
     }

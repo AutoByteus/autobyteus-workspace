@@ -8,7 +8,9 @@ export type ModelRequest = {
   reasoning_effort?: string;
   reasoning?: { effort?: string };
 };
-type Answer = string | { name: string; args: Record<string, unknown>; preface?: string };
+export type ToolCall = { name: string; args: Record<string, unknown> };
+/** A reply: text, one tool call (with optional text before it), or several tool calls in one response. */
+type Answer = string | (ToolCall & { preface?: string }) | { calls: ToolCall[] };
 type Reply = Answer | { badRequest: string };
 export type ModelStep = Reply | ((request: ModelRequest) => Reply | Promise<Reply>);
 export const offeredTools = (request: ModelRequest) => (request.tools ?? []).map(t => t.name ?? t.function?.name);
@@ -32,8 +34,9 @@ const chat = (res: ServerResponse, model: string, id: string, answer: Answer, ze
     chunk({ role: "assistant", content: answer });
     chunk({}, "stop");
   } else {
-    chunk({ role: "assistant", tool_calls: [{ index: 0, id: "call_" + id, type: "function",
-      function: { name: answer.name, arguments: JSON.stringify(answer.args) } }] });
+    const calls = "calls" in answer ? answer.calls : [answer];
+    chunk({ role: "assistant", tool_calls: calls.map((call, index) => ({ index, id: "call_" + id + (index ? "_" + index : ""),
+      type: "function", function: { name: call.name, arguments: JSON.stringify(call.args) } })) });
     chunk({}, "tool_calls");
   }
   res.end("data: [DONE]\n\n");
@@ -61,15 +64,18 @@ const responses = (res: ServerResponse, model: string, id: string, answer: Answe
   if (typeof answer === "string") {
     text(answer);
   } else {
-    if (answer.preface) text(answer.preface);
-    const item = { id: "fc_" + id, type: "function_call", call_id: "call_" + id, name: answer.name,
-      arguments: JSON.stringify(answer.args), status: "completed" };
-    const pos = { item_id: item.id, output_index: output.length };
-    event("response.output_item.added", { output_index: pos.output_index, item: { ...item, status: "in_progress", arguments: "" } });
-    event("response.function_call_arguments.delta", { ...pos, delta: item.arguments });
-    event("response.function_call_arguments.done", { ...pos, arguments: item.arguments });
-    event("response.output_item.done", { output_index: pos.output_index, item });
-    output.push(item);
+    if ("preface" in answer && answer.preface) text(answer.preface);
+    for (const [index, call] of ("calls" in answer ? answer.calls : [answer]).entries()) {
+      const suffix = index ? "_" + index : "";
+      const item = { id: "fc_" + id + suffix, type: "function_call", call_id: "call_" + id + suffix, name: call.name,
+        arguments: JSON.stringify(call.args), status: "completed" };
+      const pos = { item_id: item.id, output_index: output.length };
+      event("response.output_item.added", { output_index: pos.output_index, item: { ...item, status: "in_progress", arguments: "" } });
+      event("response.function_call_arguments.delta", { ...pos, delta: item.arguments });
+      event("response.function_call_arguments.done", { ...pos, arguments: item.arguments });
+      event("response.output_item.done", { output_index: pos.output_index, item });
+      output.push(item);
+    }
   }
   event("response.completed", { response: { ...response, status: "completed", output,
     usage: zero ? { input_tokens: 0, output_tokens: 0, total_tokens: 0 } : { input_tokens: input, output_tokens: 20, total_tokens: input + 20,

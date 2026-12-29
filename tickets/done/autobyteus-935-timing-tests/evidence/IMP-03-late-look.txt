@@ -1,0 +1,27 @@
+# check: IMP-03
+# command: probes/implementation-checks.sh <extensions worktree> <work> look (probes/late-look.mjs, test "neither way takes away", 3 runs each)
+# commit: a5235791ac (autobyteus-extensions), base ae4dba9
+# environment: macOS (Darwin 25.6.0 arm64), Node v22.23.1; each case in its own copy (git archive)
+# date: 2026-12-26 10:25, load 10.61 19.86 16.50
+
+"unrepaired": the change's tests with the server part of the base.
+look-unrepaired, cut-off look reported 50 ms late: 0 of 3 failed
+look-unrepaired, cut-off look reported 100 ms late: 0 of 3 failed
+look-unrepaired, cut-off look reported 125 ms late: 0 of 3 failed
+look-unrepaired, cut-off look reported 150 ms late: 0 of 3 failed
+look-unrepaired, cut-off look reported 175 ms late: 0 of 3 failed
+look-unrepaired, cut-off look reported 200 ms late: 0 of 3 failed
+look-unrepaired, cut-off look reported 225 ms late: 3 of 3 failed
+look-unrepaired, cut-off look reported 250 ms late: 3 of 3 failed
+look-unrepaired, cut-off look reported 300 ms late: 3 of 3 failed
+look-unrepaired, cut-off look reported 350 ms late: 0 of 3 failed
+look-repaired, cut-off look reported 50 ms late: 0 of 3 failed
+look-repaired, cut-off look reported 100 ms late: 0 of 3 failed
+look-repaired, cut-off look reported 125 ms late: 0 of 3 failed
+look-repaired, cut-off look reported 150 ms late: 0 of 3 failed
+look-repaired, cut-off look reported 175 ms late: 0 of 3 failed
+look-repaired, cut-off look reported 200 ms late: 0 of 3 failed
+look-repaired, cut-off look reported 225 ms late: 0 of 3 failed
+look-repaired, cut-off look reported 250 ms late: 0 of 3 failed
+look-repaired, cut-off look reported 300 ms late: 0 of 3 failed
+look-repaired, cut-off look reported 350 ms late: 0 of 3 failed

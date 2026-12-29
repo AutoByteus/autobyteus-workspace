@@ -1,0 +1,1219 @@
+# case: J-01, J-02, J-03
+# command: (cd <home>/autobyteus_org/autobyteus-worktrees/switch-continues-agents-959/autobyteus-server-ts; env PROBE_BIN_CODEX=<home>/.codex/packages/standalone/releases/0.180.0-aarch64-apple-darwin/bin/codex PROBE_BIN_CLAUDE=<home>/.local/share/claude/versions/bundles/2.1.358@2e91923ba1d1.6d0ed90d/claude.app/Contents/MacOS/claude PROBE_BIN_GROK=<home>/.grok/downloads/agent-host-2.0.25-macos-aarch64 PROBE_FENCE=/tmp/959-api/real/fence-real.sb DOTENV_CONFIG_PATH=/dev/null NODE_ENV=test CI=true node_modules/.bin/vitest run tests/e2e/runtime/zz959/real-codex-959.probe.test.ts tests/e2e/runtime/zz959/real-claude-959.probe.test.ts tests/e2e/runtime/zz959/real-grok-959.probe.test.ts --no-watch --reporter=verbose)
+# commit: 9f9c821d5d ; uncommitted:  M tests/e2e/runtime/runtime-management/runtime-account-switch-agents.e2e.test.ts  M tests/e2e/runtime/runtime-management/runtime-account-switch-org-units.e2e.test.ts  M tests/e2e/runtime/runtime-management/runtime-account-switch-restart-built-server.e2e.test.ts ?? tests/e2e/runtime/zz959/ 
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, env -i with PATH HOME(temporary) TMPDIR USER
+# date: 2026-12-26 11:15:49 CET, load 41.75 37.19 29.55
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.12 [39m[90m<home>/autobyteus_org/autobyteus-worktrees/switch-continues-agents-959/autobyteus-server-ts[39m
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:<home>/autobyteus_org/autobyteus-worktrees/switch-continues-agents-959/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+Applying migration `20261223120000_token_usage_runtime_models`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+  └─ 20261223120000_token_usage_runtime_models/
+    └─ migration.sql
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-grok-959.probe.test.ts
+[22m[39mAgentFactory (Singleton) initialized.
+
+(node:94436) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+[90mstdout[2m | tests/e2e/runtime/zz959/real-grok-959.probe.test.ts
+[22m[39mPlatform detection: Windows=false
+App root directory: <home>/autobyteus_org/autobyteus-worktrees/switch-continues-agents-959/autobyteus-server-ts
+App data directory: <home>/autobyteus_org/autobyteus-worktrees/switch-continues-agents-959/autobyteus-server-ts/tests/.tmp/server-data
+Custom app data directory set to: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/account-switch-real-E0gva8/data
+Updated config file path to /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/account-switch-real-E0gva8/data/.env
+Loading environment from: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/account-switch-real-E0gva8/data/.env
+◇ injected env (3) from ../../../../../../private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/account-switch-real-E0gva8/data/.env // tip: ⌁ auth for agents [www.vestauth.com]
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: <home>/autobyteus_org/autobyteus-worktrees/switch-continues-agents-959/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: <home>/autobyteus_org/autobyteus-worktrees/switch-continues-agents-959/autobyteus-server-ts
+APP DATA DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/account-switch-real-E0gva8/data
+DB DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/account-switch-real-E0gva8/data/db
+LOGS DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/account-switch-real-E0gva8/data/logs
+DOWNLOAD DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/account-switch-real-E0gva8/data/download
+MEMORY DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/account-switch-real-E0gva8/data/memory
+============================================================
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-grok-959.probe.test.ts
+[22m[39mprisma:info Starting a sqlite pool with 21 connections.
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-grok-959.probe.test.ts
+[22m[39m[2026-12-26T10:16:10.702Z] [INFO] [secret-management.vault] Secret vault: application database
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-grok-959.probe.test.ts
+[22m[39mInitialized server settings service with 43 predefined settings
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-grok-959.probe.test.ts
+[22m[39mCachedMcpServerConfigProvider initialized with a full in-memory cache strategy.
+AgentRunManager initialized.
+
+[90mstderr[2m | tests/e2e/runtime/zz959/real-grok-959.probe.test.ts
+[22m[39mNode access: local control socket not opened. The node's local control socket path is 119 bytes, longer than the 103 bytes a Unix socket path may have: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/account-switch-real-E0gva8/data/node-access/local-control.sock. Use a shorter data folder path.
+
+[90mstderr[2m | tests/e2e/runtime/zz959/real-grok-959.probe.test.ts
+[22m[39mPrivate network: caller socket not opened. The private network's caller socket path is 116 bytes, longer than the 103 bytes a Unix socket path may have: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/account-switch-real-E0gva8/data/private-network/caller.sock. Use a shorter data folder path.
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-grok-959.probe.test.ts
+[22m[39mLoading workspace packages to trigger registration...
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-grok-959.probe.test.ts
+[22m[39mSuccessfully loaded workspace packages.
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-grok-959.probe.test.ts
+[22m[39mCreating temp workspace at: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/account-switch-real-E0gva8/data/temp_workspace
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/account-switch-real-E0gva8/data/temp_workspace.
+Initialized TempWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/account-switch-real-E0gva8/data/temp_workspace with fixed ID 'temp_ws_default'
+Temp workspace created and cached with ID: temp_ws_default
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-grok-959.probe.test.ts
+[22m[39mRegistering agent customization processors...
+Input processor definition 'WorkspacePathSanitizationProcessor' (class: 'WorkspacePathSanitizationProcessor') registered successfully.
+Registered input processor 'WorkspacePathSanitizationProcessor'.
+Input processor definition 'UserInputContextBuildingProcessor' (class: 'UserInputContextBuildingProcessor') registered successfully.
+Registered input processor 'UserInputContextBuildingProcessor'.
+LLM response processor definition 'MediaUrlTransformerProcessor' (class: 'MediaUrlTransformerProcessor') registered successfully.
+Registered LLM response processor 'MediaUrlTransformerProcessor'.
+Agent customization processor registration complete.
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-grok-959.probe.test.ts
+[22m[39mSuccessfully registered tool definition: 'read_file'
+Successfully registered tool definition: 'write_file'
+Successfully registered tool definition: 'edit_file'
+Successfully registered tool definition: 'run_bash'
+Successfully registered tool definition: 'search_web'
+Successfully registered tool definition: 'download_media'
+Successfully registered tool definition: 'read_url'
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-grok-959.probe.test.ts
+[22m[39mRegistered required tool unit: Core Tools
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-grok-959.probe.test.ts
+[22m[39mSuccessfully registered tool definition: 'get_project_task'
+Successfully registered tool definition: 'list_projects'
+Successfully registered tool definition: 'list_project_tasks'
+Successfully registered tool definition: 'search_project_tasks'
+Successfully registered tool definition: 'create_project'
+Successfully registered tool definition: 'update_project'
+Successfully registered tool definition: 'create_task'
+Successfully registered tool definition: 'update_task'
+Successfully registered tool definition: 'delegate_task'
+Successfully registered tool definition: 'get_agent_status'
+Successfully registered tool definition: 'get_agent_runtime_model'
+Successfully registered tool definition: 'update_agent_runtime_model'
+Successfully registered tool definition: 'generate_image'
+Successfully registered tool definition: 'edit_image'
+Successfully registered tool definition: 'generate_speech'
+Successfully registered tool definition: 'generate_video'
+Registered required tool unit: Project Task Tools
+Registered required tool unit: Task Delegation Tools
+Registered required tool unit: Delegated Agent Tools
+Registered required tool unit: Media Tools
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-grok-959.probe.test.ts
+[22m[39mSuccessfully registered tool definition: 'publish_artifacts'
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-grok-959.probe.test.ts
+[22m[39mRegistered required tool unit: Published Artifact Tools
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-grok-959.probe.test.ts
+[22m[39mSuccessfully registered tool definition: 'list_available_agents'
+Successfully registered tool definition: 'list_peer_nodes'
+Successfully registered tool definition: 'list_running_agents'
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-grok-959.probe.test.ts
+[22m[39mRegistered required tool unit: Agent Discovery Tools
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-grok-959.probe.test.ts
+[22m[39mSuccessfully registered tool definition: 'send_message_to'
+Successfully registered tool definition: 'get_handoff_rules'
+Successfully registered tool definition: 'create_computer'
+Successfully registered tool definition: 'run_in_computer'
+Successfully registered tool definition: 'stop_computer'
+Successfully registered tool definition: 'destroy_computer'
+Successfully registered tool definition: 'list_computers'
+Registered required tool unit: Agent Communication Tools
+Registered required tool unit: Computer Tools
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-grok-959.probe.test.ts
+[22m[39mSuccessfully registered tool definition: 'search_memory'
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-grok-959.probe.test.ts
+[22m[39mRegistered required tool unit: Memory Tools
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-grok-959.probe.test.ts
+[22m[39mSuccessfully registered tool definition: 'list_available_agent_runtimes'
+Successfully registered tool definition: 'propose_runtime_and_model'
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-grok-959.probe.test.ts
+[22m[39mRegistered required tool unit: Agent Runtime Tools
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-grok-959.probe.test.ts
+[22m[39mRegistered required tool unit: Browser Tools
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-grok-959.probe.test.ts
+[22m[39mSuccessfully registered tool definition: 'search_web'
+
+[90mstderr[2m | tests/e2e/runtime/zz959/real-grok-959.probe.test.ts
+[22m[39mOverwriting existing tool definition for name: 'search_web'
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-grok-959.probe.test.ts
+[22m[39mRegistered required tool unit: Search Tools
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-grok-959.probe.test.ts[2m > [22m[2mreal grok: an agent in its turn continues once after a Switch; an idle one is not woken
+[22m[39mP959 grok program grok 2.0.25 (d45bc0d81417, public 1.0.116) [unified]
+P959 grok fence, outside address: nc: connectx to 1.1.1.1 port 443 (tcp) failed: Operation not permitted
+P959 grok fence, the person's sign-ins: /bin/sh: <home>/.claude.json: Operation not permitted | /bin/sh: <home>/.codex/auth.json: Operation not permitted | /bin/sh: <home>/.grok/auth.json: Operation not permitted
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-grok-959.probe.test.ts[2m > [22m[2mreal grok: an agent in its turn continues once after a Switch; an idle one is not woken
+[22m[39mAgent Definition created successfully with ID: solo-1
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-grok-959.probe.test.ts[2m > [22m[2mreal grok: an agent in its turn continues once after a Switch; an idle one is not woken
+[22m[39mCreating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/account-switch-real-E0gva8/workspace-1
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/account-switch-real-E0gva8/workspace-1.
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-grok-959.probe.test.ts[2m > [22m[2mreal grok: an agent in its turn continues once after a Switch; an idle one is not woken
+[22m[39mCreated and registered workspace ID: agent_ws_c229768a887a397d3478df9e06fe2f75a5ed5dad298f2b89fd85e1ee129b78ba
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-grok-959.probe.test.ts[2m > [22m[2mreal grok: an agent in its turn continues once after a Switch; an idle one is not woken
+[22m[39mCreating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/account-switch-real-E0gva8/workspace-1
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/account-switch-real-E0gva8/workspace-1.
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-grok-959.probe.test.ts[2m > [22m[2mreal grok: an agent in its turn continues once after a Switch; an idle one is not woken
+[22m[39mReusing registered workspace ID: agent_ws_c229768a887a397d3478df9e06fe2f75a5ed5dad298f2b89fd85e1ee129b78ba
+
+[90mstderr[2m | tests/e2e/runtime/zz959/real-grok-959.probe.test.ts[2m > [22m[2mreal grok: an agent in its turn continues once after a Switch; an idle one is not woken
+[22m[39mMemory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/account-switch-real-E0gva8/data/memory/agents/solo_1_e5574c25d7804e43a936ce538fca7915/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-grok-959.probe.test.ts[2m > [22m[2mreal grok: an agent in its turn continues once after a Switch; an idle one is not woken
+[22m[39mAgent websocket attached for run solo_1_e5574c25d7804e43a936ce538fca7915
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-grok-959.probe.test.ts[2m > [22m[2mreal grok: an agent in its turn continues once after a Switch; an idle one is not woken
+[22m[39mCreated agent session c8384f02-2d6a-406b-bb51-3cc27927c197 for run solo_1_e5574c25d7804e43a936ce538fca7915
+Agent WebSocket connected: session=c8384f02-2d6a-406b-bb51-3cc27927c197, run=solo_1_e5574c25d7804e43a936ce538fca7915
+
+[90mstderr[2m | tests/e2e/runtime/zz959/real-grok-959.probe.test.ts[2m > [22m[2mreal grok: an agent in its turn continues once after a Switch; an idle one is not woken
+[22m[39mMemory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/account-switch-real-E0gva8/data/memory/agents/solo_1_e5574c25d7804e43a936ce538fca7915/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-grok-959.probe.test.ts[2m > [22m[2mreal grok: an agent in its turn continues once after a Switch; an idle one is not woken
+[22m[39mAgent Definition created successfully with ID: solo-2
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-grok-959.probe.test.ts[2m > [22m[2mreal grok: an agent in its turn continues once after a Switch; an idle one is not woken
+[22m[39mCreating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/account-switch-real-E0gva8/workspace-2
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/account-switch-real-E0gva8/workspace-2.
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-grok-959.probe.test.ts[2m > [22m[2mreal grok: an agent in its turn continues once after a Switch; an idle one is not woken
+[22m[39mCreated and registered workspace ID: agent_ws_abddf49b635407549f56c11278a679655ddb0c8118c635bff7024441a447a093
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-grok-959.probe.test.ts[2m > [22m[2mreal grok: an agent in its turn continues once after a Switch; an idle one is not woken
+[22m[39mCreating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/account-switch-real-E0gva8/workspace-2
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/account-switch-real-E0gva8/workspace-2.
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-grok-959.probe.test.ts[2m > [22m[2mreal grok: an agent in its turn continues once after a Switch; an idle one is not woken
+[22m[39mReusing registered workspace ID: agent_ws_abddf49b635407549f56c11278a679655ddb0c8118c635bff7024441a447a093
+
+[90mstderr[2m | tests/e2e/runtime/zz959/real-grok-959.probe.test.ts[2m > [22m[2mreal grok: an agent in its turn continues once after a Switch; an idle one is not woken
+[22m[39mMemory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/account-switch-real-E0gva8/data/memory/agents/solo_2_0a13e4cdfa3d47d997d1b60190b9231e/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-grok-959.probe.test.ts[2m > [22m[2mreal grok: an agent in its turn continues once after a Switch; an idle one is not woken
+[22m[39mAgent websocket attached for run solo_2_0a13e4cdfa3d47d997d1b60190b9231e
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-grok-959.probe.test.ts[2m > [22m[2mreal grok: an agent in its turn continues once after a Switch; an idle one is not woken
+[22m[39mCreated agent session 82d306e5-5c7d-484a-8e40-7948d0e17abc for run solo_2_0a13e4cdfa3d47d997d1b60190b9231e
+Agent WebSocket connected: session=82d306e5-5c7d-484a-8e40-7948d0e17abc, run=solo_2_0a13e4cdfa3d47d997d1b60190b9231e
+
+[90mstderr[2m | tests/e2e/runtime/zz959/real-grok-959.probe.test.ts[2m > [22m[2mreal grok: an agent in its turn continues once after a Switch; an idle one is not woken
+[22m[39mMemory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/account-switch-real-E0gva8/data/memory/agents/solo_2_0a13e4cdfa3d47d997d1b60190b9231e/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-grok-959.probe.test.ts[2m > [22m[2mreal grok: an agent in its turn continues once after a Switch; an idle one is not woken
+[22m[39mP959 grok switch answered after ms [33m273[39m
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-grok-959.probe.test.ts[2m > [22m[2mreal grok: an agent in its turn continues once after a Switch; an idle one is not woken
+[22m[39mCreating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/account-switch-real-E0gva8/workspace-1
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/account-switch-real-E0gva8/workspace-1.
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-grok-959.probe.test.ts[2m > [22m[2mreal grok: an agent in its turn continues once after a Switch; an idle one is not woken
+[22m[39mReusing registered workspace ID: agent_ws_c229768a887a397d3478df9e06fe2f75a5ed5dad298f2b89fd85e1ee129b78ba
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-grok-959.probe.test.ts[2m > [22m[2mreal grok: an agent in its turn continues once after a Switch; an idle one is not woken
+[22m[39mCreating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/account-switch-real-E0gva8/workspace-1
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/account-switch-real-E0gva8/workspace-1.
+
+[90mstderr[2m | tests/e2e/runtime/zz959/real-grok-959.probe.test.ts[2m > [22m[2mreal grok: an agent in its turn continues once after a Switch; an idle one is not woken
+[22m[39mRUNTIME_ACCOUNT_CHANGED {
+  runId: [32m'solo_1_e5574c25d7804e43a936ce538fca7915'[39m,
+  runtimeKind: [32m'grok_build'[39m,
+  lostPlatformAgentRunId: [32m'4810892e-11f2-49d9-aba0-49da9365161c'[39m
+}
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-grok-959.probe.test.ts[2m > [22m[2mreal grok: an agent in its turn continues once after a Switch; an idle one is not woken
+[22m[39mReusing registered workspace ID: agent_ws_c229768a887a397d3478df9e06fe2f75a5ed5dad298f2b89fd85e1ee129b78ba
+
+[90mstderr[2m | tests/e2e/runtime/zz959/real-grok-959.probe.test.ts[2m > [22m[2mreal grok: an agent in its turn continues once after a Switch; an idle one is not woken
+[22m[39mMemory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/account-switch-real-E0gva8/data/memory/agents/solo_1_e5574c25d7804e43a936ce538fca7915/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-grok-959.probe.test.ts[2m > [22m[2mreal grok: an agent in its turn continues once after a Switch; an idle one is not woken
+[22m[39mAccount change resumed host run 'solo_1_e5574c25d7804e43a936ce538fca7915' of agent 'solo_1_e5574c25d7804e43a936ce538fca7915'
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-grok-959.probe.test.ts[2m > [22m[2mreal grok: an agent in its turn continues once after a Switch; an idle one is not woken
+[22m[39mAccount change of grok_build: 1 continued, 0 skipped, 0 failed
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-grok-959.probe.test.ts[2m > [22m[2mreal grok: an agent in its turn continues once after a Switch; an idle one is not woken
+[22m[39mP959 grok model requests after the Switch notice after-tool
+P959 grok program starts after the Switch added 96504 workspace-1 agent --no-leader stdio
+P959 grok program starts before the Switch own 95621 workspace-1 agent --no-leader stdio | own 96153 workspace-2 agent --no-leader stdio
+P959 grok working live frames that mention the notice: AGENT_STREAM_SNAPSHOT,AGENT_INPUT_STATE,SYSTEM_TASK_NOTIFICATION,AGENT_INPUT_STATE,AGENT_INPUT_STATE
+P959 grok working AGENT_STREAM_SNAPSHOT holds: {"frames":[{"type":"SYSTEM_INSTRUCTIONS_SUPPLIED","payload":{"trace_id":"rt_1798280172630_3cc96ebb-040f-4968-a216-4aeed61cff21","content":"## Agent Identity\n\n- Name: Solo 1\n- Description: Test\n\n### Responsibilities and Boundaries\n\nHelp.\n\n## Working Wi
+P959 grok working AGENT_INPUT_STATE holds: {"run_instance_id":"c2c724a9-e2dc-4719-b951-af05d271561b","revision":2,"entries":[{"sequence":1,"message_id":"account-change:2026-12-26T10:16:24.190Z:solo_1_e5574c25d7804e43a936ce538fca7915","dedupe_key":null,"turn_id":null,"state":"queued","content":"[Platfor
+P959 grok working SYSTEM_TASK_NOTIFICATION holds: {"sender_id":"system.account_change","content":"[Platform notice — account change]\n\nThe account this agent runs on was switched or signed in again. You were stopped for it and now continue.\nYour previous turn did not finish; check the results of any tool ca
+P959 grok working AGENT_INPUT_STATE holds: {"run_instance_id":"c2c724a9-e2dc-4719-b951-af05d271561b","revision":3,"entries":[{"sequence":1,"message_id":"account-change:2026-12-26T10:16:24.190Z:solo_1_e5574c25d7804e43a936ce538fca7915","dedupe_key":null,"turn_id":"60b37dfa-52d6-484b-aa54-7942b96c1bea","s
+P959 grok working AGENT_INPUT_STATE holds: {"run_instance_id":"c2c724a9-e2dc-4719-b951-af05d271561b","revision":4,"entries":[{"sequence":1,"message_id":"account-change:2026-12-26T10:16:24.190Z:solo_1_e5574c25d7804e43a936ce538fca7915","dedupe_key":null,"turn_id":"60b37dfa-52d6-484b-aa54-7942b96c1bea","s
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-grok-959.probe.test.ts[2m > [22m[2mreal grok: an agent in its turn continues once after a Switch; an idle one is not woken
+[22m[39mP959 grok working notice as the program sent it: [Platform notice — account change]\n\nThe account this agent runs on was switched or signed in again. You were stopped for it and now continue.\nYour previous turn did not finish; check the results of any tool calls that were running before you repeat them.\nIf you started any background tasks, they were stopped. Check what you still need: restart it, or continue your work.\n</user_query>"}]}
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-grok-959.probe.test.ts[2m > [22m[2mreal grok: an agent in its turn continues once after a Switch; an idle one is not woken
+[22m[39mClosed agent session c8384f02-2d6a-406b-bb51-3cc27927c197
+Agent WebSocket disconnected: c8384f02-2d6a-406b-bb51-3cc27927c197
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-grok-959.probe.test.ts[2m > [22m[2mreal grok: an agent in its turn continues once after a Switch; an idle one is not woken
+[22m[39mClosed agent session 82d306e5-5c7d-484a-8e40-7948d0e17abc
+Agent WebSocket disconnected: 82d306e5-5c7d-484a-8e40-7948d0e17abc
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-grok-959.probe.test.ts[2m > [22m[2mreal grok: an agent in its turn continues once after a Switch; an idle one is not woken
+[22m[39mP959 grok background processes at the end [33m0[39m
+
+ [32m✓[39m tests/e2e/runtime/zz959/real-grok-959.probe.test.ts[2m > [22mreal grok: an agent in its turn continues once after a Switch; an idle one is not woken[33m 22150[2mms[22m[39m
+[90mstdout[2m | tests/e2e/runtime/zz959/real-grok-959.probe.test.ts
+[22m[39mprisma:info Starting a sqlite pool with 21 connections.
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-codex-959.probe.test.ts
+[22m[39mAgentFactory (Singleton) initialized.
+
+(node:98478) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+[90mstdout[2m | tests/e2e/runtime/zz959/real-codex-959.probe.test.ts
+[22m[39mPlatform detection: Windows=false
+App root directory: <home>/autobyteus_org/autobyteus-worktrees/switch-continues-agents-959/autobyteus-server-ts
+App data directory: <home>/autobyteus_org/autobyteus-worktrees/switch-continues-agents-959/autobyteus-server-ts/tests/.tmp/server-data
+Custom app data directory set to: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/account-switch-real-0B4tCk/data
+Updated config file path to /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/account-switch-real-0B4tCk/data/.env
+Loading environment from: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/account-switch-real-0B4tCk/data/.env
+◇ injected env (3) from ../../../../../../private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/account-switch-real-0B4tCk/data/.env // tip: ⌘ enable debugging { debug: true }
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: <home>/autobyteus_org/autobyteus-worktrees/switch-continues-agents-959/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: <home>/autobyteus_org/autobyteus-worktrees/switch-continues-agents-959/autobyteus-server-ts
+APP DATA DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/account-switch-real-0B4tCk/data
+DB DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/account-switch-real-0B4tCk/data/db
+LOGS DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/account-switch-real-0B4tCk/data/logs
+DOWNLOAD DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/account-switch-real-0B4tCk/data/download
+MEMORY DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/account-switch-real-0B4tCk/data/memory
+============================================================
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-codex-959.probe.test.ts
+[22m[39mprisma:info Starting a sqlite pool with 21 connections.
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-codex-959.probe.test.ts
+[22m[39m[2026-12-26T10:16:40.755Z] [INFO] [secret-management.vault] Secret vault: application database
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-codex-959.probe.test.ts
+[22m[39mInitialized server settings service with 43 predefined settings
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-codex-959.probe.test.ts
+[22m[39mCachedMcpServerConfigProvider initialized with a full in-memory cache strategy.
+AgentRunManager initialized.
+
+[90mstderr[2m | tests/e2e/runtime/zz959/real-codex-959.probe.test.ts
+[22m[39mNode access: local control socket not opened. The node's local control socket path is 119 bytes, longer than the 103 bytes a Unix socket path may have: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/account-switch-real-0B4tCk/data/node-access/local-control.sock. Use a shorter data folder path.
+
+[90mstderr[2m | tests/e2e/runtime/zz959/real-codex-959.probe.test.ts
+[22m[39mPrivate network: caller socket not opened. The private network's caller socket path is 116 bytes, longer than the 103 bytes a Unix socket path may have: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/account-switch-real-0B4tCk/data/private-network/caller.sock. Use a shorter data folder path.
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-codex-959.probe.test.ts
+[22m[39mLoading workspace packages to trigger registration...
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-codex-959.probe.test.ts
+[22m[39mSuccessfully loaded workspace packages.
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-codex-959.probe.test.ts
+[22m[39mCreating temp workspace at: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/account-switch-real-0B4tCk/data/temp_workspace
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/account-switch-real-0B4tCk/data/temp_workspace.
+Initialized TempWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/account-switch-real-0B4tCk/data/temp_workspace with fixed ID 'temp_ws_default'
+Temp workspace created and cached with ID: temp_ws_default
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-codex-959.probe.test.ts
+[22m[39mRegistering agent customization processors...
+Input processor definition 'WorkspacePathSanitizationProcessor' (class: 'WorkspacePathSanitizationProcessor') registered successfully.
+Registered input processor 'WorkspacePathSanitizationProcessor'.
+Input processor definition 'UserInputContextBuildingProcessor' (class: 'UserInputContextBuildingProcessor') registered successfully.
+Registered input processor 'UserInputContextBuildingProcessor'.
+LLM response processor definition 'MediaUrlTransformerProcessor' (class: 'MediaUrlTransformerProcessor') registered successfully.
+Registered LLM response processor 'MediaUrlTransformerProcessor'.
+Agent customization processor registration complete.
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-codex-959.probe.test.ts
+[22m[39mSuccessfully registered tool definition: 'read_file'
+Successfully registered tool definition: 'write_file'
+Successfully registered tool definition: 'edit_file'
+Successfully registered tool definition: 'run_bash'
+Successfully registered tool definition: 'search_web'
+Successfully registered tool definition: 'download_media'
+Successfully registered tool definition: 'read_url'
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-codex-959.probe.test.ts
+[22m[39mRegistered required tool unit: Core Tools
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-codex-959.probe.test.ts
+[22m[39mSuccessfully registered tool definition: 'get_project_task'
+Successfully registered tool definition: 'list_projects'
+Successfully registered tool definition: 'list_project_tasks'
+Successfully registered tool definition: 'search_project_tasks'
+Successfully registered tool definition: 'create_project'
+Successfully registered tool definition: 'update_project'
+Successfully registered tool definition: 'create_task'
+Successfully registered tool definition: 'update_task'
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-codex-959.probe.test.ts
+[22m[39mRegistered required tool unit: Project Task Tools
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-codex-959.probe.test.ts
+[22m[39mSuccessfully registered tool definition: 'create_computer'
+Successfully registered tool definition: 'run_in_computer'
+Successfully registered tool definition: 'stop_computer'
+Successfully registered tool definition: 'destroy_computer'
+Successfully registered tool definition: 'list_computers'
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-codex-959.probe.test.ts
+[22m[39mRegistered required tool unit: Computer Tools
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-codex-959.probe.test.ts
+[22m[39mSuccessfully registered tool definition: 'search_memory'
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-codex-959.probe.test.ts
+[22m[39mRegistered required tool unit: Memory Tools
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-codex-959.probe.test.ts
+[22m[39mSuccessfully registered tool definition: 'delegate_task'
+Successfully registered tool definition: 'get_agent_status'
+Successfully registered tool definition: 'get_agent_runtime_model'
+Successfully registered tool definition: 'update_agent_runtime_model'
+Successfully registered tool definition: 'generate_image'
+Successfully registered tool definition: 'edit_image'
+Successfully registered tool definition: 'generate_speech'
+Successfully registered tool definition: 'generate_video'
+Registered required tool unit: Task Delegation Tools
+Registered required tool unit: Delegated Agent Tools
+Registered required tool unit: Media Tools
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-codex-959.probe.test.ts
+[22m[39mSuccessfully registered tool definition: 'publish_artifacts'
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-codex-959.probe.test.ts
+[22m[39mRegistered required tool unit: Published Artifact Tools
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-codex-959.probe.test.ts
+[22m[39mSuccessfully registered tool definition: 'list_available_agents'
+Successfully registered tool definition: 'list_peer_nodes'
+Successfully registered tool definition: 'list_running_agents'
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-codex-959.probe.test.ts
+[22m[39mRegistered required tool unit: Agent Discovery Tools
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-codex-959.probe.test.ts
+[22m[39mSuccessfully registered tool definition: 'send_message_to'
+Successfully registered tool definition: 'get_handoff_rules'
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-codex-959.probe.test.ts
+[22m[39mRegistered required tool unit: Agent Communication Tools
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-codex-959.probe.test.ts
+[22m[39mSuccessfully registered tool definition: 'list_available_agent_runtimes'
+Successfully registered tool definition: 'propose_runtime_and_model'
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-codex-959.probe.test.ts
+[22m[39mRegistered required tool unit: Agent Runtime Tools
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-codex-959.probe.test.ts
+[22m[39mRegistered required tool unit: Browser Tools
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-codex-959.probe.test.ts
+[22m[39mSuccessfully registered tool definition: 'search_web'
+
+[90mstderr[2m | tests/e2e/runtime/zz959/real-codex-959.probe.test.ts
+[22m[39mOverwriting existing tool definition for name: 'search_web'
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-codex-959.probe.test.ts
+[22m[39mRegistered required tool unit: Search Tools
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-codex-959.probe.test.ts[2m > [22m[2mreal codex: an agent in its turn and an idle one with a background command continues once after a Switch; an idle one is not woken
+[22m[39mP959 codex program codex-cli 0.180.0
+P959 codex fence, outside address: nc: connectx to 1.1.1.1 port 443 (tcp) failed: Operation not permitted
+P959 codex fence, the person's sign-ins: /bin/sh: <home>/.claude.json: Operation not permitted | /bin/sh: <home>/.codex/auth.json: Operation not permitted | /bin/sh: <home>/.grok/auth.json: Operation not permitted
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-codex-959.probe.test.ts[2m > [22m[2mreal codex: an agent in its turn and an idle one with a background command continues once after a Switch; an idle one is not woken
+[22m[39mAgent Definition created successfully with ID: solo-1
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-codex-959.probe.test.ts[2m > [22m[2mreal codex: an agent in its turn and an idle one with a background command continues once after a Switch; an idle one is not woken
+[22m[39mCreating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/account-switch-real-0B4tCk/workspace-1
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/account-switch-real-0B4tCk/workspace-1.
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-codex-959.probe.test.ts[2m > [22m[2mreal codex: an agent in its turn and an idle one with a background command continues once after a Switch; an idle one is not woken
+[22m[39mCreated and registered workspace ID: agent_ws_9812a685de34e52194e55ae8e2b07ade0aa249eac519c5b7c9cea6b5ca3f3c5a
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-codex-959.probe.test.ts[2m > [22m[2mreal codex: an agent in its turn and an idle one with a background command continues once after a Switch; an idle one is not woken
+[22m[39mCreating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/account-switch-real-0B4tCk/workspace-1
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/account-switch-real-0B4tCk/workspace-1.
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-codex-959.probe.test.ts[2m > [22m[2mreal codex: an agent in its turn and an idle one with a background command continues once after a Switch; an idle one is not woken
+[22m[39mReusing registered workspace ID: agent_ws_9812a685de34e52194e55ae8e2b07ade0aa249eac519c5b7c9cea6b5ca3f3c5a
+
+[90mstderr[2m | tests/e2e/runtime/zz959/real-codex-959.probe.test.ts[2m > [22m[2mreal codex: an agent in its turn and an idle one with a background command continues once after a Switch; an idle one is not woken
+[22m[39mMemory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/account-switch-real-0B4tCk/data/memory/agents/solo_1_b697c3ef426048209c554daa5ba3b42b/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-codex-959.probe.test.ts[2m > [22m[2mreal codex: an agent in its turn and an idle one with a background command continues once after a Switch; an idle one is not woken
+[22m[39mAgent websocket attached for run solo_1_b697c3ef426048209c554daa5ba3b42b
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-codex-959.probe.test.ts[2m > [22m[2mreal codex: an agent in its turn and an idle one with a background command continues once after a Switch; an idle one is not woken
+[22m[39mCreated agent session 5845df6f-b50a-4d2e-8bee-ececa57bdf1b for run solo_1_b697c3ef426048209c554daa5ba3b42b
+Agent WebSocket connected: session=5845df6f-b50a-4d2e-8bee-ececa57bdf1b, run=solo_1_b697c3ef426048209c554daa5ba3b42b
+
+[90mstderr[2m | tests/e2e/runtime/zz959/real-codex-959.probe.test.ts[2m > [22m[2mreal codex: an agent in its turn and an idle one with a background command continues once after a Switch; an idle one is not woken
+[22m[39mMemory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/account-switch-real-0B4tCk/data/memory/agents/solo_1_b697c3ef426048209c554daa5ba3b42b/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-codex-959.probe.test.ts[2m > [22m[2mreal codex: an agent in its turn and an idle one with a background command continues once after a Switch; an idle one is not woken
+[22m[39mAgent Definition created successfully with ID: solo-2
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-codex-959.probe.test.ts[2m > [22m[2mreal codex: an agent in its turn and an idle one with a background command continues once after a Switch; an idle one is not woken
+[22m[39mCreating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/account-switch-real-0B4tCk/workspace-2
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/account-switch-real-0B4tCk/workspace-2.
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-codex-959.probe.test.ts[2m > [22m[2mreal codex: an agent in its turn and an idle one with a background command continues once after a Switch; an idle one is not woken
+[22m[39mCreated and registered workspace ID: agent_ws_d754b7f3f908514e7a27686f8d8cf823ce119f1418d4971cddb266fa34c2cbac
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-codex-959.probe.test.ts[2m > [22m[2mreal codex: an agent in its turn and an idle one with a background command continues once after a Switch; an idle one is not woken
+[22m[39mCreating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/account-switch-real-0B4tCk/workspace-2
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/account-switch-real-0B4tCk/workspace-2.
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-codex-959.probe.test.ts[2m > [22m[2mreal codex: an agent in its turn and an idle one with a background command continues once after a Switch; an idle one is not woken
+[22m[39mReusing registered workspace ID: agent_ws_d754b7f3f908514e7a27686f8d8cf823ce119f1418d4971cddb266fa34c2cbac
+
+[90mstderr[2m | tests/e2e/runtime/zz959/real-codex-959.probe.test.ts[2m > [22m[2mreal codex: an agent in its turn and an idle one with a background command continues once after a Switch; an idle one is not woken
+[22m[39mMemory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/account-switch-real-0B4tCk/data/memory/agents/solo_2_10199036c4e946bfa5b02a4a652e36ff/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-codex-959.probe.test.ts[2m > [22m[2mreal codex: an agent in its turn and an idle one with a background command continues once after a Switch; an idle one is not woken
+[22m[39mAgent websocket attached for run solo_2_10199036c4e946bfa5b02a4a652e36ff
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-codex-959.probe.test.ts[2m > [22m[2mreal codex: an agent in its turn and an idle one with a background command continues once after a Switch; an idle one is not woken
+[22m[39mCreated agent session a8eb6502-202e-4fef-aa9f-9136de44d9cc for run solo_2_10199036c4e946bfa5b02a4a652e36ff
+Agent WebSocket connected: session=a8eb6502-202e-4fef-aa9f-9136de44d9cc, run=solo_2_10199036c4e946bfa5b02a4a652e36ff
+
+[90mstderr[2m | tests/e2e/runtime/zz959/real-codex-959.probe.test.ts[2m > [22m[2mreal codex: an agent in its turn and an idle one with a background command continues once after a Switch; an idle one is not woken
+[22m[39mMemory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/account-switch-real-0B4tCk/data/memory/agents/solo_2_10199036c4e946bfa5b02a4a652e36ff/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-codex-959.probe.test.ts[2m > [22m[2mreal codex: an agent in its turn and an idle one with a background command continues once after a Switch; an idle one is not woken
+[22m[39mAgent Definition created successfully with ID: solo-3
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-codex-959.probe.test.ts[2m > [22m[2mreal codex: an agent in its turn and an idle one with a background command continues once after a Switch; an idle one is not woken
+[22m[39mCreating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/account-switch-real-0B4tCk/workspace-3
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/account-switch-real-0B4tCk/workspace-3.
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-codex-959.probe.test.ts[2m > [22m[2mreal codex: an agent in its turn and an idle one with a background command continues once after a Switch; an idle one is not woken
+[22m[39mCreated and registered workspace ID: agent_ws_6261862957216d1bdfbb93e32af87ed6d791a52eb5d598fd02a59089bcb7af71
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-codex-959.probe.test.ts[2m > [22m[2mreal codex: an agent in its turn and an idle one with a background command continues once after a Switch; an idle one is not woken
+[22m[39mCreating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/account-switch-real-0B4tCk/workspace-3
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/account-switch-real-0B4tCk/workspace-3.
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-codex-959.probe.test.ts[2m > [22m[2mreal codex: an agent in its turn and an idle one with a background command continues once after a Switch; an idle one is not woken
+[22m[39mReusing registered workspace ID: agent_ws_6261862957216d1bdfbb93e32af87ed6d791a52eb5d598fd02a59089bcb7af71
+
+[90mstderr[2m | tests/e2e/runtime/zz959/real-codex-959.probe.test.ts[2m > [22m[2mreal codex: an agent in its turn and an idle one with a background command continues once after a Switch; an idle one is not woken
+[22m[39mMemory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/account-switch-real-0B4tCk/data/memory/agents/solo_3_d3912ec9a992499c85bf2401d9f29744/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-codex-959.probe.test.ts[2m > [22m[2mreal codex: an agent in its turn and an idle one with a background command continues once after a Switch; an idle one is not woken
+[22m[39mAgent websocket attached for run solo_3_d3912ec9a992499c85bf2401d9f29744
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-codex-959.probe.test.ts[2m > [22m[2mreal codex: an agent in its turn and an idle one with a background command continues once after a Switch; an idle one is not woken
+[22m[39mCreated agent session 85ececbb-a518-4c1d-b4d4-c50247facab1 for run solo_3_d3912ec9a992499c85bf2401d9f29744
+Agent WebSocket connected: session=85ececbb-a518-4c1d-b4d4-c50247facab1, run=solo_3_d3912ec9a992499c85bf2401d9f29744
+
+[90mstderr[2m | tests/e2e/runtime/zz959/real-codex-959.probe.test.ts[2m > [22m[2mreal codex: an agent in its turn and an idle one with a background command continues once after a Switch; an idle one is not woken
+[22m[39mMemory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/account-switch-real-0B4tCk/data/memory/agents/solo_3_d3912ec9a992499c85bf2401d9f29744/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-codex-959.probe.test.ts[2m > [22m[2mreal codex: an agent in its turn and an idle one with a background command continues once after a Switch; an idle one is not woken
+[22m[39mP959 codex model request shape /v1/responses tools [33m0[39m items additional_tools:developer,message:developer,message:developer,message:user,message:user
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-codex-959.probe.test.ts[2m > [22m[2mreal codex: an agent in its turn and an idle one with a background command continues once after a Switch; an idle one is not woken
+[22m[39mP959 codex model request shape /v1/responses tools [33m0[39m items additional_tools:developer,message:developer,message:developer,message:user,message:user
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-codex-959.probe.test.ts[2m > [22m[2mreal codex: an agent in its turn and an idle one with a background command continues once after a Switch; an idle one is not woken
+[22m[39mP959 codex model request shape /v1/responses tools [33m0[39m items additional_tools:developer,message:developer,message:developer,message:user,message:user,custom_tool_call:-,custom_tool_call_output:-,message:developer
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-codex-959.probe.test.ts[2m > [22m[2mreal codex: an agent in its turn and an idle one with a background command continues once after a Switch; an idle one is not woken
+[22m[39mP959 codex no background task frame: Error: Timed out waiting for a background task is reported at turn end frames CONNECTED,AGENT_STATUS,AGENT_STREAM_SNAPSHOT,AGENT_STATUS,AGENT_INPUT_STATE,AGENT_COMMAND_ACK,SYSTEM_INSTRUCTIONS_SUPPLIED,AGENT_INPUT_STATE,AGENT_STATUS,TURN_STARTED,USER_MESSAGE,SEGMENT_START,TOOL_EXECUTION_STARTED,TOKEN_USAGE_UPDATED,SEGMENT_START,SEGMENT_CONTENT,SEGMENT_END,TOKEN_USAGE_UPDATED,TURN_COMPLETED,AGENT_STATUS,AGENT_INPUT_STATE
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-codex-959.probe.test.ts[2m > [22m[2mreal codex: an agent in its turn and an idle one with a background command continues once after a Switch; an idle one is not woken
+[22m[39mP959 codex background task frames 
+P959 codex background processes before the Switch [33m1[39m
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-codex-959.probe.test.ts[2m > [22m[2mreal codex: an agent in its turn and an idle one with a background command continues once after a Switch; an idle one is not woken
+[22m[39mP959 codex model request shape /v1/responses tools [33m0[39m items additional_tools:developer,message:developer,message:developer,message:user,message:user
+
+[90mstderr[2m | tests/e2e/runtime/zz959/real-codex-959.probe.test.ts[2m > [22m[2mreal codex: an agent in its turn and an idle one with a background command continues once after a Switch; an idle one is not woken
+[22m[39m[CodexAppServerClient] stderr: [2m2026-12-26T10:16:50.072511Z[0m [31mERROR[0m [2mcodex_core::session[0m[2m:[0m failed to record rollout items: thread 01a2b1da-4b64-7500-bfdb-bfea98da32fc not found
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-codex-959.probe.test.ts[2m > [22m[2mreal codex: an agent in its turn and an idle one with a background command continues once after a Switch; an idle one is not woken
+[22m[39mP959 codex switch answered after ms [33m192[39m
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-codex-959.probe.test.ts[2m > [22m[2mreal codex: an agent in its turn and an idle one with a background command continues once after a Switch; an idle one is not woken
+[22m[39mCreating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/account-switch-real-0B4tCk/workspace-3
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/account-switch-real-0B4tCk/workspace-3.
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-codex-959.probe.test.ts[2m > [22m[2mreal codex: an agent in its turn and an idle one with a background command continues once after a Switch; an idle one is not woken
+[22m[39mReusing registered workspace ID: agent_ws_6261862957216d1bdfbb93e32af87ed6d791a52eb5d598fd02a59089bcb7af71
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-codex-959.probe.test.ts[2m > [22m[2mreal codex: an agent in its turn and an idle one with a background command continues once after a Switch; an idle one is not woken
+[22m[39mCreating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/account-switch-real-0B4tCk/workspace-1
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/account-switch-real-0B4tCk/workspace-1.
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-codex-959.probe.test.ts[2m > [22m[2mreal codex: an agent in its turn and an idle one with a background command continues once after a Switch; an idle one is not woken
+[22m[39mReusing registered workspace ID: agent_ws_9812a685de34e52194e55ae8e2b07ade0aa249eac519c5b7c9cea6b5ca3f3c5a
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-codex-959.probe.test.ts[2m > [22m[2mreal codex: an agent in its turn and an idle one with a background command continues once after a Switch; an idle one is not woken
+[22m[39mCreating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/account-switch-real-0B4tCk/workspace-1
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/account-switch-real-0B4tCk/workspace-1.
+
+[90mstderr[2m | tests/e2e/runtime/zz959/real-codex-959.probe.test.ts[2m > [22m[2mreal codex: an agent in its turn and an idle one with a background command continues once after a Switch; an idle one is not woken
+[22m[39mRUNTIME_ACCOUNT_CHANGED {
+  runId: [32m'solo_1_b697c3ef426048209c554daa5ba3b42b'[39m,
+  runtimeKind: [32m'codex_app_server'[39m,
+  lostPlatformAgentRunId: [32m'01a2b1da-499f-79f3-a8da-2aacc6149a84'[39m
+}
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-codex-959.probe.test.ts[2m > [22m[2mreal codex: an agent in its turn and an idle one with a background command continues once after a Switch; an idle one is not woken
+[22m[39mReusing registered workspace ID: agent_ws_9812a685de34e52194e55ae8e2b07ade0aa249eac519c5b7c9cea6b5ca3f3c5a
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-codex-959.probe.test.ts[2m > [22m[2mreal codex: an agent in its turn and an idle one with a background command continues once after a Switch; an idle one is not woken
+[22m[39mCreating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/account-switch-real-0B4tCk/workspace-3
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/account-switch-real-0B4tCk/workspace-3.
+
+[90mstderr[2m | tests/e2e/runtime/zz959/real-codex-959.probe.test.ts[2m > [22m[2mreal codex: an agent in its turn and an idle one with a background command continues once after a Switch; an idle one is not woken
+[22m[39mRUNTIME_ACCOUNT_CHANGED {
+  runId: [32m'solo_3_d3912ec9a992499c85bf2401d9f29744'[39m,
+  runtimeKind: [32m'codex_app_server'[39m,
+  lostPlatformAgentRunId: [32m'01a2b1da-4b64-7500-bfdb-bfea98da32fc'[39m
+}
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-codex-959.probe.test.ts[2m > [22m[2mreal codex: an agent in its turn and an idle one with a background command continues once after a Switch; an idle one is not woken
+[22m[39mReusing registered workspace ID: agent_ws_6261862957216d1bdfbb93e32af87ed6d791a52eb5d598fd02a59089bcb7af71
+
+[90mstderr[2m | tests/e2e/runtime/zz959/real-codex-959.probe.test.ts[2m > [22m[2mreal codex: an agent in its turn and an idle one with a background command continues once after a Switch; an idle one is not woken
+[22m[39mMemory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/account-switch-real-0B4tCk/data/memory/agents/solo_1_b697c3ef426048209c554daa5ba3b42b/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/runtime/zz959/real-codex-959.probe.test.ts[2m > [22m[2mreal codex: an agent in its turn and an idle one with a background command continues once after a Switch; an idle one is not woken
+[22m[39mMemory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/account-switch-real-0B4tCk/data/memory/agents/solo_3_d3912ec9a992499c85bf2401d9f29744/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-codex-959.probe.test.ts[2m > [22m[2mreal codex: an agent in its turn and an idle one with a background command continues once after a Switch; an idle one is not woken
+[22m[39mAccount change resumed host run 'solo_1_b697c3ef426048209c554daa5ba3b42b' of agent 'solo_1_b697c3ef426048209c554daa5ba3b42b'
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-codex-959.probe.test.ts[2m > [22m[2mreal codex: an agent in its turn and an idle one with a background command continues once after a Switch; an idle one is not woken
+[22m[39mAccount change resumed host run 'solo_3_d3912ec9a992499c85bf2401d9f29744' of agent 'solo_3_d3912ec9a992499c85bf2401d9f29744'
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-codex-959.probe.test.ts[2m > [22m[2mreal codex: an agent in its turn and an idle one with a background command continues once after a Switch; an idle one is not woken
+[22m[39mAccount change of codex_app_server: 2 continued, 0 skipped, 0 failed
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-codex-959.probe.test.ts[2m > [22m[2mreal codex: an agent in its turn and an idle one with a background command continues once after a Switch; an idle one is not woken
+[22m[39mP959 codex model requests after the Switch notice notice after-tool after-tool
+P959 codex program starts after the Switch added 99551 workspace-3 app-server -c agents.enabled=false | added 99552 workspace-1 app-server -c agents.enabled=false | added 99555 workspace-1 app-server -c agents.enabled=false | added 99556 workspace-3 app-server -c agents.enabled=false
+P959 codex program starts before the Switch own 98974 workspace-1 app-server -c agents.enabled=false | own 99018 workspace-2 app-server -c agents.enabled=false | own 99047 workspace-3 app-server -c agents.enabled=false
+P959 codex working live frames that mention the notice: AGENT_STREAM_SNAPSHOT,AGENT_INPUT_STATE,AGENT_INPUT_STATE,SYSTEM_TASK_NOTIFICATION
+P959 codex working AGENT_STREAM_SNAPSHOT holds: {"frames":[{"type":"SYSTEM_INSTRUCTIONS_SUPPLIED","payload":{"trace_id":"rt_1798280202646_723b5b63-c9f0-4b29-9452-84174d5478b9","content":"## Agent Identity\n\n- Name: Solo 1\n- Description: Test\n\n### Responsibilities and Boundaries\n\nHelp.\n\n## Working Wi
+P959 codex working AGENT_INPUT_STATE holds: {"run_instance_id":"e42e9834-97d4-4815-803d-f956b38fa0d7","revision":2,"entries":[{"sequence":1,"message_id":"account-change:2026-12-26T10:16:50.066Z:solo_1_b697c3ef426048209c554daa5ba3b42b","dedupe_key":null,"turn_id":null,"state":"queued","content":"[Platfor
+P959 codex working AGENT_INPUT_STATE holds: {"run_instance_id":"e42e9834-97d4-4815-803d-f956b38fa0d7","revision":3,"entries":[{"sequence":1,"message_id":"account-change:2026-12-26T10:16:50.066Z:solo_1_b697c3ef426048209c554daa5ba3b42b","dedupe_key":null,"turn_id":"01a2b1da-687f-7e50-98f3-7129a5b1b99f","s
+P959 codex working SYSTEM_TASK_NOTIFICATION holds: {"sender_id":"system.account_change","content":"[Platform notice — account change]\n\nThe account this agent runs on was switched or signed in again. You were stopped for it and now continue.\nYour previous turn did not finish; check the results of any tool ca
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-codex-959.probe.test.ts[2m > [22m[2mreal codex: an agent in its turn and an idle one with a background command continues once after a Switch; an idle one is not woken
+[22m[39mP959 codex working notice as the program sent it: [Platform notice — account change]\n\nThe account this agent runs on was switched or signed in again. You were stopped for it and now continue.\nYour previous turn did not finish; check the results of any tool calls that were running before you repeat them.\nIf you started any background tasks, they were stopped. Check what you still need: restart it, or continue your work."}]}
+P959 codex waiting live frames that mention the notice: AGENT_STREAM_SNAPSHOT,AGENT_INPUT_STATE,AGENT_INPUT_STATE,SYSTEM_TASK_NOTIFICATION
+P959 codex waiting AGENT_STREAM_SNAPSHOT holds: {"frames":[{"type":"SYSTEM_INSTRUCTIONS_SUPPLIED","payload":{"trace_id":"rt_1798280203106_ee4fa561-424d-4d94-9a3a-6f5857ae906a","content":"## Agent Identity\n\n- Name: Solo 3\n- Description: Test\n\n### Responsibilities and Boundaries\n\nHelp.\n\n## Working Wi
+P959 codex waiting AGENT_INPUT_STATE holds: {"run_instance_id":"a5f3e994-9ce7-46cf-96a7-b33640780690","revision":2,"entries":[{"sequence":1,"message_id":"account-change:2026-12-26T10:16:50.066Z:solo_3_d3912ec9a992499c85bf2401d9f29744","dedupe_key":null,"turn_id":null,"state":"queued","content":"[Platfor
+P959 codex waiting AGENT_INPUT_STATE holds: {"run_instance_id":"a5f3e994-9ce7-46cf-96a7-b33640780690","revision":3,"entries":[{"sequence":1,"message_id":"account-change:2026-12-26T10:16:50.066Z:solo_3_d3912ec9a992499c85bf2401d9f29744","dedupe_key":null,"turn_id":"01a2b1da-6894-7a72-9c86-18310082399b","s
+P959 codex waiting SYSTEM_TASK_NOTIFICATION holds: {"sender_id":"system.account_change","content":"[Platform notice — account change]\n\nThe account this agent runs on was switched or signed in again. You were stopped for it and now continue.\nIf you started any background tasks, they were stopped. Check what 
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-codex-959.probe.test.ts[2m > [22m[2mreal codex: an agent in its turn and an idle one with a background command continues once after a Switch; an idle one is not woken
+[22m[39mP959 codex waiting notice as the program sent it: [Platform notice — account change]\n\nThe account this agent runs on was switched or signed in again. You were stopped for it and now continue.\nIf you started any background tasks, they were stopped. Check what you still need: restart it, or continue your work."}]}
+P959 codex background processes after the Switch [33m0[39m 
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-codex-959.probe.test.ts[2m > [22m[2mreal codex: an agent in its turn and an idle one with a background command continues once after a Switch; an idle one is not woken
+[22m[39mCreating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/account-switch-real-0B4tCk/workspace-2
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/account-switch-real-0B4tCk/workspace-2.
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-codex-959.probe.test.ts[2m > [22m[2mreal codex: an agent in its turn and an idle one with a background command continues once after a Switch; an idle one is not woken
+[22m[39mReusing registered workspace ID: agent_ws_d754b7f3f908514e7a27686f8d8cf823ce119f1418d4971cddb266fa34c2cbac
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-codex-959.probe.test.ts[2m > [22m[2mreal codex: an agent in its turn and an idle one with a background command continues once after a Switch; an idle one is not woken
+[22m[39mCreating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/account-switch-real-0B4tCk/workspace-2
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/account-switch-real-0B4tCk/workspace-2.
+
+[90mstderr[2m | tests/e2e/runtime/zz959/real-codex-959.probe.test.ts[2m > [22m[2mreal codex: an agent in its turn and an idle one with a background command continues once after a Switch; an idle one is not woken
+[22m[39mRUNTIME_ACCOUNT_CHANGED {
+  runId: [32m'solo_2_10199036c4e946bfa5b02a4a652e36ff'[39m,
+  runtimeKind: [32m'codex_app_server'[39m,
+  lostPlatformAgentRunId: [32m'01a2b1da-4a9f-7332-ad08-860b89986c6f'[39m
+}
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-codex-959.probe.test.ts[2m > [22m[2mreal codex: an agent in its turn and an idle one with a background command continues once after a Switch; an idle one is not woken
+[22m[39mReusing registered workspace ID: agent_ws_d754b7f3f908514e7a27686f8d8cf823ce119f1418d4971cddb266fa34c2cbac
+
+[90mstderr[2m | tests/e2e/runtime/zz959/real-codex-959.probe.test.ts[2m > [22m[2mreal codex: an agent in its turn and an idle one with a background command continues once after a Switch; an idle one is not woken
+[22m[39mMemory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/account-switch-real-0B4tCk/data/memory/agents/solo_2_10199036c4e946bfa5b02a4a652e36ff/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-codex-959.probe.test.ts[2m > [22m[2mreal codex: an agent in its turn and an idle one with a background command continues once after a Switch; an idle one is not woken
+[22m[39mP959 codex program starts for one ordinary restore after the Switch added 99834 workspace-2 app-server -c agents.enabled=false | added 99838 workspace-2 app-server -c agents.enabled=false
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-codex-959.probe.test.ts[2m > [22m[2mreal codex: an agent in its turn and an idle one with a background command continues once after a Switch; an idle one is not woken
+[22m[39mClosed agent session 5845df6f-b50a-4d2e-8bee-ececa57bdf1b
+Agent WebSocket disconnected: 5845df6f-b50a-4d2e-8bee-ececa57bdf1b
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-codex-959.probe.test.ts[2m > [22m[2mreal codex: an agent in its turn and an idle one with a background command continues once after a Switch; an idle one is not woken
+[22m[39mClosed agent session a8eb6502-202e-4fef-aa9f-9136de44d9cc
+Agent WebSocket disconnected: a8eb6502-202e-4fef-aa9f-9136de44d9cc
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-codex-959.probe.test.ts[2m > [22m[2mreal codex: an agent in its turn and an idle one with a background command continues once after a Switch; an idle one is not woken
+[22m[39mClosed agent session 85ececbb-a518-4c1d-b4d4-c50247facab1
+Agent WebSocket disconnected: 85ececbb-a518-4c1d-b4d4-c50247facab1
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-codex-959.probe.test.ts[2m > [22m[2mreal codex: an agent in its turn and an idle one with a background command continues once after a Switch; an idle one is not woken
+[22m[39mP959 codex background processes at the end [33m0[39m
+
+ [32m✓[39m tests/e2e/runtime/zz959/real-codex-959.probe.test.ts[2m > [22mreal codex: an agent in its turn and an idle one with a background command continues once after a Switch; an idle one is not woken[33m 13896[2mms[22m[39m
+[90mstdout[2m | tests/e2e/runtime/zz959/real-codex-959.probe.test.ts
+[22m[39mprisma:info Starting a sqlite pool with 21 connections.
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-claude-959.probe.test.ts
+[22m[39mAgentFactory (Singleton) initialized.
+
+(node:1393) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+[90mstdout[2m | tests/e2e/runtime/zz959/real-claude-959.probe.test.ts
+[22m[39mPlatform detection: Windows=false
+App root directory: <home>/autobyteus_org/autobyteus-worktrees/switch-continues-agents-959/autobyteus-server-ts
+App data directory: <home>/autobyteus_org/autobyteus-worktrees/switch-continues-agents-959/autobyteus-server-ts/tests/.tmp/server-data
+Custom app data directory set to: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/account-switch-real-IRqBR4/data
+Updated config file path to /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/account-switch-real-IRqBR4/data/.env
+Loading environment from: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/account-switch-real-IRqBR4/data/.env
+◇ injected env (3) from ../../../../../../private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/account-switch-real-IRqBR4/data/.env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: <home>/autobyteus_org/autobyteus-worktrees/switch-continues-agents-959/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: <home>/autobyteus_org/autobyteus-worktrees/switch-continues-agents-959/autobyteus-server-ts
+APP DATA DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/account-switch-real-IRqBR4/data
+DB DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/account-switch-real-IRqBR4/data/db
+LOGS DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/account-switch-real-IRqBR4/data/logs
+DOWNLOAD DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/account-switch-real-IRqBR4/data/download
+MEMORY DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/account-switch-real-IRqBR4/data/memory
+============================================================
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-claude-959.probe.test.ts
+[22m[39mprisma:info Starting a sqlite pool with 21 connections.
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-claude-959.probe.test.ts
+[22m[39m[2026-12-26T10:17:01.546Z] [INFO] [secret-management.vault] Secret vault: application database
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-claude-959.probe.test.ts
+[22m[39mInitialized server settings service with 43 predefined settings
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-claude-959.probe.test.ts
+[22m[39mCachedMcpServerConfigProvider initialized with a full in-memory cache strategy.
+AgentRunManager initialized.
+
+[90mstderr[2m | tests/e2e/runtime/zz959/real-claude-959.probe.test.ts
+[22m[39mNode access: local control socket not opened. The node's local control socket path is 119 bytes, longer than the 103 bytes a Unix socket path may have: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/account-switch-real-IRqBR4/data/node-access/local-control.sock. Use a shorter data folder path.
+
+[90mstderr[2m | tests/e2e/runtime/zz959/real-claude-959.probe.test.ts
+[22m[39mPrivate network: caller socket not opened. The private network's caller socket path is 116 bytes, longer than the 103 bytes a Unix socket path may have: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/account-switch-real-IRqBR4/data/private-network/caller.sock. Use a shorter data folder path.
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-claude-959.probe.test.ts
+[22m[39mLoading workspace packages to trigger registration...
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-claude-959.probe.test.ts
+[22m[39mSuccessfully loaded workspace packages.
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-claude-959.probe.test.ts
+[22m[39mCreating temp workspace at: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/account-switch-real-IRqBR4/data/temp_workspace
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/account-switch-real-IRqBR4/data/temp_workspace.
+Initialized TempWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/account-switch-real-IRqBR4/data/temp_workspace with fixed ID 'temp_ws_default'
+Temp workspace created and cached with ID: temp_ws_default
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-claude-959.probe.test.ts
+[22m[39mRegistering agent customization processors...
+Input processor definition 'WorkspacePathSanitizationProcessor' (class: 'WorkspacePathSanitizationProcessor') registered successfully.
+Registered input processor 'WorkspacePathSanitizationProcessor'.
+Input processor definition 'UserInputContextBuildingProcessor' (class: 'UserInputContextBuildingProcessor') registered successfully.
+Registered input processor 'UserInputContextBuildingProcessor'.
+LLM response processor definition 'MediaUrlTransformerProcessor' (class: 'MediaUrlTransformerProcessor') registered successfully.
+Registered LLM response processor 'MediaUrlTransformerProcessor'.
+Agent customization processor registration complete.
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-claude-959.probe.test.ts
+[22m[39mSuccessfully registered tool definition: 'read_file'
+Successfully registered tool definition: 'write_file'
+Successfully registered tool definition: 'edit_file'
+Successfully registered tool definition: 'run_bash'
+Successfully registered tool definition: 'search_web'
+Successfully registered tool definition: 'download_media'
+Successfully registered tool definition: 'read_url'
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-claude-959.probe.test.ts
+[22m[39mRegistered required tool unit: Core Tools
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-claude-959.probe.test.ts
+[22m[39mSuccessfully registered tool definition: 'get_project_task'
+Successfully registered tool definition: 'list_projects'
+Successfully registered tool definition: 'list_project_tasks'
+Successfully registered tool definition: 'search_project_tasks'
+Successfully registered tool definition: 'create_project'
+Successfully registered tool definition: 'update_project'
+Successfully registered tool definition: 'create_task'
+Successfully registered tool definition: 'update_task'
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-claude-959.probe.test.ts
+[22m[39mRegistered required tool unit: Project Task Tools
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-claude-959.probe.test.ts
+[22m[39mSuccessfully registered tool definition: 'delegate_task'
+Successfully registered tool definition: 'get_agent_status'
+Successfully registered tool definition: 'get_agent_runtime_model'
+Successfully registered tool definition: 'update_agent_runtime_model'
+Successfully registered tool definition: 'generate_image'
+Successfully registered tool definition: 'edit_image'
+Successfully registered tool definition: 'generate_speech'
+Successfully registered tool definition: 'generate_video'
+Registered required tool unit: Task Delegation Tools
+Registered required tool unit: Delegated Agent Tools
+Registered required tool unit: Media Tools
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-claude-959.probe.test.ts
+[22m[39mSuccessfully registered tool definition: 'publish_artifacts'
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-claude-959.probe.test.ts
+[22m[39mRegistered required tool unit: Published Artifact Tools
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-claude-959.probe.test.ts
+[22m[39mSuccessfully registered tool definition: 'list_available_agents'
+Successfully registered tool definition: 'list_peer_nodes'
+Successfully registered tool definition: 'list_running_agents'
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-claude-959.probe.test.ts
+[22m[39mRegistered required tool unit: Agent Discovery Tools
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-claude-959.probe.test.ts
+[22m[39mSuccessfully registered tool definition: 'create_computer'
+Successfully registered tool definition: 'run_in_computer'
+Successfully registered tool definition: 'stop_computer'
+Successfully registered tool definition: 'destroy_computer'
+Successfully registered tool definition: 'list_computers'
+Successfully registered tool definition: 'send_message_to'
+Successfully registered tool definition: 'get_handoff_rules'
+Registered required tool unit: Computer Tools
+Registered required tool unit: Agent Communication Tools
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-claude-959.probe.test.ts
+[22m[39mSuccessfully registered tool definition: 'search_memory'
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-claude-959.probe.test.ts
+[22m[39mRegistered required tool unit: Memory Tools
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-claude-959.probe.test.ts
+[22m[39mSuccessfully registered tool definition: 'list_available_agent_runtimes'
+Successfully registered tool definition: 'propose_runtime_and_model'
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-claude-959.probe.test.ts
+[22m[39mRegistered required tool unit: Agent Runtime Tools
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-claude-959.probe.test.ts
+[22m[39mRegistered required tool unit: Browser Tools
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-claude-959.probe.test.ts
+[22m[39mSuccessfully registered tool definition: 'search_web'
+
+[90mstderr[2m | tests/e2e/runtime/zz959/real-claude-959.probe.test.ts
+[22m[39mOverwriting existing tool definition for name: 'search_web'
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-claude-959.probe.test.ts
+[22m[39mRegistered required tool unit: Search Tools
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-claude-959.probe.test.ts[2m > [22m[2mreal claude: an agent in its turn and an idle one with a background command continues once after a Switch; an idle one is not woken
+[22m[39mP959 claude program 2.1.358 (Claude Code)
+P959 claude fence, outside address: nc: connectx to 1.1.1.1 port 443 (tcp) failed: Operation not permitted
+P959 claude fence, the person's sign-ins: /bin/sh: <home>/.claude.json: Operation not permitted | /bin/sh: <home>/.codex/auth.json: Operation not permitted | /bin/sh: <home>/.grok/auth.json: Operation not permitted
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-claude-959.probe.test.ts[2m > [22m[2mreal claude: an agent in its turn and an idle one with a background command continues once after a Switch; an idle one is not woken
+[22m[39mAgent Definition created successfully with ID: solo-1
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-claude-959.probe.test.ts[2m > [22m[2mreal claude: an agent in its turn and an idle one with a background command continues once after a Switch; an idle one is not woken
+[22m[39mCreating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/account-switch-real-IRqBR4/workspace-1
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/account-switch-real-IRqBR4/workspace-1.
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-claude-959.probe.test.ts[2m > [22m[2mreal claude: an agent in its turn and an idle one with a background command continues once after a Switch; an idle one is not woken
+[22m[39mCreated and registered workspace ID: agent_ws_308aa020ebdd9ef9ee03275e608a528de1887e9851a2c544239c9873d668e97d
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-claude-959.probe.test.ts[2m > [22m[2mreal claude: an agent in its turn and an idle one with a background command continues once after a Switch; an idle one is not woken
+[22m[39mCreating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/account-switch-real-IRqBR4/workspace-1
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/account-switch-real-IRqBR4/workspace-1.
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-claude-959.probe.test.ts[2m > [22m[2mreal claude: an agent in its turn and an idle one with a background command continues once after a Switch; an idle one is not woken
+[22m[39mReusing registered workspace ID: agent_ws_308aa020ebdd9ef9ee03275e608a528de1887e9851a2c544239c9873d668e97d
+
+[90mstderr[2m | tests/e2e/runtime/zz959/real-claude-959.probe.test.ts[2m > [22m[2mreal claude: an agent in its turn and an idle one with a background command continues once after a Switch; an idle one is not woken
+[22m[39mMemory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/account-switch-real-IRqBR4/data/memory/agents/solo_1_9d9e3669c28348ff8777ed9124758c08/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-claude-959.probe.test.ts[2m > [22m[2mreal claude: an agent in its turn and an idle one with a background command continues once after a Switch; an idle one is not woken
+[22m[39mAgent websocket attached for run solo_1_9d9e3669c28348ff8777ed9124758c08
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-claude-959.probe.test.ts[2m > [22m[2mreal claude: an agent in its turn and an idle one with a background command continues once after a Switch; an idle one is not woken
+[22m[39mCreated agent session 70367728-9ef7-4952-bbe2-4eb17a91a618 for run solo_1_9d9e3669c28348ff8777ed9124758c08
+Agent WebSocket connected: session=70367728-9ef7-4952-bbe2-4eb17a91a618, run=solo_1_9d9e3669c28348ff8777ed9124758c08
+
+[90mstderr[2m | tests/e2e/runtime/zz959/real-claude-959.probe.test.ts[2m > [22m[2mreal claude: an agent in its turn and an idle one with a background command continues once after a Switch; an idle one is not woken
+[22m[39mMemory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/account-switch-real-IRqBR4/data/memory/agents/solo_1_9d9e3669c28348ff8777ed9124758c08/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-claude-959.probe.test.ts[2m > [22m[2mreal claude: an agent in its turn and an idle one with a background command continues once after a Switch; an idle one is not woken
+[22m[39mAgent Definition created successfully with ID: solo-2
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-claude-959.probe.test.ts[2m > [22m[2mreal claude: an agent in its turn and an idle one with a background command continues once after a Switch; an idle one is not woken
+[22m[39mCreating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/account-switch-real-IRqBR4/workspace-2
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/account-switch-real-IRqBR4/workspace-2.
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-claude-959.probe.test.ts[2m > [22m[2mreal claude: an agent in its turn and an idle one with a background command continues once after a Switch; an idle one is not woken
+[22m[39mCreated and registered workspace ID: agent_ws_d184f654d8829b11345059dcd7d153e88daadcfd7d97a6119a950cdbbdac2e44
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-claude-959.probe.test.ts[2m > [22m[2mreal claude: an agent in its turn and an idle one with a background command continues once after a Switch; an idle one is not woken
+[22m[39mCreating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/account-switch-real-IRqBR4/workspace-2
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/account-switch-real-IRqBR4/workspace-2.
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-claude-959.probe.test.ts[2m > [22m[2mreal claude: an agent in its turn and an idle one with a background command continues once after a Switch; an idle one is not woken
+[22m[39mReusing registered workspace ID: agent_ws_d184f654d8829b11345059dcd7d153e88daadcfd7d97a6119a950cdbbdac2e44
+
+[90mstderr[2m | tests/e2e/runtime/zz959/real-claude-959.probe.test.ts[2m > [22m[2mreal claude: an agent in its turn and an idle one with a background command continues once after a Switch; an idle one is not woken
+[22m[39mMemory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/account-switch-real-IRqBR4/data/memory/agents/solo_2_0b369d173f124fd7aa9cd2ea774ada88/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-claude-959.probe.test.ts[2m > [22m[2mreal claude: an agent in its turn and an idle one with a background command continues once after a Switch; an idle one is not woken
+[22m[39mAgent websocket attached for run solo_2_0b369d173f124fd7aa9cd2ea774ada88
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-claude-959.probe.test.ts[2m > [22m[2mreal claude: an agent in its turn and an idle one with a background command continues once after a Switch; an idle one is not woken
+[22m[39mCreated agent session 4b50d63a-09dc-420b-824c-bf89903143b9 for run solo_2_0b369d173f124fd7aa9cd2ea774ada88
+Agent WebSocket connected: session=4b50d63a-09dc-420b-824c-bf89903143b9, run=solo_2_0b369d173f124fd7aa9cd2ea774ada88
+
+[90mstderr[2m | tests/e2e/runtime/zz959/real-claude-959.probe.test.ts[2m > [22m[2mreal claude: an agent in its turn and an idle one with a background command continues once after a Switch; an idle one is not woken
+[22m[39mMemory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/account-switch-real-IRqBR4/data/memory/agents/solo_2_0b369d173f124fd7aa9cd2ea774ada88/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-claude-959.probe.test.ts[2m > [22m[2mreal claude: an agent in its turn and an idle one with a background command continues once after a Switch; an idle one is not woken
+[22m[39mAgent Definition created successfully with ID: solo-3
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-claude-959.probe.test.ts[2m > [22m[2mreal claude: an agent in its turn and an idle one with a background command continues once after a Switch; an idle one is not woken
+[22m[39mCreating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/account-switch-real-IRqBR4/workspace-3
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/account-switch-real-IRqBR4/workspace-3.
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-claude-959.probe.test.ts[2m > [22m[2mreal claude: an agent in its turn and an idle one with a background command continues once after a Switch; an idle one is not woken
+[22m[39mCreated and registered workspace ID: agent_ws_2659c045f2f19c35473714665e9c2ca9c97a57ed4bb8c3a424899707b578d4ca
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-claude-959.probe.test.ts[2m > [22m[2mreal claude: an agent in its turn and an idle one with a background command continues once after a Switch; an idle one is not woken
+[22m[39mCreating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/account-switch-real-IRqBR4/workspace-3
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/account-switch-real-IRqBR4/workspace-3.
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-claude-959.probe.test.ts[2m > [22m[2mreal claude: an agent in its turn and an idle one with a background command continues once after a Switch; an idle one is not woken
+[22m[39mReusing registered workspace ID: agent_ws_2659c045f2f19c35473714665e9c2ca9c97a57ed4bb8c3a424899707b578d4ca
+
+[90mstderr[2m | tests/e2e/runtime/zz959/real-claude-959.probe.test.ts[2m > [22m[2mreal claude: an agent in its turn and an idle one with a background command continues once after a Switch; an idle one is not woken
+[22m[39mMemory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/account-switch-real-IRqBR4/data/memory/agents/solo_3_4551552689dc40b9b45108af582bc52b/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-claude-959.probe.test.ts[2m > [22m[2mreal claude: an agent in its turn and an idle one with a background command continues once after a Switch; an idle one is not woken
+[22m[39mAgent websocket attached for run solo_3_4551552689dc40b9b45108af582bc52b
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-claude-959.probe.test.ts[2m > [22m[2mreal claude: an agent in its turn and an idle one with a background command continues once after a Switch; an idle one is not woken
+[22m[39mCreated agent session 8a6925a0-8896-4afe-9316-76de2eaaea97 for run solo_3_4551552689dc40b9b45108af582bc52b
+Agent WebSocket connected: session=8a6925a0-8896-4afe-9316-76de2eaaea97, run=solo_3_4551552689dc40b9b45108af582bc52b
+
+[90mstderr[2m | tests/e2e/runtime/zz959/real-claude-959.probe.test.ts[2m > [22m[2mreal claude: an agent in its turn and an idle one with a background command continues once after a Switch; an idle one is not woken
+[22m[39mMemory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/account-switch-real-IRqBR4/data/memory/agents/solo_3_4551552689dc40b9b45108af582bc52b/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-claude-959.probe.test.ts[2m > [22m[2mreal claude: an agent in its turn and an idle one with a background command continues once after a Switch; an idle one is not woken
+[22m[39mP959 claude model request shape /v1/messages?beta=true tools [33m16[39m items message:user,message:system
+
+[90mstderr[2m | tests/e2e/runtime/zz959/real-claude-959.probe.test.ts[2m > [22m[2mreal claude: an agent in its turn and an idle one with a background command continues once after a Switch; an idle one is not woken
+[22m[39mClaude run 'solo_2_0b369d173f124fd7aa9cd2ea774ada88' dropped a message_delta without a paired message_start or usage.
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-claude-959.probe.test.ts[2m > [22m[2mreal claude: an agent in its turn and an idle one with a background command continues once after a Switch; an idle one is not woken
+[22m[39mP959 claude model request shape /v1/messages?beta=true tools [33m16[39m items message:user,message:system
+
+[90mstderr[2m | tests/e2e/runtime/zz959/real-claude-959.probe.test.ts[2m > [22m[2mreal claude: an agent in its turn and an idle one with a background command continues once after a Switch; an idle one is not woken
+[22m[39mClaude run 'solo_3_4551552689dc40b9b45108af582bc52b' dropped a message_delta without a paired message_start or usage.
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-claude-959.probe.test.ts[2m > [22m[2mreal claude: an agent in its turn and an idle one with a background command continues once after a Switch; an idle one is not woken
+[22m[39mP959 claude model request shape /v1/messages?beta=true tools [33m16[39m items message:user,message:system,message:assistant,message:user
+
+[90mstderr[2m | tests/e2e/runtime/zz959/real-claude-959.probe.test.ts[2m > [22m[2mreal claude: an agent in its turn and an idle one with a background command continues once after a Switch; an idle one is not woken
+[22m[39mClaude run 'solo_3_4551552689dc40b9b45108af582bc52b' dropped a message_delta without a paired message_start or usage.
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-claude-959.probe.test.ts[2m > [22m[2mreal claude: an agent in its turn and an idle one with a background command continues once after a Switch; an idle one is not woken
+[22m[39mP959 claude background task frames {"task_id":"bzrtflxvn","kind":"shell","description":"sleep 5989","command":null,"status":"running","summary":null,"end_reason":null,"exit_code":null,"started_at":"2026-12-26T10:17:04.477Z"} / {"task_id":"bzrtflxvn","kind":"shell","description":"sleep 5989","command":"sleep 5989","status":"running","summary":null,"end_reason":null,"exit_code":null,"started_at":"2026-12-26T10:17:04.477Z"}
+P959 claude background processes before the Switch [33m2[39m
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-claude-959.probe.test.ts[2m > [22m[2mreal claude: an agent in its turn and an idle one with a background command continues once after a Switch; an idle one is not woken
+[22m[39mP959 claude model request shape /v1/messages?beta=true tools [33m16[39m items message:user,message:system
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-claude-959.probe.test.ts[2m > [22m[2mreal claude: an agent in its turn and an idle one with a background command continues once after a Switch; an idle one is not woken
+[22m[39mP959 claude switch answered after ms [33m2202[39m
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-claude-959.probe.test.ts[2m > [22m[2mreal claude: an agent in its turn and an idle one with a background command continues once after a Switch; an idle one is not woken
+[22m[39mCreating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/account-switch-real-IRqBR4/workspace-1
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/account-switch-real-IRqBR4/workspace-1.
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-claude-959.probe.test.ts[2m > [22m[2mreal claude: an agent in its turn and an idle one with a background command continues once after a Switch; an idle one is not woken
+[22m[39mReusing registered workspace ID: agent_ws_308aa020ebdd9ef9ee03275e608a528de1887e9851a2c544239c9873d668e97d
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-claude-959.probe.test.ts[2m > [22m[2mreal claude: an agent in its turn and an idle one with a background command continues once after a Switch; an idle one is not woken
+[22m[39mCreating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/account-switch-real-IRqBR4/workspace-3
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/account-switch-real-IRqBR4/workspace-3.
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-claude-959.probe.test.ts[2m > [22m[2mreal claude: an agent in its turn and an idle one with a background command continues once after a Switch; an idle one is not woken
+[22m[39mReusing registered workspace ID: agent_ws_2659c045f2f19c35473714665e9c2ca9c97a57ed4bb8c3a424899707b578d4ca
+
+[90mstderr[2m | tests/e2e/runtime/zz959/real-claude-959.probe.test.ts[2m > [22m[2mreal claude: an agent in its turn and an idle one with a background command continues once after a Switch; an idle one is not woken
+[22m[39mRUNTIME_ACCOUNT_CHANGED {
+  runId: [32m'solo_1_9d9e3669c28348ff8777ed9124758c08'[39m,
+  runtimeKind: [32m'claude_agent_sdk'[39m,
+  lostPlatformAgentRunId: [32m'5cbf7092-3ac3-498b-a720-02d48709337d'[39m
+}
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-claude-959.probe.test.ts[2m > [22m[2mreal claude: an agent in its turn and an idle one with a background command continues once after a Switch; an idle one is not woken
+[22m[39mCreating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/account-switch-real-IRqBR4/workspace-1
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/account-switch-real-IRqBR4/workspace-1.
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-claude-959.probe.test.ts[2m > [22m[2mreal claude: an agent in its turn and an idle one with a background command continues once after a Switch; an idle one is not woken
+[22m[39mReusing registered workspace ID: agent_ws_308aa020ebdd9ef9ee03275e608a528de1887e9851a2c544239c9873d668e97d
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-claude-959.probe.test.ts[2m > [22m[2mreal claude: an agent in its turn and an idle one with a background command continues once after a Switch; an idle one is not woken
+[22m[39mCreating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/account-switch-real-IRqBR4/workspace-3
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/account-switch-real-IRqBR4/workspace-3.
+
+[90mstderr[2m | tests/e2e/runtime/zz959/real-claude-959.probe.test.ts[2m > [22m[2mreal claude: an agent in its turn and an idle one with a background command continues once after a Switch; an idle one is not woken
+[22m[39mRUNTIME_ACCOUNT_CHANGED {
+  runId: [32m'solo_3_4551552689dc40b9b45108af582bc52b'[39m,
+  runtimeKind: [32m'claude_agent_sdk'[39m,
+  lostPlatformAgentRunId: [32m'5e9568d8-8966-4cee-830f-70487fded677'[39m
+}
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-claude-959.probe.test.ts[2m > [22m[2mreal claude: an agent in its turn and an idle one with a background command continues once after a Switch; an idle one is not woken
+[22m[39mReusing registered workspace ID: agent_ws_2659c045f2f19c35473714665e9c2ca9c97a57ed4bb8c3a424899707b578d4ca
+
+[90mstderr[2m | tests/e2e/runtime/zz959/real-claude-959.probe.test.ts[2m > [22m[2mreal claude: an agent in its turn and an idle one with a background command continues once after a Switch; an idle one is not woken
+[22m[39mMemory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/account-switch-real-IRqBR4/data/memory/agents/solo_1_9d9e3669c28348ff8777ed9124758c08/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/runtime/zz959/real-claude-959.probe.test.ts[2m > [22m[2mreal claude: an agent in its turn and an idle one with a background command continues once after a Switch; an idle one is not woken
+[22m[39mMemory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/account-switch-real-IRqBR4/data/memory/agents/solo_3_4551552689dc40b9b45108af582bc52b/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-claude-959.probe.test.ts[2m > [22m[2mreal claude: an agent in its turn and an idle one with a background command continues once after a Switch; an idle one is not woken
+[22m[39mAccount change resumed host run 'solo_1_9d9e3669c28348ff8777ed9124758c08' of agent 'solo_1_9d9e3669c28348ff8777ed9124758c08'
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-claude-959.probe.test.ts[2m > [22m[2mreal claude: an agent in its turn and an idle one with a background command continues once after a Switch; an idle one is not woken
+[22m[39mAccount change resumed host run 'solo_3_4551552689dc40b9b45108af582bc52b' of agent 'solo_3_4551552689dc40b9b45108af582bc52b'
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-claude-959.probe.test.ts[2m > [22m[2mreal claude: an agent in its turn and an idle one with a background command continues once after a Switch; an idle one is not woken
+[22m[39mAccount change of claude_agent_sdk: 2 continued, 0 skipped, 0 failed
+
+[90mstderr[2m | tests/e2e/runtime/zz959/real-claude-959.probe.test.ts[2m > [22m[2mreal claude: an agent in its turn and an idle one with a background command continues once after a Switch; an idle one is not woken
+[22m[39mClaude run 'solo_1_9d9e3669c28348ff8777ed9124758c08' dropped a message_delta without a paired message_start or usage.
+
+[90mstderr[2m | tests/e2e/runtime/zz959/real-claude-959.probe.test.ts[2m > [22m[2mreal claude: an agent in its turn and an idle one with a background command continues once after a Switch; an idle one is not woken
+[22m[39mClaude run 'solo_1_9d9e3669c28348ff8777ed9124758c08' dropped a message_delta without a paired message_start or usage.
+
+[90mstderr[2m | tests/e2e/runtime/zz959/real-claude-959.probe.test.ts[2m > [22m[2mreal claude: an agent in its turn and an idle one with a background command continues once after a Switch; an idle one is not woken
+[22m[39mClaude run 'solo_3_4551552689dc40b9b45108af582bc52b' dropped a message_delta without a paired message_start or usage.
+
+[90mstderr[2m | tests/e2e/runtime/zz959/real-claude-959.probe.test.ts[2m > [22m[2mreal claude: an agent in its turn and an idle one with a background command continues once after a Switch; an idle one is not woken
+[22m[39mClaude run 'solo_3_4551552689dc40b9b45108af582bc52b' dropped a message_delta without a paired message_start or usage.
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-claude-959.probe.test.ts[2m > [22m[2mreal claude: an agent in its turn and an idle one with a background command continues once after a Switch; an idle one is not woken
+[22m[39mP959 claude model requests after the Switch notice after-tool notice after-tool
+P959 claude program starts after the Switch added 2117 workspace-1 --output-format stream-json --verbose --input-format stream-json --model claude-fake-sonnet --per | added 2118 workspace-3 --output-format stream-json --verbose --input-format stream-json --model claude-fake-sonnet --per
+P959 claude program starts before the Switch own 1812 workspace-2 --output-format stream-json --verbose --input-format stream-json --model claude-fake-sonnet --permi | own 1847 workspace-3 --output-format stream-json --verbose --input-format stream-json --model claude-fake-sonnet --permi | own 1884 workspace-1 --output-format stream-json --verbose --input-format stream-json --model claude-fake-sonnet --permi
+P959 claude working live frames that mention the notice: AGENT_STREAM_SNAPSHOT,AGENT_INPUT_STATE,SYSTEM_TASK_NOTIFICATION,AGENT_INPUT_STATE,AGENT_INPUT_STATE
+P959 claude working AGENT_STREAM_SNAPSHOT holds: {"frames":[{"type":"SYSTEM_INSTRUCTIONS_SUPPLIED","payload":{"trace_id":"rt_1798280224665_a1a5f430-c17a-4ea5-897f-ae35a290a147","content":"## Agent Identity\n\n- Name: Solo 1\n- Description: Test\n\n### Responsibilities and Boundaries\n\nHelp.\n\n## Working Wi
+P959 claude working AGENT_INPUT_STATE holds: {"run_instance_id":"0bab28c7-8eb5-48b7-858b-e91e803ba026","revision":2,"entries":[{"sequence":1,"message_id":"account-change:2026-12-26T10:17:05.580Z:solo_1_9d9e3669c28348ff8777ed9124758c08","dedupe_key":null,"turn_id":null,"state":"queued","content":"[Platfor
+P959 claude working SYSTEM_TASK_NOTIFICATION holds: {"sender_id":"system.account_change","content":"[Platform notice — account change]\n\nThe account this agent runs on was switched or signed in again. You were stopped for it and now continue.\nYour previous turn did not finish; check the results of any tool ca
+P959 claude working AGENT_INPUT_STATE holds: {"run_instance_id":"0bab28c7-8eb5-48b7-858b-e91e803ba026","revision":3,"entries":[{"sequence":1,"message_id":"account-change:2026-12-26T10:17:05.580Z:solo_1_9d9e3669c28348ff8777ed9124758c08","dedupe_key":null,"turn_id":"solo_1_9d9e3669c28348ff8777ed9124758c08:
+P959 claude working AGENT_INPUT_STATE holds: {"run_instance_id":"0bab28c7-8eb5-48b7-858b-e91e803ba026","revision":4,"entries":[{"sequence":1,"message_id":"account-change:2026-12-26T10:17:05.580Z:solo_1_9d9e3669c28348ff8777ed9124758c08","dedupe_key":null,"turn_id":"solo_1_9d9e3669c28348ff8777ed9124758c08:
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-claude-959.probe.test.ts[2m > [22m[2mreal claude: an agent in its turn and an idle one with a background command continues once after a Switch; an idle one is not woken
+[22m[39mP959 claude working notice as the program sent it: [Platform notice — account change]\n\nThe account this agent runs on was switched or signed in again. You were stopped for it and now continue.\nYour previous turn did not finish; check the results of any tool calls that were running before you repeat them.\nIf you started any background tasks, they were stopped. Check what you still need: restart it, or continue your work."}]}
+P959 claude waiting live frames that mention the notice: AGENT_STREAM_SNAPSHOT,AGENT_INPUT_STATE,SYSTEM_TASK_NOTIFICATION,AGENT_INPUT_STATE,AGENT_INPUT_STATE
+P959 claude waiting AGENT_STREAM_SNAPSHOT holds: {"frames":[{"type":"SYSTEM_INSTRUCTIONS_SUPPLIED","payload":{"trace_id":"rt_1798280224194_e8021b44-f114-4067-aa6a-0a0a56368fd9","content":"## Agent Identity\n\n- Name: Solo 3\n- Description: Test\n\n### Responsibilities and Boundaries\n\nHelp.\n\n## Working Wi
+P959 claude waiting AGENT_INPUT_STATE holds: {"run_instance_id":"bdece23b-d6d0-469c-bdb9-257c7314714a","revision":2,"entries":[{"sequence":1,"message_id":"account-change:2026-12-26T10:17:05.580Z:solo_3_4551552689dc40b9b45108af582bc52b","dedupe_key":null,"turn_id":null,"state":"queued","content":"[Platfor
+P959 claude waiting SYSTEM_TASK_NOTIFICATION holds: {"sender_id":"system.account_change","content":"[Platform notice — account change]\n\nThe account this agent runs on was switched or signed in again. You were stopped for it and now continue.\nIf you started any background tasks, they were stopped. Check what 
+P959 claude waiting AGENT_INPUT_STATE holds: {"run_instance_id":"bdece23b-d6d0-469c-bdb9-257c7314714a","revision":3,"entries":[{"sequence":1,"message_id":"account-change:2026-12-26T10:17:05.580Z:solo_3_4551552689dc40b9b45108af582bc52b","dedupe_key":null,"turn_id":"solo_3_4551552689dc40b9b45108af582bc52b:
+P959 claude waiting AGENT_INPUT_STATE holds: {"run_instance_id":"bdece23b-d6d0-469c-bdb9-257c7314714a","revision":4,"entries":[{"sequence":1,"message_id":"account-change:2026-12-26T10:17:05.580Z:solo_3_4551552689dc40b9b45108af582bc52b","dedupe_key":null,"turn_id":"solo_3_4551552689dc40b9b45108af582bc52b:
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-claude-959.probe.test.ts[2m > [22m[2mreal claude: an agent in its turn and an idle one with a background command continues once after a Switch; an idle one is not woken
+[22m[39mP959 claude waiting notice as the program sent it: [Platform notice — account change]\n\nThe account this agent runs on was switched or signed in again. You were stopped for it and now continue.\nIf you started any background tasks, they were stopped. Check what you still need: restart it, or continue your work."}]}
+P959 claude background processes after the Switch [33m0[39m 
+
+[90mstderr[2m | tests/e2e/runtime/zz959/real-claude-959.probe.test.ts[2m > [22m[2mreal claude: an agent in its turn and an idle one with a background command continues once after a Switch; an idle one is not woken
+[22m[39mClaude run 'solo_3_4551552689dc40b9b45108af582bc52b' dropped a message_delta without a paired message_start or usage.
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-claude-959.probe.test.ts[2m > [22m[2mreal claude: an agent in its turn and an idle one with a background command continues once after a Switch; an idle one is not woken
+[22m[39mCreating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/account-switch-real-IRqBR4/workspace-2
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/account-switch-real-IRqBR4/workspace-2.
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-claude-959.probe.test.ts[2m > [22m[2mreal claude: an agent in its turn and an idle one with a background command continues once after a Switch; an idle one is not woken
+[22m[39mReusing registered workspace ID: agent_ws_d184f654d8829b11345059dcd7d153e88daadcfd7d97a6119a950cdbbdac2e44
+
+[90mstderr[2m | tests/e2e/runtime/zz959/real-claude-959.probe.test.ts[2m > [22m[2mreal claude: an agent in its turn and an idle one with a background command continues once after a Switch; an idle one is not woken
+[22m[39mRUNTIME_ACCOUNT_CHANGED {
+  runId: [32m'solo_2_0b369d173f124fd7aa9cd2ea774ada88'[39m,
+  runtimeKind: [32m'claude_agent_sdk'[39m,
+  lostPlatformAgentRunId: [32m'951f0ad6-9a83-480b-8f18-78219c26c814'[39m
+}
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-claude-959.probe.test.ts[2m > [22m[2mreal claude: an agent in its turn and an idle one with a background command continues once after a Switch; an idle one is not woken
+[22m[39mCreating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/account-switch-real-IRqBR4/workspace-2
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/account-switch-real-IRqBR4/workspace-2.
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-claude-959.probe.test.ts[2m > [22m[2mreal claude: an agent in its turn and an idle one with a background command continues once after a Switch; an idle one is not woken
+[22m[39mReusing registered workspace ID: agent_ws_d184f654d8829b11345059dcd7d153e88daadcfd7d97a6119a950cdbbdac2e44
+
+[90mstderr[2m | tests/e2e/runtime/zz959/real-claude-959.probe.test.ts[2m > [22m[2mreal claude: an agent in its turn and an idle one with a background command continues once after a Switch; an idle one is not woken
+[22m[39mMemory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/account-switch-real-IRqBR4/data/memory/agents/solo_2_0b369d173f124fd7aa9cd2ea774ada88/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/runtime/zz959/real-claude-959.probe.test.ts[2m > [22m[2mreal claude: an agent in its turn and an idle one with a background command continues once after a Switch; an idle one is not woken
+[22m[39mClaude run 'solo_2_0b369d173f124fd7aa9cd2ea774ada88' dropped a message_delta without a paired message_start or usage.
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-claude-959.probe.test.ts[2m > [22m[2mreal claude: an agent in its turn and an idle one with a background command continues once after a Switch; an idle one is not woken
+[22m[39mP959 claude program starts for one ordinary restore after the Switch added 2317 workspace-2 --output-format stream-json --verbose --input-format stream-json --model claude-fake-sonnet --per
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-claude-959.probe.test.ts[2m > [22m[2mreal claude: an agent in its turn and an idle one with a background command continues once after a Switch; an idle one is not woken
+[22m[39mClosed agent session 70367728-9ef7-4952-bbe2-4eb17a91a618
+Agent WebSocket disconnected: 70367728-9ef7-4952-bbe2-4eb17a91a618
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-claude-959.probe.test.ts[2m > [22m[2mreal claude: an agent in its turn and an idle one with a background command continues once after a Switch; an idle one is not woken
+[22m[39mClosed agent session 4b50d63a-09dc-420b-824c-bf89903143b9
+Agent WebSocket disconnected: 4b50d63a-09dc-420b-824c-bf89903143b9
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-claude-959.probe.test.ts[2m > [22m[2mreal claude: an agent in its turn and an idle one with a background command continues once after a Switch; an idle one is not woken
+[22m[39mClosed agent session 8a6925a0-8896-4afe-9316-76de2eaaea97
+Agent WebSocket disconnected: 8a6925a0-8896-4afe-9316-76de2eaaea97
+
+[90mstdout[2m | tests/e2e/runtime/zz959/real-claude-959.probe.test.ts[2m > [22m[2mreal claude: an agent in its turn and an idle one with a background command continues once after a Switch; an idle one is not woken
+[22m[39mP959 claude background processes at the end [33m0[39m
+
+ [32m✓[39m tests/e2e/runtime/zz959/real-claude-959.probe.test.ts[2m > [22mreal claude: an agent in its turn and an idle one with a background command continues once after a Switch; an idle one is not woken[33m 10922[2mms[22m[39m
+[90mstdout[2m | tests/e2e/runtime/zz959/real-claude-959.probe.test.ts
+[22m[39mprisma:info Starting a sqlite pool with 21 connections.
+
+
+[2m Test Files [22m [1m[32m3 passed[39m[22m[90m (3)[39m
+[2m      Tests [22m [1m[32m3 passed[39m[22m[90m (3)[39m
+[2m   Start at [22m 11:15:50
+[2m   Duration [22m 83.99s[2m (transform 15.47s, setup 545ms, import 29.57s, tests 52.72s, environment 0ms)[22m
+
+exit 0

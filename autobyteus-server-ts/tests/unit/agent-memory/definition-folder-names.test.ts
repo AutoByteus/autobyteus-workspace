@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { buildCanonicalApplicationOwnedTeamId } from "../../../src/application-bundles/utils/application-bundle-identity.js";
 import { buildTeamLocalAgentDefinitionId } from "../../../src/agent-team-definition/utils/team-local-definition-id.js";
 import { AgentSemanticMemory } from "../../../src/agent-memory/services/agent-semantic-memory.js";
-import { AgentMemoryLayout } from "../../../src/agent-memory/store/agent-memory-layout.js";
+import { memoryHomesOf } from "../../../src/agent-memory/store/memory-homes.js";
 import { EPISODIC_CATALOG_FILE_NAME, EpisodicCatalogStore } from "../../../src/agent-episodic-catalog/store/episodic-catalog-store.js";
 import { SemanticMemoryWorkspace } from "../../../src/workspaces/semantic-memory-workspace.js";
 
@@ -26,7 +26,10 @@ afterEach(async () => {
   await fs.rm(path.dirname(memoryDir), { recursive: true, force: true });
 });
 
-const nameOf = (id: string): string => path.basename(new AgentMemoryLayout(memoryDir).getAgentSemanticMemoryDirPath(id));
+const platformHome = () => memoryHomesOf(memoryDir).platform;
+const nameOf = (id: string): string => path.basename(platformHome().agentSemanticDir(id));
+const prepare = (semanticMemory: AgentSemanticMemory, agentDefinitionId: string) =>
+  semanticMemory.prepareForRun({ agentDefinitionId, memoryDir: path.join(memoryDir, "agents", "run-1") });
 const hash16 = (id: string): string => createHash("sha256").update(id).digest("hex").slice(0, 16);
 
 /** An application-bundled team-local agent, as RE-05's Brief Studio researcher: the bundle's path is in hex, twice. */
@@ -120,13 +123,13 @@ describe("one name for a long ID everywhere (AC-013)", () => {
     ["255 bytes: the full name", `${"y".repeat(252)}:`, false],
     ["256 bytes: the shortened name", `${"y".repeat(253)}:`, true],
   ])("%s, the same for the semantic folder, the episodic folder and the semantic_ws_ lookup (autobyteus-576 AC-001)", async (_label, id, shortened) => {
-    const layout = new AgentMemoryLayout(memoryDir);
+    const home = platformHome();
     const semanticMemory = new AgentSemanticMemory({ memoryDir });
-    const name = path.basename(layout.getAgentSemanticMemoryDirPath(id));
+    const name = path.basename(home.agentSemanticDir(id));
     expect(name.includes("#")).toBe(shortened);
     expect(name).toBe(shortened ? `${"y".repeat(120)}#${hash16(id)}` : encodeURIComponent(id));
-    expect(path.basename(layout.getAgentEpisodicDirPath(id))).toBe(name);
-    const { agentFolder } = await semanticMemory.prepareForRun(id);
+    expect(path.basename(home.agentEpisodicDir(id))).toBe(name);
+    const { agentFolder } = await prepare(semanticMemory, id);
     expect(agentFolder).toBe(semanticMemory.folderOf(id));
     expect(path.basename(agentFolder!)).toBe(name);
     await fs.writeFile(path.join(agentFolder!, "notes.md"), "# Notes\n");
@@ -136,17 +139,17 @@ describe("one name for a long ID everywhere (AC-013)", () => {
 
   it("prepares the semantic folder, writes the catalog and opens the Semantic tab's workspace under the same name", async () => {
     const id = bundledTeamLocalId();
-    const layout = new AgentMemoryLayout(memoryDir);
+    const home = platformHome();
     const semanticMemory = new AgentSemanticMemory({ memoryDir });
 
-    const folders = await semanticMemory.prepareForRun(id);
+    const folders = await prepare(semanticMemory, id);
     expect(folders.agentFolder).toBe(semanticMemory.folderOf(id));
     expect((await fs.stat(folders.agentFolder!)).isDirectory()).toBe(true);
-    expect(path.basename(layout.getAgentEpisodicDirPath(id))).toBe(path.basename(folders.agentFolder!));
+    expect(path.basename(home.agentEpisodicDir(id))).toBe(path.basename(folders.agentFolder!));
 
-    const store = new EpisodicCatalogStore(layout);
-    expect(await store.writeCatalog(id, "# Catalog\n")).toBe(true);
-    expect(await fs.readFile(path.join(layout.getAgentEpisodicDirPath(id), EPISODIC_CATALOG_FILE_NAME), "utf8")).toBe("# Catalog\n");
+    const store = new EpisodicCatalogStore();
+    expect(await store.writeCatalog(home, id, "# Catalog\n")).toBe(true);
+    expect(await fs.readFile(path.join(home.agentEpisodicDir(id), EPISODIC_CATALOG_FILE_NAME), "utf8")).toBe("# Catalog\n");
 
     // The workspace ID stays the full encoded ID; only the folder is named by the rule.
     await fs.writeFile(path.join(folders.agentFolder!, "notes.md"), "# Notes\n");
@@ -156,11 +159,11 @@ describe("one name for a long ID everywhere (AC-013)", () => {
   });
 
   it("does not read a shortened catalog folder back as a definition; full names still are", async () => {
-    const layout = new AgentMemoryLayout(memoryDir);
-    const store = new EpisodicCatalogStore(layout);
+    const home = platformHome();
+    const store = new EpisodicCatalogStore();
     const longId = bundledTeamLocalId();
-    for (const id of [longId, "computer-use-operator", "team-local-agent:se:designer"]) await store.writeCatalog(id, "# Catalog\n");
-    await fs.mkdir(path.join(layout.getEpisodicRootDirPath(), "%20"));
-    expect(await store.listCatalogDefinitionIds()).toEqual(["computer-use-operator", "team-local-agent:se:designer"]);
+    for (const id of [longId, "computer-use-operator", "team-local-agent:se:designer"]) await store.writeCatalog(home, id, "# Catalog\n");
+    await fs.mkdir(path.join(home.episodicRootDir(), "%20"));
+    expect(await store.listCatalogDefinitionIds(home)).toEqual(["computer-use-operator", "team-local-agent:se:designer"]);
   });
 });

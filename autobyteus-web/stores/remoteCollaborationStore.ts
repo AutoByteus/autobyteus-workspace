@@ -2,7 +2,7 @@ import { defineStore } from 'pinia'
 import type { DocumentNode } from 'graphql'
 import { getApolloClient } from '~/utils/apolloClient'
 import { GetRemoteCollaborationSettings } from '~/graphql/queries/remoteCollaborationQueries'
-import { ChangePeerAddress, PairWithNode, RenamePeerNode, UnpairPeerNode } from '~/graphql/mutations/remoteCollaborationMutations'
+import { ChangePeerAddress, MarkPeerNodeOwn, PairWithNode, RenamePeerNode, UnpairPeerNode } from '~/graphql/mutations/remoteCollaborationMutations'
 import { throwSettingsErrors } from '~/utils/nodeSettingsError'
 
 /**
@@ -69,6 +69,11 @@ export const useRemoteCollaborationStore = defineStore('remoteCollaborationStore
 
     async changeAddress(nodeId: string, address: string): Promise<PeerNode> {
       return this.replace((await this.mutate<{ changePeerAddress: PeerNode }>(ChangePeerAddress, { nodeId, address })).changePeerAddress)
+    },
+
+    /** autobyteus-950: the app controls this peer's node too, so its record says `own`. */
+    async markOwn(nodeId: string): Promise<PeerNode> {
+      return this.replace((await this.mutate<{ markPeerNodeOwn: PeerNode }>(MarkPeerNodeOwn, { nodeId })).markPeerNodeOwn)
     },
 
     /** Unpair: the other node is told when it can be reached; the pair is removed here. */

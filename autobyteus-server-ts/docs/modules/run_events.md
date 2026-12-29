@@ -123,8 +123,8 @@ after a reload, and the person can continue it.
 - **Facts by turn id, read from the end.** `turn-failure-records.ts` is the one reader and holds no state. Through `RunMemoryFileStore`'s backward
   scans only (the active file, then the complete archive segments newest to oldest, no size cap) it answers: the *latest turn* is the turn of the last
   record that is not a `turn_failure`, a runtime-switch marker (turn id `runtime_switch`) or a `system_instruction`; the *open failure* is that turn's
-  latest `turn_failure`; a failed turn is *continued* when the turn after it has a continue sender's notice (`system.failed_turn_continue` or
-  `system.usage_limit`) among its records, and *closed* when it has none (a typed message). A failure found afterwards for an older turn updates that
+  latest `turn_failure`; a failed turn is *continued* when the turn after it has a continue sender's notice (`system.failed_turn_continue`,
+  `system.usage_limit`, `system.account_change` or `system.runtime_change`) among its records, and *closed* when it has none (a typed message). A failure found afterwards for an older turn updates that
   turn's fields only; it never reopens it. History folds the records by turn id and replays one `TURN_FAILED` in the failed turn's group, so a live
   view and a reloaded one show the same card (`turn-failure-replay-placement.ts`).
 - **`last_turn_failed`.** An agent's latest turn failed and the failure is still open. It travels beside `status` and only where a status goes to a
@@ -136,8 +136,11 @@ after a reload, and the person can continue it.
   feed, whose offline list of an Org run is its tree's agents (`RunOwnAgentsReader.orgUnitAgentsOf`: a direct agent in its own unit run, a Team unit's members in
   the Team run, each with the folder that unit run's listing gives; `compositions/run-status-agents.ts`). The delegation census lists none for an Org container
   (its units' agents belong to their own runs), so the feed does not take its list from there.
-- **One claim per failure** (`TurnFailureClaims.claim`, DEC-016; memory only, it waits for the run's `whenPersisted` first, and after a restart it answers from the traces). The person's Continue and Model Routing's usage-limit listener claim the open failure
-  before they act; whoever holds the claim acts, and the other is told (`already_continued`). A claim not used is given back.
+- **What a delegator reads (autobyteus-998).** `get_agent_status` carries no flag. For each agent or member it answers `stopped` or `error`, it reads the open
+  failure from that agent's traces (`openTurnFailureOf`) and gives the failure's message as `reason`, so a status read after a restart says why without
+  starting anything. A running or idle agent is not looked up ([Delegated run tools](agent_tools.md#delegated-run-tools)).
+- **One claim per failure** (`TurnFailureClaims.claim`, DEC-016; memory only, it waits for the run's `whenPersisted` first, and after a restart it answers from the traces). The person's Continue, Model Routing's usage-limit listener and an account change
+  (autobyteus-959) claim the open failure before they act; whoever holds the claim acts, and the other is told (`already_continued`). A claim not used is given back.
 - **The person's Continue** (`CONTINUE_TURN` on the agent, Team and Org streams; `agent-collaboration/execution/services/failed-turn-continuation.ts`).
   **One owner of "admit and restore an input to agent X" per root kind: the message path's own.** Each stream's handler admits the Continue and restores the root as
   it does for `SEND_MESSAGE` (the agent stream: `inputRefusal`, then the manager's `resolveRoot`, which restores a stopped run without readying its agent;

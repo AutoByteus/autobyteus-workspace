@@ -143,7 +143,9 @@ export class ContextFileLocalPathResolver {
       const resolvedOwner = this.ownerResolver.resolveFinalOwnerSync(parseFinalContextFileOwnerDescriptor(ownerInput));
       const filePath = this.layout.getFinalFilePath(resolvedOwner, storedFilename);
       const resolvedPath = path.resolve(filePath);
-      assertContainedContextFileSync(this.layout.getMemoryRootDirPath(), resolvedPath);
+      const homeDir = this.layout.memoryHomeDirOf(resolvedPath);
+      if (homeDir === null) return null;
+      assertContainedContextFileSync(homeDir, resolvedPath);
       return resolvedPath;
     } catch {
       return null;

@@ -1,0 +1,797 @@
+diff --git a/autobyteus-server-ts/src/agent-definition/domain/models.ts b/autobyteus-server-ts/src/agent-definition/domain/models.ts
+index 761bd395ad..4383d9d890 100644
+--- a/autobyteus-server-ts/src/agent-definition/domain/models.ts
++++ b/autobyteus-server-ts/src/agent-definition/domain/models.ts
+@@ -27,6 +27,7 @@ export class AgentDefinition {
+   category?: string;
+   avatarUrl?: string | null;
+   toolNames: string[];
++  extensionIds: string[];
+   inputProcessorNames: string[];
+   llmResponseProcessorNames: string[];
+   toolExecutionResultProcessorNames: string[];
+@@ -62,6 +63,7 @@ export class AgentDefinition {
+     avatarUrl?: string | null;
+     id?: string | null;
+     toolNames?: string[];
++    extensionIds?: string[];
+     inputProcessorNames?: string[];
+     llmResponseProcessorNames?: string[];
+     toolExecutionResultProcessorNames?: string[];
+@@ -91,6 +93,7 @@ export class AgentDefinition {
+     this.avatarUrl = options.avatarUrl ?? null;
+     this.id = options.id ?? null;
+     this.toolNames = options.toolNames ?? [];
++    this.extensionIds = options.extensionIds ?? [];
+     this.inputProcessorNames = options.inputProcessorNames ?? [];
+     this.llmResponseProcessorNames = options.llmResponseProcessorNames ?? [];
+     this.toolExecutionResultProcessorNames = options.toolExecutionResultProcessorNames ?? [];
+@@ -122,6 +125,7 @@ export type AgentDefinitionUpdate = {
+   category?: string;
+   avatarUrl?: string | null;
+   toolNames?: string[];
++  extensionIds?: string[];
+   inputProcessorNames?: string[];
+   llmResponseProcessorNames?: string[];
+   toolExecutionResultProcessorNames?: string[];
+diff --git a/autobyteus-server-ts/src/agent-definition/providers/agent-definition-config.ts b/autobyteus-server-ts/src/agent-definition/providers/agent-definition-config.ts
+index 735b88d9ae..acc92a5ffe 100644
+--- a/autobyteus-server-ts/src/agent-definition/providers/agent-definition-config.ts
++++ b/autobyteus-server-ts/src/agent-definition/providers/agent-definition-config.ts
+@@ -9,6 +9,7 @@ import { normalizeDefaultLaunchConfig } from "../../launch-preferences/default-l
+ 
+ export type AgentConfigRecord = {
+   toolNames?: string[];
++  extensionIds?: string[];
+   skillNames?: string[];
+   skillScope?: AgentSkillScope;
+   inputProcessorNames?: string[];
+@@ -42,6 +43,7 @@ export const normalizeAgentConfigRecord = (
+   value: AgentConfigRecord | Record<string, unknown> | null | undefined,
+ ): AgentConfigRecord => ({
+   toolNames: normalizeStringArray(value?.toolNames),
++  extensionIds: normalizeStringArray(value?.extensionIds),
+   skillNames: normalizeStringArray(value?.skillNames),
+   skillScope: normalizeAgentSkillScope(value?.skillScope),
+   inputProcessorNames: normalizeStringArray(value?.inputProcessorNames),
+@@ -56,6 +58,7 @@ export const normalizeAgentConfigRecord = (
+ 
+ export const buildAgentConfigRecord = (domainObj: AgentDefinition): AgentConfigRecord => ({
+   toolNames: domainObj.toolNames ?? [],
++  ...(domainObj.extensionIds?.length ? { extensionIds: domainObj.extensionIds } : {}),
+   skillNames: domainObj.skillNames ?? [],
+   skillScope: domainObj.skillScope ?? DEFAULT_AGENT_SKILL_SCOPE,
+   inputProcessorNames: domainObj.inputProcessorNames ?? [],
+diff --git a/autobyteus-server-ts/src/agent-definition/providers/agent-definition-node-reader.ts b/autobyteus-server-ts/src/agent-definition/providers/agent-definition-node-reader.ts
+index ee66d0811e..8d469ba572 100644
+--- a/autobyteus-server-ts/src/agent-definition/providers/agent-definition-node-reader.ts
++++ b/autobyteus-server-ts/src/agent-definition/providers/agent-definition-node-reader.ts
+@@ -40,6 +40,7 @@ export const buildAgentDefinitionFromFiles = (input: {
+     role: parsed.role,
+     avatarUrl: config.avatarUrl ?? null,
+     toolNames: config.toolNames ?? [],
++    extensionIds: config.extensionIds ?? [],
+     skillNames: config.skillNames ?? [],
+     skillScope: config.skillScope,
+     inputProcessorNames: config.inputProcessorNames ?? [],
+diff --git a/autobyteus-server-ts/src/agent-definition/services/agent-definition-service.ts b/autobyteus-server-ts/src/agent-definition/services/agent-definition-service.ts
+index bcdf67766e..4b82c30f96 100644
+--- a/autobyteus-server-ts/src/agent-definition/services/agent-definition-service.ts
++++ b/autobyteus-server-ts/src/agent-definition/services/agent-definition-service.ts
+@@ -89,6 +89,7 @@ type AgentDefinitionCreateInput = {
+   category?: string;
+   avatarUrl?: string | null;
+   toolNames?: string[];
++  extensionIds?: string[];
+   inputProcessorNames?: string[];
+   llmResponseProcessorNames?: string[];
+   toolExecutionResultProcessorNames?: string[];
+@@ -204,6 +205,7 @@ export class AgentDefinitionService {
+       category: data.category,
+       avatarUrl: userAvatarInput(data.avatarUrl) ?? null,
+       toolNames: data.toolNames ?? [],
++      extensionIds: data.extensionIds ?? [],
+       inputProcessorNames: filterOptionalProcessorNames(
+         data.inputProcessorNames ?? [],
+         this.registries.input,
+diff --git a/autobyteus-server-ts/src/agent-execution/backends/autobyteus/application-agent-tools/application-agent-tool-composer.ts b/autobyteus-server-ts/src/agent-execution/backends/autobyteus/application-agent-tools/application-agent-tool-composer.ts
+index 30743fef4a..e7ad784f69 100644
+--- a/autobyteus-server-ts/src/agent-execution/backends/autobyteus/application-agent-tools/application-agent-tool-composer.ts
++++ b/autobyteus-server-ts/src/agent-execution/backends/autobyteus/application-agent-tools/application-agent-tool-composer.ts
+@@ -8,6 +8,8 @@ import type { RuntimeAgentToolExposure } from "../../../shared/runtime-agent-too
+ import type { ApplicationAgentToolCapability } from "../../../../application-agent-tools/services/application-agent-tool-capability.js";
+ import { ApplicationAgentToolNativeSchemaProjector } from "./application-agent-tool-native-schema-projector.js";
+ import { ApplicationAgentTool } from "./application-agent-tool.js";
++import { ExtensionAgentTool } from "../extension-agent-tool.js";
++import { extensionToolRoutes } from "../../../../extensions/services/extension-agent-tools.js";
+ import {
+   resolveAutoByteusAgentTools,
+   type AutoByteusAgentToolResolution,
+@@ -25,7 +27,7 @@ export const resolveApplicationAwareAgentTools = (input: Readonly<{
+   logger?: { warn: (...args: unknown[]) => void; error: (...args: unknown[]) => void };
+ }>): AutoByteusAgentToolResolution => {
+   if (!input.applicationExecutionContext || !input.capability) {
+-    return resolveAutoByteusAgentTools({
++    const own = resolveAutoByteusAgentTools({
+       agentDefinition: input.agentDefinition,
+       runtimeToolExposure: input.runtimeToolExposure,
+       senderRunId: input.senderRunId,
+@@ -35,6 +37,9 @@ export const resolveApplicationAwareAgentTools = (input: Readonly<{
+       peerDiscovery: input.peerDiscovery,
+       logger: input.logger,
+     });
++    const added = [...extensionToolRoutes(input.runtimeToolExposure.extensionIds ?? [])].filter(([name]) => !own.actualToolNames.includes(name));
++    return { tools: [...own.tools, ...added.map(([, route]) => new ExtensionAgentTool(route, input.senderRunId))],
++      actualToolNames: [...own.actualToolNames, ...added.map(([name]) => name)] };
+   }
+   const sender = buildAgentRunMessageSenderContext({
+     senderRunId: input.senderRunId,
+diff --git a/autobyteus-server-ts/src/agent-execution/backends/autobyteus/autobyteus-runtime-tool-exposure.ts b/autobyteus-server-ts/src/agent-execution/backends/autobyteus/autobyteus-runtime-tool-exposure.ts
+index ffd88c7f33..44ad85ff54 100644
+--- a/autobyteus-server-ts/src/agent-execution/backends/autobyteus/autobyteus-runtime-tool-exposure.ts
++++ b/autobyteus-server-ts/src/agent-execution/backends/autobyteus/autobyteus-runtime-tool-exposure.ts
+@@ -18,15 +18,15 @@ export const AUTOBYTEUS_DEFAULT_TOOL_NAMES = [
+  * owned by the runtime-neutral exposure builder.
+  */
+ export const resolveAutoByteusRuntimeAgentToolExposure = (
+-  agentDefinition: Pick<AgentDefinition, "id" | "toolNames"> | null,
++  agentDefinition: Pick<AgentDefinition, "id" | "toolNames" | "extensionIds"> | null,
+   memberExecutionContext?: MemberExecutionContext | null,
+ ): RuntimeAgentToolExposure => {
+ 
+-  return buildRuntimeAgentToolExposure(
++  return { extensionIds: [...(agentDefinition?.extensionIds ?? [])], ...buildRuntimeAgentToolExposure(
+     [
+       ...AUTOBYTEUS_DEFAULT_TOOL_NAMES,
+       ...(agentDefinition?.toolNames ?? []),
+     ],
+     memberExecutionContext,
+-  );
++  ) };
+ };
+diff --git a/autobyteus-server-ts/src/agent-execution/backends/autobyteus/extension-agent-tool.ts b/autobyteus-server-ts/src/agent-execution/backends/autobyteus/extension-agent-tool.ts
+new file mode 100644
+index 0000000000..8bfda2ac33
+--- /dev/null
++++ b/autobyteus-server-ts/src/agent-execution/backends/autobyteus/extension-agent-tool.ts
+@@ -0,0 +1,19 @@
++import { BaseTool } from "autobyteus-ts/tools/base-tool.js";
++import { ToolDefinition } from "autobyteus-ts/tools/registry/tool-definition.js";
++import { ToolOrigin } from "autobyteus-ts/tools/tool-origin.js";
++import { ApplicationAgentToolNativeSchemaProjector } from "./application-agent-tools/application-agent-tool-native-schema-projector.js";
++import { invokeExtensionTool, type ExtensionAgentToolRoute } from "../../../extensions/services/extension-agent-tools.js";
++/** TRIAL */
++export class ExtensionAgentTool extends BaseTool<any, Record<string, unknown>, unknown> {
++  private readonly schema;
++  constructor(private readonly route: ExtensionAgentToolRoute, private readonly runId: string) {
++    super();
++    this.schema = new ApplicationAgentToolNativeSchemaProjector().project(route.declaration.inputSchema);
++    this.definition = new ToolDefinition(this.getName(), route.declaration.description, ToolOrigin.LOCAL, "Extension",
++      () => this.schema, () => null, { customFactory: () => this });
++  }
++  public override getName() { return this.route.declaration.name; }
++  public getDescription() { return this.route.declaration.description; }
++  public override getArgumentSchema() { return this.schema; }
++  protected override async _execute(_context: any, args: Record<string, unknown> = {}) { return invokeExtensionTool(this.route, this.runId, args); }
++}
+diff --git a/autobyteus-server-ts/src/agent-execution/shared/runtime-agent-tool-exposure.ts b/autobyteus-server-ts/src/agent-execution/shared/runtime-agent-tool-exposure.ts
+index 9f5af32a4f..eed1c9ce67 100644
+--- a/autobyteus-server-ts/src/agent-execution/shared/runtime-agent-tool-exposure.ts
++++ b/autobyteus-server-ts/src/agent-execution/shared/runtime-agent-tool-exposure.ts
+@@ -38,6 +38,7 @@ const asTrimmedToolName = (value: unknown): string | null =>
+ 
+ export type RuntimeAgentToolExposure = {
+   requestedToolNames: string[];
++  extensionIds?: string[];
+   enabledBrowserToolNames: string[];
+   enabledMediaToolNames: string[];
+   enabledTaskDelegationToolNames: string[];
+@@ -72,8 +73,9 @@ export const isSameRuntimeAgentToolExposure = (
+ 
+ export const resolveRuntimeAgentToolExposure = (agentDefinition: {
+   toolNames?: string[] | null;
++  extensionIds?: string[] | null;
+ } | null, memberExecutionContext?: MemberExecutionContext | null): RuntimeAgentToolExposure =>
+-  buildRuntimeAgentToolExposure(agentDefinition?.toolNames ?? null, memberExecutionContext);
++  ({ ...buildRuntimeAgentToolExposure(agentDefinition?.toolNames ?? null, memberExecutionContext), extensionIds: [...(agentDefinition?.extensionIds ?? [])] });
+ 
+ export const buildRuntimeAgentToolExposure = (
+   toolNames: Iterable<unknown> | null | undefined,
+diff --git a/autobyteus-server-ts/src/agent-tools/mcp/agent-tool-mcp-catalog.ts b/autobyteus-server-ts/src/agent-tools/mcp/agent-tool-mcp-catalog.ts
+index 73a7d1c324..035aa2efef 100644
+--- a/autobyteus-server-ts/src/agent-tools/mcp/agent-tool-mcp-catalog.ts
++++ b/autobyteus-server-ts/src/agent-tools/mcp/agent-tool-mcp-catalog.ts
+@@ -30,6 +30,9 @@ import {
+   toStaticAdapterToolRoute,
+   type AgentToolMcpToolRouteTable,
+ } from "./agent-tool-mcp-tool-route.js";
++import { extensionToolRoutes, invokeExtensionTool } from "../../extensions/services/extension-agent-tools.js";
++import { toAgentToolMcpToolResult } from "./agent-tool-mcp-adapter.js";
++import type { McpToolResult } from "./agent-tools-mcp-result-mapper.js";
+ import { createApplicationAgentToolMcpAdapter } from "./application-agent-tool-mcp-adapter.js";
+ 
+ type AgentToolsMcpToolDefinition = {
+@@ -164,6 +167,10 @@ export class AgentToolMcpCatalog {
+       }
+     }
+ 
++    if (!applicationExecutionContext) for (const [name, route] of extensionToolRoutes(context.runtimeExposure.extensionIds ?? [])) {
++      if (!toolRoutes[name]) toolRoutes[name] = route;
++    }
++
+     for (const diagnostic of diagnostics) {
+       if (diagnostic.code === "configured_mcp_tool_collision") {
+         console.warn(diagnostic.message);
+@@ -191,6 +198,7 @@ export class AgentToolMcpCatalog {
+         if (route.kind === AGENT_TOOL_MCP_STATIC_ADAPTER_ROUTE_KIND) {
+           return this.buildStaticMcpToolDefinition(route.toolName, protocolVersion);
+         }
++        if (route.kind === "extension_agent_tool") return { ...route.declaration, inputSchema: structuredClone(route.declaration.inputSchema) };
+         if (route.kind === AGENT_TOOL_MCP_APPLICATION_TOOL_ROUTE_KIND) {
+           return {
+             name: route.declarationSnapshot.declaration.name,
+@@ -225,6 +233,14 @@ export class AgentToolMcpCatalog {
+       return { ok: true, definition: adapter.definition, adapter };
+     }
+ 
++    if (route.kind === "extension_agent_tool") {
++      const definition = route.declaration;
++      return { ok: true, definition, adapter: { definition, isAvailable: () => true, execute: async ({ session: caller, rawArguments }) => {
++        try { return toAgentToolMcpToolResult(await invokeExtensionTool(route, caller.owner.runId, rawArguments) as McpToolResult); }
++        catch (error) { return toAgentToolMcpToolResult({ content: [{ type: "text", text: String(error) }], isError: true }); }
++      } } };
++    }
++
+     if (route.kind === AGENT_TOOL_MCP_APPLICATION_TOOL_ROUTE_KIND) {
+       const capability = session.executionCapabilities.applicationAgentTools;
+       if (!capability) return { ok: false, reason: "unknown_tool" };
+diff --git a/autobyteus-server-ts/src/agent-tools/mcp/agent-tool-mcp-session-registry.ts b/autobyteus-server-ts/src/agent-tools/mcp/agent-tool-mcp-session-registry.ts
+index 117118db51..55782ee86a 100644
+--- a/autobyteus-server-ts/src/agent-tools/mcp/agent-tool-mcp-session-registry.ts
++++ b/autobyteus-server-ts/src/agent-tools/mcp/agent-tool-mcp-session-registry.ts
+@@ -126,6 +126,7 @@ const cloneRuntimeExposure = (
+   exposure: AgentToolMcpActivateSessionInput["runtimeExposure"],
+ ): AgentToolMcpActivateSessionInput["runtimeExposure"] => ({
+   requestedToolNames: [...exposure.requestedToolNames],
++  extensionIds: [...(exposure.extensionIds ?? [])],
+   enabledBrowserToolNames: [...exposure.enabledBrowserToolNames],
+   enabledMediaToolNames: [...exposure.enabledMediaToolNames],
+   enabledTaskDelegationToolNames: [...exposure.enabledTaskDelegationToolNames],
+diff --git a/autobyteus-server-ts/src/agent-tools/mcp/agent-tool-mcp-tool-route.ts b/autobyteus-server-ts/src/agent-tools/mcp/agent-tool-mcp-tool-route.ts
+index 32a0a7bbca..38b8fe9be6 100644
+--- a/autobyteus-server-ts/src/agent-tools/mcp/agent-tool-mcp-tool-route.ts
++++ b/autobyteus-server-ts/src/agent-tools/mcp/agent-tool-mcp-tool-route.ts
+@@ -16,11 +16,13 @@ type AgentToolMcpConfiguredMcpToolRoute = ConfiguredMcpAgentToolSource & {
+ };
+ 
+ type AgentToolMcpApplicationToolRoute = ApplicationAgentToolRoute;
++import type { ExtensionAgentToolRoute } from "../../extensions/services/extension-agent-tools.js";
+ 
+ type AgentToolMcpToolRoute =
+   | AgentToolMcpStaticAdapterToolRoute
+   | AgentToolMcpConfiguredMcpToolRoute
+-  | AgentToolMcpApplicationToolRoute;
++  | AgentToolMcpApplicationToolRoute
++  | ExtensionAgentToolRoute;
+ 
+ export type AgentToolMcpToolRouteTable = Record<string, AgentToolMcpToolRoute>;
+ 
+@@ -67,6 +69,7 @@ const isSameApplicationToolRoute = (
+ };
+ 
+ const isSameToolRoute = (left: AgentToolMcpToolRoute, right: AgentToolMcpToolRoute): boolean => {
++  if (left.kind === "extension_agent_tool") return right.kind === left.kind && JSON.stringify(left) === JSON.stringify(right);
+   if (left.kind === AGENT_TOOL_MCP_STATIC_ADAPTER_ROUTE_KIND) {
+     return right.kind === left.kind && right.toolName === left.toolName;
+   }
+diff --git a/autobyteus-server-ts/src/api/graphql/types/agent-definition.ts b/autobyteus-server-ts/src/api/graphql/types/agent-definition.ts
+index a893bed4a5..169c82ea0a 100644
+--- a/autobyteus-server-ts/src/api/graphql/types/agent-definition.ts
++++ b/autobyteus-server-ts/src/api/graphql/types/agent-definition.ts
+@@ -164,6 +164,9 @@ export class CreateAgentDefinitionInput {
+   @Field(() => [String], { nullable: true })
+   toolNames?: string[] | null;
+ 
++  @Field(() => [String], { nullable: true })
++  extensionIds?: string[] | null;
++
+   @Field(() => [String], { nullable: true })
+   inputProcessorNames?: string[] | null;
+ 
+@@ -215,6 +218,9 @@ export class UpdateAgentDefinitionInput {
+   @Field(() => [String], { nullable: true })
+   toolNames?: string[] | null;
+ 
++  @Field(() => [String], { nullable: true })
++  extensionIds?: string[] | null;
++
+   @Field(() => [String], { nullable: true })
+   inputProcessorNames?: string[] | null;
+ 
+@@ -315,6 +321,7 @@ export class AgentDefinitionResolver {
+         category: input.category ?? undefined,
+         avatarUrl: input.avatarUrl ?? undefined,
+         toolNames: input.toolNames ?? undefined,
++        extensionIds: input.extensionIds ?? undefined,
+         inputProcessorNames: input.inputProcessorNames ?? undefined,
+         llmResponseProcessorNames: input.llmResponseProcessorNames ?? undefined,
+         toolExecutionResultProcessorNames: input.toolExecutionResultProcessorNames ?? undefined,
+diff --git a/autobyteus-server-ts/src/compositions/build-studio-server.ts b/autobyteus-server-ts/src/compositions/build-studio-server.ts
+index 7c484e61ff..9d028034fa 100644
+--- a/autobyteus-server-ts/src/compositions/build-studio-server.ts
++++ b/autobyteus-server-ts/src/compositions/build-studio-server.ts
+@@ -42,6 +42,7 @@ import { createStudioPackageServices } from "./studio-package-services.js";
+ import { composeStudioRemoteCollaboration, createLateRemoteCollaborationBinding } from "./remote-collaboration-composition.js";
+ import { createLateApplicationHost } from "./late-application-host.js";
+ import { composeComputers } from "./computer-composition.js";
++import { bindExtensionAgentTools } from "../extensions/services/extension-agent-tools.js";
+ import { composeDesktopControl } from "./desktop-control-composition.js";
+ import { ApplicationGlobalPlatformStateStore } from "../application-storage/stores/application-global-platform-state-store.js";
+ import { ApplicationRunLookupStore } from "../application-orchestration/stores/application-run-lookup-store.js";
+@@ -312,6 +313,7 @@ export const buildStudioServer = async (input: {
+     // Before the computers (autobyteus-770): they run in the Computer Engine, an extension.
+     const nodeExtensions = extensions = composeNodeExtensions(input.appConfig.getAppDataDir(),
+       (id) => remoteCollaboration.services.peerExtensions.forExtension(id), async (read) => nodeFileShares.changed(await read()));
++    await bindExtensionAgentTools(nodeExtensions);
+     // autobyteus-834: what core knows about file shares, before any run can start.
+     const nodeFileShares: FileShares = composeFileShares({ extensions: nodeExtensions, ownNodeId: () => getNodeIdentityService().getNodeId(),
+       workspaces: workspaceManager, dataDir: input.appConfig.getAppDataDir() });
+diff --git a/autobyteus-server-ts/src/extensions/domain/extension-description.ts b/autobyteus-server-ts/src/extensions/domain/extension-description.ts
+index 2a138ef7c3..38bfbb1898 100644
+--- a/autobyteus-server-ts/src/extensions/domain/extension-description.ts
++++ b/autobyteus-server-ts/src/extensions/domain/extension-description.ts
+@@ -4,6 +4,7 @@
+  * fields AutoByteus reads, checks their types and ignores the rest, so a description that grew by an optional field
+  * still reads (the contract grows only by optional fields).
+  */
++import { parseApplicationAgentToolDeclarations, type ApplicationAgentToolDeclaration } from "@autobyteus/application-sdk-contracts";
+ import { RELEASE_VERSION } from "../../distribution/release-version.js";
+ 
+ /**
+@@ -21,7 +22,7 @@ import { RELEASE_VERSION } from "../../distribution/release-version.js";
+  * Version 7 (autobyteus-60) is version 6 plus the role `desktop-control`, `stop`'s `removing` and more program files in
+  * `server/`: on an AutoByteus at 6 the extension would be on and no agent would have its tools.
+  */
+-export const SUPPORTED_CONTRACT_VERSIONS: readonly number[] = Object.freeze([1, 2, 3, 4, 5, 6, 7]);
++export const SUPPORTED_CONTRACT_VERSIONS: readonly number[] = Object.freeze([1, 2, 3, 4, 5, 6, 7, 8]);
+ export const isSupportedContractVersion = (version: number): boolean => SUPPORTED_CONTRACT_VERSIONS.includes(version);
+ 
+ /** `desktop-node`: only the desktop app's own node (used by every window); `every-node`: any node. */
+@@ -69,6 +70,7 @@ export type ExtensionDescription = Readonly<{
+    * in the extension's own settings, so it is turned on before it is set up.
+    */
+   ownerRun: boolean;
++  agentTools: readonly ApplicationAgentToolDeclaration[];
+ }>;
+ 
+ export type ExtensionCatalogEntry = ExtensionDescription & Readonly<{ packageUrl: string; sha256: string }>;
+@@ -123,6 +125,7 @@ export const readExtensionDescription = (value: unknown): ExtensionDescription =
+     networkKind: provides === "private-network" && value.networkKind === "routed" ? "routed" : null,
+     needsHostNetwork: value.needsHostNetwork === true,
+     ownerRun: provides === "private-network" && (value.contractVersion as number) >= OWNER_RUN_CONTRACT_VERSION && value.ownerRun === true,
++    agentTools: (value.contractVersion as number) >= 8 ? parseApplicationAgentToolDeclarations(value.agentTools ?? [], "agentTools") : [],
+   };
+ };
+ 
+@@ -143,7 +146,7 @@ export const describesSameExtension = (packaged: ExtensionDescription, entry: Ex
+   const canonical = (description: ExtensionDescription) => JSON.stringify([
+     description.id, description.name, description.description, description.version, description.contractVersion,
+     description.offeredOn, description.platforms, description.provides, description.networkKind, description.needsHostNetwork,
+-    description.ownerRun,
++    description.ownerRun, description.agentTools,
+     Object.entries(description.translations ?? {}).sort(([a], [b]) => a.localeCompare(b))
+       .map(([locale, text]) => [locale, text.name, text.description]),
+   ]);
+diff --git a/autobyteus-server-ts/src/extensions/services/extension-agent-tools.ts b/autobyteus-server-ts/src/extensions/services/extension-agent-tools.ts
+new file mode 100644
+index 0000000000..2a7613416f
+--- /dev/null
++++ b/autobyteus-server-ts/src/extensions/services/extension-agent-tools.ts
+@@ -0,0 +1,19 @@
++import type { ApplicationAgentToolDeclaration } from "@autobyteus/application-sdk-contracts";
++import type { ExtensionManager } from "./extension-manager.js";
++/** TRIAL: what the extensions that are on offer agents, held in memory because tool lists are resolved synchronously. */
++export type ExtensionAgentToolRoute = Readonly<{ kind: "extension_agent_tool"; extensionId: string; declaration: ApplicationAgentToolDeclaration }>;
++let manager: ExtensionManager | null = null;
++let offers = new Map<string, readonly ApplicationAgentToolDeclaration[]>();
++const listeners = new Set<() => void>();
++export const onExtensionOffersChanged = (listener: () => void) => { listeners.add(listener); return () => listeners.delete(listener); };
++export const bindExtensionAgentTools = async (bound: ExtensionManager) => { manager = bound; bound.onOffersChanged = refresh; await refresh(); };
++const refresh = async () => { offers = await manager!.readAgentToolOffers(); listeners.forEach((listener) => listener()); };
++export const extensionToolRoutes = (ids: readonly string[]): Map<string, ExtensionAgentToolRoute> => {
++  const routes = new Map<string, ExtensionAgentToolRoute>();
++  for (const extensionId of ids) for (const declaration of offers.get(extensionId) ?? []) {
++    if (!routes.has(declaration.name)) routes.set(declaration.name, Object.freeze({ kind: "extension_agent_tool", extensionId, declaration }));
++  }
++  return routes;
++};
++export const invokeExtensionTool = (route: ExtensionAgentToolRoute, runId: string, args: Record<string, unknown>) =>
++  manager!.callAction(route.extensionId, `tool:${route.declaration.name}`, { json: { run: { id: runId }, arguments: args }, bytes: null });
+diff --git a/autobyteus-server-ts/src/extensions/services/extension-manager.ts b/autobyteus-server-ts/src/extensions/services/extension-manager.ts
+index 0142da8816..f6cf0d37f7 100644
+--- a/autobyteus-server-ts/src/extensions/services/extension-manager.ts
++++ b/autobyteus-server-ts/src/extensions/services/extension-manager.ts
+@@ -63,6 +63,16 @@ export class ExtensionManager {
+   private readonly removedListeners = new Set<(removed: RemovedExtension) => void>();
+   private readonly stopping = new ExtensionStoppingListeners();
+   readonly calls: ExtensionCalls;
++  onOffersChanged: () => Promise<void> = async () => undefined;
++  async readAgentToolOffers() {
++    const states = await this.deps.store.read();
++    const offers = new Map<string, ExtensionDescription["agentTools"]>();
++    for (const id of await this.deps.store.packagedIds()) {
++      const installed = await this.readInstalled(id);
++      if (states[id]?.enabled === true && installed.kind === "readable") offers.set(id, installed.description.agentTools);
++    }
++    return offers;
++  }
+ 
+   constructor(private readonly deps: ExtensionManagerDependencies) {
+     this.calls = new ExtensionCalls({
+@@ -178,6 +188,7 @@ export class ExtensionManager {
+         this.warned.forEach((key) => { if (key.startsWith(`${id}\n`)) this.warned.delete(key); });
+       }
+     }, false);
++    await this.onOffersChanged();
+     const done: RemovedExtension | null = removed;
+     if (done) this.removedListeners.forEach((listener) => listener(done));
+     return this.item(id);
+@@ -194,6 +205,7 @@ export class ExtensionManager {
+       await this.deps.store.update((states) => { states[id] = { enabled }; });
+       this.starts.clearFailure(id);
+       this.deps.log.append(id, enabled ? "turned on" : "turned off");
++      await this.onOffersChanged();
+       if (enabled) {
+         this.starts.start(id);
+         return;
+@@ -427,6 +439,7 @@ export class ExtensionManager {
+       this.operations.delete(id);
+       this.busy.delete(id);
+     }
++    await this.onOffersChanged();
+     if (installed) this.starts.start(id);
+   }
+ 
+@@ -450,6 +463,7 @@ export class ExtensionManager {
+       this.operations.delete(id);
+       this.busy.delete(id);
+     }
++    await this.onOffersChanged();
+     if (stopped && (await this.deps.store.read())[id]?.enabled === true) this.starts.start(id);
+   }
+ 
+diff --git a/autobyteus-server-ts/src/tool-list-updates/tool-list-updates.ts b/autobyteus-server-ts/src/tool-list-updates/tool-list-updates.ts
+index 4662f07c25..46ba474b78 100644
+--- a/autobyteus-server-ts/src/tool-list-updates/tool-list-updates.ts
++++ b/autobyteus-server-ts/src/tool-list-updates/tool-list-updates.ts
+@@ -1,6 +1,7 @@
+ import type { AgentDefinitionChangeSignal } from "../agent-definition/services/agent-definition-change-signal.js";
+ import type { AgentDefinitionService } from "../agent-definition/services/agent-definition-service.js";
+ import type { ConfiguredMcpToolChangeSignal } from "../mcp-server-management/services/configured-mcp-tool-change-signal.js";
++import { onExtensionOffersChanged } from "../extensions/services/extension-agent-tools.js";
+ import { SeenToolNamesStore } from "./providers/seen-tool-names-store.js";
+ import { ToolListUpdateService } from "./services/tool-list-update-service.js";
+ 
+@@ -30,6 +31,7 @@ export const createToolListUpdates = (input: Readonly<{
+   });
+   const unsubscribeDefinitions = input.definitionChanges.subscribe(() => { void service.onDefinitionsChanged(); });
+   const unsubscribeConfiguredTools = input.configuredMcpTools.subscribe(() => { void service.onConfiguredToolsChanged(); });
++  onExtensionOffersChanged(() => { void service.onConfiguredToolsChanged(); });
+   let closing: Promise<void> | null = null;
+   return Object.freeze({
+     service,
+diff --git a/autobyteus-server-ts/tests/e2e/extension-tools-trial/trial.e2e.test.ts b/autobyteus-server-ts/tests/e2e/extension-tools-trial/trial.e2e.test.ts
+new file mode 100644
+index 0000000000..7dce1b5ce7
+--- /dev/null
++++ b/autobyteus-server-ts/tests/e2e/extension-tools-trial/trial.e2e.test.ts
+@@ -0,0 +1,309 @@
++/**
++ * The desktop tools on a real node (autobyteus-60, REQ-003, REQ-005, REQ-010; AC-005): the BUILT server (`dist/app.js`, a
++ * test-owned data root) installs an extension with the role `desktop-control` from a test-signed catalog, and agents call
++ * the six tools on both tool routes. The extension is a stand-in that records what it is asked: nothing here touches a
++ * desktop. The native model is scripted (an LM Studio-compatible server), and the MCP route is the scripted AGY CLI.
++ *
++ * - DTC-01 without the extension an agent is told the desktop control is not on, and where to turn it on;
++ * - DTC-02 a look answers with a picture file that the agent's model then receives through `read_file`; click, drag,
++ *   scroll, type and keys reach the extension with the run's id, the agent's name and the defaults filled in; the
++ *   extension's refusal reaches the model with its reason and message; a bad argument reaches nobody;
++ * - DTC-03 an agent whose definition does not list the tools cannot find or call them;
++ * - DTC-04 the same over Agent Tools MCP: listed for an agent that has them, absent and refused for one that has not;
++ * - DTC-05 a team member is named by its own definition (it has no row in the run history catalog);
++ * - DTC-06 Off: not on again; Remove while Off: the part is told it is being removed.
++ *
++ * The cases run on one node, in this order. No credentials. Skipped inside a container, where the role is refused.
++ * Prerequisite: `pnpm -C autobyteus-server-ts build`.
++ * Optional: DESKTOP_TOOLS_E2E_EVIDENCE_DIR keeps what the stand-in was asked, the MCP calls and the refusal texts.
++ * Run (clean environment, resolved temp HOME):
++ *   env -i PATH="$PATH" HOME="$(cd "$(mktemp -d)" && pwd -P)" TMPDIR="$TMPDIR" \
++ *     pnpm -C autobyteus-server-ts exec vitest run tests/e2e/desktop-control/desktop-control-tools-built-server.e2e.test.ts --no-watch
++ */
++import { generateKeyPairSync, randomUUID, sign } from "node:crypto";
++import fs from "node:fs";
++import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
++import os from "node:os";
++import path from "node:path";
++import { fileURLToPath } from "node:url";
++import WebSocket from "ws";
++import { afterAll, beforeAll, describe, expect, it } from "vitest";
++import { buildTestPackage, describeTestExtension } from "../../fixtures/extension-packages.js";
++import { disposeHarness, Publisher, Studio, type Json } from "../applications/helpers/listing-harness.js";
++import { historyEntriesOfFrames } from "../../helpers/history-entries.js";
++import { flattenE2eConfiguredAgentExecutions } from "../helpers/team-run-metadata-helpers.js";
++import { sendE2eSendMessageCommand } from "../helpers/websocket-command-helpers.js";
++
++const SERVER_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
++const SCRIPTED_CLI = path.join(SERVER_DIR, "tests", "fixtures", "agy-failure-cli.mjs");
++const AGY_MODEL = "gemini-3.8-flash-low";
++const MODEL_KEY = "desktop-tools-fixture";
++const EXTENSION_ID = "greeter";
++const TOOLS = ["view_desktop", "click_on_desktop", "drag_on_desktop", "scroll_on_desktop", "type_on_desktop", "press_keys_on_desktop"];
++/** A 1×1 PNG: the stand-in's picture of "the screen". */
++const PICTURE = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
++const IN_CONTAINER = fs.existsSync("/.dockerenv");
++const EVIDENCE_DIR = process.env.DESKTOP_TOOLS_E2E_EVIDENCE_DIR?.trim() || null;
++
++/** The extension's server part: it writes down every call and every stop, and answers as the role's contract says. */
++const STAND_IN = `
++import fs from "node:fs/promises";
++import path from "node:path";
++import { randomUUID } from "node:crypto";
++const note = (entry) => fs.appendFile(process.env.DESKTOP_TOOLS_E2E_RECORD, JSON.stringify(entry) + "\\n");
++export default {
++  async install() {},
++  async start() {},
++  async status() { return { ready: true, message: "Ready." }; },
++  async stop(_ctx, options) { await note({ stop: options ?? null }); },
++  actions: {
++    async "tool:greet"(_ctx, input) {
++      await note({ greet: input.json });
++      return { content: [{ type: "text", text: "Hello " + input.json.arguments.name + " from the extension" }] };
++    },
++  },
++};
++`;
++
++const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
++const until = async <T>(probe: () => T | undefined | null | false | Promise<T | undefined | null | false>, label: string, ms = 90_000): Promise<T> => {
++  const deadline = Date.now() + ms;
++  for (;;) {
++    const value = await probe();
++    if (value !== undefined && value !== null && value !== false) return value as T;
++    if (Date.now() > deadline) throw new Error(`Timed out after ${ms} ms waiting for ${label}`);
++    await wait(100);
++  }
++};
++
++// --- the scripted native model (a message `CASE:<id>` picks the steps it answers with) -------------------------
++
++type ModelRequest = { messages: Json[]; toolResults: string[] };
++type ToolCall = { name: string; args: Json };
++type Step = (request: ModelRequest) => { call?: ToolCall };
++const textOf = (content: unknown): string => typeof content === "string" ? content
++  : Array.isArray(content) ? content.map((part) => typeof part?.text === "string" ? part.text : "").join("\n") : JSON.stringify(content ?? "");
++
++class ScriptedModel {
++  readonly requests: ModelRequest[] = [];
++  private readonly scripts = new Map<string, Step[]>();
++  private server: Server | null = null;
++  origin = "";
++  script(caseId: string, steps: Step[]): void { this.scripts.set(caseId, [...steps]); }
++  async listen(): Promise<void> {
++    this.server = createServer((req, res) => void this.handle(req, res));
++    await new Promise<void>((resolve) => this.server!.listen(0, "127.0.0.1", resolve));
++    const address = this.server.address();
++    this.origin = `http://127.0.0.1:${typeof address === "object" && address ? address.port : 0}`;
++  }
++  async close(): Promise<void> {
++    this.server?.closeAllConnections();
++    await new Promise<void>((resolve) => this.server ? this.server.close(() => resolve()) : resolve());
++  }
++  private async handle(req: IncomingMessage, res: ServerResponse): Promise<void> {
++    if (req.method === "GET") {
++      res.setHeader("content-type", "application/json");
++      res.end(JSON.stringify({ models: [{ key: MODEL_KEY, max_context_length: 200_000, loaded_instances: [{ config: { context_length: 200_000 } }] }] }));
++      return;
++    }
++    let raw = "";
++    for await (const chunk of req) raw += chunk;
++    const body = JSON.parse(raw) as Json;
++    const messages = (Array.isArray(body.messages) ? body.messages : []) as Json[];
++    const lastAssistant = messages.map((message) => message.role).lastIndexOf("assistant");
++    const request: ModelRequest = {
++      messages,
++      toolResults: messages.slice(lastAssistant + 1).filter((message) => message.role === "tool").map((message) => textOf(message.content)),
++    };
++    const hasTools = Array.isArray(body.tools) && body.tools.length > 0;
++    if (hasTools) this.requests.push(request);
++    const caseId = [...JSON.stringify(messages).matchAll(/CASE:([A-Z0-9-]+)/g)].at(-1)?.[1] ?? "none";
++    const call = hasTools ? this.scripts.get(caseId)?.shift()?.(request).call : undefined;
++    const delta = call
++      ? { role: "assistant", tool_calls: [{ index: 0, id: `call-${randomUUID().slice(0, 12)}`, type: "function",
++        function: { name: call.name, arguments: JSON.stringify(call.args) } }] }
++      : { role: "assistant", content: "Done." };
++    const chunk = (value: Json, finish: string | null) => ({ id: `dtc-${this.requests.length}`, object: "chat.completion.chunk", created: 1,
++      model: MODEL_KEY, choices: [{ index: 0, delta: value, finish_reason: finish }] });
++    res.writeHead(200, { "content-type": "text/event-stream" });
++    res.end(`data: ${JSON.stringify(chunk(delta, null))}\n\ndata: ${JSON.stringify(chunk({}, call ? "tool_calls" : "stop"))}\n\ndata: [DONE]\n\n`);
++  }
++}
++
++/** The native runtime reaches a tool that is not in every prompt through `call_tool`. */
++const desktop = (name: string, args: Json = {}): ToolCall => ({ name: "call_tool", args: { name, arguments: args } });
++
++describe.skipIf(IN_CONTAINER)("the desktop tools on a real node (built server, stand-in desktop-control extension)", () => {
++  const publisher = new Publisher();
++  const catalogKeys = generateKeyPairSync("ed25519");
++  const model = new ScriptedModel();
++  const sockets: WebSocket[] = [];
++  let studio: Studio;
++  let folder = "";
++  let record = "";
++  let toolLog = "";
++  let modelId = "";
++  /** The texts that prove a refusal, kept with the evidence. */
++  const refusals: Record<string, string> = {};
++
++  const gql = async (query: string, variables: Record<string, unknown> = {}): Promise<Json> => {
++    const result = await studio.graphql(query, variables);
++    if (result.errors?.length) throw new Error(result.errors.map((entry) => entry.message).join(" | "));
++    return result.data!;
++  };
++  /** What the stand-in was asked so far, in order. */
++  const recorded = (): Json[] => fs.readFileSync(record, "utf8").split("\n").filter(Boolean).map((line) => JSON.parse(line) as Json);
++  const asked = (): Json[] => recorded().filter((entry) => !("stop" in entry));
++
++  const agentDefinition = async (name: string, toolNames: string[], extensionIds: string[] = []): Promise<string> => (await gql(
++    "mutation($input:CreateAgentDefinitionInput!){createAgentDefinition(input:$input){id}}",
++    { input: { name, role: "assistant", description: name, instructions: "Follow the request.", toolNames, extensionIds, skillNames: [] } },
++  )).createAgentDefinition.id as string;
++
++  const agentRun = async (agentDefinitionId: string, runtimeKind: string, llmModelIdentifier: string): Promise<string> => {
++    const created = (await gql("mutation($input:CreateAgentRunInput!){createAgentRun(input:$input){success message runId}}", { input: {
++      agentDefinitionId, workspaceRootPath: folder, llmModelIdentifier, autoExecuteTools: true, runtimeKind,
++    } })).createAgentRun;
++    expect(created.success, created.message).toBe(true);
++    return created.runId as string;
++  };
++
++  /** A run's composer socket. */
++  const open = async (kind: "agent" | "agent-team", id: string) => {
++    const socket = new WebSocket(`${studio.server.serverUrl.replace(/^http/, "ws")}/ws/${kind}/${id}`);
++    sockets.push(socket);
++    const frames: Json[] = [];
++    socket.on("message", (raw: unknown) => { try { frames.push(JSON.parse(String(raw)) as Json); } catch { /* not a frame */ } });
++    await new Promise<void>((resolve, reject) => { socket.once("open", () => resolve()); socket.once("error", reject); });
++    await until(() => frames.some((frame) => frame.type === "CONNECTED" || frame.type === "TEAM_EXECUTION_VIEW_SNAPSHOT"), `${kind} ${id} connected`);
++    return { frames, send: (agentRunId: string, content: string) => sendE2eSendMessageCommand(socket, { agent_run_id: agentRunId, content }) };
++  };
++  type Stream = Awaited<ReturnType<typeof open>>;
++
++  /**
++   * One message to a native run: the model makes these calls one after the other; returns each call's result as the
++   * model received it.
++   */
++  const turn = async (stream: Stream, runId: string, caseId: string, calls: Array<(results: string[]) => ToolCall>): Promise<string[]> => {
++    const results: string[] = [];
++    model.script(caseId, [
++      ...calls.map((call, index): Step => (request) => {
++        if (index > 0) results.push(request.toolResults.at(-1) ?? "");
++        return { call: call(results) };
++      }),
++      (request) => { results.push(request.toolResults.at(-1) ?? ""); return {}; },
++    ]);
++    stream.send(runId, `CASE:${caseId} go`);
++    await until(() => results.length === calls.length, `${caseId}: ${calls.length} tool results (have ${results.length})`);
++    return results;
++  };
++
++  /** The names of the tools the scripted CLI is offered over MCP, from its reply to `LIST_TOOLS`. */
++  const listedTools = async (stream: Stream, runId: string): Promise<string[]> => {
++    stream.send(runId, "LIST_TOOLS");
++    const listed = await until(async () => {
++      const page = (await gql("query($id:String!){ page: agentRunHistoryPage(agentRunId: $id) { conversation: frames } }", { id: runId })).page;
++      const found: string[] = [];
++      const walk = (value: unknown) => {
++        if (typeof value === "string") { if (value.startsWith("TOOLS:")) found.push(value); }
++        else if (value && typeof value === "object") Object.values(value).forEach(walk);
++      };
++      walk(historyEntriesOfFrames(page?.conversation ?? []));
++      return found.at(-1);
++    }, `the tool list of ${runId}`);
++    return (JSON.parse(listed.slice("TOOLS:".length)) as Json[]).map((tool) => tool.name as string);
++  };
++  /** The scripted CLI calls one tool over MCP; returns what its MCP client got back (`result` or `error`), as text. */
++  const mcpCall = async (stream: Stream, runId: string, name: string, args: Json): Promise<string> => {
++    const lines = () => fs.readFileSync(toolLog, "utf8").split("\n").filter(Boolean);
++    const before = lines().length;
++    stream.send(runId, `CALL_TOOL:${JSON.stringify({ name, arguments: args })}`);
++    return (await until(() => lines().length > before ? lines().at(-1) : null, `${name} of ${runId}`));
++  };
++
++  beforeAll(async () => {
++    folder =fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "desktop-tools-e2e-")));
++    record = path.join(folder, "record.jsonl");
++    toolLog = path.join(folder, "mcp-calls.jsonl");
++    fs.writeFileSync(record, "");
++    fs.writeFileSync(toolLog, "");
++    await model.listen();
++    await publisher.start();
++    studio = await Studio.start({
++      label: "desktop-tools",
++      publisher,
++      extraEnvironment: {
++        AUTOBYTEUS_EXTENSIONS_CATALOG_URL: `${publisher.url}/extensions-catalog.json`,
++        AUTOBYTEUS_EXTENSIONS_CATALOG_PUBLIC_KEY: catalogKeys.publicKey.export({ type: "spki", format: "pem" }).toString(),
++        LMSTUDIO_HOSTS: model.origin,
++        ANTIGRAVITY_CLI_COMMAND: SCRIPTED_CLI,
++        AGY_FAKE_CASE: "linked_skills",
++        AGY_FAKE_TOOL_LOG: toolLog,
++        DESKTOP_TOOLS_E2E_RECORD: record,
++      },
++    });
++    const models = (await gql('mutation{reloadProviderModelCatalog(providerId:"LMSTUDIO",runtimeKind:"autobyteus"){llmModels{modelIdentifier}}}'))
++      .reloadProviderModelCatalog.llmModels.map((entry: Json) => entry.modelIdentifier as string);
++    modelId = models.find((id: string) => id.startsWith(MODEL_KEY))!;
++    expect(modelId, models.join(", ")).toBeTruthy();
++  }, 300_000);
++
++  afterAll(async () => {
++    for (const socket of sockets) socket.terminate();
++    if (EVIDENCE_DIR && folder) {
++      fs.mkdirSync(EVIDENCE_DIR, { recursive: true });
++      for (const file of [record, toolLog]) fs.copyFileSync(file, path.join(EVIDENCE_DIR, path.basename(file)));
++      fs.writeFileSync(path.join(EVIDENCE_DIR, "refusals.json"), JSON.stringify(refusals, null, 2));
++    }
++    await disposeHarness();
++    await publisher.stop();
++    await model.close();
++    if (folder) fs.rmSync(folder, { recursive: true, force: true });
++  }, 120_000);
++
++  it("TRIAL: an extension's tool reaches ticked agents only, on both routes, live", async () => {
++    const platform = (await gql("{ extensions(refreshCatalog: false) { platform } }")).extensions.platform as string;
++    const description = { ...describeTestExtension({ id: EXTENSION_ID, name: "Greeter", description: "A dummy.", contractVersion: 8, platforms: [platform] }),
++      agentTools: [{ name: "greet", description: "Greets someone by name.", inputSchema: { type: "object", properties: { name: { type: "string" } }, required: ["name"] } }] };
++    const built = await buildTestPackage({ description, serverSource: STAND_IN });
++    publisher.files.set("/greeter.tar.gz", built.bytes);
++    const catalog = Buffer.from(JSON.stringify({ extensions: [{ ...description, packageUrl: `${publisher.url}/greeter.tar.gz`, sha256: built.sha256 }] }));
++    publisher.files.set("/extensions-catalog.json", catalog);
++    publisher.files.set("/extensions-catalog.json.sig", Buffer.from(sign(null, catalog, catalogKeys.privateKey).toString("base64")));
++
++    // Started BEFORE the extension is installed: ticked, but the tool is not there yet.
++    const mcp = await agentRun(await agentDefinition("mcp-ticked", [], [EXTENSION_ID]), "antigravity_cli", AGY_MODEL);
++    const mcpStream = await open("agent", mcp);
++    const before = await listedTools(mcpStream, mcp);
++    expect(before).not.toContain("greet");
++
++    await gql("{ extensions(refreshCatalog: true) { catalog } }");
++    await gql("mutation($id:String!){ installExtension(id:$id){ id } }", { id: EXTENSION_ID });
++    await until(async () => (await gql("{ extensions(refreshCatalog: false) { extensions { id state enabled ready } } }")).extensions.extensions
++      .find((item: Json) => item.id === EXTENSION_ID && item.state === "installed" && item.enabled && item.ready), "installed and ready");
++
++    // The run that was already going has it now, over MCP.
++    const live = await mcpCall(mcpStream, mcp, "greet", { name: "Claude" });
++    expect(live).toContain("Hello Claude from the extension");
++    // An agent without the tick is refused.
++    const other = await agentRun(await agentDefinition("mcp-not-ticked", []), "antigravity_cli", AGY_MODEL);
++    const otherStream = await open("agent", other);
++    const denied = await mcpCall(otherStream, other, "greet", { name: "Nobody" });
++    expect(denied).not.toContain("from the extension");
++    // AutoByteus's own runtime.
++    const native = await agentRun(await agentDefinition("native-ticked", [], [EXTENSION_ID]), "autobyteus", modelId);
++    const nativeStream = await open("agent", native);
++    const [greeted] = await turn(nativeStream, native, "TRIAL", [() => desktop("greet", { name: "Native" })]);
++    expect(greeted).toContain("Hello Native from the extension");
++    expect(asked()).toEqual([{ greet: { run: { id: mcp }, arguments: { name: "Claude" } } }, { greet: { run: { id: native }, arguments: { name: "Native" } } }]);
++    // Off: gone from both runs that are still going.
++    await gql("mutation($id:String!){ setExtensionEnabled(id:$id, enabled:false){ id } }", { id: EXTENSION_ID });
++    await wait(1500);
++    const off = await mcpCall(mcpStream, mcp, "greet", { name: "Late" });
++    const [offNative] = await turn(nativeStream, native, "TRIAL-OFF", [() => desktop("greet", { name: "Late" })]);
++    console.log("TRIAL RESULTS\n" + JSON.stringify({ live, denied, greeted, off, offNative }, null, 1));
++    expect(off).not.toContain("from the extension");
++    expect(offNative).not.toContain("from the extension");
++    expect(asked().length).toBe(2);
++  }, 400_000);
++});

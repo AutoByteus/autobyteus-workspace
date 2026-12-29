@@ -1,0 +1,7 @@
+# Real Codex (codex-cli 0.180.0, the host sign-in) refuses every turn: usage limit. commit 166ef48ef6, 2026-12-27 08:23.
+# Lines from the run's own session records (throwaway CODEX_HOME), one per conversation; model gpt-6.1-terra.
+2026-12-27T07:17:35.562Z task_complete {"message": "You’ve hit your usage limit. Visit https://chatgpt.com/settings/usage to purchase more credits or try again at Jan 2nd, 2027 11:33 PM.", "codex_error_info": "usage_limit_exceeded"}
+2026-12-27T07:21:41.395Z task_complete {"message": "You’ve hit your usage limit. Visit https://chatgpt.com/settings/usage to purchase more credits or try again at Jan 2nd, 2027 11:33 PM.", "codex_error_info": "usage_limit_exceeded"}
+2026-12-27T07:13:24.375Z task_complete {"message": "You’ve hit your usage limit. Visit https://chatgpt.com/settings/usage to purchase more credits or try again at Jan 2nd, 2027 11:33 PM.", "codex_error_info": "usage_limit_exceeded"}
+[07:17:24] API-31 error: "Error: Timed out: the first answer; last {\"address\":{\"bindingId\":\"20c9c127-8023
+[07:21:35] API-32b error: "Error: Timed out: the first answer; last {\"address\":{\"bindingId\":\"ab3a3774-2a5

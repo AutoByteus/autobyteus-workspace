@@ -1,0 +1,31 @@
+import json, glob, os, sys, collections
+folder = sys.argv[1]
+def short(frames):
+    out = []
+    for f in frames:
+        t, p = f['type'], f['payload']
+        if t == 'AGENT_STATUS': s = f"status:{p.get('status')}"
+        elif t == 'AGENT_COMMAND_ACK': s = f"ack:{p.get('state')}{'' if p.get('accepted') else '/' + str(p.get('code'))}"
+        elif t == 'BACKGROUND_TASK_UPDATED': s = f"task:{p.get('status')}"
+        elif t == 'ERROR': s = f"ERROR:{p.get('code')}"
+        elif t in ('TURN_STARTED', 'TURN_COMPLETED', 'TURN_INTERRUPTED', 'USER_MESSAGE', 'EXTERNAL_USER_MESSAGE'): s = t
+        else: continue
+        if not out or out[-1][1] != s: out.append((f['ms'], s))
+    return ' '.join(f"{s}@{ms}" for ms, s in out)
+for path in sorted(glob.glob(os.path.join(folder, 'send-*.json'))):
+    d = json.load(open(path))
+    ack = d['ack'] or {}
+    print(f"== send {d['runtime']:11} {d['mode']:9} sentAt={d['sentMs']}ms stopTook={d['stopMs']}ms sentWhileStopping={d['sentWhileStopping']} windowReads={d['windowReads']} "
+          f"stop={'ok' if d['answer']['success'] else 'FAILED'} ack={ack.get('state')} accepted={ack.get('accepted')} code={ack.get('code')} modelReceived={d['modelReceived']} delivered={d['delivered']} "
+          f"activeAfter={d['activeAfter']} stepLeft={d['stepStillRunning']} programsBefore={len(d['programsBefore'])} programsAfter={len(d['programsAfter'])} newPids={len(d['newPids'])} oldAndNew={d['samplesWithOldAndNew']}/{d['samples']} closed={[c['code'] for c in d['closed']]}")
+    if d['problem']: print('   problem:', d['problem'][:200])
+    if ack and not ack.get('accepted'): print('   ack message:', str(ack.get('message'))[:200])
+    print('   frames:', short(d['frames'])[:900])
+for path in sorted(glob.glob(os.path.join(folder, 'died-*.json'))):
+    d = json.load(open(path))
+    ack = d['ack'] or {}
+    print(f"== died {d['runtime']:11} {'BASE' if path.endswith('-base.json') else 'fix '} letGo={d['letGoMs']}ms activeBeforeSend={d.get('activeBeforeSend')} programsBeforeSend={len(d.get('programsBeforeSend') or [])} windowReads={d.get('windowReads')} ack={ack.get('state')} accepted={ack.get('accepted')} delivered={d['delivered']} activeAfter={d['activeAfter']} "
+          f"programsBefore={len(d['programsBefore'])} programsAfter={len(d['programsAfter'])} closed={[c['code'] for c in d['closed']]}")
+    if d['problem']: print('   problem:', d['problem'][:200])
+    if d.get('afterStop'): print('   after the user stops it and sends again:', d['afterStop'])
+    print('   frames:', short(d['frames'])[:700])

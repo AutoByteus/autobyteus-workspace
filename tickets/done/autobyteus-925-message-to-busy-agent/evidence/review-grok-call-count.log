@@ -1,0 +1,355 @@
+# review-grok-call-count.log: ARCH-REV-010, real Grok 2.0.25 with the scripted local model of probes/review-grok-call-count.mjs.
+# Replay of the design's rule (grok-call-count-rule.py); side requests, queue frames and _meta left out below.
+case                        prompt  end         true  Grok  rule
+both-every-round            1       end_turn       5     4     5
+both-message-before-text    1       end_turn       2     2     2
+both-message-in-command     1       end_turn       2     2     2
+both-message-in-text        1       end_turn       2     2     2
+both-moved-ends-in-answer   1       end_turn       3     2     3
+both-moved-ends-in-answer   2       end_turn       1     1     1
+both-parallel               1       end_turn       2     2     2
+retry-after-taken           1       end_turn       2     1     2
+stop-after-taken-and-both   1       cancelled      2     1     2
+tool-before-text            1       end_turn       2     2     3  WRONG
+wrong: 1
+
+# Local Grok sessions of this Mac (~/.grok/sessions/**/updates.jsonl, frame kinds only): 514 files, 996 tool calls; text and then a tool call in one reply: 128; text after the tool call of the same reply: 0
+
+  9219 CASE both-every-round grok 2.0.25
+  9388    MODEL request 1, answers ROUND ONE sleep 2
+  9416 agent_message_chunk ROUND
+  9417 agent_message_chunk  ONE
+  9423 tool_call run_terminal_command
+  9424 tool_call_update Execute `sleep 2`
+  9461 tool_call_update  in_progress
+ 10089 >> interject Message at 700
+ 10095 session/interjection {"text":"Message at 700","interjectionId":"U2"}
+ 11507 tool_call_update Execute `sleep 2` completed
+ 11531 session/steer_settled {"interjectionId":"U2","state":"delivered"}
+ 11533    MODEL request 2, answers ROUND TWO sleep 2
+ 11543 agent_message_chunk ROUND
+ 11544 agent_message_chunk  TWO
+ 11546 tool_call run_terminal_command
+ 11546 tool_call_update Execute `sleep 2`
+ 11546 tool_call_update  in_progress
+ 12233 >> interject Message at 700
+ 12236 session/interjection {"text":"Message at 700","interjectionId":"U3"}
+ 13575 tool_call_update Execute `sleep 2` completed
+ 13591 session/steer_settled {"interjectionId":"U3","state":"delivered"}
+ 13593    MODEL request 3, answers FIRST ANSWER
+ 13596 agent_message_chunk FIRST
+ 14294 >> interject Message at 700
+ 14303 session/interjection {"text":"Message at 700","interjectionId":"U4"}
+ 15110 agent_message_chunk ANSWER
+ 15138    MODEL request 4, answers ROUND THREE echo c
+ 15139 session/steer_settled {"interjectionId":"U4","state":"delivered"}
+ 15149 agent_message_chunk ROUND
+ 15150 agent_message_chunk THREE
+ 15151 tool_call run_terminal_command
+ 15152 tool_call_update Execute `echo c`
+ 15152 tool_call_update  in_progress
+ 15176 tool_call_update  in_progress
+ 15178 tool_call_update Execute `echo c` completed
+ 15185    MODEL request 5, answers LAST ANSWER
+ 15193 agent_message_chunk LAST A
+ 15193 agent_message_chunk NSWER
+ 15208 session_notification {"update":{"sessionUpdate":"turn_completed","prompt_id":"U1","stop_reason":"end_turn","usage":{"inputTokens":15000,"outputTokens":100,"totalTokens":15100,"cachedReadTokens":0,"cacheCreationTokens":0,"reasoningTokens":0,"modelCalls":4,"apiDurationMs":1564,"modelUsage":{"grok-4.7":{"inputTokens":15000,"outputTokens":100,"totalTokens":15100,"cachedReadTokens":0,"cacheCreationTokens":0,"reason
+ 15209 session/prompt_complete {"promptId":"U1","stopReason":"end_turn","agentResult":null}
+ 15209 prompt response {"stopReason":"end_turn","_meta":{"sessionId":"U5","requestId":"U1","promptId":"U1","totalTokens":5020,"modelId":"grok-4.7","inputTokens":15000,"outputTokens":100,"cachedReadTokens":0,"reasoningTokens":0,"usage":{"inputTokens":15000,"outputTokens":100,"totalTokens":15100,"cachedReadTokens":0,"cacheCreationTokens":0,"reasoningTokens":0,"modelCalls":4,"apiDurationMs":1564,"modelUsage":{"grok-4.7"
+ 18210 MODEL REQUESTS IN ALL 5
+
+ 11796 CASE both-message-before-text grok 2.0.25
+ 11956    MODEL request 1, answers LET ME CHECK echo a
+ 12658 >> interject Message at 700
+ 12670 session/interjection {"text":"Message at 700","interjectionId":"U2"}
+ 13494 agent_message_chunk LET ME
+ 13499 agent_message_chunk  CHECK
+ 13500 tool_call run_terminal_command
+ 13500 tool_call_update Execute `echo a`
+ 13524 tool_call_update  in_progress
+ 13550 tool_call_update  in_progress
+ 13555 tool_call_update Execute `echo a` completed
+ 13577 session/steer_settled {"interjectionId":"U2","state":"delivered"}
+ 13579    MODEL request 2, answers ANSWER TO MESSAGE
+ 13587 agent_message_chunk ANSWER TO
+ 13588 agent_message_chunk  MESSAGE
+ 13609 session_notification {"update":{"sessionUpdate":"turn_completed","prompt_id":"U1","stop_reason":"end_turn","usage":{"inputTokens":3000,"outputTokens":40,"totalTokens":3040,"cachedReadTokens":0,"cacheCreationTokens":0,"reasoningTokens":0,"modelCalls":2,"apiDurationMs":1547,"modelUsage":{"grok-4.7":{"inputTokens":3000,"outputTokens":40,"totalTokens":3040,"cachedReadTokens":0,"cacheCreationTokens":0,"reasoningTok
+ 13610 session/prompt_complete {"promptId":"U1","stopReason":"end_turn","agentResult":null}
+ 13610 prompt response {"stopReason":"end_turn","_meta":{"sessionId":"U3","requestId":"U1","promptId":"U1","totalTokens":2020,"modelId":"grok-4.7","inputTokens":3000,"outputTokens":40,"cachedReadTokens":0,"reasoningTokens":0,"usage":{"inputTokens":3000,"outputTokens":40,"totalTokens":3040,"cachedReadTokens":0,"cacheCreationTokens":0,"reasoningTokens":0,"modelCalls":2,"apiDurationMs":1547,"modelUsage":{"grok-4.7":{"in
+ 16612 MODEL REQUESTS IN ALL 2
+
+  9647 CASE both-message-in-command grok 2.0.25
+  9818    MODEL request 1, answers LET ME CHECK sleep 3
+  9846 agent_message_chunk LET ME
+  9847 agent_message_chunk  CHECK
+  9850 tool_call run_terminal_command
+  9850 tool_call_update Execute `sleep 3`
+  9872 tool_call_update  in_progress
+ 10817 >> interject Message at 1000
+ 10824 session/interjection {"text":"Message at 1000","interjectionId":"U2"}
+ 12908 tool_call_update Execute `sleep 3` completed
+ 12931    MODEL request 2, answers ANSWER TO MESSAGE
+ 12931 session/steer_settled {"interjectionId":"U2","state":"delivered"}
+ 12940 agent_message_chunk ANSWER TO
+ 12940 agent_message_chunk  MESSAGE
+ 12963 session_notification {"update":{"sessionUpdate":"turn_completed","prompt_id":"U1","stop_reason":"end_turn","usage":{"inputTokens":3000,"outputTokens":40,"totalTokens":3040,"cachedReadTokens":0,"cacheCreationTokens":0,"reasoningTokens":0,"modelCalls":2,"apiDurationMs":32,"modelUsage":{"grok-4.7":{"inputTokens":3000,"outputTokens":40,"totalTokens":3040,"cachedReadTokens":0,"cacheCreationTokens":0,"reasoningToken
+ 12963 session/prompt_complete {"promptId":"U1","stopReason":"end_turn","agentResult":null}
+ 12963 prompt response {"stopReason":"end_turn","_meta":{"sessionId":"U3","requestId":"U1","promptId":"U1","totalTokens":2020,"modelId":"grok-4.7","inputTokens":3000,"outputTokens":40,"cachedReadTokens":0,"reasoningTokens":0,"usage":{"inputTokens":3000,"outputTokens":40,"totalTokens":3040,"cachedReadTokens":0,"cacheCreationTokens":0,"reasoningTokens":0,"modelCalls":2,"apiDurationMs":32,"modelUsage":{"grok-4.7":{"inpu
+ 15964 MODEL REQUESTS IN ALL 2
+
+ 11324 CASE both-message-in-text grok 2.0.25
+ 11496    MODEL request 1, answers LET ME CHECK echo a
+ 11507 agent_message_chunk LET ME
+ 12198 >> interject Message at 700
+ 12214 session/interjection {"text":"Message at 700","interjectionId":"U2"}
+ 13020 agent_message_chunk  CHECK
+ 13022 tool_call run_terminal_command
+ 13022 tool_call_update Execute `echo a`
+ 13044 tool_call_update  in_progress
+ 13069 tool_call_update  in_progress
+ 13073 tool_call_update Execute `echo a` completed
+ 13096    MODEL request 2, answers ANSWER TO MESSAGE
+ 13096 session/steer_settled {"interjectionId":"U2","state":"delivered"}
+ 13105 agent_message_chunk ANSWER TO
+ 13105 agent_message_chunk  MESSAGE
+ 13126 session_notification {"update":{"sessionUpdate":"turn_completed","prompt_id":"U1","stop_reason":"end_turn","usage":{"inputTokens":3000,"outputTokens":40,"totalTokens":3040,"cachedReadTokens":0,"cacheCreationTokens":0,"reasoningTokens":0,"modelCalls":2,"apiDurationMs":1529,"modelUsage":{"grok-4.7":{"inputTokens":3000,"outputTokens":40,"totalTokens":3040,"cachedReadTokens":0,"cacheCreationTokens":0,"reasoningTok
+ 13126 session/prompt_complete {"promptId":"U1","stopReason":"end_turn","agentResult":null}
+ 13126 prompt response {"stopReason":"end_turn","_meta":{"sessionId":"U3","requestId":"U1","promptId":"U1","totalTokens":2020,"modelId":"grok-4.7","inputTokens":3000,"outputTokens":40,"cachedReadTokens":0,"reasoningTokens":0,"usage":{"inputTokens":3000,"outputTokens":40,"totalTokens":3040,"cachedReadTokens":0,"cacheCreationTokens":0,"reasoningTokens":0,"modelCalls":2,"apiDurationMs":1529,"modelUsage":{"grok-4.7":{"in
+ 16129 MODEL REQUESTS IN ALL 2
+
+ 12660 CASE both-moved-ends-in-answer grok 2.0.25
+ 12835    MODEL request 1, answers LET ME CHECK sleep 5
+ 12861 agent_message_chunk LET ME
+ 12861 agent_message_chunk  CHECK
+ 12863 tool_call run_terminal_command
+ 12863 tool_call_update Execute `sleep 5`
+ 12885 tool_call_update  in_progress
+ 13836 >> interject Message at 1000
+ 13843 session/interjection {"text":"Message at 1000","interjectionId":"U2"}
+ 14838 >> terminal/background
+ 14849 background answer {"result":{}}
+ 14875 task_backgrounded {"update":{"sessionUpdate":"task_backgrounded","tool_call_id":"call_mztubv0","task_id":"call_mztubv0","command":"sleep 5","cwd":"<tmp>/t-both-moved-ends-in-answer/ws-A5KqhA","output_file":"","description":"sleep 5","background_reason":"user_request"}}
+ 14875 tool_call_update [bg] sleep 5 (97564) completed
+ 14894 session/steer_settled {"interjectionId":"U2","state":"delivered"}
+ 14896    MODEL request 2, answers FIRST ANSWER
+ 14900 agent_message_chunk FIRST
+ 15597 >> interject Message at 700
+ 15601 session/interjection {"text":"Message at 700","interjectionId":"U3"}
+ 17936 task_completed {"update":{"sessionUpdate":"task_completed","task_snapshot":{"task_id":"call_mztubv0","command":"sleep 5","cwd":"<tmp>/t-both-moved-ends-in-answer/ws-A5KqhA","start_time":{"secs_since_epoch":1798219300,"nanos_since_epoch":516650000},"end_time":{"secs_since_epoch":1798219303,"nanos_since_epoch":579744000},"output":"","output_file":"","truncated":false,"output_total_bytes":0,"exit
+ 19920 agent_message_chunk ANSWER
+ 19948    MODEL request 3, answers ANSWER TO MESSAGE
+ 19949 session/steer_settled {"interjectionId":"U3","state":"delivered"}
+ 19959 agent_message_chunk ANSWER TO
+ 19959 agent_message_chunk  MESSAGE
+ 19979 session_notification {"update":{"sessionUpdate":"turn_completed","prompt_id":"U1","stop_reason":"end_turn","usage":{"inputTokens":6000,"outputTokens":60,"totalTokens":6060,"cachedReadTokens":0,"cacheCreationTokens":0,"reasoningTokens":0,"modelCalls":2,"apiDurationMs":5046,"modelUsage":{"grok-4.7":{"inputTokens":6000,"outputTokens":60,"totalTokens":6060,"cachedReadTokens":0,"cacheCreationTokens":0,"reasoningTok
+ 19979 session/prompt_complete {"promptId":"U1","stopReason":"end_turn","agentResult":null}
+ 19980 prompt response {"stopReason":"end_turn","_meta":{"sessionId":"U4","requestId":"U1","promptId":"U1","totalTokens":3020,"modelId":"grok-4.7","inputTokens":6000,"outputTokens":60,"cachedReadTokens":0,"reasoningTokens":0,"usage":{"inputTokens":6000,"outputTokens":60,"totalTokens":6060,"cachedReadTokens":0,"cacheCreationTokens":0,"reasoningTokens":0,"modelCalls":2,"apiDurationMs":5046,"modelUsage":{"grok-4.7":{"in
+ 20056    MODEL request 4, answers EXTRA
+ 20063 agent_message_chunk EXT
+ 20064 agent_message_chunk RA
+ 20077 session_notification {"update":{"sessionUpdate":"turn_completed","prompt_id":"task-completed-call_mztubv0#U5","stop_reason":"end_turn","usage":{"inputTokens":4000,"outputTokens":20,"totalTokens":4020,"cachedReadTokens":0,"cacheCreationTokens":0,"reasoningTokens":0,"modelCalls":1,"apiDurationMs":6,"modelUsage":{"grok-4.7":{"inputTokens":4000,"outputTokens":20,"totalTokens":4020,"cachedReadTokens":0,"cacheCreati
+ 26981 MODEL REQUESTS IN ALL 4
+
+ 12224 CASE both-parallel grok 2.0.25
+ 12382    MODEL request 1, answers LET ME CHECK sleep 3 + echo b
+ 12411 agent_message_chunk LET ME
+ 12412 agent_message_chunk  CHECK
+ 12414 tool_call run_terminal_command
+ 12415 tool_call_update Execute `sleep 3`
+ 12437 tool_call run_terminal_command
+ 12438 tool_call_update Execute `echo b`
+ 12441 tool_call_update  in_progress
+ 12442 tool_call_update  in_progress
+ 12466 tool_call_update  in_progress
+ 12471 tool_call_update Execute `echo b` completed
+ 13383 >> interject Message at 1000
+ 13392 session/interjection {"text":"Message at 1000","interjectionId":"U2"}
+ 15482 tool_call_update Execute `sleep 3` completed
+ 15509    MODEL request 2, answers ANSWER TO MESSAGE
+ 15509 session/steer_settled {"interjectionId":"U2","state":"delivered"}
+ 15520 agent_message_chunk ANSWER TO
+ 15520 agent_message_chunk  MESSAGE
+ 15539 session_notification {"update":{"sessionUpdate":"turn_completed","prompt_id":"U1","stop_reason":"end_turn","usage":{"inputTokens":3000,"outputTokens":40,"totalTokens":3040,"cachedReadTokens":0,"cacheCreationTokens":0,"reasoningTokens":0,"modelCalls":2,"apiDurationMs":33,"modelUsage":{"grok-4.7":{"inputTokens":3000,"outputTokens":40,"totalTokens":3040,"cachedReadTokens":0,"cacheCreationTokens":0,"reasoningToken
+ 15539 session/prompt_complete {"promptId":"U1","stopReason":"end_turn","agentResult":null}
+ 15540 prompt response {"stopReason":"end_turn","_meta":{"sessionId":"U3","requestId":"U1","promptId":"U1","totalTokens":2020,"modelId":"grok-4.7","inputTokens":3000,"outputTokens":40,"cachedReadTokens":0,"reasoningTokens":0,"usage":{"inputTokens":3000,"outputTokens":40,"totalTokens":3040,"cachedReadTokens":0,"cacheCreationTokens":0,"reasoningTokens":0,"modelCalls":2,"apiDurationMs":33,"modelUsage":{"grok-4.7":{"inpu
+ 18541 MODEL REQUESTS IN ALL 2
+
+  8770 CASE retry-after-taken grok 2.0.25
+  8935    MODEL request 1, answers FIRST ANSWER
+  8942 agent_message_chunk FIRST
+  9637 >> interject Message at 700
+  9652 session/interjection {"text":"Message at 700","interjectionId":"U2"}
+ 10448 agent_message_chunk ANSWER
+ 10487 session/steer_settled {"interjectionId":"U2","state":"delivered"}
+ 10492    MODEL request 2, answers
+ 10499 session_notification {"update":{"sessionUpdate":"retry_state","type":"retrying","attempt":1,"max_retries":15,"reason":"API error (status 500 Internal Server Error): invalid_request_error: scripted failure","error_type":"api"}}
+ 12463    MODEL request 3, answers ANSWER TO MESSAGE
+ 12473 agent_message_chunk ANSWER TO
+ 12474 agent_message_chunk  MESSAGE
+ 12497 session_notification {"update":{"sessionUpdate":"turn_completed","prompt_id":"U1","stop_reason":"end_turn","usage":{"inputTokens":4000,"outputTokens":40,"totalTokens":4040,"cachedReadTokens":0,"cacheCreationTokens":0,"reasoningTokens":0,"modelCalls":1,"apiDurationMs":1521,"modelUsage":{"grok-4.7":{"inputTokens":4000,"outputTokens":40,"totalTokens":4040,"cachedReadTokens":0,"cacheCreationTokens":0,"reasoningTok
+ 12497 session/prompt_complete {"promptId":"U1","stopReason":"end_turn","agentResult":null}
+ 12498 prompt response {"stopReason":"end_turn","_meta":{"sessionId":"U3","requestId":"U1","promptId":"U1","totalTokens":3020,"modelId":"grok-4.7","inputTokens":4000,"outputTokens":40,"cachedReadTokens":0,"reasoningTokens":0,"usage":{"inputTokens":4000,"outputTokens":40,"totalTokens":4040,"cachedReadTokens":0,"cacheCreationTokens":0,"reasoningTokens":0,"modelCalls":1,"apiDurationMs":1521,"modelUsage":{"grok-4.7":{"in
+ 15498 MODEL REQUESTS IN ALL 3
+
+  8230 CASE stop-after-taken-and-both grok 2.0.25
+  8413    MODEL request 1, answers FIRST ANSWER
+  8421 agent_message_chunk FIRST
+  9114 >> interject Message at 700
+  9121 session/interjection {"text":"Message at 700","interjectionId":"U2"}
+  9925 agent_message_chunk ANSWER
+  9942 session/steer_settled {"interjectionId":"U2","state":"delivered"}
+  9945    MODEL request 2, answers LET ME CHECK sleep 9
+  9967 agent_message_chunk LET ME
+  9967 agent_message_chunk  CHECK
+  9969 tool_call run_terminal_command
+  9969 tool_call_update Execute `sleep 9`
+  9992 tool_call_update  in_progress
+ 10731 >> session/cancel
+ 10752 session_notification {"update":{"sessionUpdate":"turn_completed","prompt_id":"U1","stop_reason":"cancelled","usage":{"inputTokens":3000,"outputTokens":40,"totalTokens":3040,"cachedReadTokens":0,"cacheCreationTokens":0,"reasoningTokens":0,"modelCalls":1,"apiDurationMs":1528,"modelUsage":{"grok-4.7":{"inputTokens":3000,"outputTokens":40,"totalTokens":3040,"cachedReadTokens":0,"cacheCreationTokens":0,"reasoningTo
+ 10754 session/prompt_complete {"promptId":"U1","stopReason":"cancelled","agentResult":null,"cancellationCategory":"MidTurnAbort"}
+ 10767 prompt response {"stopReason":"cancelled","_meta":{"sessionId":"U3","requestId":"U1","promptId":"U1","totalTokens":2020,"modelId":"grok-4.7","inputTokens":3000,"outputTokens":40,"cachedReadTokens":0,"reasoningTokens":0,"usage":{"inputTokens":3000,"outputTokens":40,"totalTokens":3040,"cachedReadTokens":0,"cacheCreationTokens":0,"reasoningTokens":0,"modelCalls":1,"apiDurationMs":1528,"modelUsage":{"grok-4.7":{"i
+ 13768 MODEL REQUESTS IN ALL 2
+
+ 10416 CASE tool-before-text grok 2.0.25
+ 10584    MODEL request 1, answers SAID LATER sleep 3
+ 10616 tool_call run_terminal_command
+ 10616 tool_call_update Execute `sleep 3`
+ 10617 agent_message_chunk SAID
+ 10617 agent_message_chunk LATER
+ 10642 tool_call_update  in_progress
+ 11584 >> interject Message at 1000
+ 11591 session/interjection {"text":"Message at 1000","interjectionId":"U2"}
+ 13677 tool_call_update Execute `sleep 3` completed
+ 13701    MODEL request 2, answers ANSWER TO MESSAGE
+ 13701 session/steer_settled {"interjectionId":"U2","state":"delivered"}
+ 13709 agent_message_chunk ANSWER TO
+ 13709 agent_message_chunk  MESSAGE
+ 13733 session_notification {"update":{"sessionUpdate":"turn_completed","prompt_id":"U1","stop_reason":"end_turn","usage":{"inputTokens":3000,"outputTokens":40,"totalTokens":3040,"cachedReadTokens":0,"cacheCreationTokens":0,"reasoningTokens":0,"modelCalls":2,"apiDurationMs":33,"modelUsage":{"grok-4.7":{"inputTokens":3000,"outputTokens":40,"totalTokens":3040,"cachedReadTokens":0,"cacheCreationTokens":0,"reasoningToken
+ 13733 session/prompt_complete {"promptId":"U1","stopReason":"end_turn","agentResult":null}
+ 13733 prompt response {"stopReason":"end_turn","_meta":{"sessionId":"U3","requestId":"U1","promptId":"U1","totalTokens":2020,"modelId":"grok-4.7","inputTokens":3000,"outputTokens":40,"cachedReadTokens":0,"reasoningTokens":0,"usage":{"inputTokens":3000,"outputTokens":40,"totalTokens":3040,"cachedReadTokens":0,"cacheCreationTokens":0,"reasoningTokens":0,"modelCalls":2,"apiDurationMs":33,"modelUsage":{"grok-4.7":{"inpu
+ 16734 MODEL REQUESTS IN ALL 2
+
+# ---- ARCH-REV-011 (SR-016): Stop while a tool call is being written, with the final rule; earlier cases of round 10 repeated
+case                        prompt  end         true  Grok  rule
+args-hold-to-end            1       end_turn       3     2     3
+both-every-round            1       end_turn       5     4     5
+both-moved-ends-in-answer   1       end_turn       3     2     3
+both-moved-ends-in-answer   2       end_turn       1     1     1
+retry-after-taken           1       end_turn       2     1     2
+stop-after-taken-and-both   1       cancelled      2     1     2
+stop-args-after-taken       1       cancelled      1     1     1
+stop-args-after-tool-and-taken1       cancelled      2     1     2
+stop-between-calls-after-taken1       cancelled      1     1     2  WRONG
+stop-both-then-answer-taken 1       cancelled      2     1     2
+wrong: 1
+
+# The 8 orders of IMP-76, run again (probes/impl-grok-call-count-stopped.mjs), with the same final rule
+case                        prompt  end         true  Grok  rule
+error-tool-answer-taken     1       error          2     1     2
+error-two-tools-answer-taken1       error          3     2     3
+stop-no-tool-two-messages   1       cancelled      2     1     2
+stop-tool-answer-taken-then-tool1       cancelled      3     2     3
+stop-tool-answer-taken      1       cancelled      2     1     2
+stop-tool-taken-before-answer1       cancelled      2     1     2
+stop-tool-two-messages      1       cancelled      3     1     3
+stop-two-tools-answer-taken 1       cancelled      3     2     3
+wrong: 0
+
+  9976 CASE stop-args-after-taken grok 2.0.25
+ 10159    MODEL request 1, answers FIRST ANSWER
+ 10168 agent_message_chunk FIRST
+ 10860 >> interject Message at 700
+ 10867 session/interjection {"text":"Message at 700","interjectionId":"U2"}
+ 11675 agent_message_chunk ANSWER
+ 11703 session/steer_settled {"interjectionId":"U2","state":"delivered"}
+ 11705    MODEL request 2, answers  echo b
+ 12477 >> session/cancel
+ 12507 session_notification {"update":{"sessionUpdate":"turn_completed","prompt_id":"U1","stop_reason":"cancelled","usage":{"inputTokens":1000,"outputTokens":20,"totalTokens":1020,"cachedReadTokens":0,"cacheCreationTokens":0,"reasoningTokens":0,"modelCalls":1,"apiDurationMs":2288,"modelUsage":{"grok-4.7":{"inputTokens":1000,"outputTokens":20,"totalTokens":1020,"cachedReadTokens":0,"cacheCreationTokens":0,"reasoningTo
+ 12516 session/prompt_complete {"promptId":"U1","stopReason":"cancelled","agentResult":null,"cancellationCategory":"MidTurnAbort"}
+ 12517 prompt response {"stopReason":"cancelled","_meta":{"sessionId":"U3","requestId":"U1","promptId":"U1","totalTokens":1020,"modelId":"grok-4.7","inputTokens":1000,"outputTokens":20,"cachedReadTokens":0,"reasoningTokens":0,"usage":{"inputTokens":1000,"outputTokens":20,"totalTokens":1020,"cachedReadTokens":0,"cacheCreationTokens":0,"reasoningTokens":0,"modelCalls":1,"apiDurationMs":2288,"modelUsage":{"grok-4.7":{"i
+ 15522 MODEL REQUESTS IN ALL 2
+
+ 13179 CASE stop-args-after-tool-and-taken grok 2.0.25
+ 13449    MODEL request 1, answers  echo a
+ 13483 tool_call run_terminal_command
+ 13483 tool_call_update Execute `echo a`
+ 13527 tool_call_update  in_progress
+ 13565 tool_call_update  in_progress
+ 13571 tool_call_update Execute `echo a` completed
+ 13589    MODEL request 2, answers FIRST ANSWER
+ 13599 agent_message_chunk FIRST
+ 14090 >> interject Message at 500
+ 14098 session/interjection {"text":"Message at 500","interjectionId":"U2"}
+ 14799 agent_message_chunk ANSWER
+ 14822 session/steer_settled {"interjectionId":"U2","state":"delivered"}
+ 14824    MODEL request 3, answers  echo b
+ 15680 >> session/cancel
+ 15703 session_notification {"update":{"sessionUpdate":"turn_completed","prompt_id":"U1","stop_reason":"cancelled","usage":{"inputTokens":3000,"outputTokens":40,"totalTokens":3040,"cachedReadTokens":0,"cacheCreationTokens":0,"reasoningTokens":0,"modelCalls":1,"apiDurationMs":2106,"modelUsage":{"grok-4.7":{"inputTokens":3000,"outputTokens":40,"totalTokens":3040,"cachedReadTokens":0,"cacheCreationTokens":0,"reasoningTo
+ 15705 session/prompt_complete {"promptId":"U1","stopReason":"cancelled","agentResult":null,"cancellationCategory":"MidTurnAbort"}
+ 15713 prompt response {"stopReason":"cancelled","_meta":{"sessionId":"U3","requestId":"U1","promptId":"U1","totalTokens":2020,"modelId":"grok-4.7","inputTokens":3000,"outputTokens":40,"cachedReadTokens":0,"reasoningTokens":0,"usage":{"inputTokens":3000,"outputTokens":40,"totalTokens":3040,"cachedReadTokens":0,"cacheCreationTokens":0,"reasoningTokens":0,"modelCalls":1,"apiDurationMs":2106,"modelUsage":{"grok-4.7":{"i
+ 18714 MODEL REQUESTS IN ALL 3
+
+ 11114 CASE stop-between-calls-after-taken grok 2.0.25
+ 11316    MODEL request 1, answers FIRST ANSWER
+ 11334 agent_message_chunk FIRST
+ 12018 >> interject Message at 700
+ 12026 session/interjection {"text":"Message at 700","interjectionId":"U2"}
+ 12837 agent_message_chunk ANSWER
+ 12878 session/steer_settled {"interjectionId":"U2","state":"delivered"}
+ 12882    MODEL request 2, answers LET ME CHECK echo b + echo c
+ 12908 agent_message_chunk LET ME
+ 12910 agent_message_chunk  CHECK
+ 12911 tool_call run_terminal_command
+ 12911 tool_call_update Execute `echo b`
+ 12947 tool_call_update  in_progress
+ 12976 tool_call_update  in_progress
+ 12982 tool_call_update Execute `echo b` completed
+ 13616 >> session/cancel
+ 13641 session_notification {"update":{"sessionUpdate":"turn_completed","prompt_id":"U1","stop_reason":"cancelled","usage":{"inputTokens":1000,"outputTokens":20,"totalTokens":1020,"cachedReadTokens":0,"cacheCreationTokens":0,"reasoningTokens":0,"modelCalls":1,"apiDurationMs":2254,"modelUsage":{"grok-4.7":{"inputTokens":1000,"outputTokens":20,"totalTokens":1020,"cachedReadTokens":0,"cacheCreationTokens":0,"reasoningTo
+ 13642 session/prompt_complete {"promptId":"U1","stopReason":"cancelled","agentResult":null,"cancellationCategory":"MidTurnAbort"}
+ 13642 prompt response {"stopReason":"cancelled","_meta":{"sessionId":"U3","requestId":"U1","promptId":"U1","totalTokens":1020,"modelId":"grok-4.7","inputTokens":1000,"outputTokens":20,"cachedReadTokens":0,"reasoningTokens":0,"usage":{"inputTokens":1000,"outputTokens":20,"totalTokens":1020,"cachedReadTokens":0,"cacheCreationTokens":0,"reasoningTokens":0,"modelCalls":1,"apiDurationMs":2254,"modelUsage":{"grok-4.7":{"i
+ 16645 MODEL REQUESTS IN ALL 2
+
+  5368 CASE stop-both-then-answer-taken grok 2.0.25
+  5523    MODEL request 1, answers LET ME CHECK echo a
+  5551 agent_message_chunk LET ME
+  5552 agent_message_chunk  CHECK
+  5555 tool_call run_terminal_command
+  5555 tool_call_update Execute `echo a`
+  5576 tool_call_update  in_progress
+  5604 tool_call_update  in_progress
+  5608 tool_call_update Execute `echo a` completed
+  5622    MODEL request 2, answers FIRST ANSWER
+  5626 agent_message_chunk FIRST
+  6024 >> interject Message at 400
+  6030 session/interjection {"text":"Message at 400","interjectionId":"U2"}
+  6430 agent_message_chunk ANSWER
+  6448    MODEL request 3, answers ANSWER TO MESSAGE
+  6448 session/steer_settled {"interjectionId":"U2","state":"delivered"}
+  6451 agent_message_chunk ANSWER TO
+  7869 >> session/cancel
+  7894 session_notification {"update":{"sessionUpdate":"turn_completed","prompt_id":"U1","stop_reason":"cancelled","usage":{"inputTokens":3000,"outputTokens":40,"totalTokens":3040,"cachedReadTokens":0,"cacheCreationTokens":0,"reasoningTokens":0,"modelCalls":1,"apiDurationMs":2259,"modelUsage":{"grok-4.7":{"inputTokens":3000,"outputTokens":40,"totalTokens":3040,"cachedReadTokens":0,"cacheCreationTokens":0,"reasoningTo
+  7899 session/prompt_complete {"promptId":"U1","stopReason":"cancelled","agentResult":null,"cancellationCategory":"MidTurnAbort"}
+  7914 prompt response {"stopReason":"cancelled","_meta":{"sessionId":"U3","requestId":"U1","promptId":"U1","totalTokens":2020,"modelId":"grok-4.7","inputTokens":3000,"outputTokens":40,"cachedReadTokens":0,"reasoningTokens":0,"usage":{"inputTokens":3000,"outputTokens":40,"totalTokens":3040,"cachedReadTokens":0,"cacheCreationTokens":0,"reasoningTokens":0,"modelCalls":1,"apiDurationMs":2259,"modelUsage":{"grok-4.7":{"i
+ 10916 MODEL REQUESTS IN ALL 3
+
+ 11498 CASE args-hold-to-end grok 2.0.25
+ 11688    MODEL request 1, answers FIRST ANSWER
+ 11699 agent_message_chunk FIRST
+ 12390 >> interject Message at 700
+ 12412 session/interjection {"text":"Message at 700","interjectionId":"U2"}
+ 13207 agent_message_chunk ANSWER
+ 13244 session/steer_settled {"interjectionId":"U2","state":"delivered"}
+ 13249    MODEL request 2, answers  echo b
+ 14776 tool_call run_terminal_command
+ 14776 tool_call_update Execute `echo b`
+ 14817 tool_call_update  in_progress
+ 14857 tool_call_update  in_progress
+ 14866 tool_call_update Execute `echo b` completed
+ 14894    MODEL request 3, answers ANSWER TO MESSAGE
+ 14908 agent_message_chunk ANSWER TO
+ 14908 agent_message_chunk  MESSAGE
+ 14931 session_notification {"update":{"sessionUpdate":"turn_completed","prompt_id":"U1","stop_reason":"end_turn","usage":{"inputTokens":6000,"outputTokens":60,"totalTokens":6060,"cachedReadTokens":0,"cacheCreationTokens":0,"reasoningTokens":0,"modelCalls":2,"apiDurationMs":3049,"modelUsage":{"grok-4.7":{"inputTokens":6000,"outputTokens":60,"totalTokens":6060,"cachedReadTokens":0,"cacheCreationTokens":0,"reasoningTok
+ 14932 session/prompt_complete {"promptId":"U1","stopReason":"end_turn","agentResult":null}
+ 14932 prompt response {"stopReason":"end_turn","_meta":{"sessionId":"U3","requestId":"U1","promptId":"U1","totalTokens":3020,"modelId":"grok-4.7","inputTokens":6000,"outputTokens":60,"cachedReadTokens":0,"reasoningTokens":0,"usage":{"inputTokens":6000,"outputTokens":60,"totalTokens":6060,"cachedReadTokens":0,"cacheCreationTokens":0,"reasoningTokens":0,"modelCalls":2,"apiDurationMs":3049,"modelUsage":{"grok-4.7":{"in
+ 17933 MODEL REQUESTS IN ALL 3

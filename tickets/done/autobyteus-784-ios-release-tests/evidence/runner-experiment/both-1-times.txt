@@ -1,0 +1,21 @@
+core 16:09:56
+core exit 0
+== Devices ==
+-- iOS 27.0 --
+-- iOS 27.1 --
+-- iOS 27.2 --
+    iPhone 17 (05C22DCA-6EC8-42A1-8643-809849D2E8EC) (Booted) 
+-- iOS 27.2 --
+-- tvOS 27.0 --
+-- tvOS 27.2 --
+-- watchOS 27.0 --
+-- watchOS 27.2 --
+-- visionOS 27.0 --
+-- visionOS 27.2 --
+ui1 16:19:39
+ui1 exit 0
+ui2 16:26:41
+ui2 exit 0
+ui3 16:32:16
+ui3 exit 0
+end 16:37:37

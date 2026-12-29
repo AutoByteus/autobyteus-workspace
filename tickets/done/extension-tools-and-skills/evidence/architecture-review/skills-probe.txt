@@ -1,0 +1,41 @@
+--- tick, extension not installed
+   608 state: tick, extension not installed | link exists false | reads ENOENT
+--- install
+   613 NOTICE: "Your skill package `greeter` is now available: How to greet. | Read its instructions before work it governs: `/app/extensions/greeter/package/skills/greeter/SKILL.md`. Resolve relative paths in it from its folder. | "
+  5118 state: install | link exists true | reads version 1
+--- update, same content
+  9643 state: update, same content | link exists true | reads version 1
+--- update, new text
+  9659 NOTICE: "Your skill package `greeter` has been updated (`/app/extensions/greeter/package/skills/greeter`). |  | Changed files: | - `SKILL.md` (changed) | "
+ 14163 state: update, new text | link exists true | reads version 2
+--- update, reload comes 3 s after the swap
+ 15172 NOTICE: "Your skill package `greeter` has been updated (`/app/extensions/greeter/package/skills/greeter`). |  | Changed files: | - `SKILL.md` (changed) | "
+ 21677 state: update, reload comes 3 s after the swap | link exists true | reads version 3
+--- off
+ 21681 NOTICE: "Your skill package `greeter` is no longer available. |  | Do not rely on a skill that is no longer available."
+ 26186 state: off | link exists true | reads version 3
+--- on
+ 26189 NOTICE: "Your skill package `greeter` is now available: How to greet. | Read its instructions before work it governs: `/app/extensions/greeter/package/skills/greeter/SKILL.md`. Resolve relative paths in it from its folder. | "
+ 30694 state: on | link exists true | reads version 3
+--- remove
+ 30698 NOTICE: "Your skill package `greeter` is no longer available. |  | Do not rely on a skill that is no longer available."
+ 35203 state: remove | link exists true | reads ENOENT
+--- install again
+ 35214 NOTICE: "Your skill package `greeter` is now available: How to greet. | Read its instructions before work it governs: `/app/extensions/greeter/package/skills/greeter/SKILL.md`. Resolve relative paths in it from its folder. | "
+ 39721 state: install again | link exists true | reads version 4
+--- update that moves the skill to another folder
+ 40835 NOTICE: "Your skill package `greeter` has been updated (`/app/extensions/greeter/package/skills/greeter-2`). |  | Changed files: | - `SKILL.md` (changed) | "
+ 44236 state: update that moves the skill to another folder | link exists true | reads ENOENT
+--- the same, told old and new folders
+ 44254 NOTICE: "Your skill package `greeter` has been updated (`/app/extensions/greeter/package/skills/greeter-3`). |  | Changed files: | - `SKILL.md` (changed) | "
+ 48757 state: the same, told old and new folders | link exists true | reads ENOENT
+--- untick
+ 48760 NOTICE: "Your skill package `greeter` is no longer available. |  | Do not rely on a skill that is no longer available."
+ 53263 state: untick | link exists true | reads ENOENT
+ 53268 NOTICE: "Your skill package `greeter` is now available: How to greet. | Read its instructions before work it governs: `/app/extensions/greeter/package/skills/greeter-3/SKILL.md`. Resolve relative paths in it from its folder. | "
+--- remove, then the run is released
+ 53374 NOTICE: "Your skill package `greeter` is no longer available. |  | Do not rely on a skill that is no longer available."
+ 53378 release: ok
+ 53679 state: remove, then the run is released | link exists false | reads ENOENT
+--- a new run while it is not installed
+ 53784 state: a new run while it is not installed | link exists false | reads ENOENT

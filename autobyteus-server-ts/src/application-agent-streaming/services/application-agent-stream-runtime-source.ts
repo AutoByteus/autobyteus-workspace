@@ -1,10 +1,9 @@
-import type { ApplicationExecutionProducer } from "@autobyteus/application-sdk-contracts";
 import type { AgentRunManager } from "../../agent-execution/services/agent-run-manager.js";
 import type { AgentRunService } from "../../agent-execution/services/agent-run-service.js";
 import { isAgentRunEvent } from "../../agent-execution/domain/agent-run-event.js";
+import { teamMemberProducer } from "./application-agent-stream-event-mapper.js";
 import type { AgentTeamRunManager } from "../../agent-team-execution/services/agent-team-run-manager.js";
 import { TeamRunEventSourceType } from "../../agent-team-execution/domain/team-run-event.js";
-import type { TeamAgentExecutionBinding } from "../../agent-team-execution/domain/team-agent-execution-binding.js";
 import type { ApplicationAgentStreamSourceEvent } from "../domain/application-agent-streaming-models.js";
 import type {
   ApplicationExecutionStreaming,
@@ -58,21 +57,12 @@ export class ApplicationAgentStreamRuntimeSource implements ApplicationExecution
           if (event.eventSourceType !== TeamRunEventSourceType.AGENT) return;
           if (event.execution.agentRunId !== target.targetAgentRunId) return;
         }
+        // Named from the event's own member, so a member the team gained after this connection is heard too.
         const producer = event.eventSourceType === TeamRunEventSourceType.AGENT
-          ? resolveTeamAgentProducer(target, event.execution)
+          ? teamMemberProducer(event.execution.agentRunId, event.execution.memberAddress)
           : null;
-        if (event.eventSourceType === TeamRunEventSourceType.AGENT && !producer) return;
         listener({ source: "AGENT_TEAM", event, producer });
       } catch { /* source isolation */ }
     });
   }
 }
-
-const resolveTeamAgentProducer = (
-  target: Extract<ResolvedApplicationAgentExecutionTarget, { subject: "TEAM_RUN" }>,
-  execution: TeamAgentExecutionBinding,
-): ApplicationExecutionProducer | null => {
-  return target.producers.find((producer) =>
-    producer.agentRunId === execution.agentRunId,
-  ) ?? null;
-};

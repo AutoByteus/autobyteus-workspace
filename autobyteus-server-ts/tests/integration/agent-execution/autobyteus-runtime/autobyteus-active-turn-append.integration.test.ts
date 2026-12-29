@@ -3,12 +3,15 @@
  * runs; the turn takes it at its next request boundary, or refuses it when the turn ends first, and
  * AgentRun then starts the next turn with it (AC-008, AC-010) unless a root shutdown fenced the run
  * (AR-002). The model is scripted; no provider is called.
+ *
+ * autobyteus-925: messages sent while the turn runs a long shell command move it to the background, so the turn takes
+ * them all in its next request, while the command goes on.
  */
 import { NativeCommandProcessScope } from "autobyteus-ts";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AgentFactory, AgentInputUserMessage } from "autobyteus-ts";
 import { BaseLLM } from "autobyteus-ts/llm/base.js";
 import { LLMModel } from "autobyteus-ts/llm/models.js";
@@ -41,6 +44,15 @@ const readFileCall: Step = async function* () {
   });
   yield finished("tool_calls");
 };
+/** run_bash calls of one response; the turn runs them one after the other. */
+const runBashCalls = (...commands: string[]): Step => async function* () {
+  yield new ChunkResponse({
+    content: "",
+    tool_calls: commands.map((command, index) => (
+      { index, call_id: `call_bash_${index}`, name: "run_bash", arguments_delta: JSON.stringify({ command }) })),
+  });
+  yield finished("tool_calls");
+};
 const answer: Step = async function* () {
   yield new ChunkResponse({ content: "done" });
   yield finished("stop");
@@ -58,7 +70,8 @@ class ScriptedLLM extends BaseLLM {
   }
 
   protected async *_streamMessagesToLLM(messages: Message[]): AsyncGenerator<ChunkResponse, void, unknown> {
-    this.requests.push(messages.map((message) => String(message.content ?? "")));
+    // A tool result has no content: its payload stands for it.
+    this.requests.push(messages.map((message) => message.content ?? JSON.stringify(message.tool_payload)));
     const step = this.steps[Math.min(this.requests.length - 1, this.steps.length - 1)]!;
     yield* step();
   }
@@ -103,12 +116,12 @@ describe("AutoByteus active-turn append through AgentRun (autobyteus-90 DS-006)"
     defaultToolRegistry.restore(toolRegistrySnapshot);
   });
 
-  const startRun = async () => {
+  const startRun = async (options: { autoExecuteTools?: boolean; toolNames?: string[] } = {}) => {
     const model = new LLMModel({ name: "scripted", value: "scripted", canonicalName: "scripted", provider: LLMProvider.OPENAI });
     llm = new ScriptedLLM(model, steps);
     const definition = new AgentDefinition({
       id: "def-append", name: "AppendAgent", role: "Tester", description: "append test",
-      instructions: "Respond briefly.", toolNames: [],
+      instructions: "Respond briefly.", toolNames: options.toolNames ?? [],
     });
     const factory = new AutoByteusAgentRunBackendFactory({
       peerDiscovery: OFF_DISCOVERY,
@@ -126,7 +139,7 @@ describe("AutoByteus active-turn append through AgentRun (autobyteus-90 DS-006)"
     });
     const runId = "autobyteus_append_agent_22222222222222222222222222222222";
     const config = new AgentRunConfig({
-      agentDefinitionId: "def-append", llmModelIdentifier: "scripted", autoExecuteTools: false,
+      agentDefinitionId: "def-append", llmModelIdentifier: "scripted", autoExecuteTools: options.autoExecuteTools ?? false,
       memoryDir: path.join(memoryDir, "agents", runId), runtimeKind: RuntimeKind.AUTOBYTEUS,
     });
     const backend = await factory.beginPreparation({ kind: "new", runId, config }).prepare() as AutoByteusAgentRunBackend;
@@ -178,6 +191,36 @@ describe("AutoByteus active-turn append through AgentRun (autobyteus-90 DS-006)"
     ]);
     await run.terminate();
   });
+
+  it("messages sent while a command runs move it, and both are in the turn's next request (autobyteus-925)", async () => {
+    const exists = (name: string) => fs.access(path.join(workspaceDir, name)).then(() => true, () => false);
+    steps.push(runBashCalls("touch started; sleep 6; echo built; touch finished", "touch second"), answer);
+    const { run, post, kinds, facts, idle } = await startRun({ autoExecuteTools: true, toolNames: ["run_bash"] });
+    await post("A: build it.");
+    await waitFor(() => llm.requests.length === 1);
+    await vi.waitFor(async () => expect(await exists("started")).toBe(true));
+    const sentAt = Date.now();
+
+    await post("B: are you there?");
+    await post("C: and one more thing.");
+    await waitFor(() => llm.requests.length === 2);
+    const waited = Date.now() - sentAt;
+
+    expect(waited).toBeGreaterThanOrEqual(2_900);
+    expect(waited).toBeLessThan(5_500);
+    expect(await exists("finished")).toBe(false); // the command still runs
+    const request = llm.requests[1]!.join("\n");
+    for (const part of ["B: are you there?", "C: and one more thing.", "This command is still running in the background",
+      "Not started: a new message has arrived for you"]) expect(request).toContain(part);
+    await idle();
+    await waitFor(() => kinds("B").includes("completed") && kinds("C").includes("completed"));
+    expect(await exists("second")).toBe(false);
+    for (const label of ["B", "C"]) {
+      expect(facts.get(label)!.find((fact) => fact.kind === "forwarded")).toMatchObject({ dispatchKind: "append_to_active_turn" });
+    }
+    await vi.waitFor(async () => expect(await exists("finished")).toBe(true), { timeout: 8_000 }); // and goes on to its end
+    await run.terminate();
+  }, 30_000);
 
   it("a message the turn refused because a Stop ended it starts the next turn (AC-010)", async () => {
     steps.push(readFileCall, answer);

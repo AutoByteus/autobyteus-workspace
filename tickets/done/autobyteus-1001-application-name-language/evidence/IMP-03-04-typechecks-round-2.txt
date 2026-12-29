@@ -1,0 +1,20 @@
+==== excerpt of IMP-04-web-typecheck.log
+# check: IMP-04
+# command: (cd <repository root>; pnpm -C autobyteus-web typecheck)
+# commit: fa5ab5dd72
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-29 09:02 CET, load 15.04 12.14 15.67
+[typecheck] production errors: 0; test-file errors: 84 in 34 files (baseline 84 in 34 files)
+[typecheck] PASS
+exit 0
+
+==== excerpt of IMP-03-server-typecheck.log
+# check: IMP-03
+# command: (cd <repository root>; pnpm -C autobyteus-server-ts typecheck)
+# commit: fa5ab5dd72
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-29 09:04 CET, load 23.10 15.65 16.56
+[typecheck] production errors: 0; test-file errors: 712 in 242 files (baseline 712 in 242 files)
+[typecheck] PASS
+exit 0
+

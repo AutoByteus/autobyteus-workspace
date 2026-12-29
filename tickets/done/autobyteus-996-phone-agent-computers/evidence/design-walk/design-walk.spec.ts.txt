@@ -1,0 +1,176 @@
+// The Solution Designer's prototype of design-spec.md SR-004, "What MobileComputers decides", on the repository's own
+// store and navigation with the planned additions. Based on the architecture review's design-walk.spec.ts.txt.
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { defineComponent, h, nextTick, onBeforeUnmount, ref, watch } from 'vue';
+import { flushPromises, mount } from '@vue/test-utils';
+import { createPinia, setActivePinia } from 'pinia';
+import { useMobileNavigation } from '../useMobileNavigation';
+import { useManagedComputersStore } from '~/stores/managedComputersStore';
+import { createMobileTestRouter } from './mobileTestRouter';
+
+const client = vi.hoisted(() => ({ list: vi.fn() }));
+vi.mock('~/utils/computersClient', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('~/utils/computersClient')>()), computersClient: client,
+}));
+vi.mock('~/stores/windowNodeContextStore', () => ({ useWindowNodeContextStore: () => ({ getBoundEndpoints: () => ({ rest: 'http://n/rest' }), isEmbeddedWindow: false }) }));
+vi.mock('~/stores/extensionsStore', () => ({ useExtensionsStore: () => ({}) }));
+
+const RUN = 'run-1';
+const temporary = (computerId: string, state = 'ready') => ({ computerId, kind: 'plain', state, owner: { kind: 'run', runId: RUN, agentName: 'Researcher', conversation: null, application: null }, folders: [], appliedFolders: [], nodeId: null, nodeAddress: null, newRelease: null, progress: null, note: null });
+const kept = (computerId: string, state: string) => ({ ...temporary(computerId, state), owner: { kind: 'user', name: 'Research' } });
+let computers: unknown[] = [];
+let log: string[] = [];
+const visible = ref(true);
+
+const MobileComputers = (hasDesktop: boolean) => defineComponent({
+  setup(_, { expose }) {
+    const nav = useMobileNavigation();
+    const store = useManagedComputersStore();
+    const arrivedAt = performance.now();
+    let release: (() => void) | null = null;
+    watch(visible, (on) => {
+      if (on && !release) release = store.observe();
+      if (!on && release) { release(); release = null; }
+    }, { immediate: true });
+    onBeforeUnmount(() => release?.());
+    const items = () => [...store.temporary.filter((c) => c.owner.kind === 'run' && c.owner.runId === RUN), ...store.kept];
+    /** He came to Computers' list and nothing has been shown yet. */
+    let arriving = !nav.openComputerId.value && !nav.nodeDesktopOpen.value;
+    let openedFor: string | null = null;
+    const shown = ref('');
+    const say = (what: string) => { shown.value = what; if (log.at(-1) !== what) log.push(what); };
+    watch([nav.openComputerId, nav.nodeDesktopOpen, nav.screen, () => store.answerAskedAt, () => store.computers], () => {
+      if (nav.screen.value !== 'desktop') return;
+      if (nav.nodeDesktopOpen.value) return say('viewer:node-desktop');
+      if (store.answerAskedAt < arrivedAt) return say('checking');
+      const id = nav.openComputerId.value;
+      if (id) {
+        if (openedFor === id) return;
+        const item = items().find((c) => c.computerId === id);
+        if (store.status === 'loaded' && item && item.state !== 'ready') { void nav.toComputersList(); return; }
+        openedFor = id;
+        return say(`viewer:${id}`);
+      }
+      openedFor = null;
+      if (arriving) {
+        arriving = false;
+        if (store.status === 'loaded' && items().length === 0 && hasDesktop) { void nav.openNodeDesktop({ replace: true }); return; }
+      }
+      say(`list:${items().map((c) => `${c.computerId}=${c.state}`).join(',')}${hasDesktop ? '+node-desktop' : ''}`);
+    }, { immediate: true });
+    expose({ streamEnded: async () => {
+      await store.refresh();
+      const item = items().find((c) => c.computerId === nav.openComputerId.value);
+      if (store.status === 'loaded' && item && item.state !== 'ready') await nav.toComputersList();
+    } });
+    return () => h('div', shown.value);
+  },
+});
+const settle = async () => { for (let i = 0; i < 8; i += 1) { await flushPromises(); await nextTick(); await new Promise((r) => setTimeout(r, 1)); } };
+const start = async (hasDesktop: boolean, query: Record<string, string>) => {
+  setActivePinia(createPinia());
+  const router = await createMobileTestRouter(query);
+  const Screen = MobileComputers(hasDesktop);
+  const screenRef = ref<any>(null);
+  const Shell = defineComponent({ setup() { const nav = useMobileNavigation(); return { nav }; }, render() { return (this as any).nav.screen.value === 'desktop' ? h(Screen, { ref: screenRef }) : h('div'); } });
+  const wrapper = mount(Shell, { global: { plugins: [router] } });
+  mounted = wrapper;
+  await settle();
+  const nav = (wrapper.vm as any).nav as ReturnType<typeof useMobileNavigation>;
+  const at = () => { const { screen, computerId, nodeDesktop, full } = router.currentRoute.value.query; return [screen, computerId, nodeDesktop && 'node-desktop', full && 'full'].filter(Boolean).join('/'); };
+  const back = async () => { await nav.back(); await settle(); return at(); };
+  return { nav, at, back, screenRef };
+};
+let mounted: { unmount: () => void } | null = null;
+afterEach(() => { mounted?.unmount(); mounted = null; });
+beforeEach(() => { computers = []; log = []; visible.value = true; client.list.mockReset(); client.list.mockImplementation(async () => { const now = computers; await new Promise((r) => setTimeout(r, 1)); return { computers: now, limits: { running: 4, kept: 8 }, firstDownload: { plain: false, autobyteus: false } }; }); });
+const RUN_ENTRY = { row: 'agent:run-1', screen: 'run' };
+
+describe('design walk SR-004', () => {
+  it('W1 Docker node: one tap, ← gives the run', async () => {
+    const s = await start(true, RUN_ENTRY);
+    await s.nav.openView('desktop'); await settle();
+    expect(log).toEqual(['checking', 'viewer:node-desktop']);
+    expect(await s.back()).toBe('run');
+  });
+  it('W2 Docker node: page reopened at the viewer, ← gives the run', async () => {
+    const s = await start(true, { ...RUN_ENTRY, screen: 'desktop', nodeDesktop: '1' });
+    expect(await s.back()).toBe('run');
+  });
+  it('W2b page reopened at the viewer in full screen: the viewer, then the run', async () => {
+    const s = await start(true, { ...RUN_ENTRY, screen: 'desktop', nodeDesktop: '1', full: '1' });
+    expect(await s.back()).toBe('desktop/node-desktop'); expect(await s.back()).toBe('run');
+  });
+  it('W2c page reopened at the list, only the node desktop: the viewer, then the run', async () => {
+    const s = await start(true, { ...RUN_ENTRY, screen: 'desktop' });
+    expect(s.at()).toBe('desktop/node-desktop'); expect(await s.back()).toBe('run');
+  });
+  it('W2d page reopened at a computer: list, then run', async () => {
+    computers = [temporary('cmp_a')];
+    const s = await start(true, { ...RUN_ENTRY, screen: 'desktop', computerId: 'cmp_a' });
+    expect(log.at(-1)).toBe('viewer:cmp_a');
+    expect(await s.back()).toBe('desktop'); expect(log.at(-1)).toBe('list:cmp_a=ready+node-desktop'); expect(await s.back()).toBe('run');
+  });
+  it('W3 looked while empty, the agent makes a computer, Computers again', async () => {
+    const s = await start(true, RUN_ENTRY);
+    await s.nav.openView('desktop'); await settle(); await s.back();
+    computers = [temporary('cmp_new')]; log = [];
+    await s.nav.openView('desktop'); await settle();
+    expect(log).toEqual(['checking', 'list:cmp_new=ready+node-desktop']);
+  });
+  it('W4 the viewer of a computer that was removed, then ←', async () => {
+    computers = [temporary('cmp_a')];
+    const s = await start(true, RUN_ENTRY);
+    await s.nav.openView('desktop'); await settle(); await s.nav.openComputer('cmp_a'); await settle();
+    computers = []; await s.screenRef.value.streamEnded(); await settle();
+    expect(s.at()).toBe('desktop/cmp_a');
+    expect(await s.back()).toBe('desktop'); expect(log.at(-1)).toBe('list:+node-desktop'); expect(await s.back()).toBe('run');
+  });
+  it('W4b he looks at the list when its last computer goes', async () => {
+    computers = [temporary('cmp_a')];
+    const s = await start(true, RUN_ENTRY);
+    await s.nav.openView('desktop'); await settle();
+    computers = []; await useManagedComputersStore().refresh(); await settle();
+    expect(s.at()).toBe('desktop'); expect(log.at(-1)).toBe('list:+node-desktop');
+  });
+  it('W5 seen Stopped, started since, the card\'s Open', async () => {
+    computers = [kept('cmp_k', 'stopped')];
+    const s = await start(false, RUN_ENTRY);
+    await s.nav.openView('desktop'); await settle(); await s.back();
+    computers = [kept('cmp_k', 'ready')]; log = [];
+    await s.nav.openComputer('cmp_k'); await settle();
+    expect(log).toEqual(['checking', 'viewer:cmp_k']);
+  });
+  it('W7 the card\'s Open on a stopped computer: the list, then the run', async () => {
+    computers = [kept('cmp_k', 'stopped')];
+    const s = await start(false, RUN_ENTRY);
+    await s.nav.openComputer('cmp_k'); await settle();
+    expect(s.at()).toBe('desktop'); expect(log.at(-1)).toBe('list:cmp_k=stopped'); expect(await s.back()).toBe('run');
+  });
+  it('W8 a computer viewed from the list in full screen stops: the list once, then the run', async () => {
+    computers = [kept('cmp_k', 'ready')];
+    const s = await start(false, RUN_ENTRY);
+    await s.nav.openView('desktop'); await settle(); await s.nav.openComputer('cmp_k'); await settle(); await s.nav.openDesktopFullScreen(); await settle();
+    expect(s.at()).toBe('desktop/cmp_k/full');
+    computers = [kept('cmp_k', 'stopped')]; await s.screenRef.value.streamEnded(); await settle();
+    expect(s.at()).toBe('desktop'); expect(await s.back()).toBe('run');
+  });
+  it('W9 the node cannot be asked: the list says so; the card opens the viewer', async () => {
+    client.list.mockRejectedValue(new Error('down'));
+    const s = await start(true, RUN_ENTRY);
+    await s.nav.openView('desktop'); await settle();
+    expect(s.at()).toBe('desktop'); await s.back();
+    await s.nav.openComputer('cmp_k'); await settle();
+    expect(log.at(-1)).toBe('viewer:cmp_k');
+  });
+  it('W10 page hidden: nothing is asked; asked at once when it is back', async () => {
+    computers = [temporary('cmp_a')];
+    const s = await start(false, RUN_ENTRY);
+    await s.nav.openView('desktop'); await settle();
+    visible.value = false; await settle(); const asked = client.list.mock.calls.length;
+    vi.useFakeTimers(); await vi.advanceTimersByTimeAsync(60_000); vi.useRealTimers();
+    expect(client.list.mock.calls.length).toBe(asked);
+    computers = [temporary('cmp_a'), temporary('cmp_b')]; visible.value = true; await settle();
+    expect(client.list.mock.calls.length).toBe(asked + 1); expect(log.at(-1)).toBe('list:cmp_a=ready,cmp_b=ready');
+  });
+});

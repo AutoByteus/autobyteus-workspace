@@ -7,10 +7,11 @@ node works fully with no extension installed. The first extension is Voice Input
 
 Extension or integration? An **integration** lets agents use an outside service: it is imported content (a skill plus
 authentication, never app code) from any repository, and its token stays in the vault. An **extension** adds a
-capability to the node itself, runs code on it, and comes only from AutoByteus's signed catalog. They share words
-(installed, on/off, status), not machinery.
+capability to the node itself, runs code on it, and comes only from AutoByteus's signed catalog. Both can give agents
+something: an extension brings [tools and skills](#tools-and-skills-for-agents) to the agents that have it ticked.
+They share words (installed, on/off, status), not machinery.
 
-## The extension contract (versions 1 to 7)
+## The extension contract (versions 1 to 10)
 
 Parts 1–5 are what extensions build on. They are **frozen across versions** (DESIGN.md rule 9, second exception):
 they grow only by optional fields, and `contractVersion` changes only for a change an older AutoByteus cannot handle.
@@ -40,14 +41,31 @@ where one of his computers is the server and the others join it: the status fiel
 `ctx.privateNetwork.host` and `deviceRemoved`, the role's phone actions, and the page bridge's `openPage` and
 `saveFile`. All additions are optional fields. An older AutoByteus shows "Needs a newer AutoByteus".
 
-**Version 7** (autobyteus-60) adds the [`desktop-control` role](#the-role-desktop-control). An AutoByteus at 6 would
-show such an extension as on while no agent had its tools, so it shows "Needs a newer AutoByteus". Two optional
-additions come with it: `stop` receives `{ removing }`, and a package may hold program files in `server/` beside
-`index.mjs`.
+**Version 7** (autobyteus-60) added the role `desktop-control`, for which AutoByteus itself held six desktop tools.
+Two optional additions came with it and stay: `stop` receives `{ removing }`, and a package may hold program files in
+`server/` beside `index.mjs`.
 
-The current app supports extension contracts 1 to 7, but recognizes `provides: "computer-engine"` only from
-version 4, `provides: "shared-file-system"` only from version 5, `ownerRun` only from version 6 and
-`provides: "desktop-control"` only from version 7. Below that version it reads the field as absent.
+**Version 8** lets an extension [bring tools and skills to agents](#tools-and-skills-for-agents): `agentTools` in
+`extension.json` with a handler for each in the server part, `skills/` in the package, and `needsThisComputer`. An
+older AutoByteus would show such an extension as on while no agent had anything of it, so it shows "Needs a newer
+AutoByteus". The role `desktop-control` is gone with it: its one extension, Desktop Control, declares its own tools
+from 2.0.0. An installed 1.0.0 stays on and gives agents nothing until it is updated.
+
+**Version 9** (autobyteus-951) lets the page of a [network the owner makes](#a-network-the-owner-makes-ownerrun) add
+its phones itself: `ctx.privateNetwork.phoneAdded` and `connectedPhones`, each phone's `state` in the role action
+`phones`, and `open` in the page's first message. An older AutoByteus has none of these, so it shows "Needs a newer
+AutoByteus" and keeps the version it has.
+
+**Version 10** (autobyteus-961) adds, for the role `computer-engine`, [`ctx.computers`](#ctxcomputers-version-10): the
+extension declares the computer tools itself and answers them through the node's computers, and its package holds the
+skill for them. AutoByteus holds no computer tool any more, so an agent has them by having the extension ticked, an
+application's agent too. An AutoByteus at 9 would show such an engine as on while each of its tools failed, so it shows
+"Needs a newer AutoByteus" and keeps the version it has. A Computer Engine of contract 4 keeps working on a newer
+AutoByteus, as the role still starts at version 4; it gives agents no tools.
+
+The current app supports extension contracts 1 to 10, but recognizes `provides: "computer-engine"` only from
+version 4, `provides: "shared-file-system"` only from version 5, `ownerRun` only from version 6, and `agentTools`,
+`skills/` and `needsThisComputer` only from version 8. Below that version it reads them as absent.
 
 ### 1. `extension.json` (package root)
 
@@ -84,15 +102,60 @@ version 4, `provides: "shared-file-system"` only from version 5, `ownerRun` only
 | `offeredOn` | `desktop-node` (only the desktop app's own node, used by every window) or `every-node` |
 | `platforms` | `<os>-<cpu>` values it supports (`process.platform`-`process.arch`); elsewhere "Not available on this computer" |
 | `translations` | optional; the card's name and description per app language |
-| `provides` | optional (added for autobyteus-661): a role the node itself uses: `"private-network"` (filled by a network provider, e.g. the Tailscale extension; the desktop's Extensions page groups the providers under "Network providers"), or, from version 4, `"computer-engine"` (the engine computers run in), or, from version 5, `"shared-file-system"` (one computer's folder used at the same path on the others; `darwin-arm64`, `darwin-x64`, `linux-x64`, `linux-arm64`), or, from version 7, `"desktop-control"` (this computer's desktop, for agents' desktop tools). A node in a container lists an extension of any of these three roles `notAvailableHere` with the reason `container`: it cannot run a virtual machine, nothing can be mounted there and it has no desktop of the user. At most one extension that is on provides a role on a node. An unknown value reads as no role |
+| `provides` | optional (added for autobyteus-661): a role the node itself uses: `"private-network"` (filled by a network provider, e.g. the Tailscale extension; the desktop's Extensions page groups the providers under "Network providers"), or, from version 4, `"computer-engine"` (the engine computers run in), or, from version 5, `"shared-file-system"` (one computer's folder used at the same path on the others; `darwin-arm64`, `darwin-x64`, `linux-x64`, `linux-arm64`). A node in a container lists an extension of either of the last two roles `notAvailableHere` with the reason `container`: it cannot run a virtual machine and nothing can be mounted there. At most one extension that is on provides a role on a node. An unknown value reads as no role |
 | `networkKind` | version 2, only with `provides: "private-network"`: `"routed"`, a provider that uses the computer's own VPN (Your VPN). Absent: the **overlay** kind (Tailscale), whose program joins a network of its own. Any other value reads as absent |
 | `needsHostNetwork` | version 2, optional: `true` when the extension needs the computer's own network interfaces; a node in a container lists it `notAvailableHere` with the reason `container` ("This node runs in Docker; <name> works for AutoByteus running directly on a computer.") |
 | `ownerRun` | version 6, optional, only with `provides: "private-network"`: `true` for a [network the owner makes](#a-network-the-owner-makes-ownerrun) (AutoByteus VPN). Any other value reads as absent |
+| `needsThisComputer` | version 8, optional: `true` when the extension works on the computer itself (Desktop Control works on the desktop of the user signed in on it); a node in a container lists it `notAvailableHere` with the reason `container` |
+| `agentTools` | version 8, optional: the [tools it gives agents](#tools-and-skills-for-agents), each `{ name, description, inputSchema }` |
+| `requires` | optional (added for autobyteus-94), read at every `contractVersion`: [what the computer must have](#what-the-computer-must-have-requires) beyond `platforms` |
+
+**The form of a tool.** It is the extension contract's own; applications declare theirs in the same form today. A
+description that breaks a rule below is invalid as a whole, and a new type or keyword is a new contract version: a node
+that ignored a limit would let through calls the extension thinks are refused.
+
+- `name`: a letter, then letters, digits, `_`, `.` or `-`, at most 128 characters; no two tools of one extension share
+  a name. `description`: not empty.
+- `inputSchema`: the outermost one holds only `type` (`"object"`), `properties` and `required`; it takes **no
+  `description`**, which the tool's own `description` is for.
+- A property has a `type` and may have a `description`, and by type: `object` `properties` and `required`; `array`
+  `items` (required); `string` `enum` (different strings) or `pattern`, not both; `integer` and `number` `minimum` and
+  `maximum`; `boolean` nothing more. Nothing else is read: no `default`, no `additionalProperties`.
+- Fields of a tool beside these three are left for later versions and ignored.
+
+The fixed example and the refused forms are in `tests/fixtures/extensions/contract-8/`.
+
+#### What the computer must have (`requires`)
+
+```json
+"requires": { "desktop": [ { "name": "GNOME", "session": "wayland", "minVersion": "48" } ] }
+```
+
+The node checks it before Install, from the catalog entry. `requires` is an object with one key today:
+
+- `desktop`: the desktops the extension works on, at least one; one that fits is enough. Each is
+  `{ name, session?, minVersion? }`: `name` as it stands in `XDG_CURRENT_DESKTOP` (`GNOME`, `KDE`); `session` `wayland`
+  or `x11`, left out for any; `minVersion` numbers with dots, compared number by number (`48` is met by 48.0 and 50.1),
+  left out for any. The node reads only GNOME's version, so another desktop with a `minVersion` never fits. It holds on
+  Linux only: on macOS it says nothing, and the Windows app's node is a Linux node.
+
+A node whose user's desktop fits none lists the extension `notAvailableHere` with the reason `desktop`, refuses Install
+and Update with a message that says what it works on and what the computer runs, and offers no Update of an installed
+one. A key, a value or a form the node does not know means it cannot tell, so it asks for a newer AutoByteus
+(`newerAutoByteus`); a desktop in an unknown form is passed over when a known one beside it fits.
+
+Declare only what the user cannot fix with an instruction: which desktop it needs, not a missing system package or a
+setting, which the extension's own check names with the way to fix it. It needs no new contract version: an AutoByteus
+without the field ignores it and behaves as before. The part's own check stays, because it asks the very session it is
+about to use.
 
 ### 2. The package
 
 One `.tar.gz` with a fixed layout: `extension.json`, `server/index.mjs` (one ES module that imports only Node's
-built-ins), `ui/index.html`. From version 7 `server/` may hold more program files, which `index.mjs` starts.
+built-ins), `ui/index.html`. From version 7 `server/` may hold more program files, which `index.mjs` starts. From
+version 8 `skills/<name>/` holds a skill the extension gives agents: a `SKILL.md` and its files. The folder's name is
+the skill's name, the same as in its `SKILL.md`, so that a skill keeps its path over an update; a folder that breaks
+this or has no `SKILL.md` is left out and logged.
 The page may use inline scripts and styles, and load classic scripts (`<script src>`), stylesheets and images from
 `ui/`; fonts only as `data:` URLs. Not module scripts or font files loaded from files: from a sandboxed page these are
 CORS loads with `Origin: null`, which the node refuses.
@@ -122,15 +185,20 @@ export default {
   stop(ctx: Context, options: { removing: boolean }): Promise<void>,  // turned off, updated, removed (`removing`, from
                                                  // version 7), or the node stops
   actions: { [name: string]: (ctx: Context, input: { json: unknown; bytes: Uint8Array | null }) => Promise<unknown> },
+  agentTools?: { [name: string]: (ctx: Context,                                        // version 8: one for each tool
+    input: { run: { id: string; agentName: string | null }; arguments: object }) => Promise<ToolResult> },  // declared
   fromOwnNode?: { ask(...), open(...) },   // version 5, the shared-file-system role: below
 }
 type Context = { dir: string; platform: string; log(line: string): void; privateNetwork?: PrivateNetworkContext; hostNetwork?: HostNetworkContext;
-  shortDir?: string; ownNodes?: OwnNodesContext; sharesChanged?(): Promise<void> };
+  shortDir?: string; ownNodes?: OwnNodesContext; sharesChanged?(): Promise<void>;
+  computers?: ComputersContext };                                                   // version 10, the computer-engine role
 type InstallContext = Context & { progress(p: { message: string; percent: number | null }): void };
 type PrivateNetworkContext = { callerSocketPath: string | null; nodePort: number | null;
   host(): Promise<{ name: string; runsInContainer: boolean; inWindowsApp: boolean;   // version 6
     localNetwork: { id: string; address: string } | null }>;
-  deviceRemoved(id: string): Promise<void> };                                       // version 6
+  deviceRemoved(id: string): Promise<void>;                                         // version 6
+  phoneAdded(id: string): Promise<void>;                                            // version 9
+  connectedPhones(): Promise<string[]> };                                           // version 9
 type HostNetworkContext = { vpns(): Promise<HostVpn[]>; changed(): void };   // version 2, a routed provider only
 type HostVpn = { interface: string; address: string; range: string | null; acceptedRanges: string[] };
 ```
@@ -176,15 +244,22 @@ WireGuard app. Its `status` adds, for this kind:
 
 Its role actions, beside `status`, `machines` and `relay`:
 
-- `addPhone {device?}` → `{ device, qrText }` (a code for a new phone, or a new one for the phone `device`) or
-  `{ refused: "notServer" | "noAddress" }`;
-- `phones` → `[{ device, name, onNetwork }]`, the server's phones;
+- `phones` → `[{ device, name, state }]`, the server's phones that have connected at least once. `state` is `old`
+  while the phone has not used its latest code or carries an old address or port, else `connected` or `away`. It is
+  required from version 9; versions 6 to 8 answer `onNetwork` instead, which the node accepts only to find a pairing
+  phone's device;
 - `namePhone {device, name}`.
+
+The node asks for no code: the page's own action makes a phone's WireGuard code, and the server part then calls
+`phoneAdded(device)`. For 30 minutes, unless that phone's AutoByteus is connected already, the node counts it as just
+added ([private_network.md](./private_network.md#a-network-the-owner-makes)). `connectedPhones()` answers the device
+ids of the phones whose AutoByteus is connected to this node, so that the page can say which step comes next. Both
+must not call an extension action: the server part waits for them inside its own.
 
 `ctx.privateNetwork.host()` is what the node knows about the computer: its name, whether the node runs in a container,
 whether it runs in the Windows app (in WSL, in either network mode), and the local network it is on (`id`, empty when
 it cannot be told, and this computer's `address` there; `null` in a container or without one). `deviceRemoved(id)` tells the node that the owner removed the device `id` from the network:
-a phone paired over it loses its access. Both are for the extension's own network only.
+a phone paired over it loses its access. All of `ctx.privateNetwork` is for the extension's own network only.
 
 A visible owner-run network is one only the owner's devices are on, so "Visible on my private network" has its own
 stored value for it, on by default ([private_network.md](./private_network.md#a-network-the-owner-makes)).
@@ -223,6 +298,66 @@ What the role guarantees: containers reach this computer's loopback as `host.doc
 publishes on `127.0.0.1` is reachable on this computer's `127.0.0.1`; files a container writes into a writable host
 folder belong to this computer's user; `--memory` and `--cpus` are enforced; nothing of the machine runs while it is
 stopped. Core's side: [computers.md](./computers.md#the-computer-engine).
+
+##### `ctx.computers` (version 10)
+
+The provider gives agents [tools](#tools-and-skills-for-agents) for computers. Their names belong to the role, since
+AutoByteus shows calls of them specially (a `create_computer` card offers **Open**, which opens that computer, the Computers tab reads
+again, the work journal writes a line): `create_computer`, `run_in_computer`, `stop_computer`, `destroy_computer` and
+`list_computers`. The handlers answer them through `ctx.computers`, given to this role only. Every call is for the run
+that called the tool (`run.id`):
+
+```ts
+type ComputersContext = {
+  create(runId: string, input: {
+    name: string | null;                                  // null: temporary. A name: it stays, and autobyteus is null
+    sharedFolders: { name: string; path?: string }[];
+    autobyteus: { agentPackages: string[] } | null;
+  }): Promise<CreatedComputer>;
+  runIn(runId: string, computer: { computerId: string } | { computerName: string },
+    argv: string[], timeoutSeconds: number | null): Promise<ComputerCommandResult>;   // null: 60 seconds
+  stop(runId: string, computer: { computerId: string } | { computerName: string }): Promise<UsableComputer>;
+  destroy(runId: string, computerId: string): Promise<{ removed: true; foldersKept: true }>;
+  list(runId: string): Promise<{ computers: UsableComputer[] }>;
+};
+type CreatedComputer = {
+  computerId: string;
+  name: string | null;                                    // null: temporary
+  workspaceFolder: string;                                // the path on the user's computer
+  sharedFolders: { name: string; pathInComputer: string; access: "read" | "read, write" }[];
+  node: {                                                 // null: a plain computer
+    peerName: string; runMemoryFolder: string;
+    agents: { name: string; address: string }[]; teams: { name: string; address: string }[];
+  } | null;
+};
+type UsableComputer = {
+  computerId: string;
+  name: string | null;                                    // null: temporary
+  kind: "plain" | "autobyteus";
+  state: "starting" | "running" | "stopped";
+  temporary: boolean;
+  folders: string[];                                      // names on the Shared folders list
+};
+type ComputerCommandResult = {
+  exitCode: number | null;                                // null: stopped at its time limit
+  timedOut: boolean; stdout: string; stderr: string; truncated: boolean;
+};
+```
+
+- **Errors.** Every error of a call has a `code` and a `message` for the agent. A refusal has its own code
+  ([computers.md](./computers.md#tools)); any other error has the code `COMPUTER_TOOL_FAILED` and its own
+  message.
+- **Answers.** A handler answers its result as `structuredContent` and as the same JSON text, and a refusal as
+  `{ "error": { "code", "message" } }` with `isError: true`. The JSON is in the text too because the AutoByteus runtime
+  hands on only the text of a refusal.
+- **Who decides what.** The extension checks what a tool's declaration cannot say (unknown arguments, exactly one of
+  `computerId` and `computerName`, no empty text, no `name` together with `autobyteus`). AutoByteus decides everything
+  about computers, the rules for [an application's agents](./computers.md#computers-for-applications) included.
+- **Limits.** The tool texts quote these, so a change of one is a change of this contract: at most 4 computers running;
+  at most 8 that stay; after 30 minutes without use a temporary computer is removed and a kept one stopped;
+  `timeoutSeconds` 1 to 600, 60 when null; `stdout` and `stderr` 64 KiB each.
+
+The answers and `ctx.computers` grow by optional fields only.
 
 #### The role `shared-file-system`
 
@@ -275,28 +410,46 @@ After `accepted`, binary frames carry TLS 1.3 with both certificates checked aga
 process of each node (`remote-collaboration/channel/carrier-process/`, started by `channel/stream-carrier/`) does the
 upgrade, the TLS and the piping, so the bytes never pass through either node's main thread.
 
-#### The role `desktop-control`
+#### Tools and skills for agents
 
-From version 7. The provider operates the desktop of the user signed in on this computer for agents' desktop tools
-(core's side: [desktop-control.md](./desktop-control.md)). Core calls two actions through
-`callAction(id, action, { json, bytes: null })`:
+From version 8. An agent gets an extension's tools and skills when its definition names the extension in
+`extensionIds` (the user ticks it on the agent, under Extensions; for a package or built-in agent the tick is a
+[personal setting](./personal_settings.md); an application's agent names it in its `agent-config.json`) and the
+extension is installed and on. Nothing else gives them: not the agent's tool names, and no skill scope.
 
-- **`view`** `{ "run": { "id", "agentName" } }` → `{ "outcome": "done", "picture": { "path", "width", "height" } }`:
-  a PNG of the screen at an absolute path on this computer.
-- **`act`** `{ "run", "action" }` → `{ "outcome": "done" }`. `action` is one of the following, with `x`, `y`, `toX`
-  and `toY` in pixels of the picture `view` returned:
-  - `{ "type": "click", "x", "y", "button": "left" | "right" | "middle", "count": 1 | 2 | 3 }`
-  - `{ "type": "drag", "x", "y", "toX", "toY" }`
-  - `{ "type": "scroll", "x", "y", "direction": "up" | "down" | "left" | "right", "steps": 1..20 }`
-  - `{ "type": "type", "text": "1 to 10000 characters", "terminal": boolean }` (`terminal`: it pastes with Ctrl+Shift+V)
-  - `{ "type": "keys", "keys": "ctrl+l" }`
+**Which runs.** A run a person started gets them from every ticked extension. A run an application started (and the
+members of its teams) gets them from one: the Computer Engine, the extension that provides `computer-engine`. Every
+other extension gives an application's run no tool and no skill. The run decides this, not the agent's definition: an
+application that runs one of the user's agents gets the same.
 
-Either action may instead answer `{ "outcome": "refused", "reason", "message" }`: core gives the agent both and
-interprets neither. A thrown error is a failure, reported with its message. `agentName` is `null` only when the agent's
-definition cannot be read. Core refuses an application's run itself and calls neither action for it.
+**Tools.** `agentTools.<name>(ctx, { run, arguments })` answers one call. The node has checked the arguments against
+the declaration (types, required fields, choices, ranges); what the declaration cannot say, such as an unknown
+argument or a text's length, the handler checks. A list or object the declaration asks for at the top level that a
+model wrote as JSON text is read as that list or object first, and handed to the handler so. `run.agentName` is `null` only when the agent's definition cannot be
+read. The answer is `{ content, structuredContent?, isError? }`, with `content` a list of `text`, `image`, `audio`,
+`resource` or `resource_link` parts, and at most 1 MB together; a refusal is such an answer with `isError: true` and a
+message the agent can act on. A thrown error reaches the agent as its message. Each runtime reaches the tools as it
+reaches its other tools: natively, or over [Agent Tools MCP](./agent_tools.md). One difference on the native runtime,
+so that a model does not read an answer twice: a successful answer whose `content` is one text block that holds the
+same value as its `structuredContent` (compared as values, not as strings) is handed on as that text alone. Every other
+answer goes on whole.
 
-What the role guarantees: only the desktop's own prompt grants control; the user can stop it at any time, and nothing
-reconnects until they allow it again; one agent run holds the desktop at a time.
+- The node refuses the call itself, without asking the extension, when the extension is not installed, is off or is
+  being changed (the message tells the agent to ask the user), and for an application's run when the extension is not
+  the Computer Engine.
+- An agent's own tool keeps its name. Between two ticked extensions the one ticked earlier keeps it. The other tool is
+  left out and logged.
+
+**Skills.** Each `skills/<name>/` of a ticked extension is added to the agent's skills, read-only, whatever its skill
+scope; a skill of the agent's own with that name wins. They are not installed skills: the Skills page does not list
+them, and no other agent can pick them.
+
+**Changes reach running agents without a restart.** Ticking, unticking, Install, On, Off, Update and Remove change
+what the next call and the next turn see, and the run is told in its [tool list](./tool_list_updates.md) and skill
+update notices. The tick stays when the extension is off or removed, and the tools come back with it.
+
+The node keeps what installed, on and readable extensions give in memory (`src/extensions/agent-kits/`); a call goes
+through one gateway (`extension-tool-gateway.ts`), which both tool routes use.
 
 ### 5. The page bridge
 
@@ -308,7 +461,7 @@ network (the desktop adds the owner credential to every request to a node) or th
 page → AutoByteus   { "id": "7", "call": "setLanguage", "input": { "language": "en" } }
 AutoByteus → page   { "id": "7", "ok": true, "output": { … } }   or   { "id": "7", "ok": false, "error": "…" }
 page → AutoByteus   { "resize": { "height": 320 } }               (no reply; clamped to 48–2000 px)
-AutoByteus → page   { "locale": "zh-CN", "ownComputer": true, "nodeName": "Office Mac" }   (once, when the page loads)
+AutoByteus → page   { "locale": "zh-CN", "ownComputer": true, "nodeName": "Office Mac", "open": null }   (once, when the page loads)
 page → AutoByteus   { "openUrl": "https://…" }                     (no reply; autobyteus-661)
 page → AutoByteus   { "id": "8", "pickFolder": true }              (autobyteus-834)
 AutoByteus → page   { "id": "8", "ok": true, "output": { "path": "/Users/me/projects" } }   (path null when closed)
@@ -321,8 +474,14 @@ A failed answer also carries `code`, as the node gave it (`EXTENSION_OFF`; `ACTI
 `ownComputer` is true in the computer's own desktop window; `nodeName` is the name of the window's node. `pickFolder`
 opens the system's folder window and is refused (`NOT_OWN_COMPUTER`) unless `ownComputer`.
 
-`openPage` (version 6) goes to a page of AutoByteus: `phoneSetup` or `manageNodes`; `device`, with `phoneSetup`, asks
-Phone Setup for a new code for that phone. `saveFile` (version 6) saves a text file the owner asked for: a `.conf`
+`open` (version 9) is what another page of AutoByteus asked this page to open: `{ "panel": "addPhone" }`,
+`{ "panel": "newCode", "device": "…" }`, or `null`. It comes from a link to the extension's settings
+(`/settings?section=extensions&extension=<id>&add=phone` or `&renew=<device>`), which the frame of the named extension
+reads once and takes out of the address, so that reloading or going back asks for nothing again. The page opens it only
+where its own button would.
+
+`openPage` (version 6) goes to a page of AutoByteus: `phoneSetup` or `manageNodes`. From version 9 a `device` beside it
+is ignored: a phone's new code is made on the extension's page. `saveFile` (version 6) saves a text file the owner asked for: a `.conf`
 name and at most 64 KB; anything else is ignored. The content is a secret and is never logged.
 
 `openUrl` (optional, contract version unchanged) opens a link in the owner's system browser: the desktop app through
@@ -340,7 +499,7 @@ and live in `src/distribution/` (autobyteus-46); `src/extensions/catalog/` keeps
 
 | Endpoint (owner credential only) | Does |
 | --- | --- |
-| GraphQL `extensions(refreshCatalog)` | the list: `catalog` (`verified` · `unverified` · `unreachable`), the node's `platform`, and one item per extension offered here plus every installed one, with its state (`notAvailableHere` · `notInstalled` · `installing` · `updating` · `installed` · `failed`; `notAvailableReason` `platform` · `newerAutoByteus` · `container`), the role it `provides` (from its installed package, else its catalog entry; `null` for none; autobyteus-737) and its `networkKind` (`routed` or `null`, autobyteus-736), its `messageTranslations` and `turnOffWarning` (autobyteus-834), and its `ownerRun`, `needsSetup` and `removeWarning` (autobyteus-945) |
+| GraphQL `extensions(refreshCatalog)` | the list: `catalog` (`verified` · `unverified` · `unreachable`), the node's `platform`, and one item per extension offered here plus every installed one, with its state (`notAvailableHere` · `notInstalled` · `installing` · `updating` · `installed` · `failed`; `notAvailableReason` `platform` · `newerAutoByteus` · `container` · `desktop`), its `requiredDesktops` (`{ name, session, minVersion }`, autobyteus-94), the role it `provides` (from its installed package, else its catalog entry; `null` for none; autobyteus-737) and its `networkKind` (`routed` or `null`, autobyteus-736), its `messageTranslations` and `turnOffWarning` (autobyteus-834), and its `ownerRun`, `needsSetup` and `removeWarning` (autobyteus-945); beside them `userDesktop` (`{ name, version, session }`, the user's desktop the node sees, or `null`; autobyteus-94) |
 | GraphQL `extensionLog(id)` | the last 200 lines of its log |
 | GraphQL `installExtension`, `updateExtension`, `removeExtension`, `setExtensionEnabled` | lifecycle; Install and Update return at once and the page polls the list |
 | `POST /rest/extensions/:id/actions/:action` | one action: `application/json` → `input.json`, `audio/wav` (≤ 100 MB) → `input.bytes`; `200 { output }` or `{ code, message }` with `EXTENSION_NOT_INSTALLED`, `EXTENSION_OFF`, `EXTENSION_BUSY`, `UNKNOWN_ACTION`, `RECORDING_TOO_LONG`, `ACTION_FAILED` |
@@ -358,6 +517,11 @@ NAS-79 to NAS-82), and the extension routes above stay owner only.
 - **Catalog fetches** (each bounded at 10 s, shared while one runs): once after the node listens, when the Extensions
   page opens, and at the start of Install and Update, which refuse unless it verifies. Every other read uses the copy in
   memory. Installed extensions are listed whatever the catalog's state.
+- **The user's desktop** (`services/user-desktop.ts`, autobyteus-94): what `XDG_CURRENT_DESKTOP` and
+  `XDG_SESSION_TYPE` of the node's process say, and for GNOME the version `gnome-shell --version` answers (at most 5 s;
+  once read it is kept for the life of the process, a read that is running is shared, and a failed one is tried again at
+  the next request). A node sees none on macOS or without `XDG_CURRENT_DESKTOP`: on a server, started over SSH, in the
+  Windows app.
 - **Stored state** (`<data dir>/extensions`): `state.json` `{ "<id>": { "enabled": true } }` (the only fact AutoByteus
   keeps; an installed extension without an entry is Off; an unreadable file reads as everything Off and is not
   rewritten until a change), and per extension `<id>/package/` (installed ⇔ a valid `package/extension.json`),
@@ -394,15 +558,6 @@ NAS-79 to NAS-82), and the extension routes above stay owner only.
 - **Containment:** an unreadable package, a server part that cannot be loaded, or a `status()` that throws or takes more
   than 5 s shows that extension Failed with the reason, logs a warning naming it, and deletes nothing; the node and
   the other extensions keep working.
-
-## Desktop Control (`desktop-control`)
-
-The `desktop-control` package in `AutoByteus/autobyteus-extensions` provides this role under contract version 7 on
-`linux-x64` nodes that run directly in a GNOME Wayland session. It uses the desktop's own portal (RemoteDesktop,
-ScreenCast and Clipboard) through a Python program it starts with the system's `/usr/bin/python3`; it downloads nothing,
-and names missing system packages with one command line that it never runs. Its page holds Allow, Stop, Resume and
-Forget permission. The user's grant is GNOME's own, given in GNOME's window and remembered until Forget or Remove.
-[desktop-control.md](./desktop-control.md) has core's side.
 
 ## Developing an extension
 
@@ -495,15 +650,17 @@ and interface on the VPN, the other connected VPNs, and Stop using.
 
 ## AutoByteus VPN (`private-network-autobyteus`)
 
-Offered on every node, contract version 6, `provides: "private-network"`, `ownerRun: true` (autobyteus-945): a private
+Offered on every node, contract version 9, `provides: "private-network"`, `ownerRun: true` (autobyteus-945): a private
 network the owner runs on his own computer, with no account and no service of anyone else. Its server part installs the
 program `autobyteus-vpn` (`AutoByteus/autobyteus-tailscale`, `cmd/autobyteus-vpn`: WireGuard in userspace; pinned by
 each archive's SHA-256) and runs it from `start` with `ctx.privateNetwork`. The program keeps the network's keys in
 `ctx.dir/state`; the server part never reads them. It tells the program this computer's facts (`host()`) at start,
 every 60 s and before the owner starts the VPN or changes its address, and calls `deviceRemoved` when a device is
 removed. It keeps `ctx.dir/last-known.json` so that the card and the warnings can name the server and its devices while
-the extension is off. Its page starts the VPN or joins one with a code, adds computers, makes a WireGuard file for
-another device, removes devices and changes the server's address. Phones are added from Phone Setup.
+the extension is off. Its page starts the VPN or joins one with a code, adds computers and phones, makes a WireGuard
+file for another device, removes devices and changes the server's address. It shows a phone's WireGuard code (the
+program draws it, so the key leaves the program only as a picture) and calls `phoneAdded`; Phone Setup shows
+AutoByteus's own code.
 
 ## Shared File System (`shared-file-system`)
 
@@ -519,9 +676,11 @@ updated or disconnected keeps the old, dead folder. Stop that run and write to i
 
 ## Computer Engine (`computer-engine`)
 
-The `computer-engine` package in `AutoByteus/autobyteus-extensions` provides this role under contract version 4
+The `computer-engine` package in `AutoByteus/autobyteus-extensions` provides this role under contract version 10
 on nodes outside containers. It runs both temporary and kept computers in a Lima virtual machine with Docker Engine
-inside, without Docker Desktop. The machine lives in `ctx.shortDir`, the other engine files in `ctx.dir`.
+inside, without Docker Desktop. The machine lives in `ctx.shortDir`, the other engine files in `ctx.dir`. To the agents
+that have it ticked it gives the five computer tools ([`ctx.computers`](#ctxcomputers-version-10)) and the skill
+`autobyteus-computers`. Its packages up to 1.0.0 are contract 4: they run computers and give agents nothing.
 
 - **Apple silicon Mac (`darwin-arm64`):** vz and virtiofs. No administrator password is needed.
 - **Linux x86_64 (`linux-x64`):** QEMU with KVM, SeaBIOS and 9p. The node user needs read/write access to

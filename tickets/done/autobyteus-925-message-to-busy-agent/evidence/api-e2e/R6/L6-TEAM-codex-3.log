@@ -1,0 +1,368 @@
+# command: env -i PATH HOME=<real, signed-in CLI> TMPDIR RUN_CLAUDE_E2E=1 RUN_CODEX_E2E=1 CODEX_BACKEND_MODEL=gpt-6.1-terra node_modules/.bin/vitest run tests/e2e/runtime/teams/team-busy-member-mid-turn-delivery.e2e.test.ts -t codex worker --reporter=verbose --no-watch --maxWorkers=2
+# commit: 8b03949c9d2a32e349c8ba4a942dc834c3c79702 (worktree may hold this round's uncommitted test file and documents; product code unchanged)
+# env: macOS 25.6.0, node v22.23.1, load { 22.20 22.97 29.00 }
+# date: 2026-12-25T19:13:52Z
+# case: L6-TEAM
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.12 [39m[90m/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-925-message-to-busy-agent/autobyteus-server-ts[39m
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-925-message-to-busy-agent/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+Applying migration `20261223120000_token_usage_runtime_models`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+  └─ 20261223120000_token_usage_runtime_models/
+    └─ migration.sql
+
+[90mstdout[2m | tests/e2e/runtime/teams/team-busy-member-mid-turn-delivery.e2e.test.ts
+[22m[39mAgentFactory (Singleton) initialized.
+
+(node:73768) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+[90mstdout[2m | tests/e2e/runtime/teams/team-busy-member-mid-turn-delivery.e2e.test.ts[2m > [22m[2mTeammate message to a busy member (live team E2E)
+[22m[39mPlatform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-925-message-to-busy-agent/autobyteus-server-ts
+App data directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-925-message-to-busy-agent/autobyteus-server-ts/tests/.tmp/server-data
+Custom app data directory set to: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/team-busy-member-e2e-appdata-kx8F9u
+Updated config file path to /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/team-busy-member-e2e-appdata-kx8F9u/.env
+
+[90mstdout[2m | tests/e2e/runtime/teams/team-busy-member-mid-turn-delivery.e2e.test.ts[2m > [22m[2mTeammate message to a busy member (live team E2E)
+[22m[39mLoading environment from: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/team-busy-member-e2e-appdata-kx8F9u/.env
+◇ injected env (2) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/team-busy-member-e2e-appdata-kx8F9u/.env // tip: ⌘ enable debugging { debug: true }
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-925-message-to-busy-agent/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-925-message-to-busy-agent/autobyteus-server-ts
+APP DATA DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/team-busy-member-e2e-appdata-kx8F9u
+DB DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/team-busy-member-e2e-appdata-kx8F9u/db
+LOGS DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/team-busy-member-e2e-appdata-kx8F9u/logs
+DOWNLOAD DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/team-busy-member-e2e-appdata-kx8F9u/download
+MEMORY DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/team-busy-member-e2e-appdata-kx8F9u/memory
+============================================================
+Initialized server settings service with 43 predefined settings
+
+[90mstdout[2m | tests/e2e/runtime/teams/team-busy-member-mid-turn-delivery.e2e.test.ts[2m > [22m[2mTeammate message to a busy member (live team E2E)
+[22m[39mCachedMcpServerConfigProvider initialized with a full in-memory cache strategy.
+AgentRunManager initialized.
+
+[90mstderr[2m | tests/e2e/runtime/teams/team-busy-member-mid-turn-delivery.e2e.test.ts[2m > [22m[2mTeammate message to a busy member (live team E2E)
+[22m[39mNode access: local control socket not opened. The node's local control socket path is 115 bytes, longer than the 103 bytes a Unix socket path may have: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/team-busy-member-e2e-appdata-kx8F9u/node-access/local-control.sock. Use a shorter data folder path.
+
+[90mstderr[2m | tests/e2e/runtime/teams/team-busy-member-mid-turn-delivery.e2e.test.ts[2m > [22m[2mTeammate message to a busy member (live team E2E)
+[22m[39mPrivate network: caller socket not opened. The private network's caller socket path is 112 bytes, longer than the 103 bytes a Unix socket path may have: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/team-busy-member-e2e-appdata-kx8F9u/private-network/caller.sock. Use a shorter data folder path.
+
+[90mstdout[2m | tests/e2e/runtime/teams/team-busy-member-mid-turn-delivery.e2e.test.ts[2m > [22m[2mTeammate message to a busy member (live team E2E)
+[22m[39mLoading workspace packages to trigger registration...
+
+[90mstdout[2m | tests/e2e/runtime/teams/team-busy-member-mid-turn-delivery.e2e.test.ts[2m > [22m[2mTeammate message to a busy member (live team E2E)
+[22m[39mSuccessfully loaded workspace packages.
+
+[90mstdout[2m | tests/e2e/runtime/teams/team-busy-member-mid-turn-delivery.e2e.test.ts[2m > [22m[2mTeammate message to a busy member (live team E2E)
+[22m[39mCreating temp workspace at: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/team-busy-member-e2e-appdata-kx8F9u/temp_workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/team-busy-member-e2e-appdata-kx8F9u/temp_workspace.
+Initialized TempWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/team-busy-member-e2e-appdata-kx8F9u/temp_workspace with fixed ID 'temp_ws_default'
+Temp workspace created and cached with ID: temp_ws_default
+
+[90mstdout[2m | tests/e2e/runtime/teams/team-busy-member-mid-turn-delivery.e2e.test.ts[2m > [22m[2mTeammate message to a busy member (live team E2E)
+[22m[39mRegistering agent customization processors...
+Input processor definition 'WorkspacePathSanitizationProcessor' (class: 'WorkspacePathSanitizationProcessor') registered successfully.
+Registered input processor 'WorkspacePathSanitizationProcessor'.
+Input processor definition 'UserInputContextBuildingProcessor' (class: 'UserInputContextBuildingProcessor') registered successfully.
+Registered input processor 'UserInputContextBuildingProcessor'.
+LLM response processor definition 'MediaUrlTransformerProcessor' (class: 'MediaUrlTransformerProcessor') registered successfully.
+Registered LLM response processor 'MediaUrlTransformerProcessor'.
+Agent customization processor registration complete.
+
+[90mstdout[2m | tests/e2e/runtime/teams/team-busy-member-mid-turn-delivery.e2e.test.ts[2m > [22m[2mTeammate message to a busy member (live team E2E)
+[22m[39mSuccessfully registered tool definition: 'read_file'
+Successfully registered tool definition: 'write_file'
+Successfully registered tool definition: 'edit_file'
+Successfully registered tool definition: 'run_bash'
+Successfully registered tool definition: 'search_web'
+Successfully registered tool definition: 'download_media'
+Successfully registered tool definition: 'read_url'
+
+[90mstdout[2m | tests/e2e/runtime/teams/team-busy-member-mid-turn-delivery.e2e.test.ts[2m > [22m[2mTeammate message to a busy member (live team E2E)
+[22m[39mRegistered required tool unit: Core Tools
+
+[90mstdout[2m | tests/e2e/runtime/teams/team-busy-member-mid-turn-delivery.e2e.test.ts[2m > [22m[2mTeammate message to a busy member (live team E2E)
+[22m[39mSuccessfully registered tool definition: 'get_project_task'
+Successfully registered tool definition: 'list_projects'
+Successfully registered tool definition: 'list_project_tasks'
+Successfully registered tool definition: 'search_project_tasks'
+Successfully registered tool definition: 'create_project'
+Successfully registered tool definition: 'update_project'
+Successfully registered tool definition: 'create_task'
+Successfully registered tool definition: 'update_task'
+
+[90mstdout[2m | tests/e2e/runtime/teams/team-busy-member-mid-turn-delivery.e2e.test.ts[2m > [22m[2mTeammate message to a busy member (live team E2E)
+[22m[39mRegistered required tool unit: Project Task Tools
+
+[90mstdout[2m | tests/e2e/runtime/teams/team-busy-member-mid-turn-delivery.e2e.test.ts[2m > [22m[2mTeammate message to a busy member (live team E2E)
+[22m[39mSuccessfully registered tool definition: 'delegate_task'
+Successfully registered tool definition: 'get_agent_status'
+Successfully registered tool definition: 'get_agent_runtime_model'
+Successfully registered tool definition: 'update_agent_runtime_model'
+Successfully registered tool definition: 'generate_image'
+Successfully registered tool definition: 'edit_image'
+Successfully registered tool definition: 'generate_speech'
+Successfully registered tool definition: 'generate_video'
+Registered required tool unit: Task Delegation Tools
+Registered required tool unit: Delegated Agent Tools
+Registered required tool unit: Media Tools
+
+[90mstdout[2m | tests/e2e/runtime/teams/team-busy-member-mid-turn-delivery.e2e.test.ts[2m > [22m[2mTeammate message to a busy member (live team E2E)
+[22m[39mSuccessfully registered tool definition: 'send_message_to'
+Successfully registered tool definition: 'get_handoff_rules'
+
+[90mstdout[2m | tests/e2e/runtime/teams/team-busy-member-mid-turn-delivery.e2e.test.ts[2m > [22m[2mTeammate message to a busy member (live team E2E)
+[22m[39mRegistered required tool unit: Agent Communication Tools
+
+[90mstdout[2m | tests/e2e/runtime/teams/team-busy-member-mid-turn-delivery.e2e.test.ts[2m > [22m[2mTeammate message to a busy member (live team E2E)
+[22m[39mSuccessfully registered tool definition: 'publish_artifacts'
+
+[90mstdout[2m | tests/e2e/runtime/teams/team-busy-member-mid-turn-delivery.e2e.test.ts[2m > [22m[2mTeammate message to a busy member (live team E2E)
+[22m[39mRegistered required tool unit: Published Artifact Tools
+
+[90mstdout[2m | tests/e2e/runtime/teams/team-busy-member-mid-turn-delivery.e2e.test.ts[2m > [22m[2mTeammate message to a busy member (live team E2E)
+[22m[39mSuccessfully registered tool definition: 'list_available_agents'
+Successfully registered tool definition: 'list_peer_nodes'
+Successfully registered tool definition: 'list_running_agents'
+
+[90mstdout[2m | tests/e2e/runtime/teams/team-busy-member-mid-turn-delivery.e2e.test.ts[2m > [22m[2mTeammate message to a busy member (live team E2E)
+[22m[39mRegistered required tool unit: Agent Discovery Tools
+
+[90mstdout[2m | tests/e2e/runtime/teams/team-busy-member-mid-turn-delivery.e2e.test.ts[2m > [22m[2mTeammate message to a busy member (live team E2E)
+[22m[39mSuccessfully registered tool definition: 'create_computer'
+Successfully registered tool definition: 'run_in_computer'
+Successfully registered tool definition: 'stop_computer'
+Successfully registered tool definition: 'destroy_computer'
+Successfully registered tool definition: 'list_computers'
+Successfully registered tool definition: 'view_desktop'
+Successfully registered tool definition: 'click_on_desktop'
+Successfully registered tool definition: 'drag_on_desktop'
+Successfully registered tool definition: 'scroll_on_desktop'
+Successfully registered tool definition: 'type_on_desktop'
+Successfully registered tool definition: 'press_keys_on_desktop'
+Registered required tool unit: Computer Tools
+Registered required tool unit: Desktop Control Tools
+
+[90mstdout[2m | tests/e2e/runtime/teams/team-busy-member-mid-turn-delivery.e2e.test.ts[2m > [22m[2mTeammate message to a busy member (live team E2E)
+[22m[39mSuccessfully registered tool definition: 'search_memory'
+
+[90mstdout[2m | tests/e2e/runtime/teams/team-busy-member-mid-turn-delivery.e2e.test.ts[2m > [22m[2mTeammate message to a busy member (live team E2E)
+[22m[39mRegistered required tool unit: Memory Tools
+
+[90mstdout[2m | tests/e2e/runtime/teams/team-busy-member-mid-turn-delivery.e2e.test.ts[2m > [22m[2mTeammate message to a busy member (live team E2E)
+[22m[39mSuccessfully registered tool definition: 'list_available_agent_runtimes'
+Successfully registered tool definition: 'propose_runtime_and_model'
+
+[90mstdout[2m | tests/e2e/runtime/teams/team-busy-member-mid-turn-delivery.e2e.test.ts[2m > [22m[2mTeammate message to a busy member (live team E2E)
+[22m[39mRegistered required tool unit: Agent Runtime Tools
+
+[90mstdout[2m | tests/e2e/runtime/teams/team-busy-member-mid-turn-delivery.e2e.test.ts[2m > [22m[2mTeammate message to a busy member (live team E2E)
+[22m[39mRegistered required tool unit: Browser Tools
+
+[90mstdout[2m | tests/e2e/runtime/teams/team-busy-member-mid-turn-delivery.e2e.test.ts[2m > [22m[2mTeammate message to a busy member (live team E2E)
+[22m[39mSuccessfully registered tool definition: 'search_web'
+
+[90mstderr[2m | tests/e2e/runtime/teams/team-busy-member-mid-turn-delivery.e2e.test.ts[2m > [22m[2mTeammate message to a busy member (live team E2E)
+[22m[39mOverwriting existing tool definition for name: 'search_web'
+
+[90mstdout[2m | tests/e2e/runtime/teams/team-busy-member-mid-turn-delivery.e2e.test.ts[2m > [22m[2mTeammate message to a busy member (live team E2E)
+[22m[39mRegistered required tool unit: Search Tools
+
+[90mstdout[2m | tests/e2e/runtime/teams/team-busy-member-mid-turn-delivery.e2e.test.ts[2m > [22m[2mTeammate message to a busy member (live team E2E)[2m > [22m[2mdelivers a teammate message into the busy member's running turn (codex worker)
+[22m[39mAgent Definition created successfully with ID: busy-delivery-sender-60d479ac-60ca-4674-942f-d396438706ad
+
+[90mstdout[2m | tests/e2e/runtime/teams/team-busy-member-mid-turn-delivery.e2e.test.ts[2m > [22m[2mTeammate message to a busy member (live team E2E)[2m > [22m[2mdelivers a teammate message into the busy member's running turn (codex worker)
+[22m[39mAgent Definition created successfully with ID: busy-delivery-worker-60d479ac-60ca-4674-942f-d396438706ad
+
+[90mstdout[2m | tests/e2e/runtime/teams/team-busy-member-mid-turn-delivery.e2e.test.ts[2m > [22m[2mTeammate message to a busy member (live team E2E)[2m > [22m[2mdelivers a teammate message into the busy member's running turn (codex worker)
+[22m[39mAgent Team Definition created successfully with ID: busy-delivery-team-60d479ac-60ca-4674-942f-d396438706ad
+
+[90mstdout[2m | tests/e2e/runtime/teams/team-busy-member-mid-turn-delivery.e2e.test.ts[2m > [22m[2mTeammate message to a busy member (live team E2E)[2m > [22m[2mdelivers a teammate message into the busy member's running turn (codex worker)
+[22m[39mCreating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/team-busy-member-e2e-18Do7X
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/team-busy-member-e2e-18Do7X.
+
+[90mstdout[2m | tests/e2e/runtime/teams/team-busy-member-mid-turn-delivery.e2e.test.ts[2m > [22m[2mTeammate message to a busy member (live team E2E)[2m > [22m[2mdelivers a teammate message into the busy member's running turn (codex worker)
+[22m[39mCreated and registered workspace ID: agent_ws_21a40379378798b6e692bc18bdd98368857e055543abedd442e51910d803306a
+
+ [2m[90m↓[39m[22m tests/e2e/runtime/teams/team-busy-member-mid-turn-delivery.e2e.test.ts[2m > [22mTeammate message to a busy member (live team E2E)[2m > [22mdelivers a teammate message into the busy member's running turn (claude worker)
+[90mstdout[2m | tests/e2e/runtime/teams/team-busy-member-mid-turn-delivery.e2e.test.ts[2m > [22m[2mTeammate message to a busy member (live team E2E)[2m > [22m[2mdelivers a teammate message into the busy member's running turn (codex worker)
+[22m[39mAgent team websocket attached for team run busy_delivery_team_60d479ac_60ca_4674_942f_d3964_5833cb0cfee9431abf35382f90dd615e
+
+[90mstdout[2m | tests/e2e/runtime/teams/team-busy-member-mid-turn-delivery.e2e.test.ts[2m > [22m[2mTeammate message to a busy member (live team E2E)[2m > [22m[2mdelivers a teammate message into the busy member's running turn (codex worker)
+[22m[39mCreated agent session 966f7966-d19e-45a3-b013-6acd0be52cfd for run busy_delivery_team_60d479ac_60ca_4674_942f_d3964_5833cb0cfee9431abf35382f90dd615e
+
+[90mstdout[2m | tests/e2e/runtime/teams/team-busy-member-mid-turn-delivery.e2e.test.ts[2m > [22m[2mTeammate message to a busy member (live team E2E)[2m > [22m[2mdelivers a teammate message into the busy member's running turn (codex worker)
+[22m[39mAgent Team WebSocket connected: session=966f7966-d19e-45a3-b013-6acd0be52cfd, run=busy_delivery_team_60d479ac_60ca_4674_942f_d3964_5833cb0cfee9431abf35382f90dd615e
+
+[90mstdout[2m | tests/e2e/runtime/teams/team-busy-member-mid-turn-delivery.e2e.test.ts[2m > [22m[2mTeammate message to a busy member (live team E2E)[2m > [22m[2mdelivers a teammate message into the busy member's running turn (codex worker)
+[22m[39mAgent websocket attached for run busy_delivery_worker_60d479ac_60ca_4674_942f_d39_d1d24a1038ae4472a1c99bc826e7ddb5 (member of agent_team busy_delivery_team_60d479ac_60ca_4674_942f_d3964_5833cb0cfee9431abf35382f90dd615e)
+
+[90mstdout[2m | tests/e2e/runtime/teams/team-busy-member-mid-turn-delivery.e2e.test.ts[2m > [22m[2mTeammate message to a busy member (live team E2E)[2m > [22m[2mdelivers a teammate message into the busy member's running turn (codex worker)
+[22m[39mCreated agent session e6e81fda-f445-4758-9d22-e06bc242a7ff for run busy_delivery_worker_60d479ac_60ca_4674_942f_d39_d1d24a1038ae4472a1c99bc826e7ddb5
+Agent WebSocket connected: session=e6e81fda-f445-4758-9d22-e06bc242a7ff, run=busy_delivery_worker_60d479ac_60ca_4674_942f_d39_d1d24a1038ae4472a1c99bc826e7ddb5
+
+[90mstderr[2m | tests/e2e/runtime/teams/team-busy-member-mid-turn-delivery.e2e.test.ts[2m > [22m[2mTeammate message to a busy member (live team E2E)[2m > [22m[2mdelivers a teammate message into the busy member's running turn (codex worker)
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/team-busy-member-e2e-appdata-kx8F9u/memory/agent_teams/busy_delivery_team_60d479ac_60ca_4674_942f_d3964_5833cb0cfee9431abf35382f90dd615e/busy_delivery_worker_60d479ac_60ca_4674_942f_d39_d1d24a1038ae4472a1c99bc826e7ddb5/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/teams/team-busy-member-mid-turn-delivery.e2e.test.ts[2m > [22m[2mTeammate message to a busy member (live team E2E)[2m > [22m[2mdelivers a teammate message into the busy member's running turn (codex worker)
+[22m[39mCreating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/team-busy-member-e2e-18Do7X
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/team-busy-member-e2e-18Do7X.
+
+[90mstdout[2m | tests/e2e/runtime/teams/team-busy-member-mid-turn-delivery.e2e.test.ts[2m > [22m[2mTeammate message to a busy member (live team E2E)[2m > [22m[2mdelivers a teammate message into the busy member's running turn (codex worker)
+[22m[39mReusing registered workspace ID: agent_ws_21a40379378798b6e692bc18bdd98368857e055543abedd442e51910d803306a
+
+[90mstderr[2m | tests/e2e/runtime/teams/team-busy-member-mid-turn-delivery.e2e.test.ts[2m > [22m[2mTeammate message to a busy member (live team E2E)[2m > [22m[2mdelivers a teammate message into the busy member's running turn (codex worker)
+[22m[39m[CodexAppServerClient] stderr: [2m2026-12-25T19:14:02.925618Z[0m [31mERROR[0m [2mcodex_app_server[0m[2m:[0m `[features].multi_agent` is deprecated. It still controls the V1 fallback. `[agents].enabled = false` disables subagent tools even when the model selects a subagent version, unless `[features].multi_agent_v2` is enabled.
+
+[90mstderr[2m | tests/e2e/runtime/teams/team-busy-member-mid-turn-delivery.e2e.test.ts[2m > [22m[2mTeammate message to a busy member (live team E2E)[2m > [22m[2mdelivers a teammate message into the busy member's running turn (codex worker)
+[22m[39m[CodexAppServerClient] stderr: [2m2026-12-25T19:14:02.925662Z[0m [31mERROR[0m [2mcodex_app_server[0m[2m:[0m Codex is ignoring 1 unrecognized configuration setting. Check for typos or deprecated settings.
+  user (/Users/normy/.codex/config.toml): `features.voice_transcription` is ignored.
+
+[90mstderr[2m | tests/e2e/runtime/teams/team-busy-member-mid-turn-delivery.e2e.test.ts[2m > [22m[2mTeammate message to a busy member (live team E2E)[2m > [22m[2mdelivers a teammate message into the busy member's running turn (codex worker)
+[22m[39m[CodexAppServerClient] stderr: [2m2026-12-25T19:14:03.085148Z[0m [31mERROR[0m [2mcodex_app_server[0m[2m:[0m `[features].multi_agent` is deprecated. It still controls the V1 fallback. `[agents].enabled = false` disables subagent tools even when the model selects a subagent version, unless `[features].multi_agent_v2` is enabled.
+
+[90mstderr[2m | tests/e2e/runtime/teams/team-busy-member-mid-turn-delivery.e2e.test.ts[2m > [22m[2mTeammate message to a busy member (live team E2E)[2m > [22m[2mdelivers a teammate message into the busy member's running turn (codex worker)
+[22m[39m[CodexAppServerClient] stderr: [2m2026-12-25T19:14:03.085194Z[0m [31mERROR[0m [2mcodex_app_server[0m[2m:[0m Codex is ignoring 1 unrecognized configuration setting. Check for typos or deprecated settings.
+  user (/Users/normy/.codex/config.toml): `features.voice_transcription` is ignored.
+
+[90mstderr[2m | tests/e2e/runtime/teams/team-busy-member-mid-turn-delivery.e2e.test.ts[2m > [22m[2mTeammate message to a busy member (live team E2E)[2m > [22m[2mdelivers a teammate message into the busy member's running turn (codex worker)
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/team-busy-member-e2e-appdata-kx8F9u/memory/agent_teams/busy_delivery_team_60d479ac_60ca_4674_942f_d3964_5833cb0cfee9431abf35382f90dd615e/busy_delivery_worker_60d479ac_60ca_4674_942f_d39_d1d24a1038ae4472a1c99bc826e7ddb5/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/runtime/teams/team-busy-member-mid-turn-delivery.e2e.test.ts[2m > [22m[2mTeammate message to a busy member (live team E2E)[2m > [22m[2mdelivers a teammate message into the busy member's running turn (codex worker)
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/team-busy-member-e2e-appdata-kx8F9u/memory/agent_teams/busy_delivery_team_60d479ac_60ca_4674_942f_d3964_5833cb0cfee9431abf35382f90dd615e/busy_delivery_worker_60d479ac_60ca_4674_942f_d39_d1d24a1038ae4472a1c99bc826e7ddb5/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/teams/team-busy-member-mid-turn-delivery.e2e.test.ts[2m > [22m[2mTeammate message to a busy member (live team E2E)[2m > [22m[2mdelivers a teammate message into the busy member's running turn (codex worker)
+[22m[39mCreating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/team-busy-member-e2e-18Do7X
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/team-busy-member-e2e-18Do7X.
+
+[90mstdout[2m | tests/e2e/runtime/teams/team-busy-member-mid-turn-delivery.e2e.test.ts[2m > [22m[2mTeammate message to a busy member (live team E2E)[2m > [22m[2mdelivers a teammate message into the busy member's running turn (codex worker)
+[22m[39mReusing registered workspace ID: agent_ws_21a40379378798b6e692bc18bdd98368857e055543abedd442e51910d803306a
+
+[90mstderr[2m | tests/e2e/runtime/teams/team-busy-member-mid-turn-delivery.e2e.test.ts[2m > [22m[2mTeammate message to a busy member (live team E2E)[2m > [22m[2mdelivers a teammate message into the busy member's running turn (codex worker)
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/team-busy-member-e2e-appdata-kx8F9u/memory/agent_teams/busy_delivery_team_60d479ac_60ca_4674_942f_d3964_5833cb0cfee9431abf35382f90dd615e/busy_delivery_sender_60d479ac_60ca_4674_942f_d39_935ef902561847b3b28825f52e50e2f9/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/teams/team-busy-member-mid-turn-delivery.e2e.test.ts[2m > [22m[2mTeammate message to a busy member (live team E2E)[2m > [22m[2mdelivers a teammate message into the busy member's running turn (codex worker)
+[22m[39mprisma:info Starting a sqlite pool with 21 connections.
+
+[90mstdout[2m | tests/e2e/runtime/teams/team-busy-member-mid-turn-delivery.e2e.test.ts[2m > [22m[2mTeammate message to a busy member (live team E2E)[2m > [22m[2mdelivers a teammate message into the busy member's running turn (codex worker)
+[22m[39m[AC-004 codex worker] worker/sender stream: [{"index":4,"ms":-4419,"type":"CONNECTED","run":"worker"},{"index":5,"ms":-4419,"type":"AGENT_STREAM_SNAPSHOT","run":"worker"},{"index":6,"ms":-4387,"type":"AGENT_STATUS","run":"worker","tool":null},{"index":7,"ms":-4061,"type":"AGENT_STATUS","run":"worker","tool":null},{"index":9,"ms":-4060,"type":"AGENT_STREAM_SNAPSHOT","run":"worker"},{"index":10,"ms":-4060,"type":"AGENT_INPUT_STATE","run":"worker"},{"index":11,"ms":-4053,"type":"AGENT_STATUS","run":"worker","tool":null},{"index":12,"ms":-4053,"type":"SYSTEM_INSTRUCTIONS_SUPPLIED","run":"worker"},{"index":13,"ms":-4045,"type":"AGENT_INPUT_STATE","run":"worker"},{"index":14,"ms":-4045,"type":"AGENT_STATUS","run":"worker","tool":null},{"index":15,"ms":-3899,"type":"AGENT_STATUS","run":"worker","tool":null},{"index":16,"ms":-3899,"type":"AGENT_STATUS","run":"worker","tool":null},{"index":17,"ms":-3899,"type":"AGENT_STATUS","run":"worker","tool":null},{"index":18,"ms":-3899,"type":"TURN_STARTED","run":"worker"},{"index":19,"ms":-3899,"type":"USER_MESSAGE","run":"worker"},{"index":20,"ms":0,"type":"AGENT_STATUS","run":"worker","tool":null},{"index":21,"ms":0,"type":"AGENT_STATUS","run":"worker","tool":null},{"index":23,"ms":0,"type":"TOOL_EXECUTION_STARTED","run":"worker","tool":"run_bash","args":{"command":"/bin/bash -lc \"python3 -c \\\"import time; time.sleep(30); print('WORK' + '_DONE')\\\"\"","cwd":"/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/team-busy-member-e2e-18Do7X"}},{"index":24,"ms":130,"type":"AGENT_STATUS","run":"sender","tool":null},{"index":25,"ms":471,"type":"AGENT_STATUS","run":"sender","tool":null},{"index":27,"ms":471,"type":"AGENT_STATUS","run":"sender","tool":null},{"index":28,"ms":471,"type":"AGENT_STATUS","run":"sender","tool":null},{"index":29,"ms":471,"type":"AGENT_STATUS","run":"sender","tool":null},{"index":30,"ms":471,"type":"AGENT_STATUS","run":"sender","tool":null},{"index":31,"ms":2795,"type":"AGENT_STATUS","run":"sender","tool":null},{"index":32,"ms":2795,"type":"AGENT_STATUS","run":"sender","tool":null},{"index":35,"ms":2849,"type":"AGENT_STATUS","run":"sender","tool":null},{"index":37,"ms":2849,"type":"AGENT_STATUS","run":"sender","tool":null},{"index":38,"ms":2859,"type":"AGENT_STATUS","run":"sender","tool":null},{"index":39,"ms":2859,"type":"AGENT_STATUS","run":"sender","tool":null},{"index":40,"ms":2867,"type":"AGENT_STATUS","run":"worker","tool":null},{"index":42,"ms":2867,"type":"AGENT_STATUS","run":"worker","tool":null},{"index":43,"ms":2867,"type":"AGENT_STATUS","run":"worker","tool":null},{"index":44,"ms":2867,"type":"AGENT_INPUT_STATE","run":"worker"},{"index":45,"ms":2867,"type":"AGENT_INPUT_STATE","run":"worker"},{"index":46,"ms":2867,"type":"INTER_AGENT_MESSAGE","run":"worker"},{"index":47,"ms":4304,"type":"AGENT_STATUS","run":"sender","tool":null},{"index":48,"ms":4304,"type":"AGENT_STATUS","run":"sender","tool":null},{"index":49,"ms":4304,"type":"AGENT_STATUS","run":"sender","tool":null},{"index":50,"ms":4333,"type":"AGENT_STATUS","run":"sender","tool":null},{"index":52,"ms":4347,"type":"AGENT_STATUS","run":"sender","tool":null},{"index":54,"ms":4347,"type":"AGENT_STATUS","run":"sender","tool":null},{"index":55,"ms":4933,"type":"AGENT_STATUS","run":"worker","tool":null},{"index":56,"ms":4933,"type":"AGENT_STATUS","run":"worker","tool":null},{"index":58,"ms":5058,"type":"AGENT_STATUS","run":"worker","tool":null},{"index":59,"ms":5058,"type":"AGENT_STATUS","run":"worker","tool":null},{"index":60,"ms":5058,"type":"AGENT_STATUS","run":"worker","tool":null},{"index":61,"ms":5058,"type":"AGENT_STATUS","run":"worker","tool":null},{"index":62,"ms":5058,"type":"AGENT_STATUS","run":"worker","tool":null},{"index":63,"ms":5058,"type":"AGENT_STATUS","run":"worker","tool":null},{"index":64,"ms":5058,"type":"AGENT_STATUS","run":"worker","tool":null},{"index":65,"ms":5058,"type":"AGENT_STATUS","run":"worker","tool":null},{"index":66,"ms":5121,"type":"AGENT_STATUS","run":"worker","tool":null},{"index":67,"ms":5121,"type":"AGENT_STATUS","run":"worker","tool":null},{"index":68,"ms":5121,"type":"AGENT_STATUS","run":"worker","tool":null},{"index":70,"ms":5438,"type":"AGENT_STATUS","run":"worker","tool":null},{"index":72,"ms":27847,"type":"AGENT_STATUS","run":"worker","tool":null},{"index":74,"ms":29927,"type":"AGENT_STATUS","run":"worker","tool":null},{"index":75,"ms":29927,"type":"AGENT_STATUS","run":"worker","tool":null},{"index":76,"ms":29928,"type":"TOOL_EXECUTION_SUCCEEDED","run":"worker","tool":"run_bash","args":{"command":"/bin/bash -lc \"python3 -c \\\"import time; time.sleep(30); print('WORK' + '_DONE')\\\"\"","cwd":"/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/team-busy-member-e2e-18Do7X"},"result":"\"WORK_DONE\\n\""},{"index":78,"ms":29958,"type":"AGENT_STATUS","run":"worker","tool":null},{"index":80,"ms":31205,"type":"AGENT_STATUS","run":"worker","tool":null},{"index":81,"ms":31205,"type":"AGENT_STATUS","run":"worker","tool":null},{"index":82,"ms":31205,"type":"AGENT_STATUS","run":"worker","tool":null},{"index":84,"ms":31271,"type":"AGENT_STATUS","run":"worker","tool":null},{"index":87,"ms":31280,"type":"AGENT_STATUS","run":"worker","tool":null},{"index":89,"ms":31297,"type":"AGENT_STATUS","run":"worker","tool":null},{"index":90,"ms":31297,"type":"AGENT_STATUS","run":"worker","tool":null},{"index":91,"ms":31297,"type":"TURN_COMPLETED","run":"worker"},{"index":92,"ms":31297,"type":"AGENT_INPUT_STATE","run":"worker"}]
+[AC-004 codex worker] worker text: "17 + 25 = 42. PINEAPPLE.WORK_DONE"
+[AC-004 codex worker] receipt@2849ms answered@5432ms turns=1
+
+[90mstdout[2m | tests/e2e/runtime/teams/team-busy-member-mid-turn-delivery.e2e.test.ts[2m > [22m[2mTeammate message to a busy member (live team E2E)[2m > [22m[2mdelivers a teammate message into the busy member's running turn (codex worker)
+[22m[39mClosed agent session e6e81fda-f445-4758-9d22-e06bc242a7ff
+Agent WebSocket disconnected: e6e81fda-f445-4758-9d22-e06bc242a7ff
+
+[90mstdout[2m | tests/e2e/runtime/teams/team-busy-member-mid-turn-delivery.e2e.test.ts[2m > [22m[2mTeammate message to a busy member (live team E2E)[2m > [22m[2mdelivers a teammate message into the busy member's running turn (codex worker)
+[22m[39mClosed agent session 966f7966-d19e-45a3-b013-6acd0be52cfd
+
+[90mstdout[2m | tests/e2e/runtime/teams/team-busy-member-mid-turn-delivery.e2e.test.ts[2m > [22m[2mTeammate message to a busy member (live team E2E)[2m > [22m[2mdelivers a teammate message into the busy member's running turn (codex worker)
+[22m[39mAgent Team Definition with ID busy-delivery-team-60d479ac-60ca-4674-942f-d396438706ad deleted successfully.
+
+[90mstdout[2m | tests/e2e/runtime/teams/team-busy-member-mid-turn-delivery.e2e.test.ts[2m > [22m[2mTeammate message to a busy member (live team E2E)[2m > [22m[2mdelivers a teammate message into the busy member's running turn (codex worker)
+[22m[39mAgent Definition with ID busy-delivery-sender-60d479ac-60ca-4674-942f-d396438706ad deleted successfully.
+
+[90mstdout[2m | tests/e2e/runtime/teams/team-busy-member-mid-turn-delivery.e2e.test.ts[2m > [22m[2mTeammate message to a busy member (live team E2E)[2m > [22m[2mdelivers a teammate message into the busy member's running turn (codex worker)
+[22m[39mAgent Definition with ID busy-delivery-worker-60d479ac-60ca-4674-942f-d396438706ad deleted successfully.
+
+ [32m✓[39m tests/e2e/runtime/teams/team-busy-member-mid-turn-delivery.e2e.test.ts[2m > [22mTeammate message to a busy member (live team E2E)[2m > [22mdelivers a teammate message into the busy member's running turn (codex worker)[33m 39616[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m1 passed[39m[22m[2m | [22m[33m1 skipped[39m[90m (2)[39m
+[2m   Start at [22m 20:13:52
+[2m   Duration [22m 49.56s[2m (transform 7.07s, setup 176ms, import 9.06s, tests 39.89s, environment 0ms)[22m
+
+===== exit 0

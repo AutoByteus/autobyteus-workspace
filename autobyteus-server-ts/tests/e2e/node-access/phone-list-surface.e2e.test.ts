@@ -23,8 +23,6 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import WebSocket from "ws";
 import { PHONE_MUTATIONS, PHONE_QUERIES, PHONE_REST_ROUTES, PHONE_WEBSOCKET_ROUTES } from "../../../src/api/security/phone-permissions.js";
 import { appConfigProvider } from "../../../src/config/app-config-provider.js";
-import { configureMemorySyncCapability } from "../../../src/memory-sync/shared/memory-sync-capability.js";
-import { configureNodeIdentityCapability } from "../../../src/remote-access/services/node-identity-service.js";
 import { startStudioE2eRuntimeServer, type StartedStudioE2eRuntimeServer } from "../helpers/studio-runtime-test-server.js";
 import { openFixtureKeyrings } from "../helpers/test-keyrings.js";
 
@@ -73,7 +71,7 @@ const OWNER_SETTINGS_OPERATIONS = [
   "applicationPackages", "applicationPackageDetails", "importApplicationPackage", "reloadApplicationPackage", "removeApplicationPackage",
   "applicationListing", "installListedApplication", "updateListedApplication", "reinstallListedApplication",
   "nodeVisibility", "setNodeVisibility", "privateNetwork", "foundOnPrivateNetwork", "foundOnLocalNetwork", "useVpnNetwork", "stopUsingVpnNetwork",
-  "createPairingGrant", "pairWithNode", "acceptPairRequest", "rejectPairRequest", "cancelPairRequest", "unpairPeerNode",
+  "createPairingGrant", "pairWithNode", "acceptPairRequest", "rejectPairRequest", "cancelPairRequest", "unpairPeerNode", "markPeerNodeOwn",
   "pendingPairRequests", "outstandingPairRequests",
 ];
 
@@ -162,8 +160,6 @@ describe("A node's surface for a paired phone (autobyteus-782)", () => {
     root = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), "pls-")));
     await fs.writeFile(path.join(root, ".env"), "AUTOBYTEUS_SERVER_HOST=http://127.0.0.1:8000\nAPP_ENV=test\n");
     appConfigProvider.config.setCustomAppDataDir(root);
-    configureNodeIdentityCapability(true);
-    configureMemorySyncCapability(true);
     closeKeyrings = await openFixtureKeyrings();
     started = await startStudioE2eRuntimeServer("127.0.0.1");
 

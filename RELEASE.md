@@ -183,6 +183,25 @@ The user decides at verification. There are three options:
 - **Stable** (`vX.Y.Z`). The tag becomes GitHub "Latest", with curated notes
   taken from the ticket's `release-notes.md`.
 
+## Oldest Version That Updates Directly
+
+**v1.5.14.** A later version carries none of the app-data migrations v1.5.14
+shipped. Data written by an older version is not converted, and parts of it are
+then missing from the app. Someone with older data opens AutoByteus once with
+v1.5.21, which runs every migration, and then updates.
+
+Every release's notes keep this line under `## What you need to do` while it is
+true:
+
+```markdown
+- **Updating from a version before 1.5.14?** Open AutoByteus once with 1.5.21, then update.
+```
+
+Raising this version is the user's decision. The ticket that raises it retires
+the migrations below it as the data migration guideline's section 4 says
+(`autobyteus-server-ts/docs/design/data_migration_guideline.md`, "Retiring a
+migration").
+
 ## Checks Before Tagging
 
 For both stable and beta, the release helper also checks [desktop signing
@@ -402,7 +421,9 @@ and fix the registry before tagging. The registry-order test reads the file:
 no new migration may run ahead of a released one (the data migration
 guideline's "Registry order and late predecessors",
 `autobyteus-server-ts/docs/design/data_migration_guideline.md`). Nobody edits
-the list by hand.
+the list by hand, with one exception: raising the
+[oldest version that updates directly](#oldest-version-that-updates-directly)
+removes the retired IDs from it.
 
 The release script refuses to run unless the worktree is clean, including
 untracked files, so delete the untracked `*/dist/` folders first. Run it on the
@@ -448,8 +469,9 @@ git push origin vX.Y.Z[-beta.N]
 2. Before tagging, list the release's tickets
    (`git log --merges --first-parent <previous-tag>..HEAD`, which leaves out
    the tickets' base-refresh merges) and collect their sections under one
-   `## What you need to do` heading in `/tmp/actions.md`. With none, the
-   generated notes stand alone.
+   `## What you need to do` heading in `/tmp/actions.md`, after the
+   [oldest version](#oldest-version-that-updates-directly) line. With no ticket
+   section, that line is the whole file.
 3. After all four workflows have succeeded and the assets are complete (see
    [Watching The Rollout](#watching-the-rollout)), put the section above the
    generated notes:
@@ -793,6 +815,7 @@ What the release workflows build, validate and need.
   - publish requests with missing iOS secrets fail fast with exact missing `IOS_*` / `APP_STORE_CONNECT_*` names before keychain/profile/archive/upload
   - the `build-ios` job checks the app icon set against the product logo (`pnpm --dir autobyteus-web ios-icon:check`: every slot present, exact size, no alpha, pixels within tolerance) before building, so a set that drifts from the logo stops the release; `AutoByteusMobile/Info.plist` declares `ITSAppUsesNonExemptEncryption = false`, so uploads need no manual export-compliance answer (`autobyteus-ios/README.md`, App icon and Export compliance)
   - the `build-ios` core-test step also runs `AutoByteusMobileAppHostedTests`, a hosted unit test of ATS's decision per address (`autobyteus-ios/README.md`, Private HTTP and ATS): the four private ranges must not be refused (`-1022`) and a public address, a nearby public range and a hostname must be. It runs only on the runner, so the contract check does not replace it. `autobyteus-ios/scripts/ios-release-contract-check.py` pins the four `NSExceptionDomains` ranges in `Info.plist` and the step's wiring
+  - the `build-ios` job waits until the simulator has finished booting before its core tests (`autobyteus-ios/scripts/boot-ios-simulator.sh`). Its UI smoke runs a UI test a second time, once, only when XCTest never got the app started for it and nothing else failed; the run's warnings and the job summary name the test and why. Any other failure, and any failure of the second run, keeps the job red (`autobyteus-ios/README.md`)
   - prerelease tags split metadata for App Store compatibility: `v1.2.7-rc1` builds with `MARKETING_VERSION=1.2.7`, uses numeric GitHub run number for `CURRENT_PROJECT_VERSION`, and keeps `1.2.7-rc1` only in artifact names/summaries
   - `IOS_BUNDLE_ID` and `IOS_SHARE_EXTENSION_BUNDLE_ID` drive generated Xcode target bundle IDs, simulator build/test/smoke, profile verification, archive/export mapping, and summaries
   - the workflow uploads to App Store Connect/TestFlight only; final public App Store review, listing, privacy, and release approval remain external
@@ -984,10 +1007,12 @@ Nothing is released without the founder's word.
 - **Order, each step on the founder's word:** the program → its `SHA256SUMS`
   into `PROGRAM_SHA256` of `private-network-autobyteus/server/index.mjs` in the
   extensions repository (its test asserts all five) → the AutoByteus app that
-  reads extension contract version 6 → the package
+  reads the package's extension contract version → the package
   (`private-network-autobyteus-v<version>`) → its catalog entry (`ownerRun`
   included) and the catalog. A package whose `PROGRAM_SHA256` still holds
-  placeholders is never released.
+  placeholders is never released. When the new app needs a newer extension than
+  the catalog lists, release the package and the catalog right after the app:
+  until then it asks the owner to update the extension and no update is offered.
 - **The launcher's `vpn` command** is published by the merge into `personal`
   ([Deployment](#deployment)) and needs a node image that has the VPN, so tag in
   the same session as the merge. Until a stable release has the VPN, a server

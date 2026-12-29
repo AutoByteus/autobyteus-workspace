@@ -1,0 +1,10 @@
+autobyteus-961 APP-02 (observation): app log of the new build (server 3b1ad430c5, engine 2.0.0), macOS arm64, 2026-12-26.
+Command: grep for 'Agent Package Creator' lines about tools and skills in logs/app.log, first of each distinct line.
+The definition keeps its computer toolNames and skillName for the stable version (AC-012); on this build the tick supplies them (see UPG-04-after-update.txt).
+
+[2026-12-26T13:13:06.277Z] [ERROR] [electron.embedded-server.stderr] Tool 'create_computer' defined in agent definition 'Agent Package Creator' not found in registry. Skipping.
+[2026-12-26T13:13:06.277Z] [ERROR] [electron.embedded-server.stderr] Tool 'run_in_computer' defined in agent definition 'Agent Package Creator' not found in registry. Skipping.
+[2026-12-26T13:13:06.277Z] [ERROR] [electron.embedded-server.stderr] Tool 'destroy_computer' defined in agent definition 'Agent Package Creator' not found in registry. Skipping.
+[2026-12-26T13:13:06.277Z] [ERROR] [electron.embedded-server.stderr] Skill 'autobyteus-computers' defined in agent definition 'Agent Package Creator' could not be resolved. Recording an unresolved binding for workspace reconciliation.
+
+Occurrences in logs/app.log: 24

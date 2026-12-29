@@ -68,25 +68,6 @@ describe("computers (autobyteus-910)", () => {
   });
 });
 
-describe("desktop (autobyteus-60)", () => {
-  it("says what was done on the screen and where", () => {
-    expect(lines("view_desktop", {}, "{}")[0]).toBe("Look at desktop → ok");
-    expect(lines("click_on_desktop", { x: 12, y: 34 }, "{}")[0]).toBe("Click on desktop at 12,34 → ok");
-    expect(lines("click_on_desktop", { x: "12", y: "34", button: "right", count: 2 }, "{}")[0]).toBe("Click on desktop at 12,34 (right, double) → ok");
-    expect(lines("drag_on_desktop", { x: 1, y: 2, toX: 3, toY: 4 }, "{}")[0]).toBe("Drag on desktop from 1,2 to 3,4 → ok");
-    expect(lines("scroll_on_desktop", { x: 1, y: 2, direction: "down", steps: 5 }, "{}")[0]).toBe("Scroll desktop down 5 at 1,2 → ok");
-    expect(lines("press_keys_on_desktop", { keys: "ctrl+l" }, "{}")[0]).toBe("Press on desktop: ctrl+l → ok");
-  });
-
-  it("shows typed text only as a character count, also when the call failed", () => {
-    const refusal = JSON.stringify({ error: { code: "DESKTOP_CONTROL_REFUSED", reason: "locked", message: "The screen is locked." } });
-    for (const out of [lines("type_on_desktop", { text: "private words" }, "{}"), lines("type_on_desktop", { text: "private words" }, null, refusal)]) {
-      expect(out[0]).toContain("Type on desktop: 13 characters → ");
-      expect(out.join("\n")).not.toContain("private words");
-    }
-  });
-});
-
 describe("project board (AC-001, AC-005)", () => {
   it("current tools", () => {
     expect(lines("create_task", { project_id: "p", title: "T1", description: "Body\nmore" }, "{}")).toEqual(["Create project task: T1 → ok", `${I}Body`, `${I}more`]);
@@ -145,6 +126,12 @@ describe("browser, media, discovery (AC-001)", () => {
   it("discovery, memory search, artifacts, routing answer", () => {
     expect(lines("list_available_agents", {}, "[]")[0]).toBe("List available agents → ok");
     expect(lines("list_available_agent_runtimes", {}, "[]")[0]).toBe("List available agent runtimes → ok");
+    // autobyteus-979: the switch names the account by its email, else by its ID; a refusal keeps its words.
+    expect(lines("switch_agent_runtime_account", { runtime: "claude_agent_sdk", account_id: "default" },
+      JSON.stringify({ runtime: "claude_agent_sdk", accountInUse: { accountId: "default", email: "b@example.com" }, agentsFailedToStop: 0 })))
+      .toEqual(["Switch agent runtime account: claude_agent_sdk to b@example.com → ok"]);
+    expect(lines("switch_agent_runtime_account", { runtime: "codex_app_server", account_id: "91c0" }, null, "This account is signed out. Nothing was changed."))
+      .toEqual(["Switch agent runtime account: codex_app_server to 91c0 → failed: This account is signed out. Nothing was changed."]);
     expect(lines("search_memory", { query: "fees" }, "[]")).toEqual(["Search memory \"fees\" → ok", `${I}[]`]);
     expect(lines("publish_artifacts", { artifacts: [{ path: "/a.md" }, { path: "/b.md", description: "d" }] }, "{}")).toEqual(["Publish artifacts: /a.md, /b.md → ok"]);
     expect(lines("publish_artifacts", {}, "{}")[0]).toBe("Publish artifacts: (paths not recorded) → ok");

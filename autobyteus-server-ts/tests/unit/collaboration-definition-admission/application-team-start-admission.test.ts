@@ -12,7 +12,7 @@ import {
 import type { ApplicationOwnedDefinitionSource } from "../../../src/application-bundles/domain/models.js";
 import { RuntimeKind } from "../../../src/runtime-management/runtime-kind-enum.js";
 import { createDiskDefinitionServices } from "../../helpers/agent-package-definitions-test-support.js";
-import { NO_ROUTED_RUNS } from "../../helpers/run-routing-fakes.js";
+import { NO_ROUTED_RUNS, NO_TURN_FAILURE_STOPS } from "../../helpers/run-routing-fakes.js";
 
 /** The real Brief Studio package in this repository: its manifest and its application-owned team. */
 const BRIEF_STUDIO_SOURCE = path.resolve(process.cwd(), "..", "applications", "brief-studio");
@@ -48,7 +48,7 @@ const installBriefStudio = async (builtInRoot: string): Promise<string> => {
 
 const discoverTeamSources = async (builtInRoot: string): Promise<ApplicationOwnedDefinitionSource[]> => {
   const provider = new FileApplicationBundleProvider();
-  const [bundle] = await provider.listBundles({
+  const { applications: [bundle] } = await provider.getCatalogSnapshot({
     packages: [{
       packageId: BUILT_IN_APPLICATION_PACKAGE_ID, displayName: "Platform Applications", packageRootPath: builtInRoot,
       sourceKind: "BUILT_IN", source: builtInRoot, applicationCount: 0, isPlatformOwned: true, isRemovable: false,
@@ -86,7 +86,7 @@ describe("app team start through definition admission (autobyteus-80 UC-001, UC-
     const recordTeamRunCreated = vi.fn(async () => undefined);
     let next = 0;
     const runs = new TeamRunService({
-      ...NO_ROUTED_RUNS,
+      ...NO_ROUTED_RUNS, turnFailureStops: NO_TURN_FAILURE_STOPS,
       definitionAdmissionService: services.admission,
       teamDefinitionService: services.teams,
       agentTeamRunManager: { createTeamRun, terminateTeamRun: vi.fn() } as never,

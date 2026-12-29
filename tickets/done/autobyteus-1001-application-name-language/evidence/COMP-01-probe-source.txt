@@ -1,0 +1,293 @@
+// COMP-01 (autobyteus-1001, API/E2E, temporary probe): the owner of a computer that an application's agent opened, in the
+// computer list and in the restart question, on a real built node (AC-005; UC-004).
+//
+// Real: the built node, its extensions install from a signed catalog, the application import and start, the agent tool
+// call, the node's computer service and records, the web app (dev server) and headless Chromium.
+// Stand-ins: the Computer Engine extension (one tool that calls ctx.computers.create), `docker` (a shell script that
+// only writes files in this probe's folder), the model (scripted AGY CLI) and the desktop shell (`window.electronAPI`).
+// No real Docker or virtual machine is reachable: the node's PATH starts with a refusing `docker` and DOCKER_HOST names
+// a socket that does not exist.
+//
+// Usage: node comp01.mjs <clone root> <output folder> <chromium executable>
+import { createWriteStream, existsSync, readFileSync, writeFileSync, chmodSync, mkdirSync } from 'node:fs';
+import fs from 'node:fs/promises';
+import http from 'node:http';
+import net from 'node:net';
+import os from 'node:os';
+import path from 'node:path';
+import process from 'node:process';
+import { execFileSync, spawn } from 'node:child_process';
+import { generateKeyPairSync, sign, createHash, randomBytes } from 'node:crypto';
+import { createRequire } from 'node:module';
+import { pathToFileURL } from 'node:url';
+
+const [root, outputDir, executablePath] = process.argv.slice(2);
+const webDir = path.join(root, 'autobyteus-web');
+const serverDir = path.join(root, 'autobyteus-server-ts');
+const { attachToBrowserContext, attachToProbeProcess, ownerHeaders, probeNodeEnvironment, redactCredentials, withNodeCredential } =
+  await import(pathToFileURL(path.join(webDir, 'tests/e2e/fixtures/probe-node-access.mjs')).href);
+attachToProbeProcess();
+const { chromium } = createRequire(path.join(webDir, 'package.json'))('playwright-core');
+const { buildComputerProbePackage } = await import(pathToFileURL(path.join(serverDir, 'tests/fixtures/application-computers/build-package.mjs')).href);
+
+const evidence = { startedAt: new Date().toISOString(), result: 'Fail', steps: {}, browserErrors: [], cleanup: {}, error: null };
+const assert = (condition, message) => { if (!condition) throw new Error(message); };
+const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+const waitFor = async (description, fn, ms = 180000) => {
+  const deadline = Date.now() + ms;
+  let lastError;
+  while (Date.now() < deadline) {
+    try { const value = await fn(); if (value) return value; } catch (error) { lastError = error; }
+    await sleep(300);
+  }
+  throw new Error(`Timed out waiting for ${description}${lastError ? `: ${lastError.message}` : ''}`);
+};
+const choosePort = () => new Promise(resolve => {
+  const socket = net.createServer();
+  socket.listen(0, '127.0.0.1', () => { const { port } = socket.address(); socket.close(() => resolve(port)); });
+});
+const exited = child => child.exitCode !== null || child.signalCode !== null;
+const start = (command, args, cwd, env, logPath) => {
+  const log = createWriteStream(logPath, { flags: 'a' });
+  const child = spawn(command, args, { cwd, env, detached: true, stdio: ['ignore', 'pipe', 'pipe'] });
+  child.stdout.pipe(log); child.stderr.pipe(log);
+  return child;
+};
+const stop = async child => {
+  if (!child) return 'not-started';
+  if (!exited(child)) { try { process.kill(-child.pid, 'SIGTERM'); } catch { child.kill('SIGTERM'); } }
+  await Promise.race([new Promise(resolve => child.once('close', resolve)), sleep(10000)]);
+  if (!exited(child)) { try { process.kill(-child.pid, 'SIGKILL'); } catch { child.kill('SIGKILL'); } await sleep(1000); }
+  return exited(child) ? `terminated:${child.pid}` : `still-running:${child.pid}`;
+};
+
+let ownedRoot, backend, frontend, browser, catalog;
+mkdirSync(outputDir, { recursive: true });
+try {
+  ownedRoot = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), 'comp01-1001-')));
+  const dataRoot = path.join(ownedRoot, 'server-data');
+  for (const folder of ['logs', 'memory', 'temp_workspace']) await fs.mkdir(path.join(dataRoot, folder), { recursive: true });
+
+  // --- docker stand-ins -------------------------------------------------------------------------------------------
+  const engineDir = path.join(ownedRoot, 'engine');
+  const refuseDir = path.join(ownedRoot, 'no-docker');
+  for (const folder of [engineDir, refuseDir, path.join(engineDir, 'containers'), path.join(engineDir, 'config')]) mkdirSync(folder, { recursive: true });
+  const script = (file, lines) => { writeFileSync(file, `#!/bin/sh\n${lines.join('\n')}\n`); chmodSync(file, 0o755); };
+  const fakeDocker = path.join(engineDir, 'docker');
+  script(fakeDocker, [
+    `E='${engineDir}'`,
+    'printf \'%s\\n\' "$*" | cut -c1-300 >> "$E/calls.log"',
+    'last=""; name=""; previous=""',
+    'for a in "$@"; do [ "$previous" = "--name" ] && name="$a"; previous="$a"; last="$a"; done',
+    'case "$1" in',
+    '  run) : > "$E/containers/$name"; echo 0123456789abcdef ;;',
+    '  container) if [ -f "$E/containers/$last" ]; then echo 0123456789abcdef; else echo "Error: No such container: $last" >&2; exit 1; fi ;;',
+    '  image) echo sha256:0123456789abcdef ;;',
+    '  exec) echo \'{"webSocketDebuggerUrl":"ws://127.0.0.1:9/devtools"}\' ;;',
+    '  rm) rm -f "$E/containers/$last" ;;',
+    '  *) : ;;',
+    'esac',
+    'exit 0',
+  ]);
+  script(path.join(refuseDir, 'docker'), [
+    `printf '%s\\n' "$*" >> '${path.join(refuseDir, 'calls.log')}'`,
+    'echo "Cannot connect to the Docker daemon (this probe refuses)" >&2',
+    'exit 1',
+  ]);
+
+  // --- node ----------------------------------------------------------------------------------------------------------
+  const [backendPort, frontendPort, catalogPort] = await Promise.all([choosePort(), choosePort(), choosePort()]);
+  const backendUrl = `http://127.0.0.1:${backendPort}`;
+  const frontendUrl = `http://127.0.0.1:${frontendPort}`;
+  const catalogBase = `http://127.0.0.1:${catalogPort}`;
+  const keys = generateKeyPairSync('ed25519');
+  const files = new Map();
+  catalog = http.createServer((request, response) => {
+    const body = files.get(path.basename(new URL(request.url, catalogBase).pathname));
+    if (!body) { response.statusCode = 404; response.end(); return; }
+    response.end(body);
+  });
+  await new Promise(resolve => catalog.listen(catalogPort, '127.0.0.1', resolve));
+
+  const system = Object.fromEntries(['HOME', 'TMPDIR', 'USER', 'LOGNAME', 'LANG', 'SHELL']
+    .filter(key => process.env[key] !== undefined).map(key => [key, process.env[key]]));
+  const toolLog = path.join(outputDir, 'tool-calls.jsonl');
+  const backendEnv = {
+    ...system, PATH: `${refuseDir}:${process.env.PATH}`, DOCKER_HOST: `unix://${path.join(ownedRoot, 'none.sock')}`,
+    APP_ENV: 'development', AUTOBYTEUS_SERVER_HOST: backendUrl, AUTOBYTEUS_ALLOWED_ORIGINS: frontendUrl,
+    AUTOBYTEUS_TEMP_WORKSPACE_DIR: path.join(dataRoot, 'temp_workspace'),
+    AUTOBYTEUS_EXTENSIONS_CATALOG_URL: `${catalogBase}/extensions-catalog.json`,
+    AUTOBYTEUS_EXTENSIONS_CATALOG_PUBLIC_KEY: keys.publicKey.export({ type: 'spki', format: 'pem' }).toString(),
+    ANTIGRAVITY_CLI_COMMAND: path.join(serverDir, 'tests/fixtures/agy-failure-cli.mjs'), RUN_AGY_FAILURE_E2E: '1', AGY_FAKE_CASE: 'linked_skills',
+    AGY_FAKE_TOOL_LOG: toolLog, OLLAMA_HOSTS: 'http://127.0.0.1:9', LMSTUDIO_HOSTS: 'http://127.0.0.1:9',
+  };
+  await fs.writeFile(path.join(dataRoot, '.env'), ['APP_ENV=development', `AUTOBYTEUS_SERVER_HOST=${backendUrl}`].join('\n') + '\n');
+  backend = start(process.execPath, [path.join(serverDir, 'dist/app.js'), '--host', '127.0.0.1', '--port', String(backendPort), '--data-dir', dataRoot],
+    serverDir, withNodeCredential(backendEnv), path.join(outputDir, 'backend.log'));
+  await waitFor('backend health', async () => {
+    if (exited(backend)) throw new Error(`backend exited ${backend.exitCode}/${backend.signalCode}`);
+    return fetch(`${backendUrl}/rest/health`).then(response => response.ok).catch(() => false);
+  });
+  const rest = async (method, route, body) => {
+    const response = await fetch(`${backendUrl}/rest${route}`, { method, headers: ownerHeaders(body === undefined ? {} : { 'content-type': 'application/json' }), body: body === undefined ? undefined : JSON.stringify(body) });
+    const text = await response.text();
+    return { status: response.status, body: text ? JSON.parse(text) : null };
+  };
+  const graphql = async (query, variables = {}) => {
+    const response = await fetch(`${backendUrl}/graphql`, { method: 'POST', headers: ownerHeaders({ 'content-type': 'application/json' }), body: JSON.stringify({ query, variables }) });
+    const body = await response.json();
+    assert(!body.errors?.length, `GraphQL failed: ${JSON.stringify(body.errors)}`);
+    return body.data;
+  };
+
+  // --- the stand-in Computer Engine ---------------------------------------------------------------------------------
+  const listExtensions = refresh => graphql('query($refresh: Boolean!) { extensions(refreshCatalog: $refresh) { catalog platform extensions { id state enabled ready failureMessage } } }', { refresh }).then(data => data.extensions);
+  const platform = (await listExtensions(false)).platform;
+  const description = {
+    id: 'computer-engine', name: 'Computer Engine (test stand-in)', description: 'Answers a stand-in engine.', version: '1.0.0',
+    contractVersion: 10, offeredOn: 'every-node', platforms: [platform], provides: 'computer-engine',
+    agentTools: [{ name: 'open_probe_computer', description: 'Opens a temporary computer.', inputSchema: { type: 'object', properties: { text: { type: 'string', description: 'Unused.' } } } }],
+  };
+  const endpoint = { dockerCommand: fakeDocker, dockerHost: `unix://${path.join(engineDir, 'engine.sock')}`, dockerConfig: path.join(engineDir, 'config') };
+  const serverPart = `
+export default {
+  async install() {}, async start() {}, async stop() {},
+  async status() { return { ready: true, message: 'Stand-in engine' }; },
+  actions: { async start() { return ${JSON.stringify(endpoint)}; }, async stop() { return {}; } },
+  agentTools: {
+    async open_probe_computer(ctx, { run }) {
+      const created = await ctx.computers.create(run.id, { name: null, autobyteus: null, sharedFolders: [] });
+      return { content: [{ type: 'text', text: JSON.stringify(created) }] };
+    },
+  },
+};
+`;
+  const packageDir = path.join(ownedRoot, 'extension');
+  for (const [name, text] of Object.entries({ 'extension.json': JSON.stringify(description, null, 2), 'server/index.mjs': serverPart, 'ui/index.html': '<!doctype html><title>page</title><p>page</p>' })) {
+    mkdirSync(path.dirname(path.join(packageDir, name)), { recursive: true });
+    writeFileSync(path.join(packageDir, name), text);
+  }
+  const archive = path.join(ownedRoot, 'computer-engine-1.0.0.tar.gz');
+  execFileSync('tar', ['-czf', archive, '-C', packageDir, 'extension.json', 'server/index.mjs', 'ui/index.html'], { env: { ...process.env, COPYFILE_DISABLE: '1' } });
+  const bytes = readFileSync(archive);
+  files.set(path.basename(archive), bytes);
+  const catalogBytes = Buffer.from(JSON.stringify({ extensions: [{ ...description, packageUrl: `${catalogBase}/${path.basename(archive)}`, sha256: createHash('sha256').update(bytes).digest('hex') }] }));
+  files.set('extensions-catalog.json', catalogBytes);
+  files.set('extensions-catalog.json.sig', Buffer.from(sign(null, catalogBytes, keys.privateKey).toString('base64')));
+  assert((await listExtensions(true)).catalog === 'verified', 'the stand-in catalog verifies');
+  await graphql('mutation { installExtension(id: "computer-engine") { id state } }');
+  evidence.steps.engine = await waitFor('the stand-in engine installed', async () => {
+    const item = (await listExtensions(false)).extensions.find(entry => entry.id === 'computer-engine');
+    if (item?.state === 'installing' || item?.ready === null) return null;
+    assert(item?.state === 'installed' && item.enabled && item.ready, `engine: ${JSON.stringify(item)}`);
+    return item;
+  });
+
+  // --- the application with a Chinese name, whose agent opens a computer -------------------------------------------
+  const built = buildComputerProbePackage({ destination: path.join(ownedRoot, 'package'), name: 'Workshop Probe', extensionIds: ['computer-engine'] });
+  const manifestFile = path.join(built.applicationRoot ?? path.join(built.packageRoot, 'applications', 'computer-probe'), 'application.json');
+  writeFileSync(manifestFile, JSON.stringify({ ...JSON.parse(readFileSync(manifestFile, 'utf8')), translations: { 'zh-CN': { name: '工坊探针' } } }, null, 2));
+  await graphql('mutation($input: ImportApplicationPackageInput!) { importApplicationPackage(input: $input) { packageId } }', { input: { sourceKind: 'LOCAL_PATH', source: built.packageRoot } });
+  const application = (await graphql('{ listApplications { id localApplicationId name translations } }')).listApplications.find(entry => entry.localApplicationId === 'computer-probe');
+  evidence.steps.application = application;
+  const route = `/applications/${encodeURIComponent(application.id)}`;
+  assert((await rest('POST', `${route}/backend/ensure-ready`)).status === 200, 'the application backend is ready');
+  const pagePath = (await rest('GET', `${route}/page`)).body.pagePath;
+  const launched = await rest('POST', `${pagePath}/backend/queries/launchAgent`, { input: { launchRequestId: `comp01-${randomBytes(4).toString('hex')}`, text: 'CALL_TOOL:{"name":"open_probe_computer","arguments":{}}' } });
+  assert(launched.status === 200, `launchAgent: ${launched.status} ${JSON.stringify(launched.body)}`);
+  evidence.steps.toolCall = await waitFor('the tool call', async () => existsSync(toolLog) && JSON.parse(readFileSync(toolLog, 'utf8').split('\n').filter(Boolean).at(-1)));
+  evidence.steps.computers = await waitFor('the application computer, ready', async () => {
+    const view = (await rest('GET', '/computers')).body;
+    return view.computers.some(entry => entry.owner?.application && entry.state === 'ready') ? view.computers : null;
+  }, 90000);
+  const computer = evidence.steps.computers.find(entry => entry.owner?.application);
+  assert(computer.owner.application.name === 'Workshop Probe', `the recorded name is the manifest's: ${JSON.stringify(computer.owner.application)}`);
+
+  // --- the web app, as the desktop's own window ---------------------------------------------------------------------
+  frontend = start('corepack', ['pnpm', 'dev', '--host', '127.0.0.1', '--port', String(frontendPort)], webDir,
+    { ...system, PATH: process.env.PATH, NODE_ENV: 'development', BACKEND_NODE_BASE_URL: backendUrl,
+      AUTOBYTEUS_DEVELOPMENT_OWNER_CREDENTIAL: probeNodeEnvironment().AUTOBYTEUS_LAUNCH_OWNER_CREDENTIAL,
+      AUTOBYTEUS_DEVELOPMENT_FRONTEND_URL: frontendUrl }, path.join(outputDir, 'frontend.log'));
+  await waitFor('frontend', async () => {
+    if (exited(frontend)) throw new Error(`frontend exited ${frontend.exitCode}`);
+    return fetch(`${frontendUrl}/settings`).then(response => response.ok).catch(() => false);
+  }, 600000);
+  browser = await chromium.launch({ headless: true, executablePath, args: ['--no-sandbox', '--disable-dev-shm-usage'] });
+  const openWindow = async (language) => {
+    const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, locale: 'en-US', timezoneId: 'UTC' });
+    await attachToBrowserContext(context);
+    await context.addInitScript(({ mode, nodeUrl }) => {
+      if (window !== window.top) return;
+      localStorage.setItem('autobyteus.localization.preference-mode', mode);
+      const now = new Date().toISOString();
+      const known = {
+        getNodeRegistrySnapshot: async () => ({ version: 1, nodes: [{ id: 'embedded-local', name: 'Embedded Node', baseUrl: nodeUrl, nodeType: 'embedded', createdAt: now, updatedAt: now }] }),
+        getWindowContext: async () => ({ windowId: 1, entryId: 'embedded-local' }),
+        checkServerHealth: async () => ({ status: 'ok' }),
+        getServerStatus: async () => ({ status: 'running', baseUrl: nodeUrl, urls: {} }),
+        getNodeAccessStates: async () => ({ 'embedded-local': 'connected' }),
+        getAppLocale: async () => mode,
+      };
+      window.electronAPI = new Proxy(known, { get: (target, key) => (key in target ? target[key] : (String(key).startsWith('on') ? () => () => undefined : async () => undefined)) });
+    }, { mode: language, nodeUrl: frontendUrl });
+    const page = await context.newPage();
+    page.setDefaultTimeout(120000);
+    page.on('pageerror', error => evidence.browserErrors.push(`${language} pageerror: ${redactCredentials(error.message)}`));
+    page.on('console', message => { if (message.type() === 'error') evidence.browserErrors.push(`${language} console: ${redactCredentials(message.text())}`); });
+    return page;
+  };
+  const go = page => page.goto(`${frontendUrl}/settings?section=extensions`, { waitUntil: 'domcontentloaded', timeout: 180000 });
+  const bodyText = page => page.locator('body').innerText();
+  const warm = await openWindow('en');
+  await go(warm);
+  await warm.waitForTimeout(8000);
+  await warm.context().close();
+  evidence.warmupBrowserErrors = evidence.browserErrors.splice(0);
+
+  const look = async (language, expected, other) => {
+    const page = await openWindow(language);
+    await go(page); // The first screen of this window: Applications is never visited.
+    await page.locator('[data-testid="extension-card-computer-engine"]').waitFor();
+    await waitFor(`"${expected}" in the computer list`, async () => (await bodyText(page)).includes(expected), 90000);
+    const listText = await bodyText(page);
+    assert(!listText.includes(other), `"${other}" is shown in the ${language} list`);
+    const line = listText.split('\n').find(entry => entry.includes(expected));
+    await page.locator(`text=${expected}`).first().scrollIntoViewIfNeeded();
+    await page.screenshot({ path: path.join(outputDir, `COMP-01-list-${language}.png`) });
+
+    // A folder added to the Shared folders waits for an engine restart while a computer runs.
+    await page.locator('[data-testid="shared-folders-restart-now"]').click({ timeout: 90000 });
+    const dialog = page.locator('[data-testid="engine-restart-dialog"]');
+    await dialog.waitFor();
+    const question = (await dialog.innerText()).replace(/\s+/g, ' ').trim();
+    assert(question.includes(expected) && !question.includes(other), `restart question in ${language}: ${question}`);
+    await page.screenshot({ path: path.join(outputDir, `COMP-01-restart-${language}.png`) });
+    await page.context().close();
+    return { listLine: line, question };
+  };
+
+  const sharedDir = path.join(ownedRoot, 'shared-folder');
+  mkdirSync(sharedDir, { recursive: true });
+  const added = await rest('POST', '/shared-folders/added', { path: sharedDir, name: 'probe-shared' });
+  evidence.steps.sharedFolderAdded = added.status;
+  assert(added.status < 300, `add shared folder: ${added.status} ${JSON.stringify(added.body)}`);
+
+  evidence.steps.zh = await look('zh-CN', '工坊探针', 'Workshop Probe');
+  evidence.steps.en = await look('en', 'Workshop Probe', '工坊探针');
+  evidence.steps.computersAfter = (await rest('GET', '/computers')).body.computers.map(entry => ({ state: entry.state, owner: entry.owner }));
+  evidence.steps.fakeDockerCalls = readFileSync(path.join(engineDir, 'calls.log'), 'utf8').split('\n').filter(Boolean).map(line => line.split(' ')[0]);
+  evidence.steps.refusedDockerCalls = existsSync(path.join(refuseDir, 'calls.log')) ? readFileSync(path.join(refuseDir, 'calls.log'), 'utf8').split('\n').filter(Boolean) : [];
+  assert(evidence.browserErrors.length === 0, `browser errors: ${evidence.browserErrors.join(' | ')}`);
+  evidence.result = 'Pass';
+} catch (error) {
+  evidence.error = redactCredentials(String(error?.stack ?? error));
+  process.exitCode = 1;
+} finally {
+  try { await browser?.close(); evidence.cleanup.browser = 'closed'; } catch (error) { evidence.cleanup.browserError = error.message; }
+  evidence.cleanup.frontend = await stop(frontend);
+  evidence.cleanup.backend = await stop(backend);
+  if (catalog) await new Promise(resolve => catalog.close(resolve));
+  if (ownedRoot) { await fs.rm(ownedRoot, { recursive: true, force: true }); evidence.cleanup.root = existsSync(ownedRoot) ? 'left' : 'removed'; }
+  writeFileSync(path.join(outputDir, 'comp01-result.json'), `${redactCredentials(JSON.stringify(evidence, null, 2))}\n`);
+  console.log(evidence.result, evidence.error ?? '');
+}

@@ -20,6 +20,7 @@ export const GetAgentDefinitions = gql`
       lifecycleProcessorNames
       skillNames
       skillScope
+      extensionIds
       ownershipScope
       ownerTeamId
       ownerTeamName

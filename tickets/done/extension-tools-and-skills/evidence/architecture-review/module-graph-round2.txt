@@ -1,0 +1,9 @@
+Round 2, 5e77d09f71: evidence/module-graph-sr002.mjs with more planned edges added to its list: standalone-application-host, compositions and agent-definition -> extensions; compositions and api -> declared-agent-tools.
+BASE cyclic groups [ 79, 2 ] two-way pairs 62 extensions in cycle false
+extensions imports distribution
+PLANNED cyclic groups [ 79, 2 ] two-way pairs 62 extensions in cycle false
+new pairs none
+PLANNED without extensions->skills cyclic groups [ 79, 2 ] two-way pairs 62 extensions in cycle false
+BASE minus desktop-control cyclic groups [ 79, 2 ] two-way pairs 62 extensions in cycle false
+END STATE cyclic groups [ 79, 2 ] two-way pairs 62 extensions in cycle false
+END STATE without extensions->skills cyclic groups [ 79, 2 ] two-way pairs 62 extensions in cycle false

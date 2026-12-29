@@ -1,5 +1,5 @@
-import agentRuntimesSettingsEn from '~/localization/messages/en/agentRuntimesSettings'
 import en from '~/localization/messages/en/applications'
+import zh from '~/localization/messages/zh-CN/applications'
 import type {
   ApplicationConfigurationView,
   ApplicationLaunchConfigurationView,
@@ -7,6 +7,7 @@ import type {
   ApplicationLaunchSlotView,
 } from '@autobyteus/application-sdk-contracts'
 import { parseApplicationConfigurationFields } from '@autobyteus/application-sdk-contracts'
+import type { ApplicationConversationSwitches } from '@autobyteus/agent-presentation-contracts'
 
 /** A catalog as a translate function: keys resolve to its texts, `{{name}}` to the parameters; a missing key throws. */
 export const translateWith = (catalog: Record<string, string>) => (key: string, params: Record<string, string | number> = {}): string => {
@@ -16,7 +17,10 @@ export const translateWith = (catalog: Record<string, string>) => (key: string, 
 }
 
 /** The English catalog as the page's translate function: keys resolve to the approved texts (autobyteus-55 TXT-*). */
-export const tEn = translateWith({ ...agentRuntimesSettingsEn, ...en } as Record<string, string>)
+export const tEn = translateWith(en as Record<string, string>)
+
+/** The Chinese catalog, for a spec that renders the page in Chinese (autobyteus-86). */
+export const tZh = translateWith(zh as Record<string, string>)
 
 /**
  * Makes the template's `$t` (a global mock in `tests/setup/localization.ts` that humanizes the key) resolve to the approved
@@ -38,16 +42,6 @@ export const REST = 'http://127.0.0.1:43123/rest'
 
 const bundleAgent = (localId: string) => ({ source: 'bundle', kind: 'AGENT', localId }) as const
 const bundleTeam = (localId: string) => ({ source: 'bundle', kind: 'AGENT_TEAM', localId }) as const
-
-export const signedOutIssue = (slotKey: string, runtimeKind = 'codex_app_server', memberAddress: string | null = null): ApplicationLaunchIssue => ({
-  severity: 'blocking',
-  scope: 'HOST_CAPABILITY',
-  code: 'RUNTIME_AUTHENTICATION_UNAVAILABLE',
-  slotKey,
-  memberAddress,
-  message: 'Codex App Server authentication is unavailable: no logged-in account.',
-  cause: { kind: 'SIGN_IN_REQUIRED', runtimeKind },
-} as ApplicationLaunchIssue)
 
 /** One entry as the launch view returns it: the application's own agent (or team, with one member `/writer`), named `name`. */
 export const slotViewFixture = (
@@ -122,14 +116,20 @@ export type FakeNode = {
   setLaunchView: (view: ApplicationLaunchConfigurationView) => void
   /** Makes the next request whose `METHOD path` starts with `route` fail with `detail`. */
   failNext: (route: string, detail: string) => void
+  /** What a PUT or DELETE says happened to the conversations already there, from now on (none until set). */
+  setConversationSwitches: (switches: ApplicationConversationSwitches) => void
 }
 
-/** A fake node for one application: serves the launch view and the settings; PUT and DELETE answer with the current views. */
+/**
+ * A fake node for one application: serves the launch view and the settings; a PUT or DELETE of an agent or team answers
+ * with the current view and what happened to the conversations.
+ */
 export const createFakeNode = (vi: typeof import('vitest').vi, initial: { launch: ApplicationLaunchConfigurationView; settings: ApplicationConfigurationView }): FakeNode => {
   let launch = initial.launch
   const settings = initial.settings
   const log: string[] = []
   const failures: Array<{ route: string; detail: string }> = []
+  let conversationSwitches: ApplicationConversationSwitches = { switched: 0, notStarted: [], notSwitched: [] }
   // A fresh object for every answer, as a real response body parses to.
   const json = (body: unknown) => ({ ok: true, status: 200, json: async () => JSON.parse(JSON.stringify(body)) as unknown })
   const fetch = vi.fn(async (url: string, init?: RequestInit) => {
@@ -143,7 +143,9 @@ export const createFakeNode = (vi: typeof import('vitest').vi, initial: { launch
     }
     if (route === 'GET /execution-resource-configurations') return json(launch)
     if (route === 'GET /configuration' || route === 'PUT /configuration') return json(settings)
-    if (route.startsWith('PUT /execution-resource-configurations/') || route.startsWith('DELETE /execution-resource-configurations/')) return json(launch)
+    if (route.startsWith('PUT /execution-resource-configurations/') || route.startsWith('DELETE /execution-resource-configurations/')) {
+      return json({ ...launch, conversationSwitches })
+    }
     throw new Error(`unexpected request ${route}`)
   })
   return {
@@ -151,29 +153,6 @@ export const createFakeNode = (vi: typeof import('vitest').vi, initial: { launch
     requests: () => [...log],
     setLaunchView: (view) => { launch = view },
     failNext: (route, detail) => { failures.push({ route, detail }) },
-  }
-}
-
-/**
- * A fake `useAgentRuntimes` (Studio's runtime reading and sign-in): the rows it reports, the calls made to it, and a way to
- * announce a finished sign-in. Used through `vi.mock('~/composables/settings/useAgentRuntimes', ...)`.
- */
-export type FakeRuntimeRow = { runtimeKind: string; signInRoute?: 'BROWSER' | 'COMMAND' | null; operation?: { kind: string; state: string } | null }
-
-export const createFakeAgentRuntimes = (vue: typeof import('vue'), vi: typeof import('vitest').vi) => {
-  const runtimes = vue.shallowRef<FakeRuntimeRow[] | null>(null)
-  const announcements = vue.shallowRef<Array<{ kind: string; runtimeKind: string }>>([])
-  const signInBrowserAvailable = vue.ref(true)
-  const calls: string[] = []
-  const refresh = vi.fn(async () => { calls.push('refresh') })
-  /** Resolves whether the node started the sign-in, as `useAgentRuntimes` does. */
-  const signIn = vi.fn(async (runtimeKind: string) => { calls.push(`signIn:${runtimeKind}`); return true })
-  const cancelSignIn = vi.fn(async (runtimeKind: string) => { calls.push(`cancel:${runtimeKind}`) })
-  return {
-    state: { runtimes, announcements, signInBrowserAvailable, refresh, signIn, cancelSignIn },
-    calls,
-    /** The rows the node reports from now on (a first reading having happened). */
-    report: (rows: FakeRuntimeRow[]) => { runtimes.value = rows },
-    announceSignedIn: (runtimeKind: string) => { announcements.value = [{ kind: 'signedIn', runtimeKind }] },
+    setConversationSwitches: (switches) => { conversationSwitches = switches },
   }
 }

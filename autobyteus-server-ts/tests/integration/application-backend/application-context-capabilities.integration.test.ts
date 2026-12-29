@@ -607,6 +607,7 @@ describe("Application context capability integration", () => {
       computers: { removeBindingComputers: async () => [] },
       queue: new ApplicationBindingOperationQueue(),
       continuation: {} as never,
+      launchSaveService: {} as never,
     });
 
     engineRuntime = createApplicationEngineTestRuntime({

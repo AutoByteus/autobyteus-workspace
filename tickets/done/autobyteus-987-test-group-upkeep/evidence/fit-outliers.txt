@@ -1,0 +1,464 @@
+410
+## acp-runtime
+   S/tests/unit/agent-execution/backends/acp/acp-missing-session.test.ts own 0 deepseek-runtime:1 grok-runtime:1
+   S/tests/unit/agent-execution/backends/acp/acp-provider-started-turns.test.ts own 0 deepseek-runtime:1
+## agent-definitions
+   S/tests/e2e/agent-definitions/agent-definitions/agent-definitions-graphql.e2e.test.ts own 0 teams:1
+   S/tests/e2e/agent-definitions/agent-definitions/agent-semantic-memory.e2e.test.ts own 0 memory:1 memory-sync:1
+   S/tests/e2e/agent-definitions/agent-definitions/definition-avatars-github.e2e.test.ts own 0 skills:2 agent-packages:1 extensions:1
+   S/tests/unit/api/rest/agent-definitions/definition-avatars.test.ts own 0 agent-packages:1
+   W/components/workspace/agent/__tests__/agent-definitions/AgentEventMonitor.personAvatar.spec.ts own 0 workspaces:2 file-explorer:1 run-history:1
+   W/stores/__tests__/agent-definitions/definitionMutationCache.spec.ts own 0 orgs:1
+   W/utils/catalog/__tests__/agent-definitions/agentDefinitionOriginGroups.spec.ts own 0 llm-providers:1
+## agent-packages
+   S/tests/unit/agent-package-definitions/application-package-list-isolation.test.ts own 0 app-catalog:2
+   S/tests/unit/agent-packages/github-repository-source.test.ts own 0 extensions:1
+   S/tests/unit/api/graphql/types/agent-packages/reload-agent-package-definitions.test.ts own 0 agent-definitions:1
+## agent-runs
+   S/tests/e2e/agent/agent-command-correlated-status.e2e.test.ts own 0 streaming:4 run-history:1 runtime-availability:1
+   S/tests/e2e/agent/standalone-error-termination-lifecycle.e2e.test.ts own 0 run-history:4 remote-collaboration:1 runtime-availability:1
+   S/tests/e2e/run-events/usage-limit-switch-built-server.e2e.test.ts own 0 run-history:1
+   S/tests/e2e/runtime/agent-runs/agent-runtime-graphql.e2e.test.ts own 0 codex-runtime:1 streaming:1 skills:1
+   S/tests/e2e/runtime/agent-runs/all-runtime-send-message-matrix.e2e.test.ts own 0 runtime-availability:1
+   S/tests/integration/agent-execution/agent-runs/agent-run-manager.integration.test.ts own 0 agent-tools:1 runtime-availability:1
+   S/tests/integration/agent-execution/agent-runs/agent-run-manager.memory-layout.real.integration.test.ts own 0 agent-definitions:1 autobyteus-runtime:1
+   S/tests/integration/agent-execution/agent-runs/agent-run-prompt-fallback.integration.test.ts own 0 agent-definitions:2 autobyteus-runtime:1 agent-packages:1
+   S/tests/integration/agent-execution/agent-runs/agent-run-service.integration.test.ts own 0 run-history:2 runtime-availability:1
+   S/tests/integration/agent/agent-status-websocket.integration.test.ts own 0 streaming:2 runtime-availability:1
+   S/tests/integration/agent/agent-websocket.integration.test.ts own 0 streaming:3 run-history:1 runtime-availability:1
+   S/tests/unit/agent-execution/agent-runs/agent-api-status-projectors.test.ts own 0 autobyteus-runtime:1 claude-runtime:1 codex-runtime:1
+   S/tests/unit/agent-execution/agent-runs/agent-run-command-coordinator.test.ts own 0 runtime-availability:1
+   S/tests/unit/agent-execution/agent-runs/agent-run-create-service.test.ts own 0 runtime-availability:1
+   S/tests/unit/agent-execution/agent-runs/agent-run-create-undo.test.ts own 0 run-history:2 agent-definitions:1 runtime-availability:1
+   S/tests/unit/agent-execution/agent-runs/agent-run-empty-never-started-removal.test.ts own 0 run-history:3 agent-definitions:1 runtime-availability:1
+   S/tests/unit/agent-execution/agent-runs/agent-run-event-time.test.ts own 0 collaboration:4 memory:2 teams:2
+   S/tests/unit/agent-execution/agent-runs/agent-run-input-row-order-runtimes.test.ts own 0 claude-runtime:6 codex-runtime:6 antigravity-runtime:5
+   S/tests/unit/agent-execution/agent-runs/agent-run-input-row-order.test.ts own 0 collaboration:4 teams:1 restart-resume:1
+   S/tests/unit/agent-execution/agent-runs/agent-run-manager.test.ts own 0 collaboration:4 node-access:3 agent-tools:1
+   S/tests/unit/agent-execution/agent-runs/agent-run-provisioning-service.test.ts own 0 run-history:1 runtime-availability:1
+   S/tests/unit/agent-execution/agent-runs/agent-run-restore-service.test.ts own 0 run-history:1 runtime-availability:1
+   S/tests/unit/agent-execution/agent-runs/agent-run-status-projection-service.test.ts own 0 run-history:1 runtime-availability:1
+   S/tests/unit/agent-execution/agent-runs/agent-run-termination-service.test.ts own 0 codex-runtime:2 runtime-availability:1
+   S/tests/unit/agent-execution/agent-runs/input-shown-preface.test.ts own 0 memory:4 collaboration:2 run-history:2
+   S/tests/unit/agent-execution/agent-runs/owner-and-routed-stop.test.ts own 0 runtime-availability:2 teams:1
+   S/tests/unit/agent-execution/agent-runs/platform-notice-identity.test.ts own 0 collaboration:1 memory:1 background-tasks:1
+   S/tests/unit/agent-execution/agent-runs/process-run-supervisor-ownership.test.ts own 0 teams:5 memory:2 orgs:2
+   S/tests/unit/agent-execution/agent-runs/root-recovery-command.test.ts own 0 collaboration:4 streaming:3
+   S/tests/unit/agent-execution/agent-runs/standalone-agent-run-lifecycle-service.test.ts own 0 llm-providers:2 run-history:2 runtime-availability:1
+   S/tests/unit/agent-execution/agent-runs/standalone-session-renewal.test.ts own 0 memory:2 run-history:2 runtime-availability:1
+   S/tests/unit/agent-execution/agent-runs/standalone-stopped-run-selection-updater.test.ts own 0 run-history:1 runtime-availability:1
+   S/tests/unit/agent-execution/events/agent-runs/agent-segment-lifecycle-event-transformer.test.ts own 0 runtime-availability:1
+   S/tests/unit/agent-execution/events/agent-runs/lifecycle-status-event-transformer.test.ts own 0 runtime-availability:1
+   S/tests/unit/agent-execution/events/agent-runs/turn-failures.test.ts own 0 collaboration:3 teams:1 runtime-availability:1
+   S/tests/unit/agent-execution/prompt/agent-runs/carpenter-prompt-composer.test.ts own 0 agent-definitions:1
+   S/tests/unit/agent-execution/shared/agent-runs/runtime-agent-tool-exposure.test.ts own 0 collaboration:1
+   S/tests/unit/agent-execution/shared/agent-runs/task-tool-runtime-parity.test.ts own 0 agent-tools:4 collaboration:1 agent-definitions:1
+   S/tests/unit/agent-execution/turn-failures/lazy-failure-flag.test.ts own 0 teams:4 collaboration:2 run-history:1
+   S/tests/unit/agent-execution/turn-failures/status-carriers.test.ts own 0 collaboration:1 memory:1 teams:1
+   S/tests/unit/standalone-agent-run-root/agent-runs/closed-task-input-fence.test.ts own 0 collaboration:2 run-history:1
+   S/tests/unit/standalone-agent-run-root/agent-runs/closure-stop-during-delivery.test.ts own 0 collaboration:4
+   S/tests/unit/standalone-agent-run-root/agent-runs/standalone-agent-run-root.test.ts own 0 collaboration:3
+   W/components/workspace/agent/__tests__/agent-runs/AgentEventMonitor.remoteRunFiles.spec.ts own 0 workspaces:2 file-explorer:1 run-history:1
+   W/components/workspace/agent/__tests__/agent-runs/AgentEventMonitor.spec.ts own 0 workspaces:1
+   W/services/eventMonitor/__tests__/agent-runs/recentEventMonitorWindow.clockOrder.spec.ts own 1 streaming:3 agent-runs:1
+   W/services/rootExecution/__tests__/rootExecutionViewState.spec.ts own 0 collaboration:2 orgs:1
+   W/services/runOpen/__tests__/teamStreamAutoRecovery.integration.spec.ts own 1 streaming:3 run-history:2 collaboration:1
+   W/stores/__tests__/agent-runs/activeContextStore.spec.ts own 0 workspaces:1
+   W/stores/__tests__/agent-runs/agentRunStore.spec.ts own 0 streaming:1 composer:1 run-history:1
+## agent-runtimes-page
+   W/composables/settings/__tests__/useAgentRuntimes.readOnly.spec.ts own 0 settings:1
+## agent-tools
+   S/tests/unit/agent-tools/project-tasks/project-task-business-results.test.ts own 2 projects:8 collaboration:2 agent-tools:2
+   S/tests/unit/agent-tools/project-tasks/project-task-comments-tools.test.ts own 2 projects:8 agent-tools:2 collaboration:1
+   S/tests/unit/agent-tools/project-tasks/project-task-keys-tools.test.ts own 1 projects:7 collaboration:1 agent-tools:1
+   S/tests/unit/agent-tools/project-tasks/project-task-parts-tools.test.ts own 2 projects:8 agent-tools:2 collaboration:1
+## antigravity-runtime
+   S/tests/agent-work-journal/rendering/antigravity-runtime/antigravity-mcp-schema-reads.test.ts own 0 runtime-availability:1
+   S/tests/agent-work-journal/rendering/antigravity-runtime/antigravity-read-file-and-spills.test.ts own 0 runtime-availability:1
+   S/tests/agent-work-journal/rendering/antigravity-runtime/antigravity-tool-result-content.test.ts own 0 runtime-availability:1
+   S/tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts own 0 agent-definitions:1
+   S/tests/e2e/runtime/antigravity-runtime/agy-native-image-app-chat.e2e.test.ts own 0 agent-definitions:1
+   S/tests/e2e/runtime/antigravity-runtime/agy-team-inter-agent-roundtrip.e2e.test.ts own 0 teams:1 run-history:1
+   S/tests/unit/agent-execution/backends/antigravity/agy-configured-skill-linker.test.ts own 1 skills:5 agent-definitions:1 antigravity-runtime:1
+   S/tests/unit/agent-execution/backends/antigravity/agy-mcp-team-live.test.ts own 1 collaboration:3 antigravity-runtime:1 agent-tools:1
+   S/tests/unit/runtime-management/antigravity/antigravity-cli-capability.test.ts own 1 runtime-availability:3 llm-providers:1 antigravity-runtime:1
+## app-catalog
+   S/tests/integration/application-packages/application-reinstall.integration.test.ts own 0 node-access:1
+   W/stores/__tests__/app-catalog/applicationPackagesStore.spec.ts own 0 app-pages:1
+## app-config
+   S/tests/e2e/runtime/app-config/application-import-codex-launch.e2e.test.ts own 0 memory:2
+## app-pages
+   S/tests/e2e/applications/app-pages/application-required-extensions.e2e.test.ts own 0 extensions:1
+   S/tests/unit/api/graphql/types/app-pages/application-resolver-unavailable.test.ts own 0 app-catalog:3
+   S/tests/unit/api/rest/app-pages/application-page-agent-conversations.test.ts own 0 app-runtime:3 run-history:1
+   S/tests/unit/api/rest/app-pages/application-page-computers.test.ts own 0 app-runtime:2 computers:1
+   S/tests/unit/api/rest/app-pages/application-page-phone-pass.test.ts own 0 node-access:2 app-runtime:1 computers:1
+   S/tests/unit/api/rest/app-pages/application-pages.test.ts own 0 app-runtime:1 computers:1
+   S/tests/unit/api/rest/app-pages/application-required-extensions.test.ts own 0 app-runtime:2
+   S/tests/unit/api/websocket/app-pages/application-page-computer-desktop.test.ts own 0 computers:2 node-access:1
+   S/tests/unit/api/websocket/app-pages/running-applications.test.ts own 0 app-runtime:1 node-access:1
+   W/components/settings/__tests__/app-pages/ApplicationRunsCard.spec.ts own 0 settings:1 run-history:1
+   W/tests/e2e/app-pages/application-links-desktop-probe.mjs own 0 build-release:2
+## app-runtime
+   S/tests/integration/application-backend/application-worker-stack-report.integration.test.ts own 0 app-catalog:1
+   S/tests/integration/application-backend/studio-agent-tools-listener.integration.test.ts own 0 collaboration:1
+   S/tests/unit/application-orchestration/application-run-failure-reporting.test.ts own 0 runtime-availability:1
+   S/tests/unit/application-orchestration/application-tools-after-error.test.ts own 0 runtime-availability:1
+   S/tests/unit/application-orchestration/observed-run-lifecycle.test.ts own 0 runtime-availability:2
+   S/tests/unit/application-storage/application-platform-state-store.test.ts own 0 app-catalog:1
+   S/tests/unit/services/agent-streaming/app-runtime/application-run-status-sd01.test.ts own 0 streaming:3 run-history:1
+   S/tests/unit/standalone-application-host/host-session-renewal-wiring.test.ts own 0 memory:3 run-history:2 teams:1
+## autobyteus-runtime
+   S/tests/e2e/runtime/autobyteus-runtime/autobyteus-anthropic-prompt-caching-live.e2e.test.ts own 0 node-access:1
+   S/tests/e2e/runtime/autobyteus-runtime/autobyteus-busy-agent-message.e2e.test.ts own 0 collaboration:1 agent-tools:1
+   S/tests/e2e/runtime/autobyteus-runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts own 0 node-access:1
+   S/tests/e2e/runtime/autobyteus-runtime/autobyteus-pinned-media-built-server.e2e.test.ts own 0 memory-sync:1
+   S/tests/e2e/runtime/autobyteus-runtime/autobyteus-team-runtime-graphql.e2e.test.ts own 0 run-history:1
+   S/tests/unit/agent-execution/backends/autobyteus/autobyteus-agent-run-backend-factory.test.ts own 1 collaboration:3 agent-tools:3 agent-definitions:1
+## background-tasks
+   S/tests/unit/agent-execution/background-tasks/agent-run-background-task-status.test.ts own 0 antigravity-runtime:4 autobyteus-runtime:1 runtime-availability:1
+   W/components/progress/__tests__/background-tasks/BackgroundTaskPanel.inspection.spec.ts own 0 conversation-view:1
+   W/components/progress/__tests__/background-tasks/BackgroundTaskPanel.spec.ts own 0 conversation-view:1
+   W/composables/__tests__/background-tasks/useBackgroundTaskPanelView.spec.ts own 0 agent-runs:1
+## claude-runtime
+   S/tests/e2e/runtime/claude-runtime/claude-self-started-turn-lifecycle.e2e.test.ts own 0 memory:1
+   S/tests/e2e/runtime/claude-runtime/claude-team-inter-agent-roundtrip.e2e.test.ts own 0 run-history:1
+   S/tests/integration/services/claude-runtime/claude-model-catalog.integration.test.ts own 0 llm-providers:1
+   W/components/settings/__tests__/claude-runtime/ClaudeRuntimeCard.spec.ts own 0 settings:1
+## codex-runtime
+   S/tests/e2e/runtime/codex-runtime/codex-agent-tools-empty-list.e2e.test.ts own 1 agent-tools:10 collaboration:1 codex-runtime:1
+   S/tests/e2e/runtime/codex-runtime/codex-team-inter-agent-roundtrip.e2e.test.ts own 0 run-history:1
+   W/components/settings/__tests__/codex-runtime/CodexFullAccessCard.spec.ts own 0 settings:1
+## collaboration
+   S/tests/e2e/projects/collaboration/daily-assistant-collaborator.e2e.test.ts own 0 agent-definitions:1
+   S/tests/integration/api/collaboration/team-communication-api.integration.test.ts own 2 run-history:8 collaboration:2 teams:1
+   S/tests/integration/collaboration-definition-admission/org-owned-team-local-agent.test.ts own 1 orgs:5 teams:3 app-catalog:2
+   S/tests/unit/agent-collaboration/collaboration/member-session-renewal.test.ts own 0 teams:2 runtime-availability:1
+   S/tests/unit/agent-collaboration/execution/services/root-restore-admission.test.ts own 0 orgs:1 teams:1 run-history:1
+   S/tests/unit/api/graphql/collaboration/collaboration-participant-messages.test.ts own 2 run-history:6 collaboration:2 orgs:1
+   S/tests/unit/api/rest/collaboration/collaboration-message-references.test.ts own 0 run-history:1
+   S/tests/unit/collaboration-definition-admission/application-team-start-admission.test.ts own 0 app-catalog:3 teams:1 runtime-availability:1
+   S/tests/unit/collaboration-definition-admission/definition-authoring.test.ts own 0 orgs:3 teams:3 app-catalog:1
+   S/tests/unit/collaboration-definition-admission/optional-avatar-config.test.ts own 0 agent-definitions:1 orgs:1 teams:1
+   S/tests/unit/collaboration-definition-admission/optional-avatar-placement.test.ts own 0 orgs:3 teams:2 agent-definitions:1
+   S/tests/unit/collaboration-definition-admission/org-avatar-delete.test.ts own 0 orgs:2
+   S/tests/unit/collaboration-definition-admission/org-local-roundtrip.test.ts own 0 orgs:3 agent-definitions:2 teams:2
+   S/tests/unit/collaboration-definition-admission/tolerant-team-package-reading.test.ts own 0 teams:2 app-catalog:1
+   S/tests/unit/services/agent-streaming/collaboration/peer-run-stream-session.test.ts own 0 streaming:1
+   W/components/workspace/collaboration/__tests__/CollaborationMessageReferenceViewer.spec.ts own 0 workspaces:1 file-explorer:1 remote-access:1
+   W/components/workspace/collaboration/__tests__/CollaborationMessagesPanel.spec.ts own 0 workspaces:2 orgs:1
+   W/components/workspace/collaboration/__tests__/CollaborationOverviewPanel.spec.ts own 0 workspaces:1
+   W/stores/__tests__/collaboration/delegatedLaunchDraftStore.spec.ts own 0 run-settings:3 agent-runs:1
+   W/stores/__tests__/collaboration/delegatedRunsNotListed.spec.ts own 0 run-history:1 workspaces:1
+   W/stores/__tests__/collaboration/delegatedRunsStore.spec.ts own 1 agent-runs:3 collaboration:1 composer:1
+   W/stores/__tests__/collaboration/taskWorkerTaskStore.spec.ts own 0 projects:1
+## compaction
+   S/tests/e2e/runtime/compaction/autobyteus-compaction-cache-reuse-live.e2e.test.ts own 0 node-access:1
+   S/tests/e2e/secret-management/compaction/real-e2e-compaction-quality.e2e.test.ts own 0 autobyteus-runtime:1
+   S/tests/unit/agent-execution/compaction/compaction-presentation.test.ts own 0 collaboration:2
+   W/components/progress/__tests__/compaction/CompactionActivityItem.spec.ts own 0 conversation-view:1
+   W/components/settings/__tests__/compaction/CompactionConfigCard.spec.ts own 0 settings:1
+   W/components/settings/__tests__/compaction/ServerSettingsCompactionFailure.spec.ts own 0 settings:1
+   W/components/workspace/agent/__tests__/compaction/AgentCompactionLiveFlow.spec.ts own 0 streaming:2 workspaces:1
+   W/components/workspace/agent/__tests__/compaction/CompactionStatusRow.spec.ts own 0 workspaces:1
+   W/services/eventMonitor/__tests__/compaction/compactionCardPlacement.spec.ts own 0 streaming:4 agent-runs:1
+   W/stores/__tests__/compaction/agentRootCompactionIntegration.spec.ts own 0 collaboration:1 streaming:1 run-history:1
+   W/stores/__tests__/compaction/nativeCompactionActivity.spec.ts own 0 conversation-view:1 streaming:1
+   W/stores/__tests__/compaction/nativeCompactionTermination.spec.ts own 0 streaming:3 run-history:1
+   W/stores/__tests__/compaction/nativeOrgCompactionTermination.spec.ts own 0 streaming:2 remote-access:2 conversation-view:1
+## composer
+   W/components/chat/__tests__/composer/ChatDraftRows.spec.ts own 0 conversation-view:2 workspaces:1
+   W/components/chat/__tests__/composer/chatComposerMenus.spec.ts own 0 conversation-view:1 skills:1
+   W/stores/__tests__/composer/chatDraftStore.spec.ts own 0 workspaces:1 conversation-view:1 run-settings:1
+## computers
+   S/tests/e2e/computers/computer-engine-live.e2e.test.ts own 0 extensions:1
+   S/tests/e2e/node-desktop/node-desktop-routes.e2e.test.ts own 2 remote-access:8 computers:2 updates:1
+   W/components/settings/__tests__/computers/DockerNodeStartGuideCard.spec.ts own 0 settings:1
+   W/components/settings/sharedFolders/__tests__/EngineRestartDialog.spec.ts own 0 settings:1 extensions:1
+   W/components/settings/sharedFolders/__tests__/SharedFolderRow.spec.ts own 0 settings:1
+   W/components/settings/sharedFolders/__tests__/SharedRoot.spec.ts own 0 settings:2
+   W/components/workspace/tools/__tests__/computers/ComputersPanel.spec.ts own 0 workspaces:1
+   W/components/workspace/tools/__tests__/computers/DesktopTile.spec.ts own 0 workspaces:1
+   W/composables/__tests__/computers/useVncSession.spec.ts own 0 node-access:1 remote-access:1
+   W/stores/__tests__/computers/managedComputersStore.spec.ts own 0 extensions:1
+   W/utils/__tests__/computers/computersClient.spec.ts own 0 remote-access:1
+   W/utils/__tests__/computers/desktopStreamClient.spec.ts own 0 remote-access:1
+## context-files
+   S/tests/integration/api/rest/context-files/upload-file.integration.test.ts own 0 user-files:1
+## conversation-view
+   W/components/workspace/__tests__/TargetConversationReadOnly.spec.ts own 0 workspaces:2
+   W/components/workspace/agent/__tests__/conversation-view/AgentConversationFeed.spec.ts own 0 workspaces:1 streaming:1
+   W/components/workspace/agent/__tests__/conversation-view/AgentEventMonitor.messageSender.spec.ts own 0 workspaces:2 streaming:1 file-explorer:1
+   W/services/__tests__/conversation-view/highlightService.fences.spec.ts own 0 agent-runs:1
+   W/services/__tests__/conversation-view/mermaidService.spec.ts own 0 agent-runs:1
+## deepseek-runtime
+   S/tests/e2e/runtime/deepseek-runtime/deepseek-harness-collaboration-live.e2e.test.ts own 0 teams:1
+   S/tests/e2e/runtime/deepseek-runtime/deepseek-harness-live.e2e.test.ts own 0 node-access:4 app-runtime:1
+   S/tests/e2e/runtime/deepseek-runtime/deepseek-harness-scripted-provider.e2e.test.ts own 0 acp-runtime:1 node-access:1
+   S/tests/unit/agent-execution/backends/deepseek-harness/deepseek-harness-acp-run.test.ts own 1 acp-runtime:5 agent-definitions:2 node-access:2
+   W/utils/__tests__/deepseek-runtime/deepseekHarnessRuntimePresentation.spec.ts own 0 settings:1 conversation-view:1
+## desktop-shell
+   W/components/workspace/tools/__tests__/desktop-shell/BrowserPanel.spec.ts own 0 workspaces:1
+   W/tests/e2e/desktop-shell/electron-launch-profile-probe.mjs own 0 build-release:3
+   W/tests/integration/desktop-shell/isolated-launch-marker.integration.test.ts own 0 build-release:1
+## extensions
+   S/tests/e2e/integrations/github-private-repository-docker-node.e2e.test.ts own 0 node-access:1
+   S/tests/e2e/integrations/github-private-repository-graphql.e2e.test.ts own 1 agent-packages:4 collaboration:2 agent-definitions:1
+   W/components/settings/extensions/__tests__/PrivateNetworkBlockedNotice.spec.ts own 0 settings:1
+   W/stores/__tests__/extensions/phoneDictation.spec.ts own 0 streaming:1 composer:1 remote-access:1
+   W/tests/integration/extensions/composer-voice-lifetime.integration.test.ts own 1 composer:5 extensions:1
+## file-explorer
+   S/tests/e2e/file-explorer/file-explorer-graphql.e2e.test.ts own 0 workspaces:1
+   S/tests/e2e/file-explorer/file-explorer-websocket-lifecycle.e2e.test.ts own 0 workspaces:1
+   S/tests/e2e/file-explorer/file-operations-graphql.e2e.test.ts own 0 workspaces:1
+   S/tests/e2e/file-explorer/search-content-http.e2e.test.ts own 0 workspaces:1
+   S/tests/e2e/file-explorer/workspace-content-rest.e2e.test.ts own 0 workspaces:1
+   S/tests/integration/file-explorer/file-search.integration.test.ts own 0 workspaces:1
+## file-shares
+   W/components/chat/__tests__/file-shares/ChatWorkspaceMenu.sharedFolders.spec.ts own 0 conversation-view:1 workspaces:1
+## grok-runtime
+   S/tests/e2e/runtime/grok-runtime/grok-build-real-versions.e2e.test.ts own 0 acp-runtime:3 agent-tools:2
+   S/tests/unit/agent-execution/backends/grok/grok-build-model-call-count.test.ts own 1 token-usage:3 acp-runtime:1 grok-runtime:1
+   W/utils/__tests__/grok-runtime/grokBuildRuntimePresentation.spec.ts own 0 conversation-view:1
+## llm-providers
+   S/tests/e2e/llm-management/qwen-configuration-lifecycle-graphql.e2e.test.ts own 0 node-access:1
+   S/tests/unit/agent-execution/input/llm-providers/agent-run-provider-input-normalizer.test.ts own 0 context-files:3 run-history:3 memory:1
+   S/tests/unit/model-routing/agent-launch-history.test.ts own 0 run-history:1
+   S/tests/unit/model-routing/model-router-tools.test.ts own 0 run-history:2 claude-runtime:1 runtime-availability:1
+   W/components/settings/embedding/__tests__/EmbeddingSettingsPanel.spec.ts own 0 settings:2
+   W/components/settings/model-routing/__tests__/llm-providers/ModelRoutingManager.spec.ts own 0 settings:1 conversation-view:1 run-settings:1
+   W/components/settings/model-routing/__tests__/llm-providers/modelRoutingPresentation.spec.ts own 0 settings:1
+   W/components/settings/providerApiKey/__tests__/ProviderModelSection.spec.ts own 0 settings:1
+   W/components/settings/providerApiKey/__tests__/providerSettingsApolloContract.spec.ts own 0 settings:1
+   W/components/settings/providerApiKey/__tests__/useProviderApiKeySectionRuntime.spec.ts own 0 settings:1
+## mcp-and-tool-lists
+   S/tests/e2e/runtime/mcp-and-tool-lists/mcp-http-auth-agent-tool-call.e2e.test.ts own 0 runtime-availability:1 node-access:1
+   S/tests/e2e/runtime/mcp-and-tool-lists/mcp-runtime-tool-matrix.e2e.test.ts own 0 codex-runtime:1 agent-tools:1 runtime-availability:1
+   S/tests/unit/agent-execution/backends/mcp-and-tool-lists/immediate-tool-list-apply.test.ts own 0 antigravity-runtime:1 autobyteus-runtime:1 claude-runtime:1
+   W/components/tools/__tests__/mcp-and-tool-lists/McpBulkImportView.spec.ts own 0 conversation-view:1
+   W/components/tools/__tests__/mcp-and-tool-lists/McpGatewayPanel.spec.ts own 0 conversation-view:1 agent-runs:1
+   W/components/tools/__tests__/mcp-and-tool-lists/McpManagementTabs.spec.ts own 0 conversation-view:1
+   W/components/tools/__tests__/mcp-and-tool-lists/McpSecretMoveBanner.spec.ts own 0 conversation-view:1
+   W/components/tools/__tests__/mcp-and-tool-lists/McpServerCard.spec.ts own 0 conversation-view:1
+   W/components/tools/__tests__/mcp-and-tool-lists/McpServerFormModal.spec.ts own 0 conversation-view:1
+   W/components/tools/__tests__/mcp-and-tool-lists/ToolCard.spec.ts own 0 conversation-view:1
+   W/components/tools/__tests__/mcp-and-tool-lists/ToolDetailsModal.spec.ts own 0 conversation-view:1
+   W/components/tools/__tests__/mcp-and-tool-lists/ToolsManagementWorkspace.reloadSchema.spec.ts own 0 conversation-view:1
+## memory
+   S/tests/e2e/memory/memory/codex-live-memory-persistence.e2e.test.ts own 1 codex-runtime:7 memory:1 llm-providers:1
+   S/tests/e2e/memory/memory/imported-team-memory-graphql.e2e.test.ts own 1 run-history:3 memory-sync:2 memory:1
+   S/tests/e2e/memory/memory/memory-collaboration-graphql.e2e.test.ts own 1 run-history:4 memory:1 teams:1
+   S/tests/e2e/memory/memory/memory-view-graphql.e2e.test.ts own 0 runtime-availability:1
+   S/tests/unit/agent-execution/prompt/memory/semantic-memory-prompt-section.test.ts own 0 agent-definitions:1
+   S/tests/unit/api/graphql/converters/memory/agent-definition-converter-semantic-memory.test.ts own 0 agent-definitions:1
+   S/tests/unit/api/memory/semantic-memory-workspace-access.test.ts own 0 workspaces:1
+## node-access
+   S/tests/e2e/credential-proxy/github-credential-proxy-runtime-shells.e2e.test.ts own 0 teams:1 runtime-availability:1
+   S/tests/e2e/node-access/phone-owner-boundary.e2e.test.ts own 0 app-catalog:2 projects:2 agent-packages:1
+   S/tests/e2e/secret-management/node-access/real-e2e-provider-capabilities.e2e.test.ts own 0 claude-runtime:1 ts-llm:1
+   S/tests/unit/node-access/node-key-peer-verifier.test.ts own 0 remote-collaboration:3
+   S/tests/unit/node-access/phone-file-access.test.ts own 0 remote-collaboration:1
+   S/tests/unit/secret-management/node-access/key-vault-sharing-addresses.test.ts own 0 remote-access:1
+   S/tests/unit/secret-management/node-access/live-test-secret.test.ts own 0 ts-agent:3
+   W/services/__tests__/node-access/api.credentialRefusal.spec.ts own 0 agent-runs:1
+## orgs
+   S/tests/integration/api/rest/orgs/agent-org-context-files.integration.test.ts own 1 context-files:3 memory:1 orgs:1
+   S/tests/unit/agent-org-execution/container/org-container-messaging.test.ts own 2 collaboration:6 run-history:3 orgs:2
+   S/tests/unit/agent-org-execution/container/org-container-storage-contract.test.ts own 1 run-history:3 orgs:1
+   S/tests/unit/agent-org-execution/container/org-delegated-run-messaging.test.ts own 1 collaboration:9 run-history:3 orgs:1
+   S/tests/unit/agent-org-execution/container/org-units-remote-files-and-renewal.test.ts own 1 memory:3 run-history:3 collaboration:1
+   S/tests/unit/api/graphql/types/orgs/agent-org-run-config.test.ts own 1 collaboration:3 orgs:1 run-history:1
+   W/components/workspace/org/__tests__/AgentOrgWorkspaceConfigBoundary.spec.ts own 0 workspaces:2 run-settings:1
+   W/components/workspace/org/__tests__/AgentOrgWorkspaceView.spec.ts own 0 workspaces:1 run-history:1
+   W/pages/__tests__/orgs/org-definition-navigation.spec.ts own 0 workspaces:1
+   W/services/agentOrgExecution/__tests__/agentOrgContextFiles.spec.ts own 0 composer:3 streaming:2 remote-access:2
+   W/stores/__tests__/orgs/agentOrgHistoryApollo.spec.ts own 0 workspaces:2 run-history:1
+   W/stores/__tests__/orgs/agentOrgInspectionApollo.spec.ts own 0 remote-access:2 streaming:1 run-history:1
+## projects
+   S/tests/e2e/projects/projects/delegated-copy-model-change.e2e.test.ts own 0 run-history:2 collaboration:1 teams:1
+   S/tests/e2e/projects/projects/teammate-delivery-task-closure-race.e2e.test.ts own 0 collaboration:3 agent-runs:1
+   S/tests/unit/agent-execution/shared/projects/project-tool-runtime-parity.test.ts own 0 agent-tools:4 collaboration:1 agent-definitions:1
+   W/stores/__tests__/projects/chatDraftProjectChoice.spec.ts own 0 workspaces:1
+   W/stores/__tests__/projects/projectRunsStore.spec.ts own 0 run-history:1
+## remote-access
+   S/tests/unit/remote-access/local-trust.test.ts own 0 node-access:1
+   S/tests/unit/remote-access/request-host.test.ts own 0 node-access:1
+   W/components/settings/phone/__tests__/ConnectedPhones.spec.ts own 0 settings:1 phone:1
+## remote-collaboration
+   S/tests/e2e/private-network/added-phone-routes.e2e.test.ts own 2 remote-access:8 remote-collaboration:2
+   S/tests/e2e/remote-collaboration/extension-channel-two-server.e2e.test.ts own 0 extensions:1
+   S/tests/e2e/remote-collaboration/peer-host-refused.e2e.test.ts own 0 remote-access:1
+   S/tests/unit/api/rest/remote-collaboration/remote-peer-activity-hook.test.ts own 0 node-access:1
+   S/tests/unit/private-network/private-network-host.test.ts own 0 remote-access:2
+   S/tests/unit/remote-collaboration/remote-collaboration/peer-runs.test.ts own 0 collaboration:7
+   S/tests/unit/remote-collaboration/remote-collaboration/remote-catalog-lister.test.ts own 1 collaboration:3 agent-definitions:2 llm-providers:2
+   S/tests/unit/remote-collaboration/remote-collaboration/remote-child-output-projection.test.ts own 0 teams:2 collaboration:1
+   S/tests/unit/remote-collaboration/remote-collaboration/remote-message-view-sequence.test.ts own 0 collaboration:6 teams:2 streaming:2
+   S/tests/unit/remote-collaboration/remote-collaboration/remote-messaging-owners.test.ts own 0 collaboration:8
+   S/tests/unit/remote-collaboration/remote-collaboration/remote-team-run-starter.test.ts own 1 collaboration:4 teams:3 llm-providers:2
+   S/tests/unit/remote-collaboration/remote-collaboration/run-agent-access.test.ts own 0 teams:3 collaboration:1 agent-runs:1
+   W/components/settings/__tests__/remote-collaboration/NodeManager.spec.ts own 0 settings:6
+   W/components/settings/nodes/__tests__/remote-collaboration/AddNodePanel.spec.ts own 0 settings:1
+   W/components/settings/nodes/__tests__/remote-collaboration/NodeRow.spec.ts own 0 settings:1 extensions:1 node-access:1
+   W/components/settings/nodes/__tests__/remote-collaboration/NodeSections.spec.ts own 0 settings:3
+   W/components/settings/nodes/__tests__/remote-collaboration/NodeTakeControl.spec.ts own 0 settings:1 node-access:1
+   W/components/settings/nodes/__tests__/remote-collaboration/OwnVpn.spec.ts own 0 settings:3 extensions:1
+   W/components/settings/nodes/__tests__/remote-collaboration/OwnerRunVpn.spec.ts own 0 settings:3 extensions:1
+   W/components/settings/nodes/__tests__/remote-collaboration/PrivateNetworkCard.spec.ts own 0 settings:1 extensions:1
+   W/components/settings/nodes/__tests__/remote-collaboration/ThisNodeCard.spec.ts own 0 settings:1 remote-access:1 node-access:1
+   W/components/workspace/remote/__tests__/RemoteRunViewAffordances.spec.ts own 0 workspaces:2 agent-runs:1 run-history:1
+   W/electron/application/__tests__/remote-collaboration/ElectronNodeRemovalRevocation.spec.ts own 0 migrations:1
+   W/services/__tests__/remote-collaboration/api.nodeRouting.spec.ts own 0 agent-runs:1
+   W/stores/__tests__/remote-collaboration/privateNetworkNodesStore.spec.ts own 0 agent-runs:1
+## restart-resume
+   S/tests/e2e/restart-resume/running-runs-docker-node.e2e.test.ts own 0 node-access:1
+   S/tests/integration/api/rest/restart-resume/workspace-content-after-restart.integration.test.ts own 0 workspaces:1
+   S/tests/unit/restart-resume/active-root-place-of.test.ts own 0 collaboration:2
+   S/tests/unit/restart-resume/collaboration-root-resolver.test.ts own 0 agent-runs:1
+   S/tests/unit/restart-resume/restart-notice.test.ts own 1 memory:4 restart-resume:1
+   W/stores/__tests__/restart-resume/retainedActivityTermination.spec.ts own 0 conversation-view:2 streaming:2
+   W/stores/__tests__/restart-resume/retainedOrgActivityTermination.spec.ts own 0 remote-access:2 conversation-view:1 streaming:1
+## run-history
+   S/tests/integration/run-history/application-owned-studio-run-model-config.integration.test.ts own 1 app-runtime:10 run-history:1 runtime-availability:1
+   S/tests/integration/run-history/codex-mcp-tool-args-projection.integration.test.ts own 1 memory:4 run-history:1
+   S/tests/unit/run-history/services/published-artifact-projection-service.test.ts own 1 user-files:3 run-history:1
+   W/components/workspace/history/__tests__/DelegatedStopButton.spec.ts own 0 run-settings:2 workspaces:1
+   W/components/workspace/history/__tests__/HistoricalTeamLazyHydration.integration.spec.ts own 1 workspaces:3 streaming:1 run-history:1
+   W/components/workspace/history/__tests__/ProjectsRunsTree.spec.ts own 0 workspaces:1 run-settings:1 projects:1
+   W/components/workspace/history/__tests__/RunSectionHeader.spec.ts own 0 workspaces:1
+   W/components/workspace/history/__tests__/TaskWorkerTaskSummaryRow.spec.ts own 0 workspaces:1
+   W/components/workspace/history/__tests__/WorkspaceDelegatedRunRow.spec.ts own 0 workspaces:1
+   W/components/workspace/history/__tests__/WorkspaceDelegatedRunRowRemote.spec.ts own 0 agent-runs:2 workspaces:1
+   W/components/workspace/history/__tests__/WorkspaceHistoryGroupArchiveHeaders.spec.ts own 0 workspaces:1
+   W/components/workspace/history/__tests__/WorkspaceRowsBackgroundTasks.spec.ts own 0 workspaces:3 agent-runs:2
+   W/components/workspace/history/__tests__/useLeavingTreeRows.spec.ts own 0 workspaces:1
+   W/components/workspace/history/__tests__/useRevealSelectedTreeRow.spec.ts own 0 workspaces:1
+   W/components/workspace/history/__tests__/workspaceHistoryTeamBranchStatus.spec.ts own 0 workspaces:1 agent-runs:1
+   W/components/workspace/history/__tests__/workspaceHistoryTeamDefinitionGroups.spec.ts own 0 workspaces:1
+   W/stores/__tests__/run-history/runHistorySelectionActions.spec.ts own 0 agent-runs:2
+   W/stores/__tests__/run-history/runHistoryStore.spec.ts own 1 streaming:3 run-history:1 workspaces:1
+   W/stores/__tests__/run-history/runHistoryTeamMemberInspectionActions.spec.ts own 0 agent-runs:1
+   W/tests/integration/run-history/workspace-history-draft-send.integration.test.ts own 0 streaming:1 conversation-view:1 workspaces:1
+## run-settings
+   W/components/chat/__tests__/run-settings/ChatModelMenu.refresh.spec.ts own 0 conversation-view:2
+   W/components/chat/__tests__/run-settings/ChatModelMenu.spec.ts own 0 conversation-view:2
+   W/components/chat/__tests__/run-settings/ChatThinkingControl.spec.ts own 0 conversation-view:1
+   W/components/chat/__tests__/run-settings/chatThinkingMenu.spec.ts own 0 conversation-view:1
+   W/components/workspace/config/__tests__/ModelConfigSection.spec.ts own 0 workspaces:1
+   W/components/workspace/config/__tests__/RunConfigPanel.spec.ts own 0 workspaces:1
+   W/composables/chat/__tests__/run-settings/useChatModelCatalog.refresh.spec.ts own 0 conversation-view:1
+   W/composables/chat/__tests__/run-settings/useChatModelCatalog.spec.ts own 0 conversation-view:2
+   W/utils/chat/__tests__/chatLastModelPreference.spec.ts own 0 conversation-view:2
+## runtime-accounts
+   S/tests/e2e/runtime/runtime-accounts/runtime-account-switch-agents.e2e.test.ts own 0 collaboration:1 memory:1
+   S/tests/e2e/runtime/runtime-accounts/runtime-accounts-graphql.e2e.test.ts own 0 computers:1
+   S/tests/unit/runtime-management/runtime-accounts/runtime-accounts.test.ts own 1 agent-runtimes-page:3 runtime-accounts:1
+   W/components/settings/__tests__/runtime-accounts/agentRuntimesPresentation.spec.ts own 0 agent-runtimes-page:1
+## runtime-availability
+   S/tests/e2e/runtime/runtime-availability/available-agent-runtimes-graphql.e2e.test.ts own 0 agent-tools:1
+   S/tests/unit/runtime-management/runtime-availability/usage-limits/usage-limit-parsers.test.ts own 0 agent-runtimes-page:5
+   W/components/settings/model-routing/__tests__/runtime-availability/AgentRuntimesNowSection.spec.ts own 0 settings:2 conversation-view:1
+## runtime-installs
+   S/tests/e2e/runtime/runtime-installs/agent-runtime-node-installs-container.e2e.test.ts own 0 node-access:1
+   S/tests/unit/runtime-management/agent-runtime-installs/agent-runtime-status-node-installs.test.ts own 0 agent-runtimes-page:3
+   S/tests/unit/runtime-management/agent-runtime-installs/agent-runtime-update-automation.test.ts own 0 updates:3 agent-runtimes-page:1
+   S/tests/unit/runtime-management/agent-runtime-installs/runtime-version.test.ts own 0 agent-runtimes-page:1
+   S/tests/unit/runtime-management/agent-runtime-installs/user-installs.test.ts own 0 agent-runtimes-page:1
+## runtime-switch
+   S/tests/unit/agent-collaboration/runtime-switch/runtime-switch-member-activation.test.ts own 0 run-history:1 runtime-availability:1
+   S/tests/unit/agent-execution/domain/runtime-switch/runtime-switch-session-renewal.test.ts own 0 memory:1 runtime-availability:1
+   S/tests/unit/agent-execution/runtime-switch/runtime-switch-cause.test.ts own 0 run-history:2 runtime-availability:1
+   S/tests/unit/agent-execution/runtime-switch/runtime-switch-failed-attempts.test.ts own 0 run-history:2 memory:1 runtime-availability:1
+   S/tests/unit/agent-execution/runtime-switch/standalone-in-place-runtime-switch.test.ts own 0 run-history:2 runtime-availability:1
+   S/tests/unit/agent-execution/runtime-switch/switch-bound-run-as-owner.test.ts own 0 run-history:1 runtime-availability:1
+   S/tests/unit/agent-team-execution/runtime-switch/team-member-runtime-switch.test.ts own 0 collaboration:1 runtime-availability:1
+   S/tests/unit/standalone-agent-run-root/runtime-switch/org-unit-runtime-switch.test.ts own 0 run-history:5 collaboration:2 runtime-availability:1
+   S/tests/unit/standalone-agent-run-root/runtime-switch/standalone-root-runtime-switch.test.ts own 0 collaboration:1 runtime-availability:1
+   S/tests/unit/standalone-agent-run-root/runtime-switch/standalone-runtime-switch-first-message.test.ts own 0 run-history:2 runtime-availability:1
+   W/components/conversation/__tests__/runtime-switch/TurnFailureSwitchPicker.spec.ts own 0 conversation-view:2 agent-runs:1
+## settings
+   S/tests/e2e/personal-settings/package-personal-settings.e2e.test.ts own 0 updates:5 skills:2 agent-packages:1
+   S/tests/unit/api/rest/settings/person-picture-access.test.ts own 0 user-files:1
+   S/tests/unit/personal-settings/personal-settings-write-forms.test.ts own 0 orgs:2 teams:1 app-catalog:1
+## skills
+   S/tests/e2e/runtime/skills/configured-skill-on-demand-loading.e2e.test.ts own 1 agent-definitions:3 autobyteus-runtime:2 runtime-availability:1
+   S/tests/unit/agent-execution/backends/skills/mid-run-workspace-skills.test.ts own 2 codex-runtime:9 claude-runtime:3 grok-runtime:2
+   S/tests/unit/agent-execution/backends/skills/workspace-skill-link-regression.test.ts own 1 codex-runtime:4 claude-runtime:3 acp-runtime:2
+   S/tests/unit/agent-execution/skills/agent-run-apply-definition-skills.test.ts own 0 runtime-availability:1
+   S/tests/unit/skills/github/github-client.test.ts own 0 extensions:3
+   S/tests/unit/skills/github/runtime-generation.test.ts own 0 agent-runs:1 file-shares:1
+   W/composables/chat/__tests__/skills/useChatComposerOptions.extensionSkills.spec.ts own 0 conversation-view:1
+## streaming
+   S/tests/unit/services/agent-streaming/streaming/launch-source-dto-projection.test.ts own 0 teams:1 agent-tools:1
+   S/tests/unit/services/agent-streaming/streaming/row-open-target.test.ts own 0 collaboration:1
+   W/stores/__tests__/streaming/workspaceStore.reconnect-resync.spec.ts own 0 file-explorer:1 workspaces:1
+## teams
+   S/tests/e2e/agent-team-definitions/registered-package-definition-edit.e2e.test.ts own 0 orgs:1
+   S/tests/e2e/runtime/teams/mixed-team-runtime-graphql.e2e.test.ts own 0 run-history:1 runtime-availability:1
+   S/tests/e2e/runtime/teams/team-tools-real-runtimes.e2e.test.ts own 0 node-access:1
+   S/tests/integration/agent-team-definition/registered-package-team-update-graphql.integration.test.ts own 0 app-catalog:1 app-runtime:1
+   S/tests/integration/agent-team-execution/team-conversation-target-websocket.integration.test.ts own 0 streaming:2
+   S/tests/unit/agent-team-execution/teams/agent-team-collaboration-llm-contract.test.ts own 0 agent-tools:3 collaboration:2
+   S/tests/unit/agent-team-execution/teams/member-collaboration-instruction-provider-parity.test.ts own 0 agent-definitions:1
+   S/tests/unit/agent-team-execution/teams/send-message-to-tool-argument-parser.test.ts own 0 collaboration:1
+   S/tests/unit/agent-team-execution/teams/team-root-closed-task-fence.test.ts own 0 collaboration:1
+   S/tests/unit/agent-team-execution/teams/team-run-lifecycle-observer.test.ts own 0 antigravity-runtime:1 runtime-availability:1
+   S/tests/unit/agent-team-execution/teams/teammate-input-claude-active-turn-admission.test.ts own 2 claude-runtime:6 teams:2 collaboration:1
+   S/tests/unit/api/graphql/types/teams/agent-team-run.test.ts own 0 runtime-availability:2
+   S/tests/unit/services/agent-streaming/teams/team-org-view-base-shapes.test.ts own 0 streaming:3
+   S/tests/unit/services/agent-streaming/teams/team-tool-approval-command-handler.test.ts own 0 streaming:2
+   W/components/workspace/team/__tests__/AgentTeamEventMonitor.spec.ts own 0 workspaces:1
+   W/components/workspace/team/__tests__/TeamCanonicalPlus.spec.ts own 0 workspaces:3 conversation-view:1 streaming:1
+   W/components/workspace/team/__tests__/TeamFocusSendWorkflow.spec.ts own 0 composer:2 workspaces:2
+   W/components/workspace/team/__tests__/TeamWorkspaceView.spec.ts own 0 workspaces:1 run-settings:1 run-history:1
+   W/stores/__tests__/teams/agentTeamContextsStore.spec.ts own 0 agent-runs:1 run-history:1
+   W/stores/__tests__/teams/agentTeamDefinitionStore.spec.ts own 0 orgs:1
+   W/stores/__tests__/teams/agentTeamRunStore.spec.ts own 0 streaming:2 composer:1 run-history:1
+   W/stores/__tests__/teams/agentTeamRunStore.streamRecovery.spec.ts own 0 streaming:2 composer:1 run-history:1
+## terminal
+   W/components/workspace/tools/__tests__/terminal/Terminal.spec.ts own 0 workspaces:2
+   W/components/workspace/tools/__tests__/terminal/TerminalPanel.spec.ts own 0 workspaces:2
+## token-usage
+   S/tests/e2e/runtime/token-usage/token-meter-tps-live.e2e.test.ts own 0 codex-runtime:1
+   S/tests/e2e/runtime/token-usage/token-usage-runtime-graphql.e2e.test.ts own 0 llm-providers:1 codex-runtime:1
+   S/tests/unit/agent-execution/events/token-usage/usage-billing-resolver.test.ts own 0 node-access:2
+   W/components/settings/__tests__/token-usage/TokenUsageRunDetailsView.spec.ts own 0 settings:1
+   W/components/settings/__tests__/token-usage/TokenUsageStatistics.spec.ts own 0 settings:1
+   W/components/settings/token-usage/__tests__/TokenUsageTaskStatisticsTable.spec.ts own 0 settings:1 streaming:1
+   W/components/settings/token-usage/analytics/__tests__/TokenUsageAnalyticsStates.spec.ts own 0 settings:2
+   W/components/settings/token-usage/analytics/__tests__/TokenUsageAnalyticsSummaryCards.spec.ts own 0 settings:1
+   W/components/settings/token-usage/analytics/__tests__/TokenUsageBreakdown.spec.ts own 0 settings:1
+   W/components/settings/token-usage/analytics/__tests__/TokenUsageTrendChart.spec.ts own 0 settings:1
+   W/components/workspace/usage/__tests__/TokenUsageMeterPanel.spec.ts own 0 workspaces:1 agent-runs:1
+   W/components/workspace/usage/__tests__/TokenUsageThroughputCard.spec.ts own 0 workspaces:1
+   W/composables/__tests__/token-usage/useTokenUsageWorkspaceScope.spec.ts own 0 agent-runs:1
+   W/stores/__tests__/token-usage/tokenUsageMeterStore.spec.ts own 0 streaming:3 orgs:2
+## ts-agent
+   T/tests/integration/agent/handlers/claude-tool-call-handler-live.test.ts own 1 ts-llm:5 ts-tools:4 ts-agent:1
+   T/tests/integration/agent/incomplete-tool-call-resume-recovery.test.ts own 0 ts-memory:9 ts-llm:1
+   T/tests/unit/agent/context/agent-config.test.ts own 1 ts-llm:6 ts-memory:2 ts-agent:1
+   T/tests/unit/agent/loop/llm-phase-summary-fitted-limit.test.ts own 2 ts-llm:8 ts-agent:2 ts-memory:2
+   T/tests/unit/agent/loop/llm-phase-summary-output-limit.test.ts own 3 ts-llm:9 ts-agent:3 ts-memory:2
+   T/tests/unit/agent/token-budget.test.ts own 1 ts-llm:3 ts-agent:1 ts-memory:1
+## updates
+   S/tests/unit/update-notifications/update-check-request-budget.test.ts own 1 agent-packages:4 extensions:2 updates:1
+   W/components/settings/nodes/__tests__/updates/NodeAutoUpdate.spec.ts own 0 settings:2
+   W/components/settings/nodes/__tests__/updates/NodeServerUpdate.spec.ts own 0 settings:1
+   W/electron/application/__tests__/updates/ElectronAutomaticUpdateWiring.spec.ts own 0 migrations:1
+   W/electron/application/__tests__/updates/ElectronInstallPreparation.spec.ts own 0 migrations:1
+## user-files
+   S/tests/e2e/media/gemini-speech-voice-tool.e2e.test.ts own 0 agent-tools:2 llm-providers:2 node-access:1
+   S/tests/e2e/media/server-owned-media-tools.e2e.test.ts own 0 agent-tools:3
+   S/tests/unit/agent-execution/events/user-files/file-change-event-processor.test.ts own 0 claude-runtime:2 codex-runtime:2 antigravity-runtime:1
+   S/tests/unit/api/rest/user-files/run-file-changes.test.ts own 0 collaboration:1 run-history:1
+   W/components/workspace/agent/__tests__/user-files/ArtifactContentViewer.spec.ts own 0 file-explorer:2 workspaces:2
+   W/components/workspace/agent/__tests__/user-files/ArtifactList.spec.ts own 0 workspaces:2
+   W/components/workspace/agent/__tests__/user-files/ArtifactsTab.spec.ts own 0 workspaces:1
+   W/composables/__tests__/user-files/useEventMonitorFilePreview.runRelative.spec.ts own 0 file-explorer:2 phone:1 run-history:1
+   W/composables/__tests__/user-files/useEventMonitorFilePreview.spec.ts own 0 file-explorer:3 run-history:1 workspaces:1
+## work-journal
+   S/tests/agent-work-journal/rendering/work-journal/platform-tool-converters.test.ts own 0 runtime-availability:1
+   S/tests/agent-work-journal/services/work-journal-claude-stopped-call.test.ts own 2 claude-runtime:6 memory:2 work-journal:2
+## workspaces
+   W/services/workspace/__tests__/workspaceNavigationService.spec.ts own 1 agent-runs:3 workspaces:1 run-history:1
+   W/stores/__tests__/workspaces/workspaceStore.spec.ts own 1 file-explorer:3 workspaces:1

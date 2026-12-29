@@ -1,0 +1,15 @@
+Check: IMP-17
+Command: gitleaks git --log-opts=<base>..HEAD (extensions and agents repositories)
+Commit: 899aae1; da1411d
+Environment: Linux 7.0.0-48 x86_64, Node 22.23.2, clean environment (env -i), test-owned HOME and XDG_DATA_HOME
+Date: 2026-12-25
+
+--- output
+# gitleaks git --log-opts=3fead52..HEAD (autobyteus-extensions, 899aae1)
+9:40PM INF 1 commits scanned.
+9:40PM INF scanned ~31542 bytes (31.54 KB) in 201ms
+9:40PM INF no leaks found
+# gitleaks git --log-opts=48ab026..HEAD (autobyteus-agents, da1411d)
+9:40PM INF 1 commits scanned.
+9:40PM INF scanned ~530 bytes (530 bytes) in 235ms
+9:40PM INF no leaks found

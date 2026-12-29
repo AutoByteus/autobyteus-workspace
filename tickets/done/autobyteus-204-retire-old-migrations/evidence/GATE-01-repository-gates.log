@@ -1,0 +1,38 @@
+# check: GATE-01
+# command: pnpm check:test-catalog; python3 scripts/check_repository_artifact_hygiene.py; python3 scripts/check_licensing.py; pnpm -C autobyteus-server-ts typecheck; pnpm check:module-cycles --ticket
+# commit: ce1723a3e4 plus the new test file (committed as 07eacb96eb); code final at 05247db94d
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, env -i with PATH, temporary HOME, TMPDIR
+# date: 2026-12-27 CET
+# look for: 'OK', 'passed', 'consistent', '[typecheck] PASS', 'new reciprocal folder pairs: 0'
+
+===== gate-pnpm_check:test-catalog.log
+check:test-catalog: 3727 test files in 66 groups, 720 folder lines; OK
+
+===== gate-python3_scripts_check_repository_artifact_hygiene.py.log
+Repository artifact hygiene check passed.
+Tracked files scanned: 133309
+Path-length threshold: 200
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presentation-dto.js
+
+===== gate-python3_scripts_check_licensing.py.log
+Licensing is consistent.
+Tracked files scanned: 10065
+
+===== gate-pnpm_-C_autobyteus-server-ts_typecheck.log
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 11.1s
+[typecheck] server tests (tsconfig.tests.json): 712 errors, exit 2, 34.5s
+[typecheck] production errors: 0; test-file errors: 712 in 242 files (baseline 712 in 242 files)
+[typecheck] PASS
+
+===== gate-module-cycles.log
+target:    origin/personal = 9b4e5689dff62d2e441acd8b72df5592ecde3941
+base:      d6fab8c9798e919dbab0ac459642b38249d5e741
+candidate: 07eacb96eb84a956a6eb85d3d7d8b430ec8c294e (HEAD)
+new reciprocal folder pairs: 0
+removed pairs (listed, never credited): 3
+  gone autobyteus-server-ts/src depth 3: app-data-migrations/frozen <-> app-data-migrations/frozen/released-run-package-shapes
+  gone autobyteus-server-ts/src depth 3: app-data-migrations/frozen <-> app-data-migrations/frozen/team-run-execution-tree-v1
+  gone autobyteus-server-ts/src depth 3: app-data-migrations/frozen/released-run-package-shapes <-> app-data-migrations/frozen/server
+result: no new reciprocal folder pair (exit 0)
+review: no finding
+

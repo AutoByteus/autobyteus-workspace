@@ -1,0 +1,4 @@
+# Throwaway image of the extension-tools-and-skills API/E2E round: what the Linux x64 release runner has that the build needs.
+FROM ubuntu:22.04
+RUN apt-get update && apt-get install -y --no-install-recommends build-essential python3 git ca-certificates libarchive-tools xz-utils file libnss3 libgtk-3-0 libasound2 libgbm1 libxss1 libatk-bridge2.0-0 libsecret-1-0 && rm -rf /var/lib/apt/lists/*
+RUN useradd -m -u 1000 runner

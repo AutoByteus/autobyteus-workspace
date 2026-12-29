@@ -1,0 +1,148 @@
+# command: per file: env -i PATH HOME=<temp> TMPDIR=<temp> [gates] node_modules/.bin/vitest run <file> --no-watch --maxWorkers=2
+# commit: a9067766452f25eb34090bb37848992d48e9ef8d (worktree may hold uncommitted test files; product code unchanged)
+# env: macOS 25.6.0, node v22.23.1
+# date: 2026-12-24T15:27:20Z
+# case: BCM
+===== tests/e2e/runtime/claude-runtime/claude-busy-agent-message-loopback.e2e.test.ts RUN_CLAUDE_BUSY_MESSAGE_LOOPBACK=1 BUSY_MESSAGE_E2E_EVIDENCE_DIR=/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-925-message-to-busy-agent/tickets/in-progress/autobyteus-925-message-to-busy-agent/evidence/api-e2e/BCM
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.12 [39m[90m/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-925-message-to-busy-agent/autobyteus-server-ts[39m
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-925-message-to-busy-agent/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+
+[90mstdout[2m | tests/e2e/runtime/claude-runtime/claude-busy-agent-message-loopback.e2e.test.ts[2m > [22m[2mA message for a busy Claude agent (real CLI and SDK, scripted model)
+[22m[39mBUSY_MESSAGE_CLAUDE cli=2.1.357 (Claude Code) model=haiku
+
+[90mstdout[2m | tests/e2e/runtime/claude-runtime/claude-busy-agent-message-loopback.e2e.test.ts[2m > [22m[2mA message for a busy Claude agent (real CLI and SDK, scripted model)[2m > [22m[2mBCM-01 reads the message in the same turn, keeps the command and its output, and is told its end
+[22m[39mBUSY_MESSAGE BCM-01 {"latencyMs":3600,"startOffsetMs":-404,"result":"This command is still running in the background (task bx6hgah0r, started 15:27:25 UTC, 5s ago). Its output: /private/tmp/claude-501/-Users-normy-autobyteus-org-autobyteus-worktrees-autobyteus-925-message-to-busy-agent-autobyteus-server-ts-tests--tmp-lost-session-live-busy-claude-6758-1798126041018-workspace-WQePGi/8222b2ad-c59e-46ea-a255-3dab03048bce/tasks/bx6hgah0r.output. A new message has arrived for you, so you no longer wait for the command. Read the message, then decide: let the command finish (you are told when it ends), or stop it with TaskStop (task_id bx6hgah0r) and run it again. Do not start another command that uses the same files while it runs.","outputLines":61,"task":{"task_id":"bx6hgah0r","kind":"shell","description":"run the job","command":"'/Users/normy/.hermes/node/bin/node' job.cjs BCM01-e1afedfa 60 200","status":"runni
+
+[90mstdout[2m | tests/e2e/runtime/claude-runtime/claude-busy-agent-message-loopback.e2e.test.ts[2m > [22m[2mA message for a busy Claude agent (real CLI and SDK, scripted model)[2m > [22m[2mBCM-02 holds back the step's second command and reads two messages in order
+[22m[39mBUSY_MESSAGE BCM-02 {"latencyMs":3858,"results":["This command is still running in the background (task bs836i2f6, started 15:27:38 UTC, 5s ago). Its output: /private/tmp/claude-501/-Users-normy-autobyteus-org-autobyteus-worktrees-autobyteus-925-message-to-busy-agent-autobyteus-server-ts-tests--tmp-lost-session-live-busy-claude-6758-1798126041018-workspace-FisMef/0883c1ed-0dde-4b7c-89b8-146f944d0baf/tasks/bs836i2f6.output. A new message has arrived for you, so you no longer wait for the command. Read the message, then decide: let the command finish (you are told when it ends), or stop it with TaskStop (task_id bs836i2f6) and run it again. Do not start another command that uses the same files while it runs.","PreToolUse:Bash hook error: Not started: a new message has arrived for you, and your previous command is still running in the background. Read the message first, then start this command if you still nee
+
+[90mstdout[2m | tests/e2e/runtime/claude-runtime/claude-busy-agent-message-loopback.e2e.test.ts[2m > [22m[2mA message for a busy Claude agent (real CLI and SDK, scripted model)[2m > [22m[2mBCM-03 lets the agent stop the command with TaskStop and run an adjusted one
+[22m[39mBUSY_MESSAGE BCM-03 {"latencyMs":3941,"result":"This command is still running in the background (task bcdkrue8w, started 15:27:48 UTC, 5s ago). Its output: /private/tmp/claude-501/-Users-normy-autobyteus-org-autobyteus-worktrees-autobyteus-925-message-to-busy-agent-autobyteus-server-ts-tests--tmp-lost-session-live-busy-claude-6758-1798126041018-workspace-qIDkqq/2595a18f-71aa-43d1-8202-a491e4eca16d/tasks/bcdkrue8w.output. A new message has arrived for you, so you no longer wait for the command. Read the message, then decide: let the command finish (you are told when it ends), or stop it with TaskStop (task_id bcdkrue8w) and run it again. Do not start another command that uses the same files while it runs.","steps":[[],["This command is still running in the background (task bcdkrue8w, started 15:27:48 UTC, 5s ago). Its output: /private/tmp/claude-501/-Users-normy-autobyteus-org-autobyteus-worktrees-autobyteus
+
+[90mstdout[2m | tests/e2e/runtime/claude-runtime/claude-busy-agent-message-loopback.e2e.test.ts[2m > [22m[2mA message for a busy Claude agent (real CLI and SDK, scripted model)[2m > [22m[2mBCM-04 returns the normal result when the command ends within 3 s of the message
+[22m[39mBUSY_MESSAGE BCM-04 {"latencyMs":1384,"result":"BCM04-4c97be09 line 1\nBCM04-4c97be09 line 2\nBCM04-4c97be09 line 3\nBCM04-4c97be09 line 4\nBCM04-4c97be09 line 5\nBCM04-4c97be09 line 6\nBCM04-4c97be09 line 7\nBCM04-4c97be09 line 8\nBCM04-4c97be09 line 9\nBCM04-4c97be09 line 10\nBCM04-4c97be09 line 11\nBCM04-4c97be09 line 12\nBCM04-4c97be09 DONE"}
+
+[90mstdout[2m | tests/e2e/runtime/claude-runtime/claude-busy-agent-message-loopback.e2e.test.ts[2m > [22m[2mA message for a busy Claude agent (real CLI and SDK, scripted model)[2m > [22m[2mBCM-05a does not run a message that Stop caught waiting
+[22m[39mBUSY_MESSAGE BCM-05A {"modelRequests":2,"waitingMessageInLaterHistory":0}
+
+[90mstdout[2m | tests/e2e/runtime/claude-runtime/claude-busy-agent-message-loopback.e2e.test.ts[2m > [22m[2mA message for a busy Claude agent (real CLI and SDK, scripted model)[2m > [22m[2mBCM-05b keeps a moved command running after Stop
+[22m[39mBUSY_MESSAGE BCM-05B {"latencyMs":3922,"aliveAfterStop":[17959],"tasks":["running","running"]}
+
+[90mstdout[2m | tests/e2e/runtime/claude-runtime/claude-busy-agent-message-loopback.e2e.test.ts[2m > [22m[2mA message for a busy Claude agent (real CLI and SDK, scripted model)[2m > [22m[2mBCM-06 moves nothing during a long MCP tool call
+[22m[39mBUSY_MESSAGE BCM-06 {"toolName":"busy_slow","latencyMs":7229,"toolMs":8230,"result":["slept 8000 ms"]}
+
+[90mstdout[2m | tests/e2e/runtime/claude-runtime/claude-busy-agent-message-loopback.e2e.test.ts[2m > [22m[2mA message for a busy Claude agent (real CLI and SDK, scripted model)[2m > [22m[2mBCM-07 leaves a pending approval as it is and moves the command once it runs
+[22m[39mBUSY_MESSAGE BCM-07 {"afterApprovalMs":4031,"result":"This command is still running in the background (task b9xnmyecs, started 15:28:35 UTC, 4s ago). Its output: /private/tmp/claude-501/-Users-normy-autobyteus-org-autobyteus-worktrees-autobyteus-925-message-to-busy-agent-autobyteus-server-ts-tests--tmp-lost-session-live-busy-claude-6758-1798126041018-workspace-nx0bIK/d8761858-7a90-4b7d-be11-5dd89f76e5ab/tasks/b9xnmyecs.output. A new message has arrived for you, so you no longer wait for the command. Read the message, then decide: let the command finish (you are told when it ends), or stop it with TaskStop (task_id b9xnmyecs) and run it again. Do not start another command that uses the same files while it runs."}
+
+[90mstdout[2m | tests/e2e/runtime/claude-runtime/claude-busy-agent-message-loopback.e2e.test.ts[2m > [22m[2mA message for a busy Claude agent (real CLI and SDK, scripted model)[2m > [22m[2mBCM-08 leaves no process when the run is ended after a move
+[22m[39mBUSY_MESSAGE BCM-08 {"latencyMs":3941,"remaining":[]}
+
+ [32m✓[39m tests/e2e/runtime/claude-runtime/claude-busy-agent-message-loopback.e2e.test.ts [2m([22m[2m9 tests[22m[2m)[22m[33m 90817[2mms[22m[39m
+     [33m[2m✓[22m[39m BCM-01 reads the message in the same turn, keeps the command and its output, and is told its end [33m 13207[2mms[22m[39m
+     [33m[2m✓[22m[39m BCM-02 holds back the step's second command and reads two messages in order [33m 10168[2mms[22m[39m
+     [33m[2m✓[22m[39m BCM-03 lets the agent stop the command with TaskStop and run an adjusted one [33m 6929[2mms[22m[39m
+     [33m[2m✓[22m[39m BCM-04 returns the normal result when the command ends within 3 s of the message [33m 6341[2mms[22m[39m
+     [33m[2m✓[22m[39m BCM-05a does not run a message that Stop caught waiting [33m 8964[2mms[22m[39m
+     [33m[2m✓[22m[39m BCM-05b keeps a moved command running after Stop [33m 9420[2mms[22m[39m
+     [33m[2m✓[22m[39m BCM-06 moves nothing during a long MCP tool call [33m 9062[2mms[22m[39m
+     [33m[2m✓[22m[39m BCM-07 leaves a pending approval as it is and moves the command once it runs [33m 15030[2mms[22m[39m
+     [33m[2m✓[22m[39m BCM-08 leaves no process when the run is ended after a move [33m 7883[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m9 passed[39m[22m[90m (9)[39m
+[2m   Start at [22m 16:27:20
+[2m   Duration [22m 91.53s[2m (transform 208ms, setup 157ms, import 155ms, tests 90.82s, environment 0ms)[22m
+
+===== exit 0 : tests/e2e/runtime/claude-runtime/claude-busy-agent-message-loopback.e2e.test.ts
+===== files passed: 1, files failed: 0

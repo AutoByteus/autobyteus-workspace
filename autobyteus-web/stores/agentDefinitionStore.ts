@@ -44,6 +44,8 @@ export interface AgentDefinition extends PersonalSettingsFields {
   lifecycleProcessorNames: string[]
   skillNames: string[]
   skillScope: AgentSkillScope
+  /** The extensions ticked for this agent, in the order ticked; it gets their tools and skills. */
+  extensionIds: string[]
   ownershipScope?: AgentDefinitionOwnershipScope | null
   ownerTeamId?: string | null
   ownerTeamName?: string | null
@@ -75,6 +77,7 @@ export interface CreateAgentDefinitionInput {
   lifecycleProcessorNames?: string[]
   skillNames?: string[]
   skillScope?: AgentSkillScope
+  extensionIds?: string[]
   defaultLaunchConfig?: DefaultLaunchConfig | null
 }
 
@@ -94,6 +97,7 @@ export interface UpdateAgentDefinitionInput {
   lifecycleProcessorNames?: string[]
   skillNames?: string[]
   skillScope?: AgentSkillScope
+  extensionIds?: string[]
   defaultLaunchConfig?: DefaultLaunchConfig | null
 }
 

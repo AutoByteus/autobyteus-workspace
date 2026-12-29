@@ -1,0 +1,33 @@
+Check: IMP-06
+Command: vitest run tests/integration (whole); then test:integration:prepare and the failed files (with all of application-backend) rerun with --testTimeout=60000
+Commit: 637a28b237; rerun with the fixture edit of 1353172609
+Environment: Linux 7.0, Node 22, `env -i` with a scratch HOME (no keys, no live providers)
+Date: 2026-12-26
+
+## integration-all.log
+
+ Test Files  8 failed | 96 passed | 21 skipped (125)
+      Tests  26 failed | 590 passed | 71 skipped (687)
+   Start at  17:12:02
+   Duration  383.16s (transform 18.12s, setup 9.42s, import 148.44s, tests 144.17s, environment 15ms)
+
+ ❯ tests/integration/application-backend/brief-studio-imported-package.integration.test.ts (3 tests | 3 failed) 15ms
+     × discovers Brief Studio as an imported package, drives the app-owned GraphQL API, and projects live execution events through REST/WS 10ms
+     × preserves same-binding early final projection when the packaged Brief Studio GraphQL client launches through the hosted backend mount 1ms
+     × rejects unexpected Brief Studio producers without committing projection state 1ms
+ ❯ tests/integration/agent-execution/agent-runs/agent-run-service.integration.test.ts (10 tests | 3 failed) 31ms
+     × restores a started autobyteus run through the correct exact continuation path 8ms
+     × restores a started codex_app_server run through the correct exact continuation path 2ms
+     × restores a started claude_agent_sdk run through the correct exact continuation path 1ms
+ ❯ tests/integration/application-backend/brief-studio-agent-tool-mcp.integration.test.ts (1 test | 1 failed) 10ms
+     × lists and executes the shipped Brief Studio handler over tokenless MCP with exact Team binding isolation 9ms
+
+## integration-rerun.log
+
+ Test Files  19 passed (19)
+      Tests  61 passed (61)
+   Start at  17:21:46
+   Duration  137.82s (transform 15.92s, setup 1.82s, import 31.99s, tests 35.26s, environment 3ms)
+
+
+Causes of the 26 failures in the whole run: the package tests ran before test:integration:prepare (no applications/brief-studio/dist); three restore cases in agent-run-service gave a restored run an empty memory folder (fixed in 1353172609); two token-usage cases exceeded the 5 s default.

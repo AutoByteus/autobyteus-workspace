@@ -1,0 +1,8 @@
+# Round 4: lines of the isolated app's log (iso-62460-d22e), cut at 400 characters
+# Member stops from Settings while a message waits (J4-SETTINGS-MEMBER, J4-STOPMEMBER)
+918:[2026-12-25T12:33:29.564Z] [ERROR] [electron.embedded-server.stderr] AGY_PROGRAM_REOPEN_FAILED run=stop_lead_9b7249189984497fb55b8203c4efe951: Error: AGY process exited (SIGTERM): E0000 00:00:1798202009.560881 23463141 process_state.cc:952] RAW: Raising signal 15 with default behavior
+1210:[2026-12-25T12:38:57.567Z] [ERROR] [electron.embedded-server.stderr] AGY_PROGRAM_REOPEN_FAILED run=stop_lead_f6753380c19346f38706e875de6eb983: Error: AGY process exited (SIGTERM): E0000 00:00:1798202337.565369 23521067 process_state.cc:952] RAW: Raising signal 15 with default behavior
+# App quit 0.8 s after Stop (J4-QUIT)
+1428:[2026-12-25T12:43:34.158Z] [INFO] [electron.embedded-server.stdout] Recorded 1 busy run(s) for the restart reminder
+1429:[2026-12-25T12:43:34.171Z] [INFO] [electron.embedded-server.stdout] Recorded 6 running run(s) to bring back after the restart
+1430:[2026-12-25T12:43:35.432Z] [INFO] [electron.server.base-server-manager] Server process exited with code 0

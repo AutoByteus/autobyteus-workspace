@@ -1,0 +1,13 @@
+# check: API-06 (round 3): tap "Thinking" at the latest message (REQ-008, AC-012 header part); rerun because the feed component changed
+# command: (cd <scratch>; env -i PATH HOME TMPDIR node phone-probe-r3.mjs --worktree=<root> --out=<dir> --case=API-06)  ; probe: API-16-r3-phone-probe.mjs (API-06 part unchanged)
+# commit: 311457ade6 (app source 3f842d9a52; phone bundle autobyteus-web/dist-mobile built from 3f842d9a52)
+# environment: Darwin 25.6.0 arm64; production phone bundle /mobile, paired phone, test-owned node on loopback with a temporary data root, scripted model; Chrome 159.0.8154.113 and Playwright WebKit 26.0 at 390x844
+# date: 2026-12-29T14:56:24.147Z
+# look for: headerMovedBy 0 and the first opened line on screen, four times
+chromium-head THINKSHORT: headerMovedBy 0; before {"headerTop":597,"scrollTop":589,"fromBottom":12,"scrollHeight":1252,"clientHeight":651,"anchorSupported":true}; after {"headerTop":597,"scrollTop":589,"fromBottom":1783,"scrollHeight":3023,"clientHeight":651,"anchorSupported":true}; first opened line {"top":653,"onScreen":true}
+chromium-head THINKLONG: headerMovedBy 0; before {"headerTop":366,"scrollTop":820,"fromBottom":1275,"scrollHeight":2746,"clientHeight":651,"anchorSupported":true}; after {"headerTop":366,"scrollTop":820,"fromBottom":3046,"scrollHeight":4517,"clientHeight":651,"anchorSupported":true}; first opened line {"top":422,"onScreen":true}
+chromium-head: pageErrors []; refused []
+webkit-head THINKSHORT: headerMovedBy 0; before {"headerTop":598,"scrollTop":572,"fromBottom":12,"scrollHeight":1235,"clientHeight":651,"anchorSupported":false}; after {"headerTop":598,"scrollTop":572,"fromBottom":1769,"scrollHeight":2992,"clientHeight":651,"anchorSupported":false}; first opened line {"top":654,"onScreen":true}
+webkit-head THINKLONG: headerMovedBy 0; before {"headerTop":365,"scrollTop":805,"fromBottom":1248,"scrollHeight":2704,"clientHeight":651,"anchorSupported":false}; after {"headerTop":365,"scrollTop":805,"fromBottom":3006,"scrollHeight":4462,"clientHeight":651,"anchorSupported":false}; first opened line {"top":421,"onScreen":true}
+webkit-head: pageErrors []; refused []
+errors []; cleanup {"rootRemoved":true}

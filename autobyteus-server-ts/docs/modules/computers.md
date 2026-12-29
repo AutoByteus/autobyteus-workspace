@@ -60,10 +60,7 @@ browser, and lets the user see or take over its screen in Studio (to log in, for
   - `computer-folders.ts`: the folder layout inside a computer and in the engine's machine (`vmPathOf`), and folder
     names;
   - `computer-settings.ts`: the node image setting, the release setting and the limits;
-  - `computer-refusal.ts`: the `COMPUTER_*` refusals;
-  - `computer-process-binding.ts`: the studio's manager for the tools.
-- `src/agent-tools/computers/`: the five tools' contract, manifest and native tools; the Agent Tools MCP adapter is
-  `src/agent-tools/mcp/providers/computer-tools-mcp-adapter-provider.ts`.
+  - `computer-refusal.ts`: the `COMPUTER_*` refusals.
 - `src/desktop-streams/`: the desktop stream shared with the node desktop ([node_desktop.md](./node_desktop.md)):
   one viewer's WebSocket bridged to an RFB server through the View/Control input filter, and one viewer count for
   every desktop stream on the node.
@@ -72,16 +69,24 @@ browser, and lets the user see or take over its screen in Studio (to log in, for
   [The app's routes](#the-apps-routes).
 - `src/compositions/computer-composition.ts`: composed after remote collaboration. The studio composition starts the
   sweeps (`manager.start()`: the start sweep, then the idle sweep) once the application side listens to the
-  announcements (autobyteus-752).
+  announcements (autobyteus-752). It also makes `ctx.computers` of the Computer Engine's server part
+  (`computersContextOf`), what the agents' tools ask ([Tools](#tools)).
 - `src/application-computers/`: an application's computers (autobyteus-752), see
   [Computers for applications](#computers-for-applications).
 
 ## Tools
 
-Opt-in per agent through its definition's tool list (`create_computer`, `list_computers`, `run_in_computer`,
-`stop_computer`, `destroy_computer`), on every runtime (native tools, Agent Tools MCP for the others). Only the creating
-run may use or remove a temporary computer. Any run may use and stop the user's kept computers, whoever created them,
-except an application's run (`COMPUTER_NOT_YOURS`); no agent deletes one.
+The five tools (`create_computer`, `list_computers`, `run_in_computer`, `stop_computer`, `destroy_computer`) and the
+skill `autobyteus-computers` come with the Computer Engine extension (autobyteus-961), not with AutoByteus. An agent
+gets them when its definition has the extension ticked (`extensionIds: ["computer-engine"]`; under Extensions in the
+app), on every runtime; an application's agent too ([Computers for applications](#computers-for-applications)). With
+the extension not installed or off, an agent has no computer tool. The tools' handlers are the extension's: they ask
+the node through [`ctx.computers`](./extensions.md#ctxcomputers-version-10), and the node decides everything about
+computers. How a ticked extension's tools and skills reach agents is in
+[extensions.md](./extensions.md#tools-and-skills-for-agents).
+
+Only the creating run may use or remove a temporary computer. Any run may use and stop the user's kept computers,
+whoever created them, except an application's run (`COMPUTER_NOT_YOURS`); no agent deletes one.
 
 ```jsonc
 create_computer {
@@ -117,21 +122,22 @@ client keeps a backstop of N + 15 s. `timedOut` is true when the limit stopped i
 or the backstop fired), and then `exitCode` is `null`. Each output is capped at 64 KiB (`truncated`).
 
 A list or object argument (`sharedFolders`, `autobyteus`, `argv`) written as JSON text is accepted as the list or
-object it spells, natively and over Agent Tools MCP; other text is refused as before
-([Tool Arguments Written As JSON Text](agent_tools.md#tool-arguments-written-as-json-text)).
+object it spells, as for every extension's tool; other text is refused
+([Tool Arguments Written As JSON Text](agent_tools.md#tool-arguments-written-as-json-text)). A missing or wrong-typed
+argument is refused by AutoByteus before the extension is asked (`Invalid arguments for tool '<name>': …`).
 
 A refusal is the tool's error `{ "error": { "code", "message" } }`: `COMPUTER_ENGINE_UNAVAILABLE`,
 `COMPUTER_PLATFORM_NOT_SUPPORTED` (both from the Computer Engine's refusal rule, below), `COMPUTER_LIMIT_REACHED`, `COMPUTER_IMAGE_UNKNOWN`, `COMPUTER_PACKAGE_INVALID`,
 `COMPUTER_SHARED_FOLDER_INVALID`, `COMPUTER_SHARED_FOLDER_NOT_LISTED`, `COMPUTER_SHARED_FOLDER_PENDING`,
 `COMPUTER_SHARED_FOLDER_AMBIGUOUS`, `COMPUTER_START_FAILED`, `COMPUTER_START_INTERRUPTED` (a kept computer's start
 ended by a stop), `COMPUTER_NOT_FOUND`, `COMPUTER_NOT_YOURS`,
-`COMPUTER_NOT_READY`, `COMPUTER_ARGUMENT_INVALID` (a missing, wrong-typed or unknown argument, or a stop of a temporary
-computer), `COMPUTER_IN_USE` (`stop_computer` only: the computer starts, or a command runs in it),
+`COMPUTER_NOT_READY`, `COMPUTER_ARGUMENT_INVALID` (what a tool's declaration cannot say, such as an unknown argument
+or both of `computerId` and `computerName`, or a stop of a temporary computer), `COMPUTER_IN_USE` (`stop_computer` only: the computer starts, or a command runs in it),
 `COMPUTER_NAME_INVALID`, `COMPUTER_NAME_TAKEN` and `COMPUTER_KEPT_LIMIT_REACHED` (a named creation),
 `COMPUTER_REMOVED_WHILE_STARTING` (`create_computer` only: the computer was removed while it started because its
 application was stopped or removed it, autobyteus-752), `COMPUTER_RUN_ENDED` (`create_computer` only: the run that asked
-for the computer ended before its record was written, autobyteus-752). Any other error a
-tool raises is reported as `COMPUTER_TOOL_FAILED` with its message (`computerToolError`). A refused or failed creation
+for the computer ended before its record was written, autobyteus-752). Any other error of a
+`ctx.computers` call is reported as `COMPUTER_TOOL_FAILED` with its message. A refused or failed creation
 leaves nothing behind (a named one whose start a Stop or the engine ended stays, see
 [Kept computers](#kept-computers)). A tool result leaves out empty fields.
 
@@ -389,15 +395,17 @@ with stale shares.
 screen through the same input filter and stream bridge as the node desktop. Closes: 4400
 `COMPUTER_DESKTOP_INVALID_REQUEST` / `COMPUTER_DESKTOP_VIEWER_PROTOCOL`, 4404 `COMPUTER_DESKTOP_UNAVAILABLE` (no such
 computer, not ready, or removed), 4429 `COMPUTER_DESKTOP_TOO_MANY_VIEWERS` (one count with the node desktop: 4 on
-the node, 2 per phone), 4502 `COMPUTER_DESKTOP_DISCONNECTED` (the computer went away while viewed). Both routes are
-the owner's: a paired phone is refused (`NODE_ROUTE_NOT_PERMITTED`); phones come later (FU-739-05). Studio's
-Computers tab shows the viewed run's computers and, in the desktop app, the kept computers (a stopped one as a tile with
-Start) above the node desktop tile; the `create_computer` card offers **Open computer**
-(`autobyteus-web/docs/terminal.md`).
+the node, 2 per phone), 4502 `COMPUTER_DESKTOP_DISCONNECTED` (the computer went away while viewed). The stream is the
+owner's and a paired phone's (autobyteus-996); removing the phone or turning Phone Access off closes its open screens.
+Studio's Computers tab shows the viewed run's computers and, in the desktop app, the kept computers (a stopped one as a
+tile with Start) above the node desktop tile. A phone's Computers (the run's ⋮ menu) lists the open run's computers, the
+kept ones and the node desktop, and shows one in full. On both, a `create_computer` card's **Open** button (named Open
+computer) opens that computer (`autobyteus-web/docs/terminal.md`, `autobyteus-web/docs/remote_access.md`).
 
 ## The app's routes
 
-Owner actions only (a paired phone or peer is refused `NODE_ROUTE_NOT_PERMITTED`). A refusal answers
+Owner actions, except `GET /rest/computers` and `POST /rest/computers/:id/start`, which a paired phone may use too
+(autobyteus-996); it is refused `NODE_ROUTE_NOT_PERMITTED` on every other, and a peer on all of them. A refusal answers
 `{ code, message, … }`: 404 for `COMPUTER_NOT_FOUND` and `SHARED_FOLDER_NOT_FOUND`, 400 for what was asked
 (`COMPUTER_NAME_INVALID`, `COMPUTER_SHARED_FOLDER_NOT_LISTED`, `COMPUTER_ARGUMENT_INVALID`, `SHARED_FOLDER_REFUSED` with
 its `reason` and `entry`, `SHARED_FOLDER_NAME_INVALID`, `SHARED_FOLDER_NOT_WRITABLE_HERE`), 409 for the rest
@@ -422,7 +430,9 @@ its `reason` and `entry`, `SHARED_FOLDER_NAME_INVALID`, `SHARED_FOLDER_NOT_WRITA
 ## Computers for applications
 
 Since autobyteus-752 an application uses the computers its agents create (developer docs:
-[custom-application-development.md](../../../docs/custom-application-development.md#computers)). In
+[custom-application-development.md](../../../docs/custom-application-development.md#computers)). An application's agent
+gets the computer tools by ticking the Computer Engine in its `agent-config.json` (`"extensionIds":
+["computer-engine"]`), the one extension whose tools and skill an application's run gets (autobyteus-961). In
 `src/application-computers/`:
 
 - `application-computer-service.ts`: the interface (`list`, `desktopOf`, `remove`) that the page routes and the backend
@@ -442,10 +452,13 @@ Since autobyteus-752 an application uses the computers its agents create (develo
   computer no application owns, or the reasons `application_removed`, `run_deleted` and `start_failed`, give none). `producer` is
   the creating run with the team member's name.
 
-Routes (owner-only, behind the page token): `GET /rest/application-pages/:applicationId/:pageToken/computers` and
+Routes (behind the page token; the owner's and, through the phone page pass in the page path, a paired phone's,
+autobyteus-986): `GET /rest/application-pages/:applicationId/:pageToken/computers` and
 `/ws/application-pages/:applicationId/:pageToken/computers/:computerId/desktop?mode=view|control` (the same desktop
 stream, input filter, viewer count and closes as `/ws/computer-desktop`; the closes live in
-`src/api/websocket/computer-desktop-closes.ts`; Control input counts as use). Standalone: `GET /_autobyteus/computers`
+`src/api/websocket/computer-desktop-closes.ts`; Control input counts as use). A phone gets exactly the computers of the
+page's application, never another of the node's; removing the phone or turning Phone Access off closes its open screens
+(node access model NAS-71, NA-11). Standalone: `GET /_autobyteus/computers`
 → `409 COMPUTERS_NEED_STUDIO`. The backend's `context.computers.list()` and `.remove(computerId)` go through the
 engine's `computers` capability. Stopping an application removes its computers (`application_stopped`), after its
 bindings; Stop reports a computer that could not be removed, and **Try again** removes it. Removing a package removes
@@ -458,7 +471,7 @@ the delete with the rows and binding kept, and a repeated delete finishes (autob
 
 Files a computer wrote are owned by the user on this computer. A computer can plant a symbolic link in a mapped
 folder that points to a host file, so an agent opens only regular files whose resolved path stays inside the
-computer's folders; the public skill `autobyteus-computers` says so.
+computer's folders; the skill `autobyteus-computers`, which comes with the Computer Engine, says so.
 
 ## A computer with AutoByteus is a normal peer
 

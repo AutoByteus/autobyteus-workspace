@@ -9,19 +9,26 @@ import { TeamBackendKind } from "../../../src/agent-team-execution/domain/team-b
 import { TeamRunContext } from "../../../src/agent-team-execution/domain/team-run-context.js";
 import { TeamRunEventSourceType } from "../../../src/agent-team-execution/domain/team-run-event.js";
 import { TeamRun } from "../../../src/agent-team-execution/domain/team-run.js";
-import type { FlatTeamExecutionFactory } from "../../../src/agent-team-execution/local/flat-team-execution-factory.js";
+import { FlatTeamExecutionFactory } from "../../../src/agent-team-execution/local/flat-team-execution-factory.js";
 import { FlatTeamExecutionContext } from "../../../src/agent-team-execution/local/flat-team-execution-context.js";
 import { TeamChangeNoticeSource } from "../../../src/agent-team-execution/membership/team-change-notice-source.js";
 import { TeamDefinitionChangeListener } from "../../../src/agent-team-execution/membership/team-definition-change-listener.js";
 import { TeamMembershipPlanner } from "../../../src/agent-team-execution/membership/team-membership-planner.js";
 import { AgentTeamRunManager } from "../../../src/agent-team-execution/services/agent-team-run-manager.js";
+import { AgentRunEventType, stampForDelivery } from "../../../src/agent-execution/domain/agent-run-event.js";
+import { observeRootTeamRunLifecycle } from "../../../src/agent-team-execution/services/team-run-lifecycle-observer.js";
+import { AgentRunMemoryLocator } from "../../../src/agent-collaboration/execution/services/agent-run-memory-locator.js";
+import { AgentInputUserMessage } from "autobyteus-ts/agent/message/agent-input-user-message.js";
 import { AgentTeamDefinition, TeamMember } from "../../../src/agent-team-definition/domain/agent-team-definition.js";
 import type { RunModelSelectionValidator } from "../../../src/llm-management/services/run-model-selection-service.js";
 import { RuntimeKind } from "../../../src/runtime-management/runtime-kind-enum.js";
 import { testAgentNode, testMemberExecutionContext, testTeamRunConfig } from "../../fixtures/current-team-run-fixtures.js";
 import { noDelegations, openTaskRecords } from "../../helpers/no-delegations.js";
 import { testViewStreams } from "../../helpers/view-streams.js";
-import { NO_FILES_RECEIVED, NO_OUTGOING_FILES, NO_PEER_CHANNEL, NO_PEER_RUN_PORTS } from "../../helpers/explicit-host-collaborators.js";
+import {
+  NO_FILES_RECEIVED, NO_OUTGOING_FILES, NO_PEER_CHANNEL, NO_PEER_RUN_PORTS, OFFERED_MODEL_EXECUTION_FACTORY,
+} from "../../helpers/explicit-host-collaborators.js";
+import { offeredModelSelectionValidator, realTeamFactory } from "../../fixtures/driven-team-run-fixtures.js";
 import { GlobalAgentRunMessageRouter } from "../../../src/agent-communication/services/global-agent-run-message-router.js";
 import { NO_APPLICATION_RUNS_RUNNING } from "../../helpers/run-routing-fakes.js";
 import { buildAgentRunMessageSenderContext } from "../../../src/agent-communication/domain/agent-run-message-sender.js";
@@ -34,12 +41,6 @@ import { buildAgentRunMessageSenderContext } from "../../../src/agent-communicat
  */
 const tempDirs: string[] = [];
 afterEach(async () => { await Promise.all(tempDirs.splice(0).map((dir) => fs.rm(dir, { recursive: true, force: true }))); });
-
-/** Every stored model is offered: these runs' launches are not what this test is about. */
-const modelSelectionValidator = Object.freeze({
-  validateMany: async (inputs: Parameters<RunModelSelectionValidator["validateMany"]>[0]) => inputs.map(({ selection }) => ({ kind: "valid" as const, selection })),
-  validate: async ({ selection }: Parameters<RunModelSelectionValidator["validate"]>[0]) => ({ kind: "valid" as const, selection }),
-}) as unknown as RunModelSelectionValidator;
 
 /** A fake flat backend: `live` names the members with a running execution; a leaving member stops when the test says. */
 const factory = () => {
@@ -76,6 +77,57 @@ const definition = (members: string[], handoffs: Array<{ from: string; to: strin
 });
 
 describe("A live Team run follows its definition (reproduction)", () => {
+  it("tells an observer the followed members; a removed member counts as working until its own turn ends", async () => {
+    const memoryDir = await fs.mkdtemp(path.join(os.tmpdir(), "team-run-removed-member-status-"));
+    tempDirs.push(memoryDir);
+    let current = definition(["lead", "writer"], []);
+    const planner = new TeamMembershipPlanner({
+      teamDefinitions: { getDefinitionById: async () => current, listLoadIssues: async () => [] },
+      agentDefinitions: { getAgentDefinitionById: async () => null },
+      usability: { check: async (input: { inherited: unknown }) => ({ verdicts: [], inherited: { usable: true, launch: input.inherited } }) } as never,
+      agentRunIds: { allocateForAgentDefinition: async (id: string) => `${id}-run` },
+    });
+    const { factory: flat, runs } = realTeamFactory(memoryDir);
+    const manager = new AgentTeamRunManager({
+      membershipPlanner: planner, changeNotices: new TeamChangeNoticeSource(),
+      delegationIndex: noDelegations(), viewStreams: testViewStreams(), taskRecords: openTaskRecords(), memoryDir,
+      flatTeamExecutionFactory: flat,
+      memberExecutionContextBuilder: { build: vi.fn(async ({ teamContext, agentNode }) => testMemberExecutionContext({
+        rootTeamRunId: teamContext.rootIdentity.rootRunId, memberAddress: agentNode.address, agentRunId: agentNode.agentRunId,
+      })) } as never,
+      activeRootDirectory: new ActiveCollaborationRootDirectory(), modelSelectionValidator: offeredModelSelectionValidator,
+      remoteChannel: NO_PEER_CHANNEL, receivedFiles: NO_FILES_RECEIVED,
+    });
+    const config = testTeamRunConfig({
+      rootTeamRunId: "team_2", rootTeamDefinitionId: "team-root", coordinatorAddress: "/lead",
+      children: [testAgentNode("/lead", { agentRunId: "lead_2" }), testAgentNode("/writer", { agentRunId: "writer_2" })],
+      handoffs: [],
+    });
+    const root = await manager.createTeamRun({ config, teamDefinitionName: "Root Team" });
+    const told: string[] = [];
+    const stopObserving = observeRootTeamRunLifecycle(root, (listener) => manager.subscribeToLifecycle(root.teamRunId, listener),
+      (event) => told.push(event.phase === "MEMBERS"
+        ? `MEMBERS ${event.members.map((member) => member.agentRunId).join(",")} former ${event.formerMembers.map((member) => `${member.memberAddress}=${member.agentRunId}`).join(",")}`
+        : event.phase));
+    await expect(root.postMessage(new AgentInputUserMessage("write"), "writer_2")).resolves.toMatchObject({ accepted: true });
+    runs.get("writer_2")!.setStatus("running");
+    await vi.waitFor(() => expect(told).toContain("WORKING"));
+
+    current = definition(["lead"], []);
+    await new TeamDefinitionChangeListener({ liveRuns: () => manager.listActiveTeamRuns(), planner }).definitionsChanged();
+
+    // Removed mid-turn: it is leaving, the binding's members are told, and the run still works.
+    expect(root.getExecutionTreeSnapshot().rootTeam.formerMembers).toEqual([expect.objectContaining({ agentRunId: "writer_2", leaving: true })]);
+    expect(told).toEqual(["MEMBERS lead_2,writer_2 former ", "ATTACHED", "WORKING", "MEMBERS lead_2 former /writer=writer_2"]);
+
+    // Its turn ends: its own status takes it out of the running members, before its run is stopped and released.
+    runs.get("writer_2")!.setStatus("idle");
+    await vi.waitFor(() => expect(root.getExecutionTreeSnapshot().rootTeam.formerMembers![0]).not.toHaveProperty("leaving"));
+    await vi.waitFor(() => expect(told.at(-1)).toBe("MEMBERS lead_2 former /writer=writer_2"));
+    expect(told.slice(4)).toEqual(["WAITING", "MEMBERS lead_2 former /writer=writer_2"]);
+    stopObserving();
+  });
+
   it("adds a member and a rule; then removes a member, which is refused by run ID with the exact text", async () => {
     const memoryDir = await fs.mkdtemp(path.join(os.tmpdir(), "team-run-follows-definition-"));
     tempDirs.push(memoryDir);
@@ -94,7 +146,7 @@ describe("A live Team run follows its definition (reproduction)", () => {
       membershipPlanner: planner, changeNotices: new TeamChangeNoticeSource(),
       delegationIndex, viewStreams: testViewStreams(), taskRecords: openTaskRecords(), memoryDir,
       flatTeamExecutionFactory: flat, memberExecutionContextBuilder: { build: vi.fn() } as never,
-      activeRootDirectory, modelSelectionValidator, remoteChannel: NO_PEER_CHANNEL, receivedFiles: NO_FILES_RECEIVED,
+      activeRootDirectory, modelSelectionValidator: offeredModelSelectionValidator, remoteChannel: NO_PEER_CHANNEL, receivedFiles: NO_FILES_RECEIVED,
     });
     const config = testTeamRunConfig({
       rootTeamRunId: "team_1", rootTeamDefinitionId: "team-root", coordinatorAddress: "/lead",
@@ -159,7 +211,10 @@ describe("A live Team run follows its definition (reproduction)", () => {
     expect(events).toEqual(["membership", "membership", "membership"]);
   });
 
-  it("a stopped run whose definition changed is brought up to date before it is restored, then its members are told", async () => {
+  it.each([
+    ["a stopped run", null],
+    ["an application's stopped run (autobyteus-87)", { applicationId: "app", bindingId: "binding" }],
+  ])("%s whose definition changed is brought up to date before it is restored, then its members are told", async (_of, applicationBinding) => {
     const memoryDir = await fs.mkdtemp(path.join(os.tmpdir(), "team-run-follows-definition-restore-"));
     tempDirs.push(memoryDir);
     let current = definition(["lead", "writer"], [{ from: "/lead", to: "/writer", rules: ["Draft."] }]);
@@ -172,13 +227,14 @@ describe("A live Team run follows its definition (reproduction)", () => {
     const managerWith = (flat: FlatTeamExecutionFactory, changeNotices: TeamChangeNoticeSource) => new AgentTeamRunManager({
       membershipPlanner: planner, changeNotices, delegationIndex: noDelegations(), viewStreams: testViewStreams(), taskRecords: openTaskRecords(), memoryDir,
       flatTeamExecutionFactory: flat, memberExecutionContextBuilder: { build: vi.fn() } as never,
-      activeRootDirectory: new ActiveCollaborationRootDirectory(), modelSelectionValidator, remoteChannel: NO_PEER_CHANNEL, receivedFiles: NO_FILES_RECEIVED,
+      activeRootDirectory: new ActiveCollaborationRootDirectory(), modelSelectionValidator: offeredModelSelectionValidator, remoteChannel: NO_PEER_CHANNEL, receivedFiles: NO_FILES_RECEIVED,
     });
     const first = factory();
     const config = testTeamRunConfig({
       rootTeamRunId: "team_2", rootTeamDefinitionId: "team-root", coordinatorAddress: "/lead",
       children: [testAgentNode("/lead", { agentRunId: "lead_2" }), testAgentNode("/writer", { agentRunId: "writer_2" })],
       handoffs: [{ from: "/lead", to: "/writer", rules: ["Draft."] }],
+      applicationBinding,
     });
     await managerWith(first.factory, new TeamChangeNoticeSource()).createTeamRun({ config, teamDefinitionName: "Root Team" });
     first.state.active = false;
@@ -202,6 +258,44 @@ describe("A live Team run follows its definition (reproduction)", () => {
     ].join("\n"));
   });
 
+  it("an application's stopped run whose team is gone keeps its members and restores, with a warning (autobyteus-87 AC-007)", async () => {
+    const memoryDir = await fs.mkdtemp(path.join(os.tmpdir(), "team-run-follows-definition-gone-"));
+    tempDirs.push(memoryDir);
+    let current: AgentTeamDefinition | null = definition(["lead", "writer"], [{ from: "/lead", to: "/writer", rules: ["Draft."] }]);
+    const planner = new TeamMembershipPlanner({
+      teamDefinitions: { getDefinitionById: async () => current, listLoadIssues: async () => [] },
+      agentDefinitions: { getAgentDefinitionById: async () => null },
+      usability: { check: async (input: { inherited: unknown }) => ({ verdicts: [], inherited: { usable: true, launch: input.inherited } }) } as never,
+      agentRunIds: { allocateForAgentDefinition: async (id: string) => `${id}-run` },
+    });
+    const managerWith = (flat: FlatTeamExecutionFactory, changeNotices: TeamChangeNoticeSource) => new AgentTeamRunManager({
+      membershipPlanner: planner, changeNotices, delegationIndex: noDelegations(), viewStreams: testViewStreams(), taskRecords: openTaskRecords(), memoryDir,
+      flatTeamExecutionFactory: flat, memberExecutionContextBuilder: { build: vi.fn() } as never,
+      activeRootDirectory: new ActiveCollaborationRootDirectory(), modelSelectionValidator: offeredModelSelectionValidator, remoteChannel: NO_PEER_CHANNEL, receivedFiles: NO_FILES_RECEIVED,
+    });
+    const first = factory();
+    const config = testTeamRunConfig({
+      rootTeamRunId: "team_3", rootTeamDefinitionId: "team-root", coordinatorAddress: "/lead",
+      children: [testAgentNode("/lead", { agentRunId: "lead_3" }), testAgentNode("/writer", { agentRunId: "writer_3" })],
+      handoffs: [{ from: "/lead", to: "/writer", rules: ["Draft."] }],
+      applicationBinding: { applicationId: "app", bindingId: "binding" },
+    });
+    await managerWith(first.factory, new TeamChangeNoticeSource()).createTeamRun({ config, teamDefinitionName: "Root Team" });
+    first.state.active = false;
+
+    // The version installed over it has no such team.
+    current = null;
+    const warned = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    const second = factory();
+    const notices = new TeamChangeNoticeSource();
+    const restored = await managerWith(second.factory, notices).restoreTeamRun("team_3");
+    expect(restored.getExecutionTreeSnapshot().rootTeam.members.map((member) => member.agentRunId)).toEqual(["lead_3", "writer_3"]);
+    expect(second.contexts[0]!.membership.handoffsOf("lead_3")).toEqual([{ from: "/lead", to: "/writer", rules: ["Draft."] }]);
+    expect(warned).toHaveBeenCalledWith(expect.stringContaining("TEAM_RUN_DEFINITION_NOT_FOLLOWED: Team run 'team_3' keeps its members"));
+    expect(await notices.takePreface({ runId: "lead_3" } as never)).toBeNull();
+    warned.mockRestore();
+  });
+
   it("a run that stopped while a member was leaving restores with the marker cleared (nothing executes after a restart)", async () => {
     const memoryDir = await fs.mkdtemp(path.join(os.tmpdir(), "team-run-follows-definition-restart-"));
     tempDirs.push(memoryDir);
@@ -215,7 +309,7 @@ describe("A live Team run follows its definition (reproduction)", () => {
     const managerWith = (flat: FlatTeamExecutionFactory) => new AgentTeamRunManager({
       membershipPlanner: planner, changeNotices: new TeamChangeNoticeSource(), delegationIndex: noDelegations(), viewStreams: testViewStreams(),
       taskRecords: openTaskRecords(), memoryDir, flatTeamExecutionFactory: flat, memberExecutionContextBuilder: { build: vi.fn() } as never,
-      activeRootDirectory: new ActiveCollaborationRootDirectory(), modelSelectionValidator, remoteChannel: NO_PEER_CHANNEL, receivedFiles: NO_FILES_RECEIVED,
+      activeRootDirectory: new ActiveCollaborationRootDirectory(), modelSelectionValidator: offeredModelSelectionValidator, remoteChannel: NO_PEER_CHANNEL, receivedFiles: NO_FILES_RECEIVED,
     });
     const first = factory();
     const firstManager = managerWith(first.factory);

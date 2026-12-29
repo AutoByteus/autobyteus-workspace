@@ -1,0 +1,15 @@
+Check: IMP-13
+Command: echo "## files compared with the base and with origin/personal (no output = identical)"; git diff --stat 3060fe3960 HEAD -- autobyteus-ts/src/llm/openai-compatible-endpoint-discovery.ts autobyteus-ts/tests/unit/llm/openai-compatible-endpoint-discovery.test.ts; git diff --stat 3060fe3960 origin/personal -- autobyteus-ts; echo "## the file alone"; pnpm -C autobyteus-ts exec vitest run tests/unit/llm/openai-compatible-endpoint-discovery.test.ts --maxWorkers=2 2>&1 | grep -E "×|✓|AssertionError|Test Files|Tests "
+Commit: d6b036befd (changed tracked files outside the ticket folder: 0)
+Environment: macOS 26.7.5 (Darwin 25.6.0), Node v22.23.1, pnpm 10.28.2
+Date: 2026-12-24
+----
+## files compared with the base and with origin/personal (no output = identical)
+## the file alone
+     × reports only the HTTP status for a failed discovery response 6ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected [Function] to throw error including 'Model discovery failed with status 50…' but got 'https://gateway.example.test/v1 gave …'
+ Test Files  1 failed (1)
+      Tests  1 failed | 5 passed (6)
+---- exit 0 after 1 s
+(The exit code above is grep's. The test failed, as the lines above show. Both file comparisons printed nothing: identical.)

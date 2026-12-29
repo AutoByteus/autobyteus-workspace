@@ -78,7 +78,14 @@ if (arg === "--version") {
     processLog("launch", { cwd: process.cwd() });
     process.on("exit", () => processLog("exit"));
   }
-  if (interruptResend) {
+  // AGY_FAKE_SIGNED_OUT_FILE (autobyteus-925): while that file exists a run does not start, answered as agy 1.5.23 does
+  // signed out (SD-B5): a `result` ERROR before any `init`, then exit 1.
+  if (process.env.AGY_FAKE_SIGNED_OUT_FILE && existsSync(process.env.AGY_FAKE_SIGNED_OUT_FILE)) {
+    process.stdout.write(JSON.stringify({ event: "result", result: { conversation_id: requested ?? "", status: "ERROR",
+      error: "authentication failed or timed out", response: "" } }) + "\n", () => process.exit(1));
+    await new Promise(() => {}); // nothing else runs: the process exits once the line is written
+  }
+  if (interruptResend || process.env.AGY_FAKE_SIGTERM_EXIT_DELAY_MS) {
     // On SIGTERM the process keeps running for AGY_FAKE_SIGTERM_EXIT_DELAY_MS (below the server's SIGKILL
     // escalation), as a real AGY finishing its shutdown does, which makes the "previous runtime still stopping"
     // window deterministic.
@@ -280,6 +287,20 @@ if (arg === "--version") {
       step("DONE", { output: JSON.stringify({ file_path: generateImage[1] }) });
       reply(turns * 10 + 2, "GENERATED");
       emit({ event: "result", result: { conversation_id, status: "SUCCESS", response: "GENERATED" } });
+      return;
+    }
+    // `CREATED_COMPUTER:<computerId>` streams a finished own-MCP create_computer call whose result names that computer, as
+    // a run sees it when the Computer Engine made one (no engine here), so its card offers Open (autobyteus-996).
+    const createdComputer = /CREATED_COMPUTER:(cmp_[a-z0-9_]+)/.exec(content);
+    if (createdComputer && !content.includes("CALL_TOOL:")) {
+      const step_index = turns * 10 + 1;
+      const parameters = { Arguments: {}, ServerName: "autobyteus_agent_tools", ToolName: "create_computer" };
+      const step = (state, extra = {}) => emit({ event: "step_update", step_update: { conversation_id, step_index, state,
+        step_type: "tool", tool_name: "call_mcp_tool", tool_info: { name: "call_mcp_tool", parameters, ...extra } } });
+      step("ACTIVE");
+      step("DONE", { output: JSON.stringify({ computerId: createdComputer[1], workspaceFolder: "/computer/workspace", sharedFolders: [], node: null }) });
+      reply(turns * 10 + 2, "COMPUTER_CREATED");
+      emit({ event: "result", result: { conversation_id, status: "SUCCESS", response: "COMPUTER_CREATED" } });
       return;
     }
     // `WRITE_FILE_HOLD:<path>` starts an own-MCP write_file call for that path (step ACTIVE, nothing written yet) and

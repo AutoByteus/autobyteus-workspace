@@ -5,7 +5,7 @@ import { createPinia, setActivePinia } from 'pinia'
 /** Settings → Extensions for each kind of window (VIS-V1-01…V1-04, V13-01, V13-03; REQ-001, REQ-005, REQ-011). */
 const { open, windowNode, access, entry, query } = vi.hoisted(() => ({
   open: vi.fn(),
-  query: {} as { extension?: string },
+  query: {} as { extension?: string; add?: string; renew?: string },
   windowNode: { isEmbeddedWindow: true, isWindowsOwnWindow: false, entryId: 'embedded-local' },
   access: { state: 'connected' as string | null },
   entry: { name: 'Embedded Node', baseUrl: 'http://127.0.0.1:29695' },
@@ -32,6 +32,8 @@ describe('ExtensionsManager', () => {
     access.state = 'connected'
     ;(window as any).electronAPI = {}
     delete query.extension
+    delete query.add
+    delete query.renew
     open.mockReset()
     vi.spyOn(useExtensionsStore(), 'open').mockImplementation(open)
   })
@@ -46,6 +48,26 @@ describe('ExtensionsManager', () => {
     expect(wrapper.get('[data-testid="extensions-node-line"]').findAll('span').map((span) => span.text())).toEqual(['Extensions of', 'Embedded Node', '· this computer'])
     expect(wrapper.findAll('.card').map((card) => card.text())).toEqual(['voice-input'])
     expect(wrapper.find('[data-testid="extensions-voice-note"]').exists()).toBe(false)
+  })
+
+  it.each([
+    [false, { name: 'KDE', version: null, session: 'wayland' }, 'This computer runs KDE with Wayland.'],
+    [false, null, 'AutoByteus does not see a desktop here.'],
+    [true, null, 'This computer runs Windows.'],
+  ])('autobyteus-94: a card that needs a desktop gets the node\'s desktop and the window kind (Windows own window: %s)', async (windows, userDesktop, seen) => {
+    windowNode.isWindowsOwnWindow = windows
+    const store = useExtensionsStore()
+    store.list = { catalog: 'verified', platform: 'linux-x64', userDesktop, extensions: [{
+      id: 'desktop-control', name: 'Desktop Control', description: 'Works on your desktop.', translations: null, platforms: ['linux-x64'],
+      agentTools: [], agentSkills: [], requiredDesktops: [{ name: 'GNOME', session: 'wayland', minVersion: '48' }],
+      state: 'notAvailableHere', notAvailableReason: 'desktop', provides: null, catalogVersion: '2.0.1',
+    }] } as any
+    const wrapper = mount(ExtensionsManager, { global: { stubs: {
+      ExtensionDialogs: { template: '<div />' }, ComputerEnginePanels: true, VoiceMicrophonePanel: true, NuxtLink: { template: '<a><slot /></a>' },
+    } } })
+    await flushPromises()
+    expect(wrapper.get('[data-testid="extension-not-available-desktop-control"]').text())
+      .toBe(`Works on GNOME 48 or newer with Wayland. ${seen}`)
   })
 
   describe.each([true, false])('DS-B10 own window, Windows=%s', (windows) => {
@@ -68,9 +90,10 @@ describe('ExtensionsManager', () => {
       const missing = scenario === 'missing'
       const on = scenario === 'on'
       const installed = on || scenario === 'off'
-      store.list = { catalog: 'verified', platform: windows ? 'linux-x64' : 'darwin-arm64', extensions: missing ? [] : [{
+      store.list = { catalog: 'verified', platform: windows ? 'linux-x64' : 'darwin-arm64', userDesktop: null, extensions: missing ? [] : [{
         id: 'computer-engine', provides: 'computer-engine', name: 'Catalog Engine', description: 'Computers',
         platforms: installed ? ['linux-x64', 'darwin-arm64'] : ['darwin-x64'],
+        agentTools: [], agentSkills: [], requiredDesktops: [],
         state: installed ? 'installed' : 'notAvailableHere', notAvailableReason: installed ? null : 'platform',
         catalogVersion: '1.0.0', networkKind: null, translations: null, installedVersion: installed ? '1.0.0' : null,
         progress: null, enabled: installed ? on : null, ready: installed ? on : null,
@@ -119,7 +142,7 @@ describe('ExtensionsManager', () => {
             .toContain(windows ? 'Linux (x64)' : 'macOS (Apple silicon)')
         }
         if (windows && missing) {
-          store.list = { catalog: 'unreachable', platform: 'linux-x64', extensions: [] }
+          store.list = { catalog: 'unreachable', platform: 'linux-x64', userDesktop: null, extensions: [] }
           await flushPromises()
           expect(wrapper.find('[data-testid="extensions-catalog-offline"]').exists()).toBe(true)
           expect(wrapper.findAll('[data-testid="shared-folders-list"]')).toHaveLength(1)
@@ -283,6 +306,22 @@ describe('ExtensionsManager', () => {
       ])
       expect(store.openPages['private-network-tailscale']).toBe(true)
       expect(scrolled).toEqual(['private-network-tailscale'])
+    })
+
+    describe('autobyteus-951: the page of a network the owner makes tells its height late', () => {
+      beforeEach(() => { vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] }) })
+      afterEach(() => { vi.useRealTimers() })
+
+      it.each([
+        ['brought up once more', 'with no panel asked for', {}, 2],
+        ['not moved again', 'when the link adds a phone', { add: 'phone' }, 1],
+        ['not moved again', 'when the link makes a new code', { renew: 'dev_90bc' }, 1],
+      ])('its card is %s %s', async (_outcome, _when, link, times) => {
+        Object.assign(query, { extension: 'private-network-autobyteus' }, link)
+        await show([item('private-network-autobyteus', 'installed', { provides: 'private-network', ownerRun: true })])
+        await vi.advanceTimersByTimeAsync(500)
+        expect(scrolled).toEqual(Array(times).fill('private-network-autobyteus'))
+      })
     })
 
     it('shows the engine’s Shared folders when they are on the page, and else its card', async () => {

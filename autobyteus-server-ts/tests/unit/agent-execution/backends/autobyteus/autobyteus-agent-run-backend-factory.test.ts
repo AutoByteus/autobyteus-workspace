@@ -34,6 +34,7 @@ import os from "node:os";
 import { AgentSemanticMemory } from "../../../../../src/agent-memory/services/agent-semantic-memory.js";
 import { WorkspaceAccessError } from "../../../../../src/workspaces/workspace-access-error.js";
 import { OFF_DISCOVERY } from "../../../../helpers/explicit-host-collaborators.js";
+import { applicationSemanticSections } from "../../../../helpers/application-memory-prompt.js";
 
 class DummyLLM extends BaseLLM {
   protected async _sendMessagesToLLM(_messages: Message[]): Promise<CompleteResponse> {
@@ -394,6 +395,32 @@ describe("AutoByteusAgentRunBackendFactory", () => {
     expect(built.agentConfig.initialCustomData?.teamContext).not.toHaveProperty(removedNativeCommunicationField);
   });
 
+  it("tells a run in an application's memory home that application's folders (autobyteus-978 REQ-002, AC-004)", async () => {
+    const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), "autobyteus-application-memory-"));
+    try {
+      const appMemory = path.join(dataDir, "applications", "brief-studio", "memory");
+      const factory = new AutoByteusAgentRunBackendFactory({ peerDiscovery: OFF_DISCOVERY, nativeCommandProcessScope: new NativeCommandProcessScope(),
+        agentDefinitionService: { getAgentDefinitionById: vi.fn(async () => new AgentDefinition({
+          id: "computer-use-operator", name: "Operator", description: "Operates.", instructions: "Operate.", toolNames: [],
+        })) } as any,
+        createLLM: vi.fn(async () => new DummyLLM(new LLMModel({ name: "dummy-model", value: "dummy-model",
+          canonicalName: "dummy-model", provider: LLMProvider.OPENAI }), new LLMConfig())),
+        workspaceManager: { getWorkspaceById: () => null, getOrCreateTempWorkspace: async () => ({
+          workspaceId: "workspace-1", getName: () => "Workspace", getBasePath: () => path.join("/tmp", "workspace-1") }) } as any,
+        skillService: { hasEffectiveSkills: () => false, resolveConfiguredSkillsForAgent: () => [] } as any,
+        semanticMemory: new AgentSemanticMemory({ memoryDir: path.join(dataDir, "memory") }),
+      });
+      const built = await (factory as any).buildAgentConfig(new AgentRunConfig({
+        agentDefinitionId: "computer-use-operator", llmModelIdentifier: "dummy-model", autoExecuteTools: false,
+        runtimeKind: RuntimeKind.AUTOBYTEUS, memoryDir: path.join(appMemory, "agents", "run-operator"),
+      }), "run-operator", () => undefined);
+      expect(built.agentConfig.systemPrompt).toContain(applicationSemanticSections(
+        path.join(appMemory, "semantic", "computer-use-operator"), path.join(appMemory, "semantic-global")));
+    } finally {
+      fs.rmSync(dataDir, { recursive: true, force: true });
+    }
+  });
+
   it.each([undefined, false, true])("tells every agent (stored key: %s) both semantic folders between the Project and Working Environment sections, and creates them (autobyteus-554 AC-001, AC-009)", async (storedKey) => {
     const memoryDir = fs.mkdtempSync(path.join(os.tmpdir(), "autobyteus-semantic-memory-"));
     try {
@@ -411,6 +438,7 @@ describe("AutoByteusAgentRunBackendFactory", () => {
       const built = await (factory as any).buildAgentConfig(new AgentRunConfig({
         agentDefinitionId: "computer-use-operator", llmModelIdentifier: "dummy-model", autoExecuteTools: false,
         runtimeKind: RuntimeKind.AUTOBYTEUS, project: { projectId: "project_a1", name: "AutoByteus" },
+        memoryDir: path.join(memoryDir, "agents", "run-operator"),
       }), "run-operator", () => undefined);
       const folder = path.join(memoryDir, "semantic", "computer-use-operator");
       const globalFolder = path.join(memoryDir, "semantic-global");
@@ -832,6 +860,35 @@ describe("AutoByteusAgentRunBackendFactory", () => {
       spawn: { recipient_address: "/reviewer", description: "Review the exact task result.", reference_files: [] },
     }));
     releaseToolService();
+  });
+
+  // autobyteus-965: the native agent is built with its Team's tools as well as its own.
+  it("builds a Team member with the tools set on its Team", async () => {
+    const factory = new AutoByteusAgentRunBackendFactory({ peerDiscovery: OFF_DISCOVERY, semanticMemory: TEST_SEMANTIC_MEMORY, nativeCommandProcessScope: new NativeCommandProcessScope(),
+      agentDefinitionService: {
+        getAgentDefinitionById: vi.fn(async () => new AgentDefinition({ id: "agent-1", name: "Professor", description: "Coordinates work.", instructions: "Teach." })),
+      } as any,
+      createLLM: vi.fn(async () => new DummyLLM(new LLMModel({
+        name: "dummy-model", value: "dummy-model", canonicalName: "dummy-model", provider: LLMProvider.OPENAI,
+      }), new LLMConfig())),
+      workspaceManager: {
+        getWorkspaceById: () => null,
+        getOrCreateTempWorkspace: async () => ({
+          workspaceId: "workspace-1", getName: () => "Workspace", getBasePath: () => path.join("/tmp", "workspace-1"),
+        }),
+      } as any,
+      skillService: { hasEffectiveSkills: () => false, resolveConfiguredSkillsForAgent: () => [] } as any,
+    });
+
+    const built = await (factory as any).buildAgentConfig(
+      new AgentRunConfig({
+        agentDefinitionId: "agent-1", llmModelIdentifier: "dummy-model", autoExecuteTools: false, runtimeKind: RuntimeKind.AUTOBYTEUS,
+        memberExecutionContext: testMemberExecutionContext({ teamToolNames: async () => ["assign_task_to"] }),
+      }),
+      "run-professor", () => undefined
+    );
+
+    expect(built.agentConfig.tools.map((tool: BaseTool) => tool.definition?.name)).toContain("assign_task_to");
   });
 
   it("enables policy-only compaction: the core summarizer always uses the agent's own model", async () => {

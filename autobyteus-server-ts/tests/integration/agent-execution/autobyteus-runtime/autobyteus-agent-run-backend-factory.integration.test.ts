@@ -163,7 +163,7 @@ describe("AutoByteusAgentRunBackendFactory integration", () => {
       kind: "start_turn",
       message: new AgentInputUserMessage("hello backend integration"),
     });
-    expect(commandResult.forwarded).toBe(true);
+    expect(commandResult).toMatchObject({ forwarded: true });
 
     await waitFor(() => backend.getLifecycleSnapshot().phase === "idle");
 
@@ -194,7 +194,7 @@ describe("AutoByteusAgentRunBackendFactory integration", () => {
       kind: "start_turn",
       message: new AgentInputUserMessage("hello explicit memory"),
     });
-    expect(commandResult.forwarded).toBe(true);
+    expect(commandResult).toMatchObject({ forwarded: true });
     await waitFor(() => backend.getLifecycleSnapshot().phase === "idle");
 
     const rawTracesPath = path.join(memoryDir, "agents", preferredRunId, "raw_traces_active.jsonl");
@@ -221,7 +221,7 @@ describe("AutoByteusAgentRunBackendFactory integration", () => {
       kind: "start_turn",
       message: new AgentInputUserMessage("first restoreable turn"),
     });
-    expect(firstResult.forwarded).toBe(true);
+    expect(firstResult).toMatchObject({ forwarded: true });
     await waitFor(() => created.getLifecycleSnapshot().phase === "idle");
 
     const terminateResult = await created.terminate();
@@ -262,7 +262,7 @@ describe("AutoByteusAgentRunBackendFactory integration", () => {
       kind: "start_turn",
       message: new AgentInputUserMessage("second restoreable turn"),
     });
-    expect(secondResult.forwarded).toBe(true);
+    expect(secondResult).toMatchObject({ forwarded: true });
     await waitFor(() => restored.getLifecycleSnapshot().phase === "idle");
     unsubscribeRestored();
   });

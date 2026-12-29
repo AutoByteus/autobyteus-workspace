@@ -26,7 +26,6 @@ import { PhoneCredentialVerifier } from "../../../src/remote-access/services/pho
 import { registerTestNodeAccess } from "../../helpers/node-access-test-gate.js";
 import { attachOwnerCredential } from "../../../../test-support/node-access/owner-credential-attachment.mjs";
 import {
-  configureNodeIdentityCapability,
   resetNodeIdentityServiceForTests,
 } from "../../../src/remote-access/services/node-identity-service.js";
 import { resetPairedDeviceServiceForTests } from "../../../src/remote-access/services/paired-device-service.js";
@@ -59,7 +58,6 @@ describe("node desktop routes", () => {
     resetRemoteAccessSingletons();
     appConfigProvider.resetForTests();
     appConfigProvider.initialize({ appDataDir });
-    configureNodeIdentityCapability(true);
     vi.spyOn(console, "info").mockImplementation(() => undefined);
     vi.spyOn(console, "warn").mockImplementation(() => undefined);
 

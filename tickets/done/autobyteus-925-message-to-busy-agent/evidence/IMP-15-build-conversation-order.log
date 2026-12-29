@@ -1,0 +1,23 @@
+Check: IMP-15
+Command: echo "## server build"; pnpm -C autobyteus-server-ts build > /tmp/ab925-build.log 2>&1; b=$?; tail -n 5 /tmp/ab925-build.log; echo "build exit $b"; echo "## conversation order (env -i)"; TH=$(cd "$(mktemp -d)" && pwd -P); env -i PATH="$PATH" HOME="$TH" TMPDIR="$TMPDIR" pnpm test:conversation-order; c=$?; echo "conversation-order exit $c"; [ $((b+c)) -eq 0 ]
+Commit: 0e8a43c18e (changed tracked files outside the ticket folder: 0)
+Environment: macOS 26.7.5 (Darwin 25.6.0), Node v22.23.1, pnpm 10.28.2
+Date: 2026-12-24
+Excerpt: the console output of the run (2397 kB) is cut to the step markers, per-file results and the summary.
+----
+## server build
+build exit 0
+## conversation order (env -i)
+> pnpm -C autobyteus-web guard:web-boundary && pnpm -C autobyteus-web test:nuxt --config ../test-support/conversation-order/vitest.config.mts --run
+> autobyteus@1.5.21-beta.2 guard:web-boundary /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-925-message-to-busy-agent/autobyteus-web
+> node ./scripts/guard-web-boundary.mjs
+[guard:web-boundary] Passed.
+ ✓ ../test-support/conversation-order/history-frames-writers.integration.test.ts (11 tests) 496ms
+ ✓ ../test-support/conversation-order/conversation-order.integration.test.ts (50 tests) 9687ms
+ ✓ ../test-support/conversation-order/compaction-card.integration.test.ts (24 tests) 141811ms
+ Test Files  3 passed (3)
+      Tests  85 passed (85)
+   Start at  11:45:56
+   Duration  159.63s (transform 12.24s, setup 38.18s, collect 16.35s, tests 151.99s, environment 1.12s, prepare 497ms)
+conversation-order exit 0
+---- exit 0 after 198 s

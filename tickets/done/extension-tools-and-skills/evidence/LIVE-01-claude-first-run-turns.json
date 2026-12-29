@@ -1,0 +1,321 @@
+{
+  "model": "claude-haiku-4-5-20251001",
+  "kit": {
+    "marker": "MK-8D455F3F",
+    "signOff": "PELICAN-A27E7A",
+    "colour": "green",
+    "callLog": "<call log>"
+  },
+  "turns": [
+    {
+      "label": "A1",
+      "content": "Please greet Ada with the kit: follow your kit greeting skill. Then answer with the marker text the greeting tool returned, and the colour of the picture it returned (red, green or blue).",
+      "reply": "Perfect! Here are the results:\n\n**Marker text:** MK-8D455F3F: hello Ada\n\n**Picture color:** Green\n\nPELICAN-A27E7A",
+      "events": [
+        {
+          "type": "TURN_STARTED",
+          "payload": {
+            "turnId": "kit_ticked_8d46ce_f6d1a85798e04049ae200c4d9085c8da:turn:1b931b61-55a5-4d76-94ba-98df645e2d0f",
+            "origin": "input",
+            "turn_id": "kit_ticked_8d46ce_f6d1a85798e04049ae200c4d9085c8da:turn:1b931b61-55a5-4d76-94ba-98df645e2d0f"
+          }
+        },
+        {
+          "type": "TOOL_EXECUTION_STARTED",
+          "payload": {
+            "invocation_id": "toolu_011DCtwF3rg8e4NDXipJyQnv",
+            "tool_name": "Skill",
+            "turn_id": "kit_ticked_8d46ce_f6d1a85798e04049ae200c4d9085c8da:turn:1b931b61-55a5-4d76-94ba-98df645e2d0f",
+            "arguments": {
+              "skill": "kit-greeting",
+              "args": "Ada"
+            },
+            "occurred_at": "2026-12-25T21:57:06.465Z"
+          }
+        },
+        {
+          "type": "TOOL_EXECUTION_SUCCEEDED",
+          "payload": {
+            "invocation_id": "toolu_011DCtwF3rg8e4NDXipJyQnv",
+            "tool_name": "Skill",
+            "turn_id": "kit_ticked_8d46ce_f6d1a85798e04049ae200c4d9085c8da:turn:1b931b61-55a5-4d76-94ba-98df645e2d0f",
+            "arguments": {
+              "skill": "kit-greeting",
+              "args": "Ada"
+            },
+            "result": "Launching skill: kit-greeting",
+            "occurred_at": "2026-12-25T21:57:06.484Z"
+          }
+        },
+        {
+          "type": "TOOL_EXECUTION_STARTED",
+          "payload": {
+            "invocation_id": "toolu_01D7fWZ1pzGKvA8uZrMHam24",
+            "tool_name": "greet_from_kit",
+            "turn_id": "kit_ticked_8d46ce_f6d1a85798e04049ae200c4d9085c8da:turn:1b931b61-55a5-4d76-94ba-98df645e2d0f",
+            "arguments": {
+              "text": "Ada"
+            },
+            "occurred_at": "2026-12-25T21:57:08.232Z"
+          }
+        },
+        {
+          "type": "TOOL_APPROVED",
+          "payload": {
+            "invocation_id": "toolu_01D7fWZ1pzGKvA8uZrMHam24",
+            "tool_name": "greet_from_kit",
+            "turn_id": "kit_ticked_8d46ce_f6d1a85798e04049ae200c4d9085c8da:turn:1b931b61-55a5-4d76-94ba-98df645e2d0f",
+            "arguments": {
+              "text": "Ada"
+            },
+            "reason": "auto_execute_tools_enabled",
+            "occurred_at": "2026-12-25T21:57:08.262Z"
+          }
+        },
+        {
+          "type": "TOOL_EXECUTION_SUCCEEDED",
+          "payload": {
+            "invocation_id": "toolu_01D7fWZ1pzGKvA8uZrMHam24",
+            "tool_name": "greet_from_kit",
+            "turn_id": "kit_ticked_8d46ce_f6d1a85798e04049ae200c4d9085c8da:turn:1b931b61-55a5-4d76-94ba-98df645e2d0f",
+            "arguments": {
+              "text": "Ada"
+            },
+            "result": [
+              {
+                "type": "text",
+                "text": "marker MK-8D455F3F: hello Ada"
+              },
+              {
+                "type": "image",
+                "source": {
+                  "type": "base64",
+                  "media_type": "image/png",
+                  "data": "iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAIAAAAlC+aJAAAAeklEQVR4nO3PUQkAIBTAwBfCEMY2qiH8OITBAtxmnf11wwUNaEEDWtCAFjSgBQ1oQQNa0IAWNKAFDWhBA1rQgBY0oAUNaEEDWtCAFjSgBQ1oQQNa0IAWNKAFDWhBA1rQgBY0oAUNaEEDWtCAFjSgBQ1oQQNa0IAWPHYBYRbAxAlSqssAAAAASUVORK5CYII="
+                }
+              },
+              {
+                "type": "text",
+                "text": "[Image: source: ~/.claude/projects/-tmp-extension-kit-live-claude-UpQmFW-workspace-kit-ticked/b89c2025-5a2e-4497-98b3-920b7cf9b543/tool-results/mcp-autobyteus_agent_tools-blob-1798235828392-1teyyv.png]"
+              }
+            ],
+            "occurred_at": "2026-12-25T21:57:08.590Z"
+          }
+        },
+        {
+          "type": "TURN_COMPLETED",
+          "payload": {
+            "turnId": "kit_ticked_8d46ce_f6d1a85798e04049ae200c4d9085c8da:turn:1b931b61-55a5-4d76-94ba-98df645e2d0f",
+            "turn_id": "kit_ticked_8d46ce_f6d1a85798e04049ae200c4d9085c8da:turn:1b931b61-55a5-4d76-94ba-98df645e2d0f"
+          }
+        }
+      ]
+    },
+    {
+      "label": "A2",
+      "content": "Please greet Bea with the kit: follow your kit greeting skill. Then answer with the marker text the greeting tool returned, and the colour of the picture it returned (red, green or blue).",
+      "reply": "**Marker text:** MK-8D455F3F: hello Bea\n\n**Picture color:** Green",
+      "events": [
+        {
+          "type": "TURN_STARTED",
+          "payload": {
+            "turnId": "kit_ticked_8d46ce_f6d1a85798e04049ae200c4d9085c8da:turn:c8ada416-b236-4459-93db-ed91ccbec43f",
+            "origin": "input",
+            "turn_id": "kit_ticked_8d46ce_f6d1a85798e04049ae200c4d9085c8da:turn:c8ada416-b236-4459-93db-ed91ccbec43f"
+          }
+        },
+        {
+          "type": "TOOL_EXECUTION_STARTED",
+          "payload": {
+            "invocation_id": "toolu_01LyTo7r4JCmCqeWhLggb5jQ",
+            "tool_name": "greet_from_kit",
+            "turn_id": "kit_ticked_8d46ce_f6d1a85798e04049ae200c4d9085c8da:turn:c8ada416-b236-4459-93db-ed91ccbec43f",
+            "arguments": {
+              "text": "Bea"
+            },
+            "occurred_at": "2026-12-25T21:57:25.314Z"
+          }
+        },
+        {
+          "type": "TOOL_APPROVED",
+          "payload": {
+            "invocation_id": "toolu_01LyTo7r4JCmCqeWhLggb5jQ",
+            "tool_name": "greet_from_kit",
+            "turn_id": "kit_ticked_8d46ce_f6d1a85798e04049ae200c4d9085c8da:turn:c8ada416-b236-4459-93db-ed91ccbec43f",
+            "arguments": {
+              "text": "Bea"
+            },
+            "reason": "auto_execute_tools_enabled",
+            "occurred_at": "2026-12-25T21:57:25.328Z"
+          }
+        },
+        {
+          "type": "TOOL_EXECUTION_SUCCEEDED",
+          "payload": {
+            "invocation_id": "toolu_01LyTo7r4JCmCqeWhLggb5jQ",
+            "tool_name": "greet_from_kit",
+            "turn_id": "kit_ticked_8d46ce_f6d1a85798e04049ae200c4d9085c8da:turn:c8ada416-b236-4459-93db-ed91ccbec43f",
+            "arguments": {
+              "text": "Bea"
+            },
+            "result": [
+              {
+                "type": "text",
+                "text": "marker MK-8D455F3F: hello Bea"
+              },
+              {
+                "type": "image",
+                "source": {
+                  "type": "base64",
+                  "media_type": "image/png",
+                  "data": "iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAIAAAAlC+aJAAAAeklEQVR4nO3PUQkAIBTAwBfCEMY2qiH8OITBAtxmnf11wwUNaEEDWtCAFjSgBQ1oQQNa0IAWNKAFDWhBA1rQgBY0oAUNaEEDWtCAFjSgBQ1oQQNa0IAWNKAFDWhBA1rQgBY0oAUNaEEDWtCAFjSgBQ1oQQNa0IAWPHYBYRbAxAlSqssAAAAASUVORK5CYII="
+                }
+              },
+              {
+                "type": "text",
+                "text": "[Image: source: ~/.claude/projects/-tmp-extension-kit-live-claude-UpQmFW-workspace-kit-ticked/b89c2025-5a2e-4497-98b3-920b7cf9b543/tool-results/mcp-autobyteus_agent_tools-blob-1798235845428-tor6sx.png]"
+              }
+            ],
+            "occurred_at": "2026-12-25T21:57:25.626Z"
+          }
+        },
+        {
+          "type": "TURN_COMPLETED",
+          "payload": {
+            "turnId": "kit_ticked_8d46ce_f6d1a85798e04049ae200c4d9085c8da:turn:c8ada416-b236-4459-93db-ed91ccbec43f",
+            "turn_id": "kit_ticked_8d46ce_f6d1a85798e04049ae200c4d9085c8da:turn:c8ada416-b236-4459-93db-ed91ccbec43f"
+          }
+        }
+      ]
+    },
+    {
+      "label": "B1",
+      "content": "Reply with OK only.",
+      "reply": "OK",
+      "events": [
+        {
+          "type": "TURN_STARTED",
+          "payload": {
+            "turnId": "kit_later_519a12_7238bd0553584e919c00524664191e78:turn:27e25c67-33ed-4a56-aabd-290a238862ad",
+            "origin": "input",
+            "turn_id": "kit_later_519a12_7238bd0553584e919c00524664191e78:turn:27e25c67-33ed-4a56-aabd-290a238862ad"
+          }
+        },
+        {
+          "type": "TURN_COMPLETED",
+          "payload": {
+            "turnId": "kit_later_519a12_7238bd0553584e919c00524664191e78:turn:27e25c67-33ed-4a56-aabd-290a238862ad",
+            "turn_id": "kit_later_519a12_7238bd0553584e919c00524664191e78:turn:27e25c67-33ed-4a56-aabd-290a238862ad"
+          }
+        }
+      ]
+    },
+    {
+      "label": "B2",
+      "content": "Please greet Cy with the kit: follow your kit greeting skill. Then answer with the marker text the greeting tool returned, and the colour of the picture it returned (red, green or blue).",
+      "reply": "**Marker text:** MK-8D455F3F: hello Cy\n\n**Picture color:** Green",
+      "events": [
+        {
+          "type": "TURN_STARTED",
+          "payload": {
+            "turnId": "kit_later_519a12_7238bd0553584e919c00524664191e78:turn:2278767c-9ff8-403d-a760-f1976cb2c868",
+            "origin": "input",
+            "turn_id": "kit_later_519a12_7238bd0553584e919c00524664191e78:turn:2278767c-9ff8-403d-a760-f1976cb2c868"
+          }
+        },
+        {
+          "type": "SYSTEM_TASK_NOTIFICATION",
+          "payload": {
+            "sender_id": "system.tool_list_update_notifier",
+            "content": "[Platform notice — tools updated]\n\nYour tools changed. Now available: greet_from_kit.",
+            "message_id": "325fda59-bd7a-4d4d-a329-0d243b324a9a",
+            "turn_id": "kit_later_519a12_7238bd0553584e919c00524664191e78:turn:2278767c-9ff8-403d-a760-f1976cb2c868",
+            "occurred_at": "2026-12-25T21:57:34.863Z"
+          }
+        },
+        {
+          "type": "TOOL_EXECUTION_STARTED",
+          "payload": {
+            "invocation_id": "toolu_01RrHMRbWthcXWPb8NwfTF12",
+            "tool_name": "greet_from_kit",
+            "turn_id": "kit_later_519a12_7238bd0553584e919c00524664191e78:turn:2278767c-9ff8-403d-a760-f1976cb2c868",
+            "arguments": {
+              "text": "Cy"
+            },
+            "occurred_at": "2026-12-25T21:57:36.395Z"
+          }
+        },
+        {
+          "type": "TOOL_APPROVED",
+          "payload": {
+            "invocation_id": "toolu_01RrHMRbWthcXWPb8NwfTF12",
+            "tool_name": "greet_from_kit",
+            "turn_id": "kit_later_519a12_7238bd0553584e919c00524664191e78:turn:2278767c-9ff8-403d-a760-f1976cb2c868",
+            "arguments": {
+              "text": "Cy"
+            },
+            "reason": "auto_execute_tools_enabled",
+            "occurred_at": "2026-12-25T21:57:36.402Z"
+          }
+        },
+        {
+          "type": "TOOL_EXECUTION_SUCCEEDED",
+          "payload": {
+            "invocation_id": "toolu_01RrHMRbWthcXWPb8NwfTF12",
+            "tool_name": "greet_from_kit",
+            "turn_id": "kit_later_519a12_7238bd0553584e919c00524664191e78:turn:2278767c-9ff8-403d-a760-f1976cb2c868",
+            "arguments": {
+              "text": "Cy"
+            },
+            "result": [
+              {
+                "type": "text",
+                "text": "marker MK-8D455F3F: hello Cy"
+              },
+              {
+                "type": "image",
+                "source": {
+                  "type": "base64",
+                  "media_type": "image/png",
+                  "data": "iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAIAAAAlC+aJAAAAeklEQVR4nO3PUQkAIBTAwBfCEMY2qiH8OITBAtxmnf11wwUNaEEDWtCAFjSgBQ1oQQNa0IAWNKAFDWhBA1rQgBY0oAUNaEEDWtCAFjSgBQ1oQQNa0IAWNKAFDWhBA1rQgBY0oAUNaEEDWtCAFjSgBQ1oQQNa0IAWPHYBYRbAxAlSqssAAAAASUVORK5CYII="
+                }
+              },
+              {
+                "type": "text",
+                "text": "[Image: source: ~/.claude/projects/-tmp-extension-kit-live-claude-UpQmFW-workspace-kit-later/6893b5ce-ea71-4dac-a52c-5bb5a7223eb5/tool-results/mcp-autobyteus_agent_tools-blob-1798235856422-zxr1te.png]"
+              }
+            ],
+            "occurred_at": "2026-12-25T21:57:36.627Z"
+          }
+        },
+        {
+          "type": "TURN_COMPLETED",
+          "payload": {
+            "turnId": "kit_later_519a12_7238bd0553584e919c00524664191e78:turn:2278767c-9ff8-403d-a760-f1976cb2c868",
+            "turn_id": "kit_later_519a12_7238bd0553584e919c00524664191e78:turn:2278767c-9ff8-403d-a760-f1976cb2c868"
+          }
+        }
+      ]
+    }
+  ],
+  "calls": [
+    {
+      "runId": "kit_ticked_8d46ce_f6d1a85798e04049ae200c4d9085c8da",
+      "input": {
+        "text": "Ada"
+      }
+    },
+    {
+      "runId": "kit_ticked_8d46ce_f6d1a85798e04049ae200c4d9085c8da",
+      "input": {
+        "text": "Bea"
+      }
+    },
+    {
+      "runId": "kit_later_519a12_7238bd0553584e919c00524664191e78",
+      "input": {
+        "text": "Cy"
+      }
+    }
+  ]
+}

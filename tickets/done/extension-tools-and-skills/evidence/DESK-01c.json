@@ -1,0 +1,12 @@
+{
+ "idleReleaseAfterSeconds": 69,
+ "pageAfterForget": "Not allowed yet Press Allow control. Your desktop then opens its own window: If you see several screens, click the one to share. Turn on “Allow Remote Interaction”. It is off at first. Leave “Allow Clipboard Access” on. Agents type by pasting. Leave “Remember This Selection” ticked, so you are asked only once. Press “Share”. Allow control What this means An agent sees everything on the screen you share. Pictures go to the company that runs its AI model and stay in that conversation. The orange sign in the top bar shows that an agent is using the screen. Press it to stop. Control ends after 2 minutes without use, and when the screen locks. Only agents with Desktop Control ticked under Extensions can use it. The Computer Use Operator has it. It does not protect you from a harmful program on this computer.",
+ "cardAfterForget": "Desktop Control 2.0.0 Not ready Let an agent look at this computer's screen, click and type for you, once you have allowed it in your desktop's own window. For GNOME on Wayland, such as the standard Ubuntu desktop. Nothing to download. Gives agents: 6 tools and 1 skill Used by: Computer Use Operator Not allowed yet. Hide settings View log Remove",
+ "sessionsForgot": 0,
+ "DESK-G": {
+  "result": "Error: Error executing tool 'view_desktop' (ID: call-13714162-ff8): Error: The user has not allowed Desktop Control. Ask them to press Allow control in Settings → Extensions → Desktop Control, and then try again.",
+  "told": "Error: Error executing tool 'view_desktop' (ID: call-13714162-ff8): Error: The user has not allowed Desktop Control. Ask them to press Allow control in Settings → Extensions → Desktop Control, and then try again.",
+  "sessions": 0
+ },
+ "pageErrors": []
+}

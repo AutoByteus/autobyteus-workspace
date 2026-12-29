@@ -5,13 +5,13 @@ import type { AgentDefinitionOwnershipScope } from '~/stores/agentDefinitionStor
 import { buildTeamLocalAgentDefinitionId, parseTeamLocalDefinitionId } from '~/utils/teamLocalDefinitionId'
 
 type AgentLibraryDefinition = { id: string; name: string; ownershipScope?: AgentDefinitionOwnershipScope | null }
-type TeamFormData = { name: string; category: string; description: string; instructions: string; avatarUrl: string; coordinatorMemberName: string; nodes: TeamMemberInput[] }
+type TeamFormData = { name: string; category: string; description: string; instructions: string; avatarUrl: string; coordinatorMemberName: string; nodes: TeamMemberInput[]; toolNames: string[] }
 type FormStateOptions = {
   formData: TeamFormData; formErrors: Record<string, string>; currentTeamDefinitionId: ComputedRef<string | null>;
   agentDefinitions: ComputedRef<AgentLibraryDefinition[]>; getAgentDefinitionById: (id: string) => AgentLibraryDefinition | null | undefined;
 }
 export interface LibraryItem { id: string; name: string; refScope?: Exclude<AgentMemberRefScope, null>; persistedRef?: string }
-export const createInitialFormData = (): TeamFormData => ({ name: '', category: '', description: '', instructions: '', avatarUrl: '', coordinatorMemberName: '', nodes: [] })
+export const createInitialFormData = (): TeamFormData => ({ name: '', category: '', description: '', instructions: '', avatarUrl: '', coordinatorMemberName: '', nodes: [], toolNames: [] })
 export const mapInitialTeamNodes = (nodes: TeamMemberInput[] = []): TeamMemberInput[] => nodes.map((node) => ({ memberName: node.memberName, ref: node.ref, refScope: node.refScope ?? 'SHARED' }))
 export const buildSubmitNodes = (nodes: TeamMemberInput[]): TeamMemberInput[] => nodes.map((node) => ({ memberName: node.memberName.trim(), ref: node.ref, refScope: node.refScope ?? 'SHARED' }))
 const scope = (value?: AgentDefinitionOwnershipScope | null): Exclude<AgentMemberRefScope, null> => value === 'TEAM_LOCAL' || value === 'APPLICATION_OWNED' ? value : 'SHARED'

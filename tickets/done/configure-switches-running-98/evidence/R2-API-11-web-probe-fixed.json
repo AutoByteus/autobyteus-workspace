@@ -1,0 +1,109 @@
+{
+ "check": "API-11 rerun after the two fixes in the probe: no Antigravity settings, the real agy on PATH signed out under a scratch HOME (the condition that failed in round 1)",
+ "command": "env -i PATH=<node 22>:~/.local/bin:/usr/bin:/bin HOME=<scratch> TMPDIR=<hdd> corepack pnpm -C autobyteus-web test:e2e:application-configuration -- --output-dir=<new>",
+ "commit": "fe93e5f5ef (code as c48826b71c) plus the probe change",
+ "date": "2026-12-27 09:19",
+ "startedAt": "2026-12-27T08:18:54.653Z",
+ "result": "Pass",
+ "platform": "linux-x64",
+ "node": "v22.23.2",
+ "browserExecutable": "/usr/bin/google-chrome",
+ "cases": {
+  "API-30a": {
+   "result": "Pass",
+   "labels": [
+    "Operator name",
+    "Greeting",
+    "Draft tone",
+    "Platforms",
+    "Maximum leads",
+    "Verbose",
+    "API key"
+   ],
+   "enterDisabled": true,
+   "reason": "Operator name is required."
+  },
+  "API-30b": {
+   "result": "Pass",
+   "rangeMessage": "Maximum leads must be at most 50.",
+   "saveDisabled": true
+  },
+  "API-30c-kinds": {
+   "result": "Pass",
+   "savedStates": {
+    "operator": "Ada Lovelace",
+    "greeting": "hello",
+    "draftTone": "direct",
+    "platforms": [
+     "reddit",
+     "hackernews"
+    ],
+    "maxLeads": 20,
+    "verbose": true
+   }
+  },
+  "API-30c": {
+   "result": "Pass",
+   "unsavedReason": "Save or cancel your changes first.",
+   "secretReason": "API key is not set.",
+   "secretState": "Set",
+   "enterEnabled": true,
+   "passwordFieldType": "password"
+  },
+  "API-30d": {
+   "result": "Pass",
+   "fakeServiceReceivedExactValue": true
+  },
+  "API-30e": {
+   "result": "Pass",
+   "replacedValueUsedByBackend": true,
+   "requiredSecretHasNoRemove": true
+  },
+  "API-30f": {
+   "result": "Pass",
+   "responsesSeen": 2095,
+   "responsesHoldingSecret": [],
+   "requestsSeen": 2095,
+   "requestsHoldingSecret": [
+    "PUT /rest/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246686f6d652532467279616e2d61692532466864645f64726976652532467439387232253246746d702532466175746f6279746575732d6170702d636f6e6669672d70726f62652d6d636d4f68692532467061636b616765__636f6e66696775726174696f6e2d70726f6265/configuration",
+    "PUT /rest/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246686f6d652532467279616e2d61692532466864645f64726976652532467439387232253246746d702532466175746f6279746575732d6170702d636f6e6669672d70726f62652d6d636d4f68692532467061636b616765__636f6e66696775726174696f6e2d70726f6265/configuration"
+   ],
+   "domHoldsSecret": 0,
+   "storageHoldsSecret": 0,
+   "consoleHoldsSecret": 0,
+   "dataFilesSearched": 118,
+   "dataFilesHoldingSecret": []
+  }
+ },
+ "browserErrors": [],
+ "cleanup": {
+  "frontend": "terminated:4165959",
+  "backend": "terminated:4165554",
+  "tempRoot": "removed"
+ },
+ "error": null,
+ "search": {
+  "responsesSeen": 2095,
+  "responsesHoldingSecret": [],
+  "requestsSeen": 2095,
+  "requestsHoldingSecret": [
+   "PUT /rest/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246686f6d652532467279616e2d61692532466864645f64726976652532467439387232253246746d702532466175746f6279746575732d6170702d636f6e6669672d70726f62652d6d636d4f68692532467061636b616765__636f6e66696775726174696f6e2d70726f6265/configuration",
+   "PUT /rest/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246686f6d652532467279616e2d61692532466864645f64726976652532467439387232253246746d702532466175746f6279746575732d6170702d636f6e6669672d70726f62652d6d636d4f68692532467061636b616765__636f6e66696775726174696f6e2d70726f6265/configuration"
+  ],
+  "domHoldsSecret": 0,
+  "storageHoldsSecret": 0,
+  "consoleHoldsSecret": 0,
+  "dataFilesSearched": 118,
+  "dataFilesHoldingSecret": [],
+  "logFilesSearched": 85,
+  "logFilesHoldingSecret": 0,
+  "probeLogFilesHoldingSecret": 0
+ },
+ "isolation": {
+  "tempRoot": "~/hdd_drive/t98r2/tmp/autobyteus-app-config-probe-mcmOhi",
+  "backendPort": 41095,
+  "frontendPort": 36133
+ },
+ "consoleLineCount": 15,
+ "finishedAt": "2026-12-27T08:20:54.738Z"
+}

@@ -1,0 +1,52 @@
+Check: IMP-12
+Command: npm test (autobyteus-extensions, clean detached checkout)
+Commit: 899aae1
+Environment: Linux 7.0.0-48 x86_64, Node 22.23.2, clean environment (env -i), test-owned HOME and XDG_DATA_HOME
+Date: 2026-12-25
+
+--- summary
+# tests 249
+# suites 0
+# pass 249
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 15445.359509
+
+--- Desktop Control cases about the tools and the package
+ok 1 - the description: contract version 4, provides computer-engine, every node, Apple silicon and Linux x86_64
+ok 2 - the package packs with the contract layout; every pin is an https URL with a SHA-256
+ok 24 - start shares the host folders and answers the endpoint; a running machine answers at once; stop stops it
+ok 25 - CRR-003 CR-6: a running machine with other folders stops, gets its new lima.yaml and boots; with the same folders it answers at once
+ok 30 - the lifecycle stop joins a stop action in flight and forces it: both answer within the bound (AR-010)
+ok 64 - Linux: Docker that does not answer after the swap: the machine stopped by force and kept, the update unfinished; the retry finishes
+ok 66 - the description: contract version 8, the six tools, this computer, Linux only, on every node, two languages
+ok 67 - the part has one handler for each declared tool, and no action that looks or acts
+ok 68 - what a tool answers: a text for the agent and the same as data; a refusal is an error with its reason
+ok 70 - arguments a declaration cannot refuse: named to the agent, and nothing reaches the desktop
+ok 74 - a missing package: named for apt with its command, by name elsewhere; Check again reads it anew
+ok 76 - a check that fails is logged and is not taken for a missing package
+ok 93 - the top bar's stop during an action: stored before the agent is answered
+ok 98 - a session program that stops without an answer: the call fails with the reason, the permission stays, the next call starts anew
+ok 99 - a session program that does not answer: the call fails with the reason, the permission stays, the next call starts anew
+ok 107 - Forget still deletes the record when the desktop does not answer, and the log says so
+ok 116 - the package: all of server/, its skill, the page and nothing else; it downloads nothing
+ok 117 - packs voice-input with the contract layout, the same bytes each time
+ok 118 - checks catalog entries against their packages
+ok 120 - the package holds server/index.mjs alone before contract version 7, and all of server/ from it
+ok 121 - contract version 8: agent tools of every type are accepted, and the refused forms are not packed or listed
+ok 122 - from contract version 8 the package holds skills/**, one skill in each folder, named as its folder
+ok 124 - the description: ownerRun needs contract 6 and the private-network role
+ok 125 - a placeholder pin (the package before the program release) refuses install clearly and downloads nothing
+ok 132 - the role: the program's status with the card's line, and its other answers unchanged
+ok 135 - the page's actions: only their own fields reach the program; refusals are answers; nothing secret is logged
+ok 143 - the description: contract version 2, a routed private-network provider that needs the host network, on every node
+ok 144 - the package packs with the contract layout and downloads nothing
+ok 150 - status reads at the same time after the VPN came back on another interface all answer, and leave one choice file
+ok 158 - a placeholder pin (the package before the program release) refuses install clearly and downloads nothing
+ok 166 - the package packs with the contract layout; it provides the private-network role on every node
+ok 171 - the package is one AutoByteus 5 accepts, and no release is installed without its checksums
+ok 194 - an opening that answers late, after a Disconnect failed, does not undo what was taken up again
+ok 196 - a refused mount that cannot be recorded still answers the Connect
+ok 200 - asked before it has started, a computer answers from its record, never "no share"

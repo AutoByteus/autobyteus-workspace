@@ -22,7 +22,10 @@ const snapshot = (overrides: Partial<AcpToolCallSnapshot>): AcpToolCallSnapshot 
 });
 const text = (value: string) => [{ type: "content", content: { type: "text", text: value } }];
 
-const CONTEXT = { sessionId: "s-1", turnId: "turn-1", hasCallUsage: false, callOrdinal: 3, model: "deepseek-v4-flash" };
+const CONTEXT = {
+  sessionId: "s-1", turnId: "turn-1", hasCallUsage: false, callOrdinal: 3, model: "deepseek-v4-flash",
+  callsAfterAnswer: { count: 0, toolCalled: false },
+};
 
 describe("dsh tool projection (REQ-002, REQ-008)", () => {
   it("shows bash as run_bash with its output, and a non-zero `[exit code: N]` as the failure", () => {

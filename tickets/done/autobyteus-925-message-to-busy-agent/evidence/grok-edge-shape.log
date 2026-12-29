@@ -1,0 +1,8 @@
+   2.7 >>> interject
+   2.7 interject -> {"ERROR":{"code":-32602,"message":"Invalid params","data":"bad interject params: missing field `text` at line 1 column 108"}}
+   2.7 >>> interject
+   2.7 interject -> {"ERROR":{"code":-32602,"message":"Invalid params","data":"bad interject params: invalid type: integer `5`, expected a string at line 1 column 116"}}
+   2.7 >>> interject
+   2.7 interject -> {"ERROR":{"code":-32602,"message":"Invalid params","data":"bad interject params: invalid type: integer `5`, expected a sequence at line 1 column 130"}}
+   2.7 >>> interject
+   2.7 interject -> {"ERROR":{"code":-32602,"message":"Invalid params","data":"bad interject params: missing field `text` at line 1 column 147"}}

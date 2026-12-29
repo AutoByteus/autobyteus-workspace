@@ -1,0 +1,59 @@
+Check: API-09 — my own planted faults, one at a time, in the clean clone only; each file restored with git checkout after its run
+Command: <scratch>/planted.sh <fault> <probe> (api784-probe/plant.py.txt); component spec: pnpm test:nuxt <spec> --run
+Commit: a4c3433326
+Environment: as API-08
+Date: 2026-12-27
+
+== unknown request (socket, or GraphQL operation at the probe's own server)
+-- run-expand-motion-socket
+REM-08 Fail No request went unanswered, and no browser errors during the cases — Requests nobody answered: /ws/planted-unknown
+-- run-expand-motion-operation
+REM-08 Fail No request went unanswered, and no browser errors during the cases — Requests nobody answered: PlantedOwnServerOp
+-- org-draft-socket
+Requests nobody answered: /ws/planted-unknown
+-- org-draft-operation
+Requests nobody answered: PlantedOwnServerOp, PlantedOwnServerOp
+
+== console error
+-- search-pdf
+Browser errors are not waived\n+ actual - expected\n\n+ [\n+   {\n+     kind: 'console',\n+     message: 'API784-PLANTED-CONSOLE-ERROR
+-- existing-run-model-config
+- BROWSER-PAGE-ERRORS: Unexpected browser page or console errors
+   planted text in its evidence JSON: 4 line(s)
+-- full-mode (error repeated every 4 s; Google Chrome)
+   result Fail | Error: unexpected browser errors while warming up: ["console: API784-PLANTED-CONSOLE-ERROR","console: API784-PLANTED-CONSOLE-ERROR","console: API784-PLANTED-CONSOLE-ERROR"]
+-- header-links (error repeated every 4 s; Google Chrome)
+   result Fail | Error: browser errors: ["console: API784-PLANTED-CONSOLE-ERROR","console: API784-PLANTED-CONSOLE-ERROR","console: API784-PLANTED-CONSOLE-ERROR","console: API784-PLANTED-CONSOLE-ERROR","console: API784
+-- diagram-zoom: NOT CAUGHT (exit 0, probe passed)
+   planted console.error events recorded: 4 | failures: []
+   at 0398aec419 the probe handles console messages the same way (records them; only 'pageerror' fails it)
+
+== side menu placed 20 px off (flyoutBottom + 20)
+U03 Fail Workspace, Model (flyout, search) and Thinking open above their trigger at four wide viewports (AC-002, AC-004) — AC-002/AC-004: 1512x952: flyout autobyteus: flyout bottom 401.6 is not its row bottom + 5px (421.6); 1512x952: flyout codex_app_server: flyout bottom 433.1 is not its row bottom + 5px (453.1); 1512x952: flyout claude_agent_sdk: flyout bottom 464.6 is not its row bottom + 5px (484.6); 1512x952: flyout grok_build: flyout bottom 496.1 is not its row bottom + 5px (516.1); 1512
+
+== side menu no longer cancels a crossed row's pending switch (@mouseenter removed)
+-- ChatModelMenu.spec.ts, planted
+   × ChatModelMenu side submenu beside the scrolling list (autobyteus-784) > keeps the runtime it opened when the pointer crosses another row on its way into the submenu 10ms
+     → expected 'codex_app_server' to be 'autobyteus' // Object.is equality
+AssertionError: expected 'codex_app_server' to be 'autobyteus' // Object.is equality
+      Tests  1 failed | 17 passed (18)
+-- ChatModelMenu.spec.ts, restored
+      Tests  18 passed (18)
+-- Chrome, 150 ms moves (API-08's check), planted: shown should be claude_agent_sdk
+API-08 move 1512x952 {"item":0,"duration":150,"took":150,"crossed":["autobyteus"],"shown":"autobyteus","dx":289,"dy":-190}
+API-08 move 1512x952 {"item":2,"duration":150,"took":152,"crossed":["autobyteus"],"shown":"autobyteus","dx":289,"dy":-90}
+API-08 move 1280x720 {"item":0,"duration":150,"took":167,"crossed":["autobyteus"],"shown":"autobyteus","dx":-289,"dy":-190}
+API-08 move 1280x720 {"item":2,"duration":150,"took":152,"crossed":["autobyteus"],"shown":"autobyteus","dx":-289,"dy":-90}
+API-08 move 1024x520 {"item":0,"duration":150,"took":152,"crossed":["autobyteus"],"shown":"autobyteus","dx":-289,"dy":-87}
+API-08 move 1024x520 {"item":2,"duration":150,"took":152,"crossed":[],"shown":"claude_agent_sdk","dx":-289,"dy":12}
+API-08 move 1024x440 {"item":0,"duration":150,"took":152,"crossed":["autobyteus"],"shown":"autobyteus","dx":-289,"dy":-87}
+API-08 move 1024x440 {"item":2,"duration":150,"took":152,"crossed":[],"shown":"claude_agent_sdk","dx":-289,"dy":12}
+-- the same moves without the fault
+API-08 move 1512x952 {"item":0,"duration":150,"took":150,"crossed":["autobyteus"],"shown":"claude_agent_sdk","dx":289,"dy":-190}
+API-08 move 1512x952 {"item":2,"duration":150,"took":152,"crossed":["autobyteus"],"shown":"claude_agent_sdk","dx":289,"dy":-90}
+API-08 move 1280x720 {"item":0,"duration":150,"took":151,"crossed":["autobyteus"],"shown":"claude_agent_sdk","dx":-289,"dy":-190}
+API-08 move 1280x720 {"item":2,"duration":150,"took":153,"crossed":["autobyteus"],"shown":"claude_agent_sdk","dx":-289,"dy":-90}
+API-08 move 1024x520 {"item":0,"duration":150,"took":152,"crossed":["autobyteus"],"shown":"claude_agent_sdk","dx":-289,"dy":-87}
+API-08 move 1024x520 {"item":2,"duration":150,"took":151,"crossed":[],"shown":"claude_agent_sdk","dx":-289,"dy":12}
+API-08 move 1024x440 {"item":0,"duration":150,"took":150,"crossed":["autobyteus"],"shown":"claude_agent_sdk","dx":-289,"dy":-87}
+API-08 move 1024x440 {"item":2,"duration":150,"took":151,"crossed":[],"shown":"claude_agent_sdk","dx":-289,"dy":12}

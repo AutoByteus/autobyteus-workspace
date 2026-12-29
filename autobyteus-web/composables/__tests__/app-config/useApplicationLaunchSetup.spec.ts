@@ -53,6 +53,8 @@ const configurationView = (name: string | null, secretState: 'SET' | 'NOT_SET' =
 })
 
 const json = (body: unknown, status = 200) => ({ ok: status < 400, status, json: async () => body })
+/** A PUT's answer: the view, and what happened to the conversations already there. */
+const afterSave = (slots: unknown[], switched = 0) => json({ ...launchView(slots), conversationSwitches: { switched, notStarted: [], notSwitched: [] } })
 
 const mountSetup = async () => {
   let setup!: ReturnType<typeof useApplicationLaunchSetup>
@@ -89,7 +91,7 @@ describe('useApplicationLaunchSetup', () => {
         return json(configurationView(null))
       }
       if (url === `${REST}/execution-resource-configurations`) return json(launchView([agentView('writer'), agentView('editor')]))
-      if (url.endsWith('/writer') && init?.method === 'PUT') { saved.push('writer'); return json(launchView([agentView('writer', 'gpt-5.6-sol'), agentView('editor')])) }
+      if (url.endsWith('/writer') && init?.method === 'PUT') { saved.push('writer'); return afterSave([agentView('writer', 'gpt-5.6-sol'), agentView('editor')], 2) }
       if (url.endsWith('/editor') && init?.method === 'PUT') return json({ detail: 'That model is not offered here.' }, 400)
       throw new Error(`unexpected ${url}`)
     })
@@ -102,6 +104,11 @@ describe('useApplicationLaunchSetup', () => {
 
     expect(await setup.saveAll()).toBe(false)
     expect(saved).toEqual(['writer', 'settings'])
+    // The saved part says what happened to its conversations (autobyteus-98); the refused one says nothing of them.
+    expect(setup.saveErrors.writer).toBeFalsy()
+    expect(setup.saveMessages.writer).toMatchObject({ failed: false, aboutConversations: true })
+    expect(setup.saveMessages.writer!.text).toContain('conversationsSwitchedMany:{"count":2}')
+    expect(setup.saveMessages.editor).toBeFalsy()
     expect(setup.saveErrors.editor).toBe('That model is not offered here.')
     expect(setup.drafts.editor).toMatchObject({ llmModelIdentifier: 'missing-model' })
     expect(setup.isSlotDirty(setup.configurationViews.find((view) => view.slot.slotKey === 'editor')!)).toBe(true)

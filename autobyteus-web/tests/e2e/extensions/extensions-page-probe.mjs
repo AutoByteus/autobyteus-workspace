@@ -61,6 +61,19 @@ const waitFor = async (description, fn, ms = 30000) => {
   }
   throw new Error(`Timed out waiting for ${description}${lastError ? `: ${lastError.message}` : ''}`);
 };
+/** Waits until the element's place and size are the same in three looks 100 ms apart. */
+const standsStill = async (locator, ms = 30000) => {
+  const deadline = Date.now() + ms;
+  let last, same = 0;
+  while (Date.now() < deadline) {
+    const place = JSON.stringify(await locator.boundingBox());
+    same = place === last ? same + 1 : 1;
+    last = place;
+    if (same === 3) return;
+    await sleep(100);
+  }
+  throw new Error('Timed out waiting for the element to stand still');
+};
 const choosePort = () => new Promise((resolve, reject) => {
   const socket = net.createServer();
   socket.once('error', reject);
@@ -285,7 +298,18 @@ try {
     await frame.locator('#provider').selectOption('built-in');
     assert((await nodeSettings()).provider === null, 'selection alone does not download');
     const started = Date.now();
-    await frame.locator('#use-built-in').click();
+    // Until a provider is saved, the settings page puts the choice back to "Choose…" at its next read, every 4 s
+    // (autobyteus-extensions), which hides "Download" and shrinks the page; and the app resizes its frame a moment after
+    // the page changes. A click by position made in either moment reaches nothing, without an error. So choose and click
+    // until the node has the choice.
+    await waitFor('the node takes "Built-in"', async () => {
+      if ((await nodeSettings()).provider) return true;
+      await frame.locator('#provider').selectOption('built-in', { timeout: 2000 });
+      await standsStill(page.locator('[data-testid="extension-page-voice-input"] iframe'), 5000);
+      await frame.locator('#use-built-in').click({ timeout: 2000 });
+      await waitFor('the click to reach the node', async () => (await nodeSettings()).provider, 5000);
+      return true;
+    }, 60000);
     await frame.locator('#status-word').filter({ hasText: /^Ready$/ }).or(frame.locator('#retry')).first().waitFor({ timeout: 1800000 });
     assert(await frame.locator('#status-word').innerText() === 'Ready', await frame.locator('#status-message').innerText());
     await waitFor('ready pill', async () => await card('voice-input') === 'On');

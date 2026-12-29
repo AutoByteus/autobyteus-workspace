@@ -1,0 +1,20 @@
+# E4-STOP (round 5): agy-stop-waiting-messages.e2e.test.ts, with the no-ERROR check in the Terminate case (TR-001)
+# Command: env -i PATH HOME=<empty> RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND=<abs>/tests/fixtures/agy-failure-cli.mjs pnpm exec vitest run <file> --reporter=verbose
+# Commit: e6a4fb3c0e plus this round's test files; in-process server, scripted Antigravity CLI, macOS arm64; 2026-12-25T14:19:21Z
+# Look for: 'Tests 4 passed (4)'; and in the control, the ERROR frame AGENT_RUN_INPUT_PROVIDER_PROTOCOL_VIOLATION
+
+## Current sources
+ ✓ tests/e2e/runtime/antigravity-runtime/agy-stop-waiting-messages.e2e.test.ts > AGY Stop keeps the run and what waits for it > starts the waiting messages as turns, in order, in the same conversation; after a Stop wit
+ ✓ tests/e2e/runtime/antigravity-runtime/agy-stop-waiting-messages.e2e.test.ts > AGY Stop keeps the run and what waits for it > keeps a Team member's waiting messages, the user's and a teammate's 6018ms
+ ✓ tests/e2e/runtime/antigravity-runtime/agy-stop-waiting-messages.e2e.test.ts > AGY Stop keeps the run and what waits for it > leaves no program, and starts nothing, when the agent is ended right after a Stop 5697ms
+ ✓ tests/e2e/runtime/antigravity-runtime/agy-stop-waiting-messages.e2e.test.ts > AGY Stop keeps the run and what waits for it > says why when the conversation cannot be opened again after a Stop, and works once that is
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+
+## Control: agy-agent-run-backend.ts of 01f3dca144 (before IR-006) put back for one run of the Terminate case, then restored
+     × leaves no program, and starts nothing, when the agent is ended right after a Stop 5738ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected [ Array(1) ] to deeply equal []
++       "code": "AGENT_RUN_INPUT_PROVIDER_PROTOCOL_VIOLATION",
++       "message": "Provider rejected input after publishing a canonical turn start.",
+      Tests  1 failed | 3 skipped (4)

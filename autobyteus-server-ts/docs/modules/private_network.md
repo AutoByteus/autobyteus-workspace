@@ -63,7 +63,7 @@ list now: `PEER_UNREACHABLE`.
 | GraphQL `nodeVisibility`, `setNodeVisibility(privateNetwork, localNetwork)` | owner | the two switches |
 | GraphQL `privateNetwork { vpn }` | owner | the card's VPN part: `{state: noVpn·vpnOff·offer·vpnChanged·inUse·container·notRouted, vpns, inUse, previous}` (autobyteus-736) |
 | GraphQL `privateNetwork { range server }` | owner | a network the owner makes: its addresses, and its server `{name, here, port, devices}` (autobyteus-945) |
-| `GET`, `POST /rest/private-network/phones` | owner | the phones of a network the owner makes, and a new phone's code (`no-store`; 409 `notServer` / `noAddress`) |
+| `GET /rest/private-network/phones` | owner | the phones of a network the owner makes: `{server, outdated, phones: [{device, name, state, paired}]}` (`no-store`). `outdated`: this computer runs the VPN and its extension is older than contract 9; `phones` is then empty |
 | `GET`, `POST /rest/remote-access/added-phone` | exempt | the phone just added: this node's name, and its pairing link; anyone else gets the answer of a server without the route |
 | `vpn-start` on the local control socket | the node's own computer | one step of starting this node's VPN (the cloud command) |
 | GraphQL `useVpnNetwork(address)`, `stopUsingVpnNetwork` | owner | Use this network, Stop using (a routed provider) |
@@ -151,10 +151,11 @@ overlay provider like Tailscale (caller socket, relay, port 8000, pairing by `ma
 - **The Windows app.** Its node runs in WSL, which other devices usually cannot reach, so `host()` says `inWindowsApp`
   and the program offers no Start there: it joins a VPN only (`page.canStart`, refusal `CANNOT_START`). A phone on the
   VPN still reaches it, through the server.
-- **A phone** (`PrivateNetworkPhones`, DS-4). "Show QR code" on the server makes a WireGuard configuration for a new
-  device (`POST /rest/private-network/phones`). For 30 minutes, kept in memory, and until it has paired, that device,
-  and no other, may ask over the network who this node is (`GET /rest/remote-access/added-phone`) and get an ordinary
-  pairing link for `http://10.94.0.1:8000` (`POST`). Which device asks comes from the caller line of its connection,
+- **A phone** (`PrivateNetworkPhones`). The extension's page makes a WireGuard configuration for a new device, or a new
+  one for a phone it knows, and its server part tells the node (`ctx.privateNetwork.phoneAdded`); the node never sees
+  the configuration. For 30 minutes, kept in memory, and until it has paired, that device, and no other, may ask over
+  the network who this node is (`GET /rest/remote-access/added-phone`) and get an ordinary pairing link for
+  `http://10.94.0.1:8000` (`POST`). Which device asks comes from the caller line of its connection,
   never from the request. When a phone pairs over this network, its paired record keeps the device
   (`privateNetworkDevice`), and the node names the device after the phone. Removing the device
   (`ctx.privateNetwork.deviceRemoved`) revokes the phone.
@@ -184,7 +185,8 @@ computer.
 
 ## The program's interface (what a network provider's program must match)
 
-- Its server part gets `ctx.privateNetwork {callerSocketPath, nodePort, host, deviceRemoved}` ([extensions.md](./extensions.md)).
+- Its server part gets `ctx.privateNetwork {callerSocketPath, nodePort, host, deviceRemoved, phoneAdded, connectedPhones}`
+  ([extensions.md](./extensions.md)).
 - Inbound: it listens on its machine's private address, port **8000**, and hands each connection to `callerSocketPath`
   with the caller line.
 - Outbound: an HTTP CONNECT relay on 127.0.0.1 with a credential new at every start, user name `autobyteus`.

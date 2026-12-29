@@ -1,0 +1,50 @@
+# Case: DEL-01 - delivery reruns after the base merge (autobyteus-69)
+# Commit under test: 3c80635002 (merge of origin/personal 5e77d09f71 into 8d86a49f65); plus one docs-only edit, not exercised by any check here.
+# Environment: Linux 7.0.0-48-generic, Node v22.23.2, Google Chrome 151.0.7922.173; env -i; probes with a scratch HOME and COREPACK_HOME of the real one.
+
+## Gates and builds (exit codes)
+== licensing exit=0
+== hygiene exit=0
+== test-catalog exit=0
+== module-cycles exit=0
+== typecheck-server exit=0
+== typecheck-web exit=0
+== contract-dist exit=0
+== build-server exit=0
+== build-app-sdk exit=0
+
+## Verdict lines
+typecheck-server: [typecheck] production errors: 0; test-file errors: 760 in 261 files (baseline 760 in 261 files)
+typecheck-server: [typecheck] PASS
+typecheck-web: [typecheck] production errors: 0; test-file errors: 84 in 34 files (baseline 84 in 34 files)
+typecheck-web: [typecheck] PASS
+[check:contract-dist] building autobyteus-agent-presentation-contracts, autobyteus-collaboration-stream-contracts, autobyteus-team-stream-contracts
+[check:contract-dist] PASS: the tracked dist/ of 3 contract packages matches their source.
+check:test-catalog: 3769 test files in 67 groups, 723 folder lines; OK
+new reciprocal folder pairs: 0
+result: no new reciprocal folder pair (exit 0)
+target:    origin/personal = 5e77d09f7149de82d27ebfd7cdbad6356e57a1be
+base:      5e77d09f7149de82d27ebfd7cdbad6356e57a1be
+
+## Probe unlisted-open-run
+command: pnpm -C autobyteus-web test:e2e:unlisted-open-run --output-dir=<fresh> --browser-executable=/usr/bin/google-chrome
+result Pass | browser errors 0 | 2026-12-25T19:06:42.925Z to 2026-12-25T19:15:31.911Z
+UOR-001 Pass 139 s idle: {"header": "Idle", "row": "Idle"} over 4 list reads ; running: {"header": "Running", "row": "Running"} over 5 list reads ; reopened: {"header": "Running", "row": "Running"} over 4 list reads ; stopped: {"header": "Offline", "row": "Offline"} over 4 list reads ; endedReopened: {"header": "Offline", "row": "Offline"} over 5 list reads
+UOR-002 Pass 81 s running: {"header": "Running", "team": "running", "member": "Running"} over 4 list reads ; withoutStream: {"header": "Running", "team": "running", "member": "Running"} over 5 list reads ; reconnected: {"header": "Offline", "team": "offline", "member": "Offline"} over 5 list reads
+UOR-003 Pass 75 s idle: "Idle" over 4 list reads ; running: "Running" over 5 list reads ; ended: "Offline" over 5 list reads
+UOR-004 Pass 52 s listed: "Idle" over 4 list reads ; ended: "Offline" over 4 list reads
+UOR-005 Pass 48 s running: {"header": "Running", "row": "Running"} over 4 list reads ; stopped: {"header": "Offline", "row": "Offline"} over 4 list reads
+UOR-006 Pass 50 s running: {"header": "Running", "row": "Running"} over 4 list reads ; stopped: {"header": "Offline", "row": "Offline"} over 5 list reads
+cleanup {"frontend": "terminated:895912", "backend": "terminated:895246", "tempRoot": "removed"}
+
+## Probe application-required-extensions
+command: pnpm -C autobyteus-web test:e2e:application-required-extensions --output-dir=<fresh> --browser-executable=/usr/bin/google-chrome
+result Pass | browser errors 0 | 2026-12-25T19:15:40.490Z to 2026-12-25T19:17:09.262Z
+API-10a Pass
+API-10b Pass
+API-10c Pass
+API-10d Pass
+API-10e Pass
+API-10f Pass
+API-10g Pass
+cleanup {"frontend": "terminated:930566", "backend": "terminated:929814", "tempRoot": "removed"}

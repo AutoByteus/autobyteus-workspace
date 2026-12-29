@@ -1,10 +1,13 @@
 /**
- * A background task of a native run: a command started with `run_bash(run_in_background: true)`, or an `&` job
- * of a foreground `run_bash` call that was still running when the call's foreground part ended.
+ * A background task of a native run: a command started with `run_bash(run_in_background: true)`, an `&` job of a
+ * foreground `run_bash` call that was still running when the call's foreground part ended, or a foreground command
+ * moved to the background for a new message.
  */
 export interface BackgroundTaskStart {
-  /** The task's process id: `kill <pid>` stops it. */
+  /** The task's process id: `kill <pid>` stops it, unless `stopCommand` is set. */
   pid: number;
+  /** How to stop the task when `kill <pid>` does not: a command moved to the background. */
+  stopCommand?: string;
   /** The `run_bash` command text of the call that started it (no job text is parsed). */
   command: string;
   effectiveCwd: string;
@@ -54,6 +57,26 @@ export class TerminalResult {
     return json;
   }
 }
+
+/** The result of a foreground `run_bash` call whose command was moved to the background for a new message. */
+export type RunningCommandMoved = {
+  status: 'running';
+  pid: number;
+  /** ISO-8601 start of the command. */
+  startedAt: string;
+  effectiveCwd: string;
+  /** The output so far; `outputFile` holds it and everything later. */
+  stdout?: string;
+  stderr?: string;
+  outputFile: string;
+  note: string;
+};
+
+/** The result of a `run_bash` call held back until the agent has read a waiting message. */
+export type CommandNotStarted = {
+  status: 'not_started';
+  note: string;
+};
 
 /** The result of `run_bash(run_in_background: true)`. */
 export type BackgroundCommandStarted = {

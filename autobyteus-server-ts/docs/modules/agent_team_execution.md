@@ -67,14 +67,6 @@ own: `memory/agents/<agentRunId>/`, or `memory/agent_teams/<teamRunId>/` with it
 members inside it. `AgentRunMemoryLocator` resolves the path.
 Consumers do not derive paths from logical addresses or provider IDs.
 
-Required startup migration `20260823_repair_team_agent_memory_layout` contains
-the only knowledge of the previously released nested-member memory defect. The
-later required startup cutover
-`20260901_agent_org_flat_team_families_v1` classifies prior fixed-depth Team V2
-packages: native flat Team packages remain Team V2 without writes, while the
-supported former multi-Team shape becomes the separate AgentOrg V1 family.
-Current Team runtime and history remain target-schema-only.
-
 ## Execution Identity
 
 Every concrete Agent command, status/event projection, task participant, token
@@ -89,6 +81,13 @@ address) is recorded in the execution tree, not carried beside the ID.
 | Current standalone Team run | `FlatTeamExecutionManager` | Each configured Agent owns one runtime-specific `AgentRun` | `ConfiguredAgentExecutionRegistry` holds the configured members; a run the team delegated to is a run of its own (autobyteus-461). |
 | AutoByteus member | `FlatTeamAgentExecutionHandle -> AgentRunManager -> AutoByteusAgentRunBackendFactory` | Standalone AutoByteus `AgentRun` | `composeNativeAutoByteusPrompt` consumes `MemberTeamContext` and emits Team Instruction plus AgentTeam Addressing/Collaboration before native guidance. |
 | Codex or Claude member | `FlatTeamAgentExecutionHandle -> AgentRunManager` | Standalone Codex or Claude `AgentRun` | `composeSharedCarpenterPrompt` projects shared Team Instruction plus AgentTeam Addressing/Collaboration through provider instruction boundaries. `get_handoff_rules`, `send_message_to`, and `delegate_task` remain automatically exposed through Agent Tools MCP; task tools never are. |
+
+A member also gets the [Team's tools](./agent_team_definition.md#team-tools).
+`MemberExecutionContextBuilder` gives the member context a reader,
+`teamToolNames`, for the definition of the Team instance the member belongs to
+(the run's Team, a delegated Team copy, or a Team placed in an Org); it is null
+for a task agent and for an Org's direct agent. Every runtime resolves a
+member's tools through it, so the names are never stored in the run.
 
 ## Durable Member Activation And Restore
 
@@ -157,6 +156,9 @@ The delegated [change tool](./agent_tools.md#delegated-run-tools) can also reque
 before stopping. An idle-only batch reserves every affected live member before stopping any. A whole-Team
 change stops the root and saves the stopped tree within one transition. The service records the stop even
 if the write fails. A failed stop never commits settings.
+
+A Save that reaches an application's conversations passes `all` too, for one member at a time; see
+[Application orchestration](./application_orchestration.md#a-save-reaches-the-conversations-already-there-autobyteus-98).
 
 Each patch targets the root Team address `/` or one exact direct configured
 Agent address. `team-run-selection-mutator.ts` resolves that address in the
@@ -756,11 +758,13 @@ A Team run follows its Team definition while it exists: when the definition's
 members, coordinator or handoff rules change, the run changes with it, live or
 at its next restore. Which runs follow (D-SCOPE,
 `membership/team-membership-planner.ts` `followsTeamDefinition`): a standalone
-Team run, and a Team run copied from a Team definition (`copiedFrom:
+Team run, a Team run copied from a Team definition (`copiedFrom:
 "team_definition"`, local or started by a peer; a copy recorded before this field
-existed follows too). An application-bound run (`applicationBinding`) and a copy
-of a configured placement (`copiedFrom: "configured_placement"`) keep their
-members. A Team mounted in an Org is a Team run of its own (`containedIn`, since
+existed follows too) and, since autobyteus-87, an application's Team run
+(`applicationBinding`), whose binding then lists the new members (see
+[Application Orchestration](./application_orchestration.md)). A copy of a
+configured placement (`copiedFrom: "configured_placement"`) keeps its members.
+A Team mounted in an Org is a Team run of its own (`containedIn`, since
 org-teams-follow-definition) and follows its Team definition like a standalone
 Team run; its members' notices name addresses in the Org's space (`P/x`), and an
 Org rule to a member that left is left out of its sender's rules until it returns.
@@ -807,8 +811,8 @@ summary at the next contact; an older peer refuses the request).
   `formerMembers` with `leaving: true` ("removed with a live execution, not yet
   stopped"); one without a live execution is written former. A leaving member
   finishes its turn: its own approvals, denials and interrupt still work
-  (`getAgentForOwnCommand`) and the messages it sends are delivered (`maySend`),
-  but it receives nothing (`isCurrentAgent`). `FlatTeamExecutionManager` only
+  (`getAgentForOwnCommand`), the messages it sends are delivered and it keeps its
+  application's tools (`maySend`), but it receives nothing (`isCurrentAgent`). `FlatTeamExecutionManager` only
   stops it when it is quiet (an idle one at once) and reports the stop. The
   committer owns the release step: a locked write that clears the marker, then
   the swap (its context goes), its stopped handle's removal, the run-tree rows
@@ -834,7 +838,9 @@ summary at the next contact; an older peer refuses the request).
   one `Joined: <name> at <address>.` or `Left: <name> (<address>); messages to it
   are no longer delivered.` line per member, and whether its own rules changed
   (`Your handoff rules changed; call get_handoff_rules to read them.` or `Your
-  handoff rules are unchanged.`). A member that joined hears nothing.
+  handoff rules are unchanged.`). A member that joined hears nothing. An
+  application's agents hear it too: both hosts add the source to the Application
+  profile's notices (autobyteus-87).
 - **Rows.** The rendered member list is the run-tree `team_member` rows. One
   function, `teamMemberRowsOf(members, isLive)` in `run-tree-view.ts`, decides
   them for the run's own rows and for a Team copy's rows under its delegating run
@@ -854,12 +860,24 @@ summary at the next contact; an older peer refuses the request).
   `leaving` marker: nothing of a stopped run executes), writing the change, then
   materializing; once registered, the change's effects run and the run follows
   the definition again live.
+- **Reports.** `TeamRunService.observeTeamRunLifecycle` tells an observer the
+  run's members (`MEMBERS`: the current members and the former members' run
+  IDs) when it attaches, before `ATTACHED`, and after each committed change.
+  The observer of an application's run writes them into its binding. A member
+  removed while it works counts in `WORKING` until its own turn ends
+  (`team-run-lifecycle-observer.ts`).
 
 ## Restore And Persistence
 
 - `team_run_execution_tree.json` is the canonical runtime tree.
   Its single root Team stores a complete `defaultLaunchConfiguration`; every
   direct configured Agent stores a complete `launchConfiguration`.
+- Instruction texts are not stored in the tree. A member's handle builds its
+  context anew at each start (`buildMemberExecutionContext`), so a restored run,
+  a member started again and a member stopped alone in an open team read the
+  agent's and the team's instructions as they are then; what the model of a
+  continued conversation is told depends on the runtime (see
+  [Prompt Engineering](./prompt_engineering.md#when-the-texts-are-read)).
 - Stored handoffs are the rules compiled from the Team definition, as the run
   last followed it. A run that follows its definition (see
   [Membership Follows The Definition](#membership-follows-the-definition)) is
@@ -936,51 +954,9 @@ of entering a compatibility path. `TeamRunStatePackageLoader` loads the package
 for restore; delegated children come back shut down, with no repair step.
 Runs closed by a Task's DONE remain permanently non-wakeable.
 
-The required startup sequence has three distinct Team package stages:
-
-1. `20260814_team_run_execution_tree_v1` classifies predecessor roots, converts
-   released metadata/communication/task projections into a complete
-   migration-owned V1 package, reconciles eligible history/token evidence, and
-   leaves valid existing V1 packages unchanged. This stage owns all predecessor
-   schema interpretation.
-2. `20260823_repair_team_agent_memory_layout` uses that validated V1 intermediate
-   to move unambiguous nested-Agent memory directories into the canonical
-   root/ancestor-TeamRun/AgentRun layout.
-3. `20260824_team_run_execution_tree_v2` transforms exact V1 trees to exact V2.
-   It maps legacy runtime labels to current runtime values, sets the root address
-   to `/`, preserves IDs, topology, Agent snapshots, tasks, handoffs, application
-   binding, and timestamps, and materializes Team defaults from direct
-   coordinator Agent snapshots.
-4. `20260901_agent_org_flat_team_families_v1` performs the final fixed-depth
-   split. Exact native flat Team V2 packages are validated and left in place;
-   supported former organization-like Team packages move atomically to the
-   AgentOrg V1 family. Unsupported or conflicting items remain unavailable and
-   retry on the next startup; current readers never decode the retired shape.
-
-The V2 migration is required on startup, has `ANYTIME` policy, and depends on the
-memory-layout migration. Exact V2 files are idempotently skipped. Missing,
-invalid, unsupported, or non-regular entries are reported with per-item
-outcomes; current readers do not accept V1 as fallback. Each V1 candidate is
-validated before transformation, the V2 candidate is validated before write,
-and the canonical file is reread and accepted only as exact V2 after the shared
-atomic writer returns. A post-rename finalization warning is isolated as a
-warning only when the reread target is already valid V2; otherwise the item
-fails and remains retry-visible.
-
-These released migrations keep their released behavior on skip-version
-installs. Where they classify shapes ("already current" versus "old") or read
-released task-records files, they import frozen strict copies from
-`src/app-data-migrations/frozen/released-run-package-shapes/` (Team tree V2,
-Org tree V1, task-records V1, Org state-package V1), never the current tolerant
-readers. Current runtime code never imports the migration area
-(`tests/architecture/others/app-data-migration-boundaries.test.ts`). The delegated-child
-resource lifecycle added no migration of its own.
-
-The V1-to-V2 coordinator-derived Team default is a historical migration rule
-only. New launches must provide complete `teamConfigs[]` and `memberConfigs[]`,
-and every new tree node is built from those resolved values rather than inferred
-from a coordinator. The dated configured-recovery branch is not a migration or
-runtime input.
+New launches must provide complete `teamConfigs[]` and `memberConfigs[]`, and
+every new tree node is built from those resolved values rather than inferred from
+a coordinator.
 
 The execution tree owns Team identity, definition, creation/archive facts,
 application binding, handoffs, the flat configured-Agent topology, delegated
@@ -1020,8 +996,6 @@ history indexes are documented separately in [Agent Organization](./agent_orgs.m
 - `src/config/task-execution-idle-shutdown-setting.ts`
 - `src/run-history/store/run-execution-tree-shared-record-schemas.ts`
 - `src/run-history/store/team-run-execution-tree-schema.ts`
-- `src/app-data-migrations/frozen/released-run-package-shapes`
 - `src/agent-execution/shared/runtime-agent-tool-exposure.ts`
 - `src/services/agent-streaming/agent-team-stream-handler.ts`
 - `src/services/agent-streaming/team-agent-event-websocket-projector.ts`
-- `src/app-data-migrations/migrations/agent-org-flat-team-families-v1`

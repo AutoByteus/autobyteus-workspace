@@ -72,6 +72,18 @@ describe("apply (contract §5)", () => {
     expect(next.toolNames).toEqual(["read_file", "write_file", "search_memory"]);
   });
 
+  it("keeps the ticked extensions as differences too, so a later revision's extensions arrive", () => {
+    const service = create();
+    const base = agent({ extensionIds: ["voice-input", "desktop-control"] });
+    service.setEdited("agent", "solution-designer", base, { extensionIds: ["voice-input", "probe"] });
+    expect(fileJson()).toEqual({ "agent:solution-designer": { extensionsAdded: ["probe"], extensionsRemoved: ["desktop-control"] } });
+    const next = agent({ extensionIds: ["voice-input", "desktop-control", "another"] });
+    expect(service.apply("agent", next, "registered_package").extensionIds).toEqual(["voice-input", "another", "probe"]);
+    expect(service.personalSettingsOf("agent", "solution-designer")).toEqual(["EXTENSIONS"]);
+    service.reset("agent", "solution-designer", "EXTENSIONS");
+    expect(service.apply("agent", next, "registered_package")).toBe(next);
+  });
+
   it("never applies to a definition outside the scope, even with a record under its key", () => {
     const service = create();
     service.setEdited("agent", "my-agent", agent({ id: "my-agent" }), { toolNames: ["x"] });
@@ -90,6 +102,39 @@ describe("apply (contract §5)", () => {
     expect(effective).toBeInstanceOf(AgentTeamDefinition);
     expect(effective.defaultLaunchConfig).toEqual(launch);
     expect(effective.avatarUrl).toBe("/package.png");
+  });
+});
+
+// autobyteus-965: a package Team's tools are the user's own setting, kept as differences like an agent's.
+describe("a Team's tools", () => {
+  const team = (toolNames: string[]) => new AgentTeamDefinition({
+    id: "se-team", name: "T", description: "d", instructions: "i", nodes: [new TeamMember({ memberName: "a", ref: "a", refScope: "shared" })],
+    coordinatorMemberName: "a", toolNames,
+  });
+  const base = { toolNames: ["read_file", "write_file"], avatarUrl: null, defaultLaunchConfig: null };
+
+  it("keeps added and removed names, applies them on a later revision, and resets to the package's", () => {
+    const service = create();
+    service.setEdited("agent_team", "se-team", base, { toolNames: ["write_file", "cmr_echo"] });
+    expect(fileJson()).toEqual({ "agent_team:se-team": { toolsAdded: ["cmr_echo"], toolsRemoved: ["read_file"] } });
+    expect(published).toEqual([["agents", "agent_teams", "agent_orgs"]]);
+
+    const next = team(["read_file", "write_file", "search_memory"]);
+    const effective = service.apply("agent_team", next, "registered_package");
+    expect(effective).toBeInstanceOf(AgentTeamDefinition);
+    expect(effective.toolNames).toEqual(["write_file", "search_memory", "cmr_echo"]);
+    expect(next.toolNames).toEqual(["read_file", "write_file", "search_memory"]);
+    expect(service.personalSettingsOf("agent_team", "se-team")).toEqual(["TOOLS"]);
+
+    service.reset("agent_team", "se-team", "TOOLS");
+    expect(service.apply("agent_team", next, "registered_package")).toBe(next);
+    expect(fileJson()).toEqual({});
+  });
+
+  it("captures edits made in the package's team-config.json before an update", () => {
+    const service = create();
+    service.captureFromPackageEdits([{ kind: "agent_team", definitionId: "se-team", installed: base, onDisk: { ...base, toolNames: ["read_file", "write_file", "cmr_echo"] } }]);
+    expect(fileJson()).toEqual({ "agent_team:se-team": { toolsAdded: ["cmr_echo"] } });
   });
 });
 
@@ -140,12 +185,13 @@ describe("edits and resets (contract §6)", () => {
     expect(service.personalSettingsOf("agent", "solution-designer")).toEqual(["AVATAR"]);
   });
 
-  it("resets one setting; refuses tools on a Team", () => {
+  it("resets one setting; refuses tools on an Org and skills on a Team", () => {
     const service = create();
     service.setEdited("agent", "solution-designer", agent(), { toolNames: ["read_file", "mcp_x"], skillNames: [] });
     service.reset("agent", "solution-designer", "TOOLS");
     expect(fileJson()).toEqual({ "agent:solution-designer": { skillsRemoved: ["design"] } });
-    expect(() => service.reset("agent_team", "t", "TOOLS")).toThrow("not personal for a agent_team");
+    expect(() => service.reset("agent_org", "o", "TOOLS")).toThrow("not personal for a agent_org");
+    expect(() => service.reset("agent_team", "t", "SKILLS")).toThrow("not personal for a agent_team");
     published = [];
     service.reset("agent", "solution-designer", "AVATAR");
     expect(published).toEqual([]);

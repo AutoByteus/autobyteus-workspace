@@ -1,6 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
+import { memoryHomesOf } from "../../agent-memory/store/memory-homes.js";
 import { hashFile } from "../../memory-sync/shared/memory-sync-file-hash.js";
 import { withFilePathLock } from "../../persistence/file/store-utils.js";
 import {
@@ -75,7 +76,7 @@ export class ReceivedFiles implements ReceivedFilesPlacement {
   constructor(private readonly dependencies: Readonly<{
     /** `<data>/received_files`. */
     storeDir: string;
-    /** `<data>/memory`: every agent folder files are placed into is inside it (RF-12). */
+    /** `<data>/memory`: every agent folder files are placed into is inside a memory home of this data folder (RF-12). */
     memoryDir: string;
     /** This node's per-file limit (`AUTOBYTEUS_RECEIVED_FILE_MAX_MB`), read at each request. */
     maxFileBytes(): number;
@@ -167,7 +168,9 @@ export class ReceivedFiles implements ReceivedFilesPlacement {
 
   planFor(input: Readonly<{ agentFolder: string; senderAgentRunId: string; files: readonly ReceivedFile[] }>): ReceivedFilesPlan {
     if (!input.files.length) return NO_FILES;
-    const agentFolder = inside(this.dependencies.memoryDir, path.relative(this.dependencies.memoryDir, input.agentFolder));
+    // The agent's home: the platform's, or its application's. A folder in no home is refused by the platform's.
+    const homeDir = memoryHomesOf(this.dependencies.memoryDir).ofPath(input.agentFolder)?.dir ?? this.dependencies.memoryDir;
+    const agentFolder = inside(homeDir, path.relative(homeDir, input.agentFolder));
     const senderFolder = inside(agentFolder, "received_files", safeReceivedFileName(input.senderAgentRunId));
     const targets = input.files.map((file) => Object.freeze("localPath" in file
       ? { name: file.name, target: file.localPath, sha256: null }

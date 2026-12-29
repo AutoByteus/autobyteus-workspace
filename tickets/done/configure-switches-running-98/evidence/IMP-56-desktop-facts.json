@@ -1,0 +1,38 @@
+[
+  {
+    "locale": "en",
+    "name": "ok",
+    "text": "Defaults restored. 1 conversation switched.",
+    "color": "rgb(4, 120, 87)",
+    "inside": true,
+    "sideways": 0,
+    "errors": []
+  },
+  {
+    "locale": "en",
+    "name": "failed",
+    "text": "Defaults restored. 1 conversation switched. 2 conversations switched, but the new runtime could not start: Codex E2E fake: threads are refused. They try again with their next message. 1 conversation could not switch: model-b can't run now: its runtime does not offer it. Choose the model in its chat to try again.",
+    "color": "rgb(180, 83, 9)",
+    "inside": true,
+    "sideways": 0,
+    "errors": []
+  },
+  {
+    "locale": "zh-CN",
+    "name": "ok",
+    "text": "已恢复默认。1 个对话已切换。",
+    "color": "rgb(4, 120, 87)",
+    "inside": true,
+    "sideways": 0,
+    "errors": []
+  },
+  {
+    "locale": "zh-CN",
+    "name": "failed",
+    "text": "已恢复默认。1 个对话已切换。2 个对话已切换，但新的运行时无法启动：Codex E2E fake: threads are refused。它们会在收到下一条消息时重试。1 个对话无法切换：model-b can't run now: its runtime does not offer it。可在对话中重新选择模型再试。",
+    "color": "rgb(180, 83, 9)",
+    "inside": true,
+    "sideways": 0,
+    "errors": []
+  }
+]

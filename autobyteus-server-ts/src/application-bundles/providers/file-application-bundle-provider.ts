@@ -16,7 +16,7 @@ import {
   ApplicationManifestParseError,
   getApplicationManifestPath,
   parseApplicationManifest,
-  readApplicationManifestName,
+  readApplicationManifestTexts,
 } from "../utils/application-manifest.js";
 import {
   ApplicationBackendManifestParseError,
@@ -156,7 +156,7 @@ const createDiagnostic = (
   applicationRootPath,
   message: error instanceof Error ? error.message : String(error),
   refusal: refusalOf(error),
-  name: readApplicationManifestName(applicationRootPath),
+  ...readApplicationManifestTexts(applicationRootPath),
   discoveredAt: new Date().toISOString(),
 });
 
@@ -177,8 +177,6 @@ const validateManifestExecutionResourceSlotDefaults = (record: ScannedBundleReco
 };
 
 export class FileApplicationBundleProvider {
-  constructor(..._legacyDependencies: unknown[]) {}
-
   private listBundleRoots(registrySnapshot: ApplicationPackageRegistrySnapshot): BundleRootDescriptor[] {
     return registrySnapshot.packages.map((packageEntry) => ({
       packageId: packageEntry.packageId,
@@ -229,6 +227,7 @@ export class FileApplicationBundleProvider {
           applicationRootPath,
           name: manifest.name,
           description: manifest.description,
+          translations: manifest.translations,
           iconRelativePath: manifest.iconRelativePath,
           entryHtmlRelativePath: manifest.entryHtmlRelativePath,
           executionResourceSlots: manifest.executionResourceSlots,
@@ -377,6 +376,7 @@ export class FileApplicationBundleProvider {
       packageId: record.packageId,
       name: record.bundle.name,
       description: record.bundle.description,
+      translations: record.bundle.translations,
       iconAssetPath: null,
       bundleResources: [
         ...record.bundle.localAgentIds.map((localId) => ({
@@ -431,10 +431,6 @@ export class FileApplicationBundleProvider {
       diagnostics: [...scanDiagnostics, ...validationDiagnostics],
       refreshedAt: new Date().toISOString(),
     };
-  }
-
-  async listBundles(registrySnapshot: ApplicationPackageRegistrySnapshot): Promise<ApplicationBundle[]> {
-    return (await this.getCatalogSnapshot(registrySnapshot)).applications;
   }
 
   async validatePackageRoot(packageRootPath: string, packageId: string): Promise<void> {

@@ -77,8 +77,10 @@ shows the source error text.
 - **Agent Teams / Agent Orgs:** a card shows the name (the ID in its tooltip), an `N runs` pill and `N members · <latest change>`; this
   node's cards include the definitions with no runs yet.
 - **Global:** no title row and no description: the selected `Global` tab says where you are, its tooltip says "Knowledge
-  shared by every agent, agent team and agent org on this node. Every agent reads it and writes to it." (the heading
-  "Global memory" stays for screen readers), and the node's global semantic memory folder (below) fills the page.
+  shared by every agent, agent team and agent org on this node. Every agent reads it and writes to it. Applications keep
+  their own." (the heading "Global memory" stays for screen readers), and the node's global semantic memory folder
+  (below) fills the page. An application's agents have a global folder of their own, in the application's memory, which
+  this page does not show; their runs are listed with the other runs (the server's docs say where each memory is kept).
 
 The cards come from one request per kind (`fetchOwners`, every owner at once). For this node they come from the
 server's episodic catalog, so they appear after its start pass; for an imported source from that source's runs.
@@ -284,7 +286,10 @@ changed. The tab names the view, so the picker's and the field's labels are for 
 
 ## Storage Source
 
-Storage is server-owned and identity-opaque:
+Storage is server-owned and identity-opaque. Paths written `memory/…` are inside
+the run's memory home: the node's `<data>/memory/`, or, for an application's run,
+`<data>/applications/<folder>/memory/` (the server's Agent Memory doc, "Memory
+Homes"):
 
 - Standalone runs: `memory/agents/<runId>/...`
 - Direct team members: `memory/agent_teams/<rootTeamRunId>/<memberRunId>/...`
@@ -295,14 +300,8 @@ Storage is server-owned and identity-opaque:
   `memory/imports/<memorySyncSourceId>/agent_teams/...`, plus hub-managed
   `memory-sync-source.json` and `sync-manifest.json`.
 
-Required server startup migration `20260823_repair_team_agent_memory_layout`
-relocates affected flat nested-member directories into this canonical hierarchy
-using the validated migration-owned V1 intermediate execution tree. It runs
-after predecessor package conversion and before the V1-to-V2 transition; normal
-runtime/history readers see only V2. Normal local and imported
-readers remain canonical-only; there is no flat-path compatibility lookup. A
-failed required move is reported by Server Migrations and is manually retryable
-without making unrelated application startup unavailable.
+Local and imported readers are canonical-only; there is no flat-path
+compatibility lookup.
 
 Native AutoByteus runs are written by the native memory manager, including the
 WorkingContext snapshot used for native continuation. Codex and Claude runs use
@@ -420,6 +419,6 @@ Coverage includes:
 - Backend unit and GraphQL e2e checks for memory-derived agent/team/org inclusion, one execution-tree read per root per list request, task-agent and task-team member targets with their group paths, each member target's own run id, org member views (including task-team members), no-memory exclusion, `Unattributed runs`, selected agent/team filtering, memory-view raw-trace lazy loading, selected raw-trace file listing/reads, invalid selector fallback, imported read-only source behavior, and merged-corpus preservation.
 - Backend Memory Sync API/E2E checks for hub enablement, URL candidates, one-time token handling, source config redaction, explicit draft and saved connection-test modes, REST batch ingestion, imported-source Memory Explorer reads, duplicate retry, source-token binding, latest-error source status, and unsafe path rejection.
 - Backend multi-process Memory Sync E2E starts two real server processes with isolated app-data directories, configures hub/source through HTTP GraphQL, validates saved-mode connection testing, syncs over HTTP, and asserts hub import files without requiring browser, Electron, Docker, or Kubernetes. Its large-file case (`tests/e2e/memory-sync/memory-sync-large-files.e2e.test.ts`) puts a counting proxy between the two: a 40 MiB attachment and two 20 MiB files sync with every request within the limits, an interrupted upload resumes, and a corrupted piece fails only its own file.
-- `components/settings/__tests__/settings/MemorySyncCard.spec.ts` covers the card's status lines and the "files could not be synced" block (nothing extra without failures, many failures with "and N more", one failure); how long paths wrap is checked in a browser, because jsdom does no line breaking.
+- `components/settings/__tests__/memory-sync/MemorySyncCard.spec.ts` covers the card's status lines and the "files could not be synced" block (nothing extra without failures, many failures with "and N more", one failure); how long paths wrap is checked in a browser, because jsdom does no line breaking.
 - A rendered check of the Memory page's layout (`autobyteus-web/tests/e2e/memory/semantic-memory-view-probe.mjs`, `pnpm -C autobyteus-web test:e2e:semantic-memory-view`; its SMV-110 to SMV-122 measure the layout) runs a real node with invented data in a browser and measures what jsdom cannot: where each page's content starts (85 px on an owner page, 74 px on Global and the cards), that the semantic reader and the Work Journal end 20 px above the window's bottom with no page scroll, the reader's type sizes, the file list's width, the clipboard after Copy folder path, a long tab name, the cards fitting a 390 px window, and an owner's name staying whole at 1280 and 1024 px.
 - Frontend store/component/page tests for memory search (result mapping, found words, words-not-found/none/coverage/error states, opening each run kind by its subject), the memory index (status mapping, polling while building, Index now/Try again/Rebuild with confirmation, model changed), the Work Journal view (windows, jumps, matched lines, missing-journal states), Memory Home (Browse/Search/Index tabs), Browse by owner (`MemoryBrowse`, `AgentMemoryPage`, `GroupMemoryPage`: tabs, cards, owner pages, Back, not found, the agent subtitle and episodes), the read-only semantic memory folder (`SemanticMemoryFolder`: states, the transient workspace, read-only explorer mode and link rows in `FileItem.readOnly.spec.ts`), source selection and home-only sources refresh, one request per navigation, team and org runs with the member tree, inspector targets, direct route restoration, search/pagination behavior, tab-specific raw-trace fetching, raw-trace file selector state/rendering, Memory Sync tab entry, source-aware query variables, form-preserving Memory Sync status refresh, saved-vs-draft connection-test dispatch, inline connection feedback, `Current job`/`Last sync` precedence, and sync button loading state.

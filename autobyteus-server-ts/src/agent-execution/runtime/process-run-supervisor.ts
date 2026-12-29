@@ -18,10 +18,9 @@ import { getWorkJournalService } from "../../agent-work-journal/services/work-jo
 import { McpServerInstanceManager } from "autobyteus-ts/tools/mcp/server-instance-manager.js";
 import { AgentRunResourceManager } from "../services/agent-run-resource-manager.js";
 import { AgentRunActivationRegistry } from "../runtime/agent-run-activation-registry.js";
-import { backendFactoriesOf, type AgentRunExecutionProfile, type AgentRunExecutionProfileKind } from "./agent-run-execution-profile.js";
-import { createApplicationRunViews, createProcessArtifactPublication, type ApplicationRunAccess } from "./application-run-access.js";
-import { createApplicationConversationRuns } from "./application-conversation-runs.js";
-import { createApplicationRunRows } from "../../run-history/services/application-run-rows.js";
+import { backendFactoriesOf, type AgentRunExecutionProfile } from "./agent-run-execution-profile.js";
+import { createApplicationRunAccess, createProcessArtifactPublication, type ApplicationRunAccess } from "./application-run-access.js";
+import { TurnFailureStops } from "../turn-failures/turn-failure-stops.js";
 import { AgentRunProviderInputNormalizer } from "../input/agent-run-provider-input-normalizer.js";
 import { ContextFileLayout } from "../../context-files/store/context-file-layout.js";
 import { ContextFileOwnerResolver } from "../../context-files/services/context-file-owner-resolver.js";
@@ -219,6 +218,8 @@ export class ProcessRunSupervisor {
         memoryDir,
         locationService: storedTeamLocations,
       });
+      const turnFailureStops = new TurnFailureStops({ whenPersisted: (runId) => memoryRecorder.whenPersisted(runId),
+        agentFoldersOf: (root) => memoryLocationService.listRootAgentMemoryDirs(root) });
       const memoryLocator = new AgentRunMemoryLocator({ memoryDir });
       const activityInspector = new AgentConversationActivityInspector();
       // G-5: every agent of this host's roots checks its definition, then its stored model, before it starts.
@@ -349,19 +350,12 @@ export class ProcessRunSupervisor {
         teamRunIdentityAllocator: new TeamRunIdentityAllocator(),
         tokenUsageReadiness,
         definitionAdmissionService: input.definitionAdmissionService,
-        peerRunOf, applicationRunOf: input.applicationHost.applicationRunOf,
+        peerRunOf, applicationRunOf: input.applicationHost.applicationRunOf, turnFailureStops,
       });
-      this.applicationRunAccess = Object.freeze<ApplicationRunAccess>({
-        agentRuns: agentRunService, teamRuns: teamRunService, agentRunReads: agentRunManager, teamRunReads: agentTeamRunManager,
-        publisher: publication.publisher, projections: publication.projectionsOver(metadataService),
-        memoryLocations: memoryLocationService, runViews: createApplicationRunViews(memoryDir, peerRunOf),
-        runRows: createApplicationRunRows({ memoryDir, tree: input.delegationIndex,
-          agentCatalog: historyCatalogService, teamCatalog: teamRunHistoryCatalogService }),
-        agentRuntimeSwitch: lifecycleService,
-        conversationRuns: createApplicationConversationRuns({ claims: input.turnFailureClaims, agentRuns: agentRunService,
-          teamRuns: teamRunService, metadata: metadataService, memoryLocations: memoryLocationService }),
-        attachApplicationProfile: (profile) => processAgentRuns.attachApplicationProfile(profile),
-      });
+      this.applicationRunAccess = createApplicationRunAccess({ memoryDir, peerRunOf, publication, agentRunService, teamRunService,
+        agentRunManager, agentTeamRunManager, metadata: metadataService, memoryLocations: memoryLocationService,
+        lifecycle: lifecycleService, tree: input.delegationIndex, agentCatalog: historyCatalogService,
+        teamCatalog: teamRunHistoryCatalogService, claims: input.turnFailureClaims });
       const delegatedWorkGuard = new DelegatedWorkGuard({ tree: input.delegationIndex,
         statusOf: (child) => runOwnStatus({ agentRuns: agentRunService!, teamRuns: teamRunService! }, child), peerRunOf,
         receivedFiles: input.receivedFiles });
@@ -378,7 +372,7 @@ export class ProcessRunSupervisor {
         admission: input.definitionAdmissionService,
         modelSelectionValidator: input.modelSelectionValidator,
         modelSelectionOptions: input.modelSelectionValidator,
-        history: agentOrgRunHistoryCatalogService,
+        history: agentOrgRunHistoryCatalogService, turnFailureStops,
       });
 
       bindProcessAgentRunService(agentRunService);
@@ -447,7 +441,7 @@ export class ProcessRunSupervisor {
   }
 
   /** A live agent run's profile; `null` when it is not live (`RunningAgents`' collaboration rule, autobyteus-80). */
-  executionProfileKindOf(agentRunId: string): AgentRunExecutionProfileKind | null {
+  executionProfileKindOf(agentRunId: string): AgentRunExecutionProfile["kind"] | null {
     return this.agentRunManager.getActiveRun(agentRunId)?.executionProfileKind ?? null;
   }
 

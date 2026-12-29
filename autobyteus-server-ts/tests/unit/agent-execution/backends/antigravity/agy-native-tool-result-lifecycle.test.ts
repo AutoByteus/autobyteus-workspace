@@ -12,6 +12,7 @@ import { AgentRunEventType, type AgentRunEvent } from "../../../../../src/agent-
 import type { AgyStreamMessage } from "../../../../../src/agent-execution/backends/antigravity/stream/agy-stream-message.js";
 import { stubAgyAgentTools } from "../../../../helpers/agent-tool-mcp-run-sessions-stub.js";
 import { stubAgyCapsuleSkills } from "../../../../fixtures/run-workspace-skills-fixtures.js";
+import { noAgyReopen } from "../../../../helpers/agy-program-opener-stub.js";
 
 /** autobyteus-377: the backend asks for the row of a finished native step, in order, and degrades to the stream's result. */
 const conversationId = "cb90a226-a23b-49cd-bc64-0128b9dcfa00";
@@ -33,7 +34,7 @@ const backends: AgyAgentRunBackend[] = [];
 const setup = () => {
   const process = new FakeProcess();
   const backend = new AgyAgentRunBackend({ runId: "result-run", config: { runtimeKind: "antigravity_cli", llmModelIdentifier: "gemini" },
-    runtimeContext: { conversationId } } as never, process as never, { compactionDetection: false }, stubAgyAgentTools("result-run"),
+    runtimeContext: { conversationId } } as never, process as never, noAgyReopen, { compactionDetection: false }, stubAgyAgentTools("result-run"),
     stubAgyCapsuleSkills("result-run"), { accountId: "default", signInRevision: 0 });
   backends.push(backend);
   const events: AgentRunEvent[] = [];
