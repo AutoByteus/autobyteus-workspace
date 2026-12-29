@@ -77,7 +77,6 @@ beforeEach(() => {
     saveErrors: {} as Record<string, string | null>,
     saveMessages: {} as Record<string, unknown>,
     notice: null as unknown,
-    checking: false,
     configuration: reactive({
       view: { fields: [{ field: fields[0], state: { kind: 'VALUE', source: 'SAVED', value: 'Ryan', issue: null } }, { field: fields[1], state: { kind: 'SECRET', secretState: 'UNAVAILABLE' } }] },
       drafts: { disclosureName: { kind: 'text', value: 'Ryan' }, apiKey: { kind: 'secret', mode: 'keep', value: '' } },
@@ -89,7 +88,6 @@ beforeEach(() => {
     }),
     isSlotDirty: vi.fn(() => false),
     updateDraft: vi.fn((key: string, draft: unknown) => { mocks.setup.drafts[key] = draft; }),
-    checkAgain: vi.fn(),
     saveAll: vi.fn(async () => true),
   });
   mocks.workspaces = {
@@ -152,22 +150,22 @@ describe('MobileApplicationConfigure', () => {
     expect(wrapper.get('[data-testid="mobile-application-folder-error-writer"]').text()).toBe('No folder at this path.');
   });
 
-  it('the readiness notice: title, problems, effect, the "choose another" fix and Check again (no sign-in fix)', async () => {
+  it('the readiness notice: title, problems and effect, with no button and no fix the phone cannot do (autobyteus-68 AC-010)', async () => {
     mocks.setup.notice = {
       title: 'Week Planner can’t run yet',
-      problems: [{ kind: 'SIGN_IN', text: 'Week Planner is set to use Codex, which isn’t signed in on Office Mac.' }],
+      problems: [{ kind: 'SAVED', text: 'Your saved choice for Week Writer no longer works with this version of Week Planner.' }],
       effect: 'Until this is fixed, Week Planner can’t start its agents, so you can’t enter it yet.',
-      fixes: [{ kind: 'SIGN_IN', runtimeKind: 'codex_app_server', runtimeName: 'Codex', command: 'codex login' }, { kind: 'CHOOSE', text: 'Choose another runtime or model below, then press Save.' }],
+      fixes: [{ kind: 'SAVED', text: 'Press Reset to defaults, or choose again and press Save.' }],
       entryReason: '',
     };
     const wrapper = mountConfigure();
     await flushPromises();
     const notice = wrapper.get('[data-testid="mobile-application-readiness-notice"]');
-    expect(notice.text()).toContain('isn’t signed in on Office Mac.');
-    expect(notice.text()).toContain('Choose another runtime or model below, then press Save.');
-    expect(notice.text()).not.toContain('codex login');
-    await wrapper.get('[data-testid="mobile-application-readiness-check"]').trigger('click');
-    expect(mocks.setup.checkAgain).toHaveBeenCalled();
+    expect(notice.get('h2').text()).toBe('Week Planner can’t run yet');
+    expect(notice.findAll('li').map((row) => row.text())).toEqual(['Your saved choice for Week Writer no longer works with this version of Week Planner.']);
+    expect(notice.text()).toContain('so you can’t enter it yet.');
+    expect(notice.text()).not.toContain('Reset to defaults');
+    expect(notice.find('button').exists()).toBe(false);
   });
 
   it('Save sends every changed part; all saved closes it, a refused part shows its reason there and Save stays on', async () => {

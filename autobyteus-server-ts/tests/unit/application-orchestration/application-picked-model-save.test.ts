@@ -61,7 +61,6 @@ describe("ApplicationLaunchSaveService.savePick with a model server that is off 
           { memberAddress, displayName: nameOf(memberAddress), agentDefinitionId: `def-${nameOf(memberAddress)}`, ...onTheServer }
         )),
       }) } as never,
-      hostCapabilityValidator: { validate: async () => [] } as never,
       currentModelSelectionPolicy: new ApplicationCurrentModelSelectionPolicy({
         ensureAutoByteusModelAvailable: async () => { throw new Error("connect ECONNREFUSED"); },
         requireCurrentAutoByteusModelIdentifier: async () => undefined,

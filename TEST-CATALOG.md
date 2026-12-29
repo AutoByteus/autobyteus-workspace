@@ -56,7 +56,7 @@ groups listed, because tests there build, assert or read the changed thing:
    `app-runtime`; tests assert exact tool lists.
 3. **A behavior removed or replaced** (a limit, refusal, status, error code, default, route,
    or the shape of a field): every group with a test that asserts the old behavior. For a
-   Settings section rename include `app-pages`: launch-readiness notices link to the section.
+   Settings section rename include `app-pages`: an application's required-extensions notice links to Settings.
 4. **Run status, turn ends, stop or failure** (what a run reports when it ends, fails or is
    stopped): `agent-runs`, `streaming`, `run-history`, `run-list`, `teams`, `orgs`, `collaboration`,
    `app-runtime` (application run status, host sessions), `phone`, `conversation-view`.

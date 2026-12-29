@@ -1,6 +1,7 @@
 /**
  * An application whose bundled default runtime cannot run on this node stays available, so its setup can be read and saved
- * (autobyteus-55, AC-001, AC-003 up to the launch after the switch, AC-004, AC-007; only definition errors quarantine).
+ * (autobyteus-55, AC-001, AC-003 up to the launch after the switch, AC-007; only definition errors quarantine). Starting,
+ * reading, saving and resetting ask no runtime; a launch goes ahead and its first turn says what is wrong (autobyteus-68).
  *
  * Real studio server over HTTP, started with Codex signed out and the Brief Studio sample application (its importable
  * package, built by `pnpm -C autobyteus-server-ts test:integration:prepare`) in the package roots, so the application is
@@ -24,7 +25,7 @@ import { startStudioE2eRuntimeServer } from "../../helpers/studio-runtime-test-s
 import { assertBriefStudioPackageBuilt, BRIEF_STUDIO_PACKAGE } from "../../helpers/brief-studio-package.js";
 import { createGraphqlClient, fakeRuntimeState, installVendorSourceStub } from "../../helpers/agent-runtimes-e2e-harness.js";
 import { until } from "../../helpers/agy-runtime-error-fixture.js";
-import { createSetupChecks, type SetupRest } from "../../helpers/application-setup-without-default-runtime-checks.js";
+import { createSetupChecks, runtimeAsks, type SetupRest } from "../../helpers/application-setup-without-default-runtime-checks.js";
 
 const fake = await vi.hoisted(async () => {
   const { prepareFakeRuntimes } = await import("../../helpers/agent-runtimes-e2e-harness.js");
@@ -81,7 +82,7 @@ describe("Application with a signed-out Codex default at startup (real studio se
 
   beforeAll(async () => {
     assertBriefStudioPackageBuilt();
-    // Codex is signed out BEFORE the server starts: startup readiness reads it.
+    // Codex is signed out BEFORE the server starts.
     states.set("codex-account", "signedOut");
     states.set("codex-models", MODEL);
     states.set("claude-account", "signedIn");
@@ -107,26 +108,50 @@ describe("Application with a signed-out Codex default at startup (real studio se
     await fake.dispose();
   }, 120_000);
 
+  const asked = () => runtimeAsks(states.read("cli-calls.log"));
   const checks = () => createSetupChecks({
     rest,
     applicationId,
     setAccount: (runtime, state) => states.set(`${runtime}-account`, state),
+    asked,
   });
+  const gql = async (query: string, variables: Record<string, unknown>) => {
+    const result = await client.post(query, variables);
+    expect(result.errors, JSON.stringify(result.errors)).toBeUndefined();
+    return result.data;
+  };
 
-  it("SU-01 started with Codex signed out, Brief Studio is available: its setup reads with the sign-in cause on each member (AC-001)", async () => {
-    await checks().expectSignedOutCodexView("at startup");
+  it("SU-01 started with Codex signed out, Brief Studio is available: its setup reads runnable and no runtime was asked (AC-001)", async () => {
+    await checks().expectRunnableDefaultView("at startup");
+    expect(asked().filter((call) => call.startsWith("codex app-server")), "no Codex app server was started").toEqual([]);
   }, 120_000);
 
-  it("SU-02 its launches are refused while no slot can run, and no run is created (AC-004)", async () => {
-    const before = threadStarts();
-    const launched = await checks().launchDraft("Refused brief");
-    expect(JSON.stringify(launched), "the launch is refused with the sign-in reason").toContain("Codex App Server authentication is unavailable");
-    expect(launched?.result?.data?.launchDraftRun ?? null).toBeNull();
-    expect(threadStarts(), "no Codex thread started").toBe(before);
-  }, 120_000);
-
-  it("SU-03 another runtime saves and runs, a reset returns to the default, and signing in needs no restart (AC-003, AC-007)", async () => {
+  it("SU-02 another runtime saves and a reset returns to the default, with no restart and no runtime asked (AC-003, AC-007)", async () => {
     await checks().expectSetupServedWithoutDefaultRuntime();
+  }, 120_000);
+
+  it("SU-03 a launch goes ahead, and the first turn says at the team member that Codex isn't signed in (autobyteus-68 AC-003)", async () => {
+    // The scripted turn meets a 401, as a signed-out Codex's does; the server then reads the account and ends the turn.
+    states.set("codex-track-accounts", "yes");
+    states.set("codex-turn", "expire");
+    try {
+      const launched = await checks().launchDraft("Brief drafted while signed out");
+      expect(launched.result.errors, JSON.stringify(launched)).toBeUndefined();
+      expect(launched.result.data.launchDraftRun.status).toBe("ATTACHED");
+      const teamRunId = launched.result.data.launchDraftRun.runId as string;
+      const tree = (await gql("query($id: String!) { getTeamRunResumeConfig(teamRunId: $id) { executionTree } }", { id: teamRunId }))
+        .getTeamRunResumeConfig.executionTree;
+      const memberRunIds = [...new Set([...JSON.stringify(tree).matchAll(/"agent_run_id":"([^"]+)"/g)].map((match) => match[1]!))];
+      const record = async () => JSON.stringify(await Promise.all(memberRunIds.map(async (agentRunId) => (await gql(
+        "query($a: String!, $root: AgentRunHistoryRoot) { agentRunHistoryPage(agentRunId: $a, root: $root) { frames } }",
+        { a: agentRunId, root: { kind: "agent_team", runId: teamRunId } })).agentRunHistoryPage.frames)));
+      let shown = "";
+      await until(async () => (shown = await record()).includes("RUNTIME_NOT_SIGNED_IN"), "the sign-in failure in the run's record", 60_000);
+      expect(shown).toContain("Codex App Server isn't signed in on the node this agent runs on.");
+    } finally {
+      states.set("codex-track-accounts", "no");
+      states.set("codex-turn", "inProgress");
+    }
   }, 120_000);
 
   it("SU-04 after the switch to a native model, a launch from the application starts its run on that model (AC-003)", async () => {
@@ -137,7 +162,7 @@ describe("Application with a signed-out Codex default at startup (real studio se
       .map((model: { modelIdentifier: string }) => model.modelIdentifier)
       .find((id: string) => id.startsWith(NATIVE_KEY)) as string;
     expect(nativeModel, JSON.stringify(catalog)).toBeTruthy();
-    const saved = await checks().putChoice(await checks().expectSignedOutCodexView("before the switch"), "autobyteus", nativeModel);
+    const saved = await checks().putChoice(await checks().expectRunnableDefaultView("before the switch"), "autobyteus", nativeModel);
     expect(saved.body.readiness, JSON.stringify(saved.body.readiness)).toEqual({ status: "RUNNABLE", issues: [] });
     const codexThreads = threadStarts();
     expect(lmStudio.chatRequests).toHaveLength(0);

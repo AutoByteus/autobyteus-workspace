@@ -1,7 +1,8 @@
 /**
  * An application imported or reloaded while the server runs and its bundled default runtime cannot run on this node stays
- * available, so its setup can be read and saved (autobyteus-55, AC-002; only definition errors quarantine). A save that still
- * names another team keeps the application's own team (autobyteus-774, REQ-014).
+ * available, so its setup can be read and saved (autobyteus-55, AC-002; only definition errors quarantine). Importing,
+ * reloading, reading, saving and resetting ask no runtime (autobyteus-68). A save that still names another team keeps the
+ * application's own team (autobyteus-774, REQ-014).
  *
  * Real studio server over HTTP, started without the package, with Codex signed out before the import. The Brief Studio
  * sample application (its importable package, built by `pnpm -C autobyteus-server-ts test:integration:prepare`) is imported
@@ -21,7 +22,7 @@ import { appConfigProvider } from "../../../../src/config/app-config-provider.js
 import { startStudioE2eRuntimeServer } from "../../helpers/studio-runtime-test-server.js";
 import { assertBriefStudioPackageBuilt, BRIEF_STUDIO_PACKAGE } from "../../helpers/brief-studio-package.js";
 import { createGraphqlClient, fakeRuntimeState, installVendorSourceStub } from "../../helpers/agent-runtimes-e2e-harness.js";
-import { CLAUDE, CLAUDE_MODEL, createSetupChecks, type SetupRest } from "../../helpers/application-setup-without-default-runtime-checks.js";
+import { CLAUDE, CLAUDE_MODEL, createSetupChecks, runtimeAsks, type SetupRest } from "../../helpers/application-setup-without-default-runtime-checks.js";
 
 const fake = await vi.hoisted(async () => {
   const { prepareFakeRuntimes } = await import("../../helpers/agent-runtimes-e2e-harness.js");
@@ -52,10 +53,12 @@ describe("Application imported and reloaded with a signed-out Codex default (rea
     const text = await response.text();
     return { status: response.status, body: text ? JSON.parse(text) : null };
   };
+  const asked = () => runtimeAsks(states.read("cli-calls.log"));
   const checks = () => createSetupChecks({
     rest,
     applicationId,
     setAccount: (runtime, state) => states.set(`${runtime}-account`, state),
+    asked,
   });
 
   beforeAll(async () => {
@@ -79,21 +82,26 @@ describe("Application imported and reloaded with a signed-out Codex default (rea
     await fake.dispose();
   }, 120_000);
 
-  it("SI-01 imported while Codex is signed out, Brief Studio is available: its setup reads with the sign-in cause (AC-002)", async () => {
+  it("SI-01 imported while Codex is signed out, Brief Studio is available: its setup reads runnable and no runtime is asked (AC-002)", async () => {
+    const before = asked();
     const imported = await gql(`mutation($input: ImportApplicationPackageInput!) { importApplicationPackage(input: $input) { packageId applicationCount } }`,
       { input: { sourceKind: "LOCAL_PATH", source: BRIEF_STUDIO_PACKAGE } });
     packageId = imported.importApplicationPackage.find((entry: any) => entry.applicationCount > 0).packageId as string;
     const apps = await gql(`{ listApplications { id localApplicationId } }`);
     applicationId = apps.listApplications.find((app: any) => app.localApplicationId === "brief-studio").id as string;
-    await checks().expectSignedOutCodexView("after import");
+    await checks().expectRunnableDefaultView("after import");
+    await checks().expectRunnableDefaultView("read again");
+    expect(asked(), "no runtime is asked").toEqual(before);
   }, 120_000);
 
-  it("SI-02 a package reload while Codex is still signed out keeps it available (AC-002)", async () => {
+  it("SI-02 a package reload while Codex is still signed out keeps it available and asks no runtime (AC-002)", async () => {
+    const before = asked();
     await gql(`mutation($packageId: String!) { reloadApplicationPackage(packageId: $packageId) { packageId } }`, { packageId });
-    await checks().expectSignedOutCodexView("after reload");
+    await checks().expectRunnableDefaultView("after reload");
+    expect(asked(), "no runtime is asked").toEqual(before);
   }, 120_000);
 
-  it("SI-03 another runtime saves and runs, a reset returns to the default, and signing in needs no restart (AC-003, AC-007)", async () => {
+  it("SI-03 another runtime saves and a reset returns to the default, with no restart and no runtime asked (AC-003, AC-007)", async () => {
     await checks().expectSetupServedWithoutDefaultRuntime();
   }, 120_000);
 
@@ -125,6 +133,6 @@ describe("Application imported and reloaded with a signed-out Codex default (rea
 
     const reset = await rest("DELETE", `${route}/draftingTeam`);
     expect(reset.status, JSON.stringify(reset.body)).toBe(200);
-    await checks().expectSignedOutCodexView("after the reset: the application's own team's defaults again");
+    await checks().expectRunnableDefaultView("after the reset: the application's own team's defaults again");
   }, 180_000);
 });

@@ -1133,3 +1133,16 @@ Principle 19 (walk every use case, those that only pass through too).
 - **The first fix missed the failure:** one watch read an unfetched list and another a fetched one. After a failed read neither fired again, while the old one had tried again with every application that ran.
 - **The fix adopted:** the list is read early, and at each change of the running or shown applications it does not hold, whether or not it was ever read.
 - **How to notice it:** when a read moves to an earlier moment, ask what its old moment guaranteed, and who tells the window about anything that comes afterwards, and what tries again when the read fails.
+
+### Case 94: Opening Asked What Only A Start Needs (autobyteus-68)
+
+Cited as Case 92 in autobyteus-68's records.
+
+Principle 3 (one meaning per field), `DESIGN.md`: remove unnecessary work before adding caches.
+
+- **The design said:** an application's `readiness` says whether it can run: its package is valid, the saved choice is valid, and this computer's agent runtimes are there, signed in and offer the models. Everything that needed one of the three read the one field.
+- **What it missed:** opening an application needs only the first two. The third asked the runtime again for every agent, at every opening, for every row of the phone's list, and at every start of AutoByteus, where nobody used the answer. With a runtime that did not answer, the application was replaced by "isn't set up yet" and what it had saved could not be read.
+- **How it was found:** the user asked why the sign-in is checked every time.
+- **The first repair, and why it was dropped:** two fields, with each runtime's answer kept on the node, renewed, shared and marked outdated. Three design rounds went into who asks, who ends a question and when an answer is too old. Then the user asked why it has to be checked at all: the agent says it is not signed in, in the chat and in the agents area.
+- **The fix adopted:** no check. `readiness` is what is saved. Whether a runtime can run the agent, the agent's start and its turn say, as for every other agent. This was measured with the check taken out before it was decided.
+- **How to notice it:** a yes/no field that is computed from a file and from another program. List its readers and write beside each which part it needs. Then ask for each reader what the person sees when the other program does not answer. And before keeping a slow check's answer, take the check out and look at what happens without it.

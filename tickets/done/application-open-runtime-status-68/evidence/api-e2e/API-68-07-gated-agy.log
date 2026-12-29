@@ -1,0 +1,72 @@
+Case: API-68-07
+Command: bash -c env RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND=$PWD/autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs pnpm -C autobyteus-server-ts exec vitest run tests/e2e/model-routing/model-routing-delegation.e2e.test.ts tests/e2e/projects/projects/delegated-copy-model-change.e2e.test.ts tests/e2e/projects/projects/delegated-launch-config-defaults.e2e.test.ts --no-watch
+Commit: 3d3afbd332 (5 tracked files modified)
+Environment: Linux x64, Node v22.23.2, env -i with a temporary HOME; no provider keys
+Date: 2026-12-29 11:45
+
+
+(Excerpt: header, every test result line and the closing report. Full output: API-68-07-gated-agy.full.log.gz)
+
+ ❯ tests/e2e/model-routing/model-routing-delegation.e2e.test.ts (11 tests | 1 failed) 384702ms
+     ✓ MR-01 unconfigured router (effectively off): a team copy runs as today — default, then the delegating run's launch — with no routing request and no record (AC-002)  1101ms
+     ✓ MR-01b enabled switch without a model: delegation still bypasses the router (874 AC-10)  736ms
+     ✓ MR-02 routing on: the router is asked once, for the members without a usable default; they start on its choice (another runtime); result lines, recorded sources, one request with both choices (AC-001, AC-009, AC-012)  20872ms
+     ✓ MR-03 an unusable answer goes back to the router and its correction is used; a silent router gives the inherited launch with the router-failure note within the bound (AC-004)  74965ms
+     ✓ MR-04 three delegations at once reach the router one per turn in arrival order; a request still waiting at 50 s is never sent and falls back as "busy" (AC-006)  89123ms
+     ✓ MR-05 a default on a model blocked by a used-up limit is skipped with "blocked until …" while routing is on, and used as today while off (AC-003)  13587ms
+     × MR-06 the router set to a signed-out runtime: status SIGNED_OUT, and a delegation that needs it notes the inactive router (CR-002) 172ms
+     ✓ MR-07 the router's definition, run and workspace are hidden unless internal agents are shown; "Talk to the router" opens its run either way (AC-008)  19911ms
+     ✓ MR-08 the router run's agent tools are its template's, without collaboration tools (AC-011)  6374ms
+     ✓ MR-09 C-05/CR-005: after the router's CLI dies mid-turn, or its turn fails with an error, the next routings are the router's again  121622ms
+     ✓ MR-778 local named choices: discover, refuse the entire invalid start, correct it and start the late member without routing  32879ms
+ ✓ tests/e2e/projects/projects/delegated-copy-model-change.e2e.test.ts (20 tests) 119401ms
+     ✓ DCM-001 / DCM-002 / DCM-003: a live Team run's agent and Team copies, then a stopped run's combined Save  3795ms
+     ✓ DCM-004: the standalone Agent root stops a copy, saves its choice and resumes it on that model  1325ms
+     ✓ DCM-005: the Org root: an agent copy and a Team copy are stopped, changed and resumed; an outside address is not found; the view publishes the choice; a later copy uses normal resolution  2991ms
+     ✓ DCM-006: Stop of a Team copy interrupts a member mid-turn and keeps its nested copy (a run of its own) and the PM and another copy running; a root-only patch leaves members unchanged  14510ms
+     ✓ DCM-008: one member of a Team copy gets its own model: it resumes on it in the same conversation while its teammates keep theirs; separate root and reviewer writes leave other members untouched  4283ms
+     ✓ DCM-007: a copy woken while edited refuses the Save and keeps nothing; invalid settings are refused; the Team stream publishes the choice; a provider refusal at resume is visible and recoverable in the same conversation  2051ms
+     ✓ DCM-009: team root: a stopped agent copy switches its agent runtime; the next message archives exactly the AGY agent's records as one segment and starts Grok under one marker  4397ms
+     ✓ DCM-009: org root: a stopped agent copy switches its agent runtime; the next message archives exactly the AGY agent's records as one segment and starts Grok under one marker  4542ms
+     ✓ DCM-009: agent root: a stopped agent copy switches its agent runtime; the next message archives exactly the AGY agent's records as one segment and starts Grok under one marker  4271ms
+     ✓ DCM-010: team root: a stopped agent copy saved onto the Claude Agent SDK runtime follows the CLI's current model list; each refusal says what to do and saves nothing  1593ms
+     ✓ DCM-010: agent root: a stopped agent copy saved onto the Claude Agent SDK runtime follows the CLI's current model list; each refusal says what to do and saves nothing  1070ms
+     ✓ DCM-729: interrupt only with permission, report interrupted even on release refusal (false)  9948ms
+     ✓ DCM-729: interrupt only with permission, report interrupted even on release refusal (true)  8731ms
+     ✓ DCM-730: the manager can change a running agent and a whole Team only with permission; reads leave both stopped  14360ms
+     ✓ DCM-731: teammate delivery waits for the live Settings write before activating the stopped worker  1286ms
+     ✓ DCM-732: a user message during a tool's whole-Team Save restores after the end record, on the new choice  1917ms
+     ✓ DCM-733: three-member status, all-or-none validation and a stopped reviewer's runtime switch with effort  30144ms
+     ✓ DCM-734: idle individual change interlocks a user message; the wrong sender and shape cannot update it  2807ms
+     ✓ DCM-735: only the opted-in Team member sees the delegated run tools over MCP  1077ms
+     ✓ DCM-736: a teammate cannot wake a stopped member on a retired model; delivery recovers when offered  1419ms
+ ✓ tests/e2e/projects/projects/delegated-launch-config-defaults.e2e.test.ts (3 tests) 59125ms
+     ✓ in every root, catalog copies run each agent on its own usable default, fall back with notes, and reuse recorded values  32219ms
+     ✓ Agent root: with the root's model retired, an agent that needs the inherited layer cannot be delegated (the refusal says what to do, nothing added), and an outside message is not found; a usable own default still starts; a user `@` mention admits nothing (AC-006)  4390ms
+     ✓ Agent and Team roots: an edited definition default leaves started copies on their recorded values through stop/restore; new copies use it (AC-008)  18703ms
+ ❯ graphql tests/e2e/model-routing/model-routing-delegation.e2e.test.ts:112:66
+ ❯ tests/e2e/model-routing/model-routing-delegation.e2e.test.ts:408:5
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/e2e/model-routing/model-routing-delegation.e2e.test.ts > Model Routing for delegated work (real HTTP/WS/GraphQL/scoped MCP, launch usability, a real router run on scripted AGY; fake Grok) > MR-06 the router set to a signed-out runtime: status SIGNED_OUT, and a delegation that needs it notes the inactive router (CR-002)
+Error: [{"message":"The model list of Claude Agent SDK could not be read. Try again. Saved settings were not changed.","locations":[{"line":1,"column":33}],"path":["setModelRouterLaunch"],"extensions":{"code":"BAD_USER_INPUT"}}]
+ ❯ graphql tests/e2e/model-routing/model-routing-delegation.e2e.test.ts:112:66
+    110|       headers: { "content-type": "application/json" }, body: JSON.stri…
+    111|     const body = await response.json() as { data?: T; errors?: unknown…
+    112|     if (!response.ok || !body.data || body.errors?.length) throw new E…
+       |                                                                  ^
+    113|     return body.data;
+    114|   };
+ ❯ tests/e2e/model-routing/model-routing-delegation.e2e.test.ts:408:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 2 passed (3)
+      Tests  1 failed | 33 passed (34)
+   Start at  11:45:12
+   Duration  626.18s (transform 13.96s, setup 569ms, import 23.82s, tests 563.23s, environment 0ms)
+
+
+exit: 1  finished: 2026-12-29 11:55

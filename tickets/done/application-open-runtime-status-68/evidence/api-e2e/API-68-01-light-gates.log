@@ -1,0 +1,43 @@
+Case: API-68-01
+Command: bash -c for c in "python3 scripts/check_licensing.py" "python3 scripts/check_repository_artifact_hygiene.py" "pnpm check:test-catalog" "pnpm check:module-cycles --ticket"; do echo "\$ $c"; $c 2>&1 | tail -15; echo "status ${PIPESTATUS[0]}"; done
+Commit: 3d3afbd332 (5 tracked files modified)
+Environment: Linux x64, Node v22.23.2, env -i with a temporary HOME; no provider keys
+Date: 2026-12-29 10:27
+
+$ python3 scripts/check_licensing.py
+Licensing is consistent.
+Tracked files scanned: 10157
+status 0
+$ python3 scripts/check_repository_artifact_hygiene.py
+Repository artifact hygiene check passed.
+Tracked files scanned: 134347
+Path-length threshold: 200
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presentation-dto.js
+status 0
+$ pnpm check:test-catalog
+! Corepack is about to download https://registry.npmjs.org/pnpm/-/pnpm-10.28.2.tgz
+
+> autobyteus-workspace@ check:test-catalog /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-68-application-open-runtime-status
+> node scripts/test-catalog/check.mjs
+
+check:test-catalog: 3763 test files in 80 groups, 763 folder lines; OK
+status 0
+$ pnpm check:module-cycles --ticket
+  autobyteus-message-gateway/src: files 90; depth 1 8/17/0; depth 2 16/36/0; depth 3 23/58/0
+  autobyteus-message-gateway/tools/wechaty-sidecar/src: files 1; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-server-ts/docker/starter: files 20; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-server-ts/src: files 2273 -> 2274; depth 1 87/709/61; depth 2 318/2090/105; depth 3 374/2517/122
+  autobyteus-team-stream-contracts/src: files 9; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-ts/src: files 484; depth 1 12/32/2; depth 2 65/303/41; depth 3 80/354/46
+  autobyteus-web: files 1739 -> 1738; depth 1 21/73/11; depth 2 171/1006/70 -> 171/1005/70; depth 3 218/1277/79 -> 218/1276/79
+  total pairs: depth 1 75; depth 2 217; depth 3 248
+  package directions: 23
+
+new reciprocal folder pairs: 0
+removed pairs (listed, never credited): 0
+
+result: no new reciprocal folder pair (exit 0)
+review: no finding
+status 0
+
+exit: 0  finished: 2026-12-29 10:27

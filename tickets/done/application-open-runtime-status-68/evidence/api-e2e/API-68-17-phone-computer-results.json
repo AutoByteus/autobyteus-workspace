@@ -1,0 +1,1238 @@
+{
+  "startedAt": "2026-12-29T11:46:09.553Z",
+  "result": "Fail",
+  "node": "v22.23.2",
+  "servers": {
+    "alpha": {
+      "port": 42149,
+      "nodeId": "srv_-YDRouxNlTOXuYGsCEAtqFWcsKqEprAs",
+      "statusFields": [
+        "nodeId",
+        "pairingAvailable",
+        "phoneAccessEnabled"
+      ]
+    },
+    "beta": {
+      "port": 35669,
+      "nodeId": "srv_xTQvkM4YHgzKtdTbMndY4E5znbEydESP",
+      "statusFields": [
+        "nodeId",
+        "pairingAvailable",
+        "phoneAccessEnabled"
+      ]
+    },
+    "apps986": {
+      "port": 40983,
+      "nodeId": "srv_aiRVdjhBidjr5d-jsLgcDc6d0xP579Mx",
+      "statusFields": [
+        "nodeId",
+        "pairingAvailable",
+        "phoneAccessEnabled"
+      ]
+    }
+  },
+  "runs": {
+    "ptm": "project_task_manager_ed34c21dd49541828e842b16ef0508f3",
+    "writerRun": "release_notes_writer_dd146a2834794833a369eff95fef1700",
+    "squadRun": "docs_review_team_9fa8e0e86a93451e86f8707ac97f1d33",
+    "reviewer": "release_notes_writer_386e4ae33ee840bc8e646e8bf4f77ef6",
+    "memberDelegated": "fact_checker_47d031bddcf04127811eaacd363f3c6e",
+    "remoteAgentRun": "publisher_8a2538e753284b119b124a1c45226f4a",
+    "remoteTeamRun": "studio_team_8fc5776d17d84b8a85401f1aa22f9ae9",
+    "plain": [
+      "fact_checker_a8d23255d9c84946a14392ed9ca5373f",
+      "fact_checker_5dc31a0819be4a9f9951004bc4c259d4",
+      "fact_checker_9d847d940bf241c294cfef04e9df3e8e"
+    ],
+    "org": "delivery_org_99f459b52b8d48509ea4cdbc63453da8",
+    "orgPlanner": "release_notes_writer_267f87c4f65346cb9e91c47113cae509",
+    "reviewOrg": "review_org_f796d8e1637d47f9822c90c9e480fff2",
+    "reviewOrgCoordinator": {
+      "address": "/squad/reviewer",
+      "agentRunId": "release_notes_writer_7b6bf3138d9b4b32b56a2e4284c219bf",
+      "teamRunId": null
+    },
+    "delivery": "delivery_team_3429472b6f82451d88956046a196cea2",
+    "deliveryLead": "fact_checker_860571063c8e4c58b3d489b2bd18ac4d",
+    "deliveryMate": "release_notes_writer_1afc8b5d96ab407d8b01884f9412a6a5",
+    "leadDelegated": "changelog_helper_527d34e755984f499b2850a7fd258234",
+    "approver": "approver_feb0f2be6e4240aaa9d5a29c3d2943b8",
+    "taskA": "launch-f5ae81-1",
+    "taskB": "launch-f5ae81-2"
+  },
+  "cases": {
+    "MSP-986-1": {
+      "result": "Pass",
+      "seconds": 3.7,
+      "listed": [
+        "cmp_probe986"
+      ],
+      "streams": 1,
+      "drawn": {
+        "width": 1920,
+        "height": 1080,
+        "middle": [
+          255,
+          255,
+          255
+        ],
+        "shown": 356,
+        "room": 358,
+        "pageWidth": 390,
+        "window": 390
+      },
+      "page": {
+        "state": "View only",
+        "offers": "Take over"
+      }
+    },
+    "MSP-986-2": {
+      "result": "Pass",
+      "seconds": 5.4,
+      "opened": {
+        "count": 1,
+        "mode": "control",
+        "title": "Computer Desk",
+        "fullScreen": "false",
+        "query": "?screen=app&app=bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466d6f62696c652d7368656c6c2d70726f62652d766b5a77696225324661707073393836253246636f6d70757465722d6465736b2d7061636b616765__636f6d70757465722d6465736b&computer=1"
+      },
+      "streamsOpen": 1,
+      "newStreams": 2,
+      "tap": {
+        "rect": {
+          "x": 0,
+          "y": 358.8125,
+          "width": 390,
+          "height": 219.375
+        },
+        "presses": [
+          {
+            "x": 960,
+            "y": 540
+          }
+        ]
+      },
+      "typed": "hello986",
+      "keyboard": {
+        "full": {
+          "x": 0,
+          "y": 358.8125,
+          "width": 390,
+          "height": 219.375
+        },
+        "small": {
+          "x": 0,
+          "y": 116.8125,
+          "width": 390,
+          "height": 219.375
+        },
+        "room": {
+          "x": 0,
+          "y": 93,
+          "width": 390,
+          "height": 267
+        },
+        "field": {
+          "x": 195,
+          "y": 226.5
+        }
+      },
+      "afterFirstBack": {
+        "count": 1,
+        "mode": "control",
+        "title": "Computer Desk",
+        "fullScreen": "false",
+        "query": "?screen=app&app=bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466d6f62696c652d7368656c6c2d70726f62652d766b5a77696225324661707073393836253246636f6d70757465722d6465736b2d7061636b616765__636f6d70757465722d6465736b&computer=1"
+      },
+      "back": {
+        "page": {
+          "state": "View only",
+          "offers": "Take over"
+        },
+        "streams": 1,
+        "query": "?screen=app&app=bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466d6f62696c652d7368656c6c2d70726f62652d766b5a77696225324661707073393836253246636f6d70757465722d6465736b2d7061636b616765__636f6d70757465722d6465736b"
+      }
+    },
+    "MSP-986-3": {
+      "result": "Pass",
+      "seconds": 2.6,
+      "opened": {
+        "count": 1,
+        "mode": "view",
+        "title": "Computer Desk",
+        "fullScreen": "false",
+        "query": "?screen=app&app=bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466d6f62696c652d7368656c6c2d70726f62652d766b5a77696225324661707073393836253246636f6d70757465722d6465736b2d7061636b616765__636f6d70757465722d6465736b&computer=1"
+      },
+      "streamsOpen": 1,
+      "reached": 0,
+      "zoomed": {
+        "from": 390,
+        "to": 1072.5
+      },
+      "afterTap": {
+        "state": "View only",
+        "offers": "Take over"
+      },
+      "maximized": {
+        "viewer": {
+          "count": 1,
+          "mode": "view",
+          "title": "Computer Desk",
+          "fullScreen": "false",
+          "query": "?screen=app&app=bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466d6f62696c652d7368656c6c2d70726f62652d766b5a77696225324661707073393836253246636f6d70757465722d6465736b2d7061636b616765__636f6d70757465722d6465736b&computer=1"
+        },
+        "streams": 1,
+        "inPage": 0
+      },
+      "page": {
+        "state": "View only",
+        "offers": "Take over"
+      }
+    },
+    "MSP-986-4": {
+      "result": "Pass",
+      "seconds": 21.5,
+      "fitted": 390,
+      "scroll": {
+        "wheels": 2,
+        "presses": 0,
+        "rect": {
+          "x": 0,
+          "y": 358.8125,
+          "width": 390,
+          "height": 219.375
+        }
+      },
+      "rounds": [
+        {
+          "round": 0,
+          "width": 1170,
+          "gesturePresses": 0,
+          "tapPresses": 1,
+          "atPlace": true
+        },
+        {
+          "round": 1,
+          "width": 1170,
+          "gesturePresses": 0,
+          "tapPresses": 1,
+          "atPlace": true
+        },
+        {
+          "round": 2,
+          "width": 390,
+          "gesturePresses": 0,
+          "tapPresses": 1,
+          "atPlace": true
+        },
+        {
+          "round": 3,
+          "width": 1170,
+          "gesturePresses": 0,
+          "tapPresses": 1,
+          "atPlace": true
+        },
+        {
+          "round": 4,
+          "width": 1170,
+          "gesturePresses": 0,
+          "tapPresses": 1,
+          "atPlace": true
+        },
+        {
+          "round": 5,
+          "width": 390,
+          "gesturePresses": 0,
+          "tapPresses": 1,
+          "atPlace": true
+        },
+        {
+          "round": 6,
+          "width": 1170,
+          "gesturePresses": 0,
+          "tapPresses": 1,
+          "atPlace": true
+        },
+        {
+          "round": 7,
+          "width": 1170,
+          "gesturePresses": 0,
+          "tapPresses": 1,
+          "atPlace": true
+        },
+        {
+          "round": 8,
+          "width": 390,
+          "gesturePresses": 0,
+          "tapPresses": 1,
+          "atPlace": true
+        },
+        {
+          "round": 9,
+          "width": 1170,
+          "gesturePresses": 0,
+          "tapPresses": 1,
+          "atPlace": true
+        }
+      ]
+    },
+    "MSP-986-5": {
+      "result": "Pass",
+      "seconds": 1.2,
+      "shown": 1,
+      "hidden": {
+        "streams": 0,
+        "ended": false
+      },
+      "back": {
+        "streams": 1,
+        "newStreams": 1,
+        "page": {
+          "state": "View only",
+          "offers": "Take over"
+        }
+      }
+    },
+    "MSP-986-8": {
+      "result": "Pass",
+      "seconds": 5.7,
+      "atConnect": {
+        "rect": {
+          "x": 158,
+          "y": 93,
+          "width": 528,
+          "height": 297
+        },
+        "room": {
+          "x": 0,
+          "y": 93,
+          "width": 844,
+          "height": 297
+        },
+        "fitted": true,
+        "fitButton": 0
+      },
+      "tap": {
+        "rect": {
+          "x": 158,
+          "y": 93,
+          "width": 528,
+          "height": 297
+        },
+        "presses": [
+          {
+            "x": 959,
+            "y": 540
+          }
+        ]
+      },
+      "full": {
+        "rect": {
+          "x": 75.34375,
+          "y": 0,
+          "width": 693.328125,
+          "height": 390
+        },
+        "room": {
+          "x": 0,
+          "y": 0,
+          "width": 844,
+          "height": 390
+        },
+        "fitted": true,
+        "fitButton": 0
+      },
+      "left": {
+        "rect": {
+          "x": 158,
+          "y": 93,
+          "width": 528,
+          "height": 297
+        },
+        "room": {
+          "x": 0,
+          "y": 93,
+          "width": 844,
+          "height": 297
+        },
+        "fitted": true,
+        "fitButton": 0
+      },
+      "zoomed": {
+        "rect": {
+          "x": -370,
+          "y": -204,
+          "width": 1584,
+          "height": 891
+        },
+        "room": {
+          "x": 0,
+          "y": 93,
+          "width": 844,
+          "height": 297
+        },
+        "fitted": false,
+        "fitButton": 1
+      },
+      "again": {
+        "rect": {
+          "x": 158,
+          "y": 93,
+          "width": 528,
+          "height": 297
+        },
+        "room": {
+          "x": 0,
+          "y": 93,
+          "width": 844,
+          "height": 297
+        },
+        "fitted": true,
+        "fitButton": 0
+      }
+    },
+    "MSP-986-11": {
+      "result": "Pass",
+      "seconds": 9.3,
+      "withoutField": {
+        "presses": [
+          {
+            "x": 960,
+            "y": 540
+          }
+        ],
+        "atPlace": true,
+        "focus": "canvas"
+      },
+      "fitted": 390,
+      "firstTyped": "ab",
+      "oneFinger": {
+        "presses": [
+          {
+            "x": 960,
+            "y": 540
+          }
+        ],
+        "atPlace": true,
+        "focus": "mobile-desktop-viewer-keyboard-input",
+        "typed": "cd"
+      },
+      "twoOfThem": {
+        "presses": 0,
+        "zoomedWidth": 1170,
+        "movedBy": 80,
+        "focus": "mobile-desktop-viewer-keyboard-input",
+        "typed": "ef"
+      },
+      "zoomedTap": {
+        "presses": [
+          {
+            "x": 828,
+            "y": 540
+          }
+        ],
+        "atPlace": true,
+        "focus": "mobile-desktop-viewer-keyboard-input"
+      },
+      "grownBack": {
+        "focus": "mobile-desktop-viewer-keyboard-input",
+        "typed": "gh"
+      },
+      "afterGrownBack": {
+        "presses": [
+          {
+            "x": 828,
+            "y": 540
+          }
+        ],
+        "atPlace": true,
+        "focus": "canvas"
+      },
+      "keyboardAgain": {
+        "presses": [
+          {
+            "x": 828,
+            "y": 540
+          }
+        ],
+        "atPlace": true,
+        "focus": "mobile-desktop-viewer-keyboard-input",
+        "typed": "ij"
+      }
+    },
+    "MSP-986-9": {
+      "result": "Fail",
+      "seconds": 5.3,
+      "error": "AC-009 a tap on the earlier page's picture arrives once at its place",
+      "details": {
+        "listed": [
+          "cmp_probe986_earlier"
+        ],
+        "streams": 1,
+        "inView": {
+          "viewers": 0,
+          "reached": 0
+        },
+        "picture": {
+          "x": 0,
+          "y": 176.3125,
+          "width": 390,
+          "height": 219.375
+        },
+        "presses": [
+          {
+            "x": 960,
+            "y": 303
+          }
+        ],
+        "viewers": 0,
+        "streamsAfter": 1,
+        "ended": ""
+      }
+    },
+    "MSP-986-10": {
+      "result": "Pass",
+      "seconds": 13.7,
+      "opened": {
+        "count": 1,
+        "mode": "view",
+        "title": "Computers",
+        "fullScreen": "false",
+        "query": "?row=agent:desk_operator_986_e41a72c7929748b4b261982672ff354d&screen=desktop"
+      },
+      "streamsView": 1,
+      "reachedInView": 0,
+      "streamsControl": 1,
+      "tap": {
+        "rect": {
+          "x": 0,
+          "y": 358.8125,
+          "width": 390,
+          "height": 219.375
+        },
+        "presses": [
+          {
+            "x": 960,
+            "y": 540
+          }
+        ]
+      },
+      "typed": "desk986",
+      "keyboard": {
+        "full": {
+          "x": 0,
+          "y": 358.8125,
+          "width": 390,
+          "height": 219.375
+        },
+        "small": {
+          "x": 0,
+          "y": 116.8125,
+          "width": 390,
+          "height": 219.375
+        },
+        "smallRoom": {
+          "x": 0,
+          "y": 93,
+          "width": 390,
+          "height": 267
+        },
+        "field": {
+          "x": 195,
+          "y": 226.5
+        }
+      },
+      "clipboard": [
+        "clip986"
+      ],
+      "fittedWidth": 390,
+      "zoomed": {
+        "width": 1170,
+        "presses": 0
+      },
+      "refitted": 390,
+      "afterFull": {
+        "count": 1,
+        "mode": "control",
+        "title": "Computers",
+        "fullScreen": "false",
+        "query": "?row=agent:desk_operator_986_e41a72c7929748b4b261982672ff354d&screen=desktop"
+      },
+      "left": {
+        "streams": 0,
+        "query": "?row=agent:desk_operator_986_e41a72c7929748b4b261982672ff354d&screen=run"
+      },
+      "side": {
+        "viewFit": {
+          "rect": {
+            "x": 153.5625,
+            "y": 88,
+            "width": 536.875,
+            "height": 302
+          },
+          "room": {
+            "x": 0,
+            "y": 88,
+            "width": 844,
+            "height": 302
+          },
+          "fitted": true,
+          "fitButton": 0
+        },
+        "atConnect": {
+          "rect": {
+            "x": 158,
+            "y": 93,
+            "width": 528,
+            "height": 297
+          },
+          "room": {
+            "x": 0,
+            "y": 93,
+            "width": 844,
+            "height": 297
+          },
+          "fitted": true,
+          "fitButton": 0
+        },
+        "sideTap": {
+          "rect": {
+            "x": 158,
+            "y": 93,
+            "width": 528,
+            "height": 297
+          },
+          "presses": [
+            {
+              "x": 959,
+              "y": 540
+            }
+          ]
+        },
+        "inFull": {
+          "rect": {
+            "x": 75.34375,
+            "y": 0,
+            "width": 693.328125,
+            "height": 390
+          },
+          "room": {
+            "x": 0,
+            "y": 0,
+            "width": 844,
+            "height": 390
+          },
+          "fitted": true,
+          "fitButton": 0
+        },
+        "leftFull": {
+          "rect": {
+            "x": 158,
+            "y": 93,
+            "width": 528,
+            "height": 297
+          },
+          "room": {
+            "x": 0,
+            "y": 93,
+            "width": 844,
+            "height": 297
+          },
+          "fitted": true,
+          "fitButton": 0
+        }
+      },
+      "atOnce": {
+        "most": 1,
+        "longestMs": 0
+      },
+      "problems": []
+    },
+    "MSP-986-6": {
+      "result": "Pass",
+      "seconds": 5.8,
+      "stop": {
+        "status": 200,
+        "viewer": 0,
+        "streams": 0,
+        "query": "?screen=app&app=bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466d6f62696c652d7368656c6c2d70726f62652d766b5a77696225324661707073393836253246636f6d70757465722d6465736b2d7061636b616765__636f6d70757465722d6465736b",
+        "title": "Computer Desk was stopped"
+      },
+      "reload": {
+        "viewer": 0,
+        "query": "?screen=app&app=bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466d6f62696c652d7368656c6c2d70726f62652d766b5a77696225324661707073393836253246636f6d70757465722d6465736b2d7061636b616765__636f6d70757465722d6465736b"
+      },
+      "off": {
+        "streams": 0,
+        "viewer": 1,
+        "status": "This viewer is not allowed on this node"
+      },
+      "removed": {
+        "status": 200,
+        "streams": 0,
+        "viewer": 0,
+        "pairing": 1
+      }
+    },
+    "MSP-986-7": {
+      "result": "Pass",
+      "seconds": 0,
+      "consoleLines": 179,
+      "consoleLinesWithPass": [],
+      "nodeLogBytes": 236326,
+      "computerRouteLines": 15,
+      "computerRouteLine": "{\"level\":30,\"time\":1798544840316,\"pid\":1757824,\"hostname\":\"ryan-ai-linux\",\"reqId\":\"req-3k\",\"method\":\"GET\",\"url\":\"/rest/application-pages/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466d6f62696c652d7368656c6c2d70726f62652d766b5a77696225324661707073393836253246636f6d70757465722d646",
+      "nodeLogHasPass": false,
+      "nodeLogHasTypedText": [],
+      "applicationStreams": {
+        "most": 1,
+        "longestMs": 0
+      },
+      "screenProblems": []
+    }
+  },
+  "browserErrors": [
+    {
+      "case": "apps986-setup",
+      "line": "apps986 phone console: Failed to load resource: the server responded with a status of 401 (Unauthorized) (/favicon.ico)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (no credential)"
+    },
+    {
+      "case": "apps986-setup",
+      "line": "apps986 phone console: Failed to load resource: the server responded with a status of 401 (Unauthorized) (/favicon.ico)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (no credential)"
+    },
+    {
+      "case": "MSP-986-1",
+      "line": "apps986 phone console: Failed to load resource: the server responded with a status of 401 (Unauthorized) (/favicon.ico)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (no credential)"
+    },
+    {
+      "case": "MSP-986-1",
+      "line": "apps986 phone console: Failed to load resource: the server responded with a status of 401 (Unauthorized) (/favicon.ico)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (no credential)"
+    },
+    {
+      "case": "MSP-986-1",
+      "line": "apps986 phone console: noVNC requires a secure context (TLS). Expect crashes! (/rest/application-pages/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466d6f62696c652d7368656c6c2d70726f62652d766b5a77696225324661707073393836253246636f6d70757465722d6465736b2d7061636b616765__636f6d70757465722d6465736b/pp.…/assets/ui/app.js)",
+      "known": true,
+      "cause": "noVNC's own line on an http address (the home network), as on the Computers screen"
+    },
+    {
+      "case": "MSP-986-2",
+      "line": "apps986 phone console: noVNC requires a secure context (TLS). Expect crashes! (/mobile/_nuxt/CzH39pRo.js)",
+      "known": true,
+      "cause": "noVNC's own line on an http address (the home network), as on the Computers screen"
+    },
+    {
+      "case": "MSP-986-2",
+      "line": "apps986 phone console: Failed to load resource: the server responded with a status of 401 (Unauthorized) (/favicon.ico)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (no credential)"
+    },
+    {
+      "case": "MSP-986-2",
+      "line": "apps986 phone console: Failed to load resource: the server responded with a status of 401 (Unauthorized) (/favicon.ico)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (no credential)"
+    },
+    {
+      "case": "MSP-986-2",
+      "line": "apps986 phone console: Failed to load resource: the server responded with a status of 401 (Unauthorized) (/favicon.ico)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (no credential)"
+    },
+    {
+      "case": "MSP-986-2",
+      "line": "apps986 phone console: noVNC requires a secure context (TLS). Expect crashes! (/rest/application-pages/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466d6f62696c652d7368656c6c2d70726f62652d766b5a77696225324661707073393836253246636f6d70757465722d6465736b2d7061636b616765__636f6d70757465722d6465736b/pp.…/assets/ui/app.js)",
+      "known": true,
+      "cause": "noVNC's own line on an http address (the home network), as on the Computers screen"
+    },
+    {
+      "case": "MSP-986-2",
+      "line": "apps986 phone console: Failed to load resource: the server responded with a status of 401 (Unauthorized) (/favicon.ico)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (no credential)"
+    },
+    {
+      "case": "MSP-986-3",
+      "line": "apps986 phone console: noVNC requires a secure context (TLS). Expect crashes! (/mobile/_nuxt/CzH39pRo.js)",
+      "known": true,
+      "cause": "noVNC's own line on an http address (the home network), as on the Computers screen"
+    },
+    {
+      "case": "MSP-986-3",
+      "line": "apps986 phone console: Failed to load resource: the server responded with a status of 401 (Unauthorized) (/favicon.ico)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (no credential)"
+    },
+    {
+      "case": "MSP-986-3",
+      "line": "apps986 phone console: noVNC requires a secure context (TLS). Expect crashes! (/rest/application-pages/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466d6f62696c652d7368656c6c2d70726f62652d766b5a77696225324661707073393836253246636f6d70757465722d6465736b2d7061636b616765__636f6d70757465722d6465736b/pp.…/assets/ui/app.js)",
+      "known": true,
+      "cause": "noVNC's own line on an http address (the home network), as on the Computers screen"
+    },
+    {
+      "case": "MSP-986-3",
+      "line": "apps986 phone console: Failed to load resource: the server responded with a status of 401 (Unauthorized) (/favicon.ico)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (no credential)"
+    },
+    {
+      "case": "MSP-986-3",
+      "line": "apps986 phone console: noVNC requires a secure context (TLS). Expect crashes! (/mobile/_nuxt/CzH39pRo.js)",
+      "known": true,
+      "cause": "noVNC's own line on an http address (the home network), as on the Computers screen"
+    },
+    {
+      "case": "MSP-986-3",
+      "line": "apps986 phone console: Failed to load resource: the server responded with a status of 401 (Unauthorized) (/favicon.ico)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (no credential)"
+    },
+    {
+      "case": "MSP-986-3",
+      "line": "apps986 phone console: noVNC requires a secure context (TLS). Expect crashes! (/rest/application-pages/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466d6f62696c652d7368656c6c2d70726f62652d766b5a77696225324661707073393836253246636f6d70757465722d6465736b2d7061636b616765__636f6d70757465722d6465736b/pp.…/assets/ui/app.js)",
+      "known": true,
+      "cause": "noVNC's own line on an http address (the home network), as on the Computers screen"
+    },
+    {
+      "case": "MSP-986-3",
+      "line": "apps986 phone console: Failed to load resource: the server responded with a status of 401 (Unauthorized) (/favicon.ico)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (no credential)"
+    },
+    {
+      "case": "MSP-986-4",
+      "line": "apps986 phone console: noVNC requires a secure context (TLS). Expect crashes! (/mobile/_nuxt/CzH39pRo.js)",
+      "known": true,
+      "cause": "noVNC's own line on an http address (the home network), as on the Computers screen"
+    },
+    {
+      "case": "MSP-986-4",
+      "line": "apps986 phone console: Failed to load resource: the server responded with a status of 401 (Unauthorized) (/favicon.ico)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (no credential)"
+    },
+    {
+      "case": "MSP-986-4",
+      "line": "apps986 phone console: Failed to load resource: the server responded with a status of 401 (Unauthorized) (/favicon.ico)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (no credential)"
+    },
+    {
+      "case": "MSP-986-4",
+      "line": "apps986 phone console: noVNC requires a secure context (TLS). Expect crashes! (/rest/application-pages/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466d6f62696c652d7368656c6c2d70726f62652d766b5a77696225324661707073393836253246636f6d70757465722d6465736b2d7061636b616765__636f6d70757465722d6465736b/pp.…/assets/ui/app.js)",
+      "known": true,
+      "cause": "noVNC's own line on an http address (the home network), as on the Computers screen"
+    },
+    {
+      "case": "MSP-986-5",
+      "line": "apps986 phone console: noVNC requires a secure context (TLS). Expect crashes! (/rest/application-pages/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466d6f62696c652d7368656c6c2d70726f62652d766b5a77696225324661707073393836253246636f6d70757465722d6465736b2d7061636b616765__636f6d70757465722d6465736b/pp.…/assets/ui/app.js)",
+      "known": true,
+      "cause": "noVNC's own line on an http address (the home network), as on the Computers screen"
+    },
+    {
+      "case": "MSP-986-8",
+      "line": "apps986 phone console: noVNC requires a secure context (TLS). Expect crashes! (/mobile/_nuxt/CzH39pRo.js)",
+      "known": true,
+      "cause": "noVNC's own line on an http address (the home network), as on the Computers screen"
+    },
+    {
+      "case": "MSP-986-8",
+      "line": "apps986 phone console: Failed to load resource: the server responded with a status of 401 (Unauthorized) (/favicon.ico)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (no credential)"
+    },
+    {
+      "case": "MSP-986-8",
+      "line": "apps986 phone console: Failed to load resource: the server responded with a status of 401 (Unauthorized) (/favicon.ico)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (no credential)"
+    },
+    {
+      "case": "MSP-986-8",
+      "line": "apps986 phone console: Failed to load resource: the server responded with a status of 401 (Unauthorized) (/favicon.ico)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (no credential)"
+    },
+    {
+      "case": "MSP-986-8",
+      "line": "apps986 phone console: Failed to load resource: the server responded with a status of 401 (Unauthorized) (/favicon.ico)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (no credential)"
+    },
+    {
+      "case": "MSP-986-8",
+      "line": "apps986 phone console: noVNC requires a secure context (TLS). Expect crashes! (/rest/application-pages/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466d6f62696c652d7368656c6c2d70726f62652d766b5a77696225324661707073393836253246636f6d70757465722d6465736b2d7061636b616765__636f6d70757465722d6465736b/pp.…/assets/ui/app.js)",
+      "known": true,
+      "cause": "noVNC's own line on an http address (the home network), as on the Computers screen"
+    },
+    {
+      "case": "MSP-986-11",
+      "line": "apps986 phone console: Failed to load resource: the server responded with a status of 401 (Unauthorized) (/favicon.ico)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (no credential)"
+    },
+    {
+      "case": "MSP-986-11",
+      "line": "apps986 phone console: Failed to load resource: the server responded with a status of 401 (Unauthorized) (/favicon.ico)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (no credential)"
+    },
+    {
+      "case": "MSP-986-11",
+      "line": "apps986 phone console: Failed to load resource: the server responded with a status of 401 (Unauthorized) (/favicon.ico)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (no credential)"
+    },
+    {
+      "case": "MSP-986-11",
+      "line": "apps986 phone console: noVNC requires a secure context (TLS). Expect crashes! (/rest/application-pages/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466d6f62696c652d7368656c6c2d70726f62652d766b5a77696225324661707073393836253246636f6d70757465722d6465736b2d7061636b616765__636f6d70757465722d6465736b/pp.…/assets/ui/app.js)",
+      "known": true,
+      "cause": "noVNC's own line on an http address (the home network), as on the Computers screen"
+    },
+    {
+      "case": "MSP-986-11",
+      "line": "apps986 phone console: noVNC requires a secure context (TLS). Expect crashes! (/mobile/_nuxt/CzH39pRo.js)",
+      "known": true,
+      "cause": "noVNC's own line on an http address (the home network), as on the Computers screen"
+    },
+    {
+      "case": "MSP-986-11",
+      "line": "apps986 phone console: Failed to load resource: the server responded with a status of 401 (Unauthorized) (/favicon.ico)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (no credential)"
+    },
+    {
+      "case": "MSP-986-11",
+      "line": "apps986 phone console: Failed to load resource: the server responded with a status of 401 (Unauthorized) (/favicon.ico)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (no credential)"
+    },
+    {
+      "case": "MSP-986-11",
+      "line": "apps986 phone console: noVNC requires a secure context (TLS). Expect crashes! (/rest/application-pages/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466d6f62696c652d7368656c6c2d70726f62652d766b5a77696225324661707073393836253246636f6d70757465722d6465736b2d7061636b616765__636f6d70757465722d6465736b/pp.…/assets/ui/app.js)",
+      "known": true,
+      "cause": "noVNC's own line on an http address (the home network), as on the Computers screen"
+    },
+    {
+      "case": "MSP-986-9",
+      "line": "apps986 phone console: Failed to load resource: the server responded with a status of 401 (Unauthorized) (/favicon.ico)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (no credential)"
+    },
+    {
+      "case": "MSP-986-9",
+      "line": "apps986 phone console: Failed to load resource: the server responded with a status of 401 (Unauthorized) (/favicon.ico)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (no credential)"
+    },
+    {
+      "case": "MSP-986-9",
+      "line": "apps986 phone console: Failed to load resource: the server responded with a status of 401 (Unauthorized) (/favicon.ico)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (no credential)"
+    },
+    {
+      "case": "MSP-986-9",
+      "line": "apps986 phone console: noVNC requires a secure context (TLS). Expect crashes! (/rest/application-pages/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466d6f62696c652d7368656c6c2d70726f62652d766b5a77696225324661707073393836253246636f6d70757465722d6465736b2d6561726c6965722d7061636b616765__636f6d70757465722d6465736b/pp.…/assets/ui/app.js)",
+      "known": true,
+      "cause": "noVNC's own line on an http address (the home network), as on the Computers screen"
+    },
+    {
+      "case": "MSP-986-9",
+      "line": "apps986 phone console: noVNC requires a secure context (TLS). Expect crashes! (/rest/application-pages/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466d6f62696c652d7368656c6c2d70726f62652d766b5a77696225324661707073393836253246636f6d70757465722d6465736b2d6561726c6965722d7061636b616765__636f6d70757465722d6465736b/pp.…/assets/ui/app.js)",
+      "known": true,
+      "cause": "noVNC's own line on an http address (the home network), as on the Computers screen"
+    },
+    {
+      "case": "MSP-986-10",
+      "line": "apps986 phone console: Failed to load resource: the server responded with a status of 401 (Unauthorized) (/favicon.ico)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (no credential)"
+    },
+    {
+      "case": "MSP-986-10",
+      "line": "apps986 phone console: Failed to load resource: the server responded with a status of 401 (Unauthorized) (/favicon.ico)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (no credential)"
+    },
+    {
+      "case": "MSP-986-10",
+      "line": "apps986 phone console: Failed to load resource: the server responded with a status of 401 (Unauthorized) (/favicon.ico)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (no credential)"
+    },
+    {
+      "case": "MSP-986-10",
+      "line": "apps986 phone console: noVNC requires a secure context (TLS). Expect crashes! (/mobile/_nuxt/CzH39pRo.js)",
+      "known": true,
+      "cause": "noVNC's own line on an http address (the home network), as on the Computers screen"
+    },
+    {
+      "case": "MSP-986-10",
+      "line": "apps986 phone console: Failed to load resource: the server responded with a status of 401 (Unauthorized) (/favicon.ico)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (no credential)"
+    },
+    {
+      "case": "MSP-986-10",
+      "line": "apps986 phone console: noVNC requires a secure context (TLS). Expect crashes! (/mobile/_nuxt/CzH39pRo.js)",
+      "known": true,
+      "cause": "noVNC's own line on an http address (the home network), as on the Computers screen"
+    },
+    {
+      "case": "MSP-986-10",
+      "line": "apps986 phone console: Failed to load resource: the server responded with a status of 401 (Unauthorized) (/favicon.ico)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (no credential)"
+    },
+    {
+      "case": "MSP-986-10",
+      "line": "apps986 phone console: Failed to load resource: the server responded with a status of 401 (Unauthorized) (/favicon.ico)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (no credential)"
+    },
+    {
+      "case": "MSP-986-10",
+      "line": "apps986 phone console: Failed to load resource: the server responded with a status of 401 (Unauthorized) (/favicon.ico)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (no credential)"
+    },
+    {
+      "case": "MSP-986-10",
+      "line": "apps986 phone console: Failed to load resource: the server responded with a status of 401 (Unauthorized) (/favicon.ico)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (no credential)"
+    },
+    {
+      "case": "MSP-986-10",
+      "line": "apps986 phone console: Failed to load resource: the server responded with a status of 401 (Unauthorized) (/favicon.ico)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (no credential)"
+    },
+    {
+      "case": "MSP-986-10",
+      "line": "apps986 phone console: Failed to load resource: the server responded with a status of 401 (Unauthorized) (/favicon.ico)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (no credential)"
+    },
+    {
+      "case": "MSP-986-10",
+      "line": "apps986 phone console: noVNC requires a secure context (TLS). Expect crashes! (/mobile/_nuxt/CzH39pRo.js)",
+      "known": true,
+      "cause": "noVNC's own line on an http address (the home network), as on the Computers screen"
+    },
+    {
+      "case": "MSP-986-10",
+      "line": "apps986 phone console: Failed to load resource: the server responded with a status of 401 (Unauthorized) (/favicon.ico)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (no credential)"
+    },
+    {
+      "case": "MSP-986-10",
+      "line": "apps986 phone console: noVNC requires a secure context (TLS). Expect crashes! (/mobile/_nuxt/CzH39pRo.js)",
+      "known": true,
+      "cause": "noVNC's own line on an http address (the home network), as on the Computers screen"
+    },
+    {
+      "case": "MSP-986-10",
+      "line": "apps986 phone console: Failed to load resource: the server responded with a status of 401 (Unauthorized) (/favicon.ico)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (no credential)"
+    },
+    {
+      "case": "MSP-986-10",
+      "line": "apps986 phone console: Failed to load resource: the server responded with a status of 401 (Unauthorized) (/favicon.ico)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (no credential)"
+    },
+    {
+      "case": "MSP-986-6",
+      "line": "apps986 phone console: Failed to load resource: the server responded with a status of 401 (Unauthorized) (/favicon.ico)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (no credential)"
+    },
+    {
+      "case": "MSP-986-6",
+      "line": "apps986 phone console: Failed to load resource: the server responded with a status of 401 (Unauthorized) (/favicon.ico)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (no credential)"
+    },
+    {
+      "case": "MSP-986-6",
+      "line": "apps986 phone console: Failed to load resource: the server responded with a status of 401 (Unauthorized) (/favicon.ico)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (no credential)"
+    },
+    {
+      "case": "MSP-986-6",
+      "line": "apps986 phone console: noVNC requires a secure context (TLS). Expect crashes! (/rest/application-pages/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466d6f62696c652d7368656c6c2d70726f62652d766b5a77696225324661707073393836253246636f6d70757465722d6465736b2d7061636b616765__636f6d70757465722d6465736b/pp.…/assets/ui/app.js)",
+      "known": true,
+      "cause": "noVNC's own line on an http address (the home network), as on the Computers screen"
+    },
+    {
+      "case": "MSP-986-6",
+      "line": "apps986 phone console: noVNC requires a secure context (TLS). Expect crashes! (/mobile/_nuxt/CzH39pRo.js)",
+      "known": true,
+      "cause": "noVNC's own line on an http address (the home network), as on the Computers screen"
+    },
+    {
+      "case": "MSP-986-6",
+      "line": "apps986 phone console: Failed to load resource: the server responded with a status of 401 (Unauthorized) (/favicon.ico)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (no credential)"
+    },
+    {
+      "case": "MSP-986-6",
+      "line": "apps986 phone console: Failed to load resource: the server responded with a status of 401 (Unauthorized) (/favicon.ico)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (no credential)"
+    },
+    {
+      "case": "MSP-986-6",
+      "line": "apps986 phone console: noVNC requires a secure context (TLS). Expect crashes! (/rest/application-pages/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466d6f62696c652d7368656c6c2d70726f62652d766b5a77696225324661707073393836253246636f6d70757465722d6465736b2d7061636b616765__636f6d70757465722d6465736b/pp.…/assets/ui/app.js)",
+      "known": true,
+      "cause": "noVNC's own line on an http address (the home network), as on the Computers screen"
+    },
+    {
+      "case": "MSP-986-6",
+      "line": "apps986 phone console: noVNC requires a secure context (TLS). Expect crashes! (/mobile/_nuxt/CzH39pRo.js)",
+      "known": true,
+      "cause": "noVNC's own line on an http address (the home network), as on the Computers screen"
+    },
+    {
+      "case": "MSP-986-6",
+      "line": "apps986 phone console: Failed to load resource: the server responded with a status of 401 (Unauthorized) (/favicon.ico)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (no credential)"
+    },
+    {
+      "case": "MSP-986-6",
+      "line": "apps986 phone console: Failed to load resource: the server responded with a status of 401 (Unauthorized) (/favicon.ico)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (no credential)"
+    },
+    {
+      "case": "MSP-986-6",
+      "line": "apps986 phone console: Failed to load resource: the server responded with a status of 401 (Unauthorized) (/favicon.ico)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (no credential)"
+    },
+    {
+      "case": "MSP-986-6",
+      "line": "apps986 phone console: noVNC requires a secure context (TLS). Expect crashes! (/rest/application-pages/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466d6f62696c652d7368656c6c2d70726f62652d766b5a77696225324661707073393836253246636f6d70757465722d6465736b2d7061636b616765__636f6d70757465722d6465736b/pp.…/assets/ui/app.js)",
+      "known": true,
+      "cause": "noVNC's own line on an http address (the home network), as on the Computers screen"
+    },
+    {
+      "case": "MSP-986-6",
+      "line": "apps986 phone console: noVNC requires a secure context (TLS). Expect crashes! (/mobile/_nuxt/CzH39pRo.js)",
+      "known": true,
+      "cause": "noVNC's own line on an http address (the home network), as on the Computers screen"
+    },
+    {
+      "case": "MSP-986-6",
+      "line": "apps986 phone console: Failed to load resource: the server responded with a status of 401 (Unauthorized) (/favicon.ico)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (no credential)"
+    },
+    {
+      "case": "MSP-986-6",
+      "line": "apps986 phone console: Failed to load resource: the server responded with a status of 403 (Forbidden) (/graphql)",
+      "known": true,
+      "cause": "Phone Access off and the removed phone, on purpose"
+    },
+    {
+      "case": "MSP-986-6",
+      "line": "apps986 phone console: Failed to load resource: the server responded with a status of 403 (Forbidden) (/graphql)",
+      "known": true,
+      "cause": "Phone Access off and the removed phone, on purpose"
+    },
+    {
+      "case": "MSP-986-6",
+      "line": "apps986 phone console: Failed to load resource: the server responded with a status of 403 (Forbidden) (/graphql)",
+      "known": true,
+      "cause": "Phone Access off and the removed phone, on purpose"
+    },
+    {
+      "case": "MSP-986-6",
+      "line": "apps986 phone console: Failed to load resource: the server responded with a status of 401 (Unauthorized) (/favicon.ico)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (no credential)"
+    },
+    {
+      "case": "MSP-986-6",
+      "line": "apps986 phone console: Failed to load resource: the server responded with a status of 401 (Unauthorized) (/favicon.ico)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (no credential)"
+    },
+    {
+      "case": "MSP-986-6",
+      "line": "apps986 phone console: noVNC requires a secure context (TLS). Expect crashes! (/rest/application-pages/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466d6f62696c652d7368656c6c2d70726f62652d766b5a77696225324661707073393836253246636f6d70757465722d6465736b2d7061636b616765__636f6d70757465722d6465736b/pp.…/assets/ui/app.js)",
+      "known": true,
+      "cause": "noVNC's own line on an http address (the home network), as on the Computers screen"
+    },
+    {
+      "case": "MSP-986-6",
+      "line": "apps986 phone console: noVNC requires a secure context (TLS). Expect crashes! (/mobile/_nuxt/CzH39pRo.js)",
+      "known": true,
+      "cause": "noVNC's own line on an http address (the home network), as on the Computers screen"
+    },
+    {
+      "case": "MSP-986-6",
+      "line": "apps986 phone console: Failed to load resource: the server responded with a status of 401 (Unauthorized) (/favicon.ico)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (no credential)"
+    },
+    {
+      "case": "MSP-986-6",
+      "line": "apps986 phone console: Failed to load resource: the server responded with a status of 403 (Forbidden) (/graphql)",
+      "known": true,
+      "cause": "Phone Access off and the removed phone, on purpose"
+    },
+    {
+      "case": "MSP-986-6",
+      "line": "apps986 phone console: Failed to load resource: the server responded with a status of 403 (Forbidden) (/graphql)",
+      "known": true,
+      "cause": "Phone Access off and the removed phone, on purpose"
+    },
+    {
+      "case": "MSP-986-6",
+      "line": "apps986 phone console: Failed to load resource: the server responded with a status of 403 (Forbidden) (/graphql)",
+      "known": true,
+      "cause": "Phone Access off and the removed phone, on purpose"
+    }
+  ],
+  "failedRequests": [],
+  "openFailures": [],
+  "network": {},
+  "cleanup": {
+    "frontendExited": true,
+    "serversLeft": 0,
+    "rootRemoved": true
+  },
+  "error": null,
+  "summary": {
+    "cases": {
+      "MSP-986-1": "Pass",
+      "MSP-986-2": "Pass",
+      "MSP-986-3": "Pass",
+      "MSP-986-4": "Pass",
+      "MSP-986-5": "Pass",
+      "MSP-986-8": "Pass",
+      "MSP-986-11": "Pass",
+      "MSP-986-9": "Fail",
+      "MSP-986-10": "Pass",
+      "MSP-986-6": "Pass",
+      "MSP-986-7": "Pass"
+    },
+    "unknownBrowserErrors": 0
+  },
+  "finishedAt": "2026-12-29T11:48:33.715Z"
+}

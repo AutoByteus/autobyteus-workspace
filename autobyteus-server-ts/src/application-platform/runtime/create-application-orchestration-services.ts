@@ -192,18 +192,6 @@ export const createApplicationOrchestrationServices = (
     // New runs work in the app's `workspace/`; `runtime/` keeps the engine's and the app backend's files.
     resolveWorkspaceRootPath: (applicationId) =>
       input.storageLifecycleService.requireStorageLayout(applicationId).workspaceDir,
-    hostCapabilityValidator: new ApplicationLaunchHostCapabilityValidator({
-      runtimeAvailabilityService: input.runtimeAvailabilityService,
-      modelCatalogService: input.modelCatalogService,
-      currentModelSelectionPolicy,
-      providerCredentialReadiness: new ApplicationProviderCredentialReadinessAdapter({
-        llmProviderService: input.llmProviderService,
-        signInReader: new AgentRuntimeSignInReader(
-          createAgentRuntimeStrategies({ codexClientManager: input.codexClientManager }),
-          getProcessProviderRelayAccess,
-        ),
-      }),
-    }),
   });
   const launchService = new ApplicationRunBindingLaunchService({
     executionResourceResolver,
@@ -327,6 +315,18 @@ export const createApplicationOrchestrationServices = (
     agentDefinitionService: input.agentDefinitionService,
     agentTeamDefinitionService: input.agentTeamDefinitionService,
     configurationService,
+    hostCapabilityValidator: new ApplicationLaunchHostCapabilityValidator({
+      runtimeAvailabilityService: input.runtimeAvailabilityService,
+      modelCatalogService: input.modelCatalogService,
+      currentModelSelectionPolicy,
+      providerCredentialReadiness: new ApplicationProviderCredentialReadinessAdapter({
+        llmProviderService: input.llmProviderService,
+        signInReader: new AgentRuntimeSignInReader(
+          createAgentRuntimeStrategies({ codexClientManager: input.codexClientManager }),
+          getProcessProviderRelayAccess,
+        ),
+      }),
+    }),
     executionResourceResolver,
     skillService: input.skillService,
     activeApplicationIds: input.selectedApplicationIds,

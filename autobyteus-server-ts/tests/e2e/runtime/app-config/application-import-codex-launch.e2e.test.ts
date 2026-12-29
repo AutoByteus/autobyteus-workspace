@@ -1,7 +1,7 @@
 /**
  * An application imported while the server runs, with Codex as its launch runtime, is launchable without a restart
- * (autobyteus-238): the catalog transition prepares the application's runtime folder before launch readiness, as
- * startup does, so readiness reads Codex's real sign-in there instead of failing to spawn Codex (ENOENT).
+ * (autobyteus-238): the catalog transition prepares the application's runtime folder, as startup does, so Codex can be
+ * started there instead of failing to spawn (ENOENT). Reading its setup asks Codex nothing (autobyteus-68).
  *
  * Real studio server over HTTP, started without the package (no AUTOBYTEUS_APPLICATION_PACKAGE_ROOTS). The Brief Studio
  * sample application (its importable package, built by `pnpm -C autobyteus-server-ts test:integration:prepare`) is
@@ -139,15 +139,15 @@ describe("Codex-default application imported while the server runs (real studio 
     await until(() => threadStarts() === before + 1, "the coordinator's Codex thread started");
   }, 180_000);
 
-  it("IC-02 a signed-out Codex blocks the imported application with today's reason, not a spawn failure (AC-002)", async () => {
+  it("IC-02 with Codex signed out the imported application still reads runnable, and Codex is not asked for its account (autobyteus-68)", async () => {
+    const accountReads = () => (states.read("app-server-requests.log") ?? "").split("\n").filter((method) => method === "account/read").length;
     states.set("codex-account", "signedOut");
-    const signedOut = await view();
-    expect(signedOut.readiness.status).toBe("HOST_REQUIREMENT_MISSING");
-    expect(signedOut.readiness.issues.map((entry) => [entry.code, entry.memberAddress, entry.message])).toEqual(["/", "/researcher", "/writer"].map((address) =>
-      ["RUNTIME_AUTHENTICATION_UNAVAILABLE", address, "Codex App Server authentication is unavailable: no logged-in account."]));
+    const before = accountReads();
+
+    expect((await view()).readiness).toEqual({ status: "RUNNABLE", issues: [] });
+    expect(accountReads()).toBe(before);
 
     states.set("codex-account", "signedIn");
-    expect((await view()).readiness).toEqual({ status: "RUNNABLE", issues: [] });
   }, 120_000);
 
   it("IC-03 the launched bundled agent has its semantic memory, its episodic catalog and its Memory page folder under one shortened name, and its run is told both folders (autobyteus-554 AC-013)", async () => {

@@ -235,9 +235,11 @@ the platform does not silently repair or delete it. Explicit reset removes the
 override and reveals the package baseline again.
 
 Package baselines must be bundle-owned, complete for every entry (every entry
-counts toward readiness), and portable across Studio and standalone. Host
-validation re-resolves current definitions and credentials before accepting an
-override or declaring a launch runnable. Agent configurations can include
+counts toward readiness), and portable across Studio and standalone. Saving an
+override re-resolves the current definitions before it stores it, and refuses an
+AutoByteus model that cannot be used. Neither saving nor calling a launch
+runnable reads a provider key or a sign-in, or asks a runtime (below). Agent
+configurations can include
 `runtimeKind`, `llmModelIdentifier`, `llmConfig` and `workspaceRootPath`. Team
 configurations use shared defaults plus member runtime/model/`llmConfig`
 overrides, with `workspaceRootPath` on the shared defaults. Saved members are
@@ -247,7 +249,8 @@ that joined follows the team. A stored row written before autobyteus-774 may
 name another team in `resource_ref_json`; the column is no longer read (new
 rows write it `NULL`), so the application's own team is used with the row's
 run settings.
-For an effective saved/seeded model, host validation resolves the exact current
+For an effective saved/seeded model, host validation (the standalone host's
+start check, below) resolves the exact current
 descriptor through `ModelCatalogService.resolveExactCurrentLlmModel`, rather
 than treating the selection-facing offered list as the authority for an
 existing value. A Claude `default` omitted as a redundant new choice can
@@ -277,19 +280,27 @@ editors show it as the Default folder whether or not a custom folder is saved. A
 reported separately so an invalid override cannot be confused with a missing
 package default.
 
+The view is read from this computer's disk: the package, the agent definitions
+and the saved run settings. It asks no agent runtime whether it is there, is
+signed in or offers a model, and nothing that opens an application does
+(autobyteus-68). `RUNNABLE` therefore says that the package and every saved
+choice are valid, not that a runtime can run them: the agent's start or its
+message says that, with the sentence every other agent gets (a runtime that is
+not signed in, a missing key, a Codex that is not installed). In the view,
+`HOST_REQUIREMENT_MISSING` means that a saved choice is not valid.
+
 Only the issue's scope decides what quarantines: `PACKAGE` issues are definition
 errors and quarantine the application; `HOST_OVERRIDE` and `HOST_CAPABILITY`
-issues (this computer or a saved run setting lacks something) never do, so an
-application whose bundled default cannot run (for example Codex is signed out)
-stays `ACTIVE` with its setup readable and savable, and a launch of it is
-refused with 409 `APPLICATION_SETUP_REQUIRED` until a slot can run. A
-`HOST_CAPABILITY` issue may carry `cause` (`RUNTIME_NOT_AVAILABLE`,
-`SIGN_IN_REQUIRED`, `API_KEY_REQUIRED` with the provider name, or
-`MODEL_NOT_OFFERED`, each with the `runtimeKind`), set by
-`hostCapabilityIssue()` in the host-capability validator module (the
-current-model-selection guard builds its issues with the same function); it is
-absent when the server cannot say what is missing (an unreadable model list, a
-missing workspace, an unknown credential reading).
+issues (a saved run setting no longer works, or this computer lacks something)
+never do, so the application stays `ACTIVE` with its setup readable and savable.
+A launch while a saved choice is not valid is refused with 409
+`APPLICATION_SETUP_REQUIRED`. `HOST_CAPABILITY` issues are not part of the view.
+They are raised in two places: Save refuses an AutoByteus model that cannot be
+used, and the standalone host's start asks
+`ApplicationLaunchHostCapabilityValidator` about every entry
+(`ApplicationDefinitionRuntimeReadiness`, for selected applications only) and
+fails on what it reports, because that host has no Settings page where a person
+could sign in.
 
 Application backends still keep business launch timing app-owned. They consume
 the resolved effective configuration through the shared helpers in

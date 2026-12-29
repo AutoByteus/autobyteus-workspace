@@ -170,7 +170,7 @@ describe("C11 application key failures through Studio", () => {
           return turnId;
         };
         if (reason === "missing") {
-          // requireRunnable checks provider availability. Lose the key between attach and first input.
+          // Lose the key between attach and first input: the turn has to say it.
           await select(false);
           await q("send", address);
         }
