@@ -4,6 +4,7 @@ import {
   type ApplicationAgentStreamEvent,
   type ApplicationBootstrappedContext,
   type ApplicationClient,
+  type ApplicationLanguage,
 } from '../dist/index.js';
 import { showComputerScreen, type ComputerScreenEndReason } from '../dist/computer-screen.js';
 import { mountComputerViewer, type ComputerViewerHandle } from '../dist/computer-viewer/index.js';
@@ -55,7 +56,13 @@ const rootElement = document.createElement('div');
 
 startApplication({
   rootElement,
-  onBootstrapped: ({ runtimeBootstrap, applicationClient, rootElement }) => {
+  onBootstrapped: ({ runtimeBootstrap, applicationClient, rootElement, language }) => {
+    const pageLanguage: ApplicationLanguage = language;
+    rootElement.lang = pageLanguage.current();
+    const stop = pageLanguage.onChange((tag) => { rootElement.lang = tag; });
+    stop();
+    // @ts-expect-error only the startup handle disposes the language source
+    language.dispose();
     rootElement.dataset.applicationId = runtimeBootstrap.application.applicationId;
     applicationClient.getApplicationInfo();
     applicationClient.backend.query('sample.query');

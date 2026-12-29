@@ -909,11 +909,49 @@ under the optional top-level key `translations` (manifest version `5` is unchang
 - `release` copies `translations` into the listing entry it prints, so the card is translated before the install too.
 
 **Your page is not translated by this.** Its texts are its own, and the application name it gets when it starts is
-`name` from `application.json`, whatever AutoByteus's language is.
+`name` from `application.json`, whatever AutoByteus's language is. See [Your page in the user's language](#your-page-in-the-users-language).
 
 **Versions.** `translations` needs Application SDK 0.10.0 or later and AutoByteus 1.5.22-beta.6 or later. An older
 AutoByteus refuses a package that declares the key (`contains unsupported key 'translations'`), and so do `validate` and
 `pack` of an older devkit. Declare it only when the AutoByteus you require has it. Without the key nothing changes.
+
+## Your page in the user's language
+
+Read `language.current()` in `onBootstrapped` before drawing your first screen. It gives you the language AutoByteus
+is showing, on desktop and phone: `en` for English or `zh-CN` for Simplified Chinese today. Supply your own texts and
+choose a default for tags you do not support. To follow switches in Settings, subscribe with `language.onChange`:
+
+```ts
+import { startApplication } from '@autobyteus/application-frontend-sdk'
+
+startApplication({
+  rootElement: document.getElementById('app'),
+  onBootstrapped: ({ rootElement, language }) => {
+    const heading = document.createElement('h1')
+    rootElement.replaceChildren(heading)
+    const show = (tag: string) => {
+      const chinese = tag === 'zh-CN' || tag === 'zh'
+      document.documentElement.lang = chinese ? 'zh-CN' : 'en'
+      heading.textContent = chinese ? '你的花圃' : 'Your beds'
+    }
+    show(language.current())
+    language.onChange(show)
+  },
+})
+```
+
+AutoByteus tells an open page about each switch, even while the page is hidden. It does not reload the page.
+Update the text in place so the user keeps any work in progress. `onChange` returns a function you can call to
+stop listening. Disposing the startup handle stops all listeners.
+
+- **Standalone** (`autobyteus-app dev` or `start`): you get the browser's language at startup, with no switch
+  notifications. A browser can give you tags such as `en-US` or `zh`. When there is no exact match, you can try the
+  part before the hyphen if the same texts suit those variants.
+- **What stays separate.** The SDK's startup screen, agent chat and computer viewer still use English. Your backend
+  and agents do not receive the language automatically. If a call needs it, pass `language.current()` with that call.
+- **Versions.** A page built with an earlier SDK keeps working but has no `language` in its startup context. Rebuild
+  with a frontend SDK that provides it to use this feature. On an older AutoByteus that sends no language, that
+  page gets the browser's tag, just as it does standalone.
 
 ## Required extensions
 

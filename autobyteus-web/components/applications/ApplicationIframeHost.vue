@@ -13,13 +13,13 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import {
-  APPLICATION_IFRAME_CHANNEL,
   APPLICATION_IFRAME_COMPUTER_VIEWER_REQUEST_EVENT,
   APPLICATION_IFRAME_CONTRACT_VERSION,
   APPLICATION_IFRAME_OPEN_LINK_EVENT,
   APPLICATION_IFRAME_READY_EVENT,
   APPLICATION_IFRAME_VOICE_INPUT_REQUEST_EVENT,
   createApplicationComputerViewerUpdateEnvelope,
+  createApplicationLanguageEnvelope,
   createApplicationVoiceInputUpdateEnvelope,
   isApplicationComputerViewerRequestEnvelope,
   isApplicationIframeEnvelope,
@@ -62,7 +62,7 @@ const emit = defineEmits<{
 /** A sandboxed page has an opaque origin: its messages come from `"null"`, and the host posts to it with `"*"`. */
 const OPAQUE_PAGE_ORIGIN = 'null'
 
-const { t: $t } = useLocalization()
+const { t: $t, resolvedLocale } = useLocalization()
 const iframeRef = ref<HTMLIFrameElement | null>(null)
 const deliveredBootstrapKey = ref<string | null>(null)
 
@@ -79,6 +79,15 @@ const emitBridgeError = (message: string): void => {
   emit('bridgeError', message)
 }
 
+/** Tells this frame's page the language AutoByteus is shown in (autobyteus-1003). */
+const postLanguage = (frame: Window): void => {
+  frame.postMessage(createApplicationLanguageEnvelope({
+    applicationId: props.descriptor.applicationId,
+    iframeLaunchId: props.descriptor.iframeLaunchId,
+    language: resolvedLocale.value,
+  }), '*')
+}
+
 const postBootstrapEnvelope = (envelope: ApplicationHostBootstrapEnvelope): void => {
   const bootstrapKey = `${envelope.payload.application.applicationId}::${envelope.payload.iframeLaunchId}`
   if (deliveredBootstrapKey.value === bootstrapKey) {
@@ -92,6 +101,8 @@ const postBootstrapEnvelope = (envelope: ApplicationHostBootstrapEnvelope): void
   }
 
   try {
+    // First the language, so the page knows it when it draws its first screen.
+    postLanguage(contentWindow)
     // The bootstrap carries no secret beyond the page's own URLs, and only this iframe's window receives it.
     contentWindow.postMessage(envelope, '*')
   } catch (error) {
@@ -120,9 +131,6 @@ const handleIframeMessage = (event: MessageEvent): void => {
 
   const payload = event.data
   if (!isApplicationIframeEnvelope(payload)) {
-    return
-  }
-  if (payload.channel !== APPLICATION_IFRAME_CHANNEL) {
     return
   }
   if (payload.eventName === APPLICATION_IFRAME_OPEN_LINK_EVENT) {
@@ -244,6 +252,12 @@ watch(
   },
   { immediate: true },
 )
+
+// A kept page is still mounted while the user is in Settings.
+watch(resolvedLocale, () => {
+  const frame = iframeRef.value?.contentWindow
+  if (deliveredBootstrapKey.value && frame) postLanguage(frame)
+})
 
 onMounted(() => {
   window.addEventListener('message', handleIframeMessage)

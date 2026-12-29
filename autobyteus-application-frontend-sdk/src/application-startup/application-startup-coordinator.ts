@@ -6,6 +6,7 @@ import type {
   ApplicationStartupWindow,
 } from "./application-bootstrap-provider.js";
 import { resolveApplicationStartupWindow } from "./application-bootstrap-provider.js";
+import type { ApplicationLanguageSource } from "../application-language.js";
 import type { ApplicationExternalLinks } from "../application-external-links.js";
 import { offerVoiceInput, type ApplicationVoiceInput } from "../application-voice-input.js";
 import { offerHostComputerViewer, type HostComputerViewer } from "../host-computer-viewer.js";
@@ -39,6 +40,7 @@ export const startApplicationWithDependencies = <D extends ApplicationBackendCal
   const render = dependencies.render ?? renderDefaultApplicationStartupScreen;
   let state: ApplicationStartupState = "resolving_provider";
   let disposed = false;
+  let language: ApplicationLanguageSource | null = null;
   let externalLinks: ApplicationExternalLinks | null = null;
   let voiceInput: ApplicationVoiceInput | null = null;
   let hostComputerViewer: HostComputerViewer | null = null;
@@ -60,6 +62,7 @@ export const startApplicationWithDependencies = <D extends ApplicationBackendCal
         ?? resolveApplicationBootstrapProvider(
           dependencies.startupWindow ?? resolveApplicationStartupWindow(),
         );
+      language = provider.createLanguage();
       setState("acquiring_bootstrap");
       const runtimeBootstrap = await provider.acquire(abortController.signal);
       if (disposed) {
@@ -87,12 +90,15 @@ export const startApplicationWithDependencies = <D extends ApplicationBackendCal
         applicationClient,
         rootElement,
         openExternalLink: externalLinks.openExternalLink,
+        language: { current: language.current, onChange: language.onChange },
       }));
       if (!disposed) {
         state = "handoff_complete";
       }
     } catch (error) {
       if (!disposed) {
+        language?.dispose();
+        language = null;
         setState("startup_failed", toErrorMessage(error));
       }
     }
@@ -109,6 +115,7 @@ export const startApplicationWithDependencies = <D extends ApplicationBackendCal
       disposed = true;
       state = "disposed";
       abortController.abort();
+      language?.dispose();
       externalLinks?.dispose();
       voiceInput?.dispose();
       hostComputerViewer?.dispose();

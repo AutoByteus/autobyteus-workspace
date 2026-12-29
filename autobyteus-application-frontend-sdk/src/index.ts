@@ -31,6 +31,7 @@ export type {
   ApplicationBackendMountTransportOptions,
   ApplicationBackendMountRouteRequest,
 } from "./create-application-backend-mount-transport.js";
+export type { ApplicationLanguage } from "./application-language.js";
 export type { ApplicationClientTransport, ApplicationComputerScreenMode } from "./application-client-transport.js";
 export type {
   ApplicationBackendWebSocketCloseEvent,
