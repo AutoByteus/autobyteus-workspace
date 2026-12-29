@@ -3,7 +3,7 @@
 ## Document Status
 
 - Status: **Approved** (SR-001, revised by SR-003, 2026-12-23) by the Solution Designer, within the user's standing direction for Task 98 and Task autobyteus-152's saved text. No decision needs the user.
-- Task **autobyteus-152** (part of autobyteus-98). Requested by /project_task_manager. Base origin/personal `989c02b4ef`; earlier measured on `805db5c193` and `c1ff364228`.
+- Task **autobyteus-152** (part of autobyteus-98). Requested by /project_task_manager. Base origin/personal `7c1708ef9f` (SR-004); designed and reviewed on `989c02b4ef`.
 - Evidence: investigation-notes.md E1–E14. S = `autobyteus-server-ts`.
 
 ## Problem And Desired Outcome
@@ -69,7 +69,7 @@
 | REQ-001 | UC-001 | Every item of In Scope is done as stated. Afterwards no member, export, option or branch of a touched source file is without a production user, except those E9 lists with a reason. | E2–E9 |
 | REQ-002 | UC-002, UC-003, UC-004 | No behaviour change. | E10, E12, E13 |
 | REQ-003 | UC-002, UC-003 | No production behaviour loses its check: each changed test still fails for the faults it failed for before. | Task text; DESIGN.md rule 11; E11 |
-| REQ-004 | All | Cycle totals 76/220/254 with 0 new pairs; typecheck at its baseline. | Task text; E12 |
+| REQ-004 | All | Cycle totals unchanged by this change (75/217/248 on `7c1708ef9f`), with 0 new pairs; typecheck at its baseline. | Task text; E12 |
 
 ## Acceptance Criteria
 
@@ -81,9 +81,9 @@
 |  |  | `--noUnusedLocals --noUnusedParameters` (build and tests configs) reports nothing in the 28 files. | `tsc` |
 | AC-002 | REQ-002 · UC-002–UC-004 | Emitted JavaScript per touched source file: 4 of 20 identical; the others differ only by the dropped `export` keywords and the removals of In Scope. | Emitted-JS comparison (SD-02) |
 |  |  | The three `org.md` errors and the config error keep name, code and message; reading a broken Org folder returns the same result. | Before-and-after probe (SD-06), run once and not kept |
-| AC-003 | REQ-002, REQ-004 · All | `pnpm -C autobyteus-server-ts typecheck` passes at production 0, tests 773 in 265, `typecheck-baseline.json` unchanged. | Typecheck gate |
-|  |  | `check.mjs --ticket`: 76/220/254, 0 new pairs, no finding. | Cycle check |
-|  |  | After rebuilding the server, the 45 suites of SD-03 pass; only cases that `chmod` a folder are skipped, and only when run as root. | Suites, under `env -i` |
+| AC-003 | REQ-002, REQ-004 · All | `pnpm -C autobyteus-server-ts typecheck` passes at production 0 and the test errors of `typecheck-baseline.json` (712 in 242 on `7c1708ef9f`), which this change does not edit. | Typecheck gate |
+|  |  | `check.mjs`: 75/217/248, 0 new pairs, no finding. | Cycle check |
+|  |  | After rebuilding the server, the 44 suites of SD-03 pass; only cases that `chmod` a folder are skipped, and only when run as root. | Suites, under `env -i` |
 | AC-004 | REQ-003 · UC-002, UC-003 | The faults M1, M2 and M3 of SD-05 fail the same unit cases as with the base's tests. With the catch-up switched off (M4), the integration suite still passes, so it still covers real file events. The faults R1 to R6 put into the reloader each fail a case, the missing cap included. | Mutants, run once and not kept |
 
 ## Data Continuity And Acceptable Loss

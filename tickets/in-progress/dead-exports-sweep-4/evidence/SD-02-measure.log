@@ -711,3 +711,10 @@ emitted JavaScript (SR-003): 4 of 20 source files identical. The two files that 
      AgentPackageFolderWatcher.bindProcessInstance(watcher);
      const announce = (changedLists) => {
 
+
+## 2026-12-29: the branch with the implementation (ba097ec5c5, 51170bb4f2) and origin/personal 7c1708ef9f merged in; compared with 7c1708ef9f
+28 files, +193/-234; source 20 files, +33/-94, the same lines as SD-01.
+flags: 1637 in S/src; in the two folders only the 10 TEST-ONLY names. Unused names in the 28 files: none.
+scans: the same hits as SR-003, plus dead-members agent-package-definition-types.ts "agent" (DefinitionByKind).
+check.mjs: total pairs 75 / 217 / 248; 0 new; exit 0; review: no finding.
+typecheck: PASS, production 0, tests 712 in 242 (baseline 712 in 242). server build: ok.

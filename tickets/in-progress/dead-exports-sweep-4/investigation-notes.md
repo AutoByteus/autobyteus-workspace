@@ -7,7 +7,7 @@
 - "NO BEHAVIOUR CHANGE: nothing the node does changes, including error cases and fail-before-write behaviour." A change of behaviour would go to the Project Task Manager before the design. None was needed.
 - Known failures to record, not fix: autobyteus-827 B and C. The `…ForTests` pattern stays with autobyteus-135. The secret scan runs before any push.
 - Done when: merged; typecheck at the baseline; the touched modules' tests green apart from the known failures; cycle counts re-measured; cleaned up; follow-ups recorded.
-- Worktree `/home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-4`, branch `codex/dead-exports-sweep-4`, created from `805db5c193`. Moved forward to `c1ff364228` before the first commit; none of those 40 commits touches the two folders, and everything was measured again (SD-02, SD-04). `9e4924fa17` and `989c02b4ef` were merged in later: one web version line, `TESTING.md` and another ticket's record. The final change was measured on that state.
+- Worktree `/home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-4`, branch `codex/dead-exports-sweep-4`, created from `805db5c193`. Moved forward to `c1ff364228` before the first commit; none of those 40 commits touches the two folders, and everything was measured again (SD-02, SD-04). `9e4924fa17` and `989c02b4ef` were merged in later: one web version line, `TESTING.md` and another ticket's record. The reviewed change was measured on that state. On 2026-12-29 `7c1708ef9f` was merged in: E16.
 - Authorities read: solution-designer SKILL.md, requirements-engineering.md, ticket-scope.md, handoff.md, design-principles.md (17: no dead code; 8, 10), `DESIGN.md` (rules 11, 12), `TESTING.md` (server test isolation), Round 34's ticket (`tickets/done/dead-exports-sweep-3/`).
 
 ## Evidence
@@ -35,7 +35,7 @@ S = `autobyteus-server-ts`; O = `S/src/agent-org-definition`; P = `S/src/agent-p
 |  | The four admission fields: spread into `AdmissionSource` at `definition-admission-service.ts:135`. `usingLastGood` of `listLoadIssues`: `definition-problems.ts:98, 134`. | |
 |  | Watch status `state` and `message`: `api/graphql/types/agent-packages.ts:182`. | |
 |  | `markFolderChanged`, `markPackageFolderChanged`, `reconcilePackageFolder`: called through the watcher's `sink`, which is the reloader (`agent-package-definition-feed-composition.ts:39`). `close` of the parent watch: `closePresenceWatch`. | |
-|  | `agent_team` and `agent_org` of `DefinitionByKind`: read as `DefinitionByKind[K]`. | |
+|  | `agent`, `agent_team` and `agent_org` of `DefinitionByKind`: read as `DefinitionByKind[K]`. | |
 |  | Literal fields: checked by key name (`exactKeys` in `agent-org-definition-config.ts`), read by destructuring (`stored`, `changed`), or required by the team source type in an untouched file (`subject`, `teamDir`). | |
 |  | Left-out options (`logger`, `createWatcher`, the watcher's `createParentFolderWatch`): the default runs (DEC-005). `serializeOrgMd`'s `category`, `isWatchedPackagePath`'s `isDirectory` and the watcher's `createWatcher` are always written, but may be `undefined`. `close`'s `code` in the hub is a callback type, with no branch. The hub's `broadcast` takes one message type: no branch. `on(…)`: the event names of the watch's overloads. `orgRevisionFor`: a misread of quoted keys by the script. | |
 |  | Guards the types call unneeded: `O_NOFOLLOW ?? 0` (undefined on Windows), `entryName === undefined`, three `unref?.()`. Not claimed as dead: only the type says so. Round 34 ruled the same (its AR-05). | |
@@ -49,6 +49,10 @@ S = `autobyteus-server-ts`; O = `S/src/agent-org-definition`; P = `S/src/agent-p
 |  | The reloader's `settleQuietMs`, `settleCapMs` and `isRootPresent` are set only by its unit test. Its fake-clock cases pass 1000 and 3000, the production values; the 60 s cases only need a clock that stands still. | |
 |  | `composeAgentPackageDefinitionFeed` takes `createParentFolderWatch` (`S/src/compositions/agent-package-definition-feed-composition.ts:31, 39`), which no source or test sets. Without it, only the unit test names the type `ParentFolderWatchFactory` outside its file. | |
 |  | `S/src/skill-update-notices/` has the same two settle options, set only by two test files (FU-004). | |
+| E16 | `7c1708ef9f` (about 1270 commits after `989c02b4ef`) merges without a conflict. None of them touches a file of this change, imports the two folders anew or uses a removed name. Measured on the merged branch: | SD-02, SD-04 (last sections) |
+|  | The source part is still exactly SD-01's. 1637 flags remain; the same 10 TEST-ONLY names in the two folders; the same scan hits, plus `agent` of `DefinitionByKind` (E9). | |
+|  | Typecheck PASS at the new baseline, 0 / 712 in 242. Pairs 75/217/248, 0 new, no finding. No unused name. | |
+|  | SD-03 has 44 suites now: `definition-nonmutation-startup` went with the old migrations (autobyteus-204), and `github-private-repository-graphql` moved to `tests/e2e/github-connection/` (autobyteus-987). All pass. | |
 
 ## Supplement Inventory
 
@@ -56,7 +60,7 @@ S = `autobyteus-server-ts`; O = `S/src/agent-org-definition`; P = `S/src/agent-p
 | --- | --- | --- |
 | evidence/SD-01-trial.diff | The exact change | Current (SR-003); applies on `989c02b4ef` |
 | evidence/SD-02-measure.log | Flags, exact references, scans, cycles, typecheck, emitted JavaScript | Current |
-| evidence/SD-03-test-files.txt | The 45 suites | Current |
+| evidence/SD-03-test-files.txt | The 44 suites (45 until 2026-12-29) | Current |
 | evidence/SD-04-suites.log | Their results | Current |
 | evidence/SD-05-mutants.log | Faults on purpose, old and new tests | Current |
 | evidence/SD-06-parse-errors.log | Org parse errors before and after | Current |

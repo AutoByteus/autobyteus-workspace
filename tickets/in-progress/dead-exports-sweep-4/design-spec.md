@@ -3,7 +3,7 @@
 ## Solution And Approval Basis
 
 - Requirements: requirements-doc.md, **Approved** SR-001, revised by SR-003 (UC-001–004, REQ-001–004, AC-001–004, DEC-001–007). Task autobyteus-152.
-- Evidence: investigation-notes.md E1–E15. Design: SR-003 (SR-002 with AR-001 and AR-002 resolved), 2026-12-23 UTC, Solution Designer.
+- Evidence: investigation-notes.md E1–E16. Design: SR-003 (SR-002 with AR-001 and AR-002 resolved), 2026-12-23 UTC, Solution Designer.
 - Authorities read: design-principles.md (17; 8, 10); `DESIGN.md` (rules 11, 12); `TESTING.md` (server test isolation, typecheck gate); ticket-scope.md; Round 34's design and follow-ups.
 
 ## Current-State Read
@@ -128,7 +128,7 @@
 - Whole-file check of the 20 touched source files on the final tree, all scans run, every hit ruled on in E9:
   - unused names: none;
   - exports: only the TEST-ONLY names;
-  - members: 16 hits, all with a reader;
+  - members: 17 hits, all with a reader;
   - literal fields: 12 hits, all read;
   - arguments and options: 14 hits; defaults that run, or no branch;
   - conditions: 5 guards, none claimed dead.
@@ -147,7 +147,7 @@
 ## Change / Refactor Sequence
 
 1. One commit: `git apply evidence/SD-01-trial.diff`.
-2. Checks: AC-001 greps, flag tool and scans; cycle check (commit first); typecheck gate; unused names; emitted JavaScript; rebuild the server; the 45 suites.
+2. Checks: AC-001 greps, flag tool and scans; cycle check (commit first); typecheck gate; unused names; emitted JavaScript; rebuild the server; the 44 suites.
 
 ## DESIGN.md Rule 12 Obligations
 
@@ -165,6 +165,6 @@
 ## Guidance For Implementation
 
 - Setup is done in this worktree: install, `prepare:shared`, `test:integration:prepare`; pnpm is at `PATH=/tmp/pnpmbin:$PATH`. The server `dist/` was built from the trial, which is reverted: rebuild after applying the change.
-- Suites, from `S`: `env -i PATH="$PATH" HOME=<empty folder> TMPDIR=<temp> RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND=$PWD/tests/fixtures/agy-failure-cli.mjs node node_modules/vitest/vitest.mjs run --no-watch --maxWorkers=2 $(cat <ticket>/evidence/SD-03-test-files.txt)`. Without the gate, two suites skip silently: check the passed count (437).
+- Suites, from `S`: `env -i PATH="$PATH" HOME=<empty folder> TMPDIR=<temp> RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND=$PWD/tests/fixtures/agy-failure-cli.mjs node node_modules/vitest/vitest.mjs run --no-watch --maxWorkers=2 $(cat <ticket>/evidence/SD-03-test-files.txt)`. Without the gate, two suites skip silently: check the passed count (433 as root on `7c1708ef9f`).
 - Scans, from anywhere: `node <tools>/scan-….cjs <absolute S> <commit before the change>` after committing; `<tools>` is in investigation-notes.md.
 - Constraints: one heavy job at a time; no user node or real data; no release or tag; never commit `dist/` (stage by path); do not touch `codex/user-file-stale-etag`, its worktree or `app-data-migrations/frozen/`; run `scripts/check_secrets.sh origin/personal..HEAD` before any push.

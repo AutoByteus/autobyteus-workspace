@@ -1,10 +1,9 @@
-tests/app-data-migrations/upgrade-paths/definition-nonmutation-startup.test.ts
 tests/e2e/agent-definitions/agent-definitions/general-agent-identity.e2e.test.ts
 tests/e2e/agent-definitions/agent-packages/agent-package-definitions-live-refresh.e2e.test.ts
 tests/e2e/agent-definitions/agent-packages/agent-packages-graphql.e2e.test.ts
 tests/e2e/agent-team-definitions/agent-team-definitions-graphql.e2e.test.ts
 tests/e2e/agent-team-definitions/registered-package-definition-edit.e2e.test.ts
-tests/e2e/integrations/github-private-repository-graphql.e2e.test.ts
+tests/e2e/github-connection/github-private-repository-graphql.e2e.test.ts
 tests/e2e/runtime/memory/search-memory-owners.e2e.test.ts
 tests/integration/agent-definition/agent-definitions/org-owned-cached-graphql.integration.test.ts
 tests/integration/agent-execution/agent-runs/agent-run-prompt-fallback.integration.test.ts

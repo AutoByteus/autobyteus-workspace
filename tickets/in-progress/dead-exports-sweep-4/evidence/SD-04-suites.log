@@ -53,3 +53,7 @@ Repeated on origin/personal c1ff364228 with the trial, server rebuilt: Test File
 
 SR-003 (final) on origin/personal 989c02b4ef, server rebuilt: Test Files 45 passed (45); Tests 437 passed | 4 skipped (441).
 The reloader suite alone, 10 repeats: 17 passed each time.
+
+2026-12-29, with origin/personal 7c1708ef9f merged in, server rebuilt:
+43 suites of SD-03: Test Files 43 passed (43); Tests 432 passed | 4 skipped (436), the 4 as root.
+github-private-repository-graphql at its new place, and 6 more suites that import the two folders: Test Files 7 passed (7); Tests 53 passed (53).

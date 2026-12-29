@@ -1,6 +1,6 @@
 # Solution Handoff · autobyteus-152 (Round 35) · dead-exports-sweep-4
 
-- **Result:** Architecture Design Complete, SR-003 (answers ARCH-REV-001). task_size Small, architectural_risk Low.
+- **Result:** Architecture Design Complete, SR-004 (evidence only; the design is SR-003, ARCH-REV-002 Pass 10/10). task_size Small, architectural_risk Low.
 - **Original request:** Task autobyteus-152 (Round 35, part of autobyteus-98), from /project_task_manager. Its scope, constraints and done-when are in investigation-notes.md, "Initial Request And Clarifications".
 - **Goal:** dead-exports sweep part 4, `src/agent-org-definition` and `src/agent-package-definitions`:
   - 22 `export` keywords dropped, 1 never-called function deleted;
@@ -10,8 +10,8 @@
   - No behaviour change.
 - **Approval basis:** requirements Approved by the Solution Designer within the Task's direction (SR-001, SR-003). No user decision is open.
 - **Workspace:**
-  - Worktree `/home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-4`, branch `codex/dead-exports-sweep-4`, base origin/personal `989c02b4ef` (merged in), where the final change was measured.
-  - Installed and prepared. The server `dist/` was built from the trial, which is reverted: rebuild after applying the change. The untracked `dist/` folders are build output: never commit them.
+  - Worktree `/home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-4`, branch `codex/dead-exports-sweep-4`, origin/personal `7c1708ef9f` merged in, implementation commits `ba097ec5c5` and `51170bb4f2` on it, all measured again (investigation-notes.md E16).
+  - Installed and prepared. The server `dist/` is built from the merged branch with the change. The untracked `dist/` folders are build output: never commit them.
   - Finalization: target `personal` on `origin`, `--no-ff` merge, re-fetch first. Tell the Project Task Manager the merge commit and send it the follow-ups file. No release.
 - **Artifacts:** in `/home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-4/tickets/in-progress/dead-exports-sweep-4/`: `requirements-doc.md`, `investigation-notes.md` (with the supplement inventory), `design-spec.md`, `solution-revision-record.md`, `design-review-report.md`, `architecture-review-revision-record.md`, `follow-ups.md`, `evidence/` (SD-01 is the exact change).
 - **Constraints:**
@@ -21,7 +21,7 @@
   - `scripts/check_secrets.sh origin/personal..HEAD` before any push. `gitleaks` is in `/root/.local/bin`, which is not on `PATH` here: without it the script exits 2 and has scanned nothing.
 - **Known failures to record as predating, if seen:** autobyteus-827 B (NAS-80) and C (seven app-data-migration order tests).
 - **Open risks:** none.
-- **Next expected action:** /architecture_reviewer reviews the package; on a pass it hands off to /implementation_engineer.
+- **Next expected action:** /implementation_engineer finishes its own checks and hands off to the code reviewer.
 
 ## Route Record
 
