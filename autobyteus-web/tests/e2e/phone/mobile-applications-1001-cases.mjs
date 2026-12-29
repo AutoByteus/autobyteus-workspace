@@ -155,6 +155,7 @@ export const runMobileApplications1001Cases = async ({ runCase, serverAt, freePo
           first.placeholder = await input.getAttribute('placeholder');
           first.panel = await frame.locator('.abc-panel').getAttribute('aria-label');
           assert(first.placeholder === '给智能体发消息' && first.panel === '与 Fern 对话', 'Chinese SDK panel', first);
+          await page.screenshot({ path: path.join(outputDir, caseId + '-placeholder.png') });
           await input.fill('浇水');
           await frame.getByRole('button', { name: '发送', exact: true }).waitFor();
         }
