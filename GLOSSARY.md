@@ -156,7 +156,9 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
 - **Launch credential:** the owner credential the desktop app creates each time
   it starts its own node and hands it privately
   (`AUTOBYTEUS_LAUNCH_OWNER_CREDENTIAL`, taken out of the node's environment
-  at once); never stored.
+  at once); never stored. A node also makes one for each evaluation instance it
+  starts; that one also lies in one owner-only file, for the calling agent's
+  script, and goes with the instance.
 - **Setup code:** a one-time code (30 minutes) that a desktop exchanges for an
   owner credential; created on the node's own computer (inside an access code)
   or by an owner desktop. It is never written to a file or a log.
@@ -838,6 +840,17 @@ The Shared File System extension (autobyteus-834,
 - **Removal reason:** why a temporary computer was removed: `destroyed_by_agent`, `closed_by_user`, `idle`, `removed_by_application`,
   `application_stopped`, `node_restarted`, `computer_engine_stopped` (the Computer Engine was turned off, updated or
   removed) (reported to the application in `COMPUTER_REMOVED` when the computer was ready), `application_removed`, `run_deleted` and `start_failed` (never reported).
+
+## Evaluation instances
+
+- **Evaluation instance** (autobyteus-927): a second, temporary process of this
+  node's server, with its own empty data folder in the computer's temporary
+  folder, that an agent starts to test agents (`start_evaluation_instance`) and
+  removes (`stop_evaluation_instance`). It loads the given agent packages and
+  gets this node's keys and runtime accounts in use. Everything in it goes with
+  it. It is no node of the user's: no other node finds it. Not a **computer**
+  (a container with its own desktop) and not the **isolated app** (the software
+  tests' own app). Module: `autobyteus-server-ts/docs/modules/evaluation_instances.md`.
 
 ## Context Files
 
