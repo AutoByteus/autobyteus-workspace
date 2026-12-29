@@ -3,14 +3,15 @@
 ## Document Status
 
 - Status: `Approved`
-- Current solution revision ID: `SR-001`
+- Current solution revision ID: `SR-003`
 - Package identifier: autobyteus-1003
 - Request / ticket: "Applications in the user's language, second step: an application's page can learn which language to use", Project `project_a1377344-25db-482a-97cc-ecfdb0fb495a`
 - Requested by: Project Task Manager (`/project_task_manager`, run `project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`)
 - Requirements owner: Solution Designer
 - Date: 2026-12-29
 - Approved by and reference: `Solution Designer within the direction (user informed)`: the user's words below set the direction; contract, validation and decisions told in the conversation of 2026-12-29
-- Exact approved requirements baseline: SR-001
+- The user, in the conversation of 2026-12-29, after asking whether the language belongs to the application alone: "Maybe I think your design is better. Basically, this is the first step, right? And later the application will need to prepare their own internationalization."
+- Exact approved requirements baseline: SR-003 (SR-001 with DEC-007 and its addition to AC-008)
 - Behavior-defining supplements: none
 - Release: **not part of this ticket** ("No release without the user's word")
 
@@ -91,7 +92,7 @@ As the template: a blocking finding cites an approved requirement, criterion or 
 | AC-005 | REQ-005 | UC-005 | A page bundled with the published SDK 0.9.1, AutoByteus in Chinese, then a switch | Starts and works as before | — | Rendered page or the browser probe on the final build |
 | AC-006 | REQ-002 | UC-002 | `onChange`'s stop function; `dispose()` of the startup | No more calls | A message for another launch or from another window is ignored | SDK test |
 | AC-007 | REQ-005 | UC-006 | Chinese; the page starts | The start data has the manifest's `name` | — | Existing NL-10, surface test |
-| AC-008 | REQ-006 | UC-003 | — | `docs/custom-application-development.md` says how to read the language, what the values are, what standalone and older versions give, and what is not translated | — | Doc read |
+| AC-008 | REQ-006 | UC-003 | — | `docs/custom-application-development.md` says how to read the language, what the values are, what standalone and older versions give, and what is not translated; and that the application owns its language: what AutoByteus sends is a suggestion it may follow or not (DEC-007) | — | Doc read |
 
 ## UI, Interaction, And Experience Requirements
 
@@ -134,6 +135,7 @@ None.
 | DEC-004 | Are the SDK's ready-made parts translated here? | A Chinese page with the chat panel has English words in it | Here, or a follow-up | A follow-up (FU-001). It is about sixty texts with their own wording work, and nothing of it is needed for a page to learn the language. It builds on this ticket | Solution Designer | Decided |
 | DEC-005 | Is the application's backend told? | An agent could answer in the user's language | Yes, or the page passes it | The page passes it with the call that needs it. The backend serves several windows and phones, each with its own language | Solution Designer | Decided |
 | DEC-006 | API/E2E has no GitHub access. Where does the SDK workflow's `verify` run on the ticket branch come from? (evidence decision, API-01) | TESTING.md and RELEASE.md want it before the merge | Arrange access for API/E2E; let delivery get it; go without it | Delivery gets it, before the merge. RELEASE.md ("Application SDK packages (npm)", Dry run) already asks for the branch push after the Secret Gate and a passed `verify` before merging, and the push belongs to delivery. API/E2E runs the job's steps from a fresh clone and records the GitHub runner itself as not tested. No risk is accepted: without a passed run on the final branch commit there is no merge. AC-005 and AC-008 are proven locally and do not wait for it | Solution Designer | Decided |
+| DEC-007 | Does an application depend on AutoByteus's language? | Applications are independent products; the user asked whether the language belongs to them alone | Keep the message as a suggestion, or drop it | Keep it. The application owns its texts, its languages and which one it shows, and may have its own setting. What AutoByteus sends is only a starting point, useful when AutoByteus's language differs from the computer's. The behavior is the one built; the guide says it plainly | User | Decided |
 
 ## Traceability
 

@@ -6,6 +6,7 @@
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | SR-001 | Mixed | Initial baseline and design | N/A | N/A | Approved; design Ready | All | Architecture Design Complete |
 | SR-002 | Evidence decision | API/E2E, API-01 | N/A | Approved; design Ready | Unchanged | DEC-006 | Evidence Decision |
+| SR-003 | Requirements | The user's question in the conversation | N/A | Approved | Approved | AC-008, DEC-007 | One sentence added to the guide's content; behavior unchanged |
 
 ## Revision Entries
 
@@ -34,3 +35,13 @@
 - Intended behavior changed: `No`. Review impact: none
 - Applied handoff rule: Evidence Decision → `/api_e2e_engineer`
 - Next action: API/E2E continues and carries the open gate to delivery
+
+### SR-003 — The application owns its language
+
+- Phase and classification: clarification of requirements; design unchanged
+- Trigger: the user, 2026-12-29: internationalization "belong to individual application itself instead of dependent on our product or platform language". API/E2E was asked to hold meanwhile
+- Decision: DEC-007. The user keeps the design: "Maybe I think your design is better. Basically, this is the first step, right? And later the application will need to prepare their own internationalization."
+- Sections changed: AC-008, DEC-007, approval reference
+- Intended behavior changed: `No`. Code, tests, the architecture review and the source review stay valid
+- Effect: Delivery Engineer adds the sentence in `handoff.md` to the guide in its docs sync
+- Next action: API/E2E resumes

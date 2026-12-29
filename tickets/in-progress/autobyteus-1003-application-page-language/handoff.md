@@ -59,3 +59,10 @@ In `tickets/in-progress/autobyteus-1003-application-page-language/`: `requiremen
 - Delivery: after the Secret Gate push the ticket branch only, no tag; the push starts `verify`. Confirm it passed on the final branch commit, and record the run ID and commit. No passed run, no merge.
 - Decided by the Solution Designer, 2026-12-29; the user informed in the conversation. Requirements and design unchanged.
 - Handoff rule applied: Evidence Decision → `/api_e2e_engineer`
+
+## The User's Decision DEC-007 (SR-003)
+
+- The user asked whether an application's language should depend on AutoByteus at all, and then kept the design (words in the requirements' Document Status). The hold on API/E2E is lifted.
+- Code and tests: unchanged.
+- Delivery, in the docs sync: add to `docs/custom-application-development.md`, "Your page in the user's language", after its first paragraph, in these or equal words: "Your application owns its language. What AutoByteus sends is a suggestion: you decide which languages you have and which one you show, and a language setting of your own can take precedence."
+- Each application's own translations are later, separate work.
