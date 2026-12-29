@@ -1,0 +1,16 @@
+IMP-14-discovery-types | 2026-12-29 13:33:31 CET | 31d9ebd977 | Darwin arm64 Node v22.23.1 pnpm 10.28.2
+env -i PATH=$PATH HOME=<isolated> TMPDIR=$TMPDIR pnpm -C autobyteus-ts exec tsc --noEmit -p <tmp>/core.json
+tests/unit/llm/openai-compatible-endpoint-discovery.test.ts(109,7): error TS2322: Type 'Mock<(url: string, init: RequestInit) => Promise<Response>>' is not assignable to type '((input: string | URL | Request, init?: RequestInit | undefined) => Promise<Response>) | undefined'.
+  Type 'Mock<(url: string, init: RequestInit) => Promise<Response>>' is not assignable to type '(input: string | URL | Request, init?: RequestInit | undefined) => Promise<Response>'.
+    Types of parameters 'url' and 'input' are incompatible.
+      Type 'string | URL | Request' is not assignable to type 'string'.
+        Type 'URL' is not assignable to type 'string'.
+tests/unit/llm/openai-compatible-endpoint-discovery.test.ts(151,9): error TS2322: Type 'Mock<(_url: string, init: RequestInit) => Promise<never>>' is not assignable to type '((input: string | URL | Request, init?: RequestInit | undefined) => Promise<Response>) | undefined'.
+  Type 'Mock<(_url: string, init: RequestInit) => Promise<never>>' is not assignable to type '(input: string | URL | Request, init?: RequestInit | undefined) => Promise<Response>'.
+    Types of parameters '_url' and 'input' are incompatible.
+      Type 'string | URL | Request' is not assignable to type 'string'.
+        Type 'URL' is not assignable to type 'string'.
+Exit: 2
+
+core.json (absolute paths substituted below):
+{"extends":"/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-1005-five-red-tests/autobyteus-ts/tsconfig.json","include":["/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-1005-five-red-tests/autobyteus-ts/tests/unit/llm/openai-compatible-endpoint-discovery.test.ts"]}

@@ -1,0 +1,995 @@
+Check: INV-13-unit-with-prototype
+Command: (cd autobyteus-server-ts)  pnpm exec vitest run --no-watch --maxWorkers=2 tests/unit/agent-collaboration/execution/services/root-restore-admission.test.ts tests/unit/services/agent-streaming/teams tests/unit/agent-team-execution/services tests/unit/remote-collaboration
+Commit: 1b88350f44
+Node: v22.23.1  Load: 131.89 155.29 170.28
+Tue Dec 29 10:15:03 CET 2026
+! Corepack is about to download https://registry.npmjs.org/pnpm/-/pnpm-10.28.2.tgz
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.12 [39m[90m/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-827-test-follow-ups/autobyteus-server-ts[39m
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-827-test-follow-ups/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+Applying migration `20261223120000_token_usage_runtime_models`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+  └─ 20261223120000_token_usage_runtime_models/
+    └─ migration.sql
+
+[90mstdout[2m | tests/unit/remote-collaboration/remote-collaboration/standalone-remote-delegation.test.ts
+[22m[39mAgentFactory (Singleton) initialized.
+
+[90mstdout[2m | tests/unit/remote-collaboration/remote-collaboration/standalone-remote-delegation.test.ts[2m > [22m[2mremote delegation between two standalone runs, in process (slice 1 step 5)[2m > [22m[2mrefuses a file outside the workspace on a follow-up and messages from a run that is not linked (AC-107, AR-003); a saved Task goes to the remote run with node, its own context file with it (DEC-009, SR-011)
+[22m[39mTASK_PEER_NOTICE_CONFIRMED {
+  execution: { agentRunId: [32m'publisher_r1'[39m },
+  nodeId: [32m'srv_node_b_000000000000000000000000000'[39m,
+  open: [33mtrue[39m
+}
+
+[90mstdout[2m | tests/unit/remote-collaboration/remote-collaboration/standalone-remote-delegation.test.ts[2m > [22m[2mautobyteus-591: a closed Task's remote agent run stops on its node; a follow-up Task brings it back, in process[2m > [22m[2mAC-001: closing the Task on A stops the run on B and records it there; the closed Task still fences it on A
+[22m[39mTASK_PEER_NOTICE_CONFIRMED {
+  execution: { agentRunId: [32m'publisher_r1'[39m },
+  nodeId: [32m'srv_node_b_000000000000000000000000000'[39m,
+  open: [33mfalse[39m
+}
+
+[90mstderr[2m | tests/unit/remote-collaboration/remote-collaboration/standalone-remote-delegation.test.ts[2m > [22m[2mautobyteus-591: a closed Task's remote agent run stops on its node; a follow-up Task brings it back, in process[2m > [22m[2mAC-004: B unreachable at the close: the notice stays owed; once B is back, the next send stops the run
+[22m[39mTASK_PEER_NOTICE_OWED {
+  execution: { agentRunId: [32m'publisher_r1'[39m },
+  nodeId: [32m'srv_node_b_000000000000000000000000000'[39m,
+  open: [33mfalse[39m,
+  code: [32m'PEER_UNREACHABLE'[39m,
+  reason: [32m'Node "docker" could not be reached (fetch failed).'[39m
+}
+
+[90mstdout[2m | tests/unit/remote-collaboration/remote-collaboration/standalone-remote-delegation.test.ts[2m > [22m[2mautobyteus-591: a closed Task's remote agent run stops on its node; a follow-up Task brings it back, in process[2m > [22m[2mAC-004: B unreachable at the close: the notice stays owed; once B is back, the next send stops the run
+[22m[39mTASK_PEER_NOTICE_CONFIRMED {
+  execution: { agentRunId: [32m'publisher_r1'[39m },
+  nodeId: [32m'srv_node_b_000000000000000000000000000'[39m,
+  open: [33mfalse[39m
+}
+
+[90mstderr[2m | tests/unit/remote-collaboration/remote-collaboration/standalone-remote-delegation.test.ts[2m > [22m[2mautobyteus-591: a closed Task's remote agent run stops on its node; a follow-up Task brings it back, in process[2m > [22m[2mAC-004's alternate: given a Task again before B is reachable, the owed notice is sent as open; B never stops the run
+[22m[39mTASK_PEER_NOTICE_OWED {
+  execution: { agentRunId: [32m'publisher_r1'[39m },
+  nodeId: [32m'srv_node_b_000000000000000000000000000'[39m,
+  open: [33mfalse[39m,
+  code: [32m'PEER_UNREACHABLE'[39m,
+  reason: [32m'Node "docker" could not be reached (fetch failed).'[39m
+}
+
+[90mstdout[2m | tests/unit/remote-collaboration/remote-collaboration/standalone-remote-delegation.test.ts[2m > [22m[2mautobyteus-591: a closed Task's remote agent run stops on its node; a follow-up Task brings it back, in process[2m > [22m[2mAC-004's alternate: given a Task again before B is reachable, the owed notice is sent as open; B never stops the run
+[22m[39mTASK_PEER_NOTICE_CONFIRMED {
+  execution: { agentRunId: [32m'publisher_r1'[39m },
+  nodeId: [32m'srv_node_b_000000000000000000000000000'[39m,
+  open: [33mtrue[39m
+}
+
+[90mstdout[2m | tests/unit/remote-collaboration/remote-collaboration/standalone-remote-delegation.test.ts[2m > [22m[2mautobyteus-591: a closed Task's remote agent run stops on its node; a follow-up Task brings it back, in process[2m > [22m[2mAC-007: a follow-up Task for the stopped run: B lists it again, and it wakes with the work over the link
+[22m[39mTASK_PEER_NOTICE_CONFIRMED {
+  execution: { agentRunId: [32m'publisher_r1'[39m },
+  nodeId: [32m'srv_node_b_000000000000000000000000000'[39m,
+  open: [33mfalse[39m
+}
+
+[90mstdout[2m | tests/unit/remote-collaboration/remote-collaboration/standalone-remote-delegation.test.ts[2m > [22m[2mautobyteus-591: a closed Task's remote agent run stops on its node; a follow-up Task brings it back, in process[2m > [22m[2mAC-007: a follow-up Task for the stopped run: B lists it again, and it wakes with the work over the link
+[22m[39mTASK_PEER_NOTICE_CONFIRMED {
+  execution: { agentRunId: [32m'publisher_r1'[39m },
+  nodeId: [32m'srv_node_b_000000000000000000000000000'[39m,
+  open: [33mtrue[39m
+}
+
+[90mstdout[2m | tests/unit/remote-collaboration/remote-collaboration/standalone-remote-delegation.test.ts[2m > [22m[2mautobyteus-591: a closed Task's remote agent run stops on its node; a follow-up Task brings it back, in process[2m > [22m[2ma reopen alone changes nothing on B; a message to the run is refused on A, as locally (AC-007)
+[22m[39mTASK_PEER_NOTICE_CONFIRMED {
+  execution: { agentRunId: [32m'publisher_r1'[39m },
+  nodeId: [32m'srv_node_b_000000000000000000000000000'[39m,
+  open: [33mfalse[39m
+}
+
+[90mstdout[2m | tests/unit/remote-collaboration/remote-collaboration/standalone-remote-delegation.test.ts[2m > [22m[2mautobyteus-591 DN-9: the assigner's message continues a closed remote run, as locally, in process[2m > [22m[2mAC-007: after the reopen, the assigner's run-ID message with node reopens A's entry, tells B open, then is delivered; the run wakes. Without node (autobyteus-587 RF-14) it is refused with the node to pass, before anything is reopened or sent
+[22m[39mTASK_PEER_NOTICE_CONFIRMED {
+  execution: { agentRunId: [32m'publisher_r1'[39m },
+  nodeId: [32m'srv_node_b_000000000000000000000000000'[39m,
+  open: [33mfalse[39m
+}
+
+[90mstdout[2m | tests/unit/remote-collaboration/remote-collaboration/standalone-remote-delegation.test.ts[2m > [22m[2mautobyteus-591 DN-9: the assigner's message continues a closed remote run, as locally, in process[2m > [22m[2mAC-007: after the reopen, the assigner's run-ID message with node reopens A's entry, tells B open, then is delivered; the run wakes. Without node (autobyteus-587 RF-14) it is refused with the node to pass, before anything is reopened or sent
+[22m[39mTASK_PEER_NOTICE_CONFIRMED {
+  execution: { agentRunId: [32m'publisher_r1'[39m },
+  nodeId: [32m'srv_node_b_000000000000000000000000000'[39m,
+  open: [33mtrue[39m
+}
+
+[90mstdout[2m | tests/unit/remote-collaboration/remote-collaboration/standalone-remote-delegation.test.ts[2m > [22m[2mautobyteus-591 DN-9: the assigner's message continues a closed remote run, as locally, in process[2m > [22m[2manother sender's message is refused CLOSED before anything is sent; the Task still DONE refuses the assigner too
+[22m[39mTASK_PEER_NOTICE_CONFIRMED {
+  execution: { agentRunId: [32m'publisher_r1'[39m },
+  nodeId: [32m'srv_node_b_000000000000000000000000000'[39m,
+  open: [33mfalse[39m
+}
+
+[90mstderr[2m | tests/unit/remote-collaboration/remote-collaboration/standalone-remote-delegation.test.ts[2m > [22m[2mautobyteus-591 DN-9: the assigner's message continues a closed remote run, as locally, in process[2m > [22m[2man owed "closed" (B unreachable at the close) never stops the run once the assigner continued it: open is sent instead
+[22m[39mTASK_PEER_NOTICE_OWED {
+  execution: { agentRunId: [32m'publisher_r1'[39m },
+  nodeId: [32m'srv_node_b_000000000000000000000000000'[39m,
+  open: [33mfalse[39m,
+  code: [32m'PEER_UNREACHABLE'[39m,
+  reason: [32m'Node "docker" could not be reached (fetch failed).'[39m
+}
+
+[90mstdout[2m | tests/unit/remote-collaboration/remote-collaboration/standalone-remote-delegation.test.ts[2m > [22m[2mautobyteus-591 DN-9: the assigner's message continues a closed remote run, as locally, in process[2m > [22m[2man owed "closed" (B unreachable at the close) never stops the run once the assigner continued it: open is sent instead
+[22m[39mTASK_PEER_NOTICE_CONFIRMED {
+  execution: { agentRunId: [32m'publisher_r1'[39m },
+  nodeId: [32m'srv_node_b_000000000000000000000000000'[39m,
+  open: [33mtrue[39m
+}
+
+[90mstdout[2m | tests/unit/remote-collaboration/remote-collaboration/standalone-remote-delegation.test.ts[2m > [22m[2mautobyteus-591 DN-9: the assigner's message continues a closed remote run, as locally, in process[2m > [22m[2mautobyteus-587 x 591 (SR-010 R1): the assigner continues a closed remote run with a file: the file first, then reopened and B told open, then delivered; a refusal after the upload delivers nothing (the bytes wait for the cleanup)
+[22m[39mTASK_PEER_NOTICE_CONFIRMED {
+  execution: { agentRunId: [32m'publisher_r1'[39m },
+  nodeId: [32m'srv_node_b_000000000000000000000000000'[39m,
+  open: [33mfalse[39m
+}
+
+[90mstdout[2m | tests/unit/remote-collaboration/remote-collaboration/standalone-remote-delegation.test.ts[2m > [22m[2mautobyteus-591 DN-9: the assigner's message continues a closed remote run, as locally, in process[2m > [22m[2mautobyteus-587 x 591 (SR-010 R1): the assigner continues a closed remote run with a file: the file first, then reopened and B told open, then delivered; a refusal after the upload delivers nothing (the bytes wait for the cleanup)
+[22m[39mTASK_PEER_NOTICE_CONFIRMED {
+  execution: { agentRunId: [32m'publisher_r1'[39m },
+  nodeId: [32m'srv_node_b_000000000000000000000000000'[39m,
+  open: [33mtrue[39m
+}
+
+[90mstdout[2m | tests/unit/remote-collaboration/remote-collaboration/standalone-remote-delegation.test.ts[2m > [22m[2mautobyteus-591 DN-9: the assigner's message continues a closed remote run, as locally, in process[2m > [22m[2mautobyteus-587 SR-010 R1 (CR-587-01): the assigner continues a closed remote run with a file it may not send: refused before anything changes; the Task's entry stays closed and B is told nothing
+[22m[39mTASK_PEER_NOTICE_CONFIRMED {
+  execution: { agentRunId: [32m'publisher_r1'[39m },
+  nodeId: [32m'srv_node_b_000000000000000000000000000'[39m,
+  open: [33mfalse[39m
+}
+
+[90mstdout[2m | tests/unit/remote-collaboration/remote-collaboration/standalone-remote-delegation.test.ts[2m > [22m[2mautobyteus-591 DN-9: the assigner's message continues a closed remote run, as locally, in process[2m > [22m[2mthe same continuation with node: reopened, open confirmed, then sent to that node
+[22m[39mTASK_PEER_NOTICE_CONFIRMED {
+  execution: { agentRunId: [32m'publisher_r1'[39m },
+  nodeId: [32m'srv_node_b_000000000000000000000000000'[39m,
+  open: [33mfalse[39m
+}
+
+[90mstdout[2m | tests/unit/remote-collaboration/remote-collaboration/standalone-remote-delegation.test.ts[2m > [22m[2mautobyteus-591 DN-9: the assigner's message continues a closed remote run, as locally, in process[2m > [22m[2mthe same continuation with node: reopened, open confirmed, then sent to that node
+[22m[39mTASK_PEER_NOTICE_CONFIRMED {
+  execution: { agentRunId: [32m'publisher_r1'[39m },
+  nodeId: [32m'srv_node_b_000000000000000000000000000'[39m,
+  open: [33mtrue[39m
+}
+
+ [32m✓[39m tests/unit/remote-collaboration/remote-collaboration/standalone-remote-delegation.test.ts [2m([22m[2m24 tests[22m[2m)[22m[33m 868[2mms[22m[39m
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts
+[22m[39mAgentFactory (Singleton) initialized.
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mCR-461-101: CONNECTED comes after every read, right before the snapshot, so a command sent on CONNECTED finds the session
+[22m[39mCreated agent session e066848e-59c3-48c9-bfc6-093bda7abe40 for run team-run-root
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mCR-461-101: CONNECTED comes after every read, right before the snapshot, so a command sent on CONNECTED finds the session
+[22m[39mPlatform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-827-test-follow-ups/autobyteus-server-ts
+App data directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-827-test-follow-ups/autobyteus-server-ts/tests/.tmp/server-data
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mCR-461-101: CONNECTED comes after every read, right before the snapshot, so a command sent on CONNECTED finds the session
+[22m[39mAgent Team WebSocket connected: session=e066848e-59c3-48c9-bfc6-093bda7abe40, run=team-run-root
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mCR-461-101: CONNECTED comes after every read, right before the snapshot, so a command sent on CONNECTED finds the session
+[22m[39mClosed agent session e066848e-59c3-48c9-bfc6-093bda7abe40
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mDS-007 a: a membership change while live sends an in-band snapshot (its leaving member marked) in the session's order, and no frame of its own
+[22m[39mCreated agent session ab301ac1-8058-408a-9cea-06fc6e1062d7 for run team-run-root
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mDS-007 a: a membership change while live sends an in-band snapshot (its leaving member marked) in the session's order, and no frame of its own
+[22m[39mAgent Team WebSocket connected: session=ab301ac1-8058-408a-9cea-06fc6e1062d7, run=team-run-root
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mDS-007 a: a membership change while live sends an in-band snapshot (its leaving member marked) in the session's order, and no frame of its own
+[22m[39mClosed agent session ab301ac1-8058-408a-9cea-06fc6e1062d7
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mF-API-10: a membership change followed at once by a member's status keeps the view's sequence contiguous
+[22m[39mCreated agent session 1727b174-5331-4e34-94d9-9a69376c4cde for run team-run-root
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mF-API-10: a membership change followed at once by a member's status keeps the view's sequence contiguous
+[22m[39mAgent Team WebSocket connected: session=1727b174-5331-4e34-94d9-9a69376c4cde, run=team-run-root
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mF-API-10: a membership change followed at once by a member's status keeps the view's sequence contiguous
+[22m[39mClosed agent session 1727b174-5331-4e34-94d9-9a69376c4cde
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mconnects with one atomic snapshot (tree, statuses) before lifecycle changes
+[22m[39mCreated agent session f023b6e1-a053-4520-8ac6-7384dc69a276 for run team-run-root
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mconnects with one atomic snapshot (tree, statuses) before lifecycle changes
+[22m[39mAgent Team WebSocket connected: session=f023b6e1-a053-4520-8ac6-7384dc69a276, run=team-run-root
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mconnects with one atomic snapshot (tree, statuses) before lifecycle changes
+[22m[39mClosed agent session f023b6e1-a053-4520-8ac6-7384dc69a276
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mstreams strict live status N and the member's following status N+1 after the snapshot barrier
+[22m[39mCreated agent session d28b5d73-1e45-4c0e-ba17-4bdb8af6c653 for run team-run-root
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mstreams strict live status N and the member's following status N+1 after the snapshot barrier
+[22m[39mAgent Team WebSocket connected: session=d28b5d73-1e45-4c0e-ba17-4bdb8af6c653, run=team-run-root
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mstreams strict live status N and the member's following status N+1 after the snapshot barrier
+[22m[39mClosed agent session d28b5d73-1e45-4c0e-ba17-4bdb8af6c653
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mautobyteus-80 UC-021: an installed application's team is shown live, and every command on its view is refused; nothing reaches it
+[22m[39mCreated agent session e1391e84-3f9f-4c6d-bfeb-471ed699bf9d for run team-run-root
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mautobyteus-80 UC-021: an installed application's team is shown live, and every command on its view is refused; nothing reaches it
+[22m[39mAgent Team WebSocket connected: session=e1391e84-3f9f-4c6d-bfeb-471ed699bf9d, run=team-run-root
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mautobyteus-80 UC-021: an installed application's team is shown live, and every command on its view is refused; nothing reaches it
+[22m[39mClosed agent session e1391e84-3f9f-4c6d-bfeb-471ed699bf9d
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mCONTINUE_TURN (autobyteus-83 DS-007)[2m > [22m[2mcontinues the member's failed turn in its own folder and answers the client with the outcome
+[22m[39mCreated agent session 273c943d-b838-4220-80bf-9c766e0c7ade for run team-run-root
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mCONTINUE_TURN (autobyteus-83 DS-007)[2m > [22m[2mcontinues the member's failed turn in its own folder and answers the client with the outcome
+[22m[39mAgent Team WebSocket connected: session=273c943d-b838-4220-80bf-9c766e0c7ade, run=team-run-root
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mCONTINUE_TURN (autobyteus-83 DS-007)[2m > [22m[2mcontinues the member's failed turn in its own folder and answers the client with the outcome
+[22m[39mClosed agent session 273c943d-b838-4220-80bf-9c766e0c7ade
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mCONTINUE_TURN (autobyteus-83 DS-007)[2m > [22m[2ma stopped member that has not started, through the real binder, claim and continuation[2m > [22m[2mContinue restores the team, posts the continue notice to the member through the restored root, once
+[22m[39mCreated agent session 12bf0348-1878-46dc-b995-26e943ca714a for run team-run-root
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mCONTINUE_TURN (autobyteus-83 DS-007)[2m > [22m[2ma stopped member that has not started, through the real binder, claim and continuation[2m > [22m[2mContinue restores the team, posts the continue notice to the member through the restored root, once
+[22m[39mAgent Team WebSocket connected: session=12bf0348-1878-46dc-b995-26e943ca714a, run=team-run-root
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mCONTINUE_TURN (autobyteus-83 DS-007)[2m > [22m[2ma stopped member that has not started, through the real binder, claim and continuation[2m > [22m[2mContinue restores the team, posts the continue notice to the member through the restored root, once
+[22m[39mClosed agent session 12bf0348-1878-46dc-b995-26e943ca714a
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mCONTINUE_TURN (autobyteus-83 DS-007)[2m > [22m[2ma stopped member that has not started, through the real binder, claim and continuation[2m > [22m[2mSwitch and continue switches the member through the restored root with the failed turn's launch as `from`; the root posts the notice
+[22m[39mCreated agent session 1f79d71b-1c41-4940-8af4-8dc52628322c for run team-run-root
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mCONTINUE_TURN (autobyteus-83 DS-007)[2m > [22m[2ma stopped member that has not started, through the real binder, claim and continuation[2m > [22m[2mSwitch and continue switches the member through the restored root with the failed turn's launch as `from`; the root posts the notice
+[22m[39mAgent Team WebSocket connected: session=1f79d71b-1c41-4940-8af4-8dc52628322c, run=team-run-root
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mCONTINUE_TURN (autobyteus-83 DS-007)[2m > [22m[2ma stopped member that has not started, through the real binder, claim and continuation[2m > [22m[2mSwitch and continue switches the member through the restored root with the failed turn's launch as `from`; the root posts the notice
+[22m[39mClosed agent session 1f79d71b-1c41-4940-8af4-8dc52628322c
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mCONTINUE_TURN (autobyteus-83 DS-007)[2m > [22m[2mpasses the picked model, and the node's words of a refused switch
+[22m[39mCreated agent session 95cbe1cf-df26-4c07-aa7c-7afc39b426a4 for run team-run-root
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mCONTINUE_TURN (autobyteus-83 DS-007)[2m > [22m[2mpasses the picked model, and the node's words of a refused switch
+[22m[39mAgent Team WebSocket connected: session=95cbe1cf-df26-4c07-aa7c-7afc39b426a4, run=team-run-root
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mCONTINUE_TURN (autobyteus-83 DS-007)[2m > [22m[2mpasses the picked model, and the node's words of a refused switch
+[22m[39mClosed agent session 95cbe1cf-df26-4c07-aa7c-7afc39b426a4
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mCONTINUE_TURN (autobyteus-83 DS-007)[2m > [22m[2ma stopped team is restored like a message to it: the view goes live, then the continue
+[22m[39mCreated agent session 645a70a6-54e8-444d-b176-908883083514 for run team-run-root
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mCONTINUE_TURN (autobyteus-83 DS-007)[2m > [22m[2ma stopped team is restored like a message to it: the view goes live, then the continue
+[22m[39mAgent Team WebSocket connected: session=645a70a6-54e8-444d-b176-908883083514, run=team-run-root
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mCONTINUE_TURN (autobyteus-83 DS-007)[2m > [22m[2ma stopped team is restored like a message to it: the view goes live, then the continue
+[22m[39mClosed agent session 645a70a6-54e8-444d-b176-908883083514
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mCONTINUE_TURN (autobyteus-83 DS-007)[2m > [22m[2ma closed Task's team is not continuable: nothing is restored or continued
+[22m[39mCreated agent session 8551ebf5-48a2-4493-932b-f076c9f125a7 for run team-run-root
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mCONTINUE_TURN (autobyteus-83 DS-007)[2m > [22m[2ma closed Task's team is not continuable: nothing is restored or continued
+[22m[39mAgent Team WebSocket connected: session=8551ebf5-48a2-4493-932b-f076c9f125a7, run=team-run-root
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mCONTINUE_TURN (autobyteus-83 DS-007)[2m > [22m[2ma closed Task's team is not continuable: nothing is restored or continued
+[22m[39mClosed agent session 8551ebf5-48a2-4493-932b-f076c9f125a7
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mCONTINUE_TURN (autobyteus-83 DS-007)[2m > [22m[2ma stopped team the restore admission refuses is not continuable: nothing is restored or continued
+[22m[39mCreated agent session 9bb4e3e4-e312-4149-b9b4-0537a94c42a1 for run team-run-root
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mCONTINUE_TURN (autobyteus-83 DS-007)[2m > [22m[2ma stopped team the restore admission refuses is not continuable: nothing is restored or continued
+[22m[39mAgent Team WebSocket connected: session=9bb4e3e4-e312-4149-b9b4-0537a94c42a1, run=team-run-root
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mCONTINUE_TURN (autobyteus-83 DS-007)[2m > [22m[2ma stopped team the restore admission refuses is not continuable: nothing is restored or continued
+[22m[39mClosed agent session 9bb4e3e4-e312-4149-b9b4-0537a94c42a1
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mCONTINUE_TURN (autobyteus-83 DS-007)[2m > [22m[2ma member this team does not hold is not continuable: nothing is restored or continued
+[22m[39mCreated agent session a47fbea8-6f8b-4adb-97a8-430f38537110 for run team-run-root
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mCONTINUE_TURN (autobyteus-83 DS-007)[2m > [22m[2ma member this team does not hold is not continuable: nothing is restored or continued
+[22m[39mAgent Team WebSocket connected: session=a47fbea8-6f8b-4adb-97a8-430f38537110, run=team-run-root
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mCONTINUE_TURN (autobyteus-83 DS-007)[2m > [22m[2ma member this team does not hold is not continuable: nothing is restored or continued
+[22m[39mClosed agent session a47fbea8-6f8b-4adb-97a8-430f38537110
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mCONTINUE_TURN (autobyteus-83 DS-007)[2m > [22m[2ma peer row is not continued here (not offered across nodes, DEC-014): nothing is restored
+[22m[39mCreated agent session 50c94444-90ed-4286-840e-8f442549ccbb for run team-run-root
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mCONTINUE_TURN (autobyteus-83 DS-007)[2m > [22m[2ma peer row is not continued here (not offered across nodes, DEC-014): nothing is restored
+[22m[39mAgent Team WebSocket connected: session=50c94444-90ed-4286-840e-8f442549ccbb, run=team-run-root
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mCONTINUE_TURN (autobyteus-83 DS-007)[2m > [22m[2ma peer row is not continued here (not offered across nodes, DEC-014): nothing is restored
+[22m[39mClosed agent session 50c94444-90ed-4286-840e-8f442549ccbb
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mCONTINUE_TURN (autobyteus-83 DS-007)[2m > [22m[2ma continuation that throws is still answered: nothing changed, try again
+[22m[39mCreated agent session 480a6255-af7f-4921-9854-63b99e282917 for run team-run-root
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mCONTINUE_TURN (autobyteus-83 DS-007)[2m > [22m[2ma continuation that throws is still answered: nothing changed, try again
+[22m[39mAgent Team WebSocket connected: session=480a6255-af7f-4921-9854-63b99e282917, run=team-run-root
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mCONTINUE_TURN (autobyteus-83 DS-007)[2m > [22m[2ma continuation that throws is still answered: nothing changed, try again
+[22m[39mClosed agent session 480a6255-af7f-4921-9854-63b99e282917
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mCONTINUE_TURN (autobyteus-83 DS-007)[2m > [22m[2man installed application's team refuses it like every command
+[22m[39mCreated agent session 04e56677-12b6-48e1-b68f-12a2d10a17c6 for run team-run-root
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mCONTINUE_TURN (autobyteus-83 DS-007)[2m > [22m[2man installed application's team refuses it like every command
+[22m[39mAgent Team WebSocket connected: session=04e56677-12b6-48e1-b68f-12a2d10a17c6, run=team-run-root
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mCONTINUE_TURN (autobyteus-83 DS-007)[2m > [22m[2man installed application's team refuses it like every command
+[22m[39mClosed agent session 04e56677-12b6-48e1-b68f-12a2d10a17c6
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mroutes SEND_MESSAGE by the exact concrete AgentRun ID and records activity once
+[22m[39mCreated agent session 93e7e1ad-df73-4004-a138-bfd3451ab4ec for run team-run-root
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mroutes SEND_MESSAGE by the exact concrete AgentRun ID and records activity once
+[22m[39mAgent Team WebSocket connected: session=93e7e1ad-df73-4004-a138-bfd3451ab4ec, run=team-run-root
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mroutes SEND_MESSAGE by the exact concrete AgentRun ID and records activity once
+[22m[39mClosed agent session 93e7e1ad-df73-4004-a138-bfd3451ab4ec
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mreports exact-target rejection without persistent or address fallback
+[22m[39mCreated agent session 312dc381-74f4-4569-99b5-ecfa1be06b24 for run team-run-root
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mreports exact-target rejection without persistent or address fallback
+[22m[39mAgent Team WebSocket connected: session=312dc381-74f4-4569-99b5-ecfa1be06b24, run=team-run-root
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mreports exact-target rejection without persistent or address fallback
+[22m[39mClosed agent session 312dc381-74f4-4569-99b5-ecfa1be06b24
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mreturns a target-correlated failure when the exact AgentRun rejects message admission
+[22m[39mCreated agent session 0f47d46f-bc10-46bf-9221-d05e6237c948 for run team-run-root
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mreturns a target-correlated failure when the exact AgentRun rejects message admission
+[22m[39mAgent Team WebSocket connected: session=0f47d46f-bc10-46bf-9221-d05e6237c948, run=team-run-root
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mreturns a target-correlated failure when the exact AgentRun rejects message admission
+[22m[39mClosed agent session 0f47d46f-bc10-46bf-9221-d05e6237c948
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mreturns a target-correlated failure when message execution throws
+[22m[39mCreated agent session 87bf925a-1b39-4395-aadb-16264f42dfe0 for run team-run-root
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mreturns a target-correlated failure when message execution throws
+[22m[39mAgent Team WebSocket connected: session=87bf925a-1b39-4395-aadb-16264f42dfe0, run=team-run-root
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mreturns a target-correlated failure when message execution throws
+[22m[39mClosed agent session 87bf925a-1b39-4395-aadb-16264f42dfe0
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mautobyteus-461 SR-063, SR-084: an open Team view gets its tree's changes in the run's sequence, after its snapshot, each once
+[22m[39mCreated agent session a40deb91-5751-44a8-9bf7-340e0a3a9792 for run team-run-root
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mautobyteus-461 SR-063, SR-084: an open Team view gets its tree's changes in the run's sequence, after its snapshot, each once
+[22m[39mAgent Team WebSocket connected: session=a40deb91-5751-44a8-9bf7-340e0a3a9792, run=team-run-root
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mautobyteus-461 SR-063, SR-084: an open Team view gets its tree's changes in the run's sequence, after its snapshot, each once
+[22m[39mClosed agent session a40deb91-5751-44a8-9bf7-340e0a3a9792
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mSR-046: a stopped team run's view (stored mode), never restored to serve the view[2m > [22m[2mconnects from the run's stored tree: every member offline, a fresh base, lifecycle stopped; the run stays stopped
+[22m[39mCreated agent session f1af79db-43df-4018-8d30-9709244624f7 for run team-run-root
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mSR-046: a stopped team run's view (stored mode), never restored to serve the view[2m > [22m[2mconnects from the run's stored tree: every member offline, a fresh base, lifecycle stopped; the run stays stopped
+[22m[39mAgent Team WebSocket connected: session=f1af79db-43df-4018-8d30-9709244624f7, run=team-run-root
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mSR-046: a stopped team run's view (stored mode), never restored to serve the view[2m > [22m[2mconnects from the run's stored tree: every member offline, a fresh base, lifecycle stopped; the run stays stopped
+[22m[39mClosed agent session f1af79db-43df-4018-8d30-9709244624f7
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mSR-046: a stopped team run's view (stored mode), never restored to serve the view[2m > [22m[2ma Stop for a member of the stopped team finds nothing to stop (autobyteus-533 AC-003); a tool approval is refused; neither restores it
+[22m[39mCreated agent session 04c01662-af66-4487-87c1-2f44d091ccdb for run team-run-root
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mSR-046: a stopped team run's view (stored mode), never restored to serve the view[2m > [22m[2ma Stop for a member of the stopped team finds nothing to stop (autobyteus-533 AC-003); a tool approval is refused; neither restores it
+[22m[39mAgent Team WebSocket connected: session=04c01662-af66-4487-87c1-2f44d091ccdb, run=team-run-root
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mSR-046: a stopped team run's view (stored mode), never restored to serve the view[2m > [22m[2ma Stop for a member of the stopped team finds nothing to stop (autobyteus-533 AC-003); a tool approval is refused; neither restores it
+[22m[39mClosed agent session 04c01662-af66-4487-87c1-2f44d091ccdb
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mSR-046: a stopped team run's view (stored mode), never restored to serve the view[2m > [22m[2ma live member's Stop result { accepted: false, code: 'NO_ACTIVE_TURN', message: 'AgentRun \'m\' has no canonical active turn to interrupt.' } is answered { state: 'accepted' } (autobyteus-533 AC-004, DEC-002)
+[22m[39mCreated agent session 5fdf1563-7cf9-485e-a682-ceaa618e9536 for run team-run-root
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mSR-046: a stopped team run's view (stored mode), never restored to serve the view[2m > [22m[2ma live member's Stop result { accepted: false, code: 'NO_ACTIVE_TURN', message: 'AgentRun \'m\' has no canonical active turn to interrupt.' } is answered { state: 'accepted' } (autobyteus-533 AC-004, DEC-002)
+[22m[39mAgent Team WebSocket connected: session=5fdf1563-7cf9-485e-a682-ceaa618e9536, run=team-run-root
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mSR-046: a stopped team run's view (stored mode), never restored to serve the view[2m > [22m[2ma live member's Stop result { accepted: false, code: 'NO_ACTIVE_TURN', message: 'AgentRun \'m\' has no canonical active turn to interrupt.' } is answered { state: 'accepted' } (autobyteus-533 AC-004, DEC-002)
+[22m[39mClosed agent session 5fdf1563-7cf9-485e-a682-ceaa618e9536
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mSR-046: a stopped team run's view (stored mode), never restored to serve the view[2m > [22m[2ma live member's Stop result { accepted: false, code: 'RUN_NOT_ACTIVE', message: 'AgentRun \'m\' is shut down in root \'team-run-root\'.' } is answered { state: 'accepted' } (autobyteus-533 AC-004, DEC-002)
+[22m[39mCreated agent session e87f1c40-fc84-4c7e-af57-787ed7cd9ca4 for run team-run-root
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mSR-046: a stopped team run's view (stored mode), never restored to serve the view[2m > [22m[2ma live member's Stop result { accepted: false, code: 'RUN_NOT_ACTIVE', message: 'AgentRun \'m\' is shut down in root \'team-run-root\'.' } is answered { state: 'accepted' } (autobyteus-533 AC-004, DEC-002)
+[22m[39mAgent Team WebSocket connected: session=e87f1c40-fc84-4c7e-af57-787ed7cd9ca4, run=team-run-root
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mSR-046: a stopped team run's view (stored mode), never restored to serve the view[2m > [22m[2ma live member's Stop result { accepted: false, code: 'RUN_NOT_ACTIVE', message: 'AgentRun \'m\' is shut down in root \'team-run-root\'.' } is answered { state: 'accepted' } (autobyteus-533 AC-004, DEC-002)
+[22m[39mClosed agent session e87f1c40-fc84-4c7e-af57-787ed7cd9ca4
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mSR-046: a stopped team run's view (stored mode), never restored to serve the view[2m > [22m[2ma live member's Stop result { accepted: false, code: 'RUNTIME_COMMAND_FAILED', message: 'Failed to interrupt.' } is answered { state: 'failed', code: 'RUNTIME_COMMAND_FAILED', message: 'Failed to interrupt.' } (autobyteus-533 AC-004, DEC-002)
+[22m[39mCreated agent session 23c46bd0-6b29-449c-86ad-f4810b3b7f9e for run team-run-root
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mSR-046: a stopped team run's view (stored mode), never restored to serve the view[2m > [22m[2ma live member's Stop result { accepted: false, code: 'RUNTIME_COMMAND_FAILED', message: 'Failed to interrupt.' } is answered { state: 'failed', code: 'RUNTIME_COMMAND_FAILED', message: 'Failed to interrupt.' } (autobyteus-533 AC-004, DEC-002)
+[22m[39mAgent Team WebSocket connected: session=23c46bd0-6b29-449c-86ad-f4810b3b7f9e, run=team-run-root
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mSR-046: a stopped team run's view (stored mode), never restored to serve the view[2m > [22m[2ma live member's Stop result { accepted: false, code: 'RUNTIME_COMMAND_FAILED', message: 'Failed to interrupt.' } is answered { state: 'failed', code: 'RUNTIME_COMMAND_FAILED', message: 'Failed to interrupt.' } (autobyteus-533 AC-004, DEC-002)
+[22m[39mClosed agent session 23c46bd0-6b29-449c-86ad-f4810b3b7f9e
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mSR-046: a stopped team run's view (stored mode), never restored to serve the view[2m > [22m[2ma live member's Stop result { accepted: false, code: 'RUN_NOT_FOUND', message: 'AgentRun \'m\' is not in root \'team-run-root\'.' } is answered { state: 'failed', code: 'RUN_NOT_FOUND' } (autobyteus-533 AC-004, DEC-002)
+[22m[39mCreated agent session 059438c1-fdb3-4b83-8ab7-6aca90812ef1 for run team-run-root
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mSR-046: a stopped team run's view (stored mode), never restored to serve the view[2m > [22m[2ma live member's Stop result { accepted: false, code: 'RUN_NOT_FOUND', message: 'AgentRun \'m\' is not in root \'team-run-root\'.' } is answered { state: 'failed', code: 'RUN_NOT_FOUND' } (autobyteus-533 AC-004, DEC-002)
+[22m[39mAgent Team WebSocket connected: session=059438c1-fdb3-4b83-8ab7-6aca90812ef1, run=team-run-root
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mSR-046: a stopped team run's view (stored mode), never restored to serve the view[2m > [22m[2ma live member's Stop result { accepted: false, code: 'RUN_NOT_FOUND', message: 'AgentRun \'m\' is not in root \'team-run-root\'.' } is answered { state: 'failed', code: 'RUN_NOT_FOUND' } (autobyteus-533 AC-004, DEC-002)
+[22m[39mClosed agent session 059438c1-fdb3-4b83-8ab7-6aca90812ef1
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mSR-046: a stopped team run's view (stored mode), never restored to serve the view[2m > [22m[2mSR-066 (ARCH-REV-039 note 1): a peer child's message and interrupt reach its node through its handle; the stopped team stays stopped
+[22m[39mCreated agent session 48e14aea-6d30-4091-888a-d2b009fd7aa4 for run team-run-root
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mSR-046: a stopped team run's view (stored mode), never restored to serve the view[2m > [22m[2mSR-066 (ARCH-REV-039 note 1): a peer child's message and interrupt reach its node through its handle; the stopped team stays stopped
+[22m[39mAgent Team WebSocket connected: session=48e14aea-6d30-4091-888a-d2b009fd7aa4, run=team-run-root
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mSR-046: a stopped team run's view (stored mode), never restored to serve the view[2m > [22m[2mSR-066 (ARCH-REV-039 note 1): a peer child's message and interrupt reach its node through its handle; the stopped team stays stopped
+[22m[39mClosed agent session 48e14aea-6d30-4091-888a-d2b009fd7aa4
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mSR-046: a stopped team run's view (stored mode), never restored to serve the view[2m > [22m[2ma member's message restores the team on that input: the view is live (one in-band snapshot, then followed) before the message is posted, so the run's events after it reach the view (SR-048)
+[22m[39mCreated agent session 83a7a0c0-61a9-475c-8d2a-e96edaa6a630 for run team-run-root
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mSR-046: a stopped team run's view (stored mode), never restored to serve the view[2m > [22m[2ma member's message restores the team on that input: the view is live (one in-band snapshot, then followed) before the message is posted, so the run's events after it reach the view (SR-048)
+[22m[39mAgent Team WebSocket connected: session=83a7a0c0-61a9-475c-8d2a-e96edaa6a630, run=team-run-root
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mSR-046: a stopped team run's view (stored mode), never restored to serve the view[2m > [22m[2ma member's message restores the team on that input: the view is live (one in-band snapshot, then followed) before the message is posted, so the run's events after it reach the view (SR-048)
+[22m[39mClosed agent session 83a7a0c0-61a9-475c-8d2a-e96edaa6a630
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mSR-046: a stopped team run's view (stored mode), never restored to serve the view[2m > [22m[2ma live team that stops: the same stream continues with a stored-mode snapshot; the view keeps its tree
+[22m[39mCreated agent session 814861e4-f2ac-45c7-b39d-6dfbe6b1f186 for run team-run-root
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mSR-046: a stopped team run's view (stored mode), never restored to serve the view[2m > [22m[2ma live team that stops: the same stream continues with a stored-mode snapshot; the view keeps its tree
+[22m[39mAgent Team WebSocket connected: session=814861e4-f2ac-45c7-b39d-6dfbe6b1f186, run=team-run-root
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mSR-046: a stopped team run's view (stored mode), never restored to serve the view[2m > [22m[2ma live team that stops: the same stream continues with a stored-mode snapshot; the view keeps its tree
+[22m[39mClosed agent session 814861e4-f2ac-45c7-b39d-6dfbe6b1f186
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mSR-046: a stopped team run's view (stored mode), never restored to serve the view[2m > [22m[2mSR-078 (CR-461-069, CR-461-073): the view connect asks the restore admission before reading the stored file: refused, it answers TEAM_RUN_STATE_PACKAGE_NOT_CATALOGED with its text and closes
+[22m[39mCreated agent session 3aa10dbc-771e-4e3a-a35a-ef2e7f1cc71b for run team-run-root
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mSR-046: a stopped team run's view (stored mode), never restored to serve the view[2m > [22m[2mSR-078 (CR-461-069, CR-461-073): the view connect asks the restore admission before reading the stored file: refused, it answers TEAM_RUN_STATE_PACKAGE_NOT_CATALOGED with its text and closes
+[22m[39mClosed agent session 3aa10dbc-771e-4e3a-a35a-ef2e7f1cc71b
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mSR-046: a stopped team run's view (stored mode), never restored to serve the view[2m > [22m[2mSR-078 (CR-461-069, CR-461-073): the view connect asks the restore admission before reading the stored file: refused, it answers TOKEN_USAGE_EXISTING_RUN_RESTORE_MIGRATION_REQUIRED with its text and closes
+[22m[39mCreated agent session 83009ef3-9f17-4ef0-81a3-429492133688 for run team-run-root
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mSR-046: a stopped team run's view (stored mode), never restored to serve the view[2m > [22m[2mSR-078 (CR-461-069, CR-461-073): the view connect asks the restore admission before reading the stored file: refused, it answers TOKEN_USAGE_EXISTING_RUN_RESTORE_MIGRATION_REQUIRED with its text and closes
+[22m[39mClosed agent session 83009ef3-9f17-4ef0-81a3-429492133688
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mSR-046: a stopped team run's view (stored mode), never restored to serve the view[2m > [22m[2mSR-078 (CR-461-069): an admitted run whose stored file cannot be parsed is answered as not restorable; the schema detail goes to the log only
+[22m[39mCreated agent session 5e744726-ea5e-4cc3-a3b0-a53f986e3d59 for run team-run-root
+
+[90mstderr[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mSR-046: a stopped team run's view (stored mode), never restored to serve the view[2m > [22m[2mSR-078 (CR-461-069): an admitted run whose stored file cannot be parsed is answered as not restorable; the schema detail goes to the log only
+[22m[39m[2026-12-29T09:15:11.878Z] [WARN] [agent-collaboration.root-restore] ROOT_NOT_RESTORABLE {
+  kind: 'Team run',
+  runId: 'team-run-root',
+  detail: 'team-run-v1: rootTeam.members[0].memberRouteKey is required'
+}
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mSR-046: a stopped team run's view (stored mode), never restored to serve the view[2m > [22m[2mSR-078 (CR-461-069): an admitted run whose stored file cannot be parsed is answered as not restorable; the schema detail goes to the log only
+[22m[39mClosed agent session 5e744726-ea5e-4cc3-a3b0-a53f986e3d59
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mSR-046: a stopped team run's view (stored mode), never restored to serve the view[2m > [22m[2mSR-078 (CR-461-069): the first message answers the admission's own reason code and text; nothing is restored or posted
+[22m[39mCreated agent session 020c5a39-8362-4921-a4e2-72b8a27ee98a for run team-run-root
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mSR-046: a stopped team run's view (stored mode), never restored to serve the view[2m > [22m[2mSR-078 (CR-461-069): the first message answers the admission's own reason code and text; nothing is restored or posted
+[22m[39mAgent Team WebSocket connected: session=020c5a39-8362-4921-a4e2-72b8a27ee98a, run=team-run-root
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mSR-046: a stopped team run's view (stored mode), never restored to serve the view[2m > [22m[2mSR-078 (CR-461-069): the first message answers the admission's own reason code and text; nothing is restored or posted
+[22m[39mClosed agent session 020c5a39-8362-4921-a4e2-72b8a27ee98a
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mSR-046: a stopped team run's view (stored mode), never restored to serve the view[2m > [22m[2ma run with no stored tree closes with TEAM_NOT_FOUND; disconnect stops following the run
+[22m[39mCreated agent session 925f3b0d-34bf-4fae-9af5-74d6572b82da for run team-run-root
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mSR-046: a stopped team run's view (stored mode), never restored to serve the view[2m > [22m[2ma run with no stored tree closes with TEAM_NOT_FOUND; disconnect stops following the run
+[22m[39mClosed agent session 925f3b0d-34bf-4fae-9af5-74d6572b82da
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mDS-15: the user's input to a member of a delegated team run whose Task is closed[2m > [22m[2ma stopped run is refused before it is restored: nothing registers, no snapshot or status follows, nothing is posted
+[22m[39mCreated agent session b871f828-a943-4484-8ab0-a18663639a29 for run team-run-root
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mDS-15: the user's input to a member of a delegated team run whose Task is closed[2m > [22m[2ma stopped run is refused before it is restored: nothing registers, no snapshot or status follows, nothing is posted
+[22m[39mAgent Team WebSocket connected: session=b871f828-a943-4484-8ab0-a18663639a29, run=team-run-root
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mDS-15: the user's input to a member of a delegated team run whose Task is closed[2m > [22m[2ma stopped run is refused before it is restored: nothing registers, no snapshot or status follows, nothing is posted
+[22m[39mClosed agent session b871f828-a943-4484-8ab0-a18663639a29
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mDS-15: the user's input to a member of a delegated team run whose Task is closed[2m > [22m[2man input is admitted once: a message with mentions and a Continue each check the fence and restore the run one time
+[22m[39mCreated agent session 72b494f1-dd87-4f4a-a019-f45c95662dbe for run team-run-root
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mDS-15: the user's input to a member of a delegated team run whose Task is closed[2m > [22m[2man input is admitted once: a message with mentions and a Continue each check the fence and restore the run one time
+[22m[39mAgent Team WebSocket connected: session=72b494f1-dd87-4f4a-a019-f45c95662dbe, run=team-run-root
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mDS-15: the user's input to a member of a delegated team run whose Task is closed[2m > [22m[2man input is admitted once: a message with mentions and a Continue each check the fence and restore the run one time
+[22m[39mClosed agent session 72b494f1-dd87-4f4a-a019-f45c95662dbe
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mDS-15: the user's input to a member of a delegated team run whose Task is closed[2m > [22m[2ma live run refuses the message and an approval; an interrupt still reaches it
+[22m[39mCreated agent session 3e7e0042-7f23-4c70-b89e-d2ea3844cfea for run team-run-root
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mDS-15: the user's input to a member of a delegated team run whose Task is closed[2m > [22m[2ma live run refuses the message and an approval; an interrupt still reaches it
+[22m[39mAgent Team WebSocket connected: session=3e7e0042-7f23-4c70-b89e-d2ea3844cfea, run=team-run-root
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mDS-15: the user's input to a member of a delegated team run whose Task is closed[2m > [22m[2ma live run refuses the message and an approval; an interrupt still reaches it
+[22m[39mClosed agent session 3e7e0042-7f23-4c70-b89e-d2ea3844cfea
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mDS-15: the user's input to a member of a delegated team run whose Task is closed[2m > [22m[2mafter the assigner reopens it, the user's message is posted
+[22m[39mCreated agent session 083aed08-5917-4863-9699-f5e44f754bd3 for run team-run-root
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mDS-15: the user's input to a member of a delegated team run whose Task is closed[2m > [22m[2mafter the assigner reopens it, the user's message is posted
+[22m[39mAgent Team WebSocket connected: session=083aed08-5917-4863-9699-f5e44f754bd3, run=team-run-root
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mDS-15: the user's input to a member of a delegated team run whose Task is closed[2m > [22m[2mafter the assigner reopens it, the user's message is posted
+[22m[39mClosed agent session 083aed08-5917-4863-9699-f5e44f754bd3
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mCR-461-070 (F-50): the user's message to a stopped delegated team run whose coordinator's saved conversation cannot be read[2m > [22m[2mis refused with base's text before the run is restored, sent as TEAM_SEND_MESSAGE_REJECTED
+[22m[39mCreated agent session 59ed017c-c4b4-4462-8f32-8c7afe8744a8 for run team-run-root
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mCR-461-070 (F-50): the user's message to a stopped delegated team run whose coordinator's saved conversation cannot be read[2m > [22m[2mis refused with base's text before the run is restored, sent as TEAM_SEND_MESSAGE_REJECTED
+[22m[39mAgent Team WebSocket connected: session=59ed017c-c4b4-4462-8f32-8c7afe8744a8, run=team-run-root
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mCR-461-070 (F-50): the user's message to a stopped delegated team run whose coordinator's saved conversation cannot be read[2m > [22m[2mis refused with base's text before the run is restored, sent as TEAM_SEND_MESSAGE_REJECTED
+[22m[39mClosed agent session 59ed017c-c4b4-4462-8f32-8c7afe8744a8
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mCR-461-070 (F-50): the user's message to a stopped delegated team run whose coordinator's saved conversation cannot be read[2m > [22m[2ma live run is not asked (nothing is restored)
+[22m[39mCreated agent session 6c1035e3-3336-49f5-b6ad-96b7d9491fd4 for run team-run-root
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mCR-461-070 (F-50): the user's message to a stopped delegated team run whose coordinator's saved conversation cannot be read[2m > [22m[2ma live run is not asked (nothing is restored)
+[22m[39mAgent Team WebSocket connected: session=6c1035e3-3336-49f5-b6ad-96b7d9491fd4, run=team-run-root
+
+[90mstdout[2m | tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts[2m > [22m[2mAgentTeamStreamHandler current root stream[2m > [22m[2mCR-461-070 (F-50): the user's message to a stopped delegated team run whose coordinator's saved conversation cannot be read[2m > [22m[2ma live run is not asked (nothing is restored)
+[22m[39mClosed agent session 6c1035e3-3336-49f5-b6ad-96b7d9491fd4
+
+ [32m✓[39m tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts [2m([22m[2m43 tests[22m[2m)[22m[32m 270[2mms[22m[39m
+[90mstdout[2m | tests/unit/remote-collaboration/remote-collaboration/team-remote-delegation.test.ts
+[22m[39mAgentFactory (Singleton) initialized.
+
+[90mstdout[2m | tests/unit/remote-collaboration/remote-collaboration/team-remote-delegation.test.ts[2m > [22m[2mremote delegation to a shared Agent Team, in process (autobyteus-247)[2m > [22m[2mAC-301: B creates the Team run with the back-link; A records the Team link; the work packet starts only the coordinator
+[22m[39mPlatform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-827-test-follow-ups/autobyteus-server-ts
+App data directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-827-test-follow-ups/autobyteus-server-ts/tests/.tmp/server-data
+
+[90mstdout[2m | tests/unit/remote-collaboration/remote-collaboration/team-remote-delegation.test.ts[2m > [22m[2mremote delegation to a shared Agent Team, in process (autobyteus-247)[2m > [22m[2mAC-301: B creates the Team run with the back-link; A records the Team link; the work packet starts only the coordinator
+[22m[39mCreating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-team-b-iBcz1H/temp_workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-team-b-iBcz1H/temp_workspace.
+
+[90mstdout[2m | tests/unit/remote-collaboration/remote-collaboration/team-remote-delegation.test.ts[2m > [22m[2mremote delegation to a shared Agent Team, in process (autobyteus-247)[2m > [22m[2mAC-301: B creates the Team run with the back-link; A records the Team link; the work packet starts only the coordinator
+[22m[39mCreated and registered workspace ID: agent_ws_d207159350744164b7b041dac372bbceeabc0628c865177f93b4586a601e384c
+
+[90mstdout[2m | tests/unit/remote-collaboration/remote-collaboration/team-remote-delegation.test.ts[2m > [22m[2mremote delegation to a shared Agent Team, in process (autobyteus-247)[2m > [22m[2mautobyteus-587 AC-001, AC-002: a Team's coordinator gets the delegation's files and a never-started member a message's file, each in its own member folder; a member's file reaches the delegator
+[22m[39mCreating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-team-b-lrnTSs/temp_workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-team-b-lrnTSs/temp_workspace.
+
+[90mstdout[2m | tests/unit/remote-collaboration/remote-collaboration/team-remote-delegation.test.ts[2m > [22m[2mremote delegation to a shared Agent Team, in process (autobyteus-247)[2m > [22m[2mautobyteus-587 AC-001, AC-002: a Team's coordinator gets the delegation's files and a never-started member a message's file, each in its own member folder; a member's file reaches the delegator
+[22m[39mCreated and registered workspace ID: agent_ws_45ac139d9c0491860f9d9540ff0783a13f407e8939d10c15247d838a2f21f85e
+
+[90mstdout[2m | tests/unit/remote-collaboration/remote-collaboration/team-remote-delegation.test.ts[2m > [22m[2mremote delegation to a shared Agent Team, in process (autobyteus-247)[2m > [22m[2mautobyteus-587 AC-001, AC-002: a Team's coordinator gets the delegation's files and a never-started member a message's file, each in its own member folder; a member's file reaches the delegator
+[22m[39mCreating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-team-b-lrnTSs/temp_workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-team-b-lrnTSs/temp_workspace.
+
+[90mstdout[2m | tests/unit/remote-collaboration/remote-collaboration/team-remote-delegation.test.ts[2m > [22m[2mremote delegation to a shared Agent Team, in process (autobyteus-247)[2m > [22m[2mautobyteus-587 AC-001, AC-002: a Team's coordinator gets the delegation's files and a never-started member a message's file, each in its own member folder; a member's file reaches the delegator
+[22m[39mReusing registered workspace ID: agent_ws_45ac139d9c0491860f9d9540ff0783a13f407e8939d10c15247d838a2f21f85e
+
+[90mstdout[2m | tests/unit/remote-collaboration/remote-collaboration/team-remote-delegation.test.ts[2m > [22m[2mremote delegation to a shared Agent Team, in process (autobyteus-247)[2m > [22m[2mautobyteus-587 AC-012 (DEC-009): a saved Task with a context file to a new Team copy on B (task_id + node) lands with the coordinator; another saved Task with a file to the existing copy (node, SR-011) too
+[22m[39mCreating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-team-b-JedTF0/temp_workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-team-b-JedTF0/temp_workspace.
+
+[90mstdout[2m | tests/unit/remote-collaboration/remote-collaboration/team-remote-delegation.test.ts[2m > [22m[2mremote delegation to a shared Agent Team, in process (autobyteus-247)[2m > [22m[2mautobyteus-587 AC-012 (DEC-009): a saved Task with a context file to a new Team copy on B (task_id + node) lands with the coordinator; another saved Task with a file to the existing copy (node, SR-011) too
+[22m[39mCreated and registered workspace ID: agent_ws_f13d666f4387f90e588805bd0c70f18d69f893bb3296e8d53479f0e1f28140df
+
+[90mstdout[2m | tests/unit/remote-collaboration/remote-collaboration/team-remote-delegation.test.ts[2m > [22m[2mremote delegation to a shared Agent Team, in process (autobyteus-247)[2m > [22m[2mautobyteus-587 AC-012 (DEC-009): a saved Task with a context file to a new Team copy on B (task_id + node) lands with the coordinator; another saved Task with a file to the existing copy (node, SR-011) too
+[22m[39mTASK_PEER_NOTICE_CONFIRMED {
+  execution: { teamRunId: [32m'studio_team_b'[39m },
+  nodeId: [32m'srv_node_b_000000000000000000000000000'[39m,
+  open: [33mtrue[39m
+}
+
+[90mstdout[2m | tests/unit/remote-collaboration/remote-collaboration/team-remote-delegation.test.ts[2m > [22m[2mremote delegation to a shared Agent Team, in process (autobyteus-247)[2m > [22m[2mAC-303: the delegator and any member message each other by run ID; a never-started member starts; others are refused
+[22m[39mCreating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-team-b-5t15og/temp_workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-team-b-5t15og/temp_workspace.
+
+[90mstdout[2m | tests/unit/remote-collaboration/remote-collaboration/team-remote-delegation.test.ts[2m > [22m[2mremote delegation to a shared Agent Team, in process (autobyteus-247)[2m > [22m[2mAC-303: the delegator and any member message each other by run ID; a never-started member starts; others are refused
+[22m[39mCreated and registered workspace ID: agent_ws_031f018ec780a5f156d196a4dcffc02a3fb22f7f27037e72777a11cb8057737a
+
+[90mstdout[2m | tests/unit/remote-collaboration/remote-collaboration/team-remote-delegation.test.ts[2m > [22m[2mremote delegation to a shared Agent Team, in process (autobyteus-247)[2m > [22m[2mAC-303: the delegator and any member message each other by run ID; a never-started member starts; others are refused
+[22m[39mCreating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-team-b-5t15og/temp_workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-team-b-5t15og/temp_workspace.
+
+[90mstdout[2m | tests/unit/remote-collaboration/remote-collaboration/team-remote-delegation.test.ts[2m > [22m[2mremote delegation to a shared Agent Team, in process (autobyteus-247)[2m > [22m[2mAC-303: the delegator and any member message each other by run ID; a never-started member starts; others are refused
+[22m[39mReusing registered workspace ID: agent_ws_031f018ec780a5f156d196a4dcffc02a3fb22f7f27037e72777a11cb8057737a
+
+[90mstdout[2m | tests/unit/remote-collaboration/remote-collaboration/team-remote-delegation.test.ts[2m > [22m[2mremote delegation to a shared Agent Team, in process (autobyteus-247)[2m > [22m[2mAC-305: closing the Task on A refuses messages to and from the remote Team at once, both ways
+[22m[39mCreating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-team-b-QtLfCR/temp_workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-team-b-QtLfCR/temp_workspace.
+
+[90mstdout[2m | tests/unit/remote-collaboration/remote-collaboration/team-remote-delegation.test.ts[2m > [22m[2mremote delegation to a shared Agent Team, in process (autobyteus-247)[2m > [22m[2mAC-305: closing the Task on A refuses messages to and from the remote Team at once, both ways
+[22m[39mCreated and registered workspace ID: agent_ws_a35d67eba25db834b059ce953ddcf5bf5c65ab27a96a6636e4f2d1ca06f7e28b
+
+[90mstdout[2m | tests/unit/remote-collaboration/remote-collaboration/team-remote-delegation.test.ts[2m > [22m[2mremote delegation to a shared Agent Team, in process (autobyteus-247)[2m > [22m[2mAC-304: the idle Team shuts down quietly; after B and A restart, a follow-up restores it and the reply wakes the delegator
+[22m[39mCreating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-team-b-JywnIO/temp_workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-team-b-JywnIO/temp_workspace.
+
+[90mstdout[2m | tests/unit/remote-collaboration/remote-collaboration/team-remote-delegation.test.ts[2m > [22m[2mremote delegation to a shared Agent Team, in process (autobyteus-247)[2m > [22m[2mAC-304: the idle Team shuts down quietly; after B and A restart, a follow-up restores it and the reply wakes the delegator
+[22m[39mCreated and registered workspace ID: agent_ws_e8d5411accd7766507d3bdf63cc8038502813b18be57104ee5041e4cd822508e
+
+[90mstdout[2m | tests/unit/remote-collaboration/remote-collaboration/team-remote-delegation.test.ts[2m > [22m[2mremote delegation to a shared Agent Team, in process (autobyteus-247)[2m > [22m[2mAC-304: the idle Team shuts down quietly; after B and A restart, a follow-up restores it and the reply wakes the delegator
+[22m[39mCreating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-team-b-JywnIO/temp_workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-team-b-JywnIO/temp_workspace.
+
+[90mstdout[2m | tests/unit/remote-collaboration/remote-collaboration/team-remote-delegation.test.ts[2m > [22m[2mremote delegation to a shared Agent Team, in process (autobyteus-247)[2m > [22m[2mAC-304: the idle Team shuts down quietly; after B and A restart, a follow-up restores it and the reply wakes the delegator
+[22m[39mReusing registered workspace ID: agent_ws_e8d5411accd7766507d3bdf63cc8038502813b18be57104ee5041e4cd822508e
+
+[90mstdout[2m | tests/unit/remote-collaboration/remote-collaboration/team-remote-delegation.test.ts[2m > [22m[2mremote delegation to a shared Agent Team, in process (autobyteus-247)[2m > [22m[2mN-303: an inactive Team root is checked against its stored links before a restore; an unlinked sender restores nothing
+[22m[39mCreating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-team-b-Y25Z5r/temp_workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-team-b-Y25Z5r/temp_workspace.
+
+[90mstdout[2m | tests/unit/remote-collaboration/remote-collaboration/team-remote-delegation.test.ts[2m > [22m[2mremote delegation to a shared Agent Team, in process (autobyteus-247)[2m > [22m[2mN-303: an inactive Team root is checked against its stored links before a restore; an unlinked sender restores nothing
+[22m[39mCreated and registered workspace ID: agent_ws_b266e2d8a575875f36d2e0a43d2ba539c3392c75dfa78c4d431ac3496066443a
+
+[90mstdout[2m | tests/unit/remote-collaboration/remote-collaboration/team-remote-delegation.test.ts[2m > [22m[2mautobyteus-591: a closed Task's remote Team stops on its node; a follow-up Task brings it back, in process[2m > [22m[2mAC-001, AC-002: closing the Task on A stops the whole Team on B, a working member included; B records it and A's notice is no longer owed
+[22m[39mCreating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-team-b-yE9Ag5/temp_workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-team-b-yE9Ag5/temp_workspace.
+
+[90mstdout[2m | tests/unit/remote-collaboration/remote-collaboration/team-remote-delegation.test.ts[2m > [22m[2mautobyteus-591: a closed Task's remote Team stops on its node; a follow-up Task brings it back, in process[2m > [22m[2mAC-001, AC-002: closing the Task on A stops the whole Team on B, a working member included; B records it and A's notice is no longer owed
+[22m[39mCreated and registered workspace ID: agent_ws_7900c5fffdde4ba1228cf20f918cf14e6dfaf090d9078118ed1a72bfc36fdea8
+
+[90mstdout[2m | tests/unit/remote-collaboration/remote-collaboration/team-remote-delegation.test.ts[2m > [22m[2mautobyteus-591: a closed Task's remote Team stops on its node; a follow-up Task brings it back, in process[2m > [22m[2mAC-001, AC-002: closing the Task on A stops the whole Team on B, a working member included; B records it and A's notice is no longer owed
+[22m[39mCreating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-team-b-yE9Ag5/temp_workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-team-b-yE9Ag5/temp_workspace.
+
+[90mstdout[2m | tests/unit/remote-collaboration/remote-collaboration/team-remote-delegation.test.ts[2m > [22m[2mautobyteus-591: a closed Task's remote Team stops on its node; a follow-up Task brings it back, in process[2m > [22m[2mAC-001, AC-002: closing the Task on A stops the whole Team on B, a working member included; B records it and A's notice is no longer owed
+[22m[39mReusing registered workspace ID: agent_ws_7900c5fffdde4ba1228cf20f918cf14e6dfaf090d9078118ed1a72bfc36fdea8
+
+[90mstdout[2m | tests/unit/remote-collaboration/remote-collaboration/team-remote-delegation.test.ts[2m > [22m[2mautobyteus-591: a closed Task's remote Team stops on its node; a follow-up Task brings it back, in process[2m > [22m[2mAC-001, AC-002: closing the Task on A stops the whole Team on B, a working member included; B records it and A's notice is no longer owed
+[22m[39mTASK_PEER_NOTICE_CONFIRMED {
+  execution: { teamRunId: [32m'studio_team_b'[39m },
+  nodeId: [32m'srv_node_b_000000000000000000000000000'[39m,
+  open: [33mfalse[39m
+}
+
+[90mstdout[2m | tests/unit/remote-collaboration/remote-collaboration/team-remote-delegation.test.ts[2m > [22m[2mautobyteus-591: a closed Task's remote Team stops on its node; a follow-up Task brings it back, in process[2m > [22m[2mAC-001, AC-002: closing the Task on A stops the whole Team on B, a working member included; B records it and A's notice is no longer owed
+[22m[39mTASK_PEER_NOTICE_CONFIRMED {
+  execution: { teamRunId: [32m'studio_team_b'[39m },
+  nodeId: [32m'srv_node_b_000000000000000000000000000'[39m,
+  open: [33mfalse[39m
+}
+
+[90mstdout[2m | tests/unit/remote-collaboration/remote-collaboration/team-remote-delegation.test.ts[2m > [22m[2mautobyteus-591: a closed Task's remote Team stops on its node; a follow-up Task brings it back, in process[2m > [22m[2mAC-007: a follow-up Task for the stopped Team: A tells B it is open, then its coordinator gets the work over the link; B lists it again
+[22m[39mCreating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-team-b-LRs6uQ/temp_workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-team-b-LRs6uQ/temp_workspace.
+
+[90mstdout[2m | tests/unit/remote-collaboration/remote-collaboration/team-remote-delegation.test.ts[2m > [22m[2mautobyteus-591: a closed Task's remote Team stops on its node; a follow-up Task brings it back, in process[2m > [22m[2mAC-007: a follow-up Task for the stopped Team: A tells B it is open, then its coordinator gets the work over the link; B lists it again
+[22m[39mCreated and registered workspace ID: agent_ws_cfd3fed4302bf77081c7551a5dc52d5ca355f9b31c240daeccdf19f32cc5392b
+
+[90mstdout[2m | tests/unit/remote-collaboration/remote-collaboration/team-remote-delegation.test.ts[2m > [22m[2mautobyteus-591: a closed Task's remote Team stops on its node; a follow-up Task brings it back, in process[2m > [22m[2mAC-007: a follow-up Task for the stopped Team: A tells B it is open, then its coordinator gets the work over the link; B lists it again
+[22m[39mTASK_PEER_NOTICE_CONFIRMED {
+  execution: { teamRunId: [32m'studio_team_b'[39m },
+  nodeId: [32m'srv_node_b_000000000000000000000000000'[39m,
+  open: [33mfalse[39m
+}
+
+[90mstdout[2m | tests/unit/remote-collaboration/remote-collaboration/team-remote-delegation.test.ts[2m > [22m[2mautobyteus-591: a closed Task's remote Team stops on its node; a follow-up Task brings it back, in process[2m > [22m[2mAC-007: a follow-up Task for the stopped Team: A tells B it is open, then its coordinator gets the work over the link; B lists it again
+[22m[39mTASK_PEER_NOTICE_CONFIRMED {
+  execution: { teamRunId: [32m'studio_team_b'[39m },
+  nodeId: [32m'srv_node_b_000000000000000000000000000'[39m,
+  open: [33mtrue[39m
+}
+
+[90mstdout[2m | tests/unit/remote-collaboration/remote-collaboration/team-remote-delegation.test.ts[2m > [22m[2mautobyteus-591: a closed Task's remote Team stops on its node; a follow-up Task brings it back, in process[2m > [22m[2mAC-007: a follow-up Task for the stopped Team: A tells B it is open, then its coordinator gets the work over the link; B lists it again
+[22m[39mCreating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-team-b-LRs6uQ/temp_workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-team-b-LRs6uQ/temp_workspace.
+
+[90mstdout[2m | tests/unit/remote-collaboration/remote-collaboration/team-remote-delegation.test.ts[2m > [22m[2mautobyteus-591: a closed Task's remote Team stops on its node; a follow-up Task brings it back, in process[2m > [22m[2mAC-007: a follow-up Task for the stopped Team: A tells B it is open, then its coordinator gets the work over the link; B lists it again
+[22m[39mReusing registered workspace ID: agent_ws_cfd3fed4302bf77081c7551a5dc52d5ca355f9b31c240daeccdf19f32cc5392b
+
+[90mstdout[2m | tests/unit/remote-collaboration/remote-collaboration/team-remote-delegation.test.ts[2m > [22m[2mautobyteus-591: a closed Task's remote Team stops on its node; a follow-up Task brings it back, in process[2m > [22m[2mAC-007 (DN-9): after the reopen, the assigner's message to the stopped Team's coordinator reopens A's entry, tells B open, then wakes the Team
+[22m[39mCreating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-team-b-ZTsrMW/temp_workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-team-b-ZTsrMW/temp_workspace.
+
+[90mstdout[2m | tests/unit/remote-collaboration/remote-collaboration/team-remote-delegation.test.ts[2m > [22m[2mautobyteus-591: a closed Task's remote Team stops on its node; a follow-up Task brings it back, in process[2m > [22m[2mAC-007 (DN-9): after the reopen, the assigner's message to the stopped Team's coordinator reopens A's entry, tells B open, then wakes the Team
+[22m[39mCreated and registered workspace ID: agent_ws_a23f8629bcc58ad075b120d09462872796aea53bf715aa3174a587e1b3f54d8c
+
+[90mstdout[2m | tests/unit/remote-collaboration/remote-collaboration/team-remote-delegation.test.ts[2m > [22m[2mautobyteus-591: a closed Task's remote Team stops on its node; a follow-up Task brings it back, in process[2m > [22m[2mAC-007 (DN-9): after the reopen, the assigner's message to the stopped Team's coordinator reopens A's entry, tells B open, then wakes the Team
+[22m[39mTASK_PEER_NOTICE_CONFIRMED {
+  execution: { teamRunId: [32m'studio_team_b'[39m },
+  nodeId: [32m'srv_node_b_000000000000000000000000000'[39m,
+  open: [33mfalse[39m
+}
+
+[90mstdout[2m | tests/unit/remote-collaboration/remote-collaboration/team-remote-delegation.test.ts[2m > [22m[2mautobyteus-591: a closed Task's remote Team stops on its node; a follow-up Task brings it back, in process[2m > [22m[2mAC-007 (DN-9): after the reopen, the assigner's message to the stopped Team's coordinator reopens A's entry, tells B open, then wakes the Team
+[22m[39mTASK_PEER_NOTICE_CONFIRMED {
+  execution: { teamRunId: [32m'studio_team_b'[39m },
+  nodeId: [32m'srv_node_b_000000000000000000000000000'[39m,
+  open: [33mtrue[39m
+}
+
+[90mstdout[2m | tests/unit/remote-collaboration/remote-collaboration/team-remote-delegation.test.ts[2m > [22m[2mautobyteus-591: a closed Task's remote Team stops on its node; a follow-up Task brings it back, in process[2m > [22m[2mAC-007 (DN-9): after the reopen, the assigner's message to the stopped Team's coordinator reopens A's entry, tells B open, then wakes the Team
+[22m[39mCreating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-team-b-ZTsrMW/temp_workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-team-b-ZTsrMW/temp_workspace.
+
+[90mstdout[2m | tests/unit/remote-collaboration/remote-collaboration/team-remote-delegation.test.ts[2m > [22m[2mautobyteus-591: a closed Task's remote Team stops on its node; a follow-up Task brings it back, in process[2m > [22m[2mAC-007 (DN-9): after the reopen, the assigner's message to the stopped Team's coordinator reopens A's entry, tells B open, then wakes the Team
+[22m[39mReusing registered workspace ID: agent_ws_a23f8629bcc58ad075b120d09462872796aea53bf715aa3174a587e1b3f54d8c
+
+[90mstdout[2m | tests/unit/remote-collaboration/remote-collaboration/team-remote-delegation.test.ts[2m > [22m[2mautobyteus-591: a closed Task's remote Team stops on its node; a follow-up Task brings it back, in process[2m > [22m[2ma follow-up Task while B is unreachable: the open notice stays owed and the work is not delivered
+[22m[39mCreating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-team-b-U6ZKK9/temp_workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-team-b-U6ZKK9/temp_workspace.
+
+[90mstdout[2m | tests/unit/remote-collaboration/remote-collaboration/team-remote-delegation.test.ts[2m > [22m[2mautobyteus-591: a closed Task's remote Team stops on its node; a follow-up Task brings it back, in process[2m > [22m[2ma follow-up Task while B is unreachable: the open notice stays owed and the work is not delivered
+[22m[39mCreated and registered workspace ID: agent_ws_3148965bb4f968054a4484b6c399fbfef306e82af700735d60d7b6c9590b0b86
+
+[90mstdout[2m | tests/unit/remote-collaboration/remote-collaboration/team-remote-delegation.test.ts[2m > [22m[2mautobyteus-591: a closed Task's remote Team stops on its node; a follow-up Task brings it back, in process[2m > [22m[2ma follow-up Task while B is unreachable: the open notice stays owed and the work is not delivered
+[22m[39mTASK_PEER_NOTICE_CONFIRMED {
+  execution: { teamRunId: [32m'studio_team_b'[39m },
+  nodeId: [32m'srv_node_b_000000000000000000000000000'[39m,
+  open: [33mfalse[39m
+}
+
+[90mstderr[2m | tests/unit/remote-collaboration/remote-collaboration/team-remote-delegation.test.ts[2m > [22m[2mautobyteus-591: a closed Task's remote Team stops on its node; a follow-up Task brings it back, in process[2m > [22m[2ma follow-up Task while B is unreachable: the open notice stays owed and the work is not delivered
+[22m[39mTASK_PEER_NOTICE_OWED {
+  execution: { teamRunId: [32m'studio_team_b'[39m },
+  nodeId: [32m'srv_node_b_000000000000000000000000000'[39m,
+  open: [33mtrue[39m,
+  code: [32m'PEER_UNREACHABLE'[39m,
+  reason: [32m'Node "docker" could not be reached (fetch failed).'[39m
+}
+
+[90mstdout[2m | tests/unit/remote-collaboration/remote-collaboration/team-remote-delegation.test.ts[2m > [22m[2mautobyteus-591: a closed Task's remote Team stops on its node; a follow-up Task brings it back, in process[2m > [22m[2ma follow-up Task while B is unreachable: the open notice stays owed and the work is not delivered
+[22m[39mTASK_PEER_NOTICE_CONFIRMED {
+  execution: { teamRunId: [32m'studio_team_b'[39m },
+  nodeId: [32m'srv_node_b_000000000000000000000000000'[39m,
+  open: [33mtrue[39m
+}
+
+[90mstdout[2m | tests/unit/remote-collaboration/remote-collaboration/team-remote-delegation.test.ts[2m > [22m[2mdiscovery, then delegation, in process (autobyteus-261 AC-402, AC-408)[2m > [22m[2mA lists its peers, lists B's offer and delegates to the listed Team without being told its address
+[22m[39mCreating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-team-b-z6l7VI/temp_workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-team-b-z6l7VI/temp_workspace.
+
+[90mstdout[2m | tests/unit/remote-collaboration/remote-collaboration/team-remote-delegation.test.ts[2m > [22m[2mdiscovery, then delegation, in process (autobyteus-261 AC-402, AC-408)[2m > [22m[2mA lists its peers, lists B's offer and delegates to the listed Team without being told its address
+[22m[39mCreated and registered workspace ID: agent_ws_a0a5f06ad6ea610973ffe02fb31967285c35be39a64a40363ff8723b1c21e453
+
+[90mstdout[2m | tests/unit/remote-collaboration/remote-collaboration/team-remote-delegation.test.ts[2m > [22m[2mDS-004: a peer-started Team root's quiet idle shutdown (AR-301)[2m > [22m[2mall members quiet for the grace period: the root ends, keeping its package (no member interrupted)
+[22m[39mCreating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-team-b-lTGS25/temp_workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-team-b-lTGS25/temp_workspace.
+
+[90mstdout[2m | tests/unit/remote-collaboration/remote-collaboration/team-remote-delegation.test.ts[2m > [22m[2mDS-004: a peer-started Team root's quiet idle shutdown (AR-301)[2m > [22m[2mall members quiet for the grace period: the root ends, keeping its package (no member interrupted)
+[22m[39mCreated and registered workspace ID: agent_ws_3aa17f147a6a2bc1bd08fb1414a55c0af5f3024bd91422590a2d981a778e9e79
+
+[90mstdout[2m | tests/unit/remote-collaboration/remote-collaboration/team-remote-delegation.test.ts[2m > [22m[2mDS-004: a peer-started Team root's quiet idle shutdown (AR-301)[2m > [22m[2ma member that is not quiet (waiting for tool approval, or a running background task) keeps the whole Team; its end re-arms
+[22m[39mCreating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-team-b-3Ea5Ed/temp_workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-team-b-3Ea5Ed/temp_workspace.
+
+[90mstdout[2m | tests/unit/remote-collaboration/remote-collaboration/team-remote-delegation.test.ts[2m > [22m[2mDS-004: a peer-started Team root's quiet idle shutdown (AR-301)[2m > [22m[2ma member that is not quiet (waiting for tool approval, or a running background task) keeps the whole Team; its end re-arms
+[22m[39mCreated and registered workspace ID: agent_ws_cec49d44f0e79a5b4ec4936935ea1bd670cb4aeda8c65b0c95b6a1395455dfc3
+
+[90mstdout[2m | tests/unit/remote-collaboration/remote-collaboration/team-remote-delegation.test.ts[2m > [22m[2mDS-004: a peer-started Team root's quiet idle shutdown (AR-301)[2m > [22m[2ma message during the grace period cancels it: the member runs, and the grace starts again when it is idle
+[22m[39mCreating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-team-b-dKxoEc/temp_workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-team-b-dKxoEc/temp_workspace.
+
+[90mstdout[2m | tests/unit/remote-collaboration/remote-collaboration/team-remote-delegation.test.ts[2m > [22m[2mDS-004: a peer-started Team root's quiet idle shutdown (AR-301)[2m > [22m[2ma message during the grace period cancels it: the member runs, and the grace starts again when it is idle
+[22m[39mCreated and registered workspace ID: agent_ws_e08a34c5d37b015c9199753141bab8a6dd8e5795cd6822a786ddd55d061e4c74
+
+[90mstdout[2m | tests/unit/remote-collaboration/remote-collaboration/team-remote-delegation.test.ts[2m > [22m[2mDS-004: a peer-started Team root's quiet idle shutdown (AR-301)[2m > [22m[2mCR-461-061 (F-43, DTL-005): a member in error (the run's open work) does not keep the Team, as base's task Team; a local Team run (no back-link) has no idle shutdown at all
+[22m[39mCreating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-team-b-tujRwW/temp_workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/remote-team-b-tujRwW/temp_workspace.
+
+[90mstdout[2m | tests/unit/remote-collaboration/remote-collaboration/team-remote-delegation.test.ts[2m > [22m[2mDS-004: a peer-started Team root's quiet idle shutdown (AR-301)[2m > [22m[2mCR-461-061 (F-43, DTL-005): a member in error (the run's open work) does not keep the Team, as base's task Team; a local Team run (no back-link) has no idle shutdown at all
+[22m[39mCreated and registered workspace ID: agent_ws_d78d9ee0c977c062d6e4d3bf4ec317d5b2763a233236880c59bb95ad42934c95
+
+ [32m✓[39m tests/unit/remote-collaboration/remote-collaboration/team-remote-delegation.test.ts [2m([22m[2m16 tests[22m[2m)[22m[33m 1225[2mms[22m[39m
+ [32m✓[39m tests/unit/remote-collaboration/remote-collaboration/peer-pairing.test.ts [2m([22m[2m39 tests[22m[2m)[22m[33m 399[2mms[22m[39m
+ [32m✓[39m tests/unit/remote-collaboration/remote-collaboration/peer-client.test.ts [2m([22m[2m25 tests[22m[2m)[22m[32m 67[2mms[22m[39m
+[90mstdout[2m | tests/unit/remote-collaboration/remote-collaboration/running-agents-messaging.test.ts
+[22m[39mAgentFactory (Singleton) initialized.
+
+ [32m✓[39m tests/unit/remote-collaboration/remote-collaboration/running-agents-messaging.test.ts [2m([22m[2m9 tests[22m[2m)[22m[33m 321[2mms[22m[39m
+ [32m✓[39m tests/unit/remote-collaboration/remote-collaboration/peer-gateway.test.ts [2m([22m[2m18 tests[22m[2m)[22m[32m 16[2mms[22m[39m
+ [32m✓[39m tests/unit/remote-collaboration/remote-collaboration/remote-delegation-receiver.test.ts [2m([22m[2m16 tests[22m[2m)[22m[32m 19[2mms[22m[39m
+ [32m✓[39m tests/unit/remote-collaboration/remote-collaboration/peer-connector.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 114[2mms[22m[39m
+ [32m✓[39m tests/unit/remote-collaboration/remote-collaboration/remote-message-receiver.test.ts [2m([22m[2m16 tests[22m[2m)[22m[32m 11[2mms[22m[39m
+ [32m✓[39m tests/unit/remote-collaboration/remote-collaboration/received-files.test.ts [2m([22m[2m14 tests[22m[2m)[22m[33m 460[2mms[22m[39m
+ [32m✓[39m tests/unit/remote-collaboration/remote-collaboration/extension-channel.test.ts [2m([22m[2m25 tests[22m[2m)[22m[32m 19[2mms[22m[39m
+[90mstdout[2m | tests/unit/remote-collaboration/remote-collaboration/remote-messaging-owners.test.ts
+[22m[39mAgentFactory (Singleton) initialized.
+
+ [32m✓[39m tests/unit/remote-collaboration/remote-collaboration/remote-messaging-owners.test.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 9[2mms[22m[39m
+ [32m✓[39m tests/unit/remote-collaboration/remote-collaboration/run-agent-access.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 13[2mms[22m[39m
+ [32m✓[39m tests/unit/remote-collaboration/remote-collaboration/peer-directory.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 157[2mms[22m[39m
+[90mstdout[2m | tests/unit/remote-collaboration/remote-collaboration/remote-run-view-provider.test.ts
+[22m[39mAgentFactory (Singleton) initialized.
+
+ [32m✓[39m tests/unit/remote-collaboration/remote-collaboration/remote-run-view-provider.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 10[2mms[22m[39m
+[90mstdout[2m | tests/unit/remote-collaboration/remote-collaboration/remote-team-run-starter.test.ts
+[22m[39mAgentFactory (Singleton) initialized.
+
+ [32m✓[39m tests/unit/remote-collaboration/remote-collaboration/remote-team-run-starter.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 13[2mms[22m[39m
+[90mstdout[2m | tests/unit/remote-collaboration/remote-collaboration/peer-run-members.test.ts
+[22m[39mAgentFactory (Singleton) initialized.
+
+ [32m✓[39m tests/unit/remote-collaboration/remote-collaboration/peer-run-members.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 119[2mms[22m[39m
+ [32m✓[39m tests/unit/remote-collaboration/remote-collaboration/remote-message-view-sequence.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 12[2mms[22m[39m
+[90mstdout[2m | tests/unit/remote-collaboration/remote-collaboration/peer-run-views-client.test.ts[2m > [22m[2mPeerClient run views (autobyteus-278)[2m > [22m[2mN-401: an observation accepts frames only after the first frame names the pinned node; close() ends it silently
+[22m[39mAn observation frame from node 'docker' was not readable; it was dropped.
+
+ [32m✓[39m tests/unit/remote-collaboration/remote-collaboration/peer-run-views-client.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 99[2mms[22m[39m
+ [32m✓[39m tests/unit/remote-collaboration/remote-collaboration/closed-delegations.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 271[2mms[22m[39m
+ [32m✓[39m tests/unit/remote-collaboration/remote-collaboration/peer-node-discovery.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 165[2mms[22m[39m
+ [32m✓[39m tests/unit/remote-collaboration/remote-collaboration/peer-runs.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m tests/unit/remote-collaboration/remote-collaboration/private-network-reachability.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 10[2mms[22m[39m
+[90mstdout[2m | tests/unit/agent-collaboration/execution/services/root-restore-admission.test.ts
+[22m[39mAgentFactory (Singleton) initialized.
+
+[90mstderr[2m | tests/unit/agent-collaboration/execution/services/root-restore-admission.test.ts[2m > [22m[2mthe restore admission of a stopped team or org root (SR-078, CR-461-069)[2m > [22m[2man org root: the catalog's reason; a restore failing after admission is not restorable
+[22m[39m[2026-12-29T09:15:25.244Z] [WARN] [agent-collaboration.root-restore] ROOT_NOT_RESTORABLE {
+  kind: 'AgentOrg run',
+  runId: 'org',
+  detail: 'team-run-v1: rootTeam.members[0].memberRouteKey is required'
+}
+
+ [31m❯[39m tests/unit/agent-collaboration/execution/services/root-restore-admission.test.ts [2m([22m[2m6 tests[22m[2m | [22m[31m4 failed[39m[2m)[22m[32m 11[2mms[22m[39m
+[31m     [31m×[31m keeps 'NO_KEY_IN_USE' with the owner's Team restore refusal[39m[32m 5[2mms[22m[39m
+[31m     [31m×[31m keeps 'KEY_REJECTED_BY_PROVIDER' with the owner's Team restore refusal[39m[32m 1[2mms[22m[39m
+     [32m✓[39m a team root: base's token-usage reason first, then the catalog's; nothing is read when admitted[32m 1[2mms[22m[39m
+[31m     [31m×[31m a team root's first input: refused by admission with its reason, nothing restored; a restore failing after admission is not restorable, no schema text[39m[32m 1[2mms[22m[39m
+[31m     [31m×[31m CR-461-083 (F-65): a damaged stored file is the reason, in plain words, with what to do; the parser's text stays in the log[39m[32m 0[2mms[22m[39m
+     [32m✓[39m an org root: the catalog's reason; a restore failing after admission is not restorable[32m 3[2mms[22m[39m
+ [32m✓[39m tests/unit/services/agent-streaming/teams/team-execution-view-projector.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m tests/unit/remote-collaboration/remote-collaboration/remote-catalog-lister.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m tests/unit/remote-collaboration/remote-collaboration/peer-store.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 42[2mms[22m[39m
+[90mstdout[2m | tests/unit/remote-collaboration/remote-collaboration/peer-agent-stream.test.ts
+[22m[39mAgentFactory (Singleton) initialized.
+
+ [32m✓[39m tests/unit/remote-collaboration/remote-collaboration/peer-agent-stream.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m tests/unit/remote-collaboration/remote-collaboration/pairing-settings-resolver.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+ [32m✓[39m tests/unit/services/agent-streaming/teams/team-org-view-base-shapes.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+ [32m✓[39m tests/unit/remote-collaboration/remote-collaboration/peer-node-offer-resolver.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+ [32m✓[39m tests/unit/remote-collaboration/remote-collaboration/peer-started-run-launches.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 45[2mms[22m[39m
+ [32m✓[39m tests/unit/services/agent-streaming/teams/team-tool-approval-command-handler.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+ [32m✓[39m tests/unit/remote-collaboration/remote-collaboration/transport-failure-reason.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 2[2mms[22m[39m
+ [32m✓[39m tests/unit/agent-team-execution/services/team-member-input-event-builder.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 2[2mms[22m[39m
+ [32m✓[39m tests/unit/remote-collaboration/remote-collaboration/remote-child-output-projection.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 2[2mms[22m[39m
+ [32m✓[39m tests/unit/remote-collaboration/remote-collaboration/available-agent-runtimes-answer.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 3[2mms[22m[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 4 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m tests/unit/agent-collaboration/execution/services/root-restore-admission.test.ts[2m > [22mthe restore admission of a stopped team or org root (SR-078, CR-461-069)[2m > [22mkeeps 'NO_KEY_IN_USE' with the owner's Team restore refusal
+[41m[1m FAIL [22m[49m tests/unit/agent-collaboration/execution/services/root-restore-admission.test.ts[2m > [22mthe restore admission of a stopped team or org root (SR-078, CR-461-069)[2m > [22mkeeps 'KEY_REJECTED_BY_PROVIDER' with the owner's Team restore refusal
+[31m[1mAssertionError[22m: promise rejected "TypeError: this.manager.getActiveTeamRun …" instead of resolving[39m
+[36m [2m❯[22m tests/unit/agent-collaboration/execution/services/root-restore-admission.test.ts:[2m40:49[22m[39m
+    [90m 38|[39m   it.each(keyProblems)("keeps $problem with the owner's Team restore r…
+    [90m 39|[39m     const { service } = teams({ restore: async () => { throw wrappedRe…
+    [90m 40|[39m     [35mawait[39m [34mexpect[39m(service[33m.[39m[34mrestoreForInput[39m([32m"team"[39m))[33m.[39mresolves[33m.[39m[34mtoEqual[39m({
+    [90m   |[39m                                                 [31m^[39m
+    [90m 41|[39m       accepted: false, code: "TEAM_RUN_NOT_RESTORABLE", message: keyPr…
+    [90m 42|[39m     })[33m;[39m
+
+[31m[1mCaused by: TypeError[22m: this.manager.getActiveTeamRun is not a function[39m
+[36m [2m❯[22m TeamRunService.getActiveTeamRun src/agent-team-execution/services/team-run-service.ts:[2m279:25[22m[39m
+[90m [2m❯[22m TeamRunService.restoreForInput src/agent-team-execution/services/team-run-service.ts:[2m266:25[22m[39m
+[90m [2m❯[22m tests/unit/agent-collaboration/execution/services/root-restore-admission.test.ts:[2m40:26[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/unit/agent-collaboration/execution/services/root-restore-admission.test.ts[2m > [22mthe restore admission of a stopped team or org root (SR-078, CR-461-069)[2m > [22ma team root's first input: refused by admission with its reason, nothing restored; a restore failing after admission is not restorable, no schema text
+[31m[1mAssertionError[22m: promise rejected "TypeError: this.manager.getActiveTeamRun …" instead of resolving[39m
+[36m [2m❯[22m tests/unit/agent-collaboration/execution/services/root-restore-admission.test.ts:[2m57:57[22m[39m
+    [90m 55|[39m   it("a team root's first input: refused by admission with its reason,…
+    [90m 56|[39m     [35mconst[39m refused [33m=[39m [34mteams[39m({ cataloged[33m:[39m [35mfalse[39m })[33m;[39m
+    [90m 57|[39m     await expect(refused.service.restoreForInput("team")).resolves.toM…
+    [90m   |[39m                                                         [31m^[39m
+    [90m 58|[39m     [34mexpect[39m(refused[33m.[39mmanager[33m.[39mrestoreTeamRun)[33m.[39mnot[33m.[39m[34mtoHaveBeenCalled[39m()[33m;[39m
+    [90m 59|[39m     const broken = teams({ restore: async () => { throw SCHEMA_ERROR; …
+
+[31m[1mCaused by: TypeError[22m: this.manager.getActiveTeamRun is not a function[39m
+[36m [2m❯[22m TeamRunService.getActiveTeamRun src/agent-team-execution/services/team-run-service.ts:[2m279:25[22m[39m
+[90m [2m❯[22m TeamRunService.restoreForInput src/agent-team-execution/services/team-run-service.ts:[2m266:25[22m[39m
+[90m [2m❯[22m tests/unit/agent-collaboration/execution/services/root-restore-admission.test.ts:[2m57:34[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/unit/agent-collaboration/execution/services/root-restore-admission.test.ts[2m > [22mthe restore admission of a stopped team or org root (SR-078, CR-461-069)[2m > [22mCR-461-083 (F-65): a damaged stored file is the reason, in plain words, with what to do; the parser's text stays in the log
+[31m[1mTypeError[22m: this.manager.getActiveTeamRun is not a function[39m
+[36m [2m❯[22m TeamRunService.getActiveTeamRun src/agent-team-execution/services/team-run-service.ts:[2m279:25[22m[39m
+    [90m277|[39m
+    [90m278|[39m   [34mgetActiveTeamRun[39m(teamRunId[33m:[39m string)[33m:[39m [33mRootTeamRun[39m [33m|[39m [35mnull[39m {
+    [90m279|[39m     return this.manager.getActiveTeamRun(required(teamRunId, "teamRunI…
+    [90m   |[39m                         [31m^[39m
+    [90m280|[39m   }
+    [90m281|[39m   [34mgetManagedTeamRun[39m(teamRunId[33m:[39m string)[33m:[39m [33mRootTeamRun[39m [33m|[39m [35mnull[39m {
+[90m [2m❯[22m TeamRunService.restoreForInput src/agent-team-execution/services/team-run-service.ts:[2m266:25[22m[39m
+[90m [2m❯[22m tests/unit/agent-collaboration/execution/services/root-restore-admission.test.ts:[2m75:138[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m37 passed[39m[22m[90m (38)[39m
+[2m      Tests [22m [1m[31m4 failed[39m[22m[2m | [22m[1m[32m370 passed[39m[22m[90m (374)[39m
+[2m   Start at [22m 10:15:04
+[2m   Duration [22m 23.61s[2m (transform 3.96s, setup 1.69s, import 13.56s, tests 4.82s, environment 2ms)[22m
+
+exit 1
+Tue Dec 29 10:15:28 CET 2026

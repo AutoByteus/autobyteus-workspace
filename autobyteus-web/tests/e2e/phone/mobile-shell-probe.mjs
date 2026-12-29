@@ -263,11 +263,19 @@
 //   MSP-98-1 autobyteus-98 AC-001, AC-005, AC-010  Save in an application's Configure with a conversation that exists:
 //                  Configure stays and says it switched, in English and Simplified Chinese; a folder alone leaves at once:
 //                  `mobile-applications-98-cases.mjs` (its own node apps98, scripted AGY with two models).
+//   MSP-1001-1 autobyteus-1001 AC-008  A phone on a Chinese system names each application in Chinese (list, refused
+//                  rows, title, Configure header) and in English as the manifest does; the page reads the manifest's name:
+//                  `mobile-applications-1001-cases.mjs` (its own node apps1001).
 //   MSP-986-1…11 autobyteus-986  An application's computers on the phone, with the sample Computer Desk: the picture in the
 //                  page, control from the page, a tap opening the viewer, two fingers and the keyboard, taps with the
 //                  keyboard open, Back, the phone on its side, the application stopped, a reload, phone access off, the
 //                  phone removed, a package built with the published SDK, and no page pass in a log:
 //                  `mobile-applications-986-cases.mjs` (its own node apps986, a scripted screen; needs the frontend SDK built).
+//                  MSP-996-6 (same stack): an application's computer removed while the phone's viewer shows it.
+//   MSP-996-1…5 autobyteus-996  The phone's Computers with the computers agents make: ⋮ on a node without a desktop, the
+//                  list, the card's Open, View and Control, Start with its download and refusal, a computer that stops or is
+//                  removed while viewed: `mobile-computers-996-cases.mjs` (its own node computers996, stand-in computers).
+//                  MSP-996-7 (same stack): a computer's full screen reopened with no history under it, and each step back.
 //   MSP-39-1 autobyteus-39 AC-012  Dictation in an application's agent chat: the microphone notice in the phone's application
 //                  bar, its Cancel, ⋮ and ←: `mobile-applications-39-cases.mjs`, on the 781 stack after MSP-789-2.
 //   MSP-789-1…2 autobyteus-789  Phone Configure for an application's settings (Lead Radar's own: help text, the choice and
@@ -359,8 +367,12 @@ import { runMobileApplications72Cases } from './mobile-applications-72-cases.mjs
 import { runMobileApplications98Cases } from './mobile-applications-98-cases.mjs';
 // MSP-986-1..11 (autobyteus-986): an application's computers on the phone, with the sample application (its own node apps986).
 import { runMobileApplications986Cases } from './mobile-applications-986-cases.mjs';
+// MSP-996-1..5 and -7 (autobyteus-996): the computers agents make, in the phone's Computers (its own node computers996).
+import { runMobileComputers996Cases } from './mobile-computers-996-cases.mjs';
 // MSP-902-1..15 (autobyteus-902): Accounts on the phone, on its own node golf with stand-in runtime programs.
 import { runAccountsCases } from './mobile-accounts-902-cases.mjs';
+// MSP-1001-1 (autobyteus-1001): applications' names in the phone's language, on its own node apps1001.
+import { runMobileApplications1001Cases } from './mobile-applications-1001-cases.mjs';
 import { createStopWire } from '../fixtures/stop-generation-wire.mjs';
 import { storedWindowEntries } from '../helpers/history-entries.mjs';
 
@@ -1658,21 +1670,25 @@ const runCases = async () => {
     // A remote run: "on that node".
     const remoteKey = (await rowsOf(page)).find(row => row.key.endsWith(stack.remoteAgentRun))?.key;
     await openRow(page, remoteKey);
-    await menuOpen(page, 'artifacts');
+    await menuOpen(page);
+    // autobyteus-996: a run on another node has its computers there; the phone's Computers are its own node's.
+    const remoteComputers = await page.locator(sel('mobile-run-menu-desktop')).count();
+    await page.locator(sel('mobile-run-menu-artifacts')).click();
     const remoteArtifacts = (await page.locator(sel('mobile-artifacts-remote')).innerText().catch(() => '')).trim();
     await page.locator(sel('mobile-screen-back')).click();
     await menuOpen(page, 'files');
     const remoteFiles = (await page.locator(sel('mobile-files-remote')).innerText().catch(() => '')).trim();
     await toList(page);
-    // autobyteus-458 UIS-002, autobyteus-534 REQ-005: Settings is the last entry (no Computers view on alpha).
-    assert(JSON.stringify(items.map(([id]) => id)) === JSON.stringify(['mobile-run-menu-artifacts', 'mobile-run-menu-files', 'mobile-run-menu-messages', 'mobile-run-menu-activity', 'mobile-run-menu-settings']), 'the member\'s ⋮ items in order', items);
+    // autobyteus-458 UIS-002, autobyteus-534 REQ-005: Settings is the last entry. autobyteus-996: Computers is offered for
+    // every run on the paired node, also on a node without a desktop (alpha).
+    assert(JSON.stringify(items.map(([id]) => id)) === JSON.stringify(['mobile-run-menu-artifacts', 'mobile-run-menu-files', 'mobile-run-menu-messages', 'mobile-run-menu-activity', 'mobile-run-menu-desktop', 'mobile-run-menu-settings']), 'the member\'s ⋮ items in order', items);
     assert(artifacts.direct === 1 && artifacts.list === 0 && artifacts.text, 'one artifact shown directly', artifacts);
     assert(['docs', 'src', 'README.md'].every(name => filesTop.some(text => text.includes(name))) && filters === 0 && pathLine.includes('docs'), 'the Files tree, its path line, no filters', { filesTop, filters, pathLine });
     assert(attach === 0, 'an opened file has no Attach', attach);
     assert(searchRows.some(text => text.includes('app.ts')), 'one search over the workspace', searchRows);
     assert(messages.some(text => text.includes('TEAM-NOTE')) && referenceText && stillMessages === 1, 'the Team messages; a reference opens the file and ← closes it', { messages, referenceText, stillMessages });
     assert(activity.length > 0, 'the agent\'s tool calls', activity);
-    assert(JSON.stringify(plainItems) === JSON.stringify(['Artifacts', 'Files', 'Messages', 'Activity', 'Settings']), 'a standalone agent has Messages (565 DEC-001; Settings last, autobyteus-458)', plainItems);
+    assert(JSON.stringify(plainItems) === JSON.stringify(['Artifacts', 'Files', 'Messages', 'Activity', 'Computers', 'Settings']), 'a standalone agent has Messages (565 DEC-001; Settings last, autobyteus-458)', plainItems);
     const peerRow = plainRows.find(row => row.text.includes('PEER-NOTE-565')), localRow = plainRows.find(row => row.text.includes('PLAIN-NOTE-565'));
     const bulkOrder = plainRows.map(row => /PLAIN-BULK-(\d\d)/.exec(row.text)?.[1]).filter(Boolean);
     assert(plainFirst === 50 && plainMoreShown && plainRows.length === 57 && plainMoreAfter === 0, 'the phone pages its Messages: 50, Load more, then the rest (565 DEC-004)', { plainFirst, plainMoreShown, rows: plainRows.length, plainMoreAfter });
@@ -1683,7 +1699,8 @@ const runCases = async () => {
       'its own Messages: the run on beta with its node chip, the local run without one, newest first (565 AC-002)', plainRows);
     assert(artifactsEmpty.startsWith('No Artifacts yet') && activityEmpty === 'No activity yet', 'empty states', { artifactsEmpty, activityEmpty });
     assert(remoteArtifacts.includes(PEER) && remoteFiles.includes(PEER), 'a remote run: the files are on that node', { remoteArtifacts, remoteFiles });
-    return { items, artifacts, filesTop, filters, pathLine, attach, searchRows, messages, referenceText, activity, plainItems, plainFirst, plainMoreShown, plainRows: plainRows.filter(row => !row.text.includes('PLAIN-BULK-')), rowCount: plainRows.length, toPeer, artifactsEmpty, activityEmpty, remoteArtifacts, remoteFiles };
+    assert(remoteComputers === 0, 'a remote run is not offered Computers (996)', { remoteComputers });
+    return { remoteComputers, items, artifacts, filesTop, filters, pathLine, attach, searchRows, messages, referenceText, activity, plainItems, plainFirst, plainMoreShown, plainRows: plainRows.filter(row => !row.text.includes('PLAIN-BULK-')), rowCount: plainRows.length, toPeer, artifactsEmpty, activityEmpty, remoteArtifacts, remoteFiles };
   });
 
   await runCase('MSP-33', async () => {
@@ -2889,6 +2906,8 @@ const runCases = async () => {
   await runMobileApplications781Cases({ runCase, serverAt, freePort, chromium, executablePath, outputDir, evidence, selected, sleep, waitFor, assert, redact });
   await runMobileApplications68Cases({ runCase, serverAt, freePort, chromium, executablePath, outputDir, selected, sleep, waitFor, assert });
   await runMobileApplications986Cases({ runCase, serverAt, freePort, chromium, executablePath, outputDir, evidence, selected, sleep, waitFor, assert, redact });
+  await runMobileComputers996Cases({ runCase, serverAt, freePort, chromium, executablePath, outputDir, evidence, selected, sleep, waitFor, assert, redact });
+  await runMobileApplications1001Cases({ runCase, serverAt, freePort, chromium, executablePath, outputDir, evidence, waitFor, assert, redact });
 
   await runCase('MSP-32', async () => {
     // autobyteus-435 REQ-010 (c): MSP-13 revoked the open phone (label `phone`), whose Check took it to pairing; the page

@@ -1,0 +1,34 @@
+Check: IMP-07
+Command: the commands on the "$" lines below, from the repository root
+Commit: aec0f19ceb (module cycles compare committed trees); the other checks ran with the ticket documents still uncommitted
+Environment: macOS 26 (arm64), Node v22.23.1, pnpm 10.28.2
+Date: 2026-12-29
+
+$ pnpm check:module-cycles --ticket
+module-cycles: reciprocal folder pairs at depths 1, 2 and 3, committed trees only
+  total pairs: depth 1 75; depth 2 217; depth 3 248
+new reciprocal folder pairs: 0
+removed pairs (listed, never credited): 0
+result: no new reciprocal folder pair (exit 0)
+exit 0
+$ pnpm check:test-catalog
+check:test-catalog: 3762 test files in 80 groups, 763 folder lines; OK
+exit 0
+$ python3 scripts/check_licensing.py
+Licensing is consistent.
+exit 0
+$ python3 scripts/check_repository_artifact_hygiene.py
+Repository artifact hygiene check passed.
+exit 0
+$ pnpm -C autobyteus-web guard:web-boundary
+[guard:web-boundary] Passed.
+exit 0
+$ pnpm -C autobyteus-web guard:localization-boundary
+[guard:localization-boundary] Passed.
+exit 0
+$ pnpm -C autobyteus-web audit:localization-literals
+[audit:localization-literals] Passed with zero unresolved findings.
+exit 0
+$ pnpm -C autobyteus-web icons:check
+[icons] the bundle is current.
+exit 0

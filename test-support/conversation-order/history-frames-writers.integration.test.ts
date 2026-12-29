@@ -120,6 +120,8 @@ const driveExternal = (runtimeKind: RuntimeKind, turns: readonly RuntimeTurn[]) 
     const deliver = (event: AgentRunEvent) => {
       const stamped = { ...event, occurredAt: tick() };
       recorder.recordRunEvent(stamped);
+      // A token usage event makes no row, and the mapper takes only a stored one (the run's pipeline adds that part).
+      if (stamped.eventType === AgentRunEventType.TOKEN_USAGE_UPDATED) return;
       if (isClientRunEvent(stamped)) live.push(parsed(mapper.map(stamped)));
     };
     return (async () => {

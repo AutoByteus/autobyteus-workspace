@@ -1,0 +1,32 @@
+# check: IMP-09, fresh-start build (TESTING.md): a clean clone with its own HOME
+# command: each step below, in this order; the desktop build with NO_TIMESTAMP=1 AUTOBYTEUS_BUILD_FLAVOR=personal PRISMA_CLI_BINARY_TARGETS=darwin-arm64,debian-openssl-1.1.x,debian-openssl-3.0.x CSC_IDENTITY_AUTO_DISCOVERY=false
+# commit: 0dbf7a05df (86cc9c0b53 after it changes one web spec only)
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2
+# date: 2026-12-29, 08:16 to 08:30 CET
+result: git clone -q --no-local <worktree> <fresh folder>/clone -> exit 0
+result: git checkout -q 0dbf7a05df8acefb31802cc2ff2d3f7c297d8e01 -> exit 0
+# commit in the clone: 0dbf7a05df
+result: pnpm install --frozen-lockfile -> exit 0
+result: python3 scripts/check_repository_artifact_hygiene.py -> exit 0
+result: python3 scripts/check_licensing.py -> exit 0
+result: pnpm -C autobyteus-application-sdk-contracts build -> exit 0
+result: pnpm -C autobyteus-application-frontend-sdk build -> exit 0
+result: pnpm -C autobyteus-application-backend-sdk build -> exit 0
+result: pnpm -C autobyteus-application-devkit build -> exit 0
+result: pnpm -C autobyteus-application-sdk-contracts test -> exit 0
+result: pnpm -C autobyteus-application-frontend-sdk test -> exit 0
+result: pnpm -C autobyteus-application-backend-sdk test -> exit 0
+result: pnpm -C autobyteus-application-devkit test -> exit 0
+result: node --test scripts/application-sdk/application-sdk-release.test.mjs -> exit 0
+result: pnpm application-sdk:verify -> exit 0
+result: pnpm application-sdk:verify-packed --keep <fresh folder>/tarballs -> exit 0
+result: pnpm build:electron:mac -- --arm64 -> exit 0
+[typecheck] production errors: 0; test-file errors: 84 in 34 files (baseline 84 in 34 files)
+[typecheck] PASS
+result: bash autobyteus-ios/scripts/prepare-demo-web.sh --build -> exit 0
+The demo answers all 285 compiled operations (handled or listed as unreachable).
+Demo web assets written to <fresh folder>/clone/autobyteus-web/dist-mobile-demo/public
+Demo web content copied to <fresh folder>/clone/autobyteus-ios/DemoWeb ( 13M).
+artifacts:
+AutoByteus_personal_macos-arm64-1.5.22-beta.4.dmg
+AutoByteus_personal_macos-arm64-1.5.22-beta.4.zip

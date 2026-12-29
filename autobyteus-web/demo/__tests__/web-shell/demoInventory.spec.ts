@@ -39,6 +39,12 @@ describe('the demo node answers the measured inventory', () => {
     expect(missing).toEqual([]);
   });
 
+  it('answers the computers list the phone asks for since the measurement (autobyteus-996): none, so it shows the desktop', async () => {
+    const url = new URL('/rest/computers', DEMO_ORIGIN);
+    const route = demoRestRoutes.find((candidate) => candidate.method === 'GET' && candidate.match(url))!;
+    expect(await (await route.answer(url, new Request(url), world)).json()).toMatchObject({ computers: [] });
+  });
+
   it('opens every stream the phone opens, with its CONNECTED or first frame (run-status: its snapshot once subscribed)', () => {
     const idFor = (pattern: string): string => {
       if (pattern.startsWith('/ws/agent/')) return firstRun((run) => run.kind === 'agent').runId;

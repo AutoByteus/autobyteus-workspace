@@ -1,0 +1,892 @@
+Check: INV-12-message-while-stopping-with-prototype
+Command: (cd autobyteus-server-ts) RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND=/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-827-test-follow-ups/autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs pnpm exec vitest run --no-watch tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts
+Commit: 1b88350f44
+Node: v22.23.1  Load: 172.26 169.21 176.45
+Tue Dec 29 10:13:33 CET 2026
+! Corepack is about to download https://registry.npmjs.org/pnpm/-/pnpm-10.28.2.tgz
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.12 [39m[90m/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-827-test-follow-ups/autobyteus-server-ts[39m
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-827-test-follow-ups/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+Applying migration `20261223120000_token_usage_runtime_models`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+  └─ 20261223120000_token_usage_runtime_models/
+    └─ migration.sql
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts
+[22m[39mAgentFactory (Singleton) initialized.
+
+(node:55809) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts
+[22m[39mPlatform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-827-test-follow-ups/autobyteus-server-ts
+App data directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-827-test-follow-ups/autobyteus-server-ts/tests/.tmp/server-data
+Custom app data directory set to: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-runtime-error-e2e-AVYYwZ
+Updated config file path to /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-runtime-error-e2e-AVYYwZ/.env
+Loading environment from: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-runtime-error-e2e-AVYYwZ/.env
+◇ injected env (2) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-runtime-error-e2e-AVYYwZ/.env // tip: ⌁ auth for agents [www.vestauth.com]
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-827-test-follow-ups/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-827-test-follow-ups/autobyteus-server-ts
+APP DATA DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-runtime-error-e2e-AVYYwZ
+DB DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-runtime-error-e2e-AVYYwZ/db
+LOGS DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-runtime-error-e2e-AVYYwZ/logs
+DOWNLOAD DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-runtime-error-e2e-AVYYwZ/download
+MEMORY DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-runtime-error-e2e-AVYYwZ/memory
+============================================================
+Initialized server settings service with 43 predefined settings
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts
+[22m[39mCachedMcpServerConfigProvider initialized with a full in-memory cache strategy.
+AgentRunManager initialized.
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts
+[22m[39mNode access: local control socket not opened. The node's local control socket path is 108 bytes, longer than the 103 bytes a Unix socket path may have: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-runtime-error-e2e-AVYYwZ/node-access/local-control.sock. Use a shorter data folder path.
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts
+[22m[39mPrivate network: caller socket not opened. The private network's caller socket path is 105 bytes, longer than the 103 bytes a Unix socket path may have: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-runtime-error-e2e-AVYYwZ/private-network/caller.sock. Use a shorter data folder path.
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts
+[22m[39mLoading workspace packages to trigger registration...
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts
+[22m[39mSuccessfully loaded workspace packages.
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts
+[22m[39mCreating temp workspace at: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-runtime-error-e2e-AVYYwZ/temp_workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-runtime-error-e2e-AVYYwZ/temp_workspace.
+Initialized TempWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-runtime-error-e2e-AVYYwZ/temp_workspace with fixed ID 'temp_ws_default'
+Temp workspace created and cached with ID: temp_ws_default
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts
+[22m[39mRegistering agent customization processors...
+Input processor definition 'WorkspacePathSanitizationProcessor' (class: 'WorkspacePathSanitizationProcessor') registered successfully.
+Registered input processor 'WorkspacePathSanitizationProcessor'.
+Input processor definition 'UserInputContextBuildingProcessor' (class: 'UserInputContextBuildingProcessor') registered successfully.
+Registered input processor 'UserInputContextBuildingProcessor'.
+LLM response processor definition 'MediaUrlTransformerProcessor' (class: 'MediaUrlTransformerProcessor') registered successfully.
+Registered LLM response processor 'MediaUrlTransformerProcessor'.
+Agent customization processor registration complete.
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts
+[22m[39mSuccessfully registered tool definition: 'read_file'
+Successfully registered tool definition: 'write_file'
+Successfully registered tool definition: 'edit_file'
+Successfully registered tool definition: 'run_bash'
+Successfully registered tool definition: 'search_web'
+Successfully registered tool definition: 'download_media'
+Successfully registered tool definition: 'read_url'
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts
+[22m[39mRegistered required tool unit: Core Tools
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts
+[22m[39mSuccessfully registered tool definition: 'get_project_task'
+Successfully registered tool definition: 'list_projects'
+Successfully registered tool definition: 'list_project_tasks'
+Successfully registered tool definition: 'search_project_tasks'
+Successfully registered tool definition: 'create_project'
+Successfully registered tool definition: 'update_project'
+Successfully registered tool definition: 'create_task'
+Successfully registered tool definition: 'update_task'
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts
+[22m[39mRegistered required tool unit: Project Task Tools
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts
+[22m[39mSuccessfully registered tool definition: 'delegate_task'
+Successfully registered tool definition: 'get_agent_status'
+Successfully registered tool definition: 'get_agent_runtime_model'
+Successfully registered tool definition: 'update_agent_runtime_model'
+Successfully registered tool definition: 'generate_image'
+Successfully registered tool definition: 'edit_image'
+Successfully registered tool definition: 'generate_speech'
+Successfully registered tool definition: 'generate_video'
+Registered required tool unit: Task Delegation Tools
+Registered required tool unit: Delegated Agent Tools
+Registered required tool unit: Media Tools
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts
+[22m[39mSuccessfully registered tool definition: 'publish_artifacts'
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts
+[22m[39mRegistered required tool unit: Published Artifact Tools
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts
+[22m[39mSuccessfully registered tool definition: 'list_available_agents'
+Successfully registered tool definition: 'list_peer_nodes'
+Successfully registered tool definition: 'list_running_agents'
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts
+[22m[39mRegistered required tool unit: Agent Discovery Tools
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts
+[22m[39mSuccessfully registered tool definition: 'send_message_to'
+Successfully registered tool definition: 'get_handoff_rules'
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts
+[22m[39mRegistered required tool unit: Agent Communication Tools
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts
+[22m[39mSuccessfully registered tool definition: 'search_memory'
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts
+[22m[39mRegistered required tool unit: Memory Tools
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts
+[22m[39mSuccessfully registered tool definition: 'list_available_agent_runtimes'
+Successfully registered tool definition: 'switch_agent_runtime_account'
+Successfully registered tool definition: 'propose_runtime_and_model'
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts
+[22m[39mRegistered required tool unit: Agent Runtime Tools
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts
+[22m[39mRegistered required tool unit: Browser Tools
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts
+[22m[39mSuccessfully registered tool definition: 'search_web'
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts
+[22m[39mOverwriting existing tool definition for name: 'search_web'
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts
+[22m[39mRegistered required tool unit: Search Tools
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts
+[22m[39mAgent Definition created successfully with ID: agy-runtime-error-790722dd-2cfc-4d2d-92af-7699d068e547
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts
+[22m[39mAgent Team Definition created successfully with ID: agy-error-team-017803da-7477-4584-9302-6bdd526de009
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts[2m > [22m[2magent: stop takes 1500 ms, message after 300 ms
+[22m[39mCreating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-runtime-error-e2e-AVYYwZ/workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-runtime-error-e2e-AVYYwZ/workspace.
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts[2m > [22m[2magent: stop takes 1500 ms, message after 300 ms
+[22m[39mCreated and registered workspace ID: agent_ws_0018fba5be1e1b10004fd6ce9603999000f69e2eabc81483c10681b83834284e
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts[2m > [22m[2magent: stop takes 1500 ms, message after 300 ms
+[22m[39mCreating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-runtime-error-e2e-AVYYwZ/workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-runtime-error-e2e-AVYYwZ/workspace.
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts[2m > [22m[2magent: stop takes 1500 ms, message after 300 ms
+[22m[39mReusing registered workspace ID: agent_ws_0018fba5be1e1b10004fd6ce9603999000f69e2eabc81483c10681b83834284e
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts[2m > [22m[2magent: stop takes 1500 ms, message after 300 ms
+[22m[39mAGY compaction detection off for run agy_runtime_error_790722dd_2cfc_4d2d_92af_7699d0_260c05ebb41f4a8b8efe221ec2efc9ed: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts[2m > [22m[2magent: stop takes 1500 ms, message after 300 ms
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-runtime-error-e2e-AVYYwZ/memory/agents/agy_runtime_error_790722dd_2cfc_4d2d_92af_7699d0_260c05ebb41f4a8b8efe221ec2efc9ed/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts[2m > [22m[2magent: stop takes 1500 ms, message after 300 ms
+[22m[39mAgent websocket attached for run agy_runtime_error_790722dd_2cfc_4d2d_92af_7699d0_260c05ebb41f4a8b8efe221ec2efc9ed
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts[2m > [22m[2magent: stop takes 1500 ms, message after 300 ms
+[22m[39mCreated agent session 0c8e0ee0-c480-4337-b5ca-937803d608cb for run agy_runtime_error_790722dd_2cfc_4d2d_92af_7699d0_260c05ebb41f4a8b8efe221ec2efc9ed
+Agent WebSocket connected: session=0c8e0ee0-c480-4337-b5ca-937803d608cb, run=agy_runtime_error_790722dd_2cfc_4d2d_92af_7699d0_260c05ebb41f4a8b8efe221ec2efc9ed
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts[2m > [22m[2magent: stop takes 1500 ms, message after 300 ms
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-runtime-error-e2e-AVYYwZ/memory/agents/agy_runtime_error_790722dd_2cfc_4d2d_92af_7699d0_260c05ebb41f4a8b8efe221ec2efc9ed/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts[2m > [22m[2magent: stop takes 1500 ms, message after 300 ms
+[22m[39mprisma:info Starting a sqlite pool with 21 connections.
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts[2m > [22m[2magent: stop takes 1500 ms, message after 300 ms
+[22m[39mCreating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-runtime-error-e2e-AVYYwZ/workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-runtime-error-e2e-AVYYwZ/workspace.
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts[2m > [22m[2magent: stop takes 1500 ms, message after 300 ms
+[22m[39mReusing registered workspace ID: agent_ws_0018fba5be1e1b10004fd6ce9603999000f69e2eabc81483c10681b83834284e
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts[2m > [22m[2magent: stop takes 1500 ms, message after 300 ms
+[22m[39mAGY compaction detection off for run agy_runtime_error_790722dd_2cfc_4d2d_92af_7699d0_260c05ebb41f4a8b8efe221ec2efc9ed: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts[2m > [22m[2magent: stop takes 1500 ms, message after 300 ms
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-runtime-error-e2e-AVYYwZ/memory/agents/agy_runtime_error_790722dd_2cfc_4d2d_92af_7699d0_260c05ebb41f4a8b8efe221ec2efc9ed/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts[2m > [22m[2magent: stop takes 1500 ms, message after 300 ms
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-runtime-error-e2e-AVYYwZ/memory/agents/agy_runtime_error_790722dd_2cfc_4d2d_92af_7699d0_260c05ebb41f4a8b8efe221ec2efc9ed/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts[2m > [22m[2magent: stop takes 1500 ms, message after 300 ms
+[22m[39mRESULT {"scope":"agent","exitMs":1500,"sendAfter":300,"stopped":1574,"newInputs":0,"turnCompleted":true,"row":{"terminatedAt":null},"answers":["AGENT_COMMAND_ACK {\"command_type\":\"SEND_MESSAGE\",\"run_id\":\"agy_runtime_error_790722dd_2cfc_4d2d_92af_7699d0_260c05ebb41f4a8b8efe221ec2efc9ed\",\"message_id\":\"e2e-7e33b598-3c2e-414f-9e87-96a5475ccb9a\",\"dedupe_key\":\"agent_run_input:e2e:e2e-7e33b598-3c2e-414f-9e87-96a5475ccb9a\",\"state\":\"accepted\",\"accepted\":true,\"duplicate\":false,\"status\":{\"status\":\"initializing\",\"background_tasks_running\":0,\"last_turn_failed\":false,\"recoverableBlock\":null,\"agent_id\":\"agy_runtime_error_790722dd_2cfc_4d2d_92af_7699d0_260c05ebb41f4a8b8efe221ec2efc9ed\"},\"occurred_at\":\"2026-12-29T09:13:48.135Z\"}","AGENT_COMMAND_ACK {\"command_type\":\"SEND_MESSAGE\",\"run_id\":\"agy_runtime_error_790722dd_2cfc_4d2d_92af_7699d0_260c05ebb41f4a8b8efe221ec2efc9ed\",\"message_id\":\"e2e-87bc9627-9b29-4fbd-ad88-e0f975fb540a\",\"dedupe_key\":\"agent_run_input:e2e:e2e-87bc9627-9b29-4fbd-ad88-e0f975fb540a\",\"state\":\"accepted\",\"accepted\":true,\"duplicate\":false,\"status\":{\"status\":\"initializing\",\"background_tasks_running\":0,\"last_turn_failed\":false,\"recoverableBlock\":null,\"agent_id\":\"agy_runtime_error_790722dd_2cfc_4d2d_92af_7699d0_260c05ebb41f4a8b8efe221ec2efc9ed\"},\"occurred_at\":\"2026-12-29T09:13:48.135Z\"}"]}
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts[2m > [22m[2magent: stop takes 1500 ms, message after 1400 ms
+[22m[39mCreating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-runtime-error-e2e-AVYYwZ/workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-runtime-error-e2e-AVYYwZ/workspace.
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts[2m > [22m[2magent: stop takes 1500 ms, message after 1400 ms
+[22m[39mReusing registered workspace ID: agent_ws_0018fba5be1e1b10004fd6ce9603999000f69e2eabc81483c10681b83834284e
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts[2m > [22m[2magent: stop takes 1500 ms, message after 1400 ms
+[22m[39mCreating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-runtime-error-e2e-AVYYwZ/workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-runtime-error-e2e-AVYYwZ/workspace.
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts[2m > [22m[2magent: stop takes 1500 ms, message after 1400 ms
+[22m[39mReusing registered workspace ID: agent_ws_0018fba5be1e1b10004fd6ce9603999000f69e2eabc81483c10681b83834284e
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts[2m > [22m[2magent: stop takes 1500 ms, message after 1400 ms
+[22m[39mAGY compaction detection off for run agy_runtime_error_790722dd_2cfc_4d2d_92af_7699d0_a305be5c92c542ca913008efe6e8df6e: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts[2m > [22m[2magent: stop takes 1500 ms, message after 1400 ms
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-runtime-error-e2e-AVYYwZ/memory/agents/agy_runtime_error_790722dd_2cfc_4d2d_92af_7699d0_a305be5c92c542ca913008efe6e8df6e/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts[2m > [22m[2magent: stop takes 1500 ms, message after 1400 ms
+[22m[39mAgent websocket attached for run agy_runtime_error_790722dd_2cfc_4d2d_92af_7699d0_a305be5c92c542ca913008efe6e8df6e
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts[2m > [22m[2magent: stop takes 1500 ms, message after 1400 ms
+[22m[39mCreated agent session 171da365-8fba-471f-8c48-17d61dcabbe2 for run agy_runtime_error_790722dd_2cfc_4d2d_92af_7699d0_a305be5c92c542ca913008efe6e8df6e
+Agent WebSocket connected: session=171da365-8fba-471f-8c48-17d61dcabbe2, run=agy_runtime_error_790722dd_2cfc_4d2d_92af_7699d0_a305be5c92c542ca913008efe6e8df6e
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts[2m > [22m[2magent: stop takes 1500 ms, message after 1400 ms
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-runtime-error-e2e-AVYYwZ/memory/agents/agy_runtime_error_790722dd_2cfc_4d2d_92af_7699d0_a305be5c92c542ca913008efe6e8df6e/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts[2m > [22m[2magent: stop takes 1500 ms, message after 1400 ms
+[22m[39mCreating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-runtime-error-e2e-AVYYwZ/workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-runtime-error-e2e-AVYYwZ/workspace.
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts[2m > [22m[2magent: stop takes 1500 ms, message after 1400 ms
+[22m[39mReusing registered workspace ID: agent_ws_0018fba5be1e1b10004fd6ce9603999000f69e2eabc81483c10681b83834284e
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts[2m > [22m[2magent: stop takes 1500 ms, message after 1400 ms
+[22m[39mAGY compaction detection off for run agy_runtime_error_790722dd_2cfc_4d2d_92af_7699d0_a305be5c92c542ca913008efe6e8df6e: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts[2m > [22m[2magent: stop takes 1500 ms, message after 1400 ms
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-runtime-error-e2e-AVYYwZ/memory/agents/agy_runtime_error_790722dd_2cfc_4d2d_92af_7699d0_a305be5c92c542ca913008efe6e8df6e/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts[2m > [22m[2magent: stop takes 1500 ms, message after 1400 ms
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-runtime-error-e2e-AVYYwZ/memory/agents/agy_runtime_error_790722dd_2cfc_4d2d_92af_7699d0_a305be5c92c542ca913008efe6e8df6e/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts[2m > [22m[2magent: stop takes 1500 ms, message after 1400 ms
+[22m[39mRESULT {"scope":"agent","exitMs":1500,"sendAfter":1400,"stopped":1571,"newInputs":0,"turnCompleted":true,"row":{"terminatedAt":null},"answers":["AGENT_COMMAND_ACK {\"command_type\":\"SEND_MESSAGE\",\"run_id\":\"agy_runtime_error_790722dd_2cfc_4d2d_92af_7699d0_a305be5c92c542ca913008efe6e8df6e\",\"message_id\":\"e2e-a2ab8d81-5641-42de-89a2-8e797eeda581\",\"dedupe_key\":\"agent_run_input:e2e:e2e-a2ab8d81-5641-42de-89a2-8e797eeda581\",\"state\":\"accepted\",\"accepted\":true,\"duplicate\":false,\"status\":{\"status\":\"initializing\",\"background_tasks_running\":0,\"last_turn_failed\":false,\"recoverableBlock\":null,\"agent_id\":\"agy_runtime_error_790722dd_2cfc_4d2d_92af_7699d0_a305be5c92c542ca913008efe6e8df6e\"},\"occurred_at\":\"2026-12-29T09:13:55.957Z\"}"]}
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts[2m > [22m[2magent: stop takes 0 ms, message after 0 ms
+[22m[39mCreating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-runtime-error-e2e-AVYYwZ/workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-runtime-error-e2e-AVYYwZ/workspace.
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts[2m > [22m[2magent: stop takes 0 ms, message after 0 ms
+[22m[39mReusing registered workspace ID: agent_ws_0018fba5be1e1b10004fd6ce9603999000f69e2eabc81483c10681b83834284e
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts[2m > [22m[2magent: stop takes 0 ms, message after 0 ms
+[22m[39mCreating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-runtime-error-e2e-AVYYwZ/workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-runtime-error-e2e-AVYYwZ/workspace.
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts[2m > [22m[2magent: stop takes 0 ms, message after 0 ms
+[22m[39mReusing registered workspace ID: agent_ws_0018fba5be1e1b10004fd6ce9603999000f69e2eabc81483c10681b83834284e
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts[2m > [22m[2magent: stop takes 0 ms, message after 0 ms
+[22m[39mAGY compaction detection off for run agy_runtime_error_790722dd_2cfc_4d2d_92af_7699d0_76e3aaa5701141ffa4cb50e39f537c30: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts[2m > [22m[2magent: stop takes 0 ms, message after 0 ms
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-runtime-error-e2e-AVYYwZ/memory/agents/agy_runtime_error_790722dd_2cfc_4d2d_92af_7699d0_76e3aaa5701141ffa4cb50e39f537c30/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts[2m > [22m[2magent: stop takes 0 ms, message after 0 ms
+[22m[39mAgent websocket attached for run agy_runtime_error_790722dd_2cfc_4d2d_92af_7699d0_76e3aaa5701141ffa4cb50e39f537c30
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts[2m > [22m[2magent: stop takes 0 ms, message after 0 ms
+[22m[39mCreated agent session 1bb139a6-742a-4e27-97e5-6efe6360e61a for run agy_runtime_error_790722dd_2cfc_4d2d_92af_7699d0_76e3aaa5701141ffa4cb50e39f537c30
+Agent WebSocket connected: session=1bb139a6-742a-4e27-97e5-6efe6360e61a, run=agy_runtime_error_790722dd_2cfc_4d2d_92af_7699d0_76e3aaa5701141ffa4cb50e39f537c30
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts[2m > [22m[2magent: stop takes 0 ms, message after 0 ms
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-runtime-error-e2e-AVYYwZ/memory/agents/agy_runtime_error_790722dd_2cfc_4d2d_92af_7699d0_76e3aaa5701141ffa4cb50e39f537c30/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts[2m > [22m[2magent: stop takes 0 ms, message after 0 ms
+[22m[39mCreating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-runtime-error-e2e-AVYYwZ/workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-runtime-error-e2e-AVYYwZ/workspace.
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts[2m > [22m[2magent: stop takes 0 ms, message after 0 ms
+[22m[39mReusing registered workspace ID: agent_ws_0018fba5be1e1b10004fd6ce9603999000f69e2eabc81483c10681b83834284e
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts[2m > [22m[2magent: stop takes 0 ms, message after 0 ms
+[22m[39mAGY compaction detection off for run agy_runtime_error_790722dd_2cfc_4d2d_92af_7699d0_76e3aaa5701141ffa4cb50e39f537c30: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts[2m > [22m[2magent: stop takes 0 ms, message after 0 ms
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-runtime-error-e2e-AVYYwZ/memory/agents/agy_runtime_error_790722dd_2cfc_4d2d_92af_7699d0_76e3aaa5701141ffa4cb50e39f537c30/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts[2m > [22m[2magent: stop takes 0 ms, message after 0 ms
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-runtime-error-e2e-AVYYwZ/memory/agents/agy_runtime_error_790722dd_2cfc_4d2d_92af_7699d0_76e3aaa5701141ffa4cb50e39f537c30/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts[2m > [22m[2magent: stop takes 0 ms, message after 0 ms
+[22m[39mRESULT {"scope":"agent","exitMs":0,"sendAfter":0,"stopped":77,"newInputs":0,"turnCompleted":true,"row":{"terminatedAt":null},"answers":["AGENT_COMMAND_ACK {\"command_type\":\"SEND_MESSAGE\",\"run_id\":\"agy_runtime_error_790722dd_2cfc_4d2d_92af_7699d0_76e3aaa5701141ffa4cb50e39f537c30\",\"message_id\":\"e2e-ffe2fe08-8101-4f05-933e-5ef83f7bbc1d\",\"dedupe_key\":\"agent_run_input:e2e:e2e-ffe2fe08-8101-4f05-933e-5ef83f7bbc1d\",\"state\":\"accepted\",\"accepted\":true,\"duplicate\":false,\"status\":{\"status\":\"initializing\",\"background_tasks_running\":0,\"last_turn_failed\":false,\"recoverableBlock\":null,\"agent_id\":\"agy_runtime_error_790722dd_2cfc_4d2d_92af_7699d0_76e3aaa5701141ffa4cb50e39f537c30\"},\"occurred_at\":\"2026-12-29T09:14:02.250Z\"}"]}
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts[2m > [22m[2mteam: stop takes 1500 ms, message after 300 ms
+[22m[39mCreating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-runtime-error-e2e-AVYYwZ/workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-runtime-error-e2e-AVYYwZ/workspace.
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts[2m > [22m[2mteam: stop takes 1500 ms, message after 300 ms
+[22m[39mReusing registered workspace ID: agent_ws_0018fba5be1e1b10004fd6ce9603999000f69e2eabc81483c10681b83834284e
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts[2m > [22m[2mteam: stop takes 1500 ms, message after 300 ms
+[22m[39mAgent team websocket attached for team run agy_error_team_017803da_7477_4584_9302_6bdd526de_4228d7c6a5374569889824d4807b698a
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts[2m > [22m[2mteam: stop takes 1500 ms, message after 300 ms
+[22m[39mCreated agent session 02184079-4770-4285-9a78-df876998367c for run agy_error_team_017803da_7477_4584_9302_6bdd526de_4228d7c6a5374569889824d4807b698a
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts[2m > [22m[2mteam: stop takes 1500 ms, message after 300 ms
+[22m[39mAgent Team WebSocket connected: session=02184079-4770-4285-9a78-df876998367c, run=agy_error_team_017803da_7477_4584_9302_6bdd526de_4228d7c6a5374569889824d4807b698a
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts[2m > [22m[2mteam: stop takes 1500 ms, message after 300 ms
+[22m[39mAgent websocket attached for run agy_runtime_error_790722dd_2cfc_4d2d_92af_7699d0_c40214d363184da18e427d005a17d615 (member of agent_team agy_error_team_017803da_7477_4584_9302_6bdd526de_4228d7c6a5374569889824d4807b698a)
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts[2m > [22m[2mteam: stop takes 1500 ms, message after 300 ms
+[22m[39mCreated agent session a944b223-bd72-40a4-8478-6243df00c718 for run agy_runtime_error_790722dd_2cfc_4d2d_92af_7699d0_c40214d363184da18e427d005a17d615
+Agent WebSocket connected: session=a944b223-bd72-40a4-8478-6243df00c718, run=agy_runtime_error_790722dd_2cfc_4d2d_92af_7699d0_c40214d363184da18e427d005a17d615
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts[2m > [22m[2mteam: stop takes 1500 ms, message after 300 ms
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-runtime-error-e2e-AVYYwZ/memory/agent_teams/agy_error_team_017803da_7477_4584_9302_6bdd526de_4228d7c6a5374569889824d4807b698a/agy_runtime_error_790722dd_2cfc_4d2d_92af_7699d0_c40214d363184da18e427d005a17d615/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts[2m > [22m[2mteam: stop takes 1500 ms, message after 300 ms
+[22m[39mCreating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-runtime-error-e2e-AVYYwZ/workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-runtime-error-e2e-AVYYwZ/workspace.
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts[2m > [22m[2mteam: stop takes 1500 ms, message after 300 ms
+[22m[39mReusing registered workspace ID: agent_ws_0018fba5be1e1b10004fd6ce9603999000f69e2eabc81483c10681b83834284e
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts[2m > [22m[2mteam: stop takes 1500 ms, message after 300 ms
+[22m[39mAGY compaction detection off for run agy_runtime_error_790722dd_2cfc_4d2d_92af_7699d0_c40214d363184da18e427d005a17d615: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts[2m > [22m[2mteam: stop takes 1500 ms, message after 300 ms
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-runtime-error-e2e-AVYYwZ/memory/agent_teams/agy_error_team_017803da_7477_4584_9302_6bdd526de_4228d7c6a5374569889824d4807b698a/agy_runtime_error_790722dd_2cfc_4d2d_92af_7699d0_c40214d363184da18e427d005a17d615/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts[2m > [22m[2mteam: stop takes 1500 ms, message after 300 ms
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-runtime-error-e2e-AVYYwZ/memory/agent_teams/agy_error_team_017803da_7477_4584_9302_6bdd526de_4228d7c6a5374569889824d4807b698a/agy_runtime_error_790722dd_2cfc_4d2d_92af_7699d0_c40214d363184da18e427d005a17d615/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts[2m > [22m[2mteam: stop takes 1500 ms, message after 300 ms
+[22m[39mCreating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-runtime-error-e2e-AVYYwZ/workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-runtime-error-e2e-AVYYwZ/workspace.
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts[2m > [22m[2mteam: stop takes 1500 ms, message after 300 ms
+[22m[39mReusing registered workspace ID: agent_ws_0018fba5be1e1b10004fd6ce9603999000f69e2eabc81483c10681b83834284e
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts[2m > [22m[2mteam: stop takes 1500 ms, message after 300 ms
+[22m[39mAGY compaction detection off for run agy_runtime_error_790722dd_2cfc_4d2d_92af_7699d0_c40214d363184da18e427d005a17d615: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts[2m > [22m[2mteam: stop takes 1500 ms, message after 300 ms
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-runtime-error-e2e-AVYYwZ/memory/agent_teams/agy_error_team_017803da_7477_4584_9302_6bdd526de_4228d7c6a5374569889824d4807b698a/agy_runtime_error_790722dd_2cfc_4d2d_92af_7699d0_c40214d363184da18e427d005a17d615/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts[2m > [22m[2mteam: stop takes 1500 ms, message after 300 ms
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-runtime-error-e2e-AVYYwZ/memory/agent_teams/agy_error_team_017803da_7477_4584_9302_6bdd526de_4228d7c6a5374569889824d4807b698a/agy_runtime_error_790722dd_2cfc_4d2d_92af_7699d0_c40214d363184da18e427d005a17d615/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts[2m > [22m[2mteam: stop takes 1500 ms, message after 300 ms
+[22m[39mRESULT {"scope":"team","exitMs":1500,"sendAfter":300,"stopped":1602,"newInputs":0,"turnCompleted":true,"row":{"terminatedAt":null},"answers":[]}
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts[2m > [22m[2mteam: stop takes 1500 ms, message after 1400 ms
+[22m[39mCreating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-runtime-error-e2e-AVYYwZ/workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-runtime-error-e2e-AVYYwZ/workspace.
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts[2m > [22m[2mteam: stop takes 1500 ms, message after 1400 ms
+[22m[39mReusing registered workspace ID: agent_ws_0018fba5be1e1b10004fd6ce9603999000f69e2eabc81483c10681b83834284e
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts[2m > [22m[2mteam: stop takes 1500 ms, message after 1400 ms
+[22m[39mAgent team websocket attached for team run agy_error_team_017803da_7477_4584_9302_6bdd526de_86482d2816fb4bb6b8d29005503d1a20
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts[2m > [22m[2mteam: stop takes 1500 ms, message after 1400 ms
+[22m[39mCreated agent session 5dfa3a08-082f-4bb6-a53a-c0814900ab77 for run agy_error_team_017803da_7477_4584_9302_6bdd526de_86482d2816fb4bb6b8d29005503d1a20
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts[2m > [22m[2mteam: stop takes 1500 ms, message after 1400 ms
+[22m[39mAgent Team WebSocket connected: session=5dfa3a08-082f-4bb6-a53a-c0814900ab77, run=agy_error_team_017803da_7477_4584_9302_6bdd526de_86482d2816fb4bb6b8d29005503d1a20
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts[2m > [22m[2mteam: stop takes 1500 ms, message after 1400 ms
+[22m[39mAgent websocket attached for run agy_runtime_error_790722dd_2cfc_4d2d_92af_7699d0_be9d578b760a43ccb18355e779cd854e (member of agent_team agy_error_team_017803da_7477_4584_9302_6bdd526de_86482d2816fb4bb6b8d29005503d1a20)
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts[2m > [22m[2mteam: stop takes 1500 ms, message after 1400 ms
+[22m[39mCreated agent session 2d3d73ab-014b-46f6-a334-3ec20f60ad53 for run agy_runtime_error_790722dd_2cfc_4d2d_92af_7699d0_be9d578b760a43ccb18355e779cd854e
+Agent WebSocket connected: session=2d3d73ab-014b-46f6-a334-3ec20f60ad53, run=agy_runtime_error_790722dd_2cfc_4d2d_92af_7699d0_be9d578b760a43ccb18355e779cd854e
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts[2m > [22m[2mteam: stop takes 1500 ms, message after 1400 ms
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-runtime-error-e2e-AVYYwZ/memory/agent_teams/agy_error_team_017803da_7477_4584_9302_6bdd526de_86482d2816fb4bb6b8d29005503d1a20/agy_runtime_error_790722dd_2cfc_4d2d_92af_7699d0_be9d578b760a43ccb18355e779cd854e/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts[2m > [22m[2mteam: stop takes 1500 ms, message after 1400 ms
+[22m[39mCreating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-runtime-error-e2e-AVYYwZ/workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-runtime-error-e2e-AVYYwZ/workspace.
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts[2m > [22m[2mteam: stop takes 1500 ms, message after 1400 ms
+[22m[39mReusing registered workspace ID: agent_ws_0018fba5be1e1b10004fd6ce9603999000f69e2eabc81483c10681b83834284e
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts[2m > [22m[2mteam: stop takes 1500 ms, message after 1400 ms
+[22m[39mAGY compaction detection off for run agy_runtime_error_790722dd_2cfc_4d2d_92af_7699d0_be9d578b760a43ccb18355e779cd854e: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts[2m > [22m[2mteam: stop takes 1500 ms, message after 1400 ms
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-runtime-error-e2e-AVYYwZ/memory/agent_teams/agy_error_team_017803da_7477_4584_9302_6bdd526de_86482d2816fb4bb6b8d29005503d1a20/agy_runtime_error_790722dd_2cfc_4d2d_92af_7699d0_be9d578b760a43ccb18355e779cd854e/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts[2m > [22m[2mteam: stop takes 1500 ms, message after 1400 ms
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-runtime-error-e2e-AVYYwZ/memory/agent_teams/agy_error_team_017803da_7477_4584_9302_6bdd526de_86482d2816fb4bb6b8d29005503d1a20/agy_runtime_error_790722dd_2cfc_4d2d_92af_7699d0_be9d578b760a43ccb18355e779cd854e/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts[2m > [22m[2mteam: stop takes 1500 ms, message after 1400 ms
+[22m[39mCreating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-runtime-error-e2e-AVYYwZ/workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-runtime-error-e2e-AVYYwZ/workspace.
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts[2m > [22m[2mteam: stop takes 1500 ms, message after 1400 ms
+[22m[39mReusing registered workspace ID: agent_ws_0018fba5be1e1b10004fd6ce9603999000f69e2eabc81483c10681b83834284e
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts[2m > [22m[2mteam: stop takes 1500 ms, message after 1400 ms
+[22m[39mAGY compaction detection off for run agy_runtime_error_790722dd_2cfc_4d2d_92af_7699d0_be9d578b760a43ccb18355e779cd854e: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts[2m > [22m[2mteam: stop takes 1500 ms, message after 1400 ms
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-runtime-error-e2e-AVYYwZ/memory/agent_teams/agy_error_team_017803da_7477_4584_9302_6bdd526de_86482d2816fb4bb6b8d29005503d1a20/agy_runtime_error_790722dd_2cfc_4d2d_92af_7699d0_be9d578b760a43ccb18355e779cd854e/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts[2m > [22m[2mteam: stop takes 1500 ms, message after 1400 ms
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-runtime-error-e2e-AVYYwZ/memory/agent_teams/agy_error_team_017803da_7477_4584_9302_6bdd526de_86482d2816fb4bb6b8d29005503d1a20/agy_runtime_error_790722dd_2cfc_4d2d_92af_7699d0_be9d578b760a43ccb18355e779cd854e/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts[2m > [22m[2mteam: stop takes 1500 ms, message after 1400 ms
+[22m[39mRESULT {"scope":"team","exitMs":1500,"sendAfter":1400,"stopped":1578,"newInputs":0,"turnCompleted":true,"row":{"terminatedAt":null},"answers":[]}
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts[2m > [22m[2mteam: stop takes 0 ms, message after 0 ms
+[22m[39mCreating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-runtime-error-e2e-AVYYwZ/workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-runtime-error-e2e-AVYYwZ/workspace.
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts[2m > [22m[2mteam: stop takes 0 ms, message after 0 ms
+[22m[39mReusing registered workspace ID: agent_ws_0018fba5be1e1b10004fd6ce9603999000f69e2eabc81483c10681b83834284e
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts[2m > [22m[2mteam: stop takes 0 ms, message after 0 ms
+[22m[39mAgent team websocket attached for team run agy_error_team_017803da_7477_4584_9302_6bdd526de_9cfcf4a2176049faa3e6559c17991ad4
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts[2m > [22m[2mteam: stop takes 0 ms, message after 0 ms
+[22m[39mCreated agent session 655c7c3d-77ca-4f53-b985-7e1c6c406031 for run agy_error_team_017803da_7477_4584_9302_6bdd526de_9cfcf4a2176049faa3e6559c17991ad4
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts[2m > [22m[2mteam: stop takes 0 ms, message after 0 ms
+[22m[39mAgent Team WebSocket connected: session=655c7c3d-77ca-4f53-b985-7e1c6c406031, run=agy_error_team_017803da_7477_4584_9302_6bdd526de_9cfcf4a2176049faa3e6559c17991ad4
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts[2m > [22m[2mteam: stop takes 0 ms, message after 0 ms
+[22m[39mAgent websocket attached for run agy_runtime_error_790722dd_2cfc_4d2d_92af_7699d0_8981c942d82e499fb678a1c7d115db2f (member of agent_team agy_error_team_017803da_7477_4584_9302_6bdd526de_9cfcf4a2176049faa3e6559c17991ad4)
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts[2m > [22m[2mteam: stop takes 0 ms, message after 0 ms
+[22m[39mCreated agent session 2df26f7e-1de8-4032-9280-60413b92b9fd for run agy_runtime_error_790722dd_2cfc_4d2d_92af_7699d0_8981c942d82e499fb678a1c7d115db2f
+Agent WebSocket connected: session=2df26f7e-1de8-4032-9280-60413b92b9fd, run=agy_runtime_error_790722dd_2cfc_4d2d_92af_7699d0_8981c942d82e499fb678a1c7d115db2f
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts[2m > [22m[2mteam: stop takes 0 ms, message after 0 ms
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-runtime-error-e2e-AVYYwZ/memory/agent_teams/agy_error_team_017803da_7477_4584_9302_6bdd526de_9cfcf4a2176049faa3e6559c17991ad4/agy_runtime_error_790722dd_2cfc_4d2d_92af_7699d0_8981c942d82e499fb678a1c7d115db2f/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts[2m > [22m[2mteam: stop takes 0 ms, message after 0 ms
+[22m[39mCreating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-runtime-error-e2e-AVYYwZ/workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-runtime-error-e2e-AVYYwZ/workspace.
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts[2m > [22m[2mteam: stop takes 0 ms, message after 0 ms
+[22m[39mReusing registered workspace ID: agent_ws_0018fba5be1e1b10004fd6ce9603999000f69e2eabc81483c10681b83834284e
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts[2m > [22m[2mteam: stop takes 0 ms, message after 0 ms
+[22m[39mAGY compaction detection off for run agy_runtime_error_790722dd_2cfc_4d2d_92af_7699d0_8981c942d82e499fb678a1c7d115db2f: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts[2m > [22m[2mteam: stop takes 0 ms, message after 0 ms
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-runtime-error-e2e-AVYYwZ/memory/agent_teams/agy_error_team_017803da_7477_4584_9302_6bdd526de_9cfcf4a2176049faa3e6559c17991ad4/agy_runtime_error_790722dd_2cfc_4d2d_92af_7699d0_8981c942d82e499fb678a1c7d115db2f/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts[2m > [22m[2mteam: stop takes 0 ms, message after 0 ms
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-runtime-error-e2e-AVYYwZ/memory/agent_teams/agy_error_team_017803da_7477_4584_9302_6bdd526de_9cfcf4a2176049faa3e6559c17991ad4/agy_runtime_error_790722dd_2cfc_4d2d_92af_7699d0_8981c942d82e499fb678a1c7d115db2f/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts[2m > [22m[2mteam: stop takes 0 ms, message after 0 ms
+[22m[39mRESULT {"scope":"team","exitMs":0,"sendAfter":0,"stopped":85,"newInputs":0,"turnCompleted":false,"row":{"terminatedAt":"2026-12-29T09:14:24.635Z"},"answers":[]}
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts[2m > [22m[2morg: stop takes 1500 ms, message after 300 ms
+[22m[39mCreating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-runtime-error-e2e-AVYYwZ/workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-runtime-error-e2e-AVYYwZ/workspace.
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts[2m > [22m[2morg: stop takes 1500 ms, message after 300 ms
+[22m[39mReusing registered workspace ID: agent_ws_0018fba5be1e1b10004fd6ce9603999000f69e2eabc81483c10681b83834284e
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts[2m > [22m[2morg: stop takes 1500 ms, message after 300 ms
+[22m[39mCreating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-runtime-error-e2e-AVYYwZ/workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-runtime-error-e2e-AVYYwZ/workspace.
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts[2m > [22m[2morg: stop takes 1500 ms, message after 300 ms
+[22m[39mReusing registered workspace ID: agent_ws_0018fba5be1e1b10004fd6ce9603999000f69e2eabc81483c10681b83834284e
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts[2m > [22m[2morg: stop takes 1500 ms, message after 300 ms
+[22m[39mCreating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-runtime-error-e2e-AVYYwZ/workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-runtime-error-e2e-AVYYwZ/workspace.
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts[2m > [22m[2morg: stop takes 1500 ms, message after 300 ms
+[22m[39mReusing registered workspace ID: agent_ws_0018fba5be1e1b10004fd6ce9603999000f69e2eabc81483c10681b83834284e
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts[2m > [22m[2morg: stop takes 1500 ms, message after 300 ms
+[22m[39mAgent websocket attached for run agy_runtime_error_790722dd_2cfc_4d2d_92af_7699d0_acc42a456f4e44fda5950df25a394b2d (member of agent_org agy_error_org_a7055f92_8382_41ff_9f5e_5a64b048b39b_58ee24a45d0d497e8c84a31520be0164)
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts[2m > [22m[2morg: stop takes 1500 ms, message after 300 ms
+[22m[39mCreated agent session 56892ae3-6ccb-4ab9-9781-6886f9bc3cc8 for run agy_runtime_error_790722dd_2cfc_4d2d_92af_7699d0_acc42a456f4e44fda5950df25a394b2d
+Agent WebSocket connected: session=56892ae3-6ccb-4ab9-9781-6886f9bc3cc8, run=agy_runtime_error_790722dd_2cfc_4d2d_92af_7699d0_acc42a456f4e44fda5950df25a394b2d
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts[2m > [22m[2morg: stop takes 1500 ms, message after 300 ms
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-runtime-error-e2e-AVYYwZ/memory/agent_teams/agy_error_team_017803da_7477_4584_9302_6bdd526de_23e87bbfab0743b090f08a9e02f0ced1/agy_runtime_error_790722dd_2cfc_4d2d_92af_7699d0_acc42a456f4e44fda5950df25a394b2d/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts[2m > [22m[2morg: stop takes 1500 ms, message after 300 ms
+[22m[39mCreating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-runtime-error-e2e-AVYYwZ/workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-runtime-error-e2e-AVYYwZ/workspace.
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts[2m > [22m[2morg: stop takes 1500 ms, message after 300 ms
+[22m[39mReusing registered workspace ID: agent_ws_0018fba5be1e1b10004fd6ce9603999000f69e2eabc81483c10681b83834284e
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts[2m > [22m[2morg: stop takes 1500 ms, message after 300 ms
+[22m[39mAGY compaction detection off for run agy_runtime_error_790722dd_2cfc_4d2d_92af_7699d0_acc42a456f4e44fda5950df25a394b2d: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts[2m > [22m[2morg: stop takes 1500 ms, message after 300 ms
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-runtime-error-e2e-AVYYwZ/memory/agent_teams/agy_error_team_017803da_7477_4584_9302_6bdd526de_23e87bbfab0743b090f08a9e02f0ced1/agy_runtime_error_790722dd_2cfc_4d2d_92af_7699d0_acc42a456f4e44fda5950df25a394b2d/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts[2m > [22m[2morg: stop takes 1500 ms, message after 300 ms
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-runtime-error-e2e-AVYYwZ/memory/agent_teams/agy_error_team_017803da_7477_4584_9302_6bdd526de_23e87bbfab0743b090f08a9e02f0ced1/agy_runtime_error_790722dd_2cfc_4d2d_92af_7699d0_acc42a456f4e44fda5950df25a394b2d/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts[2m > [22m[2morg: stop takes 1500 ms, message after 300 ms
+[22m[39mCreating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-runtime-error-e2e-AVYYwZ/workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-runtime-error-e2e-AVYYwZ/workspace.
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts[2m > [22m[2morg: stop takes 1500 ms, message after 300 ms
+[22m[39mReusing registered workspace ID: agent_ws_0018fba5be1e1b10004fd6ce9603999000f69e2eabc81483c10681b83834284e
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts[2m > [22m[2morg: stop takes 1500 ms, message after 300 ms
+[22m[39mA run view could not switch modes: [
+  {
+    "code": "custom",
+    "message": "AgentOrg status identity mismatch.",
+    "path": []
+  },
+  {
+    "code": "custom",
+    "message": "AgentOrg status identity mismatch.",
+    "path": []
+  }
+]
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts[2m > [22m[2morg: stop takes 1500 ms, message after 300 ms
+[22m[39mAGY compaction detection off for run agy_runtime_error_790722dd_2cfc_4d2d_92af_7699d0_acc42a456f4e44fda5950df25a394b2d: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts[2m > [22m[2morg: stop takes 1500 ms, message after 300 ms
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-runtime-error-e2e-AVYYwZ/memory/agent_teams/agy_error_team_017803da_7477_4584_9302_6bdd526de_23e87bbfab0743b090f08a9e02f0ced1/agy_runtime_error_790722dd_2cfc_4d2d_92af_7699d0_acc42a456f4e44fda5950df25a394b2d/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts[2m > [22m[2morg: stop takes 1500 ms, message after 300 ms
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-runtime-error-e2e-AVYYwZ/memory/agent_teams/agy_error_team_017803da_7477_4584_9302_6bdd526de_23e87bbfab0743b090f08a9e02f0ced1/agy_runtime_error_790722dd_2cfc_4d2d_92af_7699d0_acc42a456f4e44fda5950df25a394b2d/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts[2m > [22m[2morg: stop takes 1500 ms, message after 300 ms
+[22m[39mRESULT {"scope":"org","exitMs":1500,"sendAfter":300,"stopped":1576,"newInputs":0,"turnCompleted":true,"row":{"terminatedAt":"2026-12-29T09:14:32.746Z"},"answers":["AGENT_COMMAND_ACK {\"root_subject_kind\":\"agent_org\",\"root_run_id\":\"agy_error_org_a7055f92_8382_41ff_9f5e_5a64b048b39b_58ee24a45d0d497e8c84a31520be0164\",\"command_id\":\"439cef7d-4827-4bf4-a6e0-d45314e73362\",\"command_type\":\"SEND_MESSAGE\",\"target_agent_run_id\":\"agy_runtime_error_790722dd_2cfc_4d2d_92af_7699d0_acc42a456f4e44fda5950df25a394b2d\",\"state\":\"accepted\",\"code\":null,\"message\":null}","AGENT_COMMAND_ACK {\"root_subject_kind\":\"agent_org\",\"root_run_id\":\"agy_error_org_a7055f92_8382_41ff_9f5e_5a64b048b39b_58ee24a45d0d497e8c84a31520be0164\",\"command_id\":\"a266f413-f94f-4a01-8fb0-ea7f75e1b985\",\"command_type\":\"SEND_MESSAGE\",\"target_agent_run_id\":\"agy_runtime_error_790722dd_2cfc_4d2d_92af_7699d0_acc42a456f4e44fda5950df25a394b2d\",\"state\":\"accepted\",\"code\":null,\"message\":null}"]}
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts[2m > [22m[2morg: stop takes 1500 ms, message after 1400 ms
+[22m[39mCreating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-runtime-error-e2e-AVYYwZ/workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-runtime-error-e2e-AVYYwZ/workspace.
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts[2m > [22m[2morg: stop takes 1500 ms, message after 1400 ms
+[22m[39mReusing registered workspace ID: agent_ws_0018fba5be1e1b10004fd6ce9603999000f69e2eabc81483c10681b83834284e
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts[2m > [22m[2morg: stop takes 1500 ms, message after 1400 ms
+[22m[39mCreating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-runtime-error-e2e-AVYYwZ/workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-runtime-error-e2e-AVYYwZ/workspace.
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts[2m > [22m[2morg: stop takes 1500 ms, message after 1400 ms
+[22m[39mReusing registered workspace ID: agent_ws_0018fba5be1e1b10004fd6ce9603999000f69e2eabc81483c10681b83834284e
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts[2m > [22m[2morg: stop takes 1500 ms, message after 1400 ms
+[22m[39mCreating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-runtime-error-e2e-AVYYwZ/workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-runtime-error-e2e-AVYYwZ/workspace.
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts[2m > [22m[2morg: stop takes 1500 ms, message after 1400 ms
+[22m[39mReusing registered workspace ID: agent_ws_0018fba5be1e1b10004fd6ce9603999000f69e2eabc81483c10681b83834284e
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts[2m > [22m[2morg: stop takes 1500 ms, message after 1400 ms
+[22m[39mAgent websocket attached for run agy_runtime_error_790722dd_2cfc_4d2d_92af_7699d0_1a3c5c88856545a5a54388954821c4f7 (member of agent_org agy_error_org_a7055f92_8382_41ff_9f5e_5a64b048b39b_f9d85f2d20eb4e33b82eea8f9308a707)
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts[2m > [22m[2morg: stop takes 1500 ms, message after 1400 ms
+[22m[39mCreated agent session 61197a51-9ed4-44a5-ae40-e69e103ea4cc for run agy_runtime_error_790722dd_2cfc_4d2d_92af_7699d0_1a3c5c88856545a5a54388954821c4f7
+Agent WebSocket connected: session=61197a51-9ed4-44a5-ae40-e69e103ea4cc, run=agy_runtime_error_790722dd_2cfc_4d2d_92af_7699d0_1a3c5c88856545a5a54388954821c4f7
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts[2m > [22m[2morg: stop takes 1500 ms, message after 1400 ms
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-runtime-error-e2e-AVYYwZ/memory/agent_teams/agy_error_team_017803da_7477_4584_9302_6bdd526de_dd7e6baf3c634f15b12ceba819027e5f/agy_runtime_error_790722dd_2cfc_4d2d_92af_7699d0_1a3c5c88856545a5a54388954821c4f7/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts[2m > [22m[2morg: stop takes 1500 ms, message after 1400 ms
+[22m[39mCreating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-runtime-error-e2e-AVYYwZ/workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-runtime-error-e2e-AVYYwZ/workspace.
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts[2m > [22m[2morg: stop takes 1500 ms, message after 1400 ms
+[22m[39mReusing registered workspace ID: agent_ws_0018fba5be1e1b10004fd6ce9603999000f69e2eabc81483c10681b83834284e
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts[2m > [22m[2morg: stop takes 1500 ms, message after 1400 ms
+[22m[39mAGY compaction detection off for run agy_runtime_error_790722dd_2cfc_4d2d_92af_7699d0_1a3c5c88856545a5a54388954821c4f7: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts[2m > [22m[2morg: stop takes 1500 ms, message after 1400 ms
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-runtime-error-e2e-AVYYwZ/memory/agent_teams/agy_error_team_017803da_7477_4584_9302_6bdd526de_dd7e6baf3c634f15b12ceba819027e5f/agy_runtime_error_790722dd_2cfc_4d2d_92af_7699d0_1a3c5c88856545a5a54388954821c4f7/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts[2m > [22m[2morg: stop takes 1500 ms, message after 1400 ms
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-runtime-error-e2e-AVYYwZ/memory/agent_teams/agy_error_team_017803da_7477_4584_9302_6bdd526de_dd7e6baf3c634f15b12ceba819027e5f/agy_runtime_error_790722dd_2cfc_4d2d_92af_7699d0_1a3c5c88856545a5a54388954821c4f7/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts[2m > [22m[2morg: stop takes 1500 ms, message after 1400 ms
+[22m[39mCreating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-runtime-error-e2e-AVYYwZ/workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-runtime-error-e2e-AVYYwZ/workspace.
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts[2m > [22m[2morg: stop takes 1500 ms, message after 1400 ms
+[22m[39mReusing registered workspace ID: agent_ws_0018fba5be1e1b10004fd6ce9603999000f69e2eabc81483c10681b83834284e
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts[2m > [22m[2morg: stop takes 1500 ms, message after 1400 ms
+[22m[39mA run view could not switch modes: [
+  {
+    "code": "custom",
+    "message": "AgentOrg status identity mismatch.",
+    "path": []
+  },
+  {
+    "code": "custom",
+    "message": "AgentOrg status identity mismatch.",
+    "path": []
+  }
+]
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts[2m > [22m[2morg: stop takes 1500 ms, message after 1400 ms
+[22m[39mAGY compaction detection off for run agy_runtime_error_790722dd_2cfc_4d2d_92af_7699d0_1a3c5c88856545a5a54388954821c4f7: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts[2m > [22m[2morg: stop takes 1500 ms, message after 1400 ms
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-runtime-error-e2e-AVYYwZ/memory/agent_teams/agy_error_team_017803da_7477_4584_9302_6bdd526de_dd7e6baf3c634f15b12ceba819027e5f/agy_runtime_error_790722dd_2cfc_4d2d_92af_7699d0_1a3c5c88856545a5a54388954821c4f7/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts[2m > [22m[2morg: stop takes 1500 ms, message after 1400 ms
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-runtime-error-e2e-AVYYwZ/memory/agent_teams/agy_error_team_017803da_7477_4584_9302_6bdd526de_dd7e6baf3c634f15b12ceba819027e5f/agy_runtime_error_790722dd_2cfc_4d2d_92af_7699d0_1a3c5c88856545a5a54388954821c4f7/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts[2m > [22m[2morg: stop takes 1500 ms, message after 1400 ms
+[22m[39mRESULT {"scope":"org","exitMs":1500,"sendAfter":1400,"stopped":1588,"newInputs":0,"turnCompleted":true,"row":{"terminatedAt":"2026-12-29T09:14:40.863Z"},"answers":["AGENT_COMMAND_ACK {\"root_subject_kind\":\"agent_org\",\"root_run_id\":\"agy_error_org_a7055f92_8382_41ff_9f5e_5a64b048b39b_f9d85f2d20eb4e33b82eea8f9308a707\",\"command_id\":\"aac66508-ee34-4971-a4c3-31d54ff7b47c\",\"command_type\":\"SEND_MESSAGE\",\"target_agent_run_id\":\"agy_runtime_error_790722dd_2cfc_4d2d_92af_7699d0_1a3c5c88856545a5a54388954821c4f7\",\"state\":\"accepted\",\"code\":null,\"message\":null}"]}
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts[2m > [22m[2morg: stop takes 0 ms, message after 0 ms
+[22m[39mCreating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-runtime-error-e2e-AVYYwZ/workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-runtime-error-e2e-AVYYwZ/workspace.
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts[2m > [22m[2morg: stop takes 0 ms, message after 0 ms
+[22m[39mReusing registered workspace ID: agent_ws_0018fba5be1e1b10004fd6ce9603999000f69e2eabc81483c10681b83834284e
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts[2m > [22m[2morg: stop takes 0 ms, message after 0 ms
+[22m[39mCreating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-runtime-error-e2e-AVYYwZ/workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-runtime-error-e2e-AVYYwZ/workspace.
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts[2m > [22m[2morg: stop takes 0 ms, message after 0 ms
+[22m[39mReusing registered workspace ID: agent_ws_0018fba5be1e1b10004fd6ce9603999000f69e2eabc81483c10681b83834284e
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts[2m > [22m[2morg: stop takes 0 ms, message after 0 ms
+[22m[39mCreating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-runtime-error-e2e-AVYYwZ/workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-runtime-error-e2e-AVYYwZ/workspace.
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts[2m > [22m[2morg: stop takes 0 ms, message after 0 ms
+[22m[39mReusing registered workspace ID: agent_ws_0018fba5be1e1b10004fd6ce9603999000f69e2eabc81483c10681b83834284e
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts[2m > [22m[2morg: stop takes 0 ms, message after 0 ms
+[22m[39mAgent websocket attached for run agy_runtime_error_790722dd_2cfc_4d2d_92af_7699d0_1128d5d41865441bac6c6953f3ef6aca (member of agent_org agy_error_org_a7055f92_8382_41ff_9f5e_5a64b048b39b_6664d62d0c0d4ef1ac7e2ade503d974b)
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts[2m > [22m[2morg: stop takes 0 ms, message after 0 ms
+[22m[39mCreated agent session daffdc00-6221-449e-84d1-01745ef6ace6 for run agy_runtime_error_790722dd_2cfc_4d2d_92af_7699d0_1128d5d41865441bac6c6953f3ef6aca
+Agent WebSocket connected: session=daffdc00-6221-449e-84d1-01745ef6ace6, run=agy_runtime_error_790722dd_2cfc_4d2d_92af_7699d0_1128d5d41865441bac6c6953f3ef6aca
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts[2m > [22m[2morg: stop takes 0 ms, message after 0 ms
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-runtime-error-e2e-AVYYwZ/memory/agent_teams/agy_error_team_017803da_7477_4584_9302_6bdd526de_8455e8b67c4f4055b0d72e928ebae07e/agy_runtime_error_790722dd_2cfc_4d2d_92af_7699d0_1128d5d41865441bac6c6953f3ef6aca/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts[2m > [22m[2morg: stop takes 0 ms, message after 0 ms
+[22m[39mCreating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-runtime-error-e2e-AVYYwZ/workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-runtime-error-e2e-AVYYwZ/workspace.
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts[2m > [22m[2morg: stop takes 0 ms, message after 0 ms
+[22m[39mReusing registered workspace ID: agent_ws_0018fba5be1e1b10004fd6ce9603999000f69e2eabc81483c10681b83834284e
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts[2m > [22m[2morg: stop takes 0 ms, message after 0 ms
+[22m[39mAGY compaction detection off for run agy_runtime_error_790722dd_2cfc_4d2d_92af_7699d0_1128d5d41865441bac6c6953f3ef6aca: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts[2m > [22m[2morg: stop takes 0 ms, message after 0 ms
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-runtime-error-e2e-AVYYwZ/memory/agent_teams/agy_error_team_017803da_7477_4584_9302_6bdd526de_8455e8b67c4f4055b0d72e928ebae07e/agy_runtime_error_790722dd_2cfc_4d2d_92af_7699d0_1128d5d41865441bac6c6953f3ef6aca/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts[2m > [22m[2morg: stop takes 0 ms, message after 0 ms
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-runtime-error-e2e-AVYYwZ/memory/agent_teams/agy_error_team_017803da_7477_4584_9302_6bdd526de_8455e8b67c4f4055b0d72e928ebae07e/agy_runtime_error_790722dd_2cfc_4d2d_92af_7699d0_1128d5d41865441bac6c6953f3ef6aca/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts[2m > [22m[2morg: stop takes 0 ms, message after 0 ms
+[22m[39mA run view could not switch modes: [
+  {
+    "code": "custom",
+    "message": "AgentOrg status identity mismatch.",
+    "path": []
+  },
+  {
+    "code": "custom",
+    "message": "AgentOrg status identity mismatch.",
+    "path": []
+  }
+]
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts[2m > [22m[2morg: stop takes 0 ms, message after 0 ms
+[22m[39mRESULT {"scope":"org","exitMs":0,"sendAfter":0,"stopped":89,"newInputs":0,"turnCompleted":false,"row":{"terminatedAt":"2026-12-29T09:14:47.482Z"},"answers":["AGENT_COMMAND_ACK {\"root_subject_kind\":\"agent_org\",\"root_run_id\":\"agy_error_org_a7055f92_8382_41ff_9f5e_5a64b048b39b_6664d62d0c0d4ef1ac7e2ade503d974b\",\"command_id\":\"4d512e7a-bdd9-48ff-a5c9-63077297041f\",\"command_type\":\"SEND_MESSAGE\",\"target_agent_run_id\":\"agy_runtime_error_790722dd_2cfc_4d2d_92af_7699d0_1128d5d41865441bac6c6953f3ef6aca\",\"state\":\"accepted\",\"code\":null,\"message\":null}"]}
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts
+[22m[39mClosed agent session daffdc00-6221-449e-84d1-01745ef6ace6
+Agent WebSocket disconnected: daffdc00-6221-449e-84d1-01745ef6ace6
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts
+[22m[39mClosed agent session 61197a51-9ed4-44a5-ae40-e69e103ea4cc
+Agent WebSocket disconnected: 61197a51-9ed4-44a5-ae40-e69e103ea4cc
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts
+[22m[39mClosed agent session 56892ae3-6ccb-4ab9-9781-6886f9bc3cc8
+Agent WebSocket disconnected: 56892ae3-6ccb-4ab9-9781-6886f9bc3cc8
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts
+[22m[39mClosed agent session 2df26f7e-1de8-4032-9280-60413b92b9fd
+Agent WebSocket disconnected: 2df26f7e-1de8-4032-9280-60413b92b9fd
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts
+[22m[39mClosed agent session 655c7c3d-77ca-4f53-b985-7e1c6c406031
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts
+[22m[39mClosed agent session 2d3d73ab-014b-46f6-a334-3ec20f60ad53
+Agent WebSocket disconnected: 2d3d73ab-014b-46f6-a334-3ec20f60ad53
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts
+[22m[39mClosed agent session 5dfa3a08-082f-4bb6-a53a-c0814900ab77
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts
+[22m[39mClosed agent session a944b223-bd72-40a4-8478-6243df00c718
+Agent WebSocket disconnected: a944b223-bd72-40a4-8478-6243df00c718
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts
+[22m[39mClosed agent session 02184079-4770-4285-9a78-df876998367c
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts
+[22m[39mClosed agent session 1bb139a6-742a-4e27-97e5-6efe6360e61a
+Agent WebSocket disconnected: 1bb139a6-742a-4e27-97e5-6efe6360e61a
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts
+[22m[39mClosed agent session 171da365-8fba-471f-8c48-17d61dcabbe2
+Agent WebSocket disconnected: 171da365-8fba-471f-8c48-17d61dcabbe2
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts
+[22m[39mClosed agent session 0c8e0ee0-c480-4337-b5ca-937803d608cb
+Agent WebSocket disconnected: 0c8e0ee0-c480-4337-b5ca-937803d608cb
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts
+[22m[39mAgent Team Definition with ID agy-error-team-017803da-7477-4584-9302-6bdd526de009 deleted successfully.
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts
+[22m[39mTEAM_RUN_DEFINITION_NOT_FOLLOWED: Team run 'agy_error_team_017803da_7477_4584_9302_6bdd526de_23e87bbfab0743b090f08a9e02f0ced1' keeps its members: Team definition 'agy-error-team-017803da-7477-4584-9302-6bdd526de009' was not found.
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts
+[22m[39mTEAM_RUN_DEFINITION_NOT_FOLLOWED: Team run 'agy_error_team_017803da_7477_4584_9302_6bdd526de_dd7e6baf3c634f15b12ceba819027e5f' keeps its members: Team definition 'agy-error-team-017803da-7477-4584-9302-6bdd526de009' was not found.
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts
+[22m[39mAgent Definition with ID agy-runtime-error-790722dd-2cfc-4d2d-92af-7699d068e547 deleted successfully.
+
+ [31m❯[39m tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts [2m([22m[2m9 tests[22m[2m)[22m[33m 77439[2mms[22m[39m
+   [33m[2m✓[22m[39m agent: stop takes 1500 ms, message after 300 ms [33m 7853[2mms[22m[39m
+   [33m[2m✓[22m[39m agent: stop takes 1500 ms, message after 1400 ms [33m 7822[2mms[22m[39m
+   [33m[2m✓[22m[39m agent: stop takes 0 ms, message after 0 ms [33m 6311[2mms[22m[39m
+   [33m[2m✓[22m[39m team: stop takes 1500 ms, message after 300 ms [33m 8027[2mms[22m[39m
+   [33m[2m✓[22m[39m team: stop takes 1500 ms, message after 1400 ms [33m 7992[2mms[22m[39m
+   [33m[2m✓[22m[39m team: stop takes 0 ms, message after 0 ms [33m 6595[2mms[22m[39m
+   [33m[2m✓[22m[39m org: stop takes 1500 ms, message after 300 ms [33m 8121[2mms[22m[39m
+   [33m[2m✓[22m[39m org: stop takes 1500 ms, message after 1400 ms [33m 8117[2mms[22m[39m
+   [33m[2m✓[22m[39m org: stop takes 0 ms, message after 0 ms [33m 6611[2mms[22m[39m
+
+[31m⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Suites 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts[2m [ tests/e2e/runtime/antigravity-runtime/zz-827-probe.e2e.test.ts ][22m
+[31m[1mAssertionError[22m: expected [ { scope: 'team', …(3) }, …(3) ] to have a length of +0 but got 4[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 0[39m
+[31m+ 4[39m
+
+[36m [2m❯[22m AgyRuntimeErrorFixture.close tests/e2e/helpers/agy-runtime-error-fixture.ts:[2m201:88[22m[39m
+    [90m199|[39m       socketsClosed: this.sockets.every((socket) => socket.readyState …
+    [90m200|[39m       cleanupErrors[33m:[39m errors[33m,[39m userNode8001Accessed[33m:[39m [35mfalse[39m })[33m;[39m
+    [90m201|[39m     expect(dataRemoved).toBe(true); expect(serverClosed).toBe(true); e…
+    [90m   |[39m                                                                                        [31m^[39m
+    [90m202|[39m     [34mexpect[39m(errors[33m,[39m [32m"owned fixture cleanup"[39m)[33m.[39m[34mtoEqual[39m([])[33m;[39m
+    [90m203|[39m   }
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m9 passed[39m[22m[90m (9)[39m
+[2m   Start at [22m 10:13:34
+[2m   Duration [22m 88.35s[2m (transform 7.57s, setup 208ms, import 10.22s, tests 77.44s, environment 0ms)[22m
+
+exit 1
+Tue Dec 29 10:15:03 CET 2026

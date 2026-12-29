@@ -1,0 +1,144 @@
+==== excerpt of IMP-02-integration-prepare.log
+# check: IMP-02
+# command: (cd <repository root>; pnpm -C autobyteus-server-ts test:integration:prepare)
+# commit: fa5ab5dd72
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-29 09:05 CET, load 33.21 19.72 17.99
+exit 0
+
+==== excerpt of IMP-02-server-unit.log
+# check: IMP-02
+# command: (cd autobyteus-server-ts; pnpm exec vitest run tests/unit/application-bundles tests/unit/application-packages tests/unit/application-orchestration tests/unit/application-platform tests/unit/application-storage tests/unit/api/graphql/types/app-pages tests/unit/api/graphql/types/app-catalog tests/unit/collaboration-definition-admission tests/architecture/others --maxWorkers=2 --no-watch)
+# commit: fa5ab5dd72
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-29 09:06 CET, load 44.38 24.39 19.78
+ ✓ tests/unit/application-orchestration/application-native-run-failure-reporting.test.ts (4 tests) 13956ms
+ ✓ tests/unit/application-storage/open-application-database.test.ts (4 tests) 11643ms
+ ✓ tests/architecture/others/agent-provider-composition-boundaries.test.ts (13 tests) 7936ms
+ ✓ tests/architecture/others/application-framework-boundaries.test.ts (26 tests) 5108ms
+ ✓ tests/architecture/others/web-generated-graphql-current.test.ts (1 test) 3312ms
+ ✓ tests/architecture/others/tracked-imports.test.ts (2 tests) 2769ms
+ ✓ tests/architecture/others/runtime-labels-source-check.test.ts (1 test) 1479ms
+ ✓ tests/architecture/others/app-data-migration-boundaries.test.ts (3 tests) 902ms
+ ✓ tests/architecture/others/node-access-boundaries.test.ts (5 tests) 718ms
+ ✓ tests/unit/application-bundles/file-application-bundle-provider.test.ts (59 tests) 1562ms
+ ✓ tests/unit/application-orchestration/application-key-problem.test.ts (16 tests) 541ms
+ ✓ tests/unit/application-orchestration/application-execution-event-journal-recovery.test.ts (6 tests) 353ms
+ ✓ tests/unit/application-orchestration/application-run-binding-store.test.ts (7 tests) 390ms
+ ✓ tests/unit/application-orchestration/application-run-control-service.test.ts (24 tests) 464ms
+ ✓ tests/unit/application-platform/application-scope-session-renewal.test.ts (2 tests) 384ms
+ ✓ tests/unit/application-platform/application-required-extension-service.test.ts (9 tests) 497ms
+ ✓ tests/unit/application-packages/application-package-command-service-archive.test.ts (21 tests) 489ms
+ ✓ tests/unit/application-orchestration/application-picked-model-save.test.ts (4 tests) 281ms
+ ✓ tests/architecture/others/phone-permissions-match-phone-page.test.ts (1 test) 188ms
+ ✓ tests/architecture/others/person-profile-boundaries.test.ts (2 tests) 262ms
+ ✓ tests/architecture/others/application-computers-dependency-rules.test.ts (3 tests) 174ms
+ ✓ tests/architecture/others/application-database-opens.test.ts (2 tests) 126ms
+ ✓ tests/unit/application-orchestration/application-run-failure-reporting.test.ts (9 tests) 132ms
+ ✓ tests/unit/application-packages/application-package-archive-installer.test.ts (10 tests) 154ms
+ ✓ tests/unit/application-orchestration/application-orchestration-recovery-service.test.ts (6 tests) 114ms
+ ✓ tests/unit/application-packages/application-listing-service.test.ts (18 tests) 89ms
+ ✓ tests/architecture/others/user-file-replies.test.ts (3 tests) 81ms
+ ✓ tests/unit/application-storage/application-storage-lifecycle-service.test.ts (8 tests) 85ms
+ ✓ tests/architecture/others/e2e-node-credential-paths.test.ts (4 tests) 74ms
+ ✓ tests/unit/application-platform/application-platform-runtime-isolation.test.ts (2 tests) 85ms
+ ✓ tests/unit/application-platform/application-platform-lifecycle.test.ts (7 tests) 71ms
+ ✓ tests/unit/collaboration-definition-admission/definition-admission-service.test.ts (7 tests) 115ms
+ ✓ tests/unit/collaboration-definition-admission/registered-package-definition-writes.test.ts (8 tests) 175ms
+ ✓ tests/unit/application-orchestration/application-launch-override-store.test.ts (4 tests) 77ms
+ ✓ tests/unit/application-packages/application-package-registry-store.test.ts (5 tests) 82ms
+ ✓ tests/unit/application-orchestration/application-catalog-transition-service.test.ts (33 tests) 68ms
+ ✓ tests/unit/application-orchestration/application-orchestration-host-service.test.ts (9 tests) 63ms
+ ✓ tests/unit/application-orchestration/application-reentry-service.test.ts (5 tests) 58ms
+ ✓ tests/unit/collaboration-definition-admission/application-team-start-admission.test.ts (2 tests) 39ms
+ ✓ tests/unit/collaboration-definition-admission/optional-avatar-placement.test.ts (3 tests) 85ms
+ ✓ tests/architecture/others/projects-boundaries.test.ts (4 tests) 61ms
+ ✓ tests/unit/application-orchestration/application-execution-event-dispatch-service.test.ts (2 tests) 57ms
+ ✓ tests/unit/application-orchestration/services/application-published-artifact-delivery-service.test.ts (2 tests) 56ms
+ ✓ tests/unit/application-orchestration/application-published-artifact-relay-service.test.ts (2 tests) 56ms
+ ✓ tests/unit/application-orchestration/application-run-binding-continuation-service.test.ts (104 tests) 43ms
+ ✓ tests/unit/collaboration-definition-admission/definition-authoring.test.ts (24 tests) 67ms
+ ✓ tests/unit/application-orchestration/application-execution-event-journal-store.test.ts (2 tests) 37ms
+ ✓ tests/architecture/others/application-required-extensions-dependency-rules.test.ts (2 tests) 35ms
+ ✓ tests/unit/application-storage/application-platform-state-store.test.ts (3 tests) 33ms
+ ✓ tests/unit/application-orchestration/application-tools-after-error.test.ts (7 tests) 34ms
+ ✓ tests/architecture/others/agent-tool-result-boundaries.test.ts (5 tests) 28ms
+ ✓ tests/unit/application-orchestration/application-link-trust-service.test.ts (3 tests) 24ms
+ ✓ tests/unit/application-packages/application-import-path.test.ts (9 tests) 34ms
+ ✓ tests/unit/application-platform/application-launch-host-capability-validator.test.ts (25 tests) 15ms
+ ✓ tests/unit/application-platform/application-execution-scope.test.ts (21 tests) 18ms
+ ✓ tests/unit/application-platform/application-launch-configuration-service.test.ts (15 tests) 16ms
+ ✓ tests/architecture/others/application-agent-addressing-boundaries.test.ts (6 tests) 16ms
+ ✓ tests/unit/application-packages/application-package-root-settings-store.test.ts (4 tests) 17ms
+ ✓ tests/unit/application-platform/application-launch-team-scope-projection.test.ts (2 tests) 12ms
+ ✓ tests/unit/application-orchestration/running-applications-feed.test.ts (6 tests) 12ms
+ ✓ tests/unit/application-orchestration/application-run-binding-launch-service.test.ts (14 tests) 12ms
+ ✓ tests/unit/application-orchestration/application-run-ownership-service.test.ts (23 tests) 9ms
+ ✓ tests/unit/application-orchestration/application-agent-activity-service.test.ts (3 tests) 11ms
+ ✓ tests/unit/application-platform/application-provider-credential-readiness-adapter.test.ts (25 tests) 10ms
+ ✓ tests/unit/application-orchestration/application-launch-save-service.test.ts (19 tests) 10ms
+ ✓ tests/unit/application-orchestration/application-run-observer-members.test.ts (3 tests) 14ms
+ ✓ tests/unit/application-packages/application-package-command-service.test.ts (4 tests) 10ms
+ ✓ tests/unit/application-orchestration/application-team-input-root-dispatch.test.ts (4 tests) 9ms
+ ✓ tests/unit/application-packages/application-listing-entry.test.ts (18 tests) 8ms
+ ✓ tests/unit/collaboration-definition-admission/org-local-roundtrip.test.ts (1 test) 79ms
+ ✓ tests/unit/application-platform/application-current-model-selection-policy.test.ts (13 tests) 7ms
+ ✓ tests/unit/application-orchestration/application-run-binding-terminal-transition-service.test.ts (7 tests) 7ms
+ ✓ tests/unit/application-orchestration/application-orchestration-host-continuation-entries.test.ts (7 tests) 7ms
+ ✓ tests/unit/application-bundles/bundled-application-resource-root.test.ts (3 tests) 8ms
+ ✓ tests/unit/application-orchestration/application-agent-target-authorization-service.test.ts (5 tests) 7ms
+ ✓ tests/unit/application-platform/application-portable-launch-config-policy.test.ts (19 tests) 6ms
+ ✓ tests/unit/application-platform/application-definition-runtime-readiness.test.ts (9 tests) 6ms
+ ✓ tests/unit/application-orchestration/application-conversation-picker.test.ts (2 tests) 5ms
+ ✓ tests/unit/application-bundles/application-bundle-service-unavailable.test.ts (4 tests) 5ms
+ ✓ tests/unit/collaboration-definition-admission/tolerant-team-package-reading.test.ts (1 test) 31ms
+ ✓ tests/unit/collaboration-definition-admission/org-avatar-delete.test.ts (3 tests) 129ms
+ ✓ tests/unit/collaboration-definition-admission/optional-avatar-config.test.ts (46 tests) 9ms
+ ✓ tests/unit/api/graphql/types/app-catalog/application-packages-resolver.test.ts (3 tests) 5ms
+ ✓ tests/unit/application-orchestration/application-owned-run-lookup.test.ts (4 tests) 4ms
+ ✓ tests/unit/api/graphql/types/app-catalog/application-listing-resolver.test.ts (3 tests) 4ms
+ ✓ tests/unit/application-platform/application-execution-shutdown-coordinator.test.ts (3 tests) 4ms
+ ✓ tests/unit/application-orchestration/application-conversation-change-validator.test.ts (9 tests) 4ms
+ ✓ tests/unit/application-orchestration/application-availability-service.test.ts (4 tests) 3ms
+ ✓ tests/unit/application-orchestration/observed-run-lifecycle.test.ts (4 tests) 11ms
+ ✓ tests/unit/api/graphql/types/app-pages/application-resolver-unavailable.test.ts (4 tests) 4ms
+ ✓ tests/unit/application-platform/application-runtime-definition-validator.test.ts (2 tests) 3ms
+ ✓ tests/unit/application-bundles/application-contract-refusal.test.ts (10 tests) 3ms
+ ✓ tests/unit/application-orchestration/application-catalog-transition-plan.test.ts (6 tests) 3ms
+ ✓ tests/unit/api/graphql/types/app-pages/application-resolver-translations.test.ts (2 tests) 3ms
+ ✓ tests/architecture/others/studio-start-declares-mcp-startup-load.test.ts (2 tests) 3ms
+ ✓ tests/unit/application-orchestration/application-execution-resource-resolver.test.ts (1 test) 3ms
+ ✓ tests/unit/application-platform/application-current-model-selection-guard.test.ts (1 test) 2ms
+ ✓ tests/unit/application-storage/application-storage-paths.test.ts (1 test) 2ms
+ Test Files  98 passed (98)
+      Tests  898 passed (898)
+exit 0
+
+==== excerpt of IMP-02-server-integration.log
+# check: IMP-02
+# command: (cd autobyteus-server-ts; pnpm exec vitest run tests/integration/application-backend tests/integration/application-packages --maxWorkers=2 --no-watch)
+# commit: fa5ab5dd72
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-29 09:08 CET, load 23.25 23.21 19.89
+ ✓ tests/integration/application-backend/brief-studio-imported-package.integration.test.ts (5 tests) 1117ms
+ ✓ tests/integration/application-backend/application-context-capabilities.integration.test.ts (2 tests) 165ms
+ ✓ tests/integration/application-backend/application-backend-rest-ws.integration.test.ts (2 tests) 269ms
+ ✓ tests/integration/application-backend/application-agent-communication-ws.integration.test.ts (1 test) 95ms
+ ✓ tests/integration/application-backend/brief-studio-agent-tool-mcp.integration.test.ts (1 test) 165ms
+ ✓ tests/integration/application-backend/application-configuration-worker.integration.test.ts (5 tests) 883ms
+ ✓ tests/integration/application-backend/application-backend-custom-websocket.integration.test.ts (3 tests) 342ms
+ ✓ tests/integration/application-backend/brief-studio-team-config.integration.test.ts (4 tests) 8ms
+ ✓ tests/integration/application-backend/standalone-application-server.integration.test.ts (2 tests) 90ms
+ ✓ tests/integration/application-backend/application-agent-tool-worker.integration.test.ts (3 tests) 333ms
+ ✓ tests/integration/application-backend/brief-package-team-prompt.integration.test.ts (1 test) 47ms
+ ✓ tests/integration/application-backend/application-worker-message-channel.integration.test.ts (3 tests) 1411ms
+ ✓ tests/integration/application-backend/application-backend-mount-route-transport.integration.test.ts (1 test) 163ms
+ ✓ tests/integration/application-backend/standalone-package-portable-defaults.integration.test.ts (10 tests) 447ms
+ ✓ tests/integration/application-packages/application-reinstall.integration.test.ts (1 test) 23138ms
+ ✓ tests/integration/application-backend/application-worker-stack-report.integration.test.ts (2 tests) 185ms
+ ✓ tests/integration/application-backend/studio-agent-tools-listener.integration.test.ts (1 test) 278ms
+ ✓ tests/integration/application-backend/application-worker-completion-coupling.integration.test.ts (1 test) 4ms
+ Test Files  18 passed (18)
+      Tests  48 passed (48)
+exit 0
+

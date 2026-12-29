@@ -1,6 +1,10 @@
 import type { ApplicationComputerScreenMode } from "./application-client-transport.js";
 
-/** Why a computer's screen ended without the page closing it (autobyteus-752, C4). */
+/**
+ * Why a computer's screen ended without the page closing it (autobyteus-752, C4). `not-available`: the node will not show
+ * it and this screen never did. `removed`: it is gone, also when the node refuses one this screen had shown
+ * (autobyteus-996).
+ */
 export type ComputerScreenEndReason = "removed" | "not-available" | "too-many-screens" | "connection-failed";
 
 /** One computer's screen in a page element: switch its mode, close it, hear when it ends. */

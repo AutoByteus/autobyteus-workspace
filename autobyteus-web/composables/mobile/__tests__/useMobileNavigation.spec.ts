@@ -357,4 +357,87 @@ describe('useMobileNavigation', () => {
     expect(queryOf(router)).toEqual({ screen: 'applications' });
     await goBack(router);
     expect(queryOf(router)).toEqual({});
-  });});
+  });
+  // autobyteus-996: the Computers screen is its list (`screen=desktop`) with a viewer above it.
+  it("a computer's viewer is an entry above the Computers list, with full screen above it; Back leaves one at a time", async () => {
+    const router = await createMobileTestRouter();
+    const { result: nav } = withSetup(router, useMobileNavigation);
+    await nav.openRun({ rowKey: ROW });
+    await nav.openView('desktop');
+    expect(nav.openDesktopTarget.value).toBeNull();
+    await nav.openComputer('cmp_a');
+    expect(queryOf(router)).toEqual({ row: ROW, screen: 'desktop', computerId: 'cmp_a' });
+    expect(nav.openDesktopTarget.value).toEqual({ kind: 'computer', computerId: 'cmp_a' });
+    await nav.openDesktopFullScreen();
+    expect(queryOf(router)).toEqual({ row: ROW, screen: 'desktop', computerId: 'cmp_a', full: '1' });
+    expect(nav.desktopFullScreen.value).toBe(true);
+    await goBack(router);
+    expect(queryOf(router)).toEqual({ row: ROW, screen: 'desktop', computerId: 'cmp_a' });
+    await goBack(router);
+    expect(queryOf(router)).toEqual({ row: ROW, screen: 'desktop' });
+    await goBack(router);
+    expect(queryOf(router)).toEqual({ row: ROW, screen: 'run' });
+  });
+
+  it("the node desktop's viewer is above the list, or in its place when asked so; Back reaches the list, or the run", async () => {
+    const router = await createMobileTestRouter();
+    const { result: nav } = withSetup(router, useMobileNavigation);
+    await nav.openRun({ rowKey: ROW });
+    await nav.openView('desktop');
+    await nav.openNodeDesktop();
+    expect(queryOf(router)).toEqual({ row: ROW, screen: 'desktop', nodeDesktop: '1' });
+    expect(nav.openDesktopTarget.value).toEqual({ kind: 'node' });
+    await goBack(router);
+    expect(queryOf(router)).toEqual({ row: ROW, screen: 'desktop' });
+    await nav.openNodeDesktop({ replace: true });
+    await goBack(router);
+    expect(queryOf(router)).toEqual({ row: ROW, screen: 'run' });
+  });
+
+  it.each([
+    [{ computerId: 'cmp_a' }, [{ screen: 'desktop' }, { screen: 'run' }]],
+    [{ nodeDesktop: '1' }, [{ screen: 'run' }]],
+    [{ computerId: 'cmp_a', full: '1' }, [{ screen: 'desktop', computerId: 'cmp_a' }, { screen: 'desktop' }]],
+    [{ nodeDesktop: '1', full: '1' }, [{ screen: 'desktop', nodeDesktop: '1' }, { screen: 'run' }]],
+  ])('a viewer entered by a reload (%j, no entry under it): ← goes to its parent, step by step', async (keys, parents) => {
+    const router = await createMobileTestRouter({ row: ROW, screen: 'desktop', ...keys });
+    const { result: nav } = withSetup(router, useMobileNavigation);
+    for (const parent of parents) {
+      await nav.back();
+      await flushPromises();
+      expect(queryOf(router)).toEqual({ row: ROW, ...parent });
+    }
+  });
+
+  it.each([false, true])('toComputersList() walks back to the list below once, however often it is asked while a step is under way (full screen: %s)', async (full) => {
+    const router = await createMobileTestRouter({}, { slowBack: true });
+    const { result: nav } = withSetup(router, useMobileNavigation);
+    const { result: again } = withSetup(router, useMobileNavigation);
+    await nav.openRun({ rowKey: ROW });
+    await nav.openView('desktop');
+    await nav.openComputer('cmp_a');
+    if (full) await nav.openDesktopFullScreen();
+    const walk = nav.toComputersList();
+    expect(again.toComputersList()).toBe(walk);
+    await walk;
+    await flushPromises();
+    expect(queryOf(router)).toEqual({ row: ROW, screen: 'desktop' });
+    await goBack(router);
+    expect(queryOf(router)).toEqual({ row: ROW, screen: 'run' });
+  });
+
+  it('toComputersList() from a viewer opened over the conversation puts the list in its place, so one Back reaches the run', async () => {
+    const router = await createMobileTestRouter();
+    const { result: nav } = withSetup(router, useMobileNavigation);
+    await nav.openRun({ rowKey: ROW });
+    await nav.openComputer('cmp_a');
+    await nav.toComputersList();
+    expect(queryOf(router)).toEqual({ row: ROW, screen: 'desktop' });
+    await goBack(router);
+    expect(queryOf(router)).toEqual({ row: ROW, screen: 'run' });
+    // On the list there is nothing to leave.
+    await nav.openView('desktop');
+    await nav.toComputersList();
+    expect(queryOf(router)).toEqual({ row: ROW, screen: 'desktop' });
+  });
+});

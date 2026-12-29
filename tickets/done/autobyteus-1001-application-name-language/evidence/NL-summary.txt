@@ -1,0 +1,21 @@
+# case: NL-01..NL-15 (desktop probe, run 11: whole run)
+# command: env -i PATH=... HOME=<temp> TMPDIR=... PLAYWRIGHT_BROWSERS_PATH=<cache> pnpm -C autobyteus-web test:e2e:application-name-language --output-dir=<new folder>
+# commit: afb0fb37ef (fresh clone) plus this round's probe fix, as committed with this evidence
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, built node, web dev server, headless Chromium 145
+# date: 2026-12-29 11:26-11:28 CET
+Pass NL-01 The node refuses wrong declarations by language and field and lists the right ones
+Pass NL-04 Chinese, new window: the run list names the application folders
+Pass NL-05 Chinese, new window: the notice on an application run
+Pass NL-06 Chinese, new window: Agents page owners, group order, search by both names, agent detail
+Pass NL-07 Chinese, new window: Agent Teams owner and search by both names
+Pass NL-08 New window: Key Vault → Others names and orders its owners by the shown names
+Pass NL-09 Chinese, new window: the replace question names the installed application as shown
+Pass NL-02 The Applications page, info, menu and remove question in Chinese, then English as written
+Pass NL-10 Chinese: the application page header; the started page reads the manifest name
+Pass NL-03 A language switch in Settings with the page open changes every name at once
+Pass NL-12 A window that never chose a language follows the system
+Pass NL-11 An application installed and entered in a second window shows its row in the first
+Pass NL-13 A newer version with a Chinese name installed over an English-only one
+Pass NL-14 A removed application: its runs are ordinary again, with no stale name and no error
+Pass NL-15 A window that cannot read the application list shows the recorded names and no error
+Pass: <output>/result.json

@@ -1,0 +1,12 @@
+Check: API-07-core
+Command: (cd autobyteus-ts) npm_config_workspace_concurrency=1 pnpm exec vitest run --no-watch --maxWorkers=1 tests/unit/others
+Commit: 0987062123
+Node: v22.23.1  Load: 221.65 196.08 141.75
+Tue Dec 29 11:15:41 CET 2026
+Excerpt; local full log /tmp/api827.s4WEd8/API-07-core.log
+ ✓ tests/unit/others/test-setup-credential-isolation.test.ts (2 tests) 3ms
+ ✓ tests/unit/others/setup.test.ts (2 tests) 3ms
+ Test Files  2 passed (2)
+      Tests  4 passed (4)
+   Duration  306ms (transform 57ms, setup 63ms, import 51ms, tests 6ms, environment 0ms)
+exit 0

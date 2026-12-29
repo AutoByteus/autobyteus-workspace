@@ -1,0 +1,43 @@
+Check: API-13-control
+Command: (cd autobyteus-web)  node /tmp/api827.s4WEd8/13.mjs --output-dir=/tmp/api827.s4WEd8/output13
+Commit: 0987062123
+Node: v22.23.1  Load: 38.05 92.76 120.31
+Tue Dec 29 12:36:02 CET 2026
+control-13 iphone-440x956: 1 findings, 0 errors
+control-13 ipad-portrait-820x1180: 1 findings, 0 errors
+control-13 ipad-landscape-1180x820: 1 findings, 0 errors
+{
+ "size": "iphone-440x956",
+ "findings": [
+  {
+   "where": "mutated run list",
+   "empty": ""
+  }
+ ],
+ "errors": []
+}
+{
+ "size": "ipad-portrait-820x1180",
+ "findings": [
+  {
+   "where": "mutated run list",
+   "empty": ""
+  }
+ ],
+ "errors": []
+}
+{
+ "size": "ipad-landscape-1180x820",
+ "findings": [
+  {
+   "where": "mutated run list",
+   "empty": ""
+  }
+ ],
+ "errors": []
+}
+exit 1
+Tue Dec 29 12:36:06 CET 2026
+control-13 iphone-440x956 records 1 findings 1
+control-13 ipad-portrait-820x1180 records 1 findings 1
+control-13 ipad-landscape-1180x820 records 1 findings 1

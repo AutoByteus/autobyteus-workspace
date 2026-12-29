@@ -1,0 +1,48 @@
+Note: run on the base (aae0b37b50) with SR-002's expected answer. The received answer is the bug and is the same for SR-003:
+`stopped` without a reason. The test file beside this one now expects SR-003's answer; it was not run again on the base.
+
+  └─ 20260923130000_add_claude_sdk_usage_state/
+  └─ 20260924120000_remove_external_channel_tables/
+  └─ 20261009120000_token_meter_context_readings/
+  └─ 20261223120000_token_usage_runtime_models/
+
+ ❯ tests/unit/agent-tools/delegated-agents/tmp-998.test.ts (1 test | 1 failed) 8ms
+   × a stopped agent whose last turn failed reads error, with the reason, and says that it is stopped 7ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/agent-tools/delegated-agents/tmp-998.test.ts > a stopped agent whose last turn failed reads error, with the reason, and says that it is stopped
+AssertionError: expected { target_agent_run_id: 'agent', …(2) } to deeply equal { target_agent_run_id: 'agent', …(4) }
+
+- Expected
++ Received
+
+  {
+-   "failure": {
+-     "error_kind": "usage_limit",
+-     "failed_at": "2026-12-28T19:37:00.000Z",
+-     "message": "You've hit your usage limit. Visit https://chatgpt.com/settings/usage to purchase more credits or try again at Jan 4th, 2027 4:44 AM.",
+-   },
+    "name": "worker",
+-   "status": "error",
+-   "stopped": true,
++   "status": "stopped",
+    "target_agent_run_id": "agent",
+  }
+
+ ❯ tests/unit/agent-tools/delegated-agents/tmp-998.test.ts:26:78
+     24|     { ownRun: async () => "worker" }, { agentRuns: { getAgentRun: () =…
+     25|     { getAgentRunResumeConfig: async () => ({}) }, async () => new Map…
+     26|   expect(await reader.read({ execution: { agentRunId: "agent" } } as n…
+       |                                                                              ^
+     27|     status: "error", stopped: true, failure: { error_kind: "usage_limi…
+     28| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Start at  05:12:22
+   Duration  956ms (transform 314ms, setup 199ms, import 254ms, tests 8ms, environment 0ms)
+

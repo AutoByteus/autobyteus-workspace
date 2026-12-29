@@ -64,6 +64,7 @@ const buildSnapshot = (): ApplicationCatalogSnapshot => ({
       message: "manifest invalid",
       refusal: "INVALID",
       name: null,
+      translations: null,
       discoveredAt: refreshedAt,
     },
   ],

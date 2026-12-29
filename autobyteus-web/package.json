@@ -1,6 +1,6 @@
 {
   "name": "autobyteus",
-  "version": "1.5.22-beta.4",
+  "version": "1.5.22-beta.5",
   "packageManager": "pnpm@10.28.1",
   "description": "AutoByteus Desktop Application",
   "license": "AGPL-3.0-only",
@@ -70,6 +70,7 @@
     "test:e2e:application-full-mode": "node tests/e2e/app-pages/application-full-mode-probe.mjs",
     "test:e2e:application-header-and-links": "node tests/e2e/app-pages/application-header-and-links-probe.mjs",
     "test:e2e:application-links-desktop": "node tests/e2e/app-pages/application-links-desktop-probe.mjs",
+    "test:e2e:application-name-language": "node tests/e2e/app-pages/application-name-language-probe.mjs",
     "test:e2e:application-listing": "node tests/e2e/app-catalog/application-listing-probe.mjs",
     "test:e2e:application-setup-without-default-runtime": "node tests/e2e/app-config/application-setup-without-default-runtime-probe.mjs",
     "test:e2e:application-page-isolation": "node tests/e2e/app-pages/application-page-isolation-probe.mjs",

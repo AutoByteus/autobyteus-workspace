@@ -1,0 +1,44 @@
+# check: IMP-03
+# command: (cd autobyteus-server-ts; pnpm exec vitest run tests/architecture --no-watch)
+# commit: 07cd5913bd
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-29 05:25 CET, load 35.78 30.40 20.92
+# excerpt: result lines of the full log
+
+ ✓ tests/architecture/others/agent-provider-composition-boundaries.test.ts (13 tests) 6727ms
+     ✓ closes retired symbols and provider-specific construction below supported roots  716ms
+     ✓ closes complete Agent manager and AgentRun construction to production roots  2023ms
+     ✓ selects one host validator and propagates it to the one process lifecycle root (autobyteus-80)  1732ms
+     ✓ keeps context translation provider-neutral and all path authority explicit  1687ms
+ ✓ tests/architecture/build-release/server-runtime-dependencies.test.ts (1 test) 4284ms
+     ✓ are all production dependencies  4283ms
+ ✓ tests/architecture/others/application-framework-boundaries.test.ts (26 tests) 4006ms
+     ✓ keeps the complete current TS/JS/Vue tree inside AFB-001 through AFB-005  722ms
+     ✓ keeps required tool registration behind the single lifecycle readiness owner  1375ms
+     ✓ guards the exact SR-011 host definition and public/general run authority  830ms
+ ✓ tests/architecture/others/web-generated-graphql-current.test.ts (1 test) 3046ms
+     ✓ equals the web codegen output for the current server schema, and the check fails on a changed schema  3043ms
+ ✓ tests/architecture/build-release/server-package-contents.test.ts (5 tests) 2592ms
+ ✓ tests/architecture/others/tracked-imports.test.ts (2 tests) 2422ms
+     ✓ finds no tracked code importing an untracked file in this repository  2168ms
+ ✓ tests/architecture/others/runtime-labels-source-check.test.ts (1 test) 1104ms
+     ✓ do not occur as string literals in current source outside the sealed migration area  1103ms
+ ✓ tests/architecture/others/node-access-boundaries.test.ts (5 tests) 628ms
+     ✓ names every scenario of the contract's table (NAS-01…) in at least one test  323ms
+ ✓ tests/architecture/others/app-data-migration-boundaries.test.ts (3 tests) 789ms
+     ✓ allows no import between production code and migration code, nor between migration folders  442ms
+     ✓ reaches every frozen file from a migration folder  340ms
+ ✓ tests/architecture/others/person-profile-boundaries.test.ts (2 tests) 165ms
+ ✓ tests/architecture/others/phone-permissions-match-phone-page.test.ts (1 test) 94ms
+ ✓ tests/architecture/others/application-computers-dependency-rules.test.ts (3 tests) 131ms
+ ✓ tests/architecture/others/application-database-opens.test.ts (2 tests) 97ms
+ ✓ tests/architecture/others/user-file-replies.test.ts (3 tests) 75ms
+ ✓ tests/architecture/others/projects-boundaries.test.ts (4 tests) 44ms
+ ✓ tests/architecture/others/e2e-node-credential-paths.test.ts (4 tests) 68ms
+ ✓ tests/architecture/others/application-required-extensions-dependency-rules.test.ts (2 tests) 33ms
+ ✓ tests/architecture/others/agent-tool-result-boundaries.test.ts (5 tests) 24ms
+ ✓ tests/architecture/others/application-agent-addressing-boundaries.test.ts (6 tests) 15ms
+ ✓ tests/architecture/others/studio-start-declares-mcp-startup-load.test.ts (2 tests) 2ms
+ Test Files  20 passed (20)
+      Tests  91 passed (91)
+exit 0

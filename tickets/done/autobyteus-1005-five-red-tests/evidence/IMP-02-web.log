@@ -1,0 +1,269 @@
+IMP-02-web | 2026-12-29 13:31:13 CET | 31d9ebd977 | Darwin arm64 Node v22.23.1 pnpm 10.28.2
+env -i PATH=$PATH HOME=<isolated> TMPDIR=$TMPDIR pnpm -C autobyteus-web test:nuxt pages/__tests__/team-org-definitions/org-definition-navigation.spec.ts tests/integration/settings/server-setting-descriptions-catalog.integration.test.ts components/settings/__tests__/settings/ServerSettingsManager.spec.ts localization/__tests__ tests/integration/others scripts/__tests__/others --run --maxWorkers=1
+
+Excerpt:
+ ✓ components/settings/__tests__/settings/ServerSettingsManager.spec.ts (10 tests) 68ms
+ ✓ pages/__tests__/team-org-definitions/org-definition-navigation.spec.ts (3 tests) 99ms
+ ✓ tests/integration/others/app-font-size-fixed-px-audit.integration.test.ts (2 tests) 11ms
+ ✓ tests/integration/others/localization-boundary-guard.integration.test.ts (8 tests) 284ms
+ ✓ tests/integration/others/web-boundary-guard.integration.test.ts (3 tests) 104ms
+ ✓ tests/integration/settings/server-setting-descriptions-catalog.integration.test.ts (2 tests) 4ms
+ ✓ tests/integration/others/prompt-engineering-removal.integration.test.ts (1 test) 2ms
+ ✓ tests/integration/others/md-centric-graphql-documents.integration.test.ts (2 tests) 2ms
+ ✓ scripts/__tests__/others/demoImportBoundary.spec.ts (2 tests) 178ms
+ Test Files  9 passed (9)
+      Tests  33 passed (33)
+
+Full output (135 Apollo diagnostic URL fragments omitted; all test results retained):
+
+> autobyteus@1.5.22-beta.5 test:nuxt /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-1005-five-red-tests/autobyteus-web
+> cross-env NUXT_TEST=true vitest pages/__tests__/team-org-definitions/org-definition-navigation.spec.ts tests/integration/settings/server-setting-descriptions-catalog.integration.test.ts components/settings/__tests__/settings/ServerSettingsManager.spec.ts localization/__tests__ tests/integration/others scripts/__tests__/others --run --maxWorkers=1
+
+isElectronBuild false
+[Electron Module] Skipping electron module setup: BUILD_TARGET is not electron
+Duplicated imports "actions", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-1005-five-red-tests/autobyteus-web/stores/fileSharesStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-1005-five-red-tests/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-1005-five-red-tests/autobyteus-web/stores/applicationsPageStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-1005-five-red-tests/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-1005-five-red-tests/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-1005-five-red-tests/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-1005-five-red-tests/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-1005-five-red-tests/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-1005-five-red-tests/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-1005-five-red-tests/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+
+ RUN  v3.2.7 /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-1005-five-red-tests/autobyteus-web
+
+Duplicated imports "actions", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-1005-five-red-tests/autobyteus-web/stores/fileSharesStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-1005-five-red-tests/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-1005-five-red-tests/autobyteus-web/stores/applicationsPageStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-1005-five-red-tests/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-1005-five-red-tests/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-1005-five-red-tests/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-1005-five-red-tests/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-1005-five-red-tests/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-1005-five-red-tests/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-1005-five-red-tests/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+stderr | components/settings/__tests__/settings/ServerSettingsManager.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | components/settings/__tests__/settings/ServerSettingsManager.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ components/settings/__tests__/settings/ServerSettingsManager.spec.ts (10 tests) 68ms
+stderr | pages/__tests__/team-org-definitions/org-definition-navigation.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | pages/__tests__/team-org-definitions/org-definition-navigation.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stderr | pages/__tests__/team-org-definitions/org-definition-navigation.spec.ts > definition inspection return through actual pages and stores > returns Org -> exact owned Team -> shared member -> same Team -> same Org without catalog exposure
+An error occurred! For more details, see the full error text at [Apollo diagnostic URL fragment omitted; synthetic GraphQL row]
+An error occurred! For more details, see the full error text at [Apollo diagnostic URL fragment omitted; synthetic GraphQL row]
+An error occurred! For more details, see the full error text at [Apollo diagnostic URL fragment omitted; synthetic GraphQL row]
+An error occurred! For more details, see the full error text at [Apollo diagnostic URL fragment omitted; synthetic GraphQL row]
+An error occurred! For more details, see the full error text at [Apollo diagnostic URL fragment omitted; synthetic GraphQL row]
+An error occurred! For more details, see the full error text at [Apollo diagnostic URL fragment omitted; synthetic GraphQL row]
+
+stderr | pages/__tests__/team-org-definitions/org-definition-navigation.spec.ts > definition inspection return through actual pages and stores > returns Org -> exact owned Team -> shared member -> same Team -> same Org without catalog exposure
+An error occurred! For more details, see the full error text at [Apollo diagnostic URL fragment omitted; synthetic GraphQL row]
+
+stderr | pages/__tests__/team-org-definitions/org-definition-navigation.spec.ts > definition inspection return through actual pages and stores > returns Org -> exact owned Team -> shared member -> same Team -> same Org without catalog exposure
+An error occurred! For more details, see the full error text at [Apollo diagnostic URL fragment omitted; synthetic GraphQL row]
+An error occurred! For more details, see the full error text at [Apollo diagnostic URL fragment omitted; synthetic GraphQL row]
+An error occurred! For more details, see the full error text at [Apollo diagnostic URL fragment omitted; synthetic GraphQL row]
+An error occurred! For more details, see the full error text at [Apollo diagnostic URL fragment omitted; synthetic GraphQL row]
+An error occurred! For more details, see the full error text at [Apollo diagnostic URL fragment omitted; synthetic GraphQL row]
+An error occurred! For more details, see the full error text at [Apollo diagnostic URL fragment omitted; synthetic GraphQL row]
+An error occurred! For more details, see the full error text at [Apollo diagnostic URL fragment omitted; synthetic GraphQL row]
+An error occurred! For more details, see the full error text at [Apollo diagnostic URL fragment omitted; synthetic GraphQL row]
+An error occurred! For more details, see the full error text at [Apollo diagnostic URL fragment omitted; synthetic GraphQL row]
+An error occurred! For more details, see the full error text at [Apollo diagnostic URL fragment omitted; synthetic GraphQL row]
+An error occurred! For more details, see the full error text at [Apollo diagnostic URL fragment omitted; synthetic GraphQL row]
+An error occurred! For more details, see the full error text at [Apollo diagnostic URL fragment omitted; synthetic GraphQL row]
+An error occurred! For more details, see the full error text at [Apollo diagnostic URL fragment omitted; synthetic GraphQL row]
+An error occurred! For more details, see the full error text at [Apollo diagnostic URL fragment omitted; synthetic GraphQL row]
+An error occurred! For more details, see the full error text at [Apollo diagnostic URL fragment omitted; synthetic GraphQL row]
+An error occurred! For more details, see the full error text at [Apollo diagnostic URL fragment omitted; synthetic GraphQL row]
+An error occurred! For more details, see the full error text at [Apollo diagnostic URL fragment omitted; synthetic GraphQL row]
+An error occurred! For more details, see the full error text at [Apollo diagnostic URL fragment omitted; synthetic GraphQL row]
+An error occurred! For more details, see the full error text at [Apollo diagnostic URL fragment omitted; synthetic GraphQL row]
+An error occurred! For more details, see the full error text at [Apollo diagnostic URL fragment omitted; synthetic GraphQL row]
+An error occurred! For more details, see the full error text at [Apollo diagnostic URL fragment omitted; synthetic GraphQL row]
+An error occurred! For more details, see the full error text at [Apollo diagnostic URL fragment omitted; synthetic GraphQL row]
+An error occurred! For more details, see the full error text at [Apollo diagnostic URL fragment omitted; synthetic GraphQL row]
+An error occurred! For more details, see the full error text at [Apollo diagnostic URL fragment omitted; synthetic GraphQL row]
+An error occurred! For more details, see the full error text at [Apollo diagnostic URL fragment omitted; synthetic GraphQL row]
+An error occurred! For more details, see the full error text at [Apollo diagnostic URL fragment omitted; synthetic GraphQL row]
+An error occurred! For more details, see the full error text at [Apollo diagnostic URL fragment omitted; synthetic GraphQL row]
+An error occurred! For more details, see the full error text at [Apollo diagnostic URL fragment omitted; synthetic GraphQL row]
+An error occurred! For more details, see the full error text at [Apollo diagnostic URL fragment omitted; synthetic GraphQL row]
+An error occurred! For more details, see the full error text at [Apollo diagnostic URL fragment omitted; synthetic GraphQL row]
+An error occurred! For more details, see the full error text at [Apollo diagnostic URL fragment omitted; synthetic GraphQL row]
+An error occurred! For more details, see the full error text at [Apollo diagnostic URL fragment omitted; synthetic GraphQL row]
+An error occurred! For more details, see the full error text at [Apollo diagnostic URL fragment omitted; synthetic GraphQL row]
+An error occurred! For more details, see the full error text at [Apollo diagnostic URL fragment omitted; synthetic GraphQL row]
+An error occurred! For more details, see the full error text at [Apollo diagnostic URL fragment omitted; synthetic GraphQL row]
+An error occurred! For more details, see the full error text at [Apollo diagnostic URL fragment omitted; synthetic GraphQL row]
+An error occurred! For more details, see the full error text at [Apollo diagnostic URL fragment omitted; synthetic GraphQL row]
+An error occurred! For more details, see the full error text at [Apollo diagnostic URL fragment omitted; synthetic GraphQL row]
+An error occurred! For more details, see the full error text at [Apollo diagnostic URL fragment omitted; synthetic GraphQL row]
+An error occurred! For more details, see the full error text at [Apollo diagnostic URL fragment omitted; synthetic GraphQL row]
+
+stderr | pages/__tests__/team-org-definitions/org-definition-navigation.spec.ts > definition inspection return through actual pages and stores > returns Org -> exact owned Team -> shared member -> same Team -> same Org without catalog exposure
+An error occurred! For more details, see the full error text at [Apollo diagnostic URL fragment omitted; synthetic GraphQL row]
+An error occurred! For more details, see the full error text at [Apollo diagnostic URL fragment omitted; synthetic GraphQL row]
+
+stderr | pages/__tests__/team-org-definitions/org-definition-navigation.spec.ts > definition inspection return through actual pages and stores > returns Org -> exact owned Team -> shared member -> same Team -> same Org without catalog exposure
+An error occurred! For more details, see the full error text at [Apollo diagnostic URL fragment omitted; synthetic GraphQL row]
+An error occurred! For more details, see the full error text at [Apollo diagnostic URL fragment omitted; synthetic GraphQL row]
+
+stderr | pages/__tests__/team-org-definitions/org-definition-navigation.spec.ts > definition inspection return through actual pages and stores > returns Org -> exact owned Team -> shared member -> same Team -> same Org without catalog exposure
+An error occurred! For more details, see the full error text at [Apollo diagnostic URL fragment omitted; synthetic GraphQL row]
+
+stderr | pages/__tests__/team-org-definitions/org-definition-navigation.spec.ts > definition inspection return through actual pages and stores > keeps standalone Team -> shared member -> Team -> catalog navigation free of Org return scope
+An error occurred! For more details, see the full error text at [Apollo diagnostic URL fragment omitted; synthetic GraphQL row]
+An error occurred! For more details, see the full error text at [Apollo diagnostic URL fragment omitted; synthetic GraphQL row]
+An error occurred! For more details, see the full error text at [Apollo diagnostic URL fragment omitted; synthetic GraphQL row]
+An error occurred! For more details, see the full error text at [Apollo diagnostic URL fragment omitted; synthetic GraphQL row]
+An error occurred! For more details, see the full error text at [Apollo diagnostic URL fragment omitted; synthetic GraphQL row]
+An error occurred! For more details, see the full error text at [Apollo diagnostic URL fragment omitted; synthetic GraphQL row]
+An error occurred! For more details, see the full error text at [Apollo diagnostic URL fragment omitted; synthetic GraphQL row]
+An error occurred! For more details, see the full error text at [Apollo diagnostic URL fragment omitted; synthetic GraphQL row]
+An error occurred! For more details, see the full error text at [Apollo diagnostic URL fragment omitted; synthetic GraphQL row]
+An error occurred! For more details, see the full error text at [Apollo diagnostic URL fragment omitted; synthetic GraphQL row]
+An error occurred! For more details, see the full error text at [Apollo diagnostic URL fragment omitted; synthetic GraphQL row]
+An error occurred! For more details, see the full error text at [Apollo diagnostic URL fragment omitted; synthetic GraphQL row]
+An error occurred! For more details, see the full error text at [Apollo diagnostic URL fragment omitted; synthetic GraphQL row]
+An error occurred! For more details, see the full error text at [Apollo diagnostic URL fragment omitted; synthetic GraphQL row]
+An error occurred! For more details, see the full error text at [Apollo diagnostic URL fragment omitted; synthetic GraphQL row]
+An error occurred! For more details, see the full error text at [Apollo diagnostic URL fragment omitted; synthetic GraphQL row]
+An error occurred! For more details, see the full error text at [Apollo diagnostic URL fragment omitted; synthetic GraphQL row]
+An error occurred! For more details, see the full error text at [Apollo diagnostic URL fragment omitted; synthetic GraphQL row]
+An error occurred! For more details, see the full error text at [Apollo diagnostic URL fragment omitted; synthetic GraphQL row]
+An error occurred! For more details, see the full error text at [Apollo diagnostic URL fragment omitted; synthetic GraphQL row]
+An error occurred! For more details, see the full error text at [Apollo diagnostic URL fragment omitted; synthetic GraphQL row]
+An error occurred! For more details, see the full error text at [Apollo diagnostic URL fragment omitted; synthetic GraphQL row]
+An error occurred! For more details, see the full error text at [Apollo diagnostic URL fragment omitted; synthetic GraphQL row]
+An error occurred! For more details, see the full error text at [Apollo diagnostic URL fragment omitted; synthetic GraphQL row]
+An error occurred! For more details, see the full error text at [Apollo diagnostic URL fragment omitted; synthetic GraphQL row]
+An error occurred! For more details, see the full error text at [Apollo diagnostic URL fragment omitted; synthetic GraphQL row]
+An error occurred! For more details, see the full error text at [Apollo diagnostic URL fragment omitted; synthetic GraphQL row]
+An error occurred! For more details, see the full error text at [Apollo diagnostic URL fragment omitted; synthetic GraphQL row]
+An error occurred! For more details, see the full error text at [Apollo diagnostic URL fragment omitted; synthetic GraphQL row]
+An error occurred! For more details, see the full error text at [Apollo diagnostic URL fragment omitted; synthetic GraphQL row]
+An error occurred! For more details, see the full error text at [Apollo diagnostic URL fragment omitted; synthetic GraphQL row]
+An error occurred! For more details, see the full error text at [Apollo diagnostic URL fragment omitted; synthetic GraphQL row]
+An error occurred! For more details, see the full error text at [Apollo diagnostic URL fragment omitted; synthetic GraphQL row]
+An error occurred! For more details, see the full error text at [Apollo diagnostic URL fragment omitted; synthetic GraphQL row]
+An error occurred! For more details, see the full error text at [Apollo diagnostic URL fragment omitted; synthetic GraphQL row]
+An error occurred! For more details, see the full error text at [Apollo diagnostic URL fragment omitted; synthetic GraphQL row]
+An error occurred! For more details, see the full error text at [Apollo diagnostic URL fragment omitted; synthetic GraphQL row]
+An error occurred! For more details, see the full error text at [Apollo diagnostic URL fragment omitted; synthetic GraphQL row]
+An error occurred! For more details, see the full error text at [Apollo diagnostic URL fragment omitted; synthetic GraphQL row]
+An error occurred! For more details, see the full error text at [Apollo diagnostic URL fragment omitted; synthetic GraphQL row]
+
+stderr | pages/__tests__/team-org-definitions/org-definition-navigation.spec.ts > definition inspection return through actual pages and stores > keeps standalone Team -> shared member -> Team -> catalog navigation free of Org return scope
+An error occurred! For more details, see the full error text at [Apollo diagnostic URL fragment omitted; synthetic GraphQL row]
+An error occurred! For more details, see the full error text at [Apollo diagnostic URL fragment omitted; synthetic GraphQL row]
+
+stderr | pages/__tests__/team-org-definitions/org-definition-navigation.spec.ts > definition inspection return through actual pages and stores > keeps standalone Team -> shared member -> Team -> catalog navigation free of Org return scope
+An error occurred! For more details, see the full error text at [Apollo diagnostic URL fragment omitted; synthetic GraphQL row]
+
+stderr | pages/__tests__/team-org-definitions/org-definition-navigation.spec.ts > definition inspection return through actual pages and stores > opens the canonical Team-local Agent through the actual pages and returns to the same roster
+An error occurred! For more details, see the full error text at [Apollo diagnostic URL fragment omitted; synthetic GraphQL row]
+An error occurred! For more details, see the full error text at [Apollo diagnostic URL fragment omitted; synthetic GraphQL row]
+An error occurred! For more details, see the full error text at [Apollo diagnostic URL fragment omitted; synthetic GraphQL row]
+An error occurred! For more details, see the full error text at [Apollo diagnostic URL fragment omitted; synthetic GraphQL row]
+An error occurred! For more details, see the full error text at [Apollo diagnostic URL fragment omitted; synthetic GraphQL row]
+An error occurred! For more details, see the full error text at [Apollo diagnostic URL fragment omitted; synthetic GraphQL row]
+An error occurred! For more details, see the full error text at [Apollo diagnostic URL fragment omitted; synthetic GraphQL row]
+An error occurred! For more details, see the full error text at [Apollo diagnostic URL fragment omitted; synthetic GraphQL row]
+An error occurred! For more details, see the full error text at [Apollo diagnostic URL fragment omitted; synthetic GraphQL row]
+An error occurred! For more details, see the full error text at [Apollo diagnostic URL fragment omitted; synthetic GraphQL row]
+An error occurred! For more details, see the full error text at [Apollo diagnostic URL fragment omitted; synthetic GraphQL row]
+An error occurred! For more details, see the full error text at [Apollo diagnostic URL fragment omitted; synthetic GraphQL row]
+An error occurred! For more details, see the full error text at [Apollo diagnostic URL fragment omitted; synthetic GraphQL row]
+An error occurred! For more details, see the full error text at [Apollo diagnostic URL fragment omitted; synthetic GraphQL row]
+An error occurred! For more details, see the full error text at [Apollo diagnostic URL fragment omitted; synthetic GraphQL row]
+An error occurred! For more details, see the full error text at [Apollo diagnostic URL fragment omitted; synthetic GraphQL row]
+An error occurred! For more details, see the full error text at [Apollo diagnostic URL fragment omitted; synthetic GraphQL row]
+An error occurred! For more details, see the full error text at [Apollo diagnostic URL fragment omitted; synthetic GraphQL row]
+An error occurred! For more details, see the full error text at [Apollo diagnostic URL fragment omitted; synthetic GraphQL row]
+An error occurred! For more details, see the full error text at [Apollo diagnostic URL fragment omitted; synthetic GraphQL row]
+An error occurred! For more details, see the full error text at [Apollo diagnostic URL fragment omitted; synthetic GraphQL row]
+An error occurred! For more details, see the full error text at [Apollo diagnostic URL fragment omitted; synthetic GraphQL row]
+An error occurred! For more details, see the full error text at [Apollo diagnostic URL fragment omitted; synthetic GraphQL row]
+An error occurred! For more details, see the full error text at [Apollo diagnostic URL fragment omitted; synthetic GraphQL row]
+An error occurred! For more details, see the full error text at [Apollo diagnostic URL fragment omitted; synthetic GraphQL row]
+An error occurred! For more details, see the full error text at [Apollo diagnostic URL fragment omitted; synthetic GraphQL row]
+An error occurred! For more details, see the full error text at [Apollo diagnostic URL fragment omitted; synthetic GraphQL row]
+An error occurred! For more details, see the full error text at [Apollo diagnostic URL fragment omitted; synthetic GraphQL row]
+An error occurred! For more details, see the full error text at [Apollo diagnostic URL fragment omitted; synthetic GraphQL row]
+An error occurred! For more details, see the full error text at [Apollo diagnostic URL fragment omitted; synthetic GraphQL row]
+An error occurred! For more details, see the full error text at [Apollo diagnostic URL fragment omitted; synthetic GraphQL row]
+An error occurred! For more details, see the full error text at [Apollo diagnostic URL fragment omitted; synthetic GraphQL row]
+An error occurred! For more details, see the full error text at [Apollo diagnostic URL fragment omitted; synthetic GraphQL row]
+An error occurred! For more details, see the full error text at [Apollo diagnostic URL fragment omitted; synthetic GraphQL row]
+An error occurred! For more details, see the full error text at [Apollo diagnostic URL fragment omitted; synthetic GraphQL row]
+An error occurred! For more details, see the full error text at [Apollo diagnostic URL fragment omitted; synthetic GraphQL row]
+An error occurred! For more details, see the full error text at [Apollo diagnostic URL fragment omitted; synthetic GraphQL row]
+An error occurred! For more details, see the full error text at [Apollo diagnostic URL fragment omitted; synthetic GraphQL row]
+An error occurred! For more details, see the full error text at [Apollo diagnostic URL fragment omitted; synthetic GraphQL row]
+An error occurred! For more details, see the full error text at [Apollo diagnostic URL fragment omitted; synthetic GraphQL row]
+
+ ✓ pages/__tests__/team-org-definitions/org-definition-navigation.spec.ts (3 tests) 99ms
+stderr | tests/integration/others/app-font-size-fixed-px-audit.integration.test.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | tests/integration/others/app-font-size-fixed-px-audit.integration.test.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ tests/integration/others/app-font-size-fixed-px-audit.integration.test.ts (2 tests) 11ms
+stderr | tests/integration/others/localization-boundary-guard.integration.test.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | tests/integration/others/localization-boundary-guard.integration.test.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ tests/integration/others/localization-boundary-guard.integration.test.ts (8 tests) 284ms
+stderr | tests/integration/others/web-boundary-guard.integration.test.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | tests/integration/others/web-boundary-guard.integration.test.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ tests/integration/others/web-boundary-guard.integration.test.ts (3 tests) 104ms
+stderr | tests/integration/settings/server-setting-descriptions-catalog.integration.test.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | tests/integration/settings/server-setting-descriptions-catalog.integration.test.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | tests/integration/settings/server-setting-descriptions-catalog.integration.test.ts
+AgentFactory (Singleton) initialized.
+
+stdout | tests/integration/settings/server-setting-descriptions-catalog.integration.test.ts
+Initialized server settings service with 43 predefined settings
+
+ ✓ tests/integration/settings/server-setting-descriptions-catalog.integration.test.ts (2 tests) 4ms
+stderr | tests/integration/others/prompt-engineering-removal.integration.test.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | tests/integration/others/prompt-engineering-removal.integration.test.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ tests/integration/others/prompt-engineering-removal.integration.test.ts (1 test) 2ms
+stderr | tests/integration/others/md-centric-graphql-documents.integration.test.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | tests/integration/others/md-centric-graphql-documents.integration.test.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ tests/integration/others/md-centric-graphql-documents.integration.test.ts (2 tests) 2ms
+ ✓ scripts/__tests__/others/demoImportBoundary.spec.ts (2 tests) 178ms
+
+ Test Files  9 passed (9)
+      Tests  33 passed (33)
+   Start at  13:31:16
+   Duration  25.95s (transform 7.18s, setup 18.21s, collect 4.24s, tests 752ms, environment 1.03s, prepare 652ms)
+
+Exit: 0

@@ -49,12 +49,7 @@
       <MobileFiles v-else-if="navigation.screen.value === 'files'" :target="viewTarget" @back="navigation.back()" />
       <MobileMessages v-else-if="navigation.screen.value === 'messages'" :target="viewTarget" @back="navigation.back()" />
       <MobileActivity v-else-if="navigation.screen.value === 'activity'" :target="viewTarget" @back="navigation.back()" />
-      <MobileDesktopViewer
-        v-else-if="navigation.screen.value === 'desktop'"
-        :target="NODE_DESKTOP_TARGET"
-        :title="$t('mobile.desktopViewer.title')"
-        @back="navigation.back()"
-      />
+      <MobileComputers v-else-if="navigation.screen.value === 'desktop'" :page-visible="pageVisible" />
       <MobileRunSettings
         v-else-if="navigation.screen.value === 'settings'"
         :target="viewTarget"
@@ -123,9 +118,9 @@ import MobileRunList from '~/components/mobile/runList/MobileRunList.vue';
 import MobileRunScreen from '~/components/mobile/runScreen/MobileRunScreen.vue';
 import MobileActivity from '~/components/mobile/views/MobileActivity.vue';
 import MobileArtifacts from '~/components/mobile/views/MobileArtifacts.vue';
+import MobileComputers from '~/components/mobile/views/MobileComputers.vue';
 import MobileFiles from '~/components/mobile/views/MobileFiles.vue';
 import MobileMessages from '~/components/mobile/views/MobileMessages.vue';
-import MobileDesktopViewer from '~/components/mobile/views/MobileDesktopViewer.vue';
 import MobileRunSettings from '~/components/mobile/views/MobileRunSettings.vue';
 import { useAgentRunCollaborationSync } from '~/composables/agentCollaboration/useAgentRunCollaborationSync';
 import { useMobileAccounts } from '~/composables/mobile/useMobileAccounts';
@@ -138,7 +133,6 @@ import { useMobileSubjectRestore } from '~/composables/mobile/useMobileSubjectRe
 import { useRunHistorySectionLoad } from '~/composables/runHistory/useRunHistorySectionLoad';
 import { useActiveContextStore } from '~/stores/activeContextStore';
 import { useMobileNodeSessionStore } from '~/stores/mobileNodeSessionStore';
-import { NODE_DESKTOP_TARGET } from '~/utils/desktopStreamClient';
 import { nodeNameOrDefault } from '~/utils/remoteAccess/nodeName';
 import { agentRunRowKey } from '~/utils/runListProjection';
 import { isDemoSession } from '~/utils/remoteAccess/demoSession';

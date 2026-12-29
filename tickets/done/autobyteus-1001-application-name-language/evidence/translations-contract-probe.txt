@@ -1,0 +1,35 @@
+server today: Application manifest contains unsupported key 'translations'.
+devkit today: {"severity":"error","code":"INVALID_MANIFEST","message":"translations is not supported.","path":"translations"}
+refused: [] -> application.json.translations must be an object of languages.
+refused: "x" -> application.json.translations must be an object of languages.
+refused: {"zh-cn":{"name":"a"}} -> application.json.translations has the key 'zh-cn': use a language tag ('zh-CN').
+refused: {"zh_CN":{"name":"a"}} -> application.json.translations has the key 'zh_CN': use a language tag such as 'zh-CN'.
+refused: {"zh-CN":{}} -> application.json.translations.zh-CN must have a name or a description.
+refused: {"zh-CN":{"name":" "}} -> application.json.translations.zh-CN.name must be a non-empty text.
+refused: {"zh-CN":{"nmae":"a"}} -> application.json.translations.zh-CN contains unsupported key 'nmae'.
+refused: {"zh-CN":{"name":1}} -> application.json.translations.zh-CN.name must be a non-empty text.
+refused: {"zh-CN":"a"} -> application.json.translations.zh-CN must be an object.
+refused: {"":{"name":"a"}} -> application.json.translations has the key '': use a language tag such as 'zh-CN'.
+sorted en: Brief Todo 备忘录 日历 花园规划 | zh-CN: 备忘录 花园规划 日历 Brief Todo
+ ✓ tests/unit/application-bundles/zz-translations-probe.test.ts > today's readers > the server accepts the manifest without the key and refuses it with the key 2ms
+ ✓ tests/unit/application-bundles/zz-translations-probe.test.ts > today's readers > the devkit refuses the key 2ms
+ ✓ tests/unit/application-bundles/zz-translations-probe.test.ts > today's readers > the listing reader already reads the same shape 1ms
+ ✓ tests/unit/application-bundles/zz-translations-probe.test.ts > the contract's flows > none, Chinese 0ms
+ ✓ tests/unit/application-bundles/zz-translations-probe.test.ts > the contract's flows > null, Chinese 0ms
+ ✓ tests/unit/application-bundles/zz-translations-probe.test.ts > the contract's flows > both, Chinese 0ms
+ ✓ tests/unit/application-bundles/zz-translations-probe.test.ts > the contract's flows > both, English 0ms
+ ✓ tests/unit/application-bundles/zz-translations-probe.test.ts > the contract's flows > only a name 0ms
+ ✓ tests/unit/application-bundles/zz-translations-probe.test.ts > the contract's flows > a language not offered 0ms
+ ✓ tests/unit/application-bundles/zz-translations-probe.test.ts > the contract's flows > refuses [] 0ms
+ ✓ tests/unit/application-bundles/zz-translations-probe.test.ts > the contract's flows > refuses "x" 0ms
+ ✓ tests/unit/application-bundles/zz-translations-probe.test.ts > the contract's flows > refuses {"zh-cn":{"name":"a"}} 0ms
+ ✓ tests/unit/application-bundles/zz-translations-probe.test.ts > the contract's flows > refuses {"zh_CN":{"name":"a"}} 0ms
+ ✓ tests/unit/application-bundles/zz-translations-probe.test.ts > the contract's flows > refuses {"zh-CN":{}} 0ms
+ ✓ tests/unit/application-bundles/zz-translations-probe.test.ts > the contract's flows > refuses {"zh-CN":{"name":" "}} 0ms
+ ✓ tests/unit/application-bundles/zz-translations-probe.test.ts > the contract's flows > refuses {"zh-CN":{"nmae":"a"}} 0ms
+ ✓ tests/unit/application-bundles/zz-translations-probe.test.ts > the contract's flows > refuses {"zh-CN":{"name":1}} 0ms
+ ✓ tests/unit/application-bundles/zz-translations-probe.test.ts > the contract's flows > refuses {"zh-CN":"a"} 0ms
+ ✓ tests/unit/application-bundles/zz-translations-probe.test.ts > the contract's flows > refuses {"":{"name":"a"}} 0ms
+ ✓ tests/unit/application-bundles/zz-translations-probe.test.ts > the contract's flows > keys such as __proto__ do no harm 0ms
+ ✓ tests/unit/application-bundles/zz-translations-probe.test.ts > the contract's flows > sorts 8ms
+      Tests  21 passed (21)

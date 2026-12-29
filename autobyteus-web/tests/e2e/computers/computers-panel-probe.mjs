@@ -198,15 +198,17 @@ try {
   // CP-02
   const cards = page.locator('[data-testid="tool-card-open-computer"]');
   const cardButtons = await cards.count();
-  const cardLabel = await cards.first().innerText();
+  // autobyteus-996: the button reads Open and is named Open computer.
+  const cardLabel = (await cards.first().innerText()).trim();
+  const cardName = await cards.first().getAttribute('aria-label');
   await tile(REAL).locator('[data-testid="desktop-tile-disconnect"]').click();
   await tile(REAL).locator('[data-testid="desktop-tile-connect"]').waitFor({ timeout: 10_000 });
   const before = streams.length;
   await cards.first().click();
   await tile(REAL).locator('[data-testid="desktop-tile-mode"]').waitFor({ timeout: 30_000 });
   await shot('CP-02-open-computer');
-  check('CP-02', 'Open computer on the successful card (only) focuses and connects its tile', cardButtons === 1 && /Open computer/.test(cardLabel)
-    && streams.slice(before).some((s) => s.computerId === REAL && s.mode === 'view'), { cardButtons, cardLabel, newStreams: streams.slice(before) });
+  check('CP-02', 'Open computer on the successful card (only) focuses and connects its tile', cardButtons === 1 && cardLabel === 'Open' && cardName === 'Open computer'
+    && streams.slice(before).some((s) => s.computerId === REAL && s.mode === 'view'), { cardButtons, cardLabel, cardName, newStreams: streams.slice(before) });
 
   // CP-06: what the user types reaches the computer's Chromium only in Control. The stub passes every byte the page
   // sends, so View's "no input" is the page's own (the node's input filter is unit-tested).
@@ -278,13 +280,14 @@ try {
   await open({ run: 'probe-run-a', locale: 'zh-CN' });
   await tile(REAL).waitFor({ timeout: 30_000 });
   const zhTitle = await tile(REAL).locator('[data-testid="desktop-tile-title"]').innerText();
-  const zhCard = await page.locator('[data-testid="tool-card-open-computer"]').innerText();
+  const zhButton = page.locator('[data-testid="tool-card-open-computer"]');
+  const zhCard = `${(await zhButton.innerText()).trim()} | ${await zhButton.getAttribute('aria-label')}`;
   await shot('CP-05a-zh-computers');
   await page.evaluate(() => window.__computersProbe.select('probe-run-b'));
   await panel.locator('[data-testid="computers-empty"]').waitFor({ timeout: 10_000 });
   const zhEmpty = await panel.locator('[data-testid="computers-empty"]').innerText();
   await shot('CP-05b-zh-empty');
-  check('CP-05', 'zh-CN labels', zhTitle === `电脑 ${REAL}` && zhCard.includes('打开电脑') && /[一-鿿]/.test(zhEmpty), { zhTitle, zhCard, zhEmpty });
+  check('CP-05', 'zh-CN labels', zhTitle === `电脑 ${REAL}` && zhCard === '打开 | 打开电脑' && /[一-鿿]/.test(zhEmpty), { zhTitle, zhCard, zhEmpty });
 
   // Expected: the stub's refusals and errors, and noVNC's clipboard sync on focus in Control ("Clipboard read
   // failed"), refused because the probe does not grant clipboard access (granting it would send this Mac's clipboard).

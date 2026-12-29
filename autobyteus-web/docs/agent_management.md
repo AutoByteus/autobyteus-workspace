@@ -81,7 +81,7 @@ AutoByteus is the usual one) shows `NodeAgentsEmpty.vue`: "<node name> has no ag
 AutoByteus with its own agents, and New agent, which opens the create view (autobyteus-808 UIS-006). This computer's own
 window, and a search with no matches, keep the plain empty state.
 
-Search mode intentionally hides all browse grouping, including featured placement, and returns a flat filtered catalog. Search still matches discoverable definition name, description, tool/skill names, the names of ticked extensions and of their tools and skills, and provenance fields such as owning application and package id. `TEAM_LOCAL` definitions are excluded before search, even if their name, owning team, or application provenance matches the query.
+Search mode intentionally hides all browse grouping, including featured placement, and returns a flat filtered catalog. Search still matches discoverable definition name, description, tool/skill names, the names of ticked extensions and of their tools and skills, and provenance fields such as owning application (its shown name and its own, see [Applications](./applications.md#names-in-autobyteuss-language-autobyteus-1001)) and package id. `TEAM_LOCAL` definitions are excluded before search, even if their name, owning team, or application provenance matches the query.
 
 ## Default Launch Config
 

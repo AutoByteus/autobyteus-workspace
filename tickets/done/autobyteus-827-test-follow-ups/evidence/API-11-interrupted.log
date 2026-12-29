@@ -1,0 +1,13 @@
+Check: API-11-demo
+Command: (cd autobyteus-web)  pnpm test:e2e:mobile-demo
+Commit: 0987062123
+Node: v22.23.1  Load: 40.51 39.13 50.44
+Tue Dec 29 11:50:17 CET 2026
+! Corepack is about to download https://registry.npmjs.org/pnpm/-/pnpm-10.28.1.tgz
+
+> autobyteus@1.5.22-beta.5 test:e2e:mobile-demo /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-827-test-follow-ups/autobyteus-web
+> node tests/e2e/phone/mobile-demo-crawl-probe.mjs && node tests/e2e/phone/mobile-demo-sheets-probe.mjs && node tests/e2e/phone/mobile-demo-upload-probe.mjs && node tests/e2e/phone/mobile-demo-final-probe.mjs
+
+iphone-440x956 {'where': 'Messages', 'runsWithMessages': 20} 0 findings 0 errors
+ipad-portrait-820x1180 {'where': 'Messages', 'runsWithMessages': 20} 0 findings 0 errors
+Interrupted by application restart; no aggregate exit or landscape result.

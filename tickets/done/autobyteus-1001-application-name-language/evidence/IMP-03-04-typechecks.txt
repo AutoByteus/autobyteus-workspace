@@ -1,0 +1,31 @@
+==== excerpt of /tmp/imp1001/logs/IMP-03-server-typecheck.log
+# check: IMP-03
+# command: (cd <repository root>; pnpm -C autobyteus-server-ts typecheck)
+# commit: 0dbf7a05df
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-29 08:00 CET, load 41.69 35.74 33.03
+[typecheck] production errors: 0; test-file errors: 712 in 242 files (baseline 712 in 242 files)
+[typecheck] PASS
+exit 0
+
+==== excerpt of /tmp/imp1001/logs/IMP-04-web-typecheck.log
+# check: IMP-04
+# command: (cd <repository root>; pnpm -C autobyteus-web typecheck)
+# commit: 0dbf7a05df
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-29 07:58 CET, load 38.58 34.39 32.25
+[typecheck] production errors: 0; test-file errors: 84 in 34 files (baseline 84 in 34 files)
+[typecheck] PASS
+exit 0
+
+# check: IMP-04, rerun after a test-only commit
+# command: pnpm -C autobyteus-web typecheck
+# commit: 86cc9c0b53
+# date: 2026-12-29 08:30 CET
+[typecheck] Nuxt app (tsconfig.json): 58 errors, exit 2, 60.8s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 2.8s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 0.7s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 521.2s
+[typecheck] production errors: 0; test-file errors: 84 in 34 files (baseline 84 in 34 files)
+[typecheck] PASS
+exit 0

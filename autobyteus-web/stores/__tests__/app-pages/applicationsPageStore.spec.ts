@@ -26,7 +26,7 @@ vi.mock('~/stores/applicationPackagesStore', () => ({ useApplicationPackagesStor
 vi.mock('~/stores/applicationStore', () => ({ useApplicationStore: () => catalog }))
 vi.mock('~/stores/nodeAccessStore', () => ({ useNodeAccessStore: () => access }))
 vi.mock('~/stores/windowNodeContextStore', () => ({ useWindowNodeContextStore: () => windowNode }))
-vi.mock('~/localization/runtime/localizationRuntime', () => ({ localizationRuntime: { translate: (key: string) => `t:${key}` } }))
+vi.mock('~/localization/runtime/localizationRuntime', () => ({ localizationRuntime: { translate: (key: string) => `t:${key}`, resolvedLocale: { value: 'en' } } }))
 
 const listed = (fields: Partial<ApplicationListingItem> = {}): ApplicationListingItem => ({
   listingId: 'todo', name: 'Todo', description: null, publisher: null, version: '1.0.0', icon: null, translations: null,

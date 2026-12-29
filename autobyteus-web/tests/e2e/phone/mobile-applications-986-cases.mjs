@@ -49,13 +49,15 @@
 //             not allowed; removing the phone ends the stream and the viewer: the phone is on its pairing screen.
 //   MSP-986-7 AC-008, AC-010  Over all cases the phone never held more than two streams of a screen at once. No console
 //             line holds the page pass, and the node's log (debug, every request) holds neither the pass nor what was typed.
+//   MSP-996-6 AC-007 (autobyteus-996)  The application's computer is removed while the phone's viewer shows it; ← back to
+//             the page, which says it was removed and offers no Try again.
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs/promises';
 import { createRequire } from 'node:module';
-import net from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { FIELD_MIDDLE, SCREEN, pressesOf, startScreen, typedText, wheelsOf } from '../helpers/rfb-screen.mjs';
 
 const webDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 const root = path.dirname(webDir);
@@ -66,109 +68,9 @@ const PHONE_HOST = '192.168.77.32';
 const NODE_NAME = 'Computers Test Node';
 const COMPUTER = 'cmp_probe986';
 const EARLIER_COMPUTER = 'cmp_probe986_earlier';
-const SCREEN = { width: 1920, height: 1080 };
-/** The field on the fake screen, and its middle. */
-const FIELD = { x: 660, y: 500, width: 600, height: 80 };
-const FIELD_MIDDLE = { x: FIELD.x + FIELD.width / 2, y: FIELD.y + FIELD.height / 2 };
-export const MOBILE_APPLICATIONS_986_CASE_IDS = ['MSP-986-1', 'MSP-986-2', 'MSP-986-3', 'MSP-986-4', 'MSP-986-5', 'MSP-986-8', 'MSP-986-11', 'MSP-986-9', 'MSP-986-10', 'MSP-986-6', 'MSP-986-7'];
+export const MOBILE_APPLICATIONS_986_CASE_IDS = ['MSP-986-1', 'MSP-986-2', 'MSP-986-3', 'MSP-986-4', 'MSP-986-5', 'MSP-986-8', 'MSP-986-11', 'MSP-986-9', 'MSP-986-10', 'MSP-996-6', 'MSP-986-6', 'MSP-986-7'];
 const sel = id => `[data-testid="${id}"]`;
 const hidePass = text => String(text).replace(/pp\.device_[0-9a-f]+\.[A-Za-z0-9_-]+/g, 'pp.…');
-
-// ---- the screen -----------------------------------------------------------------------------------------------------
-
-const u16 = value => [(value >> 8) & 0xff, value & 0xff];
-const u32 = value => [(value >>> 24) & 0xff, (value >>> 16) & 0xff, (value >>> 8) & 0xff, value & 0xff];
-/** One framebuffer update: a background and rectangles (RRE encoding), in the pixel format noVNC asks for. */
-const picture = () => {
-  const pixel = ([r, g, b]) => [r, g, b, 0];
-  const rects = [
-    { color: [255, 255, 255], ...FIELD },
-    { color: [91, 72, 232], x: 860, y: 660, width: 200, height: 90 },
-    { color: [30, 40, 70], x: 0, y: 0, width: SCREEN.width, height: 60 },
-  ];
-  return Buffer.from([0, 0, ...u16(1), ...u16(0), ...u16(0), ...u16(SCREEN.width), ...u16(SCREEN.height), ...u32(2),
-    ...u32(rects.length), ...pixel([150, 165, 190]),
-    ...rects.flatMap(rect => [...pixel(rect.color), ...u16(rect.x), ...u16(rect.y), ...u16(rect.width), ...u16(rect.height)])]);
-};
-/** How long the viewer's message at the buffer's start is; null: not all there yet. */
-const messageLength = (buffer) => {
-  if (!buffer.length) return null;
-  const need = length => (buffer.length >= length ? length : null);
-  switch (buffer[0]) {
-    case 0: return need(20); // SetPixelFormat
-    case 2: return buffer.length >= 4 ? need(4 + 4 * buffer.readUInt16BE(2)) : null; // SetEncodings
-    case 3: return need(10); // FramebufferUpdateRequest
-    case 4: return need(8); // KeyEvent
-    case 5: return need(6); // PointerEvent
-    case 6: return buffer.length >= 8 ? need(8 + Math.abs(buffer.readInt32BE(4))) : null; // ClientCutText
-    default: throw new Error(`the screen got an unknown message type ${buffer[0]}`);
-  }
-};
-
-const startScreen = async (socketPath = null) => {
-  /** Every viewer connection, and every key and pointer message of all of them, in order. */
-  const connections = [];
-  const inputs = [];
-  const problems = [];
-  const server = net.createServer((socket) => {
-    const connection = { id: connections.length + 1, openedAt: Date.now(), closedAt: null, socket };
-    connections.push(connection);
-    let step = 'version';
-    let drawn = false;
-    let buffer = Buffer.alloc(0);
-    const take = (length) => { const out = buffer.subarray(0, length); buffer = buffer.subarray(length); return out; };
-    socket.on('error', () => undefined);
-    socket.on('close', () => { connection.closedAt = Date.now(); });
-    socket.on('data', (data) => {
-      buffer = Buffer.concat([buffer, data]);
-      try {
-        if (step === 'version' && buffer.length >= 12) { take(12); socket.write(Buffer.from([1, 1])); step = 'security'; }
-        if (step === 'security' && buffer.length >= 1) { take(1); socket.write(Buffer.from(u32(0))); step = 'init'; }
-        if (step === 'init' && buffer.length >= 1) {
-          take(1);
-          const name = Buffer.from('Probe computer');
-          socket.write(Buffer.from([...u16(SCREEN.width), ...u16(SCREEN.height), 32, 24, 0, 1, ...u16(255), ...u16(255), ...u16(255), 0, 8, 16, 0, 0, 0, ...u32(name.length), ...name]));
-          step = 'ready';
-        }
-        while (step === 'ready') {
-          const length = messageLength(buffer);
-          if (length === null) return;
-          const message = take(length);
-          if (message[0] === 3 && !drawn) { drawn = true; socket.write(picture()); }
-          if (message[0] === 4) inputs.push({ at: Date.now(), connection: connection.id, type: 'key', down: message[1] === 1, keysym: message.readUInt32BE(4) });
-          if (message[0] === 6) inputs.push({ at: Date.now(), connection: connection.id, type: 'cut', text: message.subarray(8).toString('latin1') });
-          if (message[0] === 5) inputs.push({ at: Date.now(), connection: connection.id, type: 'pointer', mask: message[1], x: message.readUInt16BE(2), y: message.readUInt16BE(4) });
-        }
-      } catch (error) {
-        problems.push(String(error.message));
-        socket.destroy();
-      }
-    });
-    socket.write('RFB 003.008\n');
-  });
-  await new Promise(resolve => (socketPath ? server.listen(socketPath, resolve) : server.listen(0, '127.0.0.1', resolve)));
-  return {
-    port: socketPath ? null : server.address().port,
-    connections,
-    inputs,
-    problems,
-    open: () => connections.filter(connection => connection.closedAt === null),
-    close: () => new Promise((resolve) => { connections.forEach(connection => connection.socket.destroy()); server.close(() => resolve()); }),
-  };
-};
-
-/** The presses (a button going down) and the wheel steps among pointer messages. */
-const pressesOf = (events) => {
-  const masks = new Map();
-  return events.filter((event) => {
-    if (event.type !== 'pointer') return false;
-    const before = masks.get(event.connection) ?? 0;
-    masks.set(event.connection, event.mask);
-    return (event.mask & ~before & 0x07) !== 0;
-  });
-};
-const wheelsOf = events => events.filter(event => event.type === 'pointer' && (event.mask & 0x78) !== 0);
-const typedText = events => events.filter(event => event.type === 'key' && event.down && event.keysym >= 32 && event.keysym < 127).map(event => String.fromCharCode(event.keysym)).join('');
 
 /** The most viewer connections open at once, and the longest time two or more were. */
 const streamsAtOnce = (connections) => {
@@ -295,6 +197,7 @@ export const runMobileApplications986Cases = async (probe) => {
       if (/noVNC requires a secure context/.test(text)) return 'noVNC\'s own line on an http address (the home network), as on the Computers screen';
       if (/status of 401 \(Unauthorized\)/.test(text) && pathname === '/favicon.ico') return 'the browser\'s favicon request at the origin root (no credential)';
       if (currentCase === 'MSP-986-6' && /status of 40[13]/.test(text)) return 'Phone Access off and the removed phone, on purpose';
+      if (currentCase === 'MSP-996-6' && /code: 4404, reason: COMPUTER_DESKTOP_UNAVAILABLE/.test(text)) return 'the page\'s picture of the removed computer, on purpose';
       return null;
     };
     page.on('console', (message) => {
@@ -895,6 +798,39 @@ export const runMobileApplications986Cases = async (probe) => {
       assert(side.sideTap.presses.length === 1 && near(side.sideTap.presses[0], FIELD_MIDDLE, side.sideTap.rect), 'AC-012 on its side a tap arrives once at its place', facts);
       assert(!desk.problems.length, 'the desktop screen understood every viewer message', facts);
       return facts;
+    });
+
+    await runCase('MSP-996-6', async () => {
+      currentCase = 'MSP-996-6';
+      await toRunList();
+      frame = await openApplication();
+      await showInPage(frame);
+      await pressTakeOver(frame);
+      await viewer.waitFor();
+      await inControl();
+      await connected();
+      const all = await fs.readFile(screensFile, 'utf8');
+      try {
+        // The computer is removed: the node no longer has it, and its screen's connection ends.
+        await fs.writeFile(screensFile, JSON.stringify(JSON.parse(all).filter(entry => entry.computerId !== COMPUTER)));
+        screen.open().forEach(connection => connection.socket.destroy());
+        await viewer.locator(sel('mobile-desktop-viewer-connect')).waitFor({ timeout: 30_000 });
+        const inViewer = (await viewer.locator(sel('mobile-desktop-viewer-status')).textContent()).trim();
+        await viewer.locator(sel('mobile-screen-back')).click();
+        await viewer.waitFor({ state: 'detached' });
+        // The viewer's message over its stage, not the state line of its bar (which an end hides).
+        const words = frame.locator('[data-screen] .acv-says [role="status"]');
+        await waitFor('the page says it was removed', async () => (await words.textContent()).includes('removed'), 30_000).catch(() => undefined);
+        await sleep(1_000);
+        const after = { says: (await words.textContent()).trim(), tryAgain: await frame.getByRole('button', { name: 'Try again' }).isVisible(),
+          pictures: await frame.locator('[data-screen] canvas').count(), streams: screen.open().length };
+        await shot('MSP-996-6-page-removed');
+        const facts = { inViewer, page: after };
+        assert(after.says === 'This computer was removed' && !after.tryAgain && after.streams === 0, 'AC-007 the page says the computer was removed and offers no Try again', facts);
+        return facts;
+      } finally {
+        await fs.writeFile(screensFile, all);
+      }
     });
 
     await runCase('MSP-986-6', async () => {

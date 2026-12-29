@@ -1,0 +1,11 @@
+Check: IMP-13
+Command: NUXT_TEST=true pnpm -C autobyteus-web exec vitest run scripts/__tests__/build-release/mobileBuildChecks.spec.ts; autobyteus-ios/scripts/prepare-demo-web.sh --build
+Commit: 08f12bb57a (the spec ran on aec0f19ceb; the demo sources are the same)
+Environment: macOS 26 (arm64), Node v22.23.1, pnpm 10.28.2
+Date: 2026-12-29
+
+ Test Files  1 passed (1)
+      Tests  10 passed (10)
+The demo answers all 285 compiled operations (handled or listed as unreachable).
+Demo web assets written to /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-996-phone-agent-computers/autobyteus-web/dist-mobile-demo/public
+exit 0

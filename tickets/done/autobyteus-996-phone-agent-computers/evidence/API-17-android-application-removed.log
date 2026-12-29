@@ -1,0 +1,27 @@
+# API-17  an application's computer shown in the phone's viewer, then removed by the application's agent
+# command: node android.mjs <steps> (temporary driver; copy in evidence/API-10-17-harness/)
+# commit: 44337673cf (product code identical to 08f12bb57a)
+# environment: own headless emulator AVD a996 (pixel_7, android-35, emulator-5580), debug APK from this commit; own journey node from this worktree on its own test engine VM; image autobyteus/chrome-vnc@sha256:665ba198007c
+# date: 2026-12-29 (times are UTC)
+# lines are the driver's MARK lines, some cut to the width the run printed
+# look for: run A's list has no row for the application's computer cmp_c9f1fff12d; page "View only", one view stream; Maximize: host viewer "Computer Desk"; after destroy: host "The computer disconnected", streams []; back in the page "This computer was removed", tryAgain false
+# /ask destroy_computer at 08:21:47.760Z: {"sent":200,"ok":true,"result":{"removed":true,"foldersKept":true}}
+# 08:21:22 FAILED is the driver's own second back tap on the run's conversation, which has no Computers bar
+MARK 2026-12-29T08:20:44.052Z run A {"query":{"screen":"run"},"history":2,"back":"entry below","viewer":null,"rows":null,"listText":null,"conversation":true,"runList":true}
+MARK 2026-12-29T08:20:48.981Z ⋮ → Computers {"screen":{"query":{"screen":"desktop"},"history":3,"back":"entry below","viewer":null,"rows":[{"id":"cmp_024d27d9be","text":"A's computer Running · Temporary","h":72},{"id":"cmp_764598298c","text":"A's computer Running · Temporary","h":72},{"id":"cmp_ead00c3bd1","text":"Shop Running","h":72}],"listText":null,"conversation":false,"runList":true},"node":[{"id":"cmp_024d27d9be","state":"ready","owner":"run","name":"A"},{"id":"cmp_ead00c3bd1","state":"ready","owner":"user","name":"Shop"},{"id":"cmp_764598298c","state":"ready","owner":"run","name":"A"},{"id":"cmp_c9f1fff12d","state":"ready","owner":"run","name":"Computer Desk Agent"}]}
+MARK 2026-12-29T08:20:49.179Z shot API-17-0-run-list-without-app
+MARK 2026-12-29T08:20:52.387Z after ← {"screen":{"query":{"screen":"run"},"history":3,"back":"entry below","viewer":null,"rows":null,"listText":null,"conversation":true,"runList":true},"streams":[]}
+MARK 2026-12-29T08:21:22.837Z FAILED timed out: ← on the screen bar on screen (null)
+MARK 2026-12-29T08:21:23.046Z shot failure
+MARK 2026-12-29T08:21:29.541Z after Android Back {"screen":{"query":{},"history":3,"back":"none","viewer":null,"rows":null,"listText":null,"conversation":false,"runList":true},"streams":[],"activity":"org.autobyteus.mobile/.MainActivity"}
+MARK 2026-12-29T08:21:38.955Z the page shows APP {"page":{"viewer":true,"state":"View only","says":null,"tryAgain":false,"canvases":1},"host":null,"streams":["view"]}
+MARK 2026-12-29T08:21:39.203Z shot API-17-1-page
+MARK 2026-12-29T08:21:42.866Z Maximize {"page":{"viewer":true,"state":"View only","says":null,"tryAgain":false,"canvases":0},"host":{"mode":"view","full":"false","title":"Computer Desk","status":"Connected · View only","connect":false},"streams":["view"]}
+MARK 2026-12-29T08:21:43.123Z shot API-17-2-viewer
+MARK 2026-12-29T08:21:43.123Z done back openApp appShow=APP shot=API-17-1-page appMaximize shot=API-17-2-viewer
+MARK 2026-12-29T08:21:52.371Z application {"page":{"viewer":true,"state":"View only","says":null,"tryAgain":false,"canvases":0},"host":{"mode":"view","full":"false","title":"Computer Desk","status":"The computer disconnected","connect":true},"streams":[]}
+MARK 2026-12-29T08:21:52.573Z shot API-17-3-viewer-removed
+MARK 2026-12-29T08:21:55.739Z after ← {"screen":{"query":{"screen":"app"},"history":4,"back":"entry below","viewer":null,"rows":null,"listText":null,"conversation":false,"runList":true},"streams":[]}
+MARK 2026-12-29T08:22:01.940Z application {"page":{"viewer":true,"state":"View only","says":"This computer was removed","tryAgain":false,"canvases":0},"host":null,"streams":[]}
+MARK 2026-12-29T08:22:02.137Z shot API-17-4-page-removed
+MARK 2026-12-29T08:22:02.137Z done sleep=4 appFacts shot=API-17-3-viewer-removed screenBack sleep=6 appFacts shot=API-17-4-page-removed

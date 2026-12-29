@@ -1,0 +1,11 @@
+Check: IMP-06-probe-syntax
+Command: (cd .)  bash -ec for file in autobyteus-web/tests/e2e/{helpers/mobile-demo-probe-support,phone/mobile-demo-crawl-probe,app-pages/application-chat-message-box-probe}.mjs; do node --check "$file" && echo "Parsed $file" || exit 1; done
+Commit: 08aa8c45c2
+Node: v22.23.1  Load: 33.91 63.56 99.38
+Tue Dec 29 10:44:18 CET 2026
+Environment: macOS arm64; clean env, temporary HOME (probes/check.sh)
+Parsed autobyteus-web/tests/e2e/helpers/mobile-demo-probe-support.mjs
+Parsed autobyteus-web/tests/e2e/phone/mobile-demo-crawl-probe.mjs
+Parsed autobyteus-web/tests/e2e/app-pages/application-chat-message-box-probe.mjs
+exit 0
+Tue Dec 29 10:44:18 CET 2026

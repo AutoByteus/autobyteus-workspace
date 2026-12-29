@@ -1,0 +1,14 @@
+#!/bin/bash
+# TEMPORARY (autobyteus-996 API/E2E): the journey node, in the foreground (run it in the background).
+cd /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-996-phone-agent-computers || exit 1
+set -a; . /private/tmp/a996-api/engine.env; set +a
+rm -f /private/tmp/a996-api/stack/{stack-info.json,secrets.json,owner.txt,stack.log}
+cp /private/tmp/a996-api/harness/tmp-a996-stack.e2e.test.ts autobyteus-server-ts/tests/tmp-a996-stack.e2e.test.ts
+cp -p /private/tmp/a996-api/harness/tmp-a996-agy-cli.mjs autobyteus-server-ts/tests/fixtures/tmp-a996-agy-cli.mjs
+H=$(cd "$(mktemp -d /private/tmp/a996-api/tmp/h.XXXXXX)" && pwd -P)
+env -i PATH="$PATH" HOME="$H" TMPDIR=/private/tmp/a996-api/tmp A996_STACK_DIR=/private/tmp/a996-api/stack RUN_COMPUTER_LIVE_E2E=1 \
+  COMPUTER_LIVE_E2E_DOCKER_HOST="$COMPUTER_LIVE_E2E_DOCKER_HOST" COMPUTER_LIVE_E2E_DOCKER_COMMAND="$COMPUTER_LIVE_E2E_DOCKER_COMMAND" \
+  COMPUTER_LIVE_E2E_DOCKER_CONFIG="$COMPUTER_LIVE_E2E_DOCKER_CONFIG" COMPUTER_LIVE_E2E_PACKAGE=/Users/normy/autobyteus_org/autobyteus-extensions/computer-engine \
+  pnpm -C autobyteus-server-ts exec vitest run tests/tmp-a996-stack.e2e.test.ts --no-watch > /private/tmp/a996-api/logs/stack.log 2>&1
+echo "stack exit=$?"
+rm -f autobyteus-server-ts/tests/tmp-a996-stack.e2e.test.ts autobyteus-server-ts/tests/fixtures/tmp-a996-agy-cli.mjs

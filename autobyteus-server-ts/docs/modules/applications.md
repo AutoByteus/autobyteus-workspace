@@ -45,6 +45,15 @@ Each application bundle lives under `applications/<application-id>/` and must sa
   invalid declaration quarantines the application with a diagnostic naming the
   field. The parsed list is `ApplicationBundle.configurationFields`; the
   catalog entry and GraphQL `Application` type do not carry it.
+- `translations` is optional: the name and description by language tag
+  (`parseApplicationTranslations` in the contracts package, used here and by the
+  devkit validator). Wrong translations quarantine the application. The parsed
+  object is `ApplicationBundle.translations` and goes out as `translations`
+  (`null` without any) on the GraphQL types `Application` and
+  `UnavailableApplication`; a refused application whose translations are the
+  reason has `null`. The server sends both names and chooses none: the web shows
+  the one of its language. The server's own sentences, records that keep an
+  application's name, and the page's start data use the manifest's `name`.
 - `requiredExtensions[]` is optional and names the extensions the application
   needs, by id, each once (`parseApplicationRequiredExtensions` in the contracts
   package, used here and by the devkit validator). An invalid list quarantines
@@ -52,7 +61,7 @@ Each application bundle lives under `applications/<application-id>/` and must sa
   like `configurationFields` it is not on the catalog entry or the GraphQL type.
   See [Required Extensions](#required-extensions).
 
-There is no longer a bundle-level `runtimeTarget`. Instead, bundle-owned agents and teams are discovered from `agents/` and `agent-teams/` and surfaced to callers as `bundleResources[]`. Applications may also declare `executionResourceSlots[]` in `application.json` to describe the app-consumable execution resources that the host setup flow must configure before entry. The generic Applications host does not auto-launch any one of them.
+There is no longer a bundle-level `runtimeTarget`. Instead, bundle-owned agents and teams are discovered from `agents/` and `agent-teams/` and kept on the node's catalog entry as `bundleResources[]`, which only the node's own services read. Applications may also declare `executionResourceSlots[]` in `application.json` to describe the app-consumable execution resources that the host setup flow must configure before entry. The generic Applications host does not auto-launch any one of them.
 
 ### Backend bundle manifest (`backend.bundleManifest`)
 
@@ -223,7 +232,7 @@ These are authoring/sample roots, not current shipped built-ins. Future built-in
   applications, including adapters that are unavailable in the current host;
   an invalid collision quarantines the application rather than shadowing the
   platform tool.
-- GraphQL exposes the transport-neutral icon asset path (`iconAssetPath`) plus `bundleResources[]` and manifest-declared `executionResourceSlots[]` rather than host-usable absolute URLs or launch-time runtime state.
+- GraphQL exposes the transport-neutral icon asset path (`iconAssetPath`), not a host-usable absolute URL, and no launch-time runtime state. What a bundle contains (`bundleResources[]`, `executionResourceSlots[]`) stays on the node.
 - An application's page is not in the catalog: Studio asks `GET /rest/applications/:applicationId/page` for its page path and entry file (`{ pagePath, entryAssetPath }`), and the node serves the page under `/rest/application-pages/<applicationId>/<pageToken>/assets/*` with the application page sandbox policy (autobyteus-39; [Node Access Model, Application pages](../design/node_access_model.md#application-pages)). `/rest/application-bundles/:applicationId/assets/*` stays for catalog icons and sends the same policy. Both send `Referrer-Policy: no-referrer`. A paired phone gets its phone page pass in the page path instead of the token (autobyteus-781; [Node Access Model, Application pages](../design/node_access_model.md#application-pages)).
 - The catalog does not carry the agents and teams an application uses; the setup view (`GET …/execution-resource-configurations`) names each with `resourceName` (autobyteus-774).
 - Backend exposures are not surfaced as raw public URLs in the catalog; they stay behind the platform-owned backend API gateway and iframe bootstrap transport. The standard application-bound agent connection is a separate direct host capability and does not traverse that gateway or the application worker.

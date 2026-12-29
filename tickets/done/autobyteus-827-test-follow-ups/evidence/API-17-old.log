@@ -1,0 +1,15 @@
+Check: API-17-old
+Command: (cd autobyteus-web)  pnpm test:e2e:application-chat-message-box --output-dir=/tmp/api827.s4WEd8/old --browser-executable=/Users/normy/Library/Caches/ms-playwright/chromium_headless_shell-1208/chrome-headless-shell-mac-arm64/chrome-headless-shell
+Commit: 21719fbc10
+Node: v22.23.1  Load: 34.24 47.63 70.09
+Tue Dec 29 10:57:39 CET 2026
+! Corepack is about to download https://registry.npmjs.org/pnpm/-/pnpm-10.28.1.tgz
+
+> autobyteus@1.5.22-beta.5 test:e2e:application-chat-message-box /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-827-test-follow-ups/autobyteus-web
+> node tests/e2e/app-pages/application-chat-message-box-probe.mjs --output-dir=/tmp/api827.s4WEd8/old --browser-executable=/Users/normy/Library/Caches/ms-playwright/chromium_headless_shell-1208/chrome-headless-shell-mac-arm64/chrome-headless-shell
+
+This check needs Chromium 147 or newer (found 145.0.7632.6): older ones draw the box one device pixel too low at 0.91; the desktop app ships 148.
+Fail: /tmp/api827.s4WEd8/old/result.json
+ ELIFECYCLE  Command failed with exit code 1.
+exit 1
+Tue Dec 29 10:57:41 CET 2026

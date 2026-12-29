@@ -1,0 +1,9 @@
+# check: IMP-04
+# command: (cd <repository root>; pnpm check:test-catalog)
+# commit: 07cd5913bd
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH HOME TMPDIR
+# date: 2026-12-29 05:26 CET, load 21.84 27.45 20.27
+# excerpt: result lines of the full log
+
+check:test-catalog: 3759 test files in 80 groups, 763 folder lines; OK
+exit 0

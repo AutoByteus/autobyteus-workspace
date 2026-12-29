@@ -1,0 +1,30 @@
+
+ RUN  v4.1.12 /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-1005-five-red-tests/autobyteus-ts
+
+ ❯ tests/unit/llm/openai-compatible-endpoint-discovery.test.ts (6 tests | 1 failed) 18ms
+     × reports only the HTTP status for a failed discovery response 4ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/llm/openai-compatible-endpoint-discovery.test.ts > OpenAI-compatible endpoint discovery normalization > reports only the HTTP status for a failed discovery response
+AssertionError: expected [Function] to throw error including 'Model discovery failed with status 50…' but got 'https://gateway.example.test/v1 gave …'
+
+Expected: "Model discovery failed with status 503."
+Received: "https://gateway.example.test/v1 gave no model list."
+
+ ❯ tests/unit/llm/openai-compatible-endpoint-discovery.test.ts:131:7
+    129|       apiKey: 'synthetic-discovery-key',
+    130|       fetchImpl,
+    131|     })).rejects.toThrow('Model discovery failed with status 503.');
+       |       ^
+    132|   });
+    133|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 5 passed (6)
+   Start at  13:16:05
+   Duration  181ms (transform 54ms, setup 48ms, import 20ms, tests 18ms, environment 0ms)
+

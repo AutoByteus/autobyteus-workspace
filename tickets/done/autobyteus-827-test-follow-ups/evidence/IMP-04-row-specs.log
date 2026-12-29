@@ -1,0 +1,16 @@
+Check: IMP-04-row-specs
+Command: (cd autobyteus-web)  pnpm test:nuxt components/runList/__tests__/RunListRow.agent.spec.ts components/workspace/history/__tests__/AgentRunTaskRowsDisclosure.spec.ts --run --maxWorkers=2
+Commit: 93aca71e84
+Node: v22.23.1  Load: 48.49 69.87 103.22
+Tue Dec 29 10:43:40 CET 2026
+Environment: macOS arm64; clean env, temporary HOME (probes/check.sh)
+Excerpt: individual cases/files and summary; setup logs and traces omitted.
+ RUN  v3.2.7 /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-827-test-follow-ups/autobyteus-web
+ ✓ components/workspace/history/__tests__/AgentRunTaskRowsDisclosure.spec.ts (4 tests) 172ms
+ ✓ components/runList/__tests__/RunListRow.agent.spec.ts (4 tests) 155ms
+ Test Files  2 passed (2)
+      Tests  8 passed (8)
+   Start at  10:43:44
+   Duration  9.20s (transform 5.28s, setup 16.03s, collect 969ms, tests 327ms, environment 386ms, prepare 277ms)
+exit 0
+Tue Dec 29 10:43:53 CET 2026
