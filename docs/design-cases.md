@@ -1111,3 +1111,14 @@ Principle 1 (walk each supported scenario to its end), applied to **what a model
 - **How it was found:** the user asked what "a busy agent finishes first" means, and then what the main application does in each case.
 - **The fix adopted:** the platform's way, with the one thing that was missing: a notice, so that an agent stopped at its work goes on by itself. The standard is now written down in `autobyteus-server-ts/docs/design/runtime_switch.md`.
 - **How to notice it:** before designing what a feature does when something is busy, refused or fails, write down what the platform does today in that case. A difference from it needs the user's word, asked with the platform's behavior beside it. When reviews keep finding cases in one mechanism, ask who wanted the mechanism.
+
+### Case 92: The Cause Was Guessed From Its Effects (autobyteus-1002, CRR-001 CR-1 and CR-2)
+
+Principle 8 (behavior by absence), and a check that could not see the failure.
+
+- **The design said:** a picture that arrives late makes the chat's content taller, so whenever the content grows and the chat was at its latest message, scroll to the bottom; and only a scroll upward means that the reader left.
+- **What it missed:** a section that a person opens makes the content taller too. Tapping "Thinking" threw them to the bottom. And on the iPhone, a picture above the reader pushed their line 660 px off the screen, because nobody held it.
+- **Why the check passed:** it ran in both browsers, but its pictures were below the reader, and it measured `scrollTop`, which does not change when the text moves.
+- **How it was found:** API/E2E tapped what a person taps, and measured where the line stood on the screen.
+- **The fix adopted:** our own code puts the picture in, so it knows. The picture is loaded first; then measuring, putting in and correcting are one step. The old follow rule came back unchanged. A real finger on an iOS simulator then showed that iOS drops a correction made under a finger, so such a picture waits until the page is still.
+- **How to notice it:** a rule that watches a general signal (height, scroll, focus) to learn about one event of our own. Ask what else causes that signal, and whether the code that causes the event can say so. For a display, measure what the person sees, not the number the code writes.

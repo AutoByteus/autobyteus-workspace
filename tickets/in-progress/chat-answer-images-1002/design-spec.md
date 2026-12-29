@@ -2,8 +2,8 @@
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: `SR-002`
-- Approved requirements: `SR-001`, approved by the Solution Designer within the direction, user informed (2026-12-29)
+- Current solution revision ID: `SR-003`
+- Approved requirements: `SR-003`, approved by the Solution Designer within the direction, user informed (2026-12-29)
 - Behavior-defining supplements: none
 - User approval of the design: `Not required`
 - Design status: `Ready`
@@ -15,15 +15,17 @@ Paths below are under `autobyteus-web/` unless they say otherwise.
 
 ## Current-State Read
 
-`MarkdownRenderer` can already resolve pictures through a resolver, but only file previews pass one. A conversation passes none, so a path becomes the picture's address unchanged. The loader for protected pictures (`useAuthorizedObjectUrlMap`) publishes only when all have loaded and starts over on every change. The feed follows the latest message only on component updates, and a picture that arrives later makes it stop following. Evidence: INV-01 to INV-07.
+`MarkdownRenderer` can already resolve pictures through a resolver, but only file previews pass one. A conversation passes none, so a path becomes the picture's address unchanged. The loader for protected pictures (`useAuthorizedObjectUrlMap`) publishes only when all have loaded and starts over on every change. The feed follows the latest message only on component updates, and a picture that arrives later pushes it off. Evidence: INV-01 to INV-07.
+
+`SR-002` is implemented (`aeb4407e0d`). Its resolver, its use of the node's route and its loader passed API/E2E and stay. Its follow rule failed (CR-1, CR-2) and is replaced here.
 
 ## Task Size And Architectural Risk (Mandatory)
 
 - Task size: `Medium`
-- Size rationale: about 8 source files and one new composable, their specs, two docs, one probe module; all in the web app, within existing owners.
+- Size rationale: against the base about 9 source files and 3 new small ones, their specs, three docs, one probe module; all in the web app, within existing owners. This revision touches the renderer, the feed and two new composables, and removes one.
 - Architectural risk: `Low`
-- Risk rationale: no change to the server, a route, a permission, stored data or a cross-boundary shape. The existing resolver contract gains one refusal reason. The loader and the feed keep their owners. A working prototype passed the phone and desktop-window cases, the typecheck and the cycle check.
-- Escalation trigger: return a `Design Impact` if the real desktop window cannot load a picture from the node's route (AC-003), if any server change looks necessary, or if the follow rule breaks an existing feed behavior that the five named tests do not cover.
+- Risk rationale: no change to the server, a route, a permission, stored data or a cross-boundary shape. The feed goes back to its own rule on the base, plus one call. The new part is one measured step, proven on the real phone page in Chromium and WebKit, and with a real finger on iOS 26.1 in a standalone page.
+- Escalation trigger: return a `Design Impact` if a picture does not have its full height in the step that puts it in, on any engine; if the phone page on iOS jumps under a finger or in a glide (AC-013); or if the feed's original spec needs a change.
 
 ## Architecture Investigation Evidence
 
@@ -31,24 +33,28 @@ Paths below are under `autobyteus-web/` unless they say otherwise.
 | --- | --- | --- |
 | INV-01 to INV-03 | The path is used as an address; also for another node's run | One resolver, given by the run view |
 | INV-04, INV-06, INV-07 | All-at-once and parallel both show nothing for about 7 s | Read one after another, publish each |
-| INV-05, INV-09 | A scroll event caused by a growing picture stops the following | Only an upward move stops it |
-| INV-13 | No new folder cycle | Imports as listed below |
+| INV-05, CR-1 | From a height change or a scroll event nobody can tell a picture from a section a person opened | Act on the arrival itself, which our own code makes; leave the follow rule alone |
+| INV-14, INV-15 | A picture that is loaded first has its full height in the step that puts it in | Measure, put in and correct in one step |
+| INV-16 | iOS drops a correction under a finger and ends a glide at one | A picture that needs a correction waits for rest |
+| INV-13, INV-18 | No new folder cycle | Imports as listed below |
 
 ## Intended Change
 
-The run view tells its messages how to load a picture: by the node's existing file route, or not at all when the run is on another node. The loader shows each picture as it arrives. The feed stays at its latest message when a picture grows.
+The run view tells its messages how to load a picture: by the node's existing file route, or not at all when the run is on another node. The loader reads one after another. Each picture is loaded off the page and then put in at its full size, and in that same step the feed corrects its place.
 
 ## Change Scope (Mandatory)
 
-- In scope: UC-001 to UC-005; the conversation's picture resolver, the map loader, the feed's follow rule, their tests and docs.
+- In scope: UC-001 to UC-005 and UC-008; the conversation's picture resolver, the map loader, how a picture is put on the page, the feed's place at that moment, their tests and docs.
 - Derived consumers: `useAuthorizedObjectUrlMap` is also used by `MediaSegment.vue:119`; its result keeps its three fields, so `MediaSegment` is not edited. It gains one-by-one arrival.
-- Deliberately left alone: the server; `useAuthorizedObjectUrl` (single source); `MarkdownPreviewer` and its resolver; the feed's earlier-page and input-intent code; `CollaborationMessagesPanel.vue`; `DESIGN.md`, `TESTING.md`, `RELEASE.md`.
-- Follow-ups: FU-001 to FU-004.
+- Deliberately left alone: the server; `useAuthorizedObjectUrl` (single source); `MarkdownPreviewer` and its resolver; the feed's follow rule, earlier-page and input-intent code, as on the base; other content that arrives late (web pictures, message media); `CollaborationMessagesPanel.vue`; `DESIGN.md`, `TESTING.md`, `RELEASE.md`.
+- Also written: a design case in `docs/design-cases.md`.
+- Follow-ups: FU-001 to FU-006.
 
 ## Terminology
 
 - **Remote run**: a run another node runs; decided by `remoteRunFileNode` (existing word).
-- **Following**: the feed stands at its latest message and stays there. Same word as `useOwnSendFollow`. No glossary entry is needed: it is not a domain word.
+- **Place**: what the person sees in the feed and where it stands on the screen. Not a domain word, so no glossary entry.
+- **Rest**: no finger on the feed and no scroll for 150 ms.
 - Code names say `image`, as the existing `MarkdownImageResource` family does.
 
 ## Use Cases And Production Paths (Mandatory)
@@ -58,23 +64,24 @@ The run view tells its messages how to load a picture: by the node's existing fi
 | UC-001 | Changed | message text → resolver: `managed` → loader reads with the key in the header → object URL → `<img>` | DS-001 |
 | UC-002 | Changed | the same; no phone credential, so the loader gives the route's address directly and the browser reads it | DS-001 |
 | UC-003 | Refactored | as UC-002, no longer from disk (DEC-005) | DS-001 |
-| UC-004 | Changed | picture grows the content → follow rule | DS-002 |
+| UC-004 | Changed | picture loaded → the feed keeps its place while it is put in | DS-002 |
 | UC-005 | Changed | resolver: `blocked`, `other-node`; nothing is read | DS-001 |
 | UC-006 | Passing through | resolver: `direct`, address as written | DS-001 |
 | UC-007 | Passing through | `MarkdownPreviewer`'s own resolver; `MediaSegment` → the same loader | DS-001 from the loader on |
+| UC-008 | Passing through | the opened section grows the content; nothing reacts to that. A picture that arrives later: DS-002 | DS-002 |
 
 ## Relevant Supplemental Task Artifacts
 
-`evidence/prototype-source.patch` (reference, not to be applied as it is) and `evidence/reproduction-phone-cases.patch` (start from it). Inventory: investigation notes.
+`evidence/SR-003-prototype-source.patch` (reference, on commit `42a378b5cf`; not to be applied as it is) and `evidence/SR-003-phone-probe.mjs` (the failing cases and the added ones). Inventory: investigation notes.
 
 ## Task Design Health Assessment (Mandatory)
 
 - Change posture: `Bug Fix`
 - Current design issue found: `Yes`, small
-- Triggers: *Responsibility overload* fires for `AgentConversationFeed.vue` (495 of 500 non-blank lines; the follow rule would push it over). Response: move the follow rule to its own composable. *Ownership overlap* was checked below. *Data contract* does not fire: `MarkdownImageResourceResolution` is an in-memory type of one app.
+- Triggers: *Behavior by absence* fired in `SR-002`: the follow rule derived "a picture arrived" from a height change, and "the reader left" from a scroll direction. Response: the code that puts the picture in says so. *Ownership overlap* was checked below. *Data contract* does not fire: `MarkdownImageResourceResolution` is an in-memory type of one app.
 - Deliberate deviations: `None`
 - Root cause: `Missing Invariant`: the run view never told its messages how their file paths load.
-- Refactor needed now: `Yes`, only the follow rule's move
+- Refactor needed now: `No`; the follow rule's move is undone
 - Intentional deferrals: none
 
 ## Data Contract / Persisted Data
@@ -86,11 +93,11 @@ The run view tells its messages how to load a picture: by the node's existing fi
 | Spine ID | Scope | Use Cases | Attached At | Start | End | Governing Owner |
 | --- | --- | --- | --- | --- | --- | --- |
 | DS-001 | Primary End-to-End | UC-001 to 003, 005 to 007 | - | message text | picture on screen, or icon + name | `MarkdownRenderer` |
-| DS-002 | Bounded Local | UC-004 | DS-001 at the picture on screen (the feed around it) | the content's height changes, or a scroll | the feed at its latest message, or left where the reader is | `useLatestEdgeFollow` |
+| DS-002 | Bounded Local | UC-004, UC-008 | DS-001 at `MarkdownRenderer`, when it puts a picture in | a picture is loaded | the picture on the page and the person's place unchanged | `provideKeepPlace` |
 
-**DS-001:** `AgentEventMonitor (provides imageResourceResolver) -> segment -> MarkdownRenderer -> useMarkdownSegments -> resolver -> useAuthorizedObjectUrlMap -> GET /rest/node-files/content -> <img>`
+**DS-001:** `AgentEventMonitor (provides imageResourceResolver) -> segment -> MarkdownRenderer -> useMarkdownSegments -> resolver -> useAuthorizedObjectUrlMap -> GET /rest/node-files/content -> useLoadedImages (loaded off the page) -> DS-002 -> <img>`
 
-**DS-002:** `ResizeObserver / component update / scroll event -> useLatestEdgeFollow -> the feed's guarded scroll write`
+**DS-002:** `MarkdownRenderer.keepPlace(image, change) -> provideKeepPlace: wait for rest when it must -> measure -> change -> measure -> correct scrollTop`
 
 ## Ownership Map
 
@@ -106,20 +113,29 @@ AgentEventMonitor (components/workspace/agent/AgentEventMonitor.vue; existing, m
 - After: also provides imageResourceResolver, made from the window's bound node and peerRunNode (line 107)
 
 MarkdownRenderer (components/conversation/segments/renderer/MarkdownRenderer.vue; existing, modified)
-- Now: uses the resolver prop (line 50); resets every picture's src on each change (lines 74-86)
-- After: uses the prop, else the run view's resolver; changes a src only when it differs
+- Now: sets a picture's src when its address is there, after the next tick (lines 70-96, 183-189)
+- After: puts a picture in only when it is loaded; a new one through keepPlace, one already shown at once and in the flush that drew the message
+- Holds: which addresses are already on the page
 
-useAuthorizedObjectUrlMap (composables/useAuthorizedObjectUrl.ts; existing, modified)
+useLoadedImages (composables/useLoadedImages.ts; planned)
+- Decides: whether an address is loading, loaded or failed
+- Holds: one Image per address while the message names it
+- Publishes to: its caller, once per address
+- Does not own: where the address comes from (useAuthorizedObjectUrlMap); putting it on the page
+
+useAuthorizedObjectUrlMap (composables/useAuthorizedObjectUrl.ts; existing, modified in SR-002; unchanged by this revision)
 - Decides: when a listed source is read again
 - Holds: one read per source, its object URL, its error
-- Now: any change drops all; publishes when all are done
-- After: per source; see the rules below
 
-useLatestEdgeFollow (composables/workspace/useLatestEdgeFollow.ts; planned, moved out of the feed)
-- Decides: whether the feed follows its latest message
-- Holds: following, latestEdgeTop
-- Starts: one ResizeObserver on the content
-- Does not own: the guarded scroll write (the feed's writeScrollTop), unseen activity, earlier pages, input intent
+provideKeepPlace / useKeepPlace (composables/workspace/useKeepPlace.ts; planned)
+- Decides: whether a picture that is put in needs a correction, when it may be made, and how large it is
+- Holds: the pictures that wait for rest
+- Starts: one interval, only while something waits
+- Does not own: whether the feed is at its latest message, whether a finger is on it (the feed's isNearBottom and activeTouch, passed in); following, unseen activity, earlier pages, input intent
+
+AgentConversationFeed (components/workspace/agent/AgentConversationFeed.vue; existing, modified)
+- Now: uses useLatestEdgeFollow
+- After: the base's file, plus a ref on the content element and one call of provideKeepPlace
 ```
 
 ## Rules
@@ -142,29 +158,35 @@ The path comes from one new exported function in `absoluteFilePathAction.ts`, `a
 6. On unmount everything is revoked and nothing more is read.
 7. `refresh` leaves the result (dead: no caller). A failed source is read again only after a credential change or a new mount, as today.
 
-**Follow** (`useLatestEdgeFollow`)
+**Putting a picture in** (`MarkdownRenderer`, `useLoadedImages`)
 
-1. Within 40 px of the bottom: following; `latestEdgeTop` is the current scroll position.
-2. A scroll that ends further away stops the following only when the position is above `latestEdgeTop`: the reader moved up. Growth below never stops it.
-3. When the content's height changes, or the component updates (once per frame, as today): if following, record the edge when near the bottom, else scroll to the bottom.
-4. The write to the bottom records `latestEdgeTop` as well.
+1. Each address the message names is loaded with an `Image` that is not on the page. The object is kept as long as the message names the address, so the browser has the picture when the message is drawn again.
+2. Loaded, and not on the page yet: `keepPlace(image, change)`, separately for **each** `<img>` that names it. A picture named twice needs both.
+3. Loaded, and already on the page before: put in at once, without `keepPlace`. This runs in the flush that drew the message (`flush: 'post'`), before anything measures it.
+4. Failed: no `src`, `data-markdown-image-error="load-failed"`, as for a failed read.
+5. A `change` that runs later first checks that its `<img>` still names that address.
 
-Shape:
+This holds for every use of the renderer's managed pictures. A file preview has no feed around it, so its `keepPlace` only makes the change. There a large picture now shows once it is complete instead of growing line by line.
+
+**Keeping the place** (`provideKeepPlace`)
+
+1. A picture needs a correction when the feed is at its latest message (`isNearBottom`), or when its top is above the top of the view. Every other picture is put in at once and opens in place.
+2. It waits for rest when it is above the view, or when the feed is at its latest message and a finger is on it. Rest: the finger is up, and three checks 50 ms apart find the same `scrollTop`.
+3. At rest every waiting picture that is still connected is judged again by rule 1 and put in.
+4. The correction: read the bottom of the content on the screen, make the change, read it again, add the difference to `scrollTop`. Less than 1 px is the browser's rounding and is left. Where the browser has corrected the place itself, the difference is 0.
+5. It writes `scrollTop` directly, not through the feed's guarded write: that one pauses loading earlier pages, and a correction never moves the feed toward its top.
+6. On unmount nothing waits any more.
 
 ```ts
-useLatestEdgeFollow(feed: Readonly<{
+type KeepPlace = (image: Element, change: () => void) => void;
+provideKeepPlace(feed: Readonly<{
   container: () => HTMLElement | null;
-  content: Readonly<Ref<HTMLElement | null>>;
-  writeScrollTop: (write: (el: HTMLElement) => void) => void; // the feed's guarded write
-}>): {
-  following: Readonly<Ref<boolean>>;
-  readPosition: (el: HTMLElement) => void;  // on a scroll event
-  scrollToLatest: () => void;
-  follow: () => void;                       // following, then to the bottom after the next tick
-}
+  content: () => HTMLElement | null;
+  isAtLatest: (container: HTMLElement) => boolean;
+  isTouched: () => boolean;
+}>): void;
+useKeepPlace(): KeepPlace; // outside a feed the change is just made
 ```
-
-`hasUnseenActivity` stays in the feed and is cleared when `following` becomes true.
 
 ## Off-Spine Concerns
 
@@ -182,7 +204,8 @@ useLatestEdgeFollow(feed: Readonly<{
 | Read a node file by path | same | `utils/fileExplorer/nodeFileContent.ts:20` | Reuse |
 | Decode a path or `file:` address | same | `absoluteFilePathAction.ts:137, 173-209` | Extend: export the decoding |
 | Give the run view's file rule to messages | same | `RUN_VIEW_FILES_KEY`, `remoteRunFile.ts:21` | Extend |
-| Follow the latest message | same | `AgentConversationFeed.vue:256-265, 426-431` only | Move to `composables/workspace/`, beside `useOwnSendFollow.ts` |
+| Keep the place when content above changes | same | `captureAnchor` / `restoreAnchor` in the feed: per row, for an earlier page | Create new: here the picture and the line are in the same row, so a row's top does not move |
+| Load a picture off the page | same | none | Create new |
 
 ## Ownership Overlap Check (Mandatory)
 
@@ -192,7 +215,10 @@ useLatestEdgeFollow(feed: Readonly<{
 | 1 | Decoding an absolute path or `file:` address | links; pictures (planned) | One owner | The new exported function; the prototype had it twice |
 | 1 | Resolving a picture's address | `MarkdownPreviewer.vue:33`; `resolveConversationImage` | Separate owners | Different input and rule: a document's folder in a workspace against a node path. "Previews may show files outside the workspace" would change only the first |
 | 1 | Protected reads into object URLs | single loader, map loader (same file) | Separate owners | The single one has a reload number and progress (`:29-34`); both read through `fetchAuthorizedResourceBlob` |
-| 1 | Scrolling to the latest message | feed; `useOwnSendFollow` | One owner | `useOwnSendFollow` calls the feed's follow, now `useLatestEdgeFollow.follow` |
+| 1 | Staying at the latest message | the feed's follow rule; `provideKeepPlace` | Separate owners | The feed decides what follows a new or longer message, by its own state; `provideKeepPlace` only undoes the shift of the picture it puts in, by geometry. "Opening Thinking ends the following" (FU-006) would change only the first |
+| 1 | "At the latest message", "a finger is on the feed" | feed; `provideKeepPlace` | One owner | The feed's `isNearBottom` and `activeTouch` are passed in |
+| 1 | Keeping the place | `restoreAnchor`; `provideKeepPlace` | Separate owners | A row that must be found again after a page of history was put before it, against one synchronous change |
+| 1 | A picture failed | loader (the read), `useLoadedImages` (not a picture) | Separate owners | Different facts; the renderer shows both the same way |
 | 2 | — | — | Nothing new | — |
 
 ## Dependency Rules
@@ -203,13 +229,14 @@ useLatestEdgeFollow(feed: Readonly<{
 | `MarkdownRenderer.vue` | `remoteRunFile.ts` (`useRunViewFiles`) | DS-001 | Allowed; `UserMessage.vue:93` already does |
 | `remoteRunFile.ts` | `markdownImageResource.ts` (type only) | DS-001 | Allowed |
 | `conversationImage.ts` | `markdownImageResource.ts` (type), `nodeFileContent.ts`, `absoluteFilePathAction.ts` | DS-001 | Allowed |
-| `AgentConversationFeed.vue` | `useLatestEdgeFollow.ts` | DS-002 | Allowed |
+| `AgentConversationFeed.vue`, `MarkdownRenderer.vue` | `useKeepPlace.ts` | DS-002 | Allowed |
+| `MarkdownRenderer.vue` | `useLoadedImages.ts` | DS-001 | Allowed |
 | `MarkdownRenderer.vue` | `remoteRunFileNode`, node stores | — | Forbidden: the renderer stays generic; the run view decides |
 | any web file | the picture's path as an address | — | Forbidden |
 
-Cycle check disposition (INV-13): the two review notes are new imports inside folder groups that are already cyclic; no pair or group grows. Accepted. The new composable is not in that run: rerun `pnpm check:module-cycles` on the committed change.
+Cycle check disposition (INV-13, INV-18): the review notes are new imports inside folder groups that are already cyclic; no pair or group grows. Accepted, also for `MarkdownRenderer.vue` -> `composables/workspace`. Rerun `pnpm check:module-cycles --ticket` on the committed change.
 
-Collaborators arrive by Vue's provide and inject (`RUN_VIEW_FILES_KEY`). Outside a run view there is none and pictures stay as written, which is today's behavior and correct there. No new process-wide binding.
+Collaborators arrive by Vue's provide and inject (`RUN_VIEW_FILES_KEY`, and the key inside `useKeepPlace.ts`). Outside a run view there is none and pictures stay as written; outside a feed nothing scrolls that must be kept. Both are correct there. No new process-wide binding.
 
 ## Interface Boundary Mapping
 
@@ -217,7 +244,8 @@ Collaborators arrive by Vue's provide and inject (`RUN_VIEW_FILES_KEY`). Outside
 | --- | --- | --- | --- |
 | `RunViewFiles.imageResourceResolver` | pictures of this run view | the source as written in the message | Same type as the renderer's prop |
 | `absolutePathOfMarkdownDestination` | a Markdown destination | raw text | One answer: path or null |
-| `useLatestEdgeFollow` | one scrolling feed | container and content elements | Combines position, edge and observer; not a forwarder |
+| `KeepPlace` | one picture in one feed | the `<img>` and its change | Combines rest, measuring and correcting; not a forwarder |
+| `useLoadedImages` | one address | the address as it goes into `src` | Turns two DOM events into one state |
 
 All singular, explicit identity, ambiguity risk low.
 
@@ -230,14 +258,18 @@ All singular, explicit identity, ambiguity risk low.
 | `utils/markdownImageResource.ts` | Modify | `blocked` reason `'other-node'` |
 | `composables/remoteRuns/remoteRunFile.ts` | Modify | `RunViewFiles` gains `imageResourceResolver`; its comment says so |
 | `composables/useAuthorizedObjectUrl.ts` | Modify | The map loader's rules above |
-| `composables/workspace/useLatestEdgeFollow.ts` | Add | The follow rule |
-| `components/workspace/agent/AgentConversationFeed.vue` | Modify | Uses it; a `ref` on the content element; must end shorter than 511 lines |
+| `composables/workspace/useKeepPlace.ts` | Add | `provideKeepPlace`, `useKeepPlace` |
+| `composables/useLoadedImages.ts` | Add | Loading pictures off the page |
+| `composables/workspace/useLatestEdgeFollow.ts` and its spec | Remove | Replaced by the feed's own rule on the base, and `useKeepPlace.ts` |
+| `components/workspace/agent/AgentConversationFeed.vue` | Modify | The base's file, a `ref` on the content element, one call |
+| `components/workspace/agent/__tests__/conversation-view/AgentConversationFeed.spec.ts` | Restore | The base's file, unchanged |
 | `components/workspace/agent/AgentEventMonitor.vue` | Modify | Provides the resolver |
-| `components/conversation/segments/renderer/MarkdownRenderer.vue` | Modify | Resolver from the prop, else the run view; `src` changed only when it differs |
+| `components/conversation/segments/renderer/MarkdownRenderer.vue` | Modify | Resolver from the prop, else the run view; puts pictures in by the rules above |
 | Text, Think, InterAgentMessage, SystemTaskNotification segments; `MediaSegment.vue`; `MarkdownPreviewer.vue`; `useMarkdownSegments.ts`; `nodeFileContent.ts`; `useOwnSendFollow.ts` | Keep | On the spines, unchanged |
-| `tests/e2e/phone/mobile-file-open-cases.mjs` | Modify | Cases `MSP-1002-1`, `MSP-1002-2`, and the module's header list |
+| `tests/e2e/phone/mobile-file-open-cases.mjs` | Modify | Cases `MSP-1002-1` to `MSP-1002-3`, and the module's header list |
+| `docs/agent_execution_architecture.md` | Modify | The sentence on `useLatestEdgeFollow` (about line 1231) goes; the feed's rule is the base's |
 | Specs beside the changed files | Add / Modify | See Guidance |
-| `docs/content_rendering.md` | Modify | The sentence that rendering a message never "fetches bytes" (about line 100), the "Workspace-Relative Images" bullet that conversations keep browser behavior (about line 370), and a short section on conversation pictures |
+| `docs/content_rendering.md` | Modify | The sentence that rendering a message never "fetches bytes" (about line 100), the "Workspace-Relative Images" bullet that conversations keep browser behavior (about line 370), and the section "Pictures In A Conversation": its last sentence names `useKeepPlace` and the wait for rest |
 | `docs/remote_access.md` | Modify | The phone's conversation (from line 24): pictures by path, one by one, another node's run |
 
 ## Legacy Removal Policy (Mandatory)
@@ -250,7 +282,7 @@ All singular, explicit identity, ambiguity risk low.
 | --- | --- | --- |
 | Reading a conversation picture from disk by its path as address | DEC-005 | the node's file route |
 | `refresh` in `useAuthorizedObjectUrlMap`'s result | Dead: its two users (`MarkdownRenderer.vue:59`, `MediaSegment.vue:119`) do not take it | — |
-| The follow state and functions in `AgentConversationFeed.vue` | Moved | `useLatestEdgeFollow.ts` |
+| `useLatestEdgeFollow.ts`, its `ResizeObserver` and `latestEdgeTop` | They guess the cause of a change (CR-1) and hold no reading position (CR-2) | the feed's rule on the base; `useKeepPlace.ts` |
 
 ## Backward-Compatibility Rejection Log (Mandatory)
 
@@ -264,20 +296,24 @@ All singular, explicit identity, ambiguity risk low.
 | --- | --- | --- |
 | Address | `![a](/tmp/my%20chart.png)` → `<rest>/node-files/content?path=%2Ftmp%2Fmy%20chart.png` | The key in the address |
 | Two pictures, the first shown, the text still growing with a third | List grows by one: the first two stay, the third is read | Dropping all and starting over |
-| A picture grows the feed by 400 px while following | Position not above the edge: still following, scroll to the bottom | "More than 40 px away, so the reader left" |
+| A picture above the reader is 220 px tall | The content's bottom moves down 220 px; `scrollTop` + 220; the line has not moved | Watching the height afterwards and asking whether the reader left |
+| A person opens "Thinking" at the latest message | Nobody reacts | "The content grew, so scroll to the bottom" |
 
 ## Change Sequence
 
-1. Reproduction cases (red). 2. Path function, resolver, run view, renderer. 3. Loader. 4. Move the follow rule with no behavior change, specs green; then change the rule. 5. Docs. 6. Cases green.
+On the implemented `SR-002`: 1. Restore the feed and its spec from the base (`1b88350f44`) and remove `useLatestEdgeFollow.ts` with its spec. 2. `useLoadedImages`, then the renderer. 3. `useKeepPlace`, then the feed's one call. 4. Specs, cases, docs.
 
 ## Key Tradeoffs
 
 - One by one instead of parallel: the same total time, the first picture much sooner. On a fast link the difference is small.
+- A picture is shown when it is complete, not while it loads. In return the text never moves for it.
+- A picture above the reader can wait as long as they keep scrolling. If they reach its place meanwhile, they see its name until the page is still for 150 ms.
 - The desktop app now needs its node to show a picture. Without its node it shows no conversation at all.
 
 ## Risks
 
-- UNK-1: the real desktop window is unproven until AC-003.
+- iOS: the finger check ran on a standalone page; AC-013 repeats it on the phone page. A real iPhone was not used (UNK-2).
+- The renderer waits for the browser to load each picture. A browser that did not reuse it in the same step would show it one step later, uncorrected. Measured in Chromium and WebKit for PNG and SVG; the phone page showed all five formats, but their size in that step was not measured for JPEG, GIF and WebP.
 - A file rewritten at the same path during one session may keep showing its old picture in a desktop window until the page reloads (browsers reuse a picture they already show). Reading from disk has the same limit by the same reasoning; not tested.
 
 ## Design Walk (Mandatory)
@@ -285,7 +321,10 @@ All singular, explicit identity, ambiguity risk low.
 | Walk | Result | What Changed |
 | --- | --- | --- |
 | UC-001, 002, 003 through DS-001, with 404 and 403 | Pass | The loader keeps going after an error (rule 2) |
-| UC-004, following and scrolled up; run switched in the same feed | Fixed | Rule 4 added: a new run's bottom replaces the old edge |
+| UC-004: at the latest message; scrolled up; a finger down; a glide; unmounted while waiting | Fixed | The wait for rest was added after INV-16; waiting pictures that are gone are dropped |
+| UC-004: the same picture named twice | Fixed | Rule 2 names each `<img>` (INV-17) |
+| UC-004: the message is drawn again while a picture waits | Pass | The old `<img>` is no longer connected; the new one is put in by rule 2 |
+| UC-008: opened, scrolled down in it, its own pictures arrive | Pass | — |
 | UC-005 | Pass | — |
 | UC-006, `//host` | Pass | Rule 1 names `//` first, since it looks like an absolute path |
 | UC-007 | Pass | `MediaSegment` keeps its three fields |
@@ -294,11 +333,12 @@ All singular, explicit identity, ambiguity risk low.
 
 ## Guidance For Implementation
 
-- Reproduction to start from: `evidence/reproduction-phone-cases.patch` (command in the investigation notes). The fix must turn both cases green. That alone is not enough: the cases assert only that the pictures show. Arrival times, the feed's position, the scrolled-up reader, the missing file and the other node's run are recorded in their output, not asserted. The final cases must assert them (AC-004, 006, 007, 008, 009), with the missing file between two that exist.
-- The prototype is a reference. It differs from this design in: names (`picture` → `image`), the decoding written twice, the follow rule inside the feed, and an inline type import.
-- Five tests in `AgentConversationFeed.spec.ts` put the reader at 100 px in a feed that never stood at its bottom. Their setup is not something a reader can do. Let them stand at the bottom (600), then move up; keep what they assert.
-- Unit tests to add: resolver (absolute, encoded space, `file://`, Windows path, `//host`, web, `data:`, relative, other node); loader (order, each published on arrival, one error among others, list grows, source removed, credential change, late answer, unmount); renderer (run view's resolver, prop wins, shown `src` untouched); follow rule (growth, moving up, new run).
-- Probe: register the browser's error line for the deliberately missing file as expected. I assume it is why the whole probe said "Fail" in my runs.
-- Rebuild the phone bundle first: `autobyteus-web/dist-mobile` in this worktree holds a prototype build.
+- Reproduction to start from: `evidence/SR-003-phone-probe.mjs`, run from the repository root after `pnpm -C autobyteus-web build:mobile-web`: `node <file> --worktree=$PWD --out=<fresh dir> --case=<API-06|API-07|MORE>`. API-06 and API-07 fail on `42a378b5cf`; all must hold in both engines.
+- The prototype is a reference. It differs from this design in names (`useLoadedPictures` -> `useLoadedImages`).
+- The feed's spec from the base must pass **unchanged**. That is the proof that the follow rule is the old one.
+- Unit tests: `useKeepPlace` (at the latest, above, visible, below, finger down, moving, two waiting, disconnected, unmounted, browser already corrected); `useLoadedImages` (loaded, failed, dropped, asked again); renderer (a new picture goes through `keepPlace`, one drawn again does not, named twice, not a picture). The test environment loads no images: give it a stand-in for `Image` in the tests, not a branch in the code.
+- Durable phone cases: extend `MSP-1002-*` with a line below arriving pictures, measured on the screen, and with "Thinking" opened at the latest message. They run in Chrome only, where the browser corrects the place itself, so they cannot prove AC-007: the WebKit run of the probe does.
+- AC-013 needs the phone page on an iOS simulator with a real drag and fling. `evidence/SR-003-ios-touch-check/` shows how (generate with `xcodegen`, start `server.mjs`, `xcodebuild test`). Create and delete your own simulator.
+- Rebuild the phone bundle before any check: `autobyteus-web/dist-mobile` holds a prototype build.
 - Do not commit `autobyteus-application-backend-sdk/dist/` and `autobyteus-application-sdk-contracts/dist/` (build output in this worktree).
 - Verify AC-003 in an isolated desktop instance (`TESTING.md`, "Isolated desktop instance"). Never use or restart Ryan's running app.

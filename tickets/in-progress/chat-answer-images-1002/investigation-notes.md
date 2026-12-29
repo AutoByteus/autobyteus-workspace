@@ -6,7 +6,7 @@
 - Worktree / branch: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-1002-chat-answer-images`, `codex/autobyteus-1002-chat-answer-images`
 - Base: `origin/personal` `1b88350f44f422f0144f04eeca8385db5e3304a2`; finalization target `personal`
 - Bootstrap: complete, dependencies installed; no blocker
-- Current solution revision: `SR-002`
+- Current solution revision: `SR-003`
 - Authorities read (2026-12-29): `references/requirements-engineering.md`, `ticket-scope.md`, `finding-the-cause.md`, `design-principles.md`, `project-documents.md`, `reality-check.md`, `handoff.md`; project `DESIGN.md`
 - Investigation status: complete; one premise is left to validation (UNK-1)
 
@@ -36,7 +36,7 @@ The Task's reading is right, and is now reproduced. A conversation gives `Markdo
 | Route `GET /rest/node-files/content` | On the phone's list (`phone-permissions.ts:17`); refuses AutoByteus's own files to a phone with 403 (`user-file-reply.ts:81-83`); `no-cache` with an ETag (`:90-93`) | No server change |
 | `composables/remoteRuns/remoteRunFile.ts` | `remoteRunFileNode` is the one decision "this run's paths are on another node"; `RUN_VIEW_FILES_KEY` is provided by `AgentEventMonitor.vue:125` | The place for the conversation's picture rule |
 | `composables/useAuthorizedObjectUrl.ts:114-203` | The map loader drops everything on any change and publishes only when all have loaded. `refresh` in its result has no user | Must change for REQ-003 |
-| `components/workspace/agent/AgentConversationFeed.vue` | 511 lines, 495 not blank | Its follow rule needs its own file before it grows |
+| `components/workspace/agent/AgentConversationFeed.vue` | On the base 493 lines, 477 not blank (corrected in SR-003: the first count was the prototype's) | A few lines fit |
 | File panels (`FileViewer`, `MarkdownPreviewer`) | Never rendered inside `AgentEventMonitor`; `MarkdownPreviewer` passes its own resolver | A preview cannot pick up the conversation's resolver |
 | Past work journals (rough search) | Absolute paths and `file://` are the common picture forms; `<img src="/abs…">` is rare | Scope of REQ-001 |
 
@@ -60,6 +60,14 @@ All runs: real node from this worktree, production phone bundle, 390×844, 8 Mbi
 | INV-12 | Prototype D, `pnpm -C autobyteus-web typecheck` | Pass | Measured | — |
 | INV-13 | Prototype D, `pnpm check:module-cycles` | Exit 0; no new reciprocal pair, no enlarged group; two review notes for new imports inside existing groups | Measured | disposition in `design-spec.md` |
 
+| INV-14 | SR-003, `evidence/SR-003-keep-place-check.mjs`: load the picture first, then measure, put it in and correct in one step; Chromium and WebKit, `blob:` and node addresses, PNG and SVG | The picture has its full height in that same step in both engines. The reader's line moves 0 px in every frame; without the correction 714 px in WebKit. Chromium's own correction is not doubled. Each file is read once | Measured | the script |
+| INV-15 | SR-003 prototype on the real phone page, both engines (`evidence/SR-003-phone-probe.mjs`, cases API-06, API-07, MORE) | Tap on "Thinking": 0 px. Pictures above the reader: 0 px. Pictures last in the message: at most 12 px from the bottom in every frame. Pictures inside an opened "Thinking", reader further down: at most 1 px. An answer that grows below its picture: 0 px off, no frame without the picture | Measured | the script |
+| INV-16 | iOS 26.1 simulator, `WKWebView`, real drag and fling (`evidence/SR-003-ios-touch-check/`, standalone page, three pictures of 233 px above the reader) | Correcting at once: under a finger the correction is lost (the text jumps 233 px, as without it); in a glide it flickers by about 250 px or ends the glide (548 to 586 px of about 980). Waiting until the finger is up and three checks 50 ms apart see no scroll: drag 384 px (383 without pictures), fling 1007 px (975 to 1006 without), no jump, 4 of 4 each | Measured | the project |
+| INV-17 | SR-003 prototype, `MSP-1002-1…3` | Pass, twice. An earlier build failed `MSP-1002-2` (278 px off): a picture named twice in one message was held at its first place only; fixed in the prototype | Measured | `evidence/SR-003-prototype-source.patch` |
+| INV-18 | SR-003 prototype: unit tests, typecheck, cycle check | The feed's **original** spec from the base passes unchanged. 6 picture tests fail because the test environment never loads images. Typecheck passes. No new reciprocal folder pair | Measured | — |
+| INV-19 | An answer is still being written; the person taps "Thinking" at the latest message; base and prototype, both engines | The feed pulls them to the bottom in most rounds; once they have scrolled they stay. The same on the base | Reproduced on the base | FU-006 |
+
+- **Why the first solution failed** (CR-1, CR-2): it read a height change and a scroll event afterwards and guessed what had caused them. A section that a person opens looks the same as a picture that arrives. My check of it had the pictures below the reader and measured `scrollTop`, which does not change when the text moves.
 - The probe's overall verdict was "Fail" in the prototype runs although both cases passed. I assume it counts the browser's error line for the deliberately missing file; not confirmed.
 - Temporary diagnostics: logging in the feed; removed. The product source is back at the base.
 - Reproduction to start from: `git apply tickets/in-progress/chat-answer-images-1002/evidence/reproduction-phone-cases.patch`, build the phone bundle, then `pnpm -C autobyteus-web test:e2e:mobile-shell --cases=MSP-1002-1,MSP-1002-2 --output-dir=<fresh>`. Fails on the base, passes with `prototype-source.patch`. The cases assert only that the pictures show; times, feed position, scrolled-up reader, missing file and the other node's run are recorded values that I read in the output.
@@ -84,12 +92,16 @@ Not requested; no new screen, control or text.
 | --- | --- | --- | --- |
 | `reproduction-phone-cases.patch` | Probe cases that reproduce the bug | Asserts AC-001, AC-002; records values for AC-004, 006 to 009 | Start from it |
 | `prototype-source.patch` | Working prototype; not production code | all | Reference; the design differs where `design-spec.md` says so |
-| `follow-latest-check.mjs`, `streaming-redraw-check.mjs` | Standalone browser checks | REQ-003, REQ-004 | Reference |
+| `SR-003-prototype-source.patch` | Working prototype of the current design, on commit `42a378b5cf`; not production code | REQ-003, 004, 008 | Reference; replaces `prototype-source.patch` for the feed and the renderer |
+| `SR-003-phone-probe.mjs` | API/E2E's probe with the cases MORE and LIVE added | AC-006, 007, 012 | Reference |
+| `SR-003-keep-place-check.mjs`, `SR-003-ios-touch-check/` | Standalone checks of the correction and of the finger | AC-007, AC-013 | Reference |
+| `follow-latest-check.mjs` | Check of the withdrawn follow rule | — | Superseded |
+| `streaming-redraw-check.mjs` | Standalone browser check | REQ-003 | Reference |
 | `phone-before.png`, `phone-prototype.png`, `desktop-other-node-before.png`, `desktop-other-node-prototype.png` | Before and with the prototype | REQ-001 | Reference |
 
 ## Assumptions, Unknowns, And Risks
 
 | ID | Type | Description | Resolution / Owner | Status |
 | --- | --- | --- | --- | --- |
-| UNK-1 | Unknown | The packaged desktop window with its embedded node was not run. `NodeCredentialAttacher` adds the owner credential to every request to a node, pictures included (read) | AC-003 / API/E2E | Open |
-| UNK-2 | Unknown | A real iPhone was not used. The two browser mechanics were checked in WebKit, the whole page only in Chromium | Named in the validation report | Open, low |
+| UNK-1 | Unknown | The packaged desktop window with its embedded node was not run. `NodeCredentialAttacher` adds the owner credential to every request to a node, pictures included (read) | AC-003 / API/E2E | Closed: API-05 passed |
+| UNK-2 | Unknown | A real iPhone was not used. The two browser mechanics were checked in WebKit, the whole page only in Chromium | Named in the validation report | Open, low. iOS 26.1 was run in a simulator with a standalone page, not with the phone page |
