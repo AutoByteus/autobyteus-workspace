@@ -1,112 +1,93 @@
 # Code Review Report — chat-answer-images-1002
 
-**Failure-origin review, round 1: both failures are real, this ticket's, and `Design Impact`.** The implementation does
-what the design says. The design's follow rule treats content the person opens like content that arrives, and nothing in
-it holds a reading position where the browser does not.
+**Failure-origin review, round 2: the failure is real and this ticket's: `Design Impact`, a small one.** The design makes
+pictures wait for "the finger is up" and takes that from the feed's `activeTouch`. While an answer is being written, that
+flag can stay set after the finger has gone. The way of putting a picture in is sound and stays.
 
 ## Review Round Meta
 
 - Review Entry Point: `API/E2E Failure-Origin Review` (no source review, no scorecard)
-- Current Code Review Revision ID: `CRR-001`; round 1; prior round: none; Review Scope: `N/A` (failure-origin round)
-- Documents read, all in this folder: `requirements-doc.md` (SR-001), `design-spec.md` (SR-002), `investigation-notes.md`,
-  `implementation-handoff.md` (IR-001), `api-e2e-coverage-investigation.md`, `api-e2e-execution-coverage-report.md`,
-  `api-e2e-revision-record.md` (API-REV-001). Architecture review: `N/A — not applicable` (direct route)
-- Code reviewed: `de1e59654a` (app source `aeb4407e0d`), base `1b88350f44`
-- Failing cases: API-06 and API-10 (UC-004, preserved behaviour); API-07 (AC-007, REQ-004)
-- Commands: in the head of each evidence file; not rerun, the evidence is clear
-- Evidence: `evidence/API-06-phone-thinking.txt`, `API-06-phone-thinking-sheet.jpg`, `API-07-phone-reader-position.txt`,
-  `API-07-phone-reader-position-sheet.jpg`, `API-09-desktop-other-node.txt`, `API-10-desktop-thinking-sheet.jpg`
+- Current Code Review Revision ID: `CRR-002`; round 2; prior round: `CRR-001`; Review Scope: `N/A` (failure-origin round)
+- Documents read, all in this folder: `requirements-doc.md` and `design-spec.md` (SR-003), `implementation-handoff.md`
+  (IR-002), `api-e2e-coverage-investigation.md`, `api-e2e-execution-coverage-report.md` (API-REV-002).
+  Architecture review: `N/A — not applicable` (direct route)
+- Code reviewed: `c79eae491c` (app source `9e53dc45b7`), base `1b88350f44`
+- Failing case: API-16 (REQ-003, UC-001, UC-004; no criterion names the sequence)
+- Commands: in the head of the evidence file; not rerun, the evidence is clear
+- Evidence: `evidence/API-16-touch-on-written-text.txt`, `API-16-touch-ios-sheet.jpg`, `API-16-touch-chromium-sheet.jpg`
 
 ### Reality check (my own answer)
 
 | Case | Who does the whole sequence, and why | Coincidences | Held, delayed or scripted | Result |
 | --- | --- | --- | --- | --- |
-| API-06, API-10 | Someone opens a run; it stands at its latest message. The reply is short, "Thinking" is on the screen, and they tap it to read how the agent got there | 0 | Model text scripted; nothing held | Go on |
-| API-07 | Someone opens an answer with pictures at its top on the phone and scrolls up to read while the pictures still load. REQ-003 is about exactly these seconds | 0 | 1.5 s per picture; measured 1.7–1.9 s per 1.6 MB picture at 8 Mbit/s (IMP-02) | Go on |
+| API-16 | Someone reads an answer on the phone while the agent writes it, and touches the text: a swipe, or a thumb resting on it. The answer names a picture further down | 0. The text is redrawn with every piece, so a piece during a touch of 0.4 s is the normal case | Model text and pace (a piece every 120 or 200 ms). No picture read held. The pace of a real model was not measured; a touch of 0.4 s needs only one piece in that time | Go on |
 
 ## Routing Classification Review
 
-- `Medium`, `Low`, direct route: the definitions still hold (one web feed, no boundary or stored data). Kept.
-- The design's own escalation trigger has fired: "return a `Design Impact` if the follow rule breaks an existing feed
-  behavior that the five named tests do not cover".
+- `Medium`, `Low`, direct route: the definitions still hold. Kept.
 
 ## Review Scope
 
-- Reviewed: `useLatestEdgeFollow.ts`, its use in `AgentConversationFeed.vue`, `ThinkSegment.vue`, the two failures' evidence.
-- Not reviewed: the resolver, the loader, the renderer, the tests in general.
+- Reviewed: `useKeepPlace.ts`, the touch handling in `AgentConversationFeed.vue`, how `MarkdownRenderer.vue` redraws, the evidence.
+- Not reviewed: the rest of the change, the tests in general.
 
 ## Candidate Gate
 
-| Candidate | Basis | Path to the result | Evidence | Disposition |
-| --- | --- | --- | --- | --- |
-| C-1 An opened section leaves the screen | Supported normal scenario; preserved behaviour under UC-004 | Tap → `ThinkSegment` shows its content → content height grows → `ResizeObserver` → `stayAtLatest` → `scrollToLatest` | API-06, API-10; base 0 px in both engines | `Promote`: CR-1 |
-| C-2 A reader who scrolls down into an opened section still counts as following | The same reader, one step later: they scroll down to read on | Scroll event → `readPosition`: not near the bottom, not above `latestEdgeTop` → `following` stays true → next arrival scrolls to the bottom | Read in code; my throwaway spec, below | `Promote`: part of CR-1 |
-| C-3 A reader below arriving pictures is moved in WebKit | AC-007, REQ-004 | Picture above grows; nobody changes `scrollTop` | API-07 | `Promote`: CR-2 |
+| Candidate | Path to the result | Evidence | Disposition |
+| --- | --- | --- | --- |
+| C-4 A picture at the latest message never comes in after a touch on text being written | `touchstart` reaches the feed → next piece replaces the touched element (`v-html`) → `touchend` goes to the element that is no longer on the page, not to the feed → `activeTouch` stays true → `mustWait` → `putAtRest` never finds rest | Chromium: `feedEnd 0`, `targetEnd 1`, `naturalWidth 0` 5 s after the answer, 900 after another touch. iOS 26.1 rounds 6 and 7 the same. Controls show the picture | `Promote`: CR-3 |
+| C-5 The same for a picture above a reader who swiped up on that text | Swipe up starts on the text being written → same stuck flag → rest needs `!isTouched()` for these pictures too | Read in code (`useKeepPlace.ts`, `putAtRest`), not run | `Promote`: part of CR-3 |
 
 ## Findings
 
-### CR-1 — High — content the person opens is scrolled away
+### CR-3 — High — after a touch on text being written, pictures wait until the next touch
 
-- Protects: UC-004 ("what they read does not move") and the feed's behaviour on the base.
-- Problem: following is a state, and only an upward scroll ends it. Two places use it:
-  1. `composables/workspace/useLatestEdgeFollow.ts:48-62`: every height change of the content scrolls a following feed to
-     the bottom. The base followed only updates of the feed component; a section opens inside a child, so the base stayed.
-     Measured: -1783 px (Chromium), -1769 px (WebKit), -1943 px (desktop app); base 0 px.
-  2. `useLatestEdgeFollow.ts:30-37`: a scroll that ends far from the bottom but below the old edge does not end the
-     following (design rule 2). So a reader who opens "Thinking" and scrolls **down** to read it is still following, and the
-     next text, message or picture throws them to the bottom. On the base that scroll ended the following.
-     My throwaway spec on the composable (removed): section opened, reader 300 px further down, something arrives below
-     → `following: true`, position 1152 → 2843. Not run in a browser.
-- Consequence for the fix: excluding only the tap's own height change is not enough. Point 2 stays, and so does a picture
-  inside the opened "Thinking", which arrives seconds later (thinking is in scope).
-- The same applies to every part of a message that opens in place: `FullMessageToggle` (a native `<details>`, so no Vue
-  state changes), `DelegatedLaunchList`, `TurnFailureSegment`, `ErrorSegment`, `InterAgentMessageSegment`. Found by search,
-  not run.
-- Required: the design says what ends the following when the person opens something and when they scroll down inside it,
-  while growth that arrives alone (a picture, INV-05) still does not end it. Requirements: name this preserved behaviour, with a criterion.
-- Classification: `Design Impact`, Solution Designer. The code implements rules 2 and 3 as written.
-
-### CR-2 — High — on WebKit, pictures above push the reader's text off the screen
-
-- Protects: REQ-004, AC-007 ("The reading position does not move"), a `Must`.
-- Problem: for a reader who scrolled up, the rule only refrains from scrolling (`useLatestEdgeFollow.ts:50`). That keeps
-  `scrollTop`, not the text. Chromium's scroll anchoring corrects the position; WebKit 26.0 has none. Measured on WebKit:
-  `scrollTop` stays 1930 while the read line goes 369 → 589 → 809 → 1029 (660 px). Chromium: 0 px.
-- It is this ticket's: on the base these pictures never loaded on the phone, so nothing moved.
-- Facts for the design:
-  - The feed's existing anchor for earlier pages (`AgentConversationFeed.vue`, `captureAnchor` / `restoreAnchor`) works per
-    row. Here the pictures and the read line are in the **same** row, so a row's top does not move and does not help.
-  - Where the browser anchors by itself, a correction in code must not add a second one.
-  - The position is written while a finger may still be scrolling; that needs a check on WebKit.
-- Required: the design names who holds the reading position where the browser does not. Leaving older iPhones out instead
-  would change REQ-004 and needs approval as a requirement change.
+- Protects: REQ-003 ("each as soon as it has arrived"; waiting only "until the finger is up"), UC-001.
+- Problem: a touch's events always go to the element it began on. `MarkdownRenderer.vue` replaces that element with each
+  piece of the answer, so the feed's own `@touchend` (`AgentConversationFeed.vue:7`, handler `:382`) never hears the lift.
+  `activeTouch` (`:161`, `:369`) stays true until another touch, or until the page loses focus or is hidden.
+  `useKeepPlace.ts` takes it as "a finger is on the feed", both for the wait at the latest message and for every wait for rest.
+- For the person: the broken-picture icon with the name stays in the finished answer; the next touch on the feed brings the picture.
+- It is this ticket's: the flag is as on the base (read, not run), but there no picture waited for it.
+- What works for the fix: in every run the touched element itself did get its `touchend`, also when no longer on the page
+  (`targetEnd 1`; iOS "touched element … stillOnPage false"). So the feed can hear the end on the touch's own target. That is
+  one small change where the flag is set. `touchcancel` is lost the same way and needs the same. When the element is still on
+  the page, both listeners hear one lift; it must count once.
+- No new timer or second "finger" flag: the feed stays the one owner of this fact.
+- Why the design and not only the code:
+  - The design names `activeTouch` as the fact and leaves the feed's input-intent code "deliberately alone, as on the base".
+    The fix is in that code. The implementation followed both.
+  - REQ-003 lets only a picture **above** what the person sees wait for the finger. Design rule 2 also lets one at the
+    latest message wait, which is on the screen. The wait itself is sound (iOS drops a correction under a finger); the
+    requirement does not say it.
+- Required: the design says how the feed learns that the finger is up when the touched text is replaced, and puts that
+  handler in scope; REQ-003 names the wait at the latest message; a criterion names this sequence.
+- Proof to ask for: a feed spec (touch on a node inside the feed, remove the node, end the touch on it, then a picture
+  arrives and is put in), and API-16 again in Chromium and on iOS, with one round for C-5.
 - Classification: `Design Impact`, Solution Designer.
 
 ## Why It Was Not Seen Earlier
 
-- No architecture or source review ran, so there is no earlier review pass to correct.
-- CR-1 was visible in the design: rule 3 says "when the content's height changes", which is wider than the pictures of REQ-004.
-- CR-2 needed a run in WebKit with the pictures **above** the reader. The design's experiment did use WebKit
-  (`evidence/follow-latest-check.mjs`, INV-09), but its pictures are below the reader, and it reports the change of `scrollTop`, which
-  is 0 in this failure too. The phone cases `MSP-1002-*` also have the pictures below, and run Chrome only.
-- So the next proof must measure where the read line stands on the screen, with content arriving above it, in both engines.
+- No source review ran on this route. The gap can be seen in the source, but only by following a touch across a redraw.
+- The iOS check (IMP-11) held and dragged a finger while pictures arrived, but on text that was no longer being written.
+- In CRR-001 I asked for a check of a finger on the screen, but did not say "while the text is being written".
 
 ## Follow-ups
 
-- Added by this review: None.
+- Added by this review: None. Loading older pages reads the same flag; the fix of CR-3 corrects it there too.
 
 ## Classification And Recipient
 
-- `Design Impact` for CR-1 and CR-2. Recipient from `get_handoff_rules`: `/solution_designer`.
+- `Design Impact` for CR-3. Recipient from `get_handoff_rules`: `/solution_designer`.
 
 ## Residual Risks
 
-- No real iPhone was used. Safari 27 is announced to anchor by itself; not tested.
-- The other openable parts under CR-1 are read, not run.
+- No real model's pace, no real iPhone or Android phone.
+- C-5 is read, not run.
 
 ## Latest Authoritative Result
 
-- Review Decision: `Fail` (failures confirmed)
+- Review Decision: `Fail` (failure confirmed)
 - Review Entry Point: `API/E2E Failure-Origin Review`
 - Supported Product Scenario Gate: `Pass`; Material-Premise Gate: `Pass` (no additional premise)
 - Score: `N/A` (failure-origin round)
