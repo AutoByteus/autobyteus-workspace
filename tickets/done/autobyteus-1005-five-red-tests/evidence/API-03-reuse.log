@@ -1,0 +1,42 @@
+API-03–07 | 2026-12-29 | 096d01cdf5 | macOS arm64 | review of existing runs, not new executions
+Headers from investigation-notes.md (Runtime Findings), implementation-handoff.md (Checks Run) and suite gates.
+Compared git diff 31d9ebd977 HEAD -- test-support/live-e2e/live-e2e-harness.ts with INV-prototype-d5-helper.patch (cmp: match; IMP-16).
+INV-11–13: 31d9ebd977 plus that patch; committed source equivalent 8e95a57274. INV-03: a76b79f826 (no runtime or fixture change).
+ANSI stripped below. For each preflight: parse scenarioId JSON lines; require 16 distinct IDs, same set, READY except LM Studio status, check configured IDs against sharing fixture.
+
+INV-03-context-files-base.log | RUN_CONTEXT_FILE_PROCESS_E2E=1 server Vitest context-file-storage-runtime.e2e.test.ts
+ ✓ tests/e2e/runtime/context-files/context-file-storage-runtime.e2e.test.ts (4 tests) 13094ms
+     ✓ delivers agent image/file bytes through HTTP, WS and synchronous provider reads, then survives restart  4681ms
+     ✓ delivers team image/file bytes through HTTP, WS and synchronous provider reads, then survives restart  4123ms
+     ✓ rejects uncontained and cross-owner final-file symlinks at HTTP access without blocking valid attachments  2054ms
+     ✓ uploads, previews and removes Team drafts before launch, then binds remaining bytes to the returned exact execution  2234ms
+      Tests  4 passed (4)
+
+INV-11-preflight-helper.log | clean env, no selector, built server + node test-support/live-e2e/run-live-e2e.mjs --preflight
+16 distinct scenarios checked; configured IDs and missing states match selected source.
+{"scenarioId":"openai.llm","health":"READY","configured":[],"missing":["provider.openai.api-key"],"instructionCode":null}
+{"scenarioId":"lmstudio.qwen36.compaction-agent-flow","health":"UNAVAILABLE","configured":[],"missing":[],"instructionCode":"LOCAL_MODEL_UNAVAILABLE"}
+{"scenarioId":"serper.search","health":"READY","configured":[],"missing":["search.serper.api-key"],"instructionCode":null}
+ ✓ tests/e2e/secret-management/secrets/real-e2e-provider-capabilities.e2e.test.ts (16 tests) 162ms
+      Tests  16 passed (16)
+
+INV-12-sharing-node-and-units-helper.log | Vitest zz-1005-probe.e2e.test.ts (see probes/preflight-own-sharing-node.probe.ts.txt) and tests/unit/secret-management/others; fixture HOME + HTTPS selector for child
+16 distinct scenarios checked; configured IDs and missing states match selected source.
+{"scenarioId":"openai.llm","health":"READY","configured":["provider.openai.api-key"],"missing":[],"instructionCode":null}
+{"scenarioId":"lmstudio.qwen36.compaction-agent-flow","health":"UNAVAILABLE","configured":[],"missing":[],"instructionCode":"LOCAL_MODEL_UNAVAILABLE"}
+{"scenarioId":"serper.search","health":"READY","configured":["search.serper.api-key"],"missing":[],"instructionCode":null}
+ ✓ tests/e2e/secret-management/secrets/real-e2e-provider-capabilities.e2e.test.ts (16 tests) 398ms
+      Tests  16 passed (16)
+ ✓ tests/e2e/secret-management/secrets/zz-1005-probe.e2e.test.ts (1 test) 12762ms
+   ✓ preflight reads a sharing node  12761ms
+ ✓ tests/unit/secret-management/others/live-e2e-harness.test.ts (17 tests) 218ms
+ ✓ tests/unit/secret-management/others/live-e2e-compaction-boundary.test.ts (10 tests) 23ms
+ ✓ tests/unit/secret-management/others/live-e2e-compaction-observation.test.ts (2 tests) 16ms
+ ✓ tests/unit/secret-management/others/live-e2e-audio-assertions.test.ts (3 tests) 2ms
+      Tests  33 passed (33)
+
+INV-13-server-typecheck-helper.log | pnpm -C autobyteus-server-ts typecheck
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 10.9s
+[typecheck] server tests (tsconfig.tests.json): 712 errors, exit 2, 35.3s
+[typecheck] production errors: 0; test-file errors: 712 in 242 files (baseline 712 in 242 files)
+[typecheck] PASS

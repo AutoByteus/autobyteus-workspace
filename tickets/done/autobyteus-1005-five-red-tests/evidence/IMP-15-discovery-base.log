@@ -1,0 +1,17 @@
+IMP-15-discovery-base | 2026-12-29 13:33:55 CET | a76b79f826 (archived base files; compiler from 31d9ebd977) | Darwin arm64 Node v22.23.1 pnpm 10.28.2
+env -i PATH=$PATH HOME=<isolated> TMPDIR=$TMPDIR pnpm -C autobyteus-ts exec tsc --noEmit -p <tmp>/core-base.json
+../../../../../..<tmp>/base/autobyteus-ts/tests/unit/llm/openai-compatible-endpoint-discovery.test.ts(109,7): error TS2322: Type 'Mock<(url: string, init: RequestInit) => Promise<Response>>' is not assignable to type '((input: string | URL | Request, init?: RequestInit | undefined) => Promise<Response>) | undefined'.
+  Type 'Mock<(url: string, init: RequestInit) => Promise<Response>>' is not assignable to type '(input: string | URL | Request, init?: RequestInit | undefined) => Promise<Response>'.
+    Types of parameters 'url' and 'input' are incompatible.
+      Type 'string | URL | Request' is not assignable to type 'string'.
+        Type 'URL' is not assignable to type 'string'.
+../../../../../..<tmp>/base/autobyteus-ts/tests/unit/llm/openai-compatible-endpoint-discovery.test.ts(149,9): error TS2322: Type 'Mock<(_url: string, init: RequestInit) => Promise<never>>' is not assignable to type '((input: string | URL | Request, init?: RequestInit | undefined) => Promise<Response>) | undefined'.
+  Type 'Mock<(_url: string, init: RequestInit) => Promise<never>>' is not assignable to type '(input: string | URL | Request, init?: RequestInit | undefined) => Promise<Response>'.
+    Types of parameters '_url' and 'input' are incompatible.
+      Type 'string | URL | Request' is not assignable to type 'string'.
+        Type 'URL' is not assignable to type 'string'.
+Exit: 2
+
+Files: git archive a76b79f826 autobyteus-ts/{package.json,tsconfig.json,src,tests/unit/llm/openai-compatible-endpoint-discovery.test.ts}; extracted into <tmp>/base with the unchanged worktree autobyteus-ts/node_modules linked.
+core-base.json:
+{"extends":"<tmp>/base/autobyteus-ts/tsconfig.json","include":["<tmp>/base/autobyteus-ts/tests/unit/llm/openai-compatible-endpoint-discovery.test.ts"]}

@@ -1,0 +1,165 @@
+diff --git a/autobyteus-application-frontend-sdk/src/hosted-computer-screen.ts b/autobyteus-application-frontend-sdk/src/hosted-computer-screen.ts
+index f4807e4e82..77317edf3f 100644
+--- a/autobyteus-application-frontend-sdk/src/hosted-computer-screen.ts
++++ b/autobyteus-application-frontend-sdk/src/hosted-computer-screen.ts
+@@ -36,6 +36,7 @@ export const createHostedComputerScreen = (input: {
+   /** The mode the page knows of. */
+   let mode = input.mode;
+   let shown: Shown = { kind: "away" };
++  let hadComputer = false;
+   let stopWatchingPage: () => void = () => undefined;
+ 
+   const tellMode = (next: ApplicationComputerScreenMode): void => {
+@@ -45,6 +46,7 @@ export const createHostedComputerScreen = (input: {
+   };
+ 
+   const tellPicture = (arrived: boolean): void => {
++    if (arrived) hadComputer = true;
+     for (const listener of [...pictureListeners]) listener(arrived);
+   };
+ 
+@@ -75,7 +77,8 @@ export const createHostedComputerScreen = (input: {
+       if (shown.kind !== "inline" || shown.screen !== screen) return;
+       shown.removeTapLayer();
+       finish();
+-      for (const listener of [...endListeners]) listener(reason);
++      const said = hadComputer && reason === "not-available" ? "removed" : reason;
++      for (const listener of [...endListeners]) listener(said);
+       endListeners.clear();
+     });
+   };
+@@ -86,6 +89,7 @@ export const createHostedComputerScreen = (input: {
+     shown = view;
+     view.closeView = input.viewer.open(input.computerId, viewMode, () => {
+       if (shown !== view) return;
++      hadComputer = true;
+       if (input.pageVisibility.isHidden()) {
+         shown = { kind: "away" };
+         return;
+diff --git a/autobyteus-web/composables/mobile/useMobileNavigation.ts b/autobyteus-web/composables/mobile/useMobileNavigation.ts
+index 56562f7778..43730b1e43 100644
+--- a/autobyteus-web/composables/mobile/useMobileNavigation.ts
++++ b/autobyteus-web/composables/mobile/useMobileNavigation.ts
+@@ -15,7 +15,7 @@ const SCREENS: readonly MobileScreen[] = ['run', 'artifacts', 'files', 'messages
+ /** `activityItem`: an Activity row's details (autobyteus-590 D-6), its activity id. */
+ /** `app`, `configure=1`: the open application and its Configure, an entry above it (autobyteus-781). */
+ /** `computer=1`: the viewer of one of the open application's computers, an entry above it (autobyteus-986). */
+-const SCREEN_KEYS = ['screen', 'file', 'workspace', 'nodeFile', 'contextFile', 'contextFileName', 'reference', 'message', 'full', 'activityItem', 'app', 'configure', 'computer'] as const;
++const SCREEN_KEYS = ['screen', 'file', 'workspace', 'nodeFile', 'contextFile', 'contextFileName', 'reference', 'message', 'full', 'activityItem', 'app', 'configure', 'computer', 'computerId', 'nodeDesktop'] as const;
+ /** The Org route keys, built only by `agentOrgRouteQuery`; `activeWorkspaceTarget` resolves the open Org from them. */
+ const ORG_KEYS = ['rootSubjectKind', 'definitionId', 'orgRunId', 'mode', 'memberAddress', 'agentRunId'] as const;
+ /**
+@@ -75,6 +75,8 @@ export function useMobileNavigation() {
+   const openApplicationId = computed(() => (screen.value === 'app' ? one(route.query.app) || null : null));
+   const applicationConfigureOpen = computed(() => openApplicationId.value !== null && one(route.query.configure) === '1');
+   const applicationComputerOpen = computed(() => openApplicationId.value !== null && one(route.query.computer) === '1');
++  const openComputerId = computed(() => (screen.value === 'desktop' ? one(route.query.computerId) || null : null));
++  const nodeDesktopOpen = computed(() => screen.value === 'desktop' && !openComputerId.value && one(route.query.nodeDesktop) === '1');
+   /** The desktop viewer in full screen: the Computers view's, or an application's computer's. */
+   const desktopFullScreen = computed(() => (screen.value === 'desktop' || applicationComputerOpen.value) && one(route.query.full) === '1');
+ 
+@@ -89,6 +91,10 @@ export function useMobileNavigation() {
+   const applicationQuery = (): Record<string, string> => ({ ...subjectKeys(), screen: 'app', app: openApplicationId.value ?? '' });
+   const computerQuery = (): Record<string, string> => ({ ...applicationQuery(), computer: '1' });
+ 
++  const computersQuery = (): Record<string, string> => ({ ...subjectKeys(), screen: 'desktop' });
++  const desktopViewerQuery = (): Record<string, string> => ({
++    ...computersQuery(), ...(openComputerId.value ? { computerId: openComputerId.value } : nodeDesktopOpen.value ? { nodeDesktop: '1' } : {}),
++  });
+   /** One step back; a screen entered without an entry under it (a reload, a link) goes to its parent instead. */
+   const back = async (): Promise<void> => {
+     if (hasEntryBelow()) {
+@@ -97,7 +103,8 @@ export function useMobileNavigation() {
+     }
+     const parent: LocationQueryRaw = openFilePath.value || openNodeFilePath.value || openContextFileEntry.value
+       ? { ...subjectKeys(), screen: 'files' }
+-      : desktopFullScreen.value ? (applicationComputerOpen.value ? computerQuery() : { ...subjectKeys(), screen: 'desktop' })
++      : desktopFullScreen.value ? (applicationComputerOpen.value ? computerQuery() : desktopViewerQuery())
++      : openComputerId.value ? computersQuery()
+       : applicationComputerOpen.value ? applicationQuery()
+       : openReference.value ? { ...subjectKeys(), screen: 'messages' }
+       : openActivityItemId.value ? { ...subjectKeys(), screen: 'activity' }
+@@ -146,7 +153,7 @@ export function useMobileNavigation() {
+   const openView = (view: MobileView) => push({ ...subjectKeys(), screen: view });
+   const openNewRun = () => push({ ...subjectKeys(), screen: 'new' });
+   /** Full screen is an entry above the desktop viewer; leaving it is `back()`. */
+-  const openDesktopFullScreen = () => push({ ...(applicationComputerOpen.value ? computerQuery() : { ...subjectKeys(), screen: 'desktop' }), full: '1' });
++  const openDesktopFullScreen = () => push({ ...(applicationComputerOpen.value ? computerQuery() : desktopViewerQuery()), full: '1' });
+   const openFile = (input: { workspaceId: string; path: string }) =>
+     push({ ...subjectKeys(), screen: 'files', workspace: input.workspaceId, file: input.path });
+   /** Opens a node file by its absolute path on the Files screen (a history entry; Back closes it). */
+@@ -160,6 +167,25 @@ export function useMobileNavigation() {
+   const openActivityItem = (input: { activityId: string }) =>
+     push({ ...subjectKeys(), screen: 'activity', activityItem: input.activityId });
+ 
++  const openComputer = (computerId: string) => push({ ...computersQuery(), computerId });
++  const openNodeDesktop = async (options: { replace?: boolean } = {}): Promise<void> => {
++    const query = { ...computersQuery(), nodeDesktop: '1' };
++    if (options.replace) await router.replace({ path: route.path, query });
++    else await push(query);
++  };
++  /** The entry below is Computers' list. */
++  const listIsBelow = (): boolean => {
++    const below = router.options.history.state?.back;
++    if (typeof below !== 'string') return false;
++    const query = router.resolve(below).query;
++    return one(query.screen) === 'desktop' && !one(query.computerId) && !one(query.nodeDesktop) && !one(query.full);
++  };
++  const toComputersList = async (): Promise<void> => {
++    if (desktopFullScreen.value && hasEntryBelow()) await backThen();
++    if (listIsBelow()) await backThen();
++    else await router.replace({ path: route.path, query: computersQuery() });
++  };
++
+   /** The computer viewer is an entry above the application; `closeApplicationComputer()` is its one way out. */
+   const openApplicationComputer = () => (openApplicationId.value && !applicationComputerOpen.value
+     ? push(computerQuery())
+@@ -213,6 +239,7 @@ export function useMobileNavigation() {
+   return {
+     screen, openRowKey, openFilePath, openFileWorkspaceId, openNodeFilePath, openContextFileEntry, openReference, desktopFullScreen,
+     openActivityItemId, openApplicationId, applicationConfigureOpen, applicationComputerOpen,
++    openComputerId, nodeDesktopOpen, openComputer, openNodeDesktop, toComputersList,
+     back, toList, replaceRowKey, openRun, openView, openNewRun, openFile, openNodeFile, openContextFile, openMessageReference,
+     openDesktopFullScreen, openActivityItem, openApplications, openApplication, openApplicationConfigure, openAccounts,
+     openApplicationComputer, closeApplicationComputer,
+diff --git a/autobyteus-web/stores/managedComputersStore.ts b/autobyteus-web/stores/managedComputersStore.ts
+index c9d2065e6a..c82a8200ca 100644
+--- a/autobyteus-web/stores/managedComputersStore.ts
++++ b/autobyteus-web/stores/managedComputersStore.ts
+@@ -38,6 +38,8 @@ export const useManagedComputersStore = defineStore('managedComputers', () => {
+   const windowNode = useWindowNodeContextStore();
+   const view = shallowRef<NodeComputers | null>(null);
+   const status = ref<'loading' | 'loaded' | 'error'>('loading');
++  /** When the answer shown now (the list, or that the node could not be asked) was asked for (`performance.now()`). */
++  const answerAskedAt = ref(-1);
+   /** The engine's restart (Restart now) in progress: its computers stop first (about 20 s). */
+   const phase = ref<'idle' | 'restarting'>('idle');
+   /** Bumped when the engine has stopped for a restart or an update: what waited applies at its next start. */
+@@ -82,15 +84,18 @@ export const useManagedComputersStore = defineStore('managedComputers', () => {
+   let latestAsk = 0;
+   async function refresh(): Promise<void> {
+     const ask = ++latestAsk;
++    const askedAt = performance.now();
+     try {
+       const listed = await computersClient.list(endpoints());
+       if (ask !== latestAsk) return;
+       view.value = listed;
+       status.value = 'loaded';
++      answerAskedAt.value = askedAt;
+     } catch (error) {
+       if (ask !== latestAsk) return;
+       console.warn('[computers] could not ask the node for its computers:', error);
+       status.value = 'error';
++      answerAskedAt.value = askedAt;
+       return;
+     }
+     for (const id of [...openWhenRunning]) {
+@@ -267,7 +272,7 @@ export const useManagedComputersStore = defineStore('managedComputers', () => {
+   }
+ 
+   return {
+-    computers, status, phase, restartedAt, note, recentId, limits, needsDownload, goTo,
++    computers, status, answerAskedAt, phase, restartedAt, note, recentId, limits, needsDownload, goTo,
+     newOpen, editFor, deleteFor, closeFor, restartAsk, updateAsk,
+     kept, temporary, running, anyRunning, keptFull, runningFull, byId, nameProblem, downloadOf,
+     observe, refresh, startComputer, stopComputer, open, create, saveEdit, confirmDelete, confirmClose,

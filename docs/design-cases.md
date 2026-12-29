@@ -609,7 +609,7 @@ Principle 1 (several kinds or forms).
 - **Why it mattered:** one control looked the same on every row and behaved three ways, for a month, under a test that pinned the broken kind.
 - **Notice it by:** a control shared by several row or subject kinds that is wired per kind (`v-if="kind === 'agent'"` for the working one, `v-else` for a picture); trace and test the control for each kind the spec names.
 
-### Case 44: A New Dependency Placed Without The Repository's Boundary Tests And Without The Owner That Already Does The Same Work (autobyteus-749 SR-007 → SR-010, CRR-005 CR-004; autobyteus-965 ARCH-REV-001 AR-001, AR-002; autobyteus-978 ARCH-REV-001 AR-005, AR-006)
+### Case 44: A New Dependency Placed Without The Repository's Boundary Tests And Without The Owner That Already Does The Same Work (autobyteus-749 SR-007 → SR-010, CRR-005 CR-004; autobyteus-965 ARCH-REV-001 AR-001, AR-002; autobyteus-978 ARCH-REV-001 AR-005, AR-006; autobyteus-1005 IR-001 IMP-F01)
 
 Cited as Case 42 in autobyteus-749's records.
 
@@ -625,6 +625,7 @@ Principles 4 (capability-area reuse) and 9 (dependency direction).
 - **Again in autobyteus-978 (AR-005, AR-006):** the design let Memory Sync ask the memory layout for its folders and wrote "no cycle" after reading its own list of edges. `agent-memory` already imported `memory-sync`, so the two would have imported each other; and the new placing rule would have reached back to itself through `application-storage`. Fix: the composition gives each a small function. A claim about cycles is checked on the import graph of the code, not on the design's list.
 - **Notice it by:** a new import across subsystems. Before placing it, run or read the repository's architecture boundary tests, and search for the owner that already reacts to the same event (here "applications leave the catalog").
 - **Again in autobyteus-965 (AR-001, AR-002):** a tool picker shared by the agent and the Team form was placed in `components/definitions` while the tag input it needs stayed in `components/agents`, which already imports `components/definitions`: a new import cycle that `pnpm check:module-cycles` refuses. The same design moved the Team form's avatar block into a new `AgentTeamAvatarField.vue` without finding `AgentAvatarField.vue`. Fix: the tag input moves with the picker; the avatar is left alone and another part is extracted for room. Lesson: when a part becomes shared, what it imports becomes shared too. Stub the planned files in a throwaway clone and run the cycle check before handing the design on.
+- **Again in autobyteus-1005 (IMP-F01):** the live test harness in `test-support/` was to bind its database by importing `repository_prisma` itself. Only the server package depends on it, so the import ran in Vitest but failed the server type gate. The test helper `useMigratedTestDatabase` already did the binding; the design had set it aside after misreading when it copies. Fix: the harness calls the helper. Run the type gate on a prototype too, not only its tests.
 
 ### Case 45: An Interface Declared Beside Its Implementer, So The Asker's Module Depends Back (autobyteus-752, SR-006)
 
@@ -1112,7 +1113,43 @@ Principle 1 (walk each supported scenario to its end), applied to **what a model
 - **The fix adopted:** the platform's way, with the one thing that was missing: a notice, so that an agent stopped at its work goes on by itself. The standard is now written down in `autobyteus-server-ts/docs/design/runtime_switch.md`.
 - **How to notice it:** before designing what a feature does when something is busy, refused or fails, write down what the platform does today in that case. A difference from it needs the user's word, asked with the platform's behavior beside it. When reviews keep finding cases in one mechanism, ask who wanted the mechanism.
 
-### Case 92: The Cause Was Guessed From Its Effects (autobyteus-1002, CRR-001 CR-1 and CR-2)
+### Case 92: Walked On The First Look, Used On Every Look (autobyteus-996, ARCH-REV-001 AR-001, AR-002)
+
+Principle 19 (walk every use case); Principle 1 (list the entry forms).
+
+- **The design said:** the phone's Computers opens the node's desktop at once when the list is empty, and Open on a card shows the computer or the list, by the computer's state. "While the list loads" it shows a checking text.
+- **What it missed:** both rules also ran on the way back and on the second look. ← from the desktop's viewer after a page restore came to the empty list, which opened the viewer again, so the conversation could not be reached. The store says `loading` only until its first answer ever, so from the second look on the rules decided from the list of the last look.
+- **How it was found:** the architecture review built the two tables on the real store and navigation and ran them.
+- **The fix adopted:** the redirect belongs to the arrival and is decided once. The store says when the answer it shows was asked for, and the screen decides only from one asked for since he arrived. ← from the desktop's viewer with nothing below it goes to the conversation.
+- **How to notice it:** a screen that sends the user on by itself. Walk it by arriving, by coming back, and after a restore with nothing below it. When it decides from a shared store, ask how old the answer is on the second look: an old list that is harmless as a picture is not harmless as a decision.
+
+### Case 93: Read Earlier, And Never Again (autobyteus-1001, ARCH-REV-001 AR-001, ARCH-REV-002 AR-005)
+
+Principle 19 (walk every use case, those that only pass through too).
+
+- **The design said:** a window reads the list of applications as soon as its node answers, so that their names are right on the first screen.
+- **What it missed:** the list was read once, by the first application that ran, and so it always held that one. Read earlier, it no longer held an application the user installed and entered in another window of the same node, and that one's row in the sidebar was missing.
+- **How it was found:** the architecture review ran the real store, host and rows with the new trigger.
+- **The first fix missed the failure:** one watch read an unfetched list and another a fetched one. After a failed read neither fired again, while the old one had tried again with every application that ran.
+- **The fix adopted:** the list is read early, and at each change of the running or shown applications it does not hold, whether or not it was ever read.
+- **How to notice it:** when a read moves to an earlier moment, ask what its old moment guaranteed, and who tells the window about anything that comes afterwards, and what tries again when the read fails.
+
+### Case 94: Opening Asked What Only A Start Needs (autobyteus-68)
+
+Cited as Case 92 in autobyteus-68's records.
+
+Principle 3 (one meaning per field), `DESIGN.md`: remove unnecessary work before adding caches.
+
+- **The design said:** an application's `readiness` says whether it can run: its package is valid, the saved choice is valid, and this computer's agent runtimes are there, signed in and offer the models. Everything that needed one of the three read the one field.
+- **What it missed:** opening an application needs only the first two. The third asked the runtime again for every agent, at every opening, for every row of the phone's list, and at every start of AutoByteus, where nobody used the answer. With a runtime that did not answer, the application was replaced by "isn't set up yet" and what it had saved could not be read.
+- **How it was found:** the user asked why the sign-in is checked every time.
+- **The first repair, and why it was dropped:** two fields, with each runtime's answer kept on the node, renewed, shared and marked outdated. Three design rounds went into who asks, who ends a question and when an answer is too old. Then the user asked why it has to be checked at all: the agent says it is not signed in, in the chat and in the agents area.
+- **The fix adopted:** no check. `readiness` is what is saved. Whether a runtime can run the agent, the agent's start and its turn say, as for every other agent. This was measured with the check taken out before it was decided.
+- **How to notice it:** a yes/no field that is computed from a file and from another program. List its readers and write beside each which part it needs. Then ask for each reader what the person sees when the other program does not answer. And before keeping a slow check's answer, take the check out and look at what happens without it.
+
+### Case 95: The Cause Was Guessed From Its Effects (autobyteus-1002, CRR-001 CR-1 and CR-2)
+
+Cited as Case 92 in autobyteus-1002's records.
 
 Principle 8 (behavior by absence), and a check that could not see the failure.
 

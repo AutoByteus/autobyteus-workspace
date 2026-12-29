@@ -1,0 +1,75 @@
+diff --git a/autobyteus-server-ts/tests/e2e/runtime/antigravity-runtime/agy-context-files-live.e2e.test.ts b/autobyteus-server-ts/tests/e2e/runtime/antigravity-runtime/agy-context-files-live.e2e.test.ts
+index 3d36930958..f0ce571810 100644
+--- a/autobyteus-server-ts/tests/e2e/runtime/antigravity-runtime/agy-context-files-live.e2e.test.ts
++++ b/autobyteus-server-ts/tests/e2e/runtime/antigravity-runtime/agy-context-files-live.e2e.test.ts
+@@ -12,7 +12,7 @@ import { appConfigProvider } from "../../../../src/config/app-config-provider.js
+ import { startStudioE2eRuntimeServer } from "../../helpers/studio-runtime-test-server.js";
+ import { buildE2eClientCommandIds } from "../../helpers/websocket-command-helpers.js";
+ import { flattenE2eConfiguredAgentExecutions } from "../../helpers/team-run-metadata-helpers.js";
+-import { agentStreamFramesOf, waitConnected } from "../../helpers/agent-stream-frames.js";
++import { agentStreamFramesOf, memberStreamPath, waitConnected } from "../../helpers/agent-stream-frames.js";
+ import { AGY_LIVE_MODEL, agentRunLaunch, expectAgyLaunch, requireOfferedAgyModel } from "../../helpers/agy-live-model.js";
+ 
+ // Real AGY (agy-image-context-input AC-006): images and files attached in the app reach an Antigravity agent
+@@ -93,8 +93,8 @@ suite("real AGY sees app-attached images and files through the real server", ()
+     expect(response.status, await response.clone().text()).toBe(200);
+     return (await response.json() as { attachments: Attachment[] }).attachments;
+   };
+-  const connect = async (route: string, id: string) => {
+-    const socket = new WebSocket(`ws://${url.hostname}:${url.port}/ws/${route}/${id}`);
++  const connect = async (streamPath: string) => {
++    const socket = new WebSocket(`ws://${url.hostname}:${url.port}${streamPath}`);
+     sockets.push(socket);
+     const frames: Wire[] = [];
+     socket.on("message", (raw: unknown) => {
+@@ -178,7 +178,7 @@ suite("real AGY sees app-attached images and files through the real server", ()
+     const runId = created.createAgentRun.runId!;
+     runIds.push(runId);
+     expectAgyLaunch(await agentRunLaunch(graphql, runId), `the run ${runId}`);
+-    return { runId, ...(await connect("agent", runId)) };
++    return { runId, ...(await connect(`/ws/agent/${runId}`)) };
+   };
+ 
+   it("LIVE-CF-001: an uploaded image sent with the user's minimal text \"her\" is opened and described", async () => {
+@@ -230,10 +230,11 @@ suite("real AGY sees app-attached images and files through the real server", ()
+       await upload(draftOwner, "chart.png", solidPng(64, [30, 60, 220]), "image/png"),
+       await upload(draftOwner, "note.txt", Buffer.from("The project marker is NOTE-MARKER-6612.\n"), "text/plain"),
+     ]) as [Attachment, Attachment];
+-    const team = await connect("agent-team", teamRunId);
++    const team = await connect(`/ws/agent-team/${teamRunId}`);
++    const member = await connect(memberStreamPath(alpha, "agent_team", teamRunId));
+     send(team.socket, alpha, "What colour is the attached image, and what marker is in the attached note? Answer briefly.",
+       [image.locator], [note.locator]);
+-    const { reply, opened } = await turn(team.frames, alpha, "LIVE-CF-003-team-member");
++    const { reply, opened } = await turn(member.frames, null, "LIVE-CF-003-team-member");
+     expect(storedPath(opened, image), JSON.stringify(opened)).toBeDefined();
+     expect(reply.toLowerCase(), reply).toContain("blue");
+     expect(reply, reply).toContain("NOTE-MARKER-6612");
+diff --git a/test-support/live-e2e/live-e2e-harness.ts b/test-support/live-e2e/live-e2e-harness.ts
+index 6386397102..fd8670fb14 100644
+--- a/test-support/live-e2e/live-e2e-harness.ts
++++ b/test-support/live-e2e/live-e2e-harness.ts
+@@ -73,6 +73,7 @@ import {
+   liveE2eScenarios,
+   type LiveE2eScenario,
+ } from './live-e2e-scenarios.mjs';
++import { initializePrisma, shutdownPrisma } from 'repository_prisma';
+ import {
+   executeGraphql,
+   persistentTestRuntimeRoot,
+@@ -1243,6 +1244,7 @@ export class LiveE2eHarness {
+       )) {
+         throw new Error('LIVE_E2E_DATABASE_TARGET_MISMATCH');
+       }
++      await initializePrisma({ datasourceUrl: config.getOperationalDatabaseLocation().databaseUrl });
+       // The same vault source as the run's server: the test vault when selected.
+       await initializeLiveServerVault({
+         databaseLocation: config.getOperationalDatabaseLocation(),
+@@ -1370,6 +1372,7 @@ export class LiveE2eHarness {
+   async close(): Promise<void> {
+     this.detachOwner();
+     await resetSecretVaultRuntimeForTests();
++    await shutdownPrisma();
+     appConfigProvider.resetForTests();
+     void this.runtimeRoot;
+   }

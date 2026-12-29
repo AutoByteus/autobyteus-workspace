@@ -193,34 +193,3 @@ export const hasUnsavedDraftChanges = (
   }
   return stableJson(buildLaunchProfile(draft)) !== stableJson(buildLaunchProfile(buildDraftFromView(view)))
 }
-
-/**
- * What the page keeps when it re-reads the agents' setup ("Check again", autobyteus-55): an entry the user has not
- * changed takes the new view and a draft built from it; an entry with unsaved changes keeps its view and draft, so the
- * edit and its Save stay as they were; an entry new in the response is added and one gone from it is dropped. The
- * response's order wins.
- */
-export const adoptCheckedLaunchView = (input: {
-  views: readonly ApplicationLaunchSlotView[]
-  drafts: Readonly<Record<string, ApplicationSlotDraft>>
-  next: readonly ApplicationLaunchSlotView[]
-}): {
-  views: ApplicationLaunchSlotView[]
-  drafts: Record<string, ApplicationSlotDraft>
-} => {
-  const views: ApplicationLaunchSlotView[] = []
-  const drafts: Record<string, ApplicationSlotDraft> = {}
-  for (const nextView of input.next) {
-    const slotKey = nextView.slot.slotKey
-    const currentView = input.views.find((view) => view.slot.slotKey === slotKey)
-    const currentDraft = input.drafts[slotKey]
-    if (currentView && currentDraft && hasUnsavedDraftChanges(currentView, currentDraft)) {
-      views.push(currentView)
-      drafts[slotKey] = currentDraft
-    } else {
-      views.push(nextView)
-      drafts[slotKey] = buildDraftFromView(nextView)
-    }
-  }
-  return { views, drafts }
-}

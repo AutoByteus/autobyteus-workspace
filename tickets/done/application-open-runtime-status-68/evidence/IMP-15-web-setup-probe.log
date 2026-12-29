@@ -1,0 +1,14 @@
+Check: IMP-15
+Command: pnpm -C autobyteus-web test:e2e:application-setup-without-default-runtime
+Commit: 947848aa33 plus the uncommitted change, committed as eca3f6b7fe with the same source and tests
+Environment: Linux, Node 22.23, env -i with a scratch HOME and TMPDIR; no provider keys
+Date: 2026-12-29
+
+--- result.json
+result: Pass  startedAt: 2026-12-29T07:51:27.910Z
+S01: Pass  Codex signed out: one name per agent or team, no chooser, no notice and Enter on (AC-018, AC-014, AC-015; autobyteus-68)
+S02: Pass  Walk (a): /writer Thinking, then the team Model M2, Save: writer follows; the next run on M2 (AC-013)
+S03: Pass  Walk (c): /writer saved with its own Thinking on M1; the app team model becomes M3; Reset (AC-013)
+S04: Pass  The team becomes writer + editor: writer keeps its model, editor follows, no reviewer, no warning (AC-017)
+S05: Pass  The team on Antigravity, then on Grok, signed out: no notice, Enter on (CR-005; autobyteus-68)
+S06: Pass  A saved choice the node can no longer read: the notice and its fix, English and Chinese; Reset opens Enter (autobyteus-68 AC-004, AC-010)

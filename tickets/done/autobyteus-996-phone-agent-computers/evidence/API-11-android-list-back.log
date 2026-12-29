@@ -1,0 +1,34 @@
+# API-11  Computers list, row -> viewer -> Control -> Full screen; Android Back three times
+# command: node android.mjs <steps> (temporary driver; copy in evidence/API-10-17-harness/)
+# commit: 44337673cf (product code identical to 08f12bb57a)
+# environment: own headless emulator AVD a996 (pixel_7, android-35, emulator-5580), debug APK from this commit; own journey node from this worktree on its own test engine VM; image autobyteus/chrome-vnc@sha256:665ba198007c
+# date: 2026-12-29 (times are UTC)
+# lines are the driver's MARK lines, some cut to the width the run printed
+# look for: rows list A's two temporary computers and Shop, not run B's, no node desktop; Back leaves full screen, then the viewer (streams []), then the list
+MARK 2026-12-29T08:11:50.869Z step openRun=A
+MARK 2026-12-29T08:11:54.230Z run A {"query":{"screen":"run"},"back":"entry below","viewer":null,"rows":null,"listText":null,"conversation":true}
+MARK 2026-12-29T08:11:54.230Z step computers
+MARK 2026-12-29T08:11:59.085Z ⋮ → Computers {"screen":{"query":{"screen":"desktop"},"back":"entry below","viewer":null,"rows":[{"id":"cmp_024d27d9be","text":"A's computer Running · Temporary","h":72},{"id":"cmp_764598298c","text":"A's computer Running · Temporary","h":72},{"id":"cmp_ead00c3bd1","text":"Shop Running","h":72}],"listText":null,"conversation":false},"node":[{"id":"cmp_024d27d9be","state":"ready","owner":"run","name":"A"},{"id":"cmp_ead00c3bd1","state":"ready","owner":"user","name":"Shop"},{"id":"cmp_a2691d9128","state":"ready","owner":"run","name":"B"},{"id":"cmp_764598298c","state":"ready","owner":"run","name":"A"}]}
+MARK 2026-12-29T08:11:59.085Z step shot=API-11-1-list
+MARK 2026-12-29T08:11:59.294Z shot API-11-1-list
+MARK 2026-12-29T08:11:59.294Z step row=T2
+MARK 2026-12-29T08:12:02.848Z row T2 {"screen":{"query":{"screen":"desktop","computerId":"cmp_764598298c"},"back":"entry below","viewer":{"mode":"view","full":"false","title":"A's computer","status":"Connected · View only","connect":false},"rows":null,"listText":null,"conversation":false},"streams":["view"]}
+MARK 2026-12-29T08:12:02.848Z step control
+MARK 2026-12-29T08:12:06.407Z in control {"screen":{"query":{"screen":"desktop","computerId":"cmp_764598298c"},"back":"entry below","viewer":{"mode":"control","full":"false","title":"A's computer","status":"Connected · Control","connect":false},"rows":null,"listText":null,"conversation":false},"streams":["control"]}
+MARK 2026-12-29T08:12:06.407Z step full
+MARK 2026-12-29T08:12:11.094Z full screen {"screen":{"query":{"screen":"desktop","computerId":"cmp_764598298c","full":"1"},"back":"entry below","viewer":{"mode":"control","full":"true","title":null,"status":null,"connect":false},"rows":null,"listText":null,"conversation":false},"streams":["control"]}
+MARK 2026-12-29T08:12:11.094Z step shot=API-11-2-fullscreen
+MARK 2026-12-29T08:12:11.481Z shot API-11-2-fullscreen
+MARK 2026-12-29T08:12:11.481Z step back
+MARK 2026-12-29T08:12:14.129Z after Android Back {"screen":{"query":{"screen":"desktop","computerId":"cmp_764598298c"},"back":"entry below","viewer":{"mode":"control","full":"false","title":"A's computer","status":"Connected · Control","connect":false},"rows":null,"listText":null,"conversation":false},"streams":["control"],"activity":"org.autobyteus.mobile/.MainActivity"}
+MARK 2026-12-29T08:12:14.129Z step shot=API-11-3-after-back
+MARK 2026-12-29T08:12:14.406Z shot API-11-3-after-back
+MARK 2026-12-29T08:12:14.406Z step back
+MARK 2026-12-29T08:12:17.052Z after Android Back {"screen":{"query":{"screen":"desktop"},"back":"entry below","viewer":null,"rows":[{"id":"cmp_024d27d9be","text":"A's computer Running · Temporary","h":72},{"id":"cmp_764598298c","text":"A's computer Running · Temporary","h":72},{"id":"cmp_ead00c3bd1","text":"Shop Running","h":72}],"listText":null,"conversation":false},"streams":[],"activity":"org.autobyteus.mobile/.MainActivity"}
+MARK 2026-12-29T08:12:17.053Z step shot=API-11-4-after-back2
+MARK 2026-12-29T08:12:17.246Z shot API-11-4-after-back2
+MARK 2026-12-29T08:12:17.246Z step back
+MARK 2026-12-29T08:12:19.889Z after Android Back {"screen":{"query":{"screen":"run"},"back":"entry below","viewer":null,"rows":null,"listText":null,"conversation":true},"streams":[],"activity":"org.autobyteus.mobile/.MainActivity"}
+MARK 2026-12-29T08:12:19.889Z step shot=API-11-5-run
+MARK 2026-12-29T08:12:20.098Z shot API-11-5-run
+MARK 2026-12-29T08:12:20.098Z done openRun=A computers shot=API-11-1-list row=T2 control full shot=API-11-2-fullscreen back shot=API-11-3-after-back back shot=API-11-4-after-back2 back shot=API-11-5-run

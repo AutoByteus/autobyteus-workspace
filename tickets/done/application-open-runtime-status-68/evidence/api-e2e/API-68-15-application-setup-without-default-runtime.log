@@ -1,0 +1,14 @@
+Case: API-68-15
+Command: bash -c pnpm -C autobyteus-web test:e2e:application-setup-without-default-runtime -- --output-dir=/home/ryan-ai/hdd_drive/autobyteus_org/scratch-68-api-e2e/probe-application-setup-without-default-runtime 2>&1 | grep -v '^\s*$' | tail -60; exit ${PIPESTATUS[0]}
+Commit: 3d3afbd332 (6 tracked files modified)
+Environment: Linux x64, Node v22.23.2, env -i with a temporary HOME; no provider keys
+Date: 2026-12-29 12:54
+
+! Corepack is about to download https://registry.npmjs.org/pnpm/-/pnpm-10.28.2.tgz
+> autobyteus@1.5.22-beta.4 test:e2e:application-setup-without-default-runtime /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-68-application-open-runtime-status/autobyteus-web
+> node tests/e2e/app-config/application-setup-without-default-runtime-probe.mjs -- --output-dir=/home/ryan-ai/hdd_drive/autobyteus_org/scratch-68-api-e2e/probe-application-setup-without-default-runtime
+(node:1779504) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+Pass: /home/ryan-ai/hdd_drive/autobyteus_org/scratch-68-api-e2e/probe-application-setup-without-default-runtime/result.json
+
+exit: 0  finished: 2026-12-29 12:56

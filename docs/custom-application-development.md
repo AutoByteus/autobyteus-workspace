@@ -42,6 +42,7 @@ The four packages always carry the same version. A version records the applicati
 | 0.7.1 | 5 | 7 | 7 | 1 | 1.5.22-beta.2 |
 | 0.8.0 | 5 | 7 | 7 | 1 | 1.5.22-beta.3 |
 | 0.9.0 | 5 | 7 | 7 | 1 | 1.5.22-beta.4 |
+| 0.9.1 | 5 | 7 | 7 | 1 | 1.5.22-beta.5 |
 
 **0.4.1:** The chat panel now shows the result or error of a turn that finishes before the panel connects.
 
@@ -78,6 +79,11 @@ phone. No manifest or contract version change.
 Take over / Give back, Maximize and what is said when the screen ends, so an application no longer tracks who has
 control. `showComputerScreen` is unchanged. An application gets it after a rebuild with this SDK and a reinstall. No
 manifest or contract version change.
+
+**0.9.1:** A computer screen that had shown its computer now ends with `removed`, not `not-available`, when AutoByteus
+refuses it afterwards, for example when the computer was removed while a paired phone watched it in AutoByteus's viewer
+([Computers](#computers)). An application gets it after a rebuild with this SDK and a reinstall. No manifest or contract
+version change.
 
 **Upgrading from frontend contract 6 to 7:** Update the SDK packages and devkit together and use an AutoByteus engine that supports contract 7. Set `ui.frontendSdkContractVersion` to `"7"` in `application.json`, rebuild, validate the package and reinstall it. A contract-7 engine rejects a package that still declares `"6"`. If you handle agent events directly, treat `ERROR` as the end of the turn, not as an event followed by completion.
 
@@ -244,7 +250,8 @@ application from a repository URL.
    It type-checks, packs without source maps, and writes `dist/<app-id>-<version>.tar.gz` in the layout AutoByteus
    installs: under `applications/` exactly one folder, `applications/<app-id>/` (at its root also the `README.md` the
    devkit writes), only files and folders (no links), at most 100 MiB. It prints the file's size, its sha256 and a
-   listing entry for step 3, with `<publisher>` and `packageUrl` for you to fill in. A version that is not `x.y.z`, a
+   listing entry for step 3 (with your [translations](#name-and-description-in-other-languages), when you have some),
+   with `<publisher>` and `packageUrl` for you to fill in. A version that is not `x.y.z`, a
    type error or a failed check leaves no file. `release` publishes nothing: upload the file where anyone can download
    it without signing in, for example as a release asset of your repository, and that address is the `packageUrl`.
 2. **Share the file.** Send the `.tar.gz` to a person. They save it on the computer their AutoByteus node runs on and
@@ -869,6 +876,36 @@ itself (the sandbox above is unchanged). AutoByteus opens them for it:
   0.1.2 on an older AutoByteus: plain outside links do nothing (the older host ignores the request), so say which
   AutoByteus version your application needs.
 
+## Name and description in other languages
+
+AutoByteus shows your application's `name` and `description` on its own screens: the Applications page, the
+application's page, the sidebar, the run list, the phone and others. Give them in other languages in `application.json`,
+under the optional top-level key `translations` (manifest version `5` is unchanged):
+
+```json
+"name": "Garden Planner",
+"description": "Plan your beds.",
+"translations": { "zh-CN": { "name": "花园规划", "description": "规划你的花圃。" } }
+```
+
+- Each key is a language tag in its canonical form (`zh-CN`, `fr`; not `zh-cn` or `zh_CN`). Each language has a `name`, a
+  `description` or both, each a non-empty text, and no other key. Absent, `null` or `{}` means none. Anything else is
+  refused by `validate` and `pack`, and by AutoByteus at import, naming the language and the field.
+- Your top-level `name` and `description` stay as they are. They are shown in every language you give no text for,
+  English included, and a language that gives only one of the two shows the other from there.
+- AutoByteus shows the texts of the language it is set to, and changes them at once when the user switches it. Today it
+  is in English and Chinese, and its Chinese is exactly `zh-CN`: `zh` or `zh-Hans` passes the check and is not shown. A
+  language AutoByteus does not offer is accepted and not shown.
+- Lists of applications are sorted by the name shown.
+- `release` copies `translations` into the listing entry it prints, so the card is translated before the install too.
+
+**Your page is not translated by this.** Its texts are its own, and the application name it gets when it starts is
+`name` from `application.json`, whatever AutoByteus's language is.
+
+**Versions.** An AutoByteus without this feature refuses a package that declares the key
+(`contains unsupported key 'translations'`), and so do `validate` and `pack` of an older devkit. Declare it only when the
+AutoByteus you require has it. Without the key nothing changes.
+
 ## Required extensions
 
 An application can say which AutoByteus extensions it needs (autobyteus-72), so the user hears it before a feature
@@ -975,7 +1012,10 @@ page and backend. Unlike the other two samples it is AGPL-3.0-only ([`LICENSING.
   screen.close(); // your own close does not call onEnded
   ```
 
-  Show a `ready` computer. `not-available`: not ready, removed, or not your application's. `too-many-screens`:
+  Show a `ready` computer. `not-available`: AutoByteus will not show it (not ready, removed, or not your application's)
+  and this screen never showed it. `removed`: it was removed, also when AutoByteus refuses a computer this screen had
+  shown, since a computer only goes from ready to removed (on a phone the screen counts as having shown it once
+  AutoByteus's viewer of it closed). `too-many-screens`:
   AutoByteus shows 4 screens at a time, Studio's own included. `connection-failed`: anything else, also an AutoByteus
   without computers for applications. A mode switch reconnects.
 - **On a paired phone** the page's picture is too small to work in, so AutoByteus shows the computer in its own viewer,

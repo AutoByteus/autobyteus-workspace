@@ -1,0 +1,104 @@
+// The architecture review's prototype of design-spec.md SR-003, "What MobileComputers decides", on the real store and navigation.
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { defineComponent, h, nextTick, onBeforeUnmount, ref, watch } from 'vue';
+import { flushPromises, mount } from '@vue/test-utils';
+import { createPinia, setActivePinia } from 'pinia';
+import { useMobileNavigation } from '../useMobileNavigation';
+import { useManagedComputersStore } from '~/stores/managedComputersStore';
+import { createMobileTestRouter } from './mobileTestRouter';
+
+const client = vi.hoisted(() => ({ list: vi.fn() }));
+vi.mock('~/utils/computersClient', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('~/utils/computersClient')>()), computersClient: client,
+}));
+vi.mock('~/stores/windowNodeContextStore', () => ({ useWindowNodeContextStore: () => ({ getBoundEndpoints: () => ({ rest: 'http://n/rest' }), isEmbeddedWindow: false }) }));
+vi.mock('~/stores/extensionsStore', () => ({ useExtensionsStore: () => ({}) }));
+
+const RUN = 'run-1';
+const temporary = (computerId: string, state = 'ready') => ({ computerId, kind: 'plain', state, owner: { kind: 'run', runId: RUN, agentName: 'Researcher', conversation: null, application: null }, folders: [], appliedFolders: [], nodeId: null, nodeAddress: null, newRelease: null, progress: null, note: null });
+const kept = (computerId: string, state: string) => ({ ...temporary(computerId, state), owner: { kind: 'user', name: 'Research' } });
+let computers: unknown[] = [];
+let shownLog: string[] = [];
+
+/** The two tables of the design, as they are written. */
+const MobileComputers = (nodeDesktopAvailable: boolean) => defineComponent({
+  setup() {
+    const nav = useMobileNavigation();
+    const store = useManagedComputersStore();
+    onBeforeUnmount(store.observe());
+    const items = () => [...store.temporary.filter((c) => c.owner.kind === 'run' && c.owner.runId === RUN), ...store.kept];
+    const asked = ref<string | null>(null);
+    const shown = ref('');
+    const say = (what: string) => { shown.value = what; if (shownLog.at(-1) !== what) shownLog.push(what); };
+    watch([nav.openComputerId, nav.nodeDesktopOpen, nav.screen, () => store.status, () => store.computers], () => {
+      if (nav.screen.value !== 'desktop') return;
+      if (nav.nodeDesktopOpen.value) return say('viewer:node-desktop');
+      const id = nav.openComputerId.value;
+      if (id) {
+        if (store.status === 'loading') return say('checking');
+        const item = items().find((c) => c.computerId === id);
+        if (store.status === 'error' || item?.state === 'ready') return say(`viewer:${id}`);
+        if (item) { void nav.toComputersList(); return; }
+        if (asked.value !== id) { asked.value = id; say('checking'); void store.refresh(); return; }
+        return say(`viewer:${id}`);
+      }
+      if (store.status === 'loading') return say('checking');
+      if (store.status === 'loaded' && items().length === 0 && nodeDesktopAvailable) { void nav.openNodeDesktop({ replace: true }); return; }
+      say(`list:${items().map((c) => `${c.computerId}=${c.state}`).join(',') || 'empty'}`);
+    }, { immediate: true });
+    return () => h('div', shown.value);
+  },
+});
+const Shell = (available: boolean) => { const Screen = MobileComputers(available); return defineComponent({ setup() { const nav = useMobileNavigation(); return { nav }; }, render() { return this.nav.screen.value === 'desktop' ? h(Screen) : h('div', `screen:${this.nav.screen.value}`); } }); };
+const settle = async () => { for (let i = 0; i < 6; i += 1) { await flushPromises(); await nextTick(); } };
+const start = async (available: boolean, query: Record<string, string>) => {
+  setActivePinia(createPinia());
+  const router = await createMobileTestRouter(query);
+  const wrapper = mount(Shell(available), { global: { plugins: [router] } });
+  await settle();
+  return { router, wrapper, nav: (wrapper.vm as unknown as { nav: ReturnType<typeof useMobileNavigation> }).nav };
+};
+beforeEach(() => { computers = []; shownLog = []; client.list.mockReset(); client.list.mockImplementation(async () => ({ computers, limits: { running: 4, kept: 8 }, firstDownload: { plain: false, autobyteus: false } })); });
+
+describe('design walk', () => {
+  it('W1 Docker node: run → Computers opens the node desktop in one tap, ← gives the run', async () => {
+    const { nav } = await start(true, { row: 'agent:run-1', screen: 'run' });
+    await nav.openView('desktop'); await settle();
+    console.log('W1 open', shownLog.join(' > '));
+    await nav.back(); await settle();
+    console.log('W1 after ←', nav.screen.value);
+  });
+  it('W2 Docker node: the page reopened at the viewer (Android restore), ← three times', async () => {
+    const { nav, router } = await start(true, { row: 'agent:run-1', screen: 'desktop', nodeDesktop: '1' });
+    for (let press = 1; press <= 3; press += 1) { await nav.back(); await settle(); console.log(`W2 after ← ${press}:`, JSON.stringify(router.currentRoute.value.query)); }
+  });
+  it('W3 node with both: looked once while empty, the agent makes a computer, Computers again', async () => {
+    const { nav, router } = await start(true, { row: 'agent:run-1', screen: 'run' });
+    await nav.openView('desktop'); await settle(); await nav.back(); await settle();
+    computers = [temporary('cmp_new')]; shownLog = [];
+    await nav.openView('desktop'); await settle();
+    console.log('W3 shown', shownLog.join(' > '), JSON.stringify(router.currentRoute.value.query));
+  });
+  it('W4 node with both: the viewer of a computer that was removed, then ←', async () => {
+    computers = [temporary('cmp_a')];
+    const { nav, router } = await start(true, { row: 'agent:run-1', screen: 'run' });
+    await nav.openView('desktop'); await settle(); await nav.openComputer('cmp_a'); await settle();
+    computers = []; await useManagedComputersStore().refresh(); await settle();
+    await nav.back(); await settle();
+    console.log('W4', shownLog.join(' > '), JSON.stringify(router.currentRoute.value.query));
+  });
+  it('W5 any node: seen Stopped, started by the agent, then the card\'s Open', async () => {
+    computers = [kept('cmp_k', 'stopped')];
+    const { nav, router } = await start(false, { row: 'agent:run-1', screen: 'run' });
+    await nav.openView('desktop'); await settle(); await nav.back(); await settle();
+    computers = [kept('cmp_k', 'ready')]; shownLog = [];
+    await nav.openComputer('cmp_k'); await settle();
+    console.log('W5', shownLog.join(' > '), JSON.stringify(router.currentRoute.value.query));
+  });
+  it('W6 the same card on a first look', async () => {
+    computers = [kept('cmp_k', 'ready')];
+    const { nav } = await start(false, { row: 'agent:run-1', screen: 'run' });
+    await nav.openComputer('cmp_k'); await settle();
+    console.log('W6', shownLog.join(' > ')); expect(true).toBe(true);
+  });
+});

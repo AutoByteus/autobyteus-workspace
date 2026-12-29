@@ -1,0 +1,47 @@
+# case: CTRL-01 control: with the manifest's name taken out of both searches, NL-06 and NL-07 must fail
+# command: env -i PATH=... HOME=<temp> TMPDIR=... PLAYWRIGHT_BROWSERS_PATH=<cache> pnpm -C autobyteus-web test:e2e:application-name-language --output-dir=<new folder>
+# commit: afb0fb37ef (scratch clone) plus this round's probe fix plus the two source changes below (restored after the run)
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, built node, web dev server, headless Chromium 145
+# date: 2026-12-29 11:29-11:31 CET
+# look for: Fail NL-06 and Fail NL-07 at "search Garden Planner"; the 花园 search before it still found the card; every other case Pass
+
+Source changes (the scratch clone only):
+  autobyteus-web/components/agents/AgentList.vue: the search text joins the shown application name only; `recordedApplicationName` removed from it
+  autobyteus-web/components/agentTeams/AgentTeamList.vue: line `|| (teamDef.ownerApplicationName || '').toLowerCase().includes(query)` removed
+
+Pass NL-01 The node refuses wrong declarations by language and field and lists the right ones
+Pass NL-04 Chinese, new window: the run list names the application folders
+Pass NL-05 Chinese, new window: the notice on an application run
+Fail NL-06 Chinese, new window: Agents page owners, group order, search by both names, agent detail
+Fail NL-07 Chinese, new window: Agent Teams owner and search by both names
+Pass NL-08 New window: Key Vault → Others names and orders its owners by the shown names
+Pass NL-09 Chinese, new window: the replace question names the installed application as shown
+Pass NL-02 The Applications page, info, menu and remove question in Chinese, then English as written
+Pass NL-10 Chinese: the application page header; the started page reads the manifest name
+Pass NL-03 A language switch in Settings with the page open changes every name at once
+Pass NL-12 A window that never chose a language follows the system
+Pass NL-11 An application installed and entered in a second window shows its row in the first
+Pass NL-13 A newer version with a Chinese name installed over an English-only one
+Pass NL-14 A removed application: its runs are ordinary again, with no stale name and no error
+Pass NL-15 A window that cannot read the application list shows the recorded names and no error
+Fail: <output>/result.json
+
+--- NL-06 error ---
+Error: search Garden Planner: 重新加载
+创建智能体
+
+没有找到智能体
+
+没有找到与“Garden Planner”匹配的智能体
+--- NL-06 search, lines found per query ---
+{"花园": ["Probe Solo", "Application: 花园规划 · application-listing:acme/garden-planner"], "Garden Planner": []}
+
+--- NL-07 error ---
+Error: search Garden Planner: 重新加载
+创建团队
+
+没有找到团队
+
+没有找到与“Garden Planner”匹配的团队
+--- NL-07 search, lines found per query ---
+{"花园": ["Probe Team", "Application: 花园规划 · application-listing:acme/garden-planner"], "Garden Planner": []}

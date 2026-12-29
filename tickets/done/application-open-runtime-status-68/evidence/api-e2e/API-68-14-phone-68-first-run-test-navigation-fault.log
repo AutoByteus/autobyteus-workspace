@@ -1,0 +1,25 @@
+Case: API-68-14
+Command: bash -c pnpm -C autobyteus-web test:e2e:mobile-shell --cases=MSP-68-1,MSP-68-2 --output-dir=/home/ryan-ai/hdd_drive/autobyteus_org/scratch-68-api-e2e/phone-68-branch 2>&1 | tail -40; exit ${PIPESTATUS[0]}
+Commit: 3d3afbd332 (6 tracked files modified)
+Environment: Linux x64, Node v22.23.2, env -i with a temporary HOME; no provider keys
+Date: 2026-12-29 12:25
+
+! Corepack is about to download https://registry.npmjs.org/pnpm/-/pnpm-10.28.2.tgz
+
+> autobyteus@1.5.22-beta.4 test:e2e:mobile-shell /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-68-application-open-runtime-status/autobyteus-web
+> node tests/e2e/phone/mobile-shell-probe.mjs --cases=MSP-68-1,MSP-68-2 --output-dir=/home/ryan-ai/hdd_drive/autobyteus_org/scratch-68-api-e2e/phone-68-branch
+
+(node:1725721) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+[mobile-shell] MSP-68-1 …
+[mobile-shell] MSP-68-1 Pass
+[mobile-shell] MSP-68-2 …
+[mobile-shell] MSP-68-2 Fail: locator.waitFor: Timeout 60000ms exceeded.
+Call log:
+  - waiting for locator('[data-testid="mobile-run-list"]') to be visible
+    120 × locator resolved to hidden <section data-testid="mobile-run-list" class="fixed inset-0 flex h-[100dvh] flex-col bg-white text-slate-900">…</section>
+
+mobile-shell probe: Fail
+ ELIFECYCLE  Command failed with exit code 1.
+
+exit: 1  finished: 2026-12-29 12:27

@@ -1,0 +1,31 @@
+Check: IMP-01
+Command: pnpm -C autobyteus-server-ts exec vitest run tests/unit/runtime-management/codex/client/codex-app-server-client-absent-program.test.ts (new test, base client)
+Commit: the new test against the client as at 947848aa33
+Environment: Linux, Node 22.23, env -i with a scratch HOME and TMPDIR; no provider keys
+Date: 2026-12-29
+
+--- client-absent-on-old.log
+ ❯ tests/unit/runtime-management/codex/client/codex-app-server-client-absent-program.test.ts (4 tests | 4 failed) 5060ms
+     × says that Codex is not installed for a program that ends at once with 127, whenever the request comes 27ms
+     × says that Codex is not installed for a program that is not there, and again on a later request 12ms
+     × keeps the technical text when the folder is missing, not the program 5004ms
+     × keeps the exit code's text for a program that ends at once with another code 11ms
+ FAIL  tests/unit/runtime-management/codex/client/codex-app-server-client-absent-program.test.ts > CodexAppServerClient without a working codex program > says that Codex is not installed for a program that ends at once with 127, whenever the request comes
+AssertionError: at once, round 0: expected 'Codex app server process closed unexp…' to be 'Codex App Server isn\'t installed on …' // Object.is equality
+ ❯ tests/unit/runtime-management/codex/client/codex-app-server-client-absent-program.test.ts:62:83
+ FAIL  tests/unit/runtime-management/codex/client/codex-app-server-client-absent-program.test.ts > CodexAppServerClient without a working codex program > says that Codex is not installed for a program that is not there, and again on a later request
+AssertionError: at once: expected 'Codex app server process error: Error…' to be 'Codex App Server isn\'t installed on …' // Object.is equality
+Received: "Codex app server process error: Error: spawn <tmp>/t/codex-absent-AUWnDV/no-codex ENOENT. [CodexAppServerClient] Failed to spawn '<tmp>/t/codex-absent-AUWnDV/no-codex' (Error: spawn <tmp>/t/codex-absent-AUWnDV/no-codex ENOENT). runtime=codex_app_server cwd="<tmp>/t/codex-absent-AUWnDV" command="<tmp>/t/codex-absent-AUWnDV/no-codex" args=["app-server"] code=ENOENT open_fds=25 fs_read=1304 fs_write=0"
+ ❯ tests/unit/runtime-management/codex/client/codex-app-server-client-absent-program.test.ts:69:85
+ FAIL  tests/unit/runtime-management/codex/client/codex-app-server-client-absent-program.test.ts > CodexAppServerClient without a working codex program > keeps the technical text when the folder is missing, not the program
+Error: Test timed out in 5000ms.
+ ❯ tests/unit/runtime-management/codex/client/codex-app-server-client-absent-program.test.ts:74:3
+ FAIL  tests/unit/runtime-management/codex/client/codex-app-server-client-absent-program.test.ts > CodexAppServerClient without a working codex program > keeps the exit code's text for a program that ends at once with another code
+AssertionError: after 0 ms: expected 'Codex app server client is not starte…' to be 'Codex app server process closed unexp…' // Object.is equality
+ ❯ tests/unit/runtime-management/codex/client/codex-app-server-client-absent-program.test.ts:86:62
+Error: write EPIPE
+Serialized Error: { errno: -32, code: 'EPIPE', syscall: 'write' }
+ Test Files  1 failed (1)
+      Tests  4 failed (4)
+   Start at  08:10:01
+   Duration  57.69s (transform 360ms, setup 356ms, import 112ms, tests 5.06s, environment 0ms)

@@ -1,0 +1,22 @@
+Case: REG-04 (existing probe: configure and launch; UC-008)
+Command: pnpm -C autobyteus-web test:e2e:application-configuration --output-dir=<new folder> --browser-executable=<Chromium 145 'Google Chrome for Testing'>
+Look for: "result": "Pass"
+Commit: b0404a0b01 (clean clone, built)
+Environment: macOS arm64, Node 22.23.1; probe-owned built node and web dev server; headless Chromium 145; env -i PATH HOME=<temp> TMPDIR
+Date: 2026-12-29
+----
+## Run 1: Pass
+{
+  "startedAt": "2026-12-29T09:13:34.246Z",
+  "result": "Pass",
+  "cases": {
+    "API-30a": "Pass",
+    "API-30b": "Pass",
+    "API-30c-kinds": "Pass",
+    "API-30c": "Pass",
+    "API-30d": "Pass",
+    "API-30e": "Pass",
+    "API-30f": "Pass"
+  },
+  "browserErrors": []
+}

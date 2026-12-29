@@ -1,0 +1,15 @@
+Check: IMP-12-cycles
+Command: (cd .)  pnpm check:module-cycles --ticket
+Commit: 08aa8c45c2
+Node: v22.23.1  Load: 41.79 61.42 96.92
+Tue Dec 29 10:44:58 CET 2026
+Environment: macOS arm64; clean env, temporary HOME (probes/check.sh)
+! Corepack is about to download https://registry.npmjs.org/pnpm/-/pnpm-10.28.2.tgz
+
+> autobyteus-workspace@ check:module-cycles /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-827-test-follow-ups
+> node scripts/module-cycles/check.mjs --ticket
+
+module-cycles: cannot compare (exit 2): uncommitted changes in files the check reads (it reads committed trees only): autobyteus-web/test-results/mobile-demo-crawl/ipad-landscape-1180x820-001-run_list.png, autobyteus-web/test-results/mobile-demo-crawl/ipad-landscape-1180x820-002-run_list_unfolded.png, autobyteus-web/test-results/mobile-demo-crawl/ipad-landscape-1180x820-003-run_Project_Task_Manager.png, autobyteus-web/test-results/mobile-demo-crawl/ipad-landscape-1180x820-004-run_Project_Task_Manager_Artifacts.png, autobyteus-web/test-results/mobile-demo-crawl/ipad-landscape-1180x820-005-run_Project_Task_Manager_Files.png, autobyteus-web/test-results/mobile-demo-crawl/ipad-landscape-1180x820-006-run_Project_Task_Manager_Files_file.png, autobyteus-web/test-results/mobile-demo-crawl/ipad-landscape-1180x820-007-run_Project_Task_Manager_Messages.png, autobyteus-web/test-results/mobile-demo-crawl/ipad-landscape-1180x820-008-run_Project_Task_Manager_Activity.png, autobyteus-web/test-results/mobile-demo-crawl/ipad-landscape-1180x820-009-run_Project_Task_Manager_Computers.png, autobyteus-web/test-results/mobile-demo-crawl/ipad-landscape-1180x820-010-run_Project_Task_Manager_Settings.png, and 657 more; commit or stash them and rerun
+ ELIFECYCLE  Command failed with exit code 2.
+exit 2
+Tue Dec 29 10:45:00 CET 2026

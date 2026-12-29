@@ -21,9 +21,11 @@
 // the layout the same way and misses faults), with the panel in a frame of each of the three sizes, on both kinds of page:
 //   MB-06 empty, 1 to 6 lines and a long wrapping text: the box holds its text and no scrollbar takes width
 //
-// Prerequisites: `pnpm install` (no build); a Chromium (see --browser-executable).
+// Prerequisites: `pnpm install` (no build); Chromium 147 or newer. Uses --browser-executable, then
+// PLAYWRIGHT_CHROME_EXECUTABLE_PATH, then installed Chrome/Chromium, then Playwright's browser.
 // Run: `pnpm -C autobyteus-web test:e2e:application-chat-message-box [--output-dir=<new folder>]
 //   [--browser-executable=<path>]`
+import { existsSync } from 'node:fs';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import process from 'node:process';
@@ -34,7 +36,8 @@ const arg = (name, fallback) => process.argv.find(item => item.startsWith(`--${n
 const root = path.resolve(arg('root', path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../..')));
 const webDir = path.join(root, 'autobyteus-web');
 const sdkSource = path.join(root, 'autobyteus-application-frontend-sdk/src');
-const executablePath = arg('browser-executable', process.env.PLAYWRIGHT_CHROME_EXECUTABLE_PATH) || undefined;
+const chromeCandidates = ['/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/usr/bin/google-chrome', '/usr/bin/chromium'];
+const executablePath = arg('browser-executable') || process.env.PLAYWRIGHT_CHROME_EXECUTABLE_PATH || chromeCandidates.find(existsSync);
 const { probeOutputDir, prepareOutputDir } = await import(pathToFileURL(path.join(webDir, 'tests/e2e/fixtures/probe-output-dir.mjs')).href);
 const outputDir = prepareOutputDir(probeOutputDir(webDir, 'application-chat-message-box', arg('output-dir')));
 const { chromium } = createRequire(path.join(webDir, 'package.json'))('playwright-core');
@@ -148,6 +151,8 @@ try {
   browser = await chromium.launch({ headless: true, executablePath, args: ['--disable-dev-shm-usage'],
     ignoreDefaultArgs: ['--hide-scrollbars'] });
   evidence.browserVersion = browser.version();
+  assert(Number(evidence.browserVersion.split('.')[0]) >= 147,
+    `This check needs Chromium 147 or newer (found ${evidence.browserVersion}): older ones draw the box one device pixel too low at 0.91; the desktop app ships 148.`);
   const heights = {}; // `${width} ${text}` -> the height on each kind of page
 
   for (const size of SIZES) {

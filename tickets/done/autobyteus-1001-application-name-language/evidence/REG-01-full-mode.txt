@@ -1,0 +1,285 @@
+Case: REG-01 (existing probe: application full screen mode; UC-002, UC-003)
+Command: pnpm -C autobyteus-web test:e2e:application-full-mode --output-dir=<new folder> --browser-executable=<Chromium 145 'Google Chrome for Testing'>
+Look for: runs 2 and 3 "result": "Pass" with FM-01 to FM-11 (run 3 is the probe unchanged); run 1 stopped in FM-11 at 'Timed out waiting for the app page ready' under a load average of about 180
+Commit: b0404a0b01 (clean clone, built)
+Environment: macOS arm64, Node 22.23.1; probe-owned built node and web dev server; headless Chromium 145; env -i PATH HOME=<temp> TMPDIR
+Date: 2026-12-29
+----
+## Run 1 (10:04 CET): Fail
+{
+  "startedAt": "2026-12-29T09:04:21.835Z",
+  "result": "Fail",
+  "cases": {
+    "FM-01": "ran",
+    "FM-02": "ran",
+    "FM-03": "ran",
+    "FM-04": "ran",
+    "FM-05": "ran",
+    "FM-06": "ran",
+    "FM-07": "ran",
+    "FM-08": "ran",
+    "FM-09": "ran",
+    "FM-10": "ran"
+  },
+  "error": [
+    "Error: Timed out waiting for the app page ready",
+    "    at waitFor (file:///private/tmp/api1001.eMXzql/clone/autobyteus-web/tests/e2e/app-pages/application-full-mode-probe.mjs:78:9)",
+    "    at async readyFrame (file:///private/tmp/api1001.eMXzql/clone/autobyteus-web/tests/e2e/app-pages/application-full-mode-probe.mjs:233:5)",
+    "    at async file:///private/tmp/api1001.eMXzql/clone/autobyteus-web/tests/e2e/app-pages/application-full-mode-probe.mjs:524:3"
+  ],
+  "browserErrors": []
+}
+## Run 2 (10:15 CET): Pass. A temporary copy that only records the frames and a screenshot if the page is not ready; that branch was not reached ("diagnostic" absent)
+{
+  "startedAt": "2026-12-29T09:15:29.867Z",
+  "result": "Pass",
+  "cases": {
+    "FM-01": "ran",
+    "FM-02": "ran",
+    "FM-03": "ran",
+    "FM-04": "ran",
+    "FM-05": "ran",
+    "FM-06": "ran",
+    "FM-07": "ran",
+    "FM-08": "ran",
+    "FM-09": "ran",
+    "FM-10": "ran",
+    "FM-11": "ran"
+  },
+  "browserErrors": []
+}
+## Run 3 (10:53 CET): Pass. The probe as committed, no diagnostic copy
+{
+  "startedAt": "2026-12-29T09:53:21.600Z",
+  "result": "Pass",
+  "cases": {
+    "FM-01": {
+      "removedWording": [],
+      "defaultFolder": "/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/application-full-mode-probe-aOnvcc/server-data/applications/configuration-probe/workspace",
+      "agentsSection": [
+        "New conversations start with the runtime, model and folder set here. When you save another runtime or model, the conversations you already have switch to it and continue; an agent that is working is stopped and goes on with the new one. A model you pick in a chat is saved here too. Existing conversations keep their folder.",
+        "PT",
+        "Team:",
+        "Probe Team",
+        "Model",
+        "Gemini test",
+        "Antigravity CLI",
+        "Thinking",
+        "Not available for this model",
+        "Folder",
+        "Default folder",
+        "Custom folder",
+        "/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/application-full-mode-probe-aOnvcc/server-data/applications/configuration-probe/workspace",
+        "Members",
+        "P",
+        "probe",
+        "Gemini test · Antigravity CLI"
+      ],
+      "unsavedReason": "Save or cancel your changes first.",
+      "chooser": false,
+      "stopBeforeRunning": false
+    },
+    "FM-02": {
+      "header": {
+        "oldBar": 0,
+        "pageTopOffset": 0,
+        "rowName": "Configuration Probe",
+        "rowWeight": "600",
+        "rowMenuButtons": 1
+      },
+      "menuItems": [
+        "fullScreen",
+        "activity",
+        "configure",
+        "reload",
+        "stop"
+      ],
+      "workingInMenu": "1 working",
+      "navigationShown": true,
+      "panel": [
+        "Configuration Probe: agent activity",
+        "The agents Configuration Probe started. They aren't in your run list. Open one to see its work.",
+        "PT",
+        "Probe Team",
+        "Working",
+        "now",
+        "HOLD_TURN look for leads",
+        "PT",
+        "Probe Team",
+        "Done",
+        "now",
+        "hello from the probe"
+      ],
+      "worker": {
+        "pid": 64134,
+        "startedAt": "2026-12-29T09:53:55.405Z",
+        "ticks": 0
+      },
+      "startedAt": "2026-12-29T09:53:55.409Z"
+    },
+    "FM-03": {
+      "away": {
+        "hostHidden": true,
+        "frameAttached": true,
+        "runningRow": true
+      },
+      "back": {
+        "sameFrame": true,
+        "sameLoad": true,
+        "note": "kept while away",
+        "scrollTop": 300,
+        "counter": 2
+      },
+      "workerBack": {
+        "pid": 64134,
+        "startedAt": "2026-12-29T09:53:55.405Z",
+        "ticks": 16
+      },
+      "ticksAway": 15
+    },
+    "FM-04": {
+      "fromPanel": {
+        "onSettingsFrameAttached": true,
+        "back": {
+          "sameFrame": true,
+          "sameLoad": true,
+          "note": "kept while away",
+          "scrollTop": 300,
+          "counter": 2
+        }
+      },
+      "fromStrip": {
+        "onSettingsFrameAttached": true,
+        "back": {
+          "sameFrame": true,
+          "sameLoad": true,
+          "note": "kept while away",
+          "scrollTop": 300,
+          "counter": 2
+        }
+      }
+    },
+    "FM-05": {
+      "fullScreen": {
+        "navigation": false,
+        "rowMenu": false,
+        "strip": false,
+        "oldControl": 0,
+        "focus": "IFRAME",
+        "escNote": false
+      },
+      "focusAfterFullScreen": "application-controls-menu-button-row",
+      "fullScreenAgain": false,
+      "browserBackTo": "/agents",
+      "workerAfterBack": {
+        "pid": 64134,
+        "startedAt": "2026-12-29T09:53:55.405Z",
+        "ticks": 148
+      },
+      "startedAt": "2026-12-29T09:53:55.409Z"
+    },
+    "FM-06": {
+      "newLoad": true,
+      "counter": 0,
+      "worker": {
+        "pid": 64134,
+        "startedAt": "2026-12-29T09:53:55.405Z",
+        "ticks": 151
+      },
+      "ticksBeforeReload": 149
+    },
+    "FM-07": {
+      "worker": {
+        "pid": 64134,
+        "startedAt": "2026-12-29T09:53:55.405Z",
+        "ticks": 158
+      },
+      "workingAfterReload": "1 working"
+    },
+    "FM-08": {
+      "card": [
+        "CP",
+        "Configuration Probe",
+        "Running · 1 agent working",
+        "From a folder",
+        "Test fixture (autobyteus-37): declares every configuration field kind; its backend uses them and, on purpose, mishandles the resolved secret.",
+        "Stop",
+        "Enter"
+      ],
+      "cardStop": true,
+      "cardEnter": true
+    },
+    "FM-09": {
+      "menu": [
+        "全屏",
+        "智能体活动",
+        "1 个工作中",
+        "配置",
+        "重新加载页面",
+        "停止应用"
+      ],
+      "menuLabel": "Configuration Probe 的 AutoByteus 控制",
+      "panel": [
+        "Configuration Probe：智能体活动",
+        "Configuration Probe 启动的智能体。它们不在你的运行列表中。打开一个即可查看其工作。",
+        "PT",
+        "Probe Team",
+        "工作中",
+        "刚刚",
+        "HOLD_TURN look for leads",
+        "PT",
+        "Probe Team",
+        "已完成",
+        "刚刚",
+        "hello from the probe"
+      ]
+    },
+    "FM-10": {
+      "strip": true,
+      "menuBox": {
+        "x": 50.5,
+        "y": 280,
+        "width": 240,
+        "height": 257
+      },
+      "stripMenuHead": "CP Configuration Probe",
+      "focusAfterEsc": "strip-shown-application",
+      "drawerRowMenu": true
+    },
+    "FM-11": {
+      "stopBody": "Configuration Probe and its working agent stop now. What it saved is kept. It starts again the next time you enter it.",
+      "afterStop": {
+        "returnedTo": "/agents",
+        "frameGone": true,
+        "status": {
+          "applicationId": "bundle-app__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246766172253246666f6c6465727325324637772532463972345f73315f7334327a3366376331333662706a66307230303030676e253246542532466170706c69636174696f6e2d66756c6c2d6d6f64652d70726f62652d614f6e7663632532467061636b616765__636f6e66696775726174696f6e2d70726f6265",
+          "state": "stopped",
+          "ready": false,
+          "startedAt": null,
+          "lastFailure": null,
+          "exposures": null
+        },
+        "pageQuery": 409,
+        "activity": [
+          {
+            "runId": "probe_team_7be1a2520e3b49acbde0fedfeb548b25",
+            "request": "HOLD_TURN look for leads",
+            "status": "STOPPED"
+          },
+          {
+            "runId": "probe_team_7410fcb2a3de4810b975dfacae0bc16f",
+            "request": "hello from the probe",
+            "status": "DONE"
+          }
+        ]
+      },
+      "greeting": "kept through Stop",
+      "newWorker": {
+        "pid": 69266,
+        "startedAt": "2026-12-29T09:54:44.077Z",
+        "ticks": 1
+      }
+    }
+  },
+  "browserErrors": []
+}

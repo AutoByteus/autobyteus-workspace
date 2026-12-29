@@ -1,0 +1,47 @@
+Case: API-68-07
+Command: bash -c env RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND=$PWD/autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs pnpm -C autobyteus-server-ts exec vitest run tests/e2e/model-routing/model-routing-delegation.e2e.test.ts --no-watch
+Commit: aae0b37b50 (0 tracked files modified)
+Environment: Linux x64, Node v22.23.2, env -i with a temporary HOME; no provider keys
+Date: 2026-12-29 11:56
+
+
+(Excerpt: header, every test result line and the closing report. Full output: API-68-07-model-routing-base.full.log.gz)
+
+ ❯ tests/e2e/model-routing/model-routing-delegation.e2e.test.ts (11 tests | 1 failed) 382393ms
+     ✓ MR-01 unconfigured router (effectively off): a team copy runs as today — default, then the delegating run's launch — with no routing request and no record (AC-002)  948ms
+     ✓ MR-01b enabled switch without a model: delegation still bypasses the router (874 AC-10)  594ms
+     ✓ MR-02 routing on: the router is asked once, for the members without a usable default; they start on its choice (another runtime); result lines, recorded sources, one request with both choices (AC-001, AC-009, AC-012)  20778ms
+     ✓ MR-03 an unusable answer goes back to the router and its correction is used; a silent router gives the inherited launch with the router-failure note within the bound (AC-004)  74564ms
+     ✓ MR-04 three delegations at once reach the router one per turn in arrival order; a request still waiting at 50 s is never sent and falls back as "busy" (AC-006)  88978ms
+     ✓ MR-05 a default on a model blocked by a used-up limit is skipped with "blocked until …" while routing is on, and used as today while off (AC-003)  13385ms
+     × MR-06 the router set to a signed-out runtime: status SIGNED_OUT, and a delegation that needs it notes the inactive router (CR-002) 204ms
+     ✓ MR-07 the router's definition, run and workspace are hidden unless internal agents are shown; "Talk to the router" opens its run either way (AC-008)  19311ms
+     ✓ MR-08 the router run's agent tools are its template's, without collaboration tools (AC-011)  6320ms
+     ✓ MR-09 C-05/CR-005: after the router's CLI dies mid-turn, or its turn fails with an error, the next routings are the router's again  121125ms
+     ✓ MR-778 local named choices: discover, refuse the entire invalid start, correct it and start the late member without routing  32750ms
+ ❯ graphql tests/e2e/model-routing/model-routing-delegation.e2e.test.ts:112:66
+ ❯ tests/e2e/model-routing/model-routing-delegation.e2e.test.ts:408:5
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/e2e/model-routing/model-routing-delegation.e2e.test.ts > Model Routing for delegated work (real HTTP/WS/GraphQL/scoped MCP, launch usability, a real router run on scripted AGY; fake Grok) > MR-06 the router set to a signed-out runtime: status SIGNED_OUT, and a delegation that needs it notes the inactive router (CR-002)
+Error: [{"message":"The model list of Claude Agent SDK could not be read. Try again. Saved settings were not changed.","locations":[{"line":1,"column":33}],"path":["setModelRouterLaunch"],"extensions":{"code":"BAD_USER_INPUT"}}]
+ ❯ graphql tests/e2e/model-routing/model-routing-delegation.e2e.test.ts:112:66
+    110|       headers: { "content-type": "application/json" }, body: JSON.stri…
+    111|     const body = await response.json() as { data?: T; errors?: unknown…
+    112|     if (!response.ok || !body.data || body.errors?.length) throw new E…
+       |                                                                  ^
+    113|     return body.data;
+    114|   };
+ ❯ tests/e2e/model-routing/model-routing-delegation.e2e.test.ts:408:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 10 passed (11)
+   Start at  11:56:11
+   Duration  458.16s (transform 28.29s, setup 585ms, import 36.54s, tests 382.39s, environment 0ms)
+
+
+exit: 1  finished: 2026-12-29 12:03

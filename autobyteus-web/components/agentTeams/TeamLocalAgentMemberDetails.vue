@@ -66,6 +66,7 @@ import { computed, ref } from 'vue';
 import AgentDefinitionDetailSections from '~/components/agents/AgentDefinitionDetailSections.vue';
 import AgentDefinitionForm from '~/components/agents/AgentDefinitionForm.vue';
 import { useLocalization } from '~/composables/useLocalization';
+import { useApplicationStore } from '~/stores/applicationStore';
 import { useAgentDefinitionStore, type AgentDefinition, type UpdateAgentDefinitionInput } from '~/stores/agentDefinitionStore';
 import { formatApplicationOwnershipLabel } from '~/utils/definitionOwnership';
 
@@ -83,12 +84,13 @@ const emit = defineEmits<{
 
 const agentDefinitionStore = useAgentDefinitionStore();
 const { t: $t } = useLocalization();
+const applicationStore = useApplicationStore();
 const isEditing = ref(false);
 const isSaving = ref(false);
 const errorMessage = ref<string | null>(null);
 const applicationLabel = computed(() => (
   props.agentDef.ownerApplicationId || props.agentDef.ownerApplicationName || props.agentDef.ownerPackageId
-    ? formatApplicationOwnershipLabel(props.agentDef)
+    ? formatApplicationOwnershipLabel(props.agentDef, applicationStore.nameOf)
     : ''
 ));
 

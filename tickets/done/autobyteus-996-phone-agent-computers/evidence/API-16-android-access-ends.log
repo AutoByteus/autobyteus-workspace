@@ -1,0 +1,40 @@
+# API-16  Phone Access off, and the phone removed, while it views a real computer
+# command: node android.mjs <steps> (temporary driver; copy in evidence/API-10-17-harness/)
+# commit: 44337673cf (product code identical to 08f12bb57a)
+# environment: own headless emulator AVD a996 (pixel_7, android-35, emulator-5580), debug APK from this commit; own journey node from this worktree on its own test engine VM; image autobyteus/chrome-vnc@sha256:665ba198007c
+# date: 2026-12-29 (times are UTC)
+# lines are the driver's MARK lines, some cut to the width the run printed
+# look for: "Phone Access off" closedAt 30 ms after asked, open []; list keeps rows with "Cannot get this run's computers." (screenshot); on again a row opens one view stream with no new pairing; "phone removed" closedAt 31 ms after asked, status "This viewer is not allowed on this node"
+# 08:23:55 FAILED is expected: a refused viewer offers no Reconnect
+MARK 2026-12-29T08:23:10.289Z after Android Back {"screen":{"query":{},"history":4,"back":"none","viewer":null,"rows":null,"listText":null,"conversation":false,"runList":true},"streams":[],"activity":"org.autobyteus.mobile/.MainActivity"}
+MARK 2026-12-29T08:23:13.607Z run A {"query":{"screen":"run"},"history":2,"back":"entry below","viewer":null,"rows":null,"listText":null,"conversation":true,"runList":true}
+MARK 2026-12-29T08:23:18.415Z ⋮ → Computers {"screen":{"query":{"screen":"desktop"},"history":3,"back":"entry below","viewer":null,"rows":[{"id":"cmp_024d27d9be","text":"A's computer Running · Temporary","h":72},{"id":"cmp_764598298c","text":"A's computer Running · Temporary","h":72},{"id":"cmp_ead00c3bd1","text":"Shop Running","h":72}],"listText":null,"conversation":false,"runList":true},"node":[{"id":"cmp_024d27d9be","state":"ready","owner":"run","name":"A"},{"id":"cmp_ead00c3bd1","state":"ready","owner":"user","name":"Shop"},{"id":"cmp_764598298c","state":"ready","owner":"run","name":
+MARK 2026-12-29T08:23:21.809Z row T2 {"screen":{"query":{"screen":"desktop","computerId":"cmp_764598298c"},"history":4,"back":"entry below","viewer":{"mode":"view","full":"false","title":"A's computer","status":"Connected · View only","connect":false},"rows":null,"listText":null,"conversation":false,"runList":true},"streams":["view"]}
+MARK 2026-12-29T08:23:22.062Z shot API-16-1-viewing
+MARK 2026-12-29T08:23:24.594Z Phone Access off {"asked":"2026-12-29T08:23:22.062Z","status":200,"enabled":false,"streams":[{"openedAt":"2026-12-29T08:23:19.131Z","closedAt":"2026-12-29T08:23:22.089Z","who":"phone or other viewer","mode":"view"}],"open":[]}
+MARK 2026-12-29T08:23:24.785Z shot API-16-2-access-off
+MARK 2026-12-29T08:23:55.023Z FAILED timed out: Reconnect on screen (null)
+MARK 2026-12-29T08:23:55.220Z shot failure
+MARK 2026-12-29T08:24:03.499Z after ← {"screen":{"query":{"screen":"desktop"},"history":4,"back":"entry below","viewer":null,"rows":[{"id":"cmp_024d27d9be","text":"A's computer Running · Temporary","h":72},{"id":"cmp_764598298c","text":"A's computer Running · Temporary","h":72},{"id":"cmp_ead00c3bd1","text":"Shop Running","h":72}],"listText":null,"conversation":false,"runList":true},"streams":[]}
+MARK 2026-12-29T08:24:09.587Z facts {"screen":{"query":{"screen":"desktop"},"history":4,"back":"entry below","viewer":null,"rows":[{"id":"cmp_024d27d9be","text":"A's computer Running · Temporary","h":72},{"id":"cmp_764598298c","text":"A's computer Running · Temporary","h":72},{"id":"cmp_ead00c3bd1","text":"Shop Running","h":72}],"listText":null,"conversation":false,"runList":true},"streams":[],"node":[{"id":"cmp_024d27d9be","state":"ready","owner":"run","name":"A"},{"id":"cmp_ead00c3bd1","state":"ready","owner":"user","name":"Shop"},{"id":"cmp_764598298c","state":"ready","owner":"run","name"
+MARK 2026-12-29T08:24:09.789Z shot API-16-4-list-while-off
+MARK 2026-12-29T08:24:09.789Z done screenBack sleep=6 facts shot=API-16-4-list-while-off
+MARK 2026-12-29T08:24:21.094Z Phone Access on {"asked":"2026-12-29T08:24:18.552Z","status":200,"enabled":true,"streams":[{"openedAt":"2026-12-29T08:23:19.131Z","closedAt":"2026-12-29T08:23:22.089Z","who":"phone or other viewer","mode":"view"}],"open":[]}
+MARK 2026-12-29T08:24:24.252Z after Retry {"found":false,"screen":{"query":{"screen":"desktop"},"history":4,"back":"entry below","viewer":null,"rows":[{"id":"cmp_024d27d9be","text":"A's computer Running · Temporary","h":72},{"id":"cmp_764598298c","text":"A's computer Running · Temporary","h":72},{"id":"cmp_ead00c3bd1","text":"Shop Running","h":72}],"listText":null,"conversation":false,"runList":true},"streams":[]}
+MARK 2026-12-29T08:24:27.736Z row T2 {"screen":{"query":{"screen":"desktop","computerId":"cmp_764598298c"},"history":4,"back":"entry below","viewer":{"mode":"view","full":"false","title":"A's computer","status":"Connected · View only","connect":false},"rows":null,"listText":null,"conversation":false,"runList":true},"streams":["view"]}
+MARK 2026-12-29T08:24:27.980Z shot API-16-5-on-again
+MARK 2026-12-29T08:24:31.157Z after ← {"screen":{"query":{"screen":"desktop"},"history":4,"back":"entry below","viewer":null,"rows":[{"id":"cmp_024d27d9be","text":"A's computer Running · Temporary","h":72},{"id":"cmp_764598298c","text":"A's computer Running · Temporary","h":72},{"id":"cmp_ead00c3bd1","text":"Shop Running","h":72}],"listText":null,"conversation":false,"runList":true},"streams":[]}
+MARK 2026-12-29T08:24:31.157Z done phoneAccess=on retry row=T2 shot=API-16-5-on-again screenBack
+MARK 2026-12-29T08:24:48.069Z row T2 {"screen":{"query":{"screen":"desktop","computerId":"cmp_764598298c"},"history":4,"back":"entry below","viewer":{"mode":"view","full":"false","title":"A's computer","status":"Connected · View only","connect":false},"rows":null,"listText":null,"conversation":false,"runList":true},"streams":["view"]}
+MARK 2026-12-29T08:24:48.317Z shot API-16-6-before-remove
+MARK 2026-12-29T08:24:51.432Z phone removed {"asked":"2026-12-29T08:24:48.322Z","devices":1,"status":[200],"streams":[{"openedAt":"2026-12-29T08:24:45.283Z","closedAt":"2026-12-29T08:24:48.353Z","who":"phone or other viewer","mode":"view"}],"open":[],"screen":{"query":{"screen":"desktop","computerId":"cmp_764598298c"},"history":4,"back":"entry below","viewer":{"mode":"view","full":"false","title":"A's computer","status":"This viewer is not allowed on this node","connect":false},"rows":null,"listText":null,"conversation":false,"runList":true}}
+MARK 2026-12-29T08:24:51.618Z shot API-16-7-removed
+MARK 2026-12-29T08:24:51.618Z done row=T2 shot=API-16-6-before-remove removePhone shot=API-16-7-removed
+
+# node log (refusals of the phone's next requests; query strings removed):
+   6 Node request refused PHONE_ACCESS_DISABLED /rest/computers from 127.0.0.1
+{"level":40,"time":1798532605914,"pid":44685,"hostname":"redacted-host","reqId":"req-u8","method":"GET","url":"/rest/computers","statusCode":403,"elapsedMs":0.3181249999906868,"msg":"http request completed"}
+{"level":40,"time":1798532615920,"pid":44685,"hostname":"redacted-host","reqId":"req-vc","method":"GET","url":"/rest/computers","statusCode":403,"elapsedMs":0.328125,"msg":"http request completed"}
+   4 Node request refused REMOTE_ACCESS_DEVICE_REVOKED /rest/application-pages/… from 127.0.0.1
+   3 Node request refused REMOTE_ACCESS_DEVICE_REVOKED /ws/agent-package-definitions from 127.0.0.1
+   3 Node request refused REMOTE_ACCESS_DEVICE_REVOKED /ws/applications/running from 127.0.0.1

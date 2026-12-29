@@ -11,18 +11,22 @@
 //   codex-update-to              version `codex update` installs (default 0.163.0)
 //   claude-update                upToDate (exit 0, version unchanged) | fail   (default upToDate)
 //   agy-update                   fail (exit 1, coloured error) | succeed        (default fail)
+//   grok-session-signed-out      `refuse`: signed out, Grok ACP `session/new` answers "Authentication required"
 //   grok-channel                 stable | alpha | none (default none; opt in only with vendor sources stubbed)
 //   grok-switch                  refuse (default) | succeed; grok-unified-version defaults to 2.0.25
 //   grok-switch-finish           wait to hold a successful switch in progress; complete to release it
 //   grok-latest                  latest version `grok update --check --json` reports (default = installed)
 //   <codex|grok>-login           write `complete` to let a waiting login finish signed in
 //   codex-models                 comma-separated model ids for app-server `model/list` (default gpt-5.6-luna)
+//   codex-unlisted-model         `refuse`: a turn sent with a model that `codex-models` doesn't list fails as Codex's
+//                                does for a model the account no longer has; every turn's model in codex-turn-models.log
 //   codex-resume                 fail, or hold until release-resume=complete (with codex-track-accounts)
 //   codex-track-accounts         yes records synthetic turns, keeps thread ids on resume and supports
 //                                holdLimit (fail on release-limit=complete) and expire (401 retry) in codex-turn.
 //   codex-turn                   inProgress (a turn runs until it is stopped) | complete (each turn ends at once,
 //                                with no output, as a real turn ends) | held (it ends as complete once
 //                                release-turn=complete)                                             (default inProgress)
+//   codex-reply                  text a completing turn answers with, as one assistant message (default: no output)
 //   <account file>-used          Codex and Claude: an account's own used percent of its first limit, in place of the
 //                                recorded one (`<account file>`: <runtime>-account, or -account-<added id>)
 //   grok-turn / agy-turn         complete or inProgress; agy also held, and background (the turn ends, its background
@@ -202,6 +206,19 @@ const codexAppServer = () => {
         send({ id: message.id, result });
         // By default the turn stays in progress: the agent keeps running until it is stopped.
         send({ method: "turn/started", params: { threadId: message.params?.threadId, turn: result.turn } });
+        if (state("codex-unlisted-model", "") === "refuse") {
+          const model = message.params?.model ?? null;
+          append("codex-turn-models.log", String(model));
+          if (!state("codex-models", "gpt-5.6-luna").split(",").includes(model)) {
+            const threadId = message.params?.threadId;
+            // What a ChatGPT account answers for a model it no longer has (recorded from a real Codex run).
+            const error = { message: JSON.stringify({ detail: `The '${model}' model is not supported when using Codex with a ChatGPT account.` }), codexErrorInfo: "other" };
+            send({ method: "error", params: { threadId, turnId: result.turn.id, error, willRetry: false } });
+            send({ method: "thread/status/changed", params: { threadId, status: { type: "failed" } } });
+            send({ method: "turn/completed", params: { threadId, turn: { id: result.turn.id, status: "failed", error } } });
+            return;
+          }
+        }
         if (state("codex-track-accounts", "") === "yes") {
           const threadId = message.params.threadId;
           const text = message.params.input.map(item => item.text ?? "").join(" ");
@@ -224,6 +241,13 @@ const codexAppServer = () => {
           const threadId = message.params?.threadId;
           const turnId = result.turn.id;
           const complete = () => {
+            const reply = state("codex-reply", "");
+            if (reply) {
+              const item = { type: "agentMessage", id: `${turnId}-reply`, text: reply };
+              send({ method: "item/started", params: { threadId, turnId, item: { ...item, text: "" } } });
+              send({ method: "item/agentMessage/delta", params: { threadId, turnId, itemId: item.id, delta: reply } });
+              send({ method: "item/completed", params: { threadId, turnId, item } });
+            }
             send({ method: "thread/status/changed", params: { threadId, status: { type: "idle" } } });
             send({ method: "turn/completed", params: { threadId, turn: { id: turnId, status: "completed", error: null } } });
           };
@@ -279,6 +303,9 @@ const grokAcpAgent = () => {
     if (message.method === "session/cancel" && prompt) return endPrompt("cancelled");
     if (message.id === undefined || !message.method) return;
     if (message.method === "session/new") {
+      // Opt-in: what Grok CLI 1.0.97 answers when signed out.
+      if (state("grok-session-signed-out", "") === "refuse" && state(accountFile, "signedOut") !== "signedIn")
+        return send({ jsonrpc: "2.0", id: message.id, error: { code: -32000, message: "Authentication required", data: "no auth method id provided" } });
       const sessionId = randomUUID();
       conversations.begin(sessionId);
       return void openSession(message, sessionId);

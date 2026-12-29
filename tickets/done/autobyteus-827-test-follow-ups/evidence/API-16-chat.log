@@ -1,0 +1,20 @@
+Check: API-16-chat
+Command: (cd autobyteus-web)  pnpm test:e2e:application-chat-message-box --output-dir=/tmp/api827.s4WEd8/mb
+Commit: 2703508359
+Node: v22.23.1  Load: 30.46 49.04 71.64
+Tue Dec 29 10:57:00 CET 2026
+! Corepack is about to download https://registry.npmjs.org/pnpm/-/pnpm-10.28.1.tgz
+
+> autobyteus@1.5.22-beta.5 test:e2e:application-chat-message-box /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-827-test-follow-ups/autobyteus-web
+> node tests/e2e/app-pages/application-chat-message-box-probe.mjs --output-dir=/tmp/api827.s4WEd8/mb
+
+Pass: /tmp/api827.s4WEd8/mb/result.json
+exit 0
+Tue Dec 29 10:57:29 CET 2026
+result.json: /Applications/Google Chrome.app/Contents/MacOS/Google Chrome 159.0.8154.113 97 Counter({'Pass': 97}) browserErrors []
+MB-06 border-box 1280x850 at 0.91 Pass
+MB-06 content-box 1280x850 at 0.91 Pass
+MB-06 border-box 390x720 at 0.91 Pass
+MB-06 content-box 390x720 at 0.91 Pass
+MB-06 border-box 320x575 at 0.91 Pass
+MB-06 content-box 320x575 at 0.91 Pass

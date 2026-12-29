@@ -289,6 +289,20 @@ if (arg === "--version") {
       emit({ event: "result", result: { conversation_id, status: "SUCCESS", response: "GENERATED" } });
       return;
     }
+    // `CREATED_COMPUTER:<computerId>` streams a finished own-MCP create_computer call whose result names that computer, as
+    // a run sees it when the Computer Engine made one (no engine here), so its card offers Open (autobyteus-996).
+    const createdComputer = /CREATED_COMPUTER:(cmp_[a-z0-9_]+)/.exec(content);
+    if (createdComputer && !content.includes("CALL_TOOL:")) {
+      const step_index = turns * 10 + 1;
+      const parameters = { Arguments: {}, ServerName: "autobyteus_agent_tools", ToolName: "create_computer" };
+      const step = (state, extra = {}) => emit({ event: "step_update", step_update: { conversation_id, step_index, state,
+        step_type: "tool", tool_name: "call_mcp_tool", tool_info: { name: "call_mcp_tool", parameters, ...extra } } });
+      step("ACTIVE");
+      step("DONE", { output: JSON.stringify({ computerId: createdComputer[1], workspaceFolder: "/computer/workspace", sharedFolders: [], node: null }) });
+      reply(turns * 10 + 2, "COMPUTER_CREATED");
+      emit({ event: "result", result: { conversation_id, status: "SUCCESS", response: "COMPUTER_CREATED" } });
+      return;
+    }
     // `WRITE_FILE_HOLD:<path>` starts an own-MCP write_file call for that path (step ACTIVE, nothing written yet) and
     // leaves the turn running, so the run records a pending file change whose file does not exist until the run stops
     // (a file still being written while its owner runs).

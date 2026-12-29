@@ -99,6 +99,20 @@ test('release writes dist/<id>-<version>.tar.gz in the package-file layout and p
   assert.match(result.stdout, /Replace <publisher> and packageUrl/);
 });
 
+test('release puts the translations of application.json into the listing entry, beside the default texts (autobyteus-1001)', async () => {
+  const project = await createStarter('translations');
+  const manifestPath = path.join(project, 'application.json');
+  const translations = { 'zh-CN': { name: '花园规划', description: '规划你的花圃。' } };
+  const manifest = JSON.parse(await fs.readFile(manifestPath, 'utf8'));
+  await fs.writeFile(manifestPath, JSON.stringify({ ...manifest, name: 'Garden Planner', description: 'Plan your beds.', translations }));
+
+  const result = runCli(['release'], project);
+
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+  const { name, description, translations: listed } = printedEntry(result.stdout);
+  assert.deepEqual({ name, description, listed }, { name: 'Garden Planner', description: 'Plan your beds.', listed: translations });
+});
+
 test('release refuses a version that is not x.y.z before any work, and leaves no file', async () => {
   const project = await createStarter('bad-version');
   const packageJsonPath = path.join(project, 'package.json');

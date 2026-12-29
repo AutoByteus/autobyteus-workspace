@@ -28,15 +28,13 @@
       </p>
       <p v-else-if="loadError" :class="REFUSAL" class="mt-3" role="alert" data-testid="mobile-application-configure-load-error">{{ loadError }}</p>
 
-      <!-- DEC-018: the desktop's readiness notice, with "on {node}"; its "choose another" fix only (no sign-in here). -->
+      <!-- DEC-018: the desktop's readiness notice, with "on {node}"; its fix names buttons the phone does not have. -->
       <section v-if="setup.notice" class="mt-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm leading-6 text-amber-900" role="alert" data-testid="mobile-application-readiness-notice">
         <h2 class="text-base font-semibold">{{ setup.notice.title }}</h2>
         <ul class="mt-2 list-disc space-y-1 pl-5">
           <li v-for="problem in setup.notice.problems" :key="problem.text">{{ problem.text }}</li>
         </ul>
         <p class="mt-2">{{ setup.notice.effect }}</p>
-        <p v-for="fix in chooseFixes" :key="fix" class="mt-2">{{ fix }}</p>
-        <button type="button" class="mt-3 h-11 rounded-lg border border-amber-300 bg-white px-4 text-sm font-medium text-amber-900 active:bg-amber-100 disabled:opacity-60" :disabled="setup.checking" data-testid="mobile-application-readiness-check" @click="setup.checkAgain()">{{ setup.checking ? 'Checking…' : 'Check again' }}</button>
       </section>
 
       <p v-if="editableViews.length" class="mt-3 text-sm leading-5 text-slate-500" data-testid="mobile-application-new-conversations-note">{{ t('applications.components.applications.ApplicationLaunchSetupPanel.newConversationsNote') }}</p>
@@ -172,7 +170,6 @@ const loadError = computed(() => setup.loadError || setup.configuration.loadErro
 /** An agent or team the node can read (it has the application's own values): the rest is the notice's to explain. */
 const editableViews = computed(() => setup.configurationViews.filter((view) => view.packageBaseline && setup.drafts[view.slot.slotKey]));
 const fields = computed(() => setup.configuration.view?.fields.filter(({ field }) => setup.configuration.drafts[field.key]) ?? []);
-const chooseFixes = computed(() => (setup.notice?.fixes ?? []).flatMap((fix) => (fix.kind === 'CHOOSE' ? [fix.text] : [])));
 /**
  * A setting's refusal, at the setting (DC-P04): the rule it breaks, or the node's reason for the settings' save, which the
  * node gives for the whole save: it shows at the first changed setting.

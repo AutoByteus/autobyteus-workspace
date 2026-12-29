@@ -1,0 +1,432 @@
+Case: API-68-22
+Command: /home/ryan-ai/hdd_drive/autobyteus_org/scratch-68-api-e2e/run-fresh.sh /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-68-application-open-runtime-status /home/ryan-ai/hdd_drive/autobyteus_org/scratch-68-api-e2e/fresh
+Commit: 3d3afbd332 (6 tracked files modified)
+Environment: Linux x64, Node v22.23.2, env -i with a temporary HOME; no provider keys
+Date: 2026-12-29 13:36
+
+clone at 3d3afbd332; untracked or modified: 0
+
+$ python3 scripts/check_repository_artifact_hygiene.py
+Repository artifact hygiene check passed.
+Tracked files scanned: 134347
+Path-length threshold: 200
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presentation-dto.js
+status 0 after 2s
+
+$ python3 scripts/check_licensing.py
+Licensing is consistent.
+Tracked files scanned: 10157
+status 0 after 1s
+
+$ pnpm install --frozen-lockfile
+autobyteus-ts postinstall: Done
+ WARN  Failed to create bin at /home/ryan-ai/hdd_drive/autobyteus_org/scratch-68-api-e2e/fresh/applications/brief-studio/node_modules/.bin/autobyteus-app. ENOENT: no such file or directory, open '/home/ryan-ai/hdd_drive/autobyteus_org/scratch-68-api-e2e/fresh/applications/brief-studio/node_modules/@autobyteus/application-devkit/dist/cli.js'
+ WARN  Failed to create bin at /home/ryan-ai/hdd_drive/autobyteus_org/scratch-68-api-e2e/fresh/applications/computer-desk/node_modules/.bin/autobyteus-app. ENOENT: no such file or directory, open '/home/ryan-ai/hdd_drive/autobyteus_org/scratch-68-api-e2e/fresh/applications/computer-desk/node_modules/@autobyteus/application-devkit/dist/cli.js'
+ WARN  Failed to create bin at /home/ryan-ai/hdd_drive/autobyteus_org/scratch-68-api-e2e/fresh/applications/socratic-math-teacher/node_modules/.bin/autobyteus-app. ENOENT: no such file or directory, open '/home/ryan-ai/hdd_drive/autobyteus_org/scratch-68-api-e2e/fresh/applications/socratic-math-teacher/node_modules/@autobyteus/application-devkit/dist/cli.js'
+╭ Warning ─────────────────────────────────────────────────────────────────────╮
+│                                                                              │
+│   Ignored build scripts: @google/genai@2.24.0.                               │
+│   Run "pnpm approve-builds" to pick which dependencies should be allowed     │
+│   to run scripts.                                                            │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+Done in 1m 47.7s using pnpm v10.28.2
+status 0 after 109s
+
+$ python3 -m unittest scripts/tests/test_application_sdk_release_workflow.py
+...........
+----------------------------------------------------------------------
+Ran 11 tests in 5.134s
+
+OK
+status 0 after 5s
+
+$ pnpm -C autobyteus-application-sdk-contracts build
+
+> @autobyteus/application-sdk-contracts@0.9.0 build /home/ryan-ai/hdd_drive/autobyteus_org/scratch-68-api-e2e/fresh/autobyteus-application-sdk-contracts
+> tsc -p tsconfig.build.json
+
+status 0 after 2s
+
+$ pnpm -C autobyteus-application-frontend-sdk build
+
+> @autobyteus/application-frontend-sdk@0.9.0 build /home/ryan-ai/hdd_drive/autobyteus_org/scratch-68-api-e2e/fresh/autobyteus-application-frontend-sdk
+> tsc -p tsconfig.build.json
+
+status 0 after 2s
+
+$ pnpm -C autobyteus-application-backend-sdk build
+
+> @autobyteus/application-backend-sdk@0.9.0 build /home/ryan-ai/hdd_drive/autobyteus_org/scratch-68-api-e2e/fresh/autobyteus-application-backend-sdk
+> tsc -p tsconfig.build.json
+
+status 0 after 1s
+
+$ pnpm -C autobyteus-application-devkit build
+
+> @autobyteus/application-devkit@0.9.0 build /home/ryan-ai/hdd_drive/autobyteus_org/scratch-68-api-e2e/fresh/autobyteus-application-devkit
+> tsc -p tsconfig.build.json
+
+status 0 after 2s
+
+$ pnpm -C autobyteus-application-sdk-contracts test
+  duration_ms: 0.19292
+  type: 'test'
+  ...
+1..27
+# tests 27
+# suites 0
+# pass 27
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 180.961015
+status 0 after 4s
+
+$ pnpm -C autobyteus-application-frontend-sdk test
+  duration_ms: 0.398097
+  type: 'test'
+  ...
+1..107
+# tests 107
+# suites 0
+# pass 107
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 536.580159
+status 0 after 13s
+
+$ pnpm -C autobyteus-application-backend-sdk test
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.12 [39m[90m/home/ryan-ai/hdd_drive/autobyteus_org/scratch-68-api-e2e/fresh/autobyteus-application-backend-sdk[39m
+
+ [32m✓[39m tests/launch-profile.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 11[2mms[22m[39m
+ [32m✓[39m tests/create-test-handler-context.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+ [32m✓[39m tests/application-agent-target-address.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 13[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m3 passed[39m[22m[90m (3)[39m
+[2m      Tests [22m [1m[32m14 passed[39m[22m[90m (14)[39m
+[2m   Start at [22m 13:42:15
+[2m   Duration [22m 424ms[2m (transform 424ms, setup 0ms, import 545ms, tests 32ms, environment 0ms)[22m
+
+status 0 after 5s
+
+$ pnpm -C autobyteus-application-devkit test
+  duration_ms: 282.173694
+  type: 'test'
+  ...
+1..119
+# tests 127
+# suites 0
+# pass 127
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 40256.339186
+status 0 after 47s
+
+$ node --test scripts/application-sdk/application-sdk-release.test.mjs
+  duration_ms: 20.41435
+  type: 'test'
+  ...
+1..13
+# tests 13
+# suites 0
+# pass 13
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 513.397753
+status 0 after 1s
+
+$ pnpm application-sdk:verify
+
+> autobyteus-workspace@ application-sdk:verify /home/ryan-ai/hdd_drive/autobyteus_org/scratch-68-api-e2e/fresh
+> node scripts/application-sdk/application-sdk-release.mjs verify
+
+Application SDK versions are consistent.
+status 0 after 0s
+
+$ pnpm application-sdk:verify-packed --keep /home/ryan-ai/hdd_drive/autobyteus_org/scratch-68-api-e2e/fresh-tarballs
+[verify-packed] pnpm 12.31.0: pack (no AutoByteus installation)
+[verify-packed] pnpm 12.31.0: validate --target package (no AutoByteus installation)
+[verify-packed] pnpm 12.31.0: release
+[verify-packed] pnpm 11.29.1: installing the devkit into an empty folder
+[verify-packed] pnpm 11.29.1: create a starter with the installed devkit
+[verify-packed] pnpm 11.29.1: installing the starter
+[verify-packed] pnpm 11.29.1: typecheck and test
+[verify-packed] pnpm 11.29.1: a type error fails build
+[verify-packed] pnpm 11.29.1: pack (no AutoByteus installation)
+[verify-packed] pnpm 11.29.1: validate --target package (no AutoByteus installation)
+[verify-packed] pnpm 11.29.1: release
+[verify-packed] the packed packages at 0.9.0 install, create a starter, typecheck, test, pack, validate and release
+status 0 after 65s
+
+$ npm publish /home/ryan-ai/hdd_drive/autobyteus_org/scratch-68-api-e2e/fresh-tarballs/autobyteus-application-backend-sdk-0.9.0.tgz --access public --dry-run
+npm notice name: @autobyteus/application-backend-sdk
+npm notice version: 0.9.0
+npm notice filename: autobyteus-application-backend-sdk-0.9.0.tgz
+npm notice package size: 15.5 kB
+npm notice unpacked size: 49.5 kB
+npm notice shasum: ecdc96eff313b0b0615ae332fdc0df1b2921ecef
+npm notice integrity: sha512-2XjkZr2xWFMGK[...]Z+/5u99cmlegQ==
+npm notice total files: 19
+npm notice
+npm warn This command requires you to be logged in to https://registry.npmjs.org/ (dry-run)
+npm notice Publishing to https://registry.npmjs.org/ with tag latest and public access (dry-run)
++ @autobyteus/application-backend-sdk@0.9.0
+status 0 after 1s
+
+$ npm publish /home/ryan-ai/hdd_drive/autobyteus_org/scratch-68-api-e2e/fresh-tarballs/autobyteus-application-devkit-0.9.0.tgz --access public --dry-run
+npm notice name: @autobyteus/application-devkit
+npm notice version: 0.9.0
+npm notice filename: autobyteus-application-devkit-0.9.0.tgz
+npm notice package size: 93.3 kB
+npm notice unpacked size: 376.2 kB
+npm notice shasum: f30e9ac85cdbbd10ddb165429166046e8a1fd587
+npm notice integrity: sha512-YT1bjMYGHClVU[...]4VGm904FJuIbw==
+npm notice total files: 223
+npm notice
+npm warn This command requires you to be logged in to https://registry.npmjs.org/ (dry-run)
+npm notice Publishing to https://registry.npmjs.org/ with tag latest and public access (dry-run)
++ @autobyteus/application-devkit@0.9.0
+status 0 after 0s
+
+$ npm publish /home/ryan-ai/hdd_drive/autobyteus_org/scratch-68-api-e2e/fresh-tarballs/autobyteus-application-frontend-sdk-0.9.0.tgz --access public --dry-run
+npm notice name: @autobyteus/application-frontend-sdk
+npm notice version: 0.9.0
+npm notice filename: autobyteus-application-frontend-sdk-0.9.0.tgz
+npm notice package size: 129.0 kB
+npm notice unpacked size: 567.3 kB
+npm notice shasum: f1be491eae9cf0c4d36a7036f2c87badabb07e9f
+npm notice integrity: sha512-tPibdxQR3KRbt[...]O6GUrwD1KhcBg==
+npm notice total files: 179
+npm notice
+npm warn This command requires you to be logged in to https://registry.npmjs.org/ (dry-run)
+npm notice Publishing to https://registry.npmjs.org/ with tag latest and public access (dry-run)
++ @autobyteus/application-frontend-sdk@0.9.0
+status 0 after 1s
+
+$ npm publish /home/ryan-ai/hdd_drive/autobyteus_org/scratch-68-api-e2e/fresh-tarballs/autobyteus-application-sdk-contracts-0.9.0.tgz --access public --dry-run
+npm notice name: @autobyteus/application-sdk-contracts
+npm notice version: 0.9.0
+npm notice filename: autobyteus-application-sdk-contracts-0.9.0.tgz
+npm notice package size: 56.0 kB
+npm notice unpacked size: 258.4 kB
+npm notice shasum: d45ee5209d4d28d99fe50568c8f0d590de2fba71
+npm notice integrity: sha512-qGMaEVv2jpIFA[...]a5o0BTxCVh5kQ==
+npm notice total files: 79
+npm notice
+npm warn This command requires you to be logged in to https://registry.npmjs.org/ (dry-run)
+npm notice Publishing to https://registry.npmjs.org/ with tag latest and public access (dry-run)
++ @autobyteus/application-sdk-contracts@0.9.0
+status 0 after 0s
+
+$ pnpm -C autobyteus-server-ts build
+
+
+> autobyteus-server-ts@0.1.1 build /home/ryan-ai/hdd_drive/autobyteus_org/scratch-68-api-e2e/fresh/autobyteus-server-ts
+> pnpm run build:full
+
+
+> autobyteus-server-ts@0.1.1 build:full /home/ryan-ai/hdd_drive/autobyteus_org/scratch-68-api-e2e/fresh/autobyteus-server-ts
+> node ./scripts/clean-build-output.mjs && tsc -p tsconfig.build.json && node ./scripts/copy-build-assets.mjs && node ./scripts/write-release-identity.mjs && node ./scripts/run-sanitized-built-in-agents-bootstrap-smoke.mjs
+
+AgentFactory (Singleton) initialized.
+Built-in agents bootstrap smoke check passed.
+Sanitized built-module/bootstrap smoke passed without DATABASE_URL.
+status 0 after 53s
+
+$ pnpm -C autobyteus-server-ts typecheck
+│  Run the following to update                            │
+│    npm i --save-dev prisma@latest                       │
+│    npm i @prisma/client@latest                          │
+└─────────────────────────────────────────────────────────┘
+
+> autobyteus-server-ts@0.1.1 typecheck /home/ryan-ai/hdd_drive/autobyteus_org/scratch-68-api-e2e/fresh/autobyteus-server-ts
+> node ./scripts/typecheck.mjs
+
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 27.8s
+[typecheck] server tests (tsconfig.tests.json): 712 errors, exit 2, 84.3s
+[typecheck] production errors: 0; test-file errors: 712 in 242 files (baseline 712 in 242 files)
+[typecheck] PASS
+status 0 after 125s
+
+$ pnpm -C autobyteus-web typecheck
+
+
+ WARN  Duplicated imports "actions", the one from "/home/ryan-ai/hdd_drive/autobyteus_org/scratch-68-api-e2e/fresh/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/home/ryan-ai/hdd_drive/autobyteus_org/scratch-68-api-e2e/fresh/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+
+│
+◆  Types generated in .nuxt.
+[typecheck] Nuxt app (tsconfig.json): 58 errors, exit 2, 100.0s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 4.7s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 1.2s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 71.4s
+[typecheck] production errors: 0; test-file errors: 84 in 34 files (baseline 84 in 34 files)
+[typecheck] PASS
+status 0 after 204s
+
+$ pnpm -C autobyteus-web guard:web-boundary
+
+> autobyteus@1.5.22-beta.4 guard:web-boundary /home/ryan-ai/hdd_drive/autobyteus_org/scratch-68-api-e2e/fresh/autobyteus-web
+> node ./scripts/guard-web-boundary.mjs
+
+[guard:web-boundary] Passed.
+status 0 after 1s
+
+$ pnpm -C autobyteus-web guard:localization-boundary
+
+> autobyteus@1.5.22-beta.4 guard:localization-boundary /home/ryan-ai/hdd_drive/autobyteus_org/scratch-68-api-e2e/fresh/autobyteus-web
+> node ./scripts/guard-localization-boundary.mjs
+
+[guard:localization-boundary] Passed.
+status 0 after 1s
+
+$ pnpm -C autobyteus-web audit:localization-literals
+
+> autobyteus@1.5.22-beta.4 audit:localization-literals /home/ryan-ai/hdd_drive/autobyteus_org/scratch-68-api-e2e/fresh/autobyteus-web
+> node ./scripts/audit-localization-literals.mjs
+
+[audit:localization-literals] Passed with zero unresolved findings.
+(node:1824571) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/ryan-ai/hdd_drive/autobyteus_org/scratch-68-api-e2e/fresh/autobyteus-web/localization/audit/migrationScopes.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/ryan-ai/hdd_drive/autobyteus_org/scratch-68-api-e2e/fresh/autobyteus-web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+status 0 after 1s
+
+$ pnpm check:contract-dist
+> autobyteus-workspace@ check:contract-dist /home/ryan-ai/hdd_drive/autobyteus_org/scratch-68-api-e2e/fresh
+> node scripts/check-contract-dist.mjs
+
+[check:contract-dist] building autobyteus-agent-presentation-contracts, autobyteus-collaboration-stream-contracts, autobyteus-team-stream-contracts
+Scope: 3 of 14 workspace projects
+autobyteus-agent-presentation-contracts build$ tsc -p tsconfig.build.json
+autobyteus-agent-presentation-contracts build: Done
+...byteus-collaboration-stream-contracts build$ tsc -p tsconfig.build.json
+...byteus-collaboration-stream-contracts build: Done
+autobyteus-team-stream-contracts build$ tsc -p tsconfig.build.json
+autobyteus-team-stream-contracts build: Done
+[check:contract-dist] PASS: the tracked dist/ of 3 contract packages matches their source.
+status 0 after 7s
+
+second clone at 3d3afbd332; untracked or modified: 0
+
+$ python3 scripts/check_repository_artifact_hygiene.py
+Repository artifact hygiene check passed.
+Tracked files scanned: 134347
+Path-length threshold: 200
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presentation-dto.js
+status 0 after 33s
+
+$ python3 scripts/check_licensing.py
+Licensing is consistent.
+Tracked files scanned: 10157
+status 0 after 8s
+
+$ pnpm install --frozen-lockfile
+autobyteus-ts postinstall: Done
+ WARN  Failed to create bin at /home/ryan-ai/hdd_drive/autobyteus_org/scratch-68-api-e2e/fresh-desktop/applications/brief-studio/node_modules/.bin/autobyteus-app. ENOENT: no such file or directory, open '/home/ryan-ai/hdd_drive/autobyteus_org/scratch-68-api-e2e/fresh-desktop/applications/brief-studio/node_modules/@autobyteus/application-devkit/dist/cli.js'
+ WARN  Failed to create bin at /home/ryan-ai/hdd_drive/autobyteus_org/scratch-68-api-e2e/fresh-desktop/applications/socratic-math-teacher/node_modules/.bin/autobyteus-app. ENOENT: no such file or directory, open '/home/ryan-ai/hdd_drive/autobyteus_org/scratch-68-api-e2e/fresh-desktop/applications/socratic-math-teacher/node_modules/@autobyteus/application-devkit/dist/cli.js'
+ WARN  Failed to create bin at /home/ryan-ai/hdd_drive/autobyteus_org/scratch-68-api-e2e/fresh-desktop/applications/computer-desk/node_modules/.bin/autobyteus-app. ENOENT: no such file or directory, open '/home/ryan-ai/hdd_drive/autobyteus_org/scratch-68-api-e2e/fresh-desktop/applications/computer-desk/node_modules/@autobyteus/application-devkit/dist/cli.js'
+╭ Warning ─────────────────────────────────────────────────────────────────────╮
+│                                                                              │
+│   Ignored build scripts: @google/genai@2.24.0.                               │
+│   Run "pnpm approve-builds" to pick which dependencies should be allowed     │
+│   to run scripts.                                                            │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+Done in 12.4s using pnpm v10.28.2
+status 0 after 12s
+
+$ pnpm -C autobyteus-web run guard:web-boundary
+
+> autobyteus@1.5.22-beta.4 guard:web-boundary /home/ryan-ai/hdd_drive/autobyteus_org/scratch-68-api-e2e/fresh-desktop/autobyteus-web
+> node ./scripts/guard-web-boundary.mjs
+
+[guard:web-boundary] Passed.
+status 0 after 1s
+
+$ pnpm -C autobyteus-web run guard:localization-boundary
+
+> autobyteus@1.5.22-beta.4 guard:localization-boundary /home/ryan-ai/hdd_drive/autobyteus_org/scratch-68-api-e2e/fresh-desktop/autobyteus-web
+> node ./scripts/guard-localization-boundary.mjs
+
+[guard:localization-boundary] Passed.
+status 0 after 0s
+
+$ pnpm -C autobyteus-web run audit:localization-literals
+
+> autobyteus@1.5.22-beta.4 audit:localization-literals /home/ryan-ai/hdd_drive/autobyteus_org/scratch-68-api-e2e/fresh-desktop/autobyteus-web
+> node ./scripts/audit-localization-literals.mjs
+
+[audit:localization-literals] Passed with zero unresolved findings.
+(node:1832560) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/ryan-ai/hdd_drive/autobyteus_org/scratch-68-api-e2e/fresh-desktop/autobyteus-web/localization/audit/migrationScopes.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/ryan-ai/hdd_drive/autobyteus_org/scratch-68-api-e2e/fresh-desktop/autobyteus-web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+status 0 after 2s
+
+$ pnpm -C autobyteus-web run typecheck
+
+
+ WARN  Duplicated imports "actions", the one from "/home/ryan-ai/hdd_drive/autobyteus_org/scratch-68-api-e2e/fresh-desktop/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/home/ryan-ai/hdd_drive/autobyteus_org/scratch-68-api-e2e/fresh-desktop/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+
+│
+◆  Types generated in .nuxt.
+[typecheck] Nuxt app (tsconfig.json): 58 errors, exit 2, 147.2s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 6.3s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 1.8s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 88.6s
+[typecheck] production errors: 0; test-file errors: 84 in 34 files (baseline 84 in 34 files)
+[typecheck] PASS
+status 0 after 272s
+
+$ env AUTOBYTEUS_ELECTRON_LINUX_TARGET_ARCH=x64 pnpm -C autobyteus-web run prepare-server
+
+✖ Rebuild Failed
+
+An unhandled error occurred inside electron-rebuild
+node-gyp failed to rebuild '/home/ryan-ai/hdd_drive/autobyteus_org/scratch-68-api-e2e/fresh-desktop/autobyteus-web/resources/server/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty'
+
+Error: node-gyp failed to rebuild '/home/ryan-ai/hdd_drive/autobyteus_org/scratch-68-api-e2e/fresh-desktop/autobyteus-web/resources/server/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty'
+    at ChildProcess.<anonymous> (file:///home/ryan-ai/hdd_drive/autobyteus_org/scratch-68-api-e2e/fresh-desktop/node_modules/.pnpm/@electron+rebuild@4.0.4/node_modules/@electron/rebuild/lib/module-type/node-gyp/node-gyp.js:114:24)
+    at ChildProcess.emit (node:events:519:28)
+    at ChildProcess._handle.onexit (node:internal/child_process:293:12)
+Command failed (255): bash /home/ryan-ai/hdd_drive/autobyteus_org/scratch-68-api-e2e/fresh-desktop/autobyteus-web/scripts/prepare-server.sh
+ ELIFECYCLE  Command failed with exit code 1.
+status 1 after 215s
+
+$ pnpm -C autobyteus-web run generate:electron
+[nitro]   ├─ /404.html (58ms)
+[nitro]   ├─ /index.html (58ms)
+[nitro]   ├─ /200.html (58ms)
+[nitro] ℹ Prerendered 3 routes in 1.967 seconds
+[nitro] ✔ Generated public dist/renderer
+[nitro] ✔ You can preview this build using npx serve dist/renderer
+│
+▲  HTML content not prerendered because ssr: false was set.
+│
+●  You can read more in https://nuxt.com/docs/getting-started/deployment#static-hosting.
+│
+└  ✨ You can now deploy dist/renderer to any static hosting!
+status 0 after 70s
+
+$ pnpm -C autobyteus-web run transpile-electron
+
+> autobyteus@1.5.22-beta.4 transpile-electron /home/ryan-ai/hdd_drive/autobyteus_org/scratch-68-api-e2e/fresh-desktop/autobyteus-web
+> tsc -p electron/tsconfig.json
+
+status 0 after 12s
+
+$ pnpm -C autobyteus-web exec tsc -p build/tsconfig.json
+status 0 after 5s
+
+fresh-start: FAILED: [env AUTOBYTEUS_ELECTRON_LINUX_TARGET_ARCH=x64 pnpm -C autobyteus-web run prepare-server]
+
+exit: 1  finished: 2026-12-29 14:04

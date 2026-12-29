@@ -1,13 +1,11 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
-import * as vue from 'vue'
 import { defineComponent, h, onMounted } from 'vue'
 import { config, flushPromises, mount } from '@vue/test-utils'
 import type { ApplicationLaunchSlotView } from '@autobyteus/application-sdk-contracts'
 import ApplicationLaunchSetupPanel from '../ApplicationLaunchSetupPanel.vue'
 import type { ApplicationLaunchSetupGateState } from '~/utils/application/applicationSetupGate'
 import {
-  APP_ID, REST, createFakeAgentRuntimes, createFakeNode, launchViewFixture, settingsViewFixture, signedOutIssue, slotViewFixture, tEn,
-  useEnglishTemplateTexts, type FakeNode,
+  APP_ID, createFakeNode, launchViewFixture, settingsViewFixture, slotViewFixture, useEnglishTemplateTexts, type FakeNode,
 } from '~/test-support/applicationSetupFixtures'
 
 vi.mock('~/composables/useLocalization', async () => {
@@ -25,21 +23,19 @@ vi.mock('~/stores/windowNodeContextStore', () => ({
 vi.mock('~/stores/applicationStore', () => ({
   useApplicationStore: () => ({ getCatalogEntryById: () => ({ name: 'Lead Radar' }) }),
 }))
-const runtimes = vi.hoisted(() => ({ fake: null as null | ReturnType<typeof import('~/test-support/applicationSetupFixtures').createFakeAgentRuntimes> }))
-vi.mock('~/composables/settings/useAgentRuntimes', () => ({ useAgentRuntimes: () => runtimes.fake!.state }))
 
 useEnglishTemplateTexts({ beforeAll, afterAll }, config as never)
 
 /**
- * The setup page's Agents section when the application cannot run (autobyteus-55 REQ-003..REQ-006, REQ-022; AC-004, AC-005,
- * AC-023, AC-028..AC-030): the real panel, notice, sign-in fix and slot editor over a fake node. The agent and team profile
+ * The setup page's Agents section when the application cannot run (autobyteus-55 REQ-003, REQ-004, REQ-022; AC-004, AC-023,
+ * AC-028, AC-030; autobyteus-68 AC-004, AC-010): the real panel, notice and slot editor over a fake node. Only what is on
+ * disk can stop an application here; no runtime is asked, so there is nothing to check again. The agent and team profile
  * editors have their own specs: these stubs report ready and offer one edit.
  */
 
 const GONE_ID = 'deleted-agent-42'
 const SERVER_SENTENCE = `Agent definition '${GONE_ID}' was not found.`
-const SIGNED_OUT_SENTENCE = 'Codex App Server authentication is unavailable: no logged-in account.'
-const RAW_TEXTS = [GONE_ID, 'was not found', SIGNED_OUT_SENTENCE, 'SAVED_OVERRIDE_MALFORMED', 'PACKAGE_RESOURCE_UNAVAILABLE', 'RUNTIME_AUTHENTICATION_UNAVAILABLE', 'HOST_OVERRIDE', 'HOST_CAPABILITY', 'AGENT · shared', 'AGENT_TEAM · shared', 'codex_app_server']
+const RAW_TEXTS = [GONE_ID, 'was not found', 'SAVED_OVERRIDE_MALFORMED', 'PACKAGE_RESOURCE_UNAVAILABLE', 'HOST_OVERRIDE', 'AGENT · shared', 'AGENT_TEAM · shared', 'codex_app_server']
 
 let node: FakeNode
 let gates: ApplicationLaunchSetupGateState[]
@@ -74,23 +70,31 @@ const mountPanel = async (launch: ReturnType<typeof launchViewFixture>, options:
 
 const lastGate = () => gates.at(-1)!
 const NOTICE = '[data-testid="application-launch-readiness-notice"]'
-const CHECK_AGAIN = '[data-testid="application-launch-readiness-check-again"]'
+const PROBLEM = '[data-testid="application-launch-readiness-problem"]'
 const expectNoRawText = (text: string) => {
   for (const raw of RAW_TEXTS) expect(text, `the page shows "${raw}"`).not.toContain(raw)
 }
-const signedOut = (...slotKeys: string[]) => launchViewFixture(slotKeys.map((slotKey) => slotViewFixture(slotKey, `Slot ${slotKey}`, { issues: [signedOutIssue(slotKey)] })))
+/** An agent whose saved choice the node can no longer read, as the launch view returns it. */
+const unreadableSave = (slotKey = 'a', name = 'Lead finder') => ({
+  ...slotViewFixture(slotKey, name, {
+    issues: [{ severity: 'blocking', scope: 'HOST_OVERRIDE', code: 'SAVED_OVERRIDE_MALFORMED', slotKey, memberAddress: null, message: SERVER_SENTENCE }],
+  }),
+  savedOverride: { slotKey, launchOverride: { kind: 'AGENT', llmModelIdentifier: 'gpt-5' } },
+  savedOverrideState: 'INVALID',
+  effectiveConfiguration: null,
+  canResetToPackageDefaults: true,
+}) as unknown as ApplicationLaunchSlotView
 const runnable = (...slotKeys: string[]) => launchViewFixture(slotKeys.map((slotKey) => slotViewFixture(slotKey, `Slot ${slotKey}`)))
 
 describe('the Agents section of an application that cannot run', () => {
   beforeEach(() => {
     document.body.innerHTML = ''
     vi.unstubAllGlobals()
-    runtimes.fake = createFakeAgentRuntimes(vue, vi)
     Element.prototype.scrollIntoView = vi.fn()
   })
 
-  it('shows one plain notice above the sentence and the first agent, with no raw issue box (AC-005)', async () => {
-    const wrapper = await mountPanel(signedOut('a'))
+  it('shows one plain notice above the sentence and the first agent, with no raw issue box', async () => {
+    const wrapper = await mountPanel(launchViewFixture([unreadableSave()]))
 
     const section = wrapper.get('[data-testid="application-agents-section"]')
     // autobyteus-774: the section has no title.
@@ -99,23 +103,18 @@ describe('the Agents section of an application that cannot run', () => {
     expect(section.element.children[1]!.getAttribute('data-testid')).toBe('application-new-conversations-note')
     expect(section.element.children[2]!.getAttribute('data-testid')).toBe('application-launch-setup-slot')
     expect(wrapper.get('[data-testid="application-launch-readiness-title"]').text()).toBe("Lead Radar can't run yet")
-    expect(wrapper.findAll('[data-testid="application-launch-readiness-problem"]').map((row) => row.text()))
-      .toEqual(["Lead Radar is set to use Codex App Server, which isn't signed in on this computer."])
     expect(wrapper.find('[data-testid="application-launch-slot-issues"]').exists()).toBe(false)
     expectNoRawText(wrapper.text())
   })
 
-  it('says it once when several agents share the problem, and names them in the fix', async () => {
-    const wrapper = await mountPanel(signedOut('a', 'b'))
+  it('has a line for each agent whose saved choice no longer works, and one fix', async () => {
+    const wrapper = await mountPanel(launchViewFixture([unreadableSave(), unreadableSave('b', 'Brief writer')]))
 
-    expect(wrapper.findAll('[data-testid="application-launch-readiness-problem"]')).toHaveLength(1)
-    expect(wrapper.get('[data-fix="CHOOSE"]').text()).toContain('for Slot a, Slot b below')
-  })
-
-  it("gives the plain reason under Enter and no server sentence: the gate carries TXT-ENTRY-NOT-RUNNABLE (AC-004, AC-023)", async () => {
-    await mountPanel(signedOut('a'))
-
-    expect(lastGate()).toEqual({ phase: 'ready', isLaunchReady: false, blockingReason: "Can't run yet: Codex App Server isn't signed in." })
+    expect(wrapper.findAll(PROBLEM).map((row) => row.text())).toEqual([
+      'Your saved choice for Lead finder no longer works with this version of Lead Radar.',
+      'Your saved choice for Brief writer no longer works with this version of Lead Radar.',
+    ])
+    expect(wrapper.findAll('[data-fix="SAVED"]')).toHaveLength(1)
   })
 
   it('shows no notice and opens the gate when the application can run', async () => {
@@ -123,178 +122,29 @@ describe('the Agents section of an application that cannot run', () => {
 
     expect(wrapper.find(NOTICE).exists()).toBe(false)
     expect(lastGate()).toEqual({ phase: 'ready', isLaunchReady: true, blockingReason: null })
+    expect(node.requests().filter((request) => request === 'GET /execution-resource-configurations')).toHaveLength(1)
   })
 
-  it('shows the same notice in the Configure panel of an entered application (AC-030)', async () => {
-    const wrapper = await mountPanel(signedOut('a'), { presentation: 'panel' })
+  it('shows the same notice in the Configure panel of an entered application, with nothing to check again (AC-030)', async () => {
+    const wrapper = await mountPanel(launchViewFixture([unreadableSave()]), { presentation: 'panel' })
 
     expect(wrapper.get('[data-testid="application-launch-setup-panel"]').attributes('data-presentation')).toBe('panel')
     expect(wrapper.get('[data-testid="application-launch-readiness-title"]').text()).toBe("Lead Radar can't run yet")
-    expect(wrapper.find('[data-testid="application-launch-readiness-check-again"]').exists()).toBe(true)
+    expect(wrapper.get(NOTICE).find('button').exists()).toBe(false)
+    expect(wrapper.text()).not.toContain('Check again')
   })
 
-  it('follows a Save: a choice that runs removes the notice and opens the gate; one that does not shows its own problem (AC-003)', async () => {
-    const wrapper = await mountPanel(signedOut('a'))
+  it('follows a Save: a choice that is read removes the notice and opens the gate', async () => {
+    const wrapper = await mountPanel(launchViewFixture([unreadableSave()]))
     await wrapper.get('[data-testid="edit-model-a"]').trigger('click')
     expect(lastGate().blockingReason).toBe('Save or cancel your changes first.')
 
-    node.setLaunchView(launchViewFixture([slotViewFixture('a', 'Slot a', { issues: [{ ...signedOutIssue('a', 'claude_agent_sdk') }] })]))
-    await wrapper.get('[data-testid="application-launch-setup-save-a"]').trigger('click')
-    await flushPromises()
-    expect(wrapper.get('[data-testid="application-launch-readiness-problem"]').text()).toContain('Claude Agent SDK')
-    expect(lastGate().blockingReason).toBe("Can't run yet: Claude Agent SDK isn't signed in.")
-
-    await wrapper.get('[data-testid="edit-model-a"]').trigger('click')
     node.setLaunchView(runnable('a'))
     await wrapper.get('[data-testid="application-launch-setup-save-a"]').trigger('click')
-    await flushPromises()
-    expect(wrapper.find(NOTICE).exists()).toBe(false)
-    expect(lastGate()).toEqual({ phase: 'ready', isLaunchReady: true, blockingReason: null })
-  })
-})
-
-describe('Check again (autobyteus-55 REQ-005, AC-029)', () => {
-  beforeEach(() => {
-    document.body.innerHTML = ''
-    vi.unstubAllGlobals()
-    runtimes.fake = createFakeAgentRuntimes(vue, vi)
-    Element.prototype.scrollIntoView = vi.fn()
-  })
-
-  it('reads only the agents\' setup, takes the new readiness, and the notice goes away and Enter opens', async () => {
-    const wrapper = await mountPanel(signedOut('a'))
-    const before = node.requests().length
-    node.setLaunchView(runnable('a'))
-
-    await wrapper.get(CHECK_AGAIN).trigger('click')
-    await flushPromises()
-
-    expect(node.requests().slice(before)).toEqual(['GET /execution-resource-configurations'])
-    expect(wrapper.find(NOTICE).exists()).toBe(false)
-    expect(lastGate()).toEqual({ phase: 'ready', isLaunchReady: true, blockingReason: null })
-  })
-
-  it('keeps an agent with unsaved changes and the unsaved settings, and an agent the user left alone takes the new state', async () => {
-    const wrapper = await mountPanel(signedOut('a', 'b'))
-    await wrapper.get('[data-testid="edit-model-a"]').trigger('click')
-    await wrapper.get('#application-configuration-maxLeads').setValue('20')
-    node.setLaunchView(runnable('a', 'b'))
-    const before = node.requests().length
-
-    await wrapper.get(CHECK_AGAIN).trigger('click')
-    await flushPromises()
-
-    expect(node.requests().slice(before)).toEqual(['GET /execution-resource-configurations'])
-    expect(wrapper.find(NOTICE).exists()).toBe(false)
-    expect(wrapper.find('[data-testid="application-launch-setup-save-a"]').exists()).toBe(true)
-    expect(wrapper.find('[data-testid="application-launch-setup-save-b"]').exists()).toBe(false)
-    expect((wrapper.get('#application-configuration-maxLeads').element as HTMLInputElement).value).toBe('20')
-    expect(wrapper.find('[data-testid="application-configuration-save"]').exists()).toBe(true)
-    expect(lastGate().blockingReason).toBe('Save or cancel your changes first.')
-
-    await wrapper.get('[data-testid="application-launch-setup-reset-a"]').trigger('click')
-    expect(wrapper.find('[data-testid="application-launch-setup-save-a"]').exists()).toBe(false)
-  })
-
-  it('is busy while it reads, and a finished sign-in during that read does not start a second one', async () => {
-    const wrapper = await mountPanel(signedOut('a'))
-    let release!: () => void
-    const held = new Promise<void>((resolve) => { release = resolve })
-    const answer = node.fetch.getMockImplementation()!
-    node.fetch.mockImplementation(async (url: string, init?: RequestInit) => { await held; return answer(url, init) })
-    node.setLaunchView(runnable('a'))
-
-    await wrapper.get(CHECK_AGAIN).trigger('click')
-    await flushPromises()
-    const button = wrapper.get(CHECK_AGAIN)
-    expect(button.text()).toBe('Checking…')
-    expect(button.attributes('disabled')).toBeDefined()
-    runtimes.fake!.announceSignedIn('codex_app_server')
-    await flushPromises()
-    const launchReads = () => node.fetch.mock.calls.filter(([url]) => String(url).endsWith('/execution-resource-configurations')).length
-    expect(launchReads()).toBe(2)
-
-    release()
-    await flushPromises()
-    expect(wrapper.find(NOTICE).exists()).toBe(false)
-  })
-
-  it('adopts nothing when the read fails: the notice, the edits and the gate stay, and a plain line says so; a second try works', async () => {
-    const wrapper = await mountPanel(signedOut('a', 'b'))
-    await wrapper.get('[data-testid="edit-model-a"]').trigger('click')
-    const gateBefore = lastGate()
-    node.setLaunchView(runnable('a', 'b'))
-    node.failNext('GET /execution-resource-configurations', 'The node is busy.')
-
-    await wrapper.get(CHECK_AGAIN).trigger('click')
-    await flushPromises()
-
-    expect(wrapper.get('[data-testid="application-launch-readiness-check-failed"]').text()).toBe("Couldn't check again. Try once more in a moment.")
-    expect(wrapper.find(NOTICE).exists()).toBe(true)
-    expect(wrapper.find('[data-testid="application-launch-setup-save-a"]').exists()).toBe(true)
-    expect(lastGate()).toEqual(gateBefore)
-    expect(wrapper.text()).not.toContain('The node is busy.')
-
-    await wrapper.get(CHECK_AGAIN).trigger('click')
-    await flushPromises()
-    expect(wrapper.find(NOTICE).exists()).toBe(false)
-  })
-
-  it('drops the failed-check line once a later reading arrives (a Save that still cannot run)', async () => {
-    const wrapper = await mountPanel(signedOut('a'))
-    node.failNext('GET /execution-resource-configurations', 'The node is busy.')
-    await wrapper.get(CHECK_AGAIN).trigger('click')
-    await flushPromises()
-    expect(wrapper.find('[data-testid="application-launch-readiness-check-failed"]').exists()).toBe(true)
-
-    await wrapper.get('[data-testid="edit-model-a"]').trigger('click')
-    await wrapper.get('[data-testid="application-launch-setup-save-a"]').trigger('click')
-    await flushPromises()
-
-    expect(wrapper.find(NOTICE).exists()).toBe(true)
-    expect(wrapper.find('[data-testid="application-launch-readiness-check-failed"]').exists()).toBe(false)
-  })
-
-  it('does not undo a Save with the older reading of a check that was still running', async () => {
-    const wrapper = await mountPanel(signedOut('a'))
-    let release!: () => void
-    const held = new Promise<void>((resolve) => { release = resolve })
-    const answer = node.fetch.getMockImplementation()!
-    node.fetch.mockImplementation(async (url: string, init?: RequestInit) => {
-      if (init?.method && init.method !== 'GET') return answer(url, init)
-      await held
-      return { ok: true, status: 200, json: async () => signedOut('a') }
-    })
-
-    await wrapper.get(CHECK_AGAIN).trigger('click')
-    await wrapper.get('[data-testid="edit-model-a"]').trigger('click')
-    node.setLaunchView(runnable('a'))
-    await wrapper.get('[data-testid="application-launch-setup-save-a"]').trigger('click')
-    await flushPromises()
-    expect(wrapper.find(NOTICE).exists()).toBe(false)
-
-    release()
     await flushPromises()
 
     expect(wrapper.find(NOTICE).exists()).toBe(false)
     expect(lastGate()).toEqual({ phase: 'ready', isLaunchReady: true, blockingReason: null })
-  })
-
-  it('checks again by itself when a sign-in started in the notice finishes, and not for another runtime', async () => {
-    const wrapper = await mountPanel(signedOut('a'))
-    await flushPromises()
-    const before = node.requests().length
-    node.setLaunchView(runnable('a'))
-
-    runtimes.fake!.announceSignedIn('claude_agent_sdk')
-    await flushPromises()
-    expect(node.requests().length).toBe(before)
-
-    runtimes.fake!.announceSignedIn('codex_app_server')
-    await flushPromises()
-    expect(node.requests().slice(before)).toEqual(['GET /execution-resource-configurations'])
-    expect(wrapper.find(NOTICE).exists()).toBe(false)
-    expect(lastGate().isLaunchReady).toBe(true)
   })
 })
 
@@ -302,19 +152,8 @@ describe('an agent the node cannot read, or a saved setup it cannot read (autoby
   beforeEach(() => {
     document.body.innerHTML = ''
     vi.unstubAllGlobals()
-    runtimes.fake = createFakeAgentRuntimes(vue, vi)
     Element.prototype.scrollIntoView = vi.fn()
   })
-
-  const unreadableSave = () => ({
-    ...slotViewFixture('a', 'Lead finder', {
-      issues: [{ severity: 'blocking', scope: 'HOST_OVERRIDE', code: 'SAVED_OVERRIDE_MALFORMED', slotKey: 'a', memberAddress: null, message: SERVER_SENTENCE }] as never,
-    }),
-    savedOverride: { slotKey: 'a', launchOverride: { kind: 'AGENT', llmModelIdentifier: 'gpt-5' } },
-    savedOverrideState: 'INVALID',
-    effectiveConfiguration: null,
-    canResetToPackageDefaults: true,
-  }) as unknown as ApplicationLaunchSlotView
 
   it('says a saved setup that no longer works once, in plain words, with Reset to defaults and the reason under Enter', async () => {
     const wrapper = await mountPanel(launchViewFixture([unreadableSave()]))

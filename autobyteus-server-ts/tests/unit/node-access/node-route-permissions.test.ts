@@ -105,16 +105,17 @@ describe("route permissions", () => {
     expect(permitted(http("GET", "/rest/node-files/content"))).toEqual(["owner", "phone"]);
   });
 
-  it("NAS-68, NAS-69 (autobyteus-739): a run's computers and their screens are the owner's only; a phone is refused", () => {
-    expect(permitted(http("GET", "/rest/computers"))).toEqual(["owner"]);
-    expect(permitted(upgrade("/ws/computer-desktop"))).toEqual(["owner"]);
-    expect(PHONE_WEBSOCKET_ROUTES.has("/ws/computer-desktop")).toBe(false);
+  it("NAS-68, NAS-69 (autobyteus-739, autobyteus-996): the list of computers and a computer's screen are the owner's and a phone's", () => {
+    expect(permitted(http("GET", "/rest/computers"))).toEqual(["owner", "phone"]);
+    expect(permitted(upgrade("/ws/computer-desktop"))).toEqual(["owner", "phone"]);
     expect(permitted(upgrade("/ws/node-desktop"))).toEqual(["owner", "phone"]);
   });
 
-  it("NAS-77, NAS-78 (autobyteus-808 C-E): the user's computers, the Shared folders list and the Computer Engine's restart are the owner's only; a phone or peer is refused", () => {
+  it("NAS-77, NAS-78 (autobyteus-808 C-E, autobyteus-996): a phone starts a computer that stays; creating, stopping, editing, deleting and closing one, its access code, the Shared folders list and the Computer Engine's restart are the owner's only", () => {
+    expect(permitted(http("POST", "/rest/computers/:computerId/start"))).toEqual(["owner", "phone"]);
     for (const [method, route] of [
-      ["POST", "/rest/computers"], ["POST", "/rest/computers/:computerId/start"], ["PATCH", "/rest/computers/:computerId"],
+      ["POST", "/rest/computers"], ["POST", "/rest/computers/:computerId/stop"], ["POST", "/rest/computers/:computerId/restart"],
+      ["POST", "/rest/computers/:computerId/close"], ["PATCH", "/rest/computers/:computerId"],
       ["DELETE", "/rest/computers/:computerId"], ["POST", "/rest/computers/:computerId/access-code"],
       ["GET", "/rest/shared-folders"], ["POST", "/rest/shared-folders/added"], ["PATCH", "/rest/shared-folders/added/:name"],
       ["PUT", "/rest/shared-folders/autobyteus-shared"], ["POST", "/rest/computer-engine/restart"],
@@ -123,12 +124,13 @@ describe("route permissions", () => {
     }
   });
 
-  it("NAS-70, NAS-71 (autobyteus-986): an application page's computer list and computer screens are the owner's and a phone's; no other computer route is a phone's", () => {
+  it("NAS-70, NAS-71 (autobyteus-986, autobyteus-996): an application page's computer list and computer screens are the owner's and a phone's; a phone's computer routes are these and the Computers view's three", () => {
     expect(permitted(http("GET", "/rest/application-pages/:applicationId/:pageToken/computers"))).toEqual(["owner", "phone"]);
     const screen = "/ws/application-pages/:applicationId/:pageToken/computers/:computerId/desktop";
     expect(permitted(upgrade(screen))).toEqual(["owner", "phone"]);
     const computerRoutes = [...PHONE_REST_ROUTES, ...PHONE_WEBSOCKET_ROUTES].filter((route) => route.includes("computer"));
-    expect(computerRoutes).toEqual(["GET /rest/application-pages/:applicationId/:pageToken/computers", screen]);
+    expect(computerRoutes).toEqual(["GET /rest/application-pages/:applicationId/:pageToken/computers",
+      "GET /rest/computers", "POST /rest/computers/:computerId/start", "/ws/computer-desktop", screen]);
     // A page creates and removes computers through its backend only: no phone route for another method on the list.
     expect(permitted(http("DELETE", "/rest/application-pages/:applicationId/:pageToken/computers"))).toEqual(["owner"]);
     expect(permitted(http("POST", "/rest/application-pages/:applicationId/:pageToken/computers"))).toEqual(["owner"]);

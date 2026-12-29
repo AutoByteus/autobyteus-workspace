@@ -1,0 +1,27 @@
+Check: IMP-14
+Command: pnpm test:e2e:mobile-demo (stops at the crawl), then node tests/e2e/phone/mobile-demo-{sheets,upload,final}-probe.mjs (in autobyteus-web, on the IMP-13 demo build)
+Commit: 08f12bb57a
+Environment: macOS 26 (arm64), Node v22.23.1, pnpm 10.28.2, headless Chrome
+Date: 2026-12-29
+
+mobile-demo-crawl iphone-440x956: 18 findings, 0 errors
+mobile-demo-crawl ipad-portrait-820x1180: 18 findings, 0 errors
+mobile-demo-crawl ipad-landscape-1180x820: 11 findings, 0 errors
+exit 1
+mobile-demo-sheets iphone-440x956: 0 findings, 0 errors
+mobile-demo-sheets ipad-portrait-820x1180: 0 findings, 0 errors
+mobile-demo-sheets ipad-landscape-1180x820: 0 findings, 0 errors
+mobile-demo-upload iphone-440x956: 0 findings, 0 errors
+mobile-demo-upload ipad-portrait-820x1180: 0 findings, 0 errors
+mobile-demo-upload ipad-landscape-1180x820: 0 findings, 0 errors
+mobile-demo-final iphone-440x956: 0 findings, 0 errors
+mobile-demo-final ipad-portrait-820x1180: 0 findings, 0 errors
+mobile-demo-final ipad-landscape-1180x820: 0 findings, 0 errors
+
+The crawl findings by kind (from mobile-demo-crawl.json):
+iphone-440x956 {"error word can't": 11, 'short screen: Messages No messages yet': 6, 'short screen: Activity write_file launch/checklist.md': 1} | views: ['Activity', 'Messages', 'conversation']
+ipad-portrait-820x1180 {"error word can't": 11, 'short screen: Messages No messages yet': 6, 'short screen: Activity write_file launch/checklist.md': 1} | views: ['Activity', 'Messages', 'conversation']
+ipad-landscape-1180x820 {"error word can't": 11} | views: ['conversation']
+
+The flagged word is in autobyteus-web/demo/world/conversations.ts:38 (since 9b1991be88, 2026-11-30):
+  "... or need something you can't get yourself, tell that agent using send_message_to ..."

@@ -22,9 +22,9 @@
  * - DSK-03 (AC-004, SCN-A2): two computers, real time, real idle sweep: one only watched (a View stream open all along)
  *   is removed after the idle time and its stream ends 4502; one the user types into in Control every 70 s outlives the
  *   idle time, then is removed once the typing stops. Folders stay.
- * - DSK-04 (data-contract §2.1, QR-003): a paired phone is refused `GET /rest/computers` and the stream (403
- *   NODE_ROUTE_NOT_PERMITTED); a removed or unknown computer's stream closes 4404; a fifth desktop stream on the node
- *   closes 4429.
+ * - DSK-04 (data-contract §2.1, QR-003; autobyteus-996): a paired phone reads the run's computer in
+ *   `GET /rest/computers` and watches its screen over the stream; a removed or unknown computer's stream closes 4404;
+ *   a fifth desktop stream on the node closes 4429.
  * - DSK-05 (AC-004 limit, SCN-A1): four runs create a computer at the same moment, all ready; a fifth run's is refused
  *   `COMPUTER_LIMIT_REACHED` with nothing created; each creator destroys its own.
  * - DSK-06 (AC-004 delegated work, SCN-A3; vault and node image): a computer with AutoByteus, paired as a computer peer
@@ -348,7 +348,7 @@ describe.skipIf(!READY)("a computer's screen and lifetime through the node's rea
     expect(folders).toEqual([true, true]);
   }, CASE_TIMEOUT);
 
-  it("DSK-04: a phone is refused; a removed or unknown computer closes 4404; a fifth desktop stream closes 4429", async () => {
+  it("DSK-04: a phone lists and watches the computer; a removed or unknown computer closes 4404; a fifth desktop stream closes 4429", async () => {
     const run = await evaluatorRun();
     const made = await callTool(run, "create_computer", {});
     expect(made.ok, `${made.code}: ${made.message}`).toBe(true);
@@ -364,7 +364,10 @@ describe.skipIf(!READY)("a computer's screen and lifetime through the node's rea
     const phone = (await exchange.json() as Json).credential as string;
     expect(typeof phone).toBe("string");
     const phoneList = await listFor(run, { authorization: `Bearer ${phone}` });
-    const phoneStream = await openRfb(streamUrl(id, "view", phone)).then(() => ({ opened: true }), (error) => ({ opened: false, status: error.status ?? null, closeCode: error.closeCode ?? null }));
+    const watched = await openRfb(streamUrl(id, "view", phone));
+    const phoneStream = { width: watched.width, height: watched.height };
+    watched.close();
+    await watched.closed;
     // Five desktop streams on the node: the fifth is refused.
     const viewers: Rfb[] = [];
     for (let i = 0; i < 4; i += 1) viewers.push(await openRfb(streamUrl(id, "view")));
@@ -374,10 +377,9 @@ describe.skipIf(!READY)("a computer's screen and lifetime through the node's rea
     expect((await callTool(run, "destroy_computer", { computerId: id })).ok).toBe(true);
     created.delete(id);
     const removed = await openRfb(streamUrl(id, "view")).then((r) => r.closed, (error) => ({ code: error.closeCode ?? null, reason: String(error.message) }));
-    evidence("DSK-04", { phoneList: { status: phoneList.status, code: phoneList.body?.code ?? null }, phoneStream, fifthViewer: fifth, unknownComputer: unknown, removedComputer: removed });
-    expect(phoneList).toMatchObject({ status: 403, body: { code: "NODE_ROUTE_NOT_PERMITTED" } });
-    expect(phoneStream.opened).toBe(false);
-    expect([403, 4403]).toContain((phoneStream as Json).status ?? (phoneStream as Json).closeCode);
+    evidence("DSK-04", { phoneList, phoneStream, fifthViewer: fifth, unknownComputer: unknown, removedComputer: removed });
+    expect(phoneList).toMatchObject({ status: 200, body: { computers: [{ computerId: id, state: "ready" }] } });
+    expect(phoneStream.width).toBeGreaterThan(0);
     expect(fifth.code).toBe(4429);
     expect(unknown.code).toBe(4404);
     expect(removed.code).toBe(4404);

@@ -1,0 +1,9 @@
+Check: IMP-05-removed
+Command: (cd .)  bash -c git grep -n -E "agentRunCollaborationChildHydration|hydrateAgentRunCollaborationChild|NATIVE_INPUT_CAPTURE_DIR" -- autobyteus-web test-support/native-input-history; status=$?; test $status = 1 && echo "No references"
+Commit: 93aca71e84
+Node: v22.23.1  Load: 43.95 67.83 101.91
+Tue Dec 29 10:43:53 CET 2026
+Environment: macOS arm64; clean env, temporary HOME (probes/check.sh)
+No references
+exit 0
+Tue Dec 29 10:43:54 CET 2026

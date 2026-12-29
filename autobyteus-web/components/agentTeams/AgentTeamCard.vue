@@ -77,6 +77,7 @@
 import DefinitionLoadIssueBadge from '~/components/definitions/DefinitionLoadIssueBadge.vue';
 import { computed, toRefs } from 'vue';
 import { useLocalization } from '~/composables/useLocalization';
+import { useApplicationStore } from '~/stores/applicationStore';
 import type { AgentTeamDefinition } from '~/stores/agentTeamDefinitionStore';
 import { formatApplicationOwnershipLabel } from '~/utils/definitionOwnership';
 import DefinitionAvatar from '~/components/common/DefinitionAvatar.vue';
@@ -89,6 +90,7 @@ defineEmits(['view-details', 'run-team']);
 
 const { teamDef } = toRefs(props);
 const { t } = useLocalization();
+const applicationStore = useApplicationStore();
 
 const MAX_MEMBER_PREVIEW = 4;
 
@@ -105,7 +107,7 @@ const ownershipScope = computed(() => teamDef.value.ownershipScope ?? 'SHARED');
 const isApplicationOwned = computed(() => ownershipScope.value === 'APPLICATION_OWNED');
 const ownershipBadge = computed(() => (isApplicationOwned.value ? 'Application-owned' : ''));
 const applicationLabel = computed(() =>
-  isApplicationOwned.value ? formatApplicationOwnershipLabel(teamDef.value) : '',
+  isApplicationOwned.value ? formatApplicationOwnershipLabel(teamDef.value, applicationStore.nameOf) : '',
 );
 
 const avatarInitials = computed(() => {

@@ -9,7 +9,6 @@ import { useApplicationConfiguration } from '~/composables/useApplicationConfigu
 import { useLocalization } from '~/composables/useLocalization'
 import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore'
 import {
-  adoptCheckedLaunchView,
   buildDraftFromView,
   buildLaunchProfile,
   hasUnsavedDraftChanges,
@@ -126,30 +125,6 @@ export const useApplicationLaunchSetup = (input: {
     }
   }
 
-  /** autobyteus-55 "Check again": re-reads only the agents' setup, keeping unsaved changes and the settings; a failed read adopts nothing. */
-  const checking = ref(false)
-  const checkFailed = ref(false)
-  watch(launchReadiness, () => { checkFailed.value = false }) // a newer reading (load, save, reset) supersedes a failed check
-  const checkAgain = async (): Promise<void> => {
-    if (checking.value) return
-    checking.value = true
-    checkFailed.value = false
-    const readingBefore = launchReadiness.value
-    try {
-      const next = await fetchJson<ApplicationLaunchConfigurationView>(slotsPath())
-      if (launchReadiness.value !== readingBefore) return // a save or reset answered meanwhile: its reading is the newer one
-      const adopted = adoptCheckedLaunchView({ views: configurationViews.value, drafts: drafts.value, next: next.slots })
-      configurationViews.value = adopted.views
-      drafts.value = adopted.drafts
-      launchReadiness.value = next.readiness
-      defaultWorkspaceRootPath.value = next.defaultWorkspaceRootPath
-    } catch {
-      checkFailed.value = true
-    } finally {
-      checking.value = false
-    }
-  }
-
   const updateDraft = (slotKey: string, draft: ApplicationSlotDraft): void => {
     if (!drafts.value[slotKey]) return
     drafts.value = { ...drafts.value, [slotKey]: draft }
@@ -243,7 +218,7 @@ export const useApplicationLaunchSetup = (input: {
 
   return reactive({
     configuration, loading, loadError, configurationViews, defaultWorkspaceRootPath, drafts,
-    slotReadinessByKey, saveMessages, saveErrors, notice, gateState, checking, checkFailed,
-    load, checkAgain, updateDraft, updateSlotReadiness, resetDraft, isSaving, isSlotDirty, saveSlot, resetPackageDefaults, saveAll,
+    slotReadinessByKey, saveMessages, saveErrors, notice, gateState,
+    load, updateDraft, updateSlotReadiness, resetDraft, isSaving, isSlotDirty, saveSlot, resetPackageDefaults, saveAll,
   })
 }

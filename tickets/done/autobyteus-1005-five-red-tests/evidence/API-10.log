@@ -1,0 +1,9 @@
+API-10 | Tue Dec 29 13:52:56 CET 2026 | 096d01cdf5 | Darwin arm64 Node v22.23.1 pnpm 10.28.2 | E1
+pnpm test:native-input-history --maxWorkers=1
+ ✓ ../test-support/native-input-history/native-accepted-input-history.integration.test.ts (2 tests) 12892ms
+   ✓ native accepted input, held and queued, on a page of its run > a run’s own page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once  6463ms
+   ✓ native accepted input, held and queued, on a page of its run > a Team member’s page: held A and queued B show once each however often it is opened, and a new C consumes A, B and C once  6428ms
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Duration  24.90s (transform 7.12s, setup 6.54s, collect 5.02s, tests 12.89s, environment 183ms, prepare 122ms)
+Exit: 0

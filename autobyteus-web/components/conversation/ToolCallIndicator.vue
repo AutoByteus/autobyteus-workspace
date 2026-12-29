@@ -57,11 +57,12 @@
             v-if="openComputerId"
             data-testid="tool-card-open-computer"
             class="px-2 py-1 bg-blue-500 hover:bg-blue-600 text-white rounded text-xs font-medium transition-colors"
+            :aria-label="$t('workspace.components.conversation.ToolCallIndicator.open_computer')"
             @click.stop="openComputerFromCard"
             @keydown.enter.stop
             @keydown.space.stop
           >
-            {{ $t('workspace.components.conversation.ToolCallIndicator.open_computer') }}
+            {{ $t('workspace.components.conversation.ToolCallIndicator.open') }}
           </button>
 
           <Icon
@@ -85,6 +86,8 @@ import { Icon } from '@iconify/vue';
 import { useActiveContextStore } from '~/stores/activeContextStore';
 import { useRightSideTabs } from '~/composables/useRightSideTabs';
 import { useComputerFocus } from '~/composables/useComputerFocus';
+import { useMobileNavigation } from '~/composables/mobile/useMobileNavigation';
+import { useRemoteRun } from '~/composables/remoteRuns/useRemoteRun';
 import { useWorkspaceToolReveal } from '~/composables/layout/useWorkspaceToolReveal';
 import { isMobileRemoteAccessRuntime } from '~/utils/remoteAccess/mobileRuntime';
 import { useAgentActivityStore } from '~/stores/agentActivityStore';
@@ -102,14 +105,22 @@ const activityStore = useAgentActivityStore();
 const { openComputer } = useComputerFocus();
 // Taken in setup: the shell's reveal (it opens a hidden right panel) is injected.
 const revealTool = useWorkspaceToolReveal();
-/** Open computer (autobyteus-739): the phone has no Computers view (FU-739-05). */
-const openComputerId = computed(() => (props.presentation.action?.kind === 'open-computer' && !isMobileRemoteAccessRuntime()
+/**
+ * Open computer (autobyteus-739): on the desktop in the Computers tab, on the phone in its viewer (autobyteus-996). The
+ * phone does not offer it for a run on another node, whose computers are not on this one.
+ */
+const phone = isMobileRemoteAccessRuntime();
+// Taken in setup: the phone's navigation reads the route through `inject`.
+const phoneNavigation = phone ? useMobileNavigation() : null;
+const remoteRun = phone ? useRemoteRun(() => activeContextStore.activeWorkspaceTarget?.context?.state?.runId) : null;
+const openComputerId = computed(() => (props.presentation.action?.kind === 'open-computer' && !remoteRun?.value
   ? props.presentation.action.computerId
   : null));
 const openComputerFromCard = () => {
   const computerId = openComputerId.value;
   if (!computerId) return;
-  void openComputer(computerId, (tab) => (revealTool ? revealTool(tab) : setActiveTab(tab)));
+  if (phoneNavigation) void phoneNavigation.openComputer(computerId);
+  else void openComputer(computerId, (tab) => (revealTool ? revealTool(tab) : setActiveTab(tab)));
 };
 
 /** The status a card key stands for; its icon and tone come from the Activity's presentation (one owner). */

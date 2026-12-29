@@ -1,8 +1,7 @@
 /**
  * Settings → Agent Runtimes: Update is refused while that runtime's agents run, counting standalone agents and the
- * members of an Application's team (AC-004, DEC-003, SR-011/AR-008); and Application launch readiness for Codex and
- * Claude keeps its rules and reason texts now that it reads sign-in through `AgentRuntimeSignInReader`
- * (ticket runtime-lifecycle-review).
+ * members of an Application's team (AC-004, DEC-003, SR-011/AR-008); and an Application's setup reads runnable with
+ * Codex or Claude signed out, without asking either (autobyteus-68).
  *
  * Real studio server over HTTP. The Brief Studio sample application (its importable package, built by
  * `pnpm -C autobyteus-server-ts test:integration:prepare`) is imported through GraphQL, its launch settings are
@@ -35,7 +34,7 @@ const CODEX = "codex_app_server";
 const CLAUDE = "claude_agent_sdk";
 const MODEL = "gpt-5.6-luna";
 
-describe("Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs)", () => {
+describe("Agent Runtimes running-agent count, and Application setups that ask no runtime (real studio server, Brief Studio, scripted CLIs)", () => {
   const states = fakeRuntimeState(fake.stateDir);
   let fastify: FastifyInstance;
   let closeKeys: (() => Promise<void>) | undefined;
@@ -97,6 +96,9 @@ describe("Agent Runtimes running-agent count and Application launch readiness (r
     return response.body as { readiness: { status: string; issues: Array<{ code: string; message: string }> }; slots: any[] };
   };
 
+  /** Every start of a scripted runtime program that is more than a version read, as `<runtime> <args>`. */
+  const runtimeAsks = () => (states.read("cli-calls.log") ?? "").split("\n").filter(Boolean)
+    .map((line) => line.split(" ").slice(2).join(" ")).filter((call) => !call.endsWith("--version"));
   const threadStarts = () => (states.read("app-server-requests.log") ?? "").split("\n").filter((method) => method === "thread/start").length;
   const encodedId = () => encodeURIComponent(applicationId);
   let agentDefinitionId = "";
@@ -114,33 +116,28 @@ describe("Agent Runtimes running-agent count and Application launch readiness (r
     expect(result.success, result.message).toBe(true);
   };
 
-  it("RA-01 Application launch readiness for Codex keeps its rule and reason text through the sign-in reader (SCN-A3)", async () => {
+  it("RA-01 with Codex signed out, Brief Studio's setup reads runnable and reading it asks no runtime (autobyteus-68)", async () => {
     const apps = await gql(`{ listApplications { id localApplicationId } }`);
     applicationId = apps.listApplications.find((app: any) => app.localApplicationId === "brief-studio").id;
     const ensured = await rest("POST", `/applications/${encodedId()}/backend/ensure-ready`);
     expect(ensured.status, JSON.stringify(ensured.body)).toBe(200);
     expect(ensured.body.state).toBe("ready");
 
-    // Brief Studio's drafting team defaults to Codex: signed in → runnable.
-    const signedIn = await view();
-    expect(signedIn.slots[0].effectiveConfiguration.teamScopes[0]).toMatchObject({ runtimeKind: CODEX, llmModelIdentifier: MODEL });
-    expect(signedIn.readiness).toEqual({ status: "RUNNABLE", issues: [] });
-
+    // Brief Studio's drafting team defaults to Codex.
     states.set("codex-account", "signedOut");
+    const before = runtimeAsks();
     const signedOut = await view();
-    expect(signedOut.readiness.status).toBe("HOST_REQUIREMENT_MISSING");
-    expect(signedOut.readiness.issues.map((entry: any) => [entry.code, entry.memberAddress, entry.message])).toEqual(["/", "/researcher", "/writer"].map((address) =>
-      ["RUNTIME_AUTHENTICATION_UNAVAILABLE", address, "Codex App Server authentication is unavailable: no logged-in account."]));
-
-    // DEC-008's state (no OpenAI sign-in required) stays launchable, as before.
-    states.set("codex-account", "notRequired");
-    expect((await view()).readiness).toEqual({ status: "RUNNABLE", issues: [] });
+    expect(signedOut.slots[0].effectiveConfiguration.teamScopes[0]).toMatchObject({ runtimeKind: CODEX, llmModelIdentifier: MODEL });
+    expect(signedOut.readiness).toEqual({ status: "RUNNABLE", issues: [] });
+    expect(runtimeAsks()).toEqual(before);
     states.set("codex-account", "signedIn");
   }, 120_000);
 
-  it("RA-02 Application launch readiness for Claude: signed out (JSON + exit 1) keeps today's reason, signed in is runnable", async () => {
+  it("RA-02 with Claude chosen and signed out, the save is accepted, the setup reads runnable and Claude is not started (autobyteus-68)", async () => {
     const current = await view();
     const leaves = current.slots[0].effectiveConfiguration.leaves as Array<{ memberAddress: string; displayName: string; agentDefinitionId: string }>;
+    states.set("claude-account", "signedOut");
+    const before = runtimeAsks();
     const put = await rest("PUT", `/applications/${encodedId()}/execution-resource-configurations/draftingTeam`, {
       launchOverride: {
         kind: "AGENT_TEAM",
@@ -150,16 +147,11 @@ describe("Agent Runtimes running-agent count and Application launch readiness (r
     });
     expect(put.status, JSON.stringify(put.body).slice(0, 2000)).toBe(200);
 
-    states.set("claude-account", "signedOut");
     const signedOut = await view();
     expect(signedOut.slots[0].effectiveConfiguration.teamScopes[0].runtimeKind).toBe(CLAUDE);
-    expect(signedOut.readiness.status).toBe("HOST_REQUIREMENT_MISSING");
-    // Today's text for a signed-out Claude: the empty stderr after the prefix (base adapter `describeFailure`).
-    expect(new Set(signedOut.readiness.issues.map((entry: any) => `${entry.code}|${entry.message}`)))
-      .toEqual(new Set(["RUNTIME_AUTHENTICATION_UNAVAILABLE|Claude Agent SDK authentication is unavailable: "]));
-
+    expect(signedOut.readiness).toEqual({ status: "RUNNABLE", issues: [] });
+    expect(runtimeAsks()).toEqual(before);
     states.set("claude-account", "signedIn");
-    expect((await view()).readiness).toEqual({ status: "RUNNABLE", issues: [] });
 
     const removed = await rest("DELETE", `/applications/${encodedId()}/execution-resource-configurations/draftingTeam`);
     expect(removed.status).toBe(200);

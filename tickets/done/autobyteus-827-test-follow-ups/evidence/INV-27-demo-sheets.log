@@ -1,0 +1,10 @@
+Check: INV-27-demo-sheets
+Command: (cd autobyteus-web)  node tests/e2e/phone/mobile-demo-sheets-probe.mjs
+Commit: 1b88350f44
+Node: v22.23.1  Load: 132.34 151.40 164.61
+Tue Dec 29 10:20:15 CET 2026
+mobile-demo-sheets iphone-440x956: 0 findings, 0 errors
+mobile-demo-sheets ipad-portrait-820x1180: 0 findings, 0 errors
+mobile-demo-sheets ipad-landscape-1180x820: 0 findings, 0 errors
+exit 0
+Tue Dec 29 10:21:45 CET 2026

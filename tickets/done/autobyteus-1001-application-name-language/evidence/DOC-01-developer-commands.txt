@@ -1,0 +1,75 @@
+# case: DOC-01 the documented example through the developer command line
+# command: below (project made by 'autobyteus-app create'; the documented name, description and translations set in application.json)
+# commit: b0404a0b01 (devkit and desktop app built from a fresh clone; the built SDK packages linked as the project's dependencies)
+# environment: Darwin 25.6.0 arm64, Node v22.23.1, env -i with PATH HOME TMPDIR
+# date: 2026-12-29 09:56 CET
+## application.json
+{
+  "manifestVersion": "5",
+  "id": "garden-planner",
+  "name": "Garden Planner",
+  "description": "Plan your beds.",
+  "icon": "ui/icon.svg",
+  "ui": {
+    "entryHtml": "ui/index.html",
+    "frontendSdkContractVersion": "7"
+  },
+  "backend": {
+    "bundleManifest": "backend/bundle.json"
+  },
+  "executionResourceSlots": [],
+  "agentTools": [],
+  "translations": {
+    "zh-CN": {
+      "name": "花园规划",
+      "description": "规划你的花圃。"
+    }
+  }
+}
+$ autobyteus-app pack --project-root /private/tmp/api1001.eMXzql/doc/garden
+Generated importable package at /private/tmp/api1001.eMXzql/doc/garden/dist/importable-package
+Generated application root at /private/tmp/api1001.eMXzql/doc/garden/dist/importable-package/applications/garden-planner
+exit 0
+$ autobyteus-app validate --package-root /private/tmp/api1001.eMXzql/doc/garden/dist/importable-package --autobyteus /private/tmp/api1001.eMXzql/clone/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app
+Using AutoByteus 1.5.22-beta.4 at /private/tmp/api1001.eMXzql/clone/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app
+AgentFactory (Singleton) initialized.
+Package is valid: /private/tmp/api1001.eMXzql/doc/garden/dist/importable-package
+exit 0
+$ autobyteus-app release --project-root /private/tmp/api1001.eMXzql/doc/garden
+Wrote dist/garden-planner-0.1.0.tar.gz (20 KB)
+sha256 18af7dc7eed21edfc13e35ca567d58f8c33425b4bf8f80b8ed8bb86bb3a46552
+
+Listing entry:
+{
+  "id": "<publisher>/garden-planner",
+  "name": "Garden Planner",
+  "description": "Plan your beds.",
+  "publisher": "<publisher>",
+  "version": "0.1.0",
+  "translations": {
+    "zh-CN": {
+      "name": "花园规划",
+      "description": "规划你的花圃。"
+    }
+  },
+  "requires": {
+    "manifestVersion": "5",
+    "frontendSdkContractVersion": "7",
+    "backendDefinitionContractVersion": "7"
+  },
+  "packageUrl": "https://<where you upload garden-planner-0.1.0.tar.gz>",
+  "sha256": "18af7dc7eed21edfc13e35ca567d58f8c33425b4bf8f80b8ed8bb86bb3a46552"
+}
+
+Replace <publisher> and packageUrl, upload the file where packageUrl points (for example a GitHub release), then submit the entry to a listing.
+exit 0
+## the same project with the key written zh-cn
+$ autobyteus-app pack --project-root /private/tmp/api1001.eMXzql/doc/garden
+Generated package failed validation: translations has the key 'zh-cn': use the language tag 'zh-CN'.
+exit 1
+## 'validate' without --autobyteus picked the installed app, which does not have this feature (an older version):
+$ autobyteus-app validate --package-root /private/tmp/api1001.eMXzql/doc/garden/dist/importable-package
+Using AutoByteus 1.5.22-beta.4 at /Applications/AutoByteus.app
+AgentFactory (Singleton) initialized.
+Standalone application 'garden-planner' is invalid: Application manifest contains unsupported key 'translations'.
+exit 1

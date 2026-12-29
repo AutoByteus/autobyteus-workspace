@@ -1,0 +1,25 @@
+// TEMPORARY (autobyteus-996 API/E2E): calls the journey node's control routes and keeps the IDs in journey.json.
+// Usage: node ctl.mjs run <label> | make <key> <run label> <json args> | get <route> [key=value]...
+import fs from 'node:fs';
+const stack = '/private/tmp/a996-api/stack';
+const info = JSON.parse(fs.readFileSync(`${stack}/stack-info.json`, 'utf8'));
+const file = `${stack}/journey.json`;
+const journey = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : {};
+const call = async (route, params = {}) => (await fetch(`http://127.0.0.1:${info.controlPort}${route}?${new URLSearchParams(params)}`, { signal: AbortSignal.timeout(280_000) })).json();
+const [verb, ...rest] = process.argv.slice(2);
+const stamp = () => new Date().toISOString();
+if (verb === 'run') {
+  const [label] = rest;
+  const answer = await call('/run-new', { label });
+  journey.runs = { ...(journey.runs ?? {}), [label]: answer.runId };
+  console.log(stamp(), 'run', label, JSON.stringify(answer));
+} else if (verb === 'make') {
+  const [key, run, args] = rest;
+  const answer = await call('/turn', { run, tool: 'create_computer', args });
+  if (answer.result?.computerId) journey[key] = answer.result.computerId;
+  console.log(stamp(), key, 'create_computer', args, JSON.stringify({ ok: answer.ok, id: answer.result?.computerId, error: answer.error, completed: answer.completed }));
+} else {
+  const [route, ...pairs] = rest;
+  console.log(stamp(), route, JSON.stringify(await call(route, Object.fromEntries(pairs.map((p) => [p.slice(0, p.indexOf('=')), p.slice(p.indexOf('=') + 1)])))));
+}
+fs.writeFileSync(file, JSON.stringify(journey));

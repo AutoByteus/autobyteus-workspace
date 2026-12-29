@@ -4,7 +4,6 @@ import type {
   ApplicationEffectiveLeafLaunchProfile,
   ApplicationEffectiveTeamLaunchProfile,
   ApplicationLaunchIssue,
-  ApplicationLaunchIssueCause,
 } from "@autobyteus/application-sdk-contracts";
 import { CurrentModelSelectionRequiredError } from "autobyteus-ts/llm/index.js";
 import type { ModelCatalogService } from "../../llm-management/services/model-catalog-service.js";
@@ -31,16 +30,12 @@ export type EffectiveLaunchSubject =
   | ApplicationEffectiveTeamLaunchProfile
   | ApplicationEffectiveLeafLaunchProfile;
 
-/**
- * The one builder of a `HOST_CAPABILITY` issue, for the validator and the current-model-selection guard. `cause` says what
- * is missing when the caller can tell (the contract's `ApplicationLaunchIssue.cause`); omitted, the issue carries none.
- */
+/** The one builder of a `HOST_CAPABILITY` issue, for the validator and the current-model-selection guard. */
 export const hostCapabilityIssue = (
   configuration: ApplicationEffectiveLaunchConfiguration,
   subject: EffectiveLaunchSubject,
   code: ApplicationLaunchIssue["code"],
   message: string,
-  cause?: ApplicationLaunchIssueCause,
 ): ApplicationLaunchIssue => ({
   severity: "blocking",
   scope: "HOST_CAPABILITY",
@@ -48,9 +43,12 @@ export const hostCapabilityIssue = (
   slotKey: configuration.slotKey,
   memberAddress: "memberAddress" in subject ? subject.memberAddress : subject.teamAddress,
   message,
-  ...(cause ? { cause } : {}),
 });
 
+/**
+ * Whether this computer's runtimes can run an entry's agents now. Asked at the standalone host's start only
+ * (`ApplicationDefinitionRuntimeReadiness`): that host has no Settings page where a person could put it right.
+ */
 export class ApplicationLaunchHostCapabilityValidator {
   constructor(private readonly dependencies: {
     runtimeAvailabilityService: RuntimeAvailabilityReader;
@@ -79,7 +77,6 @@ export class ApplicationLaunchHostCapabilityValidator {
           leaf,
           "RUNTIME_UNAVAILABLE",
           `Runtime '${leaf.runtimeKind}' is not registered for '${this.describeLeaf(leaf)}'.`,
-          { kind: "RUNTIME_NOT_AVAILABLE", runtimeKind: leaf.runtimeKind },
         ));
         continue;
       }
@@ -93,7 +90,6 @@ export class ApplicationLaunchHostCapabilityValidator {
           "RUNTIME_AUTHENTICATION_UNAVAILABLE",
           availability.reason
             ?? `Authentication is unavailable for ${agentRuntimeName(runtimeKind)}.`,
-          { kind: "SIGN_IN_REQUIRED", runtimeKind },
         ));
         continue;
       }
@@ -104,7 +100,6 @@ export class ApplicationLaunchHostCapabilityValidator {
           "RUNTIME_UNAVAILABLE",
           availability.reason
             ?? `${agentRuntimeName(leaf.runtimeKind)} is unavailable for '${this.describeLeaf(leaf)}'.`,
-          { kind: "RUNTIME_NOT_AVAILABLE", runtimeKind },
         ));
         continue;
       }
@@ -128,7 +123,6 @@ export class ApplicationLaunchHostCapabilityValidator {
             ? "CURRENT_MODEL_SELECTION_REQUIRED"
             : "MODEL_UNAVAILABLE",
           error.message,
-          { kind: "MODEL_NOT_OFFERED", runtimeKind },
         ));
         continue;
       }
@@ -138,7 +132,6 @@ export class ApplicationLaunchHostCapabilityValidator {
         models = await this.dependencies.modelCatalogService.resolveExactCurrentLlmModel(runtimeKind, leaf.llmModelIdentifier);
       } catch (error) {
         const failure = error instanceof Error ? error : new Error(String(error));
-        // No cause: the list may be unreadable because of a sign-in, the network or the CLI; the client says "can't use it".
         issues.push(hostCapabilityIssue(
           configuration,
           leaf,
@@ -158,7 +151,6 @@ export class ApplicationLaunchHostCapabilityValidator {
           leaf,
           "MODEL_UNAVAILABLE",
           modelNotOfferedText({ llmModelIdentifier: leaf.llmModelIdentifier, runtimeKind, scopeAddress: this.describeLeaf(leaf) }),
-          { kind: "MODEL_NOT_OFFERED", runtimeKind },
         ));
         continue;
       }
@@ -194,11 +186,6 @@ export class ApplicationLaunchHostCapabilityValidator {
           "RUNTIME_AUTHENTICATION_UNAVAILABLE",
           credential.reason
             ?? `Authentication is unavailable for ${agentRuntimeName(runtimeKind)}.`,
-          credential.missing?.kind === "SIGN_IN"
-            ? { kind: "SIGN_IN_REQUIRED", runtimeKind }
-            : credential.missing?.kind === "API_KEY"
-              ? { kind: "API_KEY_REQUIRED", runtimeKind, providerName: credential.missing.providerName }
-              : undefined,
         ));
       }
     }

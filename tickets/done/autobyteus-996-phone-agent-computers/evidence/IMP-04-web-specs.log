@@ -1,0 +1,10 @@
+Check: IMP-04
+Command: NUXT_TEST=true pnpm exec vitest run components/mobile composables/mobile components/conversation components/workspace/tools stores/__tests__/computers demo composables/__tests__/computers localization (in autobyteus-web)
+Commit: tree of aec0f19ceb (run before the commit, sources unchanged since)
+Environment: macOS 26 (arm64), Node v22.23.1, pnpm 10.28.2
+Date: 2026-12-29
+
+1103: Test Files  104 passed (104)
+1104:      Tests  1025 passed (1025)
+1105:   Start at  06:28:25
+1106:   Duration  49.52s (transform 11.05s, setup 340.01s, collect 30.15s, tests 13.48s, environment 22.37s, prepare 13.54s)

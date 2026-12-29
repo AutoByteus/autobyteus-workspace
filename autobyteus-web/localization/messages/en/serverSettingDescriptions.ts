@@ -27,6 +27,7 @@ const serverSettingDescriptionMessages = {
   "settings.server.description.AUTOBYTEUS_TASK_EXECUTION_IDLE_SHUTDOWN_GRACE_MS": "Milliseconds a delegated agent or team may stay quiet before it is shut down. A message to its run ID restores it with its conversation. Default: 600000 (10 minutes); allowed range 60000 to 86400000.",
   "settings.server.description.AUTOBYTEUS_RECEIVED_FILE_MAX_MB": "Largest file this node accepts from another node with a message or delegation, in MiB. Applies to the next file. Default: 2048 (2 GiB); allowed range 1 to 4096.",
   "settings.server.description.AUTOBYTEUS_MODEL_ROUTING_ENABLED": "Model Routing: the node's Model Router proposes a runtime, model and settings for delegated agents that have no usable default, and for a run whose runtime reached its usage limit (true/false). Default: off until you turn it on; on where a router model was already chosen. Set on Settings → Model Routing.",
+  "settings.server.description.AUTOBYTEUS_MODEL_ROUTING_TIME_LIMIT_MINUTES": "Time the Model Router may take per request, in whole minutes (1–30). Default: 10. Set on Settings → Model Routing.",
   "settings.server.description.AUTOBYTEUS_MODEL_ROUTING_AUTO_APPROVE": "Model Routing auto-approve: a run whose runtime reached its usage limit switches to the Model Router's proposal by itself instead of waiting for your tap (true/false; an application's run always waits). Default: off. Set on Settings → Model Routing.",
   "settings.server.description.AUTOBYTEUS_MODEL_ROUTER_RUNTIME": "The Model Router agent's runtime (for example codex_app_server). Set on Settings → Model Routing.",
   "settings.server.description.AUTOBYTEUS_MODEL_ROUTER_MODEL": "The Model Router agent's model on its runtime. Set on Settings → Model Routing.",
@@ -45,7 +46,9 @@ const serverSettingDescriptionMessages = {
   "settings.server.description.AUTOBYTEUS_PROVIDER_RELAY_LOGIN_TOKENS": "On a relay node: true lets relayed calls use this node's login tokens (Claude, Codex, Grok) instead of API keys. Off by default.",
   "settings.server.description.AUTOBYTEUS_COMPUTER_NODE_IMAGE": "The server image a computer with AutoByteus starts from; default: this node's own release (autobyteus/autobyteus-server:<version>).",
   // autobyteus-661: the two visibility switches of Manage Nodes → This node.
+  // autobyteus-945: OWNER_RUN_NETWORK_VISIBLE is the private-network switch for a network you run yourself.
   "settings.server.description.PRIVATE_NETWORK_VISIBLE": "Visible on my private network: other AutoByteus nodes there may find this node's name and ask to pair. Defaults to off.",
+  "settings.server.description.OWNER_RUN_NETWORK_VISIBLE": "Visible on my private network, for a network you run yourself (AutoByteus VPN): only devices you added are on it. Defaults to on.",
   "settings.server.description.LOCAL_NETWORK_VISIBLE": "Visible on my local network: this node announces its name and address on its local network. Needs local-network connections allowed. Defaults to off.",
   "settings.server.description.AUTOBYTEUS_VAULT_TEST_KEYS": "true shows the keys of AutoByteus's own live tests (GitHub, Tavily) in the Key Vault. They are also shown when one of them has a key.",
 } satisfies TranslationCatalog;

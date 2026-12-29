@@ -1,0 +1,101 @@
+{
+  "startedAt": "2026-12-29T11:36:06.517Z",
+  "result": "Fail",
+  "node": "v22.23.2",
+  "servers": {
+    "beta": {
+      "port": 40219,
+      "nodeId": "srv_lLY46_z5vs8Dc1X-3ZKMH_c5xQOxggdG",
+      "statusFields": [
+        "nodeId",
+        "pairingAvailable",
+        "phoneAccessEnabled"
+      ]
+    },
+    "alpha": {
+      "port": 43499,
+      "nodeId": "srv_fysabMSq0Y49ix_zOVvvohqMkHBTafOs",
+      "statusFields": [
+        "nodeId",
+        "pairingAvailable",
+        "phoneAccessEnabled"
+      ]
+    },
+    "apps68": {
+      "port": 46351,
+      "nodeId": "srv_n99VAvQzgvPpzqXg_iACQQQa8THgBsPm",
+      "statusFields": [
+        "nodeId",
+        "pairingAvailable",
+        "phoneAccessEnabled"
+      ]
+    }
+  },
+  "runs": {
+    "ptm": "project_task_manager_7309a27f0c5a43a7b0579abf4f88794a",
+    "writerRun": "release_notes_writer_9c47067684e2423b8a80ba3b04de3bc4",
+    "squadRun": "docs_review_team_06f5558620734a7590c20e3258410e63",
+    "reviewer": "release_notes_writer_1252e0cd92a342f3b4493a3541b60fbb",
+    "memberDelegated": "fact_checker_7e13f89f9ae947c2be5f37ca87c1350c",
+    "remoteAgentRun": "publisher_fc921906e9534685b866316a705e366e",
+    "remoteTeamRun": "studio_team_9d7a00009f594db5adeed4b5e9f005ac",
+    "plain": [
+      "fact_checker_ef45644a661f46b1bca13f1bac24eb9f",
+      "fact_checker_7a41a3c98caf4ad6b51d1f2e367b7f71",
+      "fact_checker_68558f6b6417463a9bdab20ed56d85da"
+    ],
+    "org": "delivery_org_3bd0fb5f185f4c36be2a31a6f4fafc95",
+    "orgPlanner": "release_notes_writer_07b55c7148ce4bb5b2aef8e805385e4d",
+    "reviewOrg": "review_org_98233cd7d5574b00a07b53cc14bb7c3e",
+    "reviewOrgCoordinator": {
+      "address": "/squad/reviewer",
+      "agentRunId": "release_notes_writer_29b00830048e4688a579bfecd13fe338",
+      "teamRunId": null
+    },
+    "delivery": "delivery_team_7a4c29d2295249f49b69b80349d2104d",
+    "deliveryLead": "fact_checker_d9b4e73632a249ba81da0314ce3110e7",
+    "deliveryMate": "release_notes_writer_f3065cf7331e494cac447a7f3644841c",
+    "leadDelegated": "changelog_helper_3c4e12a99f394a7cad694f4e05560a14",
+    "approver": "approver_773dbc53d0eb4e63a5eef78e7f54fd7e",
+    "taskA": "launch-4decad-1",
+    "taskB": "launch-4decad-2"
+  },
+  "cases": {
+    "MSP-68-1": {
+      "result": "Fail",
+      "seconds": 18.3,
+      "error": "Phone Silent opens",
+      "details": {
+        "settled": "not_set_up",
+        "shown": "ApplicationsPhone SilentPSPhone Silent isn’t set up yetCan't run yet: Codex App Server isn't available.Configure"
+      }
+    },
+    "MSP-68-2": {
+      "result": "Fail",
+      "seconds": 3.9,
+      "error": "AC-011 a signed-out runtime is not \"Not set up\"",
+      "details": {
+        "signedOut": 1,
+        "broken": 1
+      }
+    }
+  },
+  "browserErrors": [],
+  "failedRequests": [],
+  "openFailures": [],
+  "network": {},
+  "cleanup": {
+    "frontendExited": true,
+    "serversLeft": 0,
+    "rootRemoved": true
+  },
+  "error": null,
+  "summary": {
+    "cases": {
+      "MSP-68-1": "Fail",
+      "MSP-68-2": "Fail"
+    },
+    "unknownBrowserErrors": 0
+  },
+  "finishedAt": "2026-12-29T11:37:44.215Z"
+}

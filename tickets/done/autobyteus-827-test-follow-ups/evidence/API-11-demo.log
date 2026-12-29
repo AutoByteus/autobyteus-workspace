@@ -1,0 +1,42 @@
+Check: API-11-demo
+Command: (cd autobyteus-web)  pnpm test:e2e:mobile-demo
+Commit: 0987062123
+Node: v22.23.1  Load: 47.18 45.93 46.58
+Tue Dec 29 12:11:20 CET 2026
+! Corepack is about to download https://registry.npmjs.org/pnpm/-/pnpm-10.28.1.tgz
+
+> autobyteus@1.5.22-beta.5 test:e2e:mobile-demo /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-827-test-follow-ups/autobyteus-web
+> node tests/e2e/phone/mobile-demo-crawl-probe.mjs && node tests/e2e/phone/mobile-demo-sheets-probe.mjs && node tests/e2e/phone/mobile-demo-upload-probe.mjs && node tests/e2e/phone/mobile-demo-final-probe.mjs
+
+mobile-demo-crawl iphone-440x956: 0 findings, 0 errors
+mobile-demo-crawl ipad-portrait-820x1180: 0 findings, 0 errors
+mobile-demo-crawl ipad-landscape-1180x820: 0 findings, 0 errors
+mobile-demo-sheets iphone-440x956: 0 findings, 0 errors
+mobile-demo-sheets ipad-portrait-820x1180: 0 findings, 0 errors
+mobile-demo-sheets ipad-landscape-1180x820: 0 findings, 0 errors
+mobile-demo-upload iphone-440x956: 0 findings, 0 errors
+mobile-demo-upload ipad-portrait-820x1180: 0 findings, 0 errors
+mobile-demo-upload ipad-landscape-1180x820: 0 findings, 0 errors
+mobile-demo-final iphone-440x956: 0 findings, 0 errors
+mobile-demo-final ipad-portrait-820x1180: 0 findings, 0 errors
+mobile-demo-final ipad-landscape-1180x820: 0 findings, 0 errors
+exit 0
+Tue Dec 29 12:35:58 CET 2026
+mobile-demo-crawl iphone-440x956 records 213 findings 0
+runsWithMessages 20
+mobile-demo-crawl ipad-portrait-820x1180 records 213 findings 0
+runsWithMessages 20
+mobile-demo-crawl ipad-landscape-1180x820 records 213 findings 0
+runsWithMessages 20
+mobile-demo-final iphone-440x956 records 3 findings 0
+mobile-demo-final ipad-portrait-820x1180 records 3 findings 0
+mobile-demo-final ipad-landscape-1180x820 records 3 findings 0
+mobile-demo-sheets iphone-440x956 records 12 findings 0
+mobile-demo-sheets ipad-portrait-820x1180 records 12 findings 0
+mobile-demo-sheets ipad-landscape-1180x820 records 12 findings 0
+mobile-demo-upload iphone-440x956 records 2 findings 0
+mobile-demo-upload ipad-portrait-820x1180 records 2 findings 0
+mobile-demo-upload ipad-landscape-1180x820 records 2 findings 0
+iphone-440x956 run rows 26 short pages ['Messages No messages yet', 'Messages No messages yet', 'Messages No messages yet', 'Messages No messages yet', 'Activity write_file launch/checklist.md', 'Messages No messages yet', 'Messages No messages yet']
+ipad-portrait-820x1180 run rows 26 short pages ['Messages No messages yet', 'Messages No messages yet', 'Messages No messages yet', 'Messages No messages yet', 'Activity write_file launch/checklist.md', 'Messages No messages yet', 'Messages No messages yet']
+ipad-landscape-1180x820 run rows 26 short pages []

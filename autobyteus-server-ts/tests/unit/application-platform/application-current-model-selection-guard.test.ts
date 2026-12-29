@@ -22,7 +22,7 @@ const teamConfiguration = (): ApplicationEffectiveLaunchConfiguration => ({
 } as never);
 
 describe("requireApplicationCurrentModelSelections", () => {
-  it("refuses with the same HOST_CAPABILITY issue the validator builds, naming the runtime whose model is not offered", async () => {
+  it("refuses with the same HOST_CAPABILITY issue the validator builds, naming each member whose model is not offered", async () => {
     const policy = new ApplicationCurrentModelSelectionPolicy({
       ensureAutoByteusModelAvailable: async (identifier) => {
         if (identifier === DYNAMIC_MODEL) throw new ApplicationModelAvailabilityError(identifier);
@@ -40,12 +40,10 @@ describe("requireApplicationCurrentModelSelections", () => {
       expect.objectContaining({
         severity: "blocking", scope: "HOST_CAPABILITY", code: "CURRENT_MODEL_SELECTION_REQUIRED",
         slotKey: "draftingTeam", memberAddress: "/",
-        cause: { kind: "MODEL_NOT_OFFERED", runtimeKind: RuntimeKind.AUTOBYTEUS },
       }),
       expect.objectContaining({
         severity: "blocking", scope: "HOST_CAPABILITY", code: "MODEL_UNAVAILABLE",
         slotKey: "draftingTeam", memberAddress: "/writer",
-        cause: { kind: "MODEL_NOT_OFFERED", runtimeKind: RuntimeKind.AUTOBYTEUS },
       }),
     ]);
   });

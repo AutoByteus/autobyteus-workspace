@@ -1,3 +1,4 @@
+import type { ApplicationTranslations } from "@autobyteus/application-sdk-contracts";
 import type { ApplicationBundle } from "./models.js";
 
 /**
@@ -16,6 +17,8 @@ export type ApplicationCatalogDiagnostic = {
   refusal: ApplicationRefusal;
   /** The manifest's `name` when `application.json` reads as JSON with a non-empty string name, else null. */
   name: string | null;
+  /** The manifest's `translations` when they are valid, else null. */
+  translations: ApplicationTranslations | null;
   discoveredAt: string;
 };
 

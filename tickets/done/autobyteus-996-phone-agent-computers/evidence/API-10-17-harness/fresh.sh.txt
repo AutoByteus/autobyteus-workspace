@@ -1,0 +1,25 @@
+#!/bin/bash
+# autobyteus-996 API-07: the application SDK workflow's `verify` job, in its order, from a fresh clone of the commit
+# under test. Steps that call npm publish (both dry runs) get an empty HOME and no user npmrc.
+W=/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-996-phone-agent-computers
+D=/private/tmp/a996-api/fresh
+L=/private/tmp/a996-api/logs/fresh
+mkdir -p "$L" /private/tmp/a996-api/tmp/npm-home /private/tmp/a996-api/tmp/tarballs
+C=$(git -C "$W" rev-parse HEAD)
+git clone -q --no-local "$W" "$D" && git -C "$D" checkout -q "$C" || exit 1
+echo "clone of $C; node_modules/dist folders before install: $(find "$D" -maxdepth 3 \( -name node_modules -o -name dist \) -type d -not -path '*/autobyteus-*-contracts/dist' | grep -c .)"
+cd "$D" || exit 1
+step() { local name="$1"; shift; local t=$(date +%s); env -i PATH="$PATH" HOME="$HOME" TMPDIR=/private/tmp/a996-api/tmp CI=true "$@" > "$L/$name.log" 2>&1; local x=$?; echo "STEP $name: exit $x ($(( $(date +%s) - t ))s): $*"; return $x; }
+safe() { local name="$1"; shift; local t=$(date +%s); env -i PATH="$PATH" HOME=/private/tmp/a996-api/tmp/npm-home TMPDIR=/private/tmp/a996-api/tmp NPM_CONFIG_USERCONFIG=/dev/null CI=true "$@" > "$L/$name.log" 2>&1; local x=$?; echo "STEP $name: exit $x ($(( $(date +%s) - t ))s): $*"; return $x; }
+step hygiene python3 -I scripts/check_repository_artifact_hygiene.py
+step licensing python3 -I scripts/check_licensing.py
+safe publish-step python3 -m unittest scripts/tests/test_application_sdk_release_workflow.py -v
+step install pnpm install --frozen-lockfile || exit 1
+for p in sdk-contracts frontend-sdk backend-sdk devkit; do step "build-$p" pnpm -C "autobyteus-application-$p" build || exit 1; done
+for p in sdk-contracts frontend-sdk backend-sdk devkit; do step "test-$p" pnpm -C "autobyteus-application-$p" test; done
+step release-test node --test scripts/application-sdk/application-sdk-release.test.mjs
+step sdk-verify pnpm application-sdk:verify
+step verify-packed pnpm application-sdk:verify-packed --keep /private/tmp/a996-api/tmp/tarballs
+for t in /private/tmp/a996-api/tmp/tarballs/*.tgz; do safe "dry-run-$(basename "$t" .tgz)" npm publish "$t" --access public --dry-run; done
+echo "tracked files changed by the run: $(git status --porcelain --untracked-files=no | wc -l | tr -d ' ')"
+echo FRESH-DONE

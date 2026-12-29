@@ -28,6 +28,7 @@ const diagnostic = (packageId: string, localApplicationId: string, overrides: Pa
   message: `Unsupported ui.frontendSdkContractVersion '6'. (${localApplicationId})`,
   refusal: "MADE_FOR_OLDER_AUTOBYTEUS",
   name: null,
+  translations: null,
   discoveredAt: "2026-12-13T00:00:00.000Z",
   ...overrides,
 });
@@ -81,7 +82,7 @@ describe("ApplicationBundleService.listUnavailableApplications", () => {
       [
         diagnostic("built-in:applications", "brief-studio", { name: "Brief Studio", refusal: "INVALID", message: "damaged" }),
         diagnostic(listingRecord.packageId, "lead-radar", { name: "Lead Radar (manifest)" }),
-        diagnostic("application-file:proofline", "proofline", { name: "Proofline" }),
+        diagnostic("application-file:proofline", "proofline", { name: "Proofline", translations: { "zh-CN": { name: "校样" } } }),
         diagnostic("application-local:%2Fhome%2Fapps", "drafts", { refusal: "NEEDS_NEWER_AUTOBYTEUS" }),
       ],
     );
@@ -89,23 +90,23 @@ describe("ApplicationBundleService.listUnavailableApplications", () => {
     await expect(service.listUnavailableApplications()).resolves.toEqual([
       {
         applicationId: "built-in:applications__brief-studio", packageId: "built-in:applications", name: "Brief Studio",
-        installedVersion: null, sourceKind: "BUILT_IN", removable: false, listingId: null, fileName: null,
+        installedVersion: null, sourceKind: "BUILT_IN", removable: false, listingId: null, fileName: null, translations: null,
         refusal: "INVALID", detail: "damaged",
       },
       {
         applicationId: "application-local:%2Fhome%2Fapps__drafts", packageId: "application-local:%2Fhome%2Fapps", name: "drafts",
-        installedVersion: null, sourceKind: "LOCAL_PATH", removable: true, listingId: null, fileName: null,
+        installedVersion: null, sourceKind: "LOCAL_PATH", removable: true, listingId: null, fileName: null, translations: null,
         refusal: "NEEDS_NEWER_AUTOBYTEUS", detail: "Unsupported ui.frontendSdkContractVersion '6'. (drafts)",
       },
       {
         applicationId: `${listingRecord.packageId}__lead-radar`, packageId: listingRecord.packageId, name: "Lead Radar",
-        installedVersion: "1.1.0", sourceKind: "LISTING", removable: true, listingId: "autobyteus/lead-radar", fileName: null,
+        installedVersion: "1.1.0", sourceKind: "LISTING", removable: true, listingId: "autobyteus/lead-radar", fileName: null, translations: null,
         refusal: "MADE_FOR_OLDER_AUTOBYTEUS", detail: "Unsupported ui.frontendSdkContractVersion '6'. (lead-radar)",
       },
       {
         applicationId: "application-file:proofline__proofline", packageId: "application-file:proofline", name: "Proofline",
         installedVersion: null, sourceKind: "FILE", removable: true, listingId: null, fileName: "proofline-0.2.2.tar.gz",
-        refusal: "MADE_FOR_OLDER_AUTOBYTEUS", detail: "Unsupported ui.frontendSdkContractVersion '6'. (proofline)",
+        translations: { "zh-CN": { name: "校样" } }, refusal: "MADE_FOR_OLDER_AUTOBYTEUS", detail: "Unsupported ui.frontendSdkContractVersion '6'. (proofline)",
       },
     ]);
     // Only a listing install reads its record (name and version); the registry entry classifies every other source.

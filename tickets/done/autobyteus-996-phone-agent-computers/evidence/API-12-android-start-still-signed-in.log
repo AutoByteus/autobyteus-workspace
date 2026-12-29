@@ -1,0 +1,30 @@
+# API-12  the kept computer stopped by the idle rule: card Open, Start, Running, still signed in
+# command: node android.mjs <steps> (temporary driver; copy in evidence/API-10-17-harness/)
+# commit: 44337673cf (product code identical to 08f12bb57a)
+# environment: own headless emulator AVD a996 (pixel_7, android-35, emulator-5580), debug APK from this commit; own journey node from this worktree on its own test engine VM; image autobyteus/chrome-vnc@sha256:665ba198007c
+# date: 2026-12-29 (times are UTC)
+# lines are the driver's MARK lines, some cut to the width the run printed
+# signed in at 08:10 UTC (API-10), stopped by the idle rule before 08:42; idle limit unchanged
+# look for: card Open lands on the list "Shop Stopped Start"; "Starting…" then "Shop Running"; "state K" {"signedIn":"signer996"}; after two back taps streams []
+# between them one of run B's four computers was removed (08:43:08) so that a fourth slot was free
+MARK 2026-12-29T08:42:30.642Z after ← {"screen":{"query":{"screen":"run"},"history":3,"back":"entry below","viewer":null,"rows":null,"listText":null,"conversation":true,"runList":true},"streams":[]}
+MARK 2026-12-29T08:42:34.446Z card tapped {"sizeDp":"48x27","cards":3,"offsetDp":[0,0],"label":null,"after":{"query":{"screen":"desktop"},"history":3,"back":"entry below","viewer":null,"rows":[{"id":"cmp_ead00c3bd1","text":"Shop Stopped Start","h":72}],"listText":null,"conversation":false,"runList":true}}
+MARK 2026-12-29T08:42:34.662Z shot API-12-1-stopped-card-list
+MARK 2026-12-29T08:42:34.662Z done screenBack card=1 shot=API-12-1-stopped-card-list
+MARK 2026-12-29T08:43:10.523Z just after Start K {"query":{"screen":"desktop"},"history":3,"back":"entry below","viewer":null,"rows":[{"id":"cmp_ead00c3bd1","text":"Shop Starting…","h":72}],"listText":null,"conversation":false,"runList":true}
+MARK 2026-12-29T08:43:10.710Z shot API-12-2-starting
+MARK 2026-12-29T08:43:12.792Z K shows Running {"query":{"screen":"desktop"},"history":3,"back":"entry below","viewer":null,"rows":[{"id":"cmp_ead00c3bd1","text":"Shop Running","h":72}],"listText":null,"conversation":false,"runList":true}
+MARK 2026-12-29T08:43:12.985Z shot API-12-3-running
+MARK 2026-12-29T08:43:16.789Z row K {"screen":{"query":{"screen":"desktop","computerId":"cmp_ead00c3bd1"},"history":4,"back":"entry below","viewer":{"mode":"view","full":"false","title":"Shop","status":"Connected · View only","connect":false},"rows":null,"listText":null,"conversation":false,"runList":true},"streams":["view"]}
+MARK 2026-12-29T08:43:17.052Z shot API-12-4-viewer
+MARK 2026-12-29T08:43:18.779Z site K {"opened":"200","state":{"signedIn":"signer996"}}
+MARK 2026-12-29T08:43:24.860Z state K {"signedIn":"signer996"}
+MARK 2026-12-29T08:43:25.092Z shot API-12-5-still-signed-in
+MARK 2026-12-29T08:43:25.093Z done start=K shot=API-12-2-starting waitState=K/Running shot=API-12-3-running row=K shot=API-12-4-viewer site=K sleep=6 state=K shot=API-12-5-still-signed-in
+MARK 2026-12-29T08:43:34.335Z after ← {"screen":{"query":{"screen":"desktop"},"history":4,"back":"entry below","viewer":null,"rows":[{"id":"cmp_ead00c3bd1","text":"Shop Running","h":72}],"listText":null,"conversation":false,"runList":true},"streams":[]}
+MARK 2026-12-29T08:43:37.533Z after ← {"screen":{"query":{"screen":"run"},"history":4,"back":"entry below","viewer":null,"rows":null,"listText":null,"conversation":true,"runList":true},"streams":[]}
+MARK 2026-12-29T08:43:37.533Z done screenBack screenBack
+
+# node log (the idle rule):
+[2026-12-29T08:40:22.176Z] [INFO] [computers] Computer cmp_ead00c3bd1 was not used for 30 minutes.
+[2026-12-29T08:40:22.194Z] [INFO] [computers] Computer Shop stops (idle).

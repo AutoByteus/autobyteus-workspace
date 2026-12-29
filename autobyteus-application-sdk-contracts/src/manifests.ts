@@ -1,6 +1,7 @@
 import type { ApplicationBundleExecutionResourceRef } from "./execution-resources.js";
 import type { ApplicationAgentToolDeclaration } from "./application-agent-tools.js";
 import type { ApplicationConfigurationFieldDeclaration } from "./application-configuration.js";
+import type { ApplicationTranslations } from "./application-translations.js";
 
 export const APPLICATION_MANIFEST_VERSION = "5" as const;
 
@@ -18,6 +19,8 @@ export type ApplicationManifest = {
   id: string;
   name: string;
   description?: string | null;
+  /** The name and description in other languages (see `application-translations.ts`). */
+  translations?: ApplicationTranslations | null;
   icon?: string | null;
   ui: {
     entryHtml: string;

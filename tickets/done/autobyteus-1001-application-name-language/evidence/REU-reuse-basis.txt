@@ -1,0 +1,34 @@
+# case: REU-01..REU-05
+# command: git diff --name-only <recorded commit> b0404a0b01 -- ':!tickets'
+# commit validated: b0404a0b01
+# environment: Darwin 25.6.0
+# date: 2026-12-29 09:28 CET
+## since 0dbf7a05df
+autobyteus-server-ts/docs/modules/applications.md
+autobyteus-server-ts/src/api/graphql/types/application.ts
+autobyteus-server-ts/src/application-bundles/providers/file-application-bundle-provider.ts
+autobyteus-server-ts/tests/integration/application-backend/brief-studio-agent-tool-mcp.integration.test.ts
+autobyteus-server-ts/tests/integration/application-backend/brief-studio-imported-package.integration.test.ts
+autobyteus-server-ts/tests/unit/application-bundles/file-application-bundle-provider.test.ts
+autobyteus-server-ts/tests/unit/collaboration-definition-admission/application-team-start-admission.test.ts
+autobyteus-web/components/applications/ApplicationSurface.vue
+autobyteus-web/components/applications/__tests__/ApplicationSurface.spec.ts
+autobyteus-web/components/applications/__tests__/applicationShownNames.spec.ts
+autobyteus-web/components/applications/fullMode/__tests__/ApplicationFullModeHost.catalogLoad.spec.ts
+autobyteus-web/components/mobile/applications/__tests__/mobileApplicationsLanguage.spec.ts
+autobyteus-web/docs/applications.md
+autobyteus-web/generated/graphql.ts
+autobyteus-web/graphql/queries/applicationQueries.ts
+autobyteus-web/pages/__tests__/app-pages/applications-language.spec.ts
+autobyteus-web/stores/__tests__/app-pages/applicationStore.spec.ts
+autobyteus-web/stores/applicationStore.ts
+autobyteus-web/stores/applicationsPageStore.ts
+autobyteus-web/test-support/applicationCatalogFixture.ts
+(end)
+## since fa5ab5dd72
+autobyteus-server-ts/docs/modules/applications.md
+(end)
+## since cbdb48faef
+(end)
+## SDK packages changed since 0dbf7a05df (count)
+       0

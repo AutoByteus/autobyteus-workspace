@@ -9,6 +9,7 @@ const unavailable: UnavailableApplication = {
   applicationId: "application-listing:lead-radar__lead-radar",
   packageId: "application-listing:lead-radar",
   name: "Lead Radar",
+  translations: { "zh-CN": { name: "线索雷达" } },
   installedVersion: "1.1.0",
   sourceKind: "LISTING",
   removable: true,
