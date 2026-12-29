@@ -1,0 +1,319 @@
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.12 [39m[90m/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-1005-five-red-tests/autobyteus-server-ts[39m
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-1005-five-red-tests/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+Applying migration `20261223120000_token_usage_runtime_models`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+  └─ 20261223120000_token_usage_runtime_models/
+    └─ migration.sql
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-context-files-live.e2e.test.ts
+[22m[39mAgentFactory (Singleton) initialized.
+
+(node:66831) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-context-files-live.e2e.test.ts[2m > [22m[2mreal AGY sees app-attached images and files through the real server
+[22m[39mPlatform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-1005-five-red-tests/autobyteus-server-ts
+App data directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-1005-five-red-tests/autobyteus-server-ts/tests/.tmp/server-data
+Custom app data directory set to: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-context-files-live-uv37qu
+Updated config file path to /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-context-files-live-uv37qu/.env
+Loading environment from: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-context-files-live-uv37qu/.env
+◇ injected env (2) from ../../../../../../private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-context-files-live-uv37qu/.env // tip: ⌘ override existing { override: true }
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-1005-five-red-tests/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-1005-five-red-tests/autobyteus-server-ts
+APP DATA DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-context-files-live-uv37qu
+DB DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-context-files-live-uv37qu/db
+LOGS DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-context-files-live-uv37qu/logs
+DOWNLOAD DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-context-files-live-uv37qu/download
+MEMORY DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-context-files-live-uv37qu/memory
+============================================================
+Initialized server settings service with 43 predefined settings
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-context-files-live.e2e.test.ts[2m > [22m[2mreal AGY sees app-attached images and files through the real server
+[22m[39mCachedMcpServerConfigProvider initialized with a full in-memory cache strategy.
+AgentRunManager initialized.
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/agy-context-files-live.e2e.test.ts[2m > [22m[2mreal AGY sees app-attached images and files through the real server
+[22m[39mNode access: local control socket not opened. The node's local control socket path is 117 bytes, longer than the 103 bytes a Unix socket path may have: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-context-files-live-uv37qu/node-access/local-control.sock. Use a shorter data folder path.
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/agy-context-files-live.e2e.test.ts[2m > [22m[2mreal AGY sees app-attached images and files through the real server
+[22m[39mPrivate network: caller socket not opened. The private network's caller socket path is 114 bytes, longer than the 103 bytes a Unix socket path may have: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-context-files-live-uv37qu/private-network/caller.sock. Use a shorter data folder path.
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-context-files-live.e2e.test.ts[2m > [22m[2mreal AGY sees app-attached images and files through the real server
+[22m[39mLoading workspace packages to trigger registration...
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-context-files-live.e2e.test.ts[2m > [22m[2mreal AGY sees app-attached images and files through the real server
+[22m[39mSuccessfully loaded workspace packages.
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-context-files-live.e2e.test.ts[2m > [22m[2mreal AGY sees app-attached images and files through the real server
+[22m[39mCreating temp workspace at: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-context-files-live-uv37qu/temp_workspace
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-context-files-live-uv37qu/temp_workspace.
+Initialized TempWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-context-files-live-uv37qu/temp_workspace with fixed ID 'temp_ws_default'
+Temp workspace created and cached with ID: temp_ws_default
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-context-files-live.e2e.test.ts[2m > [22m[2mreal AGY sees app-attached images and files through the real server
+[22m[39mRegistering agent customization processors...
+Input processor definition 'WorkspacePathSanitizationProcessor' (class: 'WorkspacePathSanitizationProcessor') registered successfully.
+Registered input processor 'WorkspacePathSanitizationProcessor'.
+Input processor definition 'UserInputContextBuildingProcessor' (class: 'UserInputContextBuildingProcessor') registered successfully.
+Registered input processor 'UserInputContextBuildingProcessor'.
+LLM response processor definition 'MediaUrlTransformerProcessor' (class: 'MediaUrlTransformerProcessor') registered successfully.
+Registered LLM response processor 'MediaUrlTransformerProcessor'.
+Agent customization processor registration complete.
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-context-files-live.e2e.test.ts[2m > [22m[2mreal AGY sees app-attached images and files through the real server
+[22m[39mSuccessfully registered tool definition: 'read_file'
+Successfully registered tool definition: 'write_file'
+Successfully registered tool definition: 'edit_file'
+Successfully registered tool definition: 'run_bash'
+Successfully registered tool definition: 'search_web'
+Successfully registered tool definition: 'download_media'
+Successfully registered tool definition: 'read_url'
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-context-files-live.e2e.test.ts[2m > [22m[2mreal AGY sees app-attached images and files through the real server
+[22m[39mRegistered required tool unit: Core Tools
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-context-files-live.e2e.test.ts[2m > [22m[2mreal AGY sees app-attached images and files through the real server
+[22m[39mSuccessfully registered tool definition: 'get_project_task'
+Successfully registered tool definition: 'list_projects'
+Successfully registered tool definition: 'list_project_tasks'
+Successfully registered tool definition: 'search_project_tasks'
+Successfully registered tool definition: 'create_project'
+Successfully registered tool definition: 'update_project'
+Successfully registered tool definition: 'create_task'
+Successfully registered tool definition: 'update_task'
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-context-files-live.e2e.test.ts[2m > [22m[2mreal AGY sees app-attached images and files through the real server
+[22m[39mRegistered required tool unit: Project Task Tools
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-context-files-live.e2e.test.ts[2m > [22m[2mreal AGY sees app-attached images and files through the real server
+[22m[39mSuccessfully registered tool definition: 'delegate_task'
+Successfully registered tool definition: 'get_agent_status'
+Successfully registered tool definition: 'get_agent_runtime_model'
+Successfully registered tool definition: 'update_agent_runtime_model'
+Successfully registered tool definition: 'generate_image'
+Successfully registered tool definition: 'edit_image'
+Successfully registered tool definition: 'generate_speech'
+Successfully registered tool definition: 'generate_video'
+Registered required tool unit: Task Delegation Tools
+Registered required tool unit: Delegated Agent Tools
+Registered required tool unit: Media Tools
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-context-files-live.e2e.test.ts[2m > [22m[2mreal AGY sees app-attached images and files through the real server
+[22m[39mSuccessfully registered tool definition: 'publish_artifacts'
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-context-files-live.e2e.test.ts[2m > [22m[2mreal AGY sees app-attached images and files through the real server
+[22m[39mRegistered required tool unit: Published Artifact Tools
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-context-files-live.e2e.test.ts[2m > [22m[2mreal AGY sees app-attached images and files through the real server
+[22m[39mSuccessfully registered tool definition: 'list_available_agents'
+Successfully registered tool definition: 'list_peer_nodes'
+Successfully registered tool definition: 'list_running_agents'
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-context-files-live.e2e.test.ts[2m > [22m[2mreal AGY sees app-attached images and files through the real server
+[22m[39mRegistered required tool unit: Agent Discovery Tools
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-context-files-live.e2e.test.ts[2m > [22m[2mreal AGY sees app-attached images and files through the real server
+[22m[39mSuccessfully registered tool definition: 'send_message_to'
+Successfully registered tool definition: 'get_handoff_rules'
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-context-files-live.e2e.test.ts[2m > [22m[2mreal AGY sees app-attached images and files through the real server
+[22m[39mRegistered required tool unit: Agent Communication Tools
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-context-files-live.e2e.test.ts[2m > [22m[2mreal AGY sees app-attached images and files through the real server
+[22m[39mSuccessfully registered tool definition: 'search_memory'
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-context-files-live.e2e.test.ts[2m > [22m[2mreal AGY sees app-attached images and files through the real server
+[22m[39mRegistered required tool unit: Memory Tools
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-context-files-live.e2e.test.ts[2m > [22m[2mreal AGY sees app-attached images and files through the real server
+[22m[39mSuccessfully registered tool definition: 'list_available_agent_runtimes'
+Successfully registered tool definition: 'switch_agent_runtime_account'
+Successfully registered tool definition: 'propose_runtime_and_model'
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-context-files-live.e2e.test.ts[2m > [22m[2mreal AGY sees app-attached images and files through the real server
+[22m[39mRegistered required tool unit: Agent Runtime Tools
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-context-files-live.e2e.test.ts[2m > [22m[2mreal AGY sees app-attached images and files through the real server
+[22m[39mRegistered required tool unit: Browser Tools
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-context-files-live.e2e.test.ts[2m > [22m[2mreal AGY sees app-attached images and files through the real server
+[22m[39mSuccessfully registered tool definition: 'search_web'
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/agy-context-files-live.e2e.test.ts[2m > [22m[2mreal AGY sees app-attached images and files through the real server
+[22m[39mOverwriting existing tool definition for name: 'search_web'
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-context-files-live.e2e.test.ts[2m > [22m[2mreal AGY sees app-attached images and files through the real server
+[22m[39mRegistered required tool unit: Search Tools
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-context-files-live.e2e.test.ts[2m > [22m[2mreal AGY sees app-attached images and files through the real server
+[22m[39mAgent Definition created successfully with ID: agy-context-files-live-7d762dc7-79e2-4253-bc60-56e57dddc646
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-context-files-live.e2e.test.ts[2m > [22m[2mreal AGY sees app-attached images and files through the real server[2m > [22m[2mLIVE-CF-003: an AGY team member opens an uploaded image and an uploaded note
+[22m[39mAgent Team Definition created successfully with ID: agy-context-files-live-team-576b2ecb-faf3-4a6f-a9dc-4b23e63f2348
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-context-files-live.e2e.test.ts[2m > [22m[2mreal AGY sees app-attached images and files through the real server[2m > [22m[2mLIVE-CF-003: an AGY team member opens an uploaded image and an uploaded note
+[22m[39mCreating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-context-files-live-uv37qu/workspace
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-context-files-live-uv37qu/workspace.
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-context-files-live.e2e.test.ts[2m > [22m[2mreal AGY sees app-attached images and files through the real server[2m > [22m[2mLIVE-CF-003: an AGY team member opens an uploaded image and an uploaded note
+[22m[39mCreated and registered workspace ID: agent_ws_a25d57f0da24faaa365a2ec4896268a7a617d93ac70d06ee6195c867c77a2b22
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-context-files-live.e2e.test.ts[2m > [22m[2mreal AGY sees app-attached images and files through the real server[2m > [22m[2mLIVE-CF-003: an AGY team member opens an uploaded image and an uploaded note
+[22m[39mAgent team websocket attached for team run agy_context_files_live_team_576b2ecb_faf3_4a6f_a_6ab41fb3c2434426b98284eb3ba1545a
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-context-files-live.e2e.test.ts[2m > [22m[2mreal AGY sees app-attached images and files through the real server[2m > [22m[2mLIVE-CF-003: an AGY team member opens an uploaded image and an uploaded note
+[22m[39mCreated agent session aa521571-aa37-40bf-95a6-4655fb9c39ca for run agy_context_files_live_team_576b2ecb_faf3_4a6f_a_6ab41fb3c2434426b98284eb3ba1545a
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-context-files-live.e2e.test.ts[2m > [22m[2mreal AGY sees app-attached images and files through the real server[2m > [22m[2mLIVE-CF-003: an AGY team member opens an uploaded image and an uploaded note
+[22m[39mAgent Team WebSocket connected: session=aa521571-aa37-40bf-95a6-4655fb9c39ca, run=agy_context_files_live_team_576b2ecb_faf3_4a6f_a_6ab41fb3c2434426b98284eb3ba1545a
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-context-files-live.e2e.test.ts[2m > [22m[2mreal AGY sees app-attached images and files through the real server[2m > [22m[2mLIVE-CF-003: an AGY team member opens an uploaded image and an uploaded note
+[22m[39mCreating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-context-files-live-uv37qu/workspace
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-context-files-live-uv37qu/workspace.
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-context-files-live.e2e.test.ts[2m > [22m[2mreal AGY sees app-attached images and files through the real server[2m > [22m[2mLIVE-CF-003: an AGY team member opens an uploaded image and an uploaded note
+[22m[39mReusing registered workspace ID: agent_ws_a25d57f0da24faaa365a2ec4896268a7a617d93ac70d06ee6195c867c77a2b22
+
+[90mstderr[2m | tests/e2e/runtime/antigravity-runtime/agy-context-files-live.e2e.test.ts[2m > [22m[2mreal AGY sees app-attached images and files through the real server[2m > [22m[2mLIVE-CF-003: an AGY team member opens an uploaded image and an uploaded note
+[22m[39mMemory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-context-files-live-uv37qu/memory/agent_teams/agy_context_files_live_team_576b2ecb_faf3_4a6f_a_6ab41fb3c2434426b98284eb3ba1545a/agy_context_files_live_7d762dc7_79e2_4253_bc60_5_b1223c38d1ea4a1ba198b54d348993a2/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-context-files-live.e2e.test.ts[2m > [22m[2mreal AGY sees app-attached images and files through the real server[2m > [22m[2mLIVE-CF-003: an AGY team member opens an uploaded image and an uploaded note
+[22m[39mprisma:info Starting a sqlite pool with 21 connections.
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-context-files-live.e2e.test.ts[2m > [22m[2mreal AGY sees app-attached images and files through the real server
+[22m[39mClosed agent session aa521571-aa37-40bf-95a6-4655fb9c39ca
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-context-files-live.e2e.test.ts[2m > [22m[2mreal AGY sees app-attached images and files through the real server
+[22m[39mAgent Team Definition with ID agy-context-files-live-team-576b2ecb-faf3-4a6f-a9dc-4b23e63f2348 deleted successfully.
+
+[90mstdout[2m | tests/e2e/runtime/antigravity-runtime/agy-context-files-live.e2e.test.ts[2m > [22m[2mreal AGY sees app-attached images and files through the real server
+[22m[39mAgent Definition with ID agy-context-files-live-7d762dc7-79e2-4253-bc60-56e57dddc646 deleted successfully.
+
+ [31m❯[39m tests/e2e/runtime/antigravity-runtime/agy-context-files-live.e2e.test.ts [2m([22m[2m3 tests[22m[2m | [22m[31m1 failed[39m[2m | [22m[33m2 skipped[39m[2m)[22m[33m 153534[2mms[22m[39m
+     [2m[90m↓[39m[22m LIVE-CF-001: an uploaded image sent with the user's minimal text "her" is opened and described
+     [2m[90m↓[39m[22m LIVE-CF-002: a pasted absolute image path outside the workspace is opened and its colour named
+[31m     [31m×[31m LIVE-CF-003: an AGY team member opens an uploaded image and an uploaded note[39m[33m 150311[2mms[22m[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m tests/e2e/runtime/antigravity-runtime/agy-context-files-live.e2e.test.ts[2m > [22mreal AGY sees app-attached images and files through the real server[2m > [22mLIVE-CF-003: an AGY team member opens an uploaded image and an uploaded note
+[31m[1mAssertionError[22m: LIVE-CF-003-team-member: ughput":{"method":"end_to_end","output_tokens":552,"duration_ms":3427,"model":"gemini-4-hydrogen-medium"},"run_summary_after_event":{"run_id":"agy_context_files_live_7d762dc7_79e2_4253_bc60_5_b1223c38d1ea4a1ba198b54d348993a2","delegated_run_count":0,"model_call_count":2,"gross_input_tokens":20294,"standard_input_tokens":11544,"cache_read_input_tokens":8750,"cache_creation_input_tokens":0,"cache_creation_5m_input_tokens":0,"cache_creation_1h_input_tokens":0,"output_tokens":1024,"reasoning_output_tokens":134,"cache_read_input_token_rate":0.4311619197792451,"cache_state":"positive","billed_cost":null,"unbilled_api_price_cost":null,"other_cost":0.02565225,"unpriced_tokens":0,"runtime_models":[{"runtime_model_key":"v1:d90a54e2887df4505d13a54d47abda50136756191ae9d2b66a3eed195c4e659d","runtime_kind":"antigravity_cli","model_display_name":"gemini-4-hydrogen-medium","billing":"unknown","key":null,"model_call_count":2,"gross_input_tokens":20294,"standard_input_tokens":11544,"cache_read_input_tokens":8750,"cache_creation_input_tokens":0,"cache_creation_5m_input_tokens":0,"cache_creation_1h_input_tokens":0,"output_tokens":1024,"reasoning_output_tokens":134,"cache_read_input_token_rate":0.4311619197792451,"cache_state":"positive","estimated_api_input_cost":0.01797225,"estimated_api_standard_input_cost":0.017315999999999998,"estimated_api_cache_read_input_cost":0.00065625,"estimated_api_cache_creation_input_cost":null,"estimated_api_cache_creation_5m_input_cost":null,"estimated_api_cache_creation_1h_input_cost":null,"estimated_api_output_cost":0.007679999999999999,"estimated_api_reasoning_output_cost":0.001005,"estimated_api_total_cost":0.02565225,"price_status":"priced","unpriced_tokens":0,"missing_price_reasons":[],"unit_prices":{"standard_input":{"status":"single","price_per_million":1.5},"cache_read_input":{"status":"single","price_per_million":0.075},"cache_creation_input":{"status":"not_applicable","price_per_million":null},"cache_creation_5m_input":{"status":"not_applicable","price_per_million":null},"cache_creation_1h_input":{"status":"not_applicable","price_per_million":null},"output":{"status":"single","price_per_million":7.5},"reasoning_output":{"status":"single","price_per_million":7.5}}}],"latest_prompt_tokens":10969,"effective_context_window_tokens":null,"context_window_usage_percent":null,"context_compaction_threshold_tokens":null,"latest_model_provider":"GEMINI","latest_model_identifier":"gemini-4-hydrogen-medium","latest_runtime_kind":"antigravity_cli","has_cache_write_rate_assumption":false,"revision":2},"change_sequence":36,"agent_run_id":"agy_context_files_live_7d762dc7_79e2_4253_bc60_5_b1223c38d1ea4a1ba198b54d348993a2"}},{"type":"AGENT_STATUS","payload":{"recoverableBlock":null,"status":"idle","background_tasks_running":0,"last_turn_failed":false,"trigger":null,"tool_name":null,"error_message":null,"error_details":null,"change_sequence":37,"agent_run_id":"agy_context_files_live_7d762dc7_79e2_4253_bc60_5_b1223c38d1ea4a1ba198b54d348993a2"}}]: expected false to be true // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- true[39m
+[31m+ false[39m
+
+[36m [2m❯[22m turn tests/e2e/runtime/antigravity-runtime/agy-context-files-live.e2e.test.ts:[2m126:113[22m[39m
+    [90m124|[39m     [35mawait[39m fs[33m.[39m[34mmkdir[39m(evidenceDir[33m,[39m { recursive[33m:[39m [35mtrue[39m })[33m;[39m
+    [90m125|[39m     await fs.writeFile(path.join(evidenceDir, `${label}.json`), JSON.s…
+    [90m126|[39m     expect(mine().some((f) => f.type === "TURN_COMPLETED"), `${label}:…
+    [90m   |[39m                                                                                                                 [31m^[39m
+    [90m127|[39m     const reply = mine().filter((f) => f.type === "SEGMENT_CONTENT" &&…
+    [90m128|[39m       [33m.[39m[34mmap[39m((f) [33m=>[39m [33mString[39m(f[33m.[39mpayload[[32m"delta"[39m] [33m??[39m [32m""[39m))[33m.[39m[34mjoin[39m([32m""[39m)[33m;[39m
+[90m [2m❯[22m tests/e2e/runtime/antigravity-runtime/agy-context-files-live.e2e.test.ts:[2m236:31[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[33m2 skipped[39m[90m (3)[39m
+[2m   Start at [22m 13:17:59
+[2m   Duration [22m 162.82s[2m (transform 6.50s, setup 195ms, import 8.63s, tests 153.53s, environment 0ms)[22m
+

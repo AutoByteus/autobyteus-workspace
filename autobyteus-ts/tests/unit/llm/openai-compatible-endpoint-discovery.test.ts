@@ -122,13 +122,15 @@ describe('OpenAI-compatible endpoint discovery normalization', () => {
   });
 
   it('reports only the HTTP status for a failed discovery response', async () => {
-    const fetchImpl = vi.fn(async () => ({ ok: false, status: 503 }) as Response);
-
-    await expect(OpenAICompatibleEndpointDiscovery.probeEndpoint({
+    const body = 'private upstream diagnostic';
+    const probe = OpenAICompatibleEndpointDiscovery.probeEndpoint({
       baseUrl: 'https://gateway.example.test/v1',
       apiKey: 'synthetic-discovery-key',
-      fetchImpl,
-    })).rejects.toThrow('Model discovery failed with status 503.');
+      fetchImpl: async () => new Response(body, { status: 503 }),
+    });
+
+    await expect(probe).rejects.toThrow(/^Model discovery failed with status 503\.$/);
+    await expect(probe).rejects.not.toThrow(body);
   });
 
   it('aborts a slow discovery request at the configured timeout', async () => {

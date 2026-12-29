@@ -609,7 +609,7 @@ Principle 1 (several kinds or forms).
 - **Why it mattered:** one control looked the same on every row and behaved three ways, for a month, under a test that pinned the broken kind.
 - **Notice it by:** a control shared by several row or subject kinds that is wired per kind (`v-if="kind === 'agent'"` for the working one, `v-else` for a picture); trace and test the control for each kind the spec names.
 
-### Case 44: A New Dependency Placed Without The Repository's Boundary Tests And Without The Owner That Already Does The Same Work (autobyteus-749 SR-007 → SR-010, CRR-005 CR-004; autobyteus-965 ARCH-REV-001 AR-001, AR-002; autobyteus-978 ARCH-REV-001 AR-005, AR-006)
+### Case 44: A New Dependency Placed Without The Repository's Boundary Tests And Without The Owner That Already Does The Same Work (autobyteus-749 SR-007 → SR-010, CRR-005 CR-004; autobyteus-965 ARCH-REV-001 AR-001, AR-002; autobyteus-978 ARCH-REV-001 AR-005, AR-006; autobyteus-1005 IR-001 IMP-F01)
 
 Cited as Case 42 in autobyteus-749's records.
 
@@ -625,6 +625,7 @@ Principles 4 (capability-area reuse) and 9 (dependency direction).
 - **Again in autobyteus-978 (AR-005, AR-006):** the design let Memory Sync ask the memory layout for its folders and wrote "no cycle" after reading its own list of edges. `agent-memory` already imported `memory-sync`, so the two would have imported each other; and the new placing rule would have reached back to itself through `application-storage`. Fix: the composition gives each a small function. A claim about cycles is checked on the import graph of the code, not on the design's list.
 - **Notice it by:** a new import across subsystems. Before placing it, run or read the repository's architecture boundary tests, and search for the owner that already reacts to the same event (here "applications leave the catalog").
 - **Again in autobyteus-965 (AR-001, AR-002):** a tool picker shared by the agent and the Team form was placed in `components/definitions` while the tag input it needs stayed in `components/agents`, which already imports `components/definitions`: a new import cycle that `pnpm check:module-cycles` refuses. The same design moved the Team form's avatar block into a new `AgentTeamAvatarField.vue` without finding `AgentAvatarField.vue`. Fix: the tag input moves with the picker; the avatar is left alone and another part is extracted for room. Lesson: when a part becomes shared, what it imports becomes shared too. Stub the planned files in a throwaway clone and run the cycle check before handing the design on.
+- **Again in autobyteus-1005 (IMP-F01):** the live test harness in `test-support/` was to bind its database by importing `repository_prisma` itself. Only the server package depends on it, so the import ran in Vitest but failed the server type gate. The test helper `useMigratedTestDatabase` already did the binding; the design had set it aside after misreading when it copies. Fix: the harness calls the helper. Run the type gate on a prototype too, not only its tests.
 
 ### Case 45: An Interface Declared Beside Its Implementer, So The Asker's Module Depends Back (autobyteus-752, SR-006)
 

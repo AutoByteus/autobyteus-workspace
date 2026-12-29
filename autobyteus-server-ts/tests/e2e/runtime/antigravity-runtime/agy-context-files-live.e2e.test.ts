@@ -12,7 +12,7 @@ import { appConfigProvider } from "../../../../src/config/app-config-provider.js
 import { startStudioE2eRuntimeServer } from "../../helpers/studio-runtime-test-server.js";
 import { buildE2eClientCommandIds } from "../../helpers/websocket-command-helpers.js";
 import { flattenE2eConfiguredAgentExecutions } from "../../helpers/team-run-metadata-helpers.js";
-import { agentStreamFramesOf, waitConnected } from "../../helpers/agent-stream-frames.js";
+import { agentStreamFramesOf, memberStreamPath, waitConnected } from "../../helpers/agent-stream-frames.js";
 import { AGY_LIVE_MODEL, agentRunLaunch, expectAgyLaunch, requireOfferedAgyModel } from "../../helpers/agy-live-model.js";
 
 // Real AGY (agy-image-context-input AC-006): images and files attached in the app reach an Antigravity agent
@@ -93,8 +93,8 @@ suite("real AGY sees app-attached images and files through the real server", () 
     expect(response.status, await response.clone().text()).toBe(200);
     return (await response.json() as { attachments: Attachment[] }).attachments;
   };
-  const connect = async (route: string, id: string) => {
-    const socket = new WebSocket(`ws://${url.hostname}:${url.port}/ws/${route}/${id}`);
+  const connect = async (streamPath: string) => {
+    const socket = new WebSocket(`ws://${url.hostname}:${url.port}${streamPath}`);
     sockets.push(socket);
     const frames: Wire[] = [];
     socket.on("message", (raw: unknown) => {
@@ -117,16 +117,15 @@ suite("real AGY sees app-attached images and files through the real server", () 
    * model `read_file` (with `Path`) for `view_file` (with `AbsolutePath`) since agy 1.5.15 (agy-native-tool-policy.ts,
    * autobyteus-588): either name counts (706 FU-002).
    */
-  const turn = async (frames: Wire[], agentRunId: string | null, label: string) => {
-    const mine = () => frames.filter((f) => !agentRunId || f.payload["agent_run_id"] === agentRunId);
+  const turn = async (frames: Wire[], label: string) => {
     const deadline = Date.now() + TURN_MS;
-    while (Date.now() < deadline && !mine().some((f) => f.type === "TURN_COMPLETED" || f.type === "ERROR")) await wait(250);
+    while (Date.now() < deadline && !frames.some((f) => f.type === "TURN_COMPLETED" || f.type === "ERROR")) await wait(250);
     await fs.mkdir(evidenceDir, { recursive: true });
-    await fs.writeFile(path.join(evidenceDir, `${label}.json`), JSON.stringify(mine(), null, 2));
-    expect(mine().some((f) => f.type === "TURN_COMPLETED"), `${label}: ${JSON.stringify(mine()).slice(-3000)}`).toBe(true);
-    const reply = mine().filter((f) => f.type === "SEGMENT_CONTENT" && f.payload["segment_type"] === "text")
+    await fs.writeFile(path.join(evidenceDir, `${label}.json`), JSON.stringify(frames, null, 2));
+    expect(frames.some((f) => f.type === "TURN_COMPLETED"), `${label}: ${JSON.stringify(frames).slice(-3000)}`).toBe(true);
+    const reply = frames.filter((f) => f.type === "SEGMENT_CONTENT" && f.payload["segment_type"] === "text")
       .map((f) => String(f.payload["delta"] ?? "")).join("");
-    const opened = mine().filter((f) => f.type === "TOOL_EXECUTION_SUCCEEDED"
+    const opened = frames.filter((f) => f.type === "TOOL_EXECUTION_SUCCEEDED"
       && (f.payload["tool_name"] === "view_file" || f.payload["tool_name"] === "read_file"))
       .map((f) => { const args = (f.payload["tool_args"] ?? f.payload["arguments"]) as Record<string, unknown> | undefined;
         return String(args?.["AbsolutePath"] ?? args?.["Path"] ?? ""); });
@@ -178,7 +177,7 @@ suite("real AGY sees app-attached images and files through the real server", () 
     const runId = created.createAgentRun.runId!;
     runIds.push(runId);
     expectAgyLaunch(await agentRunLaunch(graphql, runId), `the run ${runId}`);
-    return { runId, ...(await connect("agent", runId)) };
+    return { runId, ...(await connect(`/ws/agent/${runId}`)) };
   };
 
   it("LIVE-CF-001: an uploaded image sent with the user's minimal text \"her\" is opened and described", async () => {
@@ -187,7 +186,7 @@ suite("real AGY sees app-attached images and files through the real server", () 
     const [image] = await finalize(draftOwner, { kind: "agent_final", runId: run.runId },
       [await upload(draftOwner, "Screenshot 2026-10-08.png", solidPng(64, [220, 20, 20]), "image/png")]) as [Attachment];
     send(run.socket, run.runId, "her", [image.locator], []);
-    const { reply, opened } = await turn(run.frames, null, "LIVE-CF-001-standalone-her");
+    const { reply, opened } = await turn(run.frames, "LIVE-CF-001-standalone-her");
     expect(storedPath(opened, image), JSON.stringify(opened)).toBeDefined();
     expect(reply.toLowerCase(), reply).toContain("red");
   }, TURN_MS + 30_000);
@@ -197,7 +196,7 @@ suite("real AGY sees app-attached images and files through the real server", () 
     const pasted = path.join(outside, "pasted image.png");
     await fs.writeFile(pasted, solidPng(64, [20, 170, 40]));
     send(run.socket, run.runId, "What colour is this image? Answer in one word.", [pasted], []);
-    const { reply, opened } = await turn(run.frames, null, "LIVE-CF-002-standalone-pasted-path");
+    const { reply, opened } = await turn(run.frames, "LIVE-CF-002-standalone-pasted-path");
     expect(opened, JSON.stringify(opened)).toContain(pasted);
     expect(reply.toLowerCase(), reply).toContain("green");
   }, TURN_MS + 30_000);
@@ -230,10 +229,11 @@ suite("real AGY sees app-attached images and files through the real server", () 
       await upload(draftOwner, "chart.png", solidPng(64, [30, 60, 220]), "image/png"),
       await upload(draftOwner, "note.txt", Buffer.from("The project marker is NOTE-MARKER-6612.\n"), "text/plain"),
     ]) as [Attachment, Attachment];
-    const team = await connect("agent-team", teamRunId);
+    const team = await connect(`/ws/agent-team/${teamRunId}`);
+    const member = await connect(memberStreamPath(alpha, "agent_team", teamRunId));
     send(team.socket, alpha, "What colour is the attached image, and what marker is in the attached note? Answer briefly.",
       [image.locator], [note.locator]);
-    const { reply, opened } = await turn(team.frames, alpha, "LIVE-CF-003-team-member");
+    const { reply, opened } = await turn(member.frames, "LIVE-CF-003-team-member");
     expect(storedPath(opened, image), JSON.stringify(opened)).toBeDefined();
     expect(reply.toLowerCase(), reply).toContain("blue");
     expect(reply, reply).toContain("NOTE-MARKER-6612");
