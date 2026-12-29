@@ -919,7 +919,12 @@ AutoByteus refuses a package that declares the key (`contains unsupported key 't
 
 Read `language.current()` in `onBootstrapped` before drawing your first screen. It gives you the language AutoByteus
 is showing, on desktop and phone: `en` for English or `zh-CN` for Simplified Chinese today. Supply your own texts and
-choose a default for tags you do not support. To follow switches in Settings, subscribe with `language.onChange`:
+choose a default for tags you do not support.
+
+Your application owns its language. AutoByteus sends a suggestion: you decide which languages to support and
+which one to show. Your application's own language setting can take precedence.
+
+To follow switches in Settings, subscribe with `language.onChange`:
 
 ```ts
 import { startApplication } from '@autobyteus/application-frontend-sdk'
