@@ -187,7 +187,7 @@ None.
 - **Problem:** `packageFolderWatchStatus` of `AgentPackageService` (`S/src/agent-packages/services/agent-package-service.ts:76` after SD-01) is set by neither production nor a test. The option, its type and its field are dead code in a touched file.
 - **Evidence:** the compiler search and `git grep` find no setter, and the history shows no test that ever named it. E8 keeps it under "the service's `dependencies` (DEC-004)", as a neighbouring object. It is a function no caller replaces. The design removes the watcher's `logger` for this very reason: "nobody sets it" (E6).
 - **Required update:** remove the option, its type and its field. The class asks the process's folder watcher itself, through a private method. Correct E6, E8 and step 1 of Intended Change.
-- **Proportionate because:** 5 lines added and 6 removed in one file. It is in `evidence/AR-01-probe-fix.diff` and tested.
+- **Proportionate because:** 4 lines added and 6 removed in one file. It is in `evidence/AR-01-probe-fix.diff` and tested.
 
 ### AR-002 — The changed test no longer checks that the retry repeats
 
