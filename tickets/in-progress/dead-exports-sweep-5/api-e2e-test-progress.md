@@ -20,3 +20,4 @@
 | 2026-12-29T23:06:34Z | API-07 | Completed | Pass | nine steps incl. busy edit, stop and continue: notices 0,1,1,2,2,3,3,4,4 on both sides; requests, frames, traces, seen versions and history identical (61 lines, 0 differences) |
 | 2026-12-29T23:07:00Z | API-08 | Started | - | tar probe: 2 platforms x 5 tar setups x 4 installer operations, head and base |
 | 2026-12-29T23:08:34Z | API-08 | Completed | Pass | 40 combinations: command choice, order, arguments, errors, install and staging state identical head and base; one base-side probe read error (ENOENT on the install folder) once in 36 base runs, not reproduced, cause not established; not a Windows run |
+| 2026-12-29T23:13:13Z | API-09 | Completed | Pass | secret gate, artifact hygiene, licensing and test catalog over my commit |

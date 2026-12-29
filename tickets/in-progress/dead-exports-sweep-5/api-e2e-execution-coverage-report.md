@@ -45,7 +45,7 @@
 | API-06 | UC-003 · AC-002 | built server, GraphQL, folder watcher; head and base | `./run-probe.sh defs-probe.mjs passthrough broken leftovers`; `leftovers` three times | ENV-1 | Pass | `API-06-definition-saves.log`, `API-06-defs-probe.mjs` | `14 held, 0 not`, `118 held, 0 not`, `30 held, 0 not` on each side | The only differences are watcher milliseconds and timing-dependent counts that vary on both sides. One of them is FU-008 |
 | API-07 | UC-004 · AC-002 | built server, native run, watcher, run folder; head and base | `./run-probe.sh notice-probe.mjs native`: first turn, idle edit, quiet turn, burst of edits, identical save, edit during a turn, stop, edit, continue, quiet turn | ENV-1 | Pass | `API-07-skill-notices.log`, `API-07-head-output.log`, `API-07-notice-probe.mjs` | `differing 0`; notices the model has read `0,1,1,2,2,3,3,4,4`; base line 1 `"setsRemovedMetadataKey":true` | Requests, live frames, stored traces, seen versions and history are identical. The removed key appears in neither output |
 | API-08 | UC-002 · AC-002 | built installer module, platform `win32` and `linux`; head and base | `./run-probe.sh tar-probe.mjs tar`: 5 `tar.exe`/`tar` setups × 4 operations × 2 platforms | ENV-1 | Pass | `API-08-extraction-commands.log`, `API-08-tar-probe.mjs`, `API-08-repeat-and-one-crash.log` | `differing lines after line 1=0`; `tar.exe fails` calls only `tar.exe`; `identical=25` | Not a Windows run. One base-side probe crash, see below |
-| API-09 | all | repository gates over my commits | `bash scripts/check_secrets.sh origin/personal..HEAD`; `python3 scripts/check_repository_artifact_hygiene.py`; `python3 scripts/check_licensing.py`; `node scripts/test-catalog/check.mjs` | ENV-2 | PENDING | `API-09-gates.log` | PENDING | Runs after the commit |
+| API-09 | all | repository gates over my commits | `bash scripts/check_secrets.sh origin/personal..HEAD`; `python3 scripts/check_repository_artifact_hygiene.py`; `python3 scripts/check_licensing.py`; `node scripts/test-catalog/check.mjs` | ENV-2 | Pass | `API-09-gates.log` | `secret gate: PASS`; `3783 test files in 80 groups, 762 folder lines; OK` | Run over my commit `6349696316` |
 
 One-off in API-08: on one side-by-side run the base-side probe crashed with `ENOENT` while reading an install folder that `existsSync` had just reported. It did not recur in 34 further base runs or in any head run. The folder is on the host-shared mount; the cause is not established. Head is the code under test.
 
@@ -128,9 +128,9 @@ One-off in API-08: on one side-by-side run the base-side probe crashed with `ENO
 
 | Item | Owned By This Run | Cleanup Action | Result |
 | --- | --- | --- | --- |
-| Probe servers and their data folders under `autobyteus-server-ts/tests/.tmp/api159-*` | Yes | stopped and removed by each probe | PENDING |
-| Base control `autobyteus-server-ts/tests/.tmp/api159-base` | Yes | removed | PENDING |
-| Scratch folder `/var/tmp/api159` | Yes | removed; reusable probes kept in my own memory folder | PENDING |
+| Probe servers and their data folders under `autobyteus-server-ts/tests/.tmp/api159-*` | Yes | servers stopped by each probe; folders the defs probe left were removed afterwards | removed; no process left |
+| Base control `autobyteus-server-ts/tests/.tmp/api159-base` | Yes | removed | removed |
+| Scratch folder `/var/tmp/api159` | Yes | removed; reusable probes kept in my own memory folder | removed |
 | Head `dist` rebuilt in the worktree | Yes | left, as the implementer left it (untracked) | not committed |
 | Fault injections in sources | Yes | restored by the fault scripts | `git status` clean |
 
@@ -140,5 +140,5 @@ One-off in API-08: on one side-by-side run the base-side probe crashed with `ENO
 - Criteria not proven, parts only the user can check, or accepted as unverified risk: `None`
 - Evidence decisions requested: `None`
 - Preliminary classification and recommended owner: `N/A`
-- Next recipient from `get_handoff_rules`: PENDING
+- Next recipient from `get_handoff_rules`: `/delivery_engineer`
 - Notes: follow-up added: FU-008 (not urgent).
