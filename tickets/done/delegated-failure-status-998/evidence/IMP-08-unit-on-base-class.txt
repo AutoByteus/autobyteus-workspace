@@ -1,0 +1,65 @@
+# check: IMP-08
+# command: (cd autobyteus-server-ts; pnpm exec vitest run tests/unit/agent-tools/delegated-agents --no-watch)
+# commit: 07cd5913bd in a separate copy, with delegated-agent-status.ts as in aae0b37b50
+# environment: Darwin 25.6.0 arm64, env -i with PATH HOME TMPDIR
+# date: 2026-12-29
+# excerpt: result lines of the full log
+
+   ✓ requires a bound caller, and the MCP adapter is not offered without one 2ms
+   ✓ maps idle with 0 background tasks 0ms
+   ✓ maps error with 0 background tasks 0ms
+   ✓ maps idle with 1 background tasks 0ms
+   ✓ maps error with 1 background tasks 0ms
+   ✓ maps offline with 0 background tasks 0ms
+   ✓ maps processing with 0 background tasks 0ms
+     ✓ reads choices and each activity without activation (live=true) 4ms
+     ✓ reads choices and each activity without activation (live=false) 1ms
+       × a failed agent that reads stopped says why, in the runtime's own words 7ms
+       × a failed agent that reads error says why, in the runtime's own words 2ms
+       × a failure that is no usage limit gives its message too 2ms
+       ✓ a live error that was no failed turn has no reason 1ms
+       × a stopped team stays stopped; only the failed member says why 3ms
+       × a live team reads idle, as before, with a failed member that is offline; the member says why 2ms
+       × a live team reads running, as before, with a failed member that is offline; the member says why 2ms
+       × a live team reads error, as before, with a failed member that is error; the member says why 2ms
+       ✓ an agent that worked again since is idle, then stopped, without the old reason; an idle one is not looked up 2ms
+     ✓ only lets the latest local delegator read a run, including after Task deletion 9ms
+     ✓ refuses ambiguous targets, invalid members or unavailable models before Save 2ms
+     ✓ names running members, only interrupts on consent and reports it even after a failed write 1ms
+     ✓ names the interrupted workers on a failed stop of a Team or individual 0ms
+     ✓ expands the whole team into one Save; a named choice wins 1ms
+     ✓ uses the current stop decision, not a prior idle status; reads back the result 0ms
+     ✓ reads choices and each activity without activation (live=true) 1ms
+     ✓ reads choices and each activity without activation (live=false) 0ms
+       × a failed agent that reads stopped says why, in the runtime's own words 1ms
+       × a failed agent that reads error says why, in the runtime's own words 1ms
+       × a failure that is no usage limit gives its message too 1ms
+       ✓ a live error that was no failed turn has no reason 1ms
+       × a stopped team stays stopped; only the failed member says why 2ms
+       × a live team reads idle, as before, with a failed member that is offline; the member says why 2ms
+       × a live team reads running, as before, with a failed member that is offline; the member says why 1ms
+       × a live team reads error, as before, with a failed member that is error; the member says why 1ms
+       ✓ an agent that worked again since is idle, then stopped, without the old reason; an idle one is not looked up 1ms
+     ✓ only lets the latest local delegator read a run, including after Task deletion 1ms
+     ✓ refuses ambiguous targets, invalid members or unavailable models before Save 1ms
+     ✓ names running members, only interrupts on consent and reports it even after a failed write 0ms
+     ✓ names the interrupted workers on a failed stop of a Team or individual 2ms
+     ✓ expands the whole team into one Save; a named choice wins 0ms
+     ✓ uses the current stop decision, not a prior idle status; reads back the result 0ms
+ FAIL  tests/unit/agent-tools/delegated-agents/delegated-agent-tools.test.ts > delegated run tools via async function native(name, args) {
+ FAIL  tests/unit/agent-tools/delegated-agents/delegated-agent-tools.test.ts > delegated run tools via async function mcp(name, rawArguments) {
+ FAIL  tests/unit/agent-tools/delegated-agents/delegated-agent-tools.test.ts > delegated run tools via async function native(name, args) {
+ FAIL  tests/unit/agent-tools/delegated-agents/delegated-agent-tools.test.ts > delegated run tools via async function mcp(name, rawArguments) {
+ FAIL  tests/unit/agent-tools/delegated-agents/delegated-agent-tools.test.ts > delegated run tools via async function native(name, args) {
+ FAIL  tests/unit/agent-tools/delegated-agents/delegated-agent-tools.test.ts > delegated run tools via async function mcp(name, rawArguments) {
+ FAIL  tests/unit/agent-tools/delegated-agents/delegated-agent-tools.test.ts > delegated run tools via async function native(name, args) {
+ FAIL  tests/unit/agent-tools/delegated-agents/delegated-agent-tools.test.ts > delegated run tools via async function mcp(name, rawArguments) {
+ FAIL  tests/unit/agent-tools/delegated-agents/delegated-agent-tools.test.ts > delegated run tools via async function native(name, args) {
+ FAIL  tests/unit/agent-tools/delegated-agents/delegated-agent-tools.test.ts > delegated run tools via async function mcp(name, rawArguments) {
+ FAIL  tests/unit/agent-tools/delegated-agents/delegated-agent-tools.test.ts > delegated run tools via async function native(name, args) {
+ FAIL  tests/unit/agent-tools/delegated-agents/delegated-agent-tools.test.ts > delegated run tools via async function mcp(name, rawArguments) {
+ FAIL  tests/unit/agent-tools/delegated-agents/delegated-agent-tools.test.ts > delegated run tools via async function native(name, args) {
+ FAIL  tests/unit/agent-tools/delegated-agents/delegated-agent-tools.test.ts > delegated run tools via async function mcp(name, rawArguments) {
+ Test Files  1 failed (1)
+      Tests  14 failed | 27 passed (41)
+exit 1

@@ -1,0 +1,20 @@
+# check: API-04
+# command: pnpm -C autobyteus-server-ts test:integration:prepare (once), then: pnpm exec vitest run tests/integration/api/server-lifecycle/studio-server-http-contract.integration.test.ts tests/unit/compositions/studio-preclose-order.test.ts tests/unit/compositions/studio-file-watch-exit.test.ts tests/unit/compositions/studio-application-profile-order.test.ts tests/e2e/startup/data-folder-state-locations.e2e.test.ts --no-watch --reporter=verbose
+# commit: f95c9d289c (product code 07cd5913bd) plus the new suite as committed with this file
+# environment: macOS 26.7.5 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH, temp HOME, TMPDIR
+# date: 2026-12-29 CET
+# excerpt: result lines of the full log
+
+ RUN  v4.1.12 /Users/normy/autobyteus_org/autobyteus-worktrees/delegated-failure-status-998/autobyteus-server-ts
+ ✓ tests/integration/api/server-lifecycle/studio-server-http-contract.integration.test.ts > Studio server HTTP contract > serves GraphQL at POST /graphql and no GraphiQL page 16ms
+ ✓ tests/integration/api/server-lifecycle/studio-server-http-contract.integration.test.ts > Studio server HTTP contract > opens POST /graphql to the owner's credential, refuses a network the node does not admit, and serves no GraphiQL page 13ms
+ ✓ tests/integration/api/server-lifecycle/studio-server-http-contract.integration.test.ts > Studio server HTTP contract > answers MCP gateway preflights for a configured origin and rejects foreign and unlisted localhost origins 11ms
+ ✓ tests/integration/api/server-lifecycle/studio-server-http-contract.integration.test.ts > Studio server HTTP contract > adds the studio CORS plugin's headers to MCP gateway requests 6ms
+ ✓ tests/e2e/startup/data-folder-state-locations.e2e.test.ts > a built server's state locations come only from its data folder > ignores DATABASE_URL, AUTOBYTEUS_MEMORY_DIR and AUTOBYTEUS_LOG_DIR from its environment and its .env 2293ms
+ ✓ tests/unit/compositions/studio-preclose-order.test.ts > studio server preClose order > drains commands and WebSockets before clients, then closes pending HTTPS handovers 192ms
+ ✓ tests/unit/compositions/studio-application-profile-order.test.ts > studio Application profile order (autobyteus-80 UC-014, AR-013) > attaches the profile in the build, before binding recovery, and detaches it after the platform stopped 202ms
+ ✓ tests/unit/compositions/studio-file-watch-exit.test.ts > studio file watches at process exit > stops both watchers for the exit before the close; the close then finds them stopped 166ms
+ ✓ tests/unit/compositions/studio-file-watch-exit.test.ts > studio file watches at process exit > closes both watchers normally (OS watches released) when the studio is closed without the exit stop 74ms
+ Test Files  5 passed (5)
+      Tests  9 passed (9)
+   Duration  17.97s (transform 6.61s, setup 337ms, import 13.65s, tests 3.24s, environment 0ms)
