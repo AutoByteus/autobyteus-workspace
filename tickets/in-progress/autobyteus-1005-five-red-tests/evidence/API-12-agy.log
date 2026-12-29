@@ -1,0 +1,16 @@
+API-12 | Tue Dec 29 13:56:27 CET 2026 | 096d01cdf5 | Darwin arm64 Node v22.23.1 pnpm 10.28.2 | E1
+env -i PATH=$PATH HOME=<isolated with login copy only> TMPDIR=$TMPDIR RUN_AGY_CONTEXT_FILES_E2E=1 AGY_CONTEXT_FILES_EVIDENCE_DIR=<scratch> pnpm -C autobyteus-server-ts exec vitest run tests/e2e/runtime/antigravity-runtime/agy-context-files-live.e2e.test.ts --no-watch --maxWorkers=1 --reporter=verbose
+1.6.5
+Default gemini-4-hydrogen-medium; no CLI or model override.
+ ✓ tests/e2e/runtime/antigravity-runtime/agy-context-files-live.e2e.test.ts > real AGY sees app-attached images and files through the real server > LIVE-CF-001: an uploaded image sent with the user's minimal text "her" is opened and described 10821ms
+ ✓ tests/e2e/runtime/antigravity-runtime/agy-context-files-live.e2e.test.ts > real AGY sees app-attached images and files through the real server > LIVE-CF-002: a pasted absolute image path outside the workspace is opened and its colour named 8978ms
+ ✓ tests/e2e/runtime/antigravity-runtime/agy-context-files-live.e2e.test.ts > real AGY sees app-attached images and files through the real server > LIVE-CF-003: an AGY team member opens an uploaded image and an uploaded note 11513ms
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Duration  49.09s (transform 6.39s, setup 175ms, import 8.54s, tests 39.94s, environment 0ms)
+Exit: 0
+Temporary login copy removed.
+Whitelisted observations from suite JSON frames (tool names and matched words only):
+LIVE-CF-001-standalone-her TURN_COMPLETED: 1 ERROR: 0 successful opens: ['read_file'] matches: ['red']
+LIVE-CF-002-standalone-pasted-path TURN_COMPLETED: 1 ERROR: 0 successful opens: ['read_file'] matches: ['green']
+LIVE-CF-003-team-member TURN_COMPLETED: 1 ERROR: 0 successful opens: ['read_file', 'read_file'] matches: ['blue', 'NOTE-MARKER-6612']
