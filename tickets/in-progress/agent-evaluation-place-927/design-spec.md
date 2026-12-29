@@ -9,7 +9,7 @@ Two tools of the app: one starts a separate, temporary AutoByteus to test an age
 - Behavior-defining supplements: none for part 1 (no page changes)
 - User approval of the design: `Pending`. The user, 2026-12-29: "After you finish the design, don't send to architecture review immediately … I want to review first."
 - Design status: `Draft`, complete, waiting for the user
-- Investigation notes: [investigation-notes.md](investigation-notes.md), E-28 to E-45
+- Investigation notes: [investigation-notes.md](investigation-notes.md), E-28 to E-46
 - Authorities read (2026-12-29): `references/design-principles.md`; project `DESIGN.md`; `docs/design/node_access_model.md`; headings of `references/design-examples.md`
 - Conflicts with project principles: none
 
@@ -116,6 +116,9 @@ stop_evaluation_instance { "instanceId": "ei_3f9a1c20be" } → { "stopped": true
 | `memoryFolder` | Run records of the tests | instance | caller |
 | `agents`, `teams` | What the packages brought, with the IDs to start a run | instance | caller |
 | `runtimes[].problem` | `NOT_INSTALLED`, `SIGNED_OUT`, `NOT_CHECKED`, `NO_API_KEY` | instance, for `autobyteus` this node | caller, who tells the user |
+
+Both descriptions say that a stop, also the automatic one after 60 minutes without activity, deletes everything in the instance: copy the results and transcripts
+you need into your own work folder first, as soon as a run ends (E-46).
 
 **Refusals:** `EVALUATION_INSTANCE_LIMIT_REACHED` (6 on this node), `EVALUATION_INSTANCE_PACKAGE_INVALID`, `EVALUATION_INSTANCE_START_FAILED` (with the last
 log lines), `EVALUATION_INSTANCE_NOT_FOUND` (unknown, another run's, or already removed). A runtime that is not ready is no refusal: another one may do.
