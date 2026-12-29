@@ -1,0 +1,23 @@
+# check: API-05 … API-13, first run (test error, corrected before the final run)
+# command: (cd autobyteus-server-ts; DELEGATED_FAILURE_REASON_E2E_EVIDENCE_DIR=<folder> pnpm exec vitest run tests/e2e/agent-collaboration/delegated-agent-failure-reason-built-server.e2e.test.ts --no-watch --reporter=verbose)
+# commit: f95c9d289c (product code 07cd5913bd) plus the new suite as committed with this file
+# environment: macOS 26.7.5 arm64, Node v22.23.1, pnpm 10.28.2, env -i with PATH, temp HOME, TMPDIR
+# date: 2026-12-29 CET
+# excerpt: result lines and the one failure
+
+ RUN  v4.1.12 /Users/normy/autobyteus_org/autobyteus-worktrees/delegated-failure-status-998/autobyteus-server-ts
+ × tests/e2e/agent-collaboration/delegated-agent-failure-reason-built-server.e2e.test.ts > get_agent_status says why a delegated agent's last turn failed, on the built server (autobyteus-998) > DSR-E2E-001: a live team reads error on each failed member with its own message, and none on the member that worked or on the team (AC-004, AC-007, AC-009) 2227ms
+   → expected undefined to be 'Read the status (running, idle, error…' // Object.is equality
+ ✓ tests/e2e/agent-collaboration/delegated-agent-failure-reason-built-server.e2e.test.ts > get_agent_status says why a delegated agent's last turn failed, on the built server (autobyteus-998) > DSR-E2E-002: stopped by a user and after a server restart, the team reads stopped with the same member reasons, and reading starts nothing (AC-002, AC-003) 3981ms
+ ✓ tests/e2e/agent-collaboration/delegated-agent-failure-reason-built-server.e2e.test.ts > get_agent_status says why a delegated agent's last turn failed, on the built server (autobyteus-998) > DSR-E2E-003: a delegated agent that failed at the limit reads stopped with that message, whether a user stopped it or a restart did (AC-001, AC-003) 3923ms
+ ✓ tests/e2e/agent-collaboration/delegated-agent-failure-reason-built-server.e2e.test.ts > get_agent_status says why a delegated agent's last turn failed, on the built server (autobyteus-998) > DSR-E2E-004: a live team with only its coordinator started reads running, then idle, while the failed members stay stopped with their reasons (AC-005) 16402ms
+ ✓ tests/e2e/agent-collaboration/delegated-agent-failure-reason-built-server.e2e.test.ts > get_agent_status says why a delegated agent's last turn failed, on the built server (autobyteus-998) > DSR-E2E-005: after they work again (a user's Continue, the delegator's message) no old reason shows: idle, stopped and after a restart (AC-006) 5931ms
+ ✓ tests/e2e/agent-collaboration/delegated-agent-failure-reason-built-server.e2e.test.ts > get_agent_status says why a delegated agent's last turn failed, on the built server (autobyteus-998) > DSR-E2E-006: a stopped failed agent moved to another runtime keeps its reason until it works there (REQ-001, REQ-005) 1856ms
+ ✓ tests/e2e/agent-collaboration/delegated-agent-failure-reason-built-server.e2e.test.ts > get_agent_status says why a delegated agent's last turn failed, on the built server (autobyteus-998) > DSR-E2E-007: a retried turn that a user or a server restart stops before it answers shows no old reason (REQ-005) 4577ms
+ ✓ tests/e2e/agent-collaboration/delegated-agent-failure-reason-built-server.e2e.test.ts > get_agent_status says why a delegated agent's last turn failed, on the built server (autobyteus-998) > DSR-E2E-008: a failed team and a failed agent that shut down by themselves after idling read stopped with their reasons (REQ-001) 61923ms
+ ✓ tests/e2e/agent-collaboration/delegated-agent-failure-reason-built-server.e2e.test.ts > get_agent_status says why a delegated agent's last turn failed, on the built server (autobyteus-998) > DSR-E2E-009: a delegator on MCP is offered the same description and reads the reason while live and once stopped (AC-009, AC-004, AC-001) 1427ms
+AssertionError: expected undefined to be 'Read the status (running, idle, error…' // Object.is equality
+    372|     expect(offered?.function?.description).toBe(DESCRIPTION);
+ Test Files  1 failed (1)
+      Tests  1 failed | 8 passed (9)
+   Duration  107.21s (transform 266ms, setup 206ms, import 199ms, tests 105.86s, environment 0ms)
