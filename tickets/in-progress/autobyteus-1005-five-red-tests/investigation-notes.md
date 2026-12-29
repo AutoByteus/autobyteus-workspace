@@ -7,7 +7,7 @@
 - Workspace root / worktree: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-1005-five-red-tests`, branch `codex/autobyteus-1005-five-red-tests`; mode `Git`
 - Resolved base: `origin/personal` at `a76b79f826` (fetched again on 2026-12-29 before writing: unchanged); finalization target `origin/personal`
 - Bootstrap result: done (dependencies installed, server built, `nuxt prepare` run); blocker: None
-- Current solution revision ID: `SR-002`
+- Current solution revision ID: `SR-003`
 - Authorities read (2026-12-29): `references/requirements-engineering.md`, `ticket-scope.md`, `finding-the-cause.md`, `reality-check.md`, `project-documents.md`, `handoff.md`; the project's `DESIGN.md` and `TESTING.md`
 - Investigation status: Complete
 
@@ -55,7 +55,8 @@ Every item was run on the unchanged base first.
 | Path | Current Responsibility | Design Implication |
 | --- | --- | --- |
 | `test-support/live-e2e/live-e2e-harness.ts:1228-1257`, `:1371-1376` | Opens and closes the harness's config and vault in the test worker | Binding belongs between the database-target check and the vault; unbinding after the vault reset |
-| `autobyteus-server-ts/tests/helpers/migrated-test-database.ts` | Same binding (`initializePrisma` / `shutdownPrisma`) for in-process tests, on a copy of the shared test database | Not usable here: the harness uses the run's own database, already migrated by the server |
+| `autobyteus-server-ts/tests/helpers/migrated-test-database.ts` | Binds `repository_prisma` to a config's own database, copying the shared test database only when no file exists there, and returns the function that binds back | Reuse in the harness. Corrected in SR-003: SR-002 said it always copies, which is wrong (`:17-20`) |
+| `repository_prisma` | A dependency of `autobyteus-server-ts` only | Resolves in Vitest but not for TypeScript from `test-support/` (IMP-05) |
 | `autobyteus-server-ts/tests/e2e/helpers/agent-stream-frames.ts:18` | `memberStreamPath`, the member stream's address | Reuse in LIVE-CF-003 |
 
 Users of `LiveE2eHarness.open()`: `real-e2e-provider-capabilities.e2e.test.ts` and `real-e2e-compaction-quality.e2e.test.ts`. Unit tests of the harness: `tests/unit/secret-management/others/live-e2e-{harness,compaction-boundary,compaction-observation}.test.ts`.
@@ -67,7 +68,7 @@ Users of `LiveE2eHarness.open()`: `real-e2e-provider-capabilities.e2e.test.ts` a
 
 ## Runtime, Probe, Or Reproduction Findings
 
-All in the ticket worktree on `a76b79f826`, 2026-12-29.
+All in the ticket worktree on `a76b79f826`, 2026-12-29, unless the row names another commit.
 
 | Evidence | Check | Result |
 | --- | --- | --- |
@@ -81,10 +82,13 @@ All in the ticket worktree on `a76b79f826`, 2026-12-29.
 | `evidence/INV-08-preflight-sharing-node-down.log` | Preflight, selected sharing node not answering, prototype | Pass: 16 of 16, every key "missing" (FU-001) |
 | `evidence/INV-09-preflight-own-sharing-node-prototype.log` | Preflight, test-owned sharing node with invented keys, prototype | Pass: 16 of 16, both keys `configured` |
 | `evidence/INV-10-preflight-own-sharing-node-base.log` | The same, base harness | Pass: 16 of 16 |
+| `evidence/INV-11-preflight-helper.log` | Preflight, no test vault, D5 with the helper, on `31d9ebd977` | Pass: 16 of 16 |
+| `evidence/INV-12-sharing-node-and-units-helper.log` | The sharing-node probe, and the unit tests in `tests/unit/secret-management/others`, same code | Pass: 16 of 16; 33 test cases in all |
+| `evidence/INV-13-server-typecheck-helper.log` | The full server type gate, same code | Pass: 0 production errors, test files at the baseline of 712 |
 
 - Commands: preflight `env -i PATH="$PATH" HOME="$HOME" TMPDIR="$TMPDIR" node test-support/live-e2e/run-live-e2e.mjs --preflight` from the repository root, after `pnpm --filter autobyteus-server-ts build`. AC-006: copy `probes/preflight-own-sharing-node.probe.ts.txt` to `autobyteus-server-ts/tests/e2e/secret-management/secrets/zz-1005-probe.e2e.test.ts`, run it with vitest, remove it.
-- Temporary diagnostics: one log line in `secret-vault-bootstrap.ts` to see the hidden cause of item 5; removed. The prototypes were reverted; `evidence/INV-prototype.patch` holds them.
-- Not run: typechecks, the harness's unit tests, LIVE-CF-001/002, real provider calls.
+- Temporary diagnostics: one log line in `secret-vault-bootstrap.ts` to see the hidden cause of item 5; removed. The prototypes were reverted; `evidence/INV-prototype.patch` and `evidence/INV-prototype-d5-helper.patch` hold them.
+- Not run: the web typecheck, LIVE-CF-001/002, real provider calls.
 
 ## Persisted Data And State Facts
 
@@ -99,7 +103,8 @@ Not stated; not applicable.
 | Artifact Path | Owner | Purpose | Related IDs | Status | Approval Applicability |
 | --- | --- | --- | --- | --- | --- |
 | `evidence/INV-*.log` | Solution Designer | Reproductions and prototype runs | AC-001 to AC-007 | Final | Evidence only |
-| `evidence/INV-prototype.patch` | Solution Designer | Prototype of items 4b and 5 | AC-004, AC-005 | Final | Evidence only |
+| `evidence/INV-prototype.patch` | Solution Designer | Prototype of items 4b and 5; its item 5 part is superseded | AC-004 | Final | Evidence only |
+| `evidence/INV-prototype-d5-helper.patch` | Solution Designer | D5 with the helper, on `31d9ebd977` | AC-005, AC-006 | Final | Evidence only |
 | `probes/preflight-own-sharing-node.probe.ts.txt` | Solution Designer | AC-006 check | AC-006 | Final | Evidence only |
 
 ## Assumptions, Unknowns, And Risks

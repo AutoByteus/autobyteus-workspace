@@ -2,7 +2,7 @@
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: `SR-002`
+- Current solution revision ID: `SR-003` (D5 revised after IMP-F01)
 - Approved requirements baseline: SR-001, approved by the Solution Designer within the direction (user informed, 2026-12-29)
 - Behavior-defining supplements: None
 - User approval of the design: `Not required`
@@ -18,17 +18,18 @@ Five checks, each with its own small cause; the evidence is in the investigation
 ## Task Size And Architectural Risk (Mandatory)
 
 - Task size: `Small`
-- Size rationale: six files, about 20 changed lines: three test files, one test harness, two text catalogs.
+- Size rationale: six files, about 30 changed lines: three test files, one test harness, two text catalogs; plus one line in the design-case record.
 - Architectural risk: `Low`
-- Risk rationale: no production logic, contract, stored data, security, concurrency or deployment change. Both non-trivial fixes were prototyped and passed (INV-06, INV-07, INV-09).
+- Risk rationale: no production logic, contract, stored data, security, concurrency or deployment change. D4 and D5 were prototyped and passed (INV-06, INV-11, INV-12), and the server type gate passes with D5 (INV-13).
 - Escalation trigger: a fix that needs a change in production code, or a weaker assertion.
 
 ## Architecture Investigation Evidence
 
 | Source | Reference | Observation | Decision Supported | Uncertainty |
 | --- | --- | --- | --- | --- |
-| Harness run without a vault | INV-04, INV-07 | The harness's database is never bound; binding it repairs `serper.search` | D5 | None |
-| Harness run with a sharing node | INV-09, INV-10 | Unaffected by the binding | D5 | None |
+| Harness run without a vault | INV-04, INV-11 | The harness's database is never bound; binding it through the existing helper repairs `serper.search` | D5 | None |
+| Harness run with a sharing node | INV-10, INV-12 | Unaffected by the binding | D5 | None |
+| Server type gate | IMP-05, INV-13 | A bare `repository_prisma` import does not resolve from `test-support/` (12 to 13 errors); with the helper the gate passes | D5 | None |
 | LIVE-CF-003 | INV-05, INV-06 | The member's own stream carries the reply | D4 | None |
 | Web and unit runs | INV-01, INV-02 | Exact differences | D1 to D3 | None |
 
@@ -38,11 +39,11 @@ Five checks, each with its own small cause; the evidence is in the investigation
 - **D2 (UC-002):** add both settings to the en and zh-CN catalogs, at the server's place in the list. Texts below.
 - **D3 (UC-003):** the fake 503 answer is a real `Response` with a body. The test keeps its message check and adds that the body text is not in the error.
 - **D4 (UC-004):** LIVE-CF-003 opens the member's own stream next to the Team's stream, still sends on the Team's stream, and waits on the member's. All assertions stay.
-- **D5 (UC-005):** the harness binds `repository_prisma` to the run's database before it opens its vault, as the server does, and unbinds it on close.
+- **D5 (UC-005):** the harness binds the run's database with the existing test helper `useMigratedTestDatabase` before it opens its vault, and calls the release function the helper returns on close.
 
 ## Change Scope (Mandatory)
 
-- In scope: UC-001 to UC-005; the six files under Target File Mapping.
+- In scope: UC-001 to UC-005; the six files under Target File Mapping, and the record of this design mistake in `docs/design-cases.md`, Case 44 (written with this revision).
 - Derived consumers: N/A.
 - Deliberately left alone: `context-file-storage-runtime.e2e.test.ts` (already green), the settings catalog test, all production logic, `run-live-e2e.mjs`, `DESIGN.md`, `TESTING.md` and `RELEASE.md` (no project rule changes).
 - Follow-ups: FU-001, FU-002.
@@ -61,18 +62,18 @@ Five checks, each with its own small cause; the evidence is in the investigation
 
 ## Relevant Supplemental Task Artifacts
 
-`evidence/INV-prototype.patch`: D4 and D5 as prototyped. Evidence only.
+`evidence/INV-prototype.patch`: D4 as prototyped (its D5 part is superseded). `evidence/INV-prototype-d5-helper.patch`: D5. Evidence only.
 
 ## Task Design Health Assessment (Mandatory)
 
 - Change posture: `Bug Fix` (tests and harness)
 - Current design issue found: `No`
-- Structural triggers: none fire. Plausible ones ruled out: duplicated coordination (the harness makes the same one call as the server's start-up, on a different process's config; `useMigratedTestDatabase` copies a shared database, which the harness must not do); a wrong boundary (the harness already owns opening and closing its config and vault).
+- Structural triggers: none fire. Plausible ones ruled out: duplicated coordination (the helper is the one owner of rebinding `repository_prisma` in an in-process test; the harness uses it, as `tests/e2e/helpers/test-keyrings.ts:20` does); a wrong boundary (the harness already owns opening and closing its config and vault).
 - Deliberate deviations: None
 - Root cause classification: `Local Implementation Defect`
 - Refactor needed now: `No`
 - Evidence: investigation notes, per item
-- Intentional deferrals and residual risk: None. `live-e2e-harness.ts` is a 1,376-line test-support file; this change adds three lines and does not split it.
+- Intentional deferrals and residual risk: None. `live-e2e-harness.ts` is a 1,376-line test-support file; this change adds about three lines and does not split it.
 
 ## Data Contract (Mandatory When The Change Stores Or Exchanges Data)
 
@@ -100,19 +101,21 @@ DS-005: `run-live-e2e.mjs -> test server -> LiveE2eHarness.open -> bind database
 ```text
 LiveE2eHarness (test-support/live-e2e/live-e2e-harness.ts; existing, modified)
 - Decides: which config and vault source the harness's worker uses
-- Holds or writes: Now: owner credential, config, vault. After: the worker's database binding too
+- Holds or writes: Now: owner credential, config, vault. After: also the function that releases the worker's database binding
 - Creates / Starts / Publishes to: none
 - Used by: DS-005, every step in the worker
-- Does not own: the server's own database binding (server-runtime.ts:149)
+- Does not own: the server's own database binding (server-runtime.ts:149); how a test worker binds and
+  restores its database (tests/helpers/migrated-test-database.ts)
 ```
 
-Overlap check: one pass, nothing shared. The server and the harness each bind the database of their own process.
+Overlap check: pass 1 (SR-002) wrongly found nothing shared: a binding of its own in the harness would have repeated `useMigratedTestDatabase`. Pass 2: one owner, the helper; the harness calls it. The server binds its own process.
 
 ## Dependency Rules
 
 | From | To | Used By | Allowed / Forbidden |
 | --- | --- | --- | --- |
-| `live-e2e-harness.ts` | `repository_prisma` (`initializePrisma`, `shutdownPrisma`) | DS-005 | Allowed |
+| `live-e2e-harness.ts` | `useMigratedTestDatabase` in `autobyteus-server-ts/tests/helpers/migrated-test-database.ts` | DS-005 | Allowed; the harness already imports test helpers and server source by path |
+| `test-support/` files | `repository_prisma` directly | - | Forbidden: only the server package depends on it, so it does not type-check from there |
 | `agy-context-files-live.e2e.test.ts` | `memberStreamPath` in `tests/e2e/helpers/agent-stream-frames.ts` | DS-004 | Allowed |
 | The harness | `process.env.DATABASE_URL` as the way to bind | - | Forbidden: the harness removes ambient URLs on purpose |
 
@@ -131,6 +134,8 @@ New interfaces: None. The Interface, subsystem, folder and shared-structure sect
 | `autobyteus-web/tests/integration/settings/server-setting-descriptions-catalog.integration.test.ts` | Keep | Judges D2 |
 | `autobyteus-server-ts/tests/e2e/runtime/context-files/context-file-storage-runtime.e2e.test.ts` | Keep | UC-007 |
 | `autobyteus-server-ts/tests/e2e/helpers/agent-stream-frames.ts` | Keep | Member stream address |
+| `autobyteus-server-ts/tests/helpers/migrated-test-database.ts` | Keep | Binds and restores a test worker's database (D5) |
+| `docs/design-cases.md` | Modify (done, SR-003) | Case 44 names this ticket |
 
 ## Legacy Removal, Decommission And Compatibility
 
@@ -154,10 +159,12 @@ The comment above the visibility entries in both files says "the two visibility 
 D5, in `open()` after the database-target check and before `initializeLiveServerVault`:
 
 ```ts
-await initializePrisma({ datasourceUrl: config.getOperationalDatabaseLocation().databaseUrl });
+const releaseDatabase = await useMigratedTestDatabase(databaseLocation);
 ```
 
-and in `close()` after `resetSecretVaultRuntimeForTests()`: `await shutdownPrisma();`
+`open()` keeps `releaseDatabase` on the harness. `close()` calls it after `resetSecretVaultRuntimeForTests()`, where `shutdownPrisma()` stood. The whole edit, on `31d9ebd977`, is `evidence/INV-prototype-d5-helper.patch`.
+
+The helper copies the shared test database only when no file exists at the location. Here the run's server has already made and migrated it, so the helper only binds. On release it binds the worker back to its shared test database, whose address `withoutAmbientTestDatabaseUrls` has restored by then.
 
 ## Change Sequence
 
@@ -166,6 +173,8 @@ D1 to D5 are independent; any order.
 ## Key Tradeoffs
 
 The harness could ask the server for the `serper` key's status over GraphQL, as the other scenarios do. Rejected: its live calls resolve real keys through its own vault, which would still not open without a test vault.
+
+A second helper that only binds, or `repository_prisma` as a root dependency, was rejected: the existing helper does this job and is typed.
 
 ## Risks
 
@@ -179,14 +188,15 @@ LIVE-CF-003 depends on a real model's reading of a picture. That is so today and
 | UC-002 | Pass | English compared with the server's text |
 | UC-003 | Pass | 503 is not a refused key, so the error stays the status message |
 | UC-004 | Pass | `turn`'s filter became dead; removed in this change |
-| UC-005 | Pass | Close order: vault first, then the database |
-| UC-006 | Pass | Binding is unused there and harmless (INV-09) |
+| UC-005 | Fixed | IMP-F01: the direct import did not type-check, and the helper already existed. Close order: vault first, then the database |
+| UC-006 | Pass | Binding is unused there and harmless (INV-12) |
 | UC-007 | Pass | - |
-| Overlap, dependencies, inventory | Pass | - |
+| Overlap, dependencies, inventory | Fixed | D5's dependency moved to the helper (SR-003) |
 
 ## Guidance For Implementation
 
-- Start from `evidence/INV-prototype.patch` (D4, D5), then drop `turn`'s dead parameter.
+- D1 to D4 are done in `31d9ebd977` and unchanged. For D5 apply `evidence/INV-prototype-d5-helper.patch` on top; the D5 part of `INV-prototype.patch` is superseded.
+- FU-003 is not part of this ticket: leave the two other mocks as they are.
 - Reproductions that must turn green: the commands of AC-001 to AC-005.
 - Checks to add to those: the three `live-e2e-*` unit tests in `autobyteus-server-ts/tests/unit/secret-management/others/`, and the web, server and `autobyteus-ts` typechecks.
 - Keys: never read or print one. AC-005 and AC-006 need none.

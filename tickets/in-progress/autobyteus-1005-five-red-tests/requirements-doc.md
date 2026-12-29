@@ -3,7 +3,7 @@
 ## Document Status
 
 - Status: `Approved`
-- Current solution revision ID: `SR-002`
+- Current solution revision ID: `SR-003` (design only; requirements unchanged since SR-001)
 - Package identifier: `autobyteus-1005-five-red-tests`
 - Request / ticket: autobyteus-1005 in Project `project_a1377344-25db-482a-97cc-ecfdb0fb495a` (read in full again on 2026-12-29 before approval; no comments)
 - Requested by: `/project_task_manager` (run `project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`)
@@ -95,7 +95,7 @@ None.
 | REQ-002 | Both settings have an en and a zh-CN description; en equals the server's text exactly | UC-002 | Must | The catalog's own rule | N/A | Task 2 |
 | REQ-003 | The discovery test reports only the HTTP status for a failed response that has a body, and proves the body text is not in the error | UC-003 | Must | "Only" is what the test's name promises | N/A | Task 3 |
 | REQ-004 | LIVE-CF-003 reads the member's reply where the product publishes it and passes with its present assertions | UC-004 | Must | Task 4 | INV-06 | Task 4 |
-| REQ-005 | The preflight passes all 16 scenarios without a test vault, and keeps passing with one | UC-005, UC-006 | Must | Task 5 | INV-07, INV-09 | Task 5 |
+| REQ-005 | The preflight passes all 16 scenarios without a test vault, and keeps passing with one | UC-005, UC-006 | Must | Task 5 | INV-11, INV-12 | Task 5 |
 | REQ-006 | `context-file-storage-runtime.e2e` stays green | UC-007 | Must | Already fixed by 204 | INV-03 | Task 4 |
 
 ## Acceptance Criteria
