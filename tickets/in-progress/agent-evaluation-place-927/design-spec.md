@@ -9,7 +9,7 @@ Two tools of the app: one starts a separate, temporary AutoByteus to test an age
 - Behavior-defining supplements: none for part 1 (no page changes)
 - User approval of the design: `Pending`. The user, 2026-12-29: "After you finish the design, don't send to architecture review immediately … I want to review first."
 - Design status: `Draft`, complete, waiting for the user
-- Investigation notes: [investigation-notes.md](investigation-notes.md), E-28 to E-47
+- Investigation notes: [investigation-notes.md](investigation-notes.md), E-28 to E-48
 - Authorities read (2026-12-29): `references/design-principles.md`; project `DESIGN.md`; `docs/design/node_access_model.md`; headings of `references/design-examples.md`
 - Conflicts with project principles: none
 
@@ -71,7 +71,7 @@ What happens in between (messages, comparing, judging) is the calling agent's wo
 | UC | Status | Current Path | Target Path | Spines |
 | --- | --- | --- | --- | --- |
 | UC-014 First test on this node | New | none (by hand, E-28) | tool → `EvaluationInstances.start` → ready instance → `stop` | DS-001, DS-002 |
-| UC-008 Test not possible | New | none | `runtimes` in the answer names what is missing; or a refusal | DS-001 |
+| UC-008 Test not possible | New | none | the tested agent's first message fails with the missing login or key; or a refusal | DS-001 |
 | UC-007 Several at once | New | none | independent instances, up to 6 on a node | DS-001 |
 | UC-009 App closed or killed during a test | New | none | parent channel, then the sweep at the next start | DS-003, DS-004 |
 | UC-011 Work stopped or deleted | New | none | the minute sweep sees that the run ended | DS-004 |
@@ -98,12 +98,7 @@ start_evaluation_instance { "agentPackages": ["/abs/path/new-version"] }        
     "nodeJsProgram": "/…/autobyteus-evaluation-…-ei_3f9a1c20be/node",              // runs a JavaScript file; nothing to install
     "memoryFolder": "/…/autobyteus-evaluation-…-ei_3f9a1c20be/server-data/memory", // what the tested agents did
     "agents": [{ "id": "invoice-checker", "name": "Invoice Checker" }],   // plus "loadIssue" when a file is broken
-    "teams": [],
-    "runtimes": [
-      { "runtime": "claude_agent_sdk", "ready": true },
-      { "runtime": "codex_app_server", "ready": false, "problem": "SIGNED_OUT" },
-      { "runtime": "autobyteus", "ready": true }
-    ]
+    "teams": []
   }
 stop_evaluation_instance { "instanceId": "ei_3f9a1c20be" } → { "stopped": true }
 ```
@@ -116,17 +111,16 @@ stop_evaluation_instance { "instanceId": "ei_3f9a1c20be" } → { "stopped": true
 | `nodeJsProgram` | A small program file that runs JavaScript with the app's own program (E-31). Not called `node`: that word means an AutoByteus server, also in `delegate_task` | start | caller's script |
 | `memoryFolder` | Run records of the tests. The evaluator's scripts wait for an answer, find the members of a team and scan a run in these files | instance | caller |
 | `agents`, `teams` | What the packages brought, with the IDs to start a run | instance | caller |
-| `runtimes[].problem` | `NOT_INSTALLED`, `SIGNED_OUT`, `NOT_CHECKED`, `NO_API_KEY` | instance, for `autobyteus` this node | caller, who tells the user |
 
-Checked against what the evaluator does today (`live-checks.md`, 2026-12-29): it cannot work without `instanceId`, `address`, `credentialFile`, `memoryFolder` and, on a computer
-without Node.js, `nodeJsProgram`. `agents`, `teams` and `runtimes` it could ask the instance for; they stay, because every test needs them, a broken file is seen at once,
-and readiness takes several calls and does not list the AutoByteus runtime (E-40). Models are not returned: the caller asks for those of the one runtime it uses.
+Checked against 28 evaluation runs in the evaluator's records (E-48): nearly all needed the address, scripts, run records and the ID of what was loaded. No run
+asked whether a runtime is ready, so the answer has no such list. A missing login or key shows in the first message to the tested agent, and the caller tells the
+user from that error. Models are not returned: the caller asks for those of the one runtime it uses.
 
 Both descriptions say that a stop, also the automatic one after 60 minutes without activity, deletes everything in the instance: copy the results and transcripts
 you need into your own work folder first, as soon as a run ends (E-46).
 
 **Refusals:** `EVALUATION_INSTANCE_LIMIT_REACHED` (6 on this node), `EVALUATION_INSTANCE_PACKAGE_INVALID`, `EVALUATION_INSTANCE_START_FAILED` (with the last
-log lines), `EVALUATION_INSTANCE_NOT_FOUND` (unknown, another run's, or already removed). A runtime that is not ready is no refusal: another one may do.
+log lines), `EVALUATION_INSTANCE_NOT_FOUND` (unknown, another run's, or already removed). A runtime without a login or key is no refusal: another one may do.
 A refused start leaves nothing behind.
 
 ### Stored
@@ -161,8 +155,8 @@ Everything else (the owning run, the port, last use) lives in memory: after a re
 | --- | --- | --- |
 | UC-014 | Start with a package, run an agent through `address` with the credential from the file, read the records, stop | Yes; E-40, E-41, E-43 |
 | UC-014 | Old and new version at the same time | Yes: two calls, two IDs. An instance holds what its packages bring, so old and new never share one |
-| UC-008 | Codex signed out: the first turn would fail late (E-39) | Yes: `runtimes` says it before the first run |
-| UC-008 | No key for the AutoByteus runtime | Yes: `NO_API_KEY`; the other runtimes stay usable |
+| UC-008 | Codex or Grok signed out | Yes: Grok refuses the start, Codex fails its first turn; both name the missing sign-in (E-39) |
+| UC-008 | No key for the AutoByteus runtime | Yes: the run is refused because no key is in use; the other runtimes stay usable |
 | UC-007 | A seventh instance | Yes: refusal; the builder says so and tries later |
 | UC-009 | Kill during a command | Yes: gone in 1 s (E-42); `pid` and `vendorFolders` are enough for the rest |
 | UC-009 | Continue after a restart | `stop` answers `EVALUATION_INSTANCE_NOT_FOUND`; the builder starts a new one |
@@ -178,14 +172,14 @@ the list of tools an agent misses was dropped, because the caller can compare tw
 
 | Spine | Scope | Use Cases | Attached At | Start | End | Governing Owner |
 | --- | --- | --- | --- | --- | --- | --- |
-| DS-001 Start | Primary | UC-014, UC-007, UC-008 | - | tool call | answer with address and readiness | `EvaluationInstances` |
+| DS-001 Start | Primary | UC-014, UC-007, UC-008 | - | tool call | answer with address and what was loaded | `EvaluationInstances` |
 | DS-002 Stop | Primary | UC-014 | - | tool call | process, chats and folder gone | `EvaluationInstances` |
 | DS-003 The starter is gone | Bounded Local | UC-009 | DS-001 at the instance's process | parent channel breaks | server and its programs ended | `ServerProcessShutdown` in the instance |
 | DS-004 Sweeps | Bounded Local | UC-009, UC-011 | DS-001 at `EvaluationInstances` | app start; every minute | forgotten instances removed | `EvaluationInstances` |
 
 ```text
 DS-001  tool → EvaluationInstances → ModelAccess (what this node uses now) → InstanceProcess (start, healthy)
-             → InstanceClient (keys, providers, packages, readiness) → answer
+             → InstanceClient (keys, providers, packages) → answer
 DS-002  tool → EvaluationInstances → InstanceProcess (stop) → VendorChats (delete) → folder deleted
 DS-003  channel to the starter breaks → ServerProcessShutdown.request() → cleanup → end every started program → exit
 DS-004  app start: each left folder → process gone? else end it → VendorChats → folder deleted
@@ -198,8 +192,8 @@ DS-004  app start: each left folder → process gone? else end it → VendorChat
 `starting`, so that every remover can see it. It makes the folder, a random credential, and the `.env` with the few settings by which models
 are reached (local model addresses, Gemini project and option, search service). `InstanceProcess` starts the same program and server file
 that run this node, on 127.0.0.1 and a free port, with the parent channel. When it is healthy, `InstanceClient` puts in the keys in use and
-the custom providers, loads the packages, and reads which runtimes are ready. Before answering, `EvaluationInstances` checks that the run still exists.
-The whole start may take 120 s; measured without packages: 3 s, readiness 3 s more.
+the custom providers, and loads the packages. Before answering, `EvaluationInstances` checks that the run still exists.
+The whole start may take 120 s; measured without packages: 3 s.
 
 **The accounts.** The environment of the instance is this node's own, without AutoByteus's settings and variables, and with the account in use for
 Claude, Codex and Grok added by `RuntimeAccounts`. Antigravity's added account needs another `HOME`; that would sign out the others (E-38). So the
@@ -226,7 +220,7 @@ InstanceProcess (evaluation-instance-process.ts; planned)
 - Decides: program, arguments, channel, health, stop with its limit, whether a left process is really ours (pid and folder in its command)
 
 InstanceClient (evaluation-instance-client.ts; planned)
-- Decides: nothing; speaks the instance's existing owner API: keys, custom providers, packages, readiness
+- Decides: nothing; speaks the instance's existing owner API: keys, custom providers, packages
 
 ModelAccess (evaluation-instance-model-access.ts; planned)
 - Decides: what an instance gets to reach models: keys in use, custom providers, settings, environment with the accounts in use
@@ -303,6 +297,7 @@ All in `autobyteus-server-ts`.
 | Keys through Key Vault sharing with a temporary grant (my first idea) | Sharing would have to be on for the whole app, or get a second kind of grant in security code; it does not work for a user whose app takes its keys from another node (E-41). Cost of the choice: the keys lie encrypted in the instance's folder while it lives |
 | All models through this node's relay, as computers do | A relayed node sends every runtime through the relay: Claude and Codex would run differently than for the user, Antigravity would need an API key, and Anthropic does not allow passing the Claude login on (DEC-024) |
 | Only the API keys through the relay, subscriptions direct (the user's question, 2026-12-29; E-47) | Gain: no key in the instance. But the relay has no such mix today; it does not cover custom providers or the keys for images, sound and search, so those would be copied anyway: two ways instead of one. It also needs the instance paired with this node. The gain is small, because the tested agent works on this computer with the user's rights either way |
+| A list of ready runtimes in the answer (my first version) | No evaluation used one (E-48). It costs 3 s at each start and needs its own check for the AutoByteus runtime. Can be added later without changing the rest |
 | A third tool "send a message to the tested agent" | Simpler for the builder, but the app would then own how a test talks and waits, and improving that would need an app release (REQ-019). It can come later without changing these two |
 | The tools in an extension | One more thing the user has to install (REQ-023) |
 | The instance's folder inside this node's data folder (my first version) | The user expects it apart from his real data, as with the isolated app of our software tests; an agent that searches the home folder would find it |
@@ -332,8 +327,8 @@ All in `autobyteus-server-ts`.
 
 | UC | Walk | Result |
 | --- | --- | --- |
-| UC-014 | tool → package check → folder, credential → process → keys → package → readiness → answer; script runs the agent; stop → process, chats, folder | Every step has an owner |
-| UC-008 | no login: `runtimes`; broken package: refusal and removal; instance ends while starting: refusal with log lines | Complete |
+| UC-014 | tool → package check → folder, credential → process → keys → package → answer; script runs the agent; stop → process, chats, folder | Every step has an owner |
+| UC-008 | no login: the first message's error; broken package: refusal and removal; instance ends while starting: refusal with log lines | Complete |
 | UC-007 | two runs start at once: the limit is checked and the entry made in one step | Complete |
 | UC-009 | app closed: `close()`; killed: DS-003, then DS-004. Restarted before the old one has ended: the sweep waits for `pid`, then ends it | First walk missed the last case; `pid` added to `instance.json` |
 | UC-011 | conversation deleted while an instance starts: the check before the answer removes it | First walk missed it; check added |
@@ -345,6 +340,6 @@ All in `autobyteus-server-ts`.
 2. `src/evaluation-instances/` with a fake instance, then the real one.
 3. The tools and their wiring; documents.
 4. Proof with a built app, not only from source: AC-012, AC-013, AC-023; AC-025 for each runtime on macOS, Linux and Windows, with an added
-   account where there is one. Real keys only through the test vault ([TESTING.md](../../../TESTING.md)).
+   account where there is one, and for each runtime that the error of a missing login or key says what is missing (seen for Codex and Grok only). Real keys only through the test vault ([TESTING.md](../../../TESTING.md)).
 
 `probes/instance/` holds the prototype. Its `host.mjs` is the start in 60 lines; it is no code to copy: it has no refusals, sweeps or ownership.

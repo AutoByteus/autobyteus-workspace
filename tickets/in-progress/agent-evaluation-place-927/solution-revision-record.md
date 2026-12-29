@@ -346,3 +346,4 @@
 - The user, the same day: why copy the keys and not use the relay? Checked (E-47): possible only with a new mix in the relay, and not for all keys. Recommended: stay with copying (DEC-033); his answer is open.
 - The user: "Okay, anyway, you can copy". DEC-033 decided. Proven so far with an invented key and a small fake model (E-41); a real key by copying, and image, sound and search keys, are for the implementation to prove.
 - The user: are all returned fields necessary for the evaluator? Checked against its skill: five are, `agents`, `teams` and `runtimes` save calls and stay. `node` renamed to `nodeJsProgram`.
+- The user: the evaluator's journals show what is necessary. Analysed (E-48); this replaces the line above: `runtimes` is removed from the answer, a missing login or key shows in the first message to the tested agent. The other fields stay.
