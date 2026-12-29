@@ -4,7 +4,6 @@
       data-testid="agent-conversation-feed" :aria-busy="readingHistory ? 'true' : undefined"
       @scroll="handleConversationScroll" @wheel="handleWheelInput" @keydown="handleKeyInput"
       @touchstart="handleTouchStart" @touchmove="handleTouchMove"
-      @touchend="handleTouchEnd" @touchcancel="handleTouchCancel"
       @pointerdown="handlePointerDown" @pointermove="handlePointerMove" @pointerup="handlePointerUp"
       @pointercancel="handlePointerCancel" @lostpointercapture="handlePointerCancel">
       <div ref="conversationContent" class="rounded-xl bg-white">
@@ -368,6 +367,9 @@ const handleTouchStart = (event: TouchEvent): void => {
   if (!isTrusted(event) || event.touches.length === 0) return;
   activeTouch = true;
   lastTouchY = event.touches[0].clientY;
+  // A touch ends at the element it began on, which the answer being written may have replaced: then the feed hears nothing.
+  event.target?.addEventListener('touchend', handleTouchEnd, { once: true });
+  event.target?.addEventListener('touchcancel', handleTouchCancel, { once: true });
   if (gateMode.value === 'blocked') recordDirectInput();
 };
 const handleTouchMove = (event: TouchEvent): void => {
