@@ -1,0 +1,14 @@
+IMP-clean | commit d7942f15f9 | 2026-12-29 | macOS 26.7.5 arm64, node v22.23.1, pnpm 10.28.2
+uptime; git clone --quiet --depth 1 --single-branch --no-local "$PWD" /private/tmp/ab1029-impl-cGBLAs/clean; cd /private/tmp/ab1029-impl-cGBLAs/clean; git rev-parse HEAD; pnpm install --frozen-lockfile --child-concurrency=2; uptime; pnpm -C autobyteus-web typecheck; grep -m1 -E '"\.\./.*node_modules"' autobyteus-web/.nuxt/tsconfig.json
+19:46  up 4 days,  1:30, 8 users, load averages: 35.83 32.90 30.63
+d7942f15f9afa7ef3e6c8a4d502dd8d4d49d0c98
+Done in 8.6s using pnpm v10.28.2
+19:48  up 4 days,  1:31, 8 users, load averages: 33.33 31.58 30.27
+[typecheck] Nuxt app (tsconfig.json): 58 errors, exit 2, 51.8s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 2.0s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 0.6s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 25.5s
+[typecheck] production errors: 0; test-file errors: 84 in 34 files (baseline 84 in 34 files)
+[typecheck] PASS
+    "../../node_modules",
+Exit: 0
