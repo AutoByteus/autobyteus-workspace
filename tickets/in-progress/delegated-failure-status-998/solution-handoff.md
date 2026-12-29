@@ -1,14 +1,14 @@
 # Solution Handoff — autobyteus-998
 
 - Classification: `Architecture Design Complete`, `task_size=Small`, `architectural_risk=Low` -> direct implementation, no independent review
-- Package: `delegated-failure-status-998`, SR-002; requirements approved by the Solution Designer within the direction, user informed
+- Package: `delegated-failure-status-998`, SR-003; the answer's shape is the founder's own choice, the rest approved within the direction
 - Request: `get_agent_status` must show a delegated agent or member that failed, and why, also after it was stopped. Requested by `/project_task_manager` for the founder
 - Worktree: `/Users/normy/autobyteus_org/autobyteus-worktrees/delegated-failure-status-998`, branch `codex/delegated-failure-status-998`, base and target `origin/personal` (`aae0b37b50`)
 - Ticket folder: `tickets/in-progress/delegated-failure-status-998/`
 
 ## What to build
 
-`DelegatedAgentStatus` asks `openTurnFailureOf` about each agent that is in error or not live. An open failure reads `status: "error"` with `failure { error_kind?, message, failed_at }`, and `stopped: true` when the agent is not live. A team that is idle or stopped reads `error` when a member does. The details, the description text and the file list are in `design-spec.md`.
+`DelegatedAgentStatus` asks `openTurnFailureOf` about each agent that is in error or stopped, and adds the message as `reason`. Every status stays as it is today, the team's included. No other field. Commit 95cb61d151 built the earlier shape (SR-002): replace it cleanly. The details, the description text and the file list are in `design-spec.md`.
 
 ## Constraints
 

@@ -2,8 +2,8 @@
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: `SR-002`
-- Approved requirements baseline: `requirements-doc.md` at SR-001, approved by the Solution Designer within the direction, user informed (2026-12-29)
+- Current solution revision ID: `SR-003`
+- Approved requirements baseline: `requirements-doc.md` at SR-003; the answer's shape chosen by the founder (2026-12-29), the rest within the direction, user informed
 - Behavior-defining supplements: none
 - User approval of the design: `Not required`
 - Design status: `Ready`
@@ -18,7 +18,7 @@
 ## Task Size And Architectural Risk (Mandatory)
 
 - Task size: `Small`. One class changes, plus its construction line, the tool's description, two documents and tests.
-- Architectural risk: `Low`. An existing reader gets one more consumer. The answer grows by two optional fields; its readers are agents and a journal line that prints it as it is (INV-08). No stored data, lifecycle, security or ownership change.
+- Architectural risk: `Low`. An existing reader gets one more consumer. The answer grows by one optional field; its readers are agents and a journal line that prints it as it is (INV-08). No stored data, lifecycle, security or ownership change.
 - Escalation trigger: a need to write or cache anything, to change `openTurnFailureOf` or `delegatedRunStatusOf`, or to change what the app receives.
 
 ## Architecture Investigation Evidence
@@ -27,13 +27,13 @@ INV-01 to INV-11 in `investigation-notes.md`; each decision below cites its row.
 
 ## Intended Change
 
-`DelegatedAgentStatus` asks the owner of open failures about every agent that is in error or not live, and puts the answer beside the status.
+`DelegatedAgentStatus` asks the owner of open failures about every agent that is in error or stopped, and adds its message as `reason`. No status changes.
 
 ## Change Scope (Mandatory)
 
 - In scope: UC-001 to UC-004; the class, its construction, the tool's description, `agent_tools.md`, one clause in `GLOSSARY.md`, tests.
 - Derived consumers: `N/A` (no stored or shared structure changes).
-- Deliberately left alone: `turn-failure-records.ts`, `delegatedRunStatusOf` and its other callers (they ask about liveness), `runOwnActivity`, `list_running_agents` (live runs only), the app, and the project rule files `DESIGN.md`, `TESTING.md`, `RELEASE.md`.
+- Deliberately left alone: every status word and the team's status; `turn-failure-records.ts`, `delegatedRunStatusOf` and its other callers (they ask about liveness), `runOwnActivity`, `list_running_agents` (live runs only), the app, and the project rule files `DESIGN.md`, `TESTING.md`, `RELEASE.md`.
 - Follow-ups: FU-001, FU-002.
 
 ## Terminology
@@ -44,11 +44,11 @@ INV-01 to INV-11 in `investigation-notes.md`; each decision below cites its row.
 
 | UC ID | Status | Current Path | Target Path | Spine |
 | --- | --- | --- | --- | --- |
-| UC-001 | Changed | tool -> `read` -> not live -> `stopped` | tool -> `read` -> not live -> folder -> open failure -> `error`, stopped, failure | DS-001 |
-| UC-002 | Changed | the same per member of the stored tree | the same per member; then the team's status | DS-001 |
-| UC-003 | Changed | live `error`, no reason | live `error` -> folder -> open failure -> failure added | DS-001 |
-| UC-004 | Changed | a live team's resting member -> `stopped` | as UC-001 for that member; the team `error` | DS-001 |
-| UC-005 | Passing through | — | the reader answers null, so the status stays as it is | DS-001 |
+| UC-001 | Changed | tool -> `read` -> not live -> `stopped` | tool -> `read` -> not live -> folder -> open failure -> `stopped`, reason | DS-001 |
+| UC-002 | Changed | the same per member of the stored tree | the same per member; the team's status as today | DS-001 |
+| UC-003 | Changed | live `error`, no reason | live `error` -> folder -> open failure -> reason added | DS-001 |
+| UC-004 | Changed | a live team's resting member -> `stopped` | as UC-001 for that member; the team as today | DS-001 |
+| UC-005 | Passing through | — | the reader answers null, so there is no reason | DS-001 |
 | UC-006 | Passing through | `ownRun` refuses first | unchanged; running and idle agents read no folder | DS-001 |
 
 ## Relevant Supplemental Task Artifacts
@@ -66,49 +66,41 @@ INV-01 to INV-11 in `investigation-notes.md`; each decision below cites its row.
 
 ## Data Contract
 
-The answer of `get_agent_status`. The same three fields appear on an agent's answer and on each member; a team's own level has `status` and `stopped` only, because the reasons belong to its members.
+The answer of `get_agent_status`: today's answer plus one optional field.
 
 | Field | Meaning | Written By | Read By |
 | --- | --- | --- | --- |
-| `status` | `running`, `idle`, `error` or `stopped`. Now also `error` for one that is not live and whose failure is open | `DelegatedAgentStatus` | The delegating agent |
-| `stopped` (only `true`, only beside `error`) | It is not live; a message would start it | same | The delegating agent, which must ask before it wakes a stopped team (INV-06) |
-| `failure.message` | The runtime's own message, unchanged | same, from the failure record | The delegating agent: why, and usually when to retry |
-| `failure.failed_at` | When the turn failed, ISO 8601 UTC | same | The delegating agent |
-| `failure.error_kind` (only `"usage_limit"`, left out otherwise) | The runtime classified it as a usage limit; the record's own name and value | same | The delegating agent |
+| `status` | Unchanged: `running`, `idle`, `error` or `stopped` | `DelegatedAgentStatus` | The delegating agent |
+| `reason` (new, optional, text) | On an agent or member that is `stopped` or in `error`: its last turn failed, and this is the runtime's message, unchanged. Left out otherwise | same, from the failure record | The delegating agent: that it failed, why, and usually when it can go on |
 
-- Not included: the error code, runtime and model. The runtime and model have their own tool (`get_agent_runtime_model`); nobody would read the code.
-- Invariant: `stopped: true` appears only with `error`; plain `stopped` already says it. An `error` without a `failure` is a live error that was no failed turn (INV-09).
+- Not included, on the founder's word: a second status, the time, the kind, a retry time. A team's own line has no reason; its members have theirs.
+- A live `error` without a `reason` is one that was no failed turn (INV-09).
 
 The reported case:
 
 ```json
 {
-  "target_team_run_id": "crew_…", "name": "crew", "status": "error", "stopped": true,
+  "target_team_run_id": "crew_…", "name": "crew", "status": "stopped",
   "members": [
     { "name": "lead", "target_agent_run_id": "lead_…", "status": "stopped" },
-    { "name": "reviewer", "target_agent_run_id": "reviewer_…", "status": "error", "stopped": true,
-      "failure": {
-        "error_kind": "usage_limit",
-        "message": "You've hit your usage limit. Visit https://chatgpt.com/settings/usage to purchase more credits or try again at Jan 4th, 2027 4:44 AM.",
-        "failed_at": "2026-12-28T19:37:00.000Z" } }
+    { "name": "reviewer", "target_agent_run_id": "reviewer_…", "status": "stopped",
+      "reason": "You've hit your usage limit. Visit https://chatgpt.com/settings/usage to purchase more credits or try again at Jan 4th, 2027 4:44 AM." }
   ]
 }
 ```
-
-An agent that failed and is still live: `{ "target_agent_run_id": "…", "name": "worker", "status": "error", "failure": { "message": "Codex app server process closed unexpectedly (0).", "failed_at": "…" } }`
 
 ### Data Contract Validation
 
 | UC ID | Step | Reads | Served? |
 | --- | --- | --- | --- |
-| UC-001 | Failed? Why? Must I ask before waking it? | `status`, `failure`, `stopped` | Yes |
-| UC-002 | Which members, and is the team stopped? | the team's `status` and `stopped`, each member | Yes |
-| UC-003 | Live failure | `status`, `failure`; no `stopped` | Yes |
-| UC-004 | Team live, member not | no `stopped` on the team, `stopped` on the member | Yes |
+| UC-001 | Failed? Why? Must I ask before waking it? | `reason`; `status: stopped` | Yes |
+| UC-002 | Which members failed? | each member's `reason` | Yes |
+| UC-003 | Live failure | `status: error`, `reason` | Yes |
+| UC-004 | Team live, member not | the member's `status` and `reason` | Yes |
 | UC-005, UC-006 | Nothing to report | `status` only | Yes |
 
 - Checks: stored data (INV-04) and the reproduction (INV-05).
-- Contract changes the validation caused: `stopped` was added after INV-06; a retry time was dropped after INV-04.
+- Contract changes: the founder replaced SR-002's `error` + `stopped: true` + `failure` by `stopped` + `reason` (SR-003).
 
 ## Persisted Data / State Transition Decision
 
@@ -130,13 +122,13 @@ No return/event or bounded local spine.
 
 ## Spine Narrative
 
-`read` checks ownership and reads the live activity as today. It gives each agent its liveness status with `delegatedRunStatusOf`. If any of them is `error` or `stopped`, it asks once for the run's folders and reads the open failure of those agents. An agent with one reads `error` and carries it; `stopped: true` is added when its liveness status was `stopped`. The team keeps its liveness status, except that `idle` or `stopped` becomes `error` when a member reads `error`.
+`read` checks ownership and reads the live activity as today. It gives each agent its liveness status with `delegatedRunStatusOf`. If any of them is `error` or `stopped`, it asks once for the run's folders and reads the open failure of those agents. An agent with one carries its message as `reason`. Every status, the team's included, is the liveness status of today.
 
 ## Ownership Map
 
 ```text
 DelegatedAgentStatus (agent-collaboration/execution/task/delegated-agent-status.ts; existing, modified)
-- Decides: Now: the shape of the status answer. After: also that an open failure reads error, and when `stopped` is said.
+- Decides: Now: the shape of the status answer. After: also that an agent in error or stopped carries its open failure's message as `reason`.
 - Holds or writes: none.   - Creates: none.   - Starts: none.   - Publishes to: the tool's caller.
 - Used by: DS-001.
 - Does not own: which failure is open (turn-failure-records.ts), liveness (delegatedRunStatusOf, runOwnActivity),
@@ -156,7 +148,7 @@ Every other owner in the area is unchanged.
 
 | Pass | Item | Owners | Verdict | Reason | What Changes |
 | --- | --- | --- | --- | --- | --- |
-| 1 | An open failure turns a not-live agent into Error, and an idle or stopped team into Error | `runStatusDisplay.ts:9`, `workspaceTeamAggregateStatus.ts:38` (web); `DelegatedAgentStatus` (planned) | Separate owners | The web maps the app's status words for display. The tool has its own words (`running`, `stopped`) and adds `stopped: true`. The shared fact, whether a failure is open, has one owner. A change of the tool's words touches only the tool; a new dot in the app touches only the app | Nothing |
+| 1 | Which failure is open, and its message | `turn-failure-records.ts` | One owner | `read` passes it on and keeps nothing | Nothing |
 | 1 | Liveness fold of a team | `foldLiveTeamStatus` | One owner | `read` keeps using its result and does not fold again | Nothing |
 
 Pass 2 found nothing new.
@@ -186,13 +178,13 @@ Contracts shared by a pattern: none. Lookups or late connections: none added; th
 | `autobyteus-server-ts/src/compositions/build-studio-server.ts` | Modify | Passes `new AgentMemoryLocationService({ memoryDir: input.appConfig.getMemoryDir() })`. 453 effective lines today |
 | `autobyteus-server-ts/src/agent-tools/delegated-agents/agent-status-contract.ts` | Modify | The description text below |
 | `autobyteus-server-ts/tests/unit/agent-tools/delegated-agents/delegated-agent-tools.test.ts` | Modify | The constructor's new input; the cases of AC-001, AC-002, AC-004, AC-005, AC-007 on real failure records in a temporary folder |
-| `autobyteus-server-ts/docs/modules/agent_tools.md` ("Delegated run tools") | Modify | What `error`, `failure` and `stopped` mean |
-| `GLOSSARY.md` ("Failed turn") | Modify | One clause: `get_agent_status` reports it as `error` with its reason |
+| `autobyteus-server-ts/docs/modules/agent_tools.md` ("Delegated run tools") | Modify | What `reason` means |
+| `GLOSSARY.md` ("Failed turn") | Modify | One clause: `get_agent_status` gives its message as the `reason` of a stopped or failed agent |
 | Every other file of the area | Keep | — |
 
 Description text:
 
-> Read the status (running, idle, error or stopped) of a local agent or team you delegated, including each team member. error: its last turn failed and it has not worked since; failure says why and when. stopped: true beside error: it is also stopped, so a message would start it again. Starts nothing.
+> Read the status (running, idle, error or stopped) of a local agent or team you delegated, including each team member. A reason says that its last turn failed, and why; one that stopped normally has none. Starts nothing.
 
 ## Legacy Removal Policy, Removal Plan, Backward-Compatibility Rejection Log
 
@@ -202,23 +194,15 @@ Description text:
 ## Concrete Example
 
 ```ts
-const failure = liveness === "error" || liveness === "stopped" ? openTurnFailureOf(folder) : null;
-return {
-  ...agent,
-  status: failure ? "error" : liveness,
-  ...(failure && liveness === "stopped" ? { stopped: true } : {}),
-  ...(failure ? { failure: {
-    ...(failure.errorKind ? { error_kind: failure.errorKind } : {}),
-    message: failure.message, failed_at: new Date(failure.ts * 1000).toISOString(),
-  } } : {}),
-};
+const failure = status === "error" || status === "stopped" ? openTurnFailureOf(folder) : null;
+return { ...agent, status, ...(failure ? { reason: failure.message } : {}) };
 ```
 
-Avoided: returning `error` alone (the manager would no longer see that a message starts the team), and reading `details.lastTurnFailed` for live teams but the folder for others (two ways to one fact).
+Avoided: reading `details.lastTurnFailed` for live teams but the folder for others (two ways to one fact).
 
 ## Change Sequence
 
-The reproduction as a red test; the class and its construction; the description; the documents.
+Commit 95cb61d151 built SR-002. Replace its contract cleanly: remove `stopped: true`, the `failure` object and the team rule from the class, the tests, the description and the documents; add `reason`.
 
 ## Key Tradeoffs
 
@@ -226,7 +210,7 @@ A read of a stopped run now also reads its members' last records: about a millis
 
 ## Risks
 
-An installed manager agent sees the two new fields before its instructions name them. The description explains them; FU-002 updates the instructions.
+A manager that reads only the team's own line sees `stopped` without the members' reasons. They are in the same answer, and the description names the field; FU-002 adds it to the manager's instructions.
 
 ## Design Walk (Mandatory)
 
@@ -235,15 +219,15 @@ An installed manager agent sees the two new fields before its instructions name 
 | UC-001 stopped by a person, by idling, by a restart | Pass | All are "not live"; the stored folder needs no live run |
 | UC-002 stopped team | Pass | Members come from the stored tree as today; their folders from the same tree |
 | UC-003 live, also restored after a restart | Pass | The live `error` and the reason come from the same record |
-| UC-004 live team, resting member | Fixed | The first draft kept the live team's `idle`; the team rule now covers it |
+| UC-004 live team, resting member | Pass | The member's reason comes from its folder, although the team is live |
 | UC-005 worked again, then stopped | Pass | The reader answers null (73 of 73) |
 | UC-006 refusals | Pass | `ownRun` runs before any folder is read |
-| Live error that was no failed turn (INV-09) | Pass | `error` without `failure`, as today |
-| Manager's rule before waking a stopped team (INV-06) | Fixed | `stopped: true` added |
+| Live error that was no failed turn (INV-09) | Pass | `error` without a reason, as today |
+| Manager's rule before waking a stopped team (INV-06) | Pass | The status stays `stopped` |
 | Dependencies, change inventory | Pass | Each edge serves DS-001 |
 
 ## Guidance For Implementation
 
-- Reproduction to start from: `evidence/stopped-failure-status.repro.test.ts`. Copy it into `tests/unit/agent-tools/delegated-agents/`; red on the base. It passes the folders as a function; adapt it to the constructor input above (an object with `listRootAgentMemoryDirs`) and fold it into the existing test file.
+- Reproduction to start from: `evidence/stopped-failure-status.repro.test.ts`. Copy it into `tests/unit/agent-tools/delegated-agents/`; red on the base; it now expects the SR-003 answer. It passes the folders as a function; adapt it to the constructor input above (an object with `listRootAgentMemoryDirs`) and fold it into the existing test file.
 - For the built-server proof (AC-001 to AC-004, AC-006), the notes' "Verification Material That Exists" names two suites that together hold every part: a scripted usage limit, a server restart, and a manager that calls the tool.
 - `prepare:source` leaves `autobyteus-application-backend-sdk/dist/` and `autobyteus-application-sdk-contracts/dist/` untracked in this worktree: do not commit them.

@@ -13,7 +13,7 @@ const failedAt = Date.parse("2026-12-28T19:37:00.000Z");
 let folder = "";
 afterEach(() => fs.rmSync(folder, { recursive: true, force: true }));
 
-it("a stopped agent whose last turn failed reads error, with the reason, and says that it is stopped", async () => {
+it("a stopped agent whose last turn failed reads stopped, with the reason", async () => {
   folder = fs.mkdtempSync(path.join(os.tmpdir(), "status-998-"));
   const writer = new ExternalRuntimeMemoryWriter({ memoryDir: folder });
   writer.appendRawTrace({ traceType: "user", turnId: "turn-1", content: "Review the notes.", sourceEvent: "test", ts: failedAt - 1000 } as never);
@@ -24,5 +24,5 @@ it("a stopped agent whose last turn failed reads error, with the reason, and say
     { ownRun: async () => "worker" }, { agentRuns: { getAgentRun: () => null }, teamRuns: { getActiveTeamRun: () => null } },
     { getAgentRunResumeConfig: async () => ({}) }, async () => new Map([["agent", folder]]));
   expect(await reader.read({ execution: { agentRunId: "agent" } } as never)).toEqual({ target_agent_run_id: "agent", name: "worker",
-    status: "error", stopped: true, failure: { error_kind: "usage_limit", message, failed_at: "2026-12-28T19:37:00.000Z" } });
+    status: "stopped", reason: message });
 });

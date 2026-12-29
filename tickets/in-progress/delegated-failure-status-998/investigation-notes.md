@@ -5,13 +5,14 @@
 - Workspace root / worktree: `/Users/normy/autobyteus_org/autobyteus-worktrees/delegated-failure-status-998`
 - Branch: `codex/delegated-failure-status-998`; base `origin/personal` at `aae0b37b50`; finalization target `origin/personal`
 - Bootstrap result: created 2026-12-29; `pnpm install --frozen-lockfile --offline` and `prepare:source` ran there
-- Current solution revision ID: `SR-002`
+- Current solution revision ID: `SR-003`
 - Authorities read (2026-12-29): `requirements-engineering.md`, `ticket-scope.md`, `finding-the-cause.md`, `reality-check.md`, `design-principles.md`, the project's `DESIGN.md`
 - Investigation status: complete
 
 ## Initial Request And Clarifications
 
 - The Task's text (autobyteus-998). The founder: "do you think it should be error state or it should be stopped state? But it should at least ... [give you] a better status so that you know."
+- The founder, 2026-12-29, after seeing SR-002's answer: "It could also be shown as stopped but it should have a reason." Then: "you didn't make it clean enough. No, I still want to state a stop to just give it a reason field."
 - The reported node's own files could not be read from here.
 
 ## Findings
@@ -25,7 +26,7 @@ Paths are under `autobyteus-server-ts/src/` unless another package is named.
 | INV-03 | One reader owns the fact "this run's failure is open": `openTurnFailureOf(memoryDir)`. It returns message, time, kind, runtime and model from the run's own records, needs no live run, and answers null once a newer turn has a record. The live `error` after a restart is restored from the same reader | `agent-execution/turn-failures/turn-failure-records.ts` (`openTurnFailureOf`), `agent-execution/services/agent-run-resource-manager.ts:91-95` | Read; existing tests `turn-failure-records.test.ts`, `status-carriers.test.ts` |
 | INV-04 | Read-only over this Mac's stored runs: 73 failure records, all later continued (42) or closed by a newer turn (31), none open, so the reader gives no false error. All 728 teams' member folders resolve through `listRootAgentMemoryDirs`: median 0.8 ms, p95 4.2 ms, one 0.8 s outlier. The 16 usage-limit records, and 2 limit failures the runtime did not classify, all name the reset time in the message. Longest message: 255 characters | Temporary probe, removed; numbers here | Measured |
 | INV-05 | Reproduction: a stored usage-limit failure of a run that is not live is readable, and the tool answers `{status: "stopped"}` | `evidence/stopped-failure-status.repro.test.ts`, output `evidence/repro-base.txt` | Reproduced |
-| INV-06 | The managing agent's instructions depend on the word: "check it with `get_agent_status`. If it is stopped, your message or Task would start it: … get the user's yes first" | Repository `autobyteus-agents`, `agents/project-task-manager/agent.md:16`, `skills/agent-runtime-model-management/SKILL.md:23-32` | Read. Leads to DEC-002 |
+| INV-06 | The managing agent's instructions depend on the word: "check it with `get_agent_status`. If it is stopped, your message or Task would start it: … get the user's yes first" | Repository `autobyteus-agents`, `agents/project-task-manager/agent.md:16`, `skills/agent-runtime-model-management/SKILL.md:23-32` | Read. Keeping the status `stopped` keeps this rule working |
 | INV-07 | Where members keep their records: `AgentMemoryLocationService.listRootAgentMemoryDirs({kind, runId})`, one read of the stored tree per run; used the same way by three other readers | `agent-memory/services/agent-memory-location-service.ts:68-75`; `compositions/runtime-account-restart-composition.ts:50`, `compositions/run-status-agents.ts:19`, `agent-execution/runtime/process-run-supervisor.ts:222` | Read |
 | INV-08 | Readers of the tool's answer: the agent; the work journal, which prints the answer as it is and takes only `name` from it. No other code. `delegatedRunStatusOf` has two more callers that ask only for "running" and stay unchanged | `agent-work-journal/rendering/platform/discovery-tool-converters.ts:67-74`, `agent-team-execution/services/team-launch-save.ts:18`, `agent-execution/services/change-run-selection.ts:33` | Read (search of the whole repository and of `autobyteus-agents`) |
 | INV-09 | A live `error` can also come from something other than a failed turn: a command the runtime refused, or a blocked compaction. It has no failure record; the app shows Offline for it once stopped | `agent-execution/events/processors/lifecycle-status/agent-turn-lifecycle-state.ts` (`failCommand`, `reconcileRuntimeSnapshot`) | Read |
