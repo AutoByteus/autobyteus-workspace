@@ -1,0 +1,37 @@
+Check: IMP-17
+Command: the repository gates, one by one
+Commit: 1c83ab3471 unless a row says otherwise
+Environment: Linux, Node 22.23, env -i with a scratch HOME and TMPDIR; no provider keys
+Date: 2026-12-29
+
+--- check_licensing.py
+Licensing is consistent. (run on the staged tree of eca3f6b7fe)
+
+--- check_repository_artifact_hygiene.py
+Repository artifact hygiene check passed. (staged tree of eca3f6b7fe)
+
+--- check:test-catalog
+check:test-catalog: 3759 test files in 80 groups, 763 folder lines; OK
+
+--- check:contract-dist
+[check:contract-dist] building autobyteus-agent-presentation-contracts, autobyteus-collaboration-stream-contracts, autobyteus-team-stream-contracts
+[check:contract-dist] PASS: the tracked dist/ of 3 contract packages matches their source.
+
+--- check:module-cycles --ticket, first run on eca3f6b7fe
+candidate: eca3f6b7fe29e8acf65acfc343c57e019de3394f (HEAD)
+review: cyclic groups new, enlarged, merged, or with a new internal edge (membership, not size) (2)
+result: 2 new reciprocal folder pair(s) (exit 1)
+review: 2 finding(s) above need a recorded disposition; they do not change the exit status
+
+--- check:module-cycles --ticket on 1c83ab3471
+base:      aae0b37b50c95c2db7ea1eb847c47d6a75c79eb2
+candidate: 1c83ab3471e013b448ece106938bf3bc6e98dda4 (HEAD)
+result: no new reciprocal folder pair (exit 0)
+review: no finding
+
+--- scripts/check_secrets.sh
+secret gate: scanning 11 commit(s) in origin/personal..HEAD
+secret gate: PASS (no secrets found)
+
+--- tsc --noUnusedLocals --noUnusedParameters -p tsconfig.build.json (server, 1c83ab3471)
+42 findings in the tree, 0 in application-platform/launch-configuration, application-platform/runtime, runtime-management/codex/client
