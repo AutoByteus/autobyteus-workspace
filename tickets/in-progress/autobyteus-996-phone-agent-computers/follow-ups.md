@@ -1,0 +1,6 @@
+# Follow-ups: autobyteus-996
+
+| ID | Found by | What is wrong, where | Evidence | Why outside | Urgent | Suggested Task | Sent |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| FU-001 | Solution Designer | An agent may ask for a sign-in on a temporary computer, which is removed after 30 minutes without use, before the user has seen the request | `COMPUTER_LIMITS.idleMinutes`; the `autobyteus-computers` skill does not say it for sign-ins | The instructions are in the Computer Engine's own package, with its own release | No | Tell agents: when a sign-in needs the user, use a computer that stays (a name), and start it again if it stopped. The skill also calls the card's button **Open computer**; it reads **Open** from this ticket on | |
+| FU-002 | Architecture Reviewer | In the desktop's Computers tab a Start that fails after the node accepted it (for example the image can't be downloaded) goes back to Stopped without a word. The phone's list, which follows the tab, will do the same | `computer-kept.ts:422-424` sets the computer's note `startFailed`; only Settings' `ComputerRow.vue:112` reads it, `StoppedComputerTile.vue` doesn't | Today's behavior of the tab; the approved UC-004 names only "four already run" | No | Show the computer's `startFailed` note in the tab and in the phone's list | |

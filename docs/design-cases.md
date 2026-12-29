@@ -1111,3 +1111,13 @@ Principle 1 (walk each supported scenario to its end), applied to **what a model
 - **How it was found:** the user asked what "a busy agent finishes first" means, and then what the main application does in each case.
 - **The fix adopted:** the platform's way, with the one thing that was missing: a notice, so that an agent stopped at its work goes on by itself. The standard is now written down in `autobyteus-server-ts/docs/design/runtime_switch.md`.
 - **How to notice it:** before designing what a feature does when something is busy, refused or fails, write down what the platform does today in that case. A difference from it needs the user's word, asked with the platform's behavior beside it. When reviews keep finding cases in one mechanism, ask who wanted the mechanism.
+
+### Case 92: Walked On The First Look, Used On Every Look (autobyteus-996, ARCH-REV-001 AR-001, AR-002)
+
+Principle 19 (walk every use case); Principle 1 (list the entry forms).
+
+- **The design said:** the phone's Computers opens the node's desktop at once when the list is empty, and Open on a card shows the computer or the list, by the computer's state. "While the list loads" it shows a checking text.
+- **What it missed:** both rules also ran on the way back and on the second look. ← from the desktop's viewer after a page restore came to the empty list, which opened the viewer again, so the conversation could not be reached. The store says `loading` only until its first answer ever, so from the second look on the rules decided from the list of the last look.
+- **How it was found:** the architecture review built the two tables on the real store and navigation and ran them.
+- **The fix adopted:** the redirect belongs to the arrival and is decided once. The store says when the answer it shows was asked for, and the screen decides only from one asked for since he arrived. ← from the desktop's viewer with nothing below it goes to the conversation.
+- **How to notice it:** a screen that sends the user on by itself. Walk it by arriving, by coming back, and after a restore with nothing below it. When it decides from a shared store, ask how old the answer is on the second look: an old list that is harmless as a picture is not harmless as a decision.

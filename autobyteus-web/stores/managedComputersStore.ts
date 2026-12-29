@@ -30,14 +30,17 @@ export const isKept = (computer: NodeComputer): computer is NodeComputer & { own
 
 /**
  * The node's computers (autobyteus-808 C-E, DS-006…DS-012): the user's computers, which stay (he or an agent made
- * them), and the runs' temporary ones, asked for while a panel shows them (the Computer Engine's card, the Computers
- * tab), more often while one starts, stops or downloads. Every change is the node's: this store sends the action and
+ * them), and the runs' temporary ones, asked for while a screen shows them (the Computer Engine's card, the Computers
+ * tab, the phone's Computers), more often while one starts, stops or downloads. Every change is the node's: this store sends the action and
  * shows the node's list again; it keeps only what the window says (dialogs, notes, the screen to go to).
  */
 export const useManagedComputersStore = defineStore('managedComputers', () => {
   const windowNode = useWindowNodeContextStore();
   const view = shallowRef<NodeComputers | null>(null);
   const status = ref<'loading' | 'loaded' | 'error'>('loading');
+  /** When the answer shown now (the list, or that it could not be asked) was asked for (`performance.now()`), -1 before
+   *  the first: a screen that must not decide from an earlier look waits for one asked for since it opened. */
+  const answerAskedAt = ref(-1);
   /** The engine's restart (Restart now) in progress: its computers stop first (about 20 s). */
   const phase = ref<'idle' | 'restarting'>('idle');
   /** Bumped when the engine has stopped for a restart or an update: what waited applies at its next start. */
@@ -82,15 +85,18 @@ export const useManagedComputersStore = defineStore('managedComputers', () => {
   let latestAsk = 0;
   async function refresh(): Promise<void> {
     const ask = ++latestAsk;
+    const askedAt = performance.now();
     try {
       const listed = await computersClient.list(endpoints());
       if (ask !== latestAsk) return;
       view.value = listed;
       status.value = 'loaded';
+      answerAskedAt.value = askedAt;
     } catch (error) {
       if (ask !== latestAsk) return;
       console.warn('[computers] could not ask the node for its computers:', error);
       status.value = 'error';
+      answerAskedAt.value = askedAt;
       return;
     }
     for (const id of [...openWhenRunning]) {
@@ -267,7 +273,7 @@ export const useManagedComputersStore = defineStore('managedComputers', () => {
   }
 
   return {
-    computers, status, phase, restartedAt, note, recentId, limits, needsDownload, goTo,
+    computers, status, answerAskedAt, phase, restartedAt, note, recentId, limits, needsDownload, goTo,
     newOpen, editFor, deleteFor, closeFor, restartAsk, updateAsk,
     kept, temporary, running, anyRunning, keptFull, runningFull, byId, nameProblem, downloadOf,
     observe, refresh, startComputer, stopComputer, open, create, saveEdit, confirmDelete, confirmClose,

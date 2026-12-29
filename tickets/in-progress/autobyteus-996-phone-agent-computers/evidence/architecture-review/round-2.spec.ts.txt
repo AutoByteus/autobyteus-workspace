@@ -1,0 +1,66 @@
+// R2 (review2.spec.ts; its R1 is R3 with the repository's own router)
+import { describe, it, vi } from 'vitest';
+import { flushPromises } from '@vue/test-utils';
+import { createPinia, setActivePinia } from 'pinia';
+import { useMobileNavigation } from '../useMobileNavigation';
+import { useManagedComputersStore } from '~/stores/managedComputersStore';
+import { createMobileTestRouter, withSetup } from './mobileTestRouter';
+const client = vi.hoisted(() => ({ list: vi.fn() }));
+vi.mock('~/utils/computersClient', async (o) => ({ ...(await o<any>()), computersClient: client }));
+vi.mock('~/stores/windowNodeContextStore', () => ({ useWindowNodeContextStore: () => ({ getBoundEndpoints: () => ({ rest: 'x' }), isEmbeddedWindow: false }) }));
+vi.mock('~/stores/extensionsStore', () => ({ useExtensionsStore: () => ({}) }));
+const settle = async () => { for (let i = 0; i < 10; i += 1) { await flushPromises(); await new Promise((r) => setTimeout(r, 1)); } };
+const at = (router: any) => { const { screen, computerId, full } = router.currentRoute.value.query; return [screen, computerId, full && 'full'].filter(Boolean).join('/'); };
+describe('round 2', () => {
+  for (const full of [false, true]) for (const calls of [1, 2]) it(`R1 full=${full} calls=${calls}`, async () => {
+    const router = await createMobileTestRouter({ row: 'agent:r', screen: 'run' });
+    const { result: nav } = withSetup(router, useMobileNavigation);
+    await nav.openView('desktop'); await nav.openComputer('cmp_k'); if (full) await nav.openDesktopFullScreen();
+    for (let i = 0; i < calls; i += 1) void nav.toComputersList();
+    await settle();
+    console.log(`R1 full=${full} toComputersList called ${calls}x at once -> ${at(router)}`);
+  });
+  it('R2 an answer asked for on an earlier visit does not count, however late it comes', async () => {
+    setActivePinia(createPinia());
+    const answers: Array<(v: any) => void> = []; client.list.mockImplementation(() => new Promise((r) => answers.push(r)));
+    const store = useManagedComputersStore();
+    const list = (ids: string[]) => ({ computers: ids.map((computerId) => ({ computerId, state: 'ready', owner: { kind: 'user', name: computerId } })), limits: {}, firstDownload: {} });
+    const release = store.observe(); await settle(); release(); await settle();
+    const arrivedAt = performance.now(); store.observe(); await settle();
+    answers[0]!(list([])); await settle();
+    console.log('R2 after the old answer: decides', store.answerAskedAt >= arrivedAt);
+    answers[1]!(list(['new'])); await settle();
+    console.log('R2 after the new answer: decides', store.answerAskedAt >= arrivedAt, store.computers.map((c) => c.computerId));
+  });
+});
+
+// ---- R3 (review2b.spec.ts)
+import { describe, it, vi } from 'vitest';
+import { defineComponent, h } from 'vue';
+import { mount } from '@vue/test-utils';
+import { createMemoryHistory, createRouter } from 'vue-router';
+import { useMobileNavigation } from '../useMobileNavigation';
+// As the browser: history.back() takes effect later; two calls before that are two steps.
+const make = async () => {
+  const base = createMemoryHistory();
+  const history: any = Object.create(base, {
+    push: { value: (to: string, s: any = {}) => base.push(to, { ...s, back: base.location }) },
+    replace: { value: (to: string, s: any = {}) => base.replace(to, { ...s, back: base.state.back ?? null }) },
+    go: { value: (d: number, t?: boolean) => { setTimeout(() => base.go(d, t), 5); } },
+  });
+  const router = createRouter({ history, routes: [{ path: '/mobile', component: { render: () => h('div') } }] });
+  await router.replace({ path: '/mobile', query: { row: 'agent:r', screen: 'run' } }); await router.isReady();
+  let nav: any; mount(defineComponent({ setup() { nav = useMobileNavigation(); return () => h('div'); } }), { global: { plugins: [router] } });
+  return { router, nav };
+};
+const wait = (ms = 60) => new Promise((r) => setTimeout(r, ms));
+const at = (router: any) => { const { screen, computerId, full } = router.currentRoute.value.query; return [screen, computerId, full && 'full'].filter(Boolean).join('/'); };
+describe('async back', () => {
+  for (const full of [false, true]) for (const calls of [1, 2]) it(`R3 full=${full} calls=${calls}`, async () => {
+    const { router, nav } = await make();
+    await nav.openView('desktop'); await nav.openComputer('cmp_k'); if (full) await nav.openDesktopFullScreen();
+    for (let i = 0; i < calls; i += 1) void nav.toComputersList();
+    await wait(150);
+    console.log(`R3 asynchronous back, full=${full}, called ${calls}x at once -> ${at(router)}`);
+  });
+});

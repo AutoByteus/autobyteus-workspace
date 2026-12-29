@@ -271,8 +271,9 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
   the desktop app and not the user's own screen. A **viewer** is one client
   connection showing it; its **mode** is `view` ("View only") or `control`
   ("Control"), fixed per stream. The phone's **desktop viewer**
-  (`MobileDesktopViewer`) shows the node desktop (the Computers view) or one
-  computer of an open application. **Desktop full screen** is its full screen
+  (`MobileDesktopViewer`) shows the node desktop or one computer: from the
+  phone's **Computers** view (autobyteus-996), from a `create_computer` card, or
+  of an open application. **Desktop full screen** is its full screen
   (route `full=1`); in the Android app it also means landscape and hidden
   system bars (shell-bridge message `desktopFullScreen`).
 - **Sibling:** a run shown at the same level as another run in the run tree
@@ -785,7 +786,9 @@ The Shared File System extension (autobyteus-834,
   tile per computer of the viewed run, and in the desktop app the kept computers, above the node desktop tile
   (`/rest/computers`, `/ws/computer-desktop`, `src/computers/`), and an
   application's computer also in that application's page (autobyteus-752), on a
-  paired phone too (autobyteus-986). Not the user's
+  paired phone too (autobyteus-986). A paired phone's **Computers** view (a run's
+  ⋮ menu, autobyteus-996) lists the open run's computers, the kept ones and the
+  node desktop, and starts a stopped kept computer. Not the user's
   own machine, which this glossary and the docs also call "this computer"; it
   replaced autobyteus-581's "sandbox" (a word kept only for Chromium's,
   Electron's, the runtimes' and the iframes' sandboxes).

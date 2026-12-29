@@ -1,0 +1,24 @@
+import { it } from 'vitest';
+import { createHostedComputerScreen } from '../../../../autobyteus-application-frontend-sdk/src/hosted-computer-screen';
+const open = (mode: 'view' | 'control') => {
+  let hidden = false; const pictures: any[] = []; const views: Array<() => void> = []; const visible = new Set<() => void>(); const ended: string[] = [];
+  const screen = createHostedComputerScreen({
+    computerId: 'cmp_1', mode,
+    viewer: { available: () => true, open: (_id, _mode, onClosed) => { views.push(onClosed); return () => undefined; } },
+    openInline: () => { const end = new Set<any>(); const pic = new Set<any>(); const one: any = { setMode() {}, close() { end.clear(); pic.clear(); }, onEnded: (l: any) => { end.add(l); return () => end.delete(l); }, onModeChanged: () => () => undefined, onPicture: (l: any) => { pic.add(l); return () => pic.delete(l); }, focus() {}, arrive: () => pic.forEach((l: any) => l(true)), end: (r: string) => [...end].forEach((l: any) => l(r)) }; pictures.push(one); return one; },
+    showTapLayer: () => () => undefined,
+    pageVisibility: { isHidden: () => hidden, onChange: (l) => { visible.add(l); return () => visible.delete(l); } }, release: () => undefined,
+  });
+  screen.onEnded((reason) => ended.push(reason));
+  return { screen, pictures, views, ended, setHidden: (v: boolean) => { hidden = v; visible.forEach((l) => l()); } };
+};
+it('S1 to S4', () => {
+  const a = open('view'); a.pictures[0].arrive(); a.screen.setMode('control'); a.views[0]!(); a.pictures.at(-1).end('not-available');
+  console.log('S1 picture came, Take over, removed, back:', a.ended);
+  const b = open('view'); b.screen.setMode('control'); b.views[0]!(); b.pictures.at(-1).end('not-available');
+  console.log('S2 Take over pressed before the first picture came, removed, back:', b.ended);
+  const c = open('control'); c.views[0]!(); c.pictures.at(-1).end('not-available');
+  console.log('S3 showComputerScreen(mode control) on a phone, removed, back:', c.ended);
+  const d = open('view'); d.pictures[0].arrive(); d.screen.setMode('control'); d.setHidden(true); d.views[0]!(); d.setHidden(false); d.pictures.at(-1).end('not-available');
+  console.log('S4 picture came, phone locked with the viewer open, removed, back:', d.ended);
+});

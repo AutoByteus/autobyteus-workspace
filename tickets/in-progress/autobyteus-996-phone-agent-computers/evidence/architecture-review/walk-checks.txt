@@ -1,0 +1,50 @@
+Architecture review of autobyteus-996, round 1 (SR-003), 2026-12-29
+Base aae0b37b50, in a throwaway clone (deleted). Vitest with happy-dom, no phone, no node, no browser.
+
+1. The two tables of design-spec.md, "What MobileComputers decides", built literally (design-walk.spec.ts.txt) on the
+   repository's own managedComputersStore and useMobileNavigation. The navigation got the two keys, the planned
+   methods and the mapping's step back "after a reload viewer -> list -> run"; its 28 existing tests still passed.
+   The node's list is a stub that answers at once.
+
+W1  Docker node, run -> Computers              checking > viewer:node-desktop ; after <- : run            as intended
+W2  Docker node, page reopened at the viewer   after <- 1, 2 and 3: screen=desktop&nodeDesktop=1          never leaves
+    (no entry below)
+W3  node with both: looked once while empty,   ends on screen=desktop&nodeDesktop=1                        wrong screen
+    the agent makes a computer, Computers      (the list with cmp_new=ready was there, and was replaced)
+W4  node with both: viewer of a computer that  ends on screen=desktop&nodeDesktop=1                        wrong screen
+    was removed, then <-
+W5  any node: seen Stopped, the agent started  ends on the list, cmp_k=ready                               viewer expected
+    it since, then the card's Open
+W6  the same card on a first look              checking > viewer:cmp_k                                     as intended
+
+   With a real node the list answers later than here; the entry is then replaced before the answer, with the same end.
+
+2. The rule of design-spec.md, "The removal words (DS-006)", put into the SDK's own hosted-computer-screen.ts
+   (sdk-rule.spec.ts.txt). Every case ends with 4404 (not-available) when the picture opens again.
+
+S1  picture came, Take over, computer removed, back                          removed         as AC-007
+S2  Take over pressed before the first picture came, removed, back           not-available   not AC-007
+S3  showComputerScreen({ mode: "control" }) on a phone, removed, back        not-available   not AC-007
+S4  picture came, phone locked with the viewer open, removed, back           removed         as AC-007
+
+3. Module cycles: stubs with the planned files and imports (useListedComputers, MobileComputers, MobilePairedShell,
+   ComputersPanel, ToolCallIndicator) committed; node scripts/module-cycles/check.mjs --base aae0b37b50:
+   new reciprocal folder pairs: 0; no finding; exit 0.
+
+
+Round 2 (SR-004), 2026-12-29
+Base aae0b37b50, evidence/design-walk/prototype.diff.txt applied, in a throwaway clone (deleted). Vitest with happy-dom.
+No phone, no node, no browser.
+
+1. The designer's 13 cases of the tables (W1 to W10): all pass. Also with a Back that takes effect 3 ms later, as a
+   browser's history does (the repository's test router goes back at once): all pass.
+2. The reviewer's four cases of the SDK rule (S1 to S4): all "removed".
+3. Existing tests: navigation and store, 42 of 42. ComputersPanel, 7 of 10: the 3 others compare translated texts, which
+   this stand-in Vitest setup does not load; not a result about the design (the designer ran all 10).
+4. The SDK's own tests, not run by the designer: contracts and SDK built from the clone, tests/*.test.mjs, 107 of 107.
+5. The reviewer's own cases (round-2.spec.ts.txt):
+R2  an answer asked for on an earlier visit comes after he is back    does not decide; the new one does    as intended
+R3  toComputersList() once, Back takes effect later                   the list (also from full screen)     as intended
+    toComputersList() twice at the same moment, Back takes effect later    the run, one step too far
+R4  the designer's cases without their guard `if (openedFor === id) return`, so that both the watched list and the
+    stream's end call toComputersList(), Back takes effect later: W8 ends on the run; the 12 others pass

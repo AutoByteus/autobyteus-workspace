@@ -213,3 +213,54 @@ test('openHostViewer() opens the viewer in View only when the host has one, and 
   assert.equal(page.streams(), 1);
   assert.deepEqual(page.modes, []);
 });
+
+// autobyteus-996: a computer only goes from running to removed, so a refusal after it was shown means it is gone.
+const SHOWN_BY = {
+  'the picture came into the page': { run: (page) => page.inline[0].arrive() },
+  'the picture came, the page was hidden and visible again': {
+    run: (page) => { page.inline[0].arrive(); page.setHidden(true); page.setHidden(false); },
+  },
+  'Take over before the picture came': { run: (page) => { page.screen.setMode('control'); page.views[0].over(); } },
+  'a tap on the picture before it came': { run: (page) => { page.layers[0].tap(); page.views[0].over(); } },
+  'Maximize before the picture came': { run: (page) => { page.screen.openHostViewer(); page.views[0].over(); } },
+  'a page that opens it in control on a phone': { mode: 'control', run: (page) => page.views[0].over() },
+  "the host's viewer closed while the page was hidden": {
+    run: (page) => { page.screen.setMode('control'); page.setHidden(true); page.views[0].over(); page.setHidden(false); },
+  },
+};
+
+for (const [way, { mode, run }] of Object.entries(SHOWN_BY)) {
+  test(`a computer that was shown and is refused was removed: ${way} (autobyteus-996)`, () => {
+    const page = setup({ mode });
+    run(page);
+    page.inline.at(-1).end('not-available');
+    assert.deepEqual(page.ended, ['removed']);
+    assert.equal(page.state.released, 1);
+  });
+}
+
+test('a computer never shown stays not-available: refused at once, or after the page was hidden (autobyteus-996)', () => {
+  const atOnce = setup();
+  atOnce.inline[0].end('not-available');
+  assert.deepEqual(atOnce.ended, ['not-available']);
+
+  const hidden = setup();
+  hidden.setHidden(true);
+  hidden.setHidden(false);
+  hidden.inline.at(-1).end('not-available');
+  assert.deepEqual(hidden.ended, ['not-available']);
+
+  const desktop = setup({ available: false });
+  desktop.screen.setMode('control');
+  desktop.inline[0].end('not-available');
+  assert.deepEqual(desktop.ended, ['not-available']);
+});
+
+test('after it was shown, the other reasons keep their own words (autobyteus-996)', () => {
+  for (const reason of ['removed', 'too-many-screens', 'connection-failed']) {
+    const page = setup();
+    page.inline[0].arrive();
+    page.inline[0].end(reason);
+    assert.deepEqual(page.ended, [reason]);
+  }
+});
