@@ -60,7 +60,7 @@ All under `probes/check.sh` (clean environment, temporary home). Logs: `evidence
 | INV-44 | Item 4 with the installed Chrome 159.0.8154.113 | 97 of 97 pass | Measured |
 | INV-40, 41, 42 | Can the box scroll at all? The box at 9 scales in Chromium 145, 147, 151 and Chrome 159; as a control the box made 1 to 3 px too low | 145: too low by one device pixel at 0.91 only. 147, 151, 159: never. The control finds 1266 of 1296 | Measured |
 
-- The trial fixes were undone; no product file is changed.
+- The trial fixes were undone; no product file is changed. The user decided on 2026-12-29 that a stopping Team rightly refuses (DEC-002, SR-003); INV-12, INV-13 and INV-15 to INV-17 remain as history of the withdrawn change.
 - INV-11 and INV-12 end with exit 1 because the probe hands already stopped runs to the fixture's clean-up; every case printed its result.
 - Reproduction for implementation: `probes/message-while-stopping.probe.ts` (its header says how to run it) and `probes/slow-stop-agy.sh` as `ANTIGRAVITY_CLI_COMMAND`.
 

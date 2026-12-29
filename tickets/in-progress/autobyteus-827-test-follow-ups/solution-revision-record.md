@@ -5,7 +5,8 @@
 | Revision ID | Phase | Trigger | Finding IDs | Prior status | Current status | Affected IDs | Result |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | SR-001 | Requirements | First coherent baseline, after the user's scope cut | N/A | N/A | Approved | UC-001 to UC-007, REQ-001 to REQ-007 | Approved within the direction |
-| SR-002 | Design | Design of SR-001 | N/A | N/A | Ready | DS-001 to DS-003 | Medium, Low: direct implementation |
+| SR-002 | Design | Design of SR-001 | N/A | N/A | Superseded in part by SR-003 | DS-001 to DS-003 | Medium, Low: direct implementation |
+| SR-003 | Requirements and design | The user's decision on DEC-002 | N/A | Approved, Ready | Approved, Ready | UC-001, UC-002, REQ-001, AC-001, AC-002, DEC-001 to DEC-003; D-1 to D-3; FU-001 | No product change. Small, Low: direct implementation |
 
 ## Revision Entries
 
@@ -32,3 +33,16 @@
 - Review impact: no earlier review exists
 - Remaining gaps: RSK-001
 - Next action: implementation
+
+### SR-003 — A stopping Team rightly refuses a message; tests only
+
+- Classification: user change to intended behavior (`Requirement Gap`)
+- Trigger: the user asked what happens to a message sent while a Team stops. Told both options and the recommendation to wait, he decided on 2026-12-29: "Just refusing is correct. We don't have to change this behavior."
+- Prior status: requirements Approved at SR-001, design Ready at SR-002, built (IR-001) and in API/E2E. Not merged
+- Requirements: REQ-001, AC-001 and AC-002 withdrawn; UC-001 and UC-002 are preserved behavior; DEC-001 to DEC-003 rewritten
+- Design: D-1 to D-3 withdrawn with their tests; D-4 to D-8 unchanged
+- Intended behavior changed: `Yes`, back to the product's behavior on `personal`. Approval: the user
+- Lesson: waiting or refusing is visible product behavior; DEC-002 should have gone to the user before the design
+- Classification of the work: `task_size=Small`, `architectural_risk=Low`
+- Routing impact: Implementation Engineer takes the product part out, then API/E2E. Results for items 2 to 5 stay valid
+- Remaining gaps: RSK-001
