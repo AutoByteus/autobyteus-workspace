@@ -126,6 +126,9 @@ application page.
   are right without a visit to Applications, and again when a running or shown application is missing from it (installed
   in another window). A failed read is tried again at the next change of either.
 
+`tests/e2e/app-pages/application-name-language-probe.mjs` (`pnpm test:e2e:application-name-language`) walks these names on
+a built node in a real browser, and the phone case `MSP-1001-1` on a paired phone.
+
 ## Entering, Leaving And Stopping An Application (autobyteus-732)
 
 An application is **entered** from its card, its page or its running row (`useApplicationEntry().enterApplication`). Entering
