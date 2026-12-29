@@ -23,6 +23,9 @@
 //             with four running, the desktop's message.
 //   MSP-996-5 (UC-006)  A kept computer that stops while viewed gives the list, with Start. A temporary computer removed
 //             while viewed keeps its viewer under its name; Connect says it was removed; ← gives the list without it.
+//   MSP-996-7 (UC-002)  A computer's viewer in full screen opened with no history under it, as Android reopens the page of
+//             an app it ended in the background: Show controls gives the viewer, ← the list, ← the run, each once.
+//             (MSP-996-6 is in the 986 module.) Uses only the paired phone and the run.
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
@@ -36,7 +39,7 @@ const AGENT_COMPUTER = 'cmp_probe996_agent';
 const BOOKS = 'cmp_probe996_books';
 const TRAVEL = 'cmp_probe996_travel';
 const AGENT_TITLE = 'Researcher\'s computer';
-export const MOBILE_COMPUTERS_996_CASE_IDS = ['MSP-996-1', 'MSP-996-2', 'MSP-996-3', 'MSP-996-4', 'MSP-996-5'];
+export const MOBILE_COMPUTERS_996_CASE_IDS = ['MSP-996-1', 'MSP-996-2', 'MSP-996-3', 'MSP-996-4', 'MSP-996-5', 'MSP-996-7'];
 const sel = id => `[data-testid="${id}"]`;
 
 /**
@@ -94,13 +97,16 @@ export const runMobileComputers996Cases = async (probe) => {
       return null;
     };
     const browserError = (line, cause) => evidence.browserErrors.push({ case: currentCase, line: redact(`computers996 ${line}`), known: Boolean(cause), ...(cause ? { cause } : {}) });
-    page.on('console', (message) => {
-      if (message.type() !== 'error') return;
-      const url = message.location()?.url ?? '';
-      const pathname = url.startsWith('http') ? new URL(url).pathname : '';
-      browserError(`phone console: ${message.text()} (${pathname})`, causeOf(message.text(), pathname));
-    });
-    page.on('pageerror', error => browserError(`pageerror ${error.message}`));
+    const watch = (target) => {
+      target.on('console', (message) => {
+        if (message.type() !== 'error') return;
+        const url = message.location()?.url ?? '';
+        const pathname = url.startsWith('http') ? new URL(url).pathname : '';
+        browserError(`phone console: ${message.text()} (${pathname})`, causeOf(message.text(), pathname));
+      });
+      target.on('pageerror', error => browserError(`pageerror ${error.message}`));
+    };
+    watch(page);
     const cdp = await context.newCDPSession(page);
     const touch = (type, points) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: points });
     const tapAt = async (point) => { await touch('touchStart', [{ ...point, id: 0 }]); await sleep(40); await touch('touchEnd', []); };
@@ -305,6 +311,46 @@ export const runMobileComputers996Cases = async (probe) => {
       assert(again.status === 'This computer was removed', 'UC-006 Connect says it was removed', facts);
       assert(after.computers.join() === [BOOKS, TRAVEL].join() && after.streams === 0, 'UC-006 ← gives the list without it', facts);
       return facts;
+    });
+
+    await runCase('MSP-996-7', async () => {
+      currentCase = 'MSP-996-7';
+      await setState(BOOKS, 'ready');
+      if (!(await conversation.isVisible())) await page.locator(`[data-testid="mobile-run-row-agent:${run.runId}"] ${sel('mobile-run-open')}`).click({ timeout: 60_000 });
+      await conversation.waitFor();
+      // The address the Android shell saves and reopens in a new web view: the viewer, with no history under it.
+      const address = new URL(page.url());
+      for (const [key, value] of Object.entries({ screen: 'desktop', computerId: BOOKS, full: '1' })) address.searchParams.set(key, value);
+      const restored = await context.newPage();
+      restored.setDefaultTimeout(30_000);
+      watch(restored);
+      try {
+        await restored.goto(address.href, { waitUntil: 'domcontentloaded', timeout: 120_000 });
+        const at = () => Object.fromEntries([...new URL(restored.url()).searchParams].filter(([key]) => ['screen', 'computerId', 'nodeDesktop', 'full'].includes(key)));
+        const view = restored.locator(sel('mobile-desktop-viewer'));
+        const computers = restored.locator(sel('mobile-computers'));
+        await view.waitFor({ timeout: 60_000 });
+        await waitFor('the restored picture', () => restored.evaluate(() => (document.querySelector('[data-testid="mobile-desktop-viewer"] canvas')?.getBoundingClientRect().width ?? 0) > 100), 30_000);
+        const full = { query: at(), fullScreen: await view.getAttribute('data-full-screen'), streams: await openStreams(1, 'reopened in full screen') };
+        await restored.screenshot({ path: path.join(outputDir, 'MSP-996-7-reopened.png') }).catch(() => undefined);
+        await view.locator(sel('mobile-desktop-viewer-handle')).click();
+        await waitFor('out of full screen', async () => (await view.getAttribute('data-full-screen')) === 'false', 10_000);
+        const viewerStep = { query: at(), title: (await view.locator(sel('mobile-screen-title')).textContent()).trim(), streams: await openStreams(1, 'the viewer') };
+        await view.locator(sel('mobile-screen-back')).click();
+        await computers.locator(sel('mobile-computers-list')).waitFor();
+        const listStep = { query: at(), streams: await openStreams(0, 'on the list') };
+        await computers.locator(sel('mobile-screen-back')).click();
+        await restored.locator(sel('mobile-run-conversation')).waitFor();
+        const runStep = { query: at(), computersScreens: await restored.locator(sel('mobile-computers')).count() };
+        const facts = { full, viewerStep, listStep, runStep };
+        assert(full.query.computerId === BOOKS && full.query.full === '1' && full.fullScreen === 'true' && full.streams === 1, 'the reopened page shows the computer in full screen', facts);
+        assert(viewerStep.query.computerId === BOOKS && !viewerStep.query.full && viewerStep.title === 'Books' && viewerStep.streams === 1, 'Show controls gives that computer\'s viewer', facts);
+        assert(listStep.query.screen === 'desktop' && !listStep.query.computerId && listStep.streams === 0, '← gives the list and no stream is left', facts);
+        assert(runStep.query.screen === 'run' && runStep.computersScreens === 0, 'one ← from that list reaches the run', facts);
+        return facts;
+      } finally {
+        await restored.close().catch(() => undefined);
+      }
     });
   } finally {
     await browser?.close().catch(() => undefined);
