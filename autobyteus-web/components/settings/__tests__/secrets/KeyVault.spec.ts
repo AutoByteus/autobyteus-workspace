@@ -3,6 +3,8 @@ import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { useLLMProviderConfigStore } from '~/stores/llmProviderConfig'
 import type { KeyVaultView, VaultKeyring } from '~/types/keyVault'
+import { localizationRuntime } from '~/localization/runtime/localizationRuntime'
+import { nodeApplication, readApplicationCatalog } from '~/test-support/applicationCatalogFixture'
 import VaultManager from '../../vault/VaultManager.vue'
 
 const io = vi.hoisted(() => ({ fetch: vi.fn(), sharing: vi.fn(), query: vi.fn(), mutate: vi.fn(), revision: 1, provider: '' }))
@@ -14,6 +16,7 @@ vi.mock('~/stores/windowNodeContextStore', () => ({
   useWindowNodeContextStore: () => ({
     get bindingRevision() { return io.revision },
     getBoundEndpoints: () => ({ rest: 'https://node.invalid/rest/' }),
+    waitForBoundBackendReady: async () => true,
   }),
 }))
 
@@ -149,6 +152,42 @@ describe('Settings → Key Vault', () => {
     expect(lastWrite().body).toEqual({ kind: owner.kind, ownerId: 'tools', field: 'env.API', value: 'synthetic-only' })
     expect(has('vault-dots')).toBe(true)
     expect((get('vault-secret-input').element as HTMLInputElement).value).toBe('')
+  })
+
+  it('names applications by their shown name, sorted by it in AutoByteus\'s language, and keeps the other kinds as the node sent them (autobyteus-1001)', async () => {
+    const secrets = [{ field: 'token', label: 'Token', state: 'not-set', required: false }]
+    const owner = (kind: string, ownerId: string, name: string) => ({ kind, ownerId, name, secrets })
+    await localizationRuntime.setPreference('zh-CN')
+    try {
+      await open(page())
+      await readApplicationCatalog(io.query, [
+        nodeApplication({ id: 'anchor', name: 'Anchor', translations: { 'zh-CN': { name: '走' } } }),
+        nodeApplication({ id: 'zebra', name: 'Zebra', translations: { 'zh-CN': { name: '安' } } }),
+      ])
+      answer({ owners: [
+        owner('mcp-server', 'z', 'Zeta tools'), owner('mcp-server', 'a', 'Alpha tools'),
+        owner('application', 'anchor', 'Anchor'), owner('application', 'zebra', 'Zebra'), owner('application', 'gone', 'Old Probe'),
+      ] })
+      await click('vault-tab-other')
+      const menu = () => panel.findAll('[data-testid^="vault-owner-"]').map((entry) => entry.attributes('data-testid'))
+        .filter((id) => /^vault-owner-(mcp|application)-/.test(id!))
+      expect(menu().slice(0, 2)).toEqual(['vault-owner-mcp-z', 'vault-owner-mcp-a'])
+      expect(menu().slice(2).filter((id) => id !== 'vault-owner-application-gone')).toEqual(['vault-owner-application-zebra', 'vault-owner-application-anchor'])
+      expect(get('vault-owner-application-gone').text()).toContain('Old Probe')
+
+      await click('vault-owner-application-zebra')
+      expect(panel.get('#vault-owner-name').text()).toBe('安')
+      await enter('vault-secret-input', 'synthetic-only')
+      answer({ owners: [{ ...owner('application', 'zebra', 'Zebra'), secrets: [{ ...secrets[0], state: 'set' }] }] })
+      await click('vault-save')
+      expect(lastWrite().body).toEqual({ kind: 'application', ownerId: 'zebra', field: 'token', value: 'synthetic-only' })
+
+      await localizationRuntime.setPreference('en')
+      await flushPromises()
+      expect(panel.get('#vault-owner-name').text()).toBe('Zebra')
+    } finally {
+      await localizationRuntime.setPreference('system')
+    }
   })
 
   it('can change the search service without resubmitting its key or asking for the other ones', async () => {

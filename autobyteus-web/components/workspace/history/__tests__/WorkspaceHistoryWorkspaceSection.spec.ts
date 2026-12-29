@@ -9,6 +9,8 @@ import { buildRunHistoryTeamExecutionRows } from '~/stores/runHistoryTeamExecuti
 import { useTaskWorkerTaskStore } from '~/stores/taskWorkerTaskStore';
 import { useRunTreeStore } from '~/stores/runTreeStore';
 import { useAgentTeamContextsStore } from '~/stores/agentTeamContextsStore';
+import { nodeApplication, readApplicationCatalog } from '~/test-support/applicationCatalogFixture';
+import { useApplicationStore } from '~/stores/applicationStore';
 import { seedOrgRunTrees } from '~/test-support/runTreeFixtures';
 import { useRunStatusStore } from '~/stores/runStatusStore';
 import { useRunHistoryStore } from '~/stores/runHistoryStore';
@@ -23,6 +25,8 @@ import {
   testAgentNode,
 } from '~/test-support/currentTeamTestFixtures';
 
+const apollo = vi.hoisted(() => ({ query: vi.fn() }));
+vi.mock('~/utils/apolloClient', () => ({ getApolloClient: () => apollo }));
 vi.mock('@iconify/vue', () => ({ Icon: {props: ['icon'], template: '<span :data-icon="icon" />'} }));
 // The definitions' picture addresses, as the definition avatar store reads them (autobyteus-669 W-3).
 const pictures = vi.hoisted(() => ({ definitions: null as null | { value: {id: string; avatarUrl?: string | null}[] } }));
@@ -465,6 +469,19 @@ describe('WorkspaceHistoryWorkspaceSection current execution rows', () => {
     expect(app.find('button[aria-label="Localized delete team history permanently"]').exists()).toBe(false);
     expect(app.find('button[title$="archive_team_history"]').exists()).toBe(true);
     app.unmount();
+
+    // autobyteus-1001 (AC-005): the name and its initials in AutoByteus's language, switching with it.
+    await readApplicationCatalog(apollo.query, [nodeApplication({ id: owner.applicationId, name: owner.name, translations: { 'zh-CN': { name: '线索 雷达' } } })]);
+    await localizationRuntime.setPreference('zh-CN');
+    const chinese = mountWith(owner).wrapper;
+    expect(chinese.text()).toContain('线索 雷达');
+    expect(chinese.text()).not.toContain('Lead Radar');
+    expect(chinese.get('[data-test="workspace-row-application-tile"]').text()).toBe('线雷');
+    await localizationRuntime.setPreference('en');
+    await nextTick();
+    expect(chinese.text()).toContain('Lead Radar');
+    chinese.unmount();
+    useApplicationStore().invalidateApplications();
     useRunHistoryStore().workspaceGroups = [];
   });
 

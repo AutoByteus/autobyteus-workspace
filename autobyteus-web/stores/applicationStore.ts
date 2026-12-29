@@ -1,8 +1,11 @@
 import { defineStore } from 'pinia'
 import { computed, ref, watch } from 'vue'
+import type { ApplicationTranslations } from '@autobyteus/application-sdk-contracts'
 import { getApolloClient } from '~/utils/apolloClient'
 import { GetApplicationById, ListApplications } from '~/graphql/queries/applicationQueries'
+import { localizationRuntime } from '~/localization/runtime/localizationRuntime'
 import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore'
+import { applicationTextOf } from '~/utils/application/applicationText'
 
 export type ApplicationExecutionResourceKind = 'AGENT' | 'AGENT_TEAM'
 
@@ -12,8 +15,8 @@ export interface ApplicationBundleResource {
   definitionId: string
 }
 
+/** An application as the window shows it: `name` and `description` are in AutoByteus's language (autobyteus-1001). */
 export interface ApplicationCatalogEntry {
-  __typename?: 'Application'
   id: string
   /** The package the application came from: the Applications page finds an installed package's application by it. */
   packageId: string
@@ -28,6 +31,7 @@ export type ApplicationRefusal = 'MADE_FOR_OLDER_AUTOBYTEUS' | 'NEEDS_NEWER_AUTO
 /**
  * An installed application the node refused (autobyteus-816): it stays in the Installed list with what to do. The
  * source, listing id, file name and removability are the node's registry's; `detail` reaches an owner window only.
+ * `name` is in AutoByteus's language, as a runnable application's.
  */
 export interface UnavailableApplication {
   id: string
@@ -49,10 +53,15 @@ export interface ApplicationTechnicalDetails {
 }
 
 export interface ApplicationDetailRecord extends ApplicationCatalogEntry {
+  /** The manifest's own name: only the application's page gets it, whatever AutoByteus's language is. */
+  manifestName: string
   technicalDetails: ApplicationTechnicalDetails
 }
 
-type ApplicationCatalogQueryRecord = ApplicationCatalogEntry
+/** What the node sent: the manifest's own texts and their translations. It stays inside the store, which returns only shown applications. */
+type NodeRecord<Shown> = Shown & { translations: ApplicationTranslations | null }
+
+type ApplicationCatalogQueryRecord = NodeRecord<ApplicationCatalogEntry>
 
 type ApplicationDetailQueryRecord = ApplicationCatalogQueryRecord & {
   localApplicationId: string
@@ -60,7 +69,7 @@ type ApplicationDetailQueryRecord = ApplicationCatalogQueryRecord & {
   bundleResources: ApplicationBundleResource[]
 }
 
-type UnavailableApplicationQueryRecord = Omit<UnavailableApplication, 'id' | 'installedVersion' | 'listingId' | 'fileName' | 'detail'> & {
+type UnavailableApplicationQueryRecord = Omit<NodeRecord<UnavailableApplication>, 'id' | 'installedVersion' | 'listingId' | 'fileName' | 'detail'> & {
   applicationId: string
   installedVersion?: string | null
   listingId?: string | null
@@ -77,21 +86,22 @@ interface GetApplicationByIdQueryResult {
   application?: ApplicationDetailQueryRecord | null
 }
 
-const toCatalogEntry = (
+const toCatalogRecord = (
   application: ApplicationCatalogQueryRecord,
-): ApplicationCatalogEntry => ({
-  __typename: application.__typename,
+): NodeRecord<ApplicationCatalogEntry> => ({
   id: application.id,
   packageId: application.packageId,
   name: application.name,
   description: application.description ?? null,
+  translations: application.translations,
   iconAssetPath: application.iconAssetPath ?? null,
 })
 
-const toUnavailableApplication = (application: UnavailableApplicationQueryRecord): UnavailableApplication => ({
+const toUnavailableRecord = (application: UnavailableApplicationQueryRecord): NodeRecord<UnavailableApplication> => ({
   id: application.applicationId,
   packageId: application.packageId,
   name: application.name,
+  translations: application.translations,
   installedVersion: application.installedVersion ?? null,
   sourceKind: application.sourceKind,
   removable: application.removable,
@@ -101,13 +111,25 @@ const toUnavailableApplication = (application: UnavailableApplicationQueryRecord
   detail: application.detail ?? null,
 })
 
-const byName = (left: { name: string; id: string }, right: { name: string; id: string }): number =>
-  left.name.localeCompare(right.name) || left.id.localeCompare(right.id)
+const byName = (locale: string) => (left: { name: string; id: string }, right: { name: string; id: string }): number =>
+  left.name.localeCompare(right.name, locale) || left.id.localeCompare(right.id)
+
+const toShownEntry = ({ translations, ...record }: NodeRecord<ApplicationCatalogEntry>, locale: string): ApplicationCatalogEntry => {
+  const { name, description } = applicationTextOf({ name: record.name, description: record.description ?? null, translations }, locale)
+  return { ...record, name, description }
+}
+
+const toShownUnavailable = ({ translations, ...record }: NodeRecord<UnavailableApplication>, locale: string): UnavailableApplication => ({
+  ...record,
+  name: applicationTextOf({ name: record.name, description: null, translations }, locale).name,
+})
+
+type DetailRecord = NodeRecord<ApplicationCatalogEntry> & Pick<ApplicationDetailRecord, 'technicalDetails'>
 
 const toDetailRecord = (
   application: ApplicationDetailQueryRecord,
-): ApplicationDetailRecord => ({
-  ...toCatalogEntry(application),
+): DetailRecord => ({
+  ...toCatalogRecord(application),
   technicalDetails: {
     localApplicationId: application.localApplicationId,
     writable: application.writable,
@@ -120,9 +142,9 @@ const toDetailRecord = (
 })
 
 const upsertApplicationSummary = (
-  applications: ApplicationCatalogEntry[],
-  application: ApplicationCatalogEntry,
-): ApplicationCatalogEntry[] => {
+  applications: NodeRecord<ApplicationCatalogEntry>[],
+  application: NodeRecord<ApplicationCatalogEntry>,
+): NodeRecord<ApplicationCatalogEntry>[] => {
   const existingIndex = applications.findIndex((entry) => entry.id === application.id)
   if (existingIndex === -1) {
     return [...applications, application]
@@ -133,15 +155,26 @@ const upsertApplicationSummary = (
 }
 
 export const useApplicationStore = defineStore('application', () => {
-  const applications = ref<ApplicationCatalogEntry[]>([])
-  /** The installed applications the node refused, read with `applications` (autobyteus-816). */
-  const unavailableApplications = ref<UnavailableApplication[]>([])
-  const applicationDetails = ref<Record<string, ApplicationDetailRecord>>({})
+  const applicationRecords = ref<NodeRecord<ApplicationCatalogEntry>[]>([])
+  const unavailableApplicationRecords = ref<NodeRecord<UnavailableApplication>[]>([])
+  const applicationDetailRecords = ref<Record<string, DetailRecord>>({})
   const loading = ref(false)
   const error = ref<Error | null>(null)
   const hasFetched = ref(false)
   let watcherRegistered = false
   const windowNodeContextStore = useWindowNodeContextStore()
+
+  /** AutoByteus's language: the shown texts and the order of the lists follow it, also when it is switched (autobyteus-1001). */
+  const locale = computed(() => String(localizationRuntime.resolvedLocale.value))
+  const applications = computed(() => applicationRecords.value.map((record) => toShownEntry(record, locale.value)).sort(byName(locale.value)))
+  /** The installed applications the node refused, read with `applications` (autobyteus-816). */
+  const unavailableApplications = computed(() => unavailableApplicationRecords.value
+    .map((record) => toShownUnavailable(record, locale.value)).sort(byName(locale.value)))
+  const applicationDetails = computed((): Record<string, ApplicationDetailRecord> => Object.fromEntries(
+    Object.values(applicationDetailRecords.value).map(({ technicalDetails, ...record }) => [
+      record.id, { ...toShownEntry(record, locale.value), manifestName: record.name, technicalDetails },
+    ]),
+  ))
 
   const getApplicationById = computed(
     () => (applicationId: string): ApplicationDetailRecord | null =>
@@ -159,6 +192,13 @@ export const useApplicationStore = defineStore('application', () => {
     () => (packageId: string): string | null =>
       applications.value.find((application) => application.packageId === packageId)?.id ?? null,
   )
+
+  /**
+   * An application's shown name, by its id, for a record that kept the name it had (a run's, a computer's, a definition's
+   * owner): the recorded name when the application is not installed any more or the list could not be read.
+   */
+  const nameOf = computed(() => (applicationId: string | null | undefined, recordedName: string): string =>
+    [...applications.value, ...unavailableApplications.value].find((entry) => entry.id === applicationId)?.name ?? recordedName)
 
   const ensureBackendReady = async (): Promise<void> => {
     const isReady = await windowNodeContextStore.waitForBoundBackendReady()
@@ -202,13 +242,10 @@ export const useApplicationStore = defineStore('application', () => {
         throw new Error(errors.map((entry: { message: string }) => entry.message).join(', '))
       }
 
-      const nextApplications = [...(data.listApplications ?? [])]
-        .map((application) => toCatalogEntry(application))
-        .sort(byName)
-      applications.value = nextApplications
-      unavailableApplications.value = (data.listUnavailableApplications ?? []).map(toUnavailableApplication).sort(byName)
+      applicationRecords.value = (data.listApplications ?? []).map(toCatalogRecord)
+      unavailableApplicationRecords.value = (data.listUnavailableApplications ?? []).map(toUnavailableRecord)
       hasFetched.value = true
-      return nextApplications
+      return applications.value
     } catch (cause) {
       if (hasBindingRevisionChanged(bindingRevisionAtStart)) {
         return []
@@ -268,15 +305,11 @@ export const useApplicationStore = defineStore('application', () => {
         throw new Error(errors.map((entry: { message: string }) => entry.message).join(', '))
       }
 
-      const application = data.application ? toDetailRecord(data.application) : null
-      if (application) {
-        applicationDetails.value = {
-          ...applicationDetails.value,
-          [application.id]: application,
-        }
-        applications.value = upsertApplicationSummary(applications.value, toCatalogEntry(application)).sort(byName)
-      }
-      return application
+      if (!data.application) return null
+      const record = toDetailRecord(data.application)
+      applicationDetailRecords.value = { ...applicationDetailRecords.value, [record.id]: record }
+      applicationRecords.value = upsertApplicationSummary(applicationRecords.value, toCatalogRecord(data.application))
+      return getApplicationById.value(record.id)
     } catch (cause) {
       if (hasBindingRevisionChanged(bindingRevisionAtStart)) {
         return null
@@ -298,9 +331,9 @@ export const useApplicationStore = defineStore('application', () => {
   }
 
   const invalidateApplications = (): void => {
-    applications.value = []
-    unavailableApplications.value = []
-    applicationDetails.value = {}
+    applicationRecords.value = []
+    unavailableApplicationRecords.value = []
+    applicationDetailRecords.value = {}
     loading.value = false
     error.value = null
     hasFetched.value = false
@@ -334,6 +367,7 @@ export const useApplicationStore = defineStore('application', () => {
     getApplicationById,
     getCatalogEntryById,
     applicationIdOfPackage,
+    nameOf,
     fetchApplications,
     fetchApplicationById,
     clearError,

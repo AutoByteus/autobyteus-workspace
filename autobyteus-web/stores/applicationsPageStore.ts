@@ -135,7 +135,7 @@ export const useApplicationsPageStore = defineStore('applicationsPage', {
       return [...catalog.applications, ...catalog.unavailableApplications]
         .filter((app) => app.packageId === packageId)
         .map((app) => app.name)
-        .sort((a, b) => a.localeCompare(b))
+        .sort((a, b) => a.localeCompare(b, String(localizationRuntime.resolvedLocale.value)))
     },
 
     askRemove(application: RemovableApplication, pkg: ApplicationPackageListItem | null, listingItem: ApplicationListingItem | null): void {

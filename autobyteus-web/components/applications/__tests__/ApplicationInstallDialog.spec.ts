@@ -4,10 +4,13 @@ import { createPinia, setActivePinia } from 'pinia'
 import ApplicationInstallDialog from '../ApplicationInstallDialog.vue'
 import { useLocalization } from '~/composables/useLocalization'
 import { useApplicationPackagesStore, type ApplicationImportQuestion } from '~/stores/applicationPackagesStore'
-import { useApplicationStore, type ApplicationCatalogEntry } from '~/stores/applicationStore'
 import { useApplicationsPageStore } from '~/stores/applicationsPageStore'
 import { useRunningApplicationsStore } from '~/stores/runningApplicationsStore'
+import { nodeApplication, readApplicationCatalog } from '~/test-support/applicationCatalogFixture'
 import type { RunningApplicationState } from '~/types/runningApplications'
+
+const { query } = vi.hoisted(() => ({ query: vi.fn() }))
+vi.mock('~/utils/apolloClient', () => ({ getApolloClient: () => ({ query }) }))
 
 /**
  * autobyteus-940 (REQ-001, REQ-002, REQ-003, REQ-006, REQ-007): "Install from file or folder" on the Applications page.
@@ -53,12 +56,10 @@ const nodeRuns = (states: Record<string, RunningApplicationState> = {}) => useRu
   },
 })
 /** The installed applications: File Probe of the package to replace, and one of another package. */
-const installProbeAndAnother = () => {
-  useApplicationStore().applications = [
-    { id: 'app-file-probe', packageId: 'application-file:file-probe' },
-    { id: 'app-other', packageId: 'application-file:other' },
-  ] as ApplicationCatalogEntry[]
-}
+const installProbeAndAnother = (translations: Record<string, { name: string }> | null = null) => readApplicationCatalog(query, [
+  nodeApplication({ id: 'app-file-probe', packageId: 'application-file:file-probe', name: 'File Probe', translations }),
+  nodeApplication({ id: 'app-other', packageId: 'application-file:other', name: 'Other' }),
+])
 /** Esc where the focus is, as the keyboard sends it. */
 const escape = () => document.activeElement?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
 
@@ -182,8 +183,8 @@ describe('ApplicationInstallDialog', () => {
       wrapper.unmount()
     })
 
-    const askReplace = async () => {
-      installProbeAndAnother()
+    const askReplace = async (translations: Record<string, { name: string }> | null = null) => {
+      await installProbeAndAnother(translations)
       const rendered = render()
       rendered.install.mockResolvedValueOnce(replaceFileProbe)
       await typeAndInstall(rendered.wrapper, '/srv/probe-2.tar.gz')
@@ -227,6 +228,21 @@ describe('ApplicationInstallDialog', () => {
         wrapper.unmount()
       } finally {
         await useLocalization().setPreference('system')
+      }
+    })
+
+    it('asks with the application\'s shown name, as its card has it, and follows a language switch (autobyteus-1001, AC-005)', async () => {
+      const { wrapper } = await askReplace({ 'zh-CN': { name: '文件探针' } })
+      const question = byId(wrapper, 'application-file-replace')
+      expect(question.text()).toContain('Replace File Probe?')
+      await useLocalization().setPreference('zh-CN')
+      try {
+        await flushPromises()
+        expect(question.text()).toContain('替换 文件探针？')
+        expect(question.text()).not.toContain('File Probe')
+      } finally {
+        await useLocalization().setPreference('system')
+        wrapper.unmount()
       }
     })
 

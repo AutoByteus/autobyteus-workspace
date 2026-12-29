@@ -7,6 +7,7 @@ export const ApplicationCatalogFields = gql`
     packageId
     name
     description
+    translations
     iconAssetPath
   }
 `
@@ -40,6 +41,7 @@ export const UnavailableApplicationFields = gql`
     applicationId
     packageId
     name
+    translations
     installedVersion
     sourceKind
     removable

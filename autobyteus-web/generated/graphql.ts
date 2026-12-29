@@ -807,6 +807,7 @@ export type Application = {
   localApplicationId: Scalars['String']['output'];
   name: Scalars['String']['output'];
   packageId: Scalars['String']['output'];
+  translations?: Maybe<Scalars['JSON']['output']>;
   writable: Scalars['Boolean']['output'];
 };
 
@@ -4634,6 +4635,7 @@ export type UnavailableApplication = {
   refusal: ApplicationRefusal;
   removable: Scalars['Boolean']['output'];
   sourceKind: ApplicationPackageSourceKind;
+  translations?: Maybe<Scalars['JSON']['output']>;
 };
 
 export type UpdateAgentDefinitionInput = {
@@ -6044,25 +6046,25 @@ export type GetApplicationAgentActivityQueryVariables = Exact<{
 
 export type GetApplicationAgentActivityQuery = { __typename?: 'Query', applicationAgentActivity: Array<{ __typename?: 'ApplicationAgentActivityRow', runId: string, runKind: ApplicationAgentActivityRunKind, name: string, request: string, status: ApplicationAgentActivityStatus, lastActivityAt: string }> };
 
-export type ApplicationCatalogFieldsFragment = { __typename: 'Application', id: string, packageId: string, name: string, description?: string | null, iconAssetPath?: string | null };
+export type ApplicationCatalogFieldsFragment = { __typename: 'Application', id: string, packageId: string, name: string, description?: string | null, translations?: any | null, iconAssetPath?: string | null };
 
 export type ApplicationTechnicalDetailsFieldsFragment = { __typename: 'Application', localApplicationId: string, writable: boolean, bundleResources: Array<{ __typename?: 'ApplicationExecutionResource', kind: ApplicationExecutionResourceKind, localId: string, definitionId: string }> };
 
-export type ApplicationDetailFieldsFragment = { __typename: 'Application', id: string, packageId: string, name: string, description?: string | null, iconAssetPath?: string | null, localApplicationId: string, writable: boolean, bundleResources: Array<{ __typename?: 'ApplicationExecutionResource', kind: ApplicationExecutionResourceKind, localId: string, definitionId: string }> };
+export type ApplicationDetailFieldsFragment = { __typename: 'Application', id: string, packageId: string, name: string, description?: string | null, translations?: any | null, iconAssetPath?: string | null, localApplicationId: string, writable: boolean, bundleResources: Array<{ __typename?: 'ApplicationExecutionResource', kind: ApplicationExecutionResourceKind, localId: string, definitionId: string }> };
 
-export type UnavailableApplicationFieldsFragment = { __typename: 'UnavailableApplication', applicationId: string, packageId: string, name: string, installedVersion?: string | null, sourceKind: ApplicationPackageSourceKind, removable: boolean, listingId?: string | null, fileName?: string | null, refusal: ApplicationRefusal, detail?: string | null };
+export type UnavailableApplicationFieldsFragment = { __typename: 'UnavailableApplication', applicationId: string, packageId: string, name: string, translations?: any | null, installedVersion?: string | null, sourceKind: ApplicationPackageSourceKind, removable: boolean, listingId?: string | null, fileName?: string | null, refusal: ApplicationRefusal, detail?: string | null };
 
 export type ListApplicationsQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type ListApplicationsQuery = { __typename?: 'Query', listApplications: Array<{ __typename: 'Application', id: string, packageId: string, name: string, description?: string | null, iconAssetPath?: string | null }>, listUnavailableApplications: Array<{ __typename: 'UnavailableApplication', applicationId: string, packageId: string, name: string, installedVersion?: string | null, sourceKind: ApplicationPackageSourceKind, removable: boolean, listingId?: string | null, fileName?: string | null, refusal: ApplicationRefusal, detail?: string | null }> };
+export type ListApplicationsQuery = { __typename?: 'Query', listApplications: Array<{ __typename: 'Application', id: string, packageId: string, name: string, description?: string | null, translations?: any | null, iconAssetPath?: string | null }>, listUnavailableApplications: Array<{ __typename: 'UnavailableApplication', applicationId: string, packageId: string, name: string, translations?: any | null, installedVersion?: string | null, sourceKind: ApplicationPackageSourceKind, removable: boolean, listingId?: string | null, fileName?: string | null, refusal: ApplicationRefusal, detail?: string | null }> };
 
 export type GetApplicationByIdQueryVariables = Exact<{
   id: Scalars['String']['input'];
 }>;
 
 
-export type GetApplicationByIdQuery = { __typename?: 'Query', application?: { __typename: 'Application', id: string, packageId: string, name: string, description?: string | null, iconAssetPath?: string | null, localApplicationId: string, writable: boolean, bundleResources: Array<{ __typename?: 'ApplicationExecutionResource', kind: ApplicationExecutionResourceKind, localId: string, definitionId: string }> } | null };
+export type GetApplicationByIdQuery = { __typename?: 'Query', application?: { __typename: 'Application', id: string, packageId: string, name: string, description?: string | null, translations?: any | null, iconAssetPath?: string | null, localApplicationId: string, writable: boolean, bundleResources: Array<{ __typename?: 'ApplicationExecutionResource', kind: ApplicationExecutionResourceKind, localId: string, definitionId: string }> } | null };
 
 export type AvailableAgentRuntimesQueryVariables = Exact<{ [key: string]: never; }>;
 
@@ -7249,6 +7251,7 @@ export const ApplicationCatalogFieldsFragmentDoc = gql`
   packageId
   name
   description
+  translations
   iconAssetPath
 }
     `;
@@ -7277,6 +7280,7 @@ export const UnavailableApplicationFieldsFragmentDoc = gql`
   applicationId
   packageId
   name
+  translations
   installedVersion
   sourceKind
   removable

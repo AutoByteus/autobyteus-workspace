@@ -20,7 +20,9 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { Icon } from '@iconify/vue'
+import { useApplicationStore } from '~/stores/applicationStore'
 import { useVault } from '~/stores/keyVaultStore'
+import { useLocalization } from '~/composables/useLocalization'
 import { useVaultEntry } from '~/composables/settings/useVaultEntry'
 import type { SecretOwner } from '~/types/keyVault'
 import VaultSecretRow from './VaultSecretRow.vue'
@@ -29,21 +31,30 @@ import type { Dot } from './vaultMenu'
 
 /** The node's other secrets, by kind and then by owner: what exists is decided where the owner is set up, its value can be changed here. */
 const { t, node } = useVault()
+const { resolvedLocale } = useLocalization()
+const applicationStore = useApplicationStore()
 const KINDS = ['mcp', 'application', 'integration', 'claude'] as const
 const groupId = (kind: SecretOwner['kind']) => kind === 'mcp-server' ? 'mcp' : kind === 'claude-sign-in' ? 'claude' : kind
 const idOf = (entry: SecretOwner) => `${groupId(entry.kind)}-${entry.ownerId}`
 /** Green: has a value. Amber: a required one is missing. Gray: nothing set, and nothing required. */
 const dotOf = ({ secrets }: SecretOwner): Dot => secrets.some((secret) => secret.required && secret.state !== 'set') ? 'attention' : secrets.every((secret) => secret.state !== 'set') && secrets.length ? 'none' : 'ready'
+/** The owners as they are shown: applications by their shown name and sorted by it, the other kinds in the node's order. */
+const owners = computed((): SecretOwner[] => [
+  ...node.value.other.filter((entry) => entry.kind !== 'application'),
+  ...node.value.other.filter((entry) => entry.kind === 'application')
+    .map((entry) => ({ ...entry, name: applicationStore.nameOf(entry.ownerId, entry.name) }))
+    .sort((left, right) => left.name.localeCompare(right.name, String(resolvedLocale.value))),
+])
 const groups = computed(() => KINDS.map((kind) => ({
   id: kind, name: t(`settings.vault.other.kind.${kind}`),
-  items: node.value.other.filter((entry) => groupId(entry.kind) === kind).map((entry) => { const dot = dotOf(entry); return { id: idOf(entry), name: kind === 'claude' ? t('settings.vault.other.claudeToken') : entry.name, dot, dotText: t(`settings.vault.other.dot.${dot}`) } }),
+  items: owners.value.filter((entry) => groupId(entry.kind) === kind).map((entry) => { const dot = dotOf(entry); return { id: idOf(entry), name: kind === 'claude' ? t('settings.vault.other.claudeToken') : entry.name, dot, dotText: t(`settings.vault.other.dot.${dot}`) } }),
 })).filter((group) => group.items.length))
 const nameOf = (id: string) => groups.value.flatMap((group) => group.items).find((item) => item.id === id)?.name
 /** Beside the details the first one is chosen when the tab opens, or when the chosen one is gone. */
 const first = () => groups.value[0]?.items[0]?.id ?? ''
 const { bar, stacked, opened, selected: asked, select } = useVaultEntry({ tab: 'other', param: 'owner', resolve: (id) => nameOf(id) ? id : null, first, name: (id) => nameOf(id) ?? '', element: (id) => `vault-owner-${id}` })
 const selected = computed(() => nameOf(asked.value) || stacked.value ? asked.value : first())
-const owner = computed(() => node.value.other.find((entry) => idOf(entry) === selected.value) ?? null)
+const owner = computed(() => owners.value.find((entry) => idOf(entry) === selected.value) ?? null)
 const linkOf = ({ kind, ownerId }: SecretOwner) => {
   const id = encodeURIComponent(ownerId)
   return kind === 'mcp-server' ? `/settings?section=mcp-servers#mcp-server-${id}` : kind === 'application' ? `/applications/${id}` : `/integrations#integration-${id}`
