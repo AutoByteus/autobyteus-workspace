@@ -210,6 +210,49 @@ suite("AGY Stop keeps the run and what waits for it", () => {
     expect(programsOf(member).launches.filter((l) => alive(l.pid))).toEqual([]);
   }, 180_000);
 
+  // Terminate the Team itself (not INTERRUPT_GENERATION). Its stream has no send ACK, so either input can win.
+  it("answers both messages sent while the Team is terminating, once each in the restored conversation", async () => {
+    process.env["AGY_FAKE_SIGTERM_EXIT_DELAY_MS"] = "1500";
+    const root = await harness.startRoot("team", { team, manager, mate });
+    const member = root.members["/manager"]!;
+    const stream = await open(`/ws/agent-team/${root.rootId}`, member);
+    stream.send("first ECHO_INPUT");
+    await until(async () => (await replies(member)).length === 1, "first answer", 30_000);
+    await idle(stream);
+    const pid = programsOf(member).launches[0]!.pid;
+    const messages = ["revise the summary ECHO_INPUT", "include dates ECHO_INPUT"];
+    try {
+      const stopping = harness.terminate("team", root.rootId); // asserts GraphQL success
+      await Promise.all([stopping, (async () => {
+        await until(() => programsOf(member).events.some((e) => e.pid === pid && e.event === "sigterm"), "Team program stopping");
+        await wait(300);
+        for (const text of messages) stream.send(text);
+        expect(programsOf(member).events.some((e) => e.pid === pid && e.event === "exit"), "sent before exit").toBe(false);
+      })()]);
+
+      await until(async () => stream.of("ERROR").length > 0 || (await replies(member)).length >= 3, "both answers", 60_000);
+      expect(stream.of("ERROR")).toEqual([]);
+      await idle(stream);
+      const rows = await storedRows(member);
+      expect(rows).toHaveLength(6);
+      for (const text of messages) {
+        const inputs = rows.filter((row) => row.kind === "user" && row.text === text);
+        expect(inputs).toHaveLength(1);
+        const answers = rows.filter((row) => row.kind === "assistant" && row.turn === inputs[0]!.turn);
+        expect(answers).toHaveLength(1);
+        expect(answers[0]!.text).toContain(text);
+      }
+      expectOneProgramAtATime(member, 2);
+      const index = path.join(harness.dataDir, "memory", "team_run_history_index.json");
+      await until(async () => (JSON.parse(await fs.readFile(index, "utf8")) as Rec[])
+        .some((row) => row.teamRunId === root.rootId && row.terminatedAt === null), "restored Team history row");
+      expect(stream.of("ERROR")).toEqual([]);
+    } finally {
+      process.env["AGY_FAKE_SIGTERM_EXIT_DELAY_MS"] = String(SLOW_EXIT_MS);
+    }
+    await harness.terminate("team", root.rootId);
+  }, 120_000);
+
   it("leaves no program, and starts nothing, when the agent is ended right after a Stop", async () => {
     const root = await harness.startRoot("agent", { manager });
     const run = root.rootId;
