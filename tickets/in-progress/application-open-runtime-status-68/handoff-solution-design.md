@@ -1,9 +1,9 @@
 # Handoff: Architecture Design Complete
 
 - Package: `application-open-runtime-status-68`, Task autobyteus-68 (urgent), requested by `/project_task_manager`
-- Solution revision: SR-005, requirements approved by the user on 2026-12-29. It replaces SR-001 to SR-004
+- Solution revision: SR-006, requirements approved by the user on 2026-12-29 (SR-005); AC-007 and DEC-003 corrected within his direction. It replaces SR-001 to SR-004
 - task_size: Medium; architectural_risk: High
-- Route: architecture review round 3, then implementation
+- Route: architecture review round 4 (changed parts), then implementation
 - Worktree folder and branch: `autobyteus-68-application-open-runtime-status`, `fix/autobyteus-68-application-open-runtime-status`; base `origin/personal` at `aae0b37b50`; finalization target `personal` on origin
 
 ## Request
@@ -18,15 +18,16 @@ The user: opening an application is extremely slow because it checks the agent r
 - What only showed the check's answer goes: the notice's runtime part with its sign-in button, "Check again", and `cause` in the contract.
 - New: a Codex that is not installed gives a plain sentence, and a `codex` that ends at once no longer ends the server (reproduced, exists today).
 
-## Findings of round 2
+## Findings of round 3
 
-AR-007 and AR-008 concern the kept answers, which are dropped. Nothing of SR-002 to SR-004 remains to review.
+- AR-009: accepted, and settled by the requirements, not by a new check. A single agent's first start lets the runtime say that the model is gone, as for every run. A check there would read the runtime's model list at each first start, up to 8 s, which the user asked to leave out. Real Codex and Claude programs were run: each asks for exactly the saved model, fails the first message naming it, and takes no other; the other four runtimes refuse the start (finding 21, `evidence/model-not-offered.json`). AC-007 and DEC-003 say this now; the false evidence row, the walk row, "Deliberately left alone" and finding 12 are corrected.
+- AR-010: accepted; the order is written.
 
 ## Please look closely at
 
-1. The Codex client: the remembered error, exit code 127, `ENOENT` with an existing folder (design, "Codex that is not installed").
-2. What `readiness` and `requireRunnable` mean after the change (Data Contract).
-3. The removals: is anything left that reads what goes?
+1. Finding 21: is it enough evidence that no runtime takes another model at a single agent's first start?
+2. AC-007 and DEC-003 in their new words, and the walk row "UC-004 model not offered".
+3. The order of the remembered error in "Codex that is not installed".
 
 ## Constraints
 
@@ -39,6 +40,7 @@ AR-007 and AR-008 concern the kept answers, which are dropped. Nothing of SR-002
 - Before: a setup read asked the model list 4 times and took 61 s when it was not answered (request limit set to 15 s). Without the check: 0.01 to 0.03 s.
 - Not proven: how much of the user's slowness is the application's own program start; AC-009 measures it.
 - The agents area was judged by the run's own record and the component that draws it, not by a screenshot; AC-003 asks for one.
+- Grok, DeepSeek Harness and Antigravity were not run on a missing model in this ticket; code and earlier tests only.
 - Follow-ups: none.
 
 ## Delivery conditions
@@ -47,4 +49,4 @@ Merged, verified, cleaned up; a beta release afterwards. No stable release. The 
 
 ## Next expected action
 
-Architecture review, round 3, of `design-spec.md` against `requirements-doc.md`. Findings come back to the Solution Designer.
+Architecture review, round 4, of the changed parts of `design-spec.md` against `requirements-doc.md`. Findings come back to the Solution Designer.

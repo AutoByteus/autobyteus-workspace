@@ -2,8 +2,8 @@
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: SR-005. It replaces the design of SR-002 to SR-004 (kept runtime answers) completely; nothing of that was built
-- Approved requirements baseline: SR-005, approved by the user on 2026-12-29
+- Current solution revision ID: SR-006 (SR-005 with AR-009 and AR-010 settled). It replaces the design of SR-002 to SR-004 (kept runtime answers) completely; nothing of that was built
+- Approved requirements baseline: SR-006: SR-005, approved by the user on 2026-12-29, with AC-007 and DEC-003 decided within his direction
 - Behavior-defining supplements: none
 - User approval of the design: Not required
 - Design status: Ready
@@ -37,7 +37,8 @@ The third is also asked again by the thing it protects: the agent's start talks 
 | `probes/codex-exits-at-once.mjs` | a write to the closed stdin of a Codex process that ended ends the server (`EPIPE`, no listener) | REQ-006 |
 | `runtime-management/acp/acp-agent-process.ts:35` | the other command-line runtimes already listen for this error | same guard |
 | `agent-execution/domain/runtime-not-signed-in-error.ts`; `agent-execution/backends/{antigravity,grok}` | Antigravity and Grok refuse the start with the same sentence | no change |
-| `run-model-selection-refusal.ts:45` | both start paths check that the saved model is still offered | AC-007 without a change |
+| `run-model-selection-refusal.ts:45`; its callers `configured-agent-execution-handle.ts:433` and `standalone-agent-run-lifecycle-service.ts:271` | a team member at every start, and a single agent that was started before, are refused when the saved model is no longer offered. A single agent's first start is not checked | the team half of AC-007, no change |
+| `evidence/model-not-offered.json` (check taken out, real Codex and Claude programs, a provider on this computer that refuses the model); the other four runtimes in the code (investigation notes, finding 21) | a single agent's first start: the runtime is asked for exactly the saved model and refuses it; the application's conversation and the run's record get a failure that names the model | the single agent's half of AC-007, no change |
 | `standalone-application-host/start-standalone-application-host.ts`, `application-definition-runtime-readiness.ts:129-135` | the host's start is the one user of the host issues | the validator moves to it |
 | Search for readers of `cause` and `HOST_CAPABILITY` | the web's notice and tests | removed together |
 
@@ -48,7 +49,7 @@ Take the runtime question out of the launch-configuration view. The standalone h
 ## Change Scope (Mandatory)
 
 - In scope: UC-001 to UC-007: `LC/application-launch-configuration-service.ts`, its composition, `application-definition-runtime-readiness.ts`, the validator and its credential adapter (only their `cause` data), the Codex client; the contract type; the web's notice, setup composable and phone Configure; locales, documents, tests.
-- Deliberately left alone: the validator's rules, the start services, every backend, `RuntimeAccounts`, `AvailableAgentRuntimesService`, `AgentRuntimeStatusService`, the model catalogs, the entry gate, the phone's opening and list (they read `readiness`, which now says less), `ensure-ready`.
+- Deliberately left alone: the validator's rules, the start services (also a single agent's first start, which gets no model check: DEC-003), every backend, `RuntimeAccounts`, `AvailableAgentRuntimesService`, `AgentRuntimeStatusService`, the model catalogs, the entry gate, the phone's opening and list (they read `readiness`, which now says less), `ensure-ready`.
 - Follow-ups: None.
 
 ## Terminology
@@ -159,8 +160,8 @@ Opening reads the disk and enters. The application asks for its entry's configur
 
 - `child.stdin.on("error", …)` right after the spawn: log a warning, nothing else. The process's `close` follows and rejects what is pending. This is REQ-006.
 - `child.on("error")`: `ENOENT` while `options.cwd` exists means that the program is missing: the error is "Codex App Server isn't installed on this node. Install it in Settings → Agent Runtimes." (name from `agentRuntimeName`). Any other error keeps today's text. The diagnostic with command, folder and descriptors still goes to the log.
-- `child.on("close")` that we did not cause, with exit code 127 and no answer received from the process yet: the same sentence. 127 is the shell's "command not found", and what AutoByteus's own placeholder returns (`agent-runtime-installs/runtime-shim.ts:17`). Any other code keeps "Codex app server process closed unexpectedly (…)" (a test reads it).
-- The client remembers the error it ended with. `ensureStarted` and `writeFrame` throw that one instead of "Codex app server client is not started." when there is one: the process may be gone before the first request, which is a race today.
+- `child.on("close")` that we did not cause, with exit code 127 and no answer received from the process yet: the same sentence. 127 is the shell's "command not found", and what AutoByteus's own placeholder returns (`runtime-management/agent-runtime-installs/runtime-shim.ts:17`). Any other code keeps "Codex app server process closed unexpectedly (…)" (a test reads it).
+- The client remembers the error it ended with. `ensureStarted` and `writeFrame` look at the remembered error first, before they look at the process, and throw it when there is one. The process may be gone before the first request, a race today, which ends in "Codex app server client is not started."; and between `error` and `close` the process object is still there, so a request made then would wait for its time limit. A client starts one process in its life, so nothing has to clear it.
 
 ## Existing Capability / Subsystem Reuse Check
 
@@ -246,7 +247,8 @@ Bad shape: a flag `checkRuntimes` on the view. It keeps two meanings in one fiel
 | UC-001, UC-002, UC-003 | view from disk; `RUNNABLE`; the gate and the notice read the same field | passes; saved choice invalid → `SAVED` notice, gate off, phone "isn’t set up yet"; settings missing → the configuration's reason |
 | UC-004 signed out | `requireRunnable` answers; start; the turn fails; both places | measured |
 | UC-004 Codex missing / ends at once | start rejects with the REQ-005 sentence whichever comes first of `error`, `close` or the first write | found by the walk: the first request can come after the end, so the remembered error is needed |
-| UC-004 key missing, model not offered, silent | key: turn's sentence (measured); model: the run's own check; silent: the request's time limit (measured) | passes, no change |
+| UC-004 key missing, silent | key: turn's sentence (measured); silent: the request's time limit (measured) | passes, no change |
+| UC-004 model not offered | single agent, first start: `requireCurrentSelection` refuses an AutoByteus model; Antigravity, Grok and DeepSeek Harness refuse the start; Codex and Claude fail the first message (measured). Later starts, and every start of a team member: `RUN_MODEL_NOT_OFFERED` (measured) | passes, no change; no path takes another model |
 | UC-005 | nothing is kept, so the next message starts or asks anew | passes; AC-003 proves it |
 | UC-006 | Save's model check stays before the write; the view after it reads the disk | passes |
 | UC-007 | `prepare()` without selection reads definitions and the disk | passes |
@@ -259,5 +261,6 @@ Dependencies: each new edge is used by one step (DS-004; DS-003 start). Every re
 
 - Tests that hold today's rule and change: server unit `application-launch-configuration-service.test.ts` (:207 becomes "a runtime is never asked"), `application-definition-runtime-readiness.test.ts`, `application-launch-host-capability-validator.test.ts` and `application-provider-credential-readiness-adapter.test.ts` (their `cause`/`missing` parts go), `application-current-model-selection-guard.test.ts`, `application-picked-model-save.test.ts`, `codex-app-server-client.test.ts`; e2e `application-launch-settings`, `application-import-codex-launch`, `application-setup-without-default-runtime-{startup,import}` with `application-setup-without-default-runtime-checks.ts`, `agent-runtimes-running-agents`, `application-reload-repair`; web specs of the notice, the panel (`notRunnable`), the gate, the phone Configure, the fixture `applicationSetupFixtures.ts` and the probe `application-setup-without-default-runtime-probe.mjs`.
 - A test that proved a refusal before the start now proves the error after it: keep the scenario, change the expectation.
+- AC-007's server test uses the scripted Codex: a single agent, whose turn is sent with the saved model and fails with the provider's words, and a team member, refused with `RUN_MODEL_NOT_OFFERED`.
 - The web package's tests need the rebuilt contracts package.
 - `probes/start-without-check.mts` takes the check out of the built server where it finds it; on the finished branch it runs unchanged as the "after" run.

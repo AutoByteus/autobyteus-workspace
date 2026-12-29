@@ -89,3 +89,17 @@
 - Intended behavior changed: Yes. Approval: the user, both messages above. Solution details by the Solution Designer (DEC-003, DEC-005 to DEC-007), told to the user
 - Classification: Medium, High (the promise of `requireRunnable` and a shared contract field)
 - Next action: architecture review round 3, on this package only
+
+### SR-006 — A model that is no longer offered: the runtime says it, as for every run
+
+- Phase and classification: Requirements and Design, a correction within the user's direction
+- Trigger: architecture review round 3 (ARCH-REV-003, Fail): AR-009 (High), AR-010 (Low)
+- Reality check: both pass. AR-009 is a case AC-007 names, and the reviewer ran it. AR-010 is a missing sentence about a moment the reviewer hit in a prototype
+- Prior status: requirements Approved (SR-005), design Ready; current: Approved, Ready (SR-006)
+- AR-009: the reviewer is right that a single agent's first start has no model check and that three statements were false. The proposed check is not added. It would read the runtime's model list at the first start, up to 8 s when the runtime is silent, for every single agent; that is the check the user asked to leave out. The report's other way is taken: the runtime says it, and AC-007 says so. Evidence: real Codex and Claude programs were run, the other four read; each names the model, none takes another (finding 21, `evidence/model-not-offered.json`)
+- AR-010: the order is written: the remembered error first, then the process
+- Changed: `requirements-doc.md` AC-007, DEC-003; `design-spec.md` evidence rows, "Deliberately left alone", "Codex that is not installed", walk UC-004, Guidance; `investigation-notes.md` finding 12 corrected, finding 21 new; the probe has two new cases
+- Intended behavior changed: Yes, AC-007 for a single agent's first start: the failure comes from the runtime instead of from the check. Approval: the Solution Designer within "let the system handle it" (the user, 2026-12-29); the user was told in the conversation
+- Classification: unchanged, Medium and High
+- Remaining gaps: Grok, DeepSeek Harness and Antigravity were not run in this ticket
+- Next action: architecture review round 4, on the changed parts

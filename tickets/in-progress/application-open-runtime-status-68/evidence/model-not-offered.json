@@ -1,0 +1,55 @@
+[
+  {
+    "case": "Codex model gone",
+    "subject": "agent",
+    "setup": "RUNNABLE",
+    "startStatus": 200,
+    "startSeconds": 6.386,
+    "errorAfterSeconds": 6.402,
+    "chatShows": [
+      "{\"detail\":\"The 'gpt-gone-1' model is not supported when using Codex with a ChatGPT account.\"}"
+    ],
+    "runRecordsWithTheFailure": [
+      "probe_solo"
+    ],
+    "modelsAskedOfTheProvider": [
+      "gpt-gone-1"
+    ]
+  },
+  {
+    "case": "Codex model gone",
+    "subject": "team",
+    "setup": "RUNNABLE",
+    "startStatus": 500,
+    "startSeconds": 5.377,
+    "startReply": "RUN_MODEL_NOT_OFFERED: probe can't start: its saved model 'gpt-gone-1' is not offered by Codex App Server now. Stop it, then choose a runtime and model for probe in Settings.",
+    "modelsAskedOfTheProvider": []
+  },
+  {
+    "case": "Claude model gone",
+    "subject": "agent",
+    "setup": "RUNNABLE",
+    "startStatus": 200,
+    "startSeconds": 3.302,
+    "errorAfterSeconds": 7.323,
+    "chatShows": [
+      "There's an issue with the selected model (claude-gone-1). It may not exist or you may not have access to it.",
+      "CLAUDE_RUNTIME_RESULT_ERROR: There's an issue with the selected model (claude-gone-1). It may not exist or you may not have access to it."
+    ],
+    "runRecordsWithTheFailure": [
+      "probe_solo"
+    ],
+    "modelsAskedOfTheProvider": [
+      "claude-gone-1"
+    ]
+  },
+  {
+    "case": "Claude model gone",
+    "subject": "team",
+    "setup": "RUNNABLE",
+    "startStatus": 500,
+    "startSeconds": 7.005,
+    "startReply": "RUN_MODEL_NOT_OFFERED: probe can't start: its saved model 'claude-gone-1' is not offered by Claude Agent SDK now. Stop it, then choose a runtime and model for probe in Settings.",
+    "modelsAskedOfTheProvider": []
+  }
+]

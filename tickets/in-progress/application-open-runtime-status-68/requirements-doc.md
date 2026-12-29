@@ -3,7 +3,7 @@
 ## Document Status
 
 - Status: `Approved`
-- Current solution revision ID: SR-005
+- Current solution revision ID: SR-006
 - Package identifier: `application-open-runtime-status-68`
 - Request / ticket: Task autobyteus-68 (urgent)
 - Requested by: `/project_task_manager`
@@ -13,7 +13,8 @@
   - "what I can accept is that we don't even need to check it to be honest and let the system handle it."
   - "as long as the agent shows error … the user will just go to the settings and log in their provider … Then I don't have to check it at all to be honest."
 - Decided by the Solution Designer within that direction, the user informed: DEC-003, DEC-005, DEC-006, DEC-007
-- Exact approved baseline: SR-005. It replaces SR-001 and SR-004, where the node kept each runtime's answer and renewed it
+- SR-006 changes only AC-007 and DEC-003 (a model that is no longer offered), decided by the Solution Designer within the same direction, the user informed
+- Exact approved baseline: SR-006. It replaces SR-001 and SR-004, where the node kept each runtime's answer and renewed it
 - Behavior-defining supplements: none
 
 ## Problem And Desired Outcome
@@ -103,7 +104,7 @@ REQ-009 of SR-001 is now part of REQ-001 and REQ-008.
 | AC-004 | REQ-002 | UC-001–UC-003 | saved choice invalid, or a required setting missing | does not open, with today's words; the phone's row says "Not set up" | existing tests |
 | AC-005 | REQ-001 | UC-001–UC-003, UC-006, UC-007 | 2 applications, each a team of 3 on a scripted runtime; start of the server, import, reload, two setup reads, Save, Reset | 0 programs of the runtime started, 0 model lists asked | server test with counts |
 | AC-006 | REQ-005, REQ-006 | UC-004 | no `codex` program; and a `codex` that ends at once with 127, started 20 times | each start fails with the sentence of REQ-005, without a path; the server answers the next request | client unit test; server test |
-| AC-007 | REQ-003 | UC-004 | the saved model is not offered any more | the start is refused with the run's own words ("… isn't offered …"); no agent starts on another model | server test |
+| AC-007 | REQ-003 | UC-004 | the saved model is not offered any more | the application gets a failure that names the model: for a single agent's first start from the runtime, as the start's error or as the failed first message; for a team member from the start, "… its saved model '…' is not offered by {runtime} now …". No agent works on another model | server test, once for an agent and once for a team member |
 | AC-008 | REQ-008 | UC-008 | standalone host with a signed-out runtime | its start ends with the reason, as today | existing test |
 | AC-009 | REQ-001 | UC-001, UC-002 | the same test AutoByteus on the base commit and on this branch, runtime answering at once, after 3 s, and never | a before/after table of tap → page (phone) and page → Enter on → application (desktop), the application's own program start shown separately | API/E2E |
 | AC-010 | REQ-007 | UC-002 | a saved choice that no longer works | the notice says so with its fix, in English and Chinese, without a sign-in, an install link or "Check again" | component tests |
@@ -136,7 +137,7 @@ None open; unknowns are in the investigation notes (U-1, U-2).
 | --- | --- | --- | --- | --- |
 | DEC-001 | What may keep an application from opening? | Its page works without agents, and the user wants to read what it saved. Only a valid package, a saved choice that can be read, and its required settings. It also covers an application whose runtime is missing (a comment in the Task) | Solution Designer | Decided |
 | DEC-002 | How does a person learn that a runtime is signed out? | From the agent, when it is used: in the chat and in the agents area, with the way to Settings. The platform does this for every agent already | The user | Decided |
-| DEC-003 | Is the runtime checked before an application's agent starts? | No. The start talks to the runtime anyway and says what is wrong. A run's own check that its saved model is still offered stays, as for every run | Solution Designer, on the user's word | Decided |
+| DEC-003 | Is the runtime checked before an application's agent starts? | No. The start talks to the runtime anyway and says what is wrong. For a model that is no longer offered, an application's agent does what every run does: a single agent's first start lets the runtime say it, every other start is refused by the run's own check. Adding that check to the first start would read the runtime's model list again, up to 8 s, which is what the user does not want; every runtime names the model itself and none takes another one (investigation notes, finding 21) | Solution Designer, on the user's word | Decided |
 | DEC-004 | Keep the runtime's status and reuse it (SR-001 to SR-004)? | Dropped. The Task asked for it as a way to avoid the repeated check. With no check there is nothing to keep, to renew or to get wrong | The user | Decided |
 | DEC-005 | What about the notice with the sign-in button, "Check again" and the phone's "Not set up" for a runtime (autobyteus-55)? | They need the check, so they go. The user was told | Solution Designer, on the user's word | Decided |
 | DEC-006 | The standalone host | Unchanged: it has no Settings page where a person could sign in, whoever starts it reads the reason, and the user speaks of opening applications in AutoByteus | Solution Designer | Decided |

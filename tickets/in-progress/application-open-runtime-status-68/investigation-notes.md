@@ -10,7 +10,7 @@
 - Resolved base: `origin/personal` at `aae0b37b50` (AutoByteus 1.5.22-beta.4); nothing newer on 2026-12-29
 - Finalization target: `personal` on origin
 - Bootstrap result: worktree created, dependencies installed, server built; no blocker
-- Current solution revision ID: SR-005
+- Current solution revision ID: SR-006
 - Authorities read (2026-12-29): `references/requirements-engineering.md`, `ticket-scope.md`, `finding-the-cause.md`, `reality-check.md`, `design-principles.md`, `project-documents.md`, `handoff.md`; project `AGENTS.md`, `DESIGN.md`, `TESTING.md` (environment sections), `GLOSSARY.md` (agent runtimes, applications), the newest design cases
 - Investigation status: complete for the design; limits under Assumptions, Unknowns, And Risks
 
@@ -90,7 +90,7 @@ Not requested. The visible change is Enter being on, the phone opening the appli
 | --- | --- | --- | --- |
 | `probes/open-timing.mts`, `probes/slow-codex.mjs` | Solution Designer | the server-side before/after measurement | current |
 | `evidence/baseline-server.json` | Solution Designer | the "before" numbers | current |
-| `probes/start-without-check.mts`, `evidence/start-without-check.json` | Solution Designer | SR-005: what an application's agent reports when nothing checked its runtime | current |
+| `probes/start-without-check.mts`, `evidence/start-without-check.json`, `evidence/model-not-offered.json` | Solution Designer | SR-005, SR-006: what an application’s agent reports when nothing checked its runtime, and when its saved model is gone | current |
 | `probes/codex-exits-at-once.mjs` | Solution Designer | SR-005: a `codex` that ends at once ends the server | current |
 | `evidence/architecture-review/` | Architecture Reviewer | the review's own probes for the design of SR-002 and SR-003 | history |
 
@@ -121,7 +121,7 @@ Findings 9 to 15 belong to the dropped design (kept answers); 11 and 12 still ho
 9. Claude's model list has no limit when no deadline is given (`claude-sdk-control-query.ts:25-29`; the reviewer's probe: still waiting after 300 s). Run with the server's own query function and a 3 s deadline: it ends after 3.0 s with the deadline's error, and the program is gone; a second ask behaves the same.
 10. The limits of the others, read in the code: Codex 120 s per request (`codex-app-server-launch-config.ts:16`); Antigravity 10 s and 30 s (`antigravity-cli-capability.ts:12-13`); Grok 10 s per probe and 90 s for the handshake, its sign-in 15 s (`grok-build-capability.ts:15`, `acp-discovery-handshake.ts:13`, `grok-agent-runtime-strategy.ts:17`); DeepSeek Harness its version command and the same handshake; Claude's sign-in 10 s; a custom endpoint 15 s (`openai-compatible-endpoint-discovery.ts:3`). Ollama's and LM Studio's list requests carry no limit (`ollama-provider.ts:100-177`, `lmstudio-provider.ts:50-52`).
 11. A team's start starts no member. A member starts at its first input, from the application or a teammate, and answers `AGENT_RUN_ACTIVATION_FAILED` when it cannot (`configured-agent-execution-handle.ts:189-216`). A single agent starts in `createAgentRun`; a continued one at its next input. Every one of these goes through `AgentRunManager.beginActivation` → `profile.backendFactories[runtimeKind].beginPreparation(…).prepare()`, and an application's run always has the Application profile (`agent-run-manager.ts:132-160`). All five backend factories build their preparation with `createBackendPreparation`, a plain object.
-12. Before that, both start paths check that the saved model is still offered (`run-model-selection-refusal.ts:45`). This refusal does not pass the factory.
+12. Before that, every start of a team member (`configured-agent-execution-handle.ts:433`) and every start of a single agent after its first one (`standalone-agent-run-lifecycle-service.ts:271`) check that the saved model is still offered (`run-model-selection-refusal.ts:45`). A single agent's first start does not (corrected in SR-006; it said "both start paths"). This refusal does not pass the factory.
 13. An unreadable account file makes `accountForRead` throw (`runtime-accounts-file.ts:68`).
 14. The notice's own sign-in emits the same `check-again` as its button (`ApplicationLaunchReadinessNotice.vue:20`).
 15. The import check was run again with stubs of the revised plan: exit 0, no new reciprocal folder pair, the same cyclic group 451 → 453 files.
@@ -143,6 +143,18 @@ Findings 9 to 15 belong to the dropped design (kept answers); 11 and 12 still ho
 18. The view's `cause` and the credential adapter's `missing` have one reader, the web's notice.
 19. The three sample applications call `requireRunnable` and use only the returned configuration.
 20. Nothing on `origin/personal` after the base touches these files (2026-12-29, 10 commits of autobyteus-998).
+21. **A saved model that is no longer offered, a single agent's first start, without the check (SR-006).** Real Codex and Claude programs with an empty home, and a provider on this computer that refuses the model (`probes/start-without-check.mts`, `ONLY="model gone"`; `evidence/model-not-offered.json`). Codex's refusal is the text its provider uses for this, taken from public reports; Claude's sentence is the program's own. The other four runtimes read in the code and in earlier tickets, not run:
+
+| Runtime | What happens | How established |
+| --- | --- | --- |
+| Codex | asks the provider for exactly the saved model; the first message fails: "The '…' model is not supported when using Codex with a ChatGPT account." | run |
+| Claude | the same; the first message fails: "There's an issue with the selected model (…). It may not exist or you may not have access to it." | run |
+| Antigravity | the start is refused, `AGY_MODEL_UNAVAILABLE: …`; if the program took another model, `AGY_MODEL_MISMATCH` | `agy-agent-run-backend-factory.ts:196`, `assertAvailable`; `agy-unoffered-model-user-view.e2e.test.ts` UV-1 |
+| Grok | the start fails with Grok's "unknown model id" | `grok-build-session-profile.ts:98`; `grok-build-real-versions.e2e.test.ts:389`; `docs/modules/grok_build_runtime.md:149` |
+| DeepSeek Harness | the model is sent as it is, so that the program refuses it with its own words | `deepseek-harness-session-profile.ts:16-28` |
+| AutoByteus | refused before the start by `requireCurrentSelection` | `application-run-binding-launch-service.ts:104`, `application-current-model-selection-policy.ts:33-57` |
+
+A team member is refused before anything is asked of the provider, for Codex and for Claude: "probe can't start: its saved model '…' is not offered by {runtime} now. Stop it, then choose a runtime and model for probe in Settings."
 
 ## Requirement Implications
 
