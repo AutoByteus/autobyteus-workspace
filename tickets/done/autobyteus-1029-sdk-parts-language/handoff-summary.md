@@ -13,3 +13,8 @@ remain as sent. See docs/custom-application-development.md, “Your page in the 
 
 FU-001 (node-written runtime switch sentence) and FU-002 (narrow frame in mobile emulation)
 go to Solution Designer. No physical phone, live microphone or model tested. No release authorized.
+
+Delivered on personal in bc15fc0a92. The archived branch at 2d12e56cec passed the
+[SDK check](https://github.com/AutoByteus/autobyteus-workspace/actions/runs/52600850197) before
+merge; [the merged commit passed too](https://github.com/AutoByteus/autobyteus-workspace/actions/runs/52601670808).
+No publication. User checkout fast-forwarded. Ticket worktree and branches removed.
