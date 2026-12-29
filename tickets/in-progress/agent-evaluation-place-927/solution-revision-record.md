@@ -388,3 +388,11 @@
 - Found while revising: `OWNER_RUN_NETWORK_VISIBLE` is on when absent, so the three visibility settings are set to `false` instead of removed.
 - Classification unchanged: `Medium`, `High`. Route: architecture review again.
 - Review result: Pass, ARCH-REV-003, 2026-12-29; handed to implementation by the reviewer. AR-013 (Low): the Change Scope said that no settings go along, against the environment table; the sentence is corrected, the design is unchanged.
+
+### SR-050: two evidence decisions for part 1
+
+- Trigger: request of `/api_e2e_engineer`, 2026-12-29, branch at `bdc0543e76`. Behavior, design and approval are unchanged.
+- **DEC-037**, a real key in an instance: accepted as not tried, with other evidence. Corrected in the request: a node connected to a Key Vault that another node shares is not a relayed node. `relayedNodeSettings` reads the provider relay's
+  settings, not the vault connection, so such a node must be able to start an instance, and its keys are copied. This is a supported way (E-41, DEC-033) and is tested with invented keys.
+- **DEC-038**, Windows: the condition moves from part 1 to part 2, before an agent that lists the tools is published. It was the design's own condition, not one of the user's.
+- Both decided by the Solution Designer, because the risk is low and bounded; the user is informed in the conversation.

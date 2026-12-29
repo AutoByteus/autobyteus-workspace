@@ -3,7 +3,7 @@
 ## Document Status
 
 - Status: `Draft` as a whole (the page's design waits for the user's final approval). **Part 1, the test tools: designed in [design-spec.md](design-spec.md), `Approved`** (SR-047)
-- Current solution revision ID: SR-049 (part 1 unchanged since its approval in SR-047)
+- Current solution revision ID: SR-050 (part 1 unchanged since its approval in SR-047)
 - Package identifier: `agent-evaluation-place-927`
 - Request / ticket: autobyteus-927
 - Requested by: `/project_task_manager`, on the user's words of 2026-12-23; since SR-004 on his words in this conversation
@@ -75,7 +75,7 @@ Agreed with the user on 2026-12-29, after his question whether the tools can com
 | Part | What | Requirements |
 | --- | --- | --- |
 | 1. Test tools (app) | Two tools: start and stop an evaluation instance | REQ-007, REQ-012, REQ-013, REQ-016, and of REQ-009 and REQ-023 what concerns the instances; AC-012, AC-013, AC-023, AC-025 |
-| 2. The builder's skill (`autobyteus-agents`) | Evaluates with these tools, without our source code | REQ-002, REQ-003, REQ-006, REQ-008, REQ-011, REQ-023, REQ-025 |
+| 2. The builder's skill (`autobyteus-agents`) | Evaluates with these tools, without our source code | REQ-002, REQ-003, REQ-006, REQ-008, REQ-011, REQ-023, REQ-025. Before it is published: the check on a real Windows PC (DEC-038) |
 | 3. The page (app) | Agent Builder | the others |
 
 ## Use Cases
@@ -234,6 +234,8 @@ Verification intent is completed after the design, with real runs for AC-002, AC
 | DEC-034 | Where is the data of an evaluation instance? | In a private temporary folder outside the app's data folder, deleted at the end. The user: "It's not in our production data folder, right? … similar to how the test instance works" | User, 2026-12-29 | Decided |
 | DEC-036 | When does a forgotten instance go? | When its conversation ended, or after 60 minutes in which nothing happened in it. All its data goes with it, so the tools tell the builder to save results as soon as a run ends | Solution Designer | Decided |
 | DEC-035 | Its name | **Evaluation instance**: says what it is for, and "test instance" already means the isolated app of our software tests | User's idea, 2026-12-29 | Decided |
+| DEC-037 | Evidence for AC-025 in part 1: a real provider key copied into an instance | Accepted as not tried; real keys stay out of test instances (TESTING.md, rule 4). Proof instead: every kind of key copied with an invented value; a run on the AutoByteus runtime and one on DeepSeek Harness reach a stand-in with exactly the copied key; and a node that takes its invented keys from a second test node that shares them. Untested: a real provider accepting the copied key. Low risk: the value goes on unchanged, and a refusal would show as the provider's error in a test, without damage | Solution Designer, 2026-12-29 (evidence decision); the user informed | Decided |
+| DEC-038 | Evidence for AC-025 in part 1: Windows | Part 1 is delivered on Linux evidence: the server package in a Linux image with the runtimes, and the WSL image's layer on it. **The check on a real Windows PC becomes a condition of part 2**, before we publish an agent that lists the tools: start, one run, stop and removal of the chats, under the Windows app. Untested until then: the WSL kernel, x64, the Windows app. Low risk for part 1 alone: no agent we ship lists the tools before part 2, and nothing but an agent that lists them starts an instance. Not taken: switching the PC on now with a 25-minute Windows build, or waiting with part 1 | Solution Designer, 2026-12-29 (evidence decision); the user informed | Decided |
 | DEC-030 | Progress and results at the right? | Yes, in the tab Builder (DEC-031). It does not break DEC-019: the builder writes the steps and publishes the files, the app knows nothing about evaluating | The user's idea, 2026-12-24; one additional tab confirmed 2026-12-28 | Decided |
 | DEC-031 | Own panel, or the app's tabs at the right? | The app's tabs with one additional tab, on the main page and in the conversations. The user: "you can have just one additional tab … but you also don't lose the functionality from the other tabs". Name "Builder", because it covers creating too; he had said "agent evaluation, or I don't know how you call that" and agreed to the proposal | User, 2026-12-28 | Decided; the name is proposed |
 

@@ -4,7 +4,7 @@ Two tools of the app: one starts a separate, temporary AutoByteus to test an age
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: SR-049 (revised after ARCH-REV-002)
+- Current solution revision ID: SR-050 (evidence decisions only; reviewed as SR-049)
 - Approved requirements baseline: part 1 of [requirements-doc.md](requirements-doc.md), approved by the user on 2026-12-29 (SR-047)
 - Behavior-defining supplements: none for part 1 (no page changes)
 - User approval of the design: `Approved`, 2026-12-29. He wanted to read it before the review, asked about the inputs, the returned fields, the keys, the data folder and the evaluator's use, and then said: "since you validated send for review"
@@ -392,7 +392,7 @@ All in `autobyteus-server-ts`.
 
 | Risk | Handling |
 | --- | --- |
-| Linux and Windows are untried (E-31: same program and file; Windows runs the server in its Linux) | No code per system: program and server file are those of the running node. The implementation tries both before delivery; it is a condition for this part, not a follow-up |
+| Linux and Windows are untried (E-31: same program and file; Windows runs the server in its Linux) | No code per system: program and server file are those of the running node. Linux is tried before the delivery of part 1. A real Windows PC is a condition of part 2 (DEC-038) |
 | Real added accounts of Codex, Grok and Antigravity were not tried in an instance | The variables were followed (E-38) and work in the app (ticket 498). To test with real accounts where the user has them |
 | A vendor changes where it keeps chats | One file knows the places; a missed chat is left, never a wrong one deleted |
 | A new setting of the app reaches instances without anyone thinking of it | Harmless for how models are reached, which is the reason for the rule; the app's own state has the prefix `AUTOBYTEUS_`, and `docs/modules/evaluation_instances.md` names the table |
@@ -419,7 +419,7 @@ All in `autobyteus-server-ts`.
 1. `ServerProcessShutdown`: the broken channel, with its test.
 2. `src/evaluation-instances/` with a fake instance, then the real one.
 3. The tools and their wiring; documents.
-4. Proof with a built app, not only from source: AC-012, AC-013, AC-023; AC-025 for each runtime on macOS, Linux and Windows, with an added
-   account where there is one, and for each runtime that the error of a missing login or key says what is missing (seen for Codex and Grok only). Real keys only through the test vault ([TESTING.md](../../../TESTING.md)).
+4. Proof with a built app, not only from source: AC-012, AC-013, AC-023; AC-025 for each runtime on macOS and Linux (Windows: DEC-038), with an added
+   account where there is one, and for each runtime that the error of a missing login or key says what is missing (seen for Codex and Grok only). No real key in an instance (DEC-037).
 
 `probes/revision/` holds the trials of E-50 to E-52. `probes/instance/` holds the prototype. Its `host.mjs` is the start in 60 lines; it is no code to copy: it has no refusals, sweeps or ownership.
