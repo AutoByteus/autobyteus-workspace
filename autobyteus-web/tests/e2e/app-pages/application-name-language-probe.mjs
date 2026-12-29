@@ -23,7 +23,8 @@
 //   autobyteus-1003 AC-001,002,007: NL-10 first own screen Chinese; NL-03 changes inside the hidden page too.
 //   NL-10 Chinese: the application's page header; the started page still reads the manifest's name
 //   NL-03 English → Chinese → English in Settings with the page open: the sidebar row, its menu and Stop question change
-//         at once; the page is not loaded again and the list is not read again
+//         at once; the page is not loaded again and the list is not read again. The chat keeps the draft and
+//         the reader's place even when translated steps wrap differently (autobyteus-1029 AC-004).
 //   NL-12 a new window that never chose a language follows the system: Chinese on a Chinese system, English otherwise
 //   NL-11 an application installed and entered in a second window shows its running row in the first one
 //   NL-13 a newer version with a Chinese name installed over an English-only one: the window shows it without a reload

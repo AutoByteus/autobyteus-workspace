@@ -264,6 +264,8 @@
 //                  Configure stays and says it switched, in English and Simplified Chinese; a folder alone leaves at once:
 //                  `mobile-applications-98-cases.mjs` (its own node apps98, scripted AGY with two models).
 //   MSP-1003-1 A paired Chinese phone gives the page its first language (mobile-applications-1001-cases.mjs).
+//   MSP-1029-1 autobyteus-1029 AC-001  The chat on a paired phone uses Chinese despite an English browser
+//                  (mobile-applications-1001-cases.mjs).
 //   MSP-1001-1 autobyteus-1001 AC-008  A phone on a Chinese system names each application in Chinese (list, refused
 //                  rows, title, Configure header) and in English as the manifest does; the page reads the manifest's name:
 //                  `mobile-applications-1001-cases.mjs` (its own node apps1001).

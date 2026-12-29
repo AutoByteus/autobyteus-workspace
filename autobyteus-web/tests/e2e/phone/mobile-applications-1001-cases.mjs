@@ -1,6 +1,7 @@
 // MSP-1001-1 (autobyteus-1001: AC-008, AC-007, AC-010; UC-006, UC-007). A paired phone whose language is Chinese names
 // each application in Chinese; the same phone in English shows the manifests' own names, as before.
 // MSP-1003-1: the page itself starts in Chinese despite an English browser (AC-003).
+// MSP-1029-1: the chat on a paired phone uses Chinese despite an English browser (autobyteus-1029 AC-001).
 // Run: `pnpm -C autobyteus-web test:e2e:mobile-shell --cases=MSP-1001-1,MSP-1003-1,MSP-1029-1 --output-dir=<new folder>` after the server and
 // mobile builds.
 //

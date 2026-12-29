@@ -7,8 +7,7 @@
 // Headless Chrome hides scrollbars by default; a box that scrolls by mistake then takes no width and the fault is not
 // seen, so the probe drops `--hide-scrollbars`. The phone sizes run without touch emulation for the same reason.
 //
-// Every case runs on a page that styles `* { box-sizing: border-box }` and on one that does not, at 1280x850, 390x720 and
-// 320x575:
+// The following sizing cases run at 1280x850, 390x720 and 320x575, both with and without `* { box-sizing: border-box }`:
 //   MB-01 empty, 1, 2, 3 and 5 lines and a long wrapping line: the box holds its text and no scrollbar takes width
 //   MB-02 one line is 44 px high at 1280 and 45 px on a narrow page; each text is as high on both kinds of page
 //   MB-03 12 lines: 168 px, a scrollbar, and the last line can be reached
@@ -20,6 +19,10 @@
 // 1.5, 1.75, 2 and 3, as an operating system's screen scaling does (Playwright's emulated `deviceScaleFactor` does not round
 // the layout the same way and misses faults), with the panel in a frame of each of the three sizes, on both kinds of page:
 //   MB-06 empty, 1 to 6 lines and a long wrapping text: the box holds its text and no scrollbar takes width
+//
+// Language switches on a plain page at 1280 and 320 px wide (autobyteus-1029 AC-001, AC-004):
+//   MB-picker-<width> the picker and its choice follow English → Chinese → English without losing the draft
+//   MB-voice-<width> switching to Chinese keeps the same recording and adds its words to the draft
 //
 // Prerequisites: `pnpm install` (no build); Chromium 147 or newer. Uses --browser-executable, then
 // PLAYWRIGHT_CHROME_EXECUTABLE_PATH, then installed Chrome/Chromium, then Playwright's browser.
