@@ -4,12 +4,12 @@ Two tools of the app: one starts a separate, temporary AutoByteus to test an age
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: SR-048 (revised after ARCH-REV-001)
+- Current solution revision ID: SR-049 (revised after ARCH-REV-002)
 - Approved requirements baseline: part 1 of [requirements-doc.md](requirements-doc.md), approved by the user on 2026-12-29 (SR-047)
 - Behavior-defining supplements: none for part 1 (no page changes)
 - User approval of the design: `Approved`, 2026-12-29. He wanted to read it before the review, asked about the inputs, the returned fields, the keys, the data folder and the evaluator's use, and then said: "since you validated send for review"
 - Design status: `Ready for Architecture Review`
-- Investigation notes: [investigation-notes.md](investigation-notes.md), E-28 to E-51
+- Investigation notes: [investigation-notes.md](investigation-notes.md), E-28 to E-52
 - Authorities read (2026-12-29): `references/design-principles.md`; project `DESIGN.md`; `docs/design/node_access_model.md`; headings of `references/design-examples.md`
 - Conflicts with project principles: none
 
@@ -28,7 +28,7 @@ What happens in between (messages, comparing, judging) is the calling agent's wo
 - **Deliberately left alone:** Key Vault sharing (E-41), the provider relay (it changes how Claude and Codex sign in), computers and
   their tools, runtime accounts (read only), the web UI (the normal tool card shows the call), `autobyteus-agents` (part 2).
 - **Not given to an instance:** the user's agents, memory, projects, settings, MCP servers with their secrets, integrations, extensions, browser.
-- **Project documents:** one case added to `docs/design-cases.md` (Case 96, AR-006).
+- **Project documents:** one case added to `docs/design-cases.md` (Case 96: AR-006 and AR-010).
 - **Follow-ups:** none new.
 
 ## Task Size And Architectural Risk
@@ -67,7 +67,7 @@ What happens in between (messages, comparing, judging) is the calling agent's wo
 | E-45 | Which left programs survive a stop; where the isolated app keeps its data | Limits; the place of the data |
 | E-49 | Stop, delete and archive are recorded in the run history; an idle shutdown is not | When an instance goes |
 | E-50 | Killing only the server leaves its programs; the existing sweep, pointed at the instance, ends all. The existing record readers find a team's chats in another data folder | Forced stop; removing test chats |
-| E-51 | An instance started with the environment rule below: healthy, only model settings passed on, no update checks | The environment |
+| E-52 | An instance started with the environment rule below: healthy, the user's own settings kept, the app's own gone, no update checks. With a silent Qwen and a silent custom provider every other key was stored at once | The environment; the order of the keys |
 | E-46 | The evaluator always used temporary data folders and saved results before the stop | The place of the data; the warning in both tools |
 
 ## Use Cases And Production Paths
@@ -125,7 +125,7 @@ user from that error. Models are not returned: the caller asks for those of the 
 Both descriptions say that a stop, also the automatic one after 60 minutes without activity, deletes everything in the instance: copy the results and transcripts
 you need into your own work folder first, as soon as a run ends (E-46).
 
-**Refusals:** `EVALUATION_INSTANCE_UNAVAILABLE` (this AutoByteus takes its models from another node's relay, such as one inside a computer, or runs without the Studio), `EVALUATION_INSTANCE_LIMIT_REACHED` (6 on this node), `EVALUATION_INSTANCE_PACKAGE_INVALID`, `EVALUATION_INSTANCE_START_FAILED` (with the last
+**Refusals:** `EVALUATION_INSTANCE_UNAVAILABLE` (this AutoByteus takes its models from another node's relay, such as one inside a computer, or runs without the Studio; or an application's agent asks, whose run has no conversation to stop or delete), `EVALUATION_INSTANCE_LIMIT_REACHED` (6 on this node), `EVALUATION_INSTANCE_PACKAGE_INVALID`, `EVALUATION_INSTANCE_START_FAILED` (with the last
 log lines), `EVALUATION_INSTANCE_NOT_FOUND` (unknown, another run's, or already removed). A runtime without a login or key is no refusal: another one may do.
 A refused start leaves nothing behind.
 
@@ -144,20 +144,23 @@ Everything else (the calling root, the port) lives in memory: after a restart of
 
 ### The instance's environment
 
-The server reads a setting from its environment first, its settings file second (`config/app-config.ts:450`). So every value goes into the environment, and the instance's
-`.env` is an empty file that the server needs to exist. `ModelAccess` builds the environment from this node's, in this order; the last entry wins:
+The server reads a setting from its environment first, its settings file second (`config/app-config.ts:450`), and `AppConfig` keeps this node's environment up to date with every saved
+setting. So the instance gets this node's environment, minus what must not go along, and its `.env` is an empty file that the server needs to exist. `ModelAccess` builds it in this order; the last entry wins:
 
 | Step | Names | In the instance | Why |
 | --- | --- | --- | --- |
-| 1 | everything in this node's environment | kept | `PATH`, `HOME`, proxies, the vendor programs' own variables such as `CODEX_HOME`: agents run as in the app |
-| 2 | every name starting with `AUTOBYTEUS_`; every name saved in this node's settings file (`AppConfig.getConfigData()`); `DATABASE_URL`, `DB_TYPE` | removed | The app's own settings, also those without the prefix, and old keys saved there |
-| 3 | `OLLAMA_HOSTS`, `LMSTUDIO_HOSTS`; `GEMINI_SETUP_MODE`, `VERTEX_AI_PROJECT`, `VERTEX_AI_LOCATION`; `DEFAULT_SEARCH_PROVIDER`; `DEFAULT_IMAGE_GENERATION_MODEL`, `DEFAULT_IMAGE_EDIT_MODEL`, `DEFAULT_SPEECH_GENERATION_MODEL`, `DEFAULT_VIDEO_GENERATION_MODEL`; `CODEX_APP_SERVER_SANDBOX`, `CLAUDE_AGENT_SDK_ONE_HOUR_PROMPT_CACHE`; the program settings of the runtimes (`CODEX_APP_SERVER_COMMAND`, `…_ARGS`, `…_ARGS_JSON`, `GROK_BUILD_COMMAND`, `DEEPSEEK_HARNESS_COMMAND`, `ANTIGRAVITY_CLI_COMMAND`, `CLAUDE_CODE_EXECUTABLE_PATH`, `CLAUDE_CODE_PATH`, `CLAUDE_CLI_PATH`) and their folders (`CLAUDE_CONFIG_DIR`, `CODEX_HOME`) | this node's value now (`AppConfig.get`), when it has one | How models are reached and run |
+| 1 | this node's whole environment, with its settings as they are now | kept | Agents run as in the app: `PATH`, proxies, addresses of local models, the default image model, Codex's sandbox, the runtimes' programs, and every setting the user added himself |
+| 2 | every name starting with `AUTOBYTEUS_`, except `AUTOBYTEUS_COMPACTION_TRIGGER_RATIO` and `AUTOBYTEUS_ACTIVE_CONTEXT_TOKENS_OVERRIDE`; `DATABASE_URL`, `DB_TYPE` | removed | What this app is and has: its folders, agents, skills, pairing. The two exceptions decide how an agent on the AutoByteus runtime keeps its conversation short, so a test needs them |
+| 3 | every name in this node's settings file (`AppConfig.getConfigData()`) that holds a secret (`isSensitiveSettingName`) | removed | Old keys saved there. Keys go through the Key Vault only |
 | 4 | what `RuntimeAccounts.launchFor(kind).build` adds and removes for Claude, Codex and Grok | applied | The account in use |
-| 5 | `ANTIGRAVITY_CLI_COMMAND` | the file `agy`, only with an added account | The file applies everything `RuntimeAccounts` returns for Antigravity (`HOME`, `BASH_ENV`, and the credential variables it removes), then runs the program of step 3 |
+| 5 | `ANTIGRAVITY_CLI_COMMAND` | the file `agy`, only with an added account | The file applies everything `RuntimeAccounts` returns for Antigravity (`HOME`, `BASH_ENV`, and the credential variables it removes), then runs this node's program for Antigravity |
 | 6 | `ENABLE_UPDATE_CHECKS`, `AUTO_UPDATE_AGENT_PACKAGES`, `AUTO_UPDATE_SKILL_SOURCES`, `AUTO_UPDATE_AGENT_RUNTIMES` | `false` | A test runs on the versions the app has, also on Docker and Windows, where a node installs them itself |
-| 7 | `AUTOBYTEUS_SERVER_HOST`, `AUTOBYTEUS_LAUNCH_OWNER_CREDENTIAL`; `ELECTRON_RUN_AS_NODE` when the running program is Electron | set | The start itself |
+| 7 | `PRIVATE_NETWORK_VISIBLE`, `OWNER_RUN_NETWORK_VISIBLE`, `LOCAL_NETWORK_VISIBLE` | `false` | No other node may find an instance. The second is on when it is absent, so removing is not enough |
+| 8 | `AUTOBYTEUS_SERVER_HOST`, `AUTOBYTEUS_LAUNCH_OWNER_CREDENTIAL`; `ELECTRON_RUN_AS_NODE` when the running program is Electron | set | The start itself |
 
-Example: this node has `AUTOBYTEUS_SKILLS_PATHS`, `PRIVATE_NETWORK_VISIBLE`, `OPENAI_API_KEY` and `OLLAMA_HOSTS` saved. The instance gets only `OLLAMA_HOSTS` (tried with invented values, E-51).
+A setting is passed on unless a step says otherwise, so no list of the settings that models need has to be kept up to date. A new setting that must not reach an instance needs the prefix `AUTOBYTEUS_`, or a row here.
+
+Example: this node has `AUTOBYTEUS_SKILLS_PATHS`, `PRIVATE_NETWORK_VISIBLE`, `OPENAI_API_KEY`, `OLLAMA_HOSTS` and the user's own `HTTPS_PROXY` saved. The instance gets the last two (tried with invented values, E-52).
 
 ### Lifecycle
 
@@ -175,9 +178,9 @@ Example: this node has `AUTOBYTEUS_SKILLS_PATHS`, `PRIVATE_NETWORK_VISIBLE`, `OP
 | the app closes | `close()`, all at the same time, within the 10 s this node has for its own end; what is left goes at the next start |
 | the app was killed | the instance ends itself; the sweep at the next start deletes the rest |
 
-**"The conversation has ended"** is a stored fact, not "no agent is running". At the start `InstanceCaller` notes the root the calling agent runs in (`RunningAgents.rootOf`: its own run, its
-Team or its Org; the agent's own run when it has no such root, as in an application). It has ended when that root's record is no longer stored, or its history row says `terminatedAt` or `archivedAt`. A run inside
-an Org has no row of its own; the Org's row counts, as in `AgentRunHistoryCatalogService` (lines 124 to 133).
+**"The conversation has ended"** is a stored fact, not "no agent is running", and the app already has its one owner: `RootHistory.stateOf(root)` (`restart-resume/root-history.ts`) says `present`, `terminated`,
+`archived` or `gone`. `InstanceCaller` only decides which root to ask for: at the start it notes the run or Team the calling agent runs in (`RunningAgents.rootOf`), or the Org around it (`containedInOf`). Every answer except
+`present` means ended. When the question fails, the instance stays and the next minute asks again. An application's agent (`isOutsideCollaboration`) is refused at the start.
 
 | What happens to the conversation | Recorded? | The instance |
 | --- | --- | --- |
@@ -230,20 +233,27 @@ DS-004  app start: each left folder → process gone? else end it → RunRecords
 **Start.** The tool passes the calling run and the package folders. `EvaluationInstances` checks the folders and the limit, and registers the instance as
 `starting`, so that every remover can see it. It makes the folder, a random credential and the environment (see "The instance's environment"). `InstanceProcess` starts the same program and server file
 that run this node, on 127.0.0.1 and a free port, with the parent channel. When it is healthy, `InstanceClient` puts in the keys in use and
-the custom providers, and loads the packages. Before answering, `EvaluationInstances` checks that the conversation has not ended.
-The whole start may take 50 s, because agents on Antigravity, Grok and DeepSeek Harness may give up a tool call after 60 s (`agent-tools-call-bound.ts`); measured without packages: 3 s.
+the custom providers, and loads the packages (order below). Before answering, `EvaluationInstances` checks that the conversation has not ended.
+The whole start may take 50 s, because agents on Antigravity, Grok and DeepSeek Harness may give up a tool call after 60 s (`agent-tools-call-bound.ts`); measured without packages: 3 s. The parts with a limit of their own take 25 s together: 10 s for reading the keys, 15 s for the providers that are asked.
 A start that takes longer is refused at once, and its removal goes on in the background.
 
 **The accounts.** The account in use for Claude, Codex and Grok comes from `RuntimeAccounts` as environment variables. Antigravity's added account needs another `HOME`; that would sign out the others (E-38). So the
 instance gets a small program file `agy` that applies the account for Antigravity alone, named in the existing setting `ANTIGRAVITY_CLI_COMMAND`.
 
 **The keys.** Copied are the keyrings of this node that have a key in use, without the two only for our live tests (`TEST_ONLY_SECRET_IDS`), and the custom providers.
-A key that can't be read or put in within 10 s (its provider refuses it, or the node that shares its keys does not answer) does not stop the start: it is left out and named in `keysNotCopied`. The keys are put in side by side, so one slow provider costs 10 s at most.
+They are read all at the same time, with 10 s for all, because they may come from the node that shares its keys. Then, because the instance's Key Vault makes one change after another and asks Qwen inside its turn (`key-vault.ts:59`, `:176`):
+
+1. every key except Qwen's, one after another; no provider is asked, so this takes less than a second
+2. the packages; a broken one is refused here, without waiting for a provider
+3. Qwen's key and the custom providers, all at the same time: each asks its provider, which ends after 15 s with a stored key or with the reason
+
+So no key waits behind a silent provider (E-52). A key that can't be read or is refused does not stop the start: it is left out and named in `keysNotCopied`, which is written after the instance has answered for every key. Only when the instance
+itself gives no answer within 20 s is a key named without knowing; the reason then says "not confirmed in time", and the key may work.
 The instance stores them in its own encrypted Key Vault, as this node does, and they are deleted with its folder. They never appear in the
 tool's answer, a command line, an environment variable or a log. After a power failure they stay in the folder until the app's next start, or until the computer empties its temporary folder.
 
 **The test chats.** Claude, Codex, Antigravity and Grok also keep a chat in the user's home. When the process has ended, `RunRecords` reads each chat's ID and
-runtime from the instance's files: `run_metadata.json` of every agent run, delegated ones too, and the execution tree of every team run, whose members, former ones included, have their ID only there. Codex deletes its own (`thread/delete`), through this node's Codex client with `CODEX_HOME` set to the folder in `vendorFolders`, so also after a change of account; for the other three every entry with that ID in its name goes, in the
+runtime from the instance's files: `run_metadata.json` of every agent run, delegated ones too, and the execution tree of every team run, whose members, former ones included, have their ID only there. Codex deletes its own (`thread/delete`), through this node's Codex client manager. It gets an account entry of its own (the instance's ID, with `CODEX_HOME` set to the folder in `vendorFolders`), so it never joins a running client of the user, and it works after a change of account; for the other three every entry with that ID in its name goes, in the
 known folders only (E-43). Only complete IDs from these records are used, so no chat of the user can match. A chat that cannot be deleted is logged and left.
 
 ## Ownership Map
@@ -254,13 +264,14 @@ EvaluationInstances (src/evaluation-instances/evaluation-instances.ts; planned)
 - Holds: the running instances (calling root, state, port, folder), in memory
 - Starts: the minute sweep
 - Used by: both tools, the composition (start sweep, close)
-- Does not own: how a process starts (InstanceProcess), what model access is (ModelAccess), whether a conversation has ended (InstanceCaller)
+- Does not own: how a process starts (InstanceProcess), what model access is (ModelAccess), whose conversation it is (InstanceCaller), whether that has ended (RootHistory)
 
 InstanceProcess (evaluation-instance-process.ts; planned)
 - Decides: program, arguments, channel, health, stop with its limit and by force, whether a left process is really ours (`ps` shows the folder in the command of that `pid`)
 
 InstanceCaller (evaluation-instance-caller.ts; planned)
-- Decides: which root an instance belongs to, and whether it has ended; reads the run history, writes nothing
+- Decides: which root an instance belongs to
+- Does not own: whether that root has ended (`RootHistory`, existing, unchanged)
 
 RunRecords (evaluation-instance-run-records.ts; planned)
 - Decides: which files of an instance's memory folder name a vendor chat, and when they last changed. Reads files only, so it works after a restart too
@@ -289,7 +300,10 @@ ServerProcessShutdown (src/shutdown/server-process-shutdown.ts; existing, modifi
 | 1 | Environment of a server process | `serverRuntimeEnv.ts` (desktop), `ModelAccess` | Separate owners: the desktop decides for its own server, in another package; the instance starts from what that server already has |
 | 1 | Which account a runtime uses | `RuntimeAccounts` | One owner; `ModelAccess` only asks |
 | 1 | Ending what a server started | `ServerProcessShutdown` | One owner, also for an instance; `EvaluationInstances` ends no agent program itself |
-| 1 | Whether a run goes on | `isRunActive` for computers, `InstanceCaller` | Separate owners: a temporary computer is refused without a live run and goes after 30 idle minutes; an instance outlives a sleeping run. `AgentRunManager` stays the one owner of "is live", the run history of "was stopped" |
+| 1 | Whether a conversation was stopped, archived or deleted | `RootHistory` | One owner, also for restarts and changes of account; `InstanceCaller` asks it (first version read the history itself, AR-010) |
+| 1 | Which Org a run is in | `containedInOf` of the Org containers | One owner; asked as in `runtime-account-restart-composition.ts` |
+| 1 | Which setting holds a secret | `isSensitiveSettingName` | One owner; `ModelAccess` asks it |
+| 1 | Whether a run is live | `isRunActive` for computers | Not used here: an instance outlives a sleeping run |
 | 1 | Ending a process tree | `terminateServerProcessTree`, the desktop's `forceStop` | The instance uses the first; the desktop is another package |
 | 1 | Checking a package folder | `resolveAgentPackages` in `computers` | Separate owners: that one is about folders shared with a container; here the instance's import decides, plus "exists and is a folder" |
 
@@ -309,12 +323,12 @@ Pass 2 found nothing new.
 | --- | --- | --- | --- |
 | `agent-tools/evaluation-instances` | `evaluation-instances/evaluation-instances.ts` | DS-001, DS-002 | Allowed; the only way in |
 | `evaluation-instances.ts` | the other files of its area | all | Allowed; nothing outside the area |
-| `evaluation-instance-model-access.ts` | `secret-management/keyrings`, `secret-management/catalog`, `llm-management` (custom providers), `runtime-management/runtime-accounts`, `config`, `update-notifications/domain/settings` (names) | DS-001 environment and keys | Allowed, read only |
+| `evaluation-instance-model-access.ts` | `secret-management/keyrings`, `secret-management/catalog`, `llm-management` (custom providers), `runtime-management/runtime-accounts`, `config`, `services/server-setting-secret-names`, `update-notifications/domain/settings` (names) | DS-001 environment and keys | Allowed, read only |
 | `evaluation-instance-process.ts` | `shutdown/server-process-shutdown` (the words of the channel), `shutdown/server-process-tree-sweep` | DS-001 start, DS-002 and DS-004 end | Allowed |
-| `evaluation-instance-caller.ts` | `agent-collaboration/running` (`RunningAgents`), `run-history/services` (the three history catalogs), `run-history/store` (`RunOwnAgentsReader.isStored`) | DS-001 last check, DS-004 | Allowed, read only |
+| `evaluation-instance-caller.ts` | types of `agent-collaboration/execution/domain` only | DS-001 last check, DS-004 | Allowed. `RunningAgents`, `RootHistory` and the Org of a run come in as functions |
 | `evaluation-instance-run-records.ts` | `run-history/store` (`AgentRunMetadataStore`, `TeamRunExecutionTreeStore`), `agent-memory/store` (`AgentMemoryLayout`) | DS-002, DS-004 | Allowed, read only |
 | `vendor-chat-removal.ts` | `runtime-management/codex/client` | DS-002, DS-004 `thread/delete` | Allowed |
-| `compositions/evaluation-instance-composition.ts` | the area, and the owners above | wiring | Allowed. It passes in this node's ID (`remote-access/services/node-identity-service`) and whether this node is relayed (`relayedNodeSettings`) as plain values |
+| `compositions/evaluation-instance-composition.ts` | the area, and the owners above | wiring | Allowed. It passes in `RunningAgents.rootOf` and `.isOutsideCollaboration`, `restartResume.history.stateOf` and the Org containers' `containedInOf`, as `runtime-account-restart-composition.ts` does, and this node's ID (`remote-access/services/node-identity-service`) and whether this node is relayed (`relayedNodeSettings`) as plain values |
 | `evaluation-instances/*` | `computers/`, `secret-management/sharing`, `credential-proxy` | - | Forbidden |
 | any of the owners above | `evaluation-instances/*` | - | Forbidden |
 
@@ -332,7 +346,7 @@ All in `autobyteus-server-ts`.
 | `src/evaluation-instances/evaluation-instance-process.ts` | Add | start, health, stop, left processes |
 | `src/evaluation-instances/evaluation-instance-client.ts` | Add | calls to the instance |
 | `src/evaluation-instances/evaluation-instance-model-access.ts` | Add | keys, providers, environment |
-| `src/evaluation-instances/evaluation-instance-caller.ts` | Add | the calling root, and whether it has ended |
+| `src/evaluation-instances/evaluation-instance-caller.ts` | Add | the calling root |
 | `src/evaluation-instances/evaluation-instance-run-records.ts` | Add | chat IDs and the newest change, from an instance's files |
 | `src/evaluation-instances/evaluation-instance-folder.ts` | Add | paths, `instance.json`, the empty `.env`, `credential`, `node`, `agy` |
 | `src/evaluation-instances/vendor-chat-removal.ts` | Add | removing test chats |
@@ -381,6 +395,7 @@ All in `autobyteus-server-ts`.
 | Linux and Windows are untried (E-31: same program and file; Windows runs the server in its Linux) | No code per system: program and server file are those of the running node. The implementation tries both before delivery; it is a condition for this part, not a follow-up |
 | Real added accounts of Codex, Grok and Antigravity were not tried in an instance | The variables were followed (E-38) and work in the app (ticket 498). To test with real accounts where the user has them |
 | A vendor changes where it keeps chats | One file knows the places; a missed chat is left, never a wrong one deleted |
+| A new setting of the app reaches instances without anyone thinking of it | Harmless for how models are reached, which is the reason for the rule; the app's own state has the prefix `AUTOBYTEUS_`, and `docs/modules/evaluation_instances.md` names the table |
 | Several instances need much memory (250 to 310 MB each, without agents) | Limit of 6; the builder stops one when its test is done |
 
 ## Design Walk
@@ -395,6 +410,8 @@ All in `autobyteus-server-ts`.
 | UC-011 | delegated builder sleeps after 10 minutes: no record of an end, the instance stays; stopped: record, gone within two sweeps | First version meant "no active run" and would have removed it (AR-006) |
 | UC-009 | the instance hangs while stopping: 20 s, then its programs and itself by force; the app closes meanwhile: the app's own sweep ends all, the start sweep deletes chats and folder | First version killed only the server after 10 s (AR-005) |
 | UC-014 | a team was tested: IDs of its members from the execution tree | First version read only `run_metadata.json` (AR-002) |
+| UC-008 | Qwen gives no answer: the other keys are in at once, the start takes 15 s longer, `keysNotCopied` names Qwen alone | First version put them in side by side and would have named all (AR-011) |
+| UC-014 | the user's own proxy setting reaches the tested agent | First version removed every saved setting (AR-012) |
 | UC-012 | tools only for agents that list them | Unchanged |
 
 ## Guidance For Implementation
@@ -405,4 +422,4 @@ All in `autobyteus-server-ts`.
 4. Proof with a built app, not only from source: AC-012, AC-013, AC-023; AC-025 for each runtime on macOS, Linux and Windows, with an added
    account where there is one, and for each runtime that the error of a missing login or key says what is missing (seen for Codex and Grok only). Real keys only through the test vault ([TESTING.md](../../../TESTING.md)).
 
-`probes/revision/` holds the three trials of E-50 and E-51. `probes/instance/` holds the prototype. Its `host.mjs` is the start in 60 lines; it is no code to copy: it has no refusals, sweeps or ownership.
+`probes/revision/` holds the trials of E-50 to E-52. `probes/instance/` holds the prototype. Its `host.mjs` is the start in 60 lines; it is no code to copy: it has no refusals, sweeps or ownership.

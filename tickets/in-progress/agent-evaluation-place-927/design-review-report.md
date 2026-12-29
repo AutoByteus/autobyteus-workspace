@@ -1,24 +1,24 @@
 # Design Review Report
 
-**Result: Fail (`Design Impact`), overall 9.2/10.** The main decisions hold: one owner, copied keys, no watcher process, chats deleted by complete ID, folder outside the app's data. Seven rules or connections are missing or do not work as written (all Medium), and two points are Low. None changes approved behavior.
+**Result of round 2: Fail (`Design Impact`), overall 9.5/10.** All nine findings of round 1 are resolved. The revision brings three new ones, all Medium: a new owner repeats an existing one (AR-010), one silent key service makes other keys look missing (AR-011), and settings the user added himself are dropped (AR-012). None changes approved behavior.
 
 ## Review Round Meta
 
 - Upstream Requirements Doc: [requirements-doc.md](requirements-doc.md), part 1 only
-- Upstream Investigation Notes: [investigation-notes.md](investigation-notes.md), E-28 to E-48
+- Upstream Investigation Notes: [investigation-notes.md](investigation-notes.md), E-28 to E-51
 - Upstream Solution Revision Record: [solution-revision-record.md](solution-revision-record.md)
 - Reviewed Design Spec: [design-spec.md](design-spec.md)
-- Supplemental Task Artifacts Reviewed: [handoff-architecture-review.md](handoff-architecture-review.md), `probes/instance/`, [follow-ups.md](follow-ups.md)
-- Relevant Solution Revision IDs: SR-043 to SR-047
+- Supplemental Task Artifacts Reviewed: [handoff-architecture-review.md](handoff-architecture-review.md), `probes/revision/`, `docs/design-cases.md` Case 96
+- Relevant Solution Revision IDs: SR-048
 - Architecture Review Revision Record: [architecture-review-revision-record.md](architecture-review-revision-record.md)
-- Current Architecture Review Revision ID: `ARCH-REV-001`
-- Current Review Round: 1
-- Trigger: Solution Designer's handoff of part 1, SR-047
-- Prior Review Round Reviewed: none
-- Latest Authoritative Round: 1
-- Current-State Evidence Basis: code and documents at `2c24c63cb2`; two small trials (AR-003, AR-004) and one module-graph check with stub files, all in a throwaway copy. No product build, test suite, live vendor call, Linux or Windows run.
+- Current Architecture Review Revision ID: `ARCH-REV-002`
+- Current Review Round: 2
+- Trigger: the design revised after ARCH-REV-001
+- Prior Review Round Reviewed: 1
+- Latest Authoritative Round: 2
+- Current-State Evidence Basis: code and documents at `641a3ff653`; two small trials with the installed app's compiled code, 1.5.22-beta.7 (AR-011, AR-012), invented values only; the module-graph check with stub files in a throwaway copy. No product build, test suite, live vendor call, Linux or Windows run. The designer's trials E-50 and E-51 were read, not repeated.
 
-Paths below are relative to `autobyteus-server-ts/src` unless they start with `docs/` or another package.
+Paths below are relative to `autobyteus-server-ts/src` unless they start with `docs/` or another package. Verdicts not touched by the revision are carried from ARCH-REV-001.
 
 ## Routing Classification Review
 
@@ -32,28 +32,29 @@ Paths below are relative to `autobyteus-server-ts/src` unless they start with `d
 - Overall Basis Status: `Confirmed`
 - Approved requirements / intended behavior understood: REQ-007, 012, 013, 016, the instance part of REQ-009 and 023; AC-012, 013, 023, 025
 - Relevant existing behavior and evidence confirmed: server shutdown, key resolution, runtime accounts, temporary computers, tool wiring, run records
-- Scope guardrail confirmed: yes. DEC-024 and DEC-032 to DEC-035 were not reopened
+- Scope guardrail confirmed: yes. DEC-024 and DEC-032 to DEC-035 were not reopened. `keysNotCopied` follows from REQ-012
 - Approved change, preserved behavior, and outside scope understood: yes. Parts 2 and 3 were not reviewed
 - Every prospective blocking `Design Impact` finding is traceable to an approved ID: `Yes`
 - Remaining material ambiguity: none in the requirements
 - Use cases missing from the design: none
-- Statements about existing code, opened at their lines: hold, except the file-tool protection (AR-003) and the stop limit (AR-005)
+- Statements about existing code, opened at their lines: hold, except that keys can be put in side by side (AR-011)
 
 | UC ID | UC Status | Alignment With Approved Intent | Trigger And Current-State Evidence | Spines And Target Outcome | Review Status | Required Action |
 | --- | --- | --- | --- | --- | --- | --- |
-| UC-014 | New | Pass | Pass | Fail | Confirmed | AR-002 |
-| UC-008 | New | Pass | Pass | Pass | Confirmed | AR-007 |
+| UC-014 | New | Pass | Pass | Pass | Confirmed | AR-012 |
+| UC-008 | New | Pass | Pass | Pass | Confirmed | AR-011 |
 | UC-007 | New | Pass | Pass | Pass | Confirmed | - |
-| UC-009 | New | Pass | Pass | Pass | Confirmed | AR-005 |
-| UC-011 | New | Pass | Pass | Pass | Confirmed | AR-006 |
+| UC-009 | New | Pass | Pass | Pass | Confirmed | - |
+| UC-011 | New | Pass | Pass | Pass | Confirmed | AR-010 |
 | UC-012 | Passing through | Pass | Pass | Pass | Confirmed | - |
 
 ## Supplemental Artifact Coherence Verdict
 
 | Artifact | Purpose Clear? | Linked? | Complete? | Consistent? | Status Clear? | Required Action |
 | --- | --- | --- | --- | --- | --- | --- |
-| `probes/instance/` | Pass | Pass | Pass | Pass | Pass | - |
-| `investigation-notes.md` header | Pass | Pass | Pass | Fail | Fail | AR-009 |
+| `probes/instance/`, `probes/revision/` | Pass | Pass | Pass | Pass | Pass | - |
+| `investigation-notes.md` | Pass | Pass | Pass | Pass | Pass | - |
+| `docs/design-cases.md`, Case 96 | Pass | Pass | Pass | Pass | Pass | - |
 
 ## Task Design Health Assessment Verdict
 
@@ -70,7 +71,8 @@ Paths below are relative to `autobyteus-server-ts/src` unless they start with `d
 | --- | --- | --- | --- | --- | --- | --- |
 | Two tools | Pass | Pass | Pass | Pass | Pass | Pass |
 | `instance.json` | Pass | Pass | Pass | Pass | Pass | Pass |
-| The instance's environment and `.env` | Fail | Pass | Fail | Fail | Pass | Fail (AR-004) |
+| `keysNotCopied` | Pass | Pass | Pass | Pass | Pass | Pass; how it is filled: AR-011 |
+| The instance's environment | Pass | Pass | Fail | Fail | Pass | Fail (AR-012) |
 
 ## Persisted-Data Transition Verdict
 
@@ -83,9 +85,9 @@ Paths below are relative to `autobyteus-server-ts/src` unless they start with `d
 | Spine | Readable? | Narrative? | Governing owner? | Naming? | One owner per node? | Off-spine stays off? | Attached? | Verdict |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | DS-001 | Pass | Pass | Pass | Pass | Pass | Pass | N/A | Pass |
-| DS-002 | Pass | Pass | Pass | Pass | Fail | Pass | N/A | Fail (AR-002) |
+| DS-002 | Pass | Pass | Pass | Pass | Pass | Pass | N/A | Pass |
 | DS-003 | Pass | Pass | Pass | Pass | Pass | Pass | Pass | Pass |
-| DS-004 | Pass | Pass | Pass | Pass | Fail | Pass | Pass | Fail (AR-002, same step) |
+| DS-004 | Pass | Pass | Pass | Pass | Pass | Pass | Pass | Pass |
 
 ## Boundary Encapsulation Verdict
 
@@ -102,6 +104,8 @@ Paths below are relative to `autobyteus-server-ts/src` unless they start with `d
 | Keys in use | Pass | Pass | N/A | Pass | `NodeKeyrings.resolve` |
 | End of a server | Pass | Pass | N/A | Pass | One reaction in the existing owner |
 | Lifecycle | Pass | Pass | Pass | Pass | Computers have containers, pairing and a relay |
+| Chat IDs from disk | Pass | Pass | Pass | Pass | `RunRecords` uses the existing readers |
+| Was this conversation stopped, archived or deleted? | Fail | Fail | Fail | Fail | AR-010 |
 
 ## Ownership Overlap Verdict
 
@@ -110,14 +114,15 @@ Paths below are relative to `autobyteus-server-ts/src` unless they start with `d
 | Create, remove, sweep | `computers/`, `EvaluationInstances` | Separate | Pass | - |
 | Server environment | `serverRuntimeEnv.ts`, `ModelAccess` | Separate | Pass | - |
 | Account of a runtime | `RuntimeAccounts` | One | Pass | - |
-| Ending what a server started | `ServerProcessShutdown` | One | Pass | The forced path is open (AR-005) |
+| Ending what a server started | `ServerProcessShutdown` | One | Pass | - |
 | Checking a package folder | `computers`, the instance's import | Separate | Pass | - |
+| Whether a conversation has ended | `restart-resume/root-history.ts:32`, `InstanceCaller` | Not listed | Fail | AR-010 |
 
 ## Dependency Graph Verdict
 
-Module graph: the project's `check.mjs --base HEAD~1`, type-only imports included, on `2c24c63cb2` with stub files for the planned imports and for the edges missing in AR-001. Exit 0, no new pair of folders that import each other. `evaluation-instances` joins the existing cyclic group (80 → 81 folders at depth 1), as any area does that uses core and is used by a feature. The check asks for a recorded reason for three findings; implementation records it.
+Module graph: the project's `check.mjs --base HEAD~1`, type-only imports included, on `641a3ff653` with stub files for every import in the design's table. Exit 0, no new pair of folders that import each other; also with `RootHistory` in place of the history catalogs (AR-010). As in round 1, three findings need a recorded reason in the implementation.
 
-The planned graph is explicit: `Fail` (AR-001).
+The planned graph is explicit: `Pass`. AR-010 changes the row of `evaluation-instance-caller.ts`.
 
 | Common Dependency Break | Added? | Evidence | Cause and move | Verdict |
 | --- | --- | --- | --- | --- |
@@ -126,9 +131,9 @@ The planned graph is explicit: `Fail` (AR-001).
 | Lower level depends on a feature | No | - | - | Pass |
 | Boundary bypass | No | - | - | Pass |
 | Hidden dependency | No | Same binding as `findAvailableAgentRuntimesService`; unset gives a clear answer | - | Pass |
-| Unused or missing edge | Yes | AR-001 | List the edges, or pass the facts in from the composition | Fail |
+| Unused or missing edge | No | Every edge names its spine step | - | Pass |
 
-Claims about imports: `Fail`. "Only in `evaluation-instance-model-access.ts`" is not enough for the spines (AR-001).
+Claims about imports: `Pass`.
 
 ## Interface Boundary Verdict
 
@@ -137,6 +142,7 @@ Claims about imports: `Fail`. "Only in `evaluation-instance-model-access.ts`" is
 | `start(runId, agentPackages)`, `stop(runId, instanceId)` | Pass | Pass | Pass | Low | Pass |
 | `sweepAtStart()`, `close()` | Pass | Pass | Pass | Low | Pass |
 | `VendorChats.remove(chats, vendorFolders)` | Pass | Pass | Pass | Low | Pass |
+| `InstanceCaller.rootOf`, `.hasEnded`; `RunRecords.chats`, `.newestChange` | Pass | Pass | Pass | Low | Pass |
 
 Empty indirection check: `Pass`.
 
@@ -159,15 +165,14 @@ Empty indirection check: `Pass`.
 | --- | --- | --- | --- | --- | --- | --- |
 | `instance.json` | Pass | Pass | Pass | N/A | Pass | Two fields, both needed after a crash |
 
-Derived consumers: `N/A`. Domain words: `Pass`; the glossary's "Launch credential" needs its new meaning (AR-008).
+Derived consumers: `N/A`. Domain words: `Pass`.
 
 ## File Responsibility Mapping Verdict
 
 | File | Singular? | Matches owner? | Re-tightened? | Verdict | Notes |
 | --- | --- | --- | --- | --- | --- |
-| Seven files in `evaluation-instances/` | Pass | Pass | N/A | Pass | - |
-| `server-runtime.ts` | Pass | Pass | N/A | Pass | The planned change itself fails under AR-003 |
-| Documents to change | Fail | Pass | N/A | Fail | AR-008, Low |
+| Nine files in `evaluation-instances/` | Pass | Pass | N/A | Pass | - |
+| Documents to change | Pass | Pass | N/A | Pass | - |
 
 ## Subsystem / Folder / File Placement Verdict
 
@@ -198,11 +203,11 @@ Derived consumers: `N/A`. Domain words: `Pass`; the glossary's "Launch credentia
 | Topic | Needed? | Present? | Avoided shape? | Verdict | Notes |
 | --- | --- | --- | --- | --- | --- |
 | Tool calls | Yes | Pass | Pass | Pass | - |
-| The instance's environment | Yes | Fail | N/A | Fail | Part of AR-004 |
+| The instance's environment | Yes | Pass | Pass | Pass | - |
 
 ## Design Walk Verdict
 
-`Fail`: AR-003, AR-005, AR-006, AR-007.
+`Fail`: AR-011. The walks of UC-009 and UC-011 now hold, also for a sleeping run, a hanging stop and a tested team.
 
 ## Material Premise Validation
 
@@ -216,7 +221,7 @@ Derived consumers: `N/A`. Domain words: `Pass`; the glossary's "Launch credentia
 - Forward path: an agent delegates work to an agent that has the tools → it starts an instance → it ends its turn, for example with a question or an interim result → 10 quiet minutes → `DelegatedRunIdleShutdown.shutDownIfQuiet` ends the live run → the minute sweep runs twice
 - Preconditions and consequence: no running background task is reported. The next message restores the conversation, but its instance and unsaved results may be gone after about 12 minutes instead of 60
 - Reachability: `Reachable`
-- Review consequence: AR-006
+- Review consequence: AR-006, resolved
 
 ### MP-002 — An instance needs more than 10 s to stop
 
@@ -228,7 +233,7 @@ Derived consumers: `N/A`. Domain words: `Pass`; the glossary's "Launch credentia
 - Forward path: `stop_evaluation_instance` → stop request → cleanup uses its full 10 s → the design's force comes at the same moment, before the sweep
 - Preconditions and consequence: normally a stop takes about a second. When the cleanup hangs, programs in their own process group stay, such as Codex's app-server (`runtime-management/codex/client/codex-app-server-client.ts:113`, `detached: true`)
 - Reachability: `Reachable`
-- Review consequence: AR-005
+- Review consequence: AR-005, resolved
 
 ### MP-003 — A key in use cannot be put into the instance
 
@@ -240,7 +245,19 @@ Derived consumers: `N/A`. Domain words: `Pass`; the glossary's "Launch credentia
 - Forward path: the user has a Qwen key and a Claude subscription → `start_evaluation_instance` for a Claude agent → the Qwen key is put in → the check fails
 - Preconditions and consequence: the test needs no Qwen key, but the design does not say whether the start fails
 - Reachability: `Reachable`
-- Review consequence: AR-007
+- Review consequence: AR-007, resolved; what a silent Qwen does to the other keys is AR-011
+
+### MP-004 — The user saved a setting of his own that agents need
+
+- Related requirement: REQ-013, AC-025
+- Relevant use case: UC-014
+- Initiating basis kind: `User`
+- Independent trigger: Settings, the list of raw server settings, "Enter new setting key"
+- Support evidence: `autobyteus-web/components/settings/ServerSettingsManager.vue:121`; `services/server-settings-service.ts` keeps it as "Custom user-defined setting"
+- Forward path: the user saves `HTTPS_PROXY` → `AppConfig.set` writes the settings file and `process.env` → agents of the app start with it → an evaluation instance starts
+- Preconditions and consequence: step 2 of the design's table removes every saved name, and step 3 does not bring this one back. The tested agent can't reach its model, although the runtime works in the app
+- Reachability: `Reachable`
+- Review consequence: AR-012
 
 ## Unresolved Approved-Behavior Or Current-State Gaps
 
@@ -252,115 +269,67 @@ None.
 
 ## Findings
 
-All are `Design Impact`, `Within Approved Scope`, change no approved behavior, and go to the Solution Designer.
+AR-001 to AR-009 are resolved ([record](architecture-review-revision-record.md)). The three below are new, `Design Impact`, `Within Approved Scope`, change no approved behavior, and go to the Solution Designer.
 
-### AR-001 — The planned dependency graph misses edges the spines need
+### AR-010 — `InstanceCaller` decides again what `RootHistory` already answers
 
-- Severity and category: `Medium`, 6. Protects: REQ-016
-- Problem: the table lets the new area import only keyrings, `llm-management`, `runtime-accounts` and `config`, all from one file. Implementation would have to break the table or decide the graph itself.
-- Evidence, spine steps without an edge:
-  - whether the calling run still exists (DS-001, DS-004): agent execution
-  - this node's ID in the folder name (DS-001, DS-004): `remote-access/services/node-identity-service`
-  - chat IDs and the newest change in run records (DS-002, DS-004): `run-history`
-  - `thread/delete` (DS-002): `runtime-management/codex/client`
-  - the check whether a left `pid` is ours (DS-004): `utils/process-tree`
-- Required update: list each edge with its file and spine step, or say which fact the composition passes in. Computers already get `isRunActive` that way (`compositions/computer-composition.ts`).
-- Proportionate because: table rows only. With these edges the graph check still passes.
-
-### AR-002 — No owner reads the chat IDs, and those of team members lie elsewhere
-
-- Severity and category: `Medium`, 3. Protects: AC-012, REQ-016
-- Problem: `VendorChats.remove(chats, …)` receives the IDs, but no owner, file or spine step collects them. Read as in E-43, from `run_metadata.json`, a tested team's chats stay in the user's home.
-- Evidence: E-43 tried single agents only. A team member's `platformAgentRunId` is in the team's execution tree (`run-history/store/run-execution-tree-shared-record-schemas.ts:102`), which I also saw in real data.
-- Required update:
-  - name the owner and file that read the IDs from disk, for agents, team members and runs the tested agents delegate, and draw the step in DS-002 and DS-004
-  - say with which account folder `thread/delete` runs, also in the sweep after a restart, when another account may be in use
-- Proportionate because: one reading step. Without it AC-012 fails for every tested team.
-
-### AR-003 — The file-tool protection cannot be built as written
-
-- Severity and category: `Medium`, 11. Protects: REQ-016, and rule NA-8, which this design changes
-- Problem: `server-runtime.ts` sets the closed paths once at start, but instances appear later. Calling the function again for an instance replaces the list and opens this node's own key database to file tools.
-- Evidence: `autobyteus-ts/src/tools/file/workspace-path-utils.ts` keeps one list of exact paths, without patterns. Tried with that file:
-
-| Call | Instance's credential | This node's database |
-| --- | --- | --- |
-| List set at start, with a name pattern | allowed | closed |
-| Second call with the instance's path | closed | **allowed** |
-
-- Required update: choose one.
-  - Drop the row, and say in NA-8 what protects the files: owner-only rights, a credential for this instance only, removal with the instance. The calling agent's script must read `credential` anyway, and DEC-024 accepts the user's rights.
-  - Or name an owner that adds and removes paths. That also changes `autobyteus-ts`, which the scope excludes today. The whole folder can't be closed, because the caller reads `memoryFolder`.
-- Proportionate because: the first choice removes work.
-
-### AR-004 — The instance's environment and `.env` are not a contract
-
-- Severity and category: `Medium`, 2. Protects: REQ-012, REQ-013, AC-025, UC-008
-- Problem: "without AutoByteus's settings and variables" and "the few settings by which models are reached" leave the names open, and the obvious reading, the prefix `AUTOBYTEUS_` as in the prototype, is wrong in both directions.
+- Severity and category: `Medium`, 5. Protects: AC-023, UC-011
+- Problem: the rule for "ended" is right, but the app already has one owner for it. With a second one, a later change of what counts as stopped reaches only one of them: the app would wake a conversation whose instance is gone, or the other way round. The overlap check does not name it.
 - Evidence:
-  - This node loads its `.env` into `process.env`, and many settings have no common prefix, such as `OLLAMA_HOSTS`, `LMSTUDIO_HOSTS`, `DEFAULT_*` and `ENABLE_UPDATE_CHECKS`.
-  - An inherited value beats the instance's `.env`: `config/app-config.ts:450` reads `process.env` first, and `dotenv` does not replace a set value (tried).
-  - Some must stay: `CLAUDE_CONFIG_DIR`, `CODEX_HOME`, and command settings such as `CODEX_APP_SERVER_COMMAND`.
-  - On nodes that run from our image (Docker, and Windows), an instance would by default check for and install agent runtime updates itself (`runtime-management/agent-runtime-installs/agent-runtime-node-policy.ts:25`). A test could then run on another version than the app. Temporary computers are already excluded there.
-- Required update: a table with the names or groups that are removed, kept and written, the writer of each, and which source wins. Turn update checks and runtime updates off in an instance. Say that `agy` applies all that `RuntimeAccounts` returns for Antigravity, including the credential variables it removes, not only `HOME`.
-- Proportionate because: one table and one more setting.
+  - `restart-resume/root-history.ts:32`: "whether a root was stopped on purpose, archived or deleted". `stateOf(root)` returns `present`, `terminated`, `archived` or `gone`, from the same three catalogs and the same two fields.
+  - An agent inside an Org: `compositions/runtime-account-restart-composition.ts:44` finds the Org with `containedInOf`; `RootHistory` then answers for it.
+  - `build-studio-server.ts:402` already hands `restartResume.history` to another area.
+- Required update: `InstanceCaller` keeps the calling root, with the Org for a run inside one, and asks `RootHistory.stateOf`, passed in by the composition. The imports of the three catalogs and of `RunOwnAgentsReader` go. Add the row to the overlap check.
+- Proportionate because: it removes code and four imports. The graph check passes.
 
-### AR-005 — The forced stop comes before the instance has ended its programs
-
-- Severity and category: `Medium`, 11. Protects: AC-012, AC-013. Premise: MP-002
-- Problem: the design forces the stop after 10 s, but the server may use 10 s for its cleanup alone and ends its programs only after that. A force on the server alone leaves Codex's app-server running, outside the known limit in AC-012. The start sweep's "else end it" has the same gap.
-- Evidence: MP-002. The desktop waits 20 s for the same server, and its `forceStop` records and ends the descendants too (`autobyteus-web/electron/server/baseServerManager.ts`).
-- Required update: a limit above the documented worst case, for example the desktop's 20 s. Say that force ends the recorded process tree, by which existing function, and that the start sweep does the same.
-- Proportionate because: one number and one rule. Closing the app is already covered by this node's own process sweep.
-
-### AR-006 — "The run has ended" is not defined, and a sleeping run may count as ended
-
-- Severity and category: `Medium`, 11. Protects: AC-023, UC-011. Premise: MP-001
-- Problem: the design writes "ended (stopped, deleted)" but names no fact the sweep reads. The obvious one, "no active run", is also true for a delegated run after its idle shutdown. Seeing it twice covers a change of account, not this.
-- Evidence: MP-001. AC-023 and DEC-036 name stop, delete, 60 minutes without activity, and a crash or restart, not this case.
-- Required update: name the fact and its owner, so that stop and delete remove the instance and an idle shutdown leaves it to the 60-minute rule. Add the case to the lifecycle table and the walk.
-- Proportionate because: one definition, no new mechanism.
-
-### AR-007 — A key that cannot be put in has no rule
+### AR-011 — One silent key service makes other keys look missing
 
 - Severity and category: `Medium`, 11. Protects: REQ-012, AC-025, UC-008. Premise: MP-003
-- Problem: the design says a runtime without a key is no refusal, but not what happens when an existing key can't be read or stored at that moment. One failing key could then refuse a test that does not need it, or be left out silently.
-- Evidence: MP-003. The list of keyrings also contains test-only entries (`secret-management/catalog/provider-credential-catalog.ts:20`).
-- Required update: say whether the start continues without that key, and how the caller learns its name, which REQ-012 asks for. Exclude the test-only keyrings.
-- Proportionate because: one rule, and one sentence in the contract.
+- Problem: "The keys are put in side by side, so one slow provider costs 10 s at most" does not hold. The instance's Key Vault makes one change after another, and Qwen's check runs inside its turn. When Qwen gives no answer, the keys behind it pass their 10 s too. They are named in `keysNotCopied` and stored a moment later, so the caller tells the user that a working key is missing.
+- Evidence: `key-vault/key-vault.ts:59` (`serialized`) and `:176`; the check may wait 15 s (`autobyteus-ts/src/llm/openai-compatible-endpoint-discovery.ts:3`). Tried with the installed app's `KeyVault` and a Qwen check without an answer:
 
-### AR-008 — Two documents to change are missing
+| Key | At 10 s | In the end |
+| --- | --- | --- |
+| Qwen | given up | not stored |
+| OpenAI | given up | stored at 15 s |
+| Anthropic | given up | stored at 15 s |
 
-- Severity and category: `Low`, 9. Protects: REQ-016
-- Problem: two documents would say something untrue after this change.
-- Evidence: `docs/modules/agent_execution.md:365` describes what ends a server. `GLOSSARY.md:156` says a launch credential comes from the desktop app and is "never stored".
-- Required update: add both to the file mapping.
-- Proportionate because: two rows.
+- Required update: an order and a limit that fit the queue, for example all other keys first and Qwen last. Say what `keysNotCopied` means when a key arrives after its limit, and that it fits into the 50 s of the start together with the custom providers, which ask their provider as well (`llm-provider-service.ts:120`).
+- Proportionate because: an order and one sentence. Key Vault stays as it is.
 
-### AR-009 — The header of the investigation notes is old
+### AR-012 — Settings the user added himself are missing in an instance
 
-- Severity and category: `Low`, 1. Protects: none; a stale reference only
-- Problem: it says SR-023 and "architecture not started".
-- Required update: correct the header.
-- Proportionate because: two lines.
+- Severity and category: `Medium`, 2. Protects: REQ-013, AC-025. Premise: MP-004
+- Problem: step 2 removes every name in the settings file, and step 3 brings back a fixed list. The settings page also takes names of the user's own, and the app gives those to its agents. A proxy saved there is lost, against step 1, which wants proxies kept.
+- Evidence: MP-004. Tried by applying the design's rule to invented settings, with the installed app's check of allowed names:
+
+| Setting | Settings page accepts it | In the instance |
+| --- | --- | --- |
+| `HTTPS_PROXY`, `NODE_EXTRA_CA_CERTS` | yes | no |
+| `CODEX_APP_SERVER_APPROVAL_POLICY` | yes | no |
+| `MEDIA_OPERATION_TIMEOUT_MS` (a setting of the app) | yes | no |
+| `OLLAMA_HOSTS` | yes | yes |
+
+- Required update: remove the names the app itself knows and those that hold a secret (`isSensitiveSettingName`), and keep what the user added. Say which list decides. Add `MEDIA_OPERATION_TIMEOUT_MS` and `CODEX_APP_SERVER_APPROVAL_POLICY` to step 3, or say why not.
+- Proportionate because: one changed rule in the table.
 
 ## Review Scorecard
 
 | # | Category | Score | Open finding IDs |
 | --- | --- | --- | --- |
-| 1 | `Use Cases And Behavior Basis` | 9.5 | AR-009 |
-| 2 | `Data Contract And Persisted Data` | 8 | AR-004 |
-| 3 | `Data-Flow Spines` | 8 | AR-002 |
-| 4 | `Boundary Encapsulation` | 10 | - |
-| 5 | `Ownership Overlap And Reuse` | 10 | - |
-| 6 | `Dependency Graph` | 8 | AR-001 |
+| 1 | `Use Cases And Behavior Basis` | 10 | - |
+| 2 | `Data Contract And Persisted Data` | 8 | AR-012 |
+| 3 | `Data-Flow Spines` | 10 | - |
+| 4 | `Boundary Encapsulation` | 10 | - (carried from ARCH-REV-001) |
+| 5 | `Ownership Overlap And Reuse` | 8 | AR-010 |
+| 6 | `Dependency Graph` | 10 | - |
 | 7 | `Interface Boundaries` | 10 | - |
-| 8 | `Shared Structures` | 10 | - |
-| 9 | `Owner-To-File Mapping` | 9.5 | AR-008 |
-| 10 | `Removal And Legacy` | 10 | - |
-| 11 | `Design Walk` | 8 | AR-003, AR-005, AR-006, AR-007 |
+| 8 | `Shared Structures` | 10 | - (carried from ARCH-REV-001) |
+| 9 | `Owner-To-File Mapping` | 10 | - |
+| 10 | `Removal And Legacy` | 10 | - (carried from ARCH-REV-001) |
+| 11 | `Design Walk` | 8 | AR-011 |
 
-Overall: 9.2/10.
+Overall: 9.5/10 (104 of 110).
 
 ## Classification
 
@@ -374,9 +343,10 @@ Overall: 9.2/10.
 
 Not findings; the design may take them up.
 
-- **Slow start:** a start may take 120 s, but tool calls of agents on Antigravity, Grok and DeepSeek Harness are assumed to end after 60 s (`agent-execution/backends/agent-tools-call-bound.ts`). Measured are 3 s without packages, so this matters only for a very slow start.
-- **Relayed node:** the design does not say what the tools do on a node that takes its models through another node's relay (`AUTOBYTEUS_PROVIDER_RELAY_PEER`). One sentence would do.
-- **Instance inside an instance:** its folder carries the inner node's ID. After a power failure no later start finds it, so its encrypted keys stay until the computer empties its temporary folder.
+- **Applications:** an application can let a quiet agent sleep with `shutDownIfIdle`, and that is recorded as `terminatedAt` (`agent-run-service.ts:198`), so its instance goes. A member of an application's Team has no history row of its own, so by the rule its start would count as ended at once. No application with these tools is known. Refusing them there with `EVALUATION_INSTANCE_UNAVAILABLE` would settle both.
+- **Model change:** the design's row holds. A user stops the conversation before he changes its model, and AC-023 lets the instance go after a stop.
+- **Codex's `thread/delete`:** `CodexAppServerClientManager` takes the environment from the account it is given. Give it one with the stored folder and an ID of its own; with the ID of an account in use it may join that account's running client.
+- **Settings in an instance:** limits such as the compaction ratio start with `AUTOBYTEUS_` and are removed, so a tested agent on the AutoByteus runtime uses the defaults.
 - **Leftovers:** Claude may leave an empty project folder. A chat from before a change of runtime in the same run is not found, because its ID was replaced.
 - **Long paths:** the instance's data path is too long for the local control socket. The code logs that and goes on.
 - **File size:** `build-studio-server.ts` has 503 lines, 498 of them not empty. The planned line keeps it at the limit.
@@ -384,7 +354,7 @@ Not findings; the design may take them up.
 
 ## Latest Authoritative Result
 
-- Review Decision: `Fail`
+- Review Decision: `Fail` (ARCH-REV-002)
 - Material-Premise Gate: `Pass`
-- Score: overall 9.2/10; below 10: category 1 at 9.5 (AR-009), 2 at 8 (AR-004), 3 at 8 (AR-002), 6 at 8 (AR-001), 9 at 9.5 (AR-008), 11 at 8 (AR-003, AR-005, AR-006, AR-007)
-- Notes: no finding needs new user approval as proposed. For AR-003, dropping the row is the smaller choice.
+- Score: overall 9.5/10; below 10: category 2 at 8 (AR-012), 5 at 8 (AR-010), 11 at 8 (AR-011)
+- Notes: no finding needs new user approval.

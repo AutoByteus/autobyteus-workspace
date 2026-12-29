@@ -7,6 +7,7 @@ The latest [design-review-report.md](design-review-report.md) is authoritative. 
 | Revision ID | Review Round / Trigger | Related Solution Revision IDs | Prior Decision | Current Decision | Score (overall; lowest category) | Affected Finding IDs |
 | --- | --- | --- | --- | --- | --- | --- |
 | ARCH-REV-001 | Round 1, handoff of part 1 | SR-047 | N/A | Fail | 9.2; 8 (categories 2, 3, 6, 11) | AR-001 to AR-009 |
+| ARCH-REV-002 | Round 2, revised design | SR-048 | Fail | Fail | 9.5; 8 (categories 2, 5, 11) | AR-001 to AR-009 resolved; AR-010 to AR-012 new |
 
 ## Revision Entries
 
@@ -27,5 +28,35 @@ None.
 - New or remaining finding IDs: AR-001 to AR-007 (`Medium`), AR-008 and AR-009 (`Low`)
 - Material classification changes: none; `Medium` / `High` confirmed
 - Score change and the findings behind it: first scorecard, 9.2
+- Recommended recipient: `/solution_designer`
+- Remaining risks or uncertainty: Linux, Windows and real added accounts are untried; no build, test suite or live vendor call was run in this review
+
+### ARCH-REV-002 — All first findings resolved, three new ones from the revision
+
+- Canonical design review report: [design-review-report.md](design-review-report.md)
+- Review round and trigger: round 2, the design revised after ARCH-REV-001
+- Triggering role, report path, and finding IDs: Solution Designer, [handoff-architecture-review.md](handoff-architecture-review.md), AR-001 to AR-009
+- Relevant solution revision IDs: SR-048
+- Prior authoritative decision: `Fail`
+- Current authoritative decision: `Fail`, `Design Impact`
+- What changed in the review result: the nine findings are resolved. The parts added for AR-004, AR-006 and AR-007 bring one new problem each.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| AR-001 | Open | Resolved | SR-048 | Every import with file and spine step; graph check with stub files: exit 0 |
+| AR-002 | Open | Resolved | SR-048, E-50 | `RunRecords` in DS-002 and DS-004; team trees named; stored Codex folder |
+| AR-003 | Open | Resolved | SR-048 | The row is gone; NA-8 says what protects the files |
+| AR-004 | Open | Resolved | SR-048, E-51 | Table with seven steps and one order; one gap in it is AR-012 |
+| AR-005 | Open | Resolved | SR-048, E-50 | 20 s, then the process tree, also in the start sweep |
+| AR-006 | Open | Resolved | SR-048, E-49 | Stored fact and table; the writers of `terminatedAt` checked in the code; its owner is AR-010 |
+| AR-007 | Open | Resolved | SR-048 | The start goes on, `keysNotCopied`, test-only keys left out; the order of the keys is AR-011 |
+| AR-008 | Open | Resolved | SR-048 | Both documents in the file mapping |
+| AR-009 | Open | Resolved | SR-048 | Header corrected |
+
+- New or remaining finding IDs: AR-010, AR-011, AR-012 (`Medium`)
+- Material classification changes: none; `Medium` / `High` confirmed
+- Score change and the findings behind it: 9.2 to 9.5. Categories 1, 3, 6 and 9 rose to 10 (AR-009, AR-002, AR-001, AR-008). Category 5 fell to 8 (AR-010). Categories 2 and 11 stay at 8 (AR-012, AR-011)
 - Recommended recipient: `/solution_designer`
 - Remaining risks or uncertainty: Linux, Windows and real added accounts are untried; no build, test suite or live vendor call was run in this review

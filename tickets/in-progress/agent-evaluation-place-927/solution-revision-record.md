@@ -373,3 +373,17 @@
 
 - From the residual risks: the start limit is 50 s instead of 120 s, below the 60 s after which some runtimes give up a tool call; a relayed node refuses with `EVALUATION_INSTANCE_UNAVAILABLE`. An instance inside an instance after a power failure is left as it is: the user, 2026-12-29: "Loose power is not within our control."
 - Classification unchanged: `Medium`, `High`. Route: architecture review again.
+
+### SR-049: design revised after ARCH-REV-002
+
+- Trigger: [design-review-report.md](design-review-report.md), round 2, Fail, `Design Impact`, AR-010 to AR-012. AR-001 to AR-009 are resolved. All three accepted; requirements and their approval are unchanged.
+
+| Finding | What changed in the design |
+| --- | --- |
+| AR-010 | `InstanceCaller` only keeps the root, or the Org around it, and asks the existing `RootHistory`; four imports are gone |
+| AR-011 | Order of the start: ordinary keys, packages, then Qwen and the custom providers at the same time, up to 15 s, their own limit. `keysNotCopied` says what the instance answered; "not confirmed in time" only when it gave no answer (E-52) |
+| AR-012 | The rule is turned around: this node's settings are kept unless a step removes them. The list of settings that models need is gone, so `MEDIA_OPERATION_TIMEOUT_MS`, `CODEX_APP_SERVER_APPROVAL_POLICY` and the user's own names go along (E-52) |
+
+- From the residual risks: an application's agent is refused with `EVALUATION_INSTANCE_UNAVAILABLE`; the two compaction limits reach an instance; Codex's delete uses an account entry of its own.
+- Found while revising: `OWNER_RUN_NETWORK_VISIBLE` is on when absent, so the three visibility settings are set to `false` instead of removed.
+- Classification unchanged: `Medium`, `High`. Route: architecture review again.

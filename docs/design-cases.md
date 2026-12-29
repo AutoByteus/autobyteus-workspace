@@ -1161,7 +1161,7 @@ Principle 8 (behavior by absence), and a check that could not see the failure.
 - **Then once more (CR-3):** the waiting relied on the chat's old "a finger is on it" flag. A touch reports its end to the element it began on. While the agent writes, that element is replaced, so the chat never heard the finger lift, and the picture stayed away until the next touch. The flag had always been able to stick; nothing had waited for it before. The chat now listens at the touched element itself. Before you wait for an existing fact, ask when it is wrong, and what that will cost now.
 - **How to notice it:** a rule that watches a general signal (height, scroll, focus) to learn about one event of our own. Ask what else causes that signal, and whether the code that causes the event can say so. For a display, measure what the person sees, not the number the code writes.
 
-### Case 96: Asleep Was Read As Ended (autobyteus-927, ARCH-REV-001 AR-006)
+### Case 96: Asleep Was Read As Ended (autobyteus-927, ARCH-REV-001 AR-006, ARCH-REV-002 AR-010)
 
 Principles 3 (one meaning per field) and 19 (walk every use case, those that only pass through too).
 
@@ -1169,4 +1169,5 @@ Principles 3 (one meaning per field) and 19 (walk every use case, those that onl
 - **What it missed:** nothing said which fact means "ended". The nearest one, "no live run", is also true for a delegated agent that sleeps after 10 quiet minutes and wakes with the next message. Its test server would have been deleted with the results in it. Checking twice helps against a restart of seconds, not against a sleep.
 - **How it was found:** the architecture review asked for the exact field and walked a delegated builder.
 - **The fix adopted:** "ended" is what the run history records (`terminatedAt`, `archivedAt`, or the record is gone) for the root that the calling agent runs in. Stop, delete and archive write it; an idle shutdown and a change of account do not. A sleeping owner falls under the rule for unused servers.
+- **The first fix made a second owner:** it read the three history catalogs itself. `RootHistory.stateOf` already gave this answer, for restarts and for changes of account. After you find which fact decides, search for who already reads it.
 - **How to notice it:** "when the run has ended" in a design. Name the stored field, list who writes it, and walk each reason why a run is not live: idle shutdown, change of account, change of model, one member of a Team stopped, restart of the app. "Not live" is a state of the process; "ended" is a decision of the user.

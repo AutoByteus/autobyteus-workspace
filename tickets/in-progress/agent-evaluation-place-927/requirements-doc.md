@@ -3,7 +3,7 @@
 ## Document Status
 
 - Status: `Draft` as a whole (the page's design waits for the user's final approval). **Part 1, the test tools: designed in [design-spec.md](design-spec.md), `Approved`** (SR-047)
-- Current solution revision ID: SR-048 (part 1 unchanged since its approval in SR-047)
+- Current solution revision ID: SR-049 (part 1 unchanged since its approval in SR-047)
 - Package identifier: `agent-evaluation-place-927`
 - Request / ticket: autobyteus-927
 - Requested by: `/project_task_manager`, on the user's words of 2026-12-23; since SR-004 on his words in this conversation
