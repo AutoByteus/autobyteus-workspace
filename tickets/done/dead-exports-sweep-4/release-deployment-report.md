@@ -13,7 +13,7 @@ Finalize into `personal` on `origin`. No release, publication or deployment.
 ## Handoff Summary
 
 - Handoff summary artifact: [handoff-summary.md](handoff-summary.md), `Updated`
-- Delivery revision record: [delivery-revision-record.md](delivery-revision-record.md), `DR-001`
+- Delivery revision record: [delivery-revision-record.md](delivery-revision-record.md), `DR-002`
 
 ## Initial Delivery Integration Refresh
 
@@ -94,7 +94,13 @@ If a definition, package or AgentOrg behaviour differs from before, revert the t
 - Ticket branch: `codex/dead-exports-sweep-4`
 - Ticket branch push result: not pushed (project guide pushes `personal` only)
 - Finalization target: `origin` / `personal`
-- Merge, gates, push and user's checkout: recorded in DR-002 after they happen.
+- Ticket branch commit result: `8e0d0bcbd2`
+- Target advanced after verification: `No` (fetched again before the merge and before the push: `4e280e8809`)
+- Merge into target result: **`86363510b6638c5b459fb1455e7021a03cd27d60`**, parents `4e280e8809` and `8e0d0bcbd2`, tree equal to the ticket tip
+- Gates on the merge, all passed: module cycles (integrated strict) 75/217/248, 0 new; test catalog 3779 files; licensing; artifact hygiene; Secret Gate over 20 commits. The typechecks stand (same tree as verified). Log: [DEL-02-finalization.log](evidence/DEL-02-finalization.log)
+- Push target branch result: `4e280e8809..86363510b6`, confirmed by `git ls-remote`
+- User's checkout of the target branch (`/home/autobyteus/workspace/autobyteus-workspace`): updated from `0101ce414a` to `86363510b6` by fast-forward (446 commits behind, no local commit). Its four untracked folders are unchanged. The later records commit is reported in the terminal message.
+- Repository finalization status: `Completed`
 
 ## Release / Publication / Deployment
 
@@ -105,9 +111,12 @@ If a definition, package or AgentOrg behaviour differs from before, revert the t
 ## Post-Finalization Cleanup
 
 - Dedicated ticket worktree: `/home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-4`
+- Planned after this record is pushed: remove the worktree and the local branches `codex/dead-exports-sweep-4` and `finalize/dead-exports-sweep-4`. No remote ticket branch exists to delete. The result is reported in the terminal message.
 
 ## Final Status
 
 - Verification complete: `Yes`
-- Repository finalization complete: `No` (next)
+- Repository finalization complete: `Yes`
+- Applicable release/deployment/rollout complete or not required: `Yes` (not required)
+- Applicable safe cleanup: follows this record; result in the terminal message
 - Unresolved blocker: `None`
