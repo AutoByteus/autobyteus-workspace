@@ -6,6 +6,7 @@
 | --- | --- | --- | --- | --- |
 | API-REV-001 | Implementation Engineer, `implementation-handoff.md`, round 1 | SR-001, SR-002, IR-001 | N/A | `Fail` / 75% |
 | API-REV-002 | Implementation Engineer, `implementation-handoff.md`, round 2 | SR-003, IR-002, CRR-001 | `Fail` / 75% | `Fail` / 79% |
+| API-REV-003 | Implementation Engineer, `implementation-handoff.md`, round 3 | SR-004, IR-003, CRR-002 | `Fail` / 79% | `Pass` / 93% |
 
 ## Revision Entries
 
@@ -59,3 +60,32 @@ None.
 - Recommended owner: Solution Designer (`Design Impact`, preliminary; may be judged `Local Fix`)
 - Remaining risks, blocked evidence, or untested scope: no real iPhone or Android phone; second node on loopback only;
   no real model
+
+### API-REV-003 — A finger on text being written no longer leaves pictures waiting
+
+- Triggering role, report path, and round: Implementation Engineer, `implementation-handoff.md`, round 3
+- Triggering finding or case IDs: CRR-002 CR-3 (from API-16)
+- Related revision IDs: SR-004, IR-003, CRR-002
+- Why this entry was recorded: third validation result
+- Coverage decisions or durable test paths changed: none by API/E2E
+- Cases added, changed, removed, or rechecked: API-18 and API-20 added (both reused from the implementation); API-16
+  run again for AC-014 (also above a reader who swiped up); API-06 and API-13 (drag, held finger) run again; API-01 to
+  04 reuse IMP-18, IMP-19, IMP-24; API-05 and API-07 to 12, 14, 15, 17 kept from round 2
+- Commands, environment, fixture, or broader-validation delta: API-16's probe now listens at the feed only, holds the
+  touched element weakly and adds rounds above a reader; iOS rounds by XCUITest on an own simulator
+
+#### Prior Failure Resolution
+
+| Case ID | Round 2 | Round 3 | Evidence |
+| --- | --- | --- | --- |
+| API-16 | a picture arriving after a touch on text being written stayed away until another touch (Chromium, iOS) | shown without another touch in every round; 157 to 322 ms (Chromium), 100 to 202 ms (iOS) | `API-16-r3-phone-touch.txt` |
+
+- Canonical artifacts and sections updated: investigation (reuse decisions, group evaluation), execution coverage report,
+  progress log, `evidence/`
+- Prior result and confidence: `Fail`, 79%
+- Current result and confidence: `Pass`, 93%
+- New or remaining failure IDs: none
+- Recommended owner: Delivery Engineer
+- Remaining risks, blocked evidence, or untested scope: no real iPhone or Android phone; a touch iOS takes over not run;
+  no real model; second node on loopback only; no spec can guard that the feed holds the touched element
+

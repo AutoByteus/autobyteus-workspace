@@ -1,0 +1,31 @@
+# check: API-16 (round 3): a finger on text while it is still being written, rest or swipe, then the picture arrives (AC-014, REQ-003, UC-001)
+# command: (cd <scratch>; env -i PATH HOME TMPDIR node API-16-r3-phone-probe.mjs --worktree=<root> --out=<dir> --case=API-16)  ;  (cd API-16-r3-ios-touch; env -i PATH HOME TMPDIR node run.mjs --worktree=<root> --out=<dir> --udid=<own simulator> --project=<xcodegen of project.yml> --rounds=rest-latest,swipe-latest,rest-above,swipe-above,none-latest,rest-latest,swipe-latest,rest-above,swipe-above)
+# commit: 311457ade6 (app source 3f842d9a52; phone bundle autobyteus-web/dist-mobile built from 3f842d9a52)
+# environment: Darwin 25.6.0 arm64; production phone bundle /mobile, paired phone, test-owned node on loopback with a temporary data root, scripted model; Chromium: Google Chrome 159.0.8154.113 at 390x844, CDP Input.dispatchTouchEvent; iOS: iPhone 17 simulator, iOS 26.1 runtime, WKWebView, own simulator deleted afterwards, XCUITest touches
+# date: 2026-12-29T15:17:00.162Z (Chromium), 2026-12-29T15:21:10.233Z (iOS)
+# held: the picture read is held until the answer has ended. scripted: the answer is written one piece per 120 ms.
+# listeners: at the conversation container only; the probe holds the touched element weakly, so it cannot keep it alive
+# look for: "heard" without touchend/touchcancel = the condition that failed in round 2 (API-REV-002) happened again; "shown" a number = the picture appeared that many ms after it arrived, with no further touch; "none" rounds are the control without a touch
+
+== Chromium ==
+restLatest: heard ["touchstart"]; touched element still on page [false]; before 0 on the screen, 0 px from the latest message; shown 166 ms; after 900 on the screen, 0 px from the latest message
+swipeLatest: heard ["touchstart"]; touched element still on page [false]; before 0 on the screen, 0 px from the latest message; shown 161 ms; after 900 on the screen, 0 px from the latest message
+cancelLatest: heard ["touchstart"]; touched element still on page [false]; before 0 on the screen, 0 px from the latest message; shown 160 ms; after 900 on the screen, 0 px from the latest message
+noneLatest: heard []; touched element still on page []; before 0 on the screen, 0 px from the latest message; shown 157 ms; after 900 on the screen, 0 px from the latest message
+restAbove: heard ["touchstart","touchstart"]; touched element still on page [false,false]; before 0 above the view, 714 px from the latest message; shown 322 ms; after 900 above the view, 714 px from the latest message; reader line "early line 19 of t" moved 0.5 px
+swipeAbove: heard ["touchstart"]; touched element still on page [false]; before 0 above the view, 714 px from the latest message; shown 163 ms; after 900 above the view, 714 px from the latest message; reader line "early line 19 of t" moved 0.5 px
+cancelAbove: heard ["touchstart","touchstart"]; touched element still on page [false,false]; before 0 above the view, 714 px from the latest message; shown 162 ms; after 900 above the view, 714 px from the latest message; reader line "early line 19 of t" moved 0.5 px
+pageErrors []; refused []; errors []; cleanup {"rootRemoved":true}
+
+== iOS 26.1 ==
+round 1 rest-latest: heard ["touchstart 0","touchend"]; touched element still on page [false]; before 0 on the screen, 0 px from the latest message; shown 100 ms; after 900 on the screen, 0 px from the latest message
+round 2 swipe-latest: heard ["touchstart 0"]; touched element still on page [false]; before 0 on the screen, 0 px from the latest message; shown 100 ms; after 900 on the screen, 0 px from the latest message
+round 3 rest-above: heard ["touchstart 0","touchstart 332","touchend"]; touched element still on page [false,true]; before 0 above the view, 717 px from the latest message; shown 201 ms; after 900 above the view, 717 px from the latest message; reader line "early line 20 of t" moved 0 px
+round 4 swipe-above: heard ["touchstart 0"]; touched element still on page [false]; before 0 above the view, 717 px from the latest message; shown 202 ms; after 900 above the view, 717 px from the latest message; reader line "early line 20 of t" moved 0 px
+round 5 none-latest: heard []; touched element still on page []; before 0 on the screen, 0 px from the latest message; shown 100 ms; after 900 on the screen, 0 px from the latest message
+round 6 rest-latest: heard ["touchstart 0"]; touched element still on page [false]; before 0 on the screen, 0 px from the latest message; shown 101 ms; after 900 on the screen, 0 px from the latest message
+round 7 swipe-latest: heard ["touchstart 0"]; touched element still on page [false]; before 0 on the screen, 0 px from the latest message; shown 101 ms; after 900 on the screen, 0 px from the latest message
+round 8 rest-above: heard ["touchstart 0","touchstart 357"]; touched element still on page [false,false]; before 0 above the view, 742 px from the latest message; shown 201 ms; after 900 above the view, 742 px from the latest message; reader line "early line 20 of t" moved 0 px
+round 9 swipe-above: heard ["touchstart 0"]; touched element still on page [false]; before 0 above the view, 717 px from the latest message; shown 202 ms; after 900 above the view, 717 px from the latest message; reader line "early line 20 of t" moved 0 px
+(at the latest message the text above moves up by the picture height, as the feed follows; in round 1 the lift came before the text was redrawn, so the end was heard: round 6 is the rest-latest round that reproduces the condition)
+errors []; XCUITest exit 0; cleanup {"rootRemoved":true}

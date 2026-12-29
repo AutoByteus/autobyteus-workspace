@@ -340,3 +340,76 @@ Results are in the execution report's Cases. Two changes to the plan:
 
 No durable test is added, changed or removed by API/E2E in this round. The result and its classification are in the
 execution report.
+
+---
+
+# Round 3 (SR-004, IR-003; after CRR-002)
+
+Trigger: implementation's handoff for direct API/E2E on `311457ade6` (app source `3f842d9a52`). `Medium` / `Low`, direct.
+Prior result: `Fail`, 79% (API-REV-002, API-16).
+
+## What the revised basis asks (SR-004)
+
+- AC-014 (new): a touch on the text being written, rest or swipe, lifted; then a picture arrives: at the latest message
+  it shows as soon as it has arrived, above a reader who swiped up once the page is still. The same on `touchcancel`.
+- REQ-003 made precise: lifting the finger ends the wait, also when the text under it was written anew.
+- Design: the feed hears `touchend` / `touchcancel` at `event.target`. AC-001 to AC-013 stay valid; AC-006, 007, 013
+  need one iOS drag round.
+- Source change since round 2: `AgentConversationFeed.vue` only, plus a new spec.
+
+## Independent Group Pick (round 3)
+
+Written before the round 3 handoff and its evidence were opened.
+
+| Group | Reason | Cross-cutting kind |
+| --- | --- | --- |
+| `conversation-view` | the feed, its spec and the new touch-end spec | - |
+| `phone` | the surface with a finger | - |
+| `agent-runs` | `AgentEventMonitor` hosts the feed; its spec mounts it (search hit) | - |
+| `others` | every ticket | - |
+
+## Planned Cases (round 3)
+
+| Case ID | Use Case And Criteria | Reality Check | Boundary / Surface | Kind | Planned Command Or Steps |
+| --- | --- | --- | --- | --- | --- |
+| API-01 | UC-001, 004 | `No user sequence` | web specs that mount the feed | `Reused` if a recorded run covers them | |
+| API-20 | AC-014 | `No user sequence` | the new spec against the round 2 feed | `Temporary Probe` | it must fail there and pass now |
+| API-06 (rerun) | UC-008 / AC-012 | `Passed` (round 2) | phone page | `Temporary Probe` | a tap goes through the changed handlers; half a minute |
+| API-16 (recheck) | UC-001, 004 / AC-014 | `Passed` | phone page, Chromium and iOS 26.1, real touches | `Temporary Probe` | rest and swipe on text being written: at the latest message (picture read held until the answer has ended) and with the picture above a reader who swiped up; `touchCancel` in Chromium |
+| API-18 | AC-014 | `No user sequence` (a count) | iOS simulator | `Temporary Probe` | many swipes on text being written, one picture released after each: how many are not put in |
+| API-13 | UC-004 / AC-006, 007, 013 | `UC-*, as written` | iOS simulator, real drag | `Temporary Probe` | drag while pictures above arrive (with the control), and at the latest message |
+
+In every API-16 round the probe records whether the feed itself heard the lift. When it did not, the round met the
+condition that failed in round 2. The probe keeps no reference to the touched element (it would mask the iOS case where a
+replaced element is collected).
+
+### After reading the round 3 handoff and evidence
+
+- Reused, each file opened: API-20 = IMP-17 (the new spec fails 4 of 6 with the change taken out, passes with it);
+  API-18 = IMP-22 (120 swipes on the iOS simulator, none lost on `3f842d9a52`; 9 of 120 when the element is not held);
+  API-01 = IMP-18 (704 tests) plus a run of the specs outside its folders; API-03 = IMP-19; the phone-probe cases of
+  API-04 = IMP-24; the fling of API-13 = IMP-23.
+- Round 2 results kept: since `f40b797d67` only `AgentConversationFeed.vue` (the end of a touch), its new spec and one
+  line of `docs/design-cases.md` changed (`git diff --stat`). API-02, 05, 07 to 12, 14, 15 and 17 send no touch.
+- Group pick: the handoff's pick is for the whole ticket (`conversation-view`, `user-files`, `agent-runs`, `workspaces`,
+  `file-explorer`, `phone`, `others`). Mine is for this round's change and is inside it. No finding.
+- Existing tests: `AgentConversationFeed.touchEnd.spec.ts` and `AgentConversationFeed.spec.ts` `Still Valid`.
+- Not guarded by any spec: that the feed **holds** the touched element (the iOS case). happy-dom delivers an event to a
+  removed node whether or not anything holds it. A comment at `touchedElement` says why it is held.
+
+### Group Evaluation (round 3, for the whole ticket)
+
+`pnpm check:test-catalog` on `311457ade6`: 3764 test files in 80 groups, OK. Files from `pnpm test-catalog:files`. The
+moved spec has a result since its move (IMP-18).
+
+| Group | Test Files Now | Your Answer | Reason | The Plan's Answer | Where They Differ |
+| --- | --- | --- | --- | --- | --- |
+| `conversation-view` | 56; `useKeepPlace`, `useLoadedImages`, `AgentConversationFeed.touchEnd` specs added, `MarkdownRenderer.spec.ts` changed | Still one feature | All prove how a run's conversation renders and scrolls; a lifted finger releasing a waiting picture is part of that | Still one feature | None |
+| `user-files` | 39; `conversationImage.spec.ts` added, `useAuthorizedObjectUrl.spec.ts` changed, `remoteRunFiles` moved in | Still one feature | A node's file named by its path | Still one feature | None |
+| `agent-runs` | 128; `remoteRunFiles` moved out | Still one feature | What left was about opening files | One file moved out | None (the plan names the move, not a second feature) |
+| `phone` | 108; `MSP-1002-1..3` in `mobile-file-open-cases.mjs` | Still one feature | Cases of the phone probe for files; `MSP-1002-2` is a desktop-sized stand-in, as `MSP-37` and `MSP-90` are | Still one feature | None |
+
+## Investigation Decision (round 3)
+
+No durable test is added, changed or removed by API/E2E. All planned cases ran or reuse a recorded result. The result is
+in the execution report.

@@ -39,3 +39,15 @@
 | 2026-12-29 11:32:12 | API-09 | Started |  | round 2: packaged app, window bound to a second test node; API-10 in the same session |
 | 2026-12-29 11:33:19 | API-09 | Completed | Pass | 8 pictures live and reopened from the other node's route, one read each, missing one failed, feed at latest (0 px) |
 | 2026-12-29 11:33:19 | API-10 | Completed | Pass | desktop window: Thinking header moved 0 px (was -1943 px) |
+| 2026-12-29 14:56:23 | API-06 | Started |  | round 3 rerun: tap goes through the changed touch handlers |
+| 2026-12-29 14:57:05 | API-16 | Started |  | round 3: Chromium real touches, seven rounds, picture released after the answer ended |
+| 2026-12-29 15:16:59 | API-16 | Checkpoint |  | app restart stopped the run; rerunning all seven rounds |
+| 2026-12-29 15:20:28 | API-06 | Completed | Pass | R3: thinking header moved 0 px in Chromium and WebKit, short and long |
+| 2026-12-29 15:20:28 | API-16 | Checkpoint |  | R3 Chromium 7 rounds: picture shown in all (160-322 ms after release, no other touch); feed heard no touch end; above: reader line moved 0.5 px |
+| 2026-12-29 15:25:45 | API-16 | Completed | Pass | R3: Chromium 7 rounds and iOS 26.1 9 rounds: picture shown with no other touch in all; above the view the reader line moved <= 0.5 px |
+| 2026-12-29 15:25:45 | API-13 | Started |  | R3: iOS drag and at-latest drag round (AC-006, AC-007, AC-013) |
+| 2026-12-29 15:28:22 | API-13 | Completed | Pass | R3: drag: pictures moved the line 0.0 px, no jump (control jumps); at latest stays 12 px from the end |
+| 2026-12-29 15:29:57 | API-01 | Completed | Pass | R3: 3 specs, 22 tests; the rest reused IMP-18 (704 tests) |
+| 2026-12-29 15:29:57 | API-20 | Completed | Pass | R3: reused IMP-17 (4 failed without the fix, 29 passed with it) |
+| 2026-12-29 15:29:57 | API-18 | Completed | Pass | R3: reused IMP-22 (120 swipes, 0 lost on 3f842d9a52; 9 of 120 lost when the element is not held) |
+| 2026-12-29 15:29:57 | API-03 | Completed | Pass | R3: reused IMP-19 (gates on 3f842d9a52) |
