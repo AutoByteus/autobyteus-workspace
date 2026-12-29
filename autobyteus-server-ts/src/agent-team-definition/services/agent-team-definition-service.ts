@@ -17,6 +17,7 @@ import {
   getProcessAgentPackageDefinitions,
   type AgentPackageDefinitions,
 } from "../../agent-package-definitions/services/agent-package-definitions.js";
+import { refuseDefinitionSave } from "../../agent-package-definitions/services/refused-definition-save.js";
 import type { DefinitionLoadIssue, DefinitionLoadIssueEntry } from "../../agent-package-definitions/domain/agent-package-definition-types.js";
 import {
   PersonalSettingsService,
@@ -345,7 +346,8 @@ export class AgentTeamDefinitionService {
           getAgentById: async (id) => this.agentDefinitionService.getAgentDefinitionById(id),
         },
       });
-      const updated = await this.fileStore.update(candidate);
+      const updated = await this.fileStore.update(candidate)
+        .catch((error: unknown) => refuseDefinitionSave(this.packageDefinitions, "agent_team", definitionId, error));
       await this.reloadOwningFolder(definitionId);
       // An application-owned Team is read on demand, with no folder reload to announce it.
       if (parseCanonicalApplicationOwnedTeamId(definitionId)) this.changeSignal?.notifyChanged();
@@ -392,7 +394,7 @@ export class AgentTeamDefinitionService {
     if (!existing) {
       throw new Error(`Agent Team Definition with ID ${definitionId} not found.`);
     }
-    if ((existing.ownershipScope ?? "shared") !== "shared") {
+    if (existing.ownershipScope !== "shared") {
       throw new Error("Deleting application-owned team definitions is not supported.");
     }
     const success = await this.fileStore.delete(definitionId);

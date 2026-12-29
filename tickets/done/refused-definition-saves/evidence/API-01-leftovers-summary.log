@@ -1,0 +1,101 @@
+# Case: API-01
+# Command: run-probe.sh leftovers  (node probe.mjs head|base leftovers; scripts: API-01-server-probe.mjs, API-01-run-probe.sh)
+# Commit: ab10965e4e (built dist); base = the same dist with the three changed server files compiled from 1afe212b18, bind-mounted
+# Environment: Linux aarch64, Node v22.23.5, uid 0, env -i with scratch HOME and TMPDIR under /var/tmp/api158
+# Date: 2026-12-29T19:12Z (file written)
+
+AC-003: refused create and update on a running server with the folder watcher; what is left on disk and listed.
+
+== head: 30 checks held, 0 did not
+  note which code  | {"hasRefusedDefinitionSave": true}
+  ok   org: create with a name of only spaces is refused  | [{"message": "org.md frontmatter requires name.", "code": "DEFINITION_CONTRACT_INVALID"}]
+  ok   org: after the refused create: the folder holds exactly []  | []
+  ok   org: after the refused create: definitionProblems lists no leftover  | []
+  note org: after the refused create: listed definitions  | ["shippedorg"]
+  ok   org: update to a name of only spaces is refused  | [{"message": "org.md frontmatter requires name.", "code": "DEFINITION_CONTRACT_INVALID"}]
+  ok   org: after the refused update: the folder holds exactly ["kept"]  | ["kept"]
+  ok   org: after the refused update: definitionProblems lists no leftover  | []
+  note org: after the refused update: listed definitions  | ["kept", "shippedorg"]
+  ok   org: after the refused update the saved files are byte-identical  | {"kept/": "dir", "kept/org-config.json": "fe52d38ea4a9", "kept/org.md": "20a15cb095a5"}
+  ok   org: update of a registered package's definition to a blank name is refused  | [{"message": "org.md frontmatter requires name.", "code": "DEFINITION_CONTRACT_INVALID"}]
+  ok   org: after it the package folder is byte-identical, with no added entry  | []
+  ok   org: after it definitionProblems lists no leftover  | []
+  ok   org: 20 refused saves while a client re-reads are all refused  | {"refused": 20}
+  note org: change-feed messages and re-reads during them  | {"announced": 0, "reads": 10}
+  note org: staging folders ever seen in a list during them  | 0
+  ok   org: after 20 refused saves with a re-reading client: the folder holds exactly ["kept","second"]  | ["kept", "second"]
+  ok   org: after 20 refused saves with a re-reading client: definitionProblems lists no leftover  | []
+  note org: after 20 refused saves with a re-reading client: listed definitions  | ["kept", "second", "shippedorg"]
+  ok   org: after deleting the definitions: the folder holds exactly []  | []
+  ok   org: after deleting the definitions: definitionProblems lists no leftover  | []
+  note org: after deleting the definitions: listed definitions  | ["shippedorg"]
+  ok   team: create with a name of only spaces is refused  | [{"message": "Failed to create agent team definition: team.md frontmatter missing required 'name' field (/home/autobyteus/workspace/.codex/worktrees/refused-definition-saves/autobyteus-server-ts/tests/.tmp/api158-probe-X
+  ok   team: after the refused create: the folder holds exactly []  | []
+  ok   team: after the refused create: definitionProblems lists no leftover  | []
+  note team: after the refused create: listed definitions  | ["shipped"]
+  ok   team: update to a name of only spaces is refused  | [{"message": "Failed to update agent team definition: team.md frontmatter missing required 'name' field (/home/autobyteus/workspace/.codex/worktrees/refused-definition-saves/autobyteus-server-ts/tests/.tmp/api158-probe-X
+  ok   team: after the refused update: the folder holds exactly ["kept"]  | ["kept"]
+  ok   team: after the refused update: definitionProblems lists no leftover  | []
+  note team: after the refused update: listed definitions  | ["kept", "shipped"]
+  ok   team: after the refused update the saved files are byte-identical  | {"kept/": "dir", "kept/team-config.json": "882513ca0641", "kept/team.md": "20a15cb095a5"}
+  ok   team: update of a registered package's definition to a blank name is refused  | [{"message": "Failed to update agent team definition: team.md frontmatter missing required 'name' field (/home/autobyteus/workspace/.codex/worktrees/refused-definition-saves/autobyteus-server-ts/tests/.tmp/api158-probe-X
+  ok   team: after it the package folder is byte-identical, with no added entry  | []
+  ok   team: after it definitionProblems lists no leftover  | []
+  ok   team: 20 refused saves while a client re-reads are all refused  | {"refused": 20}
+  note team: change-feed messages and re-reads during them  | {"announced": 8, "reads": 18}
+  note team: staging folders ever seen in a list during them  | 0
+  ok   team: after 20 refused saves with a re-reading client: the folder holds exactly ["kept","second"]  | ["kept", "second"]
+  ok   team: after 20 refused saves with a re-reading client: definitionProblems lists no leftover  | []
+  note team: after 20 refused saves with a re-reading client: listed definitions  | ["kept", "second", "shipped"]
+  ok   team: after deleting the definitions: the folder holds exactly []  | []
+  ok   team: after deleting the definitions: definitionProblems lists no leftover  | []
+  note team: after deleting the definitions: listed definitions  | ["shipped"]
+  note server log: watcher or reload warnings  | []
+  note done  | {"failures": 0}
+
+== base: 8 checks held, 22 did not
+  note which code  | {"hasRefusedDefinitionSave": false}
+  ok   org: create with a name of only spaces is refused  | [{"message": "org.md frontmatter requires name.", "code": "DEFINITION_CONTRACT_INVALID"}]
+  FAIL org: after the refused create: the folder holds exactly []  | ["agent-org.stage.PID.UUID"]
+  FAIL org: after the refused create: definitionProblems lists no leftover  | [{"definitionId": "agent-org.stage.PID.UUID", "code": "DEFINITION_CONTRACT_INVALID", "reason": "org.md frontmatter requires name.", "definitionPath": "/home/autobyteus/workspace/.codex/worktrees/refused-definition-saves/
+  note org: after the refused create: listed definitions  | ["shippedorg"]
+  ok   org: update to a name of only spaces is refused  | [{"message": "org.md frontmatter requires name.", "code": "DEFINITION_CONTRACT_INVALID"}]
+  FAIL org: after the refused update: the folder holds exactly ["kept"]  | ["agent-org.stage.PID.UUID", "kept", "kept.stage.PID.UUID"]
+  FAIL org: after the refused update: definitionProblems lists no leftover  | [{"definitionId": "agent-org.stage.PID.UUID", "code": "DEFINITION_CONTRACT_INVALID", "reason": "org.md frontmatter requires name.", "definitionPath": "/home/autobyteus/workspace/.codex/worktrees/refused-definition-saves/
+  note org: after the refused update: listed definitions  | ["kept", "shippedorg"]
+  FAIL org: after the refused update the saved files are byte-identical  | {"agent-org.stage.PID.UUID/": "dir", "agent-org.stage.PID.UUID/org-config.json": "fe52d38ea4a9", "agent-org.stage.PID.UUID/org.md": "681a97fe285b", "kept/": "dir", "kept/org-config.json": "fe52d38ea4a9", "kept/org.md": "
+  ok   org: update of a registered package's definition to a blank name is refused  | [{"message": "org.md frontmatter requires name.", "code": "DEFINITION_CONTRACT_INVALID"}]
+  FAIL org: after it the package folder is byte-identical, with no added entry  | ["agent-orgs/shippedorg.stage.PID.UUID/", "agent-orgs/shippedorg.stage.PID.UUID/org-config.json", "agent-orgs/shippedorg.stage.PID.UUID/org.md"]
+  FAIL org: after it definitionProblems lists no leftover  | ["/home/autobyteus/workspace/.codex/worktrees/refused-definition-saves/autobyteus-server-ts/tests/.tmp/api158-probe-X-leftovers/data/agent-orgs/agent-org.stage.PID.UUID/org.md", "/home/autobyteus/workspace/.codex/worktre
+  ok   org: 20 refused saves while a client re-reads are all refused  | {"refused": 20}
+  note org: change-feed messages and re-reads during them  | {"announced": 10, "reads": 20}
+  note org: staging folders ever seen in a list during them  | 23
+  FAIL org: after 20 refused saves with a re-reading client: the folder holds exactly ["kept","second"]  | ["agent-org.stage.PID.UUID", "agent-org.stage.PID.UUID", "agent-org.stage.PID.UUID", "agent-org.stage.PID.UUID", "agent-org.stage.PID.UUID", "agent-org.stage.PID.UUID", "agent-org.stage.PID.UUID", "agent-org.stage.PID.UU
+  FAIL org: after 20 refused saves with a re-reading client: definitionProblems lists no leftover  | [{"definitionId": "agent-org.stage.PID.UUID", "code": "DEFINITION_CONTRACT_INVALID", "reason": "org.md frontmatter requires name.", "definitionPath": "/home/autobyteus/workspace/.codex/worktrees/refused-definition-saves/
+  note org: after 20 refused saves with a re-reading client: listed definitions  | ["kept", "second", "shippedorg"]
+  FAIL org: after deleting the definitions: the folder holds exactly []  | ["agent-org.stage.PID.UUID", "agent-org.stage.PID.UUID", "agent-org.stage.PID.UUID", "agent-org.stage.PID.UUID", "agent-org.stage.PID.UUID", "agent-org.stage.PID.UUID", "agent-org.stage.PID.UUID", "agent-org.stage.PID.UU
+  FAIL org: after deleting the definitions: definitionProblems lists no leftover  | [{"definitionId": "agent-org.stage.PID.UUID", "code": "DEFINITION_CONTRACT_INVALID", "reason": "org.md frontmatter requires name.", "definitionPath": "/home/autobyteus/workspace/.codex/worktrees/refused-definition-saves/
+  note org: after deleting the definitions: listed definitions  | ["shippedorg"]
+  ok   team: create with a name of only spaces is refused  | [{"message": "Failed to create agent team definition: team.md frontmatter missing required 'name' field (/home/autobyteus/workspace/.codex/worktrees/refused-definition-saves/autobyteus-server-ts/tests/.tmp/api158-probe-X
+  FAIL team: after the refused create: the folder holds exactly []  | ["team.stage.PID.UUID"]
+  FAIL team: after the refused create: definitionProblems lists no leftover  | [{"definitionId": "team.stage.PID.UUID", "code": "DEFINITION_CONTRACT_INVALID", "reason": "team.md frontmatter missing required 'name' field (/home/autobyteus/workspace/.codex/worktrees/refused-definition-saves/autobyteu
+  note team: after the refused create: listed definitions  | ["shipped"]
+  ok   team: update to a name of only spaces is refused  | [{"message": "Failed to update agent team definition: team.md frontmatter missing required 'name' field (/home/autobyteus/workspace/.codex/worktrees/refused-definition-saves/autobyteus-server-ts/tests/.tmp/api158-probe-X
+  FAIL team: after the refused update: the folder holds exactly ["kept"]  | ["kept", "kept.stage.PID.UUID", "team.stage.PID.UUID"]
+  FAIL team: after the refused update: definitionProblems lists no leftover  | [{"definitionId": "kept.stage.PID.UUID", "code": "DEFINITION_CONTRACT_INVALID", "reason": "team.md frontmatter missing required 'name' field (/home/autobyteus/workspace/.codex/worktrees/refused-definition-saves/autobyteu
+  note team: after the refused update: listed definitions  | ["kept", "shipped"]
+  FAIL team: after the refused update the saved files are byte-identical  | {"kept/": "dir", "kept/team-config.json": "882513ca0641", "kept/team.md": "20a15cb095a5", "kept.stage.PID.UUID/": "dir", "kept.stage.PID.UUID/team-config.json": "882513ca0641", "kept.stage.PID.UUID/team.md": "681a97fe285
+  ok   team: update of a registered package's definition to a blank name is refused  | [{"message": "Failed to update agent team definition: team.md frontmatter missing required 'name' field (/home/autobyteus/workspace/.codex/worktrees/refused-definition-saves/autobyteus-server-ts/tests/.tmp/api158-probe-X
+  FAIL team: after it the package folder is byte-identical, with no added entry  | ["agent-teams/shipped.stage.PID.UUID/", "agent-teams/shipped.stage.PID.UUID/agents/", "agent-teams/shipped.stage.PID.UUID/agents/lead/", "agent-teams/shipped.stage.PID.UUID/agents/lead/agent-config.json", "agent-teams/sh
+  FAIL team: after it definitionProblems lists no leftover  | ["/home/autobyteus/workspace/.codex/worktrees/refused-definition-saves/autobyteus-server-ts/tests/.tmp/api158-probe-X-leftovers/data/agent-teams/kept.stage.PID.UUID/team.md", "/home/autobyteus/workspace/.codex/worktrees/
+  ok   team: 20 refused saves while a client re-reads are all refused  | {"refused": 20}
+  note team: change-feed messages and re-reads during them  | {"announced": 10, "reads": 20}
+  note team: staging folders ever seen in a list during them  | 23
+  FAIL team: after 20 refused saves with a re-reading client: the folder holds exactly ["kept","second"]  | ["kept", "kept.stage.PID.UUID", "second", "second.stage.PID.UUID", "second.stage.PID.UUID", "second.stage.PID.UUID", "second.stage.PID.UUID", "second.stage.PID.UUID", "second.stage.PID.UUID", "second.stage.PID.UUID", "se
+  FAIL team: after 20 refused saves with a re-reading client: definitionProblems lists no leftover  | [{"definitionId": "kept.stage.PID.UUID", "code": "DEFINITION_CONTRACT_INVALID", "reason": "team.md frontmatter missing required 'name' field (/home/autobyteus/workspace/.codex/worktrees/refused-definition-saves/autobyteu
+  note team: after 20 refused saves with a re-reading client: listed definitions  | ["kept", "second", "shipped"]
+  FAIL team: after deleting the definitions: the folder holds exactly []  | ["kept.stage.PID.UUID", "second.stage.PID.UUID", "second.stage.PID.UUID", "second.stage.PID.UUID", "second.stage.PID.UUID", "second.stage.PID.UUID", "second.stage.PID.UUID", "second.stage.PID.UUID", "second.stage.PID.UUI
+  FAIL team: after deleting the definitions: definitionProblems lists no leftover  | [{"definitionId": "kept.stage.PID.UUID", "code": "DEFINITION_CONTRACT_INVALID", "reason": "team.md frontmatter missing required 'name' field (/home/autobyteus/workspace/.codex/worktrees/refused-definition-saves/autobyteu
+  note team: after deleting the definitions: listed definitions  | ["shipped"]
+  note server log: watcher or reload warnings  | []
+  note done  | {"failures": 22}

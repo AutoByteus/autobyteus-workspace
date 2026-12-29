@@ -1,0 +1,69 @@
+# Case: API-03
+# Command: run-probe.sh passthrough  (node probe.mjs head|base passthrough; scripts: API-01-server-probe.mjs, API-01-run-probe.sh)
+# Commit: ab10965e4e (built dist); base = the same dist with the three changed server files compiled from 1afe212b18, bind-mounted
+# Environment: Linux aarch64, Node v22.23.5, uid 0, env -i with scratch HOME and TMPDIR under /var/tmp/api158
+# Date: 2026-12-29T19:12Z (file written)
+
+UC-004 to UC-006: behaviour that must not change. Head and base outputs differ in line 1 only (which build).
+
+== head: 14 checks held, 0 did not
+  note which code  | {"hasRefusedDefinitionSave": true}
+  note org: create  | {"created": {"id": "plain", "name": "Plain", "description": "d", "revision": "33bdb2f5d435549084fd45037a252bb8b7f0bbef563f354531004fc6cd6eab30", "loadIssues": [], "defaultLaunchConfig": null}, "files": {"plain/": "dir", 
+  ok   org: a valid change saves
+  note org: valid update  | {"result": {"data": {"updateAgentOrgDefinition": {"id": "plain", "name": "Plain", "description": "Saved once", "revision": "6ffc02ee8825fa1ff66ebee410f978cce69a865d401e1d77e3539bbe20ce7276", "loadIssues": [], "defaultLau
+  ok   org: a stale revision is a conflict  | {"message": "The AgentOrg changed after this draft was loaded. Refresh and apply the draft again.", "code": "DEFINITION_REVISION_CONFLICT"}
+  ok   org: an old draft over readable changed files, saved at once, is a conflict  | {"message": "The AgentOrg changed after this draft was loaded. Refresh and apply the draft again.", "code": "DEFINITION_REVISION_CONFLICT"}
+  ok   org: and after the app has read them  | {"message": "The AgentOrg changed after this draft was loaded. Refresh and apply the draft again.", "code": "DEFINITION_REVISION_CONFLICT"}
+  ok   org: the changed file is not overwritten
+  note org: conflicts  | {"stale": [{"message": "The AgentOrg changed after this draft was loaded. Refresh and apply the draft again.", "code": "DEFINITION_REVISION_CONFLICT"}], "atOnce": [{"message": "The AgentOrg changed after this draft was l
+  note org: delete  | {"result": {"data": {"deleteAgentOrgDefinition": true}}, "left": []}
+  note team: create  | {"created": {"id": "plain", "name": "Plain", "description": "d", "revision": "88a35ba5ccd75a6e90ad72efb57e249b9ab149b2f268bf7a8c62b3b8df716c80", "loadIssues": [], "defaultLaunchConfig": null}, "files": {"plain/": "dir", 
+  ok   team: a valid change saves
+  note team: valid update  | {"result": {"data": {"updateAgentTeamDefinition": {"id": "plain", "name": "Plain", "description": "Saved once", "revision": "c177dacdab5ddef441086da5c9f19f15185f59fb72f593f3a36f3d030149fb08", "loadIssues": [], "defaultLa
+  ok   team: a stale revision is a conflict  | {"message": "Failed to update agent team definition: The Team definition changed after this draft was loaded. Refresh and apply the draft again.", "code": "DEFINITION_REVISION_CONFLICT"}
+  ok   team: an old draft over readable changed files, saved at once, is a conflict  | {"message": "Failed to update agent team definition: The Team definition changed after this draft was loaded. Refresh and apply the draft again.", "code": "DEFINITION_REVISION_CONFLICT"}
+  ok   team: and after the app has read them  | {"message": "Failed to update agent team definition: The Team definition changed after this draft was loaded. Refresh and apply the draft again.", "code": "DEFINITION_REVISION_CONFLICT"}
+  ok   team: the changed file is not overwritten
+  note team: conflicts  | {"stale": [{"message": "Failed to update agent team definition: The Team definition changed after this draft was loaded. Refresh and apply the draft again.", "code": "DEFINITION_REVISION_CONFLICT"}], "atOnce": [{"message
+  note team: delete  | {"result": {"data": {"deleteAgentTeamDefinition": {"success": true, "message": "Agent team definition deleted successfully."}}}, "left": []}
+  ok   package org: a valid change is saved into the package folder
+  note package org: valid update  | {"result": {"data": {"updateAgentOrgDefinition": {"id": "shippedorg", "name": "P158 Shipped Org", "description": "Saved into the package", "revision": "61f96f8336ddb7820d5df330ce9c49bb85c934033f968890cd0d652d9fe75707", "
+  ok   package org: a runtime and model change while its file is broken is kept as a personal setting
+  note package org: personal-only save  | {"result": {"data": {"updateAgentOrgDefinition": {"id": "shippedorg", "name": "P158 Shipped Org", "description": "Saved into the package", "revision": "61f96f8336ddb7820d5df330ce9c49bb85c934033f968890cd0d652d9fe75707", "
+  ok   package team: a valid change is saved into the package folder
+  note package team: valid update  | {"result": {"data": {"updateAgentTeamDefinition": {"id": "shipped", "name": "P158 Shipped Team", "description": "Saved into the package", "revision": "5fa58c9da7a1ad46af18837c4aceb1d42f64967bbed377b981ef52fe28132d95", "l
+  ok   package team: a runtime and model change while its file is broken is kept as a personal setting
+  note package team: personal-only save  | {"result": {"data": {"updateAgentTeamDefinition": {"id": "shipped", "name": "P158 Shipped Team", "description": "Saved into the package", "revision": "5fa58c9da7a1ad46af18837c4aceb1d42f64967bbed377b981ef52fe28132d95", "l
+  note server log: watcher or reload warnings  | []
+  note done  | {"failures": 0}
+
+== base: 14 checks held, 0 did not
+  note which code  | {"hasRefusedDefinitionSave": false}
+  note org: create  | {"created": {"id": "plain", "name": "Plain", "description": "d", "revision": "33bdb2f5d435549084fd45037a252bb8b7f0bbef563f354531004fc6cd6eab30", "loadIssues": [], "defaultLaunchConfig": null}, "files": {"plain/": "dir", 
+  ok   org: a valid change saves
+  note org: valid update  | {"result": {"data": {"updateAgentOrgDefinition": {"id": "plain", "name": "Plain", "description": "Saved once", "revision": "6ffc02ee8825fa1ff66ebee410f978cce69a865d401e1d77e3539bbe20ce7276", "loadIssues": [], "defaultLau
+  ok   org: a stale revision is a conflict  | {"message": "The AgentOrg changed after this draft was loaded. Refresh and apply the draft again.", "code": "DEFINITION_REVISION_CONFLICT"}
+  ok   org: an old draft over readable changed files, saved at once, is a conflict  | {"message": "The AgentOrg changed after this draft was loaded. Refresh and apply the draft again.", "code": "DEFINITION_REVISION_CONFLICT"}
+  ok   org: and after the app has read them  | {"message": "The AgentOrg changed after this draft was loaded. Refresh and apply the draft again.", "code": "DEFINITION_REVISION_CONFLICT"}
+  ok   org: the changed file is not overwritten
+  note org: conflicts  | {"stale": [{"message": "The AgentOrg changed after this draft was loaded. Refresh and apply the draft again.", "code": "DEFINITION_REVISION_CONFLICT"}], "atOnce": [{"message": "The AgentOrg changed after this draft was l
+  note org: delete  | {"result": {"data": {"deleteAgentOrgDefinition": true}}, "left": []}
+  note team: create  | {"created": {"id": "plain", "name": "Plain", "description": "d", "revision": "88a35ba5ccd75a6e90ad72efb57e249b9ab149b2f268bf7a8c62b3b8df716c80", "loadIssues": [], "defaultLaunchConfig": null}, "files": {"plain/": "dir", 
+  ok   team: a valid change saves
+  note team: valid update  | {"result": {"data": {"updateAgentTeamDefinition": {"id": "plain", "name": "Plain", "description": "Saved once", "revision": "c177dacdab5ddef441086da5c9f19f15185f59fb72f593f3a36f3d030149fb08", "loadIssues": [], "defaultLa
+  ok   team: a stale revision is a conflict  | {"message": "Failed to update agent team definition: The Team definition changed after this draft was loaded. Refresh and apply the draft again.", "code": "DEFINITION_REVISION_CONFLICT"}
+  ok   team: an old draft over readable changed files, saved at once, is a conflict  | {"message": "Failed to update agent team definition: The Team definition changed after this draft was loaded. Refresh and apply the draft again.", "code": "DEFINITION_REVISION_CONFLICT"}
+  ok   team: and after the app has read them  | {"message": "Failed to update agent team definition: The Team definition changed after this draft was loaded. Refresh and apply the draft again.", "code": "DEFINITION_REVISION_CONFLICT"}
+  ok   team: the changed file is not overwritten
+  note team: conflicts  | {"stale": [{"message": "Failed to update agent team definition: The Team definition changed after this draft was loaded. Refresh and apply the draft again.", "code": "DEFINITION_REVISION_CONFLICT"}], "atOnce": [{"message
+  note team: delete  | {"result": {"data": {"deleteAgentTeamDefinition": {"success": true, "message": "Agent team definition deleted successfully."}}}, "left": []}
+  ok   package org: a valid change is saved into the package folder
+  note package org: valid update  | {"result": {"data": {"updateAgentOrgDefinition": {"id": "shippedorg", "name": "P158 Shipped Org", "description": "Saved into the package", "revision": "61f96f8336ddb7820d5df330ce9c49bb85c934033f968890cd0d652d9fe75707", "
+  ok   package org: a runtime and model change while its file is broken is kept as a personal setting
+  note package org: personal-only save  | {"result": {"data": {"updateAgentOrgDefinition": {"id": "shippedorg", "name": "P158 Shipped Org", "description": "Saved into the package", "revision": "61f96f8336ddb7820d5df330ce9c49bb85c934033f968890cd0d652d9fe75707", "
+  ok   package team: a valid change is saved into the package folder
+  note package team: valid update  | {"result": {"data": {"updateAgentTeamDefinition": {"id": "shipped", "name": "P158 Shipped Team", "description": "Saved into the package", "revision": "5fa58c9da7a1ad46af18837c4aceb1d42f64967bbed377b981ef52fe28132d95", "l
+  ok   package team: a runtime and model change while its file is broken is kept as a personal setting
+  note package team: personal-only save  | {"result": {"data": {"updateAgentTeamDefinition": {"id": "shipped", "name": "P158 Shipped Team", "description": "Saved into the package", "revision": "5fa58c9da7a1ad46af18837c4aceb1d42f64967bbed377b981ef52fe28132d95", "l
+  note server log: watcher or reload warnings  | []
+  note done  | {"failures": 0}

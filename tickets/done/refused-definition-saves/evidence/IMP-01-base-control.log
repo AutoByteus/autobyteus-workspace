@@ -1,0 +1,30 @@
+# IMP-01 | test of 44b1a518ce on the source of a4f1268f31 | 2026-12-29T18:40:17Z | Linux aarch64, env -i, empty HOME, uid 0
+# git checkout a4f1268f31 -- <the 3 changed source files>; vitest run tests/unit/collaboration-definition-admission/refused-definition-saves.test.ts; restored
+     × leaves no folder for a new definition with a blank name 16ms
+     × leaves only the saved folder, unchanged, for an edit to a blank name 17ms
+     × names the file that is broken and why, and overwrites nothing (file 0) 13ms
+     × names the file that is broken and why, and overwrites nothing (file 1) 12ms
+     × names the file that is missing and why, and overwrites nothing (file 0) 9ms
+     × names the file that is missing and why, and overwrites nothing (file 1) 10ms
+     ✓ still reports a conflict when the files changed and can be read 8ms
+     × leaves no folder for a new definition with a blank name 6ms
+     × leaves only the saved folder, unchanged, for an edit to a blank name 16ms
+     × names the file that is broken and why, and overwrites nothing (file 0) 13ms
+     × names the file that is broken and why, and overwrites nothing (file 1) 10ms
+     × names the file that is missing and why, and overwrites nothing (file 0) 8ms
+     × names the file that is missing and why, and overwrites nothing (file 1) 9ms
+     ✓ still reports a conflict when the files changed and can be read 8ms
+     × keeps a runtime and model change as a personal setting, and refuses an edit of its files by naming the broken one 9ms
+     × keeps a runtime and model change as a personal setting, and refuses an edit of its files by naming the broken one 8ms
+AssertionError: expected [ Array(1) ] to deeply equal []
+AssertionError: expected [ 'kept', …(1) ] to deeply equal [ 'kept' ]
+AssertionError: expected DefinitionRevisionConflictError: The defi… { …(3) } to match object { code: 'DEFINITION_CONTRACT_INVALID' }
+AssertionError: expected Error: AgentOrg 'kept' does not exist. to match object { code: 'DEFINITION_CONTRACT_INVALID' }
+AssertionError: expected Error: ENOENT: no such file or directory,… { …(4) } to match object { code: 'DEFINITION_CONTRACT_INVALID' }
+AssertionError: expected [ Array(1) ] to deeply equal []
+AssertionError: expected [ 'kept', …(1) ] to deeply equal [ 'kept' ]
+AssertionError: expected Error: Team definition 'kept' does not ex… to match object { code: 'DEFINITION_CONTRACT_INVALID' }
+AssertionError: expected DefinitionRevisionConflictError: The defi… { …(3) } to match object { …(2) }
+AssertionError: expected DefinitionRevisionConflictError: The defi… { …(3) } to match object { …(2) }
+ Test Files  1 failed (1)
+      Tests  14 failed | 2 passed (16)
