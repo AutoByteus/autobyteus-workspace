@@ -49,3 +49,5 @@ The 912 patch: `/Users/normy/.autobyteus/server-data/projects/project_a1377344-2
 ## Next
 
 Implement, check and hand off by your rules.
+
+Route: `/implementation_engineer` (rule: Architecture Design Complete, Medium, Low). No independent architecture review.
