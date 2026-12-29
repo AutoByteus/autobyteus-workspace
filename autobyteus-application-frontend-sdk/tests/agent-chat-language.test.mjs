@@ -194,11 +194,11 @@ for (const [switched, continued, refusal] of [
 }
 
 // Let the SDK construct its real errors. No request goes outside the test.
-const service = (fetchImpl, agentCommunicationWebSocketFactory) => createApplicationClient({
+const service = (fetchImpl, agentCommunicationWebSocketFactory, baseUrl = 'ws://node/ws/application-pages/garden/tok/agent-communication') => createApplicationClient({
   applicationId: 'garden',
   transport: createApplicationBackendMountTransport({
     backendBaseUrl: 'http://node/rest/application-pages/garden/tok/backend',
-    agentCommunicationWebSocketBaseUrl: 'ws://node/ws/application-pages/garden/tok/agent-communication',
+    agentCommunicationWebSocketBaseUrl: baseUrl,
     fetchImpl, agentCommunicationWebSocketFactory,
   }),
 }).agentCommunication;
@@ -244,7 +244,6 @@ test('a failed fetch is localized at load, in the picker and at switch, send and
 });
 
 const socket = (mode) => {
-  if (mode === 'constructor') throw new Error('no connection');
   const listeners = new Map();
   const message = (frame) => listeners.get('message')({ data: JSON.stringify({ protocol, ...frame }) });
   queueMicrotask(() => {
@@ -266,7 +265,7 @@ const socket = (mode) => {
 };
 
 for (const [mode, reason] of [
-  ['constructor', '与智能体的连接失败。'],
+  ['missing endpoint', '与智能体的连接失败。'],
   ['transport', '与智能体的连接失败。'],
   ['protocol', '与智能体的连接无效。'],
   ['too large', '消息未能发送给智能体。'],
@@ -275,7 +274,7 @@ for (const [mode, reason] of [
   test('send refusal: ' + mode, async (t) => {
     const agent = service(async (url) => ({
       status: 200, json: async () => url.includes('/reopen') ? { status: 'ATTACHED' } : page,
-    }), () => socket(mode));
+    }), () => socket(mode), mode === 'missing endpoint' ? null : undefined);
     const { chat } = mount(t, { agent });
     chat.open();
     await flush();

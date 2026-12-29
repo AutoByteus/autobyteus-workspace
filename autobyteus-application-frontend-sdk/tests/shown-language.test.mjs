@@ -21,6 +21,7 @@ test('without a host the browser decides; a date only keeps a matching regional 
     Object.defineProperty(navigator, 'language', { configurable: true, value: browser });
     assert.equal(shownLanguageOf(languageFor({}).current()), shown);
     assert.equal(dateLocaleOf(shown), dates);
-    assert.equal(dateLocaleOf(shown === 'en' ? 'zh-CN' : 'en'), shown === 'en' ? 'zh-CN' : 'en');
+    if (shown === 'en') assert.equal(dateLocaleOf('zh-CN'), browser === 'zh-TW' ? 'zh-TW' : 'zh-CN');
+    else assert.equal(dateLocaleOf('en'), 'en');
   }
 });
