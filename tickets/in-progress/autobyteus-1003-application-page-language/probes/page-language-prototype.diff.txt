@@ -79,7 +79,7 @@ index 5e9d0a3a61..538de1a805 100644
  import type { ApplicationExternalLinks, ApplicationLinksWindow } from "../application-external-links.js";
  import type { ApplicationVoiceInput } from "../application-voice-input.js";
  import type { HostComputerViewer } from "../host-computer-viewer.js";
- 
+
  export type ApplicationBootstrapProvider = {
 +  /** Before `acquire`, so that no message about it is missed: the user's language (autobyteus-1003). */
 +  createLanguage: () => ApplicationLanguageSource;
@@ -146,7 +146,7 @@ index 116b49e81b..935eae7d99 100644
  import type { ApplicationBackendCalls, ApplicationRuntimeBootstrap } from "@autobyteus/application-sdk-contracts";
 +import type { ApplicationLanguage } from "../application-language.js";
  import type { ApplicationClient } from "../application-client.js";
- 
+
  export type ApplicationRootElement = HTMLElement;
 @@ -13,6 +14,8 @@ export type ApplicationBootstrappedContext<D extends ApplicationBackendCalls = A
     * checks it as it checks a link click; in a standalone page it opens a new tab. Only `http:`/`https:` addresses.
@@ -155,7 +155,7 @@ index 116b49e81b..935eae7d99 100644
 +  /** The user's language, known before the first screen, and its changes (autobyteus-1003). */
 +  language: ApplicationLanguage;
  };
- 
+
  export type StartApplicationOptions<D extends ApplicationBackendCalls = ApplicationBackendCalls> = {
 diff --git a/autobyteus-application-frontend-sdk/src/application-startup/standalone-same-origin-bootstrap-provider.ts b/autobyteus-application-frontend-sdk/src/application-startup/standalone-same-origin-bootstrap-provider.ts
 index cb0f2a29f8..2a1f55edb5 100644
@@ -167,12 +167,12 @@ index cb0f2a29f8..2a1f55edb5 100644
  } from "./application-bootstrap-provider.js";
 +import { createStandaloneLanguage } from "../application-language.js";
  import { createStandaloneExternalLinks } from "../application-external-links.js";
- 
+
  const BOOTSTRAP_PATH = "/_autobyteus/bootstrap";
 @@ -60,6 +61,10 @@ export const normalizeStandaloneBootstrap = (input: {
  export class StandaloneSameOriginBootstrapProvider implements ApplicationBootstrapProvider {
    constructor(private readonly startupWindow: ApplicationStartupWindow) {}
- 
+
 +  createLanguage() {
 +    return createStandaloneLanguage(this.startupWindow);
 +  }
@@ -195,7 +195,7 @@ index b39ced4799..d7ead7064c 100644
 @@ -24,6 +25,10 @@ export class StudioIframeBootstrapProvider implements ApplicationBootstrapProvid
      private readonly launchHints: ApplicationIframeLaunchHints,
    ) {}
- 
+
 +  createLanguage() {
 +    return createStudioIframeLanguage(this.startupWindow, this.launchHints);
 +  }
@@ -234,7 +234,7 @@ index 7e1589f805..867f3077b3 100644
 @@ -147,6 +152,18 @@ export type ApplicationComputerViewerUpdateEnvelope =
      eventName: typeof APPLICATION_IFRAME_COMPUTER_VIEWER_UPDATE_EVENT;
    };
- 
+
 +export type ApplicationLanguagePayload = {
 +  applicationId: string;
 +  iframeLaunchId: string;
@@ -253,7 +253,7 @@ index 7e1589f805..867f3077b3 100644
 @@ -410,6 +427,18 @@ export const isApplicationComputerViewerUpdateEnvelope = (
    && isApplicationComputerViewerUpdate(value.payload.update)
  );
- 
+
 +export const isApplicationLanguageEnvelope = (
 +  value: unknown,
 +): value is ApplicationLanguageEnvelope => (
@@ -272,7 +272,7 @@ index 7e1589f805..867f3077b3 100644
 @@ -520,6 +549,15 @@ export const createApplicationComputerViewerUpdateEnvelope = (
    payload,
  });
- 
+
 +export const createApplicationLanguageEnvelope = (
 +  payload: ApplicationLanguagePayload,
 +): ApplicationLanguageEnvelope => ({
@@ -300,16 +300,16 @@ index d79f08dc94..9c2ad64b2f 100644
 @@ -62,7 +63,7 @@ const emit = defineEmits<{
  /** A sandboxed page has an opaque origin: its messages come from `"null"`, and the host posts to it with `"*"`. */
  const OPAQUE_PAGE_ORIGIN = 'null'
- 
+
 -const { t: $t } = useLocalization()
 +const { t: $t, resolvedLocale } = useLocalization()
  const iframeRef = ref<HTMLIFrameElement | null>(null)
  const deliveredBootstrapKey = ref<string | null>(null)
- 
+
 @@ -79,6 +80,15 @@ const emitBridgeError = (message: string): void => {
    emit('bridgeError', message)
  }
- 
+
 +/** Tells this frame's page the language AutoByteus is shown in (autobyteus-1003). */
 +const postLanguage = (): void => {
 +  iframeRef.value?.contentWindow?.postMessage(createApplicationLanguageEnvelope({
@@ -324,7 +324,7 @@ index d79f08dc94..9c2ad64b2f 100644
    if (deliveredBootstrapKey.value === bootstrapKey) {
 @@ -92,6 +102,8 @@ const postBootstrapEnvelope = (envelope: ApplicationHostBootstrapEnvelope): void
    }
- 
+
    try {
 +    // First the language, so the page knows it when it draws its first screen.
 +    postLanguage()
@@ -334,7 +334,7 @@ index d79f08dc94..9c2ad64b2f 100644
 @@ -245,6 +257,11 @@ watch(
    { immediate: true },
  )
- 
+
 +// The page stays as it is when the user switches the language; it is told, also while it is kept out of sight.
 +watch(resolvedLocale, () => {
 +  if (deliveredBootstrapKey.value) postLanguage()
