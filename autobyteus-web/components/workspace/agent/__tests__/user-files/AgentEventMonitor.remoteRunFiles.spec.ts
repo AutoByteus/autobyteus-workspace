@@ -1,7 +1,8 @@
 // autobyteus-471 REQ-003 (CR-001, CR-002): in a run another node runs, a file link and a path attachment of its messages
 // say "This file is on <node>, where this run runs." on the run view's file status line and read nothing; in a run of
-// this node a path attachment opens as before. Pictures follow the same rule (autobyteus-1002). The run view, its feed, the user message with its attachment chips, the
-// Markdown renderer and the lazily created link opener are production implementations, so the real callers decide.
+// this node a path attachment opens as before. Pictures follow the same rule (autobyteus-1002). The run view, its feed,
+// the user message with its attachment chips, the Markdown renderer and the lazily created link opener are production
+// implementations, so the real callers decide.
 // Doubled: the phone-runtime switch, the remote runs (one run on "studio"), the Files panel store and external Apollo.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils';
