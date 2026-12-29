@@ -43,6 +43,7 @@ The four packages always carry the same version. A version records the applicati
 | 0.8.0 | 5 | 7 | 7 | 1 | 1.5.22-beta.3 |
 | 0.9.0 | 5 | 7 | 7 | 1 | 1.5.22-beta.4 |
 | 0.9.1 | 5 | 7 | 7 | 1 | 1.5.22-beta.5 |
+| 0.10.0 | 5 | 7 | 7 | 1 | 1.5.22-beta.6 |
 
 **0.4.1:** The chat panel now shows the result or error of a turn that finishes before the panel connects.
 
@@ -84,6 +85,14 @@ manifest or contract version change.
 refuses it afterwards, for example when the computer was removed while a paired phone watched it in AutoByteus's viewer
 ([Computers](#computers)). An application gets it after a rebuild with this SDK and a reinstall. No manifest or contract
 version change.
+
+**0.10.0:** New: `translations` in `application.json` gives an application's
+[name and description in other languages](#name-and-description-in-other-languages), and `release` puts them into the
+listing entry. AutoByteus 1.5.22-beta.6 is the first that accepts the key; an earlier one refuses a package that
+declares it. Removed: the type `ApplicationLaunchIssueCause` and the field `cause` on a launch issue, so an application
+that uses them no longer compiles. Changed with AutoByteus 1.5.22-beta.6: `requireRunnable` checks only what is saved;
+whether a runtime can run the agent is reported by the start or the first message. No manifest or contract version
+change.
 
 **Upgrading from frontend contract 6 to 7:** Update the SDK packages and devkit together and use an AutoByteus engine that supports contract 7. Set `ui.frontendSdkContractVersion` to `"7"` in `application.json`, rebuild, validate the package and reinstall it. A contract-7 engine rejects a package that still declares `"6"`. If you handle agent events directly, treat `ERROR` as the end of the turn, not as an event followed by completion.
 
@@ -902,9 +911,9 @@ under the optional top-level key `translations` (manifest version `5` is unchang
 **Your page is not translated by this.** Its texts are its own, and the application name it gets when it starts is
 `name` from `application.json`, whatever AutoByteus's language is.
 
-**Versions.** An AutoByteus without this feature refuses a package that declares the key
-(`contains unsupported key 'translations'`), and so do `validate` and `pack` of an older devkit. Declare it only when the
-AutoByteus you require has it. Without the key nothing changes.
+**Versions.** `translations` needs Application SDK 0.10.0 or later and AutoByteus 1.5.22-beta.6 or later. An older
+AutoByteus refuses a package that declares the key (`contains unsupported key 'translations'`), and so do `validate` and
+`pack` of an older devkit. Declare it only when the AutoByteus you require has it. Without the key nothing changes.
 
 ## Required extensions
 
