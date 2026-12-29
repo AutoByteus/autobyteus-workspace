@@ -7,6 +7,7 @@
 | SR-001 | Mixed | Initial baseline and design | N/A | N/A | Approved; design Ready | All | Architecture Design Complete |
 | SR-002 | Evidence decision | API/E2E, API-01 | N/A | Approved; design Ready | Unchanged | DEC-006 | Evidence Decision |
 | SR-003 | Requirements | The user's question in the conversation | N/A | Approved | Approved | AC-008, DEC-007 | One sentence added to the guide's content; behavior unchanged |
+| SR-004 | Design | The user's question in the conversation | N/A | Ready | Ready | DEC-008 | Design confirmed on a new reason; nothing changes |
 
 ## Revision Entries
 
@@ -45,3 +46,10 @@
 - Intended behavior changed: `No`. Code, tests, the architecture review and the source review stay valid
 - Effect: Delivery Engineer adds the sentence in `handoff.md` to the guide in its docs sync
 - Next action: API/E2E resumes
+
+### SR-004 — The separate message, without the compatibility reason
+
+- Phase and classification: evidence-only clarification of the design's rationale
+- Trigger: the user, 2026-12-29: applications are in development and nobody uses them; why not put the language in the start message?
+- Decision: DEC-008. The separate message stays because one message covers the start and each switch
+- Intended behavior, code, tests and earlier reviews: unchanged. No handoff needed
