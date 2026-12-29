@@ -182,7 +182,7 @@ The one Codex program left on the branch is the desktop page's run-settings pick
 - Next recipient from `get_handoff_rules`: `/code_reviewer` (proportional test-code review)
 - Notes:
   - Not tested: Windows; the desktop app's native compile, packaging, signing and clean-image start (API-68-22); a model on a real account and the ChatGPT browser sign-in.
-  - **The base has moved since the handoff.** `origin/personal` is at `a76b79f826`, 75 commits past `aae0b37b50`. Both sides changed `TEST-CATALOG.md`, the SDK contracts' `src/index.ts`, two module documents, `docs/design-cases.md` and, with this round's tests, `mobile-shell-probe.mjs`. A trial merge of `HEAD` (before this round's commit) has one conflict, in `docs/design-cases.md`. Nothing in this report ran on a merged tree.
+  - **The base has moved since the handoff.** `origin/personal` is at `a76b79f826`, 75 commits past `aae0b37b50`. Both sides changed `TEST-CATALOG.md`, the SDK contracts' `src/index.ts`, two module documents, `docs/design-cases.md` and, with this round's tests, `mobile-shell-probe.mjs`. A trial merge of the committed branch (`d0d6312166`) has one conflict, in `docs/design-cases.md`; the other shared files merge automatically. Nothing in this report ran on a merged tree.
   - Follow-ups (`follow-ups.md`): FU-001 (code reviewer); FU-002 (a rule in `others` is red on the base; already with the Project Task Manager); FU-003 (new, not urgent: the signed-out card on an application's run page has no button).
   - CR-001 (Low, documents and one comment) is left for delivery's documentation sync.
   - The desktop application page still reads the runtime's model list for its run-settings pickers (outside this ticket by its Scope Guardrail); Enter does not wait for it.
