@@ -1,9 +1,9 @@
 // Files attached to a conversation open on the phone, and every explicit open of a file shows its current content
 // (autobyteus-450). Cases of `pnpm -C autobyteus-web test:e2e:mobile-shell`, run by `mobile-shell-probe.mjs` after all its
-// other cases (`--cases=MSP-28,MSP-29,MSP-30,MSP-31,MSP-37,MSP-89,MSP-90,MSP-1002-1,MSP-1002-2` runs only these). MSP-89 and MSP-90 need ffmpeg
+// other cases (`--cases=MSP-28,MSP-29,MSP-30,MSP-31,MSP-37,MSP-89,MSP-90,MSP-1002-1,MSP-1002-2,MSP-1002-3` runs only these). MSP-89 and MSP-90 need ffmpeg
 // (`FFMPEG` names it) for their synthetic media.
 //
-// Stack of MSP-28…30, MSP-89 and MSP-1002-1 (owned by these cases, removed at their end, inside the probe's temp root):
+// Stack of MSP-28…30, MSP-89, MSP-1002-1 and MSP-1002-3 (owned by these cases, removed at their end, inside the probe's temp root):
 // - epsilon and its peer zeta, two more nodes from this worktree's `autobyteus-server-ts/dist/app.js` with the probe's owner
 //   credential, on the scripted AGY CLI (`linked_skills`: `ECHO_INPUT <text>` answers `ECHO:"<text>"`, so an agent message
 //   can carry Markdown links to absolute paths; `CALL_TOOL:{…}` calls the real tool). On epsilon a "Content Creator" run
@@ -70,7 +70,11 @@
 //                  is not moved. The run on zeta names a path that also exists on epsilon: nothing is read for it.
 //   MSP-1002-2 autobyteus-1002 AC-002  A desktop window (`nuxt dev` against alpha, as MSP-37; it stands in for a window on
 //                  another node and for a browser): the images of an answer show through the same route.
+//   MSP-1002-3 autobyteus-1002 AC-004…AC-006  On the phone, 8 Mbit/s: an answer a scripted model writes for about 9 s names
+//                  two images. The first shows while the text is still coming; a shown image is in every later frame and is
+//                  read once; the feed stays at its latest message.
 import fs from 'node:fs/promises';
+import http from 'node:http';
 import path from 'node:path';
 import zlib from 'node:zlib';
 import { execFileSync } from 'node:child_process';
@@ -162,7 +166,7 @@ export const runFileOpenCases = async (probe) => {
     page.on('requestfailed', request => evidence.failedRequests.push({ case: caseOf(), label, url: redact(request.url()), error: request.failure()?.errorText ?? null }));
   };
 
-  if (['MSP-1002-1', 'MSP-28', 'MSP-29', 'MSP-30', 'MSP-89', 'MSP-91', 'MSP-92'].some(wants)) {
+  if (['MSP-1002-1', 'MSP-1002-3', 'MSP-28', 'MSP-29', 'MSP-30', 'MSP-89', 'MSP-91', 'MSP-92'].some(wants)) {
     const [epsilon, zeta] = await Promise.all([serverAt('epsilon', await freePort(), { AGY_FAKE_CASE: 'linked_skills' }), serverAt('zeta', await freePort(), { AGY_FAKE_CASE: 'linked_skills' })]);
     const phoneOrigin = `http://${PHONE_HOST}:${epsilon.port}`;
     let phoneBrowser = null;
@@ -371,6 +375,20 @@ export const runFileOpenCases = async (probe) => {
         return details;
       });
 
+      /**
+       * Records where the feed stands at each change of its height, in the page and before the browser paints it. A read
+       * from outside can fall between an image's load and that moment, a state no reader sees.
+       */
+      const recordFeed = () => conv.evaluate((el) => {
+        const feed = el.querySelector('[data-testid="agent-conversation-feed"]');
+        globalThis.feedRecord1002 = [];
+        new ResizeObserver(() => globalThis.feedRecord1002.push({
+          shown: [...feed.querySelectorAll('.markdown-body img')].filter((img) => img.naturalWidth === 900).length,
+          fromBottom: Math.round(feed.scrollHeight - feed.scrollTop - feed.clientHeight),
+        })).observe(feed.firstElementChild);
+      });
+      const slow = async (session, on) => session.send('Network.emulateNetworkConditions', { offline: false, latency: on ? 80 : 0, downloadThroughput: on ? 1_000_000 : -1, uploadThroughput: on ? 1_000_000 : -1 }); // 8 Mbit/s
+
       await runCase('MSP-1002-1', async () => {
         currentCase = 'MSP-1002-1';
         const dir = path.join(epsilon.dataDir, '..', 'images-1002');
@@ -409,20 +427,6 @@ export const runFileOpenCases = async (probe) => {
             await sleep(100);
           }
         };
-        /**
-         * Records where the feed stands at each change of its height, in the page and before the browser paints it. A read
-         * from outside can fall between an image's load and that moment, a state no reader sees.
-         */
-        const recordFeed = () => conv.evaluate((el) => {
-          const feed = el.querySelector('[data-testid="agent-conversation-feed"]');
-          globalThis.feedRecord1002 = [];
-          new ResizeObserver(() => globalThis.feedRecord1002.push({
-            shown: [...feed.querySelectorAll('.markdown-body img')].filter((img) => img.naturalWidth === 900).length,
-            fromBottom: Math.round(feed.scrollHeight - feed.scrollTop - feed.clientHeight),
-          })).observe(feed.firstElementChild);
-        });
-        const slow = async (session, on) => session.send('Network.emulateNetworkConditions', { offline: false, latency: on ? 80 : 0, downloadThroughput: on ? 1_000_000 : -1, uploadThroughput: on ? 1_000_000 : -1 }); // 8 Mbit/s
-
         await toList();
         const cdp = await page.context().newCDPSession(page);
         await slow(cdp, true);
@@ -483,6 +487,77 @@ export const runFileOpenCases = async (probe) => {
         assert(gone.width === 0 && gone.src === null && gone.error === 'load-failed', 'AC-008 the missing image between them shows its icon and name', details);
         assert(remote.width === 0 && remote.src === null && remote.error === 'other-node' && remoteReads.length === 0, 'AC-009 an image of a run on another node is not read from this one', details);
         return details;
+      });
+
+      await runCase('MSP-1002-3', async () => {
+        currentCase = 'MSP-1002-3';
+        const dir = path.join(epsilon.dataDir, '..', 'images-1002-live');
+        await fs.mkdir(dir, { recursive: true });
+        const image = { LiveOne: path.join(dir, 'one.png'), LiveTwo: path.join(dir, 'two.png') };
+        for (const target of Object.values(image)) await fs.writeFile(target, noisePng(900, 600));
+        // A scripted model that writes for about 9 s: an image early, an image in the middle, text in between and after.
+        const words = (count) => Array.from({ length: count }, (_, index) => `word ${index} of the answer. `);
+        const parts = ['LIVE-1002 begins.\n\n', `![LiveOne](${image.LiveOne})\n\n`, ...words(45), `\n\n![LiveTwo](${image.LiveTwo})\n\n`, ...words(45), '\n\nLIVE-1002 ends.'];
+        const model = http.createServer(async (request, response) => {
+          for await (const chunk of request) void chunk;
+          if (request.url.endsWith('/models')) { response.setHeader('content-type', 'application/json'); response.end(JSON.stringify({ object: 'list', data: [{ id: 'live-1002', object: 'model' }] })); return; }
+          const send = (choices, usage) => response.write(`data: ${JSON.stringify({ id: 'live-1002', object: 'chat.completion.chunk', created: 1, model: 'live-1002', choices, ...(usage ? { usage } : {}) })}\n\n`);
+          response.setHeader('content-type', 'text/event-stream');
+          for (const content of parts) { send([{ index: 0, delta: { role: 'assistant', content }, finish_reason: null }]); await sleep(100); }
+          send([{ index: 0, delta: {}, finish_reason: 'stop' }]);
+          send([], { prompt_tokens: 1, completion_tokens: 1, total_tokens: 2 });
+          response.end('data: [DONE]\n\n');
+        });
+        await new Promise((resolve) => model.listen(0, '127.0.0.1', resolve));
+        const cdp = await page.context().newCDPSession(page);
+        try {
+          await epsilon.gql('mutation($i:CustomProviderInputObject!){createCustomProvider(input:$i){apiKeyConfigured}}', { i: { name: 'Live 1002', baseUrl: `http://127.0.0.1:${model.address().port}/v1`, apiKey: 'none' } });
+          const catalogs = (await epsilon.gql('query{providerModelCatalogSnapshots(runtimeKind:"autobyteus"){llmModels{modelIdentifier}}}')).providerModelCatalogSnapshots;
+          const llmModelIdentifier = catalogs.flatMap((catalog) => catalog.llmModels).map((entry) => entry.modelIdentifier).find((id) => id.includes('live-1002'));
+          assert(llmModelIdentifier, 'the scripted model is listed');
+          const created = (await epsilon.gql('mutation($i:CreateAgentRunInput!){createAgentRun(input:$i){success message runId}}', { i: { agentDefinitionId: creatorDef, workspaceRootPath: workspace, autoExecuteTools: true, runtimeKind: 'autobyteus', llmModelIdentifier } })).createAgentRun;
+          assert(created.success, created.message);
+          await toList();
+          const row = page.locator(`[data-testid="mobile-run-row-agent:${created.runId}"]`);
+          await row.waitFor({ timeout: 30_000 });
+          await row.locator('[data-testid="mobile-run-open"]').click();
+          await conv.locator('[data-testid="agent-conversation-feed"]').waitFor({ timeout: 30_000 });
+          await recordFeed();
+          // Every frame from here to the end of the answer: the images laid out in it, and whether text is still coming.
+          await conv.evaluate((el) => {
+            globalThis.frames1002 = [];
+            const frame = () => {
+              const feed = el.querySelector('[data-testid="agent-conversation-feed"]');
+              if (!feed) return;
+              const laidOut = [...feed.querySelectorAll('.markdown-body img')].filter((img) => img.offsetHeight > 100).map((img) => img.alt);
+              globalThis.frames1002.push({ laidOut, ended: feed.innerText.includes('LIVE-1002 ends.') });
+              requestAnimationFrame(frame);
+            };
+            requestAnimationFrame(frame);
+          });
+          await slow(cdp, true);
+          const from = Date.now();
+          await sendOver(epsilon, created.runId, 'Write the live answer.');
+          await conv.getByText('LIVE-1002 ends.').waitFor({ timeout: 60_000 });
+          await waitFor('both images', async () => (await conv.evaluate(() => globalThis.frames1002.at(-1).laidOut.length)) === 2, 30_000);
+          await sleep(500);
+          const frames = await conv.evaluate(() => globalThis.frames1002);
+          const feedRecord = await conv.evaluate(() => globalThis.feedRecord1002);
+          const requests = netSince(from).filter((entry) => entry.type === 'image' || /\/node-files\//.test(entry.path)).map(({ path: address, status, keyInHeader, keyInUrl }) => ({ address, status, keyInHeader, keyInUrl }));
+          await shot(page, 'MSP-1002-3-live');
+          const seenFrom = Object.keys(image).map((name) => frames.findIndex((entry) => entry.laidOut.includes(name)));
+          const details = { frames: frames.length, seenFrom, endedAt: frames.findIndex((entry) => entry.ended), requests, heightChanges: feedRecord.length, farthestFromBottom: Math.max(...feedRecord.map((entry) => entry.fromBottom)),
+            framesWithoutAShownImage: Object.keys(image).map((name, index) => frames.slice(seenFrom[index]).filter((entry) => !entry.laidOut.includes(name)).length) };
+          assert(seenFrom[0] >= 0 && seenFrom[0] < details.endedAt, 'AC-005 the first image shows while the answer is still being written', details);
+          assert(details.framesWithoutAShownImage.every((count) => count === 0), 'AC-004, AC-005 a shown image is in every later frame', details);
+          assert(requests.length === 2 && requests.every((entry) => entry.status === 200 && entry.keyInHeader && !entry.keyInUrl), 'AC-005 each image is read once', details);
+          assert(details.heightChanges > 10 && details.farthestFromBottom <= 40, 'AC-006 the feed stays at its latest message while text and images arrive', details);
+          return details;
+        } finally {
+          await slow(cdp, false);
+          model.close();
+          model.closeAllConnections();
+        }
       });
 
       await runCase('MSP-30', async () => {
