@@ -252,6 +252,9 @@
 //                  query, WebSocket and notifications), start on tap, Reload page, setup from the phone and from the computer,
 //                  a stop on the computer, node restarts, outside links, the iPad split, and the phone's removal:
 //                  `mobile-applications-781-cases.mjs` (its own node apps781, after 738's cases; about 4 minutes).
+//   MSP-68-1,2    autobyteus-68  Opening an application asks no agent runtime: with a `codex` that never answers it opens and
+//                  `codex` is never started; with Codex signed out its row has no "Not set up" and it opens:
+//                  `mobile-applications-68-cases.mjs` (its own node apps68, after 781's cases; about 2 minutes).
 //   MSP-816-2     Older, newer and damaged files on their own node: name and reason only.
 //   MSP-816-1     Two refused listing installs on their own node: name and reason only, no listing request or launch.
 //   MSP-72-1 autobyteus-72 AC-008, AC-009  An application that requires extensions: it opens, its page reads them,
@@ -346,6 +349,7 @@ import { runPersonAvatarPeerCases } from './mobile-person-avatar-cases.mjs';
 import { runRunReachability738Cases } from './mobile-run-reachability-738-cases.mjs';
 // MSP-781-1..8 (autobyteus-781): Applications on the phone (its own node apps781).
 import { runMobileApplications781Cases } from './mobile-applications-781-cases.mjs';
+import { runMobileApplications68Cases } from './mobile-applications-68-cases.mjs';
 // MSP-789-1..2 (autobyteus-789): phone Configure, run by the 781 module on its stack (imported here for the case-ID check).
 import { MOBILE_APPLICATIONS_789_CASE_IDS } from './mobile-applications-789-cases.mjs';
 // MSP-39-1 (autobyteus-39): dictation in an application's agent chat, run by the 781 module too (for the case-ID check).
@@ -2883,6 +2887,7 @@ const runCases = async () => {
   await runMobileApplications98Cases({ runCase, serverAt, freePort, chromium, executablePath, outputDir, evidence, waitFor, assert, sleep, redact });
   await runAccountsCases({ runCase, serverAt, freePort, chromium, executablePath, outputDir, evidence, selected, sleep, waitFor, assert, redact, root });
   await runMobileApplications781Cases({ runCase, serverAt, freePort, chromium, executablePath, outputDir, evidence, selected, sleep, waitFor, assert, redact });
+  await runMobileApplications68Cases({ runCase, serverAt, freePort, chromium, executablePath, outputDir, selected, sleep, waitFor, assert });
   await runMobileApplications986Cases({ runCase, serverAt, freePort, chromium, executablePath, outputDir, evidence, selected, sleep, waitFor, assert, redact });
 
   await runCase('MSP-32', async () => {

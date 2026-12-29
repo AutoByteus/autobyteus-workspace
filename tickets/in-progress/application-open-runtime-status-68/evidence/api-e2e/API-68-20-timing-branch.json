@@ -1,0 +1,140 @@
+{
+  "checkout": "autobyteus-68-application-open-runtime-status",
+  "startedAt": "2026-12-29T12:08:03.708Z",
+  "capMs": 150000,
+  "modes": {
+    "now": {
+      "nodeStartMs": 3029,
+      "phone": {
+        "requests": {
+          "setupView": [
+            {
+              "ms": 16,
+              "status": 200
+            }
+          ],
+          "ensureReady": [
+            {
+              "ms": 100,
+              "status": 200
+            }
+          ]
+        },
+        "tapToPageOpenMs": 231,
+        "screenAtEnd": "ApplicationsOpen Phone"
+      },
+      "desktop": {
+        "requests": {
+          "setupView": [
+            {
+              "ms": 34,
+              "status": 200
+            }
+          ],
+          "ensureReady": [
+            {
+              "ms": 99,
+              "status": 200
+            }
+          ]
+        },
+        "pageToSetupShownMs": 2366,
+        "pageToEnterOnMs": 2374,
+        "enterToApplicationMs": 179,
+        "wallMs": 2645
+      },
+      "codexStartsInMeasuredRun": [
+        "app-server -c agents.enabled=false"
+      ]
+    },
+    "slow": {
+      "nodeStartMs": 3037,
+      "phone": {
+        "requests": {
+          "setupView": [
+            {
+              "ms": 9,
+              "status": 200
+            }
+          ],
+          "ensureReady": [
+            {
+              "ms": 102,
+              "status": 200
+            }
+          ]
+        },
+        "tapToPageOpenMs": 247,
+        "screenAtEnd": "ApplicationsOpen Phone"
+      },
+      "desktop": {
+        "requests": {
+          "setupView": [
+            {
+              "ms": 38,
+              "status": 200
+            }
+          ],
+          "ensureReady": [
+            {
+              "ms": 104,
+              "status": 200
+            }
+          ]
+        },
+        "pageToSetupShownMs": 2376,
+        "pageToEnterOnMs": 2386,
+        "enterToApplicationMs": 202,
+        "wallMs": 2695
+      },
+      "codexStartsInMeasuredRun": [
+        "app-server -c agents.enabled=false"
+      ]
+    },
+    "never": {
+      "nodeStartMs": 3275,
+      "phone": {
+        "requests": {
+          "setupView": [
+            {
+              "ms": 14,
+              "status": 200
+            }
+          ],
+          "ensureReady": [
+            {
+              "ms": 98,
+              "status": 200
+            }
+          ]
+        },
+        "tapToPageOpenMs": 243,
+        "screenAtEnd": "ApplicationsOpen Phone"
+      },
+      "desktop": {
+        "requests": {
+          "setupView": [
+            {
+              "ms": 35,
+              "status": 200
+            }
+          ],
+          "ensureReady": [
+            {
+              "ms": 97,
+              "status": 200
+            }
+          ]
+        },
+        "pageToSetupShownMs": 2238,
+        "pageToEnterOnMs": 2248,
+        "enterToApplicationMs": 172,
+        "wallMs": 2500
+      },
+      "codexStartsInMeasuredRun": [
+        "app-server -c agents.enabled=false"
+      ]
+    }
+  },
+  "finishedAt": "2026-12-29T12:08:57.282Z"
+}

@@ -142,7 +142,7 @@ export const PHONE_PROBE_APPLICATIONS = [
  * "Not set up" and choosing a model on the phone fixes it. A model the runtime doesn't list no longer does that: no runtime
  * is asked before an agent starts (autobyteus-68).
  */
-const makeSavedTeamChoiceUnreadable = async ({ node, applicationId, localId }) => {
+export const makeSavedTeamChoiceUnreadable = async ({ node, applicationId, localId }) => {
   const saved = await node.rest('PUT', `/applications/${encodeURIComponent(applicationId)}/execution-resource-configurations/probeTeam`,
     { launchOverride: { kind: 'AGENT_TEAM', defaults: { runtimeKind: 'antigravity_cli', llmModelIdentifier: MODEL }, memberProfiles: [] } });
   if (saved.status !== 200) throw new Error(`no saved choice for ${localId}: ${JSON.stringify(saved)}`);
@@ -167,7 +167,7 @@ export const importPhoneProbeApplications = async ({ gql, packagesRoot, linkUrl,
   const before = new Set((await gql('query{listApplications{id}}')).listApplications.map(app => app.id));
   for (const spec of specs) {
     await fs.writeFile(pageFile, spec.page ?? pageSource(linkUrl));
-    const pkg = buildConfigurationProbePackage({ destination: path.join(packagesRoot, spec.localId), applicationId: spec.localId, fields: spec.fields, ...(spec.model ? { model: spec.model } : {}) });
+    const pkg = buildConfigurationProbePackage({ destination: path.join(packagesRoot, spec.localId), applicationId: spec.localId, fields: spec.fields, ...(spec.model ? { model: spec.model } : {}), ...(spec.runtimeKind ? { runtimeKind: spec.runtimeKind } : {}) });
     const manifest = JSON.parse(await fs.readFile(pkg.manifestPath, 'utf8'));
     await fs.writeFile(pkg.manifestPath, `${JSON.stringify({ ...manifest, name: spec.name, description: `${spec.name}: a test application of the phone probe (autobyteus-781).`,
       ...(spec.requiredExtensions ? { requiredExtensions: spec.requiredExtensions } : {}) }, null, 2)}\n`);

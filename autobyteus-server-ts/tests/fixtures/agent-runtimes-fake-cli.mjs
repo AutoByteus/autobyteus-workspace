@@ -26,6 +26,7 @@
 //   codex-turn                   inProgress (a turn runs until it is stopped) | complete (each turn ends at once,
 //                                with no output, as a real turn ends) | held (it ends as complete once
 //                                release-turn=complete)                                             (default inProgress)
+//   codex-reply                  text a completing turn answers with, as one assistant message (default: no output)
 //   <account file>-used          Codex and Claude: an account's own used percent of its first limit, in place of the
 //                                recorded one (`<account file>`: <runtime>-account, or -account-<added id>)
 //   grok-turn / agy-turn         complete or inProgress; agy also held, and background (the turn ends, its background
@@ -240,6 +241,13 @@ const codexAppServer = () => {
           const threadId = message.params?.threadId;
           const turnId = result.turn.id;
           const complete = () => {
+            const reply = state("codex-reply", "");
+            if (reply) {
+              const item = { type: "agentMessage", id: `${turnId}-reply`, text: reply };
+              send({ method: "item/started", params: { threadId, turnId, item: { ...item, text: "" } } });
+              send({ method: "item/agentMessage/delta", params: { threadId, turnId, itemId: item.id, delta: reply } });
+              send({ method: "item/completed", params: { threadId, turnId, item } });
+            }
             send({ method: "thread/status/changed", params: { threadId, status: { type: "idle" } } });
             send({ method: "turn/completed", params: { threadId, turn: { id: turnId, status: "completed", error: null } } });
           };

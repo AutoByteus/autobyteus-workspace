@@ -21,6 +21,8 @@
 //   S06 (autobyteus-68 AC-004, AC-010) a saved choice the node can no longer read: the notice names the team, offers
 //       Reset to defaults / Save and nothing else (no button or link in it), in English and in Chinese; Enter is off.
 //       Reset to defaults: the notice goes and Enter is on.
+//   S07 (autobyteus-68 AC-002) `codex` never answers: Enter is on within 1 s of the setup being shown, Enter opens the
+//       application. (The page's run-settings pickers do read the runtime's model list; Enter does not wait for them.)
 // "Not available for this model" (a model without Thinking): every scripted Codex model has Thinking, so
 // RunSettingsCard.spec covers that row.
 //
@@ -531,6 +533,38 @@ try {
     return { english, chinese };
   });
 
+  await kase('S07', 'Codex never answers: Enter on within 1 s of the setup, Enter opens the application (autobyteus-68 AC-002)', async () => {
+    // From here `codex` is a program that records its start and never answers.
+    const silentStarts = path.join(ownedRoot, 'silent-starts.log');
+    const silent = path.join(fakeBin, 'silent');
+    await fs.writeFile(silent, `#!/bin/sh\necho "$$ $*" >> '${silentStarts}'\nexec sleep 600\n`, { mode: 0o755 });
+    await fs.rm(path.join(fakeBin, 'codex'));
+    await fs.symlink(silent, path.join(fakeBin, 'codex'));
+    // The fixture first: the `codex` on the node's path now answers nothing.
+    let answered = true;
+    try { execFileSync(path.join(fakeBin, 'codex'), ['--version'], { timeout: 1_500, stdio: 'ignore' }); } catch (error) { answered = error.code !== 'ETIMEDOUT'; }
+    assert(!answered, 'the stand-in codex never answers');
+    await fs.rm(silentStarts, { force: true });
+    await resetSaved();
+    const shownAt = async (find) => (await page.waitForFunction(find, null, { polling: 'raf', timeout: timeoutMs })).jsonValue();
+    await page.goto(`${frontendUrl}/applications/${encodedId}`, { waitUntil: 'domcontentloaded', timeout: timeoutMs });
+    const setupShown = await shownAt(() => (document.querySelector('[data-testid="application-team-run-settings"]') ? performance.now() : null));
+    const enterOn = await shownAt(() => {
+      const button = document.querySelector('[data-testid="application-page-enter"]');
+      return button && !button.disabled ? performance.now() : null;
+    });
+    const enterOnAfterSetupMs = Math.round(enterOn - setupShown);
+    assert(enterOnAfterSetupMs <= 1000, 'Enter is on within 1 s of the setup being shown', { enterOnAfterSetupMs });
+    await shot('S07-silent-codex-enter-on');
+    await page.locator(tid('application-page-enter')).click();
+    await page.locator(tid('application-full-mode')).waitFor({ timeout: timeoutMs });
+    await shot('S07-silent-codex-entered');
+    // The page's run-settings pickers read the runtime's model list (outside this requirement): recorded, not asserted.
+    // Enter did not wait for those reads, which this `codex` never answers.
+    const pickerStarts = (await fs.readFile(silentStarts, 'utf8').catch(() => '')).split('\n').filter(Boolean).map(line => line.replace(/^\d+ /, ''));
+    return { enterOnAfterSetupMs, silentCodexStartedByThePickers: pickerStarts };
+  });
+
   phase = 'finish';
   evidence.unexpectedBrowserErrors = evidence.browserErrors;
   assert(evidence.browserErrors.length === 0, 'browser errors', evidence.browserErrors);
@@ -560,6 +594,12 @@ try {
       if (!command.includes(ownedRoot) && !command.includes(FAKE_CLI)) continue;
       evidence.cleanup.fakeAppServers.leftRunning.push(Number(pid));
       try { process.kill(Number(pid), 'SIGKILL'); } catch { /* gone meanwhile */ }
+    }
+    // A silent `codex` (S07) still waiting is the probe's own: its recorded pid is stopped.
+    for (const line of (await fs.readFile(path.join(ownedRoot, 'silent-starts.log'), 'utf8').catch(() => '')).split('\n').filter(Boolean)) {
+      const pid = Number(line.split(' ')[0]);
+      const command = await fs.readFile(`/proc/${pid}/cmdline`, 'utf8').catch(() => '');
+      if (command.startsWith('sleep\u0000600')) try { process.kill(pid, 'SIGKILL'); } catch { /* gone meanwhile */ }
     }
     try { await fs.rm(ownedRoot, { recursive: true, force: true }); evidence.cleanup.tempRoot = 'removed'; }
     catch (error) { evidence.cleanup.tempRootError = error.message; }
