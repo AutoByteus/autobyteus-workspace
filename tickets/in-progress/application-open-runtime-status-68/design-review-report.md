@@ -5,16 +5,16 @@
 - Upstream Requirements Doc: `requirements-doc.md` (SR-001)
 - Upstream Investigation Notes: `investigation-notes.md`
 - Upstream Solution Revision Record: `solution-revision-record.md`
-- Reviewed Design Spec: `design-spec.md` (SR-002, commit 8fba2ec491)
-- Supplemental Task Artifacts Reviewed: `probes/open-timing.mts`, `probes/slow-codex.mjs`, `evidence/baseline-server.json`; Case 92 in `docs/design-cases.md`
-- Relevant Solution Revision IDs: SR-001, SR-002
+- Reviewed Design Spec: `design-spec.md` (SR-003, commit 413383e58d)
+- Supplemental Task Artifacts Reviewed: `probes/open-timing.mts`, `probes/slow-codex.mjs`, `probes/reading-rules.mjs`, `probes/silent-claude-with-end.mjs`, `evidence/baseline-server.json`, `evidence/design-revision-checks.txt`; Cases 92 and 93 in `docs/design-cases.md`
+- Relevant Solution Revision IDs: SR-001, SR-003
 - Architecture Review Revision Record: `architecture-review-revision-record.md`
-- Current Architecture Review Revision ID: ARCH-REV-001
-- Current Review Round: 1
-- Trigger: `Architecture Design Complete` from the Solution Designer
-- Prior Review Round Reviewed: none
-- Latest Authoritative Round: 1
-- Current-State Evidence Basis: the code at the base commit, opened at the cited lines; two own probes and an own run of the import check (`evidence/architecture-review/`)
+- Current Architecture Review Revision ID: ARCH-REV-002
+- Current Review Round: 2
+- Trigger: SR-003, the revision after round 1
+- Prior Review Round Reviewed: 1 (ARCH-REV-001, Fail)
+- Latest Authoritative Round: 2
+- Current-State Evidence Basis: the code at the base commit, opened at the cited lines; own probes, the designer's probes run again, and an own run of the import check with the revised plan (`evidence/architecture-review/`)
 
 Paths: `LC/` = `autobyteus-server-ts/src/application-platform/launch-configuration/`; other server paths are under `autobyteus-server-ts/src/`, web paths under `autobyteus-web/`.
 
@@ -36,15 +36,15 @@ Paths: `LC/` = `autobyteus-server-ts/src/application-platform/launch-configurati
 - Every prospective blocking `Design Impact` finding is traceable: Yes
 - Remaining material ambiguity: none
 - Use cases missing from the design: none
-- Statements about existing code, opened at their lines: they hold, except two. "Refused after the runtime's own limit" (walk, UC-004) is false for Claude, which has no limit (AR-001). "A failed start marks the answer outdated" is not true for teams (AR-004). The reader search for `readiness` was repeated over the whole repository: complete. `slots[].issues` is read by no page: confirmed
+- Statements about existing code, opened at their lines: they hold, except one. "The next start asks anew, and works when the runtime answers again" (walk, UC-004) is false for a local model server (AR-007)
 
 | UC ID | UC Status | Design Alignment With Approved Intent | Trigger / Contract And Current-State Evidence | Has Its Spines; Outcome / Path Coherence | Review Status | Required Action |
 | --- | --- | --- | --- | --- | --- | --- |
 | UC-001 | Changed | Pass | Pass | Pass | Confirmed | none |
-| UC-002 | Changed | Pass | Pass | Fail | Needs Correction | AR-002, AR-003 |
+| UC-002 | Changed | Pass | Pass | Pass | Confirmed | none |
 | UC-003 | Changed | Pass | Pass | Pass | Confirmed | none |
-| UC-004 | Changed | Pass | Pass | Fail | Needs Correction | AR-001, AR-004 |
-| UC-005 | Changed | Pass | Pass | Fail | Needs Correction | AR-001, AR-005 |
+| UC-004 | Changed | Pass | Pass | Fail | Needs Correction | AR-007 |
+| UC-005 | Changed | Pass | Pass | Fail | Needs Correction | AR-007 |
 | UC-006 | Changed | Pass | Pass | Pass | Confirmed | none |
 | UC-007 | Changed | Pass | Pass | Pass | Confirmed | none |
 | UC-008 | Passing through | Pass | Pass | Pass | Confirmed | none |
@@ -57,7 +57,7 @@ The rows to correct are design corrections; the use cases themselves are right.
 
 | Artifact | Purpose Clear? | Linked? | Complete? | Consistent? | Status Clear? | Required Action |
 | --- | --- | --- | --- | --- | --- | --- |
-| `probes/*`, `evidence/baseline-server.json` | Pass | Pass | Pass | Pass | Pass | none; it runs Codex only, see AR-001 |
+| `probes/*`, `evidence/baseline-server.json` | Pass | Pass | Pass | Pass | Pass | none |
 
 ## Task Design Health Assessment Verdict
 
@@ -73,7 +73,7 @@ The rows to correct are design corrections; the use cases themselves are right.
 | Record / Message | Fields: Meaning, Writer, Reader? | Identity And Lifecycle? | Flows Walked, Examples? | Checked Against Reality? | Layers Follow It? | Verdict |
 | --- | --- | --- | --- | --- | --- | --- |
 | `ApplicationLaunchConfigurationView` | Pass | Pass | Pass | Pass | Pass | Pass |
-| `?runtimes=again` | Pass | Pass | Pass | N/A | Pass | Pass |
+| `?runtimes=again\|follow` | Pass | Pass | Pass | N/A | Pass | Pass |
 | 409 `APPLICATION_SETUP_REQUIRED` | Pass | Pass | Pass | Pass | Pass | Pass |
 
 Splitting the two questions into two fields is right. `HOST_CAPABILITY` still stands in `readiness` only in the refusal, and the design says so.
@@ -90,9 +90,9 @@ Splitting the two questions into two fields is right. `HOST_CAPABILITY` still st
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | DS-001 | Primary | Pass | Pass | Pass | Pass | Pass | Pass | N/A | Pass |
 | DS-002 | Primary | Pass | Pass | Pass | Pass | Pass | Pass | N/A | Pass |
-| DS-003 | Return-Event | Pass | Fail | N/A | Pass | Fail | Pass | Pass | Fail (AR-002): the read that follows a check also starts checks |
+| DS-003 | Return-Event | Pass | Pass | N/A | Pass | Pass | Pass | Pass | Pass: a following read begins nothing for a kept answer |
 | DS-004 | Primary | Pass | Pass | N/A | Pass | Pass | Pass | N/A | Pass |
-| DS-005 | Bounded Local | Pass | Pass | N/A | Pass | Pass | Pass | Pass | Pass; its missing end is AR-001 |
+| DS-005 | Bounded Local | Pass | Pass | N/A | Pass | Pass | Pass | Pass | Pass: every question ends, and the reader owns the end |
 
 ## Boundary Encapsulation Verdict
 
@@ -100,7 +100,7 @@ Splitting the two questions into two fields is right. `HOST_CAPABILITY` still st
 | --- | --- | --- | --- | --- | --- |
 | Configuration service | Pass | Pass | Pass | Pass | |
 | Validator | Pass | Pass | Pass | Pass | |
-| Answers | Pass | Pass | Pass | Pass | `markOutdated` for the launch owner is a narrowed type, recorded |
+| Answers | Pass | Pass | Pass | Pass | `markOutdated` reaches the execution profile as a function, given at construction |
 
 ## Existing Capability / Subsystem Reuse Verdict
 
@@ -108,7 +108,8 @@ Splitting the two questions into two fields is right. `HOST_CAPABILITY` still st
 | --- | --- | --- | --- | --- | --- |
 | Kept runtime answers | Pass | Pass | Pass | Pass | Searched again. The status service is filled by its page and has no models; the report service promises fresh reads and reads usage limits; neither exists in the standalone host |
 | Sign-in, account and revision, `holdClient` | Pass | Pass | N/A | Pass | |
-| The end of a question | Fail | Fail | N/A | Fail | `runtime-management/read-deadline.ts` exists for this and is not considered: AR-001 |
+| The end of a question | Pass | Pass | N/A | Pass | `ReadDeadline`, `raceDeadline` |
+| Seeing a failed start | Pass | Pass | Pass | Pass | see "The place of the mark" below |
 
 ## Ownership Overlap Verdict
 
@@ -117,13 +118,14 @@ Splitting the two questions into two fields is right. `HOST_CAPABILITY` still st
 | "is this runtime signed in" | `AgentRuntimeSignInReader`; status rows; answers | separate | Pass | none |
 | "is this model offered" | catalogs; answers | one each | Pass | none |
 | when to ask again | validator | one | Pass | none |
-| "may it be entered" | `readiness`; web gate | one per part | Fail | AR-003: the notice's text needs the whole and gets one part |
+| "may it be entered" | `savedSetupAllowsEntry`; the gate adds drafts and saves | one per question | Pass | none; notice and gate no longer depend on each other in a loop |
+| the end of a question | the reader; the clients for their own requests | one | Pass | none |
 
 ## Dependency Graph Verdict
 
-Module graph: `pnpm check:module-cycles`, type-only imports included, on 8fba2ec491 with own stubs of the planned imports. Exit 0, no new reciprocal folder pair (61 at depth 1, unchanged), one cyclic group grows from 451 to 453 files. This is the design's own result.
+Module graph: `pnpm check:module-cycles`, type-only imports included, on 413383e58d with own stubs of the revised plan. Exit 0, no new reciprocal folder pair, one cyclic group grows from 451 to 453 files. This is the design's own result.
 
-The planned graph is explicit: Pass. Edges have paths and a use; the forbidden ones are listed; collaborators come from the composition root.
+The planned graph is explicit, except one type edge (AR-008, Low). Edges have paths and a use; the forbidden ones are listed; collaborators come from the composition root.
 
 | Common Dependency Break | Adds Or Extends? | Evidence | Cause | Verdict |
 | --- | --- | --- | --- | --- |
@@ -132,17 +134,28 @@ The planned graph is explicit: Pass. Edges have paths and a use; the forbidden o
 | A lower module depending on a higher one | No | — | — | Pass |
 | A boundary bypass | No | — | — | Pass |
 | A hidden dependency | No | `accountForRead` uses the process's accounts, set at start by both hosts (`build-studio-server.ts:123`, `start-standalone-application-host.ts:118`); a missing one throws | — | Pass |
-| An unused or missing edge | No | — | — | Pass |
+| An unused or missing edge | One missing in the table | the profile builder's code example names `AgentRunBackendFactory` | written omission | Pass, AR-008 (Low) |
+| A connection made after construction | No | the answers are built before the execution scope, in `build-application-platform-runtime.ts`; both hosts build through it | — | Pass |
 
 Claims about imports: Pass.
+
+### The place of the mark (AR-004), looked at closely
+
+The execution profile is a better place than the one the finding suggested. Checked in the code:
+
+- Every start of an application's agent takes its factory from the Application profile: `AgentRunManager.beginActivation` is the only caller, and the run's own record decides the profile (`agent-run-manager.ts:145-152`). That holds for a new run, a member's first input, a teammate's message, a restore and a continued run.
+- All backend factories build their preparation with `createBackendPreparation`, a plain object whose methods do not use `this`. The wrapper in the design keeps `cancel` and `release`.
+- `prepare()` answers the same promise when called again. A second mark would change nothing.
+- Normal runs use the General profile and are not touched. The host service and the launch service stay as they are.
+- `onStartFailed` is given at construction; the profile does not import launch configuration. No lookup, no cycle.
 
 ## Interface Boundary Verdict
 
 | Interface | Subject? | Singular? | Identity? | Generic Risk | Verdict |
 | --- | --- | --- | --- | --- | --- |
 | `getSavedLaunchSetup`, the view, `requireRunnableConfiguration`, `checkRuntimeProblems` | Pass | Pass | Pass | Low | Pass |
-| validator `known`, `check`, `askAgain` | Pass | Pass | Pass | Low | Pass |
-| answers, reader | Pass | Pass | Pass | Low | Pass |
+| validator `known(…, reading)`, `check` | Pass | Pass | Pass | Low | Pass |
+| answers, reader, `onStartFailed` | Pass | Pass | Pass | Low | Pass |
 
 Empty indirection check: Pass. Answers hold state; the reader combines four existing readers.
 
@@ -176,7 +189,7 @@ Derived consumers listed with a decision: Pass. Domain words: Pass, with the glo
 
 | Path | Clear? | Folder Matches? | Risk | Verdict | Notes |
 | --- | --- | --- | --- | --- | --- |
-| `LC/application-runtime-{reader,answers}.ts` | Pass | Pass | Low | Pass | |
+| `LC/application-runtime-{reader,answers}.ts`, `application-platform/runtime/create-application-runtime-answers.ts` | Pass | Pass | Low | Pass | |
 
 ## Removal / Decommission Completeness Verdict
 
@@ -201,37 +214,27 @@ Derived consumers listed with a decision: Pass. Domain words: Pass, with the glo
 
 | Topic | Needed? | Clear? | Avoided Shape? | Verdict | Notes |
 | --- | --- | --- | --- | --- | --- |
-| view examples, `needsAsking`, `known` | Yes | Pass | Pass | Pass | |
+| view examples, `mustAsk`, `known`, the ends, the wrapped factories | Yes | Pass | Pass | Pass | |
 
 ## Design Walk Verdict
 
-Fail. My own walk: UC-001, 003, 006 to 010 carry through. UC-004 does not end for a silent Claude (AR-001) and does not mark a team's failed start (AR-004). UC-005 has no rule for what the person sees while the node asks (AR-005). UC-002 with a missing required setting gives a false sentence (AR-003).
+Fail, for one runtime. My own walk: UC-001 to 003 and 006 to 010 carry through. UC-004 and UC-005 carry through for Codex, Claude, Antigravity, Grok and DeepSeek Harness, a silent one, an account switch, an unreadable account file, two entries and a team's members included. For an AutoByteus model of a local model server they do not: a fixed problem is never seen (AR-007).
 
 ## Material Premise Validation
 
-### MP-001 — Claude does not answer the model-list question
+### MP-003 — A local model server is not running when an application asks for its model, and is started afterwards
 
-- Related approved requirement: REQ-006, DEC-006, UC-004 ("or no answer")
-- Relevant use case(s): UC-001, UC-002, UC-004, UC-005
-- Initiating basis kind: System
-- Independent trigger: an agent runtime that does not answer. The requirements name it, and the Task has it from real use (with Codex)
-- Support evidence: UC-004, AC-001; the Task's evidence quoted in the investigation notes
-- Forward path: page or start → validator → answers `ask` → reader → `ModelCatalogService.runtimeModelSelectionCatalog(claude)` → `ClaudeSdkClient.listModels` without a deadline → `withClaudeControlQuery`, whose comment says "Without a deadline … `use` is not bounded here"
-- Consequence: the question never ends; run with the real SDK and a CLI that never answers: still waiting after 300 s
+- Related approved requirement: REQ-005, REQ-007, UC-004, UC-005, DEC-003
+- Relevant use case(s): UC-004, UC-005
+- Initiating basis kind: User
+- Independent trigger: a person uses a model of Ollama or LM Studio for an application, opens it before that program runs, reads the notice, starts the program and presses "Check again"
+- Support evidence: Ollama and LM Studio are AutoByteus's own on-demand providers; the design has them in its table of ends and in its walk
+- Forward path: page or start → validator → answers `ask` → reader → current-model policy → `ModelAvailabilityService.ensureModelAvailable` → `ModelCatalogService.ensureProviderModelCatalog` → `DynamicModelSourceLifecycle.ensure(spec, false)`, which returns the earlier attempt's result, or the request still open
+- Consequence: run with the server's own services, no request is sent any more (`evidence/architecture-review/results.txt`, round 2)
 - Reachability: Reachable
-- Response: AR-001
+- Response: AR-007
 
-### MP-002 — Two of an application's runtimes have a problem at the same time
-
-- Related approved requirement: REQ-004, REQ-007, UC-002
-- Relevant use case(s): UC-002, UC-005
-- Initiating basis kind: System
-- Independent trigger: a team whose members use two runtimes (Configure offers a runtime per member), and one cause, such as no network, or one runtime silent while the other is simply not signed in
-- Support evidence: Configure's member profiles; the ticket's silent runtime
-- Forward path: page open → `known()` starts both → the short reads call `known()` again every 2 s → an answer with a problem older than 10 s is asked anew while the other still runs
-- Consequence: measured in a simulation of the written rules, see AR-002
-- Reachability: Reachable
-- Response: AR-002
+MP-001 (a silent Claude) and MP-002 (two runtimes with a problem) of round 1 are answered by the design; see the revision record.
 
 ## Unresolved Approved-Behavior Or Current-State Gaps
 
@@ -239,61 +242,31 @@ None.
 
 ## Review Decision
 
-**Fail** (Design Impact). The split of the saved setup from the runtimes' answers is right, and so are the contract, the owners and the dependencies. One question can stay open for ever and then blocks everybody; four rules are missing or wrong.
+**Fail** (Design Impact). All six findings of round 1 are resolved. One new finding is `Medium`: for a model of a local model server the design promises, and demands a test for, something the code it leaves alone does not do. One is `Low`.
 
 ## Findings
 
-### AR-001 — A question to Claude has no end, and everybody then joins it
-
-- Type: Design Impact; severity High; category 11
-- Protects: REQ-006, UC-004, UC-005, DEC-006; scope status: Within Approved Scope; changes approved behavior: No
-- Problem: one question at a time is joined by all later callers, and only its end frees the place. Claude's model list has no limit when no deadline is given (`runtime-management/claude/client/claude-sdk-control-query.ts:25-29`, `claude-sdk-client.ts:166-184`). Once Claude does not answer one time, every start of an agent on Claude, in every application, waits for ever; Check again joins the same question; the pages read every 2 s without end. Only a restart of AutoByteus, a switch of the account or a new sign-in helps. Today the next try asks anew and works, so the change turns a passing fault into a lasting one.
-- Evidence: MP-001; `evidence/architecture-review/silent-claude-probe.mjs`, still waiting after 300 s. The design's walk says "refused after the runtime's own limit"; there is none here. The ticket's probe and AC-001 use a scripted Codex, which has a limit (120 s), so they would not show it.
-- Required update: every question ends. Name its owner (the reader) and write down the end for each runtime kind and for an AutoByteus model whose provider's list is loaded on demand. Where a reader has its own limit it stays; where it has none, the reader gives one. `ReadDeadline` (`runtime-management/read-deadline.ts`) is made for this: `runtimeModelSelectionCatalog(…, { deadline })` and the sign-in reader already take it, so the Claude client does not change. An ended question is an answer like any other failure ("could not be read"). Correct the UC-004 walk, and add a test with a Claude that never answers: the first start is refused, the next start asks anew.
-- Proportionate because: it is one bound at the one place that asks, with an existing mechanism.
-- Recipient: Solution Designer
-
-### AR-002 — The reads that follow a check start new checks
-
-- Type: Design Impact; severity Medium; category 3
-- Protects: REQ-007 ("follow a check that is running"), REQ-004, UC-002, UC-005; Within Approved Scope; changes approved behavior: No
-- Problem: `known()` both answers and starts questions, and the page's short read is the same call. The 10 s rule stops the circle for one runtime only. With two, the one that is finished gets asked again while the other still runs. Simulated with the limits in the code: Codex silent and another runtime signed out, 11 asks of the second in 2 minutes, each starting processes; Codex and Grok both silent, 15 minutes until `DONE`, 7 and 9 asks. This is the repeated asking the ticket removes, and the risk table says it cannot happen.
-- Second cause, same effect: when the account file cannot be read, `accountForRead` throws, so the answer has no identity and is not kept. Each read then finds nothing kept, asks, and says `RUNNING`: the page reads for ever and never shows the problem. The walk row "account file unreadable: Fixed" does not hold.
-- Evidence: MP-002; `evidence/architecture-review/short-reads-simulation.mjs` and `results.txt`; `runtime-accounts-file.ts` (an unreadable file is a state the product has, `accountsMode` "UNREADABLE")
-- Required update: decide that only an opening, a start and Check again begin a question because of age or a problem. A read that follows a check begins one only when nothing is kept (after a switch of the account). The composable drives, in this order: first read, then following reads until `DONE`; the read says which of the two it is. Then look whether the 10 s rule is still needed for anything. And say how the unreadable account's answer is kept, for example under one fixed identity of its own.
-- Recipient: Solution Designer
-
-### AR-003 — "You can enter {app}" can be shown while the application cannot be entered
-
-- Type: Design Impact; severity Medium; category 5
-- Protects: REQ-007, REQ-002, AC-010, and the UI requirement "When the application itself cannot be entered, title, effect and the reason under Enter stay as today"; Within Approved Scope; changes approved behavior: No
-- Problem: the notice is built from `readiness` and `runtimeProblems`. A missing required setting is in neither; it is in the application's own configuration, which only the gate knows (`utils/application/applicationSetupGate.ts:101`). A freshly installed application with a required key missing and a runtime that is not signed in is an ordinary first opening: `readiness` is `RUNNABLE`, so the page says "You can enter {app} and see what it has saved" while Enter is off. The notice cannot ask the gate either, because the gate takes its reason from the notice (`notRunnableReason`).
-- Required update: name the one owner of "can the application itself be entered" for the notice's title and effect (package, saved choice, required settings), and give its result to the notice without a loop with the gate. Say what unsaved changes mean for the text, because the notice's own fix "choose another" makes some. Do it for the desktop, Configure and the phone's Configure, and add a test with a missing required setting and a signed-out runtime together.
-- Recipient: Solution Designer
-
-### AR-004 — A team's failed start does not mark the answer outdated
+### AR-007 — A local model server is never asked again after a failed or lost ask
 
 - Type: Design Impact; severity Medium; category 11
-- Protects: REQ-005 ("and after a failed agent start"), UC-004; Within Approved Scope; changes approved behavior: No
-- Problem: the mark is set after a failed `startAgent` or `startTeam` in `ApplicationRunBindingLaunchService`. Creating a team starts none of its members: each starts at its first input (`agent-team-execution/local/flat-team-execution-factory.ts:78-79`). That input is sent afterwards by the host service (`application-orchestration-host-service.ts:192-204`, `postRunInputInternal`). So for a team, the usual form of an application's agents, the refusal of Antigravity or Grok to start comes where nobody sets the mark. The kept good answer stays, the next start fails the same way, and the notice stays away for up to 5 minutes.
-- Required update: set the mark where the start really fails, for an agent and for a team, the first input included. Say which failures of an input count as a failed start. The refusals before any runtime is touched (a definition error, a wrong input) need no mark. Correct the walk row.
-- DEC-005 stays as it is: a turn that ends with "not signed in" (Codex, Claude) is not a failed start.
+- Protects: REQ-005 ("renewed … when it says something is wrong"), REQ-007 ("Check again" asks anew), UC-004, UC-005, DEC-003 ("so a fixed problem never blocks a start"); Within Approved Scope; changes approved behavior: No
+- Problem: the design says of a failed answer "the next opening and every start ask again", and in the walk of UC-004 for a local model server: "the next start asks anew, and works when the runtime answers again". The answers do ask the reader again, but the question stops one step further down. `DynamicModelSourceLifecycle.ensure` (`llm-management/services/dynamic-model-source-lifecycle.ts:62-65`) keeps its own state for each provider: while a request is open every caller joins it, and after one failed attempt it returns that result without a request, until somebody loads the provider by force. A custom endpoint is loaded the same way. So:
+  - Ollama not running at the first opening, then started: Check again, a new opening and every start still say that the model is not offered. This is the ordinary case.
+  - Ollama silent: after the reader's 120 s the next start joins the same lost request, waits another 120 s, and is refused also when Ollama answers again.
+- The design leaves the model catalogs alone and asks for a test ("The same for a local model server that accepts and does not answer": the next start "asks anew and goes on once it answers"). Both together cannot be built; implementation would have to decide.
+- Today's code has the same weakness, and round 1 did not see it. It belongs here because the ticket promises that a fixed problem is seen, and this runtime is one of its kinds.
+- Evidence: MP-003; `evidence/architecture-review/local-model-server-recovery.mjs`
+- Required update: a question about an on-demand AutoByteus model that is not registered loads its provider by force, so that a failed or lost attempt does not answer for it. The mechanism exists: `ModelCatalogService.reloadProviderModelCatalog`, which `available-agent-runtimes-service.ts:426-428` uses with a deadline to read the models as they are now. In the probe it helped in both cases, also while the lost request was still open. Say which owner turns the model's identifier into its provider: `ModelAvailabilityService` does it today, privately, and the reader should not repeat it. The other callers of `ensureModelAvailable` (media tools, the building of a model for a run) keep their behavior. A registered model asks nothing, as today. Add the walk row and the test "not running, then started, Check again".
+- Proportionate because: it is the choice between two existing calls at one place, and the agent's own start then finds the model registered.
+- If you judge that this runtime should stay as it is today, that is an exception to REQ-005 and REQ-007 and belongs in the requirements; the walk row and the test then have to go.
 - Recipient: Solution Designer
 
-### AR-005 — What a person sees between "Check again" and the answer is not decided
+### AR-008 — One type edge is missing in the Dependency Rules
 
-- Type: Design Impact; severity Medium; category 11
-- Protects: REQ-007, UC-005, AC-006; Within Approved Scope; changes approved behavior: No
-- Problem: today `checking` lasts as long as the request, which is as long as the check ("Checking…", button off). Now the request answers at once with the old problems and `RUNNING`. Built as written, the button is back after a few milliseconds with the same notice, and the person reads "still not fixed" while the node is asking, for up to two minutes with a slow runtime. The design only says "Check again → view → short reads until done"; the text "nothing shows while the node asks for the first time" is about another case.
-- Required update: decide it in the composable: how long `checking` lasts (until `DONE` for a check the person started), what ends it otherwise (a Save, the page closing), and when "Couldn't check again" shows if a following read fails. Also say what the notice does after a sign-in with its own button: the account's revision changes, nothing is known, so the notice disappears at once and may come back (for example, the model is not offered).
-- Recipient: Solution Designer
-
-### AR-006 — The folder of Codex's model list is not named
-
-- Type: Design Impact; severity Low; category 11
-- Protects: REQ-004, AC-005; Within Approved Scope; changes approved behavior: No
-- Problem: "on one held client" and "one Codex process per ask" are true only when the list, too, is read in the home folder. The catalog's default is the server's folder (`codex-model-catalog.ts:24-25`), and the client manager keeps one process per folder and account.
-- Required update: one sentence in the reader's entry: the hold, the list and the sign-in all use the home folder, as `available-agent-runtimes-service.ts` does.
+- Type: Design Impact; severity Low; category 6
+- Protects: REQ-005, UC-004; Within Approved Scope; changes approved behavior: No
+- Problem: the code example of the wrapped factories names `AgentRunBackendFactory`. That is a new type import from `application-platform/execution` to `agent-execution/backends`. The table lists only what is forbidden for the profile builder. The checker accepts the edge (exit 0, no new pair).
+- Required update: one row, or take the type from `AgentRunBackendFactories` in `agent-run-execution-profile.ts`, which the builder imports already.
 - Recipient: Solution Designer
 
 ## Review Scorecard
@@ -302,17 +275,17 @@ None.
 | --- | --- | --- | --- |
 | 1 | `Use Cases And Behavior Basis` | 10 | none |
 | 2 | `Data Contract And Persisted Data` | 10 | none |
-| 3 | `Data-Flow Spines` | 8 | AR-002 |
+| 3 | `Data-Flow Spines` | 10 | none (AR-002 resolved) |
 | 4 | `Boundary Encapsulation` | 10 | none |
-| 5 | `Ownership Overlap And Reuse` | 8 | AR-003 |
-| 6 | `Dependency Graph` | 10 | none |
+| 5 | `Ownership Overlap And Reuse` | 10 | none (AR-003 resolved) |
+| 6 | `Dependency Graph` | 9.5 | AR-008 |
 | 7 | `Interface Boundaries` | 10 | none |
 | 8 | `Shared Structures` | 10 | none |
 | 9 | `Owner-To-File Mapping` | 10 | none |
 | 10 | `Removal And Legacy` | 10 | none |
-| 11 | `Design Walk` | 7 | AR-001, AR-004, AR-005, AR-006 |
+| 11 | `Design Walk` | 8 | AR-007 |
 
-Overall: 9.4.
+Overall: 9.8.
 
 ## Classification
 
@@ -322,21 +295,24 @@ Design Impact. No requirement needs a change.
 
 Solution Designer.
 
-## Answers To The Three Questions Of The Handoff
+## Answers To The Four Points Of The Handoff
 
-1. `readiness`: the new meaning is sound, all its readers are listed. Only the notice needs more than it (AR-003).
-2. Kept state: account and revision as identity, dropped late answers and the outdated mark hold. The end of a question (AR-001), the short reads (AR-002) and the place of the mark (AR-004) do not.
-3. A start on a good kept answer, and refusing only for the asked entry: sound. Codex, Claude, Antigravity and Grok each end a signed-out start or turn with a clear error.
+1. AR-004 in the execution profile: sound, and better than the place round 1 suggested ("The place of the mark").
+2. "Who begins a question" and the table of ends: sound. The ends hold; what follows after the end does not for a local model server (AR-007).
+3. "What the person sees": complete. A fixed problem stays visible until the slowest runtime has ended; the design says so, and nobody waits for it to enter or to start an agent.
+4. `savedSetupAllowsEntry`: sound, no loop. Unsaved changes rightly do not change a text about what is saved.
 
 ## Residual Risks
 
 - Check again joins a question that was already running, so an answer from before the fix can come back once. The next press asks anew. Accepted.
-- `application-orchestration-host-service.ts` already has 527 lines, over the 500-line limit. The change must not make it longer; AR-004 may touch it.
+- `application-orchestration-host-service.ts` already has 527 lines, over the 500-line limit. The design says that it must not grow.
+- A start that fails for a reason of its own after the runtime was reached, or that was cancelled, marks the answer too. It costs one more ask, as the design says.
+- `createApplicationRuntimeAnswers` is best called before the tool assembly begins in `build-application-platform-runtime.ts`; an error there would otherwise leave the assembly open. For implementation.
 - DEC-005 (a sign-out in a terminal is noticed by the agent's own error for up to 5 minutes) is an approved decision.
 
 ## Latest Authoritative Result
 
 - Review Decision: Fail
 - Material-Premise Gate: Pass
-- Score: 9.4/10; Data-Flow Spines 8 (AR-002), Ownership Overlap And Reuse 8 (AR-003), Design Walk 7 (AR-001, AR-004, AR-005, AR-006)
-- Notes: the findings do not touch the split itself; the revision should be short
+- Score: 9.8/10; Dependency Graph 9.5 (AR-008), Design Walk 8 (AR-007)
+- Notes: only AR-007 blocks; the rest of the design is ready

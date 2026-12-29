@@ -5,6 +5,7 @@
 | Revision ID | Review Round / Trigger | Related Solution Revision IDs | Prior Decision | Current Decision | Score (overall; lowest category) | Affected Finding IDs |
 | --- | --- | --- | --- | --- | --- | --- |
 | ARCH-REV-001 | Round 1, architecture design complete | SR-001, SR-002 | N/A | Fail | 9.4; Design Walk 7 | AR-001 to AR-006 |
+| ARCH-REV-002 | Round 2, SR-003 | SR-001, SR-003 | Fail | Fail | 9.8; Design Walk 8 | AR-001 to AR-006 resolved; AR-007, AR-008 new |
 
 ## Revision Entries
 
@@ -25,5 +26,32 @@ None
 - New or remaining finding IDs: AR-001 (High), AR-002 to AR-005 (Medium), AR-006 (Low)
 - Material classification changes: none
 - Score change and the findings behind it: first score
+- Recommended recipient: Solution Designer
+- Remaining risks or uncertainty: see Residual Risks in the report
+
+### ARCH-REV-002 — Six resolved; a local model server is not asked again
+
+- Canonical design review report: `design-review-report.md`
+- Review round and trigger: 2, the revision after round 1
+- Triggering role, report path, and finding IDs: Solution Designer, `handoff-solution-design.md`, AR-001 to AR-006
+- Relevant solution revision IDs: SR-001, SR-003
+- Prior authoritative decision: Fail
+- Current authoritative decision: Fail (Design Impact)
+- What changed: the design has the ends, the following reads, one owner of "can be entered", the mark in the execution profile and the person's view of a check. The new parts were reviewed as new design
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | How It Was Verified |
+| --- | --- | --- | --- |
+| AR-001 | Open, High | Resolved | the reader's total record of ends; `claude-model-catalog.ts` passes the deadline on and `claude-sdk-client.ts` throws its error; `silent-claude-with-end.mjs` run again: ended after 3.0 s, no program left. The claim beside it about a local model server is AR-007 |
+| AR-002 | Open, Medium | Resolved | table "Who begins a question", `mustAsk`, the contract; `reading-rules.mjs` run again; the unreadable account file has an identity. No rest of the 10-second rule found |
+| AR-003 | Open, Medium | Resolved | `savedSetupAllowsEntry` against `applicationSetupGate.ts`, the notice and the phone's reading; each saved state has its text; no loop |
+| AR-004 | Open, Medium | Resolved, in another place than suggested | `agent-run-manager.ts:145-152`, `agent-run-backend-preparation.ts`, `build-application-platform-runtime.ts`: every start passes, the wrapper keeps `cancel` and `release`, nothing is connected after construction |
+| AR-005 | Open, Medium | Resolved | table "What the person sees" against `checkAgain` and the saves in `useApplicationLaunchSetup.ts` |
+| AR-006 | Open, Low | Resolved | Ownership Map, reader |
+
+- New or remaining finding IDs: AR-007 (Medium), AR-008 (Low)
+- Material classification changes: none
+- Score change and the findings behind it: 9.4 to 9.8. Data-Flow Spines 8 to 10 (AR-002), Ownership Overlap 8 to 10 (AR-003), Design Walk 7 to 8 (AR-001, AR-004, AR-005, AR-006 resolved, AR-007 new), Dependency Graph 10 to 9.5 (AR-008)
 - Recommended recipient: Solution Designer
 - Remaining risks or uncertainty: see Residual Risks in the report

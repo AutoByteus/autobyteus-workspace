@@ -15,3 +15,19 @@ short-reads-simulation.mjs (DS-005 and DS-003 as written; the durations are the 
 
 module cycles, own stubs of the planned imports in a throwaway clone (check.mjs --base <design commit>)
   exit 0; new reciprocal folder pairs: 0; one cyclic group of autobyteus-server-ts/src grows from 451 to 453 files
+
+2026-12-29, architecture review round 2, Node 22, design commit 413383e58d, server built from the base commit
+
+local-model-server-recovery.mjs (a scripted Ollama, the server's own ModelAvailabilityService, asked as the reader would ask)
+  server not running, then started:   first ask fails; second and third ask fail without a request; available after a forced load
+  server silent, then answering:      first ask ends by its deadline; the second joins the lost request and ends the same way;
+                                      after the lost request has ended the third fails at once, without a request
+  the same with a forced load:        the second ask is "available", also while the lost request is still open
+
+the Solution Designer's probes, run again
+  reading-rules.mjs                   as recorded: DONE with the slowest runtime, one ask each
+  silent-claude-with-end.mjs          as recorded: ended by its deadline after 3.0 s, twice; no program left
+
+module cycles, own stubs of the revised plan in a throwaway clone
+  exit 0; new reciprocal folder pairs: 0; the cyclic group of autobyteus-server-ts/src 451 -> 453 files;
+  one new type edge application-platform/execution -> agent-execution/backends (AR-008)
