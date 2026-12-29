@@ -39,6 +39,12 @@ Rejected: a computer of a run on another node (its screen is on that node; the d
 - Non-goals: managing computers from the phone other than Start.
 - Preserved: UC-007, UC-008; at most 4 streams per node and 2 per phone; no new credential in a URL.
 - Prerequisites: none.
+- Release (DEC-003): this ticket is finished only when both releases are out. No other release belongs to it.
+
+| Order | Release | Version | Why |
+| --- | --- | --- | --- |
+| 1 | AutoByteus beta, after the merge | the next unused beta, expected `v1.5.22-beta.5` | UC-001 to UC-005 |
+| 2 | Application SDK on npm (its four packages, always together), once that beta is published | a patch, expected `0.9.1`, tag `application-sdk-v0.9.1` | UC-006; its minimum AutoByteus version is that beta |
 - Review authority: a blocking finding cites a requirement, criterion or use case above; new behavior is a `Requirement Gap`.
 
 ## Requirements
@@ -74,7 +80,7 @@ Data continuity: no stored data changes.
 | --- | --- | --- | --- | --- |
 | DEC-001 | Which computers may a paired phone reach, and what protects them? | (a) only the open run's temporary ones; (b) also the ones that stay, with Start; (c) (b) behind an extra unlock such as Face ID. Recommend (b). An agent that needs a login kept uses a computer that stays, so (a) misses many of his cases. A phone can already start an agent, and an agent may use every computer that stays (`listUsable`), so the phone gains no new kind of power. The protection stays the phone's own lock and removing the phone, which ends access at once. (c) needs work in both phone apps and guards only this door **The user, 2026-12-29:** "if the agents on the computer can create a computer, and the computer will be shown on the computer's area. Why not? … I think it's better to make the phone have the same behavior." So (b): the phone's Computers does what the desktop's Computers tab does. Creating, changing and deleting are in the desktop's Settings, not in that tab, and stay there | User | Decided |
 | DEC-002 | The look | A list in the phone's existing row style, then the existing viewer; see the drawing. **The user:** "looks fine … just change [Open computer] to open" | User | Decided |
-| DEC-003 | Release after the merge | An AutoByteus beta, as for 986 and 995, so that he can use it on his phone. No stable release. UC-006 touches the application SDK, so the SDK goes to npm after the beta. **The user:** "Of course, it really is a new beta." | User | Decided |
+| DEC-003 | Release after the merge | An AutoByteus beta, as for 986 and 995, so that he can use it on his phone. No stable release. UC-006 touches the application SDK, so the SDK goes to npm after the beta. **The user:** "Of course, it really is a new beta." And later on 2026-12-29: "we need to do releases in these tickets"; he left the number of releases to the team: two (Scope Guardrail, Release) | User | Decided |
 | DEC-004 | A temporary computer is removed after 30 minutes without use, also while the agent waits for him | Measured in the code (`COMPUTER_LIMITS.idleMinutes`); a node cannot tell a waiting computer from a forgotten one, and each may hold up to 6 GB. A computer that stays is only stopped, and keeps its login. So keep 30 minutes, let the phone Start a stopped one (UC-004), and have agents use one that stays when a sign-in needs him (FU-001). The user is told | Solution Designer | Decided |
 | DEC-006 | The button's word: on the phone only? | One card, one word: it says **Open** on the desktop too; for a screen reader its name stays "Open computer". The user is told | Solution Designer | Decided |
 | DEC-005 | Must the phone's viewer and the list change for zoom or keyboard? | No, 986 did that for every screen the viewer shows | Solution Designer | Decided |

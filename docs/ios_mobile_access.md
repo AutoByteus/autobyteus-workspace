@@ -5,7 +5,7 @@ This guide covers the iOS app shell in `autobyteus-ios`. The app loads the exist
 ## Ownership boundaries
 
 - **iOS app:** the scan-first start screen and connect flow (as on Android), QR scanning, saved node metadata, Phone Access status checks, trusted `WKWebView` containment with the shell bridge, diagnostics, the demo web view, share handling, build/signing-readiness discovery.
-- **Existing `/mobile` shell:** the run list, the run screen with its ⋮ views (Artifacts, Files, Messages, Activity), New run for agent runs, the connection sheet, pairing bootstrap, and WebView-local mobile credential storage.
+- **Existing `/mobile` shell:** the run list, the run screen with its ⋮ views (Artifacts, Files, Messages, Activity, and Computers for a run on the paired node), New run for agent runs, the connection sheet, pairing bootstrap, and WebView-local mobile credential storage. Computers lists the node's computers and its desktop and streams one through the node's own server (see `autobyteus-web/docs/remote_access.md`, "Computers and the node desktop on the phone"); the demo node has no computers, so there it opens the demo's desktop.
 - **Remote Access backend:** Phone Access status, pairing sessions, pairing exchange, mobile credentials, revocation, and protected route authorization.
 - **Tailscale:** private network reachability only; it is not AutoByteus authorization.
 
