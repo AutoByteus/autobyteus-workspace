@@ -5,6 +5,7 @@
 | Revision ID | Entry Point / Trigger | Prior Result | Current Result | Affected Canonical Artifacts |
 | --- | --- | --- | --- | --- |
 | DR-001 | API-REV-001 Pass | N/A | Base merged and verified | Delivery report, docs sync, handoff summary, DEL-01 log |
+| DR-002 | Verified archive | Verified | Merged and pushed; no release | Delivery report, DEL-02 log |
 
 ## Revision Entries
 
@@ -18,3 +19,10 @@
 - Terminal return to the Solution Designer: `Not yet eligible` (merge, user's checkout and cleanup pending).
 - Why recorded: delivery baseline.
 - Next action: archive, finalize, no release.
+
+### DR-002 — Merged into personal
+
+- Prior authoritative result: DR-001, base merged and verified.
+- Current authoritative result: ticket archived at `583d7b295e`; `--no-ff` merge `154f1b354b` pushed to `personal`; gates on the merge passed; user's checkout fast-forwarded. No release.
+- Terminal return to the Solution Designer: after the records push, the checkout update and the cleanup.
+- Remaining: the Project Task Manager needs the merge commit and `follow-ups.md`, relayed by the Solution Designer. No follow-up is urgent.
