@@ -23,9 +23,11 @@
 | `autobyteus-web/docs/agent_management.md` | Search by either name | `No change` | |
 | `autobyteus-server-ts/docs/modules/applications.md`, `application_listing.md` | Manifest key, GraphQL, removed fields | `No change` | |
 | `autobyteus-application-sdk-contracts/README.md` | The parser | `No change` | |
+| `autobyteus-application-devkit/README.md` | `release` and `validate` | `Updated` | By implementation: the listing entry's `translations` and the check |
 | `DESIGN.md` | Principles | `No change` | |
 | `docs/design-cases.md` | Case added with the design | `Updated` | In the merge: the base's new case keeps number 92, this ticket's is now 93. The ticket's earlier documents call it 92 |
-| `TESTING.md`, `TEST-CATALOG.md` | New probe and phone case | `No change` | The catalog check passes; `TESTING.md` does not list single probes. The heap limit of the web typecheck is FU-004 |
+| `TEST-CATALOG.md` | A test file moved | `Updated` | By implementation: the emptied `app-catalog` folder line removed; the catalog check passes |
+| `TESTING.md` | New probe and phone case | `No change` | It does not list single probes. The heap limit of the web typecheck is FU-004 |
 | `RELEASE.md` | Finalization | `No change` | |
 
 ## Docs Updated

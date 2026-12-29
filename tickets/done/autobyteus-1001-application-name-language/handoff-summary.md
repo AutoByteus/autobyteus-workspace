@@ -61,6 +61,10 @@ role addresses for those four (each message also gained a trailing blank line). 
 The Electron window itself, the real computer engine, a physical phone, and Windows or Linux. A window and a node on
 different versions were not run.
 
+## Where it is
+
+Merged into `origin/personal` as `5cb1e0a5ed`. The ticket worktree and branches are removed. Not released.
+
 ## Follow-ups (`follow-ups.md`)
 
 | ID | Short | Urgent | Sent |

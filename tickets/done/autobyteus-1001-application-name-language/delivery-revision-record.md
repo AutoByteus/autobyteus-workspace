@@ -16,6 +16,7 @@
 - Integration and post-integration verification: base merged twice (`2bbc8fdb31`, `99dbf87a91`); rerun plan passed; one
   existing phone case fails as on the base (FU-003).
 - Verification: from evidence, no user check.
-- Terminal return to the Solution Designer: `Not yet eligible` until the Finalization Record is complete.
+- Finalization state: merged into `personal` as `5cb1e0a5ed`, no release, cleanup done.
+- Terminal return to the Solution Designer: eligible; sent after this record.
 - Remaining untested scope: the Electron window, the real computer engine, a physical phone, Windows and Linux, and a
   window and node on different versions.
