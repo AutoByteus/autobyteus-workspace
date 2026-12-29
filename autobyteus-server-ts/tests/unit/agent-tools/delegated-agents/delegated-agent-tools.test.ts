@@ -104,68 +104,51 @@ describe.each([native, mcp])("delegated run tools via %s", call => {
   });
 
   describe("a failed turn (autobyteus-998)", () => {
-    const message = "You've hit your usage limit. Visit https://chatgpt.com/settings/usage to purchase more credits or try again at Jan 4th, 2027 4:44 AM.";
-    /** The fixture's clock gives the first turn's failure this time. */
-    const failed_at = "1970-01-01T00:16:42.000Z";
-    const usageLimit = { error_kind: "usage_limit", message, failed_at };
+    const reason = "You've hit your usage limit. Visit https://chatgpt.com/settings/usage to purchase more credits or try again at Jan 4th, 2027 4:44 AM.";
     const traces: RunTraceFixture[] = [];
     afterEach(() => { for (const run of traces.splice(0)) run.cleanup(); });
     const traced = () => { const run = new RunTraceFixture("status-998-"); traces.push(run); return run; };
-    const failedRun = () => traced().user("turn-1").failure("turn-1", { message });
+    const failedRun = () => traced().user("turn-1").failure("turn-1", { message: reason });
     const workedRun = () => traced().user("turn-1").assistant("turn-1");
 
-    it("a stopped agent reads error, stopped, and the runtime's own reason", async () => {
-      const f = fixture(false, { agent: failedRun().dir });
-      expect(await call(status, agent)).toEqual({ ...agent, name: "agent", status: "error", stopped: true, failure: usageLimit });
+    it.each([["stopped", false], ["error", true]] as const)("a failed agent that reads %s says why, in the runtime's own words", async (state, live) => {
+      const f = fixture(live, { agent: failedRun().dir }, [{ status: "error" }]);
+      expect(await call(status, agent)).toEqual({ ...agent, name: "agent", status: state, reason });
       expect(f.listRootAgentMemoryDirs.mock.calls).toEqual([[{ kind: "agent", runId: "agent" }]]);
     });
 
-    it("a live agent reads error with the reason, and is not called stopped", async () => {
-      fixture(true, { agent: failedRun().dir }, [{ status: "error" }]);
-      expect(await call(status, agent)).toEqual({ ...agent, name: "agent", status: "error", failure: usageLimit });
+    it("a failure that is no usage limit gives its message too", async () => {
+      const crash = "Codex app server process closed unexpectedly (0).";
+      fixture(false, { agent: traced().user("turn-1").failure("turn-1", { message: crash, errorKind: null }).dir });
+      expect(await call(status, agent)).toEqual({ ...agent, name: "agent", status: "stopped", reason: crash });
     });
 
-    it("a failure that is no usage limit names no kind; a live error that was no failed turn has no failure", async () => {
-      const crashed = traced().user("turn-1").failure("turn-1", { message: "Codex app server process closed unexpectedly (0).", errorKind: null });
-      fixture(false, { agent: crashed.dir });
-      expect(await call(status, agent)).toEqual({ ...agent, name: "agent", status: "error", stopped: true,
-        failure: { message: "Codex app server process closed unexpectedly (0).", failed_at } });
-      release();
+    it("a live error that was no failed turn has no reason", async () => {
       fixture(true, { agent: workedRun().dir }, [{ status: "error" }]);
       expect(await call(status, agent)).toEqual({ ...agent, name: "agent", status: "error" });
     });
 
-    it("a stopped team reads error; only the failed member carries the reason", async () => {
+    it("a stopped team stays stopped; only the failed member says why", async () => {
       const f = fixture(false, { "run-a": workedRun().dir, "run-b": failedRun().dir });
-      expect(await call(status, team)).toEqual({ ...team, name: "team", status: "error", stopped: true, members: [
+      expect(await call(status, team)).toEqual({ ...team, name: "team", status: "stopped", members: [
         { name: "a", target_agent_run_id: "run-a", status: "stopped" },
-        { name: "b", target_agent_run_id: "run-b", status: "error", stopped: true, failure: usageLimit },
+        { name: "b", target_agent_run_id: "run-b", status: "stopped", reason },
         { name: "c", target_agent_run_id: "run-c", status: "stopped" },
       ] });
       expect(f.listRootAgentMemoryDirs.mock.calls).toEqual([[{ kind: "agent_team", runId: "team" }]]);
     });
 
-    it("a live team with a failed member that is not live reads error, not stopped; running while another member works", async () => {
-      const folders = { "run-b": failedRun().dir };
-      const failedMember = { name: "b", target_agent_run_id: "run-b", status: "error", stopped: true, failure: usageLimit };
-      fixture(true, folders, [{ status: "idle" }, { status: "offline" }, { status: "offline" }]);
-      expect(await call(status, team)).toEqual({ ...team, name: "team", status: "error", members: [
-        { name: "a", target_agent_run_id: "run-a", status: "idle" }, failedMember, { name: "c", target_agent_run_id: "run-c", status: "stopped" }] });
-      release();
-      fixture(true, folders, [{ status: "running" }, { status: "offline" }, { status: "idle" }]);
-      expect(await call(status, team)).toEqual({ ...team, name: "team", status: "running", members: [
-        { name: "a", target_agent_run_id: "run-a", status: "running" }, failedMember, { name: "c", target_agent_run_id: "run-c", status: "idle" }] });
-    });
+    it.each([["idle", "offline", "stopped"], ["running", "offline", "stopped"], ["error", "error", "error"]] as const)(
+      "a live team reads %s, as before, with a failed member that is %s; the member says why", async (teamState, memberState, shown) => {
+        const other = teamState === "running" ? "running" : "idle";
+        fixture(true, { "run-b": failedRun().dir }, [{ status: other }, { status: memberState }, { status: "idle" }]);
+        expect(await call(status, team)).toEqual({ ...team, name: "team", status: teamState, members: [
+          { name: "a", target_agent_run_id: "run-a", status: other },
+          { name: "b", target_agent_run_id: "run-b", status: shown, reason },
+          { name: "c", target_agent_run_id: "run-c", status: "idle" }] });
+      });
 
-    it("a live team's failed member that is still live reads error with the reason, and neither is called stopped", async () => {
-      fixture(true, { "run-b": failedRun().dir }, [{ status: "idle" }, { status: "error" }, { status: "idle" }]);
-      expect(await call(status, team)).toEqual({ ...team, name: "team", status: "error", members: [
-        { name: "a", target_agent_run_id: "run-a", status: "idle" },
-        { name: "b", target_agent_run_id: "run-b", status: "error", failure: usageLimit },
-        { name: "c", target_agent_run_id: "run-c", status: "idle" }] });
-    });
-
-    it("an agent that worked again since is idle, then stopped, without the old failure; an idle one is not looked up", async () => {
+    it("an agent that worked again since is idle, then stopped, without the old reason; an idle one is not looked up", async () => {
       const folders = { agent: failedRun().continueNotice("turn-2").assistant("turn-2").dir };
       const f = fixture(true, folders);
       expect(await call(status, agent)).toEqual({ ...agent, name: "agent", status: "idle" });

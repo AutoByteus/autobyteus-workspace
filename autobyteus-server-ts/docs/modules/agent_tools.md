@@ -742,12 +742,10 @@ Use exactly one of `target_agent_run_id` (individual) and `target_team_run_id`. 
 that last delegated that run can use it. A team member is named under its team, not by its run ID.
 
 - `get_agent_status` returns running, idle, error or stopped, with each member for a team.
-  Background work counts as running. An agent whose last turn failed reads `error` until it starts a new
-  turn, also after it was stopped or the server restarted. `failure` then gives the runtime's own `message`,
-  `failed_at` (UTC) and `error_kind: "usage_limit"` when the runtime said so. `stopped: true` beside `error`
-  means that it is also stopped, so a message would start it. A team reads `error` when a member does and
-  none is running; the failures are on its members. An `error` without `failure` was no failed turn, for
-  example a command the runtime refused. `get_agent_runtime_model` reads the saved choices. Neither starts a run.
+  Background work counts as running. An agent or member that is stopped or in error carries `reason`, the
+  runtime's own message, when its last turn failed and it has not started a new turn since, also after a
+  server restart. A team's reasons are on its members. `get_agent_runtime_model` reads the saved choices.
+  Neither starts a run.
 - `update_agent_runtime_model` validates `runtime_model` as for delegation. Give runtime and model
   (optional settings), named members, or both. A team choice reaches all members; a named choice wins.
   An unchanged choice stops nothing. Stopped or idle subjects can change directly. A busy one blocks the
