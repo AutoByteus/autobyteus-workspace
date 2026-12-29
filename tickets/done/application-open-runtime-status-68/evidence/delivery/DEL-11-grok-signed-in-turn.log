@@ -1,0 +1,2 @@
+GROK_RELEASE_TURN 2.0.31 {"markerPresent":true,"textBefore":true,"textAfter":false,"otherText":true,"toolNames":["list_available_agents"],"denied":[],"toolPassed":true,"totalEqual":true,"callsEqual":true,"terminal":"TURN_COMPLETED","stopReason":"end_turn","passed":true}
+      Tests  1 passed | 6 skipped (7)
