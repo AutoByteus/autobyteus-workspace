@@ -1,0 +1,155 @@
+API-09 2026-12-29 2e7cb2be98 macOS arm64 Node v22.23.1 pnpm 10.28.2
+Isolated app: browser function (allowlisted environment) bash $D/run-desktop $D current
+20:28  up 4 days,  2:11, 8 users, load averages: 33.58 38.63 40.17
+First attempt on 2e7cb2be98: English label fitted one line, stopped before switch (driver below; original Garden page).
+setup or assertion: {"first":"Sensor 8: 48%","offset":-6.25,"scroll":477.5,"step":"Read the latest soil moisture measurements for every sensor in garden bed 1","lines":1,"replies":["Sensor 0: 40%","Sensor 1: 41%","Sensor 2: 42%","Sensor 3: 43%","Sensor 4: 44%","Sensor 5: 45%","Sensor 6: 46%","Sensor 7: 47%","Sensor 8: 48%","Sensor 9: 49%","Sensor 10: 50%","Sensor 11: 51%","Sensor 12: 52%","Sensor 13: 53%","Sensor 14: 54%","Sensor 15: 55%","Sensor 16: 56%","Sensor 17: 57%","Sensor 18: 58%","Sensor 19: 59%","Sensor 2 []
+checked list after stop of iso-51046-63fe: absent
+API-09 2026-12-29 5ceb688315 macOS arm64 Node v22.23.1 pnpm 10.28.2
+After fixture-only lengthening, isolated bash $D/run-desktop $D repeat
+20:29  up 4 days,  2:12, 8 users, load averages: 41.54 40.15 40.66
+setup or assertion: {"first":"Sensor 8: 48%","offset":-6.25,"scroll":477.5,"step":"Read the latest soil moisture measurements from the irrigation controller for every sensor in garden bed 1","lines":1,"replies":["Sensor 0: 40%","Sensor 1: 41%","Sensor 2: 42%","Sensor 3: 43%","Sensor 4: 44%","Sensor 5: 45%","Sensor 6: 46%","Sensor 7: 47%","Sensor 8: 48%","Sensor 9: 49%","Sensor 10: 50%","Sensor 11: 51%","Sensor 12: 52%","Sensor 13: 53%","Sensor 14: 54%","Sensor 15: 55%","Sensor 16: 56%","Sensor 17: 57%","Sensor 18:  []
+checked list after stop of iso-51119-2258: absent
+API-09 2026-12-29 3c2a616611 macOS arm64 Node v22.23.1 pnpm 10.28.2
+Wide sheet step detail; isolated bash $D/run-desktop $D survey
+20:29  up 4 days,  2:13, 8 users, load averages: 27.29 36.51 39.29
+SDK survey 0.10.0 Electron Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) autobyteus/1.5.22-beta.7 Chrome/148.0.7778.280 Electron/42.11.16 Safari/537.36 instance iso-51186-0c12 51187 51186
+installed on embedded node garden-survey
+first {"first":"Sensor 8: 48%","offset":-6,"scroll":552,"step":"Read the latest soil moisture measurements from the irrigation controller for every sensor in garden bed 1 and compare the readings with the watering schedule for the last seven days before recommending changes","lines":2,"replies":["Sensor 0: 40%","Sensor 1: 41%","Sensor 2: 42%","Sensor 3: 43%","Sensor 4: 44%","Sensor 5: 45%","Sensor 6: 46%","Sensor 7: 47%","Sensor 8: 48%","Sensor 9: 49%","Sensor 10: 50%","Sensor 11: 51%","Sensor 12: 52%","Sensor 13: 53%","Sensor 14: 54%","Sensor 15: 55%","Sensor 16: 56%","Sensor 17: 57%","Sensor 18: 58%","Sensor 19: 59%","Sensor 20: 60%","Sensor 21: 61%","Sensor 22: 62%","Sensor 23: 63%","Sensor 24: 64%","Sensor 25: 65%","Sensor 26: 66%","Sensor 27: 67%","Sensor 28: 68%","Sensor 29: 69%","Sensor 30: 70%","Sensor 31: 71%"],"steps":"4 steps","draft":"Water tomorrow?","placeholder":"Message the agent"} page file requests 3
+after {"first":"Sensor 8: 48%","offset":-6.25,"scroll":477.5,"step":"读取花圃 1 的土壤湿度","lines":1,"replies":["Sensor 0: 40%","Sensor 1: 41%","Sensor 2: 42%","Sensor 3: 43%","Sensor 4: 44%","Sensor 5: 45%","Sensor 6: 46%","Sensor 7: 47%","Sensor 8: 48%","Sensor 9: 49%","Sensor 10: 50%","Sensor 11: 51%","Sensor 12: 52%","Sensor 13: 53%","Sensor 14: 54%","Sensor 15: 55%","Sensor 16: 56%","Sensor 17: 57%","Sensor 18: 58%","Sensor 19: 59%","Sensor 20: 60%","Sensor 21: 61%","Sensor 22: 62%","Sensor 23: 63%","Sensor 24: 64%","Sensor 25: 65%","Sensor 26: 66%","Sensor 27: 67%","Sensor 28: 68%","Sensor 29: 69%","Sensor 30: 70%","Sensor 31: 71%"],"steps":"4 个步骤","draft":"Water tomorrow?","placeholder":"给智能体发消息"} additional page requests 0
+same load; browser errors 0
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "stop",
+  "result": {
+    "instanceId": "iso-51186-0c12",
+    "wasRunning": true,
+    "forced": true,
+    "dataRoot": "/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-isolated-root-EUMq3M",
+    "dataRootRemoved": true,
+    "controlPortReleased": true,
+    "serverPortReleased": true,
+    "logPath": null
+  }
+}
+checked list after stop of iso-51186-0c12: absent
+set -eu
+D=$1
+ROOT=$PWD
+mkdir -p "$D/bin"
+ln -sf "$ROOT/autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs" "$D/bin/agy"
+export PATH="$D/bin:$PATH"
+cd "$D/mac"
+stop(){
+  pnpm --silent isolated-app stop "$id"
+  pnpm --silent isolated-app list >"$D/list.json"
+  if grep -F "$id" "$D/list.json"; then exit 2; fi
+  echo "checked list after stop of $id: absent"
+}
+pnpm --silent isolated-app start --from-worktree >"$D/iso.json"
+id=$(node -p "require('$D/iso.json').result.instanceId")
+trap stop EXIT
+node "$D/desktop.mjs" "$ROOT" "$D" "$2"
+// desktop.mjs
+import fs from 'node:fs/promises';
+import { createRequire } from 'node:module';
+import assert from 'node:assert/strict';
+const [root, D, which] = process.argv.slice(2);
+const { chromium } = createRequire(root+'/autobyteus-web/package.json')('playwright-core');
+const esbuild = createRequire(root+'/autobyteus-application-devkit/package.json')('esbuild');
+const { buildConfigurationProbePackage } = await import(root+'/autobyteus-server-ts/tests/fixtures/application-configuration/build-package.mjs');
+const sdk = root+'/autobyteus-application-frontend-sdk';
+const version = JSON.parse(await fs.readFile(sdk+'/package.json','utf8')).version;
+const pkg=buildConfigurationProbePackage({destination:D+'/'+which,applicationId:'garden-'+which,fields:[]});
+const manifest = JSON.parse(await fs.readFile(pkg.manifestPath,'utf8'));
+manifest.name='Garden Planner'; manifest.translations={'zh-CN':{name:'花园规划'}};
+await fs.writeFile(pkg.manifestPath,JSON.stringify(manifest));
+await esbuild.build({entryPoints:[root+'/autobyteus-web/tests/e2e/helpers/bilingual-application-page.mjs'],bundle:true,format:'esm',outfile:pkg.applicationRoot+'/ui/app.js',alias:{'@autobyteus/application-frontend-sdk':sdk+'/dist'}});
+await fs.writeFile(pkg.applicationRoot+'/ui/index.html','<!doctype html><meta charset="utf-8"><main id="app"></main><script type="module" src="./app.js"></script>');
+const iso=JSON.parse(await fs.readFile(D+'/iso.json','utf8')).result;
+assert(iso.executablePath.startsWith(D+'/mac/')); assert(iso.ownsDataRoot);
+const browser=await chromium.connectOverCDP(iso.controlEndpoint);
+const page=browser.contexts()[0].pages().find(p=>p.url().includes('index.html')) ?? browser.contexts()[0].pages()[0];
+const errors=[]; let reads=0;
+page.setDefaultTimeout(45000);
+page.on('pageerror',err=>errors.push(err.name));
+page.on('console',e=>{if(e.type()==='error')errors.push(e.text().slice(0,100).split('?')[0])});
+page.on('request',req=>{if(new URL(req.url()).pathname.includes('/application-pages/'))reads++});
+const title = page.getByTestId('application-page-header');
+const change=async tag=>{
+  await page.locator('[data-test="app-left-panel-shell"] footer button').first().click();
+  await page.getByTestId('settings-nav-language').click();
+  const select=page.getByTestId('settings-language-select');
+  await select.selectOption(tag);
+  assert.equal(await select.inputValue(),tag);
+};
+const back=()=>page.getByTestId('settings-nav-back').click();
+const gql=async(query,variables={})=>{
+  const result=await page.evaluate(async({url,query,variables})=>{
+    const response=await fetch(url,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({query,variables})});
+    return await response.json();
+  },{url:iso.graphqlUrl,query,variables});
+  if(result.errors?.length) throw Error('node refused operation '+result.errors[0].message.slice(0,160));
+  return result.data;
+};
+console.log('SDK',which,version,'Electron',await page.evaluate(()=>navigator.userAgent),'instance',iso.instanceId,iso.serverPort,iso.controlPort);
+try{
+  await page.locator('[data-test="app-left-panel-primary-nav"]').waitFor();
+  await gql('mutation($input:ImportApplicationPackageInput!){importApplicationPackage(input:$input){packageId}}',{input:{sourceKind:'LOCAL_PATH',source:pkg.packageRoot}});
+  const id=(await gql('{listApplications{id localApplicationId}}')).listApplications.find(a=>a.localApplicationId===manifest.id).id;
+  console.log('installed on embedded node',manifest.id);
+  await change('en'); await back();
+  const {serveGardenChat,startReading,checkReading}=await import(root+'/autobyteus-web/tests/e2e/helpers/garden-chat.mjs');
+  await serveGardenChat(page);
+  await page.getByTestId('settings-language-select').waitFor({state:'hidden'});
+  await page.evaluate(id=>{location.hash='#/applications/'+encodeURIComponent(id)},id);
+  await title.getByText('Garden Planner',{exact:true}).first().waitFor();
+  await page.getByTestId('application-page-enter').click();
+  const f=page.frameLocator('iframe').first(), input=f.locator('#note');
+  await input.waitFor();
+  const load=()=>input.evaluate(()=>window.__loadId);
+  const loadId=await load();
+  const first=await startReading(f);
+  console.log('first',JSON.stringify(first),'page file requests',reads);
+  await page.screenshot({path:D+'/first.png'});
+  const before=reads; assert(before>0); assert(loadId);
+  await change('zh-CN');
+  const row=page.locator('[data-test="running-application-row"]').filter({hasText:'花园规划'}).first();
+  await f.locator('html[lang=zh-CN]').waitFor({state:'attached'});
+  await back(); await row.click();
+  await page.locator('[data-testid="application-full-mode"]:not([aria-hidden]) [data-testid^="application-kept-page-"]:not([aria-hidden])').waitFor();
+  const after=await checkReading(f,'zh-CN',first);
+  console.log('after',JSON.stringify(after),'additional page requests',reads-before);
+  assert.equal(await load(),loadId);assert.equal(reads,before);
+  await page.screenshot({path:D+'/after.png'});
+  console.log('same load; browser errors',errors.length);
+  assert.deepEqual(errors,[]);
+} catch(err) {
+  console.error('setup or assertion:',err.message.slice(0,500),errors);
+  await page.screenshot({path:D+'/failure.png'}).catch(()=>{});
+  process.exitCode=1;
+} finally { await browser.close(); }
+API-09 2026-12-29 5356e222f5 macOS arm64 Node v22.23.1 pnpm 10.28.2
+Same isolated driver, bash $D/run-desktop $D final
+20:35  up 4 days,  2:19, 8 users, load averages: 16.95 24.41 32.64
+SDK final 0.10.0 Electron Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) autobyteus/1.5.22-beta.7 Chrome/148.0.7778.280 Electron/42.11.16 Safari/537.36 instance iso-52996-55eb 52997 52996
+installed on embedded node garden-final
+first {"first":"Sensor 8: 48%","offset":-6,"scroll":552,"step":"Read the latest soil moisture measurements from the irrigation controller for every sensor in garden bed 1 and compare the readings with the watering schedule for the last seven days before recommending changes","lines":2,"replies":["Sensor 0: 40%","Sensor 1: 41%","Sensor 2: 42%","Sensor 3: 43%","Sensor 4: 44%","Sensor 5: 45%","Sensor 6: 46%","Sensor 7: 47%","Sensor 8: 48%","Sensor 9: 49%","Sensor 10: 50%","Sensor 11: 51%","Sensor 12: 52%","Sensor 13: 53%","Sensor 14: 54%","Sensor 15: 55%","Sensor 16: 56%","Sensor 17: 57%","Sensor 18: 58%","Sensor 19: 59%","Sensor 20: 60%","Sensor 21: 61%","Sensor 22: 62%","Sensor 23: 63%","Sensor 24: 64%","Sensor 25: 65%","Sensor 26: 66%","Sensor 27: 67%","Sensor 28: 68%","Sensor 29: 69%","Sensor 30: 70%","Sensor 31: 71%"],"steps":"4 steps","draft":"Water tomorrow?","placeholder":"Message the agent"} page file requests 3
+after {"first":"Sensor 8: 48%","offset":-6.25,"scroll":477.5,"step":"读取花圃 1 的土壤湿度","lines":1,"replies":["Sensor 0: 40%","Sensor 1: 41%","Sensor 2: 42%","Sensor 3: 43%","Sensor 4: 44%","Sensor 5: 45%","Sensor 6: 46%","Sensor 7: 47%","Sensor 8: 48%","Sensor 9: 49%","Sensor 10: 50%","Sensor 11: 51%","Sensor 12: 52%","Sensor 13: 53%","Sensor 14: 54%","Sensor 15: 55%","Sensor 16: 56%","Sensor 17: 57%","Sensor 18: 58%","Sensor 19: 59%","Sensor 20: 60%","Sensor 21: 61%","Sensor 22: 62%","Sensor 23: 63%","Sensor 24: 64%","Sensor 25: 65%","Sensor 26: 66%","Sensor 27: 67%","Sensor 28: 68%","Sensor 29: 69%","Sensor 30: 70%","Sensor 31: 71%"],"steps":"4 个步骤","draft":"Water tomorrow?","placeholder":"给智能体发消息"} additional page requests 0
+same load; browser errors 0
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "stop",
+  "result": {
+    "instanceId": "iso-52996-55eb",
+    "wasRunning": true,
+    "forced": true,
+    "dataRoot": "/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-isolated-root-VZgvoT",
+    "dataRootRemoved": true,
+    "controlPortReleased": true,
+    "serverPortReleased": true,
+    "logPath": null
+  }
+}
+checked list after stop of iso-52996-55eb: absent

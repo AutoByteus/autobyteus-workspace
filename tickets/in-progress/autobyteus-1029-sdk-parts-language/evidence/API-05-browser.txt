@@ -1,0 +1,192 @@
+API-05 2026-12-29 2e7cb2be98 macOS arm64 Node v22.23.1 pnpm 10.28.2
+isolated pnpm -C autobyteus-web test:e2e:application-chat-message-box --browser-executable=/Applications/Google Chrome.app/Contents/MacOS/Google Chrome --output-dir=$D/box
+20:23  up 4 days,  2:07, 8 users, load averages: 56.63 49.06 43.58
+2026-12-29T19:23:51.234Z 159.0.8154.113 Pass 101 cases 2026-12-29T19:24:51.986Z
+Passed: MB-01 border-box 1280x850
+MB-02 border-box 1280x850
+MB-07 border-box 1280x850
+MB-08 border-box 1280x850
+MB-05 border-box 1280x850
+MB-03 border-box 1280x850
+MB-04 border-box 1280x850
+MB-01 content-box 1280x850
+MB-02 content-box 1280x850
+MB-07 content-box 1280x850
+MB-08 content-box 1280x850
+MB-05 content-box 1280x850
+MB-03 content-box 1280x850
+MB-04 content-box 1280x850
+MB-01 border-box 390x720
+MB-02 border-box 390x720
+MB-07 border-box 390x720
+MB-08 border-box 390x720
+MB-05 border-box 390x720
+MB-03 border-box 390x720
+MB-04 border-box 390x720
+MB-01 content-box 390x720
+MB-02 content-box 390x720
+MB-07 content-box 390x720
+MB-08 content-box 390x720
+MB-05 content-box 390x720
+MB-03 content-box 390x720
+MB-04 content-box 390x720
+MB-01 border-box 320x575
+MB-02 border-box 320x575
+MB-07 border-box 320x575
+MB-08 border-box 320x575
+MB-05 border-box 320x575
+MB-03 border-box 320x575
+MB-04 border-box 320x575
+MB-01 content-box 320x575
+MB-02 content-box 320x575
+MB-07 content-box 320x575
+MB-08 content-box 320x575
+MB-05 content-box 320x575
+MB-03 content-box 320x575
+MB-04 content-box 320x575
+MB-picker-1280
+MB-voice-1280
+MB-picker-320
+MB-voice-320
+MB-06 border-box 1280x850 at 0.76
+MB-06 content-box 1280x850 at 0.76
+MB-06 border-box 390x720 at 0.76
+MB-06 content-box 390x720 at 0.76
+MB-06 border-box 320x575 at 0.76
+MB-06 content-box 320x575 at 0.76
+MB-06 border-box 1280x850 at 0.83
+MB-06 content-box 1280x850 at 0.83
+MB-06 border-box 390x720 at 0.83
+MB-06 content-box 390x720 at 0.83
+MB-06 border-box 320x575 at 0.83
+MB-06 content-box 320x575 at 0.83
+MB-06 border-box 1280x850 at 0.91
+MB-06 content-box 1280x850 at 0.91
+MB-06 border-box 390x720 at 0.91
+MB-06 content-box 390x720 at 0.91
+MB-06 border-box 320x575 at 0.91
+MB-06 content-box 320x575 at 0.91
+MB-06 border-box 1280x850 at 1.1
+MB-06 content-box 1280x850 at 1.1
+MB-06 border-box 390x720 at 1.1
+MB-06 content-box 390x720 at 1.1
+MB-06 border-box 320x575 at 1.1
+MB-06 content-box 320x575 at 1.1
+MB-06 border-box 1280x850 at 1.25
+MB-06 content-box 1280x850 at 1.25
+MB-06 border-box 390x720 at 1.25
+MB-06 content-box 390x720 at 1.25
+MB-06 border-box 320x575 at 1.25
+MB-06 content-box 320x575 at 1.25
+MB-06 border-box 1280x850 at 1.5
+MB-06 content-box 1280x850 at 1.5
+MB-06 border-box 390x720 at 1.5
+MB-06 content-box 390x720 at 1.5
+MB-06 border-box 320x575 at 1.5
+MB-06 content-box 320x575 at 1.5
+MB-06 border-box 1280x850 at 1.75
+MB-06 content-box 1280x850 at 1.75
+MB-06 border-box 390x720 at 1.75
+MB-06 content-box 390x720 at 1.75
+MB-06 border-box 320x575 at 1.75
+MB-06 content-box 320x575 at 1.75
+MB-06 border-box 1280x850 at 2
+MB-06 content-box 1280x850 at 2
+MB-06 border-box 390x720 at 2
+MB-06 content-box 390x720 at 2
+MB-06 border-box 320x575 at 2
+MB-06 content-box 320x575 at 2
+MB-06 border-box 1280x850 at 3
+MB-06 content-box 1280x850 at 3
+MB-06 border-box 390x720 at 3
+MB-06 content-box 390x720 at 3
+MB-06 border-box 320x575 at 3
+MB-06 content-box 320x575 at 3
+MB-02 both kinds of page
+Counts {"errors":0}
+MB-picker-1280 {
+  "status": "Pass",
+  "measured": {
+    "en": {
+      "title": "River usage limit reached",
+      "choice": "On",
+      "submit": "Switch and continue",
+      "overflow": [],
+      "draft": "My question"
+    },
+    "zh-CN": {
+      "title": "River 用量已达上限",
+      "choice": "开",
+      "submit": "切换并继续",
+      "overflow": [],
+      "draft": "My question"
+    },
+    "en-GB": {
+      "title": "River usage limit reached",
+      "choice": "On",
+      "submit": "Switch and continue",
+      "overflow": [],
+      "draft": "My question"
+    }
+  }
+}
+MB-voice-1280 {
+  "status": "Pass",
+  "measured": {
+    "recording": "正在录音…完成后点击停止。",
+    "draft": "Please water",
+    "requests": [
+      {
+        "kind": "start",
+        "dictationId": "dictation-1-ug8djkr9"
+      },
+      {
+        "kind": "stop",
+        "dictationId": "dictation-1-ug8djkr9"
+      }
+    ]
+  }
+}
+MB-picker-320 {
+  "status": "Pass",
+  "measured": {
+    "en": {
+      "title": "River usage limit reached",
+      "choice": "On",
+      "submit": "Switch and continue",
+      "overflow": [],
+      "draft": "My question"
+    },
+    "zh-CN": {
+      "title": "River 用量已达上限",
+      "choice": "开",
+      "submit": "切换并继续",
+      "overflow": [],
+      "draft": "My question"
+    },
+    "en-GB": {
+      "title": "River usage limit reached",
+      "choice": "On",
+      "submit": "Switch and continue",
+      "overflow": [],
+      "draft": "My question"
+    }
+  }
+}
+MB-voice-320 {
+  "status": "Pass",
+  "measured": {
+    "recording": "正在录音…完成后点击停止。",
+    "draft": "Please water",
+    "requests": [
+      {
+        "kind": "start",
+        "dictationId": "dictation-1-z77r81fx"
+      },
+      {
+        "kind": "stop",
+        "dictationId": "dictation-1-z77r81fx"
+      }
+    ]
+  }
+}
