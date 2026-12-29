@@ -328,3 +328,11 @@
 - Prototype (E-40 to E-44, `probes/instance/`): start in 3 s with a private credential, reachable from this computer only; a key put into the instance reached a model; everything gone 1 s after a `kill -9`; four vendors' test chats found by one stored ID and deleted.
 - Changed against what I had told the user: the keys are put into the instance and deleted with it, instead of a temporary access to the app's Key Vault; no watcher process.
 - Open: the user's review; Linux and Windows are untried.
+
+### SR-045: evaluation instance, outside the app's data
+
+- The user, 2026-12-29: the name "evaluation instance"; and its data must not be in the production data folder, "similar to how the test instance works". DEC-034, DEC-035 new; the folder moves from the app's data folder to a private temporary folder. Requirements and design use one word; earlier entries keep "test copy".
+- E-45: a program that a tested agent detaches completely survives a stop. Written down as a limit.
+- For part 2: a person without Git needs a copy of a normal folder as the test project; the skill describes only Git.
+- Open: the user's review.
+- The user again, the same day: the data belongs in a temporary folder and is thrown away, or the evaluator names the folder. Taken: always the temporary folder; no argument.
