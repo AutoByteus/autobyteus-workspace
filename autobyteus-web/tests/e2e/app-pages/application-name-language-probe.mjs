@@ -37,6 +37,7 @@
 // Run: `env -i PATH="$PATH" HOME="$(cd "$(mktemp -d)" && pwd -P)" TMPDIR="$TMPDIR"
 //   PLAYWRIGHT_BROWSERS_PATH=<browser cache> pnpm -C autobyteus-web test:e2e:application-name-language --
 //   --output-dir=<new folder>` (`--browser-executable=<path>` instead of the browser cache)
+import { serveGardenChat, startReading, checkReading } from '../helpers/garden-chat.mjs';
 import { createWriteStream, existsSync, readFileSync } from 'node:fs';
 import fs from 'node:fs/promises';
 import https from 'node:https';
@@ -162,7 +163,7 @@ try {
   const bundle = path.join(ownedRoot, 'app.js');
   await esbuild.build({ entryPoints: [sourceFile], bundle: true, format: 'esm', outfile: bundle,
     nodePaths: [path.join(root, 'autobyteus-application-devkit/node_modules'), path.join(root, 'node_modules')],
-    alias: { '@autobyteus/application-frontend-sdk': path.join(root, 'autobyteus-application-frontend-sdk/dist/index.js') }, logLevel: 'silent' });
+    alias: { '@autobyteus/application-frontend-sdk': path.join(root, 'autobyteus-application-frontend-sdk/dist') }, logLevel: 'silent' });
   const editManifest = async (pkg, change) => {
     const file = path.join(pkg.applicationRoot, 'application.json');
     await fs.writeFile(file, JSON.stringify({ ...JSON.parse(await fs.readFile(file, 'utf8')), ...change }, null, 2));
@@ -332,6 +333,7 @@ try {
       if (!localStorage.getItem('autobyteus.localization.preference-mode')) localStorage.setItem('autobyteus.localization.preference-mode', preference);
     }, language);
     const page = await context.newPage();
+    await serveGardenChat(page);
     page.setDefaultTimeout(timeoutMs);
     page.on('pageerror', error => evidence.browserErrors.push(`pageerror: ${redactCredentials(error.message)}`));
     page.on('console', message => { if (message.type() === 'error') evidence.browserErrors.push(`console: ${redactCredentials(message.text())}`); });
@@ -564,6 +566,7 @@ try {
     const frame = await appPage(page);
     await frame.locator('#beds').waitFor();
     observed.first = await checkPage(frame, ['zh-CN']);
+    await frame.getByRole('button', { name: '与智能体对话', exact: true }).waitFor();
     observed.pageReads = await frame.locator('#own-name').innerText();
     assert(observed.pageReads === 'Garden Planner', `the page's own name: ${observed.pageReads}`);
     await shot(page, 'NL-10-entered-zh');
@@ -585,6 +588,8 @@ try {
     const tags = ['en'];
     observed.first = await checkPage(frame, tags);
     await frame.fill('#note', 'kept through the switch');
+    // 1029 AC-004: the step list above the first visible reply wraps only in English.
+    observed.reading = await startReading(frame);
     const loadId = await frame.evaluate(() => window.__loadId);
     // The counters' control: they saw the list read on load and the page's own files on entering it.
     const before = { pageRequests, listReads };
@@ -610,6 +615,7 @@ try {
         && await page.locator('[data-testid="application-full-mode"]:not([aria-hidden]) [data-testid^="application-kept-page-"]:not([aria-hidden])').isVisible()
         && await frame.locator('#note').isVisible());
       const step = { language, kept, returned: await checkPage(frame, tags), row: (await row.innerText()).trim(), note: await frame.inputValue('#note'), sameLoad: (await frame.evaluate(() => window.__loadId)) === loadId };
+      step.reading = await checkReading(frame, language, observed.reading);
       await shot(page, `NL-03-entered-${language}`);
       await rowMenu.click();
       const menu = page.locator('[data-testid="application-controls-menu-row"]');

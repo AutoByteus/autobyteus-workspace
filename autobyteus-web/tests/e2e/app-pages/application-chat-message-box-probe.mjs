@@ -89,18 +89,48 @@ const pageScript = async () => {
       contents: `
         import { mountAgentChat } from './agent-chat/index.js';
         import { offerVoiceInput } from './application-voice-input.js';
+        import { offerLanguage } from './application-language.js';
         let heard = () => {};
         const client = { agentCommunication: {
           readConversation: async () => ({ entries: [], earlier: null, working: false, ended: true }),
           connect() { throw new Error('This probe has no live connection.'); },
         } };
+        const conversation = { address: { bindingId: 'probe', memberAddress: null } };
+        if (window.languageCase) {
+          let current = 'en-GB';
+          const listeners = new Set();
+          offerLanguage(client, {
+            current: () => current,
+            onChange(fn) { listeners.add(fn); return () => listeners.delete(fn); },
+          });
+          window.change = tag => { current = tag; for (const fn of listeners) fn(tag); };
+          window.requests = [];
+          const model = { runtimeKind: 'one', runtimeName: 'River', llmModelIdentifier: 'oak', modelName: 'Oak', llmConfig: null };
+          client.agentCommunication.readConversation = async () => ({
+            version: 2, model, earlier: null, working: false, ended: true, entries: [{
+              kind: 'TURN_FAILURE', entryId: 'f', turnId: 'turn', message: 'Limit',
+              failure: { ...model, usageLimit: true, resetsAt: null, continuable: true },
+            }],
+          });
+          const other = { ...model, llmModelIdentifier: 'pine', modelName: 'Pine' };
+          client.agentCommunication.switchOptions = async () => ({
+            models: [{ ...other, settings: [{ name: 'thinking_enabled', type: 'boolean' }] }], suggested: other,
+          });
+        } else conversation.send = async () => {};
         offerVoiceInput(client, {
-          request: (request) => { if (request.kind === 'watch') heard({ kind: 'status', available: true, busy: false }); },
+          request: request => {
+            if (request.kind === 'watch') return heard({ kind: 'status', available: true, busy: false });
+            if (!window.languageCase) return;
+            window.requests.push(request);
+            const { dictationId } = request;
+            if (request.kind === 'start') heard({ kind: 'phase', dictationId, phase: 'recording' });
+            if (request.kind === 'stop') heard({ kind: 'ended', dictationId, text: 'water' });
+          },
           subscribe: (listener) => { heard = listener; return () => {}; },
           dispose() {},
         });
         mountAgentChat({ client, agentName: 'Helper', placeholder: 'Write a message',
-          conversation: { address: { bindingId: 'probe', memberAddress: null }, send: async () => {} } }).open();`,
+          conversation }).open();`,
       resolveDir: sdkSource,
       loader: 'ts',
     },
@@ -261,6 +291,55 @@ try {
 
       await context.close();
     }
+  }
+
+  // 1029 AC-001/004: at each size choose a non-default setting and keep it through
+  // both switches. The voice fixture only answers the panel's own requests.
+  for (const width of [1280, 320]) {
+    const page = await browser.newPage({ viewport: { width, height: 800 }, reducedMotion: 'reduce', locale: 'en-GB' });
+    page.on('pageerror', error => evidence.browserErrors.push(error.message));
+    page.on('console', message => { if (message.type() === 'error') evidence.browserErrors.push(message.text()); });
+    await page.setContent('<!doctype html><meta name="viewport" content="width=device-width"><body></body>');
+    await page.evaluate(() => { window.languageCase = true; });
+    await page.addScriptTag({ content: script });
+    const input = page.getByTestId('agent-chat-input');
+    const change = tag => page.evaluate(tag => window.change(tag), tag);
+    await runCase('MB-picker-' + width, async measured => {
+      await input.fill('My question');
+      await page.getByTestId('agent-chat-switch-model').click();
+      await page.locator('.abc-select-compact').click();
+      await page.getByRole('option', { name: 'On', exact: true }).click();
+      for (const tag of ['en', 'zh-CN', 'en-GB']) {
+        await change(tag);
+        const zh = tag === 'zh-CN';
+        const choice = await page.locator('.abc-select-compact .abc-select-name').innerText();
+        const submit = await page.getByTestId('agent-chat-picker-submit').innerText();
+        const title = await page.locator('.abc-failure-title').innerText();
+        const overflow = await page.locator('.abc-head, .abc-log, .abc-picker, .abc-panel button').evaluateAll(nodes =>
+          nodes.filter(node => node.clientWidth && node.scrollWidth > node.clientWidth + 1).map(node => node.className));
+        measured[tag] = { title, choice, submit, overflow, draft: await input.inputValue() };
+        assert(choice === (zh ? '开' : 'On') && submit === (zh ? '切换并继续' : 'Switch and continue')
+          && title.includes(zh ? '用量已达上限' : 'River') && measured[tag].draft === 'My question' && !overflow.length,
+          JSON.stringify(measured[tag]));
+        await page.screenshot({ path: path.join(outputDir, 'picker-' + width + '-' + tag + '.png') });
+      }
+      await page.getByTestId('agent-chat-picker-cancel').click();
+    });
+    await runCase('MB-voice-' + width, async measured => {
+      await input.fill('Please');
+      await page.getByRole('button', { name: 'Start voice input' }).click();
+      await page.getByRole('button', { name: 'Stop recording' }).waitFor();
+      await change('zh-CN');
+      measured.recording = await page.locator('.abc-voice-text').innerText();
+      assert(measured.recording === '正在录音…完成后点击停止。', measured.recording);
+      await page.getByRole('button', { name: '停止录音' }).click();
+      measured.draft = await input.inputValue();
+      measured.requests = await page.evaluate(() => window.requests);
+      const [start, stop] = measured.requests;
+      assert(start.kind === 'start' && stop.kind === 'stop' && start.dictationId === stop.dictationId
+        && measured.requests.length === 2 && measured.draft === 'Please water', JSON.stringify(measured));
+    });
+    await page.close();
   }
 
   for (const scale of SCALES) {
