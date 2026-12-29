@@ -22,3 +22,7 @@
 - Reproduced on the base (`evidence/repro-base.txt`). No blocker, no accepted risk.
 - Follow-ups: FU-001, FU-002, both not urgent.
 - Next: implementation with its own checks, then API/E2E for AC-001 to AC-008.
+
+## Receipt (2026-12-29)
+
+`Terminal`. Checked by the Solution Designer: the merge `19cee92609` and the records `3ecca87739` are in `origin/personal`; the product diff is the SR-003 contract and nothing else; the recorded answers of the built server (`evidence/API-05-built-server-suite.json`) show AC-001 to AC-006 as required; AC-007 to AC-009 are taken from the unit cases, the diff and the delivery report. Worktree and branches are gone. No release was asked for. FU-001 to FU-003 went to `/project_task_manager` with the result. No rule matches a finished ticket.
