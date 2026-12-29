@@ -1,0 +1,8 @@
+IMP-19-catalog | 2026-12-29 13:40:56 CET | 8e95a57274 | Darwin arm64 Node v22.23.1 pnpm 10.28.2
+env -i PATH=$PATH HOME=<isolated> TMPDIR=$TMPDIR pnpm check:test-catalog
+
+> autobyteus-workspace@ check:test-catalog /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-1005-five-red-tests
+> node scripts/test-catalog/check.mjs
+
+check:test-catalog: 3771 test files in 80 groups, 762 folder lines; OK
+Exit: 0

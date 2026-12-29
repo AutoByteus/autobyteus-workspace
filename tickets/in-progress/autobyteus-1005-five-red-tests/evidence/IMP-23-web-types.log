@@ -1,0 +1,36 @@
+IMP-23-web-types | 2026-12-29 13:41:10 CET | 8e95a57274 | Darwin arm64 Node v22.23.1 pnpm 10.28.2
+cd autobyteus-web; env -i PATH=$PATH HOME=<isolated> TMPDIR=$TMPDIR nice -n 15 node ./scripts/typecheck.mjs (nested worktree, already prepared)
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 2.1s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 0.6s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 26.4s
+[typecheck] FAIL: Nuxt app (tsconfig.json): the compiler ended by signal SIGABRT (FATAL ERROR: Ineffective mark-compacts near heap limit Allocation failed - JavaScript heap out of memory)
+[typecheck] fewer errors than the baseline: composables/__tests__/run-list/useWorkspaceHistorySubjectActions.coldHistory.spec.ts (0, baseline 2)
+[typecheck] fewer errors than the baseline: composables/__tests__/run-list/useWorkspaceHistoryTreeState.spec.ts (0, baseline 2)
+[typecheck] fewer errors than the baseline: composables/__tests__/web-shell/useAccessibleDrawer.spec.ts (0, baseline 9)
+[typecheck] fewer errors than the baseline: composables/projects/__tests__/useProjectTaskDraft.spec.ts (0, baseline 1)
+[typecheck] fewer errors than the baseline: composables/projects/__tests__/useProjectTaskPage.spec.ts (0, baseline 1)
+[typecheck] fewer errors than the baseline: composables/projects/__tests__/useTaskWorkerTasks.spec.ts (0, baseline 1)
+[typecheck] fewer errors than the baseline: composables/voiceInput/__tests__/useComposerVoiceTarget.spec.ts (0, baseline 1)
+[typecheck] fewer errors than the baseline: layouts/__tests__/default-drawer.spec.ts (0, baseline 2)
+[typecheck] fewer errors than the baseline: tests/e2e/fixtures/background-agent-renderer-contention.page.vue (0, baseline 5)
+[typecheck] fewer errors than the baseline: tests/e2e/fixtures/composer-mention-discoverability.page.vue (0, baseline 2)
+[typecheck] fewer errors than the baseline: tests/e2e/fixtures/interrupt-result-presentation.page.vue (0, baseline 1)
+[typecheck] fewer errors than the baseline: tests/e2e/fixtures/runtime-error-transport.page.vue (0, baseline 1)
+[typecheck] fewer errors than the baseline: tests/e2e/fixtures/standalone-agent-error-stop.page.vue (0, baseline 2)
+[typecheck] fewer errors than the baseline: tests/e2e/fixtures/task-agent-sibling-sidebar.page.vue (0, baseline 1)
+[typecheck] fewer errors than the baseline: tests/e2e/fixtures/team-activity-presentation.page.vue (0, baseline 10)
+[typecheck] fewer errors than the baseline: tests/integration/extensions/composer-voice-lifetime.integration.test.ts (0, baseline 1)
+[typecheck] fewer errors than the baseline: tests/integration/team-org-definitions/agent-team-definition.integration.test.ts (0, baseline 2)
+[typecheck] fewer errors than the baseline: tests/setup/websocket.ts (0, baseline 2)
+[typecheck] fewer errors than the baseline: tests/stores/llm-providers/llmProviderConfigStore.test.ts (0, baseline 2)
+[typecheck] fewer errors than the baseline: utils/__tests__/orgs/agentOrgLaunchPatch.spec.ts (0, baseline 1)
+[typecheck] fewer errors than the baseline: utils/__tests__/teams/teamRunLaunchHierarchy.spec.ts (0, baseline 1)
+[typecheck] fewer errors than the baseline: utils/application/__tests__/applicationHostTransport.spec.ts (0, baseline 2)
+[typecheck] fewer errors than the baseline: utils/fileExplorer/__tests__/stateSync.test.ts (0, baseline 2)
+[typecheck] fewer errors than the baseline: utils/projects/__tests__/taskDependencies.spec.ts (0, baseline 1)
+[typecheck] fewer errors than the baseline: utils/projects/__tests__/taskParts.spec.ts (0, baseline 1)
+[typecheck] fewer errors than the baseline: utils/runSettings/__tests__/memberLaunchDefaults.spec.ts (0, baseline 1)
+[typecheck] fewer errors than the baseline: utils/runSettings/__tests__/startModelDefaults.spec.ts (0, baseline 1)
+[typecheck] production errors: 0; test-file errors: 26 in 7 files (baseline 84 in 34 files)
+[typecheck] FAIL
+Exit: 1

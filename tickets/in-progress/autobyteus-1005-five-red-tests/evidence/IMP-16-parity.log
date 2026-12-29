@@ -1,0 +1,6 @@
+IMP-16 parity | 2026-12-29 13:40:46 CET | 8e95a57274 | Darwin arm64 Git git version 2.50.1 (Apple Git-155)
+git diff --name-only 31d9ebd977..HEAD -- ":!tickets"
+docs/design-cases.md
+test-support/live-e2e/live-e2e-harness.ts
+git diff 31d9ebd977..HEAD -- test-support/live-e2e/live-e2e-harness.ts | cmp - <ticket>/evidence/INV-prototype-d5-helper.patch
+Exact patch match. Committed harness blob: 30210b4d190da9f86ec518be6a1fedefe4dd8ab4

@@ -1,24 +1,22 @@
 # Implementation Handoff — autobyteus-1005
 
-**IR-001 · Design Impact · D5 blocked, not ready for API/E2E.** Source commit `31d9ebd977` on `codex/autobyteus-1005-five-red-tests`; target `origin/personal` at `a76b79f826`. Worktree: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-1005-five-red-tests`. All ticket links below are local to `tickets/in-progress/autobyteus-1005-five-red-tests/`.
+**IR-002 · D5 corrected · Ready for direct API/E2E.** Source commit `8e95a57274` on `codex/autobyteus-1005-five-red-tests`; target `origin/personal` at `a76b79f826`. Worktree: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-1005-five-red-tests`. All ticket links below are local to `tickets/in-progress/autobyteus-1005-five-red-tests/`.
 
 ## Upstream Artifact Package
 
-- [Requirements](requirements-doc.md) SR-001 approved; [investigation](investigation-notes.md), [solution history](solution-revision-record.md), [design](design-spec.md) SR-002 Ready; [handoff](handoff-solution-designer.md). No behavior-defining supplements.
-- [Prototype](evidence/INV-prototype.patch) used for D4/D5. Direct implementation, no architecture review selected; design review report and revision record N/A. No rework trigger.
+- [Requirements](requirements-doc.md) SR-001 approved; [investigation](investigation-notes.md), [solution history](solution-revision-record.md), [design](design-spec.md) SR-003 Ready; [handoff](handoff-solution-designer.md). No behavior-defining supplements.
+- [D4 prototype](evidence/INV-prototype.patch) and [D5 replacement](evidence/INV-prototype-d5-helper.patch). Direct implementation, no architecture review selected; design review report and revision record N/A. Rework triggered by IR-001 IMP-F01 ([evidence](evidence/IMP-05-types.log)), resolved by SR-003.
 
 ## Current Implementation Summary
 
-Initial baseline [IR-001](implementation-revision-record.md). Solution SR-001/SR-002. ARCH-REV, CRR, API-REV, DR and prior finding IDs: N/A. Changes limited to six mapped files (+36/−29); no SDK output committed.
+Rework [IR-002](implementation-revision-record.md), SR-001 / SR-002 / SR-003. ARCH-REV, CRR, API-REV and DR: N/A. D1–D4 from 31d9ebd977 unchanged. D5 uses the server test database helper instead of importing Prisma into shared test support. Six mapped implementation files (+39/−31), plus the designer's Case 44 entry; neither SDK output committed.
 
-**IMP-F01 (D5, UC-005/006).** The prototype adds a bare import of `repository_prisma` in `test-support/live-e2e/live-e2e-harness.ts:76`. Server Vitest resolves it (IMP-03; INV-07/09). TypeScript 5.9.3 under the server test options does not: **TS2307; 13 diagnostics instead of 12**, reproduced by IMP-05. The dependency is installed under `autobyteus-server-ts` (package.json:62), not at the shared harness or repository root. The same resolution probe succeeds from `src/server-runtime.ts` in the server. Server test baseline line 2 allows 12; the gate rejects growth. This is a new issue, not one of the baseline 12.
-
-Please revise D5's dependency placement and file scope to allow a typed binding from the package owning Prisma. The existing server helper `tests/helpers/migrated-test-database.ts` copies/restores another database, not the dedicated run lifecycle; both direct harness callers are server tests. No cast, diagnostic suppression, baseline change, node_modules path, loader trick, alternate vault source or ambient database URL used. The required behavior does not change.
+**IMP-F01 resolved.** The harness validates the configured run location, calls useMigratedTestDatabase, opens the selected vault and retains the returned release operation. On close the vault resets before that operation restores the worker database. The dependency stays in the server package. IMP-16 checks that the committed code exactly matches the tested revision; IMP-17 brings the harness back to 12 baseline diagnostics, with no TS2307. No typecheck suppression or baseline change.
 
 ## Routing Classification
 
-- `task_size=Small`, `architectural_risk=Low` per design § Task Size And Architectural Risk. Scope confirmed: tests, test support and four strings; no product logic or contract change. The material issue is compile-time dependency placement, not a production or data transition. Reconfirm after revision.
-- Route: Solution Designer, **Design Impact** IMP-F01. Direct-route self-review performed, **not passed**. Do not send this revision for acceptance.
+- `task_size=Small`, `architectural_risk=Low` per design § Task Size And Architectural Risk. Confirmed: three tests, one test harness and four text entries. No production logic, contract, persistence, security, concurrency or deployment change.
+- Route: **Direct API/E2E**. Lightweight self-review: **Yes**. Checked the full source delta against D1–D5, existing stream protocol, activation and release order, assertion strength, dependency direction and scope. No new design impact or requirement gap.
 
 ## Reviewed Behavior Implementation Trace / Key Files
 
@@ -28,20 +26,24 @@ Please revise D5's dependency placement and file scope to allow a typed binding 
 | 002 | Web localization/messages/{en,zh-CN}/serverSettingDescriptions.ts → ServerSettingsManager.vue:232–235. Both keys in server order, English identical and Chinese from SR-002. Unchanged catalog checks 2/2; rendered text inspected. |
 | 003 | Core tests/unit/llm/openai-compatible-endpoint-discovery.test.ts:124–134: return real Response(503) with private diagnostic text. One rejected probe checked for exact status message and absence of the diagnostic. 6/6. |
 | 004 | Server tests/e2e/runtime/antigravity-runtime/agy-context-files-live.e2e.test.ts:96–132,232–240: both connections wait for CONNECTED. Send via Team, read only alpha's stream from memberStreamPath. Direct runs still use their own streams. All file, color, marker and turn checks kept. Live rerun pending. |
-| 005 | test-support/live-e2e/live-e2e-harness.ts:1227–1254,1368–1374 checks database location once, binds it before the vault, shuts it down after vault reset. Type resolution blocked (IMP-F01). |
-| 006 | Same existing vault selector, no alternate key path; sharing-node probe pending on repaired code. |
+| 005 | test-support/live-e2e/live-e2e-harness.ts:1227–1254,1368–1374 verifies the run location before binding it through tests/helpers/migrated-test-database.ts:12–25. INV-11 shows 16/16, including serper.search READY and missing. |
+| 006 | Same vault selector, no alternate key path. INV-12 shows 16/16 with the test-owned node and served keys configured. DEC-003, not a check of the real node. |
 | 007 | context-file-storage-runtime untouched. INV-03 already 4/4 on a76b79f826; not rerun here. |
 
 Scope Guardrail respected: Yes. Existing red evidence confirmed from INV-01/02/04/05, captured on the same baseline code; no repeat of the failing live turns.
 
 ## Design Health, Compatibility and Persisted Data
 
-- Bug Fix / Local Implementation Defect / No Refactor Needed for the five behaviors. Execution matched the diagnosis, but **not** the assumption that D5's direct import works at this path. Escalated as Design Impact. Project DESIGN.md rules 1, 4, 5, 11 and server startup order apply.
-- No compatibility or old path retained. Removed obsolete per-agent filtering from the local turn helper (all three calls now receive single-agent frames), and the unused private runtimeRoot field (only read by a void expression; the actual local root remains in open). No other dead code identified. No new shared shape or size pressure: both production text catalogs <60 lines, largest delta 30, the existing large test harness shrank a line. Shared principles reapplied; no deliberate deviation.
+- Bug Fix / Local Implementation Defect / No Refactor Needed for the five behaviors. Matched SR-003. The initial Design Impact was addressed by reusing the existing test owner (DESIGN.md rules 1, 4, 5, 11 and docs/design-cases.md Case 44). run-live-e2e.mjs:32–54 starts the server before its worker, so that database exists and the helper does not copy. withoutAmbientTestDatabaseUrls restores the setup URLs before close uses the release callback; the shared test database is restored, not used as the run's source.
+- No compatibility or old path retained. Removed obsolete per-agent filtering from the local turn helper (all three calls now receive single-agent frames), and the unused private runtimeRoot field (only read by a void expression; the actual local root remains in open). No other dead code identified. No new shared shape or size pressure: both production text catalogs <60 lines, largest delta 30, the existing test harness stayed at 1,376 lines. Shared principles reapplied; no deliberate deviation.
 - Not Affected per design § Persisted Data / State Transition Decision. No migration, old-shape reader or storage change. Uses only the run database already migrated by the test server.
-- Risks: IMP-F01; FU-001/002 stand. FU-003 is the unrelated baseline type issue in two other test mocks, reproduced on a76b79f826. The real AGY suite uses CLI quota and may add conversations; no provider credentials or real vault needed for implementation.
+- Risks: FU-001/002 stand. FU-003 dropped by SR-003, no change to unrelated mocks. The real AGY suite uses CLI quota and may add conversations; no provider credentials or real vault needed for implementation.
 
 ## Test Impact Plan
+
+IR-002 before source edits on 0ead7aef62: `git diff --name-only 31d9ebd977..HEAD` is ticket documents/evidence and docs/design-cases.md only. D5 will change only the shared test harness. Re-listed the catalog; `rg -l` over all files for useMigratedTestDatabase, migrated-test-database, releaseDatabase, LiveE2eHarness and live-e2e-harness yields the same two caller tests (secrets, compaction) and three unit files (others); no group changes. Existing helper is not modified; test-keyrings users unaffected. No tests added/moved.
+
+Reuse IMP-01/02/04/09–12, readiness from IMP-03, and AC-007 evidence (no exercised file changes). D5 supersedes IMP-05 and the live units from IMP-03: compare committed code to INV-prototype-d5-helper.patch, reuse INV-11–13 on exact match, rerun focused harness diagnostics. Run remaining web and core production typechecks, catalog, ticket cycles, licensing, hygiene and post-commit secret scan. IMP-14/15 ad hoc mocks out of scope (SR-003). No merge. No provider or live suite run here.
 
 IR-001, recorded before editing on be85b9788c (only ticket materials since a76b79f826). Source: TESTING.md, TEST-CATALOG.md and package AGENTS.md. Listed all groups with `pnpm --silent test-catalog:files <group IDs from TEST-CATALOG.md>`, including gated files. Counts and tests below refer to that list.
 
@@ -58,7 +60,7 @@ IR-001, recorded before editing on be85b9788c (only ticket materials since a76b7
 Unaffected groups (no product logic changes):
 
 - Other runtimes, accounts, installs, switching, run lifecycle, conversation UI, composer, history, agent tools, memory, projects, files, applications and collaboration: no production change to how runs or their clients work. Only a file-local test reader changes.
-- Other network/access, integrations, migrations, server lifecycle, extensions, release/build, mobile, desktop, other library and SDK groups: no server composition, package, client, contract, persisted data or deploy change. Only the test worker opens its own database. No other harness callers. No new workspace-package import: repository_prisma is an existing external server dependency.
+- Other network/access, integrations, migrations, server lifecycle, extensions, release/build, mobile, desktop, other library and SDK groups: no server composition, package, client, contract, persisted data or deploy change. Only the test worker opens its own database. No other harness callers. No new workspace-package import: the server test helper is imported by path. The external package remains a server dependency.
 
 Search: `rg -l` across the full list of test paths, plus `rg` in helpers, product and test-support. No public owner or name removed or renamed.
 
@@ -102,18 +104,38 @@ macOS arm64, Node 22.23.1 / pnpm 10.28.2, env -i with PATH, private HOME and TMP
 | --- | --- | --- | --- | --- | --- |
 | IMP-01 | pnpm -C autobyteus-ts exec vitest run (discovery + others) | 31d9ebd977 | 003 | Pass | IMP-01-core.log, 6 discovery + 4 setup |
 | IMP-02 | web test:nuxt (navigation, catalog, settings manager, others) | 31d9ebd977 | 001/002 | Pass | IMP-02-web.log, 33/33; navigation 3, catalog 2, manager 10. Apollo fixture warnings, encoded row fragments omitted. |
-| IMP-03 | server vitest run (three harness units and Team stream clients wait) | 31d9ebd977 | 004–006 | Pass | IMP-03-harness.log, 17+10+2 harness and 4 readiness checks. Does not exercise actual live open. |
+| IMP-03 | server vitest run (three harness units and Team stream clients wait) | 31d9ebd977 | 004–006 | Pass | IMP-03-harness.log, 17+10+2 harness and 4 readiness checks. Reuse 4 readiness checks. For harness units see INV-12 below. |
 | IMP-04 | web test:nuxt (runtime and zh-CN glossary and action labels) | 31d9ebd977 | 002 | Pass | IMP-04-locale.log, 7/7 |
-| IMP-05 | TypeScript API under server tsconfig.tests.json options, harness as sole root vs be85b9788c | 31d9ebd977 | 005/006 | **Fail** | [IMP-05-types.log](evidence/IMP-05-types.log), TS2307 at 76:50, 12 → 13; stdin in file. Not the full gate. |
+| IMP-05 | TypeScript API under server tsconfig.tests.json options, harness as sole root vs be85b9788c | 31d9ebd977 | 005/006 | Fail at IR-001, resolved IMP-17 | [IMP-05-types.log](evidence/IMP-05-types.log), TS2307 at 76:50, 12 → 13; stdin in file. Not the full gate. |
 | IMP-06 | pnpm check:test-catalog | 31d9ebd977 | All | Pass | IMP-06-catalog.log, 3771 files, 80 groups |
 | IMP-07 | python3 scripts/check_licensing.py | 31d9ebd977 | All | Pass | IMP-07-licensing.log, 10179 files |
 | IMP-08 | python3 scripts/check_repository_artifact_hygiene.py | 31d9ebd977 | All | Pass | IMP-08-hygiene.log, 134692 files |
 | IMP-09 | web test:nuxt temporary table preview, removed | 31d9ebd977 | 002 | Pass | IMP-09-render.log, four localized DOM readings |
 | IMP-10/11/12 | web guard:web-boundary, guard:localization-boundary, audit:localization-literals | 31d9ebd977 | 001/002 | Pass | IMP-10-web-guard.log, IMP-11-locale-guard.log, IMP-12-audit.log: both Passed; zero unresolved (Node module-type warning only) |
 | IMP-13 | pnpm check:module-cycles --ticket, target origin/personal = base a76b79f826 | 31d9ebd977 | All | Pass | IMP-13-cycles.log, 0 new pairs, no warnings |
-| IMP-14/15 | pnpm -C autobyteus-ts exec tsc --noEmit -p <focused config extends tsconfig.json>, discovery file | 31d9ebd977 / a76b79f826 archived source | 003 | **Fail, unchanged** | IMP-14-discovery-types.log and IMP-15-discovery-base.log, both TS2322 success and timeout mocks, no 503 error. FU-003. |
+| IMP-14/15 | pnpm -C autobyteus-ts exec tsc --noEmit -p <focused config extends tsconfig.json>, discovery file | 31d9ebd977 / a76b79f826 archived source | 003 | **Fail, unchanged** | IMP-14-discovery-types.log and IMP-15-discovery-base.log, both TS2322 success and timeout mocks, no 503 case typing error. Ad hoc check, not a gate; FU-003 dropped in SR-003. |
 
-Not run: full web and server typechecks (include builds), full core compile and browser probe. Host load 28–55 on 10 cores, above TESTING.md's threshold of 20; ran narrow checks instead and stopped at the D5 design blocker. Core has no package typecheck script. Run remaining gates after design recovery. No release, SDK, contract or GraphQL build-input change. Remaining others, live and E2E checks are not signed off here.
+### IR-002 — current D5 and remaining checks
+
+Same environment for IMP-16–23. No base merge. **Reuse:** the patch check in IMP-16 establishes that only ticket documentation and Case 44 differ from the code used for INV-11/12/13; those are the designer's results on 31d9ebd977 plus that patch, not new implementation runs. The harness unit results supersede the corresponding portion of IMP-03. No build inputs changed.
+
+| ID | Command / exercises | Commit | Criteria | Result | Evidence under evidence/ and what to look for |
+| --- | --- | --- | --- | --- | --- |
+| IMP-16 | git diff vs 31d9ebd977, cmp to D5 replacement | 8e95a57274 | 005/006 | Pass | IMP-16-parity.log, Exact patch match, 30210b4d19 |
+| IMP-17 | IMP-05 TypeScript diagnostics probe again, server tests options | 8e95a57274 | 005/006 | Pass | IMP-17-binding-types.log, HEAD harness diagnostics: 12, no TS2307. Control resolution of the now-removed bare import from test-support still fails as expected. |
+| INV-11/12 | Reused preflight and ticket probe; server secret-management/others units | 31d9ebd977 + D5 patch | 005/006 | Pass (investigation) | INV-11-preflight-helper.log and INV-12-sharing-node-and-units-helper.log: 16 preflight rows per vault source, serper missing vs configured. 33 outer cases in INV-12, including 17/10/2 harness units. LM Studio reports LOCAL_MODEL_UNAVAILABLE in both (valid status); no provider execution. |
+| INV-13 | Reused server type gate, production and tests | 31d9ebd977 + D5 patch | 004–006 | Pass | INV-13-server-typecheck-helper.log, production 0, tests 712 at baseline |
+| IMP-18 | pnpm -C autobyteus-ts exec tsc --noEmit -p tsconfig.build.json | 8e95a57274 | 003 | Pass | IMP-18-core-types.log, Exit: 0. Core has no typecheck script. |
+| IMP-19 | pnpm check:test-catalog | 8e95a57274 | All | Pass | IMP-19-catalog.log, 3771 files, 80 groups |
+| IMP-20/21 | python3 scripts/check_licensing.py and python3 scripts/check_repository_artifact_hygiene.py | 8e95a57274 | All | Pass | IMP-20-licensing.log, IMP-21-hygiene.log, 10179 / 134713 files |
+| IMP-22 | pnpm check:module-cycles --ticket, target origin/personal = base a76b79f826 | 8e95a57274 | All | Pass | IMP-22-cycles.log, 0 new pairs, no warnings |
+| IMP-23 | Web node ./scripts/typecheck.mjs (prepared nested worktree) | 8e95a57274 | 001/002 | Fail, environment | IMP-23-web-types.log, Nuxt SIGABRT at heap limit. Missing counts are not a baseline change. |
+| IMP-24/25 | Detached worktree outside ancestor workspace; frozen offline install, pnpm -C autobyteus-web typecheck | 8e95a57274 | 001/002 | Pass | IMP-24-standalone-install.log, IMP-25-web-standalone.log: production 0, tests 84 in 34 files at baseline, PASS. Ordinary missing devkit-bin warnings before its build, not a dependency of this gate. |
+| IMP-26 | vue-tsc --listFilesOnly in both checkouts; compare generated tsconfig exclusions | 8e95a57274 | 001/002 | Pass | IMP-26-compiler-inputs.log: 5388 vs 5228, including both catalogs and navigation spec in each |
+
+The Nuxt project in the ticket worktree excludes the outer node_modules. It reads 160 extra files, including 82 Nuxt app JS files. The unchanged gate passed with the same commit, compiler and heap in a standalone checkout excluding this repository's node_modules. Same issue as already reported in autobyteus-1001 FU-004 and autobyteus-827 FU-003, not a new product or test failure. No baseline, heap, tsconfig or application changes. For a merge rerun use the standalone setup from IMP-24/25. Temporary checkout removed.
+
+Not run here: API/E2E suites including AGY and probes, broad others coverage, full release or real provider calls. No contract, release, packaging or GraphQL build-input change. Verification was serial, with package preparation limited to one worker. Host load >20 on 10 cores: used narrow units, cheap gates and component preview rather than a full browser stack or desktop instance.
 
 ## Frontend Rendered-Result Check
 
@@ -121,4 +143,4 @@ D2 text only, no UX supplement. Inspected ServerSettingsManager's Advanced table
 
 ## Downstream Coverage Still Required
 
-After design recovery: recheck the corrected binding, typechecks and gates. API/E2E to cover AC-004 (all three real AGY cases), AC-005 (isolated no-selector preflight including serper.search), and AC-006 (test-owned sharing node, invented keys only per DEC-003, see probes/); assess reuse of AC-007. No live provider capability or compaction runs, no release. Reuse unchanged scoped checks above.
+API/E2E to cover AC-004 (all three real AGY cases; the earlier prototype ran only 003 before the turn cleanup). For AC-005/006 judge INV-11/12 with IMP-16, in particular no-selector serper.search missing vs configured on the test-owned sharing node per DEC-003. For AC-007 review unchanged INV-03. Reuse unchanged scoped checks and cover remaining others as applicable. No live provider capability or compaction runs, real vault, release or SDK outputs. Preserve the two unrelated discovery mocks per SR-003.
