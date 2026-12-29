@@ -1,0 +1,2993 @@
+diff --git a/autobyteus-server-ts/docs/modules/agent_package_definitions.md b/autobyteus-server-ts/docs/modules/agent_package_definitions.md
+index b5d05b95a5..988181f731 100644
+--- a/autobyteus-server-ts/docs/modules/agent_package_definitions.md
++++ b/autobyteus-server-ts/docs/modules/agent_package_definitions.md
+@@ -132,7 +132,7 @@ runtime sets the skill up).
+ Each event path is mapped to one definition folder `(kind, folderId)`.
+ `AgentPackageDefinitionReloader` keeps the pending changed folders and applies
+ them after **1000 ms of quiet, capped at 3000 ms** from the first pending
+-change. Both constants are injectable for tests.
++change.
+ 
+ **Catch-up for dropped events.** The OS can drop directory events right after a
+ watch arms (on macOS the watch goes live up to about 60 ms after chokidar's
+diff --git a/autobyteus-server-ts/docs/modules/skill_update_notices.md b/autobyteus-server-ts/docs/modules/skill_update_notices.md
+index 3d9639c298..f882f72429 100644
+--- a/autobyteus-server-ts/docs/modules/skill_update_notices.md
++++ b/autobyteus-server-ts/docs/modules/skill_update_notices.md
+@@ -71,7 +71,7 @@ Out of scope:
+ ## Change Detection
+ 
+ - **Watched folders.** `SkillFolderWatcher` runs **one chokidar instance per used skill folder**. A folder is watched only while at least one tracked run uses it. When the last such run ends, that folder's instance is closed, which releases exactly its OS handles and drops any pending change for it. Folders still in use keep their instance, so there is no watch gap.
+-- **Settle window.** Changes are reported after **1000 ms of quiet, capped at 3000 ms** from the first pending change. Both are injectable for tests. A deleted skill folder is reported as that folder.
++- **Settle window.** Changes are reported after **1000 ms of quiet, capped at 3000 ms** from the first pending change. A deleted skill folder is reported as that folder.
+ - **Ignored noise:** `.git`, `node_modules`, `.venv`, `venv`, `__pycache__`, `.pytest_cache`, `.mypy_cache`, `dist`, `build`, `.DS_Store`, `*.swp`, `*~`, `.#*`, and whatever the skill folder's own `.gitignore` excludes (through the existing `GitIgnoreStrategy`). Legitimate folders such as `lib/` or `env/` are not ignored.
+ - **No-op saves.** Files are compared by SHA-256, so a save with identical content produces no notice.
+ - **Re-resolution by name.** On a settled change, the service re-resolves each affected skill **by name**:
+diff --git a/autobyteus-server-ts/src/agent-org-definition/services/agent-org-definition-service.ts b/autobyteus-server-ts/src/agent-org-definition/services/agent-org-definition-service.ts
+index 583929d4ac..7a2bed2390 100644
+--- a/autobyteus-server-ts/src/agent-org-definition/services/agent-org-definition-service.ts
++++ b/autobyteus-server-ts/src/agent-org-definition/services/agent-org-definition-service.ts
+@@ -30,7 +30,6 @@ type AgentOrgAdmissionEntry = Readonly<{
+   issue: DefinitionLoadIssue | null;
+   definitionPath: string;
+   packageRoot: string;
+-  sourceClass: "server_data" | "implementation_repository" | "registered_package";
+ }>;
+ 
+ export class AgentOrgDefinitionService {
+@@ -86,7 +85,6 @@ export class AgentOrgDefinitionService {
+       issue: entry.issue,
+       definitionPath: entry.definition?.source?.definitionPath ?? entry.issue?.definitionPath ?? entry.location.folderDir,
+       packageRoot: entry.location.packageRoot,
+-      sourceClass: entry.location.sourceClass,
+     }));
+   }
+ 
+diff --git a/autobyteus-server-ts/src/agent-package-definitions/providers/agent-folder-reader.ts b/autobyteus-server-ts/src/agent-package-definitions/providers/agent-folder-reader.ts
+index 7d05c8d8e5..2dd553fe3c 100644
+--- a/autobyteus-server-ts/src/agent-package-definitions/providers/agent-folder-reader.ts
++++ b/autobyteus-server-ts/src/agent-package-definitions/providers/agent-folder-reader.ts
+@@ -6,10 +6,7 @@ import type {
+   DefinitionFolderReadResult,
+   RegisteredPackageRoot,
+ } from "../domain/agent-package-definition-types.js";
+-import { listChildDirNames } from "../domain/definition-files.js";
+-
+-/** True when an agent folder name can be a definition folder (templates start with `_`). */
+-const isAgentFolderName = (name: string): boolean => name.length > 0 && !name.startsWith("_");
++import { isDefinitionFolderName, listDefinitionFolderNames } from "./definition-folder-presence.js";
+ 
+ /**
+  * Shared agent folders: the first registered agent package where the ID is present wins
+@@ -18,16 +15,11 @@ const isAgentFolderName = (name: string): boolean => name.length > 0 && !name.st
+  */
+ export class AgentFolderReader implements DefinitionFolderReader<"agent"> {
+   async listFolderIds(roots: readonly RegisteredPackageRoot[]): Promise<readonly string[]> {
+-    const ids = new Set<string>();
+-    for (const root of roots) {
+-      const names = (await listChildDirNames(root.kindDirs.agents)).filter(isAgentFolderName).sort();
+-      for (const name of names) ids.add(name);
+-    }
+-    return [...ids];
++    return listDefinitionFolderNames(roots, "agents");
+   }
+ 
+   async readFolder(folderId: string, context: DefinitionFolderReadContext<"agent">): Promise<DefinitionFolderReadResult> {
+-    if (!isAgentFolderName(folderId)) return { status: "absent" };
++    if (!isDefinitionFolderName(folderId)) return { status: "absent" };
+     for (const root of context.roots) {
+       const agentDir = path.join(root.kindDirs.agents, folderId);
+       const result = await readAgentDefinitionNode({
+diff --git a/autobyteus-server-ts/src/agent-packages/installers/github-agent-package-installer.ts b/autobyteus-server-ts/src/agent-packages/installers/github-agent-package-installer.ts
+index c4d2cd13e9..6aad216418 100644
+--- a/autobyteus-server-ts/src/agent-packages/installers/github-agent-package-installer.ts
++++ b/autobyteus-server-ts/src/agent-packages/installers/github-agent-package-installer.ts
+@@ -15,13 +15,11 @@ type AppConfigLike = {
+ 
+ /** The GitHub reads and downloads an install needs; the client owns the access rule. */
+ type InstallerGitHubClient = Pick<GitHubRepositoryClient, "fetchRepositoryRevisionMetadata" | "downloadArchive">;
+-type SpawnLike = typeof spawn;
+-type TarExtractionCommandSpec = {
+-  executable: string;
+-  shell: boolean;
+-};
+ 
+-export type ManagedGitHubPackageReplacement = ManagedGitHubInstallResult & {
++export type ManagedGitHubPackageReplacement = Pick<
++  ManagedGitHubInstallResult,
++  "rootPath" | "managedInstallPath" | "canonicalSourceUrl"
++> & {
+   commit: () => Promise<void>;
+   rollback: () => Promise<void>;
+ };
+@@ -31,7 +29,6 @@ export class GitHubAgentPackageInstaller {
+     private readonly options: {
+       githubClient: InstallerGitHubClient;
+       config?: AppConfigLike;
+-      extractArchiveImpl?: (archivePath: string, outputDir: string) => Promise<void>;
+     },
+   ) {}
+ 
+@@ -60,7 +57,7 @@ export class GitHubAgentPackageInstaller {
+     try {
+       await fsPromises.mkdir(extractionDir, { recursive: true });
+       const archivePath = await this.downloadArchive(metadata.owner, metadata.repo, metadata.latestRevision, stagingDir);
+-      await this.extractArchive(archivePath, extractionDir);
++      await extractTarGzArchive(archivePath, extractionDir);
+ 
+       const extractedRoot = await this.resolveExtractedRoot(extractionDir);
+       validatePackageRoot(extractedRoot);
+@@ -106,19 +103,17 @@ export class GitHubAgentPackageInstaller {
+     const stagingDir = await this.createStagingDirectory(source.installKey);
+     const extractionDir = path.join(stagingDir, "extracted");
+     const backupDir = path.join(stagingDir, "previous-install");
+-    let replacementActive = false;
+     let finalized = false;
+ 
+     try {
+       await fsPromises.mkdir(extractionDir, { recursive: true });
+       const archivePath = await this.downloadArchive(metadata.owner, metadata.repo, metadata.latestRevision, stagingDir);
+-      await this.extractArchive(archivePath, extractionDir);
++      await extractTarGzArchive(archivePath, extractionDir);
+ 
+       const extractedRoot = await this.resolveExtractedRoot(extractionDir);
+       validatePackageRoot(extractedRoot);
+ 
+       await fsPromises.rename(resolvedInstallDir, backupDir);
+-      replacementActive = true;
+ 
+       try {
+         await fsPromises.rename(extractedRoot, resolvedInstallDir);
+@@ -130,7 +125,6 @@ export class GitHubAgentPackageInstaller {
+         await fsPromises.rename(backupDir, resolvedInstallDir).catch(
+           () => undefined,
+         );
+-        replacementActive = false;
+         throw error;
+       }
+ 
+@@ -144,14 +138,11 @@ export class GitHubAgentPackageInstaller {
+         rootPath: resolvedInstallDir,
+         managedInstallPath: resolvedInstallDir,
+         canonicalSourceUrl: metadata.canonicalUrl,
+-        defaultBranch: metadata.defaultBranch,
+-        installedRevision: metadata.latestRevision,
+         commit: async () => {
+           if (finalized) {
+             return;
+           }
+           finalized = true;
+-          replacementActive = false;
+           await cleanup();
+         },
+         rollback: async () => {
+@@ -159,13 +150,11 @@ export class GitHubAgentPackageInstaller {
+             return;
+           }
+           finalized = true;
+-          if (replacementActive) {
+-            await fsPromises.rm(resolvedInstallDir, {
+-              recursive: true,
+-              force: true,
+-            }).catch(() => undefined);
+-            await fsPromises.rename(backupDir, resolvedInstallDir);
+-          }
++          await fsPromises.rm(resolvedInstallDir, {
++            recursive: true,
++            force: true,
++          }).catch(() => undefined);
++          await fsPromises.rename(backupDir, resolvedInstallDir);
+           await cleanup();
+         },
+       };
+@@ -185,7 +174,7 @@ export class GitHubAgentPackageInstaller {
+     const extractionDir = path.join(targetDir, "extracted");
+     await fsPromises.mkdir(extractionDir, { recursive: true });
+     const archivePath = await this.downloadArchive(source.owner, source.repo, revision, targetDir);
+-    await this.extractArchive(archivePath, extractionDir);
++    await extractTarGzArchive(archivePath, extractionDir);
+     return this.resolveExtractedRoot(extractionDir);
+   }
+ 
+@@ -208,14 +197,6 @@ export class GitHubAgentPackageInstaller {
+     return archivePath;
+   }
+ 
+-  private async extractArchive(
+-    archivePath: string,
+-    outputDir: string,
+-  ): Promise<void> {
+-    const extractImpl = this.options.extractArchiveImpl ?? extractTarGzArchive;
+-    await extractImpl(archivePath, outputDir);
+-  }
+-
+   private async resolveExtractedRoot(extractionDir: string): Promise<string> {
+     const entries = await fsPromises.readdir(extractionDir, {
+       withFileTypes: true,
+@@ -233,30 +214,15 @@ export class GitHubAgentPackageInstaller {
+   }
+ }
+ 
+-export const buildTarExtractionCommandSpecs = (
+-  platform: NodeJS.Platform = process.platform,
+-): TarExtractionCommandSpec[] => {
+-  if (platform === "win32") {
+-    return [
+-      { executable: "tar.exe", shell: false },
+-      { executable: "tar", shell: false },
+-    ];
+-  }
+-
+-  return [{ executable: "tar", shell: false }];
+-};
+-
+ const runTarExtractionCommand = async (
+   executable: string,
+   archivePath: string,
+   outputDir: string,
+-  spawnImpl: SpawnLike,
+-  shell: boolean,
+ ): Promise<void> => {
+   await new Promise<void>((resolve, reject) => {
+-    const child = spawnImpl(executable, ["-xzf", archivePath, "-C", outputDir], {
++    const child = spawn(executable, ["-xzf", archivePath, "-C", outputDir], {
+       stdio: "inherit",
+-      shell,
++      shell: false,
+     });
+ 
+     child.on("error", reject);
+@@ -274,50 +240,18 @@ const runTarExtractionCommand = async (
+   });
+ };
+ 
+-export const extractTarGzArchive = async (
+-  archivePath: string,
+-  outputDir: string,
+-  options: {
+-    platform?: NodeJS.Platform;
+-    spawnImpl?: SpawnLike;
+-  } = {},
+-): Promise<void> => {
+-  const spawnImpl = options.spawnImpl ?? spawn;
+-  const candidates = buildTarExtractionCommandSpecs(options.platform);
+-  let lastError: unknown = null;
+-
+-  for (let index = 0; index < candidates.length; index += 1) {
+-    const candidate = candidates[index];
+-    if (!candidate) {
+-      continue;
+-    }
++const isCommandNotFound = (error: unknown): boolean =>
++  (error as NodeJS.ErrnoException | null)?.code === "ENOENT";
+ 
++/** Windows names its own `tar.exe` first and falls back to a `tar` on the PATH. */
++const extractTarGzArchive = async (archivePath: string, outputDir: string): Promise<void> => {
++  if (process.platform === "win32") {
+     try {
+-      await runTarExtractionCommand(
+-        candidate.executable,
+-        archivePath,
+-        outputDir,
+-        spawnImpl,
+-        candidate.shell,
+-      );
++      await runTarExtractionCommand("tar.exe", archivePath, outputDir);
+       return;
+     } catch (error) {
+-      lastError = error;
+-      const isCommandNotFound =
+-        typeof error === "object" &&
+-        error !== null &&
+-        "code" in error &&
+-        (error as NodeJS.ErrnoException).code === "ENOENT";
+-
+-      if (isCommandNotFound && index < candidates.length - 1) {
+-        continue;
+-      }
+-
+-      throw error;
++      if (!isCommandNotFound(error)) throw error;
+     }
+   }
+-
+-  throw lastError instanceof Error
+-    ? lastError
+-    : new Error("GitHub agent package archive extraction failed.");
++  await runTarExtractionCommand("tar", archivePath, outputDir);
+ };
+diff --git a/autobyteus-server-ts/src/agent-packages/services/agent-package-mappers.ts b/autobyteus-server-ts/src/agent-packages/services/agent-package-mappers.ts
+index 8b69ddb74e..5750702a2a 100644
+--- a/autobyteus-server-ts/src/agent-packages/services/agent-package-mappers.ts
++++ b/autobyteus-server-ts/src/agent-packages/services/agent-package-mappers.ts
+@@ -3,7 +3,6 @@ import type { GitHubRepositoryRevisionMetadata } from "../../integrations/github
+ import type { GitHubSourceUpdateState } from "../../integrations/github/github-source-update-state.js";
+ import type { AgentPackage, AgentPackageAutoRefresh, AgentPackageGitHubSourceMetadata, AgentPackageRecord, AgentPackageSourceMetadata, AgentPackageUpdateInfo } from "../types.js";
+ import {
+-  buildGitHubPackageId,
+   buildLocalPackageId,
+   buildPackageSummary,
+   BUILT_IN_AGENT_PACKAGE_ID,
+@@ -128,7 +127,7 @@ const buildGitHubUpdateInfo = (record: AgentPackageRecord): AgentPackageUpdateIn
+   };
+ };
+ 
+-export const mapBuiltInPackage = (rootPath: string, autoRefresh: AgentPackageAutoRefresh | null = null): AgentPackage => ({
++export const mapBuiltInPackage = (rootPath: string, autoRefresh: AgentPackageAutoRefresh | null): AgentPackage => ({
+   packageId: BUILT_IN_AGENT_PACKAGE_ID,
+   displayName: "Built-in Storage",
+   path: rootPath,
+@@ -144,8 +143,8 @@ export const mapBuiltInPackage = (rootPath: string, autoRefresh: AgentPackageAut
+ 
+ export const mapLocalPackage = (
+   rootPath: string,
+-  record?: AgentPackageRecord | null,
+-  autoRefresh: AgentPackageAutoRefresh | null = null,
++  record: AgentPackageRecord | undefined,
++  autoRefresh: AgentPackageAutoRefresh | null,
+ ): AgentPackage => ({
+   packageId: record?.packageId ?? buildLocalPackageId(rootPath),
+   displayName: getLocalPackageDisplayName(rootPath),
+@@ -162,7 +161,7 @@ export const mapLocalPackage = (
+ 
+ export const mapGitHubPackage = (
+   record: AgentPackageRecord,
+-  autoRefresh: AgentPackageAutoRefresh | null = null,
++  autoRefresh: AgentPackageAutoRefresh | null,
+ ): AgentPackage => ({
+   packageId: record.packageId,
+   displayName: getGitHubPackageDisplayName(record),
+diff --git a/autobyteus-server-ts/src/agent-packages/services/agent-package-service.ts b/autobyteus-server-ts/src/agent-packages/services/agent-package-service.ts
+index dfb08640f1..502df0f498 100644
+--- a/autobyteus-server-ts/src/agent-packages/services/agent-package-service.ts
++++ b/autobyteus-server-ts/src/agent-packages/services/agent-package-service.ts
+@@ -50,19 +50,11 @@ const GITHUB_SOURCE_KIND = "GITHUB_REPOSITORY";
+ export class AgentPackageService {
+   private static instance: AgentPackageService | null = null;
+ 
+-  static getInstance(
+-    dependencies?: ConstructorParameters<typeof AgentPackageService>[0],
+-  ): AgentPackageService {
+-    if (!AgentPackageService.instance) {
+-      AgentPackageService.instance = new AgentPackageService(dependencies);
+-    }
++  static getInstance(): AgentPackageService {
++    AgentPackageService.instance ??= new AgentPackageService();
+     return AgentPackageService.instance;
+   }
+ 
+-  static resetInstance(): void {
+-    AgentPackageService.instance = null;
+-  }
+-
+   private readonly rootSettingsStore: AgentPackageRootSettingsStore;
+   private readonly registryStore: AgentPackageRegistryStore;
+   private readonly installer: GitHubAgentPackageInstaller;
+@@ -336,13 +328,11 @@ export class AgentPackageService {
+         managedInstallPath: installedPackage.managedInstallPath,
+         sourceMetadata: githubSourceMetadata(
+           buildGitHubSourceMetadata({
+-            defaultBranch: installedPackage.defaultBranch ?? null,
+-            installedRevision: installedPackage.installedRevision ?? null,
+-            latestRevision: installedPackage.installedRevision ?? null,
+-            latestCheckedAt: installedPackage.installedRevision
+-              ? new Date().toISOString()
+-              : null,
+-            updateStatus: installedPackage.installedRevision ? "UP_TO_DATE" : "UNKNOWN",
++            defaultBranch: installedPackage.defaultBranch,
++            installedRevision: installedPackage.installedRevision,
++            latestRevision: installedPackage.installedRevision,
++            latestCheckedAt: new Date().toISOString(),
++            updateStatus: "UP_TO_DATE",
+           }),
+         ),
+       });
+diff --git a/autobyteus-server-ts/src/agent-packages/services/package-edit-capture.ts b/autobyteus-server-ts/src/agent-packages/services/package-edit-capture.ts
+index 701a88300f..54ea68b696 100644
+--- a/autobyteus-server-ts/src/agent-packages/services/package-edit-capture.ts
++++ b/autobyteus-server-ts/src/agent-packages/services/package-edit-capture.ts
+@@ -21,7 +21,7 @@ import type { GitHubAgentPackageInstaller } from "../installers/github-agent-pac
+ export const KEPT_BACKUPS = 5;
+ const KINDS = ["agent", "agent_team", "agent_org"] as const satisfies readonly AgentPackageDefinitionKind[];
+ 
+-export type PackageEditCaptureInput = Readonly<{
++type PackageEditCaptureInput = Readonly<{
+   source: GitHubRepositorySource;
+   /** The commit the package was installed from; null for a package installed before revision tracking. */
+   installedRevision: string | null;
+@@ -84,18 +84,14 @@ const sameBytes = async (left: string, right: string): Promise<boolean> => {
+  * backed up, with a warning.
+  */
+ export class PackageEditCapture {
+-  private readonly readers: DefinitionFolderReaders;
++  private readonly readers: DefinitionFolderReaders = { agent: new AgentFolderReader(), agent_team: new AgentTeamFolderReader(), agent_org: new AgentOrgFolderReader() };
+ 
+   constructor(private readonly deps: {
+     installer: Pick<GitHubAgentPackageInstaller, "downloadRevision">;
+     personalSettings: () => Pick<PersonalSettingsService, "captureFromPackageEdits">;
+     appDataDir?: () => string;
+-    readers?: DefinitionFolderReaders;
+-    now?: () => Date;
+     logger?: Logger;
+-  }) {
+-    this.readers = deps.readers ?? { agent: new AgentFolderReader(), agent_team: new AgentTeamFolderReader(), agent_org: new AgentOrgFolderReader() };
+-  }
++  }) {}
+ 
+   async captureAndBackUp(input: PackageEditCaptureInput): Promise<void> {
+     if (!input.installedRevision) {
+@@ -195,7 +191,7 @@ export class PackageEditCapture {
+   /** `<UTC time>`, or `<UTC time>-<n>` when a backup of the same second exists. */
+   private async newBackupDir(backupsDir: string): Promise<string> {
+     await fs.mkdir(backupsDir, { recursive: true });
+-    const time = compactUtcTime(this.deps.now?.() ?? new Date());
++    const time = compactUtcTime(new Date());
+     for (let attempt = 1; ; attempt += 1) {
+       const candidate = path.join(backupsDir, attempt === 1 ? time : `${time}-${attempt}`);
+       try {
+diff --git a/autobyteus-server-ts/src/agent-packages/stores/agent-package-registry-store.ts b/autobyteus-server-ts/src/agent-packages/stores/agent-package-registry-store.ts
+index 2cb79e8a44..073fb9689a 100644
+--- a/autobyteus-server-ts/src/agent-packages/stores/agent-package-registry-store.ts
++++ b/autobyteus-server-ts/src/agent-packages/stores/agent-package-registry-store.ts
+@@ -19,9 +19,6 @@ type AppConfigLike = {
+   getAppDataDir(): string;
+ };
+ 
+-type ReadJsonArrayFileLike = <T>(filePath: string) => Promise<T[]>;
+-type WriteJsonArrayFileLike = <T>(filePath: string, rows: T[]) => Promise<void>;
+-
+ const UNKNOWN_GITHUB_SOURCE_METADATA: AgentPackageGitHubSourceMetadata = {
+   defaultBranch: null,
+   installedRevision: null,
+@@ -78,8 +75,6 @@ const isPersistedSourceKind = (
+ export class AgentPackageRegistryStore {
+   constructor(
+     private readonly config: AppConfigLike = appConfigProvider.config,
+-    private readonly readJsonArrayFileImpl: ReadJsonArrayFileLike = readJsonArrayFile,
+-    private readonly writeJsonArrayFileImpl: WriteJsonArrayFileLike = writeJsonArrayFile,
+   ) {}
+ 
+   getRegistryPath(): string {
+@@ -91,7 +86,7 @@ export class AgentPackageRegistryStore {
+   }
+ 
+   async listPackageRecords(): Promise<AgentPackageRecord[]> {
+-    const rows = await this.readJsonArrayFileImpl<AgentPackageRecord>(
++    const rows = await readJsonArrayFile<AgentPackageRecord>(
+       this.getRegistryPath(),
+     );
+ 
+@@ -111,12 +106,6 @@ export class AgentPackageRegistryStore {
+     return rows.find((row) => row.packageId === packageId) ?? null;
+   }
+ 
+-  async findPackageByRootPath(rootPath: string): Promise<AgentPackageRecord | null> {
+-    const resolved = path.resolve(rootPath);
+-    const rows = await this.listPackageRecords();
+-    return rows.find((row) => row.rootPath === resolved) ?? null;
+-  }
+-
+   async findGitHubPackageBySource(
+     normalizedSource: string,
+   ): Promise<AgentPackageRecord | null> {
+@@ -133,7 +122,7 @@ export class AgentPackageRegistryStore {
+ 
+   async upsertLinkedLocalPackageRecord(
+     rootPath: string,
+-  ): Promise<AgentPackageRecord> {
++  ): Promise<void> {
+     const resolved = path.resolve(rootPath);
+     const now = new Date().toISOString();
+     const nextRecord: AgentPackageRecord = {
+@@ -148,7 +137,7 @@ export class AgentPackageRegistryStore {
+       updatedAt: now,
+     };
+ 
+-    return this.upsertRecord(nextRecord, (record) => record.rootPath === resolved);
++    await this.upsertRecord(nextRecord, (record) => record.rootPath === resolved);
+   }
+ 
+   async upsertManagedGitHubPackageRecord(input: {
+@@ -156,8 +145,8 @@ export class AgentPackageRegistryStore {
+     source: string;
+     rootPath: string;
+     managedInstallPath: string;
+-    sourceMetadata?: AgentPackageSourceMetadata | null;
+-  }): Promise<AgentPackageRecord> {
++    sourceMetadata: AgentPackageSourceMetadata;
++  }): Promise<void> {
+     const normalizedSource = input.normalizedSource.trim().toLowerCase();
+     const resolvedRootPath = path.resolve(input.rootPath);
+     const resolvedManagedInstallPath = path.resolve(input.managedInstallPath);
+@@ -178,7 +167,7 @@ export class AgentPackageRegistryStore {
+       updatedAt: now,
+     };
+ 
+-    return this.upsertRecord(
++    await this.upsertRecord(
+       nextRecord,
+       (record) =>
+         record.packageId === nextRecord.packageId ||
+@@ -195,10 +184,10 @@ export class AgentPackageRegistryStore {
+       return;
+     }
+ 
+-    await this.writeJsonArrayFileImpl(this.getRegistryPath(), nextRows);
++    await writeJsonArrayFile(this.getRegistryPath(), nextRows);
+   }
+ 
+-  async replacePackageRecord(record: AgentPackageRecord): Promise<AgentPackageRecord> {
++  async replacePackageRecord(record: AgentPackageRecord): Promise<void> {
+     const normalizedRecord = normalizeRecord({
+       ...record,
+       updatedAt: new Date().toISOString(),
+@@ -209,14 +198,13 @@ export class AgentPackageRegistryStore {
+     );
+     nextRows.push(normalizedRecord);
+ 
+-    await this.writeJsonArrayFileImpl(this.getRegistryPath(), nextRows);
+-    return normalizedRecord;
++    await writeJsonArrayFile(this.getRegistryPath(), nextRows);
+   }
+ 
+   async updateGitHubSourceMetadata(
+     packageId: string,
+     metadata: AgentPackageGitHubSourceMetadata,
+-  ): Promise<AgentPackageRecord> {
++  ): Promise<void> {
+     const rows = await this.listPackageRecords();
+     const existing = rows.find((row) => row.packageId === packageId);
+     if (!existing) {
+@@ -226,7 +214,7 @@ export class AgentPackageRegistryStore {
+       throw new Error("Only GitHub agent packages have source metadata.");
+     }
+ 
+-    return this.replacePackageRecord({
++    await this.replacePackageRecord({
+       ...existing,
+       sourceMetadata: {
+         github: normalizeGitHubSourceMetadata(metadata),
+@@ -237,7 +225,7 @@ export class AgentPackageRegistryStore {
+   private async upsertRecord(
+     nextRecord: AgentPackageRecord,
+     matcher: (record: AgentPackageRecord) => boolean,
+-  ): Promise<AgentPackageRecord> {
++  ): Promise<void> {
+     const rows = await this.listPackageRecords();
+     const existing = rows.find(matcher);
+ 
+@@ -246,7 +234,6 @@ export class AgentPackageRegistryStore {
+           ...existing,
+           ...nextRecord,
+           createdAt: existing.createdAt,
+-          sourceMetadata: nextRecord.sourceMetadata,
+           updatedAt: new Date().toISOString(),
+         }
+       : nextRecord;
+@@ -254,7 +241,6 @@ export class AgentPackageRegistryStore {
+     const nextRows = rows.filter((row) => !matcher(row));
+     nextRows.push(mergedRecord);
+ 
+-    await this.writeJsonArrayFileImpl(this.getRegistryPath(), nextRows);
+-    return mergedRecord;
++    await writeJsonArrayFile(this.getRegistryPath(), nextRows);
+   }
+ }
+diff --git a/autobyteus-server-ts/src/agent-packages/stores/agent-package-root-settings-store.ts b/autobyteus-server-ts/src/agent-packages/stores/agent-package-root-settings-store.ts
+index f7a4a639ab..ab448cef4e 100644
+--- a/autobyteus-server-ts/src/agent-packages/stores/agent-package-root-settings-store.ts
++++ b/autobyteus-server-ts/src/agent-packages/stores/agent-package-root-settings-store.ts
+@@ -6,7 +6,7 @@ import { resolveBundledApplicationResourceRoot } from "../../application-bundles
+ type AppConfigLike = {
+   getAppDataDir(): string;
+   getRegisteredAgentPackageRoots(): string[];
+-  getAppRootDir?: () => string;
++  getAppRootDir(): string;
+   get(key: string, defaultValue?: string): string | undefined;
+ };
+ 
+@@ -50,10 +50,7 @@ export class AgentPackageRootSettingsStore {
+     return path.resolve(this.config.getAppDataDir());
+   }
+ 
+-  private getBuiltInApplicationRootPath(): string | null {
+-    if (typeof this.config.getAppRootDir !== "function") {
+-      return null;
+-    }
++  private getBuiltInApplicationRootPath(): string {
+     return resolveBundledApplicationResourceRoot(this.config.getAppRootDir());
+   }
+ 
+diff --git a/autobyteus-server-ts/src/agent-packages/types.ts b/autobyteus-server-ts/src/agent-packages/types.ts
+index 3d842a657c..24f6b10657 100644
+--- a/autobyteus-server-ts/src/agent-packages/types.ts
++++ b/autobyteus-server-ts/src/agent-packages/types.ts
+@@ -1,18 +1,6 @@
+-export const AGENT_PACKAGE_IMPORT_SOURCE_KINDS = [
+-  "LOCAL_PATH",
+-  "GITHUB_REPOSITORY",
+-] as const;
++export type AgentPackageImportSourceKind = "LOCAL_PATH" | "GITHUB_REPOSITORY";
+ 
+-export type AgentPackageImportSourceKind =
+-  (typeof AGENT_PACKAGE_IMPORT_SOURCE_KINDS)[number];
+-
+-export const AGENT_PACKAGE_SOURCE_KINDS = [
+-  "BUILT_IN",
+-  ...AGENT_PACKAGE_IMPORT_SOURCE_KINDS,
+-] as const;
+-
+-export type AgentPackageSourceKind =
+-  (typeof AGENT_PACKAGE_SOURCE_KINDS)[number];
++type AgentPackageSourceKind = "BUILT_IN" | AgentPackageImportSourceKind;
+ 
+ export type AgentPackageImportInput = {
+   sourceKind: AgentPackageImportSourceKind;
+@@ -26,19 +14,15 @@ export type AgentPackageSummary = {
+   applicationCount: number;
+ };
+ 
+-export const AGENT_PACKAGE_UPDATE_STATUSES = [
+-  "NOT_APPLICABLE",
+-  "RELOAD_AVAILABLE",
+-  "NOT_CHECKED",
+-  "UNKNOWN",
+-  "UP_TO_DATE",
+-  "UPDATE_AVAILABLE",
+-  "CHECK_FAILED",
+-  "UPDATE_FAILED",
+-] as const;
+-
+-export type AgentPackageUpdateStatus =
+-  (typeof AGENT_PACKAGE_UPDATE_STATUSES)[number];
++type AgentPackageUpdateStatus =
++  | "NOT_APPLICABLE"
++  | "RELOAD_AVAILABLE"
++  | "NOT_CHECKED"
++  | "UNKNOWN"
++  | "UP_TO_DATE"
++  | "UPDATE_AVAILABLE"
++  | "CHECK_FAILED"
++  | "UPDATE_FAILED";
+ 
+ export type AgentPackageGitHubSourceMetadata = {
+   defaultBranch: string | null;
+@@ -65,11 +49,9 @@ export type AgentPackageUpdateInfo = {
+   lastError: string | null;
+ };
+ 
+-export const AGENT_PACKAGE_AUTO_REFRESH_STATES = ["WATCHING", "FOLDER_MISSING", "UNAVAILABLE"] as const;
+-
+ /** Whether the server is watching this package's definition folders (null when no folder watcher runs). */
+ export type AgentPackageAutoRefresh = {
+-  state: (typeof AGENT_PACKAGE_AUTO_REFRESH_STATES)[number];
++  state: "WATCHING" | "FOLDER_MISSING" | "UNAVAILABLE";
+   message: string | null;
+ };
+ 
+@@ -102,6 +84,6 @@ export type ManagedGitHubInstallResult = {
+   rootPath: string;
+   managedInstallPath: string;
+   canonicalSourceUrl: string;
+-  defaultBranch?: string;
+-  installedRevision?: string;
++  defaultBranch: string;
++  installedRevision: string;
+ };
+diff --git a/autobyteus-server-ts/src/agent-team-definition/services/agent-team-definition-service.ts b/autobyteus-server-ts/src/agent-team-definition/services/agent-team-definition-service.ts
+index 48b30e9bb0..ef91fcd7e5 100644
+--- a/autobyteus-server-ts/src/agent-team-definition/services/agent-team-definition-service.ts
++++ b/autobyteus-server-ts/src/agent-team-definition/services/agent-team-definition-service.ts
+@@ -60,7 +60,6 @@ type AgentTeamAdmissionEntry = Readonly<{
+   issue: DefinitionLoadIssue | null;
+   definitionPath: string;
+   packageRoot: string;
+-  sourceClass: "server_data" | "implementation_repository" | "registered_package";
+ }>;
+ 
+ type AgentTeamDefinitionServiceOptions = {
+@@ -151,10 +150,8 @@ const buildDefinitionUpdateCandidate = (
+ export class AgentTeamDefinitionService {
+   private static instance: AgentTeamDefinitionService | null = null;
+ 
+-  static getInstance(options: AgentTeamDefinitionServiceOptions = {}): AgentTeamDefinitionService {
+-    if (!AgentTeamDefinitionService.instance) {
+-      AgentTeamDefinitionService.instance = new AgentTeamDefinitionService(options);
+-    }
++  static getInstance(): AgentTeamDefinitionService {
++    AgentTeamDefinitionService.instance ??= new AgentTeamDefinitionService();
+     return AgentTeamDefinitionService.instance;
+   }
+ 
+@@ -262,7 +259,6 @@ export class AgentTeamDefinitionService {
+       issue: entry.issue,
+       definitionPath: entry.definition?.source?.definitionPath ?? entry.issue?.definitionPath ?? entry.location.folderDir,
+       packageRoot: entry.location.packageRoot,
+-      sourceClass: entry.location.sourceClass,
+     }));
+   }
+ 
+diff --git a/autobyteus-server-ts/src/api/graphql/types/definition-problems.ts b/autobyteus-server-ts/src/api/graphql/types/definition-problems.ts
+index 04cc32b0ce..a786684b5f 100644
+--- a/autobyteus-server-ts/src/api/graphql/types/definition-problems.ts
++++ b/autobyteus-server-ts/src/api/graphql/types/definition-problems.ts
+@@ -13,7 +13,7 @@ import {
+ } from "../studio-application-api-services.js";
+ 
+ /** The kind of a definition: agent, agent team or agent org. */
+-export enum DefinitionKind {
++enum DefinitionKind {
+   AGENT = "AGENT",
+   AGENT_TEAM = "AGENT_TEAM",
+   AGENT_ORG = "AGENT_ORG",
+@@ -75,7 +75,7 @@ export const toGraphqlDefinitionLoadIssueEntries = (
+ 
+ /** Why a definition cannot be used, or uses its last working version: a load issue or a Team/Org reference problem. */
+ @ObjectType()
+-export class DefinitionProblem {
++class DefinitionProblem {
+   @Field(() => DefinitionKind) kind!: DefinitionKind;
+   @Field(() => String) definitionId!: string;
+   @Field(() => String) code!: string;
+@@ -117,7 +117,7 @@ export class DefinitionProblemsResolver {
+       result.status === "unavailable" && result.subjectKind === subjectKind
+         ? [{
+             kind,
+-            definitionId: result.definitionId ?? "",
++            definitionId: result.definitionId,
+             code: result.code,
+             reason: result.reason,
+             definitionPath: result.definitionPath,
+diff --git a/autobyteus-server-ts/src/collaboration-definition-admission/domain/definition-admission-result.ts b/autobyteus-server-ts/src/collaboration-definition-admission/domain/definition-admission-result.ts
+index 8acdbf8334..c2acbe305d 100644
+--- a/autobyteus-server-ts/src/collaboration-definition-admission/domain/definition-admission-result.ts
++++ b/autobyteus-server-ts/src/collaboration-definition-admission/domain/definition-admission-result.ts
+@@ -1,9 +1,7 @@
+ import type { AgentTeamDefinition } from "../../agent-team-definition/domain/agent-team-definition.js";
+ import type { AgentOrgDefinition } from "../../agent-org-definition/domain/agent-org-definition.js";
+-import type { DefinitionSourceClass } from "./definition-source-descriptor.js";
+ 
+ export type RootSubjectKind = "agent_team" | "agent_org";
+-export type DefinitionExpectedFamily = "agent_team" | "agent_org";
+ export type DefinitionAdmissionDiagnosticCode =
+   | "DEFINITION_FAMILY_MISMATCH"
+   | "DEFINITION_CONTRACT_INVALID"
+@@ -22,15 +20,12 @@ export type AvailableDefinitionAdmissionResult = Readonly<{
+ export type UnavailableDefinitionAdmissionResult = Readonly<{
+   status: "unavailable";
+   subjectKind: RootSubjectKind;
+-  sourceClass: DefinitionSourceClass;
+   packageRoot: string;
+   definitionPath: string;
+-  definitionId?: string;
+-  expectedFamily: DefinitionExpectedFamily;
++  definitionId: string;
+   code: DefinitionAdmissionDiagnosticCode;
+   reason: string;
+   dependencyChain: readonly string[];
+-  ownerAction: string;
+ }>;
+ 
+ export type DefinitionAdmissionResult =
+diff --git a/autobyteus-server-ts/src/collaboration-definition-admission/domain/definition-source-descriptor.ts b/autobyteus-server-ts/src/collaboration-definition-admission/domain/definition-source-descriptor.ts
+index ca57abb27e..547aff1bb6 100644
+--- a/autobyteus-server-ts/src/collaboration-definition-admission/domain/definition-source-descriptor.ts
++++ b/autobyteus-server-ts/src/collaboration-definition-admission/domain/definition-source-descriptor.ts
+@@ -10,14 +10,8 @@ export type DefinitionSourceClass =
+   | "implementation_repository"
+   | "registered_package";
+ 
+-export type DefinitionMutationOwner =
+-  | "server_definition_migration_and_provider"
+-  | "implementation_change"
+-  | "package_author";
+-
+ export type DefinitionSourceDescriptor = Readonly<{
+   sourceClass: DefinitionSourceClass;
+-  mutationOwner: DefinitionMutationOwner;
+   packageRoot: string;
+   definitionPath: string;
+ }>;
+@@ -32,14 +26,8 @@ export const createDefinitionSourceDescriptor = (input: {
+   if (definitionPath !== packageRoot && !definitionPath.startsWith(`${packageRoot}${path.sep}`)) {
+     throw new Error("Definition path must be contained by its registered package root.");
+   }
+-  const mutationOwner: DefinitionMutationOwner = input.sourceClass === "server_data"
+-    ? "server_definition_migration_and_provider"
+-    : input.sourceClass === "implementation_repository"
+-      ? "implementation_change"
+-      : "package_author";
+   return Object.freeze({
+     sourceClass: input.sourceClass,
+-    mutationOwner,
+     packageRoot,
+     definitionPath,
+   });
+diff --git a/autobyteus-server-ts/src/collaboration-definition-admission/providers/definition-package-transaction.ts b/autobyteus-server-ts/src/collaboration-definition-admission/providers/definition-package-transaction.ts
+index cff0ca8810..3c16bc598d 100644
+--- a/autobyteus-server-ts/src/collaboration-definition-admission/providers/definition-package-transaction.ts
++++ b/autobyteus-server-ts/src/collaboration-definition-admission/providers/definition-package-transaction.ts
+@@ -50,9 +50,9 @@ export class DefinitionPackageTransaction {
+   async commit(input: {
+     packagePath: string;
+     files: Readonly<Record<string, string>>;
+-    expectedRevision?: string | null;
++    expectedRevision: string | null;
+     validatePackage(packagePath: string): Promise<void>;
+-  }): Promise<string> {
++  }): Promise<void> {
+     const canonicalPath = path.resolve(input.packagePath);
+     return withFilePathLock(this.lockPath(canonicalPath), async () => {
+       await this.recover(canonicalPath, input.validatePackage);
+@@ -60,7 +60,7 @@ export class DefinitionPackageTransaction {
+       const actualRevision = currentExists
+         ? await this.currentRevision(canonicalPath, Object.keys(input.files))
+         : null;
+-      if (input.expectedRevision !== undefined && input.expectedRevision !== actualRevision) {
++      if (input.expectedRevision !== actualRevision) {
+         throw new DefinitionRevisionConflictError();
+       }
+ 
+@@ -102,7 +102,6 @@ export class DefinitionPackageTransaction {
+         await this.recover(canonicalPath, input.validatePackage).catch(() => undefined);
+         throw error;
+       }
+-      return this.currentRevision(canonicalPath, Object.keys(input.files));
+     });
+   }
+ 
+diff --git a/autobyteus-server-ts/src/collaboration-definition-admission/providers/definition-source-registry.ts b/autobyteus-server-ts/src/collaboration-definition-admission/providers/definition-source-registry.ts
+index d2e1aa3d82..72f868f5d4 100644
+--- a/autobyteus-server-ts/src/collaboration-definition-admission/providers/definition-source-registry.ts
++++ b/autobyteus-server-ts/src/collaboration-definition-admission/providers/definition-source-registry.ts
+@@ -3,14 +3,11 @@ import path from "node:path";
+ import { createDefinitionSourceDescriptor, type DefinitionSourceDescriptor } from "../domain/definition-source-descriptor.js";
+ 
+ export type RegisteredDefinitionSource = Readonly<{
+-  subjectKind: "agent_team";
+   definitionId: string;
+   descriptor: DefinitionSourceDescriptor;
+-  markdownPath: string;
+-  configPath: string;
+ }>;
+ 
+-export type ImplementationOwnedTeamSource = Readonly<{
++type ImplementationOwnedTeamSource = Readonly<{
+   definitionId: string;
+   localDefinitionId: string;
+   applicationRootPath: string;
+@@ -37,15 +34,12 @@ export class DefinitionSourceRegistry {
+       const configPath = path.join(packagePath, "team-config.json");
+       if (!await exists(markdownPath) && !await exists(configPath)) continue;
+       output.push(Object.freeze({
+-        subjectKind: "agent_team",
+         definitionId: source.definitionId,
+         descriptor: createDefinitionSourceDescriptor({
+           sourceClass: "implementation_repository",
+           packageRoot: source.packageRootPath,
+           definitionPath: packagePath,
+         }),
+-        markdownPath,
+-        configPath,
+       }));
+       seenPaths.add(sourcePathKey);
+     }
+diff --git a/autobyteus-server-ts/src/collaboration-definition-admission/services/definition-admission-service.ts b/autobyteus-server-ts/src/collaboration-definition-admission/services/definition-admission-service.ts
+index 471460018f..a40228a614 100644
+--- a/autobyteus-server-ts/src/collaboration-definition-admission/services/definition-admission-service.ts
++++ b/autobyteus-server-ts/src/collaboration-definition-admission/services/definition-admission-service.ts
+@@ -8,7 +8,6 @@ import { AgentOrgDefinitionResolver } from "../../agent-org-definition/services/
+ import type { AgentTeamDefinition } from "../../agent-team-definition/domain/agent-team-definition.js";
+ import type { AgentTeamDefinitionService } from "../../agent-team-definition/services/agent-team-definition-service.js";
+ import { assertValidFlatTeamDefinition } from "../../agent-team-definition/services/flat-team-definition-validator.js";
+-import type { DefinitionSourceClass } from "../domain/definition-source-descriptor.js";
+ import type {
+   AvailableDefinitionAdmissionResult,
+   DefinitionAdmissionDiagnosticCode,
+@@ -24,7 +23,6 @@ type AdmissionSource = Readonly<{
+   definitionId: string;
+   definitionPath: string;
+   packageRoot: string;
+-  sourceClass: DefinitionSourceClass;
+   definition: AgentTeamDefinition | AgentOrgDefinition | null;
+   failure: Readonly<{ code: DefinitionAdmissionDiagnosticCode; reason: string }> | null;
+ }>;
+@@ -111,7 +109,7 @@ export class DefinitionAdmissionService {
+   }
+ 
+   async requireAvailable(subjectKind: RootSubjectKind, definitionId: string): Promise<AvailableDefinitionAdmissionResult> {
+-    const normalized = definitionId?.trim();
++    const normalized = definitionId.trim();
+     if (!normalized) throw new Error("definitionId is required.");
+     const result = (await this.scan()).find((candidate) => candidate.subjectKind === subjectKind && candidate.definitionId === normalized);
+     if (!result) throw coded("DEFINITION_REFERENCE_UNRESOLVED", `${subjectKind} definition '${normalized}' is not registered.`);
+@@ -146,7 +144,6 @@ export class DefinitionAdmissionService {
+       definitionId: source.definitionId,
+       definitionPath: source.descriptor.definitionPath,
+       packageRoot: source.descriptor.packageRoot,
+-      sourceClass: source.descriptor.sourceClass,
+     };
+     try {
+       const definition = await this.dependencies.teams.getDefinitionById(source.definitionId);
+@@ -169,13 +166,11 @@ export class DefinitionAdmissionService {
+     org: AgentOrgDefinition,
+     results: ReadonlyMap<string, PreliminaryResult>,
+   ): string | null {
+-    const member = org.members.find((candidate) => candidate.refType === "agent_team"
+-      && results.get(key("agent_team", candidate.ref))?.status === "unavailable");
+-    if (!member) return null;
+-    const dependency = results.get(key("agent_team", member.ref));
+-    return dependency?.status === "unavailable"
+-      ? `agent_team:${member.ref}@${dependency.definitionPath}`
+-      : `agent_team:${member.ref}`;
++    for (const member of org.members) {
++      const dependency = member.refType === "agent_team" ? results.get(key("agent_team", member.ref)) : undefined;
++      if (dependency?.status === "unavailable") return `agent_team:${member.ref}@${dependency.definitionPath}`;
++    }
++    return null;
+   }
+ 
+   private unavailable(
+@@ -186,18 +181,13 @@ export class DefinitionAdmissionService {
+   ): UnavailableDefinitionAdmissionResult {
+     return Object.freeze({
+       status: "unavailable",
+-      sourceClass: source.sourceClass,
+       packageRoot: source.packageRoot,
+       definitionPath: source.definitionPath,
+       definitionId: source.definitionId,
+       subjectKind: source.subjectKind,
+-      expectedFamily: source.subjectKind === "agent_team" ? "agent_team" : "agent_org",
+       code,
+       reason,
+       dependencyChain: Object.freeze([...dependencyChain]),
+-      ownerAction: source.sourceClass === "registered_package"
+-        ? "Update this registered package (its folder or source repository) to the current definition format."
+-        : "Correct the owned package to the current definition format.",
+     });
+   }
+ }
+diff --git a/autobyteus-server-ts/src/personal-settings/domain/personal-setting-record.ts b/autobyteus-server-ts/src/personal-settings/domain/personal-setting-record.ts
+index 1a2fecb441..78236b453a 100644
+--- a/autobyteus-server-ts/src/personal-settings/domain/personal-setting-record.ts
++++ b/autobyteus-server-ts/src/personal-settings/domain/personal-setting-record.ts
+@@ -27,10 +27,10 @@ export type PersonalSettingRecord = Readonly<{
+   defaultLaunchConfig?: PersonalLaunchConfig;
+ }>;
+ 
+-export type PersonalSettingField = keyof PersonalSettingRecord;
++type PersonalSettingField = keyof PersonalSettingRecord;
+ 
+ /** The settings the user sees; one reset removes the record fields of one setting. */
+-export const PERSONAL_SETTINGS = ["TOOLS", "SKILLS", "EXTENSIONS", "AVATAR", "DEFAULT_LAUNCH_CONFIG"] as const;
++const PERSONAL_SETTINGS = ["TOOLS", "SKILLS", "EXTENSIONS", "AVATAR", "DEFAULT_LAUNCH_CONFIG"] as const;
+ export type PersonalSetting = (typeof PERSONAL_SETTINGS)[number];
+ 
+ /** Which base the personal settings of a definition sit on: a package's files, or a built-in agent's template. */
+@@ -43,7 +43,6 @@ const LIST_PAIRS = [
+   ["extensionsAdded", "extensionsRemoved"],
+ ] as const;
+ const LIST_FIELDS = LIST_PAIRS.flat();
+-type ListField = (typeof LIST_PAIRS)[number][number];
+ 
+ /** Field order in the file. */
+ const FIELD_ORDER: readonly PersonalSettingField[] = [...LIST_FIELDS, "avatarUrl", "defaultLaunchConfig"];
+@@ -103,7 +102,7 @@ const isValidField = (field: PersonalSettingField, value: unknown): boolean => {
+ };
+ 
+ /** The result of reading one record: what applies, and what was skipped (field names, or the record). */
+-export type PersonalSettingRecordRead = Readonly<{ record: PersonalSettingRecord | null; skipped: readonly string[] }>;
++type PersonalSettingRecordRead = Readonly<{ record: PersonalSettingRecord | null; skipped: readonly string[] }>;
+ 
+ /**
+  * Tolerant read of one record (contract §4): unknown or invalid fields are skipped, both lists of a
+@@ -145,5 +144,3 @@ export const toRecord = (fields: Readonly<Record<string, unknown>>): PersonalSet
+ 
+ export const sameRecord = (left: PersonalSettingRecord | null, right: PersonalSettingRecord | null): boolean =>
+   JSON.stringify(left) === JSON.stringify(right);
+-
+-export const isListField = (field: PersonalSettingField): field is ListField => (LIST_FIELDS as readonly string[]).includes(field);
+diff --git a/autobyteus-server-ts/src/personal-settings/stores/personal-settings-store.ts b/autobyteus-server-ts/src/personal-settings/stores/personal-settings-store.ts
+index 3042919e89..6141ad8447 100644
+--- a/autobyteus-server-ts/src/personal-settings/stores/personal-settings-store.ts
++++ b/autobyteus-server-ts/src/personal-settings/stores/personal-settings-store.ts
+@@ -31,15 +31,7 @@ export class PersonalSettingsStore {
+     private readonly logger: Pick<Console, "warn"> = console,
+   ) {}
+ 
+-  get filePath(): string {
+-    return this.resolveFilePath();
+-  }
+-
+-  /** The valid records by key (`<kind>:<definitionId>`). */
+-  records(): ReadonlyMap<string, PersonalSettingRecord> {
+-    return this.load().records;
+-  }
+-
++  /** The valid record of one key (`<kind>:<definitionId>`). */
+   get(key: string): PersonalSettingRecord | null {
+     return this.load().records.get(key) ?? null;
+   }
+@@ -47,7 +39,7 @@ export class PersonalSettingsStore {
+   /** Sets (a record) or removes (null) the given keys and writes the file once. */
+   write(changes: ReadonlyMap<string, PersonalSettingRecord | null>): void {
+     const current = this.load();
+-    const filePath = this.filePath;
++    const filePath = this.resolveFilePath();
+     if (current.unreadable) {
+       // The user's data is never deleted: the unreadable file is kept next to the new one.
+       fs.copyFileSync(filePath, `${filePath}.unreadable-${compactUtcTime(new Date())}`);
+@@ -69,7 +61,7 @@ export class PersonalSettingsStore {
+ 
+   private load(): Loaded {
+     if (this.loaded) return this.loaded;
+-    const filePath = this.filePath;
++    const filePath = this.resolveFilePath();
+     let text: string;
+     try {
+       text = fs.readFileSync(filePath, "utf8");
+diff --git a/autobyteus-server-ts/src/skill-update-notices/domain/skill-update-notice-types.ts b/autobyteus-server-ts/src/skill-update-notices/domain/skill-update-notice-types.ts
+index 9aa900f54e..4bdc1676d6 100644
+--- a/autobyteus-server-ts/src/skill-update-notices/domain/skill-update-notice-types.ts
++++ b/autobyteus-server-ts/src/skill-update-notices/domain/skill-update-notice-types.ts
+@@ -10,7 +10,7 @@ export type SkillFolderSnapshot = Readonly<{
+ export type SeenSkillVersions = ReadonlyMap<string, SkillFolderSnapshot>;
+ 
+ /** How one file of a skill differs from the version a run saw. */
+-export type SkillFileChangeStatus = "changed" | "added" | "removed";
++type SkillFileChangeStatus = "changed" | "added" | "removed";
+ 
+ /** One file of a skill that differs, by path relative to the skill folder. */
+ export type SkillFileChange = Readonly<{ path: string; status: SkillFileChangeStatus }>;
+diff --git a/autobyteus-server-ts/src/skill-update-notices/monitor/skill-folder-watcher.ts b/autobyteus-server-ts/src/skill-update-notices/monitor/skill-folder-watcher.ts
+index a0fe060c18..12ae1727fd 100644
+--- a/autobyteus-server-ts/src/skill-update-notices/monitor/skill-folder-watcher.ts
++++ b/autobyteus-server-ts/src/skill-update-notices/monitor/skill-folder-watcher.ts
+@@ -3,11 +3,11 @@ import type fs from "node:fs";
+ import chokidar from "chokidar";
+ import { SkillFolderIgnore } from "../providers/skill-folder-ignore.js";
+ 
+-export const DEFAULT_SKILL_SETTLE_QUIET_MS = 1000;
+-export const DEFAULT_SKILL_SETTLE_CAP_MS = 3000;
++const SETTLE_QUIET_MS = 1000;
++const SETTLE_CAP_MS = 3000;
+ 
+ /** The watch of one skill folder. Closing it releases all of that folder's OS handles. */
+-export type SkillFolderWatch = {
++type SkillFolderWatch = {
+   on(event: "all", listener: (eventName: string, filePath: string) => void): unknown;
+   on(event: "error", listener: (error: unknown) => void): unknown;
+   close(): Promise<void>;
+@@ -37,10 +37,7 @@ type WatchedFolder = { readonly ignore: SkillFolderIgnore; readonly watch: Skill
+  * Folders still in use keep their watch, so they never miss a write.
+  */
+ export class SkillFolderWatcher {
+-  private readonly quietMs: number;
+-  private readonly capMs: number;
+   private readonly createWatch: SkillFolderWatchFactory;
+-  private readonly logger: Pick<Console, "warn">;
+   private readonly watched = new Map<string, WatchedFolder>();
+   private readonly closing = new Set<Promise<void>>();
+   private readonly pending = new Set<string>();
+@@ -49,16 +46,8 @@ export class SkillFolderWatcher {
+   private firstPendingAt: number | null = null;
+   private closed = false;
+ 
+-  constructor(options: Readonly<{
+-    settleQuietMs?: number;
+-    settleCapMs?: number;
+-    createWatch?: SkillFolderWatchFactory;
+-    logger?: Pick<Console, "warn">;
+-  }> = {}) {
+-    this.quietMs = options.settleQuietMs ?? DEFAULT_SKILL_SETTLE_QUIET_MS;
+-    this.capMs = Math.max(options.settleCapMs ?? DEFAULT_SKILL_SETTLE_CAP_MS, this.quietMs);
++  constructor(options: Readonly<{ createWatch?: SkillFolderWatchFactory }>) {
+     this.createWatch = options.createWatch ?? defaultWatchFactory;
+-    this.logger = options.logger ?? console;
+   }
+ 
+   onSettledChange(listener: SettledListener): () => void {
+@@ -66,11 +55,6 @@ export class SkillFolderWatcher {
+     return () => { this.listeners.delete(listener); };
+   }
+ 
+-  /** The skill folders currently watched. */
+-  watchedFolders(): string[] {
+-    return [...this.watched.keys()].sort();
+-  }
+-
+   /** Watches exactly these skill folders: starts new ones, closes the ones no longer listed. */
+   syncWatchedFolders(skillDirs: Iterable<string>): void {
+     if (this.closed) return;
+@@ -122,10 +106,10 @@ export class SkillFolderWatcher {
+         },
+       });
+       watch.on("all", (_eventName, filePath) => this.noteChange(filePath));
+-      watch.on("error", (error) => this.logger.warn("SKILL_FOLDER_WATCH_ERROR", error));
++      watch.on("error", (error) => console.warn("SKILL_FOLDER_WATCH_ERROR", error));
+       return { ignore, watch };
+     } catch (error) {
+-      this.logger.warn("SKILL_FOLDER_WATCH_FAILED", error);
++      console.warn("SKILL_FOLDER_WATCH_FAILED", error);
+       return { ignore, watch: null };
+     }
+   }
+@@ -133,7 +117,7 @@ export class SkillFolderWatcher {
+   private closeWatch(watch: SkillFolderWatch | null): void {
+     if (!watch) return;
+     const closing = watch.close()
+-      .catch((error) => { this.logger.warn("SKILL_FOLDER_WATCH_CLOSE_FAILED", error); })
++      .catch((error) => { console.warn("SKILL_FOLDER_WATCH_CLOSE_FAILED", error); })
+       .finally(() => { this.closing.delete(closing); });
+     this.closing.add(closing);
+   }
+@@ -158,7 +142,7 @@ export class SkillFolderWatcher {
+     const now = Date.now();
+     this.firstPendingAt ??= now;
+     if (this.timer) clearTimeout(this.timer);
+-    const delay = Math.max(0, Math.min(this.quietMs, this.firstPendingAt + this.capMs - now));
++    const delay = Math.max(0, Math.min(SETTLE_QUIET_MS, this.firstPendingAt + SETTLE_CAP_MS - now));
+     this.timer = setTimeout(() => this.flush(), delay);
+     this.timer.unref?.();
+   }
+@@ -173,7 +157,7 @@ export class SkillFolderWatcher {
+       try {
+         listener(dirs);
+       } catch (error) {
+-        this.logger.warn("SKILL_FOLDER_CHANGE_LISTENER_FAILED", error);
++        console.warn("SKILL_FOLDER_CHANGE_LISTENER_FAILED", error);
+       }
+     }
+   }
+diff --git a/autobyteus-server-ts/src/skill-update-notices/providers/seen-skill-versions-store.ts b/autobyteus-server-ts/src/skill-update-notices/providers/seen-skill-versions-store.ts
+index 23be801028..9e017d1c9b 100644
+--- a/autobyteus-server-ts/src/skill-update-notices/providers/seen-skill-versions-store.ts
++++ b/autobyteus-server-ts/src/skill-update-notices/providers/seen-skill-versions-store.ts
+@@ -6,10 +6,10 @@ import type { SeenSkillVersions, SkillFolderSnapshot } from "../domain/skill-upd
+ export const SEEN_SKILL_VERSIONS_FILE_NAME = "seen_skill_versions.json";
+ 
+ /** A run as far as its seen-versions record is concerned. */
+-export type SeenSkillVersionsOwner = Readonly<{ runId: string; memoryDir: string | null }>;
++type SeenSkillVersionsOwner = Readonly<{ runId: string; memoryDir: string | null }>;
+ 
+ /** `written`; `folder_missing` (no memory folder yet, retry later); `aborted` (stopped by `shouldContinue`). */
+-export type SeenSkillVersionsWriteResult = "written" | "folder_missing" | "aborted";
++type SeenSkillVersionsWriteResult = "written" | "folder_missing" | "aborted";
+ 
+ type StoredSkill = { skillDir: string; skillMdPath: string; files: Record<string, string> };
+ 
+@@ -55,7 +55,7 @@ export class SeenSkillVersionsStore {
+   async write(
+     owner: SeenSkillVersionsOwner,
+     versions: SeenSkillVersions,
+-    shouldContinue: () => boolean = () => true,
++    shouldContinue: () => boolean,
+   ): Promise<SeenSkillVersionsWriteResult> {
+     if (!owner.memoryDir) {
+       this.inMemory.set(owner.runId, new Map(versions));
+diff --git a/autobyteus-server-ts/src/skill-update-notices/services/run-skill-tracker.ts b/autobyteus-server-ts/src/skill-update-notices/services/run-skill-tracker.ts
+index c4c7a0053c..2aa902a6ac 100644
+--- a/autobyteus-server-ts/src/skill-update-notices/services/run-skill-tracker.ts
++++ b/autobyteus-server-ts/src/skill-update-notices/services/run-skill-tracker.ts
+@@ -11,18 +11,17 @@ import type { SkillFolderSnapshotter } from "../providers/skill-folder-snapshott
+  * exists) and the definition's effective skills through the current catalog (`ALL_INSTALLED` and application
+  * bundles included), as its runtime resolves them at activation. The run decides which extensions' skills it gets.
+  */
+-export type RunSkillResolution = Readonly<{
++type RunSkillResolution = Readonly<{
+   readDefinition(run: AgentRun): Promise<AgentDefinition | null>;
+   resolveSkills(run: AgentRun, definition: AgentDefinition | null): readonly ResolvedSkill[];
+ }>;
+ 
+ /** The skill names a definition change gave or took from a run (in `skillDirs` terms). */
+-export type RunSkillNameChanges = Readonly<{ added: readonly string[]; removed: readonly string[] }>;
++type RunSkillNameChanges = Readonly<{ added: readonly string[]; removed: readonly string[] }>;
+ 
+ /** One tracked run: its current definition, the skill names it uses, the folder each resolves to now, and what it has seen. */
+ export type TrackedRun = {
+   readonly run: AgentRun;
+-  readonly activationKind: AgentRunActivationKind;
+   /** The run's agent definition now (replaced on every definition change). */
+   definition: AgentDefinition | null;
+   /** Skill name → the folder it resolves to now for this run (null: it no longer resolves). */
+@@ -32,6 +31,9 @@ export type TrackedRun = {
+   readonly seen: Map<string, SkillFolderSnapshot>;
+ };
+ 
++/** Delays between attempts to write a record whose memory folder does not exist yet (the last repeats). */
++const SEEN_VERSIONS_RETRY_DELAYS_MS: readonly number[] = [1_000, 5_000, 15_000, 60_000];
++
+ const logger = { warn: (...args: unknown[]) => console.warn(...args) };
+ 
+ /**
+@@ -46,7 +48,6 @@ const logger = { warn: (...args: unknown[]) => console.warn(...args) };
+  *   available). A missing record is re-created from current files (no retroactive notice).
+  * - A **definition change** replaces the run's definition (`applyDefinition`).
+  */
+-export const DEFAULT_SEEN_VERSIONS_RETRY_DELAYS_MS: readonly number[] = [1_000, 5_000, 15_000, 60_000];
+ 
+ type RunWrites = {
+   /** The run's writes, one after another. */
+@@ -61,18 +62,13 @@ export class RunSkillTracker {
+   private readonly tracking = new Map<string, Readonly<{ run: AgentRun; promise: Promise<TrackedRun | null> }>>();
+   private readonly writes = new Map<TrackedRun, RunWrites>();
+   private readonly inFlight = new Set<Promise<unknown>>();
+-  private readonly retryDelaysMs: readonly number[];
+   private closed = false;
+ 
+   constructor(private readonly deps: Readonly<{
+     resolution: RunSkillResolution;
+     snapshotter: Pick<SkillFolderSnapshotter, "snapshot">;
+     store: Pick<SeenSkillVersionsStore, "read" | "write" | "forget">;
+-    /** Delays between attempts to write a record whose memory folder does not exist yet (the last repeats). */
+-    seenVersionsRetryDelaysMs?: readonly number[];
+-  }>) {
+-    this.retryDelaysMs = deps.seenVersionsRetryDelaysMs ?? DEFAULT_SEEN_VERSIONS_RETRY_DELAYS_MS;
+-  }
++  }>) {}
+ 
+   /** Starts tracking a published run. Resolves when its used skills and seen versions are known. */
+   trackRun(run: AgentRun, activationKind: AgentRunActivationKind): Promise<TrackedRun | null> {
+@@ -231,7 +227,7 @@ export class RunSkillTracker {
+       skillDirs.set(name, current.get(name)?.skillDir ?? null);
+     }
+     if (this.closed || this.tracking.get(run.runId)?.run !== run) return null; // released meanwhile
+-    const tracked: TrackedRun = { run, activationKind, definition, skillDirs, descriptions, seen };
++    const tracked: TrackedRun = { run, definition, skillDirs, descriptions, seen };
+     this.runs.set(run.runId, tracked);
+     void this.persist(tracked);
+     return tracked;
+@@ -268,8 +264,7 @@ export class RunSkillTracker {
+       return;
+     }
+     if (result !== "folder_missing" || writes.retry) return;
+-    const delays = this.retryDelaysMs;
+-    const delay = delays[Math.min(writes.retryAttempt, delays.length - 1)] ?? 60_000;
++    const delay = SEEN_VERSIONS_RETRY_DELAYS_MS[Math.min(writes.retryAttempt, SEEN_VERSIONS_RETRY_DELAYS_MS.length - 1)]!;
+     writes.retryAttempt += 1;
+     writes.retry = setTimeout(() => {
+       writes.retry = null;
+diff --git a/autobyteus-server-ts/src/skill-update-notices/services/skill-update-notice-builder.ts b/autobyteus-server-ts/src/skill-update-notices/services/skill-update-notice-builder.ts
+index 3d94f9ed50..7a25abf0d9 100644
+--- a/autobyteus-server-ts/src/skill-update-notices/services/skill-update-notice-builder.ts
++++ b/autobyteus-server-ts/src/skill-update-notices/services/skill-update-notice-builder.ts
+@@ -5,8 +5,7 @@ import { SenderType } from "autobyteus-ts/agent/sender-type.js";
+ import { SKILL_UPDATE_NOTICE_SENDER_ID } from "../../agent-execution/domain/system-task-notification-senders.js";
+ import type { SkillChange } from "../domain/skill-update-notice-types.js";
+ 
+-export const SKILL_UPDATE_NOTICE_HEADER = "[Platform notice — skill updated]";
+-export const SKILL_UPDATE_NOTICE_METADATA_KEY = "skill_update_notice";
++const SKILL_UPDATE_NOTICE_HEADER = "[Platform notice — skill updated]";
+ const MAX_FILES_PER_SKILL = 10;
+ 
+ /**
+@@ -85,7 +84,6 @@ export const buildSkillUpdateNoticeText = (changes: readonly SkillChange[]): str
+  */
+ export const buildSkillUpdateNoticeMessage = (text: string, noticeId: string): AgentInputUserMessage =>
+   new AgentInputUserMessage(text, SenderType.SYSTEM, null, {
+-    [SKILL_UPDATE_NOTICE_METADATA_KEY]: true,
+     sender_id: SKILL_UPDATE_NOTICE_SENDER_ID,
+     [SYSTEM_TASK_NOTIFICATION_SUPPRESSION_METADATA_KEY]: true,
+     ...platformInputPrefaceMetadata({ content: text, senderId: SKILL_UPDATE_NOTICE_SENDER_ID, originalContent: null, noticeId }),
+diff --git a/autobyteus-server-ts/src/skill-update-notices/skill-update-notices.ts b/autobyteus-server-ts/src/skill-update-notices/skill-update-notices.ts
+index 82d24fc66a..66e69c4d9b 100644
+--- a/autobyteus-server-ts/src/skill-update-notices/skill-update-notices.ts
++++ b/autobyteus-server-ts/src/skill-update-notices/skill-update-notices.ts
+@@ -15,7 +15,6 @@ export type SkillUpdateNotices = Readonly<{
+   /** The input-preface port and the run lifecycle observer for the run manager. */
+   service: SkillUpdateNoticeService;
+   watcher: SkillFolderWatcher;
+-  tracker: RunSkillTracker;
+   close(): Promise<void>;
+ }>;
+ 
+@@ -38,21 +37,13 @@ export const createSkillUpdateNotices = (input: Readonly<{
+   extensionAgentKits: Pick<ExtensionAgentKitSource, "subscribe">;
+   /** Defaults to the process skill service, looked up when a run's skills are first resolved. */
+   skillService?: Pick<SkillService, "resolveConfiguredSkillsForAgent">;
+-  settleQuietMs?: number;
+-  settleCapMs?: number;
+   createWatch?: SkillFolderWatchFactory;
+-  seenVersionsRetryDelaysMs?: readonly number[];
+ }>): SkillUpdateNotices => {
+   const snapshotter = new SkillFolderSnapshotter();
+-  const watcher = new SkillFolderWatcher({
+-    settleQuietMs: input.settleQuietMs,
+-    settleCapMs: input.settleCapMs,
+-    createWatch: input.createWatch,
+-  });
++  const watcher = new SkillFolderWatcher({ createWatch: input.createWatch });
+   const tracker = new RunSkillTracker({
+     snapshotter,
+     store: new SeenSkillVersionsStore(),
+-    seenVersionsRetryDelaysMs: input.seenVersionsRetryDelaysMs,
+     resolution: Object.freeze({
+       readDefinition: (run) => input.agentDefinitionService.getAgentDefinitionById(run.config.agentDefinitionId),
+       resolveSkills: (run, definition) => (input.skillService ?? SkillService.getInstance())
+@@ -75,7 +66,6 @@ export const createSkillUpdateNotices = (input: Readonly<{
+   return Object.freeze({
+     service,
+     watcher,
+-    tracker,
+     close: () => {
+       closing ??= (async () => {
+         // No new definition passes and no new folder changes, then the service (no new deliveries; it
+diff --git a/autobyteus-server-ts/tests/e2e/agent-definitions/agent-definitions/definition-avatars-github.e2e.test.ts b/autobyteus-server-ts/tests/e2e/agent-definitions/agent-definitions/definition-avatars-github.e2e.test.ts
+index b95575262a..b25a450378 100644
+--- a/autobyteus-server-ts/tests/e2e/agent-definitions/agent-definitions/definition-avatars-github.e2e.test.ts
++++ b/autobyteus-server-ts/tests/e2e/agent-definitions/agent-definitions/definition-avatars-github.e2e.test.ts
+@@ -7,7 +7,6 @@ import type { FastifyInstance } from "fastify";
+ import { create } from "tar";
+ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+ import { appConfigProvider } from "../../../../src/config/app-config-provider.js";
+-import { AgentPackageService } from "../../../../src/agent-packages/services/agent-package-service.js";
+ import { SkillSourceService } from "../../../../src/skills/services/skill-source-service.js";
+ import { SkillService } from "../../../../src/skills/services/skill-service.js";
+ import { setGitHubRateLimitGateForTests } from "../../../../src/integrations/github/github-rate-limit-gate.js";
+@@ -175,7 +174,7 @@ describe("Package pictures through the real GitHub import and update (fake GitHu
+     vi.unstubAllGlobals();
+     vi.restoreAllMocks();
+     setGitHubRateLimitGateForTests(null);
+-    for (const owner of [AgentPackageService, SkillSourceService, SkillService]) owner.resetInstance();
++    for (const owner of [SkillSourceService, SkillService]) owner.resetInstance();
+     appConfigProvider.resetForTests();
+     for (const [key, value] of savedEnv) { if (value === undefined) delete process.env[key]; else process.env[key] = value; }
+     if (base) await fs.rm(base, { recursive: true, force: true });
+diff --git a/autobyteus-server-ts/tests/e2e/agent-definitions/agent-packages/agent-package-private-skills.e2e.test.ts b/autobyteus-server-ts/tests/e2e/agent-definitions/agent-packages/agent-package-private-skills.e2e.test.ts
+index e1d6faf57c..e6d870966d 100644
+--- a/autobyteus-server-ts/tests/e2e/agent-definitions/agent-packages/agent-package-private-skills.e2e.test.ts
++++ b/autobyteus-server-ts/tests/e2e/agent-definitions/agent-packages/agent-package-private-skills.e2e.test.ts
+@@ -65,6 +65,7 @@ const createTestRootSettingsStore = (defaultRoot: string): AgentPackageRootSetti
+   new AgentPackageRootSettingsStore(
+     {
+       getAppDataDir: () => defaultRoot,
++      getAppRootDir: () => path.join(defaultRoot, "app-root"),
+       getRegisteredAgentPackageRoots: () => parseAdditionalRoots(),
+       get: (key: string, defaultValue?: string) => process.env[key] ?? defaultValue,
+     },
+@@ -400,7 +401,6 @@ describe("Agent package private skills GraphQL e2e", () => {
+ 
+     delete process.env.AUTOBYTEUS_AGENT_PACKAGE_ROOTS;
+     delete process.env.AUTOBYTEUS_SKILLS_PATHS;
+-    AgentPackageService.resetInstance();
+     SkillService.resetInstance();
+     await AgentDefinitionService.getInstance().reloadAgentPackageDefinitions();
+   });
+@@ -429,10 +429,10 @@ describe("Agent package private skills GraphQL e2e", () => {
+     cleanupPaths.add(registryRoot);
+     cleanupPaths.add(externalRoot);
+ 
+-    AgentPackageService.getInstance({
++    vi.spyOn(AgentPackageService, "getInstance").mockReturnValue(new AgentPackageService({
+       rootSettingsStore: createTestRootSettingsStore(dataRoot),
+       registryStore: createTestRegistryStore(registryRoot),
+-    });
++    }));
+ 
+     return { registryRoot, externalRoot };
+   };
+diff --git a/autobyteus-server-ts/tests/e2e/agent-definitions/agent-packages/agent-packages-graphql.e2e.test.ts b/autobyteus-server-ts/tests/e2e/agent-definitions/agent-packages/agent-packages-graphql.e2e.test.ts
+index 09cebb2561..1d267d78dc 100644
+--- a/autobyteus-server-ts/tests/e2e/agent-definitions/agent-packages/agent-packages-graphql.e2e.test.ts
++++ b/autobyteus-server-ts/tests/e2e/agent-definitions/agent-packages/agent-packages-graphql.e2e.test.ts
+@@ -1,5 +1,5 @@
+ import "reflect-metadata";
+-import { archiveReadRevision, headReadRepository, headReadResponse } from "../../helpers/github-head-read-stub.js";
++import { archiveReadRevision, githubArchiveResponse, headReadRepository, headReadResponse } from "../../helpers/github-head-read-stub.js";
+ import { UNUSED_GITHUB_CLIENT } from "../../../helpers/unused-github-client.js";
+ import fs from "node:fs/promises";
+ import os from "node:os";
+@@ -19,6 +19,7 @@ import { GitHubRepositoryClient } from "../../../../src/integrations/github/gith
+ import { AgentPackageService } from "../../../../src/agent-packages/services/agent-package-service.js";
+ import { AgentPackageRegistryStore } from "../../../../src/agent-packages/stores/agent-package-registry-store.js";
+ import { AgentPackageRootSettingsStore } from "../../../../src/agent-packages/stores/agent-package-root-settings-store.js";
++import type { ManagedGitHubInstallResult } from "../../../../src/agent-packages/types.js";
+ import type { GitHubRepositorySource } from "../../../../src/integrations/github/types.js";
+ import { appConfigProvider } from "../../../../src/config/app-config-provider.js";
+ import { buildGitHubPackageId } from "../../../../src/agent-packages/utils/package-root-summary.js";
+@@ -139,6 +140,7 @@ const createTestRootSettingsStore = (defaultRoot: string): AgentPackageRootSetti
+   new AgentPackageRootSettingsStore(
+     {
+       getAppDataDir: () => defaultRoot,
++      getAppRootDir: () => path.join(defaultRoot, "app-root"),
+       getRegisteredAgentPackageRoots: () => parseAdditionalRoots(),
+       get: (key: string, defaultValue?: string) =>
+         process.env[key] ?? defaultValue,
+@@ -160,6 +162,11 @@ const createTestRegistryStore = (registryRoot: string): AgentPackageRegistryStor
+     getAppDataDir: () => registryRoot,
+   });
+ 
++/** The package service the resolvers use, over this test's stores and GitHub. */
++const usePackageService = (dependencies: ConstructorParameters<typeof AgentPackageService>[0]): void => {
++  vi.spyOn(AgentPackageService, "getInstance").mockReturnValue(new AgentPackageService(dependencies));
++};
++
+ type RevisionBackedGitHubInput = {
+   dataRoot: string;
+   owner: string;
+@@ -171,8 +178,8 @@ type RevisionBackedGitHubInput = {
+ 
+ /**
+  * The controlled GitHub answers (repository metadata and branch head for imports; the git head read for checks and
+- * updates; the archive download, whose body is the revision the extraction fake reads) behind the one GitHub client
+- * the installer and the service share.
++ * updates; the archive download of the revision's fixture package) behind the one GitHub client the installer and the
++ * service share.
+  */
+ const createRevisionBackedGitHubFetch = (input: RevisionBackedGitHubInput): typeof fetch => {
+   const defaultBranch = input.defaultBranch ?? "main";
+@@ -189,7 +196,9 @@ const createRevisionBackedGitHubFetch = (input: RevisionBackedGitHubInput): type
+ 
+     const archiveRevision = archiveReadRevision(requestUrl);
+     if (archiveRevision) {
+-      return new Response(archiveRevision, { status: 200 });
++      const fixtureRoot = input.fixtureRootsByRevision[archiveRevision];
++      if (!fixtureRoot) throw new Error(`No test fixture package exists for revision ${archiveRevision}.`);
++      return githubArchiveResponse(fixtureRoot, `${input.repo}-${archiveRevision}`);
+     }
+ 
+     if (requestUrl.includes("/branches/")) {
+@@ -231,18 +240,6 @@ const createRevisionBackedGitHubInstaller = (
+     config: {
+       getAppDataDir: () => input.dataRoot,
+     },
+-    extractArchiveImpl: async (archivePath, outputDir) => {
+-      const revision = (await fs.readFile(archivePath, "utf-8")).trim();
+-      const fixtureRoot = input.fixtureRootsByRevision[revision];
+-      if (!fixtureRoot) {
+-        throw new Error(`No test fixture package exists for revision ${revision}.`);
+-      }
+-
+-      await fs.mkdir(outputDir, { recursive: true });
+-      await fs.cp(fixtureRoot, path.join(outputDir, `${input.repo}-${revision}`), {
+-        recursive: true,
+-      });
+-    },
+   });
+ 
+ /**
+@@ -271,7 +268,7 @@ describe("Agent packages GraphQL e2e", () => {
+     appConfigProvider.initialize({ appDataDir: suiteRoot });
+     resetProcessAgentPackageDefinitionsForTests();
+     const agents = AgentDefinitionService.getInstance();
+-    const teams = AgentTeamDefinitionService.getInstance({ agentDefinitionService: agents });
++    const teams = AgentTeamDefinitionService.getInstance();
+     const orgs = new AgentOrgDefinitionService(undefined, agents, teams);
+     // Exercise the same concrete source/admission authorities as the host composition,
+     // scoped to this owned root and the package roots changed by these transactions.
+@@ -307,7 +304,6 @@ describe("Agent packages GraphQL e2e", () => {
+     cleanupPaths.clear();
+ 
+     process.env.AUTOBYTEUS_AGENT_PACKAGE_ROOTS = "";
+-    AgentPackageService.resetInstance();
+     await AgentDefinitionService.getInstance().reloadAgentPackageDefinitions();
+   });
+ 
+@@ -342,7 +338,7 @@ describe("Agent packages GraphQL e2e", () => {
+     cleanupPaths.add(registryRoot);
+     cleanupPaths.add(externalRoot);
+ 
+-    AgentPackageService.getInstance({
++    usePackageService({
+       rootSettingsStore: createTestRootSettingsStore(defaultRoot),
+       registryStore: createTestRegistryStore(registryRoot),
+     });
+@@ -542,7 +538,7 @@ describe("Agent packages GraphQL e2e", () => {
+     cleanupPaths.add(registryRoot);
+     cleanupPaths.add(externalRoot);
+ 
+-    AgentPackageService.getInstance({
++    usePackageService({
+       rootSettingsStore: createTestRootSettingsStore(defaultRoot),
+       registryStore: createTestRegistryStore(registryRoot),
+     });
+@@ -675,11 +671,7 @@ describe("Agent packages GraphQL e2e", () => {
+         return path.join(managedBase, "agent-packages", "github", installKey);
+       }
+ 
+-      override async installPackage(source: GitHubRepositorySource): Promise<{
+-        rootPath: string;
+-        managedInstallPath: string;
+-        canonicalSourceUrl: string;
+-      }> {
++      override async installPackage(source: GitHubRepositorySource): Promise<ManagedGitHubInstallResult> {
+         const installDir = this.getManagedInstallDir(source.installKey);
+         await writeAgentDefinition(installDir, `github-agent-${unique}`, {
+           name: "GitHub Agent",
+@@ -698,11 +690,13 @@ describe("Agent packages GraphQL e2e", () => {
+           rootPath: installDir,
+           managedInstallPath: installDir,
+           canonicalSourceUrl: source.canonicalUrl,
++          defaultBranch: "main",
++          installedRevision: "installed-sha",
+         };
+       }
+     }
+ 
+-    AgentPackageService.getInstance({
++    usePackageService({
+       rootSettingsStore: createTestRootSettingsStore(defaultRoot),
+       registryStore: createTestRegistryStore(registryRoot),
+       installer: new MockGitHubInstaller({ githubClient: UNUSED_GITHUB_CLIENT }),
+@@ -760,12 +754,11 @@ describe("Agent packages GraphQL e2e", () => {
+       path.join("agent-packages", "github", `autobyteus__mock-agent-package-${unique}`),
+     );
+     expect(managedPackage?.updateInfo).toMatchObject({
+-      status: "UNKNOWN",
++      status: "UP_TO_DATE",
+       canCheck: true,
+-      canUpdate: true,
++      canUpdate: false,
+       canReload: false,
+     });
+-    expect(managedPackage?.updateInfo.message).toContain("Update to latest");
+ 
+     const duplicateImport = await runGraphql(
+       `
+@@ -853,7 +846,7 @@ describe("Agent packages GraphQL e2e", () => {
+       memberRef: newAgentId,
+     });
+ 
+-    AgentPackageService.getInstance({
++    usePackageService({
+       rootSettingsStore: createTestRootSettingsStore(defaultRoot),
+       registryStore: createTestRegistryStore(registryRoot),
+       ...createRevisionBackedGitHubDependencies({
+@@ -1083,7 +1076,7 @@ describe("Agent packages GraphQL e2e", () => {
+     );
+     process.env.AUTOBYTEUS_AGENT_PACKAGE_ROOTS = legacyInstallDir;
+ 
+-    AgentPackageService.getInstance({
++    usePackageService({
+       rootSettingsStore: createTestRootSettingsStore(defaultRoot),
+       registryStore,
+       ...createRevisionBackedGitHubDependencies({
+@@ -1206,7 +1199,7 @@ describe("Agent packages GraphQL e2e", () => {
+       instructions: "new rollback instructions",
+     });
+ 
+-    AgentPackageService.getInstance({
++    usePackageService({
+       rootSettingsStore: createTestRootSettingsStore(defaultRoot),
+       registryStore: createTestRegistryStore(registryRoot),
+       ...createRevisionBackedGitHubDependencies({
+@@ -1329,7 +1322,7 @@ describe("Agent packages GraphQL e2e", () => {
+     cleanupPaths.add(registryRoot);
+     cleanupPaths.add(dataRoot);
+ 
+-    AgentPackageService.getInstance({
++    usePackageService({
+       rootSettingsStore: createTestRootSettingsStore(defaultRoot),
+       registryStore: createTestRegistryStore(registryRoot),
+       installer: new GitHubAgentPackageInstaller({
+@@ -1384,11 +1377,7 @@ describe("Agent packages GraphQL e2e", () => {
+         return path.join(invalidManagedBase, "agent-packages", "github", installKey);
+       }
+ 
+-      override async installPackage(source: GitHubRepositorySource): Promise<{
+-        rootPath: string;
+-        managedInstallPath: string;
+-        canonicalSourceUrl: string;
+-      }> {
++      override async installPackage(source: GitHubRepositorySource): Promise<ManagedGitHubInstallResult> {
+         const installDir = this.getManagedInstallDir(source.installKey);
+         await fs.mkdir(installDir, { recursive: true });
+         await fs.writeFile(path.join(installDir, "README.md"), "not a package", "utf-8");
+@@ -1396,11 +1385,13 @@ describe("Agent packages GraphQL e2e", () => {
+           rootPath: installDir,
+           managedInstallPath: installDir,
+           canonicalSourceUrl: source.canonicalUrl,
++          defaultBranch: "main",
++          installedRevision: "installed-sha",
+         };
+       }
+     }
+ 
+-    AgentPackageService.getInstance({
++    usePackageService({
+       rootSettingsStore: createTestRootSettingsStore(defaultRoot),
+       registryStore: createTestRegistryStore(registryRoot),
+       installer: new InvalidGitHubInstaller({ githubClient: UNUSED_GITHUB_CLIENT }),
+diff --git a/autobyteus-server-ts/tests/e2e/agent-team-definitions/agent-team-definitions-graphql.e2e.test.ts b/autobyteus-server-ts/tests/e2e/agent-team-definitions/agent-team-definitions-graphql.e2e.test.ts
+index 10c8c52c37..45b9ee8272 100644
+--- a/autobyteus-server-ts/tests/e2e/agent-team-definitions/agent-team-definitions-graphql.e2e.test.ts
++++ b/autobyteus-server-ts/tests/e2e/agent-team-definitions/agent-team-definitions-graphql.e2e.test.ts
+@@ -126,7 +126,7 @@ describe("Agent team definitions GraphQL e2e", () => {
+ 
+   beforeAll(async () => {
+     agentDefinitionService = AgentDefinitionService.getInstance();
+-    agentTeamDefinitionService = AgentTeamDefinitionService.getInstance({ agentDefinitionService });
++    agentTeamDefinitionService = AgentTeamDefinitionService.getInstance();
+     // The same concrete Org and admission authorities as the host composition, over this process's app data.
+     const agentOrgDefinitionService = new AgentOrgDefinitionService(undefined, agentDefinitionService, agentTeamDefinitionService);
+     const definitionAdmissionService = new DefinitionAdmissionService({
+diff --git a/autobyteus-server-ts/tests/e2e/github-connection/github-private-repository-graphql.e2e.test.ts b/autobyteus-server-ts/tests/e2e/github-connection/github-private-repository-graphql.e2e.test.ts
+index fec4c32d02..ed86dc2e89 100644
+--- a/autobyteus-server-ts/tests/e2e/github-connection/github-private-repository-graphql.e2e.test.ts
++++ b/autobyteus-server-ts/tests/e2e/github-connection/github-private-repository-graphql.e2e.test.ts
+@@ -103,7 +103,7 @@ describe("Private GitHub repositories through GraphQL (in process, faked GitHub)
+     resetProcessAgentPackageDefinitionsForTests();
+     setGitHubRateLimitGateForTests(new GitHubRateLimitGate(() => path.join(suiteRoot, "github", "rate-limit.json")));
+     const agents = AgentDefinitionService.getInstance();
+-    const teams = AgentTeamDefinitionService.getInstance({ agentDefinitionService: agents });
++    const teams = AgentTeamDefinitionService.getInstance();
+     const orgs = new AgentOrgDefinitionService(undefined, agents, teams);
+     closeStudioServices = configureE2eStudioApplicationApiServices({
+       agentDefinitionService: agents, agentTeamDefinitionService: teams, agentOrgDefinitionService: orgs,
+@@ -113,15 +113,14 @@ describe("Private GitHub repositories through GraphQL (in process, faked GitHub)
+     }).close;
+ 
+     // The package service as production composes it, over stores in this suite's data dir.
+-    AgentPackageService.resetInstance();
+-    AgentPackageService.getInstance({
++    vi.spyOn(AgentPackageService, "getInstance").mockReturnValue(new AgentPackageService({
+       rootSettingsStore: new AgentPackageRootSettingsStore(
+-        { getAppDataDir: () => suiteRoot, getRegisteredAgentPackageRoots: () => (process.env.AUTOBYTEUS_AGENT_PACKAGE_ROOTS ?? "")
++        { getAppDataDir: () => suiteRoot, getAppRootDir: () => path.join(suiteRoot, "app-root"), getRegisteredAgentPackageRoots: () => (process.env.AUTOBYTEUS_AGENT_PACKAGE_ROOTS ?? "")
+           .split(",").map((entry) => entry.trim()).filter(Boolean), get: (key: string, fallback?: string) => process.env[key] ?? fallback },
+         { updateSetting: (key: string, value: string) => { process.env[key] = value; return [true, "updated"]; } },
+       ),
+       registryStore: new AgentPackageRegistryStore({ getAppDataDir: () => suiteRoot }),
+-    });
++    }));
+ 
+     // The repository's archive: GitHub's layout (one top folder) with one shared agent.
+     const archiveRoot = fs.mkdtempSync(path.join(os.tmpdir(), "github-private-archive-"));
+@@ -154,7 +153,6 @@ describe("Private GitHub repositories through GraphQL (in process, faked GitHub)
+     vi.unstubAllGlobals();
+     vi.unstubAllEnvs();
+     closeStudioServices?.();
+-    AgentPackageService.resetInstance();
+     setGitHubRateLimitGateForTests(null);
+     await closeVault?.();
+     appConfigProvider.resetForTests();
+diff --git a/autobyteus-server-ts/tests/e2e/helpers/github-head-read-stub.ts b/autobyteus-server-ts/tests/e2e/helpers/github-head-read-stub.ts
+index 032415df9f..acd1d4c67a 100644
+--- a/autobyteus-server-ts/tests/e2e/helpers/github-head-read-stub.ts
++++ b/autobyteus-server-ts/tests/e2e/helpers/github-head-read-stub.ts
+@@ -1,6 +1,11 @@
++import fs from "node:fs/promises";
++import os from "node:os";
++import path from "node:path";
++import { create } from "tar";
++
+ /**
+  * GitHub answers for server E2E stubs of the quota-free requests (update-checks-and-auto-updates, SR-005), and the
+- * archive download's URL (autobyteus-627):
++ * archive download's URL and body (autobyteus-627):
+  * - the head read: `POST https://github.com/<owner>/<repo>.git/git-upload-pack` (git protocol v2 `ls-refs`), which
+  *   package and skill-source checks and updates use instead of the REST metadata;
+  * - the Codex latest-release redirect: `GET https://github.com/openai/codex/releases/latest` → 302 to the tag.
+@@ -33,6 +38,19 @@ export const archiveReadRevision = (url: string): string | null => {
+   return match ? decodeURIComponent(match[3]!) : null;
+ };
+ 
++/** GitHub's archive of a repository whose files are those of `packageRoot`: a `.tar.gz` with the one top folder `topFolder`. */
++export const githubArchiveResponse = async (packageRoot: string, topFolder: string): Promise<Response> => {
++  const work = await fs.mkdtemp(path.join(os.tmpdir(), "github-archive-"));
++  try {
++    await fs.cp(packageRoot, path.join(work, topFolder), { recursive: true });
++    const file = path.join(work, "archive.tar.gz");
++    await create({ gzip: true, file, cwd: work, portable: true }, [topFolder]);
++    return new Response(new Uint8Array(await fs.readFile(file)));
++  } finally {
++    await fs.rm(work, { recursive: true, force: true });
++  }
++};
++
+ export const CODEX_LATEST_RELEASE_URL = "https://github.com/openai/codex/releases/latest";
+ 
+ /** GitHub's answer to the latest-release page: a redirect to the release tag (never followed by the node). */
+diff --git a/autobyteus-server-ts/tests/e2e/helpers/studio-application-api-services.ts b/autobyteus-server-ts/tests/e2e/helpers/studio-application-api-services.ts
+index a603d88fc3..540c27a6a9 100644
+--- a/autobyteus-server-ts/tests/e2e/helpers/studio-application-api-services.ts
++++ b/autobyteus-server-ts/tests/e2e/helpers/studio-application-api-services.ts
+@@ -34,7 +34,7 @@ export const configureE2eStudioApplicationApiServices = (
+   const agentDefinitionService = overrides.agentDefinitionService
+     ?? AgentDefinitionService.getInstance();
+   const agentTeamDefinitionService = overrides.agentTeamDefinitionService
+-    ?? AgentTeamDefinitionService.getInstance({ agentDefinitionService });
++    ?? AgentTeamDefinitionService.getInstance();
+ 
+   return configureStudioApplicationApiServices(studioServicesWith({
+     ...overrides,
+diff --git a/autobyteus-server-ts/tests/e2e/personal-settings/package-personal-settings.e2e.test.ts b/autobyteus-server-ts/tests/e2e/personal-settings/package-personal-settings.e2e.test.ts
+index bb4195881a..7dc1a51462 100644
+--- a/autobyteus-server-ts/tests/e2e/personal-settings/package-personal-settings.e2e.test.ts
++++ b/autobyteus-server-ts/tests/e2e/personal-settings/package-personal-settings.e2e.test.ts
+@@ -159,13 +159,14 @@ describe("Personal settings of package definitions at the real server boundary (
+   const startServer = async () => {
+     appConfigProvider.resetForTests();
+     appConfigProvider.config.setCustomAppDataDir(dataDir);
++    vi.spyOn(AgentPackageService, "getInstance").mockReturnValue(new AgentPackageService()); // a new process has its own
+     const started = await startStudioE2eRuntimeServer();
+     app = started.fastify; url = started.mainUrl;
+   };
+   const restart = async () => {
+     await app?.close();
+     app = undefined;
+-    for (const owner of [AgentPackageService, SkillSourceService, SkillService, UpdateNotificationService, UpdateChecksCapabilityService, UpdateAutomationSettingsService]) owner.resetInstance();
++    for (const owner of [SkillSourceService, SkillService, UpdateNotificationService, UpdateChecksCapabilityService, UpdateAutomationSettingsService]) owner.resetInstance();
+     setGitHubRateLimitGateForTests(null);
+     for (const key of SETTING_KEYS) delete process.env[key];
+     await startServer();
+@@ -221,7 +222,7 @@ describe("Personal settings of package definitions at the real server boundary (
+     vi.unstubAllGlobals();
+     vi.restoreAllMocks();
+     setGitHubRateLimitGateForTests(null);
+-    for (const owner of [AgentPackageService, SkillSourceService, SkillService, UpdateNotificationService, UpdateChecksCapabilityService, UpdateAutomationSettingsService]) owner.resetInstance();
++    for (const owner of [SkillSourceService, SkillService, UpdateNotificationService, UpdateChecksCapabilityService, UpdateAutomationSettingsService]) owner.resetInstance();
+     appConfigProvider.resetForTests();
+     for (const [key, value] of savedEnv) { if (value === undefined) delete process.env[key]; else process.env[key] = value; }
+     const dir = process.env.PERSONAL_SETTINGS_E2E_EVIDENCE_DIR;
+diff --git a/autobyteus-server-ts/tests/e2e/skills/skill-name-catalog-graphql.e2e.test.ts b/autobyteus-server-ts/tests/e2e/skills/skill-name-catalog-graphql.e2e.test.ts
+index 32be9dab8b..60e0828ed4 100644
+--- a/autobyteus-server-ts/tests/e2e/skills/skill-name-catalog-graphql.e2e.test.ts
++++ b/autobyteus-server-ts/tests/e2e/skills/skill-name-catalog-graphql.e2e.test.ts
+@@ -1,5 +1,5 @@
+ import "reflect-metadata";
+-import { archiveReadRevision, headReadRepository, headReadResponse } from "../helpers/github-head-read-stub.js";
++import { archiveReadRevision, githubArchiveResponse, headReadRepository, headReadResponse } from "../helpers/github-head-read-stub.js";
+ import crypto from "node:crypto";
+ import fs from "node:fs";
+ import os from "node:os";
+@@ -109,7 +109,6 @@ describe("Skill name catalog GraphQL e2e (D-19)", () => {
+     appConfigProvider.config.setCustomAppDataDir(dataDir);
+     SkillService.resetInstance();
+     SkillSourceService.resetInstance();
+-    AgentPackageService.resetInstance();
+     vi.spyOn(console, "info").mockImplementation(() => undefined);
+   });
+ 
+@@ -117,7 +116,6 @@ describe("Skill name catalog GraphQL e2e (D-19)", () => {
+     vi.restoreAllMocks();
+     SkillService.resetInstance();
+     SkillSourceService.resetInstance();
+-    AgentPackageService.resetInstance();
+     for (const [key, value] of inheritedEnv) {
+       if (value === undefined) delete process.env[key];
+       else process.env[key] = value;
+@@ -161,9 +159,9 @@ describe("Skill name catalog GraphQL e2e (D-19)", () => {
+   const UPDATE_PACKAGE = `mutation Update($id: String!) { updateAgentPackage(packageId: $id) { packageId } }`;
+ 
+   const useTestPackageService = (fixture?: { installer: GitHubAgentPackageInstaller; githubClient: GitHubRepositoryClient }): void => {
+-    AgentPackageService.getInstance({
++    vi.spyOn(AgentPackageService, "getInstance").mockReturnValue(new AgentPackageService({
+       rootSettingsStore: new AgentPackageRootSettingsStore(
+-        { getAppDataDir: () => dataDir, getRegisteredAgentPackageRoots: parseRoots,
++        { getAppDataDir: () => dataDir, getAppRootDir: () => path.join(base, "app-root"), getRegisteredAgentPackageRoots: parseRoots,
+           get: (key: string, defaultValue?: string) => process.env[key] ?? defaultValue },
+         { updateSetting: (key: string, value: string) => {
+           if (value) process.env[key] = value; else delete process.env[key];
+@@ -173,7 +171,7 @@ describe("Skill name catalog GraphQL e2e (D-19)", () => {
+       registryStore: new AgentPackageRegistryStore({ getAppDataDir: () => path.join(base, "registry") }),
+       installer: fixture?.installer,
+       githubClient: fixture?.githubClient,
+-    });
++    }));
+   };
+ 
+   const fixtureGitHubInstaller = (repo: string, getRevision: () => string, fixtures: Record<string, string>) => {
+@@ -181,9 +179,8 @@ describe("Skill name catalog GraphQL e2e (D-19)", () => {
+       const url = typeof resource === "string" ? resource : resource instanceof URL ? resource.toString() : resource.url;
+       // Checks and updates read the repository head through git (quota-free); imports keep the REST metadata.
+       if (headReadRepository(url, init) === `autobyteus/${repo}`.toLowerCase()) return headReadResponse(getRevision());
+-      // The archive download's body is the revision the extraction fake reads.
+       const archiveRevision = archiveReadRevision(url);
+-      if (archiveRevision) return new Response(archiveRevision, { status: 200 });
++      if (archiveRevision) return githubArchiveResponse(fixtures[archiveRevision]!, `${repo}-${archiveRevision}`);
+       const body = url.includes("/branches/")
+         ? { commit: { sha: getRevision() } }
+         : { default_branch: "main", html_url: `https://github.com/AutoByteus/${repo}`, private: false, name: repo, owner: { login: "AutoByteus" } };
+@@ -193,11 +190,6 @@ describe("Skill name catalog GraphQL e2e (D-19)", () => {
+     const installer = new GitHubAgentPackageInstaller({
+       githubClient,
+       config: { getAppDataDir: () => path.join(base, "github-data") },
+-      extractArchiveImpl: async (archivePath, outputDir) => {
+-        const revision = fs.readFileSync(archivePath, "utf-8").trim();
+-        fs.mkdirSync(outputDir, { recursive: true });
+-        fs.cpSync(fixtures[revision]!, path.join(outputDir, `${repo}-${revision}`), { recursive: true });
+-      },
+     });
+     return { installer, githubClient };
+   };
+@@ -357,7 +349,6 @@ describe("Skill name catalog GraphQL e2e (D-19)", () => {
+     expect(parseRoots()).toEqual([]);
+ 
+     // Update: import a clean revision, then the remote gains the duplicate.
+-    AgentPackageService.resetInstance();
+     revision = CLEAN_SHA;
+     useTestPackageService(fixtureGitHubInstaller("upd-repo", () => revision,
+       { [CLEAN_SHA]: cleanRev, [DUP_SHA]: dupRev }));
+diff --git a/autobyteus-server-ts/tests/e2e/update-notifications/update-notifications-live.e2e.test.ts b/autobyteus-server-ts/tests/e2e/update-notifications/update-notifications-live.e2e.test.ts
+index 4f371137b9..ee589b7a0a 100644
+--- a/autobyteus-server-ts/tests/e2e/update-notifications/update-notifications-live.e2e.test.ts
++++ b/autobyteus-server-ts/tests/e2e/update-notifications/update-notifications-live.e2e.test.ts
+@@ -150,6 +150,7 @@ describe("Update notifications and automatic updates at the real server boundary
+   const startServer = async () => {
+     appConfigProvider.resetForTests();
+     appConfigProvider.config.setCustomAppDataDir(dataDir);
++    vi.spyOn(AgentPackageService, "getInstance").mockReturnValue(new AgentPackageService()); // a new process has its own
+     const started = await startStudioE2eRuntimeServer();
+     app = started.fastify; url = started.mainUrl;
+   };
+@@ -158,7 +159,7 @@ describe("Update notifications and automatic updates at the real server boundary
+     for (const socket of sockets.splice(0)) socket.terminate();
+     await app?.close();
+     app = undefined;
+-    for (const owner of [AgentPackageService, SkillSourceService, SkillService, UpdateNotificationService, UpdateChecksCapabilityService, UpdateAutomationSettingsService]) {
++    for (const owner of [SkillSourceService, SkillService, UpdateNotificationService, UpdateChecksCapabilityService, UpdateAutomationSettingsService]) {
+       owner.resetInstance();
+     }
+     setGitHubRateLimitGateForTests(null);
+@@ -241,7 +242,7 @@ describe("Update notifications and automatic updates at the real server boundary
+     vi.useRealTimers();
+     vi.unstubAllGlobals();
+     setGitHubRateLimitGateForTests(null);
+-    for (const owner of [AgentPackageService, SkillSourceService, SkillService, UpdateNotificationService, UpdateChecksCapabilityService, UpdateAutomationSettingsService]) {
++    for (const owner of [SkillSourceService, SkillService, UpdateNotificationService, UpdateChecksCapabilityService, UpdateAutomationSettingsService]) {
+       owner.resetInstance();
+     }
+     appConfigProvider.resetForTests();
+diff --git a/autobyteus-server-ts/tests/helpers/tracked-skill-run.ts b/autobyteus-server-ts/tests/helpers/tracked-skill-run.ts
+new file mode 100644
+index 0000000000..bc0dd33ee6
+--- /dev/null
++++ b/autobyteus-server-ts/tests/helpers/tracked-skill-run.ts
+@@ -0,0 +1,16 @@
++import { vi } from "vitest";
++import { RunSkillTracker } from "../../src/skill-update-notices/services/run-skill-tracker.js";
++
++/**
++ * Publishes a run and resolves once its skill tracking is done (its skills and seen versions are known). Production never
++ * waits for it on publication, so the wait is the tracker's own promise, read through a spy that passes every call on.
++ */
++export const runTracked = async (publish: () => void): Promise<void> => {
++  const trackRun = vi.spyOn(RunSkillTracker.prototype, "trackRun");
++  try {
++    publish();
++    await trackRun.mock.results.at(-1)!.value;
++  } finally {
++    trackRun.mockRestore();
++  }
++};
+diff --git a/autobyteus-server-ts/tests/integration/agent-definition/agent-packages/github-agent-package-import.integration.test.ts b/autobyteus-server-ts/tests/integration/agent-definition/agent-packages/github-agent-package-import.integration.test.ts
+index 1689e92fbd..1896b0eed8 100644
+--- a/autobyteus-server-ts/tests/integration/agent-definition/agent-packages/github-agent-package-import.integration.test.ts
++++ b/autobyteus-server-ts/tests/integration/agent-definition/agent-packages/github-agent-package-import.integration.test.ts
+@@ -65,7 +65,8 @@ describe("GitHub agent package import integration (live)", () => {
+       const rootSettingsStore = new AgentPackageRootSettingsStore(
+         {
+           getAppDataDir: () => appDataRoot,
+-          getAdditionalAgentPackageRoots: () => parseAdditionalRoots(),
++          getAppRootDir: () => path.join(appDataRoot, "app-root"),
++          getRegisteredAgentPackageRoots: () => parseAdditionalRoots(),
+           get: (key: string, defaultValue?: string) =>
+             process.env[key] ?? defaultValue,
+         },
+diff --git a/autobyteus-server-ts/tests/integration/agent-package-definitions/package-auto-refresh.integration.test.ts b/autobyteus-server-ts/tests/integration/agent-package-definitions/package-auto-refresh.integration.test.ts
+index c9644a354f..f9daee7470 100644
+--- a/autobyteus-server-ts/tests/integration/agent-package-definitions/package-auto-refresh.integration.test.ts
++++ b/autobyteus-server-ts/tests/integration/agent-package-definitions/package-auto-refresh.integration.test.ts
+@@ -110,6 +110,7 @@ const definitionFrames = () => frames.filter((frame) => frame.type === "agent_pa
+ 
+ const appConfig = (): AppConfig => ({
+   getAppDataDir: () => dataDir,
++  getAppRootDir: () => path.join(base, "app-root"),
+   getAgentsDir: () => path.join(dataDir, "agents"),
+   getAgentTeamsDir: () => path.join(dataDir, "agent-teams"),
+   getAgentOrgsDir: () => path.join(dataDir, "agent-orgs"),
+diff --git a/autobyteus-server-ts/tests/integration/skill-update-notices/skill-update-notice-service.integration.test.ts b/autobyteus-server-ts/tests/integration/skill-update-notices/skill-update-notice-service.integration.test.ts
+index 78c4cb9874..877d427a85 100644
+--- a/autobyteus-server-ts/tests/integration/skill-update-notices/skill-update-notice-service.integration.test.ts
++++ b/autobyteus-server-ts/tests/integration/skill-update-notices/skill-update-notice-service.integration.test.ts
+@@ -2,6 +2,7 @@ import { existsSync, mkdirSync, readdirSync } from "node:fs";
+ import fs from "node:fs/promises";
+ import os from "node:os";
+ import path from "node:path";
++import chokidar from "chokidar";
+ import { AgentInputUserMessage } from "autobyteus-ts/agent/message/agent-input-user-message.js";
+ import { readPlatformInputPreface } from "autobyteus-ts/agent/message/platform-input-preface-metadata.js";
+ import { SenderType } from "autobyteus-ts/agent/sender-type.js";
+@@ -25,6 +26,8 @@ import {
+   NO_EXTENSION_AGENT_KITS,
+   type ExtensionAgentKitChange,
+ } from "../../../src/extensions/agent-kits/extension-agent-kits.js";
++import { runTracked } from "../../helpers/tracked-skill-run.js";
++import { FILE_EVENT_TEST_TIMEOUT_MS, OS_FILE_EVENT_WAIT_MS } from "../../helpers/os-latency-under-load.js";
+ import { createStoppableAgentRun } from "../../helpers/stoppable-agent-run.js";
+ 
+ // DS-002 / DS-003 with real skill folders, the real snapshotter, tracker and seen-versions store,
+@@ -222,11 +225,13 @@ const publish = async (
+   fake: ReturnType<typeof createRun>,
+   kind: AgentRunActivationKind = "new",
+ ) => {
+-  world.service.runPublished(fake.run, kind);
+-  await world.subsystem.tracker.whenTracked(fake.run.runId);
++  await runTracked(() => world.service.runPublished(fake.run, kind));
+   await settle();
+ };
+ 
++/** The skill folders watched now. */
++const openFolders = (world: Awaited<ReturnType<typeof createWorld>>) => [...world.watches.open].sort();
++
+ const settle = () => new Promise((resolve) => setTimeout(resolve, 20));
+ 
+ describe("SkillUpdateNoticeService (integration)", () => {
+@@ -404,7 +409,7 @@ describe("SkillUpdateNoticeService (integration)", () => {
+     const runB = createRun(world, { runId: "run-b", definitionId: "def-b" });
+     await publish(world, runA);
+     await publish(world, runB);
+-    await vi.waitFor(() => expect(world.subsystem.watcher.watchedFolders()).toEqual([review, research].sort()));
++    await vi.waitFor(() => expect(openFolders(world)).toEqual([review, research].sort()));
+     runA.state.status = "running";
+     runB.state.status = "running";
+ 
+@@ -430,7 +435,7 @@ describe("SkillUpdateNoticeService (integration)", () => {
+     await world.service.onSkillFoldersChanged([generation1]);
+     await settle();
+     expect(fake.posted).toHaveLength(0);
+-    expect(world.subsystem.watcher.watchedFolders()).toEqual([generation2]);
++    expect(openFolders(world)).toEqual([generation2]);
+ 
+     // The next generation changes SKILL.md: an update at the new path.
+     await write(path.join(generation2, "SKILL.md"), "v2");
+@@ -445,7 +450,7 @@ describe("SkillUpdateNoticeService (integration)", () => {
+     await vi.waitFor(() => expect(fake.published).toHaveLength(2));
+     expect(fake.posted[1]!.content).toContain("Your skill package `code-review` is no longer available.");
+     expect(fake.posted[1]!.content).not.toContain("Re-read");
+-    await vi.waitFor(() => expect(world.subsystem.watcher.watchedFolders()).toEqual([]));
++    await vi.waitFor(() => expect(openFolders(world)).toEqual([]));
+   });
+ 
+   it("CR-002: a folder change re-resolves through the run's current definition; a deleted definition never reports a still-installed skill as removed", async () => {
+@@ -464,7 +469,7 @@ describe("SkillUpdateNoticeService (integration)", () => {
+     await vi.waitFor(() => expect(fake.published).toHaveLength(1));
+     expect(fake.posted[0]!.content).toContain(`Your skill package \`code-review\` has been updated (\`${review}\`).\n\nChanged files:\n- \`SKILL.md\` (changed)\n`);
+     expect(fake.posted[0]!.content).not.toContain("no longer available");
+-    expect(world.subsystem.watcher.watchedFolders()).toEqual([review, research].sort());
++    expect(openFolders(world)).toEqual([review, research].sort());
+   });
+ 
+   it("AC-006: noise inside a skill folder never produces a notice", async () => {
+@@ -492,13 +497,13 @@ describe("SkillUpdateNoticeService (integration)", () => {
+     const second = createRun(world, { runId: "run-b", definitionId: "def-a" });
+     await publish(world, first);
+     await publish(world, second);
+-    expect(world.subsystem.watcher.watchedFolders()).toEqual([skillDir]);
++    expect(openFolders(world)).toEqual([skillDir]);
+ 
+     world.service.runReleased(first.run);
+-    expect(world.subsystem.watcher.watchedFolders()).toEqual([skillDir]);
++    expect(openFolders(world)).toEqual([skillDir]);
+     expect([...world.watches.open]).toEqual([skillDir]);
+     world.service.runReleased(second.run);
+-    expect(world.subsystem.watcher.watchedFolders()).toEqual([]);
++    expect(openFolders(world)).toEqual([]);
+     expect([...world.watches.open]).toEqual([]); // its watch is closed: handles released (CR-005)
+     expect(world.watches.created).toEqual([skillDir]);
+   });
+@@ -554,7 +559,7 @@ describe("SkillUpdateNoticeService (integration)", () => {
+     world.useSkills("all-installed", installed);
+     const runs = ["run-1", "run-2", "run-3"].map((runId) => createRun(world, { runId, definitionId: "all-installed" }));
+     for (const fake of runs) await publish(world, fake);
+-    await vi.waitFor(() => expect(world.subsystem.watcher.watchedFolders()).toHaveLength(60));
++    await vi.waitFor(() => expect(openFolders(world)).toHaveLength(60));
+     expect(world.watches.created).toHaveLength(60); // three runs, one watch per folder
+     expect(world.watches.open.size).toBe(60);
+     for (const fake of runs) world.service.runReleased(fake.run);
+@@ -569,7 +574,7 @@ describe("SkillUpdateNoticeService (integration)", () => {
+       runId: "run-real", agentDefinitionId: "def-a", memoryDir: path.join(world.root, "memory", "run-real"), inputPreface: world.service,
+     });
+     world.service.runPublished(run, "new");
+-    await vi.waitFor(() => expect(world.subsystem.watcher.watchedFolders()).toEqual([skillDir]));
++    await vi.waitFor(() => expect(openFolders(world)).toEqual([skillDir]));
+ 
+     await write(path.join(skillDir, "SKILL.md"), "v2");
+     await world.service.onSkillFoldersChanged([skillDir]);
+@@ -598,7 +603,7 @@ describe("SkillUpdateNoticeService (integration)", () => {
+       runId: "run-stop", agentDefinitionId: "def-a", memoryDir: path.join(world.root, "memory", "run-stop"), inputPreface: world.service,
+     });
+     world.service.runPublished(agent.run, "new");
+-    await vi.waitFor(() => expect(world.subsystem.watcher.watchedFolders()).toEqual([skillDir]));
++    await vi.waitFor(() => expect(openFolders(world)).toEqual([skillDir]));
+     await agent.say("Review PR 12.");
+     await vi.waitFor(() => expect(agent.written).toHaveLength(1));
+ 
+@@ -654,7 +659,7 @@ describe("SkillUpdateNoticeService: skills added to or removed from a running ag
+     expect(fake.applyDefinitionSkills).toHaveBeenCalledOnce();
+     expect(fake.applyDefinitionSkills).toHaveBeenCalledWith(expect.objectContaining({ id: "def-a", skillNames: ["code-review", "deep-research"] }));
+     expect(fake.posted).toHaveLength(0); // an idle run is never woken
+-    expect(world.subsystem.watcher.watchedFolders()).toContain(research);
++    expect(openFolders(world)).toContain(research);
+     const preface = await world.service.takePreface(fake.run);
+     expect(preface?.text).toBe([
+       "[Platform notice — skill updated]",
+@@ -721,7 +726,7 @@ describe("SkillUpdateNoticeService: skills added to or removed from a running ag
+       "Do not rely on a skill that is no longer available.",
+     ].join("\n"));
+     expect(fake.applyDefinitionSkills).not.toHaveBeenCalled(); // removal is a message only (DEC-007)
+-    await vi.waitFor(() => expect(world.subsystem.watcher.watchedFolders()).toEqual([]));
++    await vi.waitFor(() => expect(openFolders(world)).toEqual([]));
+ 
+     await write(path.join(review, "SKILL.md"), "v2");
+     await world.service.onSkillFoldersChanged([review]);
+@@ -820,7 +825,7 @@ describe("SkillUpdateNoticeService: skills added to or removed from a running ag
+     await world.saveAgent("def-a", null);
+ 
+     expect(await world.service.takePreface(fake.run)).toBeNull();
+-    expect(world.subsystem.watcher.watchedFolders()).toEqual([review]);
++    expect(openFolders(world)).toEqual([review]);
+   });
+ 
+   it("QR-001: a burst of saves reads each run's definition at most twice (one pass, then exactly one more)", async () => {
+@@ -856,8 +861,6 @@ describe("SkillUpdateNoticeService with the real folder watcher", () => {
+       integrationRunAccess: null,
+       extensionAgentKits: NO_EXTENSION_AGENT_KITS,
+       skillService: { resolveConfiguredSkillsForAgent: () => [{ name: "code-review", rootPath: skillDir, description: "" }] as never },
+-      settleQuietMs: 150,
+-      settleCapMs: 600,
+     });
+     subsystems.push(subsystem);
+     const posted: string[] = [];
+@@ -872,20 +875,28 @@ describe("SkillUpdateNoticeService with the real folder watcher", () => {
+         return { accepted: true };
+       },
+     } as unknown as AgentRun;
+-    subsystem.service.runPublished(run, "new");
+-    await vi.waitFor(() => expect(subsystem.watcher.watchedFolders()).toEqual([skillDir]));
+-    await new Promise((resolve) => setTimeout(resolve, 700)); // watcher ready, pre-watch events drained
++    const openWatch = chokidar.watch;
++    const ready: Array<Promise<void>> = [];
++    const watchSpy = vi.spyOn(chokidar, "watch").mockImplementation((...args) => {
++      const watch = openWatch(...args);
++      ready.push(new Promise((resolve) => { watch.once("ready", () => resolve()); }));
++      return watch;
++    });
++    await runTracked(() => subsystem.service.runPublished(run, "new"));
++    await vi.waitFor(() => expect(ready).toHaveLength(1));
++    watchSpy.mockRestore();
++    await Promise.all(ready);
+ 
+     await write(path.join(skillDir, "SKILL.md"), "v2");
+ 
+-    await vi.waitFor(() => expect(posted).toHaveLength(1), { timeout: 5000 });
++    await vi.waitFor(() => expect(posted).toHaveLength(1), { timeout: OS_FILE_EVENT_WAIT_MS });
+     expect(posted[0]).toContain(`Your skill package \`code-review\` has been updated (\`${skillDir}\`).\n\nChanged files:\n- \`SKILL.md\` (changed)\n`);
+-  });
++  }, FILE_EVENT_TEST_TIMEOUT_MS);
+ });
+ 
+ describe("SkillUpdateNoticeService tracking off the input path (CR-001)", () => {
+   /** A service whose tracking snapshots wait for `open()` (a slow first scan of many skill files). */
+-  const createGatedService = async (options: { seenVersionsRetryDelaysMs?: readonly number[] } = {}) => {
++  const createGatedService = async () => {
+     const root = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), "skill-notice-gated-")));
+     tempDirs.push(root);
+     const skillDir = path.join(root, "skills", "code-review");
+@@ -900,7 +911,6 @@ describe("SkillUpdateNoticeService tracking off the input path (CR-001)", () =>
+       },
+       snapshotter: { snapshot: async (skill) => { await gate; return real.snapshot(skill); } },
+       store: new SeenSkillVersionsStore(),
+-      seenVersionsRetryDelaysMs: options.seenVersionsRetryDelaysMs,
+     });
+     const watcher = new SkillFolderWatcher({
+       createWatch: () => ({ on: () => undefined, add: () => undefined, unwatch: () => undefined, close: async () => undefined }),
+@@ -939,7 +949,7 @@ describe("SkillUpdateNoticeService tracking off the input path (CR-001)", () =>
+     await fs.mkdir(memoryDir, { recursive: true });
+     await new SeenSkillVersionsStore().write({ runId: "run-restored", memoryDir }, new Map([["code-review", {
+       skillName: "code-review", skillDir, skillMdPath: path.join(skillDir, "SKILL.md"), files: { "SKILL.md": "digest-of-v0" },
+-    }]]));
++    }]]), () => true);
+     const { run, dispatchUserInput, dispatched } = createAgentRun({
+       runId: "run-restored", agentDefinitionId: "def-a", memoryDir, inputPreface: service,
+     });
+@@ -984,7 +994,7 @@ describe("SkillUpdateNoticeService tracking off the input path (CR-001)", () =>
+   });
+ 
+   it("DR-001: a record waits for the runtime to create the memory folder, and stops for good once the run is released", async () => {
+-    const { root, service, tracker, watcher, open } = await createGatedService({ seenVersionsRetryDelaysMs: [20] });
++    const { root, service, tracker, watcher, open } = await createGatedService();
+     open();
+     const memoryDir = path.join(root, "memory", "run-late-folder");
+     const run = fakeRun("run-late-folder", memoryDir);
+@@ -994,7 +1004,8 @@ describe("SkillUpdateNoticeService tracking off the input path (CR-001)", () =>
+     expect(existsSync(memoryDir)).toBe(false); // never created by the subsystem
+ 
+     await fs.mkdir(memoryDir, { recursive: true }); // the runtime writes its first trace
+-    await vi.waitFor(() => expect(existsSync(path.join(memoryDir, SEEN_SKILL_VERSIONS_FILE_NAME))).toBe(true));
++    // The first retry comes 1 s after the write that found no folder.
++    await vi.waitFor(() => expect(existsSync(path.join(memoryDir, SEEN_SKILL_VERSIONS_FILE_NAME))).toBe(true), { timeout: 3_000 });
+ 
+     service.runReleased(run);
+     await fs.rm(memoryDir, { recursive: true, force: true }); // the run is deleted
+diff --git a/autobyteus-server-ts/tests/integration/tool-list-updates/tool-list-update-service.integration.test.ts b/autobyteus-server-ts/tests/integration/tool-list-updates/tool-list-update-service.integration.test.ts
+index ca9161d147..9b046b8658 100644
+--- a/autobyteus-server-ts/tests/integration/tool-list-updates/tool-list-update-service.integration.test.ts
++++ b/autobyteus-server-ts/tests/integration/tool-list-updates/tool-list-update-service.integration.test.ts
+@@ -22,7 +22,7 @@ import {
+   TOOL_LIST_UPDATE_NOTICE_SENDER_ID,
+ } from "../../../src/agent-execution/domain/system-task-notification-senders.js";
+ import { SEEN_TOOL_NAMES_FILE_NAME } from "../../../src/tool-list-updates/providers/seen-tool-names-store.js";
+-import { createToolListUpdates, type ToolListUpdates } from "../../../src/tool-list-updates/tool-list-updates.js";
++import { createToolListUpdates } from "../../../src/tool-list-updates/tool-list-updates.js";
+ import { TOOL_LIST_UPDATE_NOTICE_HEADER } from "../../../src/tool-list-updates/services/tool-list-update-notice-builder.js";
+ import { createSkillUpdateNotices, type SkillUpdateNotices } from "../../../src/skill-update-notices/skill-update-notices.js";
+ import {
+@@ -34,6 +34,7 @@ import { McpTransportType } from "autobyteus-ts/tools/mcp/types.js";
+ import { McpConfigService } from "../../../src/mcp-server-management/services/mcp-config-service.js";
+ import type { McpServerSecretFields } from "../../../src/mcp-server-management/services/mcp-server-secret-fields.js";
+ import { createStoppableAgentRun } from "../../helpers/stoppable-agent-run.js";
++import { runTracked } from "../../helpers/tracked-skill-run.js";
+ 
+ /** The MCP config file, in memory: only the McpConfigService cases below use it (AC-006). */
+ const mcpConfigs = vi.hoisted(() => ({
+@@ -507,8 +508,7 @@ describe("AgentRunPlatformNotices: tool list and skill notices behind one slot",
+     const agent = createAgentRun({
+       runId: "run-skill", definitionId: "def", memoryDir, inputPreface: notices, runtime: createRuntime(["alpha"], "immediate"),
+     });
+-    notices.runPublished(agent.run, "new");
+-    await skills.tracker.whenTracked("run-skill");
++    await runTracked(() => notices.runPublished(agent.run, "new"));
+     await settle();
+ 
+     await fs.writeFile(path.join(skillDir, "SKILL.md"), "v2");
+@@ -529,8 +529,7 @@ describe("AgentRunPlatformNotices: tool list and skill notices behind one slot",
+       runId: "run-both", definitionId: "def", memoryDir: path.join(world.root, "memory", "run-both"),
+       inputPreface: notices, runtime: createRuntime(["alpha"], "immediate"),
+     });
+-    notices.runPublished(agent.run, "new");
+-    await skills.tracker.whenTracked("run-both");
++    await runTracked(() => notices.runPublished(agent.run, "new"));
+     await settle();
+ 
+     await fs.writeFile(path.join(skillDir, "SKILL.md"), "v2");
+@@ -571,8 +570,7 @@ describe("AgentRunPlatformNotices: tool list and skill notices behind one slot",
+       runId: "run-save", definitionId: "def", memoryDir: path.join(world.root, "memory", "run-save"),
+       inputPreface: notices, runtime: createRuntime(["alpha"], "immediate"),
+     });
+-    notices.runPublished(agent.run, "new");
+-    await skills.tracker.whenTracked("run-save");
++    await runTracked(() => notices.runPublished(agent.run, "new"));
+     await settle();
+ 
+     // One save of the definition: a tool and a skill added.
+diff --git a/autobyteus-server-ts/tests/unit/agent-packages/agent-package-github-update-state.test.ts b/autobyteus-server-ts/tests/unit/agent-packages/agent-package-github-update-state.test.ts
+index 6dcb407813..a6f02750d1 100644
+--- a/autobyteus-server-ts/tests/unit/agent-packages/agent-package-github-update-state.test.ts
++++ b/autobyteus-server-ts/tests/unit/agent-packages/agent-package-github-update-state.test.ts
+@@ -48,15 +48,16 @@ describe("AgentPackageService GitHub update state", () => {
+     await fs.writeFile(path.join(installDir, "agents", "github-agent", "agent.md"), "agent");
+     process.env.AUTOBYTEUS_AGENT_PACKAGE_ROOTS = installDir;
+     const registryStore = new AgentPackageRegistryStore({ getAppDataDir: () => path.join(root, "registry") });
+-    const record = await registryStore.upsertManagedGitHubPackageRecord({
++    await registryStore.upsertManagedGitHubPackageRecord({
+       normalizedSource: "autobyteus/autobyteus-agents",
+       source: "https://github.com/AutoByteus/autobyteus-agents",
+       rootPath: installDir,
+       managedInstallPath: installDir,
+       sourceMetadata: { github: { defaultBranch: "main", latestCheckedAt: "2026-10-20T00:00:00.000Z", lastError: null, ...github } },
+     });
++    const record = (await registryStore.findGitHubPackageBySource("autobyteus/autobyteus-agents"))!;
+     const rootSettingsStore = new AgentPackageRootSettingsStore(
+-      { getAppDataDir: () => defaultRoot, getRegisteredAgentPackageRoots: () => [installDir], get: (key: string, fallback?: string) => process.env[key] ?? fallback },
++      { getAppDataDir: () => defaultRoot, getAppRootDir: () => path.join(root, "app-root"), getRegisteredAgentPackageRoots: () => [installDir], get: (key: string, fallback?: string) => process.env[key] ?? fallback },
+       { updateSetting: () => [true, "updated"] },
+     );
+     return { registryStore, record, rootSettingsStore };
+@@ -64,11 +65,10 @@ describe("AgentPackageService GitHub update state", () => {
+ 
+   class StagingInstaller extends GitHubAgentPackageInstaller {
+     override async stagePackageReplacement(
+-      source: GitHubRepositorySource, revision: GitHubRepositoryRevisionMetadata, targetInstallDir: string,
++      source: GitHubRepositorySource, _revision: GitHubRepositoryRevisionMetadata, targetInstallDir: string,
+     ): Promise<ManagedGitHubPackageReplacement> {
+       return {
+         rootPath: targetInstallDir, managedInstallPath: targetInstallDir, canonicalSourceUrl: source.canonicalUrl,
+-        defaultBranch: revision.defaultBranch, installedRevision: revision.latestRevision,
+         commit: async () => undefined, rollback: async () => undefined,
+       };
+     }
+diff --git a/autobyteus-server-ts/tests/unit/agent-packages/agent-package-registry-store.test.ts b/autobyteus-server-ts/tests/unit/agent-packages/agent-package-registry-store.test.ts
+index 8326241247..6daa27e8d1 100644
+--- a/autobyteus-server-ts/tests/unit/agent-packages/agent-package-registry-store.test.ts
++++ b/autobyteus-server-ts/tests/unit/agent-packages/agent-package-registry-store.test.ts
+@@ -22,31 +22,26 @@ describe("AgentPackageRegistryStore", () => {
+       getAppDataDir: () => registryRoot,
+     });
+ 
+-    const localRecord = await store.upsertLinkedLocalPackageRecord("/tmp/local-agent-package");
+-    expect(localRecord.packageId).toContain("local:");
+-    expect(localRecord.sourceMetadata).toBeNull();
+-
+-    const githubRecord = await store.upsertManagedGitHubPackageRecord({
++    const github = {
++      defaultBranch: "main", installedRevision: "sha-1", latestRevision: "sha-1",
++      latestCheckedAt: "2026-05-21T00:00:00.000Z", updateStatus: "UP_TO_DATE" as const, lastError: null,
++    };
++    await store.upsertLinkedLocalPackageRecord("/tmp/local-agent-package");
++    await store.upsertManagedGitHubPackageRecord({
+       normalizedSource: "autobyteus/autobyteus-agents",
+       source: "https://github.com/AutoByteus/autobyteus-agents",
+       rootPath: "/tmp/managed/agent-package",
+       managedInstallPath: "/tmp/managed/agent-package",
+-    });
+-    expect(githubRecord.sourceMetadata?.github).toMatchObject({
+-      installedRevision: null,
+-      latestRevision: null,
+-      updateStatus: "UNKNOWN",
+-    });
+-
+-    expect(
+-      await store.findGitHubPackageBySource("autobyteus/autobyteus-agents"),
+-    ).toMatchObject({
+-      packageId: githubRecord.packageId,
+-      sourceKind: "GITHUB_REPOSITORY",
++      sourceMetadata: { github },
+     });
+ 
+     const rows = await store.listPackageRecords();
+     expect(rows).toHaveLength(2);
++    const localRecord = rows.find((row) => row.sourceKind === "LOCAL_PATH")!;
++    expect(localRecord.packageId).toContain("local:");
++    expect(localRecord.sourceMetadata).toBeNull();
++    const githubRecord = (await store.findGitHubPackageBySource("autobyteus/autobyteus-agents"))!;
++    expect(githubRecord).toMatchObject({ sourceKind: "GITHUB_REPOSITORY", sourceMetadata: { github } });
+ 
+     await store.removePackageRecord(githubRecord.packageId);
+     expect(await store.findPackageById(githubRecord.packageId)).toBeNull();
+diff --git a/autobyteus-server-ts/tests/unit/agent-packages/agent-package-service.test.ts b/autobyteus-server-ts/tests/unit/agent-packages/agent-package-service.test.ts
+index 3dbc880cb0..35781b5090 100644
+--- a/autobyteus-server-ts/tests/unit/agent-packages/agent-package-service.test.ts
++++ b/autobyteus-server-ts/tests/unit/agent-packages/agent-package-service.test.ts
+@@ -9,6 +9,7 @@ import {
+ import { AgentPackageService } from "../../../src/agent-packages/services/agent-package-service.js";
+ import { AgentPackageRegistryStore } from "../../../src/agent-packages/stores/agent-package-registry-store.js";
+ import { AgentPackageRootSettingsStore } from "../../../src/agent-packages/stores/agent-package-root-settings-store.js";
++import type { ManagedGitHubInstallResult } from "../../../src/agent-packages/types.js";
+ import type { GitHubRepositoryRevisionMetadata, GitHubRepositorySource } from "../../../src/integrations/github/types.js";
+ import type { RepositoryHead } from "../../../src/integrations/github/git-ls-refs.js";
+ import { UNUSED_GITHUB_CLIENT } from "../../helpers/unused-github-client.js";
+@@ -30,6 +31,7 @@ const createRootSettingsStore = (defaultRoot: string): AgentPackageRootSettingsS
+   new AgentPackageRootSettingsStore(
+     {
+       getAppDataDir: () => defaultRoot,
++      getAppRootDir: () => path.join(defaultRoot, "app-root"),
+       getRegisteredAgentPackageRoots: () => parseAdditionalRoots(),
+       get: (key: string, defaultValue?: string) =>
+         process.env[key] ?? defaultValue,
+@@ -140,11 +142,7 @@ describe("AgentPackageService", () => {
+         return path.join(managedRoot, installKey);
+       }
+ 
+-      override async installPackage(source: GitHubRepositorySource): Promise<{
+-        rootPath: string;
+-        managedInstallPath: string;
+-        canonicalSourceUrl: string;
+-      }> {
++      override async installPackage(source: GitHubRepositorySource): Promise<ManagedGitHubInstallResult> {
+         const installDir = this.getManagedInstallDir(source.installKey);
+         await fs.mkdir(path.join(installDir, "agents", "demo-agent"), {
+           recursive: true,
+@@ -159,6 +157,8 @@ describe("AgentPackageService", () => {
+           rootPath: installDir,
+           managedInstallPath: installDir,
+           canonicalSourceUrl: source.canonicalUrl,
++          defaultBranch: "main",
++          installedRevision: "installed-sha",
+         };
+       }
+     }
+@@ -201,11 +201,7 @@ describe("AgentPackageService", () => {
+         return path.join(managedRoot, installKey);
+       }
+ 
+-      override async installPackage(source: GitHubRepositorySource): Promise<{
+-        rootPath: string;
+-        managedInstallPath: string;
+-        canonicalSourceUrl: string;
+-      }> {
++      override async installPackage(source: GitHubRepositorySource): Promise<ManagedGitHubInstallResult> {
+         const installDir = this.getManagedInstallDir(source.installKey);
+         await fs.mkdir(path.join(installDir, "agents", "demo-agent"), {
+           recursive: true,
+@@ -220,6 +216,8 @@ describe("AgentPackageService", () => {
+           rootPath: installDir,
+           managedInstallPath: installDir,
+           canonicalSourceUrl: source.canonicalUrl,
++          defaultBranch: "main",
++          installedRevision: "installed-sha",
+         };
+       }
+     }
+@@ -272,11 +270,7 @@ describe("AgentPackageService", () => {
+         return path.join(managedRoot, installKey);
+       }
+ 
+-      override async installPackage(source: GitHubRepositorySource): Promise<{
+-        rootPath: string;
+-        managedInstallPath: string;
+-        canonicalSourceUrl: string;
+-      }> {
++      override async installPackage(source: GitHubRepositorySource): Promise<ManagedGitHubInstallResult> {
+         const installDir = this.getManagedInstallDir(source.installKey);
+         await fs.mkdir(path.join(installDir, "agents", "demo-agent"), {
+           recursive: true,
+@@ -291,6 +285,8 @@ describe("AgentPackageService", () => {
+           rootPath: installDir,
+           managedInstallPath: installDir,
+           canonicalSourceUrl: source.canonicalUrl,
++          defaultBranch: "main",
++          installedRevision: "installed-sha",
+         };
+       }
+     }
+@@ -465,7 +461,7 @@ describe("AgentPackageService", () => {
+     const registryStore = new AgentPackageRegistryStore({
+       getAppDataDir: () => registryRoot,
+     });
+-    const record = await registryStore.upsertManagedGitHubPackageRecord({
++    await registryStore.upsertManagedGitHubPackageRecord({
+       normalizedSource: "autobyteus/autobyteus-agents",
+       source: "https://github.com/AutoByteus/autobyteus-agents",
+       rootPath: installDir,
+@@ -481,6 +477,7 @@ describe("AgentPackageService", () => {
+         },
+       },
+     });
++    const record = (await registryStore.findGitHubPackageBySource("autobyteus/autobyteus-agents"))!;
+ 
+     const githubClient = {
+       ...UNUSED_GITHUB_CLIENT,
+@@ -493,7 +490,7 @@ describe("AgentPackageService", () => {
+ 
+       override async stagePackageReplacement(
+         source: GitHubRepositorySource,
+-        metadata: GitHubRepositoryRevisionMetadata,
++        _metadata: GitHubRepositoryRevisionMetadata,
+         targetInstallDir: string,
+       ): Promise<ManagedGitHubPackageReplacement> {
+         await writeAgentPackageRoot(targetInstallDir, "github-agent", "new");
+@@ -501,8 +498,6 @@ describe("AgentPackageService", () => {
+           rootPath: targetInstallDir,
+           managedInstallPath: targetInstallDir,
+           canonicalSourceUrl: source.canonicalUrl,
+-          defaultBranch: metadata.defaultBranch,
+-          installedRevision: metadata.latestRevision,
+           commit: async () => undefined,
+           rollback: async () => undefined,
+         };
+@@ -553,7 +548,7 @@ describe("AgentPackageService", () => {
+     const registryStore = new AgentPackageRegistryStore({
+       getAppDataDir: () => registryRoot,
+     });
+-    const record = await registryStore.upsertManagedGitHubPackageRecord({
++    await registryStore.upsertManagedGitHubPackageRecord({
+       normalizedSource: "autobyteus/autobyteus-agents",
+       source: "https://github.com/AutoByteus/autobyteus-agents",
+       rootPath: installDir,
+@@ -569,6 +564,7 @@ describe("AgentPackageService", () => {
+         },
+       },
+     });
++    const record = (await registryStore.findGitHubPackageBySource("autobyteus/autobyteus-agents"))!;
+ 
+     const githubClient = {
+       ...UNUSED_GITHUB_CLIENT,
+@@ -581,7 +577,7 @@ describe("AgentPackageService", () => {
+ 
+       override async stagePackageReplacement(
+         source: GitHubRepositorySource,
+-        metadata: GitHubRepositoryRevisionMetadata,
++        _metadata: GitHubRepositoryRevisionMetadata,
+         targetInstallDir: string,
+       ): Promise<ManagedGitHubPackageReplacement> {
+         const agentFile = path.join(
+@@ -596,8 +592,6 @@ describe("AgentPackageService", () => {
+           rootPath: targetInstallDir,
+           managedInstallPath: targetInstallDir,
+           canonicalSourceUrl: source.canonicalUrl,
+-          defaultBranch: metadata.defaultBranch,
+-          installedRevision: metadata.latestRevision,
+           commit: async () => undefined,
+           rollback: async () => {
+             await fs.writeFile(agentFile, previousContents, "utf-8");
+@@ -649,7 +643,7 @@ describe("AgentPackageService", () => {
+     const registryStore = new AgentPackageRegistryStore({
+       getAppDataDir: () => registryRoot,
+     });
+-    const record = await registryStore.upsertManagedGitHubPackageRecord({
++    await registryStore.upsertManagedGitHubPackageRecord({
+       normalizedSource: "autobyteus/autobyteus-agents",
+       source: "https://github.com/AutoByteus/autobyteus-agents",
+       rootPath: installDir,
+@@ -665,6 +659,7 @@ describe("AgentPackageService", () => {
+         },
+       },
+     });
++    const record = (await registryStore.findGitHubPackageBySource("autobyteus/autobyteus-agents"))!;
+ 
+     const githubClient = {
+       ...UNUSED_GITHUB_CLIENT,
+@@ -728,7 +723,7 @@ describe("AgentPackageService", () => {
+     const registryStore = new AgentPackageRegistryStore({
+       getAppDataDir: () => registryRoot,
+     });
+-    const record = await registryStore.upsertManagedGitHubPackageRecord({
++    await registryStore.upsertManagedGitHubPackageRecord({
+       normalizedSource: "autobyteus/autobyteus-agents",
+       source: "https://github.com/AutoByteus/autobyteus-agents",
+       rootPath: installDir,
+@@ -744,6 +739,7 @@ describe("AgentPackageService", () => {
+         },
+       },
+     });
++    const record = (await registryStore.findGitHubPackageBySource("autobyteus/autobyteus-agents"))!;
+ 
+     const githubClient = {
+       ...UNUSED_GITHUB_CLIENT,
+diff --git a/autobyteus-server-ts/tests/unit/agent-packages/agent-package-skill-name-validation.test.ts b/autobyteus-server-ts/tests/unit/agent-packages/agent-package-skill-name-validation.test.ts
+index d0b40e7d7d..b476852666 100644
+--- a/autobyteus-server-ts/tests/unit/agent-packages/agent-package-skill-name-validation.test.ts
++++ b/autobyteus-server-ts/tests/unit/agent-packages/agent-package-skill-name-validation.test.ts
+@@ -49,7 +49,7 @@ describe("AgentPackageService skill-name validation (REQ-023)", () => {
+   const createService = (installer?: GitHubAgentPackageInstaller, githubClient?: Pick<GitHubRepositoryClient, "fetchDefaultBranchHead" | "fetchRepositoryRevisionMetadata" | "downloadArchive">) => new AgentPackageService({
+       packageEditCapture: noCapture,
+     rootSettingsStore: new AgentPackageRootSettingsStore(
+-      { getAppDataDir: () => defaultRoot, getRegisteredAgentPackageRoots: parseAdditionalRoots,
++      { getAppDataDir: () => defaultRoot, getAppRootDir: () => path.join(base, "app-root"), getRegisteredAgentPackageRoots: parseAdditionalRoots,
+         get: (key: string, defaultValue?: string) => process.env[key] ?? defaultValue },
+       { updateSetting: (key: string, value: string) => {
+         if (value) process.env[key] = value; else delete process.env[key];
+@@ -156,7 +156,8 @@ describe("AgentPackageService skill-name validation (REQ-023)", () => {
+       override async installPackage(source: GitHubRepositorySource) {
+         const installDir = this.getManagedInstallDir(source.installKey);
+         await writePackage(installDir, "desk-helper", "desk-alpha");
+-        return { rootPath: installDir, managedInstallPath: installDir, canonicalSourceUrl: source.canonicalUrl };
++        return { rootPath: installDir, managedInstallPath: installDir, canonicalSourceUrl: source.canonicalUrl,
++          defaultBranch: "main", installedRevision: "installed-sha" };
+       }
+     }
+ 
+@@ -174,12 +175,13 @@ describe("AgentPackageService skill-name validation (REQ-023)", () => {
+     const installDir = path.join(base, "managed", "autobyteus__desk-package");
+     await writePackage(installDir, "desk-helper");
+     process.env.AUTOBYTEUS_AGENT_PACKAGE_ROOTS = installDir;
+-    const record = await registryStore.upsertManagedGitHubPackageRecord({
++    await registryStore.upsertManagedGitHubPackageRecord({
+       normalizedSource: "autobyteus/desk-package", source: "https://github.com/AutoByteus/desk-package",
+       rootPath: installDir, managedInstallPath: installDir,
+       sourceMetadata: { github: { defaultBranch: "main", installedRevision: "old-sha", latestRevision: "new-sha",
+         latestCheckedAt: "2026-09-29T00:00:00.000Z", updateStatus: "UPDATE_AVAILABLE", lastError: null } },
+     });
++    const record = (await registryStore.findGitHubPackageBySource("autobyteus/desk-package"))!;
+     const rollback = vi.fn(async () => { await fs.rm(path.join(installDir, "agents", "desk-helper", "skills"), { recursive: true, force: true }); });
+     const commit = vi.fn(async () => undefined);
+     const githubClient = {
+@@ -190,11 +192,10 @@ describe("AgentPackageService skill-name validation (REQ-023)", () => {
+     };
+     class MockInstaller extends GitHubAgentPackageInstaller {
+ 
+-      override async stagePackageReplacement(source: GitHubRepositorySource, metadata: GitHubRepositoryRevisionMetadata,
++      override async stagePackageReplacement(source: GitHubRepositorySource, _metadata: GitHubRepositoryRevisionMetadata,
+         targetInstallDir: string): Promise<ManagedGitHubPackageReplacement> {
+         await writeSkill(path.join(targetInstallDir, "agents", "desk-helper", "skills", "desk-alpha"), "desk-alpha");
+-        return { rootPath: targetInstallDir, managedInstallPath: targetInstallDir, canonicalSourceUrl: source.canonicalUrl,
+-          defaultBranch: metadata.defaultBranch, installedRevision: metadata.latestRevision, commit, rollback };
++        return { rootPath: targetInstallDir, managedInstallPath: targetInstallDir, canonicalSourceUrl: source.canonicalUrl, commit, rollback };
+       }
+     }
+ 
+diff --git a/autobyteus-server-ts/tests/unit/agent-packages/github-agent-package-installer.test.ts b/autobyteus-server-ts/tests/unit/agent-packages/github-agent-package-installer.test.ts
+index 064ac32176..dab86e54f1 100644
+--- a/autobyteus-server-ts/tests/unit/agent-packages/github-agent-package-installer.test.ts
++++ b/autobyteus-server-ts/tests/unit/agent-packages/github-agent-package-installer.test.ts
+@@ -1,65 +1,22 @@
+-import { EventEmitter } from "node:events";
+ import fs from "node:fs";
+ import os from "node:os";
+ import path from "node:path";
++import { create } from "tar";
+ import { afterEach, describe, expect, it, vi } from "vitest";
+-import {
+-  buildTarExtractionCommandSpecs,
+-  extractTarGzArchive,
+-  GitHubAgentPackageInstaller,
+-} from "../../../src/agent-packages/installers/github-agent-package-installer.js";
++import { GitHubAgentPackageInstaller } from "../../../src/agent-packages/installers/github-agent-package-installer.js";
+ import { normalizeGitHubRepositorySource } from "../../../src/integrations/github/github-repository-source.js";
+ 
+-describe("GitHubAgentPackageInstaller archive extraction", () => {
+-  it("uses tar.exe first on Windows and falls back to plain tar when the first command is unavailable", async () => {
+-    const calls: string[] = [];
+-
+-    const spawnImpl = ((command: string) => {
+-      calls.push(command);
+-
+-      const child = new EventEmitter() as EventEmitter & {
+-        on: (event: string, listener: (...args: any[]) => void) => typeof child;
+-      };
+-
+-      queueMicrotask(() => {
+-        if (command === "tar.exe") {
+-          const error = Object.assign(new Error("command not found"), {
+-            code: "ENOENT",
+-          });
+-          child.emit("error", error);
+-          return;
+-        }
+-
+-        child.emit("close", 0);
+-      });
+-
+-      return child as any;
+-    }) as any;
+-
+-    await extractTarGzArchive("/tmp/archive.tar.gz", "/tmp/output", {
+-      platform: "win32",
+-      spawnImpl,
+-    });
+-
+-    expect(calls).toEqual(["tar.exe", "tar"]);
+-  });
+-
+-  it("builds a single tar command on non-Windows platforms", () => {
+-    expect(buildTarExtractionCommandSpecs("linux")).toEqual([
+-      { executable: "tar", shell: false },
+-    ]);
+-  });
+-});
+-
+ describe("GitHubAgentPackageInstaller downloads through the GitHub client", () => {
+   const SHA = "d".repeat(40);
+   const source = normalizeGitHubRepositorySource("https://github.com/acme/private-pack");
+   const roots: string[] = [];
+   afterEach(() => {
++    vi.restoreAllMocks();
++    vi.unstubAllEnvs();
+     for (const root of roots.splice(0)) fs.rmSync(root, { recursive: true, force: true });
+   });
+ 
+-  /** A client fake that writes an archive naming its revision; extraction writes a package with one agent. */
++  /** A client fake that writes the archive of a package with one agent, in GitHub's layout (one top folder named by the revision). */
+   const installerWith = () => {
+     const appData = fs.mkdtempSync(path.join(os.tmpdir(), "agent-package-installer-"));
+     roots.push(appData);
+@@ -70,17 +27,15 @@ describe("GitHubAgentPackageInstaller downloads through the GitHub client", () =
+       })),
+       downloadArchive: vi.fn(async (owner: string, repo: string, revision: string, destination: string) => {
+         downloads.push({ owner, repo, revision, destination });
+-        fs.writeFileSync(destination, revision, { flag: "wx" });
++        const upstream = path.join(appData, "upstream"), topFolder = `private-pack-${revision}`;
++        fs.mkdirSync(path.join(upstream, topFolder, "agents", "helper"), { recursive: true });
++        fs.writeFileSync(path.join(upstream, topFolder, "agents", "helper", "agent.md"), "agent");
++        await create({ gzip: true, file: destination, cwd: upstream, portable: true }, [topFolder]);
+       }),
+     };
+     const installer = new GitHubAgentPackageInstaller({
+       githubClient,
+       config: { getAppDataDir: () => appData },
+-      extractArchiveImpl: async (archivePath, outputDir) => {
+-        const revision = fs.readFileSync(archivePath, "utf-8");
+-        fs.mkdirSync(path.join(outputDir, `private-pack-${revision}`, "agents", "helper"), { recursive: true });
+-        fs.writeFileSync(path.join(outputDir, `private-pack-${revision}`, "agents", "helper", "agent.md"), "agent");
+-      },
+     });
+     return { installer, githubClient, downloads, appData };
+   };
+@@ -113,4 +68,38 @@ describe("GitHubAgentPackageInstaller downloads through the GitHub client", () =
+     expect(fs.existsSync(installer.getManagedInstallDir(source.installKey))).toBe(false);
+     expect(fs.readdirSync(path.join(appData, "agent-packages", ".staging"))).toEqual([]);
+   });
++
++  describe("extraction on Windows", () => {
++    /** This process as a Windows node whose PATH starts with `tar.exe` running this script (none: no `tar.exe`). */
++    const onWindows = (tarExe: string | null): { calls: () => string[] } => {
++      const bin = fs.mkdtempSync(path.join(os.tmpdir(), "agent-package-installer-bin-"));
++      roots.push(bin);
++      const log = path.join(bin, "calls.txt");
++      if (tarExe) fs.writeFileSync(path.join(bin, "tar.exe"), `#!/bin/sh\necho tar.exe >> "${log}"\n${tarExe}\n`, { mode: 0o755 });
++      vi.stubEnv("PATH", `${bin}${path.delimiter}${process.env.PATH ?? ""}`);
++      vi.spyOn(process, "platform", "get").mockReturnValue("win32");
++      return { calls: () => fs.existsSync(log) ? fs.readFileSync(log, "utf-8").trim().split("\n") : [] };
++    };
++
++    it("extracts with Windows' own tar.exe", async () => {
++      const { installer } = installerWith();
++      const { calls } = onWindows('exec tar "$@"');
++      const { rootPath } = await installer.installPackage(source);
++      expect(calls()).toEqual(["tar.exe"]);
++      expect(fs.existsSync(path.join(rootPath, "agents", "helper", "agent.md"))).toBe(true);
++    });
++
++    it("falls back to a tar on the PATH when there is no tar.exe", async () => {
++      const { installer } = installerWith();
++      onWindows(null);
++      const { rootPath } = await installer.installPackage(source);
++      expect(fs.existsSync(path.join(rootPath, "agents", "helper", "agent.md"))).toBe(true);
++    });
++
++    it("a tar.exe that fails ends the install; it is not tried again with tar", async () => {
++      const { installer } = installerWith();
++      onWindows("exit 2");
++      await expect(installer.installPackage(source)).rejects.toThrow("archive extraction failed with exit code 2");
++    });
++  });
+ });
+diff --git a/autobyteus-server-ts/tests/unit/agent-packages/package-edit-capture.test.ts b/autobyteus-server-ts/tests/unit/agent-packages/package-edit-capture.test.ts
+index 0dffe7c174..56cbddb248 100644
+--- a/autobyteus-server-ts/tests/unit/agent-packages/package-edit-capture.test.ts
++++ b/autobyteus-server-ts/tests/unit/agent-packages/package-edit-capture.test.ts
+@@ -25,7 +25,6 @@ let logger: { info: ReturnType<typeof vi.fn>; warn: ReturnType<typeof vi.fn> };
+ let personalSettings: PersonalSettingsService;
+ let downloads: string[];
+ let failDownload: boolean;
+-let clock: Date;
+ 
+ const write = async (file: string, text: string) => { await fs.mkdir(path.dirname(file), { recursive: true }); await fs.writeFile(file, text); };
+ const agentConfig = (toolNames: string[], extra: Record<string, unknown> = {}) =>
+@@ -54,7 +53,7 @@ const installer: Pick<GitHubAgentPackageInstaller, "downloadRevision"> = {
+   },
+ };
+ const capture = (overrides: Partial<ConstructorParameters<typeof PackageEditCapture>[0]> = {}) => new PackageEditCapture({
+-  installer, personalSettings: () => personalSettings, appDataDir: () => appData, now: () => clock, logger: logger as unknown as Console, ...overrides,
++  installer, personalSettings: () => personalSettings, appDataDir: () => appData, logger: logger as unknown as Console, ...overrides,
+ });
+ const backupsDir = () => path.join(appData, "agent-packages", "backups", source.installKey);
+ const backups = async () => (await fs.readdir(backupsDir()).catch(() => [] as string[])).sort();
+@@ -73,9 +72,10 @@ beforeEach(async () => {
+   personalSettings = new PersonalSettingsService({ store: new PersonalSettingsStore(() => personalSettingsFilePath(appData), logger as unknown as Console) });
+   downloads = [];
+   failDownload = false;
+-  clock = new Date("2026-11-07T09:30:00Z");
++  vi.useFakeTimers({ toFake: ["Date"] });
++  vi.setSystemTime(new Date("2026-11-07T09:30:00Z"));
+ });
+-afterEach(async () => { await fs.rm(root, { recursive: true, force: true }); });
++afterEach(async () => { vi.useRealTimers(); await fs.rm(root, { recursive: true, force: true }); });
+ 
+ describe("PackageEditCapture.captureAndBackUp", () => {
+   it("captures edits of the four settings and backs up exactly the changed files (AC-002)", async () => {
+@@ -141,7 +141,7 @@ describe("PackageEditCapture.captureAndBackUp", () => {
+       "agent_team:se-team": { avatarUrl: "/personal.png" },
+       "agent:solution-designer": { toolsAdded: ["github_create_issue", "mcp_x"] },
+     });
+-    clock = new Date("2026-11-08T09:30:00Z");
++    vi.setSystemTime(new Date("2026-11-08T09:30:00Z"));
+     await capture().captureAndBackUp({ source, installedRevision: "a".repeat(40), installDir });
+     expect(await personalJson()).toEqual(first);
+   });
+@@ -149,7 +149,7 @@ describe("PackageEditCapture.captureAndBackUp", () => {
+   it(`keeps the latest ${KEPT_BACKUPS} backups of a package`, async () => {
+     await writePackage(installDir, { tools: ["read_file"] });
+     for (let day = 1; day <= 7; day += 1) {
+-      clock = new Date(`2026-11-0${day}T09:30:00Z`);
++      vi.setSystemTime(new Date(`2026-11-0${day}T09:30:00Z`));
+       await capture().captureAndBackUp({ source, installedRevision: "a".repeat(40), installDir });
+     }
+     expect(await backups()).toEqual(["20261103T093000Z", "20261104T093000Z", "20261105T093000Z", "20261106T093000Z", "20261107T093000Z"]);
+@@ -211,22 +211,23 @@ describe("PackageEditCapture.captureAndBackUp", () => {
+ describe("GitHubAgentPackageUpdates with capture", () => {
+   const setup = async () => {
+     const registryStore = new AgentPackageRegistryStore({ getAppDataDir: () => path.join(root, "registry") });
+-    const record = await registryStore.upsertManagedGitHubPackageRecord({
++    await registryStore.upsertManagedGitHubPackageRecord({
+       normalizedSource: source.normalizedRepository, source: REPOSITORY_URL, rootPath: installDir, managedInstallPath: installDir,
+       sourceMetadata: { github: { defaultBranch: "main", installedRevision: "a".repeat(40), latestRevision: "b".repeat(40),
+         latestCheckedAt: "2026-11-07T00:00:00.000Z", updateStatus: "UPDATE_AVAILABLE", lastError: null } },
+     });
++    const record = (await registryStore.findGitHubPackageBySource(source.normalizedRepository))!;
+     const staging = { fail: false, calls: 0 };
+     const updates = new GitHubAgentPackageUpdates({
+       registryStore,
+       githubClient: { fetchDefaultBranchHead: async () => ({ defaultBranch: "main", latestRevision: "b".repeat(40) }) } as never,
+       installer: {
+         ...installer,
+-        stagePackageReplacement: async (_source: GitHubRepositorySource, metadata: { latestRevision: string; canonicalUrl: string; defaultBranch: string }) => {
++        stagePackageReplacement: async (_source: GitHubRepositorySource, metadata: { canonicalUrl: string }) => {
+           staging.calls += 1;
+           if (staging.fail) throw new Error("staging failed");
+-          return { rootPath: installDir, managedInstallPath: installDir, canonicalSourceUrl: metadata.canonicalUrl, defaultBranch: metadata.defaultBranch,
+-            installedRevision: metadata.latestRevision, commit: async () => undefined, rollback: async () => undefined };
++          return { rootPath: installDir, managedInstallPath: installDir, canonicalSourceUrl: metadata.canonicalUrl,
++            commit: async () => undefined, rollback: async () => undefined };
+         },
+       } as unknown as GitHubAgentPackageInstaller,
+       reloadAgentPackageDefinitions: async () => undefined,
+@@ -259,7 +260,7 @@ describe("GitHubAgentPackageUpdates with capture", () => {
+     expect(personalSettings.apply("agent", onDisk, "registered_package").toolNames).toEqual(["read_file", "mcp_x"]);
+ 
+     staging.fail = false;
+-    clock = new Date("2026-11-08T09:30:00Z");
++    vi.setSystemTime(new Date("2026-11-08T09:30:00Z"));
+     await updates.updatePackage(record.packageId);
+     expect(await personalJson()).toEqual(captured);
+     expect(await status()).toMatchObject({ installedRevision: "b".repeat(40) });
+diff --git a/autobyteus-server-ts/tests/unit/api/graphql/updates/update-notifications-schema.test.ts b/autobyteus-server-ts/tests/unit/api/graphql/updates/update-notifications-schema.test.ts
+index cd772f21fd..656e7895cb 100644
+--- a/autobyteus-server-ts/tests/unit/api/graphql/updates/update-notifications-schema.test.ts
++++ b/autobyteus-server-ts/tests/unit/api/graphql/updates/update-notifications-schema.test.ts
+@@ -48,10 +48,11 @@ describe("Update notifications through the renderer's GraphQL documents", () =>
+     fs.writeFileSync(path.join(data, ".env"), "");
+     appConfigProvider.resetForTests();
+     appConfigProvider.config.setCustomAppDataDir(data);
+-    for (const owner of [AgentPackageService, SkillSourceService, SkillService, UpdateNotificationService, UpdateChecksCapabilityService,
++    for (const owner of [SkillSourceService, SkillService, UpdateNotificationService, UpdateChecksCapabilityService,
+       UpdateAutomationSettingsService]) {
+       owner.resetInstance();
+     }
++    vi.spyOn(AgentPackageService, "getInstance").mockReturnValue(new AgentPackageService());
+     const installDir = path.join(data, "agent-packages", "managed", "acme__agents");
+     fs.mkdirSync(path.join(data, "agent-packages"), { recursive: true });
+     fs.writeFileSync(path.join(data, "agent-packages", "registry.json"), JSON.stringify([{
+diff --git a/autobyteus-server-ts/tests/unit/collaboration-definition-admission/definition-admission-service.test.ts b/autobyteus-server-ts/tests/unit/collaboration-definition-admission/definition-admission-service.test.ts
+index 27f9cba023..b9c2c18dc1 100644
+--- a/autobyteus-server-ts/tests/unit/collaboration-definition-admission/definition-admission-service.test.ts
++++ b/autobyteus-server-ts/tests/unit/collaboration-definition-admission/definition-admission-service.test.ts
+@@ -69,16 +69,14 @@ describe('DefinitionAdmissionService', () => {
+     expect((await service.requireAvailable('agent_org', 'org-1')).definition.id).toBe('org-1');
+   });
+ 
+-  it('reports current Org family/path/key/action without a numeric diagnostic', async () => {
+-    const subjectKind = 'agent_org';
++  it('reports current Org family/path/key without a numeric diagnostic', async () => {
+     const dataRoot = await temporaryRoot(), externalRoot = await temporaryRoot();
+     const packagePath = await writePackage(externalRoot, 'agent-orgs', 'versioned', { ...orgConfig(), schemaVersion: 1 });
+     const configPath = path.join(packagePath, 'org-config.json'), before = await fs.readFile(configPath);
+     const { service } = build({ dataRoot, externalRoots: [externalRoot] });
+     const result = (await service.scan()).find((r) => r.definitionId === 'versioned');
+-    expect(result).toMatchObject({ status: 'unavailable', expectedFamily: subjectKind, definitionPath: configPath,
+-      packageRoot: externalRoot, code: 'DEFINITION_CONTRACT_INVALID', reason: expect.stringContaining('Unsupported keys: schemaVersion'),
+-      ownerAction: expect.stringContaining('current definition format') });
++    expect(result).toMatchObject({ status: 'unavailable', subjectKind: 'agent_org', definitionPath: configPath,
++      packageRoot: externalRoot, code: 'DEFINITION_CONTRACT_INVALID', reason: expect.stringContaining('Unsupported keys: schemaVersion') });
+     expect(result).not.toHaveProperty('expectedSchemaVersion'); expect(await fs.readFile(configPath)).toEqual(before);
+   });
+ 
+@@ -106,7 +104,7 @@ describe('DefinitionAdmissionService', () => {
+     const before = { bytes: await fs.readFile(configPath, 'base64'), stats: await fs.stat(configPath) };
+     const { service } = build({ dataRoot, externalRoots: [externalRoot] });
+     const result = (await service.scan()).find((item) => item.definitionId === 'legacy');
+-    expect(result).toMatchObject({ status: 'unavailable', sourceClass: 'registered_package', expectedFamily: 'agent_team', code: 'DEFINITION_CONTRACT_INVALID' });
++    expect(result).toMatchObject({ status: 'unavailable', subjectKind: 'agent_team', code: 'DEFINITION_CONTRACT_INVALID' });
+     expect(result).not.toHaveProperty('expectedSchemaVersion');
+     const after = { bytes: await fs.readFile(configPath, 'base64'), stats: await fs.stat(configPath) };
+     expect(after.bytes).toBe(before.bytes);
+diff --git a/autobyteus-server-ts/tests/unit/collaboration-definition-admission/registered-package-definition-writes.test.ts b/autobyteus-server-ts/tests/unit/collaboration-definition-admission/registered-package-definition-writes.test.ts
+index 4fb94a52a1..dfdf9fc957 100644
+--- a/autobyteus-server-ts/tests/unit/collaboration-definition-admission/registered-package-definition-writes.test.ts
++++ b/autobyteus-server-ts/tests/unit/collaboration-definition-admission/registered-package-definition-writes.test.ts
+@@ -7,7 +7,6 @@ import type { ApplicationBundleService } from "../../../src/application-bundles/
+ import { FileAgentTeamDefinitionProvider } from "../../../src/agent-team-definition/providers/file-agent-team-definition-provider.js";
+ import { FileAgentOrgDefinitionProvider } from "../../../src/agent-org-definition/providers/file-agent-org-definition-provider.js";
+ import { buildAgentOrgOwnedDefinitionId } from "../../../src/agent-org-definition/utils/agent-org-owned-definition-id.js";
+-import { DefinitionPackageTransaction } from "../../../src/collaboration-definition-admission/providers/definition-package-transaction.js";
+ import {
+   assertDefinitionSourceWritableByRuntime,
+   createDefinitionSourceDescriptor,
+@@ -61,7 +60,6 @@ describe("registered package definitions are writable (SR-003)", () => {
+   it("the app writes app data and registered packages, never its implementation repository", () => {
+     const descriptor = (sourceClass: "server_data" | "registered_package" | "implementation_repository") =>
+       createDefinitionSourceDescriptor({ sourceClass, packageRoot: "/root", definitionPath: "/root/agent-teams/t" });
+-    expect(descriptor("registered_package").mutationOwner).toBe("package_author");
+     expect(() => assertDefinitionSourceWritableByRuntime(descriptor("server_data"))).not.toThrow();
+     expect(() => assertDefinitionSourceWritableByRuntime(descriptor("registered_package"))).not.toThrow();
+     expect(() => assertDefinitionSourceWritableByRuntime(descriptor("implementation_repository"))).toThrow(/cannot be changed from the app/);
+@@ -110,32 +108,20 @@ describe("registered package definitions are writable (SR-003)", () => {
+     await expect(f.teams.delete(f.ownedTeamId)).rejects.toThrow(/atomic parent AgentOrg save/);
+   });
+ 
+-  it("the package writer keeps relative links inside a saved folder exactly as authored (IMPL-F-001)", async () => {
+-    const root = await fs.mkdtemp(path.join(os.tmpdir(), "package-writer-links-")); roots.push(root);
+-    const packagePath = path.join(root, "checkout", "agent-teams", "team");
+-    await fs.mkdir(path.join(root, "checkout", "shared"), { recursive: true });
+-    await fs.writeFile(path.join(root, "checkout", "shared", "design-examples.md"), "shared guide");
+-    await fs.mkdir(path.join(packagePath, "docs"), { recursive: true });
+-    await fs.writeFile(path.join(packagePath, "team-config.json"), "{}");
+-    await fs.symlink("../../../shared/design-examples.md", path.join(packagePath, "docs", "design-examples.md"));
+-    await fs.symlink("../../shared", path.join(packagePath, "shared"));
+-    const transaction = new DefinitionPackageTransaction();
+-    await transaction.commit({ packagePath, files: { "team-config.json": "{\"saved\":true}" }, validatePackage: async () => undefined });
+-    expect(await fs.readFile(path.join(packagePath, "team-config.json"), "utf8")).toBe("{\"saved\":true}");
+-    expect(await fs.readlink(path.join(packagePath, "docs", "design-examples.md"))).toBe("../../../shared/design-examples.md");
+-    expect(await fs.readlink(path.join(packagePath, "shared"))).toBe("../../shared");
+-    expect(await fs.readFile(path.join(packagePath, "docs", "design-examples.md"), "utf8")).toBe("shared guide");
+-  });
+-
+-  it("a registered Team save leaves the package's relative links unchanged (IMPL-F-001)", async () => {
++  it("a registered Team save keeps relative links inside its folder exactly as authored (IMPL-F-001)", async () => {
+     const f = await fixture();
+     await fs.mkdir(path.join(f.pkg, "shared"), { recursive: true });
+     await fs.writeFile(path.join(f.pkg, "shared", "guide.md"), "guide");
+-    await fs.symlink("../../shared/guide.md", path.join(f.teamDir, "guide.md"));
++    await fs.mkdir(path.join(f.teamDir, "docs"), { recursive: true });
++    await fs.symlink("../../../shared/guide.md", path.join(f.teamDir, "docs", "guide.md"));
++    await fs.symlink("../../shared", path.join(f.teamDir, "shared"));
+     const team = (await f.teams.getById("software-engineering-team"))!;
+     team.defaultLaunchConfig = launch as never;
+     await f.teams.update(team);
+-    expect(await fs.readlink(path.join(f.teamDir, "guide.md"))).toBe("../../shared/guide.md");
++    expect((await readConfig(f.teamDir, "team")).defaultLaunchConfig).toEqual(launch);
++    expect(await fs.readlink(path.join(f.teamDir, "docs", "guide.md"))).toBe("../../../shared/guide.md");
++    expect(await fs.readlink(path.join(f.teamDir, "shared"))).toBe("../../shared");
++    expect(await fs.readFile(path.join(f.teamDir, "docs", "guide.md"), "utf8")).toBe("guide");
+   });
+ 
+   it.skipIf(process.getuid?.() === 0)("a package folder the disk refuses gives the existing read-only error (AC-006)", async () => {
+diff --git a/autobyteus-server-ts/tests/unit/skill-update-notices/skill-folder-watcher.test.ts b/autobyteus-server-ts/tests/unit/skill-update-notices/skill-folder-watcher.test.ts
+index 65faefb0cd..3e90000206 100644
+--- a/autobyteus-server-ts/tests/unit/skill-update-notices/skill-folder-watcher.test.ts
++++ b/autobyteus-server-ts/tests/unit/skill-update-notices/skill-folder-watcher.test.ts
+@@ -4,8 +4,6 @@ import os from "node:os";
+ import path from "node:path";
+ import { afterEach, describe, expect, it, vi } from "vitest";
+ import {
+-  DEFAULT_SKILL_SETTLE_CAP_MS,
+-  DEFAULT_SKILL_SETTLE_QUIET_MS,
+   SkillFolderWatcher,
+   type SkillFolderWatchFactory,
+ } from "../../../src/skill-update-notices/monitor/skill-folder-watcher.js";
+@@ -38,7 +36,9 @@ const createFakeWatches = () => {
+   };
+   /** The open (not closed) watch of a folder. */
+   const of = (dir: string) => created.find((watch) => watch.dir === dir && watch.close.mock.calls.length === 0)!;
+-  return { factory, created, of };
++  /** The folders whose watch is open. */
++  const openFolders = () => created.filter((watch) => watch.close.mock.calls.length === 0).map((watch) => watch.dir).sort();
++  return { factory, created, of, openFolders };
+ };
+ 
+ /** Open file descriptors of this process (macOS: one per watched file or folder; Linux: one inotify fd). */
+@@ -59,11 +59,6 @@ const write = async (filePath: string, content: string) => {
+ };
+ 
+ describe("SkillFolderWatcher", () => {
+-  it("uses 1000 ms quiet and 3000 ms cap by default", () => {
+-    expect(DEFAULT_SKILL_SETTLE_QUIET_MS).toBe(1000);
+-    expect(DEFAULT_SKILL_SETTLE_CAP_MS).toBe(3000);
+-  });
+-
+   it("reports a burst of writes once after the quiet period, by skill folder", async () => {
+     vi.useFakeTimers();
+     const watches = createFakeWatches();
+@@ -119,7 +114,6 @@ describe("SkillFolderWatcher", () => {
+     await watcher.close();
+ 
+     expect(watches.created.map((watch) => watch.close.mock.calls.length)).toEqual([0, 0]);
+-    expect(watcher.watchedFolders()).toEqual([]);
+     expect(settled).not.toHaveBeenCalled();
+   });
+ 
+@@ -144,7 +138,7 @@ describe("SkillFolderWatcher", () => {
+     const watchA = watches.of("/skills/a");
+     const watchB = watches.of("/skills/b");
+     watcher.syncWatchedFolders(["/skills/b", "/skills/c"]);
+-    expect(watcher.watchedFolders()).toEqual(["/skills/b", "/skills/c"]);
++    expect(watches.openFolders()).toEqual(["/skills/b", "/skills/c"]);
+     expect(watches.created.map((watch) => watch.dir)).toEqual(["/skills/a", "/skills/b", "/skills/c"]);
+     expect(watchA.close).toHaveBeenCalledOnce(); // released, not merely muted
+     expect(watchB.close).not.toHaveBeenCalled(); // still used: kept, no watch gap
+@@ -191,17 +185,17 @@ describe("SkillFolderWatcher", () => {
+     const skillDir = path.join(root, "code-review");
+     await fs.mkdir(path.join(skillDir, "node_modules"), { recursive: true });
+     await fs.writeFile(path.join(skillDir, "SKILL.md"), "v1");
+-    const watcher = new SkillFolderWatcher({ settleQuietMs: 150, settleCapMs: 600 });
++    const watcher = new SkillFolderWatcher({});
+     const settled = vi.fn();
+     watcher.onSettledChange(settled);
+     watcher.syncWatchedFolders([skillDir]);
+     // chokidar ready; macOS FSEvents may still report the pre-watch write once (harmless in
+-    // production: the digest diff finds nothing new), so drain it first.
+-    await new Promise((resolve) => setTimeout(resolve, 700));
++    // production: the digest diff finds nothing new), so drain it first (its 1000 ms of quiet included).
++    await new Promise((resolve) => setTimeout(resolve, 1700));
+     settled.mockClear();
+ 
+     await fs.writeFile(path.join(skillDir, "node_modules", "x.js"), "noise");
+-    await new Promise((resolve) => setTimeout(resolve, 500));
++    await new Promise((resolve) => setTimeout(resolve, 1500));
+     expect(settled).not.toHaveBeenCalled();
+ 
+     await fs.writeFile(path.join(skillDir, "SKILL.md"), "v2");
+@@ -222,7 +216,7 @@ describe("SkillFolderWatcher", () => {
+       await write(path.join(dir, "SKILL.md"), "v1");
+       for (let index = 0; index < 20; index += 1) await write(path.join(dir, "references", `r${index}.md`), "r");
+     }
+-    const watcher = new SkillFolderWatcher({ settleQuietMs: 150, settleCapMs: 600 });
++    const watcher = new SkillFolderWatcher({});
+     const settled = vi.fn();
+     watcher.onSettledChange(settled);
+     const baseline = openDescriptors();
+@@ -231,7 +225,7 @@ describe("SkillFolderWatcher", () => {
+     const watchingBoth = openDescriptors();
+ 
+     watcher.syncWatchedFolders([kept]);
+-    await new Promise((resolve) => setTimeout(resolve, 500));
++    await new Promise((resolve) => setTimeout(resolve, 1000));
+     const watchingKept = openDescriptors();
+     if (process.platform === "darwin" && baseline !== null) {
+       // macOS: one handle per watched file and folder (22 per skill folder here).
+@@ -246,7 +240,7 @@ describe("SkillFolderWatcher", () => {
+ 
+     // Watched again: changes are reported again.
+     watcher.syncWatchedFolders([released, kept]);
+-    await new Promise((resolve) => setTimeout(resolve, 1000));
++    await new Promise((resolve) => setTimeout(resolve, 1700));
+     settled.mockClear();
+     await fs.writeFile(path.join(released, "references", "r3.md"), "r3");
+     await vi.waitFor(() => expect(settled).toHaveBeenCalledWith([released]), { timeout: OS_FILE_EVENT_WAIT_MS });
+@@ -255,6 +249,6 @@ describe("SkillFolderWatcher", () => {
+     await new Promise((resolve) => setTimeout(resolve, 500));
+     if (process.platform === "darwin" && baseline !== null) expect(openDescriptors()).toBeLessThanOrEqual(baseline);
+     await watcher.close();
+-    // Real file watches: 3 s of fixed waits plus two OS file-event waits.
++    // Real file watches: 4 s of fixed waits plus two OS file-event waits.
+   }, FILE_EVENT_TEST_TIMEOUT_MS);
+ });
+diff --git a/autobyteus-server-ts/tests/unit/skill-update-notices/skill-update-notice-parts.test.ts b/autobyteus-server-ts/tests/unit/skill-update-notices/skill-update-notice-parts.test.ts
+index b13ec7b8b4..f5e42deda9 100644
+--- a/autobyteus-server-ts/tests/unit/skill-update-notices/skill-update-notice-parts.test.ts
++++ b/autobyteus-server-ts/tests/unit/skill-update-notices/skill-update-notice-parts.test.ts
+@@ -226,7 +226,7 @@ describe("skill update notice text and message", () => {
+     const message = buildSkillUpdateNoticeMessage("notice text", "notice-1");
+     expect(message.senderType).toBe(SenderType.SYSTEM);
+     expect(message.metadata).toMatchObject({
+-      skill_update_notice: true, sender_id: SKILL_UPDATE_NOTICE_SENDER_ID, suppress_system_task_notification: true,
++      sender_id: SKILL_UPDATE_NOTICE_SENDER_ID, suppress_system_task_notification: true,
+     });
+     expect(readPlatformInputPreface(message.metadata)).toEqual({
+       content: "notice text", senderId: SKILL_UPDATE_NOTICE_SENDER_ID, originalContent: null, noticeId: "notice-1", recordAsNotice: true,
+@@ -241,7 +241,7 @@ describe("SeenSkillVersionsStore", () => {
+     const store = new SeenSkillVersionsStore();
+     const versions = new Map([["code-review", snapshotOf("/s/code-review", { "SKILL.md": "a" })]]);
+ 
+-    expect(await store.write({ runId: "run-1", memoryDir }, versions)).toBe("written");
++    expect(await store.write({ runId: "run-1", memoryDir }, versions, () => true)).toBe("written");
+ 
+     expect((await fs.readdir(memoryDir))).toEqual([SEEN_SKILL_VERSIONS_FILE_NAME]);
+     expect(await store.read({ runId: "run-1", memoryDir })).toEqual(versions);
+@@ -253,7 +253,7 @@ describe("SeenSkillVersionsStore", () => {
+     const versions = new Map([["code-review", snapshotOf("/s/code-review", { "SKILL.md": "a" })]]);
+ 
+     const missing = path.join(root, "deleted-run");
+-    expect(await store.write({ runId: "deleted-run", memoryDir: missing }, versions)).toBe("folder_missing");
++    expect(await store.write({ runId: "deleted-run", memoryDir: missing }, versions, () => true)).toBe("folder_missing");
+     expect(await fs.readdir(root)).toEqual([]);
+ 
+     const memoryDir = path.join(root, "released-run");
+@@ -277,7 +277,7 @@ describe("SeenSkillVersionsStore", () => {
+     warn.mockRestore();
+ 
+     const versions = new Map([["code-review", snapshotOf("/s/code-review", { "SKILL.md": "a" })]]);
+-    await store.write({ runId: "helper", memoryDir: null }, versions);
++    await store.write({ runId: "helper", memoryDir: null }, versions, () => true);
+     expect(await store.read({ runId: "helper", memoryDir: null })).toEqual(versions);
+     store.forget({ runId: "helper", memoryDir: null });
+     expect(await store.read({ runId: "helper", memoryDir: null })).toBeNull();
+diff --git a/autobyteus-server-ts/tests/unit/update-notifications/update-check-request-budget.test.ts b/autobyteus-server-ts/tests/unit/update-notifications/update-check-request-budget.test.ts
+index 1a47bff4c2..e43802eee7 100644
+--- a/autobyteus-server-ts/tests/unit/update-notifications/update-check-request-budget.test.ts
++++ b/autobyteus-server-ts/tests/unit/update-notifications/update-check-request-budget.test.ts
+@@ -65,7 +65,7 @@ describe("automatic checks' GitHub request budget (AC-003, QR-001)", () => {
+     return new AgentPackageService({
+       skillNames: { assertNoIncomingSkillNameConflicts: () => ({ conflicts: [], notices: [] }) },
+       rootSettingsStore: new AgentPackageRootSettingsStore(
+-        { getAppDataDir: () => path.join(root, "default"), getRegisteredAgentPackageRoots: () => installDirs,
++        { getAppDataDir: () => path.join(root, "default"), getAppRootDir: () => path.join(root, "app-root"), getRegisteredAgentPackageRoots: () => installDirs,
+           get: (key: string, fallback?: string) => process.env[key] ?? fallback },
+         { updateSetting: () => [true, "updated"] },
+       ),
+diff --git a/autobyteus-server-ts/typecheck-baseline.json b/autobyteus-server-ts/typecheck-baseline.json
+index 7d64242a82..01677120e1 100644
+--- a/autobyteus-server-ts/typecheck-baseline.json
++++ b/autobyteus-server-ts/typecheck-baseline.json
+@@ -33,7 +33,7 @@
+   "tests/e2e/workspaces/run-history/archive-run-history-graphql.e2e.test.ts": 1,
+   "tests/fixtures/accepted-attachment-message.ts": 1,
+   "tests/integration/agent-definition/agent-definitions/org-owned-cached-graphql.integration.test.ts": 1,
+-  "tests/integration/agent-definition/agent-packages/github-agent-package-import.integration.test.ts": 5,
++  "tests/integration/agent-definition/agent-packages/github-agent-package-import.integration.test.ts": 4,
+   "tests/integration/agent-execution/agent-runs/agent-run-manager.integration.test.ts": 2,
+   "tests/integration/agent-execution/agent-runs/agent-run-manager.memory-layout.real.integration.test.ts": 3,
+   "tests/integration/agent-execution/agent-runs/agent-run-prompt-fallback.integration.test.ts": 5,
