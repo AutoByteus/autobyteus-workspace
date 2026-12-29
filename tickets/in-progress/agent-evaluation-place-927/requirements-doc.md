@@ -2,8 +2,8 @@
 
 ## Document Status
 
-- Status: `Draft`; a chat page with the builder, all agents beside it, and tests in two test copies on the same computer (SR-043); the design follows
-- Current solution revision ID: SR-043
+- Status: `Draft` as a whole (the page's design waits for the user's final approval). **Part 1, the test tools: designed in [design-spec.md](design-spec.md), `Ready for Approval`** (SR-044): the user reads the design first
+- Current solution revision ID: SR-044
 - Package identifier: `agent-evaluation-place-927`
 - Request / ticket: autobyteus-927
 - Requested by: `/project_task_manager`, on the user's words of 2026-12-23; since SR-004 on his words in this conversation
@@ -67,6 +67,16 @@
   folder. One runs the old version, one the new. It uses the runtimes and the login that are already there, and is removed after the test.
 - **A piece of work:** one conversation there, about one agent or team: creating, evaluating, improving, in any order.
 
+## Parts
+
+Proposed to the user on 2026-12-29 at his question whether the tools can come first. Each part is useful without the next one.
+
+| Part | What | Requirements |
+| --- | --- | --- |
+| 1. Test tools (app) | Two tools: start and stop a test copy | REQ-007, REQ-012, REQ-013, REQ-016, and of REQ-009 and REQ-023 what concerns the copies; AC-012, AC-013, AC-023, AC-025 |
+| 2. The builder's skill (`autobyteus-agents`) | Evaluates with these tools, without our source code | REQ-002, REQ-003, REQ-006, REQ-008, REQ-011, REQ-023, REQ-025 |
+| 3. The page (app) | Agent Builder | the others |
+
 ## Use Cases
 
 "Current" for every `New` row: no current supported behavior in the app; the nearest today is a chat with the Agent Package
@@ -102,7 +112,7 @@ Creator (E-03). All are `Supported Normal Scenario`; the basis is the user's dir
 
 - **Out of scope:** Agent Orgs; the phone; importing old reports; showing here what other chats created or evaluated;
   publishing to GitHub from here; a second builder inside the app; tests in computers and the sign-in there (autobyteus-924);
-  added runtime accounts in a test (only the default one); browser tools in a test (the user, 2026-12-23).
+  another account in a test than the one in use in the app (DEC-032); browser tools in a test (the user, 2026-12-23).
 - **Non-goals:** proof that a verdict is right. It is an agent's judgement, shown with the outputs.
 - **Preserved:** UC-012; Agents and Agent Teams with their own New buttons and forms; the Agent Package Creator in a normal chat and as a receiver of other agents' work.
 - **Project rule files:** DESIGN.md, TESTING.md and RELEASE.md are not changed.
@@ -143,7 +153,7 @@ Creator (E-03). All are `Supported Normal Scenario`; the basis is the user's dir
 | REQ-024 | The page follows the kind of the builder, as New chat does (the user, 2026-12-24). An agent: one runtime, model and effort. A team: the same field sets them for all members, and the line below it lets the user give a member its own; after sending, the app's normal view of a team opens, and he writes to the coordinator | UC-001, UC-004 | All of it exists in New chat (E-33) |
 | REQ-010 | Pieces of work stay until the user deletes them, and survive a restart of the app. They are listed in the place, not in Workspaces | UC-009, UC-011 | Runs an application starts are left out of Workspaces today (E-12) |
 | REQ-011 | What was tested is kept with the piece of work, so a later test can compare with it, also without Git | UC-009 | A definition is a folder of files (E-08) |
-| REQ-012 | When a test is not possible, the user knows what is missing: a login or key, or a tool that does not exist in a test copy. A login other than the default one is not used | UC-008 | E-28 |
+| REQ-012 | When a test is not possible, the user knows what is missing: a login or key, or a tool that does not exist in a test copy. A test uses the account that is in use in the app, never another one (DEC-032) | UC-008 | E-28, E-38 |
 | REQ-013 | Test runs use the runtime and model the agent normally runs on; when none is saved for it, those of the builder. Old and new use the same, and the result names it. The user can name another in the conversation. This works for every runtime the app has: Claude, Codex, Antigravity, Grok, DeepSeek Harness and AutoByteus with an API key (the user, 2026-12-29) | UC-005 | Only 2 of our 29 agents and teams save one in their package (E-22) |
 
 ## Acceptance Criteria
@@ -172,7 +182,7 @@ Creator (E-03). All are `Supported Normal Scenario`; the basis is the user's dir
 | AC-021 | REQ-026 | UC-001 to UC-003 | A click on an idea puts its text into the field with the cursor behind it; nothing is sent. Another idea replaces the first while that is unchanged; words of his own stay, and the idea is added below them. An unchanged idea goes when the agent it was for is taken out or replaced. Putting an agent in changes the sentences to those for improving, and it is marked in the list, which stays; taking it out brings back those for creating |
 | AC-022 | REQ-027 | UC-004, UC-005 | While the builder works, the tab shows which step is running and which are done; a published file appears there and opens. After a restart of the app both are still there. The tab is on the Agent Builder's main page and in its conversations, first and open; everywhere else it is absent. Beside it all other tabs work as in New chat and in any conversation |
 | AC-023 | REQ-016 | UC-014 | A copy that the tool made is gone after the builder removed it, after its conversation was stopped or deleted, and after a crash or restart of the app |
-| AC-025 | REQ-012, REQ-013 | UC-002, UC-008 | For each runtime of REQ-013 that is ready in the app, an agent answers in a test copy without a new sign-in and without the user entering a key again. For one that is not ready, the missing login or key is named |
+| AC-025 | REQ-012, REQ-013 | UC-002, UC-008 | For each runtime of REQ-013 that is ready in the app, an agent answers in a test copy without a new sign-in and without the user entering a key again. The test copy uses the account in use in the app, also an added one. For a runtime that is not ready, the missing login or key is named |
 | AC-011 | REQ-015 | UC-001 | With one builder on the node, the opening page names it below the title and has no choice of a builder. With a second one it has, ours is chosen, and the first message goes to the chosen one. In Agents, New chat and @ the Agent Package Creator is found as today |
 
 Verification intent is completed after the design, with real runs for AC-002, AC-004, AC-005, AC-007 and AC-009.
@@ -218,6 +228,8 @@ Verification intent is completed after the design, with real runs for AC-002, AC
 | DEC-027 | Does the page explain itself? | Yes, because without it a user asks why there is a second chat: two small diagrams side by side at the top of the page, each with its word and sentence in a stylish font; title and field stay in the middle. They are always there, also without a builder. Create: "Describe your task and get an agent or agent team." Improve: "Drag and drop an agent or agent team. Say what bothers you, or let it decide." Nothing more: "Nobody wants to read so many words". No cards: "It makes people feel … I can click it". Diagrams, drawn in the code: "some kind of infographics" | User, 2026-12-24; the last parts told to the Product Team's designer | Decided |
 | DEC-028 | Typical orders to click? | Yes: a click fills the field and he can change the text (REQ-026). First as three buttons below the field; since 2026-12-28 more of them, whole sentences. Tried in the tab Builder at the right, then moved back below the field in the main area ("put the question at the bottom of the main chat area, like earlier"). Sentences like questions, no boxes and no short labels: "looks like a button user can click instead of like questions or ideas" | User, 2026-12-24 and 2026-12-28 | Decided; the words are proposed |
 | DEC-029 | Who starts the test copies? | The app, through a tool for one copy per call: it knows its own path on every system, cleans up after a crash, and the user does not read commands. Replaces the script in the skill (DEC-024 stays otherwise) | The user's idea, 2026-12-24; recommended by the Solution Designer | Drawn; to be confirmed with the page |
+| DEC-032 | Which account does a test use? | The one in use in the app for each runtime, also an added one. Narrows DEC-024 ("only the default account"), which came from the wish that a test needs no second account and no sign-in; that stays true. The user asked on 2026-12-29 that it works with his two accounts; tried in E-38 | Solution Designer | Proposed with the design of part 1 |
+| DEC-033 | How does a test copy get the API keys? | The app puts the keys in use into the copy's own Key Vault; they are deleted with the copy. Not the sharing of the Key Vault: that would have to be on for the whole app, and does not work when the app itself takes its keys from another node (E-41) | Solution Designer | Proposed with the design of part 1 |
 | DEC-030 | Progress and results at the right? | Yes, in the tab Builder (DEC-031). It does not break DEC-019: the builder writes the steps and publishes the files, the app knows nothing about evaluating | The user's idea, 2026-12-24; one additional tab confirmed 2026-12-28 | Decided |
 | DEC-031 | Own panel, or the app's tabs at the right? | The app's tabs with one additional tab, on the main page and in the conversations. The user: "you can have just one additional tab … but you also don't lose the functionality from the other tabs". Name "Builder", because it covers creating too; he had said "agent evaluation, or I don't know how you call that" and agreed to the proposal | User, 2026-12-28 | Decided; the name is proposed |
 
@@ -233,12 +245,8 @@ IDs were assigned anew in SR-004; earlier meanings are in the Git history of thi
 - What a conversation does when its agent is no longer in the package (REQ-021).
 - How the own copy of a package agent is made and named (DEC-018), also when a team refers to that agent.
 - How the place knows a piece of work's state, its test runs and outputs; the smallest stored record, contract first (rule 13).
-- REQ-016: a script in the evaluator's skill does all of it (`probes/test-copy.mjs`, E-32), so the app needs no new tool. A small process beside
-  each copy ends it when the app above it is gone; this worked in the trial.
-- API keys: they are in the Key Vault of the user's app, and a copy has none. How it uses one without the key being copied.
-- Claude Code writes the session files of a test into the user's own `~/.claude` (E-28): remove them, or say why they stay.
-- To try: Codex, an API key, Linux and Windows (E-32 is Claude on a Mac). How many copies at once a small computer can take: the evaluator
-  started six by itself.
+- REQ-012, REQ-013, REQ-016 (test copies): designed in [design-spec.md](design-spec.md), part 1.
+- Not tried yet: Linux and Windows. The evaluator started six copies by itself (E-32).
 - Which copy counts: a user can have the package from GitHub, as a local folder, or twice.
 - Stop; what a restart does to a piece of work; whether an app update should wait.
 - The evaluator's skill then uses only test copies (REQ-023); its scripts in `python3` have to be written for the app's own program.

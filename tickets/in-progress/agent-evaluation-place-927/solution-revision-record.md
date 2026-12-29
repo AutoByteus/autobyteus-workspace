@@ -320,3 +320,11 @@
 - For the architecture: sign-ins from the vendor programs; keys through Key Vault sharing between app and copy, to be tried; keys of custom providers are not shared today.
 - 2026-12-29, at the user's request all runtimes were tried before the design: all six work in one copy (E-37); other accounts work by environment variable, Antigravity only when `HOME` is given to its program alone (E-38); faults and traces in E-39.
 - For the architecture: the tool gives the copy the account folder per runtime (not `HOME` for the whole copy); keys by a grant made for one copy and revoked with it, without turning on sharing for others; `--host 127.0.0.1`; the check before the first run names a missing login; the vendors' leftovers.
+
+### SR-044: part 1, the test tools, designed
+
+- The user, 2026-12-29: "you can do the design … don't send to architecture review immediately … I want to review first." `design-spec.md` written; not handed on.
+- Requirements: split into three parts (proposed); REQ-012, AC-025 and the scope now say "the account in use"; DEC-032 and DEC-033 new, both proposed. Status of part 1: Ready for Approval.
+- Prototype (E-40 to E-44, `probes/instance/`): start in 3 s with a private credential, reachable from this computer only; a key put into the instance reached a model; everything gone 1 s after a `kill -9`; four vendors' test chats found by one stored ID and deleted.
+- Changed against what I had told the user: the keys are put into the instance and deleted with it, instead of a temporary access to the app's Key Vault; no watcher process.
+- Open: the user's review; Linux and Windows are untried.
