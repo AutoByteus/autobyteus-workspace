@@ -50,3 +50,10 @@ prototype of the Codex client part in a scratch copy of the build (removed), 4 c
 
 module cycles, own stubs of the planned edges in a throwaway clone
   exit 0; new reciprocal folder pairs: 0
+
+2026-12-29, architecture review round 4, Node 22, design commit 465d5ff6ed (SR-006)
+
+dsh-unknown-model.mjs (published DeepSeek Harness 0.4.0-rc.1 from npm, installed in a temporary folder; empty home, placeholder key)
+  session/set_config_option with a model it does not offer:
+    -32602 "Invalid params: unknown model option: ["deepseek-official","deepseek-gone-1"]"; nothing asked of the provider
+  acp-agent-session.ts:158 passes this error on, so the start fails with it

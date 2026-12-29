@@ -7,6 +7,7 @@
 | ARCH-REV-001 | Round 1, architecture design complete | SR-001, SR-002 | N/A | Fail | 9.4; Design Walk 7 | AR-001 to AR-006 |
 | ARCH-REV-002 | Round 2, SR-003 | SR-001, SR-003 | Fail | Fail | 9.8; Design Walk 8 | AR-001 to AR-006 resolved; AR-007, AR-008 new |
 | ARCH-REV-003 | Round 3, SR-005 (new design) | SR-005 | Fail | Fail | 9.7; Design Walk 7 | AR-001 to AR-008 obsolete; AR-009, AR-010 new |
+| ARCH-REV-004 | Round 4, SR-006 | SR-005, SR-006 | Fail | Pass | 10.0 (9.95); Use Cases 9.5 | AR-009, AR-010 resolved; AR-011 new |
 
 ## Revision Entries
 
@@ -79,4 +80,27 @@ None
 - Material classification changes: none
 - Score change and the findings behind it: scored anew, 9.7. Design Walk 7 (AR-009, AR-010); all others 10
 - Recommended recipient: Solution Designer
+- Remaining risks or uncertainty: see Residual Risks in the report
+
+### ARCH-REV-004 — The runtime says that a model is gone; ready for implementation
+
+- Canonical design review report: `design-review-report.md`
+- Review round and trigger: 4, the revision after round 3; changed parts only
+- Triggering role, report path, and finding IDs: Solution Designer, `handoff-solution-design.md`, AR-009, AR-010
+- Relevant solution revision IDs: SR-005, SR-006
+- Prior authoritative decision: Fail
+- Current authoritative decision: Pass
+- What changed: AC-007 and DEC-003 let the runtime say that the model of a single agent's first start is gone; the false statements are corrected; the order of the remembered error is written
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | How It Was Verified |
+| --- | --- | --- | --- |
+| AR-009 | Open, High | Resolved, through the requirements | each of the six runtimes checked at a single agent's first start: two run by the designer, three in the code and tests, DeepSeek Harness by an own run (`evidence/architecture-review/dsh-unknown-model.mjs`). Each names the model, none takes another |
+| AR-010 | Open, Low | Resolved | the text in "Codex that is not installed" against the prototype of round 3 |
+
+- New or remaining finding IDs: AR-011 (Low)
+- Material classification changes: none
+- Score change and the findings behind it: 9.7 to 10.0. Design Walk 7 to 10 (AR-009, AR-010 resolved), Use Cases And Behavior Basis 10 to 9.5 (AR-011)
+- Recommended recipient: Implementation Engineer
 - Remaining risks or uncertainty: see Residual Risks in the report

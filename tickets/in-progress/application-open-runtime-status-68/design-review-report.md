@@ -2,19 +2,19 @@
 
 ## Review Round Meta
 
-- Upstream Requirements Doc: `requirements-doc.md` (SR-005)
+- Upstream Requirements Doc: `requirements-doc.md` (SR-006)
 - Upstream Investigation Notes: `investigation-notes.md`
 - Upstream Solution Revision Record: `solution-revision-record.md`
-- Reviewed Design Spec: `design-spec.md` (SR-005, commit 38a0e3503b)
-- Supplemental Task Artifacts Reviewed: `probes/open-timing.mts`, `slow-codex.mjs`, `start-without-check.mts`, `codex-exits-at-once.mjs`; `evidence/baseline-server.json`, `evidence/start-without-check.json`; Case 92 in `docs/design-cases.md`
-- Relevant Solution Revision IDs: SR-005 (replaces SR-002 to SR-004)
+- Reviewed Design Spec: `design-spec.md` (SR-006, commit 465d5ff6ed)
+- Supplemental Task Artifacts Reviewed: `probes/open-timing.mts`, `slow-codex.mjs`, `start-without-check.mts`, `codex-exits-at-once.mjs`; `evidence/baseline-server.json`, `evidence/start-without-check.json`, `evidence/model-not-offered.json`; Case 92 in `docs/design-cases.md`
+- Relevant Solution Revision IDs: SR-005 (replaces SR-002 to SR-004), SR-006
 - Architecture Review Revision Record: `architecture-review-revision-record.md`
-- Current Architecture Review Revision ID: ARCH-REV-003
-- Current Review Round: 3
-- Trigger: SR-005, a new and smaller design after the user's decision of 2026-12-29
-- Prior Review Round Reviewed: 2 (ARCH-REV-002, Fail)
-- Latest Authoritative Round: 3
-- Current-State Evidence Basis: the code at the base commit, opened at the cited lines; an own run of the built server; a prototype of the Codex client part; an own run of the import check (`evidence/architecture-review/results.txt`, round 3)
+- Current Architecture Review Revision ID: ARCH-REV-004
+- Current Review Round: 4
+- Trigger: SR-006, the revision after round 3; the changed parts were reviewed, the rest is carried from ARCH-REV-003
+- Prior Review Round Reviewed: 3 (ARCH-REV-003, Fail)
+- Latest Authoritative Round: 4
+- Current-State Evidence Basis: the code at the base commit, opened at the cited lines; an own run of the built server; a prototype of the Codex client part; an own run of the import check (`evidence/architecture-review/results.txt`, rounds 3 and 4)
 
 Paths: `LC/` = `autobyteus-server-ts/src/application-platform/launch-configuration/`; other server paths are under `autobyteus-server-ts/src/`, web paths under `autobyteus-web/`.
 
@@ -36,27 +36,25 @@ Paths: `LC/` = `autobyteus-server-ts/src/application-platform/launch-configurati
 - Every prospective blocking `Design Impact` finding is traceable: Yes
 - Remaining material ambiguity: none
 - Use cases missing from the design: none
-- Statements about existing code, opened at their lines: they hold, except one. "both start paths check that the saved model is still offered" is false for the first start of a single agent (AR-009). One path is written short: `agent-runtime-installs/runtime-shim.ts` is under `runtime-management/`
+- Statements about existing code, opened at their lines: they hold. The statement of round 3 that was false is corrected in the design, the walk and finding 12
 
 | UC ID | UC Status | Design Alignment With Approved Intent | Trigger / Contract And Current-State Evidence | Has Its Spines; Outcome / Path Coherence | Review Status | Required Action |
 | --- | --- | --- | --- | --- | --- | --- |
 | UC-001 | Changed | Pass | Pass | Pass | Confirmed | none |
 | UC-002 | Changed | Pass | Pass | Pass | Confirmed | none |
 | UC-003 | Changed | Pass | Pass | Pass | Confirmed | none |
-| UC-004 | Changed | Pass | Pass | Fail | Needs Correction | AR-009 |
+| UC-004 | Changed | Pass | Pass | Pass | Confirmed | none; AR-011 is wording |
 | UC-005 | Changed | Pass | Pass | Pass | Confirmed | none |
 | UC-006 | Changed | Pass | Pass | Pass | Confirmed | none |
 | UC-007 | Changed | Pass | Pass | Pass | Confirmed | none |
 | UC-008 | Passing through | Pass | Pass | Pass | Confirmed | none |
 | UC-009 | Passing through | Pass | Pass | Pass | Confirmed | none |
 
-The row to correct is a design correction; the use case itself is right.
-
 ## Supplemental Artifact Coherence Verdict
 
 | Artifact | Purpose Clear? | Linked? | Complete? | Consistent? | Status Clear? | Required Action |
 | --- | --- | --- | --- | --- | --- | --- |
-| `probes/*`, `evidence/*.json` | Pass | Pass | Pass | Pass | Pass | none; no case has a model that is no longer offered (AR-009) |
+| `probes/*`, `evidence/*.json` | Pass | Pass | Pass | Pass | Pass | none |
 
 ## Task Design Health Assessment Verdict
 
@@ -104,7 +102,7 @@ The row to correct is a design correction; the use case itself is right.
 | --- | --- | --- | --- | --- | --- |
 | Error of a failed start or turn | Pass | Pass | N/A | Pass | sign-in and send again is covered by the account-change machinery, also for application runs |
 | Guard for the closed stdin | Pass | Pass | N/A | Pass | as `runtime-management/acp/acp-agent-process.ts:35` |
-| Refusal of a model that is not offered | Pass | Pass | N/A | Pass | the right mechanism; where it is called is AR-009 |
+| Refusal of a model that is not offered | Pass | Pass | N/A | Pass | used where it is today; a single agent's first start leaves it to the runtime (DEC-003) |
 
 ## Ownership Overlap Verdict
 
@@ -197,11 +195,21 @@ Derived consumers listed with a decision: Pass. Domain words: Pass.
 
 ## Design Walk Verdict
 
-Fail, for one refusal. UC-001 to UC-003 and UC-005 to UC-009 carry through. UC-004 carries through for a runtime that is signed out, not installed, without its key or silent. For a model that is no longer offered it carries through for a team's member, not for a single agent (AR-009).
+Pass. UC-001 to UC-009 carry through. For UC-004 with a model that is no longer offered I walked each runtime at a single agent's first start:
+
+| Runtime | What happens | How I checked it |
+| --- | --- | --- |
+| Codex, Claude | the first message fails and names the model; the provider was asked for exactly the saved model | the designer's run with the real programs, `evidence/model-not-offered.json`, and its probe read |
+| Antigravity | the start is refused; a program that took another model is refused too | `agy-agent-run-backend-factory.ts:196, 234-242`: both the list and the model the program reports are compared |
+| Grok | the start fails with Grok's message | `acp-agent-session.ts:158` passes the refusal on; the live test in `grok-build-real-versions.e2e.test.ts` expects it |
+| DeepSeek Harness | the start fails: "unknown model option: …" with the model's name | own run of the published program, `evidence/architecture-review/dsh-unknown-model.mjs` |
+| AutoByteus | refused before the start | `application-current-model-selection-policy.ts:33-57` |
+
+A team's member is refused by the run's own check, for Codex and Claude measured.
 
 ## Material Premise Validation
 
-None. AR-009 rests on UC-004 and AC-007, which name the case themselves.
+None. The case is named by UC-004 and AC-007.
 
 ## Unresolved Approved-Behavior Or Current-State Gaps
 
@@ -209,80 +217,54 @@ None.
 
 ## Review Decision
 
-**Fail** (Design Impact). The new design is sound: it removes the cause, its meaning of `readiness` holds, nothing else reads what is removed, and the Codex part works in a prototype. One approved refusal is lost for a single agent.
+**Pass.** AR-009 and AR-010 are resolved. One new `Low` finding is wording and does not hold up implementation.
 
 ## Findings
 
-### AR-009 — A single agent starts on a model that is no longer offered
+### AR-011 — REQ-004 promises more than AC-007 for a model that is no longer offered
 
-- Type: Design Impact; severity High (an approved acceptance criterion is not met on a supported path, and a refusal of today goes away); category 11
-- Protects: AC-007, REQ-003, UC-004; Within Approved Scope; changes approved behavior: No
-- Problem: the design calls AC-007 done "without a change", because "both start paths check that the saved model is still offered". The refusal is called at three kinds of start only:
-  - every start of a team's member, the first included (`agent-collaboration/execution/backends/configured-agent-execution-handle.ts:433`);
-  - a single agent that was started before (`agent-execution/services/standalone-agent-run-lifecycle-service.ts:271`, in `activateStarted`);
-  - not the first start of a single agent: `activateOnce` goes to `activatePrepared` (`:258`, `:280`), which has no such check. An application's `startAgent` takes this way. `requireCurrentSelection` before it checks AutoByteus models only.
-
-  So today only the check that this design removes refuses it.
-- Evidence: `evidence/architecture-review/start-model-not-offered.mts`, the built server with a scripted Codex that does not offer the saved model:
-
-  | Build | Single agent | Team |
-  | --- | --- | --- |
-  | as it is | refused, "… is not offered by Codex App Server now …" | refused, the same |
-  | check taken out, as the design plans | **starts; the first turn is sent with the missing model** | refused, "probe can't start: its saved model … is not offered by Codex App Server now. …" |
-
-  With a real Codex the turn would probably fail with the provider's text; I did not test that. AC-007 asks for a refused start with the run's own words. The agent did not change to another model, so that half of AC-007 holds here.
-- Required update: say which owner refuses this at a single agent's first start, and correct the evidence row, the walk row and "Deliberately left alone: … the start services". Two places fit:
-  1. `StandaloneAgentRunLifecycleService`, before `activatePrepared` on the first start. It owns this rule for single agents already, and a team's member has it at every start. Consequence to state: it holds for every single agent, not only for applications, and each first start then reads the runtime's list (at most 8 s; a list that cannot be read lets the start go on).
-  2. `ApplicationRunBindingLaunchService.startAgent`, beside `requireCurrentSelection`. It changes applications only, but gives the rule a second caller for single agents.
-
-  I prefer the first. A run without a conversation goes from `activateStarted` to `activatePrepared` too, so the check should stand where it is not asked twice.
-- Name both subjects in the test of AC-007: a single agent and a team's member. The actual words are "is not offered by … now", not "isn't offered".
-- If you judge that a single agent's turn may report this instead, that changes AC-007 and belongs in the requirements first, with evidence of what each runtime says.
-- Proportionate because: the rule, its text and its collaborators exist in that service; it is one more call.
-- Recipient: Solution Designer
-
-### AR-010 — The order of the remembered error is not written
-
-- Type: Design Impact; severity Low; category 11
-- Protects: REQ-005, AC-006, UC-004; Within Approved Scope; changes approved behavior: No
-- Problem: the remembered error is thrown "instead of 'Codex app server client is not started.' when there is one". That sentence is thrown today only when the process object is gone. After `error` and before `close` the object is still there. A build that looks at the remembered error only in that branch lets a request made in this moment wait for its time limit (120 s). In the prototype this happened for a missing program at two of 18 timings. Checked first, every timing gave the right sentence. The client manager does not reach this moment today, because it asks in the same step as it starts; so this is wording, not a broken path.
-- Required update: "`ensureStarted` and `writeFrame` look at the remembered error first, before they look at the process."
-- Recipient: Solution Designer
+- Type: Design Impact; severity Low; category 1
+- Protects: REQ-004, AC-007, UC-004; Within Approved Scope; changes approved behavior: No
+- Problem: REQ-004 says that the application gets "the sentence that says what is wrong and where to fix it". For a single agent whose model is gone, the runtime's words name the model but no place to fix it, and AC-007 now asks for the name only. AC-007 and DEC-003 are the newer and more exact words, so nothing else is to be built.
+- Required update: in REQ-004, add that for a model that is no longer offered AC-007 says what the application gets. Implementation follows AC-007 and adds no text of its own.
+- Recipient: Solution Designer, when the requirements are touched next
 
 ## Review Scorecard
 
 | # | Category | Score | Open finding IDs |
 | --- | --- | --- | --- |
-| 1 | `Use Cases And Behavior Basis` | 10 | none |
+| 1 | `Use Cases And Behavior Basis` | 9.5 | AR-011 |
 | 2 | `Data Contract And Persisted Data` | 10 | none |
 | 3 | `Data-Flow Spines` | 10 | none |
 | 4 | `Boundary Encapsulation` | 10 | none |
 | 5 | `Ownership Overlap And Reuse` | 10 | none |
-| 6 | `Dependency Graph` | 10 | none (AR-008 obsolete) |
+| 6 | `Dependency Graph` | 10 | none |
 | 7 | `Interface Boundaries` | 10 | none |
 | 8 | `Shared Structures` | 10 | none |
 | 9 | `Owner-To-File Mapping` | 10 | none |
 | 10 | `Removal And Legacy` | 10 | none |
-| 11 | `Design Walk` | 7 | AR-009, AR-010 (AR-007 obsolete) |
+| 11 | `Design Walk` | 10 | none (AR-009, AR-010 resolved) |
 
-Overall: 9.7. The whole design is new, so every category was scored anew.
+Overall: 10.0 (9.95). Categories 2 to 10 are carried from ARCH-REV-003.
 
 ## Classification
 
-Design Impact. No requirement needs a change, unless you choose to let the turn report it (AR-009).
+N/A (Pass).
 
 ## Recommended Recipient
 
-Solution Designer.
+Implementation Engineer.
 
 ## Answers To The Three Points Of The Handoff
 
-1. The Codex client: sound. In the prototype, exit code 127 always gave the "isn't installed" sentence, exit code 1 always "closed unexpectedly (…)", a missing folder kept today's text, and nothing ended the process. Only the order of the remembered error has to be written (AR-010).
-2. The meaning of `readiness`: sound, one meaning, and each reader needs only that.
-3. Readers of what is removed: none beyond the design's list.
+1. Finding 21 is enough, together with my run of DeepSeek Harness, the one runtime that rested on a comment only. No runtime takes another model.
+2. AC-007, DEC-003 and the walk row agree with each other and with the code. The requirements decide the case, within the user's direction and with the user told; that is the right place for it. REQ-004 needs one more half sentence (AR-011).
+3. The order of the remembered error is written and is the one that held at every timing in the prototype.
 
 ## Residual Risks
 
+- Codex's text reaches the chat as the provider sends it, `{"detail":"The '…' model is not supported …"}`. It names the model; that is what every Codex run shows today.
+- The words of a real provider for a missing Codex model come from public reports; the run used a provider on this computer.
 - The refusal for a team's member ends with "Stop it, then choose a runtime and model for … in Settings", while an application's choice is made in its own setup. The text exists today; a suggestion, not a finding.
 - `codex-app-server-client.test.ts` imports `describeCodexAppServerSpawnFailure` from the client's file; the import moves with the function.
 - `TEST-CATALOG.md:59,75` and some comments speak of the application's launch readiness. They stay true for the standalone host; look at them when the documents are changed.
@@ -290,7 +272,7 @@ Solution Designer.
 
 ## Latest Authoritative Result
 
-- Review Decision: Fail
+- Review Decision: Pass
 - Material-Premise Gate: Pass
-- Score: 9.7/10; Design Walk 7 (AR-009, AR-010)
-- Notes: only AR-009 blocks; the rest of the design is ready
+- Score: 10.0/10 (9.95); Use Cases And Behavior Basis 9.5 (AR-011)
+- Notes: ready for implementation
