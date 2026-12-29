@@ -28,7 +28,7 @@ export type PackageAvatar = Readonly<{
   hash: string;
 }>;
 
-export type DefinitionAvatarRead =
+type DefinitionAvatarRead =
   | Readonly<{ status: "none" }>
   | Readonly<{ status: "valid"; avatar: PackageAvatar }>
   | Readonly<{ status: "invalid"; reason: string }>;

@@ -76,7 +76,6 @@ class FakeParentWatch {
   constructor(
     readonly directory: string,
     readonly onChange: (entryName: string | null) => void,
-    readonly onError: (error: unknown) => void,
   ) {}
   close = vi.fn(() => { this.closed = true; });
 }
@@ -85,11 +84,8 @@ const statsOf = (filePath: string): Stats | undefined => {
   try { return statSync(filePath); } catch { return undefined; }
 };
 
-/**
- * The fakes of both event sources and the test's way to report what the OS would. `readyOnCreate` makes each new
- * package folder watch report `ready` after its (empty) initial scan, as chokidar does.
- */
-const fakeOs = (options: { readyOnCreate?: boolean } = {}) => {
+/** The fakes of both event sources and the test's way to report what the OS would. */
+const fakeOs = () => {
   const watches: FakeWatch[] = [];
   const parents: FakeParentWatch[] = [];
   /** chokidar reports a path under a watched path unless its `ignored` excludes the path or a folder on the way to it. */
@@ -104,11 +100,10 @@ const fakeOs = (options: { readyOnCreate?: boolean } = {}) => {
   const createWatcher: PackageFolderWatchFactory = (paths, watchOptions) => {
     const watch = new FakeWatch(paths.map((watchedPath) => path.resolve(watchedPath)), watchOptions.ignored);
     watches.push(watch);
-    if (options.readyOnCreate) setImmediate(() => { if (!watch.closed) watch.emit("ready"); });
     return watch;
   };
-  const createParentFolderWatch: ParentFolderWatchFactory = (directory, onChange, onError) => {
-    const watch = new FakeParentWatch(directory, onChange, onError);
+  const createParentFolderWatch: ParentFolderWatchFactory = (directory, onChange) => {
+    const watch = new FakeParentWatch(directory, onChange);
     parents.push(watch);
     return watch;
   };
@@ -131,9 +126,9 @@ const fakeOs = (options: { readyOnCreate?: boolean } = {}) => {
 /** A monitor whose OS event sources are the test's fakes. */
 const monitorWithFakeOs = (
   sink: PackageFolderChangeSink,
-  options: { readyOnCreate?: boolean; createWatcher?: (fakes: ReturnType<typeof fakeOs>) => PackageFolderWatchFactory } = {},
+  options: { createWatcher?: (fakes: ReturnType<typeof fakeOs>) => PackageFolderWatchFactory } = {},
 ) => {
-  const fakes = fakeOs({ readyOnCreate: options.readyOnCreate ?? true });
+  const fakes = fakeOs();
   monitor = new AgentPackageFolderWatcher({
     sink,
     createWatcher: options.createWatcher?.(fakes) ?? fakes.createWatcher,
@@ -149,13 +144,21 @@ const monitorWithFakeOs = (
 const RUNS_AS_ROOT = process.getuid?.() === 0;
 
 /** Waits for the monitor's own asynchronous work (folder stats, its serial queue); no OS event is waited for. */
-const waitFor = async (predicate: () => boolean, timeoutMs = 2_000): Promise<void> => {
+const waitFor = async (predicate: () => boolean): Promise<void> => {
   const started = Date.now();
   while (!predicate()) {
-    if (Date.now() - started > timeoutMs) throw new Error("Timed out waiting for the monitor.");
+    if (Date.now() - started > 2_000) throw new Error("Timed out waiting for the monitor.");
     await new Promise((resolve) => setTimeout(resolve, 5));
   }
 };
+
+/**
+ * The sentinel before checking that something did NOT happen: the monitor runs its work one operation at a time, so a
+ * sync settles after everything queued before it, such as a catch-up that a timer started. For a root that is WATCHING
+ * or FOLDER_MISSING, a sync of the same, unchanged root only re-checks the folder. Without a root, the sync releases
+ * whatever is still watched once the queued work is done.
+ */
+const queuedWorkDone = (rootPath?: string): Promise<void> => monitor!.syncPackageFolders(rootPath ? [rootAt(rootPath)] : []);
 
 beforeEach(async () => {
   base = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), "apar-monitor-")));
@@ -176,7 +179,6 @@ describe("AgentPackageFolderWatcher", () => {
     const recorded = recordingSink();
     const fakes = monitorWithFakeOs(recorded.sink);
     await monitor!.syncPackageFolders([rootAt(rootPath)]);
-    await monitor!.whenReady();
     expect(monitor!.getPackageFolderWatchStatus(rootPath)).toEqual({ state: "WATCHING", message: null });
 
     const skillFile = path.join(rootPath, "agents", "a", "skills", "s", "SKILL.md");
@@ -191,8 +193,8 @@ describe("AgentPackageFolderWatcher", () => {
     fakes.reportFile("addDir", docsFolder);
     await fs.writeFile(docsFile, "x");
     fakes.reportFile("add", docsFile);
-    // A reported file event is handled as it is reported; the monitor's queued work and every watch's ready are done.
-    await monitor!.whenReady();
+    // A reported file event is handled as it is reported; what it queued is done after the sentinel.
+    await queuedWorkDone(rootPath);
     expect(recorded.folders).toEqual([]);
 
     const agentFile = path.join(rootPath, "agents", "a", "agent.md");
@@ -215,7 +217,6 @@ describe("AgentPackageFolderWatcher", () => {
     const recorded = recordingSink();
     const fakes = monitorWithFakeOs(recorded.sink);
     await monitor!.syncPackageFolders([rootAt(rootPath)]);
-    await monitor!.whenReady();
 
     await fs.rename(rootPath, movedPath);
     fakes.reportEntry(base, "pkg");
@@ -229,7 +230,6 @@ describe("AgentPackageFolderWatcher", () => {
     fakes.reportEntry(base, "pkg");
     await waitFor(() => monitor!.getPackageFolderWatchStatus(rootPath)?.state === "WATCHING");
     expect(recorded.roots).toContain(rootPath);
-    await monitor!.whenReady();
 
     const agentFile = path.join(rootPath, "agents", "a", "agent.md");
     await fs.writeFile(agentFile, "x");
@@ -243,7 +243,6 @@ describe("AgentPackageFolderWatcher", () => {
     const recorded = recordingSink();
     const fakes = monitorWithFakeOs(recorded.sink);
     await monitor!.syncPackageFolders([rootAt(rootPath)]);
-    await monitor!.whenReady();
 
     const staged = path.join(base, "staged");
     await fs.mkdir(path.join(staged, "agents", "b"), { recursive: true });
@@ -253,7 +252,6 @@ describe("AgentPackageFolderWatcher", () => {
     // watch's events for the swap are not reported: this case proves the sync's identity check on its own.)
     await monitor!.syncPackageFolders([rootAt(rootPath)]);
     await waitFor(() => monitor!.getPackageFolderWatchStatus(rootPath)?.state === "WATCHING");
-    await monitor!.whenReady();
     // The re-arm itself also asks the sync for a full reconcile of the root, which covers writes made while the
     // new OS watches start.
     expect(recorded.roots).toContain(rootPath);
@@ -321,7 +319,7 @@ describe("AgentPackageFolderWatcher", () => {
     const rootPath = path.join(base, "pkg");
     await fs.mkdir(rootPath, { recursive: true });
     const recorded = recordingSink();
-    const fakes = monitorWithFakeOs(recorded.sink, { readyOnCreate: false });
+    const fakes = monitorWithFakeOs(recorded.sink);
     await monitor!.syncPackageFolders([rootAt(rootPath)]);
     fakes.watches[0]!.emit("error", Object.assign(new Error("too many open files"), { code: "EMFILE" }));
     await waitFor(() => monitor!.getPackageFolderWatchStatus(rootPath)?.state === "UNAVAILABLE");
@@ -334,7 +332,6 @@ describe("AgentPackageFolderWatcher", () => {
     const recorded = recordingSink();
     const fakes = monitorWithFakeOs(recorded.sink);
     await monitor!.syncPackageFolders([rootAt(rootPath)]);
-    await monitor!.whenReady();
     await monitor!.syncPackageFolders([]);
     expect(monitor!.getPackageFolderWatchStatus(rootPath)).toBeNull();
     expect(fakes.watches[0]!.close).toHaveBeenCalledOnce();
@@ -343,13 +340,13 @@ describe("AgentPackageFolderWatcher", () => {
     const agentFile = path.join(rootPath, "agents", "a", "agent.md");
     await fs.writeFile(agentFile, "x");
     fakes.reportFile("add", agentFile);
-    await monitor!.whenReady();
+    await queuedWorkDone();
     expect(recorded.folders).toEqual([]);
   });
 });
 
 describe("AgentPackageFolderWatcher catch-up request", () => {
-  const armWith = async (rootPath: string, options: { catchUpDelayMs?: number } = {}) => {
+  const armWith = async (rootPath: string) => {
     const recorded = recordingSink();
     // The test drives each watch by hand: the OS gives no event for what it dropped, so none is emitted.
     const { watches, createWatcher, createParentFolderWatch } = fakeOs();
@@ -358,7 +355,6 @@ describe("AgentPackageFolderWatcher catch-up request", () => {
       createWatcher,
       createParentFolderWatch,
       logger: { warn: () => undefined },
-      ...options,
     });
     await monitor.syncPackageFolders([rootAt(rootPath)]);
     return { recorded, watches };
@@ -368,20 +364,14 @@ describe("AgentPackageFolderWatcher catch-up request", () => {
    * setImmediate (not faked) under a Date.now() bound (Date is not faked), and fails with the label when the bound
    * passes. The bound stays under the test timeout. It never moves the fake clock.
    */
-  const until = async (done: () => boolean, label: string, boundMs = 4_000): Promise<void> => {
+  const until = async (done: () => boolean, label: string): Promise<void> => {
+    const boundMs = 4_000;
     const deadline = Date.now() + boundMs;
     while (!done()) {
       if (Date.now() > deadline) throw new Error(`Timed out after ${boundMs} ms waiting for: ${label}.`);
       await new Promise((resolve) => setImmediate(resolve));
     }
   };
-  /**
-   * The sentinel before checking that something did NOT happen, for a root that is WATCHING or FOLDER_MISSING: the
-   * monitor runs its work one operation at a time, and a sync of the same, unchanged root (it only re-checks the
-   * folder) settles after everything queued before it, such as a catch-up that a timer started.
-   */
-  const queuedWorkDone = (rootPath: string): Promise<void> => monitor!.syncPackageFolders([rootAt(rootPath)]);
-
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
   });
@@ -423,10 +413,10 @@ describe("AgentPackageFolderWatcher catch-up request", () => {
   it("asks once per quiet period after added or removed folders, however many there are", async () => {
     const rootPath = path.join(base, "pkg");
     await fs.mkdir(path.join(rootPath, "agents"), { recursive: true });
-    const { recorded, watches } = await armWith(rootPath, { catchUpDelayMs: 100 });
+    const { recorded, watches } = await armWith(rootPath);
     const watch = watches[0]!;
     watch.emit("ready");
-    await advance(100);
+    await advance(PACKAGE_CATCH_UP_DELAY_MS);
     await until(() => recorded.reconciles.length === 1, "the first catch-up's reconcile");
 
     for (let index = 0; index < 25; index += 1) {
@@ -434,7 +424,7 @@ describe("AgentPackageFolderWatcher catch-up request", () => {
       await advance(40);
     }
     watch.emit("all", "unlinkDir", path.join(rootPath, "agents", "a0"));
-    await advance(99);
+    await advance(PACKAGE_CATCH_UP_DELAY_MS - 1);
     await queuedWorkDone(rootPath);
     expect(recorded.reconciles).toHaveLength(1);
     await advance(1);
@@ -465,8 +455,7 @@ describe("AgentPackageFolderWatcher catch-up request", () => {
     watches[0]!.emit("ready");
     await monitor!.close();
     await advance(5_000);
-    // No root is left: whenReady settles after the monitor's queued work.
-    await monitor!.whenReady();
+    await queuedWorkDone();
     expect(recorded.reconciles).toEqual([]);
   });
 
@@ -532,8 +521,8 @@ describe("AgentPackageFolderWatcher catch-up request", () => {
     watches[0]!.emit("error", Object.assign(new Error("too many open files"), { code: "EMFILE" }));
     await until(() => monitor!.getPackageFolderWatchStatus(rootPath)?.state === "UNAVAILABLE", "UNAVAILABLE");
     await advance(5_000);
-    // An UNAVAILABLE root is ready: whenReady settles after the monitor's queued work (a sync would re-arm it).
-    await monitor!.whenReady();
+    // A sync of the UNAVAILABLE root would re-arm it.
+    await queuedWorkDone();
     expect(recorded.reconciles).toEqual([]);
   });
 

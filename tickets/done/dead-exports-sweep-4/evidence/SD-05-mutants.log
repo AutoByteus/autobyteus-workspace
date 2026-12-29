@@ -1,0 +1,23 @@
+SD-05 · faults put into agent-package-folder-watcher.ts on purpose, once with the base's code and tests, once with the trial's.
+U = tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts; I = tests/integration/agent-package-definitions/package-auto-refresh.integration.test.ts
+
+Fault                                                                     | base            | trial
+M1 an UNAVAILABLE watch no longer stops the catch-up                      | U: 1 failed     | U: the same 1 failed
+M2 nothing stops the catch-up (timer kept, always "still armed")          | U: 7 failed     | U: the same 7 failed
+M3 events of a closed or replaced watch are still handled                 | U: 1 failed     | U: the same 1 failed
+M5 a file outside a definition folder is reported when an event arrives   | U: 0 failed     | U: 0 failed (the fake OS filters such paths first, on both)
+M4 no catch-up at all, so only real OS file events are left               | I: 14 passed    | I: 14 passed (real delivery is still what the suite covers)
+M6 production opens its watches without chokidar.watch                    | (not run)       | I: 13 failed ("expected [] to not have a length of +0")
+
+M1: "asks for nothing once the watch is UNAVAILABLE".
+M2: "asks for nothing after close()"; "... once the package folder is missing"; "... once the watch is UNAVAILABLE"; "asks once per quiet period ..."; "checks that the package folder is still there first ..."; "drops the request of a watch that was re-armed ..."; "stops for a process exit ...".
+M3: "stops for a process exit without closing its OS watches ...".
+
+
+SR-003: faults put into agent-package-definition-reloader.ts, with the final tests of agent-package-definition-reloader.test.ts (17 cases).
+R1 no cap on the quiet period              | 1 failed: "caps the settle window for a continuous burst" (no test caught it before; see design-review-report.md)
+R2 cap doubled (6000 ms)                   | the same 1 failed
+R3 quiet period halved (500 ms)            | 1 failed: "announces nothing and re-reads each folder once for an unchanged package ..."
+R4 quiet period doubled (2000 ms)          | 1 failed: "re-reads a folder a read applied mid-write once after the quiet window ..."
+R5 a missing folder counts as present      | 1 failed: "keeps the folders of a registered root whose folder is missing ..."
+R6 the folder check is inverted            | 11 failed

@@ -1,0 +1,90 @@
+# API-03
+# excerpt of API-03-disk-changes.jsonl (head run; the base run is identical apart from the "which code" line)
+# commit: c40c68caa1; base: 7c1708ef9f; date: 2026-12-29
+
+## which code {"hasRemovedExport": false}
+S0 start                               lists=-
+     agents=[]
+     teams=[] orgs=[] catalogChars=ERR [{'message': "agent_org definition 'acme' is not registered.", 'code': None}]
+     org-owned agent=[null] team=[null] team lead=[null]
+     pictures={} problems=[]
+S1 import the package                  lists=agent_orgs,agent_packages,agent_teams,agents
+     result: ok {"importAgentPackage": [{"packageId": "built-in:default"}, {"packageId": "local:%2Fhome%2F
+     agents=[('alpha', 'Do things.'), ('tl:squad:lead', 'Do things.')]
+     teams=['squad'] orgs=['P152 Acme'] catalogChars=1764
+     org-owned agent=[P152 Insider: Do things.] team=[P152 Crew: Do things.] team lead=[P152 Crew Lead: Do things.]
+     pictures={'alpha': (200, '36bca3'), 'squad': (200, 'd83093'), 'acme': (200, 'f4405f')} problems=[]
+S2 edit an agent                       lists=agent_orgs,agent_teams,agents
+     agents=[('alpha', 'Do NEW things.'), ('tl:squad:lead', 'Do things.')]
+     teams=['squad'] orgs=['P152 Acme'] catalogChars=1764
+     org-owned agent=[P152 Insider: Do things.] team=[P152 Crew: Do things.] team lead=[P152 Crew Lead: Do things.]
+     pictures={'alpha': (200, '36bca3'), 'squad': (200, 'd83093'), 'acme': (200, 'f4405f')} problems=[]
+S2b edit an Org-owned agent            lists=agent_orgs
+     agents=[('alpha', 'Do NEW things.'), ('tl:squad:lead', 'Do things.')]
+     teams=['squad'] orgs=['P152 Acme'] catalogChars=1764
+     org-owned agent=[P152 Insider: Insider NEW.] team=[P152 Crew: Do things.] team lead=[P152 Crew Lead: Do things.]
+     pictures={'alpha': (200, '36bca3'), 'squad': (200, 'd83093'), 'acme': (200, 'f4405f')} problems=[]
+S2c edit an Org-owned team member      lists=agent_orgs
+     agents=[('alpha', 'Do NEW things.'), ('tl:squad:lead', 'Do things.')]
+     teams=['squad'] orgs=['P152 Acme'] catalogChars=1764
+     org-owned agent=[P152 Insider: Insider NEW.] team=[P152 Crew: Do things.] team lead=[P152 Crew Lead: Crew NEW.]
+     pictures={'alpha': (200, '36bca3'), 'squad': (200, 'd83093'), 'acme': (200, 'f4405f')} problems=[]
+S2d change pictures                    lists=agent_orgs,agent_teams,agents
+     agents=[('alpha', 'Do NEW things.'), ('tl:squad:lead', 'Do things.')]
+     teams=['squad'] orgs=['P152 Acme'] catalogChars=1764
+     org-owned agent=[P152 Insider: Insider NEW.] team=[P152 Crew: Do things.] team lead=[P152 Crew Lead: Crew NEW.]
+     pictures={'alpha': (200, 'dc6b25'), 'squad': (200, 'd83093'), 'acme': (200, 'a69514')} problems=[]
+S3 add an agent                        lists=agent_orgs,agent_teams,agents
+     agents=[('alpha', 'Do NEW things.'), ('beta', 'Do things.'), ('tl:squad:lead', 'Do things.')]
+     teams=['squad'] orgs=['P152 Acme'] catalogChars=1764
+     org-owned agent=[P152 Insider: Insider NEW.] team=[P152 Crew: Do things.] team lead=[P152 Crew Lead: Crew NEW.]
+     pictures={'alpha': (200, 'dc6b25'), 'squad': (200, 'd83093'), 'acme': (200, 'a69514')} problems=[]
+S4 remove the agent                    lists=agent_orgs,agent_teams,agents
+     agents=[('alpha', 'Do NEW things.'), ('tl:squad:lead', 'Do things.')]
+     teams=['squad'] orgs=['P152 Acme'] catalogChars=1764
+     org-owned agent=[P152 Insider: Insider NEW.] team=[P152 Crew: Do things.] team lead=[P152 Crew Lead: Crew NEW.]
+     pictures={'alpha': (200, 'dc6b25'), 'squad': (200, 'd83093'), 'acme': (200, 'a69514')} problems=[]
+S5 rename the org in org.md            lists=agent_orgs
+     agents=[('alpha', 'Do NEW things.'), ('tl:squad:lead', 'Do things.')]
+     teams=['squad'] orgs=['P152 Acme renamed'] catalogChars=1764
+     org-owned agent=[P152 Insider: Insider NEW.] team=[P152 Crew: Do things.] team lead=[P152 Crew Lead: Crew NEW.]
+     pictures={'alpha': (200, 'dc6b25'), 'squad': (200, 'd83093'), 'acme': (200, 'a69514')} problems=[]
+S6 move the package folder away        lists=agent_orgs,agent_packages,agent_teams,agents
+     agents=[('alpha', 'Do NEW things.'), ('tl:squad:lead', 'Do things.')]
+     teams=['squad'] orgs=['P152 Acme renamed'] catalogChars=1764
+     org-owned agent=[P152 Insider: Insider NEW.] team=[P152 Crew: Do things.] team lead=[P152 Crew Lead: Crew NEW.]
+     pictures={'alpha': (404, 'ded455'), 'squad': (404, 'ded455'), 'acme': (404, 'ded455')} problems=[('alpha', 'SOURCE_UNAVAILABLE'), ('squad', 'SOURCE_UNAVAILABLE'), ('acme', 'SOURCE_UNAVAILABLE')]
+S7 move it back                        lists=agent_orgs,agent_packages,agent_teams,agents
+     agents=[('alpha', 'Do NEW things.'), ('tl:squad:lead', 'Do things.')]
+     teams=['squad'] orgs=['P152 Acme renamed'] catalogChars=1764
+     org-owned agent=[P152 Insider: Insider NEW.] team=[P152 Crew: Do things.] team lead=[P152 Crew Lead: Crew NEW.]
+     pictures={'alpha': (200, 'dc6b25'), 'squad': (200, 'd83093'), 'acme': (200, 'a69514')} problems=[]
+S8 edit after the return               lists=agent_orgs,agent_teams,agents
+     agents=[('alpha', 'Do things AFTE'), ('tl:squad:lead', 'Do things.')]
+     teams=['squad'] orgs=['P152 Acme renamed'] catalogChars=1764
+     org-owned agent=[P152 Insider: Insider NEW.] team=[P152 Crew: Do things.] team lead=[P152 Crew Lead: Crew NEW.]
+     pictures={'alpha': (200, 'dc6b25'), 'squad': (200, 'd83093'), 'acme': (200, 'a69514')} problems=[]
+S9 add a team member folder            lists=agent_orgs,agent_teams,agents
+     agents=[('alpha', 'Do things AFTE'), ('tl:squad:lead', 'Do things.'), ('tl:squad:second', 'Do things.')]
+     teams=['squad'] orgs=['P152 Acme renamed'] catalogChars=1764
+     org-owned agent=[P152 Insider: Insider NEW.] team=[P152 Crew: Do things.] team lead=[P152 Crew Lead: Crew NEW.]
+     pictures={'alpha': (200, 'dc6b25'), 'squad': (200, 'd83093'), 'acme': (200, 'a69514')} problems=[]
+S10 manual reload                      lists=agent_orgs,agent_packages,agent_teams,agents
+     result: ok {"reloadAgentPackageDefinitions": true}
+     agents=[('alpha', 'Do things AFTE'), ('tl:squad:lead', 'Do things.'), ('tl:squad:second', 'Do things.')]
+     teams=['squad'] orgs=['P152 Acme renamed'] catalogChars=1764
+     org-owned agent=[P152 Insider: Insider NEW.] team=[P152 Crew: Do things.] team lead=[P152 Crew Lead: Crew NEW.]
+     pictures={'alpha': (200, 'dc6b25'), 'squad': (200, 'd83093'), 'acme': (200, 'a69514')} problems=[]
+S11 remove the package                 lists=agent_orgs,agent_packages,agent_teams,agents
+     result: ok {"removeAgentPackage": [{"packageId": "built-in:default"}]}
+     agents=[]
+     teams=[] orgs=[] catalogChars=ERR [{'message': "agent_org definition 'acme' is not registered.", 'code': None}]
+     org-owned agent=[null] team=[null] team lead=[null]
+     pictures={} problems=[]
+S12 edit in the removed package        lists=-
+     agents=[]
+     teams=[] orgs=[] catalogChars=ERR [{'message': "agent_org definition 'acme' is not registered.", 'code': None}]
+     org-owned agent=[null] team=[null] team lead=[null]
+     pictures={} problems=[]
+## server log warnings []
+## done {"ok": true}

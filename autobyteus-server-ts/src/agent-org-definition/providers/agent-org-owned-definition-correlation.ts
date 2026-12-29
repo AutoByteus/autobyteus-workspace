@@ -11,7 +11,6 @@ export type AgentOrgOwnedDefinitionSourcePaths = Readonly<{
   localDefinitionId: string;
   orgDefinitionId: string;
   orgDefinitionName: string;
-  orgDir: string;
   definitionDir: string;
   mdPath: string;
   configPath: string;
@@ -75,7 +74,6 @@ export const correlateAgentOrgOwnedMembers = (input: {
       localDefinitionId,
       orgDefinitionId: input.orgDirName,
       orgDefinitionName: input.orgDefinitionName,
-      orgDir,
       definitionDir,
       mdPath: path.join(definitionDir, input.subject === "agent" ? "agent.md" : "team.md"),
       configPath: path.join(definitionDir, input.subject === "agent" ? "agent-config.json" : "team-config.json"),

@@ -17,19 +17,20 @@ const write = async (filePath: string, content: string) => {
   await fs.mkdir(path.dirname(filePath), { recursive: true });
   await fs.writeFile(filePath, content, "utf8");
 };
-const agentMd = (name: string, instructions = "Do things.") =>
-  `---\nname: ${name}\ndescription: ${name} agent\n---\n\n${instructions}\n`;
-const writeAgent = async (dir: string, name: string, instructions?: string) => {
-  await write(path.join(dir, "agent.md"), agentMd(name, instructions));
+const agentMd = (name: string) => `---\nname: ${name}\ndescription: ${name} agent\n---\n\nDo things.\n`;
+const writeAgent = async (dir: string, name: string) => {
+  await write(path.join(dir, "agent.md"), agentMd(name));
   await write(path.join(dir, "agent-config.json"), JSON.stringify({ toolNames: [] }));
 };
 const teamMd = (name: string) => `---\nname: ${name}\ndescription: ${name} team\n---\n\nCoordinate.\n`;
-const teamConfig = (members: Array<{ memberName: string; ref: string; refScope: string }>) => JSON.stringify({
-  coordinatorMemberName: members[0]!.memberName, members, handoffs: [], avatarUrl: null, defaultLaunchConfig: null,
+/** A Team with one local agent, `lead`, as its coordinator. */
+const TEAM_CONFIG = JSON.stringify({
+  coordinatorMemberName: "lead", members: [{ memberName: "lead", ref: "lead", refScope: "team_local" }],
+  handoffs: [], avatarUrl: null, defaultLaunchConfig: null,
 });
-const writeTeam = async (dir: string, name: string, members = [{ memberName: "lead", ref: "lead", refScope: "team_local" }]) => {
+const writeTeam = async (dir: string, name: string) => {
   await write(path.join(dir, "team.md"), teamMd(name));
-  await write(path.join(dir, "team-config.json"), teamConfig(members));
+  await write(path.join(dir, "team-config.json"), TEAM_CONFIG);
 };
 const orgMd = (name: string) => `---\nname: ${name}\ndescription: ${name} org\n---\n\nRun the org.\n`;
 const orgConfig = (members: Array<{ memberName: string; ref: string; refType: string; refScope: string }>) => JSON.stringify({
@@ -66,8 +67,8 @@ describe("definition source readers", () => {
     await write(path.join(packageA, "agents", "broken", "agent-config.json"), "{ not json");
     await packageDefinitions.reloader.applyPendingChanges();
 
-    expect(packageDefinitions.store.getDefinition("agent", "good")?.name).toBe("Good");
-    expect(packageDefinitions.store.getDefinition("agent", "broken")).toBeNull();
+    expect(packageDefinitions.store.getEntry("agent", "good")?.definition?.name).toBe("Good");
+    expect(packageDefinitions.store.getEntry("agent", "broken")?.definition).toBeNull();
     expect(packageDefinitions.store.getEntry("agent", "broken")?.issue).toMatchObject({
       code: "DEFINITION_CONTRACT_INVALID",
       definitionPath: path.join(packageA, "agents", "broken", "agent-config.json"),
@@ -89,8 +90,8 @@ describe("definition source readers", () => {
     await writeAgent(path.join(packageA, "agents", "shared"), "From A");
     await writeAgent(path.join(packageA, "agents", "only-a"), "Only A");
     await packageDefinitions.reloader.applyPendingChanges();
-    expect(packageDefinitions.store.getDefinition("agent", "shared")?.name).toBe("From data");
-    expect(packageDefinitions.store.getDefinition("agent", "only-a")?.name).toBe("Only A");
+    expect(packageDefinitions.store.getEntry("agent", "shared")?.definition?.name).toBe("From data");
+    expect(packageDefinitions.store.getEntry("agent", "only-a")?.definition?.name).toBe("Only A");
   });
 
   it("reads a Team folder with its team-local agents, and marks a Team in two packages as duplicated", async () => {
@@ -101,11 +102,11 @@ describe("definition source readers", () => {
     await packageDefinitions.reloader.applyPendingChanges();
 
     const localId = buildTeamLocalAgentDefinitionId("crew", "lead");
-    expect(packageDefinitions.store.getDefinition("agent_team", "crew")?.name).toBe("Crew");
-    expect(packageDefinitions.store.getDefinition("agent", localId)).toMatchObject({
+    expect(packageDefinitions.store.getEntry("agent_team", "crew")?.definition?.name).toBe("Crew");
+    expect(packageDefinitions.store.getEntry("agent", localId)?.definition).toMatchObject({
       ownershipScope: "team_local", ownerTeamId: "crew", ownerTeamName: "Crew",
     });
-    expect(packageDefinitions.store.getDefinition("agent_team", "twin")).toBeNull();
+    expect(packageDefinitions.store.getEntry("agent_team", "twin")?.definition).toBeNull();
     expect(packageDefinitions.store.getEntry("agent_team", "twin")?.issue?.code).toBe("DEFINITION_IDENTITY_DUPLICATED");
   });
 
@@ -113,7 +114,7 @@ describe("definition source readers", () => {
     registered = [packageA, packageA];
     await writeTeam(path.join(packageA, "agent-teams", "crew"), "Crew");
     await packageDefinitions.reloader.applyPendingChanges();
-    expect(packageDefinitions.store.getDefinition("agent_team", "crew")?.name).toBe("Crew");
+    expect(packageDefinitions.store.getEntry("agent_team", "crew")?.definition?.name).toBe("Crew");
   });
 
   it("classifies a Team folder that holds an Org config as a family mismatch", async () => {
@@ -139,11 +140,11 @@ describe("definition source readers", () => {
     await packageDefinitions.reloader.applyPendingChanges();
 
     const localId = buildTeamLocalAgentDefinitionId(ownedTeamId, "lead");
-    expect(packageDefinitions.store.getDefinition("agent_org", "studio")?.name).toBe("Studio");
-    expect(packageDefinitions.store.getDefinition("agent", ownedAgentId)).toMatchObject({ ownershipScope: "agent_org_owned", ownerOrgId: "studio" });
-    expect(packageDefinitions.store.getDefinition("agent_team", ownedTeamId)).toMatchObject({ ownershipScope: "agent_org_owned", ownerOrgName: "Studio" });
-    expect(packageDefinitions.store.getDefinition("agent", localId)?.ownerTeamName).toBe("Squad");
-    expect(packageDefinitions.store.getDefinition("agent", buildAgentOrgOwnedDefinitionId("agent", "studio", "unreferenced"))).toBeNull();
+    expect(packageDefinitions.store.getEntry("agent_org", "studio")?.definition?.name).toBe("Studio");
+    expect(packageDefinitions.store.getEntry("agent", ownedAgentId)?.definition).toMatchObject({ ownershipScope: "agent_org_owned", ownerOrgId: "studio" });
+    expect(packageDefinitions.store.getEntry("agent_team", ownedTeamId)?.definition).toMatchObject({ ownershipScope: "agent_org_owned", ownerOrgName: "Studio" });
+    expect(packageDefinitions.store.getEntry("agent", localId)?.definition?.ownerTeamName).toBe("Squad");
+    expect(packageDefinitions.store.getEntry("agent", buildAgentOrgOwnedDefinitionId("agent", "studio", "unreferenced"))).toBeNull();
     expect(packageDefinitions.store.folderOf("agent", localId)).toEqual({ kind: "agent_org", folderId: "studio" });
 
     // A broken org-config.json keeps the Org and its owned nodes (correlated through the last good members).
@@ -152,9 +153,9 @@ describe("definition source readers", () => {
     packageDefinitions.reloader.markFolderChanged("agent_org", "studio");
     await packageDefinitions.reloader.applyPendingChanges();
     expect(packageDefinitions.store.getEntry("agent_org", "studio")?.issue?.code).toBe("DEFINITION_CONTRACT_INVALID");
-    expect(packageDefinitions.store.getDefinition("agent_org", "studio")?.name).toBe("Studio");
-    expect(packageDefinitions.store.getDefinition("agent", ownedAgentId)?.name).toBe("Writer v2");
-    expect(packageDefinitions.store.getDefinition("agent_team", ownedTeamId)).not.toBeNull();
+    expect(packageDefinitions.store.getEntry("agent_org", "studio")?.definition?.name).toBe("Studio");
+    expect(packageDefinitions.store.getEntry("agent", ownedAgentId)?.definition?.name).toBe("Writer v2");
+    expect(packageDefinitions.store.getEntry("agent_team", ownedTeamId)?.definition).toBeTruthy();
   });
 
   it("skips `_`-prefixed template folders", async () => {

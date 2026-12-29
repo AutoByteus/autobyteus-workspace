@@ -10,20 +10,17 @@ import {
 import { errorText, kindFoldersUnreadableError } from "../domain/definition-files.js";
 import type { AgentPackageDefinitionStore } from "./agent-package-definition-store.js";
 
-export const DEFAULT_SETTLE_QUIET_MS = 1000;
-export const DEFAULT_SETTLE_CAP_MS = 3000;
+const SETTLE_QUIET_MS = 1000;
+const SETTLE_CAP_MS = 3000;
 
 export type AgentPackageDefinitionChangePublisher = (changedLists: readonly AgentPackageDefinitionList[]) => void;
-export type PackageRegistrationListener = (roots: readonly RegisteredPackageRoot[]) => Promise<void> | void;
+type PackageRegistrationListener = (roots: readonly RegisteredPackageRoot[]) => Promise<void> | void;
 
-export type AgentPackageDefinitionReloaderOptions = Readonly<{
+type AgentPackageDefinitionReloaderOptions = Readonly<{
   store: AgentPackageDefinitionStore;
   readers: DefinitionFolderReaders;
   /** Every registered agent package folder in precedence order, present or not. */
   listPackageRoots: () => readonly RegisteredPackageRoot[];
-  settleQuietMs?: number;
-  settleCapMs?: number;
-  isRootPresent?: (rootPath: string) => Promise<boolean>;
   logger?: Pick<Console, "warn">;
 }>;
 
@@ -54,7 +51,7 @@ export const listsAffectedBy = (
 
 const folderKey = (kind: AgentPackageDefinitionKind, folderId: string): string => `${kind}\u0000${folderId}`;
 
-const defaultIsRootPresent = async (rootPath: string): Promise<boolean> =>
+const isRootPresent = async (rootPath: string): Promise<boolean> =>
   fs.stat(rootPath).then((stats) => stats.isDirectory()).catch(() => false);
 
 /**
@@ -79,9 +76,6 @@ type PendingFolder = Readonly<{ kind: AgentPackageDefinitionKind; folderId: stri
  * change before answering.
  */
 export class AgentPackageDefinitionReloader {
-  private readonly quietMs: number;
-  private readonly capMs: number;
-  private readonly isRootPresent: (rootPath: string) => Promise<boolean>;
   private readonly logger: Pick<Console, "warn">;
   private loaded = false;
   private loadPromise: Promise<void> | null = null;
@@ -101,9 +95,6 @@ export class AgentPackageDefinitionReloader {
   private closed = false;
 
   constructor(private readonly options: AgentPackageDefinitionReloaderOptions) {
-    this.quietMs = options.settleQuietMs ?? DEFAULT_SETTLE_QUIET_MS;
-    this.capMs = Math.max(options.settleCapMs ?? DEFAULT_SETTLE_CAP_MS, this.quietMs);
-    this.isRootPresent = options.isRootPresent ?? defaultIsRootPresent;
     this.logger = options.logger ?? console;
   }
 
@@ -218,7 +209,7 @@ export class AgentPackageDefinitionReloader {
     const now = Date.now();
     this.firstPendingAt ??= now;
     if (this.timer) clearTimeout(this.timer);
-    const delay = Math.max(0, Math.min(this.quietMs, this.firstPendingAt + this.capMs - now));
+    const delay = Math.max(0, Math.min(SETTLE_QUIET_MS, this.firstPendingAt + SETTLE_CAP_MS - now));
     this.timer = setTimeout(() => {
       this.timer = null;
       if (this.closed) return;
@@ -237,7 +228,7 @@ export class AgentPackageDefinitionReloader {
       const folders = new Map(this.trailingFolders);
       this.trailingFolders.clear();
       void this.enqueue(() => this.reloadBatch(folders, new Set(), new Set()));
-    }, this.quietMs);
+    }, SETTLE_QUIET_MS);
     this.trailingTimer.unref?.();
   }
 
@@ -271,7 +262,7 @@ export class AgentPackageDefinitionReloader {
       unavailable: new Map(),
     };
     for (const root of registered) {
-      if (!await this.isRootPresent(root.rootPath)) {
+      if (!await isRootPresent(root.rootPath)) {
         context.unavailable.set(root.rootPath, null);
         continue;
       }

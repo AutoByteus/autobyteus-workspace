@@ -4,7 +4,7 @@ import {
   type AgentPackageDefinitionChangeMessage,
 } from "./agent-package-definition-change-messages.js";
 
-export type AgentPackageDefinitionChangeConnection = {
+type AgentPackageDefinitionChangeConnection = {
   send: (data: string) => void;
   close: (code?: number) => void;
 };

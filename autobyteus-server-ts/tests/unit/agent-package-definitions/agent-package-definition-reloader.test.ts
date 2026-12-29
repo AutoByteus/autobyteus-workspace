@@ -1,4 +1,8 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { mkdtempSync } from "node:fs";
+import fs from "node:fs/promises";
+import os from "node:os";
+import path from "node:path";
+import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AgentDefinition } from "../../../src/agent-definition/domain/models.js";
 import { AgentPackageDefinitionStore } from "../../../src/agent-package-definitions/services/agent-package-definition-store.js";
 import {
@@ -13,11 +17,20 @@ import type {
   DefinitionFolderReadResult,
 } from "../../../src/agent-package-definitions/domain/agent-package-definition-types.js";
 
+/** The package folder is real, because the reloader looks at the disk to see whether it is there; its definitions are the fakes'. */
+const base = mkdtempSync(path.join(os.tmpdir(), "apdr-"));
+const rootPath = path.join(base, "pkg");
 const ROOT: RegisteredPackageRoot = {
-  rootPath: "/pkg",
+  rootPath,
   sourceClass: "registered_package",
-  kindDirs: { agents: "/pkg/agents", "agent-teams": "/pkg/agent-teams", "agent-orgs": "/pkg/agent-orgs" },
+  kindDirs: {
+    agents: path.join(rootPath, "agents"),
+    "agent-teams": path.join(rootPath, "agent-teams"),
+    "agent-orgs": path.join(rootPath, "agent-orgs"),
+  },
 };
+const createPackageFolder = () => fs.mkdir(rootPath, { recursive: true });
+const removePackageFolder = () => fs.rm(rootPath, { recursive: true });
 
 type FakeFolder = { instructions: string } | "invalid";
 
@@ -25,7 +38,7 @@ class FakeReader<K extends AgentPackageDefinitionKind> implements DefinitionFold
   readonly folders = new Map<string, FakeFolder>();
   reads = 0;
   failOn: string | null = null;
-  constructor(readonly kind: K) {}
+  constructor(private readonly kind: K) {}
   async listFolderIds(): Promise<readonly string[]> { return [...this.folders.keys()]; }
   async readFolder(folderId: string): Promise<DefinitionFolderReadResult> {
     this.reads += 1;
@@ -46,7 +59,7 @@ class FakeReader<K extends AgentPackageDefinitionKind> implements DefinitionFold
   }
 }
 
-const setup = (options: { quietMs?: number; capMs?: number; rootPresent?: () => boolean } = {}) => {
+const setup = () => {
   const store = new AgentPackageDefinitionStore();
   const readers = {
     agent: new FakeReader("agent"),
@@ -58,18 +71,21 @@ const setup = (options: { quietMs?: number; capMs?: number; rootPresent?: () => 
     store,
     readers,
     listPackageRoots: () => [ROOT],
-    settleQuietMs: options.quietMs ?? 60_000,
-    settleCapMs: options.capMs ?? 120_000,
-    isRootPresent: async () => options.rootPresent?.() ?? true,
     logger: { warn: () => undefined },
   });
   reloader.setPublisher((changedLists) => published.push([...changedLists]));
   return { store, readers, reloader, published };
 };
 
+beforeEach(async () => {
+  await createPackageFolder();
+  // The settle window passes only when a case says so.
+  vi.useFakeTimers();
+});
 afterEach(() => {
   vi.useRealTimers();
 });
+afterAll(() => fs.rm(base, { recursive: true, force: true }));
 
 describe("listsAffectedBy", () => {
   it("names the lists affected by each changed kind, with their dependents", () => {
@@ -86,7 +102,7 @@ describe("AgentPackageDefinitionReloader", () => {
     readers.agent.folders.set("a", { instructions: "v1" });
     await Promise.all([reloader.applyPendingChanges(), reloader.applyPendingChanges(), reloader.applyPendingChanges()]);
     expect(readers.agent.reads).toBe(1);
-    expect(store.getDefinition("agent", "a")?.instructions).toBe("v1");
+    expect(store.getEntry("agent", "a")?.definition?.instructions).toBe("v1");
     expect(published).toEqual([]);
     reloader.close();
   });
@@ -97,14 +113,13 @@ describe("AgentPackageDefinitionReloader", () => {
     readers.agent.folders.set("new", { instructions: "v1" });
     reloader.markFolderChanged("agent", "new");
     await reloader.applyPendingChanges();
-    expect(store.getDefinition("agent", "new")).not.toBeNull();
+    expect(store.getEntry("agent", "new")?.definition).toBeTruthy();
     expect(published).toEqual([["agents", "agent_teams", "agent_orgs"]]);
     reloader.close();
   });
 
   it("re-reads a folder a read applied mid-write once after the quiet window, even without a further event", async () => {
-    vi.useFakeTimers();
-    const { readers, reloader, store } = setup({ quietMs: 1000, capMs: 3000 });
+    const { readers, reloader, store } = setup();
     await reloader.applyPendingChanges();
     readers.agent.folders.set("a", { instructions: "v1" });
     await reloader.reloadFoldersNow("agent", ["a"]);
@@ -115,17 +130,16 @@ describe("AgentPackageDefinitionReloader", () => {
     expect(store.getEntry("agent", "a")?.issue).not.toBeNull();
     readers.agent.folders.set("a", { instructions: "v2" });
     await reloader.applyPendingChanges();
-    expect(store.getDefinition("agent", "a")?.instructions).toBe("v1");
+    expect(store.getEntry("agent", "a")?.definition?.instructions).toBe("v1");
     await vi.advanceTimersByTimeAsync(1000);
     await reloader.applyPendingChanges();
-    expect(store.getDefinition("agent", "a")?.instructions).toBe("v2");
+    expect(store.getEntry("agent", "a")?.definition?.instructions).toBe("v2");
     expect(store.getEntry("agent", "a")?.issue).toBeNull();
     reloader.close();
   });
 
   it("coalesces a burst into one reconcile and one publication after the quiet window", async () => {
-    vi.useFakeTimers();
-    const { readers, reloader, store, published } = setup({ quietMs: 1000, capMs: 3000 });
+    const { readers, reloader, store, published } = setup();
     await reloader.applyPendingChanges();
     for (let index = 0; index < 50; index += 1) {
       readers.agent.folders.set(`a${index}`, { instructions: "v1" });
@@ -142,16 +156,17 @@ describe("AgentPackageDefinitionReloader", () => {
   });
 
   it("caps the settle window for a continuous burst", async () => {
-    vi.useFakeTimers();
-    const { readers, reloader, published } = setup({ quietMs: 1000, capMs: 3000 });
+    const { readers, reloader, published } = setup();
     await reloader.applyPendingChanges();
     for (let index = 0; index < 40; index += 1) {
       readers.agent.folders.set(`a${index}`, { instructions: "v1" });
       reloader.markFolderChanged("agent", `a${index}`);
       await vi.advanceTimersByTimeAsync(100);
     }
+    // The quiet window never passed and now no timer of the reloader can fire: only the cap can have announced this.
+    vi.useRealTimers();
+    await vi.waitFor(() => expect(published).toHaveLength(1));
     await reloader.applyPendingChanges();
-    expect(published.length).toBeGreaterThanOrEqual(1);
     expect(published.length).toBeLessThanOrEqual(2);
     reloader.close();
   });
@@ -173,7 +188,7 @@ describe("AgentPackageDefinitionReloader", () => {
     readers.agent_team.folders.set("t", "invalid");
     reloader.markFolderChanged("agent_team", "t");
     await reloader.applyPendingChanges();
-    expect(store.getDefinition("agent_team", "t")).not.toBeNull();
+    expect(store.getEntry("agent_team", "t")?.definition).toBeTruthy();
     expect(store.getEntry("agent_team", "t")?.issue?.reason).toBe("bad");
     expect(published).toEqual([["agents", "agent_teams", "agent_orgs"]]);
     reloader.close();
@@ -190,8 +205,8 @@ describe("AgentPackageDefinitionReloader", () => {
     reloader.markFolderChanged("agent", "a");
     reloader.markFolderChanged("agent", "b");
     await reloader.applyPendingChanges();
-    expect(store.getDefinition("agent", "a")?.instructions).toBe("v1");
-    expect(store.getDefinition("agent", "b")?.instructions).toBe("v2");
+    expect(store.getEntry("agent", "a")?.definition?.instructions).toBe("v1");
+    expect(store.getEntry("agent", "b")?.definition?.instructions).toBe("v2");
     reloader.close();
   });
 
@@ -200,7 +215,7 @@ describe("AgentPackageDefinitionReloader", () => {
     await reloader.applyPendingChanges();
     readers.agent_org.folders.set("o", { instructions: "v1" });
     await reloader.reloadFoldersNow("agent_org", ["o"]);
-    expect(store.getDefinition("agent_org", "o")).not.toBeNull();
+    expect(store.getEntry("agent_org", "o")?.definition).toBeTruthy();
     expect(published).toEqual([["agent_orgs"]]);
     reloader.close();
   });
@@ -214,8 +229,8 @@ describe("AgentPackageDefinitionReloader", () => {
     const listener = vi.fn();
     reloader.setRegistrationListener(listener);
     await Promise.all([reloader.reloadAllPackages(), reloader.reloadAllPackages()]);
-    expect(store.getDefinition("agent", "a")).toBeNull();
-    expect(store.getDefinition("agent", "b")).not.toBeNull();
+    expect(store.getEntry("agent", "a")).toBeNull();
+    expect(store.getEntry("agent", "b")?.definition).toBeTruthy();
     expect(listener).toHaveBeenCalledTimes(1);
     expect(listener).toHaveBeenCalledWith([ROOT]);
     expect(published).toEqual([["agents", "agent_teams", "agent_orgs", "agent_packages"]]);
@@ -224,26 +239,24 @@ describe("AgentPackageDefinitionReloader", () => {
 
   describe("reconcilePackageFolder (the watcher's catch-up)", () => {
     it("lists a folder nobody marked after the quiet window, and announces only the definition lists", async () => {
-      vi.useFakeTimers();
-      const { readers, reloader, store, published } = setup({ quietMs: 1000, capMs: 3000 });
+      const { readers, reloader, store, published } = setup();
       await reloader.applyPendingChanges();
       // The OS dropped this folder's events: the store never heard of it.
       readers.agent_team.folders.set("squad", { instructions: "v1" });
-      expect(store.getDefinition("agent_team", "squad")).toBeNull();
+      expect(store.getEntry("agent_team", "squad")).toBeNull();
 
       reloader.reconcilePackageFolder(ROOT.rootPath);
       await vi.advanceTimersByTimeAsync(999);
-      expect(store.getDefinition("agent_team", "squad")).toBeNull();
+      expect(store.getEntry("agent_team", "squad")).toBeNull();
       await vi.advanceTimersByTimeAsync(1);
       await reloader.applyPendingChanges();
-      expect(store.getDefinition("agent_team", "squad")).not.toBeNull();
+      expect(store.getEntry("agent_team", "squad")?.definition).toBeTruthy();
       expect(published).toEqual([["agents", "agent_teams", "agent_orgs"]]);
       reloader.close();
     });
 
     it("announces nothing and re-reads each folder once for an unchanged package, however often it is asked", async () => {
-      vi.useFakeTimers();
-      const { readers, reloader, published } = setup({ quietMs: 1000, capMs: 3000 });
+      const { readers, reloader, published } = setup();
       readers.agent.folders.set("a", { instructions: "v1" });
       readers.agent_team.folders.set("t", { instructions: "v1" });
       await reloader.applyPendingChanges();
@@ -268,49 +281,45 @@ describe("AgentPackageDefinitionReloader", () => {
       readers.agent.folders.set("late", { instructions: "v1" });
       reloader.reconcilePackageFolder(ROOT.rootPath);
       await reloader.applyPendingChanges();
-      expect(store.getDefinition("agent", "late")).not.toBeNull();
+      expect(store.getEntry("agent", "late")?.definition).toBeTruthy();
       reloader.close();
     });
 
     it("keeps the last loaded definitions of a package folder that is missing and does not announce the package", async () => {
-      vi.useFakeTimers();
-      let present = true;
-      const { readers, reloader, store, published } = setup({ quietMs: 1000, capMs: 3000, rootPresent: () => present });
+      const { readers, reloader, store, published } = setup();
       readers.agent.folders.set("a", { instructions: "v1" });
       await reloader.applyPendingChanges();
-      present = false;
+      await removePackageFolder();
       reloader.reconcilePackageFolder(ROOT.rootPath);
       await vi.advanceTimersByTimeAsync(1000);
       await reloader.applyPendingChanges();
-      expect(store.getDefinition("agent", "a")?.instructions).toBe("v1");
+      expect(store.getEntry("agent", "a")?.definition?.instructions).toBe("v1");
       expect(published.flat()).not.toContain("agent_packages");
       reloader.close();
     });
 
     it("is ignored once the reloader is closed", async () => {
-      vi.useFakeTimers();
-      const { readers, reloader, store } = setup({ quietMs: 1000, capMs: 3000 });
+      const { readers, reloader, store } = setup();
       await reloader.applyPendingChanges();
       readers.agent.folders.set("a", { instructions: "v1" });
       reloader.close();
       reloader.reconcilePackageFolder(ROOT.rootPath);
       await vi.advanceTimersByTimeAsync(5000);
-      expect(store.getDefinition("agent", "a")).toBeNull();
+      expect(store.getEntry("agent", "a")).toBeNull();
     });
   });
 
   it("keeps the folders of a registered root whose folder is missing, and recovers when it returns", async () => {
-    let present = true;
-    const { readers, reloader, store, published } = setup({ rootPresent: () => present });
+    const { readers, reloader, store, published } = setup();
     readers.agent.folders.set("a", { instructions: "v1" });
     await reloader.applyPendingChanges();
-    present = false;
+    await removePackageFolder();
     reloader.markPackageFolderChanged(ROOT.rootPath);
     await reloader.applyPendingChanges();
-    expect(store.getDefinition("agent", "a")).not.toBeNull();
+    expect(store.getEntry("agent", "a")?.definition).toBeTruthy();
     expect(store.getEntry("agent", "a")?.issue?.code).toBe("DEFINITION_SOURCE_UNAVAILABLE");
     expect(published.at(-1)).toEqual(["agents", "agent_teams", "agent_orgs", "agent_packages"]);
-    present = true;
+    await createPackageFolder();
     reloader.markPackageFolderChanged(ROOT.rootPath);
     await reloader.applyPendingChanges();
     expect(store.getEntry("agent", "a")?.issue).toBeNull();
