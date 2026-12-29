@@ -1,0 +1,61 @@
+IMP-05-types | 2026-12-29 13:32:15 CET | 31d9ebd977 | Darwin arm64 Node v22.23.1 pnpm 10.28.2
+cd autobyteus-server-ts; env -i PATH=$PATH HOME=<isolated> TMPDIR=$TMPDIR node - (stdin appended below)
+Server tests project, TypeScript 5.9.3 baseline 12
+../test-support/live-e2e/live-e2e-harness.ts repository_prisma: NOT RESOLVED
+src/server-runtime.ts repository_prisma: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-1005-five-red-tests/node_modules/.pnpm/repository_prisma@1.0.10_@prisma+client@5.22.0_prisma@5.22.0_/node_modules/repository_prisma/dist/index.d.ts
+be85b9788c harness diagnostics: 12
+../test-support/live-e2e/live-e2e-harness.ts(189,3): TS1470 The 'import.meta' meta-property is not allowed in files which will build into CommonJS output.
+../test-support/live-e2e/live-e2e-harness.ts(594,7): TS2322 Type '(modelIdentifier: string, configInput: LLMFactoryConfigInput | undefined) => Promise<BaseLLM>' is not assignable to type 'AutoByteusLlmFactory'.   Type 'Promise<import("/Users/normy/autobyteus_o
+../test-support/live-e2e/live-e2e-harness.ts(595,47): TS2345 Argument of type 'import("/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-1005-five-red-tests/autobyteus-ts/dist/llm/llm-factory", { with: { "resolution-mode": "import" } }).LLMFactoryConf
+../test-support/live-e2e/live-e2e-harness.ts(597,7): TS2322 Type 'import("/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-1005-five-red-tests/autobyteus-ts/src/tools/terminal/command-execution/native-command-process-scope", { with: { "resolution-mo
+../test-support/live-e2e/live-e2e-harness.ts(718,7): TS2322 Type '(modelIdentifier: string, configInput: LLMFactoryConfigInput | undefined) => Promise<BaseLLM>' is not assignable to type 'AutoByteusLlmFactory'.   Type 'Promise<import("/Users/normy/autobyteus_o
+../test-support/live-e2e/live-e2e-harness.ts(719,65): TS2345 Argument of type 'import("/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-1005-five-red-tests/autobyteus-ts/dist/llm/llm-factory", { with: { "resolution-mode": "import" } }).LLMFactoryConf
+../test-support/live-e2e/live-e2e-harness.ts(726,7): TS2322 Type 'import("/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-1005-five-red-tests/autobyteus-ts/src/tools/terminal/command-execution/native-command-process-scope", { with: { "resolution-mo
+../test-support/live-e2e/live-e2e-harness.ts(1010,50): TS2345 Argument of type '{ messages: { role: MessageRole; content: string | null; toolPayload: ToolPayload | null; provenance: WorkingContextMessageProvenance | null; }[]; }' is not assignable to parameter o
+../test-support/live-e2e/live-e2e-harness.ts(1167,7): TS2345 Argument of type 'SecretManagementProviderApiKeyResolver' is not assignable to parameter of type 'ProviderApiKeyResolver'.   The types returned by 'resolve(...)' are incompatible between these types.
+../test-support/live-e2e/live-e2e-harness.ts(1177,7): TS2345 Argument of type 'SecretManagementProviderApiKeyResolver' is not assignable to parameter of type 'ProviderApiKeyResolver'.   The types returned by 'resolve(...)' are incompatible between these types.
+../test-support/live-e2e/live-e2e-harness.ts(1187,7): TS2345 Argument of type 'SecretManagementProviderApiKeyResolver' is not assignable to parameter of type 'ProviderApiKeyResolver'.   The types returned by 'resolve(...)' are incompatible between these types.
+../test-support/live-e2e/live-e2e-harness.ts(1215,7): TS2741 Property '#value' is missing in type 'import("/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-1005-five-red-tests/autobyteus-ts/dist/secrets/secret-value", { with: { "resolution-mode": "im
+HEAD harness diagnostics: 13
+../test-support/live-e2e/live-e2e-harness.ts(76,50): TS2307 Cannot find module 'repository_prisma' or its corresponding type declarations.
+../test-support/live-e2e/live-e2e-harness.ts(190,3): TS1470 The 'import.meta' meta-property is not allowed in files which will build into CommonJS output.
+../test-support/live-e2e/live-e2e-harness.ts(595,7): TS2322 Type '(modelIdentifier: string, configInput: LLMFactoryConfigInput | undefined) => Promise<BaseLLM>' is not assignable to type 'AutoByteusLlmFactory'.   Type 'Promise<import("/Users/normy/autobyteus_o
+../test-support/live-e2e/live-e2e-harness.ts(596,47): TS2345 Argument of type 'import("/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-1005-five-red-tests/autobyteus-ts/dist/llm/llm-factory", { with: { "resolution-mode": "import" } }).LLMFactoryConf
+../test-support/live-e2e/live-e2e-harness.ts(598,7): TS2322 Type 'import("/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-1005-five-red-tests/autobyteus-ts/src/tools/terminal/command-execution/native-command-process-scope", { with: { "resolution-mo
+../test-support/live-e2e/live-e2e-harness.ts(719,7): TS2322 Type '(modelIdentifier: string, configInput: LLMFactoryConfigInput | undefined) => Promise<BaseLLM>' is not assignable to type 'AutoByteusLlmFactory'.   Type 'Promise<import("/Users/normy/autobyteus_o
+../test-support/live-e2e/live-e2e-harness.ts(720,65): TS2345 Argument of type 'import("/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-1005-five-red-tests/autobyteus-ts/dist/llm/llm-factory", { with: { "resolution-mode": "import" } }).LLMFactoryConf
+../test-support/live-e2e/live-e2e-harness.ts(727,7): TS2322 Type 'import("/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-1005-five-red-tests/autobyteus-ts/src/tools/terminal/command-execution/native-command-process-scope", { with: { "resolution-mo
+../test-support/live-e2e/live-e2e-harness.ts(1011,50): TS2345 Argument of type '{ messages: { role: MessageRole; content: string | null; toolPayload: ToolPayload | null; provenance: WorkingContextMessageProvenance | null; }[]; }' is not assignable to parameter o
+../test-support/live-e2e/live-e2e-harness.ts(1168,7): TS2345 Argument of type 'SecretManagementProviderApiKeyResolver' is not assignable to parameter of type 'ProviderApiKeyResolver'.   The types returned by 'resolve(...)' are incompatible between these types.
+../test-support/live-e2e/live-e2e-harness.ts(1178,7): TS2345 Argument of type 'SecretManagementProviderApiKeyResolver' is not assignable to parameter of type 'ProviderApiKeyResolver'.   The types returned by 'resolve(...)' are incompatible between these types.
+../test-support/live-e2e/live-e2e-harness.ts(1188,7): TS2345 Argument of type 'SecretManagementProviderApiKeyResolver' is not assignable to parameter of type 'ProviderApiKeyResolver'.   The types returned by 'resolve(...)' are incompatible between these types.
+../test-support/live-e2e/live-e2e-harness.ts(1216,7): TS2741 Property '#value' is missing in type 'import("/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-1005-five-red-tests/autobyteus-ts/dist/secrets/secret-value", { with: { "resolution-mode": "im
+Exit: 1
+
+Reproduction on 31d9ebd977 (stdin):
+const ts = require('typescript');
+const path = require('node:path');
+const {execFileSync} = require('node:child_process');
+const config = ts.getParsedCommandLineOfConfigFile('tsconfig.tests.json', {}, ts.sys);
+const harness = '../test-support/live-e2e/live-e2e-harness.ts';
+const baseline = require('./typecheck-baseline.json')[harness];
+console.log('Server tests project, TypeScript', ts.version, 'baseline', baseline);
+for (const name of [harness, 'src/server-runtime.ts']) {
+  console.log(name, 'repository_prisma:', ts.resolveModuleName('repository_prisma', path.resolve(name), config.options, ts.sys).resolvedModule?.resolvedFileName ?? 'NOT RESOLVED');
+}
+const host = ts.createCompilerHost(config.options);
+const file = path.resolve(harness);
+const read = host.readFile;
+const base = execFileSync('git',['show','be85b9788c:test-support/live-e2e/live-e2e-harness.ts'], {encoding:'utf8'});
+for (const [label,source] of [['be85b9788c', base], ['HEAD', read(file)]]) {
+  host.readFile = (name) => path.resolve(name) === file ? source : read(name);
+  const program = ts.createProgram([file], config.options, host);
+  const target = program.getSourceFile(file);
+  const diagnostics = program.getSemanticDiagnostics(target);
+  console.log(label, 'harness diagnostics:', diagnostics.length);
+  for (const e of diagnostics) {
+    const {line, character} = target.getLineAndCharacterOfPosition(e.start);
+    console.log(harness+'('+(line+1)+','+(character+1)+'): TS'+e.code, ts.flattenDiagnosticMessageText(e.messageText,' ').slice(0,200));
+  }
+  if (diagnostics.length !== baseline) process.exitCode = 1;
+}
