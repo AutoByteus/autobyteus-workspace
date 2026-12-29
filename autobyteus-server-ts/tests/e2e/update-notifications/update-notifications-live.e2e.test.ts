@@ -99,8 +99,8 @@ describe("Update notifications and automatic updates at the real server boundary
   const skillRow = async () => (await gql(docs.GET_SKILL_SOURCES!)).skillSources.find((row: any) => row.sourceId === skillSourceId);
   const since = (mark: number) => requests.slice(mark);
   const describeRequests = (list: GitHubRequest[]) => list.map((entry) => `${entry.method} ${entry.url}`);
-  const until = async (check: () => Promise<boolean> | boolean, label: string, timeoutMs = 15_000) => {
-    const started = Date.now();
+  const until = async (check: () => Promise<boolean> | boolean, label: string) => {
+    const started = Date.now(), timeoutMs = 15_000;
     while (!(await check())) {
       if (Date.now() - started > timeoutMs) throw new Error(`${label}: not met within ${timeoutMs} ms`);
       await new Promise((resolve) => setTimeout(resolve, 25));

@@ -113,8 +113,8 @@ describe("Personal settings of package definitions at the real server boundary (
   const packageRow = async () => (await gql(docs.GET_AGENT_PACKAGES!)).agentPackages.find((row: Rec) => row.packageId === packageId);
   const notification = async () => (await gql(docs.GET_UPDATE_NOTIFICATIONS!)).updateNotifications.find((row: Rec) => row.kind === "AGENT_PACKAGE");
   const since = (mark: number) => requests.slice(mark).map((entry) => `${entry.method} ${entry.url} → ${entry.answered}`);
-  const until = async (check: () => Promise<boolean> | boolean, label: string, timeoutMs = 20_000) => {
-    const started = Date.now();
+  const until = async (check: () => Promise<boolean> | boolean, label: string) => {
+    const started = Date.now(), timeoutMs = 20_000;
     while (!(await check())) {
       if (Date.now() - started > timeoutMs) throw new Error(`${label}: not met within ${timeoutMs} ms`);
       await new Promise((resolve) => setTimeout(resolve, 25));

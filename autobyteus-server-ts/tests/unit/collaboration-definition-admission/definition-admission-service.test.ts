@@ -20,9 +20,9 @@ const temporaryRoot = async (): Promise<string> => {
   return root;
 };
 const markdown = (subject: 'team' | 'org', name: string): string => `---\nname: ${name}\ndescription: Test\n---\n\n${subject} instructions`;
-const teamConfig = (agentId = 'agent-1') => ({
+const teamConfig = () => ({
   coordinatorMemberName: 'coordinator',
-  members: [{ memberName: 'coordinator', ref: agentId, refScope: 'shared' }],
+  members: [{ memberName: 'coordinator', ref: 'agent-1', refScope: 'shared' }],
   handoffs: [], avatarUrl: null, defaultLaunchConfig: null,
 });
 const orgConfig = (teamId = 'team-1', refScope = 'shared') => ({
@@ -36,9 +36,9 @@ const writePackage = async (root: string, family: 'agent-teams' | 'agent-orgs', 
   await fs.writeFile(path.join(packagePath, family === 'agent-teams' ? 'team-config.json' : 'org-config.json'), JSON.stringify(config));
   return packagePath;
 };
-const writeAgent = async (root: string, id = 'agent-1'): Promise<void> => {
-  await fs.mkdir(path.join(root, 'agents', id), { recursive: true });
-  await fs.writeFile(path.join(root, 'agents', id, 'agent.md'), `---\nname: ${id}\ndescription: Test\n---\n\nAct.`);
+const writeAgent = async (root: string): Promise<void> => {
+  await fs.mkdir(path.join(root, 'agents', 'agent-1'), { recursive: true });
+  await fs.writeFile(path.join(root, 'agents', 'agent-1', 'agent.md'), '---\nname: agent-1\ndescription: Test\n---\n\nAct.');
 };
 
 /** Admission over real agent package definitions of the given package roots (the first is the default package). */

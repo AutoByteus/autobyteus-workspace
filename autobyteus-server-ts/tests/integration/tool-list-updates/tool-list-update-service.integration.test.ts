@@ -206,7 +206,7 @@ const createAgentRun = (input: {
     await vi.waitFor(() => expect(run.getStatusSnapshot().status).not.toBe("running"));
   };
   const notices = () => published.filter((value) => value.eventType === AgentRunEventType.SYSTEM_TASK_NOTIFICATION);
-  return { run, dispatchUserInput, published, sent, send, endTurn, notices };
+  return { run, send, endTurn, notices };
 };
 
 const readRecord = async (memoryDir: string) =>
@@ -635,7 +635,7 @@ describe("ToolListUpdateService and configured MCP tool changes (autobyteus-741)
       world.gates.set(definitionId, new Promise<void>((resolve) => { release = resolve; }));
       return () => { world.gates.delete(definitionId); release(); };
     };
-    return { ...world, configuredMcpTools, isAvailable, finishStartupLoad, holdReads };
+    return { ...world, isAvailable, finishStartupLoad, holdReads };
   };
 
   const writeRecord = async (memoryDir: string, toolNames: string[]) => {
@@ -839,7 +839,7 @@ describe("McpConfigService to running agents: a server disabled or deleted (auto
     });
     world.service.runPublished(agent.run, "new");
     await settle();
-    return { mcp, world, runtime, agent };
+    return { mcp, runtime, agent };
   };
 
   afterEach(() => {

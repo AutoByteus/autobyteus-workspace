@@ -40,8 +40,9 @@ const rev = (n: number) => n.toString(16).padStart(40, "0");
 const USER_PICTURE = "/rest/files/images/avatars-e2e-user.png";
 const ADDRESS = (kind: string, id: string) => new RegExp(`^/rest/definition-avatars/${kind}/${id}\\?v=[0-9a-f]{12}$`);
 
-/** A real `size`×`size` PNG of one colour (synthetic; never a person). */
-const png = (rgb: [number, number, number], size = 32): Buffer => {
+/** A real 32×32 PNG of one colour (synthetic; never a person). */
+const png = (rgb: [number, number, number]): Buffer => {
+  const size = 32;
   const chunk = (type: string, data: Buffer) => {
     const body = Buffer.concat([Buffer.from(type, "ascii"), data]);
     const length = Buffer.alloc(4); length.writeUInt32BE(data.length);

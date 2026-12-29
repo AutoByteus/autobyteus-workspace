@@ -7,7 +7,7 @@ import { DelegatedRunAgentsReader } from "../../../src/run-history/services/dele
 import { RunTreeView } from "../../../src/agent-collaboration/delegation/run-tree-view.js";
 import { studioServicesWith, type StudioServices } from "../../helpers/studio-services.js";
 
-export type E2eStudioApplicationApiServiceOverrides = Partial<StudioServices>;
+type E2eStudioApplicationApiServiceOverrides = Partial<StudioServices>;
 
 /**
  * The two delegation reads the Studio resolvers use since autobyteus-461 (a run view's children, the agents of runs delegated

@@ -12,7 +12,6 @@ import { AgentRunContext } from "../../../src/agent-execution/domain/agent-run-c
 import { AgentRun } from "../../../src/agent-execution/domain/agent-run.js";
 import { AgentRunEventType, type AgentRunEvent } from "../../../src/agent-execution/domain/agent-run-event.js";
 import { inputRowEvents } from "../../../src/agent-execution/input/agent-run-input-rows.js";
-import type { AgentRunActivationKind } from "../../../src/agent-execution/domain/agent-run-lifecycle-observer.js";
 import type { AgentRunInputPreface } from "../../../src/agent-execution/domain/agent-run-input-preface.js";
 import type { AgentRunBackendInputDispatch, AgentRunInputLifecycle } from "../../../src/agent-execution/input/agent-run-input-contract.js";
 import { SKILL_UPDATE_NOTICE_SENDER_ID } from "../../../src/agent-execution/domain/system-task-notification-senders.js";
@@ -124,7 +123,7 @@ const createWorld = async () => {
     await subsystem.service.onDefinitionsChanged();
   };
   return {
-    root, skillsRoot, createSkill, useSkills, install, uninstall, defineAgent, deleteAgent, saveAgent,
+    root, skillsRoot, createSkill, useSkills, install, uninstall, defineAgent, saveAgent,
     subsystem, service: subsystem.service, watches, integrationRunAccess, integrationsBySkill, definitionReads,
     signalListenerCount: () => definitionListeners.size,
     /** An extension's Agent Kit changed, with the skill folders it had before and has now. */
@@ -224,9 +223,8 @@ const createAgentRun = (input: { runId: string; agentDefinitionId: string; memor
 const publish = async (
   world: Awaited<ReturnType<typeof createWorld>>,
   fake: ReturnType<typeof createRun>,
-  kind: AgentRunActivationKind = "new",
 ) => {
-  await runTracked(() => world.service.runPublished(fake.run, kind));
+  await runTracked(() => world.service.runPublished(fake.run, "new"));
   await settle();
 };
 

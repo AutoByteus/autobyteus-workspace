@@ -34,7 +34,7 @@ const write = async (base: string, family: "agent" | "team" | "org", id: string,
   await fs.writeFile(path.join(dir, `${family}-config.json`), JSON.stringify(config));
   return dir;
 };
-const teamConfig = (lead = "worker") => ({ coordinatorMemberName: "lead", members: [{ memberName: "lead", ref: lead, refScope: "team_local" }],
+const teamConfig = () => ({ coordinatorMemberName: "lead", members: [{ memberName: "lead", ref: "worker", refScope: "team_local" }],
   handoffs: [], avatarUrl: null, defaultLaunchConfig: null });
 const agentConfig = { toolNames: [], skillNames: [], defaultLaunchConfig: null };
 
