@@ -1,0 +1,32 @@
+Check: API-07
+Command: the steps of .github/workflows/release-application-sdk.yml job `verify`, in its order, in a fresh `git clone --no-local` (npm publish steps with an empty HOME and no user npmrc)
+Commit: 44337673cf
+Environment: macOS 26 (arm64), Node v22.23.1, pnpm 10.28.2, npm 10.9.8
+Date: 2026-12-29
+
+clone of 44337673cf680ed55996ab0d70cd20b0a20760d9; node_modules/dist folders before install: 0
+STEP hygiene: exit 0 (4s): python3 -I scripts/check_repository_artifact_hygiene.py
+STEP licensing: exit 0 (1s): python3 -I scripts/check_licensing.py
+STEP publish-step: exit 0 (8s): python3 -m unittest scripts/tests/test_application_sdk_release_workflow.py -v
+STEP install: exit 0 (10s): pnpm install --frozen-lockfile
+STEP build-sdk-contracts: exit 0 (2s): pnpm -C autobyteus-application-sdk-contracts build
+STEP build-frontend-sdk: exit 0 (2s): pnpm -C autobyteus-application-frontend-sdk build
+STEP build-backend-sdk: exit 0 (1s): pnpm -C autobyteus-application-backend-sdk build
+STEP build-devkit: exit 0 (1s): pnpm -C autobyteus-application-devkit build
+STEP test-sdk-contracts: exit 0 (2s): pnpm -C autobyteus-application-sdk-contracts test
+STEP test-frontend-sdk: exit 0 (4s): pnpm -C autobyteus-application-frontend-sdk test
+STEP test-backend-sdk: exit 0 (5s): pnpm -C autobyteus-application-backend-sdk test
+STEP test-devkit: exit 0 (42s): pnpm -C autobyteus-application-devkit test
+STEP release-test: exit 0 (4s): node --test scripts/application-sdk/application-sdk-release.test.mjs
+STEP sdk-verify: exit 0 (0s): pnpm application-sdk:verify
+STEP verify-packed: exit 0 (56s): pnpm application-sdk:verify-packed --keep <scratch>/tarballs
+STEP dry-run-autobyteus-application-backend-sdk-0.9.0: exit 0 (0s): npm publish <scratch>/tarballs/autobyteus-application-backend-sdk-0.9.0.tgz --access public --dry-run
+STEP dry-run-autobyteus-application-devkit-0.9.0: exit 0 (1s): npm publish <scratch>/tarballs/autobyteus-application-devkit-0.9.0.tgz --access public --dry-run
+STEP dry-run-autobyteus-application-frontend-sdk-0.9.0: exit 0 (0s): npm publish <scratch>/tarballs/autobyteus-application-frontend-sdk-0.9.0.tgz --access public --dry-run
+STEP dry-run-autobyteus-application-sdk-contracts-0.9.0: exit 0 (0s): npm publish <scratch>/tarballs/autobyteus-application-sdk-contracts-0.9.0.tgz --access public --dry-run
+tracked files changed by the run: 0
+
+== counts
+# pass 116 # fail 0 (frontend SDK)
+# pass 13 # fail 0 (release test)
+# pass 127 # fail 0 (devkit)

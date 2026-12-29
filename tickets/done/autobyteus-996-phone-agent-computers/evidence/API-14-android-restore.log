@@ -1,0 +1,47 @@
+# API-14  Android ends the app in the background with a viewer shown, and brings it back
+# command: node android.mjs <steps> (temporary driver; copy in evidence/API-10-17-harness/)
+# commit: 44337673cf (product code identical to 08f12bb57a)
+# environment: own headless emulator AVD a996 (pixel_7, android-35, emulator-5580), debug APK from this commit; own journey node from this worktree on its own test engine VM; image autobyteus/chrome-vnc@sha256:665ba198007c
+# date: 2026-12-29 (times are UTC)
+# lines are the driver's MARK lines, some cut to the width the run printed
+# look for: "reopened" back none / history 1, one view stream; "after ←" list with streams [] then run; full screen restored, Show controls, list, run
+# 08:17:27 Android Back on the restored page leaves for the node list: the webSocketDebuggerUrl error is the driver finding no page left (screenshot API-14-android-back-on-restored.png)
+# 08:19:14 FAILED is the driver's own third back tap, made when no screen bar was left
+# not listed: a first attempt at 08:13 was invalid (the app had been started by the pairing share intent, so the launcher added a second activity instead of restoring)
+MARK 2026-12-29T08:16:07.470Z run A {"query":{"screen":"run"},"history":2,"back":"entry below","viewer":null,"rows":null,"listText":null,"conversation":true,"runList":true}
+MARK 2026-12-29T08:16:12.311Z ⋮ → Computers {"screen":{"query":{"screen":"desktop"},"history":3,"back":"entry below","viewer":null,"rows":[{"id":"cmp_024d27d9be","text":"A's computer Running · Temporary","h":72},{"id":"cmp_764598298c","text":"A's computer Running · Temporary","h":72},{"id":"cmp_ead00c3bd1","text":"Shop Running","h":72}],"listText":null,"conversation":false,"runList":true},"node":[{"id":"cmp_024d27d9be","state":"ready","owner":"run","name":"A"},{"id":"cmp_ead00c3bd1","state":"ready","owner":"user","name":"Shop"},{"id":"cmp_a2691d9128","state":"ready","owner":"run","name":"B"},{"id":"cmp_764598298c","state":"ready","owner":"run","name":"A"}]}
+MARK 2026-12-29T08:16:15.771Z row T2 {"screen":{"query":{"screen":"desktop","computerId":"cmp_764598298c"},"history":4,"back":"entry below","viewer":{"mode":"view","full":"false","title":"A's computer","status":"Connected · View only","connect":false},"rows":null,"listText":null,"conversation":false,"runList":true},"streams":["view"]}
+MARK 2026-12-29T08:16:16.053Z shot API-14-1-before
+MARK 2026-12-29T08:16:23.249Z ok Android ended the app's process in the background {"pid":"6103","after":"none"}
+MARK 2026-12-29T08:16:34.613Z reopened {"before":{"screen":"desktop","computerId":"cmp_764598298c"},"screen":{"query":{"screen":"desktop","computerId":"cmp_764598298c"},"history":1,"back":"none","viewer":{"mode":"view","full":"false","title":"A's computer","status":"Connected · View only","connect":false},"rows":null,"listText":null,"conversation":false,"runList":true},"streams":["view"],"activity":"org.autobyteus.mobile/.MainActivity"}
+MARK 2026-12-29T08:16:34.897Z shot API-14-2-restored
+MARK 2026-12-29T08:16:34.897Z done openRun=A computers row=T2 shot=API-14-1-before killAndReopen shot=API-14-2-restored
+MARK 2026-12-29T08:16:42.064Z after ← {"screen":{"query":{"screen":"desktop"},"history":1,"back":"none","viewer":null,"rows":[{"id":"cmp_024d27d9be","text":"A's computer Running · Temporary","h":72},{"id":"cmp_764598298c","text":"A's computer Running · Temporary","h":72},{"id":"cmp_ead00c3bd1","text":"Shop Running","h":72}],"listText":null,"conversation":false,"runList":true},"streams":[]}
+MARK 2026-12-29T08:16:42.283Z shot API-14-3-list
+MARK 2026-12-29T08:16:45.453Z after ← {"screen":{"query":{"screen":"run"},"history":1,"back":"none","viewer":null,"rows":null,"listText":null,"conversation":true,"runList":true},"streams":[]}
+MARK 2026-12-29T08:16:45.669Z shot API-14-4-run
+MARK 2026-12-29T08:16:45.669Z done screenBack shot=API-14-3-list screenBack shot=API-14-4-run
+MARK 2026-12-29T08:16:56.313Z ⋮ → Computers {"screen":{"query":{"screen":"desktop"},"history":2,"back":"entry below","viewer":null,"rows":[{"id":"cmp_024d27d9be","text":"A's computer Running · Temporary","h":72},{"id":"cmp_764598298c","text":"A's computer Running · Temporary","h":72},{"id":"cmp_ead00c3bd1","text":"Shop Running","h":72}],"listText":null,"conversation":false,"runList":true},"node":[{"id":"cmp_024d27d9be","state":"ready","owner":"run","name":"A"},{"id":"cmp_ead00c3bd1","state":"ready","owner":"user","name":"Shop"},{"id":"cmp_a2691d9128","state":"ready","owner":"run","name":
+MARK 2026-12-29T08:16:59.900Z row T2 {"screen":{"query":{"screen":"desktop","computerId":"cmp_764598298c"},"history":3,"back":"entry below","viewer":{"mode":"view","full":"false","title":"A's computer","status":"Connected · View only","connect":false},"rows":null,"listText":null,"conversation":false,"runList":true},"streams":["view"]}
+MARK 2026-12-29T08:17:04.911Z full screen {"screen":{"query":{"screen":"desktop","computerId":"cmp_764598298c","full":"1"},"history":4,"back":"entry below","viewer":{"mode":"view","full":"true","title":null,"status":null,"connect":false},"rows":null,"listText":null,"conversation":false,"runList":true},"streams":["view"]}
+MARK 2026-12-29T08:17:05.279Z shot API-14-5-full-before
+MARK 2026-12-29T08:17:12.504Z ok Android ended the app's process in the background {"pid":"6332","after":"none"}
+MARK 2026-12-29T08:17:23.990Z reopened {"before":{"screen":"desktop","computerId":"cmp_764598298c","full":"1"},"screen":{"query":{"screen":"desktop","computerId":"cmp_764598298c","full":"1"},"history":1,"back":"none","viewer":{"mode":"view","full":"true","title":null,"status":null,"connect":false},"rows":null,"listText":null,"conversation":false,"runList":true},"streams":["view"],"activity":"org.autobyteus.mobile/.MainActivity"}
+MARK 2026-12-29T08:17:24.348Z shot API-14-6-full-restored
+MARK 2026-12-29T08:17:27.068Z after Android Back {"screen":"Cannot read properties of undefined (reading 'webSocketDebuggerUrl')","streams":[],"activity":"org.autobyteus.mobile/.MainActivity"}
+MARK 2026-12-29T08:17:27.275Z shot API-14-7-after-back
+MARK 2026-12-29T08:17:27.276Z done computers row=T2 full shot=API-14-5-full-before killAndReopen shot=API-14-6-full-restored back shot=API-14-7-after-back
+MARK 2026-12-29T08:17:56.821Z step facts
+MARK 2026-12-29T08:17:56.928Z facts {"screen":{"query":{},"history":1,"back":"none","viewer":null,"rows":null,"listText":null,"conversation":false,"runList":true},"streams":[],"node":[{"id":"cmp_024d27d9be","state":"ready","owner":"run","name":"A"},{"id":"cmp_ead00c3bd1","state":"ready","owner":"user","name":"Shop"},{"id":"cmp_a2691d9128","state":"ready","owner":"run","name":"B"},{"id":"cmp_764598
+MARK 2026-12-29T08:17:56.929Z done facts
+MARK 2026-12-29T08:18:02.678Z run A {"query":{"screen":"run"},"history":2,"back":"entry below","viewer":null,"rows":null,"listText":null,"conversation":true,"runList":true}
+MARK 2026-12-29T08:18:11.050Z row T2 {"screen":{"query":{"screen":"desktop","computerId":"cmp_764598298c"},"history":4,"back":"entry below","viewer":{"mode":"view","full":"false","title":"A's computer","status":"Connected · View only","connect":false},"rows":null,"listText":null,"conversation":false,"runList":true},"streams":["view"]}
+MARK 2026-12-29T08:18:15.828Z full screen {"screen":{"query":{"screen":"desktop","computerId":"cmp_764598298c","full":"1"},"history":5,"back":"entry below","viewer":{"mode":"view","full":"true","title":null,"status":null,"connect":false},"rows":null,"listText":null,"conversation":false,"runList":true},"streams":["view"]}
+MARK 2026-12-29T08:18:23.044Z ok Android ended the app's process in the background {"pid":"6628","after":"none"}
+MARK 2026-12-29T08:18:34.424Z reopened {"before":{"screen":"desktop","computerId":"cmp_764598298c","full":"1"},"screen":{"query":{"screen":"desktop","computerId":"cmp_764598298c","full":"1"},"history":1,"back":"none","viewer":{"mode":"view","full":"true","title":null,"status":null,"connect":false},"rows":null,"listText":null,"conversation":false,"runList":true},"streams":["view"],"activity":"org.autobyteus.mobile/.Ma
+MARK 2026-12-29T08:18:37.115Z controls shown {"screen":{"query":{"screen":"desktop","computerId":"cmp_764598298c"},"history":1,"back":"none","viewer":{"mode":"view","full":"false","title":"A's computer","status":"Connected · View only","connect":false},"rows":null,"listText":null,"conversation":false,"runList":true},"streams":["view"]}
+MARK 2026-12-29T08:18:37.380Z shot API-14-9-full-restored-controls
+MARK 2026-12-29T08:18:40.572Z after ← {"screen":{"query":{"screen":"desktop"},"history":1,"back":"none","viewer":null,"rows":[{"id":"cmp_024d27d9be","text":"A's computer Running · Temporary","h":72},{"id":"cmp_764598298c","text":"A's computer Running · Temporary","h":72},{"id":"cmp_ead00c3bd1","text":"Shop Running","h":72}],"listText":null,"conversation":false,"runList":true},"streams":[]}
+MARK 2026-12-29T08:18:43.784Z after ← {"screen":{"query":{"screen":"run"},"history":1,"back":"none","viewer":null,"rows":null,"listText":null,"conversation":true,"runList":true},"streams":[]}
+MARK 2026-12-29T08:19:14.225Z FAILED timed out: ← on the screen bar on screen (null)
+MARK 2026-12-29T08:19:14.440Z shot failure

@@ -1,0 +1,20 @@
+--- autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs	2026-12-29 05:56:43
++++ /private/tmp/a996-api/harness/tmp-a996-agy-cli.mjs	2026-12-29 09:09:08
+@@ -326,6 +326,17 @@
+       if (result.isError) throw new Error(`${ToolName} refused`);
+       return result.structuredContent;
+     };
++    // TEMPORARY (autobyteus-996 API/E2E): `TOOL_STEP:{"name","arguments"}` calls that real tool and streams its
++    // call_mcp_tool step with the tool's own output, as AGY streams every MCP call, so the run gets the real card.
++    const toolStep = /TOOL_STEP:(\{.*\})/.exec(content);
++    if (toolStep) {
++      const { name, arguments: toolArguments } = JSON.parse(toolStep[1]);
++      await step(name, toolArguments, 1);
++      const text = "Done.";
++      reply(turns * 10 + 2, text);
++      emit({ event: "result", result: { conversation_id, status: "SUCCESS", response: text } });
++      return;
++    }
+     // autobyteus-771: stream a real delegation and its own-MCP result, including a held launch.
+     const streamed = /DELEGATION_STEP:(\{.*\})/.exec(content);
+     if (streamed) {

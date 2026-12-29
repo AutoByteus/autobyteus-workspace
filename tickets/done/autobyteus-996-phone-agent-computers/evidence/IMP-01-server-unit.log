@@ -1,0 +1,10 @@
+Check: IMP-01
+Command: env -i PATH="$PATH" HOME="$HOME" TMPDIR="$TMPDIR" pnpm -C autobyteus-server-ts exec vitest run tests/unit/node-access tests/unit/computers tests/unit/api/security --no-watch
+Commit: aec0f19ceb
+Environment: macOS 26 (arm64), Node v22.23.1, pnpm 10.28.2
+Date: 2026-12-29
+
+ Test Files  27 passed (27)
+      Tests  285 passed (285)
+   Start at  07:39:48
+   Duration  32.24s (transform 3.83s, setup 1.51s, import 6.29s, tests 21.62s, environment 1ms)

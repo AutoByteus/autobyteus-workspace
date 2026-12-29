@@ -1,0 +1,18 @@
+# API-15  a temporary computer removed by the idle rule, then opened from its card
+# command: node android.mjs <steps> (temporary driver; copy in evidence/API-10-17-harness/)
+# commit: 44337673cf (product code identical to 08f12bb57a)
+# environment: own headless emulator AVD a996 (pixel_7, android-35, emulator-5580), debug APK from this commit; own journey node from this worktree on its own test engine VM; image autobyteus/chrome-vnc@sha256:665ba198007c
+# date: 2026-12-29 (times are UTC)
+# lines are the driver's MARK lines, some cut to the width the run printed
+# the computer cmp_024d27d9be was created just after 08:09 UTC and never used; idle limit unchanged (30 min)
+# look for: list at 08:42:09 without it; "card tapped" ends in a viewer "This computer was removed", connect false; streams []
+MARK 2026-12-29T08:42:09.979Z facts {"screen":{"query":{"screen":"run"},"history":2,"back":"entry below","viewer":null,"rows":null,"listText":null,"conversation":true,"runList":true},"streams":[],"node":[{"id":"cmp_ead00c3bd1","state":"stopped","owner":"user","name":"Shop"},{"id":"cmp_764598298c","state":"ready","owner":"run","name":"A"}]}
+MARK 2026-12-29T08:42:10.250Z shot API-15-1-conversation
+MARK 2026-12-29T08:42:14.031Z card tapped {"sizeDp":"48x27","cards":3,"offsetDp":[0,0],"label":null,"after":{"query":{"screen":"desktop","computerId":"cmp_024d27d9be"},"history":3,"back":"entry below","viewer":{"mode":"view","full":"false","title":"Computers","status":"This computer was removed","connect":false},"rows":null,"listText":null,"conversation":false,"runList":true}}
+MARK 2026-12-29T08:42:19.120Z facts {"screen":{"query":{"screen":"desktop","computerId":"cmp_024d27d9be"},"history":3,"back":"entry below","viewer":{"mode":"view","full":"false","title":"Computers","status":"This computer was removed","connect":false},"rows":null,"listText":null,"conversation":false,"runList":true},"streams":[],"node":[{"id":"cmp_ead00c3bd1","state":"stopped","owner":"user","name":"Shop"},{"id":"cmp_764598298c","state":"ready","owner":"run","name":"A"}]}
+MARK 2026-12-29T08:42:19.335Z shot API-15-2-gone
+MARK 2026-12-29T08:42:19.336Z done facts shot=API-15-1-conversation card=0 sleep=5 facts shot=API-15-2-gone
+
+# node log (the idle rule):
+[2026-12-29T08:40:21.858Z] [INFO] [computers] Computer cmp_024d27d9be was not used for 30 minutes.
+[2026-12-29T08:42:21.861Z] [INFO] [computers] Computer cmp_764598298c was not used for 30 minutes.

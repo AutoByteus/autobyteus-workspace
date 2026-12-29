@@ -1,0 +1,14 @@
+Check: IMP-03
+Command: git show aae0b37b50:…/phone-permissions.ts over the source, then: env -i PATH="$PATH" HOME="$HOME" TMPDIR="$TMPDIR" pnpm -C autobyteus-server-ts exec vitest run tests/e2e/node-access/phone-computers-access.e2e.test.ts --no-watch
+Commit: mutation of the tree committed as aec0f19ceb (phone list as at aae0b37b50); restored after
+Environment: macOS 26 (arm64), Node v22.23.1, pnpm 10.28.2
+Date: 2026-12-29
+
+     × NAS-68 NAS-69 NAS-77 a paired phone reads the computers list, reaches Start and watches a computer's screen 26ms
+     × NAS-69 removing the phone ends its computer screen and refuses its next request; another phone's stays 31ms
+     × NAS-69 turning Phone Access off ends a phone's computer screen and refuses its next request 14ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected { status: 403, body: { …(3) } } to deeply equal { status: 200, body: { …(3) } }
+- Expected
++ Received
+ Test Files  1 failed (1)

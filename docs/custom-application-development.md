@@ -1006,7 +1006,10 @@ page and backend. Unlike the other two samples it is AGPL-3.0-only ([`LICENSING.
   screen.close(); // your own close does not call onEnded
   ```
 
-  Show a `ready` computer. `not-available`: not ready, removed, or not your application's. `too-many-screens`:
+  Show a `ready` computer. `not-available`: AutoByteus will not show it (not ready, removed, or not your application's)
+  and this screen never showed it. `removed`: it was removed, also when AutoByteus refuses a computer this screen had
+  shown, since a computer only goes from ready to removed (on a phone the screen counts as having shown it once
+  AutoByteus's viewer of it closed). `too-many-screens`:
   AutoByteus shows 4 screens at a time, Studio's own included. `connection-failed`: anything else, also an AutoByteus
   without computers for applications. A mode switch reconnects.
 - **On a paired phone** the page's picture is too small to work in, so AutoByteus shows the computer in its own viewer,

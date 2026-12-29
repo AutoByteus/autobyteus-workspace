@@ -1,0 +1,31 @@
+# API-10..API-17  every desktop stream the node opened during the Android journeys
+# command: node android.mjs <steps> (temporary driver; copy in evidence/API-10-17-harness/)
+# commit: 44337673cf (product code identical to 08f12bb57a)
+# environment: own headless emulator AVD a996 (pixel_7, android-35, emulator-5580), debug APK from this commit; own journey node from this worktree on its own test engine VM; image autobyteus/chrome-vnc@sha256:665ba198007c
+# date: 2026-12-29 (times are UTC)
+# lines are the driver's MARK lines, some cut to the width the run printed
+streams: 24 | still open: 0 | view: 22 | control: 2
+2026-12-29T08:09:58.551Z 2026-12-29T08:10:04.490Z view | phone or other viewer
+2026-12-29T08:10:04.514Z 2026-12-29T08:10:17.331Z control | phone or other viewer
+2026-12-29T08:10:39.402Z 2026-12-29T08:10:42.864Z view | phone or other viewer
+2026-12-29T08:10:46.209Z 2026-12-29T08:10:49.469Z view | phone or other viewer
+2026-12-29T08:10:52.788Z 2026-12-29T08:10:56.197Z view | phone or other viewer
+2026-12-29T08:10:59.589Z 2026-12-29T08:11:02.669Z view | phone or other viewer
+2026-12-29T08:11:06.023Z 2026-12-29T08:11:09.218Z view | phone or other viewer
+2026-12-29T08:12:00.008Z 2026-12-29T08:12:03.567Z view | phone or other viewer
+2026-12-29T08:12:03.574Z 2026-12-29T08:12:14.447Z control | phone or other viewer
+2026-12-29T08:13:33.961Z 2026-12-29T08:13:38.113Z view | phone or other viewer
+2026-12-29T08:16:13.009Z 2026-12-29T08:16:16.967Z view | phone or other viewer
+2026-12-29T08:16:26.465Z 2026-12-29T08:16:39.590Z view | phone or other viewer
+2026-12-29T08:16:57.041Z 2026-12-29T08:17:06.374Z view | phone or other viewer
+2026-12-29T08:17:16.540Z 2026-12-29T08:17:24.556Z view | phone or other viewer
+2026-12-29T08:18:08.303Z 2026-12-29T08:18:16.917Z view | phone or other viewer
+2026-12-29T08:18:26.463Z 2026-12-29T08:18:38.084Z view | phone or other viewer
+2026-12-29T08:21:35.567Z 2026-12-29T08:21:40.031Z view | application page
+2026-12-29T08:21:40.063Z 2026-12-29T08:21:47.844Z view | application page
+2026-12-29T08:21:53.291Z 2026-12-29T08:21:53.297Z view | application page
+2026-12-29T08:23:19.131Z 2026-12-29T08:23:22.089Z view | phone or other viewer
+2026-12-29T08:24:24.981Z 2026-12-29T08:24:28.696Z view | phone or other viewer
+2026-12-29T08:24:45.283Z 2026-12-29T08:24:48.353Z view | phone or other viewer
+2026-12-29T08:42:11.025Z 2026-12-29T08:42:11.028Z view | phone or other viewer
+2026-12-29T08:43:13.726Z 2026-12-29T08:43:31.848Z view | phone or other viewer

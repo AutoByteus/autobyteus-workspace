@@ -1,0 +1,13 @@
+# API-13  Start on the stopped kept computer while four computers are running
+# command: node android.mjs <steps> (temporary driver; copy in evidence/API-10-17-harness/)
+# commit: 44337673cf (product code identical to 08f12bb57a)
+# environment: own headless emulator AVD a996 (pixel_7, android-35, emulator-5580), debug APK from this commit; own journey node from this worktree on its own test engine VM; image autobyteus/chrome-vnc@sha256:665ba198007c
+# date: 2026-12-29 (times are UTC)
+# lines are the driver's MARK lines, some cut to the width the run printed
+# Shop (cmp_ead00c3bd1) was stopped by the idle rule; run B's agent then created four computers
+# look for: "note under K" = the desktop's message; Shop stays stopped
+MARK 2026-12-29T08:42:52.016Z just after Start K {"query":{"screen":"desktop"},"history":3,"back":"entry below","viewer":null,"rows":[{"id":"cmp_ead00c3bd1","text":"Shop Stopped 4 computers are running, the most at a time. Stop one first. Start","h":116}],"listText":null,"conversation":false,"runList":true}
+MARK 2026-12-29T08:42:52.196Z note under K {"note":"4 computers are running, the most at a time. Stop one first.","screen":{"query":{"screen":"desktop"},"history":3,"back":"entry below","viewer":null,"rows":[{"id":"cmp_ead00c3bd1","text":"Shop Stopped 4 computers are running, the most at a time. Stop one first. Start","h":116}],"listText":null,"conversation":false,"runList":true},"node":[{"id":"cmp_ead00c3bd1","state":"stopped","owner":"user","name":"Shop"},{"id":"cmp_e723692c9a","state":"ready","owner":"run","name":"B"},{"id":"cmp_2e373546c4","state":"ready","owner":"run","name":"B"},{"id":"cmp_cd809b4424","state":"ready","owner":"run","name":"B"},{"id":"cmp_93ca47a965","state":"ready","owner":"run","name":"B"}]}
+MARK 2026-12-29T08:42:52.426Z shot API-13-1-four-running
+MARK 2026-12-29T08:43:00.530Z facts {"screen":{"query":{"screen":"desktop"},"history":3,"back":"entry below","viewer":null,"rows":[{"id":"cmp_ead00c3bd1","text":"Shop Stopped 4 computers are running, the most at a time. Stop one first. Start","h":116}],"listText":null,"conversation":false,"runList":true},"streams":[],"node":[{"id":"cmp_ead00c3bd1","state":"stopped","owner":"user","name":"Shop"},{"id":"cmp_e723692c9a","state":"ready","owner":"run","name":"B"},{"id":"cmp_2e373546c4","state":"ready","owner":"run","name":"B"},{"id":"cmp_cd809b4424","state":"ready","owner":"run","name":"B"},{"id":"cmp_93ca47a965","state":"ready","owner":"run","name":"B"}]}
+MARK 2026-12-29T08:43:00.530Z done start=K note=K shot=API-13-1-four-running sleep=8 facts
