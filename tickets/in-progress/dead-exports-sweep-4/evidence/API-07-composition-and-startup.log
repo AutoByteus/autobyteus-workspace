@@ -1,0 +1,579 @@
+# API-07
+# command: cd autobyteus-server-ts && vitest run tests/unit/compositions tests/unit/server-lifecycle tests/unit/startup/server-lifecycle tests/e2e/startup
+# commit: c40c68caa1 (no file outside tickets/ changed since d90c7f040b); base: 7c1708ef9f
+# environment: Linux 6.12.54-linuxkit, node v22.23.5, scratch HOME under env -i; worktree dead-exports-sweep-4
+# date: 2026-12-29 (UTC)
+# look for: 'Test Files  22 passed (22)' and 'Tests  76 passed (76)'
+
+
+ RUN  v4.1.12 /home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-4/autobyteus-server-ts
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-4/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+Applying migration `20261223120000_token_usage_runtime_models`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+  └─ 20261223120000_token_usage_runtime_models/
+    └─ migration.sql
+
+ ✓ tests/unit/compositions/live-agent-root-of.test.ts > liveAgentRootOf (Model Routing: switch an agent in place) > reports only committed switches (switched), for both routes 2ms
+ ✓ tests/unit/compositions/live-agent-root-of.test.ts > liveAgentRootOf (Model Routing: switch an agent in place) > reports only committed switches (switched_not_posted), for both routes 0ms
+ ✓ tests/unit/compositions/live-agent-root-of.test.ts > liveAgentRootOf (Model Routing: switch an agent in place) > reports only committed switches (not_quiet), for both routes 0ms
+ ✓ tests/unit/compositions/live-agent-root-of.test.ts > liveAgentRootOf (Model Routing: switch an agent in place) > reports only committed switches (already_switched), for both routes 0ms
+ ✓ tests/unit/compositions/live-agent-root-of.test.ts > liveAgentRootOf (Model Routing: switch an agent in place) > reports only committed switches (failed), for both routes 0ms
+ ✓ tests/unit/compositions/live-agent-root-of.test.ts > liveAgentRootOf (Model Routing: switch an agent in place) > a standalone agent root reports the switch without a second post 1ms
+ ✓ tests/unit/compositions/live-agent-root-of.test.ts > liveAgentRootOf (Model Routing: switch an agent in place) > a Team root switches the member through the root 0ms
+ ✓ tests/unit/compositions/live-agent-root-of.test.ts > liveAgentRootOf (Model Routing: switch an agent in place) > an Org container is no live agent root (its units are roots of their own) 0ms
+ ✓ tests/unit/compositions/live-agent-root-of.test.ts > agentInputTargetOf > a standalone agent root > binds its own agent to the stored folder, before the agent is ready; posts the notice as an input shown as a notice, in the root's own gate 1ms
+ ✓ tests/unit/compositions/live-agent-root-of.test.ts > agentInputTargetOf > a standalone agent root > says why a notice was not taken: the agent's refusal, the root's refusal, or the admission's 0ms
+ ✓ tests/unit/compositions/live-agent-root-of.test.ts > agentInputTargetOf > a standalone agent root > switches through the root 0ms
+ ✓ tests/unit/compositions/live-agent-root-of.test.ts > agentInputTargetOf > a standalone agent root > binds no other agent, and none whose run has no stored folder 0ms
+ ✓ tests/unit/compositions/live-agent-root-of.test.ts > agentInputTargetOf > a Team root > binds the member it places, in the member's own folder, and posts it a `post_message` command 0ms
+ ✓ tests/unit/compositions/live-agent-root-of.test.ts > agentInputTargetOf > a Team root > says why a member did not take it, and switches the member through the root 0ms
+ ✓ tests/unit/compositions/live-agent-root-of.test.ts > LiveAgentRoots.switchAgentRuntime > switches through the live root that holds the agent 0ms
+ ✓ tests/unit/compositions/live-agent-root-of.test.ts > LiveAgentRoots.switchAgentRuntime > a run no live root holds, or a root that cannot switch, is not switched 0ms
+ ✓ tests/unit/compositions/live-agent-root-of.test.ts > LiveAgentRoots.switchAgentRuntime > autobyteus-498: stops an agent through the root that holds it, answers null for one no root holds, and no for a root that cannot 0ms
+stdout | tests/unit/compositions/update-notifications-composition.test.ts
+AgentFactory (Singleton) initialized.
+
+ ✓ tests/unit/compositions/update-notifications-composition.test.ts > composeUpdateNotifications > reconciles when an owner announces a change, runs the pass through the owners, and closes cleanly 7ms
+ ✓ tests/unit/compositions/update-notifications-composition.test.ts > composeUpdateNotifications > autobyteus-344 C-8: includes agent runtimes where the node checks them (the policy's checksAgentRuntimes), not elsewhere 2ms
+ ✓ tests/unit/compositions/update-notifications-composition.test.ts > composeUpdateNotifications > leaves agent runtimes out where the node does not check them, e.g. user installs off the desktop (AR-005) 1ms
+ ✓ tests/unit/compositions/update-notifications-composition.test.ts > composeUpdateNotifications > a failing reconcile is logged and never reaches the source owner 55ms
+stdout | tests/unit/startup/server-lifecycle/agent-tool-loader.test.ts > AgentToolRegistryReadiness > registers Core first, server units next, and Search last with ordered results
+Registered required tool unit: Core Tools
+
+stdout | tests/unit/startup/server-lifecycle/agent-tool-loader.test.ts > AgentToolRegistryReadiness > registers Core first, server units next, and Search last with ordered results
+Registered required tool unit: Project Task Tools
+Registered required tool unit: Memory Tools
+Registered required tool unit: Browser Tools
+Registered required tool unit: Task Delegation Tools
+Registered required tool unit: Delegated Agent Tools
+Registered required tool unit: Agent Communication Tools
+Registered required tool unit: Agent Discovery Tools
+Registered required tool unit: Agent Runtime Tools
+Registered required tool unit: Published Artifact Tools
+Registered required tool unit: Media Tools
+
+stdout | tests/unit/startup/server-lifecycle/agent-tool-loader.test.ts > AgentToolRegistryReadiness > registers Core first, server units next, and Search last with ordered results
+Registered required tool unit: Search Tools
+
+stdout | tests/unit/startup/server-lifecycle/agent-tool-loader.test.ts > AgentToolRegistryReadiness > memoizes concurrent and repeated registration to one sticky result
+Registered required tool unit: Core Tools
+
+stdout | tests/unit/startup/server-lifecycle/agent-tool-loader.test.ts > AgentToolRegistryReadiness > memoizes concurrent and repeated registration to one sticky result
+Registered required tool unit: Project Task Tools
+Registered required tool unit: Memory Tools
+Registered required tool unit: Browser Tools
+Registered required tool unit: Task Delegation Tools
+Registered required tool unit: Delegated Agent Tools
+Registered required tool unit: Agent Communication Tools
+Registered required tool unit: Agent Discovery Tools
+Registered required tool unit: Agent Runtime Tools
+Registered required tool unit: Published Artifact Tools
+Registered required tool unit: Media Tools
+
+stdout | tests/unit/startup/server-lifecycle/agent-tool-loader.test.ts > AgentToolRegistryReadiness > memoizes concurrent and repeated registration to one sticky result
+Registered required tool unit: Search Tools
+
+stdout | tests/unit/startup/server-lifecycle/agent-tool-loader.test.ts > AgentToolRegistryReadiness > names a server registrar failure, never starts Search, and never retries
+Registered required tool unit: Core Tools
+
+stdout | tests/unit/startup/server-lifecycle/agent-tool-loader.test.ts > AgentToolRegistryReadiness > names a server registrar failure, never starts Search, and never retries
+Registered required tool unit: Project Task Tools
+Registered required tool unit: Memory Tools
+Registered required tool unit: Browser Tools
+Registered required tool unit: Delegated Agent Tools
+Registered required tool unit: Agent Communication Tools
+Registered required tool unit: Agent Discovery Tools
+Registered required tool unit: Agent Runtime Tools
+Registered required tool unit: Published Artifact Tools
+Registered required tool unit: Media Tools
+
+stderr | tests/unit/startup/server-lifecycle/agent-tool-loader.test.ts > AgentToolRegistryReadiness > names a server registrar failure, never starts Search, and never retries
+Required agent tool readiness failed. AggregateError: Required server-owned tool registration failed.
+    at AgentToolRegistryReadiness.registerOnce (/home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-4/autobyteus-server-ts/src/startup/agent-tool-loader.ts:172:15)
+    at processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at /home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-4/autobyteus-server-ts/tests/unit/startup/server-lifecycle/agent-tool-loader.test.ts:102:5
+    at file:///home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-4/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20 {
+  [errors]: [
+    Error: Required tool unit 'Task Delegation Tools' registration failed: Error: delegation registry unavailable
+        at loadUnit (/home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-4/autobyteus-server-ts/src/startup/agent-tool-loader.ts:138:11)
+        at processTicksAndRejections (node:internal/process/task_queues:103:5)
+        ... 3 lines matching cause stack trace ...
+        at file:///home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-4/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20 {
+      [cause]: Error: delegation registry unavailable
+          at Object.onRegister (/home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-4/autobyteus-server-ts/tests/unit/startup/server-lifecycle/agent-tool-loader.test.ts:96:46)
+          at registerTaskDelegationTools (/home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-4/autobyteus-server-ts/tests/unit/startup/server-lifecycle/agent-tool-loader.test.ts:36:21)
+          at loadUnit (/home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-4/autobyteus-server-ts/src/startup/agent-tool-loader.ts:136:11)
+          at processTicksAndRejections (node:internal/process/task_queues:103:5)
+          at async Promise.allSettled (index 3)
+          at AgentToolRegistryReadiness.registerOnce (/home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-4/autobyteus-server-ts/src/startup/agent-tool-loader.ts:163:24)
+          at /home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-4/autobyteus-server-ts/tests/unit/startup/server-lifecycle/agent-tool-loader.test.ts:102:5
+          at file:///home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-4/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20
+    }
+  ]
+}
+
+stdout | tests/unit/startup/server-lifecycle/agent-tool-loader.test.ts > AgentToolRegistryReadiness > names a missing registrar export and blocks Search
+Registered required tool unit: Core Tools
+
+stdout | tests/unit/startup/server-lifecycle/agent-tool-loader.test.ts > AgentToolRegistryReadiness > names a missing registrar export and blocks Search
+Registered required tool unit: Project Task Tools
+Registered required tool unit: Memory Tools
+Registered required tool unit: Browser Tools
+Registered required tool unit: Task Delegation Tools
+Registered required tool unit: Delegated Agent Tools
+Registered required tool unit: Agent Communication Tools
+Registered required tool unit: Agent Discovery Tools
+Registered required tool unit: Agent Runtime Tools
+Registered required tool unit: Published Artifact Tools
+
+stderr | tests/unit/startup/server-lifecycle/agent-tool-loader.test.ts > AgentToolRegistryReadiness > names a missing registrar export and blocks Search
+Required agent tool readiness failed. AggregateError: Required server-owned tool registration failed.
+    at AgentToolRegistryReadiness.registerOnce (/home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-4/autobyteus-server-ts/src/startup/agent-tool-loader.ts:172:15)
+    at processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at /home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-4/autobyteus-server-ts/tests/unit/startup/server-lifecycle/agent-tool-loader.test.ts:119:21
+    at file:///home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-4/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20 {
+  [errors]: [
+    Error: Required tool unit 'Media Tools' is missing export 'registerMediaTools'.
+        at loadUnit (/home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-4/autobyteus-server-ts/src/startup/agent-tool-loader.ts:131:11)
+        at processTicksAndRejections (node:internal/process/task_queues:103:5)
+        at async Promise.allSettled (index 9)
+        at AgentToolRegistryReadiness.registerOnce (/home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-4/autobyteus-server-ts/src/startup/agent-tool-loader.ts:163:24)
+        at /home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-4/autobyteus-server-ts/tests/unit/startup/server-lifecycle/agent-tool-loader.test.ts:119:21
+        at file:///home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-4/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20
+  ]
+}
+
+stderr | tests/unit/startup/server-lifecycle/agent-tool-loader.test.ts > AgentToolRegistryReadiness > names a module-load failure and retains the rejected memoized promise
+Required agent tool readiness failed. Error: Required tool unit 'Core Tools' could not load 'autobyteus-ts/tools/register-tools.js': Error: core module unavailable
+    at loadUnit (/home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-4/autobyteus-server-ts/src/startup/agent-tool-loader.ts:124:11)
+    at processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at AgentToolRegistryReadiness.registerOnce (/home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-4/autobyteus-server-ts/src/startup/agent-tool-loader.ts:162:20) {
+  [cause]: Error: core module unavailable
+      at /home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-4/autobyteus-server-ts/tests/unit/startup/server-lifecycle/agent-tool-loader.test.ts:31:45
+      at Mock (file:///home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-4/node_modules/.pnpm/@vitest+spy@4.1.12/node_modules/@vitest/spy/dist/index.js:332:34)
+      at loadUnit (/home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-4/autobyteus-server-ts/src/startup/agent-tool-loader.ts:122:20)
+      at AgentToolRegistryReadiness.registerOnce (/home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-4/autobyteus-server-ts/src/startup/agent-tool-loader.ts:162:26)
+      at AgentToolRegistryReadiness.registerRequiredGroups (/home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-4/autobyteus-server-ts/src/startup/agent-tool-loader.ts:156:32)
+      at /home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-4/autobyteus-server-ts/tests/unit/startup/server-lifecycle/agent-tool-loader.test.ts:134:31
+      at file:///home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-4/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11
+      at file:///home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-4/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26
+      at file:///home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-4/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20
+      at new Promise (<anonymous>)
+}
+
+ ✓ tests/unit/startup/server-lifecycle/agent-tool-loader.test.ts > AgentToolRegistryReadiness > registers Core first, server units next, and Search last with ordered results 3ms
+ ✓ tests/unit/startup/server-lifecycle/agent-tool-loader.test.ts > AgentToolRegistryReadiness > memoizes concurrent and repeated registration to one sticky result 1ms
+ ✓ tests/unit/startup/server-lifecycle/agent-tool-loader.test.ts > AgentToolRegistryReadiness > names a server registrar failure, never starts Search, and never retries 5ms
+ ✓ tests/unit/startup/server-lifecycle/agent-tool-loader.test.ts > AgentToolRegistryReadiness > names a missing registrar export and blocks Search 1ms
+ ✓ tests/unit/startup/server-lifecycle/agent-tool-loader.test.ts > AgentToolRegistryReadiness > names a module-load failure and retains the rejected memoized promise 1ms
+stdout | tests/unit/compositions/required-host-owners.test.ts
+AgentFactory (Singleton) initialized.
+
+(node:18798) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/unit/compositions/required-host-owners.test.ts > required host owners > reports missing Studio runtime composition for both the picker and a usage-limit reset 3ms
+ ✓ tests/unit/compositions/required-host-owners.test.ts > required host owners > the run supervisor names a missing remoteChannel or peerDiscovery 1ms
+ ✓ tests/unit/compositions/required-host-owners.test.ts > required host owners > the Agent Tools MCP host and its catalog need the host's discovery and adapters 0ms
+ ✓ tests/unit/compositions/required-host-owners.test.ts > required host owners > AgentRunService needs its standalone runs and its routing ports 1ms
+ ✓ tests/unit/compositions/required-host-owners.test.ts > required host owners > TeamRunService needs its routing ports (autobyteus-80 SR-006) 0ms
+ ✓ tests/unit/compositions/required-host-owners.test.ts > required host owners > the Task service is the composition's: asked before it, it fails instead of answering unbound 0ms
+ ✓ tests/unit/compositions/required-host-owners.test.ts > required host owners > a host without remote collaboration answers the discovery tools with the 'turned off' refusal 1ms
+ ✓ tests/unit/compositions/run-status-agents.test.ts > createRunStatusAgentsOf (SR-013) > a stopped Org lists its units' agents, each with its unit run's folder, without asking the delegation census 19ms
+ ✓ tests/unit/compositions/run-status-agents.test.ts > createRunStatusAgentsOf (SR-013) > a Team's and an agent run's list stay the census's, with their own folders; a folder that cannot be listed is told, never fatal 13ms
+ ✓ tests/unit/compositions/run-status-agents.test.ts > createRunStatusAgentsOf (SR-013) > through the status service: a stopped Org whose unit's latest turn failed reads offline with the flag on that unit's agent and on the Org 15ms
+ ✓ tests/unit/compositions/failed-turn-continuation-composition.test.ts > composeFailedTurnContinuation > a standalone run's agent is bound to its run folder, through the root the manager resolved (not ready yet) 11ms
+ ✓ tests/unit/compositions/failed-turn-continuation-composition.test.ts > composeFailedTurnContinuation > a run with no record, or one no root holds, is not continuable and nothing is claimed 9ms
+ ✓ tests/unit/compositions/failed-turn-continuation-composition.test.ts > composeFailedTurnContinuation > an Org agent unit's root is bound to its run folder; a Team root's member to the root's placement 4ms
+(node:18830) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/e2e/startup/data-folder-state-locations.e2e.test.ts > a built server's state locations come only from its data folder > ignores DATABASE_URL, AUTOBYTEUS_MEMORY_DIR and AUTOBYTEUS_LOG_DIR from its environment and its .env 5266ms
+stdout | tests/unit/compositions/studio-preclose-order.test.ts
+AgentFactory (Singleton) initialized.
+
+(node:18922) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/unit/compositions/studio-preclose-order.test.ts > studio server preClose order > drains commands and WebSockets before clients, then closes pending HTTPS handovers
+Platform detection: Windows=false
+App root directory: /home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-4/autobyteus-server-ts
+App data directory: /home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-4/autobyteus-server-ts/tests/.tmp/server-data
+Custom app data directory set to: /var/tmp/api152/tmp/studio-preclose-order-YlMeEi
+Updated config file path to /var/tmp/api152/tmp/studio-preclose-order-YlMeEi/.env
+Loading environment from: /var/tmp/api152/tmp/studio-preclose-order-YlMeEi/.env
+◇ injected env (2) from ../../../../../../../var/tmp/api152/tmp/studio-preclose-order-YlMeEi/.env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-4/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-4/autobyteus-server-ts
+APP DATA DIRECTORY: /var/tmp/api152/tmp/studio-preclose-order-YlMeEi
+DB DIRECTORY: /var/tmp/api152/tmp/studio-preclose-order-YlMeEi/db
+LOGS DIRECTORY: /var/tmp/api152/tmp/studio-preclose-order-YlMeEi/logs
+DOWNLOAD DIRECTORY: /var/tmp/api152/tmp/studio-preclose-order-YlMeEi/download
+MEMORY DIRECTORY: /var/tmp/api152/tmp/studio-preclose-order-YlMeEi/memory
+============================================================
+Initialized server settings service with 43 predefined settings
+
+stdout | tests/unit/compositions/studio-preclose-order.test.ts > studio server preClose order > drains commands and WebSockets before clients, then closes pending HTTPS handovers
+CachedMcpServerConfigProvider initialized with a full in-memory cache strategy.
+AgentRunManager initialized.
+
+ ✓ tests/unit/compositions/studio-preclose-order.test.ts > studio server preClose order > drains commands and WebSockets before clients, then closes pending HTTPS handovers 305ms
+ ✓ tests/unit/compositions/run-failure-facts.test.ts > run failure facts use the same execution root as Continue > reads a task agent's own run folder, not its delegator's; ownership comes from the live run when present 9ms
+ ✓ tests/unit/compositions/run-failure-facts.test.ts > run failure facts use the same execution root as Continue > looks up the exact Team or Org root and member, including stopped application Teams 2ms
+stdout | tests/unit/compositions/studio-application-profile-order.test.ts
+AgentFactory (Singleton) initialized.
+
+(node:18953) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/unit/compositions/studio-application-profile-order.test.ts > studio Application profile order (autobyteus-80 UC-014, AR-013) > attaches the profile in the build, before binding recovery, and detaches it after the platform stopped
+Platform detection: Windows=false
+App root directory: /home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-4/autobyteus-server-ts
+App data directory: /home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-4/autobyteus-server-ts/tests/.tmp/server-data
+Custom app data directory set to: /var/tmp/api152/tmp/studio-application-profile-9P81sO
+Updated config file path to /var/tmp/api152/tmp/studio-application-profile-9P81sO/.env
+Loading environment from: /var/tmp/api152/tmp/studio-application-profile-9P81sO/.env
+◇ injected env (2) from ../../../../../../../var/tmp/api152/tmp/studio-application-profile-9P81sO/.env // tip: ◈ encrypted .env [www.dotenvx.com]
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-4/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-4/autobyteus-server-ts
+APP DATA DIRECTORY: /var/tmp/api152/tmp/studio-application-profile-9P81sO
+DB DIRECTORY: /var/tmp/api152/tmp/studio-application-profile-9P81sO/db
+LOGS DIRECTORY: /var/tmp/api152/tmp/studio-application-profile-9P81sO/logs
+DOWNLOAD DIRECTORY: /var/tmp/api152/tmp/studio-application-profile-9P81sO/download
+MEMORY DIRECTORY: /var/tmp/api152/tmp/studio-application-profile-9P81sO/memory
+============================================================
+Initialized server settings service with 43 predefined settings
+
+stdout | tests/unit/compositions/studio-application-profile-order.test.ts > studio Application profile order (autobyteus-80 UC-014, AR-013) > attaches the profile in the build, before binding recovery, and detaches it after the platform stopped
+CachedMcpServerConfigProvider initialized with a full in-memory cache strategy.
+AgentRunManager initialized.
+
+stdout | tests/unit/compositions/studio-application-profile-order.test.ts > studio Application profile order (autobyteus-80 UC-014, AR-013) > attaches the profile in the build, before binding recovery, and detaches it after the platform stopped
+Loading workspace packages to trigger registration...
+
+stdout | tests/unit/compositions/studio-application-profile-order.test.ts > studio Application profile order (autobyteus-80 UC-014, AR-013) > attaches the profile in the build, before binding recovery, and detaches it after the platform stopped
+Successfully loaded workspace packages.
+
+stdout | tests/unit/compositions/studio-application-profile-order.test.ts > studio Application profile order (autobyteus-80 UC-014, AR-013) > attaches the profile in the build, before binding recovery, and detaches it after the platform stopped
+Creating temp workspace at: /var/tmp/api152/tmp/studio-application-profile-9P81sO/temp_workspace
+Created metadata-only FileSystemWorkspace at /var/tmp/api152/tmp/studio-application-profile-9P81sO/temp_workspace.
+Initialized TempWorkspace at /var/tmp/api152/tmp/studio-application-profile-9P81sO/temp_workspace with fixed ID 'temp_ws_default'
+Temp workspace created and cached with ID: temp_ws_default
+
+stdout | tests/unit/compositions/studio-application-profile-order.test.ts > studio Application profile order (autobyteus-80 UC-014, AR-013) > attaches the profile in the build, before binding recovery, and detaches it after the platform stopped
+Registering agent customization processors...
+Input processor definition 'WorkspacePathSanitizationProcessor' (class: 'WorkspacePathSanitizationProcessor') registered successfully.
+Registered input processor 'WorkspacePathSanitizationProcessor'.
+Input processor definition 'UserInputContextBuildingProcessor' (class: 'UserInputContextBuildingProcessor') registered successfully.
+Registered input processor 'UserInputContextBuildingProcessor'.
+LLM response processor definition 'MediaUrlTransformerProcessor' (class: 'MediaUrlTransformerProcessor') registered successfully.
+Registered LLM response processor 'MediaUrlTransformerProcessor'.
+Agent customization processor registration complete.
+
+stdout | tests/unit/compositions/studio-application-profile-order.test.ts > studio Application profile order (autobyteus-80 UC-014, AR-013) > attaches the profile in the build, before binding recovery, and detaches it after the platform stopped
+Successfully registered tool definition: 'read_file'
+Successfully registered tool definition: 'write_file'
+Successfully registered tool definition: 'edit_file'
+Successfully registered tool definition: 'run_bash'
+Successfully registered tool definition: 'search_web'
+Successfully registered tool definition: 'download_media'
+Successfully registered tool definition: 'read_url'
+
+stdout | tests/unit/compositions/studio-application-profile-order.test.ts > studio Application profile order (autobyteus-80 UC-014, AR-013) > attaches the profile in the build, before binding recovery, and detaches it after the platform stopped
+Registered required tool unit: Core Tools
+
+stdout | tests/unit/compositions/studio-application-profile-order.test.ts > studio Application profile order (autobyteus-80 UC-014, AR-013) > attaches the profile in the build, before binding recovery, and detaches it after the platform stopped
+Successfully registered tool definition: 'get_project_task'
+Successfully registered tool definition: 'list_projects'
+Successfully registered tool definition: 'list_project_tasks'
+Successfully registered tool definition: 'search_project_tasks'
+Successfully registered tool definition: 'create_project'
+Successfully registered tool definition: 'update_project'
+Successfully registered tool definition: 'create_task'
+Successfully registered tool definition: 'update_task'
+
+stdout | tests/unit/compositions/studio-application-profile-order.test.ts > studio Application profile order (autobyteus-80 UC-014, AR-013) > attaches the profile in the build, before binding recovery, and detaches it after the platform stopped
+Registered required tool unit: Project Task Tools
+
+stdout | tests/unit/compositions/studio-application-profile-order.test.ts > studio Application profile order (autobyteus-80 UC-014, AR-013) > attaches the profile in the build, before binding recovery, and detaches it after the platform stopped
+Successfully registered tool definition: 'delegate_task'
+Successfully registered tool definition: 'get_agent_status'
+Successfully registered tool definition: 'get_agent_runtime_model'
+Successfully registered tool definition: 'update_agent_runtime_model'
+Successfully registered tool definition: 'generate_image'
+Successfully registered tool definition: 'edit_image'
+Successfully registered tool definition: 'generate_speech'
+Successfully registered tool definition: 'generate_video'
+Registered required tool unit: Task Delegation Tools
+Registered required tool unit: Delegated Agent Tools
+Registered required tool unit: Media Tools
+
+stdout | tests/unit/compositions/studio-application-profile-order.test.ts > studio Application profile order (autobyteus-80 UC-014, AR-013) > attaches the profile in the build, before binding recovery, and detaches it after the platform stopped
+Successfully registered tool definition: 'list_available_agents'
+Successfully registered tool definition: 'list_peer_nodes'
+Successfully registered tool definition: 'list_running_agents'
+
+stdout | tests/unit/compositions/studio-application-profile-order.test.ts > studio Application profile order (autobyteus-80 UC-014, AR-013) > attaches the profile in the build, before binding recovery, and detaches it after the platform stopped
+Registered required tool unit: Agent Discovery Tools
+
+stdout | tests/unit/compositions/studio-application-profile-order.test.ts > studio Application profile order (autobyteus-80 UC-014, AR-013) > attaches the profile in the build, before binding recovery, and detaches it after the platform stopped
+Successfully registered tool definition: 'publish_artifacts'
+
+stdout | tests/unit/compositions/studio-application-profile-order.test.ts > studio Application profile order (autobyteus-80 UC-014, AR-013) > attaches the profile in the build, before binding recovery, and detaches it after the platform stopped
+Registered required tool unit: Published Artifact Tools
+
+stdout | tests/unit/compositions/studio-application-profile-order.test.ts > studio Application profile order (autobyteus-80 UC-014, AR-013) > attaches the profile in the build, before binding recovery, and detaches it after the platform stopped
+Successfully registered tool definition: 'send_message_to'
+Successfully registered tool definition: 'get_handoff_rules'
+
+stdout | tests/unit/compositions/studio-application-profile-order.test.ts > studio Application profile order (autobyteus-80 UC-014, AR-013) > attaches the profile in the build, before binding recovery, and detaches it after the platform stopped
+Registered required tool unit: Agent Communication Tools
+
+stdout | tests/unit/compositions/studio-application-profile-order.test.ts > studio Application profile order (autobyteus-80 UC-014, AR-013) > attaches the profile in the build, before binding recovery, and detaches it after the platform stopped
+Successfully registered tool definition: 'search_memory'
+
+stdout | tests/unit/compositions/studio-application-profile-order.test.ts > studio Application profile order (autobyteus-80 UC-014, AR-013) > attaches the profile in the build, before binding recovery, and detaches it after the platform stopped
+Registered required tool unit: Memory Tools
+
+stdout | tests/unit/compositions/studio-application-profile-order.test.ts > studio Application profile order (autobyteus-80 UC-014, AR-013) > attaches the profile in the build, before binding recovery, and detaches it after the platform stopped
+Successfully registered tool definition: 'list_available_agent_runtimes'
+Successfully registered tool definition: 'switch_agent_runtime_account'
+Successfully registered tool definition: 'propose_runtime_and_model'
+
+stdout | tests/unit/compositions/studio-application-profile-order.test.ts > studio Application profile order (autobyteus-80 UC-014, AR-013) > attaches the profile in the build, before binding recovery, and detaches it after the platform stopped
+Registered required tool unit: Agent Runtime Tools
+
+stdout | tests/unit/compositions/studio-application-profile-order.test.ts > studio Application profile order (autobyteus-80 UC-014, AR-013) > attaches the profile in the build, before binding recovery, and detaches it after the platform stopped
+Registered required tool unit: Browser Tools
+
+stderr | tests/unit/compositions/studio-application-profile-order.test.ts > studio Application profile order (autobyteus-80 UC-014, AR-013) > attaches the profile in the build, before binding recovery, and detaches it after the platform stopped
+Overwriting existing tool definition for name: 'search_web'
+
+stdout | tests/unit/compositions/studio-application-profile-order.test.ts > studio Application profile order (autobyteus-80 UC-014, AR-013) > attaches the profile in the build, before binding recovery, and detaches it after the platform stopped
+Successfully registered tool definition: 'search_web'
+
+stdout | tests/unit/compositions/studio-application-profile-order.test.ts > studio Application profile order (autobyteus-80 UC-014, AR-013) > attaches the profile in the build, before binding recovery, and detaches it after the platform stopped
+Registered required tool unit: Search Tools
+
+ ✓ tests/unit/compositions/studio-application-profile-order.test.ts > studio Application profile order (autobyteus-80 UC-014, AR-013) > attaches the profile in the build, before binding recovery, and detaches it after the platform stopped 376ms
+(node:18965) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/unit/startup/server-lifecycle/app-data-capability-readiness.test.ts
+AgentFactory (Singleton) initialized.
+
+stdout | tests/unit/startup/server-lifecycle/app-data-capability-readiness.test.ts > app-data capability readiness > refuses token-usage history reads and existing-run restore with the unchanged codes while its migration is pending, and serves them once it has succeeded (AC-003)
+Platform detection: Windows=false
+App root directory: /home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-4/autobyteus-server-ts
+App data directory: /home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-4/autobyteus-server-ts/tests/.tmp/server-data
+
+ ✓ tests/unit/startup/server-lifecycle/app-data-capability-readiness.test.ts > app-data capability readiness > refuses token-usage history reads and existing-run restore with the unchanged codes while its migration is pending, and serves them once it has succeeded (AC-003) 5ms
+stdout | tests/unit/compositions/studio-file-watch-exit.test.ts
+AgentFactory (Singleton) initialized.
+
+(node:18973) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/unit/compositions/studio-file-watch-exit.test.ts > studio file watches at process exit > stops both watchers for the exit before the close; the close then finds them stopped
+Platform detection: Windows=false
+App root directory: /home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-4/autobyteus-server-ts
+App data directory: /home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-4/autobyteus-server-ts/tests/.tmp/server-data
+Custom app data directory set to: /var/tmp/api152/tmp/studio-file-watch-exit-QIUknP
+Updated config file path to /var/tmp/api152/tmp/studio-file-watch-exit-QIUknP/.env
+Loading environment from: /var/tmp/api152/tmp/studio-file-watch-exit-QIUknP/.env
+◇ injected env (2) from ../../../../../../../var/tmp/api152/tmp/studio-file-watch-exit-QIUknP/.env // tip: ◈ secrets for agents [www.dotenvx.com]
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-4/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-4/autobyteus-server-ts
+APP DATA DIRECTORY: /var/tmp/api152/tmp/studio-file-watch-exit-QIUknP
+DB DIRECTORY: /var/tmp/api152/tmp/studio-file-watch-exit-QIUknP/db
+LOGS DIRECTORY: /var/tmp/api152/tmp/studio-file-watch-exit-QIUknP/logs
+DOWNLOAD DIRECTORY: /var/tmp/api152/tmp/studio-file-watch-exit-QIUknP/download
+MEMORY DIRECTORY: /var/tmp/api152/tmp/studio-file-watch-exit-QIUknP/memory
+============================================================
+Initialized server settings service with 43 predefined settings
+
+stdout | tests/unit/compositions/studio-file-watch-exit.test.ts > studio file watches at process exit > stops both watchers for the exit before the close; the close then finds them stopped
+CachedMcpServerConfigProvider initialized with a full in-memory cache strategy.
+AgentRunManager initialized.
+
+stdout | tests/unit/compositions/studio-file-watch-exit.test.ts > studio file watches at process exit > closes both watchers normally (OS watches released) when the studio is closed without the exit stop
+AgentRunManager initialized.
+
+ ✓ tests/unit/compositions/studio-file-watch-exit.test.ts > studio file watches at process exit > stops both watchers for the exit before the close; the close then finds them stopped 277ms
+ ✓ tests/unit/compositions/studio-file-watch-exit.test.ts > studio file watches at process exit > closes both watchers normally (OS watches released) when the studio is closed without the exit stop 109ms
+stdout | tests/unit/compositions/host-definition-services.test.ts
+AgentFactory (Singleton) initialized.
+
+ ✓ tests/unit/compositions/host-definition-services.test.ts > HostDefinitionServices > binds one exact Agent/Team pair, closes idempotently, and permits a second host 3ms
+ ✓ tests/unit/compositions/host-definition-services.test.ts > HostDefinitionServices > fails on an early Agent definition singleton without replacing it 1ms
+ ✓ tests/unit/compositions/host-definition-services.test.ts > HostDefinitionServices > unwinds the Agent binding when Team binding fails 0ms
+ ✓ tests/unit/compositions/application-packages-composition.test.ts > composeApplicationPackages > builds the command service and a listing service that reads the given source with the given fetch 14ms
+ ✓ tests/unit/compositions/application-packages-composition.test.ts > composeApplicationPackages > the running node's composition reads the listing's address and key from the environment once, which fails closed without a key 2ms
+stdout | tests/unit/startup/server-lifecycle/agent-customization-loader.test.ts
+AgentFactory (Singleton) initialized.
+
+stdout | tests/unit/startup/server-lifecycle/agent-customization-loader.test.ts > loadAgentCustomizations > registers the server's input and LLM response processors and no tool invocation preprocessor
+Cleared 0 definitions from the AgentUserInputMessageProcessorRegistry.
+Cleared 0 definitions from the LLMResponseProcessorRegistry.
+
+stdout | tests/unit/startup/server-lifecycle/agent-customization-loader.test.ts > loadAgentCustomizations > registers the server's input and LLM response processors and no tool invocation preprocessor
+Registering agent customization processors...
+Input processor definition 'WorkspacePathSanitizationProcessor' (class: 'WorkspacePathSanitizationProcessor') registered successfully.
+Registered input processor 'WorkspacePathSanitizationProcessor'.
+Input processor definition 'UserInputContextBuildingProcessor' (class: 'UserInputContextBuildingProcessor') registered successfully.
+Registered input processor 'UserInputContextBuildingProcessor'.
+LLM response processor definition 'MediaUrlTransformerProcessor' (class: 'MediaUrlTransformerProcessor') registered successfully.
+Registered LLM response processor 'MediaUrlTransformerProcessor'.
+Agent customization processor registration complete.
+
+stdout | tests/unit/startup/server-lifecycle/agent-customization-loader.test.ts > loadAgentCustomizations > registers the server's input and LLM response processors and no tool invocation preprocessor
+Cleared 2 definitions from the AgentUserInputMessageProcessorRegistry.
+Cleared 1 definitions from the LLMResponseProcessorRegistry.
+
+ ✓ tests/unit/startup/server-lifecycle/agent-customization-loader.test.ts > loadAgentCustomizations > registers the server's input and LLM response processors and no tool invocation preprocessor 2ms
+stdout | tests/unit/compositions/conversation-switch-sources.test.ts
+AgentFactory (Singleton) initialized.
+
+stdout | tests/unit/compositions/conversation-switch-sources.test.ts > application switching per host (autobyteus-771 V26–V31) > standalone uses history excluding the failed launch, without a Studio binding or a switch log
+Platform detection: Windows=false
+App root directory: /home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-4/autobyteus-server-ts
+App data directory: /home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-4/autobyteus-server-ts/tests/.tmp/server-data
+
+ ✓ tests/unit/compositions/conversation-switch-sources.test.ts > application switching per host (autobyteus-771 V26–V31) > Studio finds both process owners on use and never silently falls back when unbound 3ms
+ ✓ tests/unit/compositions/conversation-switch-sources.test.ts > application switching per host (autobyteus-771 V26–V31) > standalone uses history excluding the failed launch, without a Studio binding or a switch log 2ms
+ ✓ tests/unit/startup/server-lifecycle/token-usage-current-schema-readiness.test.ts > token usage current-schema readiness > accepts a database after every migration 27ms
+ ✓ tests/unit/startup/server-lifecycle/token-usage-current-schema-readiness.test.ts > token usage current-schema readiness > fails closed when token_usage_run_records has no claude_sdk_usage_state_json 2ms
+ ✓ tests/unit/startup/server-lifecycle/token-usage-current-schema-readiness.test.ts > token usage current-schema readiness > fails closed when token_usage_run_records has no context_compaction_threshold_tokens 1ms
+ ✓ tests/unit/startup/server-lifecycle/token-usage-current-schema-readiness.test.ts > token usage current-schema readiness > fails closed when token_usage_run_runtime_models has no billing 3ms
+ ✓ tests/unit/startup/server-lifecycle/token-usage-current-schema-readiness.test.ts > token usage current-schema readiness > fails closed when token_usage_run_runtime_models has no key_id 3ms
+ ✓ tests/unit/startup/server-lifecycle/token-usage-current-schema-readiness.test.ts > token usage current-schema readiness > fails closed when token_usage_run_days has no day 4ms
+ ✓ tests/unit/startup/server-lifecycle/token-usage-current-schema-readiness.test.ts > token usage current-schema readiness > fails closed when token_usage_analytics_coverage has no billing_recorded_from 7ms
+ ✓ tests/unit/startup/server-lifecycle/token-usage-current-schema-readiness.test.ts > token usage current-schema readiness > fails closed when token_usage_analytics_daily_facets has no billing 8ms
+ ✓ tests/unit/startup/server-lifecycle/token-usage-current-schema-readiness.test.ts > token usage current-schema readiness > fails closed when token_usage_analytics_daily_facets has no key_id 8ms
+ ✓ tests/unit/startup/server-lifecycle/token-usage-current-schema-readiness.test.ts > token usage current-schema readiness > fails closed when token_usage_run_runtime_models could hold a row twice 4ms
+ ✓ tests/unit/startup/server-lifecycle/token-usage-current-schema-readiness.test.ts > token usage current-schema readiness > fails closed when token_usage_run_days could hold a row twice 5ms
+ ✓ tests/unit/startup/server-lifecycle/token-usage-current-schema-readiness.test.ts > token usage current-schema readiness > does not ask for a column that is no longer read 9ms
+ ✓ tests/unit/server-lifecycle/persistence/atomic-text-sync.test.ts > atomic file writes > writes the text with exactly the given mode and leaves no temporary file 3ms
+ ✓ tests/unit/server-lifecycle/persistence/atomic-text-sync.test.ts > atomic file writes > replaces an existing file and takes the new mode 1ms
+ ✓ tests/unit/server-lifecycle/persistence/atomic-text-sync.test.ts > atomic file writes > removes its temporary file when the rename fails 2ms
+ ✓ tests/unit/server-lifecycle/persistence/atomic-text-sync.test.ts > atomic file writes > keeps the JSON write's format and private mode 1ms
+ ✓ tests/unit/server-lifecycle/app.test.ts > app bootstrap > initializes config before importing the runtime module 26ms
+stdout | tests/unit/compositions/runtime-limit-reading.test.ts
+AgentFactory (Singleton) initialized.
+
+ ✓ tests/unit/compositions/runtime-limit-reading.test.ts > R-16 classifies only the models blocked by the live runtime reader 2ms
+stdout | tests/unit/compositions/native-command-shutdown.test.ts
+AgentFactory (Singleton) initialized.
+
+ ✓ tests/unit/compositions/native-command-shutdown.test.ts > drains real commands before the remaining Fastify cleanup, retaining commands after their manager is discarded 670ms
+ ✓ tests/unit/compositions/native-command-shutdown.test.ts > still attempts remaining host cleanup after native failure and caches the aggregate 2ms
+stdout | tests/unit/compositions/late-application-host.test.ts > gives Workspaces the studio's folder rule before the application platform binds
+Platform detection: Windows=false
+App root directory: /home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-4/autobyteus-server-ts
+App data directory: /home/autobyteus/workspace/.codex/worktrees/dead-exports-sweep-4/autobyteus-server-ts/tests/.tmp/server-data
+
+ ✓ tests/unit/compositions/late-application-host.test.ts > gives Workspaces the studio's folder rule before the application platform binds 2ms
+
+ Test Files  22 passed (22)
+      Tests  76 passed (76)
+   Start at  17:00:37
+   Duration  42.53s (transform 10.37s, setup 1.42s, import 30.37s, tests 7.36s, environment 1ms)
+
