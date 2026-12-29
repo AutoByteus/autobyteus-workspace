@@ -60,7 +60,6 @@ type AgentTeamAdmissionEntry = Readonly<{
   issue: DefinitionLoadIssue | null;
   definitionPath: string;
   packageRoot: string;
-  sourceClass: "server_data" | "implementation_repository" | "registered_package";
 }>;
 
 type AgentTeamDefinitionServiceOptions = {
@@ -151,10 +150,8 @@ const buildDefinitionUpdateCandidate = (
 export class AgentTeamDefinitionService {
   private static instance: AgentTeamDefinitionService | null = null;
 
-  static getInstance(options: AgentTeamDefinitionServiceOptions = {}): AgentTeamDefinitionService {
-    if (!AgentTeamDefinitionService.instance) {
-      AgentTeamDefinitionService.instance = new AgentTeamDefinitionService(options);
-    }
+  static getInstance(): AgentTeamDefinitionService {
+    AgentTeamDefinitionService.instance ??= new AgentTeamDefinitionService();
     return AgentTeamDefinitionService.instance;
   }
 
@@ -262,7 +259,6 @@ export class AgentTeamDefinitionService {
       issue: entry.issue,
       definitionPath: entry.definition?.source?.definitionPath ?? entry.issue?.definitionPath ?? entry.location.folderDir,
       packageRoot: entry.location.packageRoot,
-      sourceClass: entry.location.sourceClass,
     }));
   }
 

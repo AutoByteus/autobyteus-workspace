@@ -1,65 +1,22 @@
-import { EventEmitter } from "node:events";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { create } from "tar";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import {
-  buildTarExtractionCommandSpecs,
-  extractTarGzArchive,
-  GitHubAgentPackageInstaller,
-} from "../../../src/agent-packages/installers/github-agent-package-installer.js";
+import { GitHubAgentPackageInstaller } from "../../../src/agent-packages/installers/github-agent-package-installer.js";
 import { normalizeGitHubRepositorySource } from "../../../src/integrations/github/github-repository-source.js";
-
-describe("GitHubAgentPackageInstaller archive extraction", () => {
-  it("uses tar.exe first on Windows and falls back to plain tar when the first command is unavailable", async () => {
-    const calls: string[] = [];
-
-    const spawnImpl = ((command: string) => {
-      calls.push(command);
-
-      const child = new EventEmitter() as EventEmitter & {
-        on: (event: string, listener: (...args: any[]) => void) => typeof child;
-      };
-
-      queueMicrotask(() => {
-        if (command === "tar.exe") {
-          const error = Object.assign(new Error("command not found"), {
-            code: "ENOENT",
-          });
-          child.emit("error", error);
-          return;
-        }
-
-        child.emit("close", 0);
-      });
-
-      return child as any;
-    }) as any;
-
-    await extractTarGzArchive("/tmp/archive.tar.gz", "/tmp/output", {
-      platform: "win32",
-      spawnImpl,
-    });
-
-    expect(calls).toEqual(["tar.exe", "tar"]);
-  });
-
-  it("builds a single tar command on non-Windows platforms", () => {
-    expect(buildTarExtractionCommandSpecs("linux")).toEqual([
-      { executable: "tar", shell: false },
-    ]);
-  });
-});
 
 describe("GitHubAgentPackageInstaller downloads through the GitHub client", () => {
   const SHA = "d".repeat(40);
   const source = normalizeGitHubRepositorySource("https://github.com/acme/private-pack");
   const roots: string[] = [];
   afterEach(() => {
+    vi.restoreAllMocks();
+    vi.unstubAllEnvs();
     for (const root of roots.splice(0)) fs.rmSync(root, { recursive: true, force: true });
   });
 
-  /** A client fake that writes an archive naming its revision; extraction writes a package with one agent. */
+  /** A client fake that writes the archive of a package with one agent, in GitHub's layout (one top folder named by the revision). */
   const installerWith = () => {
     const appData = fs.mkdtempSync(path.join(os.tmpdir(), "agent-package-installer-"));
     roots.push(appData);
@@ -70,17 +27,15 @@ describe("GitHubAgentPackageInstaller downloads through the GitHub client", () =
       })),
       downloadArchive: vi.fn(async (owner: string, repo: string, revision: string, destination: string) => {
         downloads.push({ owner, repo, revision, destination });
-        fs.writeFileSync(destination, revision, { flag: "wx" });
+        const upstream = path.join(appData, "upstream"), topFolder = `private-pack-${revision}`;
+        fs.mkdirSync(path.join(upstream, topFolder, "agents", "helper"), { recursive: true });
+        fs.writeFileSync(path.join(upstream, topFolder, "agents", "helper", "agent.md"), "agent");
+        await create({ gzip: true, file: destination, cwd: upstream, portable: true }, [topFolder]);
       }),
     };
     const installer = new GitHubAgentPackageInstaller({
       githubClient,
       config: { getAppDataDir: () => appData },
-      extractArchiveImpl: async (archivePath, outputDir) => {
-        const revision = fs.readFileSync(archivePath, "utf-8");
-        fs.mkdirSync(path.join(outputDir, `private-pack-${revision}`, "agents", "helper"), { recursive: true });
-        fs.writeFileSync(path.join(outputDir, `private-pack-${revision}`, "agents", "helper", "agent.md"), "agent");
-      },
     });
     return { installer, githubClient, downloads, appData };
   };
@@ -112,5 +67,39 @@ describe("GitHubAgentPackageInstaller downloads through the GitHub client", () =
     await expect(installer.installPackage(source)).rejects.toThrow("Reconnect GitHub");
     expect(fs.existsSync(installer.getManagedInstallDir(source.installKey))).toBe(false);
     expect(fs.readdirSync(path.join(appData, "agent-packages", ".staging"))).toEqual([]);
+  });
+
+  describe("extraction on Windows", () => {
+    /** This process as a Windows node whose PATH starts with `tar.exe` running this script (none: no `tar.exe`). */
+    const onWindows = (tarExe: string | null): { calls: () => string[] } => {
+      const bin = fs.mkdtempSync(path.join(os.tmpdir(), "agent-package-installer-bin-"));
+      roots.push(bin);
+      const log = path.join(bin, "calls.txt");
+      if (tarExe) fs.writeFileSync(path.join(bin, "tar.exe"), `#!/bin/sh\necho tar.exe >> "${log}"\n${tarExe}\n`, { mode: 0o755 });
+      vi.stubEnv("PATH", `${bin}${path.delimiter}${process.env.PATH ?? ""}`);
+      vi.spyOn(process, "platform", "get").mockReturnValue("win32");
+      return { calls: () => fs.existsSync(log) ? fs.readFileSync(log, "utf-8").trim().split("\n") : [] };
+    };
+
+    it("extracts with Windows' own tar.exe", async () => {
+      const { installer } = installerWith();
+      const { calls } = onWindows('exec tar "$@"');
+      const { rootPath } = await installer.installPackage(source);
+      expect(calls()).toEqual(["tar.exe"]);
+      expect(fs.existsSync(path.join(rootPath, "agents", "helper", "agent.md"))).toBe(true);
+    });
+
+    it("falls back to a tar on the PATH when there is no tar.exe", async () => {
+      const { installer } = installerWith();
+      onWindows(null);
+      const { rootPath } = await installer.installPackage(source);
+      expect(fs.existsSync(path.join(rootPath, "agents", "helper", "agent.md"))).toBe(true);
+    });
+
+    it("a tar.exe that fails ends the install; it is not tried again with tar", async () => {
+      const { installer } = installerWith();
+      onWindows("exit 2");
+      await expect(installer.installPackage(source)).rejects.toThrow("archive extraction failed with exit code 2");
+    });
   });
 });

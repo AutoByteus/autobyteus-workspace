@@ -11,18 +11,17 @@ import type { SkillFolderSnapshotter } from "../providers/skill-folder-snapshott
  * exists) and the definition's effective skills through the current catalog (`ALL_INSTALLED` and application
  * bundles included), as its runtime resolves them at activation. The run decides which extensions' skills it gets.
  */
-export type RunSkillResolution = Readonly<{
+type RunSkillResolution = Readonly<{
   readDefinition(run: AgentRun): Promise<AgentDefinition | null>;
   resolveSkills(run: AgentRun, definition: AgentDefinition | null): readonly ResolvedSkill[];
 }>;
 
 /** The skill names a definition change gave or took from a run (in `skillDirs` terms). */
-export type RunSkillNameChanges = Readonly<{ added: readonly string[]; removed: readonly string[] }>;
+type RunSkillNameChanges = Readonly<{ added: readonly string[]; removed: readonly string[] }>;
 
 /** One tracked run: its current definition, the skill names it uses, the folder each resolves to now, and what it has seen. */
 export type TrackedRun = {
   readonly run: AgentRun;
-  readonly activationKind: AgentRunActivationKind;
   /** The run's agent definition now (replaced on every definition change). */
   definition: AgentDefinition | null;
   /** Skill name → the folder it resolves to now for this run (null: it no longer resolves). */
@@ -32,7 +31,18 @@ export type TrackedRun = {
   readonly seen: Map<string, SkillFolderSnapshot>;
 };
 
+/** Delays between attempts to write a record whose memory folder does not exist yet (the last repeats). */
+const SEEN_VERSIONS_RETRY_DELAYS_MS: readonly number[] = [1_000, 5_000, 15_000, 60_000];
+
 const logger = { warn: (...args: unknown[]) => console.warn(...args) };
+
+type RunWrites = {
+  /** The run's writes, one after another. */
+  chain: Promise<void>;
+  /** A write is waiting for the run's memory folder to exist (retried on a timer). */
+  retry: NodeJS.Timeout | null;
+  retryAttempt: number;
+};
 
 /**
  * Tracks which skills each active or restored run uses (those of its current definition), the folder
@@ -46,33 +56,18 @@ const logger = { warn: (...args: unknown[]) => console.warn(...args) };
  *   available). A missing record is re-created from current files (no retroactive notice).
  * - A **definition change** replaces the run's definition (`applyDefinition`).
  */
-export const DEFAULT_SEEN_VERSIONS_RETRY_DELAYS_MS: readonly number[] = [1_000, 5_000, 15_000, 60_000];
-
-type RunWrites = {
-  /** The run's writes, one after another. */
-  chain: Promise<void>;
-  /** A write is waiting for the run's memory folder to exist (retried on a timer). */
-  retry: NodeJS.Timeout | null;
-  retryAttempt: number;
-};
-
 export class RunSkillTracker {
   private readonly runs = new Map<string, TrackedRun>();
   private readonly tracking = new Map<string, Readonly<{ run: AgentRun; promise: Promise<TrackedRun | null> }>>();
   private readonly writes = new Map<TrackedRun, RunWrites>();
   private readonly inFlight = new Set<Promise<unknown>>();
-  private readonly retryDelaysMs: readonly number[];
   private closed = false;
 
   constructor(private readonly deps: Readonly<{
     resolution: RunSkillResolution;
     snapshotter: Pick<SkillFolderSnapshotter, "snapshot">;
     store: Pick<SeenSkillVersionsStore, "read" | "write" | "forget">;
-    /** Delays between attempts to write a record whose memory folder does not exist yet (the last repeats). */
-    seenVersionsRetryDelaysMs?: readonly number[];
-  }>) {
-    this.retryDelaysMs = deps.seenVersionsRetryDelaysMs ?? DEFAULT_SEEN_VERSIONS_RETRY_DELAYS_MS;
-  }
+  }>) {}
 
   /** Starts tracking a published run. Resolves when its used skills and seen versions are known. */
   trackRun(run: AgentRun, activationKind: AgentRunActivationKind): Promise<TrackedRun | null> {
@@ -231,7 +226,7 @@ export class RunSkillTracker {
       skillDirs.set(name, current.get(name)?.skillDir ?? null);
     }
     if (this.closed || this.tracking.get(run.runId)?.run !== run) return null; // released meanwhile
-    const tracked: TrackedRun = { run, activationKind, definition, skillDirs, descriptions, seen };
+    const tracked: TrackedRun = { run, definition, skillDirs, descriptions, seen };
     this.runs.set(run.runId, tracked);
     void this.persist(tracked);
     return tracked;
@@ -268,8 +263,7 @@ export class RunSkillTracker {
       return;
     }
     if (result !== "folder_missing" || writes.retry) return;
-    const delays = this.retryDelaysMs;
-    const delay = delays[Math.min(writes.retryAttempt, delays.length - 1)] ?? 60_000;
+    const delay = SEEN_VERSIONS_RETRY_DELAYS_MS[Math.min(writes.retryAttempt, SEEN_VERSIONS_RETRY_DELAYS_MS.length - 1)]!;
     writes.retryAttempt += 1;
     writes.retry = setTimeout(() => {
       writes.retry = null;

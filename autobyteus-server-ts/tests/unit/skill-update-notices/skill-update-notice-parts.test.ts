@@ -226,7 +226,7 @@ describe("skill update notice text and message", () => {
     const message = buildSkillUpdateNoticeMessage("notice text", "notice-1");
     expect(message.senderType).toBe(SenderType.SYSTEM);
     expect(message.metadata).toMatchObject({
-      skill_update_notice: true, sender_id: SKILL_UPDATE_NOTICE_SENDER_ID, suppress_system_task_notification: true,
+      sender_id: SKILL_UPDATE_NOTICE_SENDER_ID, suppress_system_task_notification: true,
     });
     expect(readPlatformInputPreface(message.metadata)).toEqual({
       content: "notice text", senderId: SKILL_UPDATE_NOTICE_SENDER_ID, originalContent: null, noticeId: "notice-1", recordAsNotice: true,
@@ -241,7 +241,7 @@ describe("SeenSkillVersionsStore", () => {
     const store = new SeenSkillVersionsStore();
     const versions = new Map([["code-review", snapshotOf("/s/code-review", { "SKILL.md": "a" })]]);
 
-    expect(await store.write({ runId: "run-1", memoryDir }, versions)).toBe("written");
+    expect(await store.write({ runId: "run-1", memoryDir }, versions, () => true)).toBe("written");
 
     expect((await fs.readdir(memoryDir))).toEqual([SEEN_SKILL_VERSIONS_FILE_NAME]);
     expect(await store.read({ runId: "run-1", memoryDir })).toEqual(versions);
@@ -253,7 +253,7 @@ describe("SeenSkillVersionsStore", () => {
     const versions = new Map([["code-review", snapshotOf("/s/code-review", { "SKILL.md": "a" })]]);
 
     const missing = path.join(root, "deleted-run");
-    expect(await store.write({ runId: "deleted-run", memoryDir: missing }, versions)).toBe("folder_missing");
+    expect(await store.write({ runId: "deleted-run", memoryDir: missing }, versions, () => true)).toBe("folder_missing");
     expect(await fs.readdir(root)).toEqual([]);
 
     const memoryDir = path.join(root, "released-run");
@@ -277,7 +277,7 @@ describe("SeenSkillVersionsStore", () => {
     warn.mockRestore();
 
     const versions = new Map([["code-review", snapshotOf("/s/code-review", { "SKILL.md": "a" })]]);
-    await store.write({ runId: "helper", memoryDir: null }, versions);
+    await store.write({ runId: "helper", memoryDir: null }, versions, () => true);
     expect(await store.read({ runId: "helper", memoryDir: null })).toEqual(versions);
     store.forget({ runId: "helper", memoryDir: null });
     expect(await store.read({ runId: "helper", memoryDir: null })).toBeNull();

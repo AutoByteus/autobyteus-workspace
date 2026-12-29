@@ -49,7 +49,7 @@ describe("AgentPackageService skill-name validation (REQ-023)", () => {
   const createService = (installer?: GitHubAgentPackageInstaller, githubClient?: Pick<GitHubRepositoryClient, "fetchDefaultBranchHead" | "fetchRepositoryRevisionMetadata" | "downloadArchive">) => new AgentPackageService({
       packageEditCapture: noCapture,
     rootSettingsStore: new AgentPackageRootSettingsStore(
-      { getAppDataDir: () => defaultRoot, getRegisteredAgentPackageRoots: parseAdditionalRoots,
+      { getAppDataDir: () => defaultRoot, getAppRootDir: () => path.join(base, "app-root"), getRegisteredAgentPackageRoots: parseAdditionalRoots,
         get: (key: string, defaultValue?: string) => process.env[key] ?? defaultValue },
       { updateSetting: (key: string, value: string) => {
         if (value) process.env[key] = value; else delete process.env[key];
@@ -156,7 +156,8 @@ describe("AgentPackageService skill-name validation (REQ-023)", () => {
       override async installPackage(source: GitHubRepositorySource) {
         const installDir = this.getManagedInstallDir(source.installKey);
         await writePackage(installDir, "desk-helper", "desk-alpha");
-        return { rootPath: installDir, managedInstallPath: installDir, canonicalSourceUrl: source.canonicalUrl };
+        return { rootPath: installDir, managedInstallPath: installDir, canonicalSourceUrl: source.canonicalUrl,
+          defaultBranch: "main", installedRevision: "installed-sha" };
       }
     }
 
@@ -174,12 +175,13 @@ describe("AgentPackageService skill-name validation (REQ-023)", () => {
     const installDir = path.join(base, "managed", "autobyteus__desk-package");
     await writePackage(installDir, "desk-helper");
     process.env.AUTOBYTEUS_AGENT_PACKAGE_ROOTS = installDir;
-    const record = await registryStore.upsertManagedGitHubPackageRecord({
+    await registryStore.upsertManagedGitHubPackageRecord({
       normalizedSource: "autobyteus/desk-package", source: "https://github.com/AutoByteus/desk-package",
       rootPath: installDir, managedInstallPath: installDir,
       sourceMetadata: { github: { defaultBranch: "main", installedRevision: "old-sha", latestRevision: "new-sha",
         latestCheckedAt: "2026-09-29T00:00:00.000Z", updateStatus: "UPDATE_AVAILABLE", lastError: null } },
     });
+    const record = (await registryStore.findGitHubPackageBySource("autobyteus/desk-package"))!;
     const rollback = vi.fn(async () => { await fs.rm(path.join(installDir, "agents", "desk-helper", "skills"), { recursive: true, force: true }); });
     const commit = vi.fn(async () => undefined);
     const githubClient = {
@@ -190,11 +192,10 @@ describe("AgentPackageService skill-name validation (REQ-023)", () => {
     };
     class MockInstaller extends GitHubAgentPackageInstaller {
 
-      override async stagePackageReplacement(source: GitHubRepositorySource, metadata: GitHubRepositoryRevisionMetadata,
+      override async stagePackageReplacement(source: GitHubRepositorySource, _metadata: GitHubRepositoryRevisionMetadata,
         targetInstallDir: string): Promise<ManagedGitHubPackageReplacement> {
         await writeSkill(path.join(targetInstallDir, "agents", "desk-helper", "skills", "desk-alpha"), "desk-alpha");
-        return { rootPath: targetInstallDir, managedInstallPath: targetInstallDir, canonicalSourceUrl: source.canonicalUrl,
-          defaultBranch: metadata.defaultBranch, installedRevision: metadata.latestRevision, commit, rollback };
+        return { rootPath: targetInstallDir, managedInstallPath: targetInstallDir, canonicalSourceUrl: source.canonicalUrl, commit, rollback };
       }
     }
 

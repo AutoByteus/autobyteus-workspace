@@ -1,5 +1,5 @@
 import "reflect-metadata";
-import { archiveReadRevision, headReadRepository, headReadResponse } from "../helpers/github-head-read-stub.js";
+import { archiveReadRevision, githubArchiveResponse, headReadRepository, headReadResponse } from "../helpers/github-head-read-stub.js";
 import crypto from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
@@ -109,7 +109,6 @@ describe("Skill name catalog GraphQL e2e (D-19)", () => {
     appConfigProvider.config.setCustomAppDataDir(dataDir);
     SkillService.resetInstance();
     SkillSourceService.resetInstance();
-    AgentPackageService.resetInstance();
     vi.spyOn(console, "info").mockImplementation(() => undefined);
   });
 
@@ -117,7 +116,6 @@ describe("Skill name catalog GraphQL e2e (D-19)", () => {
     vi.restoreAllMocks();
     SkillService.resetInstance();
     SkillSourceService.resetInstance();
-    AgentPackageService.resetInstance();
     for (const [key, value] of inheritedEnv) {
       if (value === undefined) delete process.env[key];
       else process.env[key] = value;
@@ -161,9 +159,9 @@ describe("Skill name catalog GraphQL e2e (D-19)", () => {
   const UPDATE_PACKAGE = `mutation Update($id: String!) { updateAgentPackage(packageId: $id) { packageId } }`;
 
   const useTestPackageService = (fixture?: { installer: GitHubAgentPackageInstaller; githubClient: GitHubRepositoryClient }): void => {
-    AgentPackageService.getInstance({
+    vi.spyOn(AgentPackageService, "getInstance").mockReturnValue(new AgentPackageService({
       rootSettingsStore: new AgentPackageRootSettingsStore(
-        { getAppDataDir: () => dataDir, getRegisteredAgentPackageRoots: parseRoots,
+        { getAppDataDir: () => dataDir, getAppRootDir: () => path.join(base, "app-root"), getRegisteredAgentPackageRoots: parseRoots,
           get: (key: string, defaultValue?: string) => process.env[key] ?? defaultValue },
         { updateSetting: (key: string, value: string) => {
           if (value) process.env[key] = value; else delete process.env[key];
@@ -173,7 +171,7 @@ describe("Skill name catalog GraphQL e2e (D-19)", () => {
       registryStore: new AgentPackageRegistryStore({ getAppDataDir: () => path.join(base, "registry") }),
       installer: fixture?.installer,
       githubClient: fixture?.githubClient,
-    });
+    }));
   };
 
   const fixtureGitHubInstaller = (repo: string, getRevision: () => string, fixtures: Record<string, string>) => {
@@ -181,9 +179,8 @@ describe("Skill name catalog GraphQL e2e (D-19)", () => {
       const url = typeof resource === "string" ? resource : resource instanceof URL ? resource.toString() : resource.url;
       // Checks and updates read the repository head through git (quota-free); imports keep the REST metadata.
       if (headReadRepository(url, init) === `autobyteus/${repo}`.toLowerCase()) return headReadResponse(getRevision());
-      // The archive download's body is the revision the extraction fake reads.
       const archiveRevision = archiveReadRevision(url);
-      if (archiveRevision) return new Response(archiveRevision, { status: 200 });
+      if (archiveRevision) return githubArchiveResponse(fixtures[archiveRevision]!, `${repo}-${archiveRevision}`);
       const body = url.includes("/branches/")
         ? { commit: { sha: getRevision() } }
         : { default_branch: "main", html_url: `https://github.com/AutoByteus/${repo}`, private: false, name: repo, owner: { login: "AutoByteus" } };
@@ -193,11 +190,6 @@ describe("Skill name catalog GraphQL e2e (D-19)", () => {
     const installer = new GitHubAgentPackageInstaller({
       githubClient,
       config: { getAppDataDir: () => path.join(base, "github-data") },
-      extractArchiveImpl: async (archivePath, outputDir) => {
-        const revision = fs.readFileSync(archivePath, "utf-8").trim();
-        fs.mkdirSync(outputDir, { recursive: true });
-        fs.cpSync(fixtures[revision]!, path.join(outputDir, `${repo}-${revision}`), { recursive: true });
-      },
     });
     return { installer, githubClient };
   };
@@ -357,7 +349,6 @@ describe("Skill name catalog GraphQL e2e (D-19)", () => {
     expect(parseRoots()).toEqual([]);
 
     // Update: import a clean revision, then the remote gains the duplicate.
-    AgentPackageService.resetInstance();
     revision = CLEAN_SHA;
     useTestPackageService(fixtureGitHubInstaller("upd-repo", () => revision,
       { [CLEAN_SHA]: cleanRev, [DUP_SHA]: dupRev }));

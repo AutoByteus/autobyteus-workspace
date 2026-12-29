@@ -126,7 +126,7 @@ describe("Agent team definitions GraphQL e2e", () => {
 
   beforeAll(async () => {
     agentDefinitionService = AgentDefinitionService.getInstance();
-    agentTeamDefinitionService = AgentTeamDefinitionService.getInstance({ agentDefinitionService });
+    agentTeamDefinitionService = AgentTeamDefinitionService.getInstance();
     // The same concrete Org and admission authorities as the host composition, over this process's app data.
     const agentOrgDefinitionService = new AgentOrgDefinitionService(undefined, agentDefinitionService, agentTeamDefinitionService);
     const definitionAdmissionService = new DefinitionAdmissionService({

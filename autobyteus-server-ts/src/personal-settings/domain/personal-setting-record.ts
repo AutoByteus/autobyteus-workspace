@@ -27,10 +27,10 @@ export type PersonalSettingRecord = Readonly<{
   defaultLaunchConfig?: PersonalLaunchConfig;
 }>;
 
-export type PersonalSettingField = keyof PersonalSettingRecord;
+type PersonalSettingField = keyof PersonalSettingRecord;
 
 /** The settings the user sees; one reset removes the record fields of one setting. */
-export const PERSONAL_SETTINGS = ["TOOLS", "SKILLS", "EXTENSIONS", "AVATAR", "DEFAULT_LAUNCH_CONFIG"] as const;
+const PERSONAL_SETTINGS = ["TOOLS", "SKILLS", "EXTENSIONS", "AVATAR", "DEFAULT_LAUNCH_CONFIG"] as const;
 export type PersonalSetting = (typeof PERSONAL_SETTINGS)[number];
 
 /** Which base the personal settings of a definition sit on: a package's files, or a built-in agent's template. */
@@ -43,7 +43,6 @@ const LIST_PAIRS = [
   ["extensionsAdded", "extensionsRemoved"],
 ] as const;
 const LIST_FIELDS = LIST_PAIRS.flat();
-type ListField = (typeof LIST_PAIRS)[number][number];
 
 /** Field order in the file. */
 const FIELD_ORDER: readonly PersonalSettingField[] = [...LIST_FIELDS, "avatarUrl", "defaultLaunchConfig"];
@@ -103,7 +102,7 @@ const isValidField = (field: PersonalSettingField, value: unknown): boolean => {
 };
 
 /** The result of reading one record: what applies, and what was skipped (field names, or the record). */
-export type PersonalSettingRecordRead = Readonly<{ record: PersonalSettingRecord | null; skipped: readonly string[] }>;
+type PersonalSettingRecordRead = Readonly<{ record: PersonalSettingRecord | null; skipped: readonly string[] }>;
 
 /**
  * Tolerant read of one record (contract §4): unknown or invalid fields are skipped, both lists of a
@@ -145,5 +144,3 @@ export const toRecord = (fields: Readonly<Record<string, unknown>>): PersonalSet
 
 export const sameRecord = (left: PersonalSettingRecord | null, right: PersonalSettingRecord | null): boolean =>
   JSON.stringify(left) === JSON.stringify(right);
-
-export const isListField = (field: PersonalSettingField): field is ListField => (LIST_FIELDS as readonly string[]).includes(field);

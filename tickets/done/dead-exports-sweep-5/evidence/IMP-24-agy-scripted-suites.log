@@ -1,0 +1,17 @@
+# IMP-24 | 160b65fe4e | 2026-12-29T22:22:15Z | Linux aarch64, Node v22.23.5, env -i, empty HOME, uid 0
+# (cd /autobyteus-server-ts) env RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND=autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs node node_modules/vitest/vitest.mjs run --no-watch --maxWorkers=2 tests/e2e/agent-team-definitions/application-team-tools.e2e.test.ts tests/e2e/agent-team-definitions/registered-package-definition-edit.e2e.test.ts tests/e2e/agent-team-definitions/team-tools-in-runs
+# excerpt of 1738 lines (full log outside the repository: /home/autobyteus/.cache/imp159/run/IMP-24-agy-scripted-suites.log)
+ ✓ tests/e2e/agent-team-definitions/application-team-tools.e2e.test.ts (4 tests) 8371ms
+ ✓ tests/e2e/agent-team-definitions/registered-package-definition-edit.e2e.test.ts (8 tests | 1 skipped) 4681ms
+ ✓ tests/e2e/agent-team-definitions/team-tools-in-runs.e2e.test.ts (10 tests) 25728ms
+ ✓ tests/e2e/personal-settings/personal-tools-in-runs.e2e.test.ts (7 tests) 4821ms
+ ✓ tests/e2e/runtime/running-agent-updates/agy-skill-update-notice-roots.e2e.test.ts (3 tests) 76898ms
+ Test Files  5 passed (5)
+      Tests  31 passed | 1 skipped (32)
+# last lines:
+ Test Files  5 passed (5)
+      Tests  31 passed | 1 skipped (32)
+   Start at  22:22:15
+   Duration  143.65s (transform 10.96s, setup 627ms, import 21.23s, tests 120.50s, environment 0ms)
+
+# exit 0

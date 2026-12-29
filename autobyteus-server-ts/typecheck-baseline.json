@@ -33,7 +33,7 @@
   "tests/e2e/workspaces/run-history/archive-run-history-graphql.e2e.test.ts": 1,
   "tests/fixtures/accepted-attachment-message.ts": 1,
   "tests/integration/agent-definition/agent-definitions/org-owned-cached-graphql.integration.test.ts": 1,
-  "tests/integration/agent-definition/agent-packages/github-agent-package-import.integration.test.ts": 5,
+  "tests/integration/agent-definition/agent-packages/github-agent-package-import.integration.test.ts": 4,
   "tests/integration/agent-execution/agent-runs/agent-run-manager.integration.test.ts": 2,
   "tests/integration/agent-execution/agent-runs/agent-run-manager.memory-layout.real.integration.test.ts": 3,
   "tests/integration/agent-execution/agent-runs/agent-run-prompt-fallback.integration.test.ts": 5,

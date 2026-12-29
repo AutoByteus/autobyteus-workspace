@@ -20,9 +20,9 @@ const temporaryRoot = async (): Promise<string> => {
   return root;
 };
 const markdown = (subject: 'team' | 'org', name: string): string => `---\nname: ${name}\ndescription: Test\n---\n\n${subject} instructions`;
-const teamConfig = (agentId = 'agent-1') => ({
+const teamConfig = () => ({
   coordinatorMemberName: 'coordinator',
-  members: [{ memberName: 'coordinator', ref: agentId, refScope: 'shared' }],
+  members: [{ memberName: 'coordinator', ref: 'agent-1', refScope: 'shared' }],
   handoffs: [], avatarUrl: null, defaultLaunchConfig: null,
 });
 const orgConfig = (teamId = 'team-1', refScope = 'shared') => ({
@@ -36,9 +36,9 @@ const writePackage = async (root: string, family: 'agent-teams' | 'agent-orgs', 
   await fs.writeFile(path.join(packagePath, family === 'agent-teams' ? 'team-config.json' : 'org-config.json'), JSON.stringify(config));
   return packagePath;
 };
-const writeAgent = async (root: string, id = 'agent-1'): Promise<void> => {
-  await fs.mkdir(path.join(root, 'agents', id), { recursive: true });
-  await fs.writeFile(path.join(root, 'agents', id, 'agent.md'), `---\nname: ${id}\ndescription: Test\n---\n\nAct.`);
+const writeAgent = async (root: string): Promise<void> => {
+  await fs.mkdir(path.join(root, 'agents', 'agent-1'), { recursive: true });
+  await fs.writeFile(path.join(root, 'agents', 'agent-1', 'agent.md'), '---\nname: agent-1\ndescription: Test\n---\n\nAct.');
 };
 
 /** Admission over real agent package definitions of the given package roots (the first is the default package). */
@@ -69,16 +69,14 @@ describe('DefinitionAdmissionService', () => {
     expect((await service.requireAvailable('agent_org', 'org-1')).definition.id).toBe('org-1');
   });
 
-  it('reports current Org family/path/key/action without a numeric diagnostic', async () => {
-    const subjectKind = 'agent_org';
+  it('reports current Org family/path/key without a numeric diagnostic', async () => {
     const dataRoot = await temporaryRoot(), externalRoot = await temporaryRoot();
     const packagePath = await writePackage(externalRoot, 'agent-orgs', 'versioned', { ...orgConfig(), schemaVersion: 1 });
     const configPath = path.join(packagePath, 'org-config.json'), before = await fs.readFile(configPath);
     const { service } = build({ dataRoot, externalRoots: [externalRoot] });
     const result = (await service.scan()).find((r) => r.definitionId === 'versioned');
-    expect(result).toMatchObject({ status: 'unavailable', expectedFamily: subjectKind, definitionPath: configPath,
-      packageRoot: externalRoot, code: 'DEFINITION_CONTRACT_INVALID', reason: expect.stringContaining('Unsupported keys: schemaVersion'),
-      ownerAction: expect.stringContaining('current definition format') });
+    expect(result).toMatchObject({ status: 'unavailable', subjectKind: 'agent_org', definitionPath: configPath,
+      packageRoot: externalRoot, code: 'DEFINITION_CONTRACT_INVALID', reason: expect.stringContaining('Unsupported keys: schemaVersion') });
     expect(result).not.toHaveProperty('expectedSchemaVersion'); expect(await fs.readFile(configPath)).toEqual(before);
   });
 
@@ -106,7 +104,7 @@ describe('DefinitionAdmissionService', () => {
     const before = { bytes: await fs.readFile(configPath, 'base64'), stats: await fs.stat(configPath) };
     const { service } = build({ dataRoot, externalRoots: [externalRoot] });
     const result = (await service.scan()).find((item) => item.definitionId === 'legacy');
-    expect(result).toMatchObject({ status: 'unavailable', sourceClass: 'registered_package', expectedFamily: 'agent_team', code: 'DEFINITION_CONTRACT_INVALID' });
+    expect(result).toMatchObject({ status: 'unavailable', subjectKind: 'agent_team', code: 'DEFINITION_CONTRACT_INVALID' });
     expect(result).not.toHaveProperty('expectedSchemaVersion');
     const after = { bytes: await fs.readFile(configPath, 'base64'), stats: await fs.stat(configPath) };
     expect(after.bytes).toBe(before.bytes);

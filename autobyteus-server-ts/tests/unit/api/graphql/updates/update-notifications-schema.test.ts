@@ -48,10 +48,11 @@ describe("Update notifications through the renderer's GraphQL documents", () => 
     fs.writeFileSync(path.join(data, ".env"), "");
     appConfigProvider.resetForTests();
     appConfigProvider.config.setCustomAppDataDir(data);
-    for (const owner of [AgentPackageService, SkillSourceService, SkillService, UpdateNotificationService, UpdateChecksCapabilityService,
+    for (const owner of [SkillSourceService, SkillService, UpdateNotificationService, UpdateChecksCapabilityService,
       UpdateAutomationSettingsService]) {
       owner.resetInstance();
     }
+    vi.spyOn(AgentPackageService, "getInstance").mockReturnValue(new AgentPackageService());
     const installDir = path.join(data, "agent-packages", "managed", "acme__agents");
     fs.mkdirSync(path.join(data, "agent-packages"), { recursive: true });
     fs.writeFileSync(path.join(data, "agent-packages", "registry.json"), JSON.stringify([{

@@ -1,0 +1,12 @@
+# Case: API-02
+# Command: API-02-mutants-N.py (N01-N03)
+# Commit: 272d0f9ca7
+# Environment: Linux aarch64, Node v22.23.5, uid 0, env -i with scratch HOME and TMPDIR under /var/tmp/api159
+# Date: 2026-12-29T23:10Z (file written)
+
+CAUGHT   head N01 the record is retried only once (sites 1, failing 1) ['Tests  1 failed | 65 passed (66)']
+      FAIL  tests/integration/skill-update-notices/skill-update-notice-service.integration.test.ts > SkillUpdateNoticeService tracking off the input path (CR-001) > DR-001: a record waits for the runtime to create the memory folder, and
+CAUGHT   head N02 no retry after the last listed delay (sites 1, failing 1) ['Tests  1 failed | 65 passed (66)']
+      FAIL  tests/integration/skill-update-notices/skill-update-notice-service.integration.test.ts > SkillUpdateNoticeService tracking off the input path (CR-001) > DR-001: a record waits for the runtime to create the memory folder, and
+CAUGHT   head N03 second retry after 6 s (sites 1, failing 1) ['Tests  1 failed | 65 passed (66)']
+      FAIL  tests/integration/skill-update-notices/skill-update-notice-service.integration.test.ts > SkillUpdateNoticeService tracking off the input path (CR-001) > DR-001: a record waits for the runtime to create the memory folder, and

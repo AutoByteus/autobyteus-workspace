@@ -15,13 +15,11 @@ type AppConfigLike = {
 
 /** The GitHub reads and downloads an install needs; the client owns the access rule. */
 type InstallerGitHubClient = Pick<GitHubRepositoryClient, "fetchRepositoryRevisionMetadata" | "downloadArchive">;
-type SpawnLike = typeof spawn;
-type TarExtractionCommandSpec = {
-  executable: string;
-  shell: boolean;
-};
 
-export type ManagedGitHubPackageReplacement = ManagedGitHubInstallResult & {
+export type ManagedGitHubPackageReplacement = Pick<
+  ManagedGitHubInstallResult,
+  "rootPath" | "managedInstallPath" | "canonicalSourceUrl"
+> & {
   commit: () => Promise<void>;
   rollback: () => Promise<void>;
 };
@@ -31,7 +29,6 @@ export class GitHubAgentPackageInstaller {
     private readonly options: {
       githubClient: InstallerGitHubClient;
       config?: AppConfigLike;
-      extractArchiveImpl?: (archivePath: string, outputDir: string) => Promise<void>;
     },
   ) {}
 
@@ -60,7 +57,7 @@ export class GitHubAgentPackageInstaller {
     try {
       await fsPromises.mkdir(extractionDir, { recursive: true });
       const archivePath = await this.downloadArchive(metadata.owner, metadata.repo, metadata.latestRevision, stagingDir);
-      await this.extractArchive(archivePath, extractionDir);
+      await extractTarGzArchive(archivePath, extractionDir);
 
       const extractedRoot = await this.resolveExtractedRoot(extractionDir);
       validatePackageRoot(extractedRoot);
@@ -106,19 +103,17 @@ export class GitHubAgentPackageInstaller {
     const stagingDir = await this.createStagingDirectory(source.installKey);
     const extractionDir = path.join(stagingDir, "extracted");
     const backupDir = path.join(stagingDir, "previous-install");
-    let replacementActive = false;
     let finalized = false;
 
     try {
       await fsPromises.mkdir(extractionDir, { recursive: true });
       const archivePath = await this.downloadArchive(metadata.owner, metadata.repo, metadata.latestRevision, stagingDir);
-      await this.extractArchive(archivePath, extractionDir);
+      await extractTarGzArchive(archivePath, extractionDir);
 
       const extractedRoot = await this.resolveExtractedRoot(extractionDir);
       validatePackageRoot(extractedRoot);
 
       await fsPromises.rename(resolvedInstallDir, backupDir);
-      replacementActive = true;
 
       try {
         await fsPromises.rename(extractedRoot, resolvedInstallDir);
@@ -130,7 +125,6 @@ export class GitHubAgentPackageInstaller {
         await fsPromises.rename(backupDir, resolvedInstallDir).catch(
           () => undefined,
         );
-        replacementActive = false;
         throw error;
       }
 
@@ -144,14 +138,11 @@ export class GitHubAgentPackageInstaller {
         rootPath: resolvedInstallDir,
         managedInstallPath: resolvedInstallDir,
         canonicalSourceUrl: metadata.canonicalUrl,
-        defaultBranch: metadata.defaultBranch,
-        installedRevision: metadata.latestRevision,
         commit: async () => {
           if (finalized) {
             return;
           }
           finalized = true;
-          replacementActive = false;
           await cleanup();
         },
         rollback: async () => {
@@ -159,13 +150,11 @@ export class GitHubAgentPackageInstaller {
             return;
           }
           finalized = true;
-          if (replacementActive) {
-            await fsPromises.rm(resolvedInstallDir, {
-              recursive: true,
-              force: true,
-            }).catch(() => undefined);
-            await fsPromises.rename(backupDir, resolvedInstallDir);
-          }
+          await fsPromises.rm(resolvedInstallDir, {
+            recursive: true,
+            force: true,
+          }).catch(() => undefined);
+          await fsPromises.rename(backupDir, resolvedInstallDir);
           await cleanup();
         },
       };
@@ -185,7 +174,7 @@ export class GitHubAgentPackageInstaller {
     const extractionDir = path.join(targetDir, "extracted");
     await fsPromises.mkdir(extractionDir, { recursive: true });
     const archivePath = await this.downloadArchive(source.owner, source.repo, revision, targetDir);
-    await this.extractArchive(archivePath, extractionDir);
+    await extractTarGzArchive(archivePath, extractionDir);
     return this.resolveExtractedRoot(extractionDir);
   }
 
@@ -208,14 +197,6 @@ export class GitHubAgentPackageInstaller {
     return archivePath;
   }
 
-  private async extractArchive(
-    archivePath: string,
-    outputDir: string,
-  ): Promise<void> {
-    const extractImpl = this.options.extractArchiveImpl ?? extractTarGzArchive;
-    await extractImpl(archivePath, outputDir);
-  }
-
   private async resolveExtractedRoot(extractionDir: string): Promise<string> {
     const entries = await fsPromises.readdir(extractionDir, {
       withFileTypes: true,
@@ -233,30 +214,15 @@ export class GitHubAgentPackageInstaller {
   }
 }
 
-export const buildTarExtractionCommandSpecs = (
-  platform: NodeJS.Platform = process.platform,
-): TarExtractionCommandSpec[] => {
-  if (platform === "win32") {
-    return [
-      { executable: "tar.exe", shell: false },
-      { executable: "tar", shell: false },
-    ];
-  }
-
-  return [{ executable: "tar", shell: false }];
-};
-
 const runTarExtractionCommand = async (
   executable: string,
   archivePath: string,
   outputDir: string,
-  spawnImpl: SpawnLike,
-  shell: boolean,
 ): Promise<void> => {
   await new Promise<void>((resolve, reject) => {
-    const child = spawnImpl(executable, ["-xzf", archivePath, "-C", outputDir], {
+    const child = spawn(executable, ["-xzf", archivePath, "-C", outputDir], {
       stdio: "inherit",
-      shell,
+      shell: false,
     });
 
     child.on("error", reject);
@@ -274,50 +240,18 @@ const runTarExtractionCommand = async (
   });
 };
 
-export const extractTarGzArchive = async (
-  archivePath: string,
-  outputDir: string,
-  options: {
-    platform?: NodeJS.Platform;
-    spawnImpl?: SpawnLike;
-  } = {},
-): Promise<void> => {
-  const spawnImpl = options.spawnImpl ?? spawn;
-  const candidates = buildTarExtractionCommandSpecs(options.platform);
-  let lastError: unknown = null;
+const isCommandNotFound = (error: unknown): boolean =>
+  (error as NodeJS.ErrnoException | null)?.code === "ENOENT";
 
-  for (let index = 0; index < candidates.length; index += 1) {
-    const candidate = candidates[index];
-    if (!candidate) {
-      continue;
-    }
-
+/** Windows names its own `tar.exe` first and falls back to a `tar` on the PATH. */
+const extractTarGzArchive = async (archivePath: string, outputDir: string): Promise<void> => {
+  if (process.platform === "win32") {
     try {
-      await runTarExtractionCommand(
-        candidate.executable,
-        archivePath,
-        outputDir,
-        spawnImpl,
-        candidate.shell,
-      );
+      await runTarExtractionCommand("tar.exe", archivePath, outputDir);
       return;
     } catch (error) {
-      lastError = error;
-      const isCommandNotFound =
-        typeof error === "object" &&
-        error !== null &&
-        "code" in error &&
-        (error as NodeJS.ErrnoException).code === "ENOENT";
-
-      if (isCommandNotFound && index < candidates.length - 1) {
-        continue;
-      }
-
-      throw error;
+      if (!isCommandNotFound(error)) throw error;
     }
   }
-
-  throw lastError instanceof Error
-    ? lastError
-    : new Error("GitHub agent package archive extraction failed.");
+  await runTarExtractionCommand("tar", archivePath, outputDir);
 };

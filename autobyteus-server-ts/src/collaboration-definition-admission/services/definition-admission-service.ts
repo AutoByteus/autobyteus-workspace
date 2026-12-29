@@ -8,7 +8,6 @@ import { AgentOrgDefinitionResolver } from "../../agent-org-definition/services/
 import type { AgentTeamDefinition } from "../../agent-team-definition/domain/agent-team-definition.js";
 import type { AgentTeamDefinitionService } from "../../agent-team-definition/services/agent-team-definition-service.js";
 import { assertValidFlatTeamDefinition } from "../../agent-team-definition/services/flat-team-definition-validator.js";
-import type { DefinitionSourceClass } from "../domain/definition-source-descriptor.js";
 import type {
   AvailableDefinitionAdmissionResult,
   DefinitionAdmissionDiagnosticCode,
@@ -24,7 +23,6 @@ type AdmissionSource = Readonly<{
   definitionId: string;
   definitionPath: string;
   packageRoot: string;
-  sourceClass: DefinitionSourceClass;
   definition: AgentTeamDefinition | AgentOrgDefinition | null;
   failure: Readonly<{ code: DefinitionAdmissionDiagnosticCode; reason: string }> | null;
 }>;
@@ -111,7 +109,7 @@ export class DefinitionAdmissionService {
   }
 
   async requireAvailable(subjectKind: RootSubjectKind, definitionId: string): Promise<AvailableDefinitionAdmissionResult> {
-    const normalized = definitionId?.trim();
+    const normalized = definitionId.trim();
     if (!normalized) throw new Error("definitionId is required.");
     const result = (await this.scan()).find((candidate) => candidate.subjectKind === subjectKind && candidate.definitionId === normalized);
     if (!result) throw coded("DEFINITION_REFERENCE_UNRESOLVED", `${subjectKind} definition '${normalized}' is not registered.`);
@@ -146,7 +144,6 @@ export class DefinitionAdmissionService {
       definitionId: source.definitionId,
       definitionPath: source.descriptor.definitionPath,
       packageRoot: source.descriptor.packageRoot,
-      sourceClass: source.descriptor.sourceClass,
     };
     try {
       const definition = await this.dependencies.teams.getDefinitionById(source.definitionId);
@@ -169,13 +166,11 @@ export class DefinitionAdmissionService {
     org: AgentOrgDefinition,
     results: ReadonlyMap<string, PreliminaryResult>,
   ): string | null {
-    const member = org.members.find((candidate) => candidate.refType === "agent_team"
-      && results.get(key("agent_team", candidate.ref))?.status === "unavailable");
-    if (!member) return null;
-    const dependency = results.get(key("agent_team", member.ref));
-    return dependency?.status === "unavailable"
-      ? `agent_team:${member.ref}@${dependency.definitionPath}`
-      : `agent_team:${member.ref}`;
+    for (const member of org.members) {
+      const dependency = member.refType === "agent_team" ? results.get(key("agent_team", member.ref)) : undefined;
+      if (dependency?.status === "unavailable") return `agent_team:${member.ref}@${dependency.definitionPath}`;
+    }
+    return null;
   }
 
   private unavailable(
@@ -186,18 +181,13 @@ export class DefinitionAdmissionService {
   ): UnavailableDefinitionAdmissionResult {
     return Object.freeze({
       status: "unavailable",
-      sourceClass: source.sourceClass,
       packageRoot: source.packageRoot,
       definitionPath: source.definitionPath,
       definitionId: source.definitionId,
       subjectKind: source.subjectKind,
-      expectedFamily: source.subjectKind === "agent_team" ? "agent_team" : "agent_org",
       code,
       reason,
       dependencyChain: Object.freeze([...dependencyChain]),
-      ownerAction: source.sourceClass === "registered_package"
-        ? "Update this registered package (its folder or source repository) to the current definition format."
-        : "Correct the owned package to the current definition format.",
     });
   }
 }

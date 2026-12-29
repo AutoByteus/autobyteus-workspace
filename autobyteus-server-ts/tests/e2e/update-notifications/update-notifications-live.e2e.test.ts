@@ -99,8 +99,8 @@ describe("Update notifications and automatic updates at the real server boundary
   const skillRow = async () => (await gql(docs.GET_SKILL_SOURCES!)).skillSources.find((row: any) => row.sourceId === skillSourceId);
   const since = (mark: number) => requests.slice(mark);
   const describeRequests = (list: GitHubRequest[]) => list.map((entry) => `${entry.method} ${entry.url}`);
-  const until = async (check: () => Promise<boolean> | boolean, label: string, timeoutMs = 15_000) => {
-    const started = Date.now();
+  const until = async (check: () => Promise<boolean> | boolean, label: string) => {
+    const started = Date.now(), timeoutMs = 15_000;
     while (!(await check())) {
       if (Date.now() - started > timeoutMs) throw new Error(`${label}: not met within ${timeoutMs} ms`);
       await new Promise((resolve) => setTimeout(resolve, 25));
@@ -150,6 +150,7 @@ describe("Update notifications and automatic updates at the real server boundary
   const startServer = async () => {
     appConfigProvider.resetForTests();
     appConfigProvider.config.setCustomAppDataDir(dataDir);
+    vi.spyOn(AgentPackageService, "getInstance").mockReturnValue(new AgentPackageService()); // a new process has its own
     const started = await startStudioE2eRuntimeServer();
     app = started.fastify; url = started.mainUrl;
   };
@@ -158,7 +159,7 @@ describe("Update notifications and automatic updates at the real server boundary
     for (const socket of sockets.splice(0)) socket.terminate();
     await app?.close();
     app = undefined;
-    for (const owner of [AgentPackageService, SkillSourceService, SkillService, UpdateNotificationService, UpdateChecksCapabilityService, UpdateAutomationSettingsService]) {
+    for (const owner of [SkillSourceService, SkillService, UpdateNotificationService, UpdateChecksCapabilityService, UpdateAutomationSettingsService]) {
       owner.resetInstance();
     }
     setGitHubRateLimitGateForTests(null);
@@ -241,7 +242,7 @@ describe("Update notifications and automatic updates at the real server boundary
     vi.useRealTimers();
     vi.unstubAllGlobals();
     setGitHubRateLimitGateForTests(null);
-    for (const owner of [AgentPackageService, SkillSourceService, SkillService, UpdateNotificationService, UpdateChecksCapabilityService, UpdateAutomationSettingsService]) {
+    for (const owner of [SkillSourceService, SkillService, UpdateNotificationService, UpdateChecksCapabilityService, UpdateAutomationSettingsService]) {
       owner.resetInstance();
     }
     appConfigProvider.resetForTests();

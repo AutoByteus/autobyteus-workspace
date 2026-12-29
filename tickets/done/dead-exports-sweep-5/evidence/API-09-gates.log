@@ -1,0 +1,26 @@
+# Case: API-09
+# Command: each command below, from the worktree root
+# Commit: 6349696316 (my documents on 272d0f9ca7)
+# Environment: Linux aarch64, Node v22.23.5, uid 0
+# Date: 2026-12-29T23:12:54Z
+
+$ bash scripts/check_secrets.sh origin/personal..HEAD
+secret gate: scanning 11 commit(s) in origin/personal..HEAD
+secret gate: PASS (no secrets found)
+# exit 0
+
+$ python3 scripts/check_repository_artifact_hygiene.py
+Repository artifact hygiene check passed.
+Tracked files scanned: 135419
+Path-length threshold: 200
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presentation-dto.js
+# exit 0
+
+$ python3 scripts/check_licensing.py
+Licensing is consistent.
+Tracked files scanned: 10205
+# exit 0
+
+$ node scripts/test-catalog/check.mjs
+check:test-catalog: 3783 test files in 80 groups, 762 folder lines; OK
+# exit 0

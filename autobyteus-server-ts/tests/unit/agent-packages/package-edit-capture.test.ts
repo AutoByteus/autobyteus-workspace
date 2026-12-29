@@ -25,7 +25,6 @@ let logger: { info: ReturnType<typeof vi.fn>; warn: ReturnType<typeof vi.fn> };
 let personalSettings: PersonalSettingsService;
 let downloads: string[];
 let failDownload: boolean;
-let clock: Date;
 
 const write = async (file: string, text: string) => { await fs.mkdir(path.dirname(file), { recursive: true }); await fs.writeFile(file, text); };
 const agentConfig = (toolNames: string[], extra: Record<string, unknown> = {}) =>
@@ -54,7 +53,7 @@ const installer: Pick<GitHubAgentPackageInstaller, "downloadRevision"> = {
   },
 };
 const capture = (overrides: Partial<ConstructorParameters<typeof PackageEditCapture>[0]> = {}) => new PackageEditCapture({
-  installer, personalSettings: () => personalSettings, appDataDir: () => appData, now: () => clock, logger: logger as unknown as Console, ...overrides,
+  installer, personalSettings: () => personalSettings, appDataDir: () => appData, logger: logger as unknown as Console, ...overrides,
 });
 const backupsDir = () => path.join(appData, "agent-packages", "backups", source.installKey);
 const backups = async () => (await fs.readdir(backupsDir()).catch(() => [] as string[])).sort();
@@ -73,9 +72,10 @@ beforeEach(async () => {
   personalSettings = new PersonalSettingsService({ store: new PersonalSettingsStore(() => personalSettingsFilePath(appData), logger as unknown as Console) });
   downloads = [];
   failDownload = false;
-  clock = new Date("2026-11-07T09:30:00Z");
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(new Date("2026-11-07T09:30:00Z"));
 });
-afterEach(async () => { await fs.rm(root, { recursive: true, force: true }); });
+afterEach(async () => { vi.useRealTimers(); await fs.rm(root, { recursive: true, force: true }); });
 
 describe("PackageEditCapture.captureAndBackUp", () => {
   it("captures edits of the four settings and backs up exactly the changed files (AC-002)", async () => {
@@ -141,7 +141,7 @@ describe("PackageEditCapture.captureAndBackUp", () => {
       "agent_team:se-team": { avatarUrl: "/personal.png" },
       "agent:solution-designer": { toolsAdded: ["github_create_issue", "mcp_x"] },
     });
-    clock = new Date("2026-11-08T09:30:00Z");
+    vi.setSystemTime(new Date("2026-11-08T09:30:00Z"));
     await capture().captureAndBackUp({ source, installedRevision: "a".repeat(40), installDir });
     expect(await personalJson()).toEqual(first);
   });
@@ -149,7 +149,7 @@ describe("PackageEditCapture.captureAndBackUp", () => {
   it(`keeps the latest ${KEPT_BACKUPS} backups of a package`, async () => {
     await writePackage(installDir, { tools: ["read_file"] });
     for (let day = 1; day <= 7; day += 1) {
-      clock = new Date(`2026-11-0${day}T09:30:00Z`);
+      vi.setSystemTime(new Date(`2026-11-0${day}T09:30:00Z`));
       await capture().captureAndBackUp({ source, installedRevision: "a".repeat(40), installDir });
     }
     expect(await backups()).toEqual(["20261103T093000Z", "20261104T093000Z", "20261105T093000Z", "20261106T093000Z", "20261107T093000Z"]);
@@ -211,22 +211,23 @@ describe("PackageEditCapture.captureAndBackUp", () => {
 describe("GitHubAgentPackageUpdates with capture", () => {
   const setup = async () => {
     const registryStore = new AgentPackageRegistryStore({ getAppDataDir: () => path.join(root, "registry") });
-    const record = await registryStore.upsertManagedGitHubPackageRecord({
+    await registryStore.upsertManagedGitHubPackageRecord({
       normalizedSource: source.normalizedRepository, source: REPOSITORY_URL, rootPath: installDir, managedInstallPath: installDir,
       sourceMetadata: { github: { defaultBranch: "main", installedRevision: "a".repeat(40), latestRevision: "b".repeat(40),
         latestCheckedAt: "2026-11-07T00:00:00.000Z", updateStatus: "UPDATE_AVAILABLE", lastError: null } },
     });
+    const record = (await registryStore.findGitHubPackageBySource(source.normalizedRepository))!;
     const staging = { fail: false, calls: 0 };
     const updates = new GitHubAgentPackageUpdates({
       registryStore,
       githubClient: { fetchDefaultBranchHead: async () => ({ defaultBranch: "main", latestRevision: "b".repeat(40) }) } as never,
       installer: {
         ...installer,
-        stagePackageReplacement: async (_source: GitHubRepositorySource, metadata: { latestRevision: string; canonicalUrl: string; defaultBranch: string }) => {
+        stagePackageReplacement: async (_source: GitHubRepositorySource, metadata: { canonicalUrl: string }) => {
           staging.calls += 1;
           if (staging.fail) throw new Error("staging failed");
-          return { rootPath: installDir, managedInstallPath: installDir, canonicalSourceUrl: metadata.canonicalUrl, defaultBranch: metadata.defaultBranch,
-            installedRevision: metadata.latestRevision, commit: async () => undefined, rollback: async () => undefined };
+          return { rootPath: installDir, managedInstallPath: installDir, canonicalSourceUrl: metadata.canonicalUrl,
+            commit: async () => undefined, rollback: async () => undefined };
         },
       } as unknown as GitHubAgentPackageInstaller,
       reloadAgentPackageDefinitions: async () => undefined,
@@ -259,7 +260,7 @@ describe("GitHubAgentPackageUpdates with capture", () => {
     expect(personalSettings.apply("agent", onDisk, "registered_package").toolNames).toEqual(["read_file", "mcp_x"]);
 
     staging.fail = false;
-    clock = new Date("2026-11-08T09:30:00Z");
+    vi.setSystemTime(new Date("2026-11-08T09:30:00Z"));
     await updates.updatePackage(record.packageId);
     expect(await personalJson()).toEqual(captured);
     expect(await status()).toMatchObject({ installedRevision: "b".repeat(40) });

@@ -65,7 +65,7 @@ describe("automatic checks' GitHub request budget (AC-003, QR-001)", () => {
     return new AgentPackageService({
       skillNames: { assertNoIncomingSkillNameConflicts: () => ({ conflicts: [], notices: [] }) },
       rootSettingsStore: new AgentPackageRootSettingsStore(
-        { getAppDataDir: () => path.join(root, "default"), getRegisteredAgentPackageRoots: () => installDirs,
+        { getAppDataDir: () => path.join(root, "default"), getAppRootDir: () => path.join(root, "app-root"), getRegisteredAgentPackageRoots: () => installDirs,
           get: (key: string, fallback?: string) => process.env[key] ?? fallback },
         { updateSetting: () => [true, "updated"] },
       ),
