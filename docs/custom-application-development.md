@@ -44,6 +44,7 @@ The four packages always carry the same version. A version records the applicati
 | 0.9.0 | 5 | 7 | 7 | 1 | 1.5.22-beta.4 |
 | 0.9.1 | 5 | 7 | 7 | 1 | 1.5.22-beta.5 |
 | 0.10.0 | 5 | 7 | 7 | 1 | 1.5.22-beta.6 |
+| 0.11.0 | 5 | 7 | 7 | 1 | 1.5.22-beta.8 |
 
 **0.4.1:** The chat panel now shows the result or error of a turn that finishes before the panel connects.
 
@@ -93,6 +94,16 @@ declares it. Removed: the type `ApplicationLaunchIssueCause` and the field `caus
 that uses them no longer compiles. Changed with AutoByteus 1.5.22-beta.6: `requireRunnable` checks only what is saved;
 whether a runtime can run the agent is reported by the start or the first message. No manifest or contract version
 change.
+
+**0.11.0:** Rebuild to show the startup screen, chat and computer viewer in English or Simplified Chinese.
+See [Your page in the user's language](#your-page-in-the-users-language) for following switches, setting a fixed
+language and refreshing your own chat labels. No public type was removed. If you construct these objects yourself
+(for example in tests), `ApplicationBootstrappedContext` now requires `language` and `AgentChatHandle` requires
+`setTexts`. The new `language` option on `AgentChatOptions` and `ComputerViewerOptions` is optional.
+The frontend SDK exports `ApplicationLanguage` and its `/agent-chat` entry exports `AgentChatTexts`.
+The contracts package adds `APPLICATION_IFRAME_LANGUAGE_EVENT`, `ApplicationLanguagePayload`,
+`ApplicationLanguageEnvelope`, `isApplicationLanguageEnvelope` and `createApplicationLanguageEnvelope`.
+The iframe contract stays at 4. No manifest or contract version changed.
 
 **Upgrading from frontend contract 6 to 7:** Update the SDK packages and devkit together and use an AutoByteus engine that supports contract 7. Set `ui.frontendSdkContractVersion` to `"7"` in `application.json`, rebuild, validate the package and reinstall it. A contract-7 engine rejects a package that still declares `"6"`. If you handle agent events directly, treat `ERROR` as the end of the turn, not as an event followed by completion.
 
@@ -967,14 +978,15 @@ stop listening. Disposing the startup handle stops all listeners.
   `launcherLabel`, `emptyTitle` and `emptyText`. Omit a key to keep it. Pass `undefined` to restore the default
   (except for `agentName`, which keeps its value). Use `chat.setSubtitle(text)` for the subtitle.
   The chat asks `describeStep` and `describeError` again each time it draws. Have them just compute words in the
-  current language. Even if these are your only custom words, call `chat.setTexts({})` after updating them: your
+  current language. The SDK may now pass a Chinese `message` to `describeError` for errors it writes itself.
+  Even if these are your only custom words, call `chat.setTexts({})` after updating them: your
   listener may run after the chat's. Notes already added with `addNote` keep their words.
 - **What stays separate.** Messages, runtime and model names, and reasons sent by the node stay as sent. The chat
   translates its own connection errors; you supply the words for errors from your own backend calls. Your backend
   and agents do not receive the language automatically. If a call needs it, pass `language.current()` with that call.
-- **Versions.** A page built with an earlier SDK keeps working but has no `language` in its startup context. Rebuild
-  with a frontend SDK that provides it to use this feature. On an older AutoByteus that sends no language, that
-  page gets the browser's tag, just as it does standalone.
+- **Versions.** Frontend SDK 0.11.0 adds `language` to the startup context. AutoByteus 1.5.22-beta.8 is the first
+  host to send its language. A page built with an earlier SDK still works without `language`; rebuild to receive it.
+  On an older host that sends no language, the rebuilt page gets the browser's tag, just as it does standalone.
 
 ## Required extensions
 
