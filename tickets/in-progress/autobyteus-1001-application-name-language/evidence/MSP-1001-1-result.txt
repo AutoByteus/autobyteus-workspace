@@ -1,0 +1,47 @@
+Case: MSP-1001-1 (AC-008, AC-007, AC-010)
+Command: env -i PATH=... HOME=<temp> TMPDIR=... pnpm -C autobyteus-web test:e2e:mobile-shell --cases=MSP-1001-1 --browser-executable=<Chromium 145 'Google Chrome for Testing'> --output-dir=<new folder>
+Commit: b0404a0b01 (clean clone) plus the case module and its registration as committed with this evidence
+Environment: macOS arm64, Node 22.23.1; production phone bundle (pnpm build:mobile-web) served by the built node; headless Chromium 390x844 paired through Phone Access; scripted AGY CLI; fictional applications
+Date: 2026-12-29 (run 2, 09:59-10:00 CET)
+Look for: "result": "Pass"; zhRows in Chinese; header 花园规划; pageReads 'Garden Planner' (the page keeps the manifest's name); enRows in English
+Known browser console lines: the favicon request without credentials answers 401; unknownBrowserErrors 0
+----
+{
+  "startedAt": "2026-12-29T08:59:02.032Z",
+  "finishedAt": "2026-12-29T08:59:50.707Z",
+  "result": "Pass",
+  "cases": {
+    "MSP-1001-1": {
+      "result": "Pass",
+      "seconds": 12.4,
+      "zhRows": [
+        "斑马 斑马笔记 运行中 Striped notes.",
+        "花园 花园规划 运行中 规划你的花圃。",
+        "雷达 雷达探针 为旧版 AutoByteus 制作。",
+        "BP Broken Probe 文件已损坏。"
+      ],
+      "title": "花园规划",
+      "header": "花园规划",
+      "pageReads": "Garden Planner",
+      "enRows": [
+        "GP Garden Planner Running Plan your beds.",
+        "ZN Zebra Notes Running Striped notes.",
+        "BP Broken Probe Its files are damaged.",
+        "RP Radar Probe Made for an older AutoByteus."
+      ]
+    }
+  },
+  "summary": {
+    "cases": {
+      "MSP-1001-1": "Pass"
+    },
+    "unknownBrowserErrors": 0
+  },
+  "failedRequests": [],
+  "openFailures": [],
+  "cleanup": {
+    "frontendExited": true,
+    "serversLeft": 0,
+    "rootRemoved": true
+  }
+}

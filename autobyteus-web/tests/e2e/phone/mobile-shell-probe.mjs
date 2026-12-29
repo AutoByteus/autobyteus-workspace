@@ -260,6 +260,9 @@
 //   MSP-98-1 autobyteus-98 AC-001, AC-005, AC-010  Save in an application's Configure with a conversation that exists:
 //                  Configure stays and says it switched, in English and Simplified Chinese; a folder alone leaves at once:
 //                  `mobile-applications-98-cases.mjs` (its own node apps98, scripted AGY with two models).
+//   MSP-1001-1 autobyteus-1001 AC-008  A phone on a Chinese system names each application in Chinese (list, refused
+//                  rows, title, Configure header) and in English as the manifest does; the page reads the manifest's name:
+//                  `mobile-applications-1001-cases.mjs` (its own node apps1001).
 //   MSP-986-1…11 autobyteus-986  An application's computers on the phone, with the sample Computer Desk: the picture in the
 //                  page, control from the page, a tap opening the viewer, two fingers and the keyboard, taps with the
 //                  keyboard open, Back, the phone on its side, the application stopped, a reload, phone access off, the
@@ -357,6 +360,8 @@ import { runMobileApplications98Cases } from './mobile-applications-98-cases.mjs
 import { runMobileApplications986Cases } from './mobile-applications-986-cases.mjs';
 // MSP-902-1..15 (autobyteus-902): Accounts on the phone, on its own node golf with stand-in runtime programs.
 import { runAccountsCases } from './mobile-accounts-902-cases.mjs';
+// MSP-1001-1 (autobyteus-1001): applications' names in the phone's language, on its own node apps1001.
+import { runMobileApplications1001Cases } from './mobile-applications-1001-cases.mjs';
 import { createStopWire } from '../fixtures/stop-generation-wire.mjs';
 import { storedWindowEntries } from '../helpers/history-entries.mjs';
 
@@ -2884,6 +2889,7 @@ const runCases = async () => {
   await runAccountsCases({ runCase, serverAt, freePort, chromium, executablePath, outputDir, evidence, selected, sleep, waitFor, assert, redact, root });
   await runMobileApplications781Cases({ runCase, serverAt, freePort, chromium, executablePath, outputDir, evidence, selected, sleep, waitFor, assert, redact });
   await runMobileApplications986Cases({ runCase, serverAt, freePort, chromium, executablePath, outputDir, evidence, selected, sleep, waitFor, assert, redact });
+  await runMobileApplications1001Cases({ runCase, serverAt, freePort, chromium, executablePath, outputDir, evidence, waitFor, assert, redact });
 
   await runCase('MSP-32', async () => {
     // autobyteus-435 REQ-010 (c): MSP-13 revoked the open phone (label `phone`), whose Check took it to pairing; the page

@@ -1,0 +1,33 @@
+Case: REG-02 (existing probe: header names and links; UC-002)
+Command: pnpm -C autobyteus-web test:e2e:application-header-and-links --output-dir=<new folder> --browser-executable=<Chromium 145 'Google Chrome for Testing'>
+Look for: "result": "Pass"
+Commit: b0404a0b01 (clean clone, built)
+Environment: macOS arm64, Node 22.23.1; probe-owned built node and web dev server; headless Chromium 145; env -i PATH HOME=<temp> TMPDIR
+Date: 2026-12-29
+----
+## Run 1: Pass
+{
+  "startedAt": "2026-12-29T09:08:05.172Z",
+  "result": "Pass",
+  "cases": {
+    "HL-01": "ran",
+    "HL-02": "ran",
+    "HL-03": "ran",
+    "HL-04": "ran",
+    "HL-05": "ran",
+    "HL-06": "ran",
+    "HL-07": "ran",
+    "HL-08": "ran",
+    "HL-09": "ran",
+    "HL-10": "ran",
+    "HL-11": "ran",
+    "HL-13": "ran",
+    "HL-14": "ran",
+    "HL-15": "ran",
+    "HL-12": "ran"
+  },
+  "browserErrors": [
+    "console: Blocked opening 'http://127.0.0.1:57556/older-sdk-newtab' in a new window because the request was made in a sandboxed frame whose 'allow-popups' permission is not set.",
+    "console: Blocked opening 'http://127.0.0.1:57556/older-sdk-newtab' in a new window because the request was made in a sandboxed frame whose 'allow-popups' permission is not set."
+  ]
+}
