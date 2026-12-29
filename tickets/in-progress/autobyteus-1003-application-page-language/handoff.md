@@ -50,3 +50,12 @@ Approved by the Solution Designer within the direction, 2026-12-29; the user is 
 ## Documents
 
 In `tickets/in-progress/autobyteus-1003-application-page-language/`: `requirements-doc.md`, `investigation-notes.md`, `design-spec.md`, `solution-revision-record.md`, `follow-ups.md`, `probes/`, `evidence/`.
+
+## Evidence Decision DEC-006 (SR-002)
+
+- Requested by API/E2E for API-01: the ticket branch's GitHub `verify` run (`.github/workflows/release-application-sdk.yml`), which it cannot start or read without GitHub access.
+- Decision: delivery performs this gate before the merge. API/E2E needs no GitHub access and pushes nothing.
+- API/E2E: run the `verify` job's steps in order from a fresh clone, prove AC-005 and AC-008 locally, record the GitHub runner as not tested, and name the open gate in its handoff.
+- Delivery: after the Secret Gate push the ticket branch only, no tag; the push starts `verify`. Confirm it passed on the final branch commit, and record the run ID and commit. No passed run, no merge.
+- Decided by the Solution Designer, 2026-12-29; the user informed in the conversation. Requirements and design unchanged.
+- Handoff rule applied: Evidence Decision → `/api_e2e_engineer`
