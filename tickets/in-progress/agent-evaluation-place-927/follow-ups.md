@@ -3,6 +3,7 @@
 | ID | What | Why not here | Urgent | Sent |
 | --- | --- | --- | --- | --- |
 | FU-001 | An address on the owner's AutoByteus VPN for a page that runs on his computer, as Tailscale Serve gives one today. Details below | The VPN is another feature; found when the user wanted to see this ticket's design page | No | `/project_task_manager`, 2026-12-28, at the user's request |
+| FU-002 | The web type gate fails: the Nuxt app's compiler runs out of its 4096 MB heap, so `pnpm -C autobyteus-web typecheck` is red. Details below | No file this ticket changes is in that program | Yes (a gate that fails on unchanged inputs) | |
 
 ## FU-001: a VPN address for a local page
 
@@ -23,3 +24,21 @@
 - Pages are plain `http` there. Browsers then refuse microphone, camera and some other features; Tailscale Serve gives `https`.
 - A page on another port of the node's address is another origin; check it against the node's origin rules.
 - Dev servers may refuse an unknown host name or address (Vite's allowed hosts).
+
+## FU-002: the web type gate runs out of memory
+
+**Found by:** implementation engineer, `implementation-handoff.md` (IR-001), 2026-12-29.
+
+**What:** `autobyteus-web/scripts/typecheck.mjs` gives the Nuxt app's compiler `NUXT_APP_HEAP_MB = 4096`. It now ends
+with `JavaScript heap out of memory`. The gate then reads the files that compiler never checked as "fewer errors than
+the baseline", which hides the cause among 27 such lines.
+
+**Evidence:** `evidence/IMP-08-web-typecheck.log`. Out of memory in two runs. The same program alone with an 8192 MB heap
+finishes with 58 test-file errors in 27 files, none above `typecheck-baseline.json`; with the 26 of the Electron program
+that is the baseline's 84.
+
+**Base:** `tsc --listFilesOnly` shows that no file this ticket changes is in the Nuxt app program, so its inputs equal the
+base's. Not run on a separate base copy. `origin/personal` at `6d2bf0d5a1` has the same limit.
+
+**Suggested Task:** make the web type gate complete again: raise the limit (or split the program), check that it still
+fits the 7 GB release runners, and make a compiler that ends by a signal fail without reporting its files as improved.
