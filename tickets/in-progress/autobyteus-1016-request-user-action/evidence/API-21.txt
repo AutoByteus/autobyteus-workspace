@@ -1,0 +1,30 @@
+API-21 | 2026-12-30 | 38103f05db | macOS arm64 Node 22.23.1 | linked_skills, fixture command explicitly set; isolated preflight
++ pnpm -C autobyteus-server-ts exec vitest run tests/e2e/user-action-requests/request-user-action-dry.e2e.test.ts --no-watch
+Successfully registered tool definition: 'create_project'
+Successfully registered tool definition: 'update_project'
+Successfully registered tool definition: 'create_task'
+Successfully registered tool definition: 'update_task'
+Successfully registered tool definition: 'search_memory'
+Successfully registered tool definition: 'request_user_action'
+Successfully registered tool definition: 'delegate_task'
+Successfully registered tool definition: 'get_agent_status'
+Successfully registered tool definition: 'get_agent_runtime_model'
+Successfully registered tool definition: 'update_agent_runtime_model'
+Successfully registered tool definition: 'publish_artifacts'
+Successfully registered tool definition: 'search_web'
+ ✓ tests/e2e/user-action-requests/request-user-action-dry.e2e.test.ts (2 tests | 1 skipped) 1559ms
+     ✓ uses the answer in the next turn after restart  1186ms
+ Test Files  1 passed (1)
+      Tests  1 passed | 1 skipped (2)
+exit 0
+before restart: [ 'TOOL_EXECUTION_STARTED', 'TOOL_EXECUTION_SUCCEEDED' ] [
+  { action: 'answer_questions', questions: [ [Object], [Object] ] },
+  { action: 'answer_questions', questions: [ [Object], [Object] ] }
+] [
+  undefined,
+  {
+    provider_state: 'DONE',
+    output: {
+      request_id: 'ua_2a2d7bc692',
+      message: 'The user is asked. The answer comes as their next message. Finish your turn.'
+restart: read [ '> When?\n14 July 2027', '> Where?\nOutdoors' ] no pending request
