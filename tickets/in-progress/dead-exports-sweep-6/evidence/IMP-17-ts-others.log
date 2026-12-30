@@ -1,0 +1,14 @@
+# IMP-17 | b5aeda62b1 | 2026-12-30T03:27:07Z | Linux aarch64, Node v22.23.5, env -i, empty HOME, uid 0
+# (cd /autobyteus-ts) pnpm exec vitest run tests/unit/others/setup.test.ts tests/unit/others/test-setup-credential-isolation.test.ts --no-watch --maxWorkers=2
+
+ RUN  v4.1.12 autobyteus-ts
+
+ ✓ tests/unit/others/test-setup-credential-isolation.test.ts (2 tests) 3ms
+ ✓ tests/unit/others/setup.test.ts (2 tests) 4ms
+
+ Test Files  2 passed (2)
+      Tests  4 passed (4)
+   Start at  03:27:07
+   Duration  381ms (transform 160ms, setup 183ms, import 72ms, tests 7ms, environment 0ms)
+
+# exit 0
