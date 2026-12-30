@@ -6,6 +6,7 @@
 | --- | --- | --- | --- | --- | --- |
 | CRR-001 | `code-review-report.md` | Implementation Review / IR-001 | N/A | Fail, Local Fix | CR-001, CR-002, CR-003, CR-004 |
 | CRR-002 | `code-review-report.md` | Implementation Review / IR-002 | Fail, Local Fix | Pass | CR-001, CR-002, CR-003, CR-004 (all resolved) |
+| CRR-003 | `code-review-report.md` | API/E2E Failure-Origin Review / API-REV-001, API-F-001 | Pass | Fail, Design Impact | CR-005 |
 
 ## Revision Entries
 
@@ -63,3 +64,28 @@ None
 - Material score or classification changes: categories 1, 8, 10 and 11 to 10; overall 10/10. Large / High unchanged.
 - Recommended recipient: `/api_e2e_engineer`
 - Remaining risks or uncertainty: live, two-node, phone and restart checks are with API/E2E; `docs/design-cases.md` conflicts with `origin/personal` over Case 98; `AgentConversationFeed.vue` is at 500 lines.
+
+### CRR-003 — Archiving leaves the form open on a second device; the design is the origin
+
+- Canonical review report updated: `code-review-report.md`
+- Review entry point and round: API/E2E Failure-Origin Review, round 3
+- Review scope: `N/A`
+- Triggering role, report path, and finding or case IDs: API/E2E engineer, `api-e2e-execution-coverage-report.md`, API-F-001, `MSP-1016-10`
+- Relevant solution revision IDs: SR-013, SR-014
+- Relevant architecture-review revision IDs: ARCH-REV-002
+- Relevant implementation revision IDs: IR-002
+- Relevant API/E2E revision IDs: API-REV-001
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: Pass (CRR-002)
+- Current authoritative result: Fail, `Design Impact`
+- What changed in the review result and why: AC-009 asks that the form goes on both devices after an archive. The design lets only the row go, and the code follows it. The review rounds before this one marked UC-010 `Confirmed` without looking at archive; that was visible in the source.
+- Supported product scenario / material-premise basis changes: UC-010 is not met for archive
+
+#### Prior Finding Resolution
+
+CR-001 to CR-004 stay resolved.
+
+- New or remaining finding IDs: CR-005 (High)
+- Material score or classification changes: category 1 from 10 to 7. Large / High unchanged.
+- Recommended recipient: `/solution_designer`
+- Remaining risks or uncertainty: Team and Org runs and stopped runs below an archived one follow from the code and were not tested; the real-model cases wait for DEC-019.
