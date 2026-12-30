@@ -685,9 +685,12 @@ range answers 206, and 404 means "not here, use GitHub".
 **Who uses it.** The website redirects a download from a mainland China address to
 the mirror when the mirror holds that file (setting `DOWNLOAD_MIRROR_URL` of
 autobyteus.com). The Windows app asks `GET https://autobyteus.com/rest/download-mirror`
-before every connection and uses the mirror only when the answer names it, which it
-does for mainland China addresses only. Outside mainland China, or without a clear
-answer, nothing contacts the mirror. Without a mirror, both use GitHub by themselves.
+before each part and after every break, before it picks a source, and uses the mirror
+only when the answer names it, which it does for mainland China addresses only. One
+yes covers the speed test and the download from the source that wins, so a network
+record shows two connections to the mirror after one question. Outside mainland China,
+or without a clear answer, nothing contacts the mirror. Without a mirror, both use
+GitHub by themselves.
 
 **How it works.** A timer starts `mirror_releases.py` every 15 minutes as the user
 `autobyteus-downloads`. It writes only below `/var/lib/autobyteus-downloads`, which

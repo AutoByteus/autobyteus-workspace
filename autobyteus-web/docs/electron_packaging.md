@@ -264,9 +264,11 @@ back to loopback TCP, and WSL's mirrored networking does not refuse a closed
    `shutdown.exe` exits 203 without it.
 3. Downloads the archive of the app's own version:
    `autobyteus-wsl-<version>-x64.json` and the parts it lists
-   (`.tar.gz.001`, …). Before every connection the app asks our website,
+   (`.tar.gz.001`, …). Before each part and after every break, before it picks
+   a source, the app asks our website,
    `GET https://autobyteus.com/rest/download-mirror`, whether it may use the
-   [download mirror](../../RELEASE.md#download-mirror) (`releaseFiles.ts`). The
+   [download mirror](../../RELEASE.md#download-mirror) (`releaseFiles.ts`). One
+   yes covers the speed test and the download from the source that wins. The
    website says so in mainland China only. Anywhere else, and without a clear
    answer, everything comes from the GitHub release and nothing contacts the
    mirror. In mainland China the app loads the same 4 MB from both and goes on
