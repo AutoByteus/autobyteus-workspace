@@ -1,0 +1,27 @@
+API-05 56cca38a18 2026-12-30 Darwin arm64 Node 22.23.1 test-engine-host --remove, docker ps -a; docker volume ls; docker pull pinned
+CONTAINER ID   IMAGE     COMMAND   CREATED   STATUS    PORTS     NAMES
+DRIVER    VOLUME NAME
+Digest: sha256:f4b4ddb919ff5e4356b7fb20aab81ea000424a83507cf5f5283cebdaa090b506
+Status: Downloaded newer image for autobyteus/autobyteus-server@sha256:f4b4ddb919ff5e4356b7fb20aab81ea000424a83507cf5f5283cebdaa090b506
+docker.io/autobyteus/autobyteus-server:1.5.16@sha256:f4b4ddb919ff5e4356b7fb20aab81ea000424a83507cf5f5283cebdaa090b506
+a92020ec1f6bd0a77ae3abd9d9358613e3f25c4d629875c7c2c9e59d3f4bc7c1
+{
+  "version": "1.5.16",
+  "arch": "arm64",
+  "nodeModuleVersion": "127",
+  "systemLevel": 3,
+  "dataMigrations": [
+/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-1037-windows-system-level-upgrade
+refused exit=1
+check-package-on-needed-level: Package systemLevel 4 does not match serverPackage.needsLevel 3
+broken exit=1
+Checking package 1.5.16 on level 3: autobyteus/autobyteus-server:1.5.16@sha256:f4b4ddb919ff5e4356b7fb20aab81ea000424a83507cf5f5283cebdaa090b506
+  code: 'MODULE_NOT_FOUND',
+Error: Cannot find module '/opt/autobyteus/server-package/dist/app.js'
+  code: 'MODULE_NOT_FOUND',
+Error: Cannot find module '/opt/autobyteus/server-package/dist/app.js'
+  code: 'MODULE_NOT_FOUND',
+check-package-on-needed-level: Server 1.5.16 did not become healthy within 180 s
+CONTAINER ID   IMAGE     COMMAND   CREATED   STATUS    PORTS     NAMES
+DRIVER    VOLUME NAME
+docker create pinned; docker cp /opt/autobyteus/server-package; docker rm -v source. Run node scripts/server-package/check-package-on-needed-level.mjs --package-dir $D/share/bad twice: change package systemLevel 3 → 4; restore metadata, move dist/app.js out. No image changes.
