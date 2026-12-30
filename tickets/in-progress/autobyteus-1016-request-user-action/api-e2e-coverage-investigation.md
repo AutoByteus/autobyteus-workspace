@@ -149,3 +149,19 @@ Rechecked with pnpm test-catalog:files on the union of 44 feature groups and com
 |node-access|Yes, centralized owner/phone permission tests concern access.|
 |skills|Yes, fixture changes do not change the skill availability scenarios.|
 |others|Special mandatory set, not a feature. Existing global architecture inventory spans registrations; update one row, do not move it to the request feature.|
+
+## Round 2 — CRR-004, 0c68d20f6e
+
+Reopen API-F-001 first. SR-016, DEC-021/022 D-15, ARCH-REV-004, IR-003, SR-017 DEC-019. Independent diff 2c292a393a..HEAD: history, workspace grouping and archive, run tree and delegated visibility, composition and supervision, operation and schema. Reuse round 1 unaffected results, replace lifecycle checks with IMP-22–29 and below; no new application, package, prompt, desktop-shell or provider changes. Groups: same prior union; IR-003 touched groups stay coherent per prior table and implementation-handoff IR-003. Additional AC-019 supported normal UC-016. Existing MSP-1016-10 Still Valid unchanged. Live suite Needs Update: explicitly select signed-in auth independent of the test vault. DEC-020 applies.
+
+|Case|Boundary and proof|Reality check|
+|---|---|---|
+|API-16|AC-009/010: unchanged 10 before other cases, then extend through real paired production UI for Team and delegated child with phone open, check absence after restart; task hiding and return across peers|Passed: independent normal stops, archive on another device, then restart, no forced races. Scripted requests; distinct Task close then reopen via delegator.|
+|API-23|UC-016 AC-019: group archive, visible message, retained working delegate's parent, successful rows gone, repeat refusal|Passed: active delegated work while owner tidies stopped runs, sustained fixture turn to allow ordinary clicks, no concurrent fault|
+|API-03/10|DEC-019, explicit signed-in gate and 30 fresh chats plus restart per CLI, isolated service data, one runtime at a time, no credential output|Same cases, normal ask, restart, answer; no forced model response, no races|
+|API-20|Clean candidate checks, typecheck changed suite; reuse IMP-28 W if no TS consumers change|No user sequence|
+
+R2 elaboration: new durable W/tests/e2e/user-action-requests/mobile-archive-cases.mjs in existing feature group (runner dispatch via phone). 12: real delegator closes beta's Task then TODO and send_message_to to reactivate it; live beta owner subscription must first lose and then regain the same request, not a reread of the backing file. 13: worker doing a long check (fixture HOLD_TURN) while its delegator and two siblings are stopped. Read actual GraphQL and toast for both attempts. 14: two separate root types archived by clicking desktop controls; real child hand then open chat on paired phone and a live owner subscription. Restart alpha with another unanswered root as control to exclude a still-loading list. None injects an error. Recheck 1, 4, 9 and 11 for affected lifecycle semantics. No additional application data or private service needed.
+
+R2 API-09 Required: generated/graphql.ts changed for the group mutation, an explicit TESTING.md fresh-start trigger. Same release-desktop.yml and local unsigned arm64 build as R1 in a new no-local clone (not publication). Replaces W typecheck and package evidence; API-22 UI evidence remains scoped to unchanged control flows, with desktop Workspaces mutation verified in b. Server typecheck redone in 20.
+API-23 on visual check: first DOM assertions and mutation IDs passed but screenshots caught the toast transition and the previous message. Strengthen durable proof to require the exact text at full opacity inside the toast container, and let the first toast dismiss before the second action. Repeat 13 alone to capture both, no behavioral change or different delay to any server calls.

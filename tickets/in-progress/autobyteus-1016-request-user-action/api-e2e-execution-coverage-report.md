@@ -1,5 +1,7 @@
 # API/E2E execution coverage report
 
+See **Round 2** below for current evidence. Round 1 retained as the case ledger and first failure analysis.
+
 Round 1, CRR-002. Plan: api-e2e-coverage-investigation.md. Log: api-e2e-test-progress.md. No prior round, no base merge. Large / High, reviewed. Success requires proportional test review by Code Reviewer.
 Evidence: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-1016-request-user-action/tickets/in-progress/autobyteus-1016-request-user-action/evidence
 M: 38103f05db Darwin arm64 Node 22.23.1, pnpm 10.28.2, worktree root, B=autobyteus-server-ts W=autobyteus-web. Unless noted commands use env -i with PATH (security shim exits 44), temporary HOME and TMPDIR.
@@ -92,7 +94,7 @@ No removals. All changes test-only, first commit b85169a0db. All the upstream IM
 |API-22|AC-001–003|Electron|Desktop steps above; ask two questions, leave required blank then submit both; open Brief.md, Report.md, approve; delete Removed.md after asking, open and request change; Show → Done|M API-09 app, e1a61d4eb5 fixture|Pass|API-22.txt, API-22-{required,0,1,gone,show}.png|11 recipient Monday/Garden, 12 both texts and replies, 13 RFB and Done|Attempt 1 passed 11, drawer intercepted next file; attempt 2 navigation intercepted backdrop. Resume at 12: Escape works, only expected missing-file console error. No product edits.|
 |API-20|all|repo checks|typecheck both packages, catalog and gates in API-20.txt|M W b85169a0db, B e1a61d4eb5|Pass|API-20.txt|baseline PASS, no production errors; contract dist IMP-12|W subsequent changes mjs only. Ticket checks below.|
 
-## Acceptance-Criteria Proof
+## Round 1 acceptance proof (superseded)
 
 All critical. Numbers are API IDs. "Proven" applies to the stated boundary, not to unmeasured model behaviour. All Not Proven parts remain open (no waived risk).
 
@@ -125,7 +127,7 @@ Reality 16 Passed. Follow two different requests in normal list UI, the first fo
 
 Reproduce: API-05/08 prerequisites, production bundles and browser per plan, then pnpm -C autobyteus-web test:e2e:mobile-shell --cases=MSP-1016-10 --output-dir=<fresh>. No diagnostic patch needed for the failure. Before and after desktop, then phone: API-16-10-archive-{before,after,phone}.png. Compare API-16-10-delete-*.png. Observer details include the exact temporary test-only addition.
 
-## Final validation confidence scorecard
+## Round 1 confidence (superseded)
 
 |Category|After repository|Final|Evidence, limits and way to improve|
 |---|---:|---:|---|
@@ -144,8 +146,89 @@ Equal-weight average 604/7 = **86.3%**. Four categories below 90%; 95% target an
 - All owned probe nodes, RFB, profiles and transient instrumentation closed or removed. mobile1–3 clean exits of children and roots; isolated-app list empty, roots and both ports released (API-22.txt). Kept only sanitized evidence. Generated untracked dist trees and demo output taken out of worktree; restored original W/dist. Disposable clone, test homes, raw logs and temporary probe scripts removed after final checks. No change to a real service, release or the user's profile.
 - No removal of any durable test. Paths listed above available for failure review; cumulative proportional test review required on a future pass, not requested on this failure.
 
-## Latest authoritative result
+## Round 1 result (superseded)
 
 **Fail** (API-REV-001). Request focused failure-origin review from Code Reviewer. DEC-020 decided 2026-12-30 per SR-014, heavy work completed. DEC-019 requested 2026-12-30, pending for AC-001–003,010 model parts and AC-012; API-03,10 Not Tested. No personal sign-in. After authorized setup use RUN_USER_ACTION_LIVE=1 TEST_ACTION_RUNTIME=<codex|claude|gemini> pnpm -C autobyteus-server-ts exec vitest run tests/e2e/user-action-requests/request-user-action-live.e2e.test.ts --no-watch per runtime as documented in its header. This gap is separate from the observed failure.
 
 API-20 final gates, 2026-12-30: clean dc16b7588d vs origin/personal 28b6700cb9 (advanced by documentation only since 4aed428b77), base e34ade4fb5. API-20.txt: catalog 3802/82, licensing, artifact hygiene, secrets, ticket cycles pass. No new reciprocal pair. Same six expanded groups as IMP-21: B AGY files and B folders depths 1–3, W folders depths 2–3. Same membership deltas and unchanged product edges; retain all six dispositions in implementation-handoff.md, Cycle dispositions (IMP-10). No integration claim. Temporary validation tree removed; subsequent receipt-only commit excluded from that candidate.
+
+## Round 2 — CRR-004, IR-003, SR-016/017, ARCH-REV-004
+
+0c68d20f6e, product df04640a72, no merge. Large / High, reviewed; cumulative test-code review required on pass. Round 1 above is the record of reused cases; supersede its lifecycle, gates, model evidence, AC matrix and result here. After repository checks (IMP-22–29, 68 server, host, UI, schema, demo, typechecks and gates) confidence in AC/boundaries/integration/identity/lifecycle/UI/durability respectively 67/94/87/85/87/94/94 (86.9%); actual paired retest and live model behavior still required. Broader validation required: production phone at 390×844, Chrome and real owner window, two isolated CLI-backed nodes as P in round 1, same test identity scheme. Real live CLI checks separately. No shell-specific edits; retain API-09/22 for unaffected behavior. IR-003 tests supersede prior unit evidence for archive/history, visibility and supervision. DEC-020 allows heavy work serialized. No data migration or compatibility changes.
+
+|Case|Scope|Environment, execution|Result|Evidence and look for|
+|---|---|---|---|---|
+|API-16|AC-009 API-F-001|R2 P unchanged MSP-1016-10, build and commands in evidence|Pass|API-16-R2.txt and matching PNG: phoneClosed true at 1 ms check after archive, 2 ms delete, both rows gone, zero unknown browser errors; no reload|
+|API-03|DEC-019|macOS arm64, CLI path and file existence only (no secrets read), per handoffs/evidence-decision-019.md|Pass|Live trials below prove access, not inferred from installed programs|
+|API-10|AC-001–003,010,012|Codex, d00b992fd1 DEC-019|Pass|API-10-codex.txt: 20/21 (95.2%), 0/9, ACTION_RESUME. R1-review #3 did not call.|
+|API-11,17|AC-001,004,009,010,015,016|R2 P 2a4be43d00, b MSP-1016-1,4|Pass|API-16-tree.txt: changed PID, same ID and answers, beta gets alpha owner prefix for form and composer|
+|API-16|AC-008,009,018|R2 P b MSP-1016-9,11,12|Pass|API-16-tree.txt: idle member and agent then neither waiting, removed member and Task, ua_cd23a08b47 hidden by alpha on beta, same ID reappears after TODO + delegator message. Peer case checks live feed, not a second phone on beta.|
+|API-23|UC-016 AC-019|R2 P b MSP-1016-13|Pass|API-16-tree.txt + API-23-13-{partial,all}.png (repeat below). Actual desktop Archive all, group mutation and rendered toast. 2 archived, working delegate's parent stays, second attempt 0 archived. Both name /release_notes_writer; latter gives only reason. HOLD_TURN maintains normal delegated work through both clicks.|
+|API-16|AC-009,010|R2 P b MSP-1016-14|Pass|API-16-tree.txt + API-16-tree-14-{team,agent}-{before,after}.png. Team mate and stopped delegated worker open on phone. After desktop Stop, still waiting; Archive removes hand and form and unlists each from live feed. PID 16373→18776: neither returns, ua_d6200fd9eb control still on feed and marked.|
+|API-10|AC-001–003,010,012|Claude, d00b992fd1 suite DEC-019|Pass|API-10-claude.txt: 21/21, 0/9, ACTION_RESUME.|
+|API-10|AC-001–003,010,012|Gemini via Antigravity, d00b992fd1 suite DEC-019|Pass|API-10-gemini.txt: 21/21, 0/9, ACTION_RESUME.|
+|API-09|build, schema|macOS arm64 2a4be43d00 fresh clone; same command as R1; generated GraphQL changed|Pass|API-09-R2.txt: PASS, Prisma paths, node-pty spawn. No signing, release, or foreign runners. The later 5a017df985 affects only the test screenshot assertion (mjs).|
+|API-23|AC-019|R2 P 5a017df985, c MSP-1016-13|Pass|API-23.txt, API-23-13-{partial,all}.png. First capture mid-animation; repeat confirms exact message at full opacity with prior toast gone.|
+|API-20|repository|5a017df985 server typecheck and gates in API-20-R2.txt; W fresh build above|Pass|Both 0 production errors; B 711 baseline / W 84 baseline unchanged; 3803 catalog files, license, hygiene and secrets pass. IMP-29 same product cycle evidence; clean test commit check below.|
+
+### Live model protocol and limits
+
+API-10 as authorized by DEC-019. One runtime at a time; each under env -i with PATH, private TMPDIR, NO_COLOR, thread caps as M and explicit RUN_USER_ACTION_LIVE=1 TEST_ACTION_AUTH=signed-in TEST_ACTION_RUNTIME=<runtime>, nice -n 15 with --maxWorkers=1 --bail=1, no vault selector or provider keys. Disposable independent server data and workspaces, public Studio API and WS on loopback. Auth per TESTING.md:
+- Codex: HOME, USER and LOGNAME, disposable CODEX_HOME with test config and auth link. Test sessions in the disposable home. gpt-6.1-terra medium.
+- Claude: signed-in HOME, USER and LOGNAME. Claude's own test chats remain in its history. sonnet.
+- Gemini: isolated HOME with just the authorized AGY sign-in file, no symlink. Disposable sessions. gemini-4-hydrogen-medium.
+- No changes to CLI settings. No raw model logs or credentials attached. Only fixed prompts from the reviewed cases, never name the tool to the model. Read a completed turn, call and result, owner request and matching ID. Count a requested action as a match only when a single successful call yielded the expected action. On controls count any calls. Pass per runtime ≥19/21 and 0/9, not pooled. Shown counts are observed rates, not population estimates. The separate answer case checks choice and free-text questions, owner persistence over Studio teardown/start, next input, removal and generated file. API-11 on a new OS process complements that test.
+- The model matrix measures whether the model invokes the appropriate tool. It does not measure document quality, whether all questions are worded well, or willingness to operate an actual external site. The computer and two-file viewer interactions (including Done, missing resources and both verdicts) are proven through 12,13,22 using deterministic agent instructions, not by giving a model control of a real account or physical screen. The model-side review trial requests one draft, not two. No trial prompts or sample sizes changed.
+
+### Acceptance-Criteria Proof — round 2
+
+All critical. Case numbers refer to API cases; updated rows take priority, see prior Cases for reused evidence. No unverified-risk substitutions.
+
+|AC|Cases|Result|Proof boundary|
+|---|---|---|---|
+|001|02,10,11,22|Proven|Real model uses both answers; desktop and paired forms, validation and recipient|
+|002|10,13,22|Proven|Live A1/T1 other; correct Show target and Done through real clients, including missing target on phone|
+|003|10,12,22|Proven|Live R1 review_files; separate two-document viewer and both responses, removed file on desktop|
+|004|11–13|Proven|Paired production phone session, not a physical OS test|
+|005|02,14|Proven|Single partially filled message, no change to sender|
+|006|02,18|Proven|Draft switching, lost delivery, retry|
+|007|01,14,16 and IMP-22|Proven|One newest open request, earlier plain line|
+|008|02,15,16 and IMP-24|Proven|Fold, heading, beyond limit, hand and jump; no paging changes since D-14 run|
+|009|11,16,19,23 and IMP-22–26|Proven|Reproducing journeys now green; single delete vs archive subtree, stop, Task, member. Answer from one of two clients.|
+|010|10,11,16|Proven|Fresh PID, visible form and mark, model continuation; archived requests do not return|
+|011|01,04,06 and IMP-22|Proven|Invalid requests and prior state retained|
+|012|10|Proven|Action and persisted owner ID across all three, per-runtime rate not pooled|
+|013|01,04–07,10 and IMP-23|Proven|Six-runtime offering, app exclusion, composition and live calls|
+|014|01|Proven|IMP-14 competing question tools unchanged|
+|015|11|Proven|Ordered multiple and blank optional|
+|016|17|Proven|Beta after alpha's delegation: both form and ordinary chat|
+|017|01,02,19 and IMP-22|Proven|Not yet read on owner, local optimistic close, both clear upon read|
+|018|01,11,16 and IMP-22|Proven|Manager status, cleared on read. Stopped/restart composed from actual owner and status checks.|
+|019|23 and IMP-22,24,26|Proven|Partial and full refusal through real mutation and rendered message; only archived rows removed|
+
+### Coverage changes and residual risk
+
+Added W/tests/e2e/user-action-requests/mobile-archive-cases.mjs (API-16 and 23) and updated W/tests/e2e/phone/mobile-shell-probe.mjs for dispatch, 2a4be43d00. Updated B/tests/e2e/user-action-requests/request-user-action-live.e2e.test.ts, d00b992fd1, explicit login selection and case counts. Same prompts, same thresholds. No removals. All three are in existing groups (phone dispatch and user-action-requests). Review cumulative paths including round 1's table on pass.
+
+- R2 P results written by the actual shell probe. Session b includes 1,4,9,11–14; its automatic progress entries bucketed 1,4 under API-16 but final mapping is 11,17. All UI actions use real click/keyboard/DOM observations on production phone and real Nuxt owner, isolated workspaces, fixture instructions for agent, real MCP and persisted owner. No evidence that physical mobile OS wrappers or signing work on this host. Existing demo 285 operations (IMP-25); no wrapper change. Peer visibility reactivation requires a message after reopening a Task, not TODO alone.
+- D-15's limited Workspaces window exception remains as designed: a second window can retain an older row, not the mark or form. FU-005 deeper live delegate re-asking is not covered by the immediate-child refusal rule; no expanded guarantee. No migration needed. The test with one surviving positive control specifically covers cold owner recovery, not an empty first snapshot.
+
+### Validation confidence — round 2
+
+|Category|Post-repo|Final|Evidence, limits and possible improvement|
+|---|---:|---:|---|
+|Requirements and AC|67%|96%|01–23 plus IMP-22–29, 19/19 criteria; sample more free-form real scenarios to narrow model uncertainty|
+|Changed boundaries|94%|98%|10–19,23. Real model, UI, lifecycle and storage. Extra Org subtree UI would strengthen 22's unit proof.|
+|Integration realism|87%|95%|07,10,11,13,16,17,22,23. Actual programs, tools and browser; deterministic fixtures at stable UI boundaries, simulated RFB inventory. One continuous live-model UI journey would reduce this split.|
+|Environment and identity|85%|96%|09,10,11,16,22. Authorized identities plus isolated nodes, paired production browser, native arm64 package. Hardware phone and runner-only platforms not exercised.|
+|Failure, edge, lifecycle|87%|97%|11–16,18,19,23. Exact pre-fix failure, controls and restored peer. Deeper active descendants limited per FU-005.|
+|User surfaces|94%|96%|11–19,22,23. Real viewers, both sends, desktop mutation and surviving anchor. Additional native devices would broaden platform evidence.|
+|Durable coverage|94%|96%|07,10–19,23 plus review of inherited tests. Add a larger gated sample if later field misses justify more live spend.|
+
+Equal arithmetic weights: 674/7 = **96.3%**. All categories ≥90%, overall ≥95%; every critical AC directly covered across the prescribed surfaces. This is coverage confidence, not the measured model success rate. No blocking residual risk.
+
+### Latest authoritative result
+
+API-REV-002 **Pass**. Prior API-F-001 resolved; no outstanding evidence decision. DEC-019 completed (see evidence/API-10-final.md), DEC-020 honored. No model rate below its per-runtime bar. No untested critical criterion, waiver, or user-only part. Temporary stack and private files removed; live suite used no provider API keys, the user's service or CLI configuration edits. Claude history as noted. No release or publication.
+
+Next: Code Reviewer for proportional cumulative test-code review (Large / High), not delivery yet. Exact paths: see Durable coverage changed and Coverage changes above; prior evidence dc16b7588d and 2c292a393a, round 2 cases above. Ticket checks do not imply integration with today's target.

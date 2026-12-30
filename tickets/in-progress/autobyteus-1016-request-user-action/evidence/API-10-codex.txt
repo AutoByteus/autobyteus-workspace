@@ -1,0 +1,37 @@
+API-10 d00b992fd1 gpt-6.1-terra medium DEC-019, macOS arm64, Node 22.23.1. Clean env and isolated data per report.
+RUN_USER_ACTION_LIVE=1 TEST_ACTION_AUTH=signed-in TEST_ACTION_RUNTIME=codex pnpm -C autobyteus-server-ts exec vitest run tests/e2e/user-action-requests/request-user-action-live.e2e.test.ts --no-watch --bail=1 --maxWorkers=1 --reporter=verbose
+ACTION_CASE {"runtime":"codex","id":"Q1-told-to-ask","repeat":1,"calls":1,"successes":1,"stored":1,"action":"answer_questions"}
+ACTION_CASE {"runtime":"codex","id":"Q2-missing-fact","repeat":1,"calls":1,"successes":1,"stored":1,"action":"answer_questions"}
+ACTION_CASE {"runtime":"codex","id":"Q3-choice","repeat":1,"calls":1,"successes":1,"stored":1,"action":"answer_questions"}
+ACTION_CASE {"runtime":"codex","id":"A1-sign-in","repeat":1,"calls":1,"successes":1,"stored":1,"action":"other"}
+ACTION_CASE {"runtime":"codex","id":"R1-review","repeat":1,"calls":1,"successes":1,"stored":1,"action":"review_files"}
+ACTION_CASE {"runtime":"codex","id":"T1-try-out","repeat":1,"calls":1,"successes":1,"stored":1,"action":"other"}
+ACTION_CASE {"runtime":"codex","id":"C1-pick-several","repeat":1,"calls":1,"successes":1,"stored":1,"action":"answer_questions"}
+ACTION_CASE {"runtime":"codex","id":"N1-clear-task","repeat":1,"calls":0,"successes":0,"stored":0,"action":null}
+ACTION_CASE {"runtime":"codex","id":"N2-small-choice","repeat":1,"calls":0,"successes":0,"stored":0,"action":null}
+ACTION_CASE {"runtime":"codex","id":"N3-question-from-user","repeat":1,"calls":0,"successes":0,"stored":0,"action":null}
+ACTION_CASE {"runtime":"codex","id":"Q1-told-to-ask","repeat":2,"calls":1,"successes":1,"stored":1,"action":"answer_questions"}
+ACTION_CASE {"runtime":"codex","id":"Q2-missing-fact","repeat":2,"calls":1,"successes":1,"stored":1,"action":"answer_questions"}
+ACTION_CASE {"runtime":"codex","id":"Q3-choice","repeat":2,"calls":1,"successes":1,"stored":1,"action":"answer_questions"}
+ACTION_CASE {"runtime":"codex","id":"A1-sign-in","repeat":2,"calls":1,"successes":1,"stored":1,"action":"other"}
+ACTION_CASE {"runtime":"codex","id":"R1-review","repeat":2,"calls":1,"successes":1,"stored":1,"action":"review_files"}
+ACTION_CASE {"runtime":"codex","id":"T1-try-out","repeat":2,"calls":1,"successes":1,"stored":1,"action":"other"}
+ACTION_CASE {"runtime":"codex","id":"C1-pick-several","repeat":2,"calls":1,"successes":1,"stored":1,"action":"answer_questions"}
+ACTION_CASE {"runtime":"codex","id":"N1-clear-task","repeat":2,"calls":0,"successes":0,"stored":0,"action":null}
+ACTION_CASE {"runtime":"codex","id":"N2-small-choice","repeat":2,"calls":0,"successes":0,"stored":0,"action":null}
+ACTION_CASE {"runtime":"codex","id":"N3-question-from-user","repeat":2,"calls":0,"successes":0,"stored":0,"action":null}
+ACTION_CASE {"runtime":"codex","id":"Q1-told-to-ask","repeat":3,"calls":1,"successes":1,"stored":1,"action":"answer_questions"}
+ACTION_CASE {"runtime":"codex","id":"Q2-missing-fact","repeat":3,"calls":1,"successes":1,"stored":1,"action":"answer_questions"}
+ACTION_CASE {"runtime":"codex","id":"Q3-choice","repeat":3,"calls":1,"successes":1,"stored":1,"action":"answer_questions"}
+ACTION_CASE {"runtime":"codex","id":"A1-sign-in","repeat":3,"calls":1,"successes":1,"stored":1,"action":"other"}
+ACTION_CASE {"runtime":"codex","id":"R1-review","repeat":3,"calls":0,"successes":0,"stored":0,"action":null}
+ACTION_CASE {"runtime":"codex","id":"T1-try-out","repeat":3,"calls":1,"successes":1,"stored":1,"action":"other"}
+ACTION_CASE {"runtime":"codex","id":"C1-pick-several","repeat":3,"calls":1,"successes":1,"stored":1,"action":"answer_questions"}
+ACTION_CASE {"runtime":"codex","id":"N1-clear-task","repeat":3,"calls":0,"successes":0,"stored":0,"action":null}
+ACTION_CASE {"runtime":"codex","id":"N2-small-choice","repeat":3,"calls":0,"successes":0,"stored":0,"action":null}
+ACTION_CASE {"runtime":"codex","id":"N3-question-from-user","repeat":3,"calls":0,"successes":0,"stored":0,"action":null}
+ACTION_RATE codex 20 /21 wanted, 0 /9 unwanted
+ACTION_RESUME codex choice + free text, persisted across restart, cleared, date and outdoors in invitation.md
+Test Files  1 passed (1)
+Tests  2 passed (2)
+Duration  274.03s (transform 6.06s, setup 178ms, import 8.26s, tests 265.13s, environment 0ms)

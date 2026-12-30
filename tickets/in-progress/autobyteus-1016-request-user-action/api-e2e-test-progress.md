@@ -96,3 +96,52 @@ See api-e2e-execution-coverage-report.md
 | 2026-12-30 15:30:36 | API-20 | Checkpoint |  | server typecheck e1a61d4eb5 |
 | 2026-12-30 15:31:52 | API-20 | Checkpoint |  | B/W checks pass on existing baseline, 0 production errors; clean ticket checks next |
 | 2026-12-30 15:33:41 | API-20 | Completed | Pass | dc16b7588d, clean. 3802 tests catalogued; licensing, hygiene, secret gate, ticket cycles pass; same 6 notes as IMP-21 |
+| 2026-12-30 16:12:57 | API-16 | Started |  | R2 / 0c68d20f6e. Build fresh for unchanged MSP-1016-10 (API-F-001). |
+| 2026-12-30 16:13:53 | API-16 | Checkpoint |  | B/W built. Unchanged MSP-1016-10 |
+| 2026-12-30 16:14:56 | API-16 | Completed | Pass | R2 / unchanged MSP-1016-10 passed, original paired failure resolved. |
+| 2026-12-30 16:14:56 | API-03 | Started |  | R2 / DEC-019 signed-in runtime prerequisites |
+| 2026-12-30 16:14:56 | API-03 | Completed | Pass | CLI paths and disposable Codex/AGY auth inputs present; actual login exercised in 10 |
+| 2026-12-30 16:14:56 | API-10 | Started |  | R2 / Codex signed in, 30 trials then restart |
+| 2026-12-30 16:17:25 | API-10 | Checkpoint |  | Codex 12/30 completed, real owner IDs and tool results. |
+| 2026-12-30 16:19:32 | API-10 | Checkpoint |  | Codex 20/21 wanted, 0/9 unwanted. Restart in progress. |
+| 2026-12-30 16:19:43 | API-10 | Completed | Pass | Codex 20/21 wanted, 0/9 unwanted + restart and answer passed |
+| 2026-12-30 16:19:43 | API-16 | Started |  | R2 / 2a4be43d00, paired lifecycle, peer and restart; AC-019 in same probe |
+| 2026-12-30 16:20:19 | API-16 | Started | | R2 b MSP-1016-4 … |
+| 2026-12-30 16:20:24 | API-16 | Checkpoint | | R2 b MSP-1016-4 Pass |
+| 2026-12-30 16:20:24 | API-16 | Started | | R2 b MSP-1016-9 … |
+| 2026-12-30 16:20:35 | API-16 | Checkpoint | | R2 b MSP-1016-9 Pass |
+| 2026-12-30 16:20:35 | API-16 | Started | | R2 b MSP-1016-11 … |
+| 2026-12-30 16:20:43 | API-16 | Checkpoint | | R2 b MSP-1016-11 Pass |
+| 2026-12-30 16:20:43 | API-16 | Started | | R2 b MSP-1016-1 … |
+| 2026-12-30 16:20:54 | API-16 | Checkpoint | | R2 b MSP-1016-1 Pass |
+| 2026-12-30 16:20:54 | API-16 | Started | | R2 b MSP-1016-12 … |
+| 2026-12-30 16:21:00 | API-16 | Checkpoint | | R2 b MSP-1016-12 Pass |
+| 2026-12-30 16:21:00 | API-23 | Started | | R2 b MSP-1016-13 … |
+| 2026-12-30 16:21:08 | API-23 | Checkpoint | | R2 b MSP-1016-13 Pass |
+| 2026-12-30 16:21:08 | API-16 | Started | | R2 b MSP-1016-14 … |
+| 2026-12-30 16:21:14 | API-17 | Completed | Pass | R2 / b MSP-1016-4 (progress driver labeled 16) beta reads both. |
+| 2026-12-30 16:21:14 | API-11 | Completed | Pass | R2 / b MSP-1016-1 (progress driver labeled 16) cold restart and answer. |
+| 2026-12-30 16:21:14 | API-16 | Completed | Pass | R2 / b MSP-1016-9,11,12 delegated status, task/member, peer Task live feed close and restore. |
+| 2026-12-30 16:21:21 | API-16 | Checkpoint | | R2 b MSP-1016-14 Pass |
+| 2026-12-30 16:21:34 | API-23 | Completed | Pass | R2 / b MSP-1016-13 partial and all refused, actual mutation, visible message, row checks |
+| 2026-12-30 16:21:34 | API-16 | Completed | Pass | R2 / b MSP-1016-14 both subtrees archive, control survives restart, 0 unknown browser errors; cleanup verified. |
+| 2026-12-30 16:21:35 | API-10 | Started |  | R2 / claude signed in, 30 trials then restart |
+| 2026-12-30 16:23:08 | API-10 | Checkpoint |  | Claude 11/30 completed. |
+| 2026-12-30 16:24:17 | API-10 | Checkpoint |  | Claude 21/30 completed. |
+| 2026-12-30 16:25:40 | API-10 | Completed | Pass | Claude 21/21 wanted, 0/9 unwanted + restart and answer passed |
+| 2026-12-30 16:25:41 | API-10 | Started |  | R2 / gemini signed in, 30 trials then restart |
+| 2026-12-30 16:28:10 | API-10 | Checkpoint |  | Gemini (Antigravity CLI) 9/30 completed. |
+| 2026-12-30 16:30:03 | API-10 | Checkpoint |  | Gemini (Antigravity CLI) 17/30 completed. |
+| 2026-12-30 16:31:50 | API-10 | Checkpoint |  | Gemini (Antigravity CLI) 26/30 completed. |
+| 2026-12-30 16:32:48 | API-10 | Completed | Pass | Gemini 21/21 wanted, 0/9 unwanted + restart and answer passed |
+| 2026-12-30 16:32:48 | API-09 | Started |  | Fresh clone 2a4be43d00, arm64 package and terminal checks |
+| 2026-12-30 16:34:23 | API-09 | Checkpoint |  | Clean checkout, licensing, artifact hygiene and frozen install completed; unsigned arm64 build running. |
+| 2026-12-30 16:36:07 | API-09 | Checkpoint |  | Clean W typecheck PASS, zero production, 84 baseline test errors. Preparing packaged server. |
+| 2026-12-30 16:39:35 | API-09 | Checkpoint |  | Packaging arm64; local image built, finishing zip and verifying bundled modules. |
+| 2026-12-30 16:40:29 | API-09 | Completed | Pass | R2 / 2a4be43d00 clean macOS arm64 package, Prisma and terminal spawn verified |
+| 2026-12-30 16:40:29 | API-23 | Started |  | Repeat 13 alone at 5a017df985 for fully visible messages |
+| 2026-12-30 16:41:05 | API-23 | Started | | R2 c MSP-1016-13 … |
+| 2026-12-30 16:41:20 | API-23 | Checkpoint | | R2 c MSP-1016-13 Pass |
+| 2026-12-30 16:41:37 | API-23 | Completed | Pass | MSP-1016-13 exact toast text at full opacity, no overlapping messages. Partial and all refused confirmed again. |
+| 2026-12-30 16:41:37 | API-20 | Started |  | R2 / 5a017df985: B typecheck, hygiene and ticket gates |
+| 2026-12-30 16:42:53 | API-20 | Checkpoint |  | B/W typechecks within baseline. 3803 files, 82 groups; licensing, hygiene, secret gate pass. Clean ticket cycles and final scan next. |
