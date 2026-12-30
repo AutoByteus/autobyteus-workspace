@@ -13,3 +13,19 @@
   - `fe833be520`: AR-001 and AR-002 corrections in `design-spec.md` and `follow-ups.md`, and FU-007.
 - Local validation and result: IMP-01 to IMP-24 in the handoff, all pass apart from the one failure that predates the change; SD-04's base run and SD-05 reused.
 - Remaining limitations: live-provider, released-build upgrade and external-MCP suites not run; Windows and macOS not run; two edited suites checked by typecheck only.
+
+## IR-002 · Local Fix · 2026-12-30
+
+- Trigger: `/code_reviewer`, CRR-001 Fail (`code-review-report.md`). Related: SR-002, ARCH-REV-001, CRR-001. API-REV, DR: N/A.
+- Finding IDs: CR-001, CR-002 (both Medium).
+- Prior result: IR-001, ready for code review. Current result: both findings fixed, ready for recheck.
+- Why recorded: two pieces of dead code stayed in touched files.
+- Behavior / requirements: REQ-001, AC-001 (flag count 1579, not 1582); UC-001, UC-002; no behaviour change.
+- Code delta, `4ab3ead70d`:
+  - CR-001: `application-package-command-service.ts`, the `return` lines of all four `applyBeforeStage` callbacks.
+  - CR-002: `api/graphql/types/application-packages.ts`, three `export` words.
+  - Beyond the findings, same class as CR-001: the `void` method's fake in `update-check-request-budget.test.ts` returns nothing.
+  - Documents: FU-001's number 1582 → 1579; FU-009 added (three such fakes in tests this ticket does not touch).
+- Cause of the miss: no scan of IR-001 looked for returned values nobody reads; the export hits of CR-002 were written off as a class without checking that E8 rules on them. My scan now has `return` leads; on the tree before the fix it reports the four lines of CR-001.
+- Local validation and result: IMP-25 to IMP-29, all pass. IMP-01 to IMP-24 unchanged and not rerun.
+- Remaining limitations: those of IR-001. The `return` leads do not follow a value through more than one function.

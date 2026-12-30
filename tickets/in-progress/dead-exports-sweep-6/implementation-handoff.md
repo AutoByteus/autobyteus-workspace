@@ -10,15 +10,16 @@
 - Supplements: `evidence/SD-01-trial.diff`, `SD-02` to `SD-05`, `solution-handoff.md`, `follow-ups.md`
 - Design review report: `design-review-report.md` (Pass, 9.9)
 - Architecture review revision record: `architecture-review-revision-record.md` (ARCH-REV-001)
-- Triggering rework: N/A
+- Triggering rework: code review CRR-001, `Local Fix` (`code-review-report.md`, `code-review-revision-record.md`): CR-001, CR-002
 
 ## Current Implementation Summary
 
-- Cycle: `Initial`. Revision record: `implementation-revision-record.md`, current `IR-001`.
-- Related: SR-001, SR-002; ARCH-REV-001. Code review, API/E2E, delivery: N/A. Triggering findings: N/A.
+- Cycle: `Local Fix`. Revision record: `implementation-revision-record.md`, current `IR-002`.
+- Related: SR-001, SR-002; ARCH-REV-001; CRR-001. API/E2E, delivery: N/A. Triggering findings: CR-001, CR-002.
 - `fe833be520`: the two sentences ARCH-REV-001 asked to correct (AR-001 in `follow-ups.md` FU-003 and the design's overlap check; AR-002 in the overlap check), and FU-007 added for the second kind list. No code.
 - `b5aeda62b1`: `SD-01-trial.diff` unchanged, 74 files, +384/−673. The server tree equals the designer's `trial-r37-local`.
 - `66f697117b`: **added by me, not in SD-01.** Six of the edited test files held items my scan and Core Principle 17 count as dead: a returned `reject`, two harness setters nobody calls (`setPackages` in one file, `setSkills` in another), and five parameters no call passes (four time-outs, one `token`). Values and assertions are unchanged.
+- `4ab3ead70d` (IR-002): CR-001, the four `return` lines of the command service's `applyBeforeStage` callbacks are gone; CR-002, `ApplicationPackage`, `ApplicationPackageDetails` and `ImportApplicationPackageInput` are no longer exported. **Also, beyond the two findings:** one line in `update-check-request-budget.test.ts`, whose fake of `assertNoIncomingSkillNameConflicts` answered `{ conflicts, notices }` for a method that returns `void` (the class of CR-001, in a test this ticket edits).
 
 ## Routing Classification (Mandatory)
 
@@ -35,7 +36,7 @@
 
 | UC ID | Approved Change / Preserved Outcome | Implemented Production Path / Key Files | Result / Notes |
 | --- | --- | --- | --- |
-| UC-001 | Interfaces show only what is used | The 34 source files of SD-01 | 1582 flags; only the ten kept TEST-ONLY names in the three folders; no unused name in a touched file |
+| UC-001 | Interfaces show only what is used | The 34 source files of SD-01 | 1579 flags (AC-001 says 1582, measured on the trial; CR-002 removed three more); only the ten kept TEST-ONLY names in the three folders; no unused name in a touched file |
 | UC-002 | Applications: install, update, list, remove unchanged | GraphQL → listing or command service → installer → catalog transition; registry snapshot is `{ packages }` | Unchanged calls in the same order; its readers use `packages` only |
 | UC-003 | Update checks unchanged | `UpdateCheckScheduler` → `UpdatePass` → `UpdateNotificationService`, with the real clock, `Math.random` and `setTimeout` (still `unref`ed) | Kind order is `UPDATE_NOTIFICATION_KINDS`, equal to the removed copy |
 | UC-004 | One notice; record retried after 1, 5, 15, 60 s | `ToolListUpdateService`, `SeenToolNamesStore` | The delays are now a private constant; a new case checks them |
@@ -72,8 +73,8 @@
 
 - Backward-compatibility mechanisms introduced: `None`
 - Legacy old-behavior retained in scope: `No`
-- Dead code in the touched files and modules removed: `Yes`; the scans' remaining hits are the ones `investigation-notes.md` E8 rules on
-- Dead code found elsewhere: FU-007 added (FU-001, FU-002, FU-005 already held)
+- Dead code in the touched files and modules removed: `Yes` since IR-002. IR-001 said so too early: it left CR-001, which none of its scans could see (no scan looked for unread returns), and CR-002, which a scan reported and I wrongly put under E8's framework members. The export hits now left are the ten names of DEC-002 and `KEPT_BACKUPS` (imported by its unit test, kept by Round 36); the member and option hits fall under E8.
+- Dead code found elsewhere: FU-007 and FU-009 added (FU-001, FU-002, FU-005 already held; FU-008 is the code reviewer's)
 - Shared structures remain tight: `Yes`
 - Design guidance reapplied: `Yes`
 - Deviations from a design principle: `None`
@@ -160,7 +161,7 @@ No test file is added, moved or renamed, so each group keeps its file count. One
 
 ## Checks Run
 
-2026-12-30, uid 0, `env -i`, empty `HOME`; one compiling or testing step at a time, `--maxWorkers=2`. No source file changed after `b5aeda62b1`.
+2026-12-30, uid 0, `env -i`, empty `HOME`; one compiling or testing step at a time, `--maxWorkers=2`. After `b5aeda62b1` only `4ab3ead70d` changes source (two files); IMP-25 to IMP-29 rerun what it reaches, and IMP-01 to IMP-24 stay valid for the rest. The flag count of IMP-03 is replaced by IMP-26.
 
 | Check ID | Command Or Steps | Commit Tested | Environment | Code It Exercises | Behavior / Criteria IDs | Result | Evidence Files | Look For |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -188,7 +189,13 @@ No test file is added, moved or renamed, so each group keeps its file count. One
 | IMP-22 | the five suites with a case that skips for root, run without that permission | `66f697117b` | Linux aarch64, Node v22.23.5 | read-only folder cases | REQ-002 | Pass | [IMP-22](evidence/IMP-22-readonly-cases-as-nonroot.log) | `60 passed (60)` |
 | IMP-23 | test catalog, cycles, secret scan again | `66f697117b` | Linux aarch64, Node v22.23.5 | repository | AC-003 | Pass | `IMP-23-*.log` | `OK`; `75`/`217`/`248`; `secret gate: PASS` |
 | IMP-24 | `usage-limit-switch-built-server.e2e.test.ts` (`RUN_USAGE_LIMIT_SWITCH_E2E=1`; scripted Codex, LM Studio and AGY) | `66f697117b` | Linux aarch64, Node v22.23.5 | built server: runs, delegation, application runs | REQ-002 | Pass | [IMP-24](evidence/IMP-24-usage-limit-switch.log) | `38 tests \| 5 skipped` |
+| IMP-25 | `pnpm -C S typecheck` | `4ab3ead70d` | Linux aarch64, Node v22.23.5 | S src and tests | AC-003 | Pass | [IMP-25](evidence/IMP-25-server-typecheck.log) | production 0; `711 in 242 files (baseline 711 in 242 files)` |
+| IMP-26 | flag tool (`rank-dead.py`) | `4ab3ead70d` | Linux aarch64, Node v22.23.5 | `S/src` exports | AC-001 | Pass | [IMP-26](evidence/IMP-26-flags.log) | `flags in src: 1579`; the same ten TEST-ONLY |
+| IMP-27 | emitted JavaScript of the two source files | `4ab3ead70d` | Linux aarch64, Node v22.23.5 | command service, GraphQL types | AC-002 | Pass | [fix only](evidence/IMP-27-emitted-js-fix-only.log), [from base](evidence/IMP-27-emitted-js-from-base.log) | only four `return` and three `export { … };` lines beyond SD-02 section 7 |
+| IMP-28 | command-service suites, application-packages resolver, request-budget suite | `4ab3ead70d` | Linux aarch64, Node v22.23.5 | the changed lines | REQ-002, REQ-003 | Pass | [IMP-28](evidence/IMP-28-vitest-command-service-resolver.log) | `4 passed (4)`; `30 passed (30)` |
+| IMP-29 | my scan with its new unread-return leads, on the 40 source and 39 test files | `4ab3ead70d` | Linux aarch64, Node v22.23.5 | touched files and the three folders | AC-001 | Pass | [src](evidence/IMP-29-returns-src.log), [tests](evidence/IMP-29-returns-tests.log) | no `applyBeforeStage` lead; the rest are read, as below |
 
+- IMP-29, the leads that stay. Source: the resolvers map the packages that `reportingRefusals` hands back; `McpConfigService` reads `saved`, `success`, the registered tools and every field of the move's outcome; the `serialize` calls of `SkillSourceService` return the operation result; `recordOf` stores both settings. Tests: the two command-service fakes pass `value` on because the transition's port does (FU-008); `settle` and `setAutomatic` are expression-bodied helpers with no line to remove.
 - Note on IMP-11 and IMP-12: the test edits of `66f697117b` went into the working tree while IMP-11 was running, so those six files may have been loaded in either form. They were run again on the commit (IMP-19); the other files did not change.
 - The one failure of IMP-11 is `extension-agent-kit-application-runs.e2e.test.ts`: the Computer Engine reports `notAvailableHere` in this container. SD-04 records the same failure on the base `952947ea34` (FU-006); reused, not rerun.
 - Reused, not rerun: SD-05 (AC-004: no fault that the base's tests catch gets past the new tests; T01 to T03 are caught). It ran on the trial, whose server tree equals `b5aeda62b1`; `66f697117b` changes no assertion or value.
