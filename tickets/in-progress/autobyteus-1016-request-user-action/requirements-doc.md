@@ -2,7 +2,7 @@
 
 ## Document Status
 
-- Status: `Approved` for behavior and for the marks in the lists; the card's look is being redone and needs the user's word
+- Status: `Approved` for behavior and for the marks in the lists; the card's look is direction A (DEC-017), its corrected screens await the Solution Designer's review, by the user's word
 - Current solution revision ID: SR-010
 - Package identifier: `autobyteus-1016-request-user-action`
 - Request / ticket: autobyteus-1016, Project `project_a1377344-25db-482a-97cc-ecfdb0fb495a`
