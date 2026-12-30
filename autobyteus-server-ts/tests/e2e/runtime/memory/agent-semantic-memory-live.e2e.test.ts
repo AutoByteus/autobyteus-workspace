@@ -14,7 +14,7 @@ import { startStudioE2eRuntimeServer } from "../../helpers/studio-runtime-test-s
 import { sendE2eSendMessageCommand } from "../../helpers/websocket-command-helpers.js";
 import { flattenE2eConfiguredAgentExecutions } from "../../helpers/team-run-metadata-helpers.js";
 import { chooseLiveModel } from "../../helpers/live-model-choice.js";
-import { agentStreamFramesOf, waitConnected } from "../../helpers/agent-stream-frames.js";
+import { agentStreamFramesOf, memberStreamPath, waitConnected } from "../../helpers/agent-stream-frames.js";
 import { restoreStoppedAgentRun } from "../../helpers/restore-agent-run.js";
 import { pickOfferedAgyModel } from "../../helpers/agy-live-model.js";
 
@@ -186,6 +186,8 @@ describeLive("agent semantic memory with real runtimes", () => {
     if (RUNTIMES.codex.enabled) {
       const codexHome = path.join(root, "codex-home");
       await fs.mkdir(codexHome);
+      // The control below denies the write itself; Codex's automatic reviewer must not decide for the test.
+      await fs.writeFile(path.join(codexHome, "config.toml"), 'approvals_reviewer = "user"\n');
       await fs.symlink(path.join(os.homedir(), ".codex", "auth.json"), path.join(codexHome, "auth.json"));
       setEnv("CODEX_HOME", codexHome);
       setEnv("CODEX_APP_SERVER_COMMAND", await recorder("codex", which("codex")));
@@ -473,7 +475,10 @@ describeLive("agent semantic memory with real runtimes", () => {
         { id: teamRunId })).getTeamRunResumeConfig.executionTree);
       const keeperRunId = members.find((member) => member.memberName === "keeper")!.agentRunId;
       const stream = await openSocket(`/ws/agent-team/${teamRunId}`);
-      const reply = await ask(stream, keeperRunId, "What is the deploy codeword? Look it up in your semantic memory and reply with only the codeword.");
+      // Send on the Team stream, but only the member's own stream carries its turn (autobyteus-688).
+      const member = await openSocket(memberStreamPath(keeperRunId, "agent_team", teamRunId));
+      const reply = await ask({ socket: stream.socket, messages: member.messages }, keeperRunId, "What is the deploy codeword? Look it up in your semantic memory and reply with only the codeword.");
+      member.socket.close();
       const wire = codexThreadRequests(`(keeper ${name})`).filter((m) => m.params.baseInstructions.includes("## Working With Other Agents")
         || m.params.baseInstructions.includes("## AgentTeam Addressing"));
       const summary = { teamRunId, keeperRunId, reply: reply.text.slice(0, 300), tools: reply.tools, approvals: reply.approvals, wire: wire.map(excerpt) };
