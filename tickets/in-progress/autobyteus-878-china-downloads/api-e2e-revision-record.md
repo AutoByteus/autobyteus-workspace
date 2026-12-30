@@ -27,4 +27,4 @@ None.
 - Current result and confidence: `Pass`, 95.3%
 - New or remaining failure IDs: none
 - Recommended owner: `/code_reviewer`, then delivery
-- Remaining risks, blocked evidence, or untested scope: real-server checks (delivery, DEC-006); speed at a home connection in China (ASM-001); sleep and a user's Windows PC (FU-878-03, before the app's release); macOS targets not built on GitHub (BLD-02); slow first PowerShell call on the runner (FU-878-04, not this change)
+- Remaining risks, blocked evidence, or untested scope: real-server checks (delivery, DEC-006); speed at a home connection in China (ASM-001); sleep and a user's Windows PC (FU-878-03, before the app's release); macOS targets not built on GitHub (BLD-02); slow first PowerShell call on the runner (FU-878-04, adds to autobyteus-927's FU-009; not this change)

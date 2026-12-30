@@ -47,7 +47,7 @@
 | WIN-01 | UC-003, UC-004; AC-008 to 010, 013, 016 to 018 | the Windows app tests on Windows' own file system | `pnpm test:electron --run windows/__tests__` | ENV-3 | Pass | `WIN-01-windows-app-tests.log`, `WIN-02-run-jobs.log` | `Test Files  6 passed (6)`, `Tests  119 passed (119)`; the job passed again in run 52749858581 | Includes the `null` answer and every case that must send nothing to the mirror |
 | CHN-01 | UC-001, UC-002, UC-003, UC-005; AC-001 to 003, 007, 016, 018 | script → nginx (shipped site file) → website image → browser and app download code | Docker network in which `download.niuzhirui.tech` is my nginx | ENV-4 | Pass | `CHN-01-*.log`, `CHN-01-harness-*` | see below | The only run that joins the three parts |
 | WIN-02 | UC-003, UC-004; AC-008 to 010, 016, 017 | installed app on Windows with a network and name-lookup record | install, first start, choose C: although D: is preselected, 45 s outage, outage over 2 min, close, damage one byte, start, Try again, import into WSL, start | ENV-3 | Pass | `WIN-02-installed-app.log`, `WIN-02-network-record.log`, `WIN-02-capture.pcapng`, `WIN-02-dns-client.csv`, `WIN-02-file-sizes.jsonl`, `WIN-02-screen-*`, `WIN-02-harness-*`, `WIN-02-first-attempt.log` | see below | — |
-| PROBE-01 | UC-003 | the app's reduced environment for PowerShell | time the call three times with it, once with the full one | ENV-3 | Pass (the probe answered) | `WIN-02-powershell-timing.log` | `call 1: 24.7 s`, `17.3 s`, `17.3 s`; `full environment: 0.2 s` | Explains WIN-02's first failure; FU-878-04 |
+| PROBE-01 | UC-003 | the app's reduced environment for PowerShell | time the call three times with it, once with the full one | ENV-3 | Pass (the probe answered) | `WIN-02-powershell-timing.log` | `call 1: 24.7 s`, `17.3 s`, `17.3 s`; `full environment: 0.2 s` | Explains WIN-02's first failure; FU-878-04, which adds to autobyteus-927's FU-009 |
 
 ### CHN-01: what it showed
 
@@ -79,7 +79,7 @@ No contact with the mirror, outside China (`WIN-02-network-record.log`):
 
 ### First start on the runner (not caused by this change)
 
-The first start showed "The download didn't finish" 30 s in, before any download, and "Try again" reached the drive screen. The app's first PowerShell call, made with its reduced environment, took longer than the app's 30 s limit. `environment()`, the limit and the error's text are unchanged from the base `e34ade4fb5`, and the change adds no PowerShell call. Whether a user's PC does this is not known. Recorded as FU-878-04.
+The first start showed "The download didn't finish" 30 s in, before any download, and "Try again" reached the drive screen. The app's first PowerShell call, made with its reduced environment, took longer than the app's 30 s limit. `environment()`, the limit and the error's text are unchanged from the base `e34ade4fb5`, and the change adds no PowerShell call. Whether a user's PC does this is not known. autobyteus-927 already found and sent on this failure (its FU-009); FU-878-04 adds the timing to it and asks for no second Task.
 
 ## Acceptance-Criteria Proof
 
