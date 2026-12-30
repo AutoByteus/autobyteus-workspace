@@ -413,3 +413,16 @@
 
 - Approval: behavior and scope are unchanged. Two limits narrow the words of approved criteria (AC-012: DEC-040; AC-013: DEC-039). Both wait for the user, asked on 2026-12-30. The design does not depend on his answers; the delivery does.
 - Prior status: design `Reviewed`. Now: `Ready for Architecture Review`. Size `Medium`, risk `High`, unchanged. Route: architecture review ([handoff-architecture-review.md](handoff-architecture-review.md)).
+
+### SR-052: design corrected after ARCH-REV-004
+
+- Trigger: [design-review-report.md](design-review-report.md), round 4, Fail, AR-014 to AR-016. All three accepted: a sandbox profile and an image are supported, normal use, and I may not count an open question as answered.
+
+| Finding | What changed |
+| --- | --- |
+| AR-014 | Grok's settings files and `hooks` are copied, its other folders linked. The sign-in under a profile was tried: works with `workspace` and `read-only`, not with `strict`; under Limits (E-56) |
+| AR-015 | Codex's leftover places are deleted by ID after its own delete. Antigravity's `annotations/` is added too: it holds a title, and one more folder in the list costs nothing |
+| Found while revising | Claude's `file-history` and `telemetry`, Codex's `browser/sessions`: from a search with all chat IDs of this Mac instead of one more trial (E-57) |
+| AR-016 | No change of the design. It waits for the user's answer to DEC-040. SR-051 said that the design does not depend on it; that is true for a yes only |
+
+- Status: `Ready for Approval`. Not sent to round 5 before the user has answered. Size `Medium`, risk `High`, unchanged.

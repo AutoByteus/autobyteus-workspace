@@ -1172,7 +1172,7 @@ Principles 3 (one meaning per field) and 19 (walk every use case, those that onl
 - **The first fix made a second owner:** it read the three history catalogs itself. `RootHistory.stateOf` already gave this answer, for restarts and for changes of account. After you find which fact decides, search for who already reads it.
 - **How to notice it:** "when the run has ended" in a design. Name the stored field, list who writes it, and walk each reason why a run is not live: idle shutdown, change of account, change of model, one member of a Team stopped, restart of the app. "Not live" is a state of the process; "ended" is a decision of the user.
 
-### Case 97: One Short Trial Became A Rule For Every File (autobyteus-927, API-22, CR-004)
+### Case 97: One Short Trial Became A Rule For Every File (autobyteus-927, API-22, CR-004, AR-015)
 
 A premise that was tried, but too narrowly. Principle 19 (walk the use case as it really happens).
 
@@ -1181,4 +1181,5 @@ A premise that was tried, but too narrowly. Principle 19 (walk the use case as i
 - **Why the checks passed:** the probe looked in the folders the design already knew. The first exception (Grok's list of prompts) was handled as one more file instead of a doubt about the rule.
 - **How it was found:** API/E2E let the tested agent do what real ones do, then searched for the text itself, not for file names.
 - **The fix adopted:** the runtime is told to write into the temporary folder, wherever that is possible, so nothing has to be found. Only the rest is deleted by ID, and what can't be assigned is left and named.
+- **Then once more (AR-015):** the correction still listed the places by hand from trials, and missed Codex's images and Claude's copies of edited files. The computer already had the answer: the IDs of thousands of real chats, looked up in all file names, showed every place at once. When real use has left traces, ask them before you make another trial.
 - **How to notice it:** "all files of X are named Y" about a program that is not ours. Make it do the largest normal thing, put a unique word into its output, and search the whole computer area for that word. Before writing a rule that finds things, ask whether they can be put where they need no finding.

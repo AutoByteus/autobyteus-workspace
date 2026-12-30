@@ -9,6 +9,7 @@ The latest [design-review-report.md](design-review-report.md) is authoritative. 
 | ARCH-REV-001 | Round 1, handoff of part 1 | SR-047 | N/A | Fail | 9.2; 8 (categories 2, 3, 6, 11) | AR-001 to AR-009 |
 | ARCH-REV-002 | Round 2, revised design | SR-048 | Fail | Fail | 9.5; 8 (categories 2, 5, 11) | AR-001 to AR-009 resolved; AR-010 to AR-012 new |
 | ARCH-REV-003 | Round 3, revised design | SR-049 | Fail | Pass | 9.95; 9.5 (category 1) | AR-010 to AR-012 resolved; AR-013 new (`Low`) |
+| ARCH-REV-004 | Round 4, new rule for test chats | SR-051 | Pass | Fail | 9.4; 7 (category 1) | AR-013 resolved; AR-014 and AR-015 new (`Medium`); AR-016 new (`High`) |
 
 ## Revision Entries
 
@@ -85,3 +86,25 @@ None.
 - Score change and the findings behind it: 9.5 to 9.95. Categories 2, 5 and 11 rose to 10 (AR-012, AR-010, AR-011). Category 1 is at 9.5 (AR-013)
 - Recommended recipient: `/implementation_engineer`, with a note to `/solution_designer`
 - Remaining risks or uncertainty: Linux, Windows and real added accounts are untried; no build, test suite or live vendor call was run in this review
+
+### ARCH-REV-004 — The new rule for test chats: right direction, three open points
+
+- Canonical design review report: [design-review-report.md](design-review-report.md)
+- Review round and trigger: round 4, the rule for test chats revised after CR-004
+- Triggering role, report path, and finding IDs: Solution Designer, [handoff-architecture-review.md](handoff-architecture-review.md); CR-004 in [code-review-report.md](code-review-report.md)
+- Relevant solution revision IDs: SR-051
+- Prior authoritative decision: `Pass`
+- Current authoritative decision: `Fail`, `Design Impact` and one `Requirement Gap`
+- What changed in the review result: only the rule for test chats was reviewed anew. Grok's private home and Claude's output folder are sound. The way the settings get into Grok's home, Codex's delete and the open approval for Antigravity's list are not.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| AR-013 | Open | Resolved | SR-051 | The Change Scope now names only the settings that the environment table removes |
+
+- New or remaining finding IDs: AR-014, AR-015 (`Medium`), AR-016 (`High`, `Requirement Gap`)
+- Material classification changes: none; `Medium` / `High` confirmed
+- Score change and the findings behind it: 9.95 to 9.4. Category 1 fell to 7 (AR-016), category 2 to 8 (AR-014), category 11 to 8 (AR-015)
+- Recommended recipient: `/solution_designer`
+- Remaining risks or uncertainty: both trials ran on macOS without a sign-in; the image file in the Codex trial was placed by hand; Linux, Windows and a real renewal of the Grok sign-in are untried
