@@ -6,6 +6,7 @@
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | SR-001 | Requirements | Task, investigation, the user's question | N/A | N/A | Approved | All | Baseline: the server package asks for the level it needs; no new Linux |
 | SR-002 | Design | SR-001 approved | N/A | N/A | Ready | All | Two levels, a run check in the release, a sentence of its own for Windows |
+| SR-003 | Design | ARCH-REV-001 | AR-001, AR-002, AR-003 | Ready | Ready | UC-004, UC-005; REQ-007, REQ-008 | arm64 leg of the package job on an arm64 runner; check on 1.5.16; two documents added |
 
 ## Revision Entries
 
@@ -25,3 +26,14 @@
 - Classification of the solution: `Medium`, `High`
 - Intended behavior changed: `No`
 - Next action: hand-off by the rules
+
+### SR-003: Corrections after the first architecture review
+
+- Classification: `Design Impact` (ARCH-REV-001, Fail)
+- AR-001, accepted: the package job runs both architectures on x64, so the run check could not start the arm64 package. The arm64 leg gets the `build` job's arm64 runner. The false statement in the notes is corrected; it had been written without reading the job's `runs-on`
+- AR-002, accepted: the README section "GitHub Release Automation" and the sentence for a failed check in RELEASE.md are in the inventory
+- AR-003, accepted: `checkedOn` is 1.5.16, the first stable level 3 image
+- The report's suggestions: the test helper is FU-002. A special message for republishing an older tag with the new workflow is not added: the README already says to use the tag's own workflow, and the step fails with the missing file's name
+- Intended behavior changed: `No`; the approval of SR-001 stands
+- Classification of the solution: unchanged, `Medium`, `High`
+- Next action: second architecture review

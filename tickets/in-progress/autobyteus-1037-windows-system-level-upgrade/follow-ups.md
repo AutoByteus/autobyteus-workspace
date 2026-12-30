@@ -3,6 +3,7 @@
 | ID | What Is Wrong, And Where | Evidence | Why Outside This Ticket | Suggested Task | Urgent | Sent |
 | --- | --- | --- | --- | --- | --- | --- |
 | FU-001 | A Windows installation keeps the Linux of its first setup for ever. When the server really needs a newer base (a new browser or desktop, a system package, security updates of the base), Windows can't get it, and the level check refuses such a release | Rehearsed on the user's PC, 2026-12-30, below | No release needs it today; the current server runs on every installed Linux | "Windows app: replace its Linux with the current release's and keep the user's data", to be done before the needed level is raised above 3 | No | |
+| FU-002 | `autobyteus-server-ts/tests/support/docker-node-system-level.ts` mounts a changed level file so that a test package is accepted. It overrides the very refusal that a real user meets, and is part of why autobyteus-884 missed this fault. Five test files and TESTING.md use it | [design-review-report.md](design-review-report.md), Residual Risks | It does no harm after this change: every image from level 3 on accepts the package without it | "Remove the test helper that overrides a node's system level, and its place in TESTING.md" | No | |
 
 ## FU-001: What The Rehearsal Showed
 

@@ -2,7 +2,7 @@
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: `SR-002`
+- Current solution revision ID: `SR-003`
 - Approved requirements: `requirements-doc.md` at SR-001, by the Solution Designer within the direction; the user was informed on 2026-12-30
 - User approval of the design: `Not required`
 - Design status: `Ready`
@@ -18,7 +18,7 @@
 
 - Task size: `Medium`: one data file, three small release scripts, one workflow step, one sentence on one screen, documents. Existing owners.
 - Architectural risk: `High`: it changes which nodes accept a release (every level 3 node, Windows and Docker), and the release workflow. A wrong needed level would start a server on nodes that lack something.
-- Escalation trigger: anything in the current server that does not work on the 1.5.17 image; or a need to change the starter or the layer in an installed Linux.
+- Escalation trigger: anything in the current server that does not work on the 1.5.16 image; or a need to change the starter or the layer in an installed Linux.
 
 ## Intended Change
 
@@ -29,7 +29,7 @@ Separate what the image provides from what the server package needs. The package
 - In scope: UC-001 to UC-005; the server package release scripts, the package job of the server release, the Windows update failure in the app, the documents about levels.
 - Derived consumers of `system-level.json`: the image build and `describe-server-package.mjs` (changed), `check-system-level.mjs` (changed), `computer-images.ts`, `build.sh`, `build-multi-arch.sh` and the workflow's base digest step (read `baseImages` only: keep), `docker-node-system-level.ts` (reads `level`, the image's: keep).
 - Deliberately left alone: the starter (it is frozen in installed nodes, and its rule is right), the WSL layer, the archive build, the Linux itself, the `autobyteus-docker upgrade` texts for Docker nodes, the image's content.
-- Follow-ups: FU-001.
+- Follow-ups: FU-001, FU-002.
 
 ## Terminology
 
@@ -66,7 +66,7 @@ Separate what the image provides from what the server package needs. The package
   "level": 4,
   "serverPackage": {
     "needsLevel": 3,
-    "checkedOn": "autobyteus/autobyteus-server:1.5.17@sha256:1463a51a60b19580b3a0293100a2b342b8f6b15c415aae80656c69ff8ddf2314"
+    "checkedOn": "autobyteus/autobyteus-server:1.5.16@sha256:f4b4ddb919ff5e4356b7fb20aab81ea000424a83507cf5f5283cebdaa090b506"
   },
   "baseImages": { "default": "sha256:…", "zh": "sha256:…" },
   "systemInputsSha256": "c56265a2…"
@@ -77,7 +77,7 @@ Separate what the image provides from what the server package needs. The package
 | --- | --- | --- | --- | --- | --- |
 | `system-level.json` | Repository | `level` | What the image provides | Developer, with the check's help | Dockerfile (`/opt/autobyteus/system-level`), checks |
 | | | `serverPackage.needsLevel` | The lowest provided level this server runs on | Developer, on purpose | `describe-server-package.mjs`, both checks |
-| | | `serverPackage.checkedOn` | A published server image that provides exactly `needsLevel`. 1.5.17 is the first stable release with a Windows Linux | Developer, together with `needsLevel` | The run check |
+| | | `serverPackage.checkedOn` | The first stable server image that provides exactly `needsLevel`. For 3 that is 1.5.16: it has a subset of what every later level 3 image has, so one check covers the Windows installations (first archive: 1.5.17-beta.2) and the Docker nodes from 1.5.16 on | Developer, together with `needsLevel` | The run check |
 | `server-package.json` and the signed description (C3) | Release to installed node | `systemLevel` | The level this package needs. Same name, same meaning; the value comes from `needsLevel` | `describe-server-package.mjs` | The starter of every installed node |
 | `UpdateFailure` | Electron main to window, one release | `code?` | The starter's code, when it gave one | `windowsServerManager.ts` | `WindowsSetup.vue` |
 
@@ -88,7 +88,7 @@ Separate what the image provides from what the server package needs. The package
 
 | UC ID | Flow Step | Served By The Contract? |
 | --- | --- | --- |
-| UC-001, UC-004 | An installed starter reads the description of a new package | Yes: P-04, with the 1.5.17 starter; P-02 for the whole update with 1.5.19-beta.2 |
+| UC-001, UC-004 | An installed starter reads the description of a new package | Yes: P-04, with the 1.5.17 starter; the review's own run with 1.5.16; P-02 for the whole update with 1.5.19-beta.2 |
 | UC-005 | A package that needs too much, or does not start | Yes: P-04, refused and broken |
 | UC-006 | A level 4 image runs its own package that needs 3 | Yes: `system-facts.mjs:18`, `needed <= provided` |
 
@@ -112,7 +112,7 @@ DS-003  check-system-level -> image build -> publish image -> extract package ->
         -> archive, describe, sign -> upload -> Desktop Release publishes its updater files
 ```
 
-Why the run check stands there: this job already has the exact package on a machine of its architecture, and it runs in a build-only run too. When it fails, no package is published, so the Desktop Release stops at "Wait for the server packages" and no desktop or node is offered the version. The image's tags are published by then, as with every failure of this job today.
+Why the run check stands there: this job already has the exact package, and it runs in a build-only run too. Today both of its legs run on `ubuntu-latest`, x64 (`release-server-docker.yml:468`), which was enough to copy files out of an image. To start the arm64 package, the arm64 leg moves to `ubuntu-24.04-arm`, the runner that the `build` job uses for the same architecture. Emulation is not used in this workflow (`test_no_tag_emulation_or_layer_cache`). When it fails, no package is published, so the Desktop Release stops at "Wait for the server packages" and no desktop or node is offered the version. The image's tags are published by then, as with every failure of this job today.
 
 ## Ownership Map
 
@@ -186,20 +186,20 @@ WindowsSetup.vue (existing, modified)
 | `scripts/server-package/describe-server-package.mjs` | Modify | `systemLevel` from `serverPackage.needsLevel`; its error names that field |
 | `scripts/server-package/check-system-level.mjs` | Modify | The added rules and texts; the header comment |
 | `scripts/server-package/check-package-on-needed-level.mjs` | Add | The run check |
-| `.github/workflows/release-server-docker.yml` | Modify | One step in the package job, after "Extract the built-in server package" and before "Archive, describe and sign" |
+| `.github/workflows/release-server-docker.yml` | Modify | Job `publish-server-package`: the matrix gets the `build` job's `runner` values (`ubuntu-latest`, `ubuntu-24.04-arm`), and `runs-on: ${{ matrix.runner }}`. One step after "Extract the built-in server package" and before "Archive, describe and sign". The job's comment |
 | `autobyteus-server-ts/docker/Dockerfile.monorepo` | Keep; comments only if they mix the two levels | `/opt/autobyteus/system-level` stays `level`. No change above the end-of-system-part marker: it would change the hash |
-| `scripts/tests/test_server_package_release.py` | Modify | New shape in the fixtures; AC-001, AC-006, AC-007; the run check with a fake `docker` for good, refused, broken, wrong image and a server that keeps ending |
+| `scripts/tests/test_server_package_release.py` | Modify | New shape in the fixtures; AC-001, AC-006, AC-007; the run check with a fake `docker` for good, refused, broken, wrong image and a server that keeps ending. `PackageJobTest`: the matrix lines in `test_job_runs_for_the_default_variant_only_and_alone_may_write_contents` get the runner, with an assertion that each leg runs on its own architecture |
 | `autobyteus-web/types/serverStatus.ts` | Modify | `UpdateFailure.code?` |
 | `autobyteus-web/electron/server/windowsServerManager.ts` | Modify | Code and message to `update-failed`; logs the message |
 | `autobyteus-web/components/windowsSetup/WindowsSetup.vue`, `localization/messages/{en,zh-CN}/windowsSetup.ts` | Modify | The sentence |
 | `WindowsServerManagerShutdown.spec.ts`, `WindowsServerConnections.spec.ts`, `WindowsSetup.spec.ts` | Modify | The code from both places; no "Docker" in text and details, in both languages |
 | `autobyteus-server-ts/docker/starter/**`, `docker/wsl/**`, `scripts/release/build-wsl-archive.sh`, `NodeServerUpdate.vue`, `tests/support/docker-node-system-level.ts` | Keep | - |
-| `autobyteus-server-ts/docker/README.md` | Modify | "Server Package, Starter And System Level": the two levels, when to raise which; the sentence that a level 3 node must be recreated for the server |
-| `GLOSSARY.md` "System level", `RELEASE.md` "Server Docker system level" | Modify | The same rule, short |
+| `autobyteus-server-ts/docker/README.md` | Modify | "Server Package, Starter And System Level": the two levels, when to raise which. "Manual Build (Advanced)": the sentence that a level 3 node must be recreated for the server. "GitHub Release Automation": the package job's runners and the run check, also in a build-only run |
+| `GLOSSARY.md` "System level", `RELEASE.md` "Server Docker system level" | Modify | The same rule, short. RELEASE.md also says what to do when the run check fails: nothing was offered to a desktop or a node; fix the cause and release the next version; running the job again does not help |
 | `autobyteus-web/docs/electron_packaging.md`, Windows section | Modify | The needed level never passes the Linux of the oldest installation; replacing the Linux is not built |
 | `docs/design-cases.md` | Modify | The case below, with the next free number at the merge |
 
-**The design case (to add):** *One Number For Two Questions (autobyteus-884, autobyteus-1037).* Principle 3. The design said: the image's system part changes, so by the rule the level goes from 3 to 4; existing containers are recreated. What it missed: the same number also told every installed node that the new server can't run there. That was not true, and a Windows installation can't be recreated. Why nobody saw it: the rule was followed exactly, and the tests set the level file to 4 to get past the refusal. The user asked: "The OS is the OS, the server package is the server package. Why reinstall the OS?" The fix: two fields, and a release check that runs the package on the oldest supported image. How to notice it: a rule that raises a requirement because a file changed; or a test that overrides a refusal. Ask who is refused by it, and whether the refusal is true.
+**The design case (to add):** *One Number For Two Questions (autobyteus-884, autobyteus-1037).* Principle 3. The design said: the image's system part changes, so by the rule the level goes from 3 to 4; existing containers are recreated. What it missed: the same number also told every installed node that the new server can't run there. That was not true, and a Windows installation can't be recreated. Why nobody saw it: the rule was followed exactly, and the tests set the level file to 4 to get past the refusal. The user asked: "The OS is the OS, the server package is the server package. Why reinstall the OS?" The fix: two fields, and a release check that runs the package on the oldest stable image of the needed level. How to notice it: a rule that raises a requirement because a file changed; or a test that overrides a refusal. Ask who is refused by it, and whether the refusal is true.
 
 ## Removal / Decommission Plan (Mandatory)
 
@@ -242,12 +242,13 @@ WindowsSetup.vue (existing, modified)
 | UC-002 | Pass | P-06 |
 | UC-003, at once and after acceptance | Fixed | The refusal on the PC came with the later status, so both places pass the code; the details line showed the message too |
 | UC-005: system part changes; server needs more; wrong `checkedOn`; server ends again and again | Fixed | Steps 3 and 5 of the run check |
+| UC-005, package job, arm64 | Fixed | The architecture review showed that this leg runs on x64 (AR-001); it moves to the arm64 runner |
 | UC-006: new setup, level 4 | Pass | Package 3 on image 4 |
 | UC-007 | Pass | Message as today |
 | Overlap, dependencies, inventory | Pass | - |
 
 ## Guidance For Implementation
 
-- Reproduction to start from: `evidence/check-oldest-node-prototype.sh`, with the published 1.5.17 image and a package folder.
+- Reproduction to start from: `evidence/check-oldest-node-prototype.sh`, with the published 1.5.16 image and a package folder.
 - Test notes: AC-002 needs a package signed with a test key, that key mounted over the starter's public key, and `AUTOBYTEUS_SERVER_PACKAGE_SOURCE`. Do not mount a level file: the unchanged level 3 is the point. AC-003 runs in a test Linux with its own name and folder; the start script and the update are in `evidence/real-update-on-level-3-linux.sh` (port 29700).
 - Never touch the user's `AutoByteus` Linux or his files in `D:\AutoByteus`.

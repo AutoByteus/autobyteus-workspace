@@ -7,7 +7,7 @@
 - Task worktree / branch: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-1037-windows-system-level-upgrade`, `codex/autobyteus-1037-windows-system-level-upgrade`
 - Base: `origin/personal` @ `e34ade4fb55a36c927fb0f46fef298230cc64618`; finalization target `personal` on origin
 - Bootstrap result: done; no blocker
-- Current solution revision ID: `SR-002`
+- Current solution revision ID: `SR-003`
 - Authorities read (2026-12-30): `references/requirements-engineering.md`, `ticket-scope.md`, `finding-the-cause.md`, `project-documents.md`, `design-principles.md`, `handoff.md`; the project's `DESIGN.md`; `TESTING.md` and `RELEASE.md` where they concern images, levels and the Windows archive
 
 ## Initial Request And Clarifications
@@ -29,9 +29,9 @@
 | `electron/server/windowsServerManager.ts:149-190` | At every start the app asks for its own version; a refusal's `message` goes to the screen as it is, from two places: the answer to the request and the later status |
 | `components/windowsSetup/WindowsSetup.vue:16`, `details` | Shows `update.message` in the text and in the details |
 | `components/settings/nodes/NodeRow.vue:175` | The app's own node never shows the "Copy command" row (`!isEmbedded`), so WindowsSetup is the only Windows screen with the command |
-| `.github/workflows/release-server-docker.yml`, job with "Extract the built-in server package" | Has the exact package of each architecture, on a runner of that architecture, before signing; also in a build-only run |
+| `.github/workflows/release-server-docker.yml`, job with "Extract the built-in server package" | Has the exact package of each architecture before signing; also in a build-only run. Both legs run on `ubuntu-latest` (x64, line 468): files are only copied out of the image. The `build` job uses `ubuntu-24.04-arm` for arm64. (Corrected after AR-001: this row said that the job runs on a machine of the package's architecture, which had not been checked) |
 
-Every release with a Windows archive has level 3 or 4 (`git show <tag>:autobyteus-server-ts/docker/system-level.json` for v1.5.17-beta.2, the first, to v1.5.22-beta.9). So level 3 is the lowest a Windows installation can have.
+Every release with a Windows archive has level 3 or 4 (`git show <tag>:autobyteus-server-ts/docker/system-level.json` for v1.5.17-beta.2, the first, to v1.5.22-beta.9). So level 3 is the lowest a Windows installation can have. Level 3 itself began with v1.5.16-beta.1; 1.5.16 is its first stable image, for both architectures.
 
 ## Probes
 
@@ -43,6 +43,7 @@ Every release with a Windows archive has level 3 or 4 (`git show <tag>:autobyteu
 | P-04 | Docker, arm64: the published 1.5.22-beta.9 package mounted over the built-in one of the published 1.5.17 image ([script](evidence/check-oldest-node-prototype.sh)) | As released (needs 4): `needsNewImage`, exit 1. Needs 3: healthy after 8 s, exit 0. Without `dist/app.js`: exit 1 | Reproduced |
 | P-05 | All tags with a Windows archive | Levels 3 and 4 only | Measured |
 | P-06 | Same image and package, with a data folder shaped like the PC's (npm Grok in use, `previous` entries) | Grok answered at once (the image's 1.0.112); within about 3 minutes the node had updated it to 1.0.122 from xAI's stable channel by itself. Codex, Claude and Antigravity updated too | Reproduced |
+| P-08 | The architecture review's own run: the published 1.5.22-beta.9 arm64 package, needing 3, on the unchanged 1.5.16 image ([report](design-review-report.md)) | Healthy after 12 s, the same process a minute later; `codex`, `claude`, `agy` and `grok` answer. That image has no `dsh`; the server installs it | Reproduced |
 | P-07 | Rehearsal of replacing the Linux, on the PC (see FU-001 in [follow-ups.md](follow-ups.md)) | Works, but only by switching the names of two registrations | Measured |
 
 - Not covered by the probes: x64 of P-04 and P-06 (P-02 is x64), and data with real content. AC-002 to AC-004 and AC-008 cover them.

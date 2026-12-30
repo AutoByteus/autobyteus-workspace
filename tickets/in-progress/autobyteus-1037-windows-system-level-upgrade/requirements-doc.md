@@ -3,7 +3,7 @@
 ## Document Status
 
 - Status: `Approved`
-- Current solution revision ID: `SR-002`
+- Current solution revision ID: `SR-003`
 - Package identifier: `autobyteus-1037-windows-system-level-upgrade`
 - Request / ticket: autobyteus-1037 (Project `project_a1377344-25db-482a-97cc-ecfdb0fb495a`)
 - Requested by: `/project_task_manager` (run `project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`), for the user
@@ -113,7 +113,7 @@ A blocking finding cites a requirement, criterion or use case above. New product
 | Contract | Required Behavior | Evidence | Risk |
 | --- | --- | --- | --- |
 | C3, `server-package.json` and the description | `systemLevel` stays "the level this package needs". Its value changes, not its meaning | DESIGN.md rule 9; `system-facts.mjs` | None: installed starters read it already |
-| Docker Hub, `autobyteus/autobyteus-server` 1.5.17 by digest | Stays available for the release check | Pulled on 2026-12-30 | If it is removed, the job fails and names it |
+| Docker Hub, `autobyteus/autobyteus-server` 1.5.16 by digest | Stays available for the release check | Read on 2026-12-30 | If it is removed, the job fails and names it |
 
 ## Decisions
 
