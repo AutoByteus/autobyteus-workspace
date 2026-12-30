@@ -78,3 +78,15 @@
 - Affected basis: the data contract is not touched; the list of runs a request concerns stays the same
 - Remaining gaps: the user's look at the design; the UI specification; ASM-001
 - Next action: the design's revision; architecture
+
+### SR-006 — The cleaner design reviewed
+
+- Classification: Refinement
+- Trigger: the Product Team's revision f1030a6c, 2026-12-30
+- Product design evidence: every state looked at in its pictures, and a question with several choices in the running design
+- Changed: DEC-013 (a closed request on the phone is plain text), DEC-014 (text left with Back is not sent), Show as the main button
+- Intended behavior changed: Yes, in how it is shown
+- Approval: Solution Designer for look and logic; the user looks at it now
+- Follow-ups: FU-003
+- Remaining gaps: the user's word on the design; the UI specification; ASM-001
+- Next action: his word, then the specification and final screens; `design-spec.md`
