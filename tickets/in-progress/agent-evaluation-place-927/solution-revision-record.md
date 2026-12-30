@@ -489,3 +489,10 @@
 - Trigger: the user, 2026-12-30 (DEC-044). The merge no longer waits for the Windows PC; the check stays open and follows it.
 - Sent to the Agent Package Creator Team: merge pull request 250, finish its ticket, report the merge commit.
 - Requirements' behavior and the design are unchanged.
+
+### SR-060: the evaluation skill is merged; the Windows PC is ready for the check
+
+- The skill is merged into `main` of `autobyteus-agents`: `1a98f08`, with `5304cae` unchanged. Checked by me on `origin/main`. The team used the admin flag, because GitHub wants a review that the author's account can't give.
+- The user pointed to the way Windows was tested before (2026-12-30). It is his real PC over SSH, with his standing permission of 2026-12-14; it answered at 11:25. So nobody has to switch it on.
+- Decided by me: `/api_e2e_engineer` does the check of DEC-038 now, since that role has the scripts for this PC ([handoff-windows-pc-check.md](handoff-windows-pc-check.md)). No sign-in or key goes to the PC.
+- Requirements' behavior and the design are unchanged.
