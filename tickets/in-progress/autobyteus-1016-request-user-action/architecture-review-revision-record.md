@@ -8,6 +8,7 @@ The latest `design-review-report.md` is authoritative; this file holds the histo
 | --- | --- | --- | --- | --- | --- | --- |
 | ARCH-REV-001 | Round 1, the Solution Designer's handoffs of SR-011 and SR-012 | SR-012 | N/A | Fail (Design Impact) | 8.8; Data-Flow Spines 7 | AR-001 to AR-007 |
 | ARCH-REV-002 | Round 2, the Solution Designer's handoff of SR-013 | SR-013 | Fail (Design Impact) | Pass | 9.9; Data Contract and File Mapping 9.5 | AR-001 to AR-007 resolved; AR-008, AR-009 |
+| ARCH-REV-003 | Round 3, the Solution Designer's handoff of SR-015 after CR-005 | SR-015 (SR-014) | Pass | Fail (Design Impact) | 9.8; Interface Boundaries 8 | AR-008, AR-009 resolved; AR-010, AR-011 |
 
 ## Revision Entries
 
@@ -57,4 +58,27 @@ None
 - Material classification changes: none; Large, High
 - Score change and the findings behind it: 8.8 to 9.9. Spines 7, and ownership, dependencies, interfaces and design walk 8, to 10; data contract 8 to 9.5 (AR-008); file mapping stays 9.5 (AR-009)
 - Recommended recipient: `/implementation_engineer`
+- Remaining risks or uncertainty: see Residual Risks in the report
+
+### ARCH-REV-003 — Archive ends the request; its refusal in a group loses the reason
+
+- Canonical design review report: `design-review-report.md` in this folder
+- Review round and trigger: round 3, D-15 and DS-008 (commit `3a2702a4c0`), after API-F-001 and CRR-003
+- Triggering role, report path, and finding IDs: `/solution_designer`, `handoffs/architecture-review-handoff.md`; CR-005
+- Relevant solution revision IDs: SR-015; SR-014 changed no design
+- Prior authoritative decision: Pass
+- Current authoritative decision: Fail, Design Impact
+- What changed in the review: UC-010 was walked again for each kind of run, each way out of the list and each place that shows a request. My round 2 marked UC-010 `Confirmed` and, like the design, looked only at the row; an open chat on a second device was missed. D-15 closes that.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior status | Current status | Evidence |
+| --- | --- | --- | --- |
+| AR-008 | Open, Low | Resolved | Key Tradeoffs says that the content is in C and not in D; the contract table names all importers |
+| AR-009 | Open, Low | Resolved | `agent-tool-mcp-session-registry.ts` is in Target Mapping; the field is required |
+
+- New or remaining finding IDs: AR-010 (Medium), AR-011 (Low); follow-up FU-005
+- Material classification changes: none; Large, High
+- Score change and the findings behind it: 9.9 to 9.8. Data contract and file mapping 9.5 to 10 (AR-008, AR-009 resolved); interfaces 10 to 8 (AR-010); use cases 10 to 9.5 (AR-011)
+- Recommended recipient: `/solution_designer`
 - Remaining risks or uncertainty: see Residual Risks in the report

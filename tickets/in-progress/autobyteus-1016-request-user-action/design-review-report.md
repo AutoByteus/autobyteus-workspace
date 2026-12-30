@@ -1,25 +1,25 @@
 # Design Review Report: one `request_user_action` tool for every agent
 
-**Result: Pass, 9.9 / 10.** SR-013 resolves all seven findings of round 1, each checked in the design and against the code. What `get_agent_status`
-now says, what the agent asked, is sound too. Two Low findings remain, one stale sentence and one missing file (AR-008, AR-009); implementation can fix both in passing.
+**Result: Fail (Design Impact), 9.8 / 10.** D-15 answers all five points of CR-005, and ending the request with the archive is right. One Medium finding stands: "Archive all" of an agent
+now refuses runs through the guard, but its result has no place for the reason, so he only reads "Archive failed. Try again." (AR-010). One Low finding: two sentences about today's code are not true (AR-011).
 
 `T` = this ticket's folder. `S` = `autobyteus-server-ts/src`, `W` = `autobyteus-web`.
 
 ## Review Round Meta
 
-- Upstream Requirements Doc: `T/requirements-doc.md` (SR-013, approved)
+- Upstream Requirements Doc: `T/requirements-doc.md` (SR-015, approved)
 - Upstream Investigation Notes: `T/investigation-notes.md`
 - Upstream Solution Revision Record: `T/solution-revision-record.md`
-- Reviewed Design Spec: `T/design-spec.md` (SR-013)
-- Supplemental Task Artifacts Reviewed: the Product Team's `ui-ux-spec.md` (`/Users/normy/autobyteus_org/autobyteus-web-design/tickets/done/request-user-action-1016/`) with VIS-018; `T/evidence/tool-use-measurement.md`; `T/follow-ups.md`; `T/handoffs/architecture-review-handoff.md`
-- Relevant Solution Revision IDs: SR-013 (over SR-012)
+- Reviewed Design Spec: `T/design-spec.md` (SR-015)
+- Supplemental Task Artifacts Reviewed: the Product Team's `ui-ux-spec.md` (`/Users/normy/autobyteus_org/autobyteus-web-design/tickets/done/request-user-action-1016/`) with VIS-018; `T/evidence/tool-use-measurement.md`; `T/follow-ups.md`; `T/handoffs/architecture-review-handoff.md`; `T/code-review-report.md` (CRR-003, CR-005)
+- Relevant Solution Revision IDs: SR-015, with SR-014 (two evidence decisions, no design change)
 - Architecture Review Revision Record: `T/architecture-review-revision-record.md`
-- Current Architecture Review Revision ID: ARCH-REV-002
-- Current Review Round: 2
-- Trigger: the Solution Designer's handoff of SR-013
-- Prior Review Round Reviewed: 1 (ARCH-REV-001)
-- Latest Authoritative Round: 2
-- Current-State Evidence Basis: code at `fedacb1883` (the same product code as in round 1: since `717b1f14ea` only ticket documents and `docs/design-cases.md` changed); source commit `3569cbb876`; the running UI reference's code at `6de5197c`; the results in `~/.cache/e1016/`; the module-cycles check on a throwaway clone with stub files for the planned imports, repeated for SR-013. No product test was run.
+- Current Architecture Review Revision ID: ARCH-REV-003
+- Current Review Round: 3
+- Trigger: the Solution Designer's handoff of SR-015, after API-F-001 and CR-005
+- Prior Review Round Reviewed: 2 (ARCH-REV-002)
+- Latest Authoritative Round: 3
+- Current-State Evidence Basis: the implemented code at `3a2702a4c0`; the whole difference of the documents since `fedacb1883`; the module-cycles check on a throwaway clone with SR-015's new imports. Parts of the design that SR-015 leaves alone carry their verdict from ARCH-REV-002. No product test was run.
 
 ## Routing Classification Review
 
@@ -39,13 +39,14 @@ now says, what the agent asked, is sound too. Two Low findings remain, one stale
 - Every prospective blocking `Design Impact` finding is traceable: `Yes`
 - Remaining material ambiguity: none
 - Use cases missing from the design: none
-- Statements about existing code, opened at their lines: true
+- Statements about existing code, opened at their lines: true, except two (AR-011)
 
 | UC ID | UC Status | Alignment | Trigger And Evidence | Spines / Outcome | Review Status | Required Action |
 | --- | --- | --- | --- | --- | --- | --- |
 | UC-001, 002, 013 | New | Pass | Pass | Pass, refusal included, for all four senders | Confirmed | |
 | UC-003 | New | Pass | Pass | Pass | Confirmed | |
-| UC-004, 006 to 010 | New | Pass | Pass | Pass | Confirmed | |
+| UC-004, 006 to 009 | New | Pass | Pass | Pass | Confirmed | |
+| UC-010 | New | Pass | Pass: API-F-001 failed with two devices | Pass for the request itself; Fail for a refused run of the group archive | Needs Correction | AR-010 |
 | UC-005 | New | Pass | Pass | Pass, up to the card (D-14) | Confirmed | |
 | UC-014 | New | Pass | Pass | Pass (D-13) | Confirmed | |
 | UC-015 | New | Pass | Pass: `delegated-agent-status.ts` gives "idle" today; the request itself was added by the user's word | Pass | Confirmed | |
@@ -74,7 +75,7 @@ now says, what the agent asked, is sound too. Two Low findings remain, one stale
 | Record / Message | Fields | Identities, Lifecycle | Flows Walked, Examples | Checked Against Reality | Layers Follow | Verdict |
 | --- | --- | --- | --- | --- | --- | --- |
 | A call, B result, B2 refusal | Pass | Pass | Pass | Pass, live on three runtimes | Pass | Pass |
-| C open request, now with `request` | Pass, one stale sentence: AR-008 | Pass; D-7 holds in my walk of a message that waited, and of an answer that waits when the agent asks again | Pass | Pass | Pass | Pass |
+| C open request, now with `request` | Pass | Pass; D-7 holds in my walk of a message that waited, and of an answer that waits when the agent asks again; it ends when the run is put away | Pass | Pass | Pass | Pass |
 | D feed | Pass | Pass | Pass | Pass | Pass | Pass |
 | E his answer | Pass | Pass | Pass | Pass | Pass | Pass |
 | F `waiting_for_user` | Pass | Pass: an unchanging copy with the request's lifetime | Pass | Pass | Pass | Pass |
@@ -97,6 +98,7 @@ now says, what the agent asked, is sound too. Two Low findings remain, one stale
 | DS-005 | Bounded Local | Pass | Pass | Pass | Pass | Pass | Pass | Pass | Pass |
 | DS-006 | Primary | Pass | Pass | Pass | Pass | Pass | Pass | N/A | Pass |
 | DS-007 | Primary | Pass | Pass, in D-12 | Pass | Pass | Pass | Pass | N/A | Pass |
+| DS-008 | Primary | Pass | Pass; the refused group archive: AR-010 | Pass | Pass | Pass: the guard says which runs, `UserActionRequests` ends the requests | Pass | N/A | Pass |
 
 ## Boundary Encapsulation Verdict
 
@@ -106,6 +108,7 @@ now says, what the agent asked, is sound too. Two Low findings remain, one stale
 | `UserActionRequestsFeed` | Pass | Pass | Pass | Pass | Run history gets `has` only |
 | `AgentInteractionPort.send` | Pass | Pass | Pass | Pass | |
 | `answerMessage` | Pass | Pass | Pass | Pass | |
+| `DelegatedWorkGuard.guard` | Pass | Pass | Pass: the group archive was the only bypass, and it goes | Pass | |
 
 ## Existing Capability / Subsystem Reuse Verdict
 
@@ -130,11 +133,13 @@ now says, what the agent asked, is sound too. Two Low findings remain, one stale
 | Draft given back | `localUserSubmission`; Team; Org | One owner | Pass | |
 | Does this agent itself wait | `UserActionRequests.openRequestOf`; the feed's `has` | Owner asked, not the feed | Pass: `has` is also true for the runs above it | |
 | A waiting run is listed | Server limit; fold; retired runs | Separate owners | Pass | |
+| Which runs were put away | `DelegatedWorkGuard` | One owner | Pass: I searched every caller of a catalog's archive and delete; all pass the guard once the group archive does | |
+| A run closed by its delegating node | `ClosedDelegations`, asked by the run list and the feed | One owner | Pass | |
 
 ## Dependency Graph Verdict
 
-Module graph: `scripts/module-cycles/check.mjs`, base `fedacb1883`, candidate = base plus stub files with every planned import of SR-013, type-only ones included.
-Exit 0: **no new pair**, on the server (61, 105, 122 at depths 1 to 3) or in the web (11, 70, 79). The server's cyclic file group stays at 451 files, and no web file group changes.
+Module graph: `scripts/module-cycles/check.mjs`, candidate = `3a2702a4c0` plus the new imports of SR-015 (guard, feed) and without the one that `runHistoryRetiredRuns` loses.
+Exit 0 against the merge base with `origin/personal` and against `3a2702a4c0`: **no new pair**, and SR-015 enlarges no file group.
 Kept pairs need no new follow-up: the check already guards them.
 
 The planned graph is explicit: `Pass`.
@@ -143,7 +148,7 @@ The planned graph is explicit: `Pass`.
 | --- | --- | --- | --- | --- |
 | Cycle between modules | No | `OutgoingUserMessage`, `ReturnableDraft` and `SendOutcome` stand in a types file of their own | | Pass |
 | Edge against a spine | No | | | Pass |
-| Lower module depends on a feature | No | `run-history` takes `WaitingRuns`, `DelegatedAgentStatus` takes `{ openRequestOf }`, both from the composition. `build-studio-server.ts:376` builds the second one there already | | Pass |
+| Lower module depends on a feature | No | `run-history` takes `WaitingRuns`, `DelegatedAgentStatus` takes `{ openRequestOf }`, `DelegatedWorkGuard` takes `runsPutAway` and the feed takes `{ has, onChange }`, all from the composition. `build-studio-server.ts:376` builds the second one there already | | Pass |
 | Boundary bypass | No | | | Pass |
 | Hidden dependency | No | Process binding, see above | | Pass — deviation recorded, reason holds |
 | Unused or missing edge | No | | | Pass |
@@ -154,9 +159,11 @@ Claims about imports ("imports no owner", "pure"): `Pass`
 
 | Interface | Subject | Responsibility | Identity | Generic Risk | Verdict |
 | --- | --- | --- | --- | --- | --- |
-| `parseUserActionRequest`, `requestUserAction`, `ask`, `open`, `runDeleted` | Pass | Pass | Pass | Low | Pass |
+| `parseUserActionRequest`, `requestUserAction`, `ask`, `open` | Pass | Pass | Pass | Low | Pass |
 | `feed.subscribe`, `has` | Pass | Pass | Pass | Low | Pass |
 | `AgentInteractionPort.send(message)` | Pass | Pass: `delivered`, `not_delivered`, or it rejects when nobody has shown the failure | Pass | Low | Pass |
+| `runsPutAway(runs)`, `ClosedDelegations.onChange` | Pass | Pass | Pass: run identities, as the requests hold them | Low | Pass |
+| `archiveStoredAgentRunGroup` (existing, its refusals are new) | Pass | **Fail**: the result has run IDs only, no reason | Pass | Low | Fail (AR-010) |
 | `openRequestOf`, `markAnswered`, `forgetPeerRequest` | Pass | Pass | Pass | Low | Pass |
 | `useWaitingMarks`, `useUserActionCard` | Pass | Pass | Pass | Low | Pass |
 
@@ -186,7 +193,7 @@ Derived consumers listed with a decision for each: `Pass`. One meaning per word:
 
 | File | Singular | Matches Owner | Re-Tightened | Verdict | Notes |
 | --- | --- | --- | --- | --- | --- |
-| Files in Target Mapping | Pass | Pass | Pass | Pass | One file is not named: AR-009 |
+| Files in Target Mapping | Pass | Pass | Pass | Pass | The files of the reason are missing: AR-010 |
 
 ## Subsystem / Folder / File Placement Verdict
 
@@ -198,7 +205,7 @@ Derived consumers listed with a decision for each: `Pass`. One meaning per word:
 
 | Item | Named | Replacement | Scope | Verdict | Notes |
 | --- | --- | --- | --- | --- | --- |
-| Six rows of the Removal plan | Pass | Pass | Pass | Pass | No dead code found in the touched files I read |
+| Eight rows of the Removal plan | Pass | Pass | Pass | Pass | `lackedRunIds` and `runDeleted` have no other reader; the comments in `runHistoryRetiredRuns.ts` that name the waiting rule go too |
 
 ## Legacy / Backward-Compatibility Verdict
 
@@ -220,13 +227,16 @@ Derived consumers listed with a decision for each: `Pass`. One meaning per word:
 
 ## Design Walk Verdict
 
-`Pass`. Walked again, step by step:
+`Fail`, only for the refused run in the group archive (AR-010, counted under Interface Boundaries). Walked again, step by step:
 
-- **Refused answer (UC-001, 002, 013).** The admission kept with `refusalFor: 'sender'` rejects with the node's reason; the stream service folds only the status; `failLocalSubmission` takes the message back and throws on; the card shows the reason and keeps the answers. The Team and the Org reject already.
-- **Box message (UC-003).** The open request is noted before sending; only that one is marked, and only when delivered. A request the agent makes meanwhile stays open.
-- **To the card (UC-005).** The hand leads to the row; the feed reads earlier pages through its own request until the row is there, stops on a failure with today's button, then moves once, unless he scrolled or sent. I found no loop, and no conflict with the trimming of the live window, since the arrow keeps the pages while the request is open.
-- **A peer's request (UC-014).** This node's list never touches it. The chat closes it, waiting messages included.
-- **Status (UC-015).** `openRequestOf` answers for this agent alone, also when it is stopped.
+- **Archive with the chat open on a second device.** Agent, group, Team, Org with its units: guard, catalog, then `runsPutAway` with the run and every local run below; the request leaves set and file, the feed sends the shorter list, the card closes and the answers go with it (D-13).
+- **Which runs below.** `subtreeOf` and the walk up through `parentOf` give the same runs, since only the agent that last delegated a run can give it a new Task (`delegated-run-resolver.ts:51`). So no run that keeps a row elsewhere loses its request.
+- **Org.** The guards are nested, one per unit, and each tells its own run after the one archive or delete succeeded; when it fails, none does.
+- **Delete.** The guard tells the run alone, for an Org also each unit, the same runs as `deletedRuns` told. A run below becomes a top-level row and keeps its hand.
+- **Refused, failed, Stop.** Nothing is told.
+- **Closed by the delegating node, then opened again.** The feed leaves the request out and lists it again; the stored request stays.
+- **Older run in the Workspaces view.** Without `lackedRunIds` the row of an older archived run can stay while that window has its chat open, without a hand and without a form. That is today's behavior for every older run, and AC-009 asks for mark and form only.
+- **Group archive with a run whose delegated agent works.** Refused, and the reason is lost: AR-010.
 
 ## Material Premise Validation (Only When Needed)
 
@@ -254,61 +264,82 @@ Derived consumers listed with a decision for each: `Pass`. One meaning per word:
 - Reachability: `Reachable`
 - Consequence for the review: AR-006, resolved in SR-013
 
+### MP-3 — A group archive meets a run whose delegated agent works
+
+- Related approved requirement: REQ-007 and AC-008 of autobyteus-461 ("Refused, and the reason is shown"), today's rule for every archive; UC-010
+- Relevant use cases: UC-010
+- Initiating basis kind: `User`
+- Independent trigger: he clicks "Archive all" on an agent's heading
+- Support evidence: Stop ends only the run itself (autobyteus-461, REQ-001), so its delegated agent works on; the guard counts running, initializing and idle as working
+- Forward path: `useWorkspaceHistoryGroupArchive.ts:154`, mutation `archiveStoredAgentRunGroup`, the service, `archiveStoredRun`, the guard's refusal
+- Preconditions and consequence: every run of the group is stopped, and one of them has a delegated agent that still works; the refusal's text ends in the service
+- Reachability: `Reachable`
+- Consequence for the review: AR-010
+
 ## Unresolved Approved-Behavior Or Current-State Gaps
 
 None.
 
 ## Review Decision
 
-`Pass`
+`Fail`
 
 ## Findings
 
-AR-001 to AR-007 are resolved; the table is in the revision record, ARCH-REV-002. Both open findings are `Design Impact`, `Within Approved Scope`, and change neither what is built nor how it behaves. Implementation can fix them in passing.
+AR-008 and AR-009 are resolved: Key Tradeoffs, the contract table and Target Mapping are corrected. The resolution tables are in the revision record. Both open findings are `Design Impact`, `Within Approved Scope`; recommended recipient `/solution_designer`.
 
-### AR-008 — Key Tradeoffs still says that the request's content is not in C
+### AR-010 — "Archive all" refuses a run and does not say why
 
-- Severity and category: `Low`, 2 Data Contract And Persisted Data
-- Protects: REQ-017, AC-018
-- Problem: "**The request's content is not in C or D.** ... nothing reads them there" (design spec, Key Tradeoffs, line 751) was true for SR-012. Now contract C holds `request`, and `get_agent_status` reads it. The contract, D-12 and the overlap table are clear, so they apply. The contract table's row for `UserActionRequest` also still names only "Tool, card" as importers; `UserActionRequests` and `DelegatedAgentStatus` import it too, as the Dependency Rules say.
-- Required update: say that the content is in C, for F, and not in D; complete the row.
+- Severity and category: `Medium`, 7 Interface Boundaries
+- Protects: UC-010; the preserved rule of autobyteus-461, REQ-007 and AC-008: an archive refused because a delegated run works shows its reason
+- Problem: D-15 sends the group archive of an agent through the guard. That is right, and it is what the rule asks for. But the design says that a refused run "counts as failed, as in the single archive and in a Team's or Org's group". There he reads the reason, which names the working agent. Here he does not: he reads "Archived 3 runs. 1 failed." or "Archive failed. Try again.", and trying again does not help. Until now this run was archived, so the message is new for him.
+- Evidence:
+  - `S/run-history/services/agent-run-history-service.ts:42-47`: `ArchiveStoredAgentRunGroupResult` has three lists of run IDs. The loop at `:277-280` keeps `success` and drops `message`.
+  - `S/api/graphql/types/run-history.ts:275-285` and `W/graphql/mutations/runHistoryMutations.ts:21-29` have no field for it.
+  - The web is ready: `RunGroupArchiveOutcome.failureReasons` (`W/stores/runHistoryTypes.ts:342-347`), which the agent group's outcome extends, and `runGroupArchiveSummary` shows it. The Team and Org groups fill it (`runHistoryMutationActions.ts`, `archiveEach`). This was the fix of CR-461-087.
+- Premise: MP-3
+- Required update: the service keeps the message of each refused run and answers `failureReasons` beside `failedRunIds`; the GraphQL type and the web's mutation carry it; the existing summary shows it. Add the three files to Target Mapping, and a test of the refusal: the reason names the delegated agent, the other runs are archived, and nothing is told for the refused one. Correct the toasts in `W/docs/agent_execution_architecture.md` (group archive) and the per-run step in `run_history.md`. Name the change in the requirements too, in DEC-021 or beside it, since he meets it outside the tool, and tell him.
+- Proportionate: one more field on an existing result; no new behavior beside the rule that exists.
 
-### AR-009 — The session's copy of the exposure is not in Target Mapping
+### AR-011 — Two sentences of D-15 about today's code are not true
 
-- Severity and category: `Low`, 9 Owner-To-File Mapping
-- Protects: AC-013, UC-008, UC-011
-- Problem: `S/agent-tools/mcp/agent-tool-mcp-session-registry.ts:127`, `cloneRuntimeExposure`, copies the exposure field by field for each session. Without the new field there, a session would not know that its run has the tool.
-- Required update: add the file with "copies `requestUserActionEnabled`", and declare the field as required in the exposure's type, so that the compiler finds a place that leaves it out.
+- Severity and category: `Low`, 1 Use Cases And Behavior Basis
+- Protects: UC-010, REQ-011
+- Problem and required update:
+  - "The guard refuses an archive while a run below works." It asks only the runs one step below that hold an open Task (`delegated-work-guard.ts`, `openChildrenOf`). When A and B are stopped and C, which B delegated to, is live, A can be archived. C's request then ends, as DEC-021 says, but C can go on and ask again without a row. So the reason given for the group archive holds for the first step only. Write it so. The guard itself is autobyteus-461's and stays as it is here: FU-005.
+  - "The Workspaces and Projects views, which read the newest six." The history read of the Projects view has no limit (`RunSectionPanel.vue`, `historyWindowOf`), so that a run removed elsewhere is noticed. Only the Workspaces view keeps such a row.
 
 ## Review Scorecard
 
 | # | Category | Score | Open finding IDs |
 | --- | --- | --- | --- |
-| 1 | `Use Cases And Behavior Basis` | 10 | |
-| 2 | `Data Contract And Persisted Data` | 9.5 | AR-008 |
+| 1 | `Use Cases And Behavior Basis` | 9.5 | AR-011 |
+| 2 | `Data Contract And Persisted Data` | 10 | |
 | 3 | `Data-Flow Spines` | 10 | |
 | 4 | `Boundary Encapsulation` | 10 | |
 | 5 | `Ownership Overlap And Reuse` | 10 | |
 | 6 | `Dependency Graph` | 10 | |
-| 7 | `Interface Boundaries` | 10 | |
+| 7 | `Interface Boundaries` | 8 | AR-010 |
 | 8 | `Shared Structures` | 10 | |
-| 9 | `Owner-To-File Mapping` | 9.5 | AR-009 |
+| 9 | `Owner-To-File Mapping` | 10 | |
 | 10 | `Removal And Legacy` | 10 | |
 | 11 | `Design Walk` | 10 | |
 
-Overall: 9.9 / 10
+Overall: 9.8 / 10
 
 ## Classification
 
-N/A, the review passes
+`Design Impact`
 
 ## Recommended Recipient
 
-`/implementation_engineer`
+`/solution_designer`
 
 ## Residual Risks
 
-- **For implementation:** `failLocalSubmission` clears `submissionPending` in each of its branches today. The new branch without a draft must do so too: the projector, which clears it on an acknowledgement, no longer sees this refusal, and the card's Send waits for it.
+- The group archive asks other nodes one run after the other. With several runs whose agents are on a node that does not answer, one click can take long (up to 20 s per request). Team groups already work so.
+- After an archive the message box of a chat that is still open elsewhere can start the run again, as today. If the agent then asks, the form shows in that chat and no row has a hand.
+- If the node stops between the archive and the write of the request file, the request is back after the restart, without a row. The same is true for a delete.
 - A very old request makes the feed read many pages before it shows the card. They stay loaded while the request is open.
 - On a run of another node, a card further back than the loaded part is not shown, and a message that already waited when the agent asked closes the card (DEC-016). He can answer in the message box.
 - An answer that waits and is then lost, by a restart of the node for example, leaves the card hidden on that device until the page is reloaded. Rare; the designer keeps it with a reason.
@@ -318,7 +349,7 @@ N/A, the review passes
 
 ## Latest Authoritative Result
 
-- Review Decision: `Pass`
+- Review Decision: `Fail`
 - Material-Premise Gate: `Pass`
-- Score: overall 9.9 / 10; data contract 9.5 (AR-008), file mapping 9.5 (AR-009); every other category 10
-- Notes: all seven findings of ARCH-REV-001 are resolved. The module-cycles check with SR-013's planned imports passes.
+- Score: overall 9.8 / 10; interfaces 8 (AR-010), use cases 9.5 (AR-011); every other category 10
+- Notes: D-15 and DS-008 hold in their main lines: one notice from the guard, the runs below, the closed Task of another node, and the removals. Only the refusal of a group archive needs its reason.

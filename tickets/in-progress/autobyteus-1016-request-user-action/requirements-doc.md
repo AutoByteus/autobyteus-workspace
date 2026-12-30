@@ -3,14 +3,14 @@
 ## Document Status
 
 - Status: `Approved`
-- Current solution revision ID: SR-015
+- Current solution revision ID: SR-016
 - Package identifier: `autobyteus-1016-request-user-action`
 - Request / ticket: autobyteus-1016, Project `project_a1377344-25db-482a-97cc-ecfdb0fb495a`
 - Requested by: `/project_task_manager` (run `project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`), carrying the user's words of 2026-12-29
 - Requirements owner: Solution Designer
 - Date: 2026-12-29
 - Approved by and reference: the user for the tool's input (Solution Designer's conversation, 2026-12-30: "this is actually quite nice", "you can send to the computer product designer"); the Solution Designer within the direction for the rest (user informed, 2026-12-29); the user for the marks, 2026-12-30 (SR-007); the Solution Designer's pass on the final screens, 2026-12-30 (SR-011), which the user made his own approval: "After you review, if it's a pass, then it's an automatic pass from my side"
-- Exact approved requirements baseline: SR-015 (SR-013, and DEC-021 within its intent)
+- Exact approved requirements baseline: SR-016 (SR-013, and DEC-021 and DEC-022 within its intent)
 - Behavior-defining supplements: the Product Team's UI specification (Supplemental Artifacts)
 
 ## Problem And Desired Outcome
@@ -20,7 +20,7 @@
 - **Affected:** the user, every agent he talks with, and the agents working under those.
 - **Desired outcome:** the agent calls one tool. The user sees in the chat what to do, answers in place, and sees from
   anywhere in the app which agent waits for him.
-- **Success:** the Task's "Done when", covered by AC-001 to AC-018.
+- **Success:** the Task's "Done when", covered by AC-001 to AC-019.
 
 ## Stakeholders, Actors, And Outcomes
 
@@ -48,6 +48,7 @@
 | UC-010 | User | He archives or deletes the run, closes its Task, or removes the member. Or he only stops the agent | The marks of its request and its form go, on every device. After a stop the request stays open, and his answer starts the agent again | | New | | As described | Supported Normal Scenario |
 | UC-014 | User | On this node he opens the chat of an agent that runs on another node, and it has asked him | The card is open there too; his answer or message reaches the agent and closes it. Show is left out: that computer is not here | A file of the other node: he is told, as today | New | He reads the question as text and writes back | As described | Supported Normal Scenario: he can write to such an agent today, and must not lose the question |
 | UC-015 | System | An agent reads with `get_agent_status` how an agent or Team is doing that it delegated to, and one of them has asked the user | Beside its status it reads that this agent waits for the user and for what, so it does not take it for finished and can tell him what is asked | As today for one that does not wait | New | "idle", the same as for a finished agent | As described | Supported Normal Scenario; the user, 2026-12-30: "Did we make the getAgentStatus also reflect the current agent status? Because for example, it's waiting for the user, right?"; then: "if you already put waiting for user, why don't you give it more details?" |
+| UC-016 | User | He clicks "Archive all runs" on an agent's heading, and an agent that one of these runs delegated to still works | That run stays, the others are archived, and he reads which agent still works | The same for a Team's or Org's group, and for a single run | Changed | Today the run is archived and its agent works on under a run that no list shows | As described | Supported Normal Scenario; the rule is autobyteus-461's (REQ-007, AC-008) |
 | UC-011 | System | An agent an application started, or one AutoByteus runs for itself | | | Passing through | It has only its application's or no such tool | Same as current | Two applications have a tool of the same name (Task comment 2) |
 | UC-012 | System | Claude's `AskUserQuestion` and Grok's `ask_user_question` | | | Passing through | Switched off | Same as current | Task: "it stays off" |
 
@@ -113,6 +114,7 @@ None.
 | REQ-010 | While a request is open, the row of the agent that waits has a small hand after its name, in every list of runs on the computer and the phone and on a Task's page. A row that is folded over it has the same hand instead: its Team, the agent that delegated to it, their folder, group or Project. No words stand beside a hand; its tooltip and its text for a screen reader say "Needs you". The list's heading has no hand. When the list is closed, the strip has one, and so has the phone's way back, while an agent other than the one on the screen waits. A run that waits is always in the list. Everything else on a row, the status, age and buttons, stays as it is today. | UC-005 | Must | "he sees which agent waits" | Built and shown in autobyteus-54 | DEC-006, DEC-011, DEC-012, DEC-015 |
 | REQ-016 | In the chat of an agent that runs on another node the card is open, and answers work, while neither a message of his nor another request follows it. It has no Show. | UC-014 | Must | Otherwise he could not read the questions there | The chat of such a run shows the same calls and results | DEC-016 |
 | REQ-017 | `get_agent_status` says of an agent, and of each member of a Team, that it waits for the user while its request is open, and what it asked: the questions with their choices, the files, or the name of the act. Its status stays what it is: idle, running, stopped or error. The tool's description says what this means, and that only the user can answer. | UC-015 | Must | A delegating agent would close the Task of an agent that only waits | The tool gives running, idle, error or stopped today | DEC-018 |
+| REQ-018 | "Archive all runs" of an agent keeps a run whose delegated agent works, archives the others, and gives the reason, which names that agent. | UC-016 | Must | Otherwise that agent could ask him where he sees no hand | autobyteus-461 REQ-007 | DEC-022 |
 | REQ-011 | The mark and the form go, on every device and without a reload, when the request closes, and when its run is archived or deleted, its Task closed or its member removed. An archive also ends the requests of the agents working under that run. | UC-006, UC-010 | Must | A mark that is not true is worse than none | Built in autobyteus-54 | |
 | REQ-012 | Open requests survive a restart of the server and of the app. | UC-006 | Must | "Done when" | Built in autobyteus-54 | |
 | REQ-013 | On Codex, Claude and Gemini an agent whose instructions do not name the tool uses it in at least 9 of 10 cases that need the user, and in at most 1 of 10 that do not. | UC-008, UC-009 | Must | "Done when", and June's annoyance | Codex and Claude 21 of 21, Gemini 20 of 21; 0 of 9 on each (evidence, round 3) | DEC-007 |
@@ -140,6 +142,7 @@ None.
 | AC-016 | 016 | 014 | An agent that runs on another node, opened from the node that delegated to it, asks two questions | The card is open; Send reaches the agent; the card is closed | A message in the chat closes it too | Web test; two nodes live |
 | AC-017 | 005 | 001 | The agent has asked but still works when he presses Send | His message waits as any message does; the card and the hand go at once on this device, on others when the agent reads it | | Web test and server test |
 | AC-018 | 017 | 015 | Agent A delegated to agent B and to a Team; B and one member have asked the user | `get_agent_status` has `waiting_for_user` with what was asked for B and for that member, not for the other members; after his answer is read it is gone | B is stopped, or the server was restarted: still there. An agent that did not ask: nothing is added | Server test |
+| AC-019 | 018 | 016 | A group of stopped runs, one with a delegated agent that works; "Archive all runs" | That run stays in the list, the others go, and the message names the working agent | All refused: the reasons are the message | Server and web test |
 | AC-014 | 001 | 012 | Claude and Grok runs | Their own question tools are still off | | Existing tests |
 
 ## UI, Interaction, And Experience Requirements
@@ -212,6 +215,7 @@ None.
 | DEC-019 | How is AC-012, and the part of AC-001, AC-002, AC-003 and AC-010 that needs a real model, proved on the finished build? | The test vault does not run and holds no usable Claude or Gemini key; it is not made for Codex's and Antigravity's own sign-ins. The measurement on the prototype (62 of 63 wanted, 0 of 27 unwanted) used the sign-ins of this computer, as `TESTING.md` describes, and says nothing about a mistake in the finished build | Run the gated measurement with those sign-ins (90 short runs, 16 minutes for the prototype, plus ask, restart, answer per runtime); accept the prototype's result | Recommended: run it. The Task's "Done when" names these three | The user, since it uses his sign-ins | Needs user |
 | DEC-020 | Where do the heavy checks run (production builds, paired phone, two nodes, desktop app, long chat; AC-001 to AC-010, AC-015 to AC-017) while this Mac is over the load limit of `TESTING.md`? | 15:03 to 15:04 on 2026-12-30 the 1-minute load fell from 30 to 21; no single process holds the processor, much memory is free, nothing is swapped: many short processes and Spotlight's indexing, not one long job | Another Mac; do without; here, only at 20 or less; here, now | Here and now, also above 20, for this ticket's validation. None of these checks is dropped. One heavy run at a time and the caps on workers stay. A failure that looks like timing is run again at a lower load before it counts | The user, 2026-12-30: "just let it run ... No worry, we currently are good." | Decided |
 | DEC-021 | Does archive end a request, or only hide it? And those of the agents under the archived run? | After an archive on the computer, the form stayed on the phone and could be sent (API-F-001) | End it; hide it while the run is archived | End it, as delete does: he has put the run away, and the app has no way to bring it back. The agents under it have no row of their own afterwards, so theirs end too. He saw the hand on that row before he archived it. After a delete they get their own rows, and their requests stay. | Solution Designer | Decided |
+| DEC-022 | May "Archive all runs" of an agent archive a run whose delegated agent still works? | It is the only archive that does. The agent would go on without a row and could then ask him unseen | Leave it; refuse such a run as every other archive does | Refuse it and say why. He meets this outside the tool, so he is told. | Solution Designer | Decided; the user was told of the refusal, 2026-12-30, and is told of the reason with SR-016 |
 
 ## Traceability
 

@@ -214,3 +214,17 @@
 - Classification of the solution: unchanged, Large, High risk
 - Remaining gaps: DEC-019 waits for the user
 - Next action: architecture review of SR-015; then implementation, source review, and API/E2E with `MSP-1016-10` unchanged
+
+### SR-016 — A refused group archive says why
+
+- Classification: Design Impact
+- Trigger: ARCH-REV-003, Fail: AR-010 (Medium), AR-011 (Low)
+- Reality check: AR-010, he clicks "Archive all runs" while an agent that one of the runs delegated to works on. One act, a reason, no coincidence. AR-011 is about two
+  sentences on today's code; both read again and wrong. Both accepted
+- Changed: D-15 (`failureReasons`; the guard looks one step down; only the Workspaces view reads six), mapping, interface, tests, walk; UC-016, REQ-018, AC-019, DEC-022;
+  FU-005 by the reviewer
+- Intended behavior changed: Yes, outside the tool: the group archive refuses what every other archive refuses, and says why. autobyteus-461 decided the rule
+- Approval: Solution Designer within the direction; the user is told
+- Classification of the solution: unchanged, Large, High risk
+- Remaining gaps: DEC-019 waits for the user
+- Next action: architecture review, round 4

@@ -133,11 +133,11 @@ Read in the code at 0c3c0083e3, not run; the failing case itself is in `evidence
 | Source | Finding |
 | --- | --- |
 | `agent-run-history-service.ts` `archiveStoredRun`, `removeRun`; `team-run-history-service.ts` `archiveStoredTeamRun`, `removeTeamRun`; `agent-org-run-service.ts` `guarded` | Every archive and delete passes `DelegatedWorkGuard.guard`, an Org's once for itself and once for each unit |
-| `agent-run-history-service.ts` `archiveStoredAgentRunGroup` | The one exception: it calls `catalogService.archiveRun` for each run. The web already shows failed runs of a group (`runGroupArchiveSummary.ts`) |
-| `delegated-work-guard.ts` | Refuses while a run below is running, initializing or idle. A stopped one, or after a restart one not started yet, does not block |
+| `agent-run-history-service.ts` `archiveStoredAgentRunGroup` | The one exception: it calls `catalogService.archiveRun` for each run. The guard's reason would end there: the result, its GraphQL type (`run-history.ts:275`) and the web's mutation have run IDs only. The web's `RunGroupArchiveOutcome.failureReasons` and `runGroupArchiveSummary.ts` already show reasons (AR-010) |
+| `delegated-work-guard.ts` | Refuses while a run one step below that holds an open Task is running, initializing or idle (`openChildrenOf`); it does not look further down (FU-005). A stopped one, or after a restart one not started yet, does not block |
 | `delegation-index.ts` `subtreeOf` | Every local run below, at every depth, open or closed; runs on other nodes are left out. An archive does not change the tree |
 | `top-level-run-rule.ts`; `taskRootPresentation.ts` `isTaskRootTopRunListed` | A run whose delegating run is stored has no row of its own, archived or not; its Task's page opens it only when its top run is listed. After a delete it is a row |
 | `workspace-run-history-service.ts` `listed`; `closed-delegations.ts` | A run started by another node leaves the list when that node closed its Task. The record can be opened again (S-5) and has no change notice. The feed did not read it |
 | Catalogs' `unarchiveRun`, `unarchiveTeamRun` | No caller in the API |
-| `RunSectionPanel.vue:125`, `useRunHistorySectionLoad.ts` | The Runs view and the phone read every run; the Workspaces view six per agent and folder. With every run read, a missing run has left the history |
+| `RunSectionPanel.vue:125`, `useRunHistorySectionLoad.ts` | The Runs and Projects views and the phone read every run; the Workspaces view six per agent and folder. With every run read, a missing run has left the history |
 | `runHistoryRetiredRuns.ts` | `lackedRunIds` retires a missing older run only while it still waits. After a delete it doesn't, so this rule served only the archive that kept the request |
