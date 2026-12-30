@@ -2,6 +2,23 @@
 // pnpm -C autobyteus-web test:e2e:mobile-shell --cases=MSP-1016-1,MSP-1016-2,MSP-1016-3,MSP-1016-4,MSP-1016-5,MSP-1016-6,MSP-1016-7,MSP-1016-8,MSP-1016-9,MSP-1016-10,MSP-1016-11 --output-dir=<fresh>
 // Real paired phone session, nodes and tools. Only the model/CLI is scripted. Run before the
 // shared phone is revoked, after the cases that need specific counts in the shared history.
+//
+//   MSP-1016-1 AC-001, AC-004, AC-009, AC-010, AC-015  Restart with questions open. Check required fields, send
+//              text and multiple choices from the phone, skip an optional answer and see the desktop card close.
+//   MSP-1016-2 AC-003, AC-004  Open both files in the phone viewer, keep the draft on Back, request edits or approve.
+//   MSP-1016-3 AC-005, AC-007  A new request replaces the first. Send a partial answer with a chat message as one input.
+//   MSP-1016-4 AC-016  Answer a peer's delegated agent first via the form, then via chat. Check both messages on beta.
+//   MSP-1016-5 AC-002, AC-004  Show and Done run on the computers996 stack in `../phone/mobile-computers-996-cases.mjs`.
+//   MSP-1016-6 AC-008  Follow the hand to a card older than the loaded chat. Scrolling during an earlier page load
+//              keeps the reader's place; jumping to the latest messages keeps the card.
+//   MSP-1016-7 AC-006  Keep answers across chat switches and a lost send. Check the notice and retry successfully.
+//   MSP-1016-8 AC-017  Send while the agent works. The phone clears at once; the desktop waits until the agent reads it.
+//   MSP-1016-9 AC-008, AC-018  Follow folded hands to a delegated agent and a Team member. Check get_agent_status
+//              names only those waiting and clears their requests after the answers.
+//   MSP-1016-10 AC-008, AC-009  Find older waiting runs beyond the list limit. Stop keeps the form; desktop Delete
+//               and Archive remove the rows and close the paired phone's open form without a reload.
+//   MSP-1016-11 AC-008, AC-009  Follow a nested Team request, remove its delegating member, then close a separate
+//               delegated agent's Task. Check that the open forms and marks disappear.
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { storedWindow, storedWindowEntries } from '../helpers/history-entries.mjs';

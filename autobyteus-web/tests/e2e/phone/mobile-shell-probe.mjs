@@ -279,6 +279,10 @@
 //                  list, the card's Open, View and Control, Start with its download and refusal, a computer that stops or is
 //                  removed while viewed: `mobile-computers-996-cases.mjs` (its own node computers996, stand-in computers).
 //                  MSP-996-7 (same stack): a computer's full screen reopened with no history under it, and each step back.
+//   MSP-1016-1…14 autobyteus-1016  Answer requests, review files, follow waiting marks and recover after disconnect or
+//                  restart: `mobile-request-cases.mjs` (1…4, 6…11). Show and Done: `mobile-computers-996-cases.mjs`
+//                  (5, first on computers996). Peer Task visibility, group and subtree archive: `mobile-archive-cases.mjs`
+//                  (12…14). The request and archive modules are in `../user-action-requests/`.
 //   MSP-39-1 autobyteus-39 AC-012  Dictation in an application's agent chat: the microphone notice in the phone's application
 //                  bar, its Cancel, ⋮ and ←: `mobile-applications-39-cases.mjs`, on the 781 stack after MSP-789-2.
 //   MSP-789-1…2 autobyteus-789  Phone Configure for an application's settings (Lead Radar's own: help text, the choice and
@@ -373,6 +377,7 @@ import { runMobileApplications98Cases } from './mobile-applications-98-cases.mjs
 // MSP-986-1..11 (autobyteus-986): an application's computers on the phone, with the sample application (its own node apps986).
 import { runMobileApplications986Cases } from './mobile-applications-986-cases.mjs';
 // MSP-996-1..5 and -7 (autobyteus-996): the computers agents make, in the phone's Computers (its own node computers996).
+// MSP-1016-5 (autobyteus-1016): Show and Done run first on the same computers996 stack.
 import { runMobileComputers996Cases } from './mobile-computers-996-cases.mjs';
 // MSP-902-1..15 (autobyteus-902): Accounts on the phone, on its own node golf with stand-in runtime programs.
 import { runAccountsCases } from './mobile-accounts-902-cases.mjs';

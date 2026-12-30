@@ -1,5 +1,12 @@
 // autobyteus-1016 D-15. The production shell and the desktop owner, in mobile-shell-probe.mjs.
 // pnpm -C autobyteus-web test:e2e:mobile-shell --cases=MSP-1016-12,MSP-1016-13,MSP-1016-14 --output-dir=<fresh>
+//
+//   MSP-1016-12 AC-009  Alpha closes a Task: beta hides its request. Reopen and send the delegator's next message;
+//               the same request ID returns on beta's live feed.
+//   MSP-1016-13 AC-019  Archive all runs keeps the working delegate's parent. Check the mutation, rows and message
+//               naming the delegate on partial success and when every archive is refused.
+//   MSP-1016-14 AC-009, AC-010  Archive a Team and a stopped agent with a waiting child. Check the phone form, hand
+//               and feed clear, then restart: neither request returns but an unrelated open one survives.
 import { randomUUID } from 'node:crypto';
 import { attachToBrowserContext, ownerSocketUrl } from '../fixtures/probe-node-access.mjs';
 

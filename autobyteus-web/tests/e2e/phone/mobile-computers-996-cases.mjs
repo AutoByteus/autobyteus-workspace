@@ -11,6 +11,8 @@
 // - The phone: headless Chrome mapping 192.168.77.32 to 127.0.0.1, paired through Phone Access (390×844, touch).
 //
 // Cases:
+//   MSP-1016-5 autobyteus-1016 AC-002, AC-004  Show opens the named computer or reports its removal. Done works in
+//              both cases and without a computer. Runs first on this stack, leaving the run list and computers as they were.
 //   MSP-996-1 AC-001 (UC-001)  On a node without a desktop, the ⋮ of a run whose agent made a computer offers Computers;
 //             the list shows the run's computer by name and the ones the user keeps, each with its state, and no node
 //             desktop.
