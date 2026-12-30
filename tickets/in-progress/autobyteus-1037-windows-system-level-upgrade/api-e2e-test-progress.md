@@ -39,3 +39,9 @@ See api-e2e-execution-coverage-report.md and api-e2e-coverage-investigation.md.
 |13:17:48|API-06|Completed|Pass|succeeded; docker restart kept installed package, healthy, all CLI versions answered|
 |13:17:55|API-09|Started||catalog licensing hygiene module cycles clean inputs and secret gates|
 |13:18:35|API-09|Completed|Pass|clean inputs; no new cycle, no warnings, hygiene licensing catalog secret gate|
+|13:28:32|API-02|Started||SR-005 DEC-007 trial run 52749921609 on 1ceb0ee68f (Delivery); inspect both images by digest and compare archive + description|
+|13:31:15|API-02|Checkpoint||Verified 14/14 trees; test-engine-host 29.10.2 isolated VM ready; no prior containers or volumes. Waiting on hosted digests.|
+|13:37:44|API-02|Checkpoint||Both image jobs succeeded per Delivery. Pull digest-only images from Docker Hub; compare levels and repacked archives.|
+|13:41:20|API-02|Checkpoint||Hosted logs: 6/6; package start free disk ARM64 106GB, AMD64 86GB. Same pin and pid twice each; signed later, upload skipped.|
+|13:42:40|API-02|Checkpoint||ARM64 image file 4; JSON and reproduced description 3; 152743301-byte archive exact SHA-256 match. AMD64 pull underway.|
+|13:47:18|API-02|Completed|Pass|6 hosted jobs, identical 4/3/3 in both digest extractions, exact archive sizes and hashes. No upload or tag. Test inventories empty.|
