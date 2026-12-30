@@ -63,9 +63,11 @@ function fixture(live = true, folders: Readonly<Record<string, string>> = {},
     })) } : null },
   };
   const listRootAgentMemoryDirs = vi.fn(async (_run: unknown) => new Map(Object.entries(folders)));
-  release = setDelegatedAgentServices({ status: new DelegatedAgentStatus(resolver, runs as never, configs as never, { listRootAgentMemoryDirs }),
+  const waiting = new Map<string, import("@autobyteus/agent-presentation-contracts").UserActionRequest>();
+  release = setDelegatedAgentServices({ status: new DelegatedAgentStatus(resolver, runs as never, configs as never, { listRootAgentMemoryDirs },
+    { openRequestOf: id => waiting.get(id) ?? null }),
     model: new DelegatedRuntimeModel(resolver, configs as never, { check } as never) });
-  return { ...configs, saved, check, own, listRootAgentMemoryDirs };
+  return { ...configs, saved, check, own, listRootAgentMemoryDirs, waiting, members };
 }
 
 async function native(name: string, args: Record<string, unknown>) {
@@ -101,6 +103,22 @@ describe.each([native, mcp])("delegated run tools via %s", call => {
     expect(await call(get, agent)).toMatchObject({ ...agent, model: "test-model" });
     expect(f.updateTeamRunSelections).not.toHaveBeenCalled();
     expect(f.updateAgentRunSelection).not.toHaveBeenCalled();
+  });
+
+  it.each([true, false])("gives the open request of only the asking agent and Team member (live=%s)", async live => {
+    const { waiting, members } = fixture(live);
+    waiting.set("agent", { action: "review_files", reference_files: ["/a"] });
+    const first = members[0]!.agentRunId;
+    waiting.set(first, { action: "answer_questions", questions: [{ text: "Which?", choices: ["A", "B"] }] });
+    expect(await call(status, agent)).toMatchObject({ status: live ? "idle" : "stopped", waiting_for_user: waiting.get("agent") });
+    const result = await call(status, team);
+    expect(result).not.toHaveProperty("waiting_for_user");
+    expect(result.members[0].waiting_for_user).toEqual(waiting.get(first));
+    expect(result.members[1]).not.toHaveProperty("waiting_for_user");
+    waiting.set("agent", { action: "other", action_name: "Confirm" });
+    expect((await call(status, agent)).waiting_for_user).toEqual(waiting.get("agent"));
+    waiting.clear();
+    expect(await call(status, agent)).not.toHaveProperty("waiting_for_user");
   });
 
   describe("a failed turn (autobyteus-998)", () => {

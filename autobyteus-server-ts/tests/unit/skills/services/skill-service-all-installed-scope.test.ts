@@ -192,7 +192,7 @@ describe("SkillService ALL_INSTALLED skill scope", () => {
       const workspace = await fsp.mkdtemp(path.join(tempRoot, "agy-workspace-"));
       // The capsule checks the user-level AGY MCP config for a name collision: keep it in the temp root.
       const homedir = vi.spyOn(os, "homedir").mockReturnValue(tempRoot);
-      const capsule = await createAgyRunCapsule({
+      const capsule = await createAgyRunCapsule({ eagerTools: [],
         agentDefinitionId: "autobyteus-daily-assistant",
         runId: "agy-all-installed",
         memoryDir: path.join(tempRoot, "agy-memory"),

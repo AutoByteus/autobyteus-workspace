@@ -136,9 +136,11 @@ after a reload, and the person can continue it.
   feed, whose offline list of an Org run is its tree's agents (`RunOwnAgentsReader.orgUnitAgentsOf`: a direct agent in its own unit run, a Team unit's members in
   the Team run, each with the folder that unit run's listing gives; `compositions/run-status-agents.ts`). The delegation census lists none for an Org container
   (its units' agents belong to their own runs), so the feed does not take its list from there.
-- **What a delegator reads (autobyteus-998).** `get_agent_status` carries no flag. For each agent or member it answers `stopped` or `error`, it reads the open
+- **What a delegator reads (autobyteus-998).** `get_agent_status` carries no failure flag. For each agent or member it answers `stopped` or `error`, it reads the open
   failure from that agent's traces (`openTurnFailureOf`) and gives the failure's message as `reason`, so a status read after a restart says why without
-  starting anything. A running or idle agent is not looked up ([Delegated run tools](agent_tools.md#delegated-run-tools)).
+  starting anything. A running or idle agent needs no trace lookup ([Delegated run tools](agent_tools.md#delegated-run-tools)).
+  Separately, `waiting_for_user` comes from that agent's open request, whatever its status. A Team has it on the asking member only.
+  `USER_MESSAGE` closes that agent's request, except for a message already queued when it asked. Collaboration input and Continue do not.
 - **One claim per failure** (`TurnFailureClaims.claim`, DEC-016; memory only, it waits for the run's `whenPersisted` first, and after a restart it answers from the traces). The person's Continue, Model Routing's usage-limit listener and an account change
   (autobyteus-959) claim the open failure before they act; whoever holds the claim acts, and the other is told (`already_continued`). A claim not used is given back.
 - **The person's Continue** (`CONTINUE_TURN` on the agent, Team and Org streams; `agent-collaboration/execution/services/failed-turn-continuation.ts`).

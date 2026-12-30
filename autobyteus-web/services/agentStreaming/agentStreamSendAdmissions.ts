@@ -3,10 +3,12 @@ import { collaboratorAddRejectionOf } from '~/services/collaborators/collaborato
 import { MessageNotDeliveredError, type MessageNotDeliveredCertainty } from '~/services/runSubmission/messageNotDelivered';
 import { HeldUntilRebind } from './heldUntilRebind';
 
+export type SendAdmission = 'accepted' | 'refused';
 type PendingSend = Readonly<{
   /** A send with `@` mentions waits for its admission: a refused one rejects (the projector shows nothing for it). */
   rejectsWhenRefused: boolean;
-  resolve(): void;
+  refusalFor: 'sender' | 'projector';
+  resolve(result: SendAdmission): void;
   reject(error: Error): void;
 }>;
 
@@ -29,9 +31,9 @@ export class AgentStreamSendAdmissions {
   private rebind: RebindView | null = null;
 
   /** Registers a send before it leaves; the promise settles at the node's answer. */
-  begin(messageId: string, rejectsWhenRefused: boolean): Promise<void> {
-    return new Promise<void>((resolve, reject) => {
-      this.waiting.set(messageId, Object.freeze({ rejectsWhenRefused, resolve, reject }));
+  begin(messageId: string, rejectsWhenRefused: boolean, refusalFor: 'sender' | 'projector'): Promise<SendAdmission> {
+    return new Promise<SendAdmission>((resolve, reject) => {
+      this.waiting.set(messageId, Object.freeze({ rejectsWhenRefused, refusalFor, resolve, reject }));
     });
   }
 
@@ -43,12 +45,17 @@ export class AgentStreamSendAdmissions {
   }
 
   /** The node's answer: accepted resolves; a refusal resolves too (the projector shows it), unless it is an admission. */
-  acknowledge(ack: SendMessageCommandAckPayload): void {
+  acknowledge(ack: SendMessageCommandAckPayload): 'sender' | 'projector' {
     const pending = this.waiting.get(ack.message_id);
-    if (!pending) return;
+    if (!pending) return 'projector';
     this.waiting.delete(ack.message_id);
-    if (ack.accepted || !pending.rejectsWhenRefused) pending.resolve();
+    if (!ack.accepted && pending.refusalFor === 'sender') {
+      pending.reject(new Error(ack.message ?? ack.code ?? 'The message was not accepted.'));
+      return 'sender';
+    }
+    if (ack.accepted || !pending.rejectsWhenRefused) pending.resolve(ack.accepted ? 'accepted' : 'refused');
     else pending.reject(collaboratorAddRejectionOf(ack) ?? new Error(ack.message ?? ack.code ?? 'The message was not accepted.'));
+    return 'projector';
   }
 
   /** A retryable loss: every waiting send is held until the rebind's snapshot decides it. */
@@ -60,7 +67,7 @@ export class AgentStreamSendAdmissions {
           pending.reject(new MessageNotDeliveredError('unknown', `The stream closed before the node answered message '${messageId}'.`));
           return;
         }
-        if (view.has(messageId)) { pending.resolve(); return; }
+        if (view.has(messageId)) { pending.resolve('accepted'); return; }
         const certainty: MessageNotDeliveredCertainty = view.inputStateKnown ? 'not_sent' : 'unknown';
         pending.reject(new MessageNotDeliveredError(certainty,
           `The message '${messageId}' was not in the stream's snapshot after the connection was lost.`));

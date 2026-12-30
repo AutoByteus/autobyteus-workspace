@@ -56,6 +56,7 @@ import runSettingsMessages from './runSettings';
 import workspaceFolderMessages from './workspaceFolders';
 import agentPackageDefinitionsMessages from './agentPackageDefinitions';
 import personalSettingsMessages from './personalSettings';
+import userActionRequestMessages from './userActionRequest';
 import turnFailureMessages from './turnFailure';
 import delegationCardMessages from './delegationCard';
 import tokenAreaMessages from './tokenArea';
@@ -120,6 +121,7 @@ const enMessages: TranslationCatalog = {
   ...workspaceFolderMessages,
   ...agentPackageDefinitionsMessages,
   ...personalSettingsMessages,
+  ...userActionRequestMessages,
   ...turnFailureMessages,
   ...delegationCardMessages,
   ...tokenAreaMessages,

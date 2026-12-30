@@ -37,7 +37,7 @@ const withoutLister = () => testMemberExecutionContext();
 describe("list_available_agents (REQ-001/002)", () => {
   it("exposes actual Daily Assistant discovery through native and MCP bindings in a standalone host context", async () => {
     const context = new MemberExecutionContext({ ...withLister(), teamScoped: false, collaborationRole: "standalone_agent", inOrganization: false });
-    const exposure = buildRuntimeAgentToolExposure(generalAgentConfig.toolNames, context);
+    const exposure = buildRuntimeAgentToolExposure(generalAgentConfig.toolNames, { memberExecutionContext: context, applicationExecutionContext: null });
     expect(exposure.listAvailableAgentsEnabled).toBe(true);
     expect(exposure.sendMessageToEnabled).toBe(true);
     expect(exposure.enabledTaskDelegationToolNames).toContain("delegate_task");
@@ -83,7 +83,7 @@ describe("list_available_agents (REQ-001/002)", () => {
       ...testMemberExecutionContext({ listAvailableAgents: async () => [] }),
       teamScoped: false, collaborationRole: "standalone_agent", inOrganization: false,
     });
-    expect(buildRuntimeAgentToolExposure(generalAgentConfig.toolNames, context).listAvailableAgentsEnabled).toBe(true);
+    expect(buildRuntimeAgentToolExposure(generalAgentConfig.toolNames, { memberExecutionContext: context, applicationExecutionContext: null }).listAvailableAgentsEnabled).toBe(true);
     await expect(listAvailableAgentsFor(context.collaboration, {}, REMOTE_COLLABORATION_OFF_DISCOVERY)).resolves.toEqual({ agents: [] });
   });
 
@@ -99,8 +99,8 @@ describe("list_available_agents (REQ-001/002)", () => {
 
   it("is opt-in: never automatic, exposed only when the definition selects it", () => {
     expect(automaticCollaborationToolNames(withLister())).not.toContain(LIST_AVAILABLE_AGENTS_TOOL_NAME);
-    expect(buildRuntimeAgentToolExposure(["run_bash"], withLister()).listAvailableAgentsEnabled).toBe(false);
-    expect(buildRuntimeAgentToolExposure([" list_available_agents "], withLister()).listAvailableAgentsEnabled).toBe(true);
+    expect(buildRuntimeAgentToolExposure(["run_bash"], { memberExecutionContext: withLister(), applicationExecutionContext: null }).listAvailableAgentsEnabled).toBe(false);
+    expect(buildRuntimeAgentToolExposure([" list_available_agents "], { memberExecutionContext: withLister(), applicationExecutionContext: null }).listAvailableAgentsEnabled).toBe(true);
   });
 
   it("returns { agents: [{name, kind, address, description}] } and rejects a run without a catalog", async () => {
@@ -113,7 +113,7 @@ describe("list_available_agents (REQ-001/002)", () => {
     const logger = { warn: vi.fn(), error: vi.fn() };
     const resolve = (context: ReturnType<typeof withLister> | null, toolNames: string[]) => resolveAutoByteusAgentTools({ peerDiscovery: OFF_DISCOVERY,
       agentDefinition: { name: "PM", toolNames } as never,
-      runtimeToolExposure: buildRuntimeAgentToolExposure(toolNames, context),
+      runtimeToolExposure: buildRuntimeAgentToolExposure(toolNames, { memberExecutionContext: context, applicationExecutionContext: null }),
       senderRunId: "run-pm",
       memberExecutionContext: context,
       logger,
@@ -146,7 +146,7 @@ describe("list_available_agents (REQ-001/002)", () => {
 
   it("adds the tool to Claude's Agent Tools MCP set only when selected and listable", () => {
     const options = (toolNames: string[], context: ReturnType<typeof withLister>) => resolveClaudeSessionToolingOptions({
-      runtimeToolExposure: buildRuntimeAgentToolExposure(toolNames, context),
+      runtimeToolExposure: buildRuntimeAgentToolExposure(toolNames, { memberExecutionContext: context, applicationExecutionContext: null }),
       hasMaterializedSkills: false,
       memberExecutionContext: context,
     });

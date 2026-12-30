@@ -105,8 +105,8 @@ describe("list_peer_nodes (BEH-401, DEC-401)", () => {
     // The host's discovery, as its composition passes it (autobyteus-500 FU-011).
     const hostDiscovery = discovery();
     expect(automaticCollaborationToolNames(context)).not.toContain(LIST_PEER_NODES_TOOL_NAME);
-    expect(buildRuntimeAgentToolExposure(["list_available_agents"], context).listPeerNodesEnabled).toBe(false);
-    const exposure = buildRuntimeAgentToolExposure([" list_peer_nodes ", "list_available_agents"], context);
+    expect(buildRuntimeAgentToolExposure(["list_available_agents"], { memberExecutionContext: context, applicationExecutionContext: null }).listPeerNodesEnabled).toBe(false);
+    const exposure = buildRuntimeAgentToolExposure([" list_peer_nodes ", "list_available_agents"], { memberExecutionContext: context, applicationExecutionContext: null });
     expect(exposure.listPeerNodesEnabled).toBe(true);
 
     registerAgentDiscoveryTools();

@@ -108,7 +108,7 @@
       </span>
       <!-- No visible "Started by" line; the starter stays in the accessible label. -->
       <span class="min-w-0 flex-1" :class="{ 'font-semibold': row.memberKind === 'agent_team' }">
-        <span class="block truncate">{{ row.displayName }}</span>
+        <span class="flex min-w-0 items-center"><span class="truncate">{{ row.displayName }}</span><WaitingMark :waiting="hand" /></span>
         <span
           v-if="row.leaving"
           class="mt-0.5 inline-block rounded bg-amber-50 px-1 text-[0.6875rem] font-medium leading-4 text-amber-700"
@@ -187,6 +187,8 @@
 </template>
 
 <script setup lang="ts">
+import WaitingMark from '~/components/workspace/common/WaitingMark.vue';
+import { useWaitingMarks } from '~/composables/userActionRequests/useWaitingMarks';
 import { displayedRunStatus } from '~/utils/runStatusDisplay';
 import { computed, ref } from 'vue';
 import { Icon } from '@iconify/vue';
@@ -208,6 +210,8 @@ import { teamActivityOf, type TeamStatus } from '~/utils/workspaceTeamAggregateS
 import { agentActivityLabel } from '~/utils/agentActivityPresentation';
 import DefinitionAvatar from '~/components/common/DefinitionAvatar.vue';
 import { useDefinitionAvatarStore } from '~/stores/definitionAvatarStore';
+
+const { handAt } = useWaitingMarks();
 
 const definitionAvatars = useDefinitionAvatarStore();
 
@@ -295,6 +299,8 @@ const identityLabel = computed(() => {
   return remote.value ? `${base} · ${t('remote.row.accessible', { node: remote.value.nodeName })}` : base;
 });
 
+/** the hand: this row's agent waits for the user, or the row is folded over one that does. */
+const hand = computed(() => handAt(props.row.memberKind === 'agent_team' ? props.row.teamRunIdForNode ?? props.row.teamRunId : props.row.agentRunId, props.hasChildren && !props.expanded));
 const accessibleLabel = computed(() => {
   const label = t('workspace.history.hierarchy.tree_item', {
     role: roleLabel.value,
@@ -303,7 +309,8 @@ const accessibleLabel = computed(() => {
     level: props.row.depth + 1,
     status: startedByLabel.value ? `${statusLabel.value}, ${startedByLabel.value}` : statusLabel.value,
   });
-  const withNode = remote.value ? `${label}, ${t('remote.row.accessible', { node: remote.value.nodeName })}` : label;
+  const withMark = hand.value ? `${label}, ${t('userRequest.waiting')}` : label;
+  const withNode = remote.value ? `${withMark}, ${t('remote.row.accessible', { node: remote.value.nodeName })}` : withMark;
   return props.task
     ? `${withNode}, ${t('workspace.history.delegatedRunTask.accessible', { title: taskWorkerTaskLabel(props.task) })}`
     : withNode;

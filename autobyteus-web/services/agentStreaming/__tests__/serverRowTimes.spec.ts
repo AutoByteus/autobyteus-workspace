@@ -68,7 +68,7 @@ describe('every row time is the node\'s (autobyteus-628 D-3)', () => {
   ])('a Team member\'s turn with the viewer %s: the own send is untimed until its echo, then every row has the node\'s time', (_case, viewerOffsetMs) => {
     const context = buildContext();
     vi.setSystemTime(NODE + viewerOffsetMs);
-    const handle = beginLocalUserSubmission(context, { text: 'You mean …?', attachments: [], identity: { messageId: 'client_b', dedupeKey: 'member_input:b' },
+    const handle = beginLocalUserSubmission(context, { draft: { requirement: context.requirement, requestedSkillNames: context.requestedSkillNames ?? [], requestedMentions: context.requestedMentions ?? [] }, text: 'You mean …?', attachments: [], identity: { messageId: 'client_b', dedupeKey: 'member_input:b' },
       navigationTarget: { kind: 'team_member', teamRunId: 'team-1', agentRunId: RUN, memberAddress: '/lead' } } as never);
     expect(handle.message.timestamp).toBeNull();
     expect(context.conversation.updatedAt).toBe(at(-60_000));
@@ -96,7 +96,7 @@ describe('every row time is the node\'s (autobyteus-628 D-3)', () => {
   it('an own send waiting in the pending tray takes its time from the input state\'s accepted_at (ARCH-REV-002 N-1); its row, the node\'s', () => {
     const context = buildContext();
     vi.setSystemTime(NODE - 2_000);
-    const handle = beginLocalUserSubmission(context, { text: 'Go on.', attachments: [], identity: { messageId: 'client_s', dedupeKey: 'client_s' },
+    const handle = beginLocalUserSubmission(context, { draft: { requirement: context.requirement, requestedSkillNames: context.requestedSkillNames ?? [], requestedMentions: context.requestedMentions ?? [] }, text: 'Go on.', attachments: [], identity: { messageId: 'client_s', dedupeKey: 'client_s' },
       navigationTarget: { kind: 'standalone', runId: RUN } } as never);
     expect(handle.message.timestamp).toBeNull();
     const inputState = (revision: number, turnId: string | null, acceptedAt: string) => ({ run_instance_id: 'instance-1', revision,

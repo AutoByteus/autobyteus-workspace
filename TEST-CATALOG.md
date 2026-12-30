@@ -376,6 +376,14 @@ groups listed, because tests there build, assert or read the changed thing:
   - `autobyteus-web/stores/__tests__/token-usage/`
   - `autobyteus-web/tests/e2e/token-usage/`
 
+### `user-action-requests`: Asking the user in an agent's chat
+- Proves: Availability, asking, replacing and closing requests, the list feed, answer messages and the card.
+- Needed when: Changes to `request_user_action`, waiting for user input, sending answers or marking waiting agents.
+- Code: `autobyteus-server-ts/src/{agent-tools/user-action,user-action-requests}`; `autobyteus-web/{components/conversation/userAction,composables/userActionRequests,services/userActionRequests,utils/userActionRequests}`; the user action stores
+- Folders:
+  - `autobyteus-server-ts/tests/unit/user-action-requests/`
+  - `autobyteus-web/stores/__tests__/user-action-requests/`
+
 ### `agent-tools`: Agent tools: host and shared rules
 - Proves: How the server gives agents its tools: the tool host and sessions, results, long command limits, the browser tools.
 - Needed when: Changes to the tool host, to the form of tool results or to the browser tools. A tool of one feature is in that feature's group.

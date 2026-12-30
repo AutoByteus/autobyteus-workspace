@@ -1,3 +1,5 @@
+import { parseUserActionRequest } from "@autobyteus/agent-presentation-contracts";
+import { REQUEST_USER_ACTION_TOOL_NAME } from "../../../agent-tools/user-action/request-user-action-tool-contract.js";
 import { asText } from "../command-text.js";
 import { actionLine, messageParts, parseObject, quoted, readLine, textItems, type PlatformToolConverter } from "./platform-line-parts.js";
 
@@ -71,6 +73,15 @@ const targetName = (args: Record<string, unknown>, output?: string | null) => {
   return asText(args.target_team_run_id) ?? asText(args.target_agent_run_id) ?? "(unknown)";
 };
 
+const askUser: PlatformToolConverter = (call, result) => {
+  let request;
+  try { request = parseUserActionRequest(call.args); }
+  catch { return actionLine("Ask the user", result); }
+  const summary = request.action === "other" ? request.action_name : request.action === "review_files"
+    ? "review " + request.reference_files.join(", ") : request.questions.map(q => q.text).join(" ");
+  return actionLine("Ask the user: " + summary, result);
+};
+
 const agentStatus: PlatformToolConverter = (call, result) => readLine("Get status of " + targetName(call.args, result?.output), result);
 const agentRuntime: PlatformToolConverter = (call, result) => readLine("Get runtime and model of " + targetName(call.args, result?.output), result);
 const changeRuntime: PlatformToolConverter = (call, result) => {
@@ -84,6 +95,7 @@ const changeRuntime: PlatformToolConverter = (call, result) => {
 };
 
 export const discoveryToolConverters: ReadonlyMap<string, PlatformToolConverter> = new Map([
+  [REQUEST_USER_ACTION_TOOL_NAME, askUser],
   ["get_agent_status", agentStatus],
   ["get_agent_runtime_model", agentRuntime],
   ["update_agent_runtime_model", changeRuntime],

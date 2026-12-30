@@ -9,6 +9,8 @@ import type { ComputerManager } from "../../computers/computer-manager.js";
 import { registerProjectChangesWebsocket } from "./projects.js";
 import { registerRunningApplicationsWebsocket } from "./running-applications.js";
 import { registerRunStatusWebsocket } from "./run-status.js";
+import { registerUserActionRequestsWebsocket } from "./user-action-requests.js";
+import type { UserActionRequestsFeed } from "../../user-action-requests/user-action-requests-feed.js";
 import { registerPeerRunWebsocket } from "./peer-run.js";
 import type { RunStatusService } from "../../agent-collaboration/execution/run-status-service.js";
 import { registerUpdateNotificationsWebsocket } from "./update-notifications.js";
@@ -42,6 +44,8 @@ export async function registerWebsocketRoutes(
     views: RunViewSources;
     /** autobyteus-461 SR-082, SR-083: each run's statuses by run ID, and its rows' change notice. */
     runStatus: RunStatusService;
+    /** autobyteus-1016: which agents wait for the user, for `/ws/user-action-requests`. */
+    userActionRequests: Pick<UserActionRequestsFeed, "subscribe">;
     /** The studio's channel to peer nodes, for `/ws/peer-run` (autobyteus-500 FU-011). */
     remoteChannel: RemoteRunChannel;
     /** The agent stream's handler, with the composed command coordinator (autobyteus-500 FU-011). */
@@ -68,6 +72,7 @@ export async function registerWebsocketRoutes(
   await registerProjectChangesWebsocket(app);
   await registerRunningApplicationsWebsocket(app, dependencies.application.runningApplications);
   await registerRunStatusWebsocket(app, dependencies.runStatus);
+  await registerUserActionRequestsWebsocket(app, dependencies.userActionRequests);
   await registerPeerRunWebsocket(app, dependencies.remoteChannel);
   await registerUpdateNotificationsWebsocket(app);
   await registerAgentPackageDefinitionsWebsocket(app, dependencies.agentPackageDefinitionChangeHub);

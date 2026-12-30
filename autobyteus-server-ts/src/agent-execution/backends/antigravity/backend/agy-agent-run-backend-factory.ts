@@ -1,3 +1,4 @@
+import { REQUEST_USER_ACTION_TOOL_NAME } from "../../../../agent-tools/user-action/request-user-action-tool-contract.js";
 import os from "node:os";
 import { agyBrainRootOf } from "../stream/agy-brain-file.js";
 import { accountForConversation, recordConversationAccount } from "../../shared/conversation-account.js";
@@ -102,13 +103,14 @@ export class AgyAgentRunBackendFactory implements AgentRunBackendFactory {
       agentDefinition: definition, memberExecutionContext: config.memberExecutionContext, project: config.project,
       episodicCatalog: await episodicCatalogOfRun(config), semanticMemory,
     });
-    const exposure = await resolveRuntimeAgentToolExposure(definition, config.memberExecutionContext);
+    const exposure = await resolveRuntimeAgentToolExposure(definition, config);
     assertAccepting();
     const descriptor = this.activateMcp(runId, config, workspacePath, exposure);
     const capsule = await createAgyRunCapsule({ runId, memoryDir, workspacePath, identity,
       agentDefinitionId: config.agentDefinitionId, configuredSkillBindings: bindings,
       workspaceCollisionPolicy: workspaceCollisionPolicyForScope(this.skills.resolveSkillScope(definition)),
-      mcpDescriptor: descriptor });
+      mcpDescriptor: descriptor,
+      eagerTools: exposure.requestUserActionEnabled ? [REQUEST_USER_ACTION_TOOL_NAME] : [] });
     assertAccepting();
     return this.launch(config, runId, capsule, null, signIn, assertAccepting, ownProcess);
   }
@@ -129,11 +131,12 @@ export class AgyAgentRunBackendFactory implements AgentRunBackendFactory {
     const definition = await this.definitions.getAgentDefinitionById(config.agentDefinitionId);
     if (!definition) throw new Error(`AGY_AGENT_DEFINITION_MISSING: ${config.agentDefinitionId}`);
     // Restore retains the immutable main-agent text, even when the definition has been edited.
-    const exposure = await resolveRuntimeAgentToolExposure(definition, config.memberExecutionContext);
+    const exposure = await resolveRuntimeAgentToolExposure(definition, config);
     assertAccepting();
     const descriptor = this.activateMcp(context.runId, config, saved.workspacePath, exposure);
     const capsule = await restoreAgyRunCapsule({ runId: context.runId, memoryDir,
-      selectedWorkspacePath: currentWorkspace, mcpDescriptor: descriptor });
+      selectedWorkspacePath: currentWorkspace, mcpDescriptor: descriptor,
+      eagerTools: exposure.requestUserActionEnabled ? [REQUEST_USER_ACTION_TOOL_NAME] : [] });
     assertAccepting();
     return this.launch(config, context.runId, capsule, conversationId, signIn, assertAccepting, ownProcess);
   }

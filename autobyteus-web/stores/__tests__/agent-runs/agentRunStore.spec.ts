@@ -1,3 +1,4 @@
+import { draftMessage } from '~/services/runSubmission/draftMessage'
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { setActivePinia, createPinia } from 'pinia';
 import { useAgentRunStore } from '../../agentRunStore';
@@ -212,7 +213,7 @@ describe('agentRunStore', () => {
     it('sendUserInputAndSubscribe should handle new agent flow', async () => {
         const store = useAgentRunStore();
         
-        await store.sendUserInputAndSubscribe();
+        await store.sendUserInputAndSubscribe(draftMessage(mockAgentContext));
 
         // 1. Should add user message to state
         // The pending tray, until its row comes (autobyteus-688 C-3).
@@ -264,7 +265,7 @@ describe('agentRunStore', () => {
         mockAgentContext.requestedSkillNames = ['skill-optimizer', 'writer'];
         const store = useAgentRunStore();
 
-        await store.sendUserInputAndSubscribe();
+        await store.sendUserInputAndSubscribe(draftMessage(mockAgentContext));
 
         const composed = 'Use these skills for this request: skill-optimizer, writer.\n\ndo something';
         expect(mockAgentContext.state.pendingMessages[0].text).toBe(composed);
@@ -281,7 +282,7 @@ describe('agentRunStore', () => {
         mockAgentContext.requestedSkillNames = ['writer'];
         const store = useAgentRunStore();
 
-        await store.sendUserInputAndSubscribe();
+        await store.sendUserInputAndSubscribe(draftMessage(mockAgentContext));
 
         expect(mutateMock).toHaveBeenCalledWith(expect.objectContaining({
           variables: { input: expect.objectContaining({ initialSummary: 'Use the writer skill for this request.' }) },
@@ -302,7 +303,7 @@ describe('agentRunStore', () => {
         });
         const store = useAgentRunStore();
 
-        await store.sendUserInputAndSubscribe();
+        await store.sendUserInputAndSubscribe(draftMessage(mockAgentContext));
 
         expect(mockAgentContext.state.currentStatus).toBe(AgentStatus.Error);
         expect(mockAgentContext.state.conversation.messages).toHaveLength(2);
@@ -341,7 +342,7 @@ describe('agentRunStore', () => {
         mockAgentContext.contextFilePaths = [validFile, unsupportedImage, validImage, unsupportedVideo];
         const store = useAgentRunStore();
 
-        await store.sendUserInputAndSubscribe();
+        await store.sendUserInputAndSubscribe(draftMessage(mockAgentContext));
 
         expect(mockAgentContext.state.pendingMessages[0].contextFilePaths).toEqual([
           validFile,
@@ -364,7 +365,7 @@ describe('agentRunStore', () => {
         }));
         const store = useAgentRunStore();
 
-        const sendPromise = store.sendUserInputAndSubscribe();
+        const sendPromise = store.sendUserInputAndSubscribe(draftMessage(mockAgentContext));
 
         // The own send shows in the pending tray until its row comes (autobyteus-688 C-3).
         expect(mockAgentContext.state.pendingMessages).toHaveLength(1);
@@ -396,7 +397,7 @@ describe('agentRunStore', () => {
         mockAgentContext.config.llmModelIdentifier = '';
         const store = useAgentRunStore();
 
-        await store.sendUserInputAndSubscribe();
+        await store.sendUserInputAndSubscribe(draftMessage(mockAgentContext));
 
         expect(mockAgentContext.config.llmModelIdentifier).toBe('gpt-4-fallback');
         expect(mockContextsStore.promoteTemporaryId).toHaveBeenCalledWith('temp-1', 'perm-agent-id');
@@ -408,7 +409,7 @@ describe('agentRunStore', () => {
         llmProviderConfigStoreMock.fetchProvidersWithModels.mockResolvedValue(undefined);
         const store = useAgentRunStore();
 
-        await expect(store.sendUserInputAndSubscribe()).rejects.toThrowError(
+        await expect(store.sendUserInputAndSubscribe(draftMessage(mockAgentContext))).rejects.toThrowError(
           'Please select a model for the first message.',
         );
     });
@@ -418,7 +419,7 @@ describe('agentRunStore', () => {
         useAgentContextsStore.mockReturnValue({ activeRun: null });
         const store = useAgentRunStore();
         
-        await expect(store.sendUserInputAndSubscribe()).rejects.toThrowError("No active agent selected");
+        await expect(store.sendUserInputAndSubscribe(draftMessage(mockAgentContext))).rejects.toThrowError("No active agent selected");
     });
 
     it('sendUserInputAndSubscribe should send persisted inactive runs without frontend restore', async () => {
@@ -431,7 +432,7 @@ describe('agentRunStore', () => {
         });
 
         const store = useAgentRunStore();
-        await store.sendUserInputAndSubscribe();
+        await store.sendUserInputAndSubscribe(draftMessage(mockAgentContext));
 
         expect(mutateMock).not.toHaveBeenCalled();
         expect(mockContextsStore.promoteTemporaryId).not.toHaveBeenCalled();
@@ -659,7 +660,7 @@ describe('agentRunStore', () => {
             let markedAtConnect: boolean | null = null;
             mockConnect.mockImplementation(() => { markedAtConnect = store.isActivationPending('perm-agent-id'); });
 
-            await store.sendUserInputAndSubscribe();
+            await store.sendUserInputAndSubscribe(draftMessage(mockAgentContext));
 
             expect(markedAtConnect).toBe(true);
             expect(store.isActivationPending('temp-1')).toBe(false);
@@ -673,7 +674,7 @@ describe('agentRunStore', () => {
                 mockAgentContext.state.currentStatus = status;
                 const store = useAgentRunStore();
 
-                await store.sendUserInputAndSubscribe();
+                await store.sendUserInputAndSubscribe(draftMessage(mockAgentContext));
 
                 expect(store.isActivationPending(runId)).toBe(true);
             });
@@ -683,7 +684,7 @@ describe('agentRunStore', () => {
             mockAgentContext.state.currentStatus = AgentStatus.Idle;
             const store = useAgentRunStore();
 
-            await store.sendUserInputAndSubscribe();
+            await store.sendUserInputAndSubscribe(draftMessage(mockAgentContext));
 
             expect(store.isActivationPending('run-idle')).toBe(false);
         });
@@ -692,7 +693,7 @@ describe('agentRunStore', () => {
             contextFileUploadStoreMock.finalizeDraftAttachments.mockRejectedValueOnce(new Error('finalize failed'));
             const store = useAgentRunStore();
 
-            await store.sendUserInputAndSubscribe();
+            await store.sendUserInputAndSubscribe(draftMessage(mockAgentContext));
 
             expect(mockContextsStore.promoteTemporaryId).toHaveBeenCalledWith('temp-1', 'perm-agent-id');
             expect(store.isActivationPending('perm-agent-id')).toBe(false);
@@ -703,7 +704,7 @@ describe('agentRunStore', () => {
             try {
                 mockConnectionState.value = 'connecting';
                 const store = useAgentRunStore();
-                const sending = store.sendUserInputAndSubscribe();
+                const sending = store.sendUserInputAndSubscribe(draftMessage(mockAgentContext));
                 await vi.advanceTimersByTimeAsync(100);
                 expect(store.isActivationPending('perm-agent-id')).toBe(true);
 
@@ -719,7 +720,7 @@ describe('agentRunStore', () => {
 
         it('clears the marker on a rejected SEND_MESSAGE ack, not on an accepted one', async () => {
             const store = useAgentRunStore();
-            await store.sendUserInputAndSubscribe();
+            await store.sendUserInputAndSubscribe(draftMessage(mockAgentContext));
             const onAck = mockServiceOptions.value.onSendMessageCommandAck;
 
             onAck({ command_type: 'SEND_MESSAGE', run_id: 'perm-agent-id', message_id: 'm', dedupe_key: 'd', state: 'accepted', accepted: true, duplicate: false });

@@ -49,6 +49,8 @@ export type MobileRunTreeRow = Readonly<{
   open: MobileRowOpen | null;
   /** Listed runs: the server's last activity, for the age. */
   lastActivityAt: string | null;
+  /** The runs the row stands for: it is marked while one of them waits for the user (autobyteus-1016). */
+  waitingRunIds: readonly string[];
 }>;
 
 export interface MobileRunListSources {
@@ -106,13 +108,14 @@ const treeRowsOf = (entry: RunListEntry, sources: MobileRunListSources): MobileR
     // A mounted Org team opens in the Org by its address; any other row where its target says.
     open: tree.openTarget || tree.kind === 'org_team' ? Object.freeze({ kind: 'treeRow', entry, row: tree }) : null,
     lastActivityAt: null,
+    waitingRunIds: tree.statusIds,
   });
 });
 
 const topLevelRow = (entry: RunListEntry, hasChildren: boolean, expanded: boolean, sources: MobileRunListSources): MobileRunTreeRow => {
   const avatarUrl = entry.kind === 'agent' ? sources.avatarOf('agent', entry.agentDefinitionId)
     : entry.kind === 'team' ? sources.avatarOf('team', entry.team.teamDefinitionId) : sources.avatarOf('org', entry.definitionId);
-  const base = { avatarUrl, key: entry.key, depth: 0, name: entry.name, remote: null, hasChildren, expanded, lastActivityAt: entry.lastActivityAt };
+  const base = { avatarUrl, key: entry.key, depth: 0, name: entry.name, remote: null, hasChildren, expanded, lastActivityAt: entry.lastActivityAt, waitingRunIds: [entry.runId] };
   if (entry.kind === 'agent') {
     return Object.freeze({ ...base, avatar: 'agent', title: formatRunLabel(entry.run.summary),
       ...activityOf(false, String(displayedRunStatus(entry.run.currentStatus || AgentStatus.Offline, entry.run.lastTurnFailed)), agentRunBackgroundTasks(entry.runId)),

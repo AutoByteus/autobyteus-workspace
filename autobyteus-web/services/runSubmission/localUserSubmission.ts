@@ -2,7 +2,7 @@ import { reactive } from 'vue';
 import { refreshConversationUpdatedAt } from '~/utils/conversation/conversationRowTimes';
 import type { AgentContext } from '~/types/agent/AgentContext';
 import type { ContextAttachment, UserMessage } from '~/types/conversation';
-import type { RequestedCollaboratorMention } from '~/utils/collaborators/collaboratorMentionText';
+import type { ReturnableDraft } from '~/types/workspace/outgoingUserMessage';
 import {
   commitRecentEventMonitorEffect,
 } from '~/services/eventMonitor/recentEventMonitorMutationCoordinator';
@@ -20,21 +20,8 @@ export interface BeginLocalUserSubmissionOptions {
   attachments: ContextAttachment[];
   // Null keeps local composer/conversation effects without optimistic history navigation.
   navigationTarget: LocalUserSubmissionNavigationTarget | null;
-  /** `@` mentions sent with this message; their names render as inline chips. */
-  mentions?: readonly RequestedCollaboratorMention[];
-  /**
-   * The draft as the user typed it, when `text` is composed from it (a skill tag's instruction): what comes back to the
-   * message box if the message is not delivered. Defaults to `text` with no skill tags.
-   */
-  draft?: Readonly<{ requirement: string; requestedSkillNames: readonly string[] }>;
+  draft: ReturnableDraft | null;
 }
-
-/** What a not-delivered send puts back in the message box (autobyteus-540 D-4); attachments are the message's own. */
-export type ReturnableDraft = Readonly<{
-  requirement: string;
-  requestedSkillNames: readonly string[];
-  requestedMentions: readonly RequestedCollaboratorMention[];
-}>;
 
 export type LocalUserSubmissionNavigationTarget =
   | { kind: 'standalone'; runId: string }
@@ -55,9 +42,8 @@ export interface LocalUserSubmissionHandle {
   // Null keeps local composer/conversation effects without optimistic history navigation.
   navigationTarget: LocalUserSubmissionNavigationTarget | null;
   /** The draft to put back if the message is not delivered. */
-  readonly draft: ReturnableDraft;
+  readonly draft: ReturnableDraft | null;
 }
-
 
 const toErrorMessage = (error: unknown): string => {
   if (error instanceof Error && error.message) {
@@ -89,6 +75,7 @@ export const beginLocalUserSubmission = (
   context: AgentContext,
   options: BeginLocalUserSubmissionOptions,
 ): LocalUserSubmissionHandle => {
+  const mentions = options.draft?.requestedMentions;
   const submittedMessage = reactive<UserMessage>({
     type: 'user',
     ...options.identity,
@@ -96,22 +83,19 @@ export const beginLocalUserSubmission = (
     // No time until the node confirms the send (its `received_at` or `accepted_at`): the app never stamps one itself.
     timestamp: null,
     contextFilePaths: [...options.attachments],
-    ...(options.mentions?.length ? { mentionNames: options.mentions.map((mention) => mention.name) } : {}),
+    ...(mentions?.length ? { mentionNames: mentions.map((mention) => mention.name) } : {}),
   });
   const handle: LocalUserSubmissionHandle = {
     context,
     message: submittedMessage,
     navigationTarget: options.navigationTarget,
-    held: Boolean(options.mentions?.length),
-    draft: Object.freeze({
-      requirement: options.draft?.requirement ?? options.text,
-      requestedSkillNames: [...(options.draft?.requestedSkillNames ?? [])],
-      requestedMentions: [...(options.mentions ?? [])],
-    }),
+    held: Boolean(mentions?.length),
+    draft: options.draft,
   };
-  // A new send replaces the notice of the previous one.
-  context.collaboratorAddFailure = null;
-  context.messageNotDelivered = null;
+  if (handle.draft) {
+    context.collaboratorAddFailure = null;
+    context.messageNotDelivered = null;
+  }
   context.submissionPending = true;
   if (!handle.held) showSubmittedMessage(handle);
   return handle;
@@ -128,10 +112,12 @@ const showSubmittedMessage = (handle: LocalUserSubmissionHandle): void => {
   if (shown !== handle.message && handle.message.mentionNames) shown.mentionNames = handle.message.mentionNames;
   commitRecentEventMonitorEffect(context, 'STRUCTURAL');
   refreshConversationUpdatedAt(context.state.conversation);
-  context.requirement = '';
-  context.contextFilePaths = [];
-  context.requestedSkillNames = [];
-  context.requestedMentions = [];
+  if (handle.draft) {
+    context.requirement = '';
+    context.contextFilePaths = [];
+    context.requestedSkillNames = [];
+    context.requestedMentions = [];
+  }
   applyLocalSubmissionNavigation(context, handle.navigationTarget);
 };
 
@@ -190,8 +176,15 @@ export const showMessageNotDelivered = (context: AgentContext, certainty: Messag
  * (`not_sent`; for `unknown` the next snapshot shows the truth), the draft comes back when the message box is empty
  * (a draft typed meanwhile is kept), the notice shows, and the run's status is left alone.
  */
-const returnDraft = (handle: LocalUserSubmissionHandle, error: MessageNotDeliveredError): void => {
-  const { context, message, draft } = handle;
+const restoreDraft = ({ context, message }: LocalUserSubmissionHandle, draft: ReturnableDraft): void => {
+  context.requirement = draft.requirement;
+  context.contextFilePaths = (message.contextFilePaths ?? []).map(attachment => ({ ...attachment }));
+  context.requestedSkillNames = [...draft.requestedSkillNames];
+  context.requestedMentions = [...draft.requestedMentions];
+};
+
+const returnDraft = (handle: LocalUserSubmissionHandle, draft: ReturnableDraft, error: MessageNotDeliveredError): void => {
+  const { context, message } = handle;
   console.warn(`Message not delivered (${error.certainty}): ${error.message}`);
   context.submissionPending = false;
   if (!handle.held && error.certainty === 'not_sent' && withdrawOwnSend(context.state, message)) {
@@ -199,10 +192,7 @@ const returnDraft = (handle: LocalUserSubmissionHandle, error: MessageNotDeliver
   }
   // A held send never cleared the box; any other: only an empty box takes the draft back.
   if (!handle.held && !context.requirement.trim() && !context.contextFilePaths.length && !context.requestedSkillNames.length) {
-    context.requirement = draft.requirement;
-    context.contextFilePaths = (message.contextFilePaths ?? []).map((attachment) => ({ ...attachment }));
-    context.requestedSkillNames = [...draft.requestedSkillNames];
-    context.requestedMentions = [...draft.requestedMentions];
+    restoreDraft(handle, draft);
   }
   showMessageNotDelivered(context, error.certainty);
 };
@@ -218,15 +208,23 @@ const returnDraft = (handle: LocalUserSubmissionHandle, error: MessageNotDeliver
 export const failLocalSubmission = (
   handle: LocalUserSubmissionHandle,
   error: unknown,
-  options: Readonly<{ failedStatus?: AgentStatus }> = {},
+  options: Readonly<{ failedStatus?: AgentStatus; restoreOnFailure?: boolean }> = {},
 ): 'kept_draft' | 'returned_draft' | 'failed' => {
+  if (!handle.draft) {
+    handle.context.submissionPending = false;
+    const unknown = error instanceof MessageNotDeliveredError && error.certainty === 'unknown';
+    if (!unknown && withdrawOwnSend(handle.context.state, handle.message)) {
+      commitRecentEventMonitorEffect(handle.context, 'STRUCTURAL');
+    }
+    throw error; // The card owns the notice; never fail the run or replace the draft.
+  }
   if (handle.held && error instanceof CollaboratorAddRejection) {
     handle.context.submissionPending = false;
     handle.context.collaboratorAddFailure = error.failure;
     return 'kept_draft';
   }
   if (error instanceof MessageNotDeliveredError) {
-    returnDraft(handle, error);
+    returnDraft(handle, handle.draft, error);
     return 'returned_draft';
   }
   acceptLocalSubmission(handle);
@@ -243,5 +241,6 @@ export const failLocalSubmission = (
   }
   commitRecentEventMonitorEffect(handle.context, 'STRUCTURAL');
   applyLocalSubmissionNavigation(handle.context, handle.navigationTarget);
+  if (options.restoreOnFailure) restoreDraft(handle, handle.draft);
   return 'failed';
 };

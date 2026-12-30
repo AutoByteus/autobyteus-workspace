@@ -1214,6 +1214,12 @@ The Shared File System extension (autobyteus-834,
   personal settings: edits go into their files. Contract and rules:
   [personal_settings.md](autobyteus-server-ts/docs/modules/personal_settings.md).
 
+## User action request
+
+An agent asks the user for answers, a file review or another action through `request_user_action`.
+A raised hand marks where the agent waits. The answer is an ordinary message in that agent's chat.
+Waiting for the user is independent of whether the agent is working, idle or stopped.
+
 ## Delegation launches
 
 - **Delegation target:** the agent or team a delegation at an address starts: its in-run placement, else its catalog definition.

@@ -46,6 +46,11 @@ export interface ArchiveStoredAgentRunGroupResult {
   failedRunIds: string[];
 }
 
+/** The runs an agent waits for the user in: their rows are listed however old they are (autobyteus-1016). */
+export type WaitingRuns = Readonly<{ has(runId: string): boolean }>;
+/** A host whose run list marks no waiting run (the application host). */
+export const NO_WAITING_RUNS: WaitingRuns = Object.freeze({ has: () => false });
+
 export class AgentRunHistoryService {
   private readonly catalogService: AgentRunHistoryCatalogService;
   private readonly agentRunManager: AgentRunManager;
@@ -57,6 +62,7 @@ export class AgentRunHistoryService {
   private readonly names: Pick<DelegationIndex, "currentTaskOf" | "agentsOf">;
   private readonly episodicCatalog: Pick<EpisodicCatalog, "runDeleted">;
   private readonly applicationRuns: ApplicationRunVisibility;
+  private readonly waitingRuns: WaitingRuns;
 
   constructor(
     memoryDir: string,
@@ -77,10 +83,14 @@ export class AgentRunHistoryService {
       lastActivity?: Pick<RunLastActivityReader, "forAgentRun">;
       /** Installed applications' runs: hidden or labelled, and not deleted by the user (autobyteus-732, autobyteus-80 AR-010). */
       applicationRunVisibility: ApplicationRunVisibility;
+      /** The runs that wait for the user, which the limit keeps (autobyteus-1016). */
+      waitingRuns: WaitingRuns;
     },
   ) {
     if (!dependencies.applicationRunVisibility) throw new Error("AgentRunHistoryService requires applicationRunVisibility.");
     this.applicationRuns = dependencies.applicationRunVisibility;
+    if (!dependencies.waitingRuns) throw new Error("AgentRunHistoryService requires waitingRuns.");
+    this.waitingRuns = dependencies.waitingRuns;
     this.workGuard = dependencies.workGuard;
     this.episodicCatalog = dependencies.episodicCatalog;
     this.names = dependencies.tree;
@@ -103,7 +113,8 @@ export class AgentRunHistoryService {
 
   /**
    * The run history the user browses; runs of internal agents are left out while they are hidden (autobyteus-308).
-   * `limitPerAgent` keeps the newest runs of each agent in each folder; `null` keeps every run (the Runs view).
+   * `limitPerAgent` keeps the newest runs of each agent in each folder, and every run that waits for the user;
+   * `null` keeps every run (the Runs view).
    */
   async listRunHistory(limitPerAgent: number | null = 6, include: (row: RunHistoryIndexRow) => boolean = () => true): Promise<RunHistoryWorkspaceGroup[]> {
     const [rows, hidden] = await Promise.all([this.catalogService.listCatalogRows(), this.visibility.hiddenDefinitionIds()]);
@@ -143,8 +154,7 @@ export class AgentRunHistoryService {
     for (const [workspaceRootPath, agentMap] of workspaceMap.entries()) {
       const agents: RunHistoryAgentGroup[] = [];
       for (const group of agentMap.values()) {
-        const newestFirst = group.rows.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
-        const limitedRows = limit === null ? newestFirst : newestFirst.slice(0, limit);
+        const limitedRows = this.newestAndWaiting(group.rows, limit);
         agents.push({
           agentDefinitionId: group.agentDefinitionId,
           agentName: group.agentName,
@@ -165,7 +175,8 @@ export class AgentRunHistoryService {
 
   /**
    * The runs one selection lists (a Project's runs), grouped by agent definition like a workspace's: archived and
-   * hidden-definition runs are left out; each group keeps its `limitPerAgent` newest runs, newest first.
+   * hidden-definition runs are left out; each group keeps its `limitPerAgent` newest runs and every run that waits for
+   * the user, newest first.
    */
   async listAgentGroupsOf(
     select: Readonly<{ includes(row: RunHistoryIndexRow): boolean }>,
@@ -183,9 +194,7 @@ export class AgentRunHistoryService {
     const limit = Math.max(limitPerAgent, 1);
     const agents: RunHistoryAgentGroup[] = [];
     for (const group of groups.values()) {
-      const listed = group.rows
-        .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
-        .slice(0, limit);
+      const listed = this.newestAndWaiting(group.rows, limit);
       agents.push({
         agentDefinitionId: group.agentDefinitionId,
         agentName: group.agentName,
@@ -193,6 +202,12 @@ export class AgentRunHistoryService {
       });
     }
     return agents.sort((a, b) => a.agentName.localeCompare(b.agentName));
+  }
+
+  /** One agent's listed rows, newest first: its `limit` newest, and every older one that waits for the user. */
+  private newestAndWaiting(rows: RunHistoryIndexRow[], limit: number | null): RunHistoryIndexRow[] {
+    const newestFirst = rows.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+    return limit === null ? newestFirst : newestFirst.filter((row, index) => index < limit || this.waitingRuns.has(row.runId));
   }
 
   /** The installed application that started this run (record G, the run view), or null. */

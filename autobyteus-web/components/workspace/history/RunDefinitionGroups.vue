@@ -33,6 +33,7 @@
         />
         <span class="truncate font-medium">{{ agentNode.agentName }}</span>
         <span class="ml-1 text-xs text-gray-400">({{ agentNode.runs.length }})</span>
+        <WaitingMark :waiting="!state.isAgentExpanded(workspacePresentationId, agentNode.agentDefinitionId) && anyOf(agentNode.runs.map((run) => run.runId))" />
       </button>
 
       <div class="ml-2 flex flex-shrink-0 items-center gap-1">
@@ -82,6 +83,7 @@
           <span class="truncate">
             {{ formatRunLabel(run.summary) }}
           </span>
+          <WaitingMark :waiting="handAt(run.runId)" />
         </div>
         <div class="ml-2 flex flex-shrink-0 items-center gap-1">
           <button
@@ -185,6 +187,7 @@
         />
         <span class="truncate font-medium">{{ group.teamDefinitionName }}</span>
         <span class="ml-1 text-xs text-gray-400">({{ group.runs.length }})</span>
+        <WaitingMark :waiting="!state.isTeamDefinitionExpanded(workspacePresentationId, group.key) && anyOf(group.runs.map((run) => run.teamRunId))" />
       </button>
       <button
         v-if="actions.onArchiveTeamGroup"
@@ -249,6 +252,7 @@
                 :background-tasks-running="teamRunBackgroundTasks(team)"
               />
               <span class="truncate font-medium">{{ formatTeamRunLabel(team) }}</span>
+              <WaitingMark :waiting="handAt(team.teamRunId, !state.isTeamExpanded(team.teamRunId))" />
             </button>
 
             <div class="ml-2 flex flex-shrink-0 items-center gap-1">
@@ -316,6 +320,8 @@
 </template>
 
 <script setup lang="ts">
+import WaitingMark from '~/components/workspace/common/WaitingMark.vue';
+import { useWaitingMarks } from '~/composables/userActionRequests/useWaitingMarks';
 import { displayedRunStatus } from '~/utils/runStatusDisplay';
 import { teamRowFocusOf } from '~/composables/useRunOpening';
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
@@ -357,6 +363,8 @@ import DefinitionAvatar from '~/components/common/DefinitionAvatar.vue';
 import { useApplicationRunOwner } from '~/composables/applications/useApplicationRunOwner';
 import { useDefinitionAvatarStore } from '~/stores/definitionAvatarStore';
 import { useLocalization } from '~/composables/useLocalization';
+
+const { anyOf, handAt } = useWaitingMarks();
 
 const definitionAvatars = useDefinitionAvatarStore();
 

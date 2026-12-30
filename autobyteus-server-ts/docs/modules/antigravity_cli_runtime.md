@@ -319,7 +319,10 @@ for the saved-data boundary and the
 for deterministic transport/restore coverage and the separate real-provider
 and rendered-validation requirements.
 
-AGY carries every MCP call through its own `call_mcp_tool` step with wrapper
+AGY loads `request_user_action` eagerly for user chats at start and restore. Its step
+`mcp_autobyteus_agent_tools_request_user_action` carries direct arguments; the projection
+removes AGY's `toolSummary` and presents the canonical name.
+AGY carries non-eager MCP calls through its own `call_mcp_tool` step with wrapper
 parameters `ServerName`, `ToolName` and `Arguments`. The converter presents
 such a call as the tool that was actually called (`agy-mcp-tool-call.ts`): a
 tool on the run-scoped AutoByteus Agent Tools server keeps its bare canonical

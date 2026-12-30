@@ -35,7 +35,8 @@ import { AgentRunState } from '~/types/agent/AgentRunState';
 import { AgentStatus } from '~/types/agent/AgentStatus';
 import { resolveRunMentionScope } from '~/composables/agentInput/runMentionScope';
 import { useLocalization } from '~/composables/useLocalization';
-import { mentionsPresentInText, toCollaboratorMentionDtos } from '~/utils/collaborators/collaboratorMentionText';
+import { toCollaboratorMentionDtos } from '~/utils/collaborators/collaboratorMentionText';
+import { draftMessage } from '~/services/runSubmission/draftMessage';
 import { beginLocalUserSubmission, acceptLocalSubmission, failLocalSubmission } from '~/services/runSubmission/localUserSubmission';
 import { CollaboratorAddRejection } from '~/services/collaborators/collaboratorAddFailures';
 import type { ComposerTarget } from '~/composables/agentInput/useComposerTarget';
@@ -65,9 +66,8 @@ const target = computed<ComposerTarget>(() => ({
   mentionScope: resolveRunMentionScope(workspaceTarget.value as never),
   async send() {
     const context = ctx.value as AgentContext;
-    const active = mentionsPresentInText(context.requirement, context.requestedMentions);
     sends.push({ focusedRunId: context.state.runId, mentions: toCollaboratorMentionDtos(context.requirement, context.requestedMentions), text: context.requirement, attachments: [...context.contextFilePaths], rejected: reject.value });
-    const submission = beginLocalUserSubmission(context, { text: context.requirement, attachments: context.contextFilePaths, mentions: active, navigationTarget: null });
+    const submission = beginLocalUserSubmission(context, { ...draftMessage(context), navigationTarget: null });
     // A transport outcome double. Production submission owner, not a custom draft clear/retain implementation.
     if (reject.value) failLocalSubmission(submission, new CollaboratorAddRejection('Product Team', 'Test admission rejected'));
     else acceptLocalSubmission(submission);
@@ -78,7 +78,7 @@ const target = computed<ComposerTarget>(() => ({
 const agentStore = useAgentContextsStore();
 const selectionStore = useAgentSelectionStore();
 agentStore.runs.set('probe-agent', contexts.agent as AgentContext);
-useAgentRunStore().sendUserInputAndSubscribe = async () => { await target.value.send(); };
+useAgentRunStore().sendUserInputAndSubscribe = async () => { await target.value.send(); return reject.value ? 'not_delivered' : 'delivered'; };
 watch(current, (kind) => { if (kind === 'agent') selectionStore.selectRunWithoutShellNavigation('probe-agent', 'agent'); }, { immediate: true });
 const skills = { skills: [{ name: 'review', description: 'Review a draft' }], allInstalled: true, placeholder: 'Use / skills' };
 const snapshot = () => ({ kind: current.value, scope: target.value.mentionScope, text: ctx.value.requirement, chosen: ctx.value.requestedMentions, active: toCollaboratorMentionDtos(ctx.value.requirement, ctx.value.requestedMentions), attachments: ctx.value.contextFilePaths, skills: ctx.value.requestedSkillNames, messages: ctx.value.state.conversation.messages, queued: ctx.value.state.pendingMessages, failure: ctx.value.collaboratorAddFailure, sends });

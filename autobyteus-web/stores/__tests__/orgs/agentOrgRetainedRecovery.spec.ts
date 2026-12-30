@@ -1,3 +1,4 @@
+import { outgoing } from '~/test-support/outgoingMessage'
 import { mount } from '@vue/test-utils'
 import { computed, defineComponent, h, nextTick, watch } from 'vue'
 import { AgentStatus } from '~/types/agent/AgentStatus'
@@ -246,7 +247,7 @@ it('RET-05: pending attachment submission remains excluded through the Org\'s st
   const files = [{ locator: '/rest/drafts/agent-org-runs/org-run/agent-runs/agent-worker/context-files/note.txt', type: 'Text' }] as any
   const gate = deferred<any>()
   mocks.finalize.mockReturnValue(gate.promise)
-  const sending = target.interaction.send('pending message', files)
+  const sending = target.interaction.send(outgoing('pending message', files))
   const outcome = sending.catch(error => error)
   expect(mocks.finalize).toHaveBeenCalledTimes(1)
   retained.requirement = 'newer draft'
@@ -258,7 +259,7 @@ it('RET-05: pending attachment submission remains excluded through the Org\'s st
   expect(store.activeTargetFor('org-run')!.context).toBe(retained)
   expect(retained.submissionPending).toBe(true)
   expect(store.activeTargetFor('org-run')!.access).toBe('read_only')
-  await expect(target.interaction.send('duplicate', [])).rejects.toThrow()
+  await expect(target.interaction.send(outgoing('duplicate'))).rejects.toThrow()
   const finalFiles = [{ ...files[0], locator: '/rest/agent-org-runs/org-run/agent-runs/agent-worker/context-files/note.txt' }]
   gate.resolve(finalFiles); await tick()
   // The stopped Org's view still has its stream: the message goes over it (the server starts the Org on it, SR-046).
@@ -268,7 +269,7 @@ it('RET-05: pending attachment submission remains excluded through the Org\'s st
   expect(command).toMatchObject({ target_agent_run_id: retained.state.runId, content: 'pending message', context_file_paths: [finalFiles[0]!.locator] })
   stream.emit({ type: 'AGENT_COMMAND_ACK', payload: { root_subject_kind: 'agent_org', root_run_id: 'org-run', command_id: command.command_id,
     command_type: 'SEND_MESSAGE', target_agent_run_id: retained.state.runId, state: 'accepted', code: null, message: null } })
-  expect(await outcome).toBeUndefined()
+  expect(await outcome).toBe('delivered')
   expect(store.activeTargetFor('org-run')!.access).toBe('continuable')
   // Its rows, then its pending tray (autobyteus-688 C-3).
   const users = [...retained.conversation.messages, ...retained.state.pendingMessages].filter(m => m.type === 'user')

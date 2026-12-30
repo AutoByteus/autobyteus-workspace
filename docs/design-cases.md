@@ -1193,3 +1193,14 @@ Principles 3 (one meaning per answer) and 19 (walk every way back, for each owne
 - **Why it looked right:** the design had read the function that handles failures and all four callers, but only the failures that reach that function. The way back stood in one sentence for "the sender", not in a row per sender.
 - **The fix adopted:** the way back is a table with one row per sender: taken, refused, and the same from the card. `send` answers "delivered" or "not delivered" for every message, and who shows a failure follows from where the message came from.
 - **How to notice it:** "the error is thrown to the caller" about more than one implementation of an interface. Open each and look for the case where a failure resolves, and search who else reads the same answer of the server.
+
+### Case 99: A Mark Without Its Row (autobyteus-54 SR-006 and SR-007, ARCH-REV-001 and 002)
+
+Principle 10 (one owner per fact), Principle 19 (walk every use case); see also Case 62.
+
+- **The design said (SR-005):** a mark on the reduced side panel is lit while any agent waits for the user. A request ends by the user's message, a delete or a closed Task, and the node tells application runs apart with a field of its own.
+- **What it missed:** other owners also take a run out of the user's list: archiving, a Task closed by another node, the rule for application runs, and a change of the Team's definition. Each left a mark with no row behind it. The requirement named archiving, but the design walk checked only the cases the design had written down.
+- **The fix (SR-006):** the mark outside the list is lit only when a listed run is marked. The run list stays the one owner of what the user sees. The node hides only what would mark a row above that is still listed.
+- **What the fix missed:** the list in memory is not the list on screen. It is not read while it is hidden, and its older runs are folded away or not read at all. A waiting agent does nothing, so it is the first to go there.
+- **The second fix (SR-007):** a waiting run is always read and shown, and the list stays fresh while anything waits.
+- **Notice it by:** when something points to a row, ask who can take that row away, whether it is among the rows on screen, and how old the list may be. Derive the pointer from the list instead of repeating its rules. In the walk, take every noun of the requirement, not the design's own list.

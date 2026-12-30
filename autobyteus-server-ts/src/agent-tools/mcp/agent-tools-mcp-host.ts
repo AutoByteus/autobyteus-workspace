@@ -18,7 +18,7 @@ import { createAgentToolMcpSessionAuthorityFactory } from "./scoped-agent-tool-m
 
 export interface AgentToolsMcpHost {
   readonly sessionAuthorities: AgentToolMcpSessionAuthorityFactory;
-  readonly staticAdapterToolNames: ReadonlySet<string>;
+  readonly reservedToolNames: ReadonlySet<string>;
   listen(): Promise<void>;
   close(): Promise<void>;
 }
@@ -43,7 +43,7 @@ const createReadonlySetSnapshot = <T>(values: Iterable<T>): ReadonlySet<T> => {
 
 class DefaultAgentToolsMcpHost implements AgentToolsMcpHost {
   readonly sessionAuthorities: AgentToolMcpSessionAuthorityFactory;
-  readonly staticAdapterToolNames: ReadonlySet<string>;
+  readonly reservedToolNames: ReadonlySet<string>;
   private readonly registry = new AgentToolMcpSessionRegistry();
   private readonly streams = new AgentToolsMcpSessionStreams();
   private readonly localServer: AgentToolsMcpLocalServer;
@@ -67,8 +67,8 @@ class DefaultAgentToolsMcpHost implements AgentToolsMcpHost {
       toolExecutor: new AgentToolMcpToolExecutor({ catalog }),
       resultMapper: new AgentToolsMcpResultMapper(),
     });
-    this.staticAdapterToolNames = createReadonlySetSnapshot(
-      catalog.listStaticAdapterToolNames(),
+    this.reservedToolNames = createReadonlySetSnapshot(
+      catalog.listToolNamesReservedFromApplications(),
     );
     this.localServer = new AgentToolsMcpLocalServer({
       loggingConfig,

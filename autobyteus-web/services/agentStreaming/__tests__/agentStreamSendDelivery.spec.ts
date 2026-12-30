@@ -1,3 +1,4 @@
+import { draftMessage } from '~/services/runSubmission/draftMessage'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createPinia, setActivePinia } from 'pinia';
 import { useAgentContextsStore } from '~/stores/agentContextsStore';
@@ -79,7 +80,7 @@ describe('agent stream send delivery (autobyteus-540)', () => {
     useAgentRunStore().connectToAgentStream(runId);
     ws.open(); bind(); status('running');
     context.requirement = text;
-    const sending = useAgentRunStore().sendUserInputAndSubscribe(runId);
+    const sending = useAgentRunStore().sendUserInputAndSubscribe(draftMessage(context), runId);
     await flush();
     const sent = sentMessages().at(-1)!;
     return { sending, messageId: sent.payload.message_id as string };
@@ -93,7 +94,7 @@ describe('agent stream send delivery (autobyteus-540)', () => {
       useAgentRunStore().connectToAgentStream(runId);
       ws.open();
       context.requirement = 'Run the build';
-      const sending = useAgentRunStore().sendUserInputAndSubscribe(runId);
+      const sending = useAgentRunStore().sendUserInputAndSubscribe(draftMessage(context), runId);
       await vi.advanceTimersByTimeAsync(500);
       expect(sentMessages()).toEqual([]);
       expect(userTexts()).toEqual(['Run the build']);
@@ -118,7 +119,7 @@ describe('agent stream send delivery (autobyteus-540)', () => {
       useAgentRunStore().connectToAgentStream(runId);
       ws.open();
       context.requirement = 'never sent';
-      const sending = useAgentRunStore().sendUserInputAndSubscribe(runId);
+      const sending = useAgentRunStore().sendUserInputAndSubscribe(draftMessage(context), runId);
       await vi.advanceTimersByTimeAsync(10_000);
       await sending;
       expect(sentMessages()).toEqual([]);
@@ -239,7 +240,7 @@ describe('agent stream send delivery (autobyteus-540)', () => {
       ws.open();
       context.requirement = 'with a tag';
       context.requestedSkillNames = ['code-review'];
-      const first = useAgentRunStore().sendUserInputAndSubscribe(runId);
+      const first = useAgentRunStore().sendUserInputAndSubscribe(draftMessage(context), runId);
       await flush();
       expect(context.requestedSkillNames).toEqual([]);
       await vi.advanceTimersByTimeAsync(10_000);
@@ -249,7 +250,7 @@ describe('agent stream send delivery (autobyteus-540)', () => {
 
       context.requirement = 'second';
       context.requestedSkillNames = [];
-      const second = useAgentRunStore().sendUserInputAndSubscribe(runId);
+      const second = useAgentRunStore().sendUserInputAndSubscribe(draftMessage(context), runId);
       await flush();
       expect(context.messageNotDelivered).toBeNull(); // a new send clears the notice
       context.requirement = 'typed meanwhile';

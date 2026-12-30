@@ -258,7 +258,7 @@ export class CodexAgentRunBackend implements AgentRunBackend {
    * reopened, at the next turn start (`reopenPending`). A change reverted before then needs no reopen.
    */
   async applyDefinitionTools(definition: AgentDefinition): Promise<AgentRunToolListApplyResult> {
-    const exposure = await resolveRuntimeAgentToolExposure(definition, this.runContext.config.memberExecutionContext);
+    const exposure = await resolveRuntimeAgentToolExposure(definition, this.runContext.config);
     const descriptor = this.agentToolSessions.replaceForRun({ runId: this.runId, runtimeExposure: exposure });
     this.reopenPending = !isSameToolNameSet(descriptor.enabledTools, this.openedToolNames);
     return this.reopenPending

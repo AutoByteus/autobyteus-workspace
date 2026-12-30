@@ -880,3 +880,21 @@ describe('AgentConversationFeed', () => {
   });
 });
 
+
+it('seeks a missing request one page at a time, pausing for an error and stopping at its row', async () => {
+  const wrapper = mount(AgentConversationFeed, {
+    props: { conversation: emptyConversation('agent'), canLoadEarlier: true, openRequest: { id: 'ua_1234567890', row: 'missing' } },
+  });
+  await nextTick();
+  expect(wrapper.emitted('load-earlier')).toHaveLength(1);
+  await wrapper.setProps({ historyState: 'loading' });
+  await wrapper.setProps({ historyState: 'error' });
+  await nextTick();
+  expect(wrapper.emitted('load-earlier')).toHaveLength(1);
+  await wrapper.get('[data-testid="event-monitor-retry-earlier"]').trigger('click');
+  await wrapper.setProps({ historyState: 'loading' });
+  await wrapper.setProps({ historyState: 'idle', openRequest: { id: 'ua_1234567890', row: 'shown' } });
+  await nextTick();
+  expect(wrapper.emitted('load-earlier')).toHaveLength(2);
+  wrapper.unmount();
+});

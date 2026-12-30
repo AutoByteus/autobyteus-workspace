@@ -1211,3 +1211,12 @@ it; each row's status is its own run's, on `/ws/run-status`. A peer's run is a r
 with its node's last answer; nothing is asked of a peer per read. A listed run's rows and its open view
 therefore agree. This replaced the history poll `runCollaborationStatuses` and its child identities
 (`RunViewChildren.listed`).
+
+## Open user action requests
+
+The node stores `{ requests: [{ requestId, agentRunId, run, request }] }` atomically under
+`user-action-requests/open-requests.json` in its data directory. `run` is the execution root;
+`request` is the validated tool input. No file means no open requests. Invalid entries are skipped with a warning.
+Stopping or restarting is not an answer; deleting a root removes its requests. The IDs of already queued user
+messages are held in memory only. History reads include older waiting runs in addition to the newest window.
+The node's waiting list projects the asking agent and its enclosing runs, not request content.

@@ -228,3 +228,9 @@ Its prerequisites and non-root browser option are in the probe header. Fixture
 I/O proves shared-renderer behavior, not backend persistence or native desktop
 delivery; real-product selection/data/worker journeys require a current
 isolated desktop instance under [TESTING.md](../../TESTING.md).
+
+## Waiting for the user
+
+A hand follows the asking agent's name. Folded rows also carry the hand for any waiting agent below them.
+Waiting runs stay outside the older-runs fold. Only a listed run can light the collapsed strip or phone back
+button, and only for an agent other than the one on screen. The hidden list stays fresh while requests are open.

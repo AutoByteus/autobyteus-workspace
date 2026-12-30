@@ -30,6 +30,12 @@ const changeFeedThatNeverChanges = (context: DemoStreamContext): DemoStreamSessi
   received: () => undefined,
 });
 
+/** The demo's agents ask nothing of the user (autobyteus-1016): the node's list on open is empty and never changes. */
+const noUserActionRequests = (context: DemoStreamContext): DemoStreamSession => ({
+  opened: () => context.send(JSON.stringify({ type: 'USER_ACTION_REQUESTS', payload: { requests: [] } })),
+  received: () => undefined,
+});
+
 /** A run the world does not have: the node closes the socket, as for a run it does not know. */
 const unknownRun = (context: DemoStreamContext, runId: string): DemoStreamSession => {
   console.error(`[demo] no run ${runId} for ${context.url.pathname}`);
@@ -68,6 +74,7 @@ const routes: DemoStreamRoute[] = [
   route(/^\/ws\/agent-package-definitions$/, changeFeedThatNeverChanges),
   route(/^\/ws\/projects$/, changeFeedThatNeverChanges),
   route(/^\/ws\/run-status$/, openRunStatusStream),
+  route(/^\/ws\/user-action-requests$/, noUserActionRequests),
   route(/^\/ws\/node-desktop$/, (context) => openNodeDesktopStream(context)),
   route(/^\/ws\/file-explorer\/([^/]+)$/, (context, match) => {
     const workspaceId = decodeURIComponent(match[1]!);

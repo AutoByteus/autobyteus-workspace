@@ -25,7 +25,7 @@ import { resolveRunWorkspaceChoice, sameRunWorkspaceChoice } from '~/services/wo
 import type { RunSettingsValues } from '~/types/runSettings/RunSettings'
 import { buildTeamMemberTree, type RunMemberNode } from '~/utils/runSettings/runMemberTree'
 import { resolveScopesReadiness, type LaunchReadiness } from '~/utils/runSettings/launchReadiness'
-import { mentionsPresentInText } from '~/utils/collaborators/collaboratorMentionText'
+import { draftMessage } from '~/services/runSubmission/draftMessage'
 import { resolveMemberSettings } from '~/utils/runSettings/memberOverrides'
 
 const t = (key: string, params?: Record<string, string | number>): string =>
@@ -123,7 +123,7 @@ export const launchAgentChat = async (
     throw error
   }
 
-  await useAgentRunStore().sendUserInputAndSubscribe()
+  await useAgentRunStore().sendUserInputAndSubscribe(draftMessage(context))
 
   const runId = selectionStore.selectedType === 'agent' && selectionStore.selectedRunId
     ? selectionStore.selectedRunId
@@ -197,11 +197,9 @@ export const launchTeamChat = async (
 
   try {
     await useAgentTeamRunStore().sendMessageToFocusedMember(
-      context.requirement,
-      [...context.contextFilePaths],
+      draftMessage(context),
       {
         attachmentDraftOwner: buildAgentDraftContextFileOwner(context.state.runId),
-        mentions: mentionsPresentInText(context.requirement, context.requestedMentions),
       },
     )
   } catch (error) {

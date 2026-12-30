@@ -269,6 +269,7 @@ name the scenario ID. "Owner" is the user on his desktop app.
 | NAS-103 | Anyone else: another device of the VPN, that phone after it paired or after 30 minutes, Wi-Fi, this computer, another network provider, or Phone Access off | None | `GET`, `POST /rest/remote-access/added-phone` | The answer of a server without the route (404) |
 | NAS-104 | Studio's screens, on the desktop or a paired phone (autobyteus-72) | Owner or phone credential | `GET /rest/applications/:applicationId/required-extensions` | Works: the id, name, translations and state of each extension the application declares, and nothing else of the node's extensions (their own routes stay the owner's, NAS-81). No credential: 401 |
 | NAS-105 | Installed application's page, in Studio or on a paired phone (autobyteus-72) | Its page token, or the phone's page pass in the page path; `Origin: null` | `GET /rest/application-pages/:applicationId/:pageToken/required-extensions` | The same list, for the page's own application only; the token or pass is checked as on every page route (NAS-56, NAS-73) |
+| NAS-106 | Studio or paired phone | Owner or phone credential | `/ws/user-action-requests` | The bound node’s open requests: request IDs and run IDs only. |
 
 Out of the model: protection against software already running as the user on
 the same computer (it can read the user's files directly), and what a run or

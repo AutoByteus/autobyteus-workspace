@@ -872,3 +872,6 @@ Electron shell/hardware validation uses isolated worktree builds, never user dat
 - [Server Workspaces](../../autobyteus-server-ts/docs/modules/workspaces.md)
 - [Settings](settings.md)
 - [Electron / Voice Input](electron_packaging.md)
+
+A folded Project shows a hand when one of its listed runs waits for the user. Task pages show top runs only;
+their rows count as folded. A change to the set of waiting runs refreshes the Project read, including older waiting runs.

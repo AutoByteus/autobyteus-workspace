@@ -1,3 +1,4 @@
+import { outgoing } from '~/test-support/outgoingMessage'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
 
@@ -76,12 +77,12 @@ describe('delegatedRunsStore', () => {
     const store = useDelegatedRunsStore()
     store.ensureOpen(agent); await flush()
     const { interaction } = store.bindingOf(agent)!
-    await interaction.send('ignored: the composer wrote the draft on the run\'s own context', [])
+    await interaction.send(outgoing('hello'))
     io.agentRuns.interruptGeneration.mockResolvedValueOnce({ kind: 'refused', detail: 'x' })
     await expect(interaction.interrupt()).resolves.toEqual({ kind: 'refused', detail: 'x' })
     await interaction.decideTool('invocation', true, null)
     await store.stop(agent)
-    expect(io.agentRuns.sendUserInputAndSubscribe).toHaveBeenCalledWith('child-run')
+    expect(io.agentRuns.sendUserInputAndSubscribe).toHaveBeenCalledWith(outgoing('hello'), 'child-run')
     expect(io.agentRuns.interruptGeneration).toHaveBeenCalledWith('child-run')
     expect(io.agentRuns.postToolExecutionApproval).toHaveBeenCalledWith('child-run', 'invocation', true, null)
     expect(io.agentRuns.terminateRun).toHaveBeenCalledWith('child-run')
@@ -109,13 +110,13 @@ describe('delegatedRunsStore', () => {
       ensureWorkspaceByRootPath: io.ensureWorkspace }))
     const binding = store.bindingOf(member)!
     expect(binding).toMatchObject({ workspaceRootPath: '/team-ws', browse: { kind: 'teamMember', teamRunId: 'child-team', memberAddress: '/reviewer', agentRunId: 'reviewer-run' } })
-    await binding.interaction.send('hello', [])
+    await binding.interaction.send(outgoing('hello'))
     io.teamRuns.interruptFocusedMemberGeneration.mockResolvedValueOnce({ kind: 'accepted' })
     await expect(binding.interaction.interrupt()).resolves.toEqual({ kind: 'accepted' })
     await binding.interaction.decideTool('invocation', false, 'no')
     await store.stop(member)
     const target = { teamRunId: 'child-team', agentRunId: 'reviewer-run' }
-    expect(io.teamRuns.sendMessageToFocusedMember).toHaveBeenCalledWith('hello', [], { member: target })
+    expect(io.teamRuns.sendMessageToFocusedMember).toHaveBeenCalledWith(outgoing('hello'), { member: target })
     expect(io.teamRuns.interruptFocusedMemberGeneration).toHaveBeenCalledWith(target)
     // The decision names the member this view shows (autobyteus-688 C-6).
     expect(io.teamRuns.postToolExecutionApproval).toHaveBeenCalledWith('invocation', false, 'no', { agentRunId: 'reviewer-run' }, 'child-team')
@@ -159,7 +160,7 @@ describe('delegatedRunsStore', () => {
     const randomUUID = globalThis.crypto.randomUUID
     Object.defineProperty(globalThis.crypto, 'randomUUID', { value: undefined, configurable: true })
     try {
-      await store.bindingOf(peer)!.interaction.send('hi', [])
+      await store.bindingOf(peer)!.interaction.send(outgoing('hi'))
       await store.bindingOf(peer)!.interaction.interrupt()
     } finally { Object.defineProperty(globalThis.crypto, 'randomUUID', { value: randomUUID, configurable: true }) }
     const [, , , ids] = service.sendMessageAwaitingAdmission.mock.calls[0] as unknown as [string, unknown, unknown, { messageId: string; dedupeKey: string }]
@@ -182,13 +183,13 @@ describe('delegatedRunsStore', () => {
       interruptGeneration: vi.fn(),
     }
     Object.assign(peerStreams.opened.get(`delta-${certainty}`)!, { service, context })
-    await expect(store.bindingOf(peer)!.interaction.send('hello node B', [])).resolves.toBeUndefined()
+    await expect(store.bindingOf(peer)!.interaction.send(outgoing('hello node B'))).resolves.toBe('not_delivered')
     expect(context.requirement).toBe('hello node B')
     expect(context.messageNotDelivered).toBe(certainty)
     expect(service.sendMessageAwaitingAdmission).toHaveBeenCalledTimes(certainty === 'not_sent' ? 0 : 1)
     service.whenBound.mockResolvedValue(undefined)
     service.sendMessageAwaitingAdmission.mockResolvedValue(undefined as never)
-    await store.bindingOf(peer)!.interaction.send('hello node B', [])
+    await store.bindingOf(peer)!.interaction.send(outgoing('hello node B'))
     expect(context.messageNotDelivered).toBeNull()
     expect(context.requirement).toBe('')
   })

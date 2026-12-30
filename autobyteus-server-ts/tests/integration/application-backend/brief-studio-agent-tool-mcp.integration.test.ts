@@ -332,6 +332,16 @@ describe("Brief Studio production application Agent Tool through MCP", () => {
         memberAddress: row.memberAddress,
         agentRunId: row.agentRunId,
       });
+      const executionContext = {
+          applicationExecutionContext: {
+            applicationId,
+            bindingId: row.bindingId,
+            producer: {
+              agentRunId: row.agentRunId,
+              displayName: row.memberAddress.slice(1),
+            },
+          },
+        };
       const activation = sessionService.activateForRun({
         owner: {
           runId: row.agentRunId,
@@ -343,17 +353,8 @@ describe("Brief Studio production application Agent Tool through MCP", () => {
           memberExecutionContext,
         }),
         runtimeKind,
-        runtimeExposure: buildRuntimeAgentToolExposure([TOOL_NAME], memberExecutionContext),
-        executionContext: {
-          applicationExecutionContext: {
-            applicationId,
-            bindingId: row.bindingId,
-            producer: {
-              agentRunId: row.agentRunId,
-              displayName: row.memberAddress.slice(1),
-            },
-          },
-        },
+        runtimeExposure: buildRuntimeAgentToolExposure([TOOL_NAME], { memberExecutionContext, ...executionContext }),
+        executionContext,
       });
       if (activation.kind !== "active") {
         throw new Error("Expected an active Brief Studio application session.");

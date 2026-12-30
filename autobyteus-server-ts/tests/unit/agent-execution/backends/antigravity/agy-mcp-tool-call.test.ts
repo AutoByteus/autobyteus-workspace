@@ -1,18 +1,18 @@
 import { describe, expect, it } from "vitest";
-import { AGY_MCP_CALL_TOOL_NAME, projectAgyMcpToolCall, projectAgyMcpToolOutput }
+import { projectAgyMcpToolCall, projectAgyMcpToolOutput }
   from "../../../../../src/agent-execution/backends/antigravity/stream/agy-mcp-tool-call.js";
 
 // Wrapper shapes are taken from the AGY 1.2.14 probe (tickets/.../agy-mcp-call-shape-probe/summary.json).
 describe("AGY MCP tool call projection", () => {
   it("presents an AutoByteus agent tool under its bare canonical name with its own arguments", () => {
-    expect(projectAgyMcpToolCall(AGY_MCP_CALL_TOOL_NAME, {
+    expect(projectAgyMcpToolCall("call_mcp_tool", {
       Arguments: { description: "Do the work", recipient_address: "/worker" },
       ServerName: "autobyteus_agent_tools", ToolName: "delegate_task",
     })).toEqual({ toolName: "delegate_task", arguments: { description: "Do the work", recipient_address: "/worker" } });
   });
 
   it("presents a tool on another server as mcp__<server>__<tool> with the nested arguments", () => {
-    expect(projectAgyMcpToolCall(AGY_MCP_CALL_TOOL_NAME, {
+    expect(projectAgyMcpToolCall("call_mcp_tool", {
       Arguments: { note: "hello", options: { count: 2, tags: ["a", "b"] } },
       ServerName: "shape-test", ToolName: "echo_args",
     })).toEqual({ toolName: "mcp__shape-test__echo_args",
@@ -24,7 +24,7 @@ describe("AGY MCP tool call projection", () => {
     ["absent", { ServerName: "shape-test", ToolName: "json_result" }],
     ["not an object", { Arguments: "note=hello", ServerName: "shape-test", ToolName: "json_result" }],
   ])("presents %s Arguments as an empty object", (_label, parameters) => {
-    expect(projectAgyMcpToolCall(AGY_MCP_CALL_TOOL_NAME, parameters))
+    expect(projectAgyMcpToolCall("call_mcp_tool", parameters))
       .toEqual({ toolName: "mcp__shape-test__json_result", arguments: {} });
   });
 
@@ -36,7 +36,7 @@ describe("AGY MCP tool call projection", () => {
     ["non-string ToolName", { ServerName: "autobyteus_agent_tools", ToolName: 7 }],
     ["no parameters", null],
   ])("does not project a wrapper with %s", (_label, parameters) => {
-    expect(projectAgyMcpToolCall(AGY_MCP_CALL_TOOL_NAME, parameters)).toBeNull();
+    expect(projectAgyMcpToolCall("call_mcp_tool", parameters)).toBeNull();
   });
 
   it("does not project a native tool, even when its parameters look like the wrapper", () => {

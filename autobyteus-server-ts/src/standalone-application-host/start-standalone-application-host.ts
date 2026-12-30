@@ -69,6 +69,7 @@ import { LLMFactory } from "autobyteus-ts/llm/llm-factory.js";
 import { createProcessAgentProviderFactoryBuilder } from "../compositions/create-process-agent-provider-factory-builder.js";
 import { createLateApplicationHost } from "../compositions/late-application-host.js";
 import { composeCollaboration, composeTaskSide, type Collaboration } from "../compositions/collaboration-composition.js";
+import { NO_WAITING_RUNS } from "../run-history/services/agent-run-history-service.js";
 import { NO_CLOSED_DELEGATIONS } from "../remote-collaboration/inbound/closed-delegations.js";
 import {
   createEpisodicCatalog, releaseProcessEpisodicCatalog, setProcessEpisodicCatalog, type EpisodicCatalog,
@@ -308,7 +309,7 @@ export const startStandaloneApplicationHost = async (
         teamRuns: processRunSupervisor.teamRunService, orgRuns: processRunSupervisor.agentOrgRunService }),
       activeRoots: getActiveCollaborationRootDirectory(),
       // This host has no peer nodes (ARCH-REV-027: its real equivalent, as at base), so no peer closed a run of it.
-      remoteChannel: () => null, closedDelegations: NO_CLOSED_DELEGATIONS,
+      remoteChannel: () => null, closedDelegations: NO_CLOSED_DELEGATIONS, waitingRuns: NO_WAITING_RUNS,
       outgoingFiles: files.outgoingFiles,
       episodicCatalog: currentEpisodicCatalog, applicationHost,
       // autobyteus-492: this node's running agents (messages by run ID and list_running_agents).
@@ -337,7 +338,7 @@ export const startStandaloneApplicationHost = async (
       codexClientManager: getCodexAppServerClientManager(),
       requireCurrentModelIdentifier: (modelIdentifier) =>
         LLMFactory.requireCurrentModelIdentifier(modelIdentifier),
-      staticAdapterToolNames: agentToolsMcpHost.staticAdapterToolNames,
+      reservedToolNames: agentToolsMcpHost.reservedToolNames,
       selectedApplicationIds: new Set([selection.applicationId]),
       // Computers need AutoByteus Studio (autobyteus-752, DS-008).
       computers: { kind: "standalone" },

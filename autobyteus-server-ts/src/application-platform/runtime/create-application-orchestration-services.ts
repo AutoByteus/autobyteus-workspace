@@ -116,7 +116,7 @@ export type ApplicationOrchestrationAssemblyInput = Readonly<{
   selectedApplicationIds?: ReadonlySet<string> | null;
   applicationAgentToolCatalog: ApplicationAgentToolCatalog;
   applicationAgentToolCallLifecycle: ApplicationAgentToolCallLifecycle;
-  staticAdapterToolNames: ReadonlySet<string>;
+  reservedToolNames: ReadonlySet<string>;
   /** The application's own configuration (autobyteus-37): what a backend reads and resolves through the bridge. */
   applicationConfiguration: Pick<ApplicationConfigurationService, "readForBackend" | "resolveSecretForBackend">;
   /** autobyteus-752: the host's computers for applications (the backend's `context.computers`, Stop's and run deletion's removal steps). */
@@ -331,7 +331,7 @@ export const createApplicationOrchestrationServices = (
     skillService: input.skillService,
     activeApplicationIds: input.selectedApplicationIds,
     applicationAgentToolCatalog: input.applicationAgentToolCatalog,
-    staticAdapterToolNames: input.staticAdapterToolNames,
+    reservedToolNames: input.reservedToolNames,
   });
   const reentryService = new ApplicationReentryService({
     availabilityService,

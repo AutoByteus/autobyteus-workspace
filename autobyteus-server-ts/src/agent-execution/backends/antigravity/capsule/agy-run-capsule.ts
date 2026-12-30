@@ -40,6 +40,7 @@ export const createAgyRunCapsule = async (input: {
   configuredSkillBindings: readonly ConfiguredAgentSkillBinding[];
   workspaceCollisionPolicy: WorkspaceCollisionPolicy;
   mcpDescriptor: AgentToolMcpDescriptor;
+  eagerTools: readonly string[];
 }): Promise<AgyRunCapsule> => {
   const workspacePath = await fs.realpath(input.workspacePath);
   if (!(await fs.stat(workspacePath)).isDirectory()) throw new Error("AGY_WORKSPACE_INVALID: selected workspace is not a directory.");
@@ -62,7 +63,7 @@ export const createAgyRunCapsule = async (input: {
       runId: input.runId, agentDefinitionId: input.agentDefinitionId,
       workspaceCollisionPolicy: input.workspaceCollisionPolicy,
     });
-    await materializeAgyMcpConfig({ capsulePath: root, workspacePath, descriptor: input.mcpDescriptor });
+    await materializeAgyMcpConfig({ capsulePath: root, workspacePath, descriptor: input.mcpDescriptor, eagerTools: input.eagerTools });
     const manifest: AgyCapsuleManifest = {
       version: 1, runId: input.runId, agentName, workspacePath,
       agentMarkdownHash: sha256(markdown), skills,
@@ -143,6 +144,7 @@ export const restoreAgyRunCapsule = async (input: {
   memoryDir: string;
   selectedWorkspacePath: string | null;
   mcpDescriptor: AgentToolMcpDescriptor;
+  eagerTools: readonly string[];
 }): Promise<AgyRunCapsule> => {
   const root = capsulePath(input.memoryDir);
   const manifest = JSON.parse(await fs.readFile(path.join(root, "manifest.json"), "utf8")) as AgyCapsuleManifest;
@@ -162,6 +164,6 @@ export const restoreAgyRunCapsule = async (input: {
       console.warn(`AGY configured skill skipped on restore: run=${logIdentity(input.runId)}, skill=${logIdentity(skill.name)}, disposition=skipped-missing-source`);
     }
   }
-  await materializeAgyMcpConfig({ capsulePath: root, workspacePath, descriptor: input.mcpDescriptor });
+  await materializeAgyMcpConfig({ capsulePath: root, workspacePath, descriptor: input.mcpDescriptor, eagerTools: input.eagerTools });
   return { path: root, manifest };
 };
