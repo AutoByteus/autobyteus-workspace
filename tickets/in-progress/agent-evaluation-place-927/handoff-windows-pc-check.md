@@ -48,3 +48,14 @@ The user's PC has a fault after an upgrade of the app. **Don't use the PC** unti
 
 The throwaway branch holds the workflow and the test files only, is never merged and is deleted at the end with its runs' artifacts. The repository is public: no key, no private name, a stand-in model only.
 
+## Changed again on 2026-12-30: the user's PC is released (DEC-046, SR-062)
+
+The user: "You can ask API E2E to use our own machine … currently I have a bug. I cannot upgrade, but then the API E2E can help me to uninstall and reinstall. I'm completely fine … I never use it to run any like a real."
+
+1. **Save the fault first.** Before anything is started, removed or installed: the app's logs (`app.log` is emptied at each start), the installed version and folder, what the updater downloaded, the state of the `AutoByteus` distribution, a screenshot of the user's session. Then try the upgrade once as he would and note where it stops. The cause is not to be found or repaired in this ticket. Send me what you saw as soon as you have it: which version to which, what the user sees, whether data is at risk, whether other users would meet it.
+2. **Then uninstall and reinstall** v1.5.22-beta.9. Try "keep the data" first, because a user would. Use "remove the data" only if the app does not work otherwise; copy the data folder aside before that.
+3. **Then "What to show"** above, in the installed app or your own test copy, whichever is easier.
+4. **GitHub's Windows machine** is the second way, if the PC does not get ready.
+
+Leave the PC with a working beta.9. His other files, WSL distributions and Docker stay as they are. The API/E2E engineer of autobyteus-878 gets the PC after you.
+

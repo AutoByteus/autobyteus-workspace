@@ -504,3 +504,9 @@
 - GitHub's machines: ticket 792 took them as unable to run WSL 2 from documents, without a trial. The page of the action `Vampire/setup-wsl` says that WSL 2 is available on later `windows-2022` images; it does not name `windows-2025`. Older pages say the opposite. So a trial decides.
 - The fault on the PC is not part of this check. Nothing about it is known yet but that it came with an upgrade.
 - Requirements' behavior and the design are unchanged.
+
+### SR-062: the user releases his Windows PC for the check
+
+- Trigger: the user, 2026-12-30 (DEC-046). The PC is there only for testing our Windows releases; the engineer may uninstall and reinstall the app.
+- Trial on GitHub done: WSL 2 starts on `windows-2025` (kernel 6.18.58.1, version 2) and the `windows-2022` job passed; run 52732973155. This corrects ticket 792. It stays the second way.
+- The failed upgrade is not in this ticket's scope. The engineer saves its evidence before the reinstall; I send it on as its own Task.
