@@ -5,16 +5,16 @@
 - Upstream Requirements Doc: [requirements-doc.md](requirements-doc.md) (SR-001, `Approved`)
 - Upstream Investigation Notes: [investigation-notes.md](investigation-notes.md)
 - Upstream Solution Revision Record: [solution-revision-record.md](solution-revision-record.md)
-- Reviewed Design Spec: [design-spec.md](design-spec.md) (SR-002, commit `bdc4045512`)
+- Reviewed Design Spec: [design-spec.md](design-spec.md) (SR-003, commit `3d3c52fc2f`)
 - Supplemental Task Artifacts Reviewed: `evidence/` (five scripts), [follow-ups.md](follow-ups.md), [handoff.md](handoff.md)
-- Relevant Solution Revision IDs: SR-001, SR-002
+- Relevant Solution Revision IDs: SR-001 to SR-003
 - Architecture Review Revision Record: [architecture-review-revision-record.md](architecture-review-revision-record.md)
-- Current Architecture Review Revision ID: `ARCH-REV-001`
-- Current Review Round: 1
-- Trigger: handoff of SR-002 by the Solution Designer
-- Prior Review Round Reviewed: N/A
-- Latest Authoritative Round: 1
-- Current-State Evidence Basis: worktree at `bdc4045512` (base `e34ade4fb5`, equal to `origin/personal` on 2026-12-30); GitHub Actions run 52696400984 (v1.5.22-beta.9); a container run of my own (below)
+- Current Architecture Review Revision ID: `ARCH-REV-002`
+- Current Review Round: 2
+- Trigger: SR-003, the answer to ARCH-REV-001
+- Prior Review Round Reviewed: 1, `ARCH-REV-001` (`Fail`)
+- Latest Authoritative Round: 2
+- Current-State Evidence Basis: worktree at `3d3c52fc2f` (base `e34ade4fb5`, equal to `origin/personal` on 2026-12-30); GitHub Actions run 52696400984 (v1.5.22-beta.9); a container run of my own (below)
 
 ## Routing Classification Review
 
@@ -26,7 +26,7 @@
 
 ## Result In Short
 
-**`Fail`, one blocking finding (AR-001).** The main decision is right: the server needs level 3, and the two levels must be separate numbers. The release check can't run as designed for arm64, because the package job runs both architectures on an x64 machine. As written, every release would stop there. The fix is small.
+**`Pass`.** The three findings of round 1 are resolved in the current documents. The release check now runs each package on a machine of its own architecture, on 1.5.16, the first stable image with level 3. One `Low` finding is left (AR-004): a sentence planned for RELEASE.md says a little too much. Implementation can fix it in passing.
 
 ### Does anything in the current server need level 4? No.
 
@@ -43,7 +43,7 @@ The container, its volumes and the image I pulled were removed; the user's node 
 
 - Overall Basis Status: `Confirmed`
 - Approved requirements / intended behavior understood: yes, SR-001 with DEC-001 to DEC-005
-- Relevant existing behavior and evidence confirmed: yes, except the runner statement (AR-001)
+- Relevant existing behavior and evidence confirmed: yes
 - Scope guardrail confirmed: yes
 - Approved change, preserved behavior, and outside scope understood: yes
 - Every prospective blocking `Design Impact` finding is traceable: `Yes`
@@ -51,8 +51,7 @@ The container, its volumes and the image I pulled were removed; the user's node 
 - Use cases missing from the design: none
 - Statements about existing code, opened at their lines:
   - true: `describe-server-package.mjs:83`, `system-facts.mjs:18`, `package-verifier.mjs:70`, `check-system-level.mjs`, `Dockerfile.monorepo:66-69` and `:173`, `windowsServerManager.ts:149-190`, `WindowsSetup.vue:16` and `details`, the consumers of `system-level.json`, the levels of all tags with a Windows archive;
-  - **false:** "on a runner of that architecture" (investigation notes, last row of the facts table) and "on a machine of its architecture" (design, below the spines): AR-001;
-  - inexact: "the oldest supported image" (AR-003).
+  - corrected in SR-003 and true now: both legs of the package job run on x64 today (`release-server-docker.yml:468`), and the `build` job uses `ubuntu-24.04-arm`; level 3 began with v1.5.16-beta.1.
 
 | UC ID | UC Status | Design Alignment With Approved Intent | Trigger / Contract And Current-State Evidence | Has Its Spines; Coherence | Review Status | Required Action |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -60,7 +59,7 @@ The container, its volumes and the image I pulled were removed; the user's node 
 | UC-002 | Changed | Pass | Pass: `open`, `usableActive`, `reconcileCommand` walked | Pass (DS-001) | Confirmed | - |
 | UC-003 | Changed | Pass | Pass: both places the code comes from exist (`requestUpdate`, `update.code`) | Pass (DS-002) | Confirmed | - |
 | UC-004 | Changed | Pass | Pass, also on 1.5.16 (my run) | Pass (DS-001) | Confirmed | - |
-| UC-005 | Changed | Pass | Pass | **Fail** for arm64 (DS-003, AR-001) | Confirmed as behavior; the path needs correction | AR-001 |
+| UC-005 | Changed | Pass | Pass | Pass (DS-003), both architectures | Confirmed | - |
 | UC-006 | Passing through | Pass | Pass: package 3 on image 4 fits | Pass | Confirmed | - |
 | UC-007 | Passing through | Pass | Pass | Pass (DS-002) | Confirmed | - |
 
@@ -84,7 +83,7 @@ The container, its volumes and the image I pulled were removed; the user's node 
 
 | Record / Message | Meaning, Writer, Reader? | Identities And Lifecycle? | Flows Walked, With Examples? | Checked Against Real Dependencies? | Layers Follow It? | Verdict |
 | --- | --- | --- | --- | --- | --- | --- |
-| `system-level.json` | Pass | Pass: invariants stated; the hash inputs don't change | Pass: four cases | Pass: P-02, P-04, my run | Pass | Pass (AR-003, `Low`: one sentence about `checkedOn`) |
+| `system-level.json` | Pass | Pass: invariants stated; the hash inputs don't change | Pass: four cases | Pass: P-02, P-04, P-08. The 1.5.16 digest is an index with amd64 and arm64, read on Docker Hub | Pass | Pass |
 | `server-package.json` and description (C3) | Pass | Pass | Pass | Pass: installed starters read it | Pass; DESIGN.md rule 9 kept: same name and meaning | Pass |
 | `UpdateFailure.code?` | Pass | Pass | Pass | Pass: C1 already carries `refused` and `update.code` | Pass | Pass |
 
@@ -100,7 +99,7 @@ The container, its volumes and the image I pulled were removed; the user's node 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | DS-001 | Primary | Pass | Pass | Pass | Pass | Pass | Pass | N/A | Pass |
 | DS-002 | Return-Event | Pass | Pass | Pass | Pass | Pass | Pass | Pass | Pass |
-| DS-003 | Primary | Pass | Pass | Pass | Pass | Pass | Pass | N/A | Pass as a spine; it can't be carried out for arm64, scored once under Design Walk (AR-001) |
+| DS-003 | Primary | Pass | Pass | Pass | Pass | Pass | Pass | N/A | Pass |
 
 ## Boundary Encapsulation Verdict
 
@@ -174,7 +173,7 @@ Derived consumers listed with a decision for each: `Pass`. Vocabulary (provided 
 | File | Singular? | Right Owner? | Re-Tightened? | Verdict | Notes |
 | --- | --- | --- | --- | --- | --- |
 | The two check scripts | Pass | Pass | N/A | Pass | One needs no Docker, the other does |
-| Other files of the inventory | Pass | Pass | N/A | Pass | One section of the README is missing: AR-002 |
+| Other files of the inventory | Pass | Pass | N/A | Pass | All three README sections are named now |
 
 ## Subsystem / Folder / File Placement Verdict
 
@@ -210,12 +209,12 @@ Derived consumers listed with a decision for each: `Pass`. Vocabulary (provided 
 
 ## Design Walk Verdict
 
-`Fail`, UC-005 for arm64 (AR-001). My walks:
+`Pass`. My walks:
 
 - **UC-001, UC-004:** `afterHealth` -> request -> `checkFit` with 3 <= 3 -> download -> self-check -> switch -> confirm. Pass.
 - **UC-002:** the npm Grok folder has no `grok/<version>/grok`, so `open` points the launcher at the image's copy at once; `reconcileCommand` records it; the update then installs from xAI. Pass.
 - **UC-003:** refused at once: `response.code`; refused later: `status.update.code`; text and details from one value; Continue unchanged. The other refusal with a Docker command, `NO_PACKAGES_VOLUME`, can't occur on Windows: `autobyteus-wsl-start:190` always makes that folder its own mount. Pass.
-- **UC-005:** system part changed, needed level 4, level missing, wrong `checkedOn`, a server that ends again and again: pass. Package job, x64: pass. **Package job, arm64: fails.**
+- **UC-005:** system part changed, needed level 4, level missing, wrong `checkedOn`, a server that ends again and again: pass. Package job, both architectures: the image's package is copied out on its own runner, `docker run` takes the matching image from the 1.5.16 index, and `cli.mjs status` there gives the fields the check reads (`cli.mjs` and `update-status.mjs` of v1.5.16 equal today's). Pass.
 - **UC-006, UC-007:** pass.
 
 ## Material Premise Validation
@@ -228,9 +227,9 @@ Derived consumers listed with a decision for each: `Pass`. Vocabulary (provided 
 - Trigger: every release tag, and every build-only run
 - Support evidence: `.github/workflows/release-server-docker.yml:468` has `runs-on: ubuntu-latest` for both legs, and the job's matrix has no `runner`. GitHub's record of run 52696400984 shows "Publish Server Package (linux/arm64)" on `ubuntu-latest`, "Build Server Image (linux/arm64)" on `ubuntu-24.04-arm`
 - Forward path: tag -> images -> package job, arm64 leg on x64 -> `docker create` and `docker cp` work, because nothing runs -> the new step runs a container
-- Consequence: the multi-arch `checkedOn` gives an x64 image, which refuses the arm64 package; its arm64 image doesn't start without emulation. The step fails, the arm64 package isn't published, and "Wait for the server packages" stops the Desktop Release
+- Consequence before SR-003: the multi-arch `checkedOn` gives an x64 image, which refuses the arm64 package; its arm64 image doesn't start without emulation. The step fails, the arm64 package isn't published, and "Wait for the server packages" stops the Desktop Release
 - Reachability: `Reachable`
-- Response: AR-001
+- Response: AR-001; SR-003 moves the arm64 leg to `ubuntu-24.04-arm`
 
 ## Unresolved Approved-Behavior Or Current-State Gaps
 
@@ -238,77 +237,61 @@ None.
 
 ## Review Decision
 
-`Fail`
+`Pass`
 
 ## Findings
 
-### AR-001: the release check can't run for arm64 where the design puts it
+AR-001, AR-002 and AR-003 are resolved; the evidence is in [architecture-review-revision-record.md](architecture-review-revision-record.md).
 
-- Type: `Design Impact`. Severity: `High`. Category 11, Design Walk
-- Protects: REQ-007, AC-008, UC-005, and the preserved release path
-- Scope status: `Within Approved Scope`. Changes approved behavior: `No`
-- **Problem:** the design puts the check in the package job because "this job already has the exact package on a machine of its architecture". It doesn't: both legs run on `ubuntu-latest`, which is x64. Until now that didn't matter, because the job only copies files out of the image. As written, the arm64 leg fails in every release, and no desktop gets that release.
-- Evidence: MP-001. The change inventory lists only "One step in the package job". Emulation is no way out: `test_no_tag_emulation_or_layer_cache` (`test_server_package_release.py`) forbids `setup-qemu-action` in this workflow.
-- **Required update:**
-  1. Correct the statement in the investigation notes and the design.
-  2. Decide the runner. The smallest way: give this job's matrix the `runner` values of the `build` job (`ubuntu-latest`, `ubuntu-24.04-arm`) and `runs-on: ${{ matrix.runner }}`.
-  3. Put it in the change inventory, with `PackageJobTest.test_job_runs_for_the_default_variant_only_and_alone_may_write_contents`, which compares the matrix lines word for word, and an assertion that the arm64 leg runs on arm64.
-- Proportionate: two workflow lines and one test, for a check that otherwise blocks every release.
-- Recommended recipient: Solution Designer
+### AR-004: the planned sentence in RELEASE.md says a little too much
 
-### AR-002: one README section is missing from the document list
-
-- Type: `Design Impact`, not blocking. Severity: `Low`. Category 9, Owner-To-File Mapping
-- Protects: REQ-008, AC-009. Scope: `Within Approved Scope`. Changes approved behavior: `No`
-- **Problem:** the inventory names the README section "Server Package, Starter And System Level". "GitHub Release Automation" (`docker/README.md:714-747`) lists the package job's steps and what a build-only run proves, and would leave out the new check.
-- **Required update:** name that section in the README row, and in RELEASE.md one sentence on what to do when the check fails: fix it and cut the next version; a rerun does not help.
-- Recommended recipient: Solution Designer
-
-### AR-003: 1.5.17 is not the oldest image the package will be accepted on
-
-- Type: `Design Impact`, not blocking. Severity: `Low`. Category 2, Data Contract
-- Protects: UC-004. Scope: `Within Approved Scope`. Changes approved behavior: `No`
-- **Problem:** the design case says that the check runs "on the oldest supported image". Level 3 began with v1.5.16-beta.1. The 1.5.16 image has level 3 too, but no `dsh`, and an older starter that doesn't give the server `AUTOBYTEUS_RELEASE_VERSION`. Docker nodes on it will accept the package. It works today (my run).
-- **Required update:** correct the sentence, or use 1.5.16 as `checkedOn`. I suggest 1.5.16: what it has is a subset of 1.5.17, so one check covers Windows and every stable level 3 Docker node. Digest: `sha256:f4b4ddb919ff5e4356b7fb20aab81ea000424a83507cf5f5283cebdaa090b506`.
-- Recommended recipient: Solution Designer
+- Type: `Design Impact`, not blocking. Severity: `Low`. Category 11, Design Walk
+- Protects: REQ-008, UC-005. Scope: `Within Approved Scope`. Changes approved behavior: `No`
+- **Problem:** the inventory lets RELEASE.md say that after a failed run check "nothing was offered to a desktop or a node" and "running the job again does not help". Two cases differ:
+  - The two legs are independent (`fail-fast: false`, line 472). When one fails, the other still uploads its package, and a Docker node of that architecture can take it. That is safe, because that package was checked. The image's tags are published as well, as the design says.
+  - A failure to download the 1.5.16 image is a transient one, and there a rerun is right.
+- **Required update, in the wording only:** no desktop is offered the version, and the failed architecture has no package. When the package itself did not run, fix the cause and release the next version; when the image could not be downloaded, rerun the failed job.
+- Recommended recipient: Implementation Engineer, in passing
 
 ## Review Scorecard
 
 | # | Category | Score | Open finding IDs |
 | --- | --- | --- | --- |
 | 1 | `Use Cases And Behavior Basis` | 10 | - |
-| 2 | `Data Contract And Persisted Data` | 9.5 | AR-003 |
+| 2 | `Data Contract And Persisted Data` | 10 | - |
 | 3 | `Data-Flow Spines` | 10 | - |
 | 4 | `Boundary Encapsulation` | 10 | - |
 | 5 | `Ownership Overlap And Reuse` | 10 | - |
 | 6 | `Dependency Graph` | 10 | - |
 | 7 | `Interface Boundaries` | 10 | - |
 | 8 | `Shared Structures` | 10 | - |
-| 9 | `Owner-To-File Mapping` | 9.5 | AR-002 |
+| 9 | `Owner-To-File Mapping` | 10 | - |
 | 10 | `Removal And Legacy` | 10 | - |
-| 11 | `Design Walk` | 7 | AR-001 |
+| 11 | `Design Walk` | 9.5 | AR-004 |
 
-- Pass bar: `9.5` in every applicable category. Not met in category 11.
-- Overall: 9.6
+- Pass bar: `9.5` in every applicable category. Met.
+- Categories 1, 3 to 8 and 10: carried from ARCH-REV-001; SR-003 did not change their basis.
+- Overall: 10.0 (109.5 / 11, rounded)
 
 ## Classification
 
-`Design Impact`
+`N/A`, passed
 
 ## Recommended Recipient
 
-`/solution_designer`
+`/implementation_engineer`
 
 ## Residual Risks
 
 - **A need that a start doesn't show** (a tool called later) stays unseen by the check. The design says so, and the rule in the README is the right answer for now.
 - **Images are tagged before the package is checked.** The design names it; the same is true for every failure of this job today.
-- **Suggestion:** a manual republish of a tag from before this change, with the new workflow, fails in the new step because that tag has no such script. It fails loudly, and republishing with the tag's own workflow works, as the README already says for older tags. A clear message like the one in "Check system level" would help.
-- **Suggestion:** after this change the test helper `docker-node-system-level.ts` has no use on any image from level 3 on. It is the "test that overrides a refusal" of the design case. Removing it, with its place in TESTING.md, could be a follow-up.
+- **x64 on the 1.5.16 image** was not run before the design; the branch's build-only run does it (AC-008).
+- **Republishing a tag from before this change** with the new workflow fails loudly in the new step. The Solution Designer decided against a special message; the README already says to use the tag's own workflow.
+- The test helper that overrides the level is FU-002.
 
 ## Latest Authoritative Result
 
-- Review Decision: `Fail`
-- Material-Premise Gate: `Pass` (MP-001 reachable)
-- Score: overall 9.6/10; category 11: 7 (AR-001); category 2: 9.5 (AR-003); category 9: 9.5 (AR-002)
-- Notes: DEC-001 (no new Linux) and the needed level 3 hold. Only AR-001 blocks.
+- Review Decision: `Pass`
+- Material-Premise Gate: `Pass`
+- Score: overall 10.0/10 (rounded); category 11: 9.5 (AR-004); all others 10
+- Notes: ready for implementation. AR-004 is a wording fix in RELEASE.md.
