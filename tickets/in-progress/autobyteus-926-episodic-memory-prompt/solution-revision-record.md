@@ -3,6 +3,7 @@
 | Revision ID | Phase | Trigger | Finding IDs | Prior Status | Current Status | Affected IDs | Result |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | SR-001 | Requirements | Task autobyteus-926 | N/A | N/A | Ready for Approval | UC-001, UC-002, REQ-001 to 003, AC-001 to 004 | Baseline; the exact prompt text waits for the user (DEC-001) |
+| SR-002 | Mixed | The user's answer to the shown text, 2026-12-30 | N/A | Ready for Approval | Approved; design Ready | DEC-001, DEC-005, AC-001 | Text approved with the section before the semantic ones; design written; Medium, Low |
 
 ## SR-001: requirements baseline
 
@@ -10,3 +11,12 @@
 - Replaces: autobyteus-512 REQ-009 / DEC-002, by the user's decision of 2026-12-30.
 - Design, classification, routing: N/A, not started.
 - Next action: the user's yes to the text, then design.
+
+## SR-002: approval, order and design
+
+- Trigger: the user's answer to the shown text (quoted in the requirements doc's Document Status).
+- Intended behavior changed: only the position, now before `## Semantic Memory` (DEC-005, AC-001).
+- Approval: the user, for the words and the order. The design needs no approval of its own.
+- Design: `design-spec.md` written. Classification: Medium, Low.
+- Route: implementation directly, without architecture review (`handoff-implementation.md`).
+- Remaining gaps: none.
