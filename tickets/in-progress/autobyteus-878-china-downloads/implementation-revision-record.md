@@ -22,6 +22,6 @@
 - Approved behavior or requirement IDs affected: REQ-001 to REQ-009
 - Implementation delta: see `implementation-handoff.md`
 - Changed files or areas: workspace `autobyteus-web/electron/windows/`, `scripts/release/download-mirror/`, `scripts/tests/`, documents; website `server/downloads/`, `server/routes/rest/`, tests, documents
-- Local validation and result: IMP-01 to IMP-11 in the handoff
+- Local validation and result: IMP-01 to IMP-12 in the handoff
 - Next recipient or routing: `/code_reviewer`
 - Remaining limitations or risks: nothing installed on the server (DNS record missing); no packaged-app network record (AC-016); no real Windows PC run

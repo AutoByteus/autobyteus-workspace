@@ -26,7 +26,7 @@ Repositories and commits:
 
 | Repository | Worktree / branch | Commits | Base |
 | --- | --- | --- | --- |
-| Workspace | `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-878-china-downloads`, `codex/autobyteus-878-china-downloads` | `fadddeea71` app, `77a48673b9` server and documents, `902f3b7670` merge of `origin/personal`, `d90d7f3fdd` one `RELEASE.md` fix, then the ticket folder | `origin/personal`, merged |
+| Workspace | `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-878-china-downloads`, `codex/autobyteus-878-china-downloads` | `fadddeea71` app, `77a48673b9` server and documents, `902f3b7670` merge of `origin/personal`, `d90d7f3fdd` one `RELEASE.md` fix, `4f62a8add5` the ticket folder, then one commit adding the last record | `origin/personal`, merged |
 | Website | `/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/china-downloads`, `codex/china-downloads` | `80c9c444ff` | `origin/main` `4767b28`, nothing new on it |
 
 Nothing is pushed.
@@ -168,7 +168,7 @@ Coverage decisions:
 | website `tests/server/downloads/download-mirror.test.ts` | `downloads` | `Add` | AC-001, 002 | New owner |
 | website `tests/server/downloads/download-service.test.ts`, `tests/built/downloads/downloads.test.ts` | `downloads` | `Needs Update` | AC-001..003, C-2 | New rule and route |
 
-- Selected to run: IMP-01 to IMP-11
+- Selected to run: IMP-01 to IMP-12
 
 ### Group Evaluation
 
@@ -195,8 +195,9 @@ Evidence in `evidence/`. macOS 26.7.5, node 22.23.1 unless named.
 | IMP-09 | `TESTING.md` fresh-start build, macOS ARM64, unsigned: clone, frozen install, the workflow's checks, `build:electron:mac`, Prisma and terminal-runtime checks | `d90d7f3fdd` | fresh clone, macOS arm64, load 24 to 46 | the desktop release's macOS build | — | Pass | `IMP-09-fresh-build.log` | `== ALL DONE`; every step `== exit 0` |
 | IMP-10 | each rule broken on purpose, its tests must fail | app `d90d7f3fdd`, website `80c9c444ff` | macOS | `releaseFiles.ts`, `wslArchive.ts`, `windowsSetup.ts`, website download code | AC-002, 003, 009, 010, 013, 016..018, AR-009 | Pass | `IMP-10-broken-rules.log` | 22 `caught`, `survivors: []` three times |
 | IMP-11 | the catalog's `others` group: module-cycle and catalog tools, core test setup, web guards, server architecture and helpers, the two harnesses | `d90d7f3fdd` | macOS, `env -i` for server and harnesses | guards and helpers over the whole tree | — | Pass (58 of 59 files; the phone video node is not a test) | `IMP-11-others-group.log` | 116, 4, 18, 186, 85 and 2 tests passed, none failed |
+| IMP-12 | `pnpm check:module-cycles` and `--ticket` | `4f62a8add5` | macOS | committed module graph | — | Pass | `IMP-12-module-cycles.log` | `no new reciprocal folder pair (exit 0)`, `review: no finding`, twice |
 
-- Base merged this round: `Yes`. Merged `origin/personal` (13 commits, autobyteus-1018: web typecheck gate and its documents) as `902f3b7670`; validated before it: the content of `fadddeea71` and `77a48673b9`. (1) Cheap gates rerun: IMP-02, IMP-08. (2) No file resolved by hand. (3) The base changed no code, fixture or data of this ticket's tests; IMP-01 ran the whole Electron suite on the merge anyway, its first full run. (4) No incoming test exercises code this ticket changed. Website results stand.
+- Base merged this round: `Yes`. Merged `origin/personal` (13 commits, autobyteus-1018: web typecheck gate and its documents) as `902f3b7670`; validated before it: the content of `fadddeea71` and `77a48673b9`. (1) Cheap gates rerun: IMP-02, IMP-08, IMP-12. (2) No file resolved by hand. (3) The base changed no code, fixture or data of this ticket's tests; IMP-01 ran the whole Electron suite on the merge anyway, its first full run. (4) No incoming test exercises code this ticket changed. Website results stand.
 
 - Not run, and why:
   - Server installation and everything that needs it: AC-011 (speed and SHA-256 over HTTPS), AC-012 (before and after), AC-015 (renewal on the server), the first real copy. They need the DNS record and belong after review.
