@@ -1,0 +1,8 @@
+IMP-08 and IMP-09 | 77d11ff474edfbfb7de7895a6574f3a65f7918fe | macOS arm64 Node v22.23.1 | 2026-12-30 05:11:32 UTC
+Read-only comparison of TypeScript project inputs (in autobyteus-web, no config overrides):
+77d11ff474edfbfb7de7895a6574f3a65f7918fe
+exclude [ '.nuxt/../../../../node_modules' ]
+TypeScript roots: 2481 Nuxt dist roots: 179
+77d11ff474edfbfb7de7895a6574f3a65f7918fe
+exclude [ '.nuxt/../../node_modules' ]
+TypeScript roots: 2301 Nuxt dist roots: 0
