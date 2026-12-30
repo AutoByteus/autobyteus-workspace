@@ -361,7 +361,7 @@ describe("AgentRunHistoryService", () => {
       await expect(service.archiveStoredAgentRunGroup({
         workspaceRootPath: "/tmp/workspace-a/",
         agentDefinitionId: "agent-def-1",
-      })).resolves.toEqual({ archivedRunIds: groupRunIds, activeRunIds: [], failedRunIds: [] });
+      })).resolves.toEqual({ archivedRunIds: groupRunIds, activeRunIds: [], failedRunIds: [], failureReasons: [] });
 
       expect(catalogService.archiveRun.mock.calls.map(([runId]) => runId)).toEqual(groupRunIds);
     });
@@ -375,7 +375,7 @@ describe("AgentRunHistoryService", () => {
       await expect(service.archiveStoredAgentRunGroup({
         workspaceRootPath: "/tmp/workspace-a",
         agentDefinitionId: "agent-def-1",
-      })).resolves.toEqual({ archivedRunIds: [], activeRunIds: ["run-a-7"], failedRunIds: [] });
+      })).resolves.toEqual({ archivedRunIds: [], activeRunIds: ["run-a-7"], failedRunIds: [], failureReasons: [] });
 
       expect(catalogService.archiveRun).not.toHaveBeenCalled();
     });
@@ -383,13 +383,14 @@ describe("AgentRunHistoryService", () => {
     it("reports runs the catalog refuses as failed and keeps the other archives", async () => {
       const { service, catalogService } = buildService({ rows: groupRows.slice(0, 3) });
       catalogService.archiveRun.mockImplementation(async (runId: string) => runId === "run-a-1"
-        ? { success: false, message: "Run is active. Terminate it before archiving history." }
-        : { success: true, message: "archived" });
+        ? { success: true, message: "archived" }
+        : { success: false, message: `Cannot archive ${runId}.` });
 
       await expect(service.archiveStoredAgentRunGroup({
         workspaceRootPath: "/tmp/workspace-a",
         agentDefinitionId: "agent-def-1",
-      })).resolves.toEqual({ archivedRunIds: ["run-a-0", "run-a-2"], activeRunIds: [], failedRunIds: ["run-a-1"] });
+      })).resolves.toEqual({ archivedRunIds: ["run-a-1"], activeRunIds: [], failedRunIds: ["run-a-0", "run-a-2"],
+        failureReasons: ["Cannot archive run-a-0.", "Cannot archive run-a-2."] });
     });
 
     it("rejects an empty workspace root or agent definition id", async () => {

@@ -13,6 +13,12 @@ import {
   type RootExecutionIdentity,
 } from "../../../src/agent-collaboration/execution/domain/root-execution-identity.js";
 import type { TaskRunEntry } from "../../../src/agent-collaboration/execution/task/task-execution-resource-port.js";
+import { AgentOrgRunService } from "../../../src/agent-org-execution/services/agent-org-run-service.js";
+import { ClosedDelegations } from "../../../src/remote-collaboration/inbound/closed-delegations.js";
+import { AgentRunHistoryService } from "../../../src/run-history/services/agent-run-history-service.js";
+import { DelegatedWorkGuard } from "../../../src/run-history/services/delegated-work-guard.js";
+import { TeamRunHistoryService } from "../../../src/run-history/services/team-run-history-service.js";
+import { NO_APPLICATION_RUN_VISIBILITY, NO_PEER_RUNS } from "../../helpers/run-routing-fakes.js";
 import { OrgContainerDirectory } from "../../../src/agent-org-execution/container/org-container-directory.js";
 import { UserActionRequestsFeed, type UserActionRequestsMessage } from "../../../src/user-action-requests/user-action-requests-feed.js";
 import { UserActionRequests } from "../../../src/user-action-requests/user-action-requests.js";
@@ -43,11 +49,16 @@ const node = async (dataDir: string) => {
   });
   containers.bindLiveContainers((orgRunId) => orgRunId === "org_1" ? { rootOrg: { units, formerUnits: [] } } as never : null);
   containers.bindLiveTeams((teamRunId) => teamRunId === "eng_team" ? engTree() as never : null);
-  const tree = new DelegationIndex(() => ({ taskIdsWithEntries: () => ["task_1"], entriesOf: () => [...entries] }),
+  const tree = new DelegationIndex(() => ({
+    taskIdsWithEntries: () => entries.map(entry => entry.taskId),
+    entriesOf: taskId => entries.filter(entry => entry.taskId === taskId),
+  }),
     readerOfAgents(async (run) => members[run.rootRunId]?.map((agentRunId) => ({ agentRunId, address: `/${agentRunId}`, agentDefinitionId: null })) ?? []), containers);
   tree.build();
   const requests = await UserActionRequests.load(dataDir);
-  const feed = new UserActionRequestsFeed({ requests, tree, containers });
+  const closedDelegations = ClosedDelegations.inAppDataDir(dataDir);
+  await closedDelegations.load();
+  const feed = new UserActionRequestsFeed({ requests, tree, containers, closedDelegations });
   const messages: UserActionRequestsMessage[] = [];
   await feed.start();
   feed.subscribe((message) => messages.push(message));
@@ -63,7 +74,13 @@ const node = async (dataDir: string) => {
   const listed = () => Object.fromEntries((messages.at(-1)?.payload.requests ?? []).map((request) =>
     [request.agentRunId, [...request.runIds].sort()]));
   const eventually = (expected: Record<string, string[]>) => vi.waitFor(() => expect(listed()).toEqual(expected));
-  return { requests, feed, tree, containers, messages, ask, agents, listed, eventually, members,
+  return { requests, feed, tree, containers, closedDelegations, messages, ask, agents, listed, eventually, members,
+    delegate: (parent: string, child: string) => {
+      const taskId = `task_${child}`;
+      entries.push({ ...entries[0]!, taskId, run: { agentRunId: child }, entryAgentRunId: child, recipientAddress: `/${child}`,
+        delegatedFrom: { delegatingRun: createAgentRootExecutionIdentity(parent), delegatorAgentRunId: parent } });
+      tree.entriesChanged(taskId);
+    },
     setTaskOpen: (open: boolean) => { entries[0] = { ...entries[0]!, open }; tree.entriesChanged("task_1"); },
     takeOutOfOrg: (runId: string) => { const gone = units.find((unit) => unit.runId === runId)!; units = units.filter((unit) => unit !== gone); tree.runPartsChanged(ORG); return () => { units = [...units, gone]; tree.runPartsChanged(ORG); }; },
     partsChanged: (team: RootExecutionIdentity) => tree.runPartsChanged(team) };
@@ -87,6 +104,100 @@ describe("UserActionRequestsFeed", () => {
     await it.eventually(ALL);
   };
 
+  // DS-008: real services and guard. Only the catalogs and the live run lookup are doubles.
+  const history = (n: Awaited<ReturnType<typeof node>>, group: string[] = [], working?: string) => {
+    const runsPutAway = vi.fn((runs: readonly RootExecutionIdentity[]) => n.requests.runsPutAway(runs));
+    const workGuard = new DelegatedWorkGuard({
+      tree: n.tree, runsPutAway, peerRunOf: NO_PEER_RUNS, receivedFiles: { sweep: async () => {} },
+      statusOf: run => "agentRunId" in run && run.agentRunId === working ? "running" : "offline",
+    });
+    const archive = vi.fn(async (_id: string) => ({ success: true, message: "Archived." }));
+    const common = { workGuard, tree: n.tree, episodicCatalog: { runDeleted: vi.fn() }, applicationRunVisibility: NO_APPLICATION_RUN_VISIBILITY };
+    const agent = new AgentRunHistoryService(dataDir, {
+      ...common, waitingRuns: n.feed, agentRunManager: {} as never, metadataStore: {} as never,
+      statusProjectionService: { getCatalogListStatusProjection: () => ({ isActive: false }) } as never,
+      visibility: { hiddenDefinitionIds: async () => new Set<string>() },
+      catalogService: { archiveRun: archive, deleteRun: async () => ({ success: true, message: "Deleted." }),
+        listCatalogRows: async () => group.map(runId => ({ runId, workspaceRootPath: dataDir, agentDefinitionId: "manager" })),
+      } as never,
+    });
+    const team = new TeamRunHistoryService(dataDir, {
+      ...common, teamRunManager: {} as never, liveProjectionService: {} as never,
+      catalogService: { archiveTeamRun: archive } as never, adHocTasks: { deleteAdHocTasksDelegatedFrom: async () => undefined },
+    });
+    const org = new AgentOrgRunService({
+      workGuard, manager: { unitRunsOf: async () => [ENG, createAgentRootExecutionIdentity("concierge")] },
+      history: { archiveStored: archive },
+    } as never);
+    return { agent, team, org, archive, runsPutAway };
+  };
+
+  it("keeps a stopped agent's request but removes it from both subscribed windows and disk on archive", async () => {
+    const n = await node(dataDir);
+    const phone: UserActionRequestsMessage[] = [];
+    n.feed.subscribe(message => phone.push(message));
+    await n.ask("solo", null);
+    await n.eventually({ solo: ["solo"] });
+    n.requests.runReleased(n.agents.get("solo")!.run);
+    expect(phone.at(-1)?.payload.requests).toHaveLength(1);
+    expect(n.requests.openRequestOf("solo")).not.toBeNull();
+    await expect(history(n).agent.archiveStoredRun("solo")).resolves.toMatchObject({ success: true });
+    await n.eventually({});
+    expect(phone.at(-1)?.payload.requests).toEqual([]);
+    expect(n.requests.openRequestOf("solo")).toBeNull();
+    expect((await UserActionRequests.load(dataDir)).open()).toEqual([]);
+  });
+
+  it("archives the stopped runs and their whole subtree but keeps the refused run with its request and reason", async () => {
+    const n = await node(dataDir);
+    n.delegate("manager", "busy");
+    n.delegate("quiet", "helper");
+    n.delegate("helper", "reader");
+    for (const id of ["manager", "quiet", "reader"]) {
+      await n.ask(id, null);
+      n.requests.runReleased(n.agents.get(id)!.run);
+    }
+    await n.eventually({ manager: ["manager"], quiet: ["quiet"], reader: ["helper", "quiet", "reader"] });
+    const h = history(n, ["manager", "quiet"], "busy");
+    await expect(h.agent.archiveStoredAgentRunGroup({ workspaceRootPath: dataDir, agentDefinitionId: "manager" })).resolves.toEqual({
+      archivedRunIds: ["quiet"], activeRunIds: [], failedRunIds: ["manager"], failureReasons: [expect.stringContaining("/busy")],
+    });
+    expect(h.archive).toHaveBeenCalledExactlyOnceWith("quiet");
+    expect(h.runsPutAway).toHaveBeenCalledExactlyOnceWith(["quiet", "helper", "reader"].map(id => createAgentRootExecutionIdentity(id)));
+    await n.eventually({ manager: ["manager"] });
+    expect((await UserActionRequests.load(dataDir)).open().map(r => r.agentRunId)).toEqual(["manager"]);
+  });
+
+  it("deletes the agent but not its stopped delegate's request, now listed on its own", async () => {
+    const n = await node(dataDir);
+    n.delegate("manager", "helper");
+    await n.ask("manager", null);
+    await n.ask("helper", null);
+    await n.eventually({ manager: ["manager"], helper: ["helper", "manager"] });
+    await expect(history(n).agent.deleteStoredRun("manager")).resolves.toMatchObject({ success: true });
+    await n.eventually({ helper: ["helper"] });
+    expect(n.requests.open().map(r => r.agentRunId)).toEqual(["helper"]);
+  });
+
+  it("ends the requests of every member of an archived Team", async () => {
+    const n = await node(dataDir);
+    await n.ask("lead_2", OWN_TEAM);
+    await n.ask("tester_2", OWN_TEAM);
+    await n.eventually({ lead_2: ["lead_2", "own_team"], tester_2: ["own_team", "tester_2"] });
+    await expect(history(n).team.archiveStoredTeamRun("own_team")).resolves.toMatchObject({ success: true });
+    await n.eventually({});
+    expect(n.requests.open()).toEqual([]);
+  });
+
+  it("archives an Org, both units and the waiting agent delegated by a unit", async () => {
+    const n = await node(dataDir);
+    await askAll(n);
+    n.requests.runReleased(n.agents.get("writer")!.run);
+    await expect(history(n).org.archiveStoredRun("org_1")).resolves.toMatchObject({ success: true });
+    await n.eventually({});
+    expect((await UserActionRequests.load(dataDir)).open()).toEqual([]);
+  });
+
   it("marks the run the agent is in, every run above it and the Org of each, and drops the answered one", async () => {
     const it = await node(dataDir);
     expect(it.messages.at(-1)!.payload.requests).toEqual([]);
@@ -106,6 +217,24 @@ describe("UserActionRequestsFeed", () => {
     expect(it.requests.open()).toHaveLength(3);
     it.setTaskOpen(true);
     await it.eventually(ALL);
+  });
+
+  it("hides requests at and below a run closed by its delegating node, and lists the same requests when reopened", async () => {
+    const n = await node(dataDir);
+    n.delegate("manager", "helper");
+    await n.ask("manager", null);
+    await n.ask("helper", null);
+    await n.ask("other", null);
+    const all = { manager: ["manager"], helper: ["helper", "manager"], other: ["other"] };
+    await n.eventually(all);
+    const original = n.requests.open();
+    const run = { kind: "agent" as const, runId: "manager" };
+    await n.closedDelegations.close(run, "peer");
+    await n.eventually({ other: ["other"] });
+    expect(n.requests.open()).toEqual(original);
+    await n.closedDelegations.openedBy(run, "peer");
+    await n.eventually(all);
+    expect(n.requests.open()).toEqual(original);
   });
 
   it("leaves a request out while its member is taken out of the Team, also while it still works, and lists it again", async () => {

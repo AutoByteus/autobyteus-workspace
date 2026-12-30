@@ -9,6 +9,7 @@ The latest `design-review-report.md` is authoritative; this file holds the histo
 | ARCH-REV-001 | Round 1, the Solution Designer's handoffs of SR-011 and SR-012 | SR-012 | N/A | Fail (Design Impact) | 8.8; Data-Flow Spines 7 | AR-001 to AR-007 |
 | ARCH-REV-002 | Round 2, the Solution Designer's handoff of SR-013 | SR-013 | Fail (Design Impact) | Pass | 9.9; Data Contract and File Mapping 9.5 | AR-001 to AR-007 resolved; AR-008, AR-009 |
 | ARCH-REV-003 | Round 3, the Solution Designer's handoff of SR-015 after CR-005 | SR-015 (SR-014) | Pass | Fail (Design Impact) | 9.8; Interface Boundaries 8 | AR-008, AR-009 resolved; AR-010, AR-011 |
+| ARCH-REV-004 | Round 4, the Solution Designer's handoff of SR-016 | SR-016 | Fail (Design Impact) | Pass | 9.95; Use Cases And Behavior Basis 9.5 | AR-010 resolved; AR-011 open in one line |
 
 ## Revision Entries
 
@@ -81,4 +82,27 @@ None
 - Material classification changes: none; Large, High
 - Score change and the findings behind it: 9.9 to 9.8. Data contract and file mapping 9.5 to 10 (AR-008, AR-009 resolved); interfaces 10 to 8 (AR-010); use cases 10 to 9.5 (AR-011)
 - Recommended recipient: `/solution_designer`
+- Remaining risks or uncertainty: see Residual Risks in the report
+
+### ARCH-REV-004 — The refused group archive gives its reason
+
+- Canonical design review report: `design-review-report.md` in this folder
+- Review round and trigger: round 4, commit `88f20f66b7`
+- Triggering role, report path, and finding IDs: `/solution_designer`, `handoffs/architecture-review-handoff.md`; AR-010, AR-011
+- Relevant solution revision IDs: SR-016
+- Prior authoritative decision: Fail, Design Impact
+- Current authoritative decision: Pass
+- What changed in the review: the difference between SR-015 and SR-016 was read against the code, and UC-016 was walked from the click to the message.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior status | Current status | Evidence |
+| --- | --- | --- | --- |
+| AR-010 | Open, Medium | Resolved | `failureReasons` in the service's result, the GraphQL type and the mutation, all in Target Mapping; `RunGroupArchiveOutcome` and `runGroupArchiveSummary` already take it; tests; UC-016, REQ-018, AC-019, DEC-022 |
+| AR-011 | Open, Low | Open in one line, Low | D-15 and the investigation notes are corrected; the Ownership Map (line 330) still says "while a run below works" |
+
+- New or remaining finding IDs: AR-011
+- Material classification changes: none; Large, High
+- Score change and the findings behind it: 9.8 to 9.95; interfaces 8 to 10 (AR-010 resolved)
+- Recommended recipient: `/implementation_engineer`
 - Remaining risks or uncertainty: see Residual Risks in the report

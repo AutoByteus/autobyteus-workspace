@@ -911,6 +911,8 @@ export type ArchiveStoredAgentRunGroupMutationResult = {
   activeRunIds: Array<Scalars['String']['output']>;
   archivedRunIds: Array<Scalars['String']['output']>;
   failedRunIds: Array<Scalars['String']['output']>;
+  /** One message per failed run, in failedRunIds order. */
+  failureReasons: Array<Scalars['String']['output']>;
 };
 
 export type ArchiveStoredRunMutationResult = {
@@ -5889,7 +5891,7 @@ export type ArchiveStoredAgentRunGroupMutationVariables = Exact<{
 }>;
 
 
-export type ArchiveStoredAgentRunGroupMutation = { __typename?: 'Mutation', archiveStoredAgentRunGroup: { __typename?: 'ArchiveStoredAgentRunGroupMutationResult', archivedRunIds: Array<string>, activeRunIds: Array<string>, failedRunIds: Array<string> } };
+export type ArchiveStoredAgentRunGroupMutation = { __typename?: 'Mutation', archiveStoredAgentRunGroup: { __typename?: 'ArchiveStoredAgentRunGroupMutationResult', archivedRunIds: Array<string>, activeRunIds: Array<string>, failedRunIds: Array<string>, failureReasons: Array<string> } };
 
 export type DeleteStoredTeamRunMutationVariables = Exact<{
   teamRunId: Scalars['String']['input'];
@@ -11628,6 +11630,7 @@ export const ArchiveStoredAgentRunGroupDocument = gql`
     archivedRunIds
     activeRunIds
     failedRunIds
+    failureReasons
   }
 }
     `;

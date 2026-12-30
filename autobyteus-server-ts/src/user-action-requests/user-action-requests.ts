@@ -3,7 +3,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import {
   createRootExecutionIdentity,
-  sameRootExecutionIdentity,
+  rootExecutionIdentityKey,
   type RootExecutionIdentity,
 } from "../agent-collaboration/execution/domain/root-execution-identity.js";
 import type { AgentRun } from "../agent-execution/domain/agent-run.js";
@@ -48,7 +48,7 @@ const storedRequestOf = (value: unknown): OpenUserActionRequest | null => {
 /**
  * The node's open requests that agents made of the user (`request_user_action`), and the one place that says when one is
  * asked, answered and gone. It follows the live runs as a run-lifecycle observer in the notice slots and hands over no
- * notice. Only a person's input (`USER_MESSAGE`) in the asking agent's run answers; the delete of a run removes its
+ * notice. Only a person's input (`USER_MESSAGE`) in the asking agent's run answers; putting a run away removes its
  * requests. They are stored in `<appDataDir>/user-action-requests/open-requests.json`, so they survive a restart.
  */
 export class UserActionRequests implements AgentRunPlatformNoticeSource {
@@ -77,7 +77,7 @@ export class UserActionRequests implements AgentRunPlatformNoticeSource {
     this.runs.get(run.runId)?.off();
     this.runs.set(run.runId, { run, off: run.subscribeToEvents((event) => {
       if (event.eventType === AgentRunEventType.USER_MESSAGE) {
-        this.remove(open => open.agentRunId === run.runId &&
+        void this.remove(open => open.agentRunId === run.runId &&
           !this.queuedAtAsk.get(run.runId)?.has(String(event.payload.message_id)));
       }
     }) });
@@ -125,9 +125,10 @@ export class UserActionRequests implements AgentRunPlatformNoticeSource {
     return this.requests;
   }
 
-  /** A run's committed delete: the requests of the agents in it go. */
-  runDeleted(root: RootExecutionIdentity): void {
-    this.remove((request) => sameRootExecutionIdentity(request.run, root));
+  /** One change for all the runs a committed archive or delete put away. */
+  runsPutAway(runs: readonly RootExecutionIdentity[]): Promise<void> {
+    const gone = new Set(runs.map(rootExecutionIdentityKey));
+    return this.remove(request => gone.has(rootExecutionIdentityKey(request.run)));
   }
 
   /** Told after every change of the open requests. */
@@ -142,8 +143,8 @@ export class UserActionRequests implements AgentRunPlatformNoticeSource {
     return result;
   }
 
-  private remove(isGone: (request: OpenUserActionRequest) => boolean): void {
-    void this.change(async () => {
+  private remove(isGone: (request: OpenUserActionRequest) => boolean): Promise<void> {
+    return this.change(async () => {
       const gone = this.requests.filter(isGone);
       if (!gone.length) return;
       this.requests = this.requests.filter(request => !gone.includes(request));

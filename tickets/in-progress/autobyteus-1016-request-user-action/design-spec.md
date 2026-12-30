@@ -327,7 +327,7 @@ AgentToolMcpCatalog (server; existing, modified)
 - After: only where the adapter reserves its name; answers the reserved names
 
 DelegatedWorkGuard (server: run-history/services/delegated-work-guard.ts; existing, modified)
-- Now: refuses an archive or delete while a run below works; tells the tree of a delete
+- Now: refuses an archive or delete while a run one step below with an open Task works; tells the tree of a delete
 - After: also decides which runs an archive or delete puts away, and tells them once it succeeded (D-15)
 - Does not own: what follows from it (UserActionRequests)
 

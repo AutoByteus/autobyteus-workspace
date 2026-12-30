@@ -1,6 +1,7 @@
 import type { DelegationIndex } from "../agent-collaboration/delegation/delegation-index.js";
 import type { OrgContainerPort } from "../agent-collaboration/domain/org-container-port.js";
 import { sameRootExecutionIdentity } from "../agent-collaboration/execution/domain/root-execution-identity.js";
+import type { RemoteStartedRunRef } from "../agent-collaboration/execution/remote/remote-run-channel.js";
 import { runReferenceOf } from "../agent-collaboration/execution/task/task-execution-resource-port.js";
 import type { OpenUserActionRequest, UserActionRequests } from "./user-action-requests.js";
 
@@ -19,10 +20,9 @@ export type UserActionRequestsMessage = Readonly<{
 }>;
 
 /**
- * The open requests a window shows, derived from the stored ones and never stored itself (DS-002): a
- * request is left out while the Task of a run above it is closed, or while its agent is taken out of its Team or its
- * unit out of its Org. Whether a top-level run is listed at all is the run list's to say. It computes nothing while no
- * request is open.
+ * The open requests a window shows, derived from the stored ones (DS-002). Hide a request while its Task or
+ * an ancestor's is closed here or by the delegating node, or while the agent is outside its Team or the unit
+ * outside its Org. The run list decides which top-level runs have rows. No tree reads when no request is open.
  */
 export class UserActionRequestsFeed {
   private readonly listeners = new Set<(message: UserActionRequestsMessage) => void>();
@@ -36,13 +36,17 @@ export class UserActionRequestsFeed {
     requests: Pick<UserActionRequests, "open" | "onChange">;
     tree: Pick<DelegationIndex, "chainOf" | "parentOf" | "currentTaskOf" | "standingOf" | "subscribe" | "subscribeChildRows">;
     containers: Pick<OrgContainerPort, "containedInOf" | "placementsOf">;
+    closedDelegations: {
+      has(run: RemoteStartedRunRef): boolean;
+      onChange(listener: () => void): () => void;
+    };
   }>) {}
 
   /** Hears every change and computes the first list: called once the composition is complete, before a window connects. */
   start(): Promise<void> {
     const changed = (): void => { void this.changed(); };
-    const { requests, tree } = this.dependencies;
-    this.offs = [requests.onChange(changed), tree.subscribe(changed), tree.subscribeChildRows(changed)];
+    const { requests, tree, closedDelegations } = this.dependencies;
+    this.offs = [requests.onChange(changed), closedDelegations.onChange(changed), tree.subscribe(changed), tree.subscribeChildRows(changed)];
     return this.changed();
   }
 
@@ -103,10 +107,11 @@ export class UserActionRequestsFeed {
 
   /** The runs the request marks, or `null` while it is to be left out. */
   private async markedRunsOf(request: OpenUserActionRequest): Promise<readonly string[] | null> {
-    const { tree, containers } = this.dependencies;
+    const { tree, containers, closedDelegations } = this.dependencies;
     const ids = new Set([request.agentRunId]);
     let member = request.agentRunId;
     for (const link of tree.chainOf(request.run)) {
+      if (link.rootSubjectKind !== "agent_org" && closedDelegations.has({ kind: link.rootSubjectKind, runId: link.rootRunId })) return null;
       const execution = runReferenceOf(link);
       if (execution && tree.currentTaskOf(execution)?.open === false) return null;
       ids.add(link.rootRunId);

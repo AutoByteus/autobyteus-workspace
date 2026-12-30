@@ -711,9 +711,11 @@ through the same execution model and exact serialized address.
 A run that left the server's history is not a top-level row, even when this session still holds its context (it
 was deleted or archived from another window or client). `runHistoryRetiredRuns` holds the retired run ids, and the
 navigation projection builds top-level rows without them (`withoutRetiredRuns`): a run a history read listed is
-retired when a later read no longer lists it although it would have (agent history lists only the newest runs per
-agent, so a run that merely fell out of that window stays). A run listed again is shown again; runs no read has listed
-yet (drafts, runs created this session) keep their local rows.
+retired when a later read no longer lists it although it would have. The Workspaces window is the newest six per
+agent. Extra older waiting rows do not widen it. A missing older run may have been answered and simply fallen
+outside that window, so an open local row can stay. The independent request feed removes the hand and form on
+archive, even in that case. Runs view and the phone read all runs. A run listed again is shown again; runs no
+read has listed yet (drafts, runs created this session) keep their local rows.
 
 Delegated children are shown only in the global Workspaces/run-history tree,
 as ordinary rows. That tree composes stable history rows with pure
@@ -1483,14 +1485,18 @@ owns the UI policy:
   run count.
 - While the group is being archived its header is pending, and a second
   request is ignored.
-- One summary toast reports the result: "Archived N runs.", "Archived N runs.
-  M failed.", or "Archive failed. Try again.".
+- One toast reports the archive and failure counts, followed by each distinct
+  refusal reason once. If all runs were refused with reasons, the reasons
+  alone are the message. An unexplained failure shows "Archive failed. Try again.".
 
 The composable dispatches by group kind to `runHistoryStore`:
 
 - `archiveAgentRunGroup(workspaceRootPath, agentDefinitionId)` calls the
   server `archiveStoredAgentRunGroup` mutation, which selects the runs itself.
   If the server returns `activeRunIds`, the UI shows the same blocked toast.
+  Otherwise only `archivedRunIds` are cleaned up. The mutation requests
+  `failureReasons` for `failedRunIds` so the user can see which delegated
+  agent is still working.
 - `archiveTeamRuns(teamRunIds)` and `archiveAgentOrgRuns(orgRunIds)` reuse the
   per-run archive cores (mutation and local cleanup) for each listed root.
   After a successful Org archive, the open Org route is left.

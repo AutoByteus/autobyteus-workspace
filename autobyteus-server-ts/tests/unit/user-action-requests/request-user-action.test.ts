@@ -83,8 +83,8 @@ it("checks local files and computer access; refused calls leave the earlier requ
   await fs.writeFile(report, "Report");
   await ask(files(report));
   expect(await read()).toEqual(files(report));
-  requests.runDeleted({ rootSubjectKind: "agent", rootRunId: name });
-  await vi.waitFor(async () => expect(await read()).toBeNull());
+  await requests.runsPutAway([{ rootSubjectKind: "agent", rootRunId: name }]);
+  expect(await read()).toBeNull();
 });
 
 it("warns and skips only bad entries; a write failure cannot replace an open request", async () => {

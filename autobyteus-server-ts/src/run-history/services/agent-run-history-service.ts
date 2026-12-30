@@ -44,6 +44,8 @@ export interface ArchiveStoredAgentRunGroupResult {
   /** Non-empty means the group had running runs and nothing was archived. */
   activeRunIds: string[];
   failedRunIds: string[];
+  /** One refusal message per failed run, in the same order. */
+  failureReasons: string[];
 }
 
 /** The runs an agent waits for the user in: their rows are listed however old they are (autobyteus-1016). */
@@ -248,8 +250,8 @@ export class AgentRunHistoryService {
 
   /**
    * Archives every unarchived stored run of one agent in one workspace, including runs
-   * beyond the history listing cap. All-or-nothing: when any of those runs is active,
-   * nothing is archived and the active run IDs are returned.
+   * beyond the history listing cap. An active run blocks the group. Otherwise each
+   * archive passes its own delegated-work guard; a refusal leaves the others alone.
    */
   async archiveStoredAgentRunGroup(input: {
     workspaceRootPath: string;
@@ -270,13 +272,17 @@ export class AgentRunHistoryService {
       (runId) => this.statusProjectionService.getCatalogListStatusProjection(runId).isActive,
     );
     if (activeRunIds.length > 0) {
-      return { archivedRunIds: [], activeRunIds, failedRunIds: [] };
+      return { archivedRunIds: [], activeRunIds, failedRunIds: [], failureReasons: [] };
     }
 
-    const result: ArchiveStoredAgentRunGroupResult = { archivedRunIds: [], activeRunIds: [], failedRunIds: [] };
+    const result: ArchiveStoredAgentRunGroupResult = { archivedRunIds: [], activeRunIds: [], failedRunIds: [], failureReasons: [] };
     for (const runId of groupRunIds) {
-      const archived = await this.catalogService.archiveRun(runId);
-      (archived.success ? result.archivedRunIds : result.failedRunIds).push(runId);
+      const archived = await this.archiveStoredRun(runId);
+      if (archived.success) result.archivedRunIds.push(runId);
+      else {
+        result.failedRunIds.push(runId);
+        result.failureReasons.push(archived.message);
+      }
     }
     return result;
   }

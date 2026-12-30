@@ -2,13 +2,9 @@ import { defineStore } from 'pinia';
 import type { AgentContext } from '~/types/agent/AgentContext';
 import type { AgentTeamContext } from '~/types/agent/AgentTeamContext';
 import { normalizeRootPath } from '~/stores/runHistoryReadModel';
-import { useUserActionRequestsStore } from '~/stores/userActionRequestsStore';
 import type { RunHistoryWorkspaceGroup } from '~/stores/runHistoryTypes';
 
-/**
- * Where a run was listed. Agent history lists the newest runs per agent (`limitPerAgent`, or all when `null`) and every
- * older one that waits for the user (autobyteus-1016); team history lists all.
- */
+/** Where a run was listed. Team history lists all runs; agent history can have a window. */
 type ListedRun = Readonly<{ kind: 'agent'; groupKey: string; createdAt: string }> | Readonly<{ kind: 'team' }>;
 type AgentGroupWindow = Readonly<{ count: number; oldestCreatedAt: string }>;
 
@@ -22,7 +18,7 @@ const readListing = (groups: readonly RunHistoryWorkspaceGroup[], limitPerAgent:
     for (const agent of workspace.agentDefinitions) {
       const groupKey = agentGroupKey(workspace.workspaceRootPath, agent.agentDefinitionId);
       for (const run of agent.runs) runs.set(run.runId, { kind: 'agent', groupKey, createdAt: run.createdAt });
-      // The window is the newest `limitPerAgent` runs only: an older run listed because it waits does not widen it.
+      // The window is the newest `limitPerAgent` runs only: extra older rows do not widen it.
       const newestFirst = agent.runs.map((run) => run.createdAt).sort((a, b) => b.localeCompare(a));
       const window = limitPerAgent === null ? newestFirst : newestFirst.slice(0, Math.max(limitPerAgent, 1));
       windows.set(groupKey, { count: window.length, oldestCreatedAt: window.at(-1) ?? '' });
@@ -36,9 +32,8 @@ const readListing = (groups: readonly RunHistoryWorkspaceGroup[], limitPerAgent:
 
 /**
  * A run absent from a read has left the history only if the read would have listed it: every team run is listed, and
- * every agent run when the read had no window (`null`); with a window, an agent run is listed only while it is among
- * the newest `limitPerAgent` runs of its agent (it may just have fallen out of that window, as when the window shrinks
- * from `null` to 6 on a view change), or waits for the user (`retiredRunIds` answers that one).
+ * every agent run when the read had no window (`null`). With a window, only the newest `limitPerAgent` runs are
+ * guaranteed to be listed. An older run may just have fallen out of the window, e.g. on switching views.
  */
 const leftHistory = (run: ListedRun, windows: ReadonlyMap<string, AgentGroupWindow>, limitPerAgent: number | null): boolean => {
   if (run.kind === 'team' || limitPerAgent === null) return true;
@@ -57,29 +52,19 @@ export const useRunHistoryRetiredRunsStore = defineStore('runHistoryRetiredRuns'
     departedRunIds: {} as Record<string, true>,
     /** Every run a read has listed and that has not left the history since. */
     listedRuns: {} as Record<string, ListedRun>,
-    /** Listed runs the last read lacked although they have not left the history, as far as that read tells. */
-    lackedRunIds: {} as Record<string, true>,
   }),
   getters: {
-    /**
-     * The departed runs, and the lacked runs that wait now: a read lists a waiting run whatever its age, so one it lacked
-     * has left the history. Not stored: the read and the list of requests arrive apart (autobyteus-1016).
-     */
-    retiredRunIds: (state): ReadonlySet<string> => {
-      const waiting = useUserActionRequestsStore().waitingRunIds;
-      return new Set([...Object.keys(state.departedRunIds), ...Object.keys(state.lackedRunIds).filter((runId) => waiting.has(runId))]);
-    },
+    retiredRunIds: (state): ReadonlySet<string> => new Set(Object.keys(state.departedRunIds)),
   },
   actions: {
     reconcileHistoryRead(groups: readonly RunHistoryWorkspaceGroup[], limitPerAgent: number | null): void {
       const { runs, windows } = readListing(groups, limitPerAgent);
       const departed = { ...this.departedRunIds };
       const listed: Record<string, ListedRun> = {};
-      const lacked: Record<string, true> = {};
       for (const [runId, run] of Object.entries(this.listedRuns)) {
         if (runs.has(runId)) continue;
         if (leftHistory(run, windows, limitPerAgent)) departed[runId] = true;
-        else { listed[runId] = run; lacked[runId] = true; }
+        else listed[runId] = run;
       }
       for (const [runId, run] of runs) {
         listed[runId] = run;
@@ -87,7 +72,6 @@ export const useRunHistoryRetiredRunsStore = defineStore('runHistoryRetiredRuns'
       }
       this.listedRuns = listed;
       this.departedRunIds = departed;
-      this.lackedRunIds = lacked;
     },
   },
 });

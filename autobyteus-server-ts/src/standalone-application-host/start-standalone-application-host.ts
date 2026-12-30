@@ -302,6 +302,7 @@ export const startStandaloneApplicationHost = async (
         remoteChannel: () => null,
         peerDiscovery: () => REMOTE_COLLABORATION_OFF_DISCOVERY,
         receivedFiles: files.receivedFiles, applicationHost,
+        runsPutAway: async () => {}, // Application agents cannot ask the user.
       });
     collaboration = await composeCollaboration({ appDataDir: processResources.appConfig.getAppDataDir(),
       memoryDir: processResources.appConfig.getMemoryDir(), taskSide, runs: processRunSupervisor,

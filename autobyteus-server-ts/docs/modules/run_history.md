@@ -407,13 +407,14 @@ sees. The server, not the client, owns that selection.
 - All or nothing for running runs: if any selected run is active according to
   the catalog status projection, the call archives nothing and returns those
   ids in `activeRunIds`.
-- Otherwise each run is archived in turn through the same per-run
-  `catalogService.archiveRun`, so the per-run archive semantics above apply. A
-  run that fails, for example because it became active after the check, is
-  returned in `failedRunIds`; the others are still archived.
-- The result is `{ archivedRunIds, activeRunIds, failedRunIds }`. Archived rows
-  and run folders stay on disk. A repeated call on an already archived group
-  is a no-op.
+- Otherwise the service calls `archiveStoredRun` for each run. Its guard
+  refuses the archive if a direct delegate on an open Task is still working.
+  The refusal names that delegate. The remaining runs are still tried.
+- The result is `{ archivedRunIds, activeRunIds, failedRunIds, failureReasons }`.
+  Each entry in `failureReasons` is the message for the corresponding ID in
+  `failedRunIds`, in the same order. Both arrays are empty when none failed
+  or active runs blocked the group. Archived rows and run folders stay on
+  disk. A repeated call on an already archived group is a no-op.
 
 Team and AgentOrg listings are not capped, so their group archive needs no
 server mutation. The web client archives the listed root ids one at a time
@@ -1217,6 +1218,12 @@ therefore agree. This replaced the history poll `runCollaborationStatuses` and i
 The node stores `{ requests: [{ requestId, agentRunId, run, request }] }` atomically under
 `user-action-requests/open-requests.json` in its data directory. `run` is the execution root;
 `request` is the validated tool input. No file means no open requests. Invalid entries are skipped with a warning.
-Stopping or restarting is not an answer; deleting a root removes its requests. The IDs of already queued user
-messages are held in memory only. History reads include older waiting runs in addition to the newest window.
-The node's waiting list projects the asking agent and its enclosing runs, not request content.
+Stopping or restarting is not an answer. The IDs of already queued user messages are held in memory only.
+After a successful archive, `DelegatedWorkGuard` tells the owner to end requests in the run and its entire
+local delegation subtree. An Org also guards each unit. A successful delete ends only the deleted run's
+requests: its delegates can now be listed separately. A failed or refused operation ends no requests.
+
+The node's waiting list projects the asking agent and its enclosing runs, not request content. Closing a
+Task here or on its delegating node hides requests in that branch without ending them. The feed follows
+`ClosedDelegations` as well as the local tree, so reopening the Task restores the outstanding requests.
+History reads include older waiting runs in addition to the newest window.

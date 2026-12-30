@@ -239,9 +239,9 @@ export const buildStudioServer = async (input: {
     const closedDelegations = ClosedDelegations.inAppDataDir(input.appConfig.getAppDataDir());
     await closedDelegations.load();
     const requests = await UserActionRequests.load(input.appConfig.getAppDataDir());
-    const waitingRuns = new UserActionRequestsFeed({ requests, tree: taskSide.tree, containers: taskSide.containers });
+    const waitingRuns = new UserActionRequestsFeed({ requests, closedDelegations, tree: taskSide.tree, containers: taskSide.containers });
     // A committed run delete tells the episodic catalogs, and leaves the closed record (ARCH-REV-004 note 1).
-    const deletedRuns = { runDeleted: (root: RootExecutionIdentity) => { currentEpisodicCatalog.runDeleted(root); closedDelegations.runDeleted(root); requests.runDeleted(root); } };
+    const deletedRuns = { runDeleted: (root: RootExecutionIdentity) => { currentEpisodicCatalog.runDeleted(root); closedDelegations.runDeleted(root); } };
     // Before the notice sources, which subscribe to them; loaded where the extensions are composed, below.
     const agentKits = composeExtensionAgentKits();
     releaseAgentKits = agentKits.release;
@@ -288,6 +288,7 @@ export const buildStudioServer = async (input: {
       runtimeSwitching: { memory: new RuntimeSwitchRecorder() },
       remoteChannel: remote.channel, peerDiscovery: remote.discovery,
       receivedFiles: files.receivedFiles, applicationHost: applicationRuns,
+      runsPutAway: runs => requests.runsPutAway(runs),
     });
     // One root resolution for inbound remote messages and restart resume (autobyteus-285 D5).
     const rootResolver = createCollaborationRootResolver({ standaloneRoots: getStandaloneAgentRunRootManager(),
