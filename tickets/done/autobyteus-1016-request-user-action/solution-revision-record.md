@@ -239,3 +239,9 @@
 - Intended behavior changed: No
 - Remaining gaps: none for the user
 - Next action: API/E2E runs it in its next round (`handoffs/evidence-decision-019.md`)
+
+### Receipt (2026-12-30)
+
+`Terminal`. Checked by the Solution Designer against DR-001: the merge faac764019 and the records a1568251ea are in `origin/personal`; the merged code tells `runsPutAway` from the guard, with the runs
+below an archived one, and `lackedRunIds` is gone; `MSP-1016-10` passes for delete and archive, `MSP-1016-13` shows the reason of a refused run; the live measurement (`API-10-final.md`) is 20, 21 and 21 of 21
+wanted and 0 of 9 unwanted per runtime. The worktree and branches are gone. Not released. FU-001 to FU-005 went to the Project Task Manager with the result.
