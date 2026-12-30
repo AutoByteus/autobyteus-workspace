@@ -7,3 +7,17 @@ M6 folder without applications/ passes | ['Tests  2 failed | 126 passed | 3 skip
 M7 a missing folder is not named | ['Tests  1 failed | 127 passed | 3 skipped (131)'] | ['names a folder that is gone, and one that holds no applications folder 8ms']
 M8 replace does nothing | ['Tests  1 failed | 127 passed | 3 skipped (131)'] | ['replaces an installed folder by taking its package from the folder again 9ms']
 M9 broken folder is reloaded | ['Tests  2 failed | 126 passed | 3 skipped (131)'] | ['gives local-import source mutation and rollback to the catalog transition owner 12ms', 'refuses an installed folder whose application is broken, with nothing replaced 8ms']
+
+Round 2 (SR-003), unit tests of the transition and of the import path
+== M10 a removal does not ask for stored applications
+ FAIL  tests/unit/application-orchestration/application-catalog-transition-service.test.ts > ApplicationCatalogTransitionService > a removal also forgets the package's stored applications the live catalog does not list; a reload keeps them
+      Tests  1 failed | 44 passed | 3 skipped (48)
+== M11 every kind asks for stored applications
+ FAIL  tests/unit/application-orchestration/application-catalog-transition-service.test.ts > ApplicationCatalogTransitionService > a removal also forgets the package's stored applications the live catalog does not list; a reload keeps them
+      Tests  1 failed | 44 passed | 3 skipped (48)
+== M12 stored applications of every package
+ FAIL  tests/unit/application-orchestration/application-catalog-transition-service.test.ts > ApplicationCatalogTransitionService > a removal also forgets the package's stored applications the live catalog does not list; a reload keeps them
+      Tests  1 failed | 44 passed | 3 skipped (48)
+== M13 a missing applications folder is a plain Error
+ FAIL  tests/unit/application-packages/application-import-path.test.ts > requireApplicationPackageFolder > names a folder that is gone, and one that holds no applications folder
+      Tests  1 failed | 44 passed | 3 skipped (48)

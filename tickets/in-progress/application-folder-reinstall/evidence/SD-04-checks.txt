@@ -19,3 +19,14 @@ Cycles:
   autobyteus-server-ts/src: files 2275; depth 1 87/708/61; depth 2 318/2088/105 -> 318/2089/105; depth 3 374/2516/122 -> 374/2517/122
   total pairs: depth 1 75; depth 2 217; depth 3 248
 result: no new reciprocal folder pair (exit 0)
+
+SD-04, round 2 (SR-003, after ARCH-REV-001): the revised SD-01, built, same environment
+Server: tests/unit/{application-packages,application-orchestration,application-bundles,application-platform,application-storage,api} tests/integration/{application-packages,application-configuration,application-backend} tests/e2e/applications, the container suite, tests/architecture
+ Test Files  204 passed | 4 skipped (208)
+      Tests  1397 passed | 22 skipped (1419)
+Typecheck: production errors 0; test-file errors 711 in 242 files (baseline); PASS
+Cycles (check.mjs --ticket): 75/217/248, 0 new pairs; one new edge inside the existing group, application-orchestration/services -> application-bundles/utils (disposition in design-spec.md)
+Web: not rerun, no web file changed since round 1
+
+The reviewer's one failure, application-update-reaches-agents.e2e.test.ts (ORPHANED after a restart): not seen again.
+ passed in the run above, 6 of 6 repeats together with tests/e2e/applications/app-catalog, and 5 of 5 alone with 20 busy processes on 10 cores (about 160 s each)

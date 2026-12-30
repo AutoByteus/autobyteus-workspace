@@ -122,25 +122,88 @@ index e985f8cba8..190b9c55e7 100644
    }
  
    async getApplicationOwnedAgentSourceById(
+diff --git a/autobyteus-server-ts/src/application-orchestration/domain/application-catalog-transition-plan.ts b/autobyteus-server-ts/src/application-orchestration/domain/application-catalog-transition-plan.ts
+index 11b5b57c77..0d29535c40 100644
+--- a/autobyteus-server-ts/src/application-orchestration/domain/application-catalog-transition-plan.ts
++++ b/autobyteus-server-ts/src/application-orchestration/domain/application-catalog-transition-plan.ts
+@@ -9,7 +9,7 @@ export type ApplicationCatalogTransitionPlan = Readonly<{
+   removedApplicationIds: readonly string[];
+   addedApplicationIds: readonly string[];
+   /**
+-   * Gone applications: old applications, valid or invalid, that the candidate has neither as a valid application nor
++   * Gone applications: old applications, valid or unlisted, that the candidate has neither as a valid application nor
+    * as an invalid-manifest diagnostic (GLOSSARY "Gone application"). An application whose manifest only became invalid
+    * is not gone.
+    */
+@@ -18,8 +18,11 @@ export type ApplicationCatalogTransitionPlan = Readonly<{
+ 
+ export const buildApplicationCatalogTransitionPlan = (input: Readonly<{
+   oldApplicationIds: Iterable<string>;
+-  /** The live catalog's invalid-manifest diagnostics of the same package (or application). */
+-  oldInvalidApplicationIds: Iterable<string>;
++  /**
++   * The other known applications of the same package (or application), which the live catalog does not list as valid:
++   * its invalid-manifest diagnostics, and for a removal the stored ones too.
++   */
++  oldUnlistedApplicationIds: Iterable<string>;
+   candidate: ApplicationBundleCatalogCandidate;
+ }>): ApplicationCatalogTransitionPlan => {
+   const oldApplicationIds = [...new Set(input.oldApplicationIds)].sort();
+@@ -29,7 +32,7 @@ export const buildApplicationCatalogTransitionPlan = (input: Readonly<{
+   const oldSet = new Set(oldApplicationIds);
+   const currentSet = new Set(currentApplicationIds);
+   const candidateInvalidSet = new Set(input.candidate.diagnostics.map((diagnostic) => diagnostic.applicationId));
+-  const everyOldApplicationId = [...new Set([...oldApplicationIds, ...input.oldInvalidApplicationIds])].sort();
++  const everyOldApplicationId = [...new Set([...oldApplicationIds, ...input.oldUnlistedApplicationIds])].sort();
+   return Object.freeze({
+     oldApplicationIds: Object.freeze(oldApplicationIds),
+     currentApplicationIds: Object.freeze(currentApplicationIds),
 diff --git a/autobyteus-server-ts/src/application-orchestration/services/application-catalog-transition-service.ts b/autobyteus-server-ts/src/application-orchestration/services/application-catalog-transition-service.ts
-index 76d09acf8a..c5e95b0640 100644
+index 76d09acf8a..4f1954113e 100644
 --- a/autobyteus-server-ts/src/application-orchestration/services/application-catalog-transition-service.ts
 +++ b/autobyteus-server-ts/src/application-orchestration/services/application-catalog-transition-service.ts
-@@ -78,8 +78,12 @@ export class ApplicationCatalogTransitionService {
+@@ -6,6 +6,7 @@ import type {
+   ApplicationCatalogDiagnostic,
+   ApplicationCatalogSnapshot,
+ } from "../../application-bundles/domain/application-catalog-snapshot.js";
++import { parseCanonicalApplicationId } from "../../application-bundles/utils/application-bundle-identity.js";
+ import type { ApplicationAgentToolCatalog } from "../../application-agent-tools/services/application-agent-tool-catalog.js";
+ import type { ApplicationConfigurationService } from "../../application-platform/configuration/application-configuration-service.js";
+ import type { ApplicationCatalogReconciliationService } from "../../application-platform/runtime/application-catalog-reconciliation-service.js";
+@@ -60,7 +61,7 @@ export class ApplicationCatalogTransitionService {
+     availabilityService: ApplicationAvailabilityService;
+     storageLifecycleService: Pick<
+       ApplicationStorageLifecycleService,
+-      "ensureWorkingDirectoriesPrepared"
++      "ensureWorkingDirectoriesPrepared" | "listApplicationIds"
+     >;
+     /** Gone applications lose their configuration secrets after a committed transition (autobyteus-37, autobyteus-39). */
+     configuration: Pick<ApplicationConfigurationService, "removeSecretsOfGoneApplications">;
+@@ -78,8 +79,12 @@ export class ApplicationCatalogTransitionService {
      return this.runExclusive(async () => {
        const normalizedApplicationId = applicationId.trim();
        if (!normalizedApplicationId) throw new Error("applicationId is required.");
+-      const oldInvalidApplicationIds = invalidApplicationIdsOf(
+-        await this.dependencies.bundleService.getCatalogSnapshot(),
 +      const liveSnapshot = await this.dependencies.bundleService.getCatalogSnapshot();
 +      const packageId = liveSnapshot.applications.find((application) => application.id === normalizedApplicationId)?.packageId
 +        ?? liveSnapshot.diagnostics.find((diagnostic) => diagnostic.applicationId === normalizedApplicationId)?.packageId;
 +      if (packageId) await this.dependencies.bundleService.requirePackageFolder(packageId);
-       const oldInvalidApplicationIds = invalidApplicationIdsOf(
--        await this.dependencies.bundleService.getCatalogSnapshot(),
++      const oldUnlistedApplicationIds = invalidApplicationIdsOf(
 +        liveSnapshot,
          (diagnostic) => diagnostic.applicationId === normalizedApplicationId,
        );
        let token: ApplicationReentryParticipantToken;
-@@ -115,6 +119,8 @@ export class ApplicationCatalogTransitionService {
+@@ -97,7 +102,7 @@ export class ApplicationCatalogTransitionService {
+       try {
+         const candidate = await this.dependencies.bundleService
+           .stageApplicationCatalog(normalizedApplicationId);
+-        const plan = await this.commitAndRecover(token, candidate, oldInvalidApplicationIds, {
++        const plan = await this.commitAndRecover(token, candidate, oldUnlistedApplicationIds, {
+           recoverPreviouslyInactive: true,
+         });
+         // Only after a committed reload: an application deleted from its package loses its secrets and its link trust
+@@ -115,14 +120,17 @@ export class ApplicationCatalogTransitionService {
    ): Promise<T> {
      const packageId = mutation.packageId.trim();
      if (!packageId) throw new Error("packageId is required.");
@@ -149,6 +212,62 @@ index 76d09acf8a..c5e95b0640 100644
      const liveSnapshot = await this.dependencies.bundleService.getCatalogSnapshot();
      const oldApplicationIds = liveSnapshot.applications
        .filter((application) => application.packageId === packageId)
+       .map((application) => application.id);
+-    const oldInvalidApplicationIds = invalidApplicationIdsOf(
+-      liveSnapshot,
+-      (diagnostic) => diagnostic.packageId === packageId,
+-    );
++    const oldUnlistedApplicationIds = [
++      ...invalidApplicationIdsOf(liveSnapshot, (diagnostic) => diagnostic.packageId === packageId),
++      // The catalog lists no application of a package whose folder was gone when the node started.
++      ...(mutation.kind === "remove" ? this.storedApplicationIdsOf(packageId) : []),
++    ];
+     // A replacement first stops each running application of the package. Before the preparation, which quarantines
+     // on failure: a stop that fails refuses the change with nothing replaced, and the application is as Stop left it.
+     if (mutation.kind === "update" || mutation.kind === "reload") {
+@@ -145,13 +153,13 @@ export class ApplicationCatalogTransitionService {
+     try {
+       appliedValue = await mutation.applyBeforeStage();
+       const candidate = await this.dependencies.bundleService.stagePackageCatalog(packageId);
+-      committedPlan = await this.commitAndRecover(token, candidate, oldInvalidApplicationIds);
++      committedPlan = await this.commitAndRecover(token, candidate, oldUnlistedApplicationIds);
+     } catch (cause) {
+       try {
+         await mutation.rollbackSource(appliedValue, cause);
+         const restored = await this.dependencies.bundleService.stagePackageCatalog(packageId);
+         // The restoring commit's plan is never used for the clean-up: a rolled-back transition removes nothing.
+-        await this.commitAndRecover(token, restored, oldInvalidApplicationIds);
++        await this.commitAndRecover(token, restored, oldUnlistedApplicationIds);
+       } catch (rollbackError) {
+         await this.dependencies.reentryService.quarantineParticipants(token, rollbackError);
+         throw new AggregateError(
+@@ -169,6 +177,11 @@ export class ApplicationCatalogTransitionService {
+     return appliedValue as T;
+   }
+ 
++  private storedApplicationIdsOf(packageId: string): readonly string[] {
++    return this.dependencies.storageLifecycleService.listApplicationIds()
++      .filter((applicationId) => parseCanonicalApplicationId(applicationId)?.packageId === packageId);
++  }
++
+   /**
+    * What a committed catalog no longer lists loses its secrets, its link trust and its computers. Never throws after the
+    * commit.
+@@ -191,12 +204,12 @@ export class ApplicationCatalogTransitionService {
+   private async commitAndRecover(
+     token: ApplicationReentryParticipantToken,
+     candidate: ApplicationBundleCatalogCandidate,
+-    oldInvalidApplicationIds: readonly string[],
++    oldUnlistedApplicationIds: readonly string[],
+     recoveryOptions: Readonly<{ recoverPreviouslyInactive?: boolean }> = {},
+   ): Promise<ApplicationCatalogTransitionPlan> {
+     const transitionPlan = buildApplicationCatalogTransitionPlan({
+       oldApplicationIds: token.participants.map((participant) => participant.applicationId),
+-      oldInvalidApplicationIds,
++      oldUnlistedApplicationIds,
+       candidate,
+     });
+     const bundlePlan = this.dependencies.bundleService.prepareCatalogSlice(candidate);
 diff --git a/autobyteus-server-ts/src/application-packages/application-package-error.ts b/autobyteus-server-ts/src/application-packages/application-package-error.ts
 index 893848edea..d1fe8e62f0 100644
 --- a/autobyteus-server-ts/src/application-packages/application-package-error.ts
@@ -356,20 +475,30 @@ index 6b58132751..4d2ebe9462 100644
  };
  
 diff --git a/autobyteus-server-ts/src/application-packages/utils/application-package-root-summary.ts b/autobyteus-server-ts/src/application-packages/utils/application-package-root-summary.ts
-index e45aea2a2f..2924568e48 100644
+index e45aea2a2f..61ea9d4cb5 100644
 --- a/autobyteus-server-ts/src/application-packages/utils/application-package-root-summary.ts
 +++ b/autobyteus-server-ts/src/application-packages/utils/application-package-root-summary.ts
-@@ -30,7 +30,7 @@ const countApplicationsIn = (directoryPath: string): number => {
+@@ -1,5 +1,6 @@
+ import fs from "node:fs";
+ import path from "node:path";
++import { ApplicationPackageError } from "../application-package-error.js";
+ import type { ApplicationPackageSummary } from "../types.js";
+ 
+ const countApplicationsIn = (directoryPath: string): number => {
+@@ -30,7 +31,10 @@ const countApplicationsIn = (directoryPath: string): number => {
  export const validateApplicationPackageRoot = (packageRoot: string): void => {
    const applicationsDir = path.join(packageRoot, "applications");
    if (!fs.existsSync(applicationsDir) || !fs.statSync(applicationsDir).isDirectory()) {
 -    throw new Error("This folder is not an application package: it has no 'applications' folder.");
-+    throw new Error(`${packageRoot} is not an application package: it has no 'applications' folder.`);
++    throw new ApplicationPackageError(
++      "APPLICATION_PACKAGE_REFUSED",
++      `${packageRoot} is not an application package: it has no 'applications' folder.`,
++    );
    }
  };
  
 diff --git a/autobyteus-server-ts/tests/e2e/applications/app-catalog/application-listing-lifecycle.e2e.test.ts b/autobyteus-server-ts/tests/e2e/applications/app-catalog/application-listing-lifecycle.e2e.test.ts
-index 5e1a98d124..0a20875296 100644
+index 5e1a98d124..0162c17007 100644
 --- a/autobyteus-server-ts/tests/e2e/applications/app-catalog/application-listing-lifecycle.e2e.test.ts
 +++ b/autobyteus-server-ts/tests/e2e/applications/app-catalog/application-listing-lifecycle.e2e.test.ts
 @@ -26,6 +26,10 @@
@@ -383,7 +512,7 @@ index 5e1a98d124..0a20875296 100644
   * Boundary: the built server on test-owned roots, loopback only; no model, no account, no real key. Values are dummy.
   *
   * Prerequisites: `pnpm -C autobyteus-server-ts build` for the current worktree.
-@@ -341,6 +345,70 @@ describe("application listing: owner gate, data, restart, busy, refusals, offlin
+@@ -341,6 +345,88 @@ describe("application listing: owner gate, data, restart, busy, refusals, offlin
      expect(studio.output).not.toContain("github.com/acme/app");
    }, 180_000);
  
@@ -449,6 +578,24 @@ index 5e1a98d124..0a20875296 100644
 +    await kept(["greeting", "apiKey"]);
 +    expect((await reload()).errors).toBeUndefined();
 +    await kept(["greeting", "apiKey"]);
++
++    // Without `applications/`, the single-application reload answers as for a missing folder.
++    const applicationId = (await studio.applicationId("folder-app"))!;
++    const applications = path.join(folder, "applications");
++    fs.renameSync(applications, `${applications}-moved`);
++    expect(await studio.rest("POST", `/applications/${encodeURIComponent(applicationId)}/backend/reload`)).toMatchObject({
++      status: 409, body: { code: "APPLICATION_PACKAGE_REFUSED", detail: `${folder} is not an application package: it has no 'applications' folder.` },
++    });
++    fs.renameSync(`${applications}-moved`, applications);
++    await kept(["greeting", "apiKey"]);
++
++    // The node starts without the folder, so the application is not in its catalog; Remove still takes the secret.
++    fs.renameSync(folder, `${folder}-moved`);
++    await studio.restart();
++    expect((await reload()).errors?.[0]?.message).toBe(`There is no file or folder at ${folder} on this node.`);
++    expect(studio.vaultEntryIds()).toHaveLength(1);
++    expect((await studio.removePackage(packageId)).errors).toBeUndefined();
++    expect(studio.vaultEntryIds()).toEqual([]);
 +  }, 300_000);
 +
    it("API-46-16 shows and opens installed applications and installs from a folder and a file when the list cannot be reached or never answers (AC-006, QR-002, QR-003)", async () => {
@@ -535,7 +682,7 @@ index 0000000000..634de8bc01
 +
 +fs.existsSync = (path) => path !== CONTAINER_MARKER && existsSync(path);
 diff --git a/autobyteus-server-ts/tests/integration/application-configuration/application-catalog-transition-secrets.integration.test.ts b/autobyteus-server-ts/tests/integration/application-configuration/application-catalog-transition-secrets.integration.test.ts
-index 38640af209..94c2b04368 100644
+index 38640af209..f012e3ce53 100644
 --- a/autobyteus-server-ts/tests/integration/application-configuration/application-catalog-transition-secrets.integration.test.ts
 +++ b/autobyteus-server-ts/tests/integration/application-configuration/application-catalog-transition-secrets.integration.test.ts
 @@ -31,7 +31,6 @@ import { SecretVaultBootstrap } from "../../../src/secret-management/bootstrap/s
@@ -562,6 +709,15 @@ index 38640af209..94c2b04368 100644
        stagePackageCatalog: async () => {
          if (failure.stage) { const error = failure.stage; failure.stage = undefined; throw error; }
          return candidateOf({ kind: "package" });
+@@ -136,7 +135,7 @@ describe("catalog transitions remove the secrets of gone applications only (real
+       getSetupRequiredDetail: () => null,
+     },
+     availabilityService: { getAvailability: async (applicationId: string) => ({ applicationId, state: "ACTIVE", detail: null, updatedAt: "now" }) },
+-    storageLifecycleService: { ensureWorkingDirectoriesPrepared: async () => ({}) },
++    storageLifecycleService: { ensureWorkingDirectoriesPrepared: async () => ({}), listApplicationIds: () => [] },
+     linkTrust: { forgetApplications: () => undefined },
+     computers: { removeAll: async () => [] },
+   } as never);
 @@ -183,7 +182,6 @@ describe("catalog transitions remove the secrets of gone applications only (real
        appConfig: { getAppDataDir: () => dir },
        applicationBundleService: { getApplicationById: applicationById } as never,
@@ -596,11 +752,39 @@ index e20bd7f082..4c3cd3f50c 100644
            },
            getEntryHtmlRelativePath: async (applicationId: string) =>
              (applicationId === APP_A || applicationId === APP_B ? "ui/index.html" : null),
+diff --git a/autobyteus-server-ts/tests/unit/application-orchestration/application-catalog-transition-plan.test.ts b/autobyteus-server-ts/tests/unit/application-orchestration/application-catalog-transition-plan.test.ts
+index 4d6346bc4b..44d0b6075f 100644
+--- a/autobyteus-server-ts/tests/unit/application-orchestration/application-catalog-transition-plan.test.ts
++++ b/autobyteus-server-ts/tests/unit/application-orchestration/application-catalog-transition-plan.test.ts
+@@ -11,7 +11,7 @@ const candidate = (applications: string[], invalid: string[] = []) => ({
+ });
+ 
+ const goneOf = (oldValid: string[], oldInvalid: string[], next: ReturnType<typeof candidate>) =>
+-  buildApplicationCatalogTransitionPlan({ oldApplicationIds: oldValid, oldInvalidApplicationIds: oldInvalid, candidate: next })
++  buildApplicationCatalogTransitionPlan({ oldApplicationIds: oldValid, oldUnlistedApplicationIds: oldInvalid, candidate: next })
+     .goneApplicationIds;
+ 
+ describe("application catalog transition plan: gone applications (autobyteus-39 DEC-005)", () => {
+@@ -20,7 +20,7 @@ describe("application catalog transition plan: gone applications (autobyteus-39
+   });
+ 
+   it("a reload that makes A invalid: nothing is gone, though A is no longer valid", () => {
+-    const plan = buildApplicationCatalogTransitionPlan({ oldApplicationIds: ["A", "B"], oldInvalidApplicationIds: [], candidate: candidate(["B"], ["A"]) });
++    const plan = buildApplicationCatalogTransitionPlan({ oldApplicationIds: ["A", "B"], oldUnlistedApplicationIds: [], candidate: candidate(["B"], ["A"]) });
+     expect(plan.goneApplicationIds).toEqual([]);
+     expect(plan.removedApplicationIds).toEqual(["A"]);
+   });
 diff --git a/autobyteus-server-ts/tests/unit/application-orchestration/application-catalog-transition-service.test.ts b/autobyteus-server-ts/tests/unit/application-orchestration/application-catalog-transition-service.test.ts
-index 6e088691c6..55cb07edbf 100644
+index 6e088691c6..b7eea233c4 100644
 --- a/autobyteus-server-ts/tests/unit/application-orchestration/application-catalog-transition-service.test.ts
 +++ b/autobyteus-server-ts/tests/unit/application-orchestration/application-catalog-transition-service.test.ts
-@@ -63,6 +63,7 @@ const buildHarness = (input: {
+@@ -1,4 +1,5 @@
+ import { describe, expect, it, vi } from "vitest";
++import { buildCanonicalApplicationId } from "../../../src/application-bundles/utils/application-bundle-identity.js";
+ import { ApplicationCatalogTransitionService } from "../../../src/application-orchestration/services/application-catalog-transition-service.js";
+ 
+ const deferred = <T>() => {
+@@ -63,6 +64,7 @@ const buildHarness = (input: {
        order.push(snapshotCount === 1 ? "snapshot.live" : "snapshot.committed");
        return { applications: oldApplications, diagnostics: input.oldDiagnostics ?? [], refreshedAt: "now" };
      }),
@@ -608,7 +792,15 @@ index 6e088691c6..55cb07edbf 100644
      stagePackageCatalog: vi.fn(input.stagePackage ?? (async () => {
        order.push("stage.package");
        return input.packageCandidate ?? candidate([]);
-@@ -237,6 +238,28 @@ describe("ApplicationCatalogTransitionService", () => {
+@@ -89,6 +91,7 @@ const buildHarness = (input: {
+     getSetupRequiredDetail: vi.fn((_applicationId: string): string | null => null),
+   };
+   const storageLifecycleService = {
++    listApplicationIds: vi.fn((): string[] => []),
+     ensureWorkingDirectoriesPrepared: vi.fn(async (applicationId: string) => {
+       order.push(`runtime:${applicationId}`);
+       return {} as never;
+@@ -237,6 +240,28 @@ describe("ApplicationCatalogTransitionService", () => {
      expect(harness.reentryService.quarantineParticipants).not.toHaveBeenCalled();
    });
  
@@ -637,6 +829,31 @@ index 6e088691c6..55cb07edbf 100644
    it("serializes concurrent package transitions while ordinary work remains outside its mutex", async () => {
      const firstApply = deferred<void>();
      const harness = buildHarness({ oldApplications: [] });
+@@ -469,6 +494,24 @@ describe("ApplicationCatalogTransitionService", () => {
+     expect(harness.configuration.removeSecretsOfGoneApplications).toHaveBeenCalledExactlyOnceWith(["app-a", "app-b"]);
+   });
+ 
++  it("a removal also forgets the package's stored applications the live catalog does not list; a reload keeps them", async () => {
++    const storedOf = (packageId: string) => buildCanonicalApplicationId(packageId, "app-a");
++    const harness = buildHarness({ oldApplications: [], packageCandidate: candidate([]) });
++    harness.storageLifecycleService.listApplicationIds.mockReturnValue([storedOf("pkg-a"), storedOf("pkg-other")]);
++    const run = (kind: "reload" | "remove") => harness.service.runPackageTransition({
++      kind,
++      packageId: "pkg-a",
++      applyBeforeStage: async () => undefined,
++      rollbackSource: async () => undefined,
++    });
++
++    await run("reload");
++    expect(harness.configuration.removeSecretsOfGoneApplications).toHaveBeenLastCalledWith([]);
++    await run("remove");
++    expect(harness.configuration.removeSecretsOfGoneApplications).toHaveBeenLastCalledWith([storedOf("pkg-a")]);
++    expect(harness.linkTrust.forgetApplications).toHaveBeenLastCalledWith([storedOf("pkg-a")]);
++  });
++
+   it("keeps the secrets when a removal is rolled back after a readiness failure (after the commit)", async () => {
+     const harness = buildHarness({ packageCandidate: candidate([]) });
+     const failure = new Error("readiness failed");
 diff --git a/autobyteus-server-ts/tests/unit/application-orchestration/application-execution-event-journal-recovery.test.ts b/autobyteus-server-ts/tests/unit/application-orchestration/application-execution-event-journal-recovery.test.ts
 index 64d1845616..b1b4e83e48 100644
 --- a/autobyteus-server-ts/tests/unit/application-orchestration/application-execution-event-journal-recovery.test.ts
@@ -650,7 +867,7 @@ index 64d1845616..b1b4e83e48 100644
            owner: {},
            scope: { kind: "application", applicationId: APPLICATION_ID, packageId: "local-package" },
 diff --git a/autobyteus-server-ts/tests/unit/application-packages/application-import-path.test.ts b/autobyteus-server-ts/tests/unit/application-packages/application-import-path.test.ts
-index e9cd722a2e..9d9539d987 100644
+index e9cd722a2e..207f2e6860 100644
 --- a/autobyteus-server-ts/tests/unit/application-packages/application-import-path.test.ts
 +++ b/autobyteus-server-ts/tests/unit/application-packages/application-import-path.test.ts
 @@ -9,7 +9,7 @@ import os from "node:os";
@@ -669,7 +886,7 @@ index e9cd722a2e..9d9539d987 100644
 +
 +describe("requireApplicationPackageFolder", () => {
 +  const refusalOf = (folderPath: string, message: string) =>
-+    expect(requireApplicationPackageFolder(folderPath)).rejects.toMatchObject({ message });
++    expect(requireApplicationPackageFolder(folderPath)).rejects.toMatchObject({ code: "APPLICATION_PACKAGE_REFUSED", message });
 +
 +  it("takes a folder with an applications folder", async () => {
 +    await fs.mkdir(path.join(inFolder("package"), "applications"), { recursive: true });
