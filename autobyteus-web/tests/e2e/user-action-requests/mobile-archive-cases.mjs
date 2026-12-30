@@ -123,10 +123,19 @@ export async function runArchiveCases({
         assert(failureReasons.length === 1 && failureReasons[0].includes('/release_notes_writer'), 'server names worker');
         assert(archivedRunIds.length === (partial ? 2 : 0) && archivedRunIds.every(id => archived.includes(id)), 'successful subset');
         const text = (partial ? 'Archived 2 runs. 1 failed. ' : '') + failureReasons[0];
-        await desktop.getByText(text, { exact: true }).waitFor();
+        const toast = desktop.getByTestId('toast-container').getByText(text, { exact: true });
+        await toast.waitFor();
+        // A visible span is not enough: the notification can still be fading in.
+        await waitFor('fully shown archive message', () => toast.evaluate(el => {
+          for (let node = el; node; node = node.parentElement) {
+            if (Number(getComputedStyle(node).opacity) < 1) return false;
+          }
+          return true;
+        }), 5000);
         await row(kept).waitFor();
         for (const id of archived) await row(id).waitFor({ state: 'detached' });
         await shot(desktop, 'MSP-1016-13-' + (partial ? 'partial' : 'all'));
+        if (partial) await toast.waitFor({ state: 'detached' });
         return { text, countArchived: archivedRunIds.length, countRefused: failedRunIds.length };
       };
       return { partial: await archive(true), all: await archive(false) };
