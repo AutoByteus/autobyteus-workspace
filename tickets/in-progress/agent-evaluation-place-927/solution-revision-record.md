@@ -483,3 +483,9 @@
 - With v1.5.21 (stable) the two names are skipped, as any unknown tool; the skill then says that the evaluation could not run. The old way needed our source there.
 - Requirements and design are unchanged.
 - Open before the merge: the check on a real Windows PC (DEC-038). Still to do in part 2: creating and improving without `python3` and Git (REQ-023) and beginning with the user's earlier conversations (REQ-025). Not a follow-up: both are this ticket's requirements.
+
+### SR-059: the evaluation skill may be merged
+
+- Trigger: the user, 2026-12-30 (DEC-044). The merge no longer waits for the Windows PC; the check stays open and follows it.
+- Sent to the Agent Package Creator Team: merge pull request 250, finish its ticket, report the merge commit.
+- Requirements' behavior and the design are unchanged.
