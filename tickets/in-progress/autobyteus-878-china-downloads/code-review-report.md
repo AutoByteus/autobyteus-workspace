@@ -1,33 +1,35 @@
 # Code Review Report: autobyteus-878
 
-**Decision: `Pass`, 9.95/10, one `Low` finding (CR-001, wording in documents).** I found no path in the code on which the app or a visitor's browser reaches the download mirror without a yes the website has just given.
+**Decision: `Pass`, 10/10, no open finding (round 2, `IR-002`).** The mirror's address is `https://www.niuzhirui.tech/` everywhere it has to be, and the guide's edit of the bare domain's site file is safe and can be undone. CR-001 is resolved.
+
+Round 2 looked at the address change only. The app, the copying script, its service and timer are byte for byte what round 1 reviewed, so round 1's results for them stand, above all this one: I found no path in the code on which the app or a visitor's browser reaches the mirror without a yes the website has just given.
 
 "W" is the website worktree. App paths are under `autobyteus-web/electron/windows/`.
 
 ## Review Round Meta
 
 - Review Entry Point: `Implementation Review`
-- Requirements Doc Reviewed As Context: `requirements-doc.md` (SR-004)
+- Requirements Doc Reviewed As Context: `requirements-doc.md` (SR-007, DEC-008, DEC-009)
 - Investigation Notes Reviewed As Context: `investigation-notes.md`
 - Solution Revision Record Reviewed As Context: `solution-revision-record.md` (by ID)
 - Design Spec Reviewed As Context: `design-spec.md`
 - Supplemental Task Artifacts Reviewed As Context: `follow-ups.md`; the prototypes only through the findings that cite them
-- Relevant Solution Revision IDs: `SR-004`
+- Relevant Solution Revision IDs: `SR-007`, `SR-008` (round 1: `SR-004`)
 - Design Review Report Reviewed As Context: `design-review-report.md` (Pass)
 - Architecture Review Revision Record Reviewed As Context: `architecture-review-revision-record.md` (by ID)
-- Relevant Architecture Review Revision IDs: `ARCH-REV-004`
+- Relevant Architecture Review Revision IDs: `ARCH-REV-005` (round 1: `ARCH-REV-004`)
 - Implementation Handoff Reviewed As Context: `implementation-handoff.md`
 - Implementation Revision Record Reviewed As Context: `implementation-revision-record.md`
-- Relevant Implementation Revision IDs: `IR-001`
+- Relevant Implementation Revision IDs: `IR-002` (round 1: `IR-001`)
 - Code Review Revision Record: `code-review-revision-record.md`
-- Current Code Review Revision ID: `CRR-001`
-- Current Review Round: 1
-- Review Scope: `Full Review`
-- Trigger: `/implementation_engineer`, implementation ready for source review
-- Prior Review Round Reviewed: none
-- Latest Authoritative Round: 1
+- Current Code Review Revision ID: `CRR-003`
+- Current Review Round: 2
+- Review Scope: `Targeted Delta Review`. The change stays in one constant with its test, one renamed server file and the documents; no spine, interface or data shape changes
+- Trigger: `/implementation_engineer`, `IR-002`: the mirror's address becomes `www.niuzhirui.tech` (DEC-008)
+- Prior Review Round Reviewed: 1 (CRR-001)
+- Latest Authoritative Round: 2
 
-The failure-origin and delivery re-entry fields do not apply.
+The failure-origin fields do not apply. Delivery is waiting for this package (DR-002).
 
 ## Routing Classification Review
 
@@ -37,7 +39,26 @@ The failure-origin and delivery re-entry fields do not apply.
 - Independent source review required by the classification: `Yes`
 - Classification evidence or correction required: none. None of the design's escalation triggers occurred
 
-## Review Scope
+## Round 2: The New Address
+
+Reviewed: website `80c9c444ff..21168c4`, workspace `c660b66e87`, and delivery's text changes since round 1 (`4e047d962e`, `c89747d38c`, website `3aceee4`).
+
+| What I checked | Result | Evidence |
+| --- | --- | --- |
+| The address is right everywhere | Pass | `download.niuzhirui` is gone from both repositories outside the tickets. The website's constant, its test, `.env.web.template`, `README.md`, the site file, `RELEASE.md` and `GLOSSARY.md` agree. The app still holds no address |
+| Taking `www` out of the bare domain's file | Pass | The search finds that one file, the edit changes its two `server_name` lines only, and it edits the file, not the link. With no match or two matches `readlink -f` fails and nothing is edited. IMP-15 shows the patterns fit the real file |
+| The reload guard | Pass | nginx accepts two files that name one host and only warns; the old file would keep answering. `reload_nginx` stops on that warning, for this name only. IMP-14 shows both: stopped with the name still there, not stopped by another site's conflict |
+| Certificate | Pass | `www.niuzhirui.tech` has one IPv4 address, no IPv6 address and no CAA record, and answers from outside China: 410 on port 80, also below `/.well-known/acme-challenge/`; the handshake is refused on 443. So the check over port 80 can reach the server once the site file is there |
+| Removal | Pass | The bare domain's file is byte for byte as before, and every site answers as before (IMP-14) |
+| Emergency-off | Pass | The first site then answers `www` without a certificate for it. Website and app take GitHub; the website after 5 minutes at most, as `RELEASE.md` says |
+| The rehearsal tested what was committed | Pass | The tree of `c660b66e87` is the tree IMP-14 names (`588d71ae74…`) |
+| No test can reach the real mirror, now that the name exists | Pass | A test app without its own `DOWNLOAD_MIRROR_URL` never gets a download request from a China address; those go to the app with the local stand-in. The browser tests answer or stop every download request themselves |
+| Delivery's edits since round 1 | Pass | Text only, and the timer enabled together with the first copy, which is right: a run may end after 12 hours, and the next one goes on |
+| Merge of the base (`2726336911`) | Pass | No file resolved by hand. The four places the sides meet are in delivery's rerun plan; what came in touches the server manager and the setup screen, not this ticket's files |
+
+I ran the secret gate (`PASS`) and searched every file changed since CRR-002 for the server's address, logins and keys: none. IMP-13 to IMP-16 were not repeated.
+
+## Review Scope (round 1)
 
 - Changed implementation and behavior reviewed: workspace `origin/personal...40610b444f`, website `origin/main...80c9c444ff`. Both branches were 0 commits behind their base when I decided
 - Files / areas reviewed: all changed source, server files, tests and documents; the evidence logs IMP-01 to IMP-08, IMP-10 and IMP-12 (01 to 03 by their results)
@@ -95,7 +116,16 @@ The mirror's address is nowhere in the app's code. My probe ran 400 downloads wi
 | C-04 | GitHub allows 60 list requests an hour; the script reads the list before each file | SC-05 | Only when many files fail at once | The run ends, changes nothing, and the next one goes on | `RELEASE.md`, "When something is wrong" | `Reject` | - | Bounded and documented |
 | C-05 | A download without any source now fails after 2 minutes instead of at once | AC-009 | Normal | The approved behavior | AC-009 | `Reject` | - | Approved |
 
+Round 2 candidate:
+
+| Candidate ID | Observation Or Mechanism | Scenario / Contract ID | Reality Check | Consequence | Evidence | Disposition | Scope | Reason / Response |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| C-06 | "Remove the mirror", run while only the script part is installed (as on the server today), writes `www` twice into the bare domain's lines | REQ-008 | Somebody would have to give the mirror up in the hours before the web server part is installed | None for a visitor: `diff` then finds no kept copy, which is a failed command, so the guide stops before the reload; nginx would only warn | The removal's `sed` on an unedited file | `Reject` | - | The block is for an installed mirror. If it is given up now, leave out the bare domain's lines |
+
 ## Structural / Design Checks
+
+Rows as of round 1; round 2 changed none of these results.
+
 
 | Check | Category | Result | Evidence | Required Action |
 | --- | --- | --- | --- | --- |
@@ -120,15 +150,15 @@ The mirror's address is nowhere in the app's code. My probe ran 400 downloads wi
 | File responsibility | 7 | Pass | One owner per file | None |
 | File placement | 7 | Pass | As the change inventory | None |
 | Layout | 7 | Pass | No over-split | None |
-| Naming and readability | 8 | Pass, with CR-001 | "Download mirror" everywhere, in `GLOSSARY.md` | CR-001 |
+| Naming and readability | 8 | Pass | "Download mirror" everywhere, in `GLOSSARY.md`; CR-001 resolved | None |
 | Patch-on-patch | 9 | Pass | None | None |
 | Test scenarios and assertions | 11 | Pass | Local servers; any mirror request fails the "no" cases. IMP-10: 22 broken rules, all caught | None |
 | Fixtures and helpers | 11 | Pass | One `Source` stand-in per spec; one GitHub stand-in for the script | None |
 | No stale tests | 11 | Pass | The truncation case became a resume case | None |
 | Plan: tests outside the picked groups | 11 | Pass | None | None |
 | Plan: folder and name | 11 | Pass | `desktop-shell`, `scripts/tests/`, W `downloads` | None |
-| Plan: catalog entries and check | 11 | Pass | IMP-08 `OK`; W catalog names the address list as a cross-cutting kind | None |
-| Plan: Group Evaluation | 11 | Pass | Three groups answered; the files bear it out | None |
+| Plan: catalog entries and check | 11 | Pass | IMP-08, IMP-16 `OK`; W catalog names the address list as a cross-cutting kind | None |
+| Plan: Group Evaluation | 11 | Pass | Three groups answered; the files bear it out. Round 2 changes one test in website `downloads`, whose answer stands | None |
 | API/E2E readiness | 11 | Pass | What is open is listed with its reason | None |
 
 ## Source File Size And Structure Audit
@@ -157,7 +187,7 @@ None.
 
 ## Docs-Impact Verdict
 
-- Docs impact: `Yes`, done in this change except CR-001
+- Docs impact: `Yes`, done
 - Why: a new public address, a new server part, a changed first start
 - Files or areas likely affected: `RELEASE.md`, `GLOSSARY.md`, `electron_packaging.md`; W `DESIGN.md`, `README.md`. No other document still describes the old download
 
@@ -177,16 +207,20 @@ None.
 | 5 | `Dependency Graph And Direction` | 10 | - |
 | 6 | `API / Interface / Query / Command Clarity` | 10 | - |
 | 7 | `Separation Of Concerns And File Placement` | 10 | - |
-| 8 | `Naming Quality And Local Readability` | 9.5 | CR-001 |
+| 8 | `Naming Quality And Local Readability` | 10 | - |
 | 9 | `No Backward-Compatibility / No Legacy Retention` | 10 | - |
 | 10 | `Cleanup Completeness` | 10 | - |
 | 11 | `Tests And API/E2E Readiness` | 10 | - |
 
-Overall: 9.95/10.
+Overall: 10/10. Category 8 rises from 9.5: CR-001 is resolved in the text.
 
 ## Findings
 
-### CR-001 — Four sentences say the app asks "before every connection"
+None open.
+
+### CR-001 — Resolved: four sentences said the app asks "before every connection"
+
+- Resolution: checked in `RELEASE.md`, `electron_packaging.md`, W `DESIGN.md` and the route's comment. All four now say "before each part … and after every break, before it picks a source"; the first two add that one yes covers the speed test and the download that follows
 
 - Severity and category: `Low`, category 8
 - Protects: REQ-009 as documented; candidate C-01
@@ -200,7 +234,7 @@ Overall: 9.95/10.
 
 ## Follow-ups
 
-- Follow-ups this review added: None. FU-878-01 to FU-878-03 are placed rightly
+- Follow-ups this review added: None. FU-878-06 (move to `download.` later) is placed rightly; the double number is settled (FU-878-05)
 
 ## Classification
 
@@ -212,9 +246,10 @@ N/A: the review passed.
 
 ## Residual Risks
 
-- **REQ-009 is proven in the code and against stand-ins, not on the shipped app.** AC-016's network record of a packaged app outside China is still needed.
-- **Not run by anyone:** a real Windows PC (sleep, restart, another drive); the installation on the server (AC-011, AC-012, AC-015), which waits for the DNS record.
-- **Not measured:** how long the website's host needs for a `HEAD` to the mirror. If it is over 3 s, visitors in China get GitHub, silently apart from a warning in the log. Measure it once the mirror is installed.
+- **The web server part has not run on the real server.** AC-011, AC-012, AC-015, AC-004's real-server part and the time of a `HEAD` from the website's host are delivery's, before the merge (DEC-006). Over 3 s, visitors in China would get GitHub, with only a warning in the log.
+- **The installation edits a file of another site.** If a step stops half way, the edited file is on disk but not loaded, and the kept copy is in `/root`. nginx is never reloaded with a conflict for `www`.
+- **After an emergency-off** visitors in China can meet a certificate error for up to 5 minutes.
+- **A real Windows PC, sleep included,** is checked before the app's next stable release (FU-878-03).
 - **The address list decides who is "in China"** (ASM-002, FU-878-02).
 
 ## Latest Authoritative Result
@@ -223,6 +258,6 @@ N/A: the review passed.
 - Review Entry Point: `Implementation Review`
 - Supported Product Scenario Gate: `Pass`
 - Material-Premise Gate: `Pass`
-- Score: overall 9.95/10; category 8: 9.5 (CR-001, `Low`)
+- Score: overall 10/10, every category 10
 - Recommended Recipient: `/api_e2e_engineer`
 - Notes: a pass of the source, not of the running product

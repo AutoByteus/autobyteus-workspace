@@ -6,6 +6,7 @@
 | --- | --- | --- | --- | --- | --- |
 | CRR-001 | `code-review-report.md` | Implementation review, `IR-001` | N/A | Pass, 9.95/10 | CR-001 (`Low`) |
 | CRR-002 | `api-e2e-test-review-report.md` | Test-code review, `API-REV-001` | Pass, 9.95/10 (source) | Not Applicable | None |
+| CRR-003 | `code-review-report.md` | Implementation review, `IR-002` | Pass, 9.95/10 (source) | Pass, 10/10 | CR-001 resolved |
 
 ## Revision Entries
 
@@ -58,3 +59,30 @@ CR-001 is still open, for delivery's documentation sync.
 - Material score or classification changes: none
 - Recommended recipient: `/delivery_engineer`
 - Remaining risks or uncertainty: the real-server checks before the merge (DEC-006); real sleep before the app's next release (DEC-007); speed at a home connection in China (ASM-001)
+
+### CRR-003 — The mirror is at www.niuzhirui.tech
+
+- Canonical review report updated: `code-review-report.md`
+- Review entry point and round: Implementation Review, round 2
+- Review scope: `Targeted Delta Review`
+- Triggering role, report path, and finding or case IDs: Implementation Engineer, `implementation-handoff.md`, `IR-002`
+- Relevant solution revision IDs: `SR-007`, `SR-008`
+- Relevant architecture-review revision IDs: `ARCH-REV-005`
+- Relevant implementation revision IDs: `IR-002`
+- Relevant API/E2E revision IDs: `API-REV-001` (on `IR-001`)
+- Relevant delivery revision IDs: `DR-001`, `DR-002`
+- Prior authoritative result: `Pass`, 9.95/10 (CRR-001)
+- Current authoritative result: `Pass`, 10/10, website `21168c4`, workspace `c660b66e87`
+- What changed in the review result and why: the new address and the guide's edit of the bare domain's site file were reviewed without a finding; CR-001 is resolved
+- Supported product scenario / material-premise basis changes: none; candidate C-06 rejected
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Evidence |
+| --- | --- | --- | --- |
+| CR-001 | Open (`Low`) | Resolved | `RELEASE.md`, `electron_packaging.md` (`4e047d962e`); website `DESIGN.md` and the route's comment (`3aceee4`) |
+
+- New or remaining finding IDs: None
+- Material score or classification changes: category 8 from 9.5 to 10
+- Recommended recipient: `/api_e2e_engineer`
+- Remaining risks or uncertainty: the web server part on the real server (DEC-006); a real Windows PC before the next stable release (FU-878-03)
