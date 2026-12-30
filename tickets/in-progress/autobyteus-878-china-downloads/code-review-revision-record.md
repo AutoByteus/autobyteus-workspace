@@ -7,6 +7,7 @@
 | CRR-001 | `code-review-report.md` | Implementation review, `IR-001` | N/A | Pass, 9.95/10 | CR-001 (`Low`) |
 | CRR-002 | `api-e2e-test-review-report.md` | Test-code review, `API-REV-001` | Pass, 9.95/10 (source) | Not Applicable | None |
 | CRR-003 | `code-review-report.md` | Implementation review, `IR-002` | Pass, 9.95/10 (source) | Pass, 10/10 | CR-001 resolved |
+| CRR-004 | `api-e2e-test-review-report.md` | Test-code review, `API-REV-002` | Pass, 10/10 (source); Not Applicable (test code) | Not Applicable | None |
 
 ## Revision Entries
 
@@ -86,3 +87,28 @@ CR-001 is still open, for delivery's documentation sync.
 - Material score or classification changes: category 8 from 9.5 to 10
 - Recommended recipient: `/api_e2e_engineer`
 - Remaining risks or uncertainty: the web server part on the real server (DEC-006); a real Windows PC before the next stable release (FU-878-03)
+
+### CRR-004 — Round 2 changed no durable test
+
+- Canonical review report updated: `api-e2e-test-review-report.md`
+- Review entry point and round: Test-Code Review, round 2
+- Review scope: `N/A`
+- Triggering role, report path, and finding or case IDs: API/E2E Engineer, `api-e2e-execution-coverage-report.md`, `Pass`, 95.3%
+- Relevant solution revision IDs: `SR-007`, `SR-008`
+- Relevant architecture-review revision IDs: `ARCH-REV-005`
+- Relevant implementation revision IDs: `IR-002`
+- Relevant API/E2E revision IDs: `API-REV-002`
+- Relevant delivery revision IDs: `DR-002`
+- Prior authoritative result: `Not Applicable` (CRR-002)
+- Current authoritative result: `Not Applicable`; CRR-003's source result stands
+- What changed in the review result and why: new evidence under the new address; no durable test changed; the Group Evaluation is complete and right
+- Supported product scenario / material-premise basis changes: none
+
+#### Prior Finding Resolution
+
+None open.
+
+- New or remaining finding IDs: None
+- Material score or classification changes: none
+- Recommended recipient: `/delivery_engineer`
+- Remaining risks or uncertainty: the real-server checks before the merge (DEC-006); a real Windows PC before the next stable release (FU-878-03); speed at a home connection in China (ASM-001)
