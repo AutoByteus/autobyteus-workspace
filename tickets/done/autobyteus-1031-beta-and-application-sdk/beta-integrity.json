@@ -1,0 +1,182 @@
+{
+  "AutoByteus_personal_android-1.5.22-beta.8-release.apk": {
+    "bytes": 4696064,
+    "created": "2026-12-29T20:38:56Z",
+    "digest": "sha256:1feb68286de34961fdf314b5aaa27a5e945f28be065fcbd571816f089fdf033a",
+    "sha512": "5VSMvjOVPqrWbO9wQyUFOjsNW5s0lKLrzOb4bHge/uiGJ1uAgSs0E9bTHLqs0FXOtWE3EgRsE5xGr+TLeQoqRA=="
+  },
+  "AutoByteus_personal_android-1.5.22-beta.8-release.apk.sha256": {
+    "bytes": 120,
+    "created": "2026-12-29T20:38:56Z",
+    "digest": "sha256:d1ee3c004e03ad360578ef150a813846beb47ff7d5417d7b91e72ee48ffaa18a",
+    "sha512": "tRIr8348d/eZhnE6vrcKdorIQGDQGoRqiY6kJpuycEQpqyoq0Htn8pCs/oTcSdpK72dY5lk1tqRk8fOUNJC/fg=="
+  },
+  "AutoByteus_personal_linux-arm64-1.5.22-beta.8.AppImage": {
+    "bytes": 354466084,
+    "created": "2026-12-30T04:55:58Z",
+    "digest": "sha256:4f7ee3226e6e82d9290c1ccf899913f0806fe0b56a1cfcde0ced8fe4759c590e",
+    "sha512": "JWC0OjsNAEblM/bGD/av0m+Lx+CJqA+lA8NyNdw0Tv7iSZqSy55ZTG9MZJnpu6Die9bECl/8+8u+C+YlEoUjhw=="
+  },
+  "AutoByteus_personal_linux-arm64-1.5.22-beta.8.AppImage.release.json": {
+    "bytes": 253,
+    "created": "2026-12-30T04:55:58Z",
+    "digest": "sha256:3835372cbaabdc6103e560ad6da68786bad6ba751b4bbb729cef9b090a0f4918",
+    "sha512": "qbLpNSJaPk10RckCti60tGBZqUTMioYo+hKLcsInFn/Uf+Df21CYSC3tSb/ee1LMLyVybeuY70y4yPynVB15XQ=="
+  },
+  "AutoByteus_personal_linux-arm64-1.5.22-beta.8.AppImage.release.json.sig": {
+    "bytes": 88,
+    "created": "2026-12-30T04:55:58Z",
+    "digest": "sha256:05d93f6c3b8394590f17fba9737b796e14b9c7fd675da3cdb52b0d3b115ed04f",
+    "sha512": "9aHMEORMEg/Zi4x5NjyIX5REcNOyo5ODeV4C2P4a2YbwxH7LxaXaKPwgAmpLCtplS2QiFn7AXfKmxN/6M+WQrA=="
+  },
+  "AutoByteus_personal_linux-x64-1.5.22-beta.8.AppImage": {
+    "bytes": 363777813,
+    "created": "2026-12-30T04:55:58Z",
+    "digest": "sha256:b0cd384362b5da51fc55523d9a770754e7f647cc3a5487c54698919ecaf32505",
+    "sha512": "rY3u9VU35b57EpRAGP72tV9iyflzdmaf1mWD+9/JRbElMFxABH/ziU+fHo/JxoQtotn9ChxNmaSWvqXlM6lpNA=="
+  },
+  "AutoByteus_personal_linux-x64-1.5.22-beta.8.AppImage.release.json": {
+    "bytes": 251,
+    "created": "2026-12-30T04:55:58Z",
+    "digest": "sha256:ff486fbf7df1daa236e22c53772e8741a143c7adf5297d44e3389151582af5c4",
+    "sha512": "Dfi44F9x6V9Z1Xa0pBBfGSgVaDpYy0LB0wR1H4El50l3Y7c8sFvUj3vDHDFKBeD9aVJ9+H+BvNuZQnmnXC+8QA=="
+  },
+  "AutoByteus_personal_linux-x64-1.5.22-beta.8.AppImage.release.json.sig": {
+    "bytes": 88,
+    "created": "2026-12-30T04:55:58Z",
+    "digest": "sha256:3cb8ddfe2ef36c527666fa35215cfd66aad6caa7eb17491fc719b0eb280a5ae2",
+    "sha512": "ULgrgu3DtNgF9Nh7v4E4f82hCBkIAXNVGeDVxriYrJS6JRyssK4wZa+WK1iQ7zx+e8iZrt4CnpaIcinHH40C+w=="
+  },
+  "AutoByteus_personal_macos-arm64-1.5.22-beta.8.dmg": {
+    "bytes": 408486974,
+    "created": "2026-12-30T04:55:58Z",
+    "digest": "sha256:def0bd210169203d7333ca0f5cae4dab9b1e9b766bcdef76f557dc335b5de818",
+    "sha512": "priOub7afHINrV48dIfxwRRszVDph6Q5oyGtoeAU+tPzZAd0KuB9Eu9zYrbFr/I2+1IStCLXNVVzZkcxEZUncA=="
+  },
+  "AutoByteus_personal_macos-arm64-1.5.22-beta.8.dmg.blockmap": {
+    "bytes": 424714,
+    "created": "2026-12-30T04:55:58Z",
+    "digest": "sha256:fd4f0dc3035ddb10a1868a39a6fb057b6f486f3f5adb9b36773718ceaed66f95",
+    "sha512": "GDWkumKYumjCDzOSc4b/zxzYer5z1WnUdnuBmj5lQxuqOrQalYsuS8LhsMRR9niPPQPltzZbNuUKEK00fO5Uuw=="
+  },
+  "AutoByteus_personal_macos-arm64-1.5.22-beta.8.zip": {
+    "bytes": 406761552,
+    "created": "2026-12-30T04:55:58Z",
+    "digest": "sha256:02d32a92301839baab35f17e1a47ae29fb1e01feb8a383c10976cb306f0fc5c6",
+    "sha512": "OpXH1dJQnPMLdGXHEzGX0p8xsTM72jaWX5k1137rtlVJ5AXqEKe636LJtYAbOEpMNRMucKYahTPQlmoIInz/jA=="
+  },
+  "AutoByteus_personal_macos-arm64-1.5.22-beta.8.zip.blockmap": {
+    "bytes": 415648,
+    "created": "2026-12-30T04:55:58Z",
+    "digest": "sha256:eca876fa2d3ef8b6c086a4732602eb431674adb6d7da8785269e436f228c6af8",
+    "sha512": "5XWUJL63rsuK1/PpMbmRY9uP6rPP7qTvxHvlu0KnXdlr+2myCuZNWDbxfLC2DXLx2x6YMMCDSEqgbbib86nufw=="
+  },
+  "AutoByteus_personal_macos-x64-1.5.22-beta.8.dmg": {
+    "bytes": 432642333,
+    "created": "2026-12-30T04:55:58Z",
+    "digest": "sha256:b8bf667489451fc6c47a7d6446bfc46239bb88c277b79ac53082374f80fb4bc6",
+    "sha512": "2lQQKTNnlU8K/KhI3/AhPQnaRUg05S08tQJpBn6AqG1bukTCrlwFj2qIW+xuemx43NXN4omnpmBYokgjmde1Yg=="
+  },
+  "AutoByteus_personal_macos-x64-1.5.22-beta.8.dmg.blockmap": {
+    "bytes": 450363,
+    "created": "2026-12-30T04:55:58Z",
+    "digest": "sha256:6e7d6f90e1526211b5523210f0a9a5e8d532a758295e023a13729d1ed5c0f92a",
+    "sha512": "IsnxEWHpzKjGAPKu6U5uAch6klhMK/Byp8MocFN2xHSy2IaHCrm/gK3VCSUgluDp5bK9hmcdlgFHRdOkxjV1pQ=="
+  },
+  "AutoByteus_personal_macos-x64-1.5.22-beta.8.zip": {
+    "bytes": 430526860,
+    "created": "2026-12-30T04:55:58Z",
+    "digest": "sha256:ba33a343f808f9c1ff6064a22028db3b0aed66ec8993976f127c4bbe73d8624f",
+    "sha512": "LCnCCNoncG96Vyhs7C8aKg3j6HnjgJw9cfHKV2EQddJnf6IEPxSGNf25QS2F5TBUr7BM2iYCcBQd7ibPRMLpnQ=="
+  },
+  "AutoByteus_personal_macos-x64-1.5.22-beta.8.zip.blockmap": {
+    "bytes": 437520,
+    "created": "2026-12-30T04:55:58Z",
+    "digest": "sha256:0db6216ae637679c7bd7fe15de35d8c303e69fee81f6337f570bd4dd69b54f45",
+    "sha512": "dxExEQmcoGmfonYLZi+lFv2meACY/JmVOQfyoFcfMUn/9tB7okuvJUWLW+kDPP8b+SnL2RM5rNZPyyRn2BzrEw=="
+  },
+  "AutoByteus_personal_windows-1.5.22-beta.8.exe": {
+    "bytes": 144334582,
+    "created": "2026-12-30T04:55:58Z",
+    "digest": "sha256:5ba3ed5443d1cd4be9d8a0800d17dfe754c1131b4bc988d5f2848f6c5934ad2c",
+    "sha512": "To+sZ2bXDrNJlrDxdLAZBzXN9W5AIsllDxf+2lqjhJCpNM0o3aX1+XXRRDcsT3y27VAuInuue59gK3vCA0s81Q=="
+  },
+  "autobyteus-server-1.5.22-beta.8-linux-arm64.json": {
+    "bytes": 2461,
+    "created": "2026-12-29T20:41:44Z",
+    "digest": "sha256:dee5809e0ffe7ae159af71c45e117c1d7f7eb1d1988c8ba3123871a40aece76c",
+    "sha512": "qlr26eIsLP0yiG/XQkG7tn18OuHyTn1Ay83xlEXIINYRHkkAcqE+BlQy8oy7WMzYRl6YH+bguOoUgKeqfAsywQ=="
+  },
+  "autobyteus-server-1.5.22-beta.8-linux-arm64.json.sig": {
+    "bytes": 88,
+    "created": "2026-12-29T20:41:45Z",
+    "digest": "sha256:c290f06d738659cc2827c96d2e6fcdfe9ffb0c4bbc1ef3c6feb7702bf4e5b17e",
+    "sha512": "iHzHq+VYH8wOiTGmT/78MqMs7BzBgO+I0g87jeWkgSLE4ZMX1TW1lls22QqSZfUgX4r6oCfTtmzl63drWJrF+A=="
+  },
+  "autobyteus-server-1.5.22-beta.8-linux-arm64.tar.gz": {
+    "bytes": 152715117,
+    "created": "2026-12-29T20:41:37Z",
+    "digest": "sha256:aab4358b78793925b753cc28e66ee4ebd0b0d0409ab7dd2cce7b4d0202bfcc90",
+    "sha512": "Xx7Pf6FXAtD+qO7b7hSrGNa7etGo6csJBaI+flTA8RNVRVskFV+cZyTQ+jWGjfs9HDGeaMxfIYSIF1J75LQL6g=="
+  },
+  "autobyteus-server-1.5.22-beta.8-linux-x64.json": {
+    "bytes": 2457,
+    "created": "2026-12-29T20:41:41Z",
+    "digest": "sha256:4d9fe60861fd4035d10efc55026a9c99287bfd918274466016f19176a3d9c598",
+    "sha512": "/EGoraHtcnO7CJkkDjYef1r+qLzBGWAgEckrHSsrTy+kIpB8maGLnlYoDA1aqnzknmlKVHFj4oJS9+klXbqewQ=="
+  },
+  "autobyteus-server-1.5.22-beta.8-linux-x64.json.sig": {
+    "bytes": 88,
+    "created": "2026-12-29T20:41:42Z",
+    "digest": "sha256:00525e7faa2ef666594ebd28ea5359a458e88fa2f55a9b15e87c9b2e80e1f8bd",
+    "sha512": "ioZVWIW6Pn0xYvLRnt8+/MHVC2X1MnQENCktncVKEFSzxQ4HEs7gEWeLOvA6AuWZijody/l8cS8yJGUf7a80/w=="
+  },
+  "autobyteus-server-1.5.22-beta.8-linux-x64.tar.gz": {
+    "bytes": 153527722,
+    "created": "2026-12-29T20:41:34Z",
+    "digest": "sha256:b93a342905bff26b303df7ccab14387883b6b38d685f83a213339f194f5968a8",
+    "sha512": "etpZBVv2D3YVctPQfFil1U7ZyftUPgXslrZUZzvKPLBEjiGp127oMNOTB250iEpO9JI70EaDERt9wDwT8FVVHQ=="
+  },
+  "autobyteus-wsl-1.5.22-beta.8-x64.json": {
+    "bytes": 573,
+    "created": "2026-12-30T04:55:58Z",
+    "digest": "sha256:24d7fb10ddacc41bd2948c2327c070f6c82d2fc6cced23c8eb322d5bb5d91577",
+    "sha512": "a038fvqnKGnijc1jOZPsAcg7SFzaKgReeWcFYUfq84X4PFR/eLaKUDnWKNKpIyL5fg44OTbbScwm/aShSb5F3w=="
+  },
+  "autobyteus-wsl-1.5.22-beta.8-x64.tar.gz.001": {
+    "bytes": 1900000000,
+    "created": "2026-12-30T04:55:58Z",
+    "digest": "sha256:b416c2a69b1353c2a7670de70befbdc609350dd66563e861a31c3764690e9227",
+    "sha512": "oBx50bFqqXft7H6iQ/3zpEQ1gD5r6x6eDEfWx5lbtZYjrt2kH2byjYZQpoln4fZiuEJeg/nckoe1kZshkwubWA=="
+  },
+  "autobyteus-wsl-1.5.22-beta.8-x64.tar.gz.002": {
+    "bytes": 924325426,
+    "created": "2026-12-30T04:55:58Z",
+    "digest": "sha256:89040f8d07e1a0928bcdaa8859bc449edd35fb7d1f0744d0af90ca2f9f7e85cd",
+    "sha512": "zUGh8nIvPn3yt/89FZWXOQt8JFJmSr8jSrxAxUEWUc2J/ndfcWfdvP6HHfFQf5xBxdCSZzW5Rf/fsD//0EYhiQ=="
+  },
+  "latest-linux-arm64.yml": {
+    "bytes": 438,
+    "created": "2026-12-30T04:58:11Z",
+    "digest": "sha256:4f1f3af45867f7b2682772d012f23a89f3ad61e96dc7ad250cf8282286563f84",
+    "sha512": "u2UtY9QQNGpE6I/sdWIrOkpWflbJLGjLtiOe89RrxJAEJCyG6v23+yhRafweT9LMtTPr8SmEf+OaB8tBehyGlg=="
+  },
+  "latest-linux.yml": {
+    "bytes": 434,
+    "created": "2026-12-30T04:58:11Z",
+    "digest": "sha256:140fb5694a7c7b46542e190969a1407117ba079b2facf94e13953e5f642b476e",
+    "sha512": "tzD3/ByKbcBbqowUCrhyVVxDvh9i7qIiGWWzS/ZTo3snK3BRJSYnZpSni7eoAYaASJwm17fHmRceHSJnWkI5cA=="
+  },
+  "latest-mac.yml": {
+    "bytes": 939,
+    "created": "2026-12-30T04:58:11Z",
+    "digest": "sha256:12a5c3f1b149bf34b42a2b294e14df7c2194697ac472a719cb305d2143d58e39",
+    "sha512": "Y0MTXEA/WIRjZwXGdW2We4O5zP7PLo0d1xorXbmBnzQZLvlCnlfGOrJUrZDvqKRYFkI//eBJRjFo2Da9GSIAKA=="
+  },
+  "latest.yml": {
+    "bytes": 375,
+    "created": "2026-12-30T04:58:11Z",
+    "digest": "sha256:f27630b9abbd2f0143acb8a94e0aa804d84171630a40a497e8d0d115e8cd5cea",
+    "sha512": "sH7BMrSYHz8HlVGsdgm8TbLqTIUsQxBtVUWIH5hZdfVLqN0DDCq2COfb0MnOi4Xk3eu34+QaqtMVbR7g6HHBGQ=="
+  }
+}
