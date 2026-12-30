@@ -8,6 +8,7 @@
 | FU-004 | After a force quit of the desktop app on macOS while an agent works, the app's own server and the agents' programs go on, and the next launch fails with "address already in use". Found by API/E2E (API-15). Details below | The desktop app's server launch, unchanged by this ticket; the same without an evaluation instance. Known: `busy-quit-shutdown-orphan` FU-2, deferred with the user's approval (2026-10-05) | No (deferred by the user before) | `/project_task_manager`, 2026-12-30 |
 | FU-005 | `docs/modules/agent_tools_mcp_server.md`, "Supported Tool Families", leaves out `get_agent_runtime_model` and `update_agent_runtime_model` (`src/agent-tools/delegated-agents`), which the default adapter set has | Older than this ticket (the provider is on `origin/personal`); found while adding this ticket's two tools to the list (CR-002) | No | `/project_task_manager`, 2026-12-30 |
 | FU-006 | Evaluate agents on another machine that already runs AutoByteus and is signed in, for example a company's Docker node or a computer made in AutoByteus. The user's idea, 2026-12-30. Details below | A later step in his words ("write it as a follow up"); part 1 tests on the machine the builder runs on | No | `/project_task_manager`, 2026-12-30 |
+| FU-007 | An evaluation instance gets its API keys through the app's relay, switched on by the app itself, instead of copies of the keys. The user's idea, 2026-12-30. Details below | Part 1 is delivered and works with copied keys (DEC-033); the relay lacks the needed mix today (E-47) | No | `/project_task_manager`, 2026-12-30 |
 
 ## FU-001: a VPN address for a local page
 
@@ -101,3 +102,21 @@ leftover server.
 | The evaluator asks the other node for the records through its API | Works for every paired node | New API; many records to transfer |
 
 **Suggested Task:** after parts 2 and 3 are in use, decide with the user which of the two use cases comes first, then design the choice of the machine.
+
+## FU-007: API keys through the relay instead of copies
+
+**The user's idea (2026-12-30):** "for evaluation instance, there's nobody who's able to access the test evaluation instance … our system is able to just enable the relay for the evaluation instance itself, then we don't have to copy".
+
+**Gain:** no API key leaves the app's own Key Vault, and the start no longer reads and stores keys or waits for a provider that checks one. `keysNotCopied` could go from the tool's answer. For the evaluator nothing changes: it copies no key today either, the app does.
+
+**Today:** the app copies the keys in use into the instance's own Key Vault and deletes them with it. The instance gets none of the app's relay settings.
+
+**What is missing (read, not tried; E-47, `docs/modules/credential_proxy.md`):**
+- A mix. A node that uses the relay sends every runtime through it. A test needs API keys through the relay, and Claude, Codex, Grok and Antigravity on the computer's own sign-in, as now.
+- Custom providers and the keys for image, sound and search are not covered. If they stay copied, there are two ways instead of one.
+- The relayed node must be a paired peer. The app would pair the instance at the start and end that at its stop, also after a crash.
+- The instance's own refusal to start instances on a relayed node (`EVALUATION_INSTANCE_UNAVAILABLE`) must still say the right thing.
+
+**Not part of it:** subscription sign-ins through the relay. They work without it on the same computer, and Anthropic does not allow offering that for Claude (DEC-024). That nobody else reaches the instance does not change this.
+
+**Suggested Task:** look at it together with FU-006 (tests on another machine), where copied keys would leave the computer and the relay gains most. Do it only if the relay can replace the copying completely.
