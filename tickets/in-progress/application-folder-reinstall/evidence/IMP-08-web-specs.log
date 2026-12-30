@@ -1,0 +1,71 @@
+# IMP-08 | 1a57177326 | 2026-12-30T09:36:08Z | Linux aarch64, Node v22.23.5, env -i, empty HOME, uid 0
+# (cd ) pnpm -C autobyteus-web test:nuxt stores/__tests__/app-catalog/applicationListingStore.spec.ts stores/__tests__/app-catalog/applicationPackagesStore.spec.ts composables/__tests__/app-config/useApplicationConfiguration.spec.ts composables/__tests__/app-config/useApplicationLaunchSetup.spec.ts composables/__tests__/app-config/useApplicationRequiredExtensions.spec.ts components/applications/__
+# excerpt of 545 lines (full log outside the repository: /home/autobyteus/.cache/imp162/run/IMP-08-web-specs.log)
+ ✓ composables/applications/__tests__/useApplicationDictation.spec.ts (48 tests) 83ms
+ ✓ components/applications/__tests__/ApplicationShell.spec.ts (7 tests) 787ms
+ ✓ tests/integration/others/localization-boundary-guard.integration.test.ts (8 tests) 274ms
+ ✓ components/applications/__tests__/applicationShownNames.spec.ts (16 tests) 245ms
+ ✓ components/applications/__tests__/ApplicationUnavailableCard.spec.ts (45 tests) 233ms
+ ✓ stores/__tests__/app-pages/applicationHostStore.spec.ts (13 tests) 240ms
+ ✓ components/applications/__tests__/ApplicationInstallDialog.spec.ts (21 tests) 207ms
+ ✓ components/applications/fullMode/__tests__/ApplicationFullModeHost.spec.ts (10 tests) 156ms
+ ✓ stores/__tests__/app-pages/applicationStore.spec.ts (10 tests) 155ms
+ ✓ components/applications/fullMode/__tests__/ApplicationControlsMenu.spec.ts (11 tests) 117ms
+ ✓ components/applications/setup/__tests__/ApplicationConfigurationSection.spec.ts (7 tests) 84ms
+ ✓ utils/application/__tests__/applicationRunSettings.spec.ts (17 tests) 20ms
+ ✓ composables/__tests__/app-config/useApplicationConfiguration.spec.ts (8 tests) 8ms
+ ✓ components/applications/__tests__/ApplicationCard.spec.ts (12 tests) 84ms
+ ✓ components/applications/__tests__/ApplicationLaunchSetupPanel.notRunnable.spec.ts (8 tests) 86ms
+ ✓ components/applications/__tests__/ApplicationLaunchSetupPanel.newConversationsNote.spec.ts (5 tests) 81ms
+ ✓ components/applications/fullMode/__tests__/ApplicationLinkConfirm.spec.ts (13 tests) 79ms
+ ✓ components/applications/__tests__/ApplicationLaunchSetupPanel.conversationSwitches.spec.ts (5 tests) 75ms
+ ✓ components/applications/__tests__/ApplicationLaunchSetupPanel.configuration.spec.ts (5 tests) 69ms
+ ✓ components/applications/setup/__tests__/ApplicationTeamLaunchProfileEditor.spec.ts (13 tests) 66ms
+ ✓ components/applications/__tests__/ApplicationRequiredExtensionsNotice.spec.ts (7 tests) 49ms
+ ✓ components/applications/__tests__/ApplicationLaunchSetupPanel.spec.ts (6 tests) 64ms
+ ✓ components/applications/fullMode/__tests__/ApplicationFullModeHost.catalogLoad.spec.ts (7 tests) 68ms
+ ✓ components/applications/__tests__/ApplicationIframeHost.spec.ts (6 tests) 65ms
+ ✓ components/applications/__tests__/ApplicationSurface.spec.ts (9 tests) 47ms
+ ✓ components/applications/__tests__/applicationRunOwnership.spec.ts (10 tests) 55ms
+ ✓ stores/__tests__/app-pages/applicationsPageStore.spec.ts (13 tests) 21ms
+ ✓ utils/application/__tests__/applicationExternalLinkOpener.spec.ts (19 tests) 11ms
+ ✓ components/applications/fullMode/__tests__/ApplicationStopDialog.spec.ts (5 tests) 41ms
+ ✓ components/applications/setup/__tests__/ApplicationAgentLaunchProfileEditor.spec.ts (10 tests) 34ms
+ ✓ components/applications/setup/__tests__/ApplicationLaunchReadinessNotice.spec.ts (5 tests) 18ms
+ ✓ stores/__tests__/app-catalog/applicationListingStore.spec.ts (9 tests) 13ms
+ ✓ stores/__tests__/app-catalog/applicationPackagesStore.spec.ts (9 tests) 11ms
+ ✓ composables/__tests__/app-config/useApplicationLaunchSetup.spec.ts (3 tests) 21ms
+ ✓ stores/__tests__/app-pages/runningApplicationsStore.spec.ts (7 tests) 6ms
+ ✓ utils/application/__tests__/applicationLaunchReadinessNotice.spec.ts (9 tests) 5ms
+ ✓ utils/application/__tests__/applicationRequiredExtensionsNotice.spec.ts (14 tests) 26ms
+ ✓ utils/application/__tests__/applicationSetupGate.spec.ts (10 tests) 13ms
+ ✓ tests/integration/others/app-font-size-fixed-px-audit.integration.test.ts (2 tests) 47ms
+ ✓ utils/application/__tests__/applicationSlotScope.spec.ts (3 tests) 7ms
+ ✓ pages/__tests__/app-pages/applications-recovery.spec.ts (5 tests) 61ms
+ ✓ components/applications/fullMode/__tests__/ApplicationKeptPage.spec.ts (3 tests) 14ms
+ ✓ services/runningApplications/__tests__/runningApplicationsFeed.spec.ts (3 tests) 5ms
+ ✓ pages/__tests__/app-pages/applications-language.spec.ts (1 test) 78ms
+ ✓ composables/applications/__tests__/useApplicationAgentActivity.spec.ts (3 tests) 7ms
+ ✓ utils/application/__tests__/applicationLaunchReadiness.spec.ts (2 tests) 3ms
+ ✓ utils/application/__tests__/applicationAssetUrl.spec.ts (3 tests) 3ms
+ ✓ components/applications/__tests__/ApplicationRemoveDialog.spec.ts (4 tests) 39ms
+ ✓ components/applications/__tests__/ApplicationAvailableCard.spec.ts (8 tests) 29ms
+ ✓ components/settings/__tests__/app-pages/ApplicationRunsCard.spec.ts (4 tests) 18ms
+ ✓ composables/__tests__/app-config/useApplicationRequiredExtensions.spec.ts (2 tests) 20ms
+ ✓ components/applications/__tests__/ApplicationInfoDialog.spec.ts (3 tests) 28ms
+ ✓ components/applications/__tests__/ApplicationMicrophoneNotice.spec.ts (3 tests) 15ms
+ ✓ tests/integration/others/web-boundary-guard.integration.test.ts (3 tests) 107ms
+ ✓ utils/application/__tests__/applicationText.spec.ts (5 tests) 3ms
+ ✓ utils/application/__tests__/applicationHostTransport.spec.ts (3 tests) 3ms
+ ✓ tests/integration/others/prompt-engineering-removal.integration.test.ts (1 test) 4ms
+ ✓ tests/integration/others/md-centric-graphql-documents.integration.test.ts (2 tests) 4ms
+ ✓ scripts/__tests__/others/demoImportBoundary.spec.ts (2 tests) 700ms
+ Test Files  59 passed (59)
+      Tests  505 passed (505)
+# last lines:
+ Test Files  59 passed (59)
+      Tests  505 passed (505)
+   Start at  09:36:12
+   Duration  152.66s (transform 9.92s, setup 227.12s, collect 7.71s, tests 4.91s, environment 36.20s, prepare 16.20s)
+
+# exit 0

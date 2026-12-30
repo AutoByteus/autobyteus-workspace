@@ -1,0 +1,137 @@
+"""Builds a throwaway copy of the listing probe that walks autobyteus-162's rendered states. Never committed."""
+import pathlib
+
+folder = pathlib.Path("<repo>/autobyteus-web/tests/e2e/app-catalog")
+lines = (folder / "application-listing-probe.mjs").read_text().split("\n")
+
+
+def at(prefix):
+    hits = [i for i, line in enumerate(lines) if line.startswith(prefix)]
+    assert len(hits) == 1, (prefix, hits)
+    return hits[0]
+
+
+head = lines[: at("  await kase('P03'")]                      # setup, P01, P02
+api = lines[at("  const save = async"): at("  await kase('P04'")]
+helpers = lines[at("  const openInstallDialog"): at("  await kase('P08'")]
+tail = lines[at("  phase = 'finish';"):]
+
+case = r"""
+  await kase('R162', 'A folder installed again: the question, Cancel, Replace, running, broken, moved, two applications, zh-CN', async () => {
+    const facts = {};
+    const dir = folder.packageRoot;
+    const card = installedCard(FOLDER.name);
+    const question = page.locator(t('application-file-replace'));
+    const dialogGone = () => installDialog().waitFor({ state: 'detached', timeout: timeoutMs });
+    const ask = async source => { await openInstallDialog(); await installByPath(source); };
+
+    await ask(dir);
+    await dialogGone();
+    await card.waitFor({ timeout: timeoutMs });
+    const id = (await appOf(FOLDER.id)).id;
+    assert(await save(id, [{ key: 'greeting', action: 'SET_VALUE', value: 'hola' }]) === 200, 'saved a value');
+
+    await ask(dir);
+    await question.waitFor({ timeout: timeoutMs });
+    facts.question = await text(t('application-file-replace'));
+    assert(facts.question.includes(`Replace ${FOLDER.name}?`) && facts.question.includes(`${FOLDER.name} is already installed. Its data and settings are kept.`), 'the question', facts.question);
+    assert(!facts.question.includes('from a file'), 'no word of a file', facts.question);
+    assert(await page.locator(t('application-file-replace-stops')).count() === 0, 'nothing about a stop while it does not run');
+    facts.focusAtQuestion = await focused();
+    assert(facts.focusAtQuestion.insideDialog, 'the focus stays in the dialog', facts.focusAtQuestion);
+    await shot('R-question');
+    await page.locator(t('application-file-replace-cancel')).click();
+    assert(await pathField().inputValue() === dir, 'Cancel returns to the field with the path');
+    await page.locator(t('application-path-install')).click();
+    await page.locator(t('application-file-replace-confirm')).click();
+    await dialogGone();
+    await waitFor('Replaced mark', async () => (await markOf(card)).includes('Replaced'));
+    assert((await configuration(id)).greeting?.value === 'hola', 'the saved value stays');
+    assert(await installedCard(FOLDER.name).count() === 1, 'one card');
+    await shot('R-replaced');
+
+    const engine = `${backendUrl}/rest/applications/${encodeURIComponent(id)}/backend`;
+    await openPage();
+    facts.entered = await (await fetch(`${engine}/ensure-ready`, { method: 'POST', headers: ownerHeaders() })).json();
+    await waitFor('running', async () => (await (await fetch(`${engine}/status`, { headers: ownerHeaders() })).json()).state !== 'stopped');
+    await openPage();
+    await ask(dir);
+    await page.locator(t('application-file-replace-stops')).waitFor({ timeout: timeoutMs });
+    await shot('R-question-running');
+    await page.setViewportSize({ width: 760, height: 900 });
+    await shot('R-question-running-narrow');
+    await page.setViewportSize({ width: 1280, height: 1000 });
+    await page.locator(t('application-file-replace-confirm')).click();
+    await dialogGone();
+    await waitFor('stopped', async () => (await (await fetch(`${engine}/status`, { headers: ownerHeaders() })).json()).state === 'stopped');
+
+    const manifest = path.join(dir, 'applications', FOLDER.id, 'application.json');
+    const good = await fs.readFile(manifest, 'utf8');
+    await fs.writeFile(manifest, '{ broken');
+    await ask(dir);
+    await page.locator(t('application-install-error')).waitFor({ timeout: timeoutMs });
+    facts.broken = await text(t('application-install-error'));
+    assert(await question.count() === 0, 'a broken folder is refused before any question', facts.broken);
+    await shot('R-broken-folder');
+    await page.locator(`${t('application-install-dialog')} header button`).click();
+    await dialogGone();
+    await fs.writeFile(manifest, good);
+
+    await fs.rename(dir, `${dir}-moved`);
+    await openMenu(card);
+    await page.locator(t('application-card-reload')).click();
+    await card.locator(t('application-card-failed')).waitFor({ timeout: timeoutMs });
+    facts.reloadGone = await text(t('application-card-failed'), card);
+    assert(facts.reloadGone.includes(`There is no file or folder at ${dir} on this node.`), 'the reason names the folder', facts.reloadGone);
+    assert(await appOf(FOLDER.id), 'the application stays');
+    await shot('R-reload-folder-gone');
+    await page.setViewportSize({ width: 760, height: 900 });
+    await shot('R-reload-folder-gone-narrow');
+    await page.setViewportSize({ width: 1280, height: 1000 });
+    await fs.rename(`${dir}-moved`, dir);
+    await openPage();
+    await openMenu(card);
+    await page.locator(t('application-card-reload')).click();
+    await waitFor('Reloaded mark', async () => (await markOf(card)).includes('Reloaded'));
+    assert((await configuration(id)).greeting?.value === 'hola', 'the saved value is back');
+    await shot('R-reload-folder-back');
+
+    const two = path.join(ownedRoot, 'my-apps');
+    for (const [applicationId, name] of [['todo-probe', 'Todo Probe'], ['notes-probe', 'Notes Probe']]) {
+      const { manifestPath } = buildConfigurationProbePackage({ destination: two, applicationId, fields: BASE_FIELDS });
+      await fs.writeFile(manifestPath, JSON.stringify({ ...JSON.parse(await fs.readFile(manifestPath, 'utf8')), name }));
+    }
+    await ask(two);
+    await dialogGone();
+    await installedCard('Todo Probe').waitFor({ timeout: timeoutMs });
+    await ask(two);
+    await question.waitFor({ timeout: timeoutMs });
+    facts.twoApplications = await text(t('application-file-replace'));
+    assert(facts.twoApplications.includes('Replace my-apps?') && facts.twoApplications.includes('my-apps is already installed.'), 'the folder names a package of two', facts.twoApplications);
+    await shot('R-question-two-applications');
+    await page.locator(t('application-file-replace-confirm')).click();
+    await dialogGone();
+    await waitFor('both marked', async () => (await markOf(installedCard('Todo Probe'))).includes('Replaced') && (await markOf(installedCard('Notes Probe'))).includes('Replaced'));
+    await shot('R-replaced-two');
+
+    const zhWindow = await browser.newContext({ viewport: { width: 1280, height: 1000 }, locale: 'zh-CN', timezoneId: 'UTC' });
+    await attachToBrowserContext(zhWindow);
+    await zhWindow.addInitScript(() => { if (window === window.top) localStorage.setItem('autobyteus.localization.preference-mode', 'zh-CN'); });
+    const zh = await zhWindow.newPage();
+    watch(zh, '(zh-CN folder)');
+    await openPage(zh);
+    await zh.locator(t('applications-install-your-own')).click();
+    await zh.locator(t('application-path-input')).fill(dir);
+    await zh.locator(t('application-path-install')).click();
+    await zh.locator(t('application-file-replace')).waitFor({ timeout: timeoutMs });
+    facts.zh = await text(t('application-file-replace'), zh);
+    assert(facts.zh.includes('已安装。它的数据和设置会保留。') && !facts.zh.includes('从文件'), 'the question in Chinese', facts.zh);
+    await shot('R-question-zh-cn', zh);
+    await zhWindow.close();
+    return facts;
+  });
+"""
+
+out = folder / "zz-tmp-162-probe.mjs"
+out.write_text("\n".join(head + api + helpers + case.split("\n") + tail))
+print(out)

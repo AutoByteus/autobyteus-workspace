@@ -1,0 +1,4 @@
+# IMP-26 | 7dc482e741 | 2026-12-30T10:12:15Z | Linux aarch64, Node v22.23.5, env -i, empty HOME, uid 0
+# (cd autobyteus-web) node tests/e2e/app-catalog/zz-tmp-162-probe.mjs -- --output-dir=<scratch>/probes/folder-reinstall-101215 --browser-executable=/usr/bin/chromium
+Pass: <scratch>/probes/folder-reinstall-101215/result.json
+# exit 0 (52s)

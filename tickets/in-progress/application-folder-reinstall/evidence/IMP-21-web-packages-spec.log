@@ -1,0 +1,44 @@
+# IMP-21 | c9f1a8447d | 2026-12-30T10:00:59Z | Linux aarch64, Node v22.23.5, env -i, empty HOME, uid 0
+# (cd ) pnpm -C autobyteus-web test:nuxt stores/__tests__/app-catalog --run --maxWorkers=2
+
+> autobyteus@1.5.22-beta.8 test:nuxt autobyteus-web
+> cross-env NUXT_TEST=true vitest stores/__tests__/app-catalog --run --maxWorkers=2
+
+isElectronBuild false
+[Electron Module] Skipping electron module setup: BUILD_TARGET is not electron
+Duplicated imports "actions", the one from "autobyteus-web/stores/fileSharesStore.ts" has been ignored and "autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+Duplicated imports "getters", the one from "autobyteus-web/stores/applicationsPageStore.ts" has been ignored and "autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "autobyteus-web/stores/agentRunStore.ts" has been ignored and "autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+
+ RUN  v3.2.7 autobyteus-web
+
+Duplicated imports "actions", the one from "autobyteus-web/stores/fileSharesStore.ts" has been ignored and "autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+Duplicated imports "getters", the one from "autobyteus-web/stores/applicationsPageStore.ts" has been ignored and "autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "autobyteus-web/stores/agentRunStore.ts" has been ignored and "autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+stderr | stores/__tests__/app-catalog/applicationListingStore.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | stores/__tests__/app-catalog/applicationPackagesStore.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | stores/__tests__/app-catalog/applicationListingStore.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | stores/__tests__/app-catalog/applicationPackagesStore.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ stores/__tests__/app-catalog/applicationPackagesStore.spec.ts (9 tests) 10ms
+ ✓ stores/__tests__/app-catalog/applicationListingStore.spec.ts (9 tests) 12ms
+
+ Test Files  2 passed (2)
+      Tests  18 passed (18)
+   Start at  10:01:03
+   Duration  12.86s (transform 7.31s, setup 22.80s, collect 102ms, tests 22ms, environment 1.37s, prepare 695ms)
+
+# exit 0

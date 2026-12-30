@@ -1,0 +1,63 @@
+# IMP-17 | 1be30567c7 | 2026-12-30T09:52:08Z | Linux aarch64, Node v22.23.5, env -i, empty HOME, uid 0
+# (cd /autobyteus-server-ts) node node_modules/vitest/vitest.mjs run --no-watch --maxWorkers=2 tests/unit/application-orchestration tests/unit/application-bundles tests/unit/application-packages tests/integration/application-configuration tests/e2e/applications/app-catalog/application-listing-lifecycle.e2e.test.ts
+# excerpt of 1585 lines (full log outside the repository: /home/autobyteus/.cache/imp162/run/IMP-17-server-reached.log)
+ ✓ tests/e2e/applications/app-catalog/application-listing-lifecycle.e2e.test.ts (12 tests) 107341ms
+ ✓ tests/unit/application-orchestration/application-native-run-failure-reporting.test.ts (4 tests) 12935ms
+ ✓ tests/integration/application-configuration/application-catalog-transition-secrets.integration.test.ts (8 tests) 480ms
+ ✓ tests/unit/application-bundles/file-application-bundle-provider.test.ts (59 tests) 704ms
+ ✓ tests/unit/application-orchestration/application-run-binding-store.test.ts (7 tests) 601ms
+ ✓ tests/unit/application-orchestration/application-run-control-service.test.ts (24 tests) 534ms
+ ✓ tests/unit/application-orchestration/application-key-problem.test.ts (16 tests) 563ms
+ ✓ tests/unit/application-orchestration/application-execution-event-journal-recovery.test.ts (6 tests) 540ms
+ ✓ tests/unit/application-orchestration/application-picked-model-save.test.ts (4 tests) 310ms
+ ✓ tests/unit/application-packages/application-package-command-service-archive.test.ts (25 tests) 386ms
+ ✓ tests/unit/application-orchestration/application-orchestration-recovery-service.test.ts (6 tests) 176ms
+ ✓ tests/integration/application-configuration/application-configuration-service.integration.test.ts (11 tests) 197ms
+ ✓ tests/unit/application-orchestration/application-run-failure-reporting.test.ts (9 tests) 214ms
+ ✓ tests/unit/application-packages/application-package-archive-installer.test.ts (10 tests) 168ms
+ ✓ tests/unit/application-orchestration/application-launch-override-store.test.ts (4 tests) 152ms
+ ✓ tests/unit/application-packages/application-listing-service.test.ts (18 tests) 119ms
+ ✓ tests/unit/application-orchestration/application-execution-event-journal-store.test.ts (2 tests) 71ms
+ ✓ tests/unit/application-orchestration/application-catalog-transition-service.test.ts (36 tests) 80ms
+ ✓ tests/unit/application-orchestration/application-run-binding-continuation-service.test.ts (104 tests) 65ms
+ ✓ tests/unit/application-orchestration/application-orchestration-host-service.test.ts (9 tests) 63ms
+ ✓ tests/unit/application-orchestration/application-link-trust-service.test.ts (3 tests) 47ms
+ ✓ tests/unit/application-orchestration/application-reentry-service.test.ts (5 tests) 61ms
+ ✓ tests/unit/application-orchestration/application-execution-event-dispatch-service.test.ts (2 tests) 57ms
+ ✓ tests/unit/application-orchestration/services/application-published-artifact-delivery-service.test.ts (2 tests) 58ms
+ ✓ tests/unit/application-orchestration/application-published-artifact-relay-service.test.ts (2 tests) 63ms
+ ✓ tests/unit/application-orchestration/application-tools-after-error.test.ts (7 tests) 54ms
+ ✓ tests/unit/application-packages/application-package-registry-store.test.ts (5 tests) 38ms
+ ✓ tests/unit/application-packages/application-import-path.test.ts (12 tests | 3 skipped) 25ms
+ ✓ tests/unit/application-packages/application-package-root-settings-store.test.ts (4 tests) 21ms
+ ✓ tests/unit/application-orchestration/application-run-observer-members.test.ts (3 tests) 15ms
+ ✓ tests/unit/application-orchestration/application-run-binding-launch-service.test.ts (14 tests) 14ms
+ ✓ tests/unit/application-orchestration/running-applications-feed.test.ts (6 tests) 14ms
+ ✓ tests/unit/application-orchestration/application-launch-save-service.test.ts (19 tests) 12ms
+ ✓ tests/unit/application-bundles/bundled-application-resource-root.test.ts (3 tests) 13ms
+ ✓ tests/unit/application-orchestration/application-team-input-root-dispatch.test.ts (4 tests) 10ms
+ ✓ tests/unit/application-orchestration/application-run-ownership-service.test.ts (23 tests) 12ms
+ ✓ tests/unit/application-orchestration/application-agent-activity-service.test.ts (3 tests) 12ms
+ ✓ tests/unit/application-packages/application-package-command-service.test.ts (4 tests) 12ms
+ ✓ tests/unit/application-packages/application-listing-entry.test.ts (18 tests) 10ms
+ ✓ tests/unit/application-orchestration/application-orchestration-host-continuation-entries.test.ts (7 tests) 8ms
+ ✓ tests/unit/application-orchestration/application-agent-target-authorization-service.test.ts (5 tests) 8ms
+ ✓ tests/unit/application-orchestration/application-run-binding-terminal-transition-service.test.ts (7 tests) 8ms
+ ✓ tests/unit/application-orchestration/application-conversation-picker.test.ts (2 tests) 5ms
+ ✓ tests/unit/application-bundles/application-bundle-service-unavailable.test.ts (4 tests) 5ms
+ ✓ tests/unit/application-orchestration/application-owned-run-lookup.test.ts (4 tests) 5ms
+ ✓ tests/unit/application-orchestration/application-conversation-change-validator.test.ts (9 tests) 5ms
+ ✓ tests/unit/application-orchestration/application-availability-service.test.ts (4 tests) 4ms
+ ✓ tests/unit/application-orchestration/observed-run-lifecycle.test.ts (4 tests) 4ms
+ ✓ tests/unit/application-bundles/application-contract-refusal.test.ts (10 tests) 4ms
+ ✓ tests/unit/application-orchestration/application-catalog-transition-plan.test.ts (6 tests) 4ms
+ ✓ tests/unit/application-orchestration/application-execution-resource-resolver.test.ts (1 test) 3ms
+ Test Files  51 passed (51)
+      Tests  573 passed | 3 skipped (576)
+# last lines:
+ Test Files  51 passed (51)
+      Tests  573 passed | 3 skipped (576)
+   Start at  09:52:08
+   Duration  161.88s (transform 6.17s, setup 4.00s, import 22.83s, tests 126.31s, environment 3ms)
+
+# exit 0
