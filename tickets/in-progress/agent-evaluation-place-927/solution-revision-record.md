@@ -460,3 +460,103 @@
 - Trigger: the user, 2026-12-30: release a new beta for this ticket, so that he can configure the tools (DEC-041).
 - Changed: requirements only, "Release: required" in the Document Status and in the scope of part 1. Behavior, design and approvals are unchanged; no review is repeated.
 - Sent to `/delivery_engineer` at the user's request.
+
+### SR-056: part 1 is delivered
+
+- Receipt of `/delivery_engineer`, checked 2026-12-30: merge `1d6604be06` is in `origin/personal` (`64adb0d798`); tag `v1.5.22-beta.9` on `9ed7d842ee`, a pre-release with 30 files; GitHub Latest still `v1.5.21`; the tag has both tools and no code that deletes in a runtime's folder; AC-012, AC-013, AC-023 and AC-025 have passing evidence.
+- Not checked by anyone: the two tools in the installed beta. They passed in the desktop app built from the same source (API-14).
+- DEC-042 added: added accounts with a real sign-in, accepted as not tried.
+- **Result for part 1: `Terminal`.** The Task and the ticket stay open for parts 2 and 3. FU-003 to FU-006 sent.
+
+### SR-057: part 2 begins with the evaluation skill
+
+- Trigger: the user, 2026-12-30, after the beta (DEC-043).
+- Delegated to `/agent_package_creator_team`: team run `agent_package_creator_team_a9b7412b442c4a489361764976054df3`, coordinator `agent_package_creator_6a9654365c274934b10c5cc83545d727`. Expected: a pull request in `autobyteus-agents` with proof, not merged.
+- Open: the check on a real Windows PC (DEC-038), for which the user has to switch the PC on.
+
+### SR-058: the evaluation skill is ready as a pull request
+
+- Trigger: result of the Agent Package Creator Team, 2026-12-30: https://github.com/AutoByteus/autobyteus-agents/pull/250, commit `5304cae`, open, not merged.
+- Checked by me: the pull request holds only the evaluation skill and the two tools in `agent-config.json`; `main` has not moved since its base; the journals of the four runs (N1 to N4) and of the old text's run (O1) show what the report says. The runs used a copy of v1.5.22-beta.9 with our source, `pnpm`, `node`, `python3` and `git` blocked by a sandbox on the developer's Mac.
+- Result: an agent, a Team and an Org were evaluated with the two tools, a missing sign-in was told to the user without a verdict, and no instance was left. The old text finished the one-agent request too, in 11.8 minutes instead of 2.9, with a start script it wrote itself.
+- Remarks on the tools: none is a fault. Orgs and the app's version are FU-008. The app's message about a missing sign-in names "the node this agent runs on"; the skill gives the user the right place, so it stays.
+- With v1.5.21 (stable) the two names are skipped, as any unknown tool; the skill then says that the evaluation could not run. The old way needed our source there.
+- Requirements and design are unchanged.
+- Open before the merge: the check on a real Windows PC (DEC-038). Still to do in part 2: creating and improving without `python3` and Git (REQ-023) and beginning with the user's earlier conversations (REQ-025). Not a follow-up: both are this ticket's requirements.
+
+### SR-059: the evaluation skill may be merged
+
+- Trigger: the user, 2026-12-30 (DEC-044). The merge no longer waits for the Windows PC; the check stays open and follows it.
+- Sent to the Agent Package Creator Team: merge pull request 250, finish its ticket, report the merge commit.
+- Requirements' behavior and the design are unchanged.
+
+### SR-060: the evaluation skill is merged; the Windows PC is ready for the check
+
+- The skill is merged into `main` of `autobyteus-agents`: `1a98f08`, with `5304cae` unchanged. Checked by me on `origin/main`. The team used the admin flag, because GitHub wants a review that the author's account can't give.
+- The user pointed to the way Windows was tested before (2026-12-30). It is his real PC over SSH, with his standing permission of 2026-12-14; it answered at 11:25. So nobody has to switch it on.
+- Decided by me: `/api_e2e_engineer` does the check of DEC-038 now, since that role has the scripts for this PC ([handoff-windows-pc-check.md](handoff-windows-pc-check.md)). No sign-in or key goes to the PC.
+- Requirements' behavior and the design are unchanged.
+
+### SR-061: the Windows check moves to a Windows machine of GitHub Actions
+
+- Trigger: the user, 2026-12-30: his Windows PC has a fault after an upgrade of the app; test in a virtual machine if possible (DEC-045).
+- A Windows virtual machine on the developer's Mac: not usable, WSL 2 needs a virtual machine inside it and the M1 Max can't do that (finding of ticket 792).
+- GitHub's machines: ticket 792 took them as unable to run WSL 2 from documents, without a trial. The page of the action `Vampire/setup-wsl` says that WSL 2 is available on later `windows-2022` images; it does not name `windows-2025`. Older pages say the opposite. So a trial decides.
+- The fault on the PC is not part of this check. Nothing about it is known yet but that it came with an upgrade.
+- Requirements' behavior and the design are unchanged.
+
+### SR-062: the user releases his Windows PC for the check
+
+- Trigger: the user, 2026-12-30 (DEC-046). The PC is there only for testing our Windows releases; the engineer may uninstall and reinstall the app.
+- Trial on GitHub done: WSL 2 starts on `windows-2025` (kernel 6.18.58.1, version 2) and the `windows-2022` job passed; run 52732973155. This corrects ticket 792. It stays the second way.
+- The failed upgrade is not in this ticket's scope. The engineer saves its evidence before the reinstall; I send it on as its own Task.
+
+### SR-063: the PC belongs to the repair of the upgrade fault
+
+- Trigger: the user, 2026-12-30: "I'm afraid that the other engineering team is already testing on Windows." Checked in the run records: another Software Engineering Team works on the PC now, on the fault itself (the app is at 1.5.22-beta.9, the server in its Linux at 1.5.19-beta.2, `NEEDS_NEW_IMAGE`). That installation is its test case.
+- DEC-046 is withdrawn, DEC-045 holds: a fresh installation of beta.9 on a GitHub Windows machine. The fault has its own Task already, so none is asked for.
+- That a fresh Windows installation has the two tools and an old one, still stuck, does not have them is no fault of this ticket: the stuck server is older than the tools.
+
+### SR-064: the Windows check is passed
+
+- Result of `/api_e2e_engineer` (API-REV-003), 2026-12-30: Pass, 38 of 38 with the published v1.5.22-beta.9, installed fresh on GitHub's `windows-2025`; the app set up its Linux itself. I checked the run's log against "What to show" (`evidence/R3-run3-windows-38-of-38.log`).
+- The condition of DEC-038 is met on the terms of DEC-045. Left open there and accepted as low risk: Windows 11 Home itself, a runtime with a real sign-in on Windows, an upgraded installation (its repair is another Task), a force quit.
+- FU-008 and FU-009 sent.
+- **The evaluation part of part 2 is done.** Next in part 2: creating and improving without `python3` and Git (REQ-023), and beginning with the user's earlier conversations (REQ-025). Waiting for the user's word on who does it. Part 3 waits for his yes to the page's design.
+
+### SR-065: the rest of part 2 begins
+
+- Trigger: the user, 2026-12-30, asked whether the next piece starts or the ticket pauses: "ask the agent package creator, does the evaluation already work? If work, ask the agent package creator to use it to finalize, to just use its skill to finalize."
+- My reading, told to him: first the Agent Package Creator tries the two tools once in his real app; if that works, it finishes part 2 (REQ-023, REQ-025) and evaluates that change with them.
+- Sent to the same team run, which keeps its knowledge of the skill. Expected: a short answer to the first step, then a pull request, not merged before the user has seen the result.
+- Requirements and design are unchanged.
+
+### SR-066: `python3` may be assumed
+
+- Trigger: the user, 2026-12-30 (DEC-047). Changed: REQ-023, AC-018. Approved by him with these words.
+- Effect: part 2 has no scripts to rewrite. It keeps: own agents without a Git repository, and improving from the user's earlier conversations. The evaluation scripts stay on `nodeJsProgram`. Told to the Agent Package Creator.
+- Parts 1 and 3 and the design are not touched.
+
+### SR-067: the evaluation works in the user's real app
+
+- Result of the Agent Package Creator, 2026-12-30: one small test agent evaluated with its own two tools and the merged skill in the installed v1.5.22-beta.9: right result, clean scan, `stopped: true`. This closes the gap named in SR-056 (the tools in the installed beta).
+- One convenience added to FU-008 (the answer as a file). `keysNotCopied` named the user's Qwen key as refused by Qwen: told to him, not a fault of the tools.
+- The rest of part 2 has started.
+
+### SR-068: the rest of part 2 waits for the user's yes
+
+- Trigger: the Agent Package Creator, 2026-12-30: the user told it that he does not fully understand what this update would change. It paused before any edit; analysis and draft exist, the review of round 1 has eight findings.
+- My reading of "finalize" in SR-065 went further than his words. Asked again, in plain words.
+- Changed: the builder's text says nothing about a missing `python3` (REQ-023, DEC-047; the user's words). REQ-025 names the app's catalog of runs as the way in; its behavior is the same.
+
+### SR-069: part 2 is complete
+
+- Trigger: the user's no to the second update, 2026-12-30 (DEC-048). REQ-025, AC-020, AC-024 and the rest of REQ-023 leave this ticket. No follow-up is made of them: he does not want them now. Plan, draft and review stay in `autobyteus-agents/tickets/done/creator-downloaded-app-only/`.
+- **Parts 1 and 2 are delivered:** the tools in v1.5.22-beta.9, the skill with merge `1a98f08`.
+- Part 3 (the page) is not started; it waits for the user's word. Its sample questions (REQ-026) must fit what the builder does without REQ-025.
+
+### SR-070: the ticket is closed
+
+- Trigger: the user, 2026-12-30 (DEC-049). Parts 1 and 2 are what he wanted; the page is out (FU-010).
+- Delivered: the tools in v1.5.22-beta.9 (`1d6604be06` in `personal`), the skill with merge `1a98f08` in `autobyteus-agents`, checked on macOS, on Windows (SR-064) and in the installed app (SR-067).
+- Left for delivery: the ticket's records since the release are only on the local branch. They go into `personal`, the ticket folder moves to `done`, the worktree and branch go ([handoff-close-ticket.md](handoff-close-ticket.md)). No source change, no release.

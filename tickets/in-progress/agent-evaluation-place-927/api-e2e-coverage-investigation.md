@@ -357,3 +357,54 @@ repository, and the project folders named after my run folders. Vendor databases
 | `evaluation-instances` | 6 unit, 1 e2e | One feature | the removal test of the chats went with that code; what is left is about an instance: its tools, who may start and stop it, its folder, process, keys and records, and on built servers the whole, now with the refusal on a relayed node | new group, still one feature | none |
 
 No other group gained, lost or moved a test file since round 1's evaluation.
+
+## Round 3: the check on Windows (published `v1.5.22-beta.9`; Evidence Decisions DEC-038, DEC-044, then DEC-045 / SR-061)
+
+What must be proven (`handoff-windows-pc-check.md`): with the published Windows build, the two tools under the Windows
+app: start, one run and stop (AC-025 on Windows; AC-012 and AC-013 as far as they concern these), driven with the two
+scripts of the merged evaluation skill (`autobyteus-agents` main, `1a98f08`). No source change is planned and none is
+made here.
+
+Surface, changed on 2026-12-30: first an isolated copy on the user's PC (planned, nothing run there but read-only state
+queries); then, the PC having a fault after an app upgrade, a GitHub-hosted Windows machine (DEC-045): a throwaway
+branch that holds only a workflow and test files, never merged. (DEC-046 then released the PC
+for an upgrade fault and was withdrawn minutes later, another team being on it: nothing was changed on the PC.) The published installer is run silently on
+`windows-2025` and the app started as it is (production profile: the machine is disposable and fresh). The app sets up
+its WSL distribution from the published archive by itself. The script drives the app window's own session over the
+app's debugging port, so the node's credential is never read; messages go over the same socket the chat uses. No key and
+no sign-in: the model is a stand-in, added as a custom provider, that calls the tool a line of the message names and
+otherwise answers with a fixed text. Before each run on GitHub the same script is rehearsed against a built app on this
+Mac.
+
+Reused, not repeated: everything rounds 1 and 2 proved on macOS and in the Linux image (limit of 6, idle removal, team
+stop and delete, relayed node, keys copied, kill of the server, journey of a built app).
+
+### New cases
+
+| Case ID | Use Case And Criteria | Reality Check | Boundary / Surface | Kind | Planned Command Or Steps | Expected |
+| --- | --- | --- | --- | --- | --- | --- |
+| API-32 | precondition (DEC-045 step 1) | No user sequence | WSL 2 on the runner images `windows-2025` and `windows-2022` | Temporary Probe | workflow: a small distribution imported with `--version 2`, `uname -r`, `wsl --list --verbose` | the output says whether it runs, on each image |
+| API-27 | setup and identity of what is tested | No user sequence | published installer, installed program, published WSL archive | Temporary Probe | install the published installer; start the app; wait until its server answers | installer and installed `app.asar` hashes equal the published ones; the app sets up its distribution (WSL version 2) with no click and its window can call its server |
+| API-28 | UC-002; AC-025, AC-012 | UC-002, as written | Windows app, its node in WSL, both tools through a real agent turn | Temporary Probe | the published `Agent Package Creator` (package imported from GitHub) calls `start_evaluation_instance` with a small package (one agent, one team); then `stop_evaluation_instance` | start answers `instanceId`, `address`, `credentialFile`, `nodeJsProgram`, `memoryFolder`, `agents`, `teams`, no `loadIssue`, no `keysNotCopied`; stop answers `{"stopped":true}`; the instance's process tree and folder are gone; the app has neither tested definition, and in its data only the builder's own conversation (and logs) names the test |
+| API-29 | UC-002; AC-025 | UC-002, as written | the merged skill's `instance.mjs` and `scan-transcript.mjs`, at the path the app tells the agent, run by `nodeJsProgram` from the agent's terminal | Temporary Probe | `run`, `say`, `wait`, then `scan-transcript.mjs <memoryFolder> --allow … --marker …` | the two files equal those of `1a98f08`; `run` prints the run and its agent; `say` prints `sent`; `wait` prints the stand-in's answer; the run record is under `memoryFolder`; the scan reads at least one record, `0 findings`, exit 0 |
+| API-30 | UC-007; REQ-013 | UC-007, as written | two instances of one node at once | Temporary Probe | start twice before any stop; one turn in each through the skill's scripts; stop both | two IDs and addresses; both answer; after the stops no process or folder of either |
+| API-31 | UC-009; AC-013 | UC-009, as written | quit of the Windows app with an instance running, then the next start | Temporary Probe | start an instance, close the app's window, look at the Linux, start the app again, send a message to the same conversation | no instance process after the quit; no instance folder after the next start; the conversation answers |
+
+No reality-check rows: each case is a listed use case as written, or no user sequence. Stood in for: the models of the
+builder and of the tested agent. Scripted: which tool or command the builder calls next. Differs from the user's way:
+the messages are sent by a script over the chat's socket, not typed; the installer runs silently.
+
+Not planned: a vendor runtime with a real sign-in on Windows (no sign-in goes to the runner).
+
+Durable coverage: none added. The check needs a Windows machine with WSL and the published installer; the script and
+the workflow are kept with the evidence.
+
+### What changed while running
+
+- Run 1 (`52734538760`): the app's setup stopped at its first try. The script waited for the server without reading
+  why. It now reads the setup's state and presses "Try again" as a user would (at most three times); the failed try is
+  noted, not counted as a check of this ticket (FU-009).
+- Run 2 (`52739765489`), 36 of 38: the app's quit stops the node's user's processes, and my stand-in model ran as that
+  user. It now runs as `root`, like a provider outside the node, and a check says it is still up after the quit.
+- Run 3 (`52741954829`), 38 of 38.
+

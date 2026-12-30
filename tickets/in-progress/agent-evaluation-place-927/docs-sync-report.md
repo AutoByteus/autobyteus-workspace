@@ -56,3 +56,5 @@
 - Result: `Pass`
 - Next delivery action: handoff summary, then finalization into `origin/personal` once the rerun plan passes
 - Notes: parts 2 and 3 are not approved and are not documented as existing
+- Round 2 (DR-002): no source change since this report. The module document calls the tools opt-in and says nothing
+  that part 2 or the Windows check made stale; no document changed. Part 3 is not built and not documented
