@@ -11,7 +11,7 @@ import { RELEASE_VERSION } from "../../distribution/release-version.js";
  * their types and ignores the rest, so an entry that grew by an optional field still reads (the contract grows only
  * by optional fields).
  */
-export type ApplicationListingTranslation = Readonly<{ name?: string; description?: string }>;
+type ApplicationListingTranslation = Readonly<{ name?: string; description?: string }>;
 
 export type ApplicationListingEntry = Readonly<{
   /** The listing ID `<publisher id>/<application id>`; the application id equals the package's `applications/<id>/`. */
@@ -105,7 +105,7 @@ export const readApplicationListingEntry = (value: unknown): ApplicationListingE
   };
 };
 
-export type ListingRunnability = "RUNNABLE" | "NEEDS_NEWER_AUTOBYTEUS" | "MADE_FOR_OLDER_AUTOBYTEUS";
+type ListingRunnability = "RUNNABLE" | "NEEDS_NEWER_AUTOBYTEUS" | "MADE_FOR_OLDER_AUTOBYTEUS";
 
 /** Exact matches run. An unknown requirement or a newer contract takes priority over an older one. */
 export const runnabilityHere = (entry: ApplicationListingEntry): ListingRunnability => {
@@ -122,5 +122,3 @@ export const runnabilityHere = (entry: ApplicationListingEntry): ListingRunnabil
   }
   return older ? "MADE_FOR_OLDER_AUTOBYTEUS" : "RUNNABLE";
 };
-
-export const isRunnableHere = (entry: ApplicationListingEntry): boolean => runnabilityHere(entry) === "RUNNABLE";

@@ -36,6 +36,7 @@ import { AgentToolRegistryReadiness } from "../../../../src/startup/agent-tool-l
 import { testPublishedArtifactPublisher } from "../../../helpers/published-artifact-publisher.js";
 import { configureE2eStudioApplicationApiServices } from "../../helpers/studio-application-api-services.js";
 import { OFF_DISCOVERY } from "../../../helpers/explicit-host-collaborators.js";
+import { forgetProcessInstance } from "../../../helpers/forget-process-instance.js";
 
 /**
  * Native AutoByteus at the factory level, with a deterministic LLM (no provider call): configured skills are
@@ -107,7 +108,7 @@ describe("Configured skill on-demand loading active native runtime e2e", () => {
       "utf-8",
     );
     appConfigProvider.config.setCustomAppDataDir(dataRoot);
-    SkillService.resetInstance();
+    forgetProcessInstance(SkillService);
 
     registrySnapshot = defaultToolRegistry.snapshot();
     defaultToolRegistry.clear();
@@ -137,7 +138,7 @@ describe("Configured skill on-demand loading active native runtime e2e", () => {
     }
     llms.clear();
     defaultToolRegistry.restore(registrySnapshot);
-    SkillService.resetInstance();
+    forgetProcessInstance(SkillService);
     await rm(dataRoot, { recursive: true, force: true });
   });
 

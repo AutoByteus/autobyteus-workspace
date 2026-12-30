@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { UpdateNotificationService } from "../../../src/update-notifications/services/update-notification-service.js";
 import type { UpdateNotificationRecord, UpdateSourceState } from "../../../src/update-notifications/domain/update-notification.js";
 
@@ -24,27 +24,32 @@ const harness = (initial: { packages?: UpdateSourceState[]; records?: UpdateNoti
   let packages = initial.packages ?? [pkg()];
   let records = structuredClone(initial.records ?? []);
   const publish = vi.fn();
-  let now = new Date(NOW);
   const service = new UpdateNotificationService({
     sources: [{ kind: "AGENT_PACKAGE", listUpdateStates: () => packages }],
     store: { read: async () => structuredClone(records), write: async (next) => { records = structuredClone(next); } },
     publish,
-    now: () => now,
   });
   return {
     service, publish,
     get records() { return records; },
     setPackages(next: UpdateSourceState[]) { packages = next; },
-    setNow(next: string) { now = new Date(next); },
   };
 };
 
-afterEach(() => { vi.restoreAllMocks(); });
+/** What the service logs when an outcome does not belong to the record any more. */
+const notApplied = (outcome: string) => `UPDATE_NOTIFICATIONS_OUTCOME_NOT_APPLIED:AGENT_PACKAGE:p1:${outcome}`;
+
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ["Date"], now: new Date(NOW) });
+  vi.spyOn(console, "info").mockImplementation(() => undefined);
+});
+afterEach(() => { vi.useRealTimers(); vi.restoreAllMocks(); });
 
 describe("UpdateNotificationService automatic outcomes (DS-008)", () => {
   it("AUTO_UPDATED applies to the handled record the pass picked and makes it unread", async () => {
     const h = harness({ packages: [pkg({ installedRevision: C, latestRevision: C })], records: [record()] });
-    expect(await h.service.recordOutcome("AGENT_PACKAGE", "p1", { outcome: "AUTO_UPDATED", candidateFrom: A })).toBe("applied");
+    await h.service.recordOutcome("AGENT_PACKAGE", "p1", { outcome: "AUTO_UPDATED", candidateFrom: A });
+    expect(console.info).not.toHaveBeenCalled();
     expect(h.records).toEqual([record({
       handledRevision: C, handledAt: NOW, read: false, outcome: "AUTO_UPDATED", outcomeAt: NOW,
     })]);
@@ -53,40 +58,42 @@ describe("UpdateNotificationService automatic outcomes (DS-008)", () => {
   });
 
   it("AUTO_UPDATED is not applied to a record still waiting, from another revision, or removed", async () => {
-    vi.spyOn(console, "info").mockImplementation(() => undefined);
     const waiting = harness({ records: [record()] });
-    expect(await waiting.service.recordOutcome("AGENT_PACKAGE", "p1", { outcome: "AUTO_UPDATED", candidateFrom: A })).toBe("not_applied");
+    await waiting.service.recordOutcome("AGENT_PACKAGE", "p1", { outcome: "AUTO_UPDATED", candidateFrom: A });
+    expect(console.info).toHaveBeenLastCalledWith(notApplied("AUTO_UPDATED"));
     expect(waiting.records).toEqual([record()]);
 
     const replaced = harness({ packages: [pkg({ installedRevision: B, latestRevision: B })], records: [record({ fromRevision: C })] });
-    expect(await replaced.service.recordOutcome("AGENT_PACKAGE", "p1", { outcome: "AUTO_UPDATED", candidateFrom: A })).toBe("not_applied");
+    await replaced.service.recordOutcome("AGENT_PACKAGE", "p1", { outcome: "AUTO_UPDATED", candidateFrom: A });
+    expect(console.info).toHaveBeenCalledTimes(2);
     expect(replaced.records[0]?.outcome).toBeNull();
 
     const removed = harness({ packages: [], records: [record()] });
-    expect(await removed.service.recordOutcome("AGENT_PACKAGE", "p1", { outcome: "AUTO_UPDATED", candidateFrom: A })).toBe("not_applied");
-    expect(console.info).toHaveBeenCalledWith("UPDATE_NOTIFICATIONS_OUTCOME_NOT_APPLIED:AGENT_PACKAGE:p1:AUTO_UPDATED");
+    await removed.service.recordOutcome("AGENT_PACKAGE", "p1", { outcome: "AUTO_UPDATED", candidateFrom: A });
+    expect(removed.records).toEqual([]);
+    expect(console.info).toHaveBeenCalledTimes(3);
   });
 
   it("AUTO_FAILED applies to the waiting record of that revision; a repeat for the same revision stays read", async () => {
     const h = harness({ records: [record()] });
-    expect(await h.service.recordOutcome("AGENT_PACKAGE", "p1",
-      { outcome: "AUTO_FAILED", candidateLatest: B, reason: "disk full" })).toBe("applied");
+    await h.service.recordOutcome("AGENT_PACKAGE", "p1", { outcome: "AUTO_FAILED", candidateLatest: B, reason: "disk full" });
+    expect(console.info).not.toHaveBeenCalled();
     expect(h.records[0]).toMatchObject({ outcome: "AUTO_FAILED", outcomeReason: "disk full", outcomeAt: NOW, read: false });
 
     await h.service.markAllRead();
-    h.setNow("2026-10-20T11:00:00.000Z");
+    vi.setSystemTime("2026-10-20T11:00:00.000Z");
     await h.service.recordOutcome("AGENT_PACKAGE", "p1", { outcome: "AUTO_FAILED", candidateLatest: B, reason: "still full" });
     expect(h.records[0]).toMatchObject({ outcomeReason: "still full", outcomeAt: "2026-10-20T11:00:00.000Z", read: true });
   });
 
   it("AUTO_FAILED or AUTO_WAITING for a revision that is no longer the waiting one is not applied", async () => {
-    vi.spyOn(console, "info").mockImplementation(() => undefined);
     const newer = harness({ records: [record({ latestRevision: C })], packages: [pkg({ latestRevision: C })] });
-    expect(await newer.service.recordOutcome("AGENT_PACKAGE", "p1",
-      { outcome: "AUTO_FAILED", candidateLatest: B, reason: "x" })).toBe("not_applied");
+    await newer.service.recordOutcome("AGENT_PACKAGE", "p1", { outcome: "AUTO_FAILED", candidateLatest: B, reason: "x" });
+    expect(console.info).toHaveBeenLastCalledWith(notApplied("AUTO_FAILED"));
+    expect(newer.records[0]?.outcome).toBeNull();
     const handled = harness({ packages: [pkg({ installedRevision: B, latestRevision: B })], records: [record()] });
-    expect(await handled.service.recordOutcome("AGENT_PACKAGE", "p1",
-      { outcome: "AUTO_WAITING", candidateLatest: B, reason: "x" })).toBe("not_applied");
+    await handled.service.recordOutcome("AGENT_PACKAGE", "p1", { outcome: "AUTO_WAITING", candidateLatest: B, reason: "x" });
+    expect(console.info).toHaveBeenLastCalledWith(notApplied("AUTO_WAITING"));
     expect(handled.records[0]?.outcome).toBeNull();
   });
 
@@ -96,8 +103,9 @@ describe("UpdateNotificationService automatic outcomes (DS-008)", () => {
     await h.service.recordOutcome("AGENT_PACKAGE", "p1", report);
     expect(h.records[0]).toMatchObject({ outcome: "AUTO_WAITING", read: false });
     expect(h.publish).toHaveBeenCalledOnce();
-    h.setNow("2026-10-20T10:01:00.000Z");
-    expect(await h.service.recordOutcome("AGENT_PACKAGE", "p1", report)).toBe("applied");
+    vi.setSystemTime("2026-10-20T10:01:00.000Z");
+    await h.service.recordOutcome("AGENT_PACKAGE", "p1", report);
+    expect(console.info).not.toHaveBeenCalled(); // applied, though nothing changed
     expect(h.publish).toHaveBeenCalledOnce();
     expect(h.records[0]?.outcomeAt).toBe(NOW);
   });
@@ -167,9 +175,9 @@ describe("UpdateNotificationService candidates and reading", () => {
 });
 
 describe("UpdateNotificationService runtime source", () => {
-  const runtime = (overrides: Partial<UpdateSourceState> = {}): UpdateSourceState => ({
+  const runtime = (): UpdateSourceState => ({
     sourceId: "codex_app_server", displayName: "codex_app_server", repositoryUrl: null, defaultBranch: null,
-    installedRevision: "0.49.0", latestRevision: "0.50.0", lastCheckedAt: NOW, ...overrides,
+    installedRevision: "0.49.0", latestRevision: "0.50.0", lastCheckedAt: NOW,
   });
 
   it("lists runtime records only while a runtime source is attached", async () => {

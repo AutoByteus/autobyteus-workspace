@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { UpdateNotificationService } from "../../../src/update-notifications/services/update-notification-service.js";
 import type { UpdateNotificationRecord } from "../../../src/update-notifications/domain/update-notification.js";
 import type { GitHubSourceUpdateState } from "../../../src/integrations/github/github-source-update-state.js";
@@ -12,14 +12,16 @@ const pkg = (overrides: Partial<GitHubSourceUpdateState> = {}): GitHubSourceUpda
   defaultBranch: "main", installedRevision: A, latestRevision: A, lastCheckedAt: "2026-10-20T09:00:00.000Z", ...overrides,
 });
 
-/** A service over in-memory sources and store, with a fixed clock. */
+beforeEach(() => { vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-10-20T10:00:00.000Z") }); });
+afterEach(() => { vi.useRealTimers(); });
+
+/** A service over in-memory sources and store. */
 const harness = (initial: { packages?: GitHubSourceUpdateState[]; skills?: GitHubSourceUpdateState[]; records?: UpdateNotificationRecord[] } = {}) => {
   let packages = initial.packages ?? [];
   let skills = initial.skills ?? [];
   let records: UpdateNotificationRecord[] = structuredClone(initial.records ?? []);
   const writes: UpdateNotificationRecord[][] = [];
   const publish = vi.fn();
-  let now = new Date("2026-10-20T10:00:00.000Z");
   const service = new UpdateNotificationService({
     sources: [
       { kind: "AGENT_PACKAGE", listUpdateStates: async () => packages },
@@ -30,14 +32,12 @@ const harness = (initial: { packages?: GitHubSourceUpdateState[]; skills?: GitHu
       write: async (next) => { records = structuredClone(next); writes.push(structuredClone(next)); },
     },
     publish,
-    now: () => now,
   });
   return {
     service, publish, writes,
     get records() { return records; },
     setPackages(next: GitHubSourceUpdateState[]) { packages = next; },
     setSkills(next: GitHubSourceUpdateState[]) { skills = next; },
-    setNow(next: string) { now = new Date(next); },
   };
 };
 
@@ -145,7 +145,6 @@ describe("UpdateNotificationService with an owner that cannot be read", () => {
       ],
       store: { read: async () => structuredClone(stored), write: async (next) => { stored = structuredClone(next); } },
       publish,
-      now: () => new Date("2026-10-20T10:00:00.000Z"),
     });
     return { service, publish, warn, get stored() { return stored; } };
   };

@@ -67,7 +67,7 @@ const packageFile = async (version: string, damage?: (applicationRoot: string) =
   return file;
 };
 const install = (file: string, replace: boolean) => getStudioApplicationPackageCommands()
-  .importApplicationPackage({ sourceKind: "LOCAL_PATH", source: file, acceptUncheckedFile: true, replace });
+  .importApplicationPackage({ source: file, acceptUncheckedFile: true, replace });
 /** The applications the node says the user stopped (what the windows close their pages by). */
 const stoppedApplicationIds = (): readonly string[] => {
   let ids: readonly string[] = [];

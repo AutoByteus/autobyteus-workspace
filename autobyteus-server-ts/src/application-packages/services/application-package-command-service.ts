@@ -19,7 +19,6 @@ import {
   validateApplicationPackageRoot,
 } from "../utils/application-package-root-summary.js";
 import { resolveApplicationImportPath } from "./application-import-path.js";
-import { LOCAL_PATH_SOURCE_KIND } from "./application-package-registry-entry-utils.js";
 import type { ApplicationCatalogTransitionService } from "../../application-orchestration/services/application-catalog-transition-service.js";
 import type { ApplicationPackageRegistryService } from "./application-package-registry-service.js";
 import type { AgentDefinitionChangeSignal } from "../../agent-definition/services/agent-definition-change-signal.js";
@@ -43,7 +42,7 @@ export class ApplicationPackageCommandService {
       | "discard" | "swapIn" | "swapBack" | "finalizeSwap"
     >;
     /** Told after a committed import, reload or removal: the package's agents may have changed. */
-    definitionChanges?: Pick<AgentDefinitionChangeSignal, "notifyChanged"> | null;
+    definitionChanges: Pick<AgentDefinitionChangeSignal, "notifyChanged">;
   }) {}
 
   /**
@@ -56,9 +55,6 @@ export class ApplicationPackageCommandService {
     const source = input.source.trim();
     if (!source) {
       throw new Error("Application package import source cannot be empty.");
-    }
-    if (input.sourceKind !== LOCAL_PATH_SOURCE_KIND) {
-      throw new Error(`Unsupported application package source kind: ${input.sourceKind}`);
     }
     const found = await resolveApplicationImportPath(source);
     if (found.kind === "folder") {
@@ -231,7 +227,7 @@ export class ApplicationPackageCommandService {
     root: string;
     existing: ApplicationPackageRecord | null;
     staged: StagedApplicationPackage;
-    writeRecord: () => Promise<unknown>;
+    writeRecord: () => Promise<void>;
   }>): Promise<void> {
     const { installer, registry, provider, catalogTransition } = this.dependencies;
     const { packageId, root } = input;
@@ -274,13 +270,13 @@ export class ApplicationPackageCommandService {
   }
 
   /** One action per package at a time (REQ-014): a second one is refused, not queued. */
-  private async withBusy<T>(packageId: string, work: () => Promise<T>): Promise<T> {
+  private async withBusy(packageId: string, work: () => Promise<unknown>): Promise<void> {
     if (this.busy.has(packageId)) {
       throw new ApplicationPackageError("APPLICATION_BUSY", "Another action on this application is running. Wait for it to finish.");
     }
     this.busy.add(packageId);
     try {
-      return await work();
+      await work();
     } finally {
       this.busy.delete(packageId);
     }
@@ -288,7 +284,7 @@ export class ApplicationPackageCommandService {
 
   /** After a committed package change: its agents may have new tools. Never fails the command. */
   private announceDefinitionChanges(): void {
-    this.dependencies.definitionChanges?.notifyChanged();
+    this.dependencies.definitionChanges.notifyChanged();
   }
 
   private async importFolderPackage(

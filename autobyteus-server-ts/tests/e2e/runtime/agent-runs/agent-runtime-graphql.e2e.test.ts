@@ -34,6 +34,7 @@ import { NO_APPLICATION_RUN_VISIBILITY, NO_CONTINUE_TURN } from "../../../helper
 import { restoreStoppedAgentRun } from "../../helpers/restore-agent-run.js";
 
 import { historyEntriesOfFrames, type HistoryFrame } from "../../../helpers/history-entries.js";
+import { forgetProcessInstance } from "../../../helpers/forget-process-instance.js";
 const DEFAULT_LMSTUDIO_TEXT_MODEL = "qwen3.6-35b-a3b";
 const lmStudioRuntimeEnabled = process.env.RUN_LMSTUDIO_E2E === "1";
 const codexBinaryReady = spawnSync("codex", ["--version"], { stdio: "ignore" }).status === 0;
@@ -391,7 +392,7 @@ const defineRuntimeSuite = (input: {
         "utf-8",
       );
       appConfigProvider.config.setCustomAppDataDir(testDataDir);
-      SkillService.resetInstance();
+      forgetProcessInstance(SkillService);
       if (input.runtimeKind === "autobyteus") {
         await initializeLiveServerVault();
       }
@@ -416,7 +417,7 @@ const defineRuntimeSuite = (input: {
         await rm(testDataDir, { recursive: true, force: true });
         testDataDir = null;
       }
-      SkillService.resetInstance();
+      forgetProcessInstance(SkillService);
     });
 
     afterEach(async () => {
@@ -609,20 +610,6 @@ const defineRuntimeSuite = (input: {
       }
 
       throw new Error(`Timed out waiting for ${input.runtimeKind} runtime bootstrap for ${runId}.`);
-    };
-
-    const waitForPathToExist = async (targetPath: string, timeoutMs = 90_000): Promise<void> => {
-      const deadline = Date.now() + timeoutMs;
-      while (Date.now() < deadline) {
-        try {
-          await lstat(targetPath);
-          return;
-        } catch {
-          await wait(500);
-        }
-      }
-
-      throw new Error(`Timed out waiting for path to exist: ${targetPath}`);
     };
 
     const waitForOptionalPathStats = async (

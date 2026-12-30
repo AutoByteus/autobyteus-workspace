@@ -14,6 +14,7 @@ import { SkillService } from "../../../src/skills/services/skill-service.js";
 import { SkillSourceService } from "../../../src/skills/services/skill-source-service.js";
 import { GitHubSkillSourceStore } from "../../../src/skills/stores/github-skill-source-store.js";
 import { GitHubSkillRepository } from "../../../src/skills/installers/github-skill-repository.js";
+import { forgetProcessInstance } from "../../helpers/forget-process-instance.js";
 // Load the actual gql template text without importing Nuxt's graphql-tag alias into server tests.
 const documentSource = fs.readFileSync(new URL("../../../../autobyteus-web/graphql/skillSources.ts", import.meta.url), "utf8");
 const templates = Object.fromEntries([...documentSource.matchAll(/export const (\w+) = gql`([\s\S]*?)`/g)]
@@ -56,7 +57,7 @@ describe("GitHub skill sources through production GraphQL documents", () => {
     process.env.CODEX_HOME = path.join(root, "codex-home");
     appConfigProvider.resetForTests();
     appConfigProvider.config.setCustomAppDataDir(data);
-    SkillService.resetInstance(); SkillSourceService.resetInstance();
+    forgetProcessInstance(SkillService, SkillSourceService);
     writeSkill(upstream, "api-writer");
     revision = a; offline = false; requests = [];
     vi.stubGlobal("fetch", vi.fn(async (input: string | URL | Request, init?: RequestInit) => {
@@ -79,7 +80,7 @@ describe("GitHub skill sources through production GraphQL documents", () => {
   });
   afterEach(() => {
     vi.restoreAllMocks(); vi.unstubAllGlobals();
-    SkillSourceService.resetInstance(); SkillService.resetInstance(); appConfigProvider.resetForTests();
+    forgetProcessInstance(SkillSourceService, SkillService); appConfigProvider.resetForTests();
     envKeys.forEach((key, i) => { if (env[i] === undefined) delete process.env[key]; else process.env[key] = env[i]; });
     fs.rmSync(root, { recursive: true, force: true });
   });
@@ -114,7 +115,7 @@ describe("GitHub skill sources through production GraphQL documents", () => {
     const reload = await exec(documents.RELOAD_SKILL_CATALOG);
     expect(reload.reloadSkillCatalog.skillSources).toContainEqual(row);
     expect(requests).toHaveLength(count); // Reload is local only.
-    SkillSourceService.resetInstance(); SkillService.resetInstance(); // current-reader reconstruction, not process restart
+    forgetProcessInstance(SkillSourceService, SkillService); // current-reader reconstruction, not process restart
     expect((await exec(documents.GET_SKILL_SOURCES)).skillSources).toContainEqual(row);
     expect(fs.existsSync(path.join(data, "agents"))).toBe(false);
   });
@@ -166,7 +167,7 @@ describe("GitHub skill sources through production GraphQL documents", () => {
     expect(result.errors?.[0]?.message).toContain("deletion denied");
     expect((await exec(documents.GET_SKILL_SOURCES)).skillSources.find((s: Row) => s.github).github.status).toBe("REMOVING");
     expect(await catalog()).toEqual([]);
-    cleanup.mockRestore(); SkillSourceService.resetInstance(); SkillService.resetInstance();
+    cleanup.mockRestore(); forgetProcessInstance(SkillSourceService, SkillService);
     await exec(documents.REMOVE_GITHUB_SKILL_SOURCE, { sourceId: row.sourceId });
     expect((await exec(documents.GET_SKILL_SOURCES)).skillSources.filter((s: Row) => s.github)).toEqual([]);
     expect(fs.existsSync(row.path)).toBe(false); expect(fs.existsSync(upstream)).toBe(true);

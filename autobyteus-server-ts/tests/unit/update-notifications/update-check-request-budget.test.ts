@@ -38,6 +38,7 @@ describe("automatic checks' GitHub request budget (AC-003, QR-001)", () => {
   });
   afterEach(async () => {
     vi.useRealTimers();
+    vi.restoreAllMocks();
     setGitHubRateLimitGateForTests(null);
     if (inheritedRoots === undefined) delete process.env.AUTOBYTEUS_AGENT_PACKAGE_ROOTS;
     else process.env.AUTOBYTEUS_AGENT_PACKAGE_ROOTS = inheritedRoots;
@@ -76,16 +77,19 @@ describe("automatic checks' GitHub request budget (AC-003, QR-001)", () => {
     });
   };
 
-  const passFor = (packages: AgentPackageService, random: () => number) => new UpdatePass({
-    packages,
-    skillSources: { listGitHubSourceUpdateStates: async () => [], checkGitHubSkillSourceUpdates: vi.fn(), updateGitHubSkillSource: vi.fn() } as never,
-    runtimes: null,
-    notifications: { listAutomationCandidates: vi.fn(async () => []), recordOutcome: vi.fn(), reconcile: vi.fn(async () => []) },
-    settings: { intervalMinutes: () => INTERVAL_MINUTES, isAutomatic: () => true },
-    checks: { isEnabled: () => true },
-    gate,
-    random,
-  });
+  /** `random`: what `Math.random` answers while the pass is built. */
+  const passFor = (packages: AgentPackageService, random: number) => {
+    vi.spyOn(Math, "random").mockReturnValue(random);
+    return new UpdatePass({
+      packages,
+      skillSources: { listGitHubSourceUpdateStates: async () => [], checkGitHubSkillSourceUpdates: vi.fn(), updateGitHubSkillSource: vi.fn() } as never,
+      runtimes: null,
+      notifications: { listAutomationCandidates: vi.fn(async () => []), recordOutcome: vi.fn(), reconcile: vi.fn(async () => []) },
+      settings: { intervalMinutes: () => INTERVAL_MINUTES, isAutomatic: () => true },
+      checks: { isEnabled: () => true },
+      gate,
+    });
+  };
 
   it("makes no REST request and at most one request per source per interval", { timeout: 120_000 }, async () => {
     const requests: { url: string; at: number }[] = [];
@@ -93,7 +97,7 @@ describe("automatic checks' GitHub request budget (AC-003, QR-001)", () => {
       requests.push({ url, at: Date.now() });
       return new Response(HEAD_ANSWER, { status: 200 });
     }) as unknown as typeof fetch;
-    const pass = passFor(await packagesWith(fetchImpl), () => 0.7);
+    const pass = passFor(await packagesWith(fetchImpl), 0.7);
 
     for (let minute = 1; minute <= HOURS * 60; minute++) {
       vi.setSystemTime(START.getTime() + minute * MINUTE);
@@ -127,7 +131,7 @@ describe("automatic checks' GitHub request budget (AC-003, QR-001)", () => {
       return new Response(HEAD_ANSWER, { status: 200 });
     }) as unknown as typeof fetch;
     const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
-    const pass = passFor(await packagesWith(fetchImpl), () => 0);
+    const pass = passFor(await packagesWith(fetchImpl), 0);
 
     vi.setSystemTime(START.getTime() + INTERVAL_MINUTES * MINUTE);
     throttleNext = true;

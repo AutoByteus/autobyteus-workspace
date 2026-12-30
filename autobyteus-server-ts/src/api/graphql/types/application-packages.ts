@@ -147,7 +147,6 @@ const mapApplicationPackageDetails = (
 const mapImportInput = (
   input: ImportApplicationPackageInput,
 ): ApplicationPackageImportInputModel => ({
-  sourceKind: input.sourceKind,
   source: input.source,
   acceptUncheckedFile: input.acceptUncheckedFile === true,
   replace: input.replace === true,

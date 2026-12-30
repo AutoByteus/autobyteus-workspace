@@ -50,10 +50,7 @@ describe("ApplicationPackageCommandService catalog-transition boundary", () => {
       catalogTransition,
     } as never);
 
-    await expect(service.importApplicationPackage({
-      sourceKind: "LOCAL_PATH",
-      source: root,
-    })).rejects.toThrow("stage failed");
+    await expect(service.importApplicationPackage({ source: root })).rejects.toThrow("stage failed");
     expect(order).toEqual([
       "provider.validate",
       "transition.begin",
@@ -108,6 +105,7 @@ describe("ApplicationPackageCommandService catalog-transition boundary", () => {
       registry,
       provider: {} as never,
       catalogTransition,
+      definitionChanges: { notifyChanged: vi.fn() },
     } as never);
 
     await expect(service.removeApplicationPackage(target.packageId)).resolves.toEqual([]);
@@ -213,7 +211,7 @@ describe("ApplicationPackageCommandService catalog-transition boundary", () => {
       definitionChanges: { notifyChanged },
     } as never);
 
-    await service.importApplicationPackage({ sourceKind: "LOCAL_PATH", source: root });
+    await service.importApplicationPackage({ source: root });
     await service.reloadApplicationPackage("local:pkg");
     await service.removeApplicationPackage("local:pkg");
     expect(notifyChanged).toHaveBeenCalledTimes(3);

@@ -12,10 +12,10 @@ export const UpdateNotificationChangeMessageSchema = z.union([
   /** The node's update settings (intervals, automatic updates) changed: re-read them. */
   z.strictObject({ type: z.literal("update_settings_changed") }),
 ]);
-export type UpdateNotificationChangeMessage = z.infer<typeof UpdateNotificationChangeMessageSchema>;
+type UpdateNotificationChangeMessage = z.infer<typeof UpdateNotificationChangeMessageSchema>;
 
 /** The exact writer: one validated JSON frame. */
-export const serializeUpdateNotificationChangeMessage = (message: UpdateNotificationChangeMessage): string =>
+const serializeUpdateNotificationChangeMessage = (message: UpdateNotificationChangeMessage): string =>
   JSON.stringify(UpdateNotificationChangeMessageSchema.parse(message));
 
 export type UpdateNotificationChangeHub = ChangeFeedHub<UpdateNotificationChangeMessage>;

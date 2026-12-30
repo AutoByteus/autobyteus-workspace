@@ -6,7 +6,6 @@ import { TOOL_LIST_UPDATE_NOTICE_SENDER_ID } from "../../agent-execution/domain/
 import type { ToolListDiff } from "./tool-list-diff.js";
 
 export const TOOL_LIST_UPDATE_NOTICE_HEADER = "[Platform notice — tools updated]";
-export const TOOL_LIST_UPDATE_NOTICE_METADATA_KEY = "tool_list_update_notice";
 
 /**
  * The short notice the agent and the web see: the header (the web labels the card by its sender),
@@ -27,7 +26,6 @@ export const buildToolListUpdateNoticeText = (diff: ToolListDiff): string => {
  */
 export const buildToolListUpdateNoticeMessage = (text: string, noticeId: string): AgentInputUserMessage =>
   new AgentInputUserMessage(text, SenderType.SYSTEM, null, {
-    [TOOL_LIST_UPDATE_NOTICE_METADATA_KEY]: true,
     sender_id: TOOL_LIST_UPDATE_NOTICE_SENDER_ID,
     [SYSTEM_TASK_NOTIFICATION_SUPPRESSION_METADATA_KEY]: true,
     ...platformInputPrefaceMetadata({ content: text, senderId: TOOL_LIST_UPDATE_NOTICE_SENDER_ID, originalContent: null, noticeId }),

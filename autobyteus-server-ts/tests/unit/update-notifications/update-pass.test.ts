@@ -1,5 +1,5 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
-import { UpdatePass, type UpdatePassDependencies } from "../../../src/update-notifications/services/update-pass.js";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { UpdatePass } from "../../../src/update-notifications/services/update-pass.js";
 import type { UpdateNotificationKind } from "../../../src/update-notifications/domain/update-notification.js";
 import type { AutomationCandidate } from "../../../src/update-notifications/services/update-notification-service.js";
 import type { RuntimeUpdateResult, RuntimeUpdateState } from "../../../src/runtime-management/agent-runtimes/agent-runtime-types.js";
@@ -21,7 +21,8 @@ const harness = (options: {
   intervals?: Partial<Record<UpdateNotificationKind, number>>;
   automatic?: Partial<Record<UpdateNotificationKind, boolean>>;
   candidates?: Partial<Record<UpdateNotificationKind, AutomationCandidate[]>>;
-  random?: () => number;
+  /** What `Math.random` answers while the pass is built; 0 when it does not matter. */
+  random?: number;
   onCall?: (entry: string) => void;
   runUpdate?: (kind: string) => RuntimeUpdateResult;
 } = {}) => {
@@ -35,10 +36,10 @@ const harness = (options: {
   const lists = { packages: vi.fn(async () => structuredClone(packages)), skills: vi.fn(async () => structuredClone(skills)) };
   const notifications = {
     listAutomationCandidates: vi.fn(async (kind: UpdateNotificationKind, _retryMs: number) => options.candidates?.[kind] ?? []),
-    recordOutcome: vi.fn(async () => "applied" as const),
+    recordOutcome: vi.fn(async () => undefined),
     reconcile: vi.fn(async () => []),
   };
-  const deps: UpdatePassDependencies = {
+  const deps: ConstructorParameters<typeof UpdatePass>[0] = {
     packages: {
       listGitHubSourceUpdateStates: lists.packages as never,
       checkAgentPackageUpdates: (async (ids: string[]) => { call(`check:pkg:${ids[0]}`); markChecked(packages, ids[0]!); return []; }) as never,
@@ -64,13 +65,13 @@ const harness = (options: {
     },
     checks: { isEnabled: () => state.enabled },
     gate: { isBlocked: (family) => family === "web" && state.webBlocked },
-    now: () => NOW,
-    random: options.random ?? (() => 0),
   };
+  vi.spyOn(Math, "random").mockReturnValue(options.random ?? 0);
   return { pass: new UpdatePass(deps), log, state, notifications, lists };
 };
 
-afterEach(() => { vi.restoreAllMocks(); });
+beforeEach(() => { vi.useFakeTimers({ toFake: ["Date"], now: NOW }); });
+afterEach(() => { vi.useRealTimers(); vi.restoreAllMocks(); });
 
 describe("UpdatePass checks (DS-001, REQ-001..003)", () => {
   it("checks due sources one at a time: packages, skills, runtimes; never-checked and oldest first", async () => {
@@ -95,7 +96,7 @@ describe("UpdatePass checks (DS-001, REQ-001..003)", () => {
       packages: [src("p-not-yet", minutesAgo(32)), src("p-due", minutesAgo(32.5))],
       skills: [src("s-not-yet", minutesAgo(16.4)), src("s-due", minutesAgo(16.5))],
       intervals: { AGENT_PACKAGE: 30, SKILL_SOURCE: 15 },
-      random: () => 0.5,
+      random: 0.5,
     });
     await h.pass.run();
     expect(h.log).toEqual(["check:pkg:p-due", "check:skill:s-due"]);
@@ -104,7 +105,7 @@ describe("UpdatePass checks (DS-001, REQ-001..003)", () => {
   it("a 24-hour interval spreads by at most 5 minutes", async () => {
     const h = harness({
       packages: [src("not-yet", minutesAgo(1440 + 4.9)), src("due", minutesAgo(1440 + 5))],
-      intervals: { AGENT_PACKAGE: 1440 }, random: () => 0.9999,
+      intervals: { AGENT_PACKAGE: 1440 }, random: 0.9999,
     });
     await h.pass.run();
     expect(h.log).toEqual(["check:pkg:due"]);

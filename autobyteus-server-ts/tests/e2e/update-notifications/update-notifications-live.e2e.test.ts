@@ -19,6 +19,7 @@ import { AUTO_UPDATE_SETTING_KEYS, UPDATE_CHECK_INTERVAL_SETTING_KEYS, UPDATE_CH
 import { FIRST_TICK_DELAY_MS, TICK_INTERVAL_MS } from "../../../src/update-notifications/services/update-check-scheduler.js";
 import { startStudioE2eRuntimeServer } from "../helpers/studio-runtime-test-server.js";
 import { headReadRepository, headReadResponse } from "../helpers/github-head-read-stub.js";
+import { forgetProcessInstance } from "../../helpers/forget-process-instance.js";
 
 // Update notifications and automatic updates at the real server/wire boundary (settings-update-notifications, revised
 // for update-checks-and-auto-updates SR-005): the Studio HTTP/GraphQL server and its `/ws/update-notifications` feed,
@@ -159,9 +160,7 @@ describe("Update notifications and automatic updates at the real server boundary
     for (const socket of sockets.splice(0)) socket.terminate();
     await app?.close();
     app = undefined;
-    for (const owner of [SkillSourceService, SkillService, UpdateNotificationService, UpdateChecksCapabilityService, UpdateAutomationSettingsService]) {
-      owner.resetInstance();
-    }
+    forgetProcessInstance(SkillSourceService, SkillService, UpdateNotificationService, UpdateChecksCapabilityService, UpdateAutomationSettingsService);
     setGitHubRateLimitGateForTests(null);
     for (const key of SETTING_KEYS) delete process.env[key]; // a new process reads its settings from the data root only
     await startServer();
@@ -242,9 +241,7 @@ describe("Update notifications and automatic updates at the real server boundary
     vi.useRealTimers();
     vi.unstubAllGlobals();
     setGitHubRateLimitGateForTests(null);
-    for (const owner of [SkillSourceService, SkillService, UpdateNotificationService, UpdateChecksCapabilityService, UpdateAutomationSettingsService]) {
-      owner.resetInstance();
-    }
+    forgetProcessInstance(SkillSourceService, SkillService, UpdateNotificationService, UpdateChecksCapabilityService, UpdateAutomationSettingsService);
     appConfigProvider.resetForTests();
     for (const [key, value] of savedEnv) { if (value === undefined) delete process.env[key]; else process.env[key] = value; }
     const dir = process.env.UPDATE_NOTIFICATIONS_E2E_EVIDENCE_DIR;

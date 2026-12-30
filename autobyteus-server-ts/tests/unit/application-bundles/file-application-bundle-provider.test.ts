@@ -91,8 +91,6 @@ describe("FileApplicationBundleProvider", () => {
     return {
       getCatalogSnapshot: () => provider.getCatalogSnapshot({
         packages: packageEntries,
-        diagnostics: [],
-        refreshedAt: new Date().toISOString(),
       }),
       validatePackageRoot: provider.validatePackageRoot.bind(provider),
       buildApplicationOwnedAgentSources: provider.buildApplicationOwnedAgentSources.bind(provider),

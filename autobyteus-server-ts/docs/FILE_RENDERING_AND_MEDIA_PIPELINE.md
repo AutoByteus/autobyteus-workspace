@@ -43,7 +43,7 @@ Managed media is stored under `<app-data-dir>/media`:
 - `video/`
 - `documents/`
 - `others/`
-- `ingested_context/`
+- `ingested_context/` (nothing writes to it any more; the media delete route still deletes from it)
 
 `MediaStorageService` creates those directories on initialization.
 
@@ -60,7 +60,7 @@ The actual artifact/output files remain where the runtime wrote them.
 
 ## URL / Serving Strategy
 
-- Managed media URLs are based on `AppConfig.getBaseUrl()` and are typically served from `/rest/files/...`.
+- A managed media URL is the path `/rest/files/<category>/<file>` on the node, without a host.
 - Draft uploaded context files are served from `/rest/drafts/.../context-files/:storedFilename` until send-time finalization.
   A draft locator is the attachment's identity and its address. One draft locator codec in
   `context-files/domain/context-file-owner-types.ts` (`buildDraftContextFileLocator` plus its

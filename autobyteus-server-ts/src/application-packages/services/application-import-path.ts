@@ -4,7 +4,7 @@ import { ApplicationPackageError, errorMessage } from "../application-package-er
 import { APPLICATION_PACKAGE_MAX_BYTES } from "../installers/application-package-archive-installer.js";
 
 /** What lies at the path someone wants to install from: an application folder, or a package file. */
-export type ApplicationImportPath = Readonly<{ kind: "folder" | "file"; path: string }>;
+type ApplicationImportPath = Readonly<{ kind: "folder" | "file"; path: string }>;
 
 const PACKAGE_FILE_NAME = /\.(tar\.gz|tgz)$/;
 

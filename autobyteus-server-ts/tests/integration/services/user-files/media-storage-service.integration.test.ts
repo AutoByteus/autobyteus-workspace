@@ -25,11 +25,7 @@ describe("MediaStorageService integration", () => {
   beforeEach(() => {
     tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), "media-storage-"));
     downloadFileFromUrlMock.mockReset();
-    const config = {
-      getAppDataDir: () => tempRoot,
-      getBaseUrl: () => "http://testserver:8000",
-    };
-    service = new MediaStorageService(config);
+    service = new MediaStorageService({ getAppDataDir: () => tempRoot });
   });
 
   afterEach(() => {
