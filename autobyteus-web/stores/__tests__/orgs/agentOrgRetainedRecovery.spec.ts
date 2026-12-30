@@ -1,4 +1,4 @@
-import { outgoing } from '~/test-support/outgoingMessage'
+import { boxBesideCard, cardSendCases, outgoing } from '~/test-support/outgoingMessage'
 import { mount } from '@vue/test-utils'
 import { computed, defineComponent, h, nextTick, watch } from 'vue'
 import { AgentStatus } from '~/types/agent/AgentStatus'
@@ -238,6 +238,32 @@ it('RET-02: active-to-inactive checkpoint rejection retries via new inspection, 
   expect(store.contextFor('org-run')!.phase).toBe('historical')
 })
 
+
+it.each(cardSendCases)('an Org card answer is %s without changing the box or its notice', async (outcome, error) => {
+  await open()
+  const target = store.activeTargetFor('org-run')!
+  if (target.access !== 'live') throw new Error('expected live target')
+  const member = target.context
+  member.state.currentStatus = AgentStatus.Running
+  Object.assign(member, boxBesideCard())
+  const send = vi.spyOn(AgentOrgStreamingService.prototype, 'sendPrepared')
+  if (error) send.mockRejectedValueOnce(error)
+  else send.mockResolvedValueOnce(undefined)
+
+  try {
+    const result = target.interaction.send({ text: 'answer', attachments: [], draft: null })
+    if (error) await expect(result).rejects.toBe(error)
+    else await expect(result).resolves.toBe('delivered')
+    expect(send).toHaveBeenCalledWith(expect.objectContaining({
+      agentRunId: member.state.runId, content: 'answer', attachments: [], mentions: undefined,
+    }))
+  } finally { send.mockRestore() }
+
+  expect(member).toMatchObject({ ...boxBesideCard(), submissionPending: false })
+  expect(member.state.currentStatus).toBe(AgentStatus.Running)
+  expect(member.conversation.messages).toEqual([])
+  expect(member.state.pendingMessages.map(m => m.text)).toEqual(error && outcome !== 'unknown' ? [] : ['answer'])
+})
 
 it('RET-05: pending attachment submission remains excluded through the Org\'s stop and is sent once over its view\'s stream (SR-045, SR-046)', async () => {
   const socket = await open()

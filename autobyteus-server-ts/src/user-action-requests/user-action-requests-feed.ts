@@ -1,9 +1,6 @@
 import type { DelegationIndex } from "../agent-collaboration/delegation/delegation-index.js";
 import type { OrgContainerPort } from "../agent-collaboration/domain/org-container-port.js";
-import {
-  sameRootExecutionIdentity,
-
-} from "../agent-collaboration/execution/domain/root-execution-identity.js";
+import { sameRootExecutionIdentity } from "../agent-collaboration/execution/domain/root-execution-identity.js";
 import { runReferenceOf } from "../agent-collaboration/execution/task/task-execution-resource-port.js";
 import type { OpenUserActionRequest, UserActionRequests } from "./user-action-requests.js";
 

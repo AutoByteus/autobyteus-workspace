@@ -1,4 +1,4 @@
-import { outgoing } from '~/test-support/outgoingMessage'
+import { boxBesideCard, cardSendCases, outgoing } from '~/test-support/outgoingMessage'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
 
@@ -167,6 +167,26 @@ describe('delegatedRunsStore', () => {
     expect(ids.messageId).toMatch(/^peer_msg_[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/)
     expect(ids.dedupeKey).toBe(ids.messageId)
     expect(service.interruptGeneration).toHaveBeenCalledWith(expect.stringMatching(/^peer_interrupt_/))
+  })
+
+  it.each(cardSendCases)('a peer card answer is %s with the refusal owned by the sender, not the box', async (outcome, error) => {
+    const runId = `peer-${outcome}`
+    const peer = { kind: 'peer' as const, nodeId: 'node-b', runKind: 'agent' as const, runId, agentRunId: runId, address: '/agent' }
+    const store = useDelegatedRunsStore()
+    store.ensureOpen(peer)
+    await store.whenOpen(peer)
+    const context = { ...boxBesideCard(), submissionPending: false }
+    const service = { whenBound: vi.fn().mockResolvedValue(undefined), sendMessageAwaitingAdmission: vi.fn() }
+    if (error) service.sendMessageAwaitingAdmission.mockRejectedValueOnce(error)
+    Object.assign(peerStreams.opened.get(runId)!, { context, service })
+
+    const result = store.bindingOf(peer)!.interaction.send({ text: 'answer', attachments: [], draft: null })
+    expect(context.submissionPending).toBe(true)
+    if (error) await expect(result).rejects.toBe(error)
+    else await expect(result).resolves.toBe('delivered')
+
+    expect(service.sendMessageAwaitingAdmission).toHaveBeenCalledWith('answer', [], [], expect.any(Object), { refusalFor: 'sender' })
+    expect(context).toEqual({ ...boxBesideCard(), submissionPending: false })
   })
 
   it.each(['not_sent', 'unknown'] as const)('a peer run\'s %s message keeps its draft and shows the notice; a new send clears it (autobyteus-540 D-1, D-4)', async (certainty) => {

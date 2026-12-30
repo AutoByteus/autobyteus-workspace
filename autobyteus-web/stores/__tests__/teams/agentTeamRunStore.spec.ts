@@ -1,4 +1,4 @@
-import { outgoing } from '~/test-support/outgoingMessage'
+import { boxBesideCard, cardSendCases, outgoing } from '~/test-support/outgoingMessage'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
 
@@ -692,6 +692,24 @@ describe('agentTeamRunStore current rooted execution contract', () => {
       expect.objectContaining({ type: 'user', text: 'retry this exact prompt' }),
       expect.objectContaining({ type: 'ai', text: 'Error Occurred' }),
     ])
+  })
+
+  it.each(cardSendCases)('a Team card answer is %s without changing the box or its notice', async (outcome, error) => {
+    const team = twoMemberTeam({ teamRunId: 'team-card', focusedMemberAddress: '/coordinator' })
+    setActiveTeam(team)
+    const member = team.view.getAgentContext('team-card-coordinator-run')!
+    Object.assign(member, boxBesideCard())
+    if (error) mockSendMessage.mockRejectedValueOnce(error)
+
+    const result = useAgentTeamRunStore().sendMessageToFocusedMember({ text: 'answer', attachments: [], draft: null })
+    if (error) await expect(result).rejects.toBe(error)
+    else await expect(result).resolves.toBe('delivered')
+
+    expect(mockSendMessage).toHaveBeenCalledWith('answer', member.state.runId, [], [], expect.objectContaining({ mentions: undefined }))
+    expect(member).toMatchObject({ ...boxBesideCard(), submissionPending: false })
+    expect(member.state.currentStatus).toBe(AgentStatus.Running)
+    expect(member.state.conversation.messages).toEqual([])
+    expect(member.state.pendingMessages.map(m => m.text)).toEqual(error && outcome !== 'unknown' ? [] : ['answer'])
   })
 
   // autobyteus-925 UC-016: the coordinator of this Team is working.

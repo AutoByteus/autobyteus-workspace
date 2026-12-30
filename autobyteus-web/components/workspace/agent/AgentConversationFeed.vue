@@ -292,8 +292,10 @@ const dispatchEarlierPage = (): void => {
 };
 const retryEarlierPage = (): void => dispatchEarlierPage();
 const restoreAnchor = async (): Promise<void> => {
-  const anchor = pendingAnchor.value;
+  // The reader can scroll during the search for a card. Measure the old rows just before Vue prepends the page.
+  const anchor = props.openRequest ? captureAnchor() : pendingAnchor.value;
   if (!anchor) {
+    pendingAnchor.value = null;
     void settleScrollWork(scrollWorkEpoch.value);
     return;
   }

@@ -156,17 +156,20 @@ const { t } = useLocalization();
 const runSectionMode = useRunSectionModeStore();
 const RUN_SECTION_LABELS = { runs: 'runList.title', workspaces: 'shell.navigation.workspaces', projects: 'shell.navigation.projects' } as const;
 const runSectionLabel = computed(() => t(RUN_SECTION_LABELS[runSectionMode.mode]));
-const { anyWaits } = useWaitingMarks();
-const activeContext = useActiveContextStore();
-/** Any agent but the one whose chat is on screen. */
-const anotherWaits = computed(() => anyWaits(activeContext.activeWorkspaceTarget?.context.state.runId));
-const runSectionTitle = computed(() => (anotherWaits.value ? `${runSectionLabel.value} · ${t('userRequest.waiting')}` : runSectionLabel.value));
 const {
   primaryNavItems,
   resolvePrimaryRoute,
   isPrimaryNavActive,
   isWorkspacesActive,
 } = useShellPrimaryNavigation();
+
+const { anyWaits } = useWaitingMarks();
+const activeContext = useActiveContextStore();
+// Leaving a chat keeps the selection. Only the chat on screen gets to hide its own badge.
+const anotherWaits = computed(() => anyWaits(
+  isWorkspacesActive.value ? activeContext.activeWorkspaceTarget?.context.state.runId : undefined,
+));
+const runSectionTitle = computed(() => (anotherWaits.value ? `${runSectionLabel.value} · ${t('userRequest.waiting')}` : runSectionLabel.value));
 
 const route = useRoute();
 const router = useRouter();

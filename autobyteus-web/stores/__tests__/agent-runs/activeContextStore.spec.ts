@@ -510,6 +510,17 @@ describe('sending an answer', () => {
     expect(active.openRequestId).toBe('b');
   });
 
+  it('keeps the request and its answers open when a box message is not delivered', async () => {
+    const entry = useUserActionAnswersStore().draftOf({ id: 'a', action: 'answer_questions', questions: [{ text: 'Where?' }] });
+    entry.answers[0] = 'Here';
+    const send = vi.spyOn(useAgentRunStore(), 'sendUserInputAndSubscribe').mockResolvedValue('not_delivered');
+    const active = useActiveContextStore();
+    await active.send();
+    expect(send).toHaveBeenCalledOnce();
+    expect(active.openRequestId).toBe('a');
+    expect(useUserActionAnswersStore().entries.get('a')?.draft.answers[0]).toBe('Here');
+  });
+
   it('checks the shown agent and pending state, keeps the request on refusal and sends without the box', async () => {
     const send = vi.spyOn(useAgentRunStore(), 'sendUserInputAndSubscribe').mockResolvedValueOnce('not_delivered').mockResolvedValue('delivered');
     const active = useActiveContextStore();

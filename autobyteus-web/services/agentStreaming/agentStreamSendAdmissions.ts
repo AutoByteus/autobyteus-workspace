@@ -44,7 +44,10 @@ export class AgentStreamSendAdmissions {
     pending?.reject(new MessageNotDeliveredError('not_sent', detail));
   }
 
-  /** The node's answer: accepted resolves; a refusal resolves too (the projector shows it), unless it is an admission. */
+  /**
+   * Acceptance resolves. A refusal rejects for an admission or a sender-owned refusal; other refusals resolve.
+   * Return who shows the refusal so the projector never duplicates the sender's notice.
+   */
   acknowledge(ack: SendMessageCommandAckPayload): 'sender' | 'projector' {
     const pending = this.waiting.get(ack.message_id);
     if (!pending) return 'projector';

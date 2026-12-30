@@ -168,11 +168,6 @@ export const showMessageNotDelivered = (context: AgentContext, certainty: Messag
   context.messageNotDelivered = certainty;
 };
 
-/**
- * A message that did not reach the node, or may not have: the shown message leaves the tray when the node does not have it
- * (`not_sent`; for `unknown` the next snapshot shows the truth), the draft comes back when the message box is empty
- * (a draft typed meanwhile is kept), the notice shows, and the run's status is left alone.
- */
 const restoreDraft = ({ context, message }: LocalUserSubmissionHandle, draft: ReturnableDraft): void => {
   context.requirement = draft.requirement;
   context.contextFilePaths = (message.contextFilePaths ?? []).map(attachment => ({ ...attachment }));
@@ -180,6 +175,11 @@ const restoreDraft = ({ context, message }: LocalUserSubmissionHandle, draft: Re
   context.requestedMentions = [...draft.requestedMentions];
 };
 
+/**
+ * A message that did not reach the node, or may not have: the shown message leaves the tray when the node does not have it
+ * (`not_sent`; for `unknown` the next snapshot shows the truth), the draft comes back when the message box is empty
+ * (a draft typed meanwhile is kept), the notice shows, and the run's status is left alone.
+ */
 const returnDraft = (handle: LocalUserSubmissionHandle, draft: ReturnableDraft, error: MessageNotDeliveredError): void => {
   const { context, message } = handle;
   console.warn(`Message not delivered (${error.certainty}): ${error.message}`);
