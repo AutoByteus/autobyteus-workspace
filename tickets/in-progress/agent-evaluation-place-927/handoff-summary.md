@@ -6,8 +6,9 @@ worktree and branch stay.
 
 ## State
 
-- Verified from the evidence on the integrated code; being finalized into `origin/personal`.
-- Release: a beta, which the user asked for on 2026-12-30 (DEC-041). Its result is in `release-deployment-report.md`.
+- Verified from the evidence on the integrated code, and merged into `origin/personal` (`1d6604be06`).
+- Released as beta `v1.5.22-beta.9` (`9ed7d842ee`), which the user asked for on 2026-12-30 (DEC-041). All four release
+  workflows succeeded and the published files were checked: `release-deployment-report.md`.
 - Task size `Medium`, architectural risk `High`, route `Reviewed`: source review CRR-003 (10/10), API/E2E API-REV-002
   (`Pass`, 96%), test-code review CRR-004, design SR-054 with ARCH-REV-006, implementation IR-003.
 
