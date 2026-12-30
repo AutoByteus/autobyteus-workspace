@@ -1,0 +1,13 @@
+Check: IMP-33
+Command: pnpm check:test-catalog; python3 scripts/check_licensing.py; python3 scripts/check_repository_artifact_hygiene.py
+Commit: 556e7b04d2 (dirty: 0 source paths)
+Environment: macOS 25.6.0, Node v22.23.1
+Date: 2026-12-30 05:57:26 CET
+Full log: /private/tmp/927-ir3.Y3K0cD/static-055657.log
+---
+check:test-catalog: 3786 test files in 81 groups, 765 folder lines; OK
+test-catalog exit 0
+Licensing is consistent.
+licensing exit 0
+Repository artifact hygiene check passed.
+hygiene exit 0

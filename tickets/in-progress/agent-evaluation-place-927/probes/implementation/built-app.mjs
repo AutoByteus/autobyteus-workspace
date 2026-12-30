@@ -7,7 +7,6 @@
 import { execFileSync, spawnSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import fs from "node:fs";
-import os from "node:os";
 import path from "node:path";
 import { startFakeModel } from "./fake-model.mjs";
 
@@ -127,8 +126,6 @@ const tested = path.join(T, "tested"), builderPackage = path.join(T, "builder");
 agent(tested, "echo", "Echo", []);
 agent(builderPackage, "builder", "Builder", ["start_evaluation_instance", "stop_evaluation_instance"]);
 
-const VENDOR_HOMES = [".claude", ".codex", ".gemini", ".grok"].map((n) => path.join(os.homedir(), n)).filter((f) => fs.existsSync(f));
-const chatFiles = (chatId) => spawnSync("find", [...VENDOR_HOMES, "-name", `*${chatId}*`], { encoding: "utf8", maxBuffer: 1 << 24 }).stdout.split("\n").filter(Boolean).map((f) => f.replace(os.homedir(), "~"));
 const cheapest = (runtimeKind, models) => {
   const wishes = { claude_agent_sdk: [/haiku/i], codex_app_server: [/mini|luna|nano/i], antigravity_cli: [/flash.*low/i, /flash/i], grok_build: [/fast|mini/i] }[runtimeKind] ?? [];
   return wishes.map((w) => models.find((m) => w.test(m))).find(Boolean) ?? models[0];
@@ -160,12 +157,11 @@ try {
   check("nodeJsProgram runs a script", spawnSync(a.nodeJsProgram, [script, "ok"], { encoding: "utf8", env: {} }).stdout === "node program ran ok");
   check("no model key and no parent credential in the instance's command or environment", !ps(first.pid, "command", true).includes(KEY_A) && !ps(first.pid, "command", true).includes(app.credential));
 
-  const chats = [];
   const turn = async (address, cred, runtimeKind, chosen) => {
     const run = await createRun(address, cred, "echo", chosen, runtimeKind);
     const answer = await sayTo(address, cred, run, "Reply with the single word ready.", true);
     const ok = answer.end === "TURN_COMPLETED" && /ready/i.test(answer.text) && !answer.types.has("TOOL_APPROVAL_REQUESTED");
-    return { run, ok, seen: { end: answer.end, text: answer.text.slice(0, 60), error: answer.error?.match(/"code":"([A-Z_]+)"/)?.[1] ?? null } };
+    return { ok, seen: { end: answer.end, text: answer.text.slice(0, 60), error: answer.error?.match(/"code":"([A-Z_]+)"/)?.[1] ?? null } };
   };
   if (vendors.length) await gql("mutation($i:ImportAgentPackageInput!){importAgentPackage(input:$i){__typename}}", { i: { sourceKind: "LOCAL_PATH", source: tested } });
   for (const runtimeKind of vendors) {
@@ -179,23 +175,13 @@ try {
       const inInstance = await turn(a.address, own, runtimeKind, chosen);
       check(`${runtimeKind} (${chosen}): the app itself answers (control)`, control.ok, control.seen);
       check(`${runtimeKind} (${chosen}): a run in the instance answers without asking`, inInstance.ok, inInstance.seen);
-      const record = JSON.parse(fs.readFileSync(path.join(a.memoryFolder, "agents", inInstance.run, "run_metadata.json"), "utf8"));
-      if (record.platformAgentRunId) chats.push({ runtimeKind, chatId: record.platformAgentRunId });
     } catch (error) {
       check(`${runtimeKind}: a run in the instance`, false, String(error.message ?? error));
     }
   }
-  for (const chat of chats) {
-    const found = chatFiles(chat.chatId);
-    say(chat.runtimeKind, "keeps this chat in the home folders:", found.length, JSON.stringify(found.map((f) => f.split(chat.chatId).join("<id>"))).slice(0, 700));
-  }
 
   const stopped = await order(builder, `STOP ${a.instanceId}`);
   check("stop answers {stopped:true}; process and folder are gone", stopped.result === '{"stopped":true}' && !alive(first.pid) && !fs.existsSync(first.folder), { result: stopped.result, seconds: stopped.seconds });
-  for (const chat of chats) {
-    const left = chatFiles(chat.chatId);
-    check(`${chat.runtimeKind}: its test chat is gone: no entry in the home folders has its ID`, left.length === 0, left);
-  }
 
   // ---- the app is closed (quit): its instances go with it
   const second = await startInstance(builder);

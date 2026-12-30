@@ -1,0 +1,36 @@
+Check: IMP-29
+Command: pnpm -C autobyteus-server-ts build; node probes/implementation/joined-run.mjs autobyteus-server-ts (env -i)
+Commit: 556e7b04d2 (dirty: 0 source paths)
+Environment: macOS 25.6.0, Node v22.23.1
+Date: 2026-12-30 05:57:24 CET
+Full log: /private/tmp/927-ir3.Y3K0cD/joined-054821.log
+---
+   2.5s PASS a keyring key is added to the node 201
+   4.8s PASS instance ID, address, only the tested package's agent, no empty list 
+   4.8s PASS the refused provider key is named, without the key [{"key":"Fake B","reason":"Model discovery failed with status 401."}]
+   4.8s PASS folder owner-only, credential file 0600 
+   4.8s PASS the answer carries no credential 
+   5.0s PASS nodeJsProgram runs a script 
+   5.0s PASS instance runs on 127.0.0.1 with its own data folder 
+   5.0s PASS the node's environment went along 
+   5.0s PASS of the app's own names only the two it sets ["AUTOBYTEUS_SERVER_HOST","AUTOBYTEUS_LAUNCH_OWNER_CREDENTIAL"]
+   5.0s PASS visibility and update switches are off 
+   5.0s PASS no model key in the instance's command or environment 
+   5.0s PASS the instance's Key Vault has the node's keyring key in use [["provider.deepseek.api-key",true]]
+   5.0s PASS the instance has the tested agent and not the builder ["autobyteus-daily-assistant","echo"]
+   7.1s PASS a run in the instance reaches the model with the copied key {"url":"/v1/chat/completions","key":"fake-a"}
+   7.1s PASS its records are in memoryFolder 
+   7.1s PASS nothing of the instance is in the node's data folder 
+   9.1s PASS stop answers {stopped:true} "{\"stopped\":true}"
+   9.1s PASS process and folder are gone when stop answers {"seconds":2.002,"folders":[]}
+  11.1s PASS a second stop says not found "Error: Error executing tool 'stop_evaluation_instance' (ID: c1798606110222): Error: EVALUATION_INSTANCE_NOT_FOUND: There is no evaluation instance 'ei_06a469b5a2' that you started. It may already be removed."
+  13.1s PASS a wrong package folder is refused and leaves nothing "Error: Error executing tool 'start_evaluation_instance' (ID: c1798606112230): Error: EVALUATION_INSTANCE_PACKAGE_INVALID: '/private/tmp/927j-QTJmG6/nothing-here' is not a folder."
+  16.5s PASS the builder's run is stopped {"success":true,"message":"Agent run terminated successfully."}
+ 122.4s PASS its instance goes within the sweeps {"seconds":105.914}
+ 126.1s PASS the instance's server ends by itself when the node is killed {"seconds":0.2}
+ 126.1s PASS its folder is left 
+ 128.0s PASS the next start deletes the left folder 
+ 132.4s PASS the node closes cleanly {"code":0,"seconds":0.108}
+ 132.4s PASS both instances are gone with it []
+ 132.4s PASS the node's log carries no model key or instance credential 
+ 132.4s all checks passed | test folder /private/tmp/927j-QTJmG6

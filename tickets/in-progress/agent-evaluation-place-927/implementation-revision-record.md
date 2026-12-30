@@ -5,7 +5,8 @@
 | Revision ID | Triggering Role / Report / Round | Finding IDs | Classification | Related Revision IDs | Result |
 | --- | --- | --- | --- | --- | --- |
 | IR-001 | architecture reviewer, `design-review-report.md`, round 3 (`Pass`) | N/A | `Initial Baseline` | `SR-047`, `SR-049`, `ARCH-REV-003` | Implemented; ready for source review |
-| IR-002 | code reviewer, `code-review-report.md`, rounds 1 and 2; architecture reviewer, `design-review-report.md`, round 5 | CR-001..004, AR-017 | `Design Impact` (CRR-002), answered by SR-053 | `SR-053`, `ARCH-REV-005`, `CRR-001`, `CRR-002`, `API-REV-001` | Implemented; held for `SR-054` |
+| IR-002 | code reviewer, `code-review-report.md`, rounds 1 and 2; architecture reviewer, `design-review-report.md`, round 5 | CR-001..004, AR-017 | `Design Impact` (CRR-002), answered by SR-053 | `SR-053`, `ARCH-REV-005`, `CRR-001`, `CRR-002`, `API-REV-001` | Implemented; held for `SR-054`, replaced in part by IR-003 |
+| IR-003 | architecture reviewer, `design-review-report.md`, round 6 (`Pass`) | AR-018 (and DEC-040) | Changed approved design | `SR-054`, `ARCH-REV-006` | Implemented; ready for source review with IR-002 |
 
 ## Revision Entries
 
@@ -65,3 +66,32 @@
   its change list does not name the tool text
 - Remaining limitations or risks: the changed code has not run with a vendor runtime, in the built app or in E2E; API-22
   is to be run again with its new expectation; DEC-039 (force quit) holds delivery and waits for the user
+
+### IR-003 — delete nothing in the runtimes' folders (SR-054)
+
+- Triggering role, report path, and round: architecture reviewer, `design-review-report.md`, round 6
+- Triggering finding IDs: AR-018; the user's decision DEC-040, which changed AC-012
+- Classification: changed approved design and requirement (not an implementation fault)
+- Prior authoritative result: IR-002 implemented and held before source review
+- Current authoritative result: implemented; `Medium` / `High`; route: code review, IR-002 and IR-003 together
+- Related solution revision IDs: `SR-054`
+- Related architecture-review revision IDs: `ARCH-REV-006`
+- Related code-review revision IDs: `N/A`
+- Related API/E2E revision IDs: `N/A`
+- Related delivery revision IDs: `N/A`
+- Why this baseline or implementation revision is recorded: the approved design changed
+- Approved behavior or requirement IDs affected: AC-012, REQ-016, REQ-023; UC-014, UC-009
+- Implementation delta:
+  - out: `vendor-chat-removal.ts` with its test and the Codex client in the composition; `RunRecords.chats` with its
+    imports and three test cases; `vendorFolders` in `instance.json`; `antigravityHome`; `EvaluationInstances.clear`,
+    which only forwarded to the folder's removal once the chats went
+  - removal is now: end the process, delete the folder
+  - the stop tool's description ends after the instance's data (AR-018); comments, the module document and the catalog
+    say no more of removing chats
+  - `probes/implementation/built-app.mjs` no longer expects chats to go
+- Changed files or areas: commit `556e7b04d2`, 13 files, 29 lines added and 421 taken out
+- Local validation and result: `implementation-handoff.md`, Checks Run (IMP-25 to IMP-33), all pass, including a real
+  start and stop on the built server (IMP-29, IMP-30)
+- Next recipient or routing: `/code_reviewer`
+- Remaining limitations or risks: not run with a vendor runtime or in the built desktop app; `probes/api-e2e/` still
+  expects chats to go; Windows untried (DEC-038: a condition of part 2); the force quit stays FU-004 (DEC-039)

@@ -1,0 +1,11 @@
+Check: IMP-26
+Command: pnpm -C autobyteus-server-ts typecheck (env -i)
+Commit: 556e7b04d2 (dirty: 0 source paths)
+Environment: macOS 25.6.0, Node v22.23.1
+Date: 2026-12-30 05:57:22 CET
+Full log: /private/tmp/927-ir3.Y3K0cD/server-typecheck-054545.log
+---
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 11.1s
+[typecheck] server tests (tsconfig.tests.json): 712 errors, exit 2, 39.0s
+[typecheck] production errors: 0; test-file errors: 712 in 242 files (baseline 712 in 242 files)
+[typecheck] PASS

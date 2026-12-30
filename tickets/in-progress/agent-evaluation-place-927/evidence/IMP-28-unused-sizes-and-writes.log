@@ -1,0 +1,35 @@
+Check: IMP-28
+Command: tsc --noUnusedLocals --noUnusedParameters; non-empty line counts; exports nothing else names; git grep for file writes and deletes in the feature's source
+Commit: 556e7b04d2 (dirty: 0 source paths)
+Environment: macOS 25.6.0, Node v22.23.1
+Date: 2026-12-30 05:57:23 CET
+Full log: /private/tmp/927-ir3.Y3K0cD/unused-and-writes-054733.log
+---
+tsc exit 2 (unused anywhere in src: 42)
+unused in the feature's files: 0
+68 non-empty lines  src/agent-tools/evaluation-instances/evaluation-instance-tool-contract.ts
+51 non-empty lines  src/agent-tools/evaluation-instances/evaluation-instance-tools.ts
+8 non-empty lines  src/agent-tools/evaluation-instances/register-evaluation-instance-tools.ts
+67 non-empty lines  src/compositions/evaluation-instance-composition.ts
+26 non-empty lines  src/evaluation-instances/evaluation-instance-caller.ts
+51 non-empty lines  src/evaluation-instances/evaluation-instance-calls.ts
+77 non-empty lines  src/evaluation-instances/evaluation-instance-client.ts
+91 non-empty lines  src/evaluation-instances/evaluation-instance-contents.ts
+75 non-empty lines  src/evaluation-instances/evaluation-instance-folder.ts
+142 non-empty lines  src/evaluation-instances/evaluation-instance-model-access.ts
+111 non-empty lines  src/evaluation-instances/evaluation-instance-process.ts
+29 non-empty lines  src/evaluation-instances/evaluation-instance-run-records.ts
+231 non-empty lines  src/evaluation-instances/evaluation-instances.ts
+
+exports of the feature that no other source or test file names:
+  (end)
+
+file writes and deletes left in the feature's source:
+src/evaluation-instances/evaluation-instance-folder.ts:26:    fs.mkdirSync(folder.root, { mode: 0o700 });
+src/evaluation-instances/evaluation-instance-folder.ts:27:    fs.mkdirSync(folder.dataFolder, { mode: 0o700 });
+src/evaluation-instances/evaluation-instance-folder.ts:29:    fs.writeFileSync(path.join(folder.dataFolder, ".env"), "", { mode: 0o600 });
+src/evaluation-instances/evaluation-instance-folder.ts:51:    fs.writeFileSync(this.credentialFile, credential, { mode: 0o600 });
+src/evaluation-instances/evaluation-instance-folder.ts:57:    fs.writeFileSync(this.nodeJsProgram, `#!/bin/sh\n${asNode}exec ${shellWord(program.execPath)} "$@"\n`, { mod
+src/evaluation-instances/evaluation-instance-folder.ts:61:    fs.writeFileSync(this.antigravityProgram, script, { mode: 0o700 });
+src/evaluation-instances/evaluation-instance-folder.ts:65:    fs.writeFileSync(this.recordFile, JSON.stringify(record), { mode: 0o600 });
+src/evaluation-instances/evaluation-instance-folder.ts:89:    fs.rmSync(this.root, { recursive: true, force: true, maxRetries: 3 });
