@@ -165,3 +165,7 @@ R2 elaboration: new durable W/tests/e2e/user-action-requests/mobile-archive-case
 
 R2 API-09 Required: generated/graphql.ts changed for the group mutation, an explicit TESTING.md fresh-start trigger. Same release-desktop.yml and local unsigned arm64 build as R1 in a new no-local clone (not publication). Replaces W typecheck and package evidence; API-22 UI evidence remains scoped to unchanged control flows, with desktop Workspaces mutation verified in b. Server typecheck redone in 20.
 API-23 on visual check: first DOM assertions and mutation IDs passed but screenshots caught the toast transition and the previous message. Strengthen durable proof to require the exact text at full opacity inside the toast container, and let the first toast dismiss before the second action. Repeat 13 alone to capture both, no behavioral change or different delay to any server calls.
+
+## Round 3 — CRR-005 / CR-006
+
+Local Fix to test documentation only. Keep the 14 real-use scenarios, IDs, groups, reality checks and verdicts unchanged. Add a case index with ACs to the request, archive, computer and probe headers. API-20: verify the four executable bodies are unchanged, parse each with Node and run the test catalog. Reuse API-REV-002 and the reviewer's joint computer-stack run (CRR-005-996-stack.txt); no behavioral rerun or model spend.

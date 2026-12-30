@@ -4,6 +4,7 @@
 |---|---|---|---|---|
 |API-REV-001|Code Reviewer, code-review-report.md round 2|SR-013, ARCH-REV-002, IR-002, CRR-002, SR-014|N/A|Fail, 86.3%|
 |API-REV-002|Code Reviewer, code-review-report.md round 4|SR-016/017, ARCH-REV-004, IR-003, CRR-003/004|Fail, 86.3%|Pass, 96.3%|
+|API-REV-003|Code Reviewer, api-e2e-test-review-report.md round 1|CRR-005 CR-006, API-REV-002|Pass, 96.3%|Pass, 96.3%|
 
 ## API-REV-001 — baseline across real clients
 
@@ -21,3 +22,7 @@ Trigger: Code Reviewer, code-review-report.md round 4 Pass after CRR-003 CR-005 
 Changed test paths in execution report, Coverage changes: d00b992fd1 live suite, 2a4be43d00 new archive cases and dispatch, 5a017df985 strengthen visible toast proof. No removals. Reuse earlier controls where unaffected; new real two-node Task round trip, group mutation and notification, phone hand/form and positive-control restart, unchanged 10 first. Reran 1,4,9,11. Fresh package on generated schema; API-20 gates. Commands, fixtures and controls in updated canonical coverage investigation, execution report, progress rows and evidence.
 
 Result: Pass 96.3%. No remaining failure or unverified criterion. See residuals in execution report (sample size, scripted UI agent, D-15, FU-005 and runner-only platforms). Next owner Code Reviewer for cumulative test-code review; no release.
+
+## API-REV-003 — phone case index
+
+CRR-005 test review found CR-006 (Low, Local Fix). At 923de8af4b, added only header comments to the four phone modules in the execution report's Round 3. Mapped all 14 cases to their ACs, identified the separate 996 stack, its order and restoration. No scenarios added, removed or altered. API-20 confirmed unchanged bodies, Node syntax and catalog; reuse API-REV-002 including the prior API-F-001 resolution and the reviewer's shared-stack check. No fixture or environment change. Updated the canonical investigation, execution report, progress and evidence. Prior and current validation Pass 96.3%; no new failure or residual risk. CR-006 ready for Code Reviewer recheck.

@@ -1,6 +1,6 @@
 # API/E2E execution coverage report
 
-See **Round 2** below for current evidence. Round 1 retained as the case ledger and first failure analysis.
+See **Round 2** for behavioral evidence and **Round 3** for the CR-006 recheck. Round 1 retained as the case ledger and first failure analysis.
 
 Round 1, CRR-002. Plan: api-e2e-coverage-investigation.md. Log: api-e2e-test-progress.md. No prior round, no base merge. Large / High, reviewed. Success requires proportional test review by Code Reviewer.
 Evidence: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-1016-request-user-action/tickets/in-progress/autobyteus-1016-request-user-action/evidence
@@ -227,10 +227,22 @@ Added W/tests/e2e/user-action-requests/mobile-archive-cases.mjs (API-16 and 23) 
 
 Equal arithmetic weights: 674/7 = **96.3%**. All categories ≥90%, overall ≥95%; every critical AC directly covered across the prescribed surfaces. This is coverage confidence, not the measured model success rate. No blocking residual risk.
 
-### Latest authoritative result
+### Round 2 result
 
 API-REV-002 **Pass**. Prior API-F-001 resolved; no outstanding evidence decision. DEC-019 completed (see evidence/API-10-final.md), DEC-020 honored. No model rate below its per-runtime bar. No untested critical criterion, waiver, or user-only part. Temporary stack and private files removed; live suite used no provider API keys, the user's service or CLI configuration edits. Claude history as noted. No release or publication.
 
 Next: Code Reviewer for proportional cumulative test-code review (Large / High), not delivery yet. Exact paths: see Durable coverage changed and Coverage changes above; prior evidence dc16b7588d and 2c292a393a, round 2 cases above. Ticket checks do not imply integration with today's target.
 
 API-20 final receipt: clean 5d87b4386f against origin/personal 28b6700cb9, merge base e34ade4fb5, no new reciprocal pair. Six unchanged findings (B files and depths 1–3, W depths 2–3): same edges as IMP-29, retain implementation-handoff.md Cycle dispositions; subsequent test/receipt changes contribute no product imports. Post-evidence secret gate passed. No live stacks left (see API-16-R2, API-16-tree and API-23 cleanup). Prior B/dist and W/dist restored; transient SDK outputs, build clone, private homes, test server data and logs removed. No user instance involved.
+
+## Round 3 — CRR-005 / CR-006 recheck
+
+Large / High, reviewed. Only test header comments changed at 923de8af4b. The Cases, Acceptance-Criteria Proof, confidence scorecard and cleanup in round 2 still apply. No new behavior, data, runtime or test grouping. Reuse the reviewer's CRR-005-996-stack.txt for MSP-1016-5 followed by MSP-996-1…5 and -7 (all pass on 077b3b4bc1). Further broader validation not required for this comments-only delta.
+
+|Case|Scope|Command and environment|Result|Evidence|
+|---|---|---|---|---|
+|API-20|CR-006, MSP-1016-1…14|macOS arm64 Node 22.23.1, compare non-comment lines against ccab142446, node --check per file, pnpm check:test-catalog|Pass|API-20-CR-006.txt: four identical bodies, four zero exits; 3803 files in 82 groups|
+
+### Latest authoritative result
+
+API-REV-003 **Pass, 96.3%** (unchanged). CR-006 addressed in headers only: mobile-request-cases.mjs, mobile-archive-cases.mjs, mobile-computers-996-cases.mjs and mobile-shell-probe.mjs. No additional live calls or scenario runs. Return to Code Reviewer for a short recheck.
