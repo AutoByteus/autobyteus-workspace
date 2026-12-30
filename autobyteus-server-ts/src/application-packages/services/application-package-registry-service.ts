@@ -1,14 +1,10 @@
-import fs from "node:fs";
-import fsPromises from "node:fs/promises";
 import path from "node:path";
 import type {
-  ApplicationPackageRegistryDiagnostic,
   ApplicationPackageRegistryEntry,
   ApplicationPackageRegistrySnapshot,
 } from "../domain/application-package-registry-snapshot.js";
 import type { BuiltInApplicationPackageMaterializer } from "./built-in-application-package-materializer.js";
 import {
-  createDiagnostic,
   mapBuiltInPackageEntry,
   mapPackageRecordEntry,
   toDebugDetails,
@@ -59,32 +55,18 @@ export class ApplicationPackageRegistryService {
     const packages: ApplicationPackageRegistryEntry[] = [
       mapBuiltInPackageEntry(builtInRootPath, bundledSourceRootPath),
     ];
-    const diagnostics: ApplicationPackageRegistryDiagnostic[] = [];
 
     for (const additionalRootPath of additionalRootPaths) {
-      const record = recordByRootPath.get(additionalRootPath);
-      const entry = mapPackageRecordEntry(additionalRootPath, record);
-      packages.push(entry);
-      diagnostics.push(...await this.collectEntryDiagnostics(entry, record, true));
+      packages.push(mapPackageRecordEntry(additionalRootPath, recordByRootPath.get(additionalRootPath)));
     }
     for (const record of records) {
       const rootPath = path.resolve(record.rootPath);
       if (additionalRootSet.has(rootPath)) {
         continue;
       }
-      const entry = mapPackageRecordEntry(rootPath, record);
-      packages.push(entry);
-      diagnostics.push(createDiagnostic(
-        entry,
-        "Application package registry/settings mismatch: package root is registered in the registry but not present in configured roots.",
-      ));
-      diagnostics.push(...await this.collectEntryDiagnostics(entry, record, false));
+      packages.push(mapPackageRecordEntry(rootPath, record));
     }
-    return {
-      packages: this.sortRegistryEntries(packages),
-      diagnostics: this.sortDiagnostics(diagnostics),
-      refreshedAt: new Date().toISOString(),
-    };
+    return { packages: this.sortRegistryEntries(packages) };
   }
 
   async listApplicationPackages(): Promise<ApplicationPackageListItem[]> {
@@ -142,7 +124,7 @@ export class ApplicationPackageRegistryService {
     return records.filter((record): record is ListingPackageRecord => record.sourceKind === "LISTING");
   }
 
-  upsertLinkedLocalPackage(rootPath: string): Promise<ApplicationPackageRecord> {
+  upsertLinkedLocalPackage(rootPath: string): Promise<void> {
     return this.registryStore.upsertLinkedLocalPackageRecord(rootPath);
   }
 
@@ -151,7 +133,7 @@ export class ApplicationPackageRegistryService {
     rootPath: string;
     name: string;
     version: string;
-  }): Promise<ApplicationPackageRecord> {
+  }): Promise<void> {
     return this.registryStore.upsertListingPackageRecord(input);
   }
 
@@ -159,7 +141,7 @@ export class ApplicationPackageRegistryService {
     applicationId: string;
     rootPath: string;
     fileName: string;
-  }): Promise<ApplicationPackageRecord> {
+  }): Promise<void> {
     return this.registryStore.upsertFilePackageRecord(input);
   }
 
@@ -167,43 +149,8 @@ export class ApplicationPackageRegistryService {
     await this.registryStore.removePackageRecord(packageId);
   }
 
-  async restorePackageRecord(record: ApplicationPackageRecord | null): Promise<void> {
-    if (record) {
-      await this.registryStore.restorePackageRecord(record);
-    }
-  }
-
-  private async collectEntryDiagnostics(
-    record: ApplicationPackageRegistryEntry,
-    registryRecord: ApplicationPackageRecord | undefined,
-    presentInSettings: boolean,
-  ): Promise<ApplicationPackageRegistryDiagnostic[]> {
-    const diagnostics: ApplicationPackageRegistryDiagnostic[] = [];
-    if (!record.isPlatformOwned && presentInSettings && !registryRecord) {
-      diagnostics.push(createDiagnostic(
-        record,
-        "Application package registry/settings mismatch: package root is configured but no registry record exists.",
-      ));
-    }
-    try {
-      const stats = await fsPromises.stat(record.packageRootPath);
-      if (!stats.isDirectory()) {
-        diagnostics.push(createDiagnostic(
-          record,
-          `Application package root is not a directory: ${record.packageRootPath}`,
-        ));
-      } else {
-        await fsPromises.access(record.packageRootPath, fs.constants.R_OK);
-      }
-    } catch (error) {
-      diagnostics.push(createDiagnostic(
-        record,
-        (error as NodeJS.ErrnoException).code === "ENOENT"
-          ? `Application package root is missing: ${record.packageRootPath}`
-          : `Application package root is unreadable: ${record.packageRootPath}`,
-      ));
-    }
-    return diagnostics;
+  async restorePackageRecord(record: ApplicationPackageRecord): Promise<void> {
+    await this.registryStore.restorePackageRecord(record);
   }
 
   private sortRegistryEntries(
@@ -215,13 +162,5 @@ export class ApplicationPackageRegistryService {
       return left.displayName.localeCompare(right.displayName)
         || left.packageRootPath.localeCompare(right.packageRootPath);
     });
-  }
-
-  private sortDiagnostics(
-    diagnostics: ApplicationPackageRegistryDiagnostic[],
-  ): ApplicationPackageRegistryDiagnostic[] {
-    return [...diagnostics].sort((left, right) =>
-      left.packageId.localeCompare(right.packageId)
-      || left.message.localeCompare(right.message));
   }
 }

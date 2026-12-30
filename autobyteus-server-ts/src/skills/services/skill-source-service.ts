@@ -28,7 +28,6 @@ type Options = {
 export class SkillSourceService {
   private static instance: SkillSourceService | null = null;
   static getInstance(): SkillSourceService { return this.instance ??= new SkillSourceService(); }
-  static resetInstance(): void { this.instance = null; }
   private readonly config: SkillService["config"];
   private readonly catalog: SkillService;
   private readonly store: GitHubSkillSourceStore;

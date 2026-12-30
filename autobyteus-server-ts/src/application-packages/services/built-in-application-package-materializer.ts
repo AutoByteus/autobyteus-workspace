@@ -1,7 +1,6 @@
 import fs from "node:fs";
 import fsPromises from "node:fs/promises";
 import path from "node:path";
-import { appConfigProvider } from "../../config/app-config-provider.js";
 import { resolveBundledApplicationResourceRoot } from "../../application-bundles/utils/bundled-application-resource-root.js";
 import { getManagedBuiltInApplicationPackageRoot } from "../utils/managed-built-in-application-package-root.js";
 
@@ -10,36 +9,10 @@ type AppConfigLike = {
   getAppRootDir(): string;
 };
 
-const pathExists = (targetPath: string): boolean => {
-  try {
-    return fs.existsSync(targetPath);
-  } catch {
-    return false;
-  }
-};
-
 export class BuiltInApplicationPackageMaterializer {
-  private static instance: BuiltInApplicationPackageMaterializer | null = null;
-
-  static getInstance(
-    config: AppConfigLike = appConfigProvider.config,
-  ): BuiltInApplicationPackageMaterializer {
-    if (!BuiltInApplicationPackageMaterializer.instance) {
-      BuiltInApplicationPackageMaterializer.instance =
-        new BuiltInApplicationPackageMaterializer(config);
-    }
-    return BuiltInApplicationPackageMaterializer.instance;
-  }
-
-  static resetInstance(): void {
-    BuiltInApplicationPackageMaterializer.instance = null;
-  }
-
   private hasMaterialized = false;
 
-  constructor(
-    private readonly config: AppConfigLike = appConfigProvider.config,
-  ) {}
+  constructor(private readonly config: AppConfigLike) {}
 
   getManagedRootPath(): string {
     return getManagedBuiltInApplicationPackageRoot(this.config.getAppDataDir());
@@ -53,7 +26,7 @@ export class BuiltInApplicationPackageMaterializer {
     const targetRoot = this.getManagedRootPath();
     const targetApplicationsDir = path.join(targetRoot, "applications");
 
-    if (this.hasMaterialized && pathExists(targetApplicationsDir)) {
+    if (this.hasMaterialized && fs.existsSync(targetApplicationsDir)) {
       return;
     }
 
@@ -73,7 +46,7 @@ export class BuiltInApplicationPackageMaterializer {
       force: true,
     });
 
-    if (pathExists(sourceApplicationsDir)) {
+    if (fs.existsSync(sourceApplicationsDir)) {
       await fsPromises.cp(sourceApplicationsDir, targetApplicationsDir, {
         recursive: true,
         force: true,

@@ -19,6 +19,7 @@ import { SkillSourceService } from "../../../src/skills/services/skill-source-se
 import { SkillService } from "../../../src/skills/services/skill-service.js";
 import { configureE2eStudioApplicationApiServices } from "../helpers/studio-application-api-services.js";
 import { writeAgentOrg } from "../../fixtures/agent-org-skill-package.js";
+import { forgetProcessInstance } from "../../helpers/forget-process-instance.js";
 
 /**
  * D-19 one skill per name through the public GraphQL contract (REQ-022–024, AC-019–021, AR-013).
@@ -107,15 +108,13 @@ describe("Skill name catalog GraphQL e2e (D-19)", () => {
     delete process.env["AUTOBYTEUS_SKILLS_PATHS"];
     delete process.env["AUTOBYTEUS_AGENT_PACKAGE_ROOTS"];
     appConfigProvider.config.setCustomAppDataDir(dataDir);
-    SkillService.resetInstance();
-    SkillSourceService.resetInstance();
+    forgetProcessInstance(SkillService, SkillSourceService);
     vi.spyOn(console, "info").mockImplementation(() => undefined);
   });
 
   afterEach(async () => {
     vi.restoreAllMocks();
-    SkillService.resetInstance();
-    SkillSourceService.resetInstance();
+    forgetProcessInstance(SkillService, SkillSourceService);
     for (const [key, value] of inheritedEnv) {
       if (value === undefined) delete process.env[key];
       else process.env[key] = value;

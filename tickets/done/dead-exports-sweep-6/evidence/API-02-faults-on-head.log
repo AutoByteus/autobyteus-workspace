@@ -1,0 +1,176 @@
+Case: API-02 (AC-004) SD-05's faults on the committed head, one at a time, against the same suites
+Command: evidence/SD-05-mutants.py new (a copy whose suite runner uses env -i and a scratch HOME; faults and suite sets unchanged); K03 again with 'new K03' and appended
+Commit: 8a527cc0d4; base results are section 2 of evidence/SD-05-mutants.log (952947ea34, unchanged)
+Environment: Linux aarch64, Node v22.23.5, one heavy job at a time
+Date: 2026-12-30T05:12:12Z
+Interruption: the application restarted at 05:08 UTC while K03 ran (81 of 82 done). The script had no chance to restore skill-service.ts; I restored it with git checkout (the diff was exactly K03) and ran K03 again.
+Look for: 'CAUGHT' / 'SURVIVED' per fault. Z0-Z6 are no-fault baselines (all green).
+
+Comparison: head catches 46 faults, base 42. Caught on base and not on head: none. Caught on head and not on base: U23 T01 T02 T03.
+U07 (written for head's code) and U07b (written for base's code) are one fault; it survives on both.
+Results equal SD-05's trial run for all 82 entries.
+
+SURVIVED new Z0 no fault (AP) (sites 1, failing 0) ['Tests  169 passed | 2 skipped (171)']
+SURVIVED new Z1 no fault (UN) (sites 1, failing 0) ['Tests  195 passed (195)']
+SURVIVED new Z2 no fault (TL) (sites 1, failing 0) ['Tests  30 passed (30)']
+SURVIVED new Z3 no fault (ME) (sites 1, failing 0) ['Tests  15 passed (15)']
+SURVIVED new Z4 no fault (MC) (sites 1, failing 0) ['Tests  93 passed | 4 skipped (97)']
+SURVIVED new Z5 no fault (CAPT) (sites 1, failing 0) ['Tests  55 passed (55)']
+SURVIVED new Z6 no fault (SK) (sites 1, failing 0) ['Tests  230 passed (230)']
+CAUGHT   new U01 no spreading delay (sites 1, failing 2) ['Tests  2 failed | 193 passed (195)']
+      FAIL  tests/unit/update-notifications/update-pass.test.ts > UpdatePass checks (DS-001, REQ-001..003) > a 24-hour interval spreads by at most 5 minutes
+      FAIL  tests/unit/update-notifications/update-pass.test.ts > UpdatePass checks (DS-001, REQ-001..003) > uses each kind's own interval and a per-process spreading delay of at most a fifth of it, capped at 5 minutes
+CAUGHT   new U02 spreading delay up to the whole interval (sites 1, failing 3) ['Tests  3 failed | 192 passed (195)']
+      FAIL  tests/unit/update-notifications/update-check-request-budget.test.ts > automatic checks' GitHub request budget (AC-003, QR-001) > makes no REST request and at most one request per source per interval
+      FAIL  tests/unit/update-notifications/update-pass.test.ts > UpdatePass checks (DS-001, REQ-001..003) > a 24-hour interval spreads by at most 5 minutes
+      FAIL  tests/unit/update-notifications/update-pass.test.ts > UpdatePass checks (DS-001, REQ-001..003) > uses each kind's own interval and a per-process spreading delay of at most a fifth of it, capped at 5 minutes
+CAUGHT   new U03 newest check first (sites 1, failing 1) ['Tests  1 failed | 194 passed (195)']
+      FAIL  tests/unit/update-notifications/update-pass.test.ts > UpdatePass checks (DS-001, REQ-001..003) > checks due sources one at a time: packages, skills, runtimes; never-checked and oldest first
+CAUGHT   new U04 the runtimes come first (sites 1, failing 6) ['Tests  6 failed | 189 passed (195)']
+      FAIL  tests/unit/update-notifications/update-pass.test.ts > UpdatePass automatic updates (DS-002, REQ-005..009, 021, 022) > after the checks, updates each candidate through the owner and records the outcome for the record it picke
+      FAIL  tests/unit/update-notifications/update-pass.test.ts > UpdatePass automatic updates (DS-002, REQ-005..009, 021, 022) > logs a failing candidate list and continues with the next kind
+      FAIL  tests/unit/update-notifications/update-pass.test.ts > UpdatePass checks (DS-001, REQ-001..003) > checks due sources one at a time: packages, skills, runtimes; never-checked and oldest first
+CAUGHT   new U05 runtimes checked where the node has none (sites 1, failing 1) ['Tests  1 failed | 194 passed (195)']
+      FAIL  tests/unit/update-notifications/update-pass.test.ts > UpdatePass checks (DS-001, REQ-001..003) > checks no runtime where this node has none (not the desktop's embedded node)
+CAUGHT   new U06 a skipped update is recorded as failed (sites 1, failing 2) ['Tests  2 failed | 193 passed (195)']
+      FAIL  tests/unit/update-notifications/agent-runtime-rollback-notifications.test.ts > Agent-runtime notifications after a node rollback (autobyteus-344 DS-005, C-11) > keeps the failure on the notification at the next check and pas
+      FAIL  tests/unit/update-notifications/update-pass.test.ts > UpdatePass automatic updates (DS-002, REQ-005..009, 021, 022) > maps a runtime update's result: updated, failed, agents running (waiting), busy or not installed (nothing)
+SURVIVED new U07 all kinds share one delay (sites 1, failing 0) ['Tests  195 passed (195)']
+NOMATCH new U07b all kinds share one delay (base)
+CAUGHT   new U10 first tick without the random part (sites 1, failing 1) ['Tests  1 failed | 194 passed (195)']
+      FAIL  tests/unit/update-notifications/update-check-scheduler.test.ts > UpdateCheckScheduler (DS-007) > runs the first pass a minute plus a random part of a minute after start (REQ-003)
+CAUGHT   new U11 only one tick (sites 1, failing 2) ['Tests  2 failed | 193 passed (195)']
+      FAIL  tests/unit/update-notifications/update-check-scheduler.test.ts > UpdateCheckScheduler (DS-007) > logs a failing pass and keeps ticking
+      FAIL  tests/unit/update-notifications/update-check-scheduler.test.ts > UpdateCheckScheduler (DS-007) > ticks every minute after the previous pass finished, so passes never overlap
+CAUGHT   new U12 close leaves the timer (sites 1, failing 1) ['Tests  1 failed | 194 passed (195)']
+      FAIL  tests/unit/update-notifications/update-check-scheduler.test.ts > UpdateCheckScheduler (DS-007) > close() stops further ticks, also when it comes during a pass
+CAUGHT   new U13 tick after close (sites 1, failing 1) ['Tests  1 failed | 194 passed (195)']
+      FAIL  tests/unit/update-notifications/update-check-scheduler.test.ts > UpdateCheckScheduler (DS-007) > close() stops further ticks, also when it comes during a pass
+CAUGHT   new U14 a failed pass ends the ticks (sites 1, failing 1) ['Tests  1 failed | 194 passed (195)']
+      FAIL  tests/unit/update-notifications/update-check-scheduler.test.ts > UpdateCheckScheduler (DS-007) > logs a failing pass and keeps ticking
+SURVIVED new U15 the timer keeps the process alive (sites 1, failing 0) ['Tests  195 passed (195)']
+CAUGHT   new U20 a failed update is tried again at once (sites 1, failing 1) ['Tests  1 failed | 194 passed (195)']
+      FAIL  tests/unit/update-notifications/update-notification-outcomes.test.ts > UpdateNotificationService candidates and reading > lists the kind's waiting records, except an automatic failure within the retry interval
+CAUGHT   new U21 a failed update is never tried again (sites 1, failing 1) ['Tests  1 failed | 194 passed (195)']
+      FAIL  tests/unit/update-notifications/update-notification-outcomes.test.ts > UpdateNotificationService candidates and reading > lists the kind's waiting records, except an automatic failure within the retry interval
+CAUGHT   new U22 not-applied outcome not logged (sites 1, failing 2) ['Tests  2 failed | 193 passed (195)']
+      FAIL  tests/unit/update-notifications/update-notification-outcomes.test.ts > UpdateNotificationService automatic outcomes (DS-008) > AUTO_FAILED or AUTO_WAITING for a revision that is no longer the waiting one is not applied
+      FAIL  tests/unit/update-notifications/update-notification-outcomes.test.ts > UpdateNotificationService automatic outcomes (DS-008) > AUTO_UPDATED is not applied to a record still waiting, from another revision, or removed
+CAUGHT   new U23 applied outcome logged as not applied (sites 1, failing 3) ['Tests  3 failed | 192 passed (195)']
+      FAIL  tests/unit/update-notifications/update-notification-outcomes.test.ts > UpdateNotificationService automatic outcomes (DS-008) > AUTO_FAILED applies to the waiting record of that revision; a repeat for the same revision stays 
+      FAIL  tests/unit/update-notifications/update-notification-outcomes.test.ts > UpdateNotificationService automatic outcomes (DS-008) > AUTO_UPDATED applies to the handled record the pass picked and makes it unread
+      FAIL  tests/unit/update-notifications/update-notification-outcomes.test.ts > UpdateNotificationService automatic outcomes (DS-008) > AUTO_WAITING: the first wait is unread; the identical wait every tick writes and announces nothin
+CAUGHT   new U24 runtime source ignored (sites 1, failing 2) ['Tests  2 failed | 193 passed (195)']
+      FAIL  tests/unit/update-notifications/agent-runtime-rollback-notifications.test.ts > Agent-runtime notifications after a node rollback (autobyteus-344 DS-005, C-11) > keeps the failure on the notification at the next check and pas
+      FAIL  tests/unit/update-notifications/update-notification-outcomes.test.ts > UpdateNotificationService runtime source > lists runtime records only while a runtime source is attached
+CAUGHT   new U25 every read is announced (sites 1, failing 4) ['Tests  4 failed | 191 passed (195)']
+      FAIL  tests/unit/update-notifications/update-notification-outcomes.test.ts > UpdateNotificationService automatic outcomes (DS-008) > AUTO_WAITING: the first wait is unread; the identical wait every tick writes and announces nothin
+      FAIL  tests/unit/update-notifications/update-notification-service.test.ts > UpdateNotificationService commands > markAllRead marks every waiting record read and persists it (REQ-010)
+      FAIL  tests/unit/update-notifications/update-notification-service.test.ts > UpdateNotificationService reconcile (DS-007) > does not persist or announce when nothing changed
+CAUGHT   new U30 runtimes automatic everywhere (sites 1, failing 3) ['Tests  3 failed | 192 passed (195)']
+      FAIL  tests/unit/api/graphql/updates/update-notifications-schema.test.ts > Update notifications through the renderer's GraphQL documents > reads the automation settings (defaults) and stores an interval and a switch; refuses an in
+      FAIL  tests/unit/update-notifications/update-automation-settings-service.test.ts > UpdateAutomationSettingsService (REQ-010..016) > autobyteus-344 C-8: agent runtimes update automatically by default where the node installs them; a
+      FAIL  tests/unit/update-notifications/update-automation-settings-service.test.ts > UpdateAutomationSettingsService (REQ-010..016) > reads the defaults when nothing is stored: 30 / 30 / 60 minutes, all automatic updates off
+CAUGHT   new U31 runtimes never automatic (sites 1, failing 1) ['Tests  1 failed | 194 passed (195)']
+      FAIL  tests/unit/update-notifications/update-automation-settings-service.test.ts > UpdateAutomationSettingsService (REQ-010..016) > autobyteus-344 C-8: agent runtimes update automatically by default where the node installs them; a
+CAUGHT   new U32 checksAgentRuntimes always true (sites 1, failing 1) ['Tests  1 failed | 194 passed (195)']
+      FAIL  tests/unit/api/graphql/updates/update-notifications-schema.test.ts > Update notifications through the renderer's GraphQL documents > reads the automation settings (defaults) and stores an interval and a switch; refuses an in
+CAUGHT   new U33 checksAgentRuntimes always false (sites 1, failing 1) ['Tests  1 failed | 194 passed (195)']
+      FAIL  tests/unit/update-notifications/update-automation-settings-service.test.ts > UpdateAutomationSettingsService (REQ-010..016) > reads the defaults when nothing is stored: 30 / 30 / 60 minutes, all automatic updates off
+SURVIVED new U34 no change message after a store (sites 1, failing 0) ['Tests  195 passed (195)']
+CAUGHT   new A01 a newer contract runs here (sites 1, failing 9) ['Tests  9 failed | 160 passed | 2 skipped (171)']
+      FAIL  tests/unit/application-packages/application-listing-entry.test.ts > runnabilityHere (AC-020) > classifies { frontendSdkContractVersion: '10' }
+      FAIL  tests/unit/application-packages/application-listing-entry.test.ts > runnabilityHere (AC-020) > classifies { manifestVersion: '05' }
+      FAIL  tests/unit/application-packages/application-listing-entry.test.ts > runnabilityHere (AC-020) > classifies { manifestVersion: '4', backendDefinitionContractVersion: 'x' }
+CAUGHT   new A02 unknown requirement ignored (sites 1, failing 4) ['Tests  4 failed | 165 passed | 2 skipped (171)']
+      FAIL  tests/unit/application-packages/application-listing-entry.test.ts > runnabilityHere (AC-020) > classifies { manifestVersion: '4', unknown: '1' }
+      FAIL  tests/unit/application-packages/application-listing-entry.test.ts > runnabilityHere (AC-020) > classifies { unknown: '1' }
+      FAIL  tests/unit/application-packages/application-listing-entry.test.ts > runnabilityHere (AC-020) > needs a newer AutoByteus for an unsupported value or for a key it does not know
+CAUGHT   new A03 older contract runs here (sites 1, failing 3) ['Tests  3 failed | 166 passed | 2 skipped (171)']
+      FAIL  tests/unit/application-packages/application-listing-entry.test.ts > runnabilityHere (AC-020) > classifies { frontendSdkContractVersion: '6' }
+      FAIL  tests/unit/application-packages/application-listing-entry.test.ts > runnabilityHere (AC-020) > classifies { manifestVersion: '4' }
+      FAIL  tests/unit/application-packages/application-listing-service.test.ts > view (REQ-001, REQ-008, REQ-009; AC-001, AC-006, AC-007) > does not suggest a host upgrade or accept any install action for an older entry (AC-020)
+CAUGHT   new A04 wrong URL variable (sites 1, failing 1) ['Tests  1 failed | 168 passed | 2 skipped (171)']
+      FAIL  tests/unit/application-packages/application-listing-entry.test.ts > the listing's source (REQ-002, REQ-013, AC-012) > is the fixed release of AutoByteus/autobyteus-applications with the built-in key, unless a developer's lis
+CAUGHT   new A05 wrong key variable (sites 1, failing 1) ['Tests  1 failed | 168 passed | 2 skipped (171)']
+      FAIL  tests/unit/application-packages/application-listing-entry.test.ts > the listing's source (REQ-002, REQ-013, AC-012) > is the fixed release of AutoByteus/autobyteus-applications with the built-in key, unless a developer's lis
+SURVIVED new A10 a leftover pending folder stays (sites 1, failing 0) ['Tests  169 passed | 2 skipped (171)']
+CAUGHT   new A11 pending under another name (sites 1, failing 16) ['Tests  16 failed | 153 passed | 2 skipped (171)']
+      FAIL  tests/unit/application-packages/application-package-archive-installer.test.ts > the folder it owns > moves a staged package to <root>.new, swaps it in over the previous files, and finalizes by deleting them
+      FAIL  tests/unit/application-packages/application-package-archive-installer.test.ts > the folder it owns > swaps back a first install to nothing, and discards a pending package that was never swapped
+      FAIL  tests/unit/application-packages/application-package-archive-installer.test.ts > the folder it owns > swaps back after a failure: the previous files stand again and no .new or .old is left
+CAUGHT   new A12 checksum not checked message (sites 1, failing 1) ['Tests  1 failed | 168 passed | 2 skipped (171)']
+      FAIL  tests/unit/application-packages/application-package-archive-installer.test.ts > staging a listed package (AC-003) > refuses bytes that differ from the entry's SHA-256, a package of another application, and a missing download
+CAUGHT   new A20 createdAt lost on an update (sites 1, failing 1) ['Tests  1 failed | 168 passed | 2 skipped (171)']
+      FAIL  tests/unit/application-packages/application-package-registry-store.test.ts > ApplicationPackageRegistryStore (design-spec C-3) > updates a listing record in place: same package ID, new version, first creation date kept
+CAUGHT   new A21 upsert duplicates the record (sites 1, failing 1) ['Tests  1 failed | 168 passed | 2 skipped (171)']
+      FAIL  tests/unit/application-packages/application-package-registry-store.test.ts > ApplicationPackageRegistryStore (design-spec C-3) > updates a listing record in place: same package ID, new version, first creation date kept
+SURVIVED new A22 a FILE row without file name is read (sites 1, failing 0) ['Tests  169 passed | 2 skipped (171)']
+SURVIVED new A23 restore duplicates (sites 1, failing 0) ['Tests  169 passed | 2 skipped (171)']
+CAUGHT   new A24 listing record without its version (sites 1, failing 2) ['Tests  2 failed | 167 passed | 2 skipped (171)']
+      FAIL  tests/unit/application-packages/application-package-registry-store.test.ts > ApplicationPackageRegistryStore (design-spec C-3) > persists a folder, a listing and a file record with their contract fields only
+      FAIL  tests/unit/application-packages/application-package-registry-store.test.ts > ApplicationPackageRegistryStore (design-spec C-3) > updates a listing record in place: same package ID, new version, first creation date kept
+SURVIVED new A25 updatedAt kept (sites 1, failing 0) ['Tests  169 passed | 2 skipped (171)']
+CAUGHT   new A30 bundled root can be added (sites 1, failing 1) ['Tests  1 failed | 168 passed | 2 skipped (171)']
+      FAIL  tests/unit/application-packages/application-package-root-settings-store.test.ts > ApplicationPackageRootSettingsStore > rejects registering the bundled platform source root as an additional application package root
+CAUGHT   new A31 bundled root is listed (sites 1, failing 1) ['Tests  1 failed | 168 passed | 2 skipped (171)']
+      FAIL  tests/unit/application-packages/application-package-root-settings-store.test.ts > ApplicationPackageRootSettingsStore > filters the built-in applications root out of configured additional roots
+SURVIVED new A40 a record without its root setting is not listed (sites 1, failing 0) ['Tests  169 passed | 2 skipped (171)']
+SURVIVED new A41 built-in not first (sites 1, failing 0) ['Tests  169 passed | 2 skipped (171)']
+SURVIVED new A42 a root with a record loses it (sites 1, failing 0) ['Tests  169 passed | 2 skipped (171)']
+SURVIVED new A43 record listed twice (sites 1, failing 0) ['Tests  169 passed | 2 skipped (171)']
+SURVIVED new A44 restore does nothing (sites 1, failing 0) ['Tests  169 passed | 2 skipped (171)']
+CAUGHT   new A50 no definition change announced (sites 1, failing 2) ['Tests  2 failed | 167 passed | 2 skipped (171)']
+      FAIL  tests/unit/application-packages/application-package-command-service-archive.test.ts > install from the listing > stages the entry's package, validates it as the stable package ID, and commits it as an import
+      FAIL  tests/unit/application-packages/application-package-command-service.test.ts > ApplicationPackageCommandService catalog-transition boundary > signals an agent definition change after a committed import, reload or removal, and
+CAUGHT   new A51 busy never ends (sites 1, failing 10) ['Tests  10 failed | 159 passed | 2 skipped (171)']
+      FAIL  tests/unit/application-packages/application-package-command-service-archive.test.ts > install from a file on the node > answers APPLICATION_ALREADY_INSTALLED for a second file, naming what it would replace, and leaves no sta
+      FAIL  tests/unit/application-packages/application-package-command-service-archive.test.ts > install from the listing > refuses Remove and Reload of a package while an action on it runs, and removes the folder AutoByteus owns after
+      FAIL  tests/unit/application-packages/application-package-command-service-archive.test.ts > install from the listing > refuses a package the bundle validation refuses, removing <root>.new, and never runs the transition
+CAUGHT   new A52 two at once (sites 1, failing 4) ['Tests  4 failed | 165 passed | 2 skipped (171)']
+      FAIL  tests/unit/application-packages/application-package-command-service-archive.test.ts > install from a file on the node > refuses with APPLICATION_BUSY once the application id is known, discarding the staging folder
+      FAIL  tests/unit/application-packages/application-package-command-service-archive.test.ts > install from the listing > refuses Remove and Reload of a package while an action on it runs, and removes the folder AutoByteus owns after
+      FAIL  tests/unit/application-packages/application-package-command-service-archive.test.ts > install from the listing > takes busy before the download: a second action on the same entry is refused while the first downloads
+CAUGHT   new A53 withBusy does not wait (sites 1, failing 20) ['Tests  20 failed | 149 passed | 2 skipped (171)']
+      FAIL  tests/unit/application-packages/application-package-command-service-archive.test.ts > install from a file on the node > answers APPLICATION_ALREADY_INSTALLED for a second file, naming what it would replace, and leaves no sta
+      FAIL  tests/unit/application-packages/application-package-command-service-archive.test.ts > install from a file on the node > installs a .tgz file as well
+      FAIL  tests/unit/application-packages/application-package-command-service-archive.test.ts > install from a file on the node > installs under application-file:<id> once the owner agreed, records the file's name and leaves the origi
+CAUGHT   new A54 removal rollback loses the record (sites 1, failing 1) ['Tests  1 failed | 168 passed | 2 skipped (171)']
+      FAIL  tests/unit/application-packages/application-package-command-service.test.ts > ApplicationPackageCommandService catalog-transition boundary > restores removed registry state through the transition rollback callback
+SURVIVED new A60 file name shown for a listing package (sites 1, failing 0) ['Tests  169 passed | 2 skipped (171)']
+SURVIVED new A61 file package read as a folder (sites 1, failing 0) ['Tests  169 passed | 2 skipped (171)']
+SURVIVED new A70 folder without application.json counted (sites 1, failing 0) ['Tests  169 passed | 2 skipped (171)']
+SURVIVED new A71 underscore folders counted (sites 1, failing 0) ['Tests  169 passed | 2 skipped (171)']
+SURVIVED new A80 built-ins copied again each time (sites 1, failing 0) ['Tests  169 passed | 2 skipped (171)']
+SURVIVED new A81 built-ins not repaired after a delete (sites 1, failing 0) ['Tests  169 passed | 2 skipped (171)']
+CAUGHT   new T01 second retry after 6 s (sites 1, failing 1) ['Tests  1 failed | 29 passed (30)']
+      FAIL  tests/integration/tool-list-updates/tool-list-update-service.integration.test.ts > ToolListUpdateService > tries a record again while its memory folder is missing, after 1, 5, 15 and 60 s, and stops once the run is released
+CAUGHT   new T02 only one retry (sites 1, failing 1) ['Tests  1 failed | 29 passed (30)']
+      FAIL  tests/integration/tool-list-updates/tool-list-update-service.integration.test.ts > ToolListUpdateService > tries a record again while its memory folder is missing, after 1, 5, 15 and 60 s, and stops once the run is released
+CAUGHT   new T03 no retry after the last listed delay (sites 1, failing 1) ['Tests  1 failed | 29 passed (30)']
+      FAIL  tests/integration/tool-list-updates/tool-list-update-service.integration.test.ts > ToolListUpdateService > tries a record again while its memory folder is missing, after 1, 5, 15 and 60 s, and stops once the run is released
+SURVIVED new T04 retry goes on after the release (sites 1, failing 0) ['Tests  30 passed (30)']
+CAUGHT   new T05 store creates a missing folder (sites 1, failing 2) ['Tests  2 failed | 28 passed (30)']
+      FAIL  tests/integration/tool-list-updates/tool-list-update-service.integration.test.ts > ToolListUpdateService > tries a record again while its memory folder is missing, after 1, 5, 15 and 60 s, and stops once the run is released
+      FAIL  tests/unit/tool-list-updates/seen-tool-names-store.test.ts > SeenToolNamesStore > never creates a missing memory folder, and stops when the run was released
+CAUGHT   new T06 abort ignored (sites 3, failing 1) ['Tests  1 failed | 29 passed (30)']
+      FAIL  tests/unit/tool-list-updates/seen-tool-names-store.test.ts > SeenToolNamesStore > never creates a missing memory folder, and stops when the run was released
+SURVIVED new T07 notice without the hidden marker (sites 1, failing 0) ['Tests  30 passed (30)']
+SURVIVED new T08 notice without its sender (sites 1, failing 0) ['Tests  30 passed (30)']
+CAUGHT   new D01 an image goes to documents (sites 1, failing 4) ['Tests  4 failed | 11 passed (15)']
+      FAIL  tests/integration/services/user-files/media-storage-service.integration.test.ts > MediaStorageService integration > saves media from a remote URL
+      FAIL  tests/unit/services/user-files/media-storage-service.test.ts > MediaStorageService > stores media from a data URI
+      FAIL  tests/unit/services/user-files/media-storage-service.test.ts > MediaStorageService > stores media from a local file path
+SURVIVED new D02 no type goes to documents (sites 1, failing 0) ['Tests  15 passed (15)']
+SURVIVED new D03 an existing file is overwritten (sites 1, failing 0) ['Tests  15 passed (15)']
+SURVIVED new D04 stem not cleaned (sites 1, failing 0) ['Tests  15 passed (15)']
+SURVIVED new D05 ingested_context cannot be deleted from (sites 1, failing 0) ['Tests  15 passed (15)']
+CAUGHT   new D06 downloaded file keeps its name (sites 1, failing 1) ['Tests  1 failed | 14 passed (15)']
+      FAIL  tests/unit/services/user-files/media-storage-service.test.ts > MediaStorageService > stores media from a remote URL
+SURVIVED new D07 file without ending gets none (sites 1, failing 0) ['Tests  15 passed (15)']
+SURVIVED new K01 Org folders not captured (sites 1, failing 0) ['Tests  55 passed (55)']
+SURVIVED new K02 disabled skills file elsewhere (sites 1, failing 0) ['Tests  230 passed (230)']
+CAUGHT   new K03 disabled state ignored (sites 1, failing 5) ['Tests  5 failed | 225 passed (230)']
+      FAIL  tests/e2e/skills/github-skill-sources-graphql.e2e.test.ts > GitHub skill sources through production GraphQL documents > checks without replacement, retains offline availability, and updates a collection with disabled choices
+      FAIL  tests/unit/skills/github/source-lifecycle.test.ts > GitHub skill source lifecycle through its public owner > updates whole generations, self-excludes only old source and retains disabled names
+      FAIL  tests/unit/skills/services/skill-service-all-installed-scope.test.ts > SkillService ALL_INSTALLED skill scope > builds regular ALL_INSTALLED bindings from enabled records, including skills bundled in another agent's folder

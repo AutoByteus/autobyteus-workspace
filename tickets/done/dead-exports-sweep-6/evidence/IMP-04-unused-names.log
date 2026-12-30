@@ -1,0 +1,7 @@
+# IMP-04 | b5aeda62b1 | 2026-12-30T02:51:33Z | Linux aarch64, Node v22.23.5, env -i, empty HOME, uid 0
+# (cd /autobyteus-server-ts) bash <scratch>/unused-names.sh
+tsconfig.build.json: unused-name errors in the whole project 41, in the 73 touched .ts files:
+(end)
+tsconfig.tests.json: unused-name errors in the whole project 229, in the 73 touched .ts files:
+(end)
+# exit 0

@@ -1,4 +1,4 @@
-import { mkdirSync } from "node:fs";
+import { existsSync, mkdirSync } from "node:fs";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
@@ -35,6 +35,7 @@ import { McpConfigService } from "../../../src/mcp-server-management/services/mc
 import type { McpServerSecretFields } from "../../../src/mcp-server-management/services/mcp-server-secret-fields.js";
 import { createStoppableAgentRun } from "../../helpers/stoppable-agent-run.js";
 import { runTracked } from "../../helpers/tracked-skill-run.js";
+import { forgetProcessInstance } from "../../helpers/forget-process-instance.js";
 
 /** The MCP config file, in memory: only the McpConfigService cases below use it (AC-006). */
 const mcpConfigs = vi.hoisted(() => ({
@@ -86,7 +87,6 @@ const createWorld = async (options: Readonly<{
     definitionChanges: signal,
     configuredMcpTools: options.configuredMcpTools ?? NO_CONFIGURED_MCP_TOOL_CHANGES,
     extensionAgentKits: options.extensionAgentKits ?? NO_EXTENSION_AGENT_KITS,
-    seenToolNamesRetryDelaysMs: [20],
   });
   closers.push(() => updates.close());
   const save = async (definitionId: string, toolNames: string[]) => {
@@ -480,6 +480,49 @@ describe("ToolListUpdateService", () => {
     await world.save("def", ["alpha", "beta"]);
     expect(runtime.applyCalls).toBe(1);
   });
+
+  it("tries a record again while its memory folder is missing, after 1, 5, 15 and 60 s, and stops once the run is released", async () => {
+    const world = await createWorld();
+    world.definitions.set("def", ["alpha"]);
+    const memoryDir = path.join(world.root, "memory", "run-late-folder");
+    const agent = createAgentRun({
+      runId: "run-late-folder", definitionId: "def", memoryDir, inputPreface: world.service,
+      runtime: createRuntime(["alpha"], "immediate"),
+    });
+    await fs.rm(memoryDir, { recursive: true }); // the runtime creates it with its first trace
+    /** Lets the real file system finish while the clock stands still (`vi.waitFor` would move it). */
+    const until = async (done: () => boolean) => {
+      for (let reads = 0; reads < 2_000 && !done(); reads += 1) await fs.stat(world.root);
+      expect(done()).toBe(true);
+    };
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    try {
+      world.service.runPublished(agent.run, "new");
+      for (const delayMs of [1_000, 5_000, 15_000, 60_000]) {
+        await until(() => vi.getTimerCount() === 1);
+        vi.advanceTimersByTime(delayMs - 1);
+        expect(vi.getTimerCount()).toBe(1);
+        vi.advanceTimersByTime(1);
+        expect(vi.getTimerCount()).toBe(0);
+      }
+      await until(() => vi.getTimerCount() === 1);
+      expect(existsSync(memoryDir)).toBe(false); // never created by the subsystem
+
+      mkdirSync(memoryDir);
+      vi.advanceTimersByTime(60_000); // the last delay repeats
+      await until(() => existsSync(path.join(memoryDir, SEEN_TOOL_NAMES_FILE_NAME)));
+      expect((await readRecord(memoryDir)).toolNames).toEqual(["alpha"]);
+
+      await fs.rm(memoryDir, { recursive: true });
+      await world.save("def", ["alpha", "beta"]);
+      await agent.send("Use beta now."); // delivered with a notice: a new record, and no folder for it
+      await until(() => vi.getTimerCount() === 1);
+      world.service.runReleased(agent.run);
+      expect(vi.getTimerCount()).toBe(0);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });
 
 describe("AgentRunPlatformNotices: tool list and skill notices behind one slot", () => {
@@ -829,7 +872,7 @@ describe("McpConfigService to running agents: a server disabled or deleted (auto
       statesOf: async () => new Map(),
       referencesOf: () => [],
     } as unknown as McpServerSecretFields;
-    McpConfigService.resetInstance();
+    forgetProcessInstance(McpConfigService);
     const mcp = new McpConfigService(secretFields);
     const world = await createWorld({ configuredMcpTools: mcp.toolChanges });
     world.definitions.set("def", ["alpha", DROPLET]);

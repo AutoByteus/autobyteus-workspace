@@ -109,9 +109,9 @@ type AgentDefinitionServiceOptions = {
 export class AgentDefinitionService {
   private static instance: AgentDefinitionService | null = null;
 
-  static getInstance(options: AgentDefinitionServiceOptions = {}): AgentDefinitionService {
+  static getInstance(): AgentDefinitionService {
     if (!AgentDefinitionService.instance) {
-      AgentDefinitionService.instance = new AgentDefinitionService(options);
+      AgentDefinitionService.instance = new AgentDefinitionService();
     }
     return AgentDefinitionService.instance;
   }
@@ -193,7 +193,7 @@ export class AgentDefinitionService {
       name: data.name,
       role: data.role,
       description: data.description,
-      instructions: data.instructions ?? "",
+      instructions: data.instructions,
       category: data.category,
       avatarUrl: userAvatarInput(data.avatarUrl) ?? null,
       toolNames: data.toolNames ?? [],

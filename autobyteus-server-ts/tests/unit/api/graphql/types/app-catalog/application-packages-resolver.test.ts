@@ -27,14 +27,14 @@ describe("ApplicationPackageResolver", () => {
     await expect(resolver.applicationPackages()).resolves.toEqual([]);
     await expect(resolver.importApplicationPackage({ sourceKind: "LOCAL_PATH", source: " /x " } as never)).resolves.toEqual([]);
     // Missing answers mean "no".
-    expect(commands.importApplicationPackage).toHaveBeenCalledWith({ sourceKind: "LOCAL_PATH", source: " /x ", acceptUncheckedFile: false, replace: false });
+    expect(commands.importApplicationPackage).toHaveBeenCalledWith({ source: " /x ", acceptUncheckedFile: false, replace: false });
     await expect(resolver.reloadApplicationPackage("p")).resolves.toEqual([]);
     await expect(resolver.removeApplicationPackage("p")).resolves.toEqual([]);
   });
 
   it("passes the owner's two answers about a package file to the command service", async () => {
     await new ApplicationPackageResolver().importApplicationPackage({ sourceKind: "LOCAL_PATH", source: "/a.tar.gz", acceptUncheckedFile: true, replace: true } as never);
-    expect(commands.importApplicationPackage).toHaveBeenCalledWith({ sourceKind: "LOCAL_PATH", source: "/a.tar.gz", acceptUncheckedFile: true, replace: true });
+    expect(commands.importApplicationPackage).toHaveBeenCalledWith({ source: "/a.tar.gz", acceptUncheckedFile: true, replace: true });
   });
 
   it("answers a refusal with its code, and with the application only where the refusal names one", async () => {

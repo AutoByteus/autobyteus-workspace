@@ -19,6 +19,7 @@ import { FIRST_TICK_DELAY_MS, TICK_INTERVAL_MS } from "../../../src/update-notif
 import { startStudioE2eRuntimeServer } from "../helpers/studio-runtime-test-server.js";
 import { headReadRepository, headReadResponse } from "../helpers/github-head-read-stub.js";
 import { IN_PROCESS_SERVER_HOOK_TIMEOUT_MS } from "../../helpers/os-latency-under-load.js";
+import { forgetProcessInstance } from "../../helpers/forget-process-instance.js";
 
 // Personal settings of package definitions at the real server boundary (autobyteus-95 stage 1): the Studio
 // HTTP/GraphQL server with the renderer's own GraphQL documents, the three definition services' effective reads
@@ -166,7 +167,7 @@ describe("Personal settings of package definitions at the real server boundary (
   const restart = async () => {
     await app?.close();
     app = undefined;
-    for (const owner of [SkillSourceService, SkillService, UpdateNotificationService, UpdateChecksCapabilityService, UpdateAutomationSettingsService]) owner.resetInstance();
+    forgetProcessInstance(SkillSourceService, SkillService, UpdateNotificationService, UpdateChecksCapabilityService, UpdateAutomationSettingsService);
     setGitHubRateLimitGateForTests(null);
     for (const key of SETTING_KEYS) delete process.env[key];
     await startServer();
@@ -222,7 +223,7 @@ describe("Personal settings of package definitions at the real server boundary (
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
     setGitHubRateLimitGateForTests(null);
-    for (const owner of [SkillSourceService, SkillService, UpdateNotificationService, UpdateChecksCapabilityService, UpdateAutomationSettingsService]) owner.resetInstance();
+    forgetProcessInstance(SkillSourceService, SkillService, UpdateNotificationService, UpdateChecksCapabilityService, UpdateAutomationSettingsService);
     appConfigProvider.resetForTests();
     for (const [key, value] of savedEnv) { if (value === undefined) delete process.env[key]; else process.env[key] = value; }
     const dir = process.env.PERSONAL_SETTINGS_E2E_EVIDENCE_DIR;

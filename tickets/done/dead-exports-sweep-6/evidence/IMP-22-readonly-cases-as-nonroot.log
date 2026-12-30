@@ -1,0 +1,17 @@
+# IMP-22 | 66f697117b | 2026-12-30T03:37:11Z | Linux aarch64, Node v22.23.5, env -i, empty HOME, uid 0
+# (cd /autobyteus-server-ts) setpriv --inh-caps=-dac_override,-dac_read_search --bounding-set=-dac_override,-dac_read_search env RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND=autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs NODE_OPTIONS=--import=data:text/javascript,process.getuid=()=>65534 node node_modules/vitest/vitest.mjs run --no-watch --maxWorkers=2 tests/unit/agent-execution/agent-ru
+# excerpt of 464 lines (full log outside the repository: /home/autobyteus/.cache/imp161/run/IMP-22-readonly-cases-as-nonroot.log)
+ ✓ tests/integration/agent-package-definitions/package-auto-refresh.integration.test.ts (15 tests) 9593ms
+ ✓ tests/e2e/agent-team-definitions/registered-package-definition-edit.e2e.test.ts (8 tests) 4461ms
+ ✓ tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts (22 tests) 107ms
+ ✓ tests/unit/collaboration-definition-admission/registered-package-definition-writes.test.ts (7 tests) 90ms
+ ✓ tests/unit/agent-execution/agent-runs/agent-run-empty-never-started-removal.test.ts (8 tests) 87ms
+ Test Files  5 passed (5)
+      Tests  60 passed (60)
+# last lines:
+ Test Files  5 passed (5)
+      Tests  60 passed (60)
+   Start at  03:37:12
+   Duration  35.23s (transform 11.30s, setup 533ms, import 19.06s, tests 14.34s, environment 0ms)
+
+# exit 0
