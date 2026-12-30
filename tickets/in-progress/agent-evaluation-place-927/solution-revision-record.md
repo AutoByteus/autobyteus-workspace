@@ -610,3 +610,7 @@
 - The user asked for a full review of the logic before he decides. Read: the whole specification and its code; clicked in a clean browser: improve, only test, create a team, two at once, own words and sentences, narrow window, no package, several builders; compared with the app's documents and code and with the builder's present skill.
 - Seven findings to the designer: members of the team can't be opened (also seen by the user), "@" delegates instead of improving, the order must ask before replacing, an agent from a package becomes a second agent, the delete question is not true, rows with the same name, writing while it works (autobyteus-925 is not in the design's base). DEC-059 to DEC-062; UC-011, REQ-004 and REQ-024 changed.
 - Known and not solved by the page: the builder's creation skill is written for a Git repository (branch, pull request). Outside Git it worked in one trial (E-32, with an evaluation skill changed for it). DEC-048 keeps the change of that skill out of this ticket; to be tried with the finished page (AC-002, AC-005, AC-018).
+
+### SR-081: a team is shown as a team
+
+- The user's direction on SR-080's first finding: the row follows the builder's kind (DEC-063). Checked in the app: opening a team's run unfolds its members. Sent to the designer.
