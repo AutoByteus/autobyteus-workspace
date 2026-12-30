@@ -2,11 +2,20 @@
 
 ## Upstream Artifact Package
 
-IR-002 after IR-001 (`implementation-revision-record.md`). Requirements, investigation and decisions: `requirements-doc.md`, `investigation-notes.md`, `solution-revision-record.md` (SR-013). Implementation follows `design-spec.md` D-1–14, `evidence/tool-use-measurement.md` and the approved `ui-ux-spec.md` (request-user-action-1016, web-design e7851bae; reference revision d0e4c2ab). Independent architecture pass: `design-review-report.md`, `architecture-review-revision-record.md` ARCH-REV-002. Trigger: Code Reviewer, implementation review round 1, `code-review-report.md` / `code-review-revision-record.md` CRR-001 (Fail, Local Fix, CR-001–004). API-REV and DR: N/A.
+IR-003 after IR-002 (`implementation-revision-record.md`). Basis: `requirements-doc.md`, `investigation-notes.md`, `solution-revision-record.md`, `design-spec.md` D-1–15 (SR-016), `evidence/tool-use-measurement.md` and the approved `ui-ux-spec.md` (request-user-action-1016, web-design e7851bae; reference revision d0e4c2ab). SR-014 and SR-017 are evidence decisions; SR-017 resolves DEC-019 for API/E2E, not a design change.
+
+IR-002 passed CRR-002. API-REV-001 then failed API-F-001 (`api-e2e-execution-coverage-report.md`, `api-e2e-revision-record.md`). The phone could still send the form after an archive on the computer. Code Review round 3 superseded the pass: CRR-003, CR-005, Design Impact (`code-review-report.md`, `code-review-revision-record.md`). SR-015 addressed the missing lifecycle event; ARCH-REV-003 required the group refusal reason too. SR-016 passed round 4, ARCH-REV-004 (`design-review-report.md`, `architecture-review-revision-record.md`). DR: N/A.
 
 ## Current Implementation Summary
 
 An automatically exposed platform tool asks for answers, a review or another action. Its result completes immediately. A shared parser defines what was asked. The node records it and publishes waiting IDs; the agent's chat holds the actual call. The user's reply is ordinary input. The node also reports the open request to a delegator. No new answer command, model prompt or application change. Source from 3569cbb876 was selected, not merged.
+
+**IR-003 — archive, delete and Task closure (DS-008, D-15).** Compare `88f20f66b7..df04640a72`. The intervening SR-017 commits only record evidence decisions.
+
+- UC-006/010, REQ-011, AC-009: `DelegatedWorkGuard` awaits `runsPutAway` only on success. Archive ends the run's requests and those of its local descendants, including stopped agents. The Org's nested guards cover its units. Delete ends just the deleted run's requests. Stop ends none. Studio passes the required callback through the supervisor; the standalone host supplies a no-op. The old delete notice still serves the episodic catalog and closed delegations, not the request owner.
+- Closing a Task here or on the delegating node hides its branch without deleting requests. `UserActionRequestsFeed` checks `ClosedDelegations.has` up the chain and follows effective changes via `onChange`. Reopening restores the same outstanding requests. The web no longer guesses retirement from `lackedRunIds` and a separate waiting snapshot.
+- UC-016, REQ-018, AC-019: `archiveStoredAgentRunGroup` still blocks the whole group on an active run. Otherwise `archiveStoredRun` guards each run. Each failed ID has its message in the same position in `failureReasons` through GraphQL, web mutation and generated types. The existing summary shows distinct reasons. No second summary policy. AR-011: corrected the Ownership Map sentence, not the guard. Refusal checks only direct delegates on open Tasks (FU-005).
+- Updated `autobyteus-server-ts/docs/modules/run_history.md` and `autobyteus-web/docs/agent_execution_architecture.md`. No change to the phone probe, providers, prompts, app code or tool availability.
 
 **Local Fix IR-002.** No new requirement or design decision. Compare `4295d2fe09..e597300efe`:
 
@@ -16,7 +25,7 @@ An automatically exposed platform tool asks for answers, a review or another act
 
 ## Routing Classification (Mandatory)
 
-**Large / High confirmed → Code Review.** Same as design classification: all runtime tool inventories, persistence, live input, history, four send paths, a new credentialed feed, desktop and phone. No new design impact, no scope change, direct-route self-review not applicable. Implementation checks below are not API/E2E sign-off.
+**Large / High confirmed → Code Review.** Same as design classification: all runtime tool inventories, persistence, live input, history, four send paths, a new credentialed feed, desktop and phone. IR-003 confirms the revised scope, including the group mutation contract and cross-device effects of archiving. No new design impact; direct-route self-review not applicable. Implementation checks below are not API/E2E sign-off.
 
 ## Reviewed Behavior Implementation Trace
 
@@ -26,17 +35,18 @@ An automatically exposed platform tool asks for answers, a review or another act
 | 002 | Other action, Show, Done | request-user-action.ts checks listUsable; card → useComputerFocus / mobile navigation | Checked Show binding and peer exclusion; actual computer left to API |
 | 003 | Composer plus filled answers | userActionAnswersStore → filledIn / withAnswers → draftMessage / activeContextStore → existing agent, team, org and delegated senders | Partial answers tested, ReturnableDraft contains only original words and selections |
 | 004 | New request replaces prior one | UserActionRequests.ask serialized write → feed → userActionRequestsStore.applyMessage | Tested; failure to store does not replace |
-| 005 | Hand at own row or folded ancestor | UserActionRequestsFeed → waitingRunIds / useWaitingMarks → history, run list, projects, phone rows and buttons | Checked folding and older rows; IR-002 mounted strip exposes a waiting selection on Projects but omits it on its own chat. Full tree on devices pending |
-| 006 | Restart, reconnect, second window | atomic open-requests.json → load, feed.subscribe, NodeChangeFeed, useShownOpenRequest → AgentConversationFeed / useRequestInFeed | Reload, retry, two pages, top alignment, continued reading and latest arrow tested; second node client and process restart pending |
+| 005 | Hand at own row or folded ancestor | UserActionRequestsFeed → waitingRunIds / useWaitingMarks → history, run list, projects, phone rows and buttons | Checked folding and older rows; IR-002 mounted strip exposes a waiting selection on Projects but omits it on its own chat. Full shell evidence belongs to API/E2E |
+| 006 | Restart, reconnect, second window | atomic open-requests.json → load, feed.subscribe, NodeChangeFeed, useShownOpenRequest → AgentConversationFeed / useRequestInFeed | Reload, retry, two pages, top alignment, continued reading and latest arrow tested; IR-003 checks two listeners and a fresh file read after archive, not two running clients |
 | 007 | Invalid call refused, no card | parseUserActionRequest, requestUserAction, native and MCP result handlers, askedUserActionOf | Parser, file/computer rejection and successful-only rendering checked |
 | 008 | Writable agents get the platform tool | runtime-agent-tool-exposure, MCP registry + initialize, native listedToolNames, AGY capsule and converter | Checked availability and eager/wrapped shape, not live model behavior |
 | 009 | No unnecessary requests | measured tool description and 232-byte MCP instructions | Shipped texts; live use-rate test pending |
-| 010 | Visibility, delete, stop | markedRunsOf / standing and placements, list projection, committed runDeleted and runReleased | Feed tests; stopping does not delete |
+| 010 | Visibility, archive, delete, stop | guard → UserActionRequests.runsPutAway → feed; markedRunsOf / ClosedDelegations, standing and placements | Two subscribers, subtree, Org units, remote reopen and Stop tested. Paired regression rerun required |
 | 011 | Applications and system agents excluded | exposure boolean + adapter availability and applicationCollisionPolicy; readiness consumes reserved names | Same-name application routes to application; no change to applications |
 | 012 | Claude and Grok native questions off | existing backend gates untouched | Preserved; existing Claude/Grok unit suites passed |
-| 013 | Review files | reference validation → RequestCard file-path-action through ToolCallSegment and AIMessage; review field / Looks good | Event and change/back tested; viewer integration pending |
-| 014 | Peer chat | requestOpenInChat / pending tray, delegatedRunsStore; never a local feed entry | Tested inference and card shortcut omission; IR-002 exercises the peer sender with a stubbed stream, including refusal; two nodes pending |
+| 013 | Review files | reference validation → RequestCard file-path-action through ToolCallSegment and AIMessage; review field / Looks good | Event and change/back tested; viewer integration belongs to API/E2E |
+| 014 | Peer chat | requestOpenInChat / pending tray, delegatedRunsStore; never a local feed entry | Tested inference and card shortcut omission; IR-002 exercises the peer sender with a stubbed stream, including refusal; two-node checks belong to API/E2E |
 | 015 | Status contains the request | DelegatedAgentStatus.withStatusDetails → openRequestOf, not ancestor membership | Checked for agent and Team members, independent of status |
+| 016 | Archive eligible runs and name the working delegate | AgentRunHistoryService → archiveStoredRun / guard → failureReasons → ArchiveStoredAgentRunGroup → runGroupArchiveSummary | Checked partial, all refused, message order, name and deduplication |
 
 ## Key Files Or Areas
 
@@ -48,25 +58,39 @@ An answer delivered here hides only its recorded ID; another device waits for US
 
 ## Known Risks
 
-Real CLI selection, cross-device timing, peer restart, full paired-phone shell and actual file/computer viewers have not been independently validated here. The approved peer limitation applies when a message already waited before a peer asked. A failed disk removal logs a warning, so a restart before another successful write can restore a stale entry.
+The previous paired failure needs fresh validation. The six-run Workspaces window cannot distinguish an archive from an answer outside its window: another window's open older row can stay without hand or form. Runs and phone read all. A deeper working descendant can still ask later (FU-005). A peer's requests remain that peer's. Group status reads can wait on an unreachable peer per run. A normal chat message can still restart a run; this is not a new message gate. The approved peer limitation applies when a message already waited before a peer asked. A failed disk removal logs a warning, so a restart before another successful write can restore a stale entry.
 
 ## Task Design Health Assessment Implementation Check
 
-Feature; Duplicated Policy Or Coordination / Boundary Or Ownership Issue. **Refactor Needed Now**, matched: one AGY MCP predicate, one sent-message reader, draft-aware send through the existing ports, one application name reservation decision. No design escalation. Approved process binding used for registry-built tools. Existing FU-001 unchanged.
+Feature; Duplicated Policy Or Coordination / Boundary Or Ownership Issue. **Refactor Needed Now**, matched: one AGY MCP predicate, one sent-message reader, draft-aware send through the existing ports, one application name reservation decision. Approved process binding used for registry-built tools. IR-003 follows the reviewed correction: one success notification at the existing guard, one request owner, one group archive path through the same single-run operation; no second lookup of archive state. FU-001 and FU-005 unchanged.
 
 ## Legacy / Compatibility Removal Check
 
-No compatibility branches or legacy old behavior retained in scope. Old static-name API and separate draft/mention send signatures removed. No new follow-ups. DESIGN.md revisited: no duplicate send or answer transport; wrappers read in one place; ID-only feed; card does not move the chat. Checked effective nonblank source lines (excluding tests and generated outputs): studio composition 500 → 499, feed 484 → 498 → 500, native factory 493 → 492, Org store 487 → 488, Team store 498 → 488. No growth above 500. The 221-line physical card controller is a single responsibility (control behavior); draft, presentation, answer protocol, keyboard viewport and scrolling live separately. No change to the design. IR-001 test omissions and the defect found by the new test are addressed above.
+No compatibility branches or legacy old behavior retained in scope. Old static-name API and separate draft/mention send signatures removed. No new follow-ups. DESIGN.md revisited: no duplicate send or answer transport; wrappers read in one place; ID-only feed; card does not move the chat. Checked effective nonblank source lines (excluding tests and generated outputs): studio composition 500 → 499 → 500, supervisor 494 → 494, feed 484 → 498 → 500, native factory 493 → 492, Org store 487 → 488, Team store 498 → 488. No growth above 500. The 221-line physical card controller is a single responsibility (control behavior); draft, presentation, answer protocol, keyboard viewport and scrolling live separately. IR-003 removes the alternate request delete callback, direct group catalog bypass and waiting-dependent retirement rule. No source delta above 220 lines in IR-003.
 
 ## Persisted Data Transition Check
 
-Not Affected (new data only), as designed. New file only; no version or migration. Missing means empty; unreadable means empty with a warning; invalid entries are skipped; read does not rewrite it. Reload and corrupt entries exercised.
+Not Affected (new data only), as designed. New file only; no version or migration. Missing means empty; unreadable means empty with a warning; invalid entries are skipped; read does not rewrite it. Reload and corrupt entries exercised. IR-003 changes when existing entries leave, not the shape or version of either file. A successful archive was followed by a fresh owner read. Catalog and request files are not a single transaction; interruption between writes can leave a stale entry.
 
 ## Environment Or Dependency Notes
 
 Ticket worktree `codex/autobyteus-1016-request-user-action`. macOS 26.7.5, Node 22.23.1, pnpm 10.28.2, offline install and shared builds. Focused checks with isolated test data, no live provider calls, no user node. No base merge. Logs below use `B=autobyteus-server-ts`, `W=autobyteus-web`, `P=autobyteus-agent-presentation-contracts`.
 
 ## Test Impact Plan
+
+**IR-003 — plan before implementing D-15, 88f20f66b7.** SR-016 (DEC-021/022), ARCH-REV-004; API-REV-001 API-F-001, CRR-003 CR-005. Reviewed the failing paired archive in `MSP-1016-10`: the phone still has the form when the archive removes its row. Leave that probe unchanged for API/E2E. Reproduce the underlying break from archive to the registered feed in a server unit test first.
+
+Listed run-history, user-action-requests, run-list, agent-runs, teams, orgs, app-runtime, collaboration, remote-collaboration, server-lifecycle, build-release, others, phone, remote-access, projects, restart-resume, migrations, nodes, user-files, context-files, streaming and conversation-view (catalog rules 1,3–6,9). Searched tests and helpers for supervisor/guard/feed/record constructors and factories, receivedFiles inputs, runDeleted, lackedRunIds, archiveStoredAgentRunGroup, failureReasons, runGroupArchiveSummary and retired-run assertions. Other features from earlier rounds remain unchanged: no runtime exposure, provider, rendering, SDK, transport, permission or migration changes here.
+
+| Groups | Disposition | Cases |
+|---|---|---|
+| user-action-requests | Needs Update / Add | Use runsPutAway in owner; test real tree, guard, request owner and feed across single, group, Team, Org and remote-close/reopen; verify committed removal, storage, stopped and refused requests. AC-009/019. |
+| run-history | Needs Update | Delegated guard success and non-success; archive reasons aligned with failed IDs; newest-only window after removing lackedRunIds, web mutation contract. Existing GraphQL E2E selecting only IDs still valid. |
+| remote-collaboration | Add | Effective close/open change signal only, in existing closed-delegations test. |
+| run-list | Add | Workspaces agent group summary in the existing composable spec: partial success and all refused, deduplicated reason. |
+| server-lifecycle, agent-runs, orgs, app-runtime | Needs Update | Supervisor factories, standalone and required-owner fixtures provide the new input; prove it is required. |
+| teams, collaboration, projects, nodes, restart-resume, migrations, user-files, context-files, streaming, conversation-view, remote-access, phone, others, build-release, all other hits in selected groups | Still Valid | Keep catalog and file sequencing, tree semantics, host startup, other archive actions, transport, generated schema comparison and demo operation coverage. No new API probe here. |
+
 
 **IR-002 — before rework, 4295d2fe09.** CRR-001. Re-listed web-shell, agent-runs, teams, orgs, collaboration, remote-collaboration, streaming, conversation-view, run-list and user-action-requests. No renames or removals. Searched the strip/navigation and waiting owners, four sending stores, feed/positioning, submission/admissions and server feed across tests (111 spec/test code hits). Initial plan and cross-cutting groups still apply.
 
@@ -107,6 +131,19 @@ Other catalog groups, by reason:
 Initial cross-package search: 176 candidate paths; direct send and fixture searches continued as interfaces changed. Added skills for the existing ALL_INSTALLED capsule caller. Changed test groups below counted with `pnpm --silent test-catalog:files <groups>` before and after (skills: same catalog files, one fixture change). Selected checks IMP-01–14.
 
 ### Group Evaluation
+
+IR-003: all 22 selected listings identical before and after the edits (IMP-29); the eight groups with modified tests follow. No new file or move. No acceptance probe changed.
+
+| Group | Files before → after | Still one feature? |
+|---|---|---|
+| user-action-requests | 8 → 8 | Yes. The lifecycle tests follow one stored request through a change in its visibility or lifetime. |
+| run-history | 94 → 94 | Yes. Guard, mutation, group reasons and read windows all concern which runs remain in history. |
+| run-list | 57 → 57 | Yes. The group heading owns the archive confirmation and result. |
+| remote-collaboration | 49 → 49 | Yes. Local observation of the remote delegator's close and reopen belongs with that record. |
+| server-lifecycle | 51 → 51 | Yes. Required-host input checks cover start-up binding. |
+| agent-runs | 128 → 128 | Yes. The supervisor ownership fixture constructs the agent run service. |
+| orgs | 50 → 50 | Yes. Only the Org unit renewal fixture's supervisor input changed. |
+| app-runtime | 119 → 119 | Yes. The standalone host and application scope still exercise startup and session renewal. |
 
 IR-002: listed each selected group again after the test changes. Only the new strip spec changes a file count. No split, move or API changes needed.
 
@@ -152,6 +189,8 @@ IR-001:
 
 2026-12-30. M = macOS 26.7.5 arm64, Node 22.23.1, pnpm 10.28.2, worktree. WIP = fedacb1883 plus implementation as it was built before 8c1c3343e5. Each numbered file under `evidence/` has the command with exact test paths, counts and any failing case before correction. Full temporary console logs at `/tmp/ua1016.e1fh` on the implementation machine (b1–7, w1–8, bt/wt variants and the named gates); use committed excerpts after cleanup. Counts overlap on targeted reruns. R2 = 4295d2fe09 with local changes committed as e597300efe. Full IR-002 logs under the same scratch path (`r2*`). No base refresh.
 
+IR-003 reuse: the parser, tool exposure, same-name handling, status content, senders, card interactions and pagination are unchanged; reuse IMP-01–21 for unaffected behavior, including the unchanged contract package gate. Recheck request lifetime, feed visibility, host wiring, history, group handling, schema and demo operation coverage. IMP-22–29 below supersede earlier results for these paths. No base refresh. No broad suite or API/E2E execution here.
+
 IR-002 reuse: IR-001 checks of the contracts, runtime behavior, application route collision, request persistence/listing and delivery rules, card and phone presentation remain valid (only an import tidied on the server and comments changed in the sender implementation). Reran the affected strip, feed and send paths plus neighboring history, touch and stream checks. No change to GraphQL or shared packages. Rechecked whole-tree cheap gates and web guards. The new checks cover implementation boundaries, not all permutations with live transports.
 
 | ID | Command / steps | Commit | Env | Exercised | AC | Result | Evidence | Look for |
@@ -185,6 +224,21 @@ IR-002 reuse: IR-001 checks of the contracts, runtime behavior, application rout
 
 CR-003/004 manual cross-check at e597300efe: `returnDraft` owns notice and restoration policy; `acknowledge` returns the refusal owner. Matched server references to `runtime-agent-tool-exposure.ts`, `agent-tools-mcp-instructions.ts` and `request-user-action-mcp-adapter-provider.ts`. See the commit diff; no behavior change in those sources. No design, API, permission or provider changes in IR-002.
 
+**IR-003 checks.** R3 = worktree changes on `88f20f66b7` as committed at `df04640a72`. SR-017 evidence-only commits `1cfb393f5a` and `722e6c1abb` landed during the checks without changing code or tests. Logs in `/tmp/ua1016.e1fh/r3*`, permanent excerpts and captures under `evidence/`. DEC-020: serialized, low priority, at most two web workers, isolated HOME. Counts exclude reruns: **239 passing tests in 25 files**.
+
+| ID | Command / steps | Commit | Env | Exercised | AC | Result | Evidence | Look for |
+|---|---|---|---|---|---|---|---|---|
+| IMP-22 | B vitest request owner/feed, history guard, services, closed delegations | 88f20f66b7 → R3 | M | Real tree, guard, services, owner, file, two listeners; simulated catalog, status and runs | 9,10,19 | Fail → Pass | IMP-22.txt | Before: `expected { solo: [ 'solo' ] } to deeply equal {}` after a successful archive. After: 68 passed, including 13 feed tests |
+| IMP-23 | B vitest supervisor, composition, Org and standalone host | R3 | M | Required host input, lifecycle and renewal | 9,13 | Fixture corrected → Pass | IMP-23.txt | 25 in six files plus 16 on lifecycle rerun; exact mock now expects the callback |
+| IMP-24 | W test:nuxt history, group heading, projections and request store | R3 | M | Limited vs complete reads, mutation selection, success-only removal, distinct refusal messages | 8,9,19 | Pass | IMP-24.txt | 120 passed in eight files |
+| IMP-25 | W codegen:local, codegen:check, mobileBuildChecks.spec.ts and iOS prepare-demo-web.sh --build | R3 | M | Source-built schema, mutation field, source and compiled demo operations | 9,19 | Pass | IMP-25.txt | generated/graphql.ts is current; 10 passed; demo covers all 285 compiled operations |
+| IMP-26 | Vite + headless Chrome, interactions below | R3 | M | Request removal and archive summary | 9,19 | Pass | IMP-26.txt and IMP-26-{before,after,partial,all}.png | No Send on closed paragraph at 375px; working agent in both desktop outcomes |
+| IMP-27 | W boundary, localization and icon guards | R3 | M | Shell and UI policies | 8,9,19 | Pass | IMP-27.txt | zero unresolved findings; bundle current |
+| IMP-28 | W then B typecheck | R3 | M | Production and test inputs including cross-package | all | Pass | IMP-28.txt | Restart interrupted first web check. Complete rerun and server: zero production errors; 84 and 711 baseline test errors unchanged |
+| IMP-29 | Ticket cycles, group listings, catalog, licensing, artifact hygiene, secret scan | df04640a72 | M | Clean ticket commit | all | Pass | IMP-29.txt | no new reciprocal pair; 3802 test files in 82 groups; no secrets found |
+
+IMP-29: the six group notices match IMP-21. Keep the six dispositions below. The new guard callback is injected; the feed reads the closed set through its narrow input, not a remote-collaboration implementation import. Target `28b6700cb9`, base `e34ade4fb5`, ticket mode only. No test baseline changed. The new delete test on the old code used the proposed callback instead of the old delete wiring; its initial failure is **not** a production delete regression. The archive reproduction was independent of that path. No product test was rerun for two subsequent comment clarifications.
+
 Earlier typecheck diagnostics fixed: the outgoing attachment array is readonly throughout submission; listUsable needs a run discriminant; AGY fixture now uses the wire name, web includes the extracted polling owner and migrated mobile, Team and mention-discovery fixtures. Test doubles updated, not production compatibility paths. No change to either baseline. The CI-like checks used an isolated HOME and a minimal environment; Nuxt warnings about duplicate imports are not new test failures.
 
 **Cycle dispositions (IMP-10).** First run caught the active store importing a composable that itself reads stores. Fixed: active owns the current open ID; only the monitor uses `useShownOpenRequest` to find that row. No reciprocal pair added at any depth. Six nonblocking scope changes reviewed:
@@ -198,6 +252,10 @@ Earlier typecheck diagnostics fixed: the outgoing attachment array is readonly t
 
 ## Frontend Rendered-Result Check
 
+IR-003 / IMP-26: local Vite + headless Chrome as for IMP-18, plus the real group archive composable, confirmation modal, toast container and English strings. Synthetic shell, route, selection, rows, group outcomes and snapshots; no socket or pairing. On Projects the waiting snapshot added the hand and the empty one cleared it and restored the Workspaces label. At 920×680 I confirmed with Enter and dismissed the toast for partial success, then for two identical refusals. The count appeared only for partial success. Both messages named /editor once and wrapped without clipping the close control.
+
+At 375×660 I chose Monday on the older card. Applying the empty request snapshot to the Pinia store cleared the draft and replaced all controls with a quiet “Asked 1 question” paragraph. No send, horizontal overflow or browser errors. Inspected both states and both desktop crops. No visual correction needed. This checks how a retired request renders, not whether a paired client receives the snapshot.
+
 IR-002 / IMP-18: revisited UXJ-005, UIS-007 and VIS-026. Isolated Vue/Vite and headless Chrome with the real strip, primary navigation composable, waiting marks, badge, request stores, conversation feed, user request segment and card. Real English catalog, icon bundle and Tailwind. A small harness supplies the route and selected target, list, workspace/shell boundaries and synthetic fixed-height history rows around the real card; no network to a node or external sites. Scope: component behavior, not a mounted application.
 
 Clicked Projects, delivered the request with the old selection retained, hovered Workspaces, returned to the agent, loaded two earlier pages and clicked the latest arrow. Repeated with real wheel input during page two. At 720×700 the 16px hand and white ring sit on the tree icon, the name and tooltip include “Needs you”, and the selected chat loses the badge. The card sits flush with the top of the feed, no cropped text or controls. The arrow reaches the bottom without dropping the card; the same line stayed at y=403 after the page arrived. Also checked keyboard focus and the badge at 720×540 (bottom at 432px). No further visual correction needed.
@@ -208,10 +266,12 @@ Submitted empty required fields, picked Tuesday then Monday, typed and used Shif
 
 ## Downstream Coverage Hints / Suggested Scenarios
 
+- After source review, rerun **MSP-1016-10 unchanged** on the corrected build. Also archive a Team with a waiting member and a run with a stopped delegate waiting in its chat on the paired phone. Check the form and hand, not just the row. Exercise a group refusal through the actual mutation, including the working agent's name, and verify only successful rows leave. Check remote closure/reopen and absence of an archived request after restart. See D-15 and the Tests table.
+
 - Use the supplied ask and contract probes as starting points in an isolated worktree deployment. Real Codex, Claude and Gemini cases with the exact shipped texts (AC-012); verify eager AGY projection live and after restore, and that defaults do not enable Claude/Grok native question tools.
 - Two clients, older request outside initial history, earlier-page error/retry and jump arrow; check visuals with the full desktop and paired phone, including actual files, computer and IME. Exercise an answer queued behind an already queued message and a replacement while delivery is pending.
 - Verify every sender on refusal, not sent, unknown and recovery with a nonempty composer including tags, mentions and files. Include delegated peer, multi-level Team/Org, app-owned same-name tool and archived or closed Task. Reload and restart; check failure reason alongside waiting_for_user.
 
 ## API / E2E / Executable Coverage Investigation And Execution Still Required
 
-Implementation checks only. API/E2E owns full executable coverage including integration and E2E callers mechanically updated here, gated live / two-node checks and acceptance evidence. Follow TESTING.md for vault-only live access, clean isolated starts, conversation order / related cross-cutting checks, demo build, and fresh-checkout and packaging gates as applicable; delivery owns release decisions. No launch of the user's running installation. No release without the user's word.
+Implementation checks only. API/E2E owns full executable coverage including integration and E2E callers mechanically updated here, gated live / two-node checks and acceptance evidence. Follow `TESTING.md` and SR-017 (`handoffs/evidence-decision-019.md`) for the approved signed-in runtime tests after review; no such tests or credential access in IR-003. Keep isolated starts, conversation order / related cross-cutting checks and fresh-checkout and packaging gates as applicable; delivery owns release decisions. No launch of the user's running installation. No release without the user's word.
