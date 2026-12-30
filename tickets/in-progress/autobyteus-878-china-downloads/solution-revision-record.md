@@ -11,6 +11,7 @@
 | SR-005 | Evidence | API/E2E's request, 2026-12-30 | N/A | Passed review | Unchanged | AC-004 (real server), AC-011, AC-012, AC-015: DEC-006 |
 | SR-006 | Evidence | API/E2E's second request, 2026-12-30 | N/A | Unchanged | Unchanged | AC-008, 009, 010, 013, 016, 018 on Windows: DEC-007 |
 | SR-007 | Mixed (requirements detail, design) | The user's decision, 2026-12-30 | N/A | Passed review, delivery under way | Approved requirements, design ready | REQ-008, AC-012; C-1, C-2, server installation: DEC-008 |
+| SR-008 | Evidence (release decision) | The user's word, 2026-12-30 | N/A | Unchanged | Unchanged | DEC-009 |
 
 ## Revision Entries
 
@@ -86,3 +87,8 @@
 - Checks: the website's download tests; the site file and the guide's install, emergency-off and removal steps in the container as in IMP-06, now with a bare-domain file that names `www` too
 - Task size / risk: unchanged for the ticket, `Medium` / `High`
 - Next action: architecture review, round 5, limited to this change
+
+### SR-008 — The user wants this ticket released
+
+- Decision: DEC-009. Website first (normal release), then a beta of the app. Requirements for behavior and the design are unchanged
+- Limit: a beta can't show the Linux system coming from the mirror, because the mirror copies stable releases only (I-2). FU-878-03 may use the beta

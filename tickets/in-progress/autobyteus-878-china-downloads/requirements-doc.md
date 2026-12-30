@@ -49,7 +49,7 @@ UC-001, UC-003, UC-004, UC-005.
 - The server's other sites and services.
 - Keeping the PC awake during the download. It stands still while the PC sleeps, as today.
 - A visible source choice on the website or in the app. The user didn't ask for one.
-- A release of the app or the website. It needs the user's word.
+- A stable release of the app. It needs the user's word. The website's release and an app beta have it (DEC-009).
 
 ### Non-Goals
 
@@ -138,6 +138,7 @@ As in the team's template: a blocking finding cites an approved ID here; new beh
 | DEC-006 | Where and when are AC-011, AC-012, AC-015, the real-server part of AC-004 and the website's 3 s limit against the real mirror proven? | On the real server, when it is installed: after API/E2E's round and before the merge. Not accepted as unverified: the Task asks for a real speed check. API/E2E doesn't wait for it. The Delivery Engineer installs with RELEASE.md's guide and runs these checks; a failure stops the merge. Until website and app are released nobody uses the mirror, and the guide can undo the installation. Left unproven: the speed at a home connection in China (ASM-001) | Designer, on the user's "You are free to make changes on the server" (2026-12-30) | Decided |
 | DEC-007 | How is the changed app proven on Windows while the user's Windows PC is off limits (AC-016 second half; AC-008, 009, 010, 013, 018)? | On GitHub's Windows machines, before the merge: a build-only Desktop run and a throwaway test workflow. The PC is not touched unless the user releases it. What such a machine can't do (importing the finished download into WSL, real sleep) is accepted unverified for the merge: the import code is unchanged, the sleep rule is tested with a jumping clock, and the worst case is that the user presses Try again. It is checked on a real Windows PC before the app is released (FU-878-03) | Designer; GitHub access by the user's earlier decisions for test runs in this repository (autobyteus-884, 2026-12-21) | Decided |
 | DEC-008 | Which web address? | `www.niuzhirui.tech`. It points to the server already and nothing uses it; `download.niuzhirui.tech` needs a DNS record in an account the user can't open now. Not the private services' name, and not the bare domain, which stays free for a website. It can be changed later without an app release, because the app gets it from the website | User ("let's use our main domain as you suggested yeah the 3W version go ahead", 2026-12-30) | Decided |
+| DEC-009 | Is this ticket released? | Yes, after the checks on the real server have passed and both parts are merged: first a normal release of the website, then a beta of the app. The mirror holds stable releases only, so the beta's Linux system comes from GitHub everywhere; from the mirror it comes with the next stable release, which needs his word | User ("for this ticket we need two release right? One is the beta release for our software, another one is a real release for our website. Anyway, this ticket needs to be released", 2026-12-30) | Decided |
 | DEC-003 | A faster connection | Costs money. Works without it | User | Open, blocks nothing |
 
 ## Traceability
