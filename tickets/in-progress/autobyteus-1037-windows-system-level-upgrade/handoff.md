@@ -39,3 +39,16 @@ Route applied (2026-12-30): architectural risk High, so `/architecture_reviewer`
 Second round (2026-12-30): SR-003 answers ARCH-REV-001 (AR-001 to AR-003 all accepted), again to `/architecture_reviewer`.
 
 SR-004 (2026-12-30): the user added the beta. Design and review stand; `/implementation_engineer`, who has the package now, was told.
+
+## SR-005 (2026-12-30): the build-only run, before the merge
+
+`Evidence Decision`, DEC-007, for AC-001 and AC-008. API/E2E's other cases have passed (`api-e2e-test-progress.md`); only the hosted run is open.
+
+- **Approval:** the user was asked whether the delivery engineer may use his GitHub login for this trial build, which uploads the ticket branch to the public repository and signs test packages with the release key. He answered: "Of course it is able to use my GitHub login."
+- **Who:** the delivery engineer runs it. API/E2E does not use GitHub; it judges the evidence and completes its report.
+- **Before the first push:** give the unpublished commits that carry this computer's name a `<role>@localhost` author and committer, keep every tree the same, and note old and new hashes, because the reports name the old ones. Then `scripts/check_secrets.sh origin/personal..HEAD`. API/E2E shares this worktree: agree with it on the moment.
+- **Run:** RELEASE.md, "Build-only release run", the Server Docker Release command, `build_only=true`.
+- **Return to API/E2E:** run ID, job results, both image digests, and for each architecture the log lines that show the package running on `checkedOn` (1.5.16) before the signing step, and `systemLevel` 3 in the package and its description.
+- **Limits:** only the ticket branch; no tag, no release, no merge at this step; the token is never read, printed or copied; no change to accounts or settings.
+- **If it fails:** a finding for its owner by the normal rules; the merge waits.
+- After that the normal route goes on: API/E2E's result, then delivery with the merge and the beta (DEC-006).

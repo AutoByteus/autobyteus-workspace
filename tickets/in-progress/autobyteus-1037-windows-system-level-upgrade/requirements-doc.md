@@ -3,7 +3,7 @@
 ## Document Status
 
 - Status: `Approved`
-- Current solution revision ID: `SR-004`
+- Current solution revision ID: `SR-005`
 - Package identifier: `autobyteus-1037-windows-system-level-upgrade`
 - Request / ticket: autobyteus-1037 (Project `project_a1377344-25db-482a-97cc-ecfdb0fb495a`)
 - Requested by: `/project_task_manager` (run `project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`), for the user
@@ -130,6 +130,7 @@ A blocking finding cites a requirement, criterion or use case above. New product
 | DEC-004 | Does this change what the user decided for Grok (DEC-002 and DEC-012 of autobyteus-884)? | No. A node on an old image keeps Grok 1.x until the user presses Switch or takes a new image; updates don't change the channel. Only the refusal of the server update goes | Solution Designer | Decided |
 | DEC-005 | Build the replacement of the Linux now, for a later level? | No. No release needs it. The check refuses such a release until it exists, and the rehearsed way is recorded in FU-001 | Solution Designer | Decided |
 | DEC-006 | Release? | The Task asks for none. Without one, the user's PC stays on the old server, so I recommended a beta. The user: "Come on, of course, we need a new beta, very important." This approves one beta for this ticket. It approves no stable release | User | Decided |
+| DEC-007 | Evidence decision asked by API/E2E for AC-001 and AC-008: the server image's build-only run on GitHub's machines needs a branch push, the user's GitHub login on this Mac and the release signing key. The tester has no GitHub access and its rules forbid that login. Who runs it? | The delivery engineer, before the merge, with `git` and `gh` as signed in on this Mac: rewrite the commit identities, run the secret check, push only the ticket branch, start the run with `build_only=true`, give API/E2E the run ID, the log lines and both digests. No tag, no release, the token is never read or printed. A failed run goes back as a finding and blocks the merge. The user, 2026-12-30, asked in the Solution Designer's conversation whether the delivery engineer may use his GitHub login for this trial build: "Of course it is able to use my GitHub login." | User | Decided |
 
 ## Traceability
 
