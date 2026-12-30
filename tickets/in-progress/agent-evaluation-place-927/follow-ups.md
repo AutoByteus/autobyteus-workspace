@@ -6,6 +6,7 @@
 | FU-002 | On this Mac the web type gate runs out of its 4096 MB heap, so `pnpm -C autobyteus-web typecheck` is red and the desktop app cannot be built locally. Details below | No file this ticket changes is in that program | Yes (it blocks local desktop builds) | `/project_task_manager`, 2026-12-29, as evidence for the existing autobyteus-1018 |
 | FU-003 | 42 declarations nothing reads (unused locals and imports) in `autobyteus-server-ts/src`, mostly `agent-collaboration`, `services` and `api`. Command: `tsc -p tsconfig.build.json --noEmit --noUnusedLocals --noUnusedParameters --rootDir ..` | None is in a file this ticket changes (`evidence/IMP-16-unused-and-sizes.log`) | No | |
 | FU-004 | After a force quit of the desktop app on macOS while an agent works, the app's own server and the agents' programs go on, and the next launch fails with "address already in use". Found by API/E2E (API-15). Details below | The desktop app's server launch, unchanged by this ticket; the same without an evaluation instance. Known: `busy-quit-shutdown-orphan` FU-2, deferred with the user's approval (2026-10-05) | No (deferred by the user before) | |
+| FU-005 | `docs/modules/agent_tools_mcp_server.md`, "Supported Tool Families", leaves out `get_agent_runtime_model` and `update_agent_runtime_model` (`src/agent-tools/delegated-agents`), which the default adapter set has | Older than this ticket (the provider is on `origin/personal`); found while adding this ticket's two tools to the list (CR-002) | No | |
 
 ## FU-001: a VPN address for a local page
 

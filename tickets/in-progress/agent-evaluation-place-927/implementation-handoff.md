@@ -1,6 +1,7 @@
 # Implementation Handoff
 
-Part 1 of autobyteus-927: the tools `start_evaluation_instance` and `stop_evaluation_instance`. Ready for source review.
+Part 1 of autobyteus-927: the tools `start_evaluation_instance` and `stop_evaluation_instance`. Ready for source review
+(IR-002: the SR-053 change).
 
 ## Upstream Artifact Package
 
@@ -11,11 +12,12 @@ All paths are in this ticket folder.
 - Requirements doc: `requirements-doc.md` (part 1 approved, SR-047; parts 2 and 3 are not, so it says Draft as a whole)
 - Investigation notes: `investigation-notes.md`
 - Solution revision record: `solution-revision-record.md`
-- Design spec (required on every route): `design-spec.md` (SR-049)
+- Design spec (required on every route): `design-spec.md` (SR-053)
 - Supplemental task artifacts: `probes/instance/`, `probes/revision/` (the designer's trials; not code)
-- Design review report: `design-review-report.md` (ARCH-REV-003, round 3, `Pass`, 9.95/10)
+- Design review report: `design-review-report.md` (ARCH-REV-005, round 5, `Pass`, 9.95/10)
 - Architecture review revision record: `architecture-review-revision-record.md`
-- Triggering rework report, revision record, or evidence: `N/A`
+- Triggering rework report, revision record, or evidence: `code-review-report.md` (CRR-002, and CRR-001's three Lows),
+  `api-e2e-execution-coverage-report.md` (API-22), then SR-053
 
 ## Current Implementation Summary
 
@@ -25,18 +27,18 @@ it (process, test chats, folder) on a stop, a failed start, the end of the conve
 the next start after a kill. Two built-in tools expose it to agents on every runtime. `ServerProcessShutdown` now treats a
 broken parent channel as a stop. No page, no stored data of the node, no API of the node changes.
 
-- Implementation cycle: `Initial`
+- Implementation cycle: `Rework`
 - Implementation revision record: `implementation-revision-record.md`
-- Current implementation revision ID: `IR-001`
-- Related solution revision IDs: `SR-047`, `SR-049`
-- Related architecture-review revision IDs: `ARCH-REV-003`
-- Related code-review revision IDs: `N/A`
-- Related API/E2E revision IDs: `N/A`
+- Current implementation revision ID: `IR-002`
+- Related solution revision IDs: `SR-047`, `SR-049`, `SR-053` (`SR-051`, `SR-052` withdrawn; nothing built from them)
+- Related architecture-review revision IDs: `ARCH-REV-003`, `ARCH-REV-005`
+- Related code-review revision IDs: `CRR-001`, `CRR-002`
+- Related API/E2E revision IDs: `API-REV-001`
 - Related delivery revision IDs: `N/A`
-- Triggering finding IDs: `N/A`
+- Triggering finding IDs: CR-001, CR-002, CR-003, CR-004 (API-22), AR-017
 - Code: worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/agent-evaluation-place-927`, branch
-  `codex/autobyteus-927-agent-evaluation-place`, not pushed. Implementation commits from `8c5c6bb348` to
-  `6d5ade92b9` (the reviewed design ends at `91535cd232`).
+  `codex/autobyteus-927-agent-evaluation-place`, not pushed. IR-001 commits `8c5c6bb348` to
+  `6d5ade92b9`; IR-002 commits `6a9c931d61` (the change) and `562f897c63` (type-only, API/E2E's test).
 
 ## Routing Classification (Mandatory)
 
@@ -55,8 +57,8 @@ broken parent channel as a stop. No page, no stored data of the node, no API of 
 
 | UC ID | Approved Change / Preserved Outcome | Implemented Production Path / Key Files | Result / Notes |
 | --- | --- | --- | --- |
-| UC-014 | First test on a node: start, use, remove, no sign-in | tool → `EvaluationInstances.start` → folder and credential → `EvaluationInstanceModelAccess.environment` → `EvaluationInstanceProcess` → `fillInstance` (keys, packages, definitions) → answer; `stop` → one `remove()` path | Built app on macOS: Claude subscription with no key answers without asking; Codex, Antigravity, Grok too; nothing of their chats left (IMP-11, IMP-12) |
-| UC-008 | A test that is not possible says what is missing | Refusals in `evaluation-instance-calls.ts`; a key that can't be put in: `keysNotCopied`; a missing login shows at the tested agent's first message, from the runtime itself | Seen for Claude (`RUNTIME_NOT_SIGNED_IN`, IMP-15); other runtimes not tried signed out |
+| UC-014 | First test on a node: start, use, remove, no sign-in | tool → `EvaluationInstances.start` → folder and credential → `EvaluationInstanceModelAccess.environment` → `EvaluationInstanceProcess` → `fillInstance` (keys, packages, definitions) → answer; `stop` → one `remove()` path | Built app on macOS: Claude subscription with no key answers without asking; Codex, Antigravity, Grok too; their chats gone (IMP-11). What else a runtime saved stays (DEC-040) |
+| UC-008 | A test that is not possible says what is missing | Refusals in `evaluation-instance-calls.ts`, `UNAVAILABLE` with its reason (IMP-18); a key that can't be put in: `keysNotCopied`; a missing login shows at the tested agent's first message, from the runtime itself | Seen for Claude (`RUNTIME_NOT_SIGNED_IN`, IMP-15); other runtimes not tried signed out |
 | UC-007 | Several at once, up to 6 | limit checked and the entry registered in one synchronous step | unit (7th refused); two at once with real instances (IMP-03) |
 | UC-009 | App closed or killed during a test | `close()` at app close; broken parent channel ends the instance; `sweepAtStart()` deletes what a killed app left | Built app: quit, kill, and crash of app and server (IMP-11) |
 | UC-011 | Conversation stopped, deleted, archived | minute sweep: `EvaluationInstanceCaller.hasEnded` (`RootHistory.stateOf`), twice in a row | Stop seen with a real run (IMP-03); delete and archive by unit test of the same answer |
@@ -84,11 +86,7 @@ All under `autobyteus-server-ts/`.
 For the reviewer to judge; none changes approved behavior.
 
 1. `evaluation-instance-contents.ts` is one more file than the design's mapping: the owner would have carried two subjects.
-2. Test chats: `~/.grok/sessions/*/<id>` entries are removed too (not in E-43's list), and the lines of a test chat are
-   taken out of Grok's per-folder `prompt_history.jsonl`. The second **rewrites a file that may hold the user's own
-   lines**: they are kept byte for byte, the file is replaced in one rename with its mode, and it is deleted only when
-   nothing else is in it. A line Grok appends at exactly that moment would be lost. Without it the test's prompts stayed
-   in the user's home (found by searching contents after the built-app run; AC-012).
+2. Test chats: `~/.grok/sessions/*/<id>` entries are removed too (not in E-43's list).
 3. Work-journal lines for both tools (`evaluation-instance-tool-converters.ts`): an existing completeness test requires them.
 4. `close()` waits at most 7 s (`closeMs`) and runs beside `closeStudioProcessResources`, so the app's own end is not
    delayed by the sum of both.
@@ -96,6 +94,12 @@ For the reviewer to judge; none changes approved behavior.
    the computer manager's start (an architecture test guards the lines before it).
 6. `RunningAgents.rootOf` answering nothing for a caller that is not an application's refuses the start with
    `EVALUATION_INSTANCE_UNAVAILABLE`, as the reviewer asked.
+7. IR-002: the design's three reasons are four texts, without a new code or field. The application's agent shares one
+   with "no live root runs the caller", which the caller answers the same way ("your run has no conversation that could
+   be stopped or deleted, as an application's agent has none"); a closing app has its own.
+8. IR-002: one line of API/E2E's `evaluation-instance-lifecycle.e2e.test.ts` changed. Its two type errors failed the
+   server typecheck gate (714 test errors, baseline 712); API/E2E had reused IMP-06, from before the file existed.
+   Types only, so what the test does is the same.
 
 ## Important Assumptions
 
@@ -108,8 +112,9 @@ For the reviewer to judge; none changes approved behavior.
 - **Socket paths in an instance.** The instance's folder makes its local control socket path 144 bytes (limit 103 on
   macOS), so the instance logs that the control socket and the private network caller socket were not opened. Nothing in
   part 1 needs them (the caller uses the credential). The design did not note it; the module doc does.
-- **What stays after removal:** a vendor's own logs and databases that mention a folder path, empty project folders in
-  `~/.claude` and `~/.grok`, and the design's "Limits To Tell The User".
+- **What stays after removal (decided, DEC-040):** long command output, generated images, copies of changed files, the
+  first message in Antigravity's list, every message sent in the test in Grok's `prompt_history.jsonl`, folder names in
+  logs, empty project folders. They can hold content of the test.
 - An agent or team member whose runtime is switched inside an instance keeps only its newest chat ID in the records; the
   earlier chat stays.
 - An agent inside an instance that lists the tools can start an instance of its own; the middle one's close removes it.
@@ -137,14 +142,14 @@ would mean a port for each of them with one implementation, which forwards only.
 - Backward-compatibility mechanisms introduced: `None`
 - Legacy old-behavior retained in scope: `No`
 - Dead code in the touched files and modules removed (Core Principle 17): `Yes` (ten exports nothing imports; no unused
-  declaration in a changed file, IMP-16)
+  declaration in a changed file, IMP-16, IMP-22)
 - Dead code found elsewhere, added to `follow-ups.md`: FU-003
 - Shared structures remain tight: `Yes`
 - Canonical shared design guidance was reapplied during implementation: `Yes`
 - Deviations from a design principle decided during implementation: `None`
 - Changed source implementation files stayed within size guardrails: `Yes`. `build-studio-server.ts` is at 500 non-empty
-  lines (the reviewer foresaw it); `evaluation-instances.ts` is new with 240 non-empty lines (263 added), one owner of one
-  lifecycle, its contents step already in its own file (IMP-16).
+  lines (the reviewer foresaw it); `evaluation-instances.ts` is new with 245 non-empty lines, one owner of one lifecycle, its
+  contents step already in its own file (IMP-16, IMP-22).
 
 ## Persisted Data Transition Check (When Applicable)
 
@@ -160,10 +165,9 @@ would mean a port for each of them with one implementation, which forwards only.
 - **Web type gate (FU-002).** Inside this worktree `pnpm -C autobyteus-web typecheck`, and with it
   `pnpm isolated-app start --build`, runs out of memory, because the worktree lies inside another pnpm workspace
   (Solution Designer's analysis in `follow-ups.md`). The app used for IMP-11 was built by the build script's other steps,
-  without the gate step; the gate ran separately (IMP-17).
+  without the gate step; the gate ran separately (IMP-17, IMP-23).
 - Start a test app with `USER` in the environment, or `claude` in it is not signed in.
-- TESTING.md rule 4 says real keys are never imported into test instances; the design asks for a proof that a real key is
-  copied into an evaluation instance, which is the feature itself. Not tried; API/E2E needs an evidence decision.
+- No real key is put into a test instance (DEC-037).
 
 ## Test Impact Plan
 
@@ -218,9 +222,34 @@ Coverage decisions:
 | `server-lifecycle` | 51 → 51 | Still one feature | The three changed tests are about the server's stop and its tool registration |
 | `others` | 59 → 59 | Still one feature | Its one changed test is the server-wide boundary guard it already held |
 
+### IR-002 (rework)
+
+Written 2026-12-30 before the first source change, at `f707d33dde`.
+
+- Changes: take Grok's prompt-history step out of chat removal (SR-053); name the reason in
+  `EVALUATION_INSTANCE_UNAVAILABLE` (CR-001); two documents (CR-002, CR-003, AR-017).
+- Picked groups: `evaluation-instances` (all changed source and tests are its own), `others` (every ticket). The groups
+  picked in IR-001 for the tool list, the composition and the lifecycle are not reached: none of that changes.
+- Search: `git grep -E "removeGrokPrompts|chatIdOf|prompt_history"`, `git grep -F "Evaluation instances are not available
+  here"` and `git grep -F EVALUATION_INSTANCE_UNAVAILABLE` over everything but `tickets/`. Hits: the three tests below,
+  `docs/modules/evaluation_instances.md`, the two source files with the text. The API/E2E test
+  `e2e/evaluation-instances/` has no hit.
+
+| Test Path Or Case | Group | Decision | Behavior / AC IDs | Reason |
+| --- | --- | --- | --- | --- |
+| `vendor-chat-removal.test.ts`, the Grok prompt-history case and its two helpers | evaluation-instances | Stale / Remove | AC-012 | The step is taken out |
+| `vendor-chat-removal.test.ts`, what else a runtime saved stays | evaluation-instances | Add | AC-012 | Proves the rule of DEC-040 |
+| `evaluation-instances.test.ts`, the refusals | evaluation-instances | Needs Update | REQ-012 | Each asserts that its reason is named |
+| `evaluation-instance-tools.test.ts`, no node composed them | evaluation-instances | Needs Update | REQ-012 | Asserts the reason |
+| `e2e/evaluation-instances/evaluation-instance-lifecycle.e2e.test.ts` | evaluation-instances | Still Valid | — | No vendor chat and no refusal of this code in it |
+
+Group evaluation: `evaluation-instances` keeps its 8 test files (7 unit, 1 E2E) and is still one feature. No file was
+added or moved.
+
 ## Checks Run
 
-"Mac" = this Mac, macOS 25.6.0 arm64, Node 22.23.1, load 29 to 39 on 10 cores. Evidence files are in `evidence/`.
+"Mac" = this Mac, macOS 25.6.0 arm64, Node 22.23.1, load 29 to 39 on 10 cores (IMP-18 to IMP-23: 18 to 59). Evidence
+files are in `evidence/`.
 Later commits and what each reached: `ccc818a459` removes `export` keywords (typecheck and the feature's tests rerun);
 `6d5ade92b9` changes `vendor-chat-removal.ts` (its tests, typecheck, feature group and real chat data rerun). Neither
 reaches a row that stands on an earlier commit.
@@ -238,22 +267,41 @@ reaches a row that stands on an earlier commit.
 | IMP-09 | `pnpm check:module-cycles --ticket` (target `origin/personal` `6d2bf0d5a1`) | `f1a080e2b8` | Mac | server folder edges | — | Pass | `IMP-09-module-cycles.log` | new reciprocal pairs: 0; review findings: 3 (above) |
 | IMP-10 | `check:test-catalog`; licensing and artifact hygiene scripts | `f1a080e2b8` | Mac | catalog, repository | — | Pass | `IMP-10-catalog-licensing-hygiene.log` | 81 groups OK; both pass |
 | IMP-11 | isolated desktop app of this build; `probes/implementation/built-app.mjs` with one turn each on Claude, Codex, Antigravity, Grok; quit, kill, crash | sources of `ccc818a459` | Mac, the app's own binary | the area in the packaged app | AC-012, AC-013, AC-023, AC-025 (macOS, default accounts) | Pass | `IMP-11-built-app.log` | "all checks passed"; each runtime answers; its chats found before the stop, none after (by file name) |
-| IMP-12 | the built `VendorChatRemoval` on the chats IMP-11's controls and instances left, by exact ID | `6d5ade92b9` | Mac, real vendor data | `vendor-chat-removal.ts` | AC-012 | Pass | `IMP-12-grok-prompt-history-removal.log` | 14 entries and 3 prompt histories → 0 |
+| IMP-12 | the built `VendorChatRemoval` on the chats IMP-11's controls and instances left, by exact ID | `6d5ade92b9` | Mac, real vendor data | `vendor-chat-removal.ts` | AC-012 | Superseded (SR-053) | `IMP-12-grok-prompt-history-removal.log` | 14 entries and 3 prompt histories → 0 |
 | IMP-13 | `vitest run tests/unit/evaluation-instances tests/unit/agent-tools/evaluation-instances` | `6d5ade92b9` | Mac, `env -i` | the area and tools | — | Pass | `IMP-13-feature-group.log` | 7 files, 58 passed |
 | IMP-14 | the same joined probe on a server built from `git archive` in a container | `6d5ade92b9` | Ubuntu 24.04 aarch64, Node 22.23.5, root | the whole area without vendor runtimes, on Linux | AC-013, AC-023 | Pass | `IMP-14-linux-joined-run.log` | 28 PASS, 0 FAIL, "all checks passed" |
 | IMP-15 | excerpt of the first built-app run (test app without `USER`) | sources of `ccc818a459` | Mac | a missing login is named | AC-025 | Pass | `IMP-15-missing-login-named.log` | `RUNTIME_NOT_SIGNED_IN`, "isn't signed in on the node this agent runs on" |
 | IMP-16 | `tsc --noUnusedLocals --noUnusedParameters`; non-empty line counts of changed source files | `6d5ade92b9` | Mac | changed source files | — | Pass | `IMP-16-unused-and-sizes.log` | none in a changed file; largest 500 |
 | IMP-17 | `pnpm -C autobyteus-web typecheck` in a checkout outside `/Users/normy/autobyteus_org` | `6d5ade92b9` | Mac | web | — | Pass | `IMP-17-web-typecheck-outside.log` | 0 production errors; test errors 84, the baseline |
+| IMP-18 | `vitest run tests/unit/evaluation-instances tests/unit/agent-tools/evaluation-instances` | tree of `6a9c931d61` | Mac, `env -i` | the area and tools | REQ-012, AC-012 | Pass | `IMP-18-feature-group.log` | 7 files, 58 passed |
+| IMP-19 | the three changed test files against the old sources (control) | tests of `6a9c931d61`, sources of `4556f7bcd2` | Mac, `env -i` | the changed source | — | Pass (expected failures) | `IMP-19-old-source-control.log` | 5 failed, one per new or changed assertion; 30 passed |
+| IMP-20 | `pnpm -C autobyteus-server-ts typecheck` | tree of `562f897c63` | Mac | server src and tests | — | Pass | `IMP-20-server-typecheck.log` | before the type fix: fail, 2 errors; after: 0 production, 712 test errors, the baseline |
+| IMP-21 | `vitest run` on the server folders of `others` | tree of `562f897c63` | Mac, `env -i` | boundary and architecture checks | — | Pass | `IMP-21-others-group.log` | 38 files, 186 tests passed |
+| IMP-22 | `tsc --noUnusedLocals --noUnusedParameters`; non-empty line counts | `562f897c63` | Mac | changed source files | — | Pass | `IMP-22-unused-and-sizes.log` | none unused in a changed file (42 elsewhere, FU-003); largest 245 |
+| IMP-23 | `pnpm -C autobyteus-web typecheck` in a checkout outside `/Users/normy/autobyteus_org` | `562f897c63` | Mac | web and the server source it compiles | — | Pass | `IMP-23-web-typecheck-outside.log` | 0 production errors; test errors 84, the baseline |
 
-- Base merged this round: `No`. `origin/personal` `6d2bf0d5a1` is 67 commits ahead; `git merge-tree` merges it without
-  conflict (`GLOSSARY.md` changed on both sides).
+IR-002 rerun plan (changed since IR-001's checks: the three source files, their three unit tests, one type line in the
+E2E, two module documents):
+
+- **Rerun:** IMP-13 → IMP-18, IMP-06 → IMP-20, `others` → IMP-21, IMP-16 → IMP-22, IMP-17 → IMP-23.
+- **Superseded:** IMP-12 (Grok's prompt history removal; the step is gone). The prompt-history check is out of
+  `probes/implementation/built-app.mjs`; the edited probe was only syntax-checked.
+- **Still valid:** IMP-01, 02, 07 (that code is unchanged); IMP-03, 14 (no vendor chat and no refusal in the joined run);
+  IMP-04, 05 apart from the files rerun (tool lists and composition unchanged); IMP-09 (no import changed); IMP-10 (no
+  test file added or moved); IMP-11 and IMP-15 (the removal by complete ID is as it was).
+
+- Base merged this round: `No`. `origin/personal` `952947ea34` is 83 commits ahead; `git merge-tree` merges it without
+  conflict, `build-studio-server.ts` stays at 500 non-empty lines merged, and the base changes nothing under the folders
+  the instances read (`runtime-management`, `secret-management`, `llm-management`, `agent-tools`, `compositions`).
 
 - Not run, and why (left to API/E2E, gated, needs a live system):
+  - IR-002: no vendor runtime, built app or E2E run of the changed code. The change takes one step out of a removal and
+    changes texts; the unit tests drive both.
   - Windows (the server runs in WSL): needs the WSL image of this branch, which CI builds. **The design makes it a
     condition of delivery.**
   - Linux with vendor runtimes, and the desktop app on Linux.
   - Added accounts of any runtime in an instance; a DeepSeek Harness run; the AutoByteus runtime with a real API key;
-    image, sound and search keys; a real key by copying (see Environment notes).
+    image, sound and search keys; a real key by copying (DEC-037).
   - Signed-out Codex, Antigravity, Grok; a Team run with a vendor runtime inside an instance (member chats: unit only).
   - The 60-minute rule with a real clock, a seventh real instance, an app update while an instance runs.
   - Other E2E suites; live-gated unit and integration files (listed in IMP-04 and IMP-05).
@@ -266,7 +314,9 @@ reaches a row that stands on an earlier commit.
 
 - A Team tested in an instance with vendor runtimes, then removed: the designer's review found members' chats missed once
   (AR-002), and only a unit test covers it now.
-- Old and new version tested at the same time from the same workspace folder on Grok: both instances' prompt lines go.
+- API-22 with its new expectation: the chat itself is gone and no file of another chat is touched; saved output that
+  stays is the known limit, not a failure.
+- A refusal read by an agent on a node that uses a relay (a computer) names that reason.
 - Windows and Linux: the folder, the sweep after a killed node, and `nodeJsProgram` running a script.
 - An added Antigravity account: the `agy` wrapper file is only unit tested.
 
