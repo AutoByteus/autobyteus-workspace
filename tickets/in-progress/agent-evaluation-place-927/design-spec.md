@@ -8,7 +8,7 @@ Two tools of the app: one starts a separate, temporary AutoByteus to test an age
 - Approved requirements baseline: part 1 of [requirements-doc.md](requirements-doc.md), approved by the user on 2026-12-29 (SR-047)
 - Behavior-defining supplements: none for part 1 (no page changes)
 - User approval of the design: `Approved`, 2026-12-29. He wanted to read it before the review, asked about the inputs, the returned fields, the keys, the data folder and the evaluator's use, and then said: "since you validated send for review"
-- Design status: `Ready for Architecture Review`, round 5. SR-049 passed (ARCH-REV-003) and was built. API/E2E then found that a Grok agent's long output stays (API-22, CR-004). SR-051 and SR-052 added more removal; the user decided on 2026-12-30 to leave such files and keep the code clean (DEC-040)
+- Design status: `Reviewed`, Pass (ARCH-REV-005, SR-053); AR-017 (Low, one sentence under Limits) corrected afterwards. SR-049 passed (ARCH-REV-003) and was built. API/E2E then found that a Grok agent's long output stays (API-22, CR-004). SR-051 and SR-052 added more removal; the user decided on 2026-12-30 to leave such files and keep the code clean (DEC-040)
 - Investigation notes: [investigation-notes.md](investigation-notes.md), E-28 to E-57
 - Authorities read (2026-12-29): `references/design-principles.md`; project `DESIGN.md`; `docs/design/node_access_model.md`; headings of `references/design-examples.md`
 - Conflicts with project principles: none
@@ -390,8 +390,8 @@ All in `autobyteus-server-ts`.
 - A test uses the user's subscription or keys, and its token use is not in his app's statistics.
 - An agent that needs an MCP server, an integration, an extension or the app's browser does not have it in a test.
 - A runtime's own subagents may leave a chat of their own in the vendor's folder.
-- After a test the chats are gone, but other files that the runtimes saved stay in their folders, as after every normal chat. Seen: long command output (Grok, Claude), generated images (Codex), copies of changed files (Claude), the first message in Antigravity's and Grok's own
-  lists, folder names in logs (E-53 to E-57). They can hold content of the test. The app does not use them (DEC-040).
+- After a test the chats are gone, but other files that the runtimes saved stay in their folders, as after every normal chat. Seen: long command output (Grok, Claude), generated images (Codex), copies of changed files (Claude), the first message in Antigravity's own list, every message sent in the test in Grok's
+  (`prompt_history.jsonl`), folder names in logs (E-53 to E-57). They can hold content of the test. The app does not use them (DEC-040).
 - After a force quit of the desktop app during a test, the app's own server can go on, as today without a test; the instance goes with that server (AC-013, DEC-039).
 - A program that a tested agent detaches completely (its own session, for example a server started as a daemon) survives the stop, as it does in the app
   today; one started in the background with `nohup` and `&` does not (E-45). The evaluator's skill already looks for such programs by the test folder's path.

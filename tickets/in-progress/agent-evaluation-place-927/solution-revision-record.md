@@ -443,3 +443,4 @@
 - My mistake: I answered "a file stays" twice with more machinery, before asking whether it has to go.
 - Approval: AC-012's limit by the user. DEC-039 (AC-013, force quit) is still open and holds up the delivery only.
 - Size `Medium`, risk `High`, unchanged. Route: architecture review, round 5 ([handoff-architecture-review.md](handoff-architecture-review.md)).
+- Review result: Pass, ARCH-REV-005, 2026-12-30; handed to implementation by the reviewer. AR-017 (Low): Grok's own list keeps every message of the test, not only the first; the sentence under Limits is corrected, the design is unchanged.
