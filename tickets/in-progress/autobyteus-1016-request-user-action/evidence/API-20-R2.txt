@@ -18,3 +18,18 @@ exit 0
 secret gate: scanning 40 commit(s) in origin/personal..HEAD
 secret gate: PASS (no secrets found)
 exit 0
++ pnpm check:module-cycles --ticket (clean evidence commit)
+target:    origin/personal = 28b6700cb90808edb956e1f5cde2c945f10ad5f4
+base:      e34ade4fb55a36c927fb0f46fef298230cc64618
+candidate: 5d87b4386f77b97124efe7970d874baff78db9de (HEAD)
+  total pairs: depth 1 75; depth 2 217; depth 3 248
+review: cyclic groups new, enlarged, merged, or with a new internal edge (membership, not size) (6)
+  files of autobyteus-server-ts/src: enlarged or merged, 454 members; prior groups [451]; members that were in no cyclic group: autobyteus-server-ts/src/agent-execution/backends/antigravity/stream/agy-native-tool-arguments-reader.ts, autobyteus-server-ts/src/agent-execution/backends/antigravity/stream/agy-native-tool-result-reader.ts, autobyteus-server-ts/src/agent-execution/backends/antigravity/stream/agy-transcript-step.ts
+  folders at depth 1 of autobyteus-server-ts/src: enlarged or merged, 82 members; prior groups [81]; members that were in no cyclic group: user-action-requests
+  folders at depth 2 of autobyteus-server-ts/src: enlarged or merged, 251 members; prior groups [249]; members that were in no cyclic group: agent-tools/user-action, user-action-requests
+  folders at depth 3 of autobyteus-server-ts/src: enlarged or merged, 283 members; prior groups [281]; members that were in no cyclic group: agent-tools/user-action, user-action-requests
+  folders at depth 2 of autobyteus-web: enlarged or merged, 98 members; prior groups [95]; members that were in no cyclic group: composables/userActionRequests, services/userActionRequests, utils/userActionRequests
+  folders at depth 3 of autobyteus-web: enlarged or merged, 115 members; prior groups [111]; members that were in no cyclic group: components/conversation/userAction, composables/userActionRequests, services/userActionRequests, utils/userActionRequests
+result: no new reciprocal folder pair (exit 0)
+review: 6 finding(s) above need a recorded disposition; they do not change the exit status
+Post-evidence scripts/check_secrets.sh: 41 commits, PASS.

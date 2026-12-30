@@ -145,3 +145,4 @@ See api-e2e-execution-coverage-report.md
 | 2026-12-30 16:41:37 | API-23 | Completed | Pass | MSP-1016-13 exact toast text at full opacity, no overlapping messages. Partial and all refused confirmed again. |
 | 2026-12-30 16:41:37 | API-20 | Started |  | R2 / 5a017df985: B typecheck, hygiene and ticket gates |
 | 2026-12-30 16:42:53 | API-20 | Checkpoint |  | B/W typechecks within baseline. 3803 files, 82 groups; licensing, hygiene, secret gate pass. Clean ticket cycles and final scan next. |
+| 2026-12-30 16:43:22 | API-20 | Completed | Pass | Clean 5d87b4386f, no new reciprocal pair, 6 unchanged findings as IMP-29; post-evidence secret scan passed. |
