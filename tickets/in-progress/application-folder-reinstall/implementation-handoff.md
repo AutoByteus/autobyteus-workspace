@@ -201,6 +201,7 @@ All under `env -i`, empty HOME, Linux aarch64, Node v22.23.5, uid 0 unless noted
 | IMP-23 | `pnpm -C autobyteus-web test:e2e:application-name-language` | `c9f1a8447d` | page, Replace question | UC-007 | Pass | `IMP-23-*.log` | `Pass NL-01` … `NL-15`, among them `NL-09` |
 | IMP-25 | web specs `components/applications` | `7dc482e741` | `ApplicationCard.vue` | — | Pass | `IMP-25-*.log` | `264 passed` |
 | IMP-26 | temporary probe made from the listing probe (deleted after the run, not committed): the states below | `7dc482e741` | dialog, card | AC-001–AC-006 as seen on the page | Pass | `IMP-26-*` | `IMP-26-recorded-texts.json`; six screenshots (`IMP-26-*.png`, `IMP-24-*.png`) |
+| IMP-27 | the gates of IMP-01 and IMP-02 again, after the documents and evidence | `9f186ad211` | the whole branch | AC-010 | Pass | `IMP-27-*.log` | each `# exit 0`; `secret gate: PASS`; `new reciprocal folder pairs: 0` |
 
 - Base merged this round: `No`. `origin/personal` has moved to `c11a400ab9`; your merge check covers it.
 - Reused, not rerun: SD-04 round 2 for the other 23 files under `tests/e2e/applications` (same source as `1a57177326`; `b55fc6459c` removes only values with no reader, which the typecheck confirms). SD-03 for the failures on the old source (the base source is unchanged since). SD-05 for the injected faults.
