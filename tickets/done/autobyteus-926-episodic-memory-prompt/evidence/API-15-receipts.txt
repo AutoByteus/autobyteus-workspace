@@ -1,0 +1,73 @@
+API-15 | e02b9f2ffa | Darwin arm64 Node 22.23.1 | 2026-12-30 UTC
+Loopback only: run python3 <ticket>/evidence/API-15-prepare.py.txt then the commands in
+API-15-corrected.txt (4 passes), API-15-grok.txt (isolated retry) and API-15-dsh.txt.
+Receipts below from the probe JSON. The first request of the later task must contain the entire
+section exactly once with the independently calculated name; the endpoint takes that path as the
+text argument to cmr_catalog. The last request must be after the tool, with its marker, prior run
+ID and work_journal. Its excerpt here is truncated; checks use the whole response. Reply marker
+required in the stored assistant trace (DeepSeek: history). No raw traffic retained.
+
+claude 2.1.358 (Claude Code)
+{
+  "toolExcerpt": "OPENED-CATALOG: # Episodic catalog: Probe Solo\\n\\n1 run, oldest first.\\nMaintained by the system: do not edit. Each run's Work Journal stays in its run folder; this catalog only points to it and quotes no conversation.\\n\\n## 2026-12-30 07:45 → 2026-12-30 07:45 UTC · probe_solo_1889faad86e147eb9b4f12af38f576d5\\n- Workspace: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-926-episodic-memory-prompt/autobyteus-server-ts/tests/.tmp/app-memory-cli-0nBS9b/workspace`\\n- Journal: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus",
+  "exact": true,
+  "once": true,
+  "instructions": "## Episodic Memory\n\nYour episodic memory is what happened in your earlier runs. The system lists them in `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-926-episodic-memory-prompt/autobyteus-server-ts/tests/.tmp/app-memory-cli-0nBS9b/data/applications/configuration-probe/memory/episodic/bundle-agent__6170706c69636174696f6e2d6c6f63616c3a25324655736572732532466e6f726d792532466175746f6279746575735f6f72672532#b48501f1b85e0aaf/catalog.md`, newest last, each with the path of its Work Journal.\n\n## Semantic Memory",
+  "prior": "probe_solo_1889faad86e147eb9b4f12af38f576d5",
+  "toolReturned": true,
+  "reply": "REPLY-claude-2"
+}
+codex codex-cli 0.180.0
+{
+  "toolExcerpt": "OPENED-CATALOG: # Episodic catalog: Probe Solo\\n\\n3 runs, oldest first.\\nMaintained by the system: do not edit. Each run's Work Journal stays in its run folder; this catalog only points to it and quotes no conversation.\\n\\n## 2026-12-30 07:45 → 2026-12-30 07:45 UTC · probe_solo_1889faad86e147eb9b4f12af38f576d5\\n- Workspace: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-926-episodic-memory-prompt/autobyteus-server-ts/tests/.tmp/app-memory-cli-0nBS9b/workspace`\\n- Journal: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteu",
+  "exact": true,
+  "once": true,
+  "instructions": "## Episodic Memory\n\nYour episodic memory is what happened in your earlier runs. The system lists them in `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-926-episodic-memory-prompt/autobyteus-server-ts/tests/.tmp/app-memory-cli-0nBS9b/data/applications/configuration-probe/memory/episodic/bundle-agent__6170706c69636174696f6e2d6c6f63616c3a25324655736572732532466e6f726d792532466175746f6279746575735f6f72672532#b48501f1b85e0aaf/catalog.md`, newest last, each with the path of its Work Journal.\n\n## Semantic Memory",
+  "prior": "probe_solo_dff9ad80d2a645179adea5625d00c35a",
+  "toolReturned": true,
+  "reply": "REPLY-codex-4"
+}
+antigravity 1.6.6
+{
+  "toolExcerpt": "OPENED-CATALOG: # Episodic catalog: Probe Solo\\n\\n5 runs, oldest first.\\nMaintained by the system: do not edit. Each run's Work Journal stays in its run folder; this catalog only points to it and quotes no conversation.\\n\\n## 2026-12-30 07:45 → 2026-12-30 07:45 UTC · probe_solo_1889faad86e147eb9b4f12af38f576d5\\n- Workspace: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-926-episodic-memory-prompt/autobyteus-server-ts/tests/.tmp/app-memory-cli-0nBS9b/workspace`\\n- Journal: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteu",
+  "exact": true,
+  "once": true,
+  "instructions": "## Episodic Memory\n\nYour episodic memory is what happened in your earlier runs. The system lists them in `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-926-episodic-memory-prompt/autobyteus-server-ts/tests/.tmp/app-memory-cli-0nBS9b/data/applications/configuration-probe/memory/episodic/bundle-agent__6170706c69636174696f6e2d6c6f63616c3a25324655736572732532466e6f726d792532466175746f6279746575735f6f72672532#b48501f1b85e0aaf/catalog.md`, newest last, each with the path of its Work Journal.\n\n## Semantic Memory",
+  "prior": "probe_solo_c00f9c86a6474e6b9b06907cad36e0a5",
+  "toolReturned": true,
+  "reply": "REPLY-antigravity-7"
+}
+native Studio custom provider
+{
+  "toolExcerpt": "OPENED-CATALOG: # Episodic catalog: Probe Solo\\\\n\\\\n7 runs, oldest first.\\\\nMaintained by the system: do not edit. Each run's Work Journal stays in its run folder; this catalog only points to it and quotes no conversation.\\\\n\\\\n## 2026-12-30 07:45 → 2026-12-30 07:45 UTC · probe_solo_1889faad86e147eb9b4f12af38f576d5\\\\n- Workspace: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-926-episodic-memory-prompt/autobyteus-server-ts/tests/.tmp/app-memory-cli-0nBS9b/workspace`\\\\n- Journal: `/Users/normy/autobyteus_org/autobyteus-worktrees/au",
+  "exact": true,
+  "once": true,
+  "instructions": "## Episodic Memory\n\nYour episodic memory is what happened in your earlier runs. The system lists them in `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-926-episodic-memory-prompt/autobyteus-server-ts/tests/.tmp/app-memory-cli-0nBS9b/data/applications/configuration-probe/memory/episodic/bundle-agent__6170706c69636174696f6e2d6c6f63616c3a25324655736572732532466e6f726d792532466175746f6279746575735f6f72672532#b48501f1b85e0aaf/catalog.md`, newest last, each with the path of its Work Journal.\n\n## Semantic Memory",
+  "prior": "probe_solo_3892ae449f0d49bbaed5fa6b4d601678",
+  "toolReturned": true,
+  "reply": "REPLY-native-9"
+}
+grok grok 2.0.31 (6601fc1d2a9d, public 1.0.122) [unified]
+{
+  "toolExcerpt": "OPENED-CATALOG: # Episodic catalog: Probe Solo\\n\\n1 run, oldest first.\\nMaintained by the system: do not edit. Each run's Work Journal stays in its run folder; this catalog only points to it and quotes no conversation.\\n\\n## 2026-12-30 07:47 → 2026-12-30 07:47 UTC · probe_solo_25e4130c20864a85bfcf16638e002c37\\n- Workspace: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-926-episodic-memory-prompt/autobyteus-server-ts/tests/.tmp/app-memory-cli-hqZqcy/workspace`\\n- Journal: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus",
+  "exact": true,
+  "once": true,
+  "instructions": "## Episodic Memory\n\nYour episodic memory is what happened in your earlier runs. The system lists them in `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-926-episodic-memory-prompt/autobyteus-server-ts/tests/.tmp/app-memory-cli-hqZqcy/data/applications/configuration-probe/memory/episodic/bundle-agent__6170706c69636174696f6e2d6c6f63616c3a25324655736572732532466e6f726d792532466175746f6279746575735f6f72672532#99df1174af92e236/catalog.md`, newest last, each with the path of its Work Journal.\n\n## Semantic Memory",
+  "prior": "probe_solo_25e4130c20864a85bfcf16638e002c37",
+  "toolReturned": true,
+  "reply": "REPLY-grok-2"
+}
+deepseek 0.4.0-rc.2
+{
+  "toolExcerpt": "OPENED-CATALOG: # Episodic catalog: Probe Solo\\n\\n1 run, oldest first.\\nMaintained by the system: do not edit. Each run's Work Journal stays in its run folder; this catalog only points to it and quotes no conversation.\\n\\n## 2026-12-30 07:44 → 2026-12-30 07:44 UTC · probe_solo_56e3aa907e2341b6b806d7083028882d\\n- Workspace: `/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/app-memory-dsh-7E3lR0/workspace`\\n- Journal: `/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/app-memory-dsh-7E3lR0/server-data/applications/configuration-pro",
+  "exact": true,
+  "once": true,
+  "instructions": "## Episodic Memory\n\nYour episodic memory is what happened in your earlier runs. The system lists them in `/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/app-memory-dsh-7E3lR0/server-data/applications/configuration-probe/memory/episodic/bundle-agent__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246766172253246666f6c64657273253246377725324639#86e9d8bfba32bef3/catalog.md`, newest last, each with the path of its Work Journal.\n\n## Semantic Memory",
+  "prior": "probe_solo_56e3aa907e2341b6b806d7083028882d",
+  "toolReturned": true,
+  "reply": "REPLY-deepseek-2"
+}
+Additional trace excerpts: matching tool and reply pairs sampled during the five-program run.
+{"run": "probe_solo_598d5a3515d34e8d9940da3b3d7612de", "seq": 2, "tool": "cmr_catalog", "args": {"text": "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-926-episodic-memory-prompt/autobyteus-server-ts/tests/.tmp/app-memory-cli-0nBS9b/data/applications/configuration-probe/memory/episodic/bundle-agent__6170706c69636174696f6e2d6c6f63616c3a25324655736572732532466e6f726d792532466175746f6279746575735f6f72672532#b48501f1b85e0aaf/catalog.md"}, "assistant": "REPLY-codex-4"}
+{"run": "probe_solo_37b163348edc4682894b24d0dfecf3d3", "seq": 2, "tool": "cmr_catalog", "args": {"text": "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-926-episodic-memory-prompt/autobyteus-server-ts/tests/.tmp/app-memory-cli-0nBS9b/data/applications/configuration-probe/memory/episodic/bundle-agent__6170706c69636174696f6e2d6c6f63616c3a25324655736572732532466e6f726d792532466175746f6279746575735f6f72672532#b48501f1b85e0aaf/catalog.md"}, "assistant": "REPLY-claude-2"}
+{"run": "probe_solo_3093a704ab3d4cddbd06bfca126cbcb0", "seq": 2, "tool": "cmr_catalog", "args": {"text": "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-926-episodic-memory-prompt/autobyteus-server-ts/tests/.tmp/app-memory-cli-0nBS9b/data/applications/configuration-probe/memory/episodic/bundle-agent__6170706c69636174696f6e2d6c6f63616c3a25324655736572732532466e6f726d792532466175746f6279746575735f6f72672532#b48501f1b85e0aaf/catalog.md"}, "assistant": "REPLY-antigravity-7\n"}

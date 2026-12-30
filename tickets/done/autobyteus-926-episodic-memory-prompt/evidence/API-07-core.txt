@@ -1,0 +1,8 @@
+API-07 | e02b9f2ffa | Darwin arm64 Node v22.23.1 | Wed Dec 30 07:33:25 UTC 2026 | V
+env -i PATH="$PATH" HOME="$H" TMPDIR="$TMPDIR" pnpm -C autobyteus-ts exec vitest run tests/unit/others --maxWorkers=2 --no-watch
+ 8:33  up 4 days, 14:16, 8 users, load averages: 35.00 35.06 35.18
+ ✓ tests/unit/others/test-setup-credential-isolation.test.ts (2 tests) 3ms
+ ✓ tests/unit/others/setup.test.ts (2 tests) 3ms
+ Test Files  2 passed (2)
+      Tests  4 passed (4)
+exit 0

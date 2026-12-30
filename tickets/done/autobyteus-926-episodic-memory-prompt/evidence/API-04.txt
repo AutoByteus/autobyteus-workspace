@@ -1,0 +1,6 @@
+API-04 | 6ef7491a61 | Darwin arm64 Node v22.23.1 | Wed Dec 30 07:23:40 UTC 2026 | AGY
+env -i PATH="$PATH" HOME="$H" TMPDIR="$TMPDIR" RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND="$PWD/autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs" pnpm -C autobyteus-server-ts exec vitest run --no-watch tests/e2e/projects/collaboration/collaboration-prompt-wording.e2e.test.ts
+ ✓ tests/e2e/projects/collaboration/collaboration-prompt-wording.e2e.test.ts (14 tests) 31238ms
+ Test Files  1 passed (1)
+      Tests  14 passed (14)
+exit 0

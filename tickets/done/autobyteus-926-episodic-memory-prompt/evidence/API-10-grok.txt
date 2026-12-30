@@ -1,0 +1,6 @@
+API-10 | 6ef7491a61 | Darwin arm64 Node v22.23.1 | Wed Dec 30 07:24:46 UTC 2026 | V
+env -i PATH="$PATH" HOME="$H" TMPDIR="$TMPDIR"  pnpm -C autobyteus-server-ts exec vitest run --no-watch tests/e2e/runtime/grok-runtime/grok-build-runtime-replay.e2e.test.ts
+ ✓ tests/e2e/runtime/grok-runtime/grok-build-runtime-replay.e2e.test.ts (11 tests) 86211ms
+ Test Files  1 passed (1)
+      Tests  11 passed (11)
+exit 0

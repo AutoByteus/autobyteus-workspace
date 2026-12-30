@@ -19,7 +19,7 @@ import { describeActivationFailure } from "../../../../../src/agent-collaboratio
 import { createAgentToolMcpRunSessionsStub } from "../../../../helpers/agent-tool-mcp-run-sessions-stub.js";
 import { testMemberExecutionContext } from "../../../../fixtures/current-team-run-fixtures.js";
 import { AgentSemanticMemory } from "../../../../../src/agent-memory/services/agent-semantic-memory.js";
-import { applicationSemanticSections } from "../../../../helpers/application-memory-prompt.js";
+import { applicationSemanticSections, prepareApplicationMemory } from "../../../../helpers/application-memory-prompt.js";
 const { start, stop, streamListeners, stderr } = vi.hoisted(() => ({ start: vi.fn(), stop: vi.fn(),
   streamListeners: [] as Array<(message: unknown) => void>, stderr: { text: "" } }));
 
@@ -158,12 +158,13 @@ describe("AGY backend capability admission and preserved bindings", () => {
     await backend.terminate();
   });
 
-  it("writes an application's semantic folders into the agent file of a run in its memory home (autobyteus-978 REQ-002, AC-004)", async () => {
-    const appMemory = path.join(base, "applications", "brief-studio", "memory");
+  it.each([false, true])("uses only the application's memory folders and catalog (catalog present: %s)", async (withCatalog) => {
+    const { appMemory, expectCatalogIn } = await prepareApplicationMemory(base, "test-agent", withCatalog);
     const inApplication = new AgentRunConfig({ ...config, memoryDir: path.join(appMemory, "agents", "run") } as never);
     const backend = await prepareAndReleaseOnFailure(factory.beginPreparation({ kind: "new", config: inApplication, runId: "run" }));
     const manifest = JSON.parse(await fs.readFile(path.join(inApplication.memoryDir!, "agy-project", "manifest.json"), "utf8"));
     const markdown = await fs.readFile(path.join(inApplication.memoryDir!, "agy-project", ".agents", "agents", manifest.agentName, "agent.md"), "utf8");
+    expectCatalogIn(markdown);
     expect(markdown).toContain(applicationSemanticSections(path.join(appMemory, "semantic", "test-agent"), path.join(appMemory, "semantic-global")));
     await backend.terminate();
   });

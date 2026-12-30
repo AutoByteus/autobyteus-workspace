@@ -1,0 +1,72 @@
+# API-15 | Darwin arm64, Node 22 | e02b9f2ffa | 2026-12-30
+# Run with python3 from worktree root. Materialize only temporary fixtures.
+from pathlib import Path
+src = Path('tickets/done/application-memory-978/evidence/probes')
+out = Path('autobyteus-server-ts/tests/tmp-926')
+out.mkdir(exist_ok=True)
+m = Path('autobyteus-ts/tests/fixtures/mcp-stdio-fixture-server.mjs')
+reader=m.with_name('catalog-926.mjs')
+s=m.read_text().replace("import fs from 'node:fs';","import fs from 'node:fs';\nimport path from 'node:path';")
+s=s.replace("registerTool('echo', { description: 'Returns the given text.'","registerTool('catalog', { description: 'Read an episodic catalog at the given path.'").replace("async ({ text: value }) => text(value)",'''async ({ text: value }) => {
+       const file = fs.realpathSync(value);
+       if (!file.startsWith(fs.realpathSync(process.cwd()) + path.sep) || !file.endsWith('/catalog.md')) throw Error('Not an owned catalog');
+       return text('OPENED-CATALOG: ' + fs.readFileSync(file, 'utf8'));
+     }''')
+reader.write_text(s)
+model = Path('autobyteus-server-ts/tests/e2e/helpers/scripted-team-model.ts').read_text()
+model=model.replace('const args = { text: `echo-${turn.member}-${turn.seq}` };',r'''const catalog = /The system lists them in `([^`]+\/catalog\.md)`/.exec(JSON.stringify(body))?.[1];
+  if (!catalog) return null;
+  const args = { text: catalog };''')
+(out/'model.ts').write_text(model)
+def probe(name):
+ s=(src/(name+'.e2e.test.ts.txt')).read_text()
+ s=s[s.index('import '):].replace('../e2e/helpers/scripted-team-model.js','./model.js').replace('cmr_echo','cmr_catalog').replace(m.name,reader.name)
+ return s
+checks=r'''
+const checkDelivery = (instructions: string, last: ModelRequestRecord, expected: string, prior: string, reply: string) => {
+  const section = `## Episodic Memory\n\nYour episodic memory is what happened in your earlier runs. The system lists them in \`${expected}\`, newest last, each with the path of its Work Journal.\n\n## Semantic Memory`;
+  const result = JSON.stringify(last.body);
+  const start = result.indexOf("OPENED-CATALOG:");
+  const proof = { toolExcerpt: start < 0 ? "" : result.slice(start, start+550), exact:instructions.includes(section), once:instructions.split('## Episodic Memory').length === 2,
+    instructions: instructions.slice(instructions.indexOf('## Episodic Memory'), instructions.indexOf('## Semantic Memory')+18),
+    prior, toolReturned: last.afterTool && result.includes("OPENED-CATALOG:") && result.includes(prior) && result.includes("work_journal"), reply };
+  console.log('CATALOG_RECEIPT',JSON.stringify(proof));
+  expect(proof).toMatchObject({exact:true,once:true,toolReturned:true});
+  return proof;
+};
+'''
+s=probe('cli-upgrade')
+s=s.replace('describe.skipIf(!BASE_APP)("real runtime programs across the update (autobyteus-978 API-07)"', checks+'\ndescribe("API-15: application memory at model boundary"')
+s=s.replace('startBuiltStudio(root, testEnv, BASE_APP)','startBuiltStudio(root, testEnv)')
+s=s[:s.index('    for (const runtime of selected) {\n      models')] + '''  }, 300_000);
+''' + s[s.index('  afterAll'):s.index('  it.each')]
+s+=r'''
+  it.each(selected)("%s: second task opens application catalog through MCP and answers", async (runtime) => {
+    models[runtime] = await modelFor(runtime);
+    const dir = (id: string) => applicationMemory("agents", id);
+    const catalog = applicationMemory("episodic", encodeURIComponent(definition), "catalog.md");
+    const first = await newRun(runtime, dir);
+    await until(() => existsSync(catalog) && readFileSync(catalog, "utf8").includes(first.runId), "first run journal listed", 60000);
+    const later = await newRun(runtime, dir);
+    const requests = requestsOf(runtime,later.number);
+    evidence.fresh[runtime] = checkDelivery(instructionsOf(requests.first), requests.last,catalog,first.runId,`REPLY-${runtime}-${later.number}`);
+  }, 400_000);
+});
+'''
+(out/'programs.e2e.test.ts').write_text(s)
+s=probe('deepseek').replace("autobyteus-978 API-08","926 API-15")
+s=s[:s.index('    const folders = foldersIn(answered.first);')]+r'''
+    const catalog = path.join(dataDir, "applications", "configuration-probe", "memory","episodic",encodeURIComponent(definition),"catalog.md");
+    await until(() => existsSync(catalog) && readFileSync(catalog, "utf8").includes(runId),"journal catalog",60000);
+    const second = await turn(await newRun(definition));
+    evidence.deepseek = checkDelivery(instructionsOf(second.first),second.last,catalog,runId,`REPLY-deepseek-${second.number}`);
+  }, 450_000);
+});
+''' + checks
+(out/'deepseek.e2e.test.ts').write_text(s.replace('import { existsSync, writeFileSync }','import { existsSync, writeFileSync, readFileSync }'))
+# Independently follow the approved long name rule as IC-03 does.
+ic=next(Path('autobyteus-server-ts/tests/e2e').rglob('application-import-codex-launch.e2e.test.ts')).read_text()
+i=ic.index('const definitionFolderNameByDecision')
+rule='\nimport { createHash } from "node:crypto";\n'+ic[i:ic.index('\n};',i)+3]+'\n'
+for f in out.glob('*.e2e.test.ts'):
+ f.write_text(f.read_text().replace('encodeURIComponent(definition)','definitionFolderNameByDecision(definition)')+rule)

@@ -1,0 +1,6 @@
+API-12 | ddcfeab638 | Wed Dec 30 07:28:39 UTC 2026 | Darwin arm64
+ 8:28  up 4 days, 14:12, 8 users, load averages: 29.29 32.91 34.73
+nc -z 127.0.0.1 29780; lsof -nP -iTCP:29780 -sTCP:LISTEN; test -f [designated launcher entry]
+listener status 1
+lsof status 1
+launcher target exists status 1

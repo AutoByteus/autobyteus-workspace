@@ -1,0 +1,9 @@
+API-05 | e02b9f2ffa | Darwin arm64 Node v22.23.1 | Wed Dec 30 07:29:56 UTC 2026 | host
+pnpm -C autobyteus-web typecheck
+ 8:29  up 4 days, 14:13, 8 users, load averages: 25.14 31.49 34.06
+exit 1
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 2.5s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 30.4s
+[typecheck] FAIL: Nuxt app (tsconfig.json): the compiler ended by signal SIGABRT (FATAL ERROR: Ineffective mark-compacts near heap limit Allocation failed - JavaScript heap out of memory)
+[typecheck] production errors: 0; test-file errors: 26 in 7 files (baseline 84 in 34 files)
+[typecheck] FAIL
